@@ -1,0 +1,14 @@
+{
+  "kind": "native",
+  "id": "FN-PERMUT",
+  "build": "8100534df4b54c9e21a477b38188750fe76000dd",
+  "run": "Match the hashes of the kept workbooks, and calculate each kept formula in the SDK of this build, before and after an XLSX copy",
+  "fixture": "counts",
+  "client": "Bun 1.5.0 workbook SDK",
+  "provider": "Kept output of Excel 16.118 for Mac",
+  "scope": "Replay of the answers that Excel saved earlier. Excel did not calculate them again.",
+  "expected": "61 matched",
+  "actual": "61 matched",
+  "path": "docs/coverage/evidence/native/fn-permut-8100534d-replay-cases.json",
+  "digest": "b74388d1ca295be336aabdba2420e8cbb8797fee5ffd310ea8f71211b5e56a30"
+}

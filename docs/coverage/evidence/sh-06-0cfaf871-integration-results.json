@@ -1,0 +1,867 @@
+{
+ "id": "SH-06",
+ "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+ "run": "Bun test run of worksheet-outline-clients.test.ts",
+ "fixture": "The files that these cases create: packages/checks/src/server/worksheet-outline-clients.test.ts",
+ "kind": "integration",
+ "rows": [
+  {
+   "file": "packages/checks/src/server/worksheet-outline-clients.test.ts",
+   "title": "S08 M01 reopens nested groups without showing independent hidden rows through the installed SDK [cap:SH-06]",
+   "surface": "sdk",
+   "operation": "foreign workbook",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-outline-clients.test.ts",
+   "title": "S08 M01 reopens nested groups without showing independent hidden rows over HTTP and MCP [cap:SH-06]",
+   "surface": "http",
+   "operation": "foreign workbook",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-outline-clients.test.ts",
+   "title": "S08 M01 reopens nested groups without showing independent hidden rows over HTTP and MCP [cap:SH-06]",
+   "surface": "mcp",
+   "operation": "foreign workbook",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-outline-clients.test.ts",
+   "title": "S08 M01 reopens nested groups without showing independent hidden rows through the installed SDK [cap:SH-06]",
+   "surface": "sdk",
+   "operation": "discover setGroup",
+   "expected": [
+    "spreadsheet.setGroup",
+    "editor",
+    "allowed",
+    "denied"
+   ],
+   "actual": [
+    "spreadsheet.setGroup",
+    "editor",
+    "allowed",
+    "denied"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-outline-clients.test.ts",
+   "title": "S08 M01 reopens nested groups without showing independent hidden rows over HTTP and MCP [cap:SH-06]",
+   "surface": "http",
+   "operation": "discover setGroup",
+   "expected": [
+    "spreadsheet.setGroup",
+    "editor",
+    "allowed",
+    "denied"
+   ],
+   "actual": [
+    "spreadsheet.setGroup",
+    "editor",
+    "allowed",
+    "denied"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-outline-clients.test.ts",
+   "title": "S08 M01 reopens nested groups without showing independent hidden rows over HTTP and MCP [cap:SH-06]",
+   "surface": "mcp",
+   "operation": "discover setGroup",
+   "expected": [
+    "spreadsheet.setGroup",
+    "editor",
+    "allowed",
+    "denied"
+   ],
+   "actual": [
+    "spreadsheet.setGroup",
+    "editor",
+    "allowed",
+    "denied"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-outline-clients.test.ts",
+   "title": "S08 M01 reopens nested groups without showing independent hidden rows through the installed SDK [cap:SH-06]",
+   "surface": "sdk",
+   "operation": "discover setHidden",
+   "expected": [
+    "spreadsheet.setHidden",
+    "editor",
+    "allowed",
+    "denied"
+   ],
+   "actual": [
+    "spreadsheet.setHidden",
+    "editor",
+    "allowed",
+    "denied"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-outline-clients.test.ts",
+   "title": "S08 M01 reopens nested groups without showing independent hidden rows over HTTP and MCP [cap:SH-06]",
+   "surface": "http",
+   "operation": "discover setHidden",
+   "expected": [
+    "spreadsheet.setHidden",
+    "editor",
+    "allowed",
+    "denied"
+   ],
+   "actual": [
+    "spreadsheet.setHidden",
+    "editor",
+    "allowed",
+    "denied"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-outline-clients.test.ts",
+   "title": "S08 M01 reopens nested groups without showing independent hidden rows over HTTP and MCP [cap:SH-06]",
+   "surface": "mcp",
+   "operation": "discover setHidden",
+   "expected": [
+    "spreadsheet.setHidden",
+    "editor",
+    "allowed",
+    "denied"
+   ],
+   "actual": [
+    "spreadsheet.setHidden",
+    "editor",
+    "allowed",
+    "denied"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-outline-clients.test.ts",
+   "title": "S08 M01 reopens nested groups without showing independent hidden rows through the installed SDK [cap:SH-06]",
+   "surface": "sdk",
+   "operation": "viewer fold",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-outline-clients.test.ts",
+   "title": "S08 M01 reopens nested groups without showing independent hidden rows over HTTP and MCP [cap:SH-06]",
+   "surface": "http",
+   "operation": "viewer fold",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-outline-clients.test.ts",
+   "title": "S08 M01 reopens nested groups without showing independent hidden rows over HTTP and MCP [cap:SH-06]",
+   "surface": "mcp",
+   "operation": "viewer fold",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-outline-clients.test.ts",
+   "title": "S08 M01 reopens nested groups without showing independent hidden rows through the installed SDK [cap:SH-06]",
+   "surface": "sdk",
+   "operation": "mixed axes",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-outline-clients.test.ts",
+   "title": "S08 M01 reopens nested groups without showing independent hidden rows over HTTP and MCP [cap:SH-06]",
+   "surface": "http",
+   "operation": "mixed axes",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-outline-clients.test.ts",
+   "title": "S08 M01 reopens nested groups without showing independent hidden rows over HTTP and MCP [cap:SH-06]",
+   "surface": "mcp",
+   "operation": "mixed axes",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-outline-clients.test.ts",
+   "title": "S08 M01 reopens nested groups without showing independent hidden rows through the installed SDK [cap:SH-06]",
+   "surface": "sdk",
+   "operation": "depth limit",
+   "expected": "too_deep",
+   "actual": "too_deep"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-outline-clients.test.ts",
+   "title": "S08 M01 reopens nested groups without showing independent hidden rows over HTTP and MCP [cap:SH-06]",
+   "surface": "http",
+   "operation": "depth limit",
+   "expected": "too_deep",
+   "actual": "too_deep"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-outline-clients.test.ts",
+   "title": "S08 M01 reopens nested groups without showing independent hidden rows over HTTP and MCP [cap:SH-06]",
+   "surface": "mcp",
+   "operation": "depth limit",
+   "expected": "too_deep",
+   "actual": "too_deep"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-outline-clients.test.ts",
+   "title": "S08 M01 reopens nested groups without showing independent hidden rows through the installed SDK [cap:SH-06]",
+   "surface": "sdk",
+   "operation": "no partial change",
+   "expected": [
+    [],
+    []
+   ],
+   "actual": [
+    [],
+    []
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-outline-clients.test.ts",
+   "title": "S08 M01 reopens nested groups without showing independent hidden rows over HTTP and MCP [cap:SH-06]",
+   "surface": "http",
+   "operation": "no partial change",
+   "expected": [
+    [],
+    []
+   ],
+   "actual": [
+    [],
+    []
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-outline-clients.test.ts",
+   "title": "S08 M01 reopens nested groups without showing independent hidden rows over HTTP and MCP [cap:SH-06]",
+   "surface": "mcp",
+   "operation": "no partial change",
+   "expected": [
+    [],
+    []
+   ],
+   "actual": [
+    [],
+    []
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-outline-clients.test.ts",
+   "title": "S08 M01 reopens nested groups without showing independent hidden rows through the installed SDK [cap:SH-06]",
+   "surface": "sdk",
+   "operation": "stale close",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-outline-clients.test.ts",
+   "title": "S08 M01 reopens nested groups without showing independent hidden rows over HTTP and MCP [cap:SH-06]",
+   "surface": "http",
+   "operation": "stale close",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-outline-clients.test.ts",
+   "title": "S08 M01 reopens nested groups without showing independent hidden rows over HTTP and MCP [cap:SH-06]",
+   "surface": "mcp",
+   "operation": "stale close",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-outline-clients.test.ts",
+   "title": "S08 M01 reopens nested groups without showing independent hidden rows through the installed SDK [cap:SH-06]",
+   "surface": "sdk",
+   "operation": "restricted summary",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-outline-clients.test.ts",
+   "title": "S08 M01 reopens nested groups without showing independent hidden rows over HTTP and MCP [cap:SH-06]",
+   "surface": "http",
+   "operation": "restricted summary",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-outline-clients.test.ts",
+   "title": "S08 M01 reopens nested groups without showing independent hidden rows over HTTP and MCP [cap:SH-06]",
+   "surface": "mcp",
+   "operation": "restricted summary",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-outline-clients.test.ts",
+   "title": "S08 M01 reopens nested groups without showing independent hidden rows through the installed SDK [cap:SH-06]",
+   "surface": "sdk",
+   "operation": "retry close",
+   "expected": [
+    true,
+    [
+     [
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     [
+      5,
+      7
+     ]
+    ]
+   ],
+   "actual": [
+    true,
+    [
+     [
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     [
+      5,
+      7
+     ]
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-outline-clients.test.ts",
+   "title": "S08 M01 reopens nested groups without showing independent hidden rows over HTTP and MCP [cap:SH-06]",
+   "surface": "http",
+   "operation": "retry close",
+   "expected": [
+    true,
+    [
+     [
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     [
+      5,
+      7
+     ]
+    ]
+   ],
+   "actual": [
+    true,
+    [
+     [
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     [
+      5,
+      7
+     ]
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-outline-clients.test.ts",
+   "title": "S08 M01 reopens nested groups without showing independent hidden rows over HTTP and MCP [cap:SH-06]",
+   "surface": "mcp",
+   "operation": "retry close",
+   "expected": [
+    true,
+    [
+     [
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     [
+      5,
+      7
+     ]
+    ]
+   ],
+   "actual": [
+    true,
+    [
+     [
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     [
+      5,
+      7
+     ]
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-outline-clients.test.ts",
+   "title": "S08 M01 reopens nested groups without showing independent hidden rows through the installed SDK [cap:SH-06]",
+   "surface": "sdk",
+   "operation": "insert detail",
+   "expected": [
+    [
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    [
+     6,
+     8
+    ]
+   ],
+   "actual": [
+    [
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    [
+     6,
+     8
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-outline-clients.test.ts",
+   "title": "S08 M01 reopens nested groups without showing independent hidden rows over HTTP and MCP [cap:SH-06]",
+   "surface": "http",
+   "operation": "insert detail",
+   "expected": [
+    [
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    [
+     6,
+     8
+    ]
+   ],
+   "actual": [
+    [
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    [
+     6,
+     8
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-outline-clients.test.ts",
+   "title": "S08 M01 reopens nested groups without showing independent hidden rows over HTTP and MCP [cap:SH-06]",
+   "surface": "mcp",
+   "operation": "insert detail",
+   "expected": [
+    [
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    [
+     6,
+     8
+    ]
+   ],
+   "actual": [
+    [
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    [
+     6,
+     8
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-outline-clients.test.ts",
+   "title": "S08 M01 reopens nested groups without showing independent hidden rows through the installed SDK [cap:SH-06]",
+   "surface": "sdk",
+   "operation": "open parent",
+   "expected": [
+    [
+     2,
+     3,
+     4,
+     5
+    ],
+    [
+     6
+    ]
+   ],
+   "actual": [
+    [
+     2,
+     3,
+     4,
+     5
+    ],
+    [
+     6
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-outline-clients.test.ts",
+   "title": "S08 M01 reopens nested groups without showing independent hidden rows over HTTP and MCP [cap:SH-06]",
+   "surface": "http",
+   "operation": "open parent",
+   "expected": [
+    [
+     2,
+     3,
+     4,
+     5
+    ],
+    [
+     6
+    ]
+   ],
+   "actual": [
+    [
+     2,
+     3,
+     4,
+     5
+    ],
+    [
+     6
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-outline-clients.test.ts",
+   "title": "S08 M01 reopens nested groups without showing independent hidden rows over HTTP and MCP [cap:SH-06]",
+   "surface": "mcp",
+   "operation": "open parent",
+   "expected": [
+    [
+     2,
+     3,
+     4,
+     5
+    ],
+    [
+     6
+    ]
+   ],
+   "actual": [
+    [
+     2,
+     3,
+     4,
+     5
+    ],
+    [
+     6
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-outline-clients.test.ts",
+   "title": "S08 M01 reopens nested groups without showing independent hidden rows through the installed SDK [cap:SH-06]",
+   "surface": "sdk",
+   "operation": "undo open",
+   "expected": [
+    [
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    [
+     6,
+     8
+    ]
+   ],
+   "actual": [
+    [
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    [
+     6,
+     8
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-outline-clients.test.ts",
+   "title": "S08 M01 reopens nested groups without showing independent hidden rows over HTTP and MCP [cap:SH-06]",
+   "surface": "http",
+   "operation": "undo open",
+   "expected": [
+    [
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    [
+     6,
+     8
+    ]
+   ],
+   "actual": [
+    [
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    [
+     6,
+     8
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-outline-clients.test.ts",
+   "title": "S08 M01 reopens nested groups without showing independent hidden rows over HTTP and MCP [cap:SH-06]",
+   "surface": "mcp",
+   "operation": "undo open",
+   "expected": [
+    [
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    [
+     6,
+     8
+    ]
+   ],
+   "actual": [
+    [
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    [
+     6,
+     8
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-outline-clients.test.ts",
+   "title": "S08 M01 reopens nested groups without showing independent hidden rows through the installed SDK [cap:SH-06]",
+   "surface": "sdk",
+   "operation": "redo open",
+   "expected": [
+    [
+     2,
+     3,
+     4,
+     5
+    ],
+    [
+     6
+    ]
+   ],
+   "actual": [
+    [
+     2,
+     3,
+     4,
+     5
+    ],
+    [
+     6
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-outline-clients.test.ts",
+   "title": "S08 M01 reopens nested groups without showing independent hidden rows over HTTP and MCP [cap:SH-06]",
+   "surface": "http",
+   "operation": "redo open",
+   "expected": [
+    [
+     2,
+     3,
+     4,
+     5
+    ],
+    [
+     6
+    ]
+   ],
+   "actual": [
+    [
+     2,
+     3,
+     4,
+     5
+    ],
+    [
+     6
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-outline-clients.test.ts",
+   "title": "S08 M01 reopens nested groups without showing independent hidden rows over HTTP and MCP [cap:SH-06]",
+   "surface": "mcp",
+   "operation": "redo open",
+   "expected": [
+    [
+     2,
+     3,
+     4,
+     5
+    ],
+    [
+     6
+    ]
+   ],
+   "actual": [
+    [
+     2,
+     3,
+     4,
+     5
+    ],
+    [
+     6
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-outline-clients.test.ts",
+   "title": "S08 M01 reopens nested groups without showing independent hidden rows through the installed SDK [cap:SH-06]",
+   "surface": "sdk",
+   "operation": "open child",
+   "expected": [
+    [
+     2
+    ],
+    []
+   ],
+   "actual": [
+    [
+     2
+    ],
+    []
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-outline-clients.test.ts",
+   "title": "S08 M01 reopens nested groups without showing independent hidden rows over HTTP and MCP [cap:SH-06]",
+   "surface": "http",
+   "operation": "open child",
+   "expected": [
+    [
+     2
+    ],
+    []
+   ],
+   "actual": [
+    [
+     2
+    ],
+    []
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-outline-clients.test.ts",
+   "title": "S08 M01 reopens nested groups without showing independent hidden rows over HTTP and MCP [cap:SH-06]",
+   "surface": "mcp",
+   "operation": "open child",
+   "expected": [
+    [
+     2
+    ],
+    []
+   ],
+   "actual": [
+    [
+     2
+    ],
+    []
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-outline-clients.test.ts",
+   "title": "S08 M01 reopens nested groups without showing independent hidden rows through the installed SDK [cap:SH-06]",
+   "surface": "sdk",
+   "operation": "protected group",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-outline-clients.test.ts",
+   "title": "S08 M01 reopens nested groups without showing independent hidden rows over HTTP and MCP [cap:SH-06]",
+   "surface": "http",
+   "operation": "protected group",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-outline-clients.test.ts",
+   "title": "S08 M01 reopens nested groups without showing independent hidden rows over HTTP and MCP [cap:SH-06]",
+   "surface": "mcp",
+   "operation": "protected group",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  }
+ ]
+}

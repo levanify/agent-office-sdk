@@ -1,0 +1,687 @@
+{
+ "id": "RT-09",
+ "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+ "run": "Bun test run of record-barcode.test.ts",
+ "fixture": "The files that these cases create: packages/checks/src/server/record-barcode.test.ts",
+ "kind": "integration",
+ "rows": [
+  {
+   "file": "packages/checks/src/server/record-barcode.test.ts",
+   "title": "T13 preserves a barcode as text across an installed client edit and reopen [cap:RT-09]",
+   "surface": "sdk",
+   "operation": "discover EAN-13",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/record-barcode.test.ts",
+   "title": "T16 compares exact EAN-13 validation on HTTP and MCP [cap:RT-09]",
+   "surface": "http",
+   "operation": "discover EAN-13",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/record-barcode.test.ts",
+   "title": "T16 compares exact EAN-13 validation on HTTP and MCP [cap:RT-09]",
+   "surface": "mcp",
+   "operation": "discover EAN-13",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/record-barcode.test.ts",
+   "title": "T13 preserves a barcode as text across an installed client edit and reopen [cap:RT-09]",
+   "surface": "sdk",
+   "operation": "typed column",
+   "expected": [
+    "barcode",
+    "ean13"
+   ],
+   "actual": [
+    "barcode",
+    "ean13"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-barcode.test.ts",
+   "title": "T16 compares exact EAN-13 validation on HTTP and MCP [cap:RT-09]",
+   "surface": "http",
+   "operation": "typed column",
+   "expected": [
+    "barcode",
+    "ean13"
+   ],
+   "actual": [
+    "barcode",
+    "ean13"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-barcode.test.ts",
+   "title": "T16 compares exact EAN-13 validation on HTTP and MCP [cap:RT-09]",
+   "surface": "mcp",
+   "operation": "typed column",
+   "expected": [
+    "barcode",
+    "ean13"
+   ],
+   "actual": [
+    "barcode",
+    "ean13"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-barcode.test.ts",
+   "title": "T13 preserves a barcode as text across an installed client edit and reopen [cap:RT-09]",
+   "surface": "sdk",
+   "operation": "leading zeros",
+   "expected": [
+    2,
+    true,
+    "0036000291452",
+    "0036000291452",
+    "0036000291452"
+   ],
+   "actual": [
+    2,
+    true,
+    "0036000291452",
+    "0036000291452",
+    "0036000291452"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-barcode.test.ts",
+   "title": "T16 compares exact EAN-13 validation on HTTP and MCP [cap:RT-09]",
+   "surface": "http",
+   "operation": "leading zeros",
+   "expected": [
+    2,
+    true,
+    "0036000291452",
+    "0036000291452",
+    "0036000291452"
+   ],
+   "actual": [
+    2,
+    true,
+    "0036000291452",
+    "0036000291452",
+    "0036000291452"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-barcode.test.ts",
+   "title": "T16 compares exact EAN-13 validation on HTTP and MCP [cap:RT-09]",
+   "surface": "mcp",
+   "operation": "leading zeros",
+   "expected": [
+    2,
+    true,
+    "0036000291452",
+    "0036000291452",
+    "0036000291452"
+   ],
+   "actual": [
+    2,
+    true,
+    "0036000291452",
+    "0036000291452",
+    "0036000291452"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-barcode.test.ts",
+   "title": "T13 preserves a barcode as text across an installed client edit and reopen [cap:RT-09]",
+   "surface": "sdk",
+   "operation": "outside tenant",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/record-barcode.test.ts",
+   "title": "T16 compares exact EAN-13 validation on HTTP and MCP [cap:RT-09]",
+   "surface": "http",
+   "operation": "outside tenant",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/record-barcode.test.ts",
+   "title": "T16 compares exact EAN-13 validation on HTTP and MCP [cap:RT-09]",
+   "surface": "mcp",
+   "operation": "outside tenant",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/record-barcode.test.ts",
+   "title": "T13 preserves a barcode as text across an installed client edit and reopen [cap:RT-09]",
+   "surface": "sdk",
+   "operation": "exact filter",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/record-barcode.test.ts",
+   "title": "T16 compares exact EAN-13 validation on HTTP and MCP [cap:RT-09]",
+   "surface": "http",
+   "operation": "exact filter",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/record-barcode.test.ts",
+   "title": "T16 compares exact EAN-13 validation on HTTP and MCP [cap:RT-09]",
+   "surface": "mcp",
+   "operation": "exact filter",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/record-barcode.test.ts",
+   "title": "T13 preserves a barcode as text across an installed client edit and reopen [cap:RT-09]",
+   "surface": "sdk",
+   "operation": "viewer write",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/record-barcode.test.ts",
+   "title": "T16 compares exact EAN-13 validation on HTTP and MCP [cap:RT-09]",
+   "surface": "http",
+   "operation": "viewer write",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/record-barcode.test.ts",
+   "title": "T16 compares exact EAN-13 validation on HTTP and MCP [cap:RT-09]",
+   "surface": "mcp",
+   "operation": "viewer write",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/record-barcode.test.ts",
+   "title": "T13 preserves a barcode as text across an installed client edit and reopen [cap:RT-09]",
+   "surface": "sdk",
+   "operation": "clear required",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-barcode.test.ts",
+   "title": "T16 compares exact EAN-13 validation on HTTP and MCP [cap:RT-09]",
+   "surface": "http",
+   "operation": "clear required",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-barcode.test.ts",
+   "title": "T16 compares exact EAN-13 validation on HTTP and MCP [cap:RT-09]",
+   "surface": "mcp",
+   "operation": "clear required",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-barcode.test.ts",
+   "title": "T13 preserves a barcode as text across an installed client edit and reopen [cap:RT-09]",
+   "surface": "sdk",
+   "operation": "checksum",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-barcode.test.ts",
+   "title": "T16 compares exact EAN-13 validation on HTTP and MCP [cap:RT-09]",
+   "surface": "http",
+   "operation": "checksum",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-barcode.test.ts",
+   "title": "T16 compares exact EAN-13 validation on HTTP and MCP [cap:RT-09]",
+   "surface": "mcp",
+   "operation": "checksum",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-barcode.test.ts",
+   "title": "T13 preserves a barcode as text across an installed client edit and reopen [cap:RT-09]",
+   "surface": "sdk",
+   "operation": "too short",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-barcode.test.ts",
+   "title": "T16 compares exact EAN-13 validation on HTTP and MCP [cap:RT-09]",
+   "surface": "http",
+   "operation": "too short",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-barcode.test.ts",
+   "title": "T16 compares exact EAN-13 validation on HTTP and MCP [cap:RT-09]",
+   "surface": "mcp",
+   "operation": "too short",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-barcode.test.ts",
+   "title": "T13 preserves a barcode as text across an installed client edit and reopen [cap:RT-09]",
+   "surface": "sdk",
+   "operation": "too long",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-barcode.test.ts",
+   "title": "T16 compares exact EAN-13 validation on HTTP and MCP [cap:RT-09]",
+   "surface": "http",
+   "operation": "too long",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-barcode.test.ts",
+   "title": "T16 compares exact EAN-13 validation on HTTP and MCP [cap:RT-09]",
+   "surface": "mcp",
+   "operation": "too long",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-barcode.test.ts",
+   "title": "T13 preserves a barcode as text across an installed client edit and reopen [cap:RT-09]",
+   "surface": "sdk",
+   "operation": "punctuation",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-barcode.test.ts",
+   "title": "T16 compares exact EAN-13 validation on HTTP and MCP [cap:RT-09]",
+   "surface": "http",
+   "operation": "punctuation",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-barcode.test.ts",
+   "title": "T16 compares exact EAN-13 validation on HTTP and MCP [cap:RT-09]",
+   "surface": "mcp",
+   "operation": "punctuation",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-barcode.test.ts",
+   "title": "T13 preserves a barcode as text across an installed client edit and reopen [cap:RT-09]",
+   "surface": "sdk",
+   "operation": "refusals leave original",
+   "expected": [
+    2,
+    true,
+    "0036000291452",
+    "0036000291452",
+    "0036000291452"
+   ],
+   "actual": [
+    2,
+    true,
+    "0036000291452",
+    "0036000291452",
+    "0036000291452"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-barcode.test.ts",
+   "title": "T16 compares exact EAN-13 validation on HTTP and MCP [cap:RT-09]",
+   "surface": "http",
+   "operation": "refusals leave original",
+   "expected": [
+    2,
+    true,
+    "0036000291452",
+    "0036000291452",
+    "0036000291452"
+   ],
+   "actual": [
+    2,
+    true,
+    "0036000291452",
+    "0036000291452",
+    "0036000291452"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-barcode.test.ts",
+   "title": "T16 compares exact EAN-13 validation on HTTP and MCP [cap:RT-09]",
+   "surface": "mcp",
+   "operation": "refusals leave original",
+   "expected": [
+    2,
+    true,
+    "0036000291452",
+    "0036000291452",
+    "0036000291452"
+   ],
+   "actual": [
+    2,
+    true,
+    "0036000291452",
+    "0036000291452",
+    "0036000291452"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-barcode.test.ts",
+   "title": "T13 preserves a barcode as text across an installed client edit and reopen [cap:RT-09]",
+   "surface": "sdk",
+   "operation": "write retry",
+   "expected": [
+    3,
+    3,
+    true
+   ],
+   "actual": [
+    3,
+    3,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-barcode.test.ts",
+   "title": "T16 compares exact EAN-13 validation on HTTP and MCP [cap:RT-09]",
+   "surface": "http",
+   "operation": "write retry",
+   "expected": [
+    3,
+    3,
+    true
+   ],
+   "actual": [
+    3,
+    3,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-barcode.test.ts",
+   "title": "T16 compares exact EAN-13 validation on HTTP and MCP [cap:RT-09]",
+   "surface": "mcp",
+   "operation": "write retry",
+   "expected": [
+    3,
+    3,
+    true
+   ],
+   "actual": [
+    3,
+    3,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-barcode.test.ts",
+   "title": "T13 preserves a barcode as text across an installed client edit and reopen [cap:RT-09]",
+   "surface": "sdk",
+   "operation": "replacement",
+   "expected": [
+    3,
+    true,
+    "4006381333931",
+    "4006381333931",
+    "4006381333931"
+   ],
+   "actual": [
+    3,
+    true,
+    "4006381333931",
+    "4006381333931",
+    "4006381333931"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-barcode.test.ts",
+   "title": "T16 compares exact EAN-13 validation on HTTP and MCP [cap:RT-09]",
+   "surface": "http",
+   "operation": "replacement",
+   "expected": [
+    3,
+    true,
+    "4006381333931",
+    "4006381333931",
+    "4006381333931"
+   ],
+   "actual": [
+    3,
+    true,
+    "4006381333931",
+    "4006381333931",
+    "4006381333931"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-barcode.test.ts",
+   "title": "T16 compares exact EAN-13 validation on HTTP and MCP [cap:RT-09]",
+   "surface": "mcp",
+   "operation": "replacement",
+   "expected": [
+    3,
+    true,
+    "4006381333931",
+    "4006381333931",
+    "4006381333931"
+   ],
+   "actual": [
+    3,
+    true,
+    "4006381333931",
+    "4006381333931",
+    "4006381333931"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-barcode.test.ts",
+   "title": "T13 preserves a barcode as text across an installed client edit and reopen [cap:RT-09]",
+   "surface": "sdk",
+   "operation": "old value gone",
+   "expected": 0,
+   "actual": 0
+  },
+  {
+   "file": "packages/checks/src/server/record-barcode.test.ts",
+   "title": "T16 compares exact EAN-13 validation on HTTP and MCP [cap:RT-09]",
+   "surface": "http",
+   "operation": "old value gone",
+   "expected": 0,
+   "actual": 0
+  },
+  {
+   "file": "packages/checks/src/server/record-barcode.test.ts",
+   "title": "T16 compares exact EAN-13 validation on HTTP and MCP [cap:RT-09]",
+   "surface": "mcp",
+   "operation": "old value gone",
+   "expected": 0,
+   "actual": 0
+  },
+  {
+   "file": "packages/checks/src/server/record-barcode.test.ts",
+   "title": "T13 preserves a barcode as text across an installed client edit and reopen [cap:RT-09]",
+   "surface": "sdk",
+   "operation": "undo",
+   "expected": [
+    4,
+    true,
+    "0036000291452",
+    "0036000291452",
+    "0036000291452"
+   ],
+   "actual": [
+    4,
+    true,
+    "0036000291452",
+    "0036000291452",
+    "0036000291452"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-barcode.test.ts",
+   "title": "T16 compares exact EAN-13 validation on HTTP and MCP [cap:RT-09]",
+   "surface": "http",
+   "operation": "undo",
+   "expected": [
+    4,
+    true,
+    "0036000291452",
+    "0036000291452",
+    "0036000291452"
+   ],
+   "actual": [
+    4,
+    true,
+    "0036000291452",
+    "0036000291452",
+    "0036000291452"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-barcode.test.ts",
+   "title": "T16 compares exact EAN-13 validation on HTTP and MCP [cap:RT-09]",
+   "surface": "mcp",
+   "operation": "undo",
+   "expected": [
+    4,
+    true,
+    "0036000291452",
+    "0036000291452",
+    "0036000291452"
+   ],
+   "actual": [
+    4,
+    true,
+    "0036000291452",
+    "0036000291452",
+    "0036000291452"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-barcode.test.ts",
+   "title": "T13 preserves a barcode as text across an installed client edit and reopen [cap:RT-09]",
+   "surface": "sdk",
+   "operation": "independent reopen",
+   "expected": [
+    true,
+    "0036000291452",
+    "0036000291452"
+   ],
+   "actual": [
+    true,
+    "0036000291452",
+    "0036000291452"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-barcode.test.ts",
+   "title": "T16 compares exact EAN-13 validation on HTTP and MCP [cap:RT-09]",
+   "surface": "http",
+   "operation": "independent reopen",
+   "expected": [
+    true,
+    "0036000291452",
+    "0036000291452"
+   ],
+   "actual": [
+    true,
+    "0036000291452",
+    "0036000291452"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-barcode.test.ts",
+   "title": "T16 compares exact EAN-13 validation on HTTP and MCP [cap:RT-09]",
+   "surface": "mcp",
+   "operation": "independent reopen",
+   "expected": [
+    true,
+    "0036000291452",
+    "0036000291452"
+   ],
+   "actual": [
+    true,
+    "0036000291452",
+    "0036000291452"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-barcode.test.ts",
+   "title": "T13 preserves a barcode as text across an installed client edit and reopen [cap:RT-09]",
+   "surface": "sdk",
+   "operation": "redo",
+   "expected": [
+    5,
+    true,
+    "4006381333931",
+    "4006381333931",
+    "4006381333931"
+   ],
+   "actual": [
+    5,
+    true,
+    "4006381333931",
+    "4006381333931",
+    "4006381333931"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-barcode.test.ts",
+   "title": "T16 compares exact EAN-13 validation on HTTP and MCP [cap:RT-09]",
+   "surface": "http",
+   "operation": "redo",
+   "expected": [
+    5,
+    true,
+    "4006381333931",
+    "4006381333931",
+    "4006381333931"
+   ],
+   "actual": [
+    5,
+    true,
+    "4006381333931",
+    "4006381333931",
+    "4006381333931"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-barcode.test.ts",
+   "title": "T16 compares exact EAN-13 validation on HTTP and MCP [cap:RT-09]",
+   "surface": "mcp",
+   "operation": "redo",
+   "expected": [
+    5,
+    true,
+    "4006381333931",
+    "4006381333931",
+    "4006381333931"
+   ],
+   "actual": [
+    5,
+    true,
+    "4006381333931",
+    "4006381333931",
+    "4006381333931"
+   ]
+  }
+ ]
+}

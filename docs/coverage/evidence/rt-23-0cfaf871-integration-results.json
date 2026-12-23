@@ -1,0 +1,1263 @@
+{
+ "id": "RT-23",
+ "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+ "run": "Bun test run of record-outline.test.ts",
+ "fixture": "The files that these cases create: packages/checks/src/server/record-outline.test.ts",
+ "kind": "integration",
+ "rows": [
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T13 moves and restores a collapsed subtree using the installed SDK [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "sdk",
+   "operation": "moveRecord discovery",
+   "expected": [
+    "records.moveRecord",
+    "allowed",
+    true
+   ],
+   "actual": [
+    "records.moveRecord",
+    "allowed",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T16 compares nested and flat tables after edits on HTTP and MCP [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "http",
+   "operation": "moveRecord discovery",
+   "expected": [
+    "records.moveRecord",
+    "allowed",
+    true
+   ],
+   "actual": [
+    "records.moveRecord",
+    "allowed",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T16 compares nested and flat tables after edits on HTTP and MCP [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "mcp",
+   "operation": "moveRecord discovery",
+   "expected": [
+    "records.moveRecord",
+    "allowed",
+    true
+   ],
+   "actual": [
+    "records.moveRecord",
+    "allowed",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T13 moves and restores a collapsed subtree using the installed SDK [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "sdk",
+   "operation": "moveRecord viewer",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T16 compares nested and flat tables after edits on HTTP and MCP [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "http",
+   "operation": "moveRecord viewer",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T16 compares nested and flat tables after edits on HTTP and MCP [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "mcp",
+   "operation": "moveRecord viewer",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T13 moves and restores a collapsed subtree using the installed SDK [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "sdk",
+   "operation": "moveRecord missing",
+   "expected": "deleted",
+   "actual": "deleted"
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T16 compares nested and flat tables after edits on HTTP and MCP [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "http",
+   "operation": "moveRecord missing",
+   "expected": "deleted",
+   "actual": "deleted"
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T16 compares nested and flat tables after edits on HTTP and MCP [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "mcp",
+   "operation": "moveRecord missing",
+   "expected": "deleted",
+   "actual": "deleted"
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T13 moves and restores a collapsed subtree using the installed SDK [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "sdk",
+   "operation": "collapseRecord discovery",
+   "expected": [
+    "records.collapseRecord",
+    "allowed",
+    true
+   ],
+   "actual": [
+    "records.collapseRecord",
+    "allowed",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T16 compares nested and flat tables after edits on HTTP and MCP [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "http",
+   "operation": "collapseRecord discovery",
+   "expected": [
+    "records.collapseRecord",
+    "allowed",
+    true
+   ],
+   "actual": [
+    "records.collapseRecord",
+    "allowed",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T16 compares nested and flat tables after edits on HTTP and MCP [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "mcp",
+   "operation": "collapseRecord discovery",
+   "expected": [
+    "records.collapseRecord",
+    "allowed",
+    true
+   ],
+   "actual": [
+    "records.collapseRecord",
+    "allowed",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T13 moves and restores a collapsed subtree using the installed SDK [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "sdk",
+   "operation": "collapseRecord viewer",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T16 compares nested and flat tables after edits on HTTP and MCP [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "http",
+   "operation": "collapseRecord viewer",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T16 compares nested and flat tables after edits on HTTP and MCP [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "mcp",
+   "operation": "collapseRecord viewer",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T13 moves and restores a collapsed subtree using the installed SDK [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "sdk",
+   "operation": "collapseRecord missing",
+   "expected": "deleted",
+   "actual": "deleted"
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T16 compares nested and flat tables after edits on HTTP and MCP [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "http",
+   "operation": "collapseRecord missing",
+   "expected": "deleted",
+   "actual": "deleted"
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T16 compares nested and flat tables after edits on HTTP and MCP [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "mcp",
+   "operation": "collapseRecord missing",
+   "expected": "deleted",
+   "actual": "deleted"
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T13 moves and restores a collapsed subtree using the installed SDK [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "sdk",
+   "operation": "other organization",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T16 compares nested and flat tables after edits on HTTP and MCP [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "http",
+   "operation": "other organization",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T16 compares nested and flat tables after edits on HTTP and MCP [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "mcp",
+   "operation": "other organization",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T13 moves and restores a collapsed subtree using the installed SDK [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "sdk",
+   "operation": "mixed sort",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T16 compares nested and flat tables after edits on HTTP and MCP [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "http",
+   "operation": "mixed sort",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T16 compares nested and flat tables after edits on HTTP and MCP [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "mcp",
+   "operation": "mixed sort",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T13 moves and restores a collapsed subtree using the installed SDK [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "sdk",
+   "operation": "missing parent",
+   "expected": "deleted",
+   "actual": "deleted"
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T16 compares nested and flat tables after edits on HTTP and MCP [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "http",
+   "operation": "missing parent",
+   "expected": "deleted",
+   "actual": "deleted"
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T16 compares nested and flat tables after edits on HTTP and MCP [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "mcp",
+   "operation": "missing parent",
+   "expected": "deleted",
+   "actual": "deleted"
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T13 moves and restores a collapsed subtree using the installed SDK [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "sdk",
+   "operation": "bad position",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T16 compares nested and flat tables after edits on HTTP and MCP [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "http",
+   "operation": "bad position",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T16 compares nested and flat tables after edits on HTTP and MCP [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "mcp",
+   "operation": "bad position",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T13 moves and restores a collapsed subtree using the installed SDK [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "sdk",
+   "operation": "moveRecord retry",
+   "expected": [
+    3,
+    3,
+    true
+   ],
+   "actual": [
+    3,
+    3,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T16 compares nested and flat tables after edits on HTTP and MCP [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "http",
+   "operation": "moveRecord retry",
+   "expected": [
+    3,
+    3,
+    true
+   ],
+   "actual": [
+    3,
+    3,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T16 compares nested and flat tables after edits on HTTP and MCP [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "mcp",
+   "operation": "moveRecord retry",
+   "expected": [
+    3,
+    3,
+    true
+   ],
+   "actual": [
+    3,
+    3,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T13 moves and restores a collapsed subtree using the installed SDK [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "sdk",
+   "operation": "stale collapse",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T16 compares nested and flat tables after edits on HTTP and MCP [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "http",
+   "operation": "stale collapse",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T16 compares nested and flat tables after edits on HTTP and MCP [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "mcp",
+   "operation": "stale collapse",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T13 moves and restores a collapsed subtree using the installed SDK [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "sdk",
+   "operation": "undo move",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T16 compares nested and flat tables after edits on HTTP and MCP [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "http",
+   "operation": "undo move",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T16 compares nested and flat tables after edits on HTTP and MCP [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "mcp",
+   "operation": "undo move",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T13 moves and restores a collapsed subtree using the installed SDK [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "sdk",
+   "operation": "redo move",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T16 compares nested and flat tables after edits on HTTP and MCP [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "http",
+   "operation": "redo move",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T16 compares nested and flat tables after edits on HTTP and MCP [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "mcp",
+   "operation": "redo move",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T13 moves and restores a collapsed subtree using the installed SDK [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "sdk",
+   "operation": "collapseRecord retry",
+   "expected": [
+    7,
+    7,
+    true
+   ],
+   "actual": [
+    7,
+    7,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T16 compares nested and flat tables after edits on HTTP and MCP [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "http",
+   "operation": "collapseRecord retry",
+   "expected": [
+    7,
+    7,
+    true
+   ],
+   "actual": [
+    7,
+    7,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T16 compares nested and flat tables after edits on HTTP and MCP [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "mcp",
+   "operation": "collapseRecord retry",
+   "expected": [
+    7,
+    7,
+    true
+   ],
+   "actual": [
+    7,
+    7,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T13 moves and restores a collapsed subtree using the installed SDK [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "sdk",
+   "operation": "stale move",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T16 compares nested and flat tables after edits on HTTP and MCP [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "http",
+   "operation": "stale move",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T16 compares nested and flat tables after edits on HTTP and MCP [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "mcp",
+   "operation": "stale move",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T13 moves and restores a collapsed subtree using the installed SDK [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "sdk",
+   "operation": "undo collapse",
+   "expected": 4,
+   "actual": 4
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T16 compares nested and flat tables after edits on HTTP and MCP [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "http",
+   "operation": "undo collapse",
+   "expected": 4,
+   "actual": 4
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T16 compares nested and flat tables after edits on HTTP and MCP [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "mcp",
+   "operation": "undo collapse",
+   "expected": 4,
+   "actual": 4
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T13 moves and restores a collapsed subtree using the installed SDK [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "sdk",
+   "operation": "redo collapse",
+   "expected": 2,
+   "actual": 2
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T16 compares nested and flat tables after edits on HTTP and MCP [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "http",
+   "operation": "redo collapse",
+   "expected": 2,
+   "actual": 2
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T16 compares nested and flat tables after edits on HTTP and MCP [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "mcp",
+   "operation": "redo collapse",
+   "expected": 2,
+   "actual": 2
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T13 moves and restores a collapsed subtree using the installed SDK [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "sdk",
+   "operation": "collapsed subtree",
+   "expected": [
+    [
+     "B",
+     0,
+     false,
+     1,
+     1
+    ],
+    [
+     "A",
+     1,
+     true,
+     2,
+     1
+    ]
+   ],
+   "actual": [
+    [
+     "B",
+     0,
+     false,
+     1,
+     1
+    ],
+    [
+     "A",
+     1,
+     true,
+     2,
+     1
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T16 compares nested and flat tables after edits on HTTP and MCP [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "http",
+   "operation": "collapsed subtree",
+   "expected": [
+    [
+     "B",
+     0,
+     false,
+     1,
+     1
+    ],
+    [
+     "A",
+     1,
+     true,
+     2,
+     1
+    ]
+   ],
+   "actual": [
+    [
+     "B",
+     0,
+     false,
+     1,
+     1
+    ],
+    [
+     "A",
+     1,
+     true,
+     2,
+     1
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T16 compares nested and flat tables after edits on HTTP and MCP [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "mcp",
+   "operation": "collapsed subtree",
+   "expected": [
+    [
+     "B",
+     0,
+     false,
+     1,
+     1
+    ],
+    [
+     "A",
+     1,
+     true,
+     2,
+     1
+    ]
+   ],
+   "actual": [
+    [
+     "B",
+     0,
+     false,
+     1,
+     1
+    ],
+    [
+     "A",
+     1,
+     true,
+     2,
+     1
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T13 moves and restores a collapsed subtree using the installed SDK [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "sdk",
+   "operation": "cycle",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T16 compares nested and flat tables after edits on HTTP and MCP [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "http",
+   "operation": "cycle",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T16 compares nested and flat tables after edits on HTTP and MCP [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "mcp",
+   "operation": "cycle",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T13 moves and restores a collapsed subtree using the installed SDK [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "sdk",
+   "operation": "self",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T16 compares nested and flat tables after edits on HTTP and MCP [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "http",
+   "operation": "self",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T16 compares nested and flat tables after edits on HTTP and MCP [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "mcp",
+   "operation": "self",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T13 moves and restores a collapsed subtree using the installed SDK [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "sdk",
+   "operation": "nonempty parent",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T16 compares nested and flat tables after edits on HTTP and MCP [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "http",
+   "operation": "nonempty parent",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T16 compares nested and flat tables after edits on HTTP and MCP [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "mcp",
+   "operation": "nonempty parent",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T13 moves and restores a collapsed subtree using the installed SDK [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "sdk",
+   "operation": "unchanged after refusal",
+   "expected": [
+    [
+     "B",
+     0,
+     false,
+     1,
+     1
+    ],
+    [
+     "A",
+     1,
+     true,
+     2,
+     1
+    ]
+   ],
+   "actual": [
+    [
+     "B",
+     0,
+     false,
+     1,
+     1
+    ],
+    [
+     "A",
+     1,
+     true,
+     2,
+     1
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T16 compares nested and flat tables after edits on HTTP and MCP [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "http",
+   "operation": "unchanged after refusal",
+   "expected": [
+    [
+     "B",
+     0,
+     false,
+     1,
+     1
+    ],
+    [
+     "A",
+     1,
+     true,
+     2,
+     1
+    ]
+   ],
+   "actual": [
+    [
+     "B",
+     0,
+     false,
+     1,
+     1
+    ],
+    [
+     "A",
+     1,
+     true,
+     2,
+     1
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T16 compares nested and flat tables after edits on HTTP and MCP [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "mcp",
+   "operation": "unchanged after refusal",
+   "expected": [
+    [
+     "B",
+     0,
+     false,
+     1,
+     1
+    ],
+    [
+     "A",
+     1,
+     true,
+     2,
+     1
+    ]
+   ],
+   "actual": [
+    [
+     "B",
+     0,
+     false,
+     1,
+     1
+    ],
+    [
+     "A",
+     1,
+     true,
+     2,
+     1
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T13 moves and restores a collapsed subtree using the installed SDK [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "sdk",
+   "operation": "flat projection preserved",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T16 compares nested and flat tables after edits on HTTP and MCP [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "http",
+   "operation": "flat projection preserved",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T16 compares nested and flat tables after edits on HTTP and MCP [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "mcp",
+   "operation": "flat projection preserved",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T13 moves and restores a collapsed subtree using the installed SDK [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "sdk",
+   "operation": "continuation",
+   "expected": [
+    true,
+    true,
+    1
+   ],
+   "actual": [
+    true,
+    true,
+    1
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T16 compares nested and flat tables after edits on HTTP and MCP [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "http",
+   "operation": "continuation",
+   "expected": [
+    true,
+    true,
+    1
+   ],
+   "actual": [
+    true,
+    true,
+    1
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T16 compares nested and flat tables after edits on HTTP and MCP [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "mcp",
+   "operation": "continuation",
+   "expected": [
+    true,
+    true,
+    1
+   ],
+   "actual": [
+    true,
+    true,
+    1
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T13 moves and restores a collapsed subtree using the installed SDK [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "sdk",
+   "operation": "other view",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T16 compares nested and flat tables after edits on HTTP and MCP [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "http",
+   "operation": "other view",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T16 compares nested and flat tables after edits on HTTP and MCP [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "mcp",
+   "operation": "other view",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T13 moves and restores a collapsed subtree using the installed SDK [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "sdk",
+   "operation": "other caller",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T16 compares nested and flat tables after edits on HTTP and MCP [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "http",
+   "operation": "other caller",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T16 compares nested and flat tables after edits on HTTP and MCP [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "mcp",
+   "operation": "other caller",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T13 moves and restores a collapsed subtree using the installed SDK [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "sdk",
+   "operation": "restored outline",
+   "expected": [
+    true,
+    true,
+    true
+   ],
+   "actual": [
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T16 compares nested and flat tables after edits on HTTP and MCP [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "http",
+   "operation": "restored outline",
+   "expected": [
+    true,
+    true,
+    true
+   ],
+   "actual": [
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T16 compares nested and flat tables after edits on HTTP and MCP [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "mcp",
+   "operation": "restored outline",
+   "expected": [
+    true,
+    true,
+    true
+   ],
+   "actual": [
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T13 moves and restores a collapsed subtree using the installed SDK [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "sdk",
+   "operation": "opt-in import",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T16 compares nested and flat tables after edits on HTTP and MCP [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "http",
+   "operation": "opt-in import",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T16 compares nested and flat tables after edits on HTTP and MCP [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "mcp",
+   "operation": "opt-in import",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T13 moves and restores a collapsed subtree using the installed SDK [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "sdk",
+   "operation": "disabled import",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T16 compares nested and flat tables after edits on HTTP and MCP [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "http",
+   "operation": "disabled import",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T16 compares nested and flat tables after edits on HTTP and MCP [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "mcp",
+   "operation": "disabled import",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T13 moves and restores a collapsed subtree using the installed SDK [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "sdk",
+   "operation": "stale page",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T16 compares nested and flat tables after edits on HTTP and MCP [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "http",
+   "operation": "stale page",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T16 compares nested and flat tables after edits on HTTP and MCP [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "mcp",
+   "operation": "stale page",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T13 moves and restores a collapsed subtree using the installed SDK [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "sdk",
+   "operation": "preserved child order",
+   "expected": [
+    "B",
+    "A",
+    "D",
+    "C"
+   ],
+   "actual": [
+    "B",
+    "A",
+    "D",
+    "C"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T16 compares nested and flat tables after edits on HTTP and MCP [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "http",
+   "operation": "preserved child order",
+   "expected": [
+    "B",
+    "A",
+    "D",
+    "C"
+   ],
+   "actual": [
+    "B",
+    "A",
+    "D",
+    "C"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T16 compares nested and flat tables after edits on HTTP and MCP [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "mcp",
+   "operation": "preserved child order",
+   "expected": [
+    "B",
+    "A",
+    "D",
+    "C"
+   ],
+   "actual": [
+    "B",
+    "A",
+    "D",
+    "C"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T13 moves and restores a collapsed subtree using the installed SDK [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "sdk",
+   "operation": "stable sibling positions",
+   "expected": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "actual": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T16 compares nested and flat tables after edits on HTTP and MCP [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "http",
+   "operation": "stable sibling positions",
+   "expected": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "actual": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T16 compares nested and flat tables after edits on HTTP and MCP [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "mcp",
+   "operation": "stable sibling positions",
+   "expected": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "actual": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T13 moves and restores a collapsed subtree using the installed SDK [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "sdk",
+   "operation": "move to root",
+   "expected": [
+    "D",
+    "B",
+    "A",
+    "C"
+   ],
+   "actual": [
+    "D",
+    "B",
+    "A",
+    "C"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T16 compares nested and flat tables after edits on HTTP and MCP [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "http",
+   "operation": "move to root",
+   "expected": [
+    "D",
+    "B",
+    "A",
+    "C"
+   ],
+   "actual": [
+    "D",
+    "B",
+    "A",
+    "C"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T16 compares nested and flat tables after edits on HTTP and MCP [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "mcp",
+   "operation": "move to root",
+   "expected": [
+    "D",
+    "B",
+    "A",
+    "C"
+   ],
+   "actual": [
+    "D",
+    "B",
+    "A",
+    "C"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T13 moves and restores a collapsed subtree using the installed SDK [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "sdk",
+   "operation": "final flat order",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T16 compares nested and flat tables after edits on HTTP and MCP [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "http",
+   "operation": "final flat order",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/record-outline.test.ts",
+   "title": "T16 compares nested and flat tables after edits on HTTP and MCP [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]",
+   "surface": "mcp",
+   "operation": "final flat order",
+   "expected": true,
+   "actual": true
+  }
+ ]
+}

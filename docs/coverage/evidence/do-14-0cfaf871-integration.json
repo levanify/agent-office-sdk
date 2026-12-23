@@ -1,0 +1,14 @@
+{
+  "id": "DO-14",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of fold-clients.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/fold-clients.test.ts",
+  "scope": "18 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "54 matched",
+  "actual": "54 matched",
+  "path": "docs/coverage/evidence/do-14-0cfaf871-integration-results.json",
+  "digest": "142b443b19632ab5dada4ddb012d3df55faf3f6195f53e042800350a52fd0556"
+}

@@ -1,0 +1,14 @@
+{
+  "id": "SL-04",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of group-history.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/group-history.test.ts",
+  "scope": "17 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "51 matched",
+  "actual": "51 matched",
+  "path": "docs/coverage/evidence/sl-04-0cfaf871-integration-results.json",
+  "digest": "cdb432e1cf06c66a61c229403b4f69bfa7b7a3b331effad1245d2a92583623f9"
+}

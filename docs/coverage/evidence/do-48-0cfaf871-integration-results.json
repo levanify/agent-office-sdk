@@ -1,0 +1,531 @@
+{
+ "id": "DO-48",
+ "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+ "run": "Bun test run of reference-clients.test.ts",
+ "fixture": "The files that these cases create: packages/checks/src/server/reference-clients.test.ts",
+ "kind": "integration",
+ "rows": [
+  {
+   "file": "packages/checks/src/server/reference-clients.test.ts",
+   "title": "W09 T13 changes live Word picture, page and heading references through the installed client [cap:DO-48]",
+   "surface": "sdk",
+   "operation": "discover references",
+   "expected": [
+    "allowed",
+    true,
+    true,
+    true
+   ],
+   "actual": [
+    "allowed",
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/reference-clients.test.ts",
+   "title": "W09 compares moved figure references, heading edits and permission refusals on HTTP and MCP [cap:DO-48]",
+   "surface": "http",
+   "operation": "discover references",
+   "expected": [
+    "allowed",
+    true,
+    true,
+    true
+   ],
+   "actual": [
+    "allowed",
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/reference-clients.test.ts",
+   "title": "W09 compares moved figure references, heading edits and permission refusals on HTTP and MCP [cap:DO-48]",
+   "surface": "mcp",
+   "operation": "discover references",
+   "expected": [
+    "allowed",
+    true,
+    true,
+    true
+   ],
+   "actual": [
+    "allowed",
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/reference-clients.test.ts",
+   "title": "W09 T13 changes live Word picture, page and heading references through the installed client [cap:DO-48]",
+   "surface": "sdk",
+   "operation": "retry four references",
+   "expected": [
+    2,
+    2,
+    true
+   ],
+   "actual": [
+    2,
+    2,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/reference-clients.test.ts",
+   "title": "W09 compares moved figure references, heading edits and permission refusals on HTTP and MCP [cap:DO-48]",
+   "surface": "http",
+   "operation": "retry four references",
+   "expected": [
+    2,
+    2,
+    true
+   ],
+   "actual": [
+    2,
+    2,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/reference-clients.test.ts",
+   "title": "W09 compares moved figure references, heading edits and permission refusals on HTTP and MCP [cap:DO-48]",
+   "surface": "mcp",
+   "operation": "retry four references",
+   "expected": [
+    2,
+    2,
+    true
+   ],
+   "actual": [
+    2,
+    2,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/reference-clients.test.ts",
+   "title": "W09 T13 changes live Word picture, page and heading references through the installed client [cap:DO-48]",
+   "surface": "sdk",
+   "operation": "first results",
+   "expected": [
+    "See Figure 2",
+    "Page 2",
+    "A Results",
+    "B Results"
+   ],
+   "actual": [
+    "See Figure 2",
+    "Page 2",
+    "A Results",
+    "B Results"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/reference-clients.test.ts",
+   "title": "W09 compares moved figure references, heading edits and permission refusals on HTTP and MCP [cap:DO-48]",
+   "surface": "http",
+   "operation": "first results",
+   "expected": [
+    "See Figure 2",
+    "Page 2",
+    "A Results",
+    "B Results"
+   ],
+   "actual": [
+    "See Figure 2",
+    "Page 2",
+    "A Results",
+    "B Results"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/reference-clients.test.ts",
+   "title": "W09 compares moved figure references, heading edits and permission refusals on HTTP and MCP [cap:DO-48]",
+   "surface": "mcp",
+   "operation": "first results",
+   "expected": [
+    "See Figure 2",
+    "Page 2",
+    "A Results",
+    "B Results"
+   ],
+   "actual": [
+    "See Figure 2",
+    "Page 2",
+    "A Results",
+    "B Results"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/reference-clients.test.ts",
+   "title": "W09 T13 changes live Word picture, page and heading references through the installed client [cap:DO-48]",
+   "surface": "sdk",
+   "operation": "reordered and renamed",
+   "expected": [
+    "See Figure 1",
+    "Page 1",
+    "A Forecast",
+    "B Forecast"
+   ],
+   "actual": [
+    "See Figure 1",
+    "Page 1",
+    "A Forecast",
+    "B Forecast"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/reference-clients.test.ts",
+   "title": "W09 compares moved figure references, heading edits and permission refusals on HTTP and MCP [cap:DO-48]",
+   "surface": "http",
+   "operation": "reordered and renamed",
+   "expected": [
+    "See Figure 1",
+    "Page 1",
+    "A Forecast",
+    "B Forecast"
+   ],
+   "actual": [
+    "See Figure 1",
+    "Page 1",
+    "A Forecast",
+    "B Forecast"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/reference-clients.test.ts",
+   "title": "W09 compares moved figure references, heading edits and permission refusals on HTTP and MCP [cap:DO-48]",
+   "surface": "mcp",
+   "operation": "reordered and renamed",
+   "expected": [
+    "See Figure 1",
+    "Page 1",
+    "A Forecast",
+    "B Forecast"
+   ],
+   "actual": [
+    "See Figure 1",
+    "Page 1",
+    "A Forecast",
+    "B Forecast"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/reference-clients.test.ts",
+   "title": "W09 T13 changes live Word picture, page and heading references through the installed client [cap:DO-48]",
+   "surface": "sdk",
+   "operation": "stale reference",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/reference-clients.test.ts",
+   "title": "W09 compares moved figure references, heading edits and permission refusals on HTTP and MCP [cap:DO-48]",
+   "surface": "http",
+   "operation": "stale reference",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/reference-clients.test.ts",
+   "title": "W09 compares moved figure references, heading edits and permission refusals on HTTP and MCP [cap:DO-48]",
+   "surface": "mcp",
+   "operation": "stale reference",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/reference-clients.test.ts",
+   "title": "W09 T13 changes live Word picture, page and heading references through the installed client [cap:DO-48]",
+   "surface": "sdk",
+   "operation": "missing destination",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/reference-clients.test.ts",
+   "title": "W09 compares moved figure references, heading edits and permission refusals on HTTP and MCP [cap:DO-48]",
+   "surface": "http",
+   "operation": "missing destination",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/reference-clients.test.ts",
+   "title": "W09 compares moved figure references, heading edits and permission refusals on HTTP and MCP [cap:DO-48]",
+   "surface": "mcp",
+   "operation": "missing destination",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/reference-clients.test.ts",
+   "title": "W09 T13 changes live Word picture, page and heading references through the installed client [cap:DO-48]",
+   "surface": "sdk",
+   "operation": "atomic rollback",
+   "expected": [
+    "See Figure 1",
+    "Page 1",
+    "A Forecast",
+    "B Forecast"
+   ],
+   "actual": [
+    "See Figure 1",
+    "Page 1",
+    "A Forecast",
+    "B Forecast"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/reference-clients.test.ts",
+   "title": "W09 compares moved figure references, heading edits and permission refusals on HTTP and MCP [cap:DO-48]",
+   "surface": "http",
+   "operation": "atomic rollback",
+   "expected": [
+    "See Figure 1",
+    "Page 1",
+    "A Forecast",
+    "B Forecast"
+   ],
+   "actual": [
+    "See Figure 1",
+    "Page 1",
+    "A Forecast",
+    "B Forecast"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/reference-clients.test.ts",
+   "title": "W09 compares moved figure references, heading edits and permission refusals on HTTP and MCP [cap:DO-48]",
+   "surface": "mcp",
+   "operation": "atomic rollback",
+   "expected": [
+    "See Figure 1",
+    "Page 1",
+    "A Forecast",
+    "B Forecast"
+   ],
+   "actual": [
+    "See Figure 1",
+    "Page 1",
+    "A Forecast",
+    "B Forecast"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/reference-clients.test.ts",
+   "title": "W09 T13 changes live Word picture, page and heading references through the installed client [cap:DO-48]",
+   "surface": "sdk",
+   "operation": "undo restores targets",
+   "expected": [
+    "See Figure 2",
+    "Page 2",
+    "A Results",
+    "B Results"
+   ],
+   "actual": [
+    "See Figure 2",
+    "Page 2",
+    "A Results",
+    "B Results"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/reference-clients.test.ts",
+   "title": "W09 compares moved figure references, heading edits and permission refusals on HTTP and MCP [cap:DO-48]",
+   "surface": "http",
+   "operation": "undo restores targets",
+   "expected": [
+    "See Figure 2",
+    "Page 2",
+    "A Results",
+    "B Results"
+   ],
+   "actual": [
+    "See Figure 2",
+    "Page 2",
+    "A Results",
+    "B Results"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/reference-clients.test.ts",
+   "title": "W09 compares moved figure references, heading edits and permission refusals on HTTP and MCP [cap:DO-48]",
+   "surface": "mcp",
+   "operation": "undo restores targets",
+   "expected": [
+    "See Figure 2",
+    "Page 2",
+    "A Results",
+    "B Results"
+   ],
+   "actual": [
+    "See Figure 2",
+    "Page 2",
+    "A Results",
+    "B Results"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/reference-clients.test.ts",
+   "title": "W09 T13 changes live Word picture, page and heading references through the installed client [cap:DO-48]",
+   "surface": "sdk",
+   "operation": "reapplied references",
+   "expected": [
+    "See Figure 1",
+    "Page 1",
+    "A Forecast",
+    "B Forecast"
+   ],
+   "actual": [
+    "See Figure 1",
+    "Page 1",
+    "A Forecast",
+    "B Forecast"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/reference-clients.test.ts",
+   "title": "W09 compares moved figure references, heading edits and permission refusals on HTTP and MCP [cap:DO-48]",
+   "surface": "http",
+   "operation": "reapplied references",
+   "expected": [
+    "See Figure 1",
+    "Page 1",
+    "A Forecast",
+    "B Forecast"
+   ],
+   "actual": [
+    "See Figure 1",
+    "Page 1",
+    "A Forecast",
+    "B Forecast"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/reference-clients.test.ts",
+   "title": "W09 compares moved figure references, heading edits and permission refusals on HTTP and MCP [cap:DO-48]",
+   "surface": "mcp",
+   "operation": "reapplied references",
+   "expected": [
+    "See Figure 1",
+    "Page 1",
+    "A Forecast",
+    "B Forecast"
+   ],
+   "actual": [
+    "See Figure 1",
+    "Page 1",
+    "A Forecast",
+    "B Forecast"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/reference-clients.test.ts",
+   "title": "W09 T13 changes live Word picture, page and heading references through the installed client [cap:DO-48]",
+   "surface": "sdk",
+   "operation": "viewer results",
+   "expected": [
+    "See Figure 1",
+    "Page 1",
+    "A Forecast",
+    "B Forecast"
+   ],
+   "actual": [
+    "See Figure 1",
+    "Page 1",
+    "A Forecast",
+    "B Forecast"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/reference-clients.test.ts",
+   "title": "W09 compares moved figure references, heading edits and permission refusals on HTTP and MCP [cap:DO-48]",
+   "surface": "http",
+   "operation": "viewer results",
+   "expected": [
+    "See Figure 1",
+    "Page 1",
+    "A Forecast",
+    "B Forecast"
+   ],
+   "actual": [
+    "See Figure 1",
+    "Page 1",
+    "A Forecast",
+    "B Forecast"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/reference-clients.test.ts",
+   "title": "W09 compares moved figure references, heading edits and permission refusals on HTTP and MCP [cap:DO-48]",
+   "surface": "mcp",
+   "operation": "viewer results",
+   "expected": [
+    "See Figure 1",
+    "Page 1",
+    "A Forecast",
+    "B Forecast"
+   ],
+   "actual": [
+    "See Figure 1",
+    "Page 1",
+    "A Forecast",
+    "B Forecast"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/reference-clients.test.ts",
+   "title": "W09 T13 changes live Word picture, page and heading references through the installed client [cap:DO-48]",
+   "surface": "sdk",
+   "operation": "viewer cannot refer",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/reference-clients.test.ts",
+   "title": "W09 compares moved figure references, heading edits and permission refusals on HTTP and MCP [cap:DO-48]",
+   "surface": "http",
+   "operation": "viewer cannot refer",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/reference-clients.test.ts",
+   "title": "W09 compares moved figure references, heading edits and permission refusals on HTTP and MCP [cap:DO-48]",
+   "surface": "mcp",
+   "operation": "viewer cannot refer",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/reference-clients.test.ts",
+   "title": "W09 T13 changes live Word picture, page and heading references through the installed client [cap:DO-48]",
+   "surface": "sdk",
+   "operation": "deny unrelated read",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/reference-clients.test.ts",
+   "title": "W09 compares moved figure references, heading edits and permission refusals on HTTP and MCP [cap:DO-48]",
+   "surface": "http",
+   "operation": "deny unrelated read",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/reference-clients.test.ts",
+   "title": "W09 compares moved figure references, heading edits and permission refusals on HTTP and MCP [cap:DO-48]",
+   "surface": "mcp",
+   "operation": "deny unrelated read",
+   "expected": "not_found",
+   "actual": "not_found"
+  }
+ ]
+}

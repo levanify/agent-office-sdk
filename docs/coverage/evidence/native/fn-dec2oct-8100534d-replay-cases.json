@@ -1,0 +1,150 @@
+{
+  "id": "FN-DEC2OCT",
+  "build": "8100534df4b54c9e21a477b38188750fe76000dd",
+  "rows": [
+    {
+      "fixture": "radix",
+      "input": "79f9a62eb08efb3b5969ca685d53f82143fa08d328a38303ddea3ca8031cb63c",
+      "saved": "549ed37e5f401f19c425d5056f5dfa4caec2b3ed5083688ecaeea6cf3e9d0615",
+      "at": "C158",
+      "operation": "DEC2OCT(0)",
+      "expected": "0",
+      "actual": "0"
+    },
+    {
+      "fixture": "radix",
+      "input": "79f9a62eb08efb3b5969ca685d53f82143fa08d328a38303ddea3ca8031cb63c",
+      "saved": "549ed37e5f401f19c425d5056f5dfa4caec2b3ed5083688ecaeea6cf3e9d0615",
+      "at": "C159",
+      "operation": "DEC2OCT(1)",
+      "expected": "1",
+      "actual": "1"
+    },
+    {
+      "fixture": "radix",
+      "input": "79f9a62eb08efb3b5969ca685d53f82143fa08d328a38303ddea3ca8031cb63c",
+      "saved": "549ed37e5f401f19c425d5056f5dfa4caec2b3ed5083688ecaeea6cf3e9d0615",
+      "at": "C160",
+      "operation": "DEC2OCT(7)",
+      "expected": "7",
+      "actual": "7"
+    },
+    {
+      "fixture": "radix",
+      "input": "79f9a62eb08efb3b5969ca685d53f82143fa08d328a38303ddea3ca8031cb63c",
+      "saved": "549ed37e5f401f19c425d5056f5dfa4caec2b3ed5083688ecaeea6cf3e9d0615",
+      "at": "C161",
+      "operation": "DEC2OCT(9)",
+      "expected": "11",
+      "actual": "11"
+    },
+    {
+      "fixture": "radix",
+      "input": "79f9a62eb08efb3b5969ca685d53f82143fa08d328a38303ddea3ca8031cb63c",
+      "saved": "549ed37e5f401f19c425d5056f5dfa4caec2b3ed5083688ecaeea6cf3e9d0615",
+      "at": "C162",
+      "operation": "DEC2OCT(10)",
+      "expected": "12",
+      "actual": "12"
+    },
+    {
+      "fixture": "radix",
+      "input": "79f9a62eb08efb3b5969ca685d53f82143fa08d328a38303ddea3ca8031cb63c",
+      "saved": "549ed37e5f401f19c425d5056f5dfa4caec2b3ed5083688ecaeea6cf3e9d0615",
+      "at": "C163",
+      "operation": "DEC2OCT(32)",
+      "expected": "40",
+      "actual": "40"
+    },
+    {
+      "fixture": "radix",
+      "input": "79f9a62eb08efb3b5969ca685d53f82143fa08d328a38303ddea3ca8031cb63c",
+      "saved": "549ed37e5f401f19c425d5056f5dfa4caec2b3ed5083688ecaeea6cf3e9d0615",
+      "at": "C164",
+      "operation": "DEC2OCT(63)",
+      "expected": "77",
+      "actual": "77"
+    },
+    {
+      "fixture": "radix",
+      "input": "79f9a62eb08efb3b5969ca685d53f82143fa08d328a38303ddea3ca8031cb63c",
+      "saved": "549ed37e5f401f19c425d5056f5dfa4caec2b3ed5083688ecaeea6cf3e9d0615",
+      "at": "C165",
+      "operation": "DEC2OCT(99)",
+      "expected": "143",
+      "actual": "143"
+    },
+    {
+      "fixture": "radix",
+      "input": "79f9a62eb08efb3b5969ca685d53f82143fa08d328a38303ddea3ca8031cb63c",
+      "saved": "549ed37e5f401f19c425d5056f5dfa4caec2b3ed5083688ecaeea6cf3e9d0615",
+      "at": "C166",
+      "operation": "DEC2OCT(255)",
+      "expected": "377",
+      "actual": "377"
+    },
+    {
+      "fixture": "radix",
+      "input": "79f9a62eb08efb3b5969ca685d53f82143fa08d328a38303ddea3ca8031cb63c",
+      "saved": "549ed37e5f401f19c425d5056f5dfa4caec2b3ed5083688ecaeea6cf3e9d0615",
+      "at": "C167",
+      "operation": "DEC2OCT(536870911)",
+      "expected": "3777777777",
+      "actual": "3777777777"
+    },
+    {
+      "fixture": "radix",
+      "input": "79f9a62eb08efb3b5969ca685d53f82143fa08d328a38303ddea3ca8031cb63c",
+      "saved": "549ed37e5f401f19c425d5056f5dfa4caec2b3ed5083688ecaeea6cf3e9d0615",
+      "at": "C168",
+      "operation": "DEC2OCT(-1)",
+      "expected": "7777777777",
+      "actual": "7777777777"
+    },
+    {
+      "fixture": "radix",
+      "input": "79f9a62eb08efb3b5969ca685d53f82143fa08d328a38303ddea3ca8031cb63c",
+      "saved": "549ed37e5f401f19c425d5056f5dfa4caec2b3ed5083688ecaeea6cf3e9d0615",
+      "at": "C169",
+      "operation": "DEC2OCT(-2)",
+      "expected": "7777777776",
+      "actual": "7777777776"
+    },
+    {
+      "fixture": "radix",
+      "input": "79f9a62eb08efb3b5969ca685d53f82143fa08d328a38303ddea3ca8031cb63c",
+      "saved": "549ed37e5f401f19c425d5056f5dfa4caec2b3ed5083688ecaeea6cf3e9d0615",
+      "at": "C170",
+      "operation": "DEC2OCT(-9)",
+      "expected": "7777777767",
+      "actual": "7777777767"
+    },
+    {
+      "fixture": "radix",
+      "input": "79f9a62eb08efb3b5969ca685d53f82143fa08d328a38303ddea3ca8031cb63c",
+      "saved": "549ed37e5f401f19c425d5056f5dfa4caec2b3ed5083688ecaeea6cf3e9d0615",
+      "at": "C171",
+      "operation": "DEC2OCT(-37)",
+      "expected": "7777777733",
+      "actual": "7777777733"
+    },
+    {
+      "fixture": "radix",
+      "input": "79f9a62eb08efb3b5969ca685d53f82143fa08d328a38303ddea3ca8031cb63c",
+      "saved": "549ed37e5f401f19c425d5056f5dfa4caec2b3ed5083688ecaeea6cf3e9d0615",
+      "at": "C172",
+      "operation": "DEC2OCT(-536870912)",
+      "expected": "4000000000",
+      "actual": "4000000000"
+    },
+    {
+      "fixture": "radix",
+      "input": "79f9a62eb08efb3b5969ca685d53f82143fa08d328a38303ddea3ca8031cb63c",
+      "saved": "549ed37e5f401f19c425d5056f5dfa4caec2b3ed5083688ecaeea6cf3e9d0615",
+      "at": "C173",
+      "operation": "DEC2OCT(1,4)",
+      "expected": "0001",
+      "actual": "0001"
+    }
+  ]
+}

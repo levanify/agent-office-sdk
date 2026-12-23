@@ -1,0 +1,780 @@
+{
+  "id": "F01",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "rows": [
+    {
+      "fixture": "report-full",
+      "input": "6608c75c65ec2f784391a3ca5660f11da1a172775dc25be555e10fa739901701",
+      "saved": "90196b5e53964dd9c7765160eacfd220880ca07c2d8c728fec0da20c8dc95c04",
+      "at": "page 1 says Harbour report for Ada · in the PDF from Office",
+      "operation": "a report is given out in full",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-full",
+      "input": "6608c75c65ec2f784391a3ca5660f11da1a172775dc25be555e10fa739901701",
+      "saved": "90196b5e53964dd9c7765160eacfd220880ca07c2d8c728fec0da20c8dc95c04",
+      "at": "page 1 says Traffic grew · in the PDF from Office",
+      "operation": "a report is given out in full",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-full",
+      "input": "6608c75c65ec2f784391a3ca5660f11da1a172775dc25be555e10fa739901701",
+      "saved": "90196b5e53964dd9c7765160eacfd220880ca07c2d8c728fec0da20c8dc95c04",
+      "at": "page 1 says fast · in the PDF from Office",
+      "operation": "a report is given out in full",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-full",
+      "input": "6608c75c65ec2f784391a3ca5660f11da1a172775dc25be555e10fa739901701",
+      "saved": "90196b5e53964dd9c7765160eacfd220880ca07c2d8c728fec0da20c8dc95c04",
+      "at": "page 1 says 2. Second step · in the PDF from Office",
+      "operation": "a report is given out in full",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-full",
+      "input": "6608c75c65ec2f784391a3ca5660f11da1a172775dc25be555e10fa739901701",
+      "saved": "90196b5e53964dd9c7765160eacfd220880ca07c2d8c728fec0da20c8dc95c04",
+      "at": "page 1 says Since last year · in the PDF from Office",
+      "operation": "a report is given out in full",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-full",
+      "input": "6608c75c65ec2f784391a3ca5660f11da1a172775dc25be555e10fa739901701",
+      "saved": "90196b5e53964dd9c7765160eacfd220880ca07c2d8c728fec0da20c8dc95c04",
+      "at": "page 1 says Harbour office · in the PDF from Office",
+      "operation": "a report is given out in full",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-full",
+      "input": "6608c75c65ec2f784391a3ca5660f11da1a172775dc25be555e10fa739901701",
+      "saved": "90196b5e53964dd9c7765160eacfd220880ca07c2d8c728fec0da20c8dc95c04",
+      "at": "page 1 says Leaf 1 · in the PDF from Office",
+      "operation": "a report is given out in full",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-full",
+      "input": "6608c75c65ec2f784391a3ca5660f11da1a172775dc25be555e10fa739901701",
+      "saved": "90196b5e53964dd9c7765160eacfd220880ca07c2d8c728fec0da20c8dc95c04",
+      "at": "page 2 says Table 1: Ships at each quay · in the PDF from Office",
+      "operation": "a report is given out in full",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-full",
+      "input": "6608c75c65ec2f784391a3ca5660f11da1a172775dc25be555e10fa739901701",
+      "saved": "90196b5e53964dd9c7765160eacfd220880ca07c2d8c728fec0da20c8dc95c04",
+      "at": "page 2 says South 30 · in the PDF from Office",
+      "operation": "a report is given out in full",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-full",
+      "input": "6608c75c65ec2f784391a3ca5660f11da1a172775dc25be555e10fa739901701",
+      "saved": "90196b5e53964dd9c7765160eacfd220880ca07c2d8c728fec0da20c8dc95c04",
+      "at": "page 2 says Turn to page 2 · in the PDF from Office",
+      "operation": "a report is given out in full",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-full",
+      "input": "6608c75c65ec2f784391a3ca5660f11da1a172775dc25be555e10fa739901701",
+      "saved": "90196b5e53964dd9c7765160eacfd220880ca07c2d8c728fec0da20c8dc95c04",
+      "at": "page 2 says Leaf 2 · in the PDF from Office",
+      "operation": "a report is given out in full",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-clean",
+      "input": "baa5e094da453ddbaf69258b70247a1022648552b1ad5954e07d974e4ea739cd",
+      "saved": "6d8ce218bf67e313e15c67a65cbaaac250c28feb260b1fce3094bffbe1841e4a",
+      "at": "page 1 says Harbour report for Ada · in the PDF from Office",
+      "operation": "a clean copy of a report",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-clean",
+      "input": "baa5e094da453ddbaf69258b70247a1022648552b1ad5954e07d974e4ea739cd",
+      "saved": "6d8ce218bf67e313e15c67a65cbaaac250c28feb260b1fce3094bffbe1841e4a",
+      "at": "page 1 says Traffic grew · in the PDF from Office",
+      "operation": "a clean copy of a report",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-clean",
+      "input": "baa5e094da453ddbaf69258b70247a1022648552b1ad5954e07d974e4ea739cd",
+      "saved": "6d8ce218bf67e313e15c67a65cbaaac250c28feb260b1fce3094bffbe1841e4a",
+      "at": "page 1 says fast · in the PDF from Office",
+      "operation": "a clean copy of a report",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-clean",
+      "input": "baa5e094da453ddbaf69258b70247a1022648552b1ad5954e07d974e4ea739cd",
+      "saved": "6d8ce218bf67e313e15c67a65cbaaac250c28feb260b1fce3094bffbe1841e4a",
+      "at": "page 1 says 2. Second step · in the PDF from Office",
+      "operation": "a clean copy of a report",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-clean",
+      "input": "baa5e094da453ddbaf69258b70247a1022648552b1ad5954e07d974e4ea739cd",
+      "saved": "6d8ce218bf67e313e15c67a65cbaaac250c28feb260b1fce3094bffbe1841e4a",
+      "at": "page 1 says Since last year · in the PDF from Office",
+      "operation": "a clean copy of a report",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-clean",
+      "input": "baa5e094da453ddbaf69258b70247a1022648552b1ad5954e07d974e4ea739cd",
+      "saved": "6d8ce218bf67e313e15c67a65cbaaac250c28feb260b1fce3094bffbe1841e4a",
+      "at": "page 1 says Harbour office · in the PDF from Office",
+      "operation": "a clean copy of a report",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-clean",
+      "input": "baa5e094da453ddbaf69258b70247a1022648552b1ad5954e07d974e4ea739cd",
+      "saved": "6d8ce218bf67e313e15c67a65cbaaac250c28feb260b1fce3094bffbe1841e4a",
+      "at": "page 1 says Leaf 1 · in the PDF from Office",
+      "operation": "a clean copy of a report",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-clean",
+      "input": "baa5e094da453ddbaf69258b70247a1022648552b1ad5954e07d974e4ea739cd",
+      "saved": "6d8ce218bf67e313e15c67a65cbaaac250c28feb260b1fce3094bffbe1841e4a",
+      "at": "page 2 says Table 1: Ships at each quay · in the PDF from Office",
+      "operation": "a clean copy of a report",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-clean",
+      "input": "baa5e094da453ddbaf69258b70247a1022648552b1ad5954e07d974e4ea739cd",
+      "saved": "6d8ce218bf67e313e15c67a65cbaaac250c28feb260b1fce3094bffbe1841e4a",
+      "at": "page 2 says South 30 · in the PDF from Office",
+      "operation": "a clean copy of a report",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-clean",
+      "input": "baa5e094da453ddbaf69258b70247a1022648552b1ad5954e07d974e4ea739cd",
+      "saved": "6d8ce218bf67e313e15c67a65cbaaac250c28feb260b1fce3094bffbe1841e4a",
+      "at": "page 2 says Turn to page 2 · in the PDF from Office",
+      "operation": "a clean copy of a report",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-clean",
+      "input": "baa5e094da453ddbaf69258b70247a1022648552b1ad5954e07d974e4ea739cd",
+      "saved": "6d8ce218bf67e313e15c67a65cbaaac250c28feb260b1fce3094bffbe1841e4a",
+      "at": "page 2 says Leaf 2 · in the PDF from Office",
+      "operation": "a clean copy of a report",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-for-ada",
+      "input": "baa5e094da453ddbaf69258b70247a1022648552b1ad5954e07d974e4ea739cd",
+      "saved": "83d75530d446c39b0f594294be51683770f3f9c6e63934aed83f6d2845ba6964",
+      "at": "page 1 says Harbour report for Ada · in the PDF from Office",
+      "operation": "a report is filled in for one recipient",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-for-ada",
+      "input": "baa5e094da453ddbaf69258b70247a1022648552b1ad5954e07d974e4ea739cd",
+      "saved": "83d75530d446c39b0f594294be51683770f3f9c6e63934aed83f6d2845ba6964",
+      "at": "page 1 says Traffic grew · in the PDF from Office",
+      "operation": "a report is filled in for one recipient",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-for-ada",
+      "input": "baa5e094da453ddbaf69258b70247a1022648552b1ad5954e07d974e4ea739cd",
+      "saved": "83d75530d446c39b0f594294be51683770f3f9c6e63934aed83f6d2845ba6964",
+      "at": "page 1 says fast · in the PDF from Office",
+      "operation": "a report is filled in for one recipient",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-for-ada",
+      "input": "baa5e094da453ddbaf69258b70247a1022648552b1ad5954e07d974e4ea739cd",
+      "saved": "83d75530d446c39b0f594294be51683770f3f9c6e63934aed83f6d2845ba6964",
+      "at": "page 1 says 2. Second step · in the PDF from Office",
+      "operation": "a report is filled in for one recipient",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-for-ada",
+      "input": "baa5e094da453ddbaf69258b70247a1022648552b1ad5954e07d974e4ea739cd",
+      "saved": "83d75530d446c39b0f594294be51683770f3f9c6e63934aed83f6d2845ba6964",
+      "at": "page 1 says Since last year · in the PDF from Office",
+      "operation": "a report is filled in for one recipient",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-for-ada",
+      "input": "baa5e094da453ddbaf69258b70247a1022648552b1ad5954e07d974e4ea739cd",
+      "saved": "83d75530d446c39b0f594294be51683770f3f9c6e63934aed83f6d2845ba6964",
+      "at": "page 1 says Harbour office · in the PDF from Office",
+      "operation": "a report is filled in for one recipient",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-for-ada",
+      "input": "baa5e094da453ddbaf69258b70247a1022648552b1ad5954e07d974e4ea739cd",
+      "saved": "83d75530d446c39b0f594294be51683770f3f9c6e63934aed83f6d2845ba6964",
+      "at": "page 1 says Leaf 1 · in the PDF from Office",
+      "operation": "a report is filled in for one recipient",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-for-ada",
+      "input": "baa5e094da453ddbaf69258b70247a1022648552b1ad5954e07d974e4ea739cd",
+      "saved": "83d75530d446c39b0f594294be51683770f3f9c6e63934aed83f6d2845ba6964",
+      "at": "page 2 says Table 1: Ships at each quay · in the PDF from Office",
+      "operation": "a report is filled in for one recipient",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-for-ada",
+      "input": "baa5e094da453ddbaf69258b70247a1022648552b1ad5954e07d974e4ea739cd",
+      "saved": "83d75530d446c39b0f594294be51683770f3f9c6e63934aed83f6d2845ba6964",
+      "at": "page 2 says South 30 · in the PDF from Office",
+      "operation": "a report is filled in for one recipient",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-for-ada",
+      "input": "baa5e094da453ddbaf69258b70247a1022648552b1ad5954e07d974e4ea739cd",
+      "saved": "83d75530d446c39b0f594294be51683770f3f9c6e63934aed83f6d2845ba6964",
+      "at": "page 2 says Turn to page 2 · in the PDF from Office",
+      "operation": "a report is filled in for one recipient",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-for-ada",
+      "input": "baa5e094da453ddbaf69258b70247a1022648552b1ad5954e07d974e4ea739cd",
+      "saved": "83d75530d446c39b0f594294be51683770f3f9c6e63934aed83f6d2845ba6964",
+      "at": "page 2 says Leaf 2 · in the PDF from Office",
+      "operation": "a report is filled in for one recipient",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-as-doc",
+      "input": "66c1aeaf39dc3bb3e1cf94a7926f1edc04942817bf73a97f8838e6a5f2cf1fbf",
+      "saved": "8b62ff39b0b131de6f4c7b0d080ad1dae1411237dd864480edbd156a64dc7046",
+      "at": "page 1 says Harbour report for Ada · in the PDF from Office",
+      "operation": "a report is given out as DOC. Formatting and warnings are not compared",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-as-doc",
+      "input": "66c1aeaf39dc3bb3e1cf94a7926f1edc04942817bf73a97f8838e6a5f2cf1fbf",
+      "saved": "8b62ff39b0b131de6f4c7b0d080ad1dae1411237dd864480edbd156a64dc7046",
+      "at": "page 1 says Traffic grew · in the PDF from Office",
+      "operation": "a report is given out as DOC. Formatting and warnings are not compared",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-as-doc",
+      "input": "66c1aeaf39dc3bb3e1cf94a7926f1edc04942817bf73a97f8838e6a5f2cf1fbf",
+      "saved": "8b62ff39b0b131de6f4c7b0d080ad1dae1411237dd864480edbd156a64dc7046",
+      "at": "page 1 says fast · in the PDF from Office",
+      "operation": "a report is given out as DOC. Formatting and warnings are not compared",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-as-doc",
+      "input": "66c1aeaf39dc3bb3e1cf94a7926f1edc04942817bf73a97f8838e6a5f2cf1fbf",
+      "saved": "8b62ff39b0b131de6f4c7b0d080ad1dae1411237dd864480edbd156a64dc7046",
+      "at": "page 1 says 2. Second step · in the PDF from Office",
+      "operation": "a report is given out as DOC. Formatting and warnings are not compared",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-as-doc",
+      "input": "66c1aeaf39dc3bb3e1cf94a7926f1edc04942817bf73a97f8838e6a5f2cf1fbf",
+      "saved": "8b62ff39b0b131de6f4c7b0d080ad1dae1411237dd864480edbd156a64dc7046",
+      "at": "page 1 says Since last year · in the PDF from Office",
+      "operation": "a report is given out as DOC. Formatting and warnings are not compared",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-as-doc",
+      "input": "66c1aeaf39dc3bb3e1cf94a7926f1edc04942817bf73a97f8838e6a5f2cf1fbf",
+      "saved": "8b62ff39b0b131de6f4c7b0d080ad1dae1411237dd864480edbd156a64dc7046",
+      "at": "page 1 says Harbour office · in the PDF from Office",
+      "operation": "a report is given out as DOC. Formatting and warnings are not compared",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-as-doc",
+      "input": "66c1aeaf39dc3bb3e1cf94a7926f1edc04942817bf73a97f8838e6a5f2cf1fbf",
+      "saved": "8b62ff39b0b131de6f4c7b0d080ad1dae1411237dd864480edbd156a64dc7046",
+      "at": "page 1 says Leaf 1 · in the PDF from Office",
+      "operation": "a report is given out as DOC. Formatting and warnings are not compared",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-as-doc",
+      "input": "66c1aeaf39dc3bb3e1cf94a7926f1edc04942817bf73a97f8838e6a5f2cf1fbf",
+      "saved": "8b62ff39b0b131de6f4c7b0d080ad1dae1411237dd864480edbd156a64dc7046",
+      "at": "page 2 says Table 1: Ships at each quay · in the PDF from Office",
+      "operation": "a report is given out as DOC. Formatting and warnings are not compared",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-as-doc",
+      "input": "66c1aeaf39dc3bb3e1cf94a7926f1edc04942817bf73a97f8838e6a5f2cf1fbf",
+      "saved": "8b62ff39b0b131de6f4c7b0d080ad1dae1411237dd864480edbd156a64dc7046",
+      "at": "page 2 says South 30 · in the PDF from Office",
+      "operation": "a report is given out as DOC. Formatting and warnings are not compared",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-as-doc",
+      "input": "66c1aeaf39dc3bb3e1cf94a7926f1edc04942817bf73a97f8838e6a5f2cf1fbf",
+      "saved": "8b62ff39b0b131de6f4c7b0d080ad1dae1411237dd864480edbd156a64dc7046",
+      "at": "page 2 says Turn to page 2 · in the PDF from Office",
+      "operation": "a report is given out as DOC. Formatting and warnings are not compared",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-as-doc",
+      "input": "66c1aeaf39dc3bb3e1cf94a7926f1edc04942817bf73a97f8838e6a5f2cf1fbf",
+      "saved": "8b62ff39b0b131de6f4c7b0d080ad1dae1411237dd864480edbd156a64dc7046",
+      "at": "page 2 says Leaf 2 · in the PDF from Office",
+      "operation": "a report is given out as DOC. Formatting and warnings are not compared",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-as-odt",
+      "input": "903f2b6af40aacab3b7089bb395a3aee13656f43a404da5dfa8840b94d185ae5",
+      "saved": "29184adad343bff73ef30c0194044037c417d9425b750a1544883d0dde43393f",
+      "at": "page 1 says Harbour report for Ada · in the PDF from Office",
+      "operation": "a report is given out as ODT. Only our writing is compared, not our reading",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-as-odt",
+      "input": "903f2b6af40aacab3b7089bb395a3aee13656f43a404da5dfa8840b94d185ae5",
+      "saved": "29184adad343bff73ef30c0194044037c417d9425b750a1544883d0dde43393f",
+      "at": "page 1 says Traffic grew · in the PDF from Office",
+      "operation": "a report is given out as ODT. Only our writing is compared, not our reading",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-as-odt",
+      "input": "903f2b6af40aacab3b7089bb395a3aee13656f43a404da5dfa8840b94d185ae5",
+      "saved": "29184adad343bff73ef30c0194044037c417d9425b750a1544883d0dde43393f",
+      "at": "page 1 says fast · in the PDF from Office",
+      "operation": "a report is given out as ODT. Only our writing is compared, not our reading",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-as-odt",
+      "input": "903f2b6af40aacab3b7089bb395a3aee13656f43a404da5dfa8840b94d185ae5",
+      "saved": "29184adad343bff73ef30c0194044037c417d9425b750a1544883d0dde43393f",
+      "at": "page 1 says 2. Second step · in the PDF from Office",
+      "operation": "a report is given out as ODT. Only our writing is compared, not our reading",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-as-odt",
+      "input": "903f2b6af40aacab3b7089bb395a3aee13656f43a404da5dfa8840b94d185ae5",
+      "saved": "29184adad343bff73ef30c0194044037c417d9425b750a1544883d0dde43393f",
+      "at": "page 1 says Since last year · in the PDF from Office",
+      "operation": "a report is given out as ODT. Only our writing is compared, not our reading",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-as-odt",
+      "input": "903f2b6af40aacab3b7089bb395a3aee13656f43a404da5dfa8840b94d185ae5",
+      "saved": "29184adad343bff73ef30c0194044037c417d9425b750a1544883d0dde43393f",
+      "at": "page 1 says Harbour office · in the PDF from Office",
+      "operation": "a report is given out as ODT. Only our writing is compared, not our reading",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-as-odt",
+      "input": "903f2b6af40aacab3b7089bb395a3aee13656f43a404da5dfa8840b94d185ae5",
+      "saved": "29184adad343bff73ef30c0194044037c417d9425b750a1544883d0dde43393f",
+      "at": "page 1 says Leaf 1 · in the PDF from Office",
+      "operation": "a report is given out as ODT. Only our writing is compared, not our reading",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-as-odt",
+      "input": "903f2b6af40aacab3b7089bb395a3aee13656f43a404da5dfa8840b94d185ae5",
+      "saved": "29184adad343bff73ef30c0194044037c417d9425b750a1544883d0dde43393f",
+      "at": "page 2 says Table 1: Ships at each quay · in the PDF from Office",
+      "operation": "a report is given out as ODT. Only our writing is compared, not our reading",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-as-odt",
+      "input": "903f2b6af40aacab3b7089bb395a3aee13656f43a404da5dfa8840b94d185ae5",
+      "saved": "29184adad343bff73ef30c0194044037c417d9425b750a1544883d0dde43393f",
+      "at": "page 2 says South 30 · in the PDF from Office",
+      "operation": "a report is given out as ODT. Only our writing is compared, not our reading",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-as-odt",
+      "input": "903f2b6af40aacab3b7089bb395a3aee13656f43a404da5dfa8840b94d185ae5",
+      "saved": "29184adad343bff73ef30c0194044037c417d9425b750a1544883d0dde43393f",
+      "at": "page 2 says Turn to page 2 · in the PDF from Office",
+      "operation": "a report is given out as ODT. Only our writing is compared, not our reading",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-as-odt",
+      "input": "903f2b6af40aacab3b7089bb395a3aee13656f43a404da5dfa8840b94d185ae5",
+      "saved": "29184adad343bff73ef30c0194044037c417d9425b750a1544883d0dde43393f",
+      "at": "page 2 says Leaf 2 · in the PDF from Office",
+      "operation": "a report is given out as ODT. Only our writing is compared, not our reading",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-as-rtf",
+      "input": "50c7bcef44f2143fbba3489ab2fc33e66f30525a5a3951fe186bcf0a980ab54f",
+      "saved": "f36d4844200e6e49d7c8fa468fd8aa234687b8b25e042777b537ecb6d410ce23",
+      "at": "page 1 says Harbour report for Ada · in the PDF from Office",
+      "operation": "a report is given out as RTF. HTML and links are not compared",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-as-rtf",
+      "input": "50c7bcef44f2143fbba3489ab2fc33e66f30525a5a3951fe186bcf0a980ab54f",
+      "saved": "f36d4844200e6e49d7c8fa468fd8aa234687b8b25e042777b537ecb6d410ce23",
+      "at": "page 1 says Traffic grew · in the PDF from Office",
+      "operation": "a report is given out as RTF. HTML and links are not compared",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-as-rtf",
+      "input": "50c7bcef44f2143fbba3489ab2fc33e66f30525a5a3951fe186bcf0a980ab54f",
+      "saved": "f36d4844200e6e49d7c8fa468fd8aa234687b8b25e042777b537ecb6d410ce23",
+      "at": "page 1 says fast · in the PDF from Office",
+      "operation": "a report is given out as RTF. HTML and links are not compared",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-as-rtf",
+      "input": "50c7bcef44f2143fbba3489ab2fc33e66f30525a5a3951fe186bcf0a980ab54f",
+      "saved": "f36d4844200e6e49d7c8fa468fd8aa234687b8b25e042777b537ecb6d410ce23",
+      "at": "page 1 says 2. Second step · in the PDF from Office",
+      "operation": "a report is given out as RTF. HTML and links are not compared",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-as-rtf",
+      "input": "50c7bcef44f2143fbba3489ab2fc33e66f30525a5a3951fe186bcf0a980ab54f",
+      "saved": "f36d4844200e6e49d7c8fa468fd8aa234687b8b25e042777b537ecb6d410ce23",
+      "at": "page 1 says Since last year · in the PDF from Office",
+      "operation": "a report is given out as RTF. HTML and links are not compared",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-as-rtf",
+      "input": "50c7bcef44f2143fbba3489ab2fc33e66f30525a5a3951fe186bcf0a980ab54f",
+      "saved": "f36d4844200e6e49d7c8fa468fd8aa234687b8b25e042777b537ecb6d410ce23",
+      "at": "page 1 says Harbour office · in the PDF from Office",
+      "operation": "a report is given out as RTF. HTML and links are not compared",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-as-rtf",
+      "input": "50c7bcef44f2143fbba3489ab2fc33e66f30525a5a3951fe186bcf0a980ab54f",
+      "saved": "f36d4844200e6e49d7c8fa468fd8aa234687b8b25e042777b537ecb6d410ce23",
+      "at": "page 1 says Leaf 1 · in the PDF from Office",
+      "operation": "a report is given out as RTF. HTML and links are not compared",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-as-rtf",
+      "input": "50c7bcef44f2143fbba3489ab2fc33e66f30525a5a3951fe186bcf0a980ab54f",
+      "saved": "f36d4844200e6e49d7c8fa468fd8aa234687b8b25e042777b537ecb6d410ce23",
+      "at": "page 2 says Table 1: Ships at each quay · in the PDF from Office",
+      "operation": "a report is given out as RTF. HTML and links are not compared",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-as-rtf",
+      "input": "50c7bcef44f2143fbba3489ab2fc33e66f30525a5a3951fe186bcf0a980ab54f",
+      "saved": "f36d4844200e6e49d7c8fa468fd8aa234687b8b25e042777b537ecb6d410ce23",
+      "at": "page 2 says South 30 · in the PDF from Office",
+      "operation": "a report is given out as RTF. HTML and links are not compared",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-as-rtf",
+      "input": "50c7bcef44f2143fbba3489ab2fc33e66f30525a5a3951fe186bcf0a980ab54f",
+      "saved": "f36d4844200e6e49d7c8fa468fd8aa234687b8b25e042777b537ecb6d410ce23",
+      "at": "page 2 says Turn to page 2 · in the PDF from Office",
+      "operation": "a report is given out as RTF. HTML and links are not compared",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-as-rtf",
+      "input": "50c7bcef44f2143fbba3489ab2fc33e66f30525a5a3951fe186bcf0a980ab54f",
+      "saved": "f36d4844200e6e49d7c8fa468fd8aa234687b8b25e042777b537ecb6d410ce23",
+      "at": "page 2 says Leaf 2 · in the PDF from Office",
+      "operation": "a report is given out as RTF. HTML and links are not compared",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "saved-by-word-as-doc",
+      "input": "74ff891c55ad94044b686ce34e0f7f23bf5c30e52032b8aef4544f4bd9fe45a9",
+      "saved": "e48967179f69b9fca03a3c5f1b2215c58db8d1f0704b847182ebf04eceb7aadf",
+      "at": "paragraph 1 text · reopened by us",
+      "operation": "Word opens a document, saves it itself as DOC, and we read what Word saved. Word names the style Heading 1 in this format",
+      "expected": "Harbour minutes",
+      "actual": "Harbour minutes"
+    },
+    {
+      "fixture": "saved-by-word-as-doc",
+      "input": "74ff891c55ad94044b686ce34e0f7f23bf5c30e52032b8aef4544f4bd9fe45a9",
+      "saved": "e48967179f69b9fca03a3c5f1b2215c58db8d1f0704b847182ebf04eceb7aadf",
+      "at": "paragraph 1 style · reopened by us",
+      "operation": "Word opens a document, saves it itself as DOC, and we read what Word saved. Word names the style Heading 1 in this format",
+      "expected": "Heading 1",
+      "actual": "Heading 1"
+    },
+    {
+      "fixture": "saved-by-word-as-doc",
+      "input": "74ff891c55ad94044b686ce34e0f7f23bf5c30e52032b8aef4544f4bd9fe45a9",
+      "saved": "e48967179f69b9fca03a3c5f1b2215c58db8d1f0704b847182ebf04eceb7aadf",
+      "at": "paragraph 2 text · reopened by us",
+      "operation": "Word opens a document, saves it itself as DOC, and we read what Word saved. Word names the style Heading 1 in this format",
+      "expected": "Traffic grew in Café 東京.",
+      "actual": "Traffic grew in Café 東京."
+    },
+    {
+      "fixture": "saved-by-word-as-doc",
+      "input": "74ff891c55ad94044b686ce34e0f7f23bf5c30e52032b8aef4544f4bd9fe45a9",
+      "saved": "e48967179f69b9fca03a3c5f1b2215c58db8d1f0704b847182ebf04eceb7aadf",
+      "at": "paragraph 3 in a list · reopened by us",
+      "operation": "Word opens a document, saves it itself as DOC, and we read what Word saved. Word names the style Heading 1 in this format",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "saved-by-word-as-doc",
+      "input": "74ff891c55ad94044b686ce34e0f7f23bf5c30e52032b8aef4544f4bd9fe45a9",
+      "saved": "e48967179f69b9fca03a3c5f1b2215c58db8d1f0704b847182ebf04eceb7aadf",
+      "at": "paragraph 4 in a list · reopened by us",
+      "operation": "Word opens a document, saves it itself as DOC, and we read what Word saved. Word names the style Heading 1 in this format",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "saved-by-word-as-doc",
+      "input": "74ff891c55ad94044b686ce34e0f7f23bf5c30e52032b8aef4544f4bd9fe45a9",
+      "saved": "e48967179f69b9fca03a3c5f1b2215c58db8d1f0704b847182ebf04eceb7aadf",
+      "at": "paragraph 4 text · reopened by us",
+      "operation": "Word opens a document, saves it itself as DOC, and we read what Word saved. Word names the style Heading 1 in this format",
+      "expected": "Second step",
+      "actual": "Second step"
+    },
+    {
+      "fixture": "saved-by-word-as-doc",
+      "input": "74ff891c55ad94044b686ce34e0f7f23bf5c30e52032b8aef4544f4bd9fe45a9",
+      "saved": "e48967179f69b9fca03a3c5f1b2215c58db8d1f0704b847182ebf04eceb7aadf",
+      "at": "table 1 rows · reopened by us",
+      "operation": "Word opens a document, saves it itself as DOC, and we read what Word saved. Word names the style Heading 1 in this format",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "saved-by-word-as-doc",
+      "input": "74ff891c55ad94044b686ce34e0f7f23bf5c30e52032b8aef4544f4bd9fe45a9",
+      "saved": "e48967179f69b9fca03a3c5f1b2215c58db8d1f0704b847182ebf04eceb7aadf",
+      "at": "table 1 columns · reopened by us",
+      "operation": "Word opens a document, saves it itself as DOC, and we read what Word saved. Word names the style Heading 1 in this format",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "saved-by-word-as-doc",
+      "input": "74ff891c55ad94044b686ce34e0f7f23bf5c30e52032b8aef4544f4bd9fe45a9",
+      "saved": "e48967179f69b9fca03a3c5f1b2215c58db8d1f0704b847182ebf04eceb7aadf",
+      "at": "table 1 A3 text · reopened by us",
+      "operation": "Word opens a document, saves it itself as DOC, and we read what Word saved. Word names the style Heading 1 in this format",
+      "expected": "South",
+      "actual": "South"
+    },
+    {
+      "fixture": "saved-by-word-as-doc",
+      "input": "74ff891c55ad94044b686ce34e0f7f23bf5c30e52032b8aef4544f4bd9fe45a9",
+      "saved": "e48967179f69b9fca03a3c5f1b2215c58db8d1f0704b847182ebf04eceb7aadf",
+      "at": "table 1 B3 text · reopened by us",
+      "operation": "Word opens a document, saves it itself as DOC, and we read what Word saved. Word names the style Heading 1 in this format",
+      "expected": "30",
+      "actual": "30"
+    },
+    {
+      "fixture": "saved-by-word-as-odt",
+      "input": "9bcf0ba14dd0c00c2ba6418ba2cd9fa49e855dfde81e050c3f498017ad204c75",
+      "saved": "5ce51ebba2f5f4fe5719f2217344c4fd5de90970998bd4fe027f71eea50edd1b",
+      "at": "paragraph 1 text · reopened by us",
+      "operation": "Word opens a document, saves it itself as ODT, and we read what Word saved",
+      "expected": "Harbour minutes",
+      "actual": "Harbour minutes"
+    },
+    {
+      "fixture": "saved-by-word-as-odt",
+      "input": "9bcf0ba14dd0c00c2ba6418ba2cd9fa49e855dfde81e050c3f498017ad204c75",
+      "saved": "5ce51ebba2f5f4fe5719f2217344c4fd5de90970998bd4fe027f71eea50edd1b",
+      "at": "paragraph 1 style · reopened by us",
+      "operation": "Word opens a document, saves it itself as ODT, and we read what Word saved",
+      "expected": "heading 1",
+      "actual": "heading 1"
+    },
+    {
+      "fixture": "saved-by-word-as-odt",
+      "input": "9bcf0ba14dd0c00c2ba6418ba2cd9fa49e855dfde81e050c3f498017ad204c75",
+      "saved": "5ce51ebba2f5f4fe5719f2217344c4fd5de90970998bd4fe027f71eea50edd1b",
+      "at": "paragraph 2 text · reopened by us",
+      "operation": "Word opens a document, saves it itself as ODT, and we read what Word saved",
+      "expected": "Traffic grew in Café 東京.",
+      "actual": "Traffic grew in Café 東京."
+    },
+    {
+      "fixture": "saved-by-word-as-odt",
+      "input": "9bcf0ba14dd0c00c2ba6418ba2cd9fa49e855dfde81e050c3f498017ad204c75",
+      "saved": "5ce51ebba2f5f4fe5719f2217344c4fd5de90970998bd4fe027f71eea50edd1b",
+      "at": "paragraph 3 in a list · reopened by us",
+      "operation": "Word opens a document, saves it itself as ODT, and we read what Word saved",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "saved-by-word-as-odt",
+      "input": "9bcf0ba14dd0c00c2ba6418ba2cd9fa49e855dfde81e050c3f498017ad204c75",
+      "saved": "5ce51ebba2f5f4fe5719f2217344c4fd5de90970998bd4fe027f71eea50edd1b",
+      "at": "paragraph 4 in a list · reopened by us",
+      "operation": "Word opens a document, saves it itself as ODT, and we read what Word saved",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "saved-by-word-as-odt",
+      "input": "9bcf0ba14dd0c00c2ba6418ba2cd9fa49e855dfde81e050c3f498017ad204c75",
+      "saved": "5ce51ebba2f5f4fe5719f2217344c4fd5de90970998bd4fe027f71eea50edd1b",
+      "at": "paragraph 4 text · reopened by us",
+      "operation": "Word opens a document, saves it itself as ODT, and we read what Word saved",
+      "expected": "Second step",
+      "actual": "Second step"
+    },
+    {
+      "fixture": "saved-by-word-as-odt",
+      "input": "9bcf0ba14dd0c00c2ba6418ba2cd9fa49e855dfde81e050c3f498017ad204c75",
+      "saved": "5ce51ebba2f5f4fe5719f2217344c4fd5de90970998bd4fe027f71eea50edd1b",
+      "at": "table 1 rows · reopened by us",
+      "operation": "Word opens a document, saves it itself as ODT, and we read what Word saved",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "saved-by-word-as-odt",
+      "input": "9bcf0ba14dd0c00c2ba6418ba2cd9fa49e855dfde81e050c3f498017ad204c75",
+      "saved": "5ce51ebba2f5f4fe5719f2217344c4fd5de90970998bd4fe027f71eea50edd1b",
+      "at": "table 1 columns · reopened by us",
+      "operation": "Word opens a document, saves it itself as ODT, and we read what Word saved",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "saved-by-word-as-odt",
+      "input": "9bcf0ba14dd0c00c2ba6418ba2cd9fa49e855dfde81e050c3f498017ad204c75",
+      "saved": "5ce51ebba2f5f4fe5719f2217344c4fd5de90970998bd4fe027f71eea50edd1b",
+      "at": "table 1 A3 text · reopened by us",
+      "operation": "Word opens a document, saves it itself as ODT, and we read what Word saved",
+      "expected": "South",
+      "actual": "South"
+    },
+    {
+      "fixture": "saved-by-word-as-odt",
+      "input": "9bcf0ba14dd0c00c2ba6418ba2cd9fa49e855dfde81e050c3f498017ad204c75",
+      "saved": "5ce51ebba2f5f4fe5719f2217344c4fd5de90970998bd4fe027f71eea50edd1b",
+      "at": "table 1 B3 text · reopened by us",
+      "operation": "Word opens a document, saves it itself as ODT, and we read what Word saved",
+      "expected": "30",
+      "actual": "30"
+    }
+  ]
+}

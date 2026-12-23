@@ -1,0 +1,495 @@
+{
+ "id": "DO-10",
+ "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+ "run": "Bun test run of code-clients.test.ts",
+ "fixture": "The files that these cases create: packages/checks/src/server/code-clients.test.ts",
+ "kind": "integration",
+ "rows": [
+  {
+   "file": "packages/checks/src/server/code-clients.test.ts",
+   "title": "W01 T13 discovers, applies and retries source styling through an installed typed client [cap:DO-10]",
+   "surface": "sdk",
+   "operation": "discover source",
+   "actual": {
+    "permission": "allowed",
+    "language": [
+     "plain",
+     "json"
+    ],
+    "theme": [
+     "light",
+     "dark"
+    ]
+   },
+   "expected": {
+    "permission": "allowed",
+    "language": [
+     "plain",
+     "json"
+    ],
+    "theme": [
+     "light",
+     "dark"
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/code-clients.test.ts",
+   "title": "W01 reads and restyles the same literal code over authenticated HTTP and MCP [cap:DO-10]",
+   "surface": "http",
+   "operation": "discover source",
+   "actual": {
+    "permission": "allowed",
+    "language": [
+     "plain",
+     "json"
+    ],
+    "theme": [
+     "light",
+     "dark"
+    ]
+   },
+   "expected": {
+    "permission": "allowed",
+    "language": [
+     "plain",
+     "json"
+    ],
+    "theme": [
+     "light",
+     "dark"
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/code-clients.test.ts",
+   "title": "W01 reads and restyles the same literal code over authenticated HTTP and MCP [cap:DO-10]",
+   "surface": "mcp",
+   "operation": "discover source",
+   "actual": {
+    "permission": "allowed",
+    "language": [
+     "plain",
+     "json"
+    ],
+    "theme": [
+     "light",
+     "dark"
+    ]
+   },
+   "expected": {
+    "permission": "allowed",
+    "language": [
+     "plain",
+     "json"
+    ],
+    "theme": [
+     "light",
+     "dark"
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/code-clients.test.ts",
+   "title": "W01 T13 discovers, applies and retries source styling through an installed typed client [cap:DO-10]",
+   "surface": "sdk",
+   "operation": "inspect paragraph",
+   "actual": {
+    "revision": 1,
+    "text": "Before"
+   },
+   "expected": {
+    "revision": 1,
+    "text": "Before"
+   }
+  },
+  {
+   "file": "packages/checks/src/server/code-clients.test.ts",
+   "title": "W01 reads and restyles the same literal code over authenticated HTTP and MCP [cap:DO-10]",
+   "surface": "http",
+   "operation": "inspect paragraph",
+   "actual": {
+    "revision": 1,
+    "text": "Before"
+   },
+   "expected": {
+    "revision": 1,
+    "text": "Before"
+   }
+  },
+  {
+   "file": "packages/checks/src/server/code-clients.test.ts",
+   "title": "W01 reads and restyles the same literal code over authenticated HTTP and MCP [cap:DO-10]",
+   "surface": "mcp",
+   "operation": "inspect paragraph",
+   "actual": {
+    "revision": 1,
+    "text": "Before"
+   },
+   "expected": {
+    "revision": 1,
+    "text": "Before"
+   }
+  },
+  {
+   "file": "packages/checks/src/server/code-clients.test.ts",
+   "title": "W01 T13 discovers, applies and retries source styling through an installed typed client [cap:DO-10]",
+   "surface": "sdk",
+   "operation": "apply and retry JSON",
+   "actual": {
+    "revision": 2,
+    "repeat": 2,
+    "sameChange": true
+   },
+   "expected": {
+    "revision": 2,
+    "repeat": 2,
+    "sameChange": true
+   }
+  },
+  {
+   "file": "packages/checks/src/server/code-clients.test.ts",
+   "title": "W01 reads and restyles the same literal code over authenticated HTTP and MCP [cap:DO-10]",
+   "surface": "http",
+   "operation": "apply and retry JSON",
+   "actual": {
+    "revision": 2,
+    "repeat": 2,
+    "sameChange": true
+   },
+   "expected": {
+    "revision": 2,
+    "repeat": 2,
+    "sameChange": true
+   }
+  },
+  {
+   "file": "packages/checks/src/server/code-clients.test.ts",
+   "title": "W01 reads and restyles the same literal code over authenticated HTTP and MCP [cap:DO-10]",
+   "surface": "mcp",
+   "operation": "apply and retry JSON",
+   "actual": {
+    "revision": 2,
+    "repeat": 2,
+    "sameChange": true
+   },
+   "expected": {
+    "revision": 2,
+    "repeat": 2,
+    "sameChange": true
+   }
+  },
+  {
+   "file": "packages/checks/src/server/code-clients.test.ts",
+   "title": "W01 T13 discovers, applies and retries source styling through an installed typed client [cap:DO-10]",
+   "surface": "sdk",
+   "operation": "read JSON dark",
+   "actual": {
+    "revision": 2,
+    "same": true,
+    "text": "{\n\t\"rate\": 3,  \n\n  \"paid\": true\n}  ",
+    "fonts": [
+     "Liberation Mono"
+    ],
+    "colours": [
+     "#8EC9FF",
+     "#CBB5FF",
+     "#FFB885"
+    ]
+   },
+   "expected": {
+    "revision": 2,
+    "same": true,
+    "text": "{\n\t\"rate\": 3,  \n\n  \"paid\": true\n}  ",
+    "fonts": [
+     "Liberation Mono"
+    ],
+    "colours": [
+     "#8EC9FF",
+     "#CBB5FF",
+     "#FFB885"
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/code-clients.test.ts",
+   "title": "W01 reads and restyles the same literal code over authenticated HTTP and MCP [cap:DO-10]",
+   "surface": "http",
+   "operation": "read JSON dark",
+   "actual": {
+    "revision": 2,
+    "same": true,
+    "text": "{\n\t\"rate\": 3,  \n\n  \"paid\": true\n}  ",
+    "fonts": [
+     "Liberation Mono"
+    ],
+    "colours": [
+     "#8EC9FF",
+     "#CBB5FF",
+     "#FFB885"
+    ]
+   },
+   "expected": {
+    "revision": 2,
+    "same": true,
+    "text": "{\n\t\"rate\": 3,  \n\n  \"paid\": true\n}  ",
+    "fonts": [
+     "Liberation Mono"
+    ],
+    "colours": [
+     "#8EC9FF",
+     "#CBB5FF",
+     "#FFB885"
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/code-clients.test.ts",
+   "title": "W01 reads and restyles the same literal code over authenticated HTTP and MCP [cap:DO-10]",
+   "surface": "mcp",
+   "operation": "read JSON dark",
+   "actual": {
+    "revision": 2,
+    "same": true,
+    "text": "{\n\t\"rate\": 3,  \n\n  \"paid\": true\n}  ",
+    "fonts": [
+     "Liberation Mono"
+    ],
+    "colours": [
+     "#8EC9FF",
+     "#CBB5FF",
+     "#FFB885"
+    ]
+   },
+   "expected": {
+    "revision": 2,
+    "same": true,
+    "text": "{\n\t\"rate\": 3,  \n\n  \"paid\": true\n}  ",
+    "fonts": [
+     "Liberation Mono"
+    ],
+    "colours": [
+     "#8EC9FF",
+     "#CBB5FF",
+     "#FFB885"
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/code-clients.test.ts",
+   "title": "W01 T13 discovers, applies and retries source styling through an installed typed client [cap:DO-10]",
+   "surface": "sdk",
+   "operation": "reject invalid language",
+   "actual": {
+    "refused": "invalid",
+    "revision": 2
+   },
+   "expected": {
+    "refused": "invalid",
+    "revision": 2
+   }
+  },
+  {
+   "file": "packages/checks/src/server/code-clients.test.ts",
+   "title": "W01 reads and restyles the same literal code over authenticated HTTP and MCP [cap:DO-10]",
+   "surface": "http",
+   "operation": "reject invalid language",
+   "actual": {
+    "refused": "invalid",
+    "revision": 2
+   },
+   "expected": {
+    "refused": "invalid",
+    "revision": 2
+   }
+  },
+  {
+   "file": "packages/checks/src/server/code-clients.test.ts",
+   "title": "W01 reads and restyles the same literal code over authenticated HTTP and MCP [cap:DO-10]",
+   "surface": "mcp",
+   "operation": "reject invalid language",
+   "actual": {
+    "refused": "invalid",
+    "revision": 2
+   },
+   "expected": {
+    "refused": "invalid",
+    "revision": 2
+   }
+  },
+  {
+   "file": "packages/checks/src/server/code-clients.test.ts",
+   "title": "W01 T13 discovers, applies and retries source styling through an installed typed client [cap:DO-10]",
+   "surface": "sdk",
+   "operation": "switch to plain light",
+   "actual": {
+    "revision": 3,
+    "status": "done"
+   },
+   "expected": {
+    "revision": 3,
+    "status": "done"
+   }
+  },
+  {
+   "file": "packages/checks/src/server/code-clients.test.ts",
+   "title": "W01 reads and restyles the same literal code over authenticated HTTP and MCP [cap:DO-10]",
+   "surface": "http",
+   "operation": "switch to plain light",
+   "actual": {
+    "revision": 3,
+    "status": "done"
+   },
+   "expected": {
+    "revision": 3,
+    "status": "done"
+   }
+  },
+  {
+   "file": "packages/checks/src/server/code-clients.test.ts",
+   "title": "W01 reads and restyles the same literal code over authenticated HTTP and MCP [cap:DO-10]",
+   "surface": "mcp",
+   "operation": "switch to plain light",
+   "actual": {
+    "revision": 3,
+    "status": "done"
+   },
+   "expected": {
+    "revision": 3,
+    "status": "done"
+   }
+  },
+  {
+   "file": "packages/checks/src/server/code-clients.test.ts",
+   "title": "W01 T13 discovers, applies and retries source styling through an installed typed client [cap:DO-10]",
+   "surface": "sdk",
+   "operation": "read plain light",
+   "actual": {
+    "revision": 3,
+    "same": true,
+    "text": "{\n\t\"rate\": 3,  \n\n  \"paid\": true\n}  ",
+    "fonts": [
+     "Liberation Mono"
+    ],
+    "colours": [
+     "#20262D",
+     "#20262D",
+     "#20262D"
+    ]
+   },
+   "expected": {
+    "revision": 3,
+    "same": true,
+    "text": "{\n\t\"rate\": 3,  \n\n  \"paid\": true\n}  ",
+    "fonts": [
+     "Liberation Mono"
+    ],
+    "colours": [
+     "#20262D",
+     "#20262D",
+     "#20262D"
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/code-clients.test.ts",
+   "title": "W01 reads and restyles the same literal code over authenticated HTTP and MCP [cap:DO-10]",
+   "surface": "http",
+   "operation": "read plain light",
+   "actual": {
+    "revision": 3,
+    "same": true,
+    "text": "{\n\t\"rate\": 3,  \n\n  \"paid\": true\n}  ",
+    "fonts": [
+     "Liberation Mono"
+    ],
+    "colours": [
+     "#20262D",
+     "#20262D",
+     "#20262D"
+    ]
+   },
+   "expected": {
+    "revision": 3,
+    "same": true,
+    "text": "{\n\t\"rate\": 3,  \n\n  \"paid\": true\n}  ",
+    "fonts": [
+     "Liberation Mono"
+    ],
+    "colours": [
+     "#20262D",
+     "#20262D",
+     "#20262D"
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/code-clients.test.ts",
+   "title": "W01 reads and restyles the same literal code over authenticated HTTP and MCP [cap:DO-10]",
+   "surface": "mcp",
+   "operation": "read plain light",
+   "actual": {
+    "revision": 3,
+    "same": true,
+    "text": "{\n\t\"rate\": 3,  \n\n  \"paid\": true\n}  ",
+    "fonts": [
+     "Liberation Mono"
+    ],
+    "colours": [
+     "#20262D",
+     "#20262D",
+     "#20262D"
+    ]
+   },
+   "expected": {
+    "revision": 3,
+    "same": true,
+    "text": "{\n\t\"rate\": 3,  \n\n  \"paid\": true\n}  ",
+    "fonts": [
+     "Liberation Mono"
+    ],
+    "colours": [
+     "#20262D",
+     "#20262D",
+     "#20262D"
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/code-clients.test.ts",
+   "title": "W01 T13 discovers, applies and retries source styling through an installed typed client [cap:DO-10]",
+   "surface": "sdk",
+   "operation": "deny unrelated tenant",
+   "actual": {
+    "refused": "not_found"
+   },
+   "expected": {
+    "refused": "not_found"
+   }
+  },
+  {
+   "file": "packages/checks/src/server/code-clients.test.ts",
+   "title": "W01 reads and restyles the same literal code over authenticated HTTP and MCP [cap:DO-10]",
+   "surface": "http",
+   "operation": "deny unrelated tenant",
+   "actual": {
+    "refused": "not_found"
+   },
+   "expected": {
+    "refused": "not_found"
+   }
+  },
+  {
+   "file": "packages/checks/src/server/code-clients.test.ts",
+   "title": "W01 reads and restyles the same literal code over authenticated HTTP and MCP [cap:DO-10]",
+   "surface": "mcp",
+   "operation": "deny unrelated tenant",
+   "actual": {
+    "refused": "not_found"
+   },
+   "expected": {
+    "refused": "not_found"
+   }
+  }
+ ]
+}

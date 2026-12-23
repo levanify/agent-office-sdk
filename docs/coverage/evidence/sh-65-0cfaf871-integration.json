@@ -1,0 +1,14 @@
+{
+  "id": "SH-65",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of cell-note-clients.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/cell-note-clients.test.ts",
+  "scope": "23 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "69 matched",
+  "actual": "69 matched",
+  "path": "docs/coverage/evidence/sh-65-0cfaf871-integration-results.json",
+  "digest": "455b96c0cc39992e4258cf72af09ca2c1b6523e3574966412f2ac5dbc9043400"
+}

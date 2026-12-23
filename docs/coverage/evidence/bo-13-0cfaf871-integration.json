@@ -1,0 +1,14 @@
+{
+  "id": "BO-13",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of board-notes.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/board-notes.test.ts",
+  "scope": "16 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "48 matched",
+  "actual": "48 matched",
+  "path": "docs/coverage/evidence/bo-13-0cfaf871-integration-results.json",
+  "digest": "94a26684759290437ab0e4300a8e776c47aaf9e5c381e4f8ae0a1377c3b4d81d"
+}

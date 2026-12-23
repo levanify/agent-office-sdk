@@ -1,0 +1,14 @@
+{
+  "id": "CMD-DOCUMENT-EQUATION",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of equation-clients.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/equation-clients.test.ts",
+  "scope": "12 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "36 matched",
+  "actual": "36 matched",
+  "path": "docs/coverage/evidence/cmd-document-equation-0cfaf871-integration-results.json",
+  "digest": "4c7eb13e8f37a43a60cd30d7bed8d591c3cce4bce0d6534d0c320f415c88b441"
+}

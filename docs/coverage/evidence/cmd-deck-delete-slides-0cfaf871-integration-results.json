@@ -1,0 +1,1797 @@
+{
+ "id": "CMD-DECK-DELETE-SLIDES",
+ "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+ "run": "Bun test run of slide-clients.test.ts",
+ "fixture": "The files that these cases create: packages/checks/src/server/slide-clients.test.ts",
+ "kind": "integration",
+ "rows": [
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 duplicates, reorders and removes a slide with the installed client [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "sdk",
+   "operation": "discover addSlide",
+   "expected": [
+    "deck.addSlide",
+    "editor",
+    "allowed",
+    [
+     "layout",
+     "notes",
+     "title",
+     "where"
+    ]
+   ],
+   "actual": [
+    "deck.addSlide",
+    "editor",
+    "allowed",
+    [
+     "layout",
+     "notes",
+     "title",
+     "where"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 compares slide permissions, order, restart, rollback and undo over HTTP and MCP [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "http",
+   "operation": "discover addSlide",
+   "expected": [
+    "deck.addSlide",
+    "editor",
+    "allowed",
+    [
+     "layout",
+     "notes",
+     "title",
+     "where"
+    ]
+   ],
+   "actual": [
+    "deck.addSlide",
+    "editor",
+    "allowed",
+    [
+     "layout",
+     "notes",
+     "title",
+     "where"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 compares slide permissions, order, restart, rollback and undo over HTTP and MCP [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "mcp",
+   "operation": "discover addSlide",
+   "expected": [
+    "deck.addSlide",
+    "editor",
+    "allowed",
+    [
+     "layout",
+     "notes",
+     "title",
+     "where"
+    ]
+   ],
+   "actual": [
+    "deck.addSlide",
+    "editor",
+    "allowed",
+    [
+     "layout",
+     "notes",
+     "title",
+     "where"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 duplicates, reorders and removes a slide with the installed client [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "sdk",
+   "operation": "discover duplicateSlide",
+   "expected": [
+    "deck.duplicateSlide",
+    "editor",
+    "allowed",
+    [
+     "slide"
+    ]
+   ],
+   "actual": [
+    "deck.duplicateSlide",
+    "editor",
+    "allowed",
+    [
+     "slide"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 compares slide permissions, order, restart, rollback and undo over HTTP and MCP [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "http",
+   "operation": "discover duplicateSlide",
+   "expected": [
+    "deck.duplicateSlide",
+    "editor",
+    "allowed",
+    [
+     "slide"
+    ]
+   ],
+   "actual": [
+    "deck.duplicateSlide",
+    "editor",
+    "allowed",
+    [
+     "slide"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 compares slide permissions, order, restart, rollback and undo over HTTP and MCP [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "mcp",
+   "operation": "discover duplicateSlide",
+   "expected": [
+    "deck.duplicateSlide",
+    "editor",
+    "allowed",
+    [
+     "slide"
+    ]
+   ],
+   "actual": [
+    "deck.duplicateSlide",
+    "editor",
+    "allowed",
+    [
+     "slide"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 duplicates, reorders and removes a slide with the installed client [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "sdk",
+   "operation": "discover moveSlides",
+   "expected": [
+    "deck.moveSlides",
+    "editor",
+    "allowed",
+    [
+     "slides",
+     "where"
+    ]
+   ],
+   "actual": [
+    "deck.moveSlides",
+    "editor",
+    "allowed",
+    [
+     "slides",
+     "where"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 compares slide permissions, order, restart, rollback and undo over HTTP and MCP [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "http",
+   "operation": "discover moveSlides",
+   "expected": [
+    "deck.moveSlides",
+    "editor",
+    "allowed",
+    [
+     "slides",
+     "where"
+    ]
+   ],
+   "actual": [
+    "deck.moveSlides",
+    "editor",
+    "allowed",
+    [
+     "slides",
+     "where"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 compares slide permissions, order, restart, rollback and undo over HTTP and MCP [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "mcp",
+   "operation": "discover moveSlides",
+   "expected": [
+    "deck.moveSlides",
+    "editor",
+    "allowed",
+    [
+     "slides",
+     "where"
+    ]
+   ],
+   "actual": [
+    "deck.moveSlides",
+    "editor",
+    "allowed",
+    [
+     "slides",
+     "where"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 duplicates, reorders and removes a slide with the installed client [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "sdk",
+   "operation": "discover deleteSlides",
+   "expected": [
+    "deck.deleteSlides",
+    "editor",
+    "allowed",
+    [
+     "slides"
+    ]
+   ],
+   "actual": [
+    "deck.deleteSlides",
+    "editor",
+    "allowed",
+    [
+     "slides"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 compares slide permissions, order, restart, rollback and undo over HTTP and MCP [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "http",
+   "operation": "discover deleteSlides",
+   "expected": [
+    "deck.deleteSlides",
+    "editor",
+    "allowed",
+    [
+     "slides"
+    ]
+   ],
+   "actual": [
+    "deck.deleteSlides",
+    "editor",
+    "allowed",
+    [
+     "slides"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 compares slide permissions, order, restart, rollback and undo over HTTP and MCP [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "mcp",
+   "operation": "discover deleteSlides",
+   "expected": [
+    "deck.deleteSlides",
+    "editor",
+    "allowed",
+    [
+     "slides"
+    ]
+   ],
+   "actual": [
+    "deck.deleteSlides",
+    "editor",
+    "allowed",
+    [
+     "slides"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 duplicates, reorders and removes a slide with the installed client [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "sdk",
+   "operation": "add two and duplicate once",
+   "expected": [
+    1,
+    1,
+    true
+   ],
+   "actual": [
+    1,
+    1,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 compares slide permissions, order, restart, rollback and undo over HTTP and MCP [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "http",
+   "operation": "add two and duplicate once",
+   "expected": [
+    1,
+    1,
+    true
+   ],
+   "actual": [
+    1,
+    1,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 compares slide permissions, order, restart, rollback and undo over HTTP and MCP [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "mcp",
+   "operation": "add two and duplicate once",
+   "expected": [
+    1,
+    1,
+    true
+   ],
+   "actual": [
+    1,
+    1,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 duplicates, reorders and removes a slide with the installed client [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "sdk",
+   "operation": "original and copy have different stable identities",
+   "expected": [
+    3,
+    true
+   ],
+   "actual": [
+    3,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 compares slide permissions, order, restart, rollback and undo over HTTP and MCP [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "http",
+   "operation": "original and copy have different stable identities",
+   "expected": [
+    3,
+    true
+   ],
+   "actual": [
+    3,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 compares slide permissions, order, restart, rollback and undo over HTTP and MCP [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "mcp",
+   "operation": "original and copy have different stable identities",
+   "expected": [
+    3,
+    true
+   ],
+   "actual": [
+    3,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 duplicates, reorders and removes a slide with the installed client [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "sdk",
+   "operation": "three ordered slides",
+   "expected": [
+    "Results",
+    "Results",
+    "Review"
+   ],
+   "actual": [
+    "Results",
+    "Results",
+    "Review"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 compares slide permissions, order, restart, rollback and undo over HTTP and MCP [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "http",
+   "operation": "three ordered slides",
+   "expected": [
+    "Results",
+    "Results",
+    "Review"
+   ],
+   "actual": [
+    "Results",
+    "Results",
+    "Review"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 compares slide permissions, order, restart, rollback and undo over HTTP and MCP [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "mcp",
+   "operation": "three ordered slides",
+   "expected": [
+    "Results",
+    "Results",
+    "Review"
+   ],
+   "actual": [
+    "Results",
+    "Results",
+    "Review"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 duplicates, reorders and removes a slide with the installed client [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "sdk",
+   "operation": "move the revised copy before the original",
+   "expected": [
+    [
+     1,
+     0,
+     2
+    ],
+    [
+     [
+      "Revised note"
+     ],
+     [
+      "First note"
+     ],
+     [
+      "Last note"
+     ]
+    ]
+   ],
+   "actual": [
+    [
+     1,
+     0,
+     2
+    ],
+    [
+     [
+      "Revised note"
+     ],
+     [
+      "First note"
+     ],
+     [
+      "Last note"
+     ]
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 compares slide permissions, order, restart, rollback and undo over HTTP and MCP [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "http",
+   "operation": "move the revised copy before the original",
+   "expected": [
+    [
+     1,
+     0,
+     2
+    ],
+    [
+     [
+      "Revised note"
+     ],
+     [
+      "First note"
+     ],
+     [
+      "Last note"
+     ]
+    ]
+   ],
+   "actual": [
+    [
+     1,
+     0,
+     2
+    ],
+    [
+     [
+      "Revised note"
+     ],
+     [
+      "First note"
+     ],
+     [
+      "Last note"
+     ]
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 compares slide permissions, order, restart, rollback and undo over HTTP and MCP [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "mcp",
+   "operation": "move the revised copy before the original",
+   "expected": [
+    [
+     1,
+     0,
+     2
+    ],
+    [
+     [
+      "Revised note"
+     ],
+     [
+      "First note"
+     ],
+     [
+      "Last note"
+     ]
+    ]
+   ],
+   "actual": [
+    [
+     1,
+     0,
+     2
+    ],
+    [
+     [
+      "Revised note"
+     ],
+     [
+      "First note"
+     ],
+     [
+      "Last note"
+     ]
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 duplicates, reorders and removes a slide with the installed client [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "sdk",
+   "operation": "restart with identity and independent notes",
+   "expected": [
+    [
+     1,
+     0,
+     2
+    ],
+    [
+     [
+      "Revised note"
+     ],
+     [
+      "First note"
+     ],
+     [
+      "Last note"
+     ]
+    ]
+   ],
+   "actual": [
+    [
+     1,
+     0,
+     2
+    ],
+    [
+     [
+      "Revised note"
+     ],
+     [
+      "First note"
+     ],
+     [
+      "Last note"
+     ]
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 compares slide permissions, order, restart, rollback and undo over HTTP and MCP [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "http",
+   "operation": "restart with identity and independent notes",
+   "expected": [
+    [
+     1,
+     0,
+     2
+    ],
+    [
+     [
+      "Revised note"
+     ],
+     [
+      "First note"
+     ],
+     [
+      "Last note"
+     ]
+    ]
+   ],
+   "actual": [
+    [
+     1,
+     0,
+     2
+    ],
+    [
+     [
+      "Revised note"
+     ],
+     [
+      "First note"
+     ],
+     [
+      "Last note"
+     ]
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 compares slide permissions, order, restart, rollback and undo over HTTP and MCP [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "mcp",
+   "operation": "restart with identity and independent notes",
+   "expected": [
+    [
+     1,
+     0,
+     2
+    ],
+    [
+     [
+      "Revised note"
+     ],
+     [
+      "First note"
+     ],
+     [
+      "Last note"
+     ]
+    ]
+   ],
+   "actual": [
+    [
+     1,
+     0,
+     2
+    ],
+    [
+     [
+      "Revised note"
+     ],
+     [
+      "First note"
+     ],
+     [
+      "Last note"
+     ]
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 duplicates, reorders and removes a slide with the installed client [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "sdk",
+   "operation": "another organization cannot read titles",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 compares slide permissions, order, restart, rollback and undo over HTTP and MCP [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "http",
+   "operation": "another organization cannot read titles",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 compares slide permissions, order, restart, rollback and undo over HTTP and MCP [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "mcp",
+   "operation": "another organization cannot read titles",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 duplicates, reorders and removes a slide with the installed client [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "sdk",
+   "operation": "unknown slide",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 compares slide permissions, order, restart, rollback and undo over HTTP and MCP [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "http",
+   "operation": "unknown slide",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 compares slide permissions, order, restart, rollback and undo over HTTP and MCP [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "mcp",
+   "operation": "unknown slide",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 duplicates, reorders and removes a slide with the installed client [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "sdk",
+   "operation": "same slide named twice",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 compares slide permissions, order, restart, rollback and undo over HTTP and MCP [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "http",
+   "operation": "same slide named twice",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 compares slide permissions, order, restart, rollback and undo over HTTP and MCP [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "mcp",
+   "operation": "same slide named twice",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 duplicates, reorders and removes a slide with the installed client [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "sdk",
+   "operation": "bad deletion rolls back duplication",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 compares slide permissions, order, restart, rollback and undo over HTTP and MCP [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "http",
+   "operation": "bad deletion rolls back duplication",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 compares slide permissions, order, restart, rollback and undo over HTTP and MCP [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "mcp",
+   "operation": "bad deletion rolls back duplication",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 duplicates, reorders and removes a slide with the installed client [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "sdk",
+   "operation": "invalid requests leave all three unchanged",
+   "expected": [
+    [
+     1,
+     0,
+     2
+    ],
+    [
+     [
+      "Revised note"
+     ],
+     [
+      "First note"
+     ],
+     [
+      "Last note"
+     ]
+    ]
+   ],
+   "actual": [
+    [
+     1,
+     0,
+     2
+    ],
+    [
+     [
+      "Revised note"
+     ],
+     [
+      "First note"
+     ],
+     [
+      "Last note"
+     ]
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 compares slide permissions, order, restart, rollback and undo over HTTP and MCP [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "http",
+   "operation": "invalid requests leave all three unchanged",
+   "expected": [
+    [
+     1,
+     0,
+     2
+    ],
+    [
+     [
+      "Revised note"
+     ],
+     [
+      "First note"
+     ],
+     [
+      "Last note"
+     ]
+    ]
+   ],
+   "actual": [
+    [
+     1,
+     0,
+     2
+    ],
+    [
+     [
+      "Revised note"
+     ],
+     [
+      "First note"
+     ],
+     [
+      "Last note"
+     ]
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 compares slide permissions, order, restart, rollback and undo over HTTP and MCP [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "mcp",
+   "operation": "invalid requests leave all three unchanged",
+   "expected": [
+    [
+     1,
+     0,
+     2
+    ],
+    [
+     [
+      "Revised note"
+     ],
+     [
+      "First note"
+     ],
+     [
+      "Last note"
+     ]
+    ]
+   ],
+   "actual": [
+    [
+     1,
+     0,
+     2
+    ],
+    [
+     [
+      "Revised note"
+     ],
+     [
+      "First note"
+     ],
+     [
+      "Last note"
+     ]
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 duplicates, reorders and removes a slide with the installed client [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "sdk",
+   "operation": "stale deletion",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 compares slide permissions, order, restart, rollback and undo over HTTP and MCP [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "http",
+   "operation": "stale deletion",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 compares slide permissions, order, restart, rollback and undo over HTTP and MCP [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "mcp",
+   "operation": "stale deletion",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 duplicates, reorders and removes a slide with the installed client [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "sdk",
+   "operation": "remove original only",
+   "expected": [
+    [
+     1,
+     2
+    ],
+    [
+     [
+      "Revised note"
+     ],
+     [
+      "Closing note"
+     ]
+    ]
+   ],
+   "actual": [
+    [
+     1,
+     2
+    ],
+    [
+     [
+      "Revised note"
+     ],
+     [
+      "Closing note"
+     ]
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 compares slide permissions, order, restart, rollback and undo over HTTP and MCP [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "http",
+   "operation": "remove original only",
+   "expected": [
+    [
+     1,
+     2
+    ],
+    [
+     [
+      "Revised note"
+     ],
+     [
+      "Closing note"
+     ]
+    ]
+   ],
+   "actual": [
+    [
+     1,
+     2
+    ],
+    [
+     [
+      "Revised note"
+     ],
+     [
+      "Closing note"
+     ]
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 compares slide permissions, order, restart, rollback and undo over HTTP and MCP [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "mcp",
+   "operation": "remove original only",
+   "expected": [
+    [
+     1,
+     2
+    ],
+    [
+     [
+      "Revised note"
+     ],
+     [
+      "Closing note"
+     ]
+    ]
+   ],
+   "actual": [
+    [
+     1,
+     2
+    ],
+    [
+     [
+      "Revised note"
+     ],
+     [
+      "Closing note"
+     ]
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 duplicates, reorders and removes a slide with the installed client [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "sdk",
+   "operation": "restore exact position and note",
+   "expected": [
+    [
+     1,
+     0,
+     2
+    ],
+    [
+     [
+      "Revised note"
+     ],
+     [
+      "First note"
+     ],
+     [
+      "Closing note"
+     ]
+    ]
+   ],
+   "actual": [
+    [
+     1,
+     0,
+     2
+    ],
+    [
+     [
+      "Revised note"
+     ],
+     [
+      "First note"
+     ],
+     [
+      "Closing note"
+     ]
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 compares slide permissions, order, restart, rollback and undo over HTTP and MCP [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "http",
+   "operation": "restore exact position and note",
+   "expected": [
+    [
+     1,
+     0,
+     2
+    ],
+    [
+     [
+      "Revised note"
+     ],
+     [
+      "First note"
+     ],
+     [
+      "Closing note"
+     ]
+    ]
+   ],
+   "actual": [
+    [
+     1,
+     0,
+     2
+    ],
+    [
+     [
+      "Revised note"
+     ],
+     [
+      "First note"
+     ],
+     [
+      "Closing note"
+     ]
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 compares slide permissions, order, restart, rollback and undo over HTTP and MCP [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "mcp",
+   "operation": "restore exact position and note",
+   "expected": [
+    [
+     1,
+     0,
+     2
+    ],
+    [
+     [
+      "Revised note"
+     ],
+     [
+      "First note"
+     ],
+     [
+      "Closing note"
+     ]
+    ]
+   ],
+   "actual": [
+    [
+     1,
+     0,
+     2
+    ],
+    [
+     [
+      "Revised note"
+     ],
+     [
+      "First note"
+     ],
+     [
+      "Closing note"
+     ]
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 duplicates, reorders and removes a slide with the installed client [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "sdk",
+   "operation": "redo deletion",
+   "expected": [
+    [
+     1,
+     2
+    ],
+    [
+     [
+      "Revised note"
+     ],
+     [
+      "Closing note"
+     ]
+    ]
+   ],
+   "actual": [
+    [
+     1,
+     2
+    ],
+    [
+     [
+      "Revised note"
+     ],
+     [
+      "Closing note"
+     ]
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 compares slide permissions, order, restart, rollback and undo over HTTP and MCP [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "http",
+   "operation": "redo deletion",
+   "expected": [
+    [
+     1,
+     2
+    ],
+    [
+     [
+      "Revised note"
+     ],
+     [
+      "Closing note"
+     ]
+    ]
+   ],
+   "actual": [
+    [
+     1,
+     2
+    ],
+    [
+     [
+      "Revised note"
+     ],
+     [
+      "Closing note"
+     ]
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 compares slide permissions, order, restart, rollback and undo over HTTP and MCP [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "mcp",
+   "operation": "redo deletion",
+   "expected": [
+    [
+     1,
+     2
+    ],
+    [
+     [
+      "Revised note"
+     ],
+     [
+      "Closing note"
+     ]
+    ]
+   ],
+   "actual": [
+    [
+     1,
+     2
+    ],
+    [
+     [
+      "Revised note"
+     ],
+     [
+      "Closing note"
+     ]
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 duplicates, reorders and removes a slide with the installed client [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "sdk",
+   "operation": "viewer cannot see notes",
+   "expected": [],
+   "actual": []
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 compares slide permissions, order, restart, rollback and undo over HTTP and MCP [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "http",
+   "operation": "viewer cannot see notes",
+   "expected": [],
+   "actual": []
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 compares slide permissions, order, restart, rollback and undo over HTTP and MCP [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "mcp",
+   "operation": "viewer cannot see notes",
+   "expected": [],
+   "actual": []
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 duplicates, reorders and removes a slide with the installed client [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "sdk",
+   "operation": "viewer discovery addSlide",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 compares slide permissions, order, restart, rollback and undo over HTTP and MCP [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "http",
+   "operation": "viewer discovery addSlide",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 compares slide permissions, order, restart, rollback and undo over HTTP and MCP [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "mcp",
+   "operation": "viewer discovery addSlide",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 duplicates, reorders and removes a slide with the installed client [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "sdk",
+   "operation": "viewer refusal addSlide",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 compares slide permissions, order, restart, rollback and undo over HTTP and MCP [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "http",
+   "operation": "viewer refusal addSlide",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 compares slide permissions, order, restart, rollback and undo over HTTP and MCP [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "mcp",
+   "operation": "viewer refusal addSlide",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 duplicates, reorders and removes a slide with the installed client [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "sdk",
+   "operation": "viewer discovery duplicateSlide",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 compares slide permissions, order, restart, rollback and undo over HTTP and MCP [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "http",
+   "operation": "viewer discovery duplicateSlide",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 compares slide permissions, order, restart, rollback and undo over HTTP and MCP [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "mcp",
+   "operation": "viewer discovery duplicateSlide",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 duplicates, reorders and removes a slide with the installed client [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "sdk",
+   "operation": "viewer refusal duplicateSlide",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 compares slide permissions, order, restart, rollback and undo over HTTP and MCP [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "http",
+   "operation": "viewer refusal duplicateSlide",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 compares slide permissions, order, restart, rollback and undo over HTTP and MCP [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "mcp",
+   "operation": "viewer refusal duplicateSlide",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 duplicates, reorders and removes a slide with the installed client [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "sdk",
+   "operation": "viewer discovery moveSlides",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 compares slide permissions, order, restart, rollback and undo over HTTP and MCP [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "http",
+   "operation": "viewer discovery moveSlides",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 compares slide permissions, order, restart, rollback and undo over HTTP and MCP [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "mcp",
+   "operation": "viewer discovery moveSlides",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 duplicates, reorders and removes a slide with the installed client [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "sdk",
+   "operation": "viewer refusal moveSlides",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 compares slide permissions, order, restart, rollback and undo over HTTP and MCP [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "http",
+   "operation": "viewer refusal moveSlides",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 compares slide permissions, order, restart, rollback and undo over HTTP and MCP [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "mcp",
+   "operation": "viewer refusal moveSlides",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 duplicates, reorders and removes a slide with the installed client [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "sdk",
+   "operation": "viewer discovery deleteSlides",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 compares slide permissions, order, restart, rollback and undo over HTTP and MCP [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "http",
+   "operation": "viewer discovery deleteSlides",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 compares slide permissions, order, restart, rollback and undo over HTTP and MCP [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "mcp",
+   "operation": "viewer discovery deleteSlides",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 duplicates, reorders and removes a slide with the installed client [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "sdk",
+   "operation": "viewer refusal deleteSlides",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 compares slide permissions, order, restart, rollback and undo over HTTP and MCP [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "http",
+   "operation": "viewer refusal deleteSlides",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 compares slide permissions, order, restart, rollback and undo over HTTP and MCP [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "mcp",
+   "operation": "viewer refusal deleteSlides",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 duplicates, reorders and removes a slide with the installed client [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "sdk",
+   "operation": "commenter cannot see notes",
+   "expected": [],
+   "actual": []
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 compares slide permissions, order, restart, rollback and undo over HTTP and MCP [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "http",
+   "operation": "commenter cannot see notes",
+   "expected": [],
+   "actual": []
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 compares slide permissions, order, restart, rollback and undo over HTTP and MCP [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "mcp",
+   "operation": "commenter cannot see notes",
+   "expected": [],
+   "actual": []
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 duplicates, reorders and removes a slide with the installed client [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "sdk",
+   "operation": "commenter discovery addSlide",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 compares slide permissions, order, restart, rollback and undo over HTTP and MCP [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "http",
+   "operation": "commenter discovery addSlide",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 compares slide permissions, order, restart, rollback and undo over HTTP and MCP [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "mcp",
+   "operation": "commenter discovery addSlide",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 duplicates, reorders and removes a slide with the installed client [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "sdk",
+   "operation": "commenter refusal addSlide",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 compares slide permissions, order, restart, rollback and undo over HTTP and MCP [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "http",
+   "operation": "commenter refusal addSlide",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 compares slide permissions, order, restart, rollback and undo over HTTP and MCP [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "mcp",
+   "operation": "commenter refusal addSlide",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 duplicates, reorders and removes a slide with the installed client [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "sdk",
+   "operation": "commenter discovery duplicateSlide",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 compares slide permissions, order, restart, rollback and undo over HTTP and MCP [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "http",
+   "operation": "commenter discovery duplicateSlide",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 compares slide permissions, order, restart, rollback and undo over HTTP and MCP [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "mcp",
+   "operation": "commenter discovery duplicateSlide",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 duplicates, reorders and removes a slide with the installed client [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "sdk",
+   "operation": "commenter refusal duplicateSlide",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 compares slide permissions, order, restart, rollback and undo over HTTP and MCP [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "http",
+   "operation": "commenter refusal duplicateSlide",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 compares slide permissions, order, restart, rollback and undo over HTTP and MCP [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "mcp",
+   "operation": "commenter refusal duplicateSlide",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 duplicates, reorders and removes a slide with the installed client [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "sdk",
+   "operation": "commenter discovery moveSlides",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 compares slide permissions, order, restart, rollback and undo over HTTP and MCP [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "http",
+   "operation": "commenter discovery moveSlides",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 compares slide permissions, order, restart, rollback and undo over HTTP and MCP [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "mcp",
+   "operation": "commenter discovery moveSlides",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 duplicates, reorders and removes a slide with the installed client [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "sdk",
+   "operation": "commenter refusal moveSlides",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 compares slide permissions, order, restart, rollback and undo over HTTP and MCP [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "http",
+   "operation": "commenter refusal moveSlides",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 compares slide permissions, order, restart, rollback and undo over HTTP and MCP [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "mcp",
+   "operation": "commenter refusal moveSlides",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 duplicates, reorders and removes a slide with the installed client [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "sdk",
+   "operation": "commenter discovery deleteSlides",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 compares slide permissions, order, restart, rollback and undo over HTTP and MCP [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "http",
+   "operation": "commenter discovery deleteSlides",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 compares slide permissions, order, restart, rollback and undo over HTTP and MCP [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "mcp",
+   "operation": "commenter discovery deleteSlides",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 duplicates, reorders and removes a slide with the installed client [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "sdk",
+   "operation": "commenter refusal deleteSlides",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 compares slide permissions, order, restart, rollback and undo over HTTP and MCP [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "http",
+   "operation": "commenter refusal deleteSlides",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 compares slide permissions, order, restart, rollback and undo over HTTP and MCP [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "mcp",
+   "operation": "commenter refusal deleteSlides",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 duplicates, reorders and removes a slide with the installed client [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "sdk",
+   "operation": "denied requests preserve both slides",
+   "expected": [
+    [
+     1,
+     2
+    ],
+    [
+     [
+      "Revised note"
+     ],
+     [
+      "Closing note"
+     ]
+    ]
+   ],
+   "actual": [
+    [
+     1,
+     2
+    ],
+    [
+     [
+      "Revised note"
+     ],
+     [
+      "Closing note"
+     ]
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 compares slide permissions, order, restart, rollback and undo over HTTP and MCP [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "http",
+   "operation": "denied requests preserve both slides",
+   "expected": [
+    [
+     1,
+     2
+    ],
+    [
+     [
+      "Revised note"
+     ],
+     [
+      "Closing note"
+     ]
+    ]
+   ],
+   "actual": [
+    [
+     1,
+     2
+    ],
+    [
+     [
+      "Revised note"
+     ],
+     [
+      "Closing note"
+     ]
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/slide-clients.test.ts",
+   "title": "D06 compares slide permissions, order, restart, rollback and undo over HTTP and MCP [cap:SL-01] [cap:CMD-DECK-ADD-SLIDE] [cap:CMD-DECK-DUPLICATE-SLIDE] [cap:CMD-DECK-MOVE-SLIDES] [cap:CMD-DECK-DELETE-SLIDES]",
+   "surface": "mcp",
+   "operation": "denied requests preserve both slides",
+   "expected": [
+    [
+     1,
+     2
+    ],
+    [
+     [
+      "Revised note"
+     ],
+     [
+      "Closing note"
+     ]
+    ]
+   ],
+   "actual": [
+    [
+     1,
+     2
+    ],
+    [
+     [
+      "Revised note"
+     ],
+     [
+      "Closing note"
+     ]
+    ]
+   ]
+  }
+ ]
+}

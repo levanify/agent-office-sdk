@@ -1,0 +1,1941 @@
+{
+ "id": "SH-62",
+ "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+ "run": "Bun test run of scenario-clients.test.ts",
+ "fixture": "The files that these cases create: packages/checks/src/server/scenario-clients.test.ts",
+ "kind": "integration",
+ "rows": [
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 compares a two-variable grid and restores a saved case with the installed client [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "sdk",
+   "operation": "discover setSensitivityTable",
+   "expected": [
+    "spreadsheet.setSensitivityTable",
+    "editor",
+    "allowed",
+    [
+     "columnInput",
+     "range",
+     "rowInput"
+    ]
+   ],
+   "actual": [
+    "spreadsheet.setSensitivityTable",
+    "editor",
+    "allowed",
+    [
+     "columnInput",
+     "range",
+     "rowInput"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 checks grid and case permissions, restart, restore, rollback and undo over HTTP and MCP [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "http",
+   "operation": "discover setSensitivityTable",
+   "expected": [
+    "spreadsheet.setSensitivityTable",
+    "editor",
+    "allowed",
+    [
+     "columnInput",
+     "range",
+     "rowInput"
+    ]
+   ],
+   "actual": [
+    "spreadsheet.setSensitivityTable",
+    "editor",
+    "allowed",
+    [
+     "columnInput",
+     "range",
+     "rowInput"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 checks grid and case permissions, restart, restore, rollback and undo over HTTP and MCP [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "mcp",
+   "operation": "discover setSensitivityTable",
+   "expected": [
+    "spreadsheet.setSensitivityTable",
+    "editor",
+    "allowed",
+    [
+     "columnInput",
+     "range",
+     "rowInput"
+    ]
+   ],
+   "actual": [
+    "spreadsheet.setSensitivityTable",
+    "editor",
+    "allowed",
+    [
+     "columnInput",
+     "range",
+     "rowInput"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 compares a two-variable grid and restores a saved case with the installed client [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "sdk",
+   "operation": "discover setScenario",
+   "expected": [
+    "spreadsheet.setScenario",
+    "editor",
+    "allowed",
+    [
+     "action",
+     "inputs",
+     "name",
+     "sheet"
+    ]
+   ],
+   "actual": [
+    "spreadsheet.setScenario",
+    "editor",
+    "allowed",
+    [
+     "action",
+     "inputs",
+     "name",
+     "sheet"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 checks grid and case permissions, restart, restore, rollback and undo over HTTP and MCP [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "http",
+   "operation": "discover setScenario",
+   "expected": [
+    "spreadsheet.setScenario",
+    "editor",
+    "allowed",
+    [
+     "action",
+     "inputs",
+     "name",
+     "sheet"
+    ]
+   ],
+   "actual": [
+    "spreadsheet.setScenario",
+    "editor",
+    "allowed",
+    [
+     "action",
+     "inputs",
+     "name",
+     "sheet"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 checks grid and case permissions, restart, restore, rollback and undo over HTTP and MCP [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "mcp",
+   "operation": "discover setScenario",
+   "expected": [
+    "spreadsheet.setScenario",
+    "editor",
+    "allowed",
+    [
+     "action",
+     "inputs",
+     "name",
+     "sheet"
+    ]
+   ],
+   "actual": [
+    "spreadsheet.setScenario",
+    "editor",
+    "allowed",
+    [
+     "action",
+     "inputs",
+     "name",
+     "sheet"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 compares a two-variable grid and restores a saved case with the installed client [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "sdk",
+   "operation": "persist grid and named case once",
+   "expected": [
+    2,
+    2,
+    true
+   ],
+   "actual": [
+    2,
+    2,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 checks grid and case permissions, restart, restore, rollback and undo over HTTP and MCP [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "http",
+   "operation": "persist grid and named case once",
+   "expected": [
+    2,
+    2,
+    true
+   ],
+   "actual": [
+    2,
+    2,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 checks grid and case permissions, restart, restore, rollback and undo over HTTP and MCP [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "mcp",
+   "operation": "persist grid and named case once",
+   "expected": [
+    2,
+    2,
+    true
+   ],
+   "actual": [
+    2,
+    2,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 compares a two-variable grid and restores a saved case with the installed client [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "sdk",
+   "operation": "two inputs match direct calculation without mutation",
+   "expected": [
+    [
+     [
+      12
+     ],
+     [
+      3
+     ],
+     [
+      37
+     ]
+    ],
+    [
+     [
+      101,
+      201
+     ],
+     [
+      201,
+      401
+     ]
+    ]
+   ],
+   "actual": [
+    [
+     [
+      12
+     ],
+     [
+      3
+     ],
+     [
+      37
+     ]
+    ],
+    [
+     [
+      101,
+      201
+     ],
+     [
+      201,
+      401
+     ]
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 checks grid and case permissions, restart, restore, rollback and undo over HTTP and MCP [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "http",
+   "operation": "two inputs match direct calculation without mutation",
+   "expected": [
+    [
+     [
+      12
+     ],
+     [
+      3
+     ],
+     [
+      37
+     ]
+    ],
+    [
+     [
+      101,
+      201
+     ],
+     [
+      201,
+      401
+     ]
+    ]
+   ],
+   "actual": [
+    [
+     [
+      12
+     ],
+     [
+      3
+     ],
+     [
+      37
+     ]
+    ],
+    [
+     [
+      101,
+      201
+     ],
+     [
+      201,
+      401
+     ]
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 checks grid and case permissions, restart, restore, rollback and undo over HTTP and MCP [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "mcp",
+   "operation": "two inputs match direct calculation without mutation",
+   "expected": [
+    [
+     [
+      12
+     ],
+     [
+      3
+     ],
+     [
+      37
+     ]
+    ],
+    [
+     [
+      101,
+      201
+     ],
+     [
+      201,
+      401
+     ]
+    ]
+   ],
+   "actual": [
+    [
+     [
+      12
+     ],
+     [
+      3
+     ],
+     [
+      37
+     ]
+    ],
+    [
+     [
+      101,
+      201
+     ],
+     [
+      201,
+      401
+     ]
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 compares a two-variable grid and restores a saved case with the installed client [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "sdk",
+   "operation": "changed model and preserved grid after restart",
+   "expected": [
+    [
+     [
+      22
+     ],
+     [
+      5
+     ],
+     [
+      111
+     ]
+    ],
+    [
+     [
+      101,
+      201
+     ],
+     [
+      201,
+      401
+     ]
+    ]
+   ],
+   "actual": [
+    [
+     [
+      22
+     ],
+     [
+      5
+     ],
+     [
+      111
+     ]
+    ],
+    [
+     [
+      101,
+      201
+     ],
+     [
+      201,
+      401
+     ]
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 checks grid and case permissions, restart, restore, rollback and undo over HTTP and MCP [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "http",
+   "operation": "changed model and preserved grid after restart",
+   "expected": [
+    [
+     [
+      22
+     ],
+     [
+      5
+     ],
+     [
+      111
+     ]
+    ],
+    [
+     [
+      101,
+      201
+     ],
+     [
+      201,
+      401
+     ]
+    ]
+   ],
+   "actual": [
+    [
+     [
+      22
+     ],
+     [
+      5
+     ],
+     [
+      111
+     ]
+    ],
+    [
+     [
+      101,
+      201
+     ],
+     [
+      201,
+      401
+     ]
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 checks grid and case permissions, restart, restore, rollback and undo over HTTP and MCP [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "mcp",
+   "operation": "changed model and preserved grid after restart",
+   "expected": [
+    [
+     [
+      22
+     ],
+     [
+      5
+     ],
+     [
+      111
+     ]
+    ],
+    [
+     [
+      101,
+      201
+     ],
+     [
+      201,
+      401
+     ]
+    ]
+   ],
+   "actual": [
+    [
+     [
+      22
+     ],
+     [
+      5
+     ],
+     [
+      111
+     ]
+    ],
+    [
+     [
+      101,
+      201
+     ],
+     [
+      201,
+      401
+     ]
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 compares a two-variable grid and restores a saved case with the installed client [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "sdk",
+   "operation": "saved inputs and current values",
+   "expected": [
+    [
+     "Sheet1!A1",
+     "Scenario · Base · changed · saved 12 · now 22"
+    ],
+    [
+     "Sheet1!A2",
+     "Scenario · Base · changed · saved 3 · now 5"
+    ]
+   ],
+   "actual": [
+    [
+     "Sheet1!A1",
+     "Scenario · Base · changed · saved 12 · now 22"
+    ],
+    [
+     "Sheet1!A2",
+     "Scenario · Base · changed · saved 3 · now 5"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 checks grid and case permissions, restart, restore, rollback and undo over HTTP and MCP [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "http",
+   "operation": "saved inputs and current values",
+   "expected": [
+    [
+     "Sheet1!A1",
+     "Scenario · Base · changed · saved 12 · now 22"
+    ],
+    [
+     "Sheet1!A2",
+     "Scenario · Base · changed · saved 3 · now 5"
+    ]
+   ],
+   "actual": [
+    [
+     "Sheet1!A1",
+     "Scenario · Base · changed · saved 12 · now 22"
+    ],
+    [
+     "Sheet1!A2",
+     "Scenario · Base · changed · saved 3 · now 5"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 checks grid and case permissions, restart, restore, rollback and undo over HTTP and MCP [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "mcp",
+   "operation": "saved inputs and current values",
+   "expected": [
+    [
+     "Sheet1!A1",
+     "Scenario · Base · changed · saved 12 · now 22"
+    ],
+    [
+     "Sheet1!A2",
+     "Scenario · Base · changed · saved 3 · now 5"
+    ]
+   ],
+   "actual": [
+    [
+     "Sheet1!A1",
+     "Scenario · Base · changed · saved 12 · now 22"
+    ],
+    [
+     "Sheet1!A2",
+     "Scenario · Base · changed · saved 3 · now 5"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 compares a two-variable grid and restores a saved case with the installed client [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "sdk",
+   "operation": "another organization cannot read saved inputs",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 checks grid and case permissions, restart, restore, rollback and undo over HTTP and MCP [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "http",
+   "operation": "another organization cannot read saved inputs",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 checks grid and case permissions, restart, restore, rollback and undo over HTTP and MCP [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "mcp",
+   "operation": "another organization cannot read saved inputs",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 compares a two-variable grid and restores a saved case with the installed client [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "sdk",
+   "operation": "occupied grid for editor",
+   "expected": "would_cover",
+   "actual": "would_cover"
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 checks grid and case permissions, restart, restore, rollback and undo over HTTP and MCP [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "http",
+   "operation": "occupied grid for editor",
+   "expected": "would_cover",
+   "actual": "would_cover"
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 checks grid and case permissions, restart, restore, rollback and undo over HTTP and MCP [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "mcp",
+   "operation": "occupied grid for editor",
+   "expected": "would_cover",
+   "actual": "would_cover"
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 compares a two-variable grid and restores a saved case with the installed client [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "sdk",
+   "operation": "duplicate name",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 checks grid and case permissions, restart, restore, rollback and undo over HTTP and MCP [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "http",
+   "operation": "duplicate name",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 checks grid and case permissions, restart, restore, rollback and undo over HTTP and MCP [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "mcp",
+   "operation": "duplicate name",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 compares a two-variable grid and restores a saved case with the installed client [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "sdk",
+   "operation": "cannot save a formula as an input",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 checks grid and case permissions, restart, restore, rollback and undo over HTTP and MCP [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "http",
+   "operation": "cannot save a formula as an input",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 checks grid and case permissions, restart, restore, rollback and undo over HTTP and MCP [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "mcp",
+   "operation": "cannot save a formula as an input",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 compares a two-variable grid and restores a saved case with the installed client [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "sdk",
+   "operation": "duplicate input cells",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 checks grid and case permissions, restart, restore, rollback and undo over HTTP and MCP [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "http",
+   "operation": "duplicate input cells",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 checks grid and case permissions, restart, restore, rollback and undo over HTTP and MCP [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "mcp",
+   "operation": "duplicate input cells",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 compares a two-variable grid and restores a saved case with the installed client [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "sdk",
+   "operation": "invalid input inside grid",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 checks grid and case permissions, restart, restore, rollback and undo over HTTP and MCP [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "http",
+   "operation": "invalid input inside grid",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 checks grid and case permissions, restart, restore, rollback and undo over HTTP and MCP [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "mcp",
+   "operation": "invalid input inside grid",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 compares a two-variable grid and restores a saved case with the installed client [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "sdk",
+   "operation": "refused grid change rolls back restore",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 checks grid and case permissions, restart, restore, rollback and undo over HTTP and MCP [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "http",
+   "operation": "refused grid change rolls back restore",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 checks grid and case permissions, restart, restore, rollback and undo over HTTP and MCP [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "mcp",
+   "operation": "refused grid change rolls back restore",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 compares a two-variable grid and restores a saved case with the installed client [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "sdk",
+   "operation": "all refused requests leave both values and grid intact",
+   "expected": [
+    [
+     [
+      22
+     ],
+     [
+      5
+     ],
+     [
+      111
+     ]
+    ],
+    [
+     [
+      101,
+      201
+     ],
+     [
+      201,
+      401
+     ]
+    ]
+   ],
+   "actual": [
+    [
+     [
+      22
+     ],
+     [
+      5
+     ],
+     [
+      111
+     ]
+    ],
+    [
+     [
+      101,
+      201
+     ],
+     [
+      201,
+      401
+     ]
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 checks grid and case permissions, restart, restore, rollback and undo over HTTP and MCP [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "http",
+   "operation": "all refused requests leave both values and grid intact",
+   "expected": [
+    [
+     [
+      22
+     ],
+     [
+      5
+     ],
+     [
+      111
+     ]
+    ],
+    [
+     [
+      101,
+      201
+     ],
+     [
+      201,
+      401
+     ]
+    ]
+   ],
+   "actual": [
+    [
+     [
+      22
+     ],
+     [
+      5
+     ],
+     [
+      111
+     ]
+    ],
+    [
+     [
+      101,
+      201
+     ],
+     [
+      201,
+      401
+     ]
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 checks grid and case permissions, restart, restore, rollback and undo over HTTP and MCP [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "mcp",
+   "operation": "all refused requests leave both values and grid intact",
+   "expected": [
+    [
+     [
+      22
+     ],
+     [
+      5
+     ],
+     [
+      111
+     ]
+    ],
+    [
+     [
+      101,
+      201
+     ],
+     [
+      201,
+      401
+     ]
+    ]
+   ],
+   "actual": [
+    [
+     [
+      22
+     ],
+     [
+      5
+     ],
+     [
+      111
+     ]
+    ],
+    [
+     [
+      101,
+      201
+     ],
+     [
+      201,
+      401
+     ]
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 compares a two-variable grid and restores a saved case with the installed client [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "sdk",
+   "operation": "stale restore",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 checks grid and case permissions, restart, restore, rollback and undo over HTTP and MCP [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "http",
+   "operation": "stale restore",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 checks grid and case permissions, restart, restore, rollback and undo over HTTP and MCP [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "mcp",
+   "operation": "stale restore",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 compares a two-variable grid and restores a saved case with the installed client [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "sdk",
+   "operation": "restore saved inputs and recalculate the model",
+   "expected": [
+    [
+     [
+      12
+     ],
+     [
+      3
+     ],
+     [
+      37
+     ]
+    ],
+    [
+     [
+      101,
+      201
+     ],
+     [
+      201,
+      401
+     ]
+    ]
+   ],
+   "actual": [
+    [
+     [
+      12
+     ],
+     [
+      3
+     ],
+     [
+      37
+     ]
+    ],
+    [
+     [
+      101,
+      201
+     ],
+     [
+      201,
+      401
+     ]
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 checks grid and case permissions, restart, restore, rollback and undo over HTTP and MCP [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "http",
+   "operation": "restore saved inputs and recalculate the model",
+   "expected": [
+    [
+     [
+      12
+     ],
+     [
+      3
+     ],
+     [
+      37
+     ]
+    ],
+    [
+     [
+      101,
+      201
+     ],
+     [
+      201,
+      401
+     ]
+    ]
+   ],
+   "actual": [
+    [
+     [
+      12
+     ],
+     [
+      3
+     ],
+     [
+      37
+     ]
+    ],
+    [
+     [
+      101,
+      201
+     ],
+     [
+      201,
+      401
+     ]
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 checks grid and case permissions, restart, restore, rollback and undo over HTTP and MCP [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "mcp",
+   "operation": "restore saved inputs and recalculate the model",
+   "expected": [
+    [
+     [
+      12
+     ],
+     [
+      3
+     ],
+     [
+      37
+     ]
+    ],
+    [
+     [
+      101,
+      201
+     ],
+     [
+      201,
+      401
+     ]
+    ]
+   ],
+   "actual": [
+    [
+     [
+      12
+     ],
+     [
+      3
+     ],
+     [
+      37
+     ]
+    ],
+    [
+     [
+      101,
+      201
+     ],
+     [
+      201,
+      401
+     ]
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 compares a two-variable grid and restores a saved case with the installed client [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "sdk",
+   "operation": "undo scenario restoration",
+   "expected": [
+    [
+     [
+      22
+     ],
+     [
+      5
+     ],
+     [
+      111
+     ]
+    ],
+    [
+     [
+      101,
+      201
+     ],
+     [
+      201,
+      401
+     ]
+    ]
+   ],
+   "actual": [
+    [
+     [
+      22
+     ],
+     [
+      5
+     ],
+     [
+      111
+     ]
+    ],
+    [
+     [
+      101,
+      201
+     ],
+     [
+      201,
+      401
+     ]
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 checks grid and case permissions, restart, restore, rollback and undo over HTTP and MCP [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "http",
+   "operation": "undo scenario restoration",
+   "expected": [
+    [
+     [
+      22
+     ],
+     [
+      5
+     ],
+     [
+      111
+     ]
+    ],
+    [
+     [
+      101,
+      201
+     ],
+     [
+      201,
+      401
+     ]
+    ]
+   ],
+   "actual": [
+    [
+     [
+      22
+     ],
+     [
+      5
+     ],
+     [
+      111
+     ]
+    ],
+    [
+     [
+      101,
+      201
+     ],
+     [
+      201,
+      401
+     ]
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 checks grid and case permissions, restart, restore, rollback and undo over HTTP and MCP [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "mcp",
+   "operation": "undo scenario restoration",
+   "expected": [
+    [
+     [
+      22
+     ],
+     [
+      5
+     ],
+     [
+      111
+     ]
+    ],
+    [
+     [
+      101,
+      201
+     ],
+     [
+      201,
+      401
+     ]
+    ]
+   ],
+   "actual": [
+    [
+     [
+      22
+     ],
+     [
+      5
+     ],
+     [
+      111
+     ]
+    ],
+    [
+     [
+      101,
+      201
+     ],
+     [
+      201,
+      401
+     ]
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 compares a two-variable grid and restores a saved case with the installed client [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "sdk",
+   "operation": "redo restoration",
+   "expected": [
+    [
+     [
+      12
+     ],
+     [
+      3
+     ],
+     [
+      37
+     ]
+    ],
+    [
+     [
+      101,
+      201
+     ],
+     [
+      201,
+      401
+     ]
+    ]
+   ],
+   "actual": [
+    [
+     [
+      12
+     ],
+     [
+      3
+     ],
+     [
+      37
+     ]
+    ],
+    [
+     [
+      101,
+      201
+     ],
+     [
+      201,
+      401
+     ]
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 checks grid and case permissions, restart, restore, rollback and undo over HTTP and MCP [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "http",
+   "operation": "redo restoration",
+   "expected": [
+    [
+     [
+      12
+     ],
+     [
+      3
+     ],
+     [
+      37
+     ]
+    ],
+    [
+     [
+      101,
+      201
+     ],
+     [
+      201,
+      401
+     ]
+    ]
+   ],
+   "actual": [
+    [
+     [
+      12
+     ],
+     [
+      3
+     ],
+     [
+      37
+     ]
+    ],
+    [
+     [
+      101,
+      201
+     ],
+     [
+      201,
+      401
+     ]
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 checks grid and case permissions, restart, restore, rollback and undo over HTTP and MCP [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "mcp",
+   "operation": "redo restoration",
+   "expected": [
+    [
+     [
+      12
+     ],
+     [
+      3
+     ],
+     [
+      37
+     ]
+    ],
+    [
+     [
+      101,
+      201
+     ],
+     [
+      201,
+      401
+     ]
+    ]
+   ],
+   "actual": [
+    [
+     [
+      12
+     ],
+     [
+      3
+     ],
+     [
+      37
+     ]
+    ],
+    [
+     [
+      101,
+      201
+     ],
+     [
+      201,
+      401
+     ]
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 compares a two-variable grid and restores a saved case with the installed client [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "sdk",
+   "operation": "remove both and retain displayed values",
+   "expected": [
+    [],
+    [
+     [
+      101,
+      201
+     ],
+     [
+      201,
+      401
+     ]
+    ]
+   ],
+   "actual": [
+    [],
+    [
+     [
+      101,
+      201
+     ],
+     [
+      201,
+      401
+     ]
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 checks grid and case permissions, restart, restore, rollback and undo over HTTP and MCP [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "http",
+   "operation": "remove both and retain displayed values",
+   "expected": [
+    [],
+    [
+     [
+      101,
+      201
+     ],
+     [
+      201,
+      401
+     ]
+    ]
+   ],
+   "actual": [
+    [],
+    [
+     [
+      101,
+      201
+     ],
+     [
+      201,
+      401
+     ]
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 checks grid and case permissions, restart, restore, rollback and undo over HTTP and MCP [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "mcp",
+   "operation": "remove both and retain displayed values",
+   "expected": [
+    [],
+    [
+     [
+      101,
+      201
+     ],
+     [
+      201,
+      401
+     ]
+    ]
+   ],
+   "actual": [
+    [],
+    [
+     [
+      101,
+      201
+     ],
+     [
+      201,
+      401
+     ]
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 compares a two-variable grid and restores a saved case with the installed client [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "sdk",
+   "operation": "undo joint removal",
+   "expected": 2,
+   "actual": 2
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 checks grid and case permissions, restart, restore, rollback and undo over HTTP and MCP [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "http",
+   "operation": "undo joint removal",
+   "expected": 2,
+   "actual": 2
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 checks grid and case permissions, restart, restore, rollback and undo over HTTP and MCP [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "mcp",
+   "operation": "undo joint removal",
+   "expected": 2,
+   "actual": 2
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 compares a two-variable grid and restores a saved case with the installed client [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "sdk",
+   "operation": "grid remains live after undo",
+   "expected": [
+    [
+     301,
+     201
+    ],
+    [
+     601,
+     401
+    ]
+   ],
+   "actual": [
+    [
+     301,
+     201
+    ],
+    [
+     601,
+     401
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 checks grid and case permissions, restart, restore, rollback and undo over HTTP and MCP [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "http",
+   "operation": "grid remains live after undo",
+   "expected": [
+    [
+     301,
+     201
+    ],
+    [
+     601,
+     401
+    ]
+   ],
+   "actual": [
+    [
+     301,
+     201
+    ],
+    [
+     601,
+     401
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 checks grid and case permissions, restart, restore, rollback and undo over HTTP and MCP [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "mcp",
+   "operation": "grid remains live after undo",
+   "expected": [
+    [
+     301,
+     201
+    ],
+    [
+     601,
+     401
+    ]
+   ],
+   "actual": [
+    [
+     301,
+     201
+    ],
+    [
+     601,
+     401
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 compares a two-variable grid and restores a saved case with the installed client [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "sdk",
+   "operation": "viewer sees no saved case",
+   "expected": [],
+   "actual": []
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 checks grid and case permissions, restart, restore, rollback and undo over HTTP and MCP [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "http",
+   "operation": "viewer sees no saved case",
+   "expected": [],
+   "actual": []
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 checks grid and case permissions, restart, restore, rollback and undo over HTTP and MCP [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "mcp",
+   "operation": "viewer sees no saved case",
+   "expected": [],
+   "actual": []
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 compares a two-variable grid and restores a saved case with the installed client [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "sdk",
+   "operation": "viewer discovery setScenario",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 checks grid and case permissions, restart, restore, rollback and undo over HTTP and MCP [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "http",
+   "operation": "viewer discovery setScenario",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 checks grid and case permissions, restart, restore, rollback and undo over HTTP and MCP [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "mcp",
+   "operation": "viewer discovery setScenario",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 compares a two-variable grid and restores a saved case with the installed client [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "sdk",
+   "operation": "viewer refusal setScenario",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 checks grid and case permissions, restart, restore, rollback and undo over HTTP and MCP [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "http",
+   "operation": "viewer refusal setScenario",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 checks grid and case permissions, restart, restore, rollback and undo over HTTP and MCP [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "mcp",
+   "operation": "viewer refusal setScenario",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 compares a two-variable grid and restores a saved case with the installed client [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "sdk",
+   "operation": "viewer discovery setSensitivityTable",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 checks grid and case permissions, restart, restore, rollback and undo over HTTP and MCP [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "http",
+   "operation": "viewer discovery setSensitivityTable",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 checks grid and case permissions, restart, restore, rollback and undo over HTTP and MCP [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "mcp",
+   "operation": "viewer discovery setSensitivityTable",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 compares a two-variable grid and restores a saved case with the installed client [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "sdk",
+   "operation": "viewer refusal setSensitivityTable",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 checks grid and case permissions, restart, restore, rollback and undo over HTTP and MCP [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "http",
+   "operation": "viewer refusal setSensitivityTable",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 checks grid and case permissions, restart, restore, rollback and undo over HTTP and MCP [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "mcp",
+   "operation": "viewer refusal setSensitivityTable",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 compares a two-variable grid and restores a saved case with the installed client [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "sdk",
+   "operation": "commenter sees no saved case",
+   "expected": [],
+   "actual": []
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 checks grid and case permissions, restart, restore, rollback and undo over HTTP and MCP [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "http",
+   "operation": "commenter sees no saved case",
+   "expected": [],
+   "actual": []
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 checks grid and case permissions, restart, restore, rollback and undo over HTTP and MCP [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "mcp",
+   "operation": "commenter sees no saved case",
+   "expected": [],
+   "actual": []
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 compares a two-variable grid and restores a saved case with the installed client [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "sdk",
+   "operation": "commenter discovery setScenario",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 checks grid and case permissions, restart, restore, rollback and undo over HTTP and MCP [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "http",
+   "operation": "commenter discovery setScenario",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 checks grid and case permissions, restart, restore, rollback and undo over HTTP and MCP [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "mcp",
+   "operation": "commenter discovery setScenario",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 compares a two-variable grid and restores a saved case with the installed client [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "sdk",
+   "operation": "commenter refusal setScenario",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 checks grid and case permissions, restart, restore, rollback and undo over HTTP and MCP [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "http",
+   "operation": "commenter refusal setScenario",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 checks grid and case permissions, restart, restore, rollback and undo over HTTP and MCP [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "mcp",
+   "operation": "commenter refusal setScenario",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 compares a two-variable grid and restores a saved case with the installed client [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "sdk",
+   "operation": "commenter discovery setSensitivityTable",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 checks grid and case permissions, restart, restore, rollback and undo over HTTP and MCP [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "http",
+   "operation": "commenter discovery setSensitivityTable",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 checks grid and case permissions, restart, restore, rollback and undo over HTTP and MCP [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "mcp",
+   "operation": "commenter discovery setSensitivityTable",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 compares a two-variable grid and restores a saved case with the installed client [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "sdk",
+   "operation": "commenter refusal setSensitivityTable",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 checks grid and case permissions, restart, restore, rollback and undo over HTTP and MCP [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "http",
+   "operation": "commenter refusal setSensitivityTable",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 checks grid and case permissions, restart, restore, rollback and undo over HTTP and MCP [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "mcp",
+   "operation": "commenter refusal setSensitivityTable",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 compares a two-variable grid and restores a saved case with the installed client [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "sdk",
+   "operation": "restricted attempts preserve the updated grid",
+   "expected": [
+    [
+     301,
+     201
+    ],
+    [
+     601,
+     401
+    ]
+   ],
+   "actual": [
+    [
+     301,
+     201
+    ],
+    [
+     601,
+     401
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 checks grid and case permissions, restart, restore, rollback and undo over HTTP and MCP [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "http",
+   "operation": "restricted attempts preserve the updated grid",
+   "expected": [
+    [
+     301,
+     201
+    ],
+    [
+     601,
+     401
+    ]
+   ],
+   "actual": [
+    [
+     301,
+     201
+    ],
+    [
+     601,
+     401
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/scenario-clients.test.ts",
+   "title": "S15 S21 checks grid and case permissions, restart, restore, rollback and undo over HTTP and MCP [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SCENARIO] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]",
+   "surface": "mcp",
+   "operation": "restricted attempts preserve the updated grid",
+   "expected": [
+    [
+     301,
+     201
+    ],
+    [
+     601,
+     401
+    ]
+   ],
+   "actual": [
+    [
+     301,
+     201
+    ],
+    [
+     601,
+     401
+    ]
+   ]
+  }
+ ]
+}

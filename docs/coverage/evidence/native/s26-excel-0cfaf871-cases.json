@@ -1,0 +1,60 @@
+{
+  "id": "S26",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "rows": [
+    {
+      "fixture": "notes-and-comments",
+      "input": "5ae61169b42f75a9a96a8ca37cec6a766bb1712bdffff0b46648ba17eed3b2b9",
+      "saved": "b0257f26b3d5160b726b3be7782984f683e447e67f75512c7ec9abef9484431b",
+      "at": "Sheet1!B2 note · saved by Office",
+      "operation": "a note and a newer comment are put on two cells",
+      "expected": "Measured in spring",
+      "actual": "Measured in spring"
+    },
+    {
+      "fixture": "notes-and-comments",
+      "input": "5ae61169b42f75a9a96a8ca37cec6a766bb1712bdffff0b46648ba17eed3b2b9",
+      "saved": "b0257f26b3d5160b726b3be7782984f683e447e67f75512c7ec9abef9484431b",
+      "at": "Sheet1!B3 comment · saved by Office",
+      "operation": "a note and a newer comment are put on two cells",
+      "expected": "Is this still right?",
+      "actual": "Is this still right?"
+    },
+    {
+      "fixture": "notes-and-comments",
+      "input": "5ae61169b42f75a9a96a8ca37cec6a766bb1712bdffff0b46648ba17eed3b2b9",
+      "saved": "b0257f26b3d5160b726b3be7782984f683e447e67f75512c7ec9abef9484431b",
+      "at": "Sheet1!B2 value · saved by Office",
+      "operation": "a note and a newer comment are put on two cells",
+      "expected": 10,
+      "actual": 10
+    },
+    {
+      "fixture": "notes-and-comments",
+      "input": "5ae61169b42f75a9a96a8ca37cec6a766bb1712bdffff0b46648ba17eed3b2b9",
+      "saved": "b0257f26b3d5160b726b3be7782984f683e447e67f75512c7ec9abef9484431b",
+      "at": "Sheet1!B2 note · reopened by us",
+      "operation": "a note and a newer comment are put on two cells",
+      "expected": "Measured in spring",
+      "actual": "Measured in spring"
+    },
+    {
+      "fixture": "notes-and-comments",
+      "input": "5ae61169b42f75a9a96a8ca37cec6a766bb1712bdffff0b46648ba17eed3b2b9",
+      "saved": "b0257f26b3d5160b726b3be7782984f683e447e67f75512c7ec9abef9484431b",
+      "at": "Sheet1!B3 comment · reopened by us",
+      "operation": "a note and a newer comment are put on two cells",
+      "expected": "Is this still right?",
+      "actual": "Is this still right?"
+    },
+    {
+      "fixture": "notes-and-comments",
+      "input": "5ae61169b42f75a9a96a8ca37cec6a766bb1712bdffff0b46648ba17eed3b2b9",
+      "saved": "b0257f26b3d5160b726b3be7782984f683e447e67f75512c7ec9abef9484431b",
+      "at": "Sheet1!B2 value · reopened by us",
+      "operation": "a note and a newer comment are put on two cells",
+      "expected": 10,
+      "actual": 10
+    }
+  ]
+}

@@ -1,0 +1,231 @@
+{
+  "id": "FN-FACTDOUBLE",
+  "build": "8100534df4b54c9e21a477b38188750fe76000dd",
+  "rows": [
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A19",
+      "operation": "FACTDOUBLE(0)",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A20",
+      "operation": "FACTDOUBLE(1)",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A21",
+      "operation": "FACTDOUBLE(2)",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A22",
+      "operation": "FACTDOUBLE(3)",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A23",
+      "operation": "FACTDOUBLE(4)",
+      "expected": 8,
+      "actual": 8
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A24",
+      "operation": "FACTDOUBLE(5)",
+      "expected": 15,
+      "actual": 15
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A25",
+      "operation": "FACTDOUBLE(6)",
+      "expected": 48,
+      "actual": 48
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A26",
+      "operation": "FACTDOUBLE(7)",
+      "expected": 105,
+      "actual": 105
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A27",
+      "operation": "FACTDOUBLE(8)",
+      "expected": 384,
+      "actual": 384
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A28",
+      "operation": "FACTDOUBLE(9)",
+      "expected": 945,
+      "actual": 945
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A29",
+      "operation": "FACTDOUBLE(10)",
+      "expected": 3840,
+      "actual": 3840
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A30",
+      "operation": "FACTDOUBLE(15)",
+      "expected": 2027025,
+      "actual": 2027025
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A31",
+      "operation": "FACTDOUBLE(20)",
+      "expected": 3715891200,
+      "actual": 3715891200
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A32",
+      "operation": "FACTDOUBLE(30)",
+      "expected": 42849873690624000,
+      "actual": 42849873690624000
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A33",
+      "operation": "FACTDOUBLE(55)",
+      "expected": 8.68736436856175e+36,
+      "actual": 8.68736436856175e+36
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A34",
+      "operation": "FACTDOUBLE(100)",
+      "expected": 3.4243224702511973e+79,
+      "actual": 3.4243224702511973e+79
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A35",
+      "operation": "FACTDOUBLE(169)",
+      "expected": 6.659313574418614e+152,
+      "actual": 6.659313574418614e+152
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A36",
+      "operation": "FACTDOUBLE(170)",
+      "expected": 1.0898143681335199e+154,
+      "actual": 1.0898143681335199e+154
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A37",
+      "operation": "FACTDOUBLE(299)",
+      "expected": 3.753274111571923e+306,
+      "actual": 3.753274111571923e+306
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A38",
+      "operation": "FACTDOUBLE(300)",
+      "expected": 8.154414069380598e+307,
+      "actual": 8.154414069380598e+307
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A198",
+      "operation": "FACTDOUBLE(-1)",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A199",
+      "operation": "FACTDOUBLE(-0.5)",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A200",
+      "operation": "FACTDOUBLE(10.9)",
+      "expected": 3840,
+      "actual": 3840
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A201",
+      "operation": "FACTDOUBLE(171)",
+      "expected": 1.138742621225583e+155,
+      "actual": 1.138742621225583e+155
+    },
+    {
+      "fixture": "counts",
+      "input": "e4754dd13dbda1cb52619dc42a0003417b5789fc078e2892253f9d36afa34069",
+      "saved": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+      "at": "A202",
+      "operation": "FACTDOUBLE(302)",
+      "expected": "#NUM!",
+      "actual": "#NUM!"
+    }
+  ]
+}

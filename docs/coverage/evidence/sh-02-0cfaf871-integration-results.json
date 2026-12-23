@@ -1,0 +1,909 @@
+{
+ "id": "SH-02",
+ "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+ "run": "Bun test run of worksheet-axis-clients.test.ts",
+ "fixture": "The files that these cases create: packages/checks/src/server/worksheet-axis-clients.test.ts",
+ "kind": "integration",
+ "rows": [
+  {
+   "file": "packages/checks/src/server/worksheet-axis-clients.test.ts",
+   "title": "S04 M01 reorders columns, restores named rows and refuses cross-sheet source splits through the installed SDK [cap:SH-02]",
+   "surface": "sdk",
+   "operation": "foreign workbook",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-axis-clients.test.ts",
+   "title": "S04 M01 reorders columns, restores named rows and refuses cross-sheet source splits over HTTP and MCP [cap:SH-02]",
+   "surface": "http",
+   "operation": "foreign workbook",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-axis-clients.test.ts",
+   "title": "S04 M01 reorders columns, restores named rows and refuses cross-sheet source splits over HTTP and MCP [cap:SH-02]",
+   "surface": "mcp",
+   "operation": "foreign workbook",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-axis-clients.test.ts",
+   "title": "S04 M01 reorders columns, restores named rows and refuses cross-sheet source splits through the installed SDK [cap:SH-02]",
+   "surface": "sdk",
+   "operation": "discover insertRows",
+   "expected": [
+    "spreadsheet.insertRows",
+    "editor",
+    "allowed",
+    "denied"
+   ],
+   "actual": [
+    "spreadsheet.insertRows",
+    "editor",
+    "allowed",
+    "denied"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-axis-clients.test.ts",
+   "title": "S04 M01 reorders columns, restores named rows and refuses cross-sheet source splits over HTTP and MCP [cap:SH-02]",
+   "surface": "http",
+   "operation": "discover insertRows",
+   "expected": [
+    "spreadsheet.insertRows",
+    "editor",
+    "allowed",
+    "denied"
+   ],
+   "actual": [
+    "spreadsheet.insertRows",
+    "editor",
+    "allowed",
+    "denied"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-axis-clients.test.ts",
+   "title": "S04 M01 reorders columns, restores named rows and refuses cross-sheet source splits over HTTP and MCP [cap:SH-02]",
+   "surface": "mcp",
+   "operation": "discover insertRows",
+   "expected": [
+    "spreadsheet.insertRows",
+    "editor",
+    "allowed",
+    "denied"
+   ],
+   "actual": [
+    "spreadsheet.insertRows",
+    "editor",
+    "allowed",
+    "denied"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-axis-clients.test.ts",
+   "title": "S04 M01 reorders columns, restores named rows and refuses cross-sheet source splits through the installed SDK [cap:SH-02]",
+   "surface": "sdk",
+   "operation": "discover deleteRows",
+   "expected": [
+    "spreadsheet.deleteRows",
+    "editor",
+    "allowed",
+    "denied"
+   ],
+   "actual": [
+    "spreadsheet.deleteRows",
+    "editor",
+    "allowed",
+    "denied"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-axis-clients.test.ts",
+   "title": "S04 M01 reorders columns, restores named rows and refuses cross-sheet source splits over HTTP and MCP [cap:SH-02]",
+   "surface": "http",
+   "operation": "discover deleteRows",
+   "expected": [
+    "spreadsheet.deleteRows",
+    "editor",
+    "allowed",
+    "denied"
+   ],
+   "actual": [
+    "spreadsheet.deleteRows",
+    "editor",
+    "allowed",
+    "denied"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-axis-clients.test.ts",
+   "title": "S04 M01 reorders columns, restores named rows and refuses cross-sheet source splits over HTTP and MCP [cap:SH-02]",
+   "surface": "mcp",
+   "operation": "discover deleteRows",
+   "expected": [
+    "spreadsheet.deleteRows",
+    "editor",
+    "allowed",
+    "denied"
+   ],
+   "actual": [
+    "spreadsheet.deleteRows",
+    "editor",
+    "allowed",
+    "denied"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-axis-clients.test.ts",
+   "title": "S04 M01 reorders columns, restores named rows and refuses cross-sheet source splits through the installed SDK [cap:SH-02]",
+   "surface": "sdk",
+   "operation": "discover insertColumns",
+   "expected": [
+    "spreadsheet.insertColumns",
+    "editor",
+    "allowed",
+    "denied"
+   ],
+   "actual": [
+    "spreadsheet.insertColumns",
+    "editor",
+    "allowed",
+    "denied"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-axis-clients.test.ts",
+   "title": "S04 M01 reorders columns, restores named rows and refuses cross-sheet source splits over HTTP and MCP [cap:SH-02]",
+   "surface": "http",
+   "operation": "discover insertColumns",
+   "expected": [
+    "spreadsheet.insertColumns",
+    "editor",
+    "allowed",
+    "denied"
+   ],
+   "actual": [
+    "spreadsheet.insertColumns",
+    "editor",
+    "allowed",
+    "denied"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-axis-clients.test.ts",
+   "title": "S04 M01 reorders columns, restores named rows and refuses cross-sheet source splits over HTTP and MCP [cap:SH-02]",
+   "surface": "mcp",
+   "operation": "discover insertColumns",
+   "expected": [
+    "spreadsheet.insertColumns",
+    "editor",
+    "allowed",
+    "denied"
+   ],
+   "actual": [
+    "spreadsheet.insertColumns",
+    "editor",
+    "allowed",
+    "denied"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-axis-clients.test.ts",
+   "title": "S04 M01 reorders columns, restores named rows and refuses cross-sheet source splits through the installed SDK [cap:SH-02]",
+   "surface": "sdk",
+   "operation": "discover deleteColumns",
+   "expected": [
+    "spreadsheet.deleteColumns",
+    "editor",
+    "allowed",
+    "denied"
+   ],
+   "actual": [
+    "spreadsheet.deleteColumns",
+    "editor",
+    "allowed",
+    "denied"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-axis-clients.test.ts",
+   "title": "S04 M01 reorders columns, restores named rows and refuses cross-sheet source splits over HTTP and MCP [cap:SH-02]",
+   "surface": "http",
+   "operation": "discover deleteColumns",
+   "expected": [
+    "spreadsheet.deleteColumns",
+    "editor",
+    "allowed",
+    "denied"
+   ],
+   "actual": [
+    "spreadsheet.deleteColumns",
+    "editor",
+    "allowed",
+    "denied"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-axis-clients.test.ts",
+   "title": "S04 M01 reorders columns, restores named rows and refuses cross-sheet source splits over HTTP and MCP [cap:SH-02]",
+   "surface": "mcp",
+   "operation": "discover deleteColumns",
+   "expected": [
+    "spreadsheet.deleteColumns",
+    "editor",
+    "allowed",
+    "denied"
+   ],
+   "actual": [
+    "spreadsheet.deleteColumns",
+    "editor",
+    "allowed",
+    "denied"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-axis-clients.test.ts",
+   "title": "S04 M01 reorders columns, restores named rows and refuses cross-sheet source splits through the installed SDK [cap:SH-02]",
+   "surface": "sdk",
+   "operation": "discover moveAxes",
+   "expected": [
+    "spreadsheet.moveAxes",
+    "editor",
+    "allowed",
+    "denied"
+   ],
+   "actual": [
+    "spreadsheet.moveAxes",
+    "editor",
+    "allowed",
+    "denied"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-axis-clients.test.ts",
+   "title": "S04 M01 reorders columns, restores named rows and refuses cross-sheet source splits over HTTP and MCP [cap:SH-02]",
+   "surface": "http",
+   "operation": "discover moveAxes",
+   "expected": [
+    "spreadsheet.moveAxes",
+    "editor",
+    "allowed",
+    "denied"
+   ],
+   "actual": [
+    "spreadsheet.moveAxes",
+    "editor",
+    "allowed",
+    "denied"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-axis-clients.test.ts",
+   "title": "S04 M01 reorders columns, restores named rows and refuses cross-sheet source splits over HTTP and MCP [cap:SH-02]",
+   "surface": "mcp",
+   "operation": "discover moveAxes",
+   "expected": [
+    "spreadsheet.moveAxes",
+    "editor",
+    "allowed",
+    "denied"
+   ],
+   "actual": [
+    "spreadsheet.moveAxes",
+    "editor",
+    "allowed",
+    "denied"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-axis-clients.test.ts",
+   "title": "S04 M01 reorders columns, restores named rows and refuses cross-sheet source splits through the installed SDK [cap:SH-02]",
+   "surface": "sdk",
+   "operation": "viewer move",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-axis-clients.test.ts",
+   "title": "S04 M01 reorders columns, restores named rows and refuses cross-sheet source splits over HTTP and MCP [cap:SH-02]",
+   "surface": "http",
+   "operation": "viewer move",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-axis-clients.test.ts",
+   "title": "S04 M01 reorders columns, restores named rows and refuses cross-sheet source splits over HTTP and MCP [cap:SH-02]",
+   "surface": "mcp",
+   "operation": "viewer move",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-axis-clients.test.ts",
+   "title": "S04 M01 reorders columns, restores named rows and refuses cross-sheet source splits through the installed SDK [cap:SH-02]",
+   "surface": "sdk",
+   "operation": "cross worksheet destination",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-axis-clients.test.ts",
+   "title": "S04 M01 reorders columns, restores named rows and refuses cross-sheet source splits over HTTP and MCP [cap:SH-02]",
+   "surface": "http",
+   "operation": "cross worksheet destination",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-axis-clients.test.ts",
+   "title": "S04 M01 reorders columns, restores named rows and refuses cross-sheet source splits over HTTP and MCP [cap:SH-02]",
+   "surface": "mcp",
+   "operation": "cross worksheet destination",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-axis-clients.test.ts",
+   "title": "S04 M01 reorders columns, restores named rows and refuses cross-sheet source splits through the installed SDK [cap:SH-02]",
+   "surface": "sdk",
+   "operation": "split report source",
+   "expected": "would_split",
+   "actual": "would_split"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-axis-clients.test.ts",
+   "title": "S04 M01 reorders columns, restores named rows and refuses cross-sheet source splits over HTTP and MCP [cap:SH-02]",
+   "surface": "http",
+   "operation": "split report source",
+   "expected": "would_split",
+   "actual": "would_split"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-axis-clients.test.ts",
+   "title": "S04 M01 reorders columns, restores named rows and refuses cross-sheet source splits over HTTP and MCP [cap:SH-02]",
+   "surface": "mcp",
+   "operation": "split report source",
+   "expected": "would_split",
+   "actual": "would_split"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-axis-clients.test.ts",
+   "title": "S04 M01 reorders columns, restores named rows and refuses cross-sheet source splits through the installed SDK [cap:SH-02]",
+   "surface": "sdk",
+   "operation": "preserve earlier cells",
+   "expected": [
+    10,
+    20,
+    30,
+    60
+   ],
+   "actual": [
+    10,
+    20,
+    30,
+    60
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-axis-clients.test.ts",
+   "title": "S04 M01 reorders columns, restores named rows and refuses cross-sheet source splits over HTTP and MCP [cap:SH-02]",
+   "surface": "http",
+   "operation": "preserve earlier cells",
+   "expected": [
+    10,
+    20,
+    30,
+    60
+   ],
+   "actual": [
+    10,
+    20,
+    30,
+    60
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-axis-clients.test.ts",
+   "title": "S04 M01 reorders columns, restores named rows and refuses cross-sheet source splits over HTTP and MCP [cap:SH-02]",
+   "surface": "mcp",
+   "operation": "preserve earlier cells",
+   "expected": [
+    10,
+    20,
+    30,
+    60
+   ],
+   "actual": [
+    10,
+    20,
+    30,
+    60
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-axis-clients.test.ts",
+   "title": "S04 M01 reorders columns, restores named rows and refuses cross-sheet source splits through the installed SDK [cap:SH-02]",
+   "surface": "sdk",
+   "operation": "stale movement",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-axis-clients.test.ts",
+   "title": "S04 M01 reorders columns, restores named rows and refuses cross-sheet source splits over HTTP and MCP [cap:SH-02]",
+   "surface": "http",
+   "operation": "stale movement",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-axis-clients.test.ts",
+   "title": "S04 M01 reorders columns, restores named rows and refuses cross-sheet source splits over HTTP and MCP [cap:SH-02]",
+   "surface": "mcp",
+   "operation": "stale movement",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-axis-clients.test.ts",
+   "title": "S04 M01 reorders columns, restores named rows and refuses cross-sheet source splits through the installed SDK [cap:SH-02]",
+   "surface": "sdk",
+   "operation": "retry movement",
+   "expected": [
+    true,
+    [
+     20,
+     30,
+     11,
+     61
+    ]
+   ],
+   "actual": [
+    true,
+    [
+     20,
+     30,
+     11,
+     61
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-axis-clients.test.ts",
+   "title": "S04 M01 reorders columns, restores named rows and refuses cross-sheet source splits over HTTP and MCP [cap:SH-02]",
+   "surface": "http",
+   "operation": "retry movement",
+   "expected": [
+    true,
+    [
+     20,
+     30,
+     11,
+     61
+    ]
+   ],
+   "actual": [
+    true,
+    [
+     20,
+     30,
+     11,
+     61
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-axis-clients.test.ts",
+   "title": "S04 M01 reorders columns, restores named rows and refuses cross-sheet source splits over HTTP and MCP [cap:SH-02]",
+   "surface": "mcp",
+   "operation": "retry movement",
+   "expected": [
+    true,
+    [
+     20,
+     30,
+     11,
+     61
+    ]
+   ],
+   "actual": [
+    true,
+    [
+     20,
+     30,
+     11,
+     61
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-axis-clients.test.ts",
+   "title": "S04 M01 reorders columns, restores named rows and refuses cross-sheet source splits through the installed SDK [cap:SH-02]",
+   "surface": "sdk",
+   "operation": "undo movement",
+   "expected": [
+    11,
+    20,
+    30,
+    61
+   ],
+   "actual": [
+    11,
+    20,
+    30,
+    61
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-axis-clients.test.ts",
+   "title": "S04 M01 reorders columns, restores named rows and refuses cross-sheet source splits over HTTP and MCP [cap:SH-02]",
+   "surface": "http",
+   "operation": "undo movement",
+   "expected": [
+    11,
+    20,
+    30,
+    61
+   ],
+   "actual": [
+    11,
+    20,
+    30,
+    61
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-axis-clients.test.ts",
+   "title": "S04 M01 reorders columns, restores named rows and refuses cross-sheet source splits over HTTP and MCP [cap:SH-02]",
+   "surface": "mcp",
+   "operation": "undo movement",
+   "expected": [
+    11,
+    20,
+    30,
+    61
+   ],
+   "actual": [
+    11,
+    20,
+    30,
+    61
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-axis-clients.test.ts",
+   "title": "S04 M01 reorders columns, restores named rows and refuses cross-sheet source splits through the installed SDK [cap:SH-02]",
+   "surface": "sdk",
+   "operation": "redo movement",
+   "expected": [
+    20,
+    30,
+    11,
+    61
+   ],
+   "actual": [
+    20,
+    30,
+    11,
+    61
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-axis-clients.test.ts",
+   "title": "S04 M01 reorders columns, restores named rows and refuses cross-sheet source splits over HTTP and MCP [cap:SH-02]",
+   "surface": "http",
+   "operation": "redo movement",
+   "expected": [
+    20,
+    30,
+    11,
+    61
+   ],
+   "actual": [
+    20,
+    30,
+    11,
+    61
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-axis-clients.test.ts",
+   "title": "S04 M01 reorders columns, restores named rows and refuses cross-sheet source splits over HTTP and MCP [cap:SH-02]",
+   "surface": "mcp",
+   "operation": "redo movement",
+   "expected": [
+    20,
+    30,
+    11,
+    61
+   ],
+   "actual": [
+    20,
+    30,
+    11,
+    61
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-axis-clients.test.ts",
+   "title": "S04 M01 reorders columns, restores named rows and refuses cross-sheet source splits through the installed SDK [cap:SH-02]",
+   "surface": "sdk",
+   "operation": "insert column",
+   "expected": [
+    null,
+    20,
+    30,
+    11,
+    61
+   ],
+   "actual": [
+    null,
+    20,
+    30,
+    11,
+    61
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-axis-clients.test.ts",
+   "title": "S04 M01 reorders columns, restores named rows and refuses cross-sheet source splits over HTTP and MCP [cap:SH-02]",
+   "surface": "http",
+   "operation": "insert column",
+   "expected": [
+    null,
+    20,
+    30,
+    11,
+    61
+   ],
+   "actual": [
+    null,
+    20,
+    30,
+    11,
+    61
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-axis-clients.test.ts",
+   "title": "S04 M01 reorders columns, restores named rows and refuses cross-sheet source splits over HTTP and MCP [cap:SH-02]",
+   "surface": "mcp",
+   "operation": "insert column",
+   "expected": [
+    null,
+    20,
+    30,
+    11,
+    61
+   ],
+   "actual": [
+    null,
+    20,
+    30,
+    11,
+    61
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-axis-clients.test.ts",
+   "title": "S04 M01 reorders columns, restores named rows and refuses cross-sheet source splits through the installed SDK [cap:SH-02]",
+   "surface": "sdk",
+   "operation": "delete column",
+   "expected": [
+    20,
+    30,
+    11,
+    61
+   ],
+   "actual": [
+    20,
+    30,
+    11,
+    61
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-axis-clients.test.ts",
+   "title": "S04 M01 reorders columns, restores named rows and refuses cross-sheet source splits over HTTP and MCP [cap:SH-02]",
+   "surface": "http",
+   "operation": "delete column",
+   "expected": [
+    20,
+    30,
+    11,
+    61
+   ],
+   "actual": [
+    20,
+    30,
+    11,
+    61
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-axis-clients.test.ts",
+   "title": "S04 M01 reorders columns, restores named rows and refuses cross-sheet source splits over HTTP and MCP [cap:SH-02]",
+   "surface": "mcp",
+   "operation": "delete column",
+   "expected": [
+    20,
+    30,
+    11,
+    61
+   ],
+   "actual": [
+    20,
+    30,
+    11,
+    61
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-axis-clients.test.ts",
+   "title": "S04 M01 reorders columns, restores named rows and refuses cross-sheet source splits through the installed SDK [cap:SH-02]",
+   "surface": "sdk",
+   "operation": "insert row",
+   "expected": [
+    20,
+    30,
+    11,
+    61
+   ],
+   "actual": [
+    20,
+    30,
+    11,
+    61
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-axis-clients.test.ts",
+   "title": "S04 M01 reorders columns, restores named rows and refuses cross-sheet source splits over HTTP and MCP [cap:SH-02]",
+   "surface": "http",
+   "operation": "insert row",
+   "expected": [
+    20,
+    30,
+    11,
+    61
+   ],
+   "actual": [
+    20,
+    30,
+    11,
+    61
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-axis-clients.test.ts",
+   "title": "S04 M01 reorders columns, restores named rows and refuses cross-sheet source splits over HTTP and MCP [cap:SH-02]",
+   "surface": "mcp",
+   "operation": "insert row",
+   "expected": [
+    20,
+    30,
+    11,
+    61
+   ],
+   "actual": [
+    20,
+    30,
+    11,
+    61
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-axis-clients.test.ts",
+   "title": "S04 M01 reorders columns, restores named rows and refuses cross-sheet source splits through the installed SDK [cap:SH-02]",
+   "surface": "sdk",
+   "operation": "delete row",
+   "expected": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "actual": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-axis-clients.test.ts",
+   "title": "S04 M01 reorders columns, restores named rows and refuses cross-sheet source splits over HTTP and MCP [cap:SH-02]",
+   "surface": "http",
+   "operation": "delete row",
+   "expected": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "actual": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-axis-clients.test.ts",
+   "title": "S04 M01 reorders columns, restores named rows and refuses cross-sheet source splits over HTTP and MCP [cap:SH-02]",
+   "surface": "mcp",
+   "operation": "delete row",
+   "expected": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "actual": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-axis-clients.test.ts",
+   "title": "S04 M01 reorders columns, restores named rows and refuses cross-sheet source splits through the installed SDK [cap:SH-02]",
+   "surface": "sdk",
+   "operation": "recover row and name",
+   "expected": [
+    20,
+    30,
+    11,
+    61
+   ],
+   "actual": [
+    20,
+    30,
+    11,
+    61
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-axis-clients.test.ts",
+   "title": "S04 M01 reorders columns, restores named rows and refuses cross-sheet source splits over HTTP and MCP [cap:SH-02]",
+   "surface": "http",
+   "operation": "recover row and name",
+   "expected": [
+    20,
+    30,
+    11,
+    61
+   ],
+   "actual": [
+    20,
+    30,
+    11,
+    61
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-axis-clients.test.ts",
+   "title": "S04 M01 reorders columns, restores named rows and refuses cross-sheet source splits over HTTP and MCP [cap:SH-02]",
+   "surface": "mcp",
+   "operation": "recover row and name",
+   "expected": [
+    20,
+    30,
+    11,
+    61
+   ],
+   "actual": [
+    20,
+    30,
+    11,
+    61
+   ]
+  }
+ ]
+}

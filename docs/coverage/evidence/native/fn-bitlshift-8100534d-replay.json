@@ -1,0 +1,14 @@
+{
+  "kind": "native",
+  "id": "FN-BITLSHIFT",
+  "build": "8100534df4b54c9e21a477b38188750fe76000dd",
+  "run": "Match the hashes of the kept workbooks, and calculate each kept formula in the SDK of this build, before and after an XLSX copy",
+  "fixture": "bits and width",
+  "client": "Bun 1.5.0 workbook SDK",
+  "provider": "Kept output of Excel 16.118 for Mac",
+  "scope": "Replay of the answers that Excel saved earlier. Excel did not calculate them again.",
+  "expected": "209 matched",
+  "actual": "209 matched",
+  "path": "docs/coverage/evidence/native/fn-bitlshift-8100534d-replay-cases.json",
+  "digest": "a4ffca9aadcc164a2a7e94c154176e29abde7b6c0ff53c7644fa9952a1181d0f"
+}

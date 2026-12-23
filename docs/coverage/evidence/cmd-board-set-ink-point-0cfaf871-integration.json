@@ -1,0 +1,14 @@
+{
+  "id": "CMD-BOARD-SET-INK-POINT",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of board-media.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/board-media.test.ts",
+  "scope": "44 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "132 matched",
+  "actual": "132 matched",
+  "path": "docs/coverage/evidence/cmd-board-set-ink-point-0cfaf871-integration-results.json",
+  "digest": "81cb21b58ff8f05efa3d09e5bfca2cbe2b75531cb4e65746d350e080eb0c82d7"
+}

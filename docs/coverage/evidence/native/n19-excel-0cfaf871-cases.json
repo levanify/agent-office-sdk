@@ -1,0 +1,168 @@
+{
+  "id": "N19",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "rows": [
+    {
+      "fixture": "arrays-and-columns",
+      "input": "75a35354ca67ee8d8be0c2dcac07a6240eba22d08adb3a5cea4076d379f1850d",
+      "saved": "6c31fef440f00da3176f4ee63bbed99fe0e8a533de5f884f682eb5df9861a2cc",
+      "at": "Sheet1!A1 value · saved by Office",
+      "operation": "whole arrays and columns: SUMPRODUCT((H1:H3=\"North\")*I1:I3)",
+      "expected": 40,
+      "actual": 40
+    },
+    {
+      "fixture": "arrays-and-columns",
+      "input": "75a35354ca67ee8d8be0c2dcac07a6240eba22d08adb3a5cea4076d379f1850d",
+      "saved": "6c31fef440f00da3176f4ee63bbed99fe0e8a533de5f884f682eb5df9861a2cc",
+      "at": "Sheet1!A1 value · reopened by us",
+      "operation": "whole arrays and columns: SUMPRODUCT((H1:H3=\"North\")*I1:I3)",
+      "expected": 40,
+      "actual": 40
+    },
+    {
+      "fixture": "arrays-and-columns",
+      "input": "75a35354ca67ee8d8be0c2dcac07a6240eba22d08adb3a5cea4076d379f1850d",
+      "saved": "6c31fef440f00da3176f4ee63bbed99fe0e8a533de5f884f682eb5df9861a2cc",
+      "at": "Sheet1!A3 value · saved by Office",
+      "operation": "whole arrays and columns: SUMPRODUCT(--(I1:I3>10),I1:I3)",
+      "expected": 50,
+      "actual": 50
+    },
+    {
+      "fixture": "arrays-and-columns",
+      "input": "75a35354ca67ee8d8be0c2dcac07a6240eba22d08adb3a5cea4076d379f1850d",
+      "saved": "6c31fef440f00da3176f4ee63bbed99fe0e8a533de5f884f682eb5df9861a2cc",
+      "at": "Sheet1!A3 value · reopened by us",
+      "operation": "whole arrays and columns: SUMPRODUCT(--(I1:I3>10),I1:I3)",
+      "expected": 50,
+      "actual": 50
+    },
+    {
+      "fixture": "arrays-and-columns",
+      "input": "75a35354ca67ee8d8be0c2dcac07a6240eba22d08adb3a5cea4076d379f1850d",
+      "saved": "6c31fef440f00da3176f4ee63bbed99fe0e8a533de5f884f682eb5df9861a2cc",
+      "at": "Sheet1!A5 value · saved by Office",
+      "operation": "whole arrays and columns: SUM(I:I)",
+      "expected": 60,
+      "actual": 60
+    },
+    {
+      "fixture": "arrays-and-columns",
+      "input": "75a35354ca67ee8d8be0c2dcac07a6240eba22d08adb3a5cea4076d379f1850d",
+      "saved": "6c31fef440f00da3176f4ee63bbed99fe0e8a533de5f884f682eb5df9861a2cc",
+      "at": "Sheet1!A5 value · reopened by us",
+      "operation": "whole arrays and columns: SUM(I:I)",
+      "expected": 60,
+      "actual": 60
+    },
+    {
+      "fixture": "arrays-and-columns",
+      "input": "75a35354ca67ee8d8be0c2dcac07a6240eba22d08adb3a5cea4076d379f1850d",
+      "saved": "6c31fef440f00da3176f4ee63bbed99fe0e8a533de5f884f682eb5df9861a2cc",
+      "at": "Sheet1!A7 value · saved by Office",
+      "operation": "whole arrays and columns: COUNTIF(H:H,\"North\")",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "arrays-and-columns",
+      "input": "75a35354ca67ee8d8be0c2dcac07a6240eba22d08adb3a5cea4076d379f1850d",
+      "saved": "6c31fef440f00da3176f4ee63bbed99fe0e8a533de5f884f682eb5df9861a2cc",
+      "at": "Sheet1!A7 value · reopened by us",
+      "operation": "whole arrays and columns: COUNTIF(H:H,\"North\")",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "arrays-and-columns",
+      "input": "75a35354ca67ee8d8be0c2dcac07a6240eba22d08adb3a5cea4076d379f1850d",
+      "saved": "6c31fef440f00da3176f4ee63bbed99fe0e8a533de5f884f682eb5df9861a2cc",
+      "at": "Sheet1!A9 value · saved by Office",
+      "operation": "whole arrays and columns: SUMPRODUCT(I1:I3,I1:I2)",
+      "expected": "#VALUE!",
+      "actual": "#VALUE!"
+    },
+    {
+      "fixture": "arrays-and-columns",
+      "input": "75a35354ca67ee8d8be0c2dcac07a6240eba22d08adb3a5cea4076d379f1850d",
+      "saved": "6c31fef440f00da3176f4ee63bbed99fe0e8a533de5f884f682eb5df9861a2cc",
+      "at": "Sheet1!A9 value · reopened by us",
+      "operation": "whole arrays and columns: SUMPRODUCT(I1:I3,I1:I2)",
+      "expected": "#VALUE!",
+      "actual": "#VALUE!"
+    },
+    {
+      "fixture": "arrays-and-columns",
+      "input": "75a35354ca67ee8d8be0c2dcac07a6240eba22d08adb3a5cea4076d379f1850d",
+      "saved": "6c31fef440f00da3176f4ee63bbed99fe0e8a533de5f884f682eb5df9861a2cc",
+      "at": "Sheet1!A11 value · saved by Office",
+      "operation": "whole arrays and columns: MAX(IF(H1:H3=\"North\",I1:I3))",
+      "expected": 30,
+      "actual": 30
+    },
+    {
+      "fixture": "arrays-and-columns",
+      "input": "75a35354ca67ee8d8be0c2dcac07a6240eba22d08adb3a5cea4076d379f1850d",
+      "saved": "6c31fef440f00da3176f4ee63bbed99fe0e8a533de5f884f682eb5df9861a2cc",
+      "at": "Sheet1!A11 value · reopened by us",
+      "operation": "whole arrays and columns: MAX(IF(H1:H3=\"North\",I1:I3))",
+      "expected": 30,
+      "actual": 30
+    },
+    {
+      "fixture": "arrays-and-columns",
+      "input": "75a35354ca67ee8d8be0c2dcac07a6240eba22d08adb3a5cea4076d379f1850d",
+      "saved": "6c31fef440f00da3176f4ee63bbed99fe0e8a533de5f884f682eb5df9861a2cc",
+      "at": "Sheet1!A13 value · saved by Office",
+      "operation": "whole arrays and columns: SUM((I1:I3>10)*1)",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "arrays-and-columns",
+      "input": "75a35354ca67ee8d8be0c2dcac07a6240eba22d08adb3a5cea4076d379f1850d",
+      "saved": "6c31fef440f00da3176f4ee63bbed99fe0e8a533de5f884f682eb5df9861a2cc",
+      "at": "Sheet1!A13 value · reopened by us",
+      "operation": "whole arrays and columns: SUM((I1:I3>10)*1)",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "arrays-and-columns",
+      "input": "75a35354ca67ee8d8be0c2dcac07a6240eba22d08adb3a5cea4076d379f1850d",
+      "saved": "6c31fef440f00da3176f4ee63bbed99fe0e8a533de5f884f682eb5df9861a2cc",
+      "at": "Sheet1!A15 value · saved by Office",
+      "operation": "whole arrays and columns: SUM(LEN(H1:H3))",
+      "expected": 15,
+      "actual": 15
+    },
+    {
+      "fixture": "arrays-and-columns",
+      "input": "75a35354ca67ee8d8be0c2dcac07a6240eba22d08adb3a5cea4076d379f1850d",
+      "saved": "6c31fef440f00da3176f4ee63bbed99fe0e8a533de5f884f682eb5df9861a2cc",
+      "at": "Sheet1!A15 value · reopened by us",
+      "operation": "whole arrays and columns: SUM(LEN(H1:H3))",
+      "expected": 15,
+      "actual": 15
+    },
+    {
+      "fixture": "arrays-and-columns",
+      "input": "75a35354ca67ee8d8be0c2dcac07a6240eba22d08adb3a5cea4076d379f1850d",
+      "saved": "6c31fef440f00da3176f4ee63bbed99fe0e8a533de5f884f682eb5df9861a2cc",
+      "at": "Sheet1!A17 value · saved by Office",
+      "operation": "whole arrays and columns: SUMPRODUCT(MMULT({1,2;3,4},{1;1}))",
+      "expected": 10,
+      "actual": 10
+    },
+    {
+      "fixture": "arrays-and-columns",
+      "input": "75a35354ca67ee8d8be0c2dcac07a6240eba22d08adb3a5cea4076d379f1850d",
+      "saved": "6c31fef440f00da3176f4ee63bbed99fe0e8a533de5f884f682eb5df9861a2cc",
+      "at": "Sheet1!A17 value · reopened by us",
+      "operation": "whole arrays and columns: SUMPRODUCT(MMULT({1,2;3,4},{1;1}))",
+      "expected": 10,
+      "actual": 10
+    }
+  ]
+}

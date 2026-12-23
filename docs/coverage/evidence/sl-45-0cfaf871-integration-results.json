@@ -1,0 +1,2733 @@
+{
+ "id": "SL-45",
+ "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+ "run": "Bun test run of narration-clients.test.ts",
+ "fixture": "The files that these cases create: packages/checks/src/server/narration-clients.test.ts",
+ "kind": "integration",
+ "rows": [
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID through the installed client after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "sdk",
+   "operation": "discover media command",
+   "expected": [
+    "editor",
+    "allowed",
+    true
+   ],
+   "actual": [
+    "editor",
+    "allowed",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID across HTTP and MCP after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "http",
+   "operation": "discover media command",
+   "expected": [
+    "editor",
+    "allowed",
+    true
+   ],
+   "actual": [
+    "editor",
+    "allowed",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID across HTTP and MCP after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "mcp",
+   "operation": "discover media command",
+   "expected": [
+    "editor",
+    "allowed",
+    true
+   ],
+   "actual": [
+    "editor",
+    "allowed",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID through the installed client after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "sdk",
+   "operation": "order changed during review",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID across HTTP and MCP after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "http",
+   "operation": "order changed during review",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID across HTTP and MCP after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "mcp",
+   "operation": "order changed during review",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID through the installed client after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "sdk",
+   "operation": "order after move",
+   "expected": [
+    true,
+    true
+   ],
+   "actual": [
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID across HTTP and MCP after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "http",
+   "operation": "order after move",
+   "expected": [
+    true,
+    true
+   ],
+   "actual": [
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID across HTTP and MCP after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "mcp",
+   "operation": "order after move",
+   "expected": [
+    true,
+    true
+   ],
+   "actual": [
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID through the installed client after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "sdk",
+   "operation": "reject remote recording request",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID across HTTP and MCP after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "http",
+   "operation": "reject remote recording request",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID across HTTP and MCP after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "mcp",
+   "operation": "reject remote recording request",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID through the installed client after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "sdk",
+   "operation": "single attachment on retry",
+   "expected": [
+    true,
+    true
+   ],
+   "actual": [
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID across HTTP and MCP after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "http",
+   "operation": "single attachment on retry",
+   "expected": [
+    true,
+    true
+   ],
+   "actual": [
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID across HTTP and MCP after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "mcp",
+   "operation": "single attachment on retry",
+   "expected": [
+    true,
+    true
+   ],
+   "actual": [
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID through the installed client after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "sdk",
+   "operation": "attached video on permanent slide",
+   "expected": [
+    "video",
+    0,
+    2000,
+    "automatic",
+    350
+   ],
+   "actual": [
+    "video",
+    0,
+    2000,
+    "automatic",
+    350
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID across HTTP and MCP after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "http",
+   "operation": "attached video on permanent slide",
+   "expected": [
+    "video",
+    0,
+    2000,
+    "automatic",
+    350
+   ],
+   "actual": [
+    "video",
+    0,
+    2000,
+    "automatic",
+    350
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID across HTTP and MCP after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "mcp",
+   "operation": "attached video on permanent slide",
+   "expected": [
+    "video",
+    0,
+    2000,
+    "automatic",
+    350
+   ],
+   "actual": [
+    "video",
+    0,
+    2000,
+    "automatic",
+    350
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID through the installed client after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "sdk",
+   "operation": "attached video by position",
+   "expected": {
+    "kind": "video",
+    "format": "video/mp4",
+    "poster": "image/png",
+    "width": 96,
+    "height": 54,
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "First",
+      "atMs": 350
+     }
+    ]
+   },
+   "actual": {
+    "kind": "video",
+    "format": "video/mp4",
+    "poster": "image/png",
+    "width": 96,
+    "height": 54,
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "First",
+      "atMs": 350
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID across HTTP and MCP after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "http",
+   "operation": "attached video by position",
+   "expected": {
+    "kind": "video",
+    "format": "video/mp4",
+    "poster": "image/png",
+    "width": 96,
+    "height": 54,
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "First",
+      "atMs": 350
+     }
+    ]
+   },
+   "actual": {
+    "kind": "video",
+    "format": "video/mp4",
+    "poster": "image/png",
+    "width": 96,
+    "height": 54,
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "First",
+      "atMs": 350
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID across HTTP and MCP after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "mcp",
+   "operation": "attached video by position",
+   "expected": {
+    "kind": "video",
+    "format": "video/mp4",
+    "poster": "image/png",
+    "width": 96,
+    "height": 54,
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "First",
+      "atMs": 350
+     }
+    ]
+   },
+   "actual": {
+    "kind": "video",
+    "format": "video/mp4",
+    "poster": "image/png",
+    "width": 96,
+    "height": 54,
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "First",
+      "atMs": 350
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID through the installed client after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "sdk",
+   "operation": "attached video after export",
+   "expected": {
+    "kind": "video",
+    "format": "video/mp4",
+    "poster": "image/png",
+    "width": 96,
+    "height": 54,
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "First",
+      "atMs": 350
+     }
+    ]
+   },
+   "actual": {
+    "width": 96,
+    "height": 54,
+    "durationMs": 2000,
+    "kind": "video",
+    "format": "video/mp4",
+    "poster": "image/png",
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "First",
+      "atMs": 350
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID across HTTP and MCP after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "http",
+   "operation": "attached video after export",
+   "expected": {
+    "kind": "video",
+    "format": "video/mp4",
+    "poster": "image/png",
+    "width": 96,
+    "height": 54,
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "First",
+      "atMs": 350
+     }
+    ]
+   },
+   "actual": {
+    "width": 96,
+    "height": 54,
+    "durationMs": 2000,
+    "kind": "video",
+    "format": "video/mp4",
+    "poster": "image/png",
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "First",
+      "atMs": 350
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID across HTTP and MCP after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "mcp",
+   "operation": "attached video after export",
+   "expected": {
+    "kind": "video",
+    "format": "video/mp4",
+    "poster": "image/png",
+    "width": 96,
+    "height": 54,
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "First",
+      "atMs": 350
+     }
+    ]
+   },
+   "actual": {
+    "width": 96,
+    "height": 54,
+    "durationMs": 2000,
+    "kind": "video",
+    "format": "video/mp4",
+    "poster": "image/png",
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "First",
+      "atMs": 350
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID through the installed client after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "sdk",
+   "operation": "attached audio on permanent slide",
+   "expected": [
+    "audio",
+    0,
+    2000,
+    "automatic",
+    1000
+   ],
+   "actual": [
+    "audio",
+    0,
+    2000,
+    "automatic",
+    1000
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID across HTTP and MCP after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "http",
+   "operation": "attached audio on permanent slide",
+   "expected": [
+    "audio",
+    0,
+    2000,
+    "automatic",
+    1000
+   ],
+   "actual": [
+    "audio",
+    0,
+    2000,
+    "automatic",
+    1000
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID across HTTP and MCP after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "mcp",
+   "operation": "attached audio on permanent slide",
+   "expected": [
+    "audio",
+    0,
+    2000,
+    "automatic",
+    1000
+   ],
+   "actual": [
+    "audio",
+    0,
+    2000,
+    "automatic",
+    1000
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID through the installed client after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "sdk",
+   "operation": "attached audio by position",
+   "expected": {
+    "kind": "audio",
+    "format": "audio/wav",
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "Second",
+      "atMs": 1000
+     }
+    ]
+   },
+   "actual": {
+    "kind": "audio",
+    "format": "audio/wav",
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "Second",
+      "atMs": 1000
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID across HTTP and MCP after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "http",
+   "operation": "attached audio by position",
+   "expected": {
+    "kind": "audio",
+    "format": "audio/wav",
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "Second",
+      "atMs": 1000
+     }
+    ]
+   },
+   "actual": {
+    "kind": "audio",
+    "format": "audio/wav",
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "Second",
+      "atMs": 1000
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID across HTTP and MCP after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "mcp",
+   "operation": "attached audio by position",
+   "expected": {
+    "kind": "audio",
+    "format": "audio/wav",
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "Second",
+      "atMs": 1000
+     }
+    ]
+   },
+   "actual": {
+    "kind": "audio",
+    "format": "audio/wav",
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "Second",
+      "atMs": 1000
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID through the installed client after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "sdk",
+   "operation": "attached audio after export",
+   "expected": {
+    "kind": "audio",
+    "format": "audio/wav",
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "Second",
+      "atMs": 1000
+     }
+    ]
+   },
+   "actual": {
+    "kind": "audio",
+    "format": "audio/wav",
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "Second",
+      "atMs": 1000
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID across HTTP and MCP after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "http",
+   "operation": "attached audio after export",
+   "expected": {
+    "kind": "audio",
+    "format": "audio/wav",
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "Second",
+      "atMs": 1000
+     }
+    ]
+   },
+   "actual": {
+    "kind": "audio",
+    "format": "audio/wav",
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "Second",
+      "atMs": 1000
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID across HTTP and MCP after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "mcp",
+   "operation": "attached audio after export",
+   "expected": {
+    "kind": "audio",
+    "format": "audio/wav",
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "Second",
+      "atMs": 1000
+     }
+    ]
+   },
+   "actual": {
+    "kind": "audio",
+    "format": "audio/wav",
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "Second",
+      "atMs": 1000
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID through the installed client after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "sdk",
+   "operation": "reordered video on permanent slide",
+   "expected": [
+    "video",
+    0,
+    2000,
+    "automatic",
+    350
+   ],
+   "actual": [
+    "video",
+    0,
+    2000,
+    "automatic",
+    350
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID across HTTP and MCP after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "http",
+   "operation": "reordered video on permanent slide",
+   "expected": [
+    "video",
+    0,
+    2000,
+    "automatic",
+    350
+   ],
+   "actual": [
+    "video",
+    0,
+    2000,
+    "automatic",
+    350
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID across HTTP and MCP after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "mcp",
+   "operation": "reordered video on permanent slide",
+   "expected": [
+    "video",
+    0,
+    2000,
+    "automatic",
+    350
+   ],
+   "actual": [
+    "video",
+    0,
+    2000,
+    "automatic",
+    350
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID through the installed client after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "sdk",
+   "operation": "reordered video by position",
+   "expected": {
+    "kind": "video",
+    "format": "video/mp4",
+    "poster": "image/png",
+    "width": 96,
+    "height": 54,
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "First",
+      "atMs": 350
+     }
+    ]
+   },
+   "actual": {
+    "kind": "video",
+    "format": "video/mp4",
+    "poster": "image/png",
+    "width": 96,
+    "height": 54,
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "First",
+      "atMs": 350
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID across HTTP and MCP after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "http",
+   "operation": "reordered video by position",
+   "expected": {
+    "kind": "video",
+    "format": "video/mp4",
+    "poster": "image/png",
+    "width": 96,
+    "height": 54,
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "First",
+      "atMs": 350
+     }
+    ]
+   },
+   "actual": {
+    "kind": "video",
+    "format": "video/mp4",
+    "poster": "image/png",
+    "width": 96,
+    "height": 54,
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "First",
+      "atMs": 350
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID across HTTP and MCP after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "mcp",
+   "operation": "reordered video by position",
+   "expected": {
+    "kind": "video",
+    "format": "video/mp4",
+    "poster": "image/png",
+    "width": 96,
+    "height": 54,
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "First",
+      "atMs": 350
+     }
+    ]
+   },
+   "actual": {
+    "kind": "video",
+    "format": "video/mp4",
+    "poster": "image/png",
+    "width": 96,
+    "height": 54,
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "First",
+      "atMs": 350
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID through the installed client after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "sdk",
+   "operation": "reordered video after export",
+   "expected": {
+    "kind": "video",
+    "format": "video/mp4",
+    "poster": "image/png",
+    "width": 96,
+    "height": 54,
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "First",
+      "atMs": 350
+     }
+    ]
+   },
+   "actual": {
+    "width": 96,
+    "height": 54,
+    "durationMs": 2000,
+    "kind": "video",
+    "format": "video/mp4",
+    "poster": "image/png",
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "First",
+      "atMs": 350
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID across HTTP and MCP after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "http",
+   "operation": "reordered video after export",
+   "expected": {
+    "kind": "video",
+    "format": "video/mp4",
+    "poster": "image/png",
+    "width": 96,
+    "height": 54,
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "First",
+      "atMs": 350
+     }
+    ]
+   },
+   "actual": {
+    "width": 96,
+    "height": 54,
+    "durationMs": 2000,
+    "kind": "video",
+    "format": "video/mp4",
+    "poster": "image/png",
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "First",
+      "atMs": 350
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID across HTTP and MCP after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "mcp",
+   "operation": "reordered video after export",
+   "expected": {
+    "kind": "video",
+    "format": "video/mp4",
+    "poster": "image/png",
+    "width": 96,
+    "height": 54,
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "First",
+      "atMs": 350
+     }
+    ]
+   },
+   "actual": {
+    "width": 96,
+    "height": 54,
+    "durationMs": 2000,
+    "kind": "video",
+    "format": "video/mp4",
+    "poster": "image/png",
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "First",
+      "atMs": 350
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID through the installed client after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "sdk",
+   "operation": "reordered audio on permanent slide",
+   "expected": [
+    "audio",
+    0,
+    2000,
+    "automatic",
+    1000
+   ],
+   "actual": [
+    "audio",
+    0,
+    2000,
+    "automatic",
+    1000
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID across HTTP and MCP after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "http",
+   "operation": "reordered audio on permanent slide",
+   "expected": [
+    "audio",
+    0,
+    2000,
+    "automatic",
+    1000
+   ],
+   "actual": [
+    "audio",
+    0,
+    2000,
+    "automatic",
+    1000
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID across HTTP and MCP after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "mcp",
+   "operation": "reordered audio on permanent slide",
+   "expected": [
+    "audio",
+    0,
+    2000,
+    "automatic",
+    1000
+   ],
+   "actual": [
+    "audio",
+    0,
+    2000,
+    "automatic",
+    1000
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID through the installed client after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "sdk",
+   "operation": "reordered audio by position",
+   "expected": {
+    "kind": "audio",
+    "format": "audio/wav",
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "Second",
+      "atMs": 1000
+     }
+    ]
+   },
+   "actual": {
+    "kind": "audio",
+    "format": "audio/wav",
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "Second",
+      "atMs": 1000
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID across HTTP and MCP after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "http",
+   "operation": "reordered audio by position",
+   "expected": {
+    "kind": "audio",
+    "format": "audio/wav",
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "Second",
+      "atMs": 1000
+     }
+    ]
+   },
+   "actual": {
+    "kind": "audio",
+    "format": "audio/wav",
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "Second",
+      "atMs": 1000
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID across HTTP and MCP after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "mcp",
+   "operation": "reordered audio by position",
+   "expected": {
+    "kind": "audio",
+    "format": "audio/wav",
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "Second",
+      "atMs": 1000
+     }
+    ]
+   },
+   "actual": {
+    "kind": "audio",
+    "format": "audio/wav",
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "Second",
+      "atMs": 1000
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID through the installed client after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "sdk",
+   "operation": "reordered audio after export",
+   "expected": {
+    "kind": "audio",
+    "format": "audio/wav",
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "Second",
+      "atMs": 1000
+     }
+    ]
+   },
+   "actual": {
+    "kind": "audio",
+    "format": "audio/wav",
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "Second",
+      "atMs": 1000
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID across HTTP and MCP after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "http",
+   "operation": "reordered audio after export",
+   "expected": {
+    "kind": "audio",
+    "format": "audio/wav",
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "Second",
+      "atMs": 1000
+     }
+    ]
+   },
+   "actual": {
+    "kind": "audio",
+    "format": "audio/wav",
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "Second",
+      "atMs": 1000
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID across HTTP and MCP after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "mcp",
+   "operation": "reordered audio after export",
+   "expected": {
+    "kind": "audio",
+    "format": "audio/wav",
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "Second",
+      "atMs": 1000
+     }
+    ]
+   },
+   "actual": {
+    "kind": "audio",
+    "format": "audio/wav",
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "Second",
+      "atMs": 1000
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID through the installed client after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "sdk",
+   "operation": "viewer receives no track",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID across HTTP and MCP after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "http",
+   "operation": "viewer receives no track",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID across HTTP and MCP after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "mcp",
+   "operation": "viewer receives no track",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID through the installed client after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "sdk",
+   "operation": "viewer cannot attach",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID across HTTP and MCP after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "http",
+   "operation": "viewer cannot attach",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID across HTTP and MCP after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "mcp",
+   "operation": "viewer cannot attach",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID through the installed client after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "sdk",
+   "operation": "movement undone video on permanent slide",
+   "expected": [
+    "video",
+    0,
+    2000,
+    "automatic",
+    350
+   ],
+   "actual": [
+    "video",
+    0,
+    2000,
+    "automatic",
+    350
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID across HTTP and MCP after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "http",
+   "operation": "movement undone video on permanent slide",
+   "expected": [
+    "video",
+    0,
+    2000,
+    "automatic",
+    350
+   ],
+   "actual": [
+    "video",
+    0,
+    2000,
+    "automatic",
+    350
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID across HTTP and MCP after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "mcp",
+   "operation": "movement undone video on permanent slide",
+   "expected": [
+    "video",
+    0,
+    2000,
+    "automatic",
+    350
+   ],
+   "actual": [
+    "video",
+    0,
+    2000,
+    "automatic",
+    350
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID through the installed client after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "sdk",
+   "operation": "movement undone video by position",
+   "expected": {
+    "kind": "video",
+    "format": "video/mp4",
+    "poster": "image/png",
+    "width": 96,
+    "height": 54,
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "First",
+      "atMs": 350
+     }
+    ]
+   },
+   "actual": {
+    "kind": "video",
+    "format": "video/mp4",
+    "poster": "image/png",
+    "width": 96,
+    "height": 54,
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "First",
+      "atMs": 350
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID across HTTP and MCP after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "http",
+   "operation": "movement undone video by position",
+   "expected": {
+    "kind": "video",
+    "format": "video/mp4",
+    "poster": "image/png",
+    "width": 96,
+    "height": 54,
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "First",
+      "atMs": 350
+     }
+    ]
+   },
+   "actual": {
+    "kind": "video",
+    "format": "video/mp4",
+    "poster": "image/png",
+    "width": 96,
+    "height": 54,
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "First",
+      "atMs": 350
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID across HTTP and MCP after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "mcp",
+   "operation": "movement undone video by position",
+   "expected": {
+    "kind": "video",
+    "format": "video/mp4",
+    "poster": "image/png",
+    "width": 96,
+    "height": 54,
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "First",
+      "atMs": 350
+     }
+    ]
+   },
+   "actual": {
+    "kind": "video",
+    "format": "video/mp4",
+    "poster": "image/png",
+    "width": 96,
+    "height": 54,
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "First",
+      "atMs": 350
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID through the installed client after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "sdk",
+   "operation": "movement undone video after export",
+   "expected": {
+    "kind": "video",
+    "format": "video/mp4",
+    "poster": "image/png",
+    "width": 96,
+    "height": 54,
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "First",
+      "atMs": 350
+     }
+    ]
+   },
+   "actual": {
+    "width": 96,
+    "height": 54,
+    "durationMs": 2000,
+    "kind": "video",
+    "format": "video/mp4",
+    "poster": "image/png",
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "First",
+      "atMs": 350
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID across HTTP and MCP after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "http",
+   "operation": "movement undone video after export",
+   "expected": {
+    "kind": "video",
+    "format": "video/mp4",
+    "poster": "image/png",
+    "width": 96,
+    "height": 54,
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "First",
+      "atMs": 350
+     }
+    ]
+   },
+   "actual": {
+    "width": 96,
+    "height": 54,
+    "durationMs": 2000,
+    "kind": "video",
+    "format": "video/mp4",
+    "poster": "image/png",
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "First",
+      "atMs": 350
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID across HTTP and MCP after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "mcp",
+   "operation": "movement undone video after export",
+   "expected": {
+    "kind": "video",
+    "format": "video/mp4",
+    "poster": "image/png",
+    "width": 96,
+    "height": 54,
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "First",
+      "atMs": 350
+     }
+    ]
+   },
+   "actual": {
+    "width": 96,
+    "height": 54,
+    "durationMs": 2000,
+    "kind": "video",
+    "format": "video/mp4",
+    "poster": "image/png",
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "First",
+      "atMs": 350
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID through the installed client after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "sdk",
+   "operation": "movement undone audio on permanent slide",
+   "expected": [
+    "audio",
+    0,
+    2000,
+    "automatic",
+    1000
+   ],
+   "actual": [
+    "audio",
+    0,
+    2000,
+    "automatic",
+    1000
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID across HTTP and MCP after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "http",
+   "operation": "movement undone audio on permanent slide",
+   "expected": [
+    "audio",
+    0,
+    2000,
+    "automatic",
+    1000
+   ],
+   "actual": [
+    "audio",
+    0,
+    2000,
+    "automatic",
+    1000
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID across HTTP and MCP after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "mcp",
+   "operation": "movement undone audio on permanent slide",
+   "expected": [
+    "audio",
+    0,
+    2000,
+    "automatic",
+    1000
+   ],
+   "actual": [
+    "audio",
+    0,
+    2000,
+    "automatic",
+    1000
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID through the installed client after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "sdk",
+   "operation": "movement undone audio by position",
+   "expected": {
+    "kind": "audio",
+    "format": "audio/wav",
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "Second",
+      "atMs": 1000
+     }
+    ]
+   },
+   "actual": {
+    "kind": "audio",
+    "format": "audio/wav",
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "Second",
+      "atMs": 1000
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID across HTTP and MCP after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "http",
+   "operation": "movement undone audio by position",
+   "expected": {
+    "kind": "audio",
+    "format": "audio/wav",
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "Second",
+      "atMs": 1000
+     }
+    ]
+   },
+   "actual": {
+    "kind": "audio",
+    "format": "audio/wav",
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "Second",
+      "atMs": 1000
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID across HTTP and MCP after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "mcp",
+   "operation": "movement undone audio by position",
+   "expected": {
+    "kind": "audio",
+    "format": "audio/wav",
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "Second",
+      "atMs": 1000
+     }
+    ]
+   },
+   "actual": {
+    "kind": "audio",
+    "format": "audio/wav",
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "Second",
+      "atMs": 1000
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID through the installed client after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "sdk",
+   "operation": "movement undone audio after export",
+   "expected": {
+    "kind": "audio",
+    "format": "audio/wav",
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "Second",
+      "atMs": 1000
+     }
+    ]
+   },
+   "actual": {
+    "kind": "audio",
+    "format": "audio/wav",
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "Second",
+      "atMs": 1000
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID across HTTP and MCP after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "http",
+   "operation": "movement undone audio after export",
+   "expected": {
+    "kind": "audio",
+    "format": "audio/wav",
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "Second",
+      "atMs": 1000
+     }
+    ]
+   },
+   "actual": {
+    "kind": "audio",
+    "format": "audio/wav",
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "Second",
+      "atMs": 1000
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID across HTTP and MCP after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "mcp",
+   "operation": "movement undone audio after export",
+   "expected": {
+    "kind": "audio",
+    "format": "audio/wav",
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "Second",
+      "atMs": 1000
+     }
+    ]
+   },
+   "actual": {
+    "kind": "audio",
+    "format": "audio/wav",
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "Second",
+      "atMs": 1000
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID through the installed client after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "sdk",
+   "operation": "remove Slide 1 narration",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID across HTTP and MCP after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "http",
+   "operation": "remove Slide 1 narration",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID across HTTP and MCP after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "mcp",
+   "operation": "remove Slide 1 narration",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID through the installed client after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "sdk",
+   "operation": "remove Slide 2 narration",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID across HTTP and MCP after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "http",
+   "operation": "remove Slide 2 narration",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID across HTTP and MCP after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "mcp",
+   "operation": "remove Slide 2 narration",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID through the installed client after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "sdk",
+   "operation": "reattached video on permanent slide",
+   "expected": [
+    "video",
+    0,
+    2000,
+    "automatic",
+    350
+   ],
+   "actual": [
+    "video",
+    0,
+    2000,
+    "automatic",
+    350
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID across HTTP and MCP after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "http",
+   "operation": "reattached video on permanent slide",
+   "expected": [
+    "video",
+    0,
+    2000,
+    "automatic",
+    350
+   ],
+   "actual": [
+    "video",
+    0,
+    2000,
+    "automatic",
+    350
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID across HTTP and MCP after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "mcp",
+   "operation": "reattached video on permanent slide",
+   "expected": [
+    "video",
+    0,
+    2000,
+    "automatic",
+    350
+   ],
+   "actual": [
+    "video",
+    0,
+    2000,
+    "automatic",
+    350
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID through the installed client after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "sdk",
+   "operation": "reattached video by position",
+   "expected": {
+    "kind": "video",
+    "format": "video/mp4",
+    "poster": "image/png",
+    "width": 96,
+    "height": 54,
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "First",
+      "atMs": 350
+     }
+    ]
+   },
+   "actual": {
+    "kind": "video",
+    "format": "video/mp4",
+    "poster": "image/png",
+    "width": 96,
+    "height": 54,
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "First",
+      "atMs": 350
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID across HTTP and MCP after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "http",
+   "operation": "reattached video by position",
+   "expected": {
+    "kind": "video",
+    "format": "video/mp4",
+    "poster": "image/png",
+    "width": 96,
+    "height": 54,
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "First",
+      "atMs": 350
+     }
+    ]
+   },
+   "actual": {
+    "kind": "video",
+    "format": "video/mp4",
+    "poster": "image/png",
+    "width": 96,
+    "height": 54,
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "First",
+      "atMs": 350
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID across HTTP and MCP after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "mcp",
+   "operation": "reattached video by position",
+   "expected": {
+    "kind": "video",
+    "format": "video/mp4",
+    "poster": "image/png",
+    "width": 96,
+    "height": 54,
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "First",
+      "atMs": 350
+     }
+    ]
+   },
+   "actual": {
+    "kind": "video",
+    "format": "video/mp4",
+    "poster": "image/png",
+    "width": 96,
+    "height": 54,
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "First",
+      "atMs": 350
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID through the installed client after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "sdk",
+   "operation": "reattached video after export",
+   "expected": {
+    "kind": "video",
+    "format": "video/mp4",
+    "poster": "image/png",
+    "width": 96,
+    "height": 54,
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "First",
+      "atMs": 350
+     }
+    ]
+   },
+   "actual": {
+    "width": 96,
+    "height": 54,
+    "durationMs": 2000,
+    "kind": "video",
+    "format": "video/mp4",
+    "poster": "image/png",
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "First",
+      "atMs": 350
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID across HTTP and MCP after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "http",
+   "operation": "reattached video after export",
+   "expected": {
+    "kind": "video",
+    "format": "video/mp4",
+    "poster": "image/png",
+    "width": 96,
+    "height": 54,
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "First",
+      "atMs": 350
+     }
+    ]
+   },
+   "actual": {
+    "width": 96,
+    "height": 54,
+    "durationMs": 2000,
+    "kind": "video",
+    "format": "video/mp4",
+    "poster": "image/png",
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "First",
+      "atMs": 350
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID across HTTP and MCP after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "mcp",
+   "operation": "reattached video after export",
+   "expected": {
+    "kind": "video",
+    "format": "video/mp4",
+    "poster": "image/png",
+    "width": 96,
+    "height": 54,
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "First",
+      "atMs": 350
+     }
+    ]
+   },
+   "actual": {
+    "width": 96,
+    "height": 54,
+    "durationMs": 2000,
+    "kind": "video",
+    "format": "video/mp4",
+    "poster": "image/png",
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "First",
+      "atMs": 350
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID through the installed client after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "sdk",
+   "operation": "reattached audio on permanent slide",
+   "expected": [
+    "audio",
+    0,
+    2000,
+    "automatic",
+    1000
+   ],
+   "actual": [
+    "audio",
+    0,
+    2000,
+    "automatic",
+    1000
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID across HTTP and MCP after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "http",
+   "operation": "reattached audio on permanent slide",
+   "expected": [
+    "audio",
+    0,
+    2000,
+    "automatic",
+    1000
+   ],
+   "actual": [
+    "audio",
+    0,
+    2000,
+    "automatic",
+    1000
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID across HTTP and MCP after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "mcp",
+   "operation": "reattached audio on permanent slide",
+   "expected": [
+    "audio",
+    0,
+    2000,
+    "automatic",
+    1000
+   ],
+   "actual": [
+    "audio",
+    0,
+    2000,
+    "automatic",
+    1000
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID through the installed client after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "sdk",
+   "operation": "reattached audio by position",
+   "expected": {
+    "kind": "audio",
+    "format": "audio/wav",
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "Second",
+      "atMs": 1000
+     }
+    ]
+   },
+   "actual": {
+    "kind": "audio",
+    "format": "audio/wav",
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "Second",
+      "atMs": 1000
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID across HTTP and MCP after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "http",
+   "operation": "reattached audio by position",
+   "expected": {
+    "kind": "audio",
+    "format": "audio/wav",
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "Second",
+      "atMs": 1000
+     }
+    ]
+   },
+   "actual": {
+    "kind": "audio",
+    "format": "audio/wav",
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "Second",
+      "atMs": 1000
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID across HTTP and MCP after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "mcp",
+   "operation": "reattached audio by position",
+   "expected": {
+    "kind": "audio",
+    "format": "audio/wav",
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "Second",
+      "atMs": 1000
+     }
+    ]
+   },
+   "actual": {
+    "kind": "audio",
+    "format": "audio/wav",
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "Second",
+      "atMs": 1000
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID through the installed client after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "sdk",
+   "operation": "reattached audio after export",
+   "expected": {
+    "kind": "audio",
+    "format": "audio/wav",
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "Second",
+      "atMs": 1000
+     }
+    ]
+   },
+   "actual": {
+    "kind": "audio",
+    "format": "audio/wav",
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "Second",
+      "atMs": 1000
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID across HTTP and MCP after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "http",
+   "operation": "reattached audio after export",
+   "expected": {
+    "kind": "audio",
+    "format": "audio/wav",
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "Second",
+      "atMs": 1000
+     }
+    ]
+   },
+   "actual": {
+    "kind": "audio",
+    "format": "audio/wav",
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "Second",
+      "atMs": 1000
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/narration-clients.test.ts",
+   "title": "D11 D06 compares narration timing by slide ID across HTTP and MCP after reorder [cap:SL-45] [cap:CMD-DECK-SET-MEDIA]",
+   "surface": "mcp",
+   "operation": "reattached audio after export",
+   "expected": {
+    "kind": "audio",
+    "format": "audio/wav",
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "Second",
+      "atMs": 1000
+     }
+    ]
+   },
+   "actual": {
+    "kind": "audio",
+    "format": "audio/wav",
+    "durationMs": 2000,
+    "playback": "automatic",
+    "startMs": 0,
+    "endMs": 2000,
+    "fadeInMs": 0,
+    "fadeOutMs": 0,
+    "bookmarks": [
+     {
+      "name": "Second",
+      "atMs": 1000
+     }
+    ]
+   }
+  }
+ ]
+}

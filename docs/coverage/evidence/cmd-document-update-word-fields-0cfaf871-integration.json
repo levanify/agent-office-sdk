@@ -1,0 +1,14 @@
+{
+  "id": "CMD-DOCUMENT-UPDATE-WORD-FIELDS",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of word-field-clients.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/word-field-clients.test.ts",
+  "scope": "21 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "63 matched",
+  "actual": "63 matched",
+  "path": "docs/coverage/evidence/cmd-document-update-word-fields-0cfaf871-integration-results.json",
+  "digest": "9cb8ba3e3a6d821e9bb36b137168db5156a25b250308b8ac48ed264c7afb147d"
+}

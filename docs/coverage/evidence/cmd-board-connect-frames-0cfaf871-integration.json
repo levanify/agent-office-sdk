@@ -1,0 +1,14 @@
+{
+  "id": "CMD-BOARD-CONNECT-FRAMES",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of board-connectors.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/board-connectors.test.ts",
+  "scope": "23 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "69 matched",
+  "actual": "69 matched",
+  "path": "docs/coverage/evidence/cmd-board-connect-frames-0cfaf871-integration-results.json",
+  "digest": "8bb4963620d72ba98d60c2f95a5e6700c2f8c33218e6e39f3074077e46b312b5"
+}

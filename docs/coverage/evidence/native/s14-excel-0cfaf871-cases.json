@@ -1,0 +1,528 @@
+{
+  "id": "S14",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "rows": [
+    {
+      "fixture": "conditions-and-sparklines",
+      "input": "81a3894da7d884923fa1e7844e8300ff94cffef81d7db5dec7846209a4459370",
+      "saved": "6d0fdbff585a22ba907f8869e5cf3696bb331541b18292a09e8d47962553a8b3",
+      "at": "Sheet1!B2:B4 condition 1 kind · saved by Office",
+      "operation": "two rules on the same cells and a small column chart over a gap are made. Line and win or loss charts are not compared",
+      "expected": "cellIs",
+      "actual": "cellIs"
+    },
+    {
+      "fixture": "conditions-and-sparklines",
+      "input": "81a3894da7d884923fa1e7844e8300ff94cffef81d7db5dec7846209a4459370",
+      "saved": "6d0fdbff585a22ba907f8869e5cf3696bb331541b18292a09e8d47962553a8b3",
+      "at": "Sheet1!B2:B4 condition 1 test · saved by Office",
+      "operation": "two rules on the same cells and a small column chart over a gap are made. Line and win or loss charts are not compared",
+      "expected": "lessThan",
+      "actual": "lessThan"
+    },
+    {
+      "fixture": "conditions-and-sparklines",
+      "input": "81a3894da7d884923fa1e7844e8300ff94cffef81d7db5dec7846209a4459370",
+      "saved": "6d0fdbff585a22ba907f8869e5cf3696bb331541b18292a09e8d47962553a8b3",
+      "at": "Sheet1!B2:B4 condition 1 formula · saved by Office",
+      "operation": "two rules on the same cells and a small column chart over a gap are made. Line and win or loss charts are not compared",
+      "expected": "15",
+      "actual": "15"
+    },
+    {
+      "fixture": "conditions-and-sparklines",
+      "input": "81a3894da7d884923fa1e7844e8300ff94cffef81d7db5dec7846209a4459370",
+      "saved": "6d0fdbff585a22ba907f8869e5cf3696bb331541b18292a09e8d47962553a8b3",
+      "at": "Sheet1!B2:B4 condition 1 stops · saved by Office",
+      "operation": "two rules on the same cells and a small column chart over a gap are made. Line and win or loss charts are not compared",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "conditions-and-sparklines",
+      "input": "81a3894da7d884923fa1e7844e8300ff94cffef81d7db5dec7846209a4459370",
+      "saved": "6d0fdbff585a22ba907f8869e5cf3696bb331541b18292a09e8d47962553a8b3",
+      "at": "Sheet1!B2:B4 condition 1 look · saved by Office",
+      "operation": "two rules on the same cells and a small column chart over a gap are made. Line and win or loss charts are not compared",
+      "expected": "#FFC7CE #9C0006",
+      "actual": "#FFC7CE #9C0006"
+    },
+    {
+      "fixture": "conditions-and-sparklines",
+      "input": "81a3894da7d884923fa1e7844e8300ff94cffef81d7db5dec7846209a4459370",
+      "saved": "6d0fdbff585a22ba907f8869e5cf3696bb331541b18292a09e8d47962553a8b3",
+      "at": "Sheet1!B2:B4 condition 2 kind · saved by Office",
+      "operation": "two rules on the same cells and a small column chart over a gap are made. Line and win or loss charts are not compared",
+      "expected": "expression",
+      "actual": "expression"
+    },
+    {
+      "fixture": "conditions-and-sparklines",
+      "input": "81a3894da7d884923fa1e7844e8300ff94cffef81d7db5dec7846209a4459370",
+      "saved": "6d0fdbff585a22ba907f8869e5cf3696bb331541b18292a09e8d47962553a8b3",
+      "at": "Sheet1!B2:B4 condition 2 formula · saved by Office",
+      "operation": "two rules on the same cells and a small column chart over a gap are made. Line and win or loss charts are not compared",
+      "expected": "$A2=\"East\"",
+      "actual": "$A2=\"East\""
+    },
+    {
+      "fixture": "conditions-and-sparklines",
+      "input": "81a3894da7d884923fa1e7844e8300ff94cffef81d7db5dec7846209a4459370",
+      "saved": "6d0fdbff585a22ba907f8869e5cf3696bb331541b18292a09e8d47962553a8b3",
+      "at": "Sheet1!B2:B4 condition 2 look · saved by Office",
+      "operation": "two rules on the same cells and a small column chart over a gap are made. Line and win or loss charts are not compared",
+      "expected": "#C6EFCE",
+      "actual": "#C6EFCE"
+    },
+    {
+      "fixture": "conditions-and-sparklines",
+      "input": "81a3894da7d884923fa1e7844e8300ff94cffef81d7db5dec7846209a4459370",
+      "saved": "6d0fdbff585a22ba907f8869e5cf3696bb331541b18292a09e8d47962553a8b3",
+      "at": "Sheet1!H1 sparkline · saved by Office",
+      "operation": "two rules on the same cells and a small column chart over a gap are made. Line and win or loss charts are not compared",
+      "expected": "column of Sheet1!D1:G1",
+      "actual": "column of Sheet1!D1:G1"
+    },
+    {
+      "fixture": "conditions-and-sparklines",
+      "input": "81a3894da7d884923fa1e7844e8300ff94cffef81d7db5dec7846209a4459370",
+      "saved": "6d0fdbff585a22ba907f8869e5cf3696bb331541b18292a09e8d47962553a8b3",
+      "at": "Sheet1!B2:B4 condition 1 kind · reopened by us",
+      "operation": "two rules on the same cells and a small column chart over a gap are made. Line and win or loss charts are not compared",
+      "expected": "cellIs",
+      "actual": "cellIs"
+    },
+    {
+      "fixture": "conditions-and-sparklines",
+      "input": "81a3894da7d884923fa1e7844e8300ff94cffef81d7db5dec7846209a4459370",
+      "saved": "6d0fdbff585a22ba907f8869e5cf3696bb331541b18292a09e8d47962553a8b3",
+      "at": "Sheet1!B2:B4 condition 1 test · reopened by us",
+      "operation": "two rules on the same cells and a small column chart over a gap are made. Line and win or loss charts are not compared",
+      "expected": "lessThan",
+      "actual": "lessThan"
+    },
+    {
+      "fixture": "conditions-and-sparklines",
+      "input": "81a3894da7d884923fa1e7844e8300ff94cffef81d7db5dec7846209a4459370",
+      "saved": "6d0fdbff585a22ba907f8869e5cf3696bb331541b18292a09e8d47962553a8b3",
+      "at": "Sheet1!B2:B4 condition 1 formula · reopened by us",
+      "operation": "two rules on the same cells and a small column chart over a gap are made. Line and win or loss charts are not compared",
+      "expected": "15",
+      "actual": "15"
+    },
+    {
+      "fixture": "conditions-and-sparklines",
+      "input": "81a3894da7d884923fa1e7844e8300ff94cffef81d7db5dec7846209a4459370",
+      "saved": "6d0fdbff585a22ba907f8869e5cf3696bb331541b18292a09e8d47962553a8b3",
+      "at": "Sheet1!B2:B4 condition 1 stops · reopened by us",
+      "operation": "two rules on the same cells and a small column chart over a gap are made. Line and win or loss charts are not compared",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "conditions-and-sparklines",
+      "input": "81a3894da7d884923fa1e7844e8300ff94cffef81d7db5dec7846209a4459370",
+      "saved": "6d0fdbff585a22ba907f8869e5cf3696bb331541b18292a09e8d47962553a8b3",
+      "at": "Sheet1!B2:B4 condition 1 look · reopened by us",
+      "operation": "two rules on the same cells and a small column chart over a gap are made. Line and win or loss charts are not compared",
+      "expected": "#FFC7CE #9C0006",
+      "actual": "#FFC7CE #9C0006"
+    },
+    {
+      "fixture": "conditions-and-sparklines",
+      "input": "81a3894da7d884923fa1e7844e8300ff94cffef81d7db5dec7846209a4459370",
+      "saved": "6d0fdbff585a22ba907f8869e5cf3696bb331541b18292a09e8d47962553a8b3",
+      "at": "Sheet1!B2:B4 condition 2 kind · reopened by us",
+      "operation": "two rules on the same cells and a small column chart over a gap are made. Line and win or loss charts are not compared",
+      "expected": "expression",
+      "actual": "expression"
+    },
+    {
+      "fixture": "conditions-and-sparklines",
+      "input": "81a3894da7d884923fa1e7844e8300ff94cffef81d7db5dec7846209a4459370",
+      "saved": "6d0fdbff585a22ba907f8869e5cf3696bb331541b18292a09e8d47962553a8b3",
+      "at": "Sheet1!B2:B4 condition 2 formula · reopened by us",
+      "operation": "two rules on the same cells and a small column chart over a gap are made. Line and win or loss charts are not compared",
+      "expected": "$A2=\"East\"",
+      "actual": "$A2=\"East\""
+    },
+    {
+      "fixture": "conditions-and-sparklines",
+      "input": "81a3894da7d884923fa1e7844e8300ff94cffef81d7db5dec7846209a4459370",
+      "saved": "6d0fdbff585a22ba907f8869e5cf3696bb331541b18292a09e8d47962553a8b3",
+      "at": "Sheet1!B2:B4 condition 2 look · reopened by us",
+      "operation": "two rules on the same cells and a small column chart over a gap are made. Line and win or loss charts are not compared",
+      "expected": "#C6EFCE",
+      "actual": "#C6EFCE"
+    },
+    {
+      "fixture": "conditions-and-sparklines",
+      "input": "81a3894da7d884923fa1e7844e8300ff94cffef81d7db5dec7846209a4459370",
+      "saved": "6d0fdbff585a22ba907f8869e5cf3696bb331541b18292a09e8d47962553a8b3",
+      "at": "Sheet1!H1 sparkline · reopened by us",
+      "operation": "two rules on the same cells and a small column chart over a gap are made. Line and win or loss charts are not compared",
+      "expected": "column of Sheet1!D1:G1",
+      "actual": "column of Sheet1!D1:G1"
+    },
+    {
+      "fixture": "list-and-date-filters",
+      "input": "066bd325b9b28a119b45873066515a0b24cff960c94dda53ae3cdeff1fa07e38",
+      "saved": "403fbc79964d1fed3508f28a769ededd6425c8a30502140752d27b0c30b39baa",
+      "at": "Kept row 2 hidden · saved by Office",
+      "operation": "a list and a date condition filter together, and a cleared filter shows every row. Excel reads the filter and does not filter again",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "list-and-date-filters",
+      "input": "066bd325b9b28a119b45873066515a0b24cff960c94dda53ae3cdeff1fa07e38",
+      "saved": "403fbc79964d1fed3508f28a769ededd6425c8a30502140752d27b0c30b39baa",
+      "at": "Kept row 3 hidden · saved by Office",
+      "operation": "a list and a date condition filter together, and a cleared filter shows every row. Excel reads the filter and does not filter again",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "list-and-date-filters",
+      "input": "066bd325b9b28a119b45873066515a0b24cff960c94dda53ae3cdeff1fa07e38",
+      "saved": "403fbc79964d1fed3508f28a769ededd6425c8a30502140752d27b0c30b39baa",
+      "at": "Kept row 4 hidden · saved by Office",
+      "operation": "a list and a date condition filter together, and a cleared filter shows every row. Excel reads the filter and does not filter again",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "list-and-date-filters",
+      "input": "066bd325b9b28a119b45873066515a0b24cff960c94dda53ae3cdeff1fa07e38",
+      "saved": "403fbc79964d1fed3508f28a769ededd6425c8a30502140752d27b0c30b39baa",
+      "at": "Kept row 5 hidden · saved by Office",
+      "operation": "a list and a date condition filter together, and a cleared filter shows every row. Excel reads the filter and does not filter again",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "list-and-date-filters",
+      "input": "066bd325b9b28a119b45873066515a0b24cff960c94dda53ae3cdeff1fa07e38",
+      "saved": "403fbc79964d1fed3508f28a769ededd6425c8a30502140752d27b0c30b39baa",
+      "at": "Kept filter column 1 · saved by Office",
+      "operation": "a list and a date condition filter together, and a cleared filter shows every row. Excel reads the filter and does not filter again",
+      "expected": "North or South",
+      "actual": "North or South"
+    },
+    {
+      "fixture": "list-and-date-filters",
+      "input": "066bd325b9b28a119b45873066515a0b24cff960c94dda53ae3cdeff1fa07e38",
+      "saved": "403fbc79964d1fed3508f28a769ededd6425c8a30502140752d27b0c30b39baa",
+      "at": "Kept filter column 2 · saved by Office",
+      "operation": "a list and a date condition filter together, and a cleared filter shows every row. Excel reads the filter and does not filter again",
+      "expected": "greaterThanOrEqual 46388",
+      "actual": "greaterThanOrEqual 46388"
+    },
+    {
+      "fixture": "list-and-date-filters",
+      "input": "066bd325b9b28a119b45873066515a0b24cff960c94dda53ae3cdeff1fa07e38",
+      "saved": "403fbc79964d1fed3508f28a769ededd6425c8a30502140752d27b0c30b39baa",
+      "at": "Cleared row 2 hidden · saved by Office",
+      "operation": "a list and a date condition filter together, and a cleared filter shows every row. Excel reads the filter and does not filter again",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "list-and-date-filters",
+      "input": "066bd325b9b28a119b45873066515a0b24cff960c94dda53ae3cdeff1fa07e38",
+      "saved": "403fbc79964d1fed3508f28a769ededd6425c8a30502140752d27b0c30b39baa",
+      "at": "Cleared row 3 hidden · saved by Office",
+      "operation": "a list and a date condition filter together, and a cleared filter shows every row. Excel reads the filter and does not filter again",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "list-and-date-filters",
+      "input": "066bd325b9b28a119b45873066515a0b24cff960c94dda53ae3cdeff1fa07e38",
+      "saved": "403fbc79964d1fed3508f28a769ededd6425c8a30502140752d27b0c30b39baa",
+      "at": "Kept row 2 hidden · reopened by us",
+      "operation": "a list and a date condition filter together, and a cleared filter shows every row. Excel reads the filter and does not filter again",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "list-and-date-filters",
+      "input": "066bd325b9b28a119b45873066515a0b24cff960c94dda53ae3cdeff1fa07e38",
+      "saved": "403fbc79964d1fed3508f28a769ededd6425c8a30502140752d27b0c30b39baa",
+      "at": "Kept row 3 hidden · reopened by us",
+      "operation": "a list and a date condition filter together, and a cleared filter shows every row. Excel reads the filter and does not filter again",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "list-and-date-filters",
+      "input": "066bd325b9b28a119b45873066515a0b24cff960c94dda53ae3cdeff1fa07e38",
+      "saved": "403fbc79964d1fed3508f28a769ededd6425c8a30502140752d27b0c30b39baa",
+      "at": "Kept row 4 hidden · reopened by us",
+      "operation": "a list and a date condition filter together, and a cleared filter shows every row. Excel reads the filter and does not filter again",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "list-and-date-filters",
+      "input": "066bd325b9b28a119b45873066515a0b24cff960c94dda53ae3cdeff1fa07e38",
+      "saved": "403fbc79964d1fed3508f28a769ededd6425c8a30502140752d27b0c30b39baa",
+      "at": "Kept row 5 hidden · reopened by us",
+      "operation": "a list and a date condition filter together, and a cleared filter shows every row. Excel reads the filter and does not filter again",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "list-and-date-filters",
+      "input": "066bd325b9b28a119b45873066515a0b24cff960c94dda53ae3cdeff1fa07e38",
+      "saved": "403fbc79964d1fed3508f28a769ededd6425c8a30502140752d27b0c30b39baa",
+      "at": "Kept filter column 1 · reopened by us",
+      "operation": "a list and a date condition filter together, and a cleared filter shows every row. Excel reads the filter and does not filter again",
+      "expected": "North or South",
+      "actual": "North or South"
+    },
+    {
+      "fixture": "list-and-date-filters",
+      "input": "066bd325b9b28a119b45873066515a0b24cff960c94dda53ae3cdeff1fa07e38",
+      "saved": "403fbc79964d1fed3508f28a769ededd6425c8a30502140752d27b0c30b39baa",
+      "at": "Kept filter column 2 · reopened by us",
+      "operation": "a list and a date condition filter together, and a cleared filter shows every row. Excel reads the filter and does not filter again",
+      "expected": "greaterThanOrEqual 46388",
+      "actual": "greaterThanOrEqual 46388"
+    },
+    {
+      "fixture": "list-and-date-filters",
+      "input": "066bd325b9b28a119b45873066515a0b24cff960c94dda53ae3cdeff1fa07e38",
+      "saved": "403fbc79964d1fed3508f28a769ededd6425c8a30502140752d27b0c30b39baa",
+      "at": "Cleared row 2 hidden · reopened by us",
+      "operation": "a list and a date condition filter together, and a cleared filter shows every row. Excel reads the filter and does not filter again",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "list-and-date-filters",
+      "input": "066bd325b9b28a119b45873066515a0b24cff960c94dda53ae3cdeff1fa07e38",
+      "saved": "403fbc79964d1fed3508f28a769ededd6425c8a30502140752d27b0c30b39baa",
+      "at": "Cleared row 3 hidden · reopened by us",
+      "operation": "a list and a date condition filter together, and a cleared filter shows every row. Excel reads the filter and does not filter again",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "filtered-by-colour",
+      "input": "fb82d99e6db2c0eef1680c7ccd58d2e13c447dd08a8a4aa9cb1957c289dee97c",
+      "saved": "bbf02fe5f0c357a572d891599ec2c4e23d2b7568e371f3572da1475a614ef3d4",
+      "at": "Sheet1 filter column 1 · saved by Office",
+      "operation": "rows are filtered by the text that a cell shows, and by its fill. Excel reads the filter and does not filter again",
+      "expected": "colour #FFEB9C",
+      "actual": "colour #FFEB9C"
+    },
+    {
+      "fixture": "filtered-by-colour",
+      "input": "fb82d99e6db2c0eef1680c7ccd58d2e13c447dd08a8a4aa9cb1957c289dee97c",
+      "saved": "bbf02fe5f0c357a572d891599ec2c4e23d2b7568e371f3572da1475a614ef3d4",
+      "at": "Sheet1 row 2 hidden · saved by Office",
+      "operation": "rows are filtered by the text that a cell shows, and by its fill. Excel reads the filter and does not filter again",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "filtered-by-colour",
+      "input": "fb82d99e6db2c0eef1680c7ccd58d2e13c447dd08a8a4aa9cb1957c289dee97c",
+      "saved": "bbf02fe5f0c357a572d891599ec2c4e23d2b7568e371f3572da1475a614ef3d4",
+      "at": "Sheet1 row 3 hidden · saved by Office",
+      "operation": "rows are filtered by the text that a cell shows, and by its fill. Excel reads the filter and does not filter again",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "filtered-by-colour",
+      "input": "fb82d99e6db2c0eef1680c7ccd58d2e13c447dd08a8a4aa9cb1957c289dee97c",
+      "saved": "bbf02fe5f0c357a572d891599ec2c4e23d2b7568e371f3572da1475a614ef3d4",
+      "at": "Sheet1 row 4 hidden · saved by Office",
+      "operation": "rows are filtered by the text that a cell shows, and by its fill. Excel reads the filter and does not filter again",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "filtered-by-colour",
+      "input": "fb82d99e6db2c0eef1680c7ccd58d2e13c447dd08a8a4aa9cb1957c289dee97c",
+      "saved": "bbf02fe5f0c357a572d891599ec2c4e23d2b7568e371f3572da1475a614ef3d4",
+      "at": "Sheet1 row 5 hidden · saved by Office",
+      "operation": "rows are filtered by the text that a cell shows, and by its fill. Excel reads the filter and does not filter again",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "filtered-by-colour",
+      "input": "fb82d99e6db2c0eef1680c7ccd58d2e13c447dd08a8a4aa9cb1957c289dee97c",
+      "saved": "bbf02fe5f0c357a572d891599ec2c4e23d2b7568e371f3572da1475a614ef3d4",
+      "at": "Sheet1!A3 value · saved by Office",
+      "operation": "rows are filtered by the text that a cell shows, and by its fill. Excel reads the filter and does not filter again",
+      "expected": "two",
+      "actual": "two"
+    },
+    {
+      "fixture": "filtered-by-colour",
+      "input": "fb82d99e6db2c0eef1680c7ccd58d2e13c447dd08a8a4aa9cb1957c289dee97c",
+      "saved": "bbf02fe5f0c357a572d891599ec2c4e23d2b7568e371f3572da1475a614ef3d4",
+      "at": "Sheet1!A4 value · saved by Office",
+      "operation": "rows are filtered by the text that a cell shows, and by its fill. Excel reads the filter and does not filter again",
+      "expected": "three",
+      "actual": "three"
+    },
+    {
+      "fixture": "filtered-by-colour",
+      "input": "fb82d99e6db2c0eef1680c7ccd58d2e13c447dd08a8a4aa9cb1957c289dee97c",
+      "saved": "bbf02fe5f0c357a572d891599ec2c4e23d2b7568e371f3572da1475a614ef3d4",
+      "at": "Text filter column 2 · saved by Office",
+      "operation": "rows are filtered by the text that a cell shows, and by its fill. Excel reads the filter and does not filter again",
+      "expected": "50%",
+      "actual": "50%"
+    },
+    {
+      "fixture": "filtered-by-colour",
+      "input": "fb82d99e6db2c0eef1680c7ccd58d2e13c447dd08a8a4aa9cb1957c289dee97c",
+      "saved": "bbf02fe5f0c357a572d891599ec2c4e23d2b7568e371f3572da1475a614ef3d4",
+      "at": "Text row 2 hidden · saved by Office",
+      "operation": "rows are filtered by the text that a cell shows, and by its fill. Excel reads the filter and does not filter again",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "filtered-by-colour",
+      "input": "fb82d99e6db2c0eef1680c7ccd58d2e13c447dd08a8a4aa9cb1957c289dee97c",
+      "saved": "bbf02fe5f0c357a572d891599ec2c4e23d2b7568e371f3572da1475a614ef3d4",
+      "at": "Text row 3 hidden · saved by Office",
+      "operation": "rows are filtered by the text that a cell shows, and by its fill. Excel reads the filter and does not filter again",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "filtered-by-colour",
+      "input": "fb82d99e6db2c0eef1680c7ccd58d2e13c447dd08a8a4aa9cb1957c289dee97c",
+      "saved": "bbf02fe5f0c357a572d891599ec2c4e23d2b7568e371f3572da1475a614ef3d4",
+      "at": "Text row 4 hidden · saved by Office",
+      "operation": "rows are filtered by the text that a cell shows, and by its fill. Excel reads the filter and does not filter again",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "filtered-by-colour",
+      "input": "fb82d99e6db2c0eef1680c7ccd58d2e13c447dd08a8a4aa9cb1957c289dee97c",
+      "saved": "bbf02fe5f0c357a572d891599ec2c4e23d2b7568e371f3572da1475a614ef3d4",
+      "at": "Text row 5 hidden · saved by Office",
+      "operation": "rows are filtered by the text that a cell shows, and by its fill. Excel reads the filter and does not filter again",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "filtered-by-colour",
+      "input": "fb82d99e6db2c0eef1680c7ccd58d2e13c447dd08a8a4aa9cb1957c289dee97c",
+      "saved": "bbf02fe5f0c357a572d891599ec2c4e23d2b7568e371f3572da1475a614ef3d4",
+      "at": "Sheet1 filter column 1 · reopened by us",
+      "operation": "rows are filtered by the text that a cell shows, and by its fill. Excel reads the filter and does not filter again",
+      "expected": "colour #FFEB9C",
+      "actual": "colour #FFEB9C"
+    },
+    {
+      "fixture": "filtered-by-colour",
+      "input": "fb82d99e6db2c0eef1680c7ccd58d2e13c447dd08a8a4aa9cb1957c289dee97c",
+      "saved": "bbf02fe5f0c357a572d891599ec2c4e23d2b7568e371f3572da1475a614ef3d4",
+      "at": "Sheet1 row 2 hidden · reopened by us",
+      "operation": "rows are filtered by the text that a cell shows, and by its fill. Excel reads the filter and does not filter again",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "filtered-by-colour",
+      "input": "fb82d99e6db2c0eef1680c7ccd58d2e13c447dd08a8a4aa9cb1957c289dee97c",
+      "saved": "bbf02fe5f0c357a572d891599ec2c4e23d2b7568e371f3572da1475a614ef3d4",
+      "at": "Sheet1 row 3 hidden · reopened by us",
+      "operation": "rows are filtered by the text that a cell shows, and by its fill. Excel reads the filter and does not filter again",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "filtered-by-colour",
+      "input": "fb82d99e6db2c0eef1680c7ccd58d2e13c447dd08a8a4aa9cb1957c289dee97c",
+      "saved": "bbf02fe5f0c357a572d891599ec2c4e23d2b7568e371f3572da1475a614ef3d4",
+      "at": "Sheet1 row 4 hidden · reopened by us",
+      "operation": "rows are filtered by the text that a cell shows, and by its fill. Excel reads the filter and does not filter again",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "filtered-by-colour",
+      "input": "fb82d99e6db2c0eef1680c7ccd58d2e13c447dd08a8a4aa9cb1957c289dee97c",
+      "saved": "bbf02fe5f0c357a572d891599ec2c4e23d2b7568e371f3572da1475a614ef3d4",
+      "at": "Sheet1 row 5 hidden · reopened by us",
+      "operation": "rows are filtered by the text that a cell shows, and by its fill. Excel reads the filter and does not filter again",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "filtered-by-colour",
+      "input": "fb82d99e6db2c0eef1680c7ccd58d2e13c447dd08a8a4aa9cb1957c289dee97c",
+      "saved": "bbf02fe5f0c357a572d891599ec2c4e23d2b7568e371f3572da1475a614ef3d4",
+      "at": "Sheet1!A3 value · reopened by us",
+      "operation": "rows are filtered by the text that a cell shows, and by its fill. Excel reads the filter and does not filter again",
+      "expected": "two",
+      "actual": "two"
+    },
+    {
+      "fixture": "filtered-by-colour",
+      "input": "fb82d99e6db2c0eef1680c7ccd58d2e13c447dd08a8a4aa9cb1957c289dee97c",
+      "saved": "bbf02fe5f0c357a572d891599ec2c4e23d2b7568e371f3572da1475a614ef3d4",
+      "at": "Sheet1!A4 value · reopened by us",
+      "operation": "rows are filtered by the text that a cell shows, and by its fill. Excel reads the filter and does not filter again",
+      "expected": "three",
+      "actual": "three"
+    },
+    {
+      "fixture": "filtered-by-colour",
+      "input": "fb82d99e6db2c0eef1680c7ccd58d2e13c447dd08a8a4aa9cb1957c289dee97c",
+      "saved": "bbf02fe5f0c357a572d891599ec2c4e23d2b7568e371f3572da1475a614ef3d4",
+      "at": "Text filter column 2 · reopened by us",
+      "operation": "rows are filtered by the text that a cell shows, and by its fill. Excel reads the filter and does not filter again",
+      "expected": "50%",
+      "actual": "50%"
+    },
+    {
+      "fixture": "filtered-by-colour",
+      "input": "fb82d99e6db2c0eef1680c7ccd58d2e13c447dd08a8a4aa9cb1957c289dee97c",
+      "saved": "bbf02fe5f0c357a572d891599ec2c4e23d2b7568e371f3572da1475a614ef3d4",
+      "at": "Text row 2 hidden · reopened by us",
+      "operation": "rows are filtered by the text that a cell shows, and by its fill. Excel reads the filter and does not filter again",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "filtered-by-colour",
+      "input": "fb82d99e6db2c0eef1680c7ccd58d2e13c447dd08a8a4aa9cb1957c289dee97c",
+      "saved": "bbf02fe5f0c357a572d891599ec2c4e23d2b7568e371f3572da1475a614ef3d4",
+      "at": "Text row 3 hidden · reopened by us",
+      "operation": "rows are filtered by the text that a cell shows, and by its fill. Excel reads the filter and does not filter again",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "filtered-by-colour",
+      "input": "fb82d99e6db2c0eef1680c7ccd58d2e13c447dd08a8a4aa9cb1957c289dee97c",
+      "saved": "bbf02fe5f0c357a572d891599ec2c4e23d2b7568e371f3572da1475a614ef3d4",
+      "at": "Text row 4 hidden · reopened by us",
+      "operation": "rows are filtered by the text that a cell shows, and by its fill. Excel reads the filter and does not filter again",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "filtered-by-colour",
+      "input": "fb82d99e6db2c0eef1680c7ccd58d2e13c447dd08a8a4aa9cb1957c289dee97c",
+      "saved": "bbf02fe5f0c357a572d891599ec2c4e23d2b7568e371f3572da1475a614ef3d4",
+      "at": "Text row 5 hidden · reopened by us",
+      "operation": "rows are filtered by the text that a cell shows, and by its fill. Excel reads the filter and does not filter again",
+      "expected": true,
+      "actual": true
+    }
+  ]
+}

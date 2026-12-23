@@ -1,0 +1,14 @@
+{
+  "id": "RT-33",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of record-groups.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/record-groups.test.ts",
+  "scope": "23 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "69 matched",
+  "actual": "69 matched",
+  "path": "docs/coverage/evidence/rt-33-0cfaf871-integration-results.json",
+  "digest": "f29ed6e9a25bcd3f3a00b13459d7e7c3d01f25cce8a37997d1a6b9548373ec91"
+}

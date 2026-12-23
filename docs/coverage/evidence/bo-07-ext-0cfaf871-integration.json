@@ -1,0 +1,14 @@
+{
+  "id": "BO-07-EXT",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of board-templates.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/board-templates.test.ts",
+  "scope": "26 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "78 matched",
+  "actual": "78 matched",
+  "path": "docs/coverage/evidence/bo-07-ext-0cfaf871-integration-results.json",
+  "digest": "b8b038ce3cbd797dd61eaa93141c27e266390670654af121fd276bffaaa73b56"
+}

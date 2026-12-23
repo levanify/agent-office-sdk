@@ -1,0 +1,14 @@
+{
+  "id": "CMD-PDF-SET-LAYER",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of pdf-layers.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/pdf-layers.test.ts",
+  "scope": "27 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "81 matched",
+  "actual": "81 matched",
+  "path": "docs/coverage/evidence/cmd-pdf-set-layer-0cfaf871-integration-results.json",
+  "digest": "5eecefdc1a844b1be4164bf0269ac608d7826bbee18f9290f7bc39179d97db04"
+}

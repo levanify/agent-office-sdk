@@ -1,0 +1,87 @@
+{
+  "id": "DO-12",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "rows": [
+    {
+      "fixture": "numbered",
+      "input": "3521cfbb7bba2beb61bfd9f439a043677a191d4b4f4f452998a9233323ab2cf8",
+      "saved": "09af22686228a9ac0ef9ec59d304c5ea5113e1ca93420a184f7e05526f0c0113",
+      "at": "paragraph 1 in a list · saved by Office",
+      "operation": "numbers on two levels go on after an inner item",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "numbered",
+      "input": "3521cfbb7bba2beb61bfd9f439a043677a191d4b4f4f452998a9233323ab2cf8",
+      "saved": "09af22686228a9ac0ef9ec59d304c5ea5113e1ca93420a184f7e05526f0c0113",
+      "at": "paragraph 2 list level · saved by Office",
+      "operation": "numbers on two levels go on after an inner item",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "numbered",
+      "input": "3521cfbb7bba2beb61bfd9f439a043677a191d4b4f4f452998a9233323ab2cf8",
+      "saved": "09af22686228a9ac0ef9ec59d304c5ea5113e1ca93420a184f7e05526f0c0113",
+      "at": "paragraph 3 in a list · saved by Office",
+      "operation": "numbers on two levels go on after an inner item",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "numbered",
+      "input": "3521cfbb7bba2beb61bfd9f439a043677a191d4b4f4f452998a9233323ab2cf8",
+      "saved": "09af22686228a9ac0ef9ec59d304c5ea5113e1ca93420a184f7e05526f0c0113",
+      "at": "paragraph 1 in a list · reopened by us",
+      "operation": "numbers on two levels go on after an inner item",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "numbered",
+      "input": "3521cfbb7bba2beb61bfd9f439a043677a191d4b4f4f452998a9233323ab2cf8",
+      "saved": "09af22686228a9ac0ef9ec59d304c5ea5113e1ca93420a184f7e05526f0c0113",
+      "at": "paragraph 2 list level · reopened by us",
+      "operation": "numbers on two levels go on after an inner item",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "numbered",
+      "input": "3521cfbb7bba2beb61bfd9f439a043677a191d4b4f4f452998a9233323ab2cf8",
+      "saved": "09af22686228a9ac0ef9ec59d304c5ea5113e1ca93420a184f7e05526f0c0113",
+      "at": "paragraph 3 in a list · reopened by us",
+      "operation": "numbers on two levels go on after an inner item",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "numbered",
+      "input": "3521cfbb7bba2beb61bfd9f439a043677a191d4b4f4f452998a9233323ab2cf8",
+      "saved": "09af22686228a9ac0ef9ec59d304c5ea5113e1ca93420a184f7e05526f0c0113",
+      "at": "paragraph 1 number · on screen in Office",
+      "operation": "numbers on two levels go on after an inner item",
+      "expected": "1.",
+      "actual": "1."
+    },
+    {
+      "fixture": "numbered",
+      "input": "3521cfbb7bba2beb61bfd9f439a043677a191d4b4f4f452998a9233323ab2cf8",
+      "saved": "09af22686228a9ac0ef9ec59d304c5ea5113e1ca93420a184f7e05526f0c0113",
+      "at": "paragraph 2 number · on screen in Office",
+      "operation": "numbers on two levels go on after an inner item",
+      "expected": "1.1",
+      "actual": "1.1"
+    },
+    {
+      "fixture": "numbered",
+      "input": "3521cfbb7bba2beb61bfd9f439a043677a191d4b4f4f452998a9233323ab2cf8",
+      "saved": "09af22686228a9ac0ef9ec59d304c5ea5113e1ca93420a184f7e05526f0c0113",
+      "at": "paragraph 3 number · on screen in Office",
+      "operation": "numbers on two levels go on after an inner item",
+      "expected": "2.",
+      "actual": "2."
+    }
+  ]
+}

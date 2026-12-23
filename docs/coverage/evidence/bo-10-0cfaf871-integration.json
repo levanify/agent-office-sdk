@@ -1,0 +1,14 @@
+{
+  "id": "BO-10",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of board-media.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/board-media.test.ts",
+  "scope": "44 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "132 matched",
+  "actual": "132 matched",
+  "path": "docs/coverage/evidence/bo-10-0cfaf871-integration-results.json",
+  "digest": "435582ed71893942bbff7b8d8055ec6ad9dc4c9ea10d38c18ae120ecb1749fc1"
+}

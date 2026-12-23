@@ -1,0 +1,60 @@
+{
+  "id": "DO-26",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "rows": [
+    {
+      "fixture": "words-broken",
+      "input": "2496e4fa890ae15b25de389b839934cb209a3b291c9135e6492945c961734112",
+      "saved": "05eda16b6882b0184f87d280960da26466828b621dcb3b27e5aae7119cb8e0d5",
+      "at": "words are broken · saved by Office",
+      "operation": "words are broken at the ends of narrow lines",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "words-broken",
+      "input": "2496e4fa890ae15b25de389b839934cb209a3b291c9135e6492945c961734112",
+      "saved": "05eda16b6882b0184f87d280960da26466828b621dcb3b27e5aae7119cb8e0d5",
+      "at": "words are broken · reopened by us",
+      "operation": "words are broken at the ends of narrow lines",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "words-broken",
+      "input": "2496e4fa890ae15b25de389b839934cb209a3b291c9135e6492945c961734112",
+      "saved": "05eda16b6882b0184f87d280960da26466828b621dcb3b27e5aae7119cb8e0d5",
+      "at": "page 1 breaks a word · in the PDF from Office",
+      "operation": "words are broken at the ends of narrow lines",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "words-whole",
+      "input": "12ed5a406ff3837e5a8bd77ea45e6e1c613191d5a816b71c522e87714e5b84dc",
+      "saved": "36ae4152d7b4abe15664e97f0d0699e19d14c24dbabb5f1b4b4e7ecb76a8b26d",
+      "at": "words are broken · saved by Office",
+      "operation": "no word is broken after breaking was switched off",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "words-whole",
+      "input": "12ed5a406ff3837e5a8bd77ea45e6e1c613191d5a816b71c522e87714e5b84dc",
+      "saved": "36ae4152d7b4abe15664e97f0d0699e19d14c24dbabb5f1b4b4e7ecb76a8b26d",
+      "at": "words are broken · reopened by us",
+      "operation": "no word is broken after breaking was switched off",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "words-whole",
+      "input": "12ed5a406ff3837e5a8bd77ea45e6e1c613191d5a816b71c522e87714e5b84dc",
+      "saved": "36ae4152d7b4abe15664e97f0d0699e19d14c24dbabb5f1b4b4e7ecb76a8b26d",
+      "at": "page 1 breaks a word · in the PDF from Office",
+      "operation": "no word is broken after breaking was switched off",
+      "expected": false,
+      "actual": false
+    }
+  ]
+}

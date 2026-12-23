@@ -1,0 +1,417 @@
+{
+ "id": "DO-36",
+ "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+ "run": "Bun test run of conversion-clients.test.ts",
+ "fixture": "The files that these cases create: packages/checks/src/server/conversion-clients.test.ts",
+ "kind": "integration",
+ "rows": [
+  {
+   "file": "packages/checks/src/server/conversion-clients.test.ts",
+   "title": "W03 T13 converts text and tables through the installed client [cap:DO-36]",
+   "surface": "sdk",
+   "operation": "discover conversion",
+   "expected": [
+    "allowed",
+    true,
+    true,
+    true
+   ],
+   "actual": [
+    "allowed",
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/conversion-clients.test.ts",
+   "title": "W03 compares quoted boundaries and conversion permissions on HTTP and MCP [cap:DO-36]",
+   "surface": "http",
+   "operation": "discover conversion",
+   "expected": [
+    "allowed",
+    true,
+    true,
+    true
+   ],
+   "actual": [
+    "allowed",
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/conversion-clients.test.ts",
+   "title": "W03 compares quoted boundaries and conversion permissions on HTTP and MCP [cap:DO-36]",
+   "surface": "mcp",
+   "operation": "discover conversion",
+   "expected": [
+    "allowed",
+    true,
+    true,
+    true
+   ],
+   "actual": [
+    "allowed",
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/conversion-clients.test.ts",
+   "title": "W03 T13 converts text and tables through the installed client [cap:DO-36]",
+   "surface": "sdk",
+   "operation": "retry conversion",
+   "expected": [
+    2,
+    2,
+    true
+   ],
+   "actual": [
+    2,
+    2,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/conversion-clients.test.ts",
+   "title": "W03 compares quoted boundaries and conversion permissions on HTTP and MCP [cap:DO-36]",
+   "surface": "http",
+   "operation": "retry conversion",
+   "expected": [
+    2,
+    2,
+    true
+   ],
+   "actual": [
+    2,
+    2,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/conversion-clients.test.ts",
+   "title": "W03 compares quoted boundaries and conversion permissions on HTTP and MCP [cap:DO-36]",
+   "surface": "mcp",
+   "operation": "retry conversion",
+   "expected": [
+    2,
+    2,
+    true
+   ],
+   "actual": [
+    2,
+    2,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/conversion-clients.test.ts",
+   "title": "W03 T13 converts text and tables through the installed client [cap:DO-36]",
+   "surface": "sdk",
+   "operation": "quoted grid",
+   "expected": [
+    "East|West",
+    "2\" team",
+    ""
+   ],
+   "actual": [
+    "East|West",
+    "2\" team",
+    ""
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/conversion-clients.test.ts",
+   "title": "W03 compares quoted boundaries and conversion permissions on HTTP and MCP [cap:DO-36]",
+   "surface": "http",
+   "operation": "quoted grid",
+   "expected": [
+    "East|West",
+    "2\" team",
+    ""
+   ],
+   "actual": [
+    "East|West",
+    "2\" team",
+    ""
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/conversion-clients.test.ts",
+   "title": "W03 compares quoted boundaries and conversion permissions on HTTP and MCP [cap:DO-36]",
+   "surface": "mcp",
+   "operation": "quoted grid",
+   "expected": [
+    "East|West",
+    "2\" team",
+    ""
+   ],
+   "actual": [
+    "East|West",
+    "2\" team",
+    ""
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/conversion-clients.test.ts",
+   "title": "W03 T13 converts text and tables through the installed client [cap:DO-36]",
+   "surface": "sdk",
+   "operation": "reject stale",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/conversion-clients.test.ts",
+   "title": "W03 compares quoted boundaries and conversion permissions on HTTP and MCP [cap:DO-36]",
+   "surface": "http",
+   "operation": "reject stale",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/conversion-clients.test.ts",
+   "title": "W03 compares quoted boundaries and conversion permissions on HTTP and MCP [cap:DO-36]",
+   "surface": "mcp",
+   "operation": "reject stale",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/conversion-clients.test.ts",
+   "title": "W03 T13 converts text and tables through the installed client [cap:DO-36]",
+   "surface": "sdk",
+   "operation": "reject overlapping",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/conversion-clients.test.ts",
+   "title": "W03 compares quoted boundaries and conversion permissions on HTTP and MCP [cap:DO-36]",
+   "surface": "http",
+   "operation": "reject overlapping",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/conversion-clients.test.ts",
+   "title": "W03 compares quoted boundaries and conversion permissions on HTTP and MCP [cap:DO-36]",
+   "surface": "mcp",
+   "operation": "reject overlapping",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/conversion-clients.test.ts",
+   "title": "W03 T13 converts text and tables through the installed client [cap:DO-36]",
+   "surface": "sdk",
+   "operation": "atomic rollback",
+   "expected": [
+    2,
+    "2\" team"
+   ],
+   "actual": [
+    2,
+    "2\" team"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/conversion-clients.test.ts",
+   "title": "W03 compares quoted boundaries and conversion permissions on HTTP and MCP [cap:DO-36]",
+   "surface": "http",
+   "operation": "atomic rollback",
+   "expected": [
+    2,
+    "2\" team"
+   ],
+   "actual": [
+    2,
+    "2\" team"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/conversion-clients.test.ts",
+   "title": "W03 compares quoted boundaries and conversion permissions on HTTP and MCP [cap:DO-36]",
+   "surface": "mcp",
+   "operation": "atomic rollback",
+   "expected": [
+    2,
+    "2\" team"
+   ],
+   "actual": [
+    2,
+    "2\" team"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/conversion-clients.test.ts",
+   "title": "W03 T13 converts text and tables through the installed client [cap:DO-36]",
+   "surface": "sdk",
+   "operation": "viewer blank",
+   "expected": "",
+   "actual": ""
+  },
+  {
+   "file": "packages/checks/src/server/conversion-clients.test.ts",
+   "title": "W03 compares quoted boundaries and conversion permissions on HTTP and MCP [cap:DO-36]",
+   "surface": "http",
+   "operation": "viewer blank",
+   "expected": "",
+   "actual": ""
+  },
+  {
+   "file": "packages/checks/src/server/conversion-clients.test.ts",
+   "title": "W03 compares quoted boundaries and conversion permissions on HTTP and MCP [cap:DO-36]",
+   "surface": "mcp",
+   "operation": "viewer blank",
+   "expected": "",
+   "actual": ""
+  },
+  {
+   "file": "packages/checks/src/server/conversion-clients.test.ts",
+   "title": "W03 T13 converts text and tables through the installed client [cap:DO-36]",
+   "surface": "sdk",
+   "operation": "deny viewer write",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/conversion-clients.test.ts",
+   "title": "W03 compares quoted boundaries and conversion permissions on HTTP and MCP [cap:DO-36]",
+   "surface": "http",
+   "operation": "deny viewer write",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/conversion-clients.test.ts",
+   "title": "W03 compares quoted boundaries and conversion permissions on HTTP and MCP [cap:DO-36]",
+   "surface": "mcp",
+   "operation": "deny viewer write",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/conversion-clients.test.ts",
+   "title": "W03 T13 converts text and tables through the installed client [cap:DO-36]",
+   "surface": "sdk",
+   "operation": "delimited result",
+   "expected": [
+    3,
+    "\"East|West\"|Sales|",
+    "North|\"2\"\" team\"|"
+   ],
+   "actual": [
+    3,
+    "\"East|West\"|Sales|",
+    "North|\"2\"\" team\"|"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/conversion-clients.test.ts",
+   "title": "W03 compares quoted boundaries and conversion permissions on HTTP and MCP [cap:DO-36]",
+   "surface": "http",
+   "operation": "delimited result",
+   "expected": [
+    3,
+    "\"East|West\"|Sales|",
+    "North|\"2\"\" team\"|"
+   ],
+   "actual": [
+    3,
+    "\"East|West\"|Sales|",
+    "North|\"2\"\" team\"|"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/conversion-clients.test.ts",
+   "title": "W03 compares quoted boundaries and conversion permissions on HTTP and MCP [cap:DO-36]",
+   "surface": "mcp",
+   "operation": "delimited result",
+   "expected": [
+    3,
+    "\"East|West\"|Sales|",
+    "North|\"2\"\" team\"|"
+   ],
+   "actual": [
+    3,
+    "\"East|West\"|Sales|",
+    "North|\"2\"\" team\"|"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/conversion-clients.test.ts",
+   "title": "W03 T13 converts text and tables through the installed client [cap:DO-36]",
+   "surface": "sdk",
+   "operation": "undo text",
+   "expected": [
+    4,
+    "East|West",
+    ""
+   ],
+   "actual": [
+    4,
+    "East|West",
+    ""
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/conversion-clients.test.ts",
+   "title": "W03 compares quoted boundaries and conversion permissions on HTTP and MCP [cap:DO-36]",
+   "surface": "http",
+   "operation": "undo text",
+   "expected": [
+    4,
+    "East|West",
+    ""
+   ],
+   "actual": [
+    4,
+    "East|West",
+    ""
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/conversion-clients.test.ts",
+   "title": "W03 compares quoted boundaries and conversion permissions on HTTP and MCP [cap:DO-36]",
+   "surface": "mcp",
+   "operation": "undo text",
+   "expected": [
+    4,
+    "East|West",
+    ""
+   ],
+   "actual": [
+    4,
+    "East|West",
+    ""
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/conversion-clients.test.ts",
+   "title": "W03 T13 converts text and tables through the installed client [cap:DO-36]",
+   "surface": "sdk",
+   "operation": "deny unrelated read",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/conversion-clients.test.ts",
+   "title": "W03 compares quoted boundaries and conversion permissions on HTTP and MCP [cap:DO-36]",
+   "surface": "http",
+   "operation": "deny unrelated read",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/conversion-clients.test.ts",
+   "title": "W03 compares quoted boundaries and conversion permissions on HTTP and MCP [cap:DO-36]",
+   "surface": "mcp",
+   "operation": "deny unrelated read",
+   "expected": "not_found",
+   "actual": "not_found"
+  }
+ ]
+}

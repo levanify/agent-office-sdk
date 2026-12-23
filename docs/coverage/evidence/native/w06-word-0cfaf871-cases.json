@@ -1,0 +1,321 @@
+{
+  "id": "W06",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "rows": [
+    {
+      "fixture": "contents",
+      "input": "ab190920846c77d0153c9544686c0f6a77574ddfcb44fb9dc61db2b95fa17509",
+      "saved": "10112f66b29666493224eeb4dbe3659971b2cb820cc52338f09615623007a2dd",
+      "at": "paragraph 1 text · saved by Office",
+      "operation": "a table of contents is made from two headings. Word did not rebuild it",
+      "expected": "Contents",
+      "actual": "Contents"
+    },
+    {
+      "fixture": "contents",
+      "input": "ab190920846c77d0153c9544686c0f6a77574ddfcb44fb9dc61db2b95fa17509",
+      "saved": "10112f66b29666493224eeb4dbe3659971b2cb820cc52338f09615623007a2dd",
+      "at": "fields · saved by Office",
+      "operation": "a table of contents is made from two headings. Word did not rebuild it",
+      "expected": "PAGEREF PAGEREF TOC",
+      "actual": "PAGEREF PAGEREF TOC"
+    },
+    {
+      "fixture": "contents",
+      "input": "ab190920846c77d0153c9544686c0f6a77574ddfcb44fb9dc61db2b95fa17509",
+      "saved": "10112f66b29666493224eeb4dbe3659971b2cb820cc52338f09615623007a2dd",
+      "at": "paragraph 1 text · reopened by us",
+      "operation": "a table of contents is made from two headings. Word did not rebuild it",
+      "expected": "Contents",
+      "actual": "Contents"
+    },
+    {
+      "fixture": "contents",
+      "input": "ab190920846c77d0153c9544686c0f6a77574ddfcb44fb9dc61db2b95fa17509",
+      "saved": "10112f66b29666493224eeb4dbe3659971b2cb820cc52338f09615623007a2dd",
+      "at": "fields · reopened by us",
+      "operation": "a table of contents is made from two headings. Word did not rebuild it",
+      "expected": "PAGEREF PAGEREF TOC",
+      "actual": "PAGEREF PAGEREF TOC"
+    },
+    {
+      "fixture": "contents",
+      "input": "ab190920846c77d0153c9544686c0f6a77574ddfcb44fb9dc61db2b95fa17509",
+      "saved": "10112f66b29666493224eeb4dbe3659971b2cb820cc52338f09615623007a2dd",
+      "at": "paragraph 2 text · on screen in Office",
+      "operation": "a table of contents is made from two headings. Word did not rebuild it",
+      "expected": "Quays\t1",
+      "actual": "Quays\t1"
+    },
+    {
+      "fixture": "contents",
+      "input": "ab190920846c77d0153c9544686c0f6a77574ddfcb44fb9dc61db2b95fa17509",
+      "saved": "10112f66b29666493224eeb4dbe3659971b2cb820cc52338f09615623007a2dd",
+      "at": "paragraph 3 text · on screen in Office",
+      "operation": "a table of contents is made from two headings. Word did not rebuild it",
+      "expected": "Fees\t1",
+      "actual": "Fees\t1"
+    },
+    {
+      "fixture": "contents",
+      "input": "ab190920846c77d0153c9544686c0f6a77574ddfcb44fb9dc61db2b95fa17509",
+      "saved": "10112f66b29666493224eeb4dbe3659971b2cb820cc52338f09615623007a2dd",
+      "at": "page 1 says Contents · in the PDF from Office",
+      "operation": "a table of contents is made from two headings. Word did not rebuild it",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "index-after-a-move",
+      "input": "861d5551605f5270d7cc4686fb354d36e6d37eb32e98e963a5be472e7d2f0468",
+      "saved": "907e7ea38eb10f6fd716c6583601066cdf42db0035ecab7ae6e579be1ac58a48",
+      "at": "subject marks · saved by Office",
+      "operation": "a marked paragraph moves into the next section, and the index follows it. Word did not rebuild the index",
+      "expected": "Costs | Sales:North",
+      "actual": "Costs | Sales:North"
+    },
+    {
+      "fixture": "index-after-a-move",
+      "input": "861d5551605f5270d7cc4686fb354d36e6d37eb32e98e963a5be472e7d2f0468",
+      "saved": "907e7ea38eb10f6fd716c6583601066cdf42db0035ecab7ae6e579be1ac58a48",
+      "at": "paragraph 3 text · saved by Office",
+      "operation": "a marked paragraph moves into the next section, and the index follows it. Word did not rebuild the index",
+      "expected": "Sales.",
+      "actual": "Sales."
+    },
+    {
+      "fixture": "index-after-a-move",
+      "input": "861d5551605f5270d7cc4686fb354d36e6d37eb32e98e963a5be472e7d2f0468",
+      "saved": "907e7ea38eb10f6fd716c6583601066cdf42db0035ecab7ae6e579be1ac58a48",
+      "at": "subject marks · reopened by us",
+      "operation": "a marked paragraph moves into the next section, and the index follows it. Word did not rebuild the index",
+      "expected": "Costs | Sales:North",
+      "actual": "Costs | Sales:North"
+    },
+    {
+      "fixture": "index-after-a-move",
+      "input": "861d5551605f5270d7cc4686fb354d36e6d37eb32e98e963a5be472e7d2f0468",
+      "saved": "907e7ea38eb10f6fd716c6583601066cdf42db0035ecab7ae6e579be1ac58a48",
+      "at": "paragraph 3 text · reopened by us",
+      "operation": "a marked paragraph moves into the next section, and the index follows it. Word did not rebuild the index",
+      "expected": "Sales.",
+      "actual": "Sales."
+    },
+    {
+      "fixture": "index-after-a-move",
+      "input": "861d5551605f5270d7cc4686fb354d36e6d37eb32e98e963a5be472e7d2f0468",
+      "saved": "907e7ea38eb10f6fd716c6583601066cdf42db0035ecab7ae6e579be1ac58a48",
+      "at": "paragraph 5 text · on screen in Office",
+      "operation": "a marked paragraph moves into the next section, and the index follows it. Word did not rebuild the index",
+      "expected": "Costs  1",
+      "actual": "Costs  1"
+    },
+    {
+      "fixture": "index-after-a-move",
+      "input": "861d5551605f5270d7cc4686fb354d36e6d37eb32e98e963a5be472e7d2f0468",
+      "saved": "907e7ea38eb10f6fd716c6583601066cdf42db0035ecab7ae6e579be1ac58a48",
+      "at": "paragraph 6 text · on screen in Office",
+      "operation": "a marked paragraph moves into the next section, and the index follows it. Word did not rebuild the index",
+      "expected": "Sales › North  2",
+      "actual": "Sales › North  2"
+    },
+    {
+      "fixture": "index-after-a-move",
+      "input": "861d5551605f5270d7cc4686fb354d36e6d37eb32e98e963a5be472e7d2f0468",
+      "saved": "907e7ea38eb10f6fd716c6583601066cdf42db0035ecab7ae6e579be1ac58a48",
+      "at": "paragraph 3 page · on screen in Office",
+      "operation": "a marked paragraph moves into the next section, and the index follows it. Word did not rebuild the index",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "index-term-on-two-pages",
+      "input": "a06dfe601c8bbdf866a41e53c4f7e4b3611dffdb28313a8b6758dd6ece66ef8b",
+      "saved": "357f554a625c28a41cfb261bd08a407abb38d54ec32ca3a1b46e1a1faa209554",
+      "at": "subject marks · saved by Office",
+      "operation": "a term that is marked on two pages is listed once, with both pages. Word did not rebuild the index",
+      "expected": "Sales | Sales",
+      "actual": "Sales | Sales"
+    },
+    {
+      "fixture": "index-term-on-two-pages",
+      "input": "a06dfe601c8bbdf866a41e53c4f7e4b3611dffdb28313a8b6758dd6ece66ef8b",
+      "saved": "357f554a625c28a41cfb261bd08a407abb38d54ec32ca3a1b46e1a1faa209554",
+      "at": "subject marks · reopened by us",
+      "operation": "a term that is marked on two pages is listed once, with both pages. Word did not rebuild the index",
+      "expected": "Sales | Sales",
+      "actual": "Sales | Sales"
+    },
+    {
+      "fixture": "index-term-on-two-pages",
+      "input": "a06dfe601c8bbdf866a41e53c4f7e4b3611dffdb28313a8b6758dd6ece66ef8b",
+      "saved": "357f554a625c28a41cfb261bd08a407abb38d54ec32ca3a1b46e1a1faa209554",
+      "at": "paragraph 4 text · on screen in Office",
+      "operation": "a term that is marked on two pages is listed once, with both pages. Word did not rebuild the index",
+      "expected": "Sales  1, 2",
+      "actual": "Sales  1, 2"
+    },
+    {
+      "fixture": "index-term-on-two-pages",
+      "input": "a06dfe601c8bbdf866a41e53c4f7e4b3611dffdb28313a8b6758dd6ece66ef8b",
+      "saved": "357f554a625c28a41cfb261bd08a407abb38d54ec32ca3a1b46e1a1faa209554",
+      "at": "page 2 says Sales 1, 2 · in the PDF from Office",
+      "operation": "a term that is marked on two pages is listed once, with both pages. Word did not rebuild the index",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "pages-we-know",
+      "input": "88c8046dea11f1c3272b4af4829828e2efadaf48df912cecc7792744320e6b95",
+      "saved": "517b6eea4edf8c8870101307590a539162ae47863a7dfd6dd1b7dba67b473f0a",
+      "at": "fields · saved by Office",
+      "operation": "page references, page counts and a table of figures leave with their numbers",
+      "expected": "PAGEREF PAGEREF SEQ TOC",
+      "actual": "PAGEREF PAGEREF SEQ TOC"
+    },
+    {
+      "fixture": "pages-we-know",
+      "input": "88c8046dea11f1c3272b4af4829828e2efadaf48df912cecc7792744320e6b95",
+      "saved": "517b6eea4edf8c8870101307590a539162ae47863a7dfd6dd1b7dba67b473f0a",
+      "at": "fields · reopened by us",
+      "operation": "page references, page counts and a table of figures leave with their numbers",
+      "expected": "PAGEREF PAGEREF SEQ TOC",
+      "actual": "PAGEREF PAGEREF SEQ TOC"
+    },
+    {
+      "fixture": "pages-we-know",
+      "input": "88c8046dea11f1c3272b4af4829828e2efadaf48df912cecc7792744320e6b95",
+      "saved": "517b6eea4edf8c8870101307590a539162ae47863a7dfd6dd1b7dba67b473f0a",
+      "at": "paragraph 1 text · on screen in Office",
+      "operation": "page references, page counts and a table of figures leave with their numbers",
+      "expected": "See 3",
+      "actual": "See 3"
+    },
+    {
+      "fixture": "pages-we-know",
+      "input": "88c8046dea11f1c3272b4af4829828e2efadaf48df912cecc7792744320e6b95",
+      "saved": "517b6eea4edf8c8870101307590a539162ae47863a7dfd6dd1b7dba67b473f0a",
+      "at": "pages · in the PDF from Office",
+      "operation": "page references, page counts and a table of figures leave with their numbers",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "pages-we-know",
+      "input": "88c8046dea11f1c3272b4af4829828e2efadaf48df912cecc7792744320e6b95",
+      "saved": "517b6eea4edf8c8870101307590a539162ae47863a7dfd6dd1b7dba67b473f0a",
+      "at": "page 1 says See 3 · in the PDF from Office",
+      "operation": "page references, page counts and a table of figures leave with their numbers",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "pages-we-know",
+      "input": "88c8046dea11f1c3272b4af4829828e2efadaf48df912cecc7792744320e6b95",
+      "saved": "517b6eea4edf8c8870101307590a539162ae47863a7dfd6dd1b7dba67b473f0a",
+      "at": "page 1 says Leaf 1 of 3 · in the PDF from Office",
+      "operation": "page references, page counts and a table of figures leave with their numbers",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "pages-we-know",
+      "input": "88c8046dea11f1c3272b4af4829828e2efadaf48df912cecc7792744320e6b95",
+      "saved": "517b6eea4edf8c8870101307590a539162ae47863a7dfd6dd1b7dba67b473f0a",
+      "at": "page 3 says Leaf 3 of 3 · in the PDF from Office",
+      "operation": "page references, page counts and a table of figures leave with their numbers",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "pages-word-counts",
+      "input": "9474d690ae2e6e8ba1811f7f32966b1164a6e48bbb0c01c4d343b169f372c2c6",
+      "saved": "b29f97bbbed7a60feae0d748332e39ef49a94f4b1bb7e99bb16ada1187e0dad7",
+      "at": "fields · saved by Office",
+      "operation": "without a layout a page reference stays a question mark on screen, and Word fills it in when it prints",
+      "expected": "PAGEREF PAGEREF SEQ TOC",
+      "actual": "PAGEREF PAGEREF SEQ TOC"
+    },
+    {
+      "fixture": "pages-word-counts",
+      "input": "9474d690ae2e6e8ba1811f7f32966b1164a6e48bbb0c01c4d343b169f372c2c6",
+      "saved": "b29f97bbbed7a60feae0d748332e39ef49a94f4b1bb7e99bb16ada1187e0dad7",
+      "at": "fields · reopened by us",
+      "operation": "without a layout a page reference stays a question mark on screen, and Word fills it in when it prints",
+      "expected": "PAGEREF PAGEREF SEQ TOC",
+      "actual": "PAGEREF PAGEREF SEQ TOC"
+    },
+    {
+      "fixture": "pages-word-counts",
+      "input": "9474d690ae2e6e8ba1811f7f32966b1164a6e48bbb0c01c4d343b169f372c2c6",
+      "saved": "b29f97bbbed7a60feae0d748332e39ef49a94f4b1bb7e99bb16ada1187e0dad7",
+      "at": "paragraph 1 text · on screen in Office",
+      "operation": "without a layout a page reference stays a question mark on screen, and Word fills it in when it prints",
+      "expected": "See ?",
+      "actual": "See ?"
+    },
+    {
+      "fixture": "pages-word-counts",
+      "input": "9474d690ae2e6e8ba1811f7f32966b1164a6e48bbb0c01c4d343b169f372c2c6",
+      "saved": "b29f97bbbed7a60feae0d748332e39ef49a94f4b1bb7e99bb16ada1187e0dad7",
+      "at": "pages · in the PDF from Office",
+      "operation": "without a layout a page reference stays a question mark on screen, and Word fills it in when it prints",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "pages-word-counts",
+      "input": "9474d690ae2e6e8ba1811f7f32966b1164a6e48bbb0c01c4d343b169f372c2c6",
+      "saved": "b29f97bbbed7a60feae0d748332e39ef49a94f4b1bb7e99bb16ada1187e0dad7",
+      "at": "page 1 says See 3 · in the PDF from Office",
+      "operation": "without a layout a page reference stays a question mark on screen, and Word fills it in when it prints",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "pages-word-counts",
+      "input": "9474d690ae2e6e8ba1811f7f32966b1164a6e48bbb0c01c4d343b169f372c2c6",
+      "saved": "b29f97bbbed7a60feae0d748332e39ef49a94f4b1bb7e99bb16ada1187e0dad7",
+      "at": "page 1 says Leaf 1 of 3 · in the PDF from Office",
+      "operation": "without a layout a page reference stays a question mark on screen, and Word fills it in when it prints",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "pages-word-counts",
+      "input": "9474d690ae2e6e8ba1811f7f32966b1164a6e48bbb0c01c4d343b169f372c2c6",
+      "saved": "b29f97bbbed7a60feae0d748332e39ef49a94f4b1bb7e99bb16ada1187e0dad7",
+      "at": "page 3 says Leaf 3 of 3 · in the PDF from Office",
+      "operation": "without a layout a page reference stays a question mark on screen, and Word fills it in when it prints",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "numbered-sections",
+      "input": "ed7afa23627a30d39593a62e0e16d4e94a429d5762c6220366252b89d1cb5cbd",
+      "saved": "0db4153723bf85b3e28519530a9e32734500ba46d49c35da51ee1277bbc39db4",
+      "at": "paragraph 2 text · on screen in Office",
+      "operation": "the contents show the number that each heading has after the numbers start again",
+      "expected": "Quays\t1",
+      "actual": "Quays\t1"
+    },
+    {
+      "fixture": "numbered-sections",
+      "input": "ed7afa23627a30d39593a62e0e16d4e94a429d5762c6220366252b89d1cb5cbd",
+      "saved": "0db4153723bf85b3e28519530a9e32734500ba46d49c35da51ee1277bbc39db4",
+      "at": "paragraph 3 text · on screen in Office",
+      "operation": "the contents show the number that each heading has after the numbers start again",
+      "expected": "Fees\t2",
+      "actual": "Fees\t2"
+    },
+    {
+      "fixture": "numbered-sections",
+      "input": "ed7afa23627a30d39593a62e0e16d4e94a429d5762c6220366252b89d1cb5cbd",
+      "saved": "0db4153723bf85b3e28519530a9e32734500ba46d49c35da51ee1277bbc39db4",
+      "at": "paragraph 4 text · on screen in Office",
+      "operation": "the contents show the number that each heading has after the numbers start again",
+      "expected": "Staff\t3",
+      "actual": "Staff\t3"
+    }
+  ]
+}

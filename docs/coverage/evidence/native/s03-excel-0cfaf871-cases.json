@@ -1,0 +1,132 @@
+{
+  "id": "S03",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "rows": [
+    {
+      "fixture": "rows-deleted",
+      "input": "18e8d6cf04552b285b144b901ca620ef8436543c874455b2a71904a58b03b585",
+      "saved": "59896f76c252f9c1078df9362c79870e74af78f00ed0712781fff18c60f30b34",
+      "at": "Sheet1!A3 value · saved by Office",
+      "operation": "a row inside a summed range is deleted, and another sheet pointed at it",
+      "expected": "East",
+      "actual": "East"
+    },
+    {
+      "fixture": "rows-deleted",
+      "input": "18e8d6cf04552b285b144b901ca620ef8436543c874455b2a71904a58b03b585",
+      "saved": "59896f76c252f9c1078df9362c79870e74af78f00ed0712781fff18c60f30b34",
+      "at": "Sheet1!B4 value · saved by Office",
+      "operation": "a row inside a summed range is deleted, and another sheet pointed at it",
+      "expected": 40,
+      "actual": 40
+    },
+    {
+      "fixture": "rows-deleted",
+      "input": "18e8d6cf04552b285b144b901ca620ef8436543c874455b2a71904a58b03b585",
+      "saved": "59896f76c252f9c1078df9362c79870e74af78f00ed0712781fff18c60f30b34",
+      "at": "Sheet1!B4 formula in file · saved by Office",
+      "operation": "a row inside a summed range is deleted, and another sheet pointed at it",
+      "expected": "=SUM(B2:B3)",
+      "actual": "=SUM(B2:B3)"
+    },
+    {
+      "fixture": "rows-deleted",
+      "input": "18e8d6cf04552b285b144b901ca620ef8436543c874455b2a71904a58b03b585",
+      "saved": "59896f76c252f9c1078df9362c79870e74af78f00ed0712781fff18c60f30b34",
+      "at": "Other!A1 value · saved by Office",
+      "operation": "a row inside a summed range is deleted, and another sheet pointed at it",
+      "expected": "#REF!",
+      "actual": "#REF!"
+    },
+    {
+      "fixture": "rows-deleted",
+      "input": "18e8d6cf04552b285b144b901ca620ef8436543c874455b2a71904a58b03b585",
+      "saved": "59896f76c252f9c1078df9362c79870e74af78f00ed0712781fff18c60f30b34",
+      "at": "Other!A2 value · saved by Office",
+      "operation": "a row inside a summed range is deleted, and another sheet pointed at it",
+      "expected": 40,
+      "actual": 40
+    },
+    {
+      "fixture": "rows-deleted",
+      "input": "18e8d6cf04552b285b144b901ca620ef8436543c874455b2a71904a58b03b585",
+      "saved": "59896f76c252f9c1078df9362c79870e74af78f00ed0712781fff18c60f30b34",
+      "at": "Other!A3 value · saved by Office",
+      "operation": "a row inside a summed range is deleted, and another sheet pointed at it",
+      "expected": 30,
+      "actual": 30
+    },
+    {
+      "fixture": "rows-deleted",
+      "input": "18e8d6cf04552b285b144b901ca620ef8436543c874455b2a71904a58b03b585",
+      "saved": "59896f76c252f9c1078df9362c79870e74af78f00ed0712781fff18c60f30b34",
+      "at": "Other!A3 formula in file · saved by Office",
+      "operation": "a row inside a summed range is deleted, and another sheet pointed at it",
+      "expected": "=Sheet1!B3",
+      "actual": "=Sheet1!B3"
+    },
+    {
+      "fixture": "rows-deleted",
+      "input": "18e8d6cf04552b285b144b901ca620ef8436543c874455b2a71904a58b03b585",
+      "saved": "59896f76c252f9c1078df9362c79870e74af78f00ed0712781fff18c60f30b34",
+      "at": "Sheet1!A3 value · reopened by us",
+      "operation": "a row inside a summed range is deleted, and another sheet pointed at it",
+      "expected": "East",
+      "actual": "East"
+    },
+    {
+      "fixture": "rows-deleted",
+      "input": "18e8d6cf04552b285b144b901ca620ef8436543c874455b2a71904a58b03b585",
+      "saved": "59896f76c252f9c1078df9362c79870e74af78f00ed0712781fff18c60f30b34",
+      "at": "Sheet1!B4 value · reopened by us",
+      "operation": "a row inside a summed range is deleted, and another sheet pointed at it",
+      "expected": 40,
+      "actual": 40
+    },
+    {
+      "fixture": "rows-deleted",
+      "input": "18e8d6cf04552b285b144b901ca620ef8436543c874455b2a71904a58b03b585",
+      "saved": "59896f76c252f9c1078df9362c79870e74af78f00ed0712781fff18c60f30b34",
+      "at": "Sheet1!B4 formula in file · reopened by us",
+      "operation": "a row inside a summed range is deleted, and another sheet pointed at it",
+      "expected": "=SUM(B2:B3)",
+      "actual": "=SUM(B2:B3)"
+    },
+    {
+      "fixture": "rows-deleted",
+      "input": "18e8d6cf04552b285b144b901ca620ef8436543c874455b2a71904a58b03b585",
+      "saved": "59896f76c252f9c1078df9362c79870e74af78f00ed0712781fff18c60f30b34",
+      "at": "Other!A1 value · reopened by us",
+      "operation": "a row inside a summed range is deleted, and another sheet pointed at it",
+      "expected": "#REF!",
+      "actual": "#REF!"
+    },
+    {
+      "fixture": "rows-deleted",
+      "input": "18e8d6cf04552b285b144b901ca620ef8436543c874455b2a71904a58b03b585",
+      "saved": "59896f76c252f9c1078df9362c79870e74af78f00ed0712781fff18c60f30b34",
+      "at": "Other!A2 value · reopened by us",
+      "operation": "a row inside a summed range is deleted, and another sheet pointed at it",
+      "expected": 40,
+      "actual": 40
+    },
+    {
+      "fixture": "rows-deleted",
+      "input": "18e8d6cf04552b285b144b901ca620ef8436543c874455b2a71904a58b03b585",
+      "saved": "59896f76c252f9c1078df9362c79870e74af78f00ed0712781fff18c60f30b34",
+      "at": "Other!A3 value · reopened by us",
+      "operation": "a row inside a summed range is deleted, and another sheet pointed at it",
+      "expected": 30,
+      "actual": 30
+    },
+    {
+      "fixture": "rows-deleted",
+      "input": "18e8d6cf04552b285b144b901ca620ef8436543c874455b2a71904a58b03b585",
+      "saved": "59896f76c252f9c1078df9362c79870e74af78f00ed0712781fff18c60f30b34",
+      "at": "Other!A3 formula in file · reopened by us",
+      "operation": "a row inside a summed range is deleted, and another sheet pointed at it",
+      "expected": "=Sheet1!B3",
+      "actual": "=Sheet1!B3"
+    }
+  ]
+}

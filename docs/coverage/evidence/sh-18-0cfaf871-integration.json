@@ -1,0 +1,14 @@
+{
+  "id": "SH-18",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of conditional-clients.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/conditional-clients.test.ts",
+  "scope": "31 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "93 matched",
+  "actual": "93 matched",
+  "path": "docs/coverage/evidence/sh-18-0cfaf871-integration-results.json",
+  "digest": "d7015c14a0f1b8747913f2da7b2bd030db0f12d26643e8bbb2b25fb7d217e450"
+}

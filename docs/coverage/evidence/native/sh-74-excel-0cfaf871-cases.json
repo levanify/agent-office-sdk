@@ -1,0 +1,276 @@
+{
+  "id": "SH-74",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "rows": [
+    {
+      "fixture": "saved-by-excel-as-xls",
+      "input": "734730f665ae84a01061e5a9b9cfa4cdfd0c6f3e899948f1456822798b37d048",
+      "saved": "bec3fb59cc4d66bc87fa7ee5535645ff86459f678fa4a5006aeda0f3947458a6",
+      "at": "sheets · reopened by us",
+      "operation": "Excel opens a workbook, saves it itself as XLS, and we read what Excel saved",
+      "expected": "Sheet1 | Totals",
+      "actual": "Sheet1 | Totals"
+    },
+    {
+      "fixture": "saved-by-excel-as-xls",
+      "input": "734730f665ae84a01061e5a9b9cfa4cdfd0c6f3e899948f1456822798b37d048",
+      "saved": "bec3fb59cc4d66bc87fa7ee5535645ff86459f678fa4a5006aeda0f3947458a6",
+      "at": "name Ships · reopened by us",
+      "operation": "Excel opens a workbook, saves it itself as XLS, and we read what Excel saved",
+      "expected": "Sheet1!$B$2:$B$3",
+      "actual": "Sheet1!$B$2:$B$3"
+    },
+    {
+      "fixture": "saved-by-excel-as-xls",
+      "input": "734730f665ae84a01061e5a9b9cfa4cdfd0c6f3e899948f1456822798b37d048",
+      "saved": "bec3fb59cc4d66bc87fa7ee5535645ff86459f678fa4a5006aeda0f3947458a6",
+      "at": "Sheet1!A3 value · reopened by us",
+      "operation": "Excel opens a workbook, saves it itself as XLS, and we read what Excel saved",
+      "expected": "Café 東京",
+      "actual": "Café 東京"
+    },
+    {
+      "fixture": "saved-by-excel-as-xls",
+      "input": "734730f665ae84a01061e5a9b9cfa4cdfd0c6f3e899948f1456822798b37d048",
+      "saved": "bec3fb59cc4d66bc87fa7ee5535645ff86459f678fa4a5006aeda0f3947458a6",
+      "at": "Sheet1!B2 value · reopened by us",
+      "operation": "Excel opens a workbook, saves it itself as XLS, and we read what Excel saved",
+      "expected": 12,
+      "actual": 12
+    },
+    {
+      "fixture": "saved-by-excel-as-xls",
+      "input": "734730f665ae84a01061e5a9b9cfa4cdfd0c6f3e899948f1456822798b37d048",
+      "saved": "bec3fb59cc4d66bc87fa7ee5535645ff86459f678fa4a5006aeda0f3947458a6",
+      "at": "Sheet1!C3 value · reopened by us",
+      "operation": "Excel opens a workbook, saves it itself as XLS, and we read what Excel saved",
+      "expected": -4,
+      "actual": -4
+    },
+    {
+      "fixture": "saved-by-excel-as-xls",
+      "input": "734730f665ae84a01061e5a9b9cfa4cdfd0c6f3e899948f1456822798b37d048",
+      "saved": "bec3fb59cc4d66bc87fa7ee5535645ff86459f678fa4a5006aeda0f3947458a6",
+      "at": "Sheet1!D2 value · reopened by us",
+      "operation": "Excel opens a workbook, saves it itself as XLS, and we read what Excel saved",
+      "expected": 45351,
+      "actual": 45351
+    },
+    {
+      "fixture": "saved-by-excel-as-xls",
+      "input": "734730f665ae84a01061e5a9b9cfa4cdfd0c6f3e899948f1456822798b37d048",
+      "saved": "bec3fb59cc4d66bc87fa7ee5535645ff86459f678fa4a5006aeda0f3947458a6",
+      "at": "Totals!A1 value · reopened by us",
+      "operation": "Excel opens a workbook, saves it itself as XLS, and we read what Excel saved",
+      "expected": 20,
+      "actual": 20
+    },
+    {
+      "fixture": "saved-by-excel-as-xls",
+      "input": "734730f665ae84a01061e5a9b9cfa4cdfd0c6f3e899948f1456822798b37d048",
+      "saved": "bec3fb59cc4d66bc87fa7ee5535645ff86459f678fa4a5006aeda0f3947458a6",
+      "at": "Totals!A1 formula in file · reopened by us",
+      "operation": "Excel opens a workbook, saves it itself as XLS, and we read what Excel saved",
+      "expected": "=SUM(Ships)",
+      "actual": "=SUM(Ships)"
+    },
+    {
+      "fixture": "saved-by-excel-as-xls",
+      "input": "734730f665ae84a01061e5a9b9cfa4cdfd0c6f3e899948f1456822798b37d048",
+      "saved": "bec3fb59cc4d66bc87fa7ee5535645ff86459f678fa4a5006aeda0f3947458a6",
+      "at": "Totals!A2 value · reopened by us",
+      "operation": "Excel opens a workbook, saves it itself as XLS, and we read what Excel saved",
+      "expected": -2,
+      "actual": -2
+    },
+    {
+      "fixture": "saved-by-excel-as-xls",
+      "input": "734730f665ae84a01061e5a9b9cfa4cdfd0c6f3e899948f1456822798b37d048",
+      "saved": "bec3fb59cc4d66bc87fa7ee5535645ff86459f678fa4a5006aeda0f3947458a6",
+      "at": "Totals!A3 value · reopened by us",
+      "operation": "Excel opens a workbook, saves it itself as XLS, and we read what Excel saved",
+      "expected": "busy",
+      "actual": "busy"
+    },
+    {
+      "fixture": "read-from-xls",
+      "input": "28953ba098d33766cafe15216b11638f2fd733511d7c21dbdb72d79707dde873",
+      "saved": "28670eb0a97f1daddd8ddb0354cd078fc40222d73bb38491c074dc80dc447ab7",
+      "at": "sheets · saved by Office",
+      "operation": "an XLS file that we wrote is read, and Excel calculates its formulas in the modern file",
+      "expected": "Sheet1 | Totals",
+      "actual": "Sheet1 | Totals"
+    },
+    {
+      "fixture": "read-from-xls",
+      "input": "28953ba098d33766cafe15216b11638f2fd733511d7c21dbdb72d79707dde873",
+      "saved": "28670eb0a97f1daddd8ddb0354cd078fc40222d73bb38491c074dc80dc447ab7",
+      "at": "name Ships · saved by Office",
+      "operation": "an XLS file that we wrote is read, and Excel calculates its formulas in the modern file",
+      "expected": "Sheet1!$B$2:$B$3",
+      "actual": "Sheet1!$B$2:$B$3"
+    },
+    {
+      "fixture": "read-from-xls",
+      "input": "28953ba098d33766cafe15216b11638f2fd733511d7c21dbdb72d79707dde873",
+      "saved": "28670eb0a97f1daddd8ddb0354cd078fc40222d73bb38491c074dc80dc447ab7",
+      "at": "Sheet1!A3 value · saved by Office",
+      "operation": "an XLS file that we wrote is read, and Excel calculates its formulas in the modern file",
+      "expected": "Café 東京",
+      "actual": "Café 東京"
+    },
+    {
+      "fixture": "read-from-xls",
+      "input": "28953ba098d33766cafe15216b11638f2fd733511d7c21dbdb72d79707dde873",
+      "saved": "28670eb0a97f1daddd8ddb0354cd078fc40222d73bb38491c074dc80dc447ab7",
+      "at": "Sheet1!B2 value · saved by Office",
+      "operation": "an XLS file that we wrote is read, and Excel calculates its formulas in the modern file",
+      "expected": 12,
+      "actual": 12
+    },
+    {
+      "fixture": "read-from-xls",
+      "input": "28953ba098d33766cafe15216b11638f2fd733511d7c21dbdb72d79707dde873",
+      "saved": "28670eb0a97f1daddd8ddb0354cd078fc40222d73bb38491c074dc80dc447ab7",
+      "at": "Sheet1!C3 value · saved by Office",
+      "operation": "an XLS file that we wrote is read, and Excel calculates its formulas in the modern file",
+      "expected": -4,
+      "actual": -4
+    },
+    {
+      "fixture": "read-from-xls",
+      "input": "28953ba098d33766cafe15216b11638f2fd733511d7c21dbdb72d79707dde873",
+      "saved": "28670eb0a97f1daddd8ddb0354cd078fc40222d73bb38491c074dc80dc447ab7",
+      "at": "Sheet1!D2 value · saved by Office",
+      "operation": "an XLS file that we wrote is read, and Excel calculates its formulas in the modern file",
+      "expected": 45351,
+      "actual": 45351
+    },
+    {
+      "fixture": "read-from-xls",
+      "input": "28953ba098d33766cafe15216b11638f2fd733511d7c21dbdb72d79707dde873",
+      "saved": "28670eb0a97f1daddd8ddb0354cd078fc40222d73bb38491c074dc80dc447ab7",
+      "at": "Totals!A1 value · saved by Office",
+      "operation": "an XLS file that we wrote is read, and Excel calculates its formulas in the modern file",
+      "expected": 20,
+      "actual": 20
+    },
+    {
+      "fixture": "read-from-xls",
+      "input": "28953ba098d33766cafe15216b11638f2fd733511d7c21dbdb72d79707dde873",
+      "saved": "28670eb0a97f1daddd8ddb0354cd078fc40222d73bb38491c074dc80dc447ab7",
+      "at": "Totals!A1 formula in file · saved by Office",
+      "operation": "an XLS file that we wrote is read, and Excel calculates its formulas in the modern file",
+      "expected": "=SUM(Ships)",
+      "actual": "=SUM(Ships)"
+    },
+    {
+      "fixture": "read-from-xls",
+      "input": "28953ba098d33766cafe15216b11638f2fd733511d7c21dbdb72d79707dde873",
+      "saved": "28670eb0a97f1daddd8ddb0354cd078fc40222d73bb38491c074dc80dc447ab7",
+      "at": "Totals!A2 value · saved by Office",
+      "operation": "an XLS file that we wrote is read, and Excel calculates its formulas in the modern file",
+      "expected": -2,
+      "actual": -2
+    },
+    {
+      "fixture": "read-from-xls",
+      "input": "28953ba098d33766cafe15216b11638f2fd733511d7c21dbdb72d79707dde873",
+      "saved": "28670eb0a97f1daddd8ddb0354cd078fc40222d73bb38491c074dc80dc447ab7",
+      "at": "Totals!A3 value · saved by Office",
+      "operation": "an XLS file that we wrote is read, and Excel calculates its formulas in the modern file",
+      "expected": "busy",
+      "actual": "busy"
+    },
+    {
+      "fixture": "read-from-xls",
+      "input": "28953ba098d33766cafe15216b11638f2fd733511d7c21dbdb72d79707dde873",
+      "saved": "28670eb0a97f1daddd8ddb0354cd078fc40222d73bb38491c074dc80dc447ab7",
+      "at": "sheets · reopened by us",
+      "operation": "an XLS file that we wrote is read, and Excel calculates its formulas in the modern file",
+      "expected": "Sheet1 | Totals",
+      "actual": "Sheet1 | Totals"
+    },
+    {
+      "fixture": "read-from-xls",
+      "input": "28953ba098d33766cafe15216b11638f2fd733511d7c21dbdb72d79707dde873",
+      "saved": "28670eb0a97f1daddd8ddb0354cd078fc40222d73bb38491c074dc80dc447ab7",
+      "at": "name Ships · reopened by us",
+      "operation": "an XLS file that we wrote is read, and Excel calculates its formulas in the modern file",
+      "expected": "Sheet1!$B$2:$B$3",
+      "actual": "Sheet1!$B$2:$B$3"
+    },
+    {
+      "fixture": "read-from-xls",
+      "input": "28953ba098d33766cafe15216b11638f2fd733511d7c21dbdb72d79707dde873",
+      "saved": "28670eb0a97f1daddd8ddb0354cd078fc40222d73bb38491c074dc80dc447ab7",
+      "at": "Sheet1!A3 value · reopened by us",
+      "operation": "an XLS file that we wrote is read, and Excel calculates its formulas in the modern file",
+      "expected": "Café 東京",
+      "actual": "Café 東京"
+    },
+    {
+      "fixture": "read-from-xls",
+      "input": "28953ba098d33766cafe15216b11638f2fd733511d7c21dbdb72d79707dde873",
+      "saved": "28670eb0a97f1daddd8ddb0354cd078fc40222d73bb38491c074dc80dc447ab7",
+      "at": "Sheet1!B2 value · reopened by us",
+      "operation": "an XLS file that we wrote is read, and Excel calculates its formulas in the modern file",
+      "expected": 12,
+      "actual": 12
+    },
+    {
+      "fixture": "read-from-xls",
+      "input": "28953ba098d33766cafe15216b11638f2fd733511d7c21dbdb72d79707dde873",
+      "saved": "28670eb0a97f1daddd8ddb0354cd078fc40222d73bb38491c074dc80dc447ab7",
+      "at": "Sheet1!C3 value · reopened by us",
+      "operation": "an XLS file that we wrote is read, and Excel calculates its formulas in the modern file",
+      "expected": -4,
+      "actual": -4
+    },
+    {
+      "fixture": "read-from-xls",
+      "input": "28953ba098d33766cafe15216b11638f2fd733511d7c21dbdb72d79707dde873",
+      "saved": "28670eb0a97f1daddd8ddb0354cd078fc40222d73bb38491c074dc80dc447ab7",
+      "at": "Sheet1!D2 value · reopened by us",
+      "operation": "an XLS file that we wrote is read, and Excel calculates its formulas in the modern file",
+      "expected": 45351,
+      "actual": 45351
+    },
+    {
+      "fixture": "read-from-xls",
+      "input": "28953ba098d33766cafe15216b11638f2fd733511d7c21dbdb72d79707dde873",
+      "saved": "28670eb0a97f1daddd8ddb0354cd078fc40222d73bb38491c074dc80dc447ab7",
+      "at": "Totals!A1 value · reopened by us",
+      "operation": "an XLS file that we wrote is read, and Excel calculates its formulas in the modern file",
+      "expected": 20,
+      "actual": 20
+    },
+    {
+      "fixture": "read-from-xls",
+      "input": "28953ba098d33766cafe15216b11638f2fd733511d7c21dbdb72d79707dde873",
+      "saved": "28670eb0a97f1daddd8ddb0354cd078fc40222d73bb38491c074dc80dc447ab7",
+      "at": "Totals!A1 formula in file · reopened by us",
+      "operation": "an XLS file that we wrote is read, and Excel calculates its formulas in the modern file",
+      "expected": "=SUM(Ships)",
+      "actual": "=SUM(Ships)"
+    },
+    {
+      "fixture": "read-from-xls",
+      "input": "28953ba098d33766cafe15216b11638f2fd733511d7c21dbdb72d79707dde873",
+      "saved": "28670eb0a97f1daddd8ddb0354cd078fc40222d73bb38491c074dc80dc447ab7",
+      "at": "Totals!A2 value · reopened by us",
+      "operation": "an XLS file that we wrote is read, and Excel calculates its formulas in the modern file",
+      "expected": -2,
+      "actual": -2
+    },
+    {
+      "fixture": "read-from-xls",
+      "input": "28953ba098d33766cafe15216b11638f2fd733511d7c21dbdb72d79707dde873",
+      "saved": "28670eb0a97f1daddd8ddb0354cd078fc40222d73bb38491c074dc80dc447ab7",
+      "at": "Totals!A3 value · reopened by us",
+      "operation": "an XLS file that we wrote is read, and Excel calculates its formulas in the modern file",
+      "expected": "busy",
+      "actual": "busy"
+    }
+  ]
+}

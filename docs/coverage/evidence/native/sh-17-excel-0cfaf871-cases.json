@@ -1,0 +1,159 @@
+{
+  "id": "SH-17",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "rows": [
+    {
+      "fixture": "scales-bars-and-icons",
+      "input": "86f4bb0c431c8635ff80a5e938b2f148374ca86bbec7164ca39dab3a1aafcd44",
+      "saved": "b591bbf59bff2a064aa2eb633ccf1ac13bad29ea733e559700f8f230e5b2ba8c",
+      "at": "Sheet1!A1:A5 condition 3 thresholds · saved by Office",
+      "operation": "colours, bars and icons keep their thresholds beside negative numbers and blanks",
+      "expected": "num -11, num 0, num 15",
+      "actual": "num -11, num 0, num 15"
+    },
+    {
+      "fixture": "scales-bars-and-icons",
+      "input": "86f4bb0c431c8635ff80a5e938b2f148374ca86bbec7164ca39dab3a1aafcd44",
+      "saved": "b591bbf59bff2a064aa2eb633ccf1ac13bad29ea733e559700f8f230e5b2ba8c",
+      "at": "Sheet1!A1:A5 condition 3 colours · saved by Office",
+      "operation": "colours, bars and icons keep their thresholds beside negative numbers and blanks",
+      "expected": "#F8696B #FFFFFF #63BE7B",
+      "actual": "#F8696B #FFFFFF #63BE7B"
+    },
+    {
+      "fixture": "scales-bars-and-icons",
+      "input": "86f4bb0c431c8635ff80a5e938b2f148374ca86bbec7164ca39dab3a1aafcd44",
+      "saved": "b591bbf59bff2a064aa2eb633ccf1ac13bad29ea733e559700f8f230e5b2ba8c",
+      "at": "Sheet1!B1:B5 condition 2 thresholds · saved by Office",
+      "operation": "colours, bars and icons keep their thresholds beside negative numbers and blanks",
+      "expected": "min, num 50",
+      "actual": "min, num 50"
+    },
+    {
+      "fixture": "scales-bars-and-icons",
+      "input": "86f4bb0c431c8635ff80a5e938b2f148374ca86bbec7164ca39dab3a1aafcd44",
+      "saved": "b591bbf59bff2a064aa2eb633ccf1ac13bad29ea733e559700f8f230e5b2ba8c",
+      "at": "Sheet1!B1:B5 condition 2 colours · saved by Office",
+      "operation": "colours, bars and icons keep their thresholds beside negative numbers and blanks",
+      "expected": "#638EC6",
+      "actual": "#638EC6"
+    },
+    {
+      "fixture": "scales-bars-and-icons",
+      "input": "86f4bb0c431c8635ff80a5e938b2f148374ca86bbec7164ca39dab3a1aafcd44",
+      "saved": "b591bbf59bff2a064aa2eb633ccf1ac13bad29ea733e559700f8f230e5b2ba8c",
+      "at": "Sheet1!C1:C5 condition 1 icons · saved by Office",
+      "operation": "colours, bars and icons keep their thresholds beside negative numbers and blanks",
+      "expected": "3Arrows",
+      "actual": "3Arrows"
+    },
+    {
+      "fixture": "scales-bars-and-icons",
+      "input": "86f4bb0c431c8635ff80a5e938b2f148374ca86bbec7164ca39dab3a1aafcd44",
+      "saved": "b591bbf59bff2a064aa2eb633ccf1ac13bad29ea733e559700f8f230e5b2ba8c",
+      "at": "Sheet1!C1:C5 condition 1 thresholds · saved by Office",
+      "operation": "colours, bars and icons keep their thresholds beside negative numbers and blanks",
+      "expected": "num -99, num 0, num 33",
+      "actual": "num -99, num 0, num 33"
+    },
+    {
+      "fixture": "scales-bars-and-icons",
+      "input": "86f4bb0c431c8635ff80a5e938b2f148374ca86bbec7164ca39dab3a1aafcd44",
+      "saved": "b591bbf59bff2a064aa2eb633ccf1ac13bad29ea733e559700f8f230e5b2ba8c",
+      "at": "Sheet1!B1 value · saved by Office",
+      "operation": "colours, bars and icons keep their thresholds beside negative numbers and blanks",
+      "expected": -21,
+      "actual": -21
+    },
+    {
+      "fixture": "scales-bars-and-icons",
+      "input": "86f4bb0c431c8635ff80a5e938b2f148374ca86bbec7164ca39dab3a1aafcd44",
+      "saved": "b591bbf59bff2a064aa2eb633ccf1ac13bad29ea733e559700f8f230e5b2ba8c",
+      "at": "Sheet1!A1:A5 condition 3 thresholds · reopened by us",
+      "operation": "colours, bars and icons keep their thresholds beside negative numbers and blanks",
+      "expected": "num -11, num 0, num 15",
+      "actual": "num -11, num 0, num 15"
+    },
+    {
+      "fixture": "scales-bars-and-icons",
+      "input": "86f4bb0c431c8635ff80a5e938b2f148374ca86bbec7164ca39dab3a1aafcd44",
+      "saved": "b591bbf59bff2a064aa2eb633ccf1ac13bad29ea733e559700f8f230e5b2ba8c",
+      "at": "Sheet1!A1:A5 condition 3 colours · reopened by us",
+      "operation": "colours, bars and icons keep their thresholds beside negative numbers and blanks",
+      "expected": "#F8696B #FFFFFF #63BE7B",
+      "actual": "#F8696B #FFFFFF #63BE7B"
+    },
+    {
+      "fixture": "scales-bars-and-icons",
+      "input": "86f4bb0c431c8635ff80a5e938b2f148374ca86bbec7164ca39dab3a1aafcd44",
+      "saved": "b591bbf59bff2a064aa2eb633ccf1ac13bad29ea733e559700f8f230e5b2ba8c",
+      "at": "Sheet1!B1:B5 condition 2 thresholds · reopened by us",
+      "operation": "colours, bars and icons keep their thresholds beside negative numbers and blanks",
+      "expected": "min, num 50",
+      "actual": "min, num 50"
+    },
+    {
+      "fixture": "scales-bars-and-icons",
+      "input": "86f4bb0c431c8635ff80a5e938b2f148374ca86bbec7164ca39dab3a1aafcd44",
+      "saved": "b591bbf59bff2a064aa2eb633ccf1ac13bad29ea733e559700f8f230e5b2ba8c",
+      "at": "Sheet1!B1:B5 condition 2 colours · reopened by us",
+      "operation": "colours, bars and icons keep their thresholds beside negative numbers and blanks",
+      "expected": "#638EC6",
+      "actual": "#638EC6"
+    },
+    {
+      "fixture": "scales-bars-and-icons",
+      "input": "86f4bb0c431c8635ff80a5e938b2f148374ca86bbec7164ca39dab3a1aafcd44",
+      "saved": "b591bbf59bff2a064aa2eb633ccf1ac13bad29ea733e559700f8f230e5b2ba8c",
+      "at": "Sheet1!C1:C5 condition 1 icons · reopened by us",
+      "operation": "colours, bars and icons keep their thresholds beside negative numbers and blanks",
+      "expected": "3Arrows",
+      "actual": "3Arrows"
+    },
+    {
+      "fixture": "scales-bars-and-icons",
+      "input": "86f4bb0c431c8635ff80a5e938b2f148374ca86bbec7164ca39dab3a1aafcd44",
+      "saved": "b591bbf59bff2a064aa2eb633ccf1ac13bad29ea733e559700f8f230e5b2ba8c",
+      "at": "Sheet1!C1:C5 condition 1 thresholds · reopened by us",
+      "operation": "colours, bars and icons keep their thresholds beside negative numbers and blanks",
+      "expected": "num -99, num 0, num 33",
+      "actual": "num -99, num 0, num 33"
+    },
+    {
+      "fixture": "scales-bars-and-icons",
+      "input": "86f4bb0c431c8635ff80a5e938b2f148374ca86bbec7164ca39dab3a1aafcd44",
+      "saved": "b591bbf59bff2a064aa2eb633ccf1ac13bad29ea733e559700f8f230e5b2ba8c",
+      "at": "Sheet1!B1 value · reopened by us",
+      "operation": "colours, bars and icons keep their thresholds beside negative numbers and blanks",
+      "expected": -21,
+      "actual": -21
+    },
+    {
+      "fixture": "scales-bars-and-icons",
+      "input": "86f4bb0c431c8635ff80a5e938b2f148374ca86bbec7164ca39dab3a1aafcd44",
+      "saved": "b591bbf59bff2a064aa2eb633ccf1ac13bad29ea733e559700f8f230e5b2ba8c",
+      "at": "page 1 colour behind -11 · in the PDF from Office",
+      "operation": "colours, bars and icons keep their thresholds beside negative numbers and blanks",
+      "expected": "#F8696B",
+      "actual": "#F8696B"
+    },
+    {
+      "fixture": "scales-bars-and-icons",
+      "input": "86f4bb0c431c8635ff80a5e938b2f148374ca86bbec7164ca39dab3a1aafcd44",
+      "saved": "b591bbf59bff2a064aa2eb633ccf1ac13bad29ea733e559700f8f230e5b2ba8c",
+      "at": "page 1 colour behind 15 · in the PDF from Office",
+      "operation": "colours, bars and icons keep their thresholds beside negative numbers and blanks",
+      "expected": "#63BE7B",
+      "actual": "#63BE7B"
+    },
+    {
+      "fixture": "scales-bars-and-icons",
+      "input": "86f4bb0c431c8635ff80a5e938b2f148374ca86bbec7164ca39dab3a1aafcd44",
+      "saved": "b591bbf59bff2a064aa2eb633ccf1ac13bad29ea733e559700f8f230e5b2ba8c",
+      "at": "page 1 colour behind 0 · in the PDF from Office",
+      "operation": "colours, bars and icons keep their thresholds beside negative numbers and blanks",
+      "expected": "#FFFFFF",
+      "actual": "#FFFFFF"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "S25",
+  "kind": "native",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Microsoft Excel opens and saves each file, and our reader opens what it saved",
+  "fixture": "input-rules",
+  "expected": "26 matched",
+  "actual": "26 matched",
+  "client": "Microsoft Excel 16.118 for Mac",
+  "scope": "Only the places and facts listed in the rows, in this program version on macOS",
+  "provider": "Synthetic files made by our SDK, with expected results written beforehand",
+  "path": "docs/coverage/evidence/native/s25-excel-0cfaf871-cases.json",
+  "digest": "291882f9524f316a8393d1915b98e8e37434f00b3777b45509d5eb89f36684a6"
+}

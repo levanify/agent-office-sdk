@@ -1,0 +1,14 @@
+{
+  "id": "F01",
+  "kind": "native",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Microsoft Excel opens and saves each file, and our reader opens what it saved",
+  "fixture": "saved-by-excel-as-xls, saved-by-excel-as-xlsb, saved-by-excel-as-ods, read-from-xls, read-from-csv, read-from-tsv, harbour-full, harbour-clean, harbour-numbers, harbour-as-xls, harbour-as-xlsb, harbour-as-ods",
+  "expected": "168 matched",
+  "actual": "168 matched",
+  "client": "Microsoft Excel 16.118 for Mac",
+  "scope": "Only the places and facts listed in the rows, in this program version on macOS",
+  "provider": "Synthetic files made by our SDK, with expected results written beforehand",
+  "path": "docs/coverage/evidence/native/f01-excel-0cfaf871-cases.json",
+  "digest": "506e9ea6312f93bb975c851d6c91324e7151900752eda233033af6dee872c6d9"
+}

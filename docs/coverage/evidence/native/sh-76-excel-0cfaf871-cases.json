@@ -1,0 +1,222 @@
+{
+  "id": "SH-76",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "rows": [
+    {
+      "fixture": "read-from-csv",
+      "input": "0fbf05c14efaaa2a31df5b91687209446d75dd13b8b0ffccb9c13e59ac96c892",
+      "saved": "29573771ecc58f25b7bbddf46d905265fbe13b96420caf71f436d0bb7a9bd3be",
+      "at": "Sheet1!A2 value · saved by Office",
+      "operation": "CSV text that we wrote is read back with its separators, quotes and line breaks, and Excel shows it in a workbook. Excel does not open the text file itself",
+      "expected": "North, east",
+      "actual": "North, east"
+    },
+    {
+      "fixture": "read-from-csv",
+      "input": "0fbf05c14efaaa2a31df5b91687209446d75dd13b8b0ffccb9c13e59ac96c892",
+      "saved": "29573771ecc58f25b7bbddf46d905265fbe13b96420caf71f436d0bb7a9bd3be",
+      "at": "Sheet1!B2 value · saved by Office",
+      "operation": "CSV text that we wrote is read back with its separators, quotes and line breaks, and Excel shows it in a workbook. Excel does not open the text file itself",
+      "expected": "says \"full\"",
+      "actual": "says \"full\""
+    },
+    {
+      "fixture": "read-from-csv",
+      "input": "0fbf05c14efaaa2a31df5b91687209446d75dd13b8b0ffccb9c13e59ac96c892",
+      "saved": "29573771ecc58f25b7bbddf46d905265fbe13b96420caf71f436d0bb7a9bd3be",
+      "at": "Sheet1!C2 value · saved by Office",
+      "operation": "CSV text that we wrote is read back with its separators, quotes and line breaks, and Excel shows it in a workbook. Excel does not open the text file itself",
+      "expected": 12,
+      "actual": 12
+    },
+    {
+      "fixture": "read-from-csv",
+      "input": "0fbf05c14efaaa2a31df5b91687209446d75dd13b8b0ffccb9c13e59ac96c892",
+      "saved": "29573771ecc58f25b7bbddf46d905265fbe13b96420caf71f436d0bb7a9bd3be",
+      "at": "Sheet1!A3 value · saved by Office",
+      "operation": "CSV text that we wrote is read back with its separators, quotes and line breaks, and Excel shows it in a workbook. Excel does not open the text file itself",
+      "expected": "Café 東京",
+      "actual": "Café 東京"
+    },
+    {
+      "fixture": "read-from-csv",
+      "input": "0fbf05c14efaaa2a31df5b91687209446d75dd13b8b0ffccb9c13e59ac96c892",
+      "saved": "29573771ecc58f25b7bbddf46d905265fbe13b96420caf71f436d0bb7a9bd3be",
+      "at": "Sheet1!B3 value · saved by Office",
+      "operation": "CSV text that we wrote is read back with its separators, quotes and line breaks, and Excel shows it in a workbook. Excel does not open the text file itself",
+      "expected": "first\nsecond",
+      "actual": "first\nsecond"
+    },
+    {
+      "fixture": "read-from-csv",
+      "input": "0fbf05c14efaaa2a31df5b91687209446d75dd13b8b0ffccb9c13e59ac96c892",
+      "saved": "29573771ecc58f25b7bbddf46d905265fbe13b96420caf71f436d0bb7a9bd3be",
+      "at": "Sheet1!C3 value · saved by Office",
+      "operation": "CSV text that we wrote is read back with its separators, quotes and line breaks, and Excel shows it in a workbook. Excel does not open the text file itself",
+      "expected": 1234.5,
+      "actual": 1234.5
+    },
+    {
+      "fixture": "read-from-csv",
+      "input": "0fbf05c14efaaa2a31df5b91687209446d75dd13b8b0ffccb9c13e59ac96c892",
+      "saved": "29573771ecc58f25b7bbddf46d905265fbe13b96420caf71f436d0bb7a9bd3be",
+      "at": "Sheet1!A2 value · reopened by us",
+      "operation": "CSV text that we wrote is read back with its separators, quotes and line breaks, and Excel shows it in a workbook. Excel does not open the text file itself",
+      "expected": "North, east",
+      "actual": "North, east"
+    },
+    {
+      "fixture": "read-from-csv",
+      "input": "0fbf05c14efaaa2a31df5b91687209446d75dd13b8b0ffccb9c13e59ac96c892",
+      "saved": "29573771ecc58f25b7bbddf46d905265fbe13b96420caf71f436d0bb7a9bd3be",
+      "at": "Sheet1!B2 value · reopened by us",
+      "operation": "CSV text that we wrote is read back with its separators, quotes and line breaks, and Excel shows it in a workbook. Excel does not open the text file itself",
+      "expected": "says \"full\"",
+      "actual": "says \"full\""
+    },
+    {
+      "fixture": "read-from-csv",
+      "input": "0fbf05c14efaaa2a31df5b91687209446d75dd13b8b0ffccb9c13e59ac96c892",
+      "saved": "29573771ecc58f25b7bbddf46d905265fbe13b96420caf71f436d0bb7a9bd3be",
+      "at": "Sheet1!C2 value · reopened by us",
+      "operation": "CSV text that we wrote is read back with its separators, quotes and line breaks, and Excel shows it in a workbook. Excel does not open the text file itself",
+      "expected": 12,
+      "actual": 12
+    },
+    {
+      "fixture": "read-from-csv",
+      "input": "0fbf05c14efaaa2a31df5b91687209446d75dd13b8b0ffccb9c13e59ac96c892",
+      "saved": "29573771ecc58f25b7bbddf46d905265fbe13b96420caf71f436d0bb7a9bd3be",
+      "at": "Sheet1!A3 value · reopened by us",
+      "operation": "CSV text that we wrote is read back with its separators, quotes and line breaks, and Excel shows it in a workbook. Excel does not open the text file itself",
+      "expected": "Café 東京",
+      "actual": "Café 東京"
+    },
+    {
+      "fixture": "read-from-csv",
+      "input": "0fbf05c14efaaa2a31df5b91687209446d75dd13b8b0ffccb9c13e59ac96c892",
+      "saved": "29573771ecc58f25b7bbddf46d905265fbe13b96420caf71f436d0bb7a9bd3be",
+      "at": "Sheet1!B3 value · reopened by us",
+      "operation": "CSV text that we wrote is read back with its separators, quotes and line breaks, and Excel shows it in a workbook. Excel does not open the text file itself",
+      "expected": "first\nsecond",
+      "actual": "first\nsecond"
+    },
+    {
+      "fixture": "read-from-csv",
+      "input": "0fbf05c14efaaa2a31df5b91687209446d75dd13b8b0ffccb9c13e59ac96c892",
+      "saved": "29573771ecc58f25b7bbddf46d905265fbe13b96420caf71f436d0bb7a9bd3be",
+      "at": "Sheet1!C3 value · reopened by us",
+      "operation": "CSV text that we wrote is read back with its separators, quotes and line breaks, and Excel shows it in a workbook. Excel does not open the text file itself",
+      "expected": 1234.5,
+      "actual": 1234.5
+    },
+    {
+      "fixture": "read-from-tsv",
+      "input": "0fbf05c14efaaa2a31df5b91687209446d75dd13b8b0ffccb9c13e59ac96c892",
+      "saved": "f0453d4b6c529dd82969b1f29c794d87931f69277cfeb1105f49acfd416d809b",
+      "at": "Sheet1!A2 value · saved by Office",
+      "operation": "TSV text that we wrote is read back with its separators, quotes and line breaks, and Excel shows it in a workbook. Excel does not open the text file itself",
+      "expected": "North, east",
+      "actual": "North, east"
+    },
+    {
+      "fixture": "read-from-tsv",
+      "input": "0fbf05c14efaaa2a31df5b91687209446d75dd13b8b0ffccb9c13e59ac96c892",
+      "saved": "f0453d4b6c529dd82969b1f29c794d87931f69277cfeb1105f49acfd416d809b",
+      "at": "Sheet1!B2 value · saved by Office",
+      "operation": "TSV text that we wrote is read back with its separators, quotes and line breaks, and Excel shows it in a workbook. Excel does not open the text file itself",
+      "expected": "says \"full\"",
+      "actual": "says \"full\""
+    },
+    {
+      "fixture": "read-from-tsv",
+      "input": "0fbf05c14efaaa2a31df5b91687209446d75dd13b8b0ffccb9c13e59ac96c892",
+      "saved": "f0453d4b6c529dd82969b1f29c794d87931f69277cfeb1105f49acfd416d809b",
+      "at": "Sheet1!C2 value · saved by Office",
+      "operation": "TSV text that we wrote is read back with its separators, quotes and line breaks, and Excel shows it in a workbook. Excel does not open the text file itself",
+      "expected": 12,
+      "actual": 12
+    },
+    {
+      "fixture": "read-from-tsv",
+      "input": "0fbf05c14efaaa2a31df5b91687209446d75dd13b8b0ffccb9c13e59ac96c892",
+      "saved": "f0453d4b6c529dd82969b1f29c794d87931f69277cfeb1105f49acfd416d809b",
+      "at": "Sheet1!A3 value · saved by Office",
+      "operation": "TSV text that we wrote is read back with its separators, quotes and line breaks, and Excel shows it in a workbook. Excel does not open the text file itself",
+      "expected": "Café 東京",
+      "actual": "Café 東京"
+    },
+    {
+      "fixture": "read-from-tsv",
+      "input": "0fbf05c14efaaa2a31df5b91687209446d75dd13b8b0ffccb9c13e59ac96c892",
+      "saved": "f0453d4b6c529dd82969b1f29c794d87931f69277cfeb1105f49acfd416d809b",
+      "at": "Sheet1!B3 value · saved by Office",
+      "operation": "TSV text that we wrote is read back with its separators, quotes and line breaks, and Excel shows it in a workbook. Excel does not open the text file itself",
+      "expected": "first\nsecond",
+      "actual": "first\nsecond"
+    },
+    {
+      "fixture": "read-from-tsv",
+      "input": "0fbf05c14efaaa2a31df5b91687209446d75dd13b8b0ffccb9c13e59ac96c892",
+      "saved": "f0453d4b6c529dd82969b1f29c794d87931f69277cfeb1105f49acfd416d809b",
+      "at": "Sheet1!C3 value · saved by Office",
+      "operation": "TSV text that we wrote is read back with its separators, quotes and line breaks, and Excel shows it in a workbook. Excel does not open the text file itself",
+      "expected": 1234.5,
+      "actual": 1234.5
+    },
+    {
+      "fixture": "read-from-tsv",
+      "input": "0fbf05c14efaaa2a31df5b91687209446d75dd13b8b0ffccb9c13e59ac96c892",
+      "saved": "f0453d4b6c529dd82969b1f29c794d87931f69277cfeb1105f49acfd416d809b",
+      "at": "Sheet1!A2 value · reopened by us",
+      "operation": "TSV text that we wrote is read back with its separators, quotes and line breaks, and Excel shows it in a workbook. Excel does not open the text file itself",
+      "expected": "North, east",
+      "actual": "North, east"
+    },
+    {
+      "fixture": "read-from-tsv",
+      "input": "0fbf05c14efaaa2a31df5b91687209446d75dd13b8b0ffccb9c13e59ac96c892",
+      "saved": "f0453d4b6c529dd82969b1f29c794d87931f69277cfeb1105f49acfd416d809b",
+      "at": "Sheet1!B2 value · reopened by us",
+      "operation": "TSV text that we wrote is read back with its separators, quotes and line breaks, and Excel shows it in a workbook. Excel does not open the text file itself",
+      "expected": "says \"full\"",
+      "actual": "says \"full\""
+    },
+    {
+      "fixture": "read-from-tsv",
+      "input": "0fbf05c14efaaa2a31df5b91687209446d75dd13b8b0ffccb9c13e59ac96c892",
+      "saved": "f0453d4b6c529dd82969b1f29c794d87931f69277cfeb1105f49acfd416d809b",
+      "at": "Sheet1!C2 value · reopened by us",
+      "operation": "TSV text that we wrote is read back with its separators, quotes and line breaks, and Excel shows it in a workbook. Excel does not open the text file itself",
+      "expected": 12,
+      "actual": 12
+    },
+    {
+      "fixture": "read-from-tsv",
+      "input": "0fbf05c14efaaa2a31df5b91687209446d75dd13b8b0ffccb9c13e59ac96c892",
+      "saved": "f0453d4b6c529dd82969b1f29c794d87931f69277cfeb1105f49acfd416d809b",
+      "at": "Sheet1!A3 value · reopened by us",
+      "operation": "TSV text that we wrote is read back with its separators, quotes and line breaks, and Excel shows it in a workbook. Excel does not open the text file itself",
+      "expected": "Café 東京",
+      "actual": "Café 東京"
+    },
+    {
+      "fixture": "read-from-tsv",
+      "input": "0fbf05c14efaaa2a31df5b91687209446d75dd13b8b0ffccb9c13e59ac96c892",
+      "saved": "f0453d4b6c529dd82969b1f29c794d87931f69277cfeb1105f49acfd416d809b",
+      "at": "Sheet1!B3 value · reopened by us",
+      "operation": "TSV text that we wrote is read back with its separators, quotes and line breaks, and Excel shows it in a workbook. Excel does not open the text file itself",
+      "expected": "first\nsecond",
+      "actual": "first\nsecond"
+    },
+    {
+      "fixture": "read-from-tsv",
+      "input": "0fbf05c14efaaa2a31df5b91687209446d75dd13b8b0ffccb9c13e59ac96c892",
+      "saved": "f0453d4b6c529dd82969b1f29c794d87931f69277cfeb1105f49acfd416d809b",
+      "at": "Sheet1!C3 value · reopened by us",
+      "operation": "TSV text that we wrote is read back with its separators, quotes and line breaks, and Excel shows it in a workbook. Excel does not open the text file itself",
+      "expected": 1234.5,
+      "actual": 1234.5
+    }
+  ]
+}

@@ -39,6 +39,8 @@ The first beta. It is for Sheets, Documents and Decks. Boards, Contact tables, P
 ### Changed
 
 - A workbook that is too large to change can still be downloaded as it was uploaded. A file that uses up the memory of a file worker is tried once more at most and then refused.
+- In the replies of `edit`, `fetch`, `merge`, `restore` and `undo`, `checkbox.checked` and `checkbox.unchecked` can now also be a number or true or false. Before, they were always text.
+- In the reply of `session`, `screen` can now be missing, or describe something other than a slide, such as a page or a filter view.
 - Development, CI, builds and runtime require Bun 1.5.0. Use `bun install --frozen-lockfile` and `bun run check` with full Git history. Use the [operator guide](docs/guide/run-it.md) for the new container and worker layout.
 - The full check bounds compiler and test concurrency, checks changed source formatting, and preserves type-aware lint, original test identities and independent compiler comparisons.
 - Database migration 044 records revocations in the active transaction. Back up the database and files together before changing versions.

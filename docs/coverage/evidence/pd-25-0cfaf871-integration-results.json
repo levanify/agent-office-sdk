@@ -1,0 +1,1335 @@
+{
+ "id": "PD-25",
+ "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+ "run": "Bun test run of page-boxes.test.ts",
+ "fixture": "The files that these cases create: packages/checks/src/server/page-boxes.test.ts",
+ "kind": "integration",
+ "rows": [
+  {
+   "file": "packages/checks/src/server/page-boxes.test.ts",
+   "title": "L09 verifies PDF page box revisions and downloaded geometry using the installed SDK [cap:PD-25] [cap:CMD-PDF-PAGE-BOXES]",
+   "operation": "index",
+   "surface": "sdk",
+   "expected": [
+    [
+     0,
+     0,
+     220,
+     140
+    ],
+    [
+     10,
+     20,
+     210,
+     120
+    ],
+    1,
+    90,
+    100,
+    200
+   ],
+   "actual": [
+    [
+     0,
+     0,
+     220,
+     140
+    ],
+    [
+     10,
+     20,
+     210,
+     120
+    ],
+    1,
+    90,
+    100,
+    200
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/page-boxes.test.ts",
+   "title": "L09 compares PDF page box permissions, image geometry and undo over HTTP and MCP [cap:PD-25] [cap:CMD-PDF-PAGE-BOXES]",
+   "operation": "index",
+   "surface": "http",
+   "expected": [
+    [
+     0,
+     0,
+     220,
+     140
+    ],
+    [
+     10,
+     20,
+     210,
+     120
+    ],
+    1,
+    90,
+    100,
+    200
+   ],
+   "actual": [
+    [
+     0,
+     0,
+     220,
+     140
+    ],
+    [
+     10,
+     20,
+     210,
+     120
+    ],
+    1,
+    90,
+    100,
+    200
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/page-boxes.test.ts",
+   "title": "L09 compares PDF page box permissions, image geometry and undo over HTTP and MCP [cap:PD-25] [cap:CMD-PDF-PAGE-BOXES]",
+   "operation": "index",
+   "surface": "mcp",
+   "expected": [
+    [
+     0,
+     0,
+     220,
+     140
+    ],
+    [
+     10,
+     20,
+     210,
+     120
+    ],
+    1,
+    90,
+    100,
+    200
+   ],
+   "actual": [
+    [
+     0,
+     0,
+     220,
+     140
+    ],
+    [
+     10,
+     20,
+     210,
+     120
+    ],
+    1,
+    90,
+    100,
+    200
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/page-boxes.test.ts",
+   "title": "L09 verifies PDF page box revisions and downloaded geometry using the installed SDK [cap:PD-25] [cap:CMD-PDF-PAGE-BOXES]",
+   "operation": "continued page",
+   "surface": "sdk",
+   "expected": "4 0 R",
+   "actual": "4 0 R"
+  },
+  {
+   "file": "packages/checks/src/server/page-boxes.test.ts",
+   "title": "L09 compares PDF page box permissions, image geometry and undo over HTTP and MCP [cap:PD-25] [cap:CMD-PDF-PAGE-BOXES]",
+   "operation": "continued page",
+   "surface": "http",
+   "expected": "4 0 R",
+   "actual": "4 0 R"
+  },
+  {
+   "file": "packages/checks/src/server/page-boxes.test.ts",
+   "title": "L09 compares PDF page box permissions, image geometry and undo over HTTP and MCP [cap:PD-25] [cap:CMD-PDF-PAGE-BOXES]",
+   "operation": "continued page",
+   "surface": "mcp",
+   "expected": "4 0 R",
+   "actual": "4 0 R"
+  },
+  {
+   "file": "packages/checks/src/server/page-boxes.test.ts",
+   "title": "L09 verifies PDF page box revisions and downloaded geometry using the installed SDK [cap:PD-25] [cap:CMD-PDF-PAGE-BOXES]",
+   "operation": "tenant",
+   "surface": "sdk",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/page-boxes.test.ts",
+   "title": "L09 compares PDF page box permissions, image geometry and undo over HTTP and MCP [cap:PD-25] [cap:CMD-PDF-PAGE-BOXES]",
+   "operation": "tenant",
+   "surface": "http",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/page-boxes.test.ts",
+   "title": "L09 compares PDF page box permissions, image geometry and undo over HTTP and MCP [cap:PD-25] [cap:CMD-PDF-PAGE-BOXES]",
+   "operation": "tenant",
+   "surface": "mcp",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/page-boxes.test.ts",
+   "title": "L09 verifies PDF page box revisions and downloaded geometry using the installed SDK [cap:PD-25] [cap:CMD-PDF-PAGE-BOXES]",
+   "operation": "pageBoxes discovery",
+   "surface": "sdk",
+   "expected": [
+    "pdf.pageBoxes",
+    "allowed",
+    "editor",
+    1
+   ],
+   "actual": [
+    "pdf.pageBoxes",
+    "allowed",
+    "editor",
+    1
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/page-boxes.test.ts",
+   "title": "L09 compares PDF page box permissions, image geometry and undo over HTTP and MCP [cap:PD-25] [cap:CMD-PDF-PAGE-BOXES]",
+   "operation": "pageBoxes discovery",
+   "surface": "http",
+   "expected": [
+    "pdf.pageBoxes",
+    "allowed",
+    "editor",
+    1
+   ],
+   "actual": [
+    "pdf.pageBoxes",
+    "allowed",
+    "editor",
+    1
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/page-boxes.test.ts",
+   "title": "L09 compares PDF page box permissions, image geometry and undo over HTTP and MCP [cap:PD-25] [cap:CMD-PDF-PAGE-BOXES]",
+   "operation": "pageBoxes discovery",
+   "surface": "mcp",
+   "expected": [
+    "pdf.pageBoxes",
+    "allowed",
+    "editor",
+    1
+   ],
+   "actual": [
+    "pdf.pageBoxes",
+    "allowed",
+    "editor",
+    1
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/page-boxes.test.ts",
+   "title": "L09 verifies PDF page box revisions and downloaded geometry using the installed SDK [cap:PD-25] [cap:CMD-PDF-PAGE-BOXES]",
+   "operation": "pageBoxes viewer discovery",
+   "surface": "sdk",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/page-boxes.test.ts",
+   "title": "L09 compares PDF page box permissions, image geometry and undo over HTTP and MCP [cap:PD-25] [cap:CMD-PDF-PAGE-BOXES]",
+   "operation": "pageBoxes viewer discovery",
+   "surface": "http",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/page-boxes.test.ts",
+   "title": "L09 compares PDF page box permissions, image geometry and undo over HTTP and MCP [cap:PD-25] [cap:CMD-PDF-PAGE-BOXES]",
+   "operation": "pageBoxes viewer discovery",
+   "surface": "mcp",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/page-boxes.test.ts",
+   "title": "L09 verifies PDF page box revisions and downloaded geometry using the installed SDK [cap:PD-25] [cap:CMD-PDF-PAGE-BOXES]",
+   "operation": "pageBoxes viewer",
+   "surface": "sdk",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/page-boxes.test.ts",
+   "title": "L09 compares PDF page box permissions, image geometry and undo over HTTP and MCP [cap:PD-25] [cap:CMD-PDF-PAGE-BOXES]",
+   "operation": "pageBoxes viewer",
+   "surface": "http",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/page-boxes.test.ts",
+   "title": "L09 compares PDF page box permissions, image geometry and undo over HTTP and MCP [cap:PD-25] [cap:CMD-PDF-PAGE-BOXES]",
+   "operation": "pageBoxes viewer",
+   "surface": "mcp",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/page-boxes.test.ts",
+   "title": "L09 verifies PDF page box revisions and downloaded geometry using the installed SDK [cap:PD-25] [cap:CMD-PDF-PAGE-BOXES]",
+   "operation": "pageBoxes missing",
+   "surface": "sdk",
+   "expected": "deleted",
+   "actual": "deleted"
+  },
+  {
+   "file": "packages/checks/src/server/page-boxes.test.ts",
+   "title": "L09 compares PDF page box permissions, image geometry and undo over HTTP and MCP [cap:PD-25] [cap:CMD-PDF-PAGE-BOXES]",
+   "operation": "pageBoxes missing",
+   "surface": "http",
+   "expected": "deleted",
+   "actual": "deleted"
+  },
+  {
+   "file": "packages/checks/src/server/page-boxes.test.ts",
+   "title": "L09 compares PDF page box permissions, image geometry and undo over HTTP and MCP [cap:PD-25] [cap:CMD-PDF-PAGE-BOXES]",
+   "operation": "pageBoxes missing",
+   "surface": "mcp",
+   "expected": "deleted",
+   "actual": "deleted"
+  },
+  {
+   "file": "packages/checks/src/server/page-boxes.test.ts",
+   "title": "L09 verifies PDF page box revisions and downloaded geometry using the installed SDK [cap:PD-25] [cap:CMD-PDF-PAGE-BOXES]",
+   "operation": "pageBoxes duplicate",
+   "surface": "sdk",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/page-boxes.test.ts",
+   "title": "L09 compares PDF page box permissions, image geometry and undo over HTTP and MCP [cap:PD-25] [cap:CMD-PDF-PAGE-BOXES]",
+   "operation": "pageBoxes duplicate",
+   "surface": "http",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/page-boxes.test.ts",
+   "title": "L09 compares PDF page box permissions, image geometry and undo over HTTP and MCP [cap:PD-25] [cap:CMD-PDF-PAGE-BOXES]",
+   "operation": "pageBoxes duplicate",
+   "surface": "mcp",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/page-boxes.test.ts",
+   "title": "L09 verifies PDF page box revisions and downloaded geometry using the installed SDK [cap:PD-25] [cap:CMD-PDF-PAGE-BOXES]",
+   "operation": "outside media",
+   "surface": "sdk",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/page-boxes.test.ts",
+   "title": "L09 compares PDF page box permissions, image geometry and undo over HTTP and MCP [cap:PD-25] [cap:CMD-PDF-PAGE-BOXES]",
+   "operation": "outside media",
+   "surface": "http",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/page-boxes.test.ts",
+   "title": "L09 compares PDF page box permissions, image geometry and undo over HTTP and MCP [cap:PD-25] [cap:CMD-PDF-PAGE-BOXES]",
+   "operation": "outside media",
+   "surface": "mcp",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/page-boxes.test.ts",
+   "title": "L09 verifies PDF page box revisions and downloaded geometry using the installed SDK [cap:PD-25] [cap:CMD-PDF-PAGE-BOXES]",
+   "operation": "clipped image",
+   "surface": "sdk",
+   "expected": "unsupported",
+   "actual": "unsupported"
+  },
+  {
+   "file": "packages/checks/src/server/page-boxes.test.ts",
+   "title": "L09 compares PDF page box permissions, image geometry and undo over HTTP and MCP [cap:PD-25] [cap:CMD-PDF-PAGE-BOXES]",
+   "operation": "clipped image",
+   "surface": "http",
+   "expected": "unsupported",
+   "actual": "unsupported"
+  },
+  {
+   "file": "packages/checks/src/server/page-boxes.test.ts",
+   "title": "L09 compares PDF page box permissions, image geometry and undo over HTTP and MCP [cap:PD-25] [cap:CMD-PDF-PAGE-BOXES]",
+   "operation": "clipped image",
+   "surface": "mcp",
+   "expected": "unsupported",
+   "actual": "unsupported"
+  },
+  {
+   "file": "packages/checks/src/server/page-boxes.test.ts",
+   "title": "L09 verifies PDF page box revisions and downloaded geometry using the installed SDK [cap:PD-25] [cap:CMD-PDF-PAGE-BOXES]",
+   "operation": "mixed rejection",
+   "surface": "sdk",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/page-boxes.test.ts",
+   "title": "L09 compares PDF page box permissions, image geometry and undo over HTTP and MCP [cap:PD-25] [cap:CMD-PDF-PAGE-BOXES]",
+   "operation": "mixed rejection",
+   "surface": "http",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/page-boxes.test.ts",
+   "title": "L09 compares PDF page box permissions, image geometry and undo over HTTP and MCP [cap:PD-25] [cap:CMD-PDF-PAGE-BOXES]",
+   "operation": "mixed rejection",
+   "surface": "mcp",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/page-boxes.test.ts",
+   "title": "L09 verifies PDF page box revisions and downloaded geometry using the installed SDK [cap:PD-25] [cap:CMD-PDF-PAGE-BOXES]",
+   "operation": "retained",
+   "surface": "sdk",
+   "expected": [
+    [
+     0,
+     0,
+     220,
+     140
+    ],
+    [
+     10,
+     20,
+     210,
+     120
+    ],
+    1,
+    90,
+    100,
+    200
+   ],
+   "actual": [
+    [
+     0,
+     0,
+     220,
+     140
+    ],
+    [
+     10,
+     20,
+     210,
+     120
+    ],
+    1,
+    90,
+    100,
+    200
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/page-boxes.test.ts",
+   "title": "L09 compares PDF page box permissions, image geometry and undo over HTTP and MCP [cap:PD-25] [cap:CMD-PDF-PAGE-BOXES]",
+   "operation": "retained",
+   "surface": "http",
+   "expected": [
+    [
+     0,
+     0,
+     220,
+     140
+    ],
+    [
+     10,
+     20,
+     210,
+     120
+    ],
+    1,
+    90,
+    100,
+    200
+   ],
+   "actual": [
+    [
+     0,
+     0,
+     220,
+     140
+    ],
+    [
+     10,
+     20,
+     210,
+     120
+    ],
+    1,
+    90,
+    100,
+    200
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/page-boxes.test.ts",
+   "title": "L09 compares PDF page box permissions, image geometry and undo over HTTP and MCP [cap:PD-25] [cap:CMD-PDF-PAGE-BOXES]",
+   "operation": "retained",
+   "surface": "mcp",
+   "expected": [
+    [
+     0,
+     0,
+     220,
+     140
+    ],
+    [
+     10,
+     20,
+     210,
+     120
+    ],
+    1,
+    90,
+    100,
+    200
+   ],
+   "actual": [
+    [
+     0,
+     0,
+     220,
+     140
+    ],
+    [
+     10,
+     20,
+     210,
+     120
+    ],
+    1,
+    90,
+    100,
+    200
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/page-boxes.test.ts",
+   "title": "L09 verifies PDF page box revisions and downloaded geometry using the installed SDK [cap:PD-25] [cap:CMD-PDF-PAGE-BOXES]",
+   "operation": "retry",
+   "surface": "sdk",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/page-boxes.test.ts",
+   "title": "L09 compares PDF page box permissions, image geometry and undo over HTTP and MCP [cap:PD-25] [cap:CMD-PDF-PAGE-BOXES]",
+   "operation": "retry",
+   "surface": "http",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/page-boxes.test.ts",
+   "title": "L09 compares PDF page box permissions, image geometry and undo over HTTP and MCP [cap:PD-25] [cap:CMD-PDF-PAGE-BOXES]",
+   "operation": "retry",
+   "surface": "mcp",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/page-boxes.test.ts",
+   "title": "L09 verifies PDF page box revisions and downloaded geometry using the installed SDK [cap:PD-25] [cap:CMD-PDF-PAGE-BOXES]",
+   "operation": "summary",
+   "surface": "sdk",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/page-boxes.test.ts",
+   "title": "L09 compares PDF page box permissions, image geometry and undo over HTTP and MCP [cap:PD-25] [cap:CMD-PDF-PAGE-BOXES]",
+   "operation": "summary",
+   "surface": "http",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/page-boxes.test.ts",
+   "title": "L09 compares PDF page box permissions, image geometry and undo over HTTP and MCP [cap:PD-25] [cap:CMD-PDF-PAGE-BOXES]",
+   "operation": "summary",
+   "surface": "mcp",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/page-boxes.test.ts",
+   "title": "L09 verifies PDF page box revisions and downloaded geometry using the installed SDK [cap:PD-25] [cap:CMD-PDF-PAGE-BOXES]",
+   "operation": "comparison",
+   "surface": "sdk",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/page-boxes.test.ts",
+   "title": "L09 compares PDF page box permissions, image geometry and undo over HTTP and MCP [cap:PD-25] [cap:CMD-PDF-PAGE-BOXES]",
+   "operation": "comparison",
+   "surface": "http",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/page-boxes.test.ts",
+   "title": "L09 compares PDF page box permissions, image geometry and undo over HTTP and MCP [cap:PD-25] [cap:CMD-PDF-PAGE-BOXES]",
+   "operation": "comparison",
+   "surface": "mcp",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/page-boxes.test.ts",
+   "title": "L09 verifies PDF page box revisions and downloaded geometry using the installed SDK [cap:PD-25] [cap:CMD-PDF-PAGE-BOXES]",
+   "operation": "stale selection",
+   "surface": "sdk",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/page-boxes.test.ts",
+   "title": "L09 compares PDF page box permissions, image geometry and undo over HTTP and MCP [cap:PD-25] [cap:CMD-PDF-PAGE-BOXES]",
+   "operation": "stale selection",
+   "surface": "http",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/page-boxes.test.ts",
+   "title": "L09 compares PDF page box permissions, image geometry and undo over HTTP and MCP [cap:PD-25] [cap:CMD-PDF-PAGE-BOXES]",
+   "operation": "stale selection",
+   "surface": "mcp",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/page-boxes.test.ts",
+   "title": "L09 verifies PDF page box revisions and downloaded geometry using the installed SDK [cap:PD-25] [cap:CMD-PDF-PAGE-BOXES]",
+   "operation": "stale cursor",
+   "surface": "sdk",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/page-boxes.test.ts",
+   "title": "L09 compares PDF page box permissions, image geometry and undo over HTTP and MCP [cap:PD-25] [cap:CMD-PDF-PAGE-BOXES]",
+   "operation": "stale cursor",
+   "surface": "http",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/page-boxes.test.ts",
+   "title": "L09 compares PDF page box permissions, image geometry and undo over HTTP and MCP [cap:PD-25] [cap:CMD-PDF-PAGE-BOXES]",
+   "operation": "stale cursor",
+   "surface": "mcp",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/page-boxes.test.ts",
+   "title": "L09 verifies PDF page box revisions and downloaded geometry using the installed SDK [cap:PD-25] [cap:CMD-PDF-PAGE-BOXES]",
+   "operation": "shared geometry",
+   "surface": "sdk",
+   "expected": [
+    [
+     0,
+     0,
+     200,
+     120
+    ],
+    [
+     20,
+     20,
+     180,
+     110
+    ],
+    1,
+    90,
+    90,
+    160
+   ],
+   "actual": [
+    [
+     0,
+     0,
+     200,
+     120
+    ],
+    [
+     20,
+     20,
+     180,
+     110
+    ],
+    1,
+    90,
+    90,
+    160
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/page-boxes.test.ts",
+   "title": "L09 compares PDF page box permissions, image geometry and undo over HTTP and MCP [cap:PD-25] [cap:CMD-PDF-PAGE-BOXES]",
+   "operation": "shared geometry",
+   "surface": "http",
+   "expected": [
+    [
+     0,
+     0,
+     200,
+     120
+    ],
+    [
+     20,
+     20,
+     180,
+     110
+    ],
+    1,
+    90,
+    90,
+    160
+   ],
+   "actual": [
+    [
+     0,
+     0,
+     200,
+     120
+    ],
+    [
+     20,
+     20,
+     180,
+     110
+    ],
+    1,
+    90,
+    90,
+    160
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/page-boxes.test.ts",
+   "title": "L09 compares PDF page box permissions, image geometry and undo over HTTP and MCP [cap:PD-25] [cap:CMD-PDF-PAGE-BOXES]",
+   "operation": "shared geometry",
+   "surface": "mcp",
+   "expected": [
+    [
+     0,
+     0,
+     200,
+     120
+    ],
+    [
+     20,
+     20,
+     180,
+     110
+    ],
+    1,
+    90,
+    90,
+    160
+   ],
+   "actual": [
+    [
+     0,
+     0,
+     200,
+     120
+    ],
+    [
+     20,
+     20,
+     180,
+     110
+    ],
+    1,
+    90,
+    90,
+    160
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/page-boxes.test.ts",
+   "title": "L09 verifies PDF page box revisions and downloaded geometry using the installed SDK [cap:PD-25] [cap:CMD-PDF-PAGE-BOXES]",
+   "operation": "reopen boxes",
+   "surface": "sdk",
+   "expected": [
+    [
+     0,
+     0,
+     200,
+     120
+    ],
+    [
+     20,
+     20,
+     180,
+     110
+    ]
+   ],
+   "actual": [
+    [
+     0,
+     0,
+     200,
+     120
+    ],
+    [
+     20,
+     20,
+     180,
+     110
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/page-boxes.test.ts",
+   "title": "L09 compares PDF page box permissions, image geometry and undo over HTTP and MCP [cap:PD-25] [cap:CMD-PDF-PAGE-BOXES]",
+   "operation": "reopen boxes",
+   "surface": "http",
+   "expected": [
+    [
+     0,
+     0,
+     200,
+     120
+    ],
+    [
+     20,
+     20,
+     180,
+     110
+    ]
+   ],
+   "actual": [
+    [
+     0,
+     0,
+     200,
+     120
+    ],
+    [
+     20,
+     20,
+     180,
+     110
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/page-boxes.test.ts",
+   "title": "L09 compares PDF page box permissions, image geometry and undo over HTTP and MCP [cap:PD-25] [cap:CMD-PDF-PAGE-BOXES]",
+   "operation": "reopen boxes",
+   "surface": "mcp",
+   "expected": [
+    [
+     0,
+     0,
+     200,
+     120
+    ],
+    [
+     20,
+     20,
+     180,
+     110
+    ]
+   ],
+   "actual": [
+    [
+     0,
+     0,
+     200,
+     120
+    ],
+    [
+     20,
+     20,
+     180,
+     110
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/page-boxes.test.ts",
+   "title": "L09 verifies PDF page box revisions and downloaded geometry using the installed SDK [cap:PD-25] [cap:CMD-PDF-PAGE-BOXES]",
+   "operation": "reopen image",
+   "surface": "sdk",
+   "expected": {
+    "x": 30,
+    "y": 20,
+    "width": 60,
+    "height": 20
+   },
+   "actual": {
+    "x": 30,
+    "y": 20,
+    "width": 60,
+    "height": 20
+   }
+  },
+  {
+   "file": "packages/checks/src/server/page-boxes.test.ts",
+   "title": "L09 compares PDF page box permissions, image geometry and undo over HTTP and MCP [cap:PD-25] [cap:CMD-PDF-PAGE-BOXES]",
+   "operation": "reopen image",
+   "surface": "http",
+   "expected": {
+    "x": 30,
+    "y": 20,
+    "width": 60,
+    "height": 20
+   },
+   "actual": {
+    "x": 30,
+    "y": 20,
+    "width": 60,
+    "height": 20
+   }
+  },
+  {
+   "file": "packages/checks/src/server/page-boxes.test.ts",
+   "title": "L09 compares PDF page box permissions, image geometry and undo over HTTP and MCP [cap:PD-25] [cap:CMD-PDF-PAGE-BOXES]",
+   "operation": "reopen image",
+   "surface": "mcp",
+   "expected": {
+    "x": 30,
+    "y": 20,
+    "width": 60,
+    "height": 20
+   },
+   "actual": {
+    "x": 30,
+    "y": 20,
+    "width": 60,
+    "height": 20
+   }
+  },
+  {
+   "file": "packages/checks/src/server/page-boxes.test.ts",
+   "title": "L09 verifies PDF page box revisions and downloaded geometry using the installed SDK [cap:PD-25] [cap:CMD-PDF-PAGE-BOXES]",
+   "operation": "undo",
+   "surface": "sdk",
+   "expected": [
+    [
+     0,
+     0,
+     220,
+     140
+    ],
+    [
+     10,
+     20,
+     210,
+     120
+    ],
+    1,
+    90,
+    100,
+    200
+   ],
+   "actual": [
+    [
+     0,
+     0,
+     220,
+     140
+    ],
+    [
+     10,
+     20,
+     210,
+     120
+    ],
+    1,
+    90,
+    100,
+    200
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/page-boxes.test.ts",
+   "title": "L09 compares PDF page box permissions, image geometry and undo over HTTP and MCP [cap:PD-25] [cap:CMD-PDF-PAGE-BOXES]",
+   "operation": "undo",
+   "surface": "http",
+   "expected": [
+    [
+     0,
+     0,
+     220,
+     140
+    ],
+    [
+     10,
+     20,
+     210,
+     120
+    ],
+    1,
+    90,
+    100,
+    200
+   ],
+   "actual": [
+    [
+     0,
+     0,
+     220,
+     140
+    ],
+    [
+     10,
+     20,
+     210,
+     120
+    ],
+    1,
+    90,
+    100,
+    200
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/page-boxes.test.ts",
+   "title": "L09 compares PDF page box permissions, image geometry and undo over HTTP and MCP [cap:PD-25] [cap:CMD-PDF-PAGE-BOXES]",
+   "operation": "undo",
+   "surface": "mcp",
+   "expected": [
+    [
+     0,
+     0,
+     220,
+     140
+    ],
+    [
+     10,
+     20,
+     210,
+     120
+    ],
+    1,
+    90,
+    100,
+    200
+   ],
+   "actual": [
+    [
+     0,
+     0,
+     220,
+     140
+    ],
+    [
+     10,
+     20,
+     210,
+     120
+    ],
+    1,
+    90,
+    100,
+    200
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/page-boxes.test.ts",
+   "title": "L09 verifies PDF page box revisions and downloaded geometry using the installed SDK [cap:PD-25] [cap:CMD-PDF-PAGE-BOXES]",
+   "operation": "redo",
+   "surface": "sdk",
+   "expected": [
+    [
+     0,
+     0,
+     200,
+     120
+    ],
+    [
+     20,
+     20,
+     180,
+     110
+    ],
+    1,
+    90,
+    90,
+    160
+   ],
+   "actual": [
+    [
+     0,
+     0,
+     200,
+     120
+    ],
+    [
+     20,
+     20,
+     180,
+     110
+    ],
+    1,
+    90,
+    90,
+    160
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/page-boxes.test.ts",
+   "title": "L09 compares PDF page box permissions, image geometry and undo over HTTP and MCP [cap:PD-25] [cap:CMD-PDF-PAGE-BOXES]",
+   "operation": "redo",
+   "surface": "http",
+   "expected": [
+    [
+     0,
+     0,
+     200,
+     120
+    ],
+    [
+     20,
+     20,
+     180,
+     110
+    ],
+    1,
+    90,
+    90,
+    160
+   ],
+   "actual": [
+    [
+     0,
+     0,
+     200,
+     120
+    ],
+    [
+     20,
+     20,
+     180,
+     110
+    ],
+    1,
+    90,
+    90,
+    160
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/page-boxes.test.ts",
+   "title": "L09 compares PDF page box permissions, image geometry and undo over HTTP and MCP [cap:PD-25] [cap:CMD-PDF-PAGE-BOXES]",
+   "operation": "redo",
+   "surface": "mcp",
+   "expected": [
+    [
+     0,
+     0,
+     200,
+     120
+    ],
+    [
+     20,
+     20,
+     180,
+     110
+    ],
+    1,
+    90,
+    90,
+    160
+   ],
+   "actual": [
+    [
+     0,
+     0,
+     200,
+     120
+    ],
+    [
+     20,
+     20,
+     180,
+     110
+    ],
+    1,
+    90,
+    90,
+    160
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/page-boxes.test.ts",
+   "title": "L09 verifies PDF page box revisions and downloaded geometry using the installed SDK [cap:PD-25] [cap:CMD-PDF-PAGE-BOXES]",
+   "operation": "source unchanged",
+   "surface": "sdk",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/page-boxes.test.ts",
+   "title": "L09 compares PDF page box permissions, image geometry and undo over HTTP and MCP [cap:PD-25] [cap:CMD-PDF-PAGE-BOXES]",
+   "operation": "source unchanged",
+   "surface": "http",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/page-boxes.test.ts",
+   "title": "L09 compares PDF page box permissions, image geometry and undo over HTTP and MCP [cap:PD-25] [cap:CMD-PDF-PAGE-BOXES]",
+   "operation": "source unchanged",
+   "surface": "mcp",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/page-boxes.test.ts",
+   "title": "L09 verifies PDF page box revisions and downloaded geometry using the installed SDK [cap:PD-25] [cap:CMD-PDF-PAGE-BOXES]",
+   "operation": "restart",
+   "surface": "sdk",
+   "expected": [
+    [
+     0,
+     0,
+     200,
+     120
+    ],
+    [
+     20,
+     20,
+     180,
+     110
+    ],
+    1,
+    90,
+    90,
+    160
+   ],
+   "actual": [
+    [
+     0,
+     0,
+     200,
+     120
+    ],
+    [
+     20,
+     20,
+     180,
+     110
+    ],
+    1,
+    90,
+    90,
+    160
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/page-boxes.test.ts",
+   "title": "L09 compares PDF page box permissions, image geometry and undo over HTTP and MCP [cap:PD-25] [cap:CMD-PDF-PAGE-BOXES]",
+   "operation": "restart",
+   "surface": "http",
+   "expected": [
+    [
+     0,
+     0,
+     200,
+     120
+    ],
+    [
+     20,
+     20,
+     180,
+     110
+    ],
+    1,
+    90,
+    90,
+    160
+   ],
+   "actual": [
+    [
+     0,
+     0,
+     200,
+     120
+    ],
+    [
+     20,
+     20,
+     180,
+     110
+    ],
+    1,
+    90,
+    90,
+    160
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/page-boxes.test.ts",
+   "title": "L09 compares PDF page box permissions, image geometry and undo over HTTP and MCP [cap:PD-25] [cap:CMD-PDF-PAGE-BOXES]",
+   "operation": "restart",
+   "surface": "mcp",
+   "expected": [
+    [
+     0,
+     0,
+     200,
+     120
+    ],
+    [
+     20,
+     20,
+     180,
+     110
+    ],
+    1,
+    90,
+    90,
+    160
+   ],
+   "actual": [
+    [
+     0,
+     0,
+     200,
+     120
+    ],
+    [
+     20,
+     20,
+     180,
+     110
+    ],
+    1,
+    90,
+    90,
+    160
+   ]
+  }
+ ]
+}

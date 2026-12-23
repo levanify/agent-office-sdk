@@ -1,0 +1,14 @@
+{
+  "kind": "native",
+  "id": "FN-COMBINA",
+  "build": "8100534df4b54c9e21a477b38188750fe76000dd",
+  "run": "Match the hashes of the kept workbooks, and calculate each kept formula in the SDK of this build, before and after an XLSX copy",
+  "fixture": "counts",
+  "client": "Bun 1.5.0 workbook SDK",
+  "provider": "Kept output of Excel 16.118 for Mac",
+  "scope": "Replay of the answers that Excel saved earlier. Excel did not calculate them again.",
+  "expected": "59 matched",
+  "actual": "59 matched",
+  "path": "docs/coverage/evidence/native/fn-combina-8100534d-replay-cases.json",
+  "digest": "f95cb3f9dfd3632ea1d6b7e1bd40f9a69fbf8130c36f103fa7b3b822b27f4959"
+}

@@ -1,0 +1,14 @@
+{
+  "id": "CMD-DOCUMENT-SET-HEADER-FOOTER",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of watermark-clients.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/watermark-clients.test.ts",
+  "scope": "13 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "39 matched",
+  "actual": "39 matched",
+  "path": "docs/coverage/evidence/cmd-document-set-header-footer-0cfaf871-integration-results.json",
+  "digest": "ea86dfe6064474a8bd51709fc57dafca2a8ae214c6cc1512db588507877ff840"
+}

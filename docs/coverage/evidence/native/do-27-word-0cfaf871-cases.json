@@ -1,0 +1,114 @@
+{
+  "id": "DO-27",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "rows": [
+    {
+      "fixture": "text-behind-the-page",
+      "input": "434b9207d0aca7d6683072741c482e6551b2104093f8a25cd81c28a48899fcec",
+      "saved": "595d92db8107f30494f3fb41cf6d3cc8667f53514d462f1529784246fa43e279",
+      "at": "section 1 header default drawing behind · saved by Office",
+      "operation": "a half transparent word stands behind the text",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "text-behind-the-page",
+      "input": "434b9207d0aca7d6683072741c482e6551b2104093f8a25cd81c28a48899fcec",
+      "saved": "595d92db8107f30494f3fb41cf6d3cc8667f53514d462f1529784246fa43e279",
+      "at": "section 1 header default drawing text alpha · saved by Office",
+      "operation": "a half transparent word stands behind the text",
+      "expected": 50000,
+      "actual": 50000
+    },
+    {
+      "fixture": "text-behind-the-page",
+      "input": "434b9207d0aca7d6683072741c482e6551b2104093f8a25cd81c28a48899fcec",
+      "saved": "595d92db8107f30494f3fb41cf6d3cc8667f53514d462f1529784246fa43e279",
+      "at": "section 1 header default drawing behind · reopened by us",
+      "operation": "a half transparent word stands behind the text",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "text-behind-the-page",
+      "input": "434b9207d0aca7d6683072741c482e6551b2104093f8a25cd81c28a48899fcec",
+      "saved": "595d92db8107f30494f3fb41cf6d3cc8667f53514d462f1529784246fa43e279",
+      "at": "section 1 header default drawing text alpha · reopened by us",
+      "operation": "a half transparent word stands behind the text",
+      "expected": 50000,
+      "actual": 50000
+    },
+    {
+      "fixture": "text-behind-the-page",
+      "input": "434b9207d0aca7d6683072741c482e6551b2104093f8a25cd81c28a48899fcec",
+      "saved": "595d92db8107f30494f3fb41cf6d3cc8667f53514d462f1529784246fa43e279",
+      "at": "page 1 says Body text · in the PDF from Office",
+      "operation": "a half transparent word stands behind the text",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "text-behind-the-page",
+      "input": "434b9207d0aca7d6683072741c482e6551b2104093f8a25cd81c28a48899fcec",
+      "saved": "595d92db8107f30494f3fb41cf6d3cc8667f53514d462f1529784246fa43e279",
+      "at": "page 1 says DRAFT · in the PDF from Office",
+      "operation": "a half transparent word stands behind the text",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "picture-behind-the-page",
+      "input": "a45744bd1e3c89d289c525ff8b07ab6ec7883e91433ea056228065f43163aa3c",
+      "saved": "aa61c71cfe1ec4ec87a24f3ff3cb0b80e3c573739ff8a78e18a9fab723f1d602",
+      "at": "section 1 header default drawing behind · saved by Office",
+      "operation": "a pale picture stands behind the text",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "picture-behind-the-page",
+      "input": "a45744bd1e3c89d289c525ff8b07ab6ec7883e91433ea056228065f43163aa3c",
+      "saved": "aa61c71cfe1ec4ec87a24f3ff3cb0b80e3c573739ff8a78e18a9fab723f1d602",
+      "at": "section 1 header default drawing alpha · saved by Office",
+      "operation": "a pale picture stands behind the text",
+      "expected": 40000,
+      "actual": 40000
+    },
+    {
+      "fixture": "picture-behind-the-page",
+      "input": "a45744bd1e3c89d289c525ff8b07ab6ec7883e91433ea056228065f43163aa3c",
+      "saved": "aa61c71cfe1ec4ec87a24f3ff3cb0b80e3c573739ff8a78e18a9fab723f1d602",
+      "at": "section 1 header default drawing description · saved by Office",
+      "operation": "a pale picture stands behind the text",
+      "expected": "Tint",
+      "actual": "Tint"
+    },
+    {
+      "fixture": "picture-behind-the-page",
+      "input": "a45744bd1e3c89d289c525ff8b07ab6ec7883e91433ea056228065f43163aa3c",
+      "saved": "aa61c71cfe1ec4ec87a24f3ff3cb0b80e3c573739ff8a78e18a9fab723f1d602",
+      "at": "section 1 header default drawing behind · reopened by us",
+      "operation": "a pale picture stands behind the text",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "picture-behind-the-page",
+      "input": "a45744bd1e3c89d289c525ff8b07ab6ec7883e91433ea056228065f43163aa3c",
+      "saved": "aa61c71cfe1ec4ec87a24f3ff3cb0b80e3c573739ff8a78e18a9fab723f1d602",
+      "at": "section 1 header default drawing alpha · reopened by us",
+      "operation": "a pale picture stands behind the text",
+      "expected": 40000,
+      "actual": 40000
+    },
+    {
+      "fixture": "picture-behind-the-page",
+      "input": "a45744bd1e3c89d289c525ff8b07ab6ec7883e91433ea056228065f43163aa3c",
+      "saved": "aa61c71cfe1ec4ec87a24f3ff3cb0b80e3c573739ff8a78e18a9fab723f1d602",
+      "at": "section 1 header default drawing description · reopened by us",
+      "operation": "a pale picture stands behind the text",
+      "expected": "Tint",
+      "actual": "Tint"
+    }
+  ]
+}

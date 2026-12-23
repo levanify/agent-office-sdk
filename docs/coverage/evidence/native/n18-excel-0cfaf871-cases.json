@@ -1,0 +1,186 @@
+{
+  "id": "N18",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "rows": [
+    {
+      "fixture": "typed-as-text",
+      "input": "1b757baa775516cc6773908031b668e6e07fb7fa32ec9d31e1f278e13d082385",
+      "saved": "ff24d4b937f3c1fadf3b5532d81d09661d2a0876787d473539ed6632e932c290",
+      "at": "Sheet1!A1 value · saved by Office",
+      "operation": "dates and numbers are read from text: \"2021-01-01\"+0",
+      "expected": 44197,
+      "actual": 44197
+    },
+    {
+      "fixture": "typed-as-text",
+      "input": "1b757baa775516cc6773908031b668e6e07fb7fa32ec9d31e1f278e13d082385",
+      "saved": "ff24d4b937f3c1fadf3b5532d81d09661d2a0876787d473539ed6632e932c290",
+      "at": "Sheet1!A1 value · reopened by us",
+      "operation": "dates and numbers are read from text: \"2021-01-01\"+0",
+      "expected": 44197,
+      "actual": 44197
+    },
+    {
+      "fixture": "typed-as-text",
+      "input": "1b757baa775516cc6773908031b668e6e07fb7fa32ec9d31e1f278e13d082385",
+      "saved": "ff24d4b937f3c1fadf3b5532d81d09661d2a0876787d473539ed6632e932c290",
+      "at": "Sheet1!A3 value · saved by Office",
+      "operation": "dates and numbers are read from text: DATEVALUE(\"15 Mar 2024\")",
+      "expected": 45366,
+      "actual": 45366
+    },
+    {
+      "fixture": "typed-as-text",
+      "input": "1b757baa775516cc6773908031b668e6e07fb7fa32ec9d31e1f278e13d082385",
+      "saved": "ff24d4b937f3c1fadf3b5532d81d09661d2a0876787d473539ed6632e932c290",
+      "at": "Sheet1!A3 value · reopened by us",
+      "operation": "dates and numbers are read from text: DATEVALUE(\"15 Mar 2024\")",
+      "expected": 45366,
+      "actual": 45366
+    },
+    {
+      "fixture": "typed-as-text",
+      "input": "1b757baa775516cc6773908031b668e6e07fb7fa32ec9d31e1f278e13d082385",
+      "saved": "ff24d4b937f3c1fadf3b5532d81d09661d2a0876787d473539ed6632e932c290",
+      "at": "Sheet1!A5 value · saved by Office",
+      "operation": "dates and numbers are read from text: \"10%\"+0",
+      "expected": 0.1,
+      "actual": 0.1
+    },
+    {
+      "fixture": "typed-as-text",
+      "input": "1b757baa775516cc6773908031b668e6e07fb7fa32ec9d31e1f278e13d082385",
+      "saved": "ff24d4b937f3c1fadf3b5532d81d09661d2a0876787d473539ed6632e932c290",
+      "at": "Sheet1!A5 value · reopened by us",
+      "operation": "dates and numbers are read from text: \"10%\"+0",
+      "expected": 0.1,
+      "actual": 0.1
+    },
+    {
+      "fixture": "typed-as-text",
+      "input": "1b757baa775516cc6773908031b668e6e07fb7fa32ec9d31e1f278e13d082385",
+      "saved": "ff24d4b937f3c1fadf3b5532d81d09661d2a0876787d473539ed6632e932c290",
+      "at": "Sheet1!A7 value · saved by Office",
+      "operation": "dates and numbers are read from text: \"1,234.5\"+0",
+      "expected": 1234.5,
+      "actual": 1234.5
+    },
+    {
+      "fixture": "typed-as-text",
+      "input": "1b757baa775516cc6773908031b668e6e07fb7fa32ec9d31e1f278e13d082385",
+      "saved": "ff24d4b937f3c1fadf3b5532d81d09661d2a0876787d473539ed6632e932c290",
+      "at": "Sheet1!A7 value · reopened by us",
+      "operation": "dates and numbers are read from text: \"1,234.5\"+0",
+      "expected": 1234.5,
+      "actual": 1234.5
+    },
+    {
+      "fixture": "typed-as-text",
+      "input": "1b757baa775516cc6773908031b668e6e07fb7fa32ec9d31e1f278e13d082385",
+      "saved": "ff24d4b937f3c1fadf3b5532d81d09661d2a0876787d473539ed6632e932c290",
+      "at": "Sheet1!A9 value · saved by Office",
+      "operation": "dates and numbers are read from text: VALUE(\"1:30\")",
+      "expected": 0.0625,
+      "actual": 0.0625
+    },
+    {
+      "fixture": "typed-as-text",
+      "input": "1b757baa775516cc6773908031b668e6e07fb7fa32ec9d31e1f278e13d082385",
+      "saved": "ff24d4b937f3c1fadf3b5532d81d09661d2a0876787d473539ed6632e932c290",
+      "at": "Sheet1!A9 value · reopened by us",
+      "operation": "dates and numbers are read from text: VALUE(\"1:30\")",
+      "expected": 0.0625,
+      "actual": 0.0625
+    },
+    {
+      "fixture": "typed-as-text",
+      "input": "1b757baa775516cc6773908031b668e6e07fb7fa32ec9d31e1f278e13d082385",
+      "saved": "ff24d4b937f3c1fadf3b5532d81d09661d2a0876787d473539ed6632e932c290",
+      "at": "Sheet1!A11 value · saved by Office",
+      "operation": "dates and numbers are read from text: VALUE(\" 12 \")",
+      "expected": 12,
+      "actual": 12
+    },
+    {
+      "fixture": "typed-as-text",
+      "input": "1b757baa775516cc6773908031b668e6e07fb7fa32ec9d31e1f278e13d082385",
+      "saved": "ff24d4b937f3c1fadf3b5532d81d09661d2a0876787d473539ed6632e932c290",
+      "at": "Sheet1!A11 value · reopened by us",
+      "operation": "dates and numbers are read from text: VALUE(\" 12 \")",
+      "expected": 12,
+      "actual": 12
+    },
+    {
+      "fixture": "typed-as-text",
+      "input": "1b757baa775516cc6773908031b668e6e07fb7fa32ec9d31e1f278e13d082385",
+      "saved": "ff24d4b937f3c1fadf3b5532d81d09661d2a0876787d473539ed6632e932c290",
+      "at": "Sheet1!A13 value · saved by Office",
+      "operation": "dates and numbers are read from text: \"1e3\"+0",
+      "expected": 1000,
+      "actual": 1000
+    },
+    {
+      "fixture": "typed-as-text",
+      "input": "1b757baa775516cc6773908031b668e6e07fb7fa32ec9d31e1f278e13d082385",
+      "saved": "ff24d4b937f3c1fadf3b5532d81d09661d2a0876787d473539ed6632e932c290",
+      "at": "Sheet1!A13 value · reopened by us",
+      "operation": "dates and numbers are read from text: \"1e3\"+0",
+      "expected": 1000,
+      "actual": 1000
+    },
+    {
+      "fixture": "typed-as-text",
+      "input": "1b757baa775516cc6773908031b668e6e07fb7fa32ec9d31e1f278e13d082385",
+      "saved": "ff24d4b937f3c1fadf3b5532d81d09661d2a0876787d473539ed6632e932c290",
+      "at": "Sheet1!A15 value · saved by Office",
+      "operation": "dates and numbers are read from text: TIMEVALUE(\"18:00\")",
+      "expected": 0.75,
+      "actual": 0.75
+    },
+    {
+      "fixture": "typed-as-text",
+      "input": "1b757baa775516cc6773908031b668e6e07fb7fa32ec9d31e1f278e13d082385",
+      "saved": "ff24d4b937f3c1fadf3b5532d81d09661d2a0876787d473539ed6632e932c290",
+      "at": "Sheet1!A15 value · reopened by us",
+      "operation": "dates and numbers are read from text: TIMEVALUE(\"18:00\")",
+      "expected": 0.75,
+      "actual": 0.75
+    },
+    {
+      "fixture": "typed-as-text",
+      "input": "1b757baa775516cc6773908031b668e6e07fb7fa32ec9d31e1f278e13d082385",
+      "saved": "ff24d4b937f3c1fadf3b5532d81d09661d2a0876787d473539ed6632e932c290",
+      "at": "Sheet1!A17 value · saved by Office",
+      "operation": "dates and numbers are read from text: VALUE(\"(5)\")",
+      "expected": -5,
+      "actual": -5
+    },
+    {
+      "fixture": "typed-as-text",
+      "input": "1b757baa775516cc6773908031b668e6e07fb7fa32ec9d31e1f278e13d082385",
+      "saved": "ff24d4b937f3c1fadf3b5532d81d09661d2a0876787d473539ed6632e932c290",
+      "at": "Sheet1!A17 value · reopened by us",
+      "operation": "dates and numbers are read from text: VALUE(\"(5)\")",
+      "expected": -5,
+      "actual": -5
+    },
+    {
+      "fixture": "typed-as-text",
+      "input": "1b757baa775516cc6773908031b668e6e07fb7fa32ec9d31e1f278e13d082385",
+      "saved": "ff24d4b937f3c1fadf3b5532d81d09661d2a0876787d473539ed6632e932c290",
+      "at": "Sheet1!A19 value · saved by Office",
+      "operation": "dates and numbers are read from text: \"abc\"+0",
+      "expected": "#VALUE!",
+      "actual": "#VALUE!"
+    },
+    {
+      "fixture": "typed-as-text",
+      "input": "1b757baa775516cc6773908031b668e6e07fb7fa32ec9d31e1f278e13d082385",
+      "saved": "ff24d4b937f3c1fadf3b5532d81d09661d2a0876787d473539ed6632e932c290",
+      "at": "Sheet1!A19 value · reopened by us",
+      "operation": "dates and numbers are read from text: \"abc\"+0",
+      "expected": "#VALUE!",
+      "actual": "#VALUE!"
+    }
+  ]
+}

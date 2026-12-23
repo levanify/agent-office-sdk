@@ -1,0 +1,14 @@
+{
+  "id": "RT-32",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of record-grid.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/record-grid.test.ts",
+  "scope": "17 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "51 matched",
+  "actual": "51 matched",
+  "path": "docs/coverage/evidence/rt-32-0cfaf871-integration-results.json",
+  "digest": "9a73e09f3385e9af178280d362edf733ffd6a1297dcbcb719e4f90d82b4eaef3"
+}

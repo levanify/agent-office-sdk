@@ -1,0 +1,14 @@
+{
+  "id": "RT-24",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of record-gantt.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/record-gantt.test.ts",
+  "scope": "31 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "93 matched",
+  "actual": "93 matched",
+  "path": "docs/coverage/evidence/rt-24-0cfaf871-integration-results.json",
+  "digest": "2162debf210d33ad0a6cf473a673cb8476b653db3cbfdd6ad2c38c290b8b5cb0"
+}

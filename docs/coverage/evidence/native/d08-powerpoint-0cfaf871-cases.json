@@ -1,0 +1,168 @@
+{
+  "id": "D08",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "rows": [
+    {
+      "fixture": "shapes",
+      "input": "77436a0ff1833fa910a6f948439b43f4ae1aacc6de7bbded8b3ade8d665e4083",
+      "saved": "6b343a28dae7ddd77beaa1c7253b22d0e91eee32a2ddc8f2337336426b3ac6a9",
+      "at": "Slide 1 order · saved by Office",
+      "operation": "two shapes are placed, one of them turned by 30 degrees",
+      "expected": "Title 1 | Rectangle 2 | Oval 3",
+      "actual": "Title 1 | Rectangle 2 | Oval 3"
+    },
+    {
+      "fixture": "shapes",
+      "input": "77436a0ff1833fa910a6f948439b43f4ae1aacc6de7bbded8b3ade8d665e4083",
+      "saved": "6b343a28dae7ddd77beaa1c7253b22d0e91eee32a2ddc8f2337336426b3ac6a9",
+      "at": "Slide 1/Title 1 words · saved by Office",
+      "operation": "two shapes are placed, one of them turned by 30 degrees",
+      "expected": "Harbour review",
+      "actual": "Harbour review"
+    },
+    {
+      "fixture": "shapes",
+      "input": "77436a0ff1833fa910a6f948439b43f4ae1aacc6de7bbded8b3ade8d665e4083",
+      "saved": "6b343a28dae7ddd77beaa1c7253b22d0e91eee32a2ddc8f2337336426b3ac6a9",
+      "at": "Slide 1 order · reopened by us",
+      "operation": "two shapes are placed, one of them turned by 30 degrees",
+      "expected": "Title 1 | Rectangle 2 | Oval 3",
+      "actual": "Title 1 | Rectangle 2 | Oval 3"
+    },
+    {
+      "fixture": "shapes",
+      "input": "77436a0ff1833fa910a6f948439b43f4ae1aacc6de7bbded8b3ade8d665e4083",
+      "saved": "6b343a28dae7ddd77beaa1c7253b22d0e91eee32a2ddc8f2337336426b3ac6a9",
+      "at": "Slide 1/Title 1 words · reopened by us",
+      "operation": "two shapes are placed, one of them turned by 30 degrees",
+      "expected": "Harbour review",
+      "actual": "Harbour review"
+    },
+    {
+      "fixture": "shapes",
+      "input": "77436a0ff1833fa910a6f948439b43f4ae1aacc6de7bbded8b3ade8d665e4083",
+      "saved": "6b343a28dae7ddd77beaa1c7253b22d0e91eee32a2ddc8f2337336426b3ac6a9",
+      "at": "Slide 1/Rectangle 2 left · on screen in Office",
+      "operation": "two shapes are placed, one of them turned by 30 degrees",
+      "expected": 60,
+      "actual": 60
+    },
+    {
+      "fixture": "shapes",
+      "input": "77436a0ff1833fa910a6f948439b43f4ae1aacc6de7bbded8b3ade8d665e4083",
+      "saved": "6b343a28dae7ddd77beaa1c7253b22d0e91eee32a2ddc8f2337336426b3ac6a9",
+      "at": "Slide 1/Rectangle 2 top · on screen in Office",
+      "operation": "two shapes are placed, one of them turned by 30 degrees",
+      "expected": 140,
+      "actual": 140
+    },
+    {
+      "fixture": "shapes",
+      "input": "77436a0ff1833fa910a6f948439b43f4ae1aacc6de7bbded8b3ade8d665e4083",
+      "saved": "6b343a28dae7ddd77beaa1c7253b22d0e91eee32a2ddc8f2337336426b3ac6a9",
+      "at": "Slide 1/Rectangle 2 width · on screen in Office",
+      "operation": "two shapes are placed, one of them turned by 30 degrees",
+      "expected": 240,
+      "actual": 240
+    },
+    {
+      "fixture": "shapes",
+      "input": "77436a0ff1833fa910a6f948439b43f4ae1aacc6de7bbded8b3ade8d665e4083",
+      "saved": "6b343a28dae7ddd77beaa1c7253b22d0e91eee32a2ddc8f2337336426b3ac6a9",
+      "at": "Slide 1/Rectangle 2 height · on screen in Office",
+      "operation": "two shapes are placed, one of them turned by 30 degrees",
+      "expected": 80,
+      "actual": 80
+    },
+    {
+      "fixture": "shapes",
+      "input": "77436a0ff1833fa910a6f948439b43f4ae1aacc6de7bbded8b3ade8d665e4083",
+      "saved": "6b343a28dae7ddd77beaa1c7253b22d0e91eee32a2ddc8f2337336426b3ac6a9",
+      "at": "Slide 1/Oval 3 rotation · on screen in Office",
+      "operation": "two shapes are placed, one of them turned by 30 degrees",
+      "expected": 30,
+      "actual": 30
+    },
+    {
+      "fixture": "aligned-and-grouped",
+      "input": "62424302913986a2a1ae2b699ddd483e41c436f5ceb2d6a1af28a01c64bfcd0f",
+      "saved": "0188ada8ccfbda4f522dfe524cae69de3a0784b21ad14277de8f532c1452516c",
+      "at": "Slide 1 order · saved by Office",
+      "operation": "three shapes are aligned on the left, spread evenly downwards, one is resized and one brought to the front",
+      "expected": "Title 1 | Middle | South | North",
+      "actual": "Title 1 | Middle | South | North"
+    },
+    {
+      "fixture": "aligned-and-grouped",
+      "input": "62424302913986a2a1ae2b699ddd483e41c436f5ceb2d6a1af28a01c64bfcd0f",
+      "saved": "0188ada8ccfbda4f522dfe524cae69de3a0784b21ad14277de8f532c1452516c",
+      "at": "Slide 1 order · reopened by us",
+      "operation": "three shapes are aligned on the left, spread evenly downwards, one is resized and one brought to the front",
+      "expected": "Title 1 | Middle | South | North",
+      "actual": "Title 1 | Middle | South | North"
+    },
+    {
+      "fixture": "aligned-and-grouped",
+      "input": "62424302913986a2a1ae2b699ddd483e41c436f5ceb2d6a1af28a01c64bfcd0f",
+      "saved": "0188ada8ccfbda4f522dfe524cae69de3a0784b21ad14277de8f532c1452516c",
+      "at": "Slide 1/North left · on screen in Office",
+      "operation": "three shapes are aligned on the left, spread evenly downwards, one is resized and one brought to the front",
+      "expected": 100,
+      "actual": 100
+    },
+    {
+      "fixture": "aligned-and-grouped",
+      "input": "62424302913986a2a1ae2b699ddd483e41c436f5ceb2d6a1af28a01c64bfcd0f",
+      "saved": "0188ada8ccfbda4f522dfe524cae69de3a0784b21ad14277de8f532c1452516c",
+      "at": "Slide 1/Middle left · on screen in Office",
+      "operation": "three shapes are aligned on the left, spread evenly downwards, one is resized and one brought to the front",
+      "expected": 100,
+      "actual": 100
+    },
+    {
+      "fixture": "aligned-and-grouped",
+      "input": "62424302913986a2a1ae2b699ddd483e41c436f5ceb2d6a1af28a01c64bfcd0f",
+      "saved": "0188ada8ccfbda4f522dfe524cae69de3a0784b21ad14277de8f532c1452516c",
+      "at": "Slide 1/South left · on screen in Office",
+      "operation": "three shapes are aligned on the left, spread evenly downwards, one is resized and one brought to the front",
+      "expected": 100,
+      "actual": 100
+    },
+    {
+      "fixture": "aligned-and-grouped",
+      "input": "62424302913986a2a1ae2b699ddd483e41c436f5ceb2d6a1af28a01c64bfcd0f",
+      "saved": "0188ada8ccfbda4f522dfe524cae69de3a0784b21ad14277de8f532c1452516c",
+      "at": "Slide 1/Middle top · on screen in Office",
+      "operation": "three shapes are aligned on the left, spread evenly downwards, one is resized and one brought to the front",
+      "expected": 240,
+      "actual": 240
+    },
+    {
+      "fixture": "aligned-and-grouped",
+      "input": "62424302913986a2a1ae2b699ddd483e41c436f5ceb2d6a1af28a01c64bfcd0f",
+      "saved": "0188ada8ccfbda4f522dfe524cae69de3a0784b21ad14277de8f532c1452516c",
+      "at": "Slide 1/South top · on screen in Office",
+      "operation": "three shapes are aligned on the left, spread evenly downwards, one is resized and one brought to the front",
+      "expected": 330,
+      "actual": 330
+    },
+    {
+      "fixture": "aligned-and-grouped",
+      "input": "62424302913986a2a1ae2b699ddd483e41c436f5ceb2d6a1af28a01c64bfcd0f",
+      "saved": "0188ada8ccfbda4f522dfe524cae69de3a0784b21ad14277de8f532c1452516c",
+      "at": "Slide 1/South width · on screen in Office",
+      "operation": "three shapes are aligned on the left, spread evenly downwards, one is resized and one brought to the front",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "fixture": "aligned-and-grouped",
+      "input": "62424302913986a2a1ae2b699ddd483e41c436f5ceb2d6a1af28a01c64bfcd0f",
+      "saved": "0188ada8ccfbda4f522dfe524cae69de3a0784b21ad14277de8f532c1452516c",
+      "at": "Slide 1/South height · on screen in Office",
+      "operation": "three shapes are aligned on the left, spread evenly downwards, one is resized and one brought to the front",
+      "expected": 60,
+      "actual": 60
+    }
+  ]
+}

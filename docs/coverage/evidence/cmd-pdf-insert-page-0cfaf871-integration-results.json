@@ -1,0 +1,921 @@
+{
+ "id": "CMD-PDF-INSERT-PAGE",
+ "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+ "run": "Bun test run of pdf-insertion.test.ts",
+ "fixture": "The files that these cases create: packages/checks/src/server/pdf-insertion.test.ts",
+ "kind": "integration",
+ "rows": [
+  {
+   "file": "packages/checks/src/server/pdf-insertion.test.ts",
+   "title": "L09 inserts a blank page through the installed client and reopens its unchanged neighboring PDF images [cap:PD-19] [cap:CMD-PDF-INSERT-PAGE]",
+   "operation": "discovery",
+   "surface": "sdk",
+   "expected": [
+    {
+     "edit": "insertPage",
+     "after": "3 0 R",
+     "size": {
+      "width": 612,
+      "height": 792
+     },
+     "rotation": 0
+    },
+    "allowed",
+    "editor",
+    1
+   ],
+   "actual": [
+    {
+     "edit": "insertPage",
+     "after": "3 0 R",
+     "size": {
+      "width": 612,
+      "height": 792
+     },
+     "rotation": 0
+    },
+    "allowed",
+    "editor",
+    1
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-insertion.test.ts",
+   "title": "L09 compares inserted PDF page references, permissions, retry, competing writes and undo over HTTP and MCP [cap:PD-19] [cap:CMD-PDF-INSERT-PAGE]",
+   "operation": "discovery",
+   "surface": "http",
+   "expected": [
+    {
+     "edit": "insertPage",
+     "after": "3 0 R",
+     "size": {
+      "width": 612,
+      "height": 792
+     },
+     "rotation": 0
+    },
+    "allowed",
+    "editor",
+    1
+   ],
+   "actual": [
+    {
+     "edit": "insertPage",
+     "after": "3 0 R",
+     "size": {
+      "width": 612,
+      "height": 792
+     },
+     "rotation": 0
+    },
+    "allowed",
+    "editor",
+    1
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-insertion.test.ts",
+   "title": "L09 compares inserted PDF page references, permissions, retry, competing writes and undo over HTTP and MCP [cap:PD-19] [cap:CMD-PDF-INSERT-PAGE]",
+   "operation": "discovery",
+   "surface": "mcp",
+   "expected": [
+    {
+     "edit": "insertPage",
+     "after": "3 0 R",
+     "size": {
+      "width": 612,
+      "height": 792
+     },
+     "rotation": 0
+    },
+    "allowed",
+    "editor",
+    1
+   ],
+   "actual": [
+    {
+     "edit": "insertPage",
+     "after": "3 0 R",
+     "size": {
+      "width": 612,
+      "height": 792
+     },
+     "rotation": 0
+    },
+    "allowed",
+    "editor",
+    1
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-insertion.test.ts",
+   "title": "L09 inserts a blank page through the installed client and reopens its unchanged neighboring PDF images [cap:PD-19] [cap:CMD-PDF-INSERT-PAGE]",
+   "operation": "viewer discovery",
+   "surface": "sdk",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-insertion.test.ts",
+   "title": "L09 compares inserted PDF page references, permissions, retry, competing writes and undo over HTTP and MCP [cap:PD-19] [cap:CMD-PDF-INSERT-PAGE]",
+   "operation": "viewer discovery",
+   "surface": "http",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-insertion.test.ts",
+   "title": "L09 compares inserted PDF page references, permissions, retry, competing writes and undo over HTTP and MCP [cap:PD-19] [cap:CMD-PDF-INSERT-PAGE]",
+   "operation": "viewer discovery",
+   "surface": "mcp",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-insertion.test.ts",
+   "title": "L09 inserts a blank page through the installed client and reopens its unchanged neighboring PDF images [cap:PD-19] [cap:CMD-PDF-INSERT-PAGE]",
+   "operation": "viewer insertion",
+   "surface": "sdk",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-insertion.test.ts",
+   "title": "L09 compares inserted PDF page references, permissions, retry, competing writes and undo over HTTP and MCP [cap:PD-19] [cap:CMD-PDF-INSERT-PAGE]",
+   "operation": "viewer insertion",
+   "surface": "http",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-insertion.test.ts",
+   "title": "L09 compares inserted PDF page references, permissions, retry, competing writes and undo over HTTP and MCP [cap:PD-19] [cap:CMD-PDF-INSERT-PAGE]",
+   "operation": "viewer insertion",
+   "surface": "mcp",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-insertion.test.ts",
+   "title": "L09 inserts a blank page through the installed client and reopens its unchanged neighboring PDF images [cap:PD-19] [cap:CMD-PDF-INSERT-PAGE]",
+   "operation": "other tenant",
+   "surface": "sdk",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-insertion.test.ts",
+   "title": "L09 compares inserted PDF page references, permissions, retry, competing writes and undo over HTTP and MCP [cap:PD-19] [cap:CMD-PDF-INSERT-PAGE]",
+   "operation": "other tenant",
+   "surface": "http",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-insertion.test.ts",
+   "title": "L09 compares inserted PDF page references, permissions, retry, competing writes and undo over HTTP and MCP [cap:PD-19] [cap:CMD-PDF-INSERT-PAGE]",
+   "operation": "other tenant",
+   "surface": "mcp",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-insertion.test.ts",
+   "title": "L09 inserts a blank page through the installed client and reopens its unchanged neighboring PDF images [cap:PD-19] [cap:CMD-PDF-INSERT-PAGE]",
+   "operation": "invalid size",
+   "surface": "sdk",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-insertion.test.ts",
+   "title": "L09 compares inserted PDF page references, permissions, retry, competing writes and undo over HTTP and MCP [cap:PD-19] [cap:CMD-PDF-INSERT-PAGE]",
+   "operation": "invalid size",
+   "surface": "http",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-insertion.test.ts",
+   "title": "L09 compares inserted PDF page references, permissions, retry, competing writes and undo over HTTP and MCP [cap:PD-19] [cap:CMD-PDF-INSERT-PAGE]",
+   "operation": "invalid size",
+   "surface": "mcp",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-insertion.test.ts",
+   "title": "L09 inserts a blank page through the installed client and reopens its unchanged neighboring PDF images [cap:PD-19] [cap:CMD-PDF-INSERT-PAGE]",
+   "operation": "invalid turn",
+   "surface": "sdk",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-insertion.test.ts",
+   "title": "L09 compares inserted PDF page references, permissions, retry, competing writes and undo over HTTP and MCP [cap:PD-19] [cap:CMD-PDF-INSERT-PAGE]",
+   "operation": "invalid turn",
+   "surface": "http",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-insertion.test.ts",
+   "title": "L09 compares inserted PDF page references, permissions, retry, competing writes and undo over HTTP and MCP [cap:PD-19] [cap:CMD-PDF-INSERT-PAGE]",
+   "operation": "invalid turn",
+   "surface": "mcp",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-insertion.test.ts",
+   "title": "L09 inserts a blank page through the installed client and reopens its unchanged neighboring PDF images [cap:PD-19] [cap:CMD-PDF-INSERT-PAGE]",
+   "operation": "missing page",
+   "surface": "sdk",
+   "expected": "deleted",
+   "actual": "deleted"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-insertion.test.ts",
+   "title": "L09 compares inserted PDF page references, permissions, retry, competing writes and undo over HTTP and MCP [cap:PD-19] [cap:CMD-PDF-INSERT-PAGE]",
+   "operation": "missing page",
+   "surface": "http",
+   "expected": "deleted",
+   "actual": "deleted"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-insertion.test.ts",
+   "title": "L09 compares inserted PDF page references, permissions, retry, competing writes and undo over HTTP and MCP [cap:PD-19] [cap:CMD-PDF-INSERT-PAGE]",
+   "operation": "missing page",
+   "surface": "mcp",
+   "expected": "deleted",
+   "actual": "deleted"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-insertion.test.ts",
+   "title": "L09 inserts a blank page through the installed client and reopens its unchanged neighboring PDF images [cap:PD-19] [cap:CMD-PDF-INSERT-PAGE]",
+   "operation": "atomic refusals",
+   "surface": "sdk",
+   "expected": [
+    0,
+    [
+     "3 0 R",
+     "4 0 R"
+    ]
+   ],
+   "actual": [
+    0,
+    [
+     "3 0 R",
+     "4 0 R"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-insertion.test.ts",
+   "title": "L09 compares inserted PDF page references, permissions, retry, competing writes and undo over HTTP and MCP [cap:PD-19] [cap:CMD-PDF-INSERT-PAGE]",
+   "operation": "atomic refusals",
+   "surface": "http",
+   "expected": [
+    0,
+    [
+     "3 0 R",
+     "4 0 R"
+    ]
+   ],
+   "actual": [
+    0,
+    [
+     "3 0 R",
+     "4 0 R"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-insertion.test.ts",
+   "title": "L09 compares inserted PDF page references, permissions, retry, competing writes and undo over HTTP and MCP [cap:PD-19] [cap:CMD-PDF-INSERT-PAGE]",
+   "operation": "atomic refusals",
+   "surface": "mcp",
+   "expected": [
+    0,
+    [
+     "3 0 R",
+     "4 0 R"
+    ]
+   ],
+   "actual": [
+    0,
+    [
+     "3 0 R",
+     "4 0 R"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-insertion.test.ts",
+   "title": "L09 inserts a blank page through the installed client and reopens its unchanged neighboring PDF images [cap:PD-19] [cap:CMD-PDF-INSERT-PAGE]",
+   "operation": "change summary",
+   "surface": "sdk",
+   "expected": [
+    "page 2",
+    "Inserted 8 0 R"
+   ],
+   "actual": [
+    "page 2",
+    "Inserted 8 0 R"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-insertion.test.ts",
+   "title": "L09 compares inserted PDF page references, permissions, retry, competing writes and undo over HTTP and MCP [cap:PD-19] [cap:CMD-PDF-INSERT-PAGE]",
+   "operation": "change summary",
+   "surface": "http",
+   "expected": [
+    "page 2",
+    "Inserted 8 0 R"
+   ],
+   "actual": [
+    "page 2",
+    "Inserted 8 0 R"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-insertion.test.ts",
+   "title": "L09 compares inserted PDF page references, permissions, retry, competing writes and undo over HTTP and MCP [cap:PD-19] [cap:CMD-PDF-INSERT-PAGE]",
+   "operation": "change summary",
+   "surface": "mcp",
+   "expected": [
+    "page 2",
+    "Inserted 8 0 R"
+   ],
+   "actual": [
+    "page 2",
+    "Inserted 8 0 R"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-insertion.test.ts",
+   "title": "L09 inserts a blank page through the installed client and reopens its unchanged neighboring PDF images [cap:PD-19] [cap:CMD-PDF-INSERT-PAGE]",
+   "operation": "saved comparison",
+   "surface": "sdk",
+   "expected": [
+    {
+     "place": "page 2",
+     "category": "insertPage",
+     "detail": "Inserted 8 0 R"
+    }
+   ],
+   "actual": [
+    {
+     "category": "insertPage",
+     "detail": "Inserted 8 0 R",
+     "place": "page 2"
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-insertion.test.ts",
+   "title": "L09 compares inserted PDF page references, permissions, retry, competing writes and undo over HTTP and MCP [cap:PD-19] [cap:CMD-PDF-INSERT-PAGE]",
+   "operation": "saved comparison",
+   "surface": "http",
+   "expected": [
+    {
+     "place": "page 2",
+     "category": "insertPage",
+     "detail": "Inserted 8 0 R"
+    }
+   ],
+   "actual": [
+    {
+     "category": "insertPage",
+     "detail": "Inserted 8 0 R",
+     "place": "page 2"
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-insertion.test.ts",
+   "title": "L09 compares inserted PDF page references, permissions, retry, competing writes and undo over HTTP and MCP [cap:PD-19] [cap:CMD-PDF-INSERT-PAGE]",
+   "operation": "saved comparison",
+   "surface": "mcp",
+   "expected": [
+    {
+     "place": "page 2",
+     "category": "insertPage",
+     "detail": "Inserted 8 0 R"
+    }
+   ],
+   "actual": [
+    {
+     "category": "insertPage",
+     "detail": "Inserted 8 0 R",
+     "place": "page 2"
+    }
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-insertion.test.ts",
+   "title": "L09 inserts a blank page through the installed client and reopens its unchanged neighboring PDF images [cap:PD-19] [cap:CMD-PDF-INSERT-PAGE]",
+   "operation": "retry",
+   "surface": "sdk",
+   "expected": [
+    1,
+    1,
+    true
+   ],
+   "actual": [
+    1,
+    1,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-insertion.test.ts",
+   "title": "L09 compares inserted PDF page references, permissions, retry, competing writes and undo over HTTP and MCP [cap:PD-19] [cap:CMD-PDF-INSERT-PAGE]",
+   "operation": "retry",
+   "surface": "http",
+   "expected": [
+    1,
+    1,
+    true
+   ],
+   "actual": [
+    1,
+    1,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-insertion.test.ts",
+   "title": "L09 compares inserted PDF page references, permissions, retry, competing writes and undo over HTTP and MCP [cap:PD-19] [cap:CMD-PDF-INSERT-PAGE]",
+   "operation": "retry",
+   "surface": "mcp",
+   "expected": [
+    1,
+    1,
+    true
+   ],
+   "actual": [
+    1,
+    1,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-insertion.test.ts",
+   "title": "L09 inserts a blank page through the installed client and reopens its unchanged neighboring PDF images [cap:PD-19] [cap:CMD-PDF-INSERT-PAGE]",
+   "operation": "concurrent insertion",
+   "surface": "sdk",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-insertion.test.ts",
+   "title": "L09 compares inserted PDF page references, permissions, retry, competing writes and undo over HTTP and MCP [cap:PD-19] [cap:CMD-PDF-INSERT-PAGE]",
+   "operation": "concurrent insertion",
+   "surface": "http",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-insertion.test.ts",
+   "title": "L09 compares inserted PDF page references, permissions, retry, competing writes and undo over HTTP and MCP [cap:PD-19] [cap:CMD-PDF-INSERT-PAGE]",
+   "operation": "concurrent insertion",
+   "surface": "mcp",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-insertion.test.ts",
+   "title": "L09 inserts a blank page through the installed client and reopens its unchanged neighboring PDF images [cap:PD-19] [cap:CMD-PDF-INSERT-PAGE]",
+   "operation": "ordered stable references",
+   "surface": "sdk",
+   "expected": [
+    1,
+    [
+     "3 0 R",
+     "8 0 R",
+     "4 0 R"
+    ]
+   ],
+   "actual": [
+    1,
+    [
+     "3 0 R",
+     "8 0 R",
+     "4 0 R"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-insertion.test.ts",
+   "title": "L09 compares inserted PDF page references, permissions, retry, competing writes and undo over HTTP and MCP [cap:PD-19] [cap:CMD-PDF-INSERT-PAGE]",
+   "operation": "ordered stable references",
+   "surface": "http",
+   "expected": [
+    1,
+    [
+     "3 0 R",
+     "8 0 R",
+     "4 0 R"
+    ]
+   ],
+   "actual": [
+    1,
+    [
+     "3 0 R",
+     "8 0 R",
+     "4 0 R"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-insertion.test.ts",
+   "title": "L09 compares inserted PDF page references, permissions, retry, competing writes and undo over HTTP and MCP [cap:PD-19] [cap:CMD-PDF-INSERT-PAGE]",
+   "operation": "ordered stable references",
+   "surface": "mcp",
+   "expected": [
+    1,
+    [
+     "3 0 R",
+     "8 0 R",
+     "4 0 R"
+    ]
+   ],
+   "actual": [
+    1,
+    [
+     "3 0 R",
+     "8 0 R",
+     "4 0 R"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-insertion.test.ts",
+   "title": "L09 inserts a blank page through the installed client and reopens its unchanged neighboring PDF images [cap:PD-19] [cap:CMD-PDF-INSERT-PAGE]",
+   "operation": "inserted dimensions",
+   "surface": "sdk",
+   "expected": [
+    "8 0 R",
+    612,
+    792
+   ],
+   "actual": [
+    "8 0 R",
+    612,
+    792
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-insertion.test.ts",
+   "title": "L09 compares inserted PDF page references, permissions, retry, competing writes and undo over HTTP and MCP [cap:PD-19] [cap:CMD-PDF-INSERT-PAGE]",
+   "operation": "inserted dimensions",
+   "surface": "http",
+   "expected": [
+    "8 0 R",
+    612,
+    792
+   ],
+   "actual": [
+    "8 0 R",
+    612,
+    792
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-insertion.test.ts",
+   "title": "L09 compares inserted PDF page references, permissions, retry, competing writes and undo over HTTP and MCP [cap:PD-19] [cap:CMD-PDF-INSERT-PAGE]",
+   "operation": "inserted dimensions",
+   "surface": "mcp",
+   "expected": [
+    "8 0 R",
+    612,
+    792
+   ],
+   "actual": [
+    "8 0 R",
+    612,
+    792
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-insertion.test.ts",
+   "title": "L09 inserts a blank page through the installed client and reopens its unchanged neighboring PDF images [cap:PD-19] [cap:CMD-PDF-INSERT-PAGE]",
+   "operation": "stored kids",
+   "surface": "sdk",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/pdf-insertion.test.ts",
+   "title": "L09 compares inserted PDF page references, permissions, retry, competing writes and undo over HTTP and MCP [cap:PD-19] [cap:CMD-PDF-INSERT-PAGE]",
+   "operation": "stored kids",
+   "surface": "http",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/pdf-insertion.test.ts",
+   "title": "L09 compares inserted PDF page references, permissions, retry, competing writes and undo over HTTP and MCP [cap:PD-19] [cap:CMD-PDF-INSERT-PAGE]",
+   "operation": "stored kids",
+   "surface": "mcp",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/pdf-insertion.test.ts",
+   "title": "L09 inserts a blank page through the installed client and reopens its unchanged neighboring PDF images [cap:PD-19] [cap:CMD-PDF-INSERT-PAGE]",
+   "operation": "original preserved",
+   "surface": "sdk",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/pdf-insertion.test.ts",
+   "title": "L09 compares inserted PDF page references, permissions, retry, competing writes and undo over HTTP and MCP [cap:PD-19] [cap:CMD-PDF-INSERT-PAGE]",
+   "operation": "original preserved",
+   "surface": "http",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/pdf-insertion.test.ts",
+   "title": "L09 compares inserted PDF page references, permissions, retry, competing writes and undo over HTTP and MCP [cap:PD-19] [cap:CMD-PDF-INSERT-PAGE]",
+   "operation": "original preserved",
+   "surface": "mcp",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/pdf-insertion.test.ts",
+   "title": "L09 inserts a blank page through the installed client and reopens its unchanged neighboring PDF images [cap:PD-19] [cap:CMD-PDF-INSERT-PAGE]",
+   "operation": "images anchored",
+   "surface": "sdk",
+   "expected": [
+    [
+     1,
+     "i_A"
+    ],
+    [
+     3,
+     "i_B"
+    ]
+   ],
+   "actual": [
+    [
+     1,
+     "i_A"
+    ],
+    [
+     3,
+     "i_B"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-insertion.test.ts",
+   "title": "L09 compares inserted PDF page references, permissions, retry, competing writes and undo over HTTP and MCP [cap:PD-19] [cap:CMD-PDF-INSERT-PAGE]",
+   "operation": "images anchored",
+   "surface": "http",
+   "expected": [
+    [
+     1,
+     "i_A"
+    ],
+    [
+     3,
+     "i_B"
+    ]
+   ],
+   "actual": [
+    [
+     1,
+     "i_A"
+    ],
+    [
+     3,
+     "i_B"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-insertion.test.ts",
+   "title": "L09 compares inserted PDF page references, permissions, retry, competing writes and undo over HTTP and MCP [cap:PD-19] [cap:CMD-PDF-INSERT-PAGE]",
+   "operation": "images anchored",
+   "surface": "mcp",
+   "expected": [
+    [
+     1,
+     "i_A"
+    ],
+    [
+     3,
+     "i_B"
+    ]
+   ],
+   "actual": [
+    [
+     1,
+     "i_A"
+    ],
+    [
+     3,
+     "i_B"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-insertion.test.ts",
+   "title": "L09 inserts a blank page through the installed client and reopens its unchanged neighboring PDF images [cap:PD-19] [cap:CMD-PDF-INSERT-PAGE]",
+   "operation": "restart",
+   "surface": "sdk",
+   "expected": [
+    1,
+    [
+     "3 0 R",
+     "8 0 R",
+     "4 0 R"
+    ]
+   ],
+   "actual": [
+    1,
+    [
+     "3 0 R",
+     "8 0 R",
+     "4 0 R"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-insertion.test.ts",
+   "title": "L09 compares inserted PDF page references, permissions, retry, competing writes and undo over HTTP and MCP [cap:PD-19] [cap:CMD-PDF-INSERT-PAGE]",
+   "operation": "restart",
+   "surface": "http",
+   "expected": [
+    1,
+    [
+     "3 0 R",
+     "8 0 R",
+     "4 0 R"
+    ]
+   ],
+   "actual": [
+    1,
+    [
+     "3 0 R",
+     "8 0 R",
+     "4 0 R"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-insertion.test.ts",
+   "title": "L09 compares inserted PDF page references, permissions, retry, competing writes and undo over HTTP and MCP [cap:PD-19] [cap:CMD-PDF-INSERT-PAGE]",
+   "operation": "restart",
+   "surface": "mcp",
+   "expected": [
+    1,
+    [
+     "3 0 R",
+     "8 0 R",
+     "4 0 R"
+    ]
+   ],
+   "actual": [
+    1,
+    [
+     "3 0 R",
+     "8 0 R",
+     "4 0 R"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-insertion.test.ts",
+   "title": "L09 inserts a blank page through the installed client and reopens its unchanged neighboring PDF images [cap:PD-19] [cap:CMD-PDF-INSERT-PAGE]",
+   "operation": "undo",
+   "surface": "sdk",
+   "expected": [
+    2,
+    [
+     "3 0 R",
+     "4 0 R"
+    ]
+   ],
+   "actual": [
+    2,
+    [
+     "3 0 R",
+     "4 0 R"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-insertion.test.ts",
+   "title": "L09 compares inserted PDF page references, permissions, retry, competing writes and undo over HTTP and MCP [cap:PD-19] [cap:CMD-PDF-INSERT-PAGE]",
+   "operation": "undo",
+   "surface": "http",
+   "expected": [
+    2,
+    [
+     "3 0 R",
+     "4 0 R"
+    ]
+   ],
+   "actual": [
+    2,
+    [
+     "3 0 R",
+     "4 0 R"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-insertion.test.ts",
+   "title": "L09 compares inserted PDF page references, permissions, retry, competing writes and undo over HTTP and MCP [cap:PD-19] [cap:CMD-PDF-INSERT-PAGE]",
+   "operation": "undo",
+   "surface": "mcp",
+   "expected": [
+    2,
+    [
+     "3 0 R",
+     "4 0 R"
+    ]
+   ],
+   "actual": [
+    2,
+    [
+     "3 0 R",
+     "4 0 R"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-insertion.test.ts",
+   "title": "L09 inserts a blank page through the installed client and reopens its unchanged neighboring PDF images [cap:PD-19] [cap:CMD-PDF-INSERT-PAGE]",
+   "operation": "redo",
+   "surface": "sdk",
+   "expected": [
+    3,
+    [
+     "3 0 R",
+     "8 0 R",
+     "4 0 R"
+    ]
+   ],
+   "actual": [
+    3,
+    [
+     "3 0 R",
+     "8 0 R",
+     "4 0 R"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-insertion.test.ts",
+   "title": "L09 compares inserted PDF page references, permissions, retry, competing writes and undo over HTTP and MCP [cap:PD-19] [cap:CMD-PDF-INSERT-PAGE]",
+   "operation": "redo",
+   "surface": "http",
+   "expected": [
+    3,
+    [
+     "3 0 R",
+     "8 0 R",
+     "4 0 R"
+    ]
+   ],
+   "actual": [
+    3,
+    [
+     "3 0 R",
+     "8 0 R",
+     "4 0 R"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-insertion.test.ts",
+   "title": "L09 compares inserted PDF page references, permissions, retry, competing writes and undo over HTTP and MCP [cap:PD-19] [cap:CMD-PDF-INSERT-PAGE]",
+   "operation": "redo",
+   "surface": "mcp",
+   "expected": [
+    3,
+    [
+     "3 0 R",
+     "8 0 R",
+     "4 0 R"
+    ]
+   ],
+   "actual": [
+    3,
+    [
+     "3 0 R",
+     "8 0 R",
+     "4 0 R"
+    ]
+   ]
+  }
+ ]
+}

@@ -1,0 +1,132 @@
+{
+  "id": "DO-13",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "rows": [
+    {
+      "fixture": "tasks-reordered",
+      "input": "ee1a432d084335e9d2f0048b64e17575b798d8142d7ee990e71f612993d9575a",
+      "saved": "2b0293bb5644b8388cc9f4e61c45ca4043bd43e267d98b920cc78970566f6a03",
+      "at": "paragraph 1 text · saved by Office",
+      "operation": "a done task keeps its tick and its level when its parent moves",
+      "expected": "Parent",
+      "actual": "Parent"
+    },
+    {
+      "fixture": "tasks-reordered",
+      "input": "ee1a432d084335e9d2f0048b64e17575b798d8142d7ee990e71f612993d9575a",
+      "saved": "2b0293bb5644b8388cc9f4e61c45ca4043bd43e267d98b920cc78970566f6a03",
+      "at": "paragraph 2 list level · saved by Office",
+      "operation": "a done task keeps its tick and its level when its parent moves",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "tasks-reordered",
+      "input": "ee1a432d084335e9d2f0048b64e17575b798d8142d7ee990e71f612993d9575a",
+      "saved": "2b0293bb5644b8388cc9f4e61c45ca4043bd43e267d98b920cc78970566f6a03",
+      "at": "control 1 ticked · saved by Office",
+      "operation": "a done task keeps its tick and its level when its parent moves",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "tasks-reordered",
+      "input": "ee1a432d084335e9d2f0048b64e17575b798d8142d7ee990e71f612993d9575a",
+      "saved": "2b0293bb5644b8388cc9f4e61c45ca4043bd43e267d98b920cc78970566f6a03",
+      "at": "control 2 ticked · saved by Office",
+      "operation": "a done task keeps its tick and its level when its parent moves",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "tasks-reordered",
+      "input": "ee1a432d084335e9d2f0048b64e17575b798d8142d7ee990e71f612993d9575a",
+      "saved": "2b0293bb5644b8388cc9f4e61c45ca4043bd43e267d98b920cc78970566f6a03",
+      "at": "control 1 text · saved by Office",
+      "operation": "a done task keeps its tick and its level when its parent moves",
+      "expected": "☒",
+      "actual": "☒"
+    },
+    {
+      "fixture": "tasks-reordered",
+      "input": "ee1a432d084335e9d2f0048b64e17575b798d8142d7ee990e71f612993d9575a",
+      "saved": "2b0293bb5644b8388cc9f4e61c45ca4043bd43e267d98b920cc78970566f6a03",
+      "at": "control 2 text · saved by Office",
+      "operation": "a done task keeps its tick and its level when its parent moves",
+      "expected": "☐",
+      "actual": "☐"
+    },
+    {
+      "fixture": "tasks-reordered",
+      "input": "ee1a432d084335e9d2f0048b64e17575b798d8142d7ee990e71f612993d9575a",
+      "saved": "2b0293bb5644b8388cc9f4e61c45ca4043bd43e267d98b920cc78970566f6a03",
+      "at": "paragraph 1 text · reopened by us",
+      "operation": "a done task keeps its tick and its level when its parent moves",
+      "expected": "Parent",
+      "actual": "Parent"
+    },
+    {
+      "fixture": "tasks-reordered",
+      "input": "ee1a432d084335e9d2f0048b64e17575b798d8142d7ee990e71f612993d9575a",
+      "saved": "2b0293bb5644b8388cc9f4e61c45ca4043bd43e267d98b920cc78970566f6a03",
+      "at": "paragraph 2 list level · reopened by us",
+      "operation": "a done task keeps its tick and its level when its parent moves",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "tasks-reordered",
+      "input": "ee1a432d084335e9d2f0048b64e17575b798d8142d7ee990e71f612993d9575a",
+      "saved": "2b0293bb5644b8388cc9f4e61c45ca4043bd43e267d98b920cc78970566f6a03",
+      "at": "control 1 ticked · reopened by us",
+      "operation": "a done task keeps its tick and its level when its parent moves",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "tasks-reordered",
+      "input": "ee1a432d084335e9d2f0048b64e17575b798d8142d7ee990e71f612993d9575a",
+      "saved": "2b0293bb5644b8388cc9f4e61c45ca4043bd43e267d98b920cc78970566f6a03",
+      "at": "control 2 ticked · reopened by us",
+      "operation": "a done task keeps its tick and its level when its parent moves",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "tasks-reordered",
+      "input": "ee1a432d084335e9d2f0048b64e17575b798d8142d7ee990e71f612993d9575a",
+      "saved": "2b0293bb5644b8388cc9f4e61c45ca4043bd43e267d98b920cc78970566f6a03",
+      "at": "control 1 text · reopened by us",
+      "operation": "a done task keeps its tick and its level when its parent moves",
+      "expected": "☒",
+      "actual": "☒"
+    },
+    {
+      "fixture": "tasks-reordered",
+      "input": "ee1a432d084335e9d2f0048b64e17575b798d8142d7ee990e71f612993d9575a",
+      "saved": "2b0293bb5644b8388cc9f4e61c45ca4043bd43e267d98b920cc78970566f6a03",
+      "at": "control 2 text · reopened by us",
+      "operation": "a done task keeps its tick and its level when its parent moves",
+      "expected": "☐",
+      "actual": "☐"
+    },
+    {
+      "fixture": "tasks-reordered",
+      "input": "ee1a432d084335e9d2f0048b64e17575b798d8142d7ee990e71f612993d9575a",
+      "saved": "2b0293bb5644b8388cc9f4e61c45ca4043bd43e267d98b920cc78970566f6a03",
+      "at": "paragraph 2 text · on screen in Office",
+      "operation": "a done task keeps its tick and its level when its parent moves",
+      "expected": "☒Child",
+      "actual": "☒Child"
+    },
+    {
+      "fixture": "tasks-reordered",
+      "input": "ee1a432d084335e9d2f0048b64e17575b798d8142d7ee990e71f612993d9575a",
+      "saved": "2b0293bb5644b8388cc9f4e61c45ca4043bd43e267d98b920cc78970566f6a03",
+      "at": "paragraph 3 text · on screen in Office",
+      "operation": "a done task keeps its tick and its level when its parent moves",
+      "expected": "☐Other",
+      "actual": "☐Other"
+    }
+  ]
+}

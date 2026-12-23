@@ -1,0 +1,105 @@
+{
+  "id": "DO-67",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "rows": [
+    {
+      "fixture": "report-full",
+      "input": "6608c75c65ec2f784391a3ca5660f11da1a172775dc25be555e10fa739901701",
+      "saved": "90196b5e53964dd9c7765160eacfd220880ca07c2d8c728fec0da20c8dc95c04",
+      "at": "page 1 says Harbour report for Ada · in the PDF from Office",
+      "operation": "a report is given out in full",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-full",
+      "input": "6608c75c65ec2f784391a3ca5660f11da1a172775dc25be555e10fa739901701",
+      "saved": "90196b5e53964dd9c7765160eacfd220880ca07c2d8c728fec0da20c8dc95c04",
+      "at": "page 1 says Traffic grew · in the PDF from Office",
+      "operation": "a report is given out in full",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-full",
+      "input": "6608c75c65ec2f784391a3ca5660f11da1a172775dc25be555e10fa739901701",
+      "saved": "90196b5e53964dd9c7765160eacfd220880ca07c2d8c728fec0da20c8dc95c04",
+      "at": "page 1 says fast · in the PDF from Office",
+      "operation": "a report is given out in full",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-full",
+      "input": "6608c75c65ec2f784391a3ca5660f11da1a172775dc25be555e10fa739901701",
+      "saved": "90196b5e53964dd9c7765160eacfd220880ca07c2d8c728fec0da20c8dc95c04",
+      "at": "page 1 says 2. Second step · in the PDF from Office",
+      "operation": "a report is given out in full",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-full",
+      "input": "6608c75c65ec2f784391a3ca5660f11da1a172775dc25be555e10fa739901701",
+      "saved": "90196b5e53964dd9c7765160eacfd220880ca07c2d8c728fec0da20c8dc95c04",
+      "at": "page 1 says Since last year · in the PDF from Office",
+      "operation": "a report is given out in full",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-full",
+      "input": "6608c75c65ec2f784391a3ca5660f11da1a172775dc25be555e10fa739901701",
+      "saved": "90196b5e53964dd9c7765160eacfd220880ca07c2d8c728fec0da20c8dc95c04",
+      "at": "page 1 says Harbour office · in the PDF from Office",
+      "operation": "a report is given out in full",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-full",
+      "input": "6608c75c65ec2f784391a3ca5660f11da1a172775dc25be555e10fa739901701",
+      "saved": "90196b5e53964dd9c7765160eacfd220880ca07c2d8c728fec0da20c8dc95c04",
+      "at": "page 1 says Leaf 1 · in the PDF from Office",
+      "operation": "a report is given out in full",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-full",
+      "input": "6608c75c65ec2f784391a3ca5660f11da1a172775dc25be555e10fa739901701",
+      "saved": "90196b5e53964dd9c7765160eacfd220880ca07c2d8c728fec0da20c8dc95c04",
+      "at": "page 2 says Table 1: Ships at each quay · in the PDF from Office",
+      "operation": "a report is given out in full",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-full",
+      "input": "6608c75c65ec2f784391a3ca5660f11da1a172775dc25be555e10fa739901701",
+      "saved": "90196b5e53964dd9c7765160eacfd220880ca07c2d8c728fec0da20c8dc95c04",
+      "at": "page 2 says South 30 · in the PDF from Office",
+      "operation": "a report is given out in full",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-full",
+      "input": "6608c75c65ec2f784391a3ca5660f11da1a172775dc25be555e10fa739901701",
+      "saved": "90196b5e53964dd9c7765160eacfd220880ca07c2d8c728fec0da20c8dc95c04",
+      "at": "page 2 says Turn to page 2 · in the PDF from Office",
+      "operation": "a report is given out in full",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-full",
+      "input": "6608c75c65ec2f784391a3ca5660f11da1a172775dc25be555e10fa739901701",
+      "saved": "90196b5e53964dd9c7765160eacfd220880ca07c2d8c728fec0da20c8dc95c04",
+      "at": "page 2 says Leaf 2 · in the PDF from Office",
+      "operation": "a report is given out in full",
+      "expected": true,
+      "actual": true
+    }
+  ]
+}

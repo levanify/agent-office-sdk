@@ -1,0 +1,132 @@
+{
+  "id": "D09",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "rows": [
+    {
+      "fixture": "table",
+      "input": "0dd7bd57bb96f604c02929e38987f9c978a51fab53088a464325eef7b6dc30be",
+      "saved": "6552023e9b7720f7dde0a7c402876620dc730bd5038d456794a9aed54a605b5d",
+      "at": "Slide 1/Table 2 rows · saved by Office",
+      "operation": "a table is placed and its heading cells are merged",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "table",
+      "input": "0dd7bd57bb96f604c02929e38987f9c978a51fab53088a464325eef7b6dc30be",
+      "saved": "6552023e9b7720f7dde0a7c402876620dc730bd5038d456794a9aed54a605b5d",
+      "at": "Slide 1/Table 2 columns · saved by Office",
+      "operation": "a table is placed and its heading cells are merged",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "table",
+      "input": "0dd7bd57bb96f604c02929e38987f9c978a51fab53088a464325eef7b6dc30be",
+      "saved": "6552023e9b7720f7dde0a7c402876620dc730bd5038d456794a9aed54a605b5d",
+      "at": "Slide 1/Table 2 A1 spans · saved by Office",
+      "operation": "a table is placed and its heading cells are merged",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "table",
+      "input": "0dd7bd57bb96f604c02929e38987f9c978a51fab53088a464325eef7b6dc30be",
+      "saved": "6552023e9b7720f7dde0a7c402876620dc730bd5038d456794a9aed54a605b5d",
+      "at": "Slide 1/Table 2 B1 covered · saved by Office",
+      "operation": "a table is placed and its heading cells are merged",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "table",
+      "input": "0dd7bd57bb96f604c02929e38987f9c978a51fab53088a464325eef7b6dc30be",
+      "saved": "6552023e9b7720f7dde0a7c402876620dc730bd5038d456794a9aed54a605b5d",
+      "at": "Slide 1/Table 2 B3 words · saved by Office",
+      "operation": "a table is placed and its heading cells are merged",
+      "expected": "80",
+      "actual": "80"
+    },
+    {
+      "fixture": "table",
+      "input": "0dd7bd57bb96f604c02929e38987f9c978a51fab53088a464325eef7b6dc30be",
+      "saved": "6552023e9b7720f7dde0a7c402876620dc730bd5038d456794a9aed54a605b5d",
+      "at": "Slide 1/Table 2 x · saved by Office",
+      "operation": "a table is placed and its heading cells are merged",
+      "expected": 60,
+      "actual": 60
+    },
+    {
+      "fixture": "table",
+      "input": "0dd7bd57bb96f604c02929e38987f9c978a51fab53088a464325eef7b6dc30be",
+      "saved": "6552023e9b7720f7dde0a7c402876620dc730bd5038d456794a9aed54a605b5d",
+      "at": "Slide 1/Table 2 wide · saved by Office",
+      "operation": "a table is placed and its heading cells are merged",
+      "expected": 480,
+      "actual": 480
+    },
+    {
+      "fixture": "table",
+      "input": "0dd7bd57bb96f604c02929e38987f9c978a51fab53088a464325eef7b6dc30be",
+      "saved": "6552023e9b7720f7dde0a7c402876620dc730bd5038d456794a9aed54a605b5d",
+      "at": "Slide 1/Table 2 rows · reopened by us",
+      "operation": "a table is placed and its heading cells are merged",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "table",
+      "input": "0dd7bd57bb96f604c02929e38987f9c978a51fab53088a464325eef7b6dc30be",
+      "saved": "6552023e9b7720f7dde0a7c402876620dc730bd5038d456794a9aed54a605b5d",
+      "at": "Slide 1/Table 2 columns · reopened by us",
+      "operation": "a table is placed and its heading cells are merged",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "table",
+      "input": "0dd7bd57bb96f604c02929e38987f9c978a51fab53088a464325eef7b6dc30be",
+      "saved": "6552023e9b7720f7dde0a7c402876620dc730bd5038d456794a9aed54a605b5d",
+      "at": "Slide 1/Table 2 A1 spans · reopened by us",
+      "operation": "a table is placed and its heading cells are merged",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "table",
+      "input": "0dd7bd57bb96f604c02929e38987f9c978a51fab53088a464325eef7b6dc30be",
+      "saved": "6552023e9b7720f7dde0a7c402876620dc730bd5038d456794a9aed54a605b5d",
+      "at": "Slide 1/Table 2 B1 covered · reopened by us",
+      "operation": "a table is placed and its heading cells are merged",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "table",
+      "input": "0dd7bd57bb96f604c02929e38987f9c978a51fab53088a464325eef7b6dc30be",
+      "saved": "6552023e9b7720f7dde0a7c402876620dc730bd5038d456794a9aed54a605b5d",
+      "at": "Slide 1/Table 2 B3 words · reopened by us",
+      "operation": "a table is placed and its heading cells are merged",
+      "expected": "80",
+      "actual": "80"
+    },
+    {
+      "fixture": "table",
+      "input": "0dd7bd57bb96f604c02929e38987f9c978a51fab53088a464325eef7b6dc30be",
+      "saved": "6552023e9b7720f7dde0a7c402876620dc730bd5038d456794a9aed54a605b5d",
+      "at": "Slide 1/Table 2 x · reopened by us",
+      "operation": "a table is placed and its heading cells are merged",
+      "expected": 60,
+      "actual": 60
+    },
+    {
+      "fixture": "table",
+      "input": "0dd7bd57bb96f604c02929e38987f9c978a51fab53088a464325eef7b6dc30be",
+      "saved": "6552023e9b7720f7dde0a7c402876620dc730bd5038d456794a9aed54a605b5d",
+      "at": "Slide 1/Table 2 wide · reopened by us",
+      "operation": "a table is placed and its heading cells are merged",
+      "expected": 480,
+      "actual": 480
+    }
+  ]
+}

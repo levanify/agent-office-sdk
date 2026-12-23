@@ -1,0 +1,150 @@
+{
+  "id": "FN-OCT2BIN",
+  "build": "8100534df4b54c9e21a477b38188750fe76000dd",
+  "rows": [
+    {
+      "fixture": "radix",
+      "input": "79f9a62eb08efb3b5969ca685d53f82143fa08d328a38303ddea3ca8031cb63c",
+      "saved": "549ed37e5f401f19c425d5056f5dfa4caec2b3ed5083688ecaeea6cf3e9d0615",
+      "at": "C48",
+      "operation": "OCT2BIN(\"0\")",
+      "expected": "0",
+      "actual": "0"
+    },
+    {
+      "fixture": "radix",
+      "input": "79f9a62eb08efb3b5969ca685d53f82143fa08d328a38303ddea3ca8031cb63c",
+      "saved": "549ed37e5f401f19c425d5056f5dfa4caec2b3ed5083688ecaeea6cf3e9d0615",
+      "at": "C49",
+      "operation": "OCT2BIN(\"1\")",
+      "expected": "1",
+      "actual": "1"
+    },
+    {
+      "fixture": "radix",
+      "input": "79f9a62eb08efb3b5969ca685d53f82143fa08d328a38303ddea3ca8031cb63c",
+      "saved": "549ed37e5f401f19c425d5056f5dfa4caec2b3ed5083688ecaeea6cf3e9d0615",
+      "at": "C50",
+      "operation": "OCT2BIN(\"7\")",
+      "expected": "111",
+      "actual": "111"
+    },
+    {
+      "fixture": "radix",
+      "input": "79f9a62eb08efb3b5969ca685d53f82143fa08d328a38303ddea3ca8031cb63c",
+      "saved": "549ed37e5f401f19c425d5056f5dfa4caec2b3ed5083688ecaeea6cf3e9d0615",
+      "at": "C51",
+      "operation": "OCT2BIN(\"11\")",
+      "expected": "1001",
+      "actual": "1001"
+    },
+    {
+      "fixture": "radix",
+      "input": "79f9a62eb08efb3b5969ca685d53f82143fa08d328a38303ddea3ca8031cb63c",
+      "saved": "549ed37e5f401f19c425d5056f5dfa4caec2b3ed5083688ecaeea6cf3e9d0615",
+      "at": "C52",
+      "operation": "OCT2BIN(\"12\")",
+      "expected": "1010",
+      "actual": "1010"
+    },
+    {
+      "fixture": "radix",
+      "input": "79f9a62eb08efb3b5969ca685d53f82143fa08d328a38303ddea3ca8031cb63c",
+      "saved": "549ed37e5f401f19c425d5056f5dfa4caec2b3ed5083688ecaeea6cf3e9d0615",
+      "at": "C53",
+      "operation": "OCT2BIN(\"40\")",
+      "expected": "100000",
+      "actual": "100000"
+    },
+    {
+      "fixture": "radix",
+      "input": "79f9a62eb08efb3b5969ca685d53f82143fa08d328a38303ddea3ca8031cb63c",
+      "saved": "549ed37e5f401f19c425d5056f5dfa4caec2b3ed5083688ecaeea6cf3e9d0615",
+      "at": "C54",
+      "operation": "OCT2BIN(\"77\")",
+      "expected": "111111",
+      "actual": "111111"
+    },
+    {
+      "fixture": "radix",
+      "input": "79f9a62eb08efb3b5969ca685d53f82143fa08d328a38303ddea3ca8031cb63c",
+      "saved": "549ed37e5f401f19c425d5056f5dfa4caec2b3ed5083688ecaeea6cf3e9d0615",
+      "at": "C55",
+      "operation": "OCT2BIN(\"143\")",
+      "expected": "1100011",
+      "actual": "1100011"
+    },
+    {
+      "fixture": "radix",
+      "input": "79f9a62eb08efb3b5969ca685d53f82143fa08d328a38303ddea3ca8031cb63c",
+      "saved": "549ed37e5f401f19c425d5056f5dfa4caec2b3ed5083688ecaeea6cf3e9d0615",
+      "at": "C56",
+      "operation": "OCT2BIN(\"377\")",
+      "expected": "11111111",
+      "actual": "11111111"
+    },
+    {
+      "fixture": "radix",
+      "input": "79f9a62eb08efb3b5969ca685d53f82143fa08d328a38303ddea3ca8031cb63c",
+      "saved": "549ed37e5f401f19c425d5056f5dfa4caec2b3ed5083688ecaeea6cf3e9d0615",
+      "at": "C57",
+      "operation": "OCT2BIN(\"777\")",
+      "expected": "111111111",
+      "actual": "111111111"
+    },
+    {
+      "fixture": "radix",
+      "input": "79f9a62eb08efb3b5969ca685d53f82143fa08d328a38303ddea3ca8031cb63c",
+      "saved": "549ed37e5f401f19c425d5056f5dfa4caec2b3ed5083688ecaeea6cf3e9d0615",
+      "at": "C58",
+      "operation": "OCT2BIN(\"7777777777\")",
+      "expected": "1111111111",
+      "actual": "1111111111"
+    },
+    {
+      "fixture": "radix",
+      "input": "79f9a62eb08efb3b5969ca685d53f82143fa08d328a38303ddea3ca8031cb63c",
+      "saved": "549ed37e5f401f19c425d5056f5dfa4caec2b3ed5083688ecaeea6cf3e9d0615",
+      "at": "C59",
+      "operation": "OCT2BIN(\"7777777776\")",
+      "expected": "1111111110",
+      "actual": "1111111110"
+    },
+    {
+      "fixture": "radix",
+      "input": "79f9a62eb08efb3b5969ca685d53f82143fa08d328a38303ddea3ca8031cb63c",
+      "saved": "549ed37e5f401f19c425d5056f5dfa4caec2b3ed5083688ecaeea6cf3e9d0615",
+      "at": "C60",
+      "operation": "OCT2BIN(\"7777777767\")",
+      "expected": "1111110111",
+      "actual": "1111110111"
+    },
+    {
+      "fixture": "radix",
+      "input": "79f9a62eb08efb3b5969ca685d53f82143fa08d328a38303ddea3ca8031cb63c",
+      "saved": "549ed37e5f401f19c425d5056f5dfa4caec2b3ed5083688ecaeea6cf3e9d0615",
+      "at": "C61",
+      "operation": "OCT2BIN(\"7777777733\")",
+      "expected": "1111011011",
+      "actual": "1111011011"
+    },
+    {
+      "fixture": "radix",
+      "input": "79f9a62eb08efb3b5969ca685d53f82143fa08d328a38303ddea3ca8031cb63c",
+      "saved": "549ed37e5f401f19c425d5056f5dfa4caec2b3ed5083688ecaeea6cf3e9d0615",
+      "at": "C62",
+      "operation": "OCT2BIN(\"7777777000\")",
+      "expected": "1000000000",
+      "actual": "1000000000"
+    },
+    {
+      "fixture": "radix",
+      "input": "79f9a62eb08efb3b5969ca685d53f82143fa08d328a38303ddea3ca8031cb63c",
+      "saved": "549ed37e5f401f19c425d5056f5dfa4caec2b3ed5083688ecaeea6cf3e9d0615",
+      "at": "C63",
+      "operation": "OCT2BIN(\"1\",4)",
+      "expected": "0001",
+      "actual": "0001"
+    }
+  ]
+}

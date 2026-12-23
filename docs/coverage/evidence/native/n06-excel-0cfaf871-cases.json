@@ -1,0 +1,348 @@
+{
+  "id": "N06",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "rows": [
+    {
+      "fixture": "blank-zero-empty",
+      "input": "2f4ef02bbb60a3dfc060db24681b853bcad9d6455e028a8cae175dc3e3b4df8f",
+      "saved": "bdc8fded656bbfc6ef24c27a26198164138d1ac2191dc0c3ea7777ac219ef355",
+      "at": "Sheet1!A1 value · saved by Office",
+      "operation": "blank, zero and empty text: SUM(H1:H4)",
+      "expected": 5,
+      "actual": 5
+    },
+    {
+      "fixture": "blank-zero-empty",
+      "input": "2f4ef02bbb60a3dfc060db24681b853bcad9d6455e028a8cae175dc3e3b4df8f",
+      "saved": "bdc8fded656bbfc6ef24c27a26198164138d1ac2191dc0c3ea7777ac219ef355",
+      "at": "Sheet1!A1 value · reopened by us",
+      "operation": "blank, zero and empty text: SUM(H1:H4)",
+      "expected": 5,
+      "actual": 5
+    },
+    {
+      "fixture": "blank-zero-empty",
+      "input": "2f4ef02bbb60a3dfc060db24681b853bcad9d6455e028a8cae175dc3e3b4df8f",
+      "saved": "bdc8fded656bbfc6ef24c27a26198164138d1ac2191dc0c3ea7777ac219ef355",
+      "at": "Sheet1!A3 value · saved by Office",
+      "operation": "blank, zero and empty text: AVERAGE(H1:H4)",
+      "expected": 2.5,
+      "actual": 2.5
+    },
+    {
+      "fixture": "blank-zero-empty",
+      "input": "2f4ef02bbb60a3dfc060db24681b853bcad9d6455e028a8cae175dc3e3b4df8f",
+      "saved": "bdc8fded656bbfc6ef24c27a26198164138d1ac2191dc0c3ea7777ac219ef355",
+      "at": "Sheet1!A3 value · reopened by us",
+      "operation": "blank, zero and empty text: AVERAGE(H1:H4)",
+      "expected": 2.5,
+      "actual": 2.5
+    },
+    {
+      "fixture": "blank-zero-empty",
+      "input": "2f4ef02bbb60a3dfc060db24681b853bcad9d6455e028a8cae175dc3e3b4df8f",
+      "saved": "bdc8fded656bbfc6ef24c27a26198164138d1ac2191dc0c3ea7777ac219ef355",
+      "at": "Sheet1!A5 value · saved by Office",
+      "operation": "blank, zero and empty text: COUNT(H1:H4)",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "blank-zero-empty",
+      "input": "2f4ef02bbb60a3dfc060db24681b853bcad9d6455e028a8cae175dc3e3b4df8f",
+      "saved": "bdc8fded656bbfc6ef24c27a26198164138d1ac2191dc0c3ea7777ac219ef355",
+      "at": "Sheet1!A5 value · reopened by us",
+      "operation": "blank, zero and empty text: COUNT(H1:H4)",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "blank-zero-empty",
+      "input": "2f4ef02bbb60a3dfc060db24681b853bcad9d6455e028a8cae175dc3e3b4df8f",
+      "saved": "bdc8fded656bbfc6ef24c27a26198164138d1ac2191dc0c3ea7777ac219ef355",
+      "at": "Sheet1!A7 value · saved by Office",
+      "operation": "blank, zero and empty text: COUNTA(H1:H4)",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "blank-zero-empty",
+      "input": "2f4ef02bbb60a3dfc060db24681b853bcad9d6455e028a8cae175dc3e3b4df8f",
+      "saved": "bdc8fded656bbfc6ef24c27a26198164138d1ac2191dc0c3ea7777ac219ef355",
+      "at": "Sheet1!A7 value · reopened by us",
+      "operation": "blank, zero and empty text: COUNTA(H1:H4)",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "blank-zero-empty",
+      "input": "2f4ef02bbb60a3dfc060db24681b853bcad9d6455e028a8cae175dc3e3b4df8f",
+      "saved": "bdc8fded656bbfc6ef24c27a26198164138d1ac2191dc0c3ea7777ac219ef355",
+      "at": "Sheet1!A9 value · saved by Office",
+      "operation": "blank, zero and empty text: COUNTBLANK(H1:H4)",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "blank-zero-empty",
+      "input": "2f4ef02bbb60a3dfc060db24681b853bcad9d6455e028a8cae175dc3e3b4df8f",
+      "saved": "bdc8fded656bbfc6ef24c27a26198164138d1ac2191dc0c3ea7777ac219ef355",
+      "at": "Sheet1!A9 value · reopened by us",
+      "operation": "blank, zero and empty text: COUNTBLANK(H1:H4)",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "blank-zero-empty",
+      "input": "2f4ef02bbb60a3dfc060db24681b853bcad9d6455e028a8cae175dc3e3b4df8f",
+      "saved": "bdc8fded656bbfc6ef24c27a26198164138d1ac2191dc0c3ea7777ac219ef355",
+      "at": "Sheet1!A11 value · saved by Office",
+      "operation": "blank, zero and empty text: H1=0",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "blank-zero-empty",
+      "input": "2f4ef02bbb60a3dfc060db24681b853bcad9d6455e028a8cae175dc3e3b4df8f",
+      "saved": "bdc8fded656bbfc6ef24c27a26198164138d1ac2191dc0c3ea7777ac219ef355",
+      "at": "Sheet1!A11 value · reopened by us",
+      "operation": "blank, zero and empty text: H1=0",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "blank-zero-empty",
+      "input": "2f4ef02bbb60a3dfc060db24681b853bcad9d6455e028a8cae175dc3e3b4df8f",
+      "saved": "bdc8fded656bbfc6ef24c27a26198164138d1ac2191dc0c3ea7777ac219ef355",
+      "at": "Sheet1!A13 value · saved by Office",
+      "operation": "blank, zero and empty text: H1=\"\"",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "blank-zero-empty",
+      "input": "2f4ef02bbb60a3dfc060db24681b853bcad9d6455e028a8cae175dc3e3b4df8f",
+      "saved": "bdc8fded656bbfc6ef24c27a26198164138d1ac2191dc0c3ea7777ac219ef355",
+      "at": "Sheet1!A13 value · reopened by us",
+      "operation": "blank, zero and empty text: H1=\"\"",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "blank-zero-empty",
+      "input": "2f4ef02bbb60a3dfc060db24681b853bcad9d6455e028a8cae175dc3e3b4df8f",
+      "saved": "bdc8fded656bbfc6ef24c27a26198164138d1ac2191dc0c3ea7777ac219ef355",
+      "at": "Sheet1!A15 value · saved by Office",
+      "operation": "blank, zero and empty text: H3=0",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "blank-zero-empty",
+      "input": "2f4ef02bbb60a3dfc060db24681b853bcad9d6455e028a8cae175dc3e3b4df8f",
+      "saved": "bdc8fded656bbfc6ef24c27a26198164138d1ac2191dc0c3ea7777ac219ef355",
+      "at": "Sheet1!A15 value · reopened by us",
+      "operation": "blank, zero and empty text: H3=0",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "blank-zero-empty",
+      "input": "2f4ef02bbb60a3dfc060db24681b853bcad9d6455e028a8cae175dc3e3b4df8f",
+      "saved": "bdc8fded656bbfc6ef24c27a26198164138d1ac2191dc0c3ea7777ac219ef355",
+      "at": "Sheet1!A17 value · saved by Office",
+      "operation": "blank, zero and empty text: H3=\"\"",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "blank-zero-empty",
+      "input": "2f4ef02bbb60a3dfc060db24681b853bcad9d6455e028a8cae175dc3e3b4df8f",
+      "saved": "bdc8fded656bbfc6ef24c27a26198164138d1ac2191dc0c3ea7777ac219ef355",
+      "at": "Sheet1!A17 value · reopened by us",
+      "operation": "blank, zero and empty text: H3=\"\"",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "blank-zero-empty",
+      "input": "2f4ef02bbb60a3dfc060db24681b853bcad9d6455e028a8cae175dc3e3b4df8f",
+      "saved": "bdc8fded656bbfc6ef24c27a26198164138d1ac2191dc0c3ea7777ac219ef355",
+      "at": "Sheet1!A19 value · saved by Office",
+      "operation": "blank, zero and empty text: H1&\"x\"",
+      "expected": "x",
+      "actual": "x"
+    },
+    {
+      "fixture": "blank-zero-empty",
+      "input": "2f4ef02bbb60a3dfc060db24681b853bcad9d6455e028a8cae175dc3e3b4df8f",
+      "saved": "bdc8fded656bbfc6ef24c27a26198164138d1ac2191dc0c3ea7777ac219ef355",
+      "at": "Sheet1!A19 value · reopened by us",
+      "operation": "blank, zero and empty text: H1&\"x\"",
+      "expected": "x",
+      "actual": "x"
+    },
+    {
+      "fixture": "blank-zero-empty",
+      "input": "2f4ef02bbb60a3dfc060db24681b853bcad9d6455e028a8cae175dc3e3b4df8f",
+      "saved": "bdc8fded656bbfc6ef24c27a26198164138d1ac2191dc0c3ea7777ac219ef355",
+      "at": "Sheet1!A21 value · saved by Office",
+      "operation": "blank, zero and empty text: IF(H1,1,2)",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "blank-zero-empty",
+      "input": "2f4ef02bbb60a3dfc060db24681b853bcad9d6455e028a8cae175dc3e3b4df8f",
+      "saved": "bdc8fded656bbfc6ef24c27a26198164138d1ac2191dc0c3ea7777ac219ef355",
+      "at": "Sheet1!A21 value · reopened by us",
+      "operation": "blank, zero and empty text: IF(H1,1,2)",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "blank-zero-empty",
+      "input": "2f4ef02bbb60a3dfc060db24681b853bcad9d6455e028a8cae175dc3e3b4df8f",
+      "saved": "bdc8fded656bbfc6ef24c27a26198164138d1ac2191dc0c3ea7777ac219ef355",
+      "at": "Sheet1!A23 value · saved by Office",
+      "operation": "blank, zero and empty text: ISBLANK(H3)",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "blank-zero-empty",
+      "input": "2f4ef02bbb60a3dfc060db24681b853bcad9d6455e028a8cae175dc3e3b4df8f",
+      "saved": "bdc8fded656bbfc6ef24c27a26198164138d1ac2191dc0c3ea7777ac219ef355",
+      "at": "Sheet1!A23 value · reopened by us",
+      "operation": "blank, zero and empty text: ISBLANK(H3)",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "blank-zero-empty",
+      "input": "2f4ef02bbb60a3dfc060db24681b853bcad9d6455e028a8cae175dc3e3b4df8f",
+      "saved": "bdc8fded656bbfc6ef24c27a26198164138d1ac2191dc0c3ea7777ac219ef355",
+      "at": "Sheet1!A25 value · saved by Office",
+      "operation": "blank, zero and empty text: ISBLANK(H1)",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "blank-zero-empty",
+      "input": "2f4ef02bbb60a3dfc060db24681b853bcad9d6455e028a8cae175dc3e3b4df8f",
+      "saved": "bdc8fded656bbfc6ef24c27a26198164138d1ac2191dc0c3ea7777ac219ef355",
+      "at": "Sheet1!A25 value · reopened by us",
+      "operation": "blank, zero and empty text: ISBLANK(H1)",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "blank-zero-empty",
+      "input": "2f4ef02bbb60a3dfc060db24681b853bcad9d6455e028a8cae175dc3e3b4df8f",
+      "saved": "bdc8fded656bbfc6ef24c27a26198164138d1ac2191dc0c3ea7777ac219ef355",
+      "at": "Sheet1!A27 value · saved by Office",
+      "operation": "blank, zero and empty text: H1+1",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "blank-zero-empty",
+      "input": "2f4ef02bbb60a3dfc060db24681b853bcad9d6455e028a8cae175dc3e3b4df8f",
+      "saved": "bdc8fded656bbfc6ef24c27a26198164138d1ac2191dc0c3ea7777ac219ef355",
+      "at": "Sheet1!A27 value · reopened by us",
+      "operation": "blank, zero and empty text: H1+1",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "blank-zero-empty",
+      "input": "2f4ef02bbb60a3dfc060db24681b853bcad9d6455e028a8cae175dc3e3b4df8f",
+      "saved": "bdc8fded656bbfc6ef24c27a26198164138d1ac2191dc0c3ea7777ac219ef355",
+      "at": "Sheet1!A29 value · saved by Office",
+      "operation": "blank, zero and empty text: H3+1",
+      "expected": "#VALUE!",
+      "actual": "#VALUE!"
+    },
+    {
+      "fixture": "blank-zero-empty",
+      "input": "2f4ef02bbb60a3dfc060db24681b853bcad9d6455e028a8cae175dc3e3b4df8f",
+      "saved": "bdc8fded656bbfc6ef24c27a26198164138d1ac2191dc0c3ea7777ac219ef355",
+      "at": "Sheet1!A29 value · reopened by us",
+      "operation": "blank, zero and empty text: H3+1",
+      "expected": "#VALUE!",
+      "actual": "#VALUE!"
+    },
+    {
+      "fixture": "blank-zero-empty",
+      "input": "2f4ef02bbb60a3dfc060db24681b853bcad9d6455e028a8cae175dc3e3b4df8f",
+      "saved": "bdc8fded656bbfc6ef24c27a26198164138d1ac2191dc0c3ea7777ac219ef355",
+      "at": "Sheet1!A31 value · saved by Office",
+      "operation": "blank, zero and empty text: MAX(H1)",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "fixture": "blank-zero-empty",
+      "input": "2f4ef02bbb60a3dfc060db24681b853bcad9d6455e028a8cae175dc3e3b4df8f",
+      "saved": "bdc8fded656bbfc6ef24c27a26198164138d1ac2191dc0c3ea7777ac219ef355",
+      "at": "Sheet1!A31 value · reopened by us",
+      "operation": "blank, zero and empty text: MAX(H1)",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "fixture": "blank-zero-empty",
+      "input": "2f4ef02bbb60a3dfc060db24681b853bcad9d6455e028a8cae175dc3e3b4df8f",
+      "saved": "bdc8fded656bbfc6ef24c27a26198164138d1ac2191dc0c3ea7777ac219ef355",
+      "at": "Sheet1!A33 value · saved by Office",
+      "operation": "blank, zero and empty text: N(H3)",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "fixture": "blank-zero-empty",
+      "input": "2f4ef02bbb60a3dfc060db24681b853bcad9d6455e028a8cae175dc3e3b4df8f",
+      "saved": "bdc8fded656bbfc6ef24c27a26198164138d1ac2191dc0c3ea7777ac219ef355",
+      "at": "Sheet1!A33 value · reopened by us",
+      "operation": "blank, zero and empty text: N(H3)",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "fixture": "blank-zero-empty",
+      "input": "2f4ef02bbb60a3dfc060db24681b853bcad9d6455e028a8cae175dc3e3b4df8f",
+      "saved": "bdc8fded656bbfc6ef24c27a26198164138d1ac2191dc0c3ea7777ac219ef355",
+      "at": "Sheet1!A35 value · saved by Office",
+      "operation": "blank, zero and empty text: PRODUCT(H1:H1,4)",
+      "expected": 4,
+      "actual": 4
+    },
+    {
+      "fixture": "blank-zero-empty",
+      "input": "2f4ef02bbb60a3dfc060db24681b853bcad9d6455e028a8cae175dc3e3b4df8f",
+      "saved": "bdc8fded656bbfc6ef24c27a26198164138d1ac2191dc0c3ea7777ac219ef355",
+      "at": "Sheet1!A35 value · reopened by us",
+      "operation": "blank, zero and empty text: PRODUCT(H1:H1,4)",
+      "expected": 4,
+      "actual": 4
+    },
+    {
+      "fixture": "blank-zero-empty",
+      "input": "2f4ef02bbb60a3dfc060db24681b853bcad9d6455e028a8cae175dc3e3b4df8f",
+      "saved": "bdc8fded656bbfc6ef24c27a26198164138d1ac2191dc0c3ea7777ac219ef355",
+      "at": "Sheet1!A37 value · saved by Office",
+      "operation": "blank, zero and empty text: MIN(H1:H4)",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "fixture": "blank-zero-empty",
+      "input": "2f4ef02bbb60a3dfc060db24681b853bcad9d6455e028a8cae175dc3e3b4df8f",
+      "saved": "bdc8fded656bbfc6ef24c27a26198164138d1ac2191dc0c3ea7777ac219ef355",
+      "at": "Sheet1!A37 value · reopened by us",
+      "operation": "blank, zero and empty text: MIN(H1:H4)",
+      "expected": 0,
+      "actual": 0
+    }
+  ]
+}

@@ -1,0 +1,1179 @@
+{
+ "id": "SH-16",
+ "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+ "run": "Bun test run of conditional-clients.test.ts",
+ "fixture": "The files that these cases create: packages/checks/src/server/conditional-clients.test.ts",
+ "kind": "integration",
+ "rows": [
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T13 compares the order and effects of conditional formats through the installed client [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "sdk",
+   "operation": "discover ordered and individual rules",
+   "expected": [
+    "spreadsheet.setConditionalFormats",
+    "edit",
+    1,
+    "editor",
+    "allowed",
+    [],
+    [
+     "range",
+     "rules",
+     "keepOthers",
+     "only",
+     "place"
+    ]
+   ],
+   "actual": [
+    "spreadsheet.setConditionalFormats",
+    "edit",
+    1,
+    "editor",
+    "allowed",
+    [],
+    [
+     "range",
+     "rules",
+     "keepOthers",
+     "only",
+     "place"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T16 compares conditional formatting, growth, rollback and indicators over HTTP and MCP [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "http",
+   "operation": "discover ordered and individual rules",
+   "expected": [
+    "spreadsheet.setConditionalFormats",
+    "edit",
+    1,
+    "editor",
+    "allowed",
+    [],
+    [
+     "range",
+     "rules",
+     "keepOthers",
+     "only",
+     "place"
+    ]
+   ],
+   "actual": [
+    "spreadsheet.setConditionalFormats",
+    "edit",
+    1,
+    "editor",
+    "allowed",
+    [],
+    [
+     "range",
+     "rules",
+     "keepOthers",
+     "only",
+     "place"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T16 compares conditional formatting, growth, rollback and indicators over HTTP and MCP [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "mcp",
+   "operation": "discover ordered and individual rules",
+   "expected": [
+    "spreadsheet.setConditionalFormats",
+    "edit",
+    1,
+    "editor",
+    "allowed",
+    [],
+    [
+     "range",
+     "rules",
+     "keepOthers",
+     "only",
+     "place"
+    ]
+   ],
+   "actual": [
+    "spreadsheet.setConditionalFormats",
+    "edit",
+    1,
+    "editor",
+    "allowed",
+    [],
+    [
+     "range",
+     "rules",
+     "keepOthers",
+     "only",
+     "place"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T13 compares the order and effects of conditional formats through the installed client [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "sdk",
+   "operation": "discover both format addresses",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T16 compares conditional formatting, growth, rollback and indicators over HTTP and MCP [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "http",
+   "operation": "discover both format addresses",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T16 compares conditional formatting, growth, rollback and indicators over HTTP and MCP [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "mcp",
+   "operation": "discover both format addresses",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T13 compares the order and effects of conditional formats through the installed client [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "sdk",
+   "operation": "acknowledge once on retry",
+   "expected": [
+    2,
+    3,
+    3,
+    true
+   ],
+   "actual": [
+    2,
+    3,
+    3,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T16 compares conditional formatting, growth, rollback and indicators over HTTP and MCP [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "http",
+   "operation": "acknowledge once on retry",
+   "expected": [
+    2,
+    3,
+    3,
+    true
+   ],
+   "actual": [
+    2,
+    3,
+    3,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T16 compares conditional formatting, growth, rollback and indicators over HTTP and MCP [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "mcp",
+   "operation": "acknowledge once on retry",
+   "expected": [
+    2,
+    3,
+    3,
+    true
+   ],
+   "actual": [
+    2,
+    3,
+    3,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T13 compares the order and effects of conditional formats through the installed client [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "sdk",
+   "operation": "restart restores rule order",
+   "expected": [
+    "cellIs",
+    "expression",
+    "colorScale",
+    "iconSet",
+    "dataBar"
+   ],
+   "actual": [
+    "cellIs",
+    "expression",
+    "colorScale",
+    "iconSet",
+    "dataBar"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T16 compares conditional formatting, growth, rollback and indicators over HTTP and MCP [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "http",
+   "operation": "restart restores rule order",
+   "expected": [
+    "cellIs",
+    "expression",
+    "colorScale",
+    "iconSet",
+    "dataBar"
+   ],
+   "actual": [
+    "cellIs",
+    "expression",
+    "colorScale",
+    "iconSet",
+    "dataBar"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T16 compares conditional formatting, growth, rollback and indicators over HTTP and MCP [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "mcp",
+   "operation": "restart restores rule order",
+   "expected": [
+    "cellIs",
+    "expression",
+    "colorScale",
+    "iconSet",
+    "dataBar"
+   ],
+   "actual": [
+    "cellIs",
+    "expression",
+    "colorScale",
+    "iconSet",
+    "dataBar"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T13 compares the order and effects of conditional formats through the installed client [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "sdk",
+   "operation": "read relative formula",
+   "expected": [
+    "B2>$A2"
+   ],
+   "actual": [
+    "B2>$A2"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T16 compares conditional formatting, growth, rollback and indicators over HTTP and MCP [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "http",
+   "operation": "read relative formula",
+   "expected": [
+    "B2>$A2"
+   ],
+   "actual": [
+    "B2>$A2"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T16 compares conditional formatting, growth, rollback and indicators over HTTP and MCP [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "mcp",
+   "operation": "read relative formula",
+   "expected": [
+    "B2>$A2"
+   ],
+   "actual": [
+    "B2>$A2"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T13 compares the order and effects of conditional formats through the installed client [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "sdk",
+   "operation": "stop excludes later formulas",
+   "expected": [
+    "#7722AA",
+    false,
+    true
+   ],
+   "actual": [
+    "#7722AA",
+    false,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T16 compares conditional formatting, growth, rollback and indicators over HTTP and MCP [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "http",
+   "operation": "stop excludes later formulas",
+   "expected": [
+    "#7722AA",
+    false,
+    true
+   ],
+   "actual": [
+    "#7722AA",
+    false,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T16 compares conditional formatting, growth, rollback and indicators over HTTP and MCP [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "mcp",
+   "operation": "stop excludes later formulas",
+   "expected": [
+    "#7722AA",
+    false,
+    true
+   ],
+   "actual": [
+    "#7722AA",
+    false,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T13 compares the order and effects of conditional formats through the installed client [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "sdk",
+   "operation": "negative bar crosses no axis",
+   "expected": [
+    0,
+    0.25,
+    0.25,
+    true
+   ],
+   "actual": [
+    0,
+    0.25,
+    0.25,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T16 compares conditional formatting, growth, rollback and indicators over HTTP and MCP [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "http",
+   "operation": "negative bar crosses no axis",
+   "expected": [
+    0,
+    0.25,
+    0.25,
+    true
+   ],
+   "actual": [
+    0,
+    0.25,
+    0.25,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T16 compares conditional formatting, growth, rollback and indicators over HTTP and MCP [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "mcp",
+   "operation": "negative bar crosses no axis",
+   "expected": [
+    0,
+    0.25,
+    0.25,
+    true
+   ],
+   "actual": [
+    0,
+    0.25,
+    0.25,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T13 compares the order and effects of conditional formats through the installed client [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "sdk",
+   "operation": "icon threshold ties",
+   "expected": [
+    "#D65532",
+    "#EDB845",
+    "#68A490"
+   ],
+   "actual": [
+    "#D65532",
+    "#EDB845",
+    "#68A490"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T16 compares conditional formatting, growth, rollback and indicators over HTTP and MCP [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "http",
+   "operation": "icon threshold ties",
+   "expected": [
+    "#D65532",
+    "#EDB845",
+    "#68A490"
+   ],
+   "actual": [
+    "#D65532",
+    "#EDB845",
+    "#68A490"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T16 compares conditional formatting, growth, rollback and indicators over HTTP and MCP [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "mcp",
+   "operation": "icon threshold ties",
+   "expected": [
+    "#D65532",
+    "#EDB845",
+    "#68A490"
+   ],
+   "actual": [
+    "#D65532",
+    "#EDB845",
+    "#68A490"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T13 compares the order and effects of conditional formats through the installed client [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "sdk",
+   "operation": "gradient ends",
+   "expected": [
+    "#221133",
+    "#1199CC"
+   ],
+   "actual": [
+    "#221133",
+    "#1199CC"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T16 compares conditional formatting, growth, rollback and indicators over HTTP and MCP [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "http",
+   "operation": "gradient ends",
+   "expected": [
+    "#221133",
+    "#1199CC"
+   ],
+   "actual": [
+    "#221133",
+    "#1199CC"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T16 compares conditional formatting, growth, rollback and indicators over HTTP and MCP [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "mcp",
+   "operation": "gradient ends",
+   "expected": [
+    "#221133",
+    "#1199CC"
+   ],
+   "actual": [
+    "#221133",
+    "#1199CC"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T13 compares the order and effects of conditional formats through the installed client [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "sdk",
+   "operation": "continue in rule order",
+   "expected": [
+    2,
+    2,
+    true
+   ],
+   "actual": [
+    2,
+    2,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T16 compares conditional formatting, growth, rollback and indicators over HTTP and MCP [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "http",
+   "operation": "continue in rule order",
+   "expected": [
+    2,
+    2,
+    true
+   ],
+   "actual": [
+    2,
+    2,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T16 compares conditional formatting, growth, rollback and indicators over HTTP and MCP [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "mcp",
+   "operation": "continue in rule order",
+   "expected": [
+    2,
+    2,
+    true
+   ],
+   "actual": [
+    2,
+    2,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T13 compares the order and effects of conditional formats through the installed client [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "sdk",
+   "operation": "viewer sees effective fill",
+   "expected": "#7722AA",
+   "actual": "#7722AA"
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T16 compares conditional formatting, growth, rollback and indicators over HTTP and MCP [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "http",
+   "operation": "viewer sees effective fill",
+   "expected": "#7722AA",
+   "actual": "#7722AA"
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T16 compares conditional formatting, growth, rollback and indicators over HTTP and MCP [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "mcp",
+   "operation": "viewer sees effective fill",
+   "expected": "#7722AA",
+   "actual": "#7722AA"
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T13 compares the order and effects of conditional formats through the installed client [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "sdk",
+   "operation": "viewer write permission",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T16 compares conditional formatting, growth, rollback and indicators over HTTP and MCP [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "http",
+   "operation": "viewer write permission",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T16 compares conditional formatting, growth, rollback and indicators over HTTP and MCP [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "mcp",
+   "operation": "viewer write permission",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T13 compares the order and effects of conditional formats through the installed client [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "sdk",
+   "operation": "viewer clear",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T16 compares conditional formatting, growth, rollback and indicators over HTTP and MCP [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "http",
+   "operation": "viewer clear",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T16 compares conditional formatting, growth, rollback and indicators over HTTP and MCP [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "mcp",
+   "operation": "viewer clear",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T13 compares the order and effects of conditional formats through the installed client [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "sdk",
+   "operation": "commenter sees effective fill",
+   "expected": "#7722AA",
+   "actual": "#7722AA"
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T16 compares conditional formatting, growth, rollback and indicators over HTTP and MCP [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "http",
+   "operation": "commenter sees effective fill",
+   "expected": "#7722AA",
+   "actual": "#7722AA"
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T16 compares conditional formatting, growth, rollback and indicators over HTTP and MCP [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "mcp",
+   "operation": "commenter sees effective fill",
+   "expected": "#7722AA",
+   "actual": "#7722AA"
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T13 compares the order and effects of conditional formats through the installed client [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "sdk",
+   "operation": "commenter write permission",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T16 compares conditional formatting, growth, rollback and indicators over HTTP and MCP [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "http",
+   "operation": "commenter write permission",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T16 compares conditional formatting, growth, rollback and indicators over HTTP and MCP [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "mcp",
+   "operation": "commenter write permission",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T13 compares the order and effects of conditional formats through the installed client [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "sdk",
+   "operation": "commenter clear",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T16 compares conditional formatting, growth, rollback and indicators over HTTP and MCP [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "http",
+   "operation": "commenter clear",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T16 compares conditional formatting, growth, rollback and indicators over HTTP and MCP [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "mcp",
+   "operation": "commenter clear",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T13 compares the order and effects of conditional formats through the installed client [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "sdk",
+   "operation": "other organization rules",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T16 compares conditional formatting, growth, rollback and indicators over HTTP and MCP [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "http",
+   "operation": "other organization rules",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T16 compares conditional formatting, growth, rollback and indicators over HTTP and MCP [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "mcp",
+   "operation": "other organization rules",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T13 compares the order and effects of conditional formats through the installed client [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "sdk",
+   "operation": "other organization discovery",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T16 compares conditional formatting, growth, rollback and indicators over HTTP and MCP [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "http",
+   "operation": "other organization discovery",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T16 compares conditional formatting, growth, rollback and indicators over HTTP and MCP [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "mcp",
+   "operation": "other organization discovery",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T13 compares the order and effects of conditional formats through the installed client [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "sdk",
+   "operation": "invalid address",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T16 compares conditional formatting, growth, rollback and indicators over HTTP and MCP [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "http",
+   "operation": "invalid address",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T16 compares conditional formatting, growth, rollback and indicators over HTTP and MCP [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "mcp",
+   "operation": "invalid address",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T13 compares the order and effects of conditional formats through the installed client [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "sdk",
+   "operation": "malformed edit",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T16 compares conditional formatting, growth, rollback and indicators over HTTP and MCP [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "http",
+   "operation": "malformed edit",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T16 compares conditional formatting, growth, rollback and indicators over HTTP and MCP [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "mcp",
+   "operation": "malformed edit",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T13 compares the order and effects of conditional formats through the installed client [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "sdk",
+   "operation": "batch rollback",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T16 compares conditional formatting, growth, rollback and indicators over HTTP and MCP [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "http",
+   "operation": "batch rollback",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T16 compares conditional formatting, growth, rollback and indicators over HTTP and MCP [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "mcp",
+   "operation": "batch rollback",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T13 compares the order and effects of conditional formats through the installed client [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "sdk",
+   "operation": "failed batch preserves identities",
+   "expected": [
+    "#7722AA",
+    false,
+    true
+   ],
+   "actual": [
+    "#7722AA",
+    false,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T16 compares conditional formatting, growth, rollback and indicators over HTTP and MCP [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "http",
+   "operation": "failed batch preserves identities",
+   "expected": [
+    "#7722AA",
+    false,
+    true
+   ],
+   "actual": [
+    "#7722AA",
+    false,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T16 compares conditional formatting, growth, rollback and indicators over HTTP and MCP [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "mcp",
+   "operation": "failed batch preserves identities",
+   "expected": [
+    "#7722AA",
+    false,
+    true
+   ],
+   "actual": [
+    "#7722AA",
+    false,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T13 compares the order and effects of conditional formats through the installed client [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "sdk",
+   "operation": "stale exact clear",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T16 compares conditional formatting, growth, rollback and indicators over HTTP and MCP [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "http",
+   "operation": "stale exact clear",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T16 compares conditional formatting, growth, rollback and indicators over HTTP and MCP [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "mcp",
+   "operation": "stale exact clear",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T13 compares the order and effects of conditional formats through the installed client [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "sdk",
+   "operation": "reorder changes relative style",
+   "expected": [
+    "#11AA44",
+    true,
+    true
+   ],
+   "actual": [
+    "#11AA44",
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T16 compares conditional formatting, growth, rollback and indicators over HTTP and MCP [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "http",
+   "operation": "reorder changes relative style",
+   "expected": [
+    "#11AA44",
+    true,
+    true
+   ],
+   "actual": [
+    "#11AA44",
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T16 compares conditional formatting, growth, rollback and indicators over HTTP and MCP [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "mcp",
+   "operation": "reorder changes relative style",
+   "expected": [
+    "#11AA44",
+    true,
+    true
+   ],
+   "actual": [
+    "#11AA44",
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T13 compares the order and effects of conditional formats through the installed client [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "sdk",
+   "operation": "undo order",
+   "expected": [
+    "#7722AA",
+    false,
+    true
+   ],
+   "actual": [
+    "#7722AA",
+    false,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T16 compares conditional formatting, growth, rollback and indicators over HTTP and MCP [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "http",
+   "operation": "undo order",
+   "expected": [
+    "#7722AA",
+    false,
+    true
+   ],
+   "actual": [
+    "#7722AA",
+    false,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T16 compares conditional formatting, growth, rollback and indicators over HTTP and MCP [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "mcp",
+   "operation": "undo order",
+   "expected": [
+    "#7722AA",
+    false,
+    true
+   ],
+   "actual": [
+    "#7722AA",
+    false,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T13 compares the order and effects of conditional formats through the installed client [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "sdk",
+   "operation": "redo order",
+   "expected": [
+    "#11AA44",
+    true,
+    true
+   ],
+   "actual": [
+    "#11AA44",
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T16 compares conditional formatting, growth, rollback and indicators over HTTP and MCP [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "http",
+   "operation": "redo order",
+   "expected": [
+    "#11AA44",
+    true,
+    true
+   ],
+   "actual": [
+    "#11AA44",
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T16 compares conditional formatting, growth, rollback and indicators over HTTP and MCP [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "mcp",
+   "operation": "redo order",
+   "expected": [
+    "#11AA44",
+    true,
+    true
+   ],
+   "actual": [
+    "#11AA44",
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T13 compares the order and effects of conditional formats through the installed client [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "sdk",
+   "operation": "extend complete body rows",
+   "expected": [
+    "Sheet1!B2:B5",
+    "#11AA44",
+    true
+   ],
+   "actual": [
+    "Sheet1!B2:B5",
+    "#11AA44",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T16 compares conditional formatting, growth, rollback and indicators over HTTP and MCP [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "http",
+   "operation": "extend complete body rows",
+   "expected": [
+    "Sheet1!B2:B5",
+    "#11AA44",
+    true
+   ],
+   "actual": [
+    "Sheet1!B2:B5",
+    "#11AA44",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T16 compares conditional formatting, growth, rollback and indicators over HTTP and MCP [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "mcp",
+   "operation": "extend complete body rows",
+   "expected": [
+    "Sheet1!B2:B5",
+    "#11AA44",
+    true
+   ],
+   "actual": [
+    "Sheet1!B2:B5",
+    "#11AA44",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T13 compares the order and effects of conditional formats through the installed client [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "sdk",
+   "operation": "indirect reference refresh",
+   "expected": "#7722AA",
+   "actual": "#7722AA"
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T16 compares conditional formatting, growth, rollback and indicators over HTTP and MCP [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "http",
+   "operation": "indirect reference refresh",
+   "expected": "#7722AA",
+   "actual": "#7722AA"
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T16 compares conditional formatting, growth, rollback and indicators over HTTP and MCP [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "mcp",
+   "operation": "indirect reference refresh",
+   "expected": "#7722AA",
+   "actual": "#7722AA"
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T13 compares the order and effects of conditional formats through the installed client [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "sdk",
+   "operation": "unlocked content is not permission to change rules",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T16 compares conditional formatting, growth, rollback and indicators over HTTP and MCP [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "http",
+   "operation": "unlocked content is not permission to change rules",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T16 compares conditional formatting, growth, rollback and indicators over HTTP and MCP [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "mcp",
+   "operation": "unlocked content is not permission to change rules",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T13 compares the order and effects of conditional formats through the installed client [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "sdk",
+   "operation": "protected format persists",
+   "expected": [
+    "#11AA44",
+    true,
+    true
+   ],
+   "actual": [
+    "#11AA44",
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T16 compares conditional formatting, growth, rollback and indicators over HTTP and MCP [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "http",
+   "operation": "protected format persists",
+   "expected": [
+    "#11AA44",
+    true,
+    true
+   ],
+   "actual": [
+    "#11AA44",
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T16 compares conditional formatting, growth, rollback and indicators over HTTP and MCP [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "mcp",
+   "operation": "protected format persists",
+   "expected": [
+    "#11AA44",
+    true,
+    true
+   ],
+   "actual": [
+    "#11AA44",
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T13 compares the order and effects of conditional formats through the installed client [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "sdk",
+   "operation": "peer cell survives undo and growth",
+   "expected": 19,
+   "actual": 19
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T16 compares conditional formatting, growth, rollback and indicators over HTTP and MCP [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "http",
+   "operation": "peer cell survives undo and growth",
+   "expected": 19,
+   "actual": 19
+  },
+  {
+   "file": "packages/checks/src/server/conditional-clients.test.ts",
+   "title": "S14 T16 compares conditional formatting, growth, rollback and indicators over HTTP and MCP [cap:SH-16] [cap:SH-17] [cap:SH-18] [cap:CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS]",
+   "surface": "mcp",
+   "operation": "peer cell survives undo and growth",
+   "expected": 19,
+   "actual": 19
+  }
+ ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "CMD-PDF-SET-BOOKMARKS",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of pdf-bookmarks.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/pdf-bookmarks.test.ts",
+  "scope": "26 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "78 matched",
+  "actual": "78 matched",
+  "path": "docs/coverage/evidence/cmd-pdf-set-bookmarks-0cfaf871-integration-results.json",
+  "digest": "c4f403212d2967d02b54ce6b5f95fcf398caf4e3ed96d4f018f0de3f9a1a3e6d"
+}

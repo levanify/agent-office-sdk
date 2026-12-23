@@ -1,0 +1,177 @@
+{
+  "id": "SH-75",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "rows": [
+    {
+      "fixture": "harbour-as-xls",
+      "input": "3c14a443a533ebe525fc00219d79adad6f2da59f4674022159f3c52f7cec1f69",
+      "saved": "bc81bd9dd173e787fa3575198ef67a3ce1669c32f6f4b855b7754363bc2c0e11",
+      "at": "Sheet1!D2 formula in file · saved by Office",
+      "operation": "a workbook is given out as XLS, and the lookup formula leaves as its text. Losses, warnings and styles are not compared",
+      "expected": "=B2*C2",
+      "actual": "=B2*C2"
+    },
+    {
+      "fixture": "harbour-as-xls",
+      "input": "3c14a443a533ebe525fc00219d79adad6f2da59f4674022159f3c52f7cec1f69",
+      "saved": "bc81bd9dd173e787fa3575198ef67a3ce1669c32f6f4b855b7754363bc2c0e11",
+      "at": "Totals!B1 formula in file · saved by Office",
+      "operation": "a workbook is given out as XLS, and the lookup formula leaves as its text. Losses, warnings and styles are not compared",
+      "expected": "=SUM(Sheet1!B2:B4)",
+      "actual": "=SUM(Sheet1!B2:B4)"
+    },
+    {
+      "fixture": "harbour-as-xls",
+      "input": "3c14a443a533ebe525fc00219d79adad6f2da59f4674022159f3c52f7cec1f69",
+      "saved": "bc81bd9dd173e787fa3575198ef67a3ce1669c32f6f4b855b7754363bc2c0e11",
+      "at": "Totals!B5 formula in file · saved by Office",
+      "operation": "a workbook is given out as XLS, and the lookup formula leaves as its text. Losses, warnings and styles are not compared",
+      "expected": "(not there)",
+      "actual": "(not there)"
+    },
+    {
+      "fixture": "harbour-as-xls",
+      "input": "3c14a443a533ebe525fc00219d79adad6f2da59f4674022159f3c52f7cec1f69",
+      "saved": "bc81bd9dd173e787fa3575198ef67a3ce1669c32f6f4b855b7754363bc2c0e11",
+      "at": "Totals!B5 value · saved by Office",
+      "operation": "a workbook is given out as XLS, and the lookup formula leaves as its text. Losses, warnings and styles are not compared",
+      "expected": "South",
+      "actual": "South"
+    },
+    {
+      "fixture": "harbour-as-xls",
+      "input": "3c14a443a533ebe525fc00219d79adad6f2da59f4674022159f3c52f7cec1f69",
+      "saved": "bc81bd9dd173e787fa3575198ef67a3ce1669c32f6f4b855b7754363bc2c0e11",
+      "at": "Sheet1!D2 formula in file · reopened by us",
+      "operation": "a workbook is given out as XLS, and the lookup formula leaves as its text. Losses, warnings and styles are not compared",
+      "expected": "=B2*C2",
+      "actual": "=B2*C2"
+    },
+    {
+      "fixture": "harbour-as-xls",
+      "input": "3c14a443a533ebe525fc00219d79adad6f2da59f4674022159f3c52f7cec1f69",
+      "saved": "bc81bd9dd173e787fa3575198ef67a3ce1669c32f6f4b855b7754363bc2c0e11",
+      "at": "Totals!B1 formula in file · reopened by us",
+      "operation": "a workbook is given out as XLS, and the lookup formula leaves as its text. Losses, warnings and styles are not compared",
+      "expected": "=SUM(Sheet1!B2:B4)",
+      "actual": "=SUM(Sheet1!B2:B4)"
+    },
+    {
+      "fixture": "harbour-as-xls",
+      "input": "3c14a443a533ebe525fc00219d79adad6f2da59f4674022159f3c52f7cec1f69",
+      "saved": "bc81bd9dd173e787fa3575198ef67a3ce1669c32f6f4b855b7754363bc2c0e11",
+      "at": "Totals!B5 formula in file · reopened by us",
+      "operation": "a workbook is given out as XLS, and the lookup formula leaves as its text. Losses, warnings and styles are not compared",
+      "expected": "(not there)",
+      "actual": "(not there)"
+    },
+    {
+      "fixture": "harbour-as-xls",
+      "input": "3c14a443a533ebe525fc00219d79adad6f2da59f4674022159f3c52f7cec1f69",
+      "saved": "bc81bd9dd173e787fa3575198ef67a3ce1669c32f6f4b855b7754363bc2c0e11",
+      "at": "Totals!B5 value · reopened by us",
+      "operation": "a workbook is given out as XLS, and the lookup formula leaves as its text. Losses, warnings and styles are not compared",
+      "expected": "South",
+      "actual": "South"
+    },
+    {
+      "fixture": "harbour-as-xls",
+      "input": "3c14a443a533ebe525fc00219d79adad6f2da59f4674022159f3c52f7cec1f69",
+      "saved": "bc81bd9dd173e787fa3575198ef67a3ce1669c32f6f4b855b7754363bc2c0e11",
+      "at": "Sheet1!A4 shown · on screen in Office",
+      "operation": "a workbook is given out as XLS, and the lookup formula leaves as its text. Losses, warnings and styles are not compared",
+      "expected": "Café 東京",
+      "actual": "Café 東京"
+    },
+    {
+      "fixture": "harbour-as-xls",
+      "input": "3c14a443a533ebe525fc00219d79adad6f2da59f4674022159f3c52f7cec1f69",
+      "saved": "bc81bd9dd173e787fa3575198ef67a3ce1669c32f6f4b855b7754363bc2c0e11",
+      "at": "Sheet1!D2 shown · on screen in Office",
+      "operation": "a workbook is given out as XLS, and the lookup formula leaves as its text. Losses, warnings and styles are not compared",
+      "expected": "30.00",
+      "actual": "30.00"
+    },
+    {
+      "fixture": "harbour-as-xls",
+      "input": "3c14a443a533ebe525fc00219d79adad6f2da59f4674022159f3c52f7cec1f69",
+      "saved": "bc81bd9dd173e787fa3575198ef67a3ce1669c32f6f4b855b7754363bc2c0e11",
+      "at": "Sheet1!D4 shown · on screen in Office",
+      "operation": "a workbook is given out as XLS, and the lookup formula leaves as its text. Losses, warnings and styles are not compared",
+      "expected": "-32.00",
+      "actual": "-32.00"
+    },
+    {
+      "fixture": "harbour-as-xls",
+      "input": "3c14a443a533ebe525fc00219d79adad6f2da59f4674022159f3c52f7cec1f69",
+      "saved": "bc81bd9dd173e787fa3575198ef67a3ce1669c32f6f4b855b7754363bc2c0e11",
+      "at": "Sheet1!E2 shown · on screen in Office",
+      "operation": "a workbook is given out as XLS, and the lookup formula leaves as its text. Losses, warnings and styles are not compared",
+      "expected": "2024-02-29",
+      "actual": "2024-02-29"
+    },
+    {
+      "fixture": "harbour-as-xls",
+      "input": "3c14a443a533ebe525fc00219d79adad6f2da59f4674022159f3c52f7cec1f69",
+      "saved": "bc81bd9dd173e787fa3575198ef67a3ce1669c32f6f4b855b7754363bc2c0e11",
+      "at": "Sheet1!E3 shown · on screen in Office",
+      "operation": "a workbook is given out as XLS, and the lookup formula leaves as its text. Losses, warnings and styles are not compared",
+      "expected": "2026-12-31",
+      "actual": "2026-12-31"
+    },
+    {
+      "fixture": "harbour-as-xls",
+      "input": "3c14a443a533ebe525fc00219d79adad6f2da59f4674022159f3c52f7cec1f69",
+      "saved": "bc81bd9dd173e787fa3575198ef67a3ce1669c32f6f4b855b7754363bc2c0e11",
+      "at": "Totals!B1 shown · on screen in Office",
+      "operation": "a workbook is given out as XLS, and the lookup formula leaves as its text. Losses, warnings and styles are not compared",
+      "expected": "50",
+      "actual": "50"
+    },
+    {
+      "fixture": "harbour-as-xls",
+      "input": "3c14a443a533ebe525fc00219d79adad6f2da59f4674022159f3c52f7cec1f69",
+      "saved": "bc81bd9dd173e787fa3575198ef67a3ce1669c32f6f4b855b7754363bc2c0e11",
+      "at": "Totals!B2 shown · on screen in Office",
+      "operation": "a workbook is given out as XLS, and the lookup formula leaves as its text. Losses, warnings and styles are not compared",
+      "expected": "35.5",
+      "actual": "35.5"
+    },
+    {
+      "fixture": "harbour-as-xls",
+      "input": "3c14a443a533ebe525fc00219d79adad6f2da59f4674022159f3c52f7cec1f69",
+      "saved": "bc81bd9dd173e787fa3575198ef67a3ce1669c32f6f4b855b7754363bc2c0e11",
+      "at": "Totals!B3 shown · on screen in Office",
+      "operation": "a workbook is given out as XLS, and the lookup formula leaves as its text. Losses, warnings and styles are not compared",
+      "expected": "yes",
+      "actual": "yes"
+    },
+    {
+      "fixture": "harbour-as-xls",
+      "input": "3c14a443a533ebe525fc00219d79adad6f2da59f4674022159f3c52f7cec1f69",
+      "saved": "bc81bd9dd173e787fa3575198ef67a3ce1669c32f6f4b855b7754363bc2c0e11",
+      "at": "Totals!B4 shown · on screen in Office",
+      "operation": "a workbook is given out as XLS, and the lookup formula leaves as its text. Losses, warnings and styles are not compared",
+      "expected": "16.67",
+      "actual": "16.67"
+    },
+    {
+      "fixture": "harbour-as-xls",
+      "input": "3c14a443a533ebe525fc00219d79adad6f2da59f4674022159f3c52f7cec1f69",
+      "saved": "bc81bd9dd173e787fa3575198ef67a3ce1669c32f6f4b855b7754363bc2c0e11",
+      "at": "Totals!B5 shown · on screen in Office",
+      "operation": "a workbook is given out as XLS, and the lookup formula leaves as its text. Losses, warnings and styles are not compared",
+      "expected": "South",
+      "actual": "South"
+    },
+    {
+      "fixture": "harbour-as-xls",
+      "input": "3c14a443a533ebe525fc00219d79adad6f2da59f4674022159f3c52f7cec1f69",
+      "saved": "bc81bd9dd173e787fa3575198ef67a3ce1669c32f6f4b855b7754363bc2c0e11",
+      "at": "Totals!B6 shown · on screen in Office",
+      "operation": "a workbook is given out as XLS, and the lookup formula leaves as its text. Losses, warnings and styles are not compared",
+      "expected": "#DIV/0!",
+      "actual": "#DIV/0!"
+    }
+  ]
+}

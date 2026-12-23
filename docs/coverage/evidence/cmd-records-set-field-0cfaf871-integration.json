@@ -1,0 +1,14 @@
+{
+  "id": "CMD-RECORDS-SET-FIELD",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of record-coedit.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/record-coedit.test.ts",
+  "scope": "34 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "102 matched",
+  "actual": "102 matched",
+  "path": "docs/coverage/evidence/cmd-records-set-field-0cfaf871-integration-results.json",
+  "digest": "96db59d788d822c485a1a78a4f3318289a2b5000fb61ff7ebf6edacd3b42749d"
+}

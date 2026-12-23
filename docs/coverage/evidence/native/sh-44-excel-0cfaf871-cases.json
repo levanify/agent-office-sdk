@@ -1,0 +1,42 @@
+{
+  "id": "SH-44",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "rows": [
+    {
+      "fixture": "named-functions-and-scoped-names",
+      "input": "e12906d53177d1825283069119efe5d5429ebb5b56e6322ae248295e4178b56c",
+      "saved": "a4b439101e479e6a58e9da4411e00654d63d1625e1d119c5f64c9a40c182dc10",
+      "at": "Sheet1!A2 value · saved by Office",
+      "operation": "a function saved under a name is called alone and inside another function",
+      "expected": 42,
+      "actual": 42
+    },
+    {
+      "fixture": "named-functions-and-scoped-names",
+      "input": "e12906d53177d1825283069119efe5d5429ebb5b56e6322ae248295e4178b56c",
+      "saved": "a4b439101e479e6a58e9da4411e00654d63d1625e1d119c5f64c9a40c182dc10",
+      "at": "Sheet1!A3 value · saved by Office",
+      "operation": "a function saved under a name is called alone and inside another function",
+      "expected": 6,
+      "actual": 6
+    },
+    {
+      "fixture": "named-functions-and-scoped-names",
+      "input": "e12906d53177d1825283069119efe5d5429ebb5b56e6322ae248295e4178b56c",
+      "saved": "a4b439101e479e6a58e9da4411e00654d63d1625e1d119c5f64c9a40c182dc10",
+      "at": "Sheet1!A2 value · reopened by us",
+      "operation": "a function saved under a name is called alone and inside another function",
+      "expected": 42,
+      "actual": 42
+    },
+    {
+      "fixture": "named-functions-and-scoped-names",
+      "input": "e12906d53177d1825283069119efe5d5429ebb5b56e6322ae248295e4178b56c",
+      "saved": "a4b439101e479e6a58e9da4411e00654d63d1625e1d119c5f64c9a40c182dc10",
+      "at": "Sheet1!A3 value · reopened by us",
+      "operation": "a function saved under a name is called alone and inside another function",
+      "expected": 6,
+      "actual": 6
+    }
+  ]
+}

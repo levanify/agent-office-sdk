@@ -1,0 +1,114 @@
+{
+  "id": "SH-41",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "rows": [
+    {
+      "fixture": "fixed-array-and-converging-cycle",
+      "input": "fe4d475ab27a7ffdb448732ac720dcdf844d8db1fa73a4bb20a79c394fa0ce0c",
+      "saved": "f52d2e211ddeaffb7a886eed47a490b90e3defae214a9d83456f620baf375ef4",
+      "at": "Sheet1!D1 formula kind · saved by Office",
+      "operation": "one array formula fills a fixed block, and typing over a part of it is not compared",
+      "expected": "array",
+      "actual": "array"
+    },
+    {
+      "fixture": "fixed-array-and-converging-cycle",
+      "input": "fe4d475ab27a7ffdb448732ac720dcdf844d8db1fa73a4bb20a79c394fa0ce0c",
+      "saved": "f52d2e211ddeaffb7a886eed47a490b90e3defae214a9d83456f620baf375ef4",
+      "at": "Sheet1!D1 formula range · saved by Office",
+      "operation": "one array formula fills a fixed block, and typing over a part of it is not compared",
+      "expected": "D1:E2",
+      "actual": "D1:E2"
+    },
+    {
+      "fixture": "fixed-array-and-converging-cycle",
+      "input": "fe4d475ab27a7ffdb448732ac720dcdf844d8db1fa73a4bb20a79c394fa0ce0c",
+      "saved": "f52d2e211ddeaffb7a886eed47a490b90e3defae214a9d83456f620baf375ef4",
+      "at": "Sheet1!D1 value · saved by Office",
+      "operation": "one array formula fills a fixed block, and typing over a part of it is not compared",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "fixed-array-and-converging-cycle",
+      "input": "fe4d475ab27a7ffdb448732ac720dcdf844d8db1fa73a4bb20a79c394fa0ce0c",
+      "saved": "f52d2e211ddeaffb7a886eed47a490b90e3defae214a9d83456f620baf375ef4",
+      "at": "Sheet1!E1 value · saved by Office",
+      "operation": "one array formula fills a fixed block, and typing over a part of it is not compared",
+      "expected": 4,
+      "actual": 4
+    },
+    {
+      "fixture": "fixed-array-and-converging-cycle",
+      "input": "fe4d475ab27a7ffdb448732ac720dcdf844d8db1fa73a4bb20a79c394fa0ce0c",
+      "saved": "f52d2e211ddeaffb7a886eed47a490b90e3defae214a9d83456f620baf375ef4",
+      "at": "Sheet1!D2 value · saved by Office",
+      "operation": "one array formula fills a fixed block, and typing over a part of it is not compared",
+      "expected": 6,
+      "actual": 6
+    },
+    {
+      "fixture": "fixed-array-and-converging-cycle",
+      "input": "fe4d475ab27a7ffdb448732ac720dcdf844d8db1fa73a4bb20a79c394fa0ce0c",
+      "saved": "f52d2e211ddeaffb7a886eed47a490b90e3defae214a9d83456f620baf375ef4",
+      "at": "Sheet1!E2 value · saved by Office",
+      "operation": "one array formula fills a fixed block, and typing over a part of it is not compared",
+      "expected": 8,
+      "actual": 8
+    },
+    {
+      "fixture": "fixed-array-and-converging-cycle",
+      "input": "fe4d475ab27a7ffdb448732ac720dcdf844d8db1fa73a4bb20a79c394fa0ce0c",
+      "saved": "f52d2e211ddeaffb7a886eed47a490b90e3defae214a9d83456f620baf375ef4",
+      "at": "Sheet1!D1 formula kind · reopened by us",
+      "operation": "one array formula fills a fixed block, and typing over a part of it is not compared",
+      "expected": "array",
+      "actual": "array"
+    },
+    {
+      "fixture": "fixed-array-and-converging-cycle",
+      "input": "fe4d475ab27a7ffdb448732ac720dcdf844d8db1fa73a4bb20a79c394fa0ce0c",
+      "saved": "f52d2e211ddeaffb7a886eed47a490b90e3defae214a9d83456f620baf375ef4",
+      "at": "Sheet1!D1 formula range · reopened by us",
+      "operation": "one array formula fills a fixed block, and typing over a part of it is not compared",
+      "expected": "D1:E2",
+      "actual": "D1:E2"
+    },
+    {
+      "fixture": "fixed-array-and-converging-cycle",
+      "input": "fe4d475ab27a7ffdb448732ac720dcdf844d8db1fa73a4bb20a79c394fa0ce0c",
+      "saved": "f52d2e211ddeaffb7a886eed47a490b90e3defae214a9d83456f620baf375ef4",
+      "at": "Sheet1!D1 value · reopened by us",
+      "operation": "one array formula fills a fixed block, and typing over a part of it is not compared",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "fixed-array-and-converging-cycle",
+      "input": "fe4d475ab27a7ffdb448732ac720dcdf844d8db1fa73a4bb20a79c394fa0ce0c",
+      "saved": "f52d2e211ddeaffb7a886eed47a490b90e3defae214a9d83456f620baf375ef4",
+      "at": "Sheet1!E1 value · reopened by us",
+      "operation": "one array formula fills a fixed block, and typing over a part of it is not compared",
+      "expected": 4,
+      "actual": 4
+    },
+    {
+      "fixture": "fixed-array-and-converging-cycle",
+      "input": "fe4d475ab27a7ffdb448732ac720dcdf844d8db1fa73a4bb20a79c394fa0ce0c",
+      "saved": "f52d2e211ddeaffb7a886eed47a490b90e3defae214a9d83456f620baf375ef4",
+      "at": "Sheet1!D2 value · reopened by us",
+      "operation": "one array formula fills a fixed block, and typing over a part of it is not compared",
+      "expected": 6,
+      "actual": 6
+    },
+    {
+      "fixture": "fixed-array-and-converging-cycle",
+      "input": "fe4d475ab27a7ffdb448732ac720dcdf844d8db1fa73a4bb20a79c394fa0ce0c",
+      "saved": "f52d2e211ddeaffb7a886eed47a490b90e3defae214a9d83456f620baf375ef4",
+      "at": "Sheet1!E2 value · reopened by us",
+      "operation": "one array formula fills a fixed block, and typing over a part of it is not compared",
+      "expected": 8,
+      "actual": 8
+    }
+  ]
+}

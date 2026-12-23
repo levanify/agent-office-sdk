@@ -1,0 +1,14 @@
+{
+  "id": "SH-76",
+  "kind": "native",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Microsoft Excel opens and saves each file, and our reader opens what it saved",
+  "fixture": "read-from-csv, read-from-tsv",
+  "expected": "24 matched",
+  "actual": "24 matched",
+  "client": "Microsoft Excel 16.118 for Mac",
+  "scope": "Only the places and facts listed in the rows, in this program version on macOS",
+  "provider": "Synthetic files made by our SDK, with expected results written beforehand",
+  "path": "docs/coverage/evidence/native/sh-76-excel-0cfaf871-cases.json",
+  "digest": "a8697857fb978e485bdce6f3f1eb0cad0149440f8583708df3bab44fa7a08215"
+}

@@ -1,0 +1,1035 @@
+{
+ "id": "CMD-DECK-SET-BUILDS",
+ "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+ "run": "Bun test run of transition-clients.test.ts",
+ "fixture": "The files that these cases create: packages/checks/src/server/transition-clients.test.ts",
+ "kind": "integration",
+ "rows": [
+  {
+   "file": "packages/checks/src/server/transition-clients.test.ts",
+   "title": "D11 D06 compares native pairs and trigger paths through the installed client after restart [cap:SL-40] [cap:SL-41] [cap:CMD-DECK-SET-SLIDE] [cap:CMD-DECK-SET-BUILDS]",
+   "surface": "sdk",
+   "operation": "discover setSlide",
+   "expected": [
+    "editor",
+    "allowed",
+    true
+   ],
+   "actual": [
+    "editor",
+    "allowed",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/transition-clients.test.ts",
+   "title": "D11 D06 compares native pairs and trigger paths across HTTP and MCP after restart [cap:SL-40] [cap:SL-41] [cap:CMD-DECK-SET-SLIDE] [cap:CMD-DECK-SET-BUILDS]",
+   "surface": "http",
+   "operation": "discover setSlide",
+   "expected": [
+    "editor",
+    "allowed",
+    true
+   ],
+   "actual": [
+    "editor",
+    "allowed",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/transition-clients.test.ts",
+   "title": "D11 D06 compares native pairs and trigger paths across HTTP and MCP after restart [cap:SL-40] [cap:SL-41] [cap:CMD-DECK-SET-SLIDE] [cap:CMD-DECK-SET-BUILDS]",
+   "surface": "mcp",
+   "operation": "discover setSlide",
+   "expected": [
+    "editor",
+    "allowed",
+    true
+   ],
+   "actual": [
+    "editor",
+    "allowed",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/transition-clients.test.ts",
+   "title": "D11 D06 compares native pairs and trigger paths through the installed client after restart [cap:SL-40] [cap:SL-41] [cap:CMD-DECK-SET-SLIDE] [cap:CMD-DECK-SET-BUILDS]",
+   "surface": "sdk",
+   "operation": "discover setBuilds",
+   "expected": [
+    "editor",
+    "allowed",
+    true
+   ],
+   "actual": [
+    "editor",
+    "allowed",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/transition-clients.test.ts",
+   "title": "D11 D06 compares native pairs and trigger paths across HTTP and MCP after restart [cap:SL-40] [cap:SL-41] [cap:CMD-DECK-SET-SLIDE] [cap:CMD-DECK-SET-BUILDS]",
+   "surface": "http",
+   "operation": "discover setBuilds",
+   "expected": [
+    "editor",
+    "allowed",
+    true
+   ],
+   "actual": [
+    "editor",
+    "allowed",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/transition-clients.test.ts",
+   "title": "D11 D06 compares native pairs and trigger paths across HTTP and MCP after restart [cap:SL-40] [cap:SL-41] [cap:CMD-DECK-SET-SLIDE] [cap:CMD-DECK-SET-BUILDS]",
+   "surface": "mcp",
+   "operation": "discover setBuilds",
+   "expected": [
+    "editor",
+    "allowed",
+    true
+   ],
+   "actual": [
+    "editor",
+    "allowed",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/transition-clients.test.ts",
+   "title": "D11 D06 compares native pairs and trigger paths through the installed client after restart [cap:SL-40] [cap:SL-41] [cap:CMD-DECK-SET-SLIDE] [cap:CMD-DECK-SET-BUILDS]",
+   "surface": "sdk",
+   "operation": "mixed operation with missing trigger",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/transition-clients.test.ts",
+   "title": "D11 D06 compares native pairs and trigger paths across HTTP and MCP after restart [cap:SL-40] [cap:SL-41] [cap:CMD-DECK-SET-SLIDE] [cap:CMD-DECK-SET-BUILDS]",
+   "surface": "http",
+   "operation": "mixed operation with missing trigger",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/transition-clients.test.ts",
+   "title": "D11 D06 compares native pairs and trigger paths across HTTP and MCP after restart [cap:SL-40] [cap:SL-41] [cap:CMD-DECK-SET-SLIDE] [cap:CMD-DECK-SET-BUILDS]",
+   "surface": "mcp",
+   "operation": "mixed operation with missing trigger",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/transition-clients.test.ts",
+   "title": "D11 D06 compares native pairs and trigger paths through the installed client after restart [cap:SL-40] [cap:SL-41] [cap:CMD-DECK-SET-SLIDE] [cap:CMD-DECK-SET-BUILDS]",
+   "surface": "sdk",
+   "operation": "invalid path rolls back pair rename",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/transition-clients.test.ts",
+   "title": "D11 D06 compares native pairs and trigger paths across HTTP and MCP after restart [cap:SL-40] [cap:SL-41] [cap:CMD-DECK-SET-SLIDE] [cap:CMD-DECK-SET-BUILDS]",
+   "surface": "http",
+   "operation": "invalid path rolls back pair rename",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/transition-clients.test.ts",
+   "title": "D11 D06 compares native pairs and trigger paths across HTTP and MCP after restart [cap:SL-40] [cap:SL-41] [cap:CMD-DECK-SET-SLIDE] [cap:CMD-DECK-SET-BUILDS]",
+   "surface": "mcp",
+   "operation": "invalid path rolls back pair rename",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/transition-clients.test.ts",
+   "title": "D11 D06 compares native pairs and trigger paths through the installed client after restart [cap:SL-40] [cap:SL-41] [cap:CMD-DECK-SET-SLIDE] [cap:CMD-DECK-SET-BUILDS]",
+   "surface": "sdk",
+   "operation": "reject stale transition revision",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/transition-clients.test.ts",
+   "title": "D11 D06 compares native pairs and trigger paths across HTTP and MCP after restart [cap:SL-40] [cap:SL-41] [cap:CMD-DECK-SET-SLIDE] [cap:CMD-DECK-SET-BUILDS]",
+   "surface": "http",
+   "operation": "reject stale transition revision",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/transition-clients.test.ts",
+   "title": "D11 D06 compares native pairs and trigger paths across HTTP and MCP after restart [cap:SL-40] [cap:SL-41] [cap:CMD-DECK-SET-SLIDE] [cap:CMD-DECK-SET-BUILDS]",
+   "surface": "mcp",
+   "operation": "reject stale transition revision",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/transition-clients.test.ts",
+   "title": "D11 D06 compares native pairs and trigger paths through the installed client after restart [cap:SL-40] [cap:SL-41] [cap:CMD-DECK-SET-SLIDE] [cap:CMD-DECK-SET-BUILDS]",
+   "surface": "sdk",
+   "operation": "retry one pair and path change",
+   "expected": [
+    true,
+    true
+   ],
+   "actual": [
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/transition-clients.test.ts",
+   "title": "D11 D06 compares native pairs and trigger paths across HTTP and MCP after restart [cap:SL-40] [cap:SL-41] [cap:CMD-DECK-SET-SLIDE] [cap:CMD-DECK-SET-BUILDS]",
+   "surface": "http",
+   "operation": "retry one pair and path change",
+   "expected": [
+    true,
+    true
+   ],
+   "actual": [
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/transition-clients.test.ts",
+   "title": "D11 D06 compares native pairs and trigger paths across HTTP and MCP after restart [cap:SL-40] [cap:SL-41] [cap:CMD-DECK-SET-SLIDE] [cap:CMD-DECK-SET-BUILDS]",
+   "surface": "mcp",
+   "operation": "retry one pair and path change",
+   "expected": [
+    true,
+    true
+   ],
+   "actual": [
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/transition-clients.test.ts",
+   "title": "D11 D06 compares native pairs and trigger paths through the installed client after restart [cap:SL-40] [cap:SL-41] [cap:CMD-DECK-SET-SLIDE] [cap:CMD-DECK-SET-BUILDS]",
+   "surface": "sdk",
+   "operation": "saved paired origin",
+   "expected": {
+    "match": "name",
+    "from": "Slide 1/!!Profit"
+   },
+   "actual": {
+    "from": "Slide 1/!!Profit",
+    "match": "name"
+   }
+  },
+  {
+   "file": "packages/checks/src/server/transition-clients.test.ts",
+   "title": "D11 D06 compares native pairs and trigger paths across HTTP and MCP after restart [cap:SL-40] [cap:SL-41] [cap:CMD-DECK-SET-SLIDE] [cap:CMD-DECK-SET-BUILDS]",
+   "surface": "http",
+   "operation": "saved paired origin",
+   "expected": {
+    "match": "name",
+    "from": "Slide 1/!!Profit"
+   },
+   "actual": {
+    "from": "Slide 1/!!Profit",
+    "match": "name"
+   }
+  },
+  {
+   "file": "packages/checks/src/server/transition-clients.test.ts",
+   "title": "D11 D06 compares native pairs and trigger paths across HTTP and MCP after restart [cap:SL-40] [cap:SL-41] [cap:CMD-DECK-SET-SLIDE] [cap:CMD-DECK-SET-BUILDS]",
+   "surface": "mcp",
+   "operation": "saved paired origin",
+   "expected": {
+    "match": "name",
+    "from": "Slide 1/!!Profit"
+   },
+   "actual": {
+    "from": "Slide 1/!!Profit",
+    "match": "name"
+   }
+  },
+  {
+   "file": "packages/checks/src/server/transition-clients.test.ts",
+   "title": "D11 D06 compares native pairs and trigger paths through the installed client after restart [cap:SL-40] [cap:SL-41] [cap:CMD-DECK-SET-SLIDE] [cap:CMD-DECK-SET-BUILDS]",
+   "surface": "sdk",
+   "operation": "saved path",
+   "expected": {
+    "durationMs": 600,
+    "trigger": "Slide 2/Start",
+    "points": [
+     {
+      "x": 0.25,
+      "y": 0
+     }
+    ]
+   },
+   "actual": {
+    "trigger": "Slide 2/Start",
+    "durationMs": 600,
+    "points": [
+     {
+      "x": 0.25,
+      "y": 0
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/transition-clients.test.ts",
+   "title": "D11 D06 compares native pairs and trigger paths across HTTP and MCP after restart [cap:SL-40] [cap:SL-41] [cap:CMD-DECK-SET-SLIDE] [cap:CMD-DECK-SET-BUILDS]",
+   "surface": "http",
+   "operation": "saved path",
+   "expected": {
+    "durationMs": 600,
+    "trigger": "Slide 2/Start",
+    "points": [
+     {
+      "x": 0.25,
+      "y": 0
+     }
+    ]
+   },
+   "actual": {
+    "trigger": "Slide 2/Start",
+    "durationMs": 600,
+    "points": [
+     {
+      "x": 0.25,
+      "y": 0
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/transition-clients.test.ts",
+   "title": "D11 D06 compares native pairs and trigger paths across HTTP and MCP after restart [cap:SL-40] [cap:SL-41] [cap:CMD-DECK-SET-SLIDE] [cap:CMD-DECK-SET-BUILDS]",
+   "surface": "mcp",
+   "operation": "saved path",
+   "expected": {
+    "durationMs": 600,
+    "trigger": "Slide 2/Start",
+    "points": [
+     {
+      "x": 0.25,
+      "y": 0
+     }
+    ]
+   },
+   "actual": {
+    "trigger": "Slide 2/Start",
+    "durationMs": 600,
+    "points": [
+     {
+      "x": 0.25,
+      "y": 0
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/transition-clients.test.ts",
+   "title": "D11 D06 compares native pairs and trigger paths through the installed client after restart [cap:SL-40] [cap:SL-41] [cap:CMD-DECK-SET-SLIDE] [cap:CMD-DECK-SET-BUILDS]",
+   "surface": "sdk",
+   "operation": "saved midpoint",
+   "expected": {
+    "x": 120,
+    "y": 0
+   },
+   "actual": {
+    "x": 120,
+    "y": 0
+   }
+  },
+  {
+   "file": "packages/checks/src/server/transition-clients.test.ts",
+   "title": "D11 D06 compares native pairs and trigger paths across HTTP and MCP after restart [cap:SL-40] [cap:SL-41] [cap:CMD-DECK-SET-SLIDE] [cap:CMD-DECK-SET-BUILDS]",
+   "surface": "http",
+   "operation": "saved midpoint",
+   "expected": {
+    "x": 120,
+    "y": 0
+   },
+   "actual": {
+    "x": 120,
+    "y": 0
+   }
+  },
+  {
+   "file": "packages/checks/src/server/transition-clients.test.ts",
+   "title": "D11 D06 compares native pairs and trigger paths across HTTP and MCP after restart [cap:SL-40] [cap:SL-41] [cap:CMD-DECK-SET-SLIDE] [cap:CMD-DECK-SET-BUILDS]",
+   "surface": "mcp",
+   "operation": "saved midpoint",
+   "expected": {
+    "x": 120,
+    "y": 0
+   },
+   "actual": {
+    "x": 120,
+    "y": 0
+   }
+  },
+  {
+   "file": "packages/checks/src/server/transition-clients.test.ts",
+   "title": "D11 D06 compares native pairs and trigger paths through the installed client after restart [cap:SL-40] [cap:SL-41] [cap:CMD-DECK-SET-SLIDE] [cap:CMD-DECK-SET-BUILDS]",
+   "surface": "sdk",
+   "operation": "after restart paired origin",
+   "expected": {
+    "match": "name",
+    "from": "Slide 1/!!Profit"
+   },
+   "actual": {
+    "from": "Slide 1/!!Profit",
+    "match": "name"
+   }
+  },
+  {
+   "file": "packages/checks/src/server/transition-clients.test.ts",
+   "title": "D11 D06 compares native pairs and trigger paths across HTTP and MCP after restart [cap:SL-40] [cap:SL-41] [cap:CMD-DECK-SET-SLIDE] [cap:CMD-DECK-SET-BUILDS]",
+   "surface": "http",
+   "operation": "after restart paired origin",
+   "expected": {
+    "match": "name",
+    "from": "Slide 1/!!Profit"
+   },
+   "actual": {
+    "from": "Slide 1/!!Profit",
+    "match": "name"
+   }
+  },
+  {
+   "file": "packages/checks/src/server/transition-clients.test.ts",
+   "title": "D11 D06 compares native pairs and trigger paths across HTTP and MCP after restart [cap:SL-40] [cap:SL-41] [cap:CMD-DECK-SET-SLIDE] [cap:CMD-DECK-SET-BUILDS]",
+   "surface": "mcp",
+   "operation": "after restart paired origin",
+   "expected": {
+    "match": "name",
+    "from": "Slide 1/!!Profit"
+   },
+   "actual": {
+    "from": "Slide 1/!!Profit",
+    "match": "name"
+   }
+  },
+  {
+   "file": "packages/checks/src/server/transition-clients.test.ts",
+   "title": "D11 D06 compares native pairs and trigger paths through the installed client after restart [cap:SL-40] [cap:SL-41] [cap:CMD-DECK-SET-SLIDE] [cap:CMD-DECK-SET-BUILDS]",
+   "surface": "sdk",
+   "operation": "after restart path",
+   "expected": {
+    "durationMs": 600,
+    "trigger": "Slide 2/Start",
+    "points": [
+     {
+      "x": 0.25,
+      "y": 0
+     }
+    ]
+   },
+   "actual": {
+    "trigger": "Slide 2/Start",
+    "durationMs": 600,
+    "points": [
+     {
+      "x": 0.25,
+      "y": 0
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/transition-clients.test.ts",
+   "title": "D11 D06 compares native pairs and trigger paths across HTTP and MCP after restart [cap:SL-40] [cap:SL-41] [cap:CMD-DECK-SET-SLIDE] [cap:CMD-DECK-SET-BUILDS]",
+   "surface": "http",
+   "operation": "after restart path",
+   "expected": {
+    "durationMs": 600,
+    "trigger": "Slide 2/Start",
+    "points": [
+     {
+      "x": 0.25,
+      "y": 0
+     }
+    ]
+   },
+   "actual": {
+    "trigger": "Slide 2/Start",
+    "durationMs": 600,
+    "points": [
+     {
+      "x": 0.25,
+      "y": 0
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/transition-clients.test.ts",
+   "title": "D11 D06 compares native pairs and trigger paths across HTTP and MCP after restart [cap:SL-40] [cap:SL-41] [cap:CMD-DECK-SET-SLIDE] [cap:CMD-DECK-SET-BUILDS]",
+   "surface": "mcp",
+   "operation": "after restart path",
+   "expected": {
+    "durationMs": 600,
+    "trigger": "Slide 2/Start",
+    "points": [
+     {
+      "x": 0.25,
+      "y": 0
+     }
+    ]
+   },
+   "actual": {
+    "trigger": "Slide 2/Start",
+    "durationMs": 600,
+    "points": [
+     {
+      "x": 0.25,
+      "y": 0
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/transition-clients.test.ts",
+   "title": "D11 D06 compares native pairs and trigger paths through the installed client after restart [cap:SL-40] [cap:SL-41] [cap:CMD-DECK-SET-SLIDE] [cap:CMD-DECK-SET-BUILDS]",
+   "surface": "sdk",
+   "operation": "after restart midpoint",
+   "expected": {
+    "x": 120,
+    "y": 0
+   },
+   "actual": {
+    "x": 120,
+    "y": 0
+   }
+  },
+  {
+   "file": "packages/checks/src/server/transition-clients.test.ts",
+   "title": "D11 D06 compares native pairs and trigger paths across HTTP and MCP after restart [cap:SL-40] [cap:SL-41] [cap:CMD-DECK-SET-SLIDE] [cap:CMD-DECK-SET-BUILDS]",
+   "surface": "http",
+   "operation": "after restart midpoint",
+   "expected": {
+    "x": 120,
+    "y": 0
+   },
+   "actual": {
+    "x": 120,
+    "y": 0
+   }
+  },
+  {
+   "file": "packages/checks/src/server/transition-clients.test.ts",
+   "title": "D11 D06 compares native pairs and trigger paths across HTTP and MCP after restart [cap:SL-40] [cap:SL-41] [cap:CMD-DECK-SET-SLIDE] [cap:CMD-DECK-SET-BUILDS]",
+   "surface": "mcp",
+   "operation": "after restart midpoint",
+   "expected": {
+    "x": 120,
+    "y": 0
+   },
+   "actual": {
+    "x": 120,
+    "y": 0
+   }
+  },
+  {
+   "file": "packages/checks/src/server/transition-clients.test.ts",
+   "title": "D11 D06 compares native pairs and trigger paths through the installed client after restart [cap:SL-40] [cap:SL-41] [cap:CMD-DECK-SET-SLIDE] [cap:CMD-DECK-SET-BUILDS]",
+   "surface": "sdk",
+   "operation": "foreign organization read",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/transition-clients.test.ts",
+   "title": "D11 D06 compares native pairs and trigger paths across HTTP and MCP after restart [cap:SL-40] [cap:SL-41] [cap:CMD-DECK-SET-SLIDE] [cap:CMD-DECK-SET-BUILDS]",
+   "surface": "http",
+   "operation": "foreign organization read",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/transition-clients.test.ts",
+   "title": "D11 D06 compares native pairs and trigger paths across HTTP and MCP after restart [cap:SL-40] [cap:SL-41] [cap:CMD-DECK-SET-SLIDE] [cap:CMD-DECK-SET-BUILDS]",
+   "surface": "mcp",
+   "operation": "foreign organization read",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/transition-clients.test.ts",
+   "title": "D11 D06 compares native pairs and trigger paths through the installed client after restart [cap:SL-40] [cap:SL-41] [cap:CMD-DECK-SET-SLIDE] [cap:CMD-DECK-SET-BUILDS]",
+   "surface": "sdk",
+   "operation": "viewer paired origin",
+   "expected": {
+    "match": "name",
+    "from": "Slide 1/!!Profit"
+   },
+   "actual": {
+    "from": "Slide 1/!!Profit",
+    "match": "name"
+   }
+  },
+  {
+   "file": "packages/checks/src/server/transition-clients.test.ts",
+   "title": "D11 D06 compares native pairs and trigger paths across HTTP and MCP after restart [cap:SL-40] [cap:SL-41] [cap:CMD-DECK-SET-SLIDE] [cap:CMD-DECK-SET-BUILDS]",
+   "surface": "http",
+   "operation": "viewer paired origin",
+   "expected": {
+    "match": "name",
+    "from": "Slide 1/!!Profit"
+   },
+   "actual": {
+    "from": "Slide 1/!!Profit",
+    "match": "name"
+   }
+  },
+  {
+   "file": "packages/checks/src/server/transition-clients.test.ts",
+   "title": "D11 D06 compares native pairs and trigger paths across HTTP and MCP after restart [cap:SL-40] [cap:SL-41] [cap:CMD-DECK-SET-SLIDE] [cap:CMD-DECK-SET-BUILDS]",
+   "surface": "mcp",
+   "operation": "viewer paired origin",
+   "expected": {
+    "match": "name",
+    "from": "Slide 1/!!Profit"
+   },
+   "actual": {
+    "from": "Slide 1/!!Profit",
+    "match": "name"
+   }
+  },
+  {
+   "file": "packages/checks/src/server/transition-clients.test.ts",
+   "title": "D11 D06 compares native pairs and trigger paths through the installed client after restart [cap:SL-40] [cap:SL-41] [cap:CMD-DECK-SET-SLIDE] [cap:CMD-DECK-SET-BUILDS]",
+   "surface": "sdk",
+   "operation": "viewer path",
+   "expected": {
+    "durationMs": 600,
+    "trigger": "Slide 2/Start",
+    "points": [
+     {
+      "x": 0.25,
+      "y": 0
+     }
+    ]
+   },
+   "actual": {
+    "trigger": "Slide 2/Start",
+    "durationMs": 600,
+    "points": [
+     {
+      "x": 0.25,
+      "y": 0
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/transition-clients.test.ts",
+   "title": "D11 D06 compares native pairs and trigger paths across HTTP and MCP after restart [cap:SL-40] [cap:SL-41] [cap:CMD-DECK-SET-SLIDE] [cap:CMD-DECK-SET-BUILDS]",
+   "surface": "http",
+   "operation": "viewer path",
+   "expected": {
+    "durationMs": 600,
+    "trigger": "Slide 2/Start",
+    "points": [
+     {
+      "x": 0.25,
+      "y": 0
+     }
+    ]
+   },
+   "actual": {
+    "trigger": "Slide 2/Start",
+    "durationMs": 600,
+    "points": [
+     {
+      "x": 0.25,
+      "y": 0
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/transition-clients.test.ts",
+   "title": "D11 D06 compares native pairs and trigger paths across HTTP and MCP after restart [cap:SL-40] [cap:SL-41] [cap:CMD-DECK-SET-SLIDE] [cap:CMD-DECK-SET-BUILDS]",
+   "surface": "mcp",
+   "operation": "viewer path",
+   "expected": {
+    "durationMs": 600,
+    "trigger": "Slide 2/Start",
+    "points": [
+     {
+      "x": 0.25,
+      "y": 0
+     }
+    ]
+   },
+   "actual": {
+    "trigger": "Slide 2/Start",
+    "durationMs": 600,
+    "points": [
+     {
+      "x": 0.25,
+      "y": 0
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/transition-clients.test.ts",
+   "title": "D11 D06 compares native pairs and trigger paths through the installed client after restart [cap:SL-40] [cap:SL-41] [cap:CMD-DECK-SET-SLIDE] [cap:CMD-DECK-SET-BUILDS]",
+   "surface": "sdk",
+   "operation": "viewer midpoint",
+   "expected": {
+    "x": 120,
+    "y": 0
+   },
+   "actual": {
+    "x": 120,
+    "y": 0
+   }
+  },
+  {
+   "file": "packages/checks/src/server/transition-clients.test.ts",
+   "title": "D11 D06 compares native pairs and trigger paths across HTTP and MCP after restart [cap:SL-40] [cap:SL-41] [cap:CMD-DECK-SET-SLIDE] [cap:CMD-DECK-SET-BUILDS]",
+   "surface": "http",
+   "operation": "viewer midpoint",
+   "expected": {
+    "x": 120,
+    "y": 0
+   },
+   "actual": {
+    "x": 120,
+    "y": 0
+   }
+  },
+  {
+   "file": "packages/checks/src/server/transition-clients.test.ts",
+   "title": "D11 D06 compares native pairs and trigger paths across HTTP and MCP after restart [cap:SL-40] [cap:SL-41] [cap:CMD-DECK-SET-SLIDE] [cap:CMD-DECK-SET-BUILDS]",
+   "surface": "mcp",
+   "operation": "viewer midpoint",
+   "expected": {
+    "x": 120,
+    "y": 0
+   },
+   "actual": {
+    "x": 120,
+    "y": 0
+   }
+  },
+  {
+   "file": "packages/checks/src/server/transition-clients.test.ts",
+   "title": "D11 D06 compares native pairs and trigger paths through the installed client after restart [cap:SL-40] [cap:SL-41] [cap:CMD-DECK-SET-SLIDE] [cap:CMD-DECK-SET-BUILDS]",
+   "surface": "sdk",
+   "operation": "viewer discovery setSlide",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/transition-clients.test.ts",
+   "title": "D11 D06 compares native pairs and trigger paths across HTTP and MCP after restart [cap:SL-40] [cap:SL-41] [cap:CMD-DECK-SET-SLIDE] [cap:CMD-DECK-SET-BUILDS]",
+   "surface": "http",
+   "operation": "viewer discovery setSlide",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/transition-clients.test.ts",
+   "title": "D11 D06 compares native pairs and trigger paths across HTTP and MCP after restart [cap:SL-40] [cap:SL-41] [cap:CMD-DECK-SET-SLIDE] [cap:CMD-DECK-SET-BUILDS]",
+   "surface": "mcp",
+   "operation": "viewer discovery setSlide",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/transition-clients.test.ts",
+   "title": "D11 D06 compares native pairs and trigger paths through the installed client after restart [cap:SL-40] [cap:SL-41] [cap:CMD-DECK-SET-SLIDE] [cap:CMD-DECK-SET-BUILDS]",
+   "surface": "sdk",
+   "operation": "viewer edit setSlide",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/transition-clients.test.ts",
+   "title": "D11 D06 compares native pairs and trigger paths across HTTP and MCP after restart [cap:SL-40] [cap:SL-41] [cap:CMD-DECK-SET-SLIDE] [cap:CMD-DECK-SET-BUILDS]",
+   "surface": "http",
+   "operation": "viewer edit setSlide",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/transition-clients.test.ts",
+   "title": "D11 D06 compares native pairs and trigger paths across HTTP and MCP after restart [cap:SL-40] [cap:SL-41] [cap:CMD-DECK-SET-SLIDE] [cap:CMD-DECK-SET-BUILDS]",
+   "surface": "mcp",
+   "operation": "viewer edit setSlide",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/transition-clients.test.ts",
+   "title": "D11 D06 compares native pairs and trigger paths through the installed client after restart [cap:SL-40] [cap:SL-41] [cap:CMD-DECK-SET-SLIDE] [cap:CMD-DECK-SET-BUILDS]",
+   "surface": "sdk",
+   "operation": "viewer discovery setBuilds",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/transition-clients.test.ts",
+   "title": "D11 D06 compares native pairs and trigger paths across HTTP and MCP after restart [cap:SL-40] [cap:SL-41] [cap:CMD-DECK-SET-SLIDE] [cap:CMD-DECK-SET-BUILDS]",
+   "surface": "http",
+   "operation": "viewer discovery setBuilds",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/transition-clients.test.ts",
+   "title": "D11 D06 compares native pairs and trigger paths across HTTP and MCP after restart [cap:SL-40] [cap:SL-41] [cap:CMD-DECK-SET-SLIDE] [cap:CMD-DECK-SET-BUILDS]",
+   "surface": "mcp",
+   "operation": "viewer discovery setBuilds",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/transition-clients.test.ts",
+   "title": "D11 D06 compares native pairs and trigger paths through the installed client after restart [cap:SL-40] [cap:SL-41] [cap:CMD-DECK-SET-SLIDE] [cap:CMD-DECK-SET-BUILDS]",
+   "surface": "sdk",
+   "operation": "viewer edit setBuilds",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/transition-clients.test.ts",
+   "title": "D11 D06 compares native pairs and trigger paths across HTTP and MCP after restart [cap:SL-40] [cap:SL-41] [cap:CMD-DECK-SET-SLIDE] [cap:CMD-DECK-SET-BUILDS]",
+   "surface": "http",
+   "operation": "viewer edit setBuilds",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/transition-clients.test.ts",
+   "title": "D11 D06 compares native pairs and trigger paths across HTTP and MCP after restart [cap:SL-40] [cap:SL-41] [cap:CMD-DECK-SET-SLIDE] [cap:CMD-DECK-SET-BUILDS]",
+   "surface": "mcp",
+   "operation": "viewer edit setBuilds",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/transition-clients.test.ts",
+   "title": "D11 D06 compares native pairs and trigger paths through the installed client after restart [cap:SL-40] [cap:SL-41] [cap:CMD-DECK-SET-SLIDE] [cap:CMD-DECK-SET-BUILDS]",
+   "surface": "sdk",
+   "operation": "undo restores original amount",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/transition-clients.test.ts",
+   "title": "D11 D06 compares native pairs and trigger paths across HTTP and MCP after restart [cap:SL-40] [cap:SL-41] [cap:CMD-DECK-SET-SLIDE] [cap:CMD-DECK-SET-BUILDS]",
+   "surface": "http",
+   "operation": "undo restores original amount",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/transition-clients.test.ts",
+   "title": "D11 D06 compares native pairs and trigger paths across HTTP and MCP after restart [cap:SL-40] [cap:SL-41] [cap:CMD-DECK-SET-SLIDE] [cap:CMD-DECK-SET-BUILDS]",
+   "surface": "mcp",
+   "operation": "undo restores original amount",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/transition-clients.test.ts",
+   "title": "D11 D06 compares native pairs and trigger paths through the installed client after restart [cap:SL-40] [cap:SL-41] [cap:CMD-DECK-SET-SLIDE] [cap:CMD-DECK-SET-BUILDS]",
+   "surface": "sdk",
+   "operation": "undo removes path",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/transition-clients.test.ts",
+   "title": "D11 D06 compares native pairs and trigger paths across HTTP and MCP after restart [cap:SL-40] [cap:SL-41] [cap:CMD-DECK-SET-SLIDE] [cap:CMD-DECK-SET-BUILDS]",
+   "surface": "http",
+   "operation": "undo removes path",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/transition-clients.test.ts",
+   "title": "D11 D06 compares native pairs and trigger paths across HTTP and MCP after restart [cap:SL-40] [cap:SL-41] [cap:CMD-DECK-SET-SLIDE] [cap:CMD-DECK-SET-BUILDS]",
+   "surface": "mcp",
+   "operation": "undo removes path",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/transition-clients.test.ts",
+   "title": "D11 D06 compares native pairs and trigger paths through the installed client after restart [cap:SL-40] [cap:SL-41] [cap:CMD-DECK-SET-SLIDE] [cap:CMD-DECK-SET-BUILDS]",
+   "surface": "sdk",
+   "operation": "after redo paired origin",
+   "expected": {
+    "match": "name",
+    "from": "Slide 1/!!Profit"
+   },
+   "actual": {
+    "from": "Slide 1/!!Profit",
+    "match": "name"
+   }
+  },
+  {
+   "file": "packages/checks/src/server/transition-clients.test.ts",
+   "title": "D11 D06 compares native pairs and trigger paths across HTTP and MCP after restart [cap:SL-40] [cap:SL-41] [cap:CMD-DECK-SET-SLIDE] [cap:CMD-DECK-SET-BUILDS]",
+   "surface": "http",
+   "operation": "after redo paired origin",
+   "expected": {
+    "match": "name",
+    "from": "Slide 1/!!Profit"
+   },
+   "actual": {
+    "from": "Slide 1/!!Profit",
+    "match": "name"
+   }
+  },
+  {
+   "file": "packages/checks/src/server/transition-clients.test.ts",
+   "title": "D11 D06 compares native pairs and trigger paths across HTTP and MCP after restart [cap:SL-40] [cap:SL-41] [cap:CMD-DECK-SET-SLIDE] [cap:CMD-DECK-SET-BUILDS]",
+   "surface": "mcp",
+   "operation": "after redo paired origin",
+   "expected": {
+    "match": "name",
+    "from": "Slide 1/!!Profit"
+   },
+   "actual": {
+    "from": "Slide 1/!!Profit",
+    "match": "name"
+   }
+  },
+  {
+   "file": "packages/checks/src/server/transition-clients.test.ts",
+   "title": "D11 D06 compares native pairs and trigger paths through the installed client after restart [cap:SL-40] [cap:SL-41] [cap:CMD-DECK-SET-SLIDE] [cap:CMD-DECK-SET-BUILDS]",
+   "surface": "sdk",
+   "operation": "after redo path",
+   "expected": {
+    "durationMs": 600,
+    "trigger": "Slide 2/Start",
+    "points": [
+     {
+      "x": 0.25,
+      "y": 0
+     }
+    ]
+   },
+   "actual": {
+    "trigger": "Slide 2/Start",
+    "durationMs": 600,
+    "points": [
+     {
+      "x": 0.25,
+      "y": 0
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/transition-clients.test.ts",
+   "title": "D11 D06 compares native pairs and trigger paths across HTTP and MCP after restart [cap:SL-40] [cap:SL-41] [cap:CMD-DECK-SET-SLIDE] [cap:CMD-DECK-SET-BUILDS]",
+   "surface": "http",
+   "operation": "after redo path",
+   "expected": {
+    "durationMs": 600,
+    "trigger": "Slide 2/Start",
+    "points": [
+     {
+      "x": 0.25,
+      "y": 0
+     }
+    ]
+   },
+   "actual": {
+    "trigger": "Slide 2/Start",
+    "durationMs": 600,
+    "points": [
+     {
+      "x": 0.25,
+      "y": 0
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/transition-clients.test.ts",
+   "title": "D11 D06 compares native pairs and trigger paths across HTTP and MCP after restart [cap:SL-40] [cap:SL-41] [cap:CMD-DECK-SET-SLIDE] [cap:CMD-DECK-SET-BUILDS]",
+   "surface": "mcp",
+   "operation": "after redo path",
+   "expected": {
+    "durationMs": 600,
+    "trigger": "Slide 2/Start",
+    "points": [
+     {
+      "x": 0.25,
+      "y": 0
+     }
+    ]
+   },
+   "actual": {
+    "trigger": "Slide 2/Start",
+    "durationMs": 600,
+    "points": [
+     {
+      "x": 0.25,
+      "y": 0
+     }
+    ]
+   }
+  },
+  {
+   "file": "packages/checks/src/server/transition-clients.test.ts",
+   "title": "D11 D06 compares native pairs and trigger paths through the installed client after restart [cap:SL-40] [cap:SL-41] [cap:CMD-DECK-SET-SLIDE] [cap:CMD-DECK-SET-BUILDS]",
+   "surface": "sdk",
+   "operation": "after redo midpoint",
+   "expected": {
+    "x": 120,
+    "y": 0
+   },
+   "actual": {
+    "x": 120,
+    "y": 0
+   }
+  },
+  {
+   "file": "packages/checks/src/server/transition-clients.test.ts",
+   "title": "D11 D06 compares native pairs and trigger paths across HTTP and MCP after restart [cap:SL-40] [cap:SL-41] [cap:CMD-DECK-SET-SLIDE] [cap:CMD-DECK-SET-BUILDS]",
+   "surface": "http",
+   "operation": "after redo midpoint",
+   "expected": {
+    "x": 120,
+    "y": 0
+   },
+   "actual": {
+    "x": 120,
+    "y": 0
+   }
+  },
+  {
+   "file": "packages/checks/src/server/transition-clients.test.ts",
+   "title": "D11 D06 compares native pairs and trigger paths across HTTP and MCP after restart [cap:SL-40] [cap:SL-41] [cap:CMD-DECK-SET-SLIDE] [cap:CMD-DECK-SET-BUILDS]",
+   "surface": "mcp",
+   "operation": "after redo midpoint",
+   "expected": {
+    "x": 120,
+    "y": 0
+   },
+   "actual": {
+    "x": 120,
+    "y": 0
+   }
+  }
+ ]
+}

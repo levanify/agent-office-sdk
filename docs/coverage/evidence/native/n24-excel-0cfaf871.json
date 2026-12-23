@@ -1,0 +1,14 @@
+{
+  "id": "N24",
+  "kind": "native",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Microsoft Excel opens and saves each file, and our reader opens what it saved",
+  "fixture": "wrong-shapes",
+  "expected": "26 matched",
+  "actual": "26 matched",
+  "client": "Microsoft Excel 16.118 for Mac",
+  "scope": "Only the places and facts listed in the rows, in this program version on macOS",
+  "provider": "Synthetic files made by our SDK, with expected results written beforehand",
+  "path": "docs/coverage/evidence/native/n24-excel-0cfaf871-cases.json",
+  "digest": "dc3cf48e6b91b21e36b0059f62623899740b6b618c61f255a63646e9224eb81f"
+}

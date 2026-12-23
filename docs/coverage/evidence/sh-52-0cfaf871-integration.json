@@ -1,0 +1,14 @@
+{
+  "id": "SH-52",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of slicer-clients.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/slicer-clients.test.ts",
+  "scope": "27 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "81 matched",
+  "actual": "81 matched",
+  "path": "docs/coverage/evidence/sh-52-0cfaf871-integration-results.json",
+  "digest": "f1a2ce818bece29653604758e34c1f6d1471383d9cb788b5273be75d30bd7ac8"
+}

@@ -1,0 +1,150 @@
+{
+  "id": "S12",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "rows": [
+    {
+      "fixture": "sorted",
+      "input": "816d009ac4d1933a758819f9387cf1c3da2b836e6d6ccc70e7bf2574e6a2ad20",
+      "saved": "b4cb9fcd916d77496a0a0c31ad4440a51c20adbf014b7035d4bca779b0b80df3",
+      "at": "Sheet1!B2 value · saved by Office",
+      "operation": "numbers, text, a truth value and a blank are sorted upwards",
+      "expected": 5,
+      "actual": 5
+    },
+    {
+      "fixture": "sorted",
+      "input": "816d009ac4d1933a758819f9387cf1c3da2b836e6d6ccc70e7bf2574e6a2ad20",
+      "saved": "b4cb9fcd916d77496a0a0c31ad4440a51c20adbf014b7035d4bca779b0b80df3",
+      "at": "Sheet1!B3 value · saved by Office",
+      "operation": "numbers, text, a truth value and a blank are sorted upwards",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "sorted",
+      "input": "816d009ac4d1933a758819f9387cf1c3da2b836e6d6ccc70e7bf2574e6a2ad20",
+      "saved": "b4cb9fcd916d77496a0a0c31ad4440a51c20adbf014b7035d4bca779b0b80df3",
+      "at": "Sheet1!B4 value · saved by Office",
+      "operation": "numbers, text, a truth value and a blank are sorted upwards",
+      "expected": 4,
+      "actual": 4
+    },
+    {
+      "fixture": "sorted",
+      "input": "816d009ac4d1933a758819f9387cf1c3da2b836e6d6ccc70e7bf2574e6a2ad20",
+      "saved": "b4cb9fcd916d77496a0a0c31ad4440a51c20adbf014b7035d4bca779b0b80df3",
+      "at": "Sheet1!B5 value · saved by Office",
+      "operation": "numbers, text, a truth value and a blank are sorted upwards",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "sorted",
+      "input": "816d009ac4d1933a758819f9387cf1c3da2b836e6d6ccc70e7bf2574e6a2ad20",
+      "saved": "b4cb9fcd916d77496a0a0c31ad4440a51c20adbf014b7035d4bca779b0b80df3",
+      "at": "Sheet1!B6 value · saved by Office",
+      "operation": "numbers, text, a truth value and a blank are sorted upwards",
+      "expected": 6,
+      "actual": 6
+    },
+    {
+      "fixture": "sorted",
+      "input": "816d009ac4d1933a758819f9387cf1c3da2b836e6d6ccc70e7bf2574e6a2ad20",
+      "saved": "b4cb9fcd916d77496a0a0c31ad4440a51c20adbf014b7035d4bca779b0b80df3",
+      "at": "Sheet1!B7 value · saved by Office",
+      "operation": "numbers, text, a truth value and a blank are sorted upwards",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "sorted",
+      "input": "816d009ac4d1933a758819f9387cf1c3da2b836e6d6ccc70e7bf2574e6a2ad20",
+      "saved": "b4cb9fcd916d77496a0a0c31ad4440a51c20adbf014b7035d4bca779b0b80df3",
+      "at": "Sheet1!D1 value · saved by Office",
+      "operation": "numbers, text, a truth value and a blank are sorted upwards",
+      "expected": 5,
+      "actual": 5
+    },
+    {
+      "fixture": "sorted",
+      "input": "816d009ac4d1933a758819f9387cf1c3da2b836e6d6ccc70e7bf2574e6a2ad20",
+      "saved": "b4cb9fcd916d77496a0a0c31ad4440a51c20adbf014b7035d4bca779b0b80df3",
+      "at": "Sheet1!D2 value · saved by Office",
+      "operation": "numbers, text, a truth value and a blank are sorted upwards",
+      "expected": 21,
+      "actual": 21
+    },
+    {
+      "fixture": "sorted",
+      "input": "816d009ac4d1933a758819f9387cf1c3da2b836e6d6ccc70e7bf2574e6a2ad20",
+      "saved": "b4cb9fcd916d77496a0a0c31ad4440a51c20adbf014b7035d4bca779b0b80df3",
+      "at": "Sheet1!B2 value · reopened by us",
+      "operation": "numbers, text, a truth value and a blank are sorted upwards",
+      "expected": 5,
+      "actual": 5
+    },
+    {
+      "fixture": "sorted",
+      "input": "816d009ac4d1933a758819f9387cf1c3da2b836e6d6ccc70e7bf2574e6a2ad20",
+      "saved": "b4cb9fcd916d77496a0a0c31ad4440a51c20adbf014b7035d4bca779b0b80df3",
+      "at": "Sheet1!B3 value · reopened by us",
+      "operation": "numbers, text, a truth value and a blank are sorted upwards",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "sorted",
+      "input": "816d009ac4d1933a758819f9387cf1c3da2b836e6d6ccc70e7bf2574e6a2ad20",
+      "saved": "b4cb9fcd916d77496a0a0c31ad4440a51c20adbf014b7035d4bca779b0b80df3",
+      "at": "Sheet1!B4 value · reopened by us",
+      "operation": "numbers, text, a truth value and a blank are sorted upwards",
+      "expected": 4,
+      "actual": 4
+    },
+    {
+      "fixture": "sorted",
+      "input": "816d009ac4d1933a758819f9387cf1c3da2b836e6d6ccc70e7bf2574e6a2ad20",
+      "saved": "b4cb9fcd916d77496a0a0c31ad4440a51c20adbf014b7035d4bca779b0b80df3",
+      "at": "Sheet1!B5 value · reopened by us",
+      "operation": "numbers, text, a truth value and a blank are sorted upwards",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "sorted",
+      "input": "816d009ac4d1933a758819f9387cf1c3da2b836e6d6ccc70e7bf2574e6a2ad20",
+      "saved": "b4cb9fcd916d77496a0a0c31ad4440a51c20adbf014b7035d4bca779b0b80df3",
+      "at": "Sheet1!B6 value · reopened by us",
+      "operation": "numbers, text, a truth value and a blank are sorted upwards",
+      "expected": 6,
+      "actual": 6
+    },
+    {
+      "fixture": "sorted",
+      "input": "816d009ac4d1933a758819f9387cf1c3da2b836e6d6ccc70e7bf2574e6a2ad20",
+      "saved": "b4cb9fcd916d77496a0a0c31ad4440a51c20adbf014b7035d4bca779b0b80df3",
+      "at": "Sheet1!B7 value · reopened by us",
+      "operation": "numbers, text, a truth value and a blank are sorted upwards",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "sorted",
+      "input": "816d009ac4d1933a758819f9387cf1c3da2b836e6d6ccc70e7bf2574e6a2ad20",
+      "saved": "b4cb9fcd916d77496a0a0c31ad4440a51c20adbf014b7035d4bca779b0b80df3",
+      "at": "Sheet1!D1 value · reopened by us",
+      "operation": "numbers, text, a truth value and a blank are sorted upwards",
+      "expected": 5,
+      "actual": 5
+    },
+    {
+      "fixture": "sorted",
+      "input": "816d009ac4d1933a758819f9387cf1c3da2b836e6d6ccc70e7bf2574e6a2ad20",
+      "saved": "b4cb9fcd916d77496a0a0c31ad4440a51c20adbf014b7035d4bca779b0b80df3",
+      "at": "Sheet1!D2 value · reopened by us",
+      "operation": "numbers, text, a truth value and a blank are sorted upwards",
+      "expected": 21,
+      "actual": 21
+    }
+  ]
+}

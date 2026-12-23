@@ -1,0 +1,114 @@
+{
+  "id": "SH-19",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "rows": [
+    {
+      "fixture": "ties-and-links",
+      "input": "f7d109adba424a6d6c01d6bfa8955d0969c90be69550aa61b53eb4d6e0539801",
+      "saved": "178f860d68b91868eb09967cf7e6b6b5cb9bdfa68032a40b858ef0c167bc4f8d",
+      "at": "Sheet1!C2 value · saved by Office",
+      "operation": "ties are sorted on a second key, and each row keeps its own link",
+      "expected": "e20",
+      "actual": "e20"
+    },
+    {
+      "fixture": "ties-and-links",
+      "input": "f7d109adba424a6d6c01d6bfa8955d0969c90be69550aa61b53eb4d6e0539801",
+      "saved": "178f860d68b91868eb09967cf7e6b6b5cb9bdfa68032a40b858ef0c167bc4f8d",
+      "at": "Sheet1!C3 value · saved by Office",
+      "operation": "ties are sorted on a second key, and each row keeps its own link",
+      "expected": "e10",
+      "actual": "e10"
+    },
+    {
+      "fixture": "ties-and-links",
+      "input": "f7d109adba424a6d6c01d6bfa8955d0969c90be69550aa61b53eb4d6e0539801",
+      "saved": "178f860d68b91868eb09967cf7e6b6b5cb9bdfa68032a40b858ef0c167bc4f8d",
+      "at": "Sheet1!C4 value · saved by Office",
+      "operation": "ties are sorted on a second key, and each row keeps its own link",
+      "expected": "n20",
+      "actual": "n20"
+    },
+    {
+      "fixture": "ties-and-links",
+      "input": "f7d109adba424a6d6c01d6bfa8955d0969c90be69550aa61b53eb4d6e0539801",
+      "saved": "178f860d68b91868eb09967cf7e6b6b5cb9bdfa68032a40b858ef0c167bc4f8d",
+      "at": "Sheet1!C5 value · saved by Office",
+      "operation": "ties are sorted on a second key, and each row keeps its own link",
+      "expected": "n10",
+      "actual": "n10"
+    },
+    {
+      "fixture": "ties-and-links",
+      "input": "f7d109adba424a6d6c01d6bfa8955d0969c90be69550aa61b53eb4d6e0539801",
+      "saved": "178f860d68b91868eb09967cf7e6b6b5cb9bdfa68032a40b858ef0c167bc4f8d",
+      "at": "Sheet1!C5 link · saved by Office",
+      "operation": "ties are sorted on a second key, and each row keeps its own link",
+      "expected": "https://example.com/n10",
+      "actual": "https://example.com/n10"
+    },
+    {
+      "fixture": "ties-and-links",
+      "input": "f7d109adba424a6d6c01d6bfa8955d0969c90be69550aa61b53eb4d6e0539801",
+      "saved": "178f860d68b91868eb09967cf7e6b6b5cb9bdfa68032a40b858ef0c167bc4f8d",
+      "at": "Sheet1!E2 value · saved by Office",
+      "operation": "ties are sorted on a second key, and each row keeps its own link",
+      "expected": "n20",
+      "actual": "n20"
+    },
+    {
+      "fixture": "ties-and-links",
+      "input": "f7d109adba424a6d6c01d6bfa8955d0969c90be69550aa61b53eb4d6e0539801",
+      "saved": "178f860d68b91868eb09967cf7e6b6b5cb9bdfa68032a40b858ef0c167bc4f8d",
+      "at": "Sheet1!C2 value · reopened by us",
+      "operation": "ties are sorted on a second key, and each row keeps its own link",
+      "expected": "e20",
+      "actual": "e20"
+    },
+    {
+      "fixture": "ties-and-links",
+      "input": "f7d109adba424a6d6c01d6bfa8955d0969c90be69550aa61b53eb4d6e0539801",
+      "saved": "178f860d68b91868eb09967cf7e6b6b5cb9bdfa68032a40b858ef0c167bc4f8d",
+      "at": "Sheet1!C3 value · reopened by us",
+      "operation": "ties are sorted on a second key, and each row keeps its own link",
+      "expected": "e10",
+      "actual": "e10"
+    },
+    {
+      "fixture": "ties-and-links",
+      "input": "f7d109adba424a6d6c01d6bfa8955d0969c90be69550aa61b53eb4d6e0539801",
+      "saved": "178f860d68b91868eb09967cf7e6b6b5cb9bdfa68032a40b858ef0c167bc4f8d",
+      "at": "Sheet1!C4 value · reopened by us",
+      "operation": "ties are sorted on a second key, and each row keeps its own link",
+      "expected": "n20",
+      "actual": "n20"
+    },
+    {
+      "fixture": "ties-and-links",
+      "input": "f7d109adba424a6d6c01d6bfa8955d0969c90be69550aa61b53eb4d6e0539801",
+      "saved": "178f860d68b91868eb09967cf7e6b6b5cb9bdfa68032a40b858ef0c167bc4f8d",
+      "at": "Sheet1!C5 value · reopened by us",
+      "operation": "ties are sorted on a second key, and each row keeps its own link",
+      "expected": "n10",
+      "actual": "n10"
+    },
+    {
+      "fixture": "ties-and-links",
+      "input": "f7d109adba424a6d6c01d6bfa8955d0969c90be69550aa61b53eb4d6e0539801",
+      "saved": "178f860d68b91868eb09967cf7e6b6b5cb9bdfa68032a40b858ef0c167bc4f8d",
+      "at": "Sheet1!C5 link · reopened by us",
+      "operation": "ties are sorted on a second key, and each row keeps its own link",
+      "expected": "https://example.com/n10",
+      "actual": "https://example.com/n10"
+    },
+    {
+      "fixture": "ties-and-links",
+      "input": "f7d109adba424a6d6c01d6bfa8955d0969c90be69550aa61b53eb4d6e0539801",
+      "saved": "178f860d68b91868eb09967cf7e6b6b5cb9bdfa68032a40b858ef0c167bc4f8d",
+      "at": "Sheet1!E2 value · reopened by us",
+      "operation": "ties are sorted on a second key, and each row keeps its own link",
+      "expected": "n20",
+      "actual": "n20"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "SH-17",
+  "kind": "native",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Microsoft Excel opens and saves each file, and our reader opens what it saved",
+  "fixture": "scales-bars-and-icons",
+  "expected": "17 matched",
+  "actual": "17 matched",
+  "client": "Microsoft Excel 16.118 for Mac",
+  "scope": "Only the places and facts listed in the rows, in this program version on macOS",
+  "provider": "Synthetic files made by our SDK, with expected results written beforehand",
+  "path": "docs/coverage/evidence/native/sh-17-excel-0cfaf871-cases.json",
+  "digest": "69b211aaf1596fe372bbd8bcb748c4908f37dde2a3f229c91f520760cb7d94c1"
+}

@@ -1,0 +1,14 @@
+{
+  "id": "DO-16",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of outline-clients.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/outline-clients.test.ts",
+  "scope": "5 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "15 matched",
+  "actual": "15 matched",
+  "path": "docs/coverage/evidence/do-16-0cfaf871-integration-results.json",
+  "digest": "fbe4aaef3120f6d59bbb70725abf6db6bbcc84a9567a864b235426a9f9be8dad"
+}

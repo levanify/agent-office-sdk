@@ -1,0 +1,14 @@
+{
+  "id": "CMD-PDF-PAGE-BOXES",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of page-boxes.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/page-boxes.test.ts",
+  "scope": "24 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "72 matched",
+  "actual": "72 matched",
+  "path": "docs/coverage/evidence/cmd-pdf-page-boxes-0cfaf871-integration-results.json",
+  "digest": "45c4d66df1d358b552039a9431978c842623bf441a6d01bf3158eafe98916a3b"
+}

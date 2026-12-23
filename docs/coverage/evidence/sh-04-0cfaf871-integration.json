@@ -1,0 +1,14 @@
+{
+  "id": "SH-04",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of worksheet-span-clients.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/worksheet-span-clients.test.ts",
+  "scope": "14 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "42 matched",
+  "actual": "42 matched",
+  "path": "docs/coverage/evidence/sh-04-0cfaf871-integration-results.json",
+  "digest": "a79bf98ae39f83a5b3fa212149ca25c2554dd1edd52bd16261e2b9b9d0bd3ee4"
+}

@@ -1,0 +1,14 @@
+{
+  "id": "SL-16",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of writing-clients.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/writing-clients.test.ts",
+  "scope": "37 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "111 matched",
+  "actual": "111 matched",
+  "path": "docs/coverage/evidence/sl-16-0cfaf871-integration-results.json",
+  "digest": "ba65e2ba5a22c4e8de4e68160b2ae32f709faa61ee43b0aebf59931c535ab056"
+}

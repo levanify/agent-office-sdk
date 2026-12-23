@@ -1,0 +1,813 @@
+{
+ "id": "CMD-PDF-BATES",
+ "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+ "run": "Bun test run of bates.test.ts",
+ "fixture": "The files that these cases create: packages/checks/src/server/bates.test.ts",
+ "kind": "integration",
+ "rows": [
+  {
+   "file": "packages/checks/src/server/bates.test.ts",
+   "title": "L09 numbers two PDF files and rejects overlapping reservations with the installed client [cap:PD-28] [cap:CMD-PDF-BATES]",
+   "operation": "discovery",
+   "surface": "sdk",
+   "expected": [
+    "pdf.bates",
+    "editor",
+    "allowed"
+   ],
+   "actual": [
+    "pdf.bates",
+    "editor",
+    "allowed"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/bates.test.ts",
+   "title": "L09 compares permanent PDF labels and races over HTTP and MCP [cap:PD-28] [cap:CMD-PDF-BATES]",
+   "operation": "discovery",
+   "surface": "http",
+   "expected": [
+    "pdf.bates",
+    "editor",
+    "allowed"
+   ],
+   "actual": [
+    "pdf.bates",
+    "editor",
+    "allowed"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/bates.test.ts",
+   "title": "L09 compares permanent PDF labels and races over HTTP and MCP [cap:PD-28] [cap:CMD-PDF-BATES]",
+   "operation": "discovery",
+   "surface": "mcp",
+   "expected": [
+    "pdf.bates",
+    "editor",
+    "allowed"
+   ],
+   "actual": [
+    "pdf.bates",
+    "editor",
+    "allowed"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/bates.test.ts",
+   "title": "L09 numbers two PDF files and rejects overlapping reservations with the installed client [cap:PD-28] [cap:CMD-PDF-BATES]",
+   "operation": "viewer operation",
+   "surface": "sdk",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/bates.test.ts",
+   "title": "L09 compares permanent PDF labels and races over HTTP and MCP [cap:PD-28] [cap:CMD-PDF-BATES]",
+   "operation": "viewer operation",
+   "surface": "http",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/bates.test.ts",
+   "title": "L09 compares permanent PDF labels and races over HTTP and MCP [cap:PD-28] [cap:CMD-PDF-BATES]",
+   "operation": "viewer operation",
+   "surface": "mcp",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/bates.test.ts",
+   "title": "L09 numbers two PDF files and rejects overlapping reservations with the installed client [cap:PD-28] [cap:CMD-PDF-BATES]",
+   "operation": "viewer",
+   "surface": "sdk",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/bates.test.ts",
+   "title": "L09 compares permanent PDF labels and races over HTTP and MCP [cap:PD-28] [cap:CMD-PDF-BATES]",
+   "operation": "viewer",
+   "surface": "http",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/bates.test.ts",
+   "title": "L09 compares permanent PDF labels and races over HTTP and MCP [cap:PD-28] [cap:CMD-PDF-BATES]",
+   "operation": "viewer",
+   "surface": "mcp",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/bates.test.ts",
+   "title": "L09 numbers two PDF files and rejects overlapping reservations with the installed client [cap:PD-28] [cap:CMD-PDF-BATES]",
+   "operation": "tenant",
+   "surface": "sdk",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/bates.test.ts",
+   "title": "L09 compares permanent PDF labels and races over HTTP and MCP [cap:PD-28] [cap:CMD-PDF-BATES]",
+   "operation": "tenant",
+   "surface": "http",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/bates.test.ts",
+   "title": "L09 compares permanent PDF labels and races over HTTP and MCP [cap:PD-28] [cap:CMD-PDF-BATES]",
+   "operation": "tenant",
+   "surface": "mcp",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/bates.test.ts",
+   "title": "L09 numbers two PDF files and rejects overlapping reservations with the installed client [cap:PD-28] [cap:CMD-PDF-BATES]",
+   "operation": "missing",
+   "surface": "sdk",
+   "expected": "deleted",
+   "actual": "deleted"
+  },
+  {
+   "file": "packages/checks/src/server/bates.test.ts",
+   "title": "L09 compares permanent PDF labels and races over HTTP and MCP [cap:PD-28] [cap:CMD-PDF-BATES]",
+   "operation": "missing",
+   "surface": "http",
+   "expected": "deleted",
+   "actual": "deleted"
+  },
+  {
+   "file": "packages/checks/src/server/bates.test.ts",
+   "title": "L09 compares permanent PDF labels and races over HTTP and MCP [cap:PD-28] [cap:CMD-PDF-BATES]",
+   "operation": "missing",
+   "surface": "mcp",
+   "expected": "deleted",
+   "actual": "deleted"
+  },
+  {
+   "file": "packages/checks/src/server/bates.test.ts",
+   "title": "L09 numbers two PDF files and rejects overlapping reservations with the installed client [cap:PD-28] [cap:CMD-PDF-BATES]",
+   "operation": "padding",
+   "surface": "sdk",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/bates.test.ts",
+   "title": "L09 compares permanent PDF labels and races over HTTP and MCP [cap:PD-28] [cap:CMD-PDF-BATES]",
+   "operation": "padding",
+   "surface": "http",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/bates.test.ts",
+   "title": "L09 compares permanent PDF labels and races over HTTP and MCP [cap:PD-28] [cap:CMD-PDF-BATES]",
+   "operation": "padding",
+   "surface": "mcp",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/bates.test.ts",
+   "title": "L09 numbers two PDF files and rejects overlapping reservations with the installed client [cap:PD-28] [cap:CMD-PDF-BATES]",
+   "operation": "retry",
+   "surface": "sdk",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/bates.test.ts",
+   "title": "L09 compares permanent PDF labels and races over HTTP and MCP [cap:PD-28] [cap:CMD-PDF-BATES]",
+   "operation": "retry",
+   "surface": "http",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/bates.test.ts",
+   "title": "L09 compares permanent PDF labels and races over HTTP and MCP [cap:PD-28] [cap:CMD-PDF-BATES]",
+   "operation": "retry",
+   "surface": "mcp",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/bates.test.ts",
+   "title": "L09 numbers two PDF files and rejects overlapping reservations with the installed client [cap:PD-28] [cap:CMD-PDF-BATES]",
+   "operation": "summary",
+   "surface": "sdk",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/bates.test.ts",
+   "title": "L09 compares permanent PDF labels and races over HTTP and MCP [cap:PD-28] [cap:CMD-PDF-BATES]",
+   "operation": "summary",
+   "surface": "http",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/bates.test.ts",
+   "title": "L09 compares permanent PDF labels and races over HTTP and MCP [cap:PD-28] [cap:CMD-PDF-BATES]",
+   "operation": "summary",
+   "surface": "mcp",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/bates.test.ts",
+   "title": "L09 numbers two PDF files and rejects overlapping reservations with the installed client [cap:PD-28] [cap:CMD-PDF-BATES]",
+   "operation": "first batch",
+   "surface": "sdk",
+   "expected": [
+    "DOC-0099",
+    "DOC-0100"
+   ],
+   "actual": [
+    "DOC-0099",
+    "DOC-0100"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/bates.test.ts",
+   "title": "L09 compares permanent PDF labels and races over HTTP and MCP [cap:PD-28] [cap:CMD-PDF-BATES]",
+   "operation": "first batch",
+   "surface": "http",
+   "expected": [
+    "DOC-0099",
+    "DOC-0100"
+   ],
+   "actual": [
+    "DOC-0099",
+    "DOC-0100"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/bates.test.ts",
+   "title": "L09 compares permanent PDF labels and races over HTTP and MCP [cap:PD-28] [cap:CMD-PDF-BATES]",
+   "operation": "first batch",
+   "surface": "mcp",
+   "expected": [
+    "DOC-0099",
+    "DOC-0100"
+   ],
+   "actual": [
+    "DOC-0099",
+    "DOC-0100"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/bates.test.ts",
+   "title": "L09 numbers two PDF files and rejects overlapping reservations with the installed client [cap:PD-28] [cap:CMD-PDF-BATES]",
+   "operation": "stale",
+   "surface": "sdk",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/bates.test.ts",
+   "title": "L09 compares permanent PDF labels and races over HTTP and MCP [cap:PD-28] [cap:CMD-PDF-BATES]",
+   "operation": "stale",
+   "surface": "http",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/bates.test.ts",
+   "title": "L09 compares permanent PDF labels and races over HTTP and MCP [cap:PD-28] [cap:CMD-PDF-BATES]",
+   "operation": "stale",
+   "surface": "mcp",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/bates.test.ts",
+   "title": "L09 numbers two PDF files and rejects overlapping reservations with the installed client [cap:PD-28] [cap:CMD-PDF-BATES]",
+   "operation": "repeat allocation",
+   "surface": "sdk",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/bates.test.ts",
+   "title": "L09 compares permanent PDF labels and races over HTTP and MCP [cap:PD-28] [cap:CMD-PDF-BATES]",
+   "operation": "repeat allocation",
+   "surface": "http",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/bates.test.ts",
+   "title": "L09 compares permanent PDF labels and races over HTTP and MCP [cap:PD-28] [cap:CMD-PDF-BATES]",
+   "operation": "repeat allocation",
+   "surface": "mcp",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/bates.test.ts",
+   "title": "L09 numbers two PDF files and rejects overlapping reservations with the installed client [cap:PD-28] [cap:CMD-PDF-BATES]",
+   "operation": "comparison",
+   "surface": "sdk",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/bates.test.ts",
+   "title": "L09 compares permanent PDF labels and races over HTTP and MCP [cap:PD-28] [cap:CMD-PDF-BATES]",
+   "operation": "comparison",
+   "surface": "http",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/bates.test.ts",
+   "title": "L09 compares permanent PDF labels and races over HTTP and MCP [cap:PD-28] [cap:CMD-PDF-BATES]",
+   "operation": "comparison",
+   "surface": "mcp",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/bates.test.ts",
+   "title": "L09 numbers two PDF files and rejects overlapping reservations with the installed client [cap:PD-28] [cap:CMD-PDF-BATES]",
+   "operation": "copy collision",
+   "surface": "sdk",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/bates.test.ts",
+   "title": "L09 compares permanent PDF labels and races over HTTP and MCP [cap:PD-28] [cap:CMD-PDF-BATES]",
+   "operation": "copy collision",
+   "surface": "http",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/bates.test.ts",
+   "title": "L09 compares permanent PDF labels and races over HTTP and MCP [cap:PD-28] [cap:CMD-PDF-BATES]",
+   "operation": "copy collision",
+   "surface": "mcp",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/bates.test.ts",
+   "title": "L09 numbers two PDF files and rejects overlapping reservations with the installed client [cap:PD-28] [cap:CMD-PDF-BATES]",
+   "operation": "overlap",
+   "surface": "sdk",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/bates.test.ts",
+   "title": "L09 compares permanent PDF labels and races over HTTP and MCP [cap:PD-28] [cap:CMD-PDF-BATES]",
+   "operation": "overlap",
+   "surface": "http",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/bates.test.ts",
+   "title": "L09 compares permanent PDF labels and races over HTTP and MCP [cap:PD-28] [cap:CMD-PDF-BATES]",
+   "operation": "overlap",
+   "surface": "mcp",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/bates.test.ts",
+   "title": "L09 numbers two PDF files and rejects overlapping reservations with the installed client [cap:PD-28] [cap:CMD-PDF-BATES]",
+   "operation": "rollback",
+   "surface": "sdk",
+   "expected": [
+    "",
+    ""
+   ],
+   "actual": [
+    "",
+    ""
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/bates.test.ts",
+   "title": "L09 compares permanent PDF labels and races over HTTP and MCP [cap:PD-28] [cap:CMD-PDF-BATES]",
+   "operation": "rollback",
+   "surface": "http",
+   "expected": [
+    "",
+    ""
+   ],
+   "actual": [
+    "",
+    ""
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/bates.test.ts",
+   "title": "L09 compares permanent PDF labels and races over HTTP and MCP [cap:PD-28] [cap:CMD-PDF-BATES]",
+   "operation": "rollback",
+   "surface": "mcp",
+   "expected": [
+    "",
+    ""
+   ],
+   "actual": [
+    "",
+    ""
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/bates.test.ts",
+   "title": "L09 numbers two PDF files and rejects overlapping reservations with the installed client [cap:PD-28] [cap:CMD-PDF-BATES]",
+   "operation": "next file",
+   "surface": "sdk",
+   "expected": [
+    "DOC-0101",
+    "DOC-0102"
+   ],
+   "actual": [
+    "DOC-0101",
+    "DOC-0102"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/bates.test.ts",
+   "title": "L09 compares permanent PDF labels and races over HTTP and MCP [cap:PD-28] [cap:CMD-PDF-BATES]",
+   "operation": "next file",
+   "surface": "http",
+   "expected": [
+    "DOC-0101",
+    "DOC-0102"
+   ],
+   "actual": [
+    "DOC-0101",
+    "DOC-0102"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/bates.test.ts",
+   "title": "L09 compares permanent PDF labels and races over HTTP and MCP [cap:PD-28] [cap:CMD-PDF-BATES]",
+   "operation": "next file",
+   "surface": "mcp",
+   "expected": [
+    "DOC-0101",
+    "DOC-0102"
+   ],
+   "actual": [
+    "DOC-0101",
+    "DOC-0102"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/bates.test.ts",
+   "title": "L09 numbers two PDF files and rejects overlapping reservations with the installed client [cap:PD-28] [cap:CMD-PDF-BATES]",
+   "operation": "undo",
+   "surface": "sdk",
+   "expected": [
+    "",
+    ""
+   ],
+   "actual": [
+    "",
+    ""
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/bates.test.ts",
+   "title": "L09 compares permanent PDF labels and races over HTTP and MCP [cap:PD-28] [cap:CMD-PDF-BATES]",
+   "operation": "undo",
+   "surface": "http",
+   "expected": [
+    "",
+    ""
+   ],
+   "actual": [
+    "",
+    ""
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/bates.test.ts",
+   "title": "L09 compares permanent PDF labels and races over HTTP and MCP [cap:PD-28] [cap:CMD-PDF-BATES]",
+   "operation": "undo",
+   "surface": "mcp",
+   "expected": [
+    "",
+    ""
+   ],
+   "actual": [
+    "",
+    ""
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/bates.test.ts",
+   "title": "L09 numbers two PDF files and rejects overlapping reservations with the installed client [cap:PD-28] [cap:CMD-PDF-BATES]",
+   "operation": "redo",
+   "surface": "sdk",
+   "expected": [
+    "DOC-0101",
+    "DOC-0102"
+   ],
+   "actual": [
+    "DOC-0101",
+    "DOC-0102"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/bates.test.ts",
+   "title": "L09 compares permanent PDF labels and races over HTTP and MCP [cap:PD-28] [cap:CMD-PDF-BATES]",
+   "operation": "redo",
+   "surface": "http",
+   "expected": [
+    "DOC-0101",
+    "DOC-0102"
+   ],
+   "actual": [
+    "DOC-0101",
+    "DOC-0102"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/bates.test.ts",
+   "title": "L09 compares permanent PDF labels and races over HTTP and MCP [cap:PD-28] [cap:CMD-PDF-BATES]",
+   "operation": "redo",
+   "surface": "mcp",
+   "expected": [
+    "DOC-0101",
+    "DOC-0102"
+   ],
+   "actual": [
+    "DOC-0101",
+    "DOC-0102"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/bates.test.ts",
+   "title": "L09 numbers two PDF files and rejects overlapping reservations with the installed client [cap:PD-28] [cap:CMD-PDF-BATES]",
+   "operation": "one reservation",
+   "surface": "sdk",
+   "expected": [
+    "changed_since",
+    "saved"
+   ],
+   "actual": [
+    "changed_since",
+    "saved"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/bates.test.ts",
+   "title": "L09 compares permanent PDF labels and races over HTTP and MCP [cap:PD-28] [cap:CMD-PDF-BATES]",
+   "operation": "one reservation",
+   "surface": "http",
+   "expected": [
+    "changed_since",
+    "saved"
+   ],
+   "actual": [
+    "changed_since",
+    "saved"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/bates.test.ts",
+   "title": "L09 compares permanent PDF labels and races over HTTP and MCP [cap:PD-28] [cap:CMD-PDF-BATES]",
+   "operation": "one reservation",
+   "surface": "mcp",
+   "expected": [
+    "changed_since",
+    "saved"
+   ],
+   "actual": [
+    "changed_since",
+    "saved"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/bates.test.ts",
+   "title": "L09 numbers two PDF files and rejects overlapping reservations with the installed client [cap:PD-28] [cap:CMD-PDF-BATES]",
+   "operation": "one consecutive range",
+   "surface": "sdk",
+   "expected": [
+    "DOC-0103",
+    "DOC-0104"
+   ],
+   "actual": [
+    "DOC-0103",
+    "DOC-0104"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/bates.test.ts",
+   "title": "L09 compares permanent PDF labels and races over HTTP and MCP [cap:PD-28] [cap:CMD-PDF-BATES]",
+   "operation": "one consecutive range",
+   "surface": "http",
+   "expected": [
+    "DOC-0103",
+    "DOC-0104"
+   ],
+   "actual": [
+    "DOC-0103",
+    "DOC-0104"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/bates.test.ts",
+   "title": "L09 compares permanent PDF labels and races over HTTP and MCP [cap:PD-28] [cap:CMD-PDF-BATES]",
+   "operation": "one consecutive range",
+   "surface": "mcp",
+   "expected": [
+    "DOC-0103",
+    "DOC-0104"
+   ],
+   "actual": [
+    "DOC-0103",
+    "DOC-0104"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/bates.test.ts",
+   "title": "L09 numbers two PDF files and rejects overlapping reservations with the installed client [cap:PD-28] [cap:CMD-PDF-BATES]",
+   "operation": "saved pages",
+   "surface": "sdk",
+   "expected": [
+    "DOC-0099",
+    "DOC-0100"
+   ],
+   "actual": [
+    "DOC-0099",
+    "DOC-0100"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/bates.test.ts",
+   "title": "L09 compares permanent PDF labels and races over HTTP and MCP [cap:PD-28] [cap:CMD-PDF-BATES]",
+   "operation": "saved pages",
+   "surface": "http",
+   "expected": [
+    "DOC-0099",
+    "DOC-0100"
+   ],
+   "actual": [
+    "DOC-0099",
+    "DOC-0100"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/bates.test.ts",
+   "title": "L09 compares permanent PDF labels and races over HTTP and MCP [cap:PD-28] [cap:CMD-PDF-BATES]",
+   "operation": "saved pages",
+   "surface": "mcp",
+   "expected": [
+    "DOC-0099",
+    "DOC-0100"
+   ],
+   "actual": [
+    "DOC-0099",
+    "DOC-0100"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/bates.test.ts",
+   "title": "L09 numbers two PDF files and rejects overlapping reservations with the installed client [cap:PD-28] [cap:CMD-PDF-BATES]",
+   "operation": "saved media",
+   "surface": "sdk",
+   "expected": 2,
+   "actual": 2
+  },
+  {
+   "file": "packages/checks/src/server/bates.test.ts",
+   "title": "L09 compares permanent PDF labels and races over HTTP and MCP [cap:PD-28] [cap:CMD-PDF-BATES]",
+   "operation": "saved media",
+   "surface": "http",
+   "expected": 2,
+   "actual": 2
+  },
+  {
+   "file": "packages/checks/src/server/bates.test.ts",
+   "title": "L09 compares permanent PDF labels and races over HTTP and MCP [cap:PD-28] [cap:CMD-PDF-BATES]",
+   "operation": "saved media",
+   "surface": "mcp",
+   "expected": 2,
+   "actual": 2
+  },
+  {
+   "file": "packages/checks/src/server/bates.test.ts",
+   "title": "L09 numbers two PDF files and rejects overlapping reservations with the installed client [cap:PD-28] [cap:CMD-PDF-BATES]",
+   "operation": "unchanged original",
+   "surface": "sdk",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/bates.test.ts",
+   "title": "L09 compares permanent PDF labels and races over HTTP and MCP [cap:PD-28] [cap:CMD-PDF-BATES]",
+   "operation": "unchanged original",
+   "surface": "http",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/bates.test.ts",
+   "title": "L09 compares permanent PDF labels and races over HTTP and MCP [cap:PD-28] [cap:CMD-PDF-BATES]",
+   "operation": "unchanged original",
+   "surface": "mcp",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/bates.test.ts",
+   "title": "L09 numbers two PDF files and rejects overlapping reservations with the installed client [cap:PD-28] [cap:CMD-PDF-BATES]",
+   "operation": "restart first",
+   "surface": "sdk",
+   "expected": [
+    "DOC-0099",
+    "DOC-0100"
+   ],
+   "actual": [
+    "DOC-0099",
+    "DOC-0100"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/bates.test.ts",
+   "title": "L09 compares permanent PDF labels and races over HTTP and MCP [cap:PD-28] [cap:CMD-PDF-BATES]",
+   "operation": "restart first",
+   "surface": "http",
+   "expected": [
+    "DOC-0099",
+    "DOC-0100"
+   ],
+   "actual": [
+    "DOC-0099",
+    "DOC-0100"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/bates.test.ts",
+   "title": "L09 compares permanent PDF labels and races over HTTP and MCP [cap:PD-28] [cap:CMD-PDF-BATES]",
+   "operation": "restart first",
+   "surface": "mcp",
+   "expected": [
+    "DOC-0099",
+    "DOC-0100"
+   ],
+   "actual": [
+    "DOC-0099",
+    "DOC-0100"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/bates.test.ts",
+   "title": "L09 numbers two PDF files and rejects overlapping reservations with the installed client [cap:PD-28] [cap:CMD-PDF-BATES]",
+   "operation": "restart second",
+   "surface": "sdk",
+   "expected": [
+    "DOC-0101",
+    "DOC-0102"
+   ],
+   "actual": [
+    "DOC-0101",
+    "DOC-0102"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/bates.test.ts",
+   "title": "L09 compares permanent PDF labels and races over HTTP and MCP [cap:PD-28] [cap:CMD-PDF-BATES]",
+   "operation": "restart second",
+   "surface": "http",
+   "expected": [
+    "DOC-0101",
+    "DOC-0102"
+   ],
+   "actual": [
+    "DOC-0101",
+    "DOC-0102"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/bates.test.ts",
+   "title": "L09 compares permanent PDF labels and races over HTTP and MCP [cap:PD-28] [cap:CMD-PDF-BATES]",
+   "operation": "restart second",
+   "surface": "mcp",
+   "expected": [
+    "DOC-0101",
+    "DOC-0102"
+   ],
+   "actual": [
+    "DOC-0101",
+    "DOC-0102"
+   ]
+  }
+ ]
+}

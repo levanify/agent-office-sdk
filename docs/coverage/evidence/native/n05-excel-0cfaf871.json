@@ -1,0 +1,14 @@
+{
+  "id": "N05",
+  "kind": "native",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Microsoft Excel opens and saves each file, and our reader opens what it saved",
+  "fixture": "common-functions, hidden-rows-and-chosen-words, arrays-made-and-folded, cash-units-and-complex-numbers, fixed-array-and-converging-cycle",
+  "expected": "196 matched",
+  "actual": "196 matched",
+  "client": "Microsoft Excel 16.118 for Mac",
+  "scope": "Only the places and facts listed in the rows, in this program version on macOS",
+  "provider": "Synthetic files made by our SDK, with expected results written beforehand",
+  "path": "docs/coverage/evidence/native/n05-excel-0cfaf871-cases.json",
+  "digest": "c220e642e984c0ddb085282cfbd5bbcb571fa75fe7ced2ae647a17ba8a7b7e46"
+}

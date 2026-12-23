@@ -1,0 +1,1233 @@
+{
+ "id": "PD-34",
+ "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+ "run": "Bun test run of pdf-reviews.test.ts",
+ "fixture": "The files that these cases create: packages/checks/src/server/pdf-reviews.test.ts",
+ "kind": "integration",
+ "rows": [
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 reviews PDF annotations, restores a previous decision and reopens replies with the installed client [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "review permission replyAnnotation",
+   "surface": "sdk",
+   "expected": [
+    "commenter",
+    1,
+    "allowed",
+    "allowed",
+    "denied"
+   ],
+   "actual": [
+    "commenter",
+    1,
+    "allowed",
+    "allowed",
+    "denied"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 enforces PDF reply and review roles, rollback, retry and undo through HTTP and MCP [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "review permission replyAnnotation",
+   "surface": "http",
+   "expected": [
+    "commenter",
+    1,
+    "allowed",
+    "allowed",
+    "denied"
+   ],
+   "actual": [
+    "commenter",
+    1,
+    "allowed",
+    "allowed",
+    "denied"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 enforces PDF reply and review roles, rollback, retry and undo through HTTP and MCP [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "review permission replyAnnotation",
+   "surface": "mcp",
+   "expected": [
+    "commenter",
+    1,
+    "allowed",
+    "allowed",
+    "denied"
+   ],
+   "actual": [
+    "commenter",
+    1,
+    "allowed",
+    "allowed",
+    "denied"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 reviews PDF annotations, restores a previous decision and reopens replies with the installed client [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "review permission reviewAnnotation",
+   "surface": "sdk",
+   "expected": [
+    "editor",
+    1,
+    "allowed",
+    "denied",
+    "denied"
+   ],
+   "actual": [
+    "editor",
+    1,
+    "allowed",
+    "denied",
+    "denied"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 enforces PDF reply and review roles, rollback, retry and undo through HTTP and MCP [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "review permission reviewAnnotation",
+   "surface": "http",
+   "expected": [
+    "editor",
+    1,
+    "allowed",
+    "denied",
+    "denied"
+   ],
+   "actual": [
+    "editor",
+    1,
+    "allowed",
+    "denied",
+    "denied"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 enforces PDF reply and review roles, rollback, retry and undo through HTTP and MCP [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "review permission reviewAnnotation",
+   "surface": "mcp",
+   "expected": [
+    "editor",
+    1,
+    "allowed",
+    "denied",
+    "denied"
+   ],
+   "actual": [
+    "editor",
+    1,
+    "allowed",
+    "denied",
+    "denied"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 reviews PDF annotations, restores a previous decision and reopens replies with the installed client [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "agent guidance",
+   "surface": "sdk",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 enforces PDF reply and review roles, rollback, retry and undo through HTTP and MCP [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "agent guidance",
+   "surface": "http",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 enforces PDF reply and review roles, rollback, retry and undo through HTTP and MCP [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "agent guidance",
+   "surface": "mcp",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 reviews PDF annotations, restores a previous decision and reopens replies with the installed client [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "foreign read",
+   "surface": "sdk",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 enforces PDF reply and review roles, rollback, retry and undo through HTTP and MCP [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "foreign read",
+   "surface": "http",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 enforces PDF reply and review roles, rollback, retry and undo through HTTP and MCP [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "foreign read",
+   "surface": "mcp",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 reviews PDF annotations, restores a previous decision and reopens replies with the installed client [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "new threads",
+   "surface": "sdk",
+   "expected": [
+    [
+     "a_1",
+     "open",
+     0
+    ],
+    [
+     "k_1",
+     "open",
+     0
+    ]
+   ],
+   "actual": [
+    [
+     "a_1",
+     "open",
+     0
+    ],
+    [
+     "k_1",
+     "open",
+     0
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 enforces PDF reply and review roles, rollback, retry and undo through HTTP and MCP [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "new threads",
+   "surface": "http",
+   "expected": [
+    [
+     "a_1",
+     "open",
+     0
+    ],
+    [
+     "k_1",
+     "open",
+     0
+    ]
+   ],
+   "actual": [
+    [
+     "a_1",
+     "open",
+     0
+    ],
+    [
+     "k_1",
+     "open",
+     0
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 enforces PDF reply and review roles, rollback, retry and undo through HTTP and MCP [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "new threads",
+   "surface": "mcp",
+   "expected": [
+    [
+     "a_1",
+     "open",
+     0
+    ],
+    [
+     "k_1",
+     "open",
+     0
+    ]
+   ],
+   "actual": [
+    [
+     "a_1",
+     "open",
+     0
+    ],
+    [
+     "k_1",
+     "open",
+     0
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 reviews PDF annotations, restores a previous decision and reopens replies with the installed client [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "next annotation",
+   "surface": "sdk",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 enforces PDF reply and review roles, rollback, retry and undo through HTTP and MCP [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "next annotation",
+   "surface": "http",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 enforces PDF reply and review roles, rollback, retry and undo through HTTP and MCP [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "next annotation",
+   "surface": "mcp",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 reviews PDF annotations, restores a previous decision and reopens replies with the installed client [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "foreign session",
+   "surface": "sdk",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 enforces PDF reply and review roles, rollback, retry and undo through HTTP and MCP [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "foreign session",
+   "surface": "http",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 enforces PDF reply and review roles, rollback, retry and undo through HTTP and MCP [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "foreign session",
+   "surface": "mcp",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 reviews PDF annotations, restores a previous decision and reopens replies with the installed client [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "foreign reply",
+   "surface": "sdk",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 enforces PDF reply and review roles, rollback, retry and undo through HTTP and MCP [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "foreign reply",
+   "surface": "http",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 enforces PDF reply and review roles, rollback, retry and undo through HTTP and MCP [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "foreign reply",
+   "surface": "mcp",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 reviews PDF annotations, restores a previous decision and reopens replies with the installed client [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "viewer reply",
+   "surface": "sdk",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 enforces PDF reply and review roles, rollback, retry and undo through HTTP and MCP [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "viewer reply",
+   "surface": "http",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 enforces PDF reply and review roles, rollback, retry and undo through HTTP and MCP [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "viewer reply",
+   "surface": "mcp",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 reviews PDF annotations, restores a previous decision and reopens replies with the installed client [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "commenter review",
+   "surface": "sdk",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 enforces PDF reply and review roles, rollback, retry and undo through HTTP and MCP [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "commenter review",
+   "surface": "http",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 enforces PDF reply and review roles, rollback, retry and undo through HTTP and MCP [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "commenter review",
+   "surface": "mcp",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 reviews PDF annotations, restores a previous decision and reopens replies with the installed client [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "mixed permissions",
+   "surface": "sdk",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 enforces PDF reply and review roles, rollback, retry and undo through HTTP and MCP [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "mixed permissions",
+   "surface": "http",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 enforces PDF reply and review roles, rollback, retry and undo through HTTP and MCP [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "mixed permissions",
+   "surface": "mcp",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 reviews PDF annotations, restores a previous decision and reopens replies with the installed client [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "forge state",
+   "surface": "sdk",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 enforces PDF reply and review roles, rollback, retry and undo through HTTP and MCP [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "forge state",
+   "surface": "http",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 enforces PDF reply and review roles, rollback, retry and undo through HTTP and MCP [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "forge state",
+   "surface": "mcp",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 reviews PDF annotations, restores a previous decision and reopens replies with the installed client [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "forge author",
+   "surface": "sdk",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 enforces PDF reply and review roles, rollback, retry and undo through HTTP and MCP [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "forge author",
+   "surface": "http",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 enforces PDF reply and review roles, rollback, retry and undo through HTTP and MCP [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "forge author",
+   "surface": "mcp",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 reviews PDF annotations, restores a previous decision and reopens replies with the installed client [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "spoof time",
+   "surface": "sdk",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 enforces PDF reply and review roles, rollback, retry and undo through HTTP and MCP [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "spoof time",
+   "surface": "http",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 enforces PDF reply and review roles, rollback, retry and undo through HTTP and MCP [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "spoof time",
+   "surface": "mcp",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 reviews PDF annotations, restores a previous decision and reopens replies with the installed client [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "blank",
+   "surface": "sdk",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 enforces PDF reply and review roles, rollback, retry and undo through HTTP and MCP [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "blank",
+   "surface": "http",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 enforces PDF reply and review roles, rollback, retry and undo through HTTP and MCP [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "blank",
+   "surface": "mcp",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 reviews PDF annotations, restores a previous decision and reopens replies with the installed client [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "too long",
+   "surface": "sdk",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 enforces PDF reply and review roles, rollback, retry and undo through HTTP and MCP [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "too long",
+   "surface": "http",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 enforces PDF reply and review roles, rollback, retry and undo through HTTP and MCP [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "too long",
+   "surface": "mcp",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 reviews PDF annotations, restores a previous decision and reopens replies with the installed client [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "missing",
+   "surface": "sdk",
+   "expected": "deleted",
+   "actual": "deleted"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 enforces PDF reply and review roles, rollback, retry and undo through HTTP and MCP [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "missing",
+   "surface": "http",
+   "expected": "deleted",
+   "actual": "deleted"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 enforces PDF reply and review roles, rollback, retry and undo through HTTP and MCP [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "missing",
+   "surface": "mcp",
+   "expected": "deleted",
+   "actual": "deleted"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 reviews PDF annotations, restores a previous decision and reopens replies with the installed client [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "wrong revision",
+   "surface": "sdk",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 enforces PDF reply and review roles, rollback, retry and undo through HTTP and MCP [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "wrong revision",
+   "surface": "http",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 enforces PDF reply and review roles, rollback, retry and undo through HTTP and MCP [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "wrong revision",
+   "surface": "mcp",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 reviews PDF annotations, restores a previous decision and reopens replies with the installed client [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "rollback",
+   "surface": "sdk",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 enforces PDF reply and review roles, rollback, retry and undo through HTTP and MCP [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "rollback",
+   "surface": "http",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 enforces PDF reply and review roles, rollback, retry and undo through HTTP and MCP [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "rollback",
+   "surface": "mcp",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 reviews PDF annotations, restores a previous decision and reopens replies with the installed client [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "atomic refusal",
+   "surface": "sdk",
+   "expected": [
+    1,
+    []
+   ],
+   "actual": [
+    1,
+    []
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 enforces PDF reply and review roles, rollback, retry and undo through HTTP and MCP [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "atomic refusal",
+   "surface": "http",
+   "expected": [
+    1,
+    []
+   ],
+   "actual": [
+    1,
+    []
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 enforces PDF reply and review roles, rollback, retry and undo through HTTP and MCP [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "atomic refusal",
+   "surface": "mcp",
+   "expected": [
+    1,
+    []
+   ],
+   "actual": [
+    1,
+    []
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 reviews PDF annotations, restores a previous decision and reopens replies with the installed client [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "reply retry",
+   "surface": "sdk",
+   "expected": [
+    2,
+    true,
+    true
+   ],
+   "actual": [
+    2,
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 enforces PDF reply and review roles, rollback, retry and undo through HTTP and MCP [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "reply retry",
+   "surface": "http",
+   "expected": [
+    2,
+    true,
+    true
+   ],
+   "actual": [
+    2,
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 enforces PDF reply and review roles, rollback, retry and undo through HTTP and MCP [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "reply retry",
+   "surface": "mcp",
+   "expected": [
+    2,
+    true,
+    true
+   ],
+   "actual": [
+    2,
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 reviews PDF annotations, restores a previous decision and reopens replies with the installed client [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "concurrent state",
+   "surface": "sdk",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 enforces PDF reply and review roles, rollback, retry and undo through HTTP and MCP [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "concurrent state",
+   "surface": "http",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 enforces PDF reply and review roles, rollback, retry and undo through HTTP and MCP [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "concurrent state",
+   "surface": "mcp",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 reviews PDF annotations, restores a previous decision and reopens replies with the installed client [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "undo own reply",
+   "surface": "sdk",
+   "expected": [],
+   "actual": []
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 enforces PDF reply and review roles, rollback, retry and undo through HTTP and MCP [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "undo own reply",
+   "surface": "http",
+   "expected": [],
+   "actual": []
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 enforces PDF reply and review roles, rollback, retry and undo through HTTP and MCP [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "undo own reply",
+   "surface": "mcp",
+   "expected": [],
+   "actual": []
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 reviews PDF annotations, restores a previous decision and reopens replies with the installed client [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "redo own reply",
+   "surface": "sdk",
+   "expected": [
+    "open",
+    "reviewer",
+    "Check (A) & B",
+    true
+   ],
+   "actual": [
+    "open",
+    "reviewer",
+    "Check (A) & B",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 enforces PDF reply and review roles, rollback, retry and undo through HTTP and MCP [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "redo own reply",
+   "surface": "http",
+   "expected": [
+    "open",
+    "reviewer",
+    "Check (A) & B",
+    true
+   ],
+   "actual": [
+    "open",
+    "reviewer",
+    "Check (A) & B",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 enforces PDF reply and review roles, rollback, retry and undo through HTTP and MCP [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "redo own reply",
+   "surface": "mcp",
+   "expected": [
+    "open",
+    "reviewer",
+    "Check (A) & B",
+    true
+   ],
+   "actual": [
+    "open",
+    "reviewer",
+    "Check (A) & B",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 reviews PDF annotations, restores a previous decision and reopens replies with the installed client [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "review retry accepted",
+   "surface": "sdk",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 enforces PDF reply and review roles, rollback, retry and undo through HTTP and MCP [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "review retry accepted",
+   "surface": "http",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 enforces PDF reply and review roles, rollback, retry and undo through HTTP and MCP [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "review retry accepted",
+   "surface": "mcp",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 reviews PDF annotations, restores a previous decision and reopens replies with the installed client [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "commenter cannot undo review",
+   "surface": "sdk",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 enforces PDF reply and review roles, rollback, retry and undo through HTTP and MCP [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "commenter cannot undo review",
+   "surface": "http",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 enforces PDF reply and review roles, rollback, retry and undo through HTTP and MCP [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "commenter cannot undo review",
+   "surface": "mcp",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 reviews PDF annotations, restores a previous decision and reopens replies with the installed client [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "undo review",
+   "surface": "sdk",
+   "expected": "open",
+   "actual": "open"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 enforces PDF reply and review roles, rollback, retry and undo through HTTP and MCP [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "undo review",
+   "surface": "http",
+   "expected": "open",
+   "actual": "open"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 enforces PDF reply and review roles, rollback, retry and undo through HTTP and MCP [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "undo review",
+   "surface": "mcp",
+   "expected": "open",
+   "actual": "open"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 reviews PDF annotations, restores a previous decision and reopens replies with the installed client [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "redo review",
+   "surface": "sdk",
+   "expected": "accepted",
+   "actual": "accepted"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 enforces PDF reply and review roles, rollback, retry and undo through HTTP and MCP [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "redo review",
+   "surface": "http",
+   "expected": "accepted",
+   "actual": "accepted"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 enforces PDF reply and review roles, rollback, retry and undo through HTTP and MCP [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "redo review",
+   "surface": "mcp",
+   "expected": "accepted",
+   "actual": "accepted"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 reviews PDF annotations, restores a previous decision and reopens replies with the installed client [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "review retry resolved",
+   "surface": "sdk",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 enforces PDF reply and review roles, rollback, retry and undo through HTTP and MCP [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "review retry resolved",
+   "surface": "http",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 enforces PDF reply and review roles, rollback, retry and undo through HTTP and MCP [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "review retry resolved",
+   "surface": "mcp",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 reviews PDF annotations, restores a previous decision and reopens replies with the installed client [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "review retry open",
+   "surface": "sdk",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 enforces PDF reply and review roles, rollback, retry and undo through HTTP and MCP [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "review retry open",
+   "surface": "http",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 enforces PDF reply and review roles, rollback, retry and undo through HTTP and MCP [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "review retry open",
+   "surface": "mcp",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 reviews PDF annotations, restores a previous decision and reopens replies with the installed client [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "history",
+   "surface": "sdk",
+   "expected": [
+    [
+     "reviewer",
+     "open",
+     "open"
+    ],
+    [
+     "writer",
+     "open",
+     "accepted"
+    ],
+    [
+     "writer",
+     "accepted",
+     "resolved"
+    ],
+    [
+     "writer",
+     "resolved",
+     "open"
+    ]
+   ],
+   "actual": [
+    [
+     "reviewer",
+     "open",
+     "open"
+    ],
+    [
+     "writer",
+     "open",
+     "accepted"
+    ],
+    [
+     "writer",
+     "accepted",
+     "resolved"
+    ],
+    [
+     "writer",
+     "resolved",
+     "open"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 enforces PDF reply and review roles, rollback, retry and undo through HTTP and MCP [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "history",
+   "surface": "http",
+   "expected": [
+    [
+     "reviewer",
+     "open",
+     "open"
+    ],
+    [
+     "writer",
+     "open",
+     "accepted"
+    ],
+    [
+     "writer",
+     "accepted",
+     "resolved"
+    ],
+    [
+     "writer",
+     "resolved",
+     "open"
+    ]
+   ],
+   "actual": [
+    [
+     "reviewer",
+     "open",
+     "open"
+    ],
+    [
+     "writer",
+     "open",
+     "accepted"
+    ],
+    [
+     "writer",
+     "accepted",
+     "resolved"
+    ],
+    [
+     "writer",
+     "resolved",
+     "open"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 enforces PDF reply and review roles, rollback, retry and undo through HTTP and MCP [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "history",
+   "surface": "mcp",
+   "expected": [
+    [
+     "reviewer",
+     "open",
+     "open"
+    ],
+    [
+     "writer",
+     "open",
+     "accepted"
+    ],
+    [
+     "writer",
+     "accepted",
+     "resolved"
+    ],
+    [
+     "writer",
+     "resolved",
+     "open"
+    ]
+   ],
+   "actual": [
+    [
+     "reviewer",
+     "open",
+     "open"
+    ],
+    [
+     "writer",
+     "open",
+     "accepted"
+    ],
+    [
+     "writer",
+     "accepted",
+     "resolved"
+    ],
+    [
+     "writer",
+     "resolved",
+     "open"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 reviews PDF annotations, restores a previous decision and reopens replies with the installed client [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "same thread",
+   "surface": "sdk",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 enforces PDF reply and review roles, rollback, retry and undo through HTTP and MCP [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "same thread",
+   "surface": "http",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 enforces PDF reply and review roles, rollback, retry and undo through HTTP and MCP [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "same thread",
+   "surface": "mcp",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 reviews PDF annotations, restores a previous decision and reopens replies with the installed client [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "review comparison",
+   "surface": "sdk",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 enforces PDF reply and review roles, rollback, retry and undo through HTTP and MCP [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "review comparison",
+   "surface": "http",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 enforces PDF reply and review roles, rollback, retry and undo through HTTP and MCP [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "review comparison",
+   "surface": "mcp",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 reviews PDF annotations, restores a previous decision and reopens replies with the installed client [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "restart",
+   "surface": "sdk",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 enforces PDF reply and review roles, rollback, retry and undo through HTTP and MCP [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "restart",
+   "surface": "http",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 enforces PDF reply and review roles, rollback, retry and undo through HTTP and MCP [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "restart",
+   "surface": "mcp",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 reviews PDF annotations, restores a previous decision and reopens replies with the installed client [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "native replies",
+   "surface": "sdk",
+   "expected": [
+    4,
+    4,
+    true
+   ],
+   "actual": [
+    4,
+    4,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 enforces PDF reply and review roles, rollback, retry and undo through HTTP and MCP [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "native replies",
+   "surface": "http",
+   "expected": [
+    4,
+    4,
+    true
+   ],
+   "actual": [
+    4,
+    4,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 enforces PDF reply and review roles, rollback, retry and undo through HTTP and MCP [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "native replies",
+   "surface": "mcp",
+   "expected": [
+    4,
+    4,
+    true
+   ],
+   "actual": [
+    4,
+    4,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 reviews PDF annotations, restores a previous decision and reopens replies with the installed client [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "reopen",
+   "surface": "sdk",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 enforces PDF reply and review roles, rollback, retry and undo through HTTP and MCP [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "reopen",
+   "surface": "http",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/pdf-reviews.test.ts",
+   "title": "L09 enforces PDF reply and review roles, rollback, retry and undo through HTTP and MCP [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]",
+   "operation": "reopen",
+   "surface": "mcp",
+   "expected": true,
+   "actual": true
+  }
+ ]
+}

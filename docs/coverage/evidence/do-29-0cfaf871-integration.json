@@ -1,0 +1,14 @@
+{
+  "id": "DO-29",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of grid-clients.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/grid-clients.test.ts",
+  "scope": "10 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "30 matched",
+  "actual": "30 matched",
+  "path": "docs/coverage/evidence/do-29-0cfaf871-integration-results.json",
+  "digest": "701fc66775ebccd908cf2ba725f249b4f274b337a171e00e013d33c2c7d3f643"
+}

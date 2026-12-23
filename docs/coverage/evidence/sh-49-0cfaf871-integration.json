@@ -1,0 +1,14 @@
+{
+  "id": "SH-49",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of pivot-clients.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/pivot-clients.test.ts",
+  "scope": "21 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "63 matched",
+  "actual": "63 matched",
+  "path": "docs/coverage/evidence/sh-49-0cfaf871-integration-results.json",
+  "digest": "02d36672cf24e942803373d52dce0967802b66800f81c7f6001e290ded433828"
+}

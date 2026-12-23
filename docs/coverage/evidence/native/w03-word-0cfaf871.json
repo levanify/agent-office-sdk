@@ -1,0 +1,14 @@
+{
+  "id": "W03",
+  "kind": "native",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Microsoft Word opens and saves each file, and our reader opens what it saved",
+  "fixture": "text, merged-table, table-totals",
+  "expected": "37 matched",
+  "actual": "37 matched",
+  "client": "Microsoft Word 16.118 for Mac",
+  "scope": "Only the places and facts listed in the rows, in this program version on macOS",
+  "provider": "Synthetic files made by our SDK, with expected results written beforehand",
+  "path": "docs/coverage/evidence/native/w03-word-0cfaf871-cases.json",
+  "digest": "0d6393d76325d0013ab4ec36926f64df9af6c4a6fbfdd2f7cff8d7212e2a65d0"
+}

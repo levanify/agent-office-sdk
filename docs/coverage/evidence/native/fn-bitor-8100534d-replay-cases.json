@@ -1,0 +1,177 @@
+{
+  "id": "FN-BITOR",
+  "build": "8100534df4b54c9e21a477b38188750fe76000dd",
+  "rows": [
+    {
+      "fixture": "bits",
+      "input": "c01be96a53991ac88574200b961ddc9d5fcbb86c33157a4d8c09f805e79a8b5d",
+      "saved": "d3755af3e06d8d52d341ad63e2b77dcfa00d491d2ae2f6497be79bf71d2858e2",
+      "at": "C20",
+      "operation": "BITOR(0,0)",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "fixture": "bits",
+      "input": "c01be96a53991ac88574200b961ddc9d5fcbb86c33157a4d8c09f805e79a8b5d",
+      "saved": "d3755af3e06d8d52d341ad63e2b77dcfa00d491d2ae2f6497be79bf71d2858e2",
+      "at": "C21",
+      "operation": "BITOR(3,5)",
+      "expected": 7,
+      "actual": 7
+    },
+    {
+      "fixture": "bits",
+      "input": "c01be96a53991ac88574200b961ddc9d5fcbb86c33157a4d8c09f805e79a8b5d",
+      "saved": "d3755af3e06d8d52d341ad63e2b77dcfa00d491d2ae2f6497be79bf71d2858e2",
+      "at": "C22",
+      "operation": "BITOR(4294967297,3)",
+      "expected": 4294967299,
+      "actual": 4294967299
+    },
+    {
+      "fixture": "bits",
+      "input": "c01be96a53991ac88574200b961ddc9d5fcbb86c33157a4d8c09f805e79a8b5d",
+      "saved": "d3755af3e06d8d52d341ad63e2b77dcfa00d491d2ae2f6497be79bf71d2858e2",
+      "at": "C23",
+      "operation": "BITOR(281474976710655,0)",
+      "expected": 281474976710655,
+      "actual": 281474976710655
+    },
+    {
+      "fixture": "bits",
+      "input": "c01be96a53991ac88574200b961ddc9d5fcbb86c33157a4d8c09f805e79a8b5d",
+      "saved": "d3755af3e06d8d52d341ad63e2b77dcfa00d491d2ae2f6497be79bf71d2858e2",
+      "at": "C24",
+      "operation": "BITOR(281474976710656,1)",
+      "expected": "#NUM!",
+      "actual": "#NUM!"
+    },
+    {
+      "fixture": "bits",
+      "input": "c01be96a53991ac88574200b961ddc9d5fcbb86c33157a4d8c09f805e79a8b5d",
+      "saved": "d3755af3e06d8d52d341ad63e2b77dcfa00d491d2ae2f6497be79bf71d2858e2",
+      "at": "C25",
+      "operation": "BITOR(-1,2)",
+      "expected": "#NUM!",
+      "actual": "#NUM!"
+    },
+    {
+      "fixture": "bits",
+      "input": "c01be96a53991ac88574200b961ddc9d5fcbb86c33157a4d8c09f805e79a8b5d",
+      "saved": "d3755af3e06d8d52d341ad63e2b77dcfa00d491d2ae2f6497be79bf71d2858e2",
+      "at": "C26",
+      "operation": "BITOR(1.25,2)",
+      "expected": "#NUM!",
+      "actual": "#NUM!"
+    },
+    {
+      "fixture": "bits",
+      "input": "c01be96a53991ac88574200b961ddc9d5fcbb86c33157a4d8c09f805e79a8b5d",
+      "saved": "d3755af3e06d8d52d341ad63e2b77dcfa00d491d2ae2f6497be79bf71d2858e2",
+      "at": "C27",
+      "operation": "BITOR(1,2.75)",
+      "expected": "#NUM!",
+      "actual": "#NUM!"
+    },
+    {
+      "fixture": "bits",
+      "input": "c01be96a53991ac88574200b961ddc9d5fcbb86c33157a4d8c09f805e79a8b5d",
+      "saved": "d3755af3e06d8d52d341ad63e2b77dcfa00d491d2ae2f6497be79bf71d2858e2",
+      "at": "C28",
+      "operation": "BITOR(1,-2.75)",
+      "expected": "#NUM!",
+      "actual": "#NUM!"
+    },
+    {
+      "fixture": "bits",
+      "input": "c01be96a53991ac88574200b961ddc9d5fcbb86c33157a4d8c09f805e79a8b5d",
+      "saved": "d3755af3e06d8d52d341ad63e2b77dcfa00d491d2ae2f6497be79bf71d2858e2",
+      "at": "C29",
+      "operation": "BITOR(1,-1)",
+      "expected": "#NUM!",
+      "actual": "#NUM!"
+    },
+    {
+      "fixture": "bits",
+      "input": "c01be96a53991ac88574200b961ddc9d5fcbb86c33157a4d8c09f805e79a8b5d",
+      "saved": "d3755af3e06d8d52d341ad63e2b77dcfa00d491d2ae2f6497be79bf71d2858e2",
+      "at": "C30",
+      "operation": "BITOR(\"7\",2)",
+      "expected": 7,
+      "actual": 7
+    },
+    {
+      "fixture": "bits",
+      "input": "c01be96a53991ac88574200b961ddc9d5fcbb86c33157a4d8c09f805e79a8b5d",
+      "saved": "d3755af3e06d8d52d341ad63e2b77dcfa00d491d2ae2f6497be79bf71d2858e2",
+      "at": "C31",
+      "operation": "BITOR(TRUE,1)",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "bits",
+      "input": "c01be96a53991ac88574200b961ddc9d5fcbb86c33157a4d8c09f805e79a8b5d",
+      "saved": "d3755af3e06d8d52d341ad63e2b77dcfa00d491d2ae2f6497be79bf71d2858e2",
+      "at": "C32",
+      "operation": "BITOR(1/0,0)",
+      "expected": "#DIV/0!",
+      "actual": "#DIV/0!"
+    },
+    {
+      "fixture": "bits",
+      "input": "c01be96a53991ac88574200b961ddc9d5fcbb86c33157a4d8c09f805e79a8b5d",
+      "saved": "d3755af3e06d8d52d341ad63e2b77dcfa00d491d2ae2f6497be79bf71d2858e2",
+      "at": "C33",
+      "operation": "BITOR(\"z\",0)",
+      "expected": "#VALUE!",
+      "actual": "#VALUE!"
+    },
+    {
+      "fixture": "bits",
+      "input": "c01be96a53991ac88574200b961ddc9d5fcbb86c33157a4d8c09f805e79a8b5d",
+      "saved": "d3755af3e06d8d52d341ad63e2b77dcfa00d491d2ae2f6497be79bf71d2858e2",
+      "at": "C34",
+      "operation": "BITOR(3,281474976710656)",
+      "expected": "#NUM!",
+      "actual": "#NUM!"
+    },
+    {
+      "fixture": "bits",
+      "input": "c01be96a53991ac88574200b961ddc9d5fcbb86c33157a4d8c09f805e79a8b5d",
+      "saved": "d3755af3e06d8d52d341ad63e2b77dcfa00d491d2ae2f6497be79bf71d2858e2",
+      "at": "C35",
+      "operation": "BITOR(281474976710655,140737488355328)",
+      "expected": 281474976710655,
+      "actual": 281474976710655
+    },
+    {
+      "fixture": "bits",
+      "input": "c01be96a53991ac88574200b961ddc9d5fcbb86c33157a4d8c09f805e79a8b5d",
+      "saved": "d3755af3e06d8d52d341ad63e2b77dcfa00d491d2ae2f6497be79bf71d2858e2",
+      "at": "C36",
+      "operation": "BITOR(140737488355328,7)",
+      "expected": 140737488355335,
+      "actual": 140737488355335
+    },
+    {
+      "fixture": "bits",
+      "input": "c01be96a53991ac88574200b961ddc9d5fcbb86c33157a4d8c09f805e79a8b5d",
+      "saved": "d3755af3e06d8d52d341ad63e2b77dcfa00d491d2ae2f6497be79bf71d2858e2",
+      "at": "C37",
+      "operation": "BITOR(4294967296,4294967296)",
+      "expected": 4294967296,
+      "actual": 4294967296
+    },
+    {
+      "fixture": "bits",
+      "input": "c01be96a53991ac88574200b961ddc9d5fcbb86c33157a4d8c09f805e79a8b5d",
+      "saved": "d3755af3e06d8d52d341ad63e2b77dcfa00d491d2ae2f6497be79bf71d2858e2",
+      "at": "C38",
+      "operation": "BITOR(3,281474976710655)",
+      "expected": 281474976710655,
+      "actual": 281474976710655
+    }
+  ]
+}

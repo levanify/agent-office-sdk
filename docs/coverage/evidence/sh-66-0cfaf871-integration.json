@@ -1,0 +1,14 @@
+{
+  "id": "SH-66",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of recovery-clients.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/recovery-clients.test.ts",
+  "scope": "19 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "57 matched",
+  "actual": "57 matched",
+  "path": "docs/coverage/evidence/sh-66-0cfaf871-integration-results.json",
+  "digest": "c029f89a50737888fb478f5541d360c3d79c97c4ac374763536812decf8dcd02"
+}

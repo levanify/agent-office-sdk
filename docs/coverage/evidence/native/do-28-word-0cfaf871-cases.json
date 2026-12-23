@@ -1,0 +1,195 @@
+{
+  "id": "DO-28",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "rows": [
+    {
+      "fixture": "framed-facing-pages",
+      "input": "e44abb3a5e32dfe105a6c8ea6fd511d131ba94643691a718a36907328b7d8f63",
+      "saved": "1f85244bfbf37378213b597fc1aa805558ca99e61873f0995385f0f877449281",
+      "at": "facing pages mirror · saved by Office",
+      "operation": "a triple border stands on the later pages of a bound booklet, behind the text",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "framed-facing-pages",
+      "input": "e44abb3a5e32dfe105a6c8ea6fd511d131ba94643691a718a36907328b7d8f63",
+      "saved": "1f85244bfbf37378213b597fc1aa805558ca99e61873f0995385f0f877449281",
+      "at": "section 1 gutter · saved by Office",
+      "operation": "a triple border stands on the later pages of a bound booklet, behind the text",
+      "expected": 15,
+      "actual": 15
+    },
+    {
+      "fixture": "framed-facing-pages",
+      "input": "e44abb3a5e32dfe105a6c8ea6fd511d131ba94643691a718a36907328b7d8f63",
+      "saved": "1f85244bfbf37378213b597fc1aa805558ca99e61873f0995385f0f877449281",
+      "at": "section 1 gutter on the right · saved by Office",
+      "operation": "a triple border stands on the later pages of a bound booklet, behind the text",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "framed-facing-pages",
+      "input": "e44abb3a5e32dfe105a6c8ea6fd511d131ba94643691a718a36907328b7d8f63",
+      "saved": "1f85244bfbf37378213b597fc1aa805558ca99e61873f0995385f0f877449281",
+      "at": "section 1 border on · saved by Office",
+      "operation": "a triple border stands on the later pages of a bound booklet, behind the text",
+      "expected": "notFirstPage",
+      "actual": "notFirstPage"
+    },
+    {
+      "fixture": "framed-facing-pages",
+      "input": "e44abb3a5e32dfe105a6c8ea6fd511d131ba94643691a718a36907328b7d8f63",
+      "saved": "1f85244bfbf37378213b597fc1aa805558ca99e61873f0995385f0f877449281",
+      "at": "section 1 border depth · saved by Office",
+      "operation": "a triple border stands on the later pages of a bound booklet, behind the text",
+      "expected": "back",
+      "actual": "back"
+    },
+    {
+      "fixture": "framed-facing-pages",
+      "input": "e44abb3a5e32dfe105a6c8ea6fd511d131ba94643691a718a36907328b7d8f63",
+      "saved": "1f85244bfbf37378213b597fc1aa805558ca99e61873f0995385f0f877449281",
+      "at": "section 1 border from · saved by Office",
+      "operation": "a triple border stands on the later pages of a bound booklet, behind the text",
+      "expected": "page",
+      "actual": "page"
+    },
+    {
+      "fixture": "framed-facing-pages",
+      "input": "e44abb3a5e32dfe105a6c8ea6fd511d131ba94643691a718a36907328b7d8f63",
+      "saved": "1f85244bfbf37378213b597fc1aa805558ca99e61873f0995385f0f877449281",
+      "at": "section 1 top border · saved by Office",
+      "operation": "a triple border stands on the later pages of a bound booklet, behind the text",
+      "expected": "triple 3 C00000 12",
+      "actual": "triple 3 C00000 12"
+    },
+    {
+      "fixture": "framed-facing-pages",
+      "input": "e44abb3a5e32dfe105a6c8ea6fd511d131ba94643691a718a36907328b7d8f63",
+      "saved": "1f85244bfbf37378213b597fc1aa805558ca99e61873f0995385f0f877449281",
+      "at": "section 1 left border · saved by Office",
+      "operation": "a triple border stands on the later pages of a bound booklet, behind the text",
+      "expected": "triple 3 C00000 12",
+      "actual": "triple 3 C00000 12"
+    },
+    {
+      "fixture": "framed-facing-pages",
+      "input": "e44abb3a5e32dfe105a6c8ea6fd511d131ba94643691a718a36907328b7d8f63",
+      "saved": "1f85244bfbf37378213b597fc1aa805558ca99e61873f0995385f0f877449281",
+      "at": "section 1 bottom border · saved by Office",
+      "operation": "a triple border stands on the later pages of a bound booklet, behind the text",
+      "expected": "triple 3 C00000 12",
+      "actual": "triple 3 C00000 12"
+    },
+    {
+      "fixture": "framed-facing-pages",
+      "input": "e44abb3a5e32dfe105a6c8ea6fd511d131ba94643691a718a36907328b7d8f63",
+      "saved": "1f85244bfbf37378213b597fc1aa805558ca99e61873f0995385f0f877449281",
+      "at": "section 1 right border · saved by Office",
+      "operation": "a triple border stands on the later pages of a bound booklet, behind the text",
+      "expected": "triple 3 C00000 12",
+      "actual": "triple 3 C00000 12"
+    },
+    {
+      "fixture": "framed-facing-pages",
+      "input": "e44abb3a5e32dfe105a6c8ea6fd511d131ba94643691a718a36907328b7d8f63",
+      "saved": "1f85244bfbf37378213b597fc1aa805558ca99e61873f0995385f0f877449281",
+      "at": "facing pages mirror · reopened by us",
+      "operation": "a triple border stands on the later pages of a bound booklet, behind the text",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "framed-facing-pages",
+      "input": "e44abb3a5e32dfe105a6c8ea6fd511d131ba94643691a718a36907328b7d8f63",
+      "saved": "1f85244bfbf37378213b597fc1aa805558ca99e61873f0995385f0f877449281",
+      "at": "section 1 gutter · reopened by us",
+      "operation": "a triple border stands on the later pages of a bound booklet, behind the text",
+      "expected": 15,
+      "actual": 15
+    },
+    {
+      "fixture": "framed-facing-pages",
+      "input": "e44abb3a5e32dfe105a6c8ea6fd511d131ba94643691a718a36907328b7d8f63",
+      "saved": "1f85244bfbf37378213b597fc1aa805558ca99e61873f0995385f0f877449281",
+      "at": "section 1 gutter on the right · reopened by us",
+      "operation": "a triple border stands on the later pages of a bound booklet, behind the text",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "framed-facing-pages",
+      "input": "e44abb3a5e32dfe105a6c8ea6fd511d131ba94643691a718a36907328b7d8f63",
+      "saved": "1f85244bfbf37378213b597fc1aa805558ca99e61873f0995385f0f877449281",
+      "at": "section 1 border on · reopened by us",
+      "operation": "a triple border stands on the later pages of a bound booklet, behind the text",
+      "expected": "notFirstPage",
+      "actual": "notFirstPage"
+    },
+    {
+      "fixture": "framed-facing-pages",
+      "input": "e44abb3a5e32dfe105a6c8ea6fd511d131ba94643691a718a36907328b7d8f63",
+      "saved": "1f85244bfbf37378213b597fc1aa805558ca99e61873f0995385f0f877449281",
+      "at": "section 1 border depth · reopened by us",
+      "operation": "a triple border stands on the later pages of a bound booklet, behind the text",
+      "expected": "back",
+      "actual": "back"
+    },
+    {
+      "fixture": "framed-facing-pages",
+      "input": "e44abb3a5e32dfe105a6c8ea6fd511d131ba94643691a718a36907328b7d8f63",
+      "saved": "1f85244bfbf37378213b597fc1aa805558ca99e61873f0995385f0f877449281",
+      "at": "section 1 border from · reopened by us",
+      "operation": "a triple border stands on the later pages of a bound booklet, behind the text",
+      "expected": "page",
+      "actual": "page"
+    },
+    {
+      "fixture": "framed-facing-pages",
+      "input": "e44abb3a5e32dfe105a6c8ea6fd511d131ba94643691a718a36907328b7d8f63",
+      "saved": "1f85244bfbf37378213b597fc1aa805558ca99e61873f0995385f0f877449281",
+      "at": "section 1 top border · reopened by us",
+      "operation": "a triple border stands on the later pages of a bound booklet, behind the text",
+      "expected": "triple 3 C00000 12",
+      "actual": "triple 3 C00000 12"
+    },
+    {
+      "fixture": "framed-facing-pages",
+      "input": "e44abb3a5e32dfe105a6c8ea6fd511d131ba94643691a718a36907328b7d8f63",
+      "saved": "1f85244bfbf37378213b597fc1aa805558ca99e61873f0995385f0f877449281",
+      "at": "section 1 left border · reopened by us",
+      "operation": "a triple border stands on the later pages of a bound booklet, behind the text",
+      "expected": "triple 3 C00000 12",
+      "actual": "triple 3 C00000 12"
+    },
+    {
+      "fixture": "framed-facing-pages",
+      "input": "e44abb3a5e32dfe105a6c8ea6fd511d131ba94643691a718a36907328b7d8f63",
+      "saved": "1f85244bfbf37378213b597fc1aa805558ca99e61873f0995385f0f877449281",
+      "at": "section 1 bottom border · reopened by us",
+      "operation": "a triple border stands on the later pages of a bound booklet, behind the text",
+      "expected": "triple 3 C00000 12",
+      "actual": "triple 3 C00000 12"
+    },
+    {
+      "fixture": "framed-facing-pages",
+      "input": "e44abb3a5e32dfe105a6c8ea6fd511d131ba94643691a718a36907328b7d8f63",
+      "saved": "1f85244bfbf37378213b597fc1aa805558ca99e61873f0995385f0f877449281",
+      "at": "section 1 right border · reopened by us",
+      "operation": "a triple border stands on the later pages of a bound booklet, behind the text",
+      "expected": "triple 3 C00000 12",
+      "actual": "triple 3 C00000 12"
+    },
+    {
+      "fixture": "framed-facing-pages",
+      "input": "e44abb3a5e32dfe105a6c8ea6fd511d131ba94643691a718a36907328b7d8f63",
+      "saved": "1f85244bfbf37378213b597fc1aa805558ca99e61873f0995385f0f877449281",
+      "at": "pages · in the PDF from Office",
+      "operation": "a triple border stands on the later pages of a bound booklet, behind the text",
+      "expected": 2,
+      "actual": 2
+    }
+  ]
+}

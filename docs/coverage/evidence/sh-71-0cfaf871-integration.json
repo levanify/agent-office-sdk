@@ -1,0 +1,14 @@
+{
+  "id": "SH-71",
+  "kind": "integration",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Bun test run of range-access-clients.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/range-access-clients.test.ts",
+  "scope": "9 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "27 matched",
+  "actual": "27 matched",
+  "path": "docs/coverage/evidence/sh-71-0cfaf871-integration-results.json",
+  "digest": "4c2dde740e14cbe2a61cab1748979bc503de8b0e6f095effc67401aff36183ff"
+}

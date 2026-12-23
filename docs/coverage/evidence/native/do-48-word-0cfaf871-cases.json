@@ -1,0 +1,303 @@
+{
+  "id": "DO-48",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "rows": [
+    {
+      "fixture": "captions",
+      "input": "c78c3afed57041fb2b31ef30339d425c83702f2fda108b23635c0dcd66d47cf7",
+      "saved": "5aeabde6a70441a9ec3d3c7960350073ee0a700e84c3b5b03b87d061fc7b6a45",
+      "at": "fields · saved by Office",
+      "operation": "two tables get captions with a SEQ field each, and a REF field points at the second",
+      "expected": "REF SEQ SEQ",
+      "actual": "REF SEQ SEQ"
+    },
+    {
+      "fixture": "captions",
+      "input": "c78c3afed57041fb2b31ef30339d425c83702f2fda108b23635c0dcd66d47cf7",
+      "saved": "5aeabde6a70441a9ec3d3c7960350073ee0a700e84c3b5b03b87d061fc7b6a45",
+      "at": "fields · reopened by us",
+      "operation": "two tables get captions with a SEQ field each, and a REF field points at the second",
+      "expected": "REF SEQ SEQ",
+      "actual": "REF SEQ SEQ"
+    },
+    {
+      "fixture": "captions",
+      "input": "c78c3afed57041fb2b31ef30339d425c83702f2fda108b23635c0dcd66d47cf7",
+      "saved": "5aeabde6a70441a9ec3d3c7960350073ee0a700e84c3b5b03b87d061fc7b6a45",
+      "at": "page 1 says See Table 2 · in the PDF from Office",
+      "operation": "two tables get captions with a SEQ field each, and a REF field points at the second",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "captions",
+      "input": "c78c3afed57041fb2b31ef30339d425c83702f2fda108b23635c0dcd66d47cf7",
+      "saved": "5aeabde6a70441a9ec3d3c7960350073ee0a700e84c3b5b03b87d061fc7b6a45",
+      "at": "page 1 says Table 1 · in the PDF from Office",
+      "operation": "two tables get captions with a SEQ field each, and a REF field points at the second",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "pages-we-know",
+      "input": "88c8046dea11f1c3272b4af4829828e2efadaf48df912cecc7792744320e6b95",
+      "saved": "517b6eea4edf8c8870101307590a539162ae47863a7dfd6dd1b7dba67b473f0a",
+      "at": "fields · saved by Office",
+      "operation": "page references, page counts and a table of figures leave with their numbers",
+      "expected": "PAGEREF PAGEREF SEQ TOC",
+      "actual": "PAGEREF PAGEREF SEQ TOC"
+    },
+    {
+      "fixture": "pages-we-know",
+      "input": "88c8046dea11f1c3272b4af4829828e2efadaf48df912cecc7792744320e6b95",
+      "saved": "517b6eea4edf8c8870101307590a539162ae47863a7dfd6dd1b7dba67b473f0a",
+      "at": "fields · reopened by us",
+      "operation": "page references, page counts and a table of figures leave with their numbers",
+      "expected": "PAGEREF PAGEREF SEQ TOC",
+      "actual": "PAGEREF PAGEREF SEQ TOC"
+    },
+    {
+      "fixture": "pages-we-know",
+      "input": "88c8046dea11f1c3272b4af4829828e2efadaf48df912cecc7792744320e6b95",
+      "saved": "517b6eea4edf8c8870101307590a539162ae47863a7dfd6dd1b7dba67b473f0a",
+      "at": "paragraph 1 text · on screen in Office",
+      "operation": "page references, page counts and a table of figures leave with their numbers",
+      "expected": "See 3",
+      "actual": "See 3"
+    },
+    {
+      "fixture": "pages-we-know",
+      "input": "88c8046dea11f1c3272b4af4829828e2efadaf48df912cecc7792744320e6b95",
+      "saved": "517b6eea4edf8c8870101307590a539162ae47863a7dfd6dd1b7dba67b473f0a",
+      "at": "pages · in the PDF from Office",
+      "operation": "page references, page counts and a table of figures leave with their numbers",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "pages-we-know",
+      "input": "88c8046dea11f1c3272b4af4829828e2efadaf48df912cecc7792744320e6b95",
+      "saved": "517b6eea4edf8c8870101307590a539162ae47863a7dfd6dd1b7dba67b473f0a",
+      "at": "page 1 says See 3 · in the PDF from Office",
+      "operation": "page references, page counts and a table of figures leave with their numbers",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "pages-we-know",
+      "input": "88c8046dea11f1c3272b4af4829828e2efadaf48df912cecc7792744320e6b95",
+      "saved": "517b6eea4edf8c8870101307590a539162ae47863a7dfd6dd1b7dba67b473f0a",
+      "at": "page 1 says Leaf 1 of 3 · in the PDF from Office",
+      "operation": "page references, page counts and a table of figures leave with their numbers",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "pages-we-know",
+      "input": "88c8046dea11f1c3272b4af4829828e2efadaf48df912cecc7792744320e6b95",
+      "saved": "517b6eea4edf8c8870101307590a539162ae47863a7dfd6dd1b7dba67b473f0a",
+      "at": "page 3 says Leaf 3 of 3 · in the PDF from Office",
+      "operation": "page references, page counts and a table of figures leave with their numbers",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "pages-word-counts",
+      "input": "9474d690ae2e6e8ba1811f7f32966b1164a6e48bbb0c01c4d343b169f372c2c6",
+      "saved": "b29f97bbbed7a60feae0d748332e39ef49a94f4b1bb7e99bb16ada1187e0dad7",
+      "at": "fields · saved by Office",
+      "operation": "without a layout a page reference stays a question mark on screen, and Word fills it in when it prints",
+      "expected": "PAGEREF PAGEREF SEQ TOC",
+      "actual": "PAGEREF PAGEREF SEQ TOC"
+    },
+    {
+      "fixture": "pages-word-counts",
+      "input": "9474d690ae2e6e8ba1811f7f32966b1164a6e48bbb0c01c4d343b169f372c2c6",
+      "saved": "b29f97bbbed7a60feae0d748332e39ef49a94f4b1bb7e99bb16ada1187e0dad7",
+      "at": "fields · reopened by us",
+      "operation": "without a layout a page reference stays a question mark on screen, and Word fills it in when it prints",
+      "expected": "PAGEREF PAGEREF SEQ TOC",
+      "actual": "PAGEREF PAGEREF SEQ TOC"
+    },
+    {
+      "fixture": "pages-word-counts",
+      "input": "9474d690ae2e6e8ba1811f7f32966b1164a6e48bbb0c01c4d343b169f372c2c6",
+      "saved": "b29f97bbbed7a60feae0d748332e39ef49a94f4b1bb7e99bb16ada1187e0dad7",
+      "at": "paragraph 1 text · on screen in Office",
+      "operation": "without a layout a page reference stays a question mark on screen, and Word fills it in when it prints",
+      "expected": "See ?",
+      "actual": "See ?"
+    },
+    {
+      "fixture": "pages-word-counts",
+      "input": "9474d690ae2e6e8ba1811f7f32966b1164a6e48bbb0c01c4d343b169f372c2c6",
+      "saved": "b29f97bbbed7a60feae0d748332e39ef49a94f4b1bb7e99bb16ada1187e0dad7",
+      "at": "pages · in the PDF from Office",
+      "operation": "without a layout a page reference stays a question mark on screen, and Word fills it in when it prints",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "pages-word-counts",
+      "input": "9474d690ae2e6e8ba1811f7f32966b1164a6e48bbb0c01c4d343b169f372c2c6",
+      "saved": "b29f97bbbed7a60feae0d748332e39ef49a94f4b1bb7e99bb16ada1187e0dad7",
+      "at": "page 1 says See 3 · in the PDF from Office",
+      "operation": "without a layout a page reference stays a question mark on screen, and Word fills it in when it prints",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "pages-word-counts",
+      "input": "9474d690ae2e6e8ba1811f7f32966b1164a6e48bbb0c01c4d343b169f372c2c6",
+      "saved": "b29f97bbbed7a60feae0d748332e39ef49a94f4b1bb7e99bb16ada1187e0dad7",
+      "at": "page 1 says Leaf 1 of 3 · in the PDF from Office",
+      "operation": "without a layout a page reference stays a question mark on screen, and Word fills it in when it prints",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "pages-word-counts",
+      "input": "9474d690ae2e6e8ba1811f7f32966b1164a6e48bbb0c01c4d343b169f372c2c6",
+      "saved": "b29f97bbbed7a60feae0d748332e39ef49a94f4b1bb7e99bb16ada1187e0dad7",
+      "at": "page 3 says Leaf 3 of 3 · in the PDF from Office",
+      "operation": "without a layout a page reference stays a question mark on screen, and Word fills it in when it prints",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "conditional-fields",
+      "input": "d3a402bb344dfd53003c71fe8b8aa84e0bf564dd41b4fcece7eadf06146d226e",
+      "saved": "dcd11557fb26bbfde06877e22ad4c64563ee32033fefd51b6d11035a00829790",
+      "at": "paragraph 2 text · saved by Office",
+      "operation": "an IF field asks a REF field for a number, beside a SEQ field in each caption and a REF field to a caption. Word works them out again. Date fields are not compared",
+      "expected": "12",
+      "actual": "12"
+    },
+    {
+      "fixture": "conditional-fields",
+      "input": "d3a402bb344dfd53003c71fe8b8aa84e0bf564dd41b4fcece7eadf06146d226e",
+      "saved": "dcd11557fb26bbfde06877e22ad4c64563ee32033fefd51b6d11035a00829790",
+      "at": "paragraph 4 text · saved by Office",
+      "operation": "an IF field asks a REF field for a number, beside a SEQ field in each caption and a REF field to a caption. Word works them out again. Date fields are not compared",
+      "expected": "Table 1: Fees",
+      "actual": "Table 1: Fees"
+    },
+    {
+      "fixture": "conditional-fields",
+      "input": "d3a402bb344dfd53003c71fe8b8aa84e0bf564dd41b4fcece7eadf06146d226e",
+      "saved": "dcd11557fb26bbfde06877e22ad4c64563ee32033fefd51b6d11035a00829790",
+      "at": "paragraph 6 text · saved by Office",
+      "operation": "an IF field asks a REF field for a number, beside a SEQ field in each caption and a REF field to a caption. Word works them out again. Date fields are not compared",
+      "expected": "Table 2: Staff",
+      "actual": "Table 2: Staff"
+    },
+    {
+      "fixture": "conditional-fields",
+      "input": "d3a402bb344dfd53003c71fe8b8aa84e0bf564dd41b4fcece7eadf06146d226e",
+      "saved": "dcd11557fb26bbfde06877e22ad4c64563ee32033fefd51b6d11035a00829790",
+      "at": "paragraph 8 text · saved by Office",
+      "operation": "an IF field asks a REF field for a number, beside a SEQ field in each caption and a REF field to a caption. Word works them out again. Date fields are not compared",
+      "expected": "Look at Table 2",
+      "actual": "Look at Table 2"
+    },
+    {
+      "fixture": "conditional-fields",
+      "input": "d3a402bb344dfd53003c71fe8b8aa84e0bf564dd41b4fcece7eadf06146d226e",
+      "saved": "dcd11557fb26bbfde06877e22ad4c64563ee32033fefd51b6d11035a00829790",
+      "at": "paragraph 2 text · reopened by us",
+      "operation": "an IF field asks a REF field for a number, beside a SEQ field in each caption and a REF field to a caption. Word works them out again. Date fields are not compared",
+      "expected": "12",
+      "actual": "12"
+    },
+    {
+      "fixture": "conditional-fields",
+      "input": "d3a402bb344dfd53003c71fe8b8aa84e0bf564dd41b4fcece7eadf06146d226e",
+      "saved": "dcd11557fb26bbfde06877e22ad4c64563ee32033fefd51b6d11035a00829790",
+      "at": "paragraph 4 text · reopened by us",
+      "operation": "an IF field asks a REF field for a number, beside a SEQ field in each caption and a REF field to a caption. Word works them out again. Date fields are not compared",
+      "expected": "Table 1: Fees",
+      "actual": "Table 1: Fees"
+    },
+    {
+      "fixture": "conditional-fields",
+      "input": "d3a402bb344dfd53003c71fe8b8aa84e0bf564dd41b4fcece7eadf06146d226e",
+      "saved": "dcd11557fb26bbfde06877e22ad4c64563ee32033fefd51b6d11035a00829790",
+      "at": "paragraph 6 text · reopened by us",
+      "operation": "an IF field asks a REF field for a number, beside a SEQ field in each caption and a REF field to a caption. Word works them out again. Date fields are not compared",
+      "expected": "Table 2: Staff",
+      "actual": "Table 2: Staff"
+    },
+    {
+      "fixture": "conditional-fields",
+      "input": "d3a402bb344dfd53003c71fe8b8aa84e0bf564dd41b4fcece7eadf06146d226e",
+      "saved": "dcd11557fb26bbfde06877e22ad4c64563ee32033fefd51b6d11035a00829790",
+      "at": "paragraph 8 text · reopened by us",
+      "operation": "an IF field asks a REF field for a number, beside a SEQ field in each caption and a REF field to a caption. Word works them out again. Date fields are not compared",
+      "expected": "Look at Table 2",
+      "actual": "Look at Table 2"
+    },
+    {
+      "fixture": "conditional-fields",
+      "input": "d3a402bb344dfd53003c71fe8b8aa84e0bf564dd41b4fcece7eadf06146d226e",
+      "saved": "dcd11557fb26bbfde06877e22ad4c64563ee32033fefd51b6d11035a00829790",
+      "at": "field 1 recalculated · on screen in Office",
+      "operation": "an IF field asks a REF field for a number, beside a SEQ field in each caption and a REF field to a caption. Word works them out again. Date fields are not compared",
+      "expected": "many",
+      "actual": "many"
+    },
+    {
+      "fixture": "conditional-fields",
+      "input": "d3a402bb344dfd53003c71fe8b8aa84e0bf564dd41b4fcece7eadf06146d226e",
+      "saved": "dcd11557fb26bbfde06877e22ad4c64563ee32033fefd51b6d11035a00829790",
+      "at": "field 2 recalculated · on screen in Office",
+      "operation": "an IF field asks a REF field for a number, beside a SEQ field in each caption and a REF field to a caption. Word works them out again. Date fields are not compared",
+      "expected": "12",
+      "actual": "12"
+    },
+    {
+      "fixture": "conditional-fields",
+      "input": "d3a402bb344dfd53003c71fe8b8aa84e0bf564dd41b4fcece7eadf06146d226e",
+      "saved": "dcd11557fb26bbfde06877e22ad4c64563ee32033fefd51b6d11035a00829790",
+      "at": "field 3 recalculated · on screen in Office",
+      "operation": "an IF field asks a REF field for a number, beside a SEQ field in each caption and a REF field to a caption. Word works them out again. Date fields are not compared",
+      "expected": "1",
+      "actual": "1"
+    },
+    {
+      "fixture": "conditional-fields",
+      "input": "d3a402bb344dfd53003c71fe8b8aa84e0bf564dd41b4fcece7eadf06146d226e",
+      "saved": "dcd11557fb26bbfde06877e22ad4c64563ee32033fefd51b6d11035a00829790",
+      "at": "field 4 recalculated · on screen in Office",
+      "operation": "an IF field asks a REF field for a number, beside a SEQ field in each caption and a REF field to a caption. Word works them out again. Date fields are not compared",
+      "expected": "2",
+      "actual": "2"
+    },
+    {
+      "fixture": "conditional-fields",
+      "input": "d3a402bb344dfd53003c71fe8b8aa84e0bf564dd41b4fcece7eadf06146d226e",
+      "saved": "dcd11557fb26bbfde06877e22ad4c64563ee32033fefd51b6d11035a00829790",
+      "at": "field 5 recalculated · on screen in Office",
+      "operation": "an IF field asks a REF field for a number, beside a SEQ field in each caption and a REF field to a caption. Word works them out again. Date fields are not compared",
+      "expected": "Table 2",
+      "actual": "Table 2"
+    },
+    {
+      "fixture": "conditional-fields",
+      "input": "d3a402bb344dfd53003c71fe8b8aa84e0bf564dd41b4fcece7eadf06146d226e",
+      "saved": "dcd11557fb26bbfde06877e22ad4c64563ee32033fefd51b6d11035a00829790",
+      "at": "page 1 says We have many quays. · in the PDF from Office",
+      "operation": "an IF field asks a REF field for a number, beside a SEQ field in each caption and a REF field to a caption. Word works them out again. Date fields are not compared",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "conditional-fields",
+      "input": "d3a402bb344dfd53003c71fe8b8aa84e0bf564dd41b4fcece7eadf06146d226e",
+      "saved": "dcd11557fb26bbfde06877e22ad4c64563ee32033fefd51b6d11035a00829790",
+      "at": "page 1 says Look at Table 2 · in the PDF from Office",
+      "operation": "an IF field asks a REF field for a number, beside a SEQ field in each caption and a REF field to a caption. Word works them out again. Date fields are not compared",
+      "expected": true,
+      "actual": true
+    }
+  ]
+}

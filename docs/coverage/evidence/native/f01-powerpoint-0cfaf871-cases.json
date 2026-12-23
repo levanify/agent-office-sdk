@@ -1,0 +1,402 @@
+{
+  "id": "F01",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "rows": [
+    {
+      "fixture": "powerpoint-97-deck-as-pptx",
+      "input": "d1cb5395dc8288eac9467680749811c2a7a4883748fa7e6c8f968dae589a0cc9",
+      "saved": "1d0e92a4661f83372b952b9983b9824a72f6cfaef02d24ba173ee3bd9914e413",
+      "at": "slides · saved by Office",
+      "operation": "an old PPT, written by our own test tool, is read and saved as PPTX. PowerPoint saves that and we read it again. A PPT that PowerPoint wrote itself is not compared",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "powerpoint-97-deck-as-pptx",
+      "input": "d1cb5395dc8288eac9467680749811c2a7a4883748fa7e6c8f968dae589a0cc9",
+      "saved": "1d0e92a4661f83372b952b9983b9824a72f6cfaef02d24ba173ee3bd9914e413",
+      "at": "width · saved by Office",
+      "operation": "an old PPT, written by our own test tool, is read and saved as PPTX. PowerPoint saves that and we read it again. A PPT that PowerPoint wrote itself is not compared",
+      "expected": 720,
+      "actual": 720
+    },
+    {
+      "fixture": "powerpoint-97-deck-as-pptx",
+      "input": "d1cb5395dc8288eac9467680749811c2a7a4883748fa7e6c8f968dae589a0cc9",
+      "saved": "1d0e92a4661f83372b952b9983b9824a72f6cfaef02d24ba173ee3bd9914e413",
+      "at": "height · saved by Office",
+      "operation": "an old PPT, written by our own test tool, is read and saved as PPTX. PowerPoint saves that and we read it again. A PPT that PowerPoint wrote itself is not compared",
+      "expected": 540,
+      "actual": 540
+    },
+    {
+      "fixture": "powerpoint-97-deck-as-pptx",
+      "input": "d1cb5395dc8288eac9467680749811c2a7a4883748fa7e6c8f968dae589a0cc9",
+      "saved": "1d0e92a4661f83372b952b9983b9824a72f6cfaef02d24ba173ee3bd9914e413",
+      "at": "Slide 1 order · saved by Office",
+      "operation": "an old PPT, written by our own test tool, is read and saved as PPTX. PowerPoint saves that and we read it again. A PPT that PowerPoint wrote itself is not compared",
+      "expected": "Shape 1 | Shape 2 | Text 3 | Shape 4",
+      "actual": "Shape 1 | Shape 2 | Text 3 | Shape 4"
+    },
+    {
+      "fixture": "powerpoint-97-deck-as-pptx",
+      "input": "d1cb5395dc8288eac9467680749811c2a7a4883748fa7e6c8f968dae589a0cc9",
+      "saved": "1d0e92a4661f83372b952b9983b9824a72f6cfaef02d24ba173ee3bd9914e413",
+      "at": "Slide 1/Shape 1 words · saved by Office",
+      "operation": "an old PPT, written by our own test tool, is read and saved as PPTX. PowerPoint saves that and we read it again. A PPT that PowerPoint wrote itself is not compared",
+      "expected": "Old title",
+      "actual": "Old title"
+    },
+    {
+      "fixture": "powerpoint-97-deck-as-pptx",
+      "input": "d1cb5395dc8288eac9467680749811c2a7a4883748fa7e6c8f968dae589a0cc9",
+      "saved": "1d0e92a4661f83372b952b9983b9824a72f6cfaef02d24ba173ee3bd9914e413",
+      "at": "Slide 1/Shape 2 words · saved by Office",
+      "operation": "an old PPT, written by our own test tool, is read and saved as PPTX. PowerPoint saves that and we read it again. A PPT that PowerPoint wrote itself is not compared",
+      "expected": "One\nTwo",
+      "actual": "One\nTwo"
+    },
+    {
+      "fixture": "powerpoint-97-deck-as-pptx",
+      "input": "d1cb5395dc8288eac9467680749811c2a7a4883748fa7e6c8f968dae589a0cc9",
+      "saved": "1d0e92a4661f83372b952b9983b9824a72f6cfaef02d24ba173ee3bd9914e413",
+      "at": "Slide 1/Text 3 words · saved by Office",
+      "operation": "an old PPT, written by our own test tool, is read and saved as PPTX. PowerPoint saves that and we read it again. A PPT that PowerPoint wrote itself is not compared",
+      "expected": "Red page",
+      "actual": "Red page"
+    },
+    {
+      "fixture": "powerpoint-97-deck-as-pptx",
+      "input": "d1cb5395dc8288eac9467680749811c2a7a4883748fa7e6c8f968dae589a0cc9",
+      "saved": "1d0e92a4661f83372b952b9983b9824a72f6cfaef02d24ba173ee3bd9914e413",
+      "at": "Slide 1/Text 3 paragraph 1 bold · saved by Office",
+      "operation": "an old PPT, written by our own test tool, is read and saved as PPTX. PowerPoint saves that and we read it again. A PPT that PowerPoint wrote itself is not compared",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "powerpoint-97-deck-as-pptx",
+      "input": "d1cb5395dc8288eac9467680749811c2a7a4883748fa7e6c8f968dae589a0cc9",
+      "saved": "1d0e92a4661f83372b952b9983b9824a72f6cfaef02d24ba173ee3bd9914e413",
+      "at": "Slide 1/Text 3 paragraph 1 size · saved by Office",
+      "operation": "an old PPT, written by our own test tool, is read and saved as PPTX. PowerPoint saves that and we read it again. A PPT that PowerPoint wrote itself is not compared",
+      "expected": 28,
+      "actual": 28
+    },
+    {
+      "fixture": "powerpoint-97-deck-as-pptx",
+      "input": "d1cb5395dc8288eac9467680749811c2a7a4883748fa7e6c8f968dae589a0cc9",
+      "saved": "1d0e92a4661f83372b952b9983b9824a72f6cfaef02d24ba173ee3bd9914e413",
+      "at": "Slide 1/Text 3 paragraph 1 colour · saved by Office",
+      "operation": "an old PPT, written by our own test tool, is read and saved as PPTX. PowerPoint saves that and we read it again. A PPT that PowerPoint wrote itself is not compared",
+      "expected": "FF0000",
+      "actual": "FF0000"
+    },
+    {
+      "fixture": "powerpoint-97-deck-as-pptx",
+      "input": "d1cb5395dc8288eac9467680749811c2a7a4883748fa7e6c8f968dae589a0cc9",
+      "saved": "1d0e92a4661f83372b952b9983b9824a72f6cfaef02d24ba173ee3bd9914e413",
+      "at": "Slide 1/Text 3 x · saved by Office",
+      "operation": "an old PPT, written by our own test tool, is read and saved as PPTX. PowerPoint saves that and we read it again. A PPT that PowerPoint wrote itself is not compared",
+      "expected": 72,
+      "actual": 72
+    },
+    {
+      "fixture": "powerpoint-97-deck-as-pptx",
+      "input": "d1cb5395dc8288eac9467680749811c2a7a4883748fa7e6c8f968dae589a0cc9",
+      "saved": "1d0e92a4661f83372b952b9983b9824a72f6cfaef02d24ba173ee3bd9914e413",
+      "at": "Slide 1/Text 3 y · saved by Office",
+      "operation": "an old PPT, written by our own test tool, is read and saved as PPTX. PowerPoint saves that and we read it again. A PPT that PowerPoint wrote itself is not compared",
+      "expected": 288,
+      "actual": 288
+    },
+    {
+      "fixture": "powerpoint-97-deck-as-pptx",
+      "input": "d1cb5395dc8288eac9467680749811c2a7a4883748fa7e6c8f968dae589a0cc9",
+      "saved": "1d0e92a4661f83372b952b9983b9824a72f6cfaef02d24ba173ee3bd9914e413",
+      "at": "Slide 1/Text 3 wide · saved by Office",
+      "operation": "an old PPT, written by our own test tool, is read and saved as PPTX. PowerPoint saves that and we read it again. A PPT that PowerPoint wrote itself is not compared",
+      "expected": 144,
+      "actual": 144
+    },
+    {
+      "fixture": "powerpoint-97-deck-as-pptx",
+      "input": "d1cb5395dc8288eac9467680749811c2a7a4883748fa7e6c8f968dae589a0cc9",
+      "saved": "1d0e92a4661f83372b952b9983b9824a72f6cfaef02d24ba173ee3bd9914e413",
+      "at": "Slide 1/Text 3 tall · saved by Office",
+      "operation": "an old PPT, written by our own test tool, is read and saved as PPTX. PowerPoint saves that and we read it again. A PPT that PowerPoint wrote itself is not compared",
+      "expected": 36,
+      "actual": 36
+    },
+    {
+      "fixture": "powerpoint-97-deck-as-pptx",
+      "input": "d1cb5395dc8288eac9467680749811c2a7a4883748fa7e6c8f968dae589a0cc9",
+      "saved": "1d0e92a4661f83372b952b9983b9824a72f6cfaef02d24ba173ee3bd9914e413",
+      "at": "Slide 1/Shape 4 shape · saved by Office",
+      "operation": "an old PPT, written by our own test tool, is read and saved as PPTX. PowerPoint saves that and we read it again. A PPT that PowerPoint wrote itself is not compared",
+      "expected": "ellipse",
+      "actual": "ellipse"
+    },
+    {
+      "fixture": "powerpoint-97-deck-as-pptx",
+      "input": "d1cb5395dc8288eac9467680749811c2a7a4883748fa7e6c8f968dae589a0cc9",
+      "saved": "1d0e92a4661f83372b952b9983b9824a72f6cfaef02d24ba173ee3bd9914e413",
+      "at": "Slide 1/Shape 4 fill · saved by Office",
+      "operation": "an old PPT, written by our own test tool, is read and saved as PPTX. PowerPoint saves that and we read it again. A PPT that PowerPoint wrote itself is not compared",
+      "expected": "FF0000",
+      "actual": "FF0000"
+    },
+    {
+      "fixture": "powerpoint-97-deck-as-pptx",
+      "input": "d1cb5395dc8288eac9467680749811c2a7a4883748fa7e6c8f968dae589a0cc9",
+      "saved": "1d0e92a4661f83372b952b9983b9824a72f6cfaef02d24ba173ee3bd9914e413",
+      "at": "Slide 1 notes · saved by Office",
+      "operation": "an old PPT, written by our own test tool, is read and saved as PPTX. PowerPoint saves that and we read it again. A PPT that PowerPoint wrote itself is not compared",
+      "expected": "Say it slowly",
+      "actual": "Say it slowly"
+    },
+    {
+      "fixture": "powerpoint-97-deck-as-pptx",
+      "input": "d1cb5395dc8288eac9467680749811c2a7a4883748fa7e6c8f968dae589a0cc9",
+      "saved": "1d0e92a4661f83372b952b9983b9824a72f6cfaef02d24ba173ee3bd9914e413",
+      "at": "Slide 2 order · saved by Office",
+      "operation": "an old PPT, written by our own test tool, is read and saved as PPTX. PowerPoint saves that and we read it again. A PPT that PowerPoint wrote itself is not compared",
+      "expected": "Shape 1",
+      "actual": "Shape 1"
+    },
+    {
+      "fixture": "powerpoint-97-deck-as-pptx",
+      "input": "d1cb5395dc8288eac9467680749811c2a7a4883748fa7e6c8f968dae589a0cc9",
+      "saved": "1d0e92a4661f83372b952b9983b9824a72f6cfaef02d24ba173ee3bd9914e413",
+      "at": "Slide 2/Shape 1 words · saved by Office",
+      "operation": "an old PPT, written by our own test tool, is read and saved as PPTX. PowerPoint saves that and we read it again. A PPT that PowerPoint wrote itself is not compared",
+      "expected": "Second",
+      "actual": "Second"
+    },
+    {
+      "fixture": "powerpoint-97-deck-as-pptx",
+      "input": "d1cb5395dc8288eac9467680749811c2a7a4883748fa7e6c8f968dae589a0cc9",
+      "saved": "1d0e92a4661f83372b952b9983b9824a72f6cfaef02d24ba173ee3bd9914e413",
+      "at": "slides · reopened by us",
+      "operation": "an old PPT, written by our own test tool, is read and saved as PPTX. PowerPoint saves that and we read it again. A PPT that PowerPoint wrote itself is not compared",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "powerpoint-97-deck-as-pptx",
+      "input": "d1cb5395dc8288eac9467680749811c2a7a4883748fa7e6c8f968dae589a0cc9",
+      "saved": "1d0e92a4661f83372b952b9983b9824a72f6cfaef02d24ba173ee3bd9914e413",
+      "at": "width · reopened by us",
+      "operation": "an old PPT, written by our own test tool, is read and saved as PPTX. PowerPoint saves that and we read it again. A PPT that PowerPoint wrote itself is not compared",
+      "expected": 720,
+      "actual": 720
+    },
+    {
+      "fixture": "powerpoint-97-deck-as-pptx",
+      "input": "d1cb5395dc8288eac9467680749811c2a7a4883748fa7e6c8f968dae589a0cc9",
+      "saved": "1d0e92a4661f83372b952b9983b9824a72f6cfaef02d24ba173ee3bd9914e413",
+      "at": "height · reopened by us",
+      "operation": "an old PPT, written by our own test tool, is read and saved as PPTX. PowerPoint saves that and we read it again. A PPT that PowerPoint wrote itself is not compared",
+      "expected": 540,
+      "actual": 540
+    },
+    {
+      "fixture": "powerpoint-97-deck-as-pptx",
+      "input": "d1cb5395dc8288eac9467680749811c2a7a4883748fa7e6c8f968dae589a0cc9",
+      "saved": "1d0e92a4661f83372b952b9983b9824a72f6cfaef02d24ba173ee3bd9914e413",
+      "at": "Slide 1 order · reopened by us",
+      "operation": "an old PPT, written by our own test tool, is read and saved as PPTX. PowerPoint saves that and we read it again. A PPT that PowerPoint wrote itself is not compared",
+      "expected": "Shape 1 | Shape 2 | Text 3 | Shape 4",
+      "actual": "Shape 1 | Shape 2 | Text 3 | Shape 4"
+    },
+    {
+      "fixture": "powerpoint-97-deck-as-pptx",
+      "input": "d1cb5395dc8288eac9467680749811c2a7a4883748fa7e6c8f968dae589a0cc9",
+      "saved": "1d0e92a4661f83372b952b9983b9824a72f6cfaef02d24ba173ee3bd9914e413",
+      "at": "Slide 1/Shape 1 words · reopened by us",
+      "operation": "an old PPT, written by our own test tool, is read and saved as PPTX. PowerPoint saves that and we read it again. A PPT that PowerPoint wrote itself is not compared",
+      "expected": "Old title",
+      "actual": "Old title"
+    },
+    {
+      "fixture": "powerpoint-97-deck-as-pptx",
+      "input": "d1cb5395dc8288eac9467680749811c2a7a4883748fa7e6c8f968dae589a0cc9",
+      "saved": "1d0e92a4661f83372b952b9983b9824a72f6cfaef02d24ba173ee3bd9914e413",
+      "at": "Slide 1/Shape 2 words · reopened by us",
+      "operation": "an old PPT, written by our own test tool, is read and saved as PPTX. PowerPoint saves that and we read it again. A PPT that PowerPoint wrote itself is not compared",
+      "expected": "One\nTwo",
+      "actual": "One\nTwo"
+    },
+    {
+      "fixture": "powerpoint-97-deck-as-pptx",
+      "input": "d1cb5395dc8288eac9467680749811c2a7a4883748fa7e6c8f968dae589a0cc9",
+      "saved": "1d0e92a4661f83372b952b9983b9824a72f6cfaef02d24ba173ee3bd9914e413",
+      "at": "Slide 1/Text 3 words · reopened by us",
+      "operation": "an old PPT, written by our own test tool, is read and saved as PPTX. PowerPoint saves that and we read it again. A PPT that PowerPoint wrote itself is not compared",
+      "expected": "Red page",
+      "actual": "Red page"
+    },
+    {
+      "fixture": "powerpoint-97-deck-as-pptx",
+      "input": "d1cb5395dc8288eac9467680749811c2a7a4883748fa7e6c8f968dae589a0cc9",
+      "saved": "1d0e92a4661f83372b952b9983b9824a72f6cfaef02d24ba173ee3bd9914e413",
+      "at": "Slide 1/Text 3 paragraph 1 bold · reopened by us",
+      "operation": "an old PPT, written by our own test tool, is read and saved as PPTX. PowerPoint saves that and we read it again. A PPT that PowerPoint wrote itself is not compared",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "powerpoint-97-deck-as-pptx",
+      "input": "d1cb5395dc8288eac9467680749811c2a7a4883748fa7e6c8f968dae589a0cc9",
+      "saved": "1d0e92a4661f83372b952b9983b9824a72f6cfaef02d24ba173ee3bd9914e413",
+      "at": "Slide 1/Text 3 paragraph 1 size · reopened by us",
+      "operation": "an old PPT, written by our own test tool, is read and saved as PPTX. PowerPoint saves that and we read it again. A PPT that PowerPoint wrote itself is not compared",
+      "expected": 28,
+      "actual": 28
+    },
+    {
+      "fixture": "powerpoint-97-deck-as-pptx",
+      "input": "d1cb5395dc8288eac9467680749811c2a7a4883748fa7e6c8f968dae589a0cc9",
+      "saved": "1d0e92a4661f83372b952b9983b9824a72f6cfaef02d24ba173ee3bd9914e413",
+      "at": "Slide 1/Text 3 paragraph 1 colour · reopened by us",
+      "operation": "an old PPT, written by our own test tool, is read and saved as PPTX. PowerPoint saves that and we read it again. A PPT that PowerPoint wrote itself is not compared",
+      "expected": "FF0000",
+      "actual": "FF0000"
+    },
+    {
+      "fixture": "powerpoint-97-deck-as-pptx",
+      "input": "d1cb5395dc8288eac9467680749811c2a7a4883748fa7e6c8f968dae589a0cc9",
+      "saved": "1d0e92a4661f83372b952b9983b9824a72f6cfaef02d24ba173ee3bd9914e413",
+      "at": "Slide 1/Text 3 x · reopened by us",
+      "operation": "an old PPT, written by our own test tool, is read and saved as PPTX. PowerPoint saves that and we read it again. A PPT that PowerPoint wrote itself is not compared",
+      "expected": 72,
+      "actual": 72
+    },
+    {
+      "fixture": "powerpoint-97-deck-as-pptx",
+      "input": "d1cb5395dc8288eac9467680749811c2a7a4883748fa7e6c8f968dae589a0cc9",
+      "saved": "1d0e92a4661f83372b952b9983b9824a72f6cfaef02d24ba173ee3bd9914e413",
+      "at": "Slide 1/Text 3 y · reopened by us",
+      "operation": "an old PPT, written by our own test tool, is read and saved as PPTX. PowerPoint saves that and we read it again. A PPT that PowerPoint wrote itself is not compared",
+      "expected": 288,
+      "actual": 288
+    },
+    {
+      "fixture": "powerpoint-97-deck-as-pptx",
+      "input": "d1cb5395dc8288eac9467680749811c2a7a4883748fa7e6c8f968dae589a0cc9",
+      "saved": "1d0e92a4661f83372b952b9983b9824a72f6cfaef02d24ba173ee3bd9914e413",
+      "at": "Slide 1/Text 3 wide · reopened by us",
+      "operation": "an old PPT, written by our own test tool, is read and saved as PPTX. PowerPoint saves that and we read it again. A PPT that PowerPoint wrote itself is not compared",
+      "expected": 144,
+      "actual": 144
+    },
+    {
+      "fixture": "powerpoint-97-deck-as-pptx",
+      "input": "d1cb5395dc8288eac9467680749811c2a7a4883748fa7e6c8f968dae589a0cc9",
+      "saved": "1d0e92a4661f83372b952b9983b9824a72f6cfaef02d24ba173ee3bd9914e413",
+      "at": "Slide 1/Text 3 tall · reopened by us",
+      "operation": "an old PPT, written by our own test tool, is read and saved as PPTX. PowerPoint saves that and we read it again. A PPT that PowerPoint wrote itself is not compared",
+      "expected": 36,
+      "actual": 36
+    },
+    {
+      "fixture": "powerpoint-97-deck-as-pptx",
+      "input": "d1cb5395dc8288eac9467680749811c2a7a4883748fa7e6c8f968dae589a0cc9",
+      "saved": "1d0e92a4661f83372b952b9983b9824a72f6cfaef02d24ba173ee3bd9914e413",
+      "at": "Slide 1/Shape 4 shape · reopened by us",
+      "operation": "an old PPT, written by our own test tool, is read and saved as PPTX. PowerPoint saves that and we read it again. A PPT that PowerPoint wrote itself is not compared",
+      "expected": "ellipse",
+      "actual": "ellipse"
+    },
+    {
+      "fixture": "powerpoint-97-deck-as-pptx",
+      "input": "d1cb5395dc8288eac9467680749811c2a7a4883748fa7e6c8f968dae589a0cc9",
+      "saved": "1d0e92a4661f83372b952b9983b9824a72f6cfaef02d24ba173ee3bd9914e413",
+      "at": "Slide 1/Shape 4 fill · reopened by us",
+      "operation": "an old PPT, written by our own test tool, is read and saved as PPTX. PowerPoint saves that and we read it again. A PPT that PowerPoint wrote itself is not compared",
+      "expected": "FF0000",
+      "actual": "FF0000"
+    },
+    {
+      "fixture": "powerpoint-97-deck-as-pptx",
+      "input": "d1cb5395dc8288eac9467680749811c2a7a4883748fa7e6c8f968dae589a0cc9",
+      "saved": "1d0e92a4661f83372b952b9983b9824a72f6cfaef02d24ba173ee3bd9914e413",
+      "at": "Slide 1 notes · reopened by us",
+      "operation": "an old PPT, written by our own test tool, is read and saved as PPTX. PowerPoint saves that and we read it again. A PPT that PowerPoint wrote itself is not compared",
+      "expected": "Say it slowly",
+      "actual": "Say it slowly"
+    },
+    {
+      "fixture": "powerpoint-97-deck-as-pptx",
+      "input": "d1cb5395dc8288eac9467680749811c2a7a4883748fa7e6c8f968dae589a0cc9",
+      "saved": "1d0e92a4661f83372b952b9983b9824a72f6cfaef02d24ba173ee3bd9914e413",
+      "at": "Slide 2 order · reopened by us",
+      "operation": "an old PPT, written by our own test tool, is read and saved as PPTX. PowerPoint saves that and we read it again. A PPT that PowerPoint wrote itself is not compared",
+      "expected": "Shape 1",
+      "actual": "Shape 1"
+    },
+    {
+      "fixture": "powerpoint-97-deck-as-pptx",
+      "input": "d1cb5395dc8288eac9467680749811c2a7a4883748fa7e6c8f968dae589a0cc9",
+      "saved": "1d0e92a4661f83372b952b9983b9824a72f6cfaef02d24ba173ee3bd9914e413",
+      "at": "Slide 2/Shape 1 words · reopened by us",
+      "operation": "an old PPT, written by our own test tool, is read and saved as PPTX. PowerPoint saves that and we read it again. A PPT that PowerPoint wrote itself is not compared",
+      "expected": "Second",
+      "actual": "Second"
+    },
+    {
+      "fixture": "powerpoint-97-deck-as-pptx",
+      "input": "d1cb5395dc8288eac9467680749811c2a7a4883748fa7e6c8f968dae589a0cc9",
+      "saved": "1d0e92a4661f83372b952b9983b9824a72f6cfaef02d24ba173ee3bd9914e413",
+      "at": "slides · on screen in Office",
+      "operation": "an old PPT, written by our own test tool, is read and saved as PPTX. PowerPoint saves that and we read it again. A PPT that PowerPoint wrote itself is not compared",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "powerpoint-97-deck-as-pptx",
+      "input": "d1cb5395dc8288eac9467680749811c2a7a4883748fa7e6c8f968dae589a0cc9",
+      "saved": "1d0e92a4661f83372b952b9983b9824a72f6cfaef02d24ba173ee3bd9914e413",
+      "at": "Slide 1/Shape 4 left · on screen in Office",
+      "operation": "an old PPT, written by our own test tool, is read and saved as PPTX. PowerPoint saves that and we read it again. A PPT that PowerPoint wrote itself is not compared",
+      "expected": 360,
+      "actual": 360
+    },
+    {
+      "fixture": "powerpoint-97-deck-as-pptx",
+      "input": "d1cb5395dc8288eac9467680749811c2a7a4883748fa7e6c8f968dae589a0cc9",
+      "saved": "1d0e92a4661f83372b952b9983b9824a72f6cfaef02d24ba173ee3bd9914e413",
+      "at": "Slide 1/Text 3 size · on screen in Office",
+      "operation": "an old PPT, written by our own test tool, is read and saved as PPTX. PowerPoint saves that and we read it again. A PPT that PowerPoint wrote itself is not compared",
+      "expected": 28,
+      "actual": 28
+    },
+    {
+      "fixture": "powerpoint-97-deck-as-pptx",
+      "input": "d1cb5395dc8288eac9467680749811c2a7a4883748fa7e6c8f968dae589a0cc9",
+      "saved": "1d0e92a4661f83372b952b9983b9824a72f6cfaef02d24ba173ee3bd9914e413",
+      "at": "pages · in the PDF from Office",
+      "operation": "an old PPT, written by our own test tool, is read and saved as PPTX. PowerPoint saves that and we read it again. A PPT that PowerPoint wrote itself is not compared",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "powerpoint-97-deck-as-pptx",
+      "input": "d1cb5395dc8288eac9467680749811c2a7a4883748fa7e6c8f968dae589a0cc9",
+      "saved": "1d0e92a4661f83372b952b9983b9824a72f6cfaef02d24ba173ee3bd9914e413",
+      "at": "page 1 says Red page · in the PDF from Office",
+      "operation": "an old PPT, written by our own test tool, is read and saved as PPTX. PowerPoint saves that and we read it again. A PPT that PowerPoint wrote itself is not compared",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "powerpoint-97-deck-as-pptx",
+      "input": "d1cb5395dc8288eac9467680749811c2a7a4883748fa7e6c8f968dae589a0cc9",
+      "saved": "1d0e92a4661f83372b952b9983b9824a72f6cfaef02d24ba173ee3bd9914e413",
+      "at": "page 2 says Second · in the PDF from Office",
+      "operation": "an old PPT, written by our own test tool, is read and saved as PPTX. PowerPoint saves that and we read it again. A PPT that PowerPoint wrote itself is not compared",
+      "expected": true,
+      "actual": true
+    }
+  ]
+}

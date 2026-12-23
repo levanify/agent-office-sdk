@@ -1,0 +1,14 @@
+{
+  "id": "W08",
+  "kind": "native",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "run": "Microsoft Word opens and saves each file, and our reader opens what it saved",
+  "fixture": "code-sample, subtree-moved",
+  "expected": "21 matched",
+  "actual": "21 matched",
+  "client": "Microsoft Word 16.118 for Mac",
+  "scope": "Only the places and facts listed in the rows, in this program version on macOS",
+  "provider": "Synthetic files made by our SDK, with expected results written beforehand",
+  "path": "docs/coverage/evidence/native/w08-word-0cfaf871-cases.json",
+  "digest": "200931d710f320b5c9eeb4eab94b41f1f72a8929f3959c395909dfc4c028d2ec"
+}

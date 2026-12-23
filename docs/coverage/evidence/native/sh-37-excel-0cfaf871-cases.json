@@ -1,0 +1,150 @@
+{
+  "id": "SH-37",
+  "build": "0cfaf8717f7b034474b59ceb4b5896d45d680962",
+  "rows": [
+    {
+      "fixture": "named-functions-and-scoped-names",
+      "input": "e12906d53177d1825283069119efe5d5429ebb5b56e6322ae248295e4178b56c",
+      "saved": "a4b439101e479e6a58e9da4411e00654d63d1625e1d119c5f64c9a40c182dc10",
+      "at": "name Basis · saved by Office",
+      "operation": "a name of one sheet hides the name of the workbook there, also after the sheet is renamed",
+      "expected": "'Main desk'!$A$1",
+      "actual": "'Main desk'!$A$1"
+    },
+    {
+      "fixture": "named-functions-and-scoped-names",
+      "input": "e12906d53177d1825283069119efe5d5429ebb5b56e6322ae248295e4178b56c",
+      "saved": "a4b439101e479e6a58e9da4411e00654d63d1625e1d119c5f64c9a40c182dc10",
+      "at": "name Main desk!Basis · saved by Office",
+      "operation": "a name of one sheet hides the name of the workbook there, also after the sheet is renamed",
+      "expected": "33",
+      "actual": "33"
+    },
+    {
+      "fixture": "named-functions-and-scoped-names",
+      "input": "e12906d53177d1825283069119efe5d5429ebb5b56e6322ae248295e4178b56c",
+      "saved": "a4b439101e479e6a58e9da4411e00654d63d1625e1d119c5f64c9a40c182dc10",
+      "at": "Main desk!B1 value · saved by Office",
+      "operation": "a name of one sheet hides the name of the workbook there, also after the sheet is renamed",
+      "expected": 33,
+      "actual": 33
+    },
+    {
+      "fixture": "named-functions-and-scoped-names",
+      "input": "e12906d53177d1825283069119efe5d5429ebb5b56e6322ae248295e4178b56c",
+      "saved": "a4b439101e479e6a58e9da4411e00654d63d1625e1d119c5f64c9a40c182dc10",
+      "at": "Sheet1!A1 value · saved by Office",
+      "operation": "a name of one sheet hides the name of the workbook there, also after the sheet is renamed",
+      "expected": 10,
+      "actual": 10
+    },
+    {
+      "fixture": "named-functions-and-scoped-names",
+      "input": "e12906d53177d1825283069119efe5d5429ebb5b56e6322ae248295e4178b56c",
+      "saved": "a4b439101e479e6a58e9da4411e00654d63d1625e1d119c5f64c9a40c182dc10",
+      "at": "name Basis · reopened by us",
+      "operation": "a name of one sheet hides the name of the workbook there, also after the sheet is renamed",
+      "expected": "'Main desk'!$A$1",
+      "actual": "'Main desk'!$A$1"
+    },
+    {
+      "fixture": "named-functions-and-scoped-names",
+      "input": "e12906d53177d1825283069119efe5d5429ebb5b56e6322ae248295e4178b56c",
+      "saved": "a4b439101e479e6a58e9da4411e00654d63d1625e1d119c5f64c9a40c182dc10",
+      "at": "name Main desk!Basis · reopened by us",
+      "operation": "a name of one sheet hides the name of the workbook there, also after the sheet is renamed",
+      "expected": "33",
+      "actual": "33"
+    },
+    {
+      "fixture": "named-functions-and-scoped-names",
+      "input": "e12906d53177d1825283069119efe5d5429ebb5b56e6322ae248295e4178b56c",
+      "saved": "a4b439101e479e6a58e9da4411e00654d63d1625e1d119c5f64c9a40c182dc10",
+      "at": "Main desk!B1 value · reopened by us",
+      "operation": "a name of one sheet hides the name of the workbook there, also after the sheet is renamed",
+      "expected": 33,
+      "actual": 33
+    },
+    {
+      "fixture": "named-functions-and-scoped-names",
+      "input": "e12906d53177d1825283069119efe5d5429ebb5b56e6322ae248295e4178b56c",
+      "saved": "a4b439101e479e6a58e9da4411e00654d63d1625e1d119c5f64c9a40c182dc10",
+      "at": "Sheet1!A1 value · reopened by us",
+      "operation": "a name of one sheet hides the name of the workbook there, also after the sheet is renamed",
+      "expected": 10,
+      "actual": 10
+    },
+    {
+      "fixture": "names",
+      "input": "376bf83a4cfa674ff075883ef56b017cec564b1390c09459f96791f60e3e1694",
+      "saved": "9759ebe0f984e6f725da49d59cfab3a4f2a5ea610fa94ca0192ccd73c5200d8f",
+      "at": "name Rate · saved by Office",
+      "operation": "one name means a cell and another holds a formula",
+      "expected": "Sheet1!$A$2",
+      "actual": "Sheet1!$A$2"
+    },
+    {
+      "fixture": "names",
+      "input": "376bf83a4cfa674ff075883ef56b017cec564b1390c09459f96791f60e3e1694",
+      "saved": "9759ebe0f984e6f725da49d59cfab3a4f2a5ea610fa94ca0192ccd73c5200d8f",
+      "at": "name Twice · saved by Office",
+      "operation": "one name means a cell and another holds a formula",
+      "expected": "Sheet1!$A$1*2",
+      "actual": "Sheet1!$A$1*2"
+    },
+    {
+      "fixture": "names",
+      "input": "376bf83a4cfa674ff075883ef56b017cec564b1390c09459f96791f60e3e1694",
+      "saved": "9759ebe0f984e6f725da49d59cfab3a4f2a5ea610fa94ca0192ccd73c5200d8f",
+      "at": "Sheet1!A3 value · saved by Office",
+      "operation": "one name means a cell and another holds a formula",
+      "expected": 20,
+      "actual": 20
+    },
+    {
+      "fixture": "names",
+      "input": "376bf83a4cfa674ff075883ef56b017cec564b1390c09459f96791f60e3e1694",
+      "saved": "9759ebe0f984e6f725da49d59cfab3a4f2a5ea610fa94ca0192ccd73c5200d8f",
+      "at": "Sheet1!A4 value · saved by Office",
+      "operation": "one name means a cell and another holds a formula",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "fixture": "names",
+      "input": "376bf83a4cfa674ff075883ef56b017cec564b1390c09459f96791f60e3e1694",
+      "saved": "9759ebe0f984e6f725da49d59cfab3a4f2a5ea610fa94ca0192ccd73c5200d8f",
+      "at": "name Rate · reopened by us",
+      "operation": "one name means a cell and another holds a formula",
+      "expected": "Sheet1!$A$2",
+      "actual": "Sheet1!$A$2"
+    },
+    {
+      "fixture": "names",
+      "input": "376bf83a4cfa674ff075883ef56b017cec564b1390c09459f96791f60e3e1694",
+      "saved": "9759ebe0f984e6f725da49d59cfab3a4f2a5ea610fa94ca0192ccd73c5200d8f",
+      "at": "name Twice · reopened by us",
+      "operation": "one name means a cell and another holds a formula",
+      "expected": "Sheet1!$A$1*2",
+      "actual": "Sheet1!$A$1*2"
+    },
+    {
+      "fixture": "names",
+      "input": "376bf83a4cfa674ff075883ef56b017cec564b1390c09459f96791f60e3e1694",
+      "saved": "9759ebe0f984e6f725da49d59cfab3a4f2a5ea610fa94ca0192ccd73c5200d8f",
+      "at": "Sheet1!A3 value · reopened by us",
+      "operation": "one name means a cell and another holds a formula",
+      "expected": 20,
+      "actual": 20
+    },
+    {
+      "fixture": "names",
+      "input": "376bf83a4cfa674ff075883ef56b017cec564b1390c09459f96791f60e3e1694",
+      "saved": "9759ebe0f984e6f725da49d59cfab3a4f2a5ea610fa94ca0192ccd73c5200d8f",
+      "at": "Sheet1!A4 value · reopened by us",
+      "operation": "one name means a cell and another holds a formula",
+      "expected": 200,
+      "actual": 200
+    }
+  ]
+}
