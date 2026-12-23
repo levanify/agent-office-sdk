@@ -6,10 +6,10 @@ import { arrangeShapes } from './raw-edits.ts'
 
 export function ReadingOrderRow({ view }: Open): ReactNode {
   const { shapes, canEdit } = usePart(view.followers, 'state', () => view.look),
-    { entry } = view,
+    { entry, deck } = view,
     [chosen] = shapes
   if (entry === undefined || chosen === undefined || shapes.length > 1) return null
-  const all = shapesRead(view.deck.tree(entry.path)),
+  const all = shapesRead(deck.tree(entry.path)),
     seat = all.find((s) => s.id === chosen.id)?.seat,
     peers = all.filter((s) => s.seat.group === seat?.group).map((s) => s.id),
     now = peers.findIndex((id) => id === chosen.id)

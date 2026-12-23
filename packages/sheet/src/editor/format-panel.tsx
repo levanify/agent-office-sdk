@@ -123,7 +123,7 @@ export function FormatPanel({ view }: Open): ReactNode {
       ? cell.typed
       : undefined
   })
-  const at = view.addressOf(choice.picks[0])
+  const at = usePart(view.followers, 'state', () => view.addressOf(view.state.choice.picks[0]))
   const named = numberFormats.find((f) => f.code === numberFormat)
   return (
     <>

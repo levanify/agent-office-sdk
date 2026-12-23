@@ -65,11 +65,12 @@ function MediaChoices({ view, slideId }: Open & { readonly slideId: string }): R
   const [sending, setSending] = useState(false)
   const slide = view.entry
   if (!look.canEdit || !view.can('setMedia') || slide === undefined || look.chosenSlides !== 1) return null
-  const tree = view.deck.tree(slide.path),
+  const { deck } = view,
+    tree = deck.tree(slide.path),
     timeline = timelineOn(tree)
   if (timeline === undefined) return null
   const tracks = shapesOn(tree).flatMap((shape) => {
-    const track = shape.hidden ? undefined : mediaTrack(view.deck, shape.element, timeline.media)
+    const track = shape.hidden ? undefined : mediaTrack(deck, shape.element, timeline.media)
     return track === undefined ? [] : [{ value: String(shape.id), says: shape.name, clip: track.clip }]
   })
   const current =

@@ -111,15 +111,16 @@ export function SlideMedia({
   tracks,
 }: Open & { readonly entry: SlideEntry; readonly tracks: readonly MediaTiming[] }): ReactNode {
   const canEdit = usePart(view.followers, 'state', () => view.canEdit)
+  const page = usePart(view.followers, 'frame', () => view.shown.page(entry))
   if (!canEdit || tracks.length === 0) return null
-  const page = view.shown.page(entry)
+  const { deck } = view
   if (page === undefined) return null
-  const bounds = '0 0 ' + view.deck.size.width + ' ' + view.deck.size.height
+  const bounds = '0 0 ' + deck.size.width + ' ' + deck.size.height
   const controls: ReactNode[] = []
-  for (const shape of shapesOn(view.deck.tree(entry.path))) {
+  for (const shape of shapesOn(deck.tree(entry.path))) {
     const frame = page.spots.find((s) => s.id === shape.id)?.position
     if (shape.hidden || frame === undefined) continue
-    const track = mediaTrack(view.deck, shape.element, tracks)
+    const track = mediaTrack(deck, shape.element, tracks)
     if (track === undefined) continue
     const index = controls.length
     controls.push(

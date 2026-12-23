@@ -6,6 +6,7 @@ import { useState, type ReactNode } from 'react'
 import { isRefusal } from '@office/core'
 import { audienceWindow, Lifetime, Press, usePartOfFile, type Audience } from '@office/draw/editor'
 import { notesOf } from '../model/notes.ts'
+import type { DeckReader } from '../model/deck.ts'
 import type { DeckView } from './deck-view.ts'
 import type { PresentationSession, ShowCommand, ShowState } from './presentation-session.ts'
 import { followShow } from './remote-show.ts'
@@ -17,14 +18,14 @@ export interface Showing {
   readonly state: ShowState
   readonly leave: () => void
 }
-const destinations = (view: DeckView) =>
-  slidesOfShow(view.deck).map((slide) => ({ id: String(slide.id), number: view.deck.slides.indexOf(slide) + 1 }))
+const destinations = (deck: DeckReader) =>
+  slidesOfShow(deck).map((slide) => ({ id: String(slide.id), number: deck.slides.indexOf(slide) + 1 }))
 export function beginShow(
   view: DeckView,
   session: PresentationSession,
   update: (show: Showing | undefined) => void,
 ): void {
-  const slides = destinations(view).map(({ id }) => id)
+  const slides = destinations(view.deck).map(({ id }) => id)
   const first = slides.includes(view.choice.slide) ? view.choice.slide : slides[0]
   if (first === undefined || !view.canEdit) {
     view.say('Choose a visible slide in a deck you can edit')
@@ -67,7 +68,7 @@ export function beginShow(
   const life = new Lifetime(),
     detach = view.lifetime.until(life.close)
   life.follow(view.host.subscribe, () => {
-    const current = destinations(view)
+    const current = destinations(view.deck)
     if (!view.canEdit || current.length !== slides.length || current.some((s, i) => s.id !== slides[i])) leave()
   })
   const release = session.begin(
@@ -161,7 +162,8 @@ export function Presenter({
   }
   const [inkMessage, sayInk] = useState<{ readonly revision: number; readonly text: string }>()
   const [paused, pause] = useState(false)
-  const current = view.deck.slides.find((s) => s.id === state.slide)
+  const deck = usePartOfFile(view.host, ({ reader }) => reader)
+  const current = deck.slides.find((s) => s.id === state.slide)
   const notes = usePartOfFile(view.host, ({ role, reader }) =>
     current !== undefined && (role === 'owner' || role === 'editor') ? notesOf(reader, current.path) : '',
   )
@@ -183,10 +185,10 @@ export function Presenter({
     }
   }
   const timed = usePartOfFile(view.host, () =>
-    current === undefined ? undefined : (timingOf(view.deck.tree(current.path)).advanceMs ?? undefined),
+    current === undefined ? undefined : (timingOf(deck.tree(current.path)).advanceMs ?? undefined),
   )
   const playing = state.playback === 'looping' || state.playback === 'playing'
-  const number = (slide: string): number => view.deck.slides.findIndex((s) => s.id === slide) + 1
+  const number = (slide: string): number => deck.slides.findIndex((s) => s.id === slide) + 1
   return (
     <div
       className="ao-presenter"
@@ -280,7 +282,7 @@ export function Presenter({
               session.send({ action: 'jump', revision: state.revision, slide: event.currentTarget.value })
             }}
           >
-            {destinations(view).map(({ id, number }) => (
+            {destinations(deck).map(({ id, number }) => (
               <option key={id} value={id}>
                 Slide {number}
               </option>

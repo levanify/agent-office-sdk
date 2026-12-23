@@ -36,15 +36,15 @@ const operations = [
   ['Fragment', 'fragment'],
 ] as const
 export function PathPanel({ view }: Open): ReactNode {
-  const { shapes, canEdit } = usePart(view.followers, 'state', () => view.look)
+  const { shapes, canEdit, slide } = usePart(view.followers, 'state', () => view.look)
   const [other, choose] = useState('')
   const [contour, chooseContour] = useState(0)
   const [vertex, chooseVertex] = useState(0)
   const [first] = shapes,
-    page = view.page
+    { page, deck } = view
   if (!first || !page || shapes.length > 8) return null
   const visible = new Set<string>(page.spots.map((s) => s.id))
-  const paths = shapesOn(view.deck.tree(page.entry.path)).flatMap((s) => {
+  const paths = shapesOn(deck.tree(page.entry.path)).flatMap((s) => {
     if (!visible.has(s.id)) return []
     const path = shapePath(s)
     return path ? [{ id: s.id, name: s.name, path }] : []
@@ -60,8 +60,8 @@ export function PathPanel({ view }: Open): ReactNode {
   if (!point || !next) return null
   const off = !canEdit || !view.can('setShapePath')
   const count = contours.reduce((n, c) => n + c.vertices.length, 0)
-  const choices = paths.filter((s) => s !== selected).map((s) => ({ value: view.addressOf(s.id), says: s.name }))
-  const shape = view.addressOf(first.id)
+  const choices = paths.filter((s) => s !== selected).map((s) => ({ value: slide + '/' + s.id, says: s.name }))
+  const shape = slide + '/' + first.id
   const pair = choices.some((c) => c.value === other) ? other : ''
   const operands = shapes.length === 1 ? [shape, pair] : view.addresses
   const target = { shape, contour: ring, vertex: index }

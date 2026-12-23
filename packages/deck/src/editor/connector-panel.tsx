@@ -11,9 +11,9 @@ export function ConnectorPanel({ view }: Open): ReactNode {
     canEdit,
   } = usePart(view.followers, 'state', () => view.look)
   const prefix = useId()
-  const page = view.page
+  const { page, deck } = view
   if (first === undefined || page === undefined) return null
-  const shapes = shapesOn(view.deck.tree(page.entry.path))
+  const shapes = shapesOn(deck.tree(page.entry.path))
   const line = shapes.find((shape) => shape.id === first.id)
   if (line === undefined) return null
   const ends = endpoints(page.entry, shapes, line.shown, first.position)

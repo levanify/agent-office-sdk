@@ -174,18 +174,19 @@ export function PlaybackLinks({
   )
   const bounds = usePart(view.followers, 'frame', () => `0 0 ${view.deck.size.width} ${view.deck.size.height}`)
   if (page === undefined) return null
-  const entry = view.deck.slides.find((s) => s.id === slide)
+  const { deck } = view,
+    entry = deck.slides.find((s) => s.id === slide)
   if (entry === undefined) return null
   const run: Follow = (action) => {
     if (view.presenting === slide && view.shown.page(entry) === page) follow(action)
   }
   const actions = new Map(
-    everyShape(view.deck.tree(entry.path)).map(({ id, element, groups }) => {
+    everyShape(deck.tree(entry.path)).map(({ id, element, groups }) => {
       const found =
-        navigationFor(view.deck, element).navigation ??
+        navigationFor(deck, element).navigation ??
         groups
           .toReversed()
-          .map((group) => navigationFor(view.deck, group).navigation)
+          .map((group) => navigationFor(deck, group).navigation)
           .find((n) => n !== undefined)
       return [id, found] as const
     }),

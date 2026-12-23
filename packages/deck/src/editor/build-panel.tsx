@@ -20,7 +20,8 @@ export function BuildPanel({ view }: Open): ReactNode {
     [delay, setDelay] = useState('0')
   const slide = view.entry
   if (!view.can('setBuilds') || slide === undefined || look.chosenSlides !== 1) return null
-  const tree = view.deck.tree(slide.path),
+  const { deck } = view,
+    tree = deck.tree(slide.path),
     timeline = timelineOn(tree)
   if (timeline === undefined)
     return (
@@ -46,7 +47,7 @@ export function BuildPanel({ view }: Open): ReactNode {
     delayMs >= 0 &&
     delayMs <= 60000
   const before = steps.map((step) => ({
-    at: view.addressOf(step.id),
+    at: slide.id + '/' + step.id,
     phase: step.phase,
     durationMs: step.durationMs,
     delayMs: step.delayMs,

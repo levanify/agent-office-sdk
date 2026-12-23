@@ -23,8 +23,8 @@ export function MorphPanel({ view }: Open): ReactNode {
   const [source, chooseSource] = useState(''),
     [target, chooseTarget] = useState(''),
     [name, rename] = useState('')
-  const slide = view.entry,
-    previous = view.deck.slides[look.number - 2]
+  const { deck, entry: slide } = view,
+    previous = deck.slides[look.number - 2]
   if (
     !look.canEdit ||
     !view.can('setSlide') ||
@@ -33,8 +33,8 @@ export function MorphPanel({ view }: Open): ReactNode {
     look.chosenSlides !== 1
   )
     return null
-  const before = view.deck.tree(previous.path),
-    current = view.deck.tree(slide.path)
+  const before = deck.tree(previous.path),
+    current = deck.tree(slide.path)
   const origins = shapesOn(before).filter(morphable)
   const from = origins.find((s) => s.id === source) ?? origins[0]
   if (from === undefined)

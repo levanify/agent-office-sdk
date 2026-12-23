@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { z } from 'zod'
 import { Chosen, Entry, Press, Question, setChartData, usePart } from '@office/draw/editor'
+import { findPlace } from '../model/address.ts'
 import type { DeckView } from './deck-view.ts'
 import { numberPlaceOf } from './link-target.ts'
 import type { Open } from './panel-fields.tsx'
@@ -48,7 +49,8 @@ function link(view: DeckView, file: string, cells: string, format: string, inRow
   if (place !== undefined) view.edit([linkTo(place.at, how, place.part)], 'Link to a spreadsheet')
 }
 export function FileLinkDialog({ view }: Open): ReactNode {
-  const { shapes } = usePart(view.followers, 'state', () => view.look),
+  const { shapes, slide } = usePart(view.followers, 'state', () => view.look),
+    { deck } = view,
     chart = shapes[0]?.kind === 'chart',
     [query, setQuery] = useState(''),
     [found, setFound] = useState<readonly FileFound[]>(),
@@ -73,7 +75,7 @@ export function FileLinkDialog({ view }: Open): ReactNode {
   const table = only?.kind === 'table' ? only : undefined
   const live = !chart && layout === 'live'
   const whole = table !== undefined && layout === 'whole'
-  const size = table === undefined ? undefined : tableSize(view.elementOf(table.id))
+  const size = table === undefined ? undefined : tableSize(findPlace(deck, slide + '/' + table.id)?.shape?.shown)
   const kind = chart ? view.facts.chart?.kind : layout,
     point = kind === 'scatter' || kind === 'bubble'
   const range = cells.includes(':'),
@@ -164,7 +166,7 @@ export function FileLinkDialog({ view }: Open): ReactNode {
             view={view}
             kind={kind}
             file={file}
-            chart={chart && shapes[0] !== undefined ? view.addressOf(shapes[0].id) : undefined}
+            chart={chart && shapes[0] !== undefined ? slide + '/' + shapes[0].id : undefined}
           />
         ) : (
           <>

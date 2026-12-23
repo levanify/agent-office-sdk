@@ -2,16 +2,19 @@ import { setNavigation } from './raw-edits.ts'
 import { useState, type ReactNode } from 'react'
 import { Chosen, Entry, Part, Press, usePart } from '@office/draw/editor'
 import { navigationFor, type NavigationAction } from '../model/navigation.ts'
+import { findPlace } from '../model/address.ts'
+import type { DeckReader } from '../model/deck.ts'
 import type { Open } from './panel-fields.tsx'
 
 interface ActionField extends Open {
+  readonly deck: DeckReader
   readonly at: string
   readonly trigger: 'click' | 'hover'
   readonly current: NavigationAction | undefined
   readonly slides: number
   readonly off: boolean
 }
-function Trigger({ view, at, trigger, current, slides, off }: ActionField): ReactNode {
+function Trigger({ view, deck, at, trigger, current, slides, off }: ActionField): ReactNode {
   const initial =
     current === undefined ? 'none' : 'slide' in current ? current.slide : 'return' in current ? 'return' : 'sequence'
   const [editing, setEditing] = useState(initial === 'sequence')
@@ -32,9 +35,9 @@ function Trigger({ view, at, trigger, current, slides, off }: ActionField): Reac
     { value: 'none', says: 'No slide action' },
     { value: 'return', says: 'Return to previous slide' },
     { value: 'sequence', says: 'Play a sequence' },
-    ...view.deck.slides.map((slide, index) => {
+    ...deck.slides.map((slide, index) => {
       const value = 'Slide ' + (index + 1)
-      const hidden = view.deck.tree(slide.path)?.attributes['show']
+      const hidden = deck.tree(slide.path)?.attributes['show']
       return { value, says: hidden === '0' || hidden === 'false' ? value + ' (hidden)' : value }
     }),
   ]
@@ -71,16 +74,18 @@ export function NavigationPanel({ view }: Open): ReactNode {
   const look = usePart(view.followers, 'state', () => view.look)
   const [chosen] = look.shapes
   if (chosen === undefined || look.shapes.length !== 1 || !view.can('setNavigation')) return null
-  const shape = view.elementOf(chosen.id)
+  const { deck } = view,
+    at = look.slide + '/' + chosen.id,
+    shape = findPlace(deck, at)?.shape?.shown
   if (shape === undefined) return null
-  const { navigation } = navigationFor(view.deck, shape)
-  const at = view.addressOf(chosen.id)
+  const { navigation } = navigationFor(deck, shape)
   return (
     <Part title="Slide actions">
       {(['click', 'hover'] as const).map((trigger) => (
         <Trigger
           key={at + trigger + JSON.stringify(navigation?.[trigger])}
           view={view}
+          deck={deck}
           at={at}
           trigger={trigger}
           current={navigation?.[trigger]}

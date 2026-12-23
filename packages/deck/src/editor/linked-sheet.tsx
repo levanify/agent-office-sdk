@@ -1,17 +1,18 @@
 import type { ComponentType, ReactNode } from 'react'
 import { cellsIn } from '@office/draw'
 import { usePart, type SheetFrameInput } from '@office/draw/editor'
-import { columnLetters } from '../model/address.ts'
+import { columnLetters, findPlace } from '../model/address.ts'
+import type { DeckReader } from '../model/deck.ts'
 import { columnIds, rowIds, tableIn } from '../model/table-ids.ts'
 import type { DeckView } from './deck-view.ts'
 import { updateLinks } from './raw-edits.ts'
 
-function mappedRange(view: DeckView, id: string, at: string) {
-  const table = tableIn(view.elementOf(id))
+function mappedRange(deck: DeckReader, at: string) {
+  const table = tableIn(findPlace(deck, at)?.shape?.shown)
   if (table === undefined) return undefined
   const rows = rowIds(table),
     columns = columnIds(table)
-  const links = view.deck.margin.links.filter((l) => l.at.startsWith(at + '/'))
+  const links = deck.margin.links.filter((l) => l.at.startsWith(at + '/'))
   if (links.length !== rows.length * columns.length || links.length === 0) return undefined
   const byCell = new Map(links.map((link) => [link.at.slice(0, link.at.lastIndexOf('/')), link]))
   const first = byCell.get(at + '/' + rows[0] + '/' + columns[0])
@@ -43,11 +44,12 @@ export function LinkedSheet({
   readonly view: DeckView
   readonly Sheet: ComponentType<SheetFrameInput>
 }): ReactNode {
-  const { shapes, canEdit, writing } = usePart(view.followers, 'state', () => view.look),
+  const { shapes, canEdit, writing, slide } = usePart(view.followers, 'state', () => view.look),
     [shape] = shapes
   if (writing || shapes.length !== 1 || shape?.kind !== 'table') return null
-  const at = view.addressOf(shape.id)
-  const source = mappedRange(view, shape.id, at)
+  const { deck } = view,
+    at = slide + '/' + shape.id
+  const source = mappedRange(deck, at)
   if (source === undefined) return null
   const { artifact, range } = source
   const refresh = (revision: number): boolean => {
