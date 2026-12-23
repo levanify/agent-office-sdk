@@ -54,6 +54,7 @@ export const analysisCharts: readonly Specimen[] = [
         line: 'S22',
         caps: ['SH-60'],
         did: 'one line of a chart gets a fitted line on a second axis and paired error bars that read their sizes from cells',
+        printed: { 'page 1 says 250 200 150': true },
         file: {
           'Sheet1 chart 1 axes': 4,
           'Sheet1 chart 1 series 1 name': 'Sales',
@@ -84,6 +85,7 @@ export const analysisCharts: readonly Specimen[] = [
         line: 'S09',
         caps: ['SH-57'],
         did: 'a chart is moved onto a sheet of its own in front of its numbers',
+        printed: { 'page 1 says 250 200': true, 'page 1 says Mon Tue Wed': true },
         file: {
           sheets: 'Dashboard | Sheet1',
           'Dashboard is': 'chartsheet',
@@ -148,6 +150,7 @@ export const analysisCharts: readonly Specimen[] = [
         line: 'S22',
         caps: ['SH-58'],
         did: 'a histogram and a ranked one show the counts that Excel calculates, drawn as ordinary column and line charts and not as the own histogram kind of Excel',
+        printed: { 'page 1 says Histogram': true, 'page 1 says Pareto': true },
         file: {
           'Sheet1!C1 value': 3,
           'Sheet1!C2 value': 1,
@@ -166,6 +169,7 @@ export const analysisCharts: readonly Specimen[] = [
         line: 'S22',
         caps: ['SH-58'],
         did: 'a box with whiskers shows the quartiles and the median that Excel calculates and one value far outside, drawn as an ordinary point chart and not as the own box kind of Excel',
+        printed: { 'page 1 says Spread': true },
         file: {
           'Sheet1!D1 value': 2,
           'Sheet1!D2 value': 4,
@@ -196,6 +200,7 @@ export const analysisCharts: readonly Specimen[] = [
         line: 'W09',
         caps: ['DO-41'],
         did: 'a chart of columns and a line stands in a document, and one of its values is changed',
+        printed: { 'page 1 says Q1 Q2 Q3': true, 'page 1 says 180 60 160 50': true },
         file: {
           ...columnsAndLine('chart 1'),
           'chart 1 series 1 name': 'Revenue',
@@ -230,6 +235,7 @@ export const analysisCharts: readonly Specimen[] = [
         line: 'D12',
         caps: ['SL-32'],
         did: 'a chart of columns and a line stands on a slide, one of its values is changed and its second column series moves to the front',
+        printed: { 'page 1 says Q1 Q2 Q3': true, 'page 1 says 180 60 160 50': true },
         file: {
           ...columnsAndLine('Slide 1 chart 1'),
           'Slide 1 chart 1 series 1 name': 'Costs',
