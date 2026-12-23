@@ -4,12 +4,12 @@ import { fieldName } from '../model/inline.ts'
 import { isOn } from '../model/tree.ts'
 
 class Field {
+  readonly start: Element
+  readonly inList: boolean
   #code: string
-  constructor(
-    readonly start: Element,
-    readonly inList: boolean,
-    code: string,
-  ) {
+  constructor(start: Element, inList: boolean, code: string) {
+    this.start = start
+    this.inList = inList
     this.#code = code
   }
   extend(code: string): void {
