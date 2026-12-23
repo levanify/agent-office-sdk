@@ -1,8 +1,10 @@
 import { element, type Element } from '@office/ooxml'
 import type { Formatting } from '../model/formatting.ts'
-import type { ListLabel, ListLevel } from '../model/numbering.ts'
+import type { ListLevel } from '../model/numbering.ts'
 import { finishedRun } from '../model/run-format.ts'
 import { changedLook, pt, textLook } from './odt-written-looks.ts'
+import { ListCounts, type ListNode, type StoryList } from './story-lists.ts'
+import type { StoryParagraph } from './story-parts.ts'
 
 const formats: ReadonlyMap<string, string> = new Map([
   ['decimal', '1'],
@@ -39,19 +41,12 @@ export function numberedAs(text: string, depth: number): Numbered {
     exact,
   }
 }
-export interface OdtListItem {
-  readonly label: ListLabel
-  readonly content: Element
-}
-interface Placed extends OdtListItem {
-  readonly start: number | undefined
-}
 export class OdtListWriter {
   readonly #formatting: Formatting
   readonly #note: (text: string) => void
   readonly #prefix: string
   readonly #latest = new Map<string, string>()
-  readonly #counts = new Map<string, (number | undefined)[]>()
+  readonly #counts = new ListCounts()
   #written = 0
   readonly #styles: Element[] = []
   constructor(formatting: Formatting, prefix: string, note: (text: string) => void) {
@@ -62,39 +57,24 @@ export class OdtListWriter {
   get styles(): readonly Element[] {
     return this.#styles
   }
-  list(items: readonly OdtListItem[]): Element {
-    const list = items[0]?.label.list ?? '',
-      before = this.#latest.get(list),
+  list({ list, items }: StoryList, write: (paragraph: StoryParagraph) => Element): Element {
+    const before = this.#latest.get(list),
       id = `${this.#prefix}list${++this.#written}`
     if (before === undefined) this.#styles.push(this.#style(list))
     this.#latest.set(list, id)
     return element(
       'text:list',
       { 'xml:id': id, 'text:style-name': this.#nameOf(list), 'text:continue-list': before },
-      this.#items(
-        items.map((item) => ({ ...item, start: this.#startOf(item.label) })),
-        0,
-      ),
+      this.#items(items, write),
     )
   }
   readonly #nameOf = (list: string): string => `${this.#prefix}L${list.replaceAll(/[^\w]/g, '_')}`
-  #startOf({ list, depth, level, number }: ListLabel): number | undefined {
-    const counts = this.#counts.get(list) ?? []
-    this.#counts.set(list, counts)
-    const expected = (counts[depth] ?? level.start - 1) + 1
-    counts.length = Math.max(counts.length, depth + 1)
-    counts.splice(depth, counts.length, number)
-    return level.format === 'bullet' || level.format === 'none' || expected === number ? undefined : number
-  }
-  #items(items: readonly Placed[], depth: number): readonly Element[] {
-    const own = items.flatMap(({ label }, i) => (label.depth <= depth ? [i] : [])),
-      starts = own[0] === 0 ? own : [-1, ...own]
-    return starts.map((start, i) => {
-      const item = start < 0 ? undefined : items[start],
-        deeper = items.slice(start + 1, starts[i + 1])
-      return element(item === undefined ? 'text:list-header' : 'text:list-item', { 'text:start-value': item?.start }, [
-        ...(item === undefined ? [] : [item.content]),
-        ...(deeper.length === 0 ? [] : [element('text:list', {}, this.#items(deeper, depth + 1))]),
+  #items(items: readonly ListNode[], write: (paragraph: StoryParagraph) => Element): readonly Element[] {
+    return items.map(({ own, deeper }) => {
+      const start = own === undefined ? undefined : this.#counts.restart(own.label)
+      return element(own === undefined ? 'text:list-header' : 'text:list-item', { 'text:start-value': start }, [
+        ...(own === undefined ? [] : [write(own)]),
+        ...(deeper.length === 0 ? [] : [element('text:list', {}, this.#items(deeper, write))]),
       ])
     })
   }

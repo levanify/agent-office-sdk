@@ -2,7 +2,7 @@ import { element, type Element, type Node } from '@office/ooxml'
 import type { Formatting } from '../model/formatting.ts'
 import type { RunFormat } from '../model/run-format.ts'
 import type { OdtLook } from './odt-looks.ts'
-import { OdtListWriter, type OdtListItem } from './odt-written-lists.ts'
+import { OdtListWriter } from './odt-written-lists.ts'
 import { changedLook, edgeLook, paddingLook, paragraphLook, pt, textLook } from './odt-written-looks.ts'
 import {
   properties,
@@ -11,6 +11,8 @@ import {
   type OdtAutomaticStyles,
   type OdtNamedStyles,
 } from './odt-written-styles.ts'
+import { seatsOf } from './story-grid.ts'
+import { groupedLists } from './story-lists.ts'
 import type { StoryBlock, StoryCell, StoryParagraph, StoryPicture, StoryPiece, StoryTable } from './story-parts.ts'
 
 export interface OdtBlockHost {
@@ -36,24 +38,14 @@ export class OdtBlockWriter {
     this.lists = new OdtListWriter(host.formatting, host.prefix, host.note)
   }
   write(blocks: readonly StoryBlock[], isInTable = false): readonly Element[] {
-    const out: Element[] = []
-    let items: OdtListItem[] = []
-    const close = (): void => {
-      if (items.length > 0) out.push(this.lists.list(items))
-      items = []
-    }
-    for (const block of blocks) {
-      const label = block.kind === 'paragraph' ? block.label : undefined
-      if (block.kind === 'paragraph' && label !== undefined) {
-        if (items[0] !== undefined && items[0].label.list !== label.list) close()
-        items.push({ label, content: this.#paragraph(block, isInTable) })
-        continue
-      }
-      close()
-      out.push(block.kind === 'table' ? this.#table(block, isInTable) : this.#paragraph(block, isInTable))
-    }
-    close()
-    return out
+    const paragraph = (p: StoryParagraph): Element => this.#paragraph(p, isInTable)
+    return groupedLists(blocks).map((block) =>
+      block.kind === 'list'
+        ? this.lists.list(block, paragraph)
+        : block.kind === 'table'
+          ? this.#table(block, isInTable)
+          : paragraph(block),
+    )
   }
   #paragraph(p: StoryParagraph, isInTable: boolean): Element {
     const { named, automatic } = this.#host,
@@ -170,8 +162,9 @@ export class OdtBlockWriter {
       ],
     )
   }
-  #table({ widths, rows, align, startsPage }: StoryTable, isInTable: boolean): Element {
-    const { automatic, prefix } = this.#host,
+  #table(table: StoryTable, isInTable: boolean): Element {
+    const { widths, rows, align, startsPage } = table,
+      { automatic, prefix } = this.#host,
       total = widths.reduce((a, b) => a + b, 0),
       name = `${prefix}Table${++this.#tables}`
     const style = automatic.use('table', undefined, [
@@ -188,28 +181,13 @@ export class OdtBlockWriter {
         ]),
       }),
     )
-    const covered: number[] = widths.map(() => 0)
-    const made = rows.map((row) => {
-      const cells: Element[] = []
-      for (let column = 0; column < widths.length;) {
-        const cell = row.cells.find((c) => c.column === column),
-          under = covered[column] ?? 0
-        if (cell === undefined || under > 0) {
-          cells.push(
-            under > 0 ? element('table:covered-table-cell') : element('table:table-cell', {}, [element('text:p')]),
-          )
-          covered[column] = Math.max(0, under - 1)
-          column++
-          continue
-        }
-        const wide = Math.min(cell.wide, widths.length - column)
-        cells.push(
-          this.#cell(cell, wide),
-          ...Array.from({ length: wide - 1 }, () => element('table:covered-table-cell')),
-        )
-        for (let i = 0; i < wide; i++) covered[column + i] = cell.tall - 1
-        column += wide
-      }
+    const seats = seatsOf(table),
+      hidden = (count: number) => Array.from({ length: count }, () => element('table:covered-table-cell'))
+    const made = rows.map((row, at) => {
+      const cells = (seats[at] ?? []).flatMap((seat) => {
+        if (seat.part === 'empty') return [element('table:table-cell', {}, [element('text:p')])]
+        return seat.part === 'below' ? hidden(seat.wide) : [this.#cell(seat.cell, seat.wide), ...hidden(seat.wide - 1)]
+      })
       const height =
         row.height === undefined || row.height <= 0
           ? {}
