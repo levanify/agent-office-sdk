@@ -144,3 +144,4 @@ What stays open:
 ## Known limits
 
 - A DATE or TIME field in a document prints the date that was saved last, not the date of today, and no note says so. Update the fields to change it.
+- A workbook with formulas of an Excel add-in, such as FactSet, can download with `#N/A` where a number may depend on an old add-in result, even where the editor still shows that number, and the list before the download names each of these cells.
