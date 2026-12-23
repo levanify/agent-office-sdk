@@ -50,3 +50,14 @@ outsider gets nothing and that a refused selection leaves no file.
 
 The page breaks of Word itself need a native comparison, which stays open
 under W04. So does printing on paper.
+
+## Evidence
+
+The first failure of the link case, at `9e5df3d6`, used a reader that took
+links from Poppler HTML. That reader returned no link for these files with any
+product code. The reader was replaced at `495f21e5` by one that takes link
+annotations from the file and words from Poppler. The case then failed in the
+same way before the product change and passed after it.
+
+The selected pages, client and browser cases pass. Word, Acrobat and a real
+printer were not used.
