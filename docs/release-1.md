@@ -123,6 +123,6 @@ The previews are marked in the workspace, in what agents read, in `GET /v1/descr
 - **Some sheet commands say nothing when there is nothing to do:** ungrouping without a group, freezing at A1, cleaning up spaces, and changing the `$` in references.
 - **Hidden slides and rows are not secret.** Viewers can receive or find them.
 - **Not tried:** Windows, Safari, Firefox, touch, screen readers and real internet traffic.
-- **Speed** missed its own targets in some runs. [status.md](status.md#where-it-does-not-reach-its-own-limits) has the numbers. Large private models of ours open in 2 to 10 seconds in the engine, measured once each, without the server and the browser.
+- **Speed** missed its own targets in some runs. [status.md](status.md#where-it-does-not-reach-its-own-limits) has the numbers.
 
 Keep the original of every file you upload.
