@@ -176,6 +176,7 @@ What stays open:
 ## Known limits
 
 - A DATE or TIME field in a document prints the date that was saved last, not the date of today, and no note says so. Update the fields to change it.
+- A workbook with formulas of an Excel add-in, such as FactSet, can download with `#N/A` where a number may depend on an old add-in result, even where the editor still shows that number, and the list before the download names each of these cells.
 
 ## Typing that meets another change
 
@@ -185,5 +186,3 @@ A typed change is checked against the paragraph as it was when the person began.
 - It also happens when an agent changes a paragraph just before the first key. The paragraph is held for the person only from that key on.
 
 `packages/checks/src/beside-chat/typing-meets-change.test.ts` checks that the words are kept.
-
-- A workbook with formulas of an Excel add-in, such as FactSet, can download with `#N/A` where a number may depend on an old add-in result, even where the editor still shows that number, and the list before the download names each of these cells.
