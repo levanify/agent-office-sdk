@@ -331,5 +331,5 @@ export function docOffset(segments: readonly Segment[], drawn: number): number {
 }
 export function drawnOffset(segments: readonly Segment[], at: number): number {
   const s = segments.find((x) => at >= x.at && at < x.end) ?? segments.findLast((x) => x.end <= at) ?? segments[0]
-  return s === undefined ? 0 : at >= s.end ? s.to : s.from + Math.min(at - s.at, s.to - s.from)
+  return s === undefined ? 0 : at >= s.end ? s.to : s.from + Math.max(0, Math.min(at - s.at, s.to - s.from))
 }

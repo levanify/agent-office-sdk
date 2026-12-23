@@ -18,7 +18,7 @@ Use an independent implementation in the checks, on the cryptography of Node, to
 
 ## Outside this unit
 
-The hosted service, HTTP and MCP do not yet accept a key handle. That needs a reviewed change to the shared create and download contracts and a host option that maps handles to people. Until then the service refuses an encrypted upload as before. Opening the result in Excel, performance with large files, and Word and PowerPoint files are separate checks.
+The hosted service, HTTP, MCP and the editor follow [passwords on the server](server-passwords.md). Opening the result in Excel, performance with large files, and Word and PowerPoint files are separate checks.
 
 ## Results
 
@@ -27,4 +27,4 @@ The hosted service, HTTP and MCP do not yet accept a key handle. That needs a re
 - Fifteen bad files and passwords were refused with typed reasons before any workbook was opened. Refused saves left the content, revision and history alone.
 - A local run opened six encrypted files from a public test collection, in both formats, and matched the data space records of one of them byte for byte. The files are not in the repository, so this run is not a receipt.
 
-Opening the saved copy in Excel, the hosted service, HTTP, MCP and the editor remain open, so the row stays partial.
+Opening the saved copy in Excel remains open, so the row stays partial.

@@ -13,6 +13,7 @@ import { wholeLetter, withoutLastMark } from './steps.ts'
 import { covered, uncovered, type Words } from './covered-words.ts'
 import { stretchOf, textBetween, type Point, type WrittenText } from './written-text.ts'
 
+export interface TypedWords { readonly over: Stretch; readonly text: string }
 export interface WritingHost {
   readonly text: () => WrittenText
   readonly mayWrite: () => boolean
@@ -24,7 +25,7 @@ export interface WritingHost {
   readonly ends: () => void
   readonly fitted: () => void
   readonly waits: () => boolean
-  readonly write: (over: Stretch, text: string) => Spot | undefined
+  readonly write: (over: Stretch, text: string, typed: TypedWords) => Spot | undefined
   readonly enter: (over: Stretch) => Spot | undefined
   readonly tab: (back: boolean) => boolean
   readonly erase: (what: Erasing) => boolean
@@ -115,6 +116,7 @@ export class Writer {
     if (!this.#composing && this.#state.draft === draft) this.#stopPause = this.#lifetime.after(Math.max(0, Math.min(pause, longest - performance.now() + this.#began)), () => { if (!this.host.waits()) this.settle() })
   }
 
+  #write(over: Stretch, text: string): Spot | undefined { return this.host.write(over, text, { over, text }) }
   readonly settle = (): void => {
     const { draft } = this.#state
     this.#stopPause()
@@ -127,9 +129,10 @@ export class Writer {
     while (same < least && old.charCodeAt(same) === draft.text.charCodeAt(same)) same++
     while (tail < least - same && old.charCodeAt(old.length - 1 - tail) === draft.text.charCodeAt(draft.text.length - 1 - tail)) tail++
     same = Math.min(same, wholeLetter(old, same), wholeLetter(draft.text, same))
+    while (tail > 0 && [old, draft.text].some((text) => wholeLetter(text, text.length - tail) !== text.length - tail)) tail--
     const at = (offset: number): Spot => ({ block: draft.block, at: offset }), { anchor, head } = this.#state
     this.#known = undefined
-    const done = this.host.write({ from: at(draft.from + same), to: at(draft.to - tail) }, draft.text.slice(same, draft.text.length - tail))
+    const done = this.host.write({ from: at(draft.from + same), to: at(draft.to - tail) }, draft.text.slice(same, draft.text.length - tail), { over: { from: at(draft.from), to: at(draft.to) }, text: draft.text })
     this.#state = writing.step(this.#state, { kind: 'moved', ...(done === undefined ? { anchor: at(draft.from), head: at(draft.from) } : { anchor, head }) })
     this.#after()
     this.host.ends()
@@ -243,7 +246,7 @@ export class Writer {
   readonly write = (text: string): void => {
     this.settle()
     if (!this.host.mayWrite()) return
-    this.#place(this.host.write(this.over, text))
+    this.#place(this.#write(this.over, text))
   }
   #place(spot: Spot | undefined): void {
     if (spot === undefined) { this.#writeField(); return }
@@ -257,7 +260,7 @@ export class Writer {
     if (!this.nothingChosen) { this.eraseChosen(); return }
     const to = what.startsWith('line') ? (back ? line.from === head.at ? stepFrom(text, head, -1, 'letter', 'end') : { block: head.block, at: line.from } : head.at >= words.length ? stepFrom(text, head, 1, 'letter', 'end') : { block: head.block, at: words.length }) : stepFrom(text, head, back ? -1 : 1, what.startsWith('word') ? 'word' : 'letter', this.#wordStop)
     if (samePlace(to, head)) return
-    if (to.block !== head.block) { this.settle(); this.#place(this.host.write(back ? { from: to, to: head } : { from: head, to }, '')); return }
+    if (to.block !== head.block) { this.settle(); this.#place(this.#write(back ? { from: to, to: head } : { from: head, to }, '')); return }
     this.#typeOver(Math.min(to.at, head.at), Math.max(to.at, head.at), what === 'letterBefore' ? withoutLastMark(words.slice(to.at, head.at)) : '')
   }
   readonly eraseChosen = (): void => {
@@ -301,7 +304,7 @@ export class Writer {
   }
   readonly taken = (): Taken | undefined => {
     const clip = this.copy(), held = this.#held()
-    return clip === undefined ? undefined : { clip, erase: () => { const over = held(); if (over !== undefined) this.host.write(over, ''); return over !== undefined } }
+    return clip === undefined ? undefined : { clip, erase: () => { const over = held(); if (over !== undefined) this.#write(over, ''); return over !== undefined } }
   }
   readonly pasteLater = (): ((clip: Clip) => boolean) => {
     const held = this.#held()

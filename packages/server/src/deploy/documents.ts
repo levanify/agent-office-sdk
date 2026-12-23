@@ -6,6 +6,7 @@ import {
   changed,
   changeFor,
   common,
+  compareDocuments,
   copy,
   countsPages,
   differences,
@@ -26,9 +27,11 @@ import {
   readOffice,
   searchEntries,
   seenPage,
+  openSnapshot,
   shownAt,
   signedBy,
   snapshotFor,
+  trackComparison,
   valueAt,
   withoutNumbers,
   unmarkedNotes,
@@ -113,6 +116,13 @@ export function documents(fonts: FontBook): Served<'document'> {
     cites: citedFiles,
     withoutNumbers,
     differences,
+    comparing: {
+      between: (left, right, categories) => {
+        const { differences: all, notCompared } = compareDocuments(openSnapshot(left), openSnapshot(right), categories)
+        return { differences: all.map((d) => ({ ...d, place: d.right ?? d.left ?? '' })), notCompared }
+      },
+      tracked: (left, right, context) => trackComparison(openSnapshot(left), openSnapshot(right), context),
+    },
     changed: (file, recorded, asked) => ({
       ...changed(file, recorded, asked),
       errors: file.blocks.length <= mostToNumber ? fitsNoMore(file, recorded, fonts, () => pagesOf(file)) : [],

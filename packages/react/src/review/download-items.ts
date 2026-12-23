@@ -9,6 +9,7 @@ export interface Wanted {
   readonly encoding?: 'jpeg' | 'png'
   readonly width?: number
   readonly format: DownloadFormat
+  readonly locked?: boolean
   readonly numbersOnly?: boolean
   readonly toRefresh?: boolean
   readonly place?: string
@@ -49,6 +50,12 @@ export function downloadItems({
       icon: fileFormats[kind].icon,
       onPress: () => {
         get({ format: 'office' })
+      },
+    },
+    {
+      says: `${fileFormats[kind].office} with a password`,
+      onPress: () => {
+        get({ format: 'office', locked: true })
       },
     },
     ...(kind === 'spreadsheet'

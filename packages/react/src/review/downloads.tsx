@@ -1,4 +1,5 @@
 import { AskName } from '../controls/ask-name.tsx'
+import { AskPassword } from '../controls/ask-password.tsx'
 import { downloadItems, sheetOf, type Wanted } from './download-items.ts'
 import { warningTitle, staleValue } from './download-warnings.ts'
 import { useState, type ReactNode } from 'react'
@@ -7,7 +8,7 @@ import { Menu, Press, Question } from '@office/draw/editor'
 import { Papers, type DownloadReady } from '../connection/papers.ts'
 import { WorksheetText } from '../controls/worksheet-text.tsx'
 import { Wrong } from '../controls/loads.tsx'
-import { startDownload } from '../hooks/page.ts'
+import { saveFile, startDownload } from '../hooks/page.ts'
 import { useConnection } from '../hooks/use-office.ts'
 import { useWork } from '../hooks/use-work.ts'
 
@@ -36,16 +37,18 @@ export function Downloads({
     [textSettings, setTextSettings] = useState(false),
     [choosingPages, setChoosingPages] = useState(false),
     [toRefresh, setToRefresh] = useState(false),
+    [locking, setLocking] = useState<string | undefined>(undefined),
     doubt = asked?.ready
-  const save = (ready: DownloadReady): void => {
+  const save = (ready: DownloadReady, { locked }: Wanted): void => {
     if (ready.url === undefined) return
-    startDownload(ready.url)
+    if (locked === true) setLocking(ready.url)
+    else startDownload(ready.url)
     if (ready.list !== undefined) startDownload(ready.list)
     if (ready.copy === 'clean') say('This is a clean copy: without notes, comments and other parts that you cannot see')
   }
   const take = async (wanted: Wanted, isAgreed = false): Promise<void> => {
     await finished(id)
-    const { format, ...more } = wanted,
+    const { format, locked: _, ...more } = wanted,
       ready = await Papers.exportOf(papers)(id, format, more)
     follow(ready, () => {
       if (ready.url === undefined) get(wanted, true)
@@ -54,7 +57,7 @@ export function Downloads({
         ready.notCurrent.length + ready.notCheckable + ready.notExact.length + ready.notes.length > 0
       )
         setAsked({ wanted, ready, skipped: [], start: 0 })
-      else save(ready)
+      else save(ready, wanted)
     })
   }
   const get = (wanted: Wanted, isAgreed = false): void => {
@@ -119,6 +122,24 @@ export function Downloads({
           <p className="ao-hint">Page numbers and ranges in the order you want them, such as 2-4, 6</p>
         </AskName>
       ) : null}
+      {locking === undefined ? null : (
+        <AskPassword
+          title="Lock this copy with a password"
+          go="Download"
+          twice
+          onPassword={async (password) => {
+            const { name, file } = await papers.lockedCopy(locking, password)
+            saveFile(name, file)
+            setLocking(undefined)
+          }}
+          onLeave={() => setLocking(undefined)}
+        >
+          <p className="ao-hint">
+            Office asks for this password whenever somebody opens the copy. We do not keep it, so nobody can find it
+            again for you.
+          </p>
+        </AskPassword>
+      )}
       {work.failure === undefined ? null : (
         <Question
           title="This could not be downloaded"
@@ -164,7 +185,7 @@ export function Downloads({
                 says="Download it anyway"
                 look="main"
                 onPress={() => {
-                  save(doubt)
+                  save(doubt, asked.wanted)
                   leave()
                 }}
               />
