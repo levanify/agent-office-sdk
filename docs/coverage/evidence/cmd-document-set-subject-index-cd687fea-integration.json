@@ -1,0 +1,14 @@
+{
+  "id": "CMD-DOCUMENT-SET-SUBJECT-INDEX",
+  "kind": "integration",
+  "build": "cd687fead5bc09377d6a6c227cd01437f27d532d",
+  "run": "Bun test run of subject-index-clients.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/subject-index-clients.test.ts",
+  "scope": "24 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "72 matched",
+  "actual": "72 matched",
+  "path": "docs/coverage/evidence/cmd-document-set-subject-index-cd687fea-integration-results.json",
+  "digest": "85081891c5034b8c3d646787b4154b5dcde6365deca3c1ddcf993f19f4cb6f47"
+}

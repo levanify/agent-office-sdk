@@ -1,0 +1,105 @@
+{
+  "id": "DO-50",
+  "build": "cd687fead5bc09377d6a6c227cd01437f27d532d",
+  "rows": [
+    {
+      "fixture": "index-after-a-move",
+      "input": "861d5551605f5270d7cc4686fb354d36e6d37eb32e98e963a5be472e7d2f0468",
+      "saved": "907e7ea38eb10f6fd716c6583601066cdf42db0035ecab7ae6e579be1ac58a48",
+      "at": "subject marks · saved by Office",
+      "operation": "a marked paragraph moves into the next section, and the index follows it. Word did not rebuild the index",
+      "expected": "Costs | Sales:North",
+      "actual": "Costs | Sales:North"
+    },
+    {
+      "fixture": "index-after-a-move",
+      "input": "861d5551605f5270d7cc4686fb354d36e6d37eb32e98e963a5be472e7d2f0468",
+      "saved": "907e7ea38eb10f6fd716c6583601066cdf42db0035ecab7ae6e579be1ac58a48",
+      "at": "paragraph 3 text · saved by Office",
+      "operation": "a marked paragraph moves into the next section, and the index follows it. Word did not rebuild the index",
+      "expected": "Sales.",
+      "actual": "Sales."
+    },
+    {
+      "fixture": "index-after-a-move",
+      "input": "861d5551605f5270d7cc4686fb354d36e6d37eb32e98e963a5be472e7d2f0468",
+      "saved": "907e7ea38eb10f6fd716c6583601066cdf42db0035ecab7ae6e579be1ac58a48",
+      "at": "subject marks · reopened by us",
+      "operation": "a marked paragraph moves into the next section, and the index follows it. Word did not rebuild the index",
+      "expected": "Costs | Sales:North",
+      "actual": "Costs | Sales:North"
+    },
+    {
+      "fixture": "index-after-a-move",
+      "input": "861d5551605f5270d7cc4686fb354d36e6d37eb32e98e963a5be472e7d2f0468",
+      "saved": "907e7ea38eb10f6fd716c6583601066cdf42db0035ecab7ae6e579be1ac58a48",
+      "at": "paragraph 3 text · reopened by us",
+      "operation": "a marked paragraph moves into the next section, and the index follows it. Word did not rebuild the index",
+      "expected": "Sales.",
+      "actual": "Sales."
+    },
+    {
+      "fixture": "index-after-a-move",
+      "input": "861d5551605f5270d7cc4686fb354d36e6d37eb32e98e963a5be472e7d2f0468",
+      "saved": "907e7ea38eb10f6fd716c6583601066cdf42db0035ecab7ae6e579be1ac58a48",
+      "at": "paragraph 5 text · on screen in Office",
+      "operation": "a marked paragraph moves into the next section, and the index follows it. Word did not rebuild the index",
+      "expected": "Costs  1",
+      "actual": "Costs  1"
+    },
+    {
+      "fixture": "index-after-a-move",
+      "input": "861d5551605f5270d7cc4686fb354d36e6d37eb32e98e963a5be472e7d2f0468",
+      "saved": "907e7ea38eb10f6fd716c6583601066cdf42db0035ecab7ae6e579be1ac58a48",
+      "at": "paragraph 6 text · on screen in Office",
+      "operation": "a marked paragraph moves into the next section, and the index follows it. Word did not rebuild the index",
+      "expected": "Sales › North  2",
+      "actual": "Sales › North  2"
+    },
+    {
+      "fixture": "index-after-a-move",
+      "input": "861d5551605f5270d7cc4686fb354d36e6d37eb32e98e963a5be472e7d2f0468",
+      "saved": "907e7ea38eb10f6fd716c6583601066cdf42db0035ecab7ae6e579be1ac58a48",
+      "at": "paragraph 3 page · on screen in Office",
+      "operation": "a marked paragraph moves into the next section, and the index follows it. Word did not rebuild the index",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "index-term-on-two-pages",
+      "input": "a06dfe601c8bbdf866a41e53c4f7e4b3611dffdb28313a8b6758dd6ece66ef8b",
+      "saved": "357f554a625c28a41cfb261bd08a407abb38d54ec32ca3a1b46e1a1faa209554",
+      "at": "subject marks · saved by Office",
+      "operation": "a term that is marked on two pages is listed once, with both pages. Word did not rebuild the index",
+      "expected": "Sales | Sales",
+      "actual": "Sales | Sales"
+    },
+    {
+      "fixture": "index-term-on-two-pages",
+      "input": "a06dfe601c8bbdf866a41e53c4f7e4b3611dffdb28313a8b6758dd6ece66ef8b",
+      "saved": "357f554a625c28a41cfb261bd08a407abb38d54ec32ca3a1b46e1a1faa209554",
+      "at": "subject marks · reopened by us",
+      "operation": "a term that is marked on two pages is listed once, with both pages. Word did not rebuild the index",
+      "expected": "Sales | Sales",
+      "actual": "Sales | Sales"
+    },
+    {
+      "fixture": "index-term-on-two-pages",
+      "input": "a06dfe601c8bbdf866a41e53c4f7e4b3611dffdb28313a8b6758dd6ece66ef8b",
+      "saved": "357f554a625c28a41cfb261bd08a407abb38d54ec32ca3a1b46e1a1faa209554",
+      "at": "paragraph 4 text · on screen in Office",
+      "operation": "a term that is marked on two pages is listed once, with both pages. Word did not rebuild the index",
+      "expected": "Sales  1, 2",
+      "actual": "Sales  1, 2"
+    },
+    {
+      "fixture": "index-term-on-two-pages",
+      "input": "a06dfe601c8bbdf866a41e53c4f7e4b3611dffdb28313a8b6758dd6ece66ef8b",
+      "saved": "357f554a625c28a41cfb261bd08a407abb38d54ec32ca3a1b46e1a1faa209554",
+      "at": "page 2 says Sales 1, 2 · in the PDF from Office",
+      "operation": "a term that is marked on two pages is listed once, with both pages. Word did not rebuild the index",
+      "expected": true,
+      "actual": true
+    }
+  ]
+}

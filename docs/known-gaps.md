@@ -115,7 +115,7 @@ Version 1 is a beta. We opened files that our own code wrote in Word, Excel and 
 
 - **Eleven features.** The owner releases the beta without this comparison. [not-compared.json](coverage/evidence/not-compared.json) names each one with its reason, and the [release notes](release-notes.md#not-compared-with-office) say it in plain words.
 - **Kept in the file, but not used by Office in our comparison.** Word did not build the contents and the index again. The replies of a discussion and a scenario stayed in the Excel file, but we did not see them on Excel's screen. Excel read the settings of a filter and did not filter again.
-- **Five features since the beta.** They were compared on the beta build, and code behind them changed after it: editing charts in sheets, charts on their own tab, bins and quartiles, fitted lines and error bars, and the index of a document. The four chart features make other Excel files now. The files for the index are the same as before. [v1.md](coverage/v1.md#m04-what-changed-after-the-beta) names each one.
+- **Four chart features since the beta:** editing charts in sheets, charts on their own tab, bins and quartiles, and fitted lines and error bars. They were compared with Excel on the beta build. They make other Excel files now, and Excel has not opened those. [v1.md](coverage/v1.md#m04-what-changed-after-the-beta) names each one.
 - **The new chart kinds:** radar, filled radar, gauge, candlestick, high low close, funnel, treemap and sunburst.
 - **Office for Windows,** and every version other than 16.118 for Mac.
 

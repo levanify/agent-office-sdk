@@ -27,7 +27,7 @@ Taken from [known-gaps.md](known-gaps.md), [release-1.md](release-1.md), [releas
 - Make a list of all fields that were added since the last public version.
 - Give the 14 parts that share the tests of another feature a record of their own.
 - Pass the stricter check for a release to customers.
-- Compare the new chart kinds with Office, and SH-55, SH-57, SH-58 and SH-60 again, because their Excel files changed after the beta. Renew the comparison of DO-50 too. [v1.md](coverage/v1.md#m04-what-changed-after-the-beta) names them.
+- Compare the new chart kinds with Office, and SH-55, SH-57, SH-58 and SH-60 again, because their Excel files changed after the beta. SH-60-EXT goes with SH-60. The files are ready, Office must open them. [v1.md](coverage/v1.md#m04-what-changed-after-the-beta) names them.
 
 ## Releasing
 
