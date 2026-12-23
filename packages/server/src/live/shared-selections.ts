@@ -34,8 +34,9 @@ interface Receipt {
 }
 const life = 30000
 const limit = 500
-const unavailable = () => refuse('not_allowed', 'Join a live selection session for this file first')
-const stale = () => refuse('changed_since', 'Read the current selection and file revision before moving the selection')
+const unavailable = () => refuse('not_allowed', 'Join a live selection session for this workbook first')
+const stale = () =>
+  refuse('changed_since', 'Read the current selection and workbook revision before moving the selection')
 const receipt = (room: string, call: Caller) => JSON.stringify([room, call.who.session_id, call.changeId])
 const selected = (person: PersonHere, place: Place | undefined): PersonHere => ({
   id: person.id,

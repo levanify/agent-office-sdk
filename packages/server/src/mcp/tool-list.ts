@@ -66,7 +66,7 @@ export function toolList(doors: Doors, who: Entered): readonly Tool[] {
     const title =
       fold || navigate || select || board
         ? [
-            ...(present ? ['Control a presentation or share a slide selection'] : []),
+            ...(present ? ['Control a presentation'] : []),
             ...(navigate ? [present ? 'navigate a PDF' : 'Navigate a PDF'] : []),
             ...(fold ? [navigate || present ? 'fold headings' : 'Fold headings'] : []),
             ...(select
@@ -86,11 +86,6 @@ export function toolList(doors: Doors, who: Entered): readonly Tool[] {
         ? [
             'Use board.brainstorm on a Board with step start, its revision and scope board. Set the private batch of addFrame edits. To reveal to all Board readers submit its exact edits with boardReveal, session, sequence, scope board and exactRevision true.',
             'Use board.breakout with step inspect for your rooms. Join with room, session, sequence and revision. Use edit with boardRoom to rename one assigned room frame. Leave to return to the main Board.',
-          ]
-        : []),
-      ...(present
-        ? [
-            'To show where you work on a deck, use deck.coedit with step join, its revision and a slide or shape. Observe collaborators, then select or leave using the current session and sequence. It changes no file.',
           ]
         : []),
       ...(select

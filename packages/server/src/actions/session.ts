@@ -1,6 +1,5 @@
 import { sheetFilters } from './sheet-filters.ts'
 import type { BoardSessions } from './board-sessions.ts'
-import { coedit, coeditAgain } from './coedit.ts'
 import { pdfSessions } from './pdf-sessions.ts'
 import { foldSessions } from './fold-sessions.ts'
 import { actions, isRefusal, refuse, type Refusal } from '@office/core'
@@ -59,13 +58,12 @@ export function session(
       if (command.action === 'spreadsheet.filterView') return sheetFilters(work, id, command, did)
       if (command.action === 'board.breakout') return boards.rooms.control(work, call, id, command, did)
       if (command.action === 'board.brainstorm') return boards.control(work, call, id, command, did)
-      if (!isSelection(command) && command.action !== 'deck.coedit') return doneBefore(did)
+      if (!isSelection(command)) return doneBefore(did)
       const opened = work.file(id, 'main', 'save')
       if (isRefusal(opened)) return opened
       const no = needs(opened.role, 'editor')
       if (no !== undefined || opened.row.gone) return no ?? notThere()
-      const body =
-        command.action === 'deck.coedit' ? coeditAgain(selections, opened, call) : selections.repeat(opened, call)
+      const body = selections.repeat(opened, call)
       return isRefusal(body) ? body : { body }
     },
     wants: ({ id }) => [{ artifact: id, branch: 'main', how: 'save' }],
@@ -80,12 +78,6 @@ export function session(
       if (command.action === 'board.brainstorm') return boards.control(work, call, id, command)
       if (command.action === 'document.collapse') return fold(work, call, id, command)
       if (command.action === 'pdf.navigate') return navigate(work, call, id, command)
-      if (command.action === 'deck.coedit') {
-        const opened = work.file(id, 'main', 'save')
-        if (isRefusal(opened)) return opened
-        const body = coedit(selections, work, opened, call, command)
-        return isRefusal(body) ? body : { body, did: { rests: [{ id, role: 'editor' }] } }
-      }
       if (isSelection(command)) {
         if (about.type.name !== 'spreadsheet')
           return refuse('unsupported', 'Select a spreadsheet to share a cell selection')

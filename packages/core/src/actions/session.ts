@@ -1,6 +1,5 @@
 import { filterCommand, filterScreen } from '../define/filter-session.ts'
 import { boardCommand, boardView } from '../define/board-session.ts'
-import { coeditCommand, coeditScreen } from '../define/coedit-session.ts'
 import { foldCommand, foldScreen } from '../define/fold-session.ts'
 import { z } from 'zod'
 import { forms, giving, taking, writes, word } from '../define/action.ts'
@@ -18,20 +17,9 @@ const presentationCommand = z.discriminatedUnion('action', [
 ])
 const states = forms('status', presentationStates, ['id', ...showFields])
 export const deckSession = Object.freeze({
-  does: 'Inspect or control a live deck presentation explicitly shared by this user, or share a live slide selection with deck.coedit',
-  input: taking({ id, changeId: callId, ...basis, command: z.union([presentationCommand, coeditCommand]) }),
-  reply: z.union([
-    giving({ id, ...presentation, ...answer }).meta(states),
-    giving({
-      id,
-      session: id,
-      sequence,
-      expires: z.string(),
-      status: z.enum(['active', 'closed']),
-      screen: coeditScreen,
-      ...answer,
-    }),
-  ]),
+  does: 'Inspect or control a live deck presentation explicitly shared by this user',
+  input: taking({ id, changeId: callId, ...basis, command: presentationCommand }),
+  reply: giving({ id, ...presentation, ...answer }).meta(states),
 })
 export const pdfSession = Object.freeze({
   does: 'Navigate a private PDF session with pdf.navigate',
@@ -82,27 +70,19 @@ const selectionCommand = z.discriminatedUnion('action', [
 ])
 export const session = writes({
   role: 'editor',
-  does: 'Control a shared deck presentation, navigate a PDF with pdf.navigate or fold headings in a private document.collapse session, share a live spreadsheet selection, share a slide selection with deck.coedit or save private views with spreadsheet.filterView, prepare notes with board.brainstorm or join rooms with board.breakout',
+  does: 'Control a shared deck presentation, navigate a PDF with pdf.navigate or fold headings in a private document.collapse session, share a live spreadsheet selection or save private views with spreadsheet.filterView, prepare notes with board.brainstorm or join rooms with board.breakout',
   input: taking({
     id,
     changeId: callId,
     ...basis,
-    command: z.union([
-      presentationCommand,
-      coeditCommand,
-      pdfCommand,
-      foldCommand,
-      selectionCommand,
-      boardCommand,
-      filterCommand,
-    ]),
+    command: z.union([presentationCommand, pdfCommand, foldCommand, selectionCommand, boardCommand, filterCommand]),
   }),
   reply: giving({
     id,
     ...presentation,
     ...answer,
     status: word(['active', 'waiting', 'closed', 'rejected', 'selecting', 'left']),
-    screen: z.union([presentation.screen, coeditScreen, pdfScreen, foldScreen, boardView, filterScreen]).optional(),
+    screen: z.union([presentation.screen, pdfScreen, foldScreen, boardView, filterScreen]).optional(),
     revision: version.optional(),
     selection: z.string().optional(),
     people: z.array(participant).optional(),
