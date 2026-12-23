@@ -103,3 +103,7 @@ The danger of these five is closed, but not in the way that the example expects.
 | K26 | The server sends all changes in one order, and a browser that misses one loads what it missed. An answer can still come first, twice or after a refusal, and the last thing typed stays visible |
 | K35 | TypeScript has no type for bytes that cannot change, so the rule lets a field hold them. The state of a file and a recorded edit refuse them, and so does the top of a file |
 | K45 | The grid is one picture, and its copy for screen readers is one component, so no cell draws by itself. The check names every cell whose part of the picture or of the copy changed |
+
+## Known limits
+
+- A DATE or TIME field in a document prints the date that was saved last, not the date of today, and no note says so. Update the fields to change it.
