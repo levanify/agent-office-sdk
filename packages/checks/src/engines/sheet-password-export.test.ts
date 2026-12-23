@@ -24,7 +24,9 @@ type Book = ReturnType<typeof workbooks.create>
 const exported = (book: Book) => done(book.exportOffice()).bytes
 const reopened = (book: Book) => done(workbooks.importOffice(exported(book), 'Operations.xlsx', author()))
 const protection = (book: Book): string =>
-  /<sheetProtection[^>]*>/.exec(new TextDecoder().decode(unpackFiles(exported(book)).get('xl/worksheets/sheet1.xml')))?.[0] ?? ''
+  /<sheetProtection[^>]*>/.exec(
+    new TextDecoder().decode(unpackFiles(exported(book)).get('xl/worksheets/sheet1.xml')),
+  )?.[0] ?? ''
 const said = (xml: string, name: string): string => new RegExp(' ' + name + '="([^"]*)"').exec(xml)?.[1] ?? ''
 function opensInExcel(xml: string, password: string): boolean {
   let hash = createHash('sha512')
@@ -47,7 +49,8 @@ function locked(password: string): Book {
 }
 
 it('S18 writes the sheet password into the Excel file, and only that password opens it again', () => {
-  const book = locked('harbour'), xml = protection(book)
+  const book = locked('harbour'),
+    xml = protection(book)
   expect([opensInExcel(xml, 'harbour'), opensInExcel(xml, 'Harbour')]).toEqual([true, false])
   const again = reopened(book)
   expect(again.edit([release])).toHaveProperty('refused', 'wrong_password')
