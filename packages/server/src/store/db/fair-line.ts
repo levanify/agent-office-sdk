@@ -15,6 +15,8 @@ export class FairLine {
   readonly #shares: Shares
   readonly #running = new Map<string, number>()
   readonly #waiting = new Set<Waiting>()
+  readonly #lastTurn = new Map<string, number>()
+  #turns = 0
   #busy = 0
   #isOpen = false
   constructor(shares: Shares) {
@@ -56,7 +58,11 @@ export class FairLine {
   }
   #begin(whose: readonly string[]): void {
     this.#busy++
-    for (const name of whose) this.#running.set(name, this.#count(name) + 1)
+    this.#turns++
+    for (const name of whose) {
+      this.#running.set(name, this.#count(name) + 1)
+      this.#lastTurn.set(name, this.#turns)
+    }
   }
   #end(whose: readonly string[]): void {
     this.#busy--
@@ -67,17 +73,21 @@ export class FairLine {
     }
     this.#next()
   }
-  #hasLess(a: Waiting, b: Waiting): boolean {
+  #goesBefore(a: Waiting, b: Waiting): boolean {
     for (const [i, name] of a.whose.entries()) {
-      const less = this.#count(name) - this.#count(b.whose[i] ?? '')
-      if (less !== 0) return less < 0
+      const other = b.whose[i] ?? '',
+        fewer = this.#count(name) - this.#count(other),
+        earlier = (this.#lastTurn.get(name) ?? 0) - (this.#lastTurn.get(other) ?? 0)
+      if (fewer !== 0) return fewer < 0
+      if (earlier !== 0) return earlier < 0
     }
     return false
   }
   #next(): void {
+    if (this.#waiting.size === 0) this.#lastTurn.clear()
     let best: Waiting | undefined
     for (const one of this.#waiting)
-      if (this.#fits(one.whose) && (best === undefined || this.#hasLess(one, best))) best = one
+      if (this.#fits(one.whose) && (best === undefined || this.#goesBefore(one, best))) best = one
     if (best === undefined) return
     this.#waiting.delete(best)
     this.#begin(best.whose)

@@ -1,7 +1,6 @@
 import { expect, it } from 'vitest'
 import { FairLine, sharesOf } from './fair-line.ts'
 
-const moment = (): Promise<void> => new Promise((go) => setImmediate(go))
 async function orderOf(asking: readonly (readonly string[])[], perOrganisation: number): Promise<readonly string[]> {
   const line = new FairLine(sharesOf(2, [perOrganisation, 1 / 2])),
     went: string[] = [],
@@ -12,7 +11,7 @@ async function orderOf(asking: readonly (readonly string[])[], perOrganisation: 
     running.push(done)
   })
   while (went.length < asking.length || running.length > 0) {
-    await moment()
+    await Promise.resolve()
     running.shift()?.()
   }
   await Promise.all(all)
