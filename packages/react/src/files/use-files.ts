@@ -86,14 +86,15 @@ export function useUploads(onOne: (id: string, draft: string | undefined) => voi
 }
 
 export function useMoving(): (entries: readonly Entry[], into: Entry, from: string, to: string) => Promise<void> {
-  const { library, follow, say } = useConnection()
+  const { library, follow, say, sayMoved } = useConnection()
   return async (entries, into, from, to) => {
     const moving = entries.filter((entry) => entry.id !== into.id),
       says = `Moved ${moving.length === 1 ? `"${moving[0]?.title ?? ''}"` : `${moving.length} items`} to "${into.title}"`
     if (moving.length === 0) return
     if (from === to) {
-      follow(await library.move(moving, into.id, to), () => {
-        say(says)
+      const outcome = await library.move(moving, into.id, to)
+      follow(outcome, () => {
+        sayMoved(says, outcome)
       })
       return
     }

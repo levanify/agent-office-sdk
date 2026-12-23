@@ -8,6 +8,7 @@ import { Site } from './site.ts'
 const files = ['Board update', 'Budget', 'Letter', 'Plan', 'Small model']
 const folders = ['Client A', 'Client B']
 const Placed = z.looseObject({ title: z.string() })
+const Changed = z.looseObject({ change: z.string() })
 const button = (page: Page | Locator, name: string) => page.getByRole('button', { name, exact: true })
 
 it('U10 moves five files into a folder for each client by menu, by choosing several and by dragging, and one undo puts each back [cap:WORK-K3]', async () => {
@@ -77,7 +78,7 @@ it('U10 moves five files into a folder for each client by menu, by choosing seve
 
     const answered = page.waitForResponse((reply) => reply.url().endsWith('/v1/edit'))
     await row('Plan').dragTo(row('Client A'))
-    const change = idIn(await (await answered).json(), 'change')
+    const { change } = Changed.parse(await (await answered).json())
     await message('Moved "Plan" to "Client A"').waitFor()
     await boss.do('undo', { of: [change], changeId: boss.changeId() })
     await button(message('Moved "Plan" to "Client A"'), 'Undo').click()
