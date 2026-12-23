@@ -4,7 +4,7 @@ import { expect, it } from 'vitest'
 import { z } from 'zod'
 import { evolve } from '../../factory/expanded/action-contracts.ts'
 import { record } from '../../factory/expanded/assess.ts'
-import { fingerprint, original, specification } from '../../factory/expanded/catalog.ts'
+import { commandPins, fingerprint, original, specification } from '../../factory/expanded/catalog.ts'
 import { fixturesOf } from '../../factory/expanded/fixtures.ts'
 import { verifyProof } from '../../factory/expanded/proof.ts'
 import { standingOf } from '../../factory/release/standing.ts'
@@ -91,4 +91,16 @@ it('M04 keeps T10 open until a person has reviewed the guide, whatever its tests
     },
   )
   expect(standing.state).toBe('open')
+})
+it('M04 describes and adds no more commands than the owner allowed [cap:WORK-G1]', async () => {
+  const folder = join(ourRepository, 'docs/coverage')
+  const files = (await readdir(folder)).filter((name) => name.endsWith('wording-revisions.json'))
+  const texts = await Promise.all(files.map((name) => readFile(join(folder, name), 'utf8')))
+  const described = new Set(
+    texts.flatMap((text) => z.array(z.object({ id: z.string() })).parse(JSON.parse(text))).map(({ id }) => id),
+  )
+  const actions = [...described].filter((id) => !id.startsWith('CMD-')).sort()
+  expect(actions).toEqual(['ACTION-DOWNLOAD', 'ACTION-SESSION'])
+  expect(described.size - actions.length).toBeLessThanOrEqual(124)
+  expect(commandPins.size).toBeLessThanOrEqual(63)
 })
