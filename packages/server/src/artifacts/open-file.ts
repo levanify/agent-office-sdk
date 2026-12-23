@@ -225,7 +225,8 @@ export function serve<Reader, Writer extends Reader, Name extends ArtifactKind =
       shownTo = (role: Role, cut?: PictureCutter): Reader =>
         role === 'editor' || role === 'owner'
           ? file.reader
-          : new OpenArtifact<Reader, Writer>(type.core, type.snapshotFor(file.reader, role, cut)).reader
+          : new OpenArtifact<Reader, Writer>(type.core, type.snapshotFor(file.reader, role, cut)).reader,
+      linkedFor = (role: Role): Reader => ((type.links?.(file.reader) ?? []).length === 0 ? file.reader : shownTo(role))
     return {
       type: type.name,
       ...(pdfBates === undefined ? {} : { pdfBates: () => pdfBates(file.reader) }),
@@ -297,8 +298,8 @@ export function serve<Reader, Writer extends Reader, Name extends ArtifactKind =
       valueAt: (address) => type.valueAt?.(file.reader, address),
       markOf: (place) => type.marks(file.reader)(place),
       marks: () => type.marks(file.reader),
-      links: (role = 'owner') => type.links?.(shownTo(role)) ?? [],
-      linksShown: (role, place) => type.linksShown?.(shownTo(role), place) ?? [],
+      links: (role = 'owner') => type.links?.(linkedFor(role)) ?? [],
+      linksShown: (role, place) => type.linksShown?.(linkedFor(role), place) ?? [],
       cites: (role = 'owner') => type.cites?.(shownTo(role)) ?? [],
       leftAsItWas: (edits) => type.leftAsItWas?.(file.reader, edits) ?? [],
       changed: (recorded, asked) => type.changed(file.reader, recorded, asked),
