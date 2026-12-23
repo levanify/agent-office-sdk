@@ -162,33 +162,6 @@ function originalModule(claim: Claim, file: string, build: string, report: strin
     if (report === run.setup) return { digest: current, setup: { build: run.first, digest: run.prior } }
     return { digest: run.current, repeatOf: run.first, correctedFixture: run.correction === report }
   }
-  if (
-    file === 'packages/pdf/src/file/atomic-edits.test.ts' &&
-    build === 'eba0808ab95375c10c1309d0ec74d7b50f85c257' &&
-    (current === '68e774b753327253419378282056280ee7b9c29ad602fb14cce959c6a3e464d1' ||
-      (current === '64ae73f5161db0ccb9e87bfda48e2db045bae084db458628ca95ea7a8af02985' &&
-        claim.tests
-          .filter((test) => test.file === file)
-          .every(
-            (test) =>
-              test.digest === current &&
-              test.fixtures?.some(
-                (link) =>
-                  link.path === 'packages/pdf/src/file/registered-commands.cases.ts' &&
-                  (link.digest === '1a29104086b496560a395a21343b52ffa7f6f4565d7336d4ff8ba47f39843b04' ||
-                    link.digest === 'a0770fda4006d5e00240a71e7b0ea726d8c8a7ceee23cb62c7f86b9e2c3b1be0' ||
-                    link.digest === 'b8e73ced33ef5a56f09f416bc4fa8d5322475251a80de02c76582cf8066f48f9' ||
-                    link.digest === '10472496deee991d38c9249c7d4a2ea05e6b82dea38107e0fe526685439e43de' ||
-                    link.digest === '189528e358f99eda1f2d08ac735ca80f4ef5e3c20ece1ff5ae026deb90139212' ||
-                    link.digest === 'c997715e3537ebe9c0cf3ed5805566cc5a10231c3d8519a9d2485869bfa40fe3'),
-              ) === true,
-          ))) &&
-    ((claim.id === 'CMD-PDF-SET-BOOKMARKS' &&
-      report === '50d9274d2133098cc35252cb5b1ff92e29fccce0028275b50dd95cd9057a7863') ||
-      (claim.id === 'CMD-PDF-SET-LINK-TARGET' &&
-        report === '289419808c28cde874201c0bee5250bb35751826380066a42c61099a93fc33d7'))
-  )
-    return { digest: '8ab280a1f2f648770f21c57b0ba115c54a43eea5a6f7098af09ab21b17a1038d' }
   return { digest: current }
 }
 
