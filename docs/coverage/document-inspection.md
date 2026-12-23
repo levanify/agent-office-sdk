@@ -30,6 +30,10 @@ The page panel says whether the columns have the same width. When they do not, i
 
 DO-09 needs tab stops that a person can place. The paragraph panel lists the stops of the paragraph with their position, alignment and leader. The person adds, changes or removes a stop, and removing a stop that comes from a style clears it for this paragraph only. Two stops may not stand at the same place.
 
+## Running heads that follow the section before
+
+DO-21 needs a section to give up its own header or footer and show the one of the section before it again. The content `"previous"` does this for the chosen pages of one section. A later section that followed the changed one keeps what its readers saw. Refuse the first section and a request for all sections, because nothing stands before them. Undo, redo and DOCX keep the link. The header panel says when a header comes from the section before, and offers the link when it does not.
+
 ## Shared rules
 
 Permissions, tenants, revisions, retry and conflicts follow the read and edit actions. Reading changes nothing and needs no new command. Follow the page limit of a read and continue with `after`.
