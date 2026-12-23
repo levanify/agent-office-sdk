@@ -108,6 +108,12 @@ export class Workbook implements WorkbookReader, WritesMargin {
   get changedHere(): boolean {
     return this.#changedHere
   }
+  readonly close = (): void => {
+    for (const sheet of this.#sheets) sheet.close()
+    this.#sheets = []
+    this.#kept.clear()
+    this.#calculator = undefined
+  }
   get calculator(): object | undefined {
     return this.#calculator
   }

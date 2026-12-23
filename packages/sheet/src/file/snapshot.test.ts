@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest'
+import { unpackFiles } from '@office/ooxml'
 import { Amount, UserText } from '@office/core'
 import { columnKey, rowKey } from '../model/ids.ts'
 import { emptyWorkbook } from './empty-workbook.ts'
 import { cellAt, faultsIn, formulaAt, madeFile, opened, pathsIn, put, putFormula, sameFile, valueAt, written } from './made-file.ts'
+import { tallyCells } from './packed-cells.ts'
 import { openSnapshot, saveSnapshot } from './snapshot.ts'
 
 const file = madeFile({
@@ -17,7 +19,13 @@ describe('our own saved form', () => {
     for (const [i, state] of (['may_be_old', 'out_of_date'] as const).entries()) putFormula(book, `H${i + 1}`, '=A1+1', { state, lastKnown: 'was' })
     putFormula(book, 'I1', '=A1', { state: 'missing' })
     put(book, 'J1', { typed: 'red bold', rich: [{ text: UserText.parse('red ') }, { text: UserText.parse('bold'), font: { bold: true } }] })
-    const again = openSnapshot(saveSnapshot(book))
+    const saved = saveSnapshot(book), again = openSnapshot(saved), all = book.sheets.flatMap((s) => [...s.filledRows.values()].flatMap((line) => [...line.values()]))
+    expect(tallyCells(unpackFiles(saved).get('cells.bin') ?? new Uint8Array())).toEqual({
+      cells: all.length,
+      texts: all.filter(({ typed }) => typeof typed === 'string').length,
+      formulas: all.filter(({ formula }) => formula !== undefined).length,
+      parts: all.reduce((sum, { formula }) => sum + (formula?.parts.length ?? 0), 0),
+    })
     for (const [row, cells] of book.sheets[0]?.filledRows ?? []) for (const [column, cell] of cells) expect(again.sheets[0]?.cell(row, column)).toEqual(cell)
     expect(Object.is(valueAt(again, 'F2'), -0)).toBe(true)
     expect(formulaAt(again, 'G1')).toBe('SUM(Two!$A$1:B2,A:A)')

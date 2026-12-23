@@ -19,14 +19,24 @@ export function headingLike(book: WorkbookReader, cell: Cell): 'text' | 'year' |
   if (typeof value !== 'number') return cell.formula === undefined ? 'text' : 'number'
   return dateFormat(book.style(cell.style).numberFormat) ? 'date' : yearLike(value) ? 'year' : 'number'
 }
-function kindOf(book: WorkbookReader, cells: readonly (readonly [number, Cell])[]): RowKind {
-  const filled = cells.filter(([, cell]) => cell.formula !== undefined || cell.typed !== null || cell.spilledFrom !== undefined).sort(([a], [b]) => a - b)
-  if (filled.length === 0) return 'blank'
-  const likes = filled.map(([, cell]) => headingLike(book, cell)), years = filled.flatMap(([, cell], i) => (likes[i] === 'year' ? [Number(shownValue(cell))] : []))
-  if (likes.includes('number') || years.length === 1 && !likes.includes('date') || years.some((y, i) => i > 0 && Math.abs(y - (years[i - 1] ?? y)) > 1)) return 'body'
-  return filled.length === 1 && likes[0] === 'text' ? 'label' : 'heading'
+function kindOf(book: WorkbookReader, sheet: SheetReader, cells: Iterable<readonly [ColumnKey, Cell]>): RowKind {
+  const years: { readonly at: number; readonly year: number }[] = []
+  let filled = 0, texts = 0, hasDate = false
+  for (const [column, cell] of cells) {
+    if (cell.formula === undefined && cell.typed === null && cell.spilledFrom === undefined) continue
+    filled++
+    const like = headingLike(book, cell)
+    if (like === 'number') return 'body'
+    if (like === 'text') texts++
+    if (like === 'date') hasDate = true
+    if (like === 'year') years.push({ at: sheet.columns.positionOf(column) ?? 0, year: Number(shownValue(cell)) })
+  }
+  if (filled === 0) return 'blank'
+  years.sort((a, b) => a.at - b.at)
+  if (years.length === 1 && !hasDate || years.some(({ year }, i) => i > 0 && Math.abs(year - (years[i - 1]?.year ?? year)) > 1)) return 'body'
+  return filled === 1 && texts === 1 ? 'label' : 'heading'
 }
-const kindAt = (book: WorkbookReader, sheet: SheetReader, row: RowKey): RowKind => kindOf(book, [...(sheet.cellsIn(row) ?? [])].map(([column, cell]) => [sheet.columns.positionOf(column) ?? 0, cell]))
+const kindAt = (book: WorkbookReader, sheet: SheetReader, row: RowKey): RowKind => kindOf(book, sheet, sheet.cellsIn(row) ?? [])
 const headingRows = (sheet: SheetReader): readonly RowKey[] => sheet.parts.tables.flatMap(({ area, headings }) => (headings ? [area.fromRow] : []))
 function firstWhere<T>(sorted: readonly T[], isPast: (one: T) => boolean): T | undefined {
   let from = 0, to = sorted.length
@@ -53,9 +63,15 @@ function allKinds(book: WorkbookReader, sheet: SheetReader): Map<number, RowKind
   for (const row of headingRows(sheet)) { const at = sheet.rows.positionOf(row); if (at !== undefined) kinds.set(at, 'heading') }
   return kinds
 }
+function hasText(cells: ReadonlyMap<ColumnKey, Cell>): boolean {
+  for (const cell of cells.values()) if (typeof shownValue(cell) === 'string') return true
+  return false
+}
 function unitsIn(sheet: SheetReader, row: RowKey, kind: RowKind): Units | undefined {
+  const cells = sheet.cellsIn(row)
+  if (cells === undefined || !hasText(cells)) return undefined
   const table: string[] = [], line: string[] = []
-  for (const [column, cell] of sheet.cellsIn(row) ?? []) { const value = shownValue(cell); if (typeof value === 'string' && namesUnit(value)) (kind === 'body' && standsAfterNumbers(sheet, row, sheet.columns.positionOf(column) ?? 0) ? line : table).push(value) }
+  for (const [column, cell] of cells) { const value = shownValue(cell); if (typeof value === 'string' && namesUnit(value)) (kind === 'body' && standsAfterNumbers(sheet, row, sheet.columns.positionOf(column) ?? 0) ? line : table).push(value) }
   return table.length + line.length === 0 ? undefined : { table, line }
 }
 function allUnits(sheet: SheetReader, kinds: ReadonlyMap<number, RowKind>): Map<number, Units> {
@@ -68,7 +84,7 @@ export function layoutBefore(book: WorkbookReader, sheet: SheetReader, now: Shee
   const kinds = new Map(now.kinds), headings = new Set(headingRows(sheet))
   for (const [row, results] of were) {
     const at = sheet.rows.positionOf(row)
-    if (at !== undefined && !headings.has(row)) kinds.set(at, kindOf(book, [...(sheet.cellsIn(row) ?? [])].map(([column, cell]) => [sheet.columns.positionOf(column) ?? 0, results.has(column) ? { ...cell, result: results.get(column) } : cell])))
+    if (at !== undefined && !headings.has(row)) kinds.set(at, kindOf(book, sheet, [...(sheet.cellsIn(row) ?? [])].map(([column, cell]) => [column, results.has(column) ? { ...cell, result: results.get(column) } : cell])))
   }
   return blocksFrom(kinds, now.units)
 }

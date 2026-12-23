@@ -74,6 +74,7 @@ async function carryOut(work: Work, taken: Taken): Promise<true | Refusal> {
       const saved = await work.apart('save', id, async () => { const of = await paperOf(work, about); return { takes: { of }, revision: of.revision } })
       if (isRefusal(saved)) return saved
       await tx.tell(snapshot.add, { artifact: id, revision: saved.revision, path: await world.files.put(asking.organisation, id, saved.made), size: saved.made.length })
+      work.weigh(id, saved.made, saved.revision)
       break
     }
     case 'empty the bin': await emptyBin(work); break

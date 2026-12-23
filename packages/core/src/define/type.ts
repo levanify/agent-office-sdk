@@ -69,6 +69,7 @@ export interface TypeDefinition<Name extends string, Reader, Writer extends Read
   }
   readonly checkpoint?: (state: Writer) => () => void
   readonly begin?: (state: Writer, edits: 'said' | 'stored') => void
+  readonly close?: (state: Writer) => void
 }
 export interface SettleContext {
   readonly now: string

@@ -216,7 +216,8 @@ export class FileSession<Reader extends HasMargin, Writer extends Reader> {
         this.#people = message.people
         break
       case 'closed':
-        this.#closed(message.why)
+        if (message.tooLarge === true) this.#end('too_large')
+        else this.#closed(message.why)
         break
       case 'now':
         if (message.revision !== undefined && message.revision > this.copy.revision && !this.catchUp.running)
@@ -357,7 +358,7 @@ export class FileSession<Reader extends HasMargin, Writer extends Reader> {
     this.#kept = this.allKept()
     this.#ended = why
     this.stop()
-    if (why !== 'unreadable' && !this.#isHidden) this.#parts.endedFor()
+    if (why !== 'unreadable' && why !== 'too_large' && !this.#isHidden) this.#parts.endedFor()
   }
   #failed(failure: Failure): void {
     if (isPassing(failure)) {
