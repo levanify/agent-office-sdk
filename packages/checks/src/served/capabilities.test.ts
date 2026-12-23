@@ -23,7 +23,7 @@ it('U01 F02 D06 W01 matches customer import choices with all three deployed file
   expect(all.has('xls')).toBe(true)
   expect(all.has('xlsb')).toBe(true)
   expect(all.has('doc')).toBe(true)
-  expect(all.size).toBe(20)
+  expect(all.size).toBe(21)
   for (const name of ['a.CONSTRUCTOR', 'a.__proto__', 'a.xlsx.zip', 'xlsx', 'file.'])
     expect(fileKindForName(name)).toBeUndefined()
 })

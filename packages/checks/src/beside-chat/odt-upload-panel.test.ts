@@ -134,7 +134,15 @@ it('F01 U10 uploads an ODT file in the browser, says what was left out and opens
     await chooser.setFiles([{ name: 'Launch.odt', mimeType: kind, buffer: Buffer.from(plan) }])
     await expect.poll(() => page.getByText('Launch.odt: Comments were left out.').count(), { timeout: 20_000 }).toBe(1)
     await page.getByRole('button', { name: 'Launch', description: 'Rename', exact: true }).waitFor()
-    await page.getByText('Launch plan').first().waitFor()
+    const field = page.getByRole('textbox', { name: 'Document', exact: true }),
+      id = new URL(page.url()).pathname.split('/').at(-1) ?? '',
+      lines = () => textsOf(boss, id)
+    await field.waitFor()
+    expect(await lines()).toEqual(launch)
+    await field.focus()
+    await field.press('ControlOrMeta+End')
+    await page.keyboard.type(' twice')
+    await expect.poll(async () => (await lines()).at(-1), { timeout: 20_000 }).toBe('Checked twice')
     await page.getByRole('button', { name: 'Download', exact: true }).click()
     const [download] = await Promise.all([
       page.waitForEvent('download'),
