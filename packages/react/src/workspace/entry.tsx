@@ -14,7 +14,7 @@ export interface EntryProps extends WorkspaceProps {
 }
 export function WorkspaceInside({ boardFrames, contactTables, pdfPages, ...props }: EntryProps): ReactNode {
   const host = useOffice()
-  const door = (office: Office) => webDoor(office.settings.server, office.token)
+  const door = (office: Office) => webDoor(office.settings.server, office.token, office.settings.signIn === undefined)
   const additional: Extension[] = []
   if (boardFrames) additional.push('board')
   if (contactTables) additional.push('records')
