@@ -59,9 +59,18 @@ export function odsDocument(bytes: Uint8Array): OdsDocument {
   return { body, styles }
 }
 export function odsPackage(tables: readonly Element[], styles: readonly Element[]): Uint8Array | undefined {
-  const content = element('office:document-content', openDocumentNames(ods().spaces), [
+  const names = openDocumentNames(ods().spaces)
+  const content = element('office:document-content', names, [
     element('office:automatic-styles', {}, styles),
     element('office:body', {}, [element('office:spreadsheet', {}, tables)]),
   ])
-  return packOpenDocument(odsType, [{ path: 'content.xml', type: 'text/xml', content }], 24_000_000)
+  const shared = element('office:document-styles', names, [element('office:styles')])
+  return packOpenDocument(
+    odsType,
+    [
+      { path: 'content.xml', type: 'text/xml', content },
+      { path: 'styles.xml', type: 'text/xml', content: shared },
+    ],
+    24_000_000,
+  )
 }

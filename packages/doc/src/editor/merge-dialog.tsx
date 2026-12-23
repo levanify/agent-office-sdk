@@ -48,21 +48,18 @@ export function MergeDialog({ view, close }: Open & { readonly close: () => void
           ? { kind: 'failed', requestId, wish, says: wordsOf(error) }
           : now,
       )
+    const mergeJob = {
+      action: 'document.mailMerge' as const,
+      requestId,
+      revision: original.revision,
+      name: form.name.trim() === '' ? title : form.name,
+      recipients: rows.map(({ values }, i) => ({ values, ...(column < 0 ? {} : { name: labels[i] ?? '' }) })),
+    }
     go({ kind: 'making', requestId, wish })
     try {
       const reply = await host.ask(
         'download',
-        {
-          id: host.view().id,
-          format: 'office',
-          mergeJob: {
-            action: 'document.mailMerge',
-            requestId,
-            revision: original.revision,
-            name: form.name.trim() === '' ? title : form.name,
-            recipients: rows.map(({ values }, i) => ({ values, ...(column < 0 ? {} : { name: labels[i] ?? '' }) })),
-          },
-        },
+        { id: host.view().id, format: 'office', mergeJob },
         made,
       )
       go((now) => (now.kind === 'making' && now.requestId === requestId ? { kind: 'done', reply } : now))

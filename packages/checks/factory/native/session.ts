@@ -46,62 +46,70 @@ interface Captured {
   readonly captures: ReadonlyMap<string, Capture>
   readonly stopped: readonly Stopped[]
 }
-export const captureAll = (
+export async function captureAll(
   desk: Desk,
   store: Store,
   all: readonly Specimen[],
   limits: Limits,
   told: Told,
-): Promise<Captured> => store.alone(() => captureEach(desk, store, all, limits, told))
+): Promise<Captured> {
+  const captures = new Map<string, Capture>(),
+    stopped: Stopped[] = []
+  for (const [program, own] of inOrder(all)) {
+    if (own.length === 0) continue
+    const one = await store.alone(program, () => captureEach(desk, store, [program, own], limits, told))
+    for (const [place, capture] of one.captures) captures.set(place, capture)
+    stopped.push(...one.stopped)
+  }
+  return { captures, stopped }
+}
 async function captureEach(
   desk: Desk,
   store: Store,
-  all: readonly Specimen[],
+  [program, own]: readonly [Program, readonly Specimen[]],
   { each, patience }: Limits,
   { say }: Told,
 ): Promise<Captured> {
   const captures = new Map<string, Capture>(),
     stopped: Stopped[] = []
-  for (const [program, own] of inOrder(all)) {
-    for (const specimen of own) {
-      const bytes = specimen.make(),
-        input = sha(bytes),
-        done = store.current(specimen, input),
-        place = program + '/' + specimen.name
-      if (done !== undefined) {
-        captures.set(place, done)
-        continue
-      }
-      const blocked = blockedBy(desk, program)
-      if (blocked !== undefined) {
-        stopped.push(blocked)
-        say(blocked.why)
-        break
-      }
-      const faults = await structureFaults(specimen, bytes)
-      if (faults !== '') {
-        const why = place + ' was not opened: ' + faults
-        stopped.push({ program, why })
-        say(why)
-        continue
-      }
-      const papers = store.papers(program, specimen.ending)
-      closeOwn(desk, program, papers)
-      store.lay(program, papers, bytes)
-      const outcome = await capture(desk, {
-        program,
-        papers,
-        asked: { key: specimen.password ?? '', shown: shownIn(specimen) },
-        limit: each,
-        patience,
-      })
-      const kept = store.keep(specimen, input, papers, outcome)
-      captures.set(place, kept)
-      say(place + ': ' + says(program, kept.outcome))
-      if (!mayGoOn(outcome)) {
-        stopped.push({ program, why: says(program, outcome) })
-        break
-      }
+  for (const specimen of own) {
+    const bytes = specimen.make(),
+      input = sha(bytes),
+      done = store.current(specimen, input),
+      place = program + '/' + specimen.name
+    if (done !== undefined) {
+      captures.set(place, done)
+      continue
+    }
+    const blocked = blockedBy(desk, program)
+    if (blocked !== undefined) {
+      stopped.push(blocked)
+      say(blocked.why)
+      break
+    }
+    const faults = await structureFaults(specimen, bytes)
+    if (faults !== '') {
+      const why = place + ' was not opened: ' + faults
+      stopped.push({ program, why })
+      say(why)
+      continue
+    }
+    const papers = store.papers(program, specimen.ending)
+    closeOwn(desk, program, papers)
+    store.lay(program, papers, bytes)
+    const outcome = await capture(desk, {
+      program,
+      papers,
+      asked: { key: specimen.password ?? '', shown: shownIn(specimen) },
+      limit: each,
+      patience,
+    })
+    const kept = store.keep(specimen, input, papers, outcome)
+    captures.set(place, kept)
+    say(place + ': ' + says(program, kept.outcome))
+    if (!mayGoOn(outcome)) {
+      stopped.push({ program, why: says(program, outcome) })
+      break
     }
   }
   return { captures, stopped }
