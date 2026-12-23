@@ -23,7 +23,8 @@ refusal, an audit entry or an agent. No MCP tool takes one.
    the file and replaces the locked upload. The page
    /uploads/:id/password does the same for a person without the app. The
    session must belong to the person who uploaded the file, may not be
-   read-only and may not be made for another address, such as MCP.
+   read-only and may not be made for another address, such as MCP. The
+   locked bytes go with the daily clean-up of files nobody needs.
 4. create then works as for any upload, also for a file that comes back
    from Office with changes.
 
