@@ -1,3 +1,4 @@
+import { behindParagraph, behindText, insertHere } from './caret-behind.ts'
 import { publication, type PublicationEntry } from '@office/core'
 import type { DocReader } from '../model/doc.ts'
 import { paragraphsIn } from '../model/flow.ts'
@@ -111,10 +112,15 @@ export function PublicationDialog({ view }: Open): ReactNode {
   const go = (): void => {
     if (!source.success || view.host.view().revision !== snapshot.revision) return
     close(view)
-    view.edit(
-      [setBibliographySource({ ...source.data, ...(action === 'cite' ? { citeAt: [snapshot.at] } : {}) })],
-      'Update references',
-    )
+    const says = 'Update references'
+    if (action === 'update') view.edit([setBibliographySource(source.data)], says)
+    else
+      insertHere(
+        view,
+        [setBibliographySource({ ...source.data, citeAt: [snapshot.at] })],
+        says,
+        behindParagraph(view, snapshot.at),
+      )
   }
   const remove = (): void => {
     if (selected === undefined || view.host.view().revision !== snapshot.revision) return
@@ -227,7 +233,12 @@ export function ReferenceDialog({ view }: Open): ReactNode {
   const go = (): void => {
     const { block, at: offset } = view.over.to
     close(view)
-    view.edit([addReference(block, offset, at, shown)], 'Add a reference')
+    insertHere(
+      view,
+      [addReference(block, offset, at, shown)],
+      'Add a reference',
+      behindText(view, { block, at: offset }),
+    )
   }
   return (
     <Question
