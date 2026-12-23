@@ -21,3 +21,13 @@ A deck from PowerPoint often has a header or a footer on its notes master and it
 Setting a header or footer changes the field that the master already has and keeps its place and its look. It never adds a second one beside it. Clearing it empties the field of PowerPoint and removes one that we made. Reading the master, undo, saving and reopening agree with what is printed. Notes and handouts stay independent. A viewer still gets neither the notes master nor its words.
 
 Check with masters written the way PowerPoint writes them, and with public decks that have a header. PowerPoint itself stays open as a separate check.
+
+## Descriptions and reading order (SL-66)
+
+A person who cannot see a slide hears its objects one after another. The order in which they are painted is the wrong one as soon as a background is drawn first and a title last.
+
+- `arrangeShapes` takes `read`. `listed` puts the named objects first, in the order they are named, and leaves the others behind them as they were. `painted` takes the named objects out of that list again. Neither moves an object in front of or behind another.
+- Objects in a group are ordered within their group, and a group is read where it stands.
+- The order is kept in the slide itself, so undo, versions, a copied slide and a PPTX file keep it. An object that was deleted leaves the others in order. PowerPoint has no such order apart from painting, so it neither shows nor uses this one.
+- Reading the content of a slide lists its objects in this order. So do the Tab key on the slide and the list "On this slide" that a screen reader finds in the editor.
+- Reading one object gives its description beside its content. The list for a screen reader says the description of a table, a chart or a group before its words.
