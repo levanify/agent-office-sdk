@@ -9,3 +9,4 @@ export const passesWhole: ReadonlySet<string> = new Set(
     'SEARCH SECOND SIGN SIN SMALL SQRT SUBSTITUTE SUM SUMIF SUMIFS TEXT TIME TRIM TRUNC UPPER VALUE WEEKDAY YEAR'
   ).split(' '),
 )
+export const cutLists: ReadonlySet<string> = new Set(['SWITCH', 'TEXTAFTER', 'TEXTBEFORE', 'TEXTSPLIT'])

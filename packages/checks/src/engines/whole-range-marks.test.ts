@@ -33,6 +33,9 @@ const cutByExcel = [
     ['=TEXTJOIN(",",TRUE,LEN(A1:A6))', '1,1,1,1,1,1'],
     ['=LARGE(ROW(B1:B6),1)', 6],
     ['=ROWS(IFERROR(B1:B6,0))', 6],
+    ['=TEXTJOIN("|",TRUE,TEXTSPLIT("a4b",C1:C6))', 'a|b'],
+    ['=TEXTBEFORE("a4b",C1:C6)', 'a'],
+    ['=TEXTAFTER("a4b",C1:C6)', 'b'],
   ] as const,
   wholeInExcel = [
     ['=SUM(B1:B6)', 93],
@@ -77,4 +80,22 @@ it('N05 marks a formula in XLSX exactly where Excel would cut its ranges to one 
     ...cutByExcel.map(() => true),
     ...wholeInExcel.map(() => false),
   ])
+})
+it('N05 marks an ordinary formula of an uploaded file once somebody enters it again', () => {
+  const source = workbooks.create('Earlier', host())
+  value(source.edit([{ edit: 'setCells', at: 'Sheet1!B1', values: [[12], [8], [30]] }]))
+  value(source.edit([{ edit: 'setCells', at: 'Sheet1!H1', values: [['=SUM(ROW(B1:B3))']] }]))
+  const file = OfficePackage.open(value(source.exportOffice()).bytes),
+    part = 'xl/worksheets/sheet1.xml',
+    ordinary = (file.text(part) ?? '').replace(/ cm="1"/, '').replace(/<f t="array"[^>]*>/, '<f>')
+  file.setBytes(part, new TextEncoder().encode(ordinary))
+  const book = value(workbooks.importOffice(file.save(), 'Earlier.xlsx', host()))
+  expect(marksIn(value(book.exportOffice()).bytes)).toEqual([false])
+  value(book.edit([{ edit: 'setCells', at: 'Sheet1!H1', values: [['=SUM(ROW(B1:B3))']] }]))
+  expect(marksIn(value(book.exportOffice()).bytes)).toEqual([true])
+})
+it('N05 marks a list among the cases of SWITCH, whose result only Excel knows', () => {
+  const book = workbooks.create('Cases', host())
+  value(book.edit([{ edit: 'setCells', at: 'Sheet1!H1', values: [['=SUMPRODUCT(SWITCH(8,B1:B6,1,0))']] }]))
+  expect(marksIn(value(book.exportOffice()).bytes)).toEqual([true])
 })

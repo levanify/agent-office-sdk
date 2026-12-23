@@ -1,5 +1,5 @@
 import type { Formula, Reference } from '../model/cell.ts'
-import { passesWhole, wholeInputs } from './array-inputs.data.ts'
+import { cutLists, passesWhole, wholeInputs } from './array-inputs.data.ts'
 import { takeAt } from './call.ts'
 import { readStored } from './formula-stored.ts'
 import { Unreadable, type SheetWords } from './formula-tokens.ts'
@@ -96,6 +96,11 @@ class Shape {
         return { take, many: this.many(input, take.startsWith('array') ? whole : inside) }
       }),
       first = shapes[0]?.many === true
+    if (cutLists.has(f.name))
+      this.#lift(
+        shapes.slice(1).some(({ many }) => many),
+        inside,
+      )
     if (
       shapes.some(({ take, many }) => /^(number|strict|text|truth|value\b)/.test(take) && this.#lift(many, inside)) ||
       shapes.some(({ take, many }) => take.startsWith('later') && many)

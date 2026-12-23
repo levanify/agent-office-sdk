@@ -27,7 +27,7 @@ function exercise(book: Book) {
       .cells.flat()
       .map((cell) => cell.error ?? cell.value)
   const original = [10, '3+4j', '25', '3+4j', '#N/A']
-  const changed = [20, '5-12i', '169', '#NUM!', '#N/A']
+  const changed = [20, '5-12i', '169', '#VALUE!', '#N/A']
   done(book.recalculate(true))
   expect(row()).toEqual(original)
   done(done(book.range('Sheet1!A1:D1')).set([[72, 5, -12, 'i']]))
