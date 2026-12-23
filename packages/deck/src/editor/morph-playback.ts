@@ -2,8 +2,14 @@ import { cosine, sine, upright, type Instruction, type Matrix, type Placement } 
 import { morphPairs } from '../model/morph.ts'
 import type { PlacedShape } from '../layout/placed-shape.ts'
 import type { BuildFrame } from './build-playback.ts'
-import type { DeckView } from './deck-view.ts'
+import type { DeckReader } from '../model/deck.ts'
+import type { SlideEntry } from '../model/slides.ts'
 import type { SlidePage } from './page-drawings.ts'
+
+interface Pages {
+  readonly deck: DeckReader
+  readonly shown: { readonly page: (entry: SlideEntry) => SlidePage | undefined }
+}
 
 const identity = [1, 0, 0, 1, 0, 0] as const
 const centerX = (p: Placement) => p.x + p.width / 2
@@ -28,7 +34,7 @@ function between(from: Placement, to: Placement, amount: number): Matrix {
 function backdrop(page: SlidePage): readonly Instruction[] {
   return [...page.drawn.background, ...page.drawn.behind.flatMap((shape) => shape.instructions)]
 }
-function pairsOn(view: DeckView, previous: SlidePage, current: SlidePage) {
+function pairsOn(view: Pages, previous: SlidePage, current: SlidePage) {
   const pairs = morphPairs(view.deck.tree(previous.entry.path), view.deck.tree(current.entry.path))
   const origins = new Map(previous.drawn.shapes.map((s) => [s.id, s]))
   const from = new Map<PlacedShape, PlacedShape>(),
@@ -46,7 +52,7 @@ export interface Arrival {
   readonly duration: number
   readonly frame: (page: SlidePage, progress: number) => BuildFrame | undefined
 }
-export function morphArrival(view: DeckView, source: string, duration: number): Arrival {
+export function morphArrival(view: Pages, source: string, duration: number): Arrival {
   let pairs: ReturnType<typeof pairsOn> | undefined
   return {
     duration,

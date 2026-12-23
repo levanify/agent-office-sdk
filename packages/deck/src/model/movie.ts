@@ -8,6 +8,12 @@ export interface Movie {
   readonly height: number
   readonly durationMs: number
 }
+export function movieHasSound(bytes: Uint8Array): boolean {
+  const says = (at: number, name: string): boolean => name === String.fromCharCode(...bytes.subarray(at, at + 4))
+  for (let at = bytes.indexOf(0x68); at >= 0; at = bytes.indexOf(0x68, at + 1))
+    if (says(at, 'hdlr') && says(at + 12, 'soun')) return true
+  return false
+}
 export function movieInfo(bytes: Uint8Array): Movie | undefined {
   if (bytes.length < 128 || bytes.length > 50 * 1024 * 1024) return undefined
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)

@@ -188,6 +188,7 @@ export const deck = defineType<DeckReader, Deck>()({
 export { readDeck, type OpenedDeck } from './file/read-deck.ts'
 export { writeDeck, type WriteChoice } from './file/write-deck.ts'
 export { emptyDeck, openSnapshot, saveSnapshot }
+export { moviePlan, type MoviePart, type MoviePlan } from './model/movie-plan.ts'
 export { Deck, type DeckReader } from './model/deck.ts'
 export type { SlideEntry, Section } from './model/slides.ts'
 export { SlideId, ShapeId, TableColumnId, TableRowId } from './model/ids.ts'
