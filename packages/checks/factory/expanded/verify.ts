@@ -60,11 +60,10 @@ export async function snapshot(repository: string) {
     ],
     { cwd: repository, exclude },
   )
-  const files = new Map<string, string>(),
-    present = new Set(paths)
+  const files = new Map<string, string>()
   for (const path of new Set([...before.keys(), ...paths])) {
     if (!product.test(path) && !reviewSource(path) && !path.startsWith('packages/checks/src/')) continue
-    if (!present.has(path)) continue
+    if (path.endsWith('.d.ts') && !paths.includes(path)) continue
     const content = await readFile(join(repository, path), 'utf8')
     files.set(path, fingerprint(content))
   }
