@@ -66,13 +66,16 @@ it('S13 filters a column of dates from a date that a person types, in the shared
     await open()
     const filter = page.getByRole('dialog', { name: 'Filter', exact: true })
     await filter.getByLabel('Show', { exact: false }).first().selectOption({ label: 'Values that fit a rule' })
-    await filter.getByRole('combobox', { name: 'The value', exact: true }).selectOption({ label: 'Is at least' })
-    await filter.getByRole('textbox', { name: 'What', exact: true }).fill('2/1/26')
+    await filter
+      .getByRole('combobox', { name: 'The value', exact: true })
+      .first()
+      .selectOption({ label: 'Is at least' })
+    await filter.getByRole('textbox', { name: 'What', exact: true }).first().fill('2/1/26')
     await filter.getByRole('button', { name: 'Apply', exact: true }).click()
     await saved(page)
     await until(shown, [5])
     await open()
-    expect(await filter.getByRole('textbox', { name: 'What', exact: true }).inputValue()).toMatch(
+    expect(await filter.getByRole('textbox', { name: 'What', exact: true }).first().inputValue()).toMatch(
       /2\/1\/2026|2026-02-01/,
     )
   })
@@ -176,18 +179,18 @@ it('S06 shows a date when a person types a date formula and draws new random num
       await page.keyboard.type(text)
       await page.keyboard.press('Enter')
     }
-    const text = async (cell: string) => {
+    const shows = async (cell: string, text: string) => {
       await toCell(page, cell)
-      return page.getByRole('gridcell', { selected: true }).first().innerText()
+      await until(() => page.getByRole('gridcell', { selected: true }).first().innerText(), text, 12)
     }
     await typed('A2', '=DATE(2026,1,31)')
     await typed('A3', '=DATE(2026,1,31)+7')
     await typed('A4', '=YEAR(DATE(2026,1,31))')
     await typed('A5', '=RANDARRAY(2,2)')
     await saved(page)
-    await until(() => text('A2'), '1/31/2026', 12)
-    await until(() => text('A3'), '2/7/2026', 12)
-    await until(() => text('A4'), '2026', 12)
+    await shows('A2', '1/31/2026')
+    await shows('A3', '2/7/2026')
+    await shows('A4', '2026')
     const drawn = await cellsOf(boss, id, 'Sheet1!A5:B6')
     await page.keyboard.press('F9')
     await until(
