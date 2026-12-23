@@ -17,6 +17,7 @@ it('S01 shows in the preview of a split which fields land on cells that the call
   const previewOf = (caller: string) => {
     const found = objectsOf(file.reader, {
       place: 'Plan!A1',
+      after: undefined,
       split: { delimiter: ',', destination: 'D1' },
       limit: 10,
       editingAs: PersonId.parse(caller),
