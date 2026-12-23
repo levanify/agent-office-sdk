@@ -28,7 +28,7 @@ A file name is the given name without path characters, control characters, leadi
 
 The copies are made in groups of 25 outside the transaction, so other work goes on between them. Together they may hold at most 48 MiB. A larger merge is refused as a whole.
 
-Sending the same request again with the same `requestId` gives the same files and a new link, and the earlier link ends. Two calls at the same moment make one ZIP. The same `requestId` with other content is refused. A cancelled `requestId` makes no files: a merge that runs stops before its next group, a finished one loses its link, and one that comes later is refused. A `requestId` belongs to the person and the connected app that chose it. Nobody else can cancel it or fetch its files.
+Sending the same request again with the same `requestId` gives the same files and a new link, and the earlier link ends. It repeats the same warnings about linked numbers that are not current. Two calls at the same moment make one ZIP. The same `requestId` with other content is refused. A cancelled `requestId` makes no files: a merge that runs stops before its next group, a finished one loses its link, and one that comes later is refused. A `requestId` belongs to the person and the connected app that chose it. Nobody else can cancel it or fetch its files.
 
 The document editor offers Merge recipients in its Insert menu. The person pastes rows from a sheet with the slot names in the first row, chooses the column for the file names, reviews the count, makes the files, reads the refused rows and downloads the ZIP. A column such as `items.name` fills a repeated section, and a row whose other columns are empty adds a row to the recipient above it. The dialog can cancel a merge that runs.
 
@@ -38,10 +38,33 @@ Verify two recipients with different optional fields through the direct SDK, ins
 
 With the direct SDK, open or import the template, save it and pass the bytes on. `recipientCopies(template, [{ values: { client: 'Ada', note: null } }, { values: { client: 'Ben' } }], { ids })` returns one entry for each row with its `row` number and either `file` or `refusal`.
 
-With the service, call `create` with `from` set to the template, then `edit` with `populate` and `requireAll: true` on the new file. Share or download each copy on its own.
+With the service, call `download` on the template:
+
+```json
+{
+  "id": "a_1",
+  "format": "office",
+  "mergeJob": {
+    "action": "document.mailMerge",
+    "requestId": "letters-2027-01",
+    "revision": 4,
+    "name": "Letters",
+    "recipients": [
+      { "name": "Ada", "values": { "client": "Ada", "note": null } },
+      { "name": "Ben", "values": { "client": "Ben", "note": "Soon" } }
+    ]
+  }
+}
+```
+
+Read `mergeOutput.refused` and tell the person which rows got no file. Send the same request again after a lost connection. Send `{ "action": "document.cancelMerge", "requestId": "letters-2027-01" }` to stop it.
+
+In the document editor, choose Insert and Merge recipients. For copies that stay in the service with their own history, call `create` with `from` set to the template, then `edit` with `populate` and `requireAll: true` on each new file.
 
 ## Evidence and limits
 
 The three engine cases failed at c4505731f and passed after d56e3501f. The client cases failed at 7da2cb3df, before 45aaea628 added `populate`. A search of every part of the full and clean downloads found all values of the own recipient and none of the other.
 
-There is no `mailMerge` job, no ZIP of all files, no dataset upload and no single document with one section for each recipient. A client loops over the rows, and an interrupted loop leaves the copies that it already made. The editor has no merge dialog. Merge fields made in Word are not read as slots. Native Word display, performance with many recipients, combined inventory counts and the release gates remain open.
+The single request failed at 20707b1a7, before 45e4eda32 added it, in the installed client, HTTP and MCP, in the runs that are cancelled, repeated, restarted or too large, and in the editor. A later case found that a repeated request lost the warnings about linked numbers.
+
+There is no dataset upload and no single document with one section for each recipient. A merge takes at most 500 recipients and 48 MiB. The files are not sent to anybody. The dialog shows how many linked numbers are not current, but not where they stand. Merge fields made in Word are not read as slots. Slots hold plain text, and repeated sections cannot stand inside each other. Native Word display has not been checked.
