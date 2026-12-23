@@ -46,7 +46,7 @@ describe('one person who sends files that use up a worker', () => {
     await who.read(idIn(made))
     return performance.now() - from
   }
-  it('V11 lets a colleague and a stranger open and edit files while one person sends thirty such files at once', async () => {
+  it('V11 lets a colleague and a stranger open and edit files while one person sends thirty such files at once [cap:WORK-H1]', async () => {
     const sending = Promise.all(Array.from({ length: 30 }, () => opens(sender, tabs))),
       waits: number[] = []
     const line = { isEmpty: false }
