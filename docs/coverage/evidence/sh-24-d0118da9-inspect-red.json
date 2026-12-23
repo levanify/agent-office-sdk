@@ -1,0 +1,11 @@
+{
+  "id": "SH-24",
+  "kind": "red",
+  "build": "d0118da950591f27b97fa64563c1645acfff3b39",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/validation/inspect-input-rules-red.xml ./packages/checks/src/engines/inspect-input-rules.test.ts",
+  "fixture": "List and inspect the rules of a sheet by their numbered addresses.",
+  "expected": "There is nothing at \"Sheet1!@rules\"",
+  "actual": "Error: There is nothing at \"Sheet1!@rules\". Name cells such as Sheet1!A1:D20, a sheet, a table or a name. The sheets are: Sheet1",
+  "file": "packages/checks/src/engines/inspect-input-rules.test.ts",
+  "title": "S25 lists numbered rules with regions, severity, prompts and formulas that setInputRule can address [cap:SH-24] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+}
