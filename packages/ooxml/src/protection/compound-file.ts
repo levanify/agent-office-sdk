@@ -6,7 +6,8 @@ const endOfChain = 0xfffffffe,
   smallSector = 64,
   sectorSize = 512,
   entrySize = 128,
-  mostBytes = 512 * 1024 * 1024
+  mostBytes = 512 * 1024 * 1024,
+  longestPath = 1_024
 const kinds = { folder: 1, stream: 2, root: 5 } as const
 const magic: readonly number[] = [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]
 
@@ -86,6 +87,7 @@ export function readCompound(bytes: Uint8Array): ReadonlyMap<string, Uint8Array>
   const waiting: { readonly entry: number; readonly folder: string }[] = [
     { entry: entries.getUint32(76, true), folder: '' },
   ]
+  let unread = bytes.length
   for (let one = waiting.pop(); one !== undefined; one = waiting.pop()) {
     const { entry, folder } = one,
       at = entry * entrySize
@@ -100,6 +102,7 @@ export function readCompound(bytes: Uint8Array): ReadonlyMap<string, Uint8Array>
         Array.from({ length: nameSize / 2 - 1 }, (_, i) =>
           String.fromCharCode(entries.getUint16(at + i * 2, true)),
         ).join('')
+    if (path.length > longestPath) damaged('Its folders are nested too deeply')
     if (found.has(path)) damaged('Its list of parts is broken')
     waiting.push(
       { entry: entries.getUint32(at + 68, true), folder },
@@ -111,6 +114,8 @@ export function readCompound(bytes: Uint8Array): ReadonlyMap<string, Uint8Array>
       length = entries.getUint32(at + 120, true)
     if (length > bytes.length || (size === 4096 && entries.getUint32(at + 124, true) !== 0))
       damaged('A part has the wrong size')
+    unread -= length
+    if (unread < 0) damaged('A part of it is missing or used twice')
     found.set(
       path,
       length === 0
