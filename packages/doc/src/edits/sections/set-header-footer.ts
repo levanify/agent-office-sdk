@@ -38,10 +38,10 @@ export const setHeaderFooter = defineEdit<DocReader, Doc>()({
       .default('all')
       .describe('"others" are those that have none of their own'),
     content: z
-      .union([z.array(BlockInput).min(1).max(100), Watermark])
+      .union([z.array(BlockInput).min(1).max(100), Watermark, z.literal('previous')])
       .nullable()
       .describe(
-        'null clears content. On all pages of a header, {watermark} changes just its background mark, null removes it',
+        'null clears content, "previous" follows the section before. On all pages of a header, {watermark} changes just its background mark, null removes it',
       ),
   }),
   resolve: (doc, input, context) => {
@@ -50,7 +50,9 @@ export const setHeaderFooter = defineEdit<DocReader, Doc>()({
       { kind, pages } = input,
       content = input.content ?? [{ paragraph: '' }]
     if (isRefusal(one)) return one
-    if ('watermark' in content)
+    if (content === 'previous' && (one === undefined || one.number === 1))
+      return refuse('invalid', 'Choose a section that has one before it')
+    if (content !== 'previous' && 'watermark' in content)
       return kind === 'header' && pages === 'all'
         ? markHeaders(making, one, content.watermark)
         : refuse('invalid', 'Apply a watermark to all header pages of the section')
@@ -82,6 +84,7 @@ export const setHeaderFooter = defineEdit<DocReader, Doc>()({
           change(after, (p) => withEdge(p, kind, type, before))
         }
     for (const s of doc.sections) {
+      if (content === 'previous') continue
       if (pages === 'first' && (one === undefined || one === s) && switchOf(s.properties, 'w:titlePg') !== true) {
         const start = wholeOf(child(s.properties, 'w:pgNumType')?.attributes['w:start']),
           mode = valueOf(s.properties, 'w:type')
@@ -105,15 +108,16 @@ export const setHeaderFooter = defineEdit<DocReader, Doc>()({
           if (usual !== undefined) change(s, (p) => withEdge(p, k, 'even', usual))
         }
     }
-    if (pages === 'even' && !even) making.slot('settings', setting('w:evenAndOddHeaders', true))
+    if (content !== 'previous' && pages === 'even' && !even)
+      making.slot('settings', setting('w:evenAndOddHeaders', true))
     let written: { readonly width: number; readonly relation: string } | undefined
     for (const s of one === undefined ? doc.sections : [one]) {
       const shape = pageShape(s.properties),
         width = shape.width - shape.left - shape.right,
         same = written !== undefined && Math.abs(written.width - width) < 0.5 ? written : undefined,
-        relation = same?.relation ?? newEdge(making, kind, content, shape)
+        relation = content === 'previous' ? undefined : (same?.relation ?? newEdge(making, kind, content, shape))
       if (isRefusal(relation)) return relation
-      written = { width, relation }
+      if (relation !== undefined) written = { width, relation }
       for (const type of types(s)) change(s, (p) => withEdge(p, kind, type, relation))
     }
     return making.steps(
