@@ -3,8 +3,8 @@ import { totalmem } from 'node:os'
 import { after } from './lifetime.ts'
 import { shareOfOneOrganisation, whileOpening, type Memory } from '../artifacts/open-files.ts'
 
-const ofLimit = { budget: 0.6, ceiling: 0.9 } as const,
-  ofComputer = { budget: 0.4, ceiling: 0.6 } as const,
+const ofLimit = { budget: 0.35, ceiling: 0.9 } as const,
+  ofComputer = { budget: 0.23, ceiling: 0.6 } as const,
   atRest = 250e6,
   writtenByWorker = 850e6
 type Share = Pick<Memory, 'budget' | 'ceiling' | 'largest' | 'server' | 'neededFor'>
@@ -12,11 +12,12 @@ export function shareFor(limit: string | undefined, computer: number): Share {
   const bytes = Number(limit),
     isLimited = Number.isSafeInteger(bytes) && bytes > 0 && bytes < computer,
     [all, part] = isLimited ? [bytes, ofLimit] : [computer, ofComputer],
-    ceiling = all * part.ceiling
+    ceiling = all * part.ceiling,
+    budget = all * part.budget
   return {
-    budget: all * part.budget,
+    budget,
     ceiling,
-    largest: Math.min((ceiling - atRest) / whileOpening, writtenByWorker),
+    largest: Math.min((ceiling - atRest) / whileOpening, budget * shareOfOneOrganisation, writtenByWorker),
     server: all,
     neededFor: (weight) =>
       weight > writtenByWorker

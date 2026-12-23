@@ -105,9 +105,9 @@ describe('the memory of the files that are open', () => {
     expect(opens('o', 'a', 100e6, 1)).toBe('o/a/main')
   })
   it('T06 leaves room for what a file needs only while it is being opened', () => {
-    used = 260e6
+    used = 306e6
     expect(opens('o', 'a', 100e6, 1)).toBe('no room yet')
-    used = 250e6
+    used = 304e6
     expect(opens('o', 'a', 100e6, 1)).toBe('o/a/main')
   })
   it('T06 stops waiting for memory that never comes free, and lets go of one more file for the next try', async () => {
@@ -176,18 +176,25 @@ describe('the memory of the files that are open', () => {
     expect(weightOf(new Uint8Array(1_000))).toBe(20_000)
   })
   it.each([
-    ['2000000000', 8e9, 1.2e9, 1.8e9, 1.55e9 / 2.4375],
-    ['4000000000', 8e9, 2.4e9, 3.6e9, 850e6],
-    ['max', 2e9, 0.8e9, 1.2e9, 0.95e9 / 2.4375],
-    ['max', 8e9, 3.2e9, 4.8e9, 850e6],
-    [undefined, 8e9, 3.2e9, 4.8e9, 850e6],
-    ['9223372036854771712', 8e9, 3.2e9, 4.8e9, 850e6],
+    ['2000000000', 8e9, 0.7e9, 1.8e9, 0.525e9],
+    ['4000000000', 8e9, 1.4e9, 3.6e9, 850e6],
+    ['max', 2e9, 0.46e9, 1.2e9, 0.345e9],
+    ['max', 8e9, 1.84e9, 4.8e9, 850e6],
+    [undefined, 8e9, 1.84e9, 4.8e9, 850e6],
+    ['9223372036854771712', 8e9, 1.84e9, 4.8e9, 850e6],
   ])('T06 takes its budget from the limit of the container, %s', (limit, computer, budget, ceiling, largest) => {
     const share = shareFor(limit, computer)
     expect(share.budget).toBeCloseTo(budget)
     expect(share.ceiling).toBeCloseTo(ceiling)
     expect(share.largest).toBeCloseTo(largest)
     expect(share.neededFor(share.largest)).toBeLessThanOrEqual(share.server * 1.000001)
+  })
+  it('T06 leaves room for the largest file beside all that may be open, also when nothing of it is free yet', () => {
+    for (const gigabytes of [4, 8, 16]) {
+      const { budget, ceiling, largest } = shareFor(String(gigabytes * 1024 ** 3), 64e9),
+        heldInMemory = budget * 1.2 + 250e6
+      expect(heldInMemory + largest * 1.95).toBeLessThan(ceiling)
+    }
   })
   it('T06 names the memory that a file needs, and none when a worker could not write it again', () => {
     const share = shareFor('2000000000', 8e9)

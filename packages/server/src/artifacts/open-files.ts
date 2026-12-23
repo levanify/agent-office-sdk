@@ -28,8 +28,8 @@ export class NeedsRoom extends Error {
     this.refusal = refusal
   }
 }
-const worstPeak = 1.95,
-  margin = 1.25
+export const worstPeak = 1.95
+const margin = 1.25
 export const whileOpening = worstPeak * margin
 export const shareOfOneOrganisation = 3 / 4
 const pauses = 100,
@@ -179,7 +179,8 @@ export class OpenFiles {
     held?.file.close()
   }
   #hasRoom(weight: number): boolean {
-    return this.#memory.used() + weight * whileOpening <= this.#memory.ceiling
+    const used = this.#memory.used()
+    return used + weight * worstPeak <= this.#memory.ceiling && used + weight * whileOpening <= this.#memory.server
   }
   #weights(): Map<string, number> {
     const weights = new Map<string, number>(),
