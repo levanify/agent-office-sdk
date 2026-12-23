@@ -3,19 +3,14 @@ import type { DelimitedOutput, SlideOutput } from '@office/core'
 import type { Scope, Shelf } from './resource.ts'
 import type { ReplyOf } from './calls.ts'
 import { outcomeOf, type Outcome } from './library.ts'
-import { Failure, report } from './failure.ts'
-import {
-  clashPlaces,
-  heldPlace,
-  reviewed,
-  type Clash,
-  type HeldPlace,
-  type ReviewPlace,
-  type Shown,
-  type SidesNow,
-} from './review-places.ts'
+import { Failure, oldPage, report } from './failure.ts'
+import type { Clash, HeldPlace, ReviewPlace, Shown, SidesNow } from './review-places.ts'
 import type { Wire } from './wire.ts'
 
+const placing = () =>
+  import('./review-places.ts').catch(() => {
+    throw oldPage()
+  })
 type Fetched = ReplyOf<'fetch'>
 export type PastChange = NonNullable<Fetched['changes']>[number]
 export type Difference = NonNullable<Fetched['differences']>[number]
@@ -306,6 +301,7 @@ export class Papers {
   }
   async #draft(file: string, draft: string): Promise<Draft> {
     const reply = await this.#wire.calls.act('fetch', { id: file, what: 'draft', draft, limit: 500 }),
+      { clashPlaces, reviewed } = await placing(),
       { clashes = [] } = reply,
       sides =
         clashPlaces(clashes).length === 0
@@ -335,13 +331,14 @@ export class Papers {
       after,
       limit: heldAtOnce,
     })
-    return { places: clashes.map(heldPlace), next }
+    return { places: clashes.map((await placing()).heldPlace), next }
   }
   async #sides(file: string, draft: string, clashes: readonly Clash[], main: number, revision: number): Promise<Sides> {
     const of = [main, revision, ...clashes.map(({ item }) => item)].join(' '),
       before = this.draft.of(`${file} ${draft}`).view()
     if (before.state === 'ready' && before.value.sides?.of === of) return before.value.sides
     const { differences } = await this.#compare(file, 0, revision, draft),
+      { clashPlaces } = await placing(),
       changed = new Set(differences.map((d) => d.place)),
       wanted = clashPlaces(clashes).slice(0, mostPlaces)
     let now: readonly (readonly [string, SidesNow])[] = []
