@@ -64,6 +64,7 @@ async function exercise(surface: 'sdk' | 'http' | 'mcp', access: (origin: string
     }
     const ada = await copyFor('Ada', { client: 'Ada Alpha', account: 'ACC-1001', note: 'Signed in May' }),
       ben = await copyFor('Ben', { client: 'Ben Beta', account: 'ACC-2002', phone: '555 0199' })
+    expect(ada.reply).not.toHaveProperty('refused')
     check('two copies filled', [false, false], [isRefusal(ada.reply), isRefusal(ben.reply)])
     check(
       'different optional fields',
