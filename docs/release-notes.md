@@ -42,7 +42,8 @@ Two faults of the source that was public before this release are repaired. Updat
 - Macros stay in the file and never run.
 - The container is tried on arm64 only. Nobody has tried the amd64 image.
 - Not tried: Windows, Safari, Firefox, touch, screen readers and real internet traffic.
-- Very large workbooks need memory and make others wait. See the next section.
+- Speed was not measured on this version.
+- Very large workbooks need memory and make others wait. See [Size and memory](#size-and-memory).
 
 ### Not compared with Office
 
