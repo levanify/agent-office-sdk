@@ -28,7 +28,7 @@ const list = {
   reasons: { older: 'Built before first failures were kept.', moved: 'Rewritten in a new place.' },
   firstFailure: [{ id, reason: 'older', changedTest: true }],
   files: [{ path: loose, digest: hash('c'), reason: 'older' }],
-  moved: [{ path: old, digest: hash('a'), now: moved, reason: 'moved' }],
+  moved: [{ path: old, digest: hash('a'), now: moved, nowDigest: hash('d'), reason: 'moved' }],
 }
 const before = new Map([
     [old, hash('a')],
@@ -103,6 +103,8 @@ it('M04 brings the error back when a listed file changes after the list was fixe
   expect(returned).toContain(old + ' unproven move to ' + moved)
   const elsewhere = check({ moved: [{ ...list.moved[0], digest: hash('f') }] }).errors
   expect(elsewhere).toContain(old + ' unproven move to ' + moved)
+  const rewritten = check({ moved: [{ ...list.moved[0], nowDigest: hash('f') }] }).errors
+  expect(rewritten).toContain(old + ' unproven move to ' + moved)
   const unclaimed = check({}, { claim: { sources: [{ path: code, digest: hash('b') }] } }).errors
   expect(unclaimed).toContain(old + ' unproven move to ' + moved)
   expect(unclaimed).toContain(old + ' needs an expanded specification and linked test')
