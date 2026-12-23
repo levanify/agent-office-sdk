@@ -8,6 +8,13 @@ function short(text: string): string {
   if (text === '') return 'an empty cell'
   return text.length > 40 ? text.slice(0, 40) + '…' : text
 }
+function waitsFor(isSaving: boolean, isConnected: boolean): string | undefined {
+  if (isSaving)
+    return isConnected
+      ? 'Saving this report.'
+      : 'The connection is lost. This form stays open until the report is saved or refused.'
+  return isConnected ? undefined : 'You are offline, so the report cannot run now. Your inputs stay here.'
+}
 interface Checked {
   readonly version: number
   readonly shown: readonly string[] | undefined
@@ -25,14 +32,19 @@ export function ReportDialog({
     ran = usePart(run.followers, 'run', () => run.state),
     [drafts, setDrafts] = useState<ReportDrafts>(new Map()),
     [checked, setChecked] = useState<Checked>()
-  const { inputs, results, changes, problem, moved, lost, version, revision } = useRead(view.host, (file) => ({
-    ...reportForm(view.book, reportHere(view.book, view.names, view.sheet.id), drafts),
-    version: file.version,
-    revision: file.revision,
-  }))
+  const { inputs, results, changes, problem, moved, lost, version, revision, connected } = useRead(
+    view.host,
+    (file) => ({
+      ...reportForm(view.book, reportHere(view.book, view.names, view.sheet.id), drafts),
+      version: file.version,
+      revision: file.revision,
+      connected: file.connected,
+    }),
+  )
   const off =
       ran.kind === 'saving' || changes.length === 0 || problem !== undefined || moved.length > 0 || lost.length > 0,
-    fresh = checked?.version === version ? checked : undefined
+    fresh = checked?.version === version ? checked : undefined,
+    waits = waitsFor(ran.kind === 'saving', connected)
   const check = (): void => {
     const here = reportHere(view.book, view.names, view.sheet.id)
     setChecked({ version, shown: resultsWith(view.book, here.results, changes) })
@@ -53,7 +65,7 @@ export function ReportDialog({
         <>
           <Press says="Cancel" look="plain" onPress={run.leave} />
           <Press says="Check results" look="plain" off={off || results.length === 0} onPress={check} />
-          <Press says="Run report" look="main" off={off} onPress={go} />
+          <Press says="Run report" look="main" off={off || !connected} onPress={go} />
         </>
       }
     >
@@ -109,7 +121,7 @@ export function ReportDialog({
           </div>
         ))}
         {problem === undefined ? null : <p role="alert">{problem}</p>}
-        {ran.kind === 'saving' ? <p role="status">Saving this report.</p> : null}
+        {waits === undefined ? null : <p role="status">{waits}</p>}
         {ran.kind === 'refused' ? (
           <div role="alert">
             <p>The report was not run. {ran.message}</p>

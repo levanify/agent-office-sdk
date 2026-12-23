@@ -62,7 +62,10 @@ export class ReportRun {
       },
       draft = host.begin({ place, was: '', finish: () => undefined, refused: over }),
       look = (): void => {
-        if (this.#state.kind === 'saving' && host.view().waiting === 0) over()
+        if (this.#state.kind !== 'saving' || host.view().waiting > 0) return
+        view.lifetime.after(0, () => {
+          if (this.#state.kind === 'saving' && host.view().waiting === 0) over()
+        })
       },
       stop = view.lifetime.follow(host.subscribe, look)
     const writes = changes.map(({ at, value }) => setCells(at, [[value]], true)),
