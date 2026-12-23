@@ -62,7 +62,7 @@ describe('a file that was in the bin while its workspace got new readers', () =>
       expect(await ben.lines(open)).toEqual(['Revenue', '42'])
     },
   )
-  it('L03 T09 asks for a file that comes back with its folder', async () => {
+  it('L03 T09 asks for a file that comes back with its folder [cap:ACTION-UNDO]', async () => {
     const { ben, space, open, gives } = await both('Folder')
     const revision = async () => numberIn(await boss.do('fetch', { id: space, what: 'items' }))
     const folder = listIn(
@@ -85,7 +85,7 @@ describe('a file that was in the bin while its workspace got new readers', () =>
     expect(await comesBack(way, open, gone)).toMatchObject({ status: 'done' })
     expect(await boss.lines(open)).toEqual(['Revenue', '42'])
   })
-  it('L03 T09 asks when somebody joined a team that could open the workspace before', async () => {
+  it('L03 T09 asks when somebody joined a team that could open the workspace before [cap:ACTION-UNDO]', async () => {
     const { space, ben, open } = await both('Team')
     const team = good(await office.settings.addTeam(boss.key, 'Readers')).id
     good(await boss.approve(await boss.do('share', { id: space, change: { kind: 'give', to: team, role: 'viewer' } })))
@@ -94,7 +94,7 @@ describe('a file that was in the bin while its workspace got new readers', () =>
     expect(await comesBack('restore', open, gone)).toMatchObject({ status: 'waiting_for_approval' })
     expect(isRefusal(await ben.send('fetch', { id: open, what: 'content' }))).toBe(true)
   })
-  it('L03 T09 asks when somebody joined an organisation whose members can all open the workspace', async () => {
+  it('L03 T09 asks when somebody joined an organisation whose members can all open the workspace [cap:ACTION-UNDO]', async () => {
     const { space, open } = await both('Everyone')
     good(
       await boss.approve(
@@ -106,7 +106,7 @@ describe('a file that was in the bin while its workspace got new readers', () =>
     expect(await comesBack('restore', open, gone)).toMatchObject({ status: 'waiting_for_approval' })
     expect(isRefusal(await zoe.send('fetch', { id: open, what: 'content' }))).toBe(true)
   })
-  it('L03 T09 treats an agent as it treats a person, and brings the file back once with one answer', async () => {
+  it('L03 T09 treats an agent as it treats a person, and brings the file back once with one answer [cap:ACTION-UNDO]', async () => {
     const { ben, open, gives } = await both('Agents'),
       mine = await agentOf(boss),
       his = await agentOf(ben)
@@ -134,7 +134,7 @@ describe('what comes back with a file after the question', () => {
     await files.close()
   }, 60_000)
 
-  it('L03 T09 brings back its folder, comments, links and history', async () => {
+  it('L03 T09 brings back its folder, comments, links and history [cap:ACTION-UNDO]', async () => {
     const { boss, office, acme } = files,
       space = good(await office.settings.addWorkspace(boss.key, 'Whole', 'UTC')).id,
       ben = await joins(office, acme, 'whole'),

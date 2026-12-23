@@ -150,7 +150,7 @@ describe('every other format of a download', () => {
     return answer.status === 404 && said.length === 0 ? [] : [[says, wish.says, answer.status, said]]
   }
 
-  it('P04 answers a stranger and a member without access in each format as if the file did not exist', async () => {
+  it('P04 answers a stranger and a member without access in each format as if the file did not exist [cap:DO-70] [cap:DO-71] [cap:SH-79]', async () => {
     const wrong: unknown[] = []
     for (const { name, who } of all.outsiders)
       if (who !== undefined)
@@ -166,7 +166,7 @@ describe('every other format of a download', () => {
         }
     expect(wrong).toEqual([])
   }, 900_000)
-  it('P08 P12 leaves nothing beyond the role of a viewer or a commenter in a clean copy of each format', async () => {
+  it('P08 P12 leaves nothing beyond the role of a viewer or a commenter in a clean copy of each format [cap:DO-70] [cap:DO-71] [cap:SH-79]', async () => {
     const wrong: unknown[] = []
     for (const [who, role] of [
       [all.people.vic, 'viewer'],
@@ -182,7 +182,7 @@ describe('every other format of a download', () => {
     }
     expect(wrong).toEqual([])
   }, 900_000)
-  it('P08 finds hidden words in the full copy of an editor, so that a clean copy is known to be clean', async () => {
+  it('P08 finds hidden words in the full copy of an editor, so that a clean copy is known to be clean [cap:DO-70] [cap:DO-71] [cap:SH-79]', async () => {
     const hidden = beyond('commenter'),
       seen: Record<string, readonly string[]> = {}
     for (const wish of wishes)
@@ -201,7 +201,7 @@ describe('every other format of a download', () => {
         says,
       ).toEqual([])
   }, 900_000)
-  it('P08 F01 names each copy after the title of now and tells a viewer nothing of the uploaded name', async () => {
+  it('P08 F01 names each copy after the title of now and tells a viewer nothing of the uploaded name [cap:DO-69] [cap:DO-70] [cap:DO-71]', async () => {
     const titles: Readonly<Record<Kind, string>> = {
         book: words.bookTitle.word,
         openBook: words.bookTitle.word,
@@ -224,7 +224,7 @@ describe('every other format of a download', () => {
       }
     expect(wrong).toEqual([])
   }, 900_000)
-  it('P08 refuses XLS and XLSB copies of a workbook with a hidden sheet without a word of it', async () => {
+  it('P08 refuses XLS and XLSB copies of a workbook with a hidden sheet without a word of it [cap:SH-75] [cap:SH-78]', async () => {
     for (const format of ['xls', 'xlsb'] as const)
       for (const who of [all.people.vic, all.people.edi]) {
         const answer = await asks(who, { says: format, of: 'book', input: { format } })
@@ -232,7 +232,7 @@ describe('every other format of a download', () => {
         expect(wordsIn(JSON.stringify(answer))).toEqual([])
       }
   })
-  it('P08 refuses a viewer an older version, a draft and speaker notes in each format', async () => {
+  it('P08 refuses a viewer an older version, a draft and speaker notes in each format [cap:DO-70] [cap:DO-71] [cap:SH-79]', async () => {
     const { vic } = all.people,
       { draft } = all.files,
       open: unknown[] = []
@@ -245,7 +245,7 @@ describe('every other format of a download', () => {
     if (!isRefusal(notes)) open.push(['speaker notes'])
     expect(open).toEqual([])
   }, 900_000)
-  it('P04 opens the link of each format only with its own key, once, and until it ends', async () => {
+  it('P04 opens the link of each format only with its own key, once, and until it ends [cap:DO-70] [cap:DO-71] [cap:SH-79]', async () => {
     const { edi } = all.people,
       other = new URL(await linkFor(edi, { says: 'csv', of: 'book', input: { format: 'csv' } })).searchParams.get(
         'key',
@@ -271,7 +271,7 @@ describe('every other format of a download', () => {
     }
     expect(open).toEqual([])
   }, 900_000)
-  it('P04 P06 shuts the link of each format when the person has lost the file', async () => {
+  it('P04 P06 shuts the link of each format when the person has lost the file [cap:DO-70] [cap:DO-71] [cap:SH-79]', async () => {
     const { acme, people } = all,
       given = [files.book, files.openBook, files.deck, files.report],
       email = emailOf(acme, 'otto'),
