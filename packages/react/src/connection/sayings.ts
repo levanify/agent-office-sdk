@@ -1,6 +1,5 @@
 import type { Lifetime } from '@office/draw/editor'
 import { Failure, report } from './failure.ts'
-import type { Outcome } from './library.ts'
 import type { Store } from './store.ts'
 
 export interface Saying {
@@ -30,10 +29,8 @@ export class Sayings {
   readonly say = (message: string): void => {
     this.#tell(message, shortly)
   }
-  readonly sayMoved = (message: string, outcomes: Outcome | readonly Outcome[]): void => {
-    const all = [outcomes].flat(),
-      changes = all.flatMap(({ change }) => (change === undefined ? [] : [change]))
-    if (changes.length === 0 || changes.length < all.length) this.say(message)
+  readonly sayMoved = (message: string, changes: readonly string[]): void => {
+    if (changes.length === 0) this.say(message)
     else this.#tell(message, toThinkAgain, changes)
   }
   #tell(message: string, stays: number, changes?: readonly string[]): void {

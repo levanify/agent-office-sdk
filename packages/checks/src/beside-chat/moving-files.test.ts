@@ -73,6 +73,7 @@ it('U10 moves five files into a folder for each client by menu, by choosing seve
 
     await choose(files)
     await button(list, 'Move to the bin').click()
+    await button(page.getByRole('dialog'), 'Yes, go ahead').click()
     await until(() => inside('here'), [], 10)
     await undo('Moved 5 items to the bin')
 

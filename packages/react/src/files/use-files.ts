@@ -92,9 +92,8 @@ export function useMoving(): (entries: readonly Entry[], into: Entry, from: stri
       says = `Moved ${moving.length === 1 ? `"${moving[0]?.title ?? ''}"` : `${moving.length} items`} to "${into.title}"`
     if (moving.length === 0) return
     if (from === to) {
-      const outcome = await library.move(moving, into.id, to)
-      follow(outcome, () => {
-        sayMoved(says, outcome)
+      follow(await library.move(moving, into.id, to), (changes) => {
+        sayMoved(says, changes)
       })
       return
     }

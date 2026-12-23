@@ -68,14 +68,14 @@ export function FolderInside({ path }: { readonly path: readonly Entry[] }): Rea
         await finished(entry.id)
         outcomes = [...outcomes, await library.remove(entry)]
       }
-      follow(outcomes, () => {
+      follow(outcomes, (changes) => {
         for (const entry of entries) office.close(entry.id)
         setChosen(new Set())
         sayMoved(
           entries.length === 1
             ? `Moved "${entries[0]?.title ?? ''}" to the bin`
             : `Moved ${entries.length} items to the bin`,
-          outcomes,
+          changes,
         )
       })
     })
