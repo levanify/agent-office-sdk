@@ -28,6 +28,17 @@ it('W07 keeps saying that typing is not marked while somebody edits a Word file 
     if (pictures !== undefined) await page.screenshot({ path: join(pictures, 'track-changes-notice.png') })
     await page.reload()
     await notice.waitFor()
+    for (const width of [768, 390]) {
+      await page.setViewportSize({ width, height: 800 })
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+      const [sign, words] = await Promise.all(
+        [notice, page.getByRole('button', { name: 'Word count' })].map((one) => one.boundingBox()),
+      )
+      expect(sign?.width).toBeGreaterThanOrEqual(14)
+      expect((sign?.x ?? width) + (sign?.width ?? 0)).toBeLessThanOrEqual(words?.x ?? 0)
+      expect(await notice.evaluate((all) => all.scrollWidth <= all.clientWidth)).toBe(true)
+      if (pictures !== undefined) await page.screenshot({ path: join(pictures, `track-changes-notice-${width}.png`) })
+    }
     const { page: other } = await site.as(boss, `/files/${made}`)
     await other.getByRole('textbox', { name: 'Document', exact: true }).waitFor()
     expect(await other.getByText('Track Changes is on').count()).toBe(0)

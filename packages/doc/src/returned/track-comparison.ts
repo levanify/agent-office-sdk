@@ -21,6 +21,7 @@ import {
   textOf,
   type Tracker,
 } from './track-paragraph.ts'
+import { endStanding } from './track-story-end.ts'
 
 export interface TrackedComparison {
   readonly snapshot: Uint8Array
@@ -84,7 +85,7 @@ class Tracking {
     made: (right) => this.#row(right, 'w:ins'),
   }
   inside(left: Element, right: Element): Element {
-    return withChildren(right, this.#merged(elementsOf(left), right.children, this.#blocks))
+    return withChildren(right, endStanding(this.#merged(elementsOf(left), right.children, this.#blocks), this.#tracker))
   }
   #table(left: Element, right: Element): readonly Element[] | undefined {
     return columnCount(left) === columnCount(right)
