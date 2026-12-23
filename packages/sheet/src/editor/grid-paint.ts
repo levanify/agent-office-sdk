@@ -1,6 +1,7 @@
 import { PagePainter, type Frame, type ShownPicture } from '@office/draw'
 import { paintMark, surfaceOf, type Surface } from '@office/draw/editor'
 import type { Box } from '../model/address.ts'
+import { paintCheckboxes } from './checkbox-here.ts'
 import { gridColour, paneInstructions } from '../layout/view.ts'
 import { wholeMerges, overlapping } from './ground.ts'
 import { gridColours as colours } from './grid-colours.data.ts'
@@ -51,6 +52,7 @@ export class GridPaint {
         )
         context.restore()
         context.globalAlpha = 1
+        paintCheckboxes(context, view, panes, pane)
         paintMarks(context, view, panes, pane)
         paintChoice(context, view, panes, pane)
         for (const outline of outlines) paintOutline(context, panes, pane, outline)

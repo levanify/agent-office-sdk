@@ -1,6 +1,7 @@
 import type { KeyboardEvent } from 'react'
 import { isApple, nextMark, typesText } from '@office/draw/editor'
 import { quotedSheet, readSpot, writeBox } from '../model/address.ts'
+import { turnCheckbox } from './checkbox-here.ts'
 import { command, commands, run, runCommand, type Command, type CommandName } from './commands.ts'
 import { turnFixed } from './formula-words.ts'
 import { wholeMerges, type Ground } from './ground.ts'
@@ -109,6 +110,7 @@ function gridKeys(view: SheetView, event: Keys): void {
   if (event.key === 'F10' && event.shiftKey) { take(event, () => { openCellMenu(view) }); return }
   if (event.key === 'ArrowDown' && event.altKey) { take(event, () => { openList(view) }); return }
   if (!mod && (event.key === 'Enter' || event.key === 'Tab')) { take(event, () => { view.turn(event.key === 'Enter' ? (event.shiftKey ? 'up' : 'down') : event.shiftKey ? 'left' : 'right') }); return }
+  if (event.key === ' ' && !mod && !event.shiftKey && !event.altKey && turnCheckbox(view, choice.active)) { take(event, () => undefined); return }
   if (event.key === ' ' && (mod || event.shiftKey)) {
     take(event, () => { const box = boxOfPick(pick); if (mod && event.shiftKey) run(view, 'selectAll'); else view.send({ kind: 'choose', with: { kind: 'pick', at: mod ? { row: 1, column: box.fromColumn } : { row: box.fromRow, column: 1 }, to: mod ? { row: ground.rows, column: box.toColumn } : { row: box.toRow, column: ground.columns }, whole: mod ? 'columns' : 'rows' } }) })
     return
