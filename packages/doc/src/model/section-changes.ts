@@ -2,6 +2,7 @@ import { isRefusal, refuse } from '@office/core'
 import { child, childrenOf, element, withChildren, type Element } from '@office/ooxml'
 import type { DocReader } from './doc.ts'
 import type { Section } from './flow.ts'
+import { readBlockId, type BlockId } from './ids.ts'
 import type { Making } from './making.ts'
 import type { Step } from './steps.ts'
 import { found, instead, putting, type Invalid } from './targets.ts'
@@ -76,6 +77,16 @@ export function withEdge(properties: Element, kind: EdgeKind, pages: EdgePages, 
     ),
     rest = kept.filter((c) => !edges.includes(c))
   return withChildren(properties, [...edges, element(name, { 'w:type': pages, 'r:id': relation }), ...rest])
+}
+export function sectionNumberAt(doc: DocReader, block: BlockId): number {
+  const story = doc.storyOf(block)
+  if (story === doc.body)
+    return sectionOf(doc, readBlockId(story.pathTo(block)[0]?.attributes['k']) ?? null)?.number ?? 1
+  const shows = (section: Section): boolean =>
+    edgeKinds
+      .flatMap((kind) => childrenOf(section.properties, referenceName(kind)))
+      .some((edge) => doc.story(doc.relation(doc.main, edge.attributes['r:id'])?.target ?? '') === story)
+  return doc.sections.find(shows)?.number ?? 1
 }
 const pageLooks = { lowerRoman: 'i', upperRoman: 'I', lowerLetter: 'a', upperLetter: 'A' } as const
 export interface PageNumbering {

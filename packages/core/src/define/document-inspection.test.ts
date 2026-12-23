@@ -4,7 +4,7 @@ import { inspectedObjects } from './fields.ts'
 const item = { id: 'k_123', place: 'paragraph 1', kind: 'paragraph', text: 'Review' }
 const accepts = (extra: Readonly<Record<string, unknown>>) => inspectedObjects.safeParse([{ ...item, ...extra }])
 
-it('T13 carries paragraph settings in an object reply and refuses a value no command could set [cap:DO-03] [cap:DO-04] [cap:DO-09]', () => {
+it('T13 carries paragraph settings in an object reply, lets a later word through and refuses a value of the wrong kind [cap:DO-03] [cap:DO-04] [cap:DO-09]', () => {
   const plain = { align: 'left', indent: 0, firstLine: -18, spaceBefore: 0, spaceAfter: 8, lineSpacing: 1.25 }
   const tabs = [{ at: 90, align: 'decimal', leader: 'dot' }]
   const documentParagraph = {
@@ -14,8 +14,9 @@ it('T13 carries paragraph settings in an object reply and refuses a value no com
     later: 1,
   }
   expect(accepts({ documentParagraph }).data).toEqual([{ ...item, documentParagraph }])
+  expect(accepts({ documentParagraph: { ...plain, align: 'both' } }).success).toBe(true)
   for (const wrong of [
-    { align: 'both' },
+    { align: 7 },
     { lineSpacing: 0 },
     { lineSpacing: { least: true } },
     { tabs: [{ at: 'one inch', align: 'left' }] },
@@ -40,7 +41,7 @@ it('T13 carries section settings and counts in an object reply and refuses impos
   }
   const wordCount = { words: 3, characters: 14, withoutSpaces: 11 }
   expect(accepts({ documentSection, wordCount }).data).toEqual([{ ...item, documentSection, wordCount }])
-  for (const wrong of [{ number: 0 }, { columns: [] }, { starts: 'later' }, { pageNumbers: { look: 'one' } }])
+  for (const wrong of [{ number: 0 }, { columns: [] }, { starts: 2 }, { pageNumbers: { look: 1 } }])
     expect(accepts({ documentSection: { ...documentSection, ...wrong } }).success).toBe(false)
   expect(accepts({ wordCount: { ...wordCount, words: -1 } }).success).toBe(false)
 })

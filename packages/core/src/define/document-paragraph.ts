@@ -1,11 +1,11 @@
 import { z } from 'zod'
-import { giving } from './action.ts'
+import { giving, word } from './action.ts'
 
 const colour = z.string().regex(/^#[0-9a-fA-F]{6}$/)
 const line = giving({ width: z.number().positive(), colour, kind: z.string() }).optional()
 export const documentParagraph = giving({
   style: z.string().optional(),
-  align: z.enum(['left', 'centre', 'right', 'justified', 'distributed']),
+  align: word(['left', 'centre', 'right', 'justified', 'distributed']),
   indent: z.number(),
   indentRight: z.number().optional(),
   firstLine: z.number().describe('Beyond the indent. Negative when the first line hangs'),
@@ -19,7 +19,7 @@ export const documentParagraph = giving({
     .array(
       giving({
         at: z.number(),
-        align: z.enum(['left', 'center', 'right', 'decimal', 'bar']),
+        align: word(['left', 'center', 'right', 'decimal', 'bar']),
         leader: z.string().optional(),
       }),
     )
