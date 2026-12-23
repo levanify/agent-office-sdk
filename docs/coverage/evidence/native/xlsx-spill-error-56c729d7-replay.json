@@ -1,0 +1,14 @@
+{
+  "kind": "native",
+  "id": "XLSX-SPILL-ERROR",
+  "build": "56c729d7b128158e2e3c9c9882ef7a5be8227a6a",
+  "run": "Match the hashes of both kept workbooks, import the workbook that Excel saved, and read each place in the SDK of this build",
+  "fixture": "blocked and joins",
+  "client": "Bun 1.5.0 workbook SDK",
+  "provider": "Kept output of Excel 16.118 for Mac",
+  "scope": "Read-only replay of the kept workbooks. Excel did not save them again.",
+  "expected": "12 matched",
+  "actual": "12 matched",
+  "path": "docs/coverage/evidence/native/xlsx-spill-error-56c729d7-replay-cases.json",
+  "digest": "2c8ff502dd876cc9e5966be194b95782d599da3e08962d8c0dc0b9d6089ccfd3"
+}

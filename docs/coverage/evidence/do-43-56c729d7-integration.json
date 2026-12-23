@@ -1,0 +1,14 @@
+{
+  "id": "DO-43",
+  "kind": "integration",
+  "build": "56c729d7b128158e2e3c9c9882ef7a5be8227a6a",
+  "run": "Bun test run of equation-clients.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/equation-clients.test.ts",
+  "scope": "12 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "36 matched",
+  "actual": "36 matched",
+  "path": "docs/coverage/evidence/do-43-56c729d7-integration-results.json",
+  "digest": "7f8868099e08315fde2068020f6e4bd281ce0b61cc29da7f399b69900d5e97ac"
+}

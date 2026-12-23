@@ -1,0 +1,14 @@
+{
+  "id": "CMD-SPREADSHEET-SET-NOTE",
+  "kind": "integration",
+  "build": "56c729d7b128158e2e3c9c9882ef7a5be8227a6a",
+  "run": "Bun test run of cell-note-clients.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/cell-note-clients.test.ts",
+  "scope": "23 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "69 matched",
+  "actual": "69 matched",
+  "path": "docs/coverage/evidence/cmd-spreadsheet-set-note-56c729d7-integration-results.json",
+  "digest": "63044e60b42cba70c4a35045722a3be9b77f4edb6b6168f12b3920832fd18131"
+}

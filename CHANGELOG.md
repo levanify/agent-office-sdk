@@ -4,7 +4,7 @@
 
 ### Security
 
-- A document no longer gives out a series that its author has hidden in a funnel, treemap, sunburst or another newer chart from Office. Before, its name, labels and numbers were in the clean copy, and in what viewers and commenters receive. 0.1.0-beta.1 has this fault.
+- A document no longer gives out a series that its author has hidden in a funnel, treemap, sunburst or another newer chart from Office. Before, the clean copy of the document and what viewers and commenters get held its name, labels and numbers. 0.1.0-beta.1 has this fault in documents. Decks and sheets did not have it.
 
 ### Added
 

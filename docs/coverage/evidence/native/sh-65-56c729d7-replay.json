@@ -1,0 +1,14 @@
+{
+  "kind": "native",
+  "id": "SH-65",
+  "build": "56c729d7b128158e2e3c9c9882ef7a5be8227a6a",
+  "run": "Match the hashes of both kept workbooks, import the workbook that Excel saved, and read each place in the SDK of this build",
+  "fixture": "moved-note",
+  "client": "Bun 1.5.0 workbook SDK",
+  "provider": "Kept output of Excel 16.118 for Mac",
+  "scope": "Read-only replay of the kept workbooks. Excel did not save them again.",
+  "expected": "1 matched",
+  "actual": "1 matched",
+  "path": "docs/coverage/evidence/native/sh-65-56c729d7-replay-cases.json",
+  "digest": "56c8118e0743fe05f20065ddefca2150dfb74feaab5677b1030b9eb9b2c03dae"
+}

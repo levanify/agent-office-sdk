@@ -1,0 +1,14 @@
+{
+  "id": "SH-20",
+  "kind": "integration",
+  "build": "56c729d7b128158e2e3c9c9882ef7a5be8227a6a",
+  "run": "Bun test run of order-clients.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/order-clients.test.ts",
+  "scope": "37 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "111 matched",
+  "actual": "111 matched",
+  "path": "docs/coverage/evidence/sh-20-56c729d7-integration-results.json",
+  "digest": "db025335958e09099bb91f6cd4e7d080c4f0e73ba6dbd1a628cbe031a3cdf21f"
+}

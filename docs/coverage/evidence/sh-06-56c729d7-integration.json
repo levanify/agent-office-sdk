@@ -1,0 +1,14 @@
+{
+  "id": "SH-06",
+  "kind": "integration",
+  "build": "56c729d7b128158e2e3c9c9882ef7a5be8227a6a",
+  "run": "Bun test run of worksheet-outline-clients.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/worksheet-outline-clients.test.ts",
+  "scope": "16 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "48 matched",
+  "actual": "48 matched",
+  "path": "docs/coverage/evidence/sh-06-56c729d7-integration-results.json",
+  "digest": "c6813190bc8c38eeafc91c513ecf2e5d57c2efb40c2f3d0c88bc7473d7eaa7ba"
+}

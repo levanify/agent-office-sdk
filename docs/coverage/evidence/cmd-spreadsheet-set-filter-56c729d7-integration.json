@@ -1,0 +1,14 @@
+{
+  "id": "CMD-SPREADSHEET-SET-FILTER",
+  "kind": "integration",
+  "build": "56c729d7b128158e2e3c9c9882ef7a5be8227a6a",
+  "run": "Bun test run of order-clients.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/order-clients.test.ts",
+  "scope": "37 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "111 matched",
+  "actual": "111 matched",
+  "path": "docs/coverage/evidence/cmd-spreadsheet-set-filter-56c729d7-integration-results.json",
+  "digest": "1d0b57962f0a6746627e3225e3955a211a29a7cd084c584366d2260a472a1396"
+}

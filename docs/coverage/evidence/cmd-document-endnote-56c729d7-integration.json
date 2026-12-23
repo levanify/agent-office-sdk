@@ -1,0 +1,14 @@
+{
+  "id": "CMD-DOCUMENT-ENDNOTE",
+  "kind": "integration",
+  "build": "56c729d7b128158e2e3c9c9882ef7a5be8227a6a",
+  "run": "Bun test run of endnote-clients.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/endnote-clients.test.ts",
+  "scope": "14 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "42 matched",
+  "actual": "42 matched",
+  "path": "docs/coverage/evidence/cmd-document-endnote-56c729d7-integration-results.json",
+  "digest": "1c3e9ce0413ba04685426697c3b9d909c03c7aa5de18dd6eeb712ce8045cd59a"
+}
