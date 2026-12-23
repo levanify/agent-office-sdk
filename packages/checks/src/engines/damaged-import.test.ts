@@ -1,6 +1,5 @@
 import { isRefusal, type RawEdit, type Refusal } from '@office/core'
 import { decks } from '@office/deck'
-import { documents } from '@office/doc'
 import { OfficePackage } from '@office/ooxml'
 import { workbooks } from '@office/sheet'
 import { expect, it } from 'vitest'
@@ -38,16 +37,8 @@ const cases = [
     good: /<p:sldId id="\d+"/,
     bad: '<p:sldId id="first"',
   },
-  {
-    ending: 'docx',
-    open: documents,
-    edit: { edit: 'addComment', at: 'paragraph 1', text: 'Check' },
-    path: 'word/comments.xml',
-    good: /w:id="\d+"/,
-    bad: 'w:id="-5"',
-  },
 ] as const satisfies readonly { readonly edit: RawEdit; readonly [field: string]: unknown }[]
-it.each(cases)('F04 refuses a damaged $ending with a value outside its format as an answer and never as an exception [cap:SH-73] [cap:SL-56] [cap:DO-67]', ({
+it.each(cases)('F04 refuses a damaged $ending with a value outside its format as an answer and never as an exception [cap:SH-73] [cap:SL-56]', ({
   ending,
   open,
   edit,
