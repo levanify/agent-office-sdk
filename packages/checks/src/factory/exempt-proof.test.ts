@@ -135,11 +135,13 @@ it('M04 asks for a changed test unless the list names that too, and for entries 
 })
 
 it('M04 never takes more than the 27 claims and 200 files that the owner allowed [cap:WORK-G1]', () => {
-  const many = (length: number) =>
-    Array.from({ length }, (_, at) => ({ id: 'SH-' + String(at), reason: 'older', changedTest: true }))
+  const many = (length: number, changedTest = true) =>
+    Array.from({ length }, (_, at) => ({ id: 'SH-' + String(at), reason: 'older', changedTest }))
   const read = (change: object) => () => readExempt(JSON.stringify({ ...list, ...change }))
   expect(read({ firstFailure: many(27) })).not.toThrow()
   expect(read({ firstFailure: many(28) })).toThrow()
+  expect(read({ firstFailure: many(13, false) })).not.toThrow()
+  expect(read({ firstFailure: many(14, false) })).toThrow()
   const paths = (length: number) =>
     Array.from({ length }, (_, at) => ({ path: `packages/a/src/f${at}.ts`, digest: hash('a'), reason: 'older' }))
   expect(read({ files: paths(199) })).not.toThrow()

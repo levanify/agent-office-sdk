@@ -18,6 +18,10 @@ const list = z
     moved: z.array(z.strictObject({ path: words, digest, now: words, nowDigest: digest, reason: words })).readonly(),
   })
   .refine(({ files, moved }) => files.length + moved.length <= 200, 'At most 200 files may be exempt')
+  .refine(
+    ({ firstFailure }) => firstFailure.filter(({ changedTest }) => !changedTest).length <= 13,
+    'At most 13 claims may lack a changed test',
+  )
 export type Exempt = z.infer<typeof list>
 export const readExempt = (text: string): Exempt => list.parse(JSON.parse(text))
 
