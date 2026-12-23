@@ -36,7 +36,7 @@ it('D13 D06 changes the object that is chosen now after a panel was opened for a
       for (let i = 0; i < tabs; i++) await page.keyboard.press('Tab')
     }
     const comment = async (on: string, text: string) => {
-      await page.getByText('Comment on ' + on, { exact: true }).waitFor({ timeout: 8_000 })
+      await until(() => page.getByText(/^Comment on /).allInnerTexts(), ['Comment on ' + on], 8)
       await page.getByRole('textbox', { name: 'Write a comment', exact: true }).fill(text)
       await page.getByRole('button', { name: 'Comment', exact: true }).last().click()
     }
@@ -46,13 +46,16 @@ it('D13 D06 changes the object that is chosen now after a panel was opened for a
     await until(comments, ['Slide 1/One'], 12)
     await chooseOn('Slide 1', 2)
     await comment('Two', 'Second')
-    await until(async () => (await comments()).toSorted(), ['Slide 1/One', 'Slide 1/Two'], 12)
+    await until(comments, expect.arrayContaining(['Slide 1/One', 'Slide 1/Two']), 12)
+    expect(await comments()).toHaveLength(2)
   } finally {
     await site.close()
   }
 }, 120_000)
 it('D06 D04 changes the object on the slide that is shown now after a panel was opened on another slide [cap:SL-37] [cap:SL-27]', async () => {
-  const site = await Site.open()
+  const names = ['addSlide', 'addShape', 'setNavigation', 'setShapePath']
+  const announced = Object.fromEntries(names.map((name) => ['edit deck ' + name, '2026-12-20']))
+  const site = await Site.open({ announced: { announced, able: {} } })
   try {
     const { boss, shared } = await site.found()
     const id = idIn(await boss.do('create', { type: 'deck', title: 'Shown now', in: shared }))
