@@ -57,7 +57,9 @@ class BlockDrawing {
   #label({ name, value, row }: Named, from: number, own: Labels | undefined, dark: boolean): ReadyLabel | undefined {
     const { look, usual } = this.#look(from),
       { theme } = this.#pens.looks,
-      fill = dark ? undefined : flatFill(look, theme, usual)
+      fill = dark ? undefined : flatFill(look, theme, usual),
+      tint =
+        row === undefined ? own?.points.find((p) => p.key === (this.#plot.rows.keys[from] ?? from))?.tint : undefined
     return this.#pens.labels.ready(
       {
         series: this.#line,
@@ -71,7 +73,9 @@ class BlockDrawing {
         colour: fill !== undefined && isDark(fill.colour) ? themeShade('bg1', theme).colour : undefined,
         place: () => ({ x: 0, y: 0, across: 'start', down: 'start' }),
       },
-      own,
+      own === undefined || tint === undefined
+        ? own
+        : { ...own, words: withWords(own.words, { colour: { theme: tint } }) },
     )
   }
   #mark(row: number, region: Mark['region']): Mark {
