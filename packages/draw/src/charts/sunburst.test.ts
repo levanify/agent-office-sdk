@@ -168,6 +168,8 @@ describe('sunburst charts', () => {
     expect(run(shelf, setChartData, { data: row([3, -2]) })).toBe('invalid')
     expect(run(shelf, setAxis, { axis: 'values', least: 0 })).toBe('not_that_kind')
     expect(run(shelf, setSeries, { series: 'Sales', axis: 'second' })).toBe('kinds_cannot_mix')
-    expect(run(shelf, addSeries, { data: { name: 'More', values: [1, 2, 3, 4] } })).toBe('kinds_cannot_mix')
+    expect(run(shelf, addSeries, { data: { series: [{ name: 'More', values: [1, 2, 3, 4] }] } })).toBe(
+      'kinds_cannot_mix',
+    )
   })
 })

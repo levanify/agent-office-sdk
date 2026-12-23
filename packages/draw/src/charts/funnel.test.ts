@@ -151,7 +151,7 @@ describe('funnel charts', () => {
     expect(run(shelf, setAxis, { axis: 'values', least: 0 })).toBe('not_that_kind')
     expect(run(shelf, setSeries, { series: 'People', axis: 'second' })).toBe('kinds_cannot_mix')
     expect(run(shelf, setSeries, { series: 'People', fit: 'linear' })).toBe('invalid')
-    expect(run(shelf, addSeries, { data: { name: 'More', values: [1, 2, 3] } })).toBe('kinds_cannot_mix')
+    expect(run(shelf, addSeries, { data: { series: [{ name: 'More', values: [1, 2, 3] }] } })).toBe('kinds_cannot_mix')
     expect(run(shelf, setChartStyle, { hole: 20 })).toBe('not_that_kind')
     expect(run(shelf, setChartStyle, { gridlines: 'quiet' })).toBe('not_that_kind')
   })
