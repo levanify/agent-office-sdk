@@ -32,7 +32,7 @@ export interface Door {
 
 const longest = 120_000
 
-export function webDoor(server: string, token: () => string | undefined): Door {
+export function webDoor(server: string, token: () => string | undefined, browserSession: boolean): Door {
   const base = new URL(server, window.location.href).href.replace(/\/$/, '')
   return {
     ask: async ({ method, path, body, connection, type = 'application/json' }) => {
@@ -42,7 +42,7 @@ export function webDoor(server: string, token: () => string | undefined): Door {
         key = authenticated ? token() : undefined
       const answer = await fetch(whole, {
         method,
-        credentials: authenticated ? 'include' : 'omit',
+        credentials: authenticated && browserSession && key === undefined ? 'include' : 'omit',
         signal: AbortSignal.timeout(longest),
         headers: {
           ...(key === undefined ? {} : { authorization: `Bearer ${key}` }),
