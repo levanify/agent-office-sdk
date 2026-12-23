@@ -1,0 +1,56 @@
+[
+  {
+    "id": "CMD-SPREADSHEET-ADD-CHART",
+    "field": "inputs",
+    "prior": "beea04bffb678a3ca928cf9f25ccc00b7b264b4c8a124149b87b0b56786d41e9",
+    "current": "0bed1ea08cb49b8ee7d82a6e780aa374679633f5f831cb15eea899ecd9d6de8a"
+  },
+  {
+    "id": "CMD-SPREADSHEET-SET-SERIES",
+    "field": "inputs",
+    "prior": "63109fda9f060151d3e85622dea9b785db3a7846410256214377ec1b845cd48c",
+    "current": "52d605fd72392c60d72454e710f41bb18bb137dd1f1ba05fc2e40930eceb9c8b"
+  },
+  {
+    "id": "CMD-SPREADSHEET-SET-CHART-STYLE",
+    "field": "inputs",
+    "prior": "9a92110ecd1b3cbc4b5f826539fd3b24c65a44a0fb229893fbb3ae627a2f145c",
+    "current": "87a93a836f5041c52623518f335dfe745519db1bd2effa3d94dd35b37321baaa"
+  },
+  {
+    "id": "CMD-DOCUMENT-ADD-CHART",
+    "field": "inputs",
+    "prior": "e033fb17032d984f241904549ce65ed91e5746eb8fc2673e87ff03593f058744",
+    "current": "16f3fd0b8d86647504be95704cddbc6b97fe2ccda8c33f055165a30aaae26aa1"
+  },
+  {
+    "id": "CMD-DOCUMENT-SET-SERIES",
+    "field": "inputs",
+    "prior": "e07d0cbb219ee9c3b1b1c28471af804fe8f66bdc004ccb87e20404ce95b26b96",
+    "current": "c981613febff9b2df3856c835eff8acf1e606cdad9ebfd2e18b09f5339df9292"
+  },
+  {
+    "id": "CMD-DOCUMENT-SET-CHART-STYLE",
+    "field": "inputs",
+    "prior": "9a92110ecd1b3cbc4b5f826539fd3b24c65a44a0fb229893fbb3ae627a2f145c",
+    "current": "87a93a836f5041c52623518f335dfe745519db1bd2effa3d94dd35b37321baaa"
+  },
+  {
+    "id": "CMD-DECK-ADD-CHART",
+    "field": "inputs",
+    "prior": "c5a572cd6baca68c0c39c973f9a434bc06346f93399014c2692fd32b432eb625",
+    "current": "657679ac5ad28a82a90297fd9bbd39324d278e4db14ab34e3b16d895d5478ef3"
+  },
+  {
+    "id": "CMD-DECK-SET-SERIES",
+    "field": "inputs",
+    "prior": "e07d0cbb219ee9c3b1b1c28471af804fe8f66bdc004ccb87e20404ce95b26b96",
+    "current": "c981613febff9b2df3856c835eff8acf1e606cdad9ebfd2e18b09f5339df9292"
+  },
+  {
+    "id": "CMD-DECK-SET-CHART-STYLE",
+    "field": "inputs",
+    "prior": "9a92110ecd1b3cbc4b5f826539fd3b24c65a44a0fb229893fbb3ae627a2f145c",
+    "current": "87a93a836f5041c52623518f335dfe745519db1bd2effa3d94dd35b37321baaa"
+  }
+]
