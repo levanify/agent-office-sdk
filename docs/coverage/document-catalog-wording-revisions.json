@@ -1,0 +1,22 @@
+[
+  {
+    "id": "CMD-DOCUMENT-POPULATE",
+    "prior": "Fill {{name}}, {{total:number}}, {{due:date}} and optional {{note?}} slots, and repeat {{#items}} to {{/items}}, from values. Run again to update. Inspect @slots.",
+    "current": "Fill {{name}}, {{total:number}}, {{due:date}}, optional {{note?}} slots and {{#items}} to {{/items}} rows from values. Run again to update. Inspect @slots."
+  },
+  {
+    "id": "CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE",
+    "prior": "Cite a publication at the ends of body paragraphs. Use the same key to update its single bibliography entry and every citation. Supply the full publication details on each update. Use only key and remove: true to remove the entry and all of its citations",
+    "current": "Cite a publication at the ends of body paragraphs. The same key updates its bibliography entry and all citations, so give the full details each time. Only key and remove: true removes them all"
+  },
+  {
+    "id": "CMD-DOCUMENT-UPDATE-CONTENTS",
+    "prior": "Gives a table of contents other levels, or writes all of it anew. It follows its headings by itself, so a changed heading needs no edit here",
+    "current": "Changes the levels of a table of contents, or writes it anew. It follows its headings by itself"
+  },
+  {
+    "id": "CMD-DOCUMENT-ADD-REFERENCE",
+    "prior": "Writes a reference into the text, such as \"Figure 3\", the number of a section or a page. It follows when the target moves",
+    "current": "Writes a reference into the text, such as \"Figure 3\", or the number of a section or page. It follows its target"
+  }
+]
