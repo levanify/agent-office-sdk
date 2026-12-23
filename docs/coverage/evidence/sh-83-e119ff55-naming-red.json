@@ -1,0 +1,11 @@
+{
+  "id": "SH-83",
+  "kind": "red",
+  "build": "e119ff5588ca2268bf3189f3457e4d91e01ee52a",
+  "run": "bun run test --workers=1 packages/checks/src/beside-chat/report-after-naming.test.ts",
+  "fixture": "A made-up margin workbook whose calculated cell a person names in the editor before opening the report form",
+  "expected": "+     \"Margin\",",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n- ExpectArrayContaining {}\n+ [\n+   [\n+     \"Margin\",\n+     \"400\",\n+     \"Not checked\",\n+   ],\n+   [\n+     \"Share\",\n+     \"33%\",\n+     \"Not checked\",\n+   ],\n+   [\n+     \"Heading\",\n+     \"North region\",\n+     \"Not checked\",\n+   ],\n+   [\n+     \"Twice\",\n+     \"2400\",\n+     \"Not checked\",\n+   ],\n+ ]\n\n- Expected  - 1\n+ Received  + 22\n\n      at until (packages/checks/src/beside-chat/hands.ts:7:174)\n      at <anonymous> (packages/checks/src/beside-chat/report-after-naming.test.ts:20:11)\n\n2 | import { expect } from 'vitest'\n3 | import { z } from 'zod'\n4 | import { listIn, type Caller } from '../server/test-office.ts'\n5 | \n6 | const Any = z.record(z.string(), z.unknown())\n7 | export async function until<T>(read: () => Promise<T>, expected: unknown, seconds = 45): Promise<void> { await expect.poll(read, { timeout: seconds * 1_000, interval: 60 }).toEqual(expected) }\n                                                                                                                                                                                 ^\nerror: Matcher did not succeed in time.\n      at until (packages/checks/src/beside-chat/hands.ts:7:174)\n      at <anonymous> (packages/checks/src/beside-chat/report-after-naming.test.ts:20:11)",
+  "file": "packages/checks/src/beside-chat/report-after-naming.test.ts",
+  "title": "T12 checks a report right after a person has named its result [cap:SH-83]"
+}
