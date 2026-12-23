@@ -1,5 +1,5 @@
 import type { Draft, NotTaken, RawEdit } from '@office/core'
-import { followed, overLinkAsks, overLinkSays, plainMessage, remember, stillThere, type OverLink, type Remembered, type Spot, type Stretch } from '@office/draw/editor'
+import { followed, overLinkAsks, overLinkSays, plainMessage, remember, stillThere, type OverLink, type Remembered, type Spot, type Stretch, type TypedWords } from '@office/draw/editor'
 import { readBlockId } from '../model/ids.ts'
 import type { DocView } from './doc-view.ts'
 import { linkTouched } from './linked-words.ts'
@@ -7,7 +7,7 @@ import type { Ask } from './states/questions.ts'
 import { textIn } from './stretch-edits.ts'
 
 interface Words { readonly text: string; readonly says: string; readonly home: Remembered; readonly over: ReturnType<typeof stillThere> }
-export interface Sending { readonly over: Stretch; readonly text: string; readonly says: string; readonly edits: readonly RawEdit[] }
+export interface Sending { readonly over: Stretch; readonly text: string; readonly typed: TypedWords; readonly says: string; readonly edits: readonly RawEdit[] }
 
 class Open {
   readonly draft: Draft
@@ -43,9 +43,9 @@ export class DocDrafts {
     one.sends({ text, says: 'Type', home: one.home, over: () => undefined })
     this.#ask(one, { kind: 'notSaved', text, why: 'deleted', message: 'Somebody deleted the paragraph that you were typing in' })
   }
-  readonly send = ({ over, text, says, edits }: Sending): boolean => {
+  readonly send = ({ over, text, typed: whole, says, edits }: Sending): boolean => {
     const typed = this.#stop(), one = typed ?? this.#open(over.from), now = this.#view.writing.text(), mayGo = typed !== undefined && this.#linkMayGo
-    one.sends({ text, says, home: remember(now, over.from), over: this.#replaced(typed !== undefined, over) })
+    one.sends({ text: whole.text, says, home: remember(now, whole.over.from), over: this.#replaced(typed !== undefined, whole.over) })
     one.draft.typed(this.#after(over, text))
     return this.#sent(one, mayGo ? edits.map((e) => (e.edit === 'setText' ? { ...e, linksMayGo: true } : e)) : edits, says, this.#linkAt(over))
   }

@@ -1,6 +1,6 @@
 import { placeFrom, type RawEdit } from '@office/core'
 import type { Frame } from '@office/draw'
-import { Writer, WritingPointer, besideWords, copiedCellsIn, samePlace, tableInHtml, type Clip, type Erasing, type Point, type Spot, type Stretch, type Words, type WritingHost, type WrittenText } from '@office/draw/editor'
+import { Writer, WritingPointer, besideWords, copiedCellsIn, samePlace, tableInHtml, type Clip, type Erasing, type Point, type Spot, type Stretch, type Words, type WritingHost, type TypedWords, type WrittenText } from '@office/draw/editor'
 import type { TextStyleInput } from '../model/style-input.ts'
 import { readBlockId } from '../model/ids.ts'
 import { copiedHtml } from './copy-html.ts'
@@ -93,18 +93,18 @@ export class DocWriting implements WritingHost {
   }
   readonly waits = (): boolean => this.#view.drafts.overLink !== undefined
   readonly fitted = (): void => { this.#view.drafts.fitted() }
-  #save(over: Stretch, { edits, after }: Made, says: string, text: string): Spot | undefined {
-    if (edits.length > 0 && !this.#view.drafts.send({ over, text, says, edits })) return undefined
+  #save(over: Stretch, { edits, after }: Made, says: string, text: string, typed: TypedWords = { over, text }): Spot | undefined {
+    if (edits.length > 0 && !this.#view.drafts.send({ over, text, typed, says, edits })) return undefined
     return spotAfter(this.#view.doc, this.#view.flowOf(after.block), after)
   }
-  readonly write = (over: Stretch, text: string): Spot | undefined => {
+  readonly write = (over: Stretch, text: string, typed: TypedWords): Spot | undefined => {
     const said = text.replace(/\r\n?/g, '\n'), { doc } = this.#view, flow = this.#view.flowOf(over.from.block), next = this.#styled
     this.#next = undefined
     if (flow === undefined) return undefined
     const list = starts.get(said)
     if (list !== undefined && over.from.at === 0 && over.to.at === 0 && over.from.block === over.to.block && textIn(doc, over.from.block) === '' && this.#view.look.paragraph.list === undefined) return this.#save(over, { edits: [setList([over.from.block], { list })], after: { block: over.from.block, by: 0, at: 0 } }, 'Start a list', said)
     const made = replaced(doc, flow, over, said), { after } = made, styled: readonly RawEdit[] = next === undefined || said === '' || said.includes('\n') ? [] : [setTextStyle(after.block, next.style, { from: after.at - said.length, to: after.at })]
-    return this.#save(over, { edits: [...made.edits, ...styled], after }, said === '' ? 'Delete text' : 'Type', said)
+    return this.#save(over, { edits: [...made.edits, ...styled], after }, said === '' ? 'Delete text' : 'Type', said, { ...typed, text: typed.text.replace(/\r\n?/g, '\n') })
   }
   readonly enter = (over: Stretch): Spot | undefined => {
     const { doc, look } = this.#view, flow = this.#view.flowOf(over.from.block), { block, at } = over.from

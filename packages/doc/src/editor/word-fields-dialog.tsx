@@ -51,6 +51,7 @@ export function WordFieldsDialog({ view, close }: Open & { readonly close: () =>
     <Question
       title="Word fields"
       onLeave={close}
+      stays={waits}
       buttons={
         <>
           <Press says="Cancel" look="plain" off={waits} onPress={close} />
