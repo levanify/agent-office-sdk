@@ -6,6 +6,6 @@ In the direct SDK, `recipientCopies` takes a stored template and 1 to 500 rows, 
 
 A file holds the values of its own row only. It has no saved fragment, section template, comment, history or name of another recipient, in any package part. Two runs with the same rows give the same text.
 
-A client of the service makes a copy of the template with `create` and fills it with `populate` and `requireAll: true`, once for each row. Every copy is a file of its own with its own history, access and undo. A refused row leaves the copy as the template was. The template keeps its slots.
+A client of the service makes a copy of the template with `create` and fills it with `populate` and `requireAll: true`, once for each row. Every copy is a file of its own with its own history and undo, and only its maker can open it until it is shared. A refused row leaves the copy as the template was. The template keeps its slots.
 
 Verify two recipients with different optional fields through the direct SDK, installed client, HTTP and MCP. Compare every part of both packages, their histories and reads by an outsider. One request that makes all files, delivery to recipients, native Word display and release qualification remain separate.

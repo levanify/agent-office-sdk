@@ -219,3 +219,4 @@ export const documents = {
   open: (snapshot: Uint8Array, host: SessionHost) => factory().open(snapshot, host),
   importOffice: (bytes: Uint8Array, name: string, host: SessionHost) => factory().importOffice(bytes, name, host),
 } as const
+export { recipientCopies, type Recipient, type RecipientCopy } from './sdk/recipient-copies.ts'
