@@ -12,20 +12,27 @@ describe('the file as it was uploaded', () => {
   afterAll(async () => {
     await files.close()
   })
-  it.each([
-    { type: 'spreadsheet', ending: 'xlsx', says: `${unchanged}. ${oldResults}` },
-    { type: 'document', ending: 'docx', says: unchanged },
-    { type: 'deck', ending: 'pptx', says: unchanged },
-  ] as const)(
-    'F11 speaks of saved results only for a spreadsheet, here a $type',
-    async ({ type, ending, says }) => {
-      const { boss, acme } = files,
-        made = idIn(await boss.do('create', { type, title: 'Made', in: acme.shared })),
-        bytes = await given(boss, made),
-        copy = await importCopy(boss, made, ending, bytes, acme.shared)
-      expect((await boss.do('download', { id: copy, format: 'original' }))['notes']).toEqual([says])
-      expect(await given(boss, copy, { format: 'original' })).toEqual(bytes)
-    },
+  const answers = async (type: string, ending: string, says: string): Promise<void> => {
+    const { boss, acme } = files,
+      made = idIn(await boss.do('create', { type, title: 'Made', in: acme.shared })),
+      bytes = await given(boss, made),
+      copy = await importCopy(boss, made, ending, bytes, acme.shared)
+    expect((await boss.do('download', { id: copy, format: 'original' }))['notes']).toEqual([says])
+    expect(await given(boss, copy, { format: 'original' })).toEqual(bytes)
+  }
+  it(
+    'F11 speaks of saved results for a spreadsheet [cap:ACTION-DOWNLOAD]',
+    () => answers('spreadsheet', 'xlsx', `${unchanged}. ${oldResults}`),
+    170_000,
+  )
+  it(
+    'F11 does not speak of saved results for a document [cap:ACTION-DOWNLOAD]',
+    () => answers('document', 'docx', unchanged),
+    170_000,
+  )
+  it(
+    'F11 does not speak of saved results for a deck [cap:ACTION-DOWNLOAD]',
+    () => answers('deck', 'pptx', unchanged),
     170_000,
   )
 })
