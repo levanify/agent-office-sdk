@@ -48,7 +48,7 @@ export function binaryBook(
     binaryRecord(0x84),
   ])
 }
-export function binaryView(selected: boolean, height: number, width: number) {
+export function binaryView(selected: boolean, height: number, width: number, layout: Uint8Array) {
   return joinXls([
     binaryRecord(0x81),
     binaryRecord(0x94, long(0), long(height), long(0), long(width)),
@@ -65,7 +65,7 @@ export function binaryView(selected: boolean, height: number, width: number) {
     ),
     binaryRecord(0x8a),
     binaryRecord(0x86),
-    binaryRecord(0x1e5, long(0xffffffff), words(8, 300, 0, 0)),
+    layout,
     binaryRecord(0x91),
   ])
 }
