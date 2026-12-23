@@ -110,7 +110,8 @@ async function make(work: Work, about: About, input: Input, copy: Copy): Promise
       revision,
     }
   }
-  const gather = async () => ({ ...(await shownPaper(work, about, revision)), title })
+  const gather = async () => ({ ...(await shownPaper(work, about, revision)), title }),
+    clock = () => zonedNow(work, row.workspace_id)
   if (format === 'records') {
     if (type.name !== 'records' || place !== undefined || input.numbersOnly)
       return refuse('invalid', 'Download a whole contact base without place or numbersOnly')
@@ -157,14 +158,7 @@ async function make(work: Work, about: About, input: Input, copy: Copy): Promise
   }
   if (format === 'pdf') {
     const printed = await work.apart('pdf', role, async () => ({
-      takes: {
-        of: await gather(),
-        place,
-        role,
-        slides: input.slides,
-        made: work.world.now(),
-        now: await zonedNow(work, row.workspace_id),
-      },
+      takes: { of: await gather(), place, role, slides: input.slides, made: work.world.now(), now: await clock() },
       revision,
     }))
     return isRefusal(printed)
@@ -182,15 +176,7 @@ async function make(work: Work, about: About, input: Input, copy: Copy): Promise
       ? { format, width: input.width }
       : undefined
   const drawn = await work.apart('picture', role, async () => ({
-    takes: {
-      of: await gather(),
-      place,
-      index: 0,
-      role,
-      image,
-      slides: input.slides,
-      now: await zonedNow(work, row.workspace_id),
-    },
+    takes: { of: await gather(), place, index: 0, role, image, slides: input.slides, now: await clock() },
     revision,
   }))
   return isRefusal(drawn)

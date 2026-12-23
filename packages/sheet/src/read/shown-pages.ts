@@ -1,11 +1,11 @@
 import { Amount, refuse, type Refusal } from '@office/core'
-import { formatNumber, type FontBook, type Pages } from '@office/draw'
+import type { FontBook, Pages } from '@office/draw'
+import { printedAt } from '../calculator/printed-moment.ts'
 import { sheetPages, type PrintOptions } from '../layout/print.ts'
 import { TooMuchToDraw } from '../layout/page-breaks.ts'
 import { areaIn } from '../model/boxes.ts'
 import type { Page } from '../model/sheet-parts.ts'
 import type { WorkbookReader } from '../model/workbook.ts'
-import { serialFor } from '../values/dates.ts'
 import { notThere, spotAt } from './places.ts'
 import { seenWith } from './seen-with.ts'
 
@@ -21,13 +21,6 @@ export function pagesAt(
   } catch (problem) {
     if (problem instanceof TooMuchToDraw) return refuse('too_large', problem.message)
     throw problem
-  }
-}
-function printedAt(now: string): Pick<PrintOptions, 'date' | 'time'> {
-  const [year = 0, month = 0, day = 0, hour = 0, minute = 0] = (now.match(/\d+/g) ?? []).map(Number)
-  return {
-    date: formatNumber(serialFor(year, month, day) ?? 0, 'm/d/yyyy').text,
-    time: formatNumber((hour * 60 + minute) / 1440, 'h:mm AM/PM').text,
   }
 }
 function pagesOf(book: WorkbookReader, place: string | undefined, options: PrintOptions): Pages | Refusal {
