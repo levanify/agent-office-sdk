@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import type { BoardPlacement } from '@office/core'
-import { Press, Question } from '@office/draw/editor'
+import { ChooseFiles, Press, Question } from '@office/draw/editor'
 import { useConnection, useOffice } from '../hooks/use-office.ts'
 import { useWork } from '../hooks/use-work.ts'
 import type { Wire } from '../connection/wire.ts'
@@ -122,18 +122,17 @@ function ImportPages({ wire, close }: { readonly wire: Wire; readonly close: () 
               onChange={(e) => rename(e.currentTarget.value)}
             />
           </label>
-          <label>
-            PDF or PowerPoint file
-            <input
-              type="file"
-              accept=".pdf,.pptx"
-              disabled={work.busy}
-              onChange={(e) => {
-                choose(e.currentTarget.files?.[0])
-                page('1')
-              }}
-            />
-          </label>
+          <ChooseFiles
+            says="PDF or PowerPoint file"
+            shown="Choose a PDF or PowerPoint file"
+            accept=".pdf,.pptx"
+            off={work.busy}
+            chosen={file?.name}
+            onFiles={([picked]) => {
+              choose(picked)
+              page('1')
+            }}
+          />
           <div className="ao-board-fields">
             <label>
               Page or slide

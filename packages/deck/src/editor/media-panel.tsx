@@ -1,6 +1,6 @@
 import { NarrationPanel } from './narration-panel.tsx'
 import { useState, type ReactNode } from 'react'
-import { videoPoster, Chosen, Entry, Part, Press, usePart } from '@office/draw/editor'
+import { videoPoster, ChooseFiles, Chosen, Entry, Part, Press, usePart } from '@office/draw/editor'
 import { timelineOn } from '../model/builds.ts'
 import { mediaTrack, validClip, type Clip } from '../model/media.ts'
 import { shapesOn } from '../model/shapes.ts'
@@ -113,55 +113,39 @@ function MediaChoices({ view, slideId }: Open & { readonly slideId: string }): R
     <>
       <NarrationPanel view={view} slide={slideId} />
       <Part title="Slide audio">
-        <label className="ao-press ao-choose-file" data-look="plain">
-          Add audio
-          <input
-            type="file"
-            accept=".wav,audio/wav,audio/x-wav"
-            disabled={sending}
-            onChange={(event) => {
-              const [file] = event.currentTarget.files ?? []
-              event.currentTarget.value = ''
-              if (file !== undefined) send('audio', file)
-            }}
-          />
-        </label>
+        <ChooseFiles
+          says="Add audio"
+          accept=".wav,audio/wav,audio/x-wav"
+          off={sending}
+          onFiles={([file]) => {
+            if (file !== undefined) send('audio', file)
+          }}
+        />
         <p>PCM WAV up to 50 MB. Trimming keeps the original audio in the editable file.</p>
         {controls('audio')}
       </Part>
       <Part title="Slide video">
         <p>Choose a poster or use the first frame. Viewers see only the poster. Trimming keeps the original MP4.</p>
-        <label className="ao-press ao-choose-file" data-look="plain">
-          Choose video poster
-          <input
-            type="file"
-            accept="image/png,image/jpeg"
-            disabled={sending}
-            onChange={(event) => {
-              pickPoster(event.currentTarget.files?.[0])
-              event.currentTarget.value = ''
-            }}
-          />
-        </label>
+        <ChooseFiles
+          says="Choose video poster"
+          accept="image/png,image/jpeg"
+          off={sending}
+          onFiles={([file]) => pickPoster(file)}
+        />
         {poster === undefined ? null : (
           <>
             <p>{poster.name}</p>
             <Press says="Use first frame" onPress={() => pickPoster(undefined)} />
           </>
         )}
-        <label className="ao-press ao-choose-file" data-look="plain">
-          Add video
-          <input
-            type="file"
-            accept="video/mp4,.mp4"
-            disabled={sending}
-            onChange={(event) => {
-              const [file] = event.currentTarget.files ?? []
-              event.currentTarget.value = ''
-              if (file !== undefined) send('video', file)
-            }}
-          />
-        </label>
+        <ChooseFiles
+          says="Add video"
+          accept="video/mp4,.mp4"
+          off={sending}
+          onFiles={([file]) => {
+            if (file !== undefined) send('video', file)
+          }}
+        />
         {sending ? <p>Uploading media…</p> : null}
         {controls('video')}
       </Part>

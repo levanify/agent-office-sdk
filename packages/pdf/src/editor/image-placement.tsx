@@ -1,6 +1,6 @@
 import { PictureCrop } from './picture-crop.tsx'
 import { Amount, type FileHost } from '@office/core'
-import { useRead } from '@office/draw/editor'
+import { ChooseFiles, useRead } from '@office/draw/editor'
 import { useState, type ReactNode } from 'react'
 import { z } from 'zod'
 import { withinCrop } from '../model/image-geometry.ts'
@@ -95,18 +95,16 @@ function Form({ host, revision, page, image }: { readonly image?: Image } & Prop
     >
       {image === undefined ? (
         <>
-          <label>
-            JPEG file{' '}
-            <input
-              type="file"
-              accept="image/jpeg"
-              required
-              onChange={(event) => {
-                pick(event.currentTarget.files?.[0])
-                report(undefined)
-              }}
-            />
-          </label>
+          <ChooseFiles
+            says="JPEG file"
+            shown="Choose a JPEG file"
+            accept="image/jpeg"
+            chosen={file?.name}
+            onFiles={([picked]) => {
+              pick(picked)
+              report(undefined)
+            }}
+          />
           <label>
             Image ID <input value={id} required maxLength={64} onChange={(event) => name(event.currentTarget.value)} />
           </label>

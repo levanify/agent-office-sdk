@@ -46,7 +46,7 @@
 .ao-explained p { margin: 0; }
 .ao-explained p + button { margin-top: 8px; }
 .ao-explained p + p { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line); }
-.ao-sheet-foot { flex: none; display: flex; align-items: stretch; height: 32px; border-top: 1px solid var(--line); background: #f7f8fa; }
+.ao-sheet-foot { flex: none; display: flex; align-items: stretch; height: 32px; border-top: 1px solid var(--line); background: color-mix(in srgb, var(--desk) 60%, var(--paper)); }
 .ao-tabs { display: flex; align-items: center; min-width: 120px; flex: 0 1 auto; padding-inline-start: 6px; }
 .ao-tab-list { display: flex; align-self: stretch; margin-inline-start: 4px; overflow-x: auto; scrollbar-width: none; }
 .ao-tab { flex: none; height: 100%; padding: 0 14px; border: 0; border-inline-end: 1px solid var(--line); background: transparent; color: var(--ink-2); white-space: nowrap; }
