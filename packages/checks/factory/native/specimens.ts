@@ -3,6 +3,10 @@ import { basicDocuments } from './specimens/basic-documents.ts'
 import { cellWorkbooks } from './specimens/cell-workbooks.ts'
 import { chartWorkbooks } from './specimens/chart-workbooks.ts'
 import { dataWorkbooks } from './specimens/data-workbooks.ts'
+import { conditionWorkbooks } from './specimens/condition-workbooks.ts'
+import { functionWorkbooks } from './specimens/function-workbooks.ts'
+import { pageAndRuleWorkbooks } from './specimens/page-and-rule-workbooks.ts'
+import { featureWorkbooks } from './specimens/feature-workbooks.ts'
 import { formulaWorkbooks } from './specimens/formula-workbooks.ts'
 import { moreDecks } from './specimens/more-decks.ts'
 import { moreDocuments } from './specimens/more-documents.ts'
@@ -16,9 +20,13 @@ export const specimens: readonly Specimen[] = [
   ...basicDecks,
   ...moreDecks,
   ...cellWorkbooks,
+  ...conditionWorkbooks,
   ...formulaWorkbooks,
+  ...functionWorkbooks,
   ...structureWorkbooks,
   ...dataWorkbooks,
+  ...featureWorkbooks,
+  ...pageAndRuleWorkbooks,
   ...chartWorkbooks,
   ...traps,
 ]

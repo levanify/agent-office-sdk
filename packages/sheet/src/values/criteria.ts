@@ -17,7 +17,7 @@ export function criterion(wanted: Scalar, date1904 = false): Judge {
   if (typeof wanted !== 'string') { const n = wanted ?? 0; return judge((v) => typeof v === 'number' ? leftover(v, n, v - n) === 0 : typeof v === 'string' && numberIn(v, { date1904 }) === n, { numbers: { around: n }, texts: { reading: n } }) }
   const said = orderIn(wanted), order = said ?? '=', text = said === undefined ? wanted : wanted.slice(said.length), by = orders[order], turned = order === '<>', numbers = order === '<' || order === '<=' ? 'lower' : order === '>' || order === '>=' ? 'higher' : undefined
   const n = text.trim() === '' ? undefined : numberIn(text, { date1904 })
-  if (n !== undefined) return judge((v) => typeof v === 'number' ? by(v - n) : turned ? !(typeof v === 'string' && numberIn(v, { date1904 }) === n) : order === '=' && typeof v === 'string' && numberIn(v, { date1904 }) === n, { numbers: numbers ?? { around: n }, texts: numbers === undefined ? { reading: n } : 'none', turned })
+  if (n !== undefined) return judge((v) => typeof v === 'number' ? by(v - n) : turned || order === '=' && typeof v === 'string' && numberIn(v, { date1904 }) === n, { numbers: numbers ?? { around: n }, texts: order === '=' ? { reading: n } : 'none', turned })
   if (text === '') return judge(order === '=' ? said === undefined ? (v) => v === null || v === '' : (v) => v === null : turned ? (v) => v !== null : () => false, { texts: said === undefined ? { words: '' } : 'none', turned })
   const lower = text.toLowerCase()
   if (lower === 'true' || lower === 'false') { const truth = lower === 'true'; return judge((v) => typeof v === 'boolean' ? by(Number(v) - Number(truth)) : turned, { turned }) }
