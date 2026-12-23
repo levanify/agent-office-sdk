@@ -120,13 +120,6 @@ export {
   type SplitFields,
 } from './define/sheet-requests.ts'
 export {
-  cell,
-  type CellReply,
-  type PdfReply,
-  type PdfLayerReply,
-  type FrameReply,
-  type TableFieldReply,
-  type RecordReply,
   fileKinds,
   artifactKinds,
   type ArtifactKind,
@@ -134,6 +127,15 @@ export {
   fileKindForName,
   type FileKind,
   kinds,
+} from './define/file-formats.ts'
+export {
+  cell,
+  type CellReply,
+  type PdfReply,
+  type PdfLayerReply,
+  type FrameReply,
+  type TableFieldReply,
+  type RecordReply,
   stateWords,
 } from './define/fields.ts'
 

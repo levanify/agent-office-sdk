@@ -2,7 +2,8 @@ import { delimitedInput } from '../define/delimited.ts'
 import { boardPages } from '../define/board-pages.ts'
 import { z } from 'zod'
 import { forms, giving, taking, word, writes } from '../define/action.ts'
-import { answer, basis, callId, id, kinds, taken, type, version } from '../define/fields.ts'
+import { answer, basis, callId, id, taken, type, version } from '../define/fields.ts'
+import { kinds } from '../define/file-formats.ts'
 
 export const create = writes({
   role: 'editor',
