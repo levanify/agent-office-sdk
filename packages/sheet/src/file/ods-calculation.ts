@@ -3,7 +3,7 @@ import { Calculation } from '../model/workbook.ts'
 import { badOds } from './ods-package.ts'
 
 const plain = { loops: false, loopCount: 100, loopChange: 0.001, precisionAsShown: false } as const
-export function odsCalculation(now: Calculation): readonly Element[] {
+export function odsCalculation(now: Calculation, hasPatterns: boolean): readonly Element[] {
   const same = now.loopCount === plain.loopCount && now.loopChange === plain.loopChange,
     loops =
       now.loops || !same
@@ -15,11 +15,14 @@ export function odsCalculation(now: Calculation): readonly Element[] {
             }),
           ]
         : []
-  if (loops.length === 0 && !now.precisionAsShown) return []
+  if (loops.length === 0 && !now.precisionAsShown && !hasPatterns) return []
   return [
     element(
       'table:calculation-settings',
-      { 'table:precision-as-shown': now.precisionAsShown ? 'true' : undefined },
+      {
+        'table:precision-as-shown': now.precisionAsShown ? 'true' : undefined,
+        'table:use-wildcards': hasPatterns ? 'true' : undefined,
+      },
       loops,
     ),
   ]

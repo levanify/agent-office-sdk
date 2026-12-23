@@ -11,7 +11,8 @@ import { dateIn } from './csv-values.ts'
 import { emptyWorkbook } from './empty-workbook.ts'
 import { readOdsCalculation } from './ods-calculation.ts'
 import { fromOpenFormula, readOdsNames } from './ods-formulas.ts'
-import { badOds, odsBody } from './ods-package.ts'
+import { badOds, odsDocument } from './ods-package.ts'
+import { ReadFormats } from './read-ods-formats.ts'
 
 function count(value: string | undefined, limit: number): number {
   const amount = Number(value ?? 1)
@@ -40,6 +41,38 @@ function paragraphs(parts: readonly Element[]): string {
   }
   return pieces.join('')
 }
+function matrixOf(cell: Element): 'one' | 'many' | undefined {
+  const across = cell.attributes['table:number-matrix-columns-spanned'],
+    down = cell.attributes['table:number-matrix-rows-spanned']
+  if (across === undefined && down === undefined) return undefined
+  return (across ?? '1') === '1' && (down ?? '1') === '1' ? 'one' : 'many'
+}
+function timeIn(text: string): number {
+  const [found, minus, days, hours, minutes, seconds] =
+    /^(-)?P(?:(\d{1,7})D)?(?:T(?:(\d{1,8})H)?(?:(\d{1,9})M)?(?:(\d{1,11}(?:[.,]\d+)?)S)?)?$/.exec(text) ?? []
+  if (found === undefined || [days, hours, minutes, seconds].every((part) => part === undefined))
+    badOds('Invalid time of day')
+  const total =
+    Number(days ?? 0) * 86_400 +
+    Number(hours ?? 0) * 3600 +
+    Number(minutes ?? 0) * 60 +
+    Number((seconds ?? '0').replace(',', '.'))
+  return ((minus === undefined ? 1 : -1) * total) / 86_400
+}
+function columnStyles(table: Element): (column: number) => string | undefined {
+  const runs: { readonly to: number; readonly style: string | undefined }[] = []
+  let to = 0
+  const walk = (parent: Element): void => {
+    for (const entry of elementsOf(parent)) {
+      if (entry.name === 'table:table-column') {
+        to += count(entry.attributes['table:number-columns-repeated'], mostColumns)
+        if (runs.length < mostColumns) runs.push({ to, style: entry.attributes['table:default-cell-style-name'] })
+      } else if (/^table:table-(?:header-columns|columns|column-group)$/.test(entry.name)) walk(entry)
+    }
+  }
+  walk(table)
+  return (column) => runs.find((run) => column <= run.to)?.style
+}
 function scalar(item: Element): { readonly value: Scalar; readonly format?: string } {
   const a = item.attributes,
     type = a['office:value-type']
@@ -56,6 +89,7 @@ function scalar(item: Element): { readonly value: Scalar; readonly format?: stri
     if (!Number.isFinite(value) || !/^[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/.test(text)) badOds('Invalid number')
     return type === 'percentage' ? { value, format: '0.00%' } : { value }
   }
+  if (type === 'time') return { value: timeIn(a['office:time-value'] ?? ''), format: '[h]:mm:ss' }
   const lines = childrenOf(item, 'text:p')
   if (type === 'string' || (type === undefined && lines.length > 0)) {
     const value = a['office:string-value'] ?? paragraphs(lines)
@@ -76,7 +110,8 @@ export function readOds(
   bytes: Uint8Array,
   title: string,
 ): { readonly book: Workbook; readonly notes: readonly string[] } {
-  const body = odsBody(bytes),
+  const { body, styles: written } = odsDocument(bytes),
+    formats = new ReadFormats(written),
     tables = childrenOf(body, 'table:table'),
     book = emptyWorkbook(title)
   if (tables.length === 0 || tables.length > 256) badOds('Expected between 1 and 256 worksheets')
@@ -109,6 +144,7 @@ export function readOds(
     characters = 16_000_000
   for (const [index, table] of tables.entries()) {
     const sheet = sheets[index] ?? badOds('Missing worksheet')
+    const columnStyle = columnStyles(table)
     let row = 1
     if (childrenOf(table, 'table:named-expressions').length > 0) notes.add('Sheet-local names were omitted.')
     for (const line of rows(table)) {
@@ -117,15 +153,23 @@ export function readOds(
       for (const cell of elementsOf(line)) {
         if (cell.name !== 'table:table-cell' && cell.name !== 'table:covered-table-cell') continue
         const width = count(cell.attributes['table:number-columns-repeated'], mostColumns - column + 1)
-        const { value, format } = scalar(cell),
-          expression = cell.attributes['table:formula']
+        const { value, format: usual } = scalar(cell),
+          style =
+            cell.attributes['table:style-name'] ??
+            line.attributes['table:default-cell-style-name'] ??
+            columnStyle(column),
+          format = formats.codeOf(style) ?? usual,
+          expression = cell.attributes['table:formula'],
+          spans = matrixOf(cell)
         if (value !== null || expression !== undefined) {
           const area = height * width
           left -= area
           characters -= area * ((expression?.length ?? 0) + (typeof value === 'string' ? value.length : 0))
           if (left < 0 || characters < 0) badOds('The repeated data is too large to import')
           const formula =
-            expression === undefined ? undefined : fromOpenFormula(expression, { book, sheet, row, column }, names)
+            expression === undefined || spans === 'many'
+              ? undefined
+              : fromOpenFormula(expression, { book, sheet, row, column }, names, spans === 'one')
           if (expression !== undefined && formula === undefined) {
             if (value === null) badOds('An unsupported formula has no cached value')
             notes.add('Unsupported formulas were converted to cached values and will not update.')
@@ -160,5 +204,6 @@ export function readOds(
       row += height
     }
   }
+  if (formats.missed) notes.add('Some number formats have no equal here and were left out.')
   return { book, notes: [...notes] }
 }

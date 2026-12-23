@@ -23,6 +23,7 @@ const spaces = {
   of: base + 'of:1.2',
   style: base + 'style:1.0',
   number: base + 'datastyle:1.0',
+  fo: base + 'xsl-fo-compatible:1.0',
 } as const
 const aliases: ReadonlyMap<string, string> = new Map(Object.entries(spaces).map(([prefix, uri]) => [uri, prefix]))
 export function badOds(why: string): never {
@@ -73,7 +74,11 @@ function qualified(tree: Element, inherited: ReadonlyMap<string, string>, depth 
     children: tree.children.map((c) => (typeof c === 'string' ? c : qualified(c, scope, depth + 1))),
   }
 }
-export function odsBody(bytes: Uint8Array): Element {
+interface OdsDocument {
+  readonly body: Element
+  readonly styles: readonly Element[]
+}
+export function odsDocument(bytes: Uint8Array): OdsDocument {
   const files = OfficePackage.entries(bytes)
   const read = (file: string, limit: number) => {
     const part = files.get(file)
@@ -91,12 +96,16 @@ export function odsBody(bytes: Uint8Array): Element {
     )
   if (manifest.name !== 'manifest:manifest' || !has('/', odsType) || !has('content.xml', 'text/xml'))
     badOds('Invalid spreadsheet manifest')
-  if (files.has('styles.xml')) xml('styles.xml', 8_000_000)
+  const shared = files.has('styles.xml') ? xml('styles.xml', 8_000_000) : undefined
   const document = xml('content.xml', 24_000_000)
   const body = at(document, 'office:body', 'office:spreadsheet')
   if (document.name !== 'office:document-content' || body === undefined || elementsOf(body).length === 0)
     badOds('Missing spreadsheet body')
-  return body
+  const styles = [shared, document].flatMap((tree) => [
+    ...childrenOf(tree, 'office:styles'),
+    ...childrenOf(tree, 'office:automatic-styles'),
+  ])
+  return { body, styles }
 }
 export function odsPackage(tables: readonly Element[], styles: readonly Element[]): Uint8Array | undefined {
   const namespaces = Object.fromEntries(Object.entries(spaces).map(([prefix, uri]) => ['xmlns:' + prefix, uri]))

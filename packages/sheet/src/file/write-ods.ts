@@ -4,34 +4,15 @@ import { element, type Element, type Node } from '@office/ooxml'
 import { shownValue, type Scalar } from '../model/cell.ts'
 import { pivotsOn } from '../model/pivot-status.ts'
 import { unusableName } from '../model/sheet-name.ts'
-import type { WorkbookReader } from '../model/workbook.ts'
+import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { dateIn } from './csv-values.ts'
 import { odsCalculation } from './ods-calculation.ts'
 import { openFormula, writeOdsNames } from './ods-formulas.ts'
 import { odsPackage, odsType } from './ods-package.ts'
 import type { Left } from './office-file.ts'
+import { OdsFormats } from './write-ods-formats.ts'
 import { shownText, whatLeaves, type Copy } from './what-leaves.ts'
 
-function dateStyles(time: boolean): readonly Element[] {
-  const name = time ? 'Timestamp' : 'Date'
-  const field = (kind: string) => element('number:' + kind, { 'number:style': 'long' })
-  const literal = (text: string) => element('number:text', {}, [text])
-  return [
-    element('number:date-style', { 'style:name': name }, [
-      field('year'),
-      literal('-'),
-      field('month'),
-      literal('-'),
-      field('day'),
-      ...(time ? [literal(' '), field('hours'), literal(':'), field('minutes'), literal(':'), field('seconds')] : []),
-    ]),
-    element('style:style', {
-      'style:name': 'Cell' + name,
-      'style:family': 'table-cell',
-      'style:data-style-name': name,
-    }),
-  ]
-}
 function paragraph(text: string): Element {
   const parts: Node[] = []
   for (const word of text.match(/ +|\t|[^ \t]+/g) ?? []) {
@@ -41,14 +22,40 @@ function paragraph(text: string): Element {
   }
   return element('text:p', {}, parts)
 }
+function spillingOn(sheet: SheetReader): ReadonlySet<string> {
+  const from = new Set<string>()
+  for (const [, cells] of sheet.filledRows)
+    for (const [, { spilledFrom }] of cells) {
+      if (spilledFrom === undefined) continue
+      from.add(`${sheet.rows.positionOf(spilledFrom.row)} ${sheet.columns.positionOf(spilledFrom.column)}`)
+    }
+  return from
+}
+interface OpenFormula {
+  readonly text: string
+  readonly matrix: boolean
+}
+interface Looks {
+  readonly formats: NumberFormats
+  readonly styles: OdsFormats
+}
 function written(
   value: Scalar,
-  formula: string | undefined,
+  formula: OpenFormula | undefined,
   format: string,
-  formats: NumberFormats,
+  { formats, styles }: Looks,
   note: (message: string) => void,
 ): Element {
-  const attributes = { 'table:formula': formula }
+  const style = value === null ? undefined : styles.nameOf(format),
+    spans = formula?.matrix === true ? 1 : undefined,
+    attributes = {
+      'table:formula': formula?.text,
+      'table:number-matrix-columns-spanned': spans,
+      'table:number-matrix-rows-spanned': spans,
+      'table:style-name': style,
+    }
+  if (value !== null && style === undefined && !/^general$/i.test(format))
+    note('Some number formats have no equal in ODS and were left out.')
   if (typeof value === 'number') {
     if (
       formats.isDate(format) &&
@@ -58,22 +65,24 @@ function written(
         true
     ) {
       const whole = Number.isInteger(value)
-      const text = formats.show(value, whole ? 'yyyy-mm-dd' : 'yyyy-mm-dd hh:mm:ss').text
+      const text = formats.show(value, whole ? 'yyyy-mm-dd' : 'yyyy-mm-dd hh:mm:ss').text,
+        usual = whole ? 'yyyy-mm-dd' : 'yyyy-mm-dd hh:mm:ss'
       if (dateIn(text) !== undefined)
         return element(
           'table:table-cell',
           {
             ...attributes,
-            'table:style-name': whole ? 'CellDate' : 'CellTimestamp',
+            'table:style-name': style ?? styles.nameOf(usual),
             'office:value-type': 'date',
             'office:date-value': text.replace(' ', 'T'),
           },
-          [paragraph(text)],
+          [paragraph(style === undefined ? text : formats.show(value, format).text)],
         )
       note('Dates outside the supported calendar were saved as serial numbers.')
     }
+    const seen = style === undefined ? undefined : formats.show(value, format)
     return element('table:table-cell', { ...attributes, 'office:value-type': 'float', 'office:value': value }, [
-      paragraph(String(value)),
+      paragraph(seen === undefined || seen.impossible ? String(value) : seen.text),
     ])
   }
   if (typeof value === 'boolean')
@@ -92,6 +101,7 @@ function written(
 }
 const blankCells = (count: number) =>
   element('table:table-cell', { 'table:number-columns-repeated': count === 1 ? undefined : count })
+const matching = /\b(?:COUNTIFS?|SUMIFS?|AVERAGEIFS?|MAXIFS|MINIFS|MATCH|XMATCH|[HV]?LOOKUP|XLOOKUP|SEARCH|D[A-Z]+)\(/
 const byPosition = (a: readonly [number, unknown], b: readonly [number, unknown]) => a[0] - b[0]
 export function leaveAsOds(book: WorkbookReader, copy: Copy): Left | Refusal {
   const first = book.sheets[0]
@@ -123,14 +133,16 @@ export function leaveAsOds(book: WorkbookReader, copy: Copy): Left | Refusal {
   const names = new Set<string>()
   const defined =
     copy === 'numbers' ? undefined : writeOdsNames({ book, sheet: first }, note, (name) => names.add(name))
-  const formats = new NumberFormats({ date1904: book.calculation.date1904 })
-  const tables: Element[] = [...odsCalculation(book.calculation)]
+  const looks = { formats: new NumberFormats({ date1904: book.calculation.date1904 }), styles: new OdsFormats() }
+  let hasPatterns = false
+  const tables: Element[] = []
   let remaining = 200_000,
     characters = 16_000_000
   for (const sheet of book.sheets) {
     const rows: Element[] = []
     let previous = 0,
       wide = 1
+    const spilling = spillingOn(sheet)
     const data = [...sheet.filledRows]
       .flatMap(([key, cells]) => {
         const row = sheet.rows.positionOf(key)
@@ -151,17 +163,29 @@ export function leaveAsOds(book: WorkbookReader, copy: Copy): Left | Refusal {
           value = shownValue(cell)
         if (value === null && cell.formula === undefined) continue
         const formula =
-          cell.formula === undefined ? undefined : openFormula(cell.formula, { book, sheet, row, column }, names)
+          cell.formula === undefined || spilling.has(`${row} ${column}`)
+            ? undefined
+            : openFormula(cell.formula, { book, sheet, row, column }, names)
         if (cell.formula !== undefined && formula === undefined) {
           if (value === null) return refuse('unconfirmed', 'Calculate unsupported formulas before exporting ODS')
           note('Unsupported formulas were converted to cached values and will not update.')
         }
+        hasPatterns ||= formula !== undefined && matching.test(formula)
         remaining--
         characters -= (formula?.length ?? 0) + (typeof value === 'string' ? value.length : 0)
         if (remaining < 0 || characters < 0)
           return refuse('too_large', 'This workbook exceeds the ODS conversion limit')
         if (column > last + 1) cells.push(blankCells(column - last - 1))
-        cells.push(written(value, formula, book.style(cell.style).numberFormat, formats, note))
+        const matrix = cell.formula?.kind === 'dynamic'
+        cells.push(
+          written(
+            value,
+            formula === undefined ? undefined : { text: formula, matrix },
+            book.style(cell.style).numberFormat,
+            looks,
+            note,
+          ),
+        )
         last = column
       }
       if (cells.length === 0) continue
@@ -180,7 +204,7 @@ export function leaveAsOds(book: WorkbookReader, copy: Copy): Left | Refusal {
     )
   }
   if (defined !== undefined) tables.push(defined)
-  const bytes = odsPackage(tables, [...dateStyles(false), ...dateStyles(true)])
+  const bytes = odsPackage([...odsCalculation(book.calculation, hasPatterns), ...tables], looks.styles.styles)
   if (bytes === undefined) return refuse('too_large', 'This workbook exceeds the ODS content size limit')
   return { bytes, notes: [...notes], type: odsType, ending: 'ods', notCurrent: [] }
 }
