@@ -1,5 +1,7 @@
 # Run it yourself
 
+**Beta.** Spreadsheets, documents and slide decks work and are tested here, but not every feature has been compared with Microsoft Office. Keep the original of every file that matters. [What version 1 has](../release-1.md) lists the rest.
+
 There are two ways. To work on the code, start it from this repository. For everything else, use the container. Both keep all files on your own computer or server.
 
 ## From this repository

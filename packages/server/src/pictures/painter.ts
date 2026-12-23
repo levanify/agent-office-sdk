@@ -71,11 +71,9 @@ export async function picturePainter(fontFolder: URL): Promise<PicturePainter> {
       )
     },
     forChat: async (pages) => (await chat?.pageForChat(pages, fonts)) ?? noPictures(),
-    pdf: async (pages, title) => {
+    pdf: async (pages, title, made = new Date()) => {
       if (pages.count === 0) return refuse('invalid', 'There is nothing to print here')
-      return drawing === undefined && hasPictures(pages)
-        ? noPictures()
-        : pagesToPdf(pages, fonts, { title, made: new Date() })
+      return drawing === undefined && hasPictures(pages) ? noPictures() : pagesToPdf(pages, fonts, { title, made })
     },
   }
 }

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixed
+
+- The first start of a new local installation no longer fails with "the database system is starting up". The local database counts as ready only when it answers over the network, and the server waits up to 30 seconds for a database that is still starting. After this update, the next local start makes the database container anew once. Its data stay.
+
 ### Added
 
 - Expanded editing, inspection, SDK, HTTP and MCP coverage across the six workstreams. The [verification ledger](docs/coverage/verification.md) records which parts still need evidence.

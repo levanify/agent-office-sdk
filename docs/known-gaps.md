@@ -92,6 +92,37 @@ The ledger in the browser test made the same mistake as the editor. It has to fo
 | --- | --- | --- |
 | K33 | Two files were moved together. The person who presses undo can no longer see one of them | Nothing moves, and the message is the same as for something that does not exist. The experiment moved only one of them back. A hidden file still goes along when its folder is brought back from the bin |
 
+## What real Office has opened and compared
+
+Version 1 is a beta. We opened files that our own code wrote in Word, Excel and PowerPoint for Mac 16.118 on macOS 26. "Matches" means that the values we wrote down beforehand were the same in the app, in its saved copy or in its PDF. It does not cover anything else in the file, other versions of Office, or Office for Windows. The first two rows were compared on commit `6db73bc62`, with 274 comparisons in Word and 62 in PowerPoint. The decks with embedded files were opened on `99e134242`.
+
+| App | Files | Result |
+| --- | --- | --- |
+| Word | 28 documents: text and styles, tables, numbering, page numbers, contents and index, headers, sections, suggestions, captions, forms, code samples, and one report as a full copy, a clean copy, a recipient copy, a copy with a password, DOC, ODT and RTF | All 28 match, without a repair |
+| PowerPoint | 5 decks: shapes, slides, styled text, aligned and grouped objects, a table | All 5 match, without a repair |
+| PowerPoint | 13 decks with 106 different edits | Opened without a repair. The counts of slides, shapes, pictures, tables, charts, media, notes, comments and links are the same in PowerPoint's copy. How the slides look, and the texts and numbers in them, were not compared |
+| PowerPoint | 7 decks with embedded Excel, Word and PowerPoint files | Opened without a repair, and each embedded file came back unchanged. A double click on an embedded file was not checked |
+| Excel | 1 ODS workbook with dates, times, number formats, errors, and formulas with IFS, XLOOKUP and a wildcard | Opened without a repair. Values and formats right, seen by Claude in Excel for Mac 16.118. After a change to one cell, the two formulas that read it were right |
+
+### Not compared again on the final version
+
+These 33 workbooks were left out of the last round in Excel, because the beta compares only formulas, saving and opening files, charts, pivots and passwords. Most of them matched in earlier rounds on older code, which proves nothing about the final version:
+
+- cells, number formats, styles, merged cells, hidden and grouped rows
+- tables, sorting, filters by list, date and colour, copying, filling and special pastes
+- conditional formats, colour scales, data bars, icons, small charts in cells, input rules
+- blank, zero and empty text in conditions, and text that reads as a number
+- sensitivity tables, goal seek and scenarios
+- notes, comments, links, shapes and printing
+
+### Limits that we know
+
+- A deck with 2 or 6 slides on each handout page, made before this version, prints 4 on a page until the number is set again.
+- A copy made without a page layout shows `?` for the page numbers of references. The notes of the copy say so.
+- A formula that reads another workbook becomes its last value when the file has no link to that workbook. The notes name the cells.
+- An ODS copy keeps no column widths and no merged cells. A long number or date can show as `#####` until the column is made wider.
+- Our structure check covers DOCX, XLSX and PPTX. DOC, XLS, XLSB, ODT, ODS and RTF have no such check before a download.
+
 ## Built in another way
 
 The danger of these five is closed, but not in the way that the example expects.
@@ -117,3 +148,31 @@ Excel for Mac 16.118 loses digits in these calculations. We keep the mathematica
 | A fractional power of a negative number in a power series | `SERIESSUM(-4,0.5,2,2)` | 0 | #NUM! |
 
 Two characters depend on the computer: `CODE("€")` is 219 and `CHAR(128)` is Ä in Excel for Mac. Ours are 128 and €, the character set of Windows. Excel for Windows was not checked.
+
+## Word files after one small edit
+
+On 23 December 2026, `packages/checks/run/document-losses.mjs` tried 813 Word files: 812 public samples and one of ours. It made one edit at a time (new words, bold, a comment or a new paragraph), saved, opened the result again and took the edit back. It compared every part of the file that the edit had no reason to change.
+
+- **Result:** 788 files were opened and compared, with 3,414 saves and 2,626 edits taken back. One real loss was found and repaired: a change to one comment dropped the likes and exact times of all other Word comments.
+- **Refused with a reason, 23 files:** 13 are broken archives, 5 are locked with a password, and 5 are malformed or not Word files. In 11 of the opened files, Word protection stopped the edits.
+- **Differences that remain, 55 files:** each kind was looked at and is in one of the two lists below.
+- **Not compared, 2 files:** one is a Word 97 file under another name. The other, `bug65649.docx`, went past the 2 GB limit of this check.
+- **Very long documents:** `bug65649.docx` is 475 KB but holds 12.6 MB of text XML. A server with its normal limits (2,048 MB and 60 seconds for one file) opened it in 9 seconds, then changed it and made Word copies. Its file worker used up to 1,240 MB. The server itself grew from about 190 to 600 MB when the file was changed. Another person kept editing a small document, and the slowest of those edits took 1.7 seconds. A file that needs more than the limit is refused with a reason.
+
+These changes happen on purpose and do not count as a loss:
+
+- The page numbers in a table of contents are worked out again after an edit, and also after it is taken back. Headings may keep a hidden bookmark that a contents line needs.
+- Pictures, headers and footers that nothing in the document uses are left out when it is saved after an edit.
+- New words in place of the whole text of a link, a field or a word with its pronunciation replace that object too.
+- A new paragraph at the end takes the place of an empty last paragraph.
+- Two comments with the same number get different numbers, and a reply gets its own marks in the text.
+- A file in the strict form of the standard is saved in the usual form. An empty list of glossary entries is left out.
+
+What stays open:
+
+- Typing in a file that has Track Changes switched on is saved without marks. The editor, the answers for agents and a changed Word download all say so, and the setting stays in the file. "Suggest a change" makes a marked change.
+- Eight samples from a test version of Word 2013 use an old name for the records of replies. Their replies appear as separate comments, and a change to any comment saves them that way. Released versions of Word do not use this name.
+
+## Known limits
+
+- A DATE or TIME field in a document prints the date that was saved last, not the date of today, and no note says so. Update the fields to change it.

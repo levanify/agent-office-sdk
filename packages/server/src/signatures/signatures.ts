@@ -1,4 +1,4 @@
-import { createHash, timingSafeEqual, verify, X509Certificate } from 'node:crypto'
+import { createHash, timingSafeEqual, X509Certificate } from 'node:crypto'
 import {
   attribute,
   BrokenXml,
@@ -12,6 +12,7 @@ import {
   type Element,
 } from '@office/ooxml'
 import { canonicalText, chosenRelations, named, placedIn, within, type Placed } from './canonical-parts.ts'
+import { isGenuine } from './genuine.ts'
 
 type State = 'matches' | 'part' | 'changed' | 'wrong' | 'unknown'
 interface Checked {
@@ -177,10 +178,10 @@ function checkOne(pack: OfficePackage, path: string): Checked {
     signed: Placed[] = [],
     hashes = new Set([method]),
     covers = new Coverage(pack)
-  const isGenuine = verify(
+  const isOwn = isGenuine(
     method,
     bytesOfText(canonicalText(info)),
-    { key: certificate.publicKey, dsaEncoding: 'ieee-p1363' },
+    certificate.publicKey,
     bytesIn(only(root, 'SignatureValue')),
   )
   let isRight = true
@@ -207,7 +208,7 @@ function checkOne(pack: OfficePackage, path: string): Checked {
     isRight &&= digest?.isRight === true
   }
   return {
-    state: !isGenuine ? 'wrong' : !isRight ? 'changed' : covers.isWhole ? 'matches' : 'part',
+    state: !isOwn ? 'wrong' : !isRight ? 'changed' : covers.isWhole ? 'matches' : 'part',
     signer,
     on: timeIn(signed),
     isOutdated: hashes.has('sha1'),

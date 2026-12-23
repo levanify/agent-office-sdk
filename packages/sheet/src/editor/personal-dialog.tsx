@@ -81,6 +81,7 @@ export function PersonalDialog({ view }: Open): ReactNode {
           <Press says="Cancel" look="plain" onPress={close} />
           <Press
             says="Apply once"
+            look="plain"
             off={off}
             onPress={() => {
               apply(false)
@@ -120,6 +121,7 @@ export function PersonalDialog({ view }: Open): ReactNode {
       </div>
       <Press
         says="Add another condition"
+        look="plain"
         off={off || more.length >= 63}
         onPress={() => {
           setMore(current.columns)

@@ -4,17 +4,21 @@ import type { ShapeStart } from './new-shape.ts'
 import { stretchedPicture } from './picture.ts'
 import { withPosition, type ShapePosition } from './position.ts'
 
-export function objectPreview(path: string, position: ShapePosition, side?: number): Element {
+export function objectPreview(
+  path: string,
+  position: ShapePosition,
+  card?: { readonly width: number; readonly height: number },
+): Element {
   const { width, height } = position,
-    shown = Math.min(side ?? 0, width, height),
-    across = (1 - shown / width) / 2,
-    down = (1 - shown / height) / 2,
+    scale = card === undefined ? 1 : Math.min(1, width / card.width, height / card.height),
+    across = card === undefined ? 0 : (1 - (card.width * scale) / width) / 2,
+    down = card === undefined ? 0 : (1 - (card.height * scale) / height) / 2,
     share = (part: number) => (part > 0 ? Math.round(part * 100_000) : undefined)
   const blank = { l: share(across), t: share(down), r: share(across), b: share(down) },
     fill = stretchedPicture('p:blipFill', path)
   return element('p:pic', {}, [
     element('p:nvPicPr', {}, [element('p:cNvPr', { id: 0, name: '' }), element('p:cNvPicPr'), element('p:nvPr')]),
-    side === undefined
+    card === undefined
       ? fill
       : {
           ...fill,

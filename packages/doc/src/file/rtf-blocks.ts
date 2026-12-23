@@ -1,6 +1,8 @@
 import type { Formatting } from '../model/formatting.ts'
 import type { ListLabel } from '../model/numbering.ts'
 import type { RunFormat } from '../model/run-format.ts'
+import { pngOfGif } from '../word97/writing/gif-picture.ts'
+import { otherScripts, usesOtherFont } from './script-fonts.ts'
 import { RtfLists } from './rtf-lists.ts'
 import { rtfLine, rtfParagraph, rtfRun } from './rtf-looks.ts'
 import { hexByte, rtfText, twip, type RtfTables } from './rtf-text.ts'
@@ -73,9 +75,11 @@ export class RtfBlocks {
     return { place: this.lists.place(label), text: `{\\listtext\\pard\\plain${run} ${rtfText(label.text)}${after}}` }
   }
   #piece(piece: StoryPiece): string {
-    const { tables } = this.#host
+    const { tables, note } = this.#host
     switch (piece.kind) {
       case 'text':
+        if (piece.style !== undefined) note('Names of character styles were left out. Their look stays.')
+        if (usesOtherFont(piece)) note(otherScripts)
         return this.#linked(piece.link, `{${rtfRun(piece.look, tables)} ${rtfText(piece.text)}}`)
       case 'page':
       case 'pages': {
@@ -102,14 +106,16 @@ export class RtfBlocks {
   }
   #picture({ type, bytes, width, height, description }: StoryPicture): string {
     const { note, room } = this.#host,
-      kind = kinds.get(type)
-    if (kind === undefined) {
-      note('GIF pictures were left out, since RTF has no form for them.')
+      stored = type === 'image/gif' ? pngOfGif(bytes) : bytes,
+      kind = kinds.get(type) ?? 'pngblip'
+    if (stored === undefined) {
+      note('GIF pictures that could not be read were left out, since RTF has no form for them.')
       return ''
     }
-    if (!room(bytes.length * 2)) return ''
+    if (type === 'image/gif') note('GIF pictures were stored as still PNG pictures.')
+    if (!room(stored.length * 2)) return ''
     let hex = ''
-    for (const byte of bytes) hex += hexByte(byte)
+    for (const byte of stored) hex += hexByte(byte)
     const words = `{\\*\\picprop{\\sp{\\sn wzDescription}{\\sv ${rtfText(description)}}}}`,
       dots = (points: number): number => Math.max(1, Math.round((points * 96) / 72))
     return `{\\pict${description === '' ? '' : words}\\${kind}\\picw${dots(width)}\\pich${dots(height)}\\picwgoal${twip(width)}\\pichgoal${twip(height)}\n${hex}}`

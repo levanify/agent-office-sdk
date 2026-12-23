@@ -110,7 +110,7 @@ export const spreadsheets = (fonts: FontBook): Served<'spreadsheet'> =>
       }
     },
     searchEntries,
-    pages: (book, place, title) => pagesAt(book, place, fonts, title),
+    pages: (book, place, title, _slides, now) => pagesAt(book, place, fonts, title, now),
     seen: (book, place) => seenSheet(book, place, fonts, whyNotTyped(book)),
     placeOf: placeAt,
     shownAt,
