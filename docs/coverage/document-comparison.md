@@ -28,3 +28,11 @@ are outside the comparison.
 An agent or person cannot reach this through fetch yet. That needs a
 second file and a category in the shared fetch contract, with access
 checked on both files, and a two-page view in the app.
+
+## Checked on a371a8d1318a660f71250c9a5c6eee16ee07df5a
+
+Three cases failed on a missing entry before the implementation and pass
+now, with types, lint and formatting. The Word suite passed, except for
+the older case that finds no editor control for the drawing command. A
+single local run compared two documents of 2,000 paragraphs, 400 of them
+changed, in 108 ms. That is an observation, not a performance check.

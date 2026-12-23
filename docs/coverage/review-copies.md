@@ -18,3 +18,7 @@ review of a copy does not warn that another waiting copy changes the
 same place until one of them is merged. Showing all waiting copies side
 by side needs a new field in the shared draft reply and a review page
 for it. Copies that were really edited in native Word are unchecked.
+
+Checked on 7180f07e1695f7cb870dcaf531ab6bcc1197db49.
+The case returns one copy over HTTP and one over MCP, and tries both
+choices.
