@@ -48,7 +48,7 @@ export async function startExampleChat({ responses, office, key, port, folder, p
   }
   const answer = async (request: IncomingMessage, response: ServerResponse): Promise<void> => {
     const { pathname } = new URL(request.url ?? '/', 'http://localhost'), own = request.method === 'POST' && (request.headers.origin === undefined || new URL(request.headers.origin).host === request.headers.host)
-    if (responses !== undefined && (request.headers.host !== `localhost:${request.socket.localPort}` || (request.method === 'POST' && request.headers.origin !== `http://${request.headers.host}`))) { response.writeHead(403).end(); return }
+    if (request.headers.host !== `localhost:${request.socket.localPort}` || (responses !== undefined && request.method === 'POST' && request.headers.origin !== `http://${request.headers.host}`)) { response.writeHead(403).end(); return }
     if (own && pathname === '/office-token') response.writeHead(200, { 'content-type': 'text/plain', 'cache-control': 'no-store' }).end(await people.tokenFor(person))
     else if (own && pathname === '/chat') await chat(request, response)
     else if (request.method === 'GET' && pathname === '/') await page(response)
