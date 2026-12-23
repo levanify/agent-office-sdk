@@ -14,7 +14,7 @@ import {
 import { noMarker, plainLabels, quiet, secondAxes, withFormat, drawnLine, type House } from './defaults.ts'
 import { axesAfter, countOf, derivedNumbers, readsPosition, regrouped, settled } from './derived.ts'
 import { fromZero, withPlot } from './from-zero.ts'
-import { newDots, newGroup, newLine } from './new-chart.ts'
+import { newDots, newGroup, newLine } from './new-series.ts'
 import { hasNumbers, paddedData, withoutNumbers, type NewDots, type NewSeries } from './new-data.ts'
 import { words } from './looks.ts'
 import { straightValue } from './finance-data.ts'

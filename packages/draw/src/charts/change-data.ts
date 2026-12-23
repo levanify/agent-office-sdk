@@ -22,7 +22,7 @@ import { fromZero, withPlot } from './from-zero.ts'
 import { financeAgain } from './change-finance.ts'
 import { withFollowedFormats } from './followed-formats.ts'
 import { cameFrom, keptFormat, keptLabels, labelsAfter, pointPlacement, rowPlacement } from './chart-row-changes.ts'
-import { newDots, newLine } from './new-chart.ts'
+import { newDots, newLine } from './new-series.ts'
 import { checkedData, keptKeys, type NewData, type NewDots, type NewSeries, type NewTable } from './new-data.ts'
 import { largest } from './largest.ts'
 

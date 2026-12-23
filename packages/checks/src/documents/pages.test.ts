@@ -201,13 +201,13 @@ describe('a document in pages', () => {
       return documentPages(readDocument(pack.save(), 'x').doc, fonts)
     }
     const bars = chart(`<c:barChart><c:barDir val="col"/><c:grouping val="clustered"/>${series}${ends}</c:barChart>`),
-      radar = chart(`<c:radarChart><c:radarStyle val="marker"/>${series}${ends}</c:radarChart>`)
+      surface = chart(`<c:surfaceChart>${series}${ends}</c:surfaceChart>`)
     expect([lines(bars)[0]?.includes('North'), lines(bars)[0]?.includes('South'), bars.page(0)?.notExact]).toEqual([
       true,
       true,
       [],
     ])
-    expect(radar.page(0)?.notExact.length).toBe(1)
+    expect(surface.page(0)?.notExact.length).toBe(1)
   })
   it('W04 puts a footnote at the bottom of the page that names it, and moves lines to make room', () => {
     const file = edited(

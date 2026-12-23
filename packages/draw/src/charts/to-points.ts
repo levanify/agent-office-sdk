@@ -6,7 +6,7 @@ import type { Axes, ChartSpec, Data, Dots, Line, Plot, Source } from './chart-sp
 import { asColourElement, asItWas, dotMarker, fillColour, lostPieces, mainColour, styledFor } from './convert-series.ts'
 import { dotAxes, plainLabels, seriesColour, withFormat } from './defaults.ts'
 import { readsPosition, settled } from './derived.ts'
-import { newLine } from './new-chart.ts'
+import { newLine } from './new-series.ts'
 import { matched } from './change-data.ts'
 import { isNumber } from './new-data.ts'
 import { wouldLose, type KindChange } from './kind-options.ts'
