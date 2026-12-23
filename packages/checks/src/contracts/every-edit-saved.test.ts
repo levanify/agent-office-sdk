@@ -291,3 +291,18 @@ describe.each(kinds)('every edit of a %s, saved', (_, trials, run) => {
     expect(found.repeated).toEqual([])
   })
 })
+it('F05 leaves the last values of two formulas without their workbook link and every other formula as it is [cap:SH-73]', () => {
+  const [start] = trialsOfSheets().starts
+  if (start === undefined) throw new Error('No workbook to start from')
+  const book = new OpenArtifact(spreadsheet.type, start).reader,
+    left = leaveAsOffice(book, 'full', '2026-12-19T00:00:00Z')
+  if (isRefusal(left)) throw new Error(left.message)
+  const modelOf = (one: WorkbookReader): string =>
+    said(readSheet(one, { ...asked, what: 'content', place: "'Model'!A7:A9" }))
+  expect(modelOf(book)).toContain(
+    '[{"state":"calculated","value":7,"formula":"=[1]Plan!B2"}],[{"state":"calculated","value":21,"formula":"=[1]Plan!B2*B2"}],[{"state":"calculated","value":8,"formula":"=A7+1"}]',
+  )
+  expect(modelOf(readWorkbook(left.bytes, { title: 'Book', zone: 'UTC' }).book)).toContain(
+    '[{"state":"typed","value":7}],[{"state":"typed","value":21}],[{"state":"calculated","value":8,"formula":"=A7+1"}]',
+  )
+})
