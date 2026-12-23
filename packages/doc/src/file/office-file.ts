@@ -9,7 +9,6 @@ import { readOdt } from './read-odt.ts'
 import { shownDoc } from './shown-doc.ts'
 import { saveSnapshot } from './snapshot.ts'
 import type { CountersAt } from '../model/page-fields.ts'
-import { pagesNote } from './refresh-marks.ts'
 import { writeDocument, type PageOf } from './write-document.ts'
 
 export interface Arrived {
@@ -94,7 +93,7 @@ export function writeOffice(
 ): Left | Refusal {
   if (format !== 'office')
     return refuse('invalid', 'A document cannot be a csv or tsv file. Ask for office, pdf or png')
-  const { bytes, macros, unknownPages, unreadable } = writeDocument(doc, {
+  const { bytes, macros, notes, unreadable } = writeDocument(doc, {
     copy: copy === 'full' ? 'full' : 'clean',
     ...(pageOf === undefined ? {} : { pageOf }),
     ...(countersAt === undefined ? {} : { countersAt }),
@@ -106,7 +105,7 @@ export function writeOffice(
   if (refused !== undefined) return refused
   return {
     bytes,
-    ...(unknownPages ? { notes: [pagesNote] } : {}),
+    ...(notes.length > 0 ? { notes } : {}),
     ...onceEdited(doc),
     ...(macros
       ? { type: 'application/vnd.ms-word.document.macroEnabled.12', ending: 'docm' }
