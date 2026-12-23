@@ -56,13 +56,13 @@ describe('going back to the version before', () => {
     await place.drop()
   })
 
-  it('C01 the version before starts after a version that announced something in the release that brought it', async () => {
+  it('C01 the version before starts after a version that announced something in the release that brought it [cap:WORK-H5]', async () => {
     await runsOnce(before)
     await runsOnce(beta)
     await expect(versionBefore()).resolves.toBeUndefined()
   }, 300_000)
 
-  it('C01 a version that lacks an older name is still refused, and so is one that lacks a name of its own', async () => {
+  it('C01 a version that lacks an older name is still refused, and so is one that lacks a name of its own [cap:WORK-H5]', async () => {
     await runsOnce(beta)
     const withoutOlder = names.filter((name) => !isAdded(name) && name !== older)
     await expect(startsWith({ announced: {}, able: {} }, withoutOlder)).rejects.toMatchObject({ cause: [older] })
@@ -74,7 +74,7 @@ describe('going back to the version before', () => {
     ).rejects.toMatchObject({ cause: [added] })
   }, 300_000)
 
-  it('C01 the next release writes the name down, and then it stays in both places', async () => {
+  it('C01 the next release writes the name down, and then it stays in both places [cap:WORK-H5]', async () => {
     const next = atRelease(beta, names, '2027-03-10'),
       line = '2027-02-10\t' + added + '\n'
     await runsOnce(next)
