@@ -223,7 +223,17 @@ export { readBlock, type ReadBlock, type ShownCell } from './charts/read-data-pl
 export { fromCells as chartFromCells, onCells as chartOnCells } from './charts/chart-on-cells.ts'
 export { foreignFile } from './sdk/foreign-file.ts'
 export { OfficeFactory, OfficeSession, type SessionRead } from './sdk/office-session.ts'
-export type { FileProtection, OfficeEncryption } from './sdk/protected-office.ts'
+export {
+  isLocked,
+  lockedCopy,
+  staysProtected,
+  unlocked,
+  type FileProtection,
+  type OfficeEncryption,
+  type ProtectedFile,
+  type ProtectionRequest,
+} from './sdk/protected-office.ts'
+export { passwordEncryption, type PasswordKeeper } from './sdk/password-encryption.ts'
 export { rankedCategories } from './charts/pareto.ts'
 export {
   diagramChanges,

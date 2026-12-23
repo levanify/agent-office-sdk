@@ -14,7 +14,7 @@ import type { FontBook } from '../fonts/font-book.ts'
 import type { Pages } from '../model/drawing.ts'
 import type { SourceKind } from '../model/trace-step.ts'
 import { foreignFile } from './foreign-file.ts'
-import { lockedCopy, unlocked, type FileProtection } from './protected-office.ts'
+import { lockedCopy, staysProtected, unlocked, type FileProtection } from './protected-office.ts'
 
 export interface SessionRead {
   readonly historyDisplay?: '2026-12-19' | undefined
@@ -123,9 +123,7 @@ export class OfficeSession<
     return this.#session.reader === undefined ? closed() : this.#provider.pages(this.#session.reader, place, fonts)
   }
   exportOffice(copy: Copy = 'full'): Left | Refusal {
-    return this.#protection === undefined
-      ? this.#write(copy)
-      : refuse('not_allowed', 'This file was opened with protection. Write it with exportProtected')
+    return this.#protection === undefined ? this.#write(copy) : staysProtected()
   }
   async exportProtected(
     protection = this.#protection,
@@ -134,7 +132,7 @@ export class OfficeSession<
     const { revision } = this,
       written = this.#write(copy)
     if (isRefusal(written)) return written
-    if (protection === undefined) return refuse('invalid', 'Supply an encryption provider and a key handle')
+    if (protection === undefined) return refuse('invalid', 'Supply an encryption provider, a file name and a key')
     const bytes = await lockedCopy(written.bytes, protection)
     return isRefusal(bytes) ? bytes : { ...written, bytes, revision }
   }
@@ -150,6 +148,7 @@ export class OfficeSession<
   }
   readonly exportAs = (format: Format): Converted | Refusal => {
     if (this.#session.reader === undefined) return closed()
+    if (this.#protection !== undefined) return staysProtected()
     return (
       this.#provider.convert?.(this.#session.reader, format) ??
       refuse('unsupported', 'This file has no other copy formats')
@@ -187,13 +186,12 @@ export class OfficeFactory<
   }
   async openProtected(
     bytes: Uint8Array,
-    name: string,
     host: SessionHost,
     protection: FileProtection,
   ): Promise<OfficeSession<R, W, Edit, Part, Difference, Left, Format, Converted> | Refusal> {
     const opened = await unlocked(bytes, protection)
     if (isRefusal(opened)) return opened
-    const read = this.#provider.readOffice(opened, name)
+    const read = foreignFile(() => this.#provider.readOffice(opened, protection.name))
     return isRefusal(read) ? read : new OfficeSession(this.#provider, read.snapshot, host, read.notes, protection)
   }
 }
