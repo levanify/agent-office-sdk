@@ -31,6 +31,9 @@ export const flag = (value: string | undefined): boolean => value === '1' || val
 export const setting = (element: PlainElement | undefined): boolean =>
   element !== undefined && !['0', 'false', 'off', 'none'].includes(attribute(element, 'val') ?? '1')
 
+export const columnName = (n: number): string =>
+  n < 1 ? '' : columnName(Math.floor((n - 1) / 26)) + String.fromCharCode(65 + ((n - 1) % 26))
+
 export class Package {
   readonly #files: ReadonlyMap<string, Uint8Array>
   constructor(bytes: Uint8Array) {
