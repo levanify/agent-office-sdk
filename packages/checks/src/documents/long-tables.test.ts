@@ -20,13 +20,21 @@ function done<T>(value: T | Refusal): T {
 it('D09 fills 3,600 cells of one table, replaces a word in 1,200 of them and undoes both without searching the table for each cell [cap:DO-31]', () => {
   const rows = 1_200,
     session = documents.create('Orders', host),
-    shown = () => JSON.stringify(done(session.read('table 1')))
+    shown = () => JSON.stringify(done(session.read({ place: 'table 1', limit: 10_000 })))
   done(
     session.edit([
       {
         edit: 'insertBlocks',
         where: 'end',
-        blocks: [{ table: { content: Array.from({ length: rows }, (_, i) => [`Order ${i}`, 'Paid', String(i)]) } }],
+        blocks: [
+          {
+            table: {
+              headingRows: 0,
+              totalRow: false,
+              content: Array.from({ length: rows }, (_, i) => [`Order ${i}`, 'Paid', String(i)]),
+            },
+          },
+        ],
       },
     ]),
   )
