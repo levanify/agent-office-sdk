@@ -66,7 +66,10 @@ export const setPosition = defineEdit<DeckReader, Deck>()({
     for (const { slide, shape } of shapes) {
       const around = surroundings(deck, slide.path),
         own = around === undefined ? undefined : ownPosition(around, shape.element)
-      if (shape.element.name === 'mc:AlternateContent' || shape.element.name === 'p:contentPart')
+      if (
+        shape.kind === 'kept' &&
+        (shape.element.name === 'mc:AlternateContent' || shape.element.name === 'p:contentPart')
+      )
         return refuse('unsupported', `"${shape.name}" is kept as it is and cannot be moved`)
       if (own === undefined)
         return refuse('invalid', `"${shape.name}" has no position of its own, and its layout gives none`)

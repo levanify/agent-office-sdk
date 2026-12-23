@@ -1,6 +1,10 @@
-import { element, type Element } from '@office/ooxml'
+import { chartChoice, chartGraphic, chartPartKind, insteadOfChart } from '@office/draw'
+import { child, element, isElement, withAttributes, withChildren, type Element } from '@office/ooxml'
 import type { ShapeId } from './ids.ts'
 import { ownId } from './names.ts'
+import { referenceTo } from './relations.ts'
+import { shownChoice } from './shape-tree.ts'
+import { chartReference } from './shapes.ts'
 import { plain, withPosition, type ShapePosition } from './position.ts'
 
 export interface ShapeStart { readonly id: ShapeId; readonly number: number; readonly name: string; readonly description: string | undefined; readonly position: ShapePosition }
@@ -49,6 +53,21 @@ export function newChartFrame(start: ShapeStart, chart: Element, placeholder?: E
     element('p:nvGraphicFramePr', {}, [about(start), element('p:cNvGraphicFramePr', {}, [element('a:graphicFrameLocks', { noGrp: '1' })]), element('p:nvPr', {}, placeholder === undefined ? [] : [placeholder])]), withPosition(undefined, 'p:xfrm', start.position),
     element('a:graphic', {}, [element('a:graphicData', { uri: 'http://schemas.openxmlformats.org/drawingml/2006/chart' }, [chart])]),
   ])
+}
+function insteadOf(frame: Element): Element {
+  const old = child(child(frame, 'p:nvGraphicFramePr'), 'p:cNvPr'), transform = child(frame, 'p:xfrm')
+  return element('p:sp', {}, [
+    element('p:nvSpPr', {}, [...(old === undefined ? [] : [old]), element('p:cNvSpPr'), element('p:nvPr')]),
+    element('p:spPr', {}, [...(transform === undefined ? [] : [{ ...transform, name: 'a:xfrm' }]), preset('rect'), element('a:solidFill', {}, [element('a:srgbClr', { val: 'FFFFFF' })]), element('a:ln', {}, [element('a:solidFill', {}, [element('a:srgbClr', { val: 'BFBFBF' })])])]),
+    element('p:txBody', {}, [element('a:bodyPr', { anchor: 'ctr' }), element('a:lstStyle'), element('a:p', {}, [element('a:r', {}, [element('a:rPr', { lang: 'en-US', sz: 1200 }, [element('a:solidFill', {}, [element('a:srgbClr', { val: '404040' })])]), element('a:t', {}, [insteadOfChart])])])]),
+  ])
+}
+export function framedFor(shape: Element, chart: Element, path: string): Element {
+  const frame = shownChoice(shape) ?? shape, { relation, needs } = chartPartKind(chart), current = child(shape, 'mc:Choice')?.attributes['Requires']
+  if (chartReference(frame) === referenceTo(relation, path) && current === needs?.prefix) return shape
+  const graphic = element('a:graphic', {}, [chartGraphic(chart, referenceTo(relation, path))]), id = shape.attributes[ownId]
+  const next = withAttributes(withChildren(frame, frame.children.map((c) => (isElement(c) && c.name === 'a:graphic' ? graphic : c))), { [ownId]: undefined })
+  return chartChoice(chart, next, insteadOf(next), id === undefined ? {} : { [ownId]: id })
 }
 export function newGroup(start: Omit<ShapeStart, 'description'>, inside: readonly Element[]): Element {
   return element('p:grpSp', { [ownId]: start.id }, [

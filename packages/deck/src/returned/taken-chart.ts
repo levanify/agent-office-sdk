@@ -1,5 +1,5 @@
 import { UserText } from '@office/core'
-import { changeBetween, isNothing, openChart, putChartBack, setChartData, setChartText, type Chart, type ChartFiles, type ChartValue } from '@office/draw'
+import { changeBetween, isNothing, openChart, putChartBack, setChartData, setChartText, withoutWorkbookPointer, type Chart, type ChartFiles, type ChartValue } from '@office/draw'
 import { child, without, type Element } from '@office/ooxml'
 import type { DeckReader } from '../model/deck.ts'
 import { alike, sameMeaning } from './same-meaning.ts'
@@ -15,6 +15,7 @@ function saidBy(chart: Chart | undefined): SaidChart | undefined {
     case 'axes': return { ...common, labels: plot.rows.labels.levels, series: plot.groups.flatMap((g) => g.series.map(said)), kinds: plot.groups.map((g) => `${g.kind} ${g.stack} ${g.series.length}`).join(), inRows: true }
     case 'pie': return { ...common, labels: plot.rows.labels.levels, series: [plot.shown, ...plot.notShown].map(said), kinds: 'pie', inRows: true }
     case 'rings': return { ...common, labels: plot.rows.labels.levels, series: plot.series.map(said), kinds: 'rings', inRows: true }
+    case 'blocks': return { ...common, labels: plot.rows.labels.levels, series: plot.series.map(said), kinds: plot.drawn, inRows: true }
     case 'dots': return { ...common, labels: [], series: plot.series.flatMap((s) => [{ name: s.name?.text, values: s.x.values }, { name: s.name?.text, values: s.y.values }, { name: undefined, values: s.size?.values ?? [] }]), kinds: `dots ${plot.sized}`, inRows: false }
   }
 }
@@ -22,7 +23,7 @@ const opened = (files: ChartFiles): Chart | undefined => { const chart = openCha
 const asText = (labels: SaidChart['labels']): unknown => labels.map((level) => level.map((v) => (v === null ? '' : String(v))))
 const sameNumbers = (a: SaidChart, b: SaidChart): boolean => alike(a.series, b.series, 1e-9) && alike(asText(a.labels), asText(b.labels), 0)
 const sameBytes = (a: Uint8Array | undefined, b: Uint8Array | undefined): boolean => a === b || a !== undefined && b !== undefined && a.length === b.length && a.every((n, i) => n === b[i])
-const alone = (chart: Element): Element => without(chart, 'c:externalData', 'c:userShapes')
+const alone = (chart: Element): Element => without(withoutWorkbookPointer(chart), 'c:userShapes')
 
 const automaticTitle = 'Chart Title'
 const sameTitle = (old: SaidChart, now: SaidChart): boolean => old.title === now.title || old.title === '' && (now.title === old.series[0]?.name || now.title === now.series[0]?.name || now.title === automaticTitle)
@@ -36,7 +37,7 @@ export function takenChart(taking: TakingOver, { at, name, gave, came, keepsItAl
     if (linked.length > 0) taking.ask(at, 'The numbers of a linked chart were changed in Office')
   }
   if (now !== undefined && old !== undefined && changed === true && (!keepsItAll || ownBook)) {
-    const why = !now.inRows ? 'Change its points here' : taking.request(setChartData, { chart: at, data: { ...(now.labels.length === 0 ? {} : { labels: [...(now.labels[0] ?? [])] }), series: now.series.map((s) => ({ ...(s.name === undefined ? {} : { name: s.name }), values: [...s.values] })) } })
+    const why = !now.inRows ? 'Change its points here' : taking.request(setChartData, { chart: at, data: { ...(now.labels.length === 0 ? {} : { labels: [...(now.labels[0] ?? [])], ...(now.labels.length === 1 ? {} : { outerLabels: now.labels.slice(1).toReversed().map((level) => [...level]) }) }), series: now.series.map((s) => ({ ...(s.name === undefined ? {} : { name: s.name }), values: [...s.values] })) } })
     if (why !== undefined) { leftOut(why); return }
   }
   if (!keepsItAll) {

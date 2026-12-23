@@ -1,6 +1,6 @@
 import { Amount, KeptXml, UserText, isRefusal, refuse, type Context, type Refusal } from '@office/core'
 import { child, element, isElement, withAttributes, withChildren, type Element } from '@office/ooxml'
-import { overlayId, plainTheme, workbookId, type ChartFiles, type ChartSeat, type ChartWriter, type House, type WantedSeat } from '@office/draw'
+import { chartPartKind, overlayId, plainTheme, withWorkbookPointer, workbookId, workbookPointerOf, type ChartFiles, type ChartSeat, type ChartWriter, type House, type WantedSeat } from '@office/draw'
 import { anchorOf, placeAt } from './address.ts'
 import { applyChanges } from './changes.ts'
 import { paletteOf } from './colour.ts'
@@ -8,22 +8,23 @@ import type { Deck } from './deck.ts'
 import { ShapeId, SlideId } from './ids.ts'
 import { surroundings } from './inherit.ts'
 import { ownPosition } from './moving.ts'
-import { newChartFrame } from './new-shape.ts'
-import { bytesPart, keptXml, readKept, treeOf, treePart, writtenPart, type Part } from './parts.ts'
+import { framedFor, newChartFrame } from './new-shape.ts'
+import { bytesPart, keptXml, readKept, treeOf, treePart, withTree, writtenPart, type Part } from './parts.ts'
 import { onSlide, plain, readTransform, transformOf } from './position.ts'
 import { kindOfRelation, readReference, referenceTo, referencesIn, relationTypes, targetIn, type PartRelation } from './relations.ts'
-import { changeShape, freeName, numberFor, numberOfShape, shapeAt, topOf } from './shape-tree.ts'
+import { changeShape, freeName, numberFor, numberOfShape, shapeAt, shownChoice, topOf } from './shape-tree.ts'
 import { chartReference, placeholderOf, textBodyOf, type ShapeView } from './shapes.ts'
 import { newShapeId, shapeAtAddress, slideAt } from './targets.ts'
 import { bodyText } from './text-body.ts'
 
 const partTypes = {
-  chart: 'application/vnd.openxmlformats-officedocument.drawingml.chart+xml', workbook: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', overlay: 'application/vnd.openxmlformats-officedocument.drawingml.chartshapes+xml',
+  workbook: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', overlay: 'application/vnd.openxmlformats-officedocument.drawingml.chartshapes+xml',
 } as const
 interface Beside { readonly workbook: string | undefined; readonly overlay: string | undefined }
-const pointerIn = (chart: Element | undefined, name: string): string | undefined => { const pointer = child(chart, name)?.attributes['r:id']; return readReference(pointer)?.external === false ? pointer : undefined }
-const beside = (chart: Element): Beside => ({ workbook: targetIn(child(chart, 'c:externalData')), overlay: targetIn(child(chart, 'c:userShapes')) })
-const partIn = (frame: Element): string | undefined => { const r = readReference(chartReference(frame)); return r === undefined || r.external ? undefined : r.target }
+const pointerIn = (pointer: string | undefined): string | undefined => {  return readReference(pointer)?.external === false ? pointer : undefined }
+const inside = (reference: string | undefined): string | undefined => { const r = readReference(reference); return r === undefined || r.external ? undefined : r.target }
+const beside = (chart: Element): Beside => ({ workbook: inside(workbookPointerOf(chart)), overlay: targetIn(child(chart, 'c:userShapes')) })
+const partIn = (frame: Element): string | undefined => inside(chartReference(shownChoice(frame) ?? frame))
 const pointingAt = (chart: Element, name: string, id: string): Element => withChildren(chart, chart.children.map((c) => (isElement(c) && c.name === name ? withAttributes(c, { 'r:id': id }) : c)))
 const sameBytes = (a: Uint8Array, b: Uint8Array): boolean => a === b || (a.length === b.length && a.every((x, i) => x === b[i]))
 const amount = (n: number): Amount => Amount.parse(n), seenTop = 'office:above'
@@ -44,7 +45,7 @@ export class DeckCharts implements ChartWriter<string> {
     const path = this.#partOf(at), tree = path === undefined ? undefined : this.#deck.tree(path)
     if (tree === undefined) return undefined
     const { workbook, overlay } = beside(tree), book = workbook === undefined ? undefined : this.#deck.media(workbook)?.bytes, drawn = overlay === undefined ? undefined : this.#deck.tree(overlay)
-    const xml = book === undefined ? tree : pointingAt(tree, 'c:externalData', workbookId)
+    const xml = book === undefined ? tree : withWorkbookPointer(tree, workbookId)
     return { xml: drawn === undefined ? xml : pointingAt(xml, 'c:userShapes', overlayId), workbook: book, overlay: drawn, beside: this.#unnamed(path).flatMap((r) => { const part = this.#deck.part(r.target); return part === undefined ? [] : [{ relation: r.type, content: part.type, bytes: writtenPart(part).bytes }] }) }
   }
   #unnamed(path: string | undefined): readonly PartRelation[] {
@@ -97,30 +98,36 @@ export class DeckCharts implements ChartWriter<string> {
     if (files.workbook !== undefined) {
       const at = old.workbook ?? this.#freePath('embeddings/workbook', id, 'xlsx'), part = deck.part(at)
       if (part?.content.kind !== 'bytes' || !sameBytes(part.content.bytes, files.workbook)) deck.putPart(at, part === undefined ? { ...bytesPart(partTypes.workbook, files.workbook), from: this.#writtenIn(files.workbook) } : { ...part, content: { kind: 'bytes', bytes: files.workbook } })
-      xml = pointingAt(xml, 'c:externalData', pointerIn(before, 'c:externalData') ?? referenceTo(relationTypes.chartWorkbook, at))
+      xml = withWorkbookPointer(xml, pointerIn(workbookPointerOf(before)) ?? referenceTo(relationTypes.chartWorkbook, at))
     } else if (old.workbook !== undefined) deck.putPart(old.workbook, undefined)
     if (files.overlay !== undefined) {
       const at = old.overlay ?? this.#freePath('drawings/chart-drawing', id, 'xml')
       if (deck.part(at) === undefined) deck.putPart(at, treePart(partTypes.overlay, files.overlay)); else deck.putTree(at, files.overlay)
-      xml = pointingAt(xml, 'c:userShapes', pointerIn(before, 'c:userShapes') ?? referenceTo(relationTypes.chartShapes, at))
+      xml = pointingAt(xml, 'c:userShapes', pointerIn(child(before, 'c:userShapes')?.attributes['r:id']) ?? referenceTo(relationTypes.chartShapes, at))
     } else if (old.overlay !== undefined) deck.putPart(old.overlay, undefined)
+    const { content } = chartPartKind(xml), part = deck.part(path)
+    if (part !== undefined && part.type !== content) { deck.putPart(path, { ...withTree(part, xml), type: content }); return }
     if (before !== undefined) { deck.putTree(path, xml); return }
     const relations = (files.beside ?? []).map((b, i): PartRelation => {
       const kind = kindOfRelation(b.relation), at = this.#freePath(`charts/${kind}`, id, 'xml')
       deck.putPart(at, bytesPart(b.content, b.bytes))
       return { id: `rId${kind}${i + 1}`, type: b.relation, target: at, external: false, referenced: false }
     })
-    deck.putPart(path, treePart(partTypes.chart, xml, relations))
+    deck.putPart(path, treePart(content, xml, relations))
   }
   readonly put = (at: string, files: ChartFiles): void => {
     const path = this.#partOf(at), shape = placeAt(this.#deck, at)?.shape
-    if (path !== undefined && shape !== undefined) this.#write(path, shape.id, files)
+    if (path === undefined || shape === undefined) return
+    const before = this.#deck.tree(path), slide = placeAt(this.#deck, at)?.slide, tree = slide === undefined ? undefined : this.#deck.tree(slide.path)
+    this.#write(path, shape.id, files)
+    if (before !== undefined && slide !== undefined && tree !== undefined && chartPartKind(before) !== chartPartKind(files.xml)) this.#deck.putTree(slide.path, changeShape(tree, shape.id, (e) => framedFor(e, files.xml, path)))
   }
   readonly add = (seat: ChartSeat, files: ChartFiles): KeptXml | undefined => {
     const deck = this.#deck, slide = deck.slide(SlideId.parse(seat.within)), tree = slide === undefined ? undefined : deck.tree(slide.path)
     if (slide === undefined || tree === undefined || seat.kept === undefined) return undefined
-    const id = ShapeId.parse(seat.at.split('/')[1]), was = shapeAt(tree, id), kept = readKept(seat.kept), top = ShapeId.safeParse(kept.attributes[seenTop]), frame = withAttributes(kept, { [seenTop]: undefined }), path = partIn(frame)
+    const id = ShapeId.parse(seat.at.split('/')[1]), was = shapeAt(tree, id), kept = readKept(seat.kept), top = ShapeId.safeParse(kept.attributes[seenTop]), bare = withAttributes(kept, { [seenTop]: undefined }), path = partIn(bare)
     if (path === undefined) return undefined
+    const frame = framedFor(bare, files.xml, path)
     this.#write(path, id, files)
     if (was === undefined) applyChanges(deck, { changes: [{ kind: 'addShape', slide: slide.id, ...(top.success ? { after: top.data, before: 'end' as const } : { after: topOf(tree) }), xml: keptXml(frame) }] })
     else deck.putTree(slide.path, changeShape(tree, id, () => frame))

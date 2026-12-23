@@ -5,7 +5,7 @@ import { chainOf, type Surroundings } from './inherit.ts'
 import { around, groupPosition, intoGroup, onSlide, outline, outOfGroup, positionIn, transformName, transformOf, turnedPoint, withPosition, type Box, type GroupPosition, type ShapePosition } from './position.ts'
 import { changedText } from './read-body.ts'
 import { pieceChange } from './shape-changes.ts'
-import { changeShape, everyShape, numberOfShape, shapeAt, shapeElements } from './shape-tree.ts'
+import { changeShape, everyShape, numberOfShape, onEachChoice, shapeAt, shapeElements } from './shape-tree.ts'
 
 const near = (a: number, b: number): boolean => Math.abs(a - b) < 0.01
 const samePlace = (a: ShapePosition, b: ShapePosition): boolean => near(a.x, b.x) && near(a.y, b.y) && near(a.width, b.width) && near(a.height, b.height) && near(a.rotation, b.rotation) && a.flipH === b.flipH && a.flipV === b.flipV
@@ -37,7 +37,7 @@ const withTransform = (shape: Element, transform: Element): Element => {
   const look = shape.name === 'p:grpSp' ? 'p:grpSpPr' : 'p:spPr'
   return withChildren(shape, shape.children.map((c) => (!isElement(c) || c.name !== look ? c : withChildren(c, [transform, ...c.children.filter((d) => !isElement(d) || d.name !== 'a:xfrm')]))))
 }
-export const positioned = (shape: Element, next: ShapePosition, inner?: Box): Element => withTransform(shape, withPosition(transformOf(shape), transformName(shape), next, inner))
+export const positioned = (whole: Element, next: ShapePosition, inner?: Box): Element => onEachChoice(whole, (shape) => withTransform(shape, withPosition(transformOf(shape), transformName(shape), next, inner)))
 
 export function withFittedGroups(tree: Element, groups: readonly ShapeId[], surround: Surroundings): Element {
   return [...groups].reverse().reduce((now, id) => {

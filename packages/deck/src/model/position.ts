@@ -3,10 +3,14 @@ import { child, element, withAttributes, withChild, type Element } from '@office
 import { toUnits } from './ids.ts'
 import { firstIn, lookOf, type Chain } from './inherit.ts'
 import { order } from './order.data.ts'
+import { shownChoice } from './shape-tree.ts'
 
 export { intoGroup, outOfGroup, readPlacement as readTransform, turnedPoint, type Frame as Box, type GroupPlacement as GroupPosition, type Placement as ShapePosition } from '@office/draw'
 
-export const transformOf = (shape: Element): Element | undefined => (shape.name === 'p:graphicFrame' ? child(shape, 'p:xfrm') : child(lookOf(shape), 'a:xfrm'))
+export function transformOf(shape: Element): Element | undefined {
+  if (shape.name === 'mc:AlternateContent') { const shown = shownChoice(shape); return shown === undefined || shown === shape ? undefined : transformOf(shown) }
+  return shape.name === 'p:graphicFrame' ? child(shape, 'p:xfrm') : child(lookOf(shape), 'a:xfrm')
+}
 export const plain = (box: Frame): Placement => ({ ...box, rotation: 0, flipH: false, flipV: false })
 export const positionIn = (chain: Chain): Placement | undefined => { const e = firstIn(chain, transformOf); return e === undefined ? undefined : readPlacement(e) }
 export const groupPosition = (group: Element): GroupPlacement => { const e = transformOf(group); return asGroup(e, readPlacement(e)) }

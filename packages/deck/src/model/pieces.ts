@@ -3,6 +3,7 @@ import { cellPlace } from './cells.ts'
 import { order } from './order.data.ts'
 import { listedNumbers, withListedNumbers } from './reading-order.ts'
 import type { CellPlace } from './address.ts'
+import { onEachChoice, shownChoice } from './shape-tree.ts'
 import { changeTable, tableIn } from './table-ids.ts'
 
 export const shapePieces = ['text', 'position', 'look', 'about', 'picture', 'table', 'cell', 'all'] as const
@@ -39,7 +40,9 @@ export function replaced(
   return withChildren(parent, spot < 0 ? [...kept, ...next] : [...kept.slice(0, spot), ...next, ...kept.slice(spot)])
 }
 
-export function readPiece(shape: Element, piece: ShapePiece, cell?: CellPlace): Element {
+const shared: ReadonlySet<ShapePiece> = new Set<ShapePiece>(['position', 'about'])
+export function readPiece(whole: Element, piece: ShapePiece, cell?: CellPlace): Element {
+  const shape = shared.has(piece) ? (shownChoice(whole) ?? whole) : whole
   switch (piece) {
     case 'all':
       return wrap([shape])
@@ -81,7 +84,11 @@ const withItsName = (before: Element, next: Element): Element =>
         before,
         before.children.map((c) => (isElement(c) && c.name === 'p:cNvPr' ? (child(next, 'p:cNvPr') ?? c) : c)),
       )
-export function putPiece(shape: Element, piece: ShapePiece, next: Element, cell?: CellPlace): Element {
+export const putPiece = (whole: Element, piece: ShapePiece, next: Element, cell?: CellPlace): Element =>
+  shared.has(piece)
+    ? onEachChoice(whole, (shape) => putInto(shape, piece, next, cell))
+    : putInto(whole, piece, next, cell)
+function putInto(shape: Element, piece: ShapePiece, next: Element, cell?: CellPlace): Element {
   const given = elementsOf(next),
     [first] = given
   switch (piece) {

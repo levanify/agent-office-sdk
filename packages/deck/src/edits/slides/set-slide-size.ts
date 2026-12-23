@@ -10,7 +10,8 @@ import { positioned } from '../../model/moving.ts'
 import { keptXml } from '../../model/parts.ts'
 import { readTransform, transformOf } from '../../model/position.ts'
 import { pieceChange } from '../../model/shape-changes.ts'
-import { idOfShape, mapTree, shapeElements, treeRoot } from '../../model/shape-tree.ts'
+import { kindOf } from '../../model/shapes.ts'
+import { idOfShape, mapTree, shapeElements, shownChoice, treeRoot } from '../../model/shape-tree.ts'
 import { tableIn } from '../../model/table-ids.ts'
 import { resizedTable } from '../../model/table-size.ts'
 import { changes } from '../../model/targets.ts'
@@ -51,7 +52,10 @@ export const setSlideSize = defineEdit<DeckReader, Deck>()({
       if (tree === undefined) return refuse('deleted', 'A slide or its layout is missing')
       const replacements = new Map<Element, Element>()
       for (const shape of shapeElements(treeRoot(tree))) {
-        if (shape.name === 'mc:AlternateContent' || shape.name === 'p:contentPart')
+        if (
+          kindOf(shownChoice(shape) ?? shape) !== 'chart' &&
+          (shape.name === 'mc:AlternateContent' || shape.name === 'p:contentPart')
+        )
           return refuse('unsupported', 'A preserved object in this deck cannot be resized')
         if (isLocked(shape, 'noMove') || (scale !== 1 && isLocked(shape, 'noResize')))
           return refuse('not_allowed', 'A locked object prevents changing the slide size')
