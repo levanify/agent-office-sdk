@@ -13,7 +13,14 @@ import {
   type PlacedLine,
 } from '@office/draw'
 import type { DeckReader } from '../model/deck.ts'
-import { notesFields, printMaster, type PrintFields } from '../model/print-master.ts'
+import {
+  handoutCell,
+  handoutGrids,
+  notesFields,
+  printMaster,
+  type HandoutSlots,
+  type PrintFields,
+} from '../model/print-master.ts'
 import { notesText, usualInk } from './notes-text.ts'
 import { deckPages } from './pages.ts'
 
@@ -83,9 +90,17 @@ function framed(pages: Pages, around: (index: number) => Around, fonts: Paragrap
     },
   }
 }
-function handouts(slides: Pages, slots: number, fonts: ParagraphCache): Pages {
-  const columns = slots === 2 ? 1 : 2,
-    rows = slots / columns
+const writing = 24
+function linesBeside(x: number, y: number, w: number, h: number): Instruction {
+  const path = Array.from({ length: Math.floor(h / writing) }, (_, i) => {
+    const at = y + (i + 1) * writing
+    return `M${x} ${at}L${x + w} ${at}`
+  }).join('')
+  return { kind: 'path', path, stroke: { colour: '#808080', width: 0.75 } }
+}
+function handouts(slides: Pages, slots: HandoutSlots, fonts: ParagraphCache): Pages {
+  const grid = handoutGrids[slots],
+    { columns, rows } = grid
   const w = (width - margin * 2 + gap) / columns - gap,
     h = (height - margin * 2 + gap) / rows - gap
   return {
@@ -97,10 +112,12 @@ function handouts(slides: Pages, slots: number, fonts: ParagraphCache): Pages {
       for (let slot = 0; slot < slots && index * slots + slot < slides.count; slot++) {
         const page = slides.page(index * slots + slot)
         if (page === undefined) return undefined
-        const x = margin + (slot % columns) * (w + gap),
-          y = margin + Math.floor(slot / columns) * (h + gap)
+        const [column, row] = handoutCell(grid, slot),
+          x = margin + column * (w + gap),
+          y = margin + row * (h + gap)
         const label = textIn('Slide ' + page.sourceNumber, x, y + h - gap, w, fonts, 10)
         instructions.push(fit(page, x, y, w, h - gap), ...drawText(label))
+        if (grid.lined === true) instructions.push(linesBeside(x + w + gap, y, w, h - gap))
         for (const warning of [...page.notExact, ...label.notExact]) notExact.add(warning)
       }
       return instructions.length === 0
@@ -162,6 +179,15 @@ function speakers(deck: DeckReader, slides: Pages, fonts: ParagraphCache): Pages
     fonts,
   )
 }
+type HandoutLayout = Extract<SlideOutput['layout'], `handouts${string}`>
+const handoutLayouts: Readonly<Record<HandoutLayout, HandoutSlots | undefined>> = {
+  handouts: undefined,
+  handouts2: 2,
+  handouts3: 3,
+  handouts4: 4,
+  handouts6: 6,
+  handouts9: 9,
+}
 export function printSlides(deck: DeckReader, fonts: FontBook | ParagraphCache, options: SlideOutput): Pages | Refusal {
   const cache = fonts instanceof ParagraphCache ? fonts : new ParagraphCache(fonts),
     all = deckPages(deck, cache, options.background)
@@ -190,10 +216,12 @@ export function printSlides(deck: DeckReader, fonts: FontBook | ParagraphCache, 
       return speakers(deck, slides, cache)
     case 'handouts':
     case 'handouts2':
+    case 'handouts3':
     case 'handouts4':
-    case 'handouts6': {
+    case 'handouts6':
+    case 'handouts9': {
       const fields = printMaster(deck, 'handout'),
-        slots = options.layout === 'handouts' ? (fields.slots ?? 4) : Number(options.layout.slice(-1))
+        slots = handoutLayouts[options.layout] ?? fields.slots ?? 4
       return framed(handouts(slides, slots, cache), () => ({ fields, ink: usualInk }), cache)
     }
     case undefined:

@@ -1,21 +1,21 @@
-import { elementsOf, withAttributes, withChildren, type Element } from '@office/ooxml'
+import { elementsOf, textOf, withAttributes, withChildren, type Element } from '@office/ooxml'
 import { fieldName } from '../model/inline.ts'
 import { isOn } from '../model/tree.ts'
 
 interface Field {
   readonly start: Element
   readonly inList: boolean
-  code: string
+  readonly code: string[]
 }
 const pages: ReadonlySet<string> = new Set(['PAGE', 'PAGEREF', 'NUMPAGES', 'SECTIONPAGES']),
   lists: ReadonlySet<string> = new Set(['TOC', 'TOA', 'INDEX'])
-const nameOf = (one: Field): string => fieldName(one.code.trim())
+const nameOf = (one: Field): string => fieldName(one.code.join('').trim())
 
 function fieldsIn(tree: Element): readonly Field[] {
   const all: Field[] = [],
     open: Field[] = []
   const begin = (start: Element, code: string): Field => {
-    const one = { start, code, inList: open.some((outer) => lists.has(nameOf(outer))) }
+    const one = { start, code: [code], inList: open.some((outer) => lists.has(nameOf(outer))) }
     all.push(one)
     return one
   }
@@ -31,7 +31,7 @@ function fieldsIn(tree: Element): readonly Field[] {
         if (kind === 'end') open.pop()
       } else if (one.name === 'w:instrText') {
         const last = open.at(-1)
-        if (last !== undefined) last.code += one.children.filter((part) => typeof part === 'string').join('')
+        if (last !== undefined) last.code.push(textOf(one))
       } else walk(one)
     }
   }

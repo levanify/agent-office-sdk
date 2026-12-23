@@ -134,6 +134,14 @@ it('R01 keeps slide pictures out of the handout master, because PowerPoint then 
   expect(perPage(file.deck)).toBe('handouts2')
   file.does({ edit: 'setShow', loop: true })
   expect(perPage(file.deck)).toBe('handouts2')
+  const shown = filled()
+  shown.does({ edit: 'setShow', loop: true })
+  const looped = shown.save(),
+    handout = shown.does({ edit: 'setPrintMaster', kind: 'handout', slots: 6 })
+  for (const { deck } of [file, shown])
+    expect(partOf(deck, /presProps[^/]*\.xml$/)).toMatch(/<p:prnPr prnWhat="handouts[26]"\/><p:showPr loop="1"/)
+  shown.shared.takeBack(handout)
+  expect(Buffer.compare(shown.save(), looped)).toBe(0)
   const other = filled(),
     before = other.save()
   other.shared.takeBack(

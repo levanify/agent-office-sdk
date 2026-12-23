@@ -3,7 +3,7 @@ import { defineEdit, refuse, UserText } from '@office/core'
 import type { Deck, DeckReader } from '../../model/deck.ts'
 import { newMaster } from '../../model/notes.ts'
 import { keptXml } from '../../model/parts.ts'
-import { filledMaster, masterPath, printMaster } from '../../model/print-master.ts'
+import { filledMaster, handoutSlots, masterPath, printMaster } from '../../model/print-master.ts'
 import { handoutChanges, slidesOnHandout } from '../../model/slide-show.ts'
 import { changes } from '../../model/targets.ts'
 import { asChanges } from '../undo/put-back.ts'
@@ -23,7 +23,7 @@ export const setPrintMaster = defineEdit<DeckReader, Deck>()({
     kind: z.enum(['notes', 'handout']),
     header: line,
     footer: line,
-    slots: z.union([z.literal(2), z.literal(4), z.literal(6)]).optional(),
+    slots: handoutSlots.optional(),
   }),
   resolve: (deck, { kind, slots, header, footer }, context) => {
     if (kind === 'notes' && slots !== undefined) return refuse('invalid', 'Only handouts have multiple slides per page')
@@ -35,8 +35,10 @@ export const setPrintMaster = defineEdit<DeckReader, Deck>()({
       header: header ?? before.header,
       footer: footer ?? before.footer,
     }
-    const wanted = slots ?? before.slots ?? 4,
-      grid = kind === 'notes' || wanted === (slidesOnHandout(deck) ?? 4) ? [] : handoutChanges(deck, wanted, context)
+    const stored = slidesOnHandout(deck),
+      moved = stored === undefined && before.slots !== 4 ? before.slots : undefined,
+      wanted = slots ?? moved,
+      grid = wanted === undefined || wanted === stored ? [] : handoutChanges(deck, wanted, context)
     if (path === undefined)
       return changes(deck, [...newMaster(deck, context, kind, (tree) => filledMaster(tree, fields)).changes, ...grid])
     const tree = deck.tree(path)
