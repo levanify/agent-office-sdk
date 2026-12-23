@@ -20,9 +20,9 @@ export interface Journey {
   readonly before: unknown
   readonly edits: readonly Edit[] | ((at: Look) => Promise<readonly Edit[]>)
   readonly after: unknown
-  readonly viewer?: unknown
+  readonly readers?: unknown
   readonly invalid: readonly Edit[]
-  readonly relies?: { readonly mine: string; readonly theirs: string }
+  readonly relies?: { readonly mine?: string; readonly theirs: string }
   readonly beside?: Edit
 }
 export interface Observation {
@@ -151,11 +151,7 @@ export async function travel(
       }
       for (const { role, who } of readers) {
         const reader = connect(who, origin)
-        record(
-          `${role} inspects`,
-          role === 'viewer' ? (journey.viewer ?? journey.after) : journey.after,
-          await facts(reader),
-        )
+        record(`${role} inspects`, journey.readers ?? journey.after, await facts(reader))
         const answer = await reader.act('edit', await command(reader, who, edits))
         record(`${role} may not change it`, 'not_allowed', isRefusal(answer) ? answer.refused : 'accepted')
       }

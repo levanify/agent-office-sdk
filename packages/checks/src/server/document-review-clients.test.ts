@@ -16,6 +16,7 @@ const heading = (paragraph: string) => ({ paragraph, named: 'Heading 1' })
 const journeys: readonly Journey[] = [
   {
     id: 'DO-15',
+    relies: { theirs: 'paragraph 7' },
     given: [
       {
         edit: 'insertBlocks',
@@ -36,17 +37,19 @@ const journeys: readonly Journey[] = [
   {
     id: 'DO-60',
     named: 'suggest',
+    relies: { theirs: 'paragraph 3' },
     given: [lines],
     look: review,
     before: { texts: written, changes: 0 },
     edits: suggested,
     after: { texts: ['We sold five units.', 'sales'], changes: 3 },
-    viewer: { texts: ['We sold five units.', 'sales'], changes: 0 },
+    readers: { texts: ['We sold five units.', 'sales'], changes: 0 },
     invalid: [{ edit: 'reviewChanges', changes: ['paragraph 9'], accept: true }],
   },
   {
     id: 'DO-60',
     named: 'decide',
+    relies: { theirs: 'paragraph 3' },
     given: [lines, ...suggested],
     look: review,
     before: { texts: ['We sold five units.', 'sales'], changes: 3 },
