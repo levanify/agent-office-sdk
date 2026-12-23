@@ -2,6 +2,7 @@ import { isRefusal, refuse, type actions, type Refusal } from '@office/core'
 import type { Navigation } from '@office/pdf'
 import type { z } from 'zod'
 import { freshKey } from '../store/together/transaction.ts'
+import { Leases } from '../access/leases.ts'
 import type { Work } from '../artifacts/keeper.ts'
 import { answered, type Answer, type Call } from './handler.ts'
 
@@ -41,7 +42,7 @@ function move(
 }
 
 export function pdfSessions() {
-  const sessions = new Map<string, Position>()
+  const sessions = new Leases<Position>()
   return (work: Work, call: Call, id: string, command: Motion): Answer | Refusal => {
     const opened = work.file(id, 'main', 'save')
     if (isRefusal(opened)) return opened
@@ -49,15 +50,14 @@ export function pdfSessions() {
     if (opened.type.name !== 'pdf' || project === undefined)
       return refuse('unsupported', 'Choose a PDF for private navigation')
     const now = Date.now()
-    for (const [key, value] of sessions) if (value.until <= now) sessions.delete(key)
     const { organisation_id, person_id, session_id } = call.who
     const key = JSON.stringify([organisation_id, person_id, session_id, id])
-    const prior = sessions.get(key)
+    const prior = sessions.at(key, now)
     const revision = opened.row.revision
     let position: Position | Refusal
     if (command.step === 'start') {
       if (command.revision !== revision) return stale()
-      if (prior === undefined && sessions.size >= 500)
+      if (prior === undefined && !sessions.hasRoomFor(call.who))
         return refuse('again', 'Close a PDF session or wait for it to expire')
       position = {
         session: freshKey('view'),
@@ -88,8 +88,8 @@ export function pdfSessions() {
     const closing = command.step === 'close'
     const updated = position
     work.later(() => {
-      if (closing) sessions.delete(key)
-      else sessions.set(key, updated)
+      if (closing) sessions.end(key)
+      else sessions.set(key, call.who, updated)
     })
     return answered(
       {

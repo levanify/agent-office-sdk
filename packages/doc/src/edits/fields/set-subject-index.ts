@@ -26,7 +26,7 @@ import { asSteps } from '../undo/put-back.ts'
 export const setSubjectIndex = defineEdit<DocReader, Doc>()({
   ...asSteps,
   name: 'setSubjectIndex',
-  says: 'Mark a body paragraph at its start with one to three subject levels. Add remove to unmark it. Omit both at and levels to refresh the index or remove it with all marks.',
+  says: 'Mark a body paragraph at its start with one to three subject levels, or remove to unmark it. Without at and levels, refresh the index or remove it with all marks.',
   input: z.strictObject({
     at: At.optional(),
     levels: subjectLevels.optional(),

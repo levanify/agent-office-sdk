@@ -3,6 +3,7 @@ import type { DocumentPages } from '../layout/document-pages.ts'
 import type { BlockPlace } from '../layout/text-places.ts'
 import type { DocReader } from '../model/doc.ts'
 import { headingsOf } from '../model/headings.ts'
+import type { BlockId } from '../model/ids.ts'
 import { bookmarksOf } from '../model/reference-numbers.ts'
 import { idOf } from '../model/tree.ts'
 
@@ -18,6 +19,17 @@ function bookmarkPlaces(doc: DocReader): ReadonlyMap<string, BlockPlace> {
   }
   return places
 }
+function printedWords(doc: DocReader, id: BlockId): string {
+  const paragraph = doc.blocks[doc.blockAt(id) ?? -1]?.element
+  if (paragraph === undefined) return ''
+  return doc
+    .inline(paragraph)
+    .pieces.filter(({ deleted, run }) => deleted === undefined && !doc.formatting.run(run, paragraph).hidden)
+    .map(({ text }) => text)
+    .join('')
+    .replaceAll(/[\s\uFFFC]+/g, ' ')
+    .trim()
+}
 export function pagePlaces(doc: DocReader, all: DocumentPages, chosen: readonly number[]): PagePlaces {
   const order = new Map(chosen.map((page, i) => [page, i]))
   let bookmarks: ReadonlyMap<string, BlockPlace> | undefined
@@ -29,9 +41,12 @@ export function pagePlaces(doc: DocReader, all: DocumentPages, chosen: readonly 
   return {
     headings: () =>
       headingsOf(doc)
-        .flatMap(({ block, text, level, label }): readonly PageHeading[] => {
-          const point = pointOf({ block, offset: 0 })
-          return point === undefined ? [] : [{ ...point, level, title: label === '' ? text : `${label} ${text}` }]
+        .flatMap(({ block, level, label }): readonly PageHeading[] => {
+          const point = pointOf({ block, offset: 0 }),
+            text = printedWords(doc, block)
+          return point === undefined || text === ''
+            ? []
+            : [{ ...point, level, title: label === '' ? text : `${label} ${text}` }]
         })
         .toSorted((a, b) => a.page - b.page),
     named: (name) => {

@@ -113,6 +113,7 @@ export const selections: Readonly<Record<Kind, Fields>> = {
     changes: ['reviewChanges'],
     citeAt: ['setBibliographySource'],
     contents: ['updateContents'],
+    fields: ['form'],
     first: ['joinParagraphs'],
     footnote: ['setFootnote'],
     paragraphs: ['setList'],

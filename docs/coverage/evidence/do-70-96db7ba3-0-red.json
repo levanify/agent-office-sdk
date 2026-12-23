@@ -1,0 +1,11 @@
+{
+  "id": "DO-70",
+  "kind": "red",
+  "build": "96db7ba300274d85d6f5cf0ad454b4c42e265bf2",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/long-paragraph-red.xml ./packages/checks/src/engines/long-paragraph.test.ts",
+  "fixture": "packages/checks/src/engines/long-paragraph.test.ts",
+  "expected": "Expected: < 5000",
+  "actual": "AssertionError: expect(received).toBeLessThan(expected)\n\nExpected: < 5000\nReceived: 7649.839291\n\n      at packages/checks/src/engines/long-paragraph.test.ts:18:39",
+  "file": "packages/checks/src/engines/long-paragraph.test.ts",
+  "title": "F04 opens and copies one ODT paragraph with 10,000 separate runs without a growing scan [cap:DO-70]"
+}

@@ -35,7 +35,12 @@ export const protectSheet = defineEdit<WorkbookReader, Workbook>()({
       .union([RangeAddress, z.array(RangeAddress).max(200)])
       .optional()
       .describe('Cells that stay open. All others are locked unless their style says otherwise'),
-    allowed: z.array(z.enum(protections)).optional().describe('What else people may still do'),
+    allowed: z
+      .array(z.enum(protections))
+      .optional()
+      .describe(
+        'What else people may still do. A list that names neither selectLockedCells nor selectUnlockedCells stops people choosing cells',
+      ),
   }),
   stored: record({ sheet: SheetId, protection: Protection.nullable(), editable: listOf(Area) }),
   refuses: ['deleted', 'not_allowed', 'wrong_password', 'unsupported'],
