@@ -1,3 +1,5 @@
+import { maxInkPoints } from '../model/slide-ink.ts'
+import { addInk } from './raw-edits.ts'
 import { timingOf } from '../model/transition.ts'
 import { useState, type ReactNode } from 'react'
 import { isRefusal } from '@office/core'
@@ -155,6 +157,7 @@ export function Presenter({
     audience.choose(next)
     point(next)
   }
+  const [inkMessage, sayInk] = useState<{ readonly revision: number; readonly text: string }>()
   const [paused, pause] = useState(false)
   const current = view.deck.slides.find((s) => s.id === state.slide)
   const notes = usePartOfFile(view.host, ({ role, reader }) =>
@@ -162,6 +165,19 @@ export function Presenter({
   )
   const move = (action: Exclude<ShowCommand['action'], 'jump' | 'laser' | 'ink'>): void => {
     session.send({ action, revision: state.revision })
+  }
+  const canSaveInk = usePartOfFile(view.host, () => view.canEdit && view.can('addInk'))
+  const saveInk = (): void => {
+    if (!view.canEdit || !view.can('addInk') || state.black) return
+    const strokes = audience.strokes(maxInkPoints)
+    if (strokes === undefined || strokes.length === 0) {
+      sayInk({
+        revision: state.revision,
+        text: strokes === undefined ? 'Too many points. Erase and draw fewer strokes.' : 'Draw a stroke before saving.',
+      })
+      return
+    }
+    if (view.edit([addInk(state.slide, strokes)], 'Save ink')) move('erase')
   }
   const timed = current === undefined ? undefined : timingOf(view.deck.tree(current.path)).advanceMs
   const playing = state.playback === 'looping' || state.playback === 'playing'
@@ -315,7 +331,10 @@ export function Presenter({
             move('erase')
           }}
         />
-        <small>Marks clear when you leave this slide.</small>
+        {canSaveInk ? <Press says="Save ink" off={state.black} look="plain" onPress={saveInk} /> : null}
+        <small role="status">
+          {inkMessage?.revision === state.revision ? inkMessage.text : 'Unsaved marks clear when you leave this slide.'}
+        </small>
       </div>
       <section>
         <h3>Speaker notes</h3>

@@ -1,3 +1,4 @@
+import type { Stroke } from '../model/slide-ink.ts'
 import type { Clip } from '../model/media.ts'
 import type { PathInput } from '../model/motion-path.ts'
 import type { BuildInput } from '../model/builds.ts'
@@ -63,6 +64,7 @@ export const setShapeStyle = (shapes: readonly string[], look: Readonly<Record<s
   shapes,
   look,
 })
+export const addInk = (slide: string, strokes: readonly Stroke[]): Say<'addInk'> => ({ edit: 'addInk', slide, strokes })
 export const addShape = (
   slide: string,
   kind: string,

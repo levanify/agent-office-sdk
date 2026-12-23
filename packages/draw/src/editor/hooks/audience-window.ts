@@ -1,9 +1,10 @@
 import { slideTransition } from './slide-transition.ts'
 import type { AudienceMark } from '@office/core'
-import { audienceInk } from './audience-ink.ts'
+import { audienceInk, type Overlay } from './audience-ink.ts'
 import { Lifetime, type Stop } from './lifetime.ts'
 
 export interface Audience {
+  readonly strokes: Overlay['strokes']
   readonly show: (
     number: number,
     black: boolean,
@@ -61,6 +62,7 @@ export function audienceWindow(
     if (!other.closed) other.close()
   })
   return {
+    strokes: ink.strokes,
     mark: ink.mark,
     choose: ink.choose,
     show: (number, black, effect, duration, paint) => {
