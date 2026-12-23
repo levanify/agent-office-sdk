@@ -5,13 +5,14 @@ import { readInline } from './inline.ts'
 import { keysIn } from './placeholders.ts'
 import { setting, valueOf } from './tree.ts'
 
-const category = 'Agent Office'
+const library = 'Agent Office'
+export const kinds = { sections: 'Agent Office sections', data: 'Agent Office data' } as const
 export interface Fragment {
   readonly name: string
   readonly part: Element
   readonly blocks: readonly Element[]
 }
-export function fragmentsIn(doc: DocReader): readonly Fragment[] {
+export function fragmentsIn(doc: DocReader, category: string = library): readonly Fragment[] {
   const path = doc.related('glossary'),
     tree = path === undefined ? undefined : doc.tree(path)
   return (tree === undefined ? [] : elementsOf(tree))
@@ -25,7 +26,7 @@ export function fragmentsIn(doc: DocReader): readonly Fragment[] {
     })
     .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))
 }
-export const fragmentPart = (name: string, blocks: readonly Element[]): Element =>
+export const fragmentPart = (name: string, blocks: readonly Element[], category: string = library): Element =>
   element('w:docPart', {}, [
     element('w:docPartPr', {}, [
       setting('w:name', name),

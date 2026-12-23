@@ -1,0 +1,11 @@
+{
+  "id": "DO-56",
+  "kind": "red",
+  "build": "507afcc4f44ea10bda80aefdf1a0aaef1cf94bf0",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Leave required slots without values and send wrong types, unknown names and broken section markers.",
+  "expected": "A document has no edit called popu",
+  "actual": "AssertionError: expect(received).toMatch(expected)\n\nExpected substring or pattern: /^invalid .*total.*paragraph 2.*due.*paragraph 2/\nReceived: \"invalid A document has no edit called populate\"\n",
+  "file": "packages/checks/src/documents/document-templates.test.ts",
+  "title": "W01 names unresolved, mistyped and unknown slots with their places and changes nothing [cap:DO-56] [cap:CMD-DOCUMENT-POPULATE]"
+}

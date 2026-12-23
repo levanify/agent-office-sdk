@@ -131,6 +131,8 @@ export const buildingBlock = (input: {
   readonly replace?: true
   readonly remove?: true
 }): RawEdit => said('buildingBlock', input)
+export const populate = (input: { readonly values: Readonly<Record<string, string | number | null>> }): RawEdit =>
+  said('populate', input)
 export const updateWordFields = (input: {
   readonly at?: string
   readonly instructions?: readonly (typeof instructions)[number][]

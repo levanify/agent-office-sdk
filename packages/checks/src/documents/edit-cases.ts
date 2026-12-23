@@ -5,6 +5,13 @@ const Fields = z.record(z.string(), z.unknown())
 const comment = { edit: 'addComment', at: 'Summary, paragraph 1 "18.4%"', text: 'Is this before tax?' } as const,
   source = { edit: 'citeSource', at: 'Summary', web: 'https://example.com/report' } as const
 const ours: ReadonlyMap<string, readonly RawEdit[]> = new Map<string, readonly RawEdit[]>([
+  [
+    'populate',
+    [
+      { edit: 'insertBlocks', where: 'end', blocks: [{ paragraph: 'Dear {{client}}' }] },
+      { edit: 'populate', values: { client: 'Ada' } },
+    ],
+  ],
   ['removeLink', [{ edit: 'removeLink', at: 'Outlook, paragraph 1' }]],
   ['joinParagraphs', [{ edit: 'joinParagraphs', first: 'Results, paragraph 2' }]],
   ['addComment', [comment]],
