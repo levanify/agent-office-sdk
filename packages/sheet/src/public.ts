@@ -13,7 +13,7 @@ import {
   resolveComment,
   putMarginBack,
 } from '@office/draw'
-import { startCalculating } from './calculator/calculate.ts'
+import { calculatorOf, startCalculating } from './calculator/calculate.ts'
 import { settlingFirst } from './changing/settling-first.ts'
 import {
   catchUp,
@@ -94,6 +94,7 @@ import { restoreAxes } from './edits/undo/restore-axes.ts'
 import { putBack } from './edits/undo/put-back.ts'
 import { cameBackTo } from './returned/came-back.ts'
 import { emptyWorkbook } from './file/empty-workbook.ts'
+import { tallyCells } from './file/packed-cells.ts'
 import { openSnapshot, saveSnapshot } from './file/snapshot.ts'
 import type { Workbook } from './model/open-workbook.ts'
 import type { WorkbookReader } from './model/workbook.ts'
@@ -192,6 +193,10 @@ export const sheet = defineType<WorkbookReader, Workbook>()({
     catchUp(book)
     if (edits === 'said') book.beginBatch()
   },
+  close: (book) => {
+    calculatorOf(book)?.close()
+    book.close()
+  },
   overlaps: (book, a, b) => book.overlaps(a, b),
   settle: (book, context) => settleWorkbook(book, { ...context, fresh: book.takeAsked() ?? context.fresh }),
   putResults,
@@ -203,7 +208,7 @@ export { cellsWritten } from './changing/cells-written.ts'
 export { halvesOf } from './changing/halves.ts'
 export { whatIsLeft } from './changing/what-is-left.ts'
 export { contentIn } from './read/content-in.ts'
-export { emptyWorkbook, openSnapshot, saveSnapshot }
+export { emptyWorkbook, openSnapshot, saveSnapshot, tallyCells }
 export { chartsRead, chartsWritten } from './changing/book-charts.ts'
 export { readWorkbook, type ReadOptions } from './file/read-workbook.ts'
 export { leaveAsXls } from './file/write-xls.ts'

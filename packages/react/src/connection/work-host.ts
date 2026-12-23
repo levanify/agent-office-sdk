@@ -20,7 +20,7 @@ export interface CitedPage {
   readonly id: string
   readonly page: number | undefined
 }
-export type Ended = 'checking' | 'no_access' | 'deleted' | 'unreadable'
+export type Ended = 'checking' | 'no_access' | 'deleted' | 'unreadable' | 'too_large'
 export interface WorkView<Reader, K extends ArtifactKind = EditorKind> extends FileView<Reader> {
   readonly kind: K
   readonly ended: Ended | undefined

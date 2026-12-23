@@ -6,6 +6,7 @@ import type { RestsOn } from '../store/sent.ts'
 import type { Entered, FileStore, Transaction } from '../store/together/transaction.ts'
 import type { HeldFile, FileKey } from './held.ts'
 import type { Registry, Served } from './open-file.ts'
+import type { Memory } from './open-files.ts'
 import type { TaskName, Tasks, Workshop } from './workbench.ts'
 export interface World {
   readonly types: Registry
@@ -16,6 +17,7 @@ export interface World {
   readonly now: () => Date
   readonly report: (error: unknown) => void
   readonly right: RightToChange
+  readonly memory: Memory
 }
 export type How = 'save' | 'source' | 'look'
 export interface Wanted {
@@ -78,7 +80,8 @@ export interface Work {
   readonly openNew: (id: string, branch: string) => Promise<Opened | Refusal>
   readonly version: (opened: Opened, revision: number) => Promise<HeldFile>
   readonly reach: (held: HeldFile, revision: number) => Promise<void>
-  readonly did: (held: HeldFile, change: Change) => void
+  readonly did: (held: HeldFile, change: Change, weight: number) => void
+  readonly weigh: (id: string, snapshot: Uint8Array, revision: number) => void
   readonly later: (run: () => void) => void
 }
 export class NeedMore extends Error {

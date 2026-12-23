@@ -1,3 +1,5 @@
+import { inflateRawSync } from 'node:zlib'
+import { sizesIn } from '@office/ooxml'
 import { type DelimitedOutput, isRefusal, refuse } from '@office/core'
 import type { FontBook } from '@office/draw'
 import {
@@ -30,6 +32,7 @@ import {
   shownAt,
   signedBy,
   snapshotFor,
+  tallyCells,
   trailOf,
   valueAt,
   wentIn,
@@ -40,6 +43,7 @@ import {
   type WorkbookReader,
 } from '@office/sheet'
 import { serve, type Served } from '../artifacts/open-file.ts'
+import { weightOf } from '../artifacts/file-weight.ts'
 import { citedFiles } from './cited-files.ts'
 
 function textSheet(book: WorkbookReader, format: 'csv' | 'tsv', place: string | undefined, settings?: DelimitedOutput) {
@@ -57,6 +61,14 @@ function binaryWriter(write: typeof leaveAsXls, format: 'XLS' | 'XLSB'): typeof 
       ? refuse('invalid', 'The selected worksheet is missing')
       : write(book, copy, selected.name)
   }
+}
+function weighs(snapshot: Uint8Array): number {
+  const packed = sizesIn(snapshot)?.find(({ name }) => name === 'cells.bin')
+  if (packed === undefined) return weightOf(snapshot)
+  const { cells, texts, formulas, parts } = tallyCells(packed.isSqueezed ? inflateRawSync(packed.data) : packed.data)
+  return (
+    weightOf(snapshot, { 'cells.bin': 0, 'texts.json': 4 }) + cells * 560 + texts * 450 + formulas * 1_200 + parts * 500
+  )
 }
 export const spreadsheets = (fonts: FontBook): Served<'spreadsheet'> =>
   serve<WorkbookReader, Workbook, 'spreadsheet'>({
@@ -120,6 +132,7 @@ export const spreadsheets = (fonts: FontBook): Served<'spreadsheet'> =>
     trail: trailOf,
     copy: copyOf,
     snapshotFor,
+    weighs,
     signedBy,
     changeFor,
   })
