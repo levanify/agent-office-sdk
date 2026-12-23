@@ -4,6 +4,7 @@ import { columnLetters, writeBox } from '../model/address.ts'
 import { fixedArrayBox } from '../model/fixed-array.ts'
 import { spillBlocker } from '../calculator/spill-blocker.ts'
 import { lockedCell } from '../model/inherited-style.ts'
+import { checkboxState } from '../model/checkbox-state.ts'
 import { boxIn } from '../model/boxes.ts'
 import { holdsCells } from '../model/holds-cells.ts'
 import type { CellReply, PersonId } from '@office/core'
@@ -66,14 +67,17 @@ export function cellReply(book: WorkbookReader, spot: Spot, cell = cellAt(spot))
           spot.column <= box.toColumn
         )
       })
-    )
+    ) {
+      const state = checkboxState(rule.checkbox, shownValue(cell))
       return {
         ...reply,
         checkbox: {
           ...rule.checkbox,
-          on: typeof reply.value === 'string' && reply.value.toLowerCase() === rule.checkbox.checked.toLowerCase(),
+          on: state === 'checked',
+          state,
         },
       }
+    }
   return reply
 }
 function valueOfCell(book: WorkbookReader, spot: Spot, cell: Cell | undefined): CellReply {

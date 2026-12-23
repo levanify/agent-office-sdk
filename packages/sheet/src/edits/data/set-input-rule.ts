@@ -25,7 +25,7 @@ export const setInputRule = defineEdit<WorkbookReader, Workbook>()({
   name: 'setInputRule',
   version: 1,
   role: 'editor',
-  says: 'Say what may be typed into cells: one of a list, numbers, dates or times within limits, or what a formula allows. It takes the place of the rule in that range, or of the one rule you name',
+  says: 'Say what may be typed into cells: one of a list, numbers, dates or times within limits, or what a formula allows. It takes the place of the rule in that range, or of the one rule you name. Read objects Sheet1!@rules for the numbered rules or Sheet1!@rules:B2 for the bounds and choices of one cell',
   input: z.strictObject({
     range: RangeAddress.optional().describe('The cells. Left out only with "only", and then the rule keeps its cells'),
     rule: Allowed.nullable().describe('null takes the rule away'),

@@ -1,9 +1,9 @@
 import { isRefusal, namesInShort } from '@office/core'
 import { NumberFormats } from '@office/draw'
 import { quotedSheet, writeBox, type Box } from '../model/address.ts'
-import { BoxIndex } from '../model/box-index.ts'
 import { boxIn, contains, meet } from '../model/boxes.ts'
 import { shownValue, type Formula, type Scalar, type StoredFormula } from '../model/cell.ts'
+import { checkboxState, checkboxText } from '../model/checkbox-state.ts'
 import type { ColumnKey, RowKey } from '../model/ids.ts'
 import type { InputRule } from '../model/sheet-parts.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
@@ -33,7 +33,12 @@ export interface Judged {
 }
 export type Offered = { readonly value: Scalar } | { readonly formula: string }
 const mostChoices = 1_000
-const boxOf = ({ row, column }: RuleSpot): Box => ({ fromRow: row, toRow: row, fromColumn: column, toColumn: column })
+export const boxOf = ({ row, column }: RuleSpot): Box => ({
+  fromRow: row,
+  toRow: row,
+  fromColumn: column,
+  toColumn: column,
+})
 export const ruleAt = (sheet: SheetReader, spot: RuleSpot): InputRule | undefined =>
   sheet.parts.inputRules.find((rule) =>
     rule.areas.some((area) => {
@@ -42,27 +47,11 @@ export const ruleAt = (sheet: SheetReader, spot: RuleSpot): InputRule | undefine
     }),
   )
 
-function inputRegions(sheet: SheetReader): (spot: RuleSpot) => InputRule | undefined {
-  const index = new BoxIndex<number>()
-  const rules = sheet.parts.inputRules
-  for (const [priority, rule] of rules.entries())
-    for (const area of rule.areas) {
-      const box = boxIn(sheet, area)
-      if (box !== undefined) index.add(box, priority)
-    }
-  return (spot) => {
-    let first = rules.length
-    for (const priorities of index.crossing([boxOf(spot)]).values())
-      for (const priority of priorities) first = Math.min(first, priority)
-    return rules[first]
-  }
-}
-
 const constant = (stored: StoredFormula): string => stored.text.trim().replace(/^=/, '')
 const isNumber = (text: string): boolean => text !== '' && Number.isFinite(Number(text))
 const plainText = (stored: StoredFormula): string | undefined =>
   /^"((?:[^"]|"")*)"$/.exec(constant(stored))?.[1]?.replaceAll('""', '"')
-const isPlain = (stored: StoredFormula): boolean => isNumber(constant(stored)) || plainText(stored) !== undefined
+export const isPlain = (stored: StoredFormula): boolean => isNumber(constant(stored)) || plainText(stored) !== undefined
 const quoted = (text: string): string => `"${text.replaceAll('"', '""')}"`
 const shownScalar = (value: Scalar): string =>
   typeof value === 'boolean'
@@ -118,29 +107,44 @@ export class InputRules {
           ).text
         : text
     }
+    if (rule.checkbox !== undefined)
+      return `${checkboxText(rule.checkbox.checked)} or ${checkboxText(rule.checkbox.unchecked)}`
     if (rule.kind === 'list' || rule.kind === 'none') return ruleKindWords[rule.kind]
     if (rule.kind === 'custom') return `a value for which ${shown(rule.first)} is true`
     return `${ruleKindWords[rule.kind]} ${comparisonWords[rule.compare]} ${shown(rule.first)}${rule.compare === 'between' || rule.compare === 'notBetween' ? ` and ${shown(rule.second)}` : ''}`
   }
   judge(rule: InputRule, spot: RuleSpot, value: Scalar): Verdict {
     if (rule.kind === 'none' || (value === null && rule.blankAllowed)) return 'fits'
-    const { first, second } = rule
-    if (first === undefined) return 'fits'
-    const formulas = [first, ...(second === undefined ? [] : [second])].map((stored) =>
-      this.#formulaAt(rule, stored, spot),
-    )
+    if (rule.first === undefined) return 'fits'
+    const formulas = this.#formulas(rule, spot)
     if (rule.blankAllowed && formulas.some((formula) => this.#readsBlank(formula, spot))) return 'fits'
+    if (rule.checkbox !== undefined)
+      return ['checked', 'unchecked'].includes(checkboxState(rule.checkbox, value)) ? 'fits' : 'breaks'
     if (rule.kind === 'custom') return truthOf(this.#ask(formulas[0], spot))
     if (rule.kind === 'list') return value === null ? 'breaks' : this.#isChoice(rule, formulas[0], spot, value)
     const measured =
       rule.kind === 'textLength' ? shownScalar(value).length : typeof value === 'number' ? value : undefined
     if (measured === undefined || (rule.kind === 'whole' && !Number.isInteger(measured))) return 'breaks'
-    const [from, to] = formulas.map((formula) => {
+    const [from, to] = this.limits(rule, spot)
+    if (typeof from !== 'number' || (formulas.length > 1 && typeof to !== 'number')) return 'unknown'
+    return fitsLimits(rule, measured, from, typeof to === 'number' ? to : undefined) ? 'fits' : 'breaks'
+  }
+  limits(rule: InputRule, spot: RuleSpot): readonly (Scalar | undefined)[] {
+    return this.#formulas(rule, spot).map((formula) => {
       const limit = this.#ask(formula, spot)
       return limit === null ? 0 : limit
     })
-    if (typeof from !== 'number' || (formulas.length > 1 && typeof to !== 'number')) return 'unknown'
-    return fitsLimits(rule, measured, from, typeof to === 'number' ? to : undefined) ? 'fits' : 'breaks'
+  }
+  written(rule: InputRule, spot: RuleSpot): readonly string[] {
+    const { row, column } = spot
+    return this.#formulas(rule, spot).map((formula) =>
+      writeFormula(formula, { book: this.#book, sheet: this.#sheet, row, column }).replace(/^=/, ''),
+    )
+  }
+  #formulas(rule: InputRule, spot: RuleSpot): readonly Formula[] {
+    return [rule.first, rule.second].flatMap((stored) =>
+      stored === undefined ? [] : [this.#formulaAt(rule, stored, spot)],
+    )
   }
   resultOf(text: string, spot: RuleSpot): Scalar | undefined {
     const formula = readFormula(text, { book: this.#book, sheet: this.#sheet, ...spot })
@@ -272,51 +276,6 @@ function verdictOn(book: WorkbookReader, sheet: SheetReader, rule: InputRule, sp
   return row === undefined || column === undefined
     ? 'unknown'
     : (calc?.suppose([{ sheet: sheet.id, row, column, value }], judge) ?? 'unknown')
-}
-
-interface Proposed {
-  readonly row: RowKey
-  readonly column: ColumnKey
-  readonly content: { readonly typed?: Scalar | undefined; readonly formula?: unknown }
-}
-export function blockedPaste(
-  book: WorkbookReader,
-  sheet: SheetReader,
-  writes: readonly Proposed[],
-): string | undefined {
-  if (sheet.parts.inputRules.length === 0) return undefined
-  const lookup = writes.length > 1 ? inputRegions(sheet) : (spot: RuleSpot) => ruleAt(sheet, spot)
-  const checks: { readonly rule: InputRule; readonly spot: RuleSpot; readonly value: Scalar }[] = []
-  for (const { row, column, content } of writes) {
-    const r = sheet.rows.positionOf(row),
-      c = sheet.columns.positionOf(column)
-    if (r === undefined || c === undefined) return 'A selected cell is no longer here'
-    const spot = { row: r, column: c },
-      rule = lookup(spot)
-    if (rule?.strict === 'stop' && rule.silent !== true && rule.kind !== 'none')
-      checks.push({ rule, spot, value: content.typed ?? null })
-  }
-  if (checks.length === 0) return undefined
-  if (writes.some((w) => w.content.formula !== undefined))
-    return 'This paste includes formulas and cells with stop rules. Paste values so their rules can be checked together'
-  const dynamic = checks.some(({ rule }) => [rule.first, rule.second].some((f) => f !== undefined && !isPlain(f)))
-  const calc = calculatorOf(book)
-  if (dynamic) calc?.readAhead()
-  const judge = (): string[] => {
-    const rules = new InputRules(book, sheet, dynamic ? calc?.workings.cells : undefined),
-      failed: string[] = []
-    for (const { rule, spot, value } of checks)
-      if (rules.judge(rule, spot, value) !== 'fits') failed.push(quotedSheet(sheet.name) + '!' + writeBox(boxOf(spot)))
-    return failed
-  }
-  const failed = dynamic
-    ? calc?.suppose(
-        writes.map(({ row, column, content }) => ({ sheet: sheet.id, row, column, value: content.typed ?? null })),
-        judge,
-      )
-    : judge()
-  if (failed === undefined) return 'The input rules could not be checked. No cells were changed'
-  return failed.length === 0 ? undefined : 'Check the input rules for ' + failed.join(', ') + '. No cells were changed'
 }
 
 export interface Written {
