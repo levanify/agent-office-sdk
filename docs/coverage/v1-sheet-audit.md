@@ -14,7 +14,7 @@ First read on 23 December 2026 at `ad7b0a40f`, and brought up to date the same d
 | --- | --- | --- |
 | SH-08 | Relative formulas, dates past a month end, months, weekdays, quarters and numbered words, by command and by the corner handle | A series that goes up or left from one cell counts forwards. 5 dragged up gives 8, 7, 6, 5 and Excel gives 2, 3, 4, 5 |
 | SH-09 | Search by value, shown text or formula, replacement with undo, the find panel | Only proof |
-| SH-10 | Part of a text styled in a linked cell keeps the other run and the link | Only proof |
+| SH-10 | Part of a text styled in a linked cell keeps the other run and the link | A part could begin or end inside an accented letter, a joined emoji or a flag |
 | SH-11 | Borders, fills, wrapping, alignment | The look of a cell did not say its alignment when read |
 | SH-12 | Currency, dates, colours for negatives, local month names, refusal of a broken code | Only proof |
 | SH-13 | 0 to 180 degrees and stacked letters, on screen, on the printed page and in a fitted row | 181 to 254 degrees were accepted, and no Excel file can hold them. The look of a cell did not say its alignment when read |
@@ -32,13 +32,14 @@ First read on 23 December 2026 at `ad7b0a40f`, and brought up to date the same d
 ## What was built
 
 - SH-08: a series that goes up or left from one cell counts away from it.
+- SH-10: a styled part holds whole characters. A part of one is refused.
 - SH-11 and SH-13: reading a look says its alignment and angle in the words that set them. Angles that Excel cannot hold are refused.
 - SH-14: `addPicture` with `inCell` puts a picture inside a cell. It sorts, copies, clears, prints, saves to XLSX and opens from the form that Excel writes. Formats that cannot hold it say so.
 - SH-26: keys may be calculated or hold pictures, and lists may have 100,000 rows. Deleting many separate rows took time with the square of their number. It now takes one pass, for every edit that deletes rows or columns.
 - SH-28: `clearCells` with `what: "spaces"`, and **Clean up spaces** in the Data menu.
 - SH-30: a table column goes on with its formulas, however they came there.
 
-The other nine needed no change to the product.
+The other eight needed no change to the product.
 
 ## Known limits
 

@@ -25,7 +25,8 @@ const target = (here: Here) => {
   if (cell?.formula !== undefined || cell?.spilledFrom !== undefined || typeof cell?.typed !== 'string') return undefined
   return { ...spot, text: cell.typed, rich: cell.rich }
 }
-const insidePair = (text: string, i: number): boolean => text.charCodeAt(i - 1) >= 0xD800 && text.charCodeAt(i - 1) <= 0xDBFF && text.charCodeAt(i) >= 0xDC00 && text.charCodeAt(i) <= 0xDFFF
+const characters = new Intl.Segmenter('en', { granularity: 'grapheme' })
+const insideCharacter = (text: string, i: number): boolean => i < text.length && characters.segment(text).containing(i)?.index !== i
 
 function styled(text: string, rich: RichText | undefined, from: number, to: number, change: FontChange | null): RichText | undefined {
   const result: RichText[number][] = []
@@ -61,7 +62,7 @@ export const setTextStyle = defineEdit<WorkbookReader, Workbook>()({
     const protectedCell = saysNo(whyProtected(here.sheet, 'formatCells', 'styling part of a cell'))
     if (protectedCell !== undefined) return protectedCell
     const cell = target(here)
-    if (cell === undefined || from >= to || to > cell.text.length || insidePair(cell.text, from) || insidePair(cell.text, to)) return refuse('invalid', 'Select complete characters in a cell containing plain or styled text')
+    if (cell === undefined || from >= to || to > cell.text.length || insideCharacter(cell.text, from) || insideCharacter(cell.text, to)) return refuse('invalid', 'Select complete characters in a cell containing plain or styled text')
     return undefined
   }),
   touches: (book, { sheet, area }) => {
