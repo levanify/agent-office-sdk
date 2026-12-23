@@ -17,7 +17,7 @@ Excel holds an angle of 0 to 180, or 255 for stacked letters. Refuse 181 to 254,
 `addPicture` with `inCell: true` puts the picture into the cell at `at`, as its content. It then belongs to the cell. It sorts, moves, copies, fills and clears with the cell, and it fits into the cell however wide or high that is. A picture without `inCell` keeps floating over the sheet and stays where it is when rows are sorted.
 
 - Refuse `inCell` together with `replace`, `name`, `width` or `height`. Refuse a cell that is locked, covered, part of an array or part of a pivot, as for any other content.
-- Reading the cell answers with `picture`, which holds its description. A formula that reads the cell gets `#VALUE!`, as in Excel.
+- Reading the cell answers with `picture`, which holds its description. A formula that reads the cell gets `#VALUE!`. Excel can also show the picture through a formula such as `=B2` or a lookup. That is left out.
 - XLSX uses the form of Excel: an error cell with a rich value of the kind `_localImage`, and the picture under `xl/media`. A file from Excel with such cells opens with its pictures, and an edited copy keeps them.
 - The grid, the printed page and the picture of a sheet for an agent draw it inside the cell, in proportion.
 - A person chooses a picture with **Add picture in cell** beside **Add picture**.
