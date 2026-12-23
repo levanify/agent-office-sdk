@@ -54,7 +54,7 @@ export const featureWorkbooks: readonly Specimen[] = [
         },
         printed: {
           'page 1 colour behind Anchor': green,
-          'page 1 colour behind 101': white,
+          'page 1 colour behind 101': '#D9E1F2',
           'page 1 colour behind Buoy': red,
           'page 1 colour behind 202': red,
           'page 1 colour behind Crane': blue,
