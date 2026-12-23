@@ -21,6 +21,7 @@ it('M04 keeps workspace environment files out of all six check stages and remove
       'run/lint.mjs',
       'run/format.mjs',
       'run/capabilities.mjs',
+      'factory/inventory.ts',
       'factory/runtime/tests.ts',
       'factory/expanded.ts',
     ]

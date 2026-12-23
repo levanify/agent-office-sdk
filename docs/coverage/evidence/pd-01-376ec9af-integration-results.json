@@ -1,0 +1,627 @@
+{
+ "id": "PD-01",
+ "build": "376ec9af5c5afeb3247bab3627147bee3624d5a8",
+ "run": "Bun test run of pdf-pages.test.ts",
+ "fixture": "The files that these cases create: packages/checks/src/server/pdf-pages.test.ts",
+ "kind": "integration",
+ "rows": [
+  {
+   "file": "packages/checks/src/server/pdf-pages.test.ts",
+   "title": "L09 opens a mixed PDF with an installed client and checks viewer and original access [cap:PD-01]",
+   "surface": "sdk",
+   "operation": "tree order",
+   "expected": [
+    [
+     "4 0 R",
+     "page 1",
+     "Page 1"
+    ],
+    [
+     "3 0 R",
+     "page 2",
+     "Page 2"
+    ]
+   ],
+   "actual": [
+    [
+     "4 0 R",
+     "page 1",
+     "Page 1"
+    ],
+    [
+     "3 0 R",
+     "page 2",
+     "Page 2"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-pages.test.ts",
+   "title": "L09 compares selected pages, transforms, retry and restart over HTTP and MCP [cap:PD-01]",
+   "surface": "http",
+   "operation": "tree order",
+   "expected": [
+    [
+     "4 0 R",
+     "page 1",
+     "Page 1"
+    ],
+    [
+     "3 0 R",
+     "page 2",
+     "Page 2"
+    ]
+   ],
+   "actual": [
+    [
+     "4 0 R",
+     "page 1",
+     "Page 1"
+    ],
+    [
+     "3 0 R",
+     "page 2",
+     "Page 2"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-pages.test.ts",
+   "title": "L09 compares selected pages, transforms, retry and restart over HTTP and MCP [cap:PD-01]",
+   "surface": "mcp",
+   "operation": "tree order",
+   "expected": [
+    [
+     "4 0 R",
+     "page 1",
+     "Page 1"
+    ],
+    [
+     "3 0 R",
+     "page 2",
+     "Page 2"
+    ]
+   ],
+   "actual": [
+    [
+     "4 0 R",
+     "page 1",
+     "Page 1"
+    ],
+    [
+     "3 0 R",
+     "page 2",
+     "Page 2"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-pages.test.ts",
+   "title": "L09 opens a mixed PDF with an installed client and checks viewer and original access [cap:PD-01]",
+   "surface": "sdk",
+   "operation": "discover and execute",
+   "expected": [
+    140,
+    360
+   ],
+   "actual": [
+    140,
+    360
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-pages.test.ts",
+   "title": "L09 compares selected pages, transforms, retry and restart over HTTP and MCP [cap:PD-01]",
+   "surface": "http",
+   "operation": "discover and execute",
+   "expected": [
+    140,
+    360
+   ],
+   "actual": [
+    140,
+    360
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-pages.test.ts",
+   "title": "L09 compares selected pages, transforms, retry and restart over HTTP and MCP [cap:PD-01]",
+   "surface": "mcp",
+   "operation": "discover and execute",
+   "expected": [
+    140,
+    360
+   ],
+   "actual": [
+    140,
+    360
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-pages.test.ts",
+   "title": "L09 opens a mixed PDF with an installed client and checks viewer and original access [cap:PD-01]",
+   "surface": "sdk",
+   "operation": "concurrent page sizes",
+   "expected": [
+    [
+     200,
+     400
+    ],
+    [
+     400,
+     200
+    ]
+   ],
+   "actual": [
+    [
+     200,
+     400
+    ],
+    [
+     400,
+     200
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-pages.test.ts",
+   "title": "L09 compares selected pages, transforms, retry and restart over HTTP and MCP [cap:PD-01]",
+   "surface": "http",
+   "operation": "concurrent page sizes",
+   "expected": [
+    [
+     200,
+     400
+    ],
+    [
+     400,
+     200
+    ]
+   ],
+   "actual": [
+    [
+     200,
+     400
+    ],
+    [
+     400,
+     200
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-pages.test.ts",
+   "title": "L09 compares selected pages, transforms, retry and restart over HTTP and MCP [cap:PD-01]",
+   "surface": "mcp",
+   "operation": "concurrent page sizes",
+   "expected": [
+    [
+     200,
+     400
+    ],
+    [
+     400,
+     200
+    ]
+   ],
+   "actual": [
+    [
+     200,
+     400
+    ],
+    [
+     400,
+     200
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-pages.test.ts",
+   "title": "L09 opens a mixed PDF with an installed client and checks viewer and original access [cap:PD-01]",
+   "surface": "sdk",
+   "operation": "crop transform",
+   "expected": {
+    "page": 1,
+    "width": 100,
+    "height": 200,
+    "matrix": [
+     0,
+     2,
+     2,
+     0,
+     -50,
+     -26
+    ],
+    "warnings": []
+   },
+   "actual": {
+    "page": 1,
+    "width": 100,
+    "height": 200,
+    "matrix": [
+     0,
+     2,
+     2,
+     0,
+     -50,
+     -26
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "file": "packages/checks/src/server/pdf-pages.test.ts",
+   "title": "L09 compares selected pages, transforms, retry and restart over HTTP and MCP [cap:PD-01]",
+   "surface": "http",
+   "operation": "crop transform",
+   "expected": {
+    "page": 1,
+    "width": 100,
+    "height": 200,
+    "matrix": [
+     0,
+     2,
+     2,
+     0,
+     -50,
+     -26
+    ],
+    "warnings": []
+   },
+   "actual": {
+    "page": 1,
+    "width": 100,
+    "height": 200,
+    "matrix": [
+     0,
+     2,
+     2,
+     0,
+     -50,
+     -26
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "file": "packages/checks/src/server/pdf-pages.test.ts",
+   "title": "L09 compares selected pages, transforms, retry and restart over HTTP and MCP [cap:PD-01]",
+   "surface": "mcp",
+   "operation": "crop transform",
+   "expected": {
+    "page": 1,
+    "width": 100,
+    "height": 200,
+    "matrix": [
+     0,
+     2,
+     2,
+     0,
+     -50,
+     -26
+    ],
+    "warnings": []
+   },
+   "actual": {
+    "page": 1,
+    "width": 100,
+    "height": 200,
+    "matrix": [
+     0,
+     2,
+     2,
+     0,
+     -50,
+     -26
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "file": "packages/checks/src/server/pdf-pages.test.ts",
+   "title": "L09 opens a mixed PDF with an installed client and checks viewer and original access [cap:PD-01]",
+   "surface": "sdk",
+   "operation": "repeat in request order",
+   "expected": [
+    true,
+    true,
+    0
+   ],
+   "actual": [
+    true,
+    true,
+    0
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-pages.test.ts",
+   "title": "L09 compares selected pages, transforms, retry and restart over HTTP and MCP [cap:PD-01]",
+   "surface": "http",
+   "operation": "repeat in request order",
+   "expected": [
+    true,
+    true,
+    0
+   ],
+   "actual": [
+    true,
+    true,
+    0
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-pages.test.ts",
+   "title": "L09 compares selected pages, transforms, retry and restart over HTTP and MCP [cap:PD-01]",
+   "surface": "mcp",
+   "operation": "repeat in request order",
+   "expected": [
+    true,
+    true,
+    0
+   ],
+   "actual": [
+    true,
+    true,
+    0
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-pages.test.ts",
+   "title": "L09 opens a mixed PDF with an installed client and checks viewer and original access [cap:PD-01]",
+   "surface": "sdk",
+   "operation": "invalid page 3",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-pages.test.ts",
+   "title": "L09 compares selected pages, transforms, retry and restart over HTTP and MCP [cap:PD-01]",
+   "surface": "http",
+   "operation": "invalid page 3",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-pages.test.ts",
+   "title": "L09 compares selected pages, transforms, retry and restart over HTTP and MCP [cap:PD-01]",
+   "surface": "mcp",
+   "operation": "invalid page 3",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-pages.test.ts",
+   "title": "L09 opens a mixed PDF with an installed client and checks viewer and original access [cap:PD-01]",
+   "surface": "sdk",
+   "operation": "invalid page 0",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-pages.test.ts",
+   "title": "L09 compares selected pages, transforms, retry and restart over HTTP and MCP [cap:PD-01]",
+   "surface": "http",
+   "operation": "invalid page 0",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-pages.test.ts",
+   "title": "L09 compares selected pages, transforms, retry and restart over HTTP and MCP [cap:PD-01]",
+   "surface": "mcp",
+   "operation": "invalid page 0",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-pages.test.ts",
+   "title": "L09 opens a mixed PDF with an installed client and checks viewer and original access [cap:PD-01]",
+   "surface": "sdk",
+   "operation": "invalid pdf.render {\"page\":1,\"scale\":0}",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-pages.test.ts",
+   "title": "L09 compares selected pages, transforms, retry and restart over HTTP and MCP [cap:PD-01]",
+   "surface": "http",
+   "operation": "invalid pdf.render {\"page\":1,\"scale\":0}",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-pages.test.ts",
+   "title": "L09 compares selected pages, transforms, retry and restart over HTTP and MCP [cap:PD-01]",
+   "surface": "mcp",
+   "operation": "invalid pdf.render {\"page\":1,\"scale\":0}",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-pages.test.ts",
+   "title": "L09 opens a mixed PDF with an installed client and checks viewer and original access [cap:PD-01]",
+   "surface": "sdk",
+   "operation": "invalid pdf.render {\"page\":1,\"extra\":1}",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-pages.test.ts",
+   "title": "L09 compares selected pages, transforms, retry and restart over HTTP and MCP [cap:PD-01]",
+   "surface": "http",
+   "operation": "invalid pdf.render {\"page\":1,\"extra\":1}",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-pages.test.ts",
+   "title": "L09 compares selected pages, transforms, retry and restart over HTTP and MCP [cap:PD-01]",
+   "surface": "mcp",
+   "operation": "invalid pdf.render {\"page\":1,\"extra\":1}",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-pages.test.ts",
+   "title": "L09 opens a mixed PDF with an installed client and checks viewer and original access [cap:PD-01]",
+   "surface": "sdk",
+   "operation": "tenant isolation outline",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-pages.test.ts",
+   "title": "L09 compares selected pages, transforms, retry and restart over HTTP and MCP [cap:PD-01]",
+   "surface": "http",
+   "operation": "tenant isolation outline",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-pages.test.ts",
+   "title": "L09 compares selected pages, transforms, retry and restart over HTTP and MCP [cap:PD-01]",
+   "surface": "mcp",
+   "operation": "tenant isolation outline",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-pages.test.ts",
+   "title": "L09 opens a mixed PDF with an installed client and checks viewer and original access [cap:PD-01]",
+   "surface": "sdk",
+   "operation": "tenant isolation object",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-pages.test.ts",
+   "title": "L09 compares selected pages, transforms, retry and restart over HTTP and MCP [cap:PD-01]",
+   "surface": "http",
+   "operation": "tenant isolation object",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-pages.test.ts",
+   "title": "L09 compares selected pages, transforms, retry and restart over HTTP and MCP [cap:PD-01]",
+   "surface": "mcp",
+   "operation": "tenant isolation object",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-pages.test.ts",
+   "title": "L09 opens a mixed PDF with an installed client and checks viewer and original access [cap:PD-01]",
+   "surface": "sdk",
+   "operation": "tenant isolation picture",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-pages.test.ts",
+   "title": "L09 compares selected pages, transforms, retry and restart over HTTP and MCP [cap:PD-01]",
+   "surface": "http",
+   "operation": "tenant isolation picture",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-pages.test.ts",
+   "title": "L09 compares selected pages, transforms, retry and restart over HTTP and MCP [cap:PD-01]",
+   "surface": "mcp",
+   "operation": "tenant isolation picture",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-pages.test.ts",
+   "title": "L09 opens a mixed PDF with an installed client and checks viewer and original access [cap:PD-01]",
+   "surface": "sdk",
+   "operation": "viewer original",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-pages.test.ts",
+   "title": "L09 compares selected pages, transforms, retry and restart over HTTP and MCP [cap:PD-01]",
+   "surface": "http",
+   "operation": "viewer original",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-pages.test.ts",
+   "title": "L09 compares selected pages, transforms, retry and restart over HTTP and MCP [cap:PD-01]",
+   "surface": "mcp",
+   "operation": "viewer original",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/pdf-pages.test.ts",
+   "title": "L09 opens a mixed PDF with an installed client and checks viewer and original access [cap:PD-01]",
+   "surface": "sdk",
+   "operation": "restart unchanged",
+   "expected": [
+    0,
+    true
+   ],
+   "actual": [
+    0,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-pages.test.ts",
+   "title": "L09 compares selected pages, transforms, retry and restart over HTTP and MCP [cap:PD-01]",
+   "surface": "http",
+   "operation": "restart unchanged",
+   "expected": [
+    0,
+    true
+   ],
+   "actual": [
+    0,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-pages.test.ts",
+   "title": "L09 compares selected pages, transforms, retry and restart over HTTP and MCP [cap:PD-01]",
+   "surface": "mcp",
+   "operation": "restart unchanged",
+   "expected": [
+    0,
+    true
+   ],
+   "actual": [
+    0,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/pdf-pages.test.ts",
+   "title": "L09 opens a mixed PDF with an installed client and checks viewer and original access [cap:PD-01]",
+   "surface": "sdk",
+   "operation": "original bytes",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/pdf-pages.test.ts",
+   "title": "L09 compares selected pages, transforms, retry and restart over HTTP and MCP [cap:PD-01]",
+   "surface": "http",
+   "operation": "original bytes",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/pdf-pages.test.ts",
+   "title": "L09 compares selected pages, transforms, retry and restart over HTTP and MCP [cap:PD-01]",
+   "surface": "mcp",
+   "operation": "original bytes",
+   "expected": true,
+   "actual": true
+  }
+ ]
+}

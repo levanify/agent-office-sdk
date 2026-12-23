@@ -1,10 +1,21 @@
 import type { Serious } from '../reports/form.ts'
 
-export interface Fault { readonly name: string; readonly file: string; readonly serious: Serious | null; readonly from: string; readonly to: string; readonly did: string; readonly expected: string; readonly happened: string }
-export const plantedIn = '2c87b683827dc585cc7b80e7d575d6bdda6f7a1b'
+export interface Fault {
+  readonly name: string
+  readonly file: string
+  readonly serious: Serious | null
+  readonly from: string
+  readonly to: string
+  readonly did: string
+  readonly expected: string
+  readonly happened: string
+}
+export const plantedIn = '6fef822e8feef8d82350f4cf1c4941e0f6473371'
 export const faults: readonly Fault[] = [
   {
-    name: 'refused-in-silence', file: 'packages/core/src/changes/local-copy.ts', serious: 'lost work',
+    name: 'refused-in-silence',
+    file: 'packages/core/src/changes/local-copy.ts',
+    serious: 'lost work',
     from: 'const others = this.#below(this.#waiting.filter((w) => w !== lost), () => undefined)\n    return [{ turn, edits: lost.recorded.edits, says: lost.says, reason: refusal.refused, message: refusal.message }, ...others]',
     to: 'this.#below(this.#waiting.filter((w) => w !== lost), () => undefined)\n    return [{ turn, edits: lost.recorded.edits, says: lost.says, reason: refusal.refused, message: refusal.message }]',
     did: 'I worked without a connection for an hour and made two changes, one after the other. Then the connection came back, and the file had been deleted by somebody',
@@ -12,7 +23,9 @@ export const faults: readonly Fault[] = [
     happened: 'It told me about the first one only. The second was gone without a word',
   },
   {
-    name: 'count-of-problems', file: 'packages/core/src/define/input-problem.ts', serious: null,
+    name: 'count-of-problems',
+    file: 'packages/core/src/define/input-problem.ts',
+    serious: null,
     from: 'and ${all.length - mostSaid} more problems',
     to: 'and ${all.length} more problems',
     did: 'An agent of ours sent an edit with seven mistakes in it',
@@ -20,15 +33,20 @@ export const faults: readonly Fault[] = [
     happened: 'The answer lists the first ones and then says "and 7 more problems", as if none had been listed',
   },
   {
-    name: 'number-of-a-property', file: 'packages/ooxml/src/package/copy-record.ts', serious: 'a damaged file',
+    name: 'number-of-a-property',
+    file: 'packages/ooxml/src/package/copy-record.ts',
+    serious: 'a damaged file',
     from: "others.reduce((most, p) => Math.max(most, Number(attribute(p, 'pid') ?? 1)), 1) + 1",
     to: 'others.length + 2',
     did: 'I opened a workbook that somebody had stamped with our own document properties, downloaded it from here, and opened it in Excel',
     expected: 'It opens, as it did before',
-    happened: 'Excel says that it found a problem with some content and wants to repair it. I looked inside: two properties in docProps/custom.xml have the same number',
+    happened:
+      'Excel says that it found a problem with some content and wants to repair it. I looked inside: two properties in docProps/custom.xml have the same number',
   },
   {
-    name: 'tab-in-a-name', file: 'packages/ooxml/src/xml/write.ts', serious: null,
+    name: 'tab-in-a-name',
+    file: 'packages/ooxml/src/xml/write.ts',
+    serious: null,
     from: 'replace(/[&<>"\\n\\r\\t]/g',
     to: 'replace(/[&<>"\\n\\r]/g',
     did: 'I gave a shape a description with a tab in it, saved the file and opened it again',
@@ -36,15 +54,19 @@ export const faults: readonly Fault[] = [
     happened: 'The tab became a space',
   },
   {
-    name: 'words-with-a-hyphen', file: 'packages/draw/src/locale/letters.ts', serious: null,
+    name: 'words-with-a-hyphen',
+    file: 'packages/draw/src/locale/letters.ts',
+    serious: null,
     from: "if (c === \"'\" || c === '-') continue",
-    to: "if (c === \"'\") continue",
+    to: 'if (c === "\'") continue',
     did: 'I sorted a column with the words coop, co-op and cozy',
     expected: 'Excel leaves hyphens out when it compares words, so co-op comes right after coop',
     happened: 'co-op comes after cozy',
   },
   {
-    name: 'axis-the-other-way', file: 'packages/draw/src/charts/scale.ts', serious: null,
+    name: 'axis-the-other-way',
+    file: 'packages/draw/src/charts/scale.ts',
+    serious: null,
     from: '(to - from); return wanted.backwards ? 1 - at : at }',
     to: '(to - from); return at }',
     did: 'I set the value axis of a chart to run in reverse order, and to use a logarithmic scale',
@@ -52,7 +74,9 @@ export const faults: readonly Fault[] = [
     happened: 'The bars are drawn as if the axis ran the usual way',
   },
   {
-    name: 'ends-of-months', file: 'packages/sheet/src/changing/series.ts', serious: null,
+    name: 'ends-of-months',
+    file: 'packages/sheet/src/changing/series.ts',
+    serious: null,
     from: 'day = ends ? 31 : a.day',
     to: '{ day } = a',
     did: 'I typed 28 February and 31 March under each other and dragged them down',
@@ -60,7 +84,9 @@ export const faults: readonly Fault[] = [
     happened: 'It wrote 28 April and 28 May',
   },
   {
-    name: 'minus-one-and-a-half', file: 'packages/sheet/src/values/typed-number.ts', serious: 'a wrong number',
+    name: 'minus-one-and-a-half',
+    file: 'packages/sheet/src/values/typed-number.ts',
+    serious: 'a wrong number',
     from: "(parts[1] === '-' ? -1 : 1) * (Number(parts[2]) + Number(parts[3]) / below)",
     to: "(parts[1] === '-' ? -1 : 1) * Number(parts[2]) + Number(parts[3]) / below",
     did: 'I typed -1 1/2 into a cell',
@@ -68,7 +94,9 @@ export const faults: readonly Fault[] = [
     happened: 'The cell holds minus a half',
   },
   {
-    name: 'capitals-in-a-list', file: 'packages/sheet/src/changing/series.ts', serious: null,
+    name: 'capitals-in-a-list',
+    file: 'packages/sheet/src/changing/series.ts',
+    serious: null,
     from: 'return upper ? word.toUpperCase() : word',
     to: 'return word',
     did: 'I typed JAN into a cell and dragged it to the right',
@@ -76,7 +104,9 @@ export const faults: readonly Fault[] = [
     happened: 'It wrote Feb, Mar, Apr',
   },
   {
-    name: 'spacing-of-turned-shapes', file: 'packages/deck/src/edits/shapes/arrange-shapes.ts', serious: null,
+    name: 'spacing-of-turned-shapes',
+    file: 'packages/deck/src/edits/shapes/arrange-shapes.ts',
+    serious: null,
     from: '(across ? outline(p).width : outline(p).height)',
     to: '(across ? p.width : p.height)',
     did: 'I turned one of three shapes by 90 degrees and spread them out evenly',
@@ -84,7 +114,9 @@ export const faults: readonly Fault[] = [
     happened: 'The gaps beside the turned shape are not equal to each other',
   },
   {
-    name: 'years-of-the-last-century', file: 'packages/deck/src/read/unsourced.ts', serious: null,
+    name: 'years-of-the-last-century',
+    file: 'packages/deck/src/read/unsourced.ts',
+    serious: null,
     from: '/^(19|20)\\d\\d$/',
     to: '/^20\\d\\d$/',
     did: 'I let the product list the numbers of a deck that have no source. One slide says "Founded in 1998"',
@@ -92,7 +124,9 @@ export const faults: readonly Fault[] = [
     happened: '1998 is in the list',
   },
   {
-    name: 'merged-cell-that-loses-its-first-row', file: 'packages/deck/src/model/table-shape.ts', serious: null,
+    name: 'merged-cell-that-loses-its-first-row',
+    file: 'packages/deck/src/model/table-shape.ts',
+    serious: null,
     from: 'rowsOf(table).filter(stays), moveOwners(table, placedRows(table).filter(stays))',
     to: 'rowsOf(table).filter(stays), placedRows(table).filter(stays)',
     did: 'I merged two cells of a table on a slide, one above the other, and then deleted the upper row',
@@ -100,7 +134,9 @@ export const faults: readonly Fault[] = [
     happened: 'The text is gone',
   },
   {
-    name: 'circled-numbers', file: 'packages/doc/src/model/number-text.ts', serious: null,
+    name: 'circled-numbers',
+    file: 'packages/doc/src/model/number-text.ts',
+    serious: null,
     from: 'return n <= 20 ? String',
     to: 'return n <= 50 ? String',
     did: 'I opened a Word document with a list that is numbered with circled numbers and has 25 points',
@@ -108,7 +144,9 @@ export const faults: readonly Fault[] = [
     happened: 'From 21 on there are strange signs instead of numbers',
   },
   {
-    name: 'table-between-two-captions', file: 'packages/doc/src/model/captions.ts', serious: null,
+    name: 'table-between-two-captions',
+    file: 'packages/doc/src/model/captions.ts',
+    serious: null,
     from: "of at.element.name === 'w:tbl' ? [n - 1, n + 1] : [n + 1, n - 1])",
     to: 'of [n + 1, n - 1])',
     did: 'I have a document with two tables, each with its caption above it, and a caption right below the first table belongs to the second one',
@@ -116,7 +154,9 @@ export const faults: readonly Fault[] = [
     happened: 'The first table carries the name of the second',
   },
   {
-    name: 'row-that-begins-later', file: 'packages/doc/src/model/table-grid.ts', serious: null,
+    name: 'row-that-begins-later',
+    file: 'packages/doc/src/model/table-grid.ts',
+    serious: null,
     from: "let column = wholeOf(valueOf(child(row, 'w:trPr'), 'w:gridBefore')) ?? 0",
     to: 'let column = 0',
     did: 'I opened a Word document with a table in which one row begins a column later than the others',
@@ -124,7 +164,9 @@ export const faults: readonly Fault[] = [
     happened: 'The whole row is moved one column to the left',
   },
   {
-    name: 'name-of-a-picture', file: 'packages/sheet/src/read/outline.ts', serious: 'something shown to the wrong person',
+    name: 'name-of-a-picture',
+    file: 'packages/sheet/src/read/outline.ts',
+    serious: 'something shown to the wrong person',
     from: "role === 'viewer' || role === 'commenter' ? forAll",
     to: "role === 'viewer' ? forAll",
     did: 'I put a picture into a workbook. It kept the name of the file on my computer, "Bid for Acme.png". A colleague who may only comment let his assistant list what is in the workbook',
@@ -132,7 +174,9 @@ export const faults: readonly Fault[] = [
     happened: 'The list shows the name of the file',
   },
   {
-    name: 'another-number-in-the-same-place', file: 'packages/server/src/actions/confirm.ts', serious: 'a false approval',
+    name: 'another-number-in-the-same-place',
+    file: 'packages/server/src/actions/confirm.ts',
+    serious: 'a false approval',
     from: '`${l.source_id} ${l.mark}`',
     to: 'l.mark',
     did: 'An agent showed a number of a closed file in a shared document, and I approved it. Later it put the same number of another closed file in the same place. That file is a copy that belongs to somebody else',
@@ -140,7 +184,9 @@ export const faults: readonly Fault[] = [
     happened: 'I was not asked. The document shows a number from a file that nobody agreed to show',
   },
   {
-    name: 'history-in-pages', file: 'packages/server/src/actions/past.ts', serious: null,
+    name: 'history-in-pages',
+    file: 'packages/server/src/actions/past.ts',
+    serious: null,
     from: 'last = shown.at(-1)',
     to: 'last = rows.at(-1)',
     did: 'I read the history of a file page by page',
@@ -148,7 +194,9 @@ export const faults: readonly Fault[] = [
     happened: 'At the end of each page one change is missing',
   },
   {
-    name: 'large-numbers-in-a-search', file: 'packages/server/src/search/asked-words.ts', serious: null,
+    name: 'large-numbers-in-a-search',
+    file: 'packages/server/src/search/asked-words.ts',
+    serious: null,
     from: "replaceAll(/(?<=\\d)[,'](?=\\d{3})/g, '')",
     to: "replace(/(?<=\\d)[,'](?=\\d{3})/, '')",
     did: 'I searched for 1,234,567',
@@ -156,7 +204,9 @@ export const faults: readonly Fault[] = [
     happened: 'It finds nothing. With 1,234 it works',
   },
   {
-    name: 'words-in-capitals', file: 'packages/server/src/actions/closest.ts', serious: null,
+    name: 'words-in-capitals',
+    file: 'packages/server/src/actions/closest.ts',
+    serious: null,
     from: 'steps(word.toLowerCase(), k.toLowerCase())',
     to: 'steps(word, k)',
     did: 'An agent of ours sent CHANGEID instead of changeId',

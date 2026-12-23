@@ -1,0 +1,14 @@
+{
+  "id": "RT-02",
+  "kind": "integration",
+  "build": "376ec9af5c5afeb3247bab3627147bee3624d5a8",
+  "run": "Bun test run of scalar-clients.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/scalar-clients.test.ts",
+  "scope": "26 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "78 matched",
+  "actual": "78 matched",
+  "path": "docs/coverage/evidence/rt-02-376ec9af-integration-results.json",
+  "digest": "a7aa3bf06f4da74e39173b2f81d43b70ea08e8bbfc1378cd0b7776f8d1295ab0"
+}

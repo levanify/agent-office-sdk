@@ -22,7 +22,11 @@ appendFileSync('steps', 'end ' + step + '\\n')
 `
     for (const file of ['check.mjs', 'types.mjs', 'rules.mjs', 'lint.mjs', 'format.mjs', 'capabilities.mjs']
       .map((part) => scripts + part)
-      .concat(['packages/checks/factory/runtime/tests.ts', 'packages/checks/factory/expanded.ts'])) {
+      .concat([
+        'packages/checks/factory/runtime/tests.ts',
+        'packages/checks/factory/expanded.ts',
+        'packages/checks/factory/inventory.ts',
+      ])) {
       const path = join(root, file)
       await mkdir(dirname(path), { recursive: true })
       if (file === scripts + 'check.mjs' || file === scripts + 'types.mjs')
@@ -41,6 +45,7 @@ appendFileSync('steps', 'end ' + step + '\\n')
       'lint.mjs',
       'format.mjs',
       'capabilities.mjs',
+      'inventory.ts',
       'tests.ts',
       'expanded.ts',
     ]
