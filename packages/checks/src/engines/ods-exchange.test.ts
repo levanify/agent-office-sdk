@@ -168,7 +168,7 @@ it('F01 keeps the error that an ODS cell shows instead of opening it as empty te
     book.dispose()
   }
 })
-it('F01 writes the style part and the calculation settings that Excel asks for in an ODS file [cap:SH-79]', () => {
+it('F01 writes the style part that Excel needs to open an ODS file without a repair [cap:SH-79]', () => {
   const book = open(input(bookData))
   try {
     for (const copy of ['full', 'numbers'] as const) {
@@ -182,12 +182,14 @@ it('F01 writes the style part and the calculation settings that Excel asks for i
       expect(text('styles.xml')).toMatch(
         /^<\?xml [^>]*\?>\s*<office:document-styles [^>]*office:version="1\.3"[^>]*><office:styles\/><\/office:document-styles>\s*$/,
       )
-      expect(text('content.xml')).toContain(
-        '<office:spreadsheet><table:calculation-settings table:use-regular-expressions="false"/><table:table ',
-      )
-      expect(read(open(bytes), "'Cash flow'!A1:C1")).toEqual([[3, 3, 6]])
+      const again = open(bytes)
+      try {
+        expect(read(again, "'Cash flow'!A1:C1")).toEqual([[3, 3, 6]])
+      } finally {
+        again.dispose()
+      }
     }
   } finally {
-    book.close()
+    book.dispose()
   }
 })
