@@ -44,7 +44,7 @@ function Updates({ opened, parent, frame }: Pair): ReactNode {
     isSaved(target) &&
     source.lost.length === 0 &&
     target.lost.length === 0
-  const revert = target.revertRefresh(frame.at)
+  const revert = target.revertRefresh?.(frame.at)
   const pause = (): void => {
     follow(undefined)
     say('Automatic updates paused.')
