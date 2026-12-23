@@ -1,0 +1,11 @@
+{
+  "id": "SL-51",
+  "kind": "red",
+  "build": "7cc5e9b3999ccdac8176ae89dcf7daada6de5af8",
+  "run": "bun --no-env-file --no-install test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/sl51-red-a.xml ./packages/core/src/actions/slide-selections.test.ts",
+  "fixture": "E01 T12 offers slide selections and presentations in one published session of a server with decks alone [cap:SL-51]",
+  "expected": "expect(received).toEqual(expected)\n\n  [\n    true,\n-   true,\n-   true,\n-   true,\n-   true,\n+   false,\n+   false,\n+   false,\n+   false,\n  ]\n\n- Expected  - 4\n+ Received  + 4",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n    true,\n-   true,\n-   true,\n-   true,\n-   true,\n+   false,\n+   false,\n+   false,\n+   false,\n  ]\n\n- Expected  - 4\n+ Received  + 4",
+  "file": "packages/core/src/actions/slide-selections.test.ts",
+  "title": "E01 T12 offers slide selections and presentations in one published session of a server with decks alone [cap:SL-51]"
+}

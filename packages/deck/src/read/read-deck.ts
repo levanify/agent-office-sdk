@@ -25,6 +25,7 @@ import { traceOf } from './trace.ts'
 import { slideBackground } from '../model/slide-background.ts'
 import { surroundings } from '../model/inherit.ts'
 import { anchorOf, slideAddress } from '../model/address.ts'
+import { commentAnchor } from '../model/comment-anchor.ts'
 
 export interface ReadAsk extends Pick<SessionRead, 'historyDisplay'> {
   readonly what: 'outline' | 'content' | 'object' | 'comments' | 'trace'
@@ -309,10 +310,11 @@ export function read(full: DeckReader, asked: ReadAsk, fonts?: FontBook): DeckPa
   }
 }
 function commentsOf(deck: DeckReader, { role, place }: ReadAsk): readonly ReadComment[] | Refusal {
-  const only = place === undefined ? undefined : found(deck, place)
+  const quoted = place === undefined ? undefined : commentAnchor(deck, place),
+    only = place === undefined || quoted !== undefined ? undefined : found(deck, place)
   if (isRefusal(only)) return only
   if (role === 'viewer') return []
-  const home = only === undefined ? undefined : anchorOf(only)
+  const home = quoted ?? (only === undefined ? undefined : anchorOf(only))
   return deck.margin.comments
     .filter((c) => home === undefined || c.at === home || c.at.startsWith(`${home}/`))
     .flatMap((c) => {

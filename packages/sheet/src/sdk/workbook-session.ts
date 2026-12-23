@@ -1,7 +1,6 @@
 import { leaveAsXlsb } from '../file/write-xlsb.ts'
 import { leaveAsXls } from '../file/write-xls.ts'
 import { leaveAsOds } from '../file/write-ods.ts'
-import { encryptedNote, locked, unlocked, type EncryptedFile, type FileSecrets } from './encrypted-workbook.ts'
 import { prepareReport } from './workbook-report.ts'
 import { formulaCatalog } from '../read/formula-catalog.ts'
 import { functionToImport, namedFunctions, type NamedFunction, type FunctionImport } from '../read/named-functions.ts'
@@ -22,7 +21,17 @@ import {
   type RawEdit,
   type Refusal,
 } from '@office/core'
-import { foreignFile, linkStatus, type LinkStatus, type FontBook, type Pages } from '@office/draw'
+import {
+  foreignFile,
+  linkStatus,
+  lockedCopy,
+  staysProtected,
+  unlocked,
+  type FileProtection,
+  type LinkStatus,
+  type FontBook,
+  type Pages,
+} from '@office/draw'
 import { scenariosOn, type ScenarioInfo } from '../model/scenario-status.ts'
 import { pivotsOn, type PivotInfo } from '../model/pivot-status.ts'
 import type { CellValue } from '../changing/inputs.ts'
@@ -84,7 +93,15 @@ export class WorkbookSession<Edit extends RawEdit> {
   redo(): SessionEvent | Refusal {
     return this.#session.redo()
   }
-  constructor(engine: Engine, snapshot: Uint8Array, host: WorkbookHost, notes?: readonly string[]) {
+  readonly #protection: FileProtection | undefined
+  constructor(
+    engine: Engine,
+    snapshot: Uint8Array,
+    host: WorkbookHost,
+    notes?: readonly string[],
+    protection?: FileProtection,
+  ) {
+    this.#protection = protection
     this.#session = new LocalSession(engine, snapshot, host, notes)
   }
   objects(
@@ -155,33 +172,47 @@ export class WorkbookSession<Edit extends RawEdit> {
     const book = this.#session.reader
     return book.sheets.flatMap((sheet) => pivotsOn(book, sheet))
   }
+  #leaving(): WorkbookReader | Refusal {
+    if (this.#session.reader === undefined) return closed()
+    return this.#protection === undefined ? this.#session.reader : staysProtected()
+  }
   exportDelimited(format: 'csv' | 'tsv', place?: string, settings?: DelimitedOutput): Left | Refusal {
-    const book = this.#session.reader
-    if (book === undefined) return closed()
+    const book = this.#leaving()
+    if (isRefusal(book)) return book
     const sheet = sheetAt(book, place)
     return isRefusal(sheet) ? sheet : leaveAsCsv(book, sheet, format, settings)
   }
   exportOds(copy: Copy = 'full'): Left | Refusal {
-    return this.#session.reader === undefined ? closed() : leaveAsOds(this.#session.reader, copy)
+    const book = this.#leaving()
+    return isRefusal(book) ? book : leaveAsOds(book, copy)
   }
   exportXls(copy: Copy = 'full', place?: string): Left | Refusal {
-    return this.#session.reader === undefined ? closed() : leaveAsXls(this.#session.reader, copy, place)
+    const book = this.#leaving()
+    return isRefusal(book) ? book : leaveAsXls(book, copy, place)
   }
   exportXlsb(copy: Copy = 'full', place?: string): Left | Refusal {
-    return this.#session.reader === undefined ? closed() : leaveAsXlsb(this.#session.reader, copy, place)
+    const book = this.#leaving()
+    return isRefusal(book) ? book : leaveAsXlsb(book, copy, place)
   }
   exportOffice(copy: Copy = 'full'): Left | Refusal {
+    const book = this.#leaving()
+    return isRefusal(book) ? book : this.#write(copy)
+  }
+  async exportProtected(
+    protection = this.#protection,
+    copy: Copy = 'full',
+  ): Promise<(Left & { readonly revision: number }) | Refusal> {
+    const { revision } = this,
+      left = this.#write(copy)
+    if (isRefusal(left)) return left
+    if (protection === undefined) return refuse('invalid', 'Supply an encryption provider, a file name and a key')
+    const bytes = await lockedCopy(left.bytes, protection)
+    return isRefusal(bytes) ? bytes : { ...left, bytes, revision }
+  }
+  #write(copy: Copy): Left | Refusal {
     if (this.#session.reader === undefined || this.#session.host === undefined) return closed()
     const { now, cut } = this.#session.host.context()
     return leaveAsOffice(this.#session.reader, copy, now, cut)
-  }
-  async exportEncrypted<Key>(
-    file: EncryptedFile,
-    secrets: FileSecrets<Key>,
-    copy: Copy = 'full',
-  ): Promise<Left | Refusal> {
-    const left = this.exportOffice(copy)
-    return isRefusal(left) ? left : locked(left, file, secrets)
   }
   compare(snapshot: Uint8Array): { readonly revision: number; readonly differences: readonly Difference[] } | Refusal {
     if (this.#session.reader === undefined) return closed()
@@ -246,17 +277,14 @@ export class WorkbookFactory<Edit extends RawEdit> {
     const read = foreignFile(() => arrive(bytes, name, settings))
     return isRefusal(read) ? read : new WorkbookSession(this.#engine, read.snapshot, host, read.notes)
   }
-  async importEncrypted<Key>(
+  async openProtected(
     bytes: Uint8Array,
-    file: EncryptedFile,
     host: WorkbookHost,
-    secrets: FileSecrets<Key>,
+    protection: FileProtection,
   ): Promise<WorkbookSession<Edit> | Refusal> {
-    const opened = await unlocked(bytes, file, secrets)
+    const opened = await unlocked(bytes, protection)
     if (isRefusal(opened)) return opened
-    const read = foreignFile(() => arrive(opened, file.name))
-    return isRefusal(read)
-      ? read
-      : new WorkbookSession(this.#engine, read.snapshot, host, [encryptedNote, ...read.notes])
+    const read = foreignFile(() => arrive(opened, protection.name))
+    return isRefusal(read) ? read : new WorkbookSession(this.#engine, read.snapshot, host, read.notes, protection)
   }
 }

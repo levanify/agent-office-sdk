@@ -1,17 +1,7 @@
 import { record, refuse, UserText, Amount, type Refusal } from '@office/core'
 import { z } from 'zod'
-import {
-  CellStyle,
-  type Alignment,
-  Colour,
-  Fill,
-  FixedColour,
-  Font,
-  Line,
-  lineKinds,
-  patterns,
-  type Borders,
-} from '../model/style.ts'
+import { acrossInFile, acrossKinds, downInFile, downKinds } from '../model/alignment-words.ts'
+import { CellStyle, Colour, Fill, FixedColour, Font, Line, lineKinds, patterns, type Borders } from '../model/style.ts'
 import { amount, without } from './lasting.ts'
 
 export const themeNames = [
@@ -28,29 +18,6 @@ export const themeNames = [
   'hyperlink',
   'followedHyperlink',
 ] as const
-const acrossKinds = ['general', 'left', 'centre', 'right', 'fill', 'justify', 'centreAcross', 'distributed'] as const,
-  downKinds = ['top', 'middle', 'bottom', 'justify', 'distributed'] as const
-const acrossInFile = {
-    general: 'general',
-    left: 'left',
-    centre: 'center',
-    right: 'right',
-    fill: 'fill',
-    justify: 'justify',
-    centreAcross: 'centerContinuous',
-    distributed: 'distributed',
-  } as const,
-  downInFile = {
-    top: 'top',
-    middle: 'center',
-    bottom: 'bottom',
-    justify: 'justify',
-    distributed: 'distributed',
-  } as const
-export const acrossSaid = (inFile: Alignment['across']): (typeof acrossKinds)[number] =>
-    acrossKinds.find((k) => acrossInFile[k] === inFile) ?? 'general',
-  downSaid = (inFile: Alignment['down']): (typeof downKinds)[number] =>
-    downKinds.find((k) => downInFile[k] === inFile) ?? 'bottom'
 const share = z.number().min(0).max(1),
   fixed = z.string().regex(/^#[0-9A-Fa-f]{6}$/)
 export const ColourInput = z

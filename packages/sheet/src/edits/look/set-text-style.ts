@@ -1,4 +1,5 @@
 import { defineEdit, isRefusal, placeFrom, record, refuse } from '@office/core'
+import { isInsideSign } from '@office/draw'
 import { z } from 'zod'
 import { hereOf, spotsIn, within, type Here } from '../../changing/edit-parts.ts'
 import { RangeAddress } from '../../changing/inputs.ts'
@@ -13,31 +14,47 @@ import type { Workbook } from '../../model/open-workbook.ts'
 import type { WorkbookReader } from '../../model/workbook.ts'
 import { undoable } from '../undo/put-back.ts'
 
-const font = z.strictObject({
-  name: z.string().min(1).max(31), size: z.number().min(1).max(409), bold: z.boolean(), italic: z.boolean(), strike: z.boolean(),
-  underline: z.enum(['none', 'single', 'double']), colour: z.string().regex(/^#[0-9a-fA-F]{6}$/), raised: z.enum(['none', 'superscript', 'subscript']),
-}).partial()
+const font = z
+  .strictObject({
+    name: z.string().min(1).max(31),
+    size: z.number().min(1).max(409),
+    bold: z.boolean(),
+    italic: z.boolean(),
+    strike: z.boolean(),
+    underline: z.enum(['none', 'single', 'double']),
+    colour: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+    raised: z.enum(['none', 'superscript', 'subscript']),
+  })
+  .partial()
 const offset = z.int().min(0).max(32767)
 const target = (here: Here) => {
   const [spot] = spotsIn(here.sheet, here.box)
   if (spot === undefined) return undefined
   const cell = here.sheet.cell(spot.row, spot.column)
-  if (cell?.formula !== undefined || cell?.spilledFrom !== undefined || typeof cell?.typed !== 'string') return undefined
+  if (cell?.formula !== undefined || cell?.spilledFrom !== undefined || typeof cell?.typed !== 'string')
+    return undefined
   return { ...spot, text: cell.typed, rich: cell.rich }
 }
-const insidePair = (text: string, i: number): boolean => text.charCodeAt(i - 1) >= 0xD800 && text.charCodeAt(i - 1) <= 0xDBFF && text.charCodeAt(i) >= 0xDC00 && text.charCodeAt(i) <= 0xDFFF
 
-function styled(text: string, rich: RichText | undefined, from: number, to: number, change: FontChange | null): RichText | undefined {
+function styled(
+  text: string,
+  rich: RichText | undefined,
+  from: number,
+  to: number,
+  change: FontChange | null,
+): RichText | undefined {
   const result: RichText[number][] = []
   let at = 0
   const add = (s: string, face: FontChange | undefined) => {
     if (s === '') return
     const last = result.at(-1)
-    if (last !== undefined && JSON.stringify(last.font) === JSON.stringify(face)) result[result.length - 1] = { ...last, text: words(last.text + s) }
+    if (last !== undefined && JSON.stringify(last.font) === JSON.stringify(face))
+      result[result.length - 1] = { ...last, text: words(last.text + s) }
     else result.push(face === undefined ? { text: words(s) } : { text: words(s), font: face })
   }
   for (const run of rich ?? [{ text: words(text) }]) {
-    const first = Math.max(0, from - at), end = Math.max(0, to - at)
+    const first = Math.max(0, from - at),
+      end = Math.max(0, to - at)
     add(run.text.slice(0, first), run.font)
     add(run.text.slice(first, end), change === null ? undefined : FontChange.parse({ ...run.font, ...change }))
     add(run.text.slice(end), run.font)
@@ -47,7 +64,10 @@ function styled(text: string, rich: RichText | undefined, from: number, to: numb
 }
 
 export const setTextStyle = defineEdit<WorkbookReader, Workbook>()({
-  name: 'setTextStyle', role: 'editor', version: 1, refuses: ['deleted', 'not_allowed', 'invalid'],
+  name: 'setTextStyle',
+  role: 'editor',
+  version: 1,
+  refuses: ['deleted', 'not_allowed', 'invalid'],
   says: 'Style part of a text cell. Select zero-based UTF-16 offsets from inclusive to exclusive. Omitted font properties stay. Null clears the selected run formatting.',
   input: z.strictObject({ at: RangeAddress, from: offset, to: offset, font: font.nullable() }),
   stored: record({ sheet: SheetId, area: Area, from: Index, to: Index, font: FontChange.nullable() }),
@@ -55,26 +75,50 @@ export const setTextStyle = defineEdit<WorkbookReader, Workbook>()({
     const found = locateCell(book, at)
     if (isRefusal(found)) return found
     if (face !== null && Object.keys(face).length === 0) return refuse('invalid', 'Choose one or more font properties')
-    return { sheet: found.sheet.id, area: found.area, from: Index.parse(from), to: Index.parse(to), font: face === null ? null : FontChange.parse({ ...face, ...face.colour === undefined ? {} : { colour: face.colour.toUpperCase() } }) }
+    return {
+      sheet: found.sheet.id,
+      area: found.area,
+      from: Index.parse(from),
+      to: Index.parse(to),
+      font:
+        face === null
+          ? null
+          : FontChange.parse({ ...face, ...(face.colour === undefined ? {} : { colour: face.colour.toUpperCase() }) }),
+    }
   },
-  check: (book, { sheet, area, from, to }) => within(hereOf(book, sheet, area), 'That cell', (here) => {
-    const protectedCell = saysNo(whyProtected(here.sheet, 'formatCells', 'styling part of a cell'))
-    if (protectedCell !== undefined) return protectedCell
-    const cell = target(here)
-    if (cell === undefined || from >= to || to > cell.text.length || insidePair(cell.text, from) || insidePair(cell.text, to)) return refuse('invalid', 'Select complete characters in a cell containing plain or styled text')
-    return undefined
-  }),
+  check: (book, { sheet, area, from, to }) =>
+    within(hereOf(book, sheet, area), 'That cell', (here) => {
+      const protectedCell = saysNo(whyProtected(here.sheet, 'formatCells', 'styling part of a cell'))
+      if (protectedCell !== undefined) return protectedCell
+      const cell = target(here)
+      if (
+        cell === undefined ||
+        from >= to ||
+        to > cell.text.length ||
+        isInsideSign(cell.text, from) ||
+        isInsideSign(cell.text, to)
+      )
+        return refuse('invalid', 'Select complete characters in a cell containing plain or styled text')
+      return undefined
+    }),
   touches: (book, { sheet, area }) => {
-    const touches = new Touches(book), here = hereOf(book, sheet, area)
+    const touches = new Touches(book),
+      here = hereOf(book, sheet, area)
     if (here !== undefined) {
       touches.boxes(here.sheet, [here.box], 'uses', 'content')
       touches.boxes(here.sheet, [here.box], 'writes', 'format')
     }
     return touches.done({ uses: placeFrom(sheet), what: 'existence' })
   },
-  apply: (book, { sheet, area, from, to, font: face }) => undoable(book, (recording) => {
-    const here = hereOf(book, sheet, area), cell = here === undefined ? undefined : target(here)
-    if (cell !== undefined) recording.content(sheet, cell.row, cell.column, { typed: cell.text, rich: styled(cell.text, cell.rich, from, to, face) })
-  }),
+  apply: (book, { sheet, area, from, to, font: face }) =>
+    undoable(book, (recording) => {
+      const here = hereOf(book, sheet, area),
+        cell = here === undefined ? undefined : target(here)
+      if (cell !== undefined)
+        recording.content(sheet, cell.row, cell.column, {
+          typed: cell.text,
+          rich: styled(cell.text, cell.rich, from, to, face),
+        })
+    }),
   example: { at: 'Revenue!A1', from: 0, to: 3, font: { bold: true, colour: '#174664' } },
 })

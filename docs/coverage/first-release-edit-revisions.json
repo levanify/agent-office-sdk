@@ -96,6 +96,18 @@
     "current": "b13e846ada5a09265390777cc7f7dc5af813f842a3a9b9b87dd222b9ac059a2d"
   },
   {
+    "id": "CMD-DOCUMENT-SET-SECTION",
+    "field": "inputs",
+    "prior": "aa274dbdf1507356b1c17679026c3960a333d517cdfd157965f9984363ae456c",
+    "current": "d448415112fa8ca96a5e4c16ff32bcaf4bee13e0cbc30abd2978e8893fc81020"
+  },
+  {
+    "id": "CMD-DOCUMENT-SET-HEADER-FOOTER",
+    "field": "inputs",
+    "prior": "34bbaceec999f2b4d3eb2437cf6eb413c2687b6babc0481bf54e5d2065d1f267",
+    "current": "4abe1e42f79d299a7584fe996e58b28f0a016c4f9aa4a7f52d7a5604b22267a6"
+  },
+  {
     "id": "CMD-DOCUMENT-UPDATE-LINKS",
     "field": "inputs",
     "prior": "eba396e525754fd69d6817fe7a5819a05eceb00d7970cbe5c3a5590bbfbe5b51",
