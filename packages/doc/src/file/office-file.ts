@@ -63,6 +63,14 @@ export const notCurrent = (doc: DocReader): readonly NotCurrent[] =>
       place = doc.addressOf(l.at)
     return state === undefined || place === undefined ? [] : [{ place, state, lastKnown: l.value ?? l.shown }]
   })
+export function staysOut(unreadable: readonly string[]): Refusal | undefined {
+  return unreadable.length === 0
+    ? undefined
+    : refuse(
+        'invalid',
+        `We cannot make a clean copy, because this part of the file is damaged: ${unreadable.join(', ')}. Somebody who can edit the document can still download a full copy, or the file as it was uploaded`,
+      )
+}
 export function writeOffice(
   doc: DocReader,
   {
@@ -86,7 +94,7 @@ export function writeOffice(
 ): Left | Refusal {
   if (format !== 'office')
     return refuse('invalid', 'A document cannot be a csv or tsv file. Ask for office, pdf or png')
-  const { bytes, macros, unknownPages } = writeDocument(doc, {
+  const { bytes, macros, unknownPages, unreadable } = writeDocument(doc, {
     copy: copy === 'full' ? 'full' : 'clean',
     ...(pageOf === undefined ? {} : { pageOf }),
     ...(countersAt === undefined ? {} : { countersAt }),
@@ -94,6 +102,8 @@ export function writeOffice(
     ...(cut === undefined ? {} : { cut }),
     ...(title === undefined ? {} : { title }),
   })
+  const refused = staysOut(unreadable)
+  if (refused !== undefined) return refused
   return {
     bytes,
     ...(unknownPages ? { notes: [pagesNote] } : {}),
