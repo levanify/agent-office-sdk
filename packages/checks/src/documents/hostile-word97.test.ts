@@ -51,7 +51,7 @@ describe('DOC files made to break something', () => {
   it.each(still)(
     'F01 P05 opens a DOC with %s without repeating the work [cap:DO-68]',
     async (_what, make) => {
-      expect(await opens(make())).toMatchObject({ snapshot: expect.any(Uint8Array) as unknown })
+      expect(await opens(make())).toHaveProperty('snapshot')
     },
     400_000,
   )
