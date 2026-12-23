@@ -41,7 +41,7 @@ const endings: Readonly<Record<Ended, { readonly title: string; readonly text: s
   },
   too_large: {
     title: 'This file is too large for this server',
-    text: 'You can still download it, and an agent can still read it. To change it here, split it into smaller files, or give the server more memory',
+    text: 'You can still download it, and an agent can still read it. To show it to others, upload it into a workspace that is shared with them. To change it here, split it into smaller files',
   },
   unreadable: { title: 'This page is out of date', text: 'Reload it to get the current version' },
 }

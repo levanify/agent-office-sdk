@@ -1,4 +1,11 @@
-import { asUploaded, forTheAddIn, noSignatureHere, ofADraft, signatureEnded } from './download-notes.ts'
+import {
+  asUploaded,
+  forTheAddIn,
+  noSignatureHere,
+  ofADraft,
+  signatureEnded,
+  tooLargeToWrite,
+} from './download-notes.ts'
 import { asItArrived, type Made } from './original-file.ts'
 import { doubtOf, pageOf, type Inspection } from './download-warnings.ts'
 import { mergeDownload } from './merge-exports.ts'
@@ -94,7 +101,8 @@ async function make(work: Work, about: About, input: Input, copy: Copy): Promise
       takes: { of: await gather(), how: { copy, format, place, delimited: input.delimited } },
       revision,
     }))
-    if (isRefusal(written)) return written
+    if (isRefusal(written))
+      return written.refused === 'too_large' && format === 'office' ? tooLargeToWrite(row.title) : written
     const no = await whyNotGiven(work, about, { copy, revision: written.revision, faults: written.made.faults })
     if (no !== undefined) return no
     const bytes =

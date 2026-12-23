@@ -335,7 +335,12 @@ async function reading(work: Work, about: About, input: Input, what: ReadKind): 
     revision,
   }))
   return isRefusal(found)
-    ? found
+    ? found.refused === 'too_large' && needs(role, 'editor') !== undefined
+      ? refuse(
+          'too_large',
+          'This file is too large to be shown on this server to somebody who may not edit it. Somebody with the role editor can read more of it, and download it as it was uploaded',
+        )
+      : found
     : {
         ...found.made,
         revision: found.revision,

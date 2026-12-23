@@ -39,11 +39,11 @@ const pauses = 100,
 const tooLarge = (needed: number | undefined, there: number): Refusal =>
   refuse(
     'too_large',
-    `This file is too large to be changed on this server. ${
+    `This file is too large to be changed, shared or moved on this server. ${
       needed === undefined
         ? 'More memory would not help'
         : `That needs a server with about ${gigabytes(needed)} GB of memory, and this one has ${gigabytes(there)} GB`
-    }. You can still read it and download it as it was uploaded. To change, share or move it, split it into smaller files`,
+    }. An agent can still read it, and people who may edit it can download it as it was uploaded. To show it to others, upload it into a workspace that is shared with them. To change it, split it into smaller files`,
   )
 export const tooMany = (): Refusal =>
   refuse(
