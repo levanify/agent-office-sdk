@@ -1,7 +1,9 @@
 import { areaStack, incomplete } from './area-blanks.ts'
+import { isStock } from './chart-spec.ts'
 import type { Axis, ChartSpec, Dots, Group, Line } from './chart-spec.ts'
 import { blanksOf, dotAt, isPercent, missingIn, valueExtent, zeroBase, type Missing } from './chart-scales.ts'
 import { formatOf, shown } from './formats-of-values.ts'
+import { stockNotes } from './stock.ts'
 import { extentOf, numberScale, type Extent } from './scale.ts'
 
 const usualRoom = 8
@@ -43,7 +45,7 @@ function measuredIn(spec: ChartSpec): readonly Measured[] {
             seen: valueExtent(plot, on, false, blanks),
             percent: isPercent(plot, on),
             apart: false,
-            filled: groups.some((g) => g.kind !== 'line'),
+            filled: groups.some((g) => g.kind !== 'line' && !isStock(g.kind)),
             format: groups[0]?.series[0].values.format,
           },
         ]
@@ -118,6 +120,11 @@ export function missingNotes(spec: ChartSpec, list: readonly (Line | Dots)[]): r
     areaNotes: string[] = []
   if (plot.kind === 'axes')
     for (const group of plot.groups) {
+      if (isStock(group.kind)) {
+        areas.add(group)
+        areaNotes.push(...stockNotes(spec, group))
+        continue
+      }
       const stack = areaStack(group, blanks.area)
       if (stack === undefined && group.stack !== 'percent') continue
       const rows = new Set<number>()

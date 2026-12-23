@@ -9,6 +9,8 @@ import { SpreadsheetFinder } from './spreadsheet-finder.tsx'
 const beginsWith: Readonly<Partial<Record<ChartKind, keyof typeof firstNumbers>>> = {
   bridge: 'bridge',
   football_field: 'football_field',
+  candlestick: 'candlestick',
+  high_low_close: 'high_low_close',
   scatter: 'points',
   bubble: 'bubbles',
   pie: 'one',

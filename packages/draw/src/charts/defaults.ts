@@ -2,6 +2,7 @@ import type { NonEmpty } from '@office/core'
 import { element, type Element } from '@office/ooxml'
 import { value } from './assembled.ts'
 import { kindRules, type Drawn } from './chart-rules.data.ts'
+import { isStock } from './chart-spec.ts'
 import type { Axes, Axis, Data, Labels, Legend, NumberLook, RowLabels, Title, Value } from './chart-spec.ts'
 import type { ChartTheme } from './theme-colours.ts'
 import {
@@ -63,9 +64,9 @@ export const markerOf = (symbol: string, size: number, colour: Colour): Element 
 export const noMarker = (): Element => element('c:marker', {}, [value('c:symbol', 'none')])
 const sliceLook = (): Element => withLine(undefined, { colour: { theme: 'light1' }, width: 1 })
 export const seriesLook = (drawn: Drawn, number: number, colour: Colour = seriesColour(number)): Element =>
-  kindRules[drawn].stroked
+  kindRules[drawn].stroked && !isStock(drawn)
     ? drawnLine(colour)
-    : drawn === 'dots'
+    : drawn === 'dots' || isStock(drawn)
       ? withLine(undefined, { colour: 'none' })
       : drawn === 'pie' || drawn === 'rings'
         ? sliceLook()
@@ -133,14 +134,26 @@ export function usualAxes(labels: RowLabels, format: string | undefined, flat: b
   }
   return { x, y }
 }
-export function radarAxes(labels: RowLabels, format: string | undefined): Axes {
+function labelledAxes(labels: RowLabels, format: string | undefined): Axes {
   const { x, y } = usualAxes(
     { kind: labels.kind === 'none' ? 'none' : 'text', levels: labels.levels, formats: labels.formats ?? [] },
     format,
     false,
     true,
   )
-  return { x: { ...x, grid: y.grid, format: { code: labels.format ?? 'General', linked: true } }, y }
+  return { x: { ...x, format: { code: labels.format ?? 'General', linked: true } }, y }
+}
+export function radarAxes(labels: RowLabels, format: string | undefined): Axes {
+  const { x, y } = labelledAxes(labels, format)
+  return { x: { ...x, grid: y.grid }, y }
+}
+export function stockAxes(labels: RowLabels, format: string | undefined): Axes {
+  const [level = []] = labels.levels,
+    days = level.filter((v) => typeof v === 'number' && Number.isInteger(v)).toSorted((a, b) => Number(a) - Number(b)),
+    sorted = { ...labels, levels: [days] }
+  return labels.kind === 'numbers' && days.length === level.length && datesIn(sorted)
+    ? usualAxes(sorted, format, false, true)
+    : labelledAxes(labels, format)
 }
 export const dotAxes = (x: string | undefined, y: string | undefined): Axes => {
   const line = withLine(withFill(undefined, 'none'), { colour: axisGrey, width: 0.75 }),
@@ -188,15 +201,11 @@ const dateStep = (values: readonly Value[]): string => {
   const least = daysIn(values).reduce((gap, days) => Math.min(gap, days), Infinity)
   return least >= 360 ? 'years' : least >= 28 ? 'months' : 'days'
 }
+export const showsDates = (format: string | undefined): boolean =>
+  format !== 'General' && /[dmy]/i.test((format ?? '').replace(/"[^"]*"|\[[^\][]*\]|\\./g, ''))
 export const datesIn = (labels: RowLabels): boolean => {
   const steps = daysIn(labels.levels[0] ?? [])
-  return (
-    /[dmy]/i.test((labels.format ?? '').replace(/"[^"]*"|\[[^\][]*\]|\\./g, '')) &&
-    labels.format !== 'General' &&
-    labels.formats === undefined &&
-    steps.length > 0 &&
-    steps.every((d) => d > 0)
-  )
+  return showsDates(labels.format) && labels.formats === undefined && steps.length > 0 && steps.every((d) => d > 0)
 }
 
 export const plainLabels = (place: Labels['place'], change: Partial<Labels> = {}): Labels => ({

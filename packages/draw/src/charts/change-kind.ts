@@ -2,12 +2,14 @@ import { each, isRefusal, refuse, some, type Refusal } from '@office/core'
 import { element } from '@office/ooxml'
 import { drawnAs, isRound, linesOf, standAlone, type Chart, type Wrong } from './chart.ts'
 import type { Drawn } from './chart-rules.data.ts'
+import { isStock, stockNamed } from './chart-spec.ts'
 import type { Axes, Axis, ChartSpec, Data, Line, Plot, RowLabels, Rows, Source } from './chart-spec.ts'
 import { lostPieces, styledFor } from './convert-series.ts'
 import { legendAt, plainLabels, radarAxes, usualAxes, type House } from './defaults.ts'
 import { derivedNumbers, movedData, readsPosition, settled } from './derived.ts'
 import { fromZero, withPlot } from './from-zero.ts'
 import { newGroup, newLine } from './new-series.ts'
+import { inStockOrder, stockAxesFrom, stockFault } from './stock.ts'
 import { words } from './looks.ts'
 import { largest } from './largest.ts'
 import { onAxes, sharedX, wouldLose, type KindChange } from './kind-options.ts'
@@ -144,10 +146,16 @@ export function withKind(chart: Chart, change: KindChange, house: House, source:
   const [kind, stack] = to,
     percentBefore = plot.kind === 'axes' && plot.groups.every((g) => g.stack === 'percent'),
     straight = new Set(spec.straights.map((s) => s.series)),
-    own = some(next.filter((l) => !straight.has(l.number))) ?? next
+    plain = some(next.filter((l) => !straight.has(l.number))) ?? next,
+    stock = stockNamed(kind),
+    own = stock === undefined ? plain : inStockOrder(stock, plain)
   const alone = standAlone(kind)
   if (alone !== undefined && straight.size > 0)
     return refuse('kinds_cannot_mix', `${alone} cannot share a chart with a straight line. Remove it first`)
+  if (isRefusal(own)) return own
+  const { labels } = plot.rows,
+    fault = stock === undefined ? undefined : stockFault(stock, labels, own, spec.from1904)
+  if (fault !== undefined) return fault
   const axes =
       plot.kind === 'axes'
         ? plot.first
@@ -165,6 +173,7 @@ export function withKind(chart: Chart, change: KindChange, house: House, source:
       : kind === 'bar'
         ? flat(axes)
         : upright(axes)
+  const first = asPercent(turned, stack === 'percent', percentBefore, own[0].values.format)
   const previous = plot.kind === 'axes' && plot.groups.length === 1 ? plot.groups[0] : undefined
   const rotating =
     spec.finance === undefined &&
@@ -183,26 +192,30 @@ export function withKind(chart: Chart, change: KindChange, house: House, source:
   const lineBack =
       plot.kind === 'axes' ? plot.groups.flatMap((g) => g.series).filter((s) => straight.has(s.number)) : [],
     lineGroup = some(lineBack),
+    wasStock = plot.kind === 'axes' && isStock(plot.groups[0].kind),
     legend =
-      plot.kind === 'axes'
-        ? spec.finance === undefined || spec.finance.kind === 'growth'
-          ? spec.legend
+      stock !== undefined
+        ? undefined
+        : plot.kind === 'axes' && !wasStock
+          ? spec.finance === undefined || spec.finance.kind === 'growth'
+            ? spec.legend
+            : own.length > 1
+              ? (spec.legend ?? legendAt('bottom'))
+              : undefined
           : own.length > 1
             ? (spec.legend ?? legendAt('bottom'))
             : undefined
-        : own.length > 1
-          ? (spec.legend ?? legendAt('bottom'))
-          : undefined
   return withPlot(
     settled({
       ...common,
       legend,
+      blanks: stock === undefined ? common.blanks : 'gap',
       table: round ? undefined : common.table,
       plot: {
         kind: 'axes',
         rows: plot.rows,
         groups: lineGroup === undefined ? [group] : [group, newGroup('line', 'none', 'first', lineGroup)],
-        first: asPercent(turned, stack === 'percent', percentBefore, own[0].values.format),
+        first: stock === undefined ? first : stockAxesFrom(first, labels, own[0].values.format),
       },
     }),
     (made) => fromZero(made, plot),

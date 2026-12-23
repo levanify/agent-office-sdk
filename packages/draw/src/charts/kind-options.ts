@@ -17,6 +17,8 @@ export const plainChartKinds = [
   'doughnut',
   'radar',
   'filled_radar',
+  'candlestick',
+  'high_low_close',
   'scatter',
   'bubble',
 ] as const
@@ -34,6 +36,8 @@ export const onAxes: Readonly<Partial<Record<PlainKind, readonly [GroupKind, Sta
   percent_area: ['area', 'percent'],
   radar: ['radar', 'none'],
   filled_radar: ['filled_radar', 'none'],
+  candlestick: ['candlestick', 'none'],
+  high_low_close: ['high_low_close', 'none'],
 }
 export interface KindChange {
   readonly kind: PlainKind

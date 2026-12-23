@@ -5,6 +5,8 @@ import { headKinds, withHeads, type Head, type HeadSize } from '../layout/arrow-
 import type { Instruction, Stroke } from '../model/drawing.ts'
 import type { Dots, Group, Line, Plot } from './chart-spec.ts'
 import { dotAt, isError, numberAt, stackOf, type Blanks } from './chart-scales.ts'
+import { marksPoints } from './chart.ts'
+import { upDownBars, type Move } from './up-down-bars.ts'
 import { extentOf } from './scale.ts'
 import type { Asked } from './draw-data-labels.ts'
 import type { Drawn, Mark } from './draw-bars.ts'
@@ -156,6 +158,31 @@ const inFrame =
   (p: Spot): boolean =>
     p.x >= frame.x - 1 && p.x <= frame.x + frame.width + 1 && p.y >= frame.y - 1 && p.y <= frame.y + frame.height + 1
 
+function movesIn(
+  { series }: Group,
+  lines: ReadonlyMap<number, readonly (Spot | undefined)[]>,
+  stacks: ReturnType<typeof stackOf>,
+): readonly Move[] {
+  const last = series.at(-1)?.number ?? series[0].number,
+    ends = new Map((lines.get(last) ?? []).flatMap((spot) => (spot === undefined ? [] : [[spot.row, spot] as const]))),
+    height = (number: number, row: number): number => {
+      const part = stacks.get(number)?.[row]
+      return typeof part === 'object' ? part.to : 0
+    }
+  return (lines.get(series[0].number) ?? []).flatMap((start) => {
+    const end = start === undefined ? undefined : ends.get(start.row)
+    return start === undefined || end === undefined
+      ? []
+      : [
+          {
+            x: start.x,
+            from: start.y,
+            to: end.y,
+            falls: height(last, start.row) < height(series[0].number, start.row),
+          },
+        ]
+  })
+}
 export function drawLines(
   group: Group,
   keys: readonly number[],
@@ -208,8 +235,10 @@ export function drawLines(
         extra.push({ kind: 'path', path: `M${first.x} ${reach.least}V${reach.most}`, stroke })
     }
   }
-  if (group.kept.some((e) => e.name === 'c:upDownBars')) looks.note('Up and down bars are left out')
-  const marked = group.kept.find((e) => e.name === 'c:marker')?.attributes['val'] === '1',
+  const bars = group.kept.find((e) => e.name === 'c:upDownBars')
+  if (bars !== undefined)
+    extra.push(...upDownBars(bars, movesIn(group, lines, stacks), categories.slot * plot.frame.width, looks))
+  const marked = marksPoints(group),
     drawn = together(
       group.series.map((s) =>
         drawSeries(

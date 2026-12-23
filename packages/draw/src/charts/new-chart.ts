@@ -1,6 +1,7 @@
 import { isRefusal, refuse, some, type Refusal } from '@office/core'
 import { element, type Element } from '@office/ooxml'
 import { drawnAs, seriesOf, type Chart, type Wrong } from './chart.ts'
+import { stockKinds, stockNamed } from './chart-spec.ts'
 import type { Axes, ChartSpec, Finance, GroupKind, Line, Plot, Rows, Source, Stack } from './chart-spec.ts'
 import {
   chartTitle,
@@ -13,6 +14,7 @@ import {
   radarAxes,
   secondAxes,
   seriesLook,
+  stockAxes,
   usualAxes,
   withNiceFormat,
   type House,
@@ -20,6 +22,7 @@ import {
 import { bridge, countFrom, footballField, totalLine, type Counter, type FinanceParts } from './finance-chart.ts'
 import { newArrow } from './growth-arrow.ts'
 import { settled } from './derived.ts'
+import { inStockOrder, stockFault } from './stock.ts'
 import { fromZero, withPlot } from './from-zero.ts'
 import { withFill, withLine, words } from './looks.ts'
 import { checkedData, isNumber, type NewData, type NewTable } from './new-data.ts'
@@ -48,7 +51,8 @@ export const chartKinds = [
   'stacked_with_totals',
   'growth_line',
 ] as const
-export type ChartKind = (typeof chartKinds)[number]
+export const allChartKinds = [...chartKinds, ...stockKinds] as const
+export type ChartKind = (typeof allChartKinds)[number]
 export interface NewChart {
   readonly kind: ChartKind
   readonly data: NewData
@@ -73,6 +77,8 @@ export const plainKinds: Readonly<Partial<Record<ChartKind, readonly [GroupKind,
   growth_line: ['line', 'none'],
   radar: ['radar', 'none'],
   filled_radar: ['filled_radar', 'none'],
+  candlestick: ['candlestick', 'none'],
+  high_low_close: ['high_low_close', 'none'],
   combo: ['column', 'none'],
 }
 interface Made {
@@ -138,6 +144,22 @@ function tablePlot(
     : undefined
   const lines = some(data.series.map((s) => newLine(s, counter.take(), drawn, labels)))
   if (lines === undefined) return refuse('no_numbers', 'A chart needs at least one series')
+  const stock = stockNamed(group)
+  if (stock !== undefined) {
+    const own = inStockOrder(stock, lines)
+    if (isRefusal(own)) return own
+    const fault = stockFault(stock, data.labels, own, house.from1904 ?? false)
+    if (fault !== undefined) return fault
+    return {
+      legend: 'none',
+      plot: {
+        kind: 'axes',
+        rows,
+        groups: [newGroup(group, 'none', 'first', own)],
+        first: stockAxes(data.labels, own[0].values.format),
+      },
+    }
+  }
   if (group === 'radar' || group === 'filled_radar')
     return {
       legend: lines.length > 1 ? 'bottom' : 'none',

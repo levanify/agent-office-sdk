@@ -3,6 +3,7 @@ import { attribute, child, element, elementsOf, type Element } from '@office/oox
 import { uris } from './chart-rules.data.ts'
 import {
   groupKinds,
+  isStock,
   lineBlanks,
   type LineBlanks,
   type ChartSpec,
@@ -94,16 +95,23 @@ export function memoryElement(spec: ChartSpec): Element | undefined {
       : [element('ao:next', { series: spec.nextSeries, row: spec.nextRow })]
   const straights = spec.straights.map((s) => element('ao:straight', { series: s.series, averageOf: s.averageOf }))
   const { plot } = spec,
-    looks = (plot.kind === 'pie' ? [plot.shown, ...plot.notShown] : plot.kind === 'rings' ? plot.series : []).flatMap(
-      ({ number, before }) =>
-        before === undefined
-          ? []
-          : [
-              element('ao:look', { series: number, kind: before.drawn, smooth: before.smooth }, [
-                before.look,
-                before.marker,
-              ]),
-            ],
+    looks = (
+      plot.kind === 'pie'
+        ? [plot.shown, ...plot.notShown]
+        : plot.kind === 'rings'
+          ? plot.series
+          : plot.kind === 'axes'
+            ? plot.groups.flatMap((g) => (isStock(g.kind) ? g.series : []))
+            : []
+    ).flatMap(({ number, before }) =>
+      before === undefined
+        ? []
+        : [
+            element('ao:look', { series: number, kind: before.drawn, smooth: before.smooth }, [
+              before.look,
+              before.marker,
+            ]),
+          ],
     )
   const pareto = spec.pareto === undefined ? [] : [element('ao:pareto', { threshold: spec.pareto.threshold })]
   const pin = plot.kind === 'pie' || plot.kind === 'rings' ? plot.pin : undefined

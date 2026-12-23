@@ -1,6 +1,6 @@
 import { isRefusal, refuse, some, type Refusal } from '@office/core'
 import { drawnAs, isRound, linesOf, type Chart, type Wrong } from './chart.ts'
-import type { Group, GroupKind, Plot } from './chart-spec.ts'
+import { isStock, type Group, type GroupKind, type Plot } from './chart-spec.ts'
 import { lostPieces, styledFor } from './convert-series.ts'
 import { derivedNumbers, settled } from './derived.ts'
 import { seated, stackFor } from './change-series.ts'
@@ -29,6 +29,11 @@ export function withSeriesKind(
     on = to.on ?? home.on,
     stack = kind === home.kind ? home.stack : stackFor(plot, kind)
   if (kind === home.kind && on === home.on) return chart
+  if (isStock(kind) || isStock(home.kind))
+    return refuse(
+      'kinds_cannot_mix',
+      'All series of a stock chart share one kind and one axis. Change the kind of all series',
+    )
   if (isRound({ kind }) || isRound(home))
     return refuse(
       'kinds_cannot_mix',
