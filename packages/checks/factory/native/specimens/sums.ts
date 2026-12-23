@@ -9,7 +9,7 @@ interface Sums {
   readonly did: string
   readonly given?: Readonly<Record<string, readonly (readonly Entry[])[]>>
   readonly before?: readonly WorkbookEdit[]
-  readonly answers: readonly (readonly [string, Scalar])[]
+  readonly answers: readonly (readonly [formula: string, answer: Scalar, ...caps: readonly string[]])[]
 }
 const typed = (rows: readonly (readonly Entry[])[]): Entry[][] => rows.map((row) => [...row])
 export function sums({ line, name, did, given = {}, before = [], answers }: Sums): Specimen {
@@ -30,8 +30,9 @@ export function sums({ line, name, did, given = {}, before = [], answers }: Sums
           values: [['=' + formula]],
         })),
       ]),
-    claims: answers.map(([formula, expected], n) => ({
+    claims: answers.map(([formula, expected, ...caps], n) => ({
       line,
+      caps,
       did: did + ': ' + formula,
       file: { ['Sheet1!A' + (n * 2 + 1) + ' value']: expected },
     })),

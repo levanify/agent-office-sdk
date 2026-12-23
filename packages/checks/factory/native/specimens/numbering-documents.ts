@@ -15,6 +15,7 @@ export const numberingDocuments: readonly Specimen[] = [
   one({
     name: 'numbered-sections',
     line: 'W05',
+    caps: ['DO-24'],
     did: 'the first pages have roman numbers and the numbers start again in the next section',
     paged: true,
     edits: [
@@ -65,6 +66,7 @@ export const numberingDocuments: readonly Specimen[] = [
     also: [
       {
         line: 'W06',
+        caps: ['DO-15'],
         did: 'the contents show the number that each heading has after the numbers start again',
         live: { 'paragraph 2 text': 'Quays\t1', 'paragraph 3 text': 'Fees\t2', 'paragraph 4 text': 'Staff\t3' },
       },
@@ -80,6 +82,7 @@ export const numberingDocuments: readonly Specimen[] = [
       },
       {
         line: 'W04',
+        caps: ['DO-25'],
         did: 'the lines of one section are numbered and start again on each page',
         printed: {
           'page 1 says 501': false,

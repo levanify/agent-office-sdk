@@ -29,17 +29,22 @@ export const moreDecks: readonly Specimen[] = [
     claims: [
       {
         line: 'D06',
-        did: 'slides are added, one is moved to the front, one is deleted, and notes and a background are set',
+        did: 'slides are added, one is moved to the front, one is deleted, and a background is set',
         file: {
           slides: 3,
           'Slide 1/Title 1 words': 'Third',
           'Slide 2/Title 1 words': 'First',
-          'Slide 2 notes': 'Say hello',
           'Slide 3/Title 1 words': 'Second',
           'Slide 3 background': '174664',
         },
         live: { slides: 3 },
         printed: { pages: 3, 'page 1 says Third': true, 'page 2 says First': true, 'page 3 says Second': true },
+      },
+      {
+        line: 'D06',
+        caps: ['SL-57'],
+        did: 'notes of one line stay with their slide when another slide is moved in front. Notes of several lines are not compared',
+        file: { 'Slide 2 notes': 'Say hello' },
       },
     ],
   },
