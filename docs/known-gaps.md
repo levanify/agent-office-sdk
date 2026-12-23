@@ -106,7 +106,8 @@ Version 1 is a beta. We opened files that our own code wrote in Word, Excel and 
 | Excel | 37 workbooks, 713 comparisons: opening and saving one workbook as a full, clean, numbers-only and password-protected XLSX copy and as XLS, XLSB and ODS, formulas, charts, pivots with a real refresh, passwords. Built on commit `792697fdd` | All 37 match, without a repair |
 | Excel | 2 copies of a workbook with a missing workbook link and a sensitivity table, one of them after the inputs of the table were deleted. Built on commit `0042f0591` | Opened without a repair. Excel keeps the formula of the table and calculates the cells that do not depend on the link |
 | Word | 3 pairs of documents compared by our code, with every difference as a suggestion: an edited version, and two unrelated documents in both directions. Built on commit `e7526c2ca` | Opened without a repair. No suggestion is left after "accept all" or "reject all". "Accept all" gives the text of the second document. Formatting was not compared |
-| Word | 1 clean copy of our own document with a chart to which we added style and colour parts by hand. Built on integration `2c6269ae0` | Opened without a repair, with the chart in its place. The clean copy made by the public source at `0abfedf56` does not open in Word. Clean workbooks and decks with such a chart have no missing part in our own structure check, and were not opened in Excel or PowerPoint |
+| Word | 1 clean copy of our own document with a chart to which we added style and colour parts by hand. Built on integration `2c6269ae0` | Opened without a repair, with the chart in its place. The clean copy made by the public source at `0abfedf56` does not open in Word. |
+| Excel and PowerPoint | 1 clean workbook and 1 clean deck with such a chart. Built on integration `9e581a0ce` | Opened without a repair, with the chart in its place |
 
 ### Not compared again on the final version
 
