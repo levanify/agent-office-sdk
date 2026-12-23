@@ -13,7 +13,7 @@ function likedInWord(): OfficePackage {
     startWith([{ edit: 'insertBlocks', where: 'start', blocks: [{ paragraph: 'Gross 48.2 before tax' }] }]),
   )
   did(file, [{ edit: 'addComment', at: 'paragraph 1 "48.2"', text: 'Amount?' }], contextFrom('a'))
-  did(file, [{ edit: 'addComment', at: 'paragraph 1 "Gross"', text: 'Net?' }], contextFrom('a'))
+  did(file, [{ edit: 'addComment', at: 'paragraph 1 "Gross"', text: 'Net?' }], contextFrom('c'))
   const pack = OfficePackage.open(writeDocument(file.reader).bytes),
     numbers = [...textOf(pack, 'word/commentsExtended.xml').matchAll(/w15:paraId="(\w+)"/g)].map((m) => m[1] ?? ''),
     details = [
