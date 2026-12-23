@@ -161,7 +161,7 @@ export class PdfPainter {
   }
   #image(picture: ReadyPicture): PdfImage | undefined {
     if (this.#opened.has(picture)) return this.#opened.get(picture)
-    const made = this.#embedded(inPdfKind(picture))
+    const made = this.#embedded(inPdfKind(picture) ?? this.#cut(picture, whole))
     this.#opened.set(picture, made)
     return made
   }

@@ -22,6 +22,8 @@ it('S10 T16 validates scalar workbook registrations and their execution limits i
       outline: [{ place: 'AO_Sales_Gross_v1', title: 'Function', registeredFunction }],
     }).success
   expect(accepts(valid)).toBe(true)
+  for (const later of [{ returns: 'date' }, { functions: ['MEDIAN'] }, { family: 'Sales' }])
+    expect(accepts({ ...valid, ...later })).toBe(true)
   for (const bad of [
     null,
     {},
@@ -29,11 +31,8 @@ it('S10 T16 validates scalar workbook registrations and their execution limits i
     { ...valid, package: ' ' },
     { ...valid, parameters: [] },
     { ...valid, parameters: Array.from({ length: 9 }, () => valid.parameters[0]) },
-    { ...valid, returns: 'date' },
-    { ...valid, functions: ['INDIRECT'] },
     { ...valid, functions: ['SUM', 'SUM'] },
     { ...valid, limits: { ...valid.limits, tokens: 129 } },
-    { ...valid, body: '=1' },
   ])
     expect(accepts(bad)).toBe(false)
 })

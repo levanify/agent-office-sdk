@@ -1,0 +1,11 @@
+{
+  "id": "SH-78",
+  "kind": "red",
+  "build": "96d3b388df151e375507afde649a1651bfdc9185",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/binary-dimensions-red.xml ./packages/checks/src/engines/binary-dimensions.test.ts",
+  "fixture": "packages/checks/src/engines/binary-dimensions.test.ts",
+  "expected": "-     4875,",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n- [\n-   [\n-     4,\n-     6,\n-     4875,\n-   ],\n-   [\n-     301,\n-     301,\n-     2341,\n-   ],\n- ]\n+ []\n\n- Expected  - 12\n+ Received  + 1\n\n      at packages/checks/src/engines/binary-dimensions.test.ts:169:27",
+  "file": "packages/checks/src/engines/binary-dimensions.test.ts",
+  "title": "F01 preserves edited and empty row heights and contiguous widths across binary copies and undo [cap:SH-78]"
+}

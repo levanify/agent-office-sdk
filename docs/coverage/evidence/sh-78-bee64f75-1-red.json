@@ -1,0 +1,11 @@
+{
+  "id": "SH-78",
+  "kind": "red",
+  "build": "bee64f757ed26d39b78d6f3094392b5e8819caab",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/binary-geometry-red.xml ./packages/checks/src/engines/binary-geometry.test.ts",
+  "fixture": "packages/checks/src/engines/binary-geometry.test.ts",
+  "expected": "-   1,",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n    0,\n-   1,\n+   8999,\n    0,\n    1,\n  ]\n\n- Expected  - 1\n+ Received  + 1\n\n      at packages/checks/src/engines/binary-geometry.test.ts:86:63",
+  "file": "packages/checks/src/engines/binary-geometry.test.ts",
+  "title": "F01 declares the XLSB used range from stored cells and not from resized empty rows [cap:SH-78]"
+}

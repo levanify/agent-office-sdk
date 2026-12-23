@@ -1,0 +1,14 @@
+{
+  "id": "CMD-DOCUMENT-UPDATE-WORD-FIELDS",
+  "kind": "integration",
+  "build": "e4d141ecec1137083e4ffd797ca2a36f50d953b7",
+  "run": "2026-12-23T05:04:37Z",
+  "fixture": "A shared two-paragraph Word document and a UTC date. Editor and read-only agents, viewer, commenter and unrelated tenant.",
+  "scope": "Discover field refresh, inspect the stored answer with role restrictions, reopen a DOCX, refuse stale changes and mixed modes, then check history, retries, undo and revoked access.",
+  "client": "Installed @office/core, HTTP and MCP clients",
+  "provider": "Bun 1.5.0 Office server with an isolated local database",
+  "expected": "63 matched",
+  "actual": "63 matched",
+  "path": "docs/coverage/evidence/cmd-document-update-word-fields-e4d141ec-observations.json",
+  "digest": "e4886974ec2e3a514cb9cba8b00df3b53102db2ae59caf6a6862388f29c13079"
+}
