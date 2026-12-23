@@ -6,7 +6,7 @@ The full lists are in [release-1.md](release-1.md).
 
 ## Agent Office SDK 0.1.0-beta.1
 
-24 December 2026, tag `v0.1.0-beta.1`
+24 December 2026, tag `v0.1.0-beta.1`. The files say `0.1.0`: this is its first beta.
 
 Spreadsheets, documents and slide decks that people and agents edit together. You run the server on your own computer. It opens and saves Office files.
 
@@ -52,7 +52,7 @@ We recommend 4 GB for the server and 2 GB for each of the two processes that rea
 
 ### Install
 
-The packages, the archives and the images of this beta carry the version `0.1.0`. Only the tag and the name of the release say beta.
+The packages, the archives and the images say `0.1.0`, and so does the server when you ask for its version. Only the tag and the name of the release say beta. The next release gets a higher number, so a file with this name never comes with other contents.
 
 Download `office-0.1.0-arm64.tar.gz` and `SHA256SUMS`, compare the checksum, and follow [Start it](guide/run-it.md#start-it). The packages are not on npm. [Put it in your app](guide/put-it-in-your-app.md) shows how to install the archives.
 
