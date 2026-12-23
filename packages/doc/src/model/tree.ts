@@ -71,6 +71,7 @@ export function sameTree(a: Node | undefined, b: Node | undefined): boolean {
   return a.name === b.name && left.length === Object.keys(b.attributes).length && left.every(([key, value]) => b.attributes[key] === value) &&
     a.children.length === b.children.length && a.children.every((c, i) => sameTree(c, b.children[i]))
 }
+export const chartIn = (e: Element | undefined): Element | undefined => firstElement(e, 'c:chart') ?? firstElement(e, 'cx:chart')
 export const firstElement = (e: Element | undefined, name: string): Element | undefined => {
   if (e === undefined) return undefined
   for (const c of elementsOf(e)) { const found = c.name === name ? c : firstElement(c, name); if (found !== undefined) return found }

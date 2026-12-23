@@ -1,28 +1,28 @@
 import { Amount, UserText, isRefusal, refuse, type Context, type Place, type Refusal } from '@office/core'
-import { overlayId, workbookId, type ChartFiles, type ChartReader, type ChartSeat, type ChartWriter, type HasCharts, type House, type WantedSeat, type WritesCharts } from '@office/draw'
-import { bytesOfText, canonicalXml, child, element, elementsOf, isElement, mapElements, readXml, textOfBytes, withAttributes, withChildren, writeXml, type Element, type Relation } from '@office/ooxml'
+import { chartChoice, chartGraphic, chartPartKind, insteadOfChart, overlayId, withWorkbookPointer, workbookPointerOf, workbookId, type ChartFiles, type ChartReader, type ChartSeat, type ChartWriter, type HasCharts, type House, type WantedSeat, type WritesCharts } from '@office/draw'
+import { bytesOfText, canonicalXml, child, element, elementsOf, isElement, mapElements, readXml, textOfBytes, withAttributes, withChildren, writeXml, type Element, type Node, type Relation } from '@office/ooxml'
 import { picturesIn, readSpot, writeSpot, type Picture } from './address.ts'
 import { idsIn, withIds, withTargets } from './chart-relations.ts'
 import type { Doc, DocReader } from './doc.ts'
 import { hashOf, readBlockId, type BlockId } from './ids.ts'
 import { roomAt } from './measures.ts'
-import { namespaces, relationTypes } from './parts.ts'
+import { namespaces } from './parts.ts'
 import { gapPlace, holderOf } from './places.ts'
 import { emu } from './picture-drawing.ts'
 import { drawingAt } from './picture-tree.ts'
 import { keptXml, readKept } from './steps.ts'
 import { fresh, newBlockId, seatAt, seatBefore, type Seat, type Where } from './targets.ts'
-import { emuPerPoint, firstElement, idOf, withId, wholeOf } from './tree.ts'
+import { chartIn, emuPerPoint, firstElement, idOf, withId, wholeOf } from './tree.ts'
 
 const chartNames = 'http://schemas.openxmlformats.org/drawingml/2006/chart'
 const beside = {
   workbook: { element: 'c:externalData', relation: 'rIdWorkbook', type: 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/package', content: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' },
   overlay: { element: 'c:userShapes', relation: 'rIdShapes', type: 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/chartUserShapes', content: 'application/vnd.openxmlformats-officedocument.drawingml.chartshapes+xml' },
 } as const
-const chartType = 'application/vnd.openxmlformats-officedocument.drawingml.chart+xml', widest = 468
+const widest = 468
 type Beside = (typeof beside)[keyof typeof beside]
 const amount = (n: number): Amount => Amount.parse(n)
-const pointing = (chart: Element, what: Beside, id: string): Element => withChildren(chart, chart.children.map((c) => (isElement(c) && c.name === what.element ? withAttributes(c, { 'r:id': id }) : c)))
+const pointing = (chart: Element, what: Beside, id: string): Element => what === beside.workbook ? withWorkbookPointer(chart, id) : withChildren(chart, chart.children.map((c) => (isElement(c) && c.name === what.element ? withAttributes(c, { 'r:id': id }) : c)))
 function namesSaidOnce(e: Element, known: Element['attributes'] = {}): Element {
   const own = Object.entries(e.attributes).filter(([name, uri]) => !name.startsWith('xmlns') || known[name] !== uri), scope = { ...known, ...Object.fromEntries(own.filter(([name]) => name.startsWith('xmlns'))) }
   return { ...e, attributes: Object.fromEntries(own), children: e.children.map((c) => (isElement(c) ? namesSaidOnce(c, scope) : c)) }
@@ -33,11 +33,11 @@ interface Placed { readonly block: BlockId; readonly paragraph: Element; readonl
 function placedAt(doc: DocReader, at: string): Placed | undefined {
   const spot = readSpot(at), paragraph = spot === undefined ? undefined : doc.find(spot.block), story = spot === undefined ? undefined : doc.storyOf(spot.block)
   const picture = spot === undefined || paragraph?.name !== 'w:p' ? undefined : picturesIn(doc, paragraph, spot.block).find((p) => p.chart && p.number === spot.drawing)
-  return spot === undefined || paragraph === undefined || story === undefined || picture === undefined ? undefined : { block: spot.block, paragraph, picture, story: story.path, relation: doc.relation(story.path, firstElement(picture.drawing, 'c:chart')?.attributes['r:id']) }
+  return spot === undefined || paragraph === undefined || story === undefined || picture === undefined ? undefined : { block: spot.block, paragraph, picture, story: story.path, relation: doc.relation(story.path, chartIn(picture.drawing)?.attributes['r:id']) }
 }
 const partOf = (placed: Placed | undefined): string | undefined => (placed?.relation === undefined || placed.relation.external ? undefined : placed.relation.target)
 function targetOf(doc: DocReader, path: string, chart: Element, what: Beside): Relation | undefined {
-  const found = doc.relation(path, child(chart, what.element)?.attributes['r:id'])
+  const found = doc.relation(path, what === beside.workbook ? workbookPointerOf(chart) : child(chart, what.element)?.attributes['r:id'])
   return found?.external === false && doc.part(found.target) !== undefined ? found : undefined
 }
 
@@ -65,7 +65,7 @@ function seenCharts(doc: DocReader): ChartReader<Where> {
   const find = (address: string): UserText | Refusal<'invalid'> => {
     const at = drawingAt(doc, address)
     if (isRefusal(at)) return refuse('invalid', `There is no chart at ${address}. Name one such as "chart 1"`)
-    return firstElement(at.drawing, 'c:chart') === undefined ? refuse('invalid', `${address} is not a chart that can be edited`) : writeSpot({ block: at.id, drawing: at.number })
+    return chartIn(at.drawing) === undefined ? refuse('invalid', `${address} is not a chart that can be edited`) : writeSpot({ block: at.id, drawing: at.number })
   }
   const files = (at: string): ChartFiles | undefined => {
     const path = partOf(placedAt(doc, at)), tree = path === undefined ? undefined : doc.chart(path)
@@ -116,21 +116,30 @@ function writtenCharts(doc: Doc): ChartWriter<Where> {
       relations.set(`rIdBeside${i + 1}`, { id: `rIdBeside${i + 1}`, type: b.relation, target, external: false })
     }
     const done = withIds(xml, [...relations.values()], old)
-    doc.putPart(path, { type: part?.type ?? chartType, relations: done.relations, content: { kind: 'bytes', bytes: xmlBytes(done.tree) } })
+    doc.putPart(path, { type: chartPartKind(done.tree).content, relations: done.relations, content: { kind: 'bytes', bytes: xmlBytes(done.tree) } })
   }
   return {
     ...seenCharts(doc),
-    put: (at, files) => { const path = partOf(placedAt(doc, at)); if (path !== undefined) write(path, files) },
+    put: (at, files) => {
+      const placed = placedAt(doc, at), path = partOf(placed), before = path === undefined ? undefined : doc.chart(path)
+      if (path === undefined || placed?.relation === undefined) return
+      write(path, files)
+      const { id } = placed.relation, kind = chartPartKind(files.xml)
+      if (before === undefined || chartPartKind(before) === kind) return
+      doc.change(placed.block, (p) => holdingChart(p, placed.picture.drawing, files.xml, id))
+      doc.relate(placed.story, id, { type: kind.relation, target: path, external: false })
+    },
     add: (seat, files) => {
       const standing = standingIn(seat), story = standing === undefined ? undefined : doc.storyOf(standing.seat.inside), id = standing === undefined ? undefined : idOf(standing.paragraph), drawing = readSpot(seat.at)?.drawing
       if (standing === undefined || story === undefined || id === undefined || drawing === undefined) return undefined
-      const own = picturesIn(doc, standing.paragraph, id).find((p) => p.number === drawing)?.drawing, relation = firstElement(own, 'c:chart')?.attributes['r:id']
+      const own = picturesIn(doc, standing.paragraph, id).find((p) => p.number === drawing)?.drawing, relation = chartIn(own)?.attributes['r:id']
       if (own === undefined || relation === undefined) return undefined
       const path = `word/charts/chart-${id.slice(2)}-${drawing}.xml`
-      if (doc.find(id) === undefined) doc.put(standing.seat.inside, standing.seat.after, [standing.paragraph])
-      else doc.change(id, () => standing.paragraph)
+      const held = chartPartKind(files.xml).needs === undefined ? standing.paragraph : holdingChart(standing.paragraph, own, files.xml, relation)
+      if (doc.find(id) === undefined) doc.put(standing.seat.inside, standing.seat.after, [held])
+      else doc.change(id, () => held)
       write(path, files)
-      doc.relate(story.path, relation, { type: relationTypes.chart, target: path, external: false })
+      doc.relate(story.path, relation, { type: chartPartKind(files.xml).relation, target: path, external: false })
       return undefined
     },
     take: (at) => {
@@ -138,12 +147,21 @@ function writtenCharts(doc: Doc): ChartWriter<Where> {
       if (placed === undefined || path === undefined || xml === undefined) return
       const { drawing } = placed.picture, gone = Object.values(beside).flatMap((what) => targetOf(doc, path, xml, what)?.target ?? []).concat(unnamed(doc, path, xml).map((r) => r.target))
       if (doc.inline(placed.paragraph).text.replaceAll('\uFFFC', '') === '' && picturesIn(doc, placed.paragraph, placed.block).length === 1 && !isLastIn(doc, placed.block)) doc.take([placed.block])
-      else doc.change(placed.block, (p) => mapElements(p, (e) => (e.children.some((c) => c === drawing) ? withChildren(e, e.children.filter((c) => c !== drawing)) : e)))
+      else doc.change(placed.block, (p) => withDrawing(p, drawing, undefined))
       if (placed.relation !== undefined) doc.relate(placed.story, placed.relation.id, undefined)
       if (!doc.paths.some((p) => doc.part(p)?.relations.some((r) => !r.external && r.target === path) === true)) for (const p of [path, ...gone]) doc.putPart(p, undefined)
     },
   }
 }
+function withDrawing(e: Element, drawing: Element, next: Element | undefined): Element {
+  return withChildren(e, e.children.flatMap((c): readonly Node[] => {
+    if (!isElement(c)) return [c]
+    const whole = c === drawing || (c.name === 'mc:AlternateContent' && elementsOf(c).some((branch) => branch.name === 'mc:Choice' && branch.children.includes(drawing)))
+    return whole ? (next === undefined ? [] : [next]) : [withDrawing(c, drawing, next)]
+  }))
+}
+const holdingChart = (paragraph: Element, drawing: Element, chart: Element, relation: string): Element =>
+  withDrawing(paragraph, drawing, chartChoice(chart, mapElements(drawing, (e) => (e.name === 'a:graphicData' ? chartGraphic(chart, relation) : e)), element('w:t', {}, [insteadOfChart])))
 const isLastIn = (doc: DocReader, block: BlockId): boolean => { const holder = doc.storyOf(block)?.pathTo(block).at(-2); return holder?.name === 'w:tc' && elementsOf(holder).filter((e) => idOf(e) !== undefined).length === 1 }
 const sameBytes = (a: Uint8Array, b: Uint8Array): boolean => a === b || (a.length === b.length && a.every((x, i) => x === b[i]))
 const around = (doc: DocReader) => ({ kind: 'doc', margin: doc.margin, anchorFor: doc.anchorFor, addressOf: doc.addressOf }) as const

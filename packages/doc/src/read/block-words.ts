@@ -7,7 +7,7 @@ import { paragraphsIn, rowsOf } from '../model/flow.ts'
 import type { BlockId } from '../model/ids.ts'
 import type { LiveField } from '../model/page-fields.ts'
 import { columnCount, seatsOf } from '../model/table-grid.ts'
-import { idOf } from '../model/tree.ts'
+import { chartIn, idOf } from '../model/tree.ts'
 
 export const wordsIn = (text: string): string => text.replaceAll('\uFFFC', '').trim()
 export const shorter = (text: string, most = 120): string => {
@@ -79,10 +79,10 @@ export const kindOfBlock = (doc: DocReader, id: BlockId, e: Element): string =>
               : 'part'
 
 export function chartWords(doc: DocReader, { block, drawing }: Picture, original = false): string {
-  const id = [...everyElement(drawing)].find((e) => e.name === 'c:chart')?.attributes['r:id'],
+  const id = chartIn(drawing)?.attributes['r:id'],
     target = doc.relation(doc.storyOf(block)?.path ?? doc.main, id)?.target,
     xml = target === undefined ? undefined : doc.chart(target),
-    opened = xml?.name !== 'c:chartSpace' ? undefined : openChart({ xml })
+    opened = xml === undefined ? undefined : openChart({ xml })
   if (opened === undefined || opened.kind === 'kept')
     return `A chart that we show and keep, but cannot read. ${opened?.why ?? 'Its data is not in this file'}`
   const { kind, title, columns, rows, more, notes } = chartSays(opened.chart, { original })

@@ -1,4 +1,4 @@
-import { chartSays, openChart } from '@office/draw'
+import { chartGraphicNames, chartSays, openChart } from '@office/draw'
 import { elementsOf, everyElement, shareAt, textOf, type Element } from '@office/ooxml'
 import type { DocReader } from '../model/doc.ts'
 import { emuPerPoint } from '../model/tree.ts'
@@ -11,7 +11,7 @@ function printOf(bytes: Uint8Array): string {
 }
 const points = (emu: string | undefined): string => String(Math.round(Number(emu ?? 0) / emuPerPoint))
 function chartSaid(doc: DocReader, path: string, id: string | undefined): string {
-  const target = doc.relation(path, id)?.target, xml = target === undefined ? undefined : doc.chart(target), opened = xml?.name === 'c:chartSpace' ? openChart({ xml }) : undefined
+  const target = doc.relation(path, id)?.target, xml = target === undefined ? undefined : doc.chart(target), opened = xml === undefined ? undefined : openChart({ xml })
   return opened === undefined || opened.kind === 'kept' ? 'kept' : JSON.stringify(chartSays(opened.chart))
 }
 export function thingSaid(doc: DocReader, path: string, node: Element): ThingSaid {
@@ -21,7 +21,7 @@ export function thingSaid(doc: DocReader, path: string, node: Element): ThingSai
   for (const e of everyElement(shown)) {
     const media = e.name === 'a:blip' ? e.attributes['r:embed'] ?? e.attributes['r:link'] : e.name === 'v:imagedata' ? e.attributes['r:id'] : undefined, relation = doc.relation(path, media)
     if (relation !== undefined) { const held = doc.media(relation.target); pictures.push(held === undefined ? relation.target : printOf(held.bytes)) }
-    if (e.name === 'c:chart') chart = chartSaid(doc, path, e.attributes['r:id'])
+    if (chartGraphicNames.has(e.name)) chart = chartSaid(doc, path, e.attributes['r:id'])
     if (e.name === 'w:t' || e.name === 'm:t' || e.name === 'w:delText') texts.push(textOf(e))
     if (e.name === 'wp:extent') detail.push(`size ${points(e.attributes['cx'])} ${points(e.attributes['cy'])}`)
     if (e.name === 'a:srcRect') { const cut = ['l', 't', 'r', 'b'].map((side) => Math.round((shareAt(e, side) ?? 0) * 100)); if (cut.some((n) => n !== 0)) detail.push(`cut ${cut.join(' ')}`) }
