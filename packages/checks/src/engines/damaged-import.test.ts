@@ -1,4 +1,4 @@
-import { isRefusal, type RawEdit, type Refusal } from '@office/core'
+import { isRefusal, type Refusal } from '@office/core'
 import { decks } from '@office/deck'
 import { OfficePackage } from '@office/ooxml'
 import { workbooks } from '@office/sheet'
@@ -23,41 +23,39 @@ function done<T>(value: T | Refusal): T {
 const cases = [
   {
     ending: 'xlsx',
-    open: workbooks,
-    edit: { edit: 'setCells', at: 'Sheet1!A1', values: [[1]] },
+    made: () => {
+      const file = workbooks.create('Plan', host())
+      done(file.edit([{ edit: 'setCells', at: 'Sheet1!A1', values: [[1]] }]))
+      return done(file.exportOffice()).bytes
+    },
+    open: (bytes: Uint8Array) => workbooks.importOffice(bytes, 'Plan.xlsx', host()),
     path: 'xl/styles.xml',
     good: 'patternType="gray125"',
     bad: 'patternType="striped"',
   },
   {
     ending: 'pptx',
-    open: decks,
-    edit: { edit: 'addSlide', layout: 'Blank', where: 'end' },
+    made: () => {
+      const file = decks.create('Plan', host())
+      done(file.edit([{ edit: 'addSlide', layout: 'Blank', where: 'end' }]))
+      return done(file.exportOffice()).bytes
+    },
+    open: (bytes: Uint8Array) => decks.importOffice(bytes, 'Plan.pptx', host()),
     path: 'ppt/presentation.xml',
     good: /<p:sldId id="\d+"/,
     bad: '<p:sldId id="first"',
   },
-] as const satisfies readonly { readonly edit: RawEdit; readonly [field: string]: unknown }[]
-it.each(cases)('F04 refuses a damaged $ending with a value outside its format as an answer and never as an exception [cap:SH-73] [cap:SL-56]', ({
-  ending,
-  open,
-  edit,
-  path,
-  good,
-  bad,
-}) => {
-  const file = open.create('Plan', host())
-  try {
-    done(file.edit([edit]))
-    const pack = OfficePackage.open(done(file.exportOffice()).bytes),
+] as const
+it.each(cases)(
+  'F04 refuses a damaged $ending with a value outside its format as an answer and never as an exception [cap:SH-73] [cap:SL-56]',
+  ({ made, open, path, good, bad }) => {
+    const pack = OfficePackage.open(made()),
       text = pack.text(path) ?? ''
     expect(text).toMatch(good)
     pack.setBytes(path, new TextEncoder().encode(text.replace(good, bad)))
-    expect(open.importOffice(pack.save(), 'Plan.' + ending, host())).toMatchObject({
+    expect(open(pack.save())).toMatchObject({
       refused: 'invalid',
       message: expect.stringMatching(/could not read this file/),
     })
-  } finally {
-    file.dispose()
-  }
-})
+  },
+)
