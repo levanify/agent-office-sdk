@@ -100,7 +100,6 @@ export function readCompound(bytes: Uint8Array): ReadonlyMap<string, Uint8Array>
   const waiting: { readonly entry: number; readonly folder: string }[] = [
     { entry: entries.getUint32(76, true), folder: '' },
   ]
-  let unread = bytes.length
   for (let one = waiting.pop(); one !== undefined; one = waiting.pop()) {
     const { entry, folder } = one,
       at = entry * entrySize
@@ -127,8 +126,6 @@ export function readCompound(bytes: Uint8Array): ReadonlyMap<string, Uint8Array>
       length = entries.getUint32(at + 120, true)
     if (length > bytes.length || (size === 4096 && entries.getUint32(at + 124, true) !== 0))
       damaged('A part has the wrong size')
-    unread -= length
-    if (unread < 0) damaged('A part of it is missing or used twice')
     found.set(
       path,
       length === 0
