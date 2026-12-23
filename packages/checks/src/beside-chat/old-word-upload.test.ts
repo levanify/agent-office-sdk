@@ -22,7 +22,9 @@ it('F01 U10 uploads a Word 97 file in the browser, says what was left out and op
     const field = page.getByRole('textbox', { name: 'Document', exact: true }),
       id = new URL(page.url()).pathname.split('/').at(-1) ?? ''
     await field.waitFor()
-    await expect.poll(() => field.innerText(), { timeout: 20_000 }).toMatch(/Open\s+the\s+books/)
+    expect(await textsOf(boss, id)).toEqual(
+      expect.arrayContaining(['Open the books', 'Close the books', 'Closing words']),
+    )
     await field.focus()
     await field.press('ControlOrMeta+End')
     await page.keyboard.type(' for today')
