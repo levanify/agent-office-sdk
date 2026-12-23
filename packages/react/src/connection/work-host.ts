@@ -32,7 +32,7 @@ export interface WorkView<Reader, K extends ArtifactKind = EditorKind> extends F
   readonly source: CitedPage | undefined
   readonly comments: readonly Comment[]
   readonly sources: readonly Source[]
-  readonly revertRefresh: (at: string) => (() => Promise<void>) | undefined
+  readonly revertRefresh?: (at: string) => (() => Promise<void>) | undefined
   readonly addressOf: (anchor: string) => string | undefined
 }
 export interface WorkHost<Reader, K extends ArtifactKind = EditorKind> extends FileHost<Reader> {
