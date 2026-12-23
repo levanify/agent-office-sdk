@@ -44,6 +44,7 @@ it('S13 filters a column of dates from a date that a person types, in the shared
     ['=DATE(2026,3,5)', 3],
   ]
   await opened(days, async (page, id, boss) => {
+    await boss.edit(id, [{ edit: 'setStyle', range: 'Sheet1!A2:A4', numberFormat: 'm/d/yyyy' }])
     const shown = async () => (await cellsOf(boss, id, 'Sheet1!D1:D1'))[0]
     await toCell(page, 'D1')
     await page.keyboard.type('=SUBTOTAL(109,B2:B4)')
