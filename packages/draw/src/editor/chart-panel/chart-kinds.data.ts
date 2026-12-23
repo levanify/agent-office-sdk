@@ -38,6 +38,7 @@ export const firstNumbers = {
     ],
   },
   one: { labels: ['2023', '2024', '2025'], series: [{ name: 'Series 1', values: [10, 14, 19] }] },
+  funnel: { labels: ['Visits', 'Baskets', 'Orders'], series: [{ name: 'Series 1', values: [19, 14, 10] }] },
   bridge: { labels: ['Start', 'Up', 'Down', 'End'], series: [{ name: 'Step', values: [100, 30, -12, 118] }] },
   football_field: {
     labels: ['Method 1', 'Method 2', 'Method 3'],

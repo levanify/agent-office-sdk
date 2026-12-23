@@ -174,6 +174,7 @@ export { nameOf, shownSeries } from './charts/find-in-chart.ts'
 export {
   chartFiles,
   openChart,
+  openChartOnSheet,
   overlayId,
   saveChart,
   storedChart,

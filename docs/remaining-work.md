@@ -94,7 +94,7 @@ Taken from [known-gaps.md](known-gaps.md), [release-1.md](release-1.md), [releas
 - Do not count the app's own script files towards the requests that are allowed in a minute.
 - Keep one organisation from holding both file workers with very large files.
 - Run more than one server for the same data.
-- Open files with new features in the version before after going back, or say clearly why they do not open. In a trial, 20 of 23 did not open until the next update. Nothing was lost. With the new chart kinds, 39 of 39 files opened in the beta. There, slides and documents with a funnel, treemap or sunburst cannot be downloaded as an Office file until the next update.
+- Open files with new features in the version before after going back, or say clearly why they do not open. In a trial, 20 of 23 did not open until the next update. Nothing was lost. With the new chart kinds, 39 of 39 files opened in the beta. There, slides and documents with a funnel, treemap or sunburst cannot be downloaded as an Office file until the next update. The beta also refuses to undo a change from a radar, funnel, treemap or sunburst into columns.
 - Let a new name wait one release before it is announced, as the contract asks. In this beta 436 names did not wait, so they are held back from the list on the server until the next release. The next `bun run contract --release` writes them down.
 - Run the drill with the real version before in the test runs, not only in the rehearsal. No test noticed that the version before could not start.
 - Go back more than one version without a backup, and make backups that hold only what is new.

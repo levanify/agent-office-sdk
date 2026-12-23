@@ -1,26 +1,11 @@
 import { useState, type ReactNode } from 'react'
 import { chartKinds, type ChartKind } from '@office/draw'
-import { chartKindNames, firstNumbers, Press, Question, usePart } from '@office/draw/editor'
+import { chartKindNames, firstNumbersOf, Press, Question, usePart } from '@office/draw/editor'
 import { editAndChooseChart } from './new-drawing.ts'
 import { Chosen, Entry, type Open } from './panel-fields.tsx'
 import { addChart, chartFromCells } from './raw-edits.ts'
 import { SpreadsheetFinder } from './spreadsheet-finder.tsx'
 
-const beginsWith: Readonly<Partial<Record<ChartKind, keyof typeof firstNumbers>>> = {
-  bridge: 'bridge',
-  football_field: 'football_field',
-  gauge: 'gauge',
-  candlestick: 'candlestick',
-  high_low_close: 'high_low_close',
-  scatter: 'points',
-  bubble: 'bubbles',
-  pie: 'one',
-  doughnut: 'one',
-  growth_line: 'one',
-  funnel: 'one',
-  treemap: 'one',
-  sunburst: 'one',
-}
 export function ChartDialog({ view }: Open): ReactNode {
   const [kind, setKind] = useState<ChartKind>('column'),
     [title, setTitle] = useState(''),
@@ -31,7 +16,7 @@ export function ChartDialog({ view }: Open): ReactNode {
     leave()
     editAndChooseChart(
       view,
-      addChart({ after: view.over.to.block }, kind, firstNumbers[beginsWith[kind] ?? 'table'], title.trim()),
+      addChart({ after: view.over.to.block }, kind, firstNumbersOf(kind), title.trim()),
       'Add a chart',
     )
   }

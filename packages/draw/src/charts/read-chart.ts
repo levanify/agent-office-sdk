@@ -248,9 +248,9 @@ function legendIn(e: Element | undefined, plot: Plot): Legend | undefined {
   }
 }
 
-export function readChart(root: Element): OpenedChart {
+export function readChart(root: Element, onSheet = false): OpenedChart {
   const kept = (why: string): OpenedChart => ({ kind: 'kept', why })
-  if (root.name === 'cx:chartSpace') return readBlocks(root)
+  if (root.name === 'cx:chartSpace') return readBlocks(root, onSheet)
   if (root.name !== 'c:chartSpace') return kept('It is not a chart that we know')
   const { tree: said, prefixes, clash } = undeclared(root)
   if (clash) return kept('Its file uses one short name for two things')

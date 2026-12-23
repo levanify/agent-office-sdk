@@ -1,4 +1,4 @@
-import { drawChart, loadFonts, plainTheme, type FontBook } from '@office/draw'
+import { drawChart, loadFonts, openChart, plainTheme, type FontBook } from '@office/draw'
 import { OfficePackage } from '@office/ooxml'
 import { readWorkbook, writeWorkbook } from '@office/sheet'
 import { readFile } from 'node:fs/promises'
@@ -91,7 +91,7 @@ describe('newer charts that follow cells', () => {
           inXml((text) => withoutCopies(text).replaceAll(/<cx:externalData\b.*?(?:\/>|<\/cx:externalData>)/gs, '')),
         )
       expect(JSON.stringify(bare.files().xml)).toContain('cx:f')
-      expect(() => bare.chart()).toThrow('no saved numbers')
+      expect(openChart(bare.files()).kind).toBe('kept')
     },
   )
   it.each(kinds)(

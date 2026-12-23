@@ -1,7 +1,7 @@
 import { KeptXml, isRefusal } from '@office/core'
 import {
   chartFiles,
-  openChart,
+  openChartOnSheet,
   saveChart,
   withCells,
   type CellBlock,
@@ -286,7 +286,7 @@ export function freshChart(
     leaving,
   }: { readonly opening?: boolean; readonly whole?: boolean; readonly leaving?: LeavingCell } = {},
 ): ChartNow {
-  const opened = openChart(files)
+  const opened = openChartOnSheet(files)
   if (opened.kind === 'kept') return { files, broken: undefined }
   const { chart, broken } = withCells(
     opened.chart,
