@@ -2,28 +2,37 @@ import { useState, type ReactNode } from 'react'
 import { Entry, Press, Question, useRead } from '@office/draw/editor'
 import { cancel, close, type Open } from './panel-fields.tsx'
 import { recalculate, setCells } from './raw-edits.ts'
-import { reportForm, reportHere, resultsWith } from './report-here.ts'
+import { reportForm, reportHere, resultsWith, withDraft, withoutDraft, type ReportDrafts } from './report-here.ts'
 
+function short(text: string): string {
+  if (text === '') return 'an empty cell'
+  return text.length > 40 ? text.slice(0, 40) + '…' : text
+}
 interface Checked {
   readonly version: number
   readonly shown: readonly string[] | undefined
 }
 export function ReportDialog({ view }: Open): ReactNode {
-  const [drafts, setDrafts] = useState<ReadonlyMap<string, string>>(new Map()),
+  const [drafts, setDrafts] = useState<ReportDrafts>(new Map()),
     [checked, setChecked] = useState<Checked>()
-  const { inputs, results, changes, problem, version } = useRead(view.host, (file) => ({
+  const { inputs, results, changes, problem, moved, lost, version, revision } = useRead(view.host, (file) => ({
     ...reportForm(view.book, reportHere(view.book, view.names, view.sheet.id), drafts),
     version: file.version,
+    revision: file.revision,
   }))
-  const off = changes.length === 0 || problem !== undefined,
+  const off = changes.length === 0 || problem !== undefined || moved.length > 0 || lost.length > 0,
     fresh = checked?.version === version ? checked : undefined
   const check = (): void => {
     const here = reportHere(view.book, view.names, view.sheet.id)
     setChecked({ version, shown: resultsWith(view.book, here.results, changes) })
   }
+  const change = (next: ReportDrafts): void => {
+    setChecked(undefined)
+    setDrafts(next)
+  }
   const go = (): void => {
     const edits = [...changes.map(({ at, value }) => setCells(at, [[value]], true)), recalculate()]
-    if (view.edit(edits, 'Run report')) close(view)
+    if (view.edit(edits, 'Run report', { since: revision })) close(view)
   }
   return (
     <Question
@@ -34,7 +43,7 @@ export function ReportDialog({ view }: Open): ReactNode {
       buttons={
         <>
           {cancel(view)}
-          <Press says="Check results" off={off || results.length === 0} onPress={check} />
+          <Press says="Check results" look="plain" off={off || results.length === 0} onPress={check} />
           <Press says="Run report" look="main" off={off} onPress={go} />
         </>
       }
@@ -50,16 +59,51 @@ export function ReportDialog({ view }: Open): ReactNode {
             hint={input.at}
             value={input.text}
             onChange={(text) => {
-              setChecked(undefined)
-              setDrafts(new Map([...drafts, [input.name, text]]))
+              const from = drafts.get(input.name)?.from ?? input.text
+              change(withDraft(drafts, input.name, { text, from }))
             }}
           />
+        ))}
+        {moved.map(({ name, now, mine }) => (
+          <div key={name} role="alert">
+            <p>
+              {name} changed in the workbook to {short(now)} while this form was open. You typed {short(mine)}.
+            </p>
+            <Press
+              says={`Use ${short(now)}`}
+              look="plain"
+              onPress={() => {
+                change(withoutDraft(drafts, name))
+              }}
+            />{' '}
+            <Press
+              says={`Keep ${short(mine)}`}
+              look="plain"
+              onPress={() => {
+                change(withDraft(drafts, name, { text: mine, from: now }))
+              }}
+            />
+          </div>
+        ))}
+        {lost.map(({ name, why }) => (
+          <div key={name} role="alert">
+            <p>
+              {name} {why}, so this report cannot change it.
+            </p>
+            <Press
+              says={`Leave out ${name}`}
+              look="plain"
+              onPress={() => {
+                change(withoutDraft(drafts, name))
+              }}
+            />
+          </div>
         ))}
         {problem === undefined ? null : <p role="alert">{problem}</p>}
         {results.length === 0 ? (
           <p className="ao-quiet">Name a cell with a formula to see its result here before you run the report.</p>
         ) : (
-          <table aria-label="Report results">
+          <table className="ao-results" aria-label="Report results">
             <thead>
               <tr>
                 <th scope="col">Result</th>
