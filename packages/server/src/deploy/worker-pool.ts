@@ -12,11 +12,7 @@ export interface PoolOptions {
   readonly gives?: unknown
   readonly report: (error: unknown) => void
   readonly workers?: number
-  readonly boardFrames?: boolean
-  readonly contactTables?: boolean
-  readonly scalarFields?: boolean
   readonly pdfPages?: boolean
-  readonly recordOutlines?: boolean
   readonly sockets?: readonly string[]
   readonly seconds?: number
   readonly secondsToStart?: number
@@ -39,11 +35,7 @@ const triesToStart = 10
 class Hand {
   readonly #worker: ChildProcess
   readonly #providers: {
-    readonly boardFrames?: true
-    readonly contactTables?: true
-    readonly scalarFields?: true
     readonly pdfPages?: true
-    readonly recordOutlines?: true
   }
   readonly #exited: Promise<void>
   readonly #limits: Limits
@@ -54,19 +46,9 @@ class Hand {
   #waitedToStart = 0
   #didWork = false
   readonly socket: string | undefined
-  constructor(
-    { entry, gives, boardFrames, contactTables, scalarFields, pdfPages, recordOutlines }: PoolOptions,
-    limits: Limits,
-    socket: string | undefined,
-  ) {
+  constructor({ entry, gives, pdfPages }: PoolOptions, limits: Limits, socket: string | undefined) {
     this.socket = socket
-    this.#providers = {
-      ...(boardFrames === true ? { boardFrames: true } : {}),
-      ...(pdfPages === true ? { pdfPages: true } : {}),
-      ...(contactTables === true ? { contactTables: true } : {}),
-      ...(contactTables === true && scalarFields === true ? { scalarFields: true } : {}),
-      ...(contactTables === true && scalarFields === true && recordOutlines === true ? { recordOutlines: true } : {}),
-    }
+    this.#providers = pdfPages === true ? { pdfPages: true } : {}
     this.#limits = limits
     this.#worker = fork(
       socket === undefined

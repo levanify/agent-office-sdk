@@ -64,7 +64,8 @@ The research reports record what we found at the time. Where one disagrees with 
 | Everything is organised by organisation, each with its own users. Sharing between organisations is planned for later, has to be intentional on both sides, and is not built now | 18 December 2026 |
 | No React effects, strict React rules, 60 frames a second, and checks for correctness and speed in every build | 18 December 2026 |
 | Agents write no comments. A file's path says what it is | 18 December 2026 |
-| Version 1 is Sheets, Documents and Decks. Boards, Contact tables and PDF editing are previews | 23 December 2026 |
+| Version 1 is Sheets, Documents and Decks. PDF editing is a preview | 23 December 2026 |
+| Boards and tables are projects of their own and not part of this one: [Agent Whiteboard SDK](https://github.com/levanify/agent-whiteboard-sdk) and [Agent Tables SDK](https://github.com/levanify/agent-tables-sdk) | 24 December 2026 |
 
 Choices we assumed and the owner has not confirmed are in [section 17](implementation-plan.md#17-choices-to-confirm).
 

@@ -18,19 +18,6 @@ export const targetExamples = {
         'A04 keeps the first section boundary on the original slide through PPTX after a peer insertion [cap:CMD-DECK-SET-SLIDE]',
     },
     {
-      file: 'packages/checks/src/contracts/other-targets.test.ts',
-      title: 'A04 follows Board targets after a frame insertion and retries conflicting stack order [cap:ACTION-EDIT]',
-    },
-    {
-      file: 'packages/checks/src/contracts/other-targets.test.ts',
-      title: 'A04 follows record targets after row insertion and retries conflicting outline order [cap:ACTION-EDIT]',
-    },
-    {
-      file: 'packages/checks/src/contracts/other-targets.test.ts',
-      title:
-        'A04 deletes the original record after insertion without an outline rewrite [cap:CMD-RECORDS-DELETE-RECORD]',
-    },
-    {
       file: 'packages/pdf/src/file/page-targets.test.ts',
       title:
         'A04 preserves both PDF destination IDs after prepending a page [cap:CMD-PDF-SET-BOOKMARKS] [cap:CMD-PDF-SET-LINK-TARGET]',
@@ -48,23 +35,6 @@ export const targetExamples = {
     {
       file: 'packages/checks/src/contracts/office-targets.test.ts',
       title: 'A11 refuses missing and foreign document targets without mutation [cap:ACTION-EDIT]',
-    },
-    {
-      file: 'packages/checks/src/contracts/other-targets.test.ts',
-      title: 'A11 refuses missing, repeated and foreign Board targets [cap:ACTION-EDIT]',
-    },
-    {
-      file: 'packages/checks/src/contracts/other-targets.test.ts',
-      title: 'A11 refuses missing, repeated and foreign record targets [cap:ACTION-EDIT]',
-    },
-    {
-      file: 'packages/checks/src/contracts/other-targets.test.ts',
-      title: 'A11 refuses duplicate field identifiers while creating a table [cap:CMD-RECORDS-CREATE-TABLE]',
-    },
-    {
-      file: 'packages/checks/src/contracts/other-targets.test.ts',
-      title:
-        'A11 refuses inaccessible picture uploads and duplicate or absent diagram nodes [cap:CMD-BOARD-INSERT-PICTURE] [cap:CMD-BOARD-INSERT-DIAGRAM]',
     },
     {
       file: 'packages/checks/src/contracts/repeated-targets.test.ts',

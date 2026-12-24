@@ -6,6 +6,7 @@ const revision = z.strictObject({
   field: z.enum(['inputs', 'outputs']),
   prior: digest,
   current: digest,
+  returns: z.string().trim().min(1).optional(),
 })
 const editRevision = revision.extend({ id: z.string().startsWith('CMD-'), field: z.literal('inputs') })
 const description = z
@@ -33,13 +34,14 @@ export function evolve(
   ]
   const seen = new Set<string>()
   if (entries.size !== initial.length) throw Error('Duplicate source specification')
-  for (const { id, field, prior, current, family } of revisions) {
+  for (const { id, field, prior, current, family, returns } of revisions) {
     const row = entries.get(id)
     if (row?.family !== family || !row[field].endsWith(' under schema ' + prior))
       throw Error(id + ' review the previous ' + field + ' contract before revising it')
     const prefix = id + ' ' + field + ' '
     seen.add(prefix + prior)
-    if (seen.has(prefix + current)) throw Error(prefix + 'cannot replay a previous fingerprint')
+    if (seen.has(prefix + current) && returns === undefined)
+      throw Error(prefix + 'cannot replay a previous fingerprint')
     entries.set(id, { ...row, [field]: row[field].slice(0, -prior.length) + current })
   }
   for (const { id, prior, current } of parse(z.array(wordingChange), wording)) {

@@ -1,5 +1,4 @@
 import { sheetFilters } from './sheet-filters.ts'
-import type { BoardSessions } from './board-sessions.ts'
 import { pdfSessions } from './pdf-sessions.ts'
 import { foldSessions } from './fold-sessions.ts'
 import { actions, isRefusal, refuse, type Refusal } from '@office/core'
@@ -37,10 +36,7 @@ const summary = (show: Show, status: 'active' | 'waiting' | 'closed' | 'rejected
     ? {}
     : { pending: live ? show.pending : { action: show.pending.action } }),
 })
-export function session(
-  selections: SharedSelections,
-  boards: BoardSessions,
-): { readonly control: Carried; readonly presenting: Presenting } {
+export function session(selections: SharedSelections): { readonly control: Carried; readonly presenting: Presenting } {
   const navigate = pdfSessions(),
     fold = foldSessions()
   const shows = new Leases<Show>()
@@ -57,8 +53,6 @@ export function session(
   const control = carry(actions.session, {
     again: async (work, call, { id, command }, did) => {
       if (command.action === 'spreadsheet.filterView') return sheetFilters(work, id, command, did)
-      if (command.action === 'board.breakout') return boards.rooms.control(work, call, id, command, did)
-      if (command.action === 'board.brainstorm') return boards.control(work, call, id, command, did)
       if (!isSelection(command)) return doneBefore(did)
       const opened = work.file(id, 'main', 'save')
       if (isRefusal(opened)) return opened
@@ -75,8 +69,6 @@ export function session(
       if (no !== undefined) return no
       if (about.row.gone) return notThere()
       if (command.action === 'spreadsheet.filterView') return sheetFilters(work, id, command)
-      if (command.action === 'board.breakout') return boards.rooms.control(work, call, id, command)
-      if (command.action === 'board.brainstorm') return boards.control(work, call, id, command)
       if (command.action === 'document.collapse') return fold(work, call, id, command)
       if (command.action === 'pdf.navigate') return navigate(work, call, id, command)
       if (isSelection(command)) {

@@ -34,11 +34,7 @@ const tasks: Readonly<Record<TaskName, true>> = {
 export const request = z.strictObject({
   name: z.string().refine((key) => Object.hasOwn(tasks, key)),
   takes: z.looseObject({}),
-  boardFrames: z.literal(true).optional(),
-  contactTables: z.literal(true).optional(),
-  scalarFields: z.literal(true).optional(),
   pdfPages: z.literal(true).optional(),
-  recordOutlines: z.literal(true).optional(),
 })
 const reports = z.array(z.string())
 export const response = z.discriminatedUnion('kind', [

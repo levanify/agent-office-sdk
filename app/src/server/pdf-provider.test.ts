@@ -27,12 +27,6 @@ it('V01 installs PDF pages independently and rejects ambiguous choices before an
   })
   expect(result !== undefined).toBe(true)
   expect(result).toEqual({ ...original, pdfPages: true })
-  expect(await run({ OFFICE_PDF_PAGES: 'true', OFFICE_BOARD_FRAMES: 'true', OFFICE_CONTACT_TABLES: 'true' })).toEqual({
-    ...original,
-    boardFrames: true,
-    contactTables: true,
-    pdfPages: true,
-  })
   expect(await run({ OFFICE_PDF_PAGES: 'false' })).toEqual(original)
   expect(await run({})).toEqual(original)
   files.length = 0

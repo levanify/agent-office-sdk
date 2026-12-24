@@ -64,17 +64,12 @@ const most = 2_000
 const onePage = 500
 const mostLooked = 200
 export const isFile = (kind: EntryKind): boolean => editorKinds.some((k) => k === kind)
-const uploadTypes = (available: readonly Extension[]) =>
-  available.filter((kind) => kind === 'records' || kind === 'pdf')
 export const acceptedEndings = (available: readonly Extension[] = []): string =>
-  [...fileKinds.flatMap((kind) => fileFormats[kind].endings), ...uploadTypes(available)]
-    .map((ending) => '.' + ending)
-    .join(',')
+  [...fileKinds.flatMap((kind) => fileFormats[kind].endings), ...available].map((ending) => '.' + ending).join(',')
 export const kindOfName = (name: string, available: readonly Extension[] = []) =>
-  uploadTypes(available).find((kind) => name.toLowerCase().endsWith('.' + kind)) ?? fileKindForName(name)
+  available.find((kind) => name.toLowerCase().endsWith('.' + kind)) ?? fileKindForName(name)
 
-const names = z.array(z.object({ name: z.string() })).optional()
-const announced = z.object({ edits: z.object({ board: names, records: names, pdf: names }) })
+const announced = z.object({ edits: z.object({ pdf: z.unknown() }) })
 export class Library<E extends Extension = never> {
   readonly #kinds: readonly EntryKind<E>[]
   readonly #entriesFrom = (
@@ -147,11 +142,7 @@ export class Library<E extends Extension = never> {
       if (additional.length === 0) return []
       const answer = await wire.calls.send({ method: 'GET', path: '/v1/description' })
       const { edits } = await wire.calls.read(answer, announced)
-      return additional.filter((kind) =>
-        kind === 'pdf'
-          ? edits.pdf !== undefined
-          : edits[kind]?.some(({ name }) => name === (kind === 'board' ? 'addFrame' : 'createTable')) === true,
-      )
+      return additional.filter((kind) => edits[kind] !== undefined)
     })
     this.known = scope.store<ReadonlyMap<string, Known<E>>>(new Map())
     this.workspaces = scope.resource(() => this.#workspaces())

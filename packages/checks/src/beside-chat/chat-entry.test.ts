@@ -4,7 +4,7 @@ import { gzipSync } from 'node:zlib'
 import { expect, it } from 'vitest'
 import { builtPage } from './built-pages.ts'
 
-it('U09 keeps the production chat entry and module preloads below 110000 bytes with optional file types [cap:WORK-K2] [cap:RT-01]', async () => {
+it('U09 keeps the production chat entry and module preloads below 110000 bytes with optional file types [cap:WORK-K2]', async () => {
   const folder = await builtPage('chat')
   const html = await readFile(join(folder, 'chat.html'), 'utf8')
   const scripts = new Set<string>()

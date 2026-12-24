@@ -301,8 +301,7 @@ export class OpenFiles<E extends Extension> {
         opened = await open({
           wire: this.#workspace.wire,
           recovery,
-          serverDoes:
-            kind === 'board' || kind === 'records' || kind === 'pdf' ? (serverDoes ?? new Set<string>()) : serverDoes,
+          serverDoes: kind === 'pdf' ? (serverDoes ?? new Set<string>()) : serverDoes,
           toReview: this.#workspace.toReview,
           toApprove: (address, left) => {
             this.#workspace.follow(outcomeOf(address), () => undefined, left)

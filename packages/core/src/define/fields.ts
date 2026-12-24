@@ -6,22 +6,16 @@ import { documentControl } from './document-control.ts'
 import { documentBookmark } from './document-bookmark.ts'
 import { documentNote } from './document-note.ts'
 import { equations } from './document-equation.ts'
-import { rowOutline } from './record-outline.ts'
-import { recordHighlight } from './record-highlight.ts'
-import { tableFieldOf } from './table-field.ts'
 import { pdfReply, pdfLayerReply } from './pdf-reply.ts'
 export type { PdfReply, PdfLayerReply } from './pdf-reply.ts'
 import { buildFields } from './build-fields.ts'
 import { hyperlinks, navigation } from './hyperlink-fields.ts'
 import { z } from 'zod'
-import { shownDetail } from './record-detail.ts'
-import { subtotal } from './record-group.ts'
 import { documentDrawing } from './document-drawing.ts'
 import { documentPicture } from './document-picture.ts'
 import { documentCell } from './document-cell.ts'
 import { documentParagraph } from './document-paragraph.ts'
 import { documentSection, wordCount } from './document-section.ts'
-import { frameAppearance, picture, ink, edge } from './board-media.ts'
 import { shapeInspection } from './shape-inspection.ts'
 import { picturePlacement } from './picture-placement.ts'
 import { forms, giving, taking, word } from './action.ts'
@@ -87,31 +81,6 @@ const fontRange = giving({
   highlight: z.string().optional(),
   strike: z.boolean().optional(),
 })
-const frameReply = giving({
-  ...frameAppearance.shape,
-  parent: id.nullable(),
-  x: z.number(),
-  y: z.number(),
-  width: z.number().positive(),
-  height: z.number().positive(),
-  clip: z.boolean(),
-  locked: z.boolean(),
-  picture,
-  ink,
-})
-export type FrameReply = Readonly<z.infer<typeof frameReply>>
-const tableField = tableFieldOf(id)
-const contactRecord = giving({
-  outline: rowOutline(id).optional(),
-  highlight: recordHighlight.optional(),
-  detail: shownDetail.optional(),
-  groups: z.array(subtotal).readonly().optional(),
-  frozen: z.int().nonnegative().optional(),
-  table: id,
-  cells: z.array(giving({ field: id, kind: z.string(), display: z.string().nullable(), value: plain })),
-})
-export type TableFieldReply = Readonly<z.infer<typeof tableField>>
-export type RecordReply = Readonly<z.infer<typeof contactRecord>>
 export const contentEntries = z
   .array(
     giving({
@@ -138,25 +107,14 @@ export const inspectedObjects = z
       place: z.string(),
       kind: z.string(),
       text: z.string().optional(),
-      fields: z
-        .array(tableField)
-        .optional()
-        .describe('Table schema in field order. Use the table ID as place to read its records'),
-      record: contactRecord
-        .optional()
-        .describe('Cells with original display and validated value. Use this object’s place to reread the record'),
       pdf: pdfReply
         .optional()
         .describe('Selected PDF page, drawing dimensions, PDF-to-drawing matrix and fidelity warnings'),
       pdfLayer: pdfLayerReply
         .optional()
         .describe('PDF layer name, screen visibility, print visibility, lock and one-based position in the layer list'),
-      frame: frameReply
-        .optional()
-        .describe('Board frame in world coordinates, with its stable parent ID or null at the root'),
       picture: picturePlacement,
       ...shapeInspection,
-      edge,
       runs: z.array(fontRange).optional(),
       lineNumbers: giving({
         step: z.int().positive(),

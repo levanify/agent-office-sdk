@@ -4,7 +4,7 @@ This page describes the second beta, `v0.1.0-beta.2` of 24 December 2026. The fi
 
 **Beta.** Spreadsheets, documents and slide decks work and are tested here, but not every feature has been compared with Microsoft Office. Keep the original of every file that matters.
 
-Version 1 is **Sheets, Documents and Decks**. People and agents work on the same files. Boards, Contact tables, PDF editing and the Office add-ins come along as previews.
+Version 1 is **Sheets, Documents and Decks**. People and agents work on the same files. PDF editing and the Office add-ins come along as previews.
 
 "Works here" below means that it is built and has tests in this repository. It does not mean that Excel, Word or PowerPoint has confirmed the result. See [known limits](#known-limits).
 
@@ -80,12 +80,12 @@ Preview means you can use it now, but it may change without our compatibility pr
 
 | Preview | Known limits |
 | --- | --- |
-| **Boards** | In the workspace a board has no comments panel, and it downloads only as PowerPoint slides |
-| **Contact tables** | In the workspace they have no comments panel. They open and download only as a `.records` file |
 | **PDF editing** | In our check of 401 ordinary PDFs, 342 opened, and none of those could be displayed, searched or edited, because compressed page content is not supported |
 | **Excel and PowerPoint add-ins** | They run only as a local development pane, and installing the package does not add them to Office |
 
-The previews are marked in the workspace, in what agents read, in `GET /v1/description` and in the packages `@office/board`, `@office/table`, `@office/pdf` and `@office/office-addins`. A server has Boards, Contact tables and PDF editing only if its owner turns them on.
+The previews are marked in the workspace, in what agents read, in `GET /v1/description` and in the packages `@office/pdf` and `@office/office-addins`. A server has PDF editing only if its owner turns it on.
+
+Boards and tables are not part of this project any more. They are two projects of their own: [Agent Whiteboard SDK](https://github.com/levanify/agent-whiteboard-sdk) and [Agent Tables SDK](https://github.com/levanify/agent-tables-sdk).
 
 ## Left out of version 1
 

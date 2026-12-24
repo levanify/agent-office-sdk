@@ -11,8 +11,6 @@ import { nameOfEdit, withoutEarly, type Announced } from '../contract/announced.
 import { CannotStart } from './cannot-start.ts'
 import { createServer, type Office, type ServerOptions } from './create-server.ts'
 import { pdfPages } from './pdf-pages.ts'
-import { contactTables } from './contact-tables.ts'
-import { boardFrames } from './board-frames.ts'
 import { joinedTypes } from './joined-types.ts'
 import { mustKeep, ownList, promisesAt, writeDown, type PromisePlace } from './kept-promises.ts'
 import { after, every } from './lifetime.ts'
@@ -31,11 +29,7 @@ export interface StartOptions extends Pick<
   readonly files: string
   readonly record?: string
   readonly announced?: Announced
-  readonly boardFrames?: boolean
-  readonly contactTables?: boolean
-  readonly scalarFields?: boolean
   readonly pdfPages?: boolean
-  readonly recordOutlines?: boolean
   readonly address: string
   readonly port: number
   readonly host?: string
@@ -60,19 +54,7 @@ const toTheLog = (error: unknown): void => {
 export const fileWorkers = (
   fontFolder: URL,
   report: (error: unknown) => void,
-  limits: Pick<
-    PoolOptions,
-    | 'workers'
-    | 'seconds'
-    | 'secondsToStart'
-    | 'megabytes'
-    | 'sockets'
-    | 'boardFrames'
-    | 'contactTables'
-    | 'scalarFields'
-    | 'pdfPages'
-    | 'recordOutlines'
-  > = {},
+  limits: Pick<PoolOptions, 'workers' | 'seconds' | 'secondsToStart' | 'megabytes' | 'sockets' | 'pdfPages'> = {},
 ): WorkerPool =>
   new WorkerPool({
     ...limits,
@@ -160,23 +142,13 @@ export async function startServer({
   appFolder,
   record,
   announced,
-  boardFrames: frames = false,
-  contactTables: contacts = false,
-  scalarFields = false,
   pdfPages: pages = false,
-  recordOutlines = false,
   licence: given,
   report = toTheLog,
   tell = toTheLog,
   ...options
 }: StartOptions): Promise<Started> {
-  if (typeof frames !== 'boolean') throw new TypeError('boardFrames must be a boolean')
   if (typeof pages !== 'boolean') throw new TypeError('pdfPages must be a boolean')
-  if (typeof contacts !== 'boolean') throw new TypeError('contactTables must be a boolean')
-  if (typeof scalarFields !== 'boolean' || (scalarFields && !contacts))
-    throw new TypeError('Use scalarFields only with contactTables enabled')
-  if (typeof recordOutlines !== 'boolean' || (recordOutlines && !scalarFields))
-    throw new TypeError('Use recordOutlines only with scalarFields enabled')
   const origin = new URL(address).origin,
     fontFolder = new URL('../../../draw/fonts/', import.meta.url),
     licence = given === undefined ? undefined : await licenceIn(given),
@@ -198,24 +170,14 @@ export async function startServer({
     )
   const own = announced ?? (await ownList()),
     promises = await promisesAt(place, own),
-    types = await joinedTypes(fontFolder, (fonts) => [
-      ...(frames ? [boardFrames({ layout: true, allow: (name) => promises.has(nameOfEdit('board', name)) })] : []),
-      ...(contacts ? [contactTables({ scalarFields, recordOutlines })] : []),
-      ...(pages ? [pdfPages(fonts)] : []),
-    ]),
+    types = await joinedTypes(fontFolder, (fonts) => (pages ? [pdfPages(fonts)] : [])),
     office = createServer({
       ...options,
       outside,
       report,
       origin,
       types: promises.size === 0 ? types : saying(types, (type, edit) => promises.has(nameOfEdit(type, edit))),
-      workshop: fileWorkers(fontFolder, report, {
-        boardFrames: frames,
-        contactTables: contacts,
-        scalarFields,
-        pdfPages: pages,
-        recordOutlines,
-      }),
+      workshop: fileWorkers(fontFolder, report, { pdfPages: pages }),
       ...(licence === undefined ? {} : { licence }),
       ...(inChat === undefined ? {} : { inChat }),
       morePages: (http) => {

@@ -120,17 +120,15 @@ Without a limit for the container, the server uses at most about 60% of the comp
 
 ### Settings for previews
 
-Boards, Contact tables and PDF editing are previews. Preview means you can use it now, but it may change without our compatibility promise. Do not keep important files in it yet. The [known limits](../release-1.md#preview) of each are in the list for version 1.
+PDF editing is a preview. Preview means you can use it now, but it may change without our compatibility promise. Do not keep important files in it yet. The [known limits](../release-1.md#preview) are in the list for version 1.
 
-They are off unless you turn them on:
+It is off unless you turn it on:
 
 | Setting | What it turns on |
 | --- | --- |
-| `OFFICE_BOARD_FRAMES=true` | Boards |
-| `OFFICE_CONTACT_TABLES=true` | Contact tables |
 | `OFFICE_PDF_PAGES=true` | PDF editing |
 
-They work with `bun run start` and with the server [as a program](#without-our-container). The container does not pass them on yet, so it has none of the three.
+It works with `bun run start` and with the server [as a program](#without-our-container). The container does not pass it on yet, so it has no PDF editing.
 
 ### Without our container
 

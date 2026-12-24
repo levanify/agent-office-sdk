@@ -55,7 +55,7 @@ async function make(work: Work, about: About, input: Input, copy: Copy): Promise
     const { original: path = null, original_name: name = null } =
       (await work.tx.one(artifact.original, { id: row.id })) ?? {}
     if (path === null) return refuse('not_found', 'This file was not uploaded, so there is no original')
-    if (type.name === 'records' || type.name === 'pdf')
+    if (type.name === 'pdf')
       return {
         bytes: await work.world.files.get(work.asking.organisation, path),
         type: 'application/octet-stream',
@@ -68,20 +68,6 @@ async function make(work: Work, about: About, input: Input, copy: Copy): Promise
   }
   const gather = async () => ({ ...(await shownPaper(work, about, revision)), title }),
     clock = () => zonedNow(work, row.workspace_id)
-  if (format === 'records') {
-    if (type.name !== 'records' || place !== undefined || input.numbersOnly)
-      return refuse('invalid', 'Download a whole contact base without place or numbersOnly')
-    const sent = await work.apart('send', role, async () => ({ takes: { of: await gather(), role }, revision }))
-    if (isRefusal(sent)) return sent
-    return {
-      bytes: sent.made,
-      name: title + '.records',
-      type: 'application/json',
-      links: [],
-      notCurrent: [],
-      revision: sent.revision,
-    }
-  }
   if (format !== 'pdf' && format !== 'png' && format !== 'jpeg') {
     if (documentCopies.has(format) && row.type !== 'document')
       return refuse('invalid', 'Only a document can be downloaded as ' + format.toUpperCase())

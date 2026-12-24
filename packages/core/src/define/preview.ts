@@ -1,6 +1,6 @@
 import type { ArtifactKind } from './file-formats.ts'
 
-export const previewKinds = ['board', 'records', 'pdf'] as const satisfies readonly ArtifactKind[]
+export const previewKinds = ['pdf'] as const satisfies readonly ArtifactKind[]
 export type PreviewKind = (typeof previewKinds)[number]
 export interface PreviewWords {
   readonly kind: PreviewKind
@@ -12,15 +12,6 @@ export const isPreview = (kind: string): boolean => known(kind) !== undefined
 export const previewMeaning =
   'Preview means you can use it now, but it may change without our compatibility promise. Do not keep important files in it yet.'
 const words: Readonly<Record<PreviewKind, Omit<PreviewWords, 'kind'>>> = {
-  board: {
-    says: 'Boards are in preview',
-    limits: 'Known limits: in the workspace a board has no comments panel, and it downloads only as PowerPoint slides.',
-  },
-  records: {
-    says: 'Contact tables are in preview',
-    limits:
-      'Known limits: in the workspace contact tables have no comments panel, and they open and download only as a .records file.',
-  },
   pdf: {
     says: 'PDF editing is in preview',
     limits:

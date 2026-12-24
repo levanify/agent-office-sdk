@@ -1,21 +1,13 @@
-import { locked } from './catalog-digests.data.ts'
+import { fingerprint, original } from './protected.ts'
 import { evolve } from './action-contracts.ts'
-import { createHash } from 'node:crypto'
 import { readFile, readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { z } from 'zod'
 import { commands, drift } from './commands.ts'
 import { surface } from './assess.ts'
+import { isOut, movedOutAt } from './moved-out.ts'
 
-export const fingerprint = (value: string): string => createHash('sha256').update(value).digest('hex')
-export async function original(repository: string, name: string): Promise<string> {
-  const content = await readFile(join(repository, 'docs/coverage', name), 'utf8')
-  if (fingerprint(content) !== locked.get(name))
-    throw new Error(
-      name + ' differs from the protected scope. Preserve the baseline and record new evidence separately',
-    )
-  return content
-}
+export { fingerprint, original }
 const words = z.string().trim().min(1)
 const identity = z.string().regex(/^[A-Z][A-Z0-9_-]+$/)
 export const specification = z
@@ -230,6 +222,7 @@ export async function scopeAt(repository: string) {
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'document-presence-action-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'document-copies-action-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'first-release-action-revisions.json'))),
+      ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'moved-out-action-revisions.json'))),
     ],
     [
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'edit-revisions.json'))),
@@ -288,11 +281,14 @@ export async function scopeAt(repository: string) {
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'document-copies-wording-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'first-release-wording-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'document-catalog-wording-revisions.json'))),
+      ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'moved-out-wording-revisions.json'))),
     ],
   )
+  const moved = await movedOutAt(repository),
+    stays = entries.filter(({ id }) => !isOut(moved, id))
   const errors = drift(
     commands(),
-    entries.filter((one) => one.family === 'Lifecycle' || one.family === 'Command'),
+    stays.filter((one) => one.family === 'Lifecycle' || one.family === 'Command'),
   )
   if (errors.length > 0) throw new Error(errors.join('\n'))
   const audited = z
@@ -307,7 +303,7 @@ export async function scopeAt(repository: string) {
     }
   }
   const operations = new Set<string>()
-  return entries.map((entry) => {
+  return stays.map((entry) => {
     if (operations.has(entry.operation)) throw new Error(entry.id + ' duplicate operation ' + entry.operation)
     operations.add(entry.operation)
     for (const line of entry.lines)

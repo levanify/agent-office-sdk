@@ -48,11 +48,9 @@ Preview means you can use it now, but it may change without our compatibility pr
 
 | Preview | Known limits |
 | --- | --- |
-| Boards | In the workspace a board has no comments panel, and it downloads only as PowerPoint slides |
-| Contact tables | In the workspace they have no comments panel. They open and download only as a `.records` file |
 | PDF editing | In our check of 401 ordinary PDFs, 342 opened, and none of those could be displayed, searched or edited, because compressed page content is not supported |
 
-A server has a preview only if its owner turns it on. See [the settings](guide/run-it.md#settings-for-previews).
+A server has PDF editing only if its owner turns it on. See [the settings](guide/run-it.md#settings-for-previews).
 
 ## What you can do with it today
 

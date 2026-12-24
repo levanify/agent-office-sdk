@@ -37,7 +37,7 @@ jobs:
         run: >-
           bun run test packages/core packages/ooxml packages/draw
           packages/sheet packages/deck packages/doc packages/server packages/react
-          packages/board packages/table packages/pdf packages/office-addins
+          packages/pdf packages/office-addins
           app/src packages/checks/src/server/packing-a-copy.test.ts
           packages/checks/src/server/table-identity.test.ts
           packages/checks/src/server/relationship-identity.test.ts

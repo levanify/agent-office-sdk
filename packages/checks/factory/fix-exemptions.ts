@@ -6,6 +6,7 @@ import { z } from 'zod'
 import { record } from './expanded/assess.ts'
 import { fingerprint, scopeAt } from './expanded/catalog.ts'
 import { exemptions, readExempt, refreshed } from './expanded/exempt.ts'
+import { movedOutAt } from './expanded/moved-out.ts'
 import { baselineAt, filesAgainst } from './expanded/verify.ts'
 
 const repository = fileURLToPath(new URL('../../../', import.meta.url)),
@@ -30,7 +31,7 @@ const text = await readFile(path, 'utf8'),
   },
   claims = z.array(record).parse(JSON.parse(await readFile(join(repository, 'docs/coverage/claims.json'), 'utf8'))),
   seen = {
-    ...(await filesAgainst(repository, await baselineAt(repository), before.moved)),
+    ...(await filesAgainst(repository, await baselineAt(repository), before.moved, await movedOutAt(repository))),
     claims,
     known: new Set((await scopeAt(repository)).map(({ id }) => id)),
   }

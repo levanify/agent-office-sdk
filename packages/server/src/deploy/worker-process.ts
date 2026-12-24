@@ -11,11 +11,7 @@ const setup = z.strictObject({
 const task = z.strictObject({
   name: z.string().min(1),
   takes: z.unknown(),
-  boardFrames: z.literal(true).optional(),
-  contactTables: z.literal(true).optional(),
-  scalarFields: z.literal(true).optional(),
   pdfPages: z.literal(true).optional(),
-  recordOutlines: z.literal(true).optional(),
 })
 
 const statusOfLinux = '/proc/self/status'

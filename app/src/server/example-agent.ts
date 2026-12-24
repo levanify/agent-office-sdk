@@ -79,7 +79,7 @@ export class ExampleAgent {
       (/^(?:'(?:[^']|'')+'|[^'!/]+)!/s.test(place) && !/!\$?[A-Z]+\$?[0-9]+(?::\$?[A-Z]+\$?[0-9]+)?$/i.test(place))
     const look = await this.#do('fetch', {
       id: file,
-      what: drawing ? 'outline' : place.startsWith('b_') && !place.includes('!') ? 'object' : 'content',
+      what: drawing ? 'outline' : 'content',
       place,
       limit: 200,
     })
@@ -89,8 +89,7 @@ export class ExampleAgent {
     )
       throw new ChatFailure('Select one spreadsheet chart.')
     if (look.revision !== revision || look.seen === undefined) throw new ChatFailure(staleSelection)
-    const selected = selectedItems(look, place)
-    const items = look.type === 'board' ? await this.#boardSelection(file, revision, selected, signal) : selected
+    const items = selectedItems(look)
     signal.throwIfAborted()
     const { reply, edits } = await answerAbout(respond, text, mode, items, signal)
     signal.throwIfAborted()
@@ -111,30 +110,6 @@ export class ExampleAgent {
       if (mode === 'edit') this.#say({ kind: 'text', text: 'No changes applied.' })
     }
     this.#say({ kind: 'text', text: reply })
-  }
-  async #boardSelection(id: string, revision: number, items: ReturnType<typeof selectedItems>, signal: AbortSignal) {
-    const first = items[0]
-    if (first === undefined) throw new ChatFailure('Select a Board frame.')
-    const visited = new Set([first.at])
-    let parent = first.parent,
-      unlocked = first.writable
-    while (parent !== undefined) {
-      signal.throwIfAborted()
-      if (visited.has(parent) || visited.size >= 32) throw new ChatFailure('Choose a frame in a shallower group.')
-      visited.add(parent)
-      const look = await this.#do('fetch', { id, what: 'object', place: parent, limit: 1 })
-      if (look.type !== 'board' || look.revision !== revision) throw new ChatFailure(staleSelection)
-      const ancestor = selectedItems(look, parent)[0]
-      if (ancestor === undefined) throw new ChatFailure(staleSelection)
-      unlocked = unlocked && ancestor.writable
-      parent = ancestor.parent
-    }
-    signal.throwIfAborted()
-    const permission = await this.#do('fetch', { id, what: 'capabilities', place: 'board.renameFrame' })
-    if (permission.revision !== revision) throw new ChatFailure(staleSelection)
-    const allowed =
-      permission.operations?.some((op) => op.id === 'board.renameFrame' && op.permission === 'allowed') === true
-    return [{ ...first, writable: unlocked && allowed }]
   }
   async write({ files, reply }: Plan): Promise<void> {
     for (const file of files) {

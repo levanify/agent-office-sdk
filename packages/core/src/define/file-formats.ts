@@ -1,7 +1,7 @@
 import { frozen } from './refusal.ts'
 
 export const fileKinds = ['spreadsheet', 'deck', 'document'] as const
-export const artifactKinds = [...fileKinds, 'board', 'records', 'pdf'] as const
+export const artifactKinds = [...fileKinds, 'pdf'] as const
 export type ArtifactKind = (typeof artifactKinds)[number]
 export const kinds = [...artifactKinds, 'folder'] as const
 export type FileKind = (typeof fileKinds)[number]

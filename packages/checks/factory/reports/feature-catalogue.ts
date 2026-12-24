@@ -14,8 +14,6 @@ const products = new Map([
   ['Sheets', /^(SH-|FN-|S\d|N\d|CMD-SPREADSHEET-|WORK-[SF]\d|XLSX-|EDITOR-FORMULA)/],
   ['Docs', /^(DO-|W\d|CMD-DOCUMENT-|WORK-D\d)/],
   ['Decks', /^(SL-|D\d|CMD-DECK-|WORK-T\d)/],
-  ['Boards', /^(BO-|CMD-BOARD-|WORK-B\d)/],
-  ['Tables', /^(RT-|CMD-(TABLE|RECORDS)-|WORK-A\d)/],
   ['PDF', /^(PD-|CMD-PDF-|WORK-P\d)/],
   ['Charts', /^(H\d|WORK-C\d)/],
   ['Agent chat', /^(CHAT-|U\d|WORK-I3)/],

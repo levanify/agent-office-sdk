@@ -1,5 +1,11 @@
 # Changelog
 
+## Not released yet
+
+### Removed
+
+- Boards and Contact tables, which were previews. They are now [Agent Whiteboard SDK](https://github.com/levanify/agent-whiteboard-sdk) and [Agent Tables SDK](https://github.com/levanify/agent-tables-sdk), with their own servers and apps. The packages `@office/board` and `@office/table`, the settings `OFFICE_BOARD_FRAMES` and `OFFICE_CONTACT_TABLES` and the `boardFrames` and `contactTables` options are gone. A board or a contact table in an existing database stays there, but this version cannot open it. Download it with 0.1.0-beta.2 first. Neither new project reads these files.
+
 ## 0.1.0-beta.2 (24 December 2026)
 
 The second beta. Its files say `0.1.1`. The [release notes](docs/release-notes.md) have the limits.

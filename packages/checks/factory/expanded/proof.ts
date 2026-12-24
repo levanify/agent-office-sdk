@@ -40,6 +40,8 @@ export const reviewSource = (path: string): boolean =>
     'packages/checks/factory/expanded/fixtures.ts',
     'packages/checks/factory/expanded/history.ts',
     'packages/checks/factory/expanded/v1.ts',
+    'packages/checks/factory/expanded/moved-out.ts',
+    'packages/checks/factory/expanded/protected.ts',
     'packages/checks/factory/release.ts',
     'packages/checks/factory/reports/catalogue-browser.ts',
     'packages/checks/factory/reports/feature-catalogue.ts',
@@ -79,6 +81,7 @@ export const reviewTest = (path: string): boolean =>
     'packages/checks/src/factory/download-wording.test.ts',
     'packages/checks/src/factory/linked-reviews.test.ts',
     'packages/checks/src/factory/selection-order.test.ts',
+    'packages/checks/src/factory/moved-out.test.ts',
   ].includes(path)
 export const caseFile = /\.(test|cases)\.tsx?$/
 export function bindingErrors(

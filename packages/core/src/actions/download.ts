@@ -66,7 +66,6 @@ export const download = reads({
         'rtf',
         'html',
         'original',
-        'records',
       ])
       .describe(
         'Use ODS for a whole spreadsheet. Use XLS or XLSB for a whole spreadsheet or put a worksheet name in place. Use DOC, ODT, RTF or HTML for a whole document. Check conversion notes for unsupported features.',

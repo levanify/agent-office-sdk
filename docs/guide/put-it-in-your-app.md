@@ -10,7 +10,7 @@ Four ports must be free: 4200 for the Office server, 4310 for the page, 4311 for
 
 ## Get the packages
 
-If you downloaded the archives with a release, make an empty folder with a folder `archives` in it, put the twelve `.tgz` files there, and go on with `package.json` below.
+If you downloaded the archives with a release, make an empty folder with a folder `archives` in it, put the ten `.tgz` files there, and go on with `package.json` below.
 
 If you have the source, build them from the root of the repository:
 
@@ -36,8 +36,6 @@ Save this as `package.json`:
     "@office/sheet": "file:archives/office-sheet-0.1.1.tgz",
     "@office/deck": "file:archives/office-deck-0.1.1.tgz",
     "@office/doc": "file:archives/office-doc-0.1.1.tgz",
-    "@office/board": "file:archives/office-board-0.1.1.tgz",
-    "@office/table": "file:archives/office-table-0.1.1.tgz",
     "@office/pdf": "file:archives/office-pdf-0.1.1.tgz"
   },
   "private": true,
@@ -333,7 +331,7 @@ Now open the address that `first-file.ts` has printed. Until a file is open, the
 - `signIn` is called when there is no token yet and when the old one has ended. The workspace then works as the person it names, even if somebody else is signed in to the Office server in the same browser. You can also give a first `token`. Without `token` the browser notes one refused request at the start. That is normal.
 - The workspace fills the element around it. Give that element a height.
 - `files={false}` leaves out the list of files at the side. Files open as tabs. `office.show({ at: 'files' })` shows the files in the workspace itself.
-- `ArtifactCard` opens a file when it is clicked. `kind` is `spreadsheet`, `deck` or `document`, or one of the [previews](#boards-contact-tables-and-pdf-editing), and `place` goes to a range, a slide or a heading.
+- `ArtifactCard` opens a file when it is clicked. `kind` is `spreadsheet`, `deck` or `document`, or the preview [`pdf`](#pdf-editing), and `place` goes to a range, a slide or a heading.
 - Your page stays small. The editors load when a file is opened.
 - `office.open(id, place)` opens a file. `office.offer(id, place)` is for a file that the agent has just changed: it opens the file, or only marks its tab while the person works in another one. `now.open` has the IDs of the open files, and `now.shown` is the one in front.
 
@@ -354,19 +352,17 @@ Serve `dist` with your own server, which also has to answer `/office-token` for 
 
 To begin again from nothing, stop the three programs and remove the database with `docker rm --force customer-database` and `docker volume rm customer-database`. **This deletes every file in it.** Delete the folders `files` and `files-record` and the file `office-key.json` too.
 
-### Boards, Contact tables and PDF editing
+### PDF editing
 
-These three are previews. Preview means you can use it now, but it may change without our compatibility promise. Do not keep important files in it yet. The PDF export of a spreadsheet, deck or document is not a preview.
+PDF editing is a preview. Preview means you can use it now, but it may change without our compatibility promise. Do not keep important files in it yet. The PDF export of a spreadsheet, deck or document is not a preview.
 
-They are off unless you turn them on in both places: the server and the page.
+It is off unless you turn it on in both places: the server and the page.
 
 | Preview | `startServer` | `OfficeWorkspace` |
 | --- | --- | --- |
-| Boards | `boardFrames: true` | `boardFrames` |
-| Contact tables | `contactTables: true` | `contactTables` |
 | PDF editing | `pdfPages: true` | `pdfPages` |
 
-The workspace marks them with the word "Preview", and says the known limits of each. `ArtifactCard` does the same for the kinds `board`, `records` and `pdf`. Your own code can ask `isPreview(kind)` from `@office/core`.
+The workspace marks it with the word "Preview", and says its known limits. `ArtifactCard` does the same for the kind `pdf`. Your own code can ask `isPreview(kind)` from `@office/core`.
 
 ## Let your agent work in the files
 

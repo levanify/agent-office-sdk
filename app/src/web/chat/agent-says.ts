@@ -11,7 +11,7 @@ const AgentSays = z.discriminatedUnion('kind', [
   z.object({
     kind: z.literal('file'),
     id: z.string(),
-    type: z.enum(['spreadsheet', 'deck', 'document', 'board']),
+    type: z.enum(['spreadsheet', 'deck', 'document']),
     title: z.string(),
     place: z.string(),
     did: z.string(),

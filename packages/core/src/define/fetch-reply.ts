@@ -3,7 +3,6 @@ import { traceSources } from './trace-sources.ts'
 import { registeredFunction } from './registered-function.ts'
 import { namedFunction } from './named-function.ts'
 import { z } from 'zod'
-import { recordObjectFields, recordProjections } from './record-projections.ts'
 import { presentation, presentationStates, showFields } from './presentation.ts'
 import { forms, giving, word } from './action.ts'
 import { viewOfPart } from './view-of-part.ts'
@@ -64,7 +63,6 @@ export const fetchReply = giving({
     .optional(),
   cells: z.array(z.array(contentCell)).optional(),
   objects: inspectedObjects,
-  ...recordProjections,
   range: z.string().optional(),
   text: contentEntries,
   picture: z.string().optional().describe('A PNG as base64'),
@@ -249,7 +247,7 @@ export const fetchReply = giving({
     'what',
     {
       outline: ['outline', 'notCurrent?', 'notCheckable?', 'notes?'],
-      object: recordObjectFields,
+      object: ['objects', 'notCurrent?', 'notCheckable?', 'notes?'],
       content: ['cells|text', 'range?', 'notCurrent?', 'notCheckable?', 'notes?'],
       picture: ['picture|pictures', 'notExact?', 'notCurrent?', 'notCheckable?', 'notes?'],
       view: ['mayEdit', 'view?', 'notCurrent?', 'notCheckable?', 'notes?'],

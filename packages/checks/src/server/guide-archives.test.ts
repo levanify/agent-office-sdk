@@ -25,7 +25,6 @@ it('T10 installs the full dependency graph declared by the embedding guide in an
       .object({ name: z.literal(name), dependencies: pins.optional() })
       .parse(JSON.parse(await readFile(source, 'utf8')))
     const indirect = new Set(Object.keys(workspace.dependencies ?? {}).filter((dep) => dep.startsWith('@office/')))
-    if (name === '@office/server') indirect.add('@office/table')
     for (const dep of indirect) required.add(dep)
     archives.set(
       name,

@@ -6,26 +6,16 @@ import { useOffice, useStaysOpen } from '../hooks/use-office.ts'
 export interface OfficeWorkspaceProps {
   readonly files?: boolean
   readonly ownApp?: boolean
-  readonly boardFrames?: boolean
-  readonly contactTables?: boolean
   readonly pdfPages?: boolean
 }
 const Embedded = lazy(() => later(() => import('./entry.tsx').then((its) => its.WorkspaceInside)))
 const OwnApp = lazy(() => later(() => import('./own-app.tsx').then((its) => its.OwnApp)))
-export function OfficeWorkspace({
-  files,
-  ownApp,
-  boardFrames,
-  contactTables,
-  pdfPages,
-}: OfficeWorkspaceProps): ReactNode {
+export function OfficeWorkspace({ files, ownApp, pdfPages }: OfficeWorkspaceProps): ReactNode {
   const office = useOffice()
   useStaysOpen(office)
   useAddress(office, ownApp === true)
   const shown = {
     files: files !== false,
-    boardFrames: boardFrames === true,
-    contactTables: contactTables === true,
     pdfPages: pdfPages === true,
   }
   return (

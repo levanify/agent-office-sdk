@@ -1,7 +1,5 @@
-import { boardAt } from '../define/board-at.ts'
 import { cellFind, filterView, duplicateKeys, splitFields } from '../define/sheet-requests.ts'
 import { z } from 'zod'
-import { recordReads } from '../define/record-grid.ts'
 import { reads, taking } from '../define/action.ts'
 import { basis, id, page, version } from '../define/fields.ts'
 import { fetchReply, parts } from '../define/fetch-reply.ts'
@@ -52,12 +50,6 @@ export const fetch = reads({
       .max(8)
       .optional()
       .describe('For picture: several slides, pages or ranges at once, instead of "place"'),
-    ...recordReads,
-    boardAt: boardAt
-      .optional()
-      .describe(
-        'Board id, bound frame ID and current Board revision. Supply the Records ID, table ID as place and a matching object grid. Repeat for each page.',
-      ),
     filterView: filterView
       .optional()
       .describe(
