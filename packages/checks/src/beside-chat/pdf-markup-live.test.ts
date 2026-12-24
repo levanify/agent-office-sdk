@@ -3,7 +3,7 @@ import { expect, it } from 'vitest'
 import { company, idIn, joins } from '../server/test-office.ts'
 import { sent } from '../server/changed-in-office.ts'
 import { selectablePdf } from '../server/selectable-pdf.cases.ts'
-import { until } from './hands.ts'
+import { openTools, until } from './hands.ts'
 import { Site } from './site.ts'
 
 async function trial(mode: 'silent' | 'reconnect') {
@@ -59,6 +59,7 @@ async function trial(mode: 'silent' | 'reconnect') {
     })
     await page.goto(site.address + '/files/' + id)
     const { page: reader } = await site.as(await joins(site.office, team, 'reader', 'viewer'), '/files/' + id)
+    await openTools(reader)
     const remote = () => reader.getByRole('img', { name: 'PDF page 1 of 2', exact: true }).getAttribute('src')
     const original = await remote()
     const button = (name: string) => page.getByRole('button', { name, exact: true })

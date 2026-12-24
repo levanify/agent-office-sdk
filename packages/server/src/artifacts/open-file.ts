@@ -1,4 +1,4 @@
-import type { Navigation, Viewport } from '@office/pdf'
+import type { Navigation, Viewport, PdfCopies } from '@office/pdf'
 import type { DelimitedInput, DelimitedOutput, SlideOutput } from '@office/core'
 import {
   isRefusal,
@@ -131,6 +131,7 @@ export interface EditListing {
   readonly isSaid: boolean
 }
 export interface Served<Name extends ArtifactKind = ArtifactKind> {
+  readonly pdfCopies?: PdfCopies
   readonly formulas?: readonly FormulaListing[]
   readonly capabilities: Readonly<Record<'office' | 'pages' | 'view' | 'links' | 'citations' | 'values', boolean>>
   readonly name: Name

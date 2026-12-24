@@ -4,7 +4,7 @@ import { expect, it } from 'vitest'
 import { company, idIn, joins } from '../server/test-office.ts'
 import { placedPdf } from '../server/placed-pdf.cases.ts'
 import { sent } from '../server/changed-in-office.ts'
-import { until } from './hands.ts'
+import { openTools, until } from './hands.ts'
 import { Site } from './site.ts'
 
 it('L09 authors two PDF controls and tabs through them in the chosen order [cap:PD-37] [cap:CMD-PDF-FORM-FIELD]', async () => {
@@ -35,6 +35,7 @@ it('L09 authors two PDF controls and tabs through them in the chosen order [cap:
       width: 600,
       height: 800,
     })
+    await openTools(page)
     const first = other.page.getByRole('img', { name: 'PDF page 1 of 2' })
     const src = await first.getAttribute('src')
 
@@ -61,7 +62,6 @@ it('L09 authors two PDF controls and tabs through them in the chosen order [cap:
     await page.getByRole('combobox', { name: 'Insert before', exact: true }).selectOption({ label: 'Name' })
     await press('Create field')
     await until(read, 2)
-    await press('Form fields')
     const check = page.getByRole('checkbox', { name: 'Consent', exact: true })
     const answer = page.getByRole('textbox', { name: 'Name', exact: true })
     await isOn(check)
@@ -69,14 +69,12 @@ it('L09 authors two PDF controls and tabs through them in the chosen order [cap:
     await page.keyboard.press('Tab')
     await until(() => answer.and(page.locator(':focus')).count(), 1)
     await page.keyboard.type('Taylor')
-    await press('Apply answers')
+    await page.keyboard.press('Enter')
     await until(read, 3)
-    await press('Form fields', other.page)
     const live = other.page.getByRole('textbox', { name: 'Name', exact: true })
     await until(() => live.inputValue(), 'Taylor')
     expect(await live.isDisabled()).toBe(true)
     await page.reload()
-    await press('Form fields')
     await until(() => answer.inputValue(), 'Taylor')
     await isOn(check)
     await check.focus()

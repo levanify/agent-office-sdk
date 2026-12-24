@@ -133,6 +133,16 @@ async function build(name, types) {
     const face = join(to, 'dist/fonts/font-face.d.ts')
     await writeFile(face, `/// <reference path="../emscripten.d.ts" />\n${await readFile(face, 'utf8')}`)
   }
+  if (name === 'pdf') {
+    const engine = join(to, 'dist/pdfium/engine.d.ts'),
+      said = await readFile(engine, 'utf8'),
+      alone = said.replace(
+        /^import type \{ WrappedPdfiumModule \} from '@embedpdf\/pdfium';?$/m,
+        'type WrappedPdfiumModule = object',
+      )
+    if (alone === said) throw new Error('The types of @office/pdf no longer name PDFium as expected')
+    await writeFile(engine, alone)
+  }
   for (const folder of extra[name] ?? []) await cp(join(root, from, folder), join(to, folder), { recursive: true })
   if (name === 'server') {
     for (const part of ['index.html', 'in-chat.html', 'assets'])

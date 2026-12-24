@@ -3,7 +3,7 @@ import { expect, it } from 'vitest'
 import { sent } from '../server/changed-in-office.ts'
 import { company, idIn, joins } from '../server/test-office.ts'
 import { layeredPdf } from '../server/layered-pdf.cases.ts'
-import { until } from './hands.ts'
+import { openTools, until } from './hands.ts'
 import { Site } from './site.ts'
 it('L09 changes the PDF screen and print layers while a viewer sees live order, locks and undo [cap:PD-07] [cap:CMD-PDF-SET-LAYER]', async () => {
   const current = await ownList()
@@ -22,10 +22,12 @@ it('L09 changes the PDF screen and print layers while a viewer sees live order, 
       }),
     )
     const { page } = await site.as(team.boss, '/files/' + id)
+    await openTools(page)
     const { page: viewer } = await site.as(await joins(site.office, team, 'watch', 'viewer'), '/files/' + id, {
       width: 560,
       height: 760,
     })
+    await openTools(viewer)
     const button = (tab: typeof page, name: string) => tab.getByRole('button', { name, exact: true })
     const choice = (tab: typeof page, name: string) => tab.getByRole('checkbox', { name, exact: true })
     const image = () => viewer.getByRole('img', { name: 'PDF page 1 of 1', exact: true }).getAttribute('src')
@@ -57,6 +59,7 @@ it('L09 changes the PDF screen and print layers while a viewer sees live order, 
     await button(page, 'Redo').click()
     await until(async () => (await first()).includes('Detail'), true)
     await page.reload()
+    await openTools(page)
     await button(page, 'Layers').click()
     expect(await choice(page, 'Show Proof').isChecked()).toBe(false)
     expect(await choice(page, 'Print Proof').isChecked()).toBe(true)

@@ -1,4 +1,5 @@
 import { defineInverse, undoWith, type Inverse } from '@office/core'
+import { ContentStep } from '../../model/page-content.ts'
 import {
   PagePatch,
   arrangementReasons,
@@ -17,6 +18,7 @@ export const pageEdit = Object.freeze({
     return undoWith(restorePages, state.arrangement.apply(step))
   },
 })
+export const contentEdit = Object.freeze({ ...pageEdit, role: 'editor', stored: ContentStep } as const)
 export const restorePages: Inverse<ArrangementState, ArrangementState, 'restorePages', PagePatch> = defineInverse<
   ArrangementState,
   ArrangementState

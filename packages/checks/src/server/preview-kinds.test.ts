@@ -49,7 +49,7 @@ it('T13 T20 tells an agent over MCP and HTTP which installed kinds are a preview
     expect(text.split('Preview means')).toHaveLength(2)
     expect(text).toContain('may change without our compatibility promise')
     expect(text).toContain('Do not keep important files in it yet')
-    expect(text).toContain('401 ordinary PDFs, 342 opened, and none of those could be displayed, searched or edited')
+    expect(text).toContain('400 ordinary PDFs, all opened and their first page was displayed')
   }
   expect(says.edit).toContain('\npdf' + ' (preview): ')
   for (const kind of ['spreadsheet', 'deck', 'document']) expect(says.edit).toContain('\n' + kind + ': ')

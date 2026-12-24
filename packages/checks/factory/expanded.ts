@@ -35,7 +35,7 @@ for (const { to, starts } of result.movedOut.products)
   process.stdout.write('moved out to ' + to + ', no longer checked here: ' + starts.join(', ') + '\n')
 process.stdout.write(
   String(result.movedOut.measuredBefore.length) +
-    ' files changed only by the move. Measurements from before it are kept, not repeated\n',
+    ' files changed by the move or after it. Measurements from before are kept, not repeated\n',
 )
 for (const path of result.exempt.paths) process.stdout.write('exempt from naming a feature, not proven: ' + path + '\n')
 for (const place of ['version 1', 'preview', 'left out'])

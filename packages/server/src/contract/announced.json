@@ -67,6 +67,7 @@
   "action download gives notCurrent": "2026-12-19",
   "action download gives notExact": "2026-12-19",
   "action download gives notes": "2026-12-19",
+  "action download gives pdfOutput": "2026-12-25",
   "action download gives protectUrl": "2026-12-24",
   "action download gives request": "2026-12-19",
   "action download gives revision": "2026-12-19",
@@ -82,6 +83,7 @@
   "action download takes limit": "2026-12-19",
   "action download takes mergeJob": "2026-12-24",
   "action download takes numbersOnly": "2026-12-19",
+  "action download takes pdfJob": "2026-12-25",
   "action download takes place": "2026-12-19",
   "action download takes request": "2026-12-19",
   "action download takes revision": "2026-12-19",
@@ -2005,8 +2007,5 @@
   "refusal wrong_password": "2026-12-24",
   "version 2026-12-19": "2026-12-19"
  },
- "able": {
-  "action download gives pdfOutput": "2026-12-24",
-  "action download takes pdfJob": "2026-12-24"
- }
+ "able": {}
 }

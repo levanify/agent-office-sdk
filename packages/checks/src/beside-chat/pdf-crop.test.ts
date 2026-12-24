@@ -3,7 +3,7 @@ import { expect, it } from 'vitest'
 import { company, idIn, joins } from '../server/test-office.ts'
 import { sent } from '../server/changed-in-office.ts'
 import { cropTrial } from '../server/crop-trial.ts'
-import { until } from './hands.ts'
+import { openTools, until } from './hands.ts'
 import { Site } from './site.ts'
 
 it('L09 crops and stacks PDF pictures beside a live reader then clears a saved crop after reload [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]', async () => {
@@ -26,10 +26,12 @@ it('L09 crops and stacks PDF pictures beside a live reader then clears a saved c
       }),
     )
     const { page } = await site.as(team.boss, '/files/' + id)
+    await openTools(page)
     const { page: viewer } = await site.as(await joins(site.office, team, 'reader', 'viewer'), '/files/' + id, {
       width: 560,
       height: 800,
     })
+    await openTools(viewer)
     const button = (name: string) => page.getByRole('button', { name, exact: true })
     const field = (name: string) => page.getByRole('spinbutton', { name: 'Crop ' + name, exact: true })
     const picture = (who: typeof page) =>
@@ -63,6 +65,7 @@ it('L09 crops and stacks PDF pictures beside a live reader then clears a saved c
     await button('Redo').click()
     await until(image, behind)
     await page.reload()
+    await openTools(page)
     await select.selectOption({ index: 1 })
     expect(await select.inputValue()).toBe('i_C')
     expect(await field('width').inputValue()).toBe('6')

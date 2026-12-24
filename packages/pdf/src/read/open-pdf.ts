@@ -2,6 +2,7 @@ import { threads, reviewed, type ReviewChange } from '../model/annotation-review
 import { readAnnotations, writeReviews } from '../file/review-objects.ts'
 import { accessDraft } from '../file/review-draft.ts'
 import type { PdfWriter, Rewrite, Update } from '../model/pdf-writer.ts'
+import type { ContentState } from '../model/content-commands.ts'
 import type { IndexedPdfReader } from './pdf-reader.ts'
 import { arrange, arrangementOf } from '../file/page-changes.ts'
 import { pageIndex } from '../file/page-index.ts'
@@ -10,7 +11,7 @@ import type { Transition } from '../model/page-arrangement.ts'
 import type { RunUpdate } from '../model/imported-run.ts'
 import { importedReading } from '../file/imported-reading.ts'
 import { changedRegions, visibleRegions, type RegionEdit } from '../model/link-regions.ts'
-import { LinkId } from '../model/links.ts'
+import { LinkId, type Retarget } from '../model/links.ts'
 import { writeRegions } from '../file/region-objects.ts'
 import type { PageUpdate } from '../model/page-insertion.ts'
 import { insertedPages } from '../file/inserted-pages.ts'
@@ -20,7 +21,6 @@ import { pictureEdits, type PlacementUpdate, visibleImages } from '../model/plac
 import { readPictures } from '../file/placed-images.ts'
 import { textBoxes, type BoxUpdate } from '../model/text-box.ts'
 import { readTextPages } from '../file/text-boxes.ts'
-import { type Retarget } from '../model/links.ts'
 import { updated, type Layer, type LayerUpdate } from '../model/layers.ts'
 import { readGroups } from '../file/optional-content.ts'
 import { directLinks, pageLinks, visibleLinks } from '../file/page-links.ts'
@@ -37,11 +37,16 @@ import { navigate } from '../layout/navigation.ts'
 import { renderPage } from '../layout/render-page.ts'
 import { previews } from '../layout/thumbnails.ts'
 import { search } from './search.ts'
+import { lettersOn } from './letters-on.ts'
+import type { Pdfium } from '../pdfium/engine.ts'
+import { readWithPdfium } from '../pdfium/open.ts'
+import { editWithPdfium } from '../pdfium/session.ts'
 import { visibleMarks, markedPage, type MarkUpdate } from '../model/markup.ts'
 import { changedMarks, writeMarkup, glyphReader } from '../file/markup-objects.ts'
 import { writeDrawings } from '../file/drawing-objects.ts'
 import { updatedFigures, type FigureEdit } from '../model/page-drawing.ts'
 import { annotations as drawingsOn } from '../model/drawing-geometry.ts'
+const writtenApart: readonly Rewrite['kind'][] = Object.freeze(['review', 'drawing', 'markup', 'region'])
 function parsePdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace) {
   const opened = openRunning(bytes)
   if (isRefusal(opened)) return opened
@@ -114,24 +119,24 @@ function parsePdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace) {
     navigate: (request) => navigate(pages, request),
     thumbnail: previews(pages, file.resolve, source, face, bold),
     render: (request) => renderPage(pages, file.resolve, request, source, face, bold),
+    countsSpaces: true,
+    letters: lettersOn(pages, file),
     search: (request) => search(pages, file.resolve, request, text.stories),
   }
   const outline = isRefusal(data) ? undefined : destinations(source.targets, data.entries)
   const targetIds = new Map(links.map(({ id, target }) => [id, pageId(pages[target - 1]?.id ?? '')]))
   const rewritten = (change: Rewrite) => {
     if (isRefusal(data) || (groups.size > 0 && checkLayerContent(pages, file.resolve) !== undefined)) return undefined
+    if (writtenApart.includes(change.kind) && isRefusal(baseObjects(file, new Set(), pages, source))) return undefined
     if (change.kind === 'review') {
-      if (isRefusal(baseObjects(file, new Set(), pages, source))) return undefined
       const saved = writeReviews(file.bytes, pages, source.reviews, reviewed(source.reviews, change.value))
       return isRefusal(saved) ? undefined : saved
     }
     if (change.kind === 'drawing') {
-      if (isRefusal(baseObjects(file, new Set(), pages, source))) return undefined
       const saved = writeDrawings(file.bytes, pages, source.figures, updatedFigures(source.figures, change.value))
       return isRefusal(saved) ? undefined : saved
     }
     if (change.kind === 'markup') {
-      if (isRefusal(baseObjects(file, new Set(), pages, source))) return undefined
       const next = changedMarks(source.marks, change.value, source.glyphs)
       if (next === undefined) return undefined
       const saved = writeMarkup(file.bytes, pages, source.marks, next)
@@ -140,7 +145,6 @@ function parsePdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace) {
     if (change.kind === 'story' && markedPage(source.marks, change.value.id)) return undefined
     if (change.kind === 'runs') return rewriteRuns(change.value)
     if (change.kind === 'region') {
-      if (isRefusal(baseObjects(file, new Set(), pages, source))) return undefined
       const output = writeRegions(file.bytes, regions, changedRegions(regions, change.value))
       return isRefusal(output) ? undefined : output
     }
@@ -188,6 +192,7 @@ function parsePdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace) {
   }
   return {
     reader,
+    editable: () => !isRefusal(baseObjects(file, new Set(), pages, source)),
     bare: file.bytes,
     markings,
     raw,
@@ -211,19 +216,37 @@ function parsePdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace) {
   }
 }
 
-export function openPdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace): IndexedPdfReader | Refusal {
+export function openPdf(
+  bytes: Uint8Array,
+  face?: FontFace,
+  bold?: FontFace,
+  pdfium?: Pdfium,
+): IndexedPdfReader | Refusal {
   const result = parsePdf(bytes, face, bold)
+  if (pdfium !== undefined && (isRefusal(result) || !result.editable())) {
+    const file = readWithPdfium(pdfium, bytes)
+    return isRefusal(file) ? file : file.reader
+  }
   return isRefusal(result) ? result : result.reader
 }
 
-export interface PdfSource extends PdfWriter {
+export interface PdfSource extends PdfWriter, ContentState {
   readonly reader: IndexedPdfReader
   readonly checkpoint: () => () => void
   readonly copy: () => Uint8Array
 }
-export function openPdfSource(bytes: Uint8Array, face?: FontFace, bold?: FontFace): PdfSource | Refusal {
+export function openPdfSource(
+  bytes: Uint8Array,
+  face?: FontFace,
+  bold?: FontFace,
+  pdfium?: Pdfium,
+): PdfSource | Refusal {
   const open = (raw: Uint8Array) => parsePdf(raw, face, bold)
-  const first = open(bytes.slice())
+  const own = bytes.slice()
+  const first = open(own)
+  if (pdfium !== undefined && (isRefusal(first) || !first.editable())) {
+    return editWithPdfium(pdfium, own)
+  }
   if (isRefusal(first)) return first
   let current = first
   let cached: { readonly turn: Update; readonly next: typeof current } | undefined

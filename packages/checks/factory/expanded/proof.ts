@@ -30,6 +30,7 @@ export function compareFiles(before: ReadonlyMap<string, string>, after: Readonl
   return [...new Set([...before.keys(), ...after.keys()])].filter((path) => before.get(path) !== after.get(path))
 }
 export const product = /^(?:packages\/(?!checks\/)|app\/|plugin\/|packaging\/)/
+export const namesLibraries = (path: string): boolean => /(?:^|\/)(?:package\.json|Dockerfile(?:\.[^/]+)?)$/.test(path)
 export const reviewSource = (path: string): boolean =>
   [
     'packages/checks/factory/expanded/catalog.ts',

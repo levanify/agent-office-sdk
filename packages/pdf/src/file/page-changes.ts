@@ -206,6 +206,7 @@ function patchOf(bodies: readonly ObjectBody[], entries: ReadonlyMap<number, Uin
   return PagePatch.parse({ parts })
 }
 export function arrange(file: ObjectFile, pages: readonly Sheet[], bodies: readonly ObjectBody[], step: Transition) {
+  if ('edits' in step) return unsupported()
   const patch =
     'parts' in step
       ? step

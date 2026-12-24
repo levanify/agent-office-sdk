@@ -6,6 +6,7 @@ import { startServer, type Office } from '@office/server'
 import { sent } from './changed-in-office.ts'
 import { withInstalledClient } from './installed-client.ts'
 import { mixedPdf } from './mixed-pdf.cases.ts'
+import { protectedPdf, readingPdfs } from './ordinary-pdf.cases.ts'
 import { overHttp } from './over-http.ts'
 import { overMcp } from './over-mcp.ts'
 import { agentOf, company, good, idIn, joins, makePlace, openOffice, type Caller } from './test-office.ts'
@@ -133,7 +134,7 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', via: (address: string) =
       expect(await owner.send('create', { ...file, changeId: owner.changeId() })).toHaveProperty('refused', 'invalid')
       for (const [bad, why] of [
         [bytes.slice(0, 20), 'invalid'],
-        [mixedPdf('', '/Encrypt 7 0 R'), 'unsupported'],
+        [protectedPdf(await readingPdfs(), bytes, 'secret', 0), 'unsupported'],
       ] as const) {
         expect(
           await owner.send('create', { ...file, from: await sent(owner, 'Bad.pdf', bad), changeId: owner.changeId() }),

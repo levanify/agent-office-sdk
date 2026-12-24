@@ -16,7 +16,8 @@ import { Target } from './outline.ts'
 const selection = Object.freeze({
   revision: z.int().nonnegative(),
   page: z.int().positive().max(10000),
-  quads: z.array(z.array(z.number()).length(8).readonly()).min(1).max(256).readonly(),
+  quads: z.array(z.array(z.number()).length(8).readonly()).min(1).max(256).readonly().optional(),
+  letters: z.strictObject({ start: z.int().nonnegative(), count: z.int().positive().max(256) }).optional(),
 })
 const color = z.string().regex(/^#[0-9A-Fa-f]{6}$/)
 const thickness = z.number().min(0.25).max(4)
@@ -78,6 +79,22 @@ export function visibleMarks(items: Marks, targets: Marking['targets']): readonl
     quads: glyphs.map((g) => g.quad),
   }))
 }
+interface Run {
+  readonly start: number
+  readonly count: number
+}
+type Glyphs = readonly (VisibleGlyph | undefined)[]
+function runOf(glyphs: Glyphs, quads: readonly (readonly number[])[]): Run | undefined {
+  if (quads.length === 0) return undefined
+  const start = glyphs.findIndex((_, i) =>
+    quads.every((points, j) => glyphs[i + j]?.quad.every((value, n) => value === points[n]) === true),
+  )
+  return start < 0 ? undefined : { start, count: quads.length }
+}
+function isVisible(glyphs: Glyphs, { start, count }: Run): boolean {
+  const run = glyphs.slice(start, start + count)
+  return run.length === count && !run.includes(undefined)
+}
 export function resolveMarkup(
   { marking: state }: MarkupState,
   input: Highlight | LineMark,
@@ -93,21 +110,16 @@ export function resolveMarkup(
   if (target === undefined) return refuse('deleted', 'The selected PDF page is unavailable')
   const glyphs = state.glyphs(target)
   if (isRefusal(glyphs)) return refuse('unsupported', 'Select supported visible text')
-  const start = glyphs.findIndex(
-    (g, i) =>
-      g !== undefined &&
-      input.quads.every((points, j) => {
-        const current = glyphs[i + j]
-        return current !== undefined && current.quad.every((value, n) => value === points[n])
-      }),
-  )
-  if (start < 0) return refuse('invalid', 'Select visible adjacent glyphs from one PDF search result')
+  const chosen = input.letters ?? runOf(glyphs, input.quads ?? [])
+  if (chosen === undefined || !isVisible(glyphs, chosen))
+    return refuse('invalid', 'Select visible adjacent glyphs from one PDF search result or from pdf.letters')
+  const { start, count } = chosen
   const choice = 'style' in input ? input.style : { color: input.color }
   const duplicate = [...state.entries.values()].find(
     ({ mark }) =>
       mark.target === target &&
       mark.start === start &&
-      mark.count === input.quads.length &&
+      mark.count === count &&
       mark.kind === kind &&
       mark.color === choice.color &&
       mark.thickness === ('style' in input ? input.style.thickness : undefined),
@@ -115,7 +127,7 @@ export function resolveMarkup(
   if (duplicate !== undefined) return { mark: duplicate.mark, before: true, after: true }
   let n = state.entries.size + 1
   while (state.entries.has('k_' + n)) n++
-  const mark = Mark.parse({ id: 'k_' + n, target, kind, start, count: input.quads.length, ...choice })
+  const mark = Mark.parse({ id: 'k_' + n, target, kind, start, count, ...choice })
   return { mark, before: false, after: true }
 }
 export function checkMarkup({ marking: state }: MarkupState, update: MarkUpdate) {

@@ -1,12 +1,15 @@
-import { pagesMark, readFields, formDifferences, formSummary, formHints } from './pdf-forms.ts'
+import { pagesMark, readFields, formDifferences, formSummary } from './pdf-forms.ts'
 import { pages } from './pdf-rendition.ts'
-import { readReviews, reviewHints, reviewMark, reviewSummary, reviewDifferences } from './pdf-reviews.ts'
-import { drawingHints, drawingDifferences, drawingSummary, drawingMark, readDrawings } from './pdf-drawings.ts'
-import { readMarkup, markupHints, markupDifferences, markupSummary } from './pdf-markup.ts'
-import { readImages, imageSummary, imageDifferences, imageHints } from './pdf-images.ts'
-import { runAddress, runMark, readImported, runSummary, runDifferences, runHints } from './pdf-imported.ts'
+import { readReviews, reviewMark, reviewSummary, reviewDifferences } from './pdf-reviews.ts'
+import { drawingDifferences, drawingSummary, drawingMark, readDrawings } from './pdf-drawings.ts'
+import { readMarkup, markupDifferences, markupSummary } from './pdf-markup.ts'
+import { readImages, imageSummary, imageDifferences } from './pdf-images.ts'
+import { runAddress, runMark, readImported, runSummary, runDifferences } from './pdf-imported.ts'
 import { readStory, storySummary, storyDifferences } from './pdf-stories.ts'
 import { arrangementSummary, arrangementDifferences, readPageIndex } from './pdf-arrangement.ts'
+import { readingHints } from './pdf-hints.ts'
+import { readContent, contentSummary, contentDifferences } from './pdf-content.ts'
+import { readLetters } from './pdf-letters.ts'
 import { readLayers, layerSummary, layerDifferences } from './pdf-layers.ts'
 import { readLinks, readNames, changedLinks, linkSummary } from './pdf-links.ts'
 import { defineType, isRefusal, placeFrom, refuse, type Refusal, type Place } from '@office/core'
@@ -14,16 +17,15 @@ import type { FontBook } from '@office/draw'
 import {
   restorePages,
   openPdf,
+  pdfCopies,
   openPdfSource,
   pdfCommands,
   insertPage,
   setBookmarks,
   type PdfSource,
+  type Pdfium,
   pageManifest,
   pdfPageAt,
-  pdfRender,
-  pdfThumbnail,
-  pdfSearch,
   searchAt,
 } from '@office/pdf'
 import { serve, type Served } from '../artifacts/open-file.ts'
@@ -180,6 +182,8 @@ function read(source: PdfSource, ask: ReadAsk): ReadPart | Refusal {
   if (ask.place?.startsWith('pdf.annotations ')) return readDrawings(source.reader, ask, ask.place)
   if (ask.place?.startsWith('pdf.markup ')) return readMarkup(source.reader, ask, ask.place)
   if (ask.place?.startsWith('pdf.images ')) return readImages(source, ask, ask.place)
+  if (ask.place?.startsWith('pdf.content ')) return readContent(source, ask, ask.place)
+  if (ask.place?.startsWith('pdf.letters ')) return readLetters(source.reader, ask, ask.place)
   if (ask.place?.startsWith('pdf.text ')) return readStory(source, ask, ask.place)
   if (ask.place === 'pdf.pages') return readPageIndex(source.reader, ask)
   if (ask.place === 'pdf.fields') return readFields(source.reader, ask)
@@ -212,51 +216,8 @@ function read(source: PdfSource, ask: ReadAsk): ReadPart | Refusal {
   }
   const more = { marks, ...(end < total ? { next: String(end) } : {}) }
   if (ask.what === 'outline') {
-    const example = pdfRender({ page: 1 })
-    if (isRefusal(example)) return example
-    const search = pdfSearch({
-      query: 'example',
-      pageRange: { first: 1, last: reader.count },
-      options: { caseSensitive: false },
-    })
-    if (isRefusal(search)) return search
-    const preview = pdfThumbnail({ page: 1, size: 90 })
-    if (isRefusal(preview)) return preview
-    return {
-      ...more,
-      outline: items,
-      notes: [
-        'Find selectable text using pdf.search with query and optional pageRange and options. Read the match text and glyph quadrilaterals in displayed points, following next for more results. Add the file ID to ' +
-          JSON.stringify(search),
-        runHints,
-        formHints,
-        'Use object with place pdf.text 1 to inspect a blank page or an editable story and its line metrics. Editors can use setTextBox for text, setTextStyle for glyph ranges, and setTextBounds for position and fit. Supply the current revision. Use points from the visible top left.',
-        'Use object with place pdf.layers for ordered layer IDs and names, independent view and print choices and lock status. Follow next. Editors can use setLayer with id, revision and view, print or order.',
-        'Use object with place pdf.destinations for named PDF pages. Editors can setPdfLink with revision, page, region in PDF coordinates, optional existing id, and destination of kind page, named or web. For named links provide a name and optionally the page to define. A web address is only text.',
-        'Use object with place pdf.links 1 for visible links on page 1. Follow next. Editors can setLinkTarget with link id, current revision and one-based target page.',
-        'Read ordered bookmarks using object with place pdf.bookmarks. Follow next for all entries. Editors can use setBookmarks with the current revision and entries of title, one-based page and zero-based depth.',
-        'Editors can download format pdf with pdfJob. Use action pdf.combine with name, revision, optional ordered pages from pdf.pages and files of id, revision and optional pages. Use pdf.split with name, revision, output pdf or zip and named partitions of name and distinct pages. Each file requires editor access. Read pdfOutput to trace each output page and check omitted links.',
-        'Use bates with all or selected pdf.pages IDs, prefix, start and padding. Labels follow current page order and stay with their pages. Continue on the next file at start plus the selected count.',
-        'Use watermark on the background or foreground of all or selected pdf.pages IDs, with opacity 0.01 to 1 and asset {text} or {image} from pictures. A null asset on all pages clears one layer.',
-        'Use pageFurniture to set a header and footer on all pages or selected pdf.pages IDs. Use {page} for the current number and {pages} for the count. Clear both strings to remove.',
-        'Editors can use pageBoxes with ids from pdf.pages, media and crop rectangles in left, bottom, right, top PDF coordinates and scale for points per user unit. Cropping does not redact content.',
-        'Read object at pdf.pages before editing. Follow next for page IDs, orientation, crop and references. Editors can rotatePages with ids and absolute clockwise angle, movePages with ids and before or null, and deletePages with ids and destinationPolicy set to reject or an object with redirect set to a surviving page ID.',
-        'Editors can use insertPage with after set to a page ID or null for the beginning. Supply size with integer width and height in points, and rotation of 0, 90, 180 or 270 degrees.',
-        imageHints,
-        markupHints,
-        drawingHints,
-        reviewHints,
-        'Fetch a page object for managed image IDs and geometry. Editors can use imageRotation with object, absolute clockwise angle from -360 to 360 and origin center. Download the current PDF without a place to keep editable placements.',
-        'Viewers can fetch pdf.render. For print preview set intent to print. Use a page number, optional scale (up to 16) and region (x, y, width, height in displayed points). Use object with the same place for dimensions, matrix and warnings. Add the file ID to ' +
-          JSON.stringify(example),
-        'Viewers can fetch pdf.thumbnails. Choose the page and the maximum long edge in pixels from 1 through 512. Use places for several selections. Add the file ID to ' +
-          JSON.stringify(preview),
-        'Editors can start a private pdf.navigate session. Use the current revision and add the file ID and change ID. Use inspect, poll or resume with the session ID. Supply the current sequence to set a new view, go back, go forward or close. To zoom around a point add both position in PDF coordinates and anchor in screen coordinates to view. ' +
-          JSON.stringify({
-            command: { action: 'pdf.navigate', step: 'start', revision: ask.revision ?? 0, view: { page: 1, zoom: 1 } },
-          }),
-      ],
-    }
+    const notes = readingHints(source, ask.revision ?? 0)
+    return isRefusal(notes) ? notes : { ...more, outline: items, notes }
   }
   const text = items.map(({ id, place, title }) => ({ id, place, text: title, kind: 'page' }))
   if (ask.what === 'content') return { ...more, text }
@@ -278,9 +239,9 @@ function read(source: PdfSource, ask: ReadAsk): ReadPart | Refusal {
   return { ...more, objects: text.map((item) => ({ ...item, place: ask.place ?? item.place, pdf })) }
 }
 
-export function pdfPages(fonts?: FontBook): Served<'pdf'> {
+export function pdfPages(fonts?: FontBook, pdfium?: Pdfium): Served<'pdf'> {
   const face = (bold: boolean) => fonts?.face({ family: 'Liberation Mono', bold, italic: false })
-  const inspect = (bytes: Uint8Array) => openPdf(bytes, face(false), face(true))
+  const inspect = (bytes: Uint8Array) => openPdf(bytes, face(false), face(true), pdfium)
   const core = defineType<PdfSource, PdfSource>()({
     name: 'pdf',
     edits: pdfCommands,
@@ -289,7 +250,7 @@ export function pdfPages(fonts?: FontBook): Served<'pdf'> {
       throw Error('Open an uploaded PDF')
     },
     open: (snapshot) => {
-      const opened = openPdfSource(snapshot, face(false), face(true))
+      const opened = openPdfSource(snapshot, face(false), face(true), pdfium)
       if (isRefusal(opened)) throw Error(opened.message)
       return opened
     },
@@ -315,6 +276,7 @@ export function pdfPages(fonts?: FontBook): Served<'pdf'> {
         ...changedPages(after, (id) => !prior.has(id), 'Inserted'),
         ...formDifferences(before.reader, after.reader),
         ...arrangementDifferences(before.reader, after.reader),
+        ...contentDifferences(before, after),
         ...markupDifferences(before.reader, after.reader),
         ...drawingDifferences(before.reader, after.reader),
         ...reviewDifferences(before.reader, after.reader),
@@ -343,6 +305,7 @@ export function pdfPages(fonts?: FontBook): Served<'pdf'> {
       const changed = [
         ...formSummary(reader, recorded),
         ...arrangementSummary(recorded, reader.count),
+        ...contentSummary(reader, recorded),
         ...pages,
         ...markupSummary(reader, recorded),
         ...drawingSummary(reader, recorded),
@@ -387,6 +350,7 @@ export function pdfPages(fonts?: FontBook): Served<'pdf'> {
   })
   return {
     ...provider,
+    pdfCopies: pdfCopies(pdfium),
     endings: ['pdf'],
     readOffice: (bytes, name) => {
       if (!name.toLowerCase().endsWith('.pdf')) return refuse('invalid', 'Choose a .pdf file')

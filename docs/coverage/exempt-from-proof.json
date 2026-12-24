@@ -97,6 +97,30 @@
     {
       "id": "WORK-R1",
       "reason": "boards-left"
+    },
+    {
+      "id": "CMD-PDF-ADD-PAGE-PICTURE",
+      "reason": "surfaces"
+    },
+    {
+      "id": "CMD-PDF-ADD-PAGE-TEXT",
+      "reason": "surfaces"
+    },
+    {
+      "id": "CMD-PDF-EDIT-PAGE-PICTURES",
+      "reason": "surfaces"
+    },
+    {
+      "id": "CMD-PDF-EDIT-PAGE-TEXT",
+      "reason": "surfaces"
+    },
+    {
+      "id": "CMD-PDF-REMOVE-ANNOTATION",
+      "reason": "surfaces"
+    },
+    {
+      "id": "CMD-PDF-REPLACE-PAGE-TEXT",
+      "reason": "surfaces"
     }
   ],
   "files": [
@@ -382,7 +406,7 @@
     },
     {
       "path": "packages/core/src/define/preview.ts",
-      "digest": "b76399053ef483281b32b57a2f1516de40215761f8458d4a86a02fd5fabac0fc",
+      "digest": "118527d1a31a1788d49bd803c0acda78cbb56a22064c4b52cc5b8247b1a55c6a",
       "reason": "product"
     },
     {

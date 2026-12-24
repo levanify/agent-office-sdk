@@ -3,7 +3,7 @@ import { expect, it } from 'vitest'
 import { company, idIn, joins } from '../server/test-office.ts'
 import { placedPdf } from '../server/placed-pdf.cases.ts'
 import { sent } from '../server/changed-in-office.ts'
-import { until } from './hands.ts'
+import { openTools, until } from './hands.ts'
 import { Site } from './site.ts'
 
 it('L09 arranges PDF pages from the keyboard and verifies changes with another viewer [cap:PD-20] [cap:PD-21] [cap:PD-22] [cap:CMD-PDF-DELETE-PAGES] [cap:CMD-PDF-MOVE-PAGES] [cap:CMD-PDF-ROTATE-PAGES]', async () => {
@@ -31,10 +31,12 @@ it('L09 arranges PDF pages from the keyboard and verifies changes with another v
       }),
     )
     const { page } = await site.as(team.boss, '/files/' + id, { width: 1150, height: 900 })
+    await openTools(page)
     const other = await site.as(await joins(site.office, team, 'viewer', 'viewer'), '/files/' + id, {
       width: 600,
       height: 800,
     })
+    await openTools(other.page)
     const first = other.page.getByRole('img', { name: 'PDF page 1 of 2' })
     const src = await first.getAttribute('src')
 
@@ -74,6 +76,7 @@ it('L09 arranges PDF pages from the keyboard and verifies changes with another v
     await button('Confirm removal').press('Enter')
     await other.page.getByRole('img', { name: 'PDF page 1 of 1' }).waitFor()
     await other.page.reload()
+    await openTools(other.page)
     await other.page.getByRole('img', { name: 'PDF page 1 of 1' }).waitFor()
     await page.getByRole('img', { name: 'PDF page 1 of 1' }).waitFor()
     await button('Undo').click()
@@ -85,6 +88,7 @@ it('L09 arranges PDF pages from the keyboard and verifies changes with another v
     await until(read, 6)
     await until(() => first.getAttribute('src'), src)
     await page.reload()
+    await openTools(page)
     const restored = page.getByRole('img', { name: 'PDF page 1 of 2' })
     await until(() => restored.getAttribute('src'), src)
     expect(await button('Undo').isDisabled()).toBe(true)

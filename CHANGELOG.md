@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.1.0-beta.4 (25 December 2026)
+
+The fourth beta. Its files say `0.1.3`. The [release notes](docs/release-notes.md) have the limits.
+
+### Added
+
+- PDF editing (preview) works with PDFs from other software. Before, none of the ordinary PDFs that we tried could be displayed. People see the real pages in one scrolling view, search, select and copy text, and follow links and bookmarks.
+- PDF editing (preview): rewrite a line or a whole paragraph on the page. The text wraps again, keeps the font of the PDF when that font has the letters, and can get another size, color, alignment and width. Add text boxes. Move, resize, turn, crop, reorder, replace and remove pictures.
+- PDF editing (preview): mark, underline and strike text by selecting it, draw, stamp, and take marks away again. Fill in forms on the page. Join and split any PDF with its forms, links, bookmarks and marks.
+- Agents can do the same with `editPageText`, `addPageText`, `replacePageText`, `addPagePicture`, `editPagePictures` and `removeAnnotation`. They read lines, paragraphs and pictures with the place `pdf.content`. Invisible text makes a scan searchable.
+- The container can turn on PDF editing with `OFFICE_PDF_PAGES=true` in the file `.env`.
+
 ## 0.1.0-beta.3 (24 December 2026)
 
 The third beta. Its files say `0.1.2`. The [release notes](docs/release-notes.md) have the limits.

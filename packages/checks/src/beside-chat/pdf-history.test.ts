@@ -3,7 +3,7 @@ import { it, expect } from 'vitest'
 import { company, idIn, joins } from '../server/test-office.ts'
 import { sent } from '../server/changed-in-office.ts'
 import { storyPdf } from '../server/story-pdf.cases.ts'
-import { until } from './hands.ts'
+import { openTools, until } from './hands.ts'
 import { Site } from './site.ts'
 
 it('L09 keeps the author on the next PDF page during undo and redo while a reader watches the edited page [cap:PD-13]', async () => {
@@ -23,10 +23,12 @@ it('L09 keeps the author on the next PDF page during undo and redo while a reade
       }),
     )
     const { page } = await site.as(team.boss, '/files/' + id)
+    await openTools(page)
     const { page: reader } = await site.as(await joins(site.office, team, 'observe', 'viewer'), '/files/' + id, {
       width: 560,
       height: 800,
     })
+    await openTools(reader)
     const button = (who: typeof page, name: string) => who.getByRole('button', { name, exact: true })
     const text = (who: typeof page) => who.getByRole('textbox', { name: 'Story text', exact: true })
     const selected = page.getByRole('img', { name: 'PDF page 2 of 2', exact: true })
@@ -63,6 +65,7 @@ it('L09 keeps the author on the next PDF page during undo and redo while a reade
     expect(await selected.getAttribute('src')).toBe(artwork)
     for (const action of ['Undo', 'Redo', 'Save text']) expect(await button(reader, action).count()).toBe(0)
     await page.reload()
+    await openTools(page)
     await button(page, 'Show page 1').click()
     await until(() => page.getByRole('img', { name: 'PDF page 1 of 2', exact: true }).getAttribute('src'), changed)
     await button(page, 'Text box').click()

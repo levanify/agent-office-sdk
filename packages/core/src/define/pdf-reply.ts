@@ -42,7 +42,28 @@ const reviewEntry = giving({
   state: reviewState,
   reply: z.string().min(1).max(192).optional(),
 })
+const area = giving({ x: z.number(), y: z.number(), width: z.number().nonnegative(), height: z.number().nonnegative() })
 export const pdfReply = giving({
+  line: giving({
+    text: z.string().max(20000),
+    box: area,
+    font: z.string().max(256),
+    size: z.number().nonnegative(),
+    color: z.string().regex(/^#[0-9A-F]{6}$/),
+    bold: z.boolean(),
+    italic: z.boolean(),
+    angle: z.number(),
+    paragraph: z.string().max(20),
+  })
+    .optional()
+    .describe('One line of page text with its box in points from the visible top left'),
+  picture: giving({
+    box: area,
+    pixels: giving({ width: z.int().nonnegative(), height: z.int().nonnegative() }),
+    angle: z.number(),
+  })
+    .optional()
+    .describe('One picture on the page with its box in points from the visible top left'),
   review: giving({
     thread: z.string().regex(/^t_[ak][1-9][0-9]{0,8}$/),
     annotation: z.string().regex(/^[ak]_[1-9][0-9]{0,8}$/),
@@ -204,6 +225,18 @@ export const pdfReply = giving({
   bookmark: giving({ title: z.string().min(1).max(200), depth: z.int().min(0).max(15) })
     .optional()
     .describe('Bookmark title and zero-based outline depth, in reading order'),
+  letters: giving({
+    text: z.string().max(20000),
+    start: z.int().nonnegative(),
+    y: z.number(),
+    height: z.number().nonnegative(),
+    at: z.array(z.number()).readonly(),
+    countsSpaces: z.boolean(),
+  })
+    .optional()
+    .describe(
+      'One row of selectable letters: the left edge of every character, then the right edge of the last, in points from the visible top left. start is the number of letters before it on the page, with spaces only when countsSpaces is true',
+    ),
   match: giving({
     text: z.string().min(1).max(256),
     quads: z.array(z.array(z.number()).length(8).readonly()).min(1).max(256).readonly(),

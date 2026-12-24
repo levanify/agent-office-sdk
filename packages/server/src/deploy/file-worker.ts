@@ -4,6 +4,7 @@ import { workerData } from 'node:worker_threads'
 import { z } from 'zod'
 import { refuse } from '@office/core'
 import { pdfPages } from './pdf-pages.ts'
+import { pdfReading } from './pdf-reading.ts'
 import { registryOf } from '../artifacts/open-file.ts'
 import { Workbench, type TaskName, type Tasks } from '../artifacts/workbench.ts'
 import { picturePainter } from '../pictures/painter.ts'
@@ -17,7 +18,8 @@ function usesPdf(input: Tasks[TaskName]['takes']): boolean {
 }
 
 workFor(async (report) => {
-  const fontFolder = new URL(z.object({ fontFolder: z.url() }).parse(workerData).fontFolder)
+  const given = z.object({ fontFolder: z.url(), pdfiumFile: z.url() }).parse(workerData)
+  const fontFolder = new URL(given.fontFolder)
   const office = await joinedTypes(fontFolder),
     painter = await picturePainter(fontFolder)
   const defaults = new Workbench(registryOf(office), painter, report)
@@ -34,7 +36,11 @@ workFor(async (report) => {
           return refuse('unsupported', 'Use an installed PDF for this operation')
         if (pages === undefined) {
           const fonts = await loadFonts((file) => readFile(new URL(file, fontFolder)), ['Liberation Mono'])
-          pages = new Workbench(registryOf([pdfPages(fonts)]), painter, report)
+          pages = new Workbench(
+            registryOf([pdfPages(fonts, await pdfReading(given.pdfiumFile, fontFolder))]),
+            painter,
+            report,
+          )
         }
         return pages.carryOut(task)
       }

@@ -3,7 +3,7 @@ import { it, expect } from 'vitest'
 import { company, idIn, joins } from '../server/test-office.ts'
 import { sent } from '../server/changed-in-office.ts'
 import { storyPdf } from '../server/story-pdf.cases.ts'
-import { until } from './hands.ts'
+import { openTools, until } from './hands.ts'
 import { Site } from './site.ts'
 it('L09 edits PDF story text, glyphs and wrap with a narrow live viewer, undo and reopening [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]', async () => {
   const current = await ownList()
@@ -30,10 +30,12 @@ it('L09 edits PDF story text, glyphs and wrap with a narrow live viewer, undo an
       }),
     )
     const { page } = await site.as(team.boss, '/files/' + id)
+    await openTools(page)
     const { page: viewer } = await site.as(await joins(site.office, team, 'observe', 'viewer'), '/files/' + id, {
       width: 560,
       height: 800,
     })
+    await openTools(viewer)
     const button = (who: typeof page, name: string) => who.getByRole('button', { name, exact: true })
     const field = (name: string) => page.getByRole('spinbutton', { name, exact: true })
     const story = (who: typeof page) => who.getByRole('textbox', { name: 'Story text' })
@@ -87,6 +89,7 @@ it('L09 edits PDF story text, glyphs and wrap with a narrow live viewer, undo an
     await button(page, 'Redo').click()
     await viewer.getByText('4 lines · baselines 13, 25, 37, 49 pt', { exact: true }).waitFor()
     await page.reload()
+    await openTools(page)
     await button(page, 'Text box').click()
     expect(await story(page).inputValue()).toBe('Gamma\nBeta')
     expect(await field('Width').inputValue()).toBe('18')

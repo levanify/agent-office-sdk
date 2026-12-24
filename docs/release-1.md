@@ -1,6 +1,6 @@
 # Version 1: what is in it
 
-This page describes the third beta, `v0.1.0-beta.3` of 24 December 2026. The files say `0.1.2`. The facts come from the code and the tests as they stood on 23 December 2026, and the eight chart kinds and the repairs of 24 December are added. The [release notes](release-notes.md) say how to install it.
+This page describes the fourth beta, `v0.1.0-beta.4` of 25 December 2026. The files say `0.1.3`. The facts come from the code and the tests as they stood on 23 December 2026, and the eight chart kinds, the repairs of 24 December and the new PDF editor of 25 December are added. The [release notes](release-notes.md) say how to install it.
 
 **Beta.** Spreadsheets, documents and slide decks work and are tested here, but not every feature has been compared with Microsoft Office. Keep the original of every file that matters.
 
@@ -80,7 +80,7 @@ Preview means you can use it now, but it may change without our compatibility pr
 
 | Preview | Known limits |
 | --- | --- |
-| **PDF editing** | In our check of 401 ordinary PDFs, 342 opened, and none of those could be displayed, searched or edited, because compressed page content is not supported |
+| **PDF editing** | In our check of 400 ordinary PDFs, all opened and their first page was displayed, and 48 of 50 trial changes to a line of text worked. Scanned pages have no text to edit. Text in Chinese, Thai, Hindi, Hebrew and some other scripts can often not be changed. Changing a signed PDF makes its signature invalid. Watermarks, page numbers, Bates numbers and layers work only in simple PDFs |
 | **Excel and PowerPoint add-ins** | They run only as a local development pane, and installing the package does not add them to Office |
 
 The previews are marked in the workspace, in what agents read, in `GET /v1/description` and in the packages `@office/pdf` and `@office/office-addins`. A server has PDF editing only if its owner turns it on.

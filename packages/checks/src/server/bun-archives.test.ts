@@ -45,6 +45,19 @@ async function workspace(folder: string): Promise<void> {
       }),
     )
   }
+  const pdfium = join(folder, 'packages/pdf/node_modules/@embedpdf/pdfium')
+  await mkdir(pdfium, { recursive: true })
+  await writeFile(join(pdfium, 'package.json'), JSON.stringify({ name: '@embedpdf/pdfium', types: './index.d.ts' }))
+  await writeFile(join(pdfium, 'index.d.ts'), 'export interface WrappedPdfiumModule { readonly pages: number }\n')
+  await mkdir(join(folder, 'packages/pdf/src/pdfium'))
+  await writeFile(
+    join(folder, 'packages/pdf/src/pdfium/engine.ts'),
+    "import type { WrappedPdfiumModule } from '@embedpdf/pdfium'\nexport type Engine = WrappedPdfiumModule\n",
+  )
+  await writeFile(
+    join(folder, 'packages/pdf/src/public.ts'),
+    "export const value: number = 42\nexport type { Engine } from './pdfium/engine.ts'\n",
+  )
   const dependency = join(folder, 'packages/pdf/node_modules/ws')
   await mkdir(dependency, { recursive: true })
   await writeFile(join(dependency, 'package.json'), JSON.stringify({ name: 'ws', version: '1.0.0', license: 'MIT' }))
@@ -85,6 +98,7 @@ it('V01 packs every public module with declarations and dependency notices witho
       expect(await entry('dist/public.js')).toContain('42')
       expect(await entry('THIRD-PARTY-LICENCES.txt')).toContain('Fixture library notice')
       expect(await entry('LICENSE')).toBe(await readFile(join(root, 'LICENSE'), 'utf8'))
+      if (name === 'pdf') expect(await entry('dist/pdfium/engine.d.ts')).not.toContain('@embedpdf')
       if (name === 'server') expect(await entry('bin/signing-key.mjs')).toMatch(/^#!\/usr\/bin\/env bun/)
     }
   } finally {

@@ -37,25 +37,16 @@ it('L09 fills repeated fields while preserving viewer and read-only controls [ca
     const src = await first.getAttribute('src')
 
     const button = (name: string) => page.getByRole('button', { name, exact: true })
-    const open = async () => {
-      const action = button('Form fields')
-      await until(() => action.isEnabled(), true)
-      await action.press('Enter')
-      await page.getByRole('region', { name: 'PDF form fields' }).waitFor()
-    }
     const read = async () => (await team.boss.read(id, { what: 'outline' }))['revision']
-    await open()
-    const customer = page.getByRole('textbox', { name: 'Customer', exact: true })
+    const customer = page.getByRole('textbox', { name: 'Customer', exact: true }).first()
     await until(() => customer.inputValue(), 'Original')
     expect(await page.getByRole('textbox', { name: 'Status', exact: true }).isDisabled()).toBe(true)
     expect(await page.getByRole('combobox', { name: 'Priority', exact: true }).inputValue()).toBe('Medium')
-    await other.page.getByRole('button', { name: 'Form fields' }).press('Enter')
-    const observed = other.page.getByRole('textbox', { name: 'Customer', exact: true })
+    const observed = other.page.getByRole('textbox', { name: 'Customer', exact: true }).first()
     await until(() => observed.isDisabled(), true)
     expect(await observed.inputValue()).toBe('Original')
-    expect(await other.page.getByRole('button', { name: 'Apply answers' }).count()).toBe(0)
     await customer.fill('After')
-    await button('Apply answers').press('Enter')
+    await customer.press('Enter')
     await until(read, 1)
     await until(async () => (await first.getAttribute('src')) !== src, true)
     await until(() => observed.inputValue(), 'After')
@@ -67,7 +58,6 @@ it('L09 fills repeated fields while preserving viewer and read-only controls [ca
     await until(read, 3)
     await until(() => observed.inputValue(), 'After')
     await page.reload()
-    await open()
     await until(() => customer.inputValue(), 'After')
   } finally {
     await site.close()

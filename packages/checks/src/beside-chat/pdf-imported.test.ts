@@ -3,7 +3,7 @@ import { it, expect } from 'vitest'
 import { company, idIn, joins } from '../server/test-office.ts'
 import { sent } from '../server/changed-in-office.ts'
 import { importedPdf } from '../server/imported-pdf.cases.ts'
-import { until } from './hands.ts'
+import { openTools, until } from './hands.ts'
 import { Site } from './site.ts'
 it('L09 reviews imported PDF text with another reader, replaces next and all, and restores both pages [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]', async () => {
   const current = await ownList()
@@ -25,10 +25,12 @@ it('L09 reviews imported PDF text with another reader, replaces next and all, an
       }),
     )
     const { page } = await site.as(team.boss, '/files/' + id)
+    await openTools(page)
     const { page: viewer } = await site.as(await joins(site.office, team, 'read', 'viewer'), '/files/' + id, {
       width: 570,
       height: 800,
     })
+    await openTools(viewer)
     const button = (who: typeof page, name: string) => who.getByRole('button', { name, exact: true })
     const field = (name: string) => page.getByRole('textbox', { name, exact: true })
     const original = (who: typeof page) => who.getByRole('textbox', { name: 'Imported run', exact: true })
@@ -77,6 +79,7 @@ it('L09 reviews imported PDF text with another reader, replaces next and all, an
     await button(page, 'Redo').click()
     await shown('EF BA')
     await page.reload()
+    await openTools(page)
     await button(page, 'Imported text').click()
     expect(await original(page).inputValue()).toBe('XY CD EF')
     await button(viewer, 'Show page 3').click()

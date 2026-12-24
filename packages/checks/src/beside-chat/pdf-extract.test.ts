@@ -4,7 +4,7 @@ import { expect, it } from 'vitest'
 import { company, good, idIn } from '../server/test-office.ts'
 import { placedPdf } from '../server/placed-pdf.cases.ts'
 import { sent } from '../server/changed-in-office.ts'
-import { until } from './hands.ts'
+import { openTools, until } from './hands.ts'
 import { Site } from './site.ts'
 
 it('L09 prepares a single selected PDF for direct download on a local address [cap:PD-24] [cap:ACTION-DOWNLOAD]', async () => {
@@ -20,6 +20,7 @@ it('L09 prepares a single selected PDF for direct download on a local address [c
       }),
     )
     const { page } = await site.as(boss, '/files/' + id, { width: 850, height: 800 })
+    await openTools(page)
     const button = (name: string) => page.getByRole('button', { name, exact: true })
     await until(() => button('Combine or split').isEnabled(), true)
     await button('Combine or split').click()

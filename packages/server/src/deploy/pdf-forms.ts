@@ -17,7 +17,7 @@ export function readFields(reader: IndexedPdfReader, ask: ReadAsk): ReadPart | R
   const start = Number(ask.after ?? 0)
   if (ask.after !== undefined && (!/^[1-9][0-9]*$/.test(ask.after) || start >= rows.length))
     return refuse('invalid', 'Use the PDF field continuation')
-  const end = Math.min(rows.length, start + ask.limit, start + 4)
+  const end = Math.min(rows.length, start + ask.limit, start + 24)
   const objects = []
   for (const field of rows.slice(start, end)) {
     const page = field.widgets[0]?.page

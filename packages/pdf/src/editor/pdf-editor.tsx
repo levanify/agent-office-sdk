@@ -1,390 +1,280 @@
-import { useDrawingTools } from './drawing-tools.tsx'
-import { InsertPicture } from './image-placement.tsx'
-import { ImportedText } from './import-controls.tsx'
-import { StoryControls } from './story-controls.tsx'
-import { LayerControls } from './layer-controls.tsx'
-import { usePageLinks } from './page-links.tsx'
-import { Bookmarks } from './bookmarks.tsx'
-import { FindText, HighlightText, type Highlight } from './find-text.tsx'
-import { PageControls } from './insert-page.tsx'
-import { useState, type ReactNode } from 'react'
-import { z } from 'zod'
-import { isRefusal, type FileHost } from '@office/core'
-import { pointIn, frameIn, useRead } from '@office/draw/editor'
-import { imageAt } from '../model/image-geometry.ts'
-import { ImageControls, placements } from './image-controls.tsx'
-import type { PdfDocument } from '../model/pdf-document.ts'
-import { pdfPageAt, pdfThumbnail } from '../model/page-request.ts'
-type Host = FileHost<PdfDocument>
-interface Props {
-  readonly host: Host
-  readonly count: number
-  readonly place: string
+import { isRefusal } from '@office/core'
+import { isApple, usePart, useRead } from '@office/draw/editor'
+import { useState, type KeyboardEvent, type ReactNode } from 'react'
+import { pdfPageAt } from '../model/page-request.ts'
+import {
+  canEdit,
+  hasChanges,
+  send,
+  sendDraft,
+  type Chosen,
+  type Desk,
+  type Mode,
+  type Pen,
+  type TextDraft,
+} from './desk.ts'
+import { FindText, type Highlight } from './find-text.tsx'
+import { FormatBar } from './format-bar.tsx'
+import { placements } from './image-controls.tsx'
+import { Kept, type Host } from './kept.ts'
+import { everything } from './letter-range.ts'
+import { pageReads, type Area } from './page-reads.ts'
+import { PageSheet } from './page-sheet.tsx'
+import { PageView } from './page-view.ts'
+import { pictureAt } from './picture-layer.tsx'
+import { ReaderBar } from './reader-bar.tsx'
+import { copyLetters } from './selection-card.tsx'
+import { SideBar } from './side-bar.tsx'
+import { ToolsPanel } from './tools-panel.tsx'
+
+const freshPen: Pen = Object.freeze({ color: '#1F5EFF', width: 2, paths: [] })
+const firstPage = (place: string): number => {
+  const request = pdfPageAt(place)
+  return isRefusal(request) ? 1 : request.page
 }
-
-const picture = z.object({ revision: z.int(), picture: z.string(), notExact: z.array(z.string()).optional() })
-type Loaded =
-  (z.infer<typeof picture> & { readonly page?: Awaited<ReturnType<typeof placements>> }) | { readonly error: string }
-
-function usePicture(host: Host, place: string) {
-  const [loaded, show] = useState<Loaded>()
-  const [start] = useState(() => () => {
-    let open = true
-    const report = (error: unknown): void => {
-      if (open) show({ error: error instanceof Error ? error.message : 'Try again or choose another page' })
-    }
-    void host.ask('fetch', { id: host.view().id, what: 'picture', place }, picture).then((result) => {
-      if (!open) return
-      if (place.startsWith('pdf.thumbnails ')) {
-        show(result)
-        return
-      }
-      void placements(host, place, result.revision).then((page) => {
-        if (open) show({ ...result, page })
-      }, report)
-    }, report)
-    return () => {
-      open = false
-    }
+const artOf = (host: Host) =>
+  new Kept(host, async (place) => {
+    const { revision } = host.view()
+    return { revision, value: await placements(host, place, revision) }
   })
-  return { loaded, start }
+
+function useDesk(host: Host, count: number, place: string) {
+  const [view] = useState(() => new PageView(count, firstPage(place)))
+  const [reads] = useState(() => pageReads(host, view.setSizes))
+  const [arts] = useState(() => artOf(host))
+  const [mode, enter] = useState<Mode>('select')
+  const [chosen, choose] = useState<Chosen>()
+  const [draft, write] = useState<TextDraft>()
+  const [settling, settle] = useState<TextDraft>()
+  const [pen, draw] = useState(freshPen)
+  const [markColor, setMarkColor] = useState('#FFD94A')
+  const [problem, report] = useState<string>()
+  const { page } = usePart(view, 'view', view.now)
+  const key = String(page)
+  const { value: content } = usePart(reads.contents, key, () => reads.contents.read(key))
+  const { value: sheets = [] } = usePart(reads.sheets, 'pages', () => reads.sheets.read('pages'))
+  const finishDrawing = (): boolean => {
+    const paths = pen.paths.filter((path) => path.length > 1)
+    if (paths.length === 0 || pen.page === undefined) return true
+    const { revision } = host.view()
+    const stroke = { color: pen.color, width: pen.width }
+    const isSent = send({ host, report }, 'Draw on a PDF', [
+      { edit: 'ink', revision, page: pen.page, paths, stroke, ...(pen.id === undefined ? {} : { id: pen.id }) },
+    ])
+    if (isSent) draw({ ...pen, id: undefined, page: undefined, paths: [] })
+    return isSent
+  }
+  const finish = (next?: TextDraft): boolean => {
+    const isDone = draft !== undefined && next?.line !== undefined && next.line.id === draft.line?.id ? next : draft
+    if (isDone !== undefined && hasChanges(isDone)) {
+      if (!sendDraft({ host, report, reads }, isDone)) return false
+      settle(isDone)
+    }
+    write(isDone === next ? undefined : next)
+    if (next !== undefined) choose(undefined)
+    return pen.paths.length === 0 || finishDrawing()
+  }
+  const choosing = (next: Mode): void => {
+    if (!finish()) return
+    choose(undefined)
+    enter(next)
+  }
+  const desk: Desk = {
+    host,
+    reads,
+    view,
+    mode,
+    count,
+    isOrdinary: content?.isEditable === true,
+    sheets,
+    chosen,
+    draft,
+    settling,
+    pen,
+    markColor,
+    choose,
+    write,
+    finish,
+    draw,
+    choosing,
+    setMarkColor,
+    report,
+  }
+  return { desk, arts, problem, page }
 }
 
-function Preview({
-  host,
-  place,
-  page,
-  current,
-  turn,
+function pressed(desk: Desk, event: KeyboardEvent<HTMLElement>): boolean {
+  const { chosen, choose, choosing, reads, view, host } = desk
+  const isCommand = isApple() ? event.metaKey : event.ctrlKey
+  const { page, zoom } = view.now()
+  if (isCommand) {
+    if (event.key === 'c' && chosen?.kind === 'letters') void copyLetters(desk)
+    else if (event.key === 'a') {
+      const rows = reads.letters.read(String(page)).value ?? []
+      if (rows.length > 0) choose({ kind: 'letters', page, range: everything(rows) })
+    } else if (event.key.toLowerCase() === 'z') void (event.shiftKey ? host.redo() : host.undo())
+    else if (event.key === '=' || event.key === '+') view.zoomTo(zoom * 1.25)
+    else if (event.key === '-') view.zoomTo(zoom / 1.25)
+    else if (event.key === '0') view.fitTo('width')
+    else return false
+    return true
+  }
+  if (event.key === 'Escape') {
+    if (chosen === undefined) choosing('select')
+    else choose(undefined)
+    return true
+  }
+  if (event.key !== 'Backspace' && event.key !== 'Delete') return false
+  const { revision } = host.view()
+  if (chosen?.kind === 'mark' && canEdit(desk, 'removeAnnotation')) {
+    if (send(desk, 'Remove a PDF mark', [{ edit: 'removeAnnotation', revision, id: chosen.id }])) choose(undefined)
+    return true
+  }
+  if (chosen?.kind !== 'picture') return false
+  const picture = pictureAt(reads.contents.read(String(chosen.page)).value, chosen.at)
+  if (picture === undefined) return false
+  const pictures = [{ id: picture.id, remove: true }]
+  if (send(desk, 'Remove a picture from a PDF', [{ edit: 'editPagePictures', revision, page: chosen.page, pictures }]))
+    choose(undefined)
+  return true
+}
+
+const stampShape = (box: Area, { width, height }: { readonly width: number; readonly height: number }): ReactNode => (
+  <svg aria-label="Stamp position" viewBox={`0 0 ${width} ${height}`}>
+    <rect {...box} fill="none" stroke="#AC2136" />
+  </svg>
+)
+
+function ArtLayer({
+  art,
+  picked,
+  pick,
 }: {
-  readonly host: Host
-  readonly place: string
-  readonly page: number
-  readonly current: boolean
-  readonly turn: (page: number) => void
+  readonly art: NonNullable<Awaited<ReturnType<typeof placements>>>
+  readonly picked: string
+  readonly pick: (id: string) => void
 }): ReactNode {
-  const { loaded, start } = usePicture(host, place)
   return (
-    <button
-      type="button"
-      ref={start}
-      aria-label={'Show page ' + page}
-      aria-current={current ? 'page' : undefined}
-      onClick={() => turn(page)}
-    >
-      {loaded === undefined ? (
-        <span>…</span>
-      ) : 'error' in loaded ? (
-        <span title={loaded.error}>No preview</span>
-      ) : (
-        <img alt="" src={'data:image/png;base64,' + loaded.picture} />
-      )}
-      <span>{page}</span>
-    </button>
+    <svg viewBox={`0 0 ${art.width} ${art.height}`}>
+      {art.images.map(({ id, matrix }) => (
+        <rect
+          key={id}
+          className="pdf-art"
+          data-picked={id === picked}
+          width="1"
+          height="1"
+          transform={`matrix(${matrix.join(' ')})`}
+          onClick={(event) => {
+            event.stopPropagation()
+            pick(id)
+          }}
+        />
+      ))}
+    </svg>
   )
 }
 
-function Strip({
+function Reader({
   host,
   count,
-  page,
-  turn,
+  place: firstPlace,
 }: {
   readonly host: Host
   readonly count: number
-  readonly page: number
-  readonly turn: (page: number) => void
-}): ReactNode {
-  const group = 4
-  const first = Math.floor((page - 1) / group) * group + 1
-  const after = Math.min(first + group, count + 1)
-  return (
-    <nav className="pdf-previews" aria-label="Page previews">
-      {first > 1 ? (
-        <button type="button" aria-label="Previous previews" onClick={() => turn(first - 1)}>
-          ‹
-        </button>
-      ) : null}
-      {Array.from({ length: after - first }, (_, i) => {
-        const number = first + i
-        const request = pdfThumbnail({ page: number, size: 90 })
-        return isRefusal(request) ? (
-          <span key={number} role="alert">
-            {request.message}
-          </span>
-        ) : (
-          <Preview key={number} page={number} place={request.place} host={host} current={number === page} turn={turn} />
-        )
-      })}
-      {after <= count ? (
-        <button type="button" aria-label="Next previews" onClick={() => turn(after)}>
-          ›
-        </button>
-      ) : null}
-    </nav>
-  )
-}
-
-interface Camera {
   readonly place: string
-  readonly zoom: number
-  readonly x: number
-  readonly y: number
-}
-interface History {
-  readonly back: readonly Camera[]
-  readonly current: Camera
-  readonly forward: readonly Camera[]
-}
-function fit(place: string): Camera {
-  return { place, zoom: 1, x: 0, y: 0 }
-}
-function Page({
-  host,
-  count,
-  place,
-  page,
-  camera,
-  match,
-  move,
-}: Props & {
-  readonly page: number
-  readonly match: Highlight | undefined
-  readonly camera: Camera
-  readonly move: (next: Camera) => void
 }): ReactNode {
-  const { loaded, start } = usePicture(host, place)
-  const [chosen, select] = useState('')
-  const drawing = useDrawingTools(host, page, place)
-  const links = usePageLinks(host, place, (target) => move(fit('page ' + target)))
-  const art = loaded === undefined || 'error' in loaded ? undefined : loaded.page
-  const picked = art?.images.find((item) => item.id === chosen)
-  return (
-    <div className="pdf-paper" ref={start}>
-      {loaded === undefined ? (
-        <p role="status">Loading page {page}…</p>
-      ) : 'error' in loaded ? (
-        <p role="alert">
-          Could not display page {page}. {loaded.error}
-        </p>
-      ) : (
-        <>
-          {drawing.tools}
-          {links.controls}
-          {art === undefined ? null : (
-            <ImageControls
-              page={page}
-              host={host}
-              images={art.images}
-              revision={art.revision}
-              selected={chosen}
-              select={select}
-            />
-          )}
-          <div
-            className="pdf-canvas"
-            style={{ transform: 'translate(' + camera.x + 'px, ' + camera.y + 'px) scale(' + camera.zoom + ')' }}
-          >
-            <img
-              alt={`PDF page ${page} of ${count}`}
-              src={'data:image/png;base64,' + loaded.picture}
-              onClick={(event) => {
-                if (art === undefined) return
-                const view = frameIn(event.currentTarget, event.currentTarget)
-                const point = pointIn(event.currentTarget, event)
-                select(
-                  imageAt(art.images, (point.x * art.width) / view.width, (point.y * art.height) / view.height) ?? '',
-                )
-              }}
-              onDoubleClick={(event) => {
-                const point = pointIn(event.currentTarget, event)
-                const zoom = Math.min(16, camera.zoom * 1.5)
-                const shift = 1 - zoom / camera.zoom
-                move({ place, zoom, x: camera.x + point.x * shift, y: camera.y + point.y * shift })
-              }}
-            />
-            {links.regions}
-            {drawing.overlay}
-            {match === undefined ? null : <HighlightText result={match} />}
-            {picked === undefined || art === undefined ? null : (
-              <svg aria-hidden="true" viewBox={'0 0 ' + art.width + ' ' + art.height}>
-                <rect
-                  width="1"
-                  height="1"
-                  transform={'matrix(' + picked.matrix.join(' ') + ')'}
-                  fill="none"
-                  stroke="#067b82"
-                  strokeWidth="2"
-                  vectorEffect="non-scaling-stroke"
-                />
-              </svg>
-            )}
-          </div>
-          {loaded.notExact?.map((note) => (
-            <p key={note}>{note}</p>
-          ))}
-        </>
-      )}
-    </div>
-  )
-}
-
-function PageNumber({
-  page,
-  count,
-  turn,
-}: {
-  readonly page: number
-  readonly count: number
-  readonly turn: (next: number) => void
-}): ReactNode {
-  const [number, choose] = useState(String(page))
-  const [invalid, warn] = useState(false)
-  return (
-    <form
-      noValidate
-      onSubmit={(event) => {
-        event.preventDefault()
-        const next = Number(number)
-        if (!Number.isSafeInteger(next) || next < 1 || next > count) warn(true)
-        else {
-          warn(false)
-          turn(next)
-        }
-      }}
-    >
-      <input
-        type="number"
-        min={1}
-        max={count}
-        aria-label="Page number"
-        value={number}
-        onChange={(event) => {
-          warn(false)
-          choose(event.currentTarget.value)
-        }}
-      />{' '}
-      of {count}
-      {invalid ? <span role="alert">Choose a page from 1 to {count}</span> : null}
-    </form>
-  )
-}
-
-function Reader({ host, count, place: initialPlace }: Props): ReactNode {
+  const { desk, arts, problem, page } = useDesk(host, count, firstPlace)
+  const { view, sheets } = desk
   const revision = useRead(host, (v) => v.revision)
-  const [match, select] = useState<Highlight>()
-  const [history, show] = useState<History>(() => ({ back: [], current: fit(initialPlace), forward: [] }))
-  const { back, current, forward } = history
-  const { place: at, zoom } = current
-  const request = pdfPageAt(at)
-  const page = isRefusal(request) ? undefined : request.page
-  const visit = (target: History): void => {
-    if (target.current.place !== at) host.here(target.current.place)
-    show(target)
+  const [hasSide, showSide] = useState(true)
+  const [hasTools, showTools] = useState(false)
+  const [match, found] = useState<Highlight>()
+  const [picked, pick] = useState('')
+  const [special, preview] = useState<string>()
+  const [stamp, stamping] = useState<Area>()
+  const { first, last } = usePart(view, 'view', view.now)
+  const place = `page ${page}`
+  const { value: art } = usePart(arts, place, () => arts.read(place))
+  const isSpecial = special !== undefined && firstPage(special) === page
+  const seek = (result: Highlight | undefined): void => {
+    found(result)
+    if (result !== undefined) view.goTo(result.page, Math.max(0, (result.match.quads[0]?.[1] ?? 0) - 120))
   }
-  const move = (next: Camera): void => {
-    if (next.place !== at || next.zoom !== zoom || next.x !== current.x || next.y !== current.y)
-      visit({ back: [...back, current].slice(-64), current: next, forward: [] })
-  }
-  const turn = (next: number): void => move(fit('page ' + next))
-  const choose = (result: Highlight | undefined) => {
-    select(result)
-    if (result !== undefined) turn(result.page)
-  }
-  const earlier = back.at(-1)
-  const later = forward.at(-1)
-  const percent = Math.round(zoom * 100) + '%'
+  const shown = Array.from({ length: last - first + 1 }, (_, i) => first + i)
   return (
     <section className="pdf-reader" aria-label="PDF reader">
-      <nav aria-label="PDF pages">
-        <FindText key={revision} count={count} host={host} revision={revision} select={choose} />
-        {page === undefined ? null : <ImportedText host={host} revision={revision} page={page} select={choose} />}
-        <Bookmarks host={host} revision={revision} count={count} turn={turn} />
-        <LayerControls host={host} revision={revision} place={at} preview={(place) => move(fit(place))} />
-        {page === undefined ? null : <StoryControls host={host} page={page} revision={revision} />}
-        {page === undefined ? null : (
-          <InsertPicture key={page + ':' + revision} host={host} revision={revision} page={page} />
-        )}
-        <PageControls host={host} place={at} />
-        <button
-          type="button"
-          aria-label="Back in PDF"
-          disabled={!earlier}
-          onClick={() => {
-            if (earlier) visit({ back: back.slice(0, -1), current: earlier, forward: [...forward, current] })
-          }}
-        >
-          ↶
-        </button>
-        <button
-          type="button"
-          aria-label="Forward in PDF"
-          disabled={!later}
-          onClick={() => {
-            if (later) visit({ back: [...back, current], current: later, forward: forward.slice(0, -1) })
-          }}
-        >
-          ↷
-        </button>
-        <button
-          type="button"
-          aria-label="Previous page"
-          disabled={page === undefined || page <= 1}
-          onClick={() => turn((page ?? 1) - 1)}
-        >
-          ‹
-        </button>
-        {page === undefined ? null : <PageNumber key={at} page={page} count={count} turn={turn} />}
-        <button
-          type="button"
-          aria-label="Next page"
-          disabled={page === undefined || page >= count}
-          onClick={() => turn((page ?? count) + 1)}
-        >
-          ›
-        </button>
-        <button
-          type="button"
-          aria-label="Zoom out"
-          disabled={zoom <= 0.25}
-          onClick={() => move({ ...current, zoom: Math.max(0.25, zoom / 1.5) })}
-        >
-          −
-        </button>
-        <button type="button" aria-label={'Reset zoom, ' + percent} onClick={() => move(fit(at))}>
-          {percent}
-        </button>
-        <button
-          type="button"
-          aria-label="Zoom in"
-          disabled={zoom >= 16}
-          onClick={() => move({ ...current, zoom: Math.min(16, zoom * 1.5) })}
-        >
-          +
-        </button>
-      </nav>
-      {page === undefined || page > count ? (
-        <p role="alert">
-          This page is unavailable.{' '}
-          <button type="button" onClick={() => turn(1)}>
-            Open page 1
+      <ReaderBar
+        desk={desk}
+        hasSide={hasSide}
+        hasTools={hasTools}
+        toggle={(part) => (part === 'side' ? showSide(!hasSide) : showTools(!hasTools))}
+        find={<FindText key={revision} count={count} host={host} revision={revision} select={seek} />}
+      />
+      <FormatBar desk={desk} />
+      {problem === undefined ? null : (
+        <p className="pdf-problem" role="alert">
+          {problem}
+          <button type="button" onClick={() => desk.report(undefined)}>
+            Dismiss
           </button>
         </p>
-      ) : (
-        <Page
-          match={match?.revision === revision && match.page === page ? match : undefined}
-          key={at + revision}
-          host={host}
-          count={count}
-          page={page}
-          place={at}
-          camera={current}
-          move={move}
-        />
       )}
-      {page === undefined || page > count ? null : (
-        <Strip key={revision} host={host} count={count} page={page} turn={turn} />
-      )}
+      <div className="pdf-middle">
+        {hasSide ? <SideBar desk={desk} page={page} /> : null}
+        <div
+          className="pdf-pages"
+          ref={view.attach}
+          tabIndex={0}
+          onKeyDown={(event) => {
+            if (event.target !== event.currentTarget && event.target instanceof HTMLInputElement) return
+            if (pressed(desk, event)) event.preventDefault()
+          }}
+        >
+          <div className="pdf-papers" ref={view.hold} onClick={() => pick('')}>
+            {shown.map((number) => (
+              <PageSheet
+                key={number}
+                desk={desk}
+                page={number}
+                place={isSpecial && number === page ? special : `page ${number}`}
+                match={match?.revision === revision && match.page === number ? match : undefined}
+                outline={
+                  number !== page ? null : (
+                    <>
+                      {stamp === undefined ? null : stampShape(stamp, sheets[page - 1] ?? { width: 612, height: 792 })}
+                      {art === undefined || desk.isOrdinary || desk.mode !== 'select' ? null : (
+                        <ArtLayer
+                          art={art}
+                          picked={picked}
+                          pick={(id) => {
+                            pick(id)
+                            showTools(true)
+                          }}
+                        />
+                      )}
+                    </>
+                  )
+                }
+              />
+            ))}
+          </div>
+        </div>
+        {hasTools ? (
+          <ToolsPanel
+            desk={desk}
+            page={page}
+            place={isSpecial ? special : place}
+            revision={revision}
+            art={art}
+            picked={picked}
+            pick={pick}
+            preview={preview}
+            match={seek}
+            stamping={stamping}
+            close={() => showTools(false)}
+          />
+        ) : null}
+      </div>
     </section>
   )
 }
@@ -395,5 +285,5 @@ export function PdfEditor({ host }: { readonly host: Host }): ReactNode {
     count: view.reader.count,
     goTo: view.goTo,
   }))
-  return <Reader key={id + '/' + (goTo?.turn ?? 0)} host={host} count={count} place={goTo?.place ?? 'page 1'} />
+  return <Reader key={`${id}/${goTo?.turn ?? 0}`} host={host} count={count} place={goTo?.place ?? 'page 1'} />
 }

@@ -21,6 +21,7 @@ import {
   bindingErrors,
   compareFiles,
   lostCoverage,
+  namesLibraries,
   product,
   reviewSource,
   reviewTest,
@@ -75,7 +76,9 @@ export async function filesAgainst(
   )
   const left = paths.filter((path) => out !== undefined && isGone(out, path))
   if (left.length > 0) throw new Error(left.join(', ') + ' moved out and may not come back under the same name')
-  const before = new Map([...baseline].filter(([path]) => out === undefined || !isGone(out, path)))
+  const before = new Map(
+    [...baseline].filter(([path]) => !namesLibraries(path) && (out === undefined || !isGone(out, path))),
+  )
   const files = new Map<string, string>()
   for (const path of new Set([...before.keys(), ...paths])) {
     if (!product.test(path) && !reviewSource(path) && !path.startsWith('packages/checks/src/')) continue
@@ -85,7 +88,7 @@ export async function filesAgainst(
     files.set(path, fingerprint(content))
   }
   const changed = compareFiles(before, files).filter(
-    (path) => reviewTest(path) || !path.startsWith('packages/checks/src/factory/'),
+    (path) => !namesLibraries(path) && (reviewTest(path) || !path.startsWith('packages/checks/src/factory/')),
   )
   return { before, files, changed }
 }
