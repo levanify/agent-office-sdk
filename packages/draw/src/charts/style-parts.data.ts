@@ -1,9 +1,9 @@
-export type StyleLook = 'area' | 'bare' | 'faint line' | 'filled' | 'line' | 'words'
+export type StyleLook = 'area' | 'bare' | 'faint line' | 'filled' | 'light words' | 'line' | 'words'
 export const styleLooks: readonly (readonly [name: string, look: StyleLook])[] = [
   ['axisTitle', 'words'],
   ['categoryAxis', 'words'],
   ['chartArea', 'area'],
-  ['dataLabel', 'words'],
+  ['dataLabel', 'light words'],
   ['dataLabelCallout', 'words'],
   ['dataPoint', 'filled'],
   ['dataPoint3D', 'filled'],

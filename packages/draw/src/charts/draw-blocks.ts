@@ -2,6 +2,7 @@ import { attribute, child, childrenOf, type Element } from '@office/ooxml'
 import type { Frame, Instruction } from '../model/drawing.ts'
 import { rectangle } from '../text/draw-line.ts'
 import { blocksOf, depthOf, pathsOf, varyingIn, type Block } from './block-tree.ts'
+import { groupLooks } from './block-marks.ts'
 import type { ChartSpec, Labels, Line, Plot } from './chart-spec.ts'
 import { formatAt } from './formats-of-values.ts'
 import type { ChartWords, WordStyle } from './chart-words.ts'
@@ -41,6 +42,7 @@ class BlockDrawing {
   readonly #line: Line
   readonly #pens: BlockPens
   readonly #painted: SeriesLooks
+  readonly #groups: (level: number) => SeriesLooks
   readonly #paths: readonly (readonly string[])[]
   constructor(plot: Blocks, pens: BlockPens) {
     this.#plot = plot
@@ -48,16 +50,24 @@ class BlockDrawing {
     this.#pens = pens
     this.#paths = plot.drawn === 'funnel' ? pathsOf(plot.rows) : []
     this.#painted = looksOf(this.#line, varyingIn(plot), pens.looks.theme)
+    this.#groups = groupLooks(this.#painted, this.#line)
   }
-  #look(row: number): PointLook {
-    return this.#painted.point(this.#plot.rows.keys[row] ?? row, row)
+  #look(row: number, group?: number): PointLook {
+    const painted = group === undefined ? this.#painted : this.#groups(group)
+    return painted.point(this.#plot.rows.keys[row] ?? row, row)
   }
-  #filled(path: string, frame: Frame, row: number): readonly Instruction[] {
-    const { look, usual } = this.#look(row)
+  #filled(path: string, frame: Frame, row: number, group?: number): readonly Instruction[] {
+    const { look, usual } = this.#look(row, group)
     return this.#pens.looks.shape(path, frame, look, { fill: usual })
   }
-  #label({ name, value, row }: Named, from: number, own: Labels | undefined, dark: boolean): ReadyLabel | undefined {
-    const { look, usual } = this.#look(from),
+  #label(
+    { name, value, row }: Named,
+    from: number,
+    own: Labels | undefined,
+    dark: boolean,
+    group?: number,
+  ): ReadyLabel | undefined {
+    const { look, usual } = this.#look(from, group),
       { theme } = this.#pens.looks,
       fill = dark ? undefined : flatFill(look, theme, usual),
       first = row === undefined ? own?.points.find((p) => p.key === (this.#plot.rows.keys[from] ?? from)) : undefined,
@@ -168,6 +178,7 @@ class BlockDrawing {
                   block.firstRow,
                   { ...own, shows: ['category'], words: withWords(own.words, { bold: true }) },
                   false,
+                  0,
                 ),
           put = label === undefined ? undefined : cornerOf({ ...label, place: 'inEnd' }, frame, undefined)
         if (label === undefined || put === undefined) return undefined
@@ -191,12 +202,13 @@ class BlockDrawing {
     const place = (list: readonly Block[], start: number, level: number): void => {
       let from = start
       for (const block of list) {
-        const sweep = (block.value / whole) * 360,
+        const group = block.row === undefined ? level : undefined,
+          sweep = (block.value / whole) * 360,
           arc: Arc = { ...centre, inner: ring * (level + 0.5), outer: ring * (level + 1.5), from, sweep }
-        arcs.push(...this.#filled(slicePath(arc), box, block.firstRow))
+        arcs.push(...this.#filled(slicePath(arc), box, block.firstRow, group))
         if (block.row !== undefined)
           marks.push(this.#mark(block.row, { ...centre, radius: arc.outer, sector: { inner: arc.inner, from, sweep } }))
-        const label = this.#label(block, block.firstRow, this.#line.labels, false),
+        const label = this.#label(block, block.firstRow, this.#line.labels, false, group),
           shown = label === undefined ? undefined : onArc(label, arc)
         if (shown !== undefined) texts.push(...this.#pens.labels.draw(shown))
         place(block.inside, from, level + 1)

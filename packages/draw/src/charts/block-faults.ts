@@ -1,5 +1,6 @@
 import { attribute, child, childrenOf, textOf, type Element } from '@office/ooxml'
 import { blockKindOf } from './block-rules.ts'
+import { numbersIn } from './block-numbers.ts'
 import { sizeWord } from './block-shell.ts'
 import { agree, type readWorkbook } from './embedded-workbook.ts'
 import { cellsIn } from './table-place.ts'
@@ -65,13 +66,19 @@ export function* blockFaults(space: Element, cell: Cell | undefined): Generator<
       for (const level of childrenOf(dim, 'cx:lvl')) yield* levelFaults(level, count, dim.name)
       if (cell !== undefined) yield* cellFaults(dim, count, cell)
     }
-    const labels = child(s, 'cx:dataLabels')
+    const labels = child(s, 'cx:dataLabels'),
+      blocks =
+        numbersIn(
+          s,
+          own,
+          Array.from({ length: count }, (_, i) => i),
+        )?.count ?? Number.POSITIVE_INFINITY
     for (const styled of [
       indexes(childrenOf(s, 'cx:dataPt')),
       indexes([...childrenOf(labels, 'cx:dataLabel'), ...childrenOf(labels, 'cx:dataLabelHidden')]),
     ]) {
       if (new Set(styled).size !== styled.length) yield 'A point is styled twice'
-      if (styled.some((i) => !(i >= 0 && i < count))) yield 'A style belongs to a point that is gone'
+      if (styled.some((i) => !(i >= 0 && i < blocks))) yield 'A style belongs to a point that is gone'
     }
   }
 }

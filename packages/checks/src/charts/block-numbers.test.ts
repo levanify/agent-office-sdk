@@ -9,7 +9,7 @@ beforeAll(async () => {
   fonts = await loadFonts((file) => readFile(new URL(`../../../draw/fonts/${file}`, import.meta.url)))
 })
 const kinds = ['treemap', 'sunburst'] as const
-type Row = readonly [...names: string[], size: number]
+type Row = readonly (string | number)[]
 const goods: readonly Row[] = [
   ['Clothes', 'Shoes', 30],
   ['Clothes', 'Hats', 10],
@@ -50,9 +50,9 @@ const chartText = (work: ChartAtWork): string => {
   return pack.text(pack.paths.find((p) => /\/charts\/chart[^/]*\.xml$/.test(p)) ?? '') ?? ''
 }
 const colours = (text: string): Readonly<Record<string, string>> =>
-  Object.fromEntries(
+  Object.fromEntries<string>(
     [...text.matchAll(/<cx:dataPt idx="(\d+)">(.*?)<\/cx:dataPt>/gs)].map(([, idx, inside = '']) => [
-      idx,
+      idx ?? '',
       /srgbClr val="(\w+)"/.exec(inside)?.[1] ?? '',
     ]),
   )
@@ -76,6 +76,7 @@ const clothesAndPhones = marked(
   `${label(0)}<cx:dataLabelHidden idx="4"/>`,
 )
 const withoutCopies = inXml((text) => text.replaceAll(/<cx:lvl\b[^>]*>.*?<\/cx:lvl>/gs, ''))
+const withoutLabels = inXml((text) => text.replace(/<cx:dataLabels\b.*?<\/cx:dataLabels>/s, ''))
 const phones: Row = ['Tech', 'Phones', 20],
   laptops: Row = ['Tech', 'Laptops', 40],
   hats: Row = ['Clothes', 'Hats', 10],
@@ -141,7 +142,7 @@ describe('the numbers that Office gives to the blocks of a chart', () => {
     const start = chartIn.deck({ kind, data: table(goods) }),
       faults = (idx: number): readonly string[] => {
         const files = start.files(),
-          text = writeXml(files.xml).replace('<cx:dataId', `${point(idx, 'AA0000')}<cx:dataId`)
+          text = writeXml(files.xml).replace('<cx:dataLabels', `${point(idx, 'AA0000')}<cx:dataLabels`)
         return faultsIn({ ...files, xml: readXml(text) }, true)
       }
     expect(faults(5)).toEqual([])
@@ -194,7 +195,10 @@ describe('marks on the groups and rows of an uploaded chart', () => {
   it.each(kinds)(
     'H12 puts a new colour on its own row of a %s after a colleague added a row above it [cap:SH-55]',
     (kind) => {
-      const start = chartIn.deck({ kind, data: table(goods) }).altered(marked(point(3, 'AA0000'))),
+      const start = chartIn
+          .deck({ kind, data: table(goods) })
+          .altered(marked(point(3, 'AA0000')))
+          .altered(withoutLabels),
         colleague = start.twin(),
         { recorded } = start.run('setSeries', { series: 1, points: [{ point: 3, colour: '#00AA00' }] })
       colleague.run('setChartData', { data: table([['Clothes', 'Socks', 5], ...goods]) })
@@ -213,7 +217,7 @@ describe('marks on the groups and rows of an uploaded chart', () => {
       expect(colours(chartText(work))).toEqual({ 0: 'AA0000', 5: '00AA00' })
       expect(undo()).toBeUndefined()
       work.run('sort', { range: 'Sheet1!A10:C14', by: [{ column: 'Group', descending: true }] })
-      expect(colours(chartText(work))).toEqual({ 1: '00AA00', 3: 'AA0000' })
+      expect(colours(chartText(work))).toEqual({ 3: 'AA0000', 4: '00AA00' })
     },
   )
   it.each(kinds)('H12 keeps the mark of a group in a %s when a cell gives the group a new name [cap:SH-55]', (kind) => {

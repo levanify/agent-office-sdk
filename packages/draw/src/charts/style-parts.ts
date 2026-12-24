@@ -25,18 +25,20 @@ function shapeOf(look: StyleLook): Element | undefined {
     case 'line':
       return drawn(themed('phClr'))
     case 'bare':
+    case 'light words':
     case 'words':
       return undefined
   }
 }
 function entry(name: string, look: StyleLook): Element {
   const shape = shapeOf(look),
-    isWords = look === 'words'
+    isWords = look === 'words' || look === 'light words',
+    letters = look === 'light words' ? themed('lt1') : look === 'words' ? themed('tx1', 65_000, 35_000) : themed('tx1')
   return element(`cs:${name}`, {}, [
     element('cs:lnRef', { idx: 0 }, look === 'line' ? [element('cs:styleClr', { val: 'auto' })] : []),
     element('cs:fillRef', { idx: 0 }, look === 'filled' ? [element('cs:styleClr', { val: 'auto' })] : []),
     element('cs:effectRef', { idx: 0 }),
-    element('cs:fontRef', { idx: 'minor' }, [isWords ? themed('tx1', 65_000, 35_000) : themed('tx1')]),
+    element('cs:fontRef', { idx: 'minor' }, [letters]),
     ...(shape === undefined ? [] : [element('cs:spPr', {}, [shape])]),
     ...(isWords ? [element('cs:defRPr', { sz: styleNumbers.wordSize })] : []),
   ])

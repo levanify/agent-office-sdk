@@ -85,6 +85,7 @@ Taken from [known-gaps.md](known-gaps.md), [release-1.md](release-1.md), [releas
 
 - Keep a typed change when another change to the same paragraph was saved first and the words still fit.
 - Show unsaved text in Decks and Sheets before the person leaves the text box or the cell.
+- Draw a group of a treemap or sunburst twice when its rows are not next to each other, as Office does. We draw it as one group.
 - Bring fonts for Chinese, Japanese and Korean text.
 - Check the structure of DOC, XLS, XLSB, ODT, ODS and RTF files before a download, as for the newer formats.
 - Give a full copy the current title after a file was renamed.

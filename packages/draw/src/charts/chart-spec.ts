@@ -36,6 +36,11 @@ export interface PointStyle {
   readonly key: number
   readonly parts: readonly Element[]
 }
+export interface GroupMark {
+  readonly path: readonly string[]
+  readonly keys: readonly number[]
+  readonly mark: Element
+}
 export const labelTints = ['light1', 'dark1'] as const
 export type LabelTint = (typeof labelTints)[number]
 export type PointLabel =
@@ -99,6 +104,8 @@ export interface Line extends AnySeries {
   readonly lineBlanks?: LineBlanks | undefined
   readonly before?: LookBefore | undefined
   readonly values: Data
+  readonly groups?: readonly GroupMark[] | undefined
+  readonly waiting?: readonly Element[] | undefined
   readonly ownLabels?: Element | undefined
   readonly besideLabels?: KeptBeside | undefined
 }

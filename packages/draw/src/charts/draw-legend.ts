@@ -3,7 +3,8 @@ import { rectangle } from '../text/draw-line.ts'
 import { valueOf } from './assembled.ts'
 import { marksPoints, ruleOf } from './chart.ts'
 import type { ChartSpec, Dots, Line, Plot } from './chart-spec.ts'
-import { branchesIn, varyingIn } from './block-tree.ts'
+import { groupLooks } from './block-marks.ts'
+import { branchesIn, pathsOf, varyingIn } from './block-tree.ts'
 import type { ChartWords, Written } from './chart-words.ts'
 import { nameOf, shownSeries } from './find-in-chart.ts'
 import { labelTextsOf } from './formats-of-values.ts'
@@ -92,9 +93,11 @@ function entriesOf(spec: ChartSpec, words: ChartWords, looks: LookPainter, width
   }
   if (plot.kind === 'blocks' && plot.drawn !== 'funnel') {
     const { all, byRow } = branchesIn(plot),
-      painted = looksOf(plot.series[0], byRow, looks.theme)
+      paths = pathsOf(plot.rows),
+      ofRows = looksOf(plot.series[0], byRow, looks.theme),
+      ofGroups = groupLooks(ofRows, plot.series[0])(0)
     return all.map(({ name, firstRow }) => ({
-      ...keyFor(spec, plot.series[0], looks, firstRow, painted),
+      ...keyFor(spec, plot.series[0], looks, firstRow, (paths[firstRow]?.length ?? 1) > 1 ? ofGroups : ofRows),
       written: write(name),
     }))
   }

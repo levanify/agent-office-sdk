@@ -1,6 +1,8 @@
 import { attribute, child, element, withAttributes, type Element } from '@office/ooxml'
 import { blockLabels } from './block-labels.ts'
 import { changedChild, rebuilt, renamed, sizeWord, withOurs } from './block-shell.ts'
+import { labelsOfGroups, looksOfGroups } from './block-marks.ts'
+import { numbersOf } from './block-numbers.ts'
 import type { ChartSpec, Legend, Plot, Title, Value } from './chart-spec.ts'
 import { declared } from './extensions.ts'
 import { memoryElement } from './memory.ts'
@@ -34,7 +36,7 @@ function dataElement(shell: Element, plot: Blocks, labels: string | undefined, v
         ? undefined
         : element('cx:strDim', { type: 'cat' }, [
             ...cells('cx:strDim', labels),
-            ...rows.labels.levels.map((l) => level(l, count)),
+            ...(line.waiting === undefined ? rows.labels.levels.map((l) => level(l, count)) : []),
           ]),
       element('cx:numDim', { type: sizeWord(drawn) }, [
         ...cells('cx:numDim', values),
@@ -54,16 +56,23 @@ const textData = (from: string | undefined, text: string): Element =>
       element('cx:v', {}, [text]),
     ]),
   ])
-function seriesElement(shell: Element, { rows, series }: Blocks, name: string | undefined): Element {
+function seriesElement(shell: Element, { drawn, rows, series }: Blocks, name: string | undefined): Element {
   const [line] = series,
-    at = new Map(rows.keys.map((key, i) => [key, i])),
-    points = line.points
-      .flatMap((p) => {
-        const idx = at.get(p.key)
-        return idx === undefined ? [] : [{ idx, look: p.parts.find((e) => e.name === 'c:spPr') }]
-      })
-      .sort((a, b) => a.idx - b.idx)
-      .map(({ idx, look }) => element('cx:dataPt', { idx }, look === undefined ? [] : [renamed(look, 'cx:spPr')]))
+    numbers = numbersOf({ drawn, rows }),
+    at = new Map(rows.keys.map((key, i) => [key, numbers.ofRow[i] ?? i])),
+    points = line.waiting === undefined ? line.points : []
+  const looks = [
+    ...points.flatMap((p) => {
+      const idx = at.get(p.key),
+        look = p.parts.find((e) => e.name === 'c:spPr')
+      return idx === undefined
+        ? []
+        : [{ idx, e: element('cx:dataPt', { idx }, look === undefined ? [] : [renamed(look, 'cx:spPr')]) }]
+    }),
+    ...looksOfGroups(line, numbers).map(({ index, mark }) => ({ idx: index, e: withAttributes(mark, { idx: index }) })),
+  ]
+    .sort((a, b) => a.idx - b.idx)
+    .map(({ e }) => e)
   return withAttributes(
     rebuilt(
       shell,
@@ -71,8 +80,13 @@ function seriesElement(shell: Element, { rows, series }: Blocks, name: string | 
       [
         line.name === undefined ? undefined : textData(name ?? line.name.from, line.name.text),
         renamed(line.look, 'cx:spPr'),
-        ...points,
-        blockLabels(line.labels, rows.keys, child(shell, 'cx:dataLabels')),
+        ...looks,
+        blockLabels(
+          line.labels,
+          line.waiting === undefined ? at : new Map(),
+          labelsOfGroups(line, numbers),
+          child(shell, 'cx:dataLabels'),
+        ),
       ],
     ),
     line.number === 0 ? {} : { formatIdx: line.number },

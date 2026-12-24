@@ -1,7 +1,7 @@
-import { attribute, child, childrenOf, element, elementsOf, textOf, type Element } from '@office/ooxml'
+import { attribute, child, element, elementsOf, textOf, withAttributes, type Element } from '@office/ooxml'
 import { assembled, value } from './assembled.ts'
 import { contentWords, placeWords } from './chart-rules.data.ts'
-import { labelTints, type LabelContent, type Labels, type PointLabel } from './chart-spec.ts'
+import { labelTints, type LabelContent, type LabelTint, type Labels, type PointLabel } from './chart-spec.ts'
 import { renamed } from './block-shell.ts'
 import { tintedLabel } from './write-labels.ts'
 
@@ -46,30 +46,25 @@ function piecesOfPoint(parts: readonly Element[]): Pieces {
     separator: separator === undefined ? undefined : textOf(separator),
   }
 }
+export type NumberedLabel = { readonly index: number } & ({ readonly mark: Element } | { readonly tint: LabelTint })
 export function blockLabels(
   labels: Labels | undefined,
-  keys: readonly number[],
+  at: ReadonlyMap<number, number>,
+  groups: readonly NumberedLabel[],
   shell: Element | undefined,
 ): Element | undefined {
   if (labels === undefined || labels.gone) return undefined
-  const at = new Map(keys.map((key, i) => [key, i])),
-    points = labels.points
-      .flatMap((point) => {
-        const index = at.get(point.key)
-        return index === undefined ? [] : [{ index, point }]
-      })
-      .sort((a, b) => a.index - b.index),
-    all: Pieces = {
-      place: labels.place === undefined ? undefined : placeWords.get(labels.place),
-      format:
-        labels.format === undefined
-          ? undefined
-          : element('c:numFmt', { formatCode: labels.format.code, sourceLinked: labels.format.linked }),
-      look: labels.look,
-      words: labels.words,
-      shows: labels.shows,
-      separator: labels.separator,
-    }
+  const all: Pieces = {
+    place: labels.place === undefined ? undefined : placeWords.get(labels.place),
+    format:
+      labels.format === undefined
+        ? undefined
+        : element('c:numFmt', { formatCode: labels.format.code, sourceLinked: labels.format.linked }),
+    look: labels.look,
+    words: labels.words,
+    shows: labels.shows,
+    separator: labels.separator,
+  }
   const single = (index: number, parts: readonly Element[]): Element => {
     const pieces = piecesOfPoint(parts)
     return {
@@ -77,22 +72,32 @@ export function blockLabels(
       attributes: { idx: String(index), ...(pieces.place === undefined ? {} : { pos: pieces.place }) },
     }
   }
+  const tinted = (index: number, tint: LabelTint): Element =>
+      single(index, elementsOf(tintedLabel(labels, tint, 0, index, false))),
+    hidden = (index: number): Element => element('cx:dataLabelHidden', { idx: index }),
+    marks = [
+      ...labels.points.flatMap((point) => {
+        const index = at.get(point.key)
+        if (index === undefined) return []
+        const mark =
+          point.gone === true
+            ? hidden(index)
+            : point.tint === undefined
+              ? single(index, point.parts)
+              : tinted(index, point.tint)
+        return [{ index, mark }]
+      }),
+      ...groups.map((g) => ({
+        index: g.index,
+        mark: 'tint' in g ? tinted(g.index, g.tint) : withAttributes(g.mark, { idx: g.index }),
+      })),
+    ].sort((a, b) => a.index - b.index)
+  const named = (name: string): readonly Element[] => marks.flatMap(({ mark }) => (mark.name === name ? [mark] : []))
   return {
     ...assembled('cx:dataLabels', 'cx:dataLabels', [
       ...written(all),
-      ...points.flatMap(({ index, point }) =>
-        point.gone === true
-          ? []
-          : [
-              single(
-                index,
-                point.tint === undefined ? point.parts : elementsOf(tintedLabel(labels, point.tint, 0, index, false)),
-              ),
-            ],
-      ),
-      ...points.flatMap(({ index, point }) =>
-        point.gone === true ? [element('cx:dataLabelHidden', { idx: index })] : [],
-      ),
+      ...named('cx:dataLabel'),
+      ...named('cx:dataLabelHidden'),
       child(shell, 'cx:extLst'),
     ]),
     attributes: all.place === undefined ? {} : { pos: all.place },
@@ -123,39 +128,29 @@ const asParts = (p: Pieces): readonly Element[] =>
       textPiece('c:separator', p.separator),
     ]),
   )
-export function readBlockLabels(
-  e: Element | undefined,
-  keys: readonly number[],
-  usual: readonly LabelContent[],
-): Labels | undefined {
+export function readBlockLabels(e: Element | undefined, usual: readonly LabelContent[]): Labels | undefined {
   if (e === undefined) return undefined
-  const own = readPieces(e, usual),
-    labels: Labels = {
-      gone: false,
-      shows: own.shows,
-      place: [...placeWords].find(([, word]) => word === own.place)?.[0],
-      format:
-        own.format === undefined
-          ? undefined
-          : { code: attribute(own.format, 'formatCode') ?? '', linked: yes(attribute(own.format, 'sourceLinked')) },
-      look: own.look,
-      words: own.words,
-      separator: own.separator,
-      points: [],
-      kept: [],
-    },
-    keyOf = (label: Element): number | undefined => keys[Number(attribute(label, 'idx'))]
-  const single = childrenOf(e, 'cx:dataLabel').flatMap((label): readonly PointLabel[] => {
-      const key = keyOf(label),
-        parts = asParts(readPieces(label, own.shows)),
-        tint = labelTints.find(
-          (t) => JSON.stringify(elementsOf(tintedLabel(labels, t, 0, 0, false)).slice(1)) === JSON.stringify(parts),
-        )
-      return key === undefined ? [] : [tint === undefined ? { key, parts } : { key, tint }]
-    }),
-    hidden = childrenOf(e, 'cx:dataLabelHidden').flatMap((label): readonly PointLabel[] => {
-      const key = keyOf(label)
-      return key === undefined ? [] : [{ key, gone: true, kept: [] }]
-    })
-  return { ...labels, points: [...single, ...hidden] }
+  const own = readPieces(e, usual)
+  return {
+    gone: false,
+    shows: own.shows,
+    place: [...placeWords].find(([, word]) => word === own.place)?.[0],
+    format:
+      own.format === undefined
+        ? undefined
+        : { code: attribute(own.format, 'formatCode') ?? '', linked: yes(attribute(own.format, 'sourceLinked')) },
+    look: own.look,
+    words: own.words,
+    separator: own.separator,
+    points: [],
+    kept: [],
+  }
+}
+export function readPointLabel(mark: Element, labels: Labels, key: number): PointLabel {
+  if (mark.name === 'cx:dataLabelHidden') return { key, gone: true, kept: [] }
+  const parts = asParts(readPieces(mark, labels.shows)),
+    tint = labelTints.find(
+      (t) => JSON.stringify(elementsOf(tintedLabel(labels, t, 0, 0, false)).slice(1)) === JSON.stringify(parts),
+    )
+  return tint === undefined ? { key, parts } : { key, tint }
 }

@@ -10,6 +10,7 @@ import {
   withChildren,
   type Element,
 } from '@office/ooxml'
+import { groupsByRow, numbersIn, type BlockNumbers } from './block-numbers.ts'
 import { ourExtension } from './block-shell.ts'
 import { numberIn } from './assembled.ts'
 import { uris } from './chart-rules.data.ts'
@@ -183,26 +184,60 @@ function withMarks(tree: Element, moving: (series: string) => Moving): Element {
     : tree
 }
 
+const groupSpan = 4_294_967_296
+function blocksIn(tree: Element, rows: RowsOfSeries): BlockNumbers | undefined {
+  const series = groupsIn(tree).flatMap(seriesOfGroup)[0],
+    id = attribute(child(series, 'cx:dataId'), 'val'),
+    data = childrenOf(child(tree, 'cx:chartData'), 'cx:data').find((d) => attribute(d, 'id') === id)
+  return tree.name === newer ? numbersIn(series, data, rows.get(onlySeries) ?? []) : undefined
+}
+function toKeys({ ofRow, groups }: BlockNumbers, keys: readonly number[]): Move {
+  const known = new Map([
+    ...ofRow.map((number, row) => [number, keys[row] ?? row] as const),
+    ...groups.map(
+      (g) =>
+        [
+          g.number,
+          g.path.length * groupSpan + g.keys.reduce((least, key) => Math.min(least, key), groupSpan - 1),
+        ] as const,
+    ),
+  ])
+  return (number) => known.get(number) ?? -1 - number
+}
+function groupPlaces(blocks: BlockNumbers | undefined): Move {
+  const at = groupsByRow(blocks?.groups ?? [])
+  return (key) => at(Math.floor(key / groupSpan), key % groupSpan)?.number
+}
+
 export function byRow(tree: Element, rows: RowsOfSeries, sorts = false): Element {
+  const blocks = blocksIn(tree, rows)
   return withMarks(tree, (series) => {
     const keys = rows.get(series) ?? []
-    return { sorts, move: (i) => keys[i] ?? -1 - i, count: (said) => (Number(said) === keys.length ? everyRow : said) }
+    return {
+      sorts,
+      move: blocks === undefined ? (i) => keys[i] ?? -1 - i : toKeys(blocks, keys),
+      count: (said) => (Number(said) === keys.length ? everyRow : said),
+    }
   })
 }
 export function byPlace(tree: Element, before: RowsOfSeries, touched: boolean): Element {
   const rows = rowsIn(tree),
+    blocks = blocksIn(tree, rows),
+    ofGroup = groupPlaces(blocks),
     sorts = touched || !sameRows(before, rows)
   return withMarks(tree, (series) => {
     const keys = rows.get(series) ?? [],
-      place = new Map(keys.map((key, i) => [key, i]))
+      count = blocks?.count ?? keys.length,
+      place = new Map(keys.map((key, i) => [key, blocks === undefined ? i : blocks.ofRow[i]]))
     return {
       sorts,
-      move: (key) => (key < 0 ? (-1 - key < keys.length ? undefined : -1 - key) : place.get(key)),
+      move: (key) =>
+        key < 0 ? (-1 - key < count ? undefined : -1 - key) : key < groupSpan ? place.get(key) : ofGroup(key),
       count: (said) => (said === everyRow ? keys.length : said),
     }
   })
 }
 export const marksGone = (tree: Element, series: string, piece: Element): boolean => {
   const rows = new Set(rowsIn(tree).get(series) ?? [])
-  return [...everyElement(piece)].some((e) => marks.has(e.name) && indexOf(e) >= 0 && !rows.has(indexOf(e)))
+  return [...everyElement(piece)].some((e) => marks.has(e.name) && indexOf(e) >= 0 && !rows.has(indexOf(e) % groupSpan))
 }

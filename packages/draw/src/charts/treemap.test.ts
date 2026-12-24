@@ -160,7 +160,9 @@ describe('treemap charts', () => {
     expect(fills).toEqual([
       ['0', '112233'],
       ['1', '112233'],
-      ['2', '445566'],
+      ['2', '112233'],
+      ['3', '445566'],
+      ['4', '445566'],
     ])
     expect(attribute(child(child(files.xml, 'cx:chart'), 'cx:legend'), 'pos')).toBe('t')
     expect(faultsIn(files, true)).toEqual([])

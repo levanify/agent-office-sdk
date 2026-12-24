@@ -9,6 +9,8 @@ import type { ChartSpec, Legend, Name, Plot, SlicePin } from './chart-spec.ts'
 import { chartTitle, faint, legendAt, type House } from './defaults.ts'
 import { settled } from './derived.ts'
 import { branchesIn } from './block-tree.ts'
+import { marksLikeRows } from './block-marks.ts'
+import { numbersOf } from './block-numbers.ts'
 import { ownFinance } from './finance-data.ts'
 import { gaugeLegend, withGaugeColours } from './gauge.ts'
 import { stockColours, stockKindOf } from './stock.ts'
@@ -278,7 +280,19 @@ export function withStyle(
         const colour = colours[byRow[row] ?? -1]
         return colour === undefined ? [] : [{ key, colour }]
       })
-    return isRefusal(next) ? next : withSeriesLook(next, series[0].number, { points }, house)
+    const { number } = series[0],
+      { groups } = numbersOf(spec.plot),
+      coloured = isRefusal(next) ? next : withSeriesLook(next, number, { points }, house)
+    return isRefusal(coloured)
+      ? coloured
+      : settled({
+          ...coloured.spec,
+          plot: changedSeries(coloured.spec, number, (s) =>
+            'values' in s
+              ? { ...s, groups: [...marksLikeRows(s, groups, new Set(points.map((p) => p.key))), ...(s.groups ?? [])] }
+              : s,
+          ),
+        })
   }
   for (const [i, number] of shown.entries()) {
     const colour = colours[i]

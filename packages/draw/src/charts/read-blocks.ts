@@ -4,6 +4,8 @@ import { faultIn } from './assembled.ts'
 import { readBlockLabels } from './block-labels.ts'
 import { blockKindOf } from './block-rules.ts'
 import { ourExtension, renamed, shellOf, sizeWord } from './block-shell.ts'
+import { withMarks } from './block-marks.ts'
+import { levelsIn, namesAreMissing } from './block-numbers.ts'
 import { limits } from './chart-rules.data.ts'
 import { makeChart, type Chart } from './chart.ts'
 import type { BlockKind, ChartSpec, Legend, Line, Rows, Title, Value } from './chart-spec.ts'
@@ -68,12 +70,6 @@ function strangeIn(space: Element, { chart, series, numbers, texts }: Found): st
   return child(child(series, 'cx:tx'), 'cx:rich') === undefined ? undefined : 'a series name with its own style'
 }
 
-function levelsIn(dim: Element | undefined, count: number): readonly (readonly (string | null)[])[] {
-  return childrenOf(dim, 'cx:lvl').map((lvl) => {
-    const points = new Map(childrenOf(lvl, 'cx:pt').map((p) => [Number(attribute(p, 'idx')), textOf(p)]))
-    return Array.from({ length: count }, (_, i) => points.get(i) ?? null)
-  })
-}
 const asNumber = (text: string | null): Value => {
   const n = text === null || text.trim() === '' ? Number.NaN : Number(text)
   return Number.isFinite(n) ? n : null
@@ -82,9 +78,9 @@ const cellsOf = (dim: Element | undefined): string | undefined => {
   const from = child(dim, 'cx:f')
   return from === undefined ? undefined : textOf(from)
 }
-function placesIn({ numbers, series }: Found): number {
+function placesIn({ drawn, numbers, series }: Found): number {
   const cells = cellsIn(cellsOf(numbers)),
-    styled = childrenOf(series, 'cx:dataPt').map((p) => Number(attribute(p, 'idx')) + 1),
+    styled = drawn === 'funnel' ? childrenOf(series, 'cx:dataPt').map((p) => Number(attribute(p, 'idx')) + 1) : [],
     long = cells === undefined ? 1 : Math.max(cells.lastRow - cells.row, cells.lastColumn - cells.column) + 1
   return largest([long, ...styled])
 }
@@ -150,12 +146,18 @@ function readLegend(e: Element | undefined): Legend | undefined {
     kept: [],
   }
 }
-function readLine({ series, numbers, drawn }: Found, rows: Rows, { looks, errors }: Memory): Line {
+function readLine({ series, numbers, drawn, texts }: Found, rows: Rows, { looks, errors }: Memory): Line {
   const name = child(child(series, 'cx:tx'), 'cx:txData'),
     number = Number(attribute(series, 'formatIdx') ?? 0),
     count = rows.keys.length
-  const own = Number.isInteger(number) && number >= 0 && number < limits.series ? number : 0
-  return {
+  const labels = child(series, 'cx:dataLabels'),
+    marks = [
+      ...childrenOf(series, 'cx:dataPt'),
+      ...childrenOf(labels, 'cx:dataLabel'),
+      ...childrenOf(labels, 'cx:dataLabelHidden'),
+    ],
+    own = Number.isInteger(number) && number >= 0 && number < limits.series ? number : 0
+  const line: Line = {
     number: own,
     name: name === undefined ? undefined : { text: textOf(child(name, 'cx:v')), from: cellsOf(name) },
     values: {
@@ -167,15 +169,14 @@ function readLine({ series, numbers, drawn }: Found, rows: Rows, { looks, errors
     },
     look: renamed(child(series, 'cx:spPr'), 'c:spPr'),
     smooth: false,
-    points: childrenOf(series, 'cx:dataPt').flatMap((p) => {
-      const key = rows.keys[Number(attribute(p, 'idx'))],
-        look = child(p, 'cx:spPr')
-      return key === undefined || look === undefined ? [] : [{ key, parts: [renamed(look, 'c:spPr')] }]
-    }),
-    labels: readBlockLabels(child(series, 'cx:dataLabels'), rows.keys, [drawn === 'funnel' ? 'value' : 'category']),
+    points: [],
+    labels: readBlockLabels(labels, [drawn === 'funnel' ? 'value' : 'category']),
     before: looks.get(own),
     kept: [],
   }
+  return marks.length > 0 && drawn !== 'funnel' && namesAreMissing(texts)
+    ? { ...line, waiting: marks }
+    : withMarks(line, marks, { drawn, rows })
 }
 const workbookPointer = (e: Element | undefined): readonly Element[] =>
   e === undefined

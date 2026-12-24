@@ -1,5 +1,6 @@
 import { movedErrors } from './series-analysis.ts'
 import { each, isRefusal } from '@office/core'
+import { movedGroups, withMarks } from './block-marks.ts'
 import { ends } from './change-data.ts'
 import { financeAgain } from './change-finance.ts'
 import { dotsOf, linesOf, makeChart, rowsOf, type Chart } from './chart.ts'
@@ -324,6 +325,7 @@ export function withCells(chart: Chart, cells: CellsAt, house: House, opening = 
       values: own === undefined ? moved.data(s.values, run) : s.values,
       kept: moved.errors(s, placed),
       points: moved.held(s.points, count),
+      groups: movedGroups(s.groups, (keys) => keys.flatMap((key) => moved.key(key) ?? [])),
       labels: labelsWith(s.labels, placed, moved, count),
     }
   }
@@ -354,8 +356,17 @@ export function withCells(chart: Chart, cells: CellsAt, house: House, opening = 
       return done(
         settled({ ...next, plot: { ...plot, rows: now, shown: line(plot.shown), notShown: plot.notShown.map(line) } }),
       )
-    case 'rings':
     case 'blocks': {
+      const named = placed.block(rows.labels.from) !== undefined
+      const series = each(plot.series, (s) => {
+        const next = line(s)
+        return named && next.waiting !== undefined
+          ? withMarks(next, next.waiting, { drawn: plot.drawn, rows: now })
+          : next
+      })
+      return done(settled({ ...next, plot: { ...plot, rows: now, series } }))
+    }
+    case 'rings': {
       const series = each(plot.series, line)
       return owner === undefined
         ? done(settled({ ...next, plot: { ...plot, rows: now, series } }))

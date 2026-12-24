@@ -1,4 +1,5 @@
 import { movedErrors } from './series-analysis.ts'
+import { movedGroups } from './block-marks.ts'
 import { each, isRefusal, refuse, some, type NonEmpty, type Refusal } from '@office/core'
 import { drawnAs, isRound, linesOf, type Chart, type Wrong } from './chart.ts'
 import type {
@@ -108,6 +109,7 @@ function merged(spec: ChartSpec, rows: Rows, lines: readonly Line[], data: NewTa
       name: s.name ?? old.name,
       values: keptFormat(s.values, old.values, from),
       points: held(old.points),
+      groups: movedGroups(old.groups, (own) => held(own.map((key) => ({ key }))).map(({ key }) => key)),
       labels: labels === undefined ? undefined : { ...labels, points: held(labels.points) },
       ownLabels: undefined,
     })
