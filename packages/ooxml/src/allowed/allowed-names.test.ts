@@ -18,7 +18,7 @@ const left = (xml: string): string => {
 }
 
 describe('the names a copy for others may hold', () => {
-  it('P11 has a decision for every element and every open text of drawings, charts and diagrams', () => {
+  it('P11 has a decision for every element and every open text of drawings, charts and diagrams [cap:SH-55]', () => {
     expect(
       names.undecided([
         'a',
