@@ -369,7 +369,7 @@
     {
       "path": "packages/checks/factory/expanded/catalog-digests.data.ts",
       "before": "bb816e45303f90796874dadfdfd1f90a71cef0b5ee81472b41d5c95c314dbb62",
-      "now": "5b91ee84553898b99861467ad7b9bdc26ea69a1cd2661023f4c3a6c8ca9d8e6a"
+      "now": "cfd4f2fe932561493002486baad89f4b59598bbdf984df59361bb9953b99d50b"
     },
     {
       "path": "packages/checks/factory/expanded/catalog.ts",
@@ -394,7 +394,7 @@
     {
       "path": "packages/checks/factory/expanded/verify.ts",
       "before": "2d6d0d5d9e927381686ed70efd92e37660678278fbb4ed48bad128d2c57997de",
-      "now": "0ae9a81dceacf68ef8238f7f3c87a9e03eab1a64833c528597268624a981d8b6"
+      "now": "24f2f1393810a424c3a7ddc8cf325646019f4803234a18388e6246ed84a50942"
     },
     {
       "path": "packages/checks/factory/fix-exemptions.ts",
@@ -437,6 +437,11 @@
       "now": "ea3afc83761b725f2aee0faa70fe678f79a00b344dd09ed3a19bb867f23e3632"
     },
     {
+      "path": "packages/checks/src/beside-chat/bates.test.ts",
+      "before": "6ed4d7adb6500680d6e8faf8436908dd793a61efe325093e938ec829d484584c",
+      "now": "bd3f070aaf4e15ff415a179827d66bc29ee38a565bc1db333a3a1a17008a6ad3"
+    },
+    {
       "path": "packages/checks/src/beside-chat/built-pages.ts",
       "before": "c6e0009436fdb38eb683e7c47557936e4dede573d01fa2394de7dcfbaaad7056",
       "now": "2f55ae8b2345aeeecbb33be059a12579631581e9b63b0293fa60c399e0539908"
@@ -470,6 +475,21 @@
       "path": "packages/checks/src/beside-chat/movie-of-a-deck.ts",
       "before": "91bb61077bf3c9b0ad81fafa039413319cdf5be48f9197001c63a4ce57dce402",
       "now": "cf0031954c38996477f9c6ee1250eaf6996b73d25abef0c61c0a72af26ec092d"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/page-boxes.test.ts",
+      "before": "e64354bdcf9a8c79b2fb9edd767f14a8c679c24bd32d0b15dabd389babb8284e",
+      "now": "ca808eec4ca397e28bc3daca72bb7f39663971feaaabed3786a504b0c411bee9"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/page-furniture.test.ts",
+      "before": "d91f2f7daf7a1dc117c1acd6fb4b490497f430571fba1a37758e89452b78f5ec",
+      "now": "29812a9eeded5496e1ec644fadd9f942e7468d359a8dcc3b014900e26293e15e"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/page-story.test.ts",
+      "before": "cd3616336537dcd21571426dfeb56030b489b8fbea8127ab01a6117010d8aca5",
+      "now": "162e3b9840162bdd6628151bb9aa97cd304fcd8f7f0d47fa746377b96c156185"
     },
     {
       "path": "packages/checks/src/beside-chat/pdf-arrangement.test.ts",
@@ -609,12 +629,17 @@
     {
       "path": "packages/checks/src/beside-chat/preview-labels.test.ts",
       "before": "55418f676f427d7785de28073178acf5605cb44b78775593b1fdc1af3b99d19c",
-      "now": "689df6100529d5e3157c6cb1a006f9c80e084c2c28e6667d41986a26ec63d8b6"
+      "now": "b26d31d85a4d499e32a2d576a56f216647b0c7d3838094d768092c2ec3d41309"
     },
     {
       "path": "packages/checks/src/beside-chat/recovery-guest.ts",
       "before": "009dbf7b35cef6b2270b8c9ba69b7de224d6efdf943da42f5c86ac4887a03d6b",
       "now": "8a548ebca8e81e5bc4ec9bdc2a87e4a48fc1cec9d90a7217c7d04ec183d27d30"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/watermark.test.ts",
+      "before": "27dfa2c947e7f3ef7f4bab250f679f1645f905c4f35d70d56b631e37467bd905",
+      "now": "e74b77ec9a2d03a9e41d85ecfe134fc316b6b693476794ba9c71418e654f4fca"
     },
     {
       "path": "packages/checks/src/contracts/atomic-batches.test.ts",
@@ -649,7 +674,7 @@
     {
       "path": "packages/checks/src/factory/expanded-scope.test.ts",
       "before": "9dc86647a501f5cd526af2e033643d230ae4a0fa2c1666e4758ca2ec1af1b245",
-      "now": "07711c0cdf21f440fde0cf5b4fb62a71b134afc10e4cbc2df9fcf7539ff1dcd7"
+      "now": "dfb2eac5590112dd9c900971ae24ae678045cdaa8402bd45007a539a2002afca"
     },
     {
       "path": "packages/checks/src/factory/feature-catalogue.test.ts",
@@ -832,6 +857,11 @@
       "now": "e5da90203e95b2c31b5faf2ea89a026aedad0661bc87d0fdb727b9d54b34b332"
     },
     {
+      "path": "packages/pdf/src/file/insert-page.test.ts",
+      "before": "397757afa81f6eda5c3195cf9169a44688cd4c98d90baee270e38f2e0594b382",
+      "now": "34430cfe4e2556c390693c00a6447a8369ec27c50220f7a798c62ed932cc7b7b"
+    },
+    {
       "path": "packages/pdf/src/file/markup-objects.ts",
       "before": "5a9294f580eb827d3f302e7894637f81eeeaf6c2f7180411529773abec0ebee6",
       "now": "e35b871e3d1000b7dd278427d6d198214d955ee6e5070ee26a355ca9a8470741"
@@ -845,6 +875,11 @@
       "path": "packages/pdf/src/file/page-changes.ts",
       "before": "75727681d3af37f96aa66a9759d0fe1ef4b66e3146b71f282c6d05a87878cf81",
       "now": "890d15c3ee71f2520d6ca655fe2253c9ab22648f820740458b96fe8e6d5cb0aa"
+    },
+    {
+      "path": "packages/pdf/src/file/registered-commands.cases.ts",
+      "before": "91a4fad1e0895f52e381a38ed72ae880bd60ec029cc7a608eddf3d4663685337",
+      "now": "908a65135c15ad8bba5cd1d59d7efc9a1f17774e71e5e3715aab194976962d5e"
     },
     {
       "path": "packages/pdf/src/file/text-markup.test.ts",
@@ -1114,7 +1149,7 @@
     {
       "path": "packaging/packages.mjs",
       "before": "787b91e832d29501edee4a391904f2e56a05bfbd0e64ef6f551f214d10b756bc",
-      "now": "65ce06e6964fe904b310edee36e9c7b98d74559cf302f907b42d4cbec6bc6427"
+      "now": "06f16dabcac352d3761a9564e6ffe355135730f988c0b9cee36231b944beade9"
     },
     {
       "path": "packaging/rehearse.mjs",

@@ -125,7 +125,7 @@ function trial(file: Uint8Array) {
 it('L09 lets an agent rewrite text and place pictures on an ordinary PDF through the installed client [cap:PD-01]', async () => {
   expect((await trial(bytes).sdk()).at(-1)).toBe(true)
 }, 120000)
-it('L09 edits page text and pictures alike over HTTP and MCP, with refusals, restart and undo [cap:PD-01]', async () => {
+it('L09 edits page text and pictures alike over HTTP and MCP, with refusals, restart and undo [cap:PD-01] [cap:CMD-PDF-EDIT-PAGE-TEXT] [cap:CMD-PDF-ADD-PAGE-TEXT] [cap:CMD-PDF-REPLACE-PAGE-TEXT] [cap:CMD-PDF-ADD-PAGE-PICTURE] [cap:CMD-PDF-EDIT-PAGE-PICTURES]', async () => {
   const [http, mcp] = await Promise.all([trial(bytes).http(), trial(bytes).mcp()])
   expect(http).toEqual(mcp)
 }, 120000)

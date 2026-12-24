@@ -4,7 +4,7 @@ import { expect, it } from 'vitest'
 import { company, idIn, joins } from '../server/test-office.ts'
 import { pageStory } from '../server/page-story.cases.ts'
 import { sent } from '../server/changed-in-office.ts'
-import { until } from './hands.ts'
+import { openTools, until } from './hands.ts'
 import { Site } from './site.ts'
 
 it('L09 paints managed text along the rotated PDF page axis and restores it on undo [cap:PD-22] [cap:CMD-PDF-ROTATE-PAGES]', async () => {
@@ -24,7 +24,9 @@ it('L09 paints managed text along the rotated PDF page axis and restores it on u
       }),
     )
     const { page } = await site.as(team.boss, '/files/' + id)
+    await openTools(page)
     const viewer = await site.as(await joins(site.office, team, 'guest', 'viewer'), '/files/' + id)
+    await openTools(viewer.page)
     const image = viewer.page.getByRole('img', { name: 'PDF page 1 of 2', exact: true })
     const painted = () =>
       image.evaluate(async (element) => {
@@ -52,6 +54,7 @@ it('L09 paints managed text along the rotated PDF page axis and restores it on u
     await button('Apply rotation').click()
     await until(painted, rotated)
     await viewer.page.reload()
+    await openTools(viewer.page)
     await until(painted, rotated)
     await button('Undo').click()
     await until(painted, original)

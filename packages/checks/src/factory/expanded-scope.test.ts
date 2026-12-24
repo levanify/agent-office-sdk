@@ -114,7 +114,7 @@ it('M04 discovers every registered edit and action and refuses missing or stale 
     'CMD-SPREADSHEET-SET-CELL-WATCH': 'spreadsheet.edit.setCellWatch',
   })
   expect(installed).toHaveLength(258)
-  expect(additional).toHaveLength(61)
+  expect(additional).toHaveLength(67)
   expect(edits.filter((one) => /^(spreadsheet|document|deck)\./.test(one.operation))).toHaveLength(189)
   expect(
     edits

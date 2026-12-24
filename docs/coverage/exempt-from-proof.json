@@ -97,6 +97,30 @@
     {
       "id": "WORK-R1",
       "reason": "boards-left"
+    },
+    {
+      "id": "CMD-PDF-ADD-PAGE-PICTURE",
+      "reason": "surfaces"
+    },
+    {
+      "id": "CMD-PDF-ADD-PAGE-TEXT",
+      "reason": "surfaces"
+    },
+    {
+      "id": "CMD-PDF-EDIT-PAGE-PICTURES",
+      "reason": "surfaces"
+    },
+    {
+      "id": "CMD-PDF-EDIT-PAGE-TEXT",
+      "reason": "surfaces"
+    },
+    {
+      "id": "CMD-PDF-REMOVE-ANNOTATION",
+      "reason": "surfaces"
+    },
+    {
+      "id": "CMD-PDF-REPLACE-PAGE-TEXT",
+      "reason": "surfaces"
     }
   ],
   "files": [

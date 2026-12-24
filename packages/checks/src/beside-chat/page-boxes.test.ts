@@ -3,7 +3,7 @@ import { expect, it } from 'vitest'
 import { company, idIn, joins } from '../server/test-office.ts'
 import { placedPdf } from '../server/placed-pdf.cases.ts'
 import { sent } from '../server/changed-in-office.ts'
-import { until } from './hands.ts'
+import { openTools, until } from './hands.ts'
 import { Site } from './site.ts'
 
 it('L09 previews PDF page boxes and shows the changed crop in a second browser before undo [cap:PD-25] [cap:CMD-PDF-PAGE-BOXES]', async () => {
@@ -29,10 +29,12 @@ it('L09 previews PDF page boxes and shows the changed crop in a second browser b
       }),
     )
     const { page } = await site.as(team.boss, '/files/' + id, { width: 1150, height: 900 })
+    await openTools(page)
     const other = await site.as(await joins(site.office, team, 'viewer', 'viewer'), '/files/' + id, {
       width: 600,
       height: 800,
     })
+    await openTools(other.page)
     const first = other.page.getByRole('img', { name: 'PDF page 1 of 2' })
     const src = await first.getAttribute('src')
 
@@ -68,6 +70,7 @@ it('L09 previews PDF page boxes and shows the changed crop in a second browser b
     expect(after === src).toBe(false)
     await until(() => first.getAttribute('src'), after)
     await other.page.reload()
+    await openTools(other.page)
     await until(() => first.getAttribute('src'), after)
     await inspect()
     await button('Page boxes').click()
@@ -76,6 +79,7 @@ it('L09 previews PDF page boxes and shows the changed crop in a second browser b
     await until(read, 2)
     await until(() => first.getAttribute('src'), src)
     await page.reload()
+    await openTools(page)
     await until(() => shown.getAttribute('src'), src)
   } finally {
     await site.close()

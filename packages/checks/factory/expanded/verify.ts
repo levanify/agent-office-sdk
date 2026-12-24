@@ -82,13 +82,13 @@ export async function filesAgainst(
   const files = new Map<string, string>()
   for (const path of new Set([...before.keys(), ...paths])) {
     if (!product.test(path) && !reviewSource(path) && !path.startsWith('packages/checks/src/')) continue
-    if (namesLibraries(path) || (path.endsWith('.d.ts') && !paths.includes(path))) continue
+    if (path.endsWith('.d.ts') && !paths.includes(path)) continue
     if (await movedAway(repository, before, moved, path)) continue
     const content = await readFile(join(repository, path), 'utf8')
     files.set(path, fingerprint(content))
   }
   const changed = compareFiles(before, files).filter(
-    (path) => reviewTest(path) || !path.startsWith('packages/checks/src/factory/'),
+    (path) => !namesLibraries(path) && (reviewTest(path) || !path.startsWith('packages/checks/src/factory/')),
   )
   return { before, files, changed }
 }

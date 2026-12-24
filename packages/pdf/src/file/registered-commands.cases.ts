@@ -6,8 +6,12 @@ export function initialCommands() {
   if (
     JSON.stringify(extra) !==
     JSON.stringify([
+      'addPagePicture',
+      'addPageText',
       'bates',
       'deletePages',
+      'editPagePictures',
+      'editPageText',
       'editText',
       'fill',
       'formField',
@@ -20,6 +24,8 @@ export function initialCommands() {
       'movePages',
       'pageBoxes',
       'pageFurniture',
+      'removeAnnotation',
+      'replacePageText',
       'replaceText',
       'replyAnnotation',
       'reviewAnnotation',

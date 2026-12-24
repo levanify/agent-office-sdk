@@ -37,7 +37,7 @@ const pictureOf = ({ reader }: PdfSource) => {
   return Array.from(drawn.media.values(), ({ bytes }) => Buffer.from(bytes).toString('base64'))
 }
 
-it('L09 rewrites a whole paragraph in its own font and wraps it again to the same or a new width [cap:PD-01]', async () => {
+it('L09 rewrites a whole paragraph in its own font and wraps it again to the same or a new width [cap:PD-01] [cap:CMD-PDF-EDIT-PAGE-TEXT]', async () => {
   const source = await opened()
   const before = linesOf(source)
   const [first] = before
@@ -67,7 +67,7 @@ it('L09 rewrites a whole paragraph in its own font and wraps it again to the sam
   }
 })
 
-it('L09 puts invisible words over a scan so that they can be found but not seen [cap:PD-01]', async () => {
+it('L09 puts invisible words over a scan so that they can be found but not seen [cap:PD-01] [cap:CMD-PDF-ADD-PAGE-TEXT]', async () => {
   const source = await opened()
   const before = pictureOf(source)
   const words = { x: 60, y: 500, width: 300, text: 'Recognised receipt 4711', invisible: true }

@@ -17,7 +17,7 @@ const Row = z.object({
 })
 const Mark = z.object({ markup: z.object({ kind: z.string(), quads: z.array(z.unknown()) }) })
 
-it('L09 reads where every letter is, marks a run of them, and takes the mark away again [cap:PD-29]', async () => {
+it('L09 reads where every letter is, marks a run of them, and takes the mark away again [cap:PD-29] [cap:CMD-PDF-REMOVE-ANNOTATION]', async () => {
   const seen = await pdfEdits(
     await ordinaryPdf([['Invoice for Harbour Cafe', 'Total due: 100 euro']]),
     async ({ id, editor, viewer, next, record }) => {

@@ -3,7 +3,7 @@ import { expect, it } from 'vitest'
 import { company, idIn, joins } from '../server/test-office.ts'
 import { placedPdf } from '../server/placed-pdf.cases.ts'
 import { sent } from '../server/changed-in-office.ts'
-import { until } from './hands.ts'
+import { openTools, until } from './hands.ts'
 import { Site } from './site.ts'
 
 it('L09 previews, inserts and removes running PDF page numbers while a viewer watches [cap:PD-26] [cap:CMD-PDF-PAGE-FURNITURE]', async () => {
@@ -30,10 +30,12 @@ it('L09 previews, inserts and removes running PDF page numbers while a viewer wa
       }),
     )
     const { page } = await site.as(team.boss, '/files/' + id, { width: 1150, height: 900 })
+    await openTools(page)
     const other = await site.as(await joins(site.office, team, 'viewer', 'viewer'), '/files/' + id, {
       width: 600,
       height: 800,
     })
+    await openTools(other.page)
     const first = other.page.getByRole('img', { name: 'PDF page 1 of 2' })
     const src = await first.getAttribute('src')
 
@@ -64,6 +66,7 @@ it('L09 previews, inserts and removes running PDF page numbers while a viewer wa
     await after.waitFor()
     await until(async () => (await after.getAttribute('src')) !== updated, true)
     await page.reload()
+    await openTools(page)
     await open()
     expect(await page.getByLabel('Header template').inputValue()).toBe('Records')
     await page.getByText('Page 07 of 3', { exact: true }).waitFor()

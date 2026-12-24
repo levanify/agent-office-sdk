@@ -3,7 +3,7 @@ import { expect, it } from 'vitest'
 import { company, idIn, joins } from '../server/test-office.ts'
 import { placedPdf } from '../server/placed-pdf.cases.ts'
 import { sent } from '../server/changed-in-office.ts'
-import { until } from './hands.ts'
+import { openTools, until } from './hands.ts'
 import { Site } from './site.ts'
 
 it('L09 previews and assigns Bates labels while a viewer watches [cap:PD-28] [cap:CMD-PDF-BATES]', async () => {
@@ -29,10 +29,12 @@ it('L09 previews and assigns Bates labels while a viewer watches [cap:PD-28] [ca
       }),
     )
     const { page } = await site.as(team.boss, '/files/' + id, { width: 1150, height: 900 })
+    await openTools(page)
     const other = await site.as(await joins(site.office, team, 'viewer', 'viewer'), '/files/' + id, {
       width: 600,
       height: 800,
     })
+    await openTools(other.page)
     const first = other.page.getByRole('img', { name: 'PDF page 1 of 2' })
     const src = await first.getAttribute('src')
 
@@ -57,6 +59,7 @@ it('L09 previews and assigns Bates labels while a viewer watches [cap:PD-28] [ca
     await until(async () => (await first.getAttribute('src')) !== src, true)
     const marked = await first.getAttribute('src')
     await other.page.reload()
+    await openTools(other.page)
     await until(() => first.getAttribute('src'), marked)
     await open()
     await page.getByText('CASE-0099', { exact: true }).waitFor()
@@ -69,6 +72,7 @@ it('L09 previews and assigns Bates labels while a viewer watches [cap:PD-28] [ca
     await until(read, 3)
     await until(() => first.getAttribute('src'), marked)
     await page.reload()
+    await openTools(page)
     await open()
     await page.getByText('CASE-0099', { exact: true }).waitFor()
     await page.getByText('CASE-0100', { exact: true }).waitFor()
