@@ -3,7 +3,6 @@ import type { PdfLink } from '../model/link-regions.ts'
 import type { Bookmark } from '../model/outline.ts'
 import type { Pdfium } from './engine.ts'
 
-const linkKind = 2
 const webAddress = 3
 const deepest = 15
 const mostBookmarks = 20000
@@ -42,37 +41,48 @@ export function readBookmarks(pdfium: Pdfium, handle: number): readonly Bookmark
   return entries
 }
 
-export function readLinks(pdfium: Pdfium, handle: number, index: number): readonly PdfLink[] {
+export function readLink(
+  pdfium: Pdfium,
+  handle: number,
+  index: number,
+  at: number,
+  annotation: number,
+  name: string | undefined,
+): PdfLink | undefined {
   const { calls } = pdfium
-  const found: PdfLink[] = []
-  for (let i = 0; i < calls.EPDFPage_GetAnnotCountRaw(handle, index); i++) {
-    const annotation = calls.EPDFPage_GetAnnotRaw(handle, index, i)
-    if (annotation === 0) continue
-    const link = calls.FPDFAnnot_GetSubtype(annotation) === linkKind ? calls.FPDFAnnot_GetLink(annotation) : 0
-    const box = link === 0 ? undefined : pdfium.floats(4, (at) => calls.FPDFAnnot_GetRect(annotation, at))
-    if (box !== undefined) {
-      const [left = 0, top = 0, right = 0, bottom = 0] = box
-      const action = calls.FPDFLink_GetAction(link)
-      const page = pageOf(pdfium, handle, calls.FPDFLink_GetDest(handle, link), action)
-      const url =
-        action !== 0 && calls.FPDFAction_GetType(action) === webAddress
-          ? pdfium.narrow((at, bytes) => calls.FPDFAction_GetURIPath(handle, action, at, bytes))
-          : ''
-      const number = calls.EPDFAnnot_GetObjectNumber(annotation)
-      const about = {
-        id: LinkId.parse(number === 0 ? `l_p${index + 1}n${i}` : `l_${number}g0R`),
-        page: index + 1,
-        region: {
-          left: Math.min(left, right),
-          bottom: Math.min(top, bottom),
-          right: Math.max(left, right),
-          top: Math.max(top, bottom),
-        },
-      }
-      if (page !== undefined) found.push({ ...about, destination: { kind: 'page', page } })
-      else if (/^https?:\/\//i.test(url)) found.push({ ...about, destination: { kind: 'web', url } })
-    }
-    calls.FPDFPage_CloseAnnot(annotation)
+  const link = calls.FPDFAnnot_GetLink(annotation)
+  const box = link === 0 ? undefined : pdfium.floats(4, (to) => calls.FPDFAnnot_GetRect(annotation, to))
+  if (box === undefined) return undefined
+  const [left = 0, top = 0, right = 0, bottom = 0] = box
+  const action = calls.FPDFLink_GetAction(link)
+  const page = pageOf(pdfium, handle, calls.FPDFLink_GetDest(handle, link), action)
+  const url =
+    action !== 0 && calls.FPDFAction_GetType(action) === webAddress
+      ? pdfium.narrow((to, bytes) => calls.FPDFAction_GetURIPath(handle, action, to, bytes))
+      : ''
+  const number = calls.EPDFAnnot_GetObjectNumber(annotation)
+  const about = {
+    id: LinkId.parse(number === 0 ? `l_p${index + 1}n${at}` : `l_${number}g0R`),
+    page: index + 1,
+    region: {
+      left: Math.min(left, right),
+      bottom: Math.min(top, bottom),
+      right: Math.max(left, right),
+      top: Math.max(top, bottom),
+    },
   }
-  return found
+  if (page !== undefined)
+    return { ...about, destination: name === undefined ? { kind: 'page', page } : { kind: 'named', name, page } }
+  return /^https?:\/\//i.test(url) ? { ...about, destination: { kind: 'web', url } } : undefined
+}
+
+export function readNames(pdfium: Pdfium, handle: number): ReadonlyMap<string, number> {
+  const { calls } = pdfium
+  const names = new Map<string, number>()
+  for (let i = 0; i < calls.FPDF_CountNamedDests(handle); i++) {
+    const { destination, name } = pdfium.sized((at, length) => calls.FPDF_GetNamedDest(handle, i, at, length))
+    const index = destination === 0 ? -1 : calls.FPDFDest_GetDestPageIndex(handle, destination)
+    if (index >= 0) names.set(name, index + 1)
+  }
+  return names
 }

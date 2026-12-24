@@ -4,6 +4,7 @@ import type { Rendition } from '../layout/render-page.ts'
 import { Request, type PageRequest } from '../model/page-request.ts'
 import { dimensions, transform } from '../model/page-space.ts'
 import type { Pdfium } from './engine.ts'
+import { drawFields } from './forms.ts'
 import type { PdfPage } from './pages.ts'
 
 const annotations = 0x01
@@ -31,6 +32,9 @@ function painted(
   }
   calls.FPDFBitmap_FillRect(bitmap, 0, 0, picture.width, picture.height, white)
   calls.FPDF_RenderPageBitmap(bitmap, page, paper.x, paper.y, paper.width, paper.height, 0, flags)
+  drawFields(pdfium, handle, page, (form) =>
+    calls.FPDF_FFLDraw(form, bitmap, page, paper.x, paper.y, paper.width, paper.height, 0, flags),
+  )
   const { at, size } = pdfium.pointer((out) =>
     calls.EPDF_PNG_EncodeRGBA(
       calls.FPDFBitmap_GetBuffer(bitmap),

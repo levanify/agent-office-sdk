@@ -43,10 +43,79 @@ export class Pdfium {
     return handle
   }
 
+  changed(bytes: Uint8Array, change: (handle: number) => boolean): Uint8Array | undefined {
+    const { calls } = this
+    const at = this.#hold(bytes)
+    const handle = calls.FPDF_LoadMemDocument(at, bytes.length, '')
+    if (handle === 0) {
+      this.free(at)
+      return undefined
+    }
+    const saved = change(handle) ? this.#saved(handle) : undefined
+    calls.FPDF_CloseDocument(handle)
+    this.free(at)
+    return saved
+  }
+
+  onPage<T>(handle: number, index: number, run: (page: number) => T): T | undefined {
+    const page = this.calls.FPDF_LoadPage(handle, index)
+    if (page === 0) return undefined
+    const result = run(page)
+    this.calls.FPDF_ClosePage(page)
+    return result
+  }
+
+  withFloats<T>(values: readonly number[], run: (at: number) => T): T {
+    const at = this.calls.pdfium.wasmExports.malloc(values.length * 4)
+    const view = this.#view()
+    for (const [i, value] of values.entries()) view.setFloat32(at + i * 4, value, true)
+    const result = run(at)
+    this.free(at)
+    return result
+  }
+
+  withIntegers<T>(values: readonly number[], run: (at: number) => T): T {
+    const at = this.calls.pdfium.wasmExports.malloc(values.length * 4)
+    const view = this.#view()
+    for (const [i, value] of values.entries()) view.setInt32(at + i * 4, value, true)
+    const result = run(at)
+    this.free(at)
+    return result
+  }
+
+  withText<T>(text: string, run: (at: number) => T): T {
+    const at = this.calls.pdfium.wasmExports.malloc(text.length * 2 + 2)
+    const view = this.#view()
+    for (let i = 0; i < text.length; i++) view.setUint16(at + i * 2, text.charCodeAt(i), true)
+    view.setUint16(at + text.length * 2, 0, true)
+    const result = run(at)
+    this.free(at)
+    return result
+  }
+
+  withTexts<T>(texts: readonly string[], run: (at: number) => T): T {
+    const places: number[] = []
+    const visit = (at: number): T => {
+      const text = texts[at]
+      if (text === undefined) return this.withIntegers(places, run)
+      return this.withText(text, (place) => {
+        places.push(place)
+        return visit(at + 1)
+      })
+    }
+    return visit(0)
+  }
+
   floats(count: number, fill: (at: number) => boolean): readonly number[] | undefined {
     if (!fill(this.#scratch)) return undefined
     const view = this.#view()
     return Array.from({ length: count }, (_, i) => view.getFloat32(this.#scratch + i * 4, true))
+  }
+
+  pair(fill: (first: number, second: number) => boolean): readonly number[] | undefined {
+    if (!fill(this.#scratch, this.#scratch + 8)) return undefined
+    const view = this.#view()
+    return [view.getFloat64(this.#scratch, true), view.getFloat64(this.#scratch + 8, true)]
   }
 
   wide(read: (at: number, bytes: number) => number): string {
@@ -55,6 +124,22 @@ export class Pdfium {
 
   narrow(read: (at: number, bytes: number) => number): string {
     return this.#text(read, 1)
+  }
+
+  sized(read: (at: number, length: number) => number): { readonly destination: number; readonly name: string } {
+    const { malloc } = this.calls.pdfium.wasmExports
+    const count = malloc(4)
+    this.#view().setInt32(count, 0, true)
+    read(0, count)
+    const length = this.#view().getInt32(count, true)
+    const at = malloc(Math.max(2, length))
+    const destination = read(at, count)
+    const view = this.#view()
+    let name = ''
+    for (let i = at; i < at + length - 2; i += 2) name += String.fromCharCode(view.getUint16(i, true))
+    this.free(at)
+    this.free(count)
+    return { destination, name }
   }
 
   taken(at: number, length: number): Uint8Array {
@@ -68,6 +153,19 @@ export class Pdfium {
 
   free(at: number): void {
     this.calls.pdfium.wasmExports.free(at)
+  }
+
+  #saved(handle: number): Uint8Array {
+    const { calls } = this
+    const writer = calls.PDFiumExt_OpenFileWriter()
+    calls.PDFiumExt_SaveAsCopy(handle, writer)
+    const length = calls.PDFiumExt_GetFileWriterSize(writer)
+    const at = calls.pdfium.wasmExports.malloc(length)
+    calls.PDFiumExt_GetFileWriterData(writer, at, length)
+    const bytes = this.taken(at, length)
+    this.free(at)
+    calls.PDFiumExt_CloseFileWriter(writer)
+    return bytes
   }
 
   #hold(bytes: Uint8Array): number {

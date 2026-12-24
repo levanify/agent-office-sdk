@@ -39,6 +39,7 @@ import { previews } from '../layout/thumbnails.ts'
 import { search } from './search.ts'
 import type { Pdfium } from '../pdfium/engine.ts'
 import { readWithPdfium } from '../pdfium/open.ts'
+import { editWithPdfium } from '../pdfium/session.ts'
 import { visibleMarks, markedPage, type MarkUpdate } from '../model/markup.ts'
 import { changedMarks, writeMarkup, glyphReader } from '../file/markup-objects.ts'
 import { writeDrawings } from '../file/drawing-objects.ts'
@@ -221,7 +222,10 @@ export function openPdf(
   pdfium?: Pdfium,
 ): IndexedPdfReader | Refusal {
   const result = parsePdf(bytes, face, bold)
-  if (pdfium !== undefined && (isRefusal(result) || !result.editable())) return readWithPdfium(pdfium, bytes)
+  if (pdfium !== undefined && (isRefusal(result) || !result.editable())) {
+    const file = readWithPdfium(pdfium, bytes)
+    return isRefusal(file) ? file : file.reader
+  }
   return isRefusal(result) ? result : result.reader
 }
 
@@ -240,8 +244,7 @@ export function openPdfSource(
   const own = bytes.slice()
   const first = open(own)
   if (pdfium !== undefined && (isRefusal(first) || !first.editable())) {
-    const reader = readWithPdfium(pdfium, own)
-    return isRefusal(reader) ? reader : { reader, checkpoint: () => () => undefined, copy: () => own.slice() }
+    return editWithPdfium(pdfium, own)
   }
   if (isRefusal(first)) return first
   let current = first
