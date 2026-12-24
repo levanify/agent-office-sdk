@@ -1,5 +1,5 @@
 {
   "extends": "./tsconfig.base.json",
-  "include": ["packages/core/src", "packages/ooxml/src", "packages/draw/src", "packages/sheet/src", "packages/deck/src", "packages/doc/src", "packages/board/src", "packages/table/src", "packages/pdf/src", "packages/office-addins/src/model", "packages/office-addins/src/excel", "packages/office-addins/src/powerpoint", "packages/office-addins/src/public.ts"],
+  "include": ["packages/core/src", "packages/ooxml/src", "packages/draw/src", "packages/sheet/src", "packages/deck/src", "packages/doc/src", "packages/pdf/src", "packages/office-addins/src/model", "packages/office-addins/src/excel", "packages/office-addins/src/powerpoint", "packages/office-addins/src/public.ts"],
   "exclude": ["packages/*/src/editor", "**/*.cases.ts", "**/*.test.ts"]
 }

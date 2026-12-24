@@ -110,7 +110,7 @@ function OpenFile({ id, opened }: { readonly id: string; readonly opened: Opened
         <Nothing title={ending.title}>
           <p>{ending.text}</p>
           <KeptWords host={host} />
-          {isTooLarge === true && kind !== 'board' && kind !== 'records' && kind !== 'pdf' ? (
+          {isTooLarge === true && kind !== 'pdf' ? (
             <Downloads id={id} kind={kind} full={atLeast(hasRole, 'editor')} uploaded={uploaded} place={place} />
           ) : null}
           <Press
@@ -238,7 +238,7 @@ function FileHead({ id, host, place, beside, onToggle }: Head): ReactNode {
           if (person.place !== undefined) host.goTo(person.place)
         }}
       />
-      {kind !== 'board' && kind !== 'records' && kind !== 'pdf' && atLeast(hasRole, 'commenter') ? (
+      {kind !== 'pdf' && atLeast(hasRole, 'commenter') ? (
         <span className="ao-counted">
           <IconPress
             says={open === 0 ? 'Comments' : `Comments, ${open} open`}
@@ -255,8 +255,8 @@ function FileHead({ id, host, place, beside, onToggle }: Head): ReactNode {
       {kind === 'spreadsheet' && sources.length > 0 ? (
         <IconPress says="Sources" icon="source" on={beside === 'sources'} onPress={onToggle('sources')} />
       ) : null}
-      {kind === 'board' ? null : kind === 'records' || kind === 'pdf' ? (
-        <ArtifactDownloads kind={kind} id={id} original={uploaded && atLeast(hasRole, 'editor')} />
+      {kind === 'pdf' ? (
+        <ArtifactDownloads id={id} original={uploaded && atLeast(hasRole, 'editor')} />
       ) : (
         <Downloads id={id} kind={kind} full={atLeast(hasRole, 'editor')} uploaded={uploaded} place={place} />
       )}

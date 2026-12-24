@@ -6,16 +6,10 @@
     "SL-"
   ],
   "preview": {
-    "why": "Boards, Contact tables, PDF editing and the Office add-ins may change without the compatibility promise. Their evidence is kept and reported apart.",
+    "why": "PDF editing and the Office add-ins may change without the compatibility promise. Their evidence is kept and reported apart.",
     "starts": [
-      "BO-",
-      "RT-",
       "PD-",
-      "CMD-BOARD-",
-      "CMD-RECORDS-",
       "CMD-PDF-",
-      "WORK-A",
-      "WORK-B",
       "WORK-P"
     ],
     "families": [

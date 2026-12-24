@@ -5,6 +5,7 @@ import { z } from 'zod'
 import { record } from '../../factory/expanded/assess.ts'
 import { original } from '../../factory/expanded/catalog.ts'
 import { corrections, readCorrections } from '../../factory/expanded/corrected.ts'
+import { isOut, movedOutAt } from '../../factory/expanded/moved-out.ts'
 import { lostCoverage, retainedFailures } from '../../factory/expanded/proof.ts'
 import { ourRepository } from './small-repository.ts'
 
@@ -12,7 +13,10 @@ const name = 'corrected-failures.json',
   planted = z.looseObject({ failures: z.array(z.unknown()) })
 const decided = async () => {
   const text = await original(ourRepository, name),
-    kept = retainedFailures.parse(JSON.parse(await original(ourRepository, 'first-failures.json')))
+    out = await movedOutAt(ourRepository),
+    kept = retainedFailures
+      .parse(JSON.parse(await original(ourRepository, 'first-failures.json')))
+      .filter(({ id, path }) => !isOut(out, id) && !out.failures.includes(path))
   const claims = record
     .array()
     .parse(JSON.parse(await readFile(join(ourRepository, 'docs/coverage/claims.json'), 'utf8')))

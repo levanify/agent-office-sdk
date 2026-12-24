@@ -8,7 +8,6 @@ import { acceptedEndings, editorKinds, type EditorKind } from '../connection/lib
 import { AskName } from '../controls/ask-name.tsx'
 import { laterQuestion } from '../controls/later-question.tsx'
 import { Soon } from '../controls/soon.tsx'
-import { previewInWords, previewTag } from '../controls/preview.tsx'
 import { filesChosen } from '../hooks/page.ts'
 import { useConnection, useOffice } from '../hooks/use-office.ts'
 
@@ -30,9 +29,7 @@ export function NewMenu({
     [making, setMaking] = useState<Making | undefined>(undefined)
   const creation = useStore(library.creation)
   const additional = creation.state === 'ready' ? creation.value : []
-  const available = editorKinds.filter(
-    (kind) => kind !== 'pdf' && ((kind !== 'board' && kind !== 'records') || additional.includes(kind)),
-  )
+  const available = editorKinds.filter((kind) => kind !== 'pdf')
   const start = (what: Making) => (): void => {
     setMaking(what)
     if (what !== 'folder') prepare(what)
@@ -53,7 +50,6 @@ export function NewMenu({
           ...available.map((kind) => ({
             says: kindNames[kind],
             icon: icons[kind],
-            tag: previewTag(kind),
             onPress: start(kind),
           })),
           { says: 'Folder', icon: 'folder', lineAbove: true, onPress: start('folder') },
@@ -87,7 +83,6 @@ export function NewMenu({
           label="Name"
           initialName={making === 'folder' ? 'New folder' : `Untitled ${making}`}
           go="Create"
-          about={previewInWords(making)}
           most={making === 'folder' ? 100 : 255}
           onName={(name) => make(making, name)}
           onLeave={() => {

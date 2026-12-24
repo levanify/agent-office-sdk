@@ -42,7 +42,7 @@ bun --no-env-file --no-install packaging/image.mjs
 bun --no-env-file --no-install packaging/bundle.mjs
 ```
 
-`packages.mjs` builds the packages and checks the licence of every library in them. `image.mjs` builds the image `office-server:0.1.1` and then looks at each file in it. It stops if one does not belong there. `image.mjs` also makes `office-tools:0.1.1`, the same program together with the tools of Postgres, for backups. `bundle.mjs` puts the images, the compose file, some tools and this guide into one archive. Its name ends in `arm64` or `amd64`, the kind of computer it is for.
+`packages.mjs` builds the packages and checks the licence of every library in them. `image.mjs` builds the image `office-server:0.1.2` and then looks at each file in it. It stops if one does not belong there. `image.mjs` also makes `office-tools:0.1.2`, the same program together with the tools of Postgres, for backups. `bundle.mjs` puts the images, the compose file, some tools and this guide into one archive. Its name ends in `arm64` or `amd64`, the kind of computer it is for.
 
 The image is made for the kind of computer you are on. For a server with an Intel or AMD processor, when you are on a Mac with an Apple processor, do this first:
 
@@ -59,8 +59,8 @@ We have not tried the amd64 image yet.
 Copy the archive to the server. It does not need the internet from here on. Docker has to be installed.
 
 ```sh
-tar -xzf office-0.1.1-arm64.tar.gz
-cd office-0.1.1-arm64
+tar -xzf office-0.1.2-arm64.tar.gz
+cd office-0.1.2-arm64
 docker load --input images.tar
 ./start.sh
 ```
@@ -120,17 +120,15 @@ Without a limit for the container, the server uses at most about 60% of the comp
 
 ### Settings for previews
 
-Boards, Contact tables and PDF editing are previews. Preview means you can use it now, but it may change without our compatibility promise. Do not keep important files in it yet. The [known limits](../release-1.md#preview) of each are in the list for version 1.
+PDF editing is a preview. Preview means you can use it now, but it may change without our compatibility promise. Do not keep important files in it yet. The [known limits](../release-1.md#preview) are in the list for version 1.
 
-They are off unless you turn them on:
+It is off unless you turn it on:
 
 | Setting | What it turns on |
 | --- | --- |
-| `OFFICE_BOARD_FRAMES=true` | Boards |
-| `OFFICE_CONTACT_TABLES=true` | Contact tables |
 | `OFFICE_PDF_PAGES=true` | PDF editing |
 
-They work with `bun run start` and with the server [as a program](#without-our-container). The container does not pass them on yet, so it has none of the three.
+It works with `bun run start` and with the server [as a program](#without-our-container). The container does not pass it on yet, so it has no PDF editing.
 
 ### Without our container
 

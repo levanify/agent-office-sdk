@@ -1,6 +1,6 @@
 # What the first version includes
 
-**Decided on 23 December 2026: version 1 is Sheets, Documents and Decks.** Boards, Contact tables and PDF editing come along as previews. Exporting a sheet, document or deck to PDF is part of version 1 and is not a preview. [release-1.md](release-1.md) says what the first beta has, and [status.md](status.md) says how far each part is proven.
+**Decided on 23 December 2026: version 1 is Sheets, Documents and Decks.** PDF editing comes along as a preview. Exporting a sheet, document or deck to PDF is part of version 1 and is not a preview. [release-1.md](release-1.md) says what the first beta has, and [status.md](status.md) says how far each part is proven.
 
 This page is the plan behind it. It was proposed on 18 December 2026, after studying the open source code of Univer and BetterOffice and Univer's public feature lists. The tables were brought up to date on 23 December 2026. "Edit" means that the edit is built and tested here, and not that Office has confirmed it. Sites come later.
 
@@ -96,8 +96,6 @@ Preview means you can use it now, but it may change without our compatibility pr
 
 | Preview | Package |
 | --- | --- |
-| Boards | `@office/board` |
-| Contact tables | `@office/table` |
 | PDF editing | `@office/pdf` |
 
 One typed list says which kinds are previews: `previewKinds` in `packages/core/src/define/preview.ts`. The workspace, the server, the descriptions of the packages and the tests read it. To take a kind out of preview, take it off that list.

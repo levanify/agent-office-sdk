@@ -21,15 +21,6 @@ const reviews: ReadonlyMap<string, Review> = new Map<string, Review>([
         title: 'A08 restores bytes and history on each document batch refusal [cap:SDK-LOCAL-BATCH]',
       },
       {
-        file: 'packages/checks/src/contracts/atomic-batches.test.ts',
-        title:
-          'A08 restores bytes and history on every Board batch refusal including the frame provider [cap:SDK-LOCAL-BATCH]',
-      },
-      {
-        file: 'packages/checks/src/contracts/atomic-batches.test.ts',
-        title: 'A08 restores bytes and history on each Records batch refusal [cap:SDK-LOCAL-BATCH]',
-      },
-      {
         file: 'packages/pdf/src/file/atomic-edits.test.ts',
         title:
           'A08 offers one revision-bound batch for all registered PDF edits to editors only [cap:CMD-PDF-SET-BOOKMARKS] [cap:CMD-PDF-SET-LINK-TARGET]',

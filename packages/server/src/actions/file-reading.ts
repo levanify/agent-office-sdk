@@ -4,11 +4,6 @@ import {
   refuse,
   type CellFind,
   type FilterView,
-  type RecordOrder,
-  type BoardAt,
-  type RecordGrid,
-  type RecordFilter,
-  type RecordGroup,
   type DuplicateKeys,
   type SplitFields,
   type Refusal,
@@ -28,7 +23,6 @@ import { snapshot } from '../store/snapshot.ts'
 import { sourceFor } from '../artifacts/source-files.ts'
 import { zonedNow } from '../artifacts/save.ts'
 import type { Marks } from '../store/look.ts'
-import { boardProjection, visibleCells } from '../artifacts/board-binding.ts'
 import { comparedFiles } from './compared-documents.ts'
 import { authorOf } from './edit.ts'
 import type { Answer, Call } from './handler.ts'
@@ -65,11 +59,6 @@ export interface Input extends Paged {
     | 'approval'
   readonly place?: string | undefined
   readonly places?: readonly string[] | undefined
-  readonly recordGroup?: RecordGroup | undefined
-  readonly recordFilter?: RecordFilter | undefined
-  readonly boardAt?: BoardAt | undefined
-  readonly recordGrid?: RecordGrid | undefined
-  readonly recordOrder?: RecordOrder | undefined
   readonly filterView?: FilterView | undefined
   readonly duplicates?: DuplicateKeys | undefined
   readonly split?: SplitFields | undefined
@@ -309,10 +298,6 @@ async function reading(work: Work, about: About, input: Input, what: ReadKind): 
       split: input.split,
       duplicates: input.duplicates,
       filterView: input.filterView,
-      recordOrder: input.recordOrder,
-      recordGrid: input.recordGrid,
-      recordFilter: input.recordFilter,
-      recordGroup: input.recordGroup,
     }
   if (isNow && (await isLight(work, about)) && (await lostIn(work, about)).length === 0) {
     const opened = work.file(input.id, branch)
@@ -364,9 +349,7 @@ export async function readingOf(
   input: Input,
   what: ReadKind,
 ): Promise<Found | Refusal> {
-  const view = input.boardAt === undefined ? undefined : boardProjection(work, input.boardAt, input)
-  if (view !== undefined && isRefusal(view)) return view
-  const found = await reading(work, about, view === undefined ? input : { ...input, ...view }, what)
+  const found = await reading(work, about, input, what)
   if (isRefusal(found)) return found
   const {
       part: { marks: _, sources: steps, comments, ...part },
@@ -380,7 +363,7 @@ export async function readingOf(
     revision,
     marks,
     body: {
-      ...(view === undefined || input.recordGrid === undefined ? part : visibleCells(part, input.recordGrid.columns)),
+      ...part,
       ...(comments === undefined ? {} : { comments: await named(work, comments) }),
       ...(traced !== undefined
         ? { sources: traced }

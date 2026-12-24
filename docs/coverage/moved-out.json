@@ -1,0 +1,849 @@
+{
+  "decided": "2026-12-24",
+  "why": "Boards and tables became two projects of their own. Their features, commands and evidence stay in the history of this repository.",
+  "products": [
+    {
+      "to": "agent-whiteboard-sdk",
+      "starts": [
+        "BO-",
+        "CMD-BOARD-",
+        "WORK-B"
+      ]
+    },
+    {
+      "to": "agent-tables-sdk",
+      "starts": [
+        "RT-",
+        "CMD-RECORDS-",
+        "WORK-A"
+      ]
+    }
+  ],
+  "gone": [
+    "packages/board/",
+    "packages/table/",
+    "app/src/server/frames-inputs.test.ts",
+    "app/src/server/provider-settings.test.ts",
+    "packages/checks/run/board-scroll.mjs",
+    "packages/checks/src/beside-chat/board-align.test.ts",
+    "packages/checks/src/beside-chat/board-brainstorm.test.ts",
+    "packages/checks/src/beside-chat/board-breakout.test.ts",
+    "packages/checks/src/beside-chat/board-calendar.test.ts",
+    "packages/checks/src/beside-chat/board-capture.test.ts",
+    "packages/checks/src/beside-chat/board-chat.test.ts",
+    "packages/checks/src/beside-chat/board-connectors.test.ts",
+    "packages/checks/src/beside-chat/board-containers.test.ts",
+    "packages/checks/src/beside-chat/board-diagrams.test.ts",
+    "packages/checks/src/beside-chat/board-frames.test.ts",
+    "packages/checks/src/beside-chat/board-import-pages.test.ts",
+    "packages/checks/src/beside-chat/board-lanes.test.ts",
+    "packages/checks/src/beside-chat/board-layers.test.ts",
+    "packages/checks/src/beside-chat/board-locks.test.ts",
+    "packages/checks/src/beside-chat/board-media.test.ts",
+    "packages/checks/src/beside-chat/board-mind-map.test.ts",
+    "packages/checks/src/beside-chat/board-mount.test.ts",
+    "packages/checks/src/beside-chat/board-notes.test.ts",
+    "packages/checks/src/beside-chat/board-powerpoint.test.ts",
+    "packages/checks/src/beside-chat/board-records.test.ts",
+    "packages/checks/src/beside-chat/board-scroll.test.ts",
+    "packages/checks/src/beside-chat/board-styled-drag.test.ts",
+    "packages/checks/src/beside-chat/board-templates.test.ts",
+    "packages/checks/src/beside-chat/board-travel.ts",
+    "packages/checks/src/beside-chat/board-typography.test.ts",
+    "packages/checks/src/beside-chat/contact-editing.test.ts",
+    "packages/checks/src/beside-chat/contact-mount.test.ts",
+    "packages/checks/src/beside-chat/contact-opening.test.ts",
+    "packages/checks/src/beside-chat/frame-selection.test.ts",
+    "packages/checks/src/beside-chat/record-barcode.test.ts",
+    "packages/checks/src/beside-chat/record-coedit.test.ts",
+    "packages/checks/src/beside-chat/record-colors.test.ts",
+    "packages/checks/src/beside-chat/record-dashboard.test.ts",
+    "packages/checks/src/beside-chat/record-detail.test.ts",
+    "packages/checks/src/beside-chat/record-filter.test.ts",
+    "packages/checks/src/beside-chat/record-gantt.test.ts",
+    "packages/checks/src/beside-chat/record-grid.test.ts",
+    "packages/checks/src/beside-chat/record-groups.test.ts",
+    "packages/checks/src/beside-chat/record-kanban.test.ts",
+    "packages/checks/src/beside-chat/record-outline.test.ts",
+    "packages/checks/src/beside-chat/record-planning.test.ts",
+    "packages/checks/src/beside-chat/record-schedule.test.ts",
+    "packages/checks/src/beside-chat/scalar-editing.test.ts",
+    "packages/checks/src/contracts/atomic-examples.ts",
+    "packages/checks/src/contracts/other-targets.test.ts",
+    "packages/checks/src/engines/board-record-edits.test.ts",
+    "packages/checks/src/served/board-align.test.ts",
+    "packages/checks/src/served/board-calendar.test.ts",
+    "packages/checks/src/served/board-clip.test.ts",
+    "packages/checks/src/served/board-connectors.test.ts",
+    "packages/checks/src/served/board-containers.test.ts",
+    "packages/checks/src/served/board-diagrams.test.ts",
+    "packages/checks/src/served/board-discovery.test.ts",
+    "packages/checks/src/served/board-divider.test.ts",
+    "packages/checks/src/served/board-frames.test.ts",
+    "packages/checks/src/served/board-lane-files.test.ts",
+    "packages/checks/src/served/board-layer-files.test.ts",
+    "packages/checks/src/served/board-layers.test.ts",
+    "packages/checks/src/served/board-layout-files.test.ts",
+    "packages/checks/src/served/board-media-limits.test.ts",
+    "packages/checks/src/served/board-media.test.ts",
+    "packages/checks/src/served/board-mind-map.test.ts",
+    "packages/checks/src/served/board-notes.test.ts",
+    "packages/checks/src/served/board-portable.test.ts",
+    "packages/checks/src/served/board-powerpoint.test.ts",
+    "packages/checks/src/served/board-record-links.test.ts",
+    "packages/checks/src/served/board-region.test.ts",
+    "packages/checks/src/served/board-route-files.test.ts",
+    "packages/checks/src/served/contact-export.test.ts",
+    "packages/checks/src/served/contact-tables.test.ts",
+    "packages/checks/src/served/frame-history.test.ts",
+    "packages/checks/src/served/record-barcode.test.ts",
+    "packages/checks/src/served/record-colors.test.ts",
+    "packages/checks/src/served/record-dashboard.test.ts",
+    "packages/checks/src/served/record-detail.test.ts",
+    "packages/checks/src/served/record-filter.test.ts",
+    "packages/checks/src/served/record-gantt.test.ts",
+    "packages/checks/src/served/record-grid.test.ts",
+    "packages/checks/src/served/record-groups.test.ts",
+    "packages/checks/src/served/record-kanban-size.test.ts",
+    "packages/checks/src/served/record-kanban.test.ts",
+    "packages/checks/src/served/record-outline.test.ts",
+    "packages/checks/src/served/record-plan-import.test.ts",
+    "packages/checks/src/served/record-planning.test.ts",
+    "packages/checks/src/served/record-schedule.test.ts",
+    "packages/checks/src/served/scalar-tables.test.ts",
+    "packages/checks/src/server/board-access.test.ts",
+    "packages/checks/src/server/board-align.test.ts",
+    "packages/checks/src/server/board-binding-guard.test.ts",
+    "packages/checks/src/server/board-brainstorm-guard.test.ts",
+    "packages/checks/src/server/board-brainstorm-resume.test.ts",
+    "packages/checks/src/server/board-brainstorm.test.ts",
+    "packages/checks/src/server/board-breakout-access.test.ts",
+    "packages/checks/src/server/board-breakout-guard.test.ts",
+    "packages/checks/src/server/board-breakout-selection.test.ts",
+    "packages/checks/src/server/board-breakout.test.ts",
+    "packages/checks/src/server/board-calendar-guard.test.ts",
+    "packages/checks/src/server/board-calendar.test.ts",
+    "packages/checks/src/server/board-clients.test.ts",
+    "packages/checks/src/server/board-connectors.test.ts",
+    "packages/checks/src/server/board-containers.test.ts",
+    "packages/checks/src/server/board-copy.test.ts",
+    "packages/checks/src/server/board-diagrams.test.ts",
+    "packages/checks/src/server/board-frames.test.ts",
+    "packages/checks/src/server/board-geometry.test.ts",
+    "packages/checks/src/server/board-import-pages-guard.test.ts",
+    "packages/checks/src/server/board-import-pages-identity.test.ts",
+    "packages/checks/src/server/board-import-pages.test.ts",
+    "packages/checks/src/server/board-lanes.test.ts",
+    "packages/checks/src/server/board-layers.test.ts",
+    "packages/checks/src/server/board-layout-host.ts",
+    "packages/checks/src/server/board-locks.test.ts",
+    "packages/checks/src/server/board-media.test.ts",
+    "packages/checks/src/server/board-mind-map.test.ts",
+    "packages/checks/src/server/board-notes.test.ts",
+    "packages/checks/src/server/board-powerpoint.test.ts",
+    "packages/checks/src/server/board-record-duration.test.ts",
+    "packages/checks/src/server/board-records.test.ts",
+    "packages/checks/src/server/board-start.test.ts",
+    "packages/checks/src/server/board-template-discovery.test.ts",
+    "packages/checks/src/server/board-templates.test.ts",
+    "packages/checks/src/server/board-typography.test.ts",
+    "packages/checks/src/server/contact-attachment.test.ts",
+    "packages/checks/src/server/contact-clients.test.ts",
+    "packages/checks/src/server/contact-ownership.test.ts",
+    "packages/checks/src/server/contact-review.test.ts",
+    "packages/checks/src/server/contact-tables.test.ts",
+    "packages/checks/src/server/record-barcode.test.ts",
+    "packages/checks/src/server/record-coedit.test.ts",
+    "packages/checks/src/server/record-colors.test.ts",
+    "packages/checks/src/server/record-dashboard.test.ts",
+    "packages/checks/src/server/record-detail.test.ts",
+    "packages/checks/src/server/record-filter.test.ts",
+    "packages/checks/src/server/record-gantt.test.ts",
+    "packages/checks/src/server/record-grid.test.ts",
+    "packages/checks/src/server/record-groups.test.ts",
+    "packages/checks/src/server/record-kanban.test.ts",
+    "packages/checks/src/server/record-outline.test.ts",
+    "packages/checks/src/server/record-planning.test.ts",
+    "packages/checks/src/server/record-schedule.test.ts",
+    "packages/checks/src/server/scalar-clients.test.ts",
+    "packages/core/src/define/board-at.ts",
+    "packages/core/src/define/board-media.ts",
+    "packages/core/src/define/board-pages.ts",
+    "packages/core/src/define/board-room.ts",
+    "packages/core/src/define/board-session.ts",
+    "packages/core/src/define/record-dashboard.ts",
+    "packages/core/src/define/record-detail.ts",
+    "packages/core/src/define/record-grid.ts",
+    "packages/core/src/define/record-group.ts",
+    "packages/core/src/define/record-highlight.ts",
+    "packages/core/src/define/record-kanban.ts",
+    "packages/core/src/define/record-outline.ts",
+    "packages/core/src/define/record-projections.ts",
+    "packages/core/src/define/record-schedule.ts",
+    "packages/core/src/define/record-write.ts",
+    "packages/core/src/define/table-field.ts",
+    "packages/draw/src/editor/hooks/photo-pixels.ts",
+    "packages/react/src/review/board-brainstorm.tsx",
+    "packages/react/src/review/board-breakout.tsx",
+    "packages/react/src/review/board-cards.tsx",
+    "packages/react/src/review/board-download.tsx",
+    "packages/react/src/review/board-import-pages.tsx",
+    "packages/react/src/review/board-records.tsx",
+    "packages/react/src/review/board-schedules.tsx",
+    "packages/react/src/review/board-template.tsx",
+    "packages/server/src/actions/board-rooms.ts",
+    "packages/server/src/actions/board-sessions.ts",
+    "packages/server/src/actions/board-uploads.ts",
+    "packages/server/src/artifacts/board-binding.ts",
+    "packages/server/src/deploy/board-frames.ts",
+    "packages/server/src/deploy/board-import-pages.ts",
+    "packages/server/src/deploy/board-import-source.ts",
+    "packages/server/src/deploy/board-powerpoint.ts",
+    "packages/server/src/deploy/board-worker.test.ts",
+    "packages/server/src/deploy/contact-tables.ts",
+    "packages/server/src/deploy/contact-worker.test.ts",
+    "packages/server/src/deploy/outline-worker.test.ts",
+    "packages/server/src/deploy/scalar-worker.test.ts"
+  ],
+  "cases": [
+    {
+      "file": "packages/checks/factory/release/original-review.ts",
+      "title": "A08 restores bytes and history on each Records batch refusal [cap:SDK-LOCAL-BATCH]"
+    },
+    {
+      "file": "packages/checks/factory/release/original-review.ts",
+      "title": "A08 restores bytes and history on every Board batch refusal including the frame provider [cap:SDK-LOCAL-BATCH]"
+    },
+    {
+      "file": "packages/checks/src/beside-chat/chat-entry.test.ts",
+      "title": "U09 keeps the production chat entry and module preloads below 110000 bytes with optional file types [cap:WORK-K2] [cap:RT-01]"
+    },
+    {
+      "file": "packages/checks/src/beside-chat/preview-labels.test.ts",
+      "title": "U02 marks a preview kind on the card that a chat shows [cap:WORK-K2]"
+    },
+    {
+      "file": "packages/checks/src/contracts/atomic-batches.test.ts",
+      "title": "A08 restores bytes and history on each Records batch refusal [cap:SDK-LOCAL-BATCH]"
+    },
+    {
+      "file": "packages/checks/src/contracts/atomic-batches.test.ts",
+      "title": "A08 restores bytes and history on every Board batch refusal including the frame provider [cap:SDK-LOCAL-BATCH]"
+    },
+    {
+      "file": "packages/checks/src/engines/write-policy.test.ts",
+      "title": "U01 enforces host policy on adding a record [cap:CMD-RECORDS-ADD-RECORD]"
+    },
+    {
+      "file": "packages/checks/src/engines/write-policy.test.ts",
+      "title": "U01 enforces host policy on creating a frame [cap:CMD-BOARD-ADD-FRAME]"
+    },
+    {
+      "file": "packages/checks/src/engines/write-policy.test.ts",
+      "title": "U01 enforces host policy on creating a table [cap:CMD-RECORDS-CREATE-TABLE]"
+    },
+    {
+      "file": "packages/checks/src/engines/write-policy.test.ts",
+      "title": "U01 enforces host policy on grouping a frame [cap:CMD-BOARD-REPARENT-FRAME]"
+    },
+    {
+      "file": "packages/checks/src/engines/write-policy.test.ts",
+      "title": "U01 enforces host policy on locking a frame [cap:CMD-BOARD-LOCK-FRAME]"
+    },
+    {
+      "file": "packages/checks/src/engines/write-policy.test.ts",
+      "title": "U01 enforces host policy on moving a frame [cap:CMD-BOARD-MOVE-FRAME]"
+    },
+    {
+      "file": "packages/checks/src/engines/write-policy.test.ts",
+      "title": "U01 enforces host policy on removing a record [cap:CMD-RECORDS-DELETE-RECORD]"
+    },
+    {
+      "file": "packages/checks/src/engines/write-policy.test.ts",
+      "title": "U01 enforces host policy on renaming a frame [cap:CMD-BOARD-RENAME-FRAME]"
+    },
+    {
+      "file": "packages/checks/src/engines/write-policy.test.ts",
+      "title": "U01 enforces host policy on updating a field [cap:CMD-RECORDS-SET-FIELD]"
+    },
+    {
+      "file": "packages/checks/src/factory/action-contracts.test.ts",
+      "title": "C02 M04 retains original Office contracts separately from the additive Board revision"
+    },
+    {
+      "file": "packages/checks/src/factory/active-roadmap.test.ts",
+      "title": "M04 activates all 406 features and keeps prior evidence and new dependencies mandatory [cap:WORK-G1]"
+    },
+    {
+      "file": "packages/checks/src/factory/expanded-engines.test.ts",
+      "title": "M04 discovers all frame and record commands alongside the existing edit families"
+    },
+    {
+      "file": "packages/checks/src/factory/feature-catalogue.test.ts",
+      "title": "M04 maps all six roadmap product codes and related commands without mixing Office companions and slides"
+    },
+    {
+      "file": "packages/checks/src/factory/preview-labels.test.ts",
+      "title": "T20 starts the npm description of every package with Beta, and of the four preview packages with Preview [cap:WORK-H4]"
+    },
+    {
+      "file": "packages/checks/src/server/preview-kinds.test.ts",
+      "title": "T13 names only the preview kinds that this server has [cap:WORK-K2]"
+    },
+    {
+      "file": "packages/checks/src/server/public-declarations.test.ts",
+      "title": "V01 emits declarations for all twelve public SDK entries under strict types [cap:WORK-H4]"
+    }
+  ],
+  "failures": [
+    "docs/coverage/evidence/chat-edit-29a1bce5-frame-0.json",
+    "docs/coverage/evidence/chat-edit-29a1bce5-frame-2.json",
+    "docs/coverage/evidence/chat-edit-bcf718a7-board-chat.json",
+    "docs/coverage/evidence/chat-inspect-29a1bce5-frame-0.json",
+    "docs/coverage/evidence/chat-inspect-29a1bce5-frame-1.json",
+    "docs/coverage/evidence/work-g1-4c448b82-roadmap.json",
+    "docs/coverage/evidence/work-h4-89459176-providers.json",
+    "docs/coverage/evidence/work-h4-f60e55c7-public-declarations-red.json",
+    "docs/coverage/evidence/work-k2-21016cdd-chat-size.json",
+    "docs/coverage/evidence/work-k2-25e483a6-board-1-red.json",
+    "docs/coverage/evidence/work-k2-6081cae9-board-worker-red.json",
+    "docs/coverage/evidence/work-k2-675db61d-board-1-red.json",
+    "docs/coverage/evidence/work-k2-8350c4da-board-worker-red.json",
+    "docs/coverage/evidence/work-k2-f1b24490-board-editor-red.json",
+    "docs/coverage/evidence/work-k2-f8a13231-opening-red.json",
+    "docs/coverage/evidence/work-k3-f1b24490-board-editor-red.json",
+    "docs/coverage/evidence/work-r1-5d6a03d3-review-red.json"
+  ],
+  "shared": [
+    {
+      "path": "app/src/server/example-agent.ts",
+      "before": "747735f37baa3c5a39ce5540afd1280138e6c7172c7ccb5190a9abfed3436682",
+      "now": "1c48ab14e20fb63e974b300df9863669c05b3e6c01d4c746e9a417f004f19b7c"
+    },
+    {
+      "path": "app/src/server/pdf-provider.test.ts",
+      "before": "980eb1d0bf613b35b61f3d576d4edf96a3a33b258376f500155e661e4f1e53e3",
+      "now": "4b03cf364b2d96654579077705851f45c54c53bd3f0e7235ec8bb68551bd219b"
+    },
+    {
+      "path": "app/src/server/selection-chat.ts",
+      "before": "691379891d4ecb4b39ff70d0118ffc840296104bf3da70d187a00451f10c2a6d",
+      "now": "d8747f5125ab8b680fafc1d32ec7be0da6d020b65690893a475d32a56293fb34"
+    },
+    {
+      "path": "app/src/server/settings.ts",
+      "before": "365776144f289dbbe82a9afde203244d3bad4d470343348aae42af2f75b26355",
+      "now": "a34daeeb947ad31540ac1bebaf599583328d3e686c8905172a638ce7a7706f5f"
+    },
+    {
+      "path": "app/src/web/chat/agent-says.ts",
+      "before": "578ea4bb656a7f67d17e4c20b3858ad28a3bab6896c59bba1b66a7a9ec6bc660",
+      "now": "07e5733e3c8813047cefc04d6bc983117f55e7c60a0523866ab9e5824831273b"
+    },
+    {
+      "path": "app/src/web/chat/chat-page.tsx",
+      "before": "8765886d613119e3a3ebb0e2c1632668b1b1bd41cb1ee51649c901462e077e24",
+      "now": "3f2ec6baeddc27c7952437a853ee056f27aacf0f500a1a97b9ff82c4e8791476"
+    },
+    {
+      "path": "app/src/web/our-app.tsx",
+      "before": "4cedcd25c7b93f89d8bcb385d63d8bafe928e68801d8c1dea773de5edfd82b49",
+      "now": "08d684ea5b11133c2abfff5f96cd4b6dbb021de7b88289c95c968e2ceff114e4"
+    },
+    {
+      "path": "packages/checks/factory/expanded.ts",
+      "before": "93875a98257a28633e5edc25d6b3cd1725755b2d6ababcd5dcc18b37d95f4f20",
+      "now": "70b6900cbf6ea4dac037316b271d80330d8960271b2d2e1fceb7e4072eae0b76"
+    },
+    {
+      "path": "packages/checks/factory/expanded/action-contracts.ts",
+      "before": "eb4a2597f56bb9c2273e28d4cc9fc8dc2a2b99038c8f948d671a029fee780696",
+      "now": "a262d6d97b9bf53c1b5325c3cb01de1e8e37ab4f0309d672358c99d1950108a3"
+    },
+    {
+      "path": "packages/checks/factory/expanded/catalog-digests.data.ts",
+      "before": "bb816e45303f90796874dadfdfd1f90a71cef0b5ee81472b41d5c95c314dbb62",
+      "now": "2b8e9b304829342108e739291b80b2d98b92e01b8034eb31186029e42d35cf20"
+    },
+    {
+      "path": "packages/checks/factory/expanded/catalog.ts",
+      "before": "724f1b77d3b9d76b90089a3bbb5fce4660a243c8a9e45d0d1e3666d373402da0",
+      "now": "65e0327ab26cb03a82ce07792dc0409183740d8e965d74b588202b5c3241f35a"
+    },
+    {
+      "path": "packages/checks/factory/expanded/commands.ts",
+      "before": "9c13c6e09ec9c182269d1618b55a7da19a76b5630ebf5b430b40b7ada0b5b2be",
+      "now": "e4be8bd2b917abc6ca4ecfea41081583aec3a56ea65c8e8a3d0a990c3b72555d"
+    },
+    {
+      "path": "packages/checks/factory/expanded/proof.ts",
+      "before": "71e45727dc394076993f568f18b747418a43ce50223ccccbda6748764d4e261c",
+      "now": "cd65ea3950d2b07f36b82e1ec5808fac0a27528c6a464230118eb57cac8bce45"
+    },
+    {
+      "path": "packages/checks/factory/expanded/v1.ts",
+      "before": "fc86e41fa7a272ab6374274fe333a3745761482225a34bba2c828408aca1fbb2",
+      "now": "3b8acef385266713f06373a614ea0a6ee05389502914a5da0695a2d2358c6303"
+    },
+    {
+      "path": "packages/checks/factory/expanded/verify.ts",
+      "before": "2d6d0d5d9e927381686ed70efd92e37660678278fbb4ed48bad128d2c57997de",
+      "now": "ed5f231ed5bb01a6caaaa02be8d0742b2730869af3d0fc7578c993778a0d9170"
+    },
+    {
+      "path": "packages/checks/factory/fix-exemptions.ts",
+      "before": "a6611d6c592c2b2078bb9c594d4bb5b39c1d7755f6d506ad8c6d3c7c1d9c79ea",
+      "now": "646ce1769ce8438c071558a2e99febb10cfaa3330a86d13f0983511cb4c94a06"
+    },
+    {
+      "path": "packages/checks/factory/release/original-review.ts",
+      "before": "c7bd6447ef2f30584b3b81794720cfd139caf9e27bf77359aa520b2d92fb6729",
+      "now": "3ef5ba4c5d1dcbaaf28ccf418b22b31c6841184d9d04ac3097ee67d970442b9b"
+    },
+    {
+      "path": "packages/checks/factory/release/target-examples.data.ts",
+      "before": "ff31e8fd7dfad1e808849f95850ab8ccf943bef6005077bcf16a06c56145e516",
+      "now": "ba09e6d88e246504d3691de8b9d9c72c74f0cbda6210e0a43c9bd9f2f9b299e4"
+    },
+    {
+      "path": "packages/checks/factory/reports/feature-catalogue.ts",
+      "before": "c6404e677b0de6779ea6ff69ad505cf25f62f2b21c50a04dafe145d106162e3f",
+      "now": "9b4e6254504f1d957b6036e0b13aa1e933f42d262e6443d8699b9e39e73647a0"
+    },
+    {
+      "path": "packages/checks/factory/runtime/inventory.ts",
+      "before": "5991a0c801c1612debac36def589bff46170931ca788bb7478af4faaec4be9d2",
+      "now": "b11105771c270af574762eafadfbc125b783ebd8c82ca58396a4369887a89a21"
+    },
+    {
+      "path": "packages/checks/factory/runtime/seconds.json",
+      "before": "dda0bfc97d8f09bbfc2e27f0457a3b577af5e1984d13d8bfc368e8c318a6655b",
+      "now": "e7953045b4fc1bdb4765bebf6b3e6eb408367c0c9b0e4305c28390465181e352"
+    },
+    {
+      "path": "packages/checks/lint/known-gaps.mjs",
+      "before": "cf18330b31d1c90837b88a09ea7819f363afb4c366595ae4edb3cb69264d429e",
+      "now": "289ed2a8bcb718a9f6904b661399fd1fc468c34851d32c2e7ab917a594ef096d"
+    },
+    {
+      "path": "packages/checks/lint/places.mjs",
+      "before": "02d9e720b01a422e9a9efbc676ae4de706515ced2cfed431dda3470cb6d89548",
+      "now": "67a79ef1d68582f96a13bf46597a5e19c067d96c1ec777ea1904b4f4e276d616"
+    },
+    {
+      "path": "packages/checks/package.json",
+      "before": "bf01b1ad5e8f02d971f0d128b6f15d8c76afa85aa40a842b53395639c177e9f6",
+      "now": "1216c8dc154237c535d0826b10dba8cd2612469aaca56f1cfcbe442ac16ae729"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/built-pages.ts",
+      "before": "c6e0009436fdb38eb683e7c47557936e4dede573d01fa2394de7dcfbaaad7056",
+      "now": "2f55ae8b2345aeeecbb33be059a12579631581e9b63b0293fa60c399e0539908"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/chat-entry.test.ts",
+      "before": "e25bd7baa17b8103b0de79ed10581690172088861175c151a5863385e0957dd3",
+      "now": "b074fba622b5c68aa57909bd8e7f55d36ee5c0696eb87af884badfa9c1fd89fc"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/guide-sign-in.test.ts",
+      "before": "3f9e8e31cc98bd2b4211713e48708c571bef3419d1f1c2fb02adcd04cd06a84a",
+      "now": "13c07a14cbfec475b1390ef6587565003acdc3c42a1ebf4c8f219403ab4ddf7a"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/movie-of-a-deck.ts",
+      "before": "91bb61077bf3c9b0ad81fafa039413319cdf5be48f9197001c63a4ce57dce402",
+      "now": "cf0031954c38996477f9c6ee1250eaf6996b73d25abef0c61c0a72af26ec092d"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/preview-labels.test.ts",
+      "before": "55418f676f427d7785de28073178acf5605cb44b78775593b1fdc1af3b99d19c",
+      "now": "dbc4268c334d607d2230b6396f4ea144868a325b7bf84c39b8fd524ce51efbb6"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/recovery-guest.ts",
+      "before": "009dbf7b35cef6b2270b8c9ba69b7de224d6efdf943da42f5c86ac4887a03d6b",
+      "now": "8a548ebca8e81e5bc4ec9bdc2a87e4a48fc1cec9d90a7217c7d04ec183d27d30"
+    },
+    {
+      "path": "packages/checks/src/contracts/atomic-batches.test.ts",
+      "before": "120eff319c0725118b47b4e2d8e74b192c93ce63c299f11328557d670486ce30",
+      "now": "afe8f4a46b089ec9951d655f49b3bdd04991be67daee13593ff94e0c2d9dbe98"
+    },
+    {
+      "path": "packages/checks/src/engines/write-policy.test.ts",
+      "before": "3963a65fad80187718112a413eecaeb8be69523ac440dd9c3440511550b30e1a",
+      "now": "b2766abbce4ebfdad6182cc8c96be0be676ad940d4ad49a38525090677dc83f4"
+    },
+    {
+      "path": "packages/checks/src/factory/action-contracts.test.ts",
+      "before": "de5509aa036f1975fcf10384aaa6d8f5763ed36f178a1913bfde5bcafb33c32b",
+      "now": "8d6b6038672cf4472de5c06bca0b8a577e5c1acd4290554673fd00bf12739cbd"
+    },
+    {
+      "path": "packages/checks/src/factory/active-roadmap.test.ts",
+      "before": "3495adfbb3978a2bbf830aa73b227c22a5b1e45b83f2bae698cbee055ddd35d4",
+      "now": "c768e12a8796cbef303ed30a419484894693f48a9d98dd691dbca8528d103694"
+    },
+    {
+      "path": "packages/checks/src/factory/corrected-failures.test.ts",
+      "before": "33d8d7a2ffa6eaf2423e5b38b6e596b0ceb44ccec4fd1d123637c93250a929f2",
+      "now": "e667dba6f0aa570041599b871e2b9653bb4b7b380d89790410a32e58060a395e"
+    },
+    {
+      "path": "packages/checks/src/factory/expanded-engines.test.ts",
+      "before": "e853c28e2363e96e6dcafe5df052f82f3ed2d6468ef41a4a8f1eb614d620f04b",
+      "now": "da92518f9cfa2f95a02bbbd264387e55d6ddd377560e0ce559203c813715377b"
+    },
+    {
+      "path": "packages/checks/src/factory/expanded-scope.test.ts",
+      "before": "9dc86647a501f5cd526af2e033643d230ae4a0fa2c1666e4758ca2ec1af1b245",
+      "now": "6453a7ea96cfbddcc6326e7fafc894a582a61204ba061da426ee5cd74fd787a2"
+    },
+    {
+      "path": "packages/checks/src/factory/feature-catalogue.test.ts",
+      "before": "158254b0006f87848c4dc56027ca9622ad646568c6dfd85348ea141bbdac1ca4",
+      "now": "d8c1f8d223947ef90509da9fe101d8ad6f0f8a2fd90ad8e284935ad1a222e230"
+    },
+    {
+      "path": "packages/checks/src/factory/first-release.test.ts",
+      "before": "b4f5cf1623c26182baefd5fbbee5aed4c3210963fac896b0d585e73b0a6166dd",
+      "now": "b3f04bc5e80aa614159dbe1dad30c56baa0789089b68a707fba5c7537518a73e"
+    },
+    {
+      "path": "packages/checks/src/factory/missing-rows.test.ts",
+      "before": "7ab178e175f9fca054ed3bc442491d32c19b08baf5a02b1df1fcc34546f9f407",
+      "now": "dca60ad7ebeb29a023b99232d0c7c6cc894b19f51f45761c1d1fbd4ec670b788"
+    },
+    {
+      "path": "packages/checks/src/factory/preview-labels.test.ts",
+      "before": "bbf09f51fc9129ca0a54dff71c934ec98b3589d28e7fd9f5e2abcf895b4aa0e6",
+      "now": "724cfcc3b3a33f1635b17a844ee221a23c440d6d8db3905e7fc80f2f111741fa"
+    },
+    {
+      "path": "packages/checks/src/factory/runtime-ci.test.ts",
+      "before": "7c56e4c66e8e9423bddfdf887db2fcd282f2299065c90c9b31ebe5bdd11f692d",
+      "now": "f0fac250342b9b292cdcedd1b1a0dfb73eb41852b8c3ac1495dd08c1b62134b1"
+    },
+    {
+      "path": "packages/checks/src/factory/v1-scope.test.ts",
+      "before": "84af393ea0bfb1e36f03aa8286aa5764452233442162dc982b4c05758fc2e066",
+      "now": "b4349882d7fd6032d4cc82151511eae220555e359c7c78fc1832ecc17331b863"
+    },
+    {
+      "path": "packages/checks/src/server/bun-archives.test.ts",
+      "before": "3a77b9d089e137e0344840119a79db335c216e5305cb797f6ca3bd23f8537ce9",
+      "now": "5cf2d2258db9a8415cb6c75c8c93d1e907b86044831cb6423d4f2ad596bb9490"
+    },
+    {
+      "path": "packages/checks/src/server/guide-archives.test.ts",
+      "before": "2af43bd473b5d9422ff8a1bd0f59189abb1abdd4ac06834138247f24f79a7749",
+      "now": "fbbd0a2d1360be09a79926583b3dd947b193735725a3cea2ac41c3865e236742"
+    },
+    {
+      "path": "packages/checks/src/server/image-archives.test.ts",
+      "before": "6c8a32130c76883990f925672ab6621ceb670e7bf697e58cb5c78d367d214a78",
+      "now": "1564179799c4eab38307f37d483c839e684791be075fb405e64e75e0a06b9320"
+    },
+    {
+      "path": "packages/checks/src/server/preview-kinds.test.ts",
+      "before": "6e0c3b11e7b2fdf318b90c11cffc58a491302a9e678dc5cfdc3b404a9fc439eb",
+      "now": "fb919384475b0159bf369db102f606bf71a7885a33df079e882c599f5a685cf0"
+    },
+    {
+      "path": "packages/checks/src/server/provider-options.test.ts",
+      "before": "2ac58daf9603905b3d212bd3f77d2e227596e97eb4c5c330268d4f362897e656",
+      "now": "78e70008171d40a8f928d1f28b152e3827880974847011226daab1f1425ded97"
+    },
+    {
+      "path": "packages/checks/src/server/public-declarations.test.ts",
+      "before": "e0052908026bdf134264aa5a20ea642a1b15b20f9c31883687b259218b541f6b",
+      "now": "b6d0ac3b6db91c6a8d75f3d599e0eaf46358f04643b8b087c8a70e7fb72513dc"
+    },
+    {
+      "path": "packages/core/src/actions/create.ts",
+      "before": "6d4912b4555ac57502e74cc4cfdd1fb77911ae8a6c5c97f00a44ca3924b55e3c",
+      "now": "ee902208bfa7425da32fe6b13b639b07f52562938f09d3574aceccefb532e307"
+    },
+    {
+      "path": "packages/core/src/actions/download.ts",
+      "before": "c8da12e870cd3b2be24dba0cbff3a76a77b669ab0191e55a79e39082fcbac8b4",
+      "now": "a93f71a09afcc748225289b3c99e8e85c5a4a184ddd98332c08ee2edc7daa61e"
+    },
+    {
+      "path": "packages/core/src/actions/edit.ts",
+      "before": "3003666987ac918a8b25e148fc19b650b90aa8a49b2d356ca24d8e45d0b35bcc",
+      "now": "57139dd84fc708ecacf24c981e7f8db803b1bdb616539cae808201ee680ab0ca"
+    },
+    {
+      "path": "packages/core/src/actions/fetch.ts",
+      "before": "1901d77e44519dc8169b835057d1cc879104b3f212834f98de43ee9b4de9a1f8",
+      "now": "a2022c207fb54fdb0b7054c2eac36ae57ba54c0ab152a6be9ed69b90994075b4"
+    },
+    {
+      "path": "packages/core/src/actions/session.ts",
+      "before": "39bac05da449eee68053fa8e0cbb7da8cd39bfc631b421ae8a49dd4419371ca4",
+      "now": "15faf1d95ac7030cb345374acfd4c9f0d863d71d93a043c6d3a3cbdd8b738e4f"
+    },
+    {
+      "path": "packages/core/src/define/fetch-reply.ts",
+      "before": "b0e380e99fcef124dc8654c56e23e49173697c0771e84eda732db3e008276b22",
+      "now": "df857e1df7cae9d41c11b20cf18fda57f0344b1d345184237e16607439c4c2b9"
+    },
+    {
+      "path": "packages/core/src/define/fields.ts",
+      "before": "63770fcd0efb4f734d3768812f95614f1de02e101b646551b2fb0787013ddf91",
+      "now": "87bca090476b8969818e5fb5b0c2b6ec8e3da06442ab79b590433cc989e9bea3"
+    },
+    {
+      "path": "packages/core/src/define/file-formats.ts",
+      "before": "06b8613d5f774ea8f88c5fcd63be7548ae822d809059097e2095fabdbe32a210",
+      "now": "8b11310e2bf5108b6f1a4b9831cce7943be5046d707547fee749875ab3094cb7"
+    },
+    {
+      "path": "packages/core/src/define/preview.ts",
+      "before": "2aecd79260e92697b9ec63ac1e354abae73bf12715bd31be9337dc80f5a9f4c8",
+      "now": "b76399053ef483281b32b57a2f1516de40215761f8458d4a86a02fd5fabac0fc"
+    },
+    {
+      "path": "packages/core/src/public.ts",
+      "before": "1e065382e686cb61bfad66597c30be8afbe26d2b353ed51ba004034ea1485c40",
+      "now": "b011ded750509e3d305f869cc54e972225f4ef2c89d66ae6e9faa16acfcd3bc9"
+    },
+    {
+      "path": "packages/draw/src/editor/public.ts",
+      "before": "59c50703deb412c48f941af8d99fafa1eed631fd0e2aa31e04b19c3d0d72a018",
+      "now": "cea3a2e56866dbb13ed5e7c94e7a684d4beaffbc55ab14f3dfc89d5b08c929e7"
+    },
+    {
+      "path": "packages/react/package.json",
+      "before": "4f3100aaf180e7ddebf07ed8bab69c52fbaeb5ed0ce8d6a8dde48080f58f0ca8",
+      "now": "d23ef30987cd2ff589ce3de6548ef2d5d21255b6fd5b9ad4b00049164a719a01"
+    },
+    {
+      "path": "packages/react/src/connection/library.ts",
+      "before": "84725c99b02b17a36abf9c3ccbd77fb0022fad05a4beff122d3d03598f98c477",
+      "now": "3259daa8355eb93d9ba5b6adfadb485e7b023eea5ed342eb9173dee4685639f3"
+    },
+    {
+      "path": "packages/react/src/connection/open-files.ts",
+      "before": "966682b66f0204ae9ba2485a2bbc331bd4f9eeb14fb6a15a33ce8d0ab10c084c",
+      "now": "55b056542c6609b08faf13a9add0991ec320ab7073dbfd637902b8d52afbc7c5"
+    },
+    {
+      "path": "packages/react/src/controls/kind-icon.tsx",
+      "before": "6c3a0e960bb1d83e02b7e5720061cb12b51b254ccf469eb65a6d5a55ffd79ac9",
+      "now": "44638fcac0a3fde9fd43611acd81e6731b19317820027f9bfc5d372c302c27b3"
+    },
+    {
+      "path": "packages/react/src/controls/kind-names.ts",
+      "before": "7360eb93d3a178836457a5798bd608d0fd49fc35a9d67d711e48433c09c12efb",
+      "now": "98e9644a53aedfad7cbdd454bf622c961fb2de7339ea1b330346abbce3b7fa80"
+    },
+    {
+      "path": "packages/react/src/controls/preview.tsx",
+      "before": "ebe4058c73fa2263cfab9223f223318007338c05229c44884c79044cfb91e323",
+      "now": "cb4eaa792ce2e0ed42319b1aaee1b2bd9ed230bde8fb2c956c137db0e5bf0c04"
+    },
+    {
+      "path": "packages/react/src/files/new-menu.tsx",
+      "before": "7ab57e001532af5ebbf7bbcac044d46076e7d3be39fe0362b662bd860ff48bf6",
+      "now": "40dce10bc71dea13a6fa9797d34a49caef28375bfb35de86f00cd33e15612f70"
+    },
+    {
+      "path": "packages/react/src/look.css",
+      "before": "43e1e3e2679e11f332d3958be5415488f44290b87fdb588b6a1432fe033f4dfd",
+      "now": "036ea4b0c1865b5e0ff6d5275637262654257f17661bea3493c3ec16916d2071"
+    },
+    {
+      "path": "packages/react/src/review/artifact-downloads.tsx",
+      "before": "ac7a05dc278472cd0a121482e0c0d5acb0bf06a9a03fa62a81e9b4afeef75de2",
+      "now": "96c6ac16c0b79e8c0573320064ff191b2601bfa9fd98b9d85c72fb1afdf58d00"
+    },
+    {
+      "path": "packages/react/src/workspace/entry.tsx",
+      "before": "0b6e7bbf0ff95abd6a086be476a384eba138d605c927185924e62e87bd3bfdb0",
+      "now": "86dbb9b069645ad45660a35fe088043d0f67d431821cedfdb8e901fea1b9798e"
+    },
+    {
+      "path": "packages/react/src/workspace/extension-openers.ts",
+      "before": "ad7bbfcd20100f24a20b8efd7d9f1df9d3a4386e5663c2ee958e3d8089c7f557",
+      "now": "ba10b60b8b8b430831811314107b31ae0a2149cef81d8e2557024d199fbc1d1f"
+    },
+    {
+      "path": "packages/react/src/workspace/file-screen.tsx",
+      "before": "1bd0af0947b3ebe33f803376c9c0a49fef7d21cae0823d6eb268020298b50fb5",
+      "now": "c27134836927b7bacd2bc137d1c7875a3e072878f414775a401dc659c8ff8ff3"
+    },
+    {
+      "path": "packages/react/src/workspace/office-workspace.tsx",
+      "before": "1cdbaa7942075917fea9daece9a9dfb6116bc0370eb58deccc3023bcecf817d9",
+      "now": "3b90100b48598bdfc1de05ed23bbe490541c3f94b27c47c6967cdcc57ffcaa7f"
+    },
+    {
+      "path": "packages/react/src/workspace/openers.ts",
+      "before": "dee8e26978d9a4c0e77827fecdac5bdf9f08cb41c84af54b8248877c8dc4e173",
+      "now": "18ecf8c1d786a96d35ce357270432733c7292091d7e485fcaa10c179c6f93591"
+    },
+    {
+      "path": "packages/server/package.json",
+      "before": "ec4d0a8e8b982f35bc9bf21e5921c3794400ae2007970d46a171e376702ab7c1",
+      "now": "3fa5af0ef0842aab096f17267490fa5abad1ea3da46d3f9fc89b279b7e0eda4e"
+    },
+    {
+      "path": "packages/server/src/actions/create.ts",
+      "before": "a9abe37f1b488dc4150ec51a162d37711266f16eedf734503914ad7b2f637c19",
+      "now": "aa8fb5a9edd23e1ce4b204aa0b2ebd75e1d403152bca0ffa2126eee06eead0e0"
+    },
+    {
+      "path": "packages/server/src/actions/download.ts",
+      "before": "9a4bd193db30b6c1c60d67901ed2cdf47e11d24fbbf1844b66adcfa884f56194",
+      "now": "14e0d7b7e5d2dae13a004eb3c6b2244dcc5052ef65672f89cecaf203959a0fe0"
+    },
+    {
+      "path": "packages/server/src/actions/edit.ts",
+      "before": "056c200aa3a20819190b8f06343bd68888e2a04203e7bbd95888a4d2e849097e",
+      "now": "1e30f4a55a0ee6d072d74dc84cf4fa3b21cfe7a26b8a6999f4be0b18c9ed6f15"
+    },
+    {
+      "path": "packages/server/src/actions/fetch.ts",
+      "before": "4b2e19ebe7314ab24a972e01accddd9891b4144c7d8a39618ba8ff8ce5c7d5a5",
+      "now": "d74d5c73a041c2718da0b2f4ffe033ad021d7d7e6109b990e3ca5c3fdd599882"
+    },
+    {
+      "path": "packages/server/src/actions/file-reading.ts",
+      "before": "2edd702c437c6f06727e9efcb819cd3b5da940955730cf932d07892ea16f5218",
+      "now": "d2a44bb7d97edf10cc0cea78752f1cc711739727f9fdbb055976cb1b07908e11"
+    },
+    {
+      "path": "packages/server/src/actions/handlers.ts",
+      "before": "ca3a4b19fa5c0bb8a84689934217eda53813f82e3c1007ddf67a91b26dc78298",
+      "now": "dba592fc7c9c174506ee8dc4af3ced8f8ac9b1fbd88e64fc0d08bcb8ec365129"
+    },
+    {
+      "path": "packages/server/src/actions/session.ts",
+      "before": "33d898c198e6453e289459458815c140e83256449bf98404f38df4d82c72d0fb",
+      "now": "ec6b1b7935474c2fb651e3d02f5e2169de4c68ed9649110f620250d80be32e18"
+    },
+    {
+      "path": "packages/server/src/artifacts/file-tasks.ts",
+      "before": "25d7a857ce0faa90a92f3058692ba4d57f66595512dcfec518333317cd7793ae",
+      "now": "d9b828d9bc00ca00bc9f08c40d3babbcafeac8eece91f663591d95bfa0ba99db"
+    },
+    {
+      "path": "packages/server/src/artifacts/open-file.ts",
+      "before": "956aca6d8436b9999a90330d431cad86524ff03d3a167f499c9e3f61073c6804",
+      "now": "149a894d177114e6a6c9b7bac7d59fc0000744b1882dbb5155e2db905660ad5b"
+    },
+    {
+      "path": "packages/server/src/artifacts/save.ts",
+      "before": "61750f4a332251d55deca2ff15f8fb8459423fa204820bc609e88213e26d5c75",
+      "now": "265c5708e7a96bccc184f0e320fa1bccf905f875edeabe7f51b769708c9e2c20"
+    },
+    {
+      "path": "packages/server/src/artifacts/served-type.ts",
+      "before": "eaa08dddf83640694f277c2e43ed4d610772a8852c2963049e9dffe82e76323c",
+      "now": "39c6ab28ee1e6958ebfff73f6dd8837abea6357d27a3261c18b7b073ad16e4ab"
+    },
+    {
+      "path": "packages/server/src/artifacts/workbench.ts",
+      "before": "085298aab225fdf4e1a9dfa35a5585592fd2f6ac7ebf9a1dab1a2631a4b044e5",
+      "now": "c59f6a4b780d48fe4580c13684cca97421cae53b6ccfacdf53c61f50256af717"
+    },
+    {
+      "path": "packages/server/src/contract/announced.json",
+      "before": "258d5486b82a1c30608f217d37259281708d4527b50fd0f2529c761a9fecb24b",
+      "now": "2e27195962764f0cb3355d70844c4c34bce0040d716349b30a1b4fdd144e4e84"
+    },
+    {
+      "path": "packages/server/src/contract/published.ts",
+      "before": "03d678797b2779a0f21f9f95c3a06f35bdf51872b524991af2a85e3553b0dccd",
+      "now": "0893621f481433ae94ec0f6315acf233fd6c857047221d3a5626cec78cc1af89"
+    },
+    {
+      "path": "packages/server/src/deploy/create-server.ts",
+      "before": "30213c88ce9f72f9029db9f914b067114af3d9cadd88e9a01daba47a29e6559c",
+      "now": "cd31244ef27a3320461332b8fff21c69582205ab08d2fcbc8610011697b80557"
+    },
+    {
+      "path": "packages/server/src/deploy/file-worker.ts",
+      "before": "084ebbda7965262f98b765d97c4ab00a22c4f485fa3422cf32b988cd51fc0dfc",
+      "now": "094554e8273b57befafd5302e3b7513d7837592821844082035c8a67bab0dc38"
+    },
+    {
+      "path": "packages/server/src/deploy/start-locally.ts",
+      "before": "e1858143f8885d431db38c80cc6dcdcbe95d284b7f263554d40704b95cf03336",
+      "now": "8d6b1127a368fb1fe4e10f020c670693b9846d48025ff3c510f7f7cc1968b849"
+    },
+    {
+      "path": "packages/server/src/deploy/start-server.ts",
+      "before": "729256f5039f2189bf7c1e2de41e6bb2833dc24a338f9756e8342dd289c9321e",
+      "now": "7158e59f4d23c31c9a26ceb54b9f439122b9173b339ea6a98ba47f7db418a21f"
+    },
+    {
+      "path": "packages/server/src/deploy/work-for.ts",
+      "before": "dbf52e71ddb62dc63e4c0752ff535b9b58f554cf17cd0b03edb90de545b450e6",
+      "now": "150fbf0042e2c2ea8f007654e650d48e5dfc3f5968f63dcf1533fb89581f5390"
+    },
+    {
+      "path": "packages/server/src/deploy/worker-channel.ts",
+      "before": "72946e171467dc244169135ae8ff7de0873499cf207edd16ed41c961ea719e23",
+      "now": "2e66ea6b015007eeeae4b9fa03ddf39663e8a54dfaea3c1bc58b3f002aadb9a0"
+    },
+    {
+      "path": "packages/server/src/deploy/worker-pool.ts",
+      "before": "4fdaa131bfe735c7d6d3fbe6b4b69a14a7ba832fddc59e7e6b8cf11f0b21acf7",
+      "now": "0c283ad5edc2d76aec5afff5f7b1d8bdd9c2a7eb74b1fec46457b5aca2dc156f"
+    },
+    {
+      "path": "packages/server/src/deploy/worker-process.ts",
+      "before": "f931d3bf98b1627045cd1ee5c95c3f3b44ea9ab13263c4970498c9d186894fc4",
+      "now": "0dbd88195ae32f925efeb97c2dcba0e21abde79122344baff7cc9c296dc65f37"
+    },
+    {
+      "path": "packages/server/src/mcp/tool-list.ts",
+      "before": "fc5602db8ae02f6b12e5eda862a8e3fec91d81f9b8b584377bd70d5865883e7d",
+      "now": "d8331b97e9fb0ab6f156bcba7ba5b67b7e05c7e4b73df14b69fedbd0e40ea4ca"
+    },
+    {
+      "path": "packages/server/src/public.ts",
+      "before": "c1649d58e8f13a8c88cfecdbb51983cede87e26592e63286f0af4153fd7bf3a1",
+      "now": "4134a6fd4c12f0502fad8b2576fbfef58ef48dc1964fee154486bd031491b376"
+    },
+    {
+      "path": "packaging/about.ts",
+      "before": "35e36fb3520d830a62251e9a17291dad63ce4c679620a547918b8f2c22f626fd",
+      "now": "f9e377d819e9f293f7644cc09e5eb5076276f39240201aa5da3225b0dcd83eca"
+    },
+    {
+      "path": "packaging/container/Dockerfile.tools",
+      "before": "670a9ba2d759dd8f39eddc11c544d0b187dccd5a406a508a4453312fe725ec92",
+      "now": "cc4494e0f9fdd8c3883f79063d9ae37b3ba5292a97a7dd83ab722c3a22c737ee"
+    },
+    {
+      "path": "packaging/container/compose.yaml",
+      "before": "bbf4ae857f45ef027a928a8df3d2e598f5cbd12c47c97201c14e15a34465138e",
+      "now": "a9f241071c1791ae152989432a8d8a1eb02186789439545a8eea4c189b616b5b"
+    },
+    {
+      "path": "packaging/going-back.mjs",
+      "before": "cae9548aeba4e1ccb15c46801dfc0560d1bb19fa4c7750c4dda504986e4ddadb",
+      "now": "ff3bfdc07f3ff74b06e0696c5a2f53ec9e11a5862be96c8769c776906dc97086"
+    },
+    {
+      "path": "packaging/image-tag.mjs",
+      "before": "82ec6206e93cc8d20863395b63729c774435142ee624947ad96de86cc9c70528",
+      "now": "f4e362407803eceab719f7492b8ae68f8e4a2c5e1e3d4085a7de9a0fa139696d"
+    },
+    {
+      "path": "packaging/rehearse.mjs",
+      "before": "7f0ce31493be0d94092af1d4b942158ff2aae375f2cb4a48a8238af01b5cdc3a",
+      "now": "3ea5b6949318bf8c7b8c9208c0239554235ff1afa3e9c5ff16b37dc4d5267256"
+    },
+    {
+      "path": "plugin/skills/office/SKILL.md",
+      "before": "37064e90ccc948e7bcc6e6c73d0950f42d6c072611d1b73aaf7143b943fd077e",
+      "now": "02dcec9f0c2ae67ff4cad87d449e1f4bb0e2283e9e34dec5970c744932120ec3"
+    }
+  ]
+}

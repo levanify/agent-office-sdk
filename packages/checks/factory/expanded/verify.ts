@@ -15,6 +15,7 @@ import { editCase, formulaDrift } from './commands.ts'
 import { corrections, readCorrections } from './corrected.ts'
 import { exemptions, movedAway, readExempt, type Exempt } from './exempt.ts'
 import { fixturesOf } from './fixtures.ts'
+import { asMeasured, beforeMove, isCaseGone, isGone, isOut, movedOutAt, type MovedOut } from './moved-out.ts'
 import { ownership } from './owners.ts'
 import {
   bindingErrors,
@@ -57,9 +58,14 @@ export const baselineAt = async (repository: string): Promise<ReadonlyMap<string
   new Map(Object.entries(hashes.parse(JSON.parse(await original(repository, 'source-baseline.json')))))
 export async function snapshot(repository: string) {
   const { moved } = readExempt(await original(repository, 'exempt-from-proof.json'))
-  return filesAgainst(repository, await baselineAt(repository), moved)
+  return filesAgainst(repository, await baselineAt(repository), moved, await movedOutAt(repository))
 }
-export async function filesAgainst(repository: string, before: ReadonlyMap<string, string>, moved: Exempt['moved']) {
+export async function filesAgainst(
+  repository: string,
+  baseline: ReadonlyMap<string, string>,
+  moved: Exempt['moved'],
+  out?: MovedOut,
+) {
   const paths = globSync(
     [
       '{packages,app,plugin,packaging}/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs,css,html,sql,json,xml}',
@@ -67,6 +73,9 @@ export async function filesAgainst(repository: string, before: ReadonlyMap<strin
     ],
     { cwd: repository, exclude },
   )
+  const left = paths.filter((path) => out !== undefined && isGone(out, path))
+  if (left.length > 0) throw new Error(left.join(', ') + ' moved out and may not come back under the same name')
+  const before = new Map([...baseline].filter(([path]) => out === undefined || !isGone(out, path)))
   const files = new Map<string, string>()
   for (const path of new Set([...before.keys(), ...paths])) {
     if (!product.test(path) && !reviewSource(path) && !path.startsWith('packages/checks/src/')) continue
@@ -82,7 +91,8 @@ export async function filesAgainst(repository: string, before: ReadonlyMap<strin
 }
 export async function verifyAt(repository: string, ran?: readonly Ran[]) {
   const read = (file: string): Promise<string> => readFile(join(repository, 'docs', file), 'utf8')
-  const [specs, titles, snapshotNow, raw, legacy, gaps] = await Promise.all([
+  const [out, specs, titles, snapshotNow, raw, legacy, gaps] = await Promise.all([
+    movedOutAt(repository),
     scopeAt(repository),
     titlesIn(repository),
     snapshot(repository),
@@ -139,11 +149,16 @@ export async function verifyAt(repository: string, ran?: readonly Ran[]) {
     ...linesIn(legacy).map(({ id }) => id),
     ...[...gaps.matchAll(/^\| (K\d{2}) \|/gm)].map(([, id = '']) => id),
   ])
-  const retained = history.parse(JSON.parse(await original(repository, 'case-history.json')))
+  const retained = history
+    .parse(JSON.parse(await original(repository, 'case-history.json')))
+    .filter(({ id, file, title }) => !isOut(out, id) && !isCaseGone(out, file, title))
+  const before = beforeMove(out)
   const failures = corrections(readCorrections(await original(repository, 'corrected-failures.json')), {
-    kept: retainedFailures.parse(JSON.parse(await original(repository, 'first-failures.json'))),
+    kept: retainedFailures
+      .parse(JSON.parse(await original(repository, 'first-failures.json')))
+      .filter(({ id, path }) => !isOut(out, id) && !out.failures.includes(path)),
     claims,
-    files,
+    files: new Map([...files].map(([path, now]) => [path, before(path, now)])),
   })
   const errors = [
     ...result.errors,
@@ -162,11 +177,15 @@ export async function verifyAt(repository: string, ran?: readonly Ran[]) {
   for (const one of ran ?? [])
     if (!/^[A-Z]\d{2} /.test(one.title)) errors.push(one.file + ' missing capability on ' + one.title)
   const native = z.record(z.string(), z.array(z.string().regex(/^[a-f0-9]{64}$/)).nonempty())
-  const comparisons = native.parse(JSON.parse(await original(repository, 'native-history.json')))
+  const comparisons = Object.fromEntries(
+    Object.entries(native.parse(JSON.parse(await original(repository, 'native-history.json')))).filter(
+      ([id]) => !isOut(out, id),
+    ),
+  )
   for (const id of Object.keys(comparisons))
     if (!claims.some((claim) => claim.id === id)) errors.push(id + ' lost native evidence')
   for (const claim of claims) errors.push(...bindingErrors(claim, changed, retained, spared))
-  await verifyProofs(repository, claims, comparisons)
+  await verifyProofs(repository, asMeasured(out, claims), comparisons)
   const byId = new Map(claims.map((one) => [one.id, one])),
     decided = await firstReleaseAt(repository)
   const ledger = specs.map((spec) => {
@@ -207,6 +226,7 @@ export async function verifyAt(repository: string, ran?: readonly Ran[]) {
     ledger: checked,
     v1,
     withoutRow: unregistered.missing,
+    movedOut: { products: out.products, measuredBefore: out.shared.map(({ path }) => path) },
     exempt: { firstFailure: [...spared.firstFailure], paths: [...spared.paths] },
     replaced: failures.replaced,
     firstRelease: {

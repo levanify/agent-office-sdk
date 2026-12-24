@@ -4,7 +4,7 @@ import { original, specification } from '../../factory/expanded/catalog.ts'
 import { commands, drift } from '../../factory/expanded/commands.ts'
 import { ourRepository } from './small-repository.ts'
 
-it('C02 M04 retains original Office contracts separately from the additive Board revision', async () => {
+it('C02 M04 retains original Office contracts separately from later revisions', async () => {
   const old = z
     .array(specification)
     .parse(JSON.parse(await original(ourRepository, 'specifications.json')))
@@ -117,8 +117,20 @@ it('C02 M04 retains original Office contracts separately from the additive Board
       words.filter((row) => row.id === id),
     )
   }
-  const session = released(documents, 'ACTION-SESSION')
+  const left = z
+      .array(z.looseObject({ id: z.string() }))
+      .parse(JSON.parse(await original(ourRepository, 'moved-out-action-revisions.json'))),
+    leftWords = await original(ourRepository, 'moved-out-wording-revisions.json')
+  const withoutBoards = (rows: Parameters<typeof evolve>[0], id: string) =>
+    evolve(
+      rows,
+      left.filter((row) => row.id === id),
+      [],
+      id === 'ACTION-SESSION' ? leftWords : [],
+    )
+  const session = withoutBoards(released(documents, 'ACTION-SESSION'), 'ACTION-SESSION')
   expect(session[0]?.purpose).toContain('spreadsheet, document or slide selection')
+  expect(session[0]?.purpose).not.toContain('board')
   expect(
     drift(
       actual.filter((row) => row.id === 'ACTION-SESSION'),
@@ -209,7 +221,7 @@ it('C02 M04 retains original Office contracts separately from the additive Board
     'Get a link to the Office file, a PDF, a picture, a CSV, a TSV, an ODS, XLS or XLSB copy of a spreadsheet, or a DOC, ODT, RTF or HTML copy of a document',
   )
   expect(copies[0]?.outputs).toEqual(extended?.outputs)
-  expect(released(copies, 'ACTION-DOWNLOAD')).toEqual([current])
+  expect(withoutBoards(released(copies, 'ACTION-DOWNLOAD'), 'ACTION-DOWNLOAD')).toEqual([current])
 })
 
 import { evolve } from '../../factory/expanded/action-contracts.ts'

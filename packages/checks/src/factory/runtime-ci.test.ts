@@ -53,20 +53,7 @@ it('M04 resolves the CI test selection with the isolated runner and includes the
   })
   expect(listed.code).toBe(0)
   expect(listed.out).toContain('packages/checks/src/server/packing-a-copy.test.ts')
-  for (const module of [
-    'core',
-    'ooxml',
-    'draw',
-    'sheet',
-    'deck',
-    'doc',
-    'server',
-    'react',
-    'board',
-    'table',
-    'office-addins',
-    'pdf',
-  ])
+  for (const module of ['core', 'ooxml', 'draw', 'sheet', 'deck', 'doc', 'server', 'react', 'office-addins', 'pdf'])
     expect(listed.out).toContain('packages/' + module + '/src/')
   expect(listed.out).toContain('app/src/')
 })

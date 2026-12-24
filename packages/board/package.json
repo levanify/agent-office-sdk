@@ -1,9 +1,0 @@
-{
-  "name": "@office/board",
-  "version": "0.1.0",
-  "private": true,
-  "type": "module",
-  "sideEffects": ["**/*.css"],
-  "exports": { ".": "./src/public.ts", "./editor": "./src/editor/public.ts", "./editor.css": "./src/editor/editor.css" },
-  "dependencies": { "@office/core": "workspace:*", "@office/draw": "workspace:*", "@office/ooxml": "workspace:*", "react": "19.3.1", "zod": "4.6.7" }
-}

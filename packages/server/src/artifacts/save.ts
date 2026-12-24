@@ -29,7 +29,6 @@ import type { BoundEditor } from './bound-editor.ts'
 import { keepLinks } from './links.ts'
 import { keepSearch } from './entries.ts'
 import { replaceBates } from './pdf-bates.ts'
-import { validateRecordLinks } from './board-binding.ts'
 import { keepSources } from './source-files.ts'
 import { packedWays } from './trails.ts'
 import { made, calculated, wentBack } from './prepare-change.ts'
@@ -291,10 +290,6 @@ export async function save(work: Work, opened: Opened, plan: Plan): Promise<Chan
   if (draft === undefined && row.type === 'pdf' && recorded.edits.some((item) => item.edit === 'bates')) {
     if (held.file.pdfBates === undefined) return refuse('unsupported', 'This PDF provider cannot reserve Bates labels')
     const issue = await replaceBates(work, row.id, held.file.pdfBates())
-    if (issue !== undefined) return issue
-  }
-  if (row.type === 'board') {
-    const issue = validateRecordLinks(work, opened, recorded)
     if (issue !== undefined) return issue
   }
   const no = await keepSources(work, held.key, held.file.cites(), cited)

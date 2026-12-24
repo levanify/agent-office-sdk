@@ -1,4 +1,4 @@
-import { boardFrames, contactTables, joinedTypes, pdfPages, type ServerOptions } from '@office/server'
+import { joinedTypes, pdfPages, type ServerOptions } from '@office/server'
 import { expect, it } from 'vitest'
 import { z } from 'zod'
 import { Browser } from './browser.ts'
@@ -43,19 +43,18 @@ async function told(types: ServerOptions['types']) {
 const office = await joinedTypes(new URL('../../../draw/fonts/', import.meta.url))
 
 it('T13 T20 tells an agent over MCP and HTTP which installed kinds are a preview and what that means [cap:WORK-K2]', async () => {
-  const says = await told([...office, boardFrames(), contactTables(), pdfPages()])
+  const says = await told([...office, pdfPages()])
   for (const text of [says.create, says.instructions]) {
-    for (const kind of ['Boards are in preview', 'Contact tables are in preview', 'PDF editing is in preview'])
-      expect(text).toContain(kind)
+    expect(text).toContain('PDF editing is in preview')
     expect(text.split('Preview means')).toHaveLength(2)
     expect(text).toContain('may change without our compatibility promise')
     expect(text).toContain('Do not keep important files in it yet')
     expect(text).toContain('401 ordinary PDFs, 342 opened, and none of those could be displayed, searched or edited')
   }
-  for (const kind of ['board', 'records', 'pdf']) expect(says.edit).toContain('\n' + kind + ' (preview): ')
+  expect(says.edit).toContain('\npdf' + ' (preview): ')
   for (const kind of ['spreadsheet', 'deck', 'document']) expect(says.edit).toContain('\n' + kind + ': ')
   expect(says.download).not.toMatch(/preview/i)
-  expect(says.preview?.kinds.map((item) => item.kind)).toEqual(['board', 'records', 'pdf'])
+  expect(says.preview?.kinds.map((item) => item.kind)).toEqual(['pdf'])
   expect(says.preview?.means).toContain('compatibility promise')
   for (const { limits } of says.preview?.kinds ?? []) expect(limits).toMatch(/^Known limits: /)
 }, 120_000)
@@ -64,11 +63,4 @@ it('T13 C02 says nothing about a preview where only spreadsheets, decks and docu
   const says = await told(office)
   expect(JSON.stringify(says)).not.toMatch(/in preview|\(preview\)|Preview means/)
   expect(says.preview).toBeUndefined()
-}, 120_000)
-
-it('T13 names only the preview kinds that this server has [cap:WORK-K2]', async () => {
-  const says = await told([...office, pdfPages()])
-  expect(says.preview?.kinds.map((item) => item.kind)).toEqual(['pdf'])
-  expect(says.create).toContain('PDF editing is in preview')
-  expect(says.create).not.toMatch(/Boards are|Contact tables are/)
 }, 120_000)

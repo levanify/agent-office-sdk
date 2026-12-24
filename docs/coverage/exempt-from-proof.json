@@ -13,7 +13,9 @@
     "lost-link": "Names no feature. Changed because a formula without the workbook it reads now leaves as its last value. It runs in the main suites.",
     "lost-sheet": "Names no feature. Changed because a workbook that names a sheet whose part is missing is now refused, so that its cells are not lost without a word. It runs in the main suites.",
     "chart-helper": "A helper of the chart tests, changed so that it knows the data of the new chart kinds. No new test imports it directly.",
-    "layout-only": "Only its layout and the place of one type import changed. Its cases and what they expect are the same."
+    "layout-only": "Only its layout and the place of one type import changed. Its cases and what they expect are the same.",
+    "boards-left": "The run that failed first was a test of boards or tables, which moved to projects of their own. What stays only lost the branch for them.",
+    "boards-used-it": "Its feature moved out with boards and tables. Other parts still use it and the main suites guard it."
   },
   "firstFailure": [
     {
@@ -91,6 +93,10 @@
     {
       "id": "SL-58",
       "reason": "worked-before"
+    },
+    {
+      "id": "WORK-R1",
+      "reason": "boards-left"
     }
   ],
   "files": [
@@ -376,7 +382,7 @@
     },
     {
       "path": "packages/core/src/define/preview.ts",
-      "digest": "2aecd79260e92697b9ec63ac1e354abae73bf12715bd31be9337dc80f5a9f4c8",
+      "digest": "b76399053ef483281b32b57a2f1516de40215761f8458d4a86a02fd5fabac0fc",
       "reason": "product"
     },
     {
@@ -566,7 +572,7 @@
     },
     {
       "path": "packages/react/src/controls/preview.tsx",
-      "digest": "ebe4058c73fa2263cfab9223f223318007338c05229c44884c79044cfb91e323",
+      "digest": "cb4eaa792ce2e0ed42319b1aaee1b2bd9ed230bde8fb2c956c137db0e5bf0c04",
       "reason": "product"
     },
     {
@@ -841,8 +847,18 @@
     },
     {
       "path": "packaging/about.ts",
-      "digest": "35e36fb3520d830a62251e9a17291dad63ce4c679620a547918b8f2c22f626fd",
+      "digest": "f9e377d819e9f293f7644cc09e5eb5076276f39240201aa5da3225b0dcd83eca",
       "reason": "product"
+    },
+    {
+      "path": "packages/ooxml/src/xml/encoding.ts",
+      "digest": "8513d18505301497f52f3f8a640280a630e393cb8bfb7e953d509e566d7426fc",
+      "reason": "boards-used-it"
+    },
+    {
+      "path": "packages/server/src/pictures/painter.ts",
+      "digest": "5feead18c5083f70f3b30cc5e2020ce94833ab4bcde11294a23e20f796998b61",
+      "reason": "boards-used-it"
     }
   ],
   "moved": [

@@ -77,3 +77,25 @@ f4ed0b23f64a7532a41918b7eac07aaac20156377afb1ce15ec185a90be3925f  office-react-0
 0569587cf9aa313eecf31c97587746ce910a85c4a38da0c96a5237a63811419e  office-sheet-0.1.0.tgz
 bece3d3a7ada740b600056439a72c5033fe8d833a5d3cc63cb8fcccdf05b5c36  office-table-0.1.0.tgz
 ```
+
+## Trial of the third beta
+
+On 24 December 2026 a fresh agent received only the guide and the ten archives that are left without Board and Table. It followed the guide up to and including the production build, without a fault or a workaround. It installed 143 packages, and the type check found no errors in 913 files. In the browser the sheet opened with 120, 80 and 200. A change to 150 gave 230 and was still there after the page was loaded again. A second person of the example app got 404 for the file.
+
+It used the package cache of the Mac, and did not serve the production build. It did not try the container, `https`, PDF editing or the agent section. It found these places unclear: links to other pages of this repository are dead for somebody who has only the archives, the guide does not say that the page shows the list of files again after a reload, and it does not say how to try a second person.
+
+These values identify that trial. The first is of the guide with 0.1.0 in place of the version, as the test compares it.
+
+```text
+bdb987ceffd3c4783a0bf0139755137ff1ced3e0bea7a4135e248c3751f2d012  put-it-in-your-app.md
+dfb5d050b660d9584dd3c3b98cc4b6c61481d4bfd41e6a16d4187649820f1ce9  office-core-0.1.2.tgz
+7255095a97343f57c4fabc00fa38f3d85588e727b4454d9f14065b75df2d3cb8  office-deck-0.1.2.tgz
+52f67f7b29bb8809e83a7cd299249f5983368207f3f48cfacf4ee2126d0700f6  office-doc-0.1.2.tgz
+21da10ebd405225348d5572e8f4827d4e2d581d7d2a6237b58a89966de783458  office-draw-0.1.2.tgz
+8ec958384f16cfa6df8c288fe748be69358ac9ef073f600e5266b0e80611a5e8  office-office-addins-0.1.2.tgz
+b6ff5baf51b1f66ca5364c54a5f14dbeb9876613ba5e31860cc7783acddd02ac  office-ooxml-0.1.2.tgz
+eaf4af5bff56670243bca640621be215b64bb5547cd75f3f42959fd5ef787100  office-pdf-0.1.2.tgz
+0286ce4dbdc11569583849b86c15c7a9c2b0ebd46cfb548cde4ff3e54626c864  office-react-0.1.2.tgz
+d439fc6406f1df340b90572e48c790bc7b766ba676d2b82efcae599a6a97b366  office-server-0.1.2.tgz
+59c7d92e0f3420a2e8aec0fb05a15649b97ef7f01cfd110e2ad473b5a4290d91  office-sheet-0.1.2.tgz
+```

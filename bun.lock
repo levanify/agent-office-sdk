@@ -34,22 +34,10 @@
         "vite": "8.4.4",
       },
     },
-    "packages/board": {
-      "name": "@office/board",
-      "version": "0.1.0",
-      "dependencies": {
-        "@office/core": "workspace:*",
-        "@office/draw": "workspace:*",
-        "@office/ooxml": "workspace:*",
-        "react": "19.3.1",
-        "zod": "4.6.7",
-      },
-    },
     "packages/checks": {
       "name": "@office/checks",
       "version": "0.1.0",
       "dependencies": {
-        "@office/board": "workspace:*",
         "@office/core": "workspace:*",
         "@office/deck": "workspace:*",
         "@office/doc": "workspace:*",
@@ -59,7 +47,6 @@
         "@office/react": "workspace:*",
         "@office/server": "workspace:*",
         "@office/sheet": "workspace:*",
-        "@office/table": "workspace:*",
         "ajv": "8.20.0",
         "playwright-core": "1.66.1",
         "zod": "4.6.7",
@@ -147,14 +134,12 @@
       "name": "@office/react",
       "version": "0.1.0",
       "dependencies": {
-        "@office/board": "workspace:*",
         "@office/core": "workspace:*",
         "@office/deck": "workspace:*",
         "@office/doc": "workspace:*",
         "@office/draw": "workspace:*",
         "@office/pdf": "workspace:*",
         "@office/sheet": "workspace:*",
-        "@office/table": "workspace:*",
         "react": "19.3.1",
         "zod": "4.6.7",
       },
@@ -165,7 +150,6 @@
       "dependencies": {
         "@modelcontextprotocol/sdk": "1.32.3",
         "@napi-rs/canvas": "1.2.1",
-        "@office/board": "workspace:*",
         "@office/core": "workspace:*",
         "@office/deck": "workspace:*",
         "@office/doc": "workspace:*",
@@ -173,7 +157,6 @@
         "@office/ooxml": "workspace:*",
         "@office/pdf": "workspace:*",
         "@office/sheet": "workspace:*",
-        "@office/table": "workspace:*",
         "hono": "5.0.3",
         "jose": "6.3.1",
         "pdfkit": "0.21.0",
@@ -182,17 +165,6 @@
     },
     "packages/sheet": {
       "name": "@office/sheet",
-      "version": "0.1.0",
-      "dependencies": {
-        "@office/core": "workspace:*",
-        "@office/draw": "workspace:*",
-        "@office/ooxml": "workspace:*",
-        "react": "19.3.1",
-        "zod": "4.6.7",
-      },
-    },
-    "packages/table": {
-      "name": "@office/table",
       "version": "0.1.0",
       "dependencies": {
         "@office/core": "workspace:*",
@@ -284,8 +256,6 @@
 
     "@office/app": ["@office/app@workspace:app"],
 
-    "@office/board": ["@office/board@workspace:packages/board"],
-
     "@office/checks": ["@office/checks@workspace:packages/checks"],
 
     "@office/core": ["@office/core@workspace:packages/core"],
@@ -309,8 +279,6 @@
     "@office/server": ["@office/server@workspace:packages/server"],
 
     "@office/sheet": ["@office/sheet@workspace:packages/sheet"],
-
-    "@office/table": ["@office/table@workspace:packages/table"],
 
     "@oxc-project/types": ["@oxc-project/types@0.163.0", "", {}, "sha512-qhrnX/CaAe5hmDfzReWpZifJ7hJ7hfR4ChsDF355GjyoQAJjB2wXy5aFvJqpNCu1sEevUO45REl7JgtF1X+y8w=="],
 

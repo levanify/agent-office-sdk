@@ -42,7 +42,7 @@ People work in these files at the same time as you. Every change you make has yo
 
 ## Previews
 
-Boards, contact tables and PDF editing are previews. They can be used now, but they may change without the compatibility promise, and important files do not belong in them yet. Tell the person before you make one. The text of `create` lists the known limits of those that this server has. A PDF that you `download` from a spreadsheet, deck or document is not a preview.
+PDF editing is a preview. It can be used now, but it may change without the compatibility promise, and important files do not belong in it yet. Tell the person before you make one. The text of `create` lists its known limits if this server has it. A PDF that you `download` from a spreadsheet, deck or document is not a preview.
 
 ## Show it to the person
 

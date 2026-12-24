@@ -9,20 +9,7 @@ import { z } from 'zod'
 import { version } from './release-version.ts'
 
 const root = fileURLToPath(new URL('../../../../', import.meta.url))
-const names = [
-  'core',
-  'ooxml',
-  'draw',
-  'sheet',
-  'deck',
-  'doc',
-  'server',
-  'react',
-  'board',
-  'table',
-  'pdf',
-  'office-addins',
-]
+const names = ['core', 'ooxml', 'draw', 'sheet', 'deck', 'doc', 'server', 'react', 'pdf', 'office-addins']
 const run = promisify(execFile)
 
 async function workspace(folder: string): Promise<void> {
@@ -54,11 +41,11 @@ async function workspace(folder: string): Promise<void> {
       JSON.stringify({
         name: '@office/' + name,
         exports: { '.': './src/public.ts' },
-        dependencies: name === 'board' ? { ws: '1.0.0' } : {},
+        dependencies: name === 'pdf' ? { ws: '1.0.0' } : {},
       }),
     )
   }
-  const dependency = join(folder, 'packages/board/node_modules/ws')
+  const dependency = join(folder, 'packages/pdf/node_modules/ws')
   await mkdir(dependency, { recursive: true })
   await writeFile(join(dependency, 'package.json'), JSON.stringify({ name: 'ws', version: '1.0.0', license: 'MIT' }))
   await writeFile(join(dependency, 'LICENSE'), 'Fixture library notice')
@@ -85,7 +72,7 @@ it('V01 packs every public module with declarations and dependency notices witho
     ])
     expect(errors.split('\n').filter((line) => /^(Error|error):|ENOENT/.test(line))).toEqual([])
     expect(code).toBe(0)
-    expect(out.trim()).toBe('Packed 12 packages into packaging/dist/archives')
+    expect(out.trim()).toBe(`Packed ${names.length} packages into packaging/dist/archives`)
     for (const name of names) {
       const archive = join(folder, 'packaging/dist/archives/office-' + name + `-${version}.tgz`)
       const entry = async (file: string): Promise<string> =>

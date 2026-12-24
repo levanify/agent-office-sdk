@@ -2,13 +2,13 @@ import { expect, it } from 'vitest'
 import { v1At, v1Report } from '../../factory/expanded/v1.ts'
 import { ourRepository } from './small-repository.ts'
 
-it('M04 activates all 406 features and keeps prior evidence and new dependencies mandatory [cap:WORK-G1]', async () => {
+it('M04 activates all 292 features and keeps prior evidence and new dependencies mandatory [cap:WORK-G1]', async () => {
   const scope = await v1At(ourRepository)
   const active = Object.keys(scope.active)
-  expect(active).toHaveLength(406)
+  expect(active).toHaveLength(292)
   expect(scope.deferred).toEqual([])
   expect(scope.original).toHaveLength(241)
-  expect(active.filter((id) => scope.active[id]?.length === 0)).toHaveLength(196)
+  expect(active.filter((id) => scope.active[id]?.length === 0)).toHaveLength(189)
   expect(scope.active['PD-70']).toEqual([])
   expect(scope.active['SH-01']?.length).toBeGreaterThan(0)
   const rows = Object.entries(scope.active).map(([id, links]) => ({
@@ -30,7 +30,7 @@ it('M04 activates all 406 features and keeps prior evidence and new dependencies
   const report = v1Report(scope, scope.original, [...rows, leaf])
   expect(report.errors).toEqual([])
   expect(report.dependencies).toEqual(['SHARED'])
-  expect(report.blocked).toHaveLength(407)
+  expect(report.blocked).toHaveLength(293)
   const change = (id: string, patch: Partial<(typeof rows)[number]>) =>
     v1Report(
       scope,

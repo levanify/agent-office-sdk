@@ -12,7 +12,9 @@ Agent Office SDK is a TypeScript toolkit for adding spreadsheets, slide decks an
 
 Version 1 is **spreadsheets, documents and slide decks**. Exporting one of them to PDF is part of it and is not a preview.
 
-**Boards**, **Contact tables**, **PDF editing** and the **Excel and PowerPoint add-ins** are included as previews. Preview means you can use it now, but it may change without our compatibility promise. Do not keep important files in it yet. See the [known limits of each](docs/release-1.md#preview).
+**PDF editing** and the **Excel and PowerPoint add-ins** are included as previews. Preview means you can use it now, but it may change without our compatibility promise. Do not keep important files in it yet. See the [known limits of each](docs/release-1.md#preview).
+
+Boards and tables are not part of this project any more. They are two projects of their own: [Agent Whiteboard SDK](https://github.com/levanify/agent-whiteboard-sdk) and [Agent Tables SDK](https://github.com/levanify/agent-tables-sdk).
 
 ## Run the app locally
 

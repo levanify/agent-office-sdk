@@ -1,4 +1,3 @@
-import { basicFrameEngine, board, frameEngine, presentationFrameEngine } from '@office/board'
 import {
   isRefusal,
   LocalSession,
@@ -11,11 +10,9 @@ import {
 import { deck } from '@office/deck'
 import { doc } from '@office/doc'
 import { sheet } from '@office/sheet'
-import { records } from '@office/table'
 import { expect, it } from 'vitest'
 import { trialsOfSheets, trialsOfDecks, trialsOfDocuments, type Trial, type Trials } from './every-edit.ts'
 import { editCounts } from './edit-counts.data.ts'
-import { examples, frame, table } from './atomic-examples.ts'
 
 function value<T>(result: T | Refusal): T {
   if (isRefusal(result)) throw new Error(result.message)
@@ -109,12 +106,3 @@ it('A08 restores bytes and history on each presentation batch refusal [cap:SDK-L
 it('A08 restores bytes and history on each document batch refusal [cap:SDK-LOCAL-BATCH]', () => {
   expect(verify(doc, trialsOfDocuments(), rename)).toBe(editCounts.document)
 }, 120000)
-it('A08 restores bytes and history on every Board batch refusal including the frame provider [cap:SDK-LOCAL-BATCH]', () => {
-  expect(verify(board, examples(board), frame)).toBe(33)
-  expect(verify(basicFrameEngine, examples(basicFrameEngine), frame)).toBe(5)
-  expect(verify(frameEngine, examples(frameEngine), frame)).toBe(8)
-  expect(verify(presentationFrameEngine, examples(presentationFrameEngine), frame)).toBe(10)
-})
-it('A08 restores bytes and history on each Records batch refusal [cap:SDK-LOCAL-BATCH]', () => {
-  expect(verify(records, examples(records), table)).toBe(21)
-})

@@ -9,7 +9,7 @@ it('M04 includes the V1 split and original evidence links in the protected regis
 
 import { v1Report } from '../../factory/expanded/v1.ts'
 
-const scope = { original: ['N05', 'A01'], active: { 'SH-01': ['N05'], 'BO-01': ['A01'] }, deferred: ['SH-02'] }
+const scope = { original: ['N05', 'A01'], active: { 'SH-01': ['N05'], 'PD-01': ['A01'] }, deferred: ['SH-02'] }
 const sheet = {
   id: 'SH-01',
   family: 'Benchmark',
@@ -18,18 +18,18 @@ const sheet = {
   implementation: 'partial',
   tests: [{ title: 'N05 links a cell' }],
 }
-const board = { ...sheet, id: 'BO-01', family: 'Additional', tests: [{ title: 'A01 edits a frame' }] }
+const pdf = { ...sheet, id: 'PD-01', family: 'Additional', tests: [{ title: 'A01 edits a page' }] }
 const later = { ...sheet, id: 'SH-02', implementation: 'unassessed', tests: [] }
-const shared = { ...sheet, id: 'CMD-ONE', family: 'Command', parents: ['SH-01', 'BO-01'] }
+const shared = { ...sheet, id: 'CMD-ONE', family: 'Command', parents: ['SH-01', 'PD-01'] }
 const leaf = { ...shared, id: 'LEAF', parents: ['CMD-ONE'] }
-const rows = [sheet, board, later, shared, leaf]
+const rows = [sheet, pdf, later, shared, leaf]
 
 it('M04 counts shared descendants once and separates deferred release holds from active qualification', () => {
   const result = v1Report(scope, scope.original, rows)
   expect(result.errors).toEqual([])
-  expect(result.active).toEqual(['SH-01', 'BO-01'])
+  expect(result.active).toEqual(['SH-01', 'PD-01'])
   expect(result.dependencies).toEqual(['CMD-ONE', 'LEAF'])
-  expect(result.blocked).toEqual(['SH-01', 'BO-01', 'CMD-ONE', 'LEAF'])
+  expect(result.blocked).toEqual(['SH-01', 'PD-01', 'CMD-ONE', 'LEAF'])
   expect(result.deferred).toEqual(['SH-02'])
   const ready = v1Report(
     scope,

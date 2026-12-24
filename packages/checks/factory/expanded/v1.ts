@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { numbersOf } from '../release/standing.ts'
 import { original } from './catalog.ts'
+import { isOut, movedOutAt } from './moved-out.ts'
 
 const id = z.string().min(1)
 const baseline = z.strictObject({
@@ -74,7 +75,9 @@ export async function v1At(repository: string) {
     if (Object.hasOwn(active, key)) throw new Error('Duplicate roadmap ID ' + key)
     active[key] = []
   }
-  return { ...prior, active, deferred: [] }
+  const moved = await movedOutAt(repository),
+    stays = Object.entries(active).filter(([key]) => !isOut(moved, key))
+  return { ...prior, active: Object.fromEntries(stays), deferred: [] }
 }
 interface Row {
   readonly id: string

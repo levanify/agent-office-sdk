@@ -2,15 +2,7 @@ import type { Navigation, Viewport } from '@office/pdf'
 import type {
   DelimitedInput,
   DelimitedOutput,
-  BoardPlacement,
   CellFind,
-  RecordOrder,
-  RecordGrid,
-  RecordSchedule,
-  RecordBoard,
-  RecordDashboard,
-  RecordFilter,
-  RecordGroup,
   FilterView,
   DuplicateKeys,
   SplitFields,
@@ -24,10 +16,6 @@ import type {
   CellReply,
   PdfReply,
   PdfLayerReply,
-  FrameReply,
-  EdgeReply,
-  TableFieldReply,
-  RecordReply,
   ChangesAsked,
   Context,
   ArtifactKind,
@@ -53,10 +41,6 @@ export interface ReadAsk {
   readonly after: string | undefined
   readonly limit: number
   readonly role: Role
-  readonly recordGroup?: RecordGroup | undefined
-  readonly recordFilter?: RecordFilter | undefined
-  readonly recordGrid?: RecordGrid | undefined
-  readonly recordOrder?: RecordOrder | undefined
   readonly filterView?: FilterView | undefined
   readonly duplicates?: DuplicateKeys | undefined
   readonly split?: SplitFields | undefined
@@ -73,9 +57,6 @@ export interface Comment {
   readonly replyTo?: string
 }
 export interface ReadPart {
-  readonly recordSchedule?: RecordSchedule
-  readonly recordBoard?: RecordBoard
-  readonly recordDashboard?: RecordDashboard
   readonly notes?: readonly string[]
   readonly objects?: readonly {
     readonly place: string
@@ -84,10 +65,6 @@ export interface ReadPart {
     readonly text?: string
     readonly pdf?: PdfReply
     readonly pdfLayer?: PdfLayerReply
-    readonly frame?: FrameReply
-    readonly edge?: EdgeReply
-    readonly fields?: readonly TableFieldReply[]
-    readonly record?: RecordReply
     readonly cell?: CellReply
     readonly numberFormat?: string
   }[]
@@ -155,17 +132,6 @@ export interface OfficeSelection {
     ) => Promise<{ readonly bytes: Uint8Array; readonly notExact: readonly string[] } | Refusal>
   }
 }
-export interface BoardSource {
-  readonly kind: 'boardPages'
-  readonly title: string
-  readonly from: string
-  readonly pages: readonly BoardPlacement[]
-  readonly files: readonly { readonly id: string; readonly name: string; readonly bytes: Uint8Array }[]
-}
-export type ImportPages = (
-  source: BoardSource,
-  renderer: NonNullable<OfficeSelection['renderer']>,
-) => Promise<{ readonly snapshot: Uint8Array; readonly notes: readonly string[] } | Refusal>
 export type DocumentCopy = 'doc' | 'odt' | 'rtf' | 'html'
 export type WrittenFormat = 'office' | 'csv' | 'tsv' | 'ods' | 'xls' | 'xlsb' | DocumentCopy
 export interface Written {
@@ -217,7 +183,6 @@ export interface GuardedPart {
   readonly from: ArtifactId | undefined
 }
 export interface CopyOf {
-  readonly boardTemplate?: { readonly tags: readonly string[] } | undefined
   readonly role: Role
   readonly from: ArtifactId
   readonly cut?: PictureCutter
@@ -267,7 +232,6 @@ interface ArtifactProvider<Reader, Writer extends Reader> {
     format: DocumentCopy,
     how: { readonly copy: Copy; readonly cut?: PictureCutter; readonly title?: string },
   ) => Written | Refusal
-  readonly importPages?: ImportPages
   readonly comparing?: Comparing
   readonly exportSelection?: (reader: Reader, selection: OfficeSelection) => Promise<Written | Refusal>
   readonly formulas?: readonly FormulaListing[]

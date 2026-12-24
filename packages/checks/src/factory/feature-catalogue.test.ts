@@ -2,13 +2,11 @@ import { z } from 'zod'
 import { expect, it } from 'vitest'
 import { productOf, testState, pageData } from '../../factory/reports/feature-catalogue.ts'
 
-it('M04 maps all six roadmap product codes and related commands without mixing Office companions and slides', () => {
-  expect(['SH-01', 'DO-01', 'SL-01', 'BO-01', 'RT-01', 'PD-01'].map((id) => productOf(id, 'Benchmark'))).toEqual([
+it('M04 maps all four roadmap product codes and related commands without mixing Office companions and slides', () => {
+  expect(['SH-01', 'DO-01', 'SL-01', 'PD-01'].map((id) => productOf(id, 'Benchmark'))).toEqual([
     'Sheets',
     'Docs',
     'Decks',
-    'Boards',
-    'Tables',
     'PDF',
   ])
   expect(productOf('CMD-DECK-UPDATE-LINKS', 'Command')).toBe('Decks')

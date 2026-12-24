@@ -5,7 +5,7 @@ export const layers = [
   ['core'],
   ['ooxml'],
   ['draw'],
-  ['sheet', 'deck', 'doc', 'board', 'table', 'pdf'],
+  ['sheet', 'deck', 'doc', 'pdf'],
   ['server', 'react', 'office-addins'],
   ['app', 'plugin'],
 ]

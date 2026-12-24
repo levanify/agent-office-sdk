@@ -1,5 +1,4 @@
 import { filterCommand, filterScreen } from '../define/filter-session.ts'
-import { boardCommand, boardView } from '../define/board-session.ts'
 import { foldCommand, foldScreen } from '../define/fold-session.ts'
 import { z } from 'zod'
 import { forms, giving, taking, writes, word } from '../define/action.ts'
@@ -87,19 +86,19 @@ export const deckSession = Object.freeze({
 })
 export const session = writes({
   role: 'editor',
-  does: 'Control a shared deck presentation, navigate a PDF with pdf.navigate or fold headings in a private document.collapse session, share a live spreadsheet, document or slide selection or save private views with spreadsheet.filterView, prepare notes with board.brainstorm or join rooms with board.breakout',
+  does: 'Control a shared deck presentation, navigate a PDF with pdf.navigate or fold headings in a private document.collapse session, share a live spreadsheet, document or slide selection or save private views with spreadsheet.filterView',
   input: taking({
     id,
     changeId: callId,
     ...basis,
-    command: z.union([presentationCommand, pdfCommand, foldCommand, selectionCommand, boardCommand, filterCommand]),
+    command: z.union([presentationCommand, pdfCommand, foldCommand, selectionCommand, filterCommand]),
   }),
   reply: giving({
     id,
     ...presentation,
     ...answer,
     status: word(['active', 'waiting', 'closed', 'rejected', 'selecting', 'left']),
-    screen: z.union([presented, pdfScreen, foldScreen, boardView, filterScreen]).optional(),
+    screen: z.union([presented, pdfScreen, foldScreen, filterScreen]).optional(),
     ...selected,
   })
     .refine(fits, unfit)
@@ -134,11 +133,6 @@ const documentSession = Object.freeze({
     .refine(fits, unfit)
     .meta(forms('status', documentStates, sessionFields)),
 })
-const privateBoard = Object.freeze({
-  does: 'Prepare private notes with board.brainstorm and explicitly reveal them with edit and boardReveal or manage rooms with board.breakout',
-  input: taking({ id, changeId: callId, ...basis, command: boardCommand }),
-  reply: giving({ ...opened, status: privateStatus, screen: boardView, ...answer }).meta(privateForms),
-})
 const providers = [
   {
     name: 'deck',
@@ -165,7 +159,6 @@ const providers = [
     states: spreadsheetStates,
     also: selected,
   },
-  { name: 'board', offer: privateBoard, commands: [boardCommand], screen: boardView, states: privateStates, also: {} },
 ] as const
 export function sessionFor(installed: Pick<ReadonlySet<string>, 'has'>) {
   const available = providers.filter(({ name }) => installed.has(name))

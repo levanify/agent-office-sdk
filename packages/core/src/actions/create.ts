@@ -1,5 +1,4 @@
 import { delimitedInput } from '../define/delimited.ts'
-import { boardPages } from '../define/board-pages.ts'
 import { z } from 'zod'
 import { taking, writes } from '../define/action.ts'
 import { basis, callId, id, version } from '../define/fields.ts'
@@ -37,17 +36,6 @@ export const create = writes({
     asNew: z.boolean().optional().describe('Make a new file of the upload, wherever it came from'),
     changeId: callId,
     ...basis,
-    boardPages: boardPages
-      .optional()
-      .describe(
-        'board.importPages creates a Board from your completed PDF or PPTX uploads. Use from for the first file and supply ordered page placements.',
-      ),
-    boardTemplate: z
-      .strictObject({ tags: z.array(z.string().trim().min(1).max(64)).max(32) })
-      .optional()
-      .describe(
-        'For a Board copy only, publish a private read-only template. Use its file ID as from to make a fresh editable Board.',
-      ),
   }),
   reply: createReply,
 })

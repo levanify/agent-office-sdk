@@ -9,6 +9,6 @@ const consent=async(scope)=>{
   return crypto.subtle.importKey('raw',data,'AES-GCM',false,['encrypt','decrypt'])
 }
 export function OurApp({server}){
-  return <OfficeProvider server={server} recoverEdits={consent}><OfficeWorkspace boardFrames ownApp /></OfficeProvider>
+  return <OfficeProvider server={server} recoverEdits={consent}><OfficeWorkspace ownApp /></OfficeProvider>
 }
 `

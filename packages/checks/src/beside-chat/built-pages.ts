@@ -10,9 +10,7 @@ import { promisify } from 'node:util'
 
 export type Built = 'app' | 'chat' | 'chat-while-developing'
 const root = fileURLToPath(new URL('../../../../', import.meta.url)),
-  packages = ['core', 'ooxml', 'draw', 'sheet', 'deck', 'doc', 'board', 'table', 'pdf', 'react'].map(
-    (name) => `packages/${name}`,
-  )
+  packages = ['core', 'ooxml', 'draw', 'sheet', 'deck', 'doc', 'pdf', 'react'].map((name) => `packages/${name}`)
 const parts = [
     'bun.lock',
     'bunfig.toml',

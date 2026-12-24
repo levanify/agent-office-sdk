@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { z } from 'zod'
 import { original } from '../expanded/catalog.ts'
+import { isCaseGone, movedOutAt } from '../expanded/moved-out.ts'
 
 export type Inventory = Readonly<Record<string, readonly (readonly string[])[]>>
 const inventory = z.record(z.string(), z.array(z.array(z.string().min(1)).nonempty()).nonempty())
@@ -25,8 +26,14 @@ export function missingCases(expected: Inventory, actual: Inventory): readonly (
 }
 
 export async function baseline(repository: string, mode: 'release' | 'speed' = 'release'): Promise<Inventory> {
-  return inventory.parse(
-    JSON.parse(await original(repository, mode === 'speed' ? 'speed-inventory.json' : 'test-inventory.json')),
+  const verified = inventory.parse(
+      JSON.parse(await original(repository, mode === 'speed' ? 'speed-inventory.json' : 'test-inventory.json')),
+    ),
+    moved = await movedOutAt(repository)
+  return Object.fromEntries(
+    Object.entries(verified)
+      .map(([file, cases]) => [file, cases.filter((path) => !isCaseGone(moved, file, path.at(-1) ?? ''))] as const)
+      .filter(([, cases]) => cases.length > 0),
   )
 }
 

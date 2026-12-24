@@ -9,12 +9,10 @@ interface Item {
   readonly kind: string
   readonly writable: boolean
   readonly value: Value
-  readonly parent?: string
   readonly row?: number
   readonly column?: number
 }
 interface Content {
-  readonly objects?: unknown
   readonly outline?: readonly { readonly id?: string | undefined; readonly title: string }[] | undefined
   readonly type?: string | undefined
   readonly range?: string | undefined
@@ -36,38 +34,10 @@ const change = z.strictObject({
 const read = z.strictObject({ reply: z.string().min(1).max(4000) }),
   edit = read.extend({ changes: z.array(change).max(200) })
 const smaller = 'Select at most 200 cells or text items and 24,000 characters'
-const frameId = z.string().regex(/^b_[0-9A-Za-z]+$/)
-const selectedFrame = z.tuple([
-  z.object({
-    id: frameId,
-    place: frameId,
-    kind: z.literal('frame'),
-    text: z.string(),
-    frame: z.object({ locked: z.boolean(), hidden: z.boolean().optional(), parent: frameId.nullable() }),
-  }),
-])
-export function selectedItems(
-  { type, cells, range, text, next, outline, objects }: Content,
-  place?: string,
-): readonly Item[] {
+export function selectedItems({ type, cells, range, text, next, outline }: Content): readonly Item[] {
   if (next !== undefined) throw new ChatFailure(smaller)
   let items: readonly Item[]
-  if (type === 'board') {
-    const parsed = selectedFrame.safeParse(objects)
-    if (!parsed.success) throw new ChatFailure('Select one Board frame.')
-    const [item] = parsed.data
-    if (item.id !== place || item.place !== place || item.frame.hidden)
-      throw new ChatFailure('Select a visible Board frame.')
-    items = [
-      {
-        at: item.id,
-        kind: 'frame',
-        value: item.text,
-        writable: !item.frame.locked,
-        ...(item.frame.parent === null ? {} : { parent: item.frame.parent }),
-      },
-    ]
-  } else if (type === 'spreadsheet' && outline !== undefined) {
+  if (type === 'spreadsheet' && outline !== undefined) {
     const [chart] = outline
     if (
       outline.length !== 1 ||
@@ -119,10 +89,6 @@ export function selectedEdits(
     if (item === undefined || !item.writable || used.has(item.at))
       throw new ChatFailure('The requested change does not fit the selection. Nothing was applied.')
     used.add(item.at)
-    if (item.kind === 'frame') {
-      if (typeof value !== 'string' || value.trim() === '') throw new ChatFailure('Give a nonblank Board label.')
-      return { edit: 'renameFrame', id: item.at, label: value }
-    }
     if (item.kind === 'chart') {
       if (typeof value !== 'string' || value.trim() === '' || value.trimStart().startsWith('=') || value.length > 2000)
         throw new ChatFailure('Give a plain chart title of up to 2,000 characters.')
@@ -149,7 +115,7 @@ export function requestAbout(text: string, mode: Mode, items: readonly Item[]) {
   const task =
     mode === 'read'
       ? 'Answer only. You cannot change files.'
-      : 'Only if the user explicitly requests edits, return replacements indexed by index, one per affected writable item. Return no changes for questions. Use literal values only, never formulas. For text return the entire replacement string. For a Board frame only a label change is supported. For a chart only a title change is supported. Only when the user requests one, return the plain new title alone. Leave the chart unchanged for other requests and explain the limitation. Describe proposed changes without claiming success.'
+      : 'Only if the user explicitly requests edits, return replacements indexed by index, one per affected writable item. Return no changes for questions. Use literal values only, never formulas. For text return the entire replacement string. For a chart only a title change is supported. Only when the user requests one, return the plain new title alone. Leave the chart unchanged for other requests and explain the limitation. Describe proposed changes without claiming success.'
   return {
     model,
     store: false,

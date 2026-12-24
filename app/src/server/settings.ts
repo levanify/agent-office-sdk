@@ -8,8 +8,6 @@ export type ReadFile = (path: string) => Promise<string>
 
 const names = [
   'OFFICE_ADDRESS',
-  'OFFICE_BOARD_FRAMES',
-  'OFFICE_CONTACT_TABLES',
   'OFFICE_DATABASE',
   'OFFICE_DATABASE_PASSWORD',
   'OFFICE_DATABASE_PASSWORD_FILE',
@@ -40,19 +38,13 @@ const ProviderFile = z.array(
   }),
 )
 
-export function artifactProviders(
-  environment: Environment,
-): Pick<StartOptions, 'boardFrames' | 'contactTables' | 'pdfPages'> {
+export function artifactProviders(environment: Environment): Pick<StartOptions, 'pdfPages'> {
   const enabled = (name: Name): boolean => {
     const mode = z.enum(['true', 'false']).optional().safeParse(environment[name])
     if (!mode.success) throw new CannotStart(`${name} must be true or false`)
     return mode.data === 'true'
   }
-  return {
-    ...(enabled('OFFICE_BOARD_FRAMES') ? { boardFrames: true } : {}),
-    ...(enabled('OFFICE_CONTACT_TABLES') ? { contactTables: true } : {}),
-    ...(enabled('OFFICE_PDF_PAGES') ? { pdfPages: true } : {}),
-  }
+  return enabled('OFFICE_PDF_PAGES') ? { pdfPages: true } : {}
 }
 
 export async function readSettings(

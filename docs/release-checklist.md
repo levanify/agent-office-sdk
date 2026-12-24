@@ -23,7 +23,7 @@ The same script runs on a Mac: `bun --no-env-file --no-install packaging/rehears
 | Part | What it proves |
 | --- | --- |
 | app | The workspace builds |
-| packages | The twelve packages build with their types, and every library has a licence that we accept |
+| packages | The ten packages build with their types, and every library has a licence that we accept |
 | sdk-install | A new project can install the packages and follow the guide |
 | image | The server and the tools build, and hold no file that does not belong there |
 | bundle | The archive that people install |

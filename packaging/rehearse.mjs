@@ -89,7 +89,7 @@ async function checksums(files) {
 
 try {
   await step('app', 'Build the app', () => follow('app', process.execPath, ['run', '--cwd', 'app', 'build']))
-  await step('packages', 'Check the types and pack the twelve packages', () => script('packages', 'packages'))
+  await step('packages', 'Check the types and pack the ten packages', () => script('packages', 'packages'))
   await step('sdk-install', 'Follow the guide in a new project with the packed packages', () =>
     script('sdk-install', 'follow-guide'),
   )

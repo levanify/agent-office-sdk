@@ -1,4 +1,3 @@
-import { boardFiles, gatherBoardPages, type BoardUploads } from './board-uploads.ts'
 import {
   actions,
   type DelimitedInput,
@@ -27,14 +26,15 @@ import { comeBack, nothingChanged, type AsNew, type CameFrom } from './coming-ba
 import { orAsksPassword } from './locked-files.ts'
 import { doneBefore, answered, carry, type Answer, type Call, type Carried } from './handler.ts'
 
-interface Input extends BoardUploads {
+interface Input {
+  readonly title: string
+  readonly from?: string | undefined
   readonly delimited?: DelimitedInput | undefined
   readonly type: ArtifactKind | 'folder'
   readonly in?: string | undefined
   readonly cameFrom?: CameFrom | undefined
   readonly asNew?: boolean | undefined
   readonly comparedWith?: string | undefined
-  readonly boardTemplate?: { readonly tags: readonly string[] } | undefined
   readonly changeId: string
 }
 interface Content extends Start {
@@ -51,10 +51,6 @@ const shortened = (notes: readonly string[]): readonly string[] =>
 async function contentOf(work: Work, type: Served, input: Input, workspace: string): Promise<Content | Refusal> {
   const { from } = input,
     start = (which: string, its: () => Promise<Beginning | Refusal>) => startOf(work, workspace, type.name, which, its)
-  if (input.boardPages) {
-    const made = await start('boardPages', () => gatherBoardPages(work, input))
-    return isRefusal(made) ? made : { ...made, also: [], origin: null, original: undefined }
-  }
   if (input.comparedWith !== undefined && from !== undefined) {
     const made = await comparedContent(work, start, { from, comparedWith: input.comparedWith, title: input.title })
     return isRefusal(made) ? made : { ...made, original: undefined }
@@ -77,7 +73,6 @@ async function contentOf(work: Work, type: Served, input: Input, workspace: stri
     }
     const made = await start(`copy for ${role}`, async () => ({
         kind: 'copy',
-        boardTemplate: input.boardTemplate,
         of: await paperOf(work, source),
         role,
         from: ArtifactId.parse(row.id),
@@ -148,35 +143,13 @@ async function makeFolder(work: Work, call: Call, input: Input, at: Location): P
 }
 export const create = (): Carried =>
   carry(actions.create, {
-    again: async (work, _call, input, did) => {
-      if (input.boardPages) {
-        const files = await boardFiles(work, input)
-        if (isRefusal(files)) return files
-      }
-      return doneBefore(did)
-    },
+    again: (_work, _call, _input, did) => Promise.resolve(doneBefore(did)),
     run: async (work, call, input: Input) =>
       orAsksPassword(await make(work, call, input), call.desk.origin, input.from),
   })
 async function make(work: Work, call: Call, input: Input): Promise<Answer | Refusal> {
-  if (
-    input.boardPages &&
-    (input.type !== 'board' ||
-      input.boardTemplate !== undefined ||
-      input.cameFrom !== undefined ||
-      input.asNew !== undefined)
-  )
-    return refuse('invalid', 'Import pages into a new Board without template or return settings')
-  if ((input.type === 'board' || input.type === 'records' || input.type === 'pdf') && !work.world.types.has(input.type))
+  if (input.type === 'pdf' && !work.world.types.has(input.type))
     return refuse('invalid', 'Choose an installed artifact kind')
-  if (
-    input.boardTemplate !== undefined &&
-    (input.type !== 'board' ||
-      !ArtifactId.safeParse(input.from).success ||
-      input.cameFrom !== undefined ||
-      input.asNew !== undefined)
-  )
-    return refuse('invalid', 'Make a template from a saved Board file only')
   if (
     input.delimited !== undefined &&
     (input.type !== 'spreadsheet' || input.from?.startsWith('up_') !== true || input.cameFrom !== undefined)

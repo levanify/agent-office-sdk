@@ -62,12 +62,9 @@ function editors<E extends Extension>(wire: Wire) {
 }
 export const openersFor = (wire: Wire): Openers => editors<never>(wire).openers
 export function withExtensions(wire: Wire): Openers<Extension> {
-  const { openers, fonts } = editors<Extension>(wire),
-    more = async () => (await partOf(import('./extension-openers.ts'))).extensionOpeners(wire, fonts)
+  const { openers, fonts } = editors<Extension>(wire)
   return {
     ...openers,
-    board: async () => (await more()).board(),
-    records: async () => (await more()).records(),
-    pdf: async () => (await more()).pdf(),
+    pdf: async () => (await partOf(import('./extension-openers.ts'))).pdfOpener(fonts),
   }
 }

@@ -1,10 +1,8 @@
-import type { BoardSessions } from './board-sessions.ts'
 import {
   actions,
   isRefusal,
   OldNumbers,
   refuse,
-  type BoardUpdate,
   type Change,
   type RawEdit,
   type Refusal,
@@ -30,9 +28,7 @@ import { editFolders } from './folder-edits.ts'
 import { doneBefore, answered, carry, explain, type Answer, type Call, type Carried } from './handler.ts'
 import { doneWith, hadOf, type Also } from './showing.ts'
 
-import { verifyBoardUpdate } from '../artifacts/board-binding.ts'
 interface Input {
-  readonly boardAt?: BoardUpdate | undefined
   readonly id: string
   readonly draft?: string | undefined
   readonly baseRevision: number
@@ -126,7 +122,7 @@ async function alsoChanged(work: Work, call: Call, all: ReliedOn, narrow: Relied
   )
   return [...found.values()].slice(0, shownAtMost)
 }
-export const edit = (boards: BoardSessions): Carried =>
+export const edit = (): Carried =>
   carry(actions.edit, {
     wants: (input: Input) =>
       input.id.startsWith('a_')
@@ -138,39 +134,8 @@ export const edit = (boards: BoardSessions): Carried =>
             },
           ]
         : [],
-    again: async (work, call, input, did) => {
-      if (input.boardRoom) {
-        const issue = await boards.rooms.check(work, call, input.boardRoom, input.id, input.edits)
-        if (issue) return issue
-      }
-      return doneBefore(did)
-    },
+    again: (_work, _call, _input, did) => Promise.resolve(doneBefore(did)),
     run: async (work, call, input) => {
-      if (input.boardRoom) {
-        if (
-          !input.exactRevision ||
-          input.draft !== undefined ||
-          input.boardAt ||
-          input.boardReveal ||
-          !input.id.startsWith('a_')
-        )
-          return refuse('invalid', 'Use a room assignment only with an exact revision on its live Board')
-        const issue = await boards.rooms.check(work, call, input.boardRoom, input.id, input.edits)
-        if (issue) return issue
-      }
-      if (
-        input.boardReveal !== undefined &&
-        (input.exactRevision !== true ||
-          input.draft !== undefined ||
-          input.boardAt !== undefined ||
-          !input.id.startsWith('a_'))
-      )
-        return refuse('invalid', 'Reveal only to the current main Board revision')
-      if (
-        input.boardAt !== undefined &&
-        (input.exactRevision !== true || input.draft !== undefined || !input.id.startsWith('a_'))
-      )
-        return refuse('invalid', 'Use an exact revision on a live Records table')
       if (input.exactRevision && (input.draft !== undefined || input.id.startsWith('w_') || input.id.startsWith('f_')))
         return refuse('unsupported', 'Use exactRevision only for main file contents')
       const basis = { request: call.request, seen: input.seen, reliedOn: input.reliedOn },
@@ -203,14 +168,6 @@ export const edit = (boards: BoardSessions): Carried =>
       if (input.exactRevision && renames) return refuse('unsupported', 'File names are outside the file revision')
       if (input.exactRevision && input.baseRevision !== held.revision)
         return refuse('changed_since', 'Read the current file before applying this edit')
-      if (input.boardReveal !== undefined) {
-        const issue = await boards.reveal(work, call, opened, input.boardReveal, input.edits)
-        if (issue !== undefined) return issue
-      }
-      if (input.boardAt !== undefined) {
-        const issue = verifyBoardUpdate(work, opened, input.boardAt, input.edits)
-        if (issue !== undefined) return issue
-      }
       if (renames && opened.draft !== undefined)
         return refuse('unsupported', 'A draft has no name of its own. Leave "draft" out to rename the file itself')
       if (renames) {
@@ -249,10 +206,7 @@ export const edit = (boards: BoardSessions): Carried =>
       const old = new OldNumbers(input.edits, (id) => work.opened(id)?.row.title)
       const change = await save(work, opened, {
         author: authorOf(call),
-        says: () =>
-          input.boardReveal !== undefined
-            ? 'Revealed private notes to everyone who can read this Board'
-            : `${editsInWords(input.edits)}${old.saidBy(call.who.person)}`,
+        says: () => `${editsInWords(input.edits)}${old.saidBy(call.who.person)}`,
         principal: guard.principal,
         makesAgain: old.isAsked || manages,
         ...(opened.draft === undefined ? {} : { relied: [...relied].map(([file, places]) => [file, [...places]]) }),

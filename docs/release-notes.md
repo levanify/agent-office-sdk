@@ -1,12 +1,14 @@
-# Release notes: the second beta
+# Release notes: the third beta
 
-The full lists are in [release-1.md](release-1.md). The notes of the first beta stay with [its release](https://github.com/levanify/agent-office-sdk/releases/tag/v0.1.0-beta.1). The links below name the tag, because this text also stands on GitHub.
+The full lists are in [release-1.md](release-1.md). The notes of the earlier betas stay with [their releases](https://github.com/levanify/agent-office-sdk/releases). The links below name the tag, because this text also stands on GitHub.
 
 ---
 
-## Agent Office SDK 0.1.0-beta.2
+## Agent Office SDK 0.1.0-beta.3
 
-24 December 2026, tag `v0.1.0-beta.2`. The files say `0.1.1`.
+24 December 2026, tag `v0.1.0-beta.3`. The files say `0.1.2`.
+
+**Boards and Contact tables have left.** They were previews, and are now [Agent Whiteboard SDK](https://github.com/levanify/agent-whiteboard-sdk) and [Agent Tables SDK](https://github.com/levanify/agent-tables-sdk), each with its own server and app. If you turned them on and have files in them, download these with 0.1.0-beta.2 before you update. They stay in the database, but this version cannot open them, and the new projects cannot read them.
 
 **Update if you run the first beta.** It can give out chart data that an author has hidden, and on some Linux servers it can refuse every file.
 
@@ -18,35 +20,31 @@ A beta means: use it for real trials, keep the original of every file you upload
 
 - **Sheets, Documents and Decks:** open, edit and save Excel, Word and PowerPoint files, and export them to PDF.
 - **Other formats:** opens XLS, XLSB, ODS, CSV and TSV, DOC and ODT, and PPT. Saves copies as XLS, XLSB, ODS, CSV and TSV, and as DOC, ODT, RTF and HTML. A copy in another format can lose things, and the download says what.
-- **New since the first beta:** eight chart kinds in Sheets, Documents and Decks: radar, filled radar, gauge, candlestick, high low close, funnel, treemap and sunburst. Seven dialogs in Documents can be saved after a colleague changed another part of the document.
+- **New in the second beta:** eight chart kinds in Sheets, Documents and Decks: radar, filled radar, gauge, candlestick, high low close, funnel, treemap and sunburst. Seven dialogs in Documents can be saved after a colleague changed another part of the document.
 - **Working together:** several people in one file, comments, history, undo, and drafts that are merged later.
 - **Agents:** the same actions over MCP and HTTP. Sharing and deleting wait for a person.
-- **Your own app:** twelve packages with React editors, and sessions that need no server.
+- **Your own app:** ten packages with React editors, and sessions that need no server.
 - **Your own server:** a container with sign-in, organisations, backup and restore. It needs no internet after installation.
 
 ### Preview
 
-Boards, Contact tables, PDF editing and the Excel and PowerPoint add-ins are previews. They can change without our compatibility promise, and important files do not belong there. The first three are off at first, and the container cannot turn them on yet.
+PDF editing and the Excel and PowerPoint add-ins are previews. They can change without our compatibility promise, and important files do not belong there. PDF editing is off at first, and the container cannot turn it on yet.
 
-### Security
+### Removed
 
-**Hidden chart data in documents.** This concerns 0.1.0-beta.1. Somebody can hide a series in a funnel, treemap, sunburst or another newer chart from Office. In a document, the clean copy still held the name, labels and numbers of that series, and so did what viewers and commenters get. Now they do not. Decks and sheets did not have this fault. The update cannot take back copies that were given out earlier.
-
-### Repaired
-
-- **Linux servers that refuse every file.** A server that starts its own file workers and had once used much memory refused every file, also a small one. Each worker now looks only at its own memory. The container of the first beta is hardly affected.
-- The [changelog](https://github.com/levanify/agent-office-sdk/blob/v0.1.0-beta.2/CHANGELOG.md) lists the smaller repairs.
+- The packages `@office/board` and `@office/table`, the settings `OFFICE_BOARD_FRAMES` and `OFFICE_CONTACT_TABLES`, and the options `boardFrames` and `contactTables`. Take them out of your code and settings.
+- Nothing else changed since 0.1.0-beta.2. The [changelog](https://github.com/levanify/agent-office-sdk/blob/v0.1.0-beta.3/CHANGELOG.md) has the repairs of the earlier betas.
 
 ### Known limits
 
 - Office has not confirmed most results. Check important numbers and pages in Excel, Word or PowerPoint.
-- Some files do not open, and some formulas give another result than Excel. [release-1.md](https://github.com/levanify/agent-office-sdk/blob/v0.1.0-beta.2/docs/release-1.md#known-limits) has the counts.
+- Some files do not open, and some formulas give another result than Excel. [release-1.md](https://github.com/levanify/agent-office-sdk/blob/v0.1.0-beta.3/docs/release-1.md#known-limits) has the counts.
 - We cannot calculate formulas that come from an Excel add-in, such as one for market data. We keep the last result and mark it as out of date when one of its inputs changes, for example because the formula uses today's date. A downloaded Excel copy then shows #N/A in those cells and in the cells that depend on them, with notes that say why. It leaves out the formulas that could hide the missing number.
 - Macros stay in the file and never run.
 - The container is tried on arm64 only. Nobody has tried the amd64 image.
 - Not tried: Windows, Safari, Firefox, touch, screen readers and real internet traffic.
 - Speed was not measured on this version.
-- Very large workbooks need memory and make others wait. See [Size and memory](https://github.com/levanify/agent-office-sdk/blob/v0.1.0-beta.2/docs/release-notes.md#size-and-memory).
+- Very large workbooks need memory and make others wait. See [Size and memory](https://github.com/levanify/agent-office-sdk/blob/v0.1.0-beta.3/docs/release-notes.md#size-and-memory).
 
 ### Not compared with Office
 
@@ -67,20 +65,20 @@ We recommend 4 GB for the server and 2 GB for each of the two processes that rea
 - Opening a very large file pauses the other people on that server for a moment. When several large files are in use, a change can take some time to be saved, 25 seconds in our trial. The page keeps what was typed and tries again.
 - A program that still uses an older version of our packages can say "not saved" in that case, although the change was saved. Look before you type it again.
 
-[Memory and large files](https://github.com/levanify/agent-office-sdk/blob/v0.1.0-beta.2/docs/guide/run-it.md#memory-and-large-files) has the table.
+[Memory and large files](https://github.com/levanify/agent-office-sdk/blob/v0.1.0-beta.3/docs/guide/run-it.md#memory-and-large-files) has the table.
 
 ### Install
 
-The packages, the archives and the images say `0.1.1`, and so does the server when you ask for its version. Only the tag and the name of the release say beta. The next release gets a higher number, so a file with this name never comes with other contents.
+The packages, the archives and the images say `0.1.2`, and so does the server when you ask for its version. Only the tag and the name of the release say beta. The next release gets a higher number, so a file with this name never comes with other contents.
 
-Download `office-0.1.1-arm64.tar.gz` and `SHA256SUMS`, compare the checksum, and follow [Start it](https://github.com/levanify/agent-office-sdk/blob/v0.1.0-beta.2/docs/guide/run-it.md#start-it). The packages are not on npm. [Put it in your app](https://github.com/levanify/agent-office-sdk/blob/v0.1.0-beta.2/docs/guide/put-it-in-your-app.md) shows how to install the archives.
+Download `office-0.1.2-arm64.tar.gz` and `SHA256SUMS`, compare the checksum, and follow [Start it](https://github.com/levanify/agent-office-sdk/blob/v0.1.0-beta.3/docs/guide/run-it.md#start-it). The packages are not on npm. [Put it in your app](https://github.com/levanify/agent-office-sdk/blob/v0.1.0-beta.3/docs/guide/put-it-in-your-app.md) shows how to install the archives.
 
 GitHub built the files from the tag, and the run "Release a beta" shows how. The tag and the files are not signed. `SHA256SUMS` shows whether a file arrived whole. Put the packages in a folder `archives`, as the guide says, and run `shasum -a 256 --ignore-missing -c SHA256SUMS` beside it.
 
 ### Update and go back
 
-Make a backup first, then follow [Update](https://github.com/levanify/agent-office-sdk/blob/v0.1.0-beta.2/docs/guide/run-it.md#update). You can go back one version without a backup. A file in which somebody used something that only the new version has may not open until you update again. Nothing in it is lost. After going back to 0.1.0-beta.1, slides and documents with a funnel, treemap or sunburst cannot be downloaded as an Office file until you update again.
+Make a backup first, then follow [Update](https://github.com/levanify/agent-office-sdk/blob/v0.1.0-beta.3/docs/guide/run-it.md#update). You can go back one version without a backup. A file in which somebody used something that only the new version has may not open until you update again. Nothing in it is lost. After going back to 0.1.0-beta.1, slides and documents with a funnel, treemap or sunburst cannot be downloaded as an Office file until you update again.
 
 ### Report a fault
 
-Open an issue with the version, what you did, what you expected and what happened. Use a small file that you made up, never a customer's file, a password or a whole log. Report a security problem [privately](https://github.com/levanify/agent-office-sdk/blob/v0.1.0-beta.2/SECURITY.md).
+Open an issue with the version, what you did, what you expected and what happened. Use a small file that you made up, never a customer's file, a password or a whole log. Report a security problem [privately](https://github.com/levanify/agent-office-sdk/blob/v0.1.0-beta.3/SECURITY.md).

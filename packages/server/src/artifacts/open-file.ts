@@ -34,7 +34,6 @@ import type { Pages, PictureCutter, SeenPart } from '@office/draw'
 import type {
   FormulaListing,
   OfficeSelection,
-  ImportPages,
   Comparing,
   CitedFile,
   CopyOf,
@@ -145,7 +144,6 @@ export interface Served<Name extends ArtifactKind = ArtifactKind> {
   readonly cameBack: ((how: Returning) => CameBack | Refusal) | undefined
   readonly wentIn: (recorded: Recorded) => string | undefined
   readonly trail: TrailOf
-  readonly importPages?: ImportPages
   readonly comparing?: Comparing
   readonly readOffice: (
     bytes: Uint8Array,
@@ -207,8 +205,6 @@ export function serve<Reader, Writer extends Reader, Name extends ArtifactKind =
     throw new TypeError('Only a document provider can make other text files')
   if (links && (typeof type.links !== 'function' || typeof type.linksShown !== 'function'))
     throw new TypeError(`The ${name} link provider needs links and linksShown`)
-  if (type.importPages !== undefined && (name !== 'board' || typeof type.importPages !== 'function' || office))
-    throw new TypeError('Only a Board provider can import pages')
   const { exportSelection } = type
   if (exportSelection !== undefined && (office || typeof exportSelection !== 'function'))
     throw new TypeError('A selection exporter needs a write-only provider')
@@ -349,7 +345,6 @@ export function serve<Reader, Writer extends Reader, Name extends ArtifactKind =
     common: type.common,
     capabilities,
     endings: type.endings ?? [],
-    ...(type.importPages ? { importPages: type.importPages } : {}),
     ...(type.comparing ? { comparing: type.comparing } : {}),
     readOffice: (bytes: Uint8Array, name: string, settings?: DelimitedInput) =>
       settings === undefined

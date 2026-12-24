@@ -3,8 +3,6 @@ interface Described {
   readonly preview?: true
 }
 const packages: Readonly<Record<string, Described>> = {
-  board: { says: 'Boards, frames, media and diagrams', preview: true },
-  table: { says: 'Relational tables and workflows', preview: true },
   pdf: { says: 'PDF reading and editing', preview: true },
   'office-addins': { says: 'Excel and PowerPoint host adapters', preview: true },
   core: { says: 'Edits, changes, undo and the actions of Agent Office' },

@@ -5,7 +5,7 @@ import { startServer, type StartOptions, type Started } from './start-server.ts'
 
 export interface LocalOptions extends Pick<
   StartOptions,
-  'signInWith' | 'alsoFrom' | 'report' | 'appFolder' | 'plans' | 'boardFrames' | 'contactTables' | 'pdfPages'
+  'signInWith' | 'alsoFrom' | 'report' | 'appFolder' | 'plans' | 'pdfPages'
 > {
   readonly port?: number
 }

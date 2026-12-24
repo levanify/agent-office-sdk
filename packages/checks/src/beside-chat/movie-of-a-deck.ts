@@ -72,12 +72,23 @@ export async function inspected(page: Page, movie: Buffer, times: readonly numbe
   }, movie.toString('base64'))
   const still = () => page.waitForFunction((film) => film.readyState >= 2 && !film.seeking, video, { timeout: 15000 })
   await still()
+  const drawn = () =>
+    page.waitForFunction(
+      (film) => {
+        const context = new OffscreenCanvas(1, 1).getContext('2d')
+        context?.drawImage(film, 0, 0, 1, 1)
+        return context?.getImageData(0, 0, 1, 1).data[3] === 255
+      },
+      video,
+      { timeout: 15000 },
+    )
   const seen: (readonly string[])[] = []
   for (const time of times) {
     await video.evaluate((film, at) => {
       film.currentTime = at
     }, time)
     await still()
+    await drawn()
     seen.push(
       await video.evaluate((film) => {
         const canvas = document.createElement('canvas')
