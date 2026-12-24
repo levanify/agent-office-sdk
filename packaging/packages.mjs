@@ -172,13 +172,7 @@ const types = await declarations(config)
 for (const name of names) await build(name, types)
 for (const name of names) {
   const folder = join(out, 'packages', name)
-  const entries = (await inside(folder)).map((path) => {
-    const key = relative(folder, path).replaceAll('\\', '/')
-    return ['package/' + key, { data: Bun.file(path), mode: key === 'bin/signing-key.mjs' ? 0o755 : 0o644 }]
-  })
-  await Bun.Archive.write(join(out, 'archives', `office-${name}-${version}.tgz`), Object.fromEntries(entries), {
-    compress: 'gzip',
-  })
+  await run('npm', ['pack', '--pack-destination', join(out, 'archives')], { cwd: folder })
 }
 await rm(types, { recursive: true })
 process.stdout.write(`Packed ${names.length} packages into ${relative(process.cwd(), join(out, 'archives'))}\n`)

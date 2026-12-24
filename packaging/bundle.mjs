@@ -8,7 +8,7 @@ import { localTag, version } from './image-tag.mjs'
 const { values } = parseArgs({ options: { tag: { type: 'string' } } })
 const tag = localTag(values.tag)
 
-const run = promisify(execFile), here = fileURLToPath(new URL('.', import.meta.url)), out = join(here, 'dist'), images = [`office-server:${tag}`, `office-tools:${tag}`, 'postgres:16']
+const run = promisify(execFile), here = fileURLToPath(new URL('.', import.meta.url)), out = join(here, 'dist'), images = [`office-server:${version}`, `office-tools:${version}`, 'postgres:16']
 const kinds = await Promise.all(images.map(async (image) => (await run('docker', ['image', 'inspect', '--format', '{{.Architecture}}', image])).stdout.trim())), [cpu] = kinds
 if (kinds.some((kind) => kind !== cpu)) throw new Error(`The images are for different computers: ${images.map((image, i) => `${image} for ${kinds[i]}`).join(', ')}. Pull postgres:16 with --platform linux/${cpu}`)
 const name = `office-${tag}-${cpu}`, folder = join(out, name), archive = join(out, `${name}.tar.gz`)

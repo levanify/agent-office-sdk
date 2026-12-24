@@ -29,17 +29,6 @@ Save this as `package.json`:
 {
   "name": "customer",
   "engines": { "bun": "1.5.0" },
-  "overrides": {
-    "@office/core": "file:archives/office-core-0.1.1.tgz",
-    "@office/ooxml": "file:archives/office-ooxml-0.1.1.tgz",
-    "@office/draw": "file:archives/office-draw-0.1.1.tgz",
-    "@office/sheet": "file:archives/office-sheet-0.1.1.tgz",
-    "@office/deck": "file:archives/office-deck-0.1.1.tgz",
-    "@office/doc": "file:archives/office-doc-0.1.1.tgz",
-    "@office/board": "file:archives/office-board-0.1.1.tgz",
-    "@office/table": "file:archives/office-table-0.1.1.tgz",
-    "@office/pdf": "file:archives/office-pdf-0.1.1.tgz"
-  },
   "private": true,
   "type": "module",
   "dependencies": {
