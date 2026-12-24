@@ -12,6 +12,7 @@ export interface PageText {
   readonly glyphs: readonly (VisibleGlyph | undefined)[]
 }
 
+const brokenWord = 2
 const mostMatches = 10000
 const pageNumber = z.int().positive().optional()
 const Query = z.strictObject({
@@ -31,7 +32,7 @@ export function readText(pdfium: Pdfium, handle: number, index: number, sheet: P
     for (let i = 0; i < calls.FPDFText_CountChars(letters); i++) {
       const code = calls.FPDFText_GetUnicode(letters, i)
       if (code === 0) continue
-      const letter = String.fromCodePoint(code)
+      const letter = code === brokenWord ? '-' : String.fromCodePoint(code)
       if (/\s/u.test(letter)) {
         if (text.endsWith(' ') || text === '') continue
         text += ' '

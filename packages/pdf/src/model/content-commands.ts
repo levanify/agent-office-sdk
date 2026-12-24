@@ -1,0 +1,259 @@
+import { isRefusal, refuse, type Context, type Refusal } from '@office/core'
+import { base64, cosine, sine, type Matrix } from '@office/draw'
+import { z } from 'zod'
+import type { ArrangementState, arrangementReasons } from './page-arrangement.ts'
+import {
+  ContentStep,
+  Family,
+  LineId,
+  PictureId,
+  changedContent,
+  familyLike,
+  type PageContent,
+  type PagePicture,
+  type TextLine,
+} from './page-content.ts'
+
+type Problem = Refusal<(typeof arrangementReasons)[number]>
+type Draft = z.input<typeof ContentStep>['edits'][number]
+
+const revision = z.int().nonnegative()
+const page = z.int().positive()
+const place = z.number().min(-20000).max(20000)
+const length = z.number().positive().max(20000)
+const color = z
+  .string()
+  .regex(/^#[0-9a-fA-F]{6}$/)
+  .transform((value) => value.toUpperCase())
+const words = z.string().max(20000)
+const look = Object.freeze({
+  font: Family.optional(),
+  size: z.number().min(1).max(1000).optional(),
+  color: color.optional(),
+  bold: z.boolean().optional(),
+  italic: z.boolean().optional(),
+})
+const area = z.strictObject({ x: place, y: place, width: length, height: length })
+const share = z.number().min(0).max(1)
+const crop = z.strictObject({ left: share, top: share, right: share, bottom: share })
+
+export const EditPageText = z
+  .strictObject({
+    revision,
+    page,
+    lines: z
+      .array(z.strictObject({ id: LineId, text: words.optional(), ...look, x: place.optional(), y: place.optional() }))
+      .min(1)
+      .max(1000)
+      .readonly(),
+  })
+  .readonly()
+export type EditPageText = z.output<typeof EditPageText>
+export const AddPageText = z
+  .strictObject({
+    revision,
+    page,
+    x: place,
+    y: place,
+    width: length,
+    text: words.min(1),
+    ...look,
+    align: z.enum(['left', 'center', 'right']).optional(),
+  })
+  .readonly()
+export type AddPageText = z.output<typeof AddPageText>
+export const ReplacePageText = z
+  .strictObject({
+    revision,
+    query: z.string().min(1).max(256),
+    replacement: words,
+    caseSensitive: z.boolean().optional(),
+    pages: z.array(page).min(1).max(1000).readonly().optional(),
+  })
+  .readonly()
+export type ReplacePageText = z.output<typeof ReplacePageText>
+export const AddPagePicture = z
+  .strictObject({ revision, page, box: area, asset: z.string().min(1).max(256) })
+  .readonly()
+export type AddPagePicture = z.output<typeof AddPagePicture>
+export const EditPagePictures = z
+  .strictObject({
+    revision,
+    page,
+    pictures: z
+      .array(
+        z.strictObject({
+          id: PictureId,
+          remove: z.literal(true).optional(),
+          box: area.optional(),
+          angle: z.number().min(-360).max(360).optional(),
+          crop: crop.optional(),
+          order: z.enum(['front', 'back']).optional(),
+          asset: z.string().min(1).max(256).optional(),
+        }),
+      )
+      .min(1)
+      .max(128)
+      .readonly(),
+  })
+  .readonly()
+export type EditPagePictures = z.output<typeof EditPagePictures>
+
+export interface ContentState extends ArrangementState {
+  readonly content?: {
+    readonly read: (page: number) => PageContent | undefined
+    readonly view: (page: number) => Matrix | undefined
+  }
+}
+type Content = NonNullable<ContentState['content']>
+
+export function contentOf(state: ContentState, at: number, context: Context): Content | Problem {
+  if (state.content === undefined) {
+    context.leaveToServer?.()
+    return refuse('unsupported', 'This PDF keeps its text and pictures in another form')
+  }
+  return at === context.baseRevision ? state.content : refuse('changed_since', 'Use the revision of the PDF you read')
+}
+
+function lineEdit(id: string, line: TextLine, wanted: EditPageText['lines'][number]): Draft {
+  const { text = line.text, font, size = line.size, color: ink = line.color, bold, italic, x, y } = wanted
+  const isNewFace =
+    font !== undefined || (bold !== undefined && bold !== line.bold) || (italic !== undefined && italic !== line.italic)
+  return {
+    kind: 'line',
+    page: id,
+    objects: line.objects,
+    before: line.text,
+    after:
+      text.trim() === ''
+        ? null
+        : {
+            text: text.replaceAll(/\s+/gu, ' '),
+            face: isNewFace
+              ? { family: font ?? familyLike(line.font), bold: bold ?? line.bold, italic: italic ?? line.italic }
+              : null,
+            size,
+            color: ink,
+            move: { x: x === undefined ? 0 : x - line.box.x, y: y === undefined ? 0 : y - line.box.y },
+          },
+  }
+}
+
+export function editedLines(content: Content, { page: at, lines }: EditPageText): ContentStep | Problem {
+  const read = content.read(at)
+  if (read === undefined) return refuse('invalid', 'Choose a page in this PDF')
+  const known = new Map(read.lines.map((line) => [line.id, line]))
+  const edits: Draft[] = []
+  for (const wanted of lines) {
+    const line = known.get(wanted.id)
+    if (line === undefined) return refuse('deleted', 'That line is no longer on the page')
+    edits.push(lineEdit(read.page, line, wanted))
+  }
+  return ContentStep.parse({ edits })
+}
+
+export function addedText(content: Content, wanted: AddPageText): ContentStep | Problem {
+  const read = content.read(wanted.page)
+  if (read === undefined) return refuse('invalid', 'Choose a page in this PDF')
+  if (wanted.text.trim() === '') return refuse('invalid', 'Write at least one letter')
+  const { x, y, width, text, font = 'Liberation Sans', size = 12, color: ink = '#000000', align = 'left' } = wanted
+  const face = { family: font, bold: wanted.bold ?? false, italic: wanted.italic ?? false }
+  return ContentStep.parse({
+    edits: [{ kind: 'text', page: read.page, x, y, width, text, face, size, color: ink, align }],
+  })
+}
+
+export function replacedText(
+  content: Content,
+  { query, replacement, caseSensitive, pages }: ReplacePageText,
+  count: number,
+): ContentStep | Problem {
+  const pattern = new RegExp(
+    query.replaceAll(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`).replaceAll(/\s+/gu, String.raw`\s+`),
+    caseSensitive === true ? 'gu' : 'giu',
+  )
+  const edits: Draft[] = []
+  for (const at of pages ?? Array.from({ length: count }, (_, i) => i + 1)) {
+    const read = content.read(at)
+    if (read === undefined) return refuse('invalid', 'Choose pages in this PDF')
+    for (const line of read.lines) {
+      const text = line.text.replaceAll(pattern, () => replacement)
+      if (text !== line.text) edits.push(lineEdit(read.page, line, { id: line.id, text }))
+    }
+  }
+  if (edits.length === 0) return refuse('invalid', 'No line of text contains these words')
+  return edits.length > 5000 ? refuse('unsupported', 'Replace on fewer pages at a time') : ContentStep.parse({ edits })
+}
+
+function unitTo({ x, y, width, height }: PagePicture['box'], angle: number, isMirrored: boolean): Matrix {
+  const [cos, sin] = [cosine(angle), sine(angle)]
+  const down = isMirrored ? height : -height
+  const [middleX, middleY] = [x + width / 2, y + height / 2]
+  const [a, b, c, d] = [width * cos, width * sin, -down * sin, down * cos]
+  return [a, b, c, d, middleX - (a + c) / 2, middleY - (b + d) / 2]
+}
+
+function back([a, b, c, d, e, f]: Matrix, [p, q, r, s, t, u]: Matrix): Matrix {
+  const size = p * s - q * r
+  const [i, j, k, l] = [s / size, -q / size, -r / size, p / size]
+  const [m, n] = [(r * u - s * t) / size, (q * t - p * u) / size]
+  return [a * i + b * k, a * j + b * l, c * i + d * k, c * j + d * l, e * i + f * k + m, e * j + f * l + n]
+}
+
+function asset(context: Context, id: string): string | Problem {
+  const bytes = context.upload(id)
+  if (bytes === undefined) return refuse('deleted', 'That upload is unavailable')
+  return bytes.length > 16 * 1024 * 1024 ? refuse('unsupported', 'Choose a picture of up to 16 MB') : base64(bytes)
+}
+
+export function addedPicture(content: Content, wanted: AddPagePicture, context: Context): ContentStep | Problem {
+  const read = content.read(wanted.page)
+  const view = content.view(wanted.page)
+  if (read === undefined || view === undefined) return refuse('invalid', 'Choose a page in this PDF')
+  const data = asset(context, wanted.asset)
+  if (isRefusal(data)) return data
+  const matrix = back(unitTo(wanted.box, 0, false), view)
+  return ContentStep.parse({ edits: [{ kind: 'newPicture', page: read.page, matrix, data }] })
+}
+
+export function editedPictures(content: Content, wanted: EditPagePictures, context: Context): ContentStep | Problem {
+  const read = content.read(wanted.page)
+  const view = content.view(wanted.page)
+  if (read === undefined || view === undefined) return refuse('invalid', 'Choose a page in this PDF')
+  const known = new Map(read.pictures.map((picture) => [picture.id, picture]))
+  const edits: Draft[] = []
+  for (const { id, remove, box, angle, crop: cut, order = null, asset: source } of wanted.pictures) {
+    const picture = known.get(id)
+    if (picture === undefined) return refuse('deleted', 'That picture is no longer on the page')
+    if (cut !== undefined && (cut.left >= cut.right || cut.top >= cut.bottom))
+      return refuse('invalid', 'Keep a part of the picture')
+    const data = source === undefined ? null : asset(context, source)
+    if (data !== null && isRefusal(data)) return data
+    const isPlaced = box !== undefined || angle !== undefined
+    const [a = 1, b = 0, c = 0, d = 1, e = 0, f = 0] = picture.matrix
+    const [p, q, r, s] = view
+    const isMirrored = (a * d - b * c) * (p * s - q * r) > 0
+    const [i, j, k, l, m, n] = isPlaced
+      ? back(unitTo(box ?? picture.box, angle ?? picture.angle, isMirrored), view)
+      : ([a, b, c, d, e, f] as const)
+    const { left, top, right, bottom } = cut ?? { left: 0, top: 0, right: 1, bottom: 1 }
+    const low = 1 - bottom
+    const matrix = [
+      i * (right - left),
+      j * (right - left),
+      k * (bottom - top),
+      l * (bottom - top),
+      m + i * left + k * low,
+      n + j * left + l * low,
+    ]
+    edits.push({
+      kind: 'picture',
+      page: read.page,
+      object: picture.object,
+      before: picture.matrix,
+      after: remove === true ? null : { matrix, crop: cut ?? null, order, data },
+    })
+  }
+  const step = ContentStep.safeParse({ edits })
+  return step.success ? step.data : changedContent()
+}

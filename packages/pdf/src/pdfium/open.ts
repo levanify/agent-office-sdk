@@ -15,6 +15,8 @@ import type { IndexedPdfReader } from '../read/pdf-reader.ts'
 import type { Search } from '../read/search.ts'
 import type { Pdfium } from './engine.ts'
 import { readAnnotations, type Annotations } from './annotations.ts'
+import type { PageContent } from '../model/page-content.ts'
+import { readContent } from './page-content.ts'
 import { readFields } from './forms.ts'
 import { readBookmarks, readNames } from './navigation.ts'
 import { pagePicture } from './page-picture.ts'
@@ -71,6 +73,7 @@ export interface PdfiumFile {
   readonly annotations: () => Annotations
   readonly names: () => ReadonlyMap<string, number>
   readonly outline: () => readonly Bookmark[]
+  readonly content: (index: number) => PageContent | undefined
   readonly glyphs: (target: string) => readonly VisibleGlyph[] | undefined
 }
 
@@ -100,6 +103,7 @@ export function readWithPdfium(pdfium: Pdfium, bytes: Uint8Array): PdfiumFile | 
   const links = () => annotations().links
   const names = kept(() => readNames(pdfium, document()))
   const fields = kept(() => readFields(pdfium, document(), pages, annotations().widgets))
+  const contents = new Map<number, PageContent>()
   const targets = pages.map(({ id }) => pageId(id))
   const spaces = new Map(pages.map((page, i) => [targets[i] ?? pageId(page.id), page]))
   const reader = {
@@ -151,6 +155,14 @@ export function readWithPdfium(pdfium: Pdfium, bytes: Uint8Array): PdfiumFile | 
     annotations,
     names,
     outline: bookmarks,
+    content: (index) => {
+      const sheet = pages[index]
+      const known = contents.get(index)
+      if (known !== undefined || sheet === undefined) return known
+      const read = readContent(pdfium, document(), index, sheet)
+      contents.set(index, read)
+      return read
+    },
     glyphs: (target) => {
       const index = targets.findIndex((id) => id === target)
       return index < 0 ? undefined : textOf(index).glyphs.filter((glyph) => glyph !== undefined)

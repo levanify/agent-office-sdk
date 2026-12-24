@@ -12,6 +12,7 @@ import { LinkId, type Retarget } from '../model/links.ts'
 import type { MarkUpdate } from '../model/markup.ts'
 import { destinations, pageId, type Replacement } from '../model/outline.ts'
 import type { PagePatch, Transition } from '../model/page-arrangement.ts'
+import type { ContentState } from '../model/content-commands.ts'
 import type { FigureEdit } from '../model/page-drawing.ts'
 import type { PageUpdate } from '../model/page-insertion.ts'
 import type { PdfWriter } from '../model/pdf-writer.ts'
@@ -21,11 +22,13 @@ import type { Pdfium } from './engine.ts'
 import { designed, filled } from './forms.ts'
 import { outlined, regionChange, retargeted } from './link-edits.ts'
 import { figureChange, markChange, markedGlyphs, reviewChange } from './mark-edits.ts'
+import { changeContent } from './content-edits.ts'
+import { shown } from './matrices.ts'
 import { readWithPdfium, type PdfiumFile } from './open.ts'
 import { insertion, pageChange, type Change } from './page-edits.ts'
 import { difference, inverseOf, patched, storedObjects, withOneTarget } from './stored-objects.ts'
 
-export interface PdfiumSource extends PdfWriter {
+export interface PdfiumSource extends PdfWriter, ContentState {
   readonly reader: IndexedPdfReader
   readonly checkpoint: () => () => void
   readonly copy: () => Uint8Array
@@ -119,6 +122,14 @@ export function editWithPdfium(pdfium: Pdfium, original: Uint8Array): PdfiumSour
     stage(step, () => {
       const { bytes, pages, document, annotations, reader } = file()
       if ('parts' in step) return opening(patched(bytes, step))
+      if ('edits' in step) {
+        let problem: Refusal | undefined
+        const next = changed((doc) => {
+          problem = changeContent(pdfium, doc, pages, step)
+          return problem === undefined
+        })
+        return problem ?? next
+      }
       if ('fieldId' in step) return changed(filled(pdfium, annotations().widgets, step))
       if ('widgets' in step) return validateDesign(reader.fields(), step) ?? changed(designed(pdfium, pages, step))
       const make = 'redirect' in step ? relinked : changed
@@ -162,6 +173,13 @@ export function editWithPdfium(pdfium: Pdfium, original: Uint8Array): PdfiumSour
         const next = arranged(step)
         commit(next)
         return 'parts' in step ? inverseOf(step) : difference(current.bytes, before)
+      },
+    },
+    content: {
+      read: (page) => file().content(page - 1),
+      view: (page) => {
+        const sheet = file().pages[page - 1]
+        return sheet === undefined ? undefined : shown(sheet)
       },
     },
     get pageOrder() {

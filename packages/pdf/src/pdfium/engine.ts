@@ -14,14 +14,18 @@ function memoryOf(module: object): Uint8Array {
   throw Error('PDFium started without memory')
 }
 
+export type Fonts = ReadonlyMap<string, Uint8Array>
+
 export class Pdfium {
   readonly calls: WrappedPdfiumModule
+  readonly fonts: Fonts
   readonly #scratch: number
   #opened: readonly Opened[] = []
 
-  constructor(calls: WrappedPdfiumModule) {
+  constructor(calls: WrappedPdfiumModule, fonts: Fonts) {
     calls.PDFiumExt_Init()
     this.calls = calls
+    this.fonts = fonts
     this.#scratch = calls.pdfium.wasmExports.malloc(scratchBytes)
   }
 
@@ -112,6 +116,19 @@ export class Pdfium {
     return Array.from({ length: count }, (_, i) => view.getFloat32(this.#scratch + i * 4, true))
   }
 
+  integers(count: number, fill: (at: number) => boolean): readonly number[] | undefined {
+    if (!fill(this.#scratch)) return undefined
+    const view = this.#view()
+    return Array.from({ length: count }, (_, i) => view.getInt32(this.#scratch + i * 4, true))
+  }
+
+  withBytes<T>(bytes: Uint8Array, run: (at: number) => T): T {
+    const at = this.#hold(bytes)
+    const result = run(at)
+    this.free(at)
+    return result
+  }
+
   pair(fill: (first: number, second: number) => boolean): readonly number[] | undefined {
     if (!fill(this.#scratch, this.#scratch + 8)) return undefined
     const view = this.#view()
@@ -197,7 +214,7 @@ export class Pdfium {
   }
 }
 
-export async function loadPdfium(wasm: Uint8Array<ArrayBuffer>): Promise<Pdfium> {
+export async function loadPdfium(wasm: Uint8Array<ArrayBuffer>, fonts: Fonts = new Map()): Promise<Pdfium> {
   const { init } = await import('@embedpdf/pdfium')
-  return new Pdfium(await init({ wasmBinary: wasm.slice().buffer }))
+  return new Pdfium(await init({ wasmBinary: wasm.slice().buffer }), fonts)
 }

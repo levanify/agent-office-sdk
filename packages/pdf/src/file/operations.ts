@@ -34,6 +34,11 @@ import { linkExample, setLinkTarget } from '../edits/collaboration/set-link-targ
 import { setLayer } from '../edits/layers/set-layer.ts'
 import { imageRotation } from '../edits/images/image-rotation.ts'
 export {
+  editPageText,
+  addPageText,
+  replacePageText,
+  addPagePicture,
+  editPagePictures,
   replyAnnotation,
   reviewAnnotation,
   ink,
@@ -67,6 +72,11 @@ export {
   setLayer,
   imageRotation,
 }
+import { editPageText } from '../edits/content/edit-page-text.ts'
+import { addPageText } from '../edits/content/add-page-text.ts'
+import { replacePageText } from '../edits/content/replace-page-text.ts'
+import { addPagePicture } from '../edits/content/add-page-picture.ts'
+import { editPagePictures } from '../edits/content/edit-page-pictures.ts'
 import { openManifest, pageManifest, type PdfDocument } from '../model/pdf-document.ts'
 export const pdfCommands = Object.freeze([
   replyAnnotation,
@@ -100,6 +110,11 @@ export const pdfCommands = Object.freeze([
   rotatePages,
   movePages,
   deletePages,
+  editPageText,
+  addPageText,
+  replacePageText,
+  addPagePicture,
+  editPagePictures,
 ])
 export const pdfEngine = defineType<PdfDocument, PdfDocument>()({
   name: 'pdf',
@@ -146,6 +161,11 @@ export const pdfOperations = Object.freeze({
     rotatePages,
     movePages,
     deletePages,
+    editPageText,
+    addPageText,
+    replacePageText,
+    addPagePicture,
+    editPagePictures,
     Object.freeze({
       name: setBookmarks.name,
       role: setBookmarks.role,
