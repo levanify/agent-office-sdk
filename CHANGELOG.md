@@ -1,6 +1,8 @@
 # Changelog
 
-## Not released yet
+## 0.1.0-beta.3 (24 December 2026)
+
+The third beta. Its files say `0.1.2`. The [release notes](docs/release-notes.md) have the limits.
 
 ### Removed
 

@@ -2007,9 +2007,6 @@
  },
  "able": {
   "action download gives pdfOutput": "2026-12-24",
-  "action download takes pdfJob": "2026-12-24",
-  "action fetch gives recordBoard": "2026-12-24",
-  "action fetch gives recordDashboard": "2026-12-24",
-  "action fetch gives recordSchedule": "2026-12-24"
+  "action download takes pdfJob": "2026-12-24"
  }
 }

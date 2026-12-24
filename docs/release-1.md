@@ -1,6 +1,6 @@
 # Version 1: what is in it
 
-This page describes the second beta, `v0.1.0-beta.2` of 24 December 2026. The files say `0.1.1`. The facts come from the code and the tests as they stood on 23 December 2026, and the eight chart kinds and the repairs of 24 December are added. The [release notes](release-notes.md) say how to install it.
+This page describes the third beta, `v0.1.0-beta.3` of 24 December 2026. The files say `0.1.2`. The facts come from the code and the tests as they stood on 23 December 2026, and the eight chart kinds and the repairs of 24 December are added. The [release notes](release-notes.md) say how to install it.
 
 **Beta.** Spreadsheets, documents and slide decks work and are tested here, but not every feature has been compared with Microsoft Office. Keep the original of every file that matters.
 

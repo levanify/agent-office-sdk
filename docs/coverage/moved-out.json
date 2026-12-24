@@ -318,7 +318,7 @@
     {
       "path": "packages/checks/factory/expanded/catalog-digests.data.ts",
       "before": "bb816e45303f90796874dadfdfd1f90a71cef0b5ee81472b41d5c95c314dbb62",
-      "now": "9f695f5715fbe7b9782e31bb02b18bb8e30025cb61806cd9d80a811517c8aa04"
+      "now": "a8d03d34dabb1ba4db05dcb8aca2ee8b2b187f0384f460a2d4f04514f67ba6cd"
     },
     {
       "path": "packages/checks/factory/expanded/catalog.ts",
@@ -681,9 +681,19 @@
       "now": "c59f6a4b780d48fe4580c13684cca97421cae53b6ccfacdf53c61f50256af717"
     },
     {
+      "path": "packages/server/src/contract/announced.json",
+      "before": "258d5486b82a1c30608f217d37259281708d4527b50fd0f2529c761a9fecb24b",
+      "now": "2e27195962764f0cb3355d70844c4c34bce0040d716349b30a1b4fdd144e4e84"
+    },
+    {
       "path": "packages/server/src/contract/published.ts",
       "before": "03d678797b2779a0f21f9f95c3a06f35bdf51872b524991af2a85e3553b0dccd",
       "now": "0893621f481433ae94ec0f6315acf233fd6c857047221d3a5626cec78cc1af89"
+    },
+    {
+      "path": "packages/server/src/deploy/create-server.ts",
+      "before": "30213c88ce9f72f9029db9f914b067114af3d9cadd88e9a01daba47a29e6559c",
+      "now": "cd31244ef27a3320461332b8fff21c69582205ab08d2fcbc8610011697b80557"
     },
     {
       "path": "packages/server/src/deploy/file-worker.ts",
@@ -734,6 +744,21 @@
       "path": "packaging/about.ts",
       "before": "35e36fb3520d830a62251e9a17291dad63ce4c679620a547918b8f2c22f626fd",
       "now": "f9e377d819e9f293f7644cc09e5eb5076276f39240201aa5da3225b0dcd83eca"
+    },
+    {
+      "path": "packaging/container/Dockerfile.tools",
+      "before": "670a9ba2d759dd8f39eddc11c544d0b187dccd5a406a508a4453312fe725ec92",
+      "now": "cc4494e0f9fdd8c3883f79063d9ae37b3ba5292a97a7dd83ab722c3a22c737ee"
+    },
+    {
+      "path": "packaging/container/compose.yaml",
+      "before": "bbf4ae857f45ef027a928a8df3d2e598f5cbd12c47c97201c14e15a34465138e",
+      "now": "a9f241071c1791ae152989432a8d8a1eb02186789439545a8eea4c189b616b5b"
+    },
+    {
+      "path": "packaging/image-tag.mjs",
+      "before": "82ec6206e93cc8d20863395b63729c774435142ee624947ad96de86cc9c70528",
+      "now": "f4e362407803eceab719f7492b8ae68f8e4a2c5e1e3d4085a7de9a0fa139696d"
     },
     {
       "path": "packaging/rehearse.mjs",

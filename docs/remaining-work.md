@@ -1,4 +1,4 @@
-# Remaining work after 0.1.0-beta.2
+# Remaining work after 0.1.0-beta.3
 
 Taken from [known-gaps.md](known-gaps.md), [release-1.md](release-1.md), [release-checklist.md](release-checklist.md) and the review notes of 23 December 2026.
 
