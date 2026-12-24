@@ -112,6 +112,24 @@ function written(bodies: ReadonlyMap<number, Uint8Array>, trailer: string): Uint
   return result
 }
 
+interface Copy {
+  readonly stored: Uint8Array
+  readonly readable: Uint8Array
+}
+
+export function keepingEqual(before: Copy, after: Copy): Uint8Array {
+  const { bodies, trailer } = storedObjects(after.stored)
+  const [old, readableOld, readableNew] = [before.stored, before.readable, after.readable].map(
+    (bytes) => storedObjects(bytes).bodies,
+  )
+  const next = new Map(bodies)
+  for (const number of bodies.keys()) {
+    const kept = old?.get(number)
+    if (kept !== undefined && equal(readableOld?.get(number), readableNew?.get(number))) next.set(number, kept)
+  }
+  return written(next, trailer)
+}
+
 export function withOneTarget(bytes: Uint8Array): Uint8Array {
   const { bodies, trailer } = storedObjects(bytes)
   const next = new Map(bodies)

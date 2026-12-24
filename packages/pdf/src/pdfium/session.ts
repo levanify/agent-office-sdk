@@ -26,6 +26,8 @@ import { changeContent } from './content-edits.ts'
 import { shown } from './matrices.ts'
 import { readWithPdfium, type PdfiumFile } from './open.ts'
 import { insertion, pageChange, type Change } from './page-edits.ts'
+import { allows, permissionFor, type Permission } from './permissions.ts'
+import { steadySave } from './steady-save.ts'
 import { difference, inverseOf, patched, storedObjects, withOneTarget } from './stored-objects.ts'
 
 export interface PdfiumSource extends PdfWriter, ContentState {
@@ -76,6 +78,8 @@ function regionsOf({ reader, targets, names }: PdfiumFile): RegionData {
 export function editWithPdfium(pdfium: Pdfium, original: Uint8Array): PdfiumSource | Refusal {
   const opened = readWithPdfium(pdfium, original)
   if (isRefusal(opened)) return opened
+  const granted = pdfium.calls.FPDF_GetDocPermissions(opened.document())
+  const save = steadySave(pdfium, opened.document())
   let current = opened
   let isPlain = false
   let staged: { readonly step: Step; readonly next: PdfiumFile } | undefined
@@ -92,15 +96,17 @@ export function editWithPdfium(pdfium: Pdfium, original: Uint8Array): PdfiumSour
     bytes === undefined ? cannot() : isRefusal(bytes) ? bytes : readWithPdfium(pdfium, bytes)
   const changed = (change: Change | Refusal | undefined): PdfiumFile | Refusal => {
     if (change === undefined) return cannot()
-    return isRefusal(change) ? change : opening(pdfium.changed(file().bytes, change))
+    return isRefusal(change) ? change : opening(save(file().bytes, change))
   }
   const relinked = (change: Change | Refusal | undefined): PdfiumFile | Refusal => {
     if (change === undefined) return cannot()
     if (isRefusal(change)) return change
-    const bytes = pdfium.changed(file().bytes, change)
-    return opening(bytes === undefined ? undefined : pdfium.changed(withOneTarget(bytes), () => true))
+    const bytes = save(file().bytes, change)
+    return opening(bytes === undefined ? undefined : save(withOneTarget(bytes), () => true))
   }
-  const stage = (step: Step, make: () => PdfiumFile | Refusal): PdfiumFile | Refusal => {
+  const stage = (step: Step, permission: Permission, make: () => PdfiumFile | Refusal): PdfiumFile | Refusal => {
+    if (!allows(granted, permission))
+      return refuse('unsupported', 'The author of this PDF protected it against this change')
     if (staged?.step === step) return staged.next
     const next = make()
     if (!isRefusal(next)) staged = { step, next }
@@ -111,15 +117,15 @@ export function editWithPdfium(pdfium: Pdfium, original: Uint8Array): PdfiumSour
     current = next
     staged = undefined
   }
-  const pair = <T extends Step>(change: (step: T) => Change | undefined, finish = changed) => {
-    const make = (step: T) => stage(step, () => finish(change(step)))
+  const pair = <T extends Step>(permission: Permission, change: (step: T) => Change | undefined, finish = changed) => {
+    const make = (step: T) => stage(step, permission, () => finish(change(step)))
     return {
       supports: (step: T): boolean => !isRefusal(make(step)),
       apply: (step: T): void => commit(make(step)),
     }
   }
   const arranged = (step: Transition): PdfiumFile | Refusal =>
-    stage(step, () => {
+    stage(step, permissionFor(step), () => {
       const { bytes, pages, document, annotations, reader } = file()
       if ('parts' in step) return opening(patched(bytes, step))
       if ('edits' in step) {
@@ -136,19 +142,20 @@ export function editWithPdfium(pdfium: Pdfium, original: Uint8Array): PdfiumSour
       return make(pageChange(pdfium, document(), pages, step))
     })
   const nextNumber = (): number => storedObjects(file().bytes).size
-  const marks = pair((step: MarkUpdate) => {
+  const marks = pair('mark', (step: MarkUpdate) => {
     const { pages, glyphs } = file()
     return markChange(pdfium, pages, step, markedGlyphs(glyphs(step.mark.target) ?? [], step.mark))
   })
-  const figures = pair((step: FigureEdit) => figureChange(pdfium, file().pages, step))
-  const reviews = pair((step: ReviewChange) => reviewChange(pdfium, file().pages, step))
+  const figures = pair('mark', (step: FigureEdit) => figureChange(pdfium, file().pages, step))
+  const reviews = pair('mark', (step: ReviewChange) => reviewChange(pdfium, file().pages, step))
   const regions = pair(
+    'content',
     (step: RegionEdit) => regionChange(pdfium, file().pages, regionsOf(file()).names, step),
     relinked,
   )
-  const targets = pair((step: Retarget) => retargeted(pdfium, file().pages, step), relinked)
-  const outline = pair((step: Replacement) => outlined(pdfium, file().pages, step.after))
-  const insertions = pair((step: PageUpdate) => insertion(pdfium, file().pages, step))
+  const targets = pair('content', (step: Retarget) => retargeted(pdfium, file().pages, step), relinked)
+  const outline = pair('arrange', (step: Replacement) => outlined(pdfium, file().pages, step.after))
+  const insertions = pair('arrange', (step: PageUpdate) => insertion(pdfium, file().pages, step))
   return {
     get reader() {
       return current.reader
