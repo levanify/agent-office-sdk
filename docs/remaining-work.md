@@ -1,10 +1,10 @@
-# Remaining work after 0.1.0-beta.1
+# Remaining work after 0.1.0-beta.2
 
 Taken from [known-gaps.md](known-gaps.md), [release-1.md](release-1.md), [release-checklist.md](release-checklist.md) and the review notes of 23 December 2026.
 
 ## First
 
-- Do a full test run on the last commit of the next release, so that `bun run ready beta` can say "beta: ready". For this beta it was on `0cfaf8717`.
+- Let `bun run ready beta` read the reports of the full run on GitHub, so that it can say "beta: ready". For 0.1.0-beta.2 every test that GitHub can run ran there on the last commit, and the command was not used.
 - Repair the test W01 in `document-fragments.test.ts`. It reloads the page after "Save fragment" before the change is surely on the server, so the fragment can be missing on a busy computer. Read the revision before the click, and wait until the server has another one before the page loads again. Do it when the first failures of DO-53 and CMD-DOCUMENT-BUILDING-BLOCK are recorded again, because they are tied to the content of this file.
 - Wait in the PDF browser tests until a button is on before pressing a key on it. Playwright's `press` and `focus` do not wait for that, and the PDF controls are off until the live connection is up, so the key can get lost. `form-field.test.ts` failed that way once on GitHub and is repaired. The other `pdf-*.test.ts` files in `packages/checks/src/beside-chat` press a key directly in 24 lines. Which of them can really come too early was not looked at.
 - Look into the test D11 D12 in `audio-track.test.ts`, line 140. On GitHub it once read 1757 ms where the clip ends at 1750. The cause is not known. The player pauses and goes to the exact end in one step (`packages/draw/src/editor/hooks/media-player.ts`), so the test cannot have read the time between the two. Find out whether the browser reports the end late or the player stays 7 ms behind it. The file holds the recorded first failures of SL-42, SL-44 and CMD-DECK-SET-MEDIA.
@@ -35,7 +35,6 @@ Taken from [known-gaps.md](known-gaps.md), [release-1.md](release-1.md), [releas
 - Build and try the amd64 image.
 - Sign the tag, and publish proof of where the files were built.
 - Publish the packages on npm.
-- Shorten the full test run. Another session works on it.
 
 ## Sheets
 
@@ -104,7 +103,7 @@ Taken from [known-gaps.md](known-gaps.md), [release-1.md](release-1.md), [releas
 - Keep one organisation from holding both file workers with very large files.
 - Run more than one server for the same data.
 - Open files with new features in the version before after going back, or say clearly why they do not open. In a trial, 20 of 23 did not open until the next update. Nothing was lost. With the new chart kinds, 39 of 39 files opened in the beta. There, slides and documents with a funnel, treemap or sunburst cannot be downloaded as an Office file until the next update. The beta also refuses to undo a change from a radar, funnel, treemap or sunburst into columns.
-- Let a new name wait one release before it is announced, as the contract asks. In this beta 436 names did not wait, so they are held back from the list on the server until the next release. The next `bun run contract --release` writes them down.
+- Let a new name wait one release before it is announced, as the contract asks. In 0.1.0-beta.1 436 names did not wait. Since 0.1.0-beta.2 they are on the list of the server for good.
 - Run the drill with the real version before in the test runs, not only in the rehearsal. No test noticed that the version before could not start.
 - Go back more than one version without a backup, and make backups that hold only what is new.
 - Give an administrator a button to say that the clock of the server is right.

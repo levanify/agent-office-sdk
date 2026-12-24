@@ -1,6 +1,6 @@
 # Version 1: what is in it
 
-This page describes the first beta, `v0.1.0-beta.1` of 24 December 2026. The files say `0.1.0`. The facts come from the code and the tests as they stood on 23 December 2026. The [release notes](release-notes.md) say how to install it.
+This page describes the second beta, `v0.1.0-beta.2` of 24 December 2026. The files say `0.1.1`. The facts come from the code and the tests as they stood on 23 December 2026, and the eight chart kinds and the repairs of 24 December are added. The [release notes](release-notes.md) say how to install it.
 
 **Beta.** Spreadsheets, documents and slide decks work and are tested here, but not every feature has been compared with Microsoft Office. Keep the original of every file that matters.
 
@@ -29,7 +29,7 @@ PDF export of a sheet, document or deck is part of version 1 and is not a previe
 | Formulas | 483 functions, array formulas, named functions, circular references when the file turns them on, goal seek, scenarios and sensitivity tables. The View menu shows formulas in place of results |
 | Reports | A form that is built from the names in the workbook. It changes 1 to 64 inputs, shows the new results first and then writes them as one change with one undo. It keeps no recipes and has no schedule |
 | Data | Tables, pivot tables with slicers and drill-down, links to other workbooks |
-| Drawings | Charts, sparklines, shapes, and pictures over the cells or inside one |
+| Drawings | Charts, among them radar, gauge, candlestick, funnel, treemap and sunburst, sparklines, shapes, and pictures over the cells or inside one |
 | Protection | Protected sheets and workbooks, and rules for ranges |
 | Files | Opens XLSX, XLSM, XLTX, XLSB, XLS, ODS, CSV and TSV. Saves as an Excel file, XLSB, XLS, ODS, CSV, TSV and PDF. Hidden rows, columns and sheets stay hidden in ODS. A copy in another format can lose things, and the download says what |
 

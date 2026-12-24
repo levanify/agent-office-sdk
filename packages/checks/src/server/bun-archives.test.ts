@@ -8,24 +8,54 @@ import { expect, it } from 'vitest'
 import { z } from 'zod'
 
 const root = fileURLToPath(new URL('../../../../', import.meta.url))
-const names = ['core', 'ooxml', 'draw', 'sheet', 'deck', 'doc', 'server', 'react', 'board', 'table', 'pdf', 'office-addins']
+const names = [
+  'core',
+  'ooxml',
+  'draw',
+  'sheet',
+  'deck',
+  'doc',
+  'server',
+  'react',
+  'board',
+  'table',
+  'pdf',
+  'office-addins',
+]
 const run = promisify(execFile)
 
 async function workspace(folder: string): Promise<void> {
-  await cp(join(root, 'packaging'), join(folder, 'packaging'), { recursive: true, filter: (path) => !path.endsWith('/dist') })
+  await cp(join(root, 'packaging'), join(folder, 'packaging'), {
+    recursive: true,
+    filter: (path) => !path.endsWith('/dist'),
+  })
   for (const path of ['tsconfig.base.json', 'LICENSE']) await cp(join(root, path), join(folder, path))
   await symlink(join(root, 'node_modules'), join(folder, 'node_modules'))
-  for (const path of ['app/dist/assets', 'packages/draw/fonts', 'packages/draw/src/fonts', 'packages/server/migrations']) await mkdir(join(folder, path), { recursive: true })
+  for (const path of [
+    'app/dist/assets',
+    'packages/draw/fonts',
+    'packages/draw/src/fonts',
+    'packages/server/migrations',
+  ])
+    await mkdir(join(folder, path), { recursive: true })
   await symlink(join(root, 'app/node_modules'), join(folder, 'app/node_modules'))
   await writeFile(join(folder, 'app/package.json'), JSON.stringify({ name: '@office/app', dependencies: {} }))
-  for (const path of ['app/dist/index.html', 'app/dist/in-chat.html', 'packages/draw/src/fonts/font-face.ts']) await writeFile(join(folder, path), '')
+  for (const path of ['app/dist/index.html', 'app/dist/in-chat.html', 'packages/draw/src/fonts/font-face.ts'])
+    await writeFile(join(folder, path), '')
   await writeFile(join(folder, 'packages/draw/fonts/LICENCES.txt'), 'Sample font notice')
   for (const name of names) {
     const at = join(folder, 'packages', name)
     await mkdir(join(at, 'src'), { recursive: true })
-    await writeFile(join(at, 'src/public.ts'), "export const value: number = 42\n")
+    await writeFile(join(at, 'src/public.ts'), 'export const value: number = 42\n')
     await writeFile(join(at, 'README.md'), name)
-    await writeFile(join(at, 'package.json'), JSON.stringify({ name: '@office/' + name, exports: { '.': './src/public.ts' }, dependencies: name === 'board' ? { ws: '1.0.0' } : {} }))
+    await writeFile(
+      join(at, 'package.json'),
+      JSON.stringify({
+        name: '@office/' + name,
+        exports: { '.': './src/public.ts' },
+        dependencies: name === 'board' ? { ws: '1.0.0' } : {},
+      }),
+    )
   }
   const dependency = join(folder, 'packages/board/node_modules/ws')
   await mkdir(dependency, { recursive: true })
@@ -41,15 +71,27 @@ it('V01 packs every public module with declarations and dependency notices witho
     await mkdir(bin)
     await symlink(process.execPath, join(bin, 'bun'))
     const env = { PATH: bin, TMPDIR: folder, HOME: folder }
-    const build = Bun.spawn([process.execPath, '--no-env-file', '--no-install', 'packaging/packages.mjs'], { cwd: folder, env, stdout: 'pipe', stderr: 'pipe' })
-    const [code, out, errors] = await Promise.all([build.exited, Bun.readableStreamToText(build.stdout), Bun.readableStreamToText(build.stderr)])
+    const build = Bun.spawn([process.execPath, '--no-env-file', '--no-install', 'packaging/packages.mjs'], {
+      cwd: folder,
+      env,
+      stdout: 'pipe',
+      stderr: 'pipe',
+    })
+    const [code, out, errors] = await Promise.all([
+      build.exited,
+      Bun.readableStreamToText(build.stdout),
+      Bun.readableStreamToText(build.stderr),
+    ])
     expect(errors.split('\n').filter((line) => /^(Error|error):|ENOENT/.test(line))).toEqual([])
     expect(code).toBe(0)
     expect(out.trim()).toBe('Packed 12 packages into packaging/dist/archives')
     for (const name of names) {
-      const archive = join(folder, 'packaging/dist/archives/office-' + name + '-0.1.0.tgz')
-      const entry = async (file: string): Promise<string> => (await run('tar', ['-xOf', archive, 'package/' + file])).stdout
-      const card = z.object({ name: z.string(), engines: z.record(z.string(), z.string()), private: z.boolean() }).parse(JSON.parse(await entry('package.json')))
+      const archive = join(folder, 'packaging/dist/archives/office-' + name + '-0.1.1.tgz')
+      const entry = async (file: string): Promise<string> =>
+        (await run('tar', ['-xOf', archive, 'package/' + file])).stdout
+      const card = z
+        .object({ name: z.string(), engines: z.record(z.string(), z.string()), private: z.boolean() })
+        .parse(JSON.parse(await entry('package.json')))
       expect(card).toEqual({ name: '@office/' + name, engines: { bun: '1.5.0' }, private: true })
       expect(await entry('dist/public.d.ts')).toContain('value: number')
       expect(await entry('dist/public.js')).toContain('42')

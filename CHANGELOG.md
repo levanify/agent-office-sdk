@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.1.0-beta.2 (24 December 2026)
+
+The second beta. Its files say `0.1.1`. The [release notes](docs/release-notes.md) have the limits.
 
 ### Security
 

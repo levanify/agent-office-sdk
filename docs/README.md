@@ -24,7 +24,7 @@ An SDK that gives a chat application spreadsheets, slide decks and documents tha
 | [codebase.md](codebase.md) | How is the code organised, and what enforces the rules? |
 | [front-end.md](front-end.md) | How do the editors stay correct, and smooth at 60 frames a second? |
 | [known-gaps.md](known-gaps.md) | Which ways past our checks did reviewers find, and which test closes each? |
-| [remaining-work.md](remaining-work.md) | What is left to do after the first beta? |
+| [remaining-work.md](remaining-work.md) | What is left to do after the second beta? |
 | [contracts.md](contracts.md) | How do we update without breaking what customers built? |
 | [hosting.md](hosting.md) | How does it run on one computer, as our service, and at a customer? How do people try and buy it? |
 | [factory.md](factory.md) | How do agents turn a bug report into a checked fix, and stop the same mistake coming back? |

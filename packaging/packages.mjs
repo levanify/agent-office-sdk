@@ -6,13 +6,13 @@ import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 import { about } from './about.ts'
 import { script, withJs } from './compile.mjs'
+import { version } from './image-tag.mjs'
 import { compilerConfig, stopAtStrangers } from './only-this-copy.mjs'
 import { publicPackages, thirdParty } from './third-party.mjs'
 
 const run = promisify(execFile),
   root = fileURLToPath(new URL('..', import.meta.url)),
-  out = join(root, 'packaging/dist'),
-  version = '0.1.0'
+  out = join(root, 'packaging/dist')
 const names = await publicPackages(root)
 for (const name of names)
   if (!Object.hasOwn(about, name)) throw new Error('Describe the public package before packing it: ' + name)

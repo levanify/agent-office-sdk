@@ -55,7 +55,7 @@ it('V01 ships the private Compose worker and its dependencies without exposing t
       await writeFile(join(deploy, file + '.ts'), 'export const value=1')
     const args = ['--no-env-file', '--no-install', 'packaging/packages.mjs']
     await run(process.execPath, args, { cwd: folder })
-    const archive = join(folder, 'packaging/dist/archives/office-server-0.1.0.tgz')
+    const archive = join(folder, 'packaging/dist/archives/office-server-0.1.1.tgz')
     const files = (await run('tar', ['-tzf', archive])).stdout.split('\n')
     const config = Bun.YAML.parse(await readFile(join(folder, 'packaging/container/compose.yaml'), 'utf8'))
     const worker = z.object({ command: z.array(z.string()) })
