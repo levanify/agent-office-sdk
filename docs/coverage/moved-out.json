@@ -1,6 +1,6 @@
 {
   "decided": "2026-12-24",
-  "why": "Boards and tables became two projects of their own. Their features, commands and evidence stay in the history of this repository.",
+  "why": "Boards and tables became two projects of their own. Their features, commands and evidence stay in the history of this repository. The list of shared files also has what later changes touched, such as the new PDF page of 25 December 2026. What was measured on the PDF editor before that day is taken off. First failures, and measurements of other features that share these files, are kept and were not repeated.",
   "products": [
     {
       "to": "agent-whiteboard-sdk",
@@ -359,7 +359,7 @@
     {
       "path": "packages/checks/factory/expanded.ts",
       "before": "93875a98257a28633e5edc25d6b3cd1725755b2d6ababcd5dcc18b37d95f4f20",
-      "now": "70b6900cbf6ea4dac037316b271d80330d8960271b2d2e1fceb7e4072eae0b76"
+      "now": "4d75c5300db695c24148552a15058f4d0888bdab776642fc130d1028c54122bc"
     },
     {
       "path": "packages/checks/factory/expanded/action-contracts.ts",
@@ -369,7 +369,7 @@
     {
       "path": "packages/checks/factory/expanded/catalog-digests.data.ts",
       "before": "bb816e45303f90796874dadfdfd1f90a71cef0b5ee81472b41d5c95c314dbb62",
-      "now": "2311a2685fd1e36ec05ec3661e91d11a5d29572da6e04cef0dcf6f9c3358267f"
+      "now": "5b91ee84553898b99861467ad7b9bdc26ea69a1cd2661023f4c3a6c8ca9d8e6a"
     },
     {
       "path": "packages/checks/factory/expanded/catalog.ts",
@@ -874,7 +874,7 @@
     {
       "path": "packages/pdf/src/read/open-pdf.ts",
       "before": "683f3ee5576b8207bc6a7f00e74fb99d88dd3b0a37f9e5490301fccc91991e94",
-      "now": "ce9f0baa94fe9a480033c40899d05c7663f8225e36cc28ec45fb612278705a0c"
+      "now": "a16da6e21254afa96e312e80221994e4cc33c3fce855528ac9fab65e8efeaee1"
     },
     {
       "path": "packages/pdf/src/read/pdf-reader.ts",
@@ -1110,6 +1110,11 @@
       "path": "packaging/image-tag.mjs",
       "before": "82ec6206e93cc8d20863395b63729c774435142ee624947ad96de86cc9c70528",
       "now": "dfffed0a6a352e251baed270a778089f4dfeeb5798fdede9f7ddd6f6125262f0"
+    },
+    {
+      "path": "packaging/packages.mjs",
+      "before": "787b91e832d29501edee4a391904f2e56a05bfbd0e64ef6f551f214d10b756bc",
+      "now": "65ce06e6964fe904b310edee36e9c7b98d74559cf302f907b42d4cbec6bc6427"
     },
     {
       "path": "packaging/rehearse.mjs",
