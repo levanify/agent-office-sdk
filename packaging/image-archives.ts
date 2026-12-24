@@ -39,5 +39,5 @@ export async function serverArchives(out: string, stage: string, version: string
       pending.add(dependency.slice('@office/'.length))
     }
   }
-  return { dependencies, overrides }
+  return { dependencies, overrides: {} }
 }
