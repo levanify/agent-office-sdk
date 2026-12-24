@@ -18,7 +18,7 @@ const left = (xml: string): string => {
 }
 
 describe('the names a copy for others may hold', () => {
-  it('P11 has a decision for every element and every open text of drawings, charts and diagrams [cap:SH-55]', () => {
+  it('P11 has a decision for every element and every open text of drawings, charts and diagrams', () => {
     expect(
       names.undecided([
         'a',
@@ -92,6 +92,18 @@ describe('the names a copy for others may hold', () => {
         '<c:ser xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart"><c:f>\'SECRET plan\'!$B$2:$B$9</c:f><c:v>12</c:v></c:ser>',
       ),
     ).toContain('<c:f>Sheet1!$B$2:$B$9</c:f><c:v>12</c:v>')
+  })
+  it('P11 keeps the colours of a style part of a chart, and no words that only the file says [cap:SH-55]', () => {
+    const cs = `xmlns:cs="http://schemas.microsoft.com/office/drawing/2012/chartStyle" ${a}`,
+      colours = '<a:schemeClr val="accent1"/><cs:variation><a:lumMod val="60000"/></cs:variation>'
+    expect(
+      left(
+        `<cs:colorStyle ${cs} meth="cycle" id="10" note="SECRET">${colours}<cs:extLst>SECRET</cs:extLst></cs:colorStyle>`,
+      ),
+    ).toBe(`<cs:colorStyle ${cs} meth="cycle" id="10">${colours}</cs:colorStyle>`)
+    expect(left(`<cs:title ${cs} mods="SECRET-1"><cs:lnRef idx="0"/></cs:title>`)).toBe(
+      `<cs:title ${cs}><cs:lnRef idx="0"/></cs:title>`,
+    )
   })
   it('P11 gives back the same tree when there is nothing to leave out', () => {
     const tree = readXml(
