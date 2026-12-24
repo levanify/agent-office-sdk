@@ -10,7 +10,6 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
-import { version } from '../../src/server/release-version.ts'
 
 const here = fileURLToPath(new URL('../../../../packaging/', import.meta.url))
 const guide = filesInGuide(await readFile(join(here, '../docs/guide/put-it-in-your-app.md'), 'utf8'))
@@ -54,6 +53,7 @@ const check = async (valid: boolean) => {
 const write = (name: string, data: string) => writeFile(join(folder, name), data)
 
 async function install(extra: readonly string[] = []) {
+  const { version } = await import('../../src/server/release-version.ts')
   const overrides: Record<string, string> = {}
   for (const name of ['sheet', 'core', 'draw', 'ooxml', ...extra]) {
     const archive = 'office-' + name + '-' + version + '.tgz'
