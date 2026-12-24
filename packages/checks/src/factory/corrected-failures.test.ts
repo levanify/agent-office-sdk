@@ -20,7 +20,7 @@ const decided = async () => {
   return { text, kept, claims, decision, files: new Map(decision.map(({ file, test }) => [file, test] as const)) }
 }
 
-it('M04 replaces exactly the two first failures of facing pages and the one of clustered spacing, and names them [cap:WORK-G1]', async () => {
+it('M04 replaces exactly the two first failures of facing pages, the one of clustered spacing and the three of the archives, and names them [cap:WORK-G1]', async () => {
   const { kept, claims, decision, files } = await decided()
   const { errors, remaining, replaced } = corrections(decision, { kept, claims, files })
   expect(errors).toEqual([])
@@ -28,39 +28,47 @@ it('M04 replaces exactly the two first failures of facing pages and the one of c
     ['DO-18', 'docs/coverage/evidence/do-18-red.json'],
     ['DO-18', 'docs/coverage/evidence/do-18-42d606e1-red.json'],
     ['TC03', 'docs/coverage/evidence/tc03-e592d3dd-red.json'],
+    ['WORK-H4', 'docs/coverage/evidence/work-h4-f60e55c7-bun-archives-red.json'],
+    ['WORK-H4', 'docs/coverage/evidence/work-h4-19ac7afb-bundle-red.json'],
+    ['WORK-H4', 'docs/coverage/evidence/work-h4-834ce5c5-red.json'],
   ])
   expect(new Set(kept.filter((one) => !remaining.includes(one)).map(({ path }) => path))).toEqual(
     new Set(replaced.map(({ path }) => path)),
   )
   expect(lostCoverage([], claims, remaining)).toEqual([])
-  expect(lostCoverage([], claims, kept)).toHaveLength(3)
+  expect(lostCoverage([], claims, kept)).toHaveLength(6)
 })
 
-it('M04 refuses a third corrected feature, another failure and any other claim or test [cap:WORK-G1]', async () => {
+it('M04 refuses a fourth corrected feature, another failure and any other claim or test [cap:WORK-G1]', async () => {
   const { text, kept } = await decided(),
-    [facing, spacing] = z.tuple([planted, planted]).parse(JSON.parse(text)),
-    other = kept.find(({ id }) => id === 'WORK-H4')
+    [facing, spacing, ...archives] = z.tuple([planted, planted, planted, planted, planted]).parse(JSON.parse(text)),
+    [packed, bundled, guided] = archives,
+    other = kept.find(({ id }) => id === 'WORK-H1')
   if (other === undefined) throw new Error('No other failure to plant')
   const strange = { path: other.path, digest: other.digest },
     [first, second] = facing.failures,
     [only] = spacing.failures
   const refused = [
-    [facing],
-    [spacing],
-    [spacing, facing],
-    [facing, facing],
-    [facing, spacing, spacing],
-    [facing, spacing, { ...spacing, id: 'WORK-H4', failures: [strange] }],
+    [facing, spacing],
+    [facing, ...archives],
+    [spacing, ...archives],
+    [spacing, facing, ...archives],
+    [facing, facing, ...archives],
+    [facing, spacing, packed, bundled],
+    [facing, spacing, bundled, packed, guided],
+    [facing, spacing, packed, packed, guided],
+    [facing, spacing, ...archives, guided],
+    [facing, spacing, ...archives, { ...spacing, id: 'WORK-H1', failures: [strange] }],
     ...[
       { ...facing, failures: [first, second, first] },
       { ...facing, failures: [first, second, strange] },
       { ...facing, failures: [first, strange] },
       { ...facing, failures: [first] },
       { ...facing, failures: [first, first] },
-      { ...facing, id: 'WORK-H4' },
+      { ...facing, id: 'WORK-H1' },
       { ...facing, file: 'packages/checks/src/server/packing-a-copy.test.ts' },
       { ...facing, reason: ' ' },
-    ].map((one) => [one, spacing]),
+    ].map((one) => [one, spacing, ...archives]),
     ...[
       { ...spacing, failures: [] },
       { ...spacing, failures: [only, strange] },
@@ -68,7 +76,15 @@ it('M04 refuses a third corrected feature, another failure and any other claim o
       { ...spacing, id: 'TC04' },
       { ...spacing, file: 'packages/draw/src/charts/stock.test.ts' },
       { ...spacing, reason: ' ' },
-    ].map((one) => [facing, one]),
+    ].map((one) => [facing, one, ...archives]),
+    ...[
+      { ...guided, failures: [] },
+      { ...guided, failures: [...guided.failures, strange] },
+      { ...guided, failures: [strange] },
+      { ...guided, id: 'WORK-H1' },
+      { ...guided, file: 'packages/checks/src/server/image-archives.test.ts' },
+      { ...guided, reason: ' ' },
+    ].map((one) => [facing, spacing, packed, bundled, one]),
   ]
   for (const list of refused) expect(() => readCorrections(JSON.stringify(list)), JSON.stringify(list)).toThrow()
 })

@@ -4,7 +4,7 @@ This is the list for the person who releases Sheets, Documents and Decks as a be
 
 | | Step | What it proves |
 | --- | --- | --- |
-| 1 | Make a branch `release/VERSION` from `main`. Raise the number in `packaging/image-tag.mjs`, the manifests, the guide and `bun.lock`. A number is never used twice | A file name never comes with other contents |
+| 1 | Make a branch `release/VERSION` from `main`. Raise the number in `packaging/image-tag.mjs`, `compose.yaml`, `Dockerfile.tools`, `create-server.ts` and the guide. A number is never used twice | A file name never comes with other contents |
 | 2 | `bun run contract --release DAY` | The names that customers may rely on are written down |
 | 3 | Update the changelog, the [notes](release-notes.md) and [release-1.md](release-1.md). The notes have the heading `## Agent Office SDK VERSION`, and what follows it becomes the text on GitHub | People read what is in it |
 | 4 | Look through every commit since the last public one for secrets, private files, names and mail addresses, also the author and committer | Nothing private becomes public. A public commit cannot be taken back |

@@ -1,0 +1,11 @@
+{
+ "id": "WORK-H4",
+ "kind": "red",
+ "build": "c4c54dbfff563d7f8d86bcc1b6ec0764eb16ecde",
+ "run": "bun --no-env-file --no-install packages/checks/factory/runtime/tests.ts --workers=2 packages/checks/src/server/image-archives.test.ts",
+ "fixture": "packages/checks/src/server/image-archives.test.ts",
+ "expected": "error: @office/board@0.1.1 failed to resolve",
+ "actual": "AssertionError: expect(received).toContain(expected)\n\nExpected to contain: \"without it the server cannot draw pictures\"\nReceived: \"Resolving dependencies\\nResolved, downloaded and extracted [1]\\nerror: --offline: no cached manifest for \\\"@office/board\\\" (run once online, or use --prefer-offline)\\nerror: @office/board@0.1.1 failed to resolve",
+ "file": "packages/checks/src/server/image-archives.test.ts",
+ "title": "V01 installs only the server dependency graph from offline Office archives [cap:WORK-H4]"
+}

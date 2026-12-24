@@ -36,6 +36,21 @@ const list = z
       'packages/draw/src/charts/draw-chart.test.ts',
       z.tuple([failure('docs/coverage/evidence/tc03-e592d3dd-red.json')]).readonly(),
     ),
+    correction(
+      'WORK-H4',
+      'packages/checks/src/server/bun-archives.test.ts',
+      z.tuple([failure('docs/coverage/evidence/work-h4-f60e55c7-bun-archives-red.json')]).readonly(),
+    ),
+    correction(
+      'WORK-H4',
+      'packages/checks/src/server/bun-bundle.test.ts',
+      z.tuple([failure('docs/coverage/evidence/work-h4-19ac7afb-bundle-red.json')]).readonly(),
+    ),
+    correction(
+      'WORK-H4',
+      'packages/checks/src/server/consumer-archives.test.ts',
+      z.tuple([failure('docs/coverage/evidence/work-h4-834ce5c5-red.json')]).readonly(),
+    ),
   ])
   .readonly()
 export type Corrections = z.infer<typeof list>
