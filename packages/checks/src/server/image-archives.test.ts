@@ -3,7 +3,7 @@ import { cp, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/pr
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, it } from 'vitest'
-import { version } from '../../../../packaging/image-tag.mjs'
+import { version } from './release-version.ts'
 
 it('V01 installs only the server dependency graph from offline Office archives [cap:WORK-H4]', async () => {
   const root = join(import.meta.dirname, '../../../..')

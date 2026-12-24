@@ -1,9 +1,9 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { z } from 'zod'
 import type { Office } from '@office/server'
-import { version } from '../../../../packaging/image-tag.mjs'
 import { Browser, type Page } from './browser.ts'
 import { holding, makePlace, openOffice, saying, type Place } from './test-office.ts'
+import { version } from './release-version.ts'
 
 const field = (page: Page, name: string): string =>
   z

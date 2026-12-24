@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 import { expect, it } from 'vitest'
-import { version } from '../../../../packaging/image-tag.mjs'
+import { version } from './release-version.ts'
 
 it('V01 exports and restores only the selected local server and tool images [cap:WORK-H4]', async () => {
   const root = fileURLToPath(new URL('../../../../', import.meta.url))

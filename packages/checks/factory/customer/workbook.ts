@@ -10,7 +10,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
-import { version } from '../../../../packaging/image-tag.mjs'
+import { version } from '../../src/server/release-version.ts'
 
 const here = fileURLToPath(new URL('../../../../packaging/', import.meta.url))
 const guide = filesInGuide(await readFile(join(here, '../docs/guide/put-it-in-your-app.md'), 'utf8'))

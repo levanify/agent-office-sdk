@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 import { expect, it } from 'vitest'
 import { z } from 'zod'
-import { version } from '../../../../packaging/image-tag.mjs'
+import { version } from './release-version.ts'
 
 const root = fileURLToPath(new URL('../../../../', import.meta.url))
 const names = [

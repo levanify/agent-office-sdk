@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path'
 import { promisify } from 'node:util'
 import { expect, it } from 'vitest'
 import { z } from 'zod'
-import { version } from '../../../../packaging/image-tag.mjs'
+import { version } from './release-version.ts'
 
 it('C09 resolves indirect SDK archives from the guide in a standalone Bun project [cap:WORK-H4]', async () => {
   const guide = await readFile(new URL('../../../../docs/guide/put-it-in-your-app.md', import.meta.url), 'utf8')

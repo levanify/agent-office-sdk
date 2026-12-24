@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { promisify } from 'node:util'
 import { it, expect } from 'vitest'
 import { z } from 'zod'
-import { version } from '../../../../packaging/image-tag.mjs'
+import { version } from './release-version.ts'
 
 it('V01 ships the private Compose worker and its dependencies without exposing them as SDK exports [cap:WORK-H4]', async () => {
   const root = join(import.meta.dirname, '../../../..')
