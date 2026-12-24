@@ -37,6 +37,8 @@ import { navigate } from '../layout/navigation.ts'
 import { renderPage } from '../layout/render-page.ts'
 import { previews } from '../layout/thumbnails.ts'
 import { search } from './search.ts'
+import type { Pdfium } from '../pdfium/engine.ts'
+import { readWithPdfium } from '../pdfium/open.ts'
 import { visibleMarks, markedPage, type MarkUpdate } from '../model/markup.ts'
 import { changedMarks, writeMarkup, glyphReader } from '../file/markup-objects.ts'
 import { writeDrawings } from '../file/drawing-objects.ts'
@@ -188,6 +190,7 @@ function parsePdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace) {
   }
   return {
     reader,
+    editable: () => !isRefusal(baseObjects(file, new Set(), pages, source)),
     bare: file.bytes,
     markings,
     raw,
@@ -211,8 +214,14 @@ function parsePdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace) {
   }
 }
 
-export function openPdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace): IndexedPdfReader | Refusal {
+export function openPdf(
+  bytes: Uint8Array,
+  face?: FontFace,
+  bold?: FontFace,
+  pdfium?: Pdfium,
+): IndexedPdfReader | Refusal {
   const result = parsePdf(bytes, face, bold)
+  if (pdfium !== undefined && (isRefusal(result) || !result.editable())) return readWithPdfium(pdfium, bytes)
   return isRefusal(result) ? result : result.reader
 }
 
@@ -221,9 +230,19 @@ export interface PdfSource extends PdfWriter {
   readonly checkpoint: () => () => void
   readonly copy: () => Uint8Array
 }
-export function openPdfSource(bytes: Uint8Array, face?: FontFace, bold?: FontFace): PdfSource | Refusal {
+export function openPdfSource(
+  bytes: Uint8Array,
+  face?: FontFace,
+  bold?: FontFace,
+  pdfium?: Pdfium,
+): PdfSource | Refusal {
   const open = (raw: Uint8Array) => parsePdf(raw, face, bold)
-  const first = open(bytes.slice())
+  const own = bytes.slice()
+  const first = open(own)
+  if (pdfium !== undefined && (isRefusal(first) || !first.editable())) {
+    const reader = readWithPdfium(pdfium, own)
+    return isRefusal(reader) ? reader : { reader, checkpoint: () => () => undefined, copy: () => own.slice() }
+  }
   if (isRefusal(first)) return first
   let current = first
   let cached: { readonly turn: Update; readonly next: typeof current } | undefined

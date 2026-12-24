@@ -43,6 +43,7 @@ const checked = [
   'speed',
 ]
 export const libraries = new Set([
+  '@embedpdf/pdfium',
   '@modelcontextprotocol/client',
   '@modelcontextprotocol/ext-apps',
   '@modelcontextprotocol/sdk',
@@ -228,11 +229,12 @@ export const places = [
     'calculator',
     'file',
   ]),
+  place('packages/pdf/src/pdfium/*', 'reading and changing a PDF with PDFium', 'anywhere', ['model', 'layout', 'read']),
   place(
     'packages/{type}/src/read/*',
     'what an agent sees of a file: outline, content, search entries, traces',
     'anywhere',
-    ['model', 'calculator', 'layout', 'file', 'charts', 'locale'],
+    ['model', 'calculator', 'layout', 'file', 'charts', 'locale', 'pdfium'],
   ),
   place('packages/{type}/src/editor/*', 'one React component of the editor', 'browser', [
     'model',

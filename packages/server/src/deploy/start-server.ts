@@ -11,6 +11,7 @@ import { nameOfEdit, withoutEarly, type Announced } from '../contract/announced.
 import { CannotStart } from './cannot-start.ts'
 import { createServer, type Office, type ServerOptions } from './create-server.ts'
 import { pdfPages } from './pdf-pages.ts'
+import { pdfReading } from './pdf-reading.ts'
 import { joinedTypes } from './joined-types.ts'
 import { mustKeep, ownList, promisesAt, writeDown, type PromisePlace } from './kept-promises.ts'
 import { after, every } from './lifetime.ts'
@@ -170,7 +171,8 @@ export async function startServer({
     )
   const own = announced ?? (await ownList()),
     promises = await promisesAt(place, own),
-    types = await joinedTypes(fontFolder, (fonts) => (pages ? [pdfPages(fonts)] : [])),
+    pdfium = pages ? await pdfReading() : undefined,
+    types = await joinedTypes(fontFolder, (fonts) => (pages ? [pdfPages(fonts, pdfium)] : [])),
     office = createServer({
       ...options,
       outside,

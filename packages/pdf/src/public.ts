@@ -1,4 +1,5 @@
 import { openPdf } from './read/open-pdf.ts'
+export { loadPdfium, type Pdfium } from './pdfium/engine.ts'
 export { openPdf, openPdfSource, type PdfSource } from './read/open-pdf.ts'
 export type { IndexedPdfReader, PdfReader } from './read/pdf-reader.ts'
 import { combine, split, type FileInput } from './file/page-files.ts'

@@ -19,6 +19,7 @@ import {
   insertPage,
   setBookmarks,
   type PdfSource,
+  type Pdfium,
   pageManifest,
   pdfPageAt,
   pdfRender,
@@ -278,9 +279,9 @@ function read(source: PdfSource, ask: ReadAsk): ReadPart | Refusal {
   return { ...more, objects: text.map((item) => ({ ...item, place: ask.place ?? item.place, pdf })) }
 }
 
-export function pdfPages(fonts?: FontBook): Served<'pdf'> {
+export function pdfPages(fonts?: FontBook, pdfium?: Pdfium): Served<'pdf'> {
   const face = (bold: boolean) => fonts?.face({ family: 'Liberation Mono', bold, italic: false })
-  const inspect = (bytes: Uint8Array) => openPdf(bytes, face(false), face(true))
+  const inspect = (bytes: Uint8Array) => openPdf(bytes, face(false), face(true), pdfium)
   const core = defineType<PdfSource, PdfSource>()({
     name: 'pdf',
     edits: pdfCommands,
@@ -289,7 +290,7 @@ export function pdfPages(fonts?: FontBook): Served<'pdf'> {
       throw Error('Open an uploaded PDF')
     },
     open: (snapshot) => {
-      const opened = openPdfSource(snapshot, face(false), face(true))
+      const opened = openPdfSource(snapshot, face(false), face(true), pdfium)
       if (isRefusal(opened)) throw Error(opened.message)
       return opened
     },
