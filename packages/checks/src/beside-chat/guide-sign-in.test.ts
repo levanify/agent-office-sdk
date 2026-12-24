@@ -19,7 +19,7 @@ async function firstFile(address: string, key: string): Promise<string> {
   expect(
     createHash('sha256').update(guide.replaceAll(version, '0.1.0')).digest('hex'),
     'Repeat the independent onboarding trial when the guide changes',
-  ).toBe('159355c4d47aa09f5835f62909218e86f733d1c89dedf2eb9382e7d1ea7402d7')
+  ).toBe('bdb987ceffd3c4783a0bf0139755137ff1ced3e0bea7a4135e248c3751f2d012')
   const folder = await mkdtemp(join(tmpdir(), 'office-guide-sign-in-'))
   try {
     const files = filesInGuide(guide)

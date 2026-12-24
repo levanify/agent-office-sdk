@@ -37,14 +37,14 @@ it('M04 names every newly active feature without a row, apart for version 1 and 
   const { errors, missing } = await see([
     ...without,
     row('PD-70'),
-    row('BO-30'),
+    row('PD-69'),
     row('PD-60', 'partial'),
     row('SH-32', 'implemented'),
   ])
   expect(errors).toEqual([])
   expect(missing.filter(({ place }) => place === 'preview')).toEqual([
     { id: 'PD-70', place: 'preview', why: undefined, tests: [] },
-    { id: 'BO-30', place: 'preview', why: undefined, tests: [] },
+    { id: 'PD-69', place: 'preview', why: undefined, tests: [] },
   ])
   expect(missing.filter(({ place }) => place === 'version 1')).toEqual(
     named.map((id) => ({ id, place: 'version 1', why: undefined, tests: [own] })),

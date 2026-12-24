@@ -72,7 +72,7 @@ it('V01 packs every public module with declarations and dependency notices witho
     ])
     expect(errors.split('\n').filter((line) => /^(Error|error):|ENOENT/.test(line))).toEqual([])
     expect(code).toBe(0)
-    expect(out.trim()).toBe('Packed 12 packages into packaging/dist/archives')
+    expect(out.trim()).toBe(`Packed ${names.length} packages into packaging/dist/archives`)
     for (const name of names) {
       const archive = join(folder, 'packaging/dist/archives/office-' + name + `-${version}.tgz`)
       const entry = async (file: string): Promise<string> =>
