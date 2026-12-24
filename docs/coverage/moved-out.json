@@ -363,7 +363,7 @@
     {
       "path": "packages/checks/factory/expanded/catalog-digests.data.ts",
       "before": "bb816e45303f90796874dadfdfd1f90a71cef0b5ee81472b41d5c95c314dbb62",
-      "now": "4d111daa6719b7b1e8ceb90e45586bb6b3303978d40b501111049b69280fc302"
+      "now": "2b8e9b304829342108e739291b80b2d98b92e01b8034eb31186029e42d35cf20"
     },
     {
       "path": "packages/checks/factory/expanded/catalog.ts",
@@ -449,6 +449,11 @@
       "path": "packages/checks/src/beside-chat/guide-sign-in.test.ts",
       "before": "3f9e8e31cc98bd2b4211713e48708c571bef3419d1f1c2fb02adcd04cd06a84a",
       "now": "13c07a14cbfec475b1390ef6587565003acdc3c42a1ebf4c8f219403ab4ddf7a"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/movie-of-a-deck.ts",
+      "before": "91bb61077bf3c9b0ad81fafa039413319cdf5be48f9197001c63a4ce57dce402",
+      "now": "cf0031954c38996477f9c6ee1250eaf6996b73d25abef0c61c0a72af26ec092d"
     },
     {
       "path": "packages/checks/src/beside-chat/preview-labels.test.ts",
