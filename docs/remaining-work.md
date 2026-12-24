@@ -28,7 +28,7 @@ Taken from [known-gaps.md](known-gaps.md), [release-1.md](release-1.md), [releas
 - Make a list of all fields that were added since the last public version.
 - Give the 14 parts that share the tests of another feature a record of their own.
 - Pass the stricter check for a release to customers.
-- Compare the new chart kinds with Office, and SH-55, SH-57, SH-58 and SH-60 again, because their Excel files changed after the beta. SH-60-EXT goes with SH-60. The files are ready, Office must open them. [v1.md](coverage/v1.md#m04-what-changed-after-the-beta) names them.
+- Let the Office check open each file a second time after Office saved it. The tool does not do that. On 24 December 2026 it was done by hand for `new-kinds-newer-format` in all three apps and for 32 saved workbooks in Excel, with charts and without, and all of them open.
 
 ## Releasing
 
@@ -46,6 +46,7 @@ Taken from [known-gaps.md](known-gaps.md), [release-1.md](release-1.md), [releas
 - Insert and remove rows and columns in workbooks with buttons, form controls or embedded objects.
 - Show `#REF!` in a sensitivity table whose input cells were deleted. It keeps its old numbers today, marked as out of date.
 - Keep closed groups after an XLSX download and upload when a row or column was inserted beside their button.
+- Let people colour the new first point of a chart after they inserted a row above its data and widened its range to include that row. Today this is refused with "The point that this changes is no longer in the chart", for column and pie charts too.
 - Draw sheets that run from right to left in that direction.
 - Show in the editor where a full page ends, and let people set page breaks there.
 - Say so when a sheet command has nothing to do.
@@ -86,6 +87,7 @@ Taken from [known-gaps.md](known-gaps.md), [release-1.md](release-1.md), [releas
 - Keep a typed change when another change to the same paragraph was saved first and the words still fit.
 - Show unsaved text in Decks and Sheets before the person leaves the text box or the cell.
 - Draw a group of a treemap or sunburst twice when its rows are not next to each other, as Office does. We draw it as one group.
+- Try what gets lost when a file with a funnel, treemap or sunburst is downloaded and uploaded again: from reading the code, not from a measurement, line settings of an earlier chart kind (markers and smoothing) can be missing after changing back, and an error such as `#N/A` in a funnel of a deck or document should come back as a blank.
 - Bring fonts for Chinese, Japanese and Korean text.
 - Check the structure of DOC, XLS, XLSB, ODT, ODS and RTF files before a download, as for the newer formats.
 - Give a full copy the current title after a file was renamed.

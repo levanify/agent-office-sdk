@@ -8,7 +8,7 @@
 
 ### Added
 
-- Eight more chart kinds in Sheets, Documents and Decks: radar, filled radar, gauge, candlestick, high low close, funnel, treemap and sunburst. They were not compared with Office yet.
+- Eight more chart kinds in Sheets, Documents and Decks: radar, filled radar, gauge, candlestick, high low close, funnel, treemap and sunburst. Excel, Word and PowerPoint 16.118 for Mac opened and saved files with all eight, and their titles, labels and numbers stayed the same.
 
 ### Fixed
 
