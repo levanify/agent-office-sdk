@@ -1,0 +1,14 @@
+{
+  "id": "H15",
+  "kind": "native",
+  "build": "3cd08848a77527dd8530560f0006c279130d1b69",
+  "run": "Microsoft Excel opens and saves each file, and our reader opens what it saved",
+  "fixture": "charts",
+  "expected": "10 matched",
+  "actual": "10 matched",
+  "client": "Microsoft Excel 16.118 for Mac",
+  "scope": "Only the places and facts listed in the rows, in this program version on macOS",
+  "provider": "Synthetic files made by our SDK, with expected results written beforehand",
+  "path": "docs/coverage/evidence/native/h15-excel-3cd08848-cases.json",
+  "digest": "aac32d225342f0f8d7962e5f54ae685f2f044ce489aac3d0b450070d1cca9420"
+}

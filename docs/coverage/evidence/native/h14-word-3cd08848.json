@@ -1,0 +1,14 @@
+{
+  "id": "H14",
+  "kind": "native",
+  "build": "3cd08848a77527dd8530560f0006c279130d1b69",
+  "run": "Microsoft Word opens and saves each file, and our reader opens what it saved",
+  "fixture": "new-kinds-classic, new-kinds-newer-format",
+  "expected": "154 matched",
+  "actual": "154 matched",
+  "client": "Microsoft Word 16.118 for Mac",
+  "scope": "Only the places and facts listed in the rows, in this program version on macOS",
+  "provider": "Synthetic files made by our SDK, with expected results written beforehand",
+  "path": "docs/coverage/evidence/native/h14-word-3cd08848-cases.json",
+  "digest": "3167f6c7bc576f9b43848b4e3b4d88db6b07980df7795a11bd7db81584945b4d"
+}

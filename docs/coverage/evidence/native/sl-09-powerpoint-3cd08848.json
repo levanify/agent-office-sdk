@@ -1,0 +1,14 @@
+{
+  "id": "SL-09",
+  "kind": "native",
+  "build": "3cd08848a77527dd8530560f0006c279130d1b69",
+  "run": "Microsoft PowerPoint opens and saves each file, and our reader opens what it saved",
+  "fixture": "slide-numbers",
+  "expected": "16 matched",
+  "actual": "16 matched",
+  "client": "Microsoft PowerPoint 16.118 for Mac",
+  "scope": "Only the places and facts listed in the rows, in this program version on macOS",
+  "provider": "Synthetic files made by our SDK, with expected results written beforehand",
+  "path": "docs/coverage/evidence/native/sl-09-powerpoint-3cd08848-cases.json",
+  "digest": "238466173ae0962581a394b7a67ed00653e9b96f065b8809e882731049c433f9"
+}

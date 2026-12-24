@@ -1,0 +1,14 @@
+{
+  "id": "H14",
+  "kind": "native",
+  "build": "3cd08848a77527dd8530560f0006c279130d1b69",
+  "run": "Microsoft PowerPoint opens and saves each file, and our reader opens what it saved",
+  "fixture": "new-kinds-classic, new-kinds-newer-format",
+  "expected": "163 matched",
+  "actual": "163 matched",
+  "client": "Microsoft PowerPoint 16.118 for Mac",
+  "scope": "Only the places and facts listed in the rows, in this program version on macOS",
+  "provider": "Synthetic files made by our SDK, with expected results written beforehand",
+  "path": "docs/coverage/evidence/native/h14-powerpoint-3cd08848-cases.json",
+  "digest": "b11b78598f7180ff3aa3b61e81d9531d4d33f48df092e6617ef6c0216d6d80f3"
+}

@@ -1,0 +1,14 @@
+{
+  "id": "H02",
+  "kind": "native",
+  "build": "3cd08848a77527dd8530560f0006c279130d1b69",
+  "run": "Microsoft Excel opens and saves each file, and our reader opens what it saved",
+  "fixture": "finance-charts",
+  "expected": "10 matched",
+  "actual": "10 matched",
+  "client": "Microsoft Excel 16.118 for Mac",
+  "scope": "Only the places and facts listed in the rows, in this program version on macOS",
+  "provider": "Synthetic files made by our SDK, with expected results written beforehand",
+  "path": "docs/coverage/evidence/native/h02-excel-3cd08848-cases.json",
+  "digest": "7dbb6f810d6168003a20c63b4ce1e1f01a5ff5776e81cc2aa229c0f0098d1a69"
+}

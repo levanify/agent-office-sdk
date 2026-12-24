@@ -1,0 +1,195 @@
+{
+  "id": "DO-70",
+  "build": "3cd08848a77527dd8530560f0006c279130d1b69",
+  "rows": [
+    {
+      "fixture": "report-as-odt",
+      "input": "903f2b6af40aacab3b7089bb395a3aee13656f43a404da5dfa8840b94d185ae5",
+      "saved": "29184adad343bff73ef30c0194044037c417d9425b750a1544883d0dde43393f",
+      "at": "page 1 says Harbour report for Ada · in the PDF from Office",
+      "operation": "a report is given out as ODT. Only our writing is compared, not our reading",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-as-odt",
+      "input": "903f2b6af40aacab3b7089bb395a3aee13656f43a404da5dfa8840b94d185ae5",
+      "saved": "29184adad343bff73ef30c0194044037c417d9425b750a1544883d0dde43393f",
+      "at": "page 1 says Traffic grew · in the PDF from Office",
+      "operation": "a report is given out as ODT. Only our writing is compared, not our reading",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-as-odt",
+      "input": "903f2b6af40aacab3b7089bb395a3aee13656f43a404da5dfa8840b94d185ae5",
+      "saved": "29184adad343bff73ef30c0194044037c417d9425b750a1544883d0dde43393f",
+      "at": "page 1 says fast · in the PDF from Office",
+      "operation": "a report is given out as ODT. Only our writing is compared, not our reading",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-as-odt",
+      "input": "903f2b6af40aacab3b7089bb395a3aee13656f43a404da5dfa8840b94d185ae5",
+      "saved": "29184adad343bff73ef30c0194044037c417d9425b750a1544883d0dde43393f",
+      "at": "page 1 says 2. Second step · in the PDF from Office",
+      "operation": "a report is given out as ODT. Only our writing is compared, not our reading",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-as-odt",
+      "input": "903f2b6af40aacab3b7089bb395a3aee13656f43a404da5dfa8840b94d185ae5",
+      "saved": "29184adad343bff73ef30c0194044037c417d9425b750a1544883d0dde43393f",
+      "at": "page 1 says Since last year · in the PDF from Office",
+      "operation": "a report is given out as ODT. Only our writing is compared, not our reading",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-as-odt",
+      "input": "903f2b6af40aacab3b7089bb395a3aee13656f43a404da5dfa8840b94d185ae5",
+      "saved": "29184adad343bff73ef30c0194044037c417d9425b750a1544883d0dde43393f",
+      "at": "page 1 says Harbour office · in the PDF from Office",
+      "operation": "a report is given out as ODT. Only our writing is compared, not our reading",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-as-odt",
+      "input": "903f2b6af40aacab3b7089bb395a3aee13656f43a404da5dfa8840b94d185ae5",
+      "saved": "29184adad343bff73ef30c0194044037c417d9425b750a1544883d0dde43393f",
+      "at": "page 1 says Leaf 1 · in the PDF from Office",
+      "operation": "a report is given out as ODT. Only our writing is compared, not our reading",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-as-odt",
+      "input": "903f2b6af40aacab3b7089bb395a3aee13656f43a404da5dfa8840b94d185ae5",
+      "saved": "29184adad343bff73ef30c0194044037c417d9425b750a1544883d0dde43393f",
+      "at": "page 2 says Table 1: Ships at each quay · in the PDF from Office",
+      "operation": "a report is given out as ODT. Only our writing is compared, not our reading",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-as-odt",
+      "input": "903f2b6af40aacab3b7089bb395a3aee13656f43a404da5dfa8840b94d185ae5",
+      "saved": "29184adad343bff73ef30c0194044037c417d9425b750a1544883d0dde43393f",
+      "at": "page 2 says South 30 · in the PDF from Office",
+      "operation": "a report is given out as ODT. Only our writing is compared, not our reading",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-as-odt",
+      "input": "903f2b6af40aacab3b7089bb395a3aee13656f43a404da5dfa8840b94d185ae5",
+      "saved": "29184adad343bff73ef30c0194044037c417d9425b750a1544883d0dde43393f",
+      "at": "page 2 says Turn to page 2 · in the PDF from Office",
+      "operation": "a report is given out as ODT. Only our writing is compared, not our reading",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "report-as-odt",
+      "input": "903f2b6af40aacab3b7089bb395a3aee13656f43a404da5dfa8840b94d185ae5",
+      "saved": "29184adad343bff73ef30c0194044037c417d9425b750a1544883d0dde43393f",
+      "at": "page 2 says Leaf 2 · in the PDF from Office",
+      "operation": "a report is given out as ODT. Only our writing is compared, not our reading",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "saved-by-word-as-odt",
+      "input": "9bcf0ba14dd0c00c2ba6418ba2cd9fa49e855dfde81e050c3f498017ad204c75",
+      "saved": "5ce51ebba2f5f4fe5719f2217344c4fd5de90970998bd4fe027f71eea50edd1b",
+      "at": "paragraph 1 text · reopened by us",
+      "operation": "Word opens a document, saves it itself as ODT, and we read what Word saved",
+      "expected": "Harbour minutes",
+      "actual": "Harbour minutes"
+    },
+    {
+      "fixture": "saved-by-word-as-odt",
+      "input": "9bcf0ba14dd0c00c2ba6418ba2cd9fa49e855dfde81e050c3f498017ad204c75",
+      "saved": "5ce51ebba2f5f4fe5719f2217344c4fd5de90970998bd4fe027f71eea50edd1b",
+      "at": "paragraph 1 style · reopened by us",
+      "operation": "Word opens a document, saves it itself as ODT, and we read what Word saved",
+      "expected": "heading 1",
+      "actual": "heading 1"
+    },
+    {
+      "fixture": "saved-by-word-as-odt",
+      "input": "9bcf0ba14dd0c00c2ba6418ba2cd9fa49e855dfde81e050c3f498017ad204c75",
+      "saved": "5ce51ebba2f5f4fe5719f2217344c4fd5de90970998bd4fe027f71eea50edd1b",
+      "at": "paragraph 2 text · reopened by us",
+      "operation": "Word opens a document, saves it itself as ODT, and we read what Word saved",
+      "expected": "Traffic grew in Café 東京.",
+      "actual": "Traffic grew in Café 東京."
+    },
+    {
+      "fixture": "saved-by-word-as-odt",
+      "input": "9bcf0ba14dd0c00c2ba6418ba2cd9fa49e855dfde81e050c3f498017ad204c75",
+      "saved": "5ce51ebba2f5f4fe5719f2217344c4fd5de90970998bd4fe027f71eea50edd1b",
+      "at": "paragraph 3 in a list · reopened by us",
+      "operation": "Word opens a document, saves it itself as ODT, and we read what Word saved",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "saved-by-word-as-odt",
+      "input": "9bcf0ba14dd0c00c2ba6418ba2cd9fa49e855dfde81e050c3f498017ad204c75",
+      "saved": "5ce51ebba2f5f4fe5719f2217344c4fd5de90970998bd4fe027f71eea50edd1b",
+      "at": "paragraph 4 in a list · reopened by us",
+      "operation": "Word opens a document, saves it itself as ODT, and we read what Word saved",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "saved-by-word-as-odt",
+      "input": "9bcf0ba14dd0c00c2ba6418ba2cd9fa49e855dfde81e050c3f498017ad204c75",
+      "saved": "5ce51ebba2f5f4fe5719f2217344c4fd5de90970998bd4fe027f71eea50edd1b",
+      "at": "paragraph 4 text · reopened by us",
+      "operation": "Word opens a document, saves it itself as ODT, and we read what Word saved",
+      "expected": "Second step",
+      "actual": "Second step"
+    },
+    {
+      "fixture": "saved-by-word-as-odt",
+      "input": "9bcf0ba14dd0c00c2ba6418ba2cd9fa49e855dfde81e050c3f498017ad204c75",
+      "saved": "5ce51ebba2f5f4fe5719f2217344c4fd5de90970998bd4fe027f71eea50edd1b",
+      "at": "table 1 rows · reopened by us",
+      "operation": "Word opens a document, saves it itself as ODT, and we read what Word saved",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "saved-by-word-as-odt",
+      "input": "9bcf0ba14dd0c00c2ba6418ba2cd9fa49e855dfde81e050c3f498017ad204c75",
+      "saved": "5ce51ebba2f5f4fe5719f2217344c4fd5de90970998bd4fe027f71eea50edd1b",
+      "at": "table 1 columns · reopened by us",
+      "operation": "Word opens a document, saves it itself as ODT, and we read what Word saved",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "saved-by-word-as-odt",
+      "input": "9bcf0ba14dd0c00c2ba6418ba2cd9fa49e855dfde81e050c3f498017ad204c75",
+      "saved": "5ce51ebba2f5f4fe5719f2217344c4fd5de90970998bd4fe027f71eea50edd1b",
+      "at": "table 1 A3 text · reopened by us",
+      "operation": "Word opens a document, saves it itself as ODT, and we read what Word saved",
+      "expected": "South",
+      "actual": "South"
+    },
+    {
+      "fixture": "saved-by-word-as-odt",
+      "input": "9bcf0ba14dd0c00c2ba6418ba2cd9fa49e855dfde81e050c3f498017ad204c75",
+      "saved": "5ce51ebba2f5f4fe5719f2217344c4fd5de90970998bd4fe027f71eea50edd1b",
+      "at": "table 1 B3 text · reopened by us",
+      "operation": "Word opens a document, saves it itself as ODT, and we read what Word saved",
+      "expected": "30",
+      "actual": "30"
+    }
+  ]
+}

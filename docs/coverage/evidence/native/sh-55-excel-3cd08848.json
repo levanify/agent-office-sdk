@@ -1,0 +1,14 @@
+{
+  "id": "SH-55",
+  "kind": "native",
+  "build": "3cd08848a77527dd8530560f0006c279130d1b69",
+  "run": "Microsoft Excel opens and saves each file, and our reader opens what it saved",
+  "fixture": "charts, chart-series, chart-kind, new-kinds-classic, new-kinds-newer-format",
+  "expected": "243 matched",
+  "actual": "243 matched",
+  "client": "Microsoft Excel 16.118 for Mac",
+  "scope": "Only the places and facts listed in the rows, in this program version on macOS",
+  "provider": "Synthetic files made by our SDK, with expected results written beforehand",
+  "path": "docs/coverage/evidence/native/sh-55-excel-3cd08848-cases.json",
+  "digest": "cbb98edd5dda73ce6b49638bf35fb877fc46c9626d287a3522b31ff253ef5732"
+}

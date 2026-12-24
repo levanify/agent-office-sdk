@@ -1,0 +1,312 @@
+{
+  "id": "S09",
+  "build": "3cd08848a77527dd8530560f0006c279130d1b69",
+  "rows": [
+    {
+      "fixture": "sheets",
+      "input": "2fdbf8c0c6dd1655e5654416c7b0c93a8127b6e6a30783218b5dfb3388e0e659",
+      "saved": "3251d57bbe7de2a2d61858d10685ebe46cd036e4eec5aa2d54cf1a1317ecdca2",
+      "at": "sheets · saved by Office",
+      "operation": "sheets are renamed, added, copied, moved and hidden while formulas point at them",
+      "expected": "Costs copy | Plan | Costs 2026 | Secret",
+      "actual": "Costs copy | Plan | Costs 2026 | Secret"
+    },
+    {
+      "fixture": "sheets",
+      "input": "2fdbf8c0c6dd1655e5654416c7b0c93a8127b6e6a30783218b5dfb3388e0e659",
+      "saved": "3251d57bbe7de2a2d61858d10685ebe46cd036e4eec5aa2d54cf1a1317ecdca2",
+      "at": "Costs 2026!A1 value · saved by Office",
+      "operation": "sheets are renamed, added, copied, moved and hidden while formulas point at them",
+      "expected": 21,
+      "actual": 21
+    },
+    {
+      "fixture": "sheets",
+      "input": "2fdbf8c0c6dd1655e5654416c7b0c93a8127b6e6a30783218b5dfb3388e0e659",
+      "saved": "3251d57bbe7de2a2d61858d10685ebe46cd036e4eec5aa2d54cf1a1317ecdca2",
+      "at": "Costs 2026!A1 formula in file · saved by Office",
+      "operation": "sheets are renamed, added, copied, moved and hidden while formulas point at them",
+      "expected": "=Plan!A1*3",
+      "actual": "=Plan!A1*3"
+    },
+    {
+      "fixture": "sheets",
+      "input": "2fdbf8c0c6dd1655e5654416c7b0c93a8127b6e6a30783218b5dfb3388e0e659",
+      "saved": "3251d57bbe7de2a2d61858d10685ebe46cd036e4eec5aa2d54cf1a1317ecdca2",
+      "at": "Costs copy!A1 value · saved by Office",
+      "operation": "sheets are renamed, added, copied, moved and hidden while formulas point at them",
+      "expected": 21,
+      "actual": 21
+    },
+    {
+      "fixture": "sheets",
+      "input": "2fdbf8c0c6dd1655e5654416c7b0c93a8127b6e6a30783218b5dfb3388e0e659",
+      "saved": "3251d57bbe7de2a2d61858d10685ebe46cd036e4eec5aa2d54cf1a1317ecdca2",
+      "at": "Secret state · saved by Office",
+      "operation": "sheets are renamed, added, copied, moved and hidden while formulas point at them",
+      "expected": "hidden",
+      "actual": "hidden"
+    },
+    {
+      "fixture": "sheets",
+      "input": "2fdbf8c0c6dd1655e5654416c7b0c93a8127b6e6a30783218b5dfb3388e0e659",
+      "saved": "3251d57bbe7de2a2d61858d10685ebe46cd036e4eec5aa2d54cf1a1317ecdca2",
+      "at": "Plan state · saved by Office",
+      "operation": "sheets are renamed, added, copied, moved and hidden while formulas point at them",
+      "expected": "visible",
+      "actual": "visible"
+    },
+    {
+      "fixture": "sheets",
+      "input": "2fdbf8c0c6dd1655e5654416c7b0c93a8127b6e6a30783218b5dfb3388e0e659",
+      "saved": "3251d57bbe7de2a2d61858d10685ebe46cd036e4eec5aa2d54cf1a1317ecdca2",
+      "at": "sheets · reopened by us",
+      "operation": "sheets are renamed, added, copied, moved and hidden while formulas point at them",
+      "expected": "Costs copy | Plan | Costs 2026 | Secret",
+      "actual": "Costs copy | Plan | Costs 2026 | Secret"
+    },
+    {
+      "fixture": "sheets",
+      "input": "2fdbf8c0c6dd1655e5654416c7b0c93a8127b6e6a30783218b5dfb3388e0e659",
+      "saved": "3251d57bbe7de2a2d61858d10685ebe46cd036e4eec5aa2d54cf1a1317ecdca2",
+      "at": "Costs 2026!A1 value · reopened by us",
+      "operation": "sheets are renamed, added, copied, moved and hidden while formulas point at them",
+      "expected": 21,
+      "actual": 21
+    },
+    {
+      "fixture": "sheets",
+      "input": "2fdbf8c0c6dd1655e5654416c7b0c93a8127b6e6a30783218b5dfb3388e0e659",
+      "saved": "3251d57bbe7de2a2d61858d10685ebe46cd036e4eec5aa2d54cf1a1317ecdca2",
+      "at": "Costs 2026!A1 formula in file · reopened by us",
+      "operation": "sheets are renamed, added, copied, moved and hidden while formulas point at them",
+      "expected": "=Plan!A1*3",
+      "actual": "=Plan!A1*3"
+    },
+    {
+      "fixture": "sheets",
+      "input": "2fdbf8c0c6dd1655e5654416c7b0c93a8127b6e6a30783218b5dfb3388e0e659",
+      "saved": "3251d57bbe7de2a2d61858d10685ebe46cd036e4eec5aa2d54cf1a1317ecdca2",
+      "at": "Costs copy!A1 value · reopened by us",
+      "operation": "sheets are renamed, added, copied, moved and hidden while formulas point at them",
+      "expected": 21,
+      "actual": 21
+    },
+    {
+      "fixture": "sheets",
+      "input": "2fdbf8c0c6dd1655e5654416c7b0c93a8127b6e6a30783218b5dfb3388e0e659",
+      "saved": "3251d57bbe7de2a2d61858d10685ebe46cd036e4eec5aa2d54cf1a1317ecdca2",
+      "at": "Secret state · reopened by us",
+      "operation": "sheets are renamed, added, copied, moved and hidden while formulas point at them",
+      "expected": "hidden",
+      "actual": "hidden"
+    },
+    {
+      "fixture": "sheets",
+      "input": "2fdbf8c0c6dd1655e5654416c7b0c93a8127b6e6a30783218b5dfb3388e0e659",
+      "saved": "3251d57bbe7de2a2d61858d10685ebe46cd036e4eec5aa2d54cf1a1317ecdca2",
+      "at": "Plan state · reopened by us",
+      "operation": "sheets are renamed, added, copied, moved and hidden while formulas point at them",
+      "expected": "visible",
+      "actual": "visible"
+    },
+    {
+      "fixture": "chart-sheet",
+      "input": "b9158daba5c659013af7be95f82ea72b70cc33e29197809d57c22d946e7bbf12",
+      "saved": "2c52edb44880dffc80dc29a3182bf43e8d7751618ca99abc45de91696fb1585d",
+      "at": "sheets · saved by Office",
+      "operation": "a chart is moved onto a sheet of its own in front of its numbers",
+      "expected": "Dashboard | Sheet1",
+      "actual": "Dashboard | Sheet1"
+    },
+    {
+      "fixture": "chart-sheet",
+      "input": "b9158daba5c659013af7be95f82ea72b70cc33e29197809d57c22d946e7bbf12",
+      "saved": "2c52edb44880dffc80dc29a3182bf43e8d7751618ca99abc45de91696fb1585d",
+      "at": "Dashboard is · saved by Office",
+      "operation": "a chart is moved onto a sheet of its own in front of its numbers",
+      "expected": "chartsheet",
+      "actual": "chartsheet"
+    },
+    {
+      "fixture": "chart-sheet",
+      "input": "b9158daba5c659013af7be95f82ea72b70cc33e29197809d57c22d946e7bbf12",
+      "saved": "2c52edb44880dffc80dc29a3182bf43e8d7751618ca99abc45de91696fb1585d",
+      "at": "Dashboard charts · saved by Office",
+      "operation": "a chart is moved onto a sheet of its own in front of its numbers",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "chart-sheet",
+      "input": "b9158daba5c659013af7be95f82ea72b70cc33e29197809d57c22d946e7bbf12",
+      "saved": "2c52edb44880dffc80dc29a3182bf43e8d7751618ca99abc45de91696fb1585d",
+      "at": "Dashboard chart 1 kinds · saved by Office",
+      "operation": "a chart is moved onto a sheet of its own in front of its numbers",
+      "expected": "lineChart",
+      "actual": "lineChart"
+    },
+    {
+      "fixture": "chart-sheet",
+      "input": "b9158daba5c659013af7be95f82ea72b70cc33e29197809d57c22d946e7bbf12",
+      "saved": "2c52edb44880dffc80dc29a3182bf43e8d7751618ca99abc45de91696fb1585d",
+      "at": "Dashboard chart 1 title · saved by Office",
+      "operation": "a chart is moved onto a sheet of its own in front of its numbers",
+      "expected": "Costs",
+      "actual": "Costs"
+    },
+    {
+      "fixture": "chart-sheet",
+      "input": "b9158daba5c659013af7be95f82ea72b70cc33e29197809d57c22d946e7bbf12",
+      "saved": "2c52edb44880dffc80dc29a3182bf43e8d7751618ca99abc45de91696fb1585d",
+      "at": "Dashboard chart 1 series · saved by Office",
+      "operation": "a chart is moved onto a sheet of its own in front of its numbers",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "chart-sheet",
+      "input": "b9158daba5c659013af7be95f82ea72b70cc33e29197809d57c22d946e7bbf12",
+      "saved": "2c52edb44880dffc80dc29a3182bf43e8d7751618ca99abc45de91696fb1585d",
+      "at": "Dashboard chart 1 series 1 values from · saved by Office",
+      "operation": "a chart is moved onto a sheet of its own in front of its numbers",
+      "expected": "Sheet1!$B$2:$B$4",
+      "actual": "Sheet1!$B$2:$B$4"
+    },
+    {
+      "fixture": "chart-sheet",
+      "input": "b9158daba5c659013af7be95f82ea72b70cc33e29197809d57c22d946e7bbf12",
+      "saved": "2c52edb44880dffc80dc29a3182bf43e8d7751618ca99abc45de91696fb1585d",
+      "at": "Dashboard chart 1 series 2 values · saved by Office",
+      "operation": "a chart is moved onto a sheet of its own in front of its numbers",
+      "expected": "0=5; 1=7; 2=9",
+      "actual": "0=5; 1=7; 2=9"
+    },
+    {
+      "fixture": "chart-sheet",
+      "input": "b9158daba5c659013af7be95f82ea72b70cc33e29197809d57c22d946e7bbf12",
+      "saved": "2c52edb44880dffc80dc29a3182bf43e8d7751618ca99abc45de91696fb1585d",
+      "at": "Sheet1 is · saved by Office",
+      "operation": "a chart is moved onto a sheet of its own in front of its numbers",
+      "expected": "worksheet",
+      "actual": "worksheet"
+    },
+    {
+      "fixture": "chart-sheet",
+      "input": "b9158daba5c659013af7be95f82ea72b70cc33e29197809d57c22d946e7bbf12",
+      "saved": "2c52edb44880dffc80dc29a3182bf43e8d7751618ca99abc45de91696fb1585d",
+      "at": "Sheet1 charts · saved by Office",
+      "operation": "a chart is moved onto a sheet of its own in front of its numbers",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "fixture": "chart-sheet",
+      "input": "b9158daba5c659013af7be95f82ea72b70cc33e29197809d57c22d946e7bbf12",
+      "saved": "2c52edb44880dffc80dc29a3182bf43e8d7751618ca99abc45de91696fb1585d",
+      "at": "sheets · reopened by us",
+      "operation": "a chart is moved onto a sheet of its own in front of its numbers",
+      "expected": "Dashboard | Sheet1",
+      "actual": "Dashboard | Sheet1"
+    },
+    {
+      "fixture": "chart-sheet",
+      "input": "b9158daba5c659013af7be95f82ea72b70cc33e29197809d57c22d946e7bbf12",
+      "saved": "2c52edb44880dffc80dc29a3182bf43e8d7751618ca99abc45de91696fb1585d",
+      "at": "Dashboard is · reopened by us",
+      "operation": "a chart is moved onto a sheet of its own in front of its numbers",
+      "expected": "chartsheet",
+      "actual": "chartsheet"
+    },
+    {
+      "fixture": "chart-sheet",
+      "input": "b9158daba5c659013af7be95f82ea72b70cc33e29197809d57c22d946e7bbf12",
+      "saved": "2c52edb44880dffc80dc29a3182bf43e8d7751618ca99abc45de91696fb1585d",
+      "at": "Dashboard charts · reopened by us",
+      "operation": "a chart is moved onto a sheet of its own in front of its numbers",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "chart-sheet",
+      "input": "b9158daba5c659013af7be95f82ea72b70cc33e29197809d57c22d946e7bbf12",
+      "saved": "2c52edb44880dffc80dc29a3182bf43e8d7751618ca99abc45de91696fb1585d",
+      "at": "Dashboard chart 1 kinds · reopened by us",
+      "operation": "a chart is moved onto a sheet of its own in front of its numbers",
+      "expected": "lineChart",
+      "actual": "lineChart"
+    },
+    {
+      "fixture": "chart-sheet",
+      "input": "b9158daba5c659013af7be95f82ea72b70cc33e29197809d57c22d946e7bbf12",
+      "saved": "2c52edb44880dffc80dc29a3182bf43e8d7751618ca99abc45de91696fb1585d",
+      "at": "Dashboard chart 1 title · reopened by us",
+      "operation": "a chart is moved onto a sheet of its own in front of its numbers",
+      "expected": "Costs",
+      "actual": "Costs"
+    },
+    {
+      "fixture": "chart-sheet",
+      "input": "b9158daba5c659013af7be95f82ea72b70cc33e29197809d57c22d946e7bbf12",
+      "saved": "2c52edb44880dffc80dc29a3182bf43e8d7751618ca99abc45de91696fb1585d",
+      "at": "Dashboard chart 1 series · reopened by us",
+      "operation": "a chart is moved onto a sheet of its own in front of its numbers",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "chart-sheet",
+      "input": "b9158daba5c659013af7be95f82ea72b70cc33e29197809d57c22d946e7bbf12",
+      "saved": "2c52edb44880dffc80dc29a3182bf43e8d7751618ca99abc45de91696fb1585d",
+      "at": "Dashboard chart 1 series 1 values from · reopened by us",
+      "operation": "a chart is moved onto a sheet of its own in front of its numbers",
+      "expected": "Sheet1!$B$2:$B$4",
+      "actual": "Sheet1!$B$2:$B$4"
+    },
+    {
+      "fixture": "chart-sheet",
+      "input": "b9158daba5c659013af7be95f82ea72b70cc33e29197809d57c22d946e7bbf12",
+      "saved": "2c52edb44880dffc80dc29a3182bf43e8d7751618ca99abc45de91696fb1585d",
+      "at": "Dashboard chart 1 series 2 values · reopened by us",
+      "operation": "a chart is moved onto a sheet of its own in front of its numbers",
+      "expected": "0=5; 1=7; 2=9",
+      "actual": "0=5; 1=7; 2=9"
+    },
+    {
+      "fixture": "chart-sheet",
+      "input": "b9158daba5c659013af7be95f82ea72b70cc33e29197809d57c22d946e7bbf12",
+      "saved": "2c52edb44880dffc80dc29a3182bf43e8d7751618ca99abc45de91696fb1585d",
+      "at": "Sheet1 is · reopened by us",
+      "operation": "a chart is moved onto a sheet of its own in front of its numbers",
+      "expected": "worksheet",
+      "actual": "worksheet"
+    },
+    {
+      "fixture": "chart-sheet",
+      "input": "b9158daba5c659013af7be95f82ea72b70cc33e29197809d57c22d946e7bbf12",
+      "saved": "2c52edb44880dffc80dc29a3182bf43e8d7751618ca99abc45de91696fb1585d",
+      "at": "Sheet1 charts · reopened by us",
+      "operation": "a chart is moved onto a sheet of its own in front of its numbers",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "fixture": "chart-sheet",
+      "input": "b9158daba5c659013af7be95f82ea72b70cc33e29197809d57c22d946e7bbf12",
+      "saved": "2c52edb44880dffc80dc29a3182bf43e8d7751618ca99abc45de91696fb1585d",
+      "at": "page 1 says 250 200 · in the PDF from Office",
+      "operation": "a chart is moved onto a sheet of its own in front of its numbers",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "chart-sheet",
+      "input": "b9158daba5c659013af7be95f82ea72b70cc33e29197809d57c22d946e7bbf12",
+      "saved": "2c52edb44880dffc80dc29a3182bf43e8d7751618ca99abc45de91696fb1585d",
+      "at": "page 1 says Mon Tue Wed · in the PDF from Office",
+      "operation": "a chart is moved onto a sheet of its own in front of its numbers",
+      "expected": true,
+      "actual": true
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "id": "H15",
+  "build": "3cd08848a77527dd8530560f0006c279130d1b69",
+  "rows": [
+    {
+      "fixture": "charts",
+      "input": "d8632719bdaad3d32d3449bed8a7183f9c34ec3ca331813947f70ba371d26f91",
+      "saved": "fb41423888ac1f6c108c666de7d68389e453eaf163f46fcef2e86ac2b4269881",
+      "at": "Sheet1 chart 5 kinds · saved by Office",
+      "operation": "each series of a scatter chart has its own x and y",
+      "expected": "scatterChart",
+      "actual": "scatterChart"
+    },
+    {
+      "fixture": "charts",
+      "input": "d8632719bdaad3d32d3449bed8a7183f9c34ec3ca331813947f70ba371d26f91",
+      "saved": "fb41423888ac1f6c108c666de7d68389e453eaf163f46fcef2e86ac2b4269881",
+      "at": "Sheet1 chart 5 series 1 x from · saved by Office",
+      "operation": "each series of a scatter chart has its own x and y",
+      "expected": "Sheet1!$B$2:$B$4",
+      "actual": "Sheet1!$B$2:$B$4"
+    },
+    {
+      "fixture": "charts",
+      "input": "d8632719bdaad3d32d3449bed8a7183f9c34ec3ca331813947f70ba371d26f91",
+      "saved": "fb41423888ac1f6c108c666de7d68389e453eaf163f46fcef2e86ac2b4269881",
+      "at": "Sheet1 chart 5 series 1 y from · saved by Office",
+      "operation": "each series of a scatter chart has its own x and y",
+      "expected": "Sheet1!$D$2:$D$4",
+      "actual": "Sheet1!$D$2:$D$4"
+    },
+    {
+      "fixture": "charts",
+      "input": "d8632719bdaad3d32d3449bed8a7183f9c34ec3ca331813947f70ba371d26f91",
+      "saved": "fb41423888ac1f6c108c666de7d68389e453eaf163f46fcef2e86ac2b4269881",
+      "at": "Sheet1 chart 5 series 2 x from · saved by Office",
+      "operation": "each series of a scatter chart has its own x and y",
+      "expected": "Sheet1!$C$2:$C$4",
+      "actual": "Sheet1!$C$2:$C$4"
+    },
+    {
+      "fixture": "charts",
+      "input": "d8632719bdaad3d32d3449bed8a7183f9c34ec3ca331813947f70ba371d26f91",
+      "saved": "fb41423888ac1f6c108c666de7d68389e453eaf163f46fcef2e86ac2b4269881",
+      "at": "Sheet1 chart 5 series 2 y · saved by Office",
+      "operation": "each series of a scatter chart has its own x and y",
+      "expected": "0=0.4; 1=0.5; 2=0.6",
+      "actual": "0=0.4; 1=0.5; 2=0.6"
+    },
+    {
+      "fixture": "charts",
+      "input": "d8632719bdaad3d32d3449bed8a7183f9c34ec3ca331813947f70ba371d26f91",
+      "saved": "fb41423888ac1f6c108c666de7d68389e453eaf163f46fcef2e86ac2b4269881",
+      "at": "Sheet1 chart 5 kinds · reopened by us",
+      "operation": "each series of a scatter chart has its own x and y",
+      "expected": "scatterChart",
+      "actual": "scatterChart"
+    },
+    {
+      "fixture": "charts",
+      "input": "d8632719bdaad3d32d3449bed8a7183f9c34ec3ca331813947f70ba371d26f91",
+      "saved": "fb41423888ac1f6c108c666de7d68389e453eaf163f46fcef2e86ac2b4269881",
+      "at": "Sheet1 chart 5 series 1 x from · reopened by us",
+      "operation": "each series of a scatter chart has its own x and y",
+      "expected": "Sheet1!$B$2:$B$4",
+      "actual": "Sheet1!$B$2:$B$4"
+    },
+    {
+      "fixture": "charts",
+      "input": "d8632719bdaad3d32d3449bed8a7183f9c34ec3ca331813947f70ba371d26f91",
+      "saved": "fb41423888ac1f6c108c666de7d68389e453eaf163f46fcef2e86ac2b4269881",
+      "at": "Sheet1 chart 5 series 1 y from · reopened by us",
+      "operation": "each series of a scatter chart has its own x and y",
+      "expected": "Sheet1!$D$2:$D$4",
+      "actual": "Sheet1!$D$2:$D$4"
+    },
+    {
+      "fixture": "charts",
+      "input": "d8632719bdaad3d32d3449bed8a7183f9c34ec3ca331813947f70ba371d26f91",
+      "saved": "fb41423888ac1f6c108c666de7d68389e453eaf163f46fcef2e86ac2b4269881",
+      "at": "Sheet1 chart 5 series 2 x from · reopened by us",
+      "operation": "each series of a scatter chart has its own x and y",
+      "expected": "Sheet1!$C$2:$C$4",
+      "actual": "Sheet1!$C$2:$C$4"
+    },
+    {
+      "fixture": "charts",
+      "input": "d8632719bdaad3d32d3449bed8a7183f9c34ec3ca331813947f70ba371d26f91",
+      "saved": "fb41423888ac1f6c108c666de7d68389e453eaf163f46fcef2e86ac2b4269881",
+      "at": "Sheet1 chart 5 series 2 y · reopened by us",
+      "operation": "each series of a scatter chart has its own x and y",
+      "expected": "0=0.4; 1=0.5; 2=0.6",
+      "actual": "0=0.4; 1=0.5; 2=0.6"
+    }
+  ]
+}
