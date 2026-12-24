@@ -6,5 +6,5 @@
   "exports": { ".": "./src/public.ts" },
   "scripts": { "build": "vite build", "preview": "vite preview" },
   "dependencies": { "@office/core": "workspace:*", "@office/draw": "workspace:*", "@office/sheet": "workspace:*", "zod": "4.6.7" },
-  "devDependencies": { "@office/deck": "workspace:*", "playwright-core": "1.66.1", "vite": "8.4.4" }
+  "devDependencies": { "@office/deck": "workspace:*", "playwright-core": "1.66.1", "vite": "8.4.5" }
 }
