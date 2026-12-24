@@ -73,8 +73,12 @@ it('M04 discovers every registered edit and action and refuses missing or stale 
     'CMD-DOCUMENT-POPULATE': 'document.edit.populate',
     'CMD-DOCUMENT-SET-SUBJECT-INDEX': 'document.edit.setSubjectIndex',
     'CMD-DOCUMENT-UPDATE-WORD-FIELDS': 'document.edit.updateWordFields',
+    'CMD-PDF-ADD-PAGE-PICTURE': 'pdf.edit.addPagePicture',
+    'CMD-PDF-ADD-PAGE-TEXT': 'pdf.edit.addPageText',
     'CMD-PDF-BATES': 'pdf.edit.bates',
     'CMD-PDF-DELETE-PAGES': 'pdf.edit.deletePages',
+    'CMD-PDF-EDIT-PAGE-PICTURES': 'pdf.edit.editPagePictures',
+    'CMD-PDF-EDIT-PAGE-TEXT': 'pdf.edit.editPageText',
     'CMD-PDF-EDIT-TEXT': 'pdf.edit.editText',
     'CMD-PDF-FILL': 'pdf.edit.fill',
     'CMD-PDF-FORM-FIELD': 'pdf.edit.formField',
@@ -88,6 +92,8 @@ it('M04 discovers every registered edit and action and refuses missing or stale 
     'CMD-PDF-MOVE-PAGES': 'pdf.edit.movePages',
     'CMD-PDF-PAGE-BOXES': 'pdf.edit.pageBoxes',
     'CMD-PDF-PAGE-FURNITURE': 'pdf.edit.pageFurniture',
+    'CMD-PDF-REMOVE-ANNOTATION': 'pdf.edit.removeAnnotation',
+    'CMD-PDF-REPLACE-PAGE-TEXT': 'pdf.edit.replacePageText',
     'CMD-PDF-REPLACE-TEXT': 'pdf.edit.replaceText',
     'CMD-PDF-REPLY-ANNOTATION': 'pdf.edit.replyAnnotation',
     'CMD-PDF-REVIEW-ANNOTATION': 'pdf.edit.reviewAnnotation',
@@ -107,7 +113,7 @@ it('M04 discovers every registered edit and action and refuses missing or stale 
     'CMD-SPREADSHEET-RECORD-OPERATIONS': 'spreadsheet.edit.recordOperations',
     'CMD-SPREADSHEET-SET-CELL-WATCH': 'spreadsheet.edit.setCellWatch',
   })
-  expect(installed).toHaveLength(252)
+  expect(installed).toHaveLength(258)
   expect(additional).toHaveLength(61)
   expect(edits.filter((one) => /^(spreadsheet|document|deck)\./.test(one.operation))).toHaveLength(189)
   expect(

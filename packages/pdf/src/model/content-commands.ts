@@ -14,9 +14,12 @@ import {
   type TextLine,
 } from './page-content.ts'
 
+import { alignOf, around, textOf } from './paragraphs.ts'
+
 type Problem = Refusal<(typeof arrangementReasons)[number]>
 type Draft = z.input<typeof ContentStep>['edits'][number]
 
+const lineSpacing = 1.2
 const revision = z.int().nonnegative()
 const page = z.int().positive()
 const place = z.number().min(-20000).max(20000)
@@ -45,7 +48,24 @@ export const EditPageText = z
       .array(z.strictObject({ id: LineId, text: words.optional(), ...look, x: place.optional(), y: place.optional() }))
       .min(1)
       .max(1000)
-      .readonly(),
+      .readonly()
+      .optional(),
+    paragraphs: z
+      .array(
+        z.strictObject({
+          lines: z.array(LineId).min(1).max(1000).readonly(),
+          text: words.optional(),
+          ...look,
+          x: place.optional(),
+          y: place.optional(),
+          width: length.optional(),
+          align: z.enum(['left', 'center', 'right']).optional(),
+        }),
+      )
+      .min(1)
+      .max(200)
+      .readonly()
+      .optional(),
   })
   .readonly()
 export type EditPageText = z.output<typeof EditPageText>
@@ -59,6 +79,7 @@ export const AddPageText = z
     text: words.min(1),
     ...look,
     align: z.enum(['left', 'center', 'right']).optional(),
+    invisible: z.literal(true).optional(),
   })
   .readonly()
 export type AddPageText = z.output<typeof AddPageText>
@@ -115,7 +136,7 @@ export function contentOf(state: ContentState, at: number, context: Context): Co
   return at === context.baseRevision ? state.content : refuse('changed_since', 'Use the revision of the PDF you read')
 }
 
-function lineEdit(id: string, line: TextLine, wanted: EditPageText['lines'][number]): Draft {
+function lineEdit(id: string, line: TextLine, wanted: NonNullable<EditPageText['lines']>[number]): Draft {
   const { text = line.text, font, size = line.size, color: ink = line.color, bold, italic, x, y } = wanted
   const isNewFace =
     font !== undefined || (bold !== undefined && bold !== line.bold) || (italic !== undefined && italic !== line.italic)
@@ -139,17 +160,70 @@ function lineEdit(id: string, line: TextLine, wanted: EditPageText['lines'][numb
   }
 }
 
-export function editedLines(content: Content, { page: at, lines }: EditPageText): ContentStep | Problem {
+type Block = NonNullable<EditPageText['paragraphs']>[number]
+
+function blockEdits(id: string, lines: readonly TextLine[], wanted: Block): readonly Draft[] | Problem {
+  const [first] = lines
+  const last = lines.at(-1)
+  if (first === undefined || last === undefined || lines.some(({ angle }) => angle !== 0))
+    return refuse('unsupported', 'Rewrite turned text one line at a time')
+  const box = around(lines.map((line) => line.box))
+  const { text = textOf(lines), font, size = first.size, color: ink = first.color, bold, italic } = wanted
+  const align = wanted.align ?? alignOf(lines) ?? 'left'
+  const isNewFace =
+    font !== undefined ||
+    (bold !== undefined && bold !== first.bold) ||
+    (italic !== undefined && italic !== first.italic)
+  const spacing = lines.length > 1 ? (last.base.y - first.base.y) / (lines.length - 1) : first.size * lineSpacing
+  const removals = lines.map((line) => lineEdit(id, line, { id: line.id, text: '' }))
+  if (text.trim() === '') return removals
+  const x = wanted.x ?? box.x
+  return [
+    {
+      kind: 'text',
+      page: id,
+      x,
+      y: wanted.y ?? box.y,
+      width: (wanted.width ?? box.width) + size * 0.05,
+      text: text.replaceAll(/[^\S\n]+/gu, ' ').trim(),
+      face: isNewFace
+        ? { family: font ?? familyLike(first.font), bold: bold ?? first.bold, italic: italic ?? first.italic }
+        : null,
+      size,
+      color: ink,
+      align,
+      like: {
+        objects: lines.flatMap(({ objects }) => objects),
+        move: { x: x - box.x, y: (wanted.y ?? box.y) - box.y },
+      },
+      leading: Math.max(1, (spacing * size) / first.size),
+      indent: align === 'left' && lines.length > 1 ? Math.max(0, first.box.x - box.x) : 0,
+      unseen: false,
+    },
+    ...removals,
+  ]
+}
+
+export function editedText(content: Content, { page: at, lines = [], paragraphs = [] }: EditPageText) {
   const read = content.read(at)
   if (read === undefined) return refuse('invalid', 'Choose a page in this PDF')
+  if (lines.length + paragraphs.length === 0) return refuse('invalid', 'Name the lines or paragraphs to change')
   const known = new Map(read.lines.map((line) => [line.id, line]))
+  const gone = () => refuse('deleted', 'That line is no longer on the page')
   const edits: Draft[] = []
+  for (const wanted of paragraphs) {
+    const rows = wanted.lines.flatMap((id) => known.get(id) ?? [])
+    if (rows.length !== wanted.lines.length) return gone()
+    const made = blockEdits(read.page, rows, wanted)
+    if (isRefusal(made)) return made
+    edits.push(...made)
+  }
   for (const wanted of lines) {
     const line = known.get(wanted.id)
-    if (line === undefined) return refuse('deleted', 'That line is no longer on the page')
+    if (line === undefined) return gone()
     edits.push(lineEdit(read.page, line, wanted))
   }
-  return ContentStep.parse({ edits })
+  return edits.length > 5000 ? refuse('unsupported', 'Change fewer lines at a time') : ContentStep.parse({ edits })
 }
 
 export function addedText(content: Content, wanted: AddPageText): ContentStep | Problem {
@@ -159,7 +233,24 @@ export function addedText(content: Content, wanted: AddPageText): ContentStep | 
   const { x, y, width, text, font = 'Liberation Sans', size = 12, color: ink = '#000000', align = 'left' } = wanted
   const face = { family: font, bold: wanted.bold ?? false, italic: wanted.italic ?? false }
   return ContentStep.parse({
-    edits: [{ kind: 'text', page: read.page, x, y, width, text, face, size, color: ink, align }],
+    edits: [
+      {
+        kind: 'text',
+        page: read.page,
+        x,
+        y,
+        width,
+        text,
+        face,
+        size,
+        color: ink,
+        align,
+        like: null,
+        leading: null,
+        indent: 0,
+        unseen: wanted.invisible === true,
+      },
+    ],
   })
 }
 

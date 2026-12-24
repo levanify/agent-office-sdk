@@ -2,7 +2,7 @@ import { BarGap, Choice, Colours, IconPress, Press, usePart } from '@office/draw
 import type { ReactNode } from 'react'
 import { Family } from '../model/page-content.ts'
 import { CropChoice } from './crop-choice.tsx'
-import { send, type Desk, type TextDraft } from './desk.ts'
+import { send, wraps, type Desk, type TextDraft } from './desk.ts'
 import { PickPicture } from './pick-picture.tsx'
 import { pictureAt } from './picture-layer.tsx'
 import type { Picture } from './page-reads.ts'
@@ -60,7 +60,7 @@ function TextTools({ desk, draft }: { readonly desk: Desk; readonly draft: TextD
       />
       <IconPress says="Bold" icon="bold" on={bold} onPress={() => set({ bold: !bold })} />
       <IconPress says="Italic" icon="italic" on={italic} onPress={() => set({ italic: !italic })} />
-      {line === undefined ? (
+      {wraps(draft) ? (
         <>
           <BarGap />
           <IconPress says="Align left" icon="alignLeft" on={align === 'left'} onPress={() => set({ align: 'left' })} />
@@ -77,7 +77,8 @@ function TextTools({ desk, draft }: { readonly desk: Desk; readonly draft: TextD
             onPress={() => set({ align: 'right' })}
           />
         </>
-      ) : (
+      ) : null}
+      {line === undefined ? null : (
         <>
           <BarGap />
           <IconPress says="Delete text" icon="bin" onPress={() => finish({ ...draft, text: '' })} />

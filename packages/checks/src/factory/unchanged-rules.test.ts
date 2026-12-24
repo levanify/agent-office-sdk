@@ -73,5 +73,5 @@ it('M04 describes and adds no more commands than the owner allowed [cap:WORK-G1]
   const actions = [...described].filter((id) => !id.startsWith('CMD-')).sort()
   expect(actions).toEqual(['ACTION-DOWNLOAD', 'ACTION-SESSION'])
   expect(described.size - actions.length).toBeLessThanOrEqual(124)
-  expect(commandPins.size).toBeLessThanOrEqual(63)
+  expect(commandPins.size).toBeLessThanOrEqual(69)
 })

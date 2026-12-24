@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { template } from '../model/page-drawing.ts'
+import { alignOf, around, textOf, type Align } from '../model/paragraphs.ts'
 import { Kept, type Answer, type Host } from './kept.ts'
 
 const area = z.object({ x: z.number(), y: z.number(), width: z.number(), height: z.number() })
@@ -37,6 +38,7 @@ const content = z.object({
         bold: z.boolean(),
         italic: z.boolean(),
         angle: z.number(),
+        paragraph: z.string(),
       })
       .optional(),
     picture: z
@@ -111,6 +113,10 @@ export type Letters = z.infer<typeof letters>['pdf']['letters']
 export type Field = z.infer<typeof field>['pdf']['field']
 export type Sheet = z.infer<typeof sheet>['pdf'] & { readonly id: string }
 export type Line = NonNullable<z.infer<typeof content>['pdf']['line']> & { readonly id: string }
+export interface Block extends Line {
+  readonly rows: readonly Line[]
+  readonly align: Align
+}
 export type Picture = NonNullable<z.infer<typeof content>['pdf']['picture']> & { readonly id: string }
 export type Link = z.infer<typeof link>['pdf']['link'] & { readonly id: string }
 export type Drawing = z.infer<typeof drawn>['pdf']['annotation']
@@ -122,7 +128,7 @@ export interface Mark {
 }
 export interface Content {
   readonly isEditable: boolean
-  readonly lines: readonly Line[]
+  readonly lines: readonly Block[]
   readonly pictures: readonly Picture[]
 }
 
@@ -151,7 +157,7 @@ const shaped =
     return { revision, value: shape(value) }
   }
 
-function around(points: readonly { readonly x: number; readonly y: number }[]): Area {
+function reachedBy(points: readonly { readonly x: number; readonly y: number }[]): Area {
   const across = points.map(({ x }) => x)
   const down = points.map(({ y }) => y)
   const [x, y] = [Math.min(...across), Math.min(...down)]
@@ -171,16 +177,28 @@ async function marksOn(host: Host, page: string): Promise<Answer<readonly Mark[]
       ...marks.value.map(({ id, pdf: { markup } }) => ({
         id,
         kind: markup.kind,
-        boxes: markup.quads.map((quad) => around(corners(quad))),
+        boxes: markup.quads.map((quad) => reachedBy(corners(quad))),
       })),
       ...drawings.value.map(({ id, pdf: { annotation } }) => ({
         id,
         kind: annotation.kind,
-        boxes: annotation.kind === 'stamp' ? [annotation.box] : annotation.paths.map(around),
+        boxes: annotation.kind === 'stamp' ? [annotation.box] : annotation.paths.map(reachedBy),
         drawing: annotation,
       })),
     ],
   }
+}
+
+function blocksOf(lines: readonly Line[]): readonly Block[] {
+  const groups = new Map<string, readonly Line[]>()
+  for (const line of lines) groups.set(line.paragraph, [...(groups.get(line.paragraph) ?? []), line])
+  return Array.from(groups.values()).flatMap((rows) => {
+    const [first] = rows
+    if (first === undefined) return []
+    return [
+      { ...first, rows, text: textOf(rows), box: around(rows.map(({ box }) => box)), align: alignOf(rows) ?? 'left' },
+    ]
+  })
 }
 
 async function contentOf(host: Host, page: string): Promise<Answer<Content>> {
@@ -191,7 +209,7 @@ async function contentOf(host: Host, page: string): Promise<Answer<Content>> {
     revision,
     value: {
       isEditable: true,
-      lines: value.flatMap(({ id, pdf: { line } }) => (line === undefined ? [] : [{ ...line, id }])),
+      lines: blocksOf(value.flatMap(({ id, pdf: { line } }) => (line === undefined ? [] : [{ ...line, id }]))),
       pictures: value.flatMap(({ id, pdf: { picture: shown } }) => (shown === undefined ? [] : [{ ...shown, id }])),
     },
   }

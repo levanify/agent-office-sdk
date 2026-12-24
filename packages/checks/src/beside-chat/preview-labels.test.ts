@@ -33,7 +33,7 @@ it('U01 U10 marks a preview kind where a person makes, finds and opens it, and l
     await label.click()
     expect(await notice.innerText()).toMatch(/^PDF editing is in preview/)
     expect(await notice.innerText()).toMatch(meaning)
-    expect(await notice.innerText()).toContain('342 opened, and none of those could be displayed, searched or edited')
+    expect(await notice.innerText()).toContain('400 ordinary PDFs, all opened and their first page was displayed')
 
     await page.keyboard.press('Escape')
     await notice.waitFor({ state: 'hidden' })

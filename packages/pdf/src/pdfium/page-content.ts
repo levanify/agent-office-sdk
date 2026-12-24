@@ -1,4 +1,5 @@
 import { LineId, PictureId, type PageContent, type PagePicture, type TextLine } from '../model/page-content.ts'
+import { paragraphsOf } from '../model/paragraphs.ts'
 import { degreesTo, type Matrix } from '@office/draw'
 import type { Pdfium } from './engine.ts'
 import { bounds, joined, lengthOf, reachOf, shown, toMatrix } from './matrices.ts'
@@ -179,8 +180,8 @@ export function readContent(pdfium: Pdfium, handle: number, index: number, sheet
     }
     calls.FPDFText_ClosePage(letters)
   })
-  const lines = rowsOf(pieces).map(({ first, text, objects, edges }): TextLine => {
-    const [a, b] = joined(first.matrix, view)
+  const rows = rowsOf(pieces).map(({ first, text, objects, edges }) => {
+    const [a, b, , , x, y] = joined(first.matrix, view)
     const { font, size, color, bold, italic } = first
     return {
       id: LineId.parse(`t_${number}x${first.object}`),
@@ -193,7 +194,10 @@ export function readContent(pdfium: Pdfium, handle: number, index: number, sheet
       italic,
       angle: degrees(b, a),
       objects,
+      base: { x, y },
     }
   })
+  const heads = new Map(paragraphsOf(rows).flatMap((group) => group.map(({ id }) => [id, group[0]?.id ?? id] as const)))
+  const lines = rows.map((row): TextLine => ({ ...row, paragraph: heads.get(row.id) ?? row.id }))
   return { page: sheet.id, lines, pictures }
 }

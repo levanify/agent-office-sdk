@@ -1,14 +1,14 @@
 import type { Family } from '../model/page-content.ts'
 import type { Host } from './kept.ts'
 import type { LetterRange } from './letter-range.ts'
-import type { Line, PageReads, Sheet } from './page-reads.ts'
+import type { Block, PageReads, Sheet } from './page-reads.ts'
 import type { PageView } from './page-view.ts'
 
 export type Mode = 'select' | 'edit' | 'text' | 'draw'
 export interface TextDraft {
   readonly page: number
   readonly revision: number
-  readonly line?: Line
+  readonly line?: Block
   readonly text: string
   readonly font?: Family | undefined
   readonly size: number
@@ -84,15 +84,15 @@ export const canEdit = ({ host }: Pick<Desk, 'host'>, name: string): boolean => 
   return (role === 'editor' || role === 'owner') && host.canDo?.(name) === true
 }
 
-function lineNow({ reads, host }: Pick<Desk, 'reads' | 'host'>, page: number, line: Line): Line | undefined {
+function lineNow({ reads, host }: Pick<Desk, 'reads' | 'host'>, page: number, line: Block): Block | undefined {
   const { revision, value } = reads.contents.read(String(page))
   if (revision !== host.view().revision) return undefined
-  const isSame = ({ text, box }: Line): boolean =>
+  const isSame = ({ text, box }: Block): boolean =>
     text === line.text && Math.abs(box.x - line.box.x) < 1 && Math.abs(box.y - line.box.y) < 1
   return value?.lines.find(isSame)
 }
 
-function changesOf({ text, font, size, color, bold, italic, x, y }: TextDraft, line: Line) {
+function changesOf({ text, font, size, color, bold, italic, align, x, y, width }: TextDraft, line: Block) {
   return {
     ...(text === line.text ? {} : { text }),
     ...(font === undefined ? {} : { font }),
@@ -102,8 +102,12 @@ function changesOf({ text, font, size, color, bold, italic, x, y }: TextDraft, l
     ...(italic === line.italic ? {} : { italic }),
     ...(x === line.box.x ? {} : { x }),
     ...(y === line.box.y ? {} : { y }),
+    ...(line.rows.length === 1 || width === line.box.width ? {} : { width }),
+    ...(line.rows.length === 1 || align === line.align ? {} : { align }),
   }
 }
+
+export const wraps = ({ line }: TextDraft): boolean => line === undefined || line.rows.length > 1
 
 export function hasChanges(draft: TextDraft): boolean {
   return draft.line === undefined ? draft.text.trim() !== '' : Object.keys(changesOf(draft, draft.line)).length > 0
@@ -121,11 +125,25 @@ export function sendDraft(desk: Pick<Desk, 'host' | 'report' | 'reads'>, draft: 
     desk.report('This page is still loading the last change. Try again in a moment.')
     return false
   }
-  const lines = [{ id: now.id, ...changesOf(draft, line) }]
-  return send(desk, 'Change text in a PDF', [{ edit: 'editPageText', revision, page, lines }])
+  const changes = changesOf(draft, line)
+  const isMoveOnly = Object.keys(changes).every((name) => name === 'x' || name === 'y' || name === 'color')
+  const step =
+    now.rows.length === 1
+      ? { lines: [{ id: now.id, ...changes }] }
+      : isMoveOnly
+        ? {
+            lines: now.rows.map(({ id, box }) => ({
+              id,
+              color,
+              x: box.x + x - line.box.x,
+              y: box.y + y - line.box.y,
+            })),
+          }
+        : { paragraphs: [{ lines: now.rows.map(({ id }) => id), ...changes }] }
+  return send(desk, 'Change text in a PDF', [{ edit: 'editPageText', revision, page, ...step }])
 }
 
-export const draftOf = (page: number, revision: number, line: Line): TextDraft => ({
+export const draftOf = (page: number, revision: number, line: Block): TextDraft => ({
   page,
   revision,
   line,
@@ -134,7 +152,7 @@ export const draftOf = (page: number, revision: number, line: Line): TextDraft =
   color: line.color,
   bold: line.bold,
   italic: line.italic,
-  align: 'left',
+  align: line.align,
   x: line.box.x,
   y: line.box.y,
   width: line.box.width,

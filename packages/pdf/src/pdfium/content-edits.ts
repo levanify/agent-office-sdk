@@ -14,7 +14,7 @@ import { changedPart } from './line-parts.ts'
 import { colorOf, edgesOf, fontName, matrixOf, sizeOf, wordsOf } from './page-content.ts'
 import type { PdfPage } from './pages.ts'
 import { addPicture, changePicture, placeMatrix } from './picture-edits.ts'
-import { runsOf, Spelling, type Run } from './spelling.ts'
+import { runsOf, Spelling, type Run, type Letters } from './spelling.ts'
 import { facesOf, widthOf, wrapped, type Faces } from './text-faces.ts'
 
 const textKind = 1
@@ -31,6 +31,8 @@ interface Sheet {
   readonly spelling: Spelling
 }
 
+const unseenMode = 3
+const plainFace = Object.freeze({ family: 'Liberation Sans', bold: false, italic: false })
 const noLetters = () => refuse('unsupported', 'No available font can draw every letter of this text')
 const plain = (text: string): string => text.replaceAll(/\s+/gu, ' ').trim()
 
@@ -125,7 +127,8 @@ function rewritten(
     face === null
       ? used.toSorted((a, b) => Number(b === own) - Number(a === own))
       : [...fontsLike(place, face), ...used]
-  const letters = spelling.fontsFor(page, fonts, words)
+  const near = fontsLike(place, face ?? likeFace(pdfium, first))
+  const letters = spelling.fontsFor(page, fonts, words, [...fonts, ...near])
   if (letters === undefined) return noLetters()
   for (const extra of rest) removed(place, extra)
   const runs = runsOf(letters, words, fonts[0] ?? 0)
@@ -221,8 +224,9 @@ function changeLine(
   const target = moved(place, sized(matrix, Math.abs(ratio - 1) < 0.001 ? 1 : ratio), after.move.x, after.move.y)
   const isSame = after.face === null && plain(after.text) === plain(before)
   const words = changedPart(pieces, after.text).text.trimEnd()
-  const isOwn =
-    after.face !== null || place.spelling.fontsFor(place.page, ownFonts(place, objects), words) !== undefined
+  const own = ownFonts(place, objects)
+  const near = fontsLike(place, likeFace(pdfium, first))
+  const isOwn = after.face !== null || place.spelling.fontsFor(place.page, own, words, [...own, ...near]) !== undefined
   const face = isOwn ? after.face : likeFace(pdfium, first)
   const kept = isSame ? objects : changeWords(place, objects, places, pieces, after.text, face)
   if (isRefusal(kept)) return kept
@@ -236,26 +240,58 @@ function changeLine(
     : undefined
 }
 
-function addText(place: Sheet, change: NewText): Refusal | undefined {
+interface Manner {
+  readonly fonts: readonly number[]
+  readonly letters: Letters
+  readonly base: { readonly x: number; readonly y: number } | undefined
+  readonly stretch: number
+}
+
+function mannerOf(place: Sheet, { face, like, text }: NewText, handles: readonly number[]): Manner | Refusal {
   const { pdfium, page, sheet, spelling } = place
-  const fonts = fontsLike(place, change.face)
-  const letters = spelling.fontsFor(page, fonts, change.text)
-  const [main] = fonts
-  if (letters === undefined || main === undefined) return noLetters()
+  const objects = (like?.objects ?? []).flatMap((index) => handles[index] ?? [])
+  if (objects.length !== (like?.objects.length ?? 0)) return changedContent()
+  const [first] = objects
+  if (first !== undefined && pdfium.calls.FPDFPageObj_GetType(first) !== textKind) return changedContent()
+  const own = face === null ? ownFonts(place, objects) : []
+  const near = face ?? (first === undefined ? plainFace : likeFace(pdfium, first))
+  const [a = 1, b = 0, c = 0, d = 1, e = 0, f = 0] =
+    first === undefined ? [] : joined(matrixOf(pdfium, first), shown(sheet))
+  const base = first === undefined || like === null ? undefined : { x: e + like.move.x, y: f + like.move.y }
+  const stretch = reachOf(a, b) / Math.max(0.001, reachOf(c, d))
+  const nearest = fontsLike(place, near)
+  for (const fonts of [own, nearest, [...nearest, ...allFonts(pdfium, objects)]]) {
+    const letters = spelling.fontsFor(page, fonts, text, [...own, ...nearest])
+    if (letters !== undefined && fonts.length > 0) return { fonts, letters, base, stretch }
+  }
+  return noLetters()
+}
+
+function addText(place: Sheet, change: NewText, handles: readonly number[]): Refusal | undefined {
+  const { pdfium, page, sheet } = place
+  const { calls } = pdfium
+  const manner = mannerOf(place, change, handles)
+  if (isRefusal(manner)) return manner
+  const { fonts, letters, base, stretch } = manner
+  const main = fonts.find((font) => font !== 0) ?? 0
   const size = change.size / sheet.unit
   const width = change.width / sheet.unit
-  const measure = (letter: string): number => widthOf(pdfium, letters.get(letter) ?? main, letter) * size
-  const [ascent = 0] = pdfium.floats(1, (at) => pdfium.calls.FPDFFont_GetAscent(main, size, at)) ?? []
+  const indent = change.indent / sheet.unit
+  const leading = change.leading ?? change.size * lineHeight
+  const measure = (letter: string): number => widthOf(pdfium, letters.get(letter) ?? main, letter) * size * stretch
+  const [ascent = 0] = pdfium.floats(1, (at) => calls.FPDFFont_GetAscent(main, size, at)) ?? []
+  const top = base?.y ?? change.y + ascent * sheet.unit
   const back = reversed(shown(sheet))
-  for (const [i, row] of wrapped(change.text, width, measure).entries()) {
+  for (const [i, row] of wrapped(change.text, width, measure, indent).entries()) {
     const free = width - Array.from(row).reduce((sum, letter) => sum + measure(letter), 0)
-    const indent = change.align === 'left' ? 0 : change.align === 'center' ? free / 2 : free
-    const x = change.x + indent * sheet.unit
-    const y = change.y + (ascent + i * lineHeight * size) * sheet.unit
-    const matrix = joined([sheet.unit, 0, 0, -sheet.unit, x, y], back)
+    const start = i === 0 ? indent : 0
+    const inset = change.align === 'left' ? start : change.align === 'center' ? free / 2 : free
+    const x = change.x + inset * sheet.unit
+    const matrix = joined([sheet.unit * stretch, 0, 0, -sheet.unit, x, top + i * leading], back)
     for (const object of written(place, runsOf(letters, row, main), size, matrix)) {
       painted(place, object, change.color)
-      pdfium.calls.FPDFPage_InsertObject(page, object)
+      if (change.unseen) calls.FPDFTextObj_SetTextRenderMode(object, unseenMode)
+      calls.FPDFPage_InsertObject(page, object)
       if (leaves(place, object)) return refuse('invalid', 'Keep the text on the page')
     }
   }
@@ -285,7 +321,7 @@ function changePage(place: Sheet, edits: ContentStep['edits']): Refusal | undefi
         : edit.kind === 'picture'
           ? changePicture(pdfium, doc, page, first, edit)
           : edit.kind === 'text'
-            ? addText(place, edit)
+            ? addText(place, edit, handles)
             : addPicture(pdfium, doc, page, edit)
     if (problem !== undefined) return problem
   }

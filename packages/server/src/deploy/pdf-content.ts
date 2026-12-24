@@ -13,7 +13,7 @@ import type { ReadAsk, ReadPart } from '../artifacts/served-type.ts'
 import { printOfContent } from '../store/together/transaction.ts'
 
 export const contentHints =
-  'Use object with place pdf.content 1 for every line of text and every picture on page 1, with IDs, boxes in points from the visible top left, fonts, sizes and colors. Follow next. Editors can use editPageText with revision, page and lines of id plus text, font, size, color, bold, italic, x or y to rewrite, restyle or move lines, and an empty text to delete one. Use addPageText with page, x, y, width and text for new wrapped text. Use replacePageText with query and replacement to replace words across pages. Use addPagePicture with page, box and an uploaded JPEG or PNG as asset. Use editPagePictures with page and pictures of id plus box, angle, crop, order, asset or remove. IDs change after an edit, so read the page again.'
+  'Use object with place pdf.content 1 for every line of text and every picture on page 1, with IDs, boxes in points from the visible top left, fonts, sizes and colors. Follow next. Editors can use editPageText with revision, page and lines of id plus text, font, size, color, bold, italic, x or y to rewrite, restyle or move lines, and an empty text to delete one. Lines with the same paragraph belong together: send paragraphs of lines plus text, width or align to rewrite them and wrap again. Use addPageText with page, x, y, width and text for new wrapped text. For a scan, add the words you recognise with invisible true, so that people can search and select them. Use replacePageText with query and replacement to replace words across pages. Use addPagePicture with page, box and an uploaded JPEG or PNG as asset. Use editPagePictures with page and pictures of id plus box, angle, crop, order, asset or remove. IDs change after an edit, so read the page again.'
 
 type Page = NonNullable<ReturnType<NonNullable<PdfSource['content']>['read']>>
 
@@ -44,7 +44,11 @@ export function readContent({ reader, content }: PdfSource, ask: ReadAsk, place:
   if (isRefusal(view)) return view
   const sheet = { page, width: view.frame.width, height: view.frame.height, matrix: view.matrix, warnings: [] }
   const items: { readonly id: string; readonly kind: string; readonly pdf: PdfReply }[] = [
-    ...found.lines.map((line) => ({ id: line.id, kind: 'line', pdf: { ...sheet, line: lookOf(line) } })),
+    ...found.lines.map((line) => ({
+      id: line.id,
+      kind: 'line',
+      pdf: { ...sheet, line: { ...lookOf(line), paragraph: line.paragraph } },
+    })),
     ...found.pictures.map((picture) => ({
       id: picture.id,
       kind: 'picture',

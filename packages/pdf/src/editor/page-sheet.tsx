@@ -2,7 +2,7 @@ import { isRefusal } from '@office/core'
 import { usePart } from '@office/draw/editor'
 import type { PointerEvent, ReactNode } from 'react'
 import { pdfRender } from '../model/page-request.ts'
-import type { Desk } from './desk.ts'
+import { wraps, type Desk } from './desk.ts'
 import { DrawOn } from './draw-on.tsx'
 import { FieldsLayer } from './fields-layer.tsx'
 import { HighlightText, type Highlight } from './find-text.tsx'
@@ -63,7 +63,12 @@ function Settling({
   const { revision, waiting } = host.view()
   if (waiting === 0 && revision === settling.revision) return null
   return (
-    <div className="pdf-writing" data-settling="true" style={draftLook(settling, view.now().scale)}>
+    <div
+      className="pdf-writing"
+      data-settling="true"
+      data-wraps={wraps(settling)}
+      style={draftLook(settling, view.now().scale)}
+    >
       {settling.text}
     </div>
   )

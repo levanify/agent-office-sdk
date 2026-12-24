@@ -53,6 +53,7 @@ export const pdfReply = giving({
     bold: z.boolean(),
     italic: z.boolean(),
     angle: z.number(),
+    paragraph: z.string().max(20),
   })
     .optional()
     .describe('One line of page text with its box in points from the visible top left'),

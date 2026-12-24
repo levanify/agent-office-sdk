@@ -15,7 +15,7 @@ import { LinkId } from '../model/links.ts'
 import { writeRegions } from '../file/region-objects.ts'
 import type { PageUpdate } from '../model/page-insertion.ts'
 import { insertedPages } from '../file/inserted-pages.ts'
-import { isRefusal, refuse, type Context, type Refusal } from '@office/core'
+import { isRefusal, type Context, type Refusal } from '@office/core'
 import type { FontFace } from '@office/draw'
 import { pictureEdits, type PlacementUpdate, visibleImages } from '../model/placed-image.ts'
 import { readPictures } from '../file/placed-images.ts'
@@ -38,8 +38,7 @@ import { navigate } from '../layout/navigation.ts'
 import { renderPage } from '../layout/render-page.ts'
 import { previews } from '../layout/thumbnails.ts'
 import { search } from './search.ts'
-import { letterRows } from '../model/letter-rows.ts'
-import { lettersOf } from '../file/markup-objects.ts'
+import { lettersOn } from './letters-on.ts'
 import type { Pdfium } from '../pdfium/engine.ts'
 import { readWithPdfium } from '../pdfium/open.ts'
 import { editWithPdfium } from '../pdfium/session.ts'
@@ -48,6 +47,7 @@ import { changedMarks, writeMarkup, glyphReader } from '../file/markup-objects.t
 import { writeDrawings } from '../file/drawing-objects.ts'
 import { updatedFigures, type FigureEdit } from '../model/page-drawing.ts'
 import { annotations as drawingsOn } from '../model/drawing-geometry.ts'
+const writtenApart: readonly Rewrite['kind'][] = Object.freeze(['review', 'drawing', 'markup', 'region'])
 function parsePdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace) {
   const opened = openRunning(bytes)
   if (isRefusal(opened)) return opened
@@ -121,41 +121,23 @@ function parsePdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace) {
     thumbnail: previews(pages, file.resolve, source, face, bold),
     render: (request) => renderPage(pages, file.resolve, request, source, face, bold),
     countsSpaces: true,
-    letters: (page) => {
-      const sheet = pages[page - 1]
-      if (sheet === undefined) return refuse('invalid', 'Choose a page in this PDF')
-      const lines = lettersOf(sheet, file)
-      if (isRefusal(lines)) return lines
-      let before = 0
-      return lines.flatMap(({ text, glyphs }) => {
-        const start = before
-        before += glyphs.length
-        return glyphs.includes(undefined)
-          ? []
-          : letterRows(
-              text,
-              glyphs.map((glyph) => glyph?.quad),
-            ).map((row) => ({ ...row, start: start + row.start }))
-      })
-    },
+    letters: lettersOn(pages, file),
     search: (request) => search(pages, file.resolve, request, text.stories),
   }
   const outline = isRefusal(data) ? undefined : destinations(source.targets, data.entries)
   const targetIds = new Map(links.map(({ id, target }) => [id, pageId(pages[target - 1]?.id ?? '')]))
   const rewritten = (change: Rewrite) => {
     if (isRefusal(data) || (groups.size > 0 && checkLayerContent(pages, file.resolve) !== undefined)) return undefined
+    if (writtenApart.includes(change.kind) && isRefusal(baseObjects(file, new Set(), pages, source))) return undefined
     if (change.kind === 'review') {
-      if (isRefusal(baseObjects(file, new Set(), pages, source))) return undefined
       const saved = writeReviews(file.bytes, pages, source.reviews, reviewed(source.reviews, change.value))
       return isRefusal(saved) ? undefined : saved
     }
     if (change.kind === 'drawing') {
-      if (isRefusal(baseObjects(file, new Set(), pages, source))) return undefined
       const saved = writeDrawings(file.bytes, pages, source.figures, updatedFigures(source.figures, change.value))
       return isRefusal(saved) ? undefined : saved
     }
     if (change.kind === 'markup') {
-      if (isRefusal(baseObjects(file, new Set(), pages, source))) return undefined
       const next = changedMarks(source.marks, change.value, source.glyphs)
       if (next === undefined) return undefined
       const saved = writeMarkup(file.bytes, pages, source.marks, next)
@@ -164,7 +146,6 @@ function parsePdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace) {
     if (change.kind === 'story' && markedPage(source.marks, change.value.id)) return undefined
     if (change.kind === 'runs') return rewriteRuns(change.value)
     if (change.kind === 'region') {
-      if (isRefusal(baseObjects(file, new Set(), pages, source))) return undefined
       const output = writeRegions(file.bytes, regions, changedRegions(regions, change.value))
       return isRefusal(output) ? undefined : output
     }

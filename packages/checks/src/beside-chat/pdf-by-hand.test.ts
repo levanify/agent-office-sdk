@@ -99,3 +99,39 @@ it('L09 lets a person mark, rewrite, add and draw on an ordinary PDF while a rea
     await site.close()
   }
 }, 240_000)
+
+it('L09 lets a person rewrite a whole paragraph and drag it to a new width [cap:PD-01]', async () => {
+  const story =
+    'The harbour opens at six in the morning and closes when the last boat has come in, so please plan the delivery of fresh fish around those hours.'
+  const site = await Site.open({ pdfPages: true })
+  try {
+    const team = await company(site.office, 'paragraph')
+    const from = await sent(team.boss, 'Story.pdf', await ordinaryPdf([[story]]))
+    const id = idIn(await team.boss.do('create', { type: 'pdf', title: 'Story', in: team.shared, from }))
+    const { page, problems } = await site.as(team.boss, '/files/' + id)
+    const button = (name: string) => page.getByRole('button', { name, exact: true })
+    const field = page.getByRole('textbox', { name: 'Text on the page' })
+    await button('Edit text and pictures').click()
+    await button('Edit text: ' + story).click()
+    const next = story.replace('fresh fish', 'fresh fish and oysters')
+    await field.fill(next)
+    await button('Done').click()
+    await button('Edit text: ' + next).click()
+    const before = await field.boundingBox()
+    const grip = await button('Text width').boundingBox()
+    if (before === null || grip === null) throw Error('The paragraph is not on the screen')
+    await page.mouse.move(grip.x + 4, grip.y + 10)
+    await page.mouse.down()
+    await page.mouse.move(grip.x - before.width / 3, grip.y + 10, { steps: 5 })
+    await page.mouse.up()
+    await button('Done').click()
+    const line = button('Edit text: ' + next)
+    await until(async () => ((await line.boundingBox())?.height ?? 0) > before.height, true)
+    expect((await line.boundingBox())?.width).toBeLessThan(before.width * 0.75)
+    await button('Undo').click()
+    await until(async () => ((await line.boundingBox())?.width ?? 0) > before.width * 0.9, true)
+    expect(problems).toEqual([])
+  } finally {
+    await site.close()
+  }
+}, 240_000)

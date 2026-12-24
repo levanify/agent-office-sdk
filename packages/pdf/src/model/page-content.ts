@@ -30,6 +30,7 @@ const LineChange = record({
   before: words,
   after: record({ text: words, face: Face.nullable(), size, color, move: record({ x: point, y: point }) }).nullable(),
 })
+const Like = record({ objects: z.array(Amount).min(1).max(5000).readonly(), move: record({ x: point, y: point }) })
 const NewText = record({
   kind: z.literal('text'),
   page: reference,
@@ -37,10 +38,14 @@ const NewText = record({
   y: point,
   width: point,
   text: words,
-  face: Face,
+  face: Face.nullable(),
   size,
   color,
   align: z.enum(['left', 'center', 'right']),
+  like: Like.nullable(),
+  leading: size.nullable(),
+  indent: point,
+  unseen: z.boolean(),
 })
 const PictureChange = record({
   kind: z.literal('picture'),
@@ -81,6 +86,8 @@ export interface TextLine {
   readonly italic: boolean
   readonly angle: number
   readonly objects: readonly number[]
+  readonly base: { readonly x: number; readonly y: number }
+  readonly paragraph: LineId
 }
 export interface PagePicture {
   readonly id: PictureId

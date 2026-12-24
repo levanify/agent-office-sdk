@@ -1,5 +1,5 @@
 import type { Pdfium } from './engine.ts'
-import { draws, lettersOf } from './text-faces.ts'
+import { draws, lettersOf, widthOf } from './text-faces.ts'
 import { wordsOf } from './page-content.ts'
 
 export interface Run {
@@ -20,7 +20,14 @@ export class Spelling {
     this.#doc = doc
   }
 
-  fontsFor(page: number, fonts: readonly number[], text: string): Letters | undefined {
+  fontsFor(
+    page: number,
+    fonts: readonly number[],
+    text: string,
+    spaces: readonly number[] = fonts,
+  ): Letters | undefined {
+    const spacing = spaces.find((font) => font !== 0 && widthOf(this.#pdfium, font, ' ') > 0)
+    if (spacing === undefined && /\s/u.test(text)) return undefined
     const chosen = new Map<string, number>()
     let missing = lettersOf(text)
     for (const font of fonts) {
@@ -30,6 +37,7 @@ export class Spelling {
       for (const letter of missing) if (spelled.get(letter) === true) chosen.set(letter, font)
       missing = missing.filter((letter) => !chosen.has(letter))
     }
+    if (spacing !== undefined) chosen.set(' ', spacing)
     return missing.length === 0 ? chosen : undefined
   }
 

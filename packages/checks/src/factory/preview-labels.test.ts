@@ -8,7 +8,7 @@ const read = async (path: string): Promise<string> =>
   (await readFile(new URL(path, root), 'utf8')).replaceAll(/\s+/g, ' ')
 const meaning =
   'Preview means you can use it now, but it may change without our compatibility promise. Do not keep important files in it yet.'
-const pdfLimit = '342 opened, and none of those could be displayed, searched or edited'
+const pdfLimit = '400 ordinary PDFs, all opened and their first page was displayed'
 const packed = z.object({ about: z.record(z.string(), z.string()) })
 
 it.each([

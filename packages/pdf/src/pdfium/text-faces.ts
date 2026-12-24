@@ -51,11 +51,16 @@ export function draws(pdfium: Pdfium, font: number, letters: readonly string[]):
   })
 }
 
-export function wrapped(text: string, width: number, measure: (letter: string) => number): readonly string[] {
+export function wrapped(
+  text: string,
+  width: number,
+  measure: (letter: string) => number,
+  indent = 0,
+): readonly string[] {
   const rows: string[] = []
   for (const paragraph of text.split('\n')) {
     let row = ''
-    let used = 0
+    let used = rows.length === 0 ? indent : 0
     for (const word of paragraph.split(/(?<=\s)/u)) {
       const letters = Array.from(word)
       const wide = letters.reduce((sum, letter) => sum + measure(letter), 0)
