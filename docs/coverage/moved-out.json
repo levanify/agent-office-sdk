@@ -363,7 +363,7 @@
     {
       "path": "packages/checks/factory/expanded/catalog-digests.data.ts",
       "before": "bb816e45303f90796874dadfdfd1f90a71cef0b5ee81472b41d5c95c314dbb62",
-      "now": "ff2808b8bf599625a1ef5b08e4f330b3bc7a469c40655057fd97602ad6146fd5"
+      "now": "66227e14ed80158b57df008dc49716cd553712b1e8f764688dfb3c4374176c2f"
     },
     {
       "path": "packages/checks/factory/expanded/catalog.ts",
@@ -819,6 +819,11 @@
       "path": "packaging/container/compose.yaml",
       "before": "bbf4ae857f45ef027a928a8df3d2e598f5cbd12c47c97201c14e15a34465138e",
       "now": "a9f241071c1791ae152989432a8d8a1eb02186789439545a8eea4c189b616b5b"
+    },
+    {
+      "path": "packaging/going-back.mjs",
+      "before": "cae9548aeba4e1ccb15c46801dfc0560d1bb19fa4c7750c4dda504986e4ddadb",
+      "now": "ff3bfdc07f3ff74b06e0696c5a2f53ec9e11a5862be96c8769c776906dc97086"
     },
     {
       "path": "packaging/image-tag.mjs",
