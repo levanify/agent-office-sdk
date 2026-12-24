@@ -183,6 +183,8 @@
     "packages/core/src/define/record-write.ts",
     "packages/core/src/define/table-field.ts",
     "packages/draw/src/editor/hooks/photo-pixels.ts",
+    "packages/pdf/src/editor/drawing-tools.tsx",
+    "packages/pdf/src/editor/form-editor.tsx",
     "packages/react/src/review/board-brainstorm.tsx",
     "packages/react/src/review/board-breakout.tsx",
     "packages/react/src/review/board-cards.tsx",
@@ -217,6 +219,10 @@
     {
       "file": "packages/checks/src/beside-chat/chat-entry.test.ts",
       "title": "U09 keeps the production chat entry and module preloads below 110000 bytes with optional file types [cap:WORK-K2] [cap:RT-01]"
+    },
+    {
+      "file": "packages/checks/src/beside-chat/pdf-previews.test.ts",
+      "title": "L09 loads full PDF pages only when selected and reuses visible thumbnails [cap:PD-02]"
     },
     {
       "file": "packages/checks/src/beside-chat/preview-labels.test.ts",
@@ -363,12 +369,12 @@
     {
       "path": "packages/checks/factory/expanded/catalog-digests.data.ts",
       "before": "bb816e45303f90796874dadfdfd1f90a71cef0b5ee81472b41d5c95c314dbb62",
-      "now": "2b8e9b304829342108e739291b80b2d98b92e01b8034eb31186029e42d35cf20"
+      "now": "2311a2685fd1e36ec05ec3661e91d11a5d29572da6e04cef0dcf6f9c3358267f"
     },
     {
       "path": "packages/checks/factory/expanded/catalog.ts",
       "before": "724f1b77d3b9d76b90089a3bbb5fce4660a243c8a9e45d0d1e3666d373402da0",
-      "now": "65e0327ab26cb03a82ce07792dc0409183740d8e965d74b588202b5c3241f35a"
+      "now": "058e805de0ea8d0cfb9b71894417a0c3cc7d9aa7cd7a4b137ceb0da7130b040d"
     },
     {
       "path": "packages/checks/factory/expanded/commands.ts",
@@ -378,7 +384,7 @@
     {
       "path": "packages/checks/factory/expanded/proof.ts",
       "before": "71e45727dc394076993f568f18b747418a43ce50223ccccbda6748764d4e261c",
-      "now": "cd65ea3950d2b07f36b82e1ec5808fac0a27528c6a464230118eb57cac8bce45"
+      "now": "81fa902567246252d893f6275a4e4f038e23c4838dfcb70564c16a87238ecb88"
     },
     {
       "path": "packages/checks/factory/expanded/v1.ts",
@@ -388,7 +394,7 @@
     {
       "path": "packages/checks/factory/expanded/verify.ts",
       "before": "2d6d0d5d9e927381686ed70efd92e37660678278fbb4ed48bad128d2c57997de",
-      "now": "ed5f231ed5bb01a6caaaa02be8d0742b2730869af3d0fc7578c993778a0d9170"
+      "now": "0ae9a81dceacf68ef8238f7f3c87a9e03eab1a64833c528597268624a981d8b6"
     },
     {
       "path": "packages/checks/factory/fix-exemptions.ts",
@@ -428,12 +434,7 @@
     {
       "path": "packages/checks/lint/places.mjs",
       "before": "02d9e720b01a422e9a9efbc676ae4de706515ced2cfed431dda3470cb6d89548",
-      "now": "67a79ef1d68582f96a13bf46597a5e19c067d96c1ec777ea1904b4f4e276d616"
-    },
-    {
-      "path": "packages/checks/package.json",
-      "before": "bf01b1ad5e8f02d971f0d128b6f15d8c76afa85aa40a842b53395639c177e9f6",
-      "now": "1216c8dc154237c535d0826b10dba8cd2612469aaca56f1cfcbe442ac16ae729"
+      "now": "ea3afc83761b725f2aee0faa70fe678f79a00b344dd09ed3a19bb867f23e3632"
     },
     {
       "path": "packages/checks/src/beside-chat/built-pages.ts",
@@ -446,9 +447,24 @@
       "now": "b074fba622b5c68aa57909bd8e7f55d36ee5c0696eb87af884badfa9c1fd89fc"
     },
     {
+      "path": "packages/checks/src/beside-chat/fill.test.ts",
+      "before": "c2656cb3a531a316ab6c5a248ed393b98a77ea4788fb2bc1fc6141fc94344093",
+      "now": "d3a4876ef7577908fcc6f68d7e7771b85671a1b12f479e1e509c24672e206246"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/form-field.test.ts",
+      "before": "57a642b33bfab34e3197477319bda2059ef0fe43917d0b527771ecb05cb1bef5",
+      "now": "7757941ca3bf780742d50e7a1caec04fcc1da620b29ed0c8df23b5de534902e7"
+    },
+    {
       "path": "packages/checks/src/beside-chat/guide-sign-in.test.ts",
       "before": "3f9e8e31cc98bd2b4211713e48708c571bef3419d1f1c2fb02adcd04cd06a84a",
       "now": "13c07a14cbfec475b1390ef6587565003acdc3c42a1ebf4c8f219403ab4ddf7a"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/hands.ts",
+      "before": "56f90fb9ba2b4cf6500eae03b7d0df00a2de4d0d469de6d248f2a79de56e3468",
+      "now": "edcdf026a910fdc9a2b6353e2d4c1fa76e478d586e3c21f25de4852a8583fa15"
     },
     {
       "path": "packages/checks/src/beside-chat/movie-of-a-deck.ts",
@@ -456,9 +472,144 @@
       "now": "cf0031954c38996477f9c6ee1250eaf6996b73d25abef0c61c0a72af26ec092d"
     },
     {
+      "path": "packages/checks/src/beside-chat/pdf-arrangement.test.ts",
+      "before": "80df5762f77a1f2e2c697810e524428bd982a5689ebda62f5bb990aaeffbc86a",
+      "now": "8eeba591fa937eb1d43f0d2fdc51f9972c86937e982c53c8394e3e2d16eed3ff"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/pdf-bookmarks.test.ts",
+      "before": "c579c5ba28303915d731ffeb3d5dabb6224c1a54cf0676efee5cf143e4ad113a",
+      "now": "6bc89eeeac4d65d6f22711c875591769aba2a7787e7cff552ffbe31af0f955af"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/pdf-crop.test.ts",
+      "before": "e517f1b848e9060cf4856bb8e021f6d4777093eab95e62008b1e15b0d897b573",
+      "now": "66b1b8d012c5741d2a6540e5396efcb1c2067f1ae6c90eaef86a9790b4cea1eb"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/pdf-extract.test.ts",
+      "before": "a29ed4f09550de1d7f237b6615860d51305bb51c62cc1ab87c1a277d301defc6",
+      "now": "9d2cc6a484da5ad10ea9c707b93fbfd92cd654e0b1fa56c4233d7a9d60fd3136"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/pdf-files.test.ts",
+      "before": "931df8ee177bc581aad38a9c37ad692e151d32245553017ebf10396d50aa8c6b",
+      "now": "1011c5eb73bd60a050fdd03f3fbf556525a3d5186a2b9680b4baa0e0362766ac"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/pdf-history.test.ts",
+      "before": "878ce31f979c4b1d42940c5610d52db4e54246f151d26e63a64a655cfe628490",
+      "now": "fca36ba699c862436ed41725f68fcd9918c9c191c9e0e3da45f6b167c6a4df4e"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/pdf-images.test.ts",
+      "before": "5f6061aa5c769fb1c54b505ddb250eafd26a70e49d9915831795e45c4886567b",
+      "now": "a961201f14ad271e0a2971165e702af66001dcd9110c3a033c0ab42e8f32f7f7"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/pdf-import.test.ts",
+      "before": "21f0f32b97179a8c6326a5d5eb440e603bef238363e0f507a5647de48f46dc76",
+      "now": "ceb401339b6c3a3ad627bbd186551a8effcbd5403f5bd30e2cbdaf56097a4352"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/pdf-imported.test.ts",
+      "before": "2870a146f7da61c758300ce74ac00a0f678325c071c69552114a6b6db1a89aac",
+      "now": "3f008783b7c51b675f5becb49f64fcdf93c4d7b656a8a174eb345af5c8e58561"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/pdf-ink-and-stamps.test.ts",
+      "before": "a164c2ceded3383b603f3243c0ff45200ba6fecdbed291d575b03cb1e720295c",
+      "now": "c19199d2274aa32ef4e36cc6a8b7867eab3925d12d6daf1a3895381070674cb0"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/pdf-insertion.test.ts",
+      "before": "81cfd8563449bf8cff59eb05586894d7c4c4ad7cbbea5d03fc634c5216aa50e1",
+      "now": "4d8426ec6cc67fb246730354f014735bef149c391854f62454953ef1457bde85"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/pdf-layers.test.ts",
+      "before": "70cf9a439117f81bcab55134d1ff2c240baa47f5cf989f8bdb1213c711d38808",
+      "now": "f8370751c6871d0d23b716deb5a0fc803af8a2a36c8de8944d449c45e3935a2b"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/pdf-link-regions.test.ts",
+      "before": "aaa9731480717191795263e0d769df67d9f60f0d048349ba5409506ed54eb024",
+      "now": "281a01d05b11cf26e61a3e38419fd1a2ac5073132645c328a015911d3fc7d05c"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/pdf-links.test.ts",
+      "before": "5d066036ec7f4ef5cb86ae5ad42cd78e15109468e9027a7c138cc0406a5a938c",
+      "now": "db62b488bdf7df1942ec4ee263d7f71cc25205c8448c2464ba8cd08e20e7984c"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/pdf-markup-live.test.ts",
+      "before": "e75dac0566f5750a20ff6b34e37f9cf44a3ebcc50c9727084aafedf2df2df87c",
+      "now": "a311a6e9901732c933a144f3f488e2a8e2854699e690031a44055899e941c2b1"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/pdf-markup-ready.test.ts",
+      "before": "2283e625344e465a4a18242c129ef0e37fd1b8262cc7bc6c3302ed633f96554e",
+      "now": "b8dcfb7e5f308fe91593d7f7febf9b53f20c65a119dbccdeb0c2520e7ac73e1f"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/pdf-markup.test.ts",
+      "before": "848e749e497eb48624e83b12b80bc8403f210ffe8ec958a8d0f6416706a6e010",
+      "now": "3f42b4de435014dc4744591832aba25a8398814f0130f823a93c61b3454409ce"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/pdf-navigation.test.ts",
+      "before": "0fc3d7713a25fcdee0dfeab07e41e5049fbfdc58320ee823576c1487d307deb4",
+      "now": "e3c0313d2f8387b602f48c37a09bfcf15e106150ec5e91eb41f5e0f8bc68e85c"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/pdf-pages.test.ts",
+      "before": "b01a4a78d294f6408538f2a946907cc7349137717e9e0bec140854d70b1278c4",
+      "now": "6d85cc5929b80f9791aad1b9c126163751c06fc6d2d765d46b0aea510d21a434"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/pdf-placement-ready.test.ts",
+      "before": "4646cdaafb66acd9d510a5b68d95305460f28a6cb83a0ce5271e78b28a365585",
+      "now": "7e97bde006e63d1a91100dd0a8ef31a23b22211651d2b11d1b41dea8ef15e041"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/pdf-previews.test.ts",
+      "before": "fe1e636787c0a894aa6935fc3b8385a9d69cee82103d831a857c9ca0396b2adc",
+      "now": "448eba8bd0054419a35aaa9226c1da34c330a596f626eddaadf169dab47f3a01"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/pdf-promote.test.ts",
+      "before": "353d9cd807ab9de9e04ef5230cc3a47c5d9810aaf512fcf963ca8cb573ad039c",
+      "now": "5797458826d4390e8ab3e92947989e3011011a3242eee069213783f2205414ac"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/pdf-replace-beside-a-colleague.test.ts",
+      "before": "398533cccae8efa5540ca0f75cc50157601c4e80bf344ad2064b0b7cbac6068b",
+      "now": "fbb2f9b68a7fc25c72e68b38887a87c160ca99726d3e0196a8dde2557b399c6c"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/pdf-reviews.test.ts",
+      "before": "378b64e6fe27cf2cdb4ce0a7ae30ca085a5864ae297f3592fafae122c63e533c",
+      "now": "e1ebfa6930803924f985517d550195efb07b000dc26dc72173ed05ad367c2c71"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/pdf-rotation.test.ts",
+      "before": "a35f0d0f34e1f296bd1d338be2fe90dec29cf5669f293f5983687e66a20066fb",
+      "now": "de9e1c09e3078632403472aacf7945557ef14f4c42ba7713f74dc9d9d1e32551"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/pdf-stories.test.ts",
+      "before": "1333cf24dd7a3672cf73910ac42c7294bbce368a8d289bdf7ee3713e4435ac6e",
+      "now": "1c7a999c3f0255a84b0ecb660b70ec856e0db688310b4583c7fd66fb1c9bfde4"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/pdf-story-ready.test.ts",
+      "before": "c6d4c697b08c184d731100472f44fdc3f7990a5c3540fbe87e6fbf8f6e61c293",
+      "now": "d8aefd9782e65b1d8762202ec66f68bcea5552a67a1cbb25b012fc2cd0763aca"
+    },
+    {
       "path": "packages/checks/src/beside-chat/preview-labels.test.ts",
       "before": "55418f676f427d7785de28073178acf5605cb44b78775593b1fdc1af3b99d19c",
-      "now": "dbc4268c334d607d2230b6396f4ea144868a325b7bf84c39b8fd524ce51efbb6"
+      "now": "689df6100529d5e3157c6cb1a006f9c80e084c2c28e6667d41986a26ec63d8b6"
     },
     {
       "path": "packages/checks/src/beside-chat/recovery-guest.ts",
@@ -498,7 +649,7 @@
     {
       "path": "packages/checks/src/factory/expanded-scope.test.ts",
       "before": "9dc86647a501f5cd526af2e033643d230ae4a0fa2c1666e4758ca2ec1af1b245",
-      "now": "6453a7ea96cfbddcc6326e7fafc894a582a61204ba061da426ee5cd74fd787a2"
+      "now": "07711c0cdf21f440fde0cf5b4fb62a71b134afc10e4cbc2df9fcf7539ff1dcd7"
     },
     {
       "path": "packages/checks/src/factory/feature-catalogue.test.ts",
@@ -518,12 +669,17 @@
     {
       "path": "packages/checks/src/factory/preview-labels.test.ts",
       "before": "bbf09f51fc9129ca0a54dff71c934ec98b3589d28e7fd9f5e2abcf895b4aa0e6",
-      "now": "724cfcc3b3a33f1635b17a844ee221a23c440d6d8db3905e7fc80f2f111741fa"
+      "now": "b240bb80a64225867c2f62d1788fffd449ca577f103b193acb0e05acf25aa8a8"
     },
     {
       "path": "packages/checks/src/factory/runtime-ci.test.ts",
       "before": "7c56e4c66e8e9423bddfdf887db2fcd282f2299065c90c9b31ebe5bdd11f692d",
       "now": "f0fac250342b9b292cdcedd1b1a0dfb73eb41852b8c3ac1495dd08c1b62134b1"
+    },
+    {
+      "path": "packages/checks/src/factory/unchanged-rules.test.ts",
+      "before": "6c81e38bae70b8dd47edd9fb53305da7fc199b174a9ad2f3ffc4cc8b5aca2d51",
+      "now": "34f93039733bd7799cc05bad190d29a245c01569ba83d3880a3e6e58c518e1d8"
     },
     {
       "path": "packages/checks/src/factory/v1-scope.test.ts",
@@ -546,9 +702,19 @@
       "now": "1564179799c4eab38307f37d483c839e684791be075fb405e64e75e0a06b9320"
     },
     {
+      "path": "packages/checks/src/server/pdf-edits.ts",
+      "before": "401f824c84e4e077254954ddf600344709586df27f40f26f80a73fe01eb00e88",
+      "now": "7093803bc88ae512bdfcb84350966b8a3c1963bb821fd86d6a64540d373cea9c"
+    },
+    {
+      "path": "packages/checks/src/server/pdf-pages.test.ts",
+      "before": "e99c185524a14dea43fe01f2b04171dcb45f20a7c96155fb65fa16149ecba68c",
+      "now": "6ac4faf0c8e1ec524370df0f5e73cb7121f2ef0ac63d63815b1d07bf605a0d96"
+    },
+    {
       "path": "packages/checks/src/server/preview-kinds.test.ts",
       "before": "6e0c3b11e7b2fdf318b90c11cffc58a491302a9e678dc5cfdc3b404a9fc439eb",
-      "now": "fb919384475b0159bf369db102f606bf71a7885a33df079e882c599f5a685cf0"
+      "now": "ac5e89d0994dcbc59b0141fc46136efe84572fb340b3392adf0d6b08bbf80e3f"
     },
     {
       "path": "packages/checks/src/server/provider-options.test.ts",
@@ -601,9 +767,14 @@
       "now": "8b11310e2bf5108b6f1a4b9831cce7943be5046d707547fee749875ab3094cb7"
     },
     {
+      "path": "packages/core/src/define/pdf-reply.ts",
+      "before": "f5dfe7249ab809e48eff0116a981b241a90ec2ff773c686eca42ba61b8df8c38",
+      "now": "17c61819a85a5acbf3107bf65f07e9e50878645bfc973aa20a63eee495cdff5d"
+    },
+    {
       "path": "packages/core/src/define/preview.ts",
       "before": "2aecd79260e92697b9ec63ac1e354abae73bf12715bd31be9337dc80f5a9f4c8",
-      "now": "b76399053ef483281b32b57a2f1516de40215761f8458d4a86a02fd5fabac0fc"
+      "now": "118527d1a31a1788d49bd803c0acda78cbb56a22064c4b52cc5b8247b1a55c6a"
     },
     {
       "path": "packages/core/src/public.ts",
@@ -611,14 +782,104 @@
       "now": "b011ded750509e3d305f869cc54e972225f4ef2c89d66ae6e9faa16acfcd3bc9"
     },
     {
-      "path": "packages/draw/src/editor/public.ts",
-      "before": "59c50703deb412c48f941af8d99fafa1eed631fd0e2aa31e04b19c3d0d72a018",
-      "now": "cea3a2e56866dbb13ed5e7c94e7a684d4beaffbc55ab14f3dfc89d5b08c929e7"
+      "path": "packages/draw/src/editor/hooks/place.ts",
+      "before": "4e2e74d66b625ec456a56c58324192c0b169f4f7f0f1b69279da3faa2c6a7c4d",
+      "now": "d65793f9fbcb1e0666f47b50b67c53f238ad71e22673f724ab1c9b9b68fb63cc"
     },
     {
-      "path": "packages/react/package.json",
-      "before": "4f3100aaf180e7ddebf07ed8bab69c52fbaeb5ed0ce8d6a8dde48080f58f0ca8",
-      "now": "d23ef30987cd2ff589ce3de6548ef2d5d21255b6fd5b9ad4b00049164a719a01"
+      "path": "packages/draw/src/editor/icon.data.ts",
+      "before": "7e7d9c05d886fe10b433f25fc0b5d88012785a54b895a9f4d724685f9ece5955",
+      "now": "1d23f56c29785d9da00099745128e139f71d5d7421a19109aeaa541dc0629d49"
+    },
+    {
+      "path": "packages/draw/src/editor/public.ts",
+      "before": "59c50703deb412c48f941af8d99fafa1eed631fd0e2aa31e04b19c3d0d72a018",
+      "now": "4ee87528be0e07b4177fffd8dbeb11b8a088d70fef72778d9cc22870a59e8ce8"
+    },
+    {
+      "path": "packages/pdf/README.md",
+      "before": "b1fd0c7718feae5c2a26de08536283dd1b8ec2b03c6f8dbe08870a5656b58750",
+      "now": "6050f9583bd4b729fa297aa799986d2abe161f52efb65418465eb414a35044f8"
+    },
+    {
+      "path": "packages/pdf/src/editor/editor.css",
+      "before": "aec13740c14bfc441740a034b059a95ca9d676a1b801b28010dcbc93e495b750",
+      "now": "3f7bec15b0991b591528700949b08bc6f8aa0c3c861ac53a21e7950ad2b8e6bc"
+    },
+    {
+      "path": "packages/pdf/src/editor/image-controls.tsx",
+      "before": "fde9976ce8265718a42d053b5870d1d9c1a4b08de121008f515530960f18081d",
+      "now": "c8afe3f83177c19a96ddb695f163dbe21e2cc42d4851fb49c56c4ab05c9c5330"
+    },
+    {
+      "path": "packages/pdf/src/editor/insert-page.tsx",
+      "before": "6010cc14049a56ddb6555f34173c71491a17cc56ad124b74e599d33a5a04a1c0",
+      "now": "4c9c93216253364bd12b9757adc2dfe0381ae03c2a47015e32c45ca23f62d0f8"
+    },
+    {
+      "path": "packages/pdf/src/editor/page-links.tsx",
+      "before": "75e2194b793affcd948bf5e6e1541534496a18acc33785c9e15f5c231a245e6f",
+      "now": "7623edcd200a48621c28ddb85833ab9311d05e5c8c2b03f06de52544c1c4e67a"
+    },
+    {
+      "path": "packages/pdf/src/editor/pdf-editor.tsx",
+      "before": "3b5ca0175b82e6f8f44f0dccbf43935fbf0747ae425e1befea6e0cd7008415f5",
+      "now": "747c10697138fdeddd98a4a9045a2f72415b7dd006d66913d97cdc494396c63e"
+    },
+    {
+      "path": "packages/pdf/src/edits/undo/restore-pages.ts",
+      "before": "8b88c3dc4a089af921995dbed4c5260fe240708c3ecd490e3d2a133a6420eae7",
+      "now": "e5da90203e95b2c31b5faf2ea89a026aedad0661bc87d0fdb727b9d54b34b332"
+    },
+    {
+      "path": "packages/pdf/src/file/markup-objects.ts",
+      "before": "5a9294f580eb827d3f302e7894637f81eeeaf6c2f7180411529773abec0ebee6",
+      "now": "e35b871e3d1000b7dd278427d6d198214d955ee6e5070ee26a355ca9a8470741"
+    },
+    {
+      "path": "packages/pdf/src/file/operations.ts",
+      "before": "94704b985024c85a862148de825e90cda0b6bd614bc0fde6b7a190ad4a6d78fb",
+      "now": "ff7b4de10cfedaf3b159aa35a176406c0a99db50585ec3a0daa548ef7ce40eae"
+    },
+    {
+      "path": "packages/pdf/src/file/page-changes.ts",
+      "before": "75727681d3af37f96aa66a9759d0fe1ef4b66e3146b71f282c6d05a87878cf81",
+      "now": "890d15c3ee71f2520d6ca655fe2253c9ab22648f820740458b96fe8e6d5cb0aa"
+    },
+    {
+      "path": "packages/pdf/src/file/text-markup.test.ts",
+      "before": "4f35c12df1241a9a721b6036557627d49ef5644dcec8ef92cf1f508c65b74b9b",
+      "now": "3343e4aa5c3b44546dcaf8b3e72eaa9bf09387efc2780f583c69d4674515ee8f"
+    },
+    {
+      "path": "packages/pdf/src/layout/navigation.ts",
+      "before": "b1a667d767b6e5b788038fd06044ffa130185328a010feafc75deda8d99a2f11",
+      "now": "19c53af606bc56d22475741df97f828070eedc46f548a4142b161f39aa1f50df"
+    },
+    {
+      "path": "packages/pdf/src/model/markup.ts",
+      "before": "989412c55a9f5ad9eb30f181cfd19c4d68e373b79969eac193e0f71bbc83f4c8",
+      "now": "c04322011f07822afd3cdb1e33e12de0c854549fd6967c5ced60977f01d49203"
+    },
+    {
+      "path": "packages/pdf/src/model/page-arrangement.ts",
+      "before": "92a7eff57fe234a924b6df32d0a234dd5962165e3c3a4f66d8d688e4051a934f",
+      "now": "55a80f8543ab2f44dc09a47370fd3c35415cfd2ccb769256a4dc1a6a92eac1cf"
+    },
+    {
+      "path": "packages/pdf/src/public.ts",
+      "before": "c7683f4e50777a98ebd9f4b60727cfdbf169d8521112156786f7b8ffe5d69cfa",
+      "now": "833b0dd0a1f65d44bd431fb197106bfcd5f937caefca2c73da828536f09be87b"
+    },
+    {
+      "path": "packages/pdf/src/read/open-pdf.ts",
+      "before": "683f3ee5576b8207bc6a7f00e74fb99d88dd3b0a37f9e5490301fccc91991e94",
+      "now": "ce9f0baa94fe9a480033c40899d05c7663f8225e36cc28ec45fb612278705a0c"
+    },
+    {
+      "path": "packages/pdf/src/read/pdf-reader.ts",
+      "before": "76531c90baa4f380f08f5899f9c42715411c3bafeeb2e48c26b7fddaa2d64d27",
+      "now": "2df5e18ec237685107226080a78da70567703f0c76d67d3e04d56dec972808f9"
     },
     {
       "path": "packages/react/src/connection/library.ts",
@@ -686,11 +947,6 @@
       "now": "18ecf8c1d786a96d35ce357270432733c7292091d7e485fcaa10c179c6f93591"
     },
     {
-      "path": "packages/server/package.json",
-      "before": "ec4d0a8e8b982f35bc9bf21e5921c3794400ae2007970d46a171e376702ab7c1",
-      "now": "3fa5af0ef0842aab096f17267490fa5abad1ea3da46d3f9fc89b279b7e0eda4e"
-    },
-    {
       "path": "packages/server/src/actions/create.ts",
       "before": "a9abe37f1b488dc4150ec51a162d37711266f16eedf734503914ad7b2f637c19",
       "now": "aa8fb5a9edd23e1ce4b204aa0b2ebd75e1d403152bca0ffa2126eee06eead0e0"
@@ -713,7 +969,7 @@
     {
       "path": "packages/server/src/actions/file-reading.ts",
       "before": "2edd702c437c6f06727e9efcb819cd3b5da940955730cf932d07892ea16f5218",
-      "now": "d2a44bb7d97edf10cc0cea78752f1cc711739727f9fdbb055976cb1b07908e11"
+      "now": "ea98f0166fc2e5a4c9484bad66f481f765ca55b7b6963823a1426e314ed2b7a6"
     },
     {
       "path": "packages/server/src/actions/handlers.ts",
@@ -733,7 +989,12 @@
     {
       "path": "packages/server/src/artifacts/open-file.ts",
       "before": "956aca6d8436b9999a90330d431cad86524ff03d3a167f499c9e3f61073c6804",
-      "now": "149a894d177114e6a6c9b7bac7d59fc0000744b1882dbb5155e2db905660ad5b"
+      "now": "0a58dce3fe7c5c7e5acf7067cc2936295a3e637ac6c568cb6488f38ec37889c5"
+    },
+    {
+      "path": "packages/server/src/artifacts/pdf-files.ts",
+      "before": "0d5049c452e5837f498be588c98ccf998c81dd2995d19fbc04f70a516954b365",
+      "now": "f664d5b8030fdb27754bc02afe568c95dbabf55af6e0a3d2f9d2868635b3a8a7"
     },
     {
       "path": "packages/server/src/artifacts/save.ts",
@@ -748,12 +1009,12 @@
     {
       "path": "packages/server/src/artifacts/workbench.ts",
       "before": "085298aab225fdf4e1a9dfa35a5585592fd2f6ac7ebf9a1dab1a2631a4b044e5",
-      "now": "c59f6a4b780d48fe4580c13684cca97421cae53b6ccfacdf53c61f50256af717"
+      "now": "fb6a13e06a048c9c1001ce388c4212bf0389d8f6c5df6d2bf7598c0e0a6d8f2b"
     },
     {
       "path": "packages/server/src/contract/announced.json",
       "before": "258d5486b82a1c30608f217d37259281708d4527b50fd0f2529c761a9fecb24b",
-      "now": "2e27195962764f0cb3355d70844c4c34bce0040d716349b30a1b4fdd144e4e84"
+      "now": "e25d2c72ddf6ee566d6602c932846ea81d564f4695a1733b4ac0672303988c87"
     },
     {
       "path": "packages/server/src/contract/published.ts",
@@ -763,12 +1024,27 @@
     {
       "path": "packages/server/src/deploy/create-server.ts",
       "before": "30213c88ce9f72f9029db9f914b067114af3d9cadd88e9a01daba47a29e6559c",
-      "now": "cd31244ef27a3320461332b8fff21c69582205ab08d2fcbc8610011697b80557"
+      "now": "4afb846635fd2055030f6455de6110bb70858bb7f529282a4f6660cd9585134d"
     },
     {
       "path": "packages/server/src/deploy/file-worker.ts",
       "before": "084ebbda7965262f98b765d97c4ab00a22c4f485fa3422cf32b988cd51fc0dfc",
-      "now": "094554e8273b57befafd5302e3b7513d7837592821844082035c8a67bab0dc38"
+      "now": "52f11e984652a27c8e036f4b3fbbc19b86048e0c14e4f8c9c4083254cd372333"
+    },
+    {
+      "path": "packages/server/src/deploy/pdf-forms.ts",
+      "before": "bcc96cbfaa7f60f892c264d4dd9e18222092fab97d925dbdb2e453841224d8e1",
+      "now": "daf9adc0a021db3bed86af0827c17ccc3989e63a79ab8a93f6ae6df855360545"
+    },
+    {
+      "path": "packages/server/src/deploy/pdf-markup.ts",
+      "before": "38ab8ee8934b8ca6effe6b50bda4ad4138a2221977dcdd1e5fe4d722895b5b22",
+      "now": "b2f6c3454b8e5f789005628dcefaaa69093368f00f79441fdf40a60d58386988"
+    },
+    {
+      "path": "packages/server/src/deploy/pdf-pages.ts",
+      "before": "b0bacc757e15111bc1442bc5e50669e8f0810864f6519b4e66f8dcf70c9425e9",
+      "now": "2eadec6da2e6006204fc7a32955995b9bc275f3ad709aa2de525d426cd48f547"
     },
     {
       "path": "packages/server/src/deploy/start-locally.ts",
@@ -778,7 +1054,7 @@
     {
       "path": "packages/server/src/deploy/start-server.ts",
       "before": "729256f5039f2189bf7c1e2de41e6bb2833dc24a338f9756e8342dd289c9321e",
-      "now": "7158e59f4d23c31c9a26ceb54b9f439122b9173b339ea6a98ba47f7db418a21f"
+      "now": "cd1af6588b1c8e9ea9c7447097021051c4c1dce757650ff8d6ec7f9ee3465439"
     },
     {
       "path": "packages/server/src/deploy/work-for.ts",
@@ -801,6 +1077,11 @@
       "now": "0dbd88195ae32f925efeb97c2dcba0e21abde79122344baff7cc9c296dc65f37"
     },
     {
+      "path": "packages/server/src/deploy/worker-service.ts",
+      "before": "781d22bccd6656edd6b8efa2e39188d996ca3042da76fff8903b9b2fe08b1f96",
+      "now": "156f1462fb026f8e32f5e925628afe3feea554498b4bb1498b1be8aa259d6d07"
+    },
+    {
       "path": "packages/server/src/mcp/tool-list.ts",
       "before": "fc5602db8ae02f6b12e5eda862a8e3fec91d81f9b8b584377bd70d5865883e7d",
       "now": "d8331b97e9fb0ab6f156bcba7ba5b67b7e05c7e4b73df14b69fedbd0e40ea4ca"
@@ -808,7 +1089,7 @@
     {
       "path": "packages/server/src/public.ts",
       "before": "c1649d58e8f13a8c88cfecdbb51983cede87e26592e63286f0af4153fd7bf3a1",
-      "now": "4134a6fd4c12f0502fad8b2576fbfef58ef48dc1964fee154486bd031491b376"
+      "now": "688b345d3c8ecfab003131cd401643f2c7e53f656116d738a395c2a309325503"
     },
     {
       "path": "packaging/about.ts",
@@ -816,14 +1097,9 @@
       "now": "f9e377d819e9f293f7644cc09e5eb5076276f39240201aa5da3225b0dcd83eca"
     },
     {
-      "path": "packaging/container/Dockerfile.tools",
-      "before": "670a9ba2d759dd8f39eddc11c544d0b187dccd5a406a508a4453312fe725ec92",
-      "now": "cc4494e0f9fdd8c3883f79063d9ae37b3ba5292a97a7dd83ab722c3a22c737ee"
-    },
-    {
       "path": "packaging/container/compose.yaml",
       "before": "bbf4ae857f45ef027a928a8df3d2e598f5cbd12c47c97201c14e15a34465138e",
-      "now": "a9f241071c1791ae152989432a8d8a1eb02186789439545a8eea4c189b616b5b"
+      "now": "e8b7f67dfb5126e56e8a355dd0f59ea1c2d2ce5bce5ab03b16f6b03222ea0db9"
     },
     {
       "path": "packaging/going-back.mjs",
@@ -833,12 +1109,17 @@
     {
       "path": "packaging/image-tag.mjs",
       "before": "82ec6206e93cc8d20863395b63729c774435142ee624947ad96de86cc9c70528",
-      "now": "f4e362407803eceab719f7492b8ae68f8e4a2c5e1e3d4085a7de9a0fa139696d"
+      "now": "dfffed0a6a352e251baed270a778089f4dfeeb5798fdede9f7ddd6f6125262f0"
     },
     {
       "path": "packaging/rehearse.mjs",
       "before": "7f0ce31493be0d94092af1d4b942158ff2aae375f2cb4a48a8238af01b5cdc3a",
-      "now": "3ea5b6949318bf8c7b8c9208c0239554235ff1afa3e9c5ff16b37dc4d5267256"
+      "now": "5f3b14fe2775d91d347fc7b90c15e0fd06e6bec7911b2d9a9975a758e3d3d6ea"
+    },
+    {
+      "path": "packaging/try.mjs",
+      "before": "bf31f551a8a9cddec3a683ceaa2a1d321e2390e1d7f09b187345fc7908c54694",
+      "now": "aa607eb1fb6d2352e3a978ff9f6026a69000a042ac97d1e358143d75e1ad5889"
     },
     {
       "path": "plugin/skills/office/SKILL.md",

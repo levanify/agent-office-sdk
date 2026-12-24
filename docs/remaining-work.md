@@ -1,4 +1,4 @@
-# Remaining work after 0.1.0-beta.3
+# Remaining work after 0.1.0-beta.4
 
 Taken from [known-gaps.md](known-gaps.md), [release-1.md](release-1.md), [release-checklist.md](release-checklist.md) and the review notes of 23 December 2026.
 
@@ -114,9 +114,13 @@ Taken from [known-gaps.md](known-gaps.md), [release-1.md](release-1.md), [releas
 
 ## Previews
 
-- PDF editing: read compressed page content. None of the ordinary PDFs that we tried can be displayed, searched or edited yet.
+- PDF editing: bring fonts for Chinese, Japanese, Korean, Thai, Hindi and Hebrew, so that such text can be changed. Today a change is refused when neither the PDF nor our fonts have the letters.
+- PDF editing: warn before a change breaks a signature.
+- PDF editing: change text that a PDF keeps inside a form object. It can be read, searched and marked today, but not changed.
+- PDF editing: put watermarks, page numbers, Bates numbers and layers on any PDF. They work only in simple files.
+- PDF editing: select text across two pages, and move what stands below when a paragraph gets longer.
+- PDF editing: keep the tags for screen readers when files are joined.
 - PDF editing: keep what somebody has typed when a colleague changes the file. These places empty their fields at every change, because the panel is made again for each revision. In this order: form values, text boxes, search words, then bookmark titles, the range of imported text, page labels, watermark, header and footer, blank page size and the names and page lists for combining and splitting files. Keep the draft above the part that is made again, as `review-controls.tsx` does, and say that the file has changed. Found by reading the code, not tried.
 - Excel and PowerPoint add-ins: install them in Office. They run only as a local development pane.
-- Let the container turn on PDF editing.
 - Try the editors inside other chat apps.
 - Do the drill for automatic bug fixing with real agents.

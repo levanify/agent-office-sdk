@@ -65,7 +65,7 @@ async function smoke(archive) {
     await mkdir(record)
     await writeFile(
       join(folder, '.env'),
-      `COMPOSE_PROJECT_NAME=office-rehearsal-${randomBytes(3).toString('hex')}\nOFFICE_PORT=${port}\nOFFICE_RECORD=${record}\n`,
+      `COMPOSE_PROJECT_NAME=office-rehearsal-${randomBytes(3).toString('hex')}\nOFFICE_PORT=${port}\nOFFICE_RECORD=${record}\nOFFICE_PDF_PAGES=true\n`,
     )
     const [link] = /http\S+#key=\S+/.exec(await follow('smoke', './start.sh', [], { cwd: folder })) ?? []
     if (link === undefined) throw new Error('The server started without giving its first link')

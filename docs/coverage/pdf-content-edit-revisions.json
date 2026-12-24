@@ -1,0 +1,20 @@
+[
+  {
+    "id": "CMD-PDF-HIGHLIGHT",
+    "field": "inputs",
+    "prior": "44413d1f3f8fb93c74904294f8a880225e82f84977e130357f5d2d38dab3c4d5",
+    "current": "21aaebf61ee60ef8a1219e6c89c724135925459ee30b9a4a5ff9853e5e5ef95a"
+  },
+  {
+    "id": "CMD-PDF-UNDERLINE",
+    "field": "inputs",
+    "prior": "623fccc333109fc6dc85f6847d87c659a2d0b9b1c7062d753564f42fdbe68df8",
+    "current": "c32bb5e76021bfd94cfa074e853aedcaa04c68d6f10d6b572caffdaee16dfc5a"
+  },
+  {
+    "id": "CMD-PDF-STRIKE",
+    "field": "inputs",
+    "prior": "623fccc333109fc6dc85f6847d87c659a2d0b9b1c7062d753564f42fdbe68df8",
+    "current": "c32bb5e76021bfd94cfa074e853aedcaa04c68d6f10d6b572caffdaee16dfc5a"
+  }
+]

@@ -1,6 +1,6 @@
 # What exists, and how far it is proven
 
-**The latest beta is `v0.1.0-beta.3` of 24 December 2026.** Its files say `0.1.2`. [release-1.md](release-1.md) says what is in it and what is not, as of 23 December, and [release-notes.md](release-notes.md) how to install it.
+**The latest beta is `v0.1.0-beta.4` of 25 December 2026.** Its files say `0.1.3`. [release-1.md](release-1.md) says what is in it and what is not, as of 23 December, and [release-notes.md](release-notes.md) how to install it.
 
 Built and checked locally on macOS with Apple silicon since 18 December 2026. The source is public. Local results are tied to the revisions listed below. Use the [revision map](coverage/revisions.csv) to look up the original commit IDs. No hosted service or registry package is provided.
 
@@ -42,13 +42,13 @@ The full check at 80968ee passed 6,571 of 6,574 tests. All three affected suites
 
 ## Version 1 and previews
 
-Version 1 is Sheets, Documents and Decks. Its latest beta is `v0.1.0-beta.3`. [release-1.md](release-1.md) lists what is in it. Exporting one of the three to PDF is part of version 1 and is not a preview.
+Version 1 is Sheets, Documents and Decks. Its latest beta is `v0.1.0-beta.4`. [release-1.md](release-1.md) lists what is in it. Exporting one of the three to PDF is part of version 1 and is not a preview.
 
 Preview means you can use it now, but it may change without our compatibility promise. Do not keep important files in it yet.
 
 | Preview | Known limits |
 | --- | --- |
-| PDF editing | In our check of 401 ordinary PDFs, 342 opened, and none of those could be displayed, searched or edited, because compressed page content is not supported |
+| PDF editing | In our check of 400 ordinary PDFs, all opened and their first page was displayed, and 48 of 50 trial changes to a line of text worked. Scanned pages have no text to edit. Text in Chinese, Thai, Hindi, Hebrew and some other scripts can often not be changed. Changing a signed PDF makes its signature invalid. Watermarks, page numbers, Bates numbers and layers work only in simple PDFs |
 
 A server has PDF editing only if its owner turns it on. See [the settings](guide/run-it.md#settings-for-previews).
 
