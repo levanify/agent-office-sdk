@@ -11,7 +11,7 @@ import { nameOfEdit, withoutEarly, type Announced } from '../contract/announced.
 import { CannotStart } from './cannot-start.ts'
 import { createServer, type Office, type ServerOptions } from './create-server.ts'
 import { pdfPages } from './pdf-pages.ts'
-import { pdfReading } from './pdf-reading.ts'
+import { pdfiumFile, pdfReading } from './pdf-reading.ts'
 import { joinedTypes } from './joined-types.ts'
 import { mustKeep, ownList, promisesAt, writeDown, type PromisePlace } from './kept-promises.ts'
 import { after, every } from './lifetime.ts'
@@ -63,7 +63,7 @@ export const fileWorkers = (
       ? {}
       : { sockets: ['/workers/first/work', '/workers/second/work'] }),
     entry: new URL('./file-worker.ts', import.meta.url),
-    gives: { fontFolder: fontFolder.href },
+    gives: { fontFolder: fontFolder.href, pdfiumFile: pdfiumFile() },
     report,
   })
 
@@ -171,7 +171,7 @@ export async function startServer({
     )
   const own = announced ?? (await ownList()),
     promises = await promisesAt(place, own),
-    pdfium = pages ? await pdfReading() : undefined,
+    pdfium = pages ? await pdfReading(pdfiumFile()) : undefined,
     types = await joinedTypes(fontFolder, (fonts) => (pages ? [pdfPages(fonts, pdfium)] : [])),
     office = createServer({
       ...options,

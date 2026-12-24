@@ -1,7 +1,10 @@
 import { readFile } from 'node:fs/promises'
-import { fileURLToPath } from 'node:url'
 import { loadPdfium, type Pdfium } from '@office/pdf'
 
-export async function pdfReading(): Promise<Pdfium> {
-  return loadPdfium(await readFile(fileURLToPath(import.meta.resolve('@embedpdf/pdfium/pdfium.wasm'))))
+export function pdfiumFile(): string {
+  return import.meta.resolve('@embedpdf/pdfium/pdfium.wasm')
+}
+
+export async function pdfReading(file: string): Promise<Pdfium> {
+  return loadPdfium(await readFile(new URL(file)))
 }

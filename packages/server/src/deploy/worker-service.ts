@@ -1,3 +1,4 @@
+import { pdfiumFile } from './pdf-reading.ts'
 import { fork } from 'node:child_process'
 import { createServer, type Server } from 'node:net'
 import { greeting, receive, request, response, send } from './worker-channel.ts'
@@ -5,36 +6,56 @@ import { greeting, receive, request, response, send } from './worker-channel.ts'
 export function workerService(kills: () => number): Server {
   let occupied = false
   return createServer((socket) => {
-    if (occupied) { socket.destroy(); return }
+    if (occupied) {
+      socket.destroy()
+      return
+    }
     occupied = true
     const before = kills()
     const child = fork(new URL('./worker-process.ts', import.meta.url), [], {
-      execArgv: ['--no-env-file', '--no-install'], serialization: 'advanced', env: { BUN_BE_BUN: '1', BUN_JSC_useFTLJIT: 'false' }, stdio: ['ignore', 'ignore', 'inherit', 'ipc'],
+      execArgv: ['--no-env-file', '--no-install'],
+      serialization: 'advanced',
+      env: { BUN_BE_BUN: '1', BUN_JSC_useFTLJIT: 'false' },
+      stdio: ['ignore', 'ignore', 'inherit', 'ipc'],
     })
     let phase: 'opening' | 'waiting' | 'working' = 'opening'
-    child.on('error', () => { socket.destroy() })
+    child.on('error', () => {
+      socket.destroy()
+    })
     child.once('close', (code, signal) => {
       occupied = false
       if (socket.destroyed) return
       if (code === 78 || (signal === 'SIGKILL' && kills() > before)) send(socket, { kind: 'memory' })
       socket.end()
     })
-    socket.once('close', () => { if (child.exitCode === null && child.signalCode === null) child.kill('SIGKILL') })
+    socket.once('close', () => {
+      if (child.exitCode === null && child.signalCode === null) child.kill('SIGKILL')
+    })
     receive(socket, (value) => {
-      if (phase !== 'waiting') { socket.destroy(); return }
+      if (phase !== 'waiting') {
+        socket.destroy()
+        return
+      }
       phase = 'working'
       child.send(request.parse(value))
     })
     child.on('message', (value: unknown) => {
-      if (phase === 'waiting' || socket.destroyed) { socket.destroy(); return }
+      if (phase === 'waiting' || socket.destroyed) {
+        socket.destroy()
+        return
+      }
       const result = phase === 'opening' ? greeting.safeParse(value) : response.safeParse(value)
-      if (!result.success) { socket.destroy(); return }
+      if (!result.success) {
+        socket.destroy()
+        return
+      }
       phase = 'waiting'
       send(socket, result.data)
     })
     child.send({
       entry: new URL('./file-worker.ts', import.meta.url).href,
-      gives: { fontFolder: new URL('../../../draw/fonts/', import.meta.url).href }, megabytes: 2048,
+      gives: { fontFolder: new URL('../../../draw/fonts/', import.meta.url).href, pdfiumFile: pdfiumFile() },
+      megabytes: 2048,
     })
   })
 }
