@@ -1,0 +1,94 @@
+name: Release a beta
+
+on:
+  push:
+    tags: ['v*-beta.*']
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  rehearse:
+    name: Build and rehearse
+    if: github.event_name == 'push' || startsWith(github.head_ref, 'release/')
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version: '1.5.0'
+      - run: bun install --frozen-lockfile
+      - run: docker pull postgres:16
+      - name: Put a browser where the guide looks for Chrome
+        run: |
+          (cd packages/checks && bun --no-env-file --no-install node_modules/playwright-core/cli.js install --with-deps chromium)
+          found=$(find "$HOME/.cache/ms-playwright" -path '*chromium-*' -type f -name chrome | head -n 1)
+          test -x "$found"
+          sudo mkdir -p /opt/google/chrome
+          sudo ln -sf "$found" /opt/google/chrome/chrome
+      - name: Build, install, back up, restore, upgrade and go back
+        run: |
+          version=$(bun --no-env-file --no-install -e "console.log((await import('./packaging/image-tag.mjs')).version)")
+          before=$(git describe --tags --abbrev=0 --match 'v*' HEAD^)
+          bun --no-env-file --no-install packaging/rehearse.mjs --tag "$version" --from "$before"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: rehearsal
+          path: packaging/dist/rehearsal
+          if-no-files-found: ignore
+          retention-days: 30
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: files
+          path: |
+            packaging/dist/SHA256SUMS
+            packaging/dist/office-*.tar.gz
+            packaging/dist/archives/*.tgz
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+  publish:
+    name: Publish the prerelease
+    needs: rehearse
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: files
+          path: files
+      - run: cd files && sha256sum --check SHA256SUMS
+      - name: Make a draft
+        run: |
+          grep -qx "## Agent Office SDK ${TAG#v}" docs/release-notes.md
+          sed "1,/^## Agent Office SDK ${TAG#v}\$/d" docs/release-notes.md > notes.md
+          gh release create "$TAG" --verify-tag --draft --prerelease --title "Agent Office SDK ${TAG#v} (beta)" \
+            --notes-file notes.md files/SHA256SUMS files/office-*.tar.gz files/archives/*.tgz
+      - name: Download the draft and compare
+        run: |
+          mkdir -p again/archives
+          gh release download "$TAG" --dir again
+          mv again/*.tgz again/archives/
+          cmp files/SHA256SUMS again/SHA256SUMS
+          cd again && sha256sum --check SHA256SUMS
+      - run: gh release edit "$TAG" --draft=false --prerelease
