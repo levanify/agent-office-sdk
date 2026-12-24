@@ -17,16 +17,6 @@ function done<T>(value: T | Refusal): T {
 }
 const read = (bytes: Uint8Array) => done(openPdf(bytes, face))
 const style = { color: '#167F45', thickness: 1 }
-interface Selection {
-  readonly page: number
-  readonly quads: readonly (readonly number[])[]
-  readonly revision: number
-}
-interface Editable extends PdfDraft {
-  readonly highlight: (input: Selection & { readonly color: string }) => number | Refusal
-  readonly underline: (input: Selection & { readonly style: typeof style }) => number | Refusal
-  readonly strike: (input: Selection & { readonly style: typeof style }) => number | Refusal
-}
 function marks(reader: { readonly markup: () => readonly unknown[] }) {
   return reader.markup()
 }
@@ -35,7 +25,7 @@ function trial(bytes: Uint8Array, query: string) {
   const hit = done(reader.search({ query }))[0]
   if (!hit) throw Error('Missing trial text')
   const { page, quads } = hit
-  const draft: Editable = done(reader.edit('editor', shelfContext()))
+  const draft: PdfDraft = done(reader.edit('editor', shelfContext()))
   return { draft, selection: { revision: 0, page, quads } }
 }
 function registered(name: string) {

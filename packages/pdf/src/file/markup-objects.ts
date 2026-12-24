@@ -9,23 +9,28 @@ import { invalid, latin, reference, unsupported, type ObjectFile, type Value } f
 import type { Sheet } from './page-tree.ts'
 import { writeAnnotations } from './annotation-page.ts'
 
+export function lettersOf(page: Sheet, file: ObjectFile) {
+  const stream = contents(page, file.resolve)
+  if (isRefusal(stream)) return stream
+  const lines = letters(page, file.resolve, latin(stream), 100000)
+  if (isRefusal(lines)) return lines
+  const matrix = transform(page, 1, 0, 0)
+  return lines.map(({ text, glyphs }) => ({
+    text,
+    glyphs: glyphs.map((g): VisibleGlyph | undefined =>
+      g.left >= page.left && g.right <= page.right && g.bottom >= page.bottom && g.top <= page.top
+        ? { ...g, quad: quad(matrix, g) }
+        : undefined,
+    ),
+  }))
+}
 export function glyphReader(pages: readonly Sheet[], file: ObjectFile) {
   const targets = new Map(pages.map((sheet) => [pageId(sheet.id), sheet]))
   return (target: Mark['target']): readonly (VisibleGlyph | undefined)[] | Refusal => {
     const page = targets.get(target)
     if (page === undefined) return refuse('unsupported', 'Search the saved page before marking it')
-    const stream = contents(page, file.resolve)
-    if (isRefusal(stream)) return stream
-    const lines = letters(page, file.resolve, latin(stream), 100000)
-    if (isRefusal(lines)) return lines
-    const matrix = transform(page, 1, 0, 0)
-    return lines.flatMap((line) =>
-      line.glyphs.map((g) =>
-        g.left >= page.left && g.right <= page.right && g.bottom >= page.bottom && g.top <= page.top
-          ? { ...g, quad: quad(matrix, g) }
-          : undefined,
-      ),
-    )
+    const lines = lettersOf(page, file)
+    return isRefusal(lines) ? lines : lines.flatMap((line) => line.glyphs)
   }
 }
 const number = (value: number) => String(Number(value.toFixed(6)))

@@ -224,6 +224,17 @@ export const pdfReply = giving({
   bookmark: giving({ title: z.string().min(1).max(200), depth: z.int().min(0).max(15) })
     .optional()
     .describe('Bookmark title and zero-based outline depth, in reading order'),
+  letters: giving({
+    text: z.string().max(20000),
+    start: z.int().nonnegative(),
+    y: z.number(),
+    height: z.number().nonnegative(),
+    at: z.array(z.number()).readonly(),
+  })
+    .optional()
+    .describe(
+      'One row of selectable letters: the left edge of every character, then the right edge of the last, in points from the visible top left. start counts the visible letters before it on the page',
+    ),
   match: giving({
     text: z.string().min(1).max(256),
     quads: z.array(z.array(z.number()).length(8).readonly()).min(1).max(256).readonly(),

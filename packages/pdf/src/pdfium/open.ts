@@ -14,6 +14,7 @@ import type { PageEntry } from '../model/page-arrangement.ts'
 import type { IndexedPdfReader } from '../read/pdf-reader.ts'
 import type { Search } from '../read/search.ts'
 import type { Pdfium } from './engine.ts'
+import { letterRows } from '../model/letter-rows.ts'
 import { readAnnotations, type Annotations } from './annotations.ts'
 import type { PageContent } from '../model/page-content.ts'
 import { readContent } from './page-content.ts'
@@ -121,6 +122,13 @@ export function readWithPdfium(pdfium: Pdfium, bytes: Uint8Array): PdfiumFile | 
       return pagePicture(pdfium, document(), pages, { page, scale }, thumbnailDensity)
     },
     navigate: (request: Navigation) => navigate(pages, request),
+    letters: (page: number) => {
+      const { text, glyphs } = textOf(page - 1)
+      return letterRows(
+        text,
+        glyphs.map((glyph) => glyph?.quad),
+      )
+    },
     search: (request: Search) => findText(pages, textOf, request),
     bookmarks,
     pdfLinks: links,

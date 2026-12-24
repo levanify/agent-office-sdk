@@ -40,6 +40,7 @@ export {
   stamp,
   highlight,
   strike,
+  removeAnnotation,
   underline,
   pdfCommands,
   setTextBox,

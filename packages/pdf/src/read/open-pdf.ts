@@ -15,7 +15,7 @@ import { LinkId } from '../model/links.ts'
 import { writeRegions } from '../file/region-objects.ts'
 import type { PageUpdate } from '../model/page-insertion.ts'
 import { insertedPages } from '../file/inserted-pages.ts'
-import { isRefusal, type Context, type Refusal } from '@office/core'
+import { isRefusal, refuse, type Context, type Refusal } from '@office/core'
 import type { FontFace } from '@office/draw'
 import { pictureEdits, type PlacementUpdate, visibleImages } from '../model/placed-image.ts'
 import { readPictures } from '../file/placed-images.ts'
@@ -38,6 +38,8 @@ import { navigate } from '../layout/navigation.ts'
 import { renderPage } from '../layout/render-page.ts'
 import { previews } from '../layout/thumbnails.ts'
 import { search } from './search.ts'
+import { letterRows } from '../model/letter-rows.ts'
+import { lettersOf } from '../file/markup-objects.ts'
 import type { Pdfium } from '../pdfium/engine.ts'
 import { readWithPdfium } from '../pdfium/open.ts'
 import { editWithPdfium } from '../pdfium/session.ts'
@@ -118,6 +120,23 @@ function parsePdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace) {
     navigate: (request) => navigate(pages, request),
     thumbnail: previews(pages, file.resolve, source, face, bold),
     render: (request) => renderPage(pages, file.resolve, request, source, face, bold),
+    letters: (page) => {
+      const sheet = pages[page - 1]
+      if (sheet === undefined) return refuse('invalid', 'Choose a page in this PDF')
+      const lines = lettersOf(sheet, file)
+      if (isRefusal(lines)) return lines
+      let before = 0
+      return lines.flatMap(({ text, glyphs }) => {
+        const start = before
+        before += glyphs.length
+        return glyphs.includes(undefined)
+          ? []
+          : letterRows(
+              text,
+              glyphs.map((glyph) => glyph?.quad),
+            ).map((row) => ({ ...row, start: start + row.start }))
+      })
+    },
     search: (request) => search(pages, file.resolve, request, text.stories),
   }
   const outline = isRefusal(data) ? undefined : destinations(source.targets, data.entries)

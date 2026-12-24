@@ -16,6 +16,7 @@ import { stamp } from '../edits/markup/stamp.ts'
 import { highlight } from '../edits/markup/highlight.ts'
 import { underline } from '../edits/markup/underline.ts'
 import { strike } from '../edits/markup/strike.ts'
+import { removeAnnotation } from '../edits/markup/remove-annotation.ts'
 import { imageCrop } from '../edits/images/image-crop.ts'
 import { imageOrder } from '../edits/images/image-order.ts'
 import { insertImage } from '../edits/images/insert-image.ts'
@@ -46,6 +47,7 @@ export {
   highlight,
   underline,
   strike,
+  removeAnnotation,
   imageCrop,
   imageOrder,
   insertImage,
@@ -86,6 +88,7 @@ export const pdfCommands = Object.freeze([
   highlight,
   underline,
   strike,
+  removeAnnotation,
   imageCrop,
   imageOrder,
   imageRotation,
@@ -139,6 +142,7 @@ export const pdfOperations = Object.freeze({
     highlight,
     underline,
     strike,
+    removeAnnotation,
     imageCrop,
     imageOrder,
     imageRotation,

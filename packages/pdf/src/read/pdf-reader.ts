@@ -17,6 +17,7 @@ import type { Navigation, Viewport } from '../layout/navigation.ts'
 import type { PageRequest, Thumbnail } from '../model/page-request.ts'
 import type { Rendition } from '../layout/render-page.ts'
 import type { Match, Search } from './search.ts'
+import type { LetterRow } from '../model/letter-rows.ts'
 export interface IndexedPdfReader extends PdfReader {
   readonly fields: () => readonly FormField[]
   readonly pageIndex: (include?: { readonly media: boolean }) => readonly PageEntry[] | Refusal
@@ -36,6 +37,7 @@ export interface PdfReader {
   readonly namedDestinations: () => readonly { readonly name: string; readonly page: number }[]
   readonly bookmarks: () => readonly Bookmark[] | Refusal
   readonly edit: (role: Role, context: Context) => PdfDraft | Refusal
+  readonly letters: (page: number) => readonly LetterRow[] | Refusal
   readonly search: (request: Search) => readonly Match[] | Refusal
   readonly count: number
   readonly render: (request: PageRequest) => Rendition | Refusal

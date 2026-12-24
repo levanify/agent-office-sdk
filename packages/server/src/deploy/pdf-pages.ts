@@ -9,6 +9,7 @@ import { readStory, storySummary, storyDifferences } from './pdf-stories.ts'
 import { arrangementSummary, arrangementDifferences, readPageIndex } from './pdf-arrangement.ts'
 import { readingHints } from './pdf-hints.ts'
 import { readContent, contentSummary, contentDifferences } from './pdf-content.ts'
+import { readLetters } from './pdf-letters.ts'
 import { readLayers, layerSummary, layerDifferences } from './pdf-layers.ts'
 import { readLinks, readNames, changedLinks, linkSummary } from './pdf-links.ts'
 import { defineType, isRefusal, placeFrom, refuse, type Refusal, type Place } from '@office/core'
@@ -182,6 +183,7 @@ function read(source: PdfSource, ask: ReadAsk): ReadPart | Refusal {
   if (ask.place?.startsWith('pdf.markup ')) return readMarkup(source.reader, ask, ask.place)
   if (ask.place?.startsWith('pdf.images ')) return readImages(source, ask, ask.place)
   if (ask.place?.startsWith('pdf.content ')) return readContent(source, ask, ask.place)
+  if (ask.place?.startsWith('pdf.letters ')) return readLetters(source.reader, ask, ask.place)
   if (ask.place?.startsWith('pdf.text ')) return readStory(source, ask, ask.place)
   if (ask.place === 'pdf.pages') return readPageIndex(source.reader, ask)
   if (ask.place === 'pdf.fields') return readFields(source.reader, ask)

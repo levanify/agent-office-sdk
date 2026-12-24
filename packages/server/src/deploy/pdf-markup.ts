@@ -5,7 +5,7 @@ import { printOfContent } from '../store/together/transaction.ts'
 import type { ReadAsk, ReadPart } from '../artifacts/served-type.ts'
 
 export const markupHints =
-  'Read pdf.markup 1 with object for saved annotations on page 1. Follow next. Editors use highlight, underline or strike with revision, page and quads from one current search match. Set color like #FFFF00 for highlight. For the others set style to color and thickness from 0.25 to 4 points.'
+  'Read pdf.markup 1 with object for saved annotations on page 1. Follow next. Editors use highlight, underline or strike with revision, page and quads from one current search match, or letters of start and count from pdf.letters 1, whose rows give the text and count of letters before each row. Use removeAnnotation with revision and id to take a mark, drawing or stamp away. Set color like #FFFF00 for highlight. For the others set style to color and thickness from 0.25 to 4 points.'
 export function readMarkup(reader: PdfReader, ask: ReadAsk, place: string): ReadPart | Refusal {
   const page = Number(place.slice('pdf.markup '.length))
   if (ask.what !== 'object' || !/^pdf\.markup [1-9][0-9]*$/.test(place) || page > reader.count)

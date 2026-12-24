@@ -178,7 +178,7 @@ export async function startServer({
       outside,
       report,
       origin,
-      types: promises.size === 0 ? types : saying(types, (type, edit) => promises.has(nameOfEdit(type, edit))),
+      types: promises.size === 0 ? types : saying(types, (type, edit) => (pages && type === 'pdf') || promises.has(nameOfEdit(type, edit))),
       workshop: fileWorkers(fontFolder, report, { pdfPages: pages }),
       ...(licence === undefined ? {} : { licence }),
       ...(inChat === undefined ? {} : { inChat }),
