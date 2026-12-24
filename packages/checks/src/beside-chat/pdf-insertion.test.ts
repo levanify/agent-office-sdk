@@ -41,11 +41,13 @@ it('L09 inserts a landscape PDF page from the keyboard and updates another viewe
     await other.page.getByRole('img', { name: 'PDF page 1 of 3' }).waitFor()
     await page.getByRole('button', { name: 'Show page 2', exact: true }).click()
     const blank = page.getByRole('img', { name: 'PDF page 2 of 3' })
-    expect(
-      await blank.evaluate((element) =>
-        element instanceof HTMLImageElement ? [element.naturalWidth, element.naturalHeight] : [],
-      ),
-    ).toEqual([600, 400])
+    await until(
+      () =>
+        blank.evaluate((element) =>
+          element instanceof HTMLImageElement ? [element.naturalWidth, element.naturalHeight] : [],
+        ),
+      [600, 400],
+    )
     await page.getByRole('button', { name: 'Undo', exact: true }).click()
     await until(() => first.getAttribute('src'), src)
     expect((await team.boss.read(id, { what: 'outline' }))['revision']).toBe(2)

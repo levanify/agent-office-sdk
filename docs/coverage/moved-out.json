@@ -369,7 +369,7 @@
     {
       "path": "packages/checks/factory/expanded/catalog-digests.data.ts",
       "before": "bb816e45303f90796874dadfdfd1f90a71cef0b5ee81472b41d5c95c314dbb62",
-      "now": "901c0ee4d5ec081cdaf9b4360bd0191d9e9e4f47a2980728e7e5bdb459b514f2"
+      "now": "ab7d6cf21d10754701f305697ab8dd34c536b0955395df104793a674bf6df449"
     },
     {
       "path": "packages/checks/factory/expanded/catalog.ts",
@@ -544,7 +544,7 @@
     {
       "path": "packages/checks/src/beside-chat/pdf-insertion.test.ts",
       "before": "81cfd8563449bf8cff59eb05586894d7c4c4ad7cbbea5d03fc634c5216aa50e1",
-      "now": "4d8426ec6cc67fb246730354f014735bef149c391854f62454953ef1457bde85"
+      "now": "8e83fda2cf3c12d66336b259a5f7ee57858bf14a207083ff80f089dc990b493a"
     },
     {
       "path": "packages/checks/src/beside-chat/pdf-layers.test.ts",
