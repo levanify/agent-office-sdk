@@ -369,7 +369,7 @@
     {
       "path": "packages/checks/factory/expanded/catalog-digests.data.ts",
       "before": "bb816e45303f90796874dadfdfd1f90a71cef0b5ee81472b41d5c95c314dbb62",
-      "now": "ab7d6cf21d10754701f305697ab8dd34c536b0955395df104793a674bf6df449"
+      "now": "c681072cb0994e34040762b08c4211fba0264f342bdb984af5011eaa98da3663"
     },
     {
       "path": "packages/checks/factory/expanded/catalog.ts",
@@ -469,7 +469,7 @@
     {
       "path": "packages/checks/src/beside-chat/hands.ts",
       "before": "56f90fb9ba2b4cf6500eae03b7d0df00a2de4d0d469de6d248f2a79de56e3468",
-      "now": "edcdf026a910fdc9a2b6353e2d4c1fa76e478d586e3c21f25de4852a8583fa15"
+      "now": "7d73f26ffb992ad304c17373620be8708449462a8126ecbc8f266e7fad5c5694"
     },
     {
       "path": "packages/checks/src/beside-chat/movie-of-a-deck.ts",
@@ -614,7 +614,7 @@
     {
       "path": "packages/checks/src/beside-chat/pdf-rotation.test.ts",
       "before": "a35f0d0f34e1f296bd1d338be2fe90dec29cf5669f293f5983687e66a20066fb",
-      "now": "de9e1c09e3078632403472aacf7945557ef14f4c42ba7713f74dc9d9d1e32551"
+      "now": "c2a3673bdd9201fee515b664564e07654c0be4a35c43caefa426a7b898206427"
     },
     {
       "path": "packages/checks/src/beside-chat/pdf-stories.test.ts",

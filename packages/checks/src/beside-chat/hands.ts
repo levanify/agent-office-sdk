@@ -37,6 +37,16 @@ export const isShown = (page: Page): Promise<string> => page.locator('.ao-open-t
 export const saved = async (page: Page): Promise<void> => {
   await page.getByRole('status', { name: 'Everything is saved on the server' }).waitFor()
 }
+export async function settled(page: Page): Promise<void> {
+  let before = ''
+  await until(async () => {
+    const now = JSON.stringify(await page.locator('.pdf-sheet').first().boundingBox())
+    const isStill = now === before
+    before = now
+    return isStill
+  }, true)
+}
 export async function openTools(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'All tools', exact: true }).click()
+  await settled(page)
 }
