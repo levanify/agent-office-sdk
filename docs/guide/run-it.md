@@ -42,7 +42,7 @@ bun --no-env-file --no-install packaging/image.mjs
 bun --no-env-file --no-install packaging/bundle.mjs
 ```
 
-`packages.mjs` builds the packages and checks the licence of every library in them. `image.mjs` builds the image `office-server:0.1.0` and then looks at each file in it. It stops if one does not belong there. `image.mjs` also makes `office-tools:0.1.0`, the same program together with the tools of Postgres, for backups. `bundle.mjs` puts the images, the compose file, some tools and this guide into one archive. Its name ends in `arm64` or `amd64`, the kind of computer it is for.
+`packages.mjs` builds the packages and checks the licence of every library in them. `image.mjs` builds the image `office-server:0.1.1` and then looks at each file in it. It stops if one does not belong there. `image.mjs` also makes `office-tools:0.1.1`, the same program together with the tools of Postgres, for backups. `bundle.mjs` puts the images, the compose file, some tools and this guide into one archive. Its name ends in `arm64` or `amd64`, the kind of computer it is for.
 
 The image is made for the kind of computer you are on. For a server with an Intel or AMD processor, when you are on a Mac with an Apple processor, do this first:
 
@@ -59,8 +59,8 @@ We have not tried the amd64 image yet.
 Copy the archive to the server. It does not need the internet from here on. Docker has to be installed.
 
 ```sh
-tar -xzf office-0.1.0-arm64.tar.gz
-cd office-0.1.0-arm64
+tar -xzf office-0.1.1-arm64.tar.gz
+cd office-0.1.1-arm64
 docker load --input images.tar
 ./start.sh
 ```

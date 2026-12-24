@@ -1,0 +1,14 @@
+{
+ "id": "SH-63",
+ "kind": "integration",
+ "build": "92c35d820c22d3c5445a0179c0673eee5093e2dc",
+ "run": "Bun test run of presence-clients.test.ts",
+ "fixture": "The files that these cases create: packages/checks/src/server/presence-clients.test.ts",
+ "scope": "12 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+ "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+ "provider": "Agent Office server with an isolated local database",
+ "expected": "36 matched",
+ "actual": "36 matched",
+ "path": "docs/coverage/evidence/sh-63-92c35d82-integration-results.json",
+ "digest": "b9788dc8d45171b35fa6130b81dd636893ea8ac7afa725e81df4be0903a83b23"
+}

@@ -1,0 +1,11 @@
+{
+ "id": "WORK-H4",
+ "kind": "red",
+ "build": "e7d5a644d907381a4f0a5753a5e7044e951d13d1",
+ "run": "bun --no-env-file --no-install packages/checks/factory/runtime/tests.ts --workers=1 packages/checks/src/server/guide-archives.test.ts",
+ "fixture": "packages/checks/src/server/guide-archives.test.ts",
+ "expected": "@office/core",
+ "actual": "AssertionError: expect(received).toEqual(expected)\n\n- []\n+ [\n+   \"@office/board\",\n+   \"@office/core\",\n+   \"@office/deck\",\n+   \"@office/doc\",\n+   \"@office/draw\",\n+   \"@office/ooxml\",\n+   \"@office/pdf\",\n+   \"@office/sheet\",\n+   \"@office/table\",\n+ ]\n\n- Expected  - 1\n+ Received  + 11",
+ "file": "packages/checks/src/server/guide-archives.test.ts",
+ "title": "T10 installs the full dependency graph declared by the embedding guide in an empty project [cap:WORK-H4]"
+}

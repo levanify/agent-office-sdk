@@ -36,5 +36,56 @@
         "digest": "7d35eced9e247e3febb6ddaaff79b6315f020c95eeca1f031b2f3091e973c44f"
       }
     ]
+  },
+  {
+    "decided": "2026-12-24",
+    "id": "WORK-H4",
+    "file": "packages/checks/src/server/bun-archives.test.ts",
+    "test": "3a77b9d089e137e0344840119a79db335c216e5305cb797f6ca3bd23f8537ce9",
+    "reason": "The test named the version 0.1.0 in its text. It now reads the version of the release from packaging/image-tag.mjs, and checks the same things. The present test failed in the same way on the present code with only this behaviour taken back, on a side branch",
+    "now": {
+      "path": "docs/coverage/evidence/work-h4-c4c54dbf-bun-archives-red.json",
+      "digest": "5d10eaeff7e42be81c7e3902c7df71b1c11e89b0dd3b4eb3700bb45bc658ceb1"
+    },
+    "failures": [
+      {
+        "path": "docs/coverage/evidence/work-h4-f60e55c7-bun-archives-red.json",
+        "digest": "77d7263d305ccf6d8be9d0086ba1020b6b7fbfefe1ce576ecc4a030d8bec1ccd"
+      }
+    ]
+  },
+  {
+    "decided": "2026-12-24",
+    "id": "WORK-H4",
+    "file": "packages/checks/src/server/bun-bundle.test.ts",
+    "test": "0024428c9191ac853095d1cd66feb55da4aa3c0843a41446f32d0948aacdd0b3",
+    "reason": "The test named the version 0.1.0 in its text. It now reads the version of the release from packaging/image-tag.mjs, and checks the same things. The present test failed in the same way on the present code with only this behaviour taken back, on a side branch",
+    "now": {
+      "path": "docs/coverage/evidence/work-h4-c4c54dbf-bun-bundle-red.json",
+      "digest": "234036b29392e0515c93a401056a3b999d6335f465c8330e4713ec746f58afff"
+    },
+    "failures": [
+      {
+        "path": "docs/coverage/evidence/work-h4-19ac7afb-bundle-red.json",
+        "digest": "d8e3374b1a2966566d95c4be897e213bf35cd581c9573dcc50da45004ae8110f"
+      }
+    ]
+  },
+  {
+    "decided": "2026-12-24",
+    "id": "WORK-H4",
+    "file": "packages/checks/src/server/consumer-archives.test.ts",
+    "test": "fd26396b347c13781e2020b29c8966d736d4c65ce07747cb32b93f0c480bd6e1",
+    "reason": "The test named the version 0.1.0 in its text. It now reads the version of the release from packaging/image-tag.mjs, and checks the same things. The present test failed in the same way on the present code with only this behaviour taken back, on a side branch",
+    "now": {
+      "path": "docs/coverage/evidence/work-h4-c4c54dbf-consumer-archives-red.json",
+      "digest": "a1e37cd0ceb20c08bc7fa804c75a667cbacd2c1acdfb3a1e785998a191521c7f"
+    },
+    "failures": [
+      {
+        "path": "docs/coverage/evidence/work-h4-834ce5c5-red.json",
+        "digest": "0f975cb662c45f2493d5eea0d8a3c003f75ab3b1b93b3f92aaa20c1ae624c64f"
+      }
+    ]
   }
 ]

@@ -6,6 +6,7 @@ import { promisify } from 'node:util'
 import { expect, it } from 'vitest'
 import { z } from 'zod'
 import { filesInGuide } from '../../factory/customer/guide.ts'
+import { version } from './release-version.ts'
 
 it('T10 installs the full dependency graph declared by the embedding guide in an empty project [cap:WORK-H4]', async () => {
   const root = join(import.meta.dirname, '../../../..')
@@ -21,7 +22,7 @@ it('T10 installs the full dependency graph declared by the embedding guide in an
   for (const name of required) {
     const source = join(root, 'packages', name.slice('@office/'.length), 'package.json')
     const workspace = z
-      .object({ name: z.literal(name), version: z.string(), dependencies: pins.optional() })
+      .object({ name: z.literal(name), dependencies: pins.optional() })
       .parse(JSON.parse(await readFile(source, 'utf8')))
     const indirect = new Set(Object.keys(workspace.dependencies ?? {}).filter((dep) => dep.startsWith('@office/')))
     if (name === '@office/server') indirect.add('@office/table')
@@ -30,8 +31,8 @@ it('T10 installs the full dependency graph declared by the embedding guide in an
       name,
       JSON.stringify({
         name,
-        version: workspace.version,
-        dependencies: Object.fromEntries([...indirect].map((dep) => [dep, workspace.version])),
+        version,
+        dependencies: Object.fromEntries([...indirect].map((dep) => [dep, version])),
       }),
     )
   }

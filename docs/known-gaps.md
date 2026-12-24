@@ -245,7 +245,7 @@ What stays open:
 
 ## Work left on the release proof
 
-- The full test run was on 0cfaf8717, not on the released commit. After it documents, tests and the evidence check changed, and one part of the product: one repair in how a version writes down what it has announced, so that the version before can start again. The next release needs a full run on its last commit, so that `bun run ready beta` can say "beta: ready".
+- For 0.1.0-beta.1 the full test run was on 0cfaf8717, not on the released commit. For 0.1.0-beta.2 every test that GitHub can run ran on the pull request of the release. `bun run ready beta` does not read those reports yet.
 - [narrowed-schemas.json](coverage/evidence/narrowed-schemas.json) lists what was removed or narrowed since the last public version. A list of all added fields is still to be made.
 - Speed has to be measured again.
 - Going back to the published version 6fc28da98 was tried with 23 small files, each made with one of the new edits: 20 did not open in the old version, and after updating again all 23 opened. The other 20 new edits were not tried this way.

@@ -3,13 +3,14 @@ import { randomBytes, randomUUID } from 'node:crypto'
 import { cp, mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
+import { version } from './image-tag.mjs'
 import { holds, kinds, patiently, talkTo } from './talk.mjs'
 import { tried } from './tried.mjs'
 
 const [archive] = process.argv.slice(2)
 if (archive === undefined) {
   process.stderr.write(
-    'Give the archive that bundle.mjs made:\n  bun --no-env-file --no-install packaging/try-restore.mjs packaging/dist/office-0.1.0-arm64.tar.gz\n',
+    `Give the archive that bundle.mjs made:\n  bun --no-env-file --no-install packaging/try-restore.mjs packaging/dist/office-${version}-arm64.tar.gz\n`,
   )
   process.exit(2)
 }

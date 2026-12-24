@@ -1,0 +1,405 @@
+{
+ "id": "SH-63",
+ "build": "92c35d820c22d3c5445a0179c0673eee5093e2dc",
+ "run": "Bun test run of presence-clients.test.ts",
+ "fixture": "The files that these cases create: packages/checks/src/server/presence-clients.test.ts",
+ "kind": "integration",
+ "rows": [
+  {
+   "file": "packages/checks/src/server/presence-clients.test.ts",
+   "title": "E01 T12 tracks a spreadsheet selection and retries moves from the installed SDK [cap:SH-63] [cap:ACTION-SESSION]",
+   "surface": "sdk",
+   "operation": "publish",
+   "expected": [
+    1,
+    "Sheet1!B1",
+    1,
+    "selecting"
+   ],
+   "actual": [
+    1,
+    "Sheet1!B1",
+    1,
+    "selecting"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/presence-clients.test.ts",
+   "title": "E01 T12 tracks a spreadsheet selection and retries moves from the installed SDK [cap:SH-63] [cap:ACTION-SESSION]",
+   "surface": "sdk",
+   "operation": "repeat join",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/presence-clients.test.ts",
+   "title": "E01 T12 tracks a spreadsheet selection and retries moves from the installed SDK [cap:SH-63] [cap:ACTION-SESSION]",
+   "surface": "sdk",
+   "operation": "viewer",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/presence-clients.test.ts",
+   "title": "E01 T12 tracks a spreadsheet selection and retries moves from the installed SDK [cap:SH-63] [cap:ACTION-SESSION]",
+   "surface": "sdk",
+   "operation": "other connection",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/presence-clients.test.ts",
+   "title": "E01 T12 tracks a spreadsheet selection and retries moves from the installed SDK [cap:SH-63] [cap:ACTION-SESSION]",
+   "surface": "sdk",
+   "operation": "follow column",
+   "expected": [
+    1,
+    "Sheet1!C1",
+    2
+   ],
+   "actual": [
+    1,
+    "Sheet1!C1",
+    2
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/presence-clients.test.ts",
+   "title": "E01 T12 tracks a spreadsheet selection and retries moves from the installed SDK [cap:SH-63] [cap:ACTION-SESSION]",
+   "surface": "sdk",
+   "operation": "move",
+   "expected": [
+    2,
+    "Sheet1!B1:D1",
+    2
+   ],
+   "actual": [
+    2,
+    "Sheet1!B1:D1",
+    2
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/presence-clients.test.ts",
+   "title": "E01 T12 tracks a spreadsheet selection and retries moves from the installed SDK [cap:SH-63] [cap:ACTION-SESSION]",
+   "surface": "sdk",
+   "operation": "repeat move",
+   "expected": 2,
+   "actual": 2
+  },
+  {
+   "file": "packages/checks/src/server/presence-clients.test.ts",
+   "title": "E01 T12 tracks a spreadsheet selection and retries moves from the installed SDK [cap:SH-63] [cap:ACTION-SESSION]",
+   "surface": "sdk",
+   "operation": "stale move",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/presence-clients.test.ts",
+   "title": "E01 T12 tracks a spreadsheet selection and retries moves from the installed SDK [cap:SH-63] [cap:ACTION-SESSION]",
+   "surface": "sdk",
+   "operation": "undo insertion",
+   "expected": [
+    "done",
+    2,
+    "Sheet1!A1:C1",
+    3
+   ],
+   "actual": [
+    "done",
+    2,
+    "Sheet1!A1:C1",
+    3
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/presence-clients.test.ts",
+   "title": "E01 T12 tracks a spreadsheet selection and retries moves from the installed SDK [cap:SH-63] [cap:ACTION-SESSION]",
+   "surface": "sdk",
+   "operation": "leave",
+   "expected": "left",
+   "actual": "left"
+  },
+  {
+   "file": "packages/checks/src/server/presence-clients.test.ts",
+   "title": "E01 T12 tracks a spreadsheet selection and retries moves from the installed SDK [cap:SH-63] [cap:ACTION-SESSION]",
+   "surface": "sdk",
+   "operation": "repeat leave",
+   "expected": 3,
+   "actual": 3
+  },
+  {
+   "file": "packages/checks/src/server/presence-clients.test.ts",
+   "title": "E01 T12 tracks a spreadsheet selection and retries moves from the installed SDK [cap:SH-63] [cap:ACTION-SESSION]",
+   "surface": "sdk",
+   "operation": "observe after leaving",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/presence-clients.test.ts",
+   "title": "E01 T12 tracks the same spreadsheet selections and retries over HTTP and MCP [cap:SH-63] [cap:ACTION-SESSION]",
+   "surface": "http",
+   "operation": "publish",
+   "expected": [
+    1,
+    "Sheet1!B1",
+    1,
+    "selecting"
+   ],
+   "actual": [
+    1,
+    "Sheet1!B1",
+    1,
+    "selecting"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/presence-clients.test.ts",
+   "title": "E01 T12 tracks the same spreadsheet selections and retries over HTTP and MCP [cap:SH-63] [cap:ACTION-SESSION]",
+   "surface": "http",
+   "operation": "repeat join",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/presence-clients.test.ts",
+   "title": "E01 T12 tracks the same spreadsheet selections and retries over HTTP and MCP [cap:SH-63] [cap:ACTION-SESSION]",
+   "surface": "http",
+   "operation": "viewer",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/presence-clients.test.ts",
+   "title": "E01 T12 tracks the same spreadsheet selections and retries over HTTP and MCP [cap:SH-63] [cap:ACTION-SESSION]",
+   "surface": "http",
+   "operation": "other connection",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/presence-clients.test.ts",
+   "title": "E01 T12 tracks the same spreadsheet selections and retries over HTTP and MCP [cap:SH-63] [cap:ACTION-SESSION]",
+   "surface": "http",
+   "operation": "follow column",
+   "expected": [
+    1,
+    "Sheet1!C1",
+    2
+   ],
+   "actual": [
+    1,
+    "Sheet1!C1",
+    2
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/presence-clients.test.ts",
+   "title": "E01 T12 tracks the same spreadsheet selections and retries over HTTP and MCP [cap:SH-63] [cap:ACTION-SESSION]",
+   "surface": "http",
+   "operation": "move",
+   "expected": [
+    2,
+    "Sheet1!B1:D1",
+    2
+   ],
+   "actual": [
+    2,
+    "Sheet1!B1:D1",
+    2
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/presence-clients.test.ts",
+   "title": "E01 T12 tracks the same spreadsheet selections and retries over HTTP and MCP [cap:SH-63] [cap:ACTION-SESSION]",
+   "surface": "http",
+   "operation": "repeat move",
+   "expected": 2,
+   "actual": 2
+  },
+  {
+   "file": "packages/checks/src/server/presence-clients.test.ts",
+   "title": "E01 T12 tracks the same spreadsheet selections and retries over HTTP and MCP [cap:SH-63] [cap:ACTION-SESSION]",
+   "surface": "http",
+   "operation": "stale move",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/presence-clients.test.ts",
+   "title": "E01 T12 tracks the same spreadsheet selections and retries over HTTP and MCP [cap:SH-63] [cap:ACTION-SESSION]",
+   "surface": "http",
+   "operation": "undo insertion",
+   "expected": [
+    "done",
+    2,
+    "Sheet1!A1:C1",
+    3
+   ],
+   "actual": [
+    "done",
+    2,
+    "Sheet1!A1:C1",
+    3
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/presence-clients.test.ts",
+   "title": "E01 T12 tracks the same spreadsheet selections and retries over HTTP and MCP [cap:SH-63] [cap:ACTION-SESSION]",
+   "surface": "http",
+   "operation": "leave",
+   "expected": "left",
+   "actual": "left"
+  },
+  {
+   "file": "packages/checks/src/server/presence-clients.test.ts",
+   "title": "E01 T12 tracks the same spreadsheet selections and retries over HTTP and MCP [cap:SH-63] [cap:ACTION-SESSION]",
+   "surface": "http",
+   "operation": "repeat leave",
+   "expected": 3,
+   "actual": 3
+  },
+  {
+   "file": "packages/checks/src/server/presence-clients.test.ts",
+   "title": "E01 T12 tracks the same spreadsheet selections and retries over HTTP and MCP [cap:SH-63] [cap:ACTION-SESSION]",
+   "surface": "http",
+   "operation": "observe after leaving",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/presence-clients.test.ts",
+   "title": "E01 T12 tracks the same spreadsheet selections and retries over HTTP and MCP [cap:SH-63] [cap:ACTION-SESSION]",
+   "surface": "mcp",
+   "operation": "publish",
+   "expected": [
+    1,
+    "Sheet1!B1",
+    1,
+    "selecting"
+   ],
+   "actual": [
+    1,
+    "Sheet1!B1",
+    1,
+    "selecting"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/presence-clients.test.ts",
+   "title": "E01 T12 tracks the same spreadsheet selections and retries over HTTP and MCP [cap:SH-63] [cap:ACTION-SESSION]",
+   "surface": "mcp",
+   "operation": "repeat join",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/presence-clients.test.ts",
+   "title": "E01 T12 tracks the same spreadsheet selections and retries over HTTP and MCP [cap:SH-63] [cap:ACTION-SESSION]",
+   "surface": "mcp",
+   "operation": "viewer",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/presence-clients.test.ts",
+   "title": "E01 T12 tracks the same spreadsheet selections and retries over HTTP and MCP [cap:SH-63] [cap:ACTION-SESSION]",
+   "surface": "mcp",
+   "operation": "other connection",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/presence-clients.test.ts",
+   "title": "E01 T12 tracks the same spreadsheet selections and retries over HTTP and MCP [cap:SH-63] [cap:ACTION-SESSION]",
+   "surface": "mcp",
+   "operation": "follow column",
+   "expected": [
+    1,
+    "Sheet1!C1",
+    2
+   ],
+   "actual": [
+    1,
+    "Sheet1!C1",
+    2
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/presence-clients.test.ts",
+   "title": "E01 T12 tracks the same spreadsheet selections and retries over HTTP and MCP [cap:SH-63] [cap:ACTION-SESSION]",
+   "surface": "mcp",
+   "operation": "move",
+   "expected": [
+    2,
+    "Sheet1!B1:D1",
+    2
+   ],
+   "actual": [
+    2,
+    "Sheet1!B1:D1",
+    2
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/presence-clients.test.ts",
+   "title": "E01 T12 tracks the same spreadsheet selections and retries over HTTP and MCP [cap:SH-63] [cap:ACTION-SESSION]",
+   "surface": "mcp",
+   "operation": "repeat move",
+   "expected": 2,
+   "actual": 2
+  },
+  {
+   "file": "packages/checks/src/server/presence-clients.test.ts",
+   "title": "E01 T12 tracks the same spreadsheet selections and retries over HTTP and MCP [cap:SH-63] [cap:ACTION-SESSION]",
+   "surface": "mcp",
+   "operation": "stale move",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/presence-clients.test.ts",
+   "title": "E01 T12 tracks the same spreadsheet selections and retries over HTTP and MCP [cap:SH-63] [cap:ACTION-SESSION]",
+   "surface": "mcp",
+   "operation": "undo insertion",
+   "expected": [
+    "done",
+    2,
+    "Sheet1!A1:C1",
+    3
+   ],
+   "actual": [
+    "done",
+    2,
+    "Sheet1!A1:C1",
+    3
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/presence-clients.test.ts",
+   "title": "E01 T12 tracks the same spreadsheet selections and retries over HTTP and MCP [cap:SH-63] [cap:ACTION-SESSION]",
+   "surface": "mcp",
+   "operation": "leave",
+   "expected": "left",
+   "actual": "left"
+  },
+  {
+   "file": "packages/checks/src/server/presence-clients.test.ts",
+   "title": "E01 T12 tracks the same spreadsheet selections and retries over HTTP and MCP [cap:SH-63] [cap:ACTION-SESSION]",
+   "surface": "mcp",
+   "operation": "repeat leave",
+   "expected": 3,
+   "actual": 3
+  },
+  {
+   "file": "packages/checks/src/server/presence-clients.test.ts",
+   "title": "E01 T12 tracks the same spreadsheet selections and retries over HTTP and MCP [cap:SH-63] [cap:ACTION-SESSION]",
+   "surface": "mcp",
+   "operation": "observe after leaving",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  }
+ ]
+}

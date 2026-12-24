@@ -1,0 +1,11 @@
+{
+ "id": "WORK-H4",
+ "kind": "red",
+ "build": "c4c54dbfff563d7f8d86bcc1b6ec0764eb16ecde",
+ "run": "bun --no-env-file --no-install packages/checks/factory/runtime/tests.ts --workers=2 packages/checks/src/server/bun-bundle.test.ts",
+ "fixture": "packages/checks/src/server/bun-bundle.test.ts",
+ "expected": "office-server:0.1.1",
+ "actual": "AssertionError: expect(received).toContain(expected)\n\nExpected to contain: \"office-server:trial-01\"\nReceived: \"image inspect --format {{.Architecture}} office-server:0.1.1\"",
+ "file": "packages/checks/src/server/bun-bundle.test.ts",
+ "title": "V01 exports and restores only the selected local server and tool images [cap:WORK-H4]"
+}

@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { promisify } from 'node:util'
 import { it, expect } from 'vitest'
 import { z } from 'zod'
+import { version } from './release-version.ts'
 
 it('V01 ships the private Compose worker and its dependencies without exposing them as SDK exports [cap:WORK-H4]', async () => {
   const root = join(import.meta.dirname, '../../../..')
@@ -55,7 +56,7 @@ it('V01 ships the private Compose worker and its dependencies without exposing t
       await writeFile(join(deploy, file + '.ts'), 'export const value=1')
     const args = ['--no-env-file', '--no-install', 'packaging/packages.mjs']
     await run(process.execPath, args, { cwd: folder })
-    const archive = join(folder, 'packaging/dist/archives/office-server-0.1.0.tgz')
+    const archive = join(folder, `packaging/dist/archives/office-server-${version}.tgz`)
     const files = (await run('tar', ['-tzf', archive])).stdout.split('\n')
     const config = Bun.YAML.parse(await readFile(join(folder, 'packaging/container/compose.yaml'), 'utf8'))
     const worker = z.object({ command: z.array(z.string()) })
