@@ -1,0 +1,1392 @@
+{
+  "id": "H14",
+  "build": "3cd08848a77527dd8530560f0006c279130d1b69",
+  "rows": [
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 1 title · saved by Office",
+      "operation": "a radar chart shows two series on five spokes",
+      "expected": "Two cars",
+      "actual": "Two cars"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 1 kinds · saved by Office",
+      "operation": "a radar chart shows two series on five spokes",
+      "expected": "radarChart",
+      "actual": "radarChart"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 1 radar · saved by Office",
+      "operation": "a radar chart shows two series on five spokes",
+      "expected": "marker",
+      "actual": "marker"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 1 series · saved by Office",
+      "operation": "a radar chart shows two series on five spokes",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 1 series 1 name · saved by Office",
+      "operation": "a radar chart shows two series on five spokes",
+      "expected": "Car A",
+      "actual": "Car A"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 1 series 1 labels · saved by Office",
+      "operation": "a radar chart shows two series on five spokes",
+      "expected": "0=Speed; 1=Price; 2=Style; 3=Range; 4=Comfort",
+      "actual": "0=Speed; 1=Price; 2=Style; 3=Range; 4=Comfort"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 1 series 1 values · saved by Office",
+      "operation": "a radar chart shows two series on five spokes",
+      "expected": "0=4; 1=3; 2=5; 3=2; 4=4",
+      "actual": "0=4; 1=3; 2=5; 3=2; 4=4"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 1 series 2 name · saved by Office",
+      "operation": "a radar chart shows two series on five spokes",
+      "expected": "Car B",
+      "actual": "Car B"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 1 series 2 values · saved by Office",
+      "operation": "a radar chart shows two series on five spokes",
+      "expected": "0=3; 1=5; 2=2; 3=4; 4=3",
+      "actual": "0=3; 1=5; 2=2; 3=4; 4=3"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 1 title · reopened by us",
+      "operation": "a radar chart shows two series on five spokes",
+      "expected": "Two cars",
+      "actual": "Two cars"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 1 kinds · reopened by us",
+      "operation": "a radar chart shows two series on five spokes",
+      "expected": "radarChart",
+      "actual": "radarChart"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 1 radar · reopened by us",
+      "operation": "a radar chart shows two series on five spokes",
+      "expected": "marker",
+      "actual": "marker"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 1 series · reopened by us",
+      "operation": "a radar chart shows two series on five spokes",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 1 series 1 name · reopened by us",
+      "operation": "a radar chart shows two series on five spokes",
+      "expected": "Car A",
+      "actual": "Car A"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 1 series 1 labels · reopened by us",
+      "operation": "a radar chart shows two series on five spokes",
+      "expected": "0=Speed; 1=Price; 2=Style; 3=Range; 4=Comfort",
+      "actual": "0=Speed; 1=Price; 2=Style; 3=Range; 4=Comfort"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 1 series 1 values · reopened by us",
+      "operation": "a radar chart shows two series on five spokes",
+      "expected": "0=4; 1=3; 2=5; 3=2; 4=4",
+      "actual": "0=4; 1=3; 2=5; 3=2; 4=4"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 1 series 2 name · reopened by us",
+      "operation": "a radar chart shows two series on five spokes",
+      "expected": "Car B",
+      "actual": "Car B"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 1 series 2 values · reopened by us",
+      "operation": "a radar chart shows two series on five spokes",
+      "expected": "0=3; 1=5; 2=2; 3=4; 4=3",
+      "actual": "0=3; 1=5; 2=2; 3=4; 4=3"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 2 title · saved by Office",
+      "operation": "a filled radar chart shows two series on five spokes",
+      "expected": "Filled cars",
+      "actual": "Filled cars"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 2 kinds · saved by Office",
+      "operation": "a filled radar chart shows two series on five spokes",
+      "expected": "radarChart",
+      "actual": "radarChart"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 2 radar · saved by Office",
+      "operation": "a filled radar chart shows two series on five spokes",
+      "expected": "filled",
+      "actual": "filled"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 2 series · saved by Office",
+      "operation": "a filled radar chart shows two series on five spokes",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 2 series 1 name · saved by Office",
+      "operation": "a filled radar chart shows two series on five spokes",
+      "expected": "Car A",
+      "actual": "Car A"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 2 series 1 labels · saved by Office",
+      "operation": "a filled radar chart shows two series on five spokes",
+      "expected": "0=Speed; 1=Price; 2=Style; 3=Range; 4=Comfort",
+      "actual": "0=Speed; 1=Price; 2=Style; 3=Range; 4=Comfort"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 2 series 1 values · saved by Office",
+      "operation": "a filled radar chart shows two series on five spokes",
+      "expected": "0=4; 1=3; 2=5; 3=2; 4=4",
+      "actual": "0=4; 1=3; 2=5; 3=2; 4=4"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 2 series 2 name · saved by Office",
+      "operation": "a filled radar chart shows two series on five spokes",
+      "expected": "Car B",
+      "actual": "Car B"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 2 series 2 values · saved by Office",
+      "operation": "a filled radar chart shows two series on five spokes",
+      "expected": "0=3; 1=5; 2=2; 3=4; 4=3",
+      "actual": "0=3; 1=5; 2=2; 3=4; 4=3"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 2 title · reopened by us",
+      "operation": "a filled radar chart shows two series on five spokes",
+      "expected": "Filled cars",
+      "actual": "Filled cars"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 2 kinds · reopened by us",
+      "operation": "a filled radar chart shows two series on five spokes",
+      "expected": "radarChart",
+      "actual": "radarChart"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 2 radar · reopened by us",
+      "operation": "a filled radar chart shows two series on five spokes",
+      "expected": "filled",
+      "actual": "filled"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 2 series · reopened by us",
+      "operation": "a filled radar chart shows two series on five spokes",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 2 series 1 name · reopened by us",
+      "operation": "a filled radar chart shows two series on five spokes",
+      "expected": "Car A",
+      "actual": "Car A"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 2 series 1 labels · reopened by us",
+      "operation": "a filled radar chart shows two series on five spokes",
+      "expected": "0=Speed; 1=Price; 2=Style; 3=Range; 4=Comfort",
+      "actual": "0=Speed; 1=Price; 2=Style; 3=Range; 4=Comfort"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 2 series 1 values · reopened by us",
+      "operation": "a filled radar chart shows two series on five spokes",
+      "expected": "0=4; 1=3; 2=5; 3=2; 4=4",
+      "actual": "0=4; 1=3; 2=5; 3=2; 4=4"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 2 series 2 name · reopened by us",
+      "operation": "a filled radar chart shows two series on five spokes",
+      "expected": "Car B",
+      "actual": "Car B"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 2 series 2 values · reopened by us",
+      "operation": "a filled radar chart shows two series on five spokes",
+      "expected": "0=3; 1=5; 2=2; 3=4; 4=3",
+      "actual": "0=3; 1=5; 2=2; 3=4; 4=3"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 3 title · saved by Office",
+      "operation": "a gauge shows 70 between 0 and 100 on three coloured bands",
+      "expected": "Score of the month",
+      "actual": "Score of the month"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 3 kinds · saved by Office",
+      "operation": "a gauge shows 70 between 0 and 100 on three coloured bands",
+      "expected": "doughnutChart",
+      "actual": "doughnutChart"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 3 starts at · saved by Office",
+      "operation": "a gauge shows 70 between 0 and 100 on three coloured bands",
+      "expected": 270,
+      "actual": 270
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 3 series 1 words in labels · saved by Office",
+      "operation": "a gauge shows 70 between 0 and 100 on three coloured bands",
+      "expected": "0=70",
+      "actual": "0=70"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 3 series 2 words in labels · saved by Office",
+      "operation": "a gauge shows 70 between 0 and 100 on three coloured bands",
+      "expected": "1=100; 4=0",
+      "actual": "1=100; 4=0"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 3 series 3 values · saved by Office",
+      "operation": "a gauge shows 70 between 0 and 100 on three coloured bands",
+      "expected": "1=50; 2=30; 3=20; 4=100",
+      "actual": "1=50; 2=30; 3=20; 4=100"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 3 series 3 point 1 fill · saved by Office",
+      "operation": "a gauge shows 70 between 0 and 100 on three coloured bands",
+      "expected": "accent2",
+      "actual": "accent2"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 3 series 3 point 2 fill · saved by Office",
+      "operation": "a gauge shows 70 between 0 and 100 on three coloured bands",
+      "expected": "accent3",
+      "actual": "accent3"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 3 series 3 point 3 fill · saved by Office",
+      "operation": "a gauge shows 70 between 0 and 100 on three coloured bands",
+      "expected": "accent4",
+      "actual": "accent4"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 3 series 4 values · saved by Office",
+      "operation": "a gauge shows 70 between 0 and 100 on three coloured bands",
+      "expected": "0=70; 1=30; 4=100",
+      "actual": "0=70; 1=30; 4=100"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 3 series 4 point 0 fill · saved by Office",
+      "operation": "a gauge shows 70 between 0 and 100 on three coloured bands",
+      "expected": "accent1",
+      "actual": "accent1"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 3 title · reopened by us",
+      "operation": "a gauge shows 70 between 0 and 100 on three coloured bands",
+      "expected": "Score of the month",
+      "actual": "Score of the month"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 3 kinds · reopened by us",
+      "operation": "a gauge shows 70 between 0 and 100 on three coloured bands",
+      "expected": "doughnutChart",
+      "actual": "doughnutChart"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 3 starts at · reopened by us",
+      "operation": "a gauge shows 70 between 0 and 100 on three coloured bands",
+      "expected": 270,
+      "actual": 270
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 3 series 1 words in labels · reopened by us",
+      "operation": "a gauge shows 70 between 0 and 100 on three coloured bands",
+      "expected": "0=70",
+      "actual": "0=70"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 3 series 2 words in labels · reopened by us",
+      "operation": "a gauge shows 70 between 0 and 100 on three coloured bands",
+      "expected": "1=100; 4=0",
+      "actual": "1=100; 4=0"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 3 series 3 values · reopened by us",
+      "operation": "a gauge shows 70 between 0 and 100 on three coloured bands",
+      "expected": "1=50; 2=30; 3=20; 4=100",
+      "actual": "1=50; 2=30; 3=20; 4=100"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 3 series 3 point 1 fill · reopened by us",
+      "operation": "a gauge shows 70 between 0 and 100 on three coloured bands",
+      "expected": "accent2",
+      "actual": "accent2"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 3 series 3 point 2 fill · reopened by us",
+      "operation": "a gauge shows 70 between 0 and 100 on three coloured bands",
+      "expected": "accent3",
+      "actual": "accent3"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 3 series 3 point 3 fill · reopened by us",
+      "operation": "a gauge shows 70 between 0 and 100 on three coloured bands",
+      "expected": "accent4",
+      "actual": "accent4"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 3 series 4 values · reopened by us",
+      "operation": "a gauge shows 70 between 0 and 100 on three coloured bands",
+      "expected": "0=70; 1=30; 4=100",
+      "actual": "0=70; 1=30; 4=100"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 3 series 4 point 0 fill · reopened by us",
+      "operation": "a gauge shows 70 between 0 and 100 on three coloured bands",
+      "expected": "accent1",
+      "actual": "accent1"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 4 title · saved by Office",
+      "operation": "a candlestick chart shows open, high, low and close for five days",
+      "expected": "Price of the week",
+      "actual": "Price of the week"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 4 kinds · saved by Office",
+      "operation": "a candlestick chart shows open, high, low and close for five days",
+      "expected": "stockChart",
+      "actual": "stockChart"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 4 series · saved by Office",
+      "operation": "a candlestick chart shows open, high, low and close for five days",
+      "expected": 4,
+      "actual": 4
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 4 series 1 name · saved by Office",
+      "operation": "a candlestick chart shows open, high, low and close for five days",
+      "expected": "Open",
+      "actual": "Open"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 4 series 1 labels · saved by Office",
+      "operation": "a candlestick chart shows open, high, low and close for five days",
+      "expected": "0=Mon; 1=Tue; 2=Wed; 3=Thu; 4=Fri",
+      "actual": "0=Mon; 1=Tue; 2=Wed; 3=Thu; 4=Fri"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 4 series 1 values · saved by Office",
+      "operation": "a candlestick chart shows open, high, low and close for five days",
+      "expected": "0=10; 1=14; 2=9; 3=12; 4=15",
+      "actual": "0=10; 1=14; 2=9; 3=12; 4=15"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 4 series 2 name · saved by Office",
+      "operation": "a candlestick chart shows open, high, low and close for five days",
+      "expected": "High",
+      "actual": "High"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 4 series 2 values · saved by Office",
+      "operation": "a candlestick chart shows open, high, low and close for five days",
+      "expected": "0=16; 1=15; 2=13; 3=17; 4=18",
+      "actual": "0=16; 1=15; 2=13; 3=17; 4=18"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 4 series 3 name · saved by Office",
+      "operation": "a candlestick chart shows open, high, low and close for five days",
+      "expected": "Low",
+      "actual": "Low"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 4 series 3 values · saved by Office",
+      "operation": "a candlestick chart shows open, high, low and close for five days",
+      "expected": "0=9; 1=8; 2=7; 3=11; 4=13",
+      "actual": "0=9; 1=8; 2=7; 3=11; 4=13"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 4 series 4 name · saved by Office",
+      "operation": "a candlestick chart shows open, high, low and close for five days",
+      "expected": "Close",
+      "actual": "Close"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 4 series 4 values · saved by Office",
+      "operation": "a candlestick chart shows open, high, low and close for five days",
+      "expected": "0=14; 1=9; 2=12; 3=16; 4=14",
+      "actual": "0=14; 1=9; 2=12; 3=16; 4=14"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 4 lines from high to low · saved by Office",
+      "operation": "a candlestick chart shows open, high, low and close for five days",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 4 bars from open to close · saved by Office",
+      "operation": "a candlestick chart shows open, high, low and close for five days",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 4 rising fill · saved by Office",
+      "operation": "a candlestick chart shows open, high, low and close for five days",
+      "expected": "bg1",
+      "actual": "bg1"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 4 title · reopened by us",
+      "operation": "a candlestick chart shows open, high, low and close for five days",
+      "expected": "Price of the week",
+      "actual": "Price of the week"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 4 kinds · reopened by us",
+      "operation": "a candlestick chart shows open, high, low and close for five days",
+      "expected": "stockChart",
+      "actual": "stockChart"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 4 series · reopened by us",
+      "operation": "a candlestick chart shows open, high, low and close for five days",
+      "expected": 4,
+      "actual": 4
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 4 series 1 name · reopened by us",
+      "operation": "a candlestick chart shows open, high, low and close for five days",
+      "expected": "Open",
+      "actual": "Open"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 4 series 1 labels · reopened by us",
+      "operation": "a candlestick chart shows open, high, low and close for five days",
+      "expected": "0=Mon; 1=Tue; 2=Wed; 3=Thu; 4=Fri",
+      "actual": "0=Mon; 1=Tue; 2=Wed; 3=Thu; 4=Fri"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 4 series 1 values · reopened by us",
+      "operation": "a candlestick chart shows open, high, low and close for five days",
+      "expected": "0=10; 1=14; 2=9; 3=12; 4=15",
+      "actual": "0=10; 1=14; 2=9; 3=12; 4=15"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 4 series 2 name · reopened by us",
+      "operation": "a candlestick chart shows open, high, low and close for five days",
+      "expected": "High",
+      "actual": "High"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 4 series 2 values · reopened by us",
+      "operation": "a candlestick chart shows open, high, low and close for five days",
+      "expected": "0=16; 1=15; 2=13; 3=17; 4=18",
+      "actual": "0=16; 1=15; 2=13; 3=17; 4=18"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 4 series 3 name · reopened by us",
+      "operation": "a candlestick chart shows open, high, low and close for five days",
+      "expected": "Low",
+      "actual": "Low"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 4 series 3 values · reopened by us",
+      "operation": "a candlestick chart shows open, high, low and close for five days",
+      "expected": "0=9; 1=8; 2=7; 3=11; 4=13",
+      "actual": "0=9; 1=8; 2=7; 3=11; 4=13"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 4 series 4 name · reopened by us",
+      "operation": "a candlestick chart shows open, high, low and close for five days",
+      "expected": "Close",
+      "actual": "Close"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 4 series 4 values · reopened by us",
+      "operation": "a candlestick chart shows open, high, low and close for five days",
+      "expected": "0=14; 1=9; 2=12; 3=16; 4=14",
+      "actual": "0=14; 1=9; 2=12; 3=16; 4=14"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 4 lines from high to low · reopened by us",
+      "operation": "a candlestick chart shows open, high, low and close for five days",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 4 bars from open to close · reopened by us",
+      "operation": "a candlestick chart shows open, high, low and close for five days",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 4 rising fill · reopened by us",
+      "operation": "a candlestick chart shows open, high, low and close for five days",
+      "expected": "bg1",
+      "actual": "bg1"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 5 title · saved by Office",
+      "operation": "a high low close chart shows five days without an open",
+      "expected": "Range of the week",
+      "actual": "Range of the week"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 5 kinds · saved by Office",
+      "operation": "a high low close chart shows five days without an open",
+      "expected": "stockChart",
+      "actual": "stockChart"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 5 series · saved by Office",
+      "operation": "a high low close chart shows five days without an open",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 5 series 1 name · saved by Office",
+      "operation": "a high low close chart shows five days without an open",
+      "expected": "High",
+      "actual": "High"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 5 series 1 labels · saved by Office",
+      "operation": "a high low close chart shows five days without an open",
+      "expected": "0=Mon; 1=Tue; 2=Wed; 3=Thu; 4=Fri",
+      "actual": "0=Mon; 1=Tue; 2=Wed; 3=Thu; 4=Fri"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 5 series 1 values · saved by Office",
+      "operation": "a high low close chart shows five days without an open",
+      "expected": "0=16; 1=15; 2=13; 3=17; 4=18",
+      "actual": "0=16; 1=15; 2=13; 3=17; 4=18"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 5 series 2 name · saved by Office",
+      "operation": "a high low close chart shows five days without an open",
+      "expected": "Low",
+      "actual": "Low"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 5 series 2 values · saved by Office",
+      "operation": "a high low close chart shows five days without an open",
+      "expected": "0=9; 1=8; 2=7; 3=11; 4=13",
+      "actual": "0=9; 1=8; 2=7; 3=11; 4=13"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 5 series 3 name · saved by Office",
+      "operation": "a high low close chart shows five days without an open",
+      "expected": "Close",
+      "actual": "Close"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 5 series 3 values · saved by Office",
+      "operation": "a high low close chart shows five days without an open",
+      "expected": "0=14; 1=9; 2=12; 3=16; 4=14",
+      "actual": "0=14; 1=9; 2=12; 3=16; 4=14"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 5 lines from high to low · saved by Office",
+      "operation": "a high low close chart shows five days without an open",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 5 bars from open to close · saved by Office",
+      "operation": "a high low close chart shows five days without an open",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 5 title · reopened by us",
+      "operation": "a high low close chart shows five days without an open",
+      "expected": "Range of the week",
+      "actual": "Range of the week"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 5 kinds · reopened by us",
+      "operation": "a high low close chart shows five days without an open",
+      "expected": "stockChart",
+      "actual": "stockChart"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 5 series · reopened by us",
+      "operation": "a high low close chart shows five days without an open",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 5 series 1 name · reopened by us",
+      "operation": "a high low close chart shows five days without an open",
+      "expected": "High",
+      "actual": "High"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 5 series 1 labels · reopened by us",
+      "operation": "a high low close chart shows five days without an open",
+      "expected": "0=Mon; 1=Tue; 2=Wed; 3=Thu; 4=Fri",
+      "actual": "0=Mon; 1=Tue; 2=Wed; 3=Thu; 4=Fri"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 5 series 1 values · reopened by us",
+      "operation": "a high low close chart shows five days without an open",
+      "expected": "0=16; 1=15; 2=13; 3=17; 4=18",
+      "actual": "0=16; 1=15; 2=13; 3=17; 4=18"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 5 series 2 name · reopened by us",
+      "operation": "a high low close chart shows five days without an open",
+      "expected": "Low",
+      "actual": "Low"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 5 series 2 values · reopened by us",
+      "operation": "a high low close chart shows five days without an open",
+      "expected": "0=9; 1=8; 2=7; 3=11; 4=13",
+      "actual": "0=9; 1=8; 2=7; 3=11; 4=13"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 5 series 3 name · reopened by us",
+      "operation": "a high low close chart shows five days without an open",
+      "expected": "Close",
+      "actual": "Close"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 5 series 3 values · reopened by us",
+      "operation": "a high low close chart shows five days without an open",
+      "expected": "0=14; 1=9; 2=12; 3=16; 4=14",
+      "actual": "0=14; 1=9; 2=12; 3=16; 4=14"
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 5 lines from high to low · reopened by us",
+      "operation": "a high low close chart shows five days without an open",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "new-kinds-classic",
+      "input": "f5665b81f046da46d46cd3fc058498c510f5aaf2a9bbc28863c8ffd8ab440a37",
+      "saved": "302908b69e3240da1c2081c3408a16be0cbdf3fc92f10f70caf18d41b12d20de",
+      "at": "chart 5 bars from open to close · reopened by us",
+      "operation": "a high low close chart shows five days without an open",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "new-kinds-newer-format",
+      "input": "e42b24925cd92bd064d175229cbc7e990af96250219c54e3e12ea7f123a9aae8",
+      "saved": "0849b1aa3e9000d3a751fd709b8f1e3e98bff64401e160339929a7aa3b04d6cf",
+      "at": "chart 1 title · saved by Office",
+      "operation": "a funnel shows four falling numbers",
+      "expected": "From visit to order",
+      "actual": "From visit to order"
+    },
+    {
+      "fixture": "new-kinds-newer-format",
+      "input": "e42b24925cd92bd064d175229cbc7e990af96250219c54e3e12ea7f123a9aae8",
+      "saved": "0849b1aa3e9000d3a751fd709b8f1e3e98bff64401e160339929a7aa3b04d6cf",
+      "at": "chart 1 kinds · saved by Office",
+      "operation": "a funnel shows four falling numbers",
+      "expected": "funnel",
+      "actual": "funnel"
+    },
+    {
+      "fixture": "new-kinds-newer-format",
+      "input": "e42b24925cd92bd064d175229cbc7e990af96250219c54e3e12ea7f123a9aae8",
+      "saved": "0849b1aa3e9000d3a751fd709b8f1e3e98bff64401e160339929a7aa3b04d6cf",
+      "at": "chart 1 series · saved by Office",
+      "operation": "a funnel shows four falling numbers",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "new-kinds-newer-format",
+      "input": "e42b24925cd92bd064d175229cbc7e990af96250219c54e3e12ea7f123a9aae8",
+      "saved": "0849b1aa3e9000d3a751fd709b8f1e3e98bff64401e160339929a7aa3b04d6cf",
+      "at": "chart 1 series 1 name · saved by Office",
+      "operation": "a funnel shows four falling numbers",
+      "expected": "People",
+      "actual": "People"
+    },
+    {
+      "fixture": "new-kinds-newer-format",
+      "input": "e42b24925cd92bd064d175229cbc7e990af96250219c54e3e12ea7f123a9aae8",
+      "saved": "0849b1aa3e9000d3a751fd709b8f1e3e98bff64401e160339929a7aa3b04d6cf",
+      "at": "chart 1 series 1 labels · saved by Office",
+      "operation": "a funnel shows four falling numbers",
+      "expected": "0=Visits; 1=Baskets; 2=Orders; 3=Returns",
+      "actual": "0=Visits; 1=Baskets; 2=Orders; 3=Returns"
+    },
+    {
+      "fixture": "new-kinds-newer-format",
+      "input": "e42b24925cd92bd064d175229cbc7e990af96250219c54e3e12ea7f123a9aae8",
+      "saved": "0849b1aa3e9000d3a751fd709b8f1e3e98bff64401e160339929a7aa3b04d6cf",
+      "at": "chart 1 series 1 values · saved by Office",
+      "operation": "a funnel shows four falling numbers",
+      "expected": "0=900; 1=420; 2=180; 3=25",
+      "actual": "0=900; 1=420; 2=180; 3=25"
+    },
+    {
+      "fixture": "new-kinds-newer-format",
+      "input": "e42b24925cd92bd064d175229cbc7e990af96250219c54e3e12ea7f123a9aae8",
+      "saved": "0849b1aa3e9000d3a751fd709b8f1e3e98bff64401e160339929a7aa3b04d6cf",
+      "at": "chart 1 series 1 labels show value · saved by Office",
+      "operation": "a funnel shows four falling numbers",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "new-kinds-newer-format",
+      "input": "e42b24925cd92bd064d175229cbc7e990af96250219c54e3e12ea7f123a9aae8",
+      "saved": "0849b1aa3e9000d3a751fd709b8f1e3e98bff64401e160339929a7aa3b04d6cf",
+      "at": "chart 1 title · reopened by us",
+      "operation": "a funnel shows four falling numbers",
+      "expected": "From visit to order",
+      "actual": "From visit to order"
+    },
+    {
+      "fixture": "new-kinds-newer-format",
+      "input": "e42b24925cd92bd064d175229cbc7e990af96250219c54e3e12ea7f123a9aae8",
+      "saved": "0849b1aa3e9000d3a751fd709b8f1e3e98bff64401e160339929a7aa3b04d6cf",
+      "at": "chart 1 kinds · reopened by us",
+      "operation": "a funnel shows four falling numbers",
+      "expected": "funnel",
+      "actual": "funnel"
+    },
+    {
+      "fixture": "new-kinds-newer-format",
+      "input": "e42b24925cd92bd064d175229cbc7e990af96250219c54e3e12ea7f123a9aae8",
+      "saved": "0849b1aa3e9000d3a751fd709b8f1e3e98bff64401e160339929a7aa3b04d6cf",
+      "at": "chart 1 series · reopened by us",
+      "operation": "a funnel shows four falling numbers",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "new-kinds-newer-format",
+      "input": "e42b24925cd92bd064d175229cbc7e990af96250219c54e3e12ea7f123a9aae8",
+      "saved": "0849b1aa3e9000d3a751fd709b8f1e3e98bff64401e160339929a7aa3b04d6cf",
+      "at": "chart 1 series 1 name · reopened by us",
+      "operation": "a funnel shows four falling numbers",
+      "expected": "People",
+      "actual": "People"
+    },
+    {
+      "fixture": "new-kinds-newer-format",
+      "input": "e42b24925cd92bd064d175229cbc7e990af96250219c54e3e12ea7f123a9aae8",
+      "saved": "0849b1aa3e9000d3a751fd709b8f1e3e98bff64401e160339929a7aa3b04d6cf",
+      "at": "chart 1 series 1 labels · reopened by us",
+      "operation": "a funnel shows four falling numbers",
+      "expected": "0=Visits; 1=Baskets; 2=Orders; 3=Returns",
+      "actual": "0=Visits; 1=Baskets; 2=Orders; 3=Returns"
+    },
+    {
+      "fixture": "new-kinds-newer-format",
+      "input": "e42b24925cd92bd064d175229cbc7e990af96250219c54e3e12ea7f123a9aae8",
+      "saved": "0849b1aa3e9000d3a751fd709b8f1e3e98bff64401e160339929a7aa3b04d6cf",
+      "at": "chart 1 series 1 values · reopened by us",
+      "operation": "a funnel shows four falling numbers",
+      "expected": "0=900; 1=420; 2=180; 3=25",
+      "actual": "0=900; 1=420; 2=180; 3=25"
+    },
+    {
+      "fixture": "new-kinds-newer-format",
+      "input": "e42b24925cd92bd064d175229cbc7e990af96250219c54e3e12ea7f123a9aae8",
+      "saved": "0849b1aa3e9000d3a751fd709b8f1e3e98bff64401e160339929a7aa3b04d6cf",
+      "at": "chart 1 series 1 labels show value · reopened by us",
+      "operation": "a funnel shows four falling numbers",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "new-kinds-newer-format",
+      "input": "e42b24925cd92bd064d175229cbc7e990af96250219c54e3e12ea7f123a9aae8",
+      "saved": "0849b1aa3e9000d3a751fd709b8f1e3e98bff64401e160339929a7aa3b04d6cf",
+      "at": "chart 2 title · saved by Office",
+      "operation": "a treemap shows four items in two groups",
+      "expected": "Sales by group",
+      "actual": "Sales by group"
+    },
+    {
+      "fixture": "new-kinds-newer-format",
+      "input": "e42b24925cd92bd064d175229cbc7e990af96250219c54e3e12ea7f123a9aae8",
+      "saved": "0849b1aa3e9000d3a751fd709b8f1e3e98bff64401e160339929a7aa3b04d6cf",
+      "at": "chart 2 kinds · saved by Office",
+      "operation": "a treemap shows four items in two groups",
+      "expected": "treemap",
+      "actual": "treemap"
+    },
+    {
+      "fixture": "new-kinds-newer-format",
+      "input": "e42b24925cd92bd064d175229cbc7e990af96250219c54e3e12ea7f123a9aae8",
+      "saved": "0849b1aa3e9000d3a751fd709b8f1e3e98bff64401e160339929a7aa3b04d6cf",
+      "at": "chart 2 series · saved by Office",
+      "operation": "a treemap shows four items in two groups",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "new-kinds-newer-format",
+      "input": "e42b24925cd92bd064d175229cbc7e990af96250219c54e3e12ea7f123a9aae8",
+      "saved": "0849b1aa3e9000d3a751fd709b8f1e3e98bff64401e160339929a7aa3b04d6cf",
+      "at": "chart 2 series 1 name · saved by Office",
+      "operation": "a treemap shows four items in two groups",
+      "expected": "Sales",
+      "actual": "Sales"
+    },
+    {
+      "fixture": "new-kinds-newer-format",
+      "input": "e42b24925cd92bd064d175229cbc7e990af96250219c54e3e12ea7f123a9aae8",
+      "saved": "0849b1aa3e9000d3a751fd709b8f1e3e98bff64401e160339929a7aa3b04d6cf",
+      "at": "chart 2 series 1 labels · saved by Office",
+      "operation": "a treemap shows four items in two groups",
+      "expected": "0=Clothes > Shoes; 1=Clothes > Hats; 2=Tech > Phones; 3=Tech > Laptops",
+      "actual": "0=Clothes > Shoes; 1=Clothes > Hats; 2=Tech > Phones; 3=Tech > Laptops"
+    },
+    {
+      "fixture": "new-kinds-newer-format",
+      "input": "e42b24925cd92bd064d175229cbc7e990af96250219c54e3e12ea7f123a9aae8",
+      "saved": "0849b1aa3e9000d3a751fd709b8f1e3e98bff64401e160339929a7aa3b04d6cf",
+      "at": "chart 2 series 1 values · saved by Office",
+      "operation": "a treemap shows four items in two groups",
+      "expected": "0=30; 1=10; 2=20; 3=40",
+      "actual": "0=30; 1=10; 2=20; 3=40"
+    },
+    {
+      "fixture": "new-kinds-newer-format",
+      "input": "e42b24925cd92bd064d175229cbc7e990af96250219c54e3e12ea7f123a9aae8",
+      "saved": "0849b1aa3e9000d3a751fd709b8f1e3e98bff64401e160339929a7aa3b04d6cf",
+      "at": "chart 2 series 1 labels show names · saved by Office",
+      "operation": "a treemap shows four items in two groups",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "new-kinds-newer-format",
+      "input": "e42b24925cd92bd064d175229cbc7e990af96250219c54e3e12ea7f123a9aae8",
+      "saved": "0849b1aa3e9000d3a751fd709b8f1e3e98bff64401e160339929a7aa3b04d6cf",
+      "at": "chart 2 title · reopened by us",
+      "operation": "a treemap shows four items in two groups",
+      "expected": "Sales by group",
+      "actual": "Sales by group"
+    },
+    {
+      "fixture": "new-kinds-newer-format",
+      "input": "e42b24925cd92bd064d175229cbc7e990af96250219c54e3e12ea7f123a9aae8",
+      "saved": "0849b1aa3e9000d3a751fd709b8f1e3e98bff64401e160339929a7aa3b04d6cf",
+      "at": "chart 2 kinds · reopened by us",
+      "operation": "a treemap shows four items in two groups",
+      "expected": "treemap",
+      "actual": "treemap"
+    },
+    {
+      "fixture": "new-kinds-newer-format",
+      "input": "e42b24925cd92bd064d175229cbc7e990af96250219c54e3e12ea7f123a9aae8",
+      "saved": "0849b1aa3e9000d3a751fd709b8f1e3e98bff64401e160339929a7aa3b04d6cf",
+      "at": "chart 2 series · reopened by us",
+      "operation": "a treemap shows four items in two groups",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "new-kinds-newer-format",
+      "input": "e42b24925cd92bd064d175229cbc7e990af96250219c54e3e12ea7f123a9aae8",
+      "saved": "0849b1aa3e9000d3a751fd709b8f1e3e98bff64401e160339929a7aa3b04d6cf",
+      "at": "chart 2 series 1 name · reopened by us",
+      "operation": "a treemap shows four items in two groups",
+      "expected": "Sales",
+      "actual": "Sales"
+    },
+    {
+      "fixture": "new-kinds-newer-format",
+      "input": "e42b24925cd92bd064d175229cbc7e990af96250219c54e3e12ea7f123a9aae8",
+      "saved": "0849b1aa3e9000d3a751fd709b8f1e3e98bff64401e160339929a7aa3b04d6cf",
+      "at": "chart 2 series 1 labels · reopened by us",
+      "operation": "a treemap shows four items in two groups",
+      "expected": "0=Clothes > Shoes; 1=Clothes > Hats; 2=Tech > Phones; 3=Tech > Laptops",
+      "actual": "0=Clothes > Shoes; 1=Clothes > Hats; 2=Tech > Phones; 3=Tech > Laptops"
+    },
+    {
+      "fixture": "new-kinds-newer-format",
+      "input": "e42b24925cd92bd064d175229cbc7e990af96250219c54e3e12ea7f123a9aae8",
+      "saved": "0849b1aa3e9000d3a751fd709b8f1e3e98bff64401e160339929a7aa3b04d6cf",
+      "at": "chart 2 series 1 values · reopened by us",
+      "operation": "a treemap shows four items in two groups",
+      "expected": "0=30; 1=10; 2=20; 3=40",
+      "actual": "0=30; 1=10; 2=20; 3=40"
+    },
+    {
+      "fixture": "new-kinds-newer-format",
+      "input": "e42b24925cd92bd064d175229cbc7e990af96250219c54e3e12ea7f123a9aae8",
+      "saved": "0849b1aa3e9000d3a751fd709b8f1e3e98bff64401e160339929a7aa3b04d6cf",
+      "at": "chart 2 series 1 labels show names · reopened by us",
+      "operation": "a treemap shows four items in two groups",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "new-kinds-newer-format",
+      "input": "e42b24925cd92bd064d175229cbc7e990af96250219c54e3e12ea7f123a9aae8",
+      "saved": "0849b1aa3e9000d3a751fd709b8f1e3e98bff64401e160339929a7aa3b04d6cf",
+      "at": "chart 3 title · saved by Office",
+      "operation": "a sunburst shows four items in two groups",
+      "expected": "Sales in rings",
+      "actual": "Sales in rings"
+    },
+    {
+      "fixture": "new-kinds-newer-format",
+      "input": "e42b24925cd92bd064d175229cbc7e990af96250219c54e3e12ea7f123a9aae8",
+      "saved": "0849b1aa3e9000d3a751fd709b8f1e3e98bff64401e160339929a7aa3b04d6cf",
+      "at": "chart 3 kinds · saved by Office",
+      "operation": "a sunburst shows four items in two groups",
+      "expected": "sunburst",
+      "actual": "sunburst"
+    },
+    {
+      "fixture": "new-kinds-newer-format",
+      "input": "e42b24925cd92bd064d175229cbc7e990af96250219c54e3e12ea7f123a9aae8",
+      "saved": "0849b1aa3e9000d3a751fd709b8f1e3e98bff64401e160339929a7aa3b04d6cf",
+      "at": "chart 3 series · saved by Office",
+      "operation": "a sunburst shows four items in two groups",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "new-kinds-newer-format",
+      "input": "e42b24925cd92bd064d175229cbc7e990af96250219c54e3e12ea7f123a9aae8",
+      "saved": "0849b1aa3e9000d3a751fd709b8f1e3e98bff64401e160339929a7aa3b04d6cf",
+      "at": "chart 3 series 1 name · saved by Office",
+      "operation": "a sunburst shows four items in two groups",
+      "expected": "Sales",
+      "actual": "Sales"
+    },
+    {
+      "fixture": "new-kinds-newer-format",
+      "input": "e42b24925cd92bd064d175229cbc7e990af96250219c54e3e12ea7f123a9aae8",
+      "saved": "0849b1aa3e9000d3a751fd709b8f1e3e98bff64401e160339929a7aa3b04d6cf",
+      "at": "chart 3 series 1 labels · saved by Office",
+      "operation": "a sunburst shows four items in two groups",
+      "expected": "0=Clothes > Shoes; 1=Clothes > Hats; 2=Tech > Phones; 3=Tech > Laptops",
+      "actual": "0=Clothes > Shoes; 1=Clothes > Hats; 2=Tech > Phones; 3=Tech > Laptops"
+    },
+    {
+      "fixture": "new-kinds-newer-format",
+      "input": "e42b24925cd92bd064d175229cbc7e990af96250219c54e3e12ea7f123a9aae8",
+      "saved": "0849b1aa3e9000d3a751fd709b8f1e3e98bff64401e160339929a7aa3b04d6cf",
+      "at": "chart 3 series 1 values · saved by Office",
+      "operation": "a sunburst shows four items in two groups",
+      "expected": "0=30; 1=10; 2=20; 3=40",
+      "actual": "0=30; 1=10; 2=20; 3=40"
+    },
+    {
+      "fixture": "new-kinds-newer-format",
+      "input": "e42b24925cd92bd064d175229cbc7e990af96250219c54e3e12ea7f123a9aae8",
+      "saved": "0849b1aa3e9000d3a751fd709b8f1e3e98bff64401e160339929a7aa3b04d6cf",
+      "at": "chart 3 series 1 labels show names · saved by Office",
+      "operation": "a sunburst shows four items in two groups",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "new-kinds-newer-format",
+      "input": "e42b24925cd92bd064d175229cbc7e990af96250219c54e3e12ea7f123a9aae8",
+      "saved": "0849b1aa3e9000d3a751fd709b8f1e3e98bff64401e160339929a7aa3b04d6cf",
+      "at": "chart 3 title · reopened by us",
+      "operation": "a sunburst shows four items in two groups",
+      "expected": "Sales in rings",
+      "actual": "Sales in rings"
+    },
+    {
+      "fixture": "new-kinds-newer-format",
+      "input": "e42b24925cd92bd064d175229cbc7e990af96250219c54e3e12ea7f123a9aae8",
+      "saved": "0849b1aa3e9000d3a751fd709b8f1e3e98bff64401e160339929a7aa3b04d6cf",
+      "at": "chart 3 kinds · reopened by us",
+      "operation": "a sunburst shows four items in two groups",
+      "expected": "sunburst",
+      "actual": "sunburst"
+    },
+    {
+      "fixture": "new-kinds-newer-format",
+      "input": "e42b24925cd92bd064d175229cbc7e990af96250219c54e3e12ea7f123a9aae8",
+      "saved": "0849b1aa3e9000d3a751fd709b8f1e3e98bff64401e160339929a7aa3b04d6cf",
+      "at": "chart 3 series · reopened by us",
+      "operation": "a sunburst shows four items in two groups",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "new-kinds-newer-format",
+      "input": "e42b24925cd92bd064d175229cbc7e990af96250219c54e3e12ea7f123a9aae8",
+      "saved": "0849b1aa3e9000d3a751fd709b8f1e3e98bff64401e160339929a7aa3b04d6cf",
+      "at": "chart 3 series 1 name · reopened by us",
+      "operation": "a sunburst shows four items in two groups",
+      "expected": "Sales",
+      "actual": "Sales"
+    },
+    {
+      "fixture": "new-kinds-newer-format",
+      "input": "e42b24925cd92bd064d175229cbc7e990af96250219c54e3e12ea7f123a9aae8",
+      "saved": "0849b1aa3e9000d3a751fd709b8f1e3e98bff64401e160339929a7aa3b04d6cf",
+      "at": "chart 3 series 1 labels · reopened by us",
+      "operation": "a sunburst shows four items in two groups",
+      "expected": "0=Clothes > Shoes; 1=Clothes > Hats; 2=Tech > Phones; 3=Tech > Laptops",
+      "actual": "0=Clothes > Shoes; 1=Clothes > Hats; 2=Tech > Phones; 3=Tech > Laptops"
+    },
+    {
+      "fixture": "new-kinds-newer-format",
+      "input": "e42b24925cd92bd064d175229cbc7e990af96250219c54e3e12ea7f123a9aae8",
+      "saved": "0849b1aa3e9000d3a751fd709b8f1e3e98bff64401e160339929a7aa3b04d6cf",
+      "at": "chart 3 series 1 values · reopened by us",
+      "operation": "a sunburst shows four items in two groups",
+      "expected": "0=30; 1=10; 2=20; 3=40",
+      "actual": "0=30; 1=10; 2=20; 3=40"
+    },
+    {
+      "fixture": "new-kinds-newer-format",
+      "input": "e42b24925cd92bd064d175229cbc7e990af96250219c54e3e12ea7f123a9aae8",
+      "saved": "0849b1aa3e9000d3a751fd709b8f1e3e98bff64401e160339929a7aa3b04d6cf",
+      "at": "chart 3 series 1 labels show names · reopened by us",
+      "operation": "a sunburst shows four items in two groups",
+      "expected": true,
+      "actual": true
+    }
+  ]
+}

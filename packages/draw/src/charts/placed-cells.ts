@@ -1,10 +1,13 @@
 import { movedErrors } from './series-analysis.ts'
 import { each, isRefusal } from '@office/core'
+import { movedGroups, withMarks } from './block-marks.ts'
 import { ends } from './change-data.ts'
 import { financeAgain } from './change-finance.ts'
 import { dotsOf, linesOf, makeChart, rowsOf, type Chart } from './chart.ts'
 import type { ChartSpec, Data, Dots, Labels, Line, Name, Plot, RowLabels, Title, Value } from './chart-spec.ts'
 import { settled } from './derived.ts'
+import { emptied } from './emptied-chart.ts'
+import { givenTo, ownFinance, type OwnFinance } from './finance-data.ts'
 import { withNothingCut, withPlot } from './from-zero.ts'
 import type { CellBlock } from './has-charts.ts'
 import { withNiceFormat, type House } from './defaults.ts'
@@ -143,7 +146,22 @@ const movedLabels = ({ values, format, formats }: Data): Pick<RowLabels, 'levels
 })
 const withCodes = (before: Formats, said: Formats): Formats =>
   said.format === undefined ? { format: before.format, formats: undefined } : said
-function rowLabels(labels: RowLabels, placed: Placed, values: Run | undefined, moved: Moved): RowLabels {
+function withGroups(labels: RowLabels, placed: Placed, values: Run | undefined): RowLabels {
+  const [level, ...more] = labels.levels
+  if (labels.kind !== 'text' || level === undefined || more.length > 0 || level.some((v) => v !== null)) return labels
+  const cells = placed.block(labels.from)?.values ?? [],
+    down = cells.length,
+    across = cells[0]?.length ?? 0
+  return down > 1 && across > 1
+    ? {
+        kind: 'levels',
+        levels: Array.from({ length: values?.across === true ? down : across }, () => level.map(() => null)),
+        from: labels.from,
+      }
+    : labels
+}
+function rowLabels(given: RowLabels, placed: Placed, values: Run | undefined, moved: Moved): RowLabels {
+  const labels = withGroups(given, placed, values)
   if (labels.kind === 'none') return labels
   if (labels.kind === 'levels') {
     const block = placed.block(labels.from)
@@ -199,11 +217,12 @@ function sameRows(
   )
 }
 function labelKeys(
-  labels: RowLabels,
+  given: RowLabels,
   placed: Placed,
   before: readonly number[],
   values: Run | undefined,
 ): readonly number[] | undefined {
+  const labels = withGroups(given, placed, values)
   if (labels.kind === 'none') return undefined
   if (labels.kind !== 'levels') return placed.run(labels.from, before)?.keys
   const block = placed.block(labels.from)
@@ -259,38 +278,6 @@ function titled(spec: ChartSpec, placed: Placed): ChartSpec {
         : plot
   return { ...spec, title: placed.title(spec.title), plot: next }
 }
-const without = (s: Line): Line => ({
-  ...s,
-  values: { ...s.values, values: s.values.values.map(() => null) },
-  labels: undefined,
-})
-function emptied(spec: ChartSpec): ChartSpec {
-  const { plot } = spec
-  switch (plot.kind) {
-    case 'axes':
-      return {
-        ...spec,
-        finance: undefined,
-        plot: { ...plot, groups: each(plot.groups, (g) => ({ ...g, series: each(g.series, without) })) },
-      }
-    case 'dots':
-      return {
-        ...spec,
-        plot: {
-          ...plot,
-          series: each(plot.series, (s) => ({
-            ...s,
-            y: { ...s.y, values: s.y.values.map(() => null) },
-            labels: undefined,
-          })),
-        },
-      }
-    case 'pie':
-      return { ...spec, plot: { ...plot, shown: without(plot.shown), notShown: plot.notShown.map(without) } }
-    case 'rings':
-      return { ...spec, plot: { ...plot, series: each(plot.series, without) } }
-  }
-}
 
 export function withCells(chart: Chart, cells: CellsAt, house: House, opening = false): FromCells {
   const placed = new Placed(cells),
@@ -317,12 +304,8 @@ export function withCells(chart: Chart, cells: CellsAt, house: House, opening = 
           }),
         )
       : { chart, broken: undefined }
-  const own =
-    finance?.kind === 'bridge'
-      ? [finance.steps]
-      : finance?.kind === 'football_field'
-        ? [finance.low, ...(finance.middle === undefined ? [] : [finance.middle]), finance.high]
-        : undefined
+  const owner = ownFinance(finance),
+    own = givenTo(finance)?.map(({ data }) => data)
   const sources = own ?? linesOf(spec).map((l) => l.values),
     runs = sources.map((d) => placed.run(d.from, rows.keys)),
     placing = runs.find((r) => r !== undefined),
@@ -342,12 +325,30 @@ export function withCells(chart: Chart, cells: CellsAt, house: House, opening = 
       values: own === undefined ? moved.data(s.values, run) : s.values,
       kept: moved.errors(s, placed),
       points: moved.held(s.points, count),
+      groups: movedGroups(s.groups, (keys) => keys.flatMap((key) => moved.key(key) ?? [])),
       labels: labelsWith(s.labels, placed, moved, count),
     }
   }
   const now = { keys: moved.keys, labels },
     { plot } = spec,
     next: ChartSpec = { ...spec, nextRow: found === undefined ? spec.nextRow : 0 }
+  const financed = (after: OwnFinance, drawn: Plot): FromCells =>
+    done(
+      financeAgain(
+        { ...next, finance: after, plot: drawn },
+        after,
+        {
+          kind: 'table',
+          labels,
+          series: (own ?? []).map((d, i) => ({ values: withNiceFormat(moved.data(d, runs[i])) })),
+          keys: moved.keys,
+          nextRow: next.nextRow,
+        },
+        house,
+        spec.source,
+      ),
+    )
+  const keptRows = { ...rows, keys: rows.keys.map((k) => moved.key(k) ?? -1 - k) }
   switch (plot.kind) {
     case 'dots':
       return { chart, broken: undefined }
@@ -355,36 +356,29 @@ export function withCells(chart: Chart, cells: CellsAt, house: House, opening = 
       return done(
         settled({ ...next, plot: { ...plot, rows: now, shown: line(plot.shown), notShown: plot.notShown.map(line) } }),
       )
-    case 'rings':
-      return done(settled({ ...next, plot: { ...plot, rows: now, series: each(plot.series, line) } }))
+    case 'blocks': {
+      const named = placed.block(rows.labels.from) !== undefined
+      const series = each(plot.series, (s) => {
+        const next = line(s)
+        return named && next.waiting !== undefined
+          ? withMarks(next, next.waiting, { drawn: plot.drawn, rows: now })
+          : next
+      })
+      return done(settled({ ...next, plot: { ...plot, rows: now, series } }))
+    }
+    case 'rings': {
+      const series = each(plot.series, line)
+      return owner === undefined
+        ? done(settled({ ...next, plot: { ...plot, rows: now, series } }))
+        : financed(owner, { ...plot, rows: keptRows, series })
+    }
     case 'axes': {
       const groups = each(plot.groups, (g) => ({ ...g, series: each(g.series, line) }))
-      if (own !== undefined && (finance?.kind === 'bridge' || finance?.kind === 'football_field')) {
-        const totals =
-            finance.kind === 'bridge'
-              ? { ...finance, totals: finance.totals.flatMap((k) => moved.key(k) ?? []) }
-              : finance,
-          kept: ChartSpec = {
-            ...next,
-            finance: totals,
-            plot: { ...plot, rows: { ...rows, keys: rows.keys.map((k) => moved.key(k) ?? -1 - k) }, groups },
-          }
-        return done(
-          financeAgain(
-            kept,
-            totals,
-            {
-              kind: 'table',
-              labels,
-              series: own.map((d, i) => ({ values: withNiceFormat(moved.data(d, runs[i])) })),
-              keys: moved.keys,
-              nextRow: next.nextRow,
-            },
-            house,
-            spec.source,
-          ),
+      if (owner !== undefined)
+        return financed(
+          owner.kind === 'bridge' ? { ...owner, totals: owner.totals.flatMap((k) => moved.key(k) ?? []) } : owner,
+          { ...plot, rows: keptRows, groups },
         )
-      }
       const growth =
         finance?.kind === 'growth'
           ? ends(

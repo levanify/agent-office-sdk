@@ -1,7 +1,8 @@
 import { z } from 'zod'
 import { defineEdit, isRefusal, refuse, type Context, type Refusal } from '@office/core'
-import { plainChartKinds, withKind, withSeriesKind } from '../../charts/change-kind.ts'
-import { withSeriesLook, type PointChange } from '../../charts/change-look.ts'
+import { plainChartKinds, withKind } from '../../charts/change-kind.ts'
+import { withSeriesKind } from '../../charts/change-series-kind.ts'
+import { withSeriesLook, type PointChange } from '../../charts/change-series-look.ts'
 import type { Analysis } from '../../charts/series-analysis.ts'
 import { chartReasons, linesOf, seriesOf, type Chart } from '../../charts/chart.ts'
 import { groupKinds, lineBlanks } from '../../charts/chart-spec.ts'
@@ -56,7 +57,7 @@ export const SeriesInput = z.strictObject({
     .enum(lineBlanks)
     .nullable()
     .optional()
-    .describe('One unstacked line. Gap or bridge blanks. null and Office use chart setting.'),
+    .describe('One unstacked line. null and Office use chart setting.'),
   fit: z.literal('linear').nullable().optional(),
   errors: SeriesErrors.nullable().optional(),
   labels: LabelLook.nullable().optional(),

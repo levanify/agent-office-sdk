@@ -1,0 +1,11 @@
+{
+  "id": "SH-55",
+  "kind": "red",
+  "build": "8aef0dd3bcaeddea9310c54ba73352439751fc59",
+  "run": "bun run test --workers=1 packages/draw/src/charts/radar.test.ts",
+  "fixture": "The charts, decks, documents or workbooks that the case makes, on the commit that held only the tests.",
+  "expected": "Received: false",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: true\nReceived: false",
+  "file": "packages/draw/src/charts/radar.test.ts",
+  "title": "H14 puts each label on its own spoke, and each number as far out as it is large [cap:SH-55]"
+}

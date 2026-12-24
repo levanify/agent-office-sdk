@@ -1,0 +1,267 @@
+{
+  "id": "SL-58",
+  "build": "3cd08848a77527dd8530560f0006c279130d1b69",
+  "rows": [
+    {
+      "fixture": "transitions",
+      "input": "177988c4050da23707c1b7a19ace614217af20882e04371c62a4a3fdfa401275",
+      "saved": "dacdee18b51736902f967ac703513b6cdc1828c28e5e12dbd01fc08b6208736f",
+      "at": "Slide 1/Title 1 words · saved by Office",
+      "operation": "titles change, and each slide keeps its transition, the speed and the time after which it goes on, and PowerPoint names the transition and the time itself. How it plays is not compared",
+      "expected": "Opening",
+      "actual": "Opening"
+    },
+    {
+      "fixture": "transitions",
+      "input": "177988c4050da23707c1b7a19ace614217af20882e04371c62a4a3fdfa401275",
+      "saved": "dacdee18b51736902f967ac703513b6cdc1828c28e5e12dbd01fc08b6208736f",
+      "at": "Slide 1 transition · saved by Office",
+      "operation": "titles change, and each slide keeps its transition, the speed and the time after which it goes on, and PowerPoint names the transition and the time itself. How it plays is not compared",
+      "expected": "fade",
+      "actual": "fade"
+    },
+    {
+      "fixture": "transitions",
+      "input": "177988c4050da23707c1b7a19ace614217af20882e04371c62a4a3fdfa401275",
+      "saved": "dacdee18b51736902f967ac703513b6cdc1828c28e5e12dbd01fc08b6208736f",
+      "at": "Slide 1 transition speed · saved by Office",
+      "operation": "titles change, and each slide keeps its transition, the speed and the time after which it goes on, and PowerPoint names the transition and the time itself. How it plays is not compared",
+      "expected": "med",
+      "actual": "med"
+    },
+    {
+      "fixture": "transitions",
+      "input": "177988c4050da23707c1b7a19ace614217af20882e04371c62a4a3fdfa401275",
+      "saved": "dacdee18b51736902f967ac703513b6cdc1828c28e5e12dbd01fc08b6208736f",
+      "at": "Slide 1 goes on after · saved by Office",
+      "operation": "titles change, and each slide keeps its transition, the speed and the time after which it goes on, and PowerPoint names the transition and the time itself. How it plays is not compared",
+      "expected": 3000,
+      "actual": 3000
+    },
+    {
+      "fixture": "transitions",
+      "input": "177988c4050da23707c1b7a19ace614217af20882e04371c62a4a3fdfa401275",
+      "saved": "dacdee18b51736902f967ac703513b6cdc1828c28e5e12dbd01fc08b6208736f",
+      "at": "Slide 2/Title 1 words · saved by Office",
+      "operation": "titles change, and each slide keeps its transition, the speed and the time after which it goes on, and PowerPoint names the transition and the time itself. How it plays is not compared",
+      "expected": "Middle",
+      "actual": "Middle"
+    },
+    {
+      "fixture": "transitions",
+      "input": "177988c4050da23707c1b7a19ace614217af20882e04371c62a4a3fdfa401275",
+      "saved": "dacdee18b51736902f967ac703513b6cdc1828c28e5e12dbd01fc08b6208736f",
+      "at": "Slide 2 transition · saved by Office",
+      "operation": "titles change, and each slide keeps its transition, the speed and the time after which it goes on, and PowerPoint names the transition and the time itself. How it plays is not compared",
+      "expected": "push",
+      "actual": "push"
+    },
+    {
+      "fixture": "transitions",
+      "input": "177988c4050da23707c1b7a19ace614217af20882e04371c62a4a3fdfa401275",
+      "saved": "dacdee18b51736902f967ac703513b6cdc1828c28e5e12dbd01fc08b6208736f",
+      "at": "Slide 2 transition speed · saved by Office",
+      "operation": "titles change, and each slide keeps its transition, the speed and the time after which it goes on, and PowerPoint names the transition and the time itself. How it plays is not compared",
+      "expected": "slow",
+      "actual": "slow"
+    },
+    {
+      "fixture": "transitions",
+      "input": "177988c4050da23707c1b7a19ace614217af20882e04371c62a4a3fdfa401275",
+      "saved": "dacdee18b51736902f967ac703513b6cdc1828c28e5e12dbd01fc08b6208736f",
+      "at": "Slide 3 transition · saved by Office",
+      "operation": "titles change, and each slide keeps its transition, the speed and the time after which it goes on, and PowerPoint names the transition and the time itself. How it plays is not compared",
+      "expected": "morph",
+      "actual": "morph"
+    },
+    {
+      "fixture": "transitions",
+      "input": "177988c4050da23707c1b7a19ace614217af20882e04371c62a4a3fdfa401275",
+      "saved": "dacdee18b51736902f967ac703513b6cdc1828c28e5e12dbd01fc08b6208736f",
+      "at": "Slide 3 transition speed · saved by Office",
+      "operation": "titles change, and each slide keeps its transition, the speed and the time after which it goes on, and PowerPoint names the transition and the time itself. How it plays is not compared",
+      "expected": "slow",
+      "actual": "slow"
+    },
+    {
+      "fixture": "transitions",
+      "input": "177988c4050da23707c1b7a19ace614217af20882e04371c62a4a3fdfa401275",
+      "saved": "dacdee18b51736902f967ac703513b6cdc1828c28e5e12dbd01fc08b6208736f",
+      "at": "Slide 3 goes on after · saved by Office",
+      "operation": "titles change, and each slide keeps its transition, the speed and the time after which it goes on, and PowerPoint names the transition and the time itself. How it plays is not compared",
+      "expected": 4500,
+      "actual": 4500
+    },
+    {
+      "fixture": "transitions",
+      "input": "177988c4050da23707c1b7a19ace614217af20882e04371c62a4a3fdfa401275",
+      "saved": "dacdee18b51736902f967ac703513b6cdc1828c28e5e12dbd01fc08b6208736f",
+      "at": "Slide 4 transition · saved by Office",
+      "operation": "titles change, and each slide keeps its transition, the speed and the time after which it goes on, and PowerPoint names the transition and the time itself. How it plays is not compared",
+      "expected": "none",
+      "actual": "none"
+    },
+    {
+      "fixture": "transitions",
+      "input": "177988c4050da23707c1b7a19ace614217af20882e04371c62a4a3fdfa401275",
+      "saved": "dacdee18b51736902f967ac703513b6cdc1828c28e5e12dbd01fc08b6208736f",
+      "at": "Slide 1/Title 1 words · reopened by us",
+      "operation": "titles change, and each slide keeps its transition, the speed and the time after which it goes on, and PowerPoint names the transition and the time itself. How it plays is not compared",
+      "expected": "Opening",
+      "actual": "Opening"
+    },
+    {
+      "fixture": "transitions",
+      "input": "177988c4050da23707c1b7a19ace614217af20882e04371c62a4a3fdfa401275",
+      "saved": "dacdee18b51736902f967ac703513b6cdc1828c28e5e12dbd01fc08b6208736f",
+      "at": "Slide 1 transition · reopened by us",
+      "operation": "titles change, and each slide keeps its transition, the speed and the time after which it goes on, and PowerPoint names the transition and the time itself. How it plays is not compared",
+      "expected": "fade",
+      "actual": "fade"
+    },
+    {
+      "fixture": "transitions",
+      "input": "177988c4050da23707c1b7a19ace614217af20882e04371c62a4a3fdfa401275",
+      "saved": "dacdee18b51736902f967ac703513b6cdc1828c28e5e12dbd01fc08b6208736f",
+      "at": "Slide 1 transition speed · reopened by us",
+      "operation": "titles change, and each slide keeps its transition, the speed and the time after which it goes on, and PowerPoint names the transition and the time itself. How it plays is not compared",
+      "expected": "med",
+      "actual": "med"
+    },
+    {
+      "fixture": "transitions",
+      "input": "177988c4050da23707c1b7a19ace614217af20882e04371c62a4a3fdfa401275",
+      "saved": "dacdee18b51736902f967ac703513b6cdc1828c28e5e12dbd01fc08b6208736f",
+      "at": "Slide 1 goes on after · reopened by us",
+      "operation": "titles change, and each slide keeps its transition, the speed and the time after which it goes on, and PowerPoint names the transition and the time itself. How it plays is not compared",
+      "expected": 3000,
+      "actual": 3000
+    },
+    {
+      "fixture": "transitions",
+      "input": "177988c4050da23707c1b7a19ace614217af20882e04371c62a4a3fdfa401275",
+      "saved": "dacdee18b51736902f967ac703513b6cdc1828c28e5e12dbd01fc08b6208736f",
+      "at": "Slide 2/Title 1 words · reopened by us",
+      "operation": "titles change, and each slide keeps its transition, the speed and the time after which it goes on, and PowerPoint names the transition and the time itself. How it plays is not compared",
+      "expected": "Middle",
+      "actual": "Middle"
+    },
+    {
+      "fixture": "transitions",
+      "input": "177988c4050da23707c1b7a19ace614217af20882e04371c62a4a3fdfa401275",
+      "saved": "dacdee18b51736902f967ac703513b6cdc1828c28e5e12dbd01fc08b6208736f",
+      "at": "Slide 2 transition · reopened by us",
+      "operation": "titles change, and each slide keeps its transition, the speed and the time after which it goes on, and PowerPoint names the transition and the time itself. How it plays is not compared",
+      "expected": "push",
+      "actual": "push"
+    },
+    {
+      "fixture": "transitions",
+      "input": "177988c4050da23707c1b7a19ace614217af20882e04371c62a4a3fdfa401275",
+      "saved": "dacdee18b51736902f967ac703513b6cdc1828c28e5e12dbd01fc08b6208736f",
+      "at": "Slide 2 transition speed · reopened by us",
+      "operation": "titles change, and each slide keeps its transition, the speed and the time after which it goes on, and PowerPoint names the transition and the time itself. How it plays is not compared",
+      "expected": "slow",
+      "actual": "slow"
+    },
+    {
+      "fixture": "transitions",
+      "input": "177988c4050da23707c1b7a19ace614217af20882e04371c62a4a3fdfa401275",
+      "saved": "dacdee18b51736902f967ac703513b6cdc1828c28e5e12dbd01fc08b6208736f",
+      "at": "Slide 3 transition · reopened by us",
+      "operation": "titles change, and each slide keeps its transition, the speed and the time after which it goes on, and PowerPoint names the transition and the time itself. How it plays is not compared",
+      "expected": "morph",
+      "actual": "morph"
+    },
+    {
+      "fixture": "transitions",
+      "input": "177988c4050da23707c1b7a19ace614217af20882e04371c62a4a3fdfa401275",
+      "saved": "dacdee18b51736902f967ac703513b6cdc1828c28e5e12dbd01fc08b6208736f",
+      "at": "Slide 3 transition speed · reopened by us",
+      "operation": "titles change, and each slide keeps its transition, the speed and the time after which it goes on, and PowerPoint names the transition and the time itself. How it plays is not compared",
+      "expected": "slow",
+      "actual": "slow"
+    },
+    {
+      "fixture": "transitions",
+      "input": "177988c4050da23707c1b7a19ace614217af20882e04371c62a4a3fdfa401275",
+      "saved": "dacdee18b51736902f967ac703513b6cdc1828c28e5e12dbd01fc08b6208736f",
+      "at": "Slide 3 goes on after · reopened by us",
+      "operation": "titles change, and each slide keeps its transition, the speed and the time after which it goes on, and PowerPoint names the transition and the time itself. How it plays is not compared",
+      "expected": 4500,
+      "actual": 4500
+    },
+    {
+      "fixture": "transitions",
+      "input": "177988c4050da23707c1b7a19ace614217af20882e04371c62a4a3fdfa401275",
+      "saved": "dacdee18b51736902f967ac703513b6cdc1828c28e5e12dbd01fc08b6208736f",
+      "at": "Slide 4 transition · reopened by us",
+      "operation": "titles change, and each slide keeps its transition, the speed and the time after which it goes on, and PowerPoint names the transition and the time itself. How it plays is not compared",
+      "expected": "none",
+      "actual": "none"
+    },
+    {
+      "fixture": "transitions",
+      "input": "177988c4050da23707c1b7a19ace614217af20882e04371c62a4a3fdfa401275",
+      "saved": "dacdee18b51736902f967ac703513b6cdc1828c28e5e12dbd01fc08b6208736f",
+      "at": "Slide 1 transition · on screen in Office",
+      "operation": "titles change, and each slide keeps its transition, the speed and the time after which it goes on, and PowerPoint names the transition and the time itself. How it plays is not compared",
+      "expected": "entry effect fade",
+      "actual": "entry effect fade"
+    },
+    {
+      "fixture": "transitions",
+      "input": "177988c4050da23707c1b7a19ace614217af20882e04371c62a4a3fdfa401275",
+      "saved": "dacdee18b51736902f967ac703513b6cdc1828c28e5e12dbd01fc08b6208736f",
+      "at": "Slide 1 goes on after · on screen in Office",
+      "operation": "titles change, and each slide keeps its transition, the speed and the time after which it goes on, and PowerPoint names the transition and the time itself. How it plays is not compared",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "transitions",
+      "input": "177988c4050da23707c1b7a19ace614217af20882e04371c62a4a3fdfa401275",
+      "saved": "dacdee18b51736902f967ac703513b6cdc1828c28e5e12dbd01fc08b6208736f",
+      "at": "Slide 2 transition · on screen in Office",
+      "operation": "titles change, and each slide keeps its transition, the speed and the time after which it goes on, and PowerPoint names the transition and the time itself. How it plays is not compared",
+      "expected": "entry effect push left",
+      "actual": "entry effect push left"
+    },
+    {
+      "fixture": "transitions",
+      "input": "177988c4050da23707c1b7a19ace614217af20882e04371c62a4a3fdfa401275",
+      "saved": "dacdee18b51736902f967ac703513b6cdc1828c28e5e12dbd01fc08b6208736f",
+      "at": "Slide 3 transition · on screen in Office",
+      "operation": "titles change, and each slide keeps its transition, the speed and the time after which it goes on, and PowerPoint names the transition and the time itself. How it plays is not compared",
+      "expected": "entry effect morph by object",
+      "actual": "entry effect morph by object"
+    },
+    {
+      "fixture": "transitions",
+      "input": "177988c4050da23707c1b7a19ace614217af20882e04371c62a4a3fdfa401275",
+      "saved": "dacdee18b51736902f967ac703513b6cdc1828c28e5e12dbd01fc08b6208736f",
+      "at": "Slide 3 goes on after · on screen in Office",
+      "operation": "titles change, and each slide keeps its transition, the speed and the time after which it goes on, and PowerPoint names the transition and the time itself. How it plays is not compared",
+      "expected": 4.5,
+      "actual": 4.5
+    },
+    {
+      "fixture": "transitions",
+      "input": "177988c4050da23707c1b7a19ace614217af20882e04371c62a4a3fdfa401275",
+      "saved": "dacdee18b51736902f967ac703513b6cdc1828c28e5e12dbd01fc08b6208736f",
+      "at": "Slide 4 transition · on screen in Office",
+      "operation": "titles change, and each slide keeps its transition, the speed and the time after which it goes on, and PowerPoint names the transition and the time itself. How it plays is not compared",
+      "expected": "entry effect none",
+      "actual": "entry effect none"
+    },
+    {
+      "fixture": "transitions",
+      "input": "177988c4050da23707c1b7a19ace614217af20882e04371c62a4a3fdfa401275",
+      "saved": "dacdee18b51736902f967ac703513b6cdc1828c28e5e12dbd01fc08b6208736f",
+      "at": "Slide 4 effects · on screen in Office",
+      "operation": "titles change, and each slide keeps its transition, the speed and the time after which it goes on, and PowerPoint names the transition and the time itself. How it plays is not compared",
+      "expected": 0,
+      "actual": 0
+    }
+  ]
+}

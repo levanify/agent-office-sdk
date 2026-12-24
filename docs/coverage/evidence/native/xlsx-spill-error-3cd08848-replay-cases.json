@@ -1,0 +1,114 @@
+{
+  "id": "XLSX-SPILL-ERROR",
+  "build": "3cd08848a77527dd8530560f0006c279130d1b69",
+  "rows": [
+    {
+      "fixture": "blocked",
+      "input": "e68dcf96a6c2dc385c0d4a4acfebddca81bbf3b55e1d47073b44365af3e03114",
+      "saved": "fddb06f451099c184c017dcd7d523a754196c52e189dbe12fb1f6a8990722828",
+      "at": "A1",
+      "operation": "_xlfn.SEQUENCE(3)",
+      "expected": "#SPILL!",
+      "actual": "#SPILL!"
+    },
+    {
+      "fixture": "blocked",
+      "input": "e68dcf96a6c2dc385c0d4a4acfebddca81bbf3b55e1d47073b44365af3e03114",
+      "saved": "fddb06f451099c184c017dcd7d523a754196c52e189dbe12fb1f6a8990722828",
+      "at": "E1",
+      "operation": "_xlfn.SEQUENCE(2,3)",
+      "expected": "#SPILL!",
+      "actual": "#SPILL!"
+    },
+    {
+      "fixture": "blocked",
+      "input": "e68dcf96a6c2dc385c0d4a4acfebddca81bbf3b55e1d47073b44365af3e03114",
+      "saved": "fddb06f451099c184c017dcd7d523a754196c52e189dbe12fb1f6a8990722828",
+      "at": "G2",
+      "operation": "blocking cell",
+      "expected": 8,
+      "actual": 8
+    },
+    {
+      "fixture": "blocked",
+      "input": "e68dcf96a6c2dc385c0d4a4acfebddca81bbf3b55e1d47073b44365af3e03114",
+      "saved": "fddb06f451099c184c017dcd7d523a754196c52e189dbe12fb1f6a8990722828",
+      "at": "A3",
+      "operation": "blocking cell",
+      "expected": 99,
+      "actual": 99
+    },
+    {
+      "fixture": "blocked",
+      "input": "e68dcf96a6c2dc385c0d4a4acfebddca81bbf3b55e1d47073b44365af3e03114",
+      "saved": "fddb06f451099c184c017dcd7d523a754196c52e189dbe12fb1f6a8990722828",
+      "at": "K1",
+      "operation": "6*7",
+      "expected": 42,
+      "actual": 42
+    },
+    {
+      "fixture": "joins",
+      "input": "987509903fa5934f69e1fd00f589a6ce19a52c1059b01da40a645332d08f9ea7",
+      "saved": "34608464a484f65e04bf3fd87475f94375fa588f72d019ee624c40b1e42ed62b",
+      "at": "A1",
+      "operation": "_xlfn.CONCAT(\"x\",_xlfn._xlws.FILTER({1,2},{FALSE,FALSE}))",
+      "expected": "#CALC!",
+      "actual": "#CALC!"
+    },
+    {
+      "fixture": "joins",
+      "input": "987509903fa5934f69e1fd00f589a6ce19a52c1059b01da40a645332d08f9ea7",
+      "saved": "34608464a484f65e04bf3fd87475f94375fa588f72d019ee624c40b1e42ed62b",
+      "at": "B1",
+      "operation": "_xlfn.TEXTJOIN(\",\",TRUE,A1,\"b\")",
+      "expected": "#CALC!",
+      "actual": "#CALC!"
+    },
+    {
+      "fixture": "joins",
+      "input": "987509903fa5934f69e1fd00f589a6ce19a52c1059b01da40a645332d08f9ea7",
+      "saved": "34608464a484f65e04bf3fd87475f94375fa588f72d019ee624c40b1e42ed62b",
+      "at": "C1",
+      "operation": "ERROR.TYPE(A1)",
+      "expected": 14,
+      "actual": 14
+    },
+    {
+      "fixture": "joins",
+      "input": "987509903fa5934f69e1fd00f589a6ce19a52c1059b01da40a645332d08f9ea7",
+      "saved": "34608464a484f65e04bf3fd87475f94375fa588f72d019ee624c40b1e42ed62b",
+      "at": "D1",
+      "operation": "_xlfn.SEQUENCE(2)",
+      "expected": "#SPILL!",
+      "actual": "#SPILL!"
+    },
+    {
+      "fixture": "joins",
+      "input": "987509903fa5934f69e1fd00f589a6ce19a52c1059b01da40a645332d08f9ea7",
+      "saved": "34608464a484f65e04bf3fd87475f94375fa588f72d019ee624c40b1e42ed62b",
+      "at": "D2",
+      "operation": "blocking cell",
+      "expected": 8,
+      "actual": 8
+    },
+    {
+      "fixture": "joins",
+      "input": "987509903fa5934f69e1fd00f589a6ce19a52c1059b01da40a645332d08f9ea7",
+      "saved": "34608464a484f65e04bf3fd87475f94375fa588f72d019ee624c40b1e42ed62b",
+      "at": "E1",
+      "operation": "6*7",
+      "expected": 42,
+      "actual": 42
+    },
+    {
+      "fixture": "joins",
+      "input": "987509903fa5934f69e1fd00f589a6ce19a52c1059b01da40a645332d08f9ea7",
+      "saved": "34608464a484f65e04bf3fd87475f94375fa588f72d019ee624c40b1e42ed62b",
+      "at": "J1",
+      "operation": "REPT(\"a\",32768)",
+      "expected": "#VALUE!",
+      "actual": "#VALUE!"
+    }
+  ]
+}

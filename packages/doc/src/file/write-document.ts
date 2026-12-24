@@ -1,10 +1,11 @@
-import type { PictureCutter } from '@office/draw'
+import { withoutNote, type PictureCutter } from '@office/draw'
 import {
   bytesOfText,
   canonicalXml,
   child,
   element,
   OfficePackage,
+  readIfWhole,
   readXml,
   textOfBytes,
   withChildren,
@@ -145,7 +146,7 @@ export function writeDocument(
     const tree = numbered.get(path),
       original = doc.original(path)
     if (tree === undefined) {
-      done.set(path, part)
+      done.set(path, withoutChartNote(part))
       continue
     }
     if (copy === 'full' && original !== undefined && sameTree(tree, readXml(canonicalXml(textOfBytes(original))))) {
@@ -164,6 +165,12 @@ export function writeDocument(
     notes: [...(unknownPages ? [pagesNote] : []), ...(endnotes?.mixed === true ? [endnotesNote] : [])],
     unreadable: clean?.unreadable ?? [],
   }
+}
+function withoutChartNote(part: Part): Part {
+  if (part.content.kind !== 'bytes' || !part.type.endsWith('.chartex+xml')) return part
+  const tree = readIfWhole(canonicalXml(textOfBytes(part.content.bytes))),
+    next = tree === undefined ? undefined : withoutNote(tree)
+  return next === undefined || next === tree ? part : { ...part, content: { kind: 'tree', tree: next } }
 }
 function marked(
   tree: Element,

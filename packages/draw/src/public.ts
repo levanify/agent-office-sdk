@@ -165,7 +165,8 @@ export {
 } from './changing/chart-step.ts'
 export { changeMargin, MarginChange, marginTouches } from './changing/margin-changes.ts'
 export { At, linksAt, linksThere, noPlace } from './changing/margin-asks.ts'
-export { chartKinds, type ChartKind } from './charts/new-chart.ts'
+export { chartKinds, type ChartKind } from './charts/chart-kinds.data.ts'
+export { isStock, stockKinds } from './charts/chart-spec.ts'
 export { plainChartKinds } from './charts/change-kind.ts'
 export { changeBetween, isNothing } from './charts/chart-changes.ts'
 export { errorRanges } from './charts/series-analysis.ts'
@@ -173,6 +174,7 @@ export { nameOf, shownSeries } from './charts/find-in-chart.ts'
 export {
   chartFiles,
   openChart,
+  openChartOnSheet,
   overlayId,
   saveChart,
   storedChart,
@@ -181,7 +183,23 @@ export {
   type PartBeside,
 } from './charts/chart-files.ts'
 export type { OpenedChart } from './charts/read-chart.ts'
-export { openNewerChart, openNewerText, savedNumbersOnly } from './charts/newer-charts.ts'
+export {
+  chartChoice,
+  chartGraphic,
+  chartGraphicNames,
+  chartAround,
+  chartPartKind,
+  keptAround,
+  readAround,
+  type AroundChart,
+  insteadOfChart,
+  withoutWorkbookPointer,
+  withWorkbookPointer,
+  workbookPointerOf,
+} from './charts/chart-graphic.ts'
+export { withoutNote } from './charts/block-shell.ts'
+export { besideChart, besideIds, besideName, isStyleRelation, styleChange } from './charts/style-parts.ts'
+export { openNewerText, openToDraw, savedNumbersOnly } from './charts/newer-charts.ts'
 export type { Chart } from './charts/chart.ts'
 export type { Value as ChartValue } from './charts/chart-spec.ts'
 export { ChartColour } from './charts/looks.ts'
@@ -219,7 +237,8 @@ export { chartSays, type ChartSays } from './charts/chart-says.ts'
 export { inShort, linkedWords } from './charts/linked-words.ts'
 export type { House } from './charts/defaults.ts'
 export { holdsDerived, planOf, type DataPlan, type PlacesAt, type Planned, type PlacesOf } from './charts/data-plan.ts'
-export { blockOf as dataBlockOf, marker as dataMarker, type DataBlock, type DataCell } from './charts/data-formulas.ts'
+export { marker as dataMarker, type DataBlock, type DataCell } from './charts/data-cells.ts'
+export { blockOf as dataBlockOf } from './charts/data-formulas.ts'
 export { readBlock, type ReadBlock, type ShownCell } from './charts/read-data-plan.ts'
 export { fromCells as chartFromCells, onCells as chartOnCells } from './charts/chart-on-cells.ts'
 export { foreignFile } from './sdk/foreign-file.ts'

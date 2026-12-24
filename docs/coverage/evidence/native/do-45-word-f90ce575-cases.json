@@ -1,0 +1,213 @@
+{
+  "id": "DO-45",
+  "build": "f90ce575ae012dcd31d5daf18d7ecbaa6c0c311f",
+  "rows": [
+    {
+      "fixture": "endnotes-at-the-end",
+      "input": "deae2df637e2fefc5df1517c024efbbf34b68191e28331e511b538984c3d7b02",
+      "saved": "192c275902d3a42ffb4b8144e570eede53585cb75a06a3eb6aa910d8d85f4d25",
+      "at": "sections · saved by Office",
+      "operation": "a section moves to the front with its endnote, and all endnotes stand at the end of the document in the new order",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "endnotes-at-the-end",
+      "input": "deae2df637e2fefc5df1517c024efbbf34b68191e28331e511b538984c3d7b02",
+      "saved": "192c275902d3a42ffb4b8144e570eede53585cb75a06a3eb6aa910d8d85f4d25",
+      "at": "endnotes · saved by Office",
+      "operation": "a section moves to the front with its endnote, and all endnotes stand at the end of the document in the new order",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "endnotes-at-the-end",
+      "input": "deae2df637e2fefc5df1517c024efbbf34b68191e28331e511b538984c3d7b02",
+      "saved": "192c275902d3a42ffb4b8144e570eede53585cb75a06a3eb6aa910d8d85f4d25",
+      "at": "sections · reopened by us",
+      "operation": "a section moves to the front with its endnote, and all endnotes stand at the end of the document in the new order",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "endnotes-at-the-end",
+      "input": "deae2df637e2fefc5df1517c024efbbf34b68191e28331e511b538984c3d7b02",
+      "saved": "192c275902d3a42ffb4b8144e570eede53585cb75a06a3eb6aa910d8d85f4d25",
+      "at": "endnotes · reopened by us",
+      "operation": "a section moves to the front with its endnote, and all endnotes stand at the end of the document in the new order",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "endnotes-at-the-end",
+      "input": "deae2df637e2fefc5df1517c024efbbf34b68191e28331e511b538984c3d7b02",
+      "saved": "192c275902d3a42ffb4b8144e570eede53585cb75a06a3eb6aa910d8d85f4d25",
+      "at": "pages · in the PDF from Office",
+      "operation": "a section moves to the front with its endnote, and all endnotes stand at the end of the document in the new order",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "endnotes-at-the-end",
+      "input": "deae2df637e2fefc5df1517c024efbbf34b68191e28331e511b538984c3d7b02",
+      "saved": "192c275902d3a42ffb4b8144e570eede53585cb75a06a3eb6aa910d8d85f4d25",
+      "at": "page 1 says Second1 · in the PDF from Office",
+      "operation": "a section moves to the front with its endnote, and all endnotes stand at the end of the document in the new order",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "endnotes-at-the-end",
+      "input": "deae2df637e2fefc5df1517c024efbbf34b68191e28331e511b538984c3d7b02",
+      "saved": "192c275902d3a42ffb4b8144e570eede53585cb75a06a3eb6aa910d8d85f4d25",
+      "at": "page 2 says First2 · in the PDF from Office",
+      "operation": "a section moves to the front with its endnote, and all endnotes stand at the end of the document in the new order",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "endnotes-at-the-end",
+      "input": "deae2df637e2fefc5df1517c024efbbf34b68191e28331e511b538984c3d7b02",
+      "saved": "192c275902d3a42ffb4b8144e570eede53585cb75a06a3eb6aa910d8d85f4d25",
+      "at": "page 3 says Last3 · in the PDF from Office",
+      "operation": "a section moves to the front with its endnote, and all endnotes stand at the end of the document in the new order",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "endnotes-at-the-end",
+      "input": "deae2df637e2fefc5df1517c024efbbf34b68191e28331e511b538984c3d7b02",
+      "saved": "192c275902d3a42ffb4b8144e570eede53585cb75a06a3eb6aa910d8d85f4d25",
+      "at": "page 1 says note · in the PDF from Office",
+      "operation": "a section moves to the front with its endnote, and all endnotes stand at the end of the document in the new order",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "endnotes-at-the-end",
+      "input": "deae2df637e2fefc5df1517c024efbbf34b68191e28331e511b538984c3d7b02",
+      "saved": "192c275902d3a42ffb4b8144e570eede53585cb75a06a3eb6aa910d8d85f4d25",
+      "at": "page 2 says note · in the PDF from Office",
+      "operation": "a section moves to the front with its endnote, and all endnotes stand at the end of the document in the new order",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "fixture": "endnotes-at-the-end",
+      "input": "deae2df637e2fefc5df1517c024efbbf34b68191e28331e511b538984c3d7b02",
+      "saved": "192c275902d3a42ffb4b8144e570eede53585cb75a06a3eb6aa910d8d85f4d25",
+      "at": "page 3 says 1 Beta note 2 Alpha note 3 Omega note · in the PDF from Office",
+      "operation": "a section moves to the front with its endnote, and all endnotes stand at the end of the document in the new order",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "endnotes-of-each-section",
+      "input": "77a28aa2c66f639e1c15cfa294cddd0a5c2e33904afbae183f54b1f6c92f2d25",
+      "saved": "5e4f075fec651ac9ae5f4551e4e9eb640a310b1ef26eeebef33b8d202a441f0f",
+      "at": "sections · saved by Office",
+      "operation": "a section moves to the front, and each endnote stands at the end of its own section",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "endnotes-of-each-section",
+      "input": "77a28aa2c66f639e1c15cfa294cddd0a5c2e33904afbae183f54b1f6c92f2d25",
+      "saved": "5e4f075fec651ac9ae5f4551e4e9eb640a310b1ef26eeebef33b8d202a441f0f",
+      "at": "endnotes · saved by Office",
+      "operation": "a section moves to the front, and each endnote stands at the end of its own section",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "endnotes-of-each-section",
+      "input": "77a28aa2c66f639e1c15cfa294cddd0a5c2e33904afbae183f54b1f6c92f2d25",
+      "saved": "5e4f075fec651ac9ae5f4551e4e9eb640a310b1ef26eeebef33b8d202a441f0f",
+      "at": "sections · reopened by us",
+      "operation": "a section moves to the front, and each endnote stands at the end of its own section",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "endnotes-of-each-section",
+      "input": "77a28aa2c66f639e1c15cfa294cddd0a5c2e33904afbae183f54b1f6c92f2d25",
+      "saved": "5e4f075fec651ac9ae5f4551e4e9eb640a310b1ef26eeebef33b8d202a441f0f",
+      "at": "endnotes · reopened by us",
+      "operation": "a section moves to the front, and each endnote stands at the end of its own section",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "endnotes-of-each-section",
+      "input": "77a28aa2c66f639e1c15cfa294cddd0a5c2e33904afbae183f54b1f6c92f2d25",
+      "saved": "5e4f075fec651ac9ae5f4551e4e9eb640a310b1ef26eeebef33b8d202a441f0f",
+      "at": "pages · in the PDF from Office",
+      "operation": "a section moves to the front, and each endnote stands at the end of its own section",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "endnotes-of-each-section",
+      "input": "77a28aa2c66f639e1c15cfa294cddd0a5c2e33904afbae183f54b1f6c92f2d25",
+      "saved": "5e4f075fec651ac9ae5f4551e4e9eb640a310b1ef26eeebef33b8d202a441f0f",
+      "at": "page 1 says Second1 · in the PDF from Office",
+      "operation": "a section moves to the front, and each endnote stands at the end of its own section",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "endnotes-of-each-section",
+      "input": "77a28aa2c66f639e1c15cfa294cddd0a5c2e33904afbae183f54b1f6c92f2d25",
+      "saved": "5e4f075fec651ac9ae5f4551e4e9eb640a310b1ef26eeebef33b8d202a441f0f",
+      "at": "page 2 says First2 · in the PDF from Office",
+      "operation": "a section moves to the front, and each endnote stands at the end of its own section",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "endnotes-of-each-section",
+      "input": "77a28aa2c66f639e1c15cfa294cddd0a5c2e33904afbae183f54b1f6c92f2d25",
+      "saved": "5e4f075fec651ac9ae5f4551e4e9eb640a310b1ef26eeebef33b8d202a441f0f",
+      "at": "page 3 says Last3 · in the PDF from Office",
+      "operation": "a section moves to the front, and each endnote stands at the end of its own section",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "endnotes-of-each-section",
+      "input": "77a28aa2c66f639e1c15cfa294cddd0a5c2e33904afbae183f54b1f6c92f2d25",
+      "saved": "5e4f075fec651ac9ae5f4551e4e9eb640a310b1ef26eeebef33b8d202a441f0f",
+      "at": "page 1 says 1 Beta note · in the PDF from Office",
+      "operation": "a section moves to the front, and each endnote stands at the end of its own section",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "endnotes-of-each-section",
+      "input": "77a28aa2c66f639e1c15cfa294cddd0a5c2e33904afbae183f54b1f6c92f2d25",
+      "saved": "5e4f075fec651ac9ae5f4551e4e9eb640a310b1ef26eeebef33b8d202a441f0f",
+      "at": "page 2 says 2 Alpha note · in the PDF from Office",
+      "operation": "a section moves to the front, and each endnote stands at the end of its own section",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "endnotes-of-each-section",
+      "input": "77a28aa2c66f639e1c15cfa294cddd0a5c2e33904afbae183f54b1f6c92f2d25",
+      "saved": "5e4f075fec651ac9ae5f4551e4e9eb640a310b1ef26eeebef33b8d202a441f0f",
+      "at": "page 3 says 3 Omega note · in the PDF from Office",
+      "operation": "a section moves to the front, and each endnote stands at the end of its own section",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "endnotes-of-each-section",
+      "input": "77a28aa2c66f639e1c15cfa294cddd0a5c2e33904afbae183f54b1f6c92f2d25",
+      "saved": "5e4f075fec651ac9ae5f4551e4e9eb640a310b1ef26eeebef33b8d202a441f0f",
+      "at": "page 3 says Beta note · in the PDF from Office",
+      "operation": "a section moves to the front, and each endnote stands at the end of its own section",
+      "expected": false,
+      "actual": false
+    }
+  ]
+}

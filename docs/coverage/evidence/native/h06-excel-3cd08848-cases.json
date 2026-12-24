@@ -1,0 +1,96 @@
+{
+  "id": "H06",
+  "build": "3cd08848a77527dd8530560f0006c279130d1b69",
+  "rows": [
+    {
+      "fixture": "chart-axes",
+      "input": "e4bee4abecd23a2b4d670200892d856dac9db46c54a028487c3764d51c69d26e",
+      "saved": "6fb32e703f59678783da7420a9f0ed731bbb298df25a734053969f434cee9839",
+      "at": "Sheet1 chart 1 axes · saved by Office",
+      "operation": "a series moves to a second axis and the first axis gets limits, a unit and a format",
+      "expected": 4,
+      "actual": 4
+    },
+    {
+      "fixture": "chart-axes",
+      "input": "e4bee4abecd23a2b4d670200892d856dac9db46c54a028487c3764d51c69d26e",
+      "saved": "6fb32e703f59678783da7420a9f0ed731bbb298df25a734053969f434cee9839",
+      "at": "Sheet1 chart 1 axis 2 least · saved by Office",
+      "operation": "a series moves to a second axis and the first axis gets limits, a unit and a format",
+      "expected": -50,
+      "actual": -50
+    },
+    {
+      "fixture": "chart-axes",
+      "input": "e4bee4abecd23a2b4d670200892d856dac9db46c54a028487c3764d51c69d26e",
+      "saved": "6fb32e703f59678783da7420a9f0ed731bbb298df25a734053969f434cee9839",
+      "at": "Sheet1 chart 1 axis 2 most · saved by Office",
+      "operation": "a series moves to a second axis and the first axis gets limits, a unit and a format",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "fixture": "chart-axes",
+      "input": "e4bee4abecd23a2b4d670200892d856dac9db46c54a028487c3764d51c69d26e",
+      "saved": "6fb32e703f59678783da7420a9f0ed731bbb298df25a734053969f434cee9839",
+      "at": "Sheet1 chart 1 axis 2 format · saved by Office",
+      "operation": "a series moves to a second axis and the first axis gets limits, a unit and a format",
+      "expected": "#,##0",
+      "actual": "#,##0"
+    },
+    {
+      "fixture": "chart-axes",
+      "input": "e4bee4abecd23a2b4d670200892d856dac9db46c54a028487c3764d51c69d26e",
+      "saved": "6fb32e703f59678783da7420a9f0ed731bbb298df25a734053969f434cee9839",
+      "at": "Sheet1 chart 1 axis 2 title · saved by Office",
+      "operation": "a series moves to a second axis and the first axis gets limits, a unit and a format",
+      "expected": "Ships",
+      "actual": "Ships"
+    },
+    {
+      "fixture": "chart-axes",
+      "input": "e4bee4abecd23a2b4d670200892d856dac9db46c54a028487c3764d51c69d26e",
+      "saved": "6fb32e703f59678783da7420a9f0ed731bbb298df25a734053969f434cee9839",
+      "at": "Sheet1 chart 1 axes · reopened by us",
+      "operation": "a series moves to a second axis and the first axis gets limits, a unit and a format",
+      "expected": 4,
+      "actual": 4
+    },
+    {
+      "fixture": "chart-axes",
+      "input": "e4bee4abecd23a2b4d670200892d856dac9db46c54a028487c3764d51c69d26e",
+      "saved": "6fb32e703f59678783da7420a9f0ed731bbb298df25a734053969f434cee9839",
+      "at": "Sheet1 chart 1 axis 2 least · reopened by us",
+      "operation": "a series moves to a second axis and the first axis gets limits, a unit and a format",
+      "expected": -50,
+      "actual": -50
+    },
+    {
+      "fixture": "chart-axes",
+      "input": "e4bee4abecd23a2b4d670200892d856dac9db46c54a028487c3764d51c69d26e",
+      "saved": "6fb32e703f59678783da7420a9f0ed731bbb298df25a734053969f434cee9839",
+      "at": "Sheet1 chart 1 axis 2 most · reopened by us",
+      "operation": "a series moves to a second axis and the first axis gets limits, a unit and a format",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "fixture": "chart-axes",
+      "input": "e4bee4abecd23a2b4d670200892d856dac9db46c54a028487c3764d51c69d26e",
+      "saved": "6fb32e703f59678783da7420a9f0ed731bbb298df25a734053969f434cee9839",
+      "at": "Sheet1 chart 1 axis 2 format · reopened by us",
+      "operation": "a series moves to a second axis and the first axis gets limits, a unit and a format",
+      "expected": "#,##0",
+      "actual": "#,##0"
+    },
+    {
+      "fixture": "chart-axes",
+      "input": "e4bee4abecd23a2b4d670200892d856dac9db46c54a028487c3764d51c69d26e",
+      "saved": "6fb32e703f59678783da7420a9f0ed731bbb298df25a734053969f434cee9839",
+      "at": "Sheet1 chart 1 axis 2 title · reopened by us",
+      "operation": "a series moves to a second axis and the first axis gets limits, a unit and a format",
+      "expected": "Ships",
+      "actual": "Ships"
+    }
+  ]
+}

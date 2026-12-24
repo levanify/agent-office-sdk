@@ -8,7 +8,8 @@ import { corrections, readCorrections } from '../../factory/expanded/corrected.t
 import { lostCoverage, retainedFailures } from '../../factory/expanded/proof.ts'
 import { ourRepository } from './small-repository.ts'
 
-const name = 'corrected-failures.json'
+const name = 'corrected-failures.json',
+  planted = z.looseObject({ failures: z.array(z.unknown()) })
 const decided = async () => {
   const text = await original(ourRepository, name),
     kept = retainedFailures.parse(JSON.parse(await original(ourRepository, 'first-failures.json')))
@@ -16,58 +17,81 @@ const decided = async () => {
     .array()
     .parse(JSON.parse(await readFile(join(ourRepository, 'docs/coverage/claims.json'), 'utf8')))
   const decision = readCorrections(text)
-  return { text, kept, claims, decision, files: new Map([[decision.file, decision.test]]) }
+  return { text, kept, claims, decision, files: new Map(decision.map(({ file, test }) => [file, test] as const)) }
 }
 
-it('M04 replaces exactly the two first failures of facing pages that Word 16.118 corrected, and names them [cap:WORK-G1]', async () => {
+it('M04 replaces exactly the two first failures of facing pages and the one of clustered spacing, and names them [cap:WORK-G1]', async () => {
   const { kept, claims, decision, files } = await decided()
   const { errors, remaining, replaced } = corrections(decision, { kept, claims, files })
   expect(errors).toEqual([])
   expect(replaced.map(({ id, path }) => [id, path])).toEqual([
     ['DO-18', 'docs/coverage/evidence/do-18-red.json'],
     ['DO-18', 'docs/coverage/evidence/do-18-42d606e1-red.json'],
+    ['TC03', 'docs/coverage/evidence/tc03-e592d3dd-red.json'],
   ])
-  expect(kept.filter((one) => !remaining.includes(one)).map(({ path }) => path)).toEqual(
-    replaced.map(({ path }) => path),
+  expect(new Set(kept.filter((one) => !remaining.includes(one)).map(({ path }) => path))).toEqual(
+    new Set(replaced.map(({ path }) => path)),
   )
   expect(lostCoverage([], claims, remaining)).toEqual([])
-  expect(lostCoverage([], claims, kept)).toHaveLength(2)
+  expect(lostCoverage([], claims, kept)).toHaveLength(3)
 })
 
-it('M04 refuses a third corrected failure, one failure alone and any other claim or test [cap:WORK-G1]', async () => {
+it('M04 refuses a third corrected feature, another failure and any other claim or test [cap:WORK-G1]', async () => {
   const { text, kept } = await decided(),
-    list = z.looseObject({ failures: z.tuple([z.unknown(), z.unknown()]) }).parse(JSON.parse(text)),
+    [facing, spacing] = z.tuple([planted, planted]).parse(JSON.parse(text)),
     other = kept.find(({ id }) => id === 'WORK-H4')
   if (other === undefined) throw new Error('No other failure to plant')
-  const [first, second] = list.failures
-  for (const planted of [
-    { ...list, failures: [first, second, first] },
-    { ...list, failures: [first, second, { path: other.path, digest: other.digest }] },
-    { ...list, failures: [first, { path: other.path, digest: other.digest }] },
-    { ...list, failures: [first] },
-    { ...list, failures: [first, first] },
-    { ...list, id: 'WORK-H4' },
-    { ...list, file: 'packages/checks/src/server/packing-a-copy.test.ts' },
-    { ...list, reason: ' ' },
-  ])
-    expect(() => readCorrections(JSON.stringify(planted))).toThrow()
+  const strange = { path: other.path, digest: other.digest },
+    [first, second] = facing.failures,
+    [only] = spacing.failures
+  const refused = [
+    [facing],
+    [spacing],
+    [spacing, facing],
+    [facing, facing],
+    [facing, spacing, spacing],
+    [facing, spacing, { ...spacing, id: 'WORK-H4', failures: [strange] }],
+    ...[
+      { ...facing, failures: [first, second, first] },
+      { ...facing, failures: [first, second, strange] },
+      { ...facing, failures: [first, strange] },
+      { ...facing, failures: [first] },
+      { ...facing, failures: [first, first] },
+      { ...facing, id: 'WORK-H4' },
+      { ...facing, file: 'packages/checks/src/server/packing-a-copy.test.ts' },
+      { ...facing, reason: ' ' },
+    ].map((one) => [one, spacing]),
+    ...[
+      { ...spacing, failures: [] },
+      { ...spacing, failures: [only, strange] },
+      { ...spacing, failures: [strange] },
+      { ...spacing, id: 'TC04' },
+      { ...spacing, file: 'packages/draw/src/charts/stock.test.ts' },
+      { ...spacing, reason: ' ' },
+    ].map((one) => [facing, one]),
+  ]
+  for (const list of refused) expect(() => readCorrections(JSON.stringify(list)), JSON.stringify(list)).toThrow()
 })
 
 it('M04 refuses a correction whose test changed again, whose new failure is gone or whose old failure still counts as proof [cap:WORK-G1]', async () => {
   const { kept, claims, decision, files } = await decided()
   const errorsOf = (seen: Partial<Parameters<typeof corrections>[1]>) =>
     corrections(decision, { kept, claims, files, ...seen }).errors.join('\n')
-  expect(errorsOf({ files: new Map([[decision.file, '0'.repeat(64)]]) })).toContain('changed after its correction')
-  const changed = (receipts: (all: (typeof claims)[number]['receipts']) => (typeof claims)[number]['receipts']) =>
-    claims.map((claim) => (claim.id === 'DO-18' ? { ...claim, receipts: receipts(claim.receipts) } : claim))
-  expect(
-    errorsOf({ claims: changed((all) => all.filter(({ report }) => report.path !== decision.now.path)) }),
-  ).toContain('needs the failure of its corrected test')
-  const old = decision.failures[0]
-  expect(errorsOf({ claims: changed((all) => [...all, { kind: 'red', report: { ...old } }]) })).toContain(
-    'replaced and cannot count as proof',
-  )
-  expect(errorsOf({ kept: kept.filter(({ path }) => path !== old.path) })).toContain(
-    'is not a failure that main recorded',
-  )
+  for (const { id, file, now, failures } of decision) {
+    expect(errorsOf({ files: new Map([...files, [file, '0'.repeat(64)]]) })).toContain(
+      file + ' changed after its correction',
+    )
+    const changed = (receipts: (all: (typeof claims)[number]['receipts']) => (typeof claims)[number]['receipts']) =>
+      claims.map((claim) => (claim.id === id ? { ...claim, receipts: receipts(claim.receipts) } : claim))
+    expect(errorsOf({ claims: changed((all) => all.filter(({ report }) => report.path !== now.path)) })).toContain(
+      id + ' needs the failure of its corrected test',
+    )
+    const [old] = failures
+    expect(errorsOf({ claims: changed((all) => [...all, { kind: 'red', report: { ...old } }]) })).toContain(
+      old.path + ' was replaced and cannot count as proof',
+    )
+    expect(errorsOf({ kept: kept.filter(({ path }) => path !== old.path) })).toContain(
+      old.path + ' is not a failure that main recorded',
+    )
+  }
 })

@@ -1,6 +1,6 @@
 export const locked: ReadonlyMap<string, string> = new Map(
   Object.entries({
-    'exempt-from-proof.json': '77de72d4fc146fc7b2c62cb568bd86221931e715689540c3f06aa12aa847cde2',
+    'exempt-from-proof.json': 'f715f2f533e1d35a0b729103563e01f3972d0073c40ab08446d0ddfc77dd7078',
     'first-release.json': 'a89c98a8fff121a6a51390edaf4d293e26b698004c186cf7194087cef3a9a28c',
     'document-catalog-wording-revisions.json': 'efaa8668d88ec7b22af1705fb48b725886fc0504383a44dab0fa112ef39e54b7',
     'first-release-wording-revisions.json': '6503dcfeb80e492b6803bcbd39eab094c11f737174f899e69617df00341700c8',
@@ -61,6 +61,7 @@ export const locked: ReadonlyMap<string, string> = new Map(
     'numbers-links-action-revisions.json': '99aa42aa6e8321a2a78549a249bfe4a0d12de796f1b8a639cc5a41a5c437f1d8',
     'grids-edit-revisions.json': 'fc3e73b2bedbc64d349b963ba67d09ecde5220593d7aad138f70a5ca625e06cf',
     'grids-action-revisions.json': 'efed20cdac3966a30c72ca63c3bff466f8316425765d65b06aa695639a9119ae',
+    'chart-kinds-edit-revisions.json': '43c46ab30d0067dedfaa9e2dfa4bd5ebaf3f0da276efe039950f58e7c508304c',
     'quartiles-edit-revisions.json': '7f5eb4f9702ebb28263e4337cb3811b3332fbb5bb7e2d78b0a65c837b8d32e6a',
     'model-views-action-revisions.json': 'c1915594d962230f825d2192738cc11d0db66e884156badc02522b37cc46a4fd',
     'sections-action-revisions.json': '1d533e43d49ac1586c4fae9124f8628738f3fdc6b2ef4d5c2a1b4df39a1bed1f',
@@ -108,7 +109,7 @@ export const locked: ReadonlyMap<string, string> = new Map(
     'test-inventory.json': '168485e7bc79fed678a2addaf802696252ea66cbf1f93ab1c624fe5447ca95a8',
     'command-parents.json': 'e18548554a4cccf12fa78bc2601b5248ff640bf4b10b94bc3daa112794bd11c5',
     'native-history.json': '92547cd7f7393e328a6f4b3dfd4b620018ad1184e06eee65fd88e3e0decd7589',
-    'corrected-failures.json': '1f4a22e5881a6ff666d021fef148fa4dbcd3e1ba951507048f3fc7e0d446f913',
+    'corrected-failures.json': 'd099fcfaa455b50c411bce4f93111fd811970d298818eec845eb6b528c7f03aa',
     'first-failures.json': '0cb1d1a158a9344d8a0681b44dbfab24635584def80bbad1a715db658ef8287d',
     'case-history.json': '82c852d3538b61c32a52765fd1bb80b72012fd3c181acea4145ef205d96365f6',
     'source-baseline.json': '88b1965b7d863629133ad922824570a9f42ab3bd68d86550ddda7c9a2638e9fc',

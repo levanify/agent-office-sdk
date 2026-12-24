@@ -19,7 +19,7 @@ import {
 } from '@office/ooxml'
 import { pictureIn, type Cell, type StoredFormula } from '../model/cell.ts'
 import type { ColumnKey, RowKey } from '../model/ids.ts'
-import { chartHeld, chartNow } from '../calculator/chart-cells.ts'
+import { chartHeld, chartNow, withoutHiddenNames } from '../calculator/chart-cells.ts'
 import { loadFormula } from '../calculator/formula-text.ts'
 import { tokensIn, Unreadable } from '../calculator/formula-tokens.ts'
 import { FormatRule, InputRule, Table, type Drawing, type SheetParts } from '../model/sheet-parts.ts'
@@ -36,12 +36,18 @@ const chartParts: ReadonlySet<string> = new Set([
   'c:chart',
   'c:spPr',
   'c:txPr',
+  'cx:chartData',
+  'cx:chart',
+  'cx:spPr',
+  'cx:txPr',
 ])
 const notShown: ReadonlySet<string> = new Set([
   'a:extLst',
   'a:blipFill',
   'c:pivotSource',
   'c:pivotFmts',
+  'cx:externalData',
+  'cx:extLst',
   'a:hlinkClick',
   'a:hlinkHover',
 ])
@@ -89,6 +95,11 @@ export function cleanChart(tree: Element): Element {
         ? element('c:tx', {}, [element('c:v', {}, [textOf(child(child(child(ref, 'c:strCache'), 'c:pt'), 'c:v'))])])
         : e
     }
+    if (e.name.startsWith('cx:') && outsideText(textOf(child(e, 'cx:f'))))
+      return withChildren(
+        e,
+        elementsOf(e).filter((c) => c.name !== 'cx:f'),
+      )
     const next = elementsOf(e).map((c) =>
       (c.name === 'c:numRef' || c.name === 'c:strRef') && outsideText(textOf(child(c, 'c:f'))) ? asTyped(c) : c,
     )
@@ -149,7 +160,9 @@ function cleanDrawing(drawing: Drawing, book: WorkbookReader, pictures: ShownPic
         now === undefined
           ? (drawing.chart ?? (bytes === undefined ? undefined : textOfBytes(bytes)))
           : chartHeld(now.files).chart
-    return text === undefined ? [] : [{ ...rest, ...said, chart: keptOf(cleanChart(readXml(text))) }]
+    return text === undefined
+      ? []
+      : [{ ...rest, ...said, chart: keptOf(cleanChart(readXml(withoutHiddenNames(text, book)))) }]
   }
   if (drawing.kind === 'picture')
     return bytes === undefined

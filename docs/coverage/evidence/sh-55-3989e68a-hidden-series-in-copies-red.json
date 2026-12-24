@@ -1,0 +1,11 @@
+{
+  "id": "SH-55",
+  "kind": "red",
+  "build": "3989e68ad638cc9b1818b6fac2e0cfab9aab3723",
+  "run": "bun run test --workers=1 packages/checks/src/charts/hidden-series-in-copies.test.ts",
+  "fixture": "The charts, decks, documents or workbooks that the case makes, on the commit that held only the tests. The case here is: P11 sends no hidden series of a document to a viewer [cap:SH-55]",
+  "expected": "+   \"Hidden label\",",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n- []\n+ [\n+   \"Hidden label\",\n+   \"7771\",\n+   \"Hidden name\",\n+ ]\n\n- Expected  - 1\n+ Received  + 5",
+  "file": "packages/checks/src/charts/hidden-series-in-copies.test.ts",
+  "title": "P11 sends no hidden series of a document to a %s [cap:SH-55]"
+}

@@ -6,7 +6,8 @@ import {
   drawChart,
   isHiddenObject,
   oldPictureLook,
-  openChart,
+  openToDraw,
+  chartGraphicNames,
   type Frame,
   type Instruction,
 } from '@office/draw'
@@ -14,7 +15,7 @@ import { child, elementsOf, everyElement, textOf, type Element } from '@office/o
 import { turnedBy } from '../model/drawing-place.ts'
 import { standing } from '../model/picture-drawing.ts'
 import { isUnseenMath } from '../model/what-is-drawn.ts'
-import { emuPerPoint, firstElement, lengthOf, wholeOf } from '../model/tree.ts'
+import { chartIn, emuPerPoint, firstElement, lengthOf, wholeOf } from '../model/tree.ts'
 import { fontsOf, type LayoutWork } from './layout-work.ts'
 import { limitsOfFloat } from './float-place.ts'
 import { emptyFrame, pictureIn, themeOf } from './picture.ts'
@@ -107,7 +108,7 @@ function spilling(drawing: Element, object: InlineObject): InlineObject {
 }
 function nameOf(drawing: Element): DrawingName | undefined {
   const number = firstElement(drawing, 'wp:docPr')?.attributes['id']
-  return number === undefined ? undefined : { number, chart: firstElement(drawing, 'c:chart') !== undefined }
+  return number === undefined ? undefined : { number, chart: chartIn(drawing) !== undefined }
 }
 export function drawn(frame: Element | undefined, work: LayoutWork): InlineObject {
   const extent = child(frame, 'wp:extent'),
@@ -121,7 +122,7 @@ export function drawn(frame: Element | undefined, work: LayoutWork): InlineObjec
     if (painted) return painted
   }
   if (inside?.name === 'pic:pic') return picture(inside, width, height, work)
-  if (inside?.name === 'c:chart') return chart(inside, width, height, work)
+  if (inside !== undefined && chartGraphicNames.has(inside.name)) return chart(inside, width, height, work)
   if (inside?.name === 'wps:wsp' || inside?.name === 'wpg:wgp' || inside?.name === 'wpc:wpc') {
     const notes: string[] = [],
       instructions = drawShape(inside, { x: 0, y: 0, width, height }, work, (text) => {
@@ -157,7 +158,8 @@ function picture(inside: Element, width: number, height: number, work: LayoutWor
 function chart(inside: Element, width: number, height: number, work: LayoutWork): InlineObject {
   const relation = work.doc.relation(work.path, inside.attributes['r:id']),
     xml = relation === undefined ? undefined : work.doc.chart(relation.target),
-    opened = xml?.name !== 'c:chartSpace' ? undefined : openChart({ xml })
+    found = xml === undefined ? undefined : openToDraw(xml),
+    opened = found?.opened
   if (opened === undefined || opened.kind === 'kept')
     return standIn(
       'Chart',
@@ -175,7 +177,7 @@ function chart(inside: Element, width: number, height: number, work: LayoutWork)
   return {
     width,
     height,
-    notExact,
+    notExact: [...notExact, ...(found?.notes ?? [])],
     draw: (x, y) => [{ kind: 'group', matrix: [1, 0, 0, 1, x, y], inside: instructions }],
   }
 }

@@ -1,0 +1,14 @@
+{
+  "id": "RT-09",
+  "kind": "integration",
+  "build": "56c729d7b128158e2e3c9c9882ef7a5be8227a6a",
+  "run": "Bun test run of record-barcode.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/record-barcode.test.ts",
+  "scope": "18 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "54 matched",
+  "actual": "54 matched",
+  "path": "docs/coverage/evidence/rt-09-56c729d7-integration-results.json",
+  "digest": "c3ae5e3a4a87c7dcae4db49f0075acc1f75363fd12ca2c475c64271b9e631fe6"
+}

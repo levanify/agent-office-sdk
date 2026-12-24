@@ -5,7 +5,7 @@ import { flowing, paragraphsIn, rowsOf } from './flow.ts'
 import { headingsOf } from './headings.ts'
 import { markOf, readBlockId, textOffset, TextMark, type BlockId, type TextOffset } from './ids.ts'
 import { cellNamed, columnLetters, seatOfCell } from './table-grid.ts'
-import { idOf } from './tree.ts'
+import { chartIn, idOf } from './tree.ts'
 import { isSeparator } from './what-is-drawn.ts'
 
 export interface TextPart {
@@ -68,7 +68,7 @@ export function picturesIn(doc: DocReader, p: Element, block: BlockId): readonly
       number = all.find((e) => e.name === 'wp:docPr')?.attributes['id']
     return drawing === undefined || number === undefined
       ? []
-      : [{ block, drawing, number, chart: all.some((e) => e.name === 'c:chart') }]
+      : [{ block, drawing, number, chart: chartIn(drawing) !== undefined }]
   })
 }
 

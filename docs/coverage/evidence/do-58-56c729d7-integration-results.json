@@ -1,0 +1,771 @@
+{
+ "id": "DO-58",
+ "build": "56c729d7b128158e2e3c9c9882ef7a5be8227a6a",
+ "run": "Bun test run of range-discussion-clients.test.ts",
+ "fixture": "The files that these cases create: packages/checks/src/server/range-discussion-clients.test.ts",
+ "kind": "integration",
+ "rows": [
+  {
+   "file": "packages/checks/src/server/range-discussion-clients.test.ts",
+   "title": "M01 P05 carries a discussion through paragraph splits and joins, resolution and reopening with the installed SDK [cap:DO-58]",
+   "surface": "sdk",
+   "operation": "discover addComment",
+   "expected": [
+    "document.addComment",
+    "commenter",
+    "allowed"
+   ],
+   "actual": [
+    "document.addComment",
+    "commenter",
+    "allowed"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/range-discussion-clients.test.ts",
+   "title": "M01 P05 carries a discussion through paragraph splits and joins, resolution and reopening over HTTP and MCP [cap:DO-58]",
+   "surface": "http",
+   "operation": "discover addComment",
+   "expected": [
+    "document.addComment",
+    "commenter",
+    "allowed"
+   ],
+   "actual": [
+    "document.addComment",
+    "commenter",
+    "allowed"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/range-discussion-clients.test.ts",
+   "title": "M01 P05 carries a discussion through paragraph splits and joins, resolution and reopening over HTTP and MCP [cap:DO-58]",
+   "surface": "mcp",
+   "operation": "discover addComment",
+   "expected": [
+    "document.addComment",
+    "commenter",
+    "allowed"
+   ],
+   "actual": [
+    "document.addComment",
+    "commenter",
+    "allowed"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/range-discussion-clients.test.ts",
+   "title": "M01 P05 carries a discussion through paragraph splits and joins, resolution and reopening with the installed SDK [cap:DO-58]",
+   "surface": "sdk",
+   "operation": "discover replyToComment",
+   "expected": [
+    "document.replyToComment",
+    "commenter",
+    "allowed"
+   ],
+   "actual": [
+    "document.replyToComment",
+    "commenter",
+    "allowed"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/range-discussion-clients.test.ts",
+   "title": "M01 P05 carries a discussion through paragraph splits and joins, resolution and reopening over HTTP and MCP [cap:DO-58]",
+   "surface": "http",
+   "operation": "discover replyToComment",
+   "expected": [
+    "document.replyToComment",
+    "commenter",
+    "allowed"
+   ],
+   "actual": [
+    "document.replyToComment",
+    "commenter",
+    "allowed"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/range-discussion-clients.test.ts",
+   "title": "M01 P05 carries a discussion through paragraph splits and joins, resolution and reopening over HTTP and MCP [cap:DO-58]",
+   "surface": "mcp",
+   "operation": "discover replyToComment",
+   "expected": [
+    "document.replyToComment",
+    "commenter",
+    "allowed"
+   ],
+   "actual": [
+    "document.replyToComment",
+    "commenter",
+    "allowed"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/range-discussion-clients.test.ts",
+   "title": "M01 P05 carries a discussion through paragraph splits and joins, resolution and reopening with the installed SDK [cap:DO-58]",
+   "surface": "sdk",
+   "operation": "discover resolveComment",
+   "expected": [
+    "document.resolveComment",
+    "commenter",
+    "allowed"
+   ],
+   "actual": [
+    "document.resolveComment",
+    "commenter",
+    "allowed"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/range-discussion-clients.test.ts",
+   "title": "M01 P05 carries a discussion through paragraph splits and joins, resolution and reopening over HTTP and MCP [cap:DO-58]",
+   "surface": "http",
+   "operation": "discover resolveComment",
+   "expected": [
+    "document.resolveComment",
+    "commenter",
+    "allowed"
+   ],
+   "actual": [
+    "document.resolveComment",
+    "commenter",
+    "allowed"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/range-discussion-clients.test.ts",
+   "title": "M01 P05 carries a discussion through paragraph splits and joins, resolution and reopening over HTTP and MCP [cap:DO-58]",
+   "surface": "mcp",
+   "operation": "discover resolveComment",
+   "expected": [
+    "document.resolveComment",
+    "commenter",
+    "allowed"
+   ],
+   "actual": [
+    "document.resolveComment",
+    "commenter",
+    "allowed"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/range-discussion-clients.test.ts",
+   "title": "M01 P05 carries a discussion through paragraph splits and joins, resolution and reopening with the installed SDK [cap:DO-58]",
+   "surface": "sdk",
+   "operation": "viewer inspection",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/range-discussion-clients.test.ts",
+   "title": "M01 P05 carries a discussion through paragraph splits and joins, resolution and reopening over HTTP and MCP [cap:DO-58]",
+   "surface": "http",
+   "operation": "viewer inspection",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/range-discussion-clients.test.ts",
+   "title": "M01 P05 carries a discussion through paragraph splits and joins, resolution and reopening over HTTP and MCP [cap:DO-58]",
+   "surface": "mcp",
+   "operation": "viewer inspection",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/range-discussion-clients.test.ts",
+   "title": "M01 P05 carries a discussion through paragraph splits and joins, resolution and reopening with the installed SDK [cap:DO-58]",
+   "surface": "sdk",
+   "operation": "viewer creation",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/range-discussion-clients.test.ts",
+   "title": "M01 P05 carries a discussion through paragraph splits and joins, resolution and reopening over HTTP and MCP [cap:DO-58]",
+   "surface": "http",
+   "operation": "viewer creation",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/range-discussion-clients.test.ts",
+   "title": "M01 P05 carries a discussion through paragraph splits and joins, resolution and reopening over HTTP and MCP [cap:DO-58]",
+   "surface": "mcp",
+   "operation": "viewer creation",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/range-discussion-clients.test.ts",
+   "title": "M01 P05 carries a discussion through paragraph splits and joins, resolution and reopening with the installed SDK [cap:DO-58]",
+   "surface": "sdk",
+   "operation": "foreign inspection",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/range-discussion-clients.test.ts",
+   "title": "M01 P05 carries a discussion through paragraph splits and joins, resolution and reopening over HTTP and MCP [cap:DO-58]",
+   "surface": "http",
+   "operation": "foreign inspection",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/range-discussion-clients.test.ts",
+   "title": "M01 P05 carries a discussion through paragraph splits and joins, resolution and reopening over HTTP and MCP [cap:DO-58]",
+   "surface": "mcp",
+   "operation": "foreign inspection",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/range-discussion-clients.test.ts",
+   "title": "M01 P05 carries a discussion through paragraph splits and joins, resolution and reopening with the installed SDK [cap:DO-58]",
+   "surface": "sdk",
+   "operation": "comment on cited words",
+   "expected": [
+    "casey",
+    "paragraph 1 \"48.2\"",
+    "Tax?",
+    true
+   ],
+   "actual": [
+    "casey",
+    "paragraph 1 \"48.2\"",
+    "Tax?",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/range-discussion-clients.test.ts",
+   "title": "M01 P05 carries a discussion through paragraph splits and joins, resolution and reopening over HTTP and MCP [cap:DO-58]",
+   "surface": "http",
+   "operation": "comment on cited words",
+   "expected": [
+    "casey",
+    "paragraph 1 \"48.2\"",
+    "Tax?",
+    true
+   ],
+   "actual": [
+    "casey",
+    "paragraph 1 \"48.2\"",
+    "Tax?",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/range-discussion-clients.test.ts",
+   "title": "M01 P05 carries a discussion through paragraph splits and joins, resolution and reopening over HTTP and MCP [cap:DO-58]",
+   "surface": "mcp",
+   "operation": "comment on cited words",
+   "expected": [
+    "casey",
+    "paragraph 1 \"48.2\"",
+    "Tax?",
+    true
+   ],
+   "actual": [
+    "casey",
+    "paragraph 1 \"48.2\"",
+    "Tax?",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/range-discussion-clients.test.ts",
+   "title": "M01 P05 carries a discussion through paragraph splits and joins, resolution and reopening with the installed SDK [cap:DO-58]",
+   "surface": "sdk",
+   "operation": "invalid filter",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/range-discussion-clients.test.ts",
+   "title": "M01 P05 carries a discussion through paragraph splits and joins, resolution and reopening over HTTP and MCP [cap:DO-58]",
+   "surface": "http",
+   "operation": "invalid filter",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/range-discussion-clients.test.ts",
+   "title": "M01 P05 carries a discussion through paragraph splits and joins, resolution and reopening over HTTP and MCP [cap:DO-58]",
+   "surface": "mcp",
+   "operation": "invalid filter",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/range-discussion-clients.test.ts",
+   "title": "M01 P05 carries a discussion through paragraph splits and joins, resolution and reopening with the installed SDK [cap:DO-58]",
+   "surface": "sdk",
+   "operation": "concurrent exact revision",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/range-discussion-clients.test.ts",
+   "title": "M01 P05 carries a discussion through paragraph splits and joins, resolution and reopening over HTTP and MCP [cap:DO-58]",
+   "surface": "http",
+   "operation": "concurrent exact revision",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/range-discussion-clients.test.ts",
+   "title": "M01 P05 carries a discussion through paragraph splits and joins, resolution and reopening over HTTP and MCP [cap:DO-58]",
+   "surface": "mcp",
+   "operation": "concurrent exact revision",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/range-discussion-clients.test.ts",
+   "title": "M01 P05 carries a discussion through paragraph splits and joins, resolution and reopening with the installed SDK [cap:DO-58]",
+   "surface": "sdk",
+   "operation": "vacated paragraph",
+   "expected": 0,
+   "actual": 0
+  },
+  {
+   "file": "packages/checks/src/server/range-discussion-clients.test.ts",
+   "title": "M01 P05 carries a discussion through paragraph splits and joins, resolution and reopening over HTTP and MCP [cap:DO-58]",
+   "surface": "http",
+   "operation": "vacated paragraph",
+   "expected": 0,
+   "actual": 0
+  },
+  {
+   "file": "packages/checks/src/server/range-discussion-clients.test.ts",
+   "title": "M01 P05 carries a discussion through paragraph splits and joins, resolution and reopening over HTTP and MCP [cap:DO-58]",
+   "surface": "mcp",
+   "operation": "vacated paragraph",
+   "expected": 0,
+   "actual": 0
+  },
+  {
+   "file": "packages/checks/src/server/range-discussion-clients.test.ts",
+   "title": "M01 P05 carries a discussion through paragraph splits and joins, resolution and reopening with the installed SDK [cap:DO-58]",
+   "surface": "sdk",
+   "operation": "same thread after split",
+   "expected": [
+    true,
+    "paragraph 2 \"48.2\""
+   ],
+   "actual": [
+    true,
+    "paragraph 2 \"48.2\""
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/range-discussion-clients.test.ts",
+   "title": "M01 P05 carries a discussion through paragraph splits and joins, resolution and reopening over HTTP and MCP [cap:DO-58]",
+   "surface": "http",
+   "operation": "same thread after split",
+   "expected": [
+    true,
+    "paragraph 2 \"48.2\""
+   ],
+   "actual": [
+    true,
+    "paragraph 2 \"48.2\""
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/range-discussion-clients.test.ts",
+   "title": "M01 P05 carries a discussion through paragraph splits and joins, resolution and reopening over HTTP and MCP [cap:DO-58]",
+   "surface": "mcp",
+   "operation": "same thread after split",
+   "expected": [
+    true,
+    "paragraph 2 \"48.2\""
+   ],
+   "actual": [
+    true,
+    "paragraph 2 \"48.2\""
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/range-discussion-clients.test.ts",
+   "title": "M01 P05 carries a discussion through paragraph splits and joins, resolution and reopening with the installed SDK [cap:DO-58]",
+   "surface": "sdk",
+   "operation": "retry reply",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/range-discussion-clients.test.ts",
+   "title": "M01 P05 carries a discussion through paragraph splits and joins, resolution and reopening over HTTP and MCP [cap:DO-58]",
+   "surface": "http",
+   "operation": "retry reply",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/range-discussion-clients.test.ts",
+   "title": "M01 P05 carries a discussion through paragraph splits and joins, resolution and reopening over HTTP and MCP [cap:DO-58]",
+   "surface": "mcp",
+   "operation": "retry reply",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/range-discussion-clients.test.ts",
+   "title": "M01 P05 carries a discussion through paragraph splits and joins, resolution and reopening with the installed SDK [cap:DO-58]",
+   "surface": "sdk",
+   "operation": "rejoined citation",
+   "expected": [
+    "paragraph 1 \"48.2\"",
+    "paragraph 1 \"48.2\""
+   ],
+   "actual": [
+    "paragraph 1 \"48.2\"",
+    "paragraph 1 \"48.2\""
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/range-discussion-clients.test.ts",
+   "title": "M01 P05 carries a discussion through paragraph splits and joins, resolution and reopening over HTTP and MCP [cap:DO-58]",
+   "surface": "http",
+   "operation": "rejoined citation",
+   "expected": [
+    "paragraph 1 \"48.2\"",
+    "paragraph 1 \"48.2\""
+   ],
+   "actual": [
+    "paragraph 1 \"48.2\"",
+    "paragraph 1 \"48.2\""
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/range-discussion-clients.test.ts",
+   "title": "M01 P05 carries a discussion through paragraph splits and joins, resolution and reopening over HTTP and MCP [cap:DO-58]",
+   "surface": "mcp",
+   "operation": "rejoined citation",
+   "expected": [
+    "paragraph 1 \"48.2\"",
+    "paragraph 1 \"48.2\""
+   ],
+   "actual": [
+    "paragraph 1 \"48.2\"",
+    "paragraph 1 \"48.2\""
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/range-discussion-clients.test.ts",
+   "title": "M01 P05 carries a discussion through paragraph splits and joins, resolution and reopening with the installed SDK [cap:DO-58]",
+   "surface": "sdk",
+   "operation": "single reply",
+   "expected": [
+    true,
+    true,
+    true,
+    "Confirmed",
+    2
+   ],
+   "actual": [
+    true,
+    true,
+    true,
+    "Confirmed",
+    2
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/range-discussion-clients.test.ts",
+   "title": "M01 P05 carries a discussion through paragraph splits and joins, resolution and reopening over HTTP and MCP [cap:DO-58]",
+   "surface": "http",
+   "operation": "single reply",
+   "expected": [
+    true,
+    true,
+    true,
+    "Confirmed",
+    2
+   ],
+   "actual": [
+    true,
+    true,
+    true,
+    "Confirmed",
+    2
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/range-discussion-clients.test.ts",
+   "title": "M01 P05 carries a discussion through paragraph splits and joins, resolution and reopening over HTTP and MCP [cap:DO-58]",
+   "surface": "mcp",
+   "operation": "single reply",
+   "expected": [
+    true,
+    true,
+    true,
+    "Confirmed",
+    2
+   ],
+   "actual": [
+    true,
+    true,
+    true,
+    "Confirmed",
+    2
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/range-discussion-clients.test.ts",
+   "title": "M01 P05 carries a discussion through paragraph splits and joins, resolution and reopening with the installed SDK [cap:DO-58]",
+   "surface": "sdk",
+   "operation": "viewer resolution",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/range-discussion-clients.test.ts",
+   "title": "M01 P05 carries a discussion through paragraph splits and joins, resolution and reopening over HTTP and MCP [cap:DO-58]",
+   "surface": "http",
+   "operation": "viewer resolution",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/range-discussion-clients.test.ts",
+   "title": "M01 P05 carries a discussion through paragraph splits and joins, resolution and reopening over HTTP and MCP [cap:DO-58]",
+   "surface": "mcp",
+   "operation": "viewer resolution",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/range-discussion-clients.test.ts",
+   "title": "M01 P05 carries a discussion through paragraph splits and joins, resolution and reopening with the installed SDK [cap:DO-58]",
+   "surface": "sdk",
+   "operation": "resolve",
+   "expected": [
+    false,
+    false
+   ],
+   "actual": [
+    false,
+    false
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/range-discussion-clients.test.ts",
+   "title": "M01 P05 carries a discussion through paragraph splits and joins, resolution and reopening over HTTP and MCP [cap:DO-58]",
+   "surface": "http",
+   "operation": "resolve",
+   "expected": [
+    false,
+    false
+   ],
+   "actual": [
+    false,
+    false
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/range-discussion-clients.test.ts",
+   "title": "M01 P05 carries a discussion through paragraph splits and joins, resolution and reopening over HTTP and MCP [cap:DO-58]",
+   "surface": "mcp",
+   "operation": "resolve",
+   "expected": [
+    false,
+    false
+   ],
+   "actual": [
+    false,
+    false
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/range-discussion-clients.test.ts",
+   "title": "M01 P05 carries a discussion through paragraph splits and joins, resolution and reopening with the installed SDK [cap:DO-58]",
+   "surface": "sdk",
+   "operation": "reply to a closed thread",
+   "expected": "resolved",
+   "actual": "resolved"
+  },
+  {
+   "file": "packages/checks/src/server/range-discussion-clients.test.ts",
+   "title": "M01 P05 carries a discussion through paragraph splits and joins, resolution and reopening over HTTP and MCP [cap:DO-58]",
+   "surface": "http",
+   "operation": "reply to a closed thread",
+   "expected": "resolved",
+   "actual": "resolved"
+  },
+  {
+   "file": "packages/checks/src/server/range-discussion-clients.test.ts",
+   "title": "M01 P05 carries a discussion through paragraph splits and joins, resolution and reopening over HTTP and MCP [cap:DO-58]",
+   "surface": "mcp",
+   "operation": "reply to a closed thread",
+   "expected": "resolved",
+   "actual": "resolved"
+  },
+  {
+   "file": "packages/checks/src/server/range-discussion-clients.test.ts",
+   "title": "M01 P05 carries a discussion through paragraph splits and joins, resolution and reopening with the installed SDK [cap:DO-58]",
+   "surface": "sdk",
+   "operation": "undo resolution",
+   "expected": [
+    true,
+    true
+   ],
+   "actual": [
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/range-discussion-clients.test.ts",
+   "title": "M01 P05 carries a discussion through paragraph splits and joins, resolution and reopening over HTTP and MCP [cap:DO-58]",
+   "surface": "http",
+   "operation": "undo resolution",
+   "expected": [
+    true,
+    true
+   ],
+   "actual": [
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/range-discussion-clients.test.ts",
+   "title": "M01 P05 carries a discussion through paragraph splits and joins, resolution and reopening over HTTP and MCP [cap:DO-58]",
+   "surface": "mcp",
+   "operation": "undo resolution",
+   "expected": [
+    true,
+    true
+   ],
+   "actual": [
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/range-discussion-clients.test.ts",
+   "title": "M01 P05 carries a discussion through paragraph splits and joins, resolution and reopening with the installed SDK [cap:DO-58]",
+   "surface": "sdk",
+   "operation": "redo resolution",
+   "expected": [
+    false,
+    false
+   ],
+   "actual": [
+    false,
+    false
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/range-discussion-clients.test.ts",
+   "title": "M01 P05 carries a discussion through paragraph splits and joins, resolution and reopening over HTTP and MCP [cap:DO-58]",
+   "surface": "http",
+   "operation": "redo resolution",
+   "expected": [
+    false,
+    false
+   ],
+   "actual": [
+    false,
+    false
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/range-discussion-clients.test.ts",
+   "title": "M01 P05 carries a discussion through paragraph splits and joins, resolution and reopening over HTTP and MCP [cap:DO-58]",
+   "surface": "mcp",
+   "operation": "redo resolution",
+   "expected": [
+    false,
+    false
+   ],
+   "actual": [
+    false,
+    false
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/range-discussion-clients.test.ts",
+   "title": "M01 P05 carries a discussion through paragraph splits and joins, resolution and reopening with the installed SDK [cap:DO-58]",
+   "surface": "sdk",
+   "operation": "viewer reopening",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/range-discussion-clients.test.ts",
+   "title": "M01 P05 carries a discussion through paragraph splits and joins, resolution and reopening over HTTP and MCP [cap:DO-58]",
+   "surface": "http",
+   "operation": "viewer reopening",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/range-discussion-clients.test.ts",
+   "title": "M01 P05 carries a discussion through paragraph splits and joins, resolution and reopening over HTTP and MCP [cap:DO-58]",
+   "surface": "mcp",
+   "operation": "viewer reopening",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/range-discussion-clients.test.ts",
+   "title": "M01 P05 carries a discussion through paragraph splits and joins, resolution and reopening with the installed SDK [cap:DO-58]",
+   "surface": "sdk",
+   "operation": "reopen with unchanged identities",
+   "expected": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "actual": [
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/range-discussion-clients.test.ts",
+   "title": "M01 P05 carries a discussion through paragraph splits and joins, resolution and reopening over HTTP and MCP [cap:DO-58]",
+   "surface": "http",
+   "operation": "reopen with unchanged identities",
+   "expected": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "actual": [
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/range-discussion-clients.test.ts",
+   "title": "M01 P05 carries a discussion through paragraph splits and joins, resolution and reopening over HTTP and MCP [cap:DO-58]",
+   "surface": "mcp",
+   "operation": "reopen with unchanged identities",
+   "expected": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "actual": [
+    true,
+    true,
+    true,
+    true
+   ]
+  }
+ ]
+}

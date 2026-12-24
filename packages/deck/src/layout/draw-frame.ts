@@ -1,4 +1,4 @@
-import { drawChart, openChart, openNewerChart, savedNumbersOnly, type ChartTarget, type Instruction } from '@office/draw'
+import { drawChart, openToDraw, type ChartTarget, type Instruction } from '@office/draw'
 import { at, child, element, elementsOf, everyElement, mapElements, type Element } from '@office/ooxml'
 import { toUnits } from '../model/ids.ts'
 import { pictureOfOldObject } from '../model/old-object.ts'
@@ -9,39 +9,118 @@ import { labelledFrame, owned } from './paint-fill.ts'
 import { paintingFor, type PageWork } from './page-work.ts'
 
 export const localBox = ({ width, height }: ShapePosition) => ({ x: 0, y: 0, width, height }) as const
-function standIn(label: string, why: string, position: ShapePosition, of: string, work: PageWork): readonly Instruction[] {
+function standIn(
+  label: string,
+  why: string,
+  position: ShapePosition,
+  of: string,
+  work: PageWork,
+): readonly Instruction[] {
   work.note(why)
   return labelledFrame(label, localBox(position), paintingFor(work, of))
 }
-export function drawChartFrame(shown: Element, position: ShapePosition, of: string, work: PageWork): { readonly instructions: readonly Instruction[]; readonly targets: readonly ChartTarget[] } {
-  const reference = readReference(chartReference(shown)), tree = reference === undefined || reference.external ? undefined : work.deck.tree(reference.target)
-  const newer = tree?.name === 'cx:chartSpace', opened = tree === undefined ? { kind: 'kept' as const, why: 'Its file is not there' } : newer ? openNewerChart(tree) : openChart({ xml: tree })
-  if (opened.kind === 'kept') return { targets: [], instructions: standIn('Chart', `A chart is not drawn, and a frame stands in its place. ${opened.why}`, position, of, work) }
-  const { instructions, notExact, targets } = drawChart(opened.chart, localBox(position), work.cache.fonts, { colours: work.palette.colours, heading: work.fonts.heading, body: work.fonts.body })
-  notExact.forEach(work.note)
-  if (newer) work.note(`A chart is of a newer kind. ${savedNumbersOnly}`)
+export function drawChartFrame(
+  shown: Element,
+  position: ShapePosition,
+  of: string,
+  work: PageWork,
+): { readonly instructions: readonly Instruction[]; readonly targets: readonly ChartTarget[] } {
+  const reference = readReference(chartReference(shown)),
+    tree = reference === undefined || reference.external ? undefined : work.deck.tree(reference.target)
+  const { opened, notes } =
+    tree === undefined
+      ? { opened: { kind: 'kept' as const, why: 'Its file is not there' }, notes: [] }
+      : openToDraw(tree)
+  if (opened.kind === 'kept')
+    return {
+      targets: [],
+      instructions: standIn(
+        'Chart',
+        `A chart is not drawn, and a frame stands in its place. ${opened.why}`,
+        position,
+        of,
+        work,
+      ),
+    }
+  const { instructions, notExact, targets } = drawChart(opened.chart, localBox(position), work.cache.fonts, {
+    colours: work.palette.colours,
+    heading: work.fonts.heading,
+    body: work.fonts.body,
+  })
+  for (const note of [...notExact, ...notes]) work.note(note)
   return { targets, instructions: [{ kind: 'group', matrix: [1, 0, 0, 1, 0, 0], inside: instructions, ...owned(of) }] }
 }
 function diagramPart(shown: Element, { deck, around }: PageWork): Element | undefined {
-  const drawings = (deck.part(around.path)?.relations ?? []).filter((r) => kindOfRelation(r.type) === 'diagramDrawing'), model = readReference(at(shown, 'a:graphic', 'a:graphicData', 'dgm:relIds')?.attributes['r:dm'])
-  const data = model === undefined ? undefined : deck.tree(model.target), wanted = data === undefined ? undefined : everyElement(data).find((e) => e.name === 'dsp:dataModelExt')?.attributes['relId']
+  const drawings = (deck.part(around.path)?.relations ?? []).filter((r) => kindOfRelation(r.type) === 'diagramDrawing'),
+    model = readReference(at(shown, 'a:graphic', 'a:graphicData', 'dgm:relIds')?.attributes['r:dm'])
+  const data = model === undefined ? undefined : deck.tree(model.target),
+    wanted =
+      data === undefined
+        ? undefined
+        : everyElement(data).find((e) => e.name === 'dsp:dataModelExt')?.attributes['relId']
   const found = drawings.find((r) => r.id === wanted) ?? (drawings.length === 1 ? drawings[0] : undefined)
   return found === undefined ? undefined : deck.tree(found.target)
 }
 export function diagramGroup(shown: Element, work: PageWork): Element | undefined {
-  const drawing = diagramPart(shown, work), root = child(drawing, 'dsp:spTree'), frame = child(shown, 'p:xfrm'), from = child(frame, 'a:off'), size = child(frame, 'a:ext')
+  const drawing = diagramPart(shown, work),
+    root = child(drawing, 'dsp:spTree'),
+    frame = child(shown, 'p:xfrm'),
+    from = child(frame, 'a:off'),
+    size = child(frame, 'a:ext')
   if (root === undefined || from === undefined || size === undefined) return undefined
-  const renamed = mapElements(root, (e) => (e.name.startsWith('dsp:') ? { ...e, name: `p:${e.name.slice(4)}` } : e)), transform = element('a:xfrm', {}, [from, size, element('a:chOff', { x: toUnits(0), y: toUnits(0) }), element('a:chExt', { cx: size.attributes['cx'], cy: size.attributes['cy'] })])
-  return element('p:grpSp', {}, [element('p:grpSpPr', {}, [transform]), ...elementsOf(renamed).filter((e) => e.name === 'p:sp' || e.name === 'p:pic' || e.name === 'p:cxnSp' || e.name === 'p:grpSp')])
+  const renamed = mapElements(root, (e) => (e.name.startsWith('dsp:') ? { ...e, name: `p:${e.name.slice(4)}` } : e)),
+    transform = element('a:xfrm', {}, [
+      from,
+      size,
+      element('a:chOff', { x: toUnits(0), y: toUnits(0) }),
+      element('a:chExt', { cx: size.attributes['cx'], cy: size.attributes['cy'] }),
+    ])
+  return element('p:grpSp', {}, [
+    element('p:grpSpPr', {}, [transform]),
+    ...elementsOf(renamed).filter(
+      (e) => e.name === 'p:sp' || e.name === 'p:pic' || e.name === 'p:cxnSp' || e.name === 'p:grpSp',
+    ),
+  ])
 }
-export const objectPicture = (shown: Element): Element | undefined => { const data = at(shown, 'a:graphic', 'a:graphicData'); return data === undefined ? undefined : everyElement(data).find((e) => e.name === 'p:pic') }
-function oldObjectPicture(shown: Element, { width, height }: ShapePosition, of: string, { deck, around }: PageWork): readonly Instruction[] | undefined {
+export const objectPicture = (shown: Element): Element | undefined => {
+  const data = at(shown, 'a:graphic', 'a:graphicData')
+  return data === undefined ? undefined : everyElement(data).find((e) => e.name === 'p:pic')
+}
+function oldObjectPicture(
+  shown: Element,
+  { width, height }: ShapePosition,
+  of: string,
+  { deck, around }: PageWork,
+): readonly Instruction[] | undefined {
   const found = pictureOfOldObject(shown, deck, around.path)
-  return found === undefined ? undefined : [{ kind: 'picture', media: found.media, frame: { x: 0, y: 0, width, height }, ...(found.crop === undefined ? {} : { crop: found.crop }), ...(found.recolour.length === 0 ? {} : { recolour: found.recolour }), ...owned(of) }]
+  return found === undefined
+    ? undefined
+    : [
+        {
+          kind: 'picture',
+          media: found.media,
+          frame: { x: 0, y: 0, width, height },
+          ...(found.crop === undefined ? {} : { crop: found.crop }),
+          ...(found.recolour.length === 0 ? {} : { recolour: found.recolour }),
+          ...owned(of),
+        },
+      ]
 }
-export function unknownFrame(shown: Element, position: ShapePosition, of: string, work: PageWork): readonly Instruction[] {
+export function unknownFrame(
+  shown: Element,
+  position: ShapePosition,
+  of: string,
+  work: PageWork,
+): readonly Instruction[] {
   const old = oldObjectPicture(shown, position, of, work)
   if (old !== undefined) return old
-  const kind = dataKind(shown), label = kind.includes('diagram') ? 'Diagram' : kind.includes('ole') ? 'Embedded object' : 'Object'
-  return standIn(label, `${label === 'Object' ? 'An object of an unknown kind' : label === 'Diagram' ? 'A diagram without its own drawing' : 'An embedded object without a picture'} is not drawn, and a frame stands in its place`, position, of, work)
+  const kind = dataKind(shown),
+    label = kind.includes('diagram') ? 'Diagram' : kind.includes('ole') ? 'Embedded object' : 'Object'
+  return standIn(
+    label,
+    `${label === 'Object' ? 'An object of an unknown kind' : label === 'Diagram' ? 'A diagram without its own drawing' : 'An embedded object without a picture'} is not drawn, and a frame stands in its place`,
+    position,
+    of,
+    work,
+  )
 }

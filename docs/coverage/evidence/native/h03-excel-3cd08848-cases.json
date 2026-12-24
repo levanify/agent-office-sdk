@@ -1,0 +1,60 @@
+{
+  "id": "H03",
+  "build": "3cd08848a77527dd8530560f0006c279130d1b69",
+  "rows": [
+    {
+      "fixture": "chart-data",
+      "input": "67f71f808f05b673e971967973f5ef96ede1d22fbebe7736443ede4d2ac34c78",
+      "saved": "59c616ba9c8ad65a2fd2959f7d4edccf7f8964515deff935b47d8cbeb1853529",
+      "at": "Sheet1 chart 1 series · saved by Office",
+      "operation": "the chart is given one column and two rows less",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "chart-data",
+      "input": "67f71f808f05b673e971967973f5ef96ede1d22fbebe7736443ede4d2ac34c78",
+      "saved": "59c616ba9c8ad65a2fd2959f7d4edccf7f8964515deff935b47d8cbeb1853529",
+      "at": "Sheet1 chart 1 series 1 values from · saved by Office",
+      "operation": "the chart is given one column and two rows less",
+      "expected": "Sheet1!$B$2:$B$3",
+      "actual": "Sheet1!$B$2:$B$3"
+    },
+    {
+      "fixture": "chart-data",
+      "input": "67f71f808f05b673e971967973f5ef96ede1d22fbebe7736443ede4d2ac34c78",
+      "saved": "59c616ba9c8ad65a2fd2959f7d4edccf7f8964515deff935b47d8cbeb1853529",
+      "at": "Sheet1 chart 1 series 1 values · saved by Office",
+      "operation": "the chart is given one column and two rows less",
+      "expected": "0=100; 1=-20",
+      "actual": "0=100; 1=-20"
+    },
+    {
+      "fixture": "chart-data",
+      "input": "67f71f808f05b673e971967973f5ef96ede1d22fbebe7736443ede4d2ac34c78",
+      "saved": "59c616ba9c8ad65a2fd2959f7d4edccf7f8964515deff935b47d8cbeb1853529",
+      "at": "Sheet1 chart 1 series · reopened by us",
+      "operation": "the chart is given one column and two rows less",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "fixture": "chart-data",
+      "input": "67f71f808f05b673e971967973f5ef96ede1d22fbebe7736443ede4d2ac34c78",
+      "saved": "59c616ba9c8ad65a2fd2959f7d4edccf7f8964515deff935b47d8cbeb1853529",
+      "at": "Sheet1 chart 1 series 1 values from · reopened by us",
+      "operation": "the chart is given one column and two rows less",
+      "expected": "Sheet1!$B$2:$B$3",
+      "actual": "Sheet1!$B$2:$B$3"
+    },
+    {
+      "fixture": "chart-data",
+      "input": "67f71f808f05b673e971967973f5ef96ede1d22fbebe7736443ede4d2ac34c78",
+      "saved": "59c616ba9c8ad65a2fd2959f7d4edccf7f8964515deff935b47d8cbeb1853529",
+      "at": "Sheet1 chart 1 series 1 values · reopened by us",
+      "operation": "the chart is given one column and two rows less",
+      "expected": "0=100; 1=-20",
+      "actual": "0=100; 1=-20"
+    }
+  ]
+}

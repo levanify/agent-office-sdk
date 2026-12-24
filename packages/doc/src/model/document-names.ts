@@ -1,6 +1,7 @@
 import {
   AllowedNames,
   chartDecisions,
+  chartStyleDecisions,
   diagramDecisions,
   drawingDecisions,
   newChartDecisions,
@@ -352,9 +353,17 @@ export const documentPrefixes = [
   'c15',
   'c16',
   'c16r3',
+  'cs',
   'cx',
   'dgm',
   'dsp',
 ] as const
 export const allowedInDocuments = (): AllowedNames =>
-  new AllowedNames([documentDecisions, chartDecisions, newChartDecisions, diagramDecisions, drawingDecisions])
+  new AllowedNames([
+    documentDecisions,
+    chartDecisions,
+    chartStyleDecisions,
+    newChartDecisions,
+    diagramDecisions,
+    drawingDecisions,
+  ])

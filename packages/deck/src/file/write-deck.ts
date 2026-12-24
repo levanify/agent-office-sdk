@@ -1,4 +1,4 @@
-import type { PictureCutter } from '@office/draw'
+import { withoutNote, type PictureCutter } from '@office/draw'
 import {
   child,
   element,
@@ -329,7 +329,9 @@ export function writeDeck(deck: DeckReader, choice: WriteChoice = { copy: 'full'
   for (const path of [...parts.keys()].sort()) {
     const part = parts.get(path)
     if (part === undefined || path === contentTypes) continue
-    const { bytes, relations } = writtenPart(part)
+    const { bytes, relations } = writtenPart(
+      part.content.kind === 'tree' ? withTree(part, withoutNote(part.content.tree)) : part,
+    )
     if (path !== rootPart) files.set(path, bytes)
     const before = deck.part(path)?.relationsFile
     if (before !== undefined && saysSame(path, before, relations)) files.set(relationsPath(path), before)

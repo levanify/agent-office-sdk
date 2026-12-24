@@ -37,7 +37,7 @@ export const setNavigation = defineEdit<DeckReader, Deck>()({
     if (
       found.cell !== undefined ||
       found.mark !== undefined ||
-      shape.element.name === 'mc:AlternateContent' ||
+      (shape.element.name === 'mc:AlternateContent' && shape.kind === 'kept') ||
       properties === undefined
     )
       return refuse('invalid', 'Choose a whole shape for a navigation action')

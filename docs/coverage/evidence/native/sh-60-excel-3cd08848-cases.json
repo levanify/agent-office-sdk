@@ -1,0 +1,213 @@
+{
+  "id": "SH-60",
+  "build": "3cd08848a77527dd8530560f0006c279130d1b69",
+  "rows": [
+    {
+      "fixture": "fit-and-error-bars",
+      "input": "fd51bf2ebcdcc28e370a66319c33101e7f90407b7d917db581746a3c4611f5a2",
+      "saved": "808b43ae30f92baf455ef698829019f102435c71df2f6d23b49e0ff52477b41a",
+      "at": "Sheet1 chart 1 axes · saved by Office",
+      "operation": "one line of a chart gets a fitted line on a second axis and paired error bars that read their sizes from cells",
+      "expected": 4,
+      "actual": 4
+    },
+    {
+      "fixture": "fit-and-error-bars",
+      "input": "fd51bf2ebcdcc28e370a66319c33101e7f90407b7d917db581746a3c4611f5a2",
+      "saved": "808b43ae30f92baf455ef698829019f102435c71df2f6d23b49e0ff52477b41a",
+      "at": "Sheet1 chart 1 series 1 name · saved by Office",
+      "operation": "one line of a chart gets a fitted line on a second axis and paired error bars that read their sizes from cells",
+      "expected": "Sales",
+      "actual": "Sales"
+    },
+    {
+      "fixture": "fit-and-error-bars",
+      "input": "fd51bf2ebcdcc28e370a66319c33101e7f90407b7d917db581746a3c4611f5a2",
+      "saved": "808b43ae30f92baf455ef698829019f102435c71df2f6d23b49e0ff52477b41a",
+      "at": "Sheet1 chart 1 series 1 measured on · saved by Office",
+      "operation": "one line of a chart gets a fitted line on a second axis and paired error bars that read their sizes from cells",
+      "expected": "l",
+      "actual": "l"
+    },
+    {
+      "fixture": "fit-and-error-bars",
+      "input": "fd51bf2ebcdcc28e370a66319c33101e7f90407b7d917db581746a3c4611f5a2",
+      "saved": "808b43ae30f92baf455ef698829019f102435c71df2f6d23b49e0ff52477b41a",
+      "at": "Sheet1 chart 1 series 2 name · saved by Office",
+      "operation": "one line of a chart gets a fitted line on a second axis and paired error bars that read their sizes from cells",
+      "expected": "Costs",
+      "actual": "Costs"
+    },
+    {
+      "fixture": "fit-and-error-bars",
+      "input": "fd51bf2ebcdcc28e370a66319c33101e7f90407b7d917db581746a3c4611f5a2",
+      "saved": "808b43ae30f92baf455ef698829019f102435c71df2f6d23b49e0ff52477b41a",
+      "at": "Sheet1 chart 1 series 2 measured on · saved by Office",
+      "operation": "one line of a chart gets a fitted line on a second axis and paired error bars that read their sizes from cells",
+      "expected": "r",
+      "actual": "r"
+    },
+    {
+      "fixture": "fit-and-error-bars",
+      "input": "fd51bf2ebcdcc28e370a66319c33101e7f90407b7d917db581746a3c4611f5a2",
+      "saved": "808b43ae30f92baf455ef698829019f102435c71df2f6d23b49e0ff52477b41a",
+      "at": "Sheet1 chart 1 series 2 trend · saved by Office",
+      "operation": "one line of a chart gets a fitted line on a second axis and paired error bars that read their sizes from cells",
+      "expected": "linear",
+      "actual": "linear"
+    },
+    {
+      "fixture": "fit-and-error-bars",
+      "input": "fd51bf2ebcdcc28e370a66319c33101e7f90407b7d917db581746a3c4611f5a2",
+      "saved": "808b43ae30f92baf455ef698829019f102435c71df2f6d23b49e0ff52477b41a",
+      "at": "Sheet1 chart 1 series 2 error bars · saved by Office",
+      "operation": "one line of a chart gets a fitted line on a second axis and paired error bars that read their sizes from cells",
+      "expected": "both",
+      "actual": "both"
+    },
+    {
+      "fixture": "fit-and-error-bars",
+      "input": "fd51bf2ebcdcc28e370a66319c33101e7f90407b7d917db581746a3c4611f5a2",
+      "saved": "808b43ae30f92baf455ef698829019f102435c71df2f6d23b49e0ff52477b41a",
+      "at": "Sheet1 chart 1 series 2 error plus from · saved by Office",
+      "operation": "one line of a chart gets a fitted line on a second axis and paired error bars that read their sizes from cells",
+      "expected": "Sheet1!$D$2:$D$4",
+      "actual": "Sheet1!$D$2:$D$4"
+    },
+    {
+      "fixture": "fit-and-error-bars",
+      "input": "fd51bf2ebcdcc28e370a66319c33101e7f90407b7d917db581746a3c4611f5a2",
+      "saved": "808b43ae30f92baf455ef698829019f102435c71df2f6d23b49e0ff52477b41a",
+      "at": "Sheet1 chart 1 series 2 error plus · saved by Office",
+      "operation": "one line of a chart gets a fitted line on a second axis and paired error bars that read their sizes from cells",
+      "expected": "0=6; 1=0; 2=11",
+      "actual": "0=6; 1=0; 2=11"
+    },
+    {
+      "fixture": "fit-and-error-bars",
+      "input": "fd51bf2ebcdcc28e370a66319c33101e7f90407b7d917db581746a3c4611f5a2",
+      "saved": "808b43ae30f92baf455ef698829019f102435c71df2f6d23b49e0ff52477b41a",
+      "at": "Sheet1 chart 1 series 2 error minus from · saved by Office",
+      "operation": "one line of a chart gets a fitted line on a second axis and paired error bars that read their sizes from cells",
+      "expected": "Sheet1!$E$2:$E$4",
+      "actual": "Sheet1!$E$2:$E$4"
+    },
+    {
+      "fixture": "fit-and-error-bars",
+      "input": "fd51bf2ebcdcc28e370a66319c33101e7f90407b7d917db581746a3c4611f5a2",
+      "saved": "808b43ae30f92baf455ef698829019f102435c71df2f6d23b49e0ff52477b41a",
+      "at": "Sheet1 chart 1 series 2 error minus · saved by Office",
+      "operation": "one line of a chart gets a fitted line on a second axis and paired error bars that read their sizes from cells",
+      "expected": "0=1; 1=2; 2=5",
+      "actual": "0=1; 1=2; 2=5"
+    },
+    {
+      "fixture": "fit-and-error-bars",
+      "input": "fd51bf2ebcdcc28e370a66319c33101e7f90407b7d917db581746a3c4611f5a2",
+      "saved": "808b43ae30f92baf455ef698829019f102435c71df2f6d23b49e0ff52477b41a",
+      "at": "Sheet1 chart 1 axes · reopened by us",
+      "operation": "one line of a chart gets a fitted line on a second axis and paired error bars that read their sizes from cells",
+      "expected": 4,
+      "actual": 4
+    },
+    {
+      "fixture": "fit-and-error-bars",
+      "input": "fd51bf2ebcdcc28e370a66319c33101e7f90407b7d917db581746a3c4611f5a2",
+      "saved": "808b43ae30f92baf455ef698829019f102435c71df2f6d23b49e0ff52477b41a",
+      "at": "Sheet1 chart 1 series 1 name · reopened by us",
+      "operation": "one line of a chart gets a fitted line on a second axis and paired error bars that read their sizes from cells",
+      "expected": "Sales",
+      "actual": "Sales"
+    },
+    {
+      "fixture": "fit-and-error-bars",
+      "input": "fd51bf2ebcdcc28e370a66319c33101e7f90407b7d917db581746a3c4611f5a2",
+      "saved": "808b43ae30f92baf455ef698829019f102435c71df2f6d23b49e0ff52477b41a",
+      "at": "Sheet1 chart 1 series 1 measured on · reopened by us",
+      "operation": "one line of a chart gets a fitted line on a second axis and paired error bars that read their sizes from cells",
+      "expected": "l",
+      "actual": "l"
+    },
+    {
+      "fixture": "fit-and-error-bars",
+      "input": "fd51bf2ebcdcc28e370a66319c33101e7f90407b7d917db581746a3c4611f5a2",
+      "saved": "808b43ae30f92baf455ef698829019f102435c71df2f6d23b49e0ff52477b41a",
+      "at": "Sheet1 chart 1 series 2 name · reopened by us",
+      "operation": "one line of a chart gets a fitted line on a second axis and paired error bars that read their sizes from cells",
+      "expected": "Costs",
+      "actual": "Costs"
+    },
+    {
+      "fixture": "fit-and-error-bars",
+      "input": "fd51bf2ebcdcc28e370a66319c33101e7f90407b7d917db581746a3c4611f5a2",
+      "saved": "808b43ae30f92baf455ef698829019f102435c71df2f6d23b49e0ff52477b41a",
+      "at": "Sheet1 chart 1 series 2 measured on · reopened by us",
+      "operation": "one line of a chart gets a fitted line on a second axis and paired error bars that read their sizes from cells",
+      "expected": "r",
+      "actual": "r"
+    },
+    {
+      "fixture": "fit-and-error-bars",
+      "input": "fd51bf2ebcdcc28e370a66319c33101e7f90407b7d917db581746a3c4611f5a2",
+      "saved": "808b43ae30f92baf455ef698829019f102435c71df2f6d23b49e0ff52477b41a",
+      "at": "Sheet1 chart 1 series 2 trend · reopened by us",
+      "operation": "one line of a chart gets a fitted line on a second axis and paired error bars that read their sizes from cells",
+      "expected": "linear",
+      "actual": "linear"
+    },
+    {
+      "fixture": "fit-and-error-bars",
+      "input": "fd51bf2ebcdcc28e370a66319c33101e7f90407b7d917db581746a3c4611f5a2",
+      "saved": "808b43ae30f92baf455ef698829019f102435c71df2f6d23b49e0ff52477b41a",
+      "at": "Sheet1 chart 1 series 2 error bars · reopened by us",
+      "operation": "one line of a chart gets a fitted line on a second axis and paired error bars that read their sizes from cells",
+      "expected": "both",
+      "actual": "both"
+    },
+    {
+      "fixture": "fit-and-error-bars",
+      "input": "fd51bf2ebcdcc28e370a66319c33101e7f90407b7d917db581746a3c4611f5a2",
+      "saved": "808b43ae30f92baf455ef698829019f102435c71df2f6d23b49e0ff52477b41a",
+      "at": "Sheet1 chart 1 series 2 error plus from · reopened by us",
+      "operation": "one line of a chart gets a fitted line on a second axis and paired error bars that read their sizes from cells",
+      "expected": "Sheet1!$D$2:$D$4",
+      "actual": "Sheet1!$D$2:$D$4"
+    },
+    {
+      "fixture": "fit-and-error-bars",
+      "input": "fd51bf2ebcdcc28e370a66319c33101e7f90407b7d917db581746a3c4611f5a2",
+      "saved": "808b43ae30f92baf455ef698829019f102435c71df2f6d23b49e0ff52477b41a",
+      "at": "Sheet1 chart 1 series 2 error plus · reopened by us",
+      "operation": "one line of a chart gets a fitted line on a second axis and paired error bars that read their sizes from cells",
+      "expected": "0=6; 1=0; 2=11",
+      "actual": "0=6; 1=0; 2=11"
+    },
+    {
+      "fixture": "fit-and-error-bars",
+      "input": "fd51bf2ebcdcc28e370a66319c33101e7f90407b7d917db581746a3c4611f5a2",
+      "saved": "808b43ae30f92baf455ef698829019f102435c71df2f6d23b49e0ff52477b41a",
+      "at": "Sheet1 chart 1 series 2 error minus from · reopened by us",
+      "operation": "one line of a chart gets a fitted line on a second axis and paired error bars that read their sizes from cells",
+      "expected": "Sheet1!$E$2:$E$4",
+      "actual": "Sheet1!$E$2:$E$4"
+    },
+    {
+      "fixture": "fit-and-error-bars",
+      "input": "fd51bf2ebcdcc28e370a66319c33101e7f90407b7d917db581746a3c4611f5a2",
+      "saved": "808b43ae30f92baf455ef698829019f102435c71df2f6d23b49e0ff52477b41a",
+      "at": "Sheet1 chart 1 series 2 error minus · reopened by us",
+      "operation": "one line of a chart gets a fitted line on a second axis and paired error bars that read their sizes from cells",
+      "expected": "0=1; 1=2; 2=5",
+      "actual": "0=1; 1=2; 2=5"
+    },
+    {
+      "fixture": "fit-and-error-bars",
+      "input": "fd51bf2ebcdcc28e370a66319c33101e7f90407b7d917db581746a3c4611f5a2",
+      "saved": "808b43ae30f92baf455ef698829019f102435c71df2f6d23b49e0ff52477b41a",
+      "at": "page 1 says 250 200 150 · in the PDF from Office",
+      "operation": "one line of a chart gets a fitted line on a second axis and paired error bars that read their sizes from cells",
+      "expected": true,
+      "actual": true
+    }
+  ]
+}

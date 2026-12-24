@@ -1,0 +1,11 @@
+{
+  "id": "DO-67",
+  "kind": "red",
+  "build": "2b0acff9a3b8bbf38d82f9438950ab08b73d4148",
+  "run": "bun run test --workers=1 packages/checks/src/engines/damaged-parts.test.ts",
+  "fixture": "An invented document with a chart that has a colours part and a part of an unknown kind. The test as it is now, on the commit before the repair.",
+  "expected": "+     \"target\": \"word/charts/colors9.xml\",",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n- []\n+ [\n+   {\n+     \"external\": false,\n+     \"id\": \"rId2\",\n+     \"target\": \"word/charts/colors9.xml\",\n+     \"type\": \"http://schemas.microsoft.com/office/2011/relationships/chartColorStyle\",\n+   },\n+ ]\n\n- Expected  - 1\n+ Received  + 8",
+  "file": "packages/checks/src/engines/damaged-parts.test.ts",
+  "title": "F09 makes a clean copy without a link from a chart to a part that it leaves out, and keeps the chart colours [cap:DO-67]"
+}

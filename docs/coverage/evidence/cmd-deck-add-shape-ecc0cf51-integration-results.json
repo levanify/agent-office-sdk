@@ -1,0 +1,4293 @@
+{
+ "id": "CMD-DECK-ADD-SHAPE",
+ "build": "ecc0cf518f74cfa270206a7514c07b15a875147a",
+ "run": "Bun test run of fit-clients.test.ts, warp-clients.test.ts, writing-clients.test.ts",
+ "fixture": "The files that these cases create: packages/checks/src/server/fit-clients.test.ts, packages/checks/src/server/warp-clients.test.ts, packages/checks/src/server/writing-clients.test.ts",
+ "kind": "integration",
+ "rows": [
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 creates and rotates mixed-direction text with the installed client [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "sdk",
+   "operation": "writing-clients: discover addShape",
+   "expected": [
+    "deck.addShape",
+    "editor",
+    "allowed",
+    [
+     "kind",
+     "look",
+     "name",
+     "position",
+     "slide",
+     "text"
+    ]
+   ],
+   "actual": [
+    "deck.addShape",
+    "editor",
+    "allowed",
+    [
+     "kind",
+     "look",
+     "name",
+     "position",
+     "slide",
+     "text"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "http",
+   "operation": "writing-clients: discover addShape",
+   "expected": [
+    "deck.addShape",
+    "editor",
+    "allowed",
+    [
+     "kind",
+     "look",
+     "name",
+     "position",
+     "slide",
+     "text"
+    ]
+   ],
+   "actual": [
+    "deck.addShape",
+    "editor",
+    "allowed",
+    [
+     "kind",
+     "look",
+     "name",
+     "position",
+     "slide",
+     "text"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "mcp",
+   "operation": "writing-clients: discover addShape",
+   "expected": [
+    "deck.addShape",
+    "editor",
+    "allowed",
+    [
+     "kind",
+     "look",
+     "name",
+     "position",
+     "slide",
+     "text"
+    ]
+   ],
+   "actual": [
+    "deck.addShape",
+    "editor",
+    "allowed",
+    [
+     "kind",
+     "look",
+     "name",
+     "position",
+     "slide",
+     "text"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 creates and rotates mixed-direction text with the installed client [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "sdk",
+   "operation": "writing-clients: discover setShapeStyle",
+   "expected": [
+    "deck.setShapeStyle",
+    "editor",
+    "allowed",
+    [
+     "look",
+     "shapes"
+    ]
+   ],
+   "actual": [
+    "deck.setShapeStyle",
+    "editor",
+    "allowed",
+    [
+     "look",
+     "shapes"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "http",
+   "operation": "writing-clients: discover setShapeStyle",
+   "expected": [
+    "deck.setShapeStyle",
+    "editor",
+    "allowed",
+    [
+     "look",
+     "shapes"
+    ]
+   ],
+   "actual": [
+    "deck.setShapeStyle",
+    "editor",
+    "allowed",
+    [
+     "look",
+     "shapes"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "mcp",
+   "operation": "writing-clients: discover setShapeStyle",
+   "expected": [
+    "deck.setShapeStyle",
+    "editor",
+    "allowed",
+    [
+     "look",
+     "shapes"
+    ]
+   ],
+   "actual": [
+    "deck.setShapeStyle",
+    "editor",
+    "allowed",
+    [
+     "look",
+     "shapes"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 creates and rotates mixed-direction text with the installed client [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "sdk",
+   "operation": "discover setParagraphStyle",
+   "expected": [
+    "deck.setParagraphStyle",
+    "editor",
+    "allowed",
+    [
+     "at",
+     "style"
+    ]
+   ],
+   "actual": [
+    "deck.setParagraphStyle",
+    "editor",
+    "allowed",
+    [
+     "at",
+     "style"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "http",
+   "operation": "discover setParagraphStyle",
+   "expected": [
+    "deck.setParagraphStyle",
+    "editor",
+    "allowed",
+    [
+     "at",
+     "style"
+    ]
+   ],
+   "actual": [
+    "deck.setParagraphStyle",
+    "editor",
+    "allowed",
+    [
+     "at",
+     "style"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "mcp",
+   "operation": "discover setParagraphStyle",
+   "expected": [
+    "deck.setParagraphStyle",
+    "editor",
+    "allowed",
+    [
+     "at",
+     "style"
+    ]
+   ],
+   "actual": [
+    "deck.setParagraphStyle",
+    "editor",
+    "allowed",
+    [
+     "at",
+     "style"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 creates and rotates mixed-direction text with the installed client [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "sdk",
+   "operation": "writing-clients: retry shape creation",
+   "expected": [
+    2,
+    2,
+    true
+   ],
+   "actual": [
+    2,
+    2,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "http",
+   "operation": "writing-clients: retry shape creation",
+   "expected": [
+    2,
+    2,
+    true
+   ],
+   "actual": [
+    2,
+    2,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "mcp",
+   "operation": "writing-clients: retry shape creation",
+   "expected": [
+    2,
+    2,
+    true
+   ],
+   "actual": [
+    2,
+    2,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 creates and rotates mixed-direction text with the installed client [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "sdk",
+   "operation": "writing-clients: before restyling",
+   "expected": [
+    "ABCD שלום",
+    "vertical",
+    false
+   ],
+   "actual": [
+    "ABCD שלום",
+    "vertical",
+    false
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "http",
+   "operation": "writing-clients: before restyling",
+   "expected": [
+    "ABCD שלום",
+    "vertical",
+    false
+   ],
+   "actual": [
+    "ABCD שלום",
+    "vertical",
+    false
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "mcp",
+   "operation": "writing-clients: before restyling",
+   "expected": [
+    "ABCD שלום",
+    "vertical",
+    false
+   ],
+   "actual": [
+    "ABCD שלום",
+    "vertical",
+    false
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 creates and rotates mixed-direction text with the installed client [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "sdk",
+   "operation": "retry text and paragraph direction",
+   "expected": [
+    3,
+    3,
+    true
+   ],
+   "actual": [
+    3,
+    3,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "http",
+   "operation": "retry text and paragraph direction",
+   "expected": [
+    3,
+    3,
+    true
+   ],
+   "actual": [
+    3,
+    3,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "mcp",
+   "operation": "retry text and paragraph direction",
+   "expected": [
+    3,
+    3,
+    true
+   ],
+   "actual": [
+    3,
+    3,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 creates and rotates mixed-direction text with the installed client [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "sdk",
+   "operation": "inspect writing",
+   "expected": [
+    "ABCD שלום",
+    "vertical270",
+    true
+   ],
+   "actual": [
+    "ABCD שלום",
+    "vertical270",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "http",
+   "operation": "inspect writing",
+   "expected": [
+    "ABCD שלום",
+    "vertical270",
+    true
+   ],
+   "actual": [
+    "ABCD שלום",
+    "vertical270",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "mcp",
+   "operation": "inspect writing",
+   "expected": [
+    "ABCD שלום",
+    "vertical270",
+    true
+   ],
+   "actual": [
+    "ABCD שלום",
+    "vertical270",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 creates and rotates mixed-direction text with the installed client [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "sdk",
+   "operation": "writing-clients: after restart",
+   "expected": [
+    "ABCD שלום",
+    "vertical270",
+    true
+   ],
+   "actual": [
+    "ABCD שלום",
+    "vertical270",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "http",
+   "operation": "writing-clients: after restart",
+   "expected": [
+    "ABCD שלום",
+    "vertical270",
+    true
+   ],
+   "actual": [
+    "ABCD שלום",
+    "vertical270",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "mcp",
+   "operation": "writing-clients: after restart",
+   "expected": [
+    "ABCD שלום",
+    "vertical270",
+    true
+   ],
+   "actual": [
+    "ABCD שלום",
+    "vertical270",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 creates and rotates mixed-direction text with the installed client [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "sdk",
+   "operation": "writing-clients: outside organization",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "http",
+   "operation": "writing-clients: outside organization",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "mcp",
+   "operation": "writing-clients: outside organization",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 creates and rotates mixed-direction text with the installed client [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "sdk",
+   "operation": "writing-clients: unknown shape",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "http",
+   "operation": "writing-clients: unknown shape",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "mcp",
+   "operation": "writing-clients: unknown shape",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 creates and rotates mixed-direction text with the installed client [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "sdk",
+   "operation": "writing-clients: notes target",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "http",
+   "operation": "writing-clients: notes target",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "mcp",
+   "operation": "writing-clients: notes target",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 creates and rotates mixed-direction text with the installed client [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "sdk",
+   "operation": "writing-clients: repeated target",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "http",
+   "operation": "writing-clients: repeated target",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "mcp",
+   "operation": "writing-clients: repeated target",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 creates and rotates mixed-direction text with the installed client [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "sdk",
+   "operation": "writing-clients: rollback after valid change",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "http",
+   "operation": "writing-clients: rollback after valid change",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "mcp",
+   "operation": "writing-clients: rollback after valid change",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 creates and rotates mixed-direction text with the installed client [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "sdk",
+   "operation": "writing-clients: atomic original after refusal",
+   "expected": [
+    "ABCD שלום",
+    "vertical270",
+    true
+   ],
+   "actual": [
+    "ABCD שלום",
+    "vertical270",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "http",
+   "operation": "writing-clients: atomic original after refusal",
+   "expected": [
+    "ABCD שלום",
+    "vertical270",
+    true
+   ],
+   "actual": [
+    "ABCD שלום",
+    "vertical270",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "mcp",
+   "operation": "writing-clients: atomic original after refusal",
+   "expected": [
+    "ABCD שלום",
+    "vertical270",
+    true
+   ],
+   "actual": [
+    "ABCD שלום",
+    "vertical270",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 creates and rotates mixed-direction text with the installed client [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "sdk",
+   "operation": "writing-clients: stale exact revision",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "http",
+   "operation": "writing-clients: stale exact revision",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "mcp",
+   "operation": "writing-clients: stale exact revision",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 creates and rotates mixed-direction text with the installed client [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "sdk",
+   "operation": "undo direction",
+   "expected": [
+    "ABCD שלום",
+    "vertical",
+    false
+   ],
+   "actual": [
+    "ABCD שלום",
+    "vertical",
+    false
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "http",
+   "operation": "undo direction",
+   "expected": [
+    "ABCD שלום",
+    "vertical",
+    false
+   ],
+   "actual": [
+    "ABCD שלום",
+    "vertical",
+    false
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "mcp",
+   "operation": "undo direction",
+   "expected": [
+    "ABCD שלום",
+    "vertical",
+    false
+   ],
+   "actual": [
+    "ABCD שלום",
+    "vertical",
+    false
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 creates and rotates mixed-direction text with the installed client [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "sdk",
+   "operation": "writing-clients: redo both changes",
+   "expected": [
+    "ABCD שלום",
+    "vertical270",
+    true
+   ],
+   "actual": [
+    "ABCD שלום",
+    "vertical270",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "http",
+   "operation": "writing-clients: redo both changes",
+   "expected": [
+    "ABCD שלום",
+    "vertical270",
+    true
+   ],
+   "actual": [
+    "ABCD שלום",
+    "vertical270",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "mcp",
+   "operation": "writing-clients: redo both changes",
+   "expected": [
+    "ABCD שלום",
+    "vertical270",
+    true
+   ],
+   "actual": [
+    "ABCD שלום",
+    "vertical270",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 creates and rotates mixed-direction text with the installed client [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "sdk",
+   "operation": "writing-clients: preserve peer notes",
+   "expected": [
+    "ABCD שלום",
+    "Peer note"
+   ],
+   "actual": [
+    "ABCD שלום",
+    "Peer note"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "http",
+   "operation": "writing-clients: preserve peer notes",
+   "expected": [
+    "ABCD שלום",
+    "Peer note"
+   ],
+   "actual": [
+    "ABCD שלום",
+    "Peer note"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "mcp",
+   "operation": "writing-clients: preserve peer notes",
+   "expected": [
+    "ABCD שלום",
+    "Peer note"
+   ],
+   "actual": [
+    "ABCD שלום",
+    "Peer note"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 creates and rotates mixed-direction text with the installed client [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "sdk",
+   "operation": "writing-clients: viewer sees only slide text",
+   "expected": [
+    "ABCD שלום",
+    "vertical270",
+    true
+   ],
+   "actual": [
+    "ABCD שלום",
+    "vertical270",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "http",
+   "operation": "writing-clients: viewer sees only slide text",
+   "expected": [
+    "ABCD שלום",
+    "vertical270",
+    true
+   ],
+   "actual": [
+    "ABCD שלום",
+    "vertical270",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "mcp",
+   "operation": "writing-clients: viewer sees only slide text",
+   "expected": [
+    "ABCD שלום",
+    "vertical270",
+    true
+   ],
+   "actual": [
+    "ABCD שלום",
+    "vertical270",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 creates and rotates mixed-direction text with the installed client [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "sdk",
+   "operation": "writing-clients: viewer hidden notes",
+   "expected": [
+    "ABCD שלום"
+   ],
+   "actual": [
+    "ABCD שלום"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "http",
+   "operation": "writing-clients: viewer hidden notes",
+   "expected": [
+    "ABCD שלום"
+   ],
+   "actual": [
+    "ABCD שלום"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "mcp",
+   "operation": "writing-clients: viewer hidden notes",
+   "expected": [
+    "ABCD שלום"
+   ],
+   "actual": [
+    "ABCD שלום"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 creates and rotates mixed-direction text with the installed client [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "sdk",
+   "operation": "writing-clients: viewer discovery addShape",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "http",
+   "operation": "writing-clients: viewer discovery addShape",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "mcp",
+   "operation": "writing-clients: viewer discovery addShape",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 creates and rotates mixed-direction text with the installed client [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "sdk",
+   "operation": "writing-clients: viewer refusal addShape",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "http",
+   "operation": "writing-clients: viewer refusal addShape",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "mcp",
+   "operation": "writing-clients: viewer refusal addShape",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 creates and rotates mixed-direction text with the installed client [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "sdk",
+   "operation": "writing-clients: viewer discovery setShapeStyle",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "http",
+   "operation": "writing-clients: viewer discovery setShapeStyle",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "mcp",
+   "operation": "writing-clients: viewer discovery setShapeStyle",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 creates and rotates mixed-direction text with the installed client [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "sdk",
+   "operation": "writing-clients: viewer refusal setShapeStyle",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "http",
+   "operation": "writing-clients: viewer refusal setShapeStyle",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "mcp",
+   "operation": "writing-clients: viewer refusal setShapeStyle",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 creates and rotates mixed-direction text with the installed client [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "sdk",
+   "operation": "viewer discovery setParagraphStyle",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "http",
+   "operation": "viewer discovery setParagraphStyle",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "mcp",
+   "operation": "viewer discovery setParagraphStyle",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 creates and rotates mixed-direction text with the installed client [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "sdk",
+   "operation": "viewer refusal setParagraphStyle",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "http",
+   "operation": "viewer refusal setParagraphStyle",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "mcp",
+   "operation": "viewer refusal setParagraphStyle",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 creates and rotates mixed-direction text with the installed client [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "sdk",
+   "operation": "writing-clients: commenter sees only slide text",
+   "expected": [
+    "ABCD שלום",
+    "vertical270",
+    true
+   ],
+   "actual": [
+    "ABCD שלום",
+    "vertical270",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "http",
+   "operation": "writing-clients: commenter sees only slide text",
+   "expected": [
+    "ABCD שלום",
+    "vertical270",
+    true
+   ],
+   "actual": [
+    "ABCD שלום",
+    "vertical270",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "mcp",
+   "operation": "writing-clients: commenter sees only slide text",
+   "expected": [
+    "ABCD שלום",
+    "vertical270",
+    true
+   ],
+   "actual": [
+    "ABCD שלום",
+    "vertical270",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 creates and rotates mixed-direction text with the installed client [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "sdk",
+   "operation": "writing-clients: commenter hidden notes",
+   "expected": [
+    "ABCD שלום"
+   ],
+   "actual": [
+    "ABCD שלום"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "http",
+   "operation": "writing-clients: commenter hidden notes",
+   "expected": [
+    "ABCD שלום"
+   ],
+   "actual": [
+    "ABCD שלום"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "mcp",
+   "operation": "writing-clients: commenter hidden notes",
+   "expected": [
+    "ABCD שלום"
+   ],
+   "actual": [
+    "ABCD שלום"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 creates and rotates mixed-direction text with the installed client [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "sdk",
+   "operation": "writing-clients: commenter discovery addShape",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "http",
+   "operation": "writing-clients: commenter discovery addShape",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "mcp",
+   "operation": "writing-clients: commenter discovery addShape",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 creates and rotates mixed-direction text with the installed client [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "sdk",
+   "operation": "writing-clients: commenter refusal addShape",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "http",
+   "operation": "writing-clients: commenter refusal addShape",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "mcp",
+   "operation": "writing-clients: commenter refusal addShape",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 creates and rotates mixed-direction text with the installed client [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "sdk",
+   "operation": "writing-clients: commenter discovery setShapeStyle",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "http",
+   "operation": "writing-clients: commenter discovery setShapeStyle",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "mcp",
+   "operation": "writing-clients: commenter discovery setShapeStyle",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 creates and rotates mixed-direction text with the installed client [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "sdk",
+   "operation": "writing-clients: commenter refusal setShapeStyle",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "http",
+   "operation": "writing-clients: commenter refusal setShapeStyle",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "mcp",
+   "operation": "writing-clients: commenter refusal setShapeStyle",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 creates and rotates mixed-direction text with the installed client [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "sdk",
+   "operation": "commenter discovery setParagraphStyle",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "http",
+   "operation": "commenter discovery setParagraphStyle",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "mcp",
+   "operation": "commenter discovery setParagraphStyle",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 creates and rotates mixed-direction text with the installed client [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "sdk",
+   "operation": "commenter refusal setParagraphStyle",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "http",
+   "operation": "commenter refusal setParagraphStyle",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "mcp",
+   "operation": "commenter refusal setParagraphStyle",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 creates and rotates mixed-direction text with the installed client [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "sdk",
+   "operation": "only writing changes",
+   "expected": [
+    "ABCD שלום",
+    "vertical",
+    true
+   ],
+   "actual": [
+    "ABCD שלום",
+    "vertical",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "http",
+   "operation": "only writing changes",
+   "expected": [
+    "ABCD שלום",
+    "vertical",
+    true
+   ],
+   "actual": [
+    "ABCD שלום",
+    "vertical",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "mcp",
+   "operation": "only writing changes",
+   "expected": [
+    "ABCD שלום",
+    "vertical",
+    true
+   ],
+   "actual": [
+    "ABCD שלום",
+    "vertical",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 creates and rotates mixed-direction text with the installed client [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "sdk",
+   "operation": "writing-clients: review a concurrent rewrite",
+   "expected": "needs_review",
+   "actual": "needs_review"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "http",
+   "operation": "writing-clients: review a concurrent rewrite",
+   "expected": "needs_review",
+   "actual": "needs_review"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "mcp",
+   "operation": "writing-clients: review a concurrent rewrite",
+   "expected": "needs_review",
+   "actual": "needs_review"
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 creates and rotates mixed-direction text with the installed client [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "sdk",
+   "operation": "writing-clients: leave peer text intact",
+   "expected": [
+    "Peer correction",
+    "vertical",
+    true
+   ],
+   "actual": [
+    "Peer correction",
+    "vertical",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "http",
+   "operation": "writing-clients: leave peer text intact",
+   "expected": [
+    "Peer correction",
+    "vertical",
+    true
+   ],
+   "actual": [
+    "Peer correction",
+    "vertical",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/writing-clients.test.ts",
+   "title": "D08 compares writing modes, paragraph direction, peer edits and role visibility over HTTP and MCP [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-PARAGRAPH-STYLE]",
+   "surface": "mcp",
+   "operation": "writing-clients: leave peer text intact",
+   "expected": [
+    "Peer correction",
+    "vertical",
+    true
+   ],
+   "actual": [
+    "Peer correction",
+    "vertical",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 inspects rendered sizes and remaining overflow with the installed client [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "sdk",
+   "operation": "fit-clients: discover addShape",
+   "expected": [
+    "deck.addShape",
+    "editor",
+    "allowed",
+    [
+     "kind",
+     "look",
+     "name",
+     "position",
+     "slide",
+     "text",
+     "textStyle"
+    ]
+   ],
+   "actual": [
+    "deck.addShape",
+    "editor",
+    "allowed",
+    [
+     "kind",
+     "look",
+     "name",
+     "position",
+     "slide",
+     "text",
+     "textStyle"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "http",
+   "operation": "fit-clients: discover addShape",
+   "expected": [
+    "deck.addShape",
+    "editor",
+    "allowed",
+    [
+     "kind",
+     "look",
+     "name",
+     "position",
+     "slide",
+     "text",
+     "textStyle"
+    ]
+   ],
+   "actual": [
+    "deck.addShape",
+    "editor",
+    "allowed",
+    [
+     "kind",
+     "look",
+     "name",
+     "position",
+     "slide",
+     "text",
+     "textStyle"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "mcp",
+   "operation": "fit-clients: discover addShape",
+   "expected": [
+    "deck.addShape",
+    "editor",
+    "allowed",
+    [
+     "kind",
+     "look",
+     "name",
+     "position",
+     "slide",
+     "text",
+     "textStyle"
+    ]
+   ],
+   "actual": [
+    "deck.addShape",
+    "editor",
+    "allowed",
+    [
+     "kind",
+     "look",
+     "name",
+     "position",
+     "slide",
+     "text",
+     "textStyle"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 inspects rendered sizes and remaining overflow with the installed client [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "sdk",
+   "operation": "fit-clients: discover setShapeStyle",
+   "expected": [
+    "deck.setShapeStyle",
+    "editor",
+    "allowed",
+    [
+     "look",
+     "shapes"
+    ]
+   ],
+   "actual": [
+    "deck.setShapeStyle",
+    "editor",
+    "allowed",
+    [
+     "look",
+     "shapes"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "http",
+   "operation": "fit-clients: discover setShapeStyle",
+   "expected": [
+    "deck.setShapeStyle",
+    "editor",
+    "allowed",
+    [
+     "look",
+     "shapes"
+    ]
+   ],
+   "actual": [
+    "deck.setShapeStyle",
+    "editor",
+    "allowed",
+    [
+     "look",
+     "shapes"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "mcp",
+   "operation": "fit-clients: discover setShapeStyle",
+   "expected": [
+    "deck.setShapeStyle",
+    "editor",
+    "allowed",
+    [
+     "look",
+     "shapes"
+    ]
+   ],
+   "actual": [
+    "deck.setShapeStyle",
+    "editor",
+    "allowed",
+    [
+     "look",
+     "shapes"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 inspects rendered sizes and remaining overflow with the installed client [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "sdk",
+   "operation": "fit-clients: retry shape creation",
+   "expected": [
+    2,
+    2,
+    true
+   ],
+   "actual": [
+    2,
+    2,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "http",
+   "operation": "fit-clients: retry shape creation",
+   "expected": [
+    2,
+    2,
+    true
+   ],
+   "actual": [
+    2,
+    2,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "mcp",
+   "operation": "fit-clients: retry shape creation",
+   "expected": [
+    2,
+    2,
+    true
+   ],
+   "actual": [
+    2,
+    2,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 inspects rendered sizes and remaining overflow with the installed client [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "sdk",
+   "operation": "fit-clients: before restyling",
+   "expected": [
+    "Forecast",
+    "shrink",
+    18,
+    18,
+    "height"
+   ],
+   "actual": [
+    "Forecast",
+    "shrink",
+    18,
+    18,
+    "height"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "http",
+   "operation": "fit-clients: before restyling",
+   "expected": [
+    "Forecast",
+    "shrink",
+    18,
+    18,
+    "height"
+   ],
+   "actual": [
+    "Forecast",
+    "shrink",
+    18,
+    18,
+    "height"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "mcp",
+   "operation": "fit-clients: before restyling",
+   "expected": [
+    "Forecast",
+    "shrink",
+    18,
+    18,
+    "height"
+   ],
+   "actual": [
+    "Forecast",
+    "shrink",
+    18,
+    18,
+    "height"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 inspects rendered sizes and remaining overflow with the installed client [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "sdk",
+   "operation": "retry minimum font size",
+   "expected": [
+    3,
+    3,
+    true
+   ],
+   "actual": [
+    3,
+    3,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "http",
+   "operation": "retry minimum font size",
+   "expected": [
+    3,
+    3,
+    true
+   ],
+   "actual": [
+    3,
+    3,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "mcp",
+   "operation": "retry minimum font size",
+   "expected": [
+    3,
+    3,
+    true
+   ],
+   "actual": [
+    3,
+    3,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 inspects rendered sizes and remaining overflow with the installed client [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "sdk",
+   "operation": "inspect text that still overflows",
+   "expected": [
+    "Forecast",
+    "shrink",
+    12,
+    12,
+    "height"
+   ],
+   "actual": [
+    "Forecast",
+    "shrink",
+    12,
+    12,
+    "height"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "http",
+   "operation": "inspect text that still overflows",
+   "expected": [
+    "Forecast",
+    "shrink",
+    12,
+    12,
+    "height"
+   ],
+   "actual": [
+    "Forecast",
+    "shrink",
+    12,
+    12,
+    "height"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "mcp",
+   "operation": "inspect text that still overflows",
+   "expected": [
+    "Forecast",
+    "shrink",
+    12,
+    12,
+    "height"
+   ],
+   "actual": [
+    "Forecast",
+    "shrink",
+    12,
+    12,
+    "height"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 inspects rendered sizes and remaining overflow with the installed client [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "sdk",
+   "operation": "fit-clients: after restart",
+   "expected": [
+    "Forecast",
+    "shrink",
+    12,
+    12,
+    "height"
+   ],
+   "actual": [
+    "Forecast",
+    "shrink",
+    12,
+    12,
+    "height"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "http",
+   "operation": "fit-clients: after restart",
+   "expected": [
+    "Forecast",
+    "shrink",
+    12,
+    12,
+    "height"
+   ],
+   "actual": [
+    "Forecast",
+    "shrink",
+    12,
+    12,
+    "height"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "mcp",
+   "operation": "fit-clients: after restart",
+   "expected": [
+    "Forecast",
+    "shrink",
+    12,
+    12,
+    "height"
+   ],
+   "actual": [
+    "Forecast",
+    "shrink",
+    12,
+    12,
+    "height"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 inspects rendered sizes and remaining overflow with the installed client [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "sdk",
+   "operation": "fit-clients: outside organization",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "http",
+   "operation": "fit-clients: outside organization",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "mcp",
+   "operation": "fit-clients: outside organization",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 inspects rendered sizes and remaining overflow with the installed client [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "sdk",
+   "operation": "fit-clients: unknown shape",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "http",
+   "operation": "fit-clients: unknown shape",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "mcp",
+   "operation": "fit-clients: unknown shape",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 inspects rendered sizes and remaining overflow with the installed client [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "sdk",
+   "operation": "fit-clients: notes target",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "http",
+   "operation": "fit-clients: notes target",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "mcp",
+   "operation": "fit-clients: notes target",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 inspects rendered sizes and remaining overflow with the installed client [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "sdk",
+   "operation": "fit-clients: repeated target",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "http",
+   "operation": "fit-clients: repeated target",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "mcp",
+   "operation": "fit-clients: repeated target",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 inspects rendered sizes and remaining overflow with the installed client [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "sdk",
+   "operation": "minimum below one point",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "http",
+   "operation": "minimum below one point",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "mcp",
+   "operation": "minimum below one point",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 inspects rendered sizes and remaining overflow with the installed client [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "sdk",
+   "operation": "minimum above limit",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "http",
+   "operation": "minimum above limit",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "mcp",
+   "operation": "minimum above limit",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 inspects rendered sizes and remaining overflow with the installed client [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "sdk",
+   "operation": "minimum without shrinking",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "http",
+   "operation": "minimum without shrinking",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "mcp",
+   "operation": "minimum without shrinking",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 inspects rendered sizes and remaining overflow with the installed client [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "sdk",
+   "operation": "missing shape to inspect",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "http",
+   "operation": "missing shape to inspect",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "mcp",
+   "operation": "missing shape to inspect",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 inspects rendered sizes and remaining overflow with the installed client [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "sdk",
+   "operation": "private note is not a shape",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "http",
+   "operation": "private note is not a shape",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "mcp",
+   "operation": "private note is not a shape",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 inspects rendered sizes and remaining overflow with the installed client [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "sdk",
+   "operation": "fit-clients: rollback after valid change",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "http",
+   "operation": "fit-clients: rollback after valid change",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "mcp",
+   "operation": "fit-clients: rollback after valid change",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 inspects rendered sizes and remaining overflow with the installed client [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "sdk",
+   "operation": "fit-clients: atomic original after refusal",
+   "expected": [
+    "Forecast",
+    "shrink",
+    12,
+    12,
+    "height"
+   ],
+   "actual": [
+    "Forecast",
+    "shrink",
+    12,
+    12,
+    "height"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "http",
+   "operation": "fit-clients: atomic original after refusal",
+   "expected": [
+    "Forecast",
+    "shrink",
+    12,
+    12,
+    "height"
+   ],
+   "actual": [
+    "Forecast",
+    "shrink",
+    12,
+    12,
+    "height"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "mcp",
+   "operation": "fit-clients: atomic original after refusal",
+   "expected": [
+    "Forecast",
+    "shrink",
+    12,
+    12,
+    "height"
+   ],
+   "actual": [
+    "Forecast",
+    "shrink",
+    12,
+    12,
+    "height"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 inspects rendered sizes and remaining overflow with the installed client [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "sdk",
+   "operation": "fit-clients: stale exact revision",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "http",
+   "operation": "fit-clients: stale exact revision",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "mcp",
+   "operation": "fit-clients: stale exact revision",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 inspects rendered sizes and remaining overflow with the installed client [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "sdk",
+   "operation": "undo minimum size",
+   "expected": [
+    "Forecast",
+    "shrink",
+    18,
+    18,
+    "height"
+   ],
+   "actual": [
+    "Forecast",
+    "shrink",
+    18,
+    18,
+    "height"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "http",
+   "operation": "undo minimum size",
+   "expected": [
+    "Forecast",
+    "shrink",
+    18,
+    18,
+    "height"
+   ],
+   "actual": [
+    "Forecast",
+    "shrink",
+    18,
+    18,
+    "height"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "mcp",
+   "operation": "undo minimum size",
+   "expected": [
+    "Forecast",
+    "shrink",
+    18,
+    18,
+    "height"
+   ],
+   "actual": [
+    "Forecast",
+    "shrink",
+    18,
+    18,
+    "height"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 inspects rendered sizes and remaining overflow with the installed client [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "sdk",
+   "operation": "redo shrink floor",
+   "expected": [
+    "Forecast",
+    "shrink",
+    12,
+    12,
+    "height"
+   ],
+   "actual": [
+    "Forecast",
+    "shrink",
+    12,
+    12,
+    "height"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "http",
+   "operation": "redo shrink floor",
+   "expected": [
+    "Forecast",
+    "shrink",
+    12,
+    12,
+    "height"
+   ],
+   "actual": [
+    "Forecast",
+    "shrink",
+    12,
+    12,
+    "height"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "mcp",
+   "operation": "redo shrink floor",
+   "expected": [
+    "Forecast",
+    "shrink",
+    12,
+    12,
+    "height"
+   ],
+   "actual": [
+    "Forecast",
+    "shrink",
+    12,
+    12,
+    "height"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 inspects rendered sizes and remaining overflow with the installed client [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "sdk",
+   "operation": "fit-clients: preserve peer notes",
+   "expected": [
+    "Forecast",
+    "Peer note"
+   ],
+   "actual": [
+    "Forecast",
+    "Peer note"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "http",
+   "operation": "fit-clients: preserve peer notes",
+   "expected": [
+    "Forecast",
+    "Peer note"
+   ],
+   "actual": [
+    "Forecast",
+    "Peer note"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "mcp",
+   "operation": "fit-clients: preserve peer notes",
+   "expected": [
+    "Forecast",
+    "Peer note"
+   ],
+   "actual": [
+    "Forecast",
+    "Peer note"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 inspects rendered sizes and remaining overflow with the installed client [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "sdk",
+   "operation": "fit-clients: viewer sees only slide text",
+   "expected": [
+    "Forecast",
+    "shrink",
+    12,
+    12,
+    "height"
+   ],
+   "actual": [
+    "Forecast",
+    "shrink",
+    12,
+    12,
+    "height"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "http",
+   "operation": "fit-clients: viewer sees only slide text",
+   "expected": [
+    "Forecast",
+    "shrink",
+    12,
+    12,
+    "height"
+   ],
+   "actual": [
+    "Forecast",
+    "shrink",
+    12,
+    12,
+    "height"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "mcp",
+   "operation": "fit-clients: viewer sees only slide text",
+   "expected": [
+    "Forecast",
+    "shrink",
+    12,
+    12,
+    "height"
+   ],
+   "actual": [
+    "Forecast",
+    "shrink",
+    12,
+    12,
+    "height"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 inspects rendered sizes and remaining overflow with the installed client [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "sdk",
+   "operation": "fit-clients: viewer hidden notes",
+   "expected": [
+    "Forecast"
+   ],
+   "actual": [
+    "Forecast"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "http",
+   "operation": "fit-clients: viewer hidden notes",
+   "expected": [
+    "Forecast"
+   ],
+   "actual": [
+    "Forecast"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "mcp",
+   "operation": "fit-clients: viewer hidden notes",
+   "expected": [
+    "Forecast"
+   ],
+   "actual": [
+    "Forecast"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 inspects rendered sizes and remaining overflow with the installed client [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "sdk",
+   "operation": "fit-clients: viewer discovery addShape",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "http",
+   "operation": "fit-clients: viewer discovery addShape",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "mcp",
+   "operation": "fit-clients: viewer discovery addShape",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 inspects rendered sizes and remaining overflow with the installed client [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "sdk",
+   "operation": "fit-clients: viewer refusal addShape",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "http",
+   "operation": "fit-clients: viewer refusal addShape",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "mcp",
+   "operation": "fit-clients: viewer refusal addShape",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 inspects rendered sizes and remaining overflow with the installed client [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "sdk",
+   "operation": "fit-clients: viewer discovery setShapeStyle",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "http",
+   "operation": "fit-clients: viewer discovery setShapeStyle",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "mcp",
+   "operation": "fit-clients: viewer discovery setShapeStyle",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 inspects rendered sizes and remaining overflow with the installed client [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "sdk",
+   "operation": "fit-clients: viewer refusal setShapeStyle",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "http",
+   "operation": "fit-clients: viewer refusal setShapeStyle",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "mcp",
+   "operation": "fit-clients: viewer refusal setShapeStyle",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 inspects rendered sizes and remaining overflow with the installed client [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "sdk",
+   "operation": "fit-clients: commenter sees only slide text",
+   "expected": [
+    "Forecast",
+    "shrink",
+    12,
+    12,
+    "height"
+   ],
+   "actual": [
+    "Forecast",
+    "shrink",
+    12,
+    12,
+    "height"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "http",
+   "operation": "fit-clients: commenter sees only slide text",
+   "expected": [
+    "Forecast",
+    "shrink",
+    12,
+    12,
+    "height"
+   ],
+   "actual": [
+    "Forecast",
+    "shrink",
+    12,
+    12,
+    "height"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "mcp",
+   "operation": "fit-clients: commenter sees only slide text",
+   "expected": [
+    "Forecast",
+    "shrink",
+    12,
+    12,
+    "height"
+   ],
+   "actual": [
+    "Forecast",
+    "shrink",
+    12,
+    12,
+    "height"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 inspects rendered sizes and remaining overflow with the installed client [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "sdk",
+   "operation": "fit-clients: commenter hidden notes",
+   "expected": [
+    "Forecast"
+   ],
+   "actual": [
+    "Forecast"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "http",
+   "operation": "fit-clients: commenter hidden notes",
+   "expected": [
+    "Forecast"
+   ],
+   "actual": [
+    "Forecast"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "mcp",
+   "operation": "fit-clients: commenter hidden notes",
+   "expected": [
+    "Forecast"
+   ],
+   "actual": [
+    "Forecast"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 inspects rendered sizes and remaining overflow with the installed client [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "sdk",
+   "operation": "fit-clients: commenter discovery addShape",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "http",
+   "operation": "fit-clients: commenter discovery addShape",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "mcp",
+   "operation": "fit-clients: commenter discovery addShape",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 inspects rendered sizes and remaining overflow with the installed client [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "sdk",
+   "operation": "fit-clients: commenter refusal addShape",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "http",
+   "operation": "fit-clients: commenter refusal addShape",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "mcp",
+   "operation": "fit-clients: commenter refusal addShape",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 inspects rendered sizes and remaining overflow with the installed client [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "sdk",
+   "operation": "fit-clients: commenter discovery setShapeStyle",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "http",
+   "operation": "fit-clients: commenter discovery setShapeStyle",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "mcp",
+   "operation": "fit-clients: commenter discovery setShapeStyle",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 inspects rendered sizes and remaining overflow with the installed client [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "sdk",
+   "operation": "fit-clients: commenter refusal setShapeStyle",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "http",
+   "operation": "fit-clients: commenter refusal setShapeStyle",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "mcp",
+   "operation": "fit-clients: commenter refusal setShapeStyle",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 inspects rendered sizes and remaining overflow with the installed client [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "sdk",
+   "operation": "restore previous size",
+   "expected": [
+    "Forecast",
+    "shrink",
+    18,
+    18,
+    "height"
+   ],
+   "actual": [
+    "Forecast",
+    "shrink",
+    18,
+    18,
+    "height"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "http",
+   "operation": "restore previous size",
+   "expected": [
+    "Forecast",
+    "shrink",
+    18,
+    18,
+    "height"
+   ],
+   "actual": [
+    "Forecast",
+    "shrink",
+    18,
+    18,
+    "height"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "mcp",
+   "operation": "restore previous size",
+   "expected": [
+    "Forecast",
+    "shrink",
+    18,
+    18,
+    "height"
+   ],
+   "actual": [
+    "Forecast",
+    "shrink",
+    18,
+    18,
+    "height"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 inspects rendered sizes and remaining overflow with the installed client [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "sdk",
+   "operation": "fit-clients: review a concurrent rewrite",
+   "expected": "needs_review",
+   "actual": "needs_review"
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "http",
+   "operation": "fit-clients: review a concurrent rewrite",
+   "expected": "needs_review",
+   "actual": "needs_review"
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "mcp",
+   "operation": "fit-clients: review a concurrent rewrite",
+   "expected": "needs_review",
+   "actual": "needs_review"
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 inspects rendered sizes and remaining overflow with the installed client [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "sdk",
+   "operation": "fit-clients: leave peer text intact",
+   "expected": [
+    "Peer correction",
+    "shrink",
+    18,
+    18,
+    "height"
+   ],
+   "actual": [
+    "Peer correction",
+    "shrink",
+    18,
+    18,
+    "height"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "http",
+   "operation": "fit-clients: leave peer text intact",
+   "expected": [
+    "Peer correction",
+    "shrink",
+    18,
+    18,
+    "height"
+   ],
+   "actual": [
+    "Peer correction",
+    "shrink",
+    18,
+    18,
+    "height"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/fit-clients.test.ts",
+   "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]",
+   "surface": "mcp",
+   "operation": "fit-clients: leave peer text intact",
+   "expected": [
+    "Peer correction",
+    "shrink",
+    18,
+    18,
+    "height"
+   ],
+   "actual": [
+    "Peer correction",
+    "shrink",
+    18,
+    18,
+    "height"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "sdk",
+   "operation": "discover warp presets in addShape",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "http",
+   "operation": "discover warp presets in addShape",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "mcp",
+   "operation": "discover warp presets in addShape",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "sdk",
+   "operation": "warp-clients: discover addShape",
+   "expected": [
+    "deck.addShape",
+    "editor",
+    "allowed",
+    [
+     "kind",
+     "look",
+     "name",
+     "position",
+     "slide",
+     "text"
+    ]
+   ],
+   "actual": [
+    "deck.addShape",
+    "editor",
+    "allowed",
+    [
+     "kind",
+     "look",
+     "name",
+     "position",
+     "slide",
+     "text"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "http",
+   "operation": "warp-clients: discover addShape",
+   "expected": [
+    "deck.addShape",
+    "editor",
+    "allowed",
+    [
+     "kind",
+     "look",
+     "name",
+     "position",
+     "slide",
+     "text"
+    ]
+   ],
+   "actual": [
+    "deck.addShape",
+    "editor",
+    "allowed",
+    [
+     "kind",
+     "look",
+     "name",
+     "position",
+     "slide",
+     "text"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "mcp",
+   "operation": "warp-clients: discover addShape",
+   "expected": [
+    "deck.addShape",
+    "editor",
+    "allowed",
+    [
+     "kind",
+     "look",
+     "name",
+     "position",
+     "slide",
+     "text"
+    ]
+   ],
+   "actual": [
+    "deck.addShape",
+    "editor",
+    "allowed",
+    [
+     "kind",
+     "look",
+     "name",
+     "position",
+     "slide",
+     "text"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "sdk",
+   "operation": "discover warp presets in setShapeStyle",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "http",
+   "operation": "discover warp presets in setShapeStyle",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "mcp",
+   "operation": "discover warp presets in setShapeStyle",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "sdk",
+   "operation": "warp-clients: discover setShapeStyle",
+   "expected": [
+    "deck.setShapeStyle",
+    "editor",
+    "allowed",
+    [
+     "look",
+     "shapes"
+    ]
+   ],
+   "actual": [
+    "deck.setShapeStyle",
+    "editor",
+    "allowed",
+    [
+     "look",
+     "shapes"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "http",
+   "operation": "warp-clients: discover setShapeStyle",
+   "expected": [
+    "deck.setShapeStyle",
+    "editor",
+    "allowed",
+    [
+     "look",
+     "shapes"
+    ]
+   ],
+   "actual": [
+    "deck.setShapeStyle",
+    "editor",
+    "allowed",
+    [
+     "look",
+     "shapes"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "mcp",
+   "operation": "warp-clients: discover setShapeStyle",
+   "expected": [
+    "deck.setShapeStyle",
+    "editor",
+    "allowed",
+    [
+     "look",
+     "shapes"
+    ]
+   ],
+   "actual": [
+    "deck.setShapeStyle",
+    "editor",
+    "allowed",
+    [
+     "look",
+     "shapes"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "sdk",
+   "operation": "discover setText",
+   "expected": [
+    "deck.setText",
+    "editor",
+    "allowed",
+    [
+     "at",
+     "text"
+    ]
+   ],
+   "actual": [
+    "deck.setText",
+    "editor",
+    "allowed",
+    [
+     "at",
+     "text"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "http",
+   "operation": "discover setText",
+   "expected": [
+    "deck.setText",
+    "editor",
+    "allowed",
+    [
+     "at",
+     "text"
+    ]
+   ],
+   "actual": [
+    "deck.setText",
+    "editor",
+    "allowed",
+    [
+     "at",
+     "text"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "mcp",
+   "operation": "discover setText",
+   "expected": [
+    "deck.setText",
+    "editor",
+    "allowed",
+    [
+     "at",
+     "text"
+    ]
+   ],
+   "actual": [
+    "deck.setText",
+    "editor",
+    "allowed",
+    [
+     "at",
+     "text"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "sdk",
+   "operation": "warp-clients: retry shape creation",
+   "expected": [
+    2,
+    2,
+    true
+   ],
+   "actual": [
+    2,
+    2,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "http",
+   "operation": "warp-clients: retry shape creation",
+   "expected": [
+    2,
+    2,
+    true
+   ],
+   "actual": [
+    2,
+    2,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "mcp",
+   "operation": "warp-clients: retry shape creation",
+   "expected": [
+    2,
+    2,
+    true
+   ],
+   "actual": [
+    2,
+    2,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "sdk",
+   "operation": "warp-clients: before restyling",
+   "expected": [
+    "Forecast",
+    "none"
+   ],
+   "actual": [
+    "Forecast",
+    "none"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "http",
+   "operation": "warp-clients: before restyling",
+   "expected": [
+    "Forecast",
+    "none"
+   ],
+   "actual": [
+    "Forecast",
+    "none"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "mcp",
+   "operation": "warp-clients: before restyling",
+   "expected": [
+    "Forecast",
+    "none"
+   ],
+   "actual": [
+    "Forecast",
+    "none"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "sdk",
+   "operation": "retry curve and word changes",
+   "expected": [
+    3,
+    3,
+    true
+   ],
+   "actual": [
+    3,
+    3,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "http",
+   "operation": "retry curve and word changes",
+   "expected": [
+    3,
+    3,
+    true
+   ],
+   "actual": [
+    3,
+    3,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "mcp",
+   "operation": "retry curve and word changes",
+   "expected": [
+    3,
+    3,
+    true
+   ],
+   "actual": [
+    3,
+    3,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "sdk",
+   "operation": "inspect editable curve",
+   "expected": [
+    "Revised forecast",
+    "up",
+    8
+   ],
+   "actual": [
+    "Revised forecast",
+    "up",
+    8
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "http",
+   "operation": "inspect editable curve",
+   "expected": [
+    "Revised forecast",
+    "up",
+    8
+   ],
+   "actual": [
+    "Revised forecast",
+    "up",
+    8
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "mcp",
+   "operation": "inspect editable curve",
+   "expected": [
+    "Revised forecast",
+    "up",
+    8
+   ],
+   "actual": [
+    "Revised forecast",
+    "up",
+    8
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "sdk",
+   "operation": "warp-clients: after restart",
+   "expected": [
+    "Revised forecast",
+    "up",
+    8
+   ],
+   "actual": [
+    "Revised forecast",
+    "up",
+    8
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "http",
+   "operation": "warp-clients: after restart",
+   "expected": [
+    "Revised forecast",
+    "up",
+    8
+   ],
+   "actual": [
+    "Revised forecast",
+    "up",
+    8
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "mcp",
+   "operation": "warp-clients: after restart",
+   "expected": [
+    "Revised forecast",
+    "up",
+    8
+   ],
+   "actual": [
+    "Revised forecast",
+    "up",
+    8
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "sdk",
+   "operation": "warp-clients: outside organization",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "http",
+   "operation": "warp-clients: outside organization",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "mcp",
+   "operation": "warp-clients: outside organization",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "sdk",
+   "operation": "warp-clients: unknown shape",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "http",
+   "operation": "warp-clients: unknown shape",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "mcp",
+   "operation": "warp-clients: unknown shape",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "sdk",
+   "operation": "warp-clients: notes target",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "http",
+   "operation": "warp-clients: notes target",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "mcp",
+   "operation": "warp-clients: notes target",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "sdk",
+   "operation": "warp-clients: repeated target",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "http",
+   "operation": "warp-clients: repeated target",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "mcp",
+   "operation": "warp-clients: repeated target",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "sdk",
+   "operation": "depth outside native range",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "http",
+   "operation": "depth outside native range",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "mcp",
+   "operation": "depth outside native range",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "sdk",
+   "operation": "warp-clients: rollback after valid change",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "http",
+   "operation": "warp-clients: rollback after valid change",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "mcp",
+   "operation": "warp-clients: rollback after valid change",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "sdk",
+   "operation": "warp-clients: atomic original after refusal",
+   "expected": [
+    "Revised forecast",
+    "up",
+    8
+   ],
+   "actual": [
+    "Revised forecast",
+    "up",
+    8
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "http",
+   "operation": "warp-clients: atomic original after refusal",
+   "expected": [
+    "Revised forecast",
+    "up",
+    8
+   ],
+   "actual": [
+    "Revised forecast",
+    "up",
+    8
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "mcp",
+   "operation": "warp-clients: atomic original after refusal",
+   "expected": [
+    "Revised forecast",
+    "up",
+    8
+   ],
+   "actual": [
+    "Revised forecast",
+    "up",
+    8
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "sdk",
+   "operation": "warp-clients: stale exact revision",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "http",
+   "operation": "warp-clients: stale exact revision",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "mcp",
+   "operation": "warp-clients: stale exact revision",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "sdk",
+   "operation": "undo words and geometry",
+   "expected": [
+    "Forecast",
+    "none"
+   ],
+   "actual": [
+    "Forecast",
+    "none"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "http",
+   "operation": "undo words and geometry",
+   "expected": [
+    "Forecast",
+    "none"
+   ],
+   "actual": [
+    "Forecast",
+    "none"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "mcp",
+   "operation": "undo words and geometry",
+   "expected": [
+    "Forecast",
+    "none"
+   ],
+   "actual": [
+    "Forecast",
+    "none"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "sdk",
+   "operation": "warp-clients: redo both changes",
+   "expected": [
+    "Revised forecast",
+    "up",
+    8
+   ],
+   "actual": [
+    "Revised forecast",
+    "up",
+    8
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "http",
+   "operation": "warp-clients: redo both changes",
+   "expected": [
+    "Revised forecast",
+    "up",
+    8
+   ],
+   "actual": [
+    "Revised forecast",
+    "up",
+    8
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "mcp",
+   "operation": "warp-clients: redo both changes",
+   "expected": [
+    "Revised forecast",
+    "up",
+    8
+   ],
+   "actual": [
+    "Revised forecast",
+    "up",
+    8
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "sdk",
+   "operation": "warp-clients: preserve peer notes",
+   "expected": [
+    "Revised forecast",
+    "Peer note"
+   ],
+   "actual": [
+    "Revised forecast",
+    "Peer note"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "http",
+   "operation": "warp-clients: preserve peer notes",
+   "expected": [
+    "Revised forecast",
+    "Peer note"
+   ],
+   "actual": [
+    "Revised forecast",
+    "Peer note"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "mcp",
+   "operation": "warp-clients: preserve peer notes",
+   "expected": [
+    "Revised forecast",
+    "Peer note"
+   ],
+   "actual": [
+    "Revised forecast",
+    "Peer note"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "sdk",
+   "operation": "warp-clients: viewer sees only slide text",
+   "expected": [
+    "Revised forecast",
+    "up",
+    8
+   ],
+   "actual": [
+    "Revised forecast",
+    "up",
+    8
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "http",
+   "operation": "warp-clients: viewer sees only slide text",
+   "expected": [
+    "Revised forecast",
+    "up",
+    8
+   ],
+   "actual": [
+    "Revised forecast",
+    "up",
+    8
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "mcp",
+   "operation": "warp-clients: viewer sees only slide text",
+   "expected": [
+    "Revised forecast",
+    "up",
+    8
+   ],
+   "actual": [
+    "Revised forecast",
+    "up",
+    8
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "sdk",
+   "operation": "warp-clients: viewer hidden notes",
+   "expected": [
+    "Revised forecast"
+   ],
+   "actual": [
+    "Revised forecast"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "http",
+   "operation": "warp-clients: viewer hidden notes",
+   "expected": [
+    "Revised forecast"
+   ],
+   "actual": [
+    "Revised forecast"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "mcp",
+   "operation": "warp-clients: viewer hidden notes",
+   "expected": [
+    "Revised forecast"
+   ],
+   "actual": [
+    "Revised forecast"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "sdk",
+   "operation": "warp-clients: viewer discovery addShape",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "http",
+   "operation": "warp-clients: viewer discovery addShape",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "mcp",
+   "operation": "warp-clients: viewer discovery addShape",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "sdk",
+   "operation": "warp-clients: viewer refusal addShape",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "http",
+   "operation": "warp-clients: viewer refusal addShape",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "mcp",
+   "operation": "warp-clients: viewer refusal addShape",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "sdk",
+   "operation": "warp-clients: viewer discovery setShapeStyle",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "http",
+   "operation": "warp-clients: viewer discovery setShapeStyle",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "mcp",
+   "operation": "warp-clients: viewer discovery setShapeStyle",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "sdk",
+   "operation": "warp-clients: viewer refusal setShapeStyle",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "http",
+   "operation": "warp-clients: viewer refusal setShapeStyle",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "mcp",
+   "operation": "warp-clients: viewer refusal setShapeStyle",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "sdk",
+   "operation": "viewer discovery setText",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "http",
+   "operation": "viewer discovery setText",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "mcp",
+   "operation": "viewer discovery setText",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "sdk",
+   "operation": "viewer refusal setText",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "http",
+   "operation": "viewer refusal setText",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "mcp",
+   "operation": "viewer refusal setText",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "sdk",
+   "operation": "warp-clients: commenter sees only slide text",
+   "expected": [
+    "Revised forecast",
+    "up",
+    8
+   ],
+   "actual": [
+    "Revised forecast",
+    "up",
+    8
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "http",
+   "operation": "warp-clients: commenter sees only slide text",
+   "expected": [
+    "Revised forecast",
+    "up",
+    8
+   ],
+   "actual": [
+    "Revised forecast",
+    "up",
+    8
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "mcp",
+   "operation": "warp-clients: commenter sees only slide text",
+   "expected": [
+    "Revised forecast",
+    "up",
+    8
+   ],
+   "actual": [
+    "Revised forecast",
+    "up",
+    8
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "sdk",
+   "operation": "warp-clients: commenter hidden notes",
+   "expected": [
+    "Revised forecast"
+   ],
+   "actual": [
+    "Revised forecast"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "http",
+   "operation": "warp-clients: commenter hidden notes",
+   "expected": [
+    "Revised forecast"
+   ],
+   "actual": [
+    "Revised forecast"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "mcp",
+   "operation": "warp-clients: commenter hidden notes",
+   "expected": [
+    "Revised forecast"
+   ],
+   "actual": [
+    "Revised forecast"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "sdk",
+   "operation": "warp-clients: commenter discovery addShape",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "http",
+   "operation": "warp-clients: commenter discovery addShape",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "mcp",
+   "operation": "warp-clients: commenter discovery addShape",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "sdk",
+   "operation": "warp-clients: commenter refusal addShape",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "http",
+   "operation": "warp-clients: commenter refusal addShape",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "mcp",
+   "operation": "warp-clients: commenter refusal addShape",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "sdk",
+   "operation": "warp-clients: commenter discovery setShapeStyle",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "http",
+   "operation": "warp-clients: commenter discovery setShapeStyle",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "mcp",
+   "operation": "warp-clients: commenter discovery setShapeStyle",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "sdk",
+   "operation": "warp-clients: commenter refusal setShapeStyle",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "http",
+   "operation": "warp-clients: commenter refusal setShapeStyle",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "mcp",
+   "operation": "warp-clients: commenter refusal setShapeStyle",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "sdk",
+   "operation": "commenter discovery setText",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "http",
+   "operation": "commenter discovery setText",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "mcp",
+   "operation": "commenter discovery setText",
+   "expected": "denied",
+   "actual": "denied"
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "sdk",
+   "operation": "commenter refusal setText",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "http",
+   "operation": "commenter refusal setText",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "mcp",
+   "operation": "commenter refusal setText",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "sdk",
+   "operation": "restore straight text",
+   "expected": [
+    "Revised forecast",
+    "none"
+   ],
+   "actual": [
+    "Revised forecast",
+    "none"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "http",
+   "operation": "restore straight text",
+   "expected": [
+    "Revised forecast",
+    "none"
+   ],
+   "actual": [
+    "Revised forecast",
+    "none"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "mcp",
+   "operation": "restore straight text",
+   "expected": [
+    "Revised forecast",
+    "none"
+   ],
+   "actual": [
+    "Revised forecast",
+    "none"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "sdk",
+   "operation": "warp-clients: review a concurrent rewrite",
+   "expected": "needs_review",
+   "actual": "needs_review"
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "http",
+   "operation": "warp-clients: review a concurrent rewrite",
+   "expected": "needs_review",
+   "actual": "needs_review"
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "mcp",
+   "operation": "warp-clients: review a concurrent rewrite",
+   "expected": "needs_review",
+   "actual": "needs_review"
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 creates, edits and resets curved slide text with the installed client [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "sdk",
+   "operation": "warp-clients: leave peer text intact",
+   "expected": [
+    "Peer correction",
+    "none"
+   ],
+   "actual": [
+    "Peer correction",
+    "none"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "http",
+   "operation": "warp-clients: leave peer text intact",
+   "expected": [
+    "Peer correction",
+    "none"
+   ],
+   "actual": [
+    "Peer correction",
+    "none"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/warp-clients.test.ts",
+   "title": "D08 compares editable text paths, peer changes, discovery and role checks over HTTP and MCP [cap:SL-18] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-TEXT]",
+   "surface": "mcp",
+   "operation": "warp-clients: leave peer text intact",
+   "expected": [
+    "Peer correction",
+    "none"
+   ],
+   "actual": [
+    "Peer correction",
+    "none"
+   ]
+  }
+ ]
+}

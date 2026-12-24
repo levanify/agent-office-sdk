@@ -8,6 +8,7 @@ import { dataWorkbooks } from './specimens/data-workbooks.ts'
 import { conditionWorkbooks } from './specimens/condition-workbooks.ts'
 import { functionWorkbooks } from './specimens/function-workbooks.ts'
 import { pageAndRuleWorkbooks } from './specimens/page-and-rule-workbooks.ts'
+import { newerCharts } from './specimens/newer-charts.ts'
 import { linkedWorkbooks } from './specimens/linked-workbooks.ts'
 import { noteDocuments } from './specimens/note-documents.ts'
 import { numberingDocuments } from './specimens/numbering-documents.ts'
@@ -54,5 +55,6 @@ export const specimens: readonly Specimen[] = [
   ...pageAndRuleWorkbooks,
   ...chartWorkbooks,
   ...analysisCharts,
+  ...newerCharts,
   ...traps,
 ]

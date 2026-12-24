@@ -14,6 +14,7 @@ import {
   words,
   textOr,
 } from './parts.ts'
+import { newerChartFacts } from './newer-chart-facts.ts'
 
 const pointsIn = (cache: PlainElement | undefined): string =>
   children(cache, 'pt')
@@ -50,6 +51,15 @@ function series(noted: Noted, place: string, one: PlainElement): void {
     noted.say(place + ' point ' + value(point, 'idx') + ' fill', colourOf(child(point, 'spPr', 'solidFill')))
   for (const label of children(child(one, 'dLbls'), 'dLbl'))
     noted.say(place + ' label ' + value(label, 'idx'), textOr(every(label, 't').map(words).join(''), 'shown'))
+  const beside = every(child(one, 'extLst'), 'datalabelsRange')[0]
+  noted.say(
+    place + ' words in labels',
+    beside &&
+      children(child(beside, 'dlblRangeCache'), 'pt')
+        .filter((its) => words(its) !== '')
+        .map((its) => attribute(its, 'idx') + '=' + words(its))
+        .join('; '),
+  )
   noted.say(place + ' labels show value', child(one, 'dLbls', 'showVal') && setting(child(one, 'dLbls', 'showVal')))
   noted.say(place + ' trend', value(one, 'trendline', 'trendlineType'))
   const bars = child(one, 'errBars')
@@ -74,11 +84,24 @@ function axis(noted: Noted, place: string, one: PlainElement): void {
   noted.say(place + ' title', textOr(every(child(one, 'title'), 't').map(words).join(''), undefined))
 }
 export function chartFacts(noted: Noted, file: Package, path: string, place: string): void {
-  const chart = child(file.xml(path), 'chart'),
+  const space = file.xml(path)
+  if (child(space, 'chartData') !== undefined) return newerChartFacts(noted, space, place)
+  const chart = child(space, 'chart'),
     area = child(chart, 'plotArea'),
     groups = elements(area).filter((one) => local(one.name).endsWith('Chart')),
     axes = elements(area).filter((one) => /^(cat|val|date|ser)Ax$/.test(local(one.name)))
   noted.say(place + ' kinds', groups.map((one) => local(one.name)).join(' '))
+  for (const group of groups) {
+    noted.say(place + ' radar', value(group, 'radarStyle'))
+    noted.say(place + ' hole', numberOf(value(group, 'holeSize')))
+    noted.say(place + ' starts at', numberOf(value(group, 'firstSliceAng')))
+    if (local(group.name) !== 'stockChart') continue
+    const bars = child(group, 'upDownBars')
+    noted.say(place + ' lines from high to low', child(group, 'hiLowLines') !== undefined)
+    noted.say(place + ' bars from open to close', bars !== undefined)
+    noted.say(place + ' rising fill', colourOf(child(bars, 'upBars', 'spPr', 'solidFill')))
+    noted.say(place + ' falling fill', colourOf(child(bars, 'downBars', 'spPr', 'solidFill')))
+  }
   noted.say(
     place + ' title',
     textOr(

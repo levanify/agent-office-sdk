@@ -1,0 +1,24 @@
+{
+  "id": "SL-57",
+  "build": "3cd08848a77527dd8530560f0006c279130d1b69",
+  "rows": [
+    {
+      "fixture": "slides",
+      "input": "2078a6e13ed851e13745d1126186c9a77937f7f31d0f2cb5300ffac911b5e17f",
+      "saved": "e1c4544db9264d198d417892daf53fb052cab9e2ce1f239785a3820161caa82b",
+      "at": "Slide 2 notes · saved by Office",
+      "operation": "notes of one line stay with their slide when another slide is moved in front. Notes of several lines are not compared",
+      "expected": "Say hello",
+      "actual": "Say hello"
+    },
+    {
+      "fixture": "slides",
+      "input": "2078a6e13ed851e13745d1126186c9a77937f7f31d0f2cb5300ffac911b5e17f",
+      "saved": "e1c4544db9264d198d417892daf53fb052cab9e2ce1f239785a3820161caa82b",
+      "at": "Slide 2 notes · reopened by us",
+      "operation": "notes of one line stay with their slide when another slide is moved in front. Notes of several lines are not compared",
+      "expected": "Say hello",
+      "actual": "Say hello"
+    }
+  ]
+}

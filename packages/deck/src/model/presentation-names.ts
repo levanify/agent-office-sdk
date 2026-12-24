@@ -1,6 +1,7 @@
 import {
   AllowedNames,
   chartDecisions,
+  chartStyleDecisions,
   diagramDecisions,
   drawingDecisions,
   newChartDecisions,
@@ -110,6 +111,7 @@ export const allowedInDecks = (): AllowedNames =>
     presentationDecisions,
     formulaDecisions,
     chartDecisions,
+    chartStyleDecisions,
     newChartDecisions,
     diagramDecisions,
     drawingDecisions,

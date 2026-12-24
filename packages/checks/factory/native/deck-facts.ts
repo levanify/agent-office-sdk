@@ -98,6 +98,10 @@ function table(noted: Noted, place: string, one: PlainElement): void {
     }
   }
 }
+const drawnIn = (one: PlainElement): readonly PlainElement[] => {
+  const newer = children(child(one, 'Choice'), 'graphicFrame')
+  return local(one.name) === 'AlternateContent' && newer.length > 0 ? newer : [one]
+}
 class Slide {
   #charts = 0
   readonly #file: Package
@@ -110,7 +114,7 @@ class Slide {
   }
   shapes(noted: Noted, parent: PlainElement | undefined, inside: string): readonly string[] {
     const names: string[] = []
-    for (const one of elements(parent)) {
+    for (const one of elements(parent).flatMap(drawnIn)) {
       const kind = local(one.name)
       if (!['sp', 'pic', 'graphicFrame', 'grpSp', 'cxnSp'].includes(kind)) continue
       const known = child(

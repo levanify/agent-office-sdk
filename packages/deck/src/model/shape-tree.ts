@@ -25,7 +25,7 @@ const shapeNames: readonly string[] = [
   'p:contentPart',
   'mc:AlternateContent',
 ]
-const understood: readonly string[] = ['a14', 'p14', 'p15', 'a16', 'wps', 'wpg']
+const understood: readonly string[] = ['a14', 'p14', 'p15', 'a16', 'wps', 'wpg', 'cx1', 'cx2']
 export const isShape = (e: Element): boolean => shapeNames.includes(e.name)
 
 export function shownChoice(e: Element): Element | undefined {
@@ -40,6 +40,20 @@ export function shownChoice(e: Element): Element | undefined {
   )
   return inside.find((c) => c.name !== 'p:contentPart') ?? inside[0]
 }
+export const onEachChoice = (e: Element, change: (shape: Element) => Element): Element =>
+  e.name !== 'mc:AlternateContent'
+    ? change(e)
+    : {
+        ...e,
+        children: e.children.map((c) =>
+          isElement(c)
+            ? {
+                ...c,
+                children: c.children.map((inside) => (isElement(inside) && isShape(inside) ? change(inside) : inside)),
+              }
+            : c,
+        ),
+      }
 export const aboutShape = (e: Element): Element | undefined => {
   const any =
     e.name === 'mc:AlternateContent'

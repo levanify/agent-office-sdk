@@ -1,0 +1,258 @@
+{
+  "id": "SL-32",
+  "build": "f90ce575ae012dcd31d5daf18d7ecbaa6c0c311f",
+  "rows": [
+    {
+      "fixture": "slide-chart",
+      "input": "12a056a016a9a3a8eae092b6a2c92717087178fd37b8b9aebedde4d639c042d0",
+      "saved": "be111c3351df01becfcaed34b839afdd180aa4660783bfbe7b1d3ab66ddbf48b",
+      "at": "Slide 1 chart 1 kinds · saved by Office",
+      "operation": "a chart of columns and a line stands on a slide, one of its values is changed and its second column series moves to the front",
+      "expected": "barChart lineChart",
+      "actual": "barChart lineChart"
+    },
+    {
+      "fixture": "slide-chart",
+      "input": "12a056a016a9a3a8eae092b6a2c92717087178fd37b8b9aebedde4d639c042d0",
+      "saved": "be111c3351df01becfcaed34b839afdd180aa4660783bfbe7b1d3ab66ddbf48b",
+      "at": "Slide 1 chart 1 title · saved by Office",
+      "operation": "a chart of columns and a line stands on a slide, one of its values is changed and its second column series moves to the front",
+      "expected": "Revenue and margin",
+      "actual": "Revenue and margin"
+    },
+    {
+      "fixture": "slide-chart",
+      "input": "12a056a016a9a3a8eae092b6a2c92717087178fd37b8b9aebedde4d639c042d0",
+      "saved": "be111c3351df01becfcaed34b839afdd180aa4660783bfbe7b1d3ab66ddbf48b",
+      "at": "Slide 1 chart 1 series · saved by Office",
+      "operation": "a chart of columns and a line stands on a slide, one of its values is changed and its second column series moves to the front",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "slide-chart",
+      "input": "12a056a016a9a3a8eae092b6a2c92717087178fd37b8b9aebedde4d639c042d0",
+      "saved": "be111c3351df01becfcaed34b839afdd180aa4660783bfbe7b1d3ab66ddbf48b",
+      "at": "Slide 1 chart 1 series 1 labels · saved by Office",
+      "operation": "a chart of columns and a line stands on a slide, one of its values is changed and its second column series moves to the front",
+      "expected": "0=Q1; 1=Q2; 2=Q3",
+      "actual": "0=Q1; 1=Q2; 2=Q3"
+    },
+    {
+      "fixture": "slide-chart",
+      "input": "12a056a016a9a3a8eae092b6a2c92717087178fd37b8b9aebedde4d639c042d0",
+      "saved": "be111c3351df01becfcaed34b839afdd180aa4660783bfbe7b1d3ab66ddbf48b",
+      "at": "Slide 1 chart 1 series 1 kind · saved by Office",
+      "operation": "a chart of columns and a line stands on a slide, one of its values is changed and its second column series moves to the front",
+      "expected": "barChart",
+      "actual": "barChart"
+    },
+    {
+      "fixture": "slide-chart",
+      "input": "12a056a016a9a3a8eae092b6a2c92717087178fd37b8b9aebedde4d639c042d0",
+      "saved": "be111c3351df01becfcaed34b839afdd180aa4660783bfbe7b1d3ab66ddbf48b",
+      "at": "Slide 1 chart 1 series 2 kind · saved by Office",
+      "operation": "a chart of columns and a line stands on a slide, one of its values is changed and its second column series moves to the front",
+      "expected": "barChart",
+      "actual": "barChart"
+    },
+    {
+      "fixture": "slide-chart",
+      "input": "12a056a016a9a3a8eae092b6a2c92717087178fd37b8b9aebedde4d639c042d0",
+      "saved": "be111c3351df01becfcaed34b839afdd180aa4660783bfbe7b1d3ab66ddbf48b",
+      "at": "Slide 1 chart 1 series 3 name · saved by Office",
+      "operation": "a chart of columns and a line stands on a slide, one of its values is changed and its second column series moves to the front",
+      "expected": "Margin",
+      "actual": "Margin"
+    },
+    {
+      "fixture": "slide-chart",
+      "input": "12a056a016a9a3a8eae092b6a2c92717087178fd37b8b9aebedde4d639c042d0",
+      "saved": "be111c3351df01becfcaed34b839afdd180aa4660783bfbe7b1d3ab66ddbf48b",
+      "at": "Slide 1 chart 1 series 3 kind · saved by Office",
+      "operation": "a chart of columns and a line stands on a slide, one of its values is changed and its second column series moves to the front",
+      "expected": "lineChart",
+      "actual": "lineChart"
+    },
+    {
+      "fixture": "slide-chart",
+      "input": "12a056a016a9a3a8eae092b6a2c92717087178fd37b8b9aebedde4d639c042d0",
+      "saved": "be111c3351df01becfcaed34b839afdd180aa4660783bfbe7b1d3ab66ddbf48b",
+      "at": "Slide 1 chart 1 series 3 values · saved by Office",
+      "operation": "a chart of columns and a line stands on a slide, one of its values is changed and its second column series moves to the front",
+      "expected": "0=18; 1=30; 2=52",
+      "actual": "0=18; 1=30; 2=52"
+    },
+    {
+      "fixture": "slide-chart",
+      "input": "12a056a016a9a3a8eae092b6a2c92717087178fd37b8b9aebedde4d639c042d0",
+      "saved": "be111c3351df01becfcaed34b839afdd180aa4660783bfbe7b1d3ab66ddbf48b",
+      "at": "Slide 1 chart 1 series 1 name · saved by Office",
+      "operation": "a chart of columns and a line stands on a slide, one of its values is changed and its second column series moves to the front",
+      "expected": "Costs",
+      "actual": "Costs"
+    },
+    {
+      "fixture": "slide-chart",
+      "input": "12a056a016a9a3a8eae092b6a2c92717087178fd37b8b9aebedde4d639c042d0",
+      "saved": "be111c3351df01becfcaed34b839afdd180aa4660783bfbe7b1d3ab66ddbf48b",
+      "at": "Slide 1 chart 1 series 1 values · saved by Office",
+      "operation": "a chart of columns and a line stands on a slide, one of its values is changed and its second column series moves to the front",
+      "expected": "0=94; 1=101; 2=108",
+      "actual": "0=94; 1=101; 2=108"
+    },
+    {
+      "fixture": "slide-chart",
+      "input": "12a056a016a9a3a8eae092b6a2c92717087178fd37b8b9aebedde4d639c042d0",
+      "saved": "be111c3351df01becfcaed34b839afdd180aa4660783bfbe7b1d3ab66ddbf48b",
+      "at": "Slide 1 chart 1 series 2 name · saved by Office",
+      "operation": "a chart of columns and a line stands on a slide, one of its values is changed and its second column series moves to the front",
+      "expected": "Revenue",
+      "actual": "Revenue"
+    },
+    {
+      "fixture": "slide-chart",
+      "input": "12a056a016a9a3a8eae092b6a2c92717087178fd37b8b9aebedde4d639c042d0",
+      "saved": "be111c3351df01becfcaed34b839afdd180aa4660783bfbe7b1d3ab66ddbf48b",
+      "at": "Slide 1 chart 1 series 2 values · saved by Office",
+      "operation": "a chart of columns and a line stands on a slide, one of its values is changed and its second column series moves to the front",
+      "expected": "0=112; 1=131; 2=160",
+      "actual": "0=112; 1=131; 2=160"
+    },
+    {
+      "fixture": "slide-chart",
+      "input": "12a056a016a9a3a8eae092b6a2c92717087178fd37b8b9aebedde4d639c042d0",
+      "saved": "be111c3351df01becfcaed34b839afdd180aa4660783bfbe7b1d3ab66ddbf48b",
+      "at": "Slide 1 chart 1 kinds · reopened by us",
+      "operation": "a chart of columns and a line stands on a slide, one of its values is changed and its second column series moves to the front",
+      "expected": "barChart lineChart",
+      "actual": "barChart lineChart"
+    },
+    {
+      "fixture": "slide-chart",
+      "input": "12a056a016a9a3a8eae092b6a2c92717087178fd37b8b9aebedde4d639c042d0",
+      "saved": "be111c3351df01becfcaed34b839afdd180aa4660783bfbe7b1d3ab66ddbf48b",
+      "at": "Slide 1 chart 1 title · reopened by us",
+      "operation": "a chart of columns and a line stands on a slide, one of its values is changed and its second column series moves to the front",
+      "expected": "Revenue and margin",
+      "actual": "Revenue and margin"
+    },
+    {
+      "fixture": "slide-chart",
+      "input": "12a056a016a9a3a8eae092b6a2c92717087178fd37b8b9aebedde4d639c042d0",
+      "saved": "be111c3351df01becfcaed34b839afdd180aa4660783bfbe7b1d3ab66ddbf48b",
+      "at": "Slide 1 chart 1 series · reopened by us",
+      "operation": "a chart of columns and a line stands on a slide, one of its values is changed and its second column series moves to the front",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "slide-chart",
+      "input": "12a056a016a9a3a8eae092b6a2c92717087178fd37b8b9aebedde4d639c042d0",
+      "saved": "be111c3351df01becfcaed34b839afdd180aa4660783bfbe7b1d3ab66ddbf48b",
+      "at": "Slide 1 chart 1 series 1 labels · reopened by us",
+      "operation": "a chart of columns and a line stands on a slide, one of its values is changed and its second column series moves to the front",
+      "expected": "0=Q1; 1=Q2; 2=Q3",
+      "actual": "0=Q1; 1=Q2; 2=Q3"
+    },
+    {
+      "fixture": "slide-chart",
+      "input": "12a056a016a9a3a8eae092b6a2c92717087178fd37b8b9aebedde4d639c042d0",
+      "saved": "be111c3351df01becfcaed34b839afdd180aa4660783bfbe7b1d3ab66ddbf48b",
+      "at": "Slide 1 chart 1 series 1 kind · reopened by us",
+      "operation": "a chart of columns and a line stands on a slide, one of its values is changed and its second column series moves to the front",
+      "expected": "barChart",
+      "actual": "barChart"
+    },
+    {
+      "fixture": "slide-chart",
+      "input": "12a056a016a9a3a8eae092b6a2c92717087178fd37b8b9aebedde4d639c042d0",
+      "saved": "be111c3351df01becfcaed34b839afdd180aa4660783bfbe7b1d3ab66ddbf48b",
+      "at": "Slide 1 chart 1 series 2 kind · reopened by us",
+      "operation": "a chart of columns and a line stands on a slide, one of its values is changed and its second column series moves to the front",
+      "expected": "barChart",
+      "actual": "barChart"
+    },
+    {
+      "fixture": "slide-chart",
+      "input": "12a056a016a9a3a8eae092b6a2c92717087178fd37b8b9aebedde4d639c042d0",
+      "saved": "be111c3351df01becfcaed34b839afdd180aa4660783bfbe7b1d3ab66ddbf48b",
+      "at": "Slide 1 chart 1 series 3 name · reopened by us",
+      "operation": "a chart of columns and a line stands on a slide, one of its values is changed and its second column series moves to the front",
+      "expected": "Margin",
+      "actual": "Margin"
+    },
+    {
+      "fixture": "slide-chart",
+      "input": "12a056a016a9a3a8eae092b6a2c92717087178fd37b8b9aebedde4d639c042d0",
+      "saved": "be111c3351df01becfcaed34b839afdd180aa4660783bfbe7b1d3ab66ddbf48b",
+      "at": "Slide 1 chart 1 series 3 kind · reopened by us",
+      "operation": "a chart of columns and a line stands on a slide, one of its values is changed and its second column series moves to the front",
+      "expected": "lineChart",
+      "actual": "lineChart"
+    },
+    {
+      "fixture": "slide-chart",
+      "input": "12a056a016a9a3a8eae092b6a2c92717087178fd37b8b9aebedde4d639c042d0",
+      "saved": "be111c3351df01becfcaed34b839afdd180aa4660783bfbe7b1d3ab66ddbf48b",
+      "at": "Slide 1 chart 1 series 3 values · reopened by us",
+      "operation": "a chart of columns and a line stands on a slide, one of its values is changed and its second column series moves to the front",
+      "expected": "0=18; 1=30; 2=52",
+      "actual": "0=18; 1=30; 2=52"
+    },
+    {
+      "fixture": "slide-chart",
+      "input": "12a056a016a9a3a8eae092b6a2c92717087178fd37b8b9aebedde4d639c042d0",
+      "saved": "be111c3351df01becfcaed34b839afdd180aa4660783bfbe7b1d3ab66ddbf48b",
+      "at": "Slide 1 chart 1 series 1 name · reopened by us",
+      "operation": "a chart of columns and a line stands on a slide, one of its values is changed and its second column series moves to the front",
+      "expected": "Costs",
+      "actual": "Costs"
+    },
+    {
+      "fixture": "slide-chart",
+      "input": "12a056a016a9a3a8eae092b6a2c92717087178fd37b8b9aebedde4d639c042d0",
+      "saved": "be111c3351df01becfcaed34b839afdd180aa4660783bfbe7b1d3ab66ddbf48b",
+      "at": "Slide 1 chart 1 series 1 values · reopened by us",
+      "operation": "a chart of columns and a line stands on a slide, one of its values is changed and its second column series moves to the front",
+      "expected": "0=94; 1=101; 2=108",
+      "actual": "0=94; 1=101; 2=108"
+    },
+    {
+      "fixture": "slide-chart",
+      "input": "12a056a016a9a3a8eae092b6a2c92717087178fd37b8b9aebedde4d639c042d0",
+      "saved": "be111c3351df01becfcaed34b839afdd180aa4660783bfbe7b1d3ab66ddbf48b",
+      "at": "Slide 1 chart 1 series 2 name · reopened by us",
+      "operation": "a chart of columns and a line stands on a slide, one of its values is changed and its second column series moves to the front",
+      "expected": "Revenue",
+      "actual": "Revenue"
+    },
+    {
+      "fixture": "slide-chart",
+      "input": "12a056a016a9a3a8eae092b6a2c92717087178fd37b8b9aebedde4d639c042d0",
+      "saved": "be111c3351df01becfcaed34b839afdd180aa4660783bfbe7b1d3ab66ddbf48b",
+      "at": "Slide 1 chart 1 series 2 values · reopened by us",
+      "operation": "a chart of columns and a line stands on a slide, one of its values is changed and its second column series moves to the front",
+      "expected": "0=112; 1=131; 2=160",
+      "actual": "0=112; 1=131; 2=160"
+    },
+    {
+      "fixture": "slide-chart",
+      "input": "12a056a016a9a3a8eae092b6a2c92717087178fd37b8b9aebedde4d639c042d0",
+      "saved": "be111c3351df01becfcaed34b839afdd180aa4660783bfbe7b1d3ab66ddbf48b",
+      "at": "page 1 says Q1 Q2 Q3 · in the PDF from Office",
+      "operation": "a chart of columns and a line stands on a slide, one of its values is changed and its second column series moves to the front",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "slide-chart",
+      "input": "12a056a016a9a3a8eae092b6a2c92717087178fd37b8b9aebedde4d639c042d0",
+      "saved": "be111c3351df01becfcaed34b839afdd180aa4660783bfbe7b1d3ab66ddbf48b",
+      "at": "page 1 says 180 60 160 50 · in the PDF from Office",
+      "operation": "a chart of columns and a line stands on a slide, one of its values is changed and its second column series moves to the front",
+      "expected": true,
+      "actual": true
+    }
+  ]
+}

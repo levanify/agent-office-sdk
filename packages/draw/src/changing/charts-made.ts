@@ -8,7 +8,9 @@ import { saveChart, storedChart } from '../charts/chart-files.ts'
 import { keyNamed } from '../charts/find-in-chart.ts'
 import type { ChartSeat, HasCharts } from '../charts/has-charts.ts'
 import { withReadableLabels } from '../charts/label-colours.ts'
-import { chartKinds, newChart } from '../charts/new-chart.ts'
+import { chartKinds } from '../charts/chart-kinds.data.ts'
+import { stockNamed } from '../charts/chart-spec.ts'
+import { newChart } from '../charts/new-chart.ts'
 import { Link, LinkId } from '../model/margin.ts'
 import { WholeChartSource, gather } from './chart-source.ts'
 import { linksOf, newLinks, type ChartHere, type ChartReason } from './chart-step.ts'
@@ -27,9 +29,13 @@ export const ChartMade = z.strictObject({
     ])
     .optional()
     .describe('Static count or upper bounds. Column or Pareto combo.'),
-  kind: z.enum(chartKinds),
+  kind: z
+    .enum(chartKinds)
+    .describe(
+      'Funnel, treemap, sunburst: one series. Gauge: one series of value, minimum, further band starts, maximum. Candlestick: series open, high, low, close. High_low_close: no open',
+    ),
   data: WholeChartSource,
-  title: z.string().max(2_000).optional().describe('What the chart shows'),
+  title: z.string().max(2_000).optional(),
   name: ChartName.optional(),
   totals: z.array(PointRef).max(1_000).optional().describe('Bridge totals, default first and last'),
 })
@@ -65,7 +71,7 @@ export function addedChart(
     return refuse('invalid', 'Use a combo with one category series for Pareto')
   if (input.snapshotBins !== undefined && (input.data.artifact !== undefined || input.totals !== undefined))
     return refuse('invalid', 'Use a local sample without linked files or bridge totals')
-  const gathered = gather(file.charts, context, input.data, seat.at)
+  const gathered = gather(file.charts, context, input.data, seat.at, stockNamed(input.kind))
   if (isRefusal(gathered)) return gathered
   const data =
     input.snapshotBox !== undefined

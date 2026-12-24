@@ -1,0 +1,1377 @@
+{
+ "id": "CMD-SPREADSHEET-SET-FILTER",
+ "build": "56c729d7b128158e2e3c9c9882ef7a5be8227a6a",
+ "run": "Bun test run of order-clients.test.ts",
+ "fixture": "The files that these cases create: packages/checks/src/server/order-clients.test.ts",
+ "kind": "integration",
+ "rows": [
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares displayed row order and overlapping visibility through the installed client [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "sdk",
+   "operation": "find sort",
+   "expected": [
+    "spreadsheet.sort",
+    "editor",
+    "allowed",
+    "edit",
+    1
+   ],
+   "actual": [
+    "spreadsheet.sort",
+    "editor",
+    "allowed",
+    "edit",
+    1
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares sorting, masking, retry and manual visibility over HTTP and MCP [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "http",
+   "operation": "find sort",
+   "expected": [
+    "spreadsheet.sort",
+    "editor",
+    "allowed",
+    "edit",
+    1
+   ],
+   "actual": [
+    "spreadsheet.sort",
+    "editor",
+    "allowed",
+    "edit",
+    1
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares sorting, masking, retry and manual visibility over HTTP and MCP [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "mcp",
+   "operation": "find sort",
+   "expected": [
+    "spreadsheet.sort",
+    "editor",
+    "allowed",
+    "edit",
+    1
+   ],
+   "actual": [
+    "spreadsheet.sort",
+    "editor",
+    "allowed",
+    "edit",
+    1
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares displayed row order and overlapping visibility through the installed client [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "sdk",
+   "operation": "sort explains rendered styles",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares sorting, masking, retry and manual visibility over HTTP and MCP [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "http",
+   "operation": "sort explains rendered styles",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares sorting, masking, retry and manual visibility over HTTP and MCP [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "mcp",
+   "operation": "sort explains rendered styles",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares displayed row order and overlapping visibility through the installed client [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "sdk",
+   "operation": "find setFilter",
+   "expected": [
+    "spreadsheet.setFilter",
+    "editor",
+    "allowed",
+    "edit",
+    1
+   ],
+   "actual": [
+    "spreadsheet.setFilter",
+    "editor",
+    "allowed",
+    "edit",
+    1
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares sorting, masking, retry and manual visibility over HTTP and MCP [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "http",
+   "operation": "find setFilter",
+   "expected": [
+    "spreadsheet.setFilter",
+    "editor",
+    "allowed",
+    "edit",
+    1
+   ],
+   "actual": [
+    "spreadsheet.setFilter",
+    "editor",
+    "allowed",
+    "edit",
+    1
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares sorting, masking, retry and manual visibility over HTTP and MCP [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "mcp",
+   "operation": "find setFilter",
+   "expected": [
+    "spreadsheet.setFilter",
+    "editor",
+    "allowed",
+    "edit",
+    1
+   ],
+   "actual": [
+    "spreadsheet.setFilter",
+    "editor",
+    "allowed",
+    "edit",
+    1
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares displayed row order and overlapping visibility through the installed client [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "sdk",
+   "operation": "setFilter explains rendered styles",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares sorting, masking, retry and manual visibility over HTTP and MCP [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "http",
+   "operation": "setFilter explains rendered styles",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares sorting, masking, retry and manual visibility over HTTP and MCP [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "mcp",
+   "operation": "setFilter explains rendered styles",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares displayed row order and overlapping visibility through the installed client [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "sdk",
+   "operation": "find setHidden",
+   "expected": [
+    "spreadsheet.setHidden",
+    "editor",
+    "allowed",
+    "edit",
+    1
+   ],
+   "actual": [
+    "spreadsheet.setHidden",
+    "editor",
+    "allowed",
+    "edit",
+    1
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares sorting, masking, retry and manual visibility over HTTP and MCP [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "http",
+   "operation": "find setHidden",
+   "expected": [
+    "spreadsheet.setHidden",
+    "editor",
+    "allowed",
+    "edit",
+    1
+   ],
+   "actual": [
+    "spreadsheet.setHidden",
+    "editor",
+    "allowed",
+    "edit",
+    1
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares sorting, masking, retry and manual visibility over HTTP and MCP [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "mcp",
+   "operation": "find setHidden",
+   "expected": [
+    "spreadsheet.setHidden",
+    "editor",
+    "allowed",
+    "edit",
+    1
+   ],
+   "actual": [
+    "spreadsheet.setHidden",
+    "editor",
+    "allowed",
+    "edit",
+    1
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares displayed row order and overlapping visibility through the installed client [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "sdk",
+   "operation": "acknowledge once on retry",
+   "expected": [
+    2,
+    3,
+    3,
+    true
+   ],
+   "actual": [
+    2,
+    3,
+    3,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares sorting, masking, retry and manual visibility over HTTP and MCP [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "http",
+   "operation": "acknowledge once on retry",
+   "expected": [
+    2,
+    3,
+    3,
+    true
+   ],
+   "actual": [
+    2,
+    3,
+    3,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares sorting, masking, retry and manual visibility over HTTP and MCP [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "mcp",
+   "operation": "acknowledge once on retry",
+   "expected": [
+    2,
+    3,
+    3,
+    true
+   ],
+   "actual": [
+    2,
+    3,
+    3,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares displayed row order and overlapping visibility through the installed client [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "sdk",
+   "operation": "restart and retain stable ties",
+   "expected": [
+    "ink",
+    "clip",
+    "bag",
+    "pen",
+    "paper"
+   ],
+   "actual": [
+    "ink",
+    "clip",
+    "bag",
+    "pen",
+    "paper"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares sorting, masking, retry and manual visibility over HTTP and MCP [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "http",
+   "operation": "restart and retain stable ties",
+   "expected": [
+    "ink",
+    "clip",
+    "bag",
+    "pen",
+    "paper"
+   ],
+   "actual": [
+    "ink",
+    "clip",
+    "bag",
+    "pen",
+    "paper"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares sorting, masking, retry and manual visibility over HTTP and MCP [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "mcp",
+   "operation": "restart and retain stable ties",
+   "expected": [
+    "ink",
+    "clip",
+    "bag",
+    "pen",
+    "paper"
+   ],
+   "actual": [
+    "ink",
+    "clip",
+    "bag",
+    "pen",
+    "paper"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares displayed row order and overlapping visibility through the installed client [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "sdk",
+   "operation": "the note follows its record",
+   "expected": "Ink only",
+   "actual": "Ink only"
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares sorting, masking, retry and manual visibility over HTTP and MCP [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "http",
+   "operation": "the note follows its record",
+   "expected": "Ink only",
+   "actual": "Ink only"
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares sorting, masking, retry and manual visibility over HTTP and MCP [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "mcp",
+   "operation": "the note follows its record",
+   "expected": "Ink only",
+   "actual": "Ink only"
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares displayed row order and overlapping visibility through the installed client [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "sdk",
+   "operation": "undo sorting",
+   "expected": [
+    "pen",
+    "ink",
+    "bag",
+    "clip",
+    "paper"
+   ],
+   "actual": [
+    "pen",
+    "ink",
+    "bag",
+    "clip",
+    "paper"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares sorting, masking, retry and manual visibility over HTTP and MCP [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "http",
+   "operation": "undo sorting",
+   "expected": [
+    "pen",
+    "ink",
+    "bag",
+    "clip",
+    "paper"
+   ],
+   "actual": [
+    "pen",
+    "ink",
+    "bag",
+    "clip",
+    "paper"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares sorting, masking, retry and manual visibility over HTTP and MCP [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "mcp",
+   "operation": "undo sorting",
+   "expected": [
+    "pen",
+    "ink",
+    "bag",
+    "clip",
+    "paper"
+   ],
+   "actual": [
+    "pen",
+    "ink",
+    "bag",
+    "clip",
+    "paper"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares displayed row order and overlapping visibility through the installed client [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "sdk",
+   "operation": "redo sorting",
+   "expected": [
+    "ink",
+    "clip",
+    "bag",
+    "pen",
+    "paper"
+   ],
+   "actual": [
+    "ink",
+    "clip",
+    "bag",
+    "pen",
+    "paper"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares sorting, masking, retry and manual visibility over HTTP and MCP [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "http",
+   "operation": "redo sorting",
+   "expected": [
+    "ink",
+    "clip",
+    "bag",
+    "pen",
+    "paper"
+   ],
+   "actual": [
+    "ink",
+    "clip",
+    "bag",
+    "pen",
+    "paper"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares sorting, masking, retry and manual visibility over HTTP and MCP [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "mcp",
+   "operation": "redo sorting",
+   "expected": [
+    "ink",
+    "clip",
+    "bag",
+    "pen",
+    "paper"
+   ],
+   "actual": [
+    "ink",
+    "clip",
+    "bag",
+    "pen",
+    "paper"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares displayed row order and overlapping visibility through the installed client [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "sdk",
+   "operation": "filter retry",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares sorting, masking, retry and manual visibility over HTTP and MCP [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "http",
+   "operation": "filter retry",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares sorting, masking, retry and manual visibility over HTTP and MCP [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "mcp",
+   "operation": "filter retry",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares displayed row order and overlapping visibility through the installed client [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "sdk",
+   "operation": "count a hidden but matching price only in the first subtotal",
+   "expected": [
+    18,
+    9
+   ],
+   "actual": [
+    18,
+    9
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares sorting, masking, retry and manual visibility over HTTP and MCP [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "http",
+   "operation": "count a hidden but matching price only in the first subtotal",
+   "expected": [
+    18,
+    9
+   ],
+   "actual": [
+    18,
+    9
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares sorting, masking, retry and manual visibility over HTTP and MCP [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "mcp",
+   "operation": "count a hidden but matching price only in the first subtotal",
+   "expected": [
+    18,
+    9
+   ],
+   "actual": [
+    18,
+    9
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares displayed row order and overlapping visibility through the installed client [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "sdk",
+   "operation": "include the newly matching west price",
+   "expected": [
+    23,
+    14
+   ],
+   "actual": [
+    23,
+    14
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares sorting, masking, retry and manual visibility over HTTP and MCP [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "http",
+   "operation": "include the newly matching west price",
+   "expected": [
+    23,
+    14
+   ],
+   "actual": [
+    23,
+    14
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares sorting, masking, retry and manual visibility over HTTP and MCP [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "mcp",
+   "operation": "include the newly matching west price",
+   "expected": [
+    23,
+    14
+   ],
+   "actual": [
+    23,
+    14
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares displayed row order and overlapping visibility through the installed client [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "sdk",
+   "operation": "undo the new colour threshold",
+   "expected": [
+    18,
+    9
+   ],
+   "actual": [
+    18,
+    9
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares sorting, masking, retry and manual visibility over HTTP and MCP [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "http",
+   "operation": "undo the new colour threshold",
+   "expected": [
+    18,
+    9
+   ],
+   "actual": [
+    18,
+    9
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares sorting, masking, retry and manual visibility over HTTP and MCP [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "mcp",
+   "operation": "undo the new colour threshold",
+   "expected": [
+    18,
+    9
+   ],
+   "actual": [
+    18,
+    9
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares displayed row order and overlapping visibility through the installed client [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "sdk",
+   "operation": "redo the new colour threshold",
+   "expected": [
+    23,
+    14
+   ],
+   "actual": [
+    23,
+    14
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares sorting, masking, retry and manual visibility over HTTP and MCP [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "http",
+   "operation": "redo the new colour threshold",
+   "expected": [
+    23,
+    14
+   ],
+   "actual": [
+    23,
+    14
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares sorting, masking, retry and manual visibility over HTTP and MCP [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "mcp",
+   "operation": "redo the new colour threshold",
+   "expected": [
+    23,
+    14
+   ],
+   "actual": [
+    23,
+    14
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares displayed row order and overlapping visibility through the installed client [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "sdk",
+   "operation": "list and condition intersect",
+   "expected": [
+    18,
+    9
+   ],
+   "actual": [
+    18,
+    9
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares sorting, masking, retry and manual visibility over HTTP and MCP [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "http",
+   "operation": "list and condition intersect",
+   "expected": [
+    18,
+    9
+   ],
+   "actual": [
+    18,
+    9
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares sorting, masking, retry and manual visibility over HTTP and MCP [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "mcp",
+   "operation": "list and condition intersect",
+   "expected": [
+    18,
+    9
+   ],
+   "actual": [
+    18,
+    9
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares displayed row order and overlapping visibility through the installed client [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "sdk",
+   "operation": "manual row remains hidden",
+   "expected": [
+    29,
+    20
+   ],
+   "actual": [
+    29,
+    20
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares sorting, masking, retry and manual visibility over HTTP and MCP [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "http",
+   "operation": "manual row remains hidden",
+   "expected": [
+    29,
+    20
+   ],
+   "actual": [
+    29,
+    20
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares sorting, masking, retry and manual visibility over HTTP and MCP [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "mcp",
+   "operation": "manual row remains hidden",
+   "expected": [
+    29,
+    20
+   ],
+   "actual": [
+    29,
+    20
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares displayed row order and overlapping visibility through the installed client [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "sdk",
+   "operation": "private font mask",
+   "expected": [
+    "Sheet1!2:2",
+    "Sheet1!6:6"
+   ],
+   "actual": [
+    "Sheet1!2:2",
+    "Sheet1!6:6"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares sorting, masking, retry and manual visibility over HTTP and MCP [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "http",
+   "operation": "private font mask",
+   "expected": [
+    "Sheet1!2:2",
+    "Sheet1!6:6"
+   ],
+   "actual": [
+    "Sheet1!2:2",
+    "Sheet1!6:6"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares sorting, masking, retry and manual visibility over HTTP and MCP [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "mcp",
+   "operation": "private font mask",
+   "expected": [
+    "Sheet1!2:2",
+    "Sheet1!6:6"
+   ],
+   "actual": [
+    "Sheet1!2:2",
+    "Sheet1!6:6"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares displayed row order and overlapping visibility through the installed client [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "sdk",
+   "operation": "viewer reads without changing the shared mask",
+   "expected": [
+    "Sheet1!2:2",
+    "Sheet1!6:6"
+   ],
+   "actual": [
+    "Sheet1!2:2",
+    "Sheet1!6:6"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares sorting, masking, retry and manual visibility over HTTP and MCP [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "http",
+   "operation": "viewer reads without changing the shared mask",
+   "expected": [
+    "Sheet1!2:2",
+    "Sheet1!6:6"
+   ],
+   "actual": [
+    "Sheet1!2:2",
+    "Sheet1!6:6"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares sorting, masking, retry and manual visibility over HTTP and MCP [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "mcp",
+   "operation": "viewer reads without changing the shared mask",
+   "expected": [
+    "Sheet1!2:2",
+    "Sheet1!6:6"
+   ],
+   "actual": [
+    "Sheet1!2:2",
+    "Sheet1!6:6"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares displayed row order and overlapping visibility through the installed client [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "sdk",
+   "operation": "viewer cannot sort",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares sorting, masking, retry and manual visibility over HTTP and MCP [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "http",
+   "operation": "viewer cannot sort",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares sorting, masking, retry and manual visibility over HTTP and MCP [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "mcp",
+   "operation": "viewer cannot sort",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares displayed row order and overlapping visibility through the installed client [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "sdk",
+   "operation": "viewer cannot setFilter",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares sorting, masking, retry and manual visibility over HTTP and MCP [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "http",
+   "operation": "viewer cannot setFilter",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares sorting, masking, retry and manual visibility over HTTP and MCP [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "mcp",
+   "operation": "viewer cannot setFilter",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares displayed row order and overlapping visibility through the installed client [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "sdk",
+   "operation": "viewer cannot setHidden",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares sorting, masking, retry and manual visibility over HTTP and MCP [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "http",
+   "operation": "viewer cannot setHidden",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares sorting, masking, retry and manual visibility over HTTP and MCP [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "mcp",
+   "operation": "viewer cannot setHidden",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares displayed row order and overlapping visibility through the installed client [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "sdk",
+   "operation": "commenter reads without changing the shared mask",
+   "expected": [
+    "Sheet1!2:2",
+    "Sheet1!6:6"
+   ],
+   "actual": [
+    "Sheet1!2:2",
+    "Sheet1!6:6"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares sorting, masking, retry and manual visibility over HTTP and MCP [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "http",
+   "operation": "commenter reads without changing the shared mask",
+   "expected": [
+    "Sheet1!2:2",
+    "Sheet1!6:6"
+   ],
+   "actual": [
+    "Sheet1!2:2",
+    "Sheet1!6:6"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares sorting, masking, retry and manual visibility over HTTP and MCP [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "mcp",
+   "operation": "commenter reads without changing the shared mask",
+   "expected": [
+    "Sheet1!2:2",
+    "Sheet1!6:6"
+   ],
+   "actual": [
+    "Sheet1!2:2",
+    "Sheet1!6:6"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares displayed row order and overlapping visibility through the installed client [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "sdk",
+   "operation": "commenter cannot sort",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares sorting, masking, retry and manual visibility over HTTP and MCP [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "http",
+   "operation": "commenter cannot sort",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares sorting, masking, retry and manual visibility over HTTP and MCP [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "mcp",
+   "operation": "commenter cannot sort",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares displayed row order and overlapping visibility through the installed client [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "sdk",
+   "operation": "commenter cannot setFilter",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares sorting, masking, retry and manual visibility over HTTP and MCP [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "http",
+   "operation": "commenter cannot setFilter",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares sorting, masking, retry and manual visibility over HTTP and MCP [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "mcp",
+   "operation": "commenter cannot setFilter",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares displayed row order and overlapping visibility through the installed client [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "sdk",
+   "operation": "commenter cannot setHidden",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares sorting, masking, retry and manual visibility over HTTP and MCP [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "http",
+   "operation": "commenter cannot setHidden",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares sorting, masking, retry and manual visibility over HTTP and MCP [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "mcp",
+   "operation": "commenter cannot setHidden",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares displayed row order and overlapping visibility through the installed client [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "sdk",
+   "operation": "other workspace",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares sorting, masking, retry and manual visibility over HTTP and MCP [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "http",
+   "operation": "other workspace",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares sorting, masking, retry and manual visibility over HTTP and MCP [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "mcp",
+   "operation": "other workspace",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares displayed row order and overlapping visibility through the installed client [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "sdk",
+   "operation": "invalid colour pair",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares sorting, masking, retry and manual visibility over HTTP and MCP [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "http",
+   "operation": "invalid colour pair",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares sorting, masking, retry and manual visibility over HTTP and MCP [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "mcp",
+   "operation": "invalid colour pair",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares displayed row order and overlapping visibility through the installed client [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "sdk",
+   "operation": "invalid row target",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares sorting, masking, retry and manual visibility over HTTP and MCP [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "http",
+   "operation": "invalid row target",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares sorting, masking, retry and manual visibility over HTTP and MCP [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "mcp",
+   "operation": "invalid row target",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares displayed row order and overlapping visibility through the installed client [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "sdk",
+   "operation": "invalid filter rolls back preceding edits",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares sorting, masking, retry and manual visibility over HTTP and MCP [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "http",
+   "operation": "invalid filter rolls back preceding edits",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares sorting, masking, retry and manual visibility over HTTP and MCP [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "mcp",
+   "operation": "invalid filter rolls back preceding edits",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares displayed row order and overlapping visibility through the installed client [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "sdk",
+   "operation": "rollback restores products",
+   "expected": [
+    "ink",
+    "clip",
+    "bag",
+    "pen",
+    "paper"
+   ],
+   "actual": [
+    "ink",
+    "clip",
+    "bag",
+    "pen",
+    "paper"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares sorting, masking, retry and manual visibility over HTTP and MCP [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "http",
+   "operation": "rollback restores products",
+   "expected": [
+    "ink",
+    "clip",
+    "bag",
+    "pen",
+    "paper"
+   ],
+   "actual": [
+    "ink",
+    "clip",
+    "bag",
+    "pen",
+    "paper"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares sorting, masking, retry and manual visibility over HTTP and MCP [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "mcp",
+   "operation": "rollback restores products",
+   "expected": [
+    "ink",
+    "clip",
+    "bag",
+    "pen",
+    "paper"
+   ],
+   "actual": [
+    "ink",
+    "clip",
+    "bag",
+    "pen",
+    "paper"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares displayed row order and overlapping visibility through the installed client [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "sdk",
+   "operation": "rollback restores manual and filtered states",
+   "expected": [
+    29,
+    20
+   ],
+   "actual": [
+    29,
+    20
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares sorting, masking, retry and manual visibility over HTTP and MCP [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "http",
+   "operation": "rollback restores manual and filtered states",
+   "expected": [
+    29,
+    20
+   ],
+   "actual": [
+    29,
+    20
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares sorting, masking, retry and manual visibility over HTTP and MCP [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "mcp",
+   "operation": "rollback restores manual and filtered states",
+   "expected": [
+    29,
+    20
+   ],
+   "actual": [
+    29,
+    20
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares displayed row order and overlapping visibility through the installed client [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "sdk",
+   "operation": "stale exact filter",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares sorting, masking, retry and manual visibility over HTTP and MCP [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "http",
+   "operation": "stale exact filter",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares sorting, masking, retry and manual visibility over HTTP and MCP [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "mcp",
+   "operation": "stale exact filter",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares displayed row order and overlapping visibility through the installed client [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "sdk",
+   "operation": "protected sort",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares sorting, masking, retry and manual visibility over HTTP and MCP [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "http",
+   "operation": "protected sort",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares sorting, masking, retry and manual visibility over HTTP and MCP [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "mcp",
+   "operation": "protected sort",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares displayed row order and overlapping visibility through the installed client [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "sdk",
+   "operation": "protected setFilter",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares sorting, masking, retry and manual visibility over HTTP and MCP [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "http",
+   "operation": "protected setFilter",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares sorting, masking, retry and manual visibility over HTTP and MCP [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "mcp",
+   "operation": "protected setFilter",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares displayed row order and overlapping visibility through the installed client [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "sdk",
+   "operation": "protected setHidden",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares sorting, masking, retry and manual visibility over HTTP and MCP [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "http",
+   "operation": "protected setHidden",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares sorting, masking, retry and manual visibility over HTTP and MCP [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "mcp",
+   "operation": "protected setHidden",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares displayed row order and overlapping visibility through the installed client [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "sdk",
+   "operation": "locked totals still distinguish manual hiding",
+   "expected": [
+    29,
+    20
+   ],
+   "actual": [
+    29,
+    20
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares sorting, masking, retry and manual visibility over HTTP and MCP [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "http",
+   "operation": "locked totals still distinguish manual hiding",
+   "expected": [
+    29,
+    20
+   ],
+   "actual": [
+    29,
+    20
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/order-clients.test.ts",
+   "title": "S12 S13 S08 compares sorting, masking, retry and manual visibility over HTTP and MCP [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]",
+   "surface": "mcp",
+   "operation": "locked totals still distinguish manual hiding",
+   "expected": [
+    29,
+    20
+   ],
+   "actual": [
+    29,
+    20
+   ]
+  }
+ ]
+}

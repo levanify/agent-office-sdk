@@ -9,9 +9,11 @@ import { chartSays } from '../../charts/chart-says.ts'
 import type { Dots, Labels, LabelPlace, Line, LineBlanks, Rows } from '../../charts/chart-spec.ts'
 import { clustered, linesOf, type Chart } from '../../charts/chart.ts'
 import { bridgeConnectors } from '../../charts/finance-data.ts'
+import { gaugeTarget } from '../../charts/gauge-values.ts'
 import { derivedNumbers } from '../../charts/derived.ts'
 import { labelTextsOf, withHeadings } from '../../charts/formats-of-values.ts'
 import { nameOf, shownSeries } from '../../charts/find-in-chart.ts'
+import { stockColoursIn, type StockColour } from '../../charts/stock.ts'
 import { dashNamed, themeNamed } from '../../charts/looks.ts'
 import type { HasCharts } from '../../charts/has-charts.ts'
 
@@ -62,12 +64,19 @@ export interface AxisFacts {
   readonly unit: number | undefined
   readonly labels: 'next' | 'low' | 'high' | 'none'
 }
+export interface GaugeInk {
+  readonly series: number
+  readonly point: number
+  readonly name: string
+  readonly ink: SeriesInk | undefined
+}
 export interface ChartFacts {
   readonly editable: boolean
   readonly canSwitchPoints: boolean
   readonly why: string
   readonly kind: string
-  readonly finance: 'bridge' | 'football_field' | 'stacked_totals' | 'growth' | undefined
+  readonly finance: 'bridge' | 'football_field' | 'stacked_totals' | 'growth' | 'gauge' | undefined
+  readonly gauge?: readonly GaugeInk[] | undefined
   readonly title: string
   readonly notes: readonly string[]
   readonly legend: 'right' | 'left' | 'top' | 'bottom' | 'corner' | 'none'
@@ -79,6 +88,7 @@ export interface ChartFacts {
   readonly bubbleScale?: number
   readonly percentageBase?: ReturnType<typeof percentageBase>
   readonly alignClusterLabels?: boolean
+  readonly stock?: readonly StockColour[] | undefined
   readonly gap: number | undefined
   readonly series: readonly SeriesFacts[]
   readonly axes: Readonly<Partial<Record<AxisName, AxisFacts>>>
@@ -159,6 +169,23 @@ function connectorFacts(spec: Chart['spec']): ChartFacts['connectors'] {
     ink: looks.every((look) => colour(look.ink) === colour(one.ink)) ? one.ink : undefined,
   }
 }
+function gaugeInks({ finance, plot }: Chart['spec'], names: readonly string[]): ChartFacts['gauge'] {
+  if (finance?.kind !== 'gauge' || plot.kind !== 'rings') return undefined
+  return plot.series.flatMap((line, i) =>
+    plot.rows.keys.flatMap((key, row) =>
+      gaugeTarget(finance, line.number, row) === undefined && !(row === 0 && line.number === finance.parts.value)
+        ? []
+        : [
+            {
+              series: i + 1,
+              point: row + 1,
+              name: names[row] ?? '',
+              ink: inkIn(line.points.find((p) => p.key === key)?.parts.find((e) => e.name === 'c:spPr')),
+            },
+          ],
+    ),
+  )
+}
 const labelLook = (labels: Labels | undefined): Pick<SeriesFacts, 'labels' | 'labelPlace' | 'labelFormat'> =>
   labels === undefined || labels.gone
     ? { labels: [], labelPlace: undefined, labelFormat: '' }
@@ -217,6 +244,7 @@ const axisFacts = (a: Axis): AxisFacts => ({
 
 function kindOf({ plot }: Chart['spec']): string {
   if (plot.kind === 'dots') return plot.sized ? 'bubble' : 'scatter'
+  if (plot.kind === 'blocks') return plot.drawn
   if (plot.kind !== 'axes') return plot.kind === 'pie' ? 'pie' : 'doughnut'
   const [g] = plot.groups,
     name = `${g.stack === 'none' ? '' : `${g.stack}_`}${g.kind}`
@@ -270,6 +298,7 @@ export function chartFacts(
     why: '',
     kind: kindOf(spec),
     finance: finance?.kind,
+    gauge: gaugeInks(spec, names),
     title: spec.title?.text ?? '',
     notes: says.notes,
     legend: legend?.side ?? 'none',
@@ -279,6 +308,7 @@ export function chartFacts(
       plot.kind === 'axes' && plot.groups.some((g) => g.kind === 'area' && g.stack !== 'none')
         ? areaBlanks(spec.keptInside)
         : undefined,
+    stock: stockColoursIn(spec),
     gap: spacing?.gap,
     series: shownSeries(spec).map((s, i) => {
       const group =

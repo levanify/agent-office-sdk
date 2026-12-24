@@ -1,0 +1,14 @@
+{
+  "id": "DO-33",
+  "kind": "integration",
+  "build": "56c729d7b128158e2e3c9c9882ef7a5be8227a6a",
+  "run": "Bun test run of nested-clients.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/nested-clients.test.ts",
+  "scope": "11 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "33 matched",
+  "actual": "33 matched",
+  "path": "docs/coverage/evidence/do-33-56c729d7-integration-results.json",
+  "digest": "7a125aced6073fabfc1b685dab589afd1ebba12e4470da506c797f79a98f499d"
+}

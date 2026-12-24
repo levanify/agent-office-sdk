@@ -1,0 +1,11 @@
+{
+  "id": "SH-55",
+  "kind": "red",
+  "build": "3989e68ad638cc9b1818b6fac2e0cfab9aab3723",
+  "run": "bun run test --workers=1 packages/draw/src/charts/kept-in-newer-kinds.test.ts",
+  "fixture": "The charts, decks, documents or workbooks that the case makes, on the commit that held only the tests.",
+  "expected": "Received: undefined",
+  "actual": "AssertionError: expect(received).toBeDefined()\n\nReceived: undefined",
+  "file": "packages/draw/src/charts/kept-in-newer-kinds.test.ts",
+  "title": "H14 fills unfilled bars with the very colour that was reported for them, when that is asked for [cap:SH-55]"
+}

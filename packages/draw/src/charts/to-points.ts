@@ -6,7 +6,7 @@ import type { Axes, ChartSpec, Data, Dots, Line, Plot, Source } from './chart-sp
 import { asColourElement, asItWas, dotMarker, fillColour, lostPieces, mainColour, styledFor } from './convert-series.ts'
 import { dotAxes, plainLabels, seriesColour, withFormat } from './defaults.ts'
 import { readsPosition, settled } from './derived.ts'
-import { newLine } from './new-chart.ts'
+import { newLine } from './new-series.ts'
 import { matched } from './change-data.ts'
 import { isNumber } from './new-data.ts'
 import { wouldLose, type KindChange } from './kind-options.ts'
@@ -30,7 +30,9 @@ export function asDots(spec: ChartSpec, change: KindChange, source: Source): Cha
           : 'dots'
         : plot.kind === 'axes'
           ? drawnAs(plot.groups.find((g) => g.series.some((s) => s.number === number)) ?? plot.groups[0])
-          : plot.kind
+          : plot.kind === 'blocks'
+            ? plot.drawn
+            : plot.kind
   const lost = wouldLose(
     old.flatMap((s) => lostPieces(s, drawn)),
     change.mayLose,

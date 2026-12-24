@@ -19,15 +19,31 @@ function valuesFor(kind: ChartKind, value: number) {
     case 'pie':
     case 'doughnut':
     case 'growth_line':
+    case 'funnel':
+    case 'treemap':
+    case 'sunburst':
       return { labels, series: series.slice(0, 1) }
     case 'bridge':
       return { labels: ['Open', 'Sales', 'Close'], series: [{ name: 'Step', values: [50, value, 50 + value] }] }
+    case 'gauge':
+      return { labels: ['Score', 'Minimum', 'Maximum'], series: [{ name: 'Score', values: [value, 0, 90] }] }
     case 'football_field':
       return {
         labels,
         series: [
           { name: 'Low', values: [12, value, 38] },
           { name: 'High', values: [87, 90, 98] },
+        ],
+      }
+    case 'candlestick':
+    case 'high_low_close':
+      return {
+        labels,
+        series: [
+          ...(kind === 'candlestick' ? [{ name: 'Open', values: [25, value, 80] }] : []),
+          { name: 'High', values: [90, 91, 98] },
+          { name: 'Low', values: [4, 7, 28] },
+          { name: 'Close', values: [30, value, 60] },
         ],
       }
     case 'area':
@@ -38,6 +54,8 @@ function valuesFor(kind: ChartKind, value: number) {
     case 'percent_area':
     case 'percent_bar':
     case 'percent_column':
+    case 'radar':
+    case 'filled_radar':
     case 'stacked_area':
     case 'stacked_bar':
     case 'stacked_column':
@@ -45,8 +63,8 @@ function valuesFor(kind: ChartKind, value: number) {
       return { labels, series }
   }
 }
-it('H03 H09 changes the underlying numbers in all nineteen Word chart families and reopens each embedded workbook [cap:DO-41]', () => {
-  expect(chartKinds).toHaveLength(19)
+it('H03 H09 changes the underlying numbers in every Word chart family and reopens each embedded workbook [cap:DO-41]', () => {
+  expect(chartKinds).toHaveLength(27)
   for (const kind of chartKinds) {
     const work = chartIn.text({ kind, data: valuesFor(kind, 37), title: 'Sales by segment' })
     const type = work.says().kind

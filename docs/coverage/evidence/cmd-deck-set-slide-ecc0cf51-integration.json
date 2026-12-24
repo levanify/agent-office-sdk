@@ -1,0 +1,14 @@
+{
+  "id": "CMD-DECK-SET-SLIDE",
+  "kind": "integration",
+  "build": "ecc0cf518f74cfa270206a7514c07b15a875147a",
+  "run": "Bun test run of skipped-clients.test.ts, transition-clients.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/skipped-clients.test.ts, packages/checks/src/server/transition-clients.test.ts",
+  "scope": "47 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "141 matched",
+  "actual": "141 matched",
+  "path": "docs/coverage/evidence/cmd-deck-set-slide-ecc0cf51-integration-results.json",
+  "digest": "274482e4bcf05c7f0f7c3310c28c52a59a48019a1e2b96dcaded671fa1866fe7"
+}

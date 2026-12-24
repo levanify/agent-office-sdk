@@ -1,0 +1,150 @@
+{
+  "id": "SL-09",
+  "build": "3cd08848a77527dd8530560f0006c279130d1b69",
+  "rows": [
+    {
+      "fixture": "slide-numbers",
+      "input": "55f9511466efd50547be8486fd66b6f0b8ea046f5ad1b4521b9ab1474f7b3771",
+      "saved": "3777c960c88f3d3b3a7c727a82cb45830348d19b33deb64edd5bd640f654e836",
+      "at": "slides · saved by Office",
+      "operation": "slides count from 5, the last one moves to the front, and the footer is taken off one slide. PowerPoint numbers them again",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "slide-numbers",
+      "input": "55f9511466efd50547be8486fd66b6f0b8ea046f5ad1b4521b9ab1474f7b3771",
+      "saved": "3777c960c88f3d3b3a7c727a82cb45830348d19b33deb64edd5bd640f654e836",
+      "at": "first slide number · saved by Office",
+      "operation": "slides count from 5, the last one moves to the front, and the footer is taken off one slide. PowerPoint numbers them again",
+      "expected": 5,
+      "actual": 5
+    },
+    {
+      "fixture": "slide-numbers",
+      "input": "55f9511466efd50547be8486fd66b6f0b8ea046f5ad1b4521b9ab1474f7b3771",
+      "saved": "3777c960c88f3d3b3a7c727a82cb45830348d19b33deb64edd5bd640f654e836",
+      "at": "Slide 1/Title 1 words · saved by Office",
+      "operation": "slides count from 5, the last one moves to the front, and the footer is taken off one slide. PowerPoint numbers them again",
+      "expected": "Third",
+      "actual": "Third"
+    },
+    {
+      "fixture": "slide-numbers",
+      "input": "55f9511466efd50547be8486fd66b6f0b8ea046f5ad1b4521b9ab1474f7b3771",
+      "saved": "3777c960c88f3d3b3a7c727a82cb45830348d19b33deb64edd5bd640f654e836",
+      "at": "slides · reopened by us",
+      "operation": "slides count from 5, the last one moves to the front, and the footer is taken off one slide. PowerPoint numbers them again",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "slide-numbers",
+      "input": "55f9511466efd50547be8486fd66b6f0b8ea046f5ad1b4521b9ab1474f7b3771",
+      "saved": "3777c960c88f3d3b3a7c727a82cb45830348d19b33deb64edd5bd640f654e836",
+      "at": "first slide number · reopened by us",
+      "operation": "slides count from 5, the last one moves to the front, and the footer is taken off one slide. PowerPoint numbers them again",
+      "expected": 5,
+      "actual": 5
+    },
+    {
+      "fixture": "slide-numbers",
+      "input": "55f9511466efd50547be8486fd66b6f0b8ea046f5ad1b4521b9ab1474f7b3771",
+      "saved": "3777c960c88f3d3b3a7c727a82cb45830348d19b33deb64edd5bd640f654e836",
+      "at": "Slide 1/Title 1 words · reopened by us",
+      "operation": "slides count from 5, the last one moves to the front, and the footer is taken off one slide. PowerPoint numbers them again",
+      "expected": "Third",
+      "actual": "Third"
+    },
+    {
+      "fixture": "slide-numbers",
+      "input": "55f9511466efd50547be8486fd66b6f0b8ea046f5ad1b4521b9ab1474f7b3771",
+      "saved": "3777c960c88f3d3b3a7c727a82cb45830348d19b33deb64edd5bd640f654e836",
+      "at": "pages · in the PDF from Office",
+      "operation": "slides count from 5, the last one moves to the front, and the footer is taken off one slide. PowerPoint numbers them again",
+      "expected": 3,
+      "actual": 3
+    },
+    {
+      "fixture": "slide-numbers",
+      "input": "55f9511466efd50547be8486fd66b6f0b8ea046f5ad1b4521b9ab1474f7b3771",
+      "saved": "3777c960c88f3d3b3a7c727a82cb45830348d19b33deb64edd5bd640f654e836",
+      "at": "page 1 says Third · in the PDF from Office",
+      "operation": "slides count from 5, the last one moves to the front, and the footer is taken off one slide. PowerPoint numbers them again",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "slide-numbers",
+      "input": "55f9511466efd50547be8486fd66b6f0b8ea046f5ad1b4521b9ab1474f7b3771",
+      "saved": "3777c960c88f3d3b3a7c727a82cb45830348d19b33deb64edd5bd640f654e836",
+      "at": "page 1 says Page 5 · in the PDF from Office",
+      "operation": "slides count from 5, the last one moves to the front, and the footer is taken off one slide. PowerPoint numbers them again",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "slide-numbers",
+      "input": "55f9511466efd50547be8486fd66b6f0b8ea046f5ad1b4521b9ab1474f7b3771",
+      "saved": "3777c960c88f3d3b3a7c727a82cb45830348d19b33deb64edd5bd640f654e836",
+      "at": "page 1 says Harbour board · in the PDF from Office",
+      "operation": "slides count from 5, the last one moves to the front, and the footer is taken off one slide. PowerPoint numbers them again",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "slide-numbers",
+      "input": "55f9511466efd50547be8486fd66b6f0b8ea046f5ad1b4521b9ab1474f7b3771",
+      "saved": "3777c960c88f3d3b3a7c727a82cb45830348d19b33deb64edd5bd640f654e836",
+      "at": "page 2 says First · in the PDF from Office",
+      "operation": "slides count from 5, the last one moves to the front, and the footer is taken off one slide. PowerPoint numbers them again",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "slide-numbers",
+      "input": "55f9511466efd50547be8486fd66b6f0b8ea046f5ad1b4521b9ab1474f7b3771",
+      "saved": "3777c960c88f3d3b3a7c727a82cb45830348d19b33deb64edd5bd640f654e836",
+      "at": "page 2 says Page 6 · in the PDF from Office",
+      "operation": "slides count from 5, the last one moves to the front, and the footer is taken off one slide. PowerPoint numbers them again",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "slide-numbers",
+      "input": "55f9511466efd50547be8486fd66b6f0b8ea046f5ad1b4521b9ab1474f7b3771",
+      "saved": "3777c960c88f3d3b3a7c727a82cb45830348d19b33deb64edd5bd640f654e836",
+      "at": "page 2 says Harbour board · in the PDF from Office",
+      "operation": "slides count from 5, the last one moves to the front, and the footer is taken off one slide. PowerPoint numbers them again",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "slide-numbers",
+      "input": "55f9511466efd50547be8486fd66b6f0b8ea046f5ad1b4521b9ab1474f7b3771",
+      "saved": "3777c960c88f3d3b3a7c727a82cb45830348d19b33deb64edd5bd640f654e836",
+      "at": "page 3 says Second · in the PDF from Office",
+      "operation": "slides count from 5, the last one moves to the front, and the footer is taken off one slide. PowerPoint numbers them again",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "slide-numbers",
+      "input": "55f9511466efd50547be8486fd66b6f0b8ea046f5ad1b4521b9ab1474f7b3771",
+      "saved": "3777c960c88f3d3b3a7c727a82cb45830348d19b33deb64edd5bd640f654e836",
+      "at": "page 3 says Page 7 · in the PDF from Office",
+      "operation": "slides count from 5, the last one moves to the front, and the footer is taken off one slide. PowerPoint numbers them again",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "slide-numbers",
+      "input": "55f9511466efd50547be8486fd66b6f0b8ea046f5ad1b4521b9ab1474f7b3771",
+      "saved": "3777c960c88f3d3b3a7c727a82cb45830348d19b33deb64edd5bd640f654e836",
+      "at": "page 3 says Harbour board · in the PDF from Office",
+      "operation": "slides count from 5, the last one moves to the front, and the footer is taken off one slide. PowerPoint numbers them again",
+      "expected": false,
+      "actual": false
+    }
+  ]
+}

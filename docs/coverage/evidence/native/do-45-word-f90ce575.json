@@ -1,0 +1,14 @@
+{
+  "id": "DO-45",
+  "kind": "native",
+  "build": "f90ce575ae012dcd31d5daf18d7ecbaa6c0c311f",
+  "run": "Microsoft Word opens and saves each file, and our reader opens what it saved",
+  "fixture": "endnotes-at-the-end, endnotes-of-each-section",
+  "expected": "23 matched",
+  "actual": "23 matched",
+  "client": "Microsoft Word 16.118 for Mac",
+  "scope": "Only the places and facts listed in the rows, in this program version on macOS",
+  "provider": "Synthetic files made by our SDK, with expected results written beforehand",
+  "path": "docs/coverage/evidence/native/do-45-word-f90ce575-cases.json",
+  "digest": "94a5b43eaa8b84fc24bb91ee4c561001d8d3316080198de87d4d59e3ae4470f1"
+}

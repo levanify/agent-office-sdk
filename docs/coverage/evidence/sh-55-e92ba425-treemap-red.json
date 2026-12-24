@@ -1,0 +1,11 @@
+{
+  "id": "SH-55",
+  "kind": "red",
+  "build": "e92ba4251e980e6977319c99ef6698ac67f9f928",
+  "run": "bun run test --workers=1 packages/draw/src/charts/treemap.test.ts",
+  "fixture": "The charts, decks, documents or workbooks that the case makes, on the commit that held only the tests.",
+  "expected": "Received: \"#FFFFFF\"",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: \"#000000\"\nReceived: \"#FFFFFF\"",
+  "file": "packages/draw/src/charts/treemap.test.ts",
+  "title": "H14 writes the name of a group in a colour that can be read on it, as the names of its rows [cap:SH-55]"
+}

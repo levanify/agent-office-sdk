@@ -1,0 +1,11 @@
+{
+  "id": "TC03",
+  "kind": "red",
+  "build": "9dd77da569a98840e8772d0529183ec7163ef5f9",
+  "run": "bun run test --workers=1 packages/draw/src/charts/draw-chart.test.ts",
+  "fixture": "The charts that the case makes, on the code of cc8ea59d0 with only the note on clustered spacing taken back on a side branch.",
+  "expected": "Expected to contain: \"Clustered columns on the first axis · gap 125% · overlap -50%\"",
+  "actual": "AssertionError: expect(received).toContain(expected)\n\nExpected to contain: \"Clustered columns on the first axis · gap 125% · overlap -50%\"\nReceived: []",
+  "file": "packages/draw/src/charts/draw-chart.test.ts",
+  "title": "H14 measures clustered spacing in bar widths in either direction and reports it after reopen [cap:TC03]"
+}

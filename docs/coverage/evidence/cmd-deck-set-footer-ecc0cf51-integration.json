@@ -1,0 +1,14 @@
+{
+  "id": "CMD-DECK-SET-FOOTER",
+  "kind": "integration",
+  "build": "ecc0cf518f74cfa270206a7514c07b15a875147a",
+  "run": "Bun test run of number-clients.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/number-clients.test.ts",
+  "scope": "34 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "102 matched",
+  "actual": "102 matched",
+  "path": "docs/coverage/evidence/cmd-deck-set-footer-ecc0cf51-integration-results.json",
+  "digest": "6262143bc4b98d977d91a39ff9da8b7f4f25e8ad124f42285e11619418b48153"
+}

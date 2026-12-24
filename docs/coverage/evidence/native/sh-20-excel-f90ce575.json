@@ -1,0 +1,14 @@
+{
+  "id": "SH-20",
+  "kind": "native",
+  "build": "f90ce575ae012dcd31d5daf18d7ecbaa6c0c311f",
+  "run": "Microsoft Excel opens and saves each file, and our reader opens what it saved",
+  "fixture": "list-and-date-filters",
+  "expected": "16 matched",
+  "actual": "16 matched",
+  "client": "Microsoft Excel 16.118 for Mac",
+  "scope": "Only the places and facts listed in the rows, in this program version on macOS",
+  "provider": "Synthetic files made by our SDK, with expected results written beforehand",
+  "path": "docs/coverage/evidence/native/sh-20-excel-f90ce575-cases.json",
+  "digest": "5c1b9cf1ad8eef7d97e64a10f00294fa93b442ee6867adce37fef90758a87e0b"
+}

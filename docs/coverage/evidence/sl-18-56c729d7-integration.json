@@ -1,0 +1,14 @@
+{
+  "id": "SL-18",
+  "kind": "integration",
+  "build": "56c729d7b128158e2e3c9c9882ef7a5be8227a6a",
+  "run": "Bun test run of warp-clients.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/warp-clients.test.ts",
+  "scope": "40 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "120 matched",
+  "actual": "120 matched",
+  "path": "docs/coverage/evidence/sl-18-56c729d7-integration-results.json",
+  "digest": "17c61852e6dc36fca92d17bc5aff8fefa15c46129f9bb031252d34227010cf35"
+}

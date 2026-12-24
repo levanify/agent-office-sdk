@@ -1,0 +1,14 @@
+{
+  "id": "CMD-DOCUMENT-BUILDING-BLOCK",
+  "kind": "integration",
+  "build": "ecc0cf518f74cfa270206a7514c07b15a875147a",
+  "run": "Bun test run of fragment-clients.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/fragment-clients.test.ts",
+  "scope": "20 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "60 matched",
+  "actual": "60 matched",
+  "path": "docs/coverage/evidence/cmd-document-building-block-ecc0cf51-integration-results.json",
+  "digest": "6c693e1566c7cf11eba2f532db18c4524dc673421844b1b65a9e63e82d0f27ec"
+}

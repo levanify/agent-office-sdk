@@ -1,0 +1,915 @@
+{
+ "id": "DO-50",
+ "build": "56c729d7b128158e2e3c9c9882ef7a5be8227a6a",
+ "run": "Bun test run of subject-index-clients.test.ts",
+ "fixture": "The files that these cases create: packages/checks/src/server/subject-index-clients.test.ts",
+ "kind": "integration",
+ "rows": [
+  {
+   "file": "packages/checks/src/server/subject-index-clients.test.ts",
+   "title": "W06 T12 checks live subject index changes and refusals through an installed client [cap:DO-50] [cap:CMD-DOCUMENT-SET-SUBJECT-INDEX]",
+   "surface": "sdk",
+   "operation": "discover",
+   "expected": [
+    "document.setSubjectIndex",
+    "editor",
+    "allowed",
+    "denied",
+    true
+   ],
+   "actual": [
+    "document.setSubjectIndex",
+    "editor",
+    "allowed",
+    "denied",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/subject-index-clients.test.ts",
+   "title": "W06 T12 compares subject index discovery, edits, access and undo over HTTP and MCP [cap:DO-50] [cap:CMD-DOCUMENT-SET-SUBJECT-INDEX]",
+   "surface": "http",
+   "operation": "discover",
+   "expected": [
+    "document.setSubjectIndex",
+    "editor",
+    "allowed",
+    "denied",
+    true
+   ],
+   "actual": [
+    "document.setSubjectIndex",
+    "editor",
+    "allowed",
+    "denied",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/subject-index-clients.test.ts",
+   "title": "W06 T12 compares subject index discovery, edits, access and undo over HTTP and MCP [cap:DO-50] [cap:CMD-DOCUMENT-SET-SUBJECT-INDEX]",
+   "surface": "mcp",
+   "operation": "discover",
+   "expected": [
+    "document.setSubjectIndex",
+    "editor",
+    "allowed",
+    "denied",
+    true
+   ],
+   "actual": [
+    "document.setSubjectIndex",
+    "editor",
+    "allowed",
+    "denied",
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/subject-index-clients.test.ts",
+   "title": "W06 T12 checks live subject index changes and refusals through an installed client [cap:DO-50] [cap:CMD-DOCUMENT-SET-SUBJECT-INDEX]",
+   "surface": "sdk",
+   "operation": "different tenant",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/subject-index-clients.test.ts",
+   "title": "W06 T12 compares subject index discovery, edits, access and undo over HTTP and MCP [cap:DO-50] [cap:CMD-DOCUMENT-SET-SUBJECT-INDEX]",
+   "surface": "http",
+   "operation": "different tenant",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/subject-index-clients.test.ts",
+   "title": "W06 T12 compares subject index discovery, edits, access and undo over HTTP and MCP [cap:DO-50] [cap:CMD-DOCUMENT-SET-SUBJECT-INDEX]",
+   "surface": "mcp",
+   "operation": "different tenant",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/subject-index-clients.test.ts",
+   "title": "W06 T12 checks live subject index changes and refusals through an installed client [cap:DO-50] [cap:CMD-DOCUMENT-SET-SUBJECT-INDEX]",
+   "surface": "sdk",
+   "operation": "retry once",
+   "expected": [
+    true,
+    true,
+    true
+   ],
+   "actual": [
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/subject-index-clients.test.ts",
+   "title": "W06 T12 compares subject index discovery, edits, access and undo over HTTP and MCP [cap:DO-50] [cap:CMD-DOCUMENT-SET-SUBJECT-INDEX]",
+   "surface": "http",
+   "operation": "retry once",
+   "expected": [
+    true,
+    true,
+    true
+   ],
+   "actual": [
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/subject-index-clients.test.ts",
+   "title": "W06 T12 compares subject index discovery, edits, access and undo over HTTP and MCP [cap:DO-50] [cap:CMD-DOCUMENT-SET-SUBJECT-INDEX]",
+   "surface": "mcp",
+   "operation": "retry once",
+   "expected": [
+    true,
+    true,
+    true
+   ],
+   "actual": [
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/subject-index-clients.test.ts",
+   "title": "W06 T12 checks live subject index changes and refusals through an installed client [cap:DO-50] [cap:CMD-DOCUMENT-SET-SUBJECT-INDEX]",
+   "surface": "sdk",
+   "operation": "subject mark levels",
+   "expected": [
+    [
+     "Results",
+     "Q3"
+    ],
+    [
+     "Results",
+     "Q3"
+    ]
+   ],
+   "actual": [
+    [
+     "Results",
+     "Q3"
+    ],
+    [
+     "Results",
+     "Q3"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/subject-index-clients.test.ts",
+   "title": "W06 T12 compares subject index discovery, edits, access and undo over HTTP and MCP [cap:DO-50] [cap:CMD-DOCUMENT-SET-SUBJECT-INDEX]",
+   "surface": "http",
+   "operation": "subject mark levels",
+   "expected": [
+    [
+     "Results",
+     "Q3"
+    ],
+    [
+     "Results",
+     "Q3"
+    ]
+   ],
+   "actual": [
+    [
+     "Results",
+     "Q3"
+    ],
+    [
+     "Results",
+     "Q3"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/subject-index-clients.test.ts",
+   "title": "W06 T12 compares subject index discovery, edits, access and undo over HTTP and MCP [cap:DO-50] [cap:CMD-DOCUMENT-SET-SUBJECT-INDEX]",
+   "surface": "mcp",
+   "operation": "subject mark levels",
+   "expected": [
+    [
+     "Results",
+     "Q3"
+    ],
+    [
+     "Results",
+     "Q3"
+    ]
+   ],
+   "actual": [
+    [
+     "Results",
+     "Q3"
+    ],
+    [
+     "Results",
+     "Q3"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/subject-index-clients.test.ts",
+   "title": "W06 T12 checks live subject index changes and refusals through an installed client [cap:DO-50] [cap:CMD-DOCUMENT-SET-SUBJECT-INDEX]",
+   "surface": "sdk",
+   "operation": "distinct bookmarks",
+   "expected": 2,
+   "actual": 2
+  },
+  {
+   "file": "packages/checks/src/server/subject-index-clients.test.ts",
+   "title": "W06 T12 compares subject index discovery, edits, access and undo over HTTP and MCP [cap:DO-50] [cap:CMD-DOCUMENT-SET-SUBJECT-INDEX]",
+   "surface": "http",
+   "operation": "distinct bookmarks",
+   "expected": 2,
+   "actual": 2
+  },
+  {
+   "file": "packages/checks/src/server/subject-index-clients.test.ts",
+   "title": "W06 T12 compares subject index discovery, edits, access and undo over HTTP and MCP [cap:DO-50] [cap:CMD-DOCUMENT-SET-SUBJECT-INDEX]",
+   "surface": "mcp",
+   "operation": "distinct bookmarks",
+   "expected": 2,
+   "actual": 2
+  },
+  {
+   "file": "packages/checks/src/server/subject-index-clients.test.ts",
+   "title": "W06 T12 checks live subject index changes and refusals through an installed client [cap:DO-50] [cap:CMD-DOCUMENT-SET-SUBJECT-INDEX]",
+   "surface": "sdk",
+   "operation": "index reaches both source paragraphs",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/subject-index-clients.test.ts",
+   "title": "W06 T12 compares subject index discovery, edits, access and undo over HTTP and MCP [cap:DO-50] [cap:CMD-DOCUMENT-SET-SUBJECT-INDEX]",
+   "surface": "http",
+   "operation": "index reaches both source paragraphs",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/subject-index-clients.test.ts",
+   "title": "W06 T12 compares subject index discovery, edits, access and undo over HTTP and MCP [cap:DO-50] [cap:CMD-DOCUMENT-SET-SUBJECT-INDEX]",
+   "surface": "mcp",
+   "operation": "index reaches both source paragraphs",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/subject-index-clients.test.ts",
+   "title": "W06 T12 checks live subject index changes and refusals through an installed client [cap:DO-50] [cap:CMD-DOCUMENT-SET-SUBJECT-INDEX]",
+   "surface": "sdk",
+   "operation": "deduplicated page labels",
+   "expected": [
+    "Sales.",
+    "Costs.",
+    "Subject index",
+    "Results › Q3  1"
+   ],
+   "actual": [
+    "Sales.",
+    "Costs.",
+    "Subject index",
+    "Results › Q3  1"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/subject-index-clients.test.ts",
+   "title": "W06 T12 compares subject index discovery, edits, access and undo over HTTP and MCP [cap:DO-50] [cap:CMD-DOCUMENT-SET-SUBJECT-INDEX]",
+   "surface": "http",
+   "operation": "deduplicated page labels",
+   "expected": [
+    "Sales.",
+    "Costs.",
+    "Subject index",
+    "Results › Q3  1"
+   ],
+   "actual": [
+    "Sales.",
+    "Costs.",
+    "Subject index",
+    "Results › Q3  1"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/subject-index-clients.test.ts",
+   "title": "W06 T12 compares subject index discovery, edits, access and undo over HTTP and MCP [cap:DO-50] [cap:CMD-DOCUMENT-SET-SUBJECT-INDEX]",
+   "surface": "mcp",
+   "operation": "deduplicated page labels",
+   "expected": [
+    "Sales.",
+    "Costs.",
+    "Subject index",
+    "Results › Q3  1"
+   ],
+   "actual": [
+    "Sales.",
+    "Costs.",
+    "Subject index",
+    "Results › Q3  1"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/subject-index-clients.test.ts",
+   "title": "W06 T12 checks live subject index changes and refusals through an installed client [cap:DO-50] [cap:CMD-DOCUMENT-SET-SUBJECT-INDEX]",
+   "surface": "sdk",
+   "operation": "saved collation",
+   "expected": "sv",
+   "actual": "sv"
+  },
+  {
+   "file": "packages/checks/src/server/subject-index-clients.test.ts",
+   "title": "W06 T12 compares subject index discovery, edits, access and undo over HTTP and MCP [cap:DO-50] [cap:CMD-DOCUMENT-SET-SUBJECT-INDEX]",
+   "surface": "http",
+   "operation": "saved collation",
+   "expected": "sv",
+   "actual": "sv"
+  },
+  {
+   "file": "packages/checks/src/server/subject-index-clients.test.ts",
+   "title": "W06 T12 compares subject index discovery, edits, access and undo over HTTP and MCP [cap:DO-50] [cap:CMD-DOCUMENT-SET-SUBJECT-INDEX]",
+   "surface": "mcp",
+   "operation": "saved collation",
+   "expected": "sv",
+   "actual": "sv"
+  },
+  {
+   "file": "packages/checks/src/server/subject-index-clients.test.ts",
+   "title": "W06 T12 checks live subject index changes and refusals through an installed client [cap:DO-50] [cap:CMD-DOCUMENT-SET-SUBJECT-INDEX]",
+   "surface": "sdk",
+   "operation": "no hidden fields for a viewer",
+   "expected": 0,
+   "actual": 0
+  },
+  {
+   "file": "packages/checks/src/server/subject-index-clients.test.ts",
+   "title": "W06 T12 compares subject index discovery, edits, access and undo over HTTP and MCP [cap:DO-50] [cap:CMD-DOCUMENT-SET-SUBJECT-INDEX]",
+   "surface": "http",
+   "operation": "no hidden fields for a viewer",
+   "expected": 0,
+   "actual": 0
+  },
+  {
+   "file": "packages/checks/src/server/subject-index-clients.test.ts",
+   "title": "W06 T12 compares subject index discovery, edits, access and undo over HTTP and MCP [cap:DO-50] [cap:CMD-DOCUMENT-SET-SUBJECT-INDEX]",
+   "surface": "mcp",
+   "operation": "no hidden fields for a viewer",
+   "expected": 0,
+   "actual": 0
+  },
+  {
+   "file": "packages/checks/src/server/subject-index-clients.test.ts",
+   "title": "W06 T12 checks live subject index changes and refusals through an installed client [cap:DO-50] [cap:CMD-DOCUMENT-SET-SUBJECT-INDEX]",
+   "surface": "sdk",
+   "operation": "viewer removal denied",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/subject-index-clients.test.ts",
+   "title": "W06 T12 compares subject index discovery, edits, access and undo over HTTP and MCP [cap:DO-50] [cap:CMD-DOCUMENT-SET-SUBJECT-INDEX]",
+   "surface": "http",
+   "operation": "viewer removal denied",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/subject-index-clients.test.ts",
+   "title": "W06 T12 compares subject index discovery, edits, access and undo over HTTP and MCP [cap:DO-50] [cap:CMD-DOCUMENT-SET-SUBJECT-INDEX]",
+   "surface": "mcp",
+   "operation": "viewer removal denied",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/subject-index-clients.test.ts",
+   "title": "W06 T12 checks live subject index changes and refusals through an installed client [cap:DO-50] [cap:CMD-DOCUMENT-SET-SUBJECT-INDEX]",
+   "surface": "sdk",
+   "operation": "commenter removal denied",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/subject-index-clients.test.ts",
+   "title": "W06 T12 compares subject index discovery, edits, access and undo over HTTP and MCP [cap:DO-50] [cap:CMD-DOCUMENT-SET-SUBJECT-INDEX]",
+   "surface": "http",
+   "operation": "commenter removal denied",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/subject-index-clients.test.ts",
+   "title": "W06 T12 compares subject index discovery, edits, access and undo over HTTP and MCP [cap:DO-50] [cap:CMD-DOCUMENT-SET-SUBJECT-INDEX]",
+   "surface": "mcp",
+   "operation": "commenter removal denied",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/subject-index-clients.test.ts",
+   "title": "W06 T12 checks live subject index changes and refusals through an installed client [cap:DO-50] [cap:CMD-DOCUMENT-SET-SUBJECT-INDEX]",
+   "surface": "sdk",
+   "operation": "read-only delegation denied",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/subject-index-clients.test.ts",
+   "title": "W06 T12 compares subject index discovery, edits, access and undo over HTTP and MCP [cap:DO-50] [cap:CMD-DOCUMENT-SET-SUBJECT-INDEX]",
+   "surface": "http",
+   "operation": "read-only delegation denied",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/subject-index-clients.test.ts",
+   "title": "W06 T12 compares subject index discovery, edits, access and undo over HTTP and MCP [cap:DO-50] [cap:CMD-DOCUMENT-SET-SUBJECT-INDEX]",
+   "surface": "mcp",
+   "operation": "read-only delegation denied",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/subject-index-clients.test.ts",
+   "title": "W06 T12 checks live subject index changes and refusals through an installed client [cap:DO-50] [cap:CMD-DOCUMENT-SET-SUBJECT-INDEX]",
+   "surface": "sdk",
+   "operation": "inspect mark",
+   "expected": [
+    "Results",
+    "Q3"
+   ],
+   "actual": [
+    "Results",
+    "Q3"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/subject-index-clients.test.ts",
+   "title": "W06 T12 compares subject index discovery, edits, access and undo over HTTP and MCP [cap:DO-50] [cap:CMD-DOCUMENT-SET-SUBJECT-INDEX]",
+   "surface": "http",
+   "operation": "inspect mark",
+   "expected": [
+    "Results",
+    "Q3"
+   ],
+   "actual": [
+    "Results",
+    "Q3"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/subject-index-clients.test.ts",
+   "title": "W06 T12 compares subject index discovery, edits, access and undo over HTTP and MCP [cap:DO-50] [cap:CMD-DOCUMENT-SET-SUBJECT-INDEX]",
+   "surface": "mcp",
+   "operation": "inspect mark",
+   "expected": [
+    "Results",
+    "Q3"
+   ],
+   "actual": [
+    "Results",
+    "Q3"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/subject-index-clients.test.ts",
+   "title": "W06 T12 checks live subject index changes and refusals through an installed client [cap:DO-50] [cap:CMD-DOCUMENT-SET-SUBJECT-INDEX]",
+   "surface": "sdk",
+   "operation": "inspect index entry",
+   "expected": "Results › Q3",
+   "actual": "Results › Q3"
+  },
+  {
+   "file": "packages/checks/src/server/subject-index-clients.test.ts",
+   "title": "W06 T12 compares subject index discovery, edits, access and undo over HTTP and MCP [cap:DO-50] [cap:CMD-DOCUMENT-SET-SUBJECT-INDEX]",
+   "surface": "http",
+   "operation": "inspect index entry",
+   "expected": "Results › Q3",
+   "actual": "Results › Q3"
+  },
+  {
+   "file": "packages/checks/src/server/subject-index-clients.test.ts",
+   "title": "W06 T12 compares subject index discovery, edits, access and undo over HTTP and MCP [cap:DO-50] [cap:CMD-DOCUMENT-SET-SUBJECT-INDEX]",
+   "surface": "mcp",
+   "operation": "inspect index entry",
+   "expected": "Results › Q3",
+   "actual": "Results › Q3"
+  },
+  {
+   "file": "packages/checks/src/server/subject-index-clients.test.ts",
+   "title": "W06 T12 checks live subject index changes and refusals through an installed client [cap:DO-50] [cap:CMD-DOCUMENT-SET-SUBJECT-INDEX]",
+   "surface": "sdk",
+   "operation": "duplicate mark",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/subject-index-clients.test.ts",
+   "title": "W06 T12 compares subject index discovery, edits, access and undo over HTTP and MCP [cap:DO-50] [cap:CMD-DOCUMENT-SET-SUBJECT-INDEX]",
+   "surface": "http",
+   "operation": "duplicate mark",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/subject-index-clients.test.ts",
+   "title": "W06 T12 compares subject index discovery, edits, access and undo over HTTP and MCP [cap:DO-50] [cap:CMD-DOCUMENT-SET-SUBJECT-INDEX]",
+   "surface": "mcp",
+   "operation": "duplicate mark",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/subject-index-clients.test.ts",
+   "title": "W06 T12 checks live subject index changes and refusals through an installed client [cap:DO-50] [cap:CMD-DOCUMENT-SET-SUBJECT-INDEX]",
+   "surface": "sdk",
+   "operation": "atomic missing subject",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/subject-index-clients.test.ts",
+   "title": "W06 T12 compares subject index discovery, edits, access and undo over HTTP and MCP [cap:DO-50] [cap:CMD-DOCUMENT-SET-SUBJECT-INDEX]",
+   "surface": "http",
+   "operation": "atomic missing subject",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/subject-index-clients.test.ts",
+   "title": "W06 T12 compares subject index discovery, edits, access and undo over HTTP and MCP [cap:DO-50] [cap:CMD-DOCUMENT-SET-SUBJECT-INDEX]",
+   "surface": "mcp",
+   "operation": "atomic missing subject",
+   "expected": "invalid",
+   "actual": "invalid"
+  },
+  {
+   "file": "packages/checks/src/server/subject-index-clients.test.ts",
+   "title": "W06 T12 checks live subject index changes and refusals through an installed client [cap:DO-50] [cap:CMD-DOCUMENT-SET-SUBJECT-INDEX]",
+   "surface": "sdk",
+   "operation": "same revision after refusals",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/subject-index-clients.test.ts",
+   "title": "W06 T12 compares subject index discovery, edits, access and undo over HTTP and MCP [cap:DO-50] [cap:CMD-DOCUMENT-SET-SUBJECT-INDEX]",
+   "surface": "http",
+   "operation": "same revision after refusals",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/subject-index-clients.test.ts",
+   "title": "W06 T12 compares subject index discovery, edits, access and undo over HTTP and MCP [cap:DO-50] [cap:CMD-DOCUMENT-SET-SUBJECT-INDEX]",
+   "surface": "mcp",
+   "operation": "same revision after refusals",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/subject-index-clients.test.ts",
+   "title": "W06 T12 checks live subject index changes and refusals through an installed client [cap:DO-50] [cap:CMD-DOCUMENT-SET-SUBJECT-INDEX]",
+   "surface": "sdk",
+   "operation": "stale mark removal",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/subject-index-clients.test.ts",
+   "title": "W06 T12 compares subject index discovery, edits, access and undo over HTTP and MCP [cap:DO-50] [cap:CMD-DOCUMENT-SET-SUBJECT-INDEX]",
+   "surface": "http",
+   "operation": "stale mark removal",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/subject-index-clients.test.ts",
+   "title": "W06 T12 compares subject index discovery, edits, access and undo over HTTP and MCP [cap:DO-50] [cap:CMD-DOCUMENT-SET-SUBJECT-INDEX]",
+   "surface": "mcp",
+   "operation": "stale mark removal",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/subject-index-clients.test.ts",
+   "title": "W06 T12 checks live subject index changes and refusals through an installed client [cap:DO-50] [cap:CMD-DOCUMENT-SET-SUBJECT-INDEX]",
+   "surface": "sdk",
+   "operation": "DOCX reopen",
+   "expected": [
+    [
+     [
+      "Results",
+      "Q3"
+     ],
+     [
+      "Results",
+      "Q3"
+     ]
+    ],
+    "Results › Q3  1"
+   ],
+   "actual": [
+    [
+     [
+      "Results",
+      "Q3"
+     ],
+     [
+      "Results",
+      "Q3"
+     ]
+    ],
+    "Results › Q3  1"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/subject-index-clients.test.ts",
+   "title": "W06 T12 compares subject index discovery, edits, access and undo over HTTP and MCP [cap:DO-50] [cap:CMD-DOCUMENT-SET-SUBJECT-INDEX]",
+   "surface": "http",
+   "operation": "DOCX reopen",
+   "expected": [
+    [
+     [
+      "Results",
+      "Q3"
+     ],
+     [
+      "Results",
+      "Q3"
+     ]
+    ],
+    "Results › Q3  1"
+   ],
+   "actual": [
+    [
+     [
+      "Results",
+      "Q3"
+     ],
+     [
+      "Results",
+      "Q3"
+     ]
+    ],
+    "Results › Q3  1"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/subject-index-clients.test.ts",
+   "title": "W06 T12 compares subject index discovery, edits, access and undo over HTTP and MCP [cap:DO-50] [cap:CMD-DOCUMENT-SET-SUBJECT-INDEX]",
+   "surface": "mcp",
+   "operation": "DOCX reopen",
+   "expected": [
+    [
+     [
+      "Results",
+      "Q3"
+     ],
+     [
+      "Results",
+      "Q3"
+     ]
+    ],
+    "Results › Q3  1"
+   ],
+   "actual": [
+    [
+     [
+      "Results",
+      "Q3"
+     ],
+     [
+      "Results",
+      "Q3"
+     ]
+    ],
+    "Results › Q3  1"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/subject-index-clients.test.ts",
+   "title": "W06 T12 checks live subject index changes and refusals through an installed client [cap:DO-50] [cap:CMD-DOCUMENT-SET-SUBJECT-INDEX]",
+   "surface": "sdk",
+   "operation": "one marked destination",
+   "expected": [
+    1,
+    true
+   ],
+   "actual": [
+    1,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/subject-index-clients.test.ts",
+   "title": "W06 T12 compares subject index discovery, edits, access and undo over HTTP and MCP [cap:DO-50] [cap:CMD-DOCUMENT-SET-SUBJECT-INDEX]",
+   "surface": "http",
+   "operation": "one marked destination",
+   "expected": [
+    1,
+    true
+   ],
+   "actual": [
+    1,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/subject-index-clients.test.ts",
+   "title": "W06 T12 compares subject index discovery, edits, access and undo over HTTP and MCP [cap:DO-50] [cap:CMD-DOCUMENT-SET-SUBJECT-INDEX]",
+   "surface": "mcp",
+   "operation": "one marked destination",
+   "expected": [
+    1,
+    true
+   ],
+   "actual": [
+    1,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/subject-index-clients.test.ts",
+   "title": "W06 T12 checks live subject index changes and refusals through an installed client [cap:DO-50] [cap:CMD-DOCUMENT-SET-SUBJECT-INDEX]",
+   "surface": "sdk",
+   "operation": "attributed once",
+   "expected": [
+    1,
+    true,
+    true
+   ],
+   "actual": [
+    1,
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/subject-index-clients.test.ts",
+   "title": "W06 T12 compares subject index discovery, edits, access and undo over HTTP and MCP [cap:DO-50] [cap:CMD-DOCUMENT-SET-SUBJECT-INDEX]",
+   "surface": "http",
+   "operation": "attributed once",
+   "expected": [
+    1,
+    true,
+    true
+   ],
+   "actual": [
+    1,
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/subject-index-clients.test.ts",
+   "title": "W06 T12 compares subject index discovery, edits, access and undo over HTTP and MCP [cap:DO-50] [cap:CMD-DOCUMENT-SET-SUBJECT-INDEX]",
+   "surface": "mcp",
+   "operation": "attributed once",
+   "expected": [
+    1,
+    true,
+    true
+   ],
+   "actual": [
+    1,
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/subject-index-clients.test.ts",
+   "title": "W06 T12 checks live subject index changes and refusals through an installed client [cap:DO-50] [cap:CMD-DOCUMENT-SET-SUBJECT-INDEX]",
+   "surface": "sdk",
+   "operation": "undo restores destinations",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/subject-index-clients.test.ts",
+   "title": "W06 T12 compares subject index discovery, edits, access and undo over HTTP and MCP [cap:DO-50] [cap:CMD-DOCUMENT-SET-SUBJECT-INDEX]",
+   "surface": "http",
+   "operation": "undo restores destinations",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/subject-index-clients.test.ts",
+   "title": "W06 T12 compares subject index discovery, edits, access and undo over HTTP and MCP [cap:DO-50] [cap:CMD-DOCUMENT-SET-SUBJECT-INDEX]",
+   "surface": "mcp",
+   "operation": "undo restores destinations",
+   "expected": true,
+   "actual": true
+  },
+  {
+   "file": "packages/checks/src/server/subject-index-clients.test.ts",
+   "title": "W06 T12 checks live subject index changes and refusals through an installed client [cap:DO-50] [cap:CMD-DOCUMENT-SET-SUBJECT-INDEX]",
+   "surface": "sdk",
+   "operation": "undo restores both marks",
+   "expected": [
+    [
+     "Results",
+     "Q3"
+    ],
+    [
+     "Results",
+     "Q3"
+    ]
+   ],
+   "actual": [
+    [
+     "Results",
+     "Q3"
+    ],
+    [
+     "Results",
+     "Q3"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/subject-index-clients.test.ts",
+   "title": "W06 T12 compares subject index discovery, edits, access and undo over HTTP and MCP [cap:DO-50] [cap:CMD-DOCUMENT-SET-SUBJECT-INDEX]",
+   "surface": "http",
+   "operation": "undo restores both marks",
+   "expected": [
+    [
+     "Results",
+     "Q3"
+    ],
+    [
+     "Results",
+     "Q3"
+    ]
+   ],
+   "actual": [
+    [
+     "Results",
+     "Q3"
+    ],
+    [
+     "Results",
+     "Q3"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/subject-index-clients.test.ts",
+   "title": "W06 T12 compares subject index discovery, edits, access and undo over HTTP and MCP [cap:DO-50] [cap:CMD-DOCUMENT-SET-SUBJECT-INDEX]",
+   "surface": "mcp",
+   "operation": "undo restores both marks",
+   "expected": [
+    [
+     "Results",
+     "Q3"
+    ],
+    [
+     "Results",
+     "Q3"
+    ]
+   ],
+   "actual": [
+    [
+     "Results",
+     "Q3"
+    ],
+    [
+     "Results",
+     "Q3"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/subject-index-clients.test.ts",
+   "title": "W06 T12 checks live subject index changes and refusals through an installed client [cap:DO-50] [cap:CMD-DOCUMENT-SET-SUBJECT-INDEX]",
+   "surface": "sdk",
+   "operation": "revoked after prepare",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/subject-index-clients.test.ts",
+   "title": "W06 T12 compares subject index discovery, edits, access and undo over HTTP and MCP [cap:DO-50] [cap:CMD-DOCUMENT-SET-SUBJECT-INDEX]",
+   "surface": "http",
+   "operation": "revoked after prepare",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/subject-index-clients.test.ts",
+   "title": "W06 T12 compares subject index discovery, edits, access and undo over HTTP and MCP [cap:DO-50] [cap:CMD-DOCUMENT-SET-SUBJECT-INDEX]",
+   "surface": "mcp",
+   "operation": "revoked after prepare",
+   "expected": "not_found",
+   "actual": "not_found"
+  }
+ ]
+}

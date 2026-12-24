@@ -1,5 +1,7 @@
 import { refuse, type Refusal } from '@office/core'
-import type { Wrong } from './chart.ts'
+import { blockKindOf } from './block-rules.ts'
+import type { Drawn } from './chart-rules.data.ts'
+import { drawnAs, type Wrong } from './chart.ts'
 import type { GroupKind, Plot, RowLabels, Stack } from './chart-spec.ts'
 import { isNumber, type NewDots } from './new-data.ts'
 export const plainChartKinds = [
@@ -15,6 +17,13 @@ export const plainChartKinds = [
   'percent_area',
   'pie',
   'doughnut',
+  'radar',
+  'filled_radar',
+  'funnel',
+  'treemap',
+  'sunburst',
+  'candlestick',
+  'high_low_close',
   'scatter',
   'bubble',
 ] as const
@@ -30,6 +39,15 @@ export const onAxes: Readonly<Partial<Record<PlainKind, readonly [GroupKind, Sta
   area: ['area', 'none'],
   stacked_area: ['area', 'stacked'],
   percent_area: ['area', 'percent'],
+  radar: ['radar', 'none'],
+  filled_radar: ['filled_radar', 'none'],
+  candlestick: ['candlestick', 'none'],
+  high_low_close: ['high_low_close', 'none'],
+}
+export function drawnFor(kind: PlainKind): Drawn {
+  const to = onAxes[kind]
+  if (to !== undefined) return drawnAs({ kind: to[0], stack: to[1] })
+  return blockKindOf(kind) ?? (kind === 'pie' ? 'pie' : 'rings')
 }
 export interface KindChange {
   readonly kind: PlainKind

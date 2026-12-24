@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Security
+
+- A document no longer gives out a series that its author has hidden in a funnel, treemap, sunburst or another newer chart from Office. Before, the clean copy of the document and what viewers and commenters get held its name, labels and numbers. 0.1.0-beta.1 has this fault in documents. Decks and sheets did not have it.
+
+### Added
+
+- Eight more chart kinds in Sheets, Documents and Decks: radar, filled radar, gauge, candlestick, high low close, funnel, treemap and sunburst. Excel, Word and PowerPoint 16.118 for Mac opened and saved files with all eight, and their titles, labels and numbers stayed the same.
+
 ### Fixed
 
 - On Linux, a server that had once used much memory itself refused every file, also a small one. Each file worker now looks only at its own memory. 0.1.0-beta.1 has this fault.

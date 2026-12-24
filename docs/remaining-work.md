@@ -6,6 +6,7 @@ Taken from [known-gaps.md](known-gaps.md), [release-1.md](release-1.md), [releas
 
 - Do a full test run on the last commit of the next release, so that `bun run ready beta` can say "beta: ready". For this beta it was on `0cfaf8717`.
 - Repair the test W01 in `document-fragments.test.ts`. It reloads the page after "Save fragment" before the change is surely on the server, so the fragment can be missing on a busy computer. Read the revision before the click, and wait until the server has another one before the page loads again. Do it when the first failures of DO-53 and CMD-DOCUMENT-BUILDING-BLOCK are recorded again, because they are tied to the content of this file.
+- Wait in the PDF browser tests until a button is on before pressing a key on it. Playwright's `press` and `focus` do not wait for that, and the PDF controls are off until the live connection is up, so the key can get lost. `form-field.test.ts` failed that way once on GitHub and is repaired. The other `pdf-*.test.ts` files in `packages/checks/src/beside-chat` press a key directly in 24 lines. Which of them can really come too early was not looked at.
 - Look into the test D11 D12 in `audio-track.test.ts`, line 140. On GitHub it once read 1757 ms where the clip ends at 1750. The cause is not known. The player pauses and goes to the exact end in one step (`packages/draw/src/editor/hooks/media-player.ts`), so the test cannot have read the time between the two. Find out whether the browser reports the end late or the player stays 7 ms behind it. The file holds the recorded first failures of SL-42, SL-44 and CMD-DECK-SET-MEDIA.
 - Do not send every client story through HTTP and MCP together to save time without a new idea. It was measured on GitHub on 24 December 2026, twice before and twice after: it changed 167 test files and saved about 2 percent of the machine time, while two runs of the same code differed by 8 percent. `same-over-both-doors.test.ts` compares the two for five typical stories.
 - Test two cases beside a colleague in the dialogs of Documents. Marking a subject after somebody changed the sort order of the subject index (`subject-dialog.tsx`), and renaming or removing a bookmark that somebody has removed (`bookmark-dialog.tsx`). Both should refuse and keep the text.
@@ -27,6 +28,7 @@ Taken from [known-gaps.md](known-gaps.md), [release-1.md](release-1.md), [releas
 - Make a list of all fields that were added since the last public version.
 - Give the 14 parts that share the tests of another feature a record of their own.
 - Pass the stricter check for a release to customers.
+- Let the Office check open each file a second time after Office saved it. The tool does not do that. On 24 December 2026 it was done by hand for `new-kinds-newer-format` in all three apps and for 32 saved workbooks in Excel, with charts and without, and all of them open.
 
 ## Releasing
 
@@ -44,12 +46,12 @@ Taken from [known-gaps.md](known-gaps.md), [release-1.md](release-1.md), [releas
 - Insert and remove rows and columns in workbooks with buttons, form controls or embedded objects.
 - Show `#REF!` in a sensitivity table whose input cells were deleted. It keeps its old numbers today, marked as out of date.
 - Keep closed groups after an XLSX download and upload when a row or column was inserted beside their button.
+- Let people colour the new first point of a chart after they inserted a row above its data and widened its range to include that row. Today this is refused with "The point that this changes is no longer in the chart", for column and pie charts too.
 - Draw sheets that run from right to left in that direction.
 - Show in the editor where a full page ends, and let people set page breaks there.
 - Say so when a sheet command has nothing to do.
 - Shorten the message of a refused paste. It lists every cell that fails.
 - Save report recipes, and run reports on a schedule.
-- Build the further chart kinds and other feature gaps. Another session works on them.
 
 ## Documents
 
@@ -84,6 +86,8 @@ Taken from [known-gaps.md](known-gaps.md), [release-1.md](release-1.md), [releas
 
 - Keep a typed change when another change to the same paragraph was saved first and the words still fit.
 - Show unsaved text in Decks and Sheets before the person leaves the text box or the cell.
+- Draw a group of a treemap or sunburst twice when its rows are not next to each other, as Office does. We draw it as one group.
+- Try what gets lost when a file with a funnel, treemap or sunburst is downloaded and uploaded again: from reading the code, not from a measurement, line settings of an earlier chart kind (markers and smoothing) can be missing after changing back, and an error such as `#N/A` in a funnel of a deck or document should come back as a blank.
 - Bring fonts for Chinese, Japanese and Korean text.
 - Check the structure of DOC, XLS, XLSB, ODT, ODS and RTF files before a download, as for the newer formats.
 - Give a full copy the current title after a file was renamed.
@@ -99,7 +103,7 @@ Taken from [known-gaps.md](known-gaps.md), [release-1.md](release-1.md), [releas
 - Do not count the app's own script files towards the requests that are allowed in a minute.
 - Keep one organisation from holding both file workers with very large files.
 - Run more than one server for the same data.
-- Open files with new features in the version before after going back, or say clearly why they do not open. In a trial, 20 of 23 did not open until the next update. Nothing was lost.
+- Open files with new features in the version before after going back, or say clearly why they do not open. In a trial, 20 of 23 did not open until the next update. Nothing was lost. With the new chart kinds, 39 of 39 files opened in the beta. There, slides and documents with a funnel, treemap or sunburst cannot be downloaded as an Office file until the next update. The beta also refuses to undo a change from a radar, funnel, treemap or sunburst into columns.
 - Let a new name wait one release before it is announced, as the contract asks. In this beta 436 names did not wait, so they are held back from the list on the server until the next release. The next `bun run contract --release` writes them down.
 - Run the drill with the real version before in the test runs, not only in the rehearsal. No test noticed that the version before could not start.
 - Go back more than one version without a backup, and make backups that hold only what is new.

@@ -1,0 +1,14 @@
+{
+  "id": "CMD-DOCUMENT-DIAGRAM",
+  "kind": "integration",
+  "build": "56c729d7b128158e2e3c9c9882ef7a5be8227a6a",
+  "run": "Bun test run of hierarchy-clients.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/hierarchy-clients.test.ts",
+  "scope": "11 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "33 matched",
+  "actual": "33 matched",
+  "path": "docs/coverage/evidence/cmd-document-diagram-56c729d7-integration-results.json",
+  "digest": "8ea60adf4e00a7d5c6862c1fd3778b41f20aa86513ea3ae17dbf37cc4becffd4"
+}

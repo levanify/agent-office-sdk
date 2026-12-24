@@ -1,0 +1,176 @@
+[
+  {
+    "id": "CMD-SPREADSHEET-ADD-CHART",
+    "field": "inputs",
+    "prior": "beea04bffb678a3ca928cf9f25ccc00b7b264b4c8a124149b87b0b56786d41e9",
+    "current": "5a31cd0ab9580d0c871c344eae8bdd3afb1536df0c8d97648daf1b24c9224cec"
+  },
+  {
+    "id": "CMD-SPREADSHEET-SET-SERIES",
+    "field": "inputs",
+    "prior": "63109fda9f060151d3e85622dea9b785db3a7846410256214377ec1b845cd48c",
+    "current": "7e61f6db4132860999f28c9adba49cb790fcc8ac1e83e7921414c76cebe44ace"
+  },
+  {
+    "id": "CMD-SPREADSHEET-SET-CHART-STYLE",
+    "field": "inputs",
+    "prior": "9a92110ecd1b3cbc4b5f826539fd3b24c65a44a0fb229893fbb3ae627a2f145c",
+    "current": "abdea46922664e98836957ba4ba021fd873f4ca2af30ba045edfb5cef217e733"
+  },
+  {
+    "id": "CMD-DOCUMENT-ADD-CHART",
+    "field": "inputs",
+    "prior": "e033fb17032d984f241904549ce65ed91e5746eb8fc2673e87ff03593f058744",
+    "current": "5eb41b2c8e463558c9bcab165d30213880885bab401875911accbaab490ac1c5"
+  },
+  {
+    "id": "CMD-DOCUMENT-SET-SERIES",
+    "field": "inputs",
+    "prior": "e07d0cbb219ee9c3b1b1c28471af804fe8f66bdc004ccb87e20404ce95b26b96",
+    "current": "89df5e3771c799cd1b96244248a08f9c8f7d58d20d6f3f09fd625c7ec9d3698b"
+  },
+  {
+    "id": "CMD-DOCUMENT-SET-CHART-STYLE",
+    "field": "inputs",
+    "prior": "9a92110ecd1b3cbc4b5f826539fd3b24c65a44a0fb229893fbb3ae627a2f145c",
+    "current": "abdea46922664e98836957ba4ba021fd873f4ca2af30ba045edfb5cef217e733"
+  },
+  {
+    "id": "CMD-DECK-ADD-CHART",
+    "field": "inputs",
+    "prior": "c5a572cd6baca68c0c39c973f9a434bc06346f93399014c2692fd32b432eb625",
+    "current": "288fbcbbc497523b871f0a7165d9c812bc4103ae4d2c64df34980f7266bbb59c"
+  },
+  {
+    "id": "CMD-DECK-SET-SERIES",
+    "field": "inputs",
+    "prior": "e07d0cbb219ee9c3b1b1c28471af804fe8f66bdc004ccb87e20404ce95b26b96",
+    "current": "89df5e3771c799cd1b96244248a08f9c8f7d58d20d6f3f09fd625c7ec9d3698b"
+  },
+  {
+    "id": "CMD-DECK-SET-CHART-STYLE",
+    "field": "inputs",
+    "prior": "9a92110ecd1b3cbc4b5f826539fd3b24c65a44a0fb229893fbb3ae627a2f145c",
+    "current": "abdea46922664e98836957ba4ba021fd873f4ca2af30ba045edfb5cef217e733"
+  },
+  {
+    "id": "CMD-DECK-ADD-SERIES",
+    "field": "inputs",
+    "prior": "491afa2e71b07a5ecc86c738312f977d17440c933a4e91975ec9d268457c5979",
+    "current": "68dcea3f20e389020b73c749808c717d3aeec9a82cac1fb25e076a4f5e58f7a5"
+  },
+  {
+    "id": "CMD-DECK-COPY-CHART",
+    "field": "inputs",
+    "prior": "937220b127a355d4349779edcfb8c8704a80d424cac72a887dec86e0fce8ae57",
+    "current": "1a0c707791ffea75a8501f731a5e212d3105c8cfb34f15f36ac8a02183e675a3"
+  },
+  {
+    "id": "CMD-DECK-MOVE-SERIES",
+    "field": "inputs",
+    "prior": "b44b0190f88d4ca82490a84f9909701032d99b0c631ffa71e15c9bde5d8f6c89",
+    "current": "42e6f656607d42cd89dd38e2ea0df291dc2ee3e7e79ead35be61b272c3bf3daa"
+  },
+  {
+    "id": "CMD-DECK-REMOVE-SERIES",
+    "field": "inputs",
+    "prior": "80836e6f2c1802a8a6c2e6cb61983cd3ff73d8b1f6223bb57764f7771427d8b6",
+    "current": "1c1eb6cefb481f7269608b950c01933177d2cc4ceae767977aac556f62bd1ad7"
+  },
+  {
+    "id": "CMD-DECK-SET-AXIS",
+    "field": "inputs",
+    "prior": "b39304ee4be6902d822f409aaab6e9e49bb7f1f7cbf459352742e31288bbdb8e",
+    "current": "dd6a7fa4c1d86786d6660cef8f33ac700ec338e5f54fdf92b8d32894de18aa5d"
+  },
+  {
+    "id": "CMD-DECK-SET-CHART-TEXT",
+    "field": "inputs",
+    "prior": "236dcac95892884e9bf26a3bda8dc4f59c8e16c7470e5425d401ac73cdebeeb0",
+    "current": "5acf47e5c81234828e0fc77c8c1d8c18392b1f503ce88299be937e1b74a6d989"
+  },
+  {
+    "id": "CMD-DECK-SET-FINANCE-PARTS",
+    "field": "inputs",
+    "prior": "5c04dd0dba091327f99264ad120f753b4e8a2a529ad088253bc4bfe7acf33226",
+    "current": "f0804a0d7cc526de24d4a81bfcfac832cc977b38dd3c502582bc12a79d9ad502"
+  },
+  {
+    "id": "CMD-DOCUMENT-ADD-SERIES",
+    "field": "inputs",
+    "prior": "491afa2e71b07a5ecc86c738312f977d17440c933a4e91975ec9d268457c5979",
+    "current": "68dcea3f20e389020b73c749808c717d3aeec9a82cac1fb25e076a4f5e58f7a5"
+  },
+  {
+    "id": "CMD-DOCUMENT-MOVE-SERIES",
+    "field": "inputs",
+    "prior": "b44b0190f88d4ca82490a84f9909701032d99b0c631ffa71e15c9bde5d8f6c89",
+    "current": "42e6f656607d42cd89dd38e2ea0df291dc2ee3e7e79ead35be61b272c3bf3daa"
+  },
+  {
+    "id": "CMD-DOCUMENT-REMOVE-SERIES",
+    "field": "inputs",
+    "prior": "80836e6f2c1802a8a6c2e6cb61983cd3ff73d8b1f6223bb57764f7771427d8b6",
+    "current": "1c1eb6cefb481f7269608b950c01933177d2cc4ceae767977aac556f62bd1ad7"
+  },
+  {
+    "id": "CMD-DOCUMENT-SET-AXIS",
+    "field": "inputs",
+    "prior": "b39304ee4be6902d822f409aaab6e9e49bb7f1f7cbf459352742e31288bbdb8e",
+    "current": "dd6a7fa4c1d86786d6660cef8f33ac700ec338e5f54fdf92b8d32894de18aa5d"
+  },
+  {
+    "id": "CMD-DOCUMENT-SET-CHART-TEXT",
+    "field": "inputs",
+    "prior": "236dcac95892884e9bf26a3bda8dc4f59c8e16c7470e5425d401ac73cdebeeb0",
+    "current": "5acf47e5c81234828e0fc77c8c1d8c18392b1f503ce88299be937e1b74a6d989"
+  },
+  {
+    "id": "CMD-DOCUMENT-SET-FINANCE-PARTS",
+    "field": "inputs",
+    "prior": "5c04dd0dba091327f99264ad120f753b4e8a2a529ad088253bc4bfe7acf33226",
+    "current": "f0804a0d7cc526de24d4a81bfcfac832cc977b38dd3c502582bc12a79d9ad502"
+  },
+  {
+    "id": "CMD-SPREADSHEET-ADD-SERIES",
+    "field": "inputs",
+    "prior": "491afa2e71b07a5ecc86c738312f977d17440c933a4e91975ec9d268457c5979",
+    "current": "68dcea3f20e389020b73c749808c717d3aeec9a82cac1fb25e076a4f5e58f7a5"
+  },
+  {
+    "id": "CMD-SPREADSHEET-COPY-CHART",
+    "field": "inputs",
+    "prior": "937220b127a355d4349779edcfb8c8704a80d424cac72a887dec86e0fce8ae57",
+    "current": "1a0c707791ffea75a8501f731a5e212d3105c8cfb34f15f36ac8a02183e675a3"
+  },
+  {
+    "id": "CMD-SPREADSHEET-MOVE-SERIES",
+    "field": "inputs",
+    "prior": "b44b0190f88d4ca82490a84f9909701032d99b0c631ffa71e15c9bde5d8f6c89",
+    "current": "42e6f656607d42cd89dd38e2ea0df291dc2ee3e7e79ead35be61b272c3bf3daa"
+  },
+  {
+    "id": "CMD-SPREADSHEET-REMOVE-SERIES",
+    "field": "inputs",
+    "prior": "80836e6f2c1802a8a6c2e6cb61983cd3ff73d8b1f6223bb57764f7771427d8b6",
+    "current": "1c1eb6cefb481f7269608b950c01933177d2cc4ceae767977aac556f62bd1ad7"
+  },
+  {
+    "id": "CMD-SPREADSHEET-SET-AXIS",
+    "field": "inputs",
+    "prior": "b39304ee4be6902d822f409aaab6e9e49bb7f1f7cbf459352742e31288bbdb8e",
+    "current": "dd6a7fa4c1d86786d6660cef8f33ac700ec338e5f54fdf92b8d32894de18aa5d"
+  },
+  {
+    "id": "CMD-SPREADSHEET-SET-CHART-TEXT",
+    "field": "inputs",
+    "prior": "236dcac95892884e9bf26a3bda8dc4f59c8e16c7470e5425d401ac73cdebeeb0",
+    "current": "5acf47e5c81234828e0fc77c8c1d8c18392b1f503ce88299be937e1b74a6d989"
+  },
+  {
+    "id": "CMD-SPREADSHEET-SET-FINANCE-PARTS",
+    "field": "inputs",
+    "prior": "5c04dd0dba091327f99264ad120f753b4e8a2a529ad088253bc4bfe7acf33226",
+    "current": "f0804a0d7cc526de24d4a81bfcfac832cc977b38dd3c502582bc12a79d9ad502"
+  }
+]

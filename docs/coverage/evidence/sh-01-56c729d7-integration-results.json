@@ -1,0 +1,759 @@
+{
+ "id": "SH-01",
+ "build": "56c729d7b128158e2e3c9c9882ef7a5be8227a6a",
+ "run": "Bun test run of worksheet-copy-clients.test.ts",
+ "fixture": "The files that these cases create: packages/checks/src/server/worksheet-copy-clients.test.ts",
+ "kind": "integration",
+ "rows": [
+  {
+   "file": "packages/checks/src/server/worksheet-copy-clients.test.ts",
+   "title": "S09 M01 keeps separate worksheet and report identities across an imported workbook in the installed SDK [cap:SH-01]",
+   "surface": "sdk",
+   "operation": "foreign workbook",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-copy-clients.test.ts",
+   "title": "S09 M01 keeps separate worksheet and report identities across an imported workbook over HTTP and MCP [cap:SH-01]",
+   "surface": "http",
+   "operation": "foreign workbook",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-copy-clients.test.ts",
+   "title": "S09 M01 keeps separate worksheet and report identities across an imported workbook over HTTP and MCP [cap:SH-01]",
+   "surface": "mcp",
+   "operation": "foreign workbook",
+   "expected": "not_found",
+   "actual": "not_found"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-copy-clients.test.ts",
+   "title": "S09 M01 keeps separate worksheet and report identities across an imported workbook in the installed SDK [cap:SH-01]",
+   "surface": "sdk",
+   "operation": "discover addSheet",
+   "expected": [
+    "spreadsheet.addSheet",
+    "editor",
+    "allowed",
+    "denied"
+   ],
+   "actual": [
+    "spreadsheet.addSheet",
+    "editor",
+    "allowed",
+    "denied"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-copy-clients.test.ts",
+   "title": "S09 M01 keeps separate worksheet and report identities across an imported workbook over HTTP and MCP [cap:SH-01]",
+   "surface": "http",
+   "operation": "discover addSheet",
+   "expected": [
+    "spreadsheet.addSheet",
+    "editor",
+    "allowed",
+    "denied"
+   ],
+   "actual": [
+    "spreadsheet.addSheet",
+    "editor",
+    "allowed",
+    "denied"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-copy-clients.test.ts",
+   "title": "S09 M01 keeps separate worksheet and report identities across an imported workbook over HTTP and MCP [cap:SH-01]",
+   "surface": "mcp",
+   "operation": "discover addSheet",
+   "expected": [
+    "spreadsheet.addSheet",
+    "editor",
+    "allowed",
+    "denied"
+   ],
+   "actual": [
+    "spreadsheet.addSheet",
+    "editor",
+    "allowed",
+    "denied"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-copy-clients.test.ts",
+   "title": "S09 M01 keeps separate worksheet and report identities across an imported workbook in the installed SDK [cap:SH-01]",
+   "surface": "sdk",
+   "operation": "discover copySheet",
+   "expected": [
+    "spreadsheet.copySheet",
+    "editor",
+    "allowed",
+    "denied"
+   ],
+   "actual": [
+    "spreadsheet.copySheet",
+    "editor",
+    "allowed",
+    "denied"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-copy-clients.test.ts",
+   "title": "S09 M01 keeps separate worksheet and report identities across an imported workbook over HTTP and MCP [cap:SH-01]",
+   "surface": "http",
+   "operation": "discover copySheet",
+   "expected": [
+    "spreadsheet.copySheet",
+    "editor",
+    "allowed",
+    "denied"
+   ],
+   "actual": [
+    "spreadsheet.copySheet",
+    "editor",
+    "allowed",
+    "denied"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-copy-clients.test.ts",
+   "title": "S09 M01 keeps separate worksheet and report identities across an imported workbook over HTTP and MCP [cap:SH-01]",
+   "surface": "mcp",
+   "operation": "discover copySheet",
+   "expected": [
+    "spreadsheet.copySheet",
+    "editor",
+    "allowed",
+    "denied"
+   ],
+   "actual": [
+    "spreadsheet.copySheet",
+    "editor",
+    "allowed",
+    "denied"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-copy-clients.test.ts",
+   "title": "S09 M01 keeps separate worksheet and report identities across an imported workbook in the installed SDK [cap:SH-01]",
+   "surface": "sdk",
+   "operation": "discover moveSheet",
+   "expected": [
+    "spreadsheet.moveSheet",
+    "editor",
+    "allowed",
+    "denied"
+   ],
+   "actual": [
+    "spreadsheet.moveSheet",
+    "editor",
+    "allowed",
+    "denied"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-copy-clients.test.ts",
+   "title": "S09 M01 keeps separate worksheet and report identities across an imported workbook over HTTP and MCP [cap:SH-01]",
+   "surface": "http",
+   "operation": "discover moveSheet",
+   "expected": [
+    "spreadsheet.moveSheet",
+    "editor",
+    "allowed",
+    "denied"
+   ],
+   "actual": [
+    "spreadsheet.moveSheet",
+    "editor",
+    "allowed",
+    "denied"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-copy-clients.test.ts",
+   "title": "S09 M01 keeps separate worksheet and report identities across an imported workbook over HTTP and MCP [cap:SH-01]",
+   "surface": "mcp",
+   "operation": "discover moveSheet",
+   "expected": [
+    "spreadsheet.moveSheet",
+    "editor",
+    "allowed",
+    "denied"
+   ],
+   "actual": [
+    "spreadsheet.moveSheet",
+    "editor",
+    "allowed",
+    "denied"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-copy-clients.test.ts",
+   "title": "S09 M01 keeps separate worksheet and report identities across an imported workbook in the installed SDK [cap:SH-01]",
+   "surface": "sdk",
+   "operation": "discover deleteSheet",
+   "expected": [
+    "spreadsheet.deleteSheet",
+    "editor",
+    "allowed",
+    "denied"
+   ],
+   "actual": [
+    "spreadsheet.deleteSheet",
+    "editor",
+    "allowed",
+    "denied"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-copy-clients.test.ts",
+   "title": "S09 M01 keeps separate worksheet and report identities across an imported workbook over HTTP and MCP [cap:SH-01]",
+   "surface": "http",
+   "operation": "discover deleteSheet",
+   "expected": [
+    "spreadsheet.deleteSheet",
+    "editor",
+    "allowed",
+    "denied"
+   ],
+   "actual": [
+    "spreadsheet.deleteSheet",
+    "editor",
+    "allowed",
+    "denied"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-copy-clients.test.ts",
+   "title": "S09 M01 keeps separate worksheet and report identities across an imported workbook over HTTP and MCP [cap:SH-01]",
+   "surface": "mcp",
+   "operation": "discover deleteSheet",
+   "expected": [
+    "spreadsheet.deleteSheet",
+    "editor",
+    "allowed",
+    "denied"
+   ],
+   "actual": [
+    "spreadsheet.deleteSheet",
+    "editor",
+    "allowed",
+    "denied"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-copy-clients.test.ts",
+   "title": "S09 M01 keeps separate worksheet and report identities across an imported workbook in the installed SDK [cap:SH-01]",
+   "surface": "sdk",
+   "operation": "refuse viewer",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-copy-clients.test.ts",
+   "title": "S09 M01 keeps separate worksheet and report identities across an imported workbook over HTTP and MCP [cap:SH-01]",
+   "surface": "http",
+   "operation": "refuse viewer",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-copy-clients.test.ts",
+   "title": "S09 M01 keeps separate worksheet and report identities across an imported workbook over HTTP and MCP [cap:SH-01]",
+   "surface": "mcp",
+   "operation": "refuse viewer",
+   "expected": "not_allowed",
+   "actual": "not_allowed"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-copy-clients.test.ts",
+   "title": "S09 M01 keeps separate worksheet and report identities across an imported workbook in the installed SDK [cap:SH-01]",
+   "surface": "sdk",
+   "operation": "keep last tab",
+   "expected": "last_sheet",
+   "actual": "last_sheet"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-copy-clients.test.ts",
+   "title": "S09 M01 keeps separate worksheet and report identities across an imported workbook over HTTP and MCP [cap:SH-01]",
+   "surface": "http",
+   "operation": "keep last tab",
+   "expected": "last_sheet",
+   "actual": "last_sheet"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-copy-clients.test.ts",
+   "title": "S09 M01 keeps separate worksheet and report identities across an imported workbook over HTTP and MCP [cap:SH-01]",
+   "surface": "mcp",
+   "operation": "keep last tab",
+   "expected": "last_sheet",
+   "actual": "last_sheet"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-copy-clients.test.ts",
+   "title": "S09 M01 keeps separate worksheet and report identities across an imported workbook in the installed SDK [cap:SH-01]",
+   "surface": "sdk",
+   "operation": "source changed",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-copy-clients.test.ts",
+   "title": "S09 M01 keeps separate worksheet and report identities across an imported workbook over HTTP and MCP [cap:SH-01]",
+   "surface": "http",
+   "operation": "source changed",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-copy-clients.test.ts",
+   "title": "S09 M01 keeps separate worksheet and report identities across an imported workbook over HTTP and MCP [cap:SH-01]",
+   "surface": "mcp",
+   "operation": "source changed",
+   "expected": "changed_since",
+   "actual": "changed_since"
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-copy-clients.test.ts",
+   "title": "S09 M01 keeps separate worksheet and report identities across an imported workbook in the installed SDK [cap:SH-01]",
+   "surface": "sdk",
+   "operation": "idempotent copy",
+   "expected": [
+    true,
+    [
+     "Sheet1",
+     "Plan"
+    ]
+   ],
+   "actual": [
+    true,
+    [
+     "Sheet1",
+     "Plan"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-copy-clients.test.ts",
+   "title": "S09 M01 keeps separate worksheet and report identities across an imported workbook over HTTP and MCP [cap:SH-01]",
+   "surface": "http",
+   "operation": "idempotent copy",
+   "expected": [
+    true,
+    [
+     "Sheet1",
+     "Plan"
+    ]
+   ],
+   "actual": [
+    true,
+    [
+     "Sheet1",
+     "Plan"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-copy-clients.test.ts",
+   "title": "S09 M01 keeps separate worksheet and report identities across an imported workbook over HTTP and MCP [cap:SH-01]",
+   "surface": "mcp",
+   "operation": "idempotent copy",
+   "expected": [
+    true,
+    [
+     "Sheet1",
+     "Plan"
+    ]
+   ],
+   "actual": [
+    true,
+    [
+     "Sheet1",
+     "Plan"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-copy-clients.test.ts",
+   "title": "S09 M01 keeps separate worksheet and report identities across an imported workbook in the installed SDK [cap:SH-01]",
+   "surface": "sdk",
+   "operation": "undo copy",
+   "expected": [
+    "Sheet1"
+   ],
+   "actual": [
+    "Sheet1"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-copy-clients.test.ts",
+   "title": "S09 M01 keeps separate worksheet and report identities across an imported workbook over HTTP and MCP [cap:SH-01]",
+   "surface": "http",
+   "operation": "undo copy",
+   "expected": [
+    "Sheet1"
+   ],
+   "actual": [
+    "Sheet1"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-copy-clients.test.ts",
+   "title": "S09 M01 keeps separate worksheet and report identities across an imported workbook over HTTP and MCP [cap:SH-01]",
+   "surface": "mcp",
+   "operation": "undo copy",
+   "expected": [
+    "Sheet1"
+   ],
+   "actual": [
+    "Sheet1"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-copy-clients.test.ts",
+   "title": "S09 M01 keeps separate worksheet and report identities across an imported workbook in the installed SDK [cap:SH-01]",
+   "surface": "sdk",
+   "operation": "redo copy",
+   "expected": [
+    "Sheet1",
+    "Plan"
+   ],
+   "actual": [
+    "Sheet1",
+    "Plan"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-copy-clients.test.ts",
+   "title": "S09 M01 keeps separate worksheet and report identities across an imported workbook over HTTP and MCP [cap:SH-01]",
+   "surface": "http",
+   "operation": "redo copy",
+   "expected": [
+    "Sheet1",
+    "Plan"
+   ],
+   "actual": [
+    "Sheet1",
+    "Plan"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-copy-clients.test.ts",
+   "title": "S09 M01 keeps separate worksheet and report identities across an imported workbook over HTTP and MCP [cap:SH-01]",
+   "surface": "mcp",
+   "operation": "redo copy",
+   "expected": [
+    "Sheet1",
+    "Plan"
+   ],
+   "actual": [
+    "Sheet1",
+    "Plan"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-copy-clients.test.ts",
+   "title": "S09 M01 keeps separate worksheet and report identities across an imported workbook in the installed SDK [cap:SH-01]",
+   "surface": "sdk",
+   "operation": "duplicate in a batch",
+   "expected": [
+    true,
+    [
+     "Sheet1",
+     "Plan"
+    ]
+   ],
+   "actual": [
+    true,
+    [
+     "Sheet1",
+     "Plan"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-copy-clients.test.ts",
+   "title": "S09 M01 keeps separate worksheet and report identities across an imported workbook over HTTP and MCP [cap:SH-01]",
+   "surface": "http",
+   "operation": "duplicate in a batch",
+   "expected": [
+    true,
+    [
+     "Sheet1",
+     "Plan"
+    ]
+   ],
+   "actual": [
+    true,
+    [
+     "Sheet1",
+     "Plan"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-copy-clients.test.ts",
+   "title": "S09 M01 keeps separate worksheet and report identities across an imported workbook over HTTP and MCP [cap:SH-01]",
+   "surface": "mcp",
+   "operation": "duplicate in a batch",
+   "expected": [
+    true,
+    [
+     "Sheet1",
+     "Plan"
+    ]
+   ],
+   "actual": [
+    true,
+    [
+     "Sheet1",
+     "Plan"
+    ]
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-copy-clients.test.ts",
+   "title": "S09 M01 keeps separate worksheet and report identities across an imported workbook in the installed SDK [cap:SH-01]",
+   "surface": "sdk",
+   "operation": "add worksheet",
+   "expected": [
+    "Sheet1",
+    "Plan",
+    "Scratch"
+   ],
+   "actual": [
+    "Sheet1",
+    "Plan",
+    "Scratch"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-copy-clients.test.ts",
+   "title": "S09 M01 keeps separate worksheet and report identities across an imported workbook over HTTP and MCP [cap:SH-01]",
+   "surface": "http",
+   "operation": "add worksheet",
+   "expected": [
+    "Sheet1",
+    "Plan",
+    "Scratch"
+   ],
+   "actual": [
+    "Sheet1",
+    "Plan",
+    "Scratch"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-copy-clients.test.ts",
+   "title": "S09 M01 keeps separate worksheet and report identities across an imported workbook over HTTP and MCP [cap:SH-01]",
+   "surface": "mcp",
+   "operation": "add worksheet",
+   "expected": [
+    "Sheet1",
+    "Plan",
+    "Scratch"
+   ],
+   "actual": [
+    "Sheet1",
+    "Plan",
+    "Scratch"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-copy-clients.test.ts",
+   "title": "S09 M01 keeps separate worksheet and report identities across an imported workbook in the installed SDK [cap:SH-01]",
+   "surface": "sdk",
+   "operation": "move copy and remove scratch",
+   "expected": [
+    "Plan",
+    "Sheet1"
+   ],
+   "actual": [
+    "Plan",
+    "Sheet1"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-copy-clients.test.ts",
+   "title": "S09 M01 keeps separate worksheet and report identities across an imported workbook over HTTP and MCP [cap:SH-01]",
+   "surface": "http",
+   "operation": "move copy and remove scratch",
+   "expected": [
+    "Plan",
+    "Sheet1"
+   ],
+   "actual": [
+    "Plan",
+    "Sheet1"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-copy-clients.test.ts",
+   "title": "S09 M01 keeps separate worksheet and report identities across an imported workbook over HTTP and MCP [cap:SH-01]",
+   "surface": "mcp",
+   "operation": "move copy and remove scratch",
+   "expected": [
+    "Plan",
+    "Sheet1"
+   ],
+   "actual": [
+    "Plan",
+    "Sheet1"
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-copy-clients.test.ts",
+   "title": "S09 M01 keeps separate worksheet and report identities across an imported workbook in the installed SDK [cap:SH-01]",
+   "surface": "sdk",
+   "operation": "local chart and table",
+   "expected": [
+    true,
+    true
+   ],
+   "actual": [
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-copy-clients.test.ts",
+   "title": "S09 M01 keeps separate worksheet and report identities across an imported workbook over HTTP and MCP [cap:SH-01]",
+   "surface": "http",
+   "operation": "local chart and table",
+   "expected": [
+    true,
+    true
+   ],
+   "actual": [
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-copy-clients.test.ts",
+   "title": "S09 M01 keeps separate worksheet and report identities across an imported workbook over HTTP and MCP [cap:SH-01]",
+   "surface": "mcp",
+   "operation": "local chart and table",
+   "expected": [
+    true,
+    true
+   ],
+   "actual": [
+    true,
+    true
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-copy-clients.test.ts",
+   "title": "S09 M01 keeps separate worksheet and report identities across an imported workbook in the installed SDK [cap:SH-01]",
+   "surface": "sdk",
+   "operation": "initial totals",
+   "expected": [
+    41,
+    41,
+    41,
+    41
+   ],
+   "actual": [
+    41,
+    41,
+    41,
+    41
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-copy-clients.test.ts",
+   "title": "S09 M01 keeps separate worksheet and report identities across an imported workbook over HTTP and MCP [cap:SH-01]",
+   "surface": "http",
+   "operation": "initial totals",
+   "expected": [
+    41,
+    41,
+    41,
+    41
+   ],
+   "actual": [
+    41,
+    41,
+    41,
+    41
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-copy-clients.test.ts",
+   "title": "S09 M01 keeps separate worksheet and report identities across an imported workbook over HTTP and MCP [cap:SH-01]",
+   "surface": "mcp",
+   "operation": "initial totals",
+   "expected": [
+    41,
+    41,
+    41,
+    41
+   ],
+   "actual": [
+    41,
+    41,
+    41,
+    41
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-copy-clients.test.ts",
+   "title": "S09 M01 keeps separate worksheet and report identities across an imported workbook in the installed SDK [cap:SH-01]",
+   "surface": "sdk",
+   "operation": "isolated formula and report",
+   "expected": [
+    41,
+    41,
+    61,
+    61
+   ],
+   "actual": [
+    41,
+    41,
+    61,
+    61
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-copy-clients.test.ts",
+   "title": "S09 M01 keeps separate worksheet and report identities across an imported workbook over HTTP and MCP [cap:SH-01]",
+   "surface": "http",
+   "operation": "isolated formula and report",
+   "expected": [
+    41,
+    41,
+    61,
+    61
+   ],
+   "actual": [
+    41,
+    41,
+    61,
+    61
+   ]
+  },
+  {
+   "file": "packages/checks/src/server/worksheet-copy-clients.test.ts",
+   "title": "S09 M01 keeps separate worksheet and report identities across an imported workbook over HTTP and MCP [cap:SH-01]",
+   "surface": "mcp",
+   "operation": "isolated formula and report",
+   "expected": [
+    41,
+    41,
+    61,
+    61
+   ],
+   "actual": [
+    41,
+    41,
+    61,
+    61
+   ]
+  }
+ ]
+}

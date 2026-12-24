@@ -1,0 +1,11 @@
+{
+  "id": "SH-55",
+  "kind": "red",
+  "build": "6d28173ae641f5bdcf576c925ba7903a4cd2b78b",
+  "run": "bun run test --workers=1 packages/sheet/src/file/gauge-cells.test.ts",
+  "fixture": "The charts, decks, documents or workbooks that the case makes, on the commit that held only the tests.",
+  "expected": "Received: \"kind: Invalid option: expected one of \"column\"|\"stacked_column\"|\"percent_column\"|\"bar\"|\"stacked_bar\"|\"percent_bar\"|\"line\"|\"area\"|\"stacked_area\"|\"percent_area\"|\"pie\"|\"doughnut\"|\"scatter\"|\"bubble\"|\"radar\"|\"filled_radar\"|\"combo\"|\"bridge\"|\"football_field\"|\"stacked_with_totals\"|\"growth_line\"\"",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: \"accepted\"\nReceived: \"kind: Invalid option: expected one of \"column\"|\"stacked_column\"|\"percent_column\"|\"bar\"|\"stacked_bar\"|\"percent_bar\"|\"line\"|\"area\"|\"stacked_area\"|\"percent_area\"|\"pie\"|\"doughnut\"|\"scatter\"|\"bubble\"|\"radar\"|\"filled_radar\"|\"combo\"|\"bridge\"|\"football_field\"|\"stacked_with_totals\"|\"growth_line\"\"",
+  "file": "packages/sheet/src/file/gauge-cells.test.ts",
+  "title": "H09 stays a gauge in the file while its limits are wrong or its rows are gone, and draws again after [cap:SH-55]"
+}

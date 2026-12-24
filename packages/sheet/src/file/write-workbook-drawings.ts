@@ -1,4 +1,5 @@
-import { bytesOfText, canonicalXml, mapElements, readXml, withAttributes, writeXml } from '@office/ooxml'
+import { besideName, isStyleRelation, styleChange } from '@office/draw'
+import { bytesOfText, canonicalXml, mapElements, readXml, withAttributes, writeXml, type Element } from '@office/ooxml'
 import { chartToWrite, isHidden, plotsOnlyVisible } from '../calculator/chart-cells.ts'
 import { shownValue, type Cell } from '../model/cell.ts'
 import type { Drawing } from '../model/sheet-parts.ts'
@@ -91,7 +92,7 @@ export class WorkbookDrawings {
     const owners = this.#owners,
       owner = d.part === undefined ? undefined : owners.get(d.part),
       own = d.part !== undefined && (owner === undefined || owner === d.id),
-      pattern = 'xl/charts/chart#.xml'
+      pattern = d.chart?.startsWith('<cx:chartSpace') === true ? 'xl/charts/chartEx#.xml' : 'xl/charts/chart#.xml'
     const part = own
       ? d.part
       : d.part === undefined
@@ -109,12 +110,14 @@ export class WorkbookDrawings {
       was = before === undefined ? undefined : chartToWrite(this.#base.book, before),
       out = this.#out
     if (now === undefined || now.text === was?.text) return
+    const isNewer = (text: string): boolean => text.startsWith('<cx:chartSpace'),
+      usual = isNewer(now.text) ? contentTypes.chartEx : contentTypes.chart,
+      type = was !== undefined && isNewer(was.text) === isNewer(now.text) ? (out.contentType(part) ?? usual) : usual
     const links: DrawingLinks = {
       relate: (kind, target, external) => out.relate(part, kind, target, external),
       partFor: () => undefined,
     }
-    if (now.overlay === undefined)
-      out.put(part, bytesOfText(writeXml(withRelations(now.xml(), links))), contentTypes.chart)
+    if (now.overlay === undefined) out.put(part, bytesOfText(writeXml(withRelations(now.xml(), links))), type)
     else {
       const known = out.relations(part).find((r) => r.type.endsWith('/chartUserShapes'))?.target,
         to = known ?? out.freePath('xl/drawings/drawing#.xml')
@@ -141,11 +144,27 @@ export class WorkbookDrawings {
             ),
           ),
         ),
-        contentTypes.chart,
+        type,
       )
     }
     const used = linkedIds(out.text(part) ?? '')
     out.keepRelations(part, (r) => used.has(r.id) || /\/(chartStyle|chartColorStyle|themeOverride)$/.test(r.type))
+    this.#writeStyles(part, now.xml())
+  }
+  #writeStyles(part: string, chart: Element): void {
+    const out = this.#out,
+      held = out.relations(part).flatMap(({ id, type, target }) => {
+        const bytes = isStyleRelation(type) ? out.bytes(target) : undefined
+        return bytes === undefined ? [] : [{ relation: type, content: out.contentType(target) ?? '', bytes, id }]
+      }),
+      { gone, missing } = styleChange(chart, held)
+    out.keepRelations(part, (r) => !gone.some((g) => g.id === r.id))
+    for (const { relation, content, bytes } of missing) {
+      const kind = besideName(relation),
+        to = out.freePath(kind === 'chartStyle' ? 'xl/charts/style#.xml' : 'xl/charts/colors#.xml')
+      out.put(to, bytes, content)
+      out.relate(part, kind, to)
+    }
   }
   #freshCaches(part: string): void {
     const raw = this.#out.text(part),

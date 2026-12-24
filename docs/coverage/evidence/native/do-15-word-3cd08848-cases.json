@@ -1,0 +1,222 @@
+{
+  "id": "DO-15",
+  "build": "3cd08848a77527dd8530560f0006c279130d1b69",
+  "rows": [
+    {
+      "fixture": "contents",
+      "input": "ab190920846c77d0153c9544686c0f6a77574ddfcb44fb9dc61db2b95fa17509",
+      "saved": "10112f66b29666493224eeb4dbe3659971b2cb820cc52338f09615623007a2dd",
+      "at": "paragraph 1 text · saved by Office",
+      "operation": "a table of contents is made from two headings. Word did not rebuild it",
+      "expected": "Contents",
+      "actual": "Contents"
+    },
+    {
+      "fixture": "contents",
+      "input": "ab190920846c77d0153c9544686c0f6a77574ddfcb44fb9dc61db2b95fa17509",
+      "saved": "10112f66b29666493224eeb4dbe3659971b2cb820cc52338f09615623007a2dd",
+      "at": "fields · saved by Office",
+      "operation": "a table of contents is made from two headings. Word did not rebuild it",
+      "expected": "PAGEREF PAGEREF TOC",
+      "actual": "PAGEREF PAGEREF TOC"
+    },
+    {
+      "fixture": "contents",
+      "input": "ab190920846c77d0153c9544686c0f6a77574ddfcb44fb9dc61db2b95fa17509",
+      "saved": "10112f66b29666493224eeb4dbe3659971b2cb820cc52338f09615623007a2dd",
+      "at": "paragraph 1 text · reopened by us",
+      "operation": "a table of contents is made from two headings. Word did not rebuild it",
+      "expected": "Contents",
+      "actual": "Contents"
+    },
+    {
+      "fixture": "contents",
+      "input": "ab190920846c77d0153c9544686c0f6a77574ddfcb44fb9dc61db2b95fa17509",
+      "saved": "10112f66b29666493224eeb4dbe3659971b2cb820cc52338f09615623007a2dd",
+      "at": "fields · reopened by us",
+      "operation": "a table of contents is made from two headings. Word did not rebuild it",
+      "expected": "PAGEREF PAGEREF TOC",
+      "actual": "PAGEREF PAGEREF TOC"
+    },
+    {
+      "fixture": "contents",
+      "input": "ab190920846c77d0153c9544686c0f6a77574ddfcb44fb9dc61db2b95fa17509",
+      "saved": "10112f66b29666493224eeb4dbe3659971b2cb820cc52338f09615623007a2dd",
+      "at": "paragraph 2 text · on screen in Office",
+      "operation": "a table of contents is made from two headings. Word did not rebuild it",
+      "expected": "Quays\t1",
+      "actual": "Quays\t1"
+    },
+    {
+      "fixture": "contents",
+      "input": "ab190920846c77d0153c9544686c0f6a77574ddfcb44fb9dc61db2b95fa17509",
+      "saved": "10112f66b29666493224eeb4dbe3659971b2cb820cc52338f09615623007a2dd",
+      "at": "paragraph 3 text · on screen in Office",
+      "operation": "a table of contents is made from two headings. Word did not rebuild it",
+      "expected": "Fees\t1",
+      "actual": "Fees\t1"
+    },
+    {
+      "fixture": "contents",
+      "input": "ab190920846c77d0153c9544686c0f6a77574ddfcb44fb9dc61db2b95fa17509",
+      "saved": "10112f66b29666493224eeb4dbe3659971b2cb820cc52338f09615623007a2dd",
+      "at": "page 1 says Contents · in the PDF from Office",
+      "operation": "a table of contents is made from two headings. Word did not rebuild it",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "fixture": "subtree-moved",
+      "input": "3d98c90fd7dbd113acb57ed8dbde19c505f43b030a7a75ff5a7453324e630103",
+      "saved": "2dae70e4d5e0e4d523fc9499b26c4bc024b7d7f86be0db9de783d78005e3bf16",
+      "at": "paragraph 6 text · saved by Office",
+      "operation": "a heading moves with all that stands under it, and headings with the same words stay apart. Word did not rebuild the contents",
+      "expected": "Second year",
+      "actual": "Second year"
+    },
+    {
+      "fixture": "subtree-moved",
+      "input": "3d98c90fd7dbd113acb57ed8dbde19c505f43b030a7a75ff5a7453324e630103",
+      "saved": "2dae70e4d5e0e4d523fc9499b26c4bc024b7d7f86be0db9de783d78005e3bf16",
+      "at": "paragraph 8 style · saved by Office",
+      "operation": "a heading moves with all that stands under it, and headings with the same words stay apart. Word did not rebuild the contents",
+      "expected": "heading 1",
+      "actual": "heading 1"
+    },
+    {
+      "fixture": "subtree-moved",
+      "input": "3d98c90fd7dbd113acb57ed8dbde19c505f43b030a7a75ff5a7453324e630103",
+      "saved": "2dae70e4d5e0e4d523fc9499b26c4bc024b7d7f86be0db9de783d78005e3bf16",
+      "at": "paragraph 9 text · saved by Office",
+      "operation": "a heading moves with all that stands under it, and headings with the same words stay apart. Word did not rebuild the contents",
+      "expected": "First year",
+      "actual": "First year"
+    },
+    {
+      "fixture": "subtree-moved",
+      "input": "3d98c90fd7dbd113acb57ed8dbde19c505f43b030a7a75ff5a7453324e630103",
+      "saved": "2dae70e4d5e0e4d523fc9499b26c4bc024b7d7f86be0db9de783d78005e3bf16",
+      "at": "paragraph 10 style · saved by Office",
+      "operation": "a heading moves with all that stands under it, and headings with the same words stay apart. Word did not rebuild the contents",
+      "expected": "heading 2",
+      "actual": "heading 2"
+    },
+    {
+      "fixture": "subtree-moved",
+      "input": "3d98c90fd7dbd113acb57ed8dbde19c505f43b030a7a75ff5a7453324e630103",
+      "saved": "2dae70e4d5e0e4d523fc9499b26c4bc024b7d7f86be0db9de783d78005e3bf16",
+      "at": "paragraph 11 text · saved by Office",
+      "operation": "a heading moves with all that stands under it, and headings with the same words stay apart. Word did not rebuild the contents",
+      "expected": "Deep text",
+      "actual": "Deep text"
+    },
+    {
+      "fixture": "subtree-moved",
+      "input": "3d98c90fd7dbd113acb57ed8dbde19c505f43b030a7a75ff5a7453324e630103",
+      "saved": "2dae70e4d5e0e4d523fc9499b26c4bc024b7d7f86be0db9de783d78005e3bf16",
+      "at": "paragraph 6 text · reopened by us",
+      "operation": "a heading moves with all that stands under it, and headings with the same words stay apart. Word did not rebuild the contents",
+      "expected": "Second year",
+      "actual": "Second year"
+    },
+    {
+      "fixture": "subtree-moved",
+      "input": "3d98c90fd7dbd113acb57ed8dbde19c505f43b030a7a75ff5a7453324e630103",
+      "saved": "2dae70e4d5e0e4d523fc9499b26c4bc024b7d7f86be0db9de783d78005e3bf16",
+      "at": "paragraph 8 style · reopened by us",
+      "operation": "a heading moves with all that stands under it, and headings with the same words stay apart. Word did not rebuild the contents",
+      "expected": "heading 1",
+      "actual": "heading 1"
+    },
+    {
+      "fixture": "subtree-moved",
+      "input": "3d98c90fd7dbd113acb57ed8dbde19c505f43b030a7a75ff5a7453324e630103",
+      "saved": "2dae70e4d5e0e4d523fc9499b26c4bc024b7d7f86be0db9de783d78005e3bf16",
+      "at": "paragraph 9 text · reopened by us",
+      "operation": "a heading moves with all that stands under it, and headings with the same words stay apart. Word did not rebuild the contents",
+      "expected": "First year",
+      "actual": "First year"
+    },
+    {
+      "fixture": "subtree-moved",
+      "input": "3d98c90fd7dbd113acb57ed8dbde19c505f43b030a7a75ff5a7453324e630103",
+      "saved": "2dae70e4d5e0e4d523fc9499b26c4bc024b7d7f86be0db9de783d78005e3bf16",
+      "at": "paragraph 10 style · reopened by us",
+      "operation": "a heading moves with all that stands under it, and headings with the same words stay apart. Word did not rebuild the contents",
+      "expected": "heading 2",
+      "actual": "heading 2"
+    },
+    {
+      "fixture": "subtree-moved",
+      "input": "3d98c90fd7dbd113acb57ed8dbde19c505f43b030a7a75ff5a7453324e630103",
+      "saved": "2dae70e4d5e0e4d523fc9499b26c4bc024b7d7f86be0db9de783d78005e3bf16",
+      "at": "paragraph 11 text · reopened by us",
+      "operation": "a heading moves with all that stands under it, and headings with the same words stay apart. Word did not rebuild the contents",
+      "expected": "Deep text",
+      "actual": "Deep text"
+    },
+    {
+      "fixture": "subtree-moved",
+      "input": "3d98c90fd7dbd113acb57ed8dbde19c505f43b030a7a75ff5a7453324e630103",
+      "saved": "2dae70e4d5e0e4d523fc9499b26c4bc024b7d7f86be0db9de783d78005e3bf16",
+      "at": "paragraph 2 text · on screen in Office",
+      "operation": "a heading moves with all that stands under it, and headings with the same words stay apart. Word did not rebuild the contents",
+      "expected": "Results\t1",
+      "actual": "Results\t1"
+    },
+    {
+      "fixture": "subtree-moved",
+      "input": "3d98c90fd7dbd113acb57ed8dbde19c505f43b030a7a75ff5a7453324e630103",
+      "saved": "2dae70e4d5e0e4d523fc9499b26c4bc024b7d7f86be0db9de783d78005e3bf16",
+      "at": "paragraph 3 text · on screen in Office",
+      "operation": "a heading moves with all that stands under it, and headings with the same words stay apart. Word did not rebuild the contents",
+      "expected": "Results\t2",
+      "actual": "Results\t2"
+    },
+    {
+      "fixture": "subtree-moved",
+      "input": "3d98c90fd7dbd113acb57ed8dbde19c505f43b030a7a75ff5a7453324e630103",
+      "saved": "2dae70e4d5e0e4d523fc9499b26c4bc024b7d7f86be0db9de783d78005e3bf16",
+      "at": "paragraph 4 text · on screen in Office",
+      "operation": "a heading moves with all that stands under it, and headings with the same words stay apart. Word did not rebuild the contents",
+      "expected": "Detail\t2",
+      "actual": "Detail\t2"
+    },
+    {
+      "fixture": "subtree-moved",
+      "input": "3d98c90fd7dbd113acb57ed8dbde19c505f43b030a7a75ff5a7453324e630103",
+      "saved": "2dae70e4d5e0e4d523fc9499b26c4bc024b7d7f86be0db9de783d78005e3bf16",
+      "at": "paragraph 11 page · on screen in Office",
+      "operation": "a heading moves with all that stands under it, and headings with the same words stay apart. Word did not rebuild the contents",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "numbered-sections",
+      "input": "ed7afa23627a30d39593a62e0e16d4e94a429d5762c6220366252b89d1cb5cbd",
+      "saved": "0db4153723bf85b3e28519530a9e32734500ba46d49c35da51ee1277bbc39db4",
+      "at": "paragraph 2 text · on screen in Office",
+      "operation": "the contents show the number that each heading has after the numbers start again",
+      "expected": "Quays\t1",
+      "actual": "Quays\t1"
+    },
+    {
+      "fixture": "numbered-sections",
+      "input": "ed7afa23627a30d39593a62e0e16d4e94a429d5762c6220366252b89d1cb5cbd",
+      "saved": "0db4153723bf85b3e28519530a9e32734500ba46d49c35da51ee1277bbc39db4",
+      "at": "paragraph 3 text · on screen in Office",
+      "operation": "the contents show the number that each heading has after the numbers start again",
+      "expected": "Fees\t2",
+      "actual": "Fees\t2"
+    },
+    {
+      "fixture": "numbered-sections",
+      "input": "ed7afa23627a30d39593a62e0e16d4e94a429d5762c6220366252b89d1cb5cbd",
+      "saved": "0db4153723bf85b3e28519530a9e32734500ba46d49c35da51ee1277bbc39db4",
+      "at": "paragraph 4 text · on screen in Office",
+      "operation": "the contents show the number that each heading has after the numbers start again",
+      "expected": "Staff\t3",
+      "actual": "Staff\t3"
+    }
+  ]
+}

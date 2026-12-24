@@ -26,7 +26,7 @@ import { timedPiece, timingOf } from './transition.ts'
 import { allowedInDecks } from './presentation-names.ts'
 
 const allowed =
-  /^image\/|\.presentationml\.(presentation|slide|slideLayout|slideMaster|slideshow|template|tableStyles)(\.main)?\+xml$|\.drawingml\.(chart|diagram\w+)\+xml$|\.theme(Override)?\+xml$|ms-office\.(chartex|drawingml\.diagramDrawing)\+xml$|ms-powerpoint\.(presentation|slideshow|template)\.macroEnabled\.main\+xml$/
+  /^image\/|\.presentationml\.(presentation|slide|slideLayout|slideMaster|slideshow|template|tableStyles)(\.main)?\+xml$|\.drawingml\.(chart|diagram\w+)\+xml$|\.theme(Override)?\+xml$|ms-office\.(chartex|chartstyle|chartcolorstyle|drawingml\.diagramDrawing)\+xml$|ms-powerpoint\.(presentation|slideshow|template)\.macroEnabled\.main\+xml$/
 const designKinds: ReadonlySet<string> = new Set(['slideLayout', 'slideMaster']),
   withShapes: ReadonlySet<string> = new Set(['p:sld', 'p:sldLayout', 'p:sldMaster'])
 const oldObjects: ReadonlySet<string> = new Set(['p:oleObj', 'p:control']),

@@ -1,0 +1,14 @@
+{
+  "id": "DO-45",
+  "kind": "integration",
+  "build": "56c729d7b128158e2e3c9c9882ef7a5be8227a6a",
+  "run": "Bun test run of endnote-clients.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/endnote-clients.test.ts",
+  "scope": "14 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "42 matched",
+  "actual": "42 matched",
+  "path": "docs/coverage/evidence/do-45-56c729d7-integration-results.json",
+  "digest": "e765fe567bd244b760d26582fac8c50de030d73b80b12acd060b3c6d173ce92a"
+}

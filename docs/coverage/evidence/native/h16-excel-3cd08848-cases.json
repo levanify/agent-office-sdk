@@ -1,0 +1,60 @@
+{
+  "id": "H16",
+  "build": "3cd08848a77527dd8530560f0006c279130d1b69",
+  "rows": [
+    {
+      "fixture": "chart-marks",
+      "input": "cd1ce8ed0a5fed4f10aee352fb79e55a6df21589ffb87ae8ade983f9fa372f85",
+      "saved": "7a87b23f8dea7c910f3c5d976de636992e7161e19916380f9f1af1f54bbd07e7",
+      "at": "Sheet1 chart 1 series 1 values · saved by Office",
+      "operation": "one point is coloured by hand and a row is inserted above it",
+      "expected": "0=100; 1=50; 2=-20; 3=130",
+      "actual": "0=100; 1=50; 2=-20; 3=130"
+    },
+    {
+      "fixture": "chart-marks",
+      "input": "cd1ce8ed0a5fed4f10aee352fb79e55a6df21589ffb87ae8ade983f9fa372f85",
+      "saved": "7a87b23f8dea7c910f3c5d976de636992e7161e19916380f9f1af1f54bbd07e7",
+      "at": "Sheet1 chart 1 series 1 values from · saved by Office",
+      "operation": "one point is coloured by hand and a row is inserted above it",
+      "expected": "Sheet1!$B$2:$B$5",
+      "actual": "Sheet1!$B$2:$B$5"
+    },
+    {
+      "fixture": "chart-marks",
+      "input": "cd1ce8ed0a5fed4f10aee352fb79e55a6df21589ffb87ae8ade983f9fa372f85",
+      "saved": "7a87b23f8dea7c910f3c5d976de636992e7161e19916380f9f1af1f54bbd07e7",
+      "at": "Sheet1 chart 1 series 1 point 2 fill · saved by Office",
+      "operation": "one point is coloured by hand and a row is inserted above it",
+      "expected": "C00000",
+      "actual": "C00000"
+    },
+    {
+      "fixture": "chart-marks",
+      "input": "cd1ce8ed0a5fed4f10aee352fb79e55a6df21589ffb87ae8ade983f9fa372f85",
+      "saved": "7a87b23f8dea7c910f3c5d976de636992e7161e19916380f9f1af1f54bbd07e7",
+      "at": "Sheet1 chart 1 series 1 values · reopened by us",
+      "operation": "one point is coloured by hand and a row is inserted above it",
+      "expected": "0=100; 1=50; 2=-20; 3=130",
+      "actual": "0=100; 1=50; 2=-20; 3=130"
+    },
+    {
+      "fixture": "chart-marks",
+      "input": "cd1ce8ed0a5fed4f10aee352fb79e55a6df21589ffb87ae8ade983f9fa372f85",
+      "saved": "7a87b23f8dea7c910f3c5d976de636992e7161e19916380f9f1af1f54bbd07e7",
+      "at": "Sheet1 chart 1 series 1 values from · reopened by us",
+      "operation": "one point is coloured by hand and a row is inserted above it",
+      "expected": "Sheet1!$B$2:$B$5",
+      "actual": "Sheet1!$B$2:$B$5"
+    },
+    {
+      "fixture": "chart-marks",
+      "input": "cd1ce8ed0a5fed4f10aee352fb79e55a6df21589ffb87ae8ade983f9fa372f85",
+      "saved": "7a87b23f8dea7c910f3c5d976de636992e7161e19916380f9f1af1f54bbd07e7",
+      "at": "Sheet1 chart 1 series 1 point 2 fill · reopened by us",
+      "operation": "one point is coloured by hand and a row is inserted above it",
+      "expected": "C00000",
+      "actual": "C00000"
+    }
+  ]
+}

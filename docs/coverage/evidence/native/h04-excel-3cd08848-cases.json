@@ -1,0 +1,78 @@
+{
+  "id": "H04",
+  "build": "3cd08848a77527dd8530560f0006c279130d1b69",
+  "rows": [
+    {
+      "fixture": "chart-series",
+      "input": "19e615b1e5593fcffe66f8dc2f1f6fc88c4d5be67763e075ed66f54835c59386",
+      "saved": "f3d06e58d608131948ccd72574350bd0b4bfd42294b82304831faed74dbdc430",
+      "at": "Sheet1 chart 1 series · saved by Office",
+      "operation": "a series is added and moved to the front, and another is removed",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "chart-series",
+      "input": "19e615b1e5593fcffe66f8dc2f1f6fc88c4d5be67763e075ed66f54835c59386",
+      "saved": "f3d06e58d608131948ccd72574350bd0b4bfd42294b82304831faed74dbdc430",
+      "at": "Sheet1 chart 1 series 1 name · saved by Office",
+      "operation": "a series is added and moved to the front, and another is removed",
+      "expected": "Share",
+      "actual": "Share"
+    },
+    {
+      "fixture": "chart-series",
+      "input": "19e615b1e5593fcffe66f8dc2f1f6fc88c4d5be67763e075ed66f54835c59386",
+      "saved": "f3d06e58d608131948ccd72574350bd0b4bfd42294b82304831faed74dbdc430",
+      "at": "Sheet1 chart 1 series 1 name from · saved by Office",
+      "operation": "a series is added and moved to the front, and another is removed",
+      "expected": "Sheet1!$D$1",
+      "actual": "Sheet1!$D$1"
+    },
+    {
+      "fixture": "chart-series",
+      "input": "19e615b1e5593fcffe66f8dc2f1f6fc88c4d5be67763e075ed66f54835c59386",
+      "saved": "f3d06e58d608131948ccd72574350bd0b4bfd42294b82304831faed74dbdc430",
+      "at": "Sheet1 chart 1 series 2 name · saved by Office",
+      "operation": "a series is added and moved to the front, and another is removed",
+      "expected": "Cargo",
+      "actual": "Cargo"
+    },
+    {
+      "fixture": "chart-series",
+      "input": "19e615b1e5593fcffe66f8dc2f1f6fc88c4d5be67763e075ed66f54835c59386",
+      "saved": "f3d06e58d608131948ccd72574350bd0b4bfd42294b82304831faed74dbdc430",
+      "at": "Sheet1 chart 1 series · reopened by us",
+      "operation": "a series is added and moved to the front, and another is removed",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "chart-series",
+      "input": "19e615b1e5593fcffe66f8dc2f1f6fc88c4d5be67763e075ed66f54835c59386",
+      "saved": "f3d06e58d608131948ccd72574350bd0b4bfd42294b82304831faed74dbdc430",
+      "at": "Sheet1 chart 1 series 1 name · reopened by us",
+      "operation": "a series is added and moved to the front, and another is removed",
+      "expected": "Share",
+      "actual": "Share"
+    },
+    {
+      "fixture": "chart-series",
+      "input": "19e615b1e5593fcffe66f8dc2f1f6fc88c4d5be67763e075ed66f54835c59386",
+      "saved": "f3d06e58d608131948ccd72574350bd0b4bfd42294b82304831faed74dbdc430",
+      "at": "Sheet1 chart 1 series 1 name from · reopened by us",
+      "operation": "a series is added and moved to the front, and another is removed",
+      "expected": "Sheet1!$D$1",
+      "actual": "Sheet1!$D$1"
+    },
+    {
+      "fixture": "chart-series",
+      "input": "19e615b1e5593fcffe66f8dc2f1f6fc88c4d5be67763e075ed66f54835c59386",
+      "saved": "f3d06e58d608131948ccd72574350bd0b4bfd42294b82304831faed74dbdc430",
+      "at": "Sheet1 chart 1 series 2 name · reopened by us",
+      "operation": "a series is added and moved to the front, and another is removed",
+      "expected": "Cargo",
+      "actual": "Cargo"
+    }
+  ]
+}

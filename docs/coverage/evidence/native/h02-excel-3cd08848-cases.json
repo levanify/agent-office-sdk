@@ -1,0 +1,96 @@
+{
+  "id": "H02",
+  "build": "3cd08848a77527dd8530560f0006c279130d1b69",
+  "rows": [
+    {
+      "fixture": "finance-charts",
+      "input": "761f609a0dc9a4855873e792e49b8812ecf578f83e25dd884fd2c80a4ccabd5c",
+      "saved": "f18f2ec0f84bba3c4f6326c203775f6babdbf528a48c62add230426204091c02",
+      "at": "Sheet1 charts · saved by Office",
+      "operation": "a bridge and a stacked chart with totals are made",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "finance-charts",
+      "input": "761f609a0dc9a4855873e792e49b8812ecf578f83e25dd884fd2c80a4ccabd5c",
+      "saved": "f18f2ec0f84bba3c4f6326c203775f6babdbf528a48c62add230426204091c02",
+      "at": "Sheet1 chart 1 title · saved by Office",
+      "operation": "a bridge and a stacked chart with totals are made",
+      "expected": "From 2024 to 2025",
+      "actual": "From 2024 to 2025"
+    },
+    {
+      "fixture": "finance-charts",
+      "input": "761f609a0dc9a4855873e792e49b8812ecf578f83e25dd884fd2c80a4ccabd5c",
+      "saved": "f18f2ec0f84bba3c4f6326c203775f6babdbf528a48c62add230426204091c02",
+      "at": "Sheet1 chart 2 title · saved by Office",
+      "operation": "a bridge and a stacked chart with totals are made",
+      "expected": "Both berths",
+      "actual": "Both berths"
+    },
+    {
+      "fixture": "finance-charts",
+      "input": "761f609a0dc9a4855873e792e49b8812ecf578f83e25dd884fd2c80a4ccabd5c",
+      "saved": "f18f2ec0f84bba3c4f6326c203775f6babdbf528a48c62add230426204091c02",
+      "at": "Sheet1 chart 2 series 1 values · saved by Office",
+      "operation": "a bridge and a stacked chart with totals are made",
+      "expected": "0=1; 1=3",
+      "actual": "0=1; 1=3"
+    },
+    {
+      "fixture": "finance-charts",
+      "input": "761f609a0dc9a4855873e792e49b8812ecf578f83e25dd884fd2c80a4ccabd5c",
+      "saved": "f18f2ec0f84bba3c4f6326c203775f6babdbf528a48c62add230426204091c02",
+      "at": "Sheet1 chart 2 series 2 values · saved by Office",
+      "operation": "a bridge and a stacked chart with totals are made",
+      "expected": "0=2; 1=4",
+      "actual": "0=2; 1=4"
+    },
+    {
+      "fixture": "finance-charts",
+      "input": "761f609a0dc9a4855873e792e49b8812ecf578f83e25dd884fd2c80a4ccabd5c",
+      "saved": "f18f2ec0f84bba3c4f6326c203775f6babdbf528a48c62add230426204091c02",
+      "at": "Sheet1 charts · reopened by us",
+      "operation": "a bridge and a stacked chart with totals are made",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "fixture": "finance-charts",
+      "input": "761f609a0dc9a4855873e792e49b8812ecf578f83e25dd884fd2c80a4ccabd5c",
+      "saved": "f18f2ec0f84bba3c4f6326c203775f6babdbf528a48c62add230426204091c02",
+      "at": "Sheet1 chart 1 title · reopened by us",
+      "operation": "a bridge and a stacked chart with totals are made",
+      "expected": "From 2024 to 2025",
+      "actual": "From 2024 to 2025"
+    },
+    {
+      "fixture": "finance-charts",
+      "input": "761f609a0dc9a4855873e792e49b8812ecf578f83e25dd884fd2c80a4ccabd5c",
+      "saved": "f18f2ec0f84bba3c4f6326c203775f6babdbf528a48c62add230426204091c02",
+      "at": "Sheet1 chart 2 title · reopened by us",
+      "operation": "a bridge and a stacked chart with totals are made",
+      "expected": "Both berths",
+      "actual": "Both berths"
+    },
+    {
+      "fixture": "finance-charts",
+      "input": "761f609a0dc9a4855873e792e49b8812ecf578f83e25dd884fd2c80a4ccabd5c",
+      "saved": "f18f2ec0f84bba3c4f6326c203775f6babdbf528a48c62add230426204091c02",
+      "at": "Sheet1 chart 2 series 1 values · reopened by us",
+      "operation": "a bridge and a stacked chart with totals are made",
+      "expected": "0=1; 1=3",
+      "actual": "0=1; 1=3"
+    },
+    {
+      "fixture": "finance-charts",
+      "input": "761f609a0dc9a4855873e792e49b8812ecf578f83e25dd884fd2c80a4ccabd5c",
+      "saved": "f18f2ec0f84bba3c4f6326c203775f6babdbf528a48c62add230426204091c02",
+      "at": "Sheet1 chart 2 series 2 values · reopened by us",
+      "operation": "a bridge and a stacked chart with totals are made",
+      "expected": "0=2; 1=4",
+      "actual": "0=2; 1=4"
+    }
+  ]
+}

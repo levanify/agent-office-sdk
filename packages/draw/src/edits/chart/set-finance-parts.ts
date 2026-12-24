@@ -18,7 +18,7 @@ export const setFinanceParts = defineEdit<HasCharts, WritesCharts>()({
   says: 'Set bridge totals and connectors, football field markers or growth arrow endpoints.',
   input: z.strictObject({
     chart: ChartAt,
-    connectors: LineLook.optional().describe('Change the colour, width or dash pattern of every bridge connector'),
+    connectors: LineLook.optional().describe('Every bridge connector'),
     totals: z.array(PointRef).max(1_000).optional(),
     low: Values.optional(),
     high: Values.optional(),
