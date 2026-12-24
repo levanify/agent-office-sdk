@@ -28,6 +28,7 @@ export interface PathPoint extends Point {
   readonly pressure: number
 }
 export interface Pen {
+  readonly id?: string | undefined
   readonly page?: number | undefined
   readonly color: string
   readonly width: number

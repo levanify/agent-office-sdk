@@ -41,6 +41,21 @@ function LettersCard({ desk, page }: { readonly desk: Desk; readonly page: numbe
   )
 }
 
+function WebCard({
+  desk: { reads },
+  page,
+  address,
+}: {
+  readonly desk: Desk
+  readonly page: number
+  readonly address: string
+}): ReactNode {
+  const key = String(page)
+  const { value: links = [] } = usePart(reads.links, key, () => reads.links.read(key))
+  if (links.every(({ url }) => url !== address)) return null
+  return <Press says={`Open ${address}`} icon="link" onPress={() => openLink(address)} />
+}
+
 export function SelectionCard({
   desk,
   page,
@@ -60,9 +75,7 @@ export function SelectionCard({
   return (
     <div className="pdf-card" role="toolbar" aria-label="Selected on the page" style={placed(at, sheet)}>
       {chosen.kind === 'letters' ? <LettersCard desk={desk} page={page} /> : null}
-      {chosen.kind === 'web' ? (
-        <Press says={`Open ${chosen.address}`} icon="link" onPress={() => openLink(chosen.address)} />
-      ) : null}
+      {chosen.kind === 'web' ? <WebCard desk={desk} page={page} address={chosen.address} /> : null}
       {chosen.kind === 'mark' && canEdit(desk, 'removeAnnotation') ? (
         <Press
           says="Remove"

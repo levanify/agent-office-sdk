@@ -121,7 +121,10 @@ function rewritten(
   if (first === undefined) return changedContent()
   const words = text.trimEnd()
   const own = calls.FPDFTextObj_GetFont(first)
-  const fonts = face === null ? [own, ...used, ...fontsLike(place, likeFace(pdfium, first))] : fontsLike(place, face)
+  const fonts =
+    face === null
+      ? used.toSorted((a, b) => Number(b === own) - Number(a === own))
+      : [...fontsLike(place, face), ...used]
   const letters = spelling.fontsFor(page, fonts, words)
   if (letters === undefined) return noLetters()
   for (const extra of rest) removed(place, extra)
@@ -151,6 +154,16 @@ function reach({ pdfium }: Sheet, objects: readonly number[], [a, b]: Matrix): n
   )
 }
 
+const allFonts = (pdfium: Pdfium, objects: readonly number[]): readonly number[] =>
+  Array.from(new Set(objects.map((object) => pdfium.calls.FPDFTextObj_GetFont(object))))
+
+function ownFonts({ pdfium }: Sheet, objects: readonly number[]): readonly number[] {
+  const all = allFonts(pdfium, objects)
+  const [first = 0] = all
+  const name = fontName(pdfium, first)
+  return all.filter((font) => fontName(pdfium, font) === name)
+}
+
 function changeWords(
   place: Sheet,
   objects: readonly number[],
@@ -170,7 +183,7 @@ function changeWords(
   const isSpaced = (pieces[part.from] ?? '').startsWith(' ')
   const words = isSpaced ? part.text : part.text.trimStart()
   const end = reach(place, middle, matrix)
-  const used = Array.from(new Set(objects.map((object) => pdfium.calls.FPDFTextObj_GetFont(object))))
+  const used = face === null ? ownFonts(place, objects) : allFonts(pdfium, objects)
   const fresh = rewritten(place, middle, places[part.from] ?? 0, words, face, used)
   if (isRefusal(fresh)) return fresh
   const [next] = after
@@ -207,7 +220,11 @@ function changeLine(
   const ratio = after.size / sheet.unit / Math.max(0.001, sizeOf(pdfium, first, matrix))
   const target = moved(place, sized(matrix, Math.abs(ratio - 1) < 0.001 ? 1 : ratio), after.move.x, after.move.y)
   const isSame = after.face === null && plain(after.text) === plain(before)
-  const kept = isSame ? objects : changeWords(place, objects, places, pieces, after.text, after.face)
+  const words = changedPart(pieces, after.text).text.trimEnd()
+  const isOwn =
+    after.face !== null || place.spelling.fontsFor(place.page, ownFonts(place, objects), words) !== undefined
+  const face = isOwn ? after.face : likeFace(pdfium, first)
+  const kept = isSame ? objects : changeWords(place, objects, places, pieces, after.text, face)
   if (isRefusal(kept)) return kept
   const shift = joined(reversed(matrix), target)
   for (const object of kept) {

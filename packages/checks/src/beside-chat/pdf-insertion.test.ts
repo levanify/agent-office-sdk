@@ -3,7 +3,7 @@ import { expect, it } from 'vitest'
 import { company, idIn, joins } from '../server/test-office.ts'
 import { placedPdf } from '../server/placed-pdf.cases.ts'
 import { sent } from '../server/changed-in-office.ts'
-import { until } from './hands.ts'
+import { openTools, until } from './hands.ts'
 import { Site } from './site.ts'
 
 it('L09 inserts a landscape PDF page from the keyboard and updates another viewer’s page count on undo [cap:PD-19] [cap:CMD-PDF-INSERT-PAGE]', async () => {
@@ -23,10 +23,12 @@ it('L09 inserts a landscape PDF page from the keyboard and updates another viewe
       }),
     )
     const { page } = await site.as(team.boss, '/files/' + id, { width: 1150, height: 900 })
+    await openTools(page)
     const other = await site.as(await joins(site.office, team, 'viewer', 'viewer'), '/files/' + id, {
       width: 600,
       height: 800,
     })
+    await openTools(other.page)
     const first = other.page.getByRole('img', { name: 'PDF page 1 of 2' })
     const src = await first.getAttribute('src')
     const button = { name: 'Insert page', exact: true }

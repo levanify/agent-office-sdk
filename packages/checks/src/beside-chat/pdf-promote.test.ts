@@ -4,7 +4,7 @@ import { sent } from '../server/changed-in-office.ts'
 import { company, idIn } from '../server/test-office.ts'
 import { bookmarkedPdf } from '../server/bookmarked-pdf.cases.ts'
 import { Site } from './site.ts'
-import { until } from './hands.ts'
+import { openTools, until } from './hands.ts'
 
 it('L09 promotes a middle PDF bookmark with its children without adopting siblings and removes the old section [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]', async () => {
   const current = await ownList()
@@ -23,6 +23,7 @@ it('L09 promotes a middle PDF bookmark with its children without adopting siblin
       }),
     )
     const { page } = await site.as(team.boss, '/files/' + id, { width: 710, height: 850 })
+    await openTools(page)
     const button = (name: string) => page.getByRole('button', { name, exact: true })
     const title = (n: number) => page.getByRole('textbox', { name: 'Bookmark ' + n + ' title' })
     await button('Bookmarks').click()

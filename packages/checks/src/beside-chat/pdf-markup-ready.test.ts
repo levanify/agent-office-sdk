@@ -3,7 +3,7 @@ import { expect, it } from 'vitest'
 import { company, idIn, joins } from '../server/test-office.ts'
 import { sent } from '../server/changed-in-office.ts'
 import { selectablePdf } from '../server/selectable-pdf.cases.ts'
-import { until } from './hands.ts'
+import { openTools, until } from './hands.ts'
 import { Site } from './site.ts'
 
 it('L09 waits for a PDF annotation undo reply before taking the next search by keyboard [cap:PD-04] [cap:PD-29] [cap:CMD-PDF-HIGHLIGHT]', async () => {
@@ -24,7 +24,9 @@ it('L09 waits for a PDF annotation undo reply before taking the next search by k
       }),
     )
     const { page } = await site.as(team.boss, '/files/' + id)
+    await openTools(page)
     const { page: reader } = await site.as(await joins(site.office, team, 'reader', 'viewer'), '/files/' + id)
+    await openTools(reader)
     const remote = () => reader.getByRole('img', { name: 'PDF page 1 of 2', exact: true }).getAttribute('src')
     const original = await remote()
     const button = (name: string) => page.getByRole('button', { name, exact: true })

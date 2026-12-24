@@ -106,8 +106,17 @@
   fill: rgb(31 94 255 / 28%);
   pointer-events: none;
 }
-.pdf-picked,
-.pdf-outlined {
+.pdf-art {
+  fill: transparent;
+  pointer-events: all;
+  cursor: pointer;
+}
+.pdf-art[data-picked='true'] {
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+.pdf-picked {
   fill: none;
   stroke: var(--accent);
   stroke-width: 1.5;

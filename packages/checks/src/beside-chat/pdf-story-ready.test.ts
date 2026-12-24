@@ -3,7 +3,7 @@ import { it, expect } from 'vitest'
 import { company, idIn } from '../server/test-office.ts'
 import { sent } from '../server/changed-in-office.ts'
 import { storyPdf } from '../server/story-pdf.cases.ts'
-import { until } from './hands.ts'
+import { openTools, until } from './hands.ts'
 import { Site } from './site.ts'
 
 it('L09 waits for the saved PDF story revision before accepting a range or position change [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]', async () => {
@@ -51,6 +51,7 @@ it('L09 waits for the saved PDF story revision before accepting a range or posit
     await page.goto(site.address + '/files/' + id)
     const button = (name: string) => page.getByRole('button', { name, exact: true })
     const field = (name: string) => page.getByRole('spinbutton', { name, exact: true })
+    await openTools(page)
     await button('Text box').click()
     const text = page.getByRole('textbox', { name: 'Story text' })
     await text.fill('Updated')

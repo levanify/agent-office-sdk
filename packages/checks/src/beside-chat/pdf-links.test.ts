@@ -4,7 +4,7 @@ import { sent } from '../server/changed-in-office.ts'
 import { company, idIn, joins } from '../server/test-office.ts'
 import { linkedPdf } from '../server/linked-pdf.cases.ts'
 import { Site } from './site.ts'
-import { until } from './hands.ts'
+import { openTools, until } from './hands.ts'
 
 it('L09 follows a rotated PDF link by pointer and keyboard as another editor retargets and undoes it [cap:PD-06] [cap:CMD-PDF-SET-LINK-TARGET]', async () => {
   const current = await ownList()
@@ -23,10 +23,12 @@ it('L09 follows a rotated PDF link by pointer and keyboard as another editor ret
       }),
     )
     const { page } = await site.as(team.boss, '/files/' + id)
+    await openTools(page)
     const { page: viewer } = await site.as(await joins(site.office, team, 'reader', 'viewer'), '/files/' + id, {
       width: 710,
       height: 810,
     })
+    await openTools(viewer)
     const see = (name: string) => viewer.getByRole('button', { name, exact: true })
     const button = (name: string) => page.getByRole('button', { name, exact: true })
     const first = viewer.getByRole('img', { name: 'PDF page 1 of 3' })

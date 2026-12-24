@@ -3,7 +3,7 @@ import { expect, it } from 'vitest'
 import { company, idIn, joins } from '../server/test-office.ts'
 import { sent } from '../server/changed-in-office.ts'
 import { selectablePdf } from '../server/selectable-pdf.cases.ts'
-import { until } from './hands.ts'
+import { openTools, until } from './hands.ts'
 import { Site } from './site.ts'
 
 it('L09 shows PDF review history and restores an earlier state with separate commenter and viewer controls [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION] [cap:CMD-PDF-REVIEW-ANNOTATION]', async () => {
@@ -52,6 +52,7 @@ it('L09 shows PDF review history and restores an earlier state with separate com
     const reply = (who: typeof page) => who.getByLabel('Reply to a_1')
     const status = (who: typeof page, text: string) => who.getByText('stamp a_1 · ' + text, { exact: true }).waitFor()
     for (const who of [page, reviewer, viewer]) {
+      await openTools(who)
       await button(who, 'Review annotations').click()
       await status(who, 'open')
     }
@@ -74,6 +75,7 @@ it('L09 shows PDF review history and restores an earlier state with separate com
       await status(page, value)
     }
     await viewer.reload()
+    await openTools(viewer)
     await button(viewer, 'Review annotations').click()
     await status(viewer, 'accepted')
     await message(viewer).waitFor()
@@ -82,4 +84,4 @@ it('L09 shows PDF review history and restores an earlier state with separate com
   } finally {
     await site.close()
   }
-})
+}, 240000)

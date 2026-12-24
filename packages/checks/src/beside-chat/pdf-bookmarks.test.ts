@@ -4,7 +4,7 @@ import { sent } from '../server/changed-in-office.ts'
 import { company, idIn, joins } from '../server/test-office.ts'
 import { bookmarkedPdf } from '../server/bookmarked-pdf.cases.ts'
 import { Site } from './site.ts'
-import { until } from './hands.ts'
+import { openTools, until } from './hands.ts'
 it('L09 navigates duplicated PDF bookmarks, moves sections and undoes a shared outline with viewer access [cap:PD-05] [cap:CMD-PDF-SET-BOOKMARKS]', async () => {
   const current = await ownList()
   const site = await Site.open({
@@ -22,10 +22,12 @@ it('L09 navigates duplicated PDF bookmarks, moves sections and undoes a shared o
       }),
     )
     const { page } = await site.as(team.boss, '/files/' + id)
+    await openTools(page)
     const { page: viewer } = await site.as(await joins(site.office, team, 'guest', 'viewer'), '/files/' + id, {
       width: 660,
       height: 860,
     })
+    await openTools(viewer)
     const button = (name: string) => page.getByRole('button', { name, exact: true })
     const view = (name: string) => viewer.getByRole('button', { name, exact: true })
     await view('Bookmarks').click()

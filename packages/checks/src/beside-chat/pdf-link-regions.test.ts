@@ -3,6 +3,7 @@ import { expect, it } from 'vitest'
 import { sent } from '../server/changed-in-office.ts'
 import { company, idIn, joins } from '../server/test-office.ts'
 import { linkedPdf } from '../server/linked-pdf.cases.ts'
+import { openTools } from './hands.ts'
 import { Site } from './site.ts'
 it('L09 creates a named PDF link and changes it to a passive web address without a viewer request [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]', async () => {
   const current = await ownList()
@@ -21,7 +22,9 @@ it('L09 creates a named PDF link and changes it to a passive web address without
       }),
     )
     const { page } = await site.as(team.boss, '/files/' + id)
+    await openTools(page)
     const { page: viewer } = await site.as(await joins(site.office, team, 'view', 'viewer'), '/files/' + id)
+    await openTools(viewer)
     const click = (name: string) => page.getByRole('button', { name, exact: true }).click()
     const see = (name: string) => viewer.getByRole('button', { name, exact: true })
     let external = 0
@@ -44,12 +47,12 @@ it('L09 creates a named PDF link and changes it to a passive web address without
     await page.getByRole('combobox', { name: 'Link type' }).selectOption('web')
     await page.getByRole('textbox', { name: 'Web address' }).fill('https://example.org/report')
     await click('Save link region')
-    await see('Inspect web link 1').click()
-    await viewer.getByText('https://example.org/report', { exact: true }).waitFor()
+    await see('Web link 1').click()
+    await see('Open https://example.org/report').waitFor()
     expect(external).toBe(0)
     await click('Undo')
     await see('Revenue, page 3').waitFor()
-    expect(await viewer.getByText('https://example.org/report', { exact: true }).count()).toBe(0)
+    expect(await see('Open https://example.org/report').count()).toBe(0)
   } finally {
     await site.close()
   }

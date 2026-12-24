@@ -22,16 +22,25 @@ function Answer({
   field,
   widget,
   style,
+  locked,
   answer,
 }: {
   readonly field: Field
   readonly widget: Widget
   readonly style: CSSProperties
+  readonly locked: boolean
   readonly answer: (value: string | boolean) => void
 }): ReactNode {
   const [typed, type] = useState<string>()
   const { name, kind, value, readOnly, required, maxLength, options } = field
-  const shared = { className: 'pdf-field', style, 'aria-label': name, title: name, disabled: readOnly, required }
+  const shared = {
+    className: 'pdf-field',
+    style,
+    'aria-label': name,
+    title: name,
+    disabled: readOnly || locked,
+    required,
+  }
   if (kind === 'checkbox')
     return <input type="checkbox" {...shared} checked={value === true} onChange={() => answer(value !== true)} />
   if (kind === 'radio')
@@ -88,23 +97,22 @@ export function FieldsLayer({
 }): ReactNode {
   const { reads, report } = desk
   const { value: fields = [] } = usePart(reads.fields, 'fields', () => reads.fields.read('fields'))
-  if (!canEdit(desk, 'fill')) return null
-  return fields.flatMap((field) =>
-    field.widgets
-      .filter((widget) => widget.page === page)
-      .map((widget) => (
-        <Answer
-          key={widget.id + String(field.value)}
-          field={field}
-          widget={widget}
-          style={placed(widget, sheet)}
-          answer={(value) => {
-            const problem = answerProblem(field, value)
-            if (problem === undefined)
-              send(desk, 'Fill in a PDF form', [{ edit: 'fill', fieldId: field.fieldId, value }])
-            else report(`${field.name}: ${problem.message}`)
-          }}
-        />
-      )),
-  )
+  const inOrder = fields
+    .flatMap((field) => field.widgets.map((widget) => ({ field, widget })))
+    .filter(({ widget }) => widget.page === page)
+    .toSorted((a, b) => a.widget.tab - b.widget.tab)
+  return inOrder.map(({ field, widget }) => (
+    <Answer
+      key={widget.id}
+      locked={!canEdit(desk, 'fill')}
+      field={field}
+      widget={widget}
+      style={placed(widget, sheet)}
+      answer={(value) => {
+        const problem = answerProblem(field, value)
+        if (problem === undefined) send(desk, 'Fill in a PDF form', [{ edit: 'fill', fieldId: field.fieldId, value }])
+        else report(`${field.name}: ${problem.message}`)
+      }}
+    />
+  ))
 }

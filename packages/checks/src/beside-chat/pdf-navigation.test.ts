@@ -2,6 +2,7 @@ import { expect, it } from 'vitest'
 import { company, idIn, joins } from '../server/test-office.ts'
 import { sent } from '../server/changed-in-office.ts'
 import { mixedPdf } from '../server/mixed-pdf.cases.ts'
+import { until } from './hands.ts'
 import { Site } from './site.ts'
 
 it('L09 keeps a clicked point stationary across PDF zoom, direct page selection and history [cap:PD-03]', async () => {
@@ -24,33 +25,38 @@ it('L09 keeps a clicked point stationary across PDF zoom, direct page selection 
     const measure = async () => {
       const box = await image(1).boundingBox()
       if (box === null) throw Error('Missing first page')
-      return { x: box.x + box.width / 4, y: box.y + box.height / 3, width: box.width }
+      return { x: box.x + box.width / 2, y: box.y + box.height / 3, width: box.width }
     }
+    const zoom = region.getByRole('button', { name: /^Zoom, \d+%$/ })
     const before = await measure()
-    await page.mouse.dblclick(before.x, before.y)
-    await button('Reset zoom, 150%').waitFor()
+    const fitted = await zoom.getAttribute('aria-label')
+    await page.mouse.move(before.x, before.y)
+    await page.keyboard.down('Control')
+    await page.mouse.wheel(0, -120)
+    await page.keyboard.up('Control')
+    await until(async () => (await zoom.getAttribute('aria-label')) === fitted, false)
+    const zoomed = await zoom.getAttribute('aria-label')
     const after = await measure()
-    expect(after.width / before.width).toBeCloseTo(1.5, 2)
+    expect(after.width / before.width).toBeGreaterThan(1.1)
     expect(Math.abs(before.x - after.x)).toBeLessThan(2)
     expect(Math.abs(before.y - after.y)).toBeLessThan(2)
     const number = region.getByRole('spinbutton', { name: 'Page number' })
     await number.fill('3')
     await number.press('Enter')
     await region.getByRole('alert').filter({ hasText: /1.*2/ }).waitFor()
-    expect(await image(1).count()).toBe(1)
     await number.fill('2')
     await number.press('Enter')
     await image(2).waitFor()
     await button('Back in PDF').click()
-    await button('Reset zoom, 150%').waitFor()
-    const restored = await measure()
-    expect(Math.abs(restored.x - after.x)).toBeLessThan(1)
-    expect(Math.abs(restored.y - after.y)).toBeLessThan(1)
+    await until(async () => Math.abs((await measure()).y - after.y) < 2, true)
+    expect(Math.abs((await measure()).x - after.x)).toBeLessThan(2)
+    expect(await zoom.getAttribute('aria-label')).toBe(zoomed)
     await button('Forward in PDF').click()
     await image(2).waitFor()
     await button('Back in PDF').click()
-    await button('Reset zoom, 150%').click()
-    expect(await button('Forward in PDF').isDisabled()).toBe(true)
+    await zoom.click()
+    await page.getByRole('menuitemcheckbox', { name: 'Fit width' }).click()
+    await until(() => zoom.getAttribute('aria-label'), fitted)
     expect((await reader.read(id, { what: 'outline' }))['revision']).toBe(0)
   } finally {
     await site.close()

@@ -177,7 +177,10 @@ export function FormatBar({ desk }: { readonly desk: Desk }): ReactNode {
           <Choice
             says="Pen width"
             value={String(pen.width)}
-            options={['1', '2', '4', '8'].map((width) => ({ value: width, says: `${width} pt` }))}
+            options={Array.from(new Set(['1', '2', '4', '8', String(pen.width)]), (width) => ({
+              value: width,
+              says: `${width} pt`,
+            }))}
             onChoose={(width) => draw({ ...pen, width: Number(width) })}
           />
           <Press
@@ -186,6 +189,11 @@ export function FormatBar({ desk }: { readonly desk: Desk }): ReactNode {
             onPress={() => draw({ ...pen, paths: pen.paths.slice(0, -1) })}
           />
           <Press says="Save drawing" look="main" off={pen.paths.length === 0} onPress={() => desk.finish()} />
+          <Press
+            says="Discard drawing"
+            off={pen.paths.length === 0}
+            onPress={() => draw({ ...pen, id: undefined, page: undefined, paths: [] })}
+          />
           <span className="pdf-hint">Draw on the page. The strokes are kept together as one drawing.</span>
         </>
       ) : null}

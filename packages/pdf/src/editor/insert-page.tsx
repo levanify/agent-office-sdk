@@ -1,6 +1,5 @@
 import { WidgetEditor } from './widget-editor.tsx'
 import { ReviewControls } from './review-controls.tsx'
-import { FormEditor } from './form-editor.tsx'
 import { BatesEditor } from './bates-editor.tsx'
 import { WatermarkEditor } from './watermark-editor.tsx'
 import { RunningEditor } from './running-editor.tsx'
@@ -142,17 +141,8 @@ export function PageControls({
     revision: v.revision,
   }))
   const editor = role === 'editor' || role === 'owner'
-  const fields = hasFields ? (
-    <FormEditor host={host} revision={revision} ready={ready} editable={editor && host.canDo?.('fill') === true} />
-  ) : null
   const review = <ReviewControls key={place} host={host} revision={revision} place={place} />
-  if (!editor)
-    return (
-      <>
-        {fields}
-        {review}
-      </>
-    )
+  if (!editor) return review
   const arrange = offersArrangement(host)
   const insert = host.canDo?.('insertPage')
   const files = <PdfFiles host={host} ready={ready} key={'files/' + revision} revision={revision} />
@@ -168,7 +158,6 @@ export function PageControls({
           ready={ready}
         />
       ) : null}
-      {fields}
       {review}
       {files}
       {isSimple && host.canDo?.('bates') ? (

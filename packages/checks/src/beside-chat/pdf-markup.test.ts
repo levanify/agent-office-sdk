@@ -3,7 +3,7 @@ import { expect, it } from 'vitest'
 import { company, idIn, joins } from '../server/test-office.ts'
 import { sent } from '../server/changed-in-office.ts'
 import { selectablePdf } from '../server/selectable-pdf.cases.ts'
-import { until } from './hands.ts'
+import { openTools, until } from './hands.ts'
 import { Site } from './site.ts'
 
 it('L09 applies PDF markup to a rotated search match and verifies print, reload and undo with a second viewer [cap:PD-29] [cap:PD-30] [cap:PD-31] [cap:CMD-PDF-HIGHLIGHT] [cap:CMD-PDF-UNDERLINE] [cap:CMD-PDF-STRIKE]', async () => {
@@ -31,10 +31,12 @@ it('L09 applies PDF markup to a rotated search match and verifies print, reload 
       }),
     )
     const { page } = await site.as(team.boss, '/files/' + id)
+    await openTools(page)
     const { page: viewer } = await site.as(await joins(site.office, team, 'reader', 'viewer'), '/files/' + id, {
       width: 560,
       height: 800,
     })
+    await openTools(viewer)
     const button = (name: string) => page.getByRole('button', { name, exact: true })
     const search = async (who: typeof page) => {
       const query = who.getByRole('searchbox', { name: 'Find in PDF' })
@@ -67,6 +69,7 @@ it('L09 applies PDF markup to a rotated search match and verifies print, reload 
       last = changed
     }
     await page.reload()
+    await openTools(page)
     await until(() => image(page), last)
     await preview()
     await until(remote, last)

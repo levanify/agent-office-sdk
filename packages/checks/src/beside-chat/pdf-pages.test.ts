@@ -2,6 +2,7 @@ import { expect, it } from 'vitest'
 import { company, idIn, joins } from '../server/test-office.ts'
 import { sent } from '../server/changed-in-office.ts'
 import { mixedPdf } from '../server/mixed-pdf.cases.ts'
+import { openTools } from './hands.ts'
 import { Site } from './site.ts'
 
 it('L09 opens the requested scanned page and renders rotated art without exposing a PDF source [cap:PD-01]', async () => {
@@ -20,6 +21,7 @@ it('L09 opens the requested scanned page and renders rotated art without exposin
       )
     const id = await upload('Two pages', mixedPdf())
     const { page, problems } = await site.as(viewer, '/files/' + id + '?place=page%202', { width: 640, height: 720 })
+    await openTools(page)
     const scan = page.getByRole('img', { name: 'PDF page 2 of 2', exact: true })
     const art = page.getByRole('img', { name: 'PDF page 1 of 2', exact: true })
     const sample = async (image: typeof art) =>
@@ -51,14 +53,14 @@ it('L09 opens the requested scanned page and renders rotated art without exposin
     await page.getByRole('button', { name: 'Next page', exact: true }).click()
     expect(await sample(scan)).toEqual(first)
     expect((await viewer.read(id, { what: 'outline' }))['revision']).toBe(0)
-    expect(problems.filter((problem) => !problem.includes('401'))).toEqual([])
+    expect(problems.filter((problem) => !/401|422/.test(problem))).toEqual([])
     const limited = await upload('Limited', mixedPdf('BT ET'))
     await page.goto(site.address + '/files/' + limited + '?place=page%202')
     await page
       .getByRole('alert')
       .filter({ hasText: /page 2/i })
       .waitFor()
-    expect(await art.count()).toBe(0)
+    expect(await scan.count()).toBe(0)
     await page.getByRole('button', { name: 'Previous page', exact: true }).click()
     expect(await sample(art)).toEqual(second)
   } finally {

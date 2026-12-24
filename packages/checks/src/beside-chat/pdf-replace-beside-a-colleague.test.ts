@@ -3,7 +3,7 @@ import { expect, it } from 'vitest'
 import { sent } from '../server/changed-in-office.ts'
 import { importedPdf } from '../server/imported-pdf.cases.ts'
 import { company, idIn } from '../server/test-office.ts'
-import { until } from './hands.ts'
+import { openTools, until } from './hands.ts'
 import { Site } from './site.ts'
 
 it('L09 keeps what a person typed to find and replace in a PDF while a colleague edits it, and asks for a new preview [cap:PD-12] [cap:CMD-PDF-REPLACE-TEXT]', async () => {
@@ -30,7 +30,10 @@ it('L09 keeps what a person typed to find and replace in a PDF while a colleague
         await colleague.getByRole('button', { name: 'Edit range', exact: true }).click()
         for (const who of [colleague, page]) await until(() => run(who).inputValue(), shown)
       }
-    for (const who of [page, colleague]) await who.getByRole('button', { name: 'Imported text', exact: true }).click()
+    for (const who of [page, colleague]) {
+      await openTools(who)
+      await who.getByRole('button', { name: 'Imported text', exact: true }).click()
+    }
     await until(() => run(page).inputValue(), 'AB AB ab')
     await field('Find imported text').fill('AB')
     await field('Replace with').fill('CD')

@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { template } from '../model/page-drawing.ts'
 import { Kept, type Answer, type Host } from './kept.ts'
 
 const area = z.object({ x: z.number(), y: z.number(), width: z.number(), height: z.number() })
@@ -69,9 +70,10 @@ const drawn = z.object({
     annotation: z.union([
       z.object({
         kind: z.literal('ink'),
-        paths: z.array(z.array(z.object({ x: z.number(), y: z.number() }))),
+        paths: z.array(z.array(z.object({ x: z.number(), y: z.number(), pressure: z.number() }))),
+        stroke: z.object({ color: z.string(), width: z.number() }),
       }),
-      z.object({ kind: z.literal('stamp'), box: area }),
+      z.object({ kind: z.literal('stamp'), box: area, template, date: z.string() }),
     ]),
   }),
 })
@@ -111,10 +113,12 @@ export type Sheet = z.infer<typeof sheet>['pdf'] & { readonly id: string }
 export type Line = NonNullable<z.infer<typeof content>['pdf']['line']> & { readonly id: string }
 export type Picture = NonNullable<z.infer<typeof content>['pdf']['picture']> & { readonly id: string }
 export type Link = z.infer<typeof link>['pdf']['link'] & { readonly id: string }
+export type Drawing = z.infer<typeof drawn>['pdf']['annotation']
 export interface Mark {
   readonly id: string
   readonly kind: string
   readonly boxes: readonly Area[]
+  readonly drawing?: Drawing
 }
 export interface Content {
   readonly isEditable: boolean
@@ -173,6 +177,7 @@ async function marksOn(host: Host, page: string): Promise<Answer<readonly Mark[]
         id,
         kind: annotation.kind,
         boxes: annotation.kind === 'stamp' ? [annotation.box] : annotation.paths.map(around),
+        drawing: annotation,
       })),
     ],
   }

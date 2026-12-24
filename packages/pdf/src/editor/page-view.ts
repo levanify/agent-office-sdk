@@ -31,8 +31,12 @@ export interface Spot {
   readonly x: number
   readonly y: number
 }
-interface Stay {
+interface Aim {
   readonly spot: Spot
+  readonly atX: number
+  readonly atY: number
+}
+interface Stay extends Aim {
   readonly zoom: number
   readonly fit: Fit | undefined
 }
@@ -53,7 +57,7 @@ export class PageView implements Followed {
   #zoom = 1
   #fit: Fit | undefined = 'width'
   #paper: HTMLElement | undefined
-  #aim: Spot | undefined
+  #aim: Aim | undefined
   #placedAt = 0
   #back: readonly Stay[] = []
   #forward: readonly Stay[] = []
@@ -61,8 +65,8 @@ export class PageView implements Followed {
   constructor(count: number, first: number) {
     this.#count = count
     this.#sizes = Array.from({ length: count }, () => paper)
-    this.#aim = { page: within(first, 1, count), x: 0, y: 0 }
-    this.#shown = this.#laidOut(this.#aim.page)
+    this.#aim = { spot: { page: within(first, 1, count), x: 0, y: 0 }, atX: 0, atY: 0 }
+    this.#shown = this.#laidOut(this.#aim.spot.page)
   }
   readonly follow = (part: string, go: () => void): Stop => this.#followers.follow(part, go)
   readonly now = (): Shown => this.#shown
@@ -99,12 +103,12 @@ export class PageView implements Followed {
   }
   readonly setSizes = (sizes: readonly Size[]): void => {
     if (sizes.length === 0) return
-    const { page, x, y } = this.#aim ?? this.#spotAt(0, 0)
-    const spot = { page: Math.min(page, sizes.length), x, y }
+    const aim = this.#aimed()
+    const spot = { ...aim.spot, page: Math.min(aim.spot.page, sizes.length) }
     this.#sizes = sizes
     this.#count = sizes.length
     this.#refit()
-    this.#place(spot, 0, 0)
+    this.#place(spot, aim.atX, aim.atY)
   }
   readonly zoomTo = (zoom: number, around?: { readonly x: number; readonly y: number }): void => {
     const box = this.#box
@@ -148,13 +152,16 @@ export class PageView implements Followed {
     const { x, y } = pointIn(this.#box, event)
     return this.#spotAt(x, y)
   }
-  #stay(): Stay {
-    return { spot: this.#aim ?? this.#spotAt(0, 0), zoom: this.#zoom, fit: this.#fit }
+  #aimed(): Aim {
+    return this.#aim ?? { spot: this.#spotAt(0, 0), atX: 0, atY: 0 }
   }
-  #return({ spot, zoom, fit }: Stay): void {
+  #stay(): Stay {
+    return { ...this.#aimed(), zoom: this.#zoom, fit: this.#fit }
+  }
+  #return({ spot, atX, atY, zoom, fit }: Stay): void {
     this.#zoom = zoom
     this.#fit = fit
-    this.#place(spot, 0, 0)
+    this.#place(spot, atX, atY)
     this.#followers.tell('travels')
   }
   #left(page: number): number {
@@ -173,7 +180,7 @@ export class PageView implements Followed {
     }
   }
   #place({ page, x, y }: Spot, atX: number, atY: number): void {
-    this.#aim = { page, x, y }
+    this.#aim = { spot: { page, x, y }, atX, atY }
     this.#show(page)
     const box = this.#box
     if (box === undefined) return
@@ -189,23 +196,23 @@ export class PageView implements Followed {
     const box = this.#box
     if (box === undefined) return
     if (Math.abs(scrolledTo(box).y - this.#placedAt) > 2) this.#aim = undefined
-    this.#show(this.#aim?.page)
+    this.#show(this.#aim?.spot.page)
   }
   #resize(): void {
     if (this.#paper === undefined) return
     sizeTo(this.#paper, this.#shown.width, this.#shown.tops.at(-1) ?? 0)
   }
   readonly #resized = (): void => {
-    const spot = this.#aim ?? this.#spotAt(0, 0)
+    const { spot, atX, atY } = this.#aimed()
     this.#refit()
-    this.#place(spot, 0, 0)
+    this.#place(spot, atX, atY)
   }
   #refit(): void {
     const box = this.#box
     if (box === undefined || this.#fit === undefined) return
     const room = scrolledTo(box)
     if (room.width === 0) return
-    const { width, height } = this.#sizes[(this.#aim?.page ?? this.#shown.page) - 1] ?? paper
+    const { width, height } = this.#sizes[(this.#aim?.spot.page ?? this.#shown.page) - 1] ?? paper
     const across = (room.width - 2 * margin) / (width * cssPixels)
     const down = (room.height - 2 * margin) / (height * cssPixels)
     this.#zoom = within(

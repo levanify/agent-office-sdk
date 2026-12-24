@@ -58,8 +58,10 @@ function useDesk(host: Host, count: number, place: string) {
     if (paths.length === 0 || pen.page === undefined) return true
     const { revision } = host.view()
     const stroke = { color: pen.color, width: pen.width }
-    const isSent = send({ host, report }, 'Draw on a PDF', [{ edit: 'ink', revision, page: pen.page, paths, stroke }])
-    if (isSent) draw({ ...pen, page: undefined, paths: [] })
+    const isSent = send({ host, report }, 'Draw on a PDF', [
+      { edit: 'ink', revision, page: pen.page, paths, stroke, ...(pen.id === undefined ? {} : { id: pen.id }) },
+    ])
+    if (isSent) draw({ ...pen, id: undefined, page: undefined, paths: [] })
     return isSent
   }
   const finish = (next?: TextDraft): boolean => {
@@ -143,6 +145,35 @@ const stampShape = (box: Area, { width, height }: { readonly width: number; read
   </svg>
 )
 
+function ArtLayer({
+  art,
+  picked,
+  pick,
+}: {
+  readonly art: NonNullable<Awaited<ReturnType<typeof placements>>>
+  readonly picked: string
+  readonly pick: (id: string) => void
+}): ReactNode {
+  return (
+    <svg viewBox={`0 0 ${art.width} ${art.height}`}>
+      {art.images.map(({ id, matrix }) => (
+        <rect
+          key={id}
+          className="pdf-art"
+          data-picked={id === picked}
+          width="1"
+          height="1"
+          transform={`matrix(${matrix.join(' ')})`}
+          onClick={(event) => {
+            event.stopPropagation()
+            pick(id)
+          }}
+        />
+      ))}
+    </svg>
+  )
+}
+
 function Reader({
   host,
   count,
@@ -165,7 +196,6 @@ function Reader({
   const place = `page ${page}`
   const { value: art } = usePart(arts, place, () => arts.read(place))
   const isSpecial = special !== undefined && firstPage(special) === page
-  const image = art?.images.find(({ id }) => id === picked)
   const seek = (result: Highlight | undefined): void => {
     found(result)
     if (result !== undefined) view.goTo(result.page, Math.max(0, (result.match.quads[0]?.[1] ?? 0) - 120))
@@ -200,7 +230,7 @@ function Reader({
             if (pressed(desk, event)) event.preventDefault()
           }}
         >
-          <div className="pdf-papers" ref={view.hold}>
+          <div className="pdf-papers" ref={view.hold} onClick={() => pick('')}>
             {shown.map((number) => (
               <PageSheet
                 key={number}
@@ -212,15 +242,15 @@ function Reader({
                   number !== page ? null : (
                     <>
                       {stamp === undefined ? null : stampShape(stamp, sheets[page - 1] ?? { width: 612, height: 792 })}
-                      {image === undefined || art === undefined ? null : (
-                        <svg aria-hidden="true" viewBox={`0 0 ${art.width} ${art.height}`}>
-                          <rect
-                            className="pdf-outlined"
-                            width="1"
-                            height="1"
-                            transform={`matrix(${image.matrix.join(' ')})`}
-                          />
-                        </svg>
+                      {art === undefined || desk.isOrdinary || desk.mode !== 'select' ? null : (
+                        <ArtLayer
+                          art={art}
+                          picked={picked}
+                          pick={(id) => {
+                            pick(id)
+                            showTools(true)
+                          }}
+                        />
                       )}
                     </>
                   )

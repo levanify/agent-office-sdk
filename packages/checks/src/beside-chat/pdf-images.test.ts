@@ -5,7 +5,7 @@ import { company, good, idIn, joins } from '../server/test-office.ts'
 import { sent } from '../server/changed-in-office.ts'
 import { placedPdf } from '../server/placed-pdf.cases.ts'
 import { storyPdf } from '../server/story-pdf.cases.ts'
-import { until } from './hands.ts'
+import { openTools, until } from './hands.ts'
 import { Site } from './site.ts'
 it('L09 uploads a PDF picture and resizes it with an independent live viewer, undo and reload [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]', async () => {
   const current = await ownList()
@@ -31,10 +31,12 @@ it('L09 uploads a PDF picture and resizes it with an independent live viewer, un
       }),
     )
     const { page } = await site.as(team.boss, '/files/' + id)
+    await openTools(page)
     const { page: viewer } = await site.as(await joins(site.office, team, 'reader', 'viewer'), '/files/' + id, {
       width: 560,
       height: 800,
     })
+    await openTools(viewer)
     const button = (who: typeof page, name: string) => who.getByRole('button', { name, exact: true })
     const field = (name: string) => page.getByRole('spinbutton', { name, exact: true })
     const image = () => viewer.getByRole('img', { name: 'PDF page 1 of 2', exact: true }).getAttribute('src')
@@ -83,6 +85,7 @@ it('L09 uploads a PDF picture and resizes it with an independent live viewer, un
     await until(image, resized)
     expect(await viewer.getByRole('combobox', { name: 'PDF image' }).count()).toBe(0)
     await page.reload()
+    await openTools(page)
     await select.selectOption({ index: 1 })
     expect(await field('Image width').inputValue()).toBe('36')
     expect(await field('Image left').inputValue()).toBe('30')

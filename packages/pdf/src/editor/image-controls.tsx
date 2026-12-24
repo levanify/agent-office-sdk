@@ -118,14 +118,20 @@ export function ImageControls({ host, images, revision, selected, select, page }
         ))}
       </select>
       {image === undefined || !host.canDo?.('imageRotation') ? null : (
-        <Angle key={image.id} image={image} host={host} revision={revision} />
+        <Angle key={'angle/' + image.id} image={image} host={host} revision={revision} />
       )}
       {image === undefined || (!host.canDo?.('setImageBounds') && !host.canDo?.('imageCrop')) ? null : (
-        <ImageBounds key={image.id + ':' + revision} host={host} selected={image.id} revision={revision} page={page} />
+        <ImageBounds
+          key={'bounds/' + image.id + ':' + revision}
+          host={host}
+          selected={image.id}
+          revision={revision}
+          page={page}
+        />
       )}
       {image === undefined || images.length < 2 || !host.canDo?.('imageOrder') ? null : (
         <PaintOrder
-          key={image.id + ':' + revision}
+          key={'order/' + image.id + ':' + revision}
           host={host}
           selected={image.id}
           revision={revision}

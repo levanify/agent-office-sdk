@@ -1,11 +1,11 @@
 import { frameIn, pointIn, takeKeys, usePart } from '@office/draw/editor'
-import { useState, type PointerEvent, type ReactNode } from 'react'
+import { useState, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
 import type { Desk, Point } from './desk.ts'
 import { boxesIn, placeAt, rowAt, wordAt, type LetterPlace } from './letter-range.ts'
 import type { Area, Letters, Sheet } from './page-reads.ts'
 
 export function pagePoint(
-  event: PointerEvent<Element>,
+  event: MouseEvent<Element>,
   { width, height }: Pick<Sheet, 'width' | 'height'>,
   element: Element = event.currentTarget,
 ): Point {
@@ -47,13 +47,14 @@ export function LettersLayer({
       choose({ kind: 'letters', page, range: { from: range.from, to: place } })
       return
     }
-    if (event.detail > 1) {
-      choose({ kind: 'letters', page, range: event.detail === 2 ? wordAt(rows, place) : rowAt(rows, place) })
-      return
-    }
     event.currentTarget.setPointerCapture(event.pointerId)
     begin(place)
     choose(undefined)
+  }
+  const widen = (event: MouseEvent<SVGSVGElement>): void => {
+    const place = event.detail > 1 && !event.shiftKey ? placeAt(rows, pagePoint(event, sheet)) : undefined
+    if (place === undefined) return
+    choose({ kind: 'letters', page, range: event.detail === 2 ? wordAt(rows, place) : rowAt(rows, place) })
   }
   const move = (event: PointerEvent<SVGSVGElement>): void => {
     if (begun === undefined) return
@@ -75,6 +76,7 @@ export function LettersLayer({
       aria-hidden="true"
       viewBox={`0 0 ${sheet.width} ${sheet.height}`}
       onPointerDown={start}
+      onClick={widen}
       onPointerMove={move}
       onPointerUp={end}
       onPointerCancel={() => begin(undefined)}

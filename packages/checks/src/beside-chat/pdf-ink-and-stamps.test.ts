@@ -3,7 +3,7 @@ import { expect, it } from 'vitest'
 import { company, idIn, joins } from '../server/test-office.ts'
 import { sent } from '../server/changed-in-office.ts'
 import { selectablePdf } from '../server/selectable-pdf.cases.ts'
-import { until } from './hands.ts'
+import { openTools, until } from './hands.ts'
 import { Site } from './site.ts'
 
 it('L09 draws ink, revises a pen and places a dated PDF stamp with an independent viewer [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]', async () => {
@@ -30,19 +30,21 @@ it('L09 draws ink, revises a pen and places a dated PDF stamp with an independen
       }),
     )
     const { page } = await site.as(team.boss, '/files/' + id)
+    await openTools(page)
     const { page: viewer } = await site.as(await joins(site.office, team, 'reader', 'viewer'), '/files/' + id, {
       width: 560,
       height: 800,
     })
+    await openTools(viewer)
     const button = (name: string) => page.getByRole('button', { name, exact: true })
     const image = (who: typeof page) =>
       who.getByRole('img', { name: 'PDF page 1 of 2', exact: true }).getAttribute('src')
     const remote = () => image(viewer)
     const original = await remote()
-    const tools = () => button('Ink and stamps').click()
+    const tools = () => button('Drawings and stamps').click()
     const field = (name: string) => page.getByRole('spinbutton', { name, exact: true })
-    await tools()
-    await button('Draw ink').click()
+    const penWidth = () => page.getByRole('combobox', { name: 'Pen width', exact: true })
+    await button('Draw').click()
     const canvas = page.getByRole('img', { name: 'Draw on PDF page 1' })
     await canvas.scrollIntoViewIfNeeded()
     const bounds = await canvas.boundingBox()
@@ -54,18 +56,17 @@ it('L09 draws ink, revises a pen and places a dated PDF stamp with an independen
     await move(0.35, 0.45)
     await move(0.75, 0.2)
     await page.mouse.up()
-    await button('Save ink').click()
+    await button('Save drawing').click()
     await until(async () => (await remote()) !== original, true)
     const ink = await remote()
     await until(() => image(page), ink)
     await tools()
     await button('Edit ink a_1').click()
-    await field('Pen width').fill('7')
-    await button('Save ink').click()
+    await penWidth().selectOption('8')
+    await button('Save drawing').click()
     await until(async () => (await remote()) !== ink, true)
     const wider = await remote()
     await until(() => image(page), wider)
-    await tools()
     await button('Add stamp').click()
     await page.getByLabel('Stamp template').selectOption('PAID')
     await page.getByLabel('Stamp date').fill('2024-02-29')
@@ -74,18 +75,21 @@ it('L09 draws ink, revises a pen and places a dated PDF stamp with an independen
     await until(async () => (await remote()) !== wider, true)
     const stamped = await remote()
     await until(() => image(page), stamped)
-    await viewer.getByRole('button', { name: 'Ink and stamps' }).click()
+    await viewer.getByRole('button', { name: 'Drawings and stamps' }).click()
     await viewer.getByText('PAID 2024-02-29 · Visual stamp only', { exact: true }).waitFor()
-    expect(await viewer.getByRole('button', { name: /Draw ink|Add stamp|Edit ink|Edit stamp/ }).count()).toBe(0)
+    expect(
+      await viewer.getByRole('button', { name: /^(Draw|Add stamp|Edit ink.*|Edit stamp.*|Remove .*)$/ }).count(),
+    ).toBe(0)
     await button('Undo').click()
     await until(remote, wider)
     await button('Redo').click()
     await until(remote, stamped)
     await page.reload()
+    await openTools(page)
     await until(() => image(page), stamped)
     await tools()
     await button('Edit ink a_1').click()
-    expect(await field('Pen width').inputValue()).toBe('7')
+    expect(await penWidth().inputValue()).toBe('8')
     await button('Edit stamp a_2').click()
     expect(await field('Stamp Y').inputValue()).toBe('100')
     expect(await page.getByLabel('Stamp date').inputValue()).toBe('2024-02-29')

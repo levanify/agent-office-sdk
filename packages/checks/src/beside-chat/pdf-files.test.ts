@@ -5,7 +5,7 @@ import { expect, it } from 'vitest'
 import { company, good, idIn, joins } from '../server/test-office.ts'
 import { placedPdf } from '../server/placed-pdf.cases.ts'
 import { sent } from '../server/changed-in-office.ts'
-import { until } from './hands.ts'
+import { openTools, until } from './hands.ts'
 import { Site } from './site.ts'
 
 it('L09 previews PDF page selections and downloads combined and split files without changing the source [cap:PD-23] [cap:PD-24] [cap:ACTION-DOWNLOAD]', async () => {
@@ -33,6 +33,9 @@ it('L09 previews PDF page selections and downloads combined and split files with
     const job = 'Combine or split'
     expect(await visitor.page.getByRole('button', { name: job }).count()).toBe(0)
     await page.getByRole('img', { name: 'PDF page 1 of 2' }).waitFor()
+    await openTools(page)
+    await openTools(visitor.page)
+    expect(await visitor.page.getByRole('button', { name: job }).count()).toBe(0)
     expect(await button(job).count()).toBe(1)
     await until(() => button(job).isEnabled(), true)
     await button(job).press('Enter')
