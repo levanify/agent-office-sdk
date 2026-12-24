@@ -1,0 +1,14 @@
+{
+  "id": "DO-38",
+  "kind": "integration",
+  "build": "ecc0cf518f74cfa270206a7514c07b15a875147a",
+  "run": "Bun test run of picture-clients.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/picture-clients.test.ts",
+  "scope": "11 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "33 matched",
+  "actual": "33 matched",
+  "path": "docs/coverage/evidence/do-38-ecc0cf51-integration-results.json",
+  "digest": "6c35759da2191f80694731984124b0d779d342568a96268f19050cd12ca7bf00"
+}

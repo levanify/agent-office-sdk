@@ -1,0 +1,14 @@
+{
+  "id": "CMD-SPREADSHEET-SET-PIVOT",
+  "kind": "integration",
+  "build": "ecc0cf518f74cfa270206a7514c07b15a875147a",
+  "run": "Bun test run of pivot-clients.test.ts, timeline-clients.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/pivot-clients.test.ts, packages/checks/src/server/timeline-clients.test.ts",
+  "scope": "47 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "141 matched",
+  "actual": "141 matched",
+  "path": "docs/coverage/evidence/cmd-spreadsheet-set-pivot-ecc0cf51-integration-results.json",
+  "digest": "3fb62753b815248edba5401529bafae0c74587eb30b8958d18a3c9612c9f6286"
+}

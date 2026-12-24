@@ -1,0 +1,14 @@
+{
+  "id": "SL-40",
+  "kind": "integration",
+  "build": "ecc0cf518f74cfa270206a7514c07b15a875147a",
+  "run": "Bun test run of transition-clients.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/transition-clients.test.ts",
+  "scope": "25 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "75 matched",
+  "actual": "75 matched",
+  "path": "docs/coverage/evidence/sl-40-ecc0cf51-integration-results.json",
+  "digest": "91eb4f36ed33e23ee6508bf086d2687937b39e8750ed496e3bc8930ed033dae0"
+}

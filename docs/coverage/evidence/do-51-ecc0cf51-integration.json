@@ -1,0 +1,14 @@
+{
+  "id": "DO-51",
+  "kind": "integration",
+  "build": "ecc0cf518f74cfa270206a7514c07b15a875147a",
+  "run": "Bun test run of word-field-clients.test.ts",
+  "fixture": "The files that these cases create: packages/checks/src/server/word-field-clients.test.ts",
+  "scope": "21 operations with the same expected and actual reply on the installed SDK, HTTP and MCP",
+  "client": "Installed Agent Office SDK, HTTP and MCP clients on Bun",
+  "provider": "Agent Office server with an isolated local database",
+  "expected": "63 matched",
+  "actual": "63 matched",
+  "path": "docs/coverage/evidence/do-51-ecc0cf51-integration-results.json",
+  "digest": "506562385a885896899410917c5c297a6025b4d6cb5bc15902e76c04594d9963"
+}
