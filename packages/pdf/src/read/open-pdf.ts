@@ -2,6 +2,7 @@ import { threads, reviewed, type ReviewChange } from '../model/annotation-review
 import { readAnnotations, writeReviews } from '../file/review-objects.ts'
 import { accessDraft } from '../file/review-draft.ts'
 import type { PdfWriter, Rewrite, Update } from '../model/pdf-writer.ts'
+import type { ContentState } from '../model/content-commands.ts'
 import type { IndexedPdfReader } from './pdf-reader.ts'
 import { arrange, arrangementOf } from '../file/page-changes.ts'
 import { pageIndex } from '../file/page-index.ts'
@@ -229,7 +230,7 @@ export function openPdf(
   return isRefusal(result) ? result : result.reader
 }
 
-export interface PdfSource extends PdfWriter {
+export interface PdfSource extends PdfWriter, ContentState {
   readonly reader: IndexedPdfReader
   readonly checkpoint: () => () => void
   readonly copy: () => Uint8Array

@@ -42,7 +42,27 @@ const reviewEntry = giving({
   state: reviewState,
   reply: z.string().min(1).max(192).optional(),
 })
+const area = giving({ x: z.number(), y: z.number(), width: z.number().nonnegative(), height: z.number().nonnegative() })
 export const pdfReply = giving({
+  line: giving({
+    text: z.string().max(20000),
+    box: area,
+    font: z.string().max(256),
+    size: z.number().nonnegative(),
+    color: z.string().regex(/^#[0-9A-F]{6}$/),
+    bold: z.boolean(),
+    italic: z.boolean(),
+    angle: z.number(),
+  })
+    .optional()
+    .describe('One line of page text with its box in points from the visible top left'),
+  picture: giving({
+    box: area,
+    pixels: giving({ width: z.int().nonnegative(), height: z.int().nonnegative() }),
+    angle: z.number(),
+  })
+    .optional()
+    .describe('One picture on the page with its box in points from the visible top left'),
   review: giving({
     thread: z.string().regex(/^t_[ak][1-9][0-9]{0,8}$/),
     annotation: z.string().regex(/^[ak]_[1-9][0-9]{0,8}$/),

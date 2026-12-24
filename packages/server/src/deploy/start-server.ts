@@ -171,7 +171,7 @@ export async function startServer({
     )
   const own = announced ?? (await ownList()),
     promises = await promisesAt(place, own),
-    pdfium = pages ? await pdfReading(pdfiumFile()) : undefined,
+    pdfium = pages ? await pdfReading(pdfiumFile(), fontFolder) : undefined,
     types = await joinedTypes(fontFolder, (fonts) => (pages ? [pdfPages(fonts, pdfium)] : [])),
     office = createServer({
       ...options,

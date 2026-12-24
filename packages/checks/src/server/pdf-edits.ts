@@ -1,6 +1,7 @@
 import type { FontBook } from '@office/draw'
 import { actionClient, type OfficeActionClient } from '@office/core'
 import { pdfPages, picturePainter, type Office } from '@office/server'
+import type { Pdfium } from '@office/pdf'
 import { expect } from 'vitest'
 import { z } from 'zod'
 import { sent } from './changed-in-office.ts'
@@ -67,11 +68,12 @@ async function compare(
   bytes: Uint8Array,
   trial: Test,
   fonts?: FontBook,
+  pdfium?: Pdfium,
 ) {
   const { place, port } = await pdfPlace()
   const origin = 'http://127.0.0.1:' + port
   const painter = await picturePainter(new URL('../../../draw/fonts/', import.meta.url))
-  const launch = () => openOffice(place, { types: [pdfPages(fonts)], origin, painter })
+  const launch = () => openOffice(place, { types: [pdfPages(fonts, pdfium)], origin, painter })
   let office = launch()
   try {
     await office.listen({ port })
@@ -118,9 +120,9 @@ async function compare(
     await place.drop()
   }
 }
-export function pdfEdits(bytes: Uint8Array, trial: Test, fonts?: FontBook) {
+export function pdfEdits(bytes: Uint8Array, trial: Test, fonts?: FontBook, pdfium?: Pdfium) {
   return {
-    sdk: () => withInstalledClient((connect) => compare('sdk', () => connect, bytes, trial, fonts)),
+    sdk: () => withInstalledClient((connect) => compare('sdk', () => connect, bytes, trial, fonts, pdfium)),
     http: () =>
       compare(
         'http',
@@ -128,6 +130,7 @@ export function pdfEdits(bytes: Uint8Array, trial: Test, fonts?: FontBook) {
         bytes,
         trial,
         fonts,
+        pdfium,
       ),
     mcp: () =>
       compare(
@@ -136,6 +139,7 @@ export function pdfEdits(bytes: Uint8Array, trial: Test, fonts?: FontBook) {
         bytes,
         trial,
         fonts,
+        pdfium,
       ),
   }
 }

@@ -36,7 +36,11 @@ workFor(async (report) => {
           return refuse('unsupported', 'Use an installed PDF for this operation')
         if (pages === undefined) {
           const fonts = await loadFonts((file) => readFile(new URL(file, fontFolder)), ['Liberation Mono'])
-          pages = new Workbench(registryOf([pdfPages(fonts, await pdfReading(given.pdfiumFile))]), painter, report)
+          pages = new Workbench(
+            registryOf([pdfPages(fonts, await pdfReading(given.pdfiumFile, fontFolder))]),
+            painter,
+            report,
+          )
         }
         return pages.carryOut(task)
       }
