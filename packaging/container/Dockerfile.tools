@@ -1,6 +1,6 @@
 ARG SERVER=office-server:0.1.3
 FROM ${SERVER} AS server
-FROM postgres:16
+FROM postgres:18
 COPY --from=server /usr/local/bin/bun /usr/local/bin/bun
 COPY --from=server /app /app
 RUN install -d -o 1000 -g 1000 /data /data/files /record /secrets /backups
