@@ -1,0 +1,11 @@
+{
+  "id": "SH-55",
+  "kind": "red",
+  "build": "9725c4c1f2aeee8c65227ba1a3872f6b61e1120c",
+  "run": "bun run test --workers=1 packages/checks/src/charts/block-numbers.test.ts",
+  "fixture": "The charts, decks, documents or workbooks that the case makes, on the commit that held only the tests. The case here is: H12 colours the right row of a treemap in a deck [cap:SH-55]",
+  "expected": "+   \"1\": \"0000AA\",",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  {\n-   \"2\": \"0000AA\",\n-   \"4\": \"00AA00\",\n+   \"1\": \"0000AA\",\n+   \"2\": \"00AA00\",\n  }\n\n- Expected  - 2\n+ Received  + 2",
+  "file": "packages/checks/src/charts/block-numbers.test.ts",
+  "title": "H12 colours the right row of a %s in a %s [cap:SH-55]"
+}

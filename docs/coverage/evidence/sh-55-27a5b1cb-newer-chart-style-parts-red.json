@@ -1,0 +1,11 @@
+{
+  "id": "SH-55",
+  "kind": "red",
+  "build": "27a5b1cb09eae32450376b72c26aa646f582f486",
+  "run": "bun run test --workers=1 packages/checks/src/charts/newer-chart-style-parts.test.ts",
+  "fixture": "The charts, decks, documents or workbooks that the case makes, on the commit that held only the tests. The case here is: H12 gives a new funnel a style part and a colours part [cap:SH-55]",
+  "expected": "Received: [ undefined, undefined ]",
+  "actual": "AssertionError: expect(received).not.toContain(expected)\n\nExpected to not contain: undefined\nReceived: [ undefined, undefined ]",
+  "file": "packages/checks/src/charts/newer-chart-style-parts.test.ts",
+  "title": "H12 gives a new %s a style part and a colours part [cap:SH-55]"
+}
