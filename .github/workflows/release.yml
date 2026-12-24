@@ -39,7 +39,9 @@ jobs:
         run: |
           version=$(bun --no-env-file --no-install -e "console.log((await import('./packaging/image-tag.mjs')).version)")
           before=$(git describe --tags --abbrev=0 --match 'v*' HEAD^)
-          bun --no-env-file --no-install packaging/rehearse.mjs --tag "$version" --from "$before"
+          sudo --preserve-env=PATH,HOME "$(command -v bun)" --no-env-file --no-install packaging/rehearse.mjs --tag "$version" --from "$before"
+      - if: failure()
+        run: find packaging/dist/rehearsal -name '*.log' -print -exec tail -n 60 {} \;
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:

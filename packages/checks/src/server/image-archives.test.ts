@@ -3,6 +3,7 @@ import { cp, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/pr
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, it } from 'vitest'
+import { version } from '../../../../packaging/image-tag.mjs'
 
 it('V01 installs only the server dependency graph from offline Office archives [cap:WORK-H4]', async () => {
   const root = join(import.meta.dirname, '../../../..')
@@ -23,7 +24,7 @@ it('V01 installs only the server dependency graph from offline Office archives [
     await mkdir(dir, { recursive: true })
     await writeFile(
       manifest(name),
-      JSON.stringify({ name: '@office/' + name, version: '0.1.1', type: 'module', main: 'index.js', dependencies }),
+      JSON.stringify({ name: '@office/' + name, version, type: 'module', main: 'index.js', dependencies }),
     )
     await writeFile(join(dir, 'index.js'), code)
     const result = spawnSync(
@@ -38,8 +39,8 @@ it('V01 installs only the server dependency graph from offline Office archives [
     await symlink(join(root, 'app'), join(folder, 'app'))
     await mkdir(join(dist, 'archives'), { recursive: true })
     await writeFile(join(dist, 'THIRD-PARTY-LICENCES.txt'), 'test notices')
-    await pack('server', "export {title} from '@office/board'", { '@office/board': '0.1.1' })
-    await pack('board', "export {title} from '@office/palette'", { '@office/palette': '0.1.1' })
+    await pack('server', "export {title} from '@office/board'", { '@office/board': version })
+    await pack('board', "export {title} from '@office/palette'", { '@office/palette': version })
     await pack('palette', "export const title='from local palette'", {})
     await pack('unrelated', 'export const other=true', {})
     const built = stage()
@@ -54,18 +55,18 @@ it('V01 installs only the server dependency graph from offline Office archives [
     expect(installed.status).toBe(0)
     const card = await readFile(join(image, 'package.json'), 'utf8')
     expect(card).not.toContain('unrelated')
-    expect(card).toContain('file:archives/office-board-0.1.1.tgz')
-    expect(card).toContain('file:archives/office-palette-0.1.1.tgz')
+    expect(card).toContain(`file:archives/office-board-${version}.tgz`)
+    expect(card).toContain(`file:archives/office-palette-${version}.tgz`)
     const correct = await readFile(manifest('palette'), 'utf8')
-    for (const invalid of [correct.replace('0.1.1', '0.2.0'), correct.replace('palette', 'another')]) {
+    for (const invalid of [correct.replace(version, '0.2.0'), correct.replace('palette', 'another')]) {
       await writeFile(manifest('palette'), invalid)
-      expect(stage().stderr).toContain('Expected @office/palette@0.1.1')
+      expect(stage().stderr).toContain(`Expected @office/palette@${version}`)
     }
     await writeFile(manifest('palette'), correct)
-    await rm(join(dist, 'archives', 'office-palette-0.1.1.tgz'))
+    await rm(join(dist, 'archives', `office-palette-${version}.tgz`))
     const missing = stage()
     expect(missing.status).not.toBe(0)
-    expect(missing.stderr).toContain('office-palette-0.1.1.tgz')
+    expect(missing.stderr).toContain(`office-palette-${version}.tgz`)
     await expect(readFile(join(image, 'package.json'))).rejects.toMatchObject({ code: 'ENOENT' })
   } finally {
     await rm(folder, { recursive: true, force: true })

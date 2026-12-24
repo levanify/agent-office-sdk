@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 import { expect, it } from 'vitest'
+import { version } from '../../../../packaging/image-tag.mjs'
 
 it('V01 exports and restores only the selected local server and tool images [cap:WORK-H4]', async () => {
   const root = fileURLToPath(new URL('../../../../', import.meta.url))
@@ -20,7 +21,7 @@ it('V01 exports and restores only the selected local server and tool images [cap
     await writeFile(join(cwd, 'LICENSE'), 'license')
     await writeFile(join(cwd, 'packaging/dist/THIRD-PARTY-LICENCES.txt'), 'notices')
     const dist = join(cwd, 'packaging/dist'),
-      first = join(dist, 'office-0.1.1-arm64.tar.gz')
+      first = join(dist, `office-${version}-arm64.tar.gz`)
     await writeFile(first, 'existing')
     await writeFile(
       join(cwd, 'docker'),
@@ -48,7 +49,7 @@ it('V01 exports and restores only the selected local server and tool images [cap
     expect(
       calls.split('\n').find((line) => line.startsWith('image inspect') && line.includes('office-server:')),
     ).toContain('office-server:trial-01')
-    expect(calls).not.toContain('0.1.1')
+    expect(calls).not.toContain(version)
     expect(await readFile(first, 'utf8')).toBe('existing')
     const name = 'office-trial-01-arm64'
     await run('tar', ['-xzf', join(dist, name + '.tar.gz')], { cwd })

@@ -10,6 +10,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
+import { version } from '../../../../packaging/image-tag.mjs'
 
 const here = fileURLToPath(new URL('../../../../packaging/', import.meta.url))
 const guide = filesInGuide(await readFile(join(here, '../docs/guide/put-it-in-your-app.md'), 'utf8'))
@@ -55,7 +56,7 @@ const write = (name: string, data: string) => writeFile(join(folder, name), data
 async function install(extra: readonly string[] = []) {
   const overrides: Record<string, string> = {}
   for (const name of ['sheet', 'core', 'draw', 'ooxml', ...extra]) {
-    const archive = 'office-' + name + '-0.1.1.tgz'
+    const archive = 'office-' + name + '-' + version + '.tgz'
     await cp(join(here, 'dist/archives', archive), join(folder, archive))
     overrides['@office/' + name] = 'file:' + archive
   }

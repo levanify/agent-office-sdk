@@ -5,6 +5,7 @@ import { dirname, join } from 'node:path'
 import { promisify } from 'node:util'
 import { expect, it } from 'vitest'
 import { z } from 'zod'
+import { version } from '../../../../packaging/image-tag.mjs'
 
 it('C09 resolves indirect SDK archives from the guide in a standalone Bun project [cap:WORK-H4]', async () => {
   const guide = await readFile(new URL('../../../../docs/guide/put-it-in-your-app.md', import.meta.url), 'utf8')
@@ -23,9 +24,9 @@ it('C09 resolves indirect SDK archives from the guide in a standalone Bun projec
     const dependencies = await projectValue('dependencies'),
       overrides = await projectValue('overrides')
     for (const name of ['react', 'server'])
-      expect(dependencies['@office/' + name]).toBe('file:archives/office-' + name + '-0.1.1.tgz')
+      expect(dependencies['@office/' + name]).toBe('file:archives/office-' + name + `-${version}.tgz`)
     for (const name of ['core', 'ooxml', 'draw', 'sheet', 'deck', 'doc'])
-      expect(overrides['@office/' + name]).toBe('file:archives/office-' + name + '-0.1.1.tgz')
+      expect(overrides['@office/' + name]).toBe('file:archives/office-' + name + `-${version}.tgz`)
     expect(await projectValue('engines')).toEqual({ bun: '1.5.0' })
   } finally {
     await rm(folder, { recursive: true, force: true })

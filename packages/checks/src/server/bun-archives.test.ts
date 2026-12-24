@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 import { expect, it } from 'vitest'
 import { z } from 'zod'
+import { version } from '../../../../packaging/image-tag.mjs'
 
 const root = fileURLToPath(new URL('../../../../', import.meta.url))
 const names = [
@@ -86,7 +87,7 @@ it('V01 packs every public module with declarations and dependency notices witho
     expect(code).toBe(0)
     expect(out.trim()).toBe('Packed 12 packages into packaging/dist/archives')
     for (const name of names) {
-      const archive = join(folder, 'packaging/dist/archives/office-' + name + '-0.1.1.tgz')
+      const archive = join(folder, 'packaging/dist/archives/office-' + name + `-${version}.tgz`)
       const entry = async (file: string): Promise<string> =>
         (await run('tar', ['-xOf', archive, 'package/' + file])).stdout
       const card = z
