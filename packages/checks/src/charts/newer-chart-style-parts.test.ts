@@ -202,4 +202,10 @@ describe('the file checker and newer charts', () => {
       }),
     ).toEqual(['cx:axisId'])
   })
+  it.each(kinds)('H12 lets the letters on the blocks of a %s be light [cap:SH-55]', (kind) => {
+    const pack = chartIn.deck({ kind, data: table }).pack(),
+      style = pack.text(pack.paths.find((p) => /chartStyle[^/]*\.xml$/.test(p)) ?? '') ?? '',
+      entry = /<cs:dataLabel>.*?<\/cs:dataLabel>/s.exec(style)?.[0]
+    expect(entry).toMatch(/<cs:fontRef[^>]*><a:schemeClr val="lt1"\/><\/cs:fontRef>/)
+  })
 })
