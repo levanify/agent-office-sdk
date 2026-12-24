@@ -42,6 +42,6 @@ export async function ordinaryPdf(sheets: readonly (readonly string[])[], book?:
 
 export function protectedPdf(pdfium: Pdfium, bytes: Uint8Array, password: string, allowed: number): Uint8Array {
   const saved = pdfium.changed(bytes, (file) => pdfium.calls.EPDF_SetEncryption(file, password, 'owner', allowed))
-  if (saved === undefined) throw Error('Cannot protect the test PDF')
+  if (saved === undefined) throw Error('Cannot protect the PDF')
   return saved
 }
