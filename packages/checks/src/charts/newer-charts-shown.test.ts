@@ -101,8 +101,11 @@ describe('newer charts on slides and pages', () => {
       expect(work.says()).toMatchObject({ kind })
     },
   )
-  it('H12 writes the number of the axis of a funnel as Office does [cap:SH-55]', () => {
-    for (const work of [chartIn.deck(wanted('funnel')), chartIn.text(wanted('funnel'))])
-      expect(holderIn(work.file(), /\/charts\/chart[^/]*\.xml$/)).toContain('<cx:axisId>1</cx:axisId>')
+  it('H12 gives a funnel an axis, and no series that names it, as Excel does [cap:SH-55]', () => {
+    for (const work of [chartIn.deck(wanted('funnel')), chartIn.text(wanted('funnel'))]) {
+      const chart = holderIn(work.file(), /\/charts\/chart[^/]*\.xml$/)
+      expect(chart).toContain('<cx:axis id="1">')
+      expect(chart).not.toContain('<cx:axisId')
+    }
   })
 })
