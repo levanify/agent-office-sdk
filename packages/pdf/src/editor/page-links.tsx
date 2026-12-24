@@ -91,11 +91,10 @@ function Destination({
     </form>
   )
 }
-export function usePageLinks(host: Host, place: string, turn: (target: number) => void) {
+export function usePageLinks(host: Host, place: string) {
   const [areas, show] = useState<readonly Area[]>([])
   const [editing, edit] = useState(false)
   const [selected, select] = useState<Area | 'add'>()
-  const [address, inspect] = useState<string>()
   const [error, warn] = useState<string>()
   const [load] = useState(() => () => {
     let current = true
@@ -120,7 +119,6 @@ export function usePageLinks(host: Host, place: string, turn: (target: number) =
   const controls = (
     <div ref={load}>
       {error === undefined ? null : <span role="alert">{error}</span>}
-      {address === undefined ? null : <output>{address}</output>}
       {page !== undefined && manage ? (
         <nav aria-label="PDF link regions">
           <button type="button" onClick={() => select('add')}>
@@ -158,49 +156,5 @@ export function usePageLinks(host: Host, place: string, turn: (target: number) =
       ) : null}
     </div>
   )
-  const regions = areas.map(
-    (
-      {
-        id,
-        pdf: {
-          width,
-          height,
-          link: {
-            bounds: [x, y, w, h],
-            target,
-            name,
-            url,
-          },
-        },
-      },
-      i,
-    ) => {
-      const label =
-        url !== undefined
-          ? 'Inspect web link ' + (i + 1)
-          : name === undefined
-            ? 'Link ' + (i + 1) + ' to page ' + target
-            : name + ', page ' + target
-      return (
-        <button
-          key={id}
-          type="button"
-          className="pdf-link"
-          aria-label={label}
-          title={label}
-          style={{
-            left: (x * 100) / width + '%',
-            top: (y * 100) / height + '%',
-            width: (w * 100) / width + '%',
-            height: (h * 100) / height + '%',
-          }}
-          onClick={() => {
-            if (url !== undefined) inspect(url)
-            else if (target !== undefined) turn(target)
-          }}
-        />
-      )
-    },
-  )
-  return { controls, regions }
+  return { controls }
 }

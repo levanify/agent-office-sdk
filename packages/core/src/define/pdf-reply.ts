@@ -230,10 +230,11 @@ export const pdfReply = giving({
     y: z.number(),
     height: z.number().nonnegative(),
     at: z.array(z.number()).readonly(),
+    countsSpaces: z.boolean(),
   })
     .optional()
     .describe(
-      'One row of selectable letters: the left edge of every character, then the right edge of the last, in points from the visible top left. start counts the visible letters before it on the page',
+      'One row of selectable letters: the left edge of every character, then the right edge of the last, in points from the visible top left. start is the number of letters before it on the page, with spaces only when countsSpaces is true',
     ),
   match: giving({
     text: z.string().min(1).max(256),

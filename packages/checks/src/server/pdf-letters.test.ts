@@ -43,7 +43,10 @@ it('L09 reads where every letter is, marks a run of them, and takes the mark awa
         true,
         rows.every((row) => row.at.every((x, i) => i === 0 || x >= (row.at[i - 1] ?? 0))),
       )
-      const edit = async (who: OfficeActionClient, change: Readonly<Record<string, unknown>> & { readonly edit: string }) => {
+      const edit = async (
+        who: OfficeActionClient,
+        change: Readonly<Record<string, unknown>> & { readonly edit: string },
+      ) => {
         const seen = good(await who.act('fetch', { id, what: 'object', place: 'page 1' }))
         return who.act('edit', {
           id,

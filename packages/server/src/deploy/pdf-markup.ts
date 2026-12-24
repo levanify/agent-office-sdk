@@ -20,7 +20,7 @@ export function readMarkup(reader: PdfReader, ask: ReadAsk, place: string): Read
     return refuse('invalid', 'Use the next PDF markup cursor')
   const view = reader.navigate({ page, zoom: 1 })
   if (isRefusal(view)) return view
-  const end = Math.min(items.length, start + ask.limit, start + 4)
+  const end = Math.min(items.length, start + ask.limit, start + 24)
   return {
     objects: items.slice(start, end).map(({ id, page, ...markup }) => ({
       id,

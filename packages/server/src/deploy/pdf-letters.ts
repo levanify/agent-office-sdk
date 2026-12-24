@@ -16,9 +16,12 @@ export function readLetters(reader: IndexedPdfReader, ask: ReadAsk, place: strin
   const end = Math.min(start + ask.limit, rows.length)
   const sheet = { page, width: view.frame.width, height: view.frame.height, matrix: view.matrix, warnings: [] }
   return {
-    objects: rows
-      .slice(start, end)
-      .map((letters, i) => ({ id: `w_${start + i}`, kind: 'letters', place, pdf: { ...sheet, letters: { ...letters } } })),
+    objects: rows.slice(start, end).map((letters, i) => ({
+      id: `w_${start + i}`,
+      kind: 'letters',
+      place,
+      pdf: { ...sheet, letters: { ...letters, countsSpaces: reader.countsSpaces === true } },
+    })),
     marks: new Map(),
     ...(end < rows.length ? { next: String(end) } : {}),
   }

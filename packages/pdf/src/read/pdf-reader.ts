@@ -37,6 +37,7 @@ export interface PdfReader {
   readonly namedDestinations: () => readonly { readonly name: string; readonly page: number }[]
   readonly bookmarks: () => readonly Bookmark[] | Refusal
   readonly edit: (role: Role, context: Context) => PdfDraft | Refusal
+  readonly countsSpaces?: boolean
   readonly letters: (page: number) => readonly LetterRow[] | Refusal
   readonly search: (request: Search) => readonly Match[] | Refusal
   readonly count: number

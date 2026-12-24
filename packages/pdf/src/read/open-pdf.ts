@@ -120,6 +120,7 @@ function parsePdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace) {
     navigate: (request) => navigate(pages, request),
     thumbnail: previews(pages, file.resolve, source, face, bold),
     render: (request) => renderPage(pages, file.resolve, request, source, face, bold),
+    countsSpaces: true,
     letters: (page) => {
       const sheet = pages[page - 1]
       if (sheet === undefined) return refuse('invalid', 'Choose a page in this PDF')
