@@ -74,12 +74,21 @@ const words = (file: OpenDocument, role: 'editor' | 'viewer'): string =>
 const chartPath = (file: Uint8Array): string =>
   OfficePackage.open(file).paths.find((p) => /^word\/charts\/(?!colors)[^/]*\.xml$/.test(p)) ?? ''
 
-it('F09 makes a clean copy without links to the chart colours that it leaves out [cap:DO-67]', () => {
-  const file = uploaded(withChart()),
-    clean = OfficePackage.open(given(writeOffice(file.reader, { ...office, copy: 'clean' })).bytes)
-  expect(clean.paths.filter((p) => clean.text(p)?.includes('<c:chartSpace'))).toHaveLength(1)
-  expect(clean.paths.filter((p) => clean.text(p)?.includes('colorStyle'))).toEqual([])
+it('F09 makes a clean copy without a link from a chart to a part that it leaves out, and keeps the chart colours [cap:DO-67]', () => {
+  const pack = OfficePackage.open(withChart()),
+    unknown = 'http://example.com/relationships/notes'
+  pack.setBytes('word/notes9.xml', bytesOfText('<notes>Left out</notes>'), 'application/vnd.example.notes+xml')
+  pack.relate(chartPath(pack.save()), unknown, 'word/notes9.xml')
+  const clean = OfficePackage.open(
+      given(writeOffice(uploaded(pack.save()).reader, { ...office, copy: 'clean' })).bytes,
+    ),
+    charts = clean.paths.filter((p) => clean.text(p)?.includes('<c:chartSpace')),
+    links = charts.flatMap((p) => clean.relations(p))
+  expect(charts).toHaveLength(1)
+  expect(links.filter((r) => r.type === unknown || !clean.paths.includes(r.target))).toEqual([])
   expect(checkPackage(clean)).toEqual([])
+  expect(clean.paths.filter((p) => clean.text(p)?.includes('Left out'))).toEqual([])
+  expect(links.map((r) => clean.text(r.target)?.includes('<cs:colorStyle'))).toContain(true)
 })
 it('F09 brings the picture of an outline into a clean copy with its link [cap:DO-67]', () => {
   const pack = OfficePackage.open(
