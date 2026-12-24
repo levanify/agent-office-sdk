@@ -1,4 +1,5 @@
-import { bytesOfText, canonicalXml, mapElements, readXml, withAttributes, writeXml } from '@office/ooxml'
+import { besideName, isStyleRelation, styleChange } from '@office/draw'
+import { bytesOfText, canonicalXml, mapElements, readXml, withAttributes, writeXml, type Element } from '@office/ooxml'
 import { chartToWrite, isHidden, plotsOnlyVisible } from '../calculator/chart-cells.ts'
 import { shownValue, type Cell } from '../model/cell.ts'
 import type { Drawing } from '../model/sheet-parts.ts'
@@ -148,6 +149,22 @@ export class WorkbookDrawings {
     }
     const used = linkedIds(out.text(part) ?? '')
     out.keepRelations(part, (r) => used.has(r.id) || /\/(chartStyle|chartColorStyle|themeOverride)$/.test(r.type))
+    this.#writeStyles(part, now.xml())
+  }
+  #writeStyles(part: string, chart: Element): void {
+    const out = this.#out,
+      held = out.relations(part).flatMap(({ id, type, target }) => {
+        const bytes = isStyleRelation(type) ? out.bytes(target) : undefined
+        return bytes === undefined ? [] : [{ relation: type, content: out.contentType(target) ?? '', bytes, id }]
+      }),
+      { gone, missing } = styleChange(chart, held)
+    out.keepRelations(part, (r) => !gone.some((g) => g.id === r.id))
+    for (const { relation, content, bytes } of missing) {
+      const kind = besideName(relation),
+        to = out.freePath(kind === 'chartStyle' ? 'xl/charts/style#.xml' : 'xl/charts/colors#.xml')
+      out.put(to, bytes, content)
+      out.relate(part, kind, to)
+    }
   }
   #freshCaches(part: string): void {
     const raw = this.#out.text(part),

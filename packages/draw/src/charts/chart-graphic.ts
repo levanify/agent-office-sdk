@@ -35,7 +35,7 @@ const funnel: Readonly<ChartPartKind> = {
   ...newer,
   needs: { prefix: 'cx2', uri: 'http://schemas.microsoft.com/office/drawing/2015/10/21/chartex' },
 }
-const isNewer = (chart: Element): boolean => chart.name === 'cx:chartSpace'
+export const isNewer = (chart: Element): boolean => chart.name === 'cx:chartSpace'
 export function chartPartKind(chart: Element): ChartPartKind {
   if (!isNewer(chart)) return usual
   const region = child(child(child(chart, 'cx:chart'), 'cx:plotArea'), 'cx:plotAreaRegion')

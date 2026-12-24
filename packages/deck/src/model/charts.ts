@@ -1,9 +1,13 @@
 import { Amount, KeptXml, UserText, isRefusal, refuse, type Context, type Refusal } from '@office/core'
 import { child, element, isElement, withAttributes, withChildren, type Element } from '@office/ooxml'
 import {
+  besideChart,
+  besideIds,
   chartPartKind,
+  isStyleRelation,
   keptAround,
   readAround,
+  styleChange,
   type AroundChart,
   overlayId,
   plainTheme,
@@ -14,6 +18,7 @@ import {
   type ChartSeat,
   type ChartWriter,
   type House,
+  type PartBeside,
   type WantedSeat,
 } from '@office/draw'
 import { anchorOf, placeAt } from './address.ts'
@@ -211,6 +216,12 @@ export class DeckCharts implements ChartWriter<string> {
     }
     return undefined
   }
+  #styles({ relations }: Part): readonly (PartBeside & { readonly target: string })[] {
+    return relations.flatMap(({ type, target }) => {
+      const its = isStyleRelation(type) ? this.#deck.part(target) : undefined
+      return its === undefined ? [] : [{ relation: type, content: its.type, bytes: writtenPart(its).bytes, target }]
+    })
+  }
   #write(path: string, id: string, files: ChartFiles, around?: AroundChart): void {
     const deck = this.#deck,
       before = deck.tree(path),
@@ -244,21 +255,34 @@ export class DeckCharts implements ChartWriter<string> {
     const kind = chartPartKind(xml),
       { content } = around ?? kind,
       part = deck.part(path)
-    if (part !== undefined && before !== undefined && chartPartKind(before) !== kind) {
-      deck.putPart(path, { ...withTree(part, xml), type: content })
+    const written = (b: PartBeside, relationId: string): PartRelation => {
+      const at = this.#freePath(`charts/${kindOfRelation(b.relation)}`, id, 'xml')
+      deck.putPart(at, bytesPart(b.content, b.bytes))
+      return { id: relationId, type: b.relation, target: at, external: false, referenced: false }
+    }
+    const withIds = (parts: readonly PartBeside[]): readonly PartRelation[] => {
+      const ids = besideIds(parts)
+      return parts.map((b, i) => written(b, ids[i] ?? ''))
+    }
+    if (part === undefined || before === undefined) {
+      const parts = besideChart(xml, files.beside ?? [])
+      deck.putPart(path, treePart(content, xml, withIds(parts)))
       return
     }
-    if (before !== undefined) {
+    const { gone, missing } = styleChange(xml, this.#styles(part)),
+      targets = new Set(gone.map((g) => g.target)),
+      sameKind = chartPartKind(before) === kind
+    if (sameKind && gone.length + missing.length === 0) {
       deck.putTree(path, xml)
       return
     }
-    const relations = (files.beside ?? []).map((b, i): PartRelation => {
-      const kind = kindOfRelation(b.relation),
-        at = this.#freePath(`charts/${kind}`, id, 'xml')
-      deck.putPart(at, bytesPart(b.content, b.bytes))
-      return { id: `rId${kind}${i + 1}`, type: b.relation, target: at, external: false, referenced: false }
+    for (const target of targets) deck.putPart(target, undefined)
+    const next = withTree(part, xml)
+    deck.putPart(path, {
+      ...next,
+      type: sameKind ? part.type : content,
+      relations: [...next.relations.filter((r) => !targets.has(r.target)), ...withIds(missing)],
     })
-    deck.putPart(path, treePart(content, xml, relations))
   }
   readonly put = (at: string, files: ChartFiles, kept?: KeptXml): KeptXml | undefined => {
     const path = this.#partOf(at),

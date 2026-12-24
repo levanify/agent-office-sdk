@@ -42,6 +42,7 @@ import {
   type Standing,
 } from './chart-in-paragraph.ts'
 import { idsIn, withIds, withTargets } from './chart-relations.ts'
+import { withBeside } from './chart-styles.ts'
 import type { Doc, DocReader } from './doc.ts'
 import { hashOf, type BlockId } from './ids.ts'
 import { roomAt } from './measures.ts'
@@ -306,14 +307,8 @@ function writtenCharts(doc: Doc): ChartWriter<Where> {
       `word/drawings/${name}.xml`,
       overlay?.relations,
     )
-    if (old === undefined)
-      for (const [i, b] of (files.beside ?? []).entries()) {
-        const kind = b.relation.slice(b.relation.lastIndexOf('/') + 1),
-          target = `word/charts/${kind}-${name}.xml`
-        doc.putPart(target, { type: b.content, relations: [], content: { kind: 'bytes', bytes: b.bytes } })
-        relations.set(`rIdBeside${i + 1}`, { id: `rIdBeside${i + 1}`, type: b.relation, target, external: false })
-      }
-    const done = withIds(xml, [...relations.values()], old),
+    const given = old === undefined ? (files.beside ?? []) : undefined,
+      done = withIds(xml, withBeside(doc, xml, [...relations.values()], { name, given }), old),
       kind = chartPartKind(done.tree)
     doc.putPart(path, {
       type:

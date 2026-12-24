@@ -19,6 +19,7 @@ const wanted = new Set([
   'c16',
   'c16r3',
   'cx',
+  'cs',
   'adec',
   'a1611',
   'ahyp',
@@ -136,9 +137,14 @@ for (const [name, kinds] of [...known].sort(([a], [b]) => (a < b ? -1 : 1))) {
     said = [...kinds].map(([key, kind]) => `${key}=${kind.has('t') ? 't' : [...kind].sort().join('.')}`)
   byPrefix.set(prefix, [...(byPrefix.get(prefix) ?? []), [own, ...said].join(' ')])
 }
+const required = [
+  ['cx1', 'http://schemas.microsoft.com/office/drawing/2015/9/8/chartex'],
+  ['cx2', 'http://schemas.microsoft.com/office/drawing/2015/10/21/chartex'],
+]
 const spaces = read('namespaces.json')
   .map(({ Prefix, Uri }) => [prefixes.get(Uri) || Prefix, Uri])
   .filter(([prefix]) => wanted.has(prefix) || prefix === 'r' || prefix === 'mc')
+  .concat(required)
   .sort(([a], [b]) => (a < b ? -1 : 1))
 writeFileSync(
   'packages/ooxml/src/allowed/known-names.data.ts',

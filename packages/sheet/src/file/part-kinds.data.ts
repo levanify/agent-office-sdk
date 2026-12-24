@@ -16,6 +16,8 @@ export const relationKinds = {
   image: 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/image',
   chart: 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/chart',
   chartEx: 'http://schemas.microsoft.com/office/2014/relationships/chartEx',
+  chartStyle: 'http://schemas.microsoft.com/office/2011/relationships/chartStyle',
+  chartColorStyle: 'http://schemas.microsoft.com/office/2011/relationships/chartColorStyle',
   metadata: 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/sheetMetadata',
   coreProperties: 'http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties',
   threadedComment: 'http://schemas.microsoft.com/office/2017/10/relationships/threadedComment',

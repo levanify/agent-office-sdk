@@ -158,6 +158,18 @@ export const newChartDecisions: Readonly<NameDecisions> = {
     minorUnit: idLike,
   },
 }
+export const chartStyleDecisions: Readonly<NameDecisions> = {
+  copied:
+    'cs:axisTitle cs:bodyPr cs:categoryAxis cs:chartArea cs:chartStyle cs:colorStyle cs:dataLabel cs:dataLabelCallout cs:dataPoint cs:dataPoint3D cs:dataPointLine cs:dataPointMarker cs:dataPointMarkerLayout cs:dataPointWireframe cs:dataTable cs:defRPr cs:downBar cs:dropLine cs:effectRef cs:errorBar cs:fillRef ' +
+    'cs:floor cs:fontRef cs:gridlineMajor cs:gridlineMinor cs:hiLoLine cs:leaderLine cs:legend cs:lineWidthScale cs:lnRef cs:plotArea cs:plotArea3D cs:seriesAxis cs:seriesLine cs:spPr cs:styleClr cs:title cs:trendline cs:trendlineLabel cs:upBar cs:valueAxis cs:variation cs:wall',
+  leftOut: 'cs:dataLabels cs:dataSeries cs:extLst cs:view3D',
+  texts: {
+    'cs:colorStyle/meth': idLike,
+    'cs:lineWidthScale/#': /^[-+\d.eE]+$/,
+    'cs:styleClr/val': idLike,
+    mods: /^[A-Za-z ]{0,64}$/,
+  },
+}
 export const diagramDecisions: Readonly<NameDecisions> = {
   copied:
     'dgm:adj dgm:adjLst dgm:alg dgm:animLvl dgm:animOne dgm:bg dgm:bulletEnabled dgm:chMax dgm:chPref dgm:choose dgm:colorsDef dgm:constr dgm:constrLst dgm:cxn dgm:cxnLst dgm:dataModel dgm:dir dgm:effectClrLst dgm:else dgm:fillClrLst dgm:forEach dgm:hierBranch dgm:if dgm:layoutDef dgm:layoutNode dgm:linClrLst dgm:orgChart dgm:param ' +

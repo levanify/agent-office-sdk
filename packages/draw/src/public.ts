@@ -197,6 +197,7 @@ export {
   withWorkbookPointer,
   workbookPointerOf,
 } from './charts/chart-graphic.ts'
+export { besideChart, besideIds, besideName, isStyleRelation, styleChange } from './charts/style-parts.ts'
 export { openNewerText, openToDraw, savedNumbersOnly } from './charts/newer-charts.ts'
 export type { Chart } from './charts/chart.ts'
 export type { Value as ChartValue } from './charts/chart-spec.ts'

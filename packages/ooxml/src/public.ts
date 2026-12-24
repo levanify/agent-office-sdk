@@ -45,7 +45,13 @@ export { faultsInWords, faultsOfFile } from './check/faults-of-file.ts'
 export { withWholeNumbers, wrongNumber } from './check/chart-numbers.ts'
 export type { Fault, FaultKind } from './check/fault.ts'
 export { AllowedNames, type NameDecisions, type TextRule } from './allowed/allowed-names.ts'
-export { chartDecisions, diagramDecisions, drawingDecisions, newChartDecisions } from './allowed/drawing-names.ts'
+export {
+  chartDecisions,
+  chartStyleDecisions,
+  diagramDecisions,
+  drawingDecisions,
+  newChartDecisions,
+} from './allowed/drawing-names.ts'
 export { nameForAll, textForAll } from './allowed/names-for-all.ts'
 export { withoutUnseenTitles } from './allowed/unseen-titles.ts'
 export {
