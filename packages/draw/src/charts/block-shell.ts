@@ -55,6 +55,8 @@ export function withOurs(space: Element, ours: Element | undefined): Element {
   ]
   return rebuilt(space, ['cx:extLst'], [all.length === 0 ? undefined : element('cx:extLst', {}, all)])
 }
+export const withoutNote = (tree: Element): Element =>
+  tree.name === 'cx:chartSpace' && ourExtension(tree) !== undefined ? withOurs(tree, undefined) : tree
 const bareDim = (dim: Element): readonly Element[] => {
   const cells = child(dim, 'cx:f')
   return cells === undefined || attribute(cells, 'dir') === undefined

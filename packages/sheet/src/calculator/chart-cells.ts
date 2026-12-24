@@ -4,6 +4,7 @@ import {
   openChartOnSheet,
   saveChart,
   withCells,
+  withoutNote,
   type CellBlock,
   type ChartFiles,
   type ChartTheme,
@@ -349,7 +350,7 @@ export function chartToWrite(book: WorkbookReader, drawing: Drawing, leaving?: L
       files.xml.name === 'cx:chartSpace' || [...everyElement(files.xml)].some((e) => e.name === 'ao:memory')
         ? now()
         : files,
-    shown = (xml: Element): string => shownReferences(writeXml(xml, false), book)
+    shown = (xml: Element): string => shownReferences(writeXml(withoutNote(xml), false), book)
   return {
     text: `${shown(derived.xml)}${drawing.overlay ?? ''}`,
     xml: () => readXml(shown(now().xml)),

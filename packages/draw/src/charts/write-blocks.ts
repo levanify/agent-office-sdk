@@ -3,6 +3,7 @@ import { blockLabels } from './block-labels.ts'
 import { changedChild, rebuilt, renamed, sizeWord, withOurs } from './block-shell.ts'
 import { labelsOfGroups, looksOfGroups } from './block-marks.ts'
 import { numbersOf } from './block-numbers.ts'
+import { withRoom } from './label-room.ts'
 import type { ChartSpec, Legend, Plot, Title, Value } from './chart-spec.ts'
 import { declared } from './extensions.ts'
 import { memoryElement } from './memory.ts'
@@ -73,6 +74,12 @@ function seriesElement(shell: Element, { drawn, rows, series }: Blocks, name: st
   ]
     .sort((a, b) => a.idx - b.idx)
     .map(({ e }) => e)
+  const labels = blockLabels(
+    line.labels,
+    line.waiting === undefined ? at : new Map(),
+    labelsOfGroups(line, numbers),
+    child(shell, 'cx:dataLabels'),
+  )
   return withAttributes(
     rebuilt(
       shell,
@@ -81,12 +88,7 @@ function seriesElement(shell: Element, { drawn, rows, series }: Blocks, name: st
         line.name === undefined ? undefined : textData(name ?? line.name.from, line.name.text),
         renamed(line.look, 'cx:spPr'),
         ...looks,
-        blockLabels(
-          line.labels,
-          line.waiting === undefined ? at : new Map(),
-          labelsOfGroups(line, numbers),
-          child(shell, 'cx:dataLabels'),
-        ),
+        labels === undefined ? undefined : withRoom(labels, drawn),
       ],
     ),
     line.number === 0 ? {} : { formatIdx: line.number },

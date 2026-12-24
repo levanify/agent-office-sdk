@@ -19,13 +19,19 @@ const caches: ReadonlySet<string> = new Set(['c:numCache', 'c:strCache', 'c:numL
 const valueOf = (e: Element | undefined, name: string): string | undefined => attribute(child(e, name), 'val')
 const proven: ReadonlySet<string> = new Set(['funnel', 'sunburst', 'treemap']),
   sides = ['chartStyle', 'chartColorStyle'] as const
+const namesBelow = (e: Element): boolean =>
+  elementsOf(e).some((c) => Object.keys(c.attributes).some(isDeclaration) || namesBelow(c))
 export function checkNewerChart(tree: Element, relations: ReadonlySet<string>): readonly Found[] {
+  const late = [...everyElement(tree)]
+    .filter((e) => e.name === 'cx:ext' && namesBelow(e))
+    .map(() => found('chart', 'cx:ext', 'Excel refuses an extension with short names that are explained below it'))
   const series = childrenOf(
     child(child(child(tree, 'cx:chart'), 'cx:plotArea'), 'cx:plotAreaRegion'),
     'cx:series',
   ).filter((s) => proven.has(attribute(s, 'layoutId') ?? ''))
-  if (series.length === 0) return []
+  if (series.length === 0) return late
   return [
+    ...late,
     ...sides
       .filter((side) => !relations.has(side))
       .map((side) => found('missing part', side, 'Office refuses such a chart without its style and its colours')),

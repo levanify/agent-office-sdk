@@ -7,6 +7,7 @@ import { ourExtension, renamed, shellOf, sizeWord } from './block-shell.ts'
 import { withMarks } from './block-marks.ts'
 import { levelsIn, namesAreMissing } from './block-numbers.ts'
 import { limits } from './chart-rules.data.ts'
+import { withoutRoom } from './label-room.ts'
 import { makeChart, type Chart } from './chart.ts'
 import type { BlockKind, ChartSpec, Legend, Line, Rows, Title, Value } from './chart-spec.ts'
 import { makeTitle } from './defaults.ts'
@@ -153,7 +154,7 @@ function readLine({ series, numbers, drawn, texts }: Found, rows: Rows, { looks,
   const labels = child(series, 'cx:dataLabels'),
     marks = [
       ...childrenOf(series, 'cx:dataPt'),
-      ...childrenOf(labels, 'cx:dataLabel'),
+      ...childrenOf(labels, 'cx:dataLabel').map((label) => withoutRoom(label, drawn)),
       ...childrenOf(labels, 'cx:dataLabelHidden'),
     ],
     own = Number.isInteger(number) && number >= 0 && number < limits.series ? number : 0

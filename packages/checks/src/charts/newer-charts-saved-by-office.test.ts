@@ -52,7 +52,10 @@ const hosts = [
 const everywhere = hosts.flatMap(([host, make, clean]) => kinds.map((kind) => [kind, host, make, clean] as const))
 const chartsIn = (bytes: Uint8Array): readonly string[] => {
   const pack = OfficePackage.open(bytes)
-  return pack.paths.filter((p) => /\/charts\/chart(Ex)?[^/]*\.xml$/.test(p)).map((p) => pack.text(p) ?? '')
+  return pack.paths
+    .filter((p) => p.endsWith('.xml'))
+    .map((p) => pack.text(p) ?? '')
+    .filter((text) => /<cx?:chartSpace/.test(text))
 }
 const chartText = (work: ChartAtWork): string => chartsIn(work.file()).find((t) => t.includes('<cx:chartSpace')) ?? ''
 const settings = (text: string): readonly string[] =>
@@ -67,7 +70,7 @@ describe('newer charts that Office saves and opens again', () => {
     for (const bytes of [work.file(), clean(work.file())]) {
       const text = chartsIn(bytes).join('')
       expect(text).toContain('<cx:chartSpace')
-      expect(text).not.toMatch(/ao:|cx:extLst/)
+      expect(text).not.toMatch(/\bao\b|cx:extLst/)
       expect(faultsOfFile(bytes)).toEqual([])
     }
     expect(work.again().says().rows).toEqual(rows)
