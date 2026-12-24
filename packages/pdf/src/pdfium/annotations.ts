@@ -3,6 +3,7 @@ import { ReviewEntry, type StoredReview } from '../model/annotation-review.ts'
 import type { VisibleGlyph } from '../model/markup.ts'
 import { Mark, type Marked } from '../model/markup.ts'
 import { Figure, type DrawingEntry } from '../model/page-drawing.ts'
+import { pageId } from '../model/outline.ts'
 import { transform } from '../model/page-space.ts'
 import { quad } from '../model/glyph.ts'
 import type { PdfLink } from '../model/link-regions.ts'
@@ -62,7 +63,8 @@ export function readAnnotations(pdfium: Pdfium, handle: number, pages: readonly 
   const reviews = new Map<string, StoredReview>()
   const links: PdfLink[] = []
   const widgets: Widgets[] = []
-  for (const [index, page] of pages.entries())
+  for (const [index, page] of pages.entries()) {
+    const target = pageId(page.id)
     for (let at = 0; at < calls.EPDFPage_GetAnnotCountRaw(handle, index); at++) {
       const annotation = calls.EPDFPage_GetAnnotRaw(handle, index, at)
       if (annotation === 0) continue
@@ -79,11 +81,12 @@ export function readAnnotations(pdfium: Pdfium, handle: number, pages: readonly 
           const box = { left, bottom, right, top }
           return { ...box, baseline, quad: quad(matrix, box) }
         })
-        marks.set(own.mark.id, { mark: own.mark, glyphs })
-      } else if (own !== undefined && 'figure' in own) figures.set(own.figure.id, { figure: own.figure })
-      else if (own !== undefined && 'review' in own) reviews.set(own.review.id, { entry: own.review })
+        marks.set(own.mark.id, { mark: { ...own.mark, target }, glyphs })
+      } else if (own !== undefined && 'figure' in own) figures.set(own.figure.id, { figure: { ...own.figure, target } })
+      else if (own !== undefined && 'review' in own) reviews.set(own.review.id, { entry: { ...own.review, target } })
       calls.FPDFPage_CloseAnnot(annotation)
     }
+  }
   const inOrder = new Map([...reviews].sort(([, a], [, b]) => a.entry.position - b.entry.position))
   return { marks, figures, reviews: inOrder, links, widgets }
 }

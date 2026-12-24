@@ -1,4 +1,5 @@
-import { isRefusal, type OfficeActionClient } from '@office/core'
+import { isRefusal, type OfficeActionClient, type actions } from '@office/core'
+import { openPdfSource } from '@office/pdf'
 import { expect, it } from 'vitest'
 import { z } from 'zod'
 import { noise } from './noise-picture.ts'
@@ -16,6 +17,7 @@ const Shown = z.object({
   picture: z.object({ box: z.object({ x: z.number(), width: z.number() }), angle: z.number() }).optional(),
 })
 const markOnly = 32
+type Job = NonNullable<z.input<typeof actions.download.input>['pdfJob']>
 type Edit = Readonly<Record<string, unknown>> & { readonly edit: string }
 
 function trial(file: Uint8Array) {
@@ -126,6 +128,37 @@ it('L09 lets an agent rewrite text and place pictures on an ordinary PDF through
 it('L09 edits page text and pictures alike over HTTP and MCP, with refusals, restart and undo [cap:PD-01]', async () => {
   const [http, mcp] = await Promise.all([trial(bytes).http(), trial(bytes).mcp()])
   expect(http).toEqual(mcp)
+}, 120000)
+it('L09 splits and joins ordinary PDFs over HTTP with their text intact [cap:PD-01]', async () => {
+  const seen = await pdfEdits(
+    bytes,
+    async ({ id, editor, next, record }) => {
+      const pages = good(await editor.act('fetch', { id, what: 'object', place: 'pdf.pages' })).objects ?? []
+      const [first = '', second = ''] = pages.map((page) => page.id)
+      const output = async (pdfJob: Job) => {
+        const reply = good(await editor.act('download', { id, format: 'pdf', pdfJob }))
+        const file = good(
+          openPdfSource(
+            new Uint8Array(await (await fetch(z.string().parse(reply.url))).arrayBuffer()),
+            undefined,
+            undefined,
+            pdfium,
+          ),
+        )
+        return Array.from({ length: file.reader.count }, (_, i) => file.content?.read(i + 1)?.lines[0]?.text)
+      }
+      const partitions = [{ name: 'Second', pages: [second, first] }]
+      const split = { action: 'pdf.split', revision: 0, name: 'Pages', output: 'pdf', partitions } as const
+      record('pages in a new order', ['Terms for Harbour Cafe', 'Invoice for Harbour Cafe'], await output(split))
+      const copy = idIn(good(await editor.act('create', { type: 'pdf', title: 'Copy', from: id, changeId: next() })))
+      const files = [{ id: copy, revision: 0, pages: [second] }]
+      const combine = { action: 'pdf.combine', revision: 0, name: 'Both', pages: [first], files } as const
+      record('two files', ['Invoice for Harbour Cafe', 'Terms for Harbour Cafe'], await output(combine))
+    },
+    undefined,
+    pdfium,
+  ).http()
+  expect(seen).toHaveLength(2)
 }, 120000)
 it('L09 respects what the author of a protected PDF allows [cap:PD-01]', async () => {
   const file = protectedPdf(pdfium, bytes, '', markOnly)

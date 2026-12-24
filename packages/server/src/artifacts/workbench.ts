@@ -69,7 +69,7 @@ export class Workbench {
   readonly #hands: Hands = {
     begin: ({ type, from, now }) => this.#begin(type, from, now),
     save: ({ of }) => this.#opened(of).save(),
-    pdfFiles: (input) => pdfFiles(input, (paper) => this.#opened(paper).save()),
+    pdfFiles: (input) => pdfFiles(input, (paper) => this.#opened(paper).save(), this.#type('pdf').pdfCopies),
     mergeFiles: (input) =>
       mergeFiles(input, this.#shown(input.of), {
         open: (snapshot) => this.#type(input.of.type).open(snapshot),

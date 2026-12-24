@@ -1,6 +1,6 @@
 import { isRefusal, refuse, type actions, type Refusal } from '@office/core'
 import { packFiles } from '@office/ooxml'
-import { pdf } from '@office/pdf'
+import type { PdfCopies } from '@office/pdf'
 import type { z } from 'zod'
 import type { Paper } from './file-tasks.ts'
 
@@ -22,10 +22,12 @@ export interface PdfFiles {
   readonly name: string
   readonly output: Output
 }
+const mostBytes = 48 * 1024 * 1024
 const malformed = () => refuse('invalid', 'Choose distinct current PDF files and page selections')
 export function pdfFiles(
   { of, others, sources, job }: PdfInputs,
   save: (paper: Paper) => Uint8Array,
+  copies: PdfCopies | undefined,
 ): PdfFiles | Refusal {
   const papers = [of, ...others]
   if (
@@ -33,6 +35,7 @@ export function pdfFiles(
     papers.some((paper, index) => paper.type !== 'pdf' || paper.revision !== sources[index]?.revision)
   )
     return malformed()
+  if (copies === undefined) return refuse('unsupported', 'This PDF provider cannot copy pages')
   const first = save(of)
   if (job.action === 'pdf.combine') {
     if (others.length !== job.files.length) return malformed()
@@ -41,10 +44,10 @@ export function pdfFiles(
     for (const [index, paper] of others.entries()) {
       const bytes = save(paper)
       total += bytes.length
-      if (total > 16 * 1024 * 1024) return refuse('unsupported', 'Choose smaller PDF files, up to 16 MiB in all')
+      if (total > mostBytes) return refuse('unsupported', 'Choose smaller PDF files, up to 48 MiB in all')
       inputs.push({ bytes, pages: job.files[index]?.pages })
     }
-    const result = pdf.combine(inputs)
+    const result = copies.combine(inputs)
     if (isRefusal(result)) return result
     const pages = []
     for (const { source, page } of result.lineage) {
@@ -57,7 +60,7 @@ export function pdfFiles(
   }
   const origin = sources[0]
   if (!origin || others.length > 0) return malformed()
-  const results = pdf.split(
+  const results = copies.split(
     first,
     job.partitions.map((part) => part.pages),
   )

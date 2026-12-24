@@ -13,13 +13,13 @@ const head = '%PDF-1.7\r\n%\xa1\xb3\xc5\xd7\r\n'
 const chunk = 3 * 8192
 const largestLink = 16384
 
-function latin(bytes: Uint8Array): string {
+export function latin(bytes: Uint8Array): string {
   let text = ''
   for (let i = 0; i < bytes.length; i += chunk) text += String.fromCharCode(...bytes.subarray(i, i + chunk))
   return text
 }
 
-const bytesOf = (text: string): Uint8Array => Uint8Array.from(text, (letter) => letter.charCodeAt(0))
+export const bytesOf = (text: string): Uint8Array => Uint8Array.from(text, (letter) => letter.charCodeAt(0))
 
 function encoded(bytes: Uint8Array): string {
   let text = ''
@@ -89,7 +89,7 @@ export function patched(bytes: Uint8Array, { parts }: PagePatch): Uint8Array | R
   return written(next, trailer)
 }
 
-function written(bodies: ReadonlyMap<number, Uint8Array>, trailer: string): Uint8Array {
+export function written(bodies: ReadonlyMap<number, Uint8Array>, trailer: string): Uint8Array {
   const numbers = [...bodies.keys()].sort((a, b) => a - b)
   const chunks = [bytesOf(head)]
   let length = head.length

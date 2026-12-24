@@ -1,8 +1,8 @@
-import { openPdf } from './read/open-pdf.ts'
 export { loadPdfium, type Pdfium } from './pdfium/engine.ts'
 export { openPdf, openPdfSource, type PdfSource } from './read/open-pdf.ts'
 export type { IndexedPdfReader, PdfReader } from './read/pdf-reader.ts'
-import { combine, split, type FileInput } from './file/page-files.ts'
+import { pdfCopies, type PdfCopies } from './read/pdf-copies.ts'
+export { pdfCopies, type PdfCopies } from './read/pdf-copies.ts'
 export type { PageBoxes, RotatePages, MovePages, DeletePages, PageEntry } from './model/page-arrangement.ts'
 export { pdfReplace, replacementAt } from './model/replacement.ts'
 export type { PdfLink, SetPdfLink } from './model/link-regions.ts'
@@ -29,8 +29,8 @@ export { pdfRender, pdfPageAt, pdfThumbnail, type PageRequest, type Thumbnail } 
 import { pdfOperations } from './file/operations.ts'
 export const pdf = Object.freeze({
   ...pdfOperations,
-  combine: (files: readonly FileInput[]) => combine(openPdf, files),
-  split: (bytes: Uint8Array, partitions: readonly (readonly string[])[]) => split(openPdf, bytes, partitions),
+  combine: (files: Parameters<PdfCopies['combine']>[0]) => pdfCopies().combine(files),
+  split: (bytes: Uint8Array, partitions: readonly (readonly string[])[]) => pdfCopies().split(bytes, partitions),
 })
 export {
   pdfEngine,

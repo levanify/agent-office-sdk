@@ -16,6 +16,7 @@ import type { FontBook } from '@office/draw'
 import {
   restorePages,
   openPdf,
+  pdfCopies,
   openPdfSource,
   pdfCommands,
   insertPage,
@@ -347,6 +348,7 @@ export function pdfPages(fonts?: FontBook, pdfium?: Pdfium): Served<'pdf'> {
   })
   return {
     ...provider,
+    pdfCopies: pdfCopies(pdfium),
     endings: ['pdf'],
     readOffice: (bytes, name) => {
       if (!name.toLowerCase().endsWith('.pdf')) return refuse('invalid', 'Choose a .pdf file')
