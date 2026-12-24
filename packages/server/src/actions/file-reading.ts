@@ -138,13 +138,14 @@ export async function picture(
     all.push({ ...drawn, place })
   }
   const file = fileOf(about.row.id, about.draft?.draft_id ?? 'main'),
-    links = new Map(all.flatMap(({ made }) => made.links.map((l) => [l.id, l])))
+    links = new Map(all.flatMap(({ made }) => made.links.map((l) => [l.id, l]))),
+    oldest = Math.min(wanted, ...all.map(({ revision }) => revision))
   return {
-    revision: wanted,
+    revision: oldest,
     body: {
       title: about.row.title,
       ...picturesSaid(all, index, input.places !== undefined),
-      ...(await staleIn(work, call, intoOf(about, wanted), [...links.values()])),
+      ...(await staleIn(work, call, intoOf(about, oldest), [...links.values()])),
     },
     marks: wanted === now(about) ? all.map(({ revision, made }) => ({ file, revision, marks: made.marks })) : [],
   }
