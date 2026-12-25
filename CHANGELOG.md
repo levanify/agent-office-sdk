@@ -4,6 +4,7 @@
 
 ### Added
 
+- Agents get short guidance for financial models: inputs, signs, open choices, checks and a trial change.
 - Eight more Excel functions: `GROUPBY`, `PIVOTBY`, `PERCENTOF`, `TRIMRANGE`, `REGEXTEST`, `REGEXEXTRACT`, `REGEXREPLACE` and `ISOMITTED`. Ranges such as `A1:.A100` leave out the empty cells at their ends.
 - Use the name of a function where Excel takes a `LAMBDA`, such as `BYROW(A1:C9, SUM)`. A `LAMBDA` can have optional inputs in brackets.
 
