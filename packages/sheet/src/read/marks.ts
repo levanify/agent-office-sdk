@@ -7,10 +7,12 @@ import { boxOfReference } from '../calculator/formula-reference.ts'
 import {
   blockAt,
   headingsAbove,
+  labelIn,
   labelOf,
   layoutIn,
   unitsBeside,
   unitsOver,
+  type Label,
   type SheetLayout,
 } from '../model/meaning.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
@@ -30,12 +32,15 @@ function print(text: string): string {
   }
   return [a ^ (b >>> 16), b ^ (c >>> 13), c ^ (a >>> 11)].map((n) => (n >>> 0).toString(36).padStart(7, '0')).join('')
 }
+const printOfNames = (names: readonly unknown[]): string =>
+  print(JSON.stringify(names).toLowerCase().replace(/\s+/g, ' '))
 const mostInputs = 10_000,
   widest = 100_000
 export class Marks {
   readonly #book: WorkbookReader
   readonly #cited: readonly { readonly at: string; readonly says: string }[]
-  readonly #labels = new Map<string, string>()
+  readonly #labels = new Map<string, Map<number, Label | undefined>>()
+  readonly #named = new Map<string, { readonly columns: ReadonlySet<number>; readonly print: string }>()
   readonly #units = new Map<string, string>()
   readonly #counts = new CellCounts()
   readonly #said = new Map<string, Map<number, string>>()
@@ -94,11 +99,31 @@ export class Marks {
     this.#units.set(key, made)
     return [made, ...(layout.units.get(row)?.line ?? [])]
   }
-  #labelIn(sheet: SheetReader, row: number): string {
-    const key = `${sheet.id}/${row}`,
-      made = this.#labels.get(key) ?? labelOf(sheet, row) ?? ''
-    this.#labels.set(key, made)
+  #labelIn(sheet: SheetReader, row: number): Label | undefined {
+    const known = this.#labels.get(sheet.id) ?? new Map<number, Label | undefined>()
+    if (known.has(row)) return known.get(row)
+    const made = labelIn(sheet, row)
+    known.set(row, made)
+    this.#labels.set(sheet.id, known)
     return made
+  }
+  #labelsOver(sheet: SheetReader, { fromRow, toRow, fromColumn, toColumn }: Box): string {
+    const key = `${sheet.id}/${fromRow}/${toRow}`,
+      rows = Array.from({ length: this.#named.has(key) ? 0 : Math.max(0, toRow - fromRow + 1) }, (_, i) =>
+        this.#labelIn(sheet, fromRow + i),
+      ),
+      named = this.#named.get(key) ?? {
+        columns: new Set(rows.flatMap((label) => (label === undefined ? [] : [label.at]))),
+        print: printOfNames(rows.map((label) => label?.text ?? '')),
+      }
+    this.#named.set(key, named)
+    if (fromColumn !== toColumn || !named.columns.has(fromColumn)) return named.print
+    return printOfNames(
+      Array.from({ length: Math.max(0, toRow - fromRow + 1) }, (_, i) => {
+        const label = this.#labelIn(sheet, fromRow + i)
+        return label?.at === fromColumn ? (labelOf(sheet, fromRow + i, fromColumn) ?? '') : (label?.text ?? '')
+      }),
+    )
   }
   #make(sheet: SheetReader, row: number, column: number): string {
     const rowKey = sheet.rows.keyAt(row),
@@ -112,7 +137,7 @@ export class Marks {
       cell?.formula === undefined ? '' : this.#reads(sheet, cell.formula, rowKey, columnKey),
       cell === undefined ? '' : this.#book.style(cell.style).numberFormat,
       this.#headingsAt(sheet, layout, row, column),
-      this.#labelIn(sheet, row),
+      this.#labelIn(sheet, row)?.text ?? '',
       this.#origins(sheet, { fromRow: row, toRow: row, fromColumn: column, toColumn: column }),
       cell === undefined ? '' : this.#inputs(sheet, cell),
     ])
@@ -121,20 +146,11 @@ export class Marks {
     const layout = layoutIn(this.#book, sheet),
       { fromRow, fromColumn } = box,
       toRow = Math.min(box.toRow, sheet.used.rows),
-      toColumn = Math.min(box.toColumn, sheet.used.columns)
-    const own = (row: number): string => {
-      const key = sheet.rows.keyAt(row),
-        column = fromColumn === box.toColumn ? sheet.columns.keyAt(fromColumn) : undefined,
-        label = this.#labelIn(sheet, row)
-      return key !== undefined && column !== undefined && shownValue(sheet.cell(key, column)) === label
-        ? (labelOf(sheet, row, fromColumn) ?? '')
-        : label
-    }
-    const rows = Array.from({ length: Math.max(0, toRow - fromRow + 1) }, (_, i) => own(fromRow + i)),
+      toColumn = Math.min(box.toColumn, sheet.used.columns),
       columns = Array.from({ length: Math.max(0, toColumn - fromColumn + 1) }, (_, i) =>
         this.#headingsAt(sheet, layout, fromRow, fromColumn + i),
       )
-    return [rows, columns].map((names) => print(JSON.stringify(names).toLowerCase().replace(/\s+/g, ' '))).join('.')
+    return `${this.#labelsOver(sheet, { fromRow, toRow, fromColumn, toColumn: box.toColumn })}.${printOfNames(columns)}`
   }
   #reads(home: SheetReader, formula: Formula, row: RowKey, column: ColumnKey): string {
     const own = (key: number, its: number): number | 'own' => (key === its ? 'own' : key)

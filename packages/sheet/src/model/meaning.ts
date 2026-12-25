@@ -237,23 +237,23 @@ export function headingsAbove(sheet: SheetReader, layout: SheetLayout, row: numb
     return value === null || typeof value === 'object' ? [] : [String(value)]
   })
 }
-export function labelOf(sheet: SheetReader, row: number, besides?: number): string | undefined {
+export interface Label {
+  readonly at: number
+  readonly text: string
+}
+export const labelOf = (sheet: SheetReader, row: number, besides?: number): string | undefined =>
+  labelIn(sheet, row, besides)?.text
+export function labelIn(sheet: SheetReader, row: number, besides?: number): Label | undefined {
   const key = sheet.rows.keyAt(row),
     line = key === undefined ? undefined : sheet.cellsIn(key)
-  let first: { readonly at: number; readonly text: string } | undefined
-  for (const [column, cell] of line ?? []) {
-    const value = shownValue(cell),
-      at = sheet.columns.positionOf(column)
-    if (
-      typeof value === 'string' &&
-      value.trim() !== '' &&
-      at !== undefined &&
-      at !== besides &&
-      (first === undefined || at < first.at)
-    )
-      first = { at, text: value }
+  let first: Label | undefined
+  for (const column of line?.keys() ?? []) {
+    const at = sheet.columns.positionOf(column)
+    if (at === undefined || at === besides || (first !== undefined && at > first.at)) continue
+    const value = shownValue(line?.get(column))
+    if (typeof value === 'string' && value.trim() !== '') first = { at, text: value }
   }
-  return first?.text
+  return first
 }
 function standsAfterNumbers(sheet: SheetReader, row: RowKey, column: number): boolean {
   const numbers = [...(sheet.cellsIn(row) ?? [])].flatMap(([at, cell]) =>

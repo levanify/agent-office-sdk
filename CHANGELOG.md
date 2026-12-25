@@ -53,6 +53,7 @@
 - Changes in models with circular formulas are much faster, and more of these models settle on an answer. In a model with a circle of 29,000 cells, the slowest change went from 157 to 5 seconds. A usual circular model needs about a third of the time.
 - Buttons, checkboxes, lists and shapes that point to a cell follow it when rows and columns are inserted or deleted. Before, such an edit was refused in files with macro buttons.
 - A formula of Bloomberg, Capital IQ, FactSet or LSEG keeps its last value and its formula in every download. When something that it uses has changed, a note on the cell says that the value is old. Before, the formula could be replaced by `#N/A`. Cells say whose saved value they hold or rest on.
+- A long task on one workbook no longer gets slower with every edit. After 20,000 changed places, an edit takes about a third of the time.
 - Downloading a new copy of a workbook with many formulas is faster and needs less memory.
 
 ## 0.1.0-beta.4 (25 December 2026)
