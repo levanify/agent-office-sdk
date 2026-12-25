@@ -12,7 +12,7 @@ const plain = (label: string): string =>
   label
     .toLowerCase()
     .replaceAll(/[’']s?\b/g, '')
-    .replaceAll(/\([^)]*\)|[*:]/g, ' ')
+    .replaceAll(/\([^()]*\)|[*:]/g, ' ')
     .replaceAll(/\s+/g, ' ')
     .trim()
 export function linesOn(sheet: SheetReader): readonly Line[] {
