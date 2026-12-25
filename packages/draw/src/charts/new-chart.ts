@@ -11,6 +11,7 @@ import {
   innerLayout,
   legendAt,
   noMarker,
+  niceFormat,
   plainLabels,
   radarAxes,
   secondAxes,
@@ -129,7 +130,13 @@ function tablePlot(
         words: words({ size, colour: stack === 'none' ? { theme: 'dark1', lighter: 0.35 } : { theme: 'light1' } }),
       })
     : undefined
-  const lines = some(data.series.map((s) => newLine(s, counter.take(), drawn, labels)))
+  const lines = some(
+    data.series.map((s) => {
+      const nice = (s.values.format ?? 'General') === 'General' ? niceFormat(s.values.values) : 'General',
+        own = labels === undefined || nice === 'General' ? labels : { ...labels, format: { code: nice, linked: false } }
+      return newLine(s, counter.take(), drawn, own)
+    }),
+  )
   if (lines === undefined) return refuse('no_numbers', 'A chart needs at least one series')
   const stock = stockNamed(group)
   if (stock !== undefined) {

@@ -100,6 +100,7 @@ export interface SheetReader {
   readonly filledRows: ReadonlyMap<RowKey, ReadonlyMap<ColumnKey, Cell>>
   readonly used: { readonly rows: number; readonly columns: number }
   readonly maySpillTo?: (row?: RowKey, column?: ColumnKey) => boolean
+  readonly hasFixedBlocks?: () => boolean
   readonly fixedBlocks?: () => readonly FixedBlock[]
   readonly blockFormulas?: () => readonly BlockFormula[]
   readonly rowsTouched?: (since: number | undefined) => RowsTouched
@@ -156,6 +157,8 @@ interface Used {
   readonly rows: number
   readonly columns: number
 }
+const isFixed = (cell: Cell | undefined): boolean =>
+  cell?.formula?.kind === 'array' || cell?.formula?.kind === 'data_table'
 export class Sheet implements SheetReader {
   readonly id: SheetId
   readonly rows: Axis<'RowKey'>
@@ -168,6 +171,7 @@ export class Sheet implements SheetReader {
   readonly #cells = new Map<RowKey, Map<ColumnKey, Cell>>()
   readonly #borrowed = new Set<RowKey>()
   readonly #spilling = new Map<string, { readonly row: RowKey; readonly column: ColumnKey }>()
+  #fixed = 0
   #turn = 0
   #touched: Map<RowKey, number> | undefined
   readonly #touchedColumns = new Map<ColumnKey, number>()
@@ -216,6 +220,7 @@ export class Sheet implements SheetReader {
   }
   readonly cell = (row: RowKey, column: ColumnKey): Cell | undefined => this.#cells.get(row)?.get(column)
   readonly cellsIn = (row: RowKey): ReadonlyMap<ColumnKey, Cell> | undefined => this.#cells.get(row)
+  readonly hasFixedBlocks = (): boolean => this.#fixed > 0
   readonly maySpillTo = (row?: RowKey, column?: ColumnKey): boolean => {
     if (row === undefined || column === undefined || this.#spilling.size === 0) return this.#spilling.size > 0
     const down = this.rows.positionOf(row) ?? 0,
@@ -282,6 +287,7 @@ export class Sheet implements SheetReader {
   borrowRow(row: RowKey, lender: Sheet): void {
     const cells = lender.#cells.get(row)
     if (cells === undefined) return
+    if (lender.#fixed > 0) this.#fixed++
     this.#cells.set(row, cells)
     this.#borrowed.add(row)
   }
@@ -296,6 +302,7 @@ export class Sheet implements SheetReader {
     const cells = this.#ownRow(row),
       before = cells?.get(column)
     this.#touch(row, column)
+    this.#fixed += Number(isFixed(next)) - Number(isFixed(before))
     if (next?.formula?.kind === 'dynamic') this.#spilling.set(`${row} ${column}`, { row, column })
     else if (before?.formula?.kind === 'dynamic') this.#spilling.delete(`${row} ${column}`)
     if ((before === undefined) !== (next === undefined)) this.#reaches(row, column, next !== undefined)

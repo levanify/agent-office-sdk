@@ -1,6 +1,7 @@
-import { refuse, type Refusal } from '@office/core'
+import { isRefusal, refuse, type Refusal } from '@office/core'
 import { child, childrenOf, element, textOf, withChild, type Element } from '@office/ooxml'
 import { value, valueOf } from './assembled.ts'
+import { fitOf, withFit, withoutFits, type Fit, type FitKind } from './trend-lines.ts'
 
 export interface ErrorRanges {
   readonly plus: string
@@ -12,7 +13,7 @@ interface Paired {
   readonly minus: readonly number[]
 }
 export interface Analysis {
-  readonly fit?: 'linear' | null | undefined
+  readonly fit?: Fit | null | undefined
   readonly errors?: Paired | { readonly fixed: number } | { readonly percent: number } | null | undefined
 }
 const errorAmount = (amount: unknown): boolean => typeof amount === 'number' && Number.isFinite(amount) && amount >= 0
@@ -34,7 +35,6 @@ function amounts(name: string, sizes: readonly number[], from: string | undefine
     from === undefined ? { ...data, name: 'c:numLit' } : element('c:numRef', {}, [element('c:f', {}, [from]), data]),
   ])
 }
-const linearFit = (e: Element): boolean => e.name === 'c:trendline' && valueOf(e, 'c:trendlineType') === 'linear'
 export function withAnalysis(
   kept: readonly Element[],
   { fit, errors }: Analysis,
@@ -42,15 +42,11 @@ export function withAnalysis(
   allowed: boolean,
 ): readonly Element[] | Refusal<'invalid'> {
   if (fit === undefined && errors === undefined) return kept
-  if (!allowed && (fit === 'linear' || (errors !== undefined && errors !== null)))
+  if (!allowed && ((fit !== undefined && fit !== null) || (errors !== undefined && errors !== null)))
     return refuse('invalid', 'Use unstacked lines, columns, bars, areas or a scatter plot')
-  const next = kept.filter(
-    (e) =>
-      (fit !== null || !linearFit(e)) &&
-      (errors === undefined || e.name !== 'c:errBars' || valueOf(e, 'c:errDir') === 'x'),
-  )
-  if (fit === 'linear' && !kept.some(linearFit))
-    next.push(element('c:trendline', {}, [value('c:trendlineType', fit), value('c:dispRSqr', 0), value('c:dispEq', 0)]))
+  const fitted = fit === undefined ? kept : fit === null ? withoutFits(kept) : withFit(kept, fit, count)
+  if (isRefusal(fitted)) return fitted
+  const next = fitted.filter((e) => errors === undefined || e.name !== 'c:errBars' || valueOf(e, 'c:errDir') === 'x')
   if (errors !== undefined && errors !== null) {
     if ('plus' in errors && (errors.plus.length !== count || errors.minus.length !== count))
       return refuse('invalid', 'Include a plus and minus amount for each point, including blanks')
@@ -144,13 +140,16 @@ function errorSettings(e: Element | undefined, count: number): Analysis['errors'
   if (!Number.isFinite(amount) || amount < 0) return undefined
   return kind === 'fixedVal' ? { fixed: amount } : kind === 'percentage' ? { percent: amount } : undefined
 }
-export function analysisOf(kept: readonly Element[], count: number): Analysis {
-  const linear = kept.some(linearFit)
+export interface Analysed {
+  readonly fits: readonly FitKind[]
+  readonly errors?: Analysis['errors']
+}
+export function analysisOf(kept: readonly Element[], count: number): Analysed {
   const errors = errorSettings(
     kept.find((e) => e.name === 'c:errBars' && valueOf(e, 'c:errDir') !== 'x'),
     count,
   )
-  return { ...(linear ? { fit: 'linear' } : {}), ...(errors === undefined ? {} : { errors }) }
+  return { fits: kept.flatMap((e) => fitOf(e)?.kind ?? []), ...(errors === undefined ? {} : { errors }) }
 }
 
 export function errorRanges(kept: readonly Element[], said: (from: string) => string): ErrorRanges | undefined {

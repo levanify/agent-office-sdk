@@ -112,3 +112,26 @@ describe('lines on single sides', () => {
     })
   })
 })
+
+describe('rules and formats as other programs write them', () => {
+  it('S14 takes the limit of a colour scale from a formula that chooses between cells', () => {
+    const file = run({
+      range: 'Deals!B2:D4',
+      rules: [
+        {
+          when: 'colourScale',
+          stops: [
+            { at: { formula: '=IF($G$2="Built-In",2,$G$4)' }, colour: '#FFFFFF' },
+            { at: 'max', colour: '#F87171' },
+          ],
+        },
+      ],
+    })
+    expect(JSON.stringify(rulesOf(again(file)))).toContain('B2:D4')
+  })
+  it('S14 accepts a number format that starts a new line', () => {
+    const file = openSheet(rich)
+    done(file.request([{ edit: 'setStyle', range: 'Deals!B2', numberFormat: '0.0\\\n"points"' }], contextOf(), atNine))
+    expect(again(file)).toBeDefined()
+  })
+})

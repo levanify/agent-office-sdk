@@ -95,6 +95,7 @@ function sheetSettling(sheet: SheetReader, settle: Settle): SheetReader {
     get used() {
       return whole().used
     },
+    ...(sheet.hasFixedBlocks === undefined ? {} : { hasFixedBlocks: sheet.hasFixedBlocks }),
     fixedBlocks: () => fixedBlocksIn(sheet),
     blockFormulas: () => {
       const found = blockFormulasIn(sheet)

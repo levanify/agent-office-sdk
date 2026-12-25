@@ -229,6 +229,7 @@ export function blockOf(
   sheet: SheetReader,
   { row, column }: Spot,
 ): { readonly kind: 'array' | 'data_table'; readonly box: Box; readonly area: Area } | undefined {
+  if (sheet.hasFixedBlocks?.() === false) return undefined
   const here = sheet.cell(row, column),
     first = here?.spilledFrom === undefined ? here : sheet.cell(here.spilledFrom.row, here.spilledFrom.column),
     formula = first?.formula

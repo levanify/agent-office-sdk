@@ -8,6 +8,8 @@ export const orders: Readonly<Record<string, string>> = {
     'c:grouping c:varyColors c:ser* c:dLbls c:dropLines c:hiLowLines c:upDownBars c:marker c:smooth c:axId* c:extLst',
   'c:barChart': 'c:barDir c:grouping c:varyColors c:ser* c:dLbls c:gapWidth c:overlap c:serLines* c:axId* c:extLst',
   'c:radarChart': 'c:radarStyle c:varyColors c:ser* c:dLbls c:axId* c:extLst',
+  'c:trendline':
+    'c:name c:spPr c:trendlineType c:order c:period c:forward c:backward c:intercept c:dispRSqr c:dispEq c:trendlineLbl c:extLst',
   'c:stockChart': 'c:ser* c:dLbls c:dropLines c:hiLowLines c:upDownBars c:axId* c:extLst',
   'c:scatterChart': 'c:scatterStyle c:varyColors c:ser* c:dLbls c:axId* c:extLst',
   'c:bubbleChart':

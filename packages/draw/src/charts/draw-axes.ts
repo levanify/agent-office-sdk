@@ -8,6 +8,7 @@ import { at, type DrawnAxis, type PlotSpace } from './plot-place.ts'
 import { manual, tickLength } from './plot-space.ts'
 import { errorsOf } from './series-analysis.ts'
 import { extentOf } from './scale.ts'
+import { curveOf, fitOf, movingAverage } from './trend-lines.ts'
 import { themeShade } from './theme-colours.ts'
 
 const paths = (path: string, stroke: Stroke | undefined): readonly Instruction[] =>
@@ -204,9 +205,10 @@ export interface Trended {
   readonly spots: readonly (Dot & { readonly row: number })[]
   readonly curved: boolean
   readonly placed: (dot: Dot) => Dot | undefined
+  readonly count?: (x: number) => number
 }
 export function drawTrends(
-  { kept, spots, curved, placed }: Trended,
+  { kept, spots, curved, placed, count = (x) => x }: Trended,
   looks: LookPainter,
   plot: PlotSpace,
 ): readonly Instruction[] {
@@ -232,24 +234,25 @@ export function drawTrends(
       })
     }
     if (e.name !== 'c:trendline') return []
-    if (child(e, 'c:trendlineType')?.attributes['val'] !== 'linear') {
-      looks.note('A trend line that is not straight is left out')
+    const fit = fitOf(e),
+      ends = extentOf(spots.map((p) => p.x))
+    if (fit === undefined || ends === undefined || ends.least === ends.most) return []
+    const counted = spots.map((p) => ({ x: count(p.x), y: p.y })),
+      curve = fit.kind === 'moving_average' ? undefined : curveOf(fit, counted)
+    if (fit.kind !== 'moving_average' && curve === undefined) {
+      looks.note('A trend line that these numbers do not allow is left out')
       return []
     }
-    const ends = extentOf(spots.map((p) => p.x)),
-      n = spots.length,
-      wide = spots.reduce((m, p) => Math.max(m, Math.abs(p.x)), 0),
-      tallest = spots.reduce((m, p) => Math.max(m, Math.abs(p.y)), 0),
-      high = tallest === 0 ? 1 : tallest
-    if (ends === undefined || ends.least === ends.most) return []
-    const mx = spots.reduce((s, p) => s + p.x / wide / n, 0),
-      my = spots.reduce((s, p) => s + p.y / high / n, 0),
-      sxx = spots.reduce((s, p) => s + (p.x / wide - mx) * (p.x / wide - mx), 0),
-      sxy = spots.reduce((s, p) => s + (p.x / wide - mx) * (p.y / high - my), 0),
-      parts = curved ? bends : 1
-    const way = Array.from({ length: parts + 1 }, (_, i) => {
-      const x = ends.least * (1 - i / parts) + ends.most * (i / parts),
-        spot = placed({ x, y: (my + (sxy / sxx) * (x / wide - mx)) * high })
+    const parts = curved || fit.kind !== 'linear' ? bends : 1,
+      dots =
+        curve === undefined
+          ? movingAverage(spots, fit.over)
+          : Array.from({ length: parts + 1 }, (_, i) => {
+              const x = ends.least * (1 - i / parts) + ends.most * (i / parts)
+              return { x, y: curve(count(x)) ?? Number.NaN }
+            })
+    const way = dots.map((dot) => {
+      const spot = Number.isFinite(dot.y) ? placed(dot) : undefined
       return spot === undefined ? undefined : at(plot, spot.x, spot.y)
     })
     return paths(

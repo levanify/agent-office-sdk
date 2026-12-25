@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { Chosen, Entry, Tick } from '../panel-fields.tsx'
 import { Press } from '../press.tsx'
+import { fitKinds, type FitKind } from '../../charts/trend-lines.ts'
 import type { SeriesFacts } from './chart-facts.ts'
 const modes = [
   { value: 'none', says: 'None' },
@@ -9,6 +10,14 @@ const modes = [
   { value: 'paired', says: 'Individual amounts' },
 ] as const
 const sheetModes = [...modes, { value: 'ranges', says: 'Cell ranges' }] as const
+const fitWords: Readonly<Record<FitKind, string>> = {
+  linear: 'Linear trendline',
+  exponential: 'Exponential trendline',
+  logarithmic: 'Logarithmic trendline',
+  power: 'Power trendline',
+  polynomial: 'Polynomial trendline',
+  moving_average: 'Moving average',
+}
 type Mode = (typeof sheetModes)[number]['value']
 export function SeriesAnalysis({
   one,
@@ -19,7 +28,7 @@ export function SeriesAnalysis({
   readonly off: boolean
   readonly set: (to: Readonly<Record<string, unknown>>, says: string) => void
 }): ReactNode {
-  const { fit, errors, ranges: initialRanges } = one.analysis,
+  const { fits, errors, ranges: initialRanges } = one.analysis,
     paired = errors && 'plus' in errors ? errors : undefined
   const [plusRange, setPlusRange] = useState(initialRanges?.plus ?? '')
   const [minusRange, setMinusRange] = useState(initialRanges?.minus ?? '')
@@ -67,14 +76,17 @@ export function SeriesAnalysis({
   }
   return (
     <>
-      <Tick
-        says="Linear trendline"
-        on={fit === 'linear'}
-        off={off}
-        onTurn={(on) => {
-          set({ fit: on ? 'linear' : null }, 'Linear trendline')
-        }}
-      />
+      {fitKinds.map((kind) => (
+        <Tick
+          key={kind}
+          says={fitWords[kind]}
+          on={fits.includes(kind)}
+          off={off || (fits.length > 0 && !fits.includes(kind))}
+          onTurn={(on) => {
+            set({ fit: on ? kind : null }, 'Trend line')
+          }}
+        />
+      ))}
       <Chosen
         says="Error bars"
         value={mode}
