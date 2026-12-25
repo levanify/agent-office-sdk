@@ -5,6 +5,7 @@ import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { signedBy } from './talk.mjs'
 import { tried } from './tried.mjs'
 
 const installOnly = process.argv[2] === '--install-only'
@@ -207,15 +208,19 @@ try {
       cells.includes('200') && cells.includes('Typed by Nia'),
       read,
     )
+    const secret = /^HOST_APP_SECRET=(\S+)$/m.exec(await readFile(join(folder, '.env'), 'utf8'))?.[1] ?? '',
+      assistant = {
+        authorization: `Bearer ${signedBy(secret, 'http://localhost:4200', { id: 'user-7', name: 'Nia', organisation: { id: 'customer', name: 'Customer', role: 'member' }, agent: { id: 'assistant', name: 'Assistant' } })}`,
+      }
     const {
         result: { resources },
-      } = await post('/mcp', { jsonrpc: '2.0', id: 1, method: 'resources/list', params: {} }, mine),
+      } = await post('/mcp', { jsonrpc: '2.0', id: 1, method: 'resources/list', params: {} }, assistant),
       [view] = resources
     const {
       result: {
         contents: [shown],
       },
-    } = await post('/mcp', { jsonrpc: '2.0', id: 2, method: 'resources/read', params: { uri: view?.uri } }, mine)
+    } = await post('/mcp', { jsonrpc: '2.0', id: 2, method: 'resources/read', params: { uri: view?.uri } }, assistant)
     check(
       'the installed package has the view inside a chat, in one piece',
       shown.mimeType.startsWith('text/html') &&

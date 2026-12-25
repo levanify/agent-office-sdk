@@ -1823,7 +1823,7 @@
     {
       "path": "packaging/follow-guide.mjs",
       "before": "a94ef0ed0aa4c8cfeef0303fa0d5159254d96d8cbdde925f2bac135dc54e1834",
-      "now": "50e1570f89f50b7b9602a8bdcc21ef49694aa4cb9be200620ad009a4283195c3"
+      "now": "f2eccdbef60a3335bd9c7f0984104aa31219e9b29eac1c201df91756690d6553"
     },
     {
       "path": "packaging/going-back.mjs",
