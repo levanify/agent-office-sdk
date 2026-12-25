@@ -4,6 +4,7 @@ import type { TaskName, Tasks, Workshop } from '../artifacts/workbench.ts'
 import { limits } from '../access/limits.data.ts'
 import { FairLine, sharesOf } from '../store/db/fair-line.ts'
 import { after } from './lifetime.ts'
+import { secondsFor, usualMegabytes } from './worker-memory.ts'
 import { workerRuntime } from './worker-runtime.ts'
 import { workerEntry, type WorkerEntry } from './worker-entry.ts'
 import type { Ready, Told } from './work-for.ts'
@@ -56,7 +57,7 @@ class Hand {
         ? new URL('./worker-process.ts', import.meta.url)
         : new URL('./worker-bridge.ts', import.meta.url),
       [],
-      workerRuntime(),
+      workerRuntime(limits.megabytes),
     )
     this.#worker.unref()
     this.#worker.on('error', (error) => {
@@ -157,7 +158,7 @@ export class WorkerPool implements Workshop {
   #nextSocket = 0
   #entry: Promise<WorkerEntry> | undefined
   constructor(options: PoolOptions) {
-    const { seconds = 60, secondsToStart = 30, megabytes = 2048, report } = options
+    const { megabytes = usualMegabytes, seconds = secondsFor(megabytes), secondsToStart = 30, report } = options
     const sockets = options.sockets
     if (
       sockets !== undefined &&
@@ -246,7 +247,7 @@ export class WorkerPool implements Workshop {
               )
             : refuse(
                 'too_large',
-                `This file is too large or too complicated for this server. We stopped after ${megabytes} MB of memory. Split it into smaller files, and try again`,
+                `This file is too large or too complicated for this server. We stopped after ${megabytes} MB of memory. Split it into smaller files, or ask the people who run the server to raise OFFICE_WORKER_MEMORY`,
               )
     }
   }

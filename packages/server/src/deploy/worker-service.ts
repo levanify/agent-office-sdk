@@ -4,7 +4,7 @@ import { createServer, type Server } from 'node:net'
 import { workerRuntime } from './worker-runtime.ts'
 import { greeting, receive, request, response, send } from './worker-channel.ts'
 
-export function workerService(kills: () => number): Server {
+export function workerService(kills: () => number, megabytes: number): Server {
   let occupied = false
   return createServer((socket) => {
     if (occupied) {
@@ -13,7 +13,7 @@ export function workerService(kills: () => number): Server {
     }
     occupied = true
     const before = kills()
-    const child = fork(new URL('./worker-process.ts', import.meta.url), [], workerRuntime())
+    const child = fork(new URL('./worker-process.ts', import.meta.url), [], workerRuntime(megabytes))
     let phase: 'opening' | 'waiting' | 'working' = 'opening'
     child.on('error', () => {
       socket.destroy()
@@ -51,7 +51,7 @@ export function workerService(kills: () => number): Server {
     child.send({
       entry: new URL('./file-worker.ts', import.meta.url).href,
       gives: { fontFolder: new URL('../../../draw/fonts/', import.meta.url).href, pdfiumFile: pdfiumFile() },
-      megabytes: 2048,
+      megabytes,
     })
   })
 }

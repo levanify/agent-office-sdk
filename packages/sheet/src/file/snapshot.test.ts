@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { writtenWorkbook } from '../calculator/written-workbook.ts'
 import { unpackFiles } from '@office/ooxml'
 import { Amount, UserText } from '@office/core'
 import { columnKey, rowKey } from '../model/ids.ts'
@@ -71,14 +72,29 @@ describe('our own saved form', () => {
       all = book.sheets.flatMap((s) => [...s.filledRows.values()].flatMap((line) => [...line.values()]))
     expect(tallyCells(unpackFiles(saved).get('cells.bin') ?? new Uint8Array())).toEqual({
       cells: all.length,
+      numbers: all.filter(({ typed }) => typed !== null && typeof typed !== 'string').length,
       texts: all.filter(({ typed }) => typeof typed === 'string').length,
+      spilled: all.filter(({ spilledFrom }) => spilledFrom !== undefined).length,
       formulas: all.filter(({ formula }) => formula !== undefined).length,
       parts: all.reduce((sum, { formula }) => sum + (formula?.parts.length ?? 0), 0),
+      different: all.reduce((sum, { formula }) => sum + (formula?.parts.length ?? 0), 0),
     })
     for (const [row, cells] of book.sheets[0]?.filledRows ?? [])
       for (const [column, cell] of cells) expect(again.sheets[0]?.cell(row, column)).toEqual(cell)
     expect(Object.is(valueAt(again, 'F2'), -0)).toBe(true)
     expect(formulaAt(again, 'G1')).toBe('SUM(Two!$A$1:B2,A:A)')
+  })
+  it('T06 counts the parts of a formula that is filled down once, and all of the others each time', () => {
+    const rows = Array.from({ length: 50 }, (_, i) => i + 1),
+      filled = Object.fromEntries(rows.map((row) => [`B${row}`, `=A${row}*$C$1`])),
+      others = Object.fromEntries(rows.map((row) => [`D${row}`, `=A${row}*${row}`])),
+      told = (cells: typeof filled): readonly number[] => {
+        const packed = unpackFiles(saveSnapshot(writtenWorkbook({ sheets: { S: cells } }))).get('cells.bin'),
+          { formulas, parts, different } = tallyCells(packed ?? new Uint8Array())
+        return [formulas, parts / different]
+      }
+    expect(told(filled)).toEqual([50, 50])
+    expect(told(others)).toEqual([50, 1])
   })
   it('E07 holds keys, sizes, sheets and the parts that were kept', () => {
     const book = opened(file),

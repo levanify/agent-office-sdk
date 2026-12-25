@@ -69,6 +69,7 @@ export interface ServerOptions {
   readonly plans?: PlanOptions
   readonly outside?: OutsidePlace
   readonly memoryForFiles?: Partial<Memory>
+  readonly workerMemory?: number
 }
 export interface Office {
   readonly signIn: SignIn
@@ -133,7 +134,7 @@ export function createServer(options: ServerOptions): Office {
       leaseSeconds,
       now,
       report,
-      memory: memoryHere(options.memoryForFiles),
+      memory: memoryHere(options.memoryForFiles, options.workerMemory),
     })
   const contract = new Contract(),
     care = new Care(database, keeper),

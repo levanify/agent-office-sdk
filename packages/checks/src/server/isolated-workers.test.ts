@@ -11,7 +11,11 @@ it('V11 refuses work if the configured isolated worker is unavailable instead of
   const settings = { workers: 1, sockets: [join(root, 'missing.sock')], secondsToStart: 3 }
   const pool = fileWorkers(new URL('../../../draw/fonts/', import.meta.url), () => undefined, settings)
   try {
-    const result = await pool.run('begin', { type: 'spreadsheet', from: { kind: 'empty', title: 'Budget' }, now: '2026-12-19T00:00:00Z' }, ['one'])
+    const result = await pool.run(
+      'begin',
+      { type: 'spreadsheet', from: { kind: 'empty', title: 'Budget' }, now: '2026-12-19T00:00:00Z' },
+      ['one'],
+    )
     expect(isRefusal(result) ? result.refused : 'created').toBe('again')
   } finally {
     await pool.close()
@@ -21,16 +25,26 @@ it('V11 refuses work if the configured isolated worker is unavailable instead of
 
 it('V11 gives each packaged file worker its own capped offline service and private socket [cap:WORK-H1]', async () => {
   const source = await readFile(new URL('../../../../packaging/container/compose.yaml', import.meta.url), 'utf8')
-  const { services } = z.object({ services: z.record(z.string(), z.record(z.string(), z.unknown())) }).parse(Bun.YAML.parse(source))
+  const { services } = z
+    .object({ services: z.record(z.string(), z.record(z.string(), z.unknown())) })
+    .parse(Bun.YAML.parse(source))
   for (const name of ['first', 'second']) {
     const slot = services[name]
     expect(slot).toMatchObject({
-      network_mode: 'none', mem_limit: '2048m', memswap_limit: '2048m', read_only: true,
-      security_opt: ['no-new-privileges:true'], cap_drop: ['ALL'], volumes: [name + ':/worker'],
+      network_mode: 'none',
+      mem_limit: '${OFFICE_WORKER_MEMORY:-2048}m',
+      memswap_limit: '${OFFICE_WORKER_MEMORY:-2048}m',
+      read_only: true,
+      security_opt: ['no-new-privileges:true'],
+      cap_drop: ['ALL'],
+      volumes: [name + ':/worker'],
     })
     expect(slot?.['environment']).toBeUndefined()
     expect(slot?.['ports']).toBeUndefined()
     expect(services['server']?.['volumes']).toContain(name + ':/workers/' + name + ':ro')
   }
-  expect(services['server']?.['environment']).toMatchObject({ OFFICE_ISOLATED_WORKERS: 'required' })
+  expect(services['server']?.['environment']).toMatchObject({
+    OFFICE_ISOLATED_WORKERS: 'required',
+    OFFICE_WORKER_MEMORY: '${OFFICE_WORKER_MEMORY:-2048}',
+  })
 })

@@ -2,6 +2,7 @@ import { isRefusal } from '@office/core'
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { joinedTypes } from '../deploy/joined-types.ts'
 import { shareFor } from '../deploy/memory.ts'
+import { secondsFor } from '../deploy/worker-memory.ts'
 import { weightOf } from './file-weight.ts'
 import { HeldFile } from './held.ts'
 import type { Served } from './open-file.ts'
@@ -29,7 +30,7 @@ describe('the memory of the files that are open', () => {
         ceiling: 500e6,
         largest: 250e6,
         server: 1024 ** 3,
-        neededFor: (weight) => (weight > 300e6 ? undefined : weight * 10),
+        neededFor: (weight) => ({ server: weight * 10, workers: undefined }),
         now: () => now,
         used: () => used,
         pause: () => {
@@ -176,30 +177,46 @@ describe('the memory of the files that are open', () => {
     expect(weightOf(new Uint8Array(1_000))).toBe(20_000)
   })
   it.each([
-    ['2000000000', 8e9, 0.7e9, 1.8e9, 0.525e9],
-    ['4000000000', 8e9, 1.4e9, 3.6e9, 850e6],
-    ['max', 2e9, 0.46e9, 1.2e9, 0.345e9],
-    ['max', 8e9, 1.84e9, 4.8e9, 850e6],
-    [undefined, 8e9, 1.84e9, 4.8e9, 850e6],
-    ['9223372036854771712', 8e9, 1.84e9, 4.8e9, 850e6],
+    ['2000000000', 8e9, 0.7e9, 1.8e9, 0.71e9 / 1.95],
+    ['4000000000', 8e9, 1.4e9, 3.6e9, 1.67e9 / 1.95],
+    ['max', 2e9, 0.46e9, 1.2e9, 0.398e9 / 1.95],
+    ['max', 8e9, 1.84e9, 4.8e9, 1_003.52e6],
+    [undefined, 8e9, 1.84e9, 4.8e9, 1_003.52e6],
+    ['9223372036854771712', 8e9, 1.84e9, 4.8e9, 1_003.52e6],
   ])('T06 takes its budget from the limit of the container, %s', (limit, computer, budget, ceiling, largest) => {
     const share = shareFor(limit, computer)
     expect(share.budget).toBeCloseTo(budget)
     expect(share.ceiling).toBeCloseTo(ceiling)
     expect(share.largest).toBeCloseTo(largest)
-    expect(share.neededFor(share.largest)).toBeLessThanOrEqual(share.server * 1.000001)
+    expect(share.neededFor(share.largest).server).toBeLessThanOrEqual(share.server * 1.000001)
+    expect(share.neededFor(share.largest).workers).toBeUndefined()
   })
   it('T06 leaves room for the largest file beside all that may be open, also when nothing of it is free yet [cap:WORK-H1]', () => {
     for (const gigabytes of [4, 8, 16]) {
       const { budget, ceiling, largest } = shareFor(String(gigabytes * 1024 ** 3), 64e9),
         heldInMemory = budget * 1.2 + 250e6
-      expect(heldInMemory + largest * 1.95).toBeLessThan(ceiling)
+      expect(heldInMemory + largest * 1.95).toBeLessThanOrEqual(ceiling * 1.000001)
     }
   })
-  it('T06 names the memory that a file needs, and none when a worker could not write it again [cap:WORK-H1]', () => {
+  it('T06 names the memory that a file needs, for the server and for the workers that write it [cap:WORK-H1]', () => {
     const share = shareFor('2000000000', 8e9)
-    expect(share.neededFor(share.largest)).toBeCloseTo(2e9)
-    expect(share.neededFor(800e6)).toBeGreaterThan(2e9)
-    expect(share.neededFor(851e6)).toBeUndefined()
+    expect(share.neededFor(share.largest).server).toBeCloseTo(2e9)
+    expect(share.neededFor(800e6).server).toBeGreaterThan(2e9)
+    expect(share.neededFor(800e6).workers).toBeUndefined()
+    expect(share.neededFor(1_200e6).workers).toBe(3_072)
+  })
+  it('T06 takes larger files when its workers get more memory, and never more than the server has room for [cap:WORK-H1]', () => {
+    const largest = (gigabytes: number, megabytes: number): number =>
+      shareFor(String(gigabytes * 1024 ** 3), 64e9, megabytes).largest
+    expect(largest(16, 4_096)).toBeCloseTo(largest(16, 2_048) * 2)
+    expect(largest(4, 8_192)).toBeLessThan(largest(16, 4_096))
+    const share = shareFor(String(16 * 1024 ** 3), 64e9, 4_096)
+    expect(share.neededFor(1_900e6).workers).toBeUndefined()
+    expect(share.neededFor(3_000e6).workers).toBe(6_144)
+  })
+})
+describe('what a file worker may use', () => {
+  it('T06 gives a worker with more memory more time, up to ten minutes', () => {
+    expect([2_048, 4_096, 8_192, 16_384].map(secondsFor)).toEqual([120, 240, 480, 600])
   })
 })

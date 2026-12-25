@@ -3,6 +3,7 @@ import { NumberReader } from './packed-numbers.ts'
 
 export interface Tally {
   readonly cells: number
+  readonly numbers: number
   readonly texts: number
   readonly spilled: number
   readonly formulas: number
@@ -12,6 +13,7 @@ export interface Tally {
 export function tallyCells(packed: Uint8Array): Tally {
   const from = new NumberReader(packed)
   let cells = 0,
+    numbers = 0,
     texts = 0,
     spilled = 0,
     formulas = 0,
@@ -30,6 +32,7 @@ export function tallyCells(packed: Uint8Array): Tally {
         passScalar(marks & 7, from)
         cells++
         if ((marks & 7) === 3) texts++
+        else if ((marks & 7) > 0) numbers++
         if ((marks & has.rich) > 0) from.count()
         if ((marks & has.formula) > 0) {
           const formula = passFormula(from, row, column)
@@ -49,7 +52,7 @@ export function tallyCells(packed: Uint8Array): Tally {
       }
     }
   }
-  return { cells, texts, spilled, formulas, parts, different }
+  return { cells, numbers, texts, spilled, formulas, parts, different }
 }
 function passScalar(tag: number, from: NumberReader): void {
   if (tag === 1 || tag === 3 || tag === 7) from.count()

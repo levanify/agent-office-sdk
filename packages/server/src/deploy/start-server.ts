@@ -25,7 +25,7 @@ export interface LicenceFile {
 }
 export interface StartOptions extends Pick<
   ServerOptions,
-  'database' | 'signInWith' | 'alsoFrom' | 'addressHeader' | 'server' | 'plans'
+  'database' | 'signInWith' | 'alsoFrom' | 'addressHeader' | 'server' | 'plans' | 'workerMemory'
 > {
   readonly files: string
   readonly record?: string
@@ -182,7 +182,10 @@ export async function startServer({
         promises.size === 0
           ? types
           : saying(types, (type, edit) => (pages && type === 'pdf') || promises.has(nameOfEdit(type, edit))),
-      workshop: fileWorkers(fontFolder, report, { pdfPages: pages }),
+      workshop: fileWorkers(fontFolder, report, {
+        pdfPages: pages,
+        ...(options.workerMemory === undefined ? {} : { megabytes: options.workerMemory }),
+      }),
       ...(licence === undefined ? {} : { licence }),
       ...(inChat === undefined ? {} : { inChat }),
       morePages: (http) => {

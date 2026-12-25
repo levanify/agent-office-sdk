@@ -9,12 +9,16 @@ export interface Admitted {
   readonly holds: (held: HeldFile) => void
   readonly leaves: () => void
 }
+export interface Needed {
+  readonly server: number
+  readonly workers: number | undefined
+}
 export interface Memory {
   readonly budget: number
   readonly ceiling: number
   readonly largest: number
   readonly server: number
-  readonly neededFor: (weight: number) => number | undefined
+  readonly neededFor: (weight: number) => Needed
   readonly now: () => number
   readonly used: () => number
   readonly pause: () => Promise<void>
@@ -36,13 +40,17 @@ const pauses = 100,
   patience = 60_000,
   forgotten = 5 * patience,
   gigabytes = (bytes: number): number => Math.ceil(bytes / 1024 ** 3 - 0.05)
-const tooLarge = (needed: number | undefined, there: number): Refusal =>
+const tooLarge = ({ server, workers }: Needed, there: number): Refusal =>
   refuse(
     'too_large',
     `This file is too large to be changed on this server, or to be shared or moved once it has been changed. ${
-      needed === undefined
-        ? 'More memory would not help'
-        : `That needs a server with about ${gigabytes(needed)} GB of memory, and this one has ${gigabytes(there)} GB`
+      server > there
+        ? `That needs a server with about ${gigabytes(server)} GB of memory, and this one has ${gigabytes(there)} GB`
+        : 'This server has enough memory for it'
+    }${
+      workers === undefined
+        ? ''
+        : `. The people who run the server also have to set OFFICE_WORKER_MEMORY to ${workers}, so that it can write the file`
     }. An agent can still read it, and people who may edit it can download it as it was uploaded. To show it to others, upload it into a workspace that is shared with them. To change it, split it into smaller files`,
   )
 export const tooMany = (): Refusal =>

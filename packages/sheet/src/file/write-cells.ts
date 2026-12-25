@@ -20,9 +20,11 @@ export interface CellWriting {
   readonly pictureMark: (picture: CellPicture) => number | undefined
   readonly leaving: (sheet: SheetId, row: number, column: number, cell: Cell) => Cell
 }
+const mostPieces = 4_096
 class Pieces {
   readonly #text: string
-  readonly #done: string[] = []
+  readonly #joined: string[] = []
+  #done: string[] = []
   #from = 0
   #to = 0
   constructor(text: string) {
@@ -39,16 +41,25 @@ class Pieces {
   }
   write(text: string): void {
     this.#flush()
+    this.#add(text)
+  }
+  #add(text: string): void {
     this.#done.push(text)
+    if (this.#done.length >= mostPieces) this.#join()
+  }
+  #join(): void {
+    this.#joined.push(this.#done.join(''))
+    this.#done = []
   }
   #flush(): void {
-    if (this.#to > this.#from) this.#done.push(this.#text.slice(this.#from, this.#to))
+    if (this.#to > this.#from) this.#add(this.#text.slice(this.#from, this.#to))
     this.#from = 0
     this.#to = 0
   }
   joined(): string {
     this.#flush()
-    return this.#done.join('')
+    this.#join()
+    return this.#joined.join('')
   }
 }
 
@@ -91,6 +102,7 @@ interface PlacedRow {
   readonly old: OldRow | undefined
   readonly size: LineSize | undefined
   readonly cells: readonly PlacedCell[]
+  readonly again: (() => readonly PlacedCell[]) | undefined
   readonly same: boolean
   readonly formulasMoved: boolean
 }
@@ -167,7 +179,7 @@ function placedRows(
       const here = old.rows.get(key),
         was = here === undefined ? undefined : before.sheet.cellsIn(key),
         size = sheet.rowSizes.get(key),
-        cells: PlacedCell[] = []
+        unsorted: PlacedCell[] = []
       if (here !== undefined && was !== undefined && position === key && sheet.columns.untouched)
         if (was === sheet.cellsIn(key) && sameSize(size, before.sheet.rowSizes.get(key)) && hasNumber(old, here)) {
           const ends = lentEnds(
@@ -177,7 +189,7 @@ function placedRows(
             (column, cell) => writing.leaving(sheet.id, position, column, cell) === cell,
           )
           if (ends !== undefined)
-            return [{ position, key, old: here, size, cells: ends, same: true, formulasMoved: false }]
+            return [{ position, key, old: here, size, cells: ends, again: undefined, same: true, formulasMoved: false }]
         }
       let formulasHere = 0,
         formulasMoved = false
@@ -195,9 +207,9 @@ function placedRows(
         }
         const stays = equal && groupKept(index, still) && sameErrorMark(old, index, cell, position, at, writing)
         if (stays && still) kept.add(index)
-        cells.push({ at, column, index: stays ? index : -1 })
+        unsorted.push({ at, column, index: stays ? index : -1 })
       }
-      if (cells.some((c, i) => i > 0 && c.at < (cells[i - 1]?.at ?? 0))) cells.sort((a, b) => a.at - b.at)
+      const cells = inOrder(unsorted)
       if (here === undefined && cells.length === 0 && size === undefined) return []
       let formulasThen = 0
       for (const cell of was?.values() ?? []) if (cell.formula !== undefined) formulasThen++
@@ -209,7 +221,18 @@ function placedRows(
         cells.length === here.last - here.first &&
         cells.every((c, n) => c.index === here.first + n && c.at === old.column(c.index))
       const isCopied = whole && hasNumber(old, here)
-      return [{ position, key, old: here, size, cells: isCopied ? endsOf(cells) : cells, same: whole, formulasMoved }]
+      const again =
+        here === undefined && cells.length > 2
+          ? (): readonly PlacedCell[] =>
+              inOrder(
+                [...(sheet.cellsIn(key)?.keys() ?? [])].flatMap((column) => {
+                  const at = positionOf(column)
+                  return at === 0 ? [] : [{ at, column, index: -1 }]
+                }),
+              )
+          : undefined
+      const held = isCopied || again !== undefined ? endsOf(cells) : cells
+      return [{ position, key, old: here, size, cells: held, again, same: whole, formulasMoved }]
     })
   const dropped = [...old.rows.keys()].some(
     (n) =>
@@ -242,10 +265,13 @@ function lentEnds(
     return cell === undefined ? [] : [{ at: column, column, index }]
   })
 }
+function inOrder(cells: readonly PlacedCell[]): readonly PlacedCell[] {
+  return cells.some((c, i) => i > 0 && c.at < (cells[i - 1]?.at ?? 0)) ? cells.toSorted((a, b) => a.at - b.at) : cells
+}
 const endsOf = (cells: readonly PlacedCell[]): readonly PlacedCell[] =>
   cells.filter((_, i) => i === 0 || i === cells.length - 1)
 function writeRow(
-  { position, key, old: here, size, cells, same }: PlacedRow,
+  { position, key, old: here, size, cells, again, same }: PlacedRow,
   text: string,
   old: OldCells,
   out: Pieces,
@@ -270,7 +296,7 @@ function writeRow(
     return
   }
   out.write(`${tag.slice(0, -2)}>`)
-  for (const { at, column, index } of cells) {
+  for (const { at, column, index } of again?.() ?? cells) {
     const start = old.from(index)
     if (index < 0) out.write(fresh(column, at))
     else if (position === key && at === column && text.startsWith(' r=', start + 2)) out.keep(start, old.to(index))

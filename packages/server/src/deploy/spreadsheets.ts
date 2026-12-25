@@ -65,9 +65,18 @@ function binaryWriter(write: typeof leaveAsXls, format: 'XLS' | 'XLSB'): typeof 
 function weighs(snapshot: Uint8Array): number {
   const packed = sizesIn(snapshot)?.find(({ name }) => name === 'cells.bin')
   if (packed === undefined) return weightOf(snapshot)
-  const { cells, texts, formulas, parts } = tallyCells(packed.isSqueezed ? inflateRawSync(packed.data) : packed.data)
+  const { cells, numbers, texts, spilled, formulas, parts, different } = tallyCells(
+    packed.isSqueezed ? inflateRawSync(packed.data) : packed.data,
+  )
   return (
-    weightOf(snapshot, { 'cells.bin': 0, 'texts.json': 4 }) + cells * 560 + texts * 450 + formulas * 1_200 + parts * 500
+    weightOf(snapshot, { 'cells.bin': 0, 'texts.json': 4 }) +
+    cells * 52 +
+    numbers * 150 +
+    texts * 370 +
+    spilled * 650 +
+    formulas * 750 +
+    parts * 20 +
+    different * 490
   )
 }
 export const spreadsheets = (fonts: FontBook): Served<'spreadsheet'> =>
