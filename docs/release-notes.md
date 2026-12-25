@@ -1,16 +1,28 @@
-# Release notes: the fifth beta
+# Release notes: the sixth beta
 
 The full lists are in [release-1.md](release-1.md). The notes of the earlier betas stay with [their releases](https://github.com/levanify/agent-office-sdk/releases). The links below name the tag, because this text also stands on GitHub.
 
 ---
 
-## Agent Office SDK 0.1.0-beta.5
+## Agent Office SDK 0.1.0-beta.6
 
-25 December 2026, tag `v0.1.0-beta.5`. The files say `0.1.4`.
+25 December 2026, tag `v0.1.0-beta.6`. The files say `0.1.5`.
 
-**Office keeps no accounts any more.** People, organisations, groups and connected agents come from [Agent Access](https://github.com/levanify/agent-access-sdk), a server of its own with one sign-in for all Agent Kit products. They can also come from your own application, or you use Office alone with an owner key. [Set up Agent Access](https://github.com/levanify/agent-office-sdk/blob/v0.1.0-beta.5/README.md#set-up-agent-access) goes through it step by step.
+**Sheets is ready for large financial models.** Models that filled the memory of a server, never finished or stopped early now calculate. The results still agree with the numbers that Excel saved.
 
-**Data of earlier betas does not come along.** This version refuses to start with a database that has accounts in it, and leaves it as it is. Download the files you need with the old version first, start this one with an empty database, and upload them again. The history, the sharing and anything else that a downloaded file cannot hold are lost.
+| Tried on real models | Before | Now |
+| --- | --- | --- |
+| Memory of a model with 1.4 million formulas | 3.6 GB | 0.6 GB |
+| One change in a model with a circle of 29,000 cells | up to 157 seconds | 5 seconds |
+| A model with long lookups | did not finish in 250 seconds | about 2 minutes |
+| Reading 101 models | 251 seconds | 105 seconds |
+
+- **Check a model:** an agent can ask whether the balance sheet balances, whether cash ties to the cash flow, and which cells have a wrong sign, a typed number inside a formula or a formula unlike its neighbours.
+- **Macros:** a workbook keeps its macros and buttons, which still never run. An agent can read the code, and is told when an edit moves cells that a macro uses.
+- **Bloomberg, Capital IQ, FactSet and LSEG:** a formula keeps its last value and is labelled so. New values can be put in, and the formula stays.
+- **Wrong numbers repaired:** a circular model with a spilled list could stop early. A rank made with `COUNTIFS` and `">"&A1` could be one too high.
+
+**You can update from the fifth beta.** From the fourth or an earlier one you cannot, because Office kept accounts then. Download the files you need with the old version, start this one with an empty database, and upload them again.
 
 **Update if you run the first beta.** It can give out chart data that an author has hidden, and on some Linux servers it can refuse every file.
 
@@ -44,22 +56,22 @@ It is off at first. Write `OFFICE_PDF_PAGES=true` in the file `.env` beside `com
 
 ### Changed for programs
 
-- An application that shows Office signs its people in with `HOST_APP_SECRET` and `signHostPerson`, in place of a signing key.
-- `share` takes a `principal` in place of an email address. Agents cannot share any more, and cannot take access away. A person does it.
-- The addresses for sign-in, invitations, people, teams, keys, signing keys and OAuth are gone, and so are API keys that Office made.
+- `fetch` takes three more words in `what` for a workbook: `checks`, `macros` and `addIns`.
+- `confirmResults` takes `values` for formulas of data providers.
+- `OFFICE_WORKER_MEMORY` gives the processes that read and write Office files more memory.
 
-The [changelog](https://github.com/levanify/agent-office-sdk/blob/v0.1.0-beta.5/CHANGELOG.md) has all of it, and what the earlier betas changed.
+The [changelog](https://github.com/levanify/agent-office-sdk/blob/v0.1.0-beta.6/CHANGELOG.md) has all of it, and what the earlier betas changed.
 
 ### Known limits
 
 - Office has not confirmed most results. Check important numbers and pages in Excel, Word or PowerPoint.
-- Some files do not open, and some formulas give another result than Excel. [release-1.md](https://github.com/levanify/agent-office-sdk/blob/v0.1.0-beta.5/docs/release-1.md#known-limits) has the counts.
-- We cannot calculate formulas that come from an Excel add-in, such as one for market data. We keep the last result and mark it as out of date when one of its inputs changes, for example because the formula uses today's date. A downloaded Excel copy then shows #N/A in those cells and in the cells that depend on them, with notes that say why. It leaves out the formulas that could hide the missing number.
+- Some files do not open, and some formulas give another result than Excel. [release-1.md](https://github.com/levanify/agent-office-sdk/blob/v0.1.0-beta.6/docs/release-1.md#known-limits) has the counts.
+- We cannot calculate formulas that come from an Excel add-in, such as one for market data. We keep the last result and say whose it is. When one of its inputs changes, the cell and those that depend on it are marked as out of date, also in a download. Nobody has tried this with a file from a licensed Bloomberg, Capital IQ, FactSet or LSEG computer. We made the test files ourselves.
 - Macros stay in the file and never run.
 - The container is tried on arm64 only. Nobody has tried the amd64 image.
 - Not tried: Windows, Safari, Firefox, touch, screen readers and real internet traffic.
-- Speed was not measured on this version.
-- Very large workbooks need memory and make others wait. See [Size and memory](https://github.com/levanify/agent-office-sdk/blob/v0.1.0-beta.5/docs/release-notes.md#size-and-memory).
+- Opening a very large model takes time, and the other people on that server wait: 16 to 38 seconds for the largest ones that we tried.
+- Very large workbooks need memory and make others wait. See [Size and memory](https://github.com/levanify/agent-office-sdk/blob/v0.1.0-beta.6/docs/release-notes.md#size-and-memory).
 
 ### Not compared with Office
 
@@ -74,26 +86,26 @@ These 11 features passed our own tests, but we did not compare them with Excel, 
 
 We recommend 4 GB for the server and 2 GB for each of the two processes that read and write Office files, so a computer with 10 GB or more.
 
-- The largest workbook that can be changed has about 1.5 million numbers, or 240,000 simple formulas, or 750,000 short texts. We tried this with 4 GB. More memory does not raise it, but lets more large files be open at once.
+- The largest workbook that can be changed has about 3 million numbers or 700,000 formulas. We tried this with 4 GB. Of 101 real financial models, 93 fit. Set `OFFICE_WORKER_MEMORY` for larger ones. The largest model that we tried needs 18 GB.
 - A larger workbook does not open in the browser. People who may edit it can download it as it was uploaded, and an agent can read it. Somebody who may only view it can read up to about 2 million cells through an agent.
 - A larger workbook can be shared or moved only while it is as it was uploaded. A copy or a changed file is refused.
 - Opening a very large file pauses the other people on that server for a moment. When several large files are in use, a change can take some time to be saved, 25 seconds in our trial. The page keeps what was typed and tries again.
 - A program that still uses an older version of our packages can say "not saved" in that case, although the change was saved. Look before you type it again.
 
-[Memory and large files](https://github.com/levanify/agent-office-sdk/blob/v0.1.0-beta.5/docs/guide/run-it.md#memory-and-large-files) has the table.
+[Memory and large files](https://github.com/levanify/agent-office-sdk/blob/v0.1.0-beta.6/docs/guide/run-it.md#memory-and-large-files) has the table.
 
 ### Install
 
-The packages, the archives and the images say `0.1.4`, and so does the server when you ask for its version. Only the tag and the name of the release say beta. The next release gets a higher number, so a file with this name never comes with other contents.
+The packages, the archives and the images say `0.1.5`, and so does the server when you ask for its version. Only the tag and the name of the release say beta. The next release gets a higher number, so a file with this name never comes with other contents.
 
-Download `office-0.1.4-arm64.tar.gz` and `SHA256SUMS`, compare the checksum, and follow [Start it](https://github.com/levanify/agent-office-sdk/blob/v0.1.0-beta.5/docs/guide/run-it.md#start-it). The packages are not on npm. [Put it in your app](https://github.com/levanify/agent-office-sdk/blob/v0.1.0-beta.5/docs/guide/put-it-in-your-app.md) shows how to install the archives.
+Download `office-0.1.5-arm64.tar.gz` and `SHA256SUMS`, compare the checksum, and follow [Start it](https://github.com/levanify/agent-office-sdk/blob/v0.1.0-beta.6/docs/guide/run-it.md#start-it). The packages are not on npm. [Put it in your app](https://github.com/levanify/agent-office-sdk/blob/v0.1.0-beta.6/docs/guide/put-it-in-your-app.md) shows how to install the archives.
 
 GitHub built the files from the tag, and the run "Release a beta" shows how. The tag and the files are not signed. `SHA256SUMS` shows whether a file arrived whole. Put the packages in a folder `archives`, as the guide says, and run `shasum -a 256 --ignore-missing -c SHA256SUMS` beside it.
 
 ### Update and go back
 
-You cannot update an earlier beta in place, as said above. Unpack this version into a new folder, and give it empty volumes: set another `COMPOSE_PROJECT_NAME` in its `.env`. The old version keeps its own data, and you can start it again at any time, one at a time on the same port.
+From the fifth beta, make a backup, unpack this version into a new folder, and follow [Update](https://github.com/levanify/agent-office-sdk/blob/v0.1.0-beta.6/docs/guide/run-it.md#update). An earlier beta cannot be updated in place. Give this version empty volumes: set another `COMPOSE_PROJECT_NAME` in its `.env`. The old version keeps its own data, and you can start it again at any time, one at a time on the same port.
 
 ### Report a fault
 
-Open an issue with the version, what you did, what you expected and what happened. Use a small file that you made up, never a customer's file, a password or a whole log. Report a security problem [privately](https://github.com/levanify/agent-office-sdk/blob/v0.1.0-beta.5/SECURITY.md).
+Open an issue with the version, what you did, what you expected and what happened. Use a small file that you made up, never a customer's file, a password or a whole log. Report a security problem [privately](https://github.com/levanify/agent-office-sdk/blob/v0.1.0-beta.6/SECURITY.md).

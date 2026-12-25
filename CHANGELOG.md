@@ -1,13 +1,14 @@
 # Changelog
 
-## Unreleased
+## 0.1.0-beta.6 (25 December 2026)
+
+The sixth beta, for large financial models. Its files say `0.1.5`. The [release notes](docs/release-notes.md) have the limits.
 
 ### Added
 
 - Agents get short guidance for financial models: inputs, signs, open choices, checks and a trial change.
 - Eight more Excel functions: `GROUPBY`, `PIVOTBY`, `PERCENTOF`, `TRIMRANGE`, `REGEXTEST`, `REGEXEXTRACT`, `REGEXREPLACE` and `ISOMITTED`. Ranges such as `A1:.A100` leave out the empty cells at their ends.
 - Use the name of a function where Excel takes a `LAMBDA`, such as `BYROW(A1:C9, SUM)`. A `LAMBDA` can have optional inputs in brackets.
-
 - Draw every shape that Excel has, with your own fill, fade, outline, arrows, text style, turn and mirror. Connect any two sides of two shapes with a straight, elbow or curved line. Before, there were four shapes in one colour and straight lines from right to left.
 - Data bars in one flat colour, with another colour below zero, an outline, and the line for zero in the middle. A rule can cover several ranges, and can draw lines on single sides of a cell.
 - Pivot tables with several row fields, several values with their own aggregate and name, no column field, subtotals, a compact layout, months of the year, and a count of numbers only. A heading that comes twice in the source gets a number, as in Excel.
@@ -26,6 +27,8 @@
 
 ### Fixed
 
+- A formula that reads a spilled list no longer shows 0 without a mark when the time for calculating runs out. It says that it is not up to date.
+- Undoing "Turn into values" for another workbook no longer marks the numbers that come back as out of date.
 - A pivot table shows the usual look of Excel for its headings and its total. Before, it looked like plain cells until Excel opened the file.
 - New data for a treemap or sunburst on a sheet is no longer refused after a row was inserted into its cells.
 - An edit that leaves a circular formula without a result, or one that does not settle, says so in its reply. Before, it only said that it was done.

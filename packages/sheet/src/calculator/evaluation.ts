@@ -44,6 +44,7 @@ export class Evaluation {
   readonly savedAnswer = this.#cache.savedAnswer
   readonly #onlyExcelCells = new Set<CellNode>()
   readonly #cut = new Set<CellNode>()
+  readonly #listless = new Set<CellNode>()
   readonly #newCells = new NewCells()
   #given: ReadonlyMap<CellNode, Scalar> = new Map()
   #starts: ReadonlyMap<CellNode, Scalar> = new Map()
@@ -88,8 +89,10 @@ export class Evaluation {
   }
   readonly blockOf = (node: CellNode): Block | undefined => this.#blocks.get(node)
   readonly crampedOf = (node: CellNode): Block | undefined => this.#cramped.get(node)
+  readonly lacksList = (node: CellNode): boolean => this.#listless.has(node)
   readonly drop = (node: CellNode): void => {
     this.#blocks.delete(node)
+    this.#listless.delete(node)
     this.#cramped.delete(node)
     this.#onlyExcelCells.delete(node)
     this.#circles.loops.delete(node)
@@ -159,6 +162,7 @@ export class Evaluation {
   }
   readonly forget = (): void => {
     this.#blocks.clear()
+    this.#listless.clear()
     this.#cramped.clear()
     this.#onlyExcelCells.clear()
     this.#given = new Map()
@@ -222,6 +226,7 @@ export class Evaluation {
     if (node.kind === 'spilling') this.#cramped.delete(node)
     if (node.watching !== undefined) node.unwatch()
     this.#desk?.startCell()
+    this.#listless.delete(node)
     const before = this.#left,
       may = Math.max(smallWork, this.#together)
     this.#left = may
@@ -253,7 +258,7 @@ export class Evaluation {
         down = node.at.row - owner.at.row,
         right = node.at.column - owner.at.column,
         shown = (value: Scalar): Scalar => desk.precise(node, value ?? 0)
-      if (block === undefined && this.#cut.has(owner)) throw this.#tooMuch
+      if (block === undefined && this.#listless.has(owner)) throw this.#tooMuch
       if (block === undefined) {
         if (owner.step === steps.working) return this.#before(node).value
         return owner.kind === 'block' ? first : null
@@ -307,6 +312,7 @@ export class Evaluation {
   #leaveOff(node: CellNode): void {
     const was = this.#before(node)
     this.#cut.add(node)
+    this.#listless.add(node)
     if (this.#mood !== 'opening') {
       this.#cannotTell(node)
       return
@@ -317,6 +323,7 @@ export class Evaluation {
   #cannotTell(node: CellNode): void {
     const was = this.#before(node)
     this.#blocks.delete(node)
+    this.#listless.add(node)
     node.relies = true
     if (was.state === 'none') put(node, 'missing', null)
     else if (this.#mood === 'opening')

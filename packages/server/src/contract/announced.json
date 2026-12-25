@@ -1977,5 +1977,36 @@
   "refusal wrong_password": "2026-12-24",
   "version 2026-12-19": "2026-12-19"
  },
- "able": {}
+ "able": {
+  "action fetch gives addIns": "2026-12-25",
+  "action fetch gives checks": "2026-12-25",
+  "action fetch gives macros": "2026-12-25",
+  "edit deck setAxis takes byDate": "2026-12-25",
+  "edit deck setAxis takes line": "2026-12-25",
+  "edit deck setAxis takes lineWidth": "2026-12-25",
+  "edit deck setSeries takes fade": "2026-12-25",
+  "edit document setAxis takes byDate": "2026-12-25",
+  "edit document setAxis takes line": "2026-12-25",
+  "edit document setAxis takes lineWidth": "2026-12-25",
+  "edit document setSeries takes fade": "2026-12-25",
+  "edit spreadsheet addShape takes down": "2026-12-25",
+  "edit spreadsheet addShape takes fromSide": "2026-12-25",
+  "edit spreadsheet addShape takes look": "2026-12-25",
+  "edit spreadsheet addShape takes right": "2026-12-25",
+  "edit spreadsheet addShape takes route": "2026-12-25",
+  "edit spreadsheet addShape takes toSide": "2026-12-25",
+  "edit spreadsheet confirmResults takes values": "2026-12-25",
+  "edit spreadsheet placeOnSheet takes look": "2026-12-25",
+  "edit spreadsheet setAxis takes byDate": "2026-12-25",
+  "edit spreadsheet setAxis takes line": "2026-12-25",
+  "edit spreadsheet setAxis takes lineWidth": "2026-12-25",
+  "edit spreadsheet setConditionalFormats takes also": "2026-12-25",
+  "edit spreadsheet setPivot takes layout": "2026-12-25",
+  "edit spreadsheet setSeries takes fade": "2026-12-25",
+  "edit spreadsheet setSparkline takes backwards": "2026-12-25",
+  "edit spreadsheet setSparkline takes least": "2026-12-25",
+  "edit spreadsheet setSparkline takes marks": "2026-12-25",
+  "edit spreadsheet setSparkline takes most": "2026-12-25",
+  "edit spreadsheet setSparkline takes width": "2026-12-25"
+ }
 }

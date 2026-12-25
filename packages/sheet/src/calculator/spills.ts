@@ -97,6 +97,7 @@ export class Spills {
   settle(owner: CellNode): readonly CellNode[] {
     if (owner.kind !== 'spilling') return []
     const block = this.#evaluation.blockOf(owner)
+    if (block === undefined && this.#evaluation.lacksList(owner)) return []
     if (!this.noteCramped(owner) && block === undefined) this.#wanted.delete(owner)
     if (this.fits(owner)) return []
     if (block !== undefined && !isFree(this.#cells, owner, roomFor(owner, block))) return [owner]

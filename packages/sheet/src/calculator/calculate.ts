@@ -81,7 +81,7 @@ export class Calculator {
   readonly loops = (): readonly PlacedCell[] => [...this.#evaluation.loops].map(placeOf)
   readonly onlyExcel = (): readonly PlacedCell[] => [...this.#evaluation.onlyExcelCells].map(placeOf)
   readonly vendorsUnder = ({ sheet, row, column }: PlacedCell): readonly string[] => {
-    const node = this.workings.cells.keyed(sheet, row, column, false)
+    const node = this.#workings.cells.keyed(sheet, row, column, false)
     return node === undefined ? [] : this.#resting.under(node, this.#workings, this.#evaluation)
   }
   readonly fallBehind = (
