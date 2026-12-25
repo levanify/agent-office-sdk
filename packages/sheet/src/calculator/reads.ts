@@ -9,7 +9,16 @@ import type { Evaluation } from './evaluation.ts'
 import type { Standing } from './standing.ts'
 import { tableEdges } from './table-plan.ts'
 
-const token = (value: Scalar): string => value === null ? '_' : typeof value === 'object' ? `e${value.error}` : typeof value === 'string' ? `s${value.length}:${value}` : typeof value === 'number' ? `n${value}` : `b${value}`
+const token = (value: Scalar): string =>
+  value === null
+    ? '_'
+    : typeof value === 'object'
+      ? `e${value.error}`
+      : typeof value === 'string'
+        ? `s${value.length}:${value}`
+        : typeof value === 'number'
+          ? `n${value}`
+          : `b${value}`
 
 export class Reads {
   readonly #cells: Cells
@@ -18,13 +27,24 @@ export class Reads {
   readonly #standing: Standing
   #tables = new Map<CellNode, string>()
   #changed: ReadonlySet<CellNode> = new Set()
-  constructor(cells: Cells, desk: Desktop, evaluation: Evaluation, standing: Standing) { this.#cells = cells; this.#desk = desk; this.#evaluation = evaluation; this.#standing = standing }
-  readonly begin = (changed: ReadonlySet<CellNode>): void => { this.#tables = new Map(); this.#changed = changed }
-  readonly readTablesAgain = (): void => { this.#tables = new Map() }
+  constructor(cells: Cells, desk: Desktop, evaluation: Evaluation, standing: Standing) {
+    this.#cells = cells
+    this.#desk = desk
+    this.#evaluation = evaluation
+    this.#standing = standing
+  }
+  readonly begin = (changed: ReadonlySet<CellNode>): void => {
+    this.#tables = new Map()
+    this.#changed = changed
+  }
+  readonly readTablesAgain = (): void => {
+    this.#tables = new Map()
+  }
 
   readonly fingerprint = (node: CellNode): string => {
     if (node.kind !== 'data table') return this.#printOf(node)
-    const owner = node.owner ?? node, known = this.#tables.get(owner) ?? this.#behindTable(owner)
+    const owner = node.owner ?? node,
+      known = this.#tables.get(owner) ?? this.#behindTable(owner)
     this.#tables.set(owner, known)
     return known
   }
@@ -32,11 +52,25 @@ export class Reads {
     const { program } = node
     if (program === undefined) return ''
     const named = this.#ranges(node, (problem) => problem)
-    let a = hashed(program.text), b = hashed(program.text, 5_381), size = 0
-    const add = (text: string): void => { a = hashed(text, a); b = hashed(text, b ^ 0x5bd1e995); size++ }
-    add(this.#stamps(node, named.filter((n) => typeof n !== 'string')))
+    let a = hashed(program.text),
+      b = hashed(program.text, 5_381),
+      size = 0
+    const add = (text: string): void => {
+      a = hashed(text, a)
+      b = hashed(text, b ^ 0x5bd1e995)
+      size++
+    }
+    add(
+      this.#stamps(
+        node,
+        named.filter((n) => typeof n !== 'string'),
+      ),
+    )
     for (const found of named) {
-      if (typeof found === 'string') { add(found); continue }
+      if (typeof found === 'string') {
+        add(found)
+        continue
+      }
       add(`${found.rows}x${found.columns}`)
       this.#cells.each(found, (n) => {
         this.#evaluation.finish(n)
@@ -53,43 +87,82 @@ export class Reads {
     for (const look of program.pattern?.lookups ?? []) {
       const value = this.#evaluation.attempt(() => look({ references: program.references, words: undefined }))
       if (value === undefined) found.push(say('nobody knows'))
-      else if (value instanceof Block) found.push(say(`${value.rows}x${value.columns} ${value.filled.rows}x${value.filled.columns} ${[...value.filled.values, value.filled.rest].map(token).join(' ')}`))
+      else if (value instanceof Block)
+        found.push(
+          say(
+            `${value.rows}x${value.columns} ${value.filled.rows}x${value.filled.columns} ${[...value.filled.values, value.filled.rest].map(token).join(' ')}`,
+          ),
+        )
       else if (value instanceof Lambda) found.push(say(this.#standing.reachOf(node)?.text ?? ''))
-      else { const ranges = rangesIn([value]); if (ranges.length > 0) addAll(found, ranges); else if (typeof value !== 'object' || value === null || 'error' in value) found.push(say(token(value))) }
+      else {
+        const ranges = rangesIn([value])
+        if (ranges.length > 0) addAll(found, ranges)
+        else if (typeof value !== 'object' || value === null || 'error' in value) found.push(say(token(value)))
+      }
     }
     if (program.pattern?.words === true) found.push(say(`round ${this.#evaluation.round}`))
     return found
   }
   #behindTable(owner: CellNode): string {
-    const seen = new Set<CellNode>([owner]), waiting: Range[] = [...this.inputs(owner)]
-    let a = hashed(owner.program?.text ?? ''), b = hashed(this.#standing.mayReadMore(owner) ? `round ${this.#evaluation.round}` : 'table')
-    const add = (text: string): void => { a = a + hashed(text) >>> 0; b = (b ^ hashed(text, 97)) >>> 0 }
-    for (let range = waiting.pop(); range !== undefined; range = waiting.pop()) this.#cells.each(range, (n) => {
-      if (seen.has(n) || n.kind === 'data table' && (n.owner ?? n) === owner) return
-      seen.add(n)
-      this.#evaluation.finish(n)
-      add(`${n.name}${this.#contentOf(n)}`)
-      addAll(waiting, this.inputs(n))
-    })
+    const seen = new Set<CellNode>([owner]),
+      waiting: Range[] = [...this.inputs(owner)]
+    let a = hashed(owner.program?.text ?? ''),
+      b = hashed(this.#standing.mayReadMore(owner) ? `round ${this.#evaluation.round}` : 'table')
+    const add = (text: string): void => {
+      a = (a + hashed(text)) >>> 0
+      b = (b ^ hashed(text, 97)) >>> 0
+    }
+    const walked = new Set<string>()
+    for (let range = waiting.pop(); range !== undefined; range = waiting.pop()) {
+      const span = `${range.sheet}:${range.fromRow}:${range.fromColumn}:${range.toRow}:${range.toColumn}`
+      if (!range.single && walked.has(span)) continue
+      if (!range.single) walked.add(span)
+      this.#cells.each(range, (n) => {
+        if (seen.has(n) || (n.kind === 'data table' && (n.owner ?? n) === owner)) return
+        seen.add(n)
+        this.#evaluation.finish(n)
+        add(`${n.name}${this.#contentOf(n)}`)
+        addAll(waiting, this.inputs(n))
+      })
+    }
     return `${seen.size}:${a}:${b}`
   }
-  #stamps(node: CellNode, ranges: readonly Range[]): string { return this.#desk.stampsOf(node, [...this.#standing.declared(node), ...(node.kind === 'spilling' ? ['merges' as const] : [])], ranges) }
+  #stamps(node: CellNode, ranges: readonly Range[]): string {
+    return this.#desk.stampsOf(
+      node,
+      [...this.#standing.declared(node), ...(node.kind === 'spilling' ? ['merges' as const] : [])],
+      ranges,
+    )
+  }
   #contentOf(node: CellNode): string {
     const { kind, state, value, program } = node
     if (kind === 'typed') return token(value)
-    const reach = this.#standing.reachOf(node), said = `${program?.text ?? ''}${reach?.text ?? ''}${reach?.wanders === true ? this.#desk.names.everything : ''}${this.#stamps(node, this.inputs(node))}`
-    return state === 'calculated' && !this.#evaluation.loops.has(node) && !this.#desk.asking('draws').has(node) ? said : `${said}${state}${token(value)}`
+    const reach = this.#standing.reachOf(node),
+      said = `${program?.text ?? ''}${reach?.text ?? ''}${reach?.wanders === true ? this.#desk.names.everything : ''}${this.#stamps(node, this.inputs(node))}`
+    return state === 'calculated' && !this.#evaluation.loops.has(node) && !this.#desk.asking('draws').has(node)
+      ? said
+      : `${said}${state}${token(value)}`
   }
   inputs(node: CellNode): readonly Range[] {
     if (node.kind === 'shown' || node.kind === 'data table') {
       const { owner } = node
-      if (owner !== undefined) return [new Range(owner.at.sheet, owner.at.row, owner.at.column, owner.at.row, owner.at.column)]
+      if (owner !== undefined)
+        return [new Range(owner.at.sheet, owner.at.row, owner.at.column, owner.at.row, owner.at.column)]
     }
-    return [...rangesIn(node.program?.references ?? []), ...(this.#standing.reachOf(node)?.ranges ?? []), ...this.#standing.triedBy(node), ...[...(node.watching ?? [])].map((w) => w.range), ...(node.kind === 'data table' ? tableEdges(this.#cells, node) : [])]
+    return [
+      ...rangesIn(node.program?.references ?? []),
+      ...(this.#standing.reachOf(node)?.ranges ?? []),
+      ...this.#standing.triedBy(node),
+      ...[...(node.watching ?? [])].map((w) => w.range),
+      ...(node.kind === 'data table' ? tableEdges(this.#cells, node) : []),
+    ]
   }
   readonly inputsMoved = (node: CellNode): boolean => {
     let moved = false
-    for (const range of this.inputs(node)) this.#cells.each(range, (n) => { if (this.#changed.has(n) || this.#evaluation.movedHere(n)) moved = true })
+    for (const range of this.inputs(node))
+      this.#cells.each(range, (n) => {
+        if (this.#changed.has(n) || this.#evaluation.movedHere(n)) moved = true
+      })
     return moved
   }
 }
