@@ -56,6 +56,7 @@
 - A long task on one workbook no longer gets slower with every edit. After 20,000 changed places, an edit takes about a third of the time.
 - A condition such as `">"&A1` in COUNTIFS, SUMIFS and the like no longer counts A1 as greater than itself. Ranks made this way were sometimes one too high.
 - A workbook whose saved results differ from ours only in the last digits, or only in how thousands are grouped, no longer has other cells marked as possibly old.
+- A circular model now goes round until every entry of a spilled list has settled, and takes in cells that join the circle after an IF changes. Before, such a model could stop early with wrong numbers.
 - Downloading a new copy of a workbook with many formulas is faster and needs less memory.
 
 ## 0.1.0-beta.4 (25 December 2026)

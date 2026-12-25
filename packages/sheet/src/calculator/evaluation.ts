@@ -1,4 +1,4 @@
-import { Closed, iterate, leaveLoop } from './iteration.ts'
+import { Circles } from './circles.ts'
 import { SavedAnswers, old, put, type Before } from './saved-answers.ts'
 import type { Scalar } from '../model/cell.ts'
 import type { Calculation } from '../model/workbook.ts'
@@ -43,7 +43,6 @@ export class Evaluation {
   readonly offer = this.#cache.offer
   readonly savedAnswer = this.#cache.savedAnswer
   readonly #onlyExcelCells = new Set<CellNode>()
-  readonly #loops = new Set<CellNode>()
   readonly #cut = new Set<CellNode>()
   readonly #newCells = new NewCells()
   #given: ReadonlyMap<CellNode, Scalar> = new Map()
@@ -51,8 +50,20 @@ export class Evaluation {
   #desk: Desktop | undefined
   #settings: Calculation
   #path: CellNode[] = []
-  readonly #closed = new Closed()
   #was = new Map<CellNode, Before>()
+  readonly #circles = new Circles({
+    present: () => ({
+      before: this.#was,
+      settings: this.#settings,
+      quiet: this.#quietLoops,
+      opening: this.#mood === 'opening',
+    }),
+    cache: this.#cache,
+    listOf: (node) => this.#blocks.get(node),
+    again: (node) => {
+      this.#again(node)
+    },
+  })
   #current: CellNode | undefined
   #counter = 0
   #left = 0
@@ -70,7 +81,7 @@ export class Evaluation {
     return this.#current
   }
   get loops(): ReadonlySet<CellNode> {
-    return this.#loops
+    return this.#circles.loops
   }
   get onlyExcelCells(): ReadonlySet<CellNode> {
     return this.#onlyExcelCells
@@ -81,7 +92,7 @@ export class Evaluation {
     this.#blocks.delete(node)
     this.#cramped.delete(node)
     this.#onlyExcelCells.delete(node)
-    this.#loops.delete(node)
+    this.#circles.loops.delete(node)
     node.iteration = undefined
     node.unwatch()
   }
@@ -150,10 +161,9 @@ export class Evaluation {
     this.#blocks.clear()
     this.#cramped.clear()
     this.#onlyExcelCells.clear()
-    this.#loops.clear()
     this.#given = new Map()
     this.#path = []
-    this.#closed.clear()
+    this.#circles.clear()
   }
   get before(): ReadonlyMap<CellNode, Before> {
     return this.#was
@@ -201,13 +211,13 @@ export class Evaluation {
     this.#depth -= weight
     this.#current = user
     this.#path.pop()
-    this.#finish(node)
+    this.#circles.finish(node)
     this.#current = user
   }
   #work(node: CellNode): void {
     this.#current = node
     node.relies = false
-    this.#loops.delete(node)
+    this.#circles.loops.delete(node)
     node.iteration = undefined
     if (node.kind === 'spilling') this.#cramped.delete(node)
     if (node.watching !== undefined) node.unwatch()
@@ -339,21 +349,6 @@ export class Evaluation {
       was !== undefined && node.step === steps.done && (was.state !== node.state || !sameScalar(was.value, node.value))
     )
   }
-  #finish(node: CellNode): void {
-    const members = this.#closed.circleOf(node)
-    if (members !== undefined) this.#goRound(members)
-  }
-  #goRound(members: readonly CellNode[]): void {
-    for (const m of members) this.#loops.add(m)
-    if (!this.#settings.loops) {
-      leaveLoop(members, this.#was, this.#cache, this.#mood === 'opening')
-      return
-    }
-    iterate(members, this.#was, this.#settings, this.#quietLoops, (m) => {
-      this.#again(m)
-      this.#loops.add(m)
-    })
-  }
   #again(node: CellNode): void {
     const floor = this.#path.length,
       depth = this.#depth
@@ -379,7 +374,7 @@ export class Evaluation {
         throw problem
       }
       this.#path.pop()
-      this.#finish(top)
+      this.#circles.finish(top)
     }
   }
   readonly remember = (nodes: Iterable<CellNode>): void => {
