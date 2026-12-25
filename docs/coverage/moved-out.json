@@ -599,7 +599,7 @@
     {
       "path": "packages/checks/factory/expanded/catalog-digests.data.ts",
       "before": "bb816e45303f90796874dadfdfd1f90a71cef0b5ee81472b41d5c95c314dbb62",
-      "now": "b70ec2544762445e49817d242d57c2c91f420b5cd05020893e0aa6aec01cd0c2"
+      "now": "b3621169d09258da30a5435946ddd4e051a53d2dbc20a127ddf9696bbfe18aa2"
     },
     {
       "path": "packages/checks/factory/expanded/catalog.ts",
@@ -2529,7 +2529,7 @@
     {
       "path": "packages/checks/src/engines/inline-trends.test.ts",
       "before": "26a1ea2a393e1e6e9e90467a5bd46995028e80c52fbc086596c00314d0baa043",
-      "now": "2d4df1398c55ac85e1b62e273304dd752ac8c94709bbe46bb4bfac9f73bab1df"
+      "now": "26a1ea2a393e1e6e9e90467a5bd46995028e80c52fbc086596c00314d0baa043"
     },
     {
       "path": "packages/draw/src/charts/series-analysis.ts",

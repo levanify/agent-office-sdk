@@ -1,0 +1,11 @@
+{
+  "id": "CMD-SPREADSHEET-COPY-SHEET",
+  "kind": "red",
+  "build": "0399b1c8f02157615cfd1b4c6308c2d3f861a8c2",
+  "run": "Bun 1.5.0 on the main branch before the repairs for large models",
+  "fixture": "packages/sheet/src/changing/large-model-repairs.test.ts",
+  "expected": "Expected: \"done\"\nReceived: \"unsupported\"",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: \"done\"\nReceived: \"unsupported\"",
+  "file": "packages/sheet/src/changing/large-model-repairs.test.ts",
+  "title": "S01 copies a sheet of a workbook that has buttons on another one [cap:CMD-SPREADSHEET-COPY-SHEET]"
+}

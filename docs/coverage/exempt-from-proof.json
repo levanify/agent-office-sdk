@@ -16,7 +16,8 @@
     "layout-only": "Only its layout and the place of one type import changed. Its cases and what they expect are the same.",
     "boards-left": "The run that failed first was a test of boards or tables, which moved to projects of their own. What stays only lost the branch for them.",
     "boards-used-it": "Its feature moved out with boards and tables. Other parts still use it and the main suites guard it.",
-    "accounts-left": "Changed when people, sign-in and sharing moved to Agent Access, without a feature beside it. The main suites guard it."
+    "accounts-left": "Changed when people, sign-in and sharing moved to Agent Access, without a feature beside it. The main suites guard it.",
+    "large-models": "Built or changed for large financial models, for macros in files or for formulas of data providers, without a feature beside it. No failing run was recorded. Its own tests and the main suites guard it."
   },
   "firstFailure": [
     {
@@ -136,14 +137,189 @@
       "reason": "product"
     },
     {
+      "path": "app/src/server/example-people.ts",
+      "digest": "98a88ba6a85b1672da15c1a1aecd0f07167dd691a1e726982cf09ac84b366c02",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "app/src/server/move.ts",
+      "digest": "b84a6837acd2ec434217904893532dfced50d964eafaed9b4b831f6d84e09ffb",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "app/src/server/people.test.ts",
+      "digest": "b440961df746b26e92a2be7a6ee79f40339b51976b2b27aba68d2d4d56f91656",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "app/src/server/people.ts",
+      "digest": "f74d16ef2bc15367005d5c68553fb0a30a275a28c5a3d1cc794d5912fea03642",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "app/src/server/restore.ts",
+      "digest": "24a294c1bec7592ad1c53697bc40ee5eca20d73f8100fae44517783bbf89df9e",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "app/src/server/serve.ts",
+      "digest": "e92696efab6b20b6ff60a744a3be649b1a95ef17d771e5c6084e1f932c1e704f",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "app/src/server/settings.test.ts",
+      "digest": "956c2734b481b31b6d555d6e62b3136167fad10fe6634d241ca13f2707aed7f5",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "app/src/server/trial.ts",
+      "digest": "c808c22ea1a5e3d82b55c3d2e9316937ba044a82f3ba7057f6dcce4d172462e7",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/access/another-website.test.ts",
+      "digest": "7b6fd2169e1e2b1992ca6168ecc966622c4e86da8ab542b944743ac007d3b749",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/access/answers-after-access.test.ts",
+      "digest": "e151e07983e3398d9c7106d18535faf030415cd983ab6bfa301a0564845cea0e",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/access/closed-organisations.test.ts",
+      "digest": "98fc07287a10a82bd7bfea6dc1b91291d68a8b7c1423ba9b1b9b383357554ce2",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/access/cropped-pictures.test.ts",
+      "digest": "f727223be3ad36760a10bd79dd2c91dc2df7f3c67cf700da7570b495f4e4b6e1",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/access/deep-files.test.ts",
+      "digest": "96fe7e360b19282d100da02ff975bf719194822346ae638ccef9509ba52c81b3",
+      "reason": "accounts-left"
+    },
+    {
       "path": "packages/checks/src/access/door-cases.ts",
       "digest": "eec56c9df691e2b3910c428c117779245d1d51d5018fd1b9c57cda688c45b527",
       "reason": "helper"
     },
     {
+      "path": "packages/checks/src/access/every-byte.test.ts",
+      "digest": "799af49a96fdee0aa85b24d5191c27a0067efb686f9da9b7a6465e5cb3c74376",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/access/hidden-files.ts",
+      "digest": "93067d41fcfc072213abf118d6d425307f286d323f467a500d2d51f57bc45628",
+      "reason": "helper"
+    },
+    {
+      "path": "packages/checks/src/access/hostile-pictures.test.ts",
+      "digest": "9c242e48e752aaebf3dd3f4fedb0ace499f26e338bf88d8e71c7cfbadce6cf44",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/access/hostile-texts.test.ts",
+      "digest": "8da922f516d27433cade000dd6820aeb7ef051ee27e9de701a248e4e3af4eefa",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/access/limits.test.ts",
+      "digest": "7ae40ce290ea5a0ce56f3caca799b13b6f66b8f779427772f5d04bcf58047473",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/access/live-access.test.ts",
+      "digest": "cdb11c2d287d45068248cc878bec197fcf578105badb0e6eb8d5b8f7f3bb4fac",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/access/marked-files.ts",
+      "digest": "a69d018b689a1ca46807150adbf76c804f7aaca1594527a46397655f856b3832",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/access/office-with-real-files.ts",
+      "digest": "1b085cee450a309266c067940857989742ae4153cb2cd5ad2622b5493f4600ca",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/access/one-id-one-file.test.ts",
+      "digest": "c5020453217b301d0cfe1b2d2817b365e1075acc51e9bebe4e8c6881add3252f",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/access/orders-in-files.test.ts",
+      "digest": "2f8e848fac9e0369b29e2284691a47baac58430e8ac7dec2ad4d747629190cc9",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/access/people-at-the-door.ts",
+      "digest": "d18d3e0fcab6074ac4060eb0375d0613d346d16676cea7ee4004b5f98d51333d",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/access/rows-of-others.test.ts",
+      "digest": "3bac8efa4035785b7bd67c3923dc175d67d2b2cd061ff5ebd36e415257705bc2",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/access/stored-list.ts",
+      "digest": "fbc107d7acac6df3c0daa9518aeaf773c8ebef7fac14250a542a7cd15b3be122",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/access/stored-things.test.ts",
+      "digest": "1a3b3a5ca63fc7a9ede329e1ee9562861fc25bbd902cf06d9bc807858b8c333f",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/access/two-at-work.test.ts",
+      "digest": "63a5c617a7c05e7b5b8ba062676a2d448d54fe2e626e757f32911983a21e40d8",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/access/what-the-log-holds.test.ts",
+      "digest": "522d31a43ef7a7a1e95482015ff57e51ebd6c734be4acd3d4128ae3f9eb9c688",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/access/who-may-open-it.test.ts",
+      "digest": "099cbcfb01c3ce4463c6e763e71ee8b22796991f5030a1b5d9202764ce38b01f",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/files-that-change.test.ts",
+      "digest": "5477b3c0e91f1535dee37126c8b59188506c329fa9d14ba8b3102dc044b6295d",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/many-files.test.ts",
+      "digest": "2966d7d0814529877b36319d7c3e9e58aab02f996d66bbe493dae0083eda489d",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/people-and-keys.test.ts",
+      "digest": "8d68c35baa2714bcbee25d5a05089fc0d962f4d30f64cf3ebb7e10a0334d2939",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/three-kinds.test.ts",
+      "digest": "a8e82e056e60c01c3cd76dad9b766d6912c70c67009343e070c07a87d149fb6a",
+      "reason": "accounts-left"
+    },
+    {
       "path": "packages/checks/src/beside-chat/what-comes-back.test.ts",
       "digest": "c5797a5c92ca9615470d9cdcbce50b3affc70185276cfb7763e9730ede7bd9b0",
       "reason": "test"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/with-host-app.ts",
+      "digest": "246119de149758508063bbf6bd0e60ef9d5d8fdb3ab4e26c37f7965ea63ad24b",
+      "reason": "accounts-left"
     },
     {
       "path": "packages/checks/src/charts/chart-chains.ts",
@@ -186,9 +362,34 @@
       "reason": "chart-helper"
     },
     {
+      "path": "packages/checks/src/contracts/announced.test.ts",
+      "digest": "3b97844472cd4610d9fb41108e6dce7374f65cb19735ce4b5d45146c2696b950",
+      "reason": "accounts-left"
+    },
+    {
       "path": "packages/checks/src/contracts/edit-counts.data.ts",
       "digest": "d6bace3ab6aeac410310a9e9a09cdd4a5d82cc49c421964f66e6856433dd7096",
       "reason": "helper"
+    },
+    {
+      "path": "packages/checks/src/contracts/old-chat-apps.test.ts",
+      "digest": "b383a0998952d4804d9632ed8e6addbd63a2c29a9055d245bb489d6a3661ea94",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/contracts/old-versions.test.ts",
+      "digest": "b8f8628bf80729880b67db6d904fc3f43344370fd1b9d0688c26b58a10bd95b9",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/contracts/what-fits.ts",
+      "digest": "bbf8a89d76076d592bc8be178064c130a7268ad382d90ba51789baf16a4ec5a1",
+      "reason": "helper"
+    },
+    {
+      "path": "packages/checks/src/contracts/words-in-a-pattern.test.ts",
+      "digest": "d9ea06a40e01ea0f0ba891b68a31f233e931ee4d9104ea3a7dbc1242ad7c1fef",
+      "reason": "test"
     },
     {
       "path": "packages/checks/src/decks/edit-cases.ts",
@@ -356,9 +557,69 @@
       "reason": "helper"
     },
     {
+      "path": "packages/checks/src/search/finance-search.test.ts",
+      "digest": "130fe36118439b24199ee3bdc0bd3b481456f0642c9c970a3992abeae2cd1a32",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/a-database-of-another-version.test.ts",
+      "digest": "53e9c6b8cf5de1a3d46b707d0995333f9b334cbfd5d2abb2d9a1cddfe93fa25b",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/actions-over-http.test.ts",
+      "digest": "f9c797d412cfbaded64fe1078cdbdd9da13f388797f9c812a8f3f340a45dd6e2",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/administrators.test.ts",
+      "digest": "29acb1f5cb0175f42f3b236055bf9b164bd4d29a3dfa19a1fd8aced5f1587b76",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/agent-access.test.ts",
+      "digest": "4126111a2182d5eed8cd4abceda19ac19af801b028a7af2351cbe8261984e89d",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/apart.test.ts",
+      "digest": "6ea770626ed041b201b0d505bf9220f797214507439def8037b706b71a0e4068",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/backup.test.ts",
+      "digest": "22073a883361a9f14b46a7e7fe6ea3bc5840c72d7f240023dbfd83e681efe5c3",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/bin-and-cleaning.test.ts",
+      "digest": "d664934647dc80ba4b1a7c53ba8f2eb34765fd3d833da8c1d7e08a92f0f84bd0",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/browser.ts",
+      "digest": "653919a9183a3eee6db99879c76beddd5c0917206cb771e2ff9ac7fee540d6c3",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/cited-sources.test.ts",
+      "digest": "7070f974d5e064d3bf232afa193b1d8c9a5f37e0d75e62fc24fd053c6269c8b9",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/cleaning.test.ts",
+      "digest": "cff3518c035660d11c79725e9c4fb164003df02f28b263676cfe26d38e705e25",
+      "reason": "accounts-left"
+    },
+    {
       "path": "packages/checks/src/server/deck-edits-among-people.test.ts",
       "digest": "b596e839fc5a462394d9d006c3530c9c2d4221da2fcab0662da080d1703a49e4",
       "reason": "test"
+    },
+    {
+      "path": "packages/checks/src/server/deleting-an-organisation.test.ts",
+      "digest": "eb51307a836626b2a76962f497f298c3708863af2e4c0c9d2edede6c486ee7a9",
+      "reason": "accounts-left"
     },
     {
       "path": "packages/checks/src/server/document-edits-among-people.test.ts",
@@ -366,9 +627,29 @@
       "reason": "test"
     },
     {
+      "path": "packages/checks/src/server/does-a-task.ts",
+      "digest": "f2e9533972db32a8c76def1dc8c08096e17dab66ed5e6c43409c0bff53d63b56",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/drafts.test.ts",
+      "digest": "61a51cbd64ba4c2bbf13380ec4921df9e6c4967ebef63d9cff481feb3a5e2c0a",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/end-of-a-plan.test.ts",
+      "digest": "172780948100a378189c92bd8d2120bf2c029c8f8c9a941e585c8026f3c1bc30",
+      "reason": "accounts-left"
+    },
+    {
       "path": "packages/checks/src/server/every-edit-among-people.ts",
       "digest": "5c514d068430f68eb82d8d688d7469fb08e03c733666cf82313b792a62fe291a",
       "reason": "helper"
+    },
+    {
+      "path": "packages/checks/src/server/faulty-door.ts",
+      "digest": "75bf8ec3ef8cff0a40d131b46a01db589d5f7b2df7ba7932cd57822069f1b5cb",
+      "reason": "accounts-left"
     },
     {
       "path": "packages/checks/src/server/files-for-examples.ts",
@@ -376,9 +657,114 @@
       "reason": "helper"
     },
     {
+      "path": "packages/checks/src/server/finance-readings.test.ts",
+      "digest": "8f6da7cac259ec159fea21ce8a01396eb3d9777f3315d8563438e27b93c30272",
+      "reason": "test"
+    },
+    {
+      "path": "packages/checks/src/server/folder-chains.ts",
+      "digest": "6f77c4bdca12dae9fcc4746a65808b21c0f745e98a3ca6e7863dd5fe5f09ea66",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/folders-keep-access.test.ts",
+      "digest": "9b4af260084ab72bb7485d387a391f28e863d6b86d9b0b30eee264fc0fb2a00f",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/handover.test.ts",
+      "digest": "e967bd2d6f9d719edcc22ba5f3c46722e6f0eadea28bf05bcfbe660b61d2955d",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/in-another-application.test.ts",
+      "digest": "363170d76e4ad94bee452980cd53e50b56ff061f4d7aa75aa83d4bb9b72cf477",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/licence.test.ts",
+      "digest": "54027eb1cc17d485ca6886fb463c87fb7d1d8d7b257879b15b796ea6975f8f3d",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/live.test.ts",
+      "digest": "f09145b3077dfc779d2e5328d174bd9928a1d5fad944251d1a8f0562ba5afb54",
+      "reason": "accounts-left"
+    },
+    {
       "path": "packages/checks/src/server/lost-links-in-protected-files.test.ts",
       "digest": "cb4d1d56f2f2eca21ce66a5e98b8182709077027e6e14d9c3115e2d688e3c41e",
       "reason": "test"
+    },
+    {
+      "path": "packages/checks/src/server/moving-an-organisation.test.ts",
+      "digest": "f5370bf15ae1760e5266822238d414257dafc659811d9d08ec40e8cbf21d14d9",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/moving-with-the-program.test.ts",
+      "digest": "e2dfee37aa57ae931868ff7833ebc017c7853ef682a217d63a3340aa46cb029d",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/numbers-that-moved.test.ts",
+      "digest": "ee52974cee710619aa89061c8a346a8c2796f33e4e7dc14aa459b009364100cc",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/old-numbers-wait.test.ts",
+      "digest": "6bca12d19fa1e7e6c7004e9a1bc5687a3934125e2c709cc6d8ec6c7d962bc821",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/one-connection.test.ts",
+      "digest": "b6c879fd5e1a390e46d9422bd7c9a84bb53ef6e13b6d33254a98b4b535ad53c7",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/one-server.ts",
+      "digest": "26d2f83dbf2d6260dc8b6312b69dc1e67ad0b98f11329de6db688150a3b583de",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/order-and-crashes.test.ts",
+      "digest": "f8abc177837e869565b3b24661ebea939cdd01a9e1786dc4343b5f5e9b5af425",
+      "reason": "test"
+    },
+    {
+      "path": "packages/checks/src/server/over-http.ts",
+      "digest": "79b83c3b736088e1275e395ab1f5d87635f9fee659019fa54073aad532e38d93",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/over-mcp.ts",
+      "digest": "e490900cebc3f065a7012cf6e7d546f00bf41d614beab343ff4be13a7fedd230",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/pages-of-a-list.test.ts",
+      "digest": "211c7a284b44b093b99dcddb4b4f212dee137fae206275eed656bb0997cef46a",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/plan-limits.test.ts",
+      "digest": "a3ee701a567d77f6ba7a15db59a1ebda7b6d424ea15a24d7bd31236220dd9597",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/repeated-calls.test.ts",
+      "digest": "dfc8cacc8afc5025fc49cd62545b37b88bd84bedc1b2ab62345f39aafc67a82d",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/several-servers.test.ts",
+      "digest": "9238ba5928d7c31f23014fa9b23430c8704ed51365d1398c85c7536063f919cb",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/sharing-and-approvals.test.ts",
+      "digest": "48727ca8b20cd459dc28cf89359751b5ee9cf4837fbb8d1661caeb873172c5ed",
+      "reason": "accounts-left"
     },
     {
       "path": "packages/checks/src/server/sheet-lifecycle.ts",
@@ -386,9 +772,24 @@
       "reason": "helper"
     },
     {
+      "path": "packages/checks/src/server/signed-files.test.ts",
+      "digest": "de4f834fdb7a8d53e82efc0cd7caaac78b1fb447930429ce9cbe17cfeef57908",
+      "reason": "accounts-left"
+    },
+    {
       "path": "packages/checks/src/server/spreadsheet-edits-among-people.test.ts",
       "digest": "f5011990f7177148846bc9f0df9143da8e8986e4557475432b5053bd71348193",
       "reason": "test"
+    },
+    {
+      "path": "packages/checks/src/server/taken-away.test.ts",
+      "digest": "5ad4d44a5bc38df75565642995e457cd53b00189e5349a5ee1acd0a6ae487ecb",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/tasks-between-files.ts",
+      "digest": "a1b4dbab800c23725ef51434a31b0aaa17e40e76bbd558d5491e06e28b9227e7",
+      "reason": "accounts-left"
     },
     {
       "path": "packages/checks/src/server/test-office.ts",
@@ -396,9 +797,19 @@
       "reason": "helper"
     },
     {
+      "path": "packages/checks/src/server/tickets-over-servers.test.ts",
+      "digest": "bebcc6038a4466a6646c11cb77dcbaff9dc2acd8c9a7417b9e0a91bc0c60c159",
+      "reason": "accounts-left"
+    },
+    {
       "path": "packages/checks/src/server/trying-among-people.ts",
       "digest": "2e5de9aac1f661bc60847880885ebe4e26cc020b61fc923c7faa42b7dfb7628d",
       "reason": "helper"
+    },
+    {
+      "path": "packages/checks/src/server/two-servers.test.ts",
+      "digest": "992702175371edf55dea53ba2bbccff47669598aacd83365a9e280c40ecb3ea4",
+      "reason": "accounts-left"
     },
     {
       "path": "packages/checks/src/server/typist.ts",
@@ -406,9 +817,49 @@
       "reason": "helper"
     },
     {
+      "path": "packages/checks/src/server/updates-that-show-something-new.test.ts",
+      "digest": "3a6a4361892e89a8aee19becf23e06458f598bc7f13af68de89bfd0112db6b75",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/view-for-a-chat.test.ts",
+      "digest": "fcf8fbafc423ae5b94600bf0c65ec40dd03679e8e119ff0ce68fc9f3d452f9a8",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/what-approvals-cover.test.ts",
+      "digest": "5d5735218448dff81d04d2961a8f19f6aede5cd3fbb78ae7e82d189d015205ca",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/what-moved.test.ts",
+      "digest": "1e278c9596b113751e95dbb0aa14600dde1d77c8a3d70f9a949653911775bb68",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/what-others-may-know.test.ts",
+      "digest": "05c9d3a2daa09e35581f7d58b807ee7e3453f2d260ca6faffcca2b95680df3b6",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/whole-undo.test.ts",
+      "digest": "fd534d957830dfe8087b5778db4187dba4dd2c223d29070f1a032de7df04a56a",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/core/src/define/ids.ts",
+      "digest": "7dd403f84436066f45561a0c0ae9e14229f42ba1690033ff6d639aca2f753a90",
+      "reason": "accounts-left"
+    },
+    {
       "path": "packages/core/src/define/preview.ts",
       "digest": "118527d1a31a1788d49bd803c0acda78cbb56a22064c4b52cc5b8247b1a55c6a",
       "reason": "product"
+    },
+    {
+      "path": "packages/core/src/define/workbook-findings.ts",
+      "digest": "c58a252de3f184f34acd81df6e631fe3db8a599dc976bab6f956766c1760ff3b",
+      "reason": "large-models"
     },
     {
       "path": "packages/core/src/messages/live.ts",
@@ -491,6 +942,11 @@
       "reason": "product"
     },
     {
+      "path": "packages/deck/src/read/for-role.ts",
+      "digest": "5aa7c371644728d7e3a02c6c5c6817db11a43024cd09d203d3f614f2527ab4ce",
+      "reason": "accounts-left"
+    },
+    {
       "path": "packages/doc/src/editor/raw-edits.test.ts",
       "digest": "fbbe1969683b49df3e4e68f5b4989b5b6ee17e0f5df72c6fb74eb0acf4ffd3f5",
       "reason": "test"
@@ -521,6 +977,11 @@
       "reason": "product"
     },
     {
+      "path": "packages/doc/src/read/for-role.ts",
+      "digest": "e06a77b55be3f4844e4d276e8bc3dd81eb97f9ef1371b570b81ec39d98b08d83",
+      "reason": "accounts-left"
+    },
+    {
       "path": "packages/draw/src/changing/ending-links.ts",
       "digest": "f6050b190cf322687b22a04adddfaad0dab3e79cb11eae0bf83bb7841fc15690",
       "reason": "product"
@@ -536,9 +997,29 @@
       "reason": "product"
     },
     {
+      "path": "packages/draw/src/charts/date-axis.ts",
+      "digest": "9130206b5b42c5cd17f1dd671561a1c89ffb5d3bc7c19268cf82ec5d09645cc2",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/draw/src/charts/fades.ts",
+      "digest": "98ecdb61a0376657a22ffe994ad41e5dd3ebdf9798db48a50d68288b757e328a",
+      "reason": "large-models"
+    },
+    {
       "path": "packages/draw/src/charts/label-colours.test.ts",
       "digest": "0decdf1d92dd2b526181d38f616b0af13b730fd1257d4e7a9464ec4e194ff70b",
       "reason": "layout-only"
+    },
+    {
+      "path": "packages/draw/src/charts/paint-looks.ts",
+      "digest": "091419931def6ada34efd972329ee700d45161e36c3cb175e0f9b3aa9c92dbae",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/draw/src/charts/trend-lines.ts",
+      "digest": "6bb8728a91b2bd2b514b0ea802c2598ee51f9987c4ea0dc7394eb08718681c79",
+      "reason": "large-models"
     },
     {
       "path": "packages/draw/src/editor/look.css",
@@ -549,6 +1030,16 @@
       "path": "packages/draw/src/editor/menu.tsx",
       "digest": "19f24d2a4c9776ff1f4c1c761dc41aee17d3f51a4e7ef07882a002f30de4b35e",
       "reason": "product"
+    },
+    {
+      "path": "packages/draw/src/layout/plain-shape.ts",
+      "digest": "f1539d107591d23fa00e39885b651e0cb3c528ad7234a254a9d17ac57a173115",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/draw/src/layout/shapes.data.ts",
+      "digest": "b049979ba34d4d97910223b0780ac221e5315d927ce1859ff6b4769755a92d2d",
+      "reason": "large-models"
     },
     {
       "path": "packages/draw/src/sdk/foreign-file.ts",
@@ -571,9 +1062,24 @@
       "reason": "product"
     },
     {
+      "path": "packages/ooxml/src/xml/encoding.ts",
+      "digest": "8513d18505301497f52f3f8a640280a630e393cb8bfb7e953d509e566d7426fc",
+      "reason": "boards-used-it"
+    },
+    {
       "path": "packages/pdf/src/model/pdf-writer.ts",
       "digest": "f13f8f9d4cef0ed726fd95cd33b264617a255792f1f9209b13b9354a1d14624d",
       "reason": "product"
+    },
+    {
+      "path": "packages/react/src/connection/office.test.ts",
+      "digest": "b03e9ba4be0111c186960bae0a161b4c9aaa9aa126556b1f5ae3bb12b87f9715",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/react/src/connection/person-pages.ts",
+      "digest": "7cf08a24fa8f674142797457856b420fd3312b81fcd0f6558b8ce38597fa0362",
+      "reason": "accounts-left"
     },
     {
       "path": "packages/react/src/connection/saved-ranges.ts",
@@ -584,6 +1090,16 @@
       "path": "packages/react/src/connection/saved-versions.ts",
       "digest": "d4de84567d7bfe66b2310ef6c7bae0b79f0ae50bcfd13215d7befee69b753e49",
       "reason": "product"
+    },
+    {
+      "path": "packages/react/src/connection/session.ts",
+      "digest": "178964cdf6a8f828320f4c771653e1decaf1320e06b4b024f2f9dc253e48824f",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/react/src/connection/small-office-cases.ts",
+      "digest": "2b06f37859f335d277ade5a7311cf4638c0dfce0689ba2f529373a4eeb201e17",
+      "reason": "accounts-left"
     },
     {
       "path": "packages/react/src/connection/unsaved-work.ts",
@@ -601,6 +1117,11 @@
       "reason": "product"
     },
     {
+      "path": "packages/react/src/controls/sharing.tsx",
+      "digest": "267c149e07e38a3c9e01877f98c02f3e727fae6bacca37d32de61922783e7393",
+      "reason": "accounts-left"
+    },
+    {
       "path": "packages/react/src/files/search-screen.tsx",
       "digest": "b1644f98a0fdbc7f5ca8270c32fe28649a1769389d2ed43636fb57f8c3e40393",
       "reason": "product"
@@ -609,701 +1130,6 @@
       "path": "packages/react/src/review/download-warnings.ts",
       "digest": "3c1aa2eb2b905386335ea187c33cfe72682d18908671c2bd0cddf280c6419eee",
       "reason": "product"
-    },
-    {
-      "path": "packages/server/migrations/048-filters-of-one-person.sql",
-      "digest": "194e03ad95fcb053569b21d33895ed382a9194d32b1ea10495c37c82a8b32bcf",
-      "reason": "product"
-    },
-    {
-      "path": "packages/server/src/access/leases.ts",
-      "digest": "d03986c9b8b325abfcfcb5b4ef372d512c1e0a6f3f386d5fef40d02284fb2189",
-      "reason": "product"
-    },
-    {
-      "path": "packages/server/src/access/limits.data.ts",
-      "digest": "5786ffaa1db6d7b99c90310e02d5d96f8f66eaba6bc15f2f24cd5ac0b83fac6e",
-      "reason": "product"
-    },
-    {
-      "path": "packages/server/src/access/shelf.ts",
-      "digest": "e5f17ee3a419afca169abb77efb20cd0697923a6177672d25d2e8aaf5267498e",
-      "reason": "product"
-    },
-    {
-      "path": "packages/server/src/actions/download-warnings.ts",
-      "digest": "3ffc5990df60574273f5f9ea564119738aa1df49d76904416881ab3d93956fdc",
-      "reason": "product"
-    },
-    {
-      "path": "packages/server/src/artifacts/two-sides.ts",
-      "digest": "6717beffe22236b6fb81b008980da416c46b75c13e7b39df7ac538f29275faeb",
-      "reason": "product"
-    },
-    {
-      "path": "packages/server/src/contract/strict-form.ts",
-      "digest": "9414edcaedd7e9b0e3941e835efb36a80d502e9487b7b110de57b8aa8d3be400",
-      "reason": "product"
-    },
-    {
-      "path": "packages/server/src/live/listed-people.ts",
-      "digest": "9b5fb03408aa78ab67f58e48034a27bcd3560942166fefe595c6d0d01f23b6f3",
-      "reason": "product"
-    },
-    {
-      "path": "packages/server/src/mcp/mcp-door.ts",
-      "digest": "736006a80bcf608c2ef8b8de77f569657d6c1c05dc698f947463dcaeebfd8b4f",
-      "reason": "product"
-    },
-    {
-      "path": "packages/server/src/mcp/preview-words.ts",
-      "digest": "e24eeadc2106afb5fe24d9838ed5c79292ececcb2001791d25fdf1579e66b2a0",
-      "reason": "product"
-    },
-    {
-      "path": "packages/sheet/src/calculator/column-formula.ts",
-      "digest": "5cafe965109602f586867a8ba9068c7ced40e169ce61c60703253b8ea52b02ba",
-      "reason": "product"
-    },
-    {
-      "path": "packages/sheet/src/calculator/nesting.test.ts",
-      "digest": "6c1e0567c41217ae44af15a05f1a94dc2af0c48f699d00e7eba7329eabc622dd",
-      "reason": "test"
-    },
-    {
-      "path": "packages/sheet/src/calculator/r1c1-address.ts",
-      "digest": "8d85e6bec917186724ff99328017b68947bbb5032dccf4ec2768823421932644",
-      "reason": "product"
-    },
-    {
-      "path": "packages/sheet/src/changing/edit-parts.ts",
-      "digest": "2aa7a378be5ad24826c6a4c4d45139641da30ca4ebba77ad380a20ab23f7b4ae",
-      "reason": "product"
-    },
-    {
-      "path": "packages/sheet/src/changing/every-edit.data.ts",
-      "digest": "7264cbfb244c560a37865d0f53a97cb635f7ac43bf5cae8e49b7f93a2bdac0bb",
-      "reason": "product"
-    },
-    {
-      "path": "packages/sheet/src/changing/every-refusal.data.ts",
-      "digest": "e764d0d1368fe3e088c1ef6d643182027a658c517cbf446234c737992bffda58",
-      "reason": "product"
-    },
-    {
-      "path": "packages/sheet/src/changing/filled.ts",
-      "digest": "7b2cecb53ed363de871ccbc2e7865d40161c57b5bc30f2cd788633aea228d85d",
-      "reason": "product"
-    },
-    {
-      "path": "packages/sheet/src/changing/lasting.ts",
-      "digest": "d067d04df2e3510cc1e3cedf7ccd9de55c6b9edfe3912eeab7552f27a38d0f91",
-      "reason": "product"
-    },
-    {
-      "path": "packages/sheet/src/changing/on-the-rich-workbook.ts",
-      "digest": "0f28eb41064082de2afae998172885fb400116c71bb765995998ffafe168562c",
-      "reason": "product"
-    },
-    {
-      "path": "packages/sheet/src/changing/runs.ts",
-      "digest": "6dedbe87a49bc98003623e7fc19d6363a3958706c7bbdfc285634471c95fb9bb",
-      "reason": "product"
-    },
-    {
-      "path": "packages/sheet/src/changing/saved-as-excel.test.ts",
-      "digest": "8dd469837fbabc16940b53ef64d5915e3a2bc893fc70b8abf22a3e7beb17afd9",
-      "reason": "lost-link"
-    },
-    {
-      "path": "packages/sheet/src/changing/series.ts",
-      "digest": "9595d5d87ad1b25d7fc79f4262edd1b8a4a2188bd912a4de5fdf1ddd8f54ae21",
-      "reason": "product"
-    },
-    {
-      "path": "packages/sheet/src/changing/sheet-without-content.test.ts",
-      "digest": "ad4dc4ee92cb15255b922c2147adb1e47f0046241907f13dc5f35151dc9ec35e",
-      "reason": "lost-sheet"
-    },
-    {
-      "path": "packages/sheet/src/changing/spare-spaces.ts",
-      "digest": "d2c2fdef85f0c0de15de5c0574a2e1e6d4ab705c2659a7cba7dd290a8fcbf1d1",
-      "reason": "product"
-    },
-    {
-      "path": "packages/sheet/src/changing/style-input.ts",
-      "digest": "7bc4a15ab9b1ade92a8e484e26817a861315b847bc0f5f690a4bf1063599ad44",
-      "reason": "product"
-    },
-    {
-      "path": "packages/sheet/src/changing/table-growth.ts",
-      "digest": "b2401a77276fae27b508f44145eb0e4e17ad0c1ef945ed183b62504f7ca24bda",
-      "reason": "product"
-    },
-    {
-      "path": "packages/sheet/src/editor/command-steps.ts",
-      "digest": "d9ad93880be3a779bb223f17f9597380c791257382a0e88c2bfe8264a4d43fcf",
-      "reason": "product"
-    },
-    {
-      "path": "packages/sheet/src/editor/commands.ts",
-      "digest": "482e9dca33c5fddf66d2b12bc05364bbcf61b63ee40284047a079c866fa5b541",
-      "reason": "product"
-    },
-    {
-      "path": "packages/sheet/src/editor/dialogs.tsx",
-      "digest": "b32e6b2bd53b3ac394b79f97e02277b45671bd3091357f51b8de96a80eab6597",
-      "reason": "product"
-    },
-    {
-      "path": "packages/sheet/src/editor/look-tools.tsx",
-      "digest": "06bb606d1d82976c0a6dc70e69d85be47f842fdf0a952c1b029d8526e3ed372e",
-      "reason": "product"
-    },
-    {
-      "path": "packages/sheet/src/editor/panel-fields.tsx",
-      "digest": "2640987f21ad0cec291644037c9ee52efea0873aab85e21995c02634be67b3f6",
-      "reason": "product"
-    },
-    {
-      "path": "packages/sheet/src/editor/questions-shown.tsx",
-      "digest": "0738bd9ff25d9416140a5539db9702791d5c5d87ac9cbb4ba3458e4f247ebc50",
-      "reason": "product"
-    },
-    {
-      "path": "packages/sheet/src/editor/read-aloud.ts",
-      "digest": "8cbbee0487d1d2d05317e3297cabf561525ed5747fe23dc0915d98471b78b590",
-      "reason": "product"
-    },
-    {
-      "path": "packages/sheet/src/editor/states/questions.ts",
-      "digest": "bed19b2b2b6ddde39312b1ee3eb14f5ccc39e1b911ea6b0ba8a77682258a76d3",
-      "reason": "product"
-    },
-    {
-      "path": "packages/sheet/src/file/cell-media.ts",
-      "digest": "6704464de5e1e8c2d209d4cd911daca42e577543f34dbfc6d787fbb341167266",
-      "reason": "product"
-    },
-    {
-      "path": "packages/sheet/src/file/cell-values.ts",
-      "digest": "62c0f2846eadbee21490d0dfc8207869108ff60f70fd01fc6030abb04b066676",
-      "reason": "product"
-    },
-    {
-      "path": "packages/sheet/src/file/packed-cells.ts",
-      "digest": "8e7ba68e8c5961a854db8809ddfe021f530fa22730563bf60fd24d9f54b10ef4",
-      "reason": "product"
-    },
-    {
-      "path": "packages/sheet/src/file/page-setup.ts",
-      "digest": "c53dd49b2cc9556a695dfed67233d52de411fab23d4904fdc00b6b2d0352de34",
-      "reason": "product"
-    },
-    {
-      "path": "packages/sheet/src/file/snapshot.test.ts",
-      "digest": "3b14c37e749f7d89a2d741409f3d0df3c5ef543caf35ab5678e01550698785d7",
-      "reason": "test"
-    },
-    {
-      "path": "packages/sheet/src/file/tables.ts",
-      "digest": "055eb786270b76645cbae6896e39e94e131ed2ef018b0c2672670d9debaa0bf7",
-      "reason": "product"
-    },
-    {
-      "path": "packages/sheet/src/layout/borders.ts",
-      "digest": "47ae91a7e5ae116fd3d7352382d1b96bfa272e7885d8af24fe49c3afea9a3e19",
-      "reason": "product"
-    },
-    {
-      "path": "packages/sheet/src/layout/cell-media.ts",
-      "digest": "8ace60defd9e04ef5707ebc04b16630ae3b1d13260b66109a380e493d8db6077",
-      "reason": "product"
-    },
-    {
-      "path": "packages/sheet/src/layout/cell-pictures.ts",
-      "digest": "9e3ef62711b9a56f9c2dc5b74c31e5da40f241a0857126407571ebeff37fe6d0",
-      "reason": "product"
-    },
-    {
-      "path": "packages/sheet/src/layout/dress.ts",
-      "digest": "6aed97fa79a75a8ba775197774c5484a7ae6ee32aae8b988e6bc50f138a45762",
-      "reason": "product"
-    },
-    {
-      "path": "packages/sheet/src/model/axis.ts",
-      "digest": "a966c9b5399ed3ad9d29a9c735f6c416a92e9862ab212a84befc2532c0f7387f",
-      "reason": "product"
-    },
-    {
-      "path": "packages/sheet/src/model/cell.ts",
-      "digest": "7bf80021ab9d0d17c7163a3c6e5f30c8f1e34bfafb2f26c22be4ebe3d4184336",
-      "reason": "product"
-    },
-    {
-      "path": "packages/sheet/src/model/duplicate-rows.ts",
-      "digest": "013254b4003fa16bdecd904bc3f28e9d47db3b659af6e5c0c0ead13b3d7003c7",
-      "reason": "product"
-    },
-    {
-      "path": "packages/sheet/src/model/meaning.ts",
-      "digest": "2b4c192464494cb7df5763dcdef194cde8c2e724ca5caa082193906887bd0e3b",
-      "reason": "product"
-    },
-    {
-      "path": "packages/sheet/src/read/checks.ts",
-      "digest": "ffc10d440b87f1cfeb3ada59b35048711e3bd4d5a1325077509eec110dc2c168",
-      "reason": "product"
-    },
-    {
-      "path": "packages/sheet/src/read/recorded-display.ts",
-      "digest": "46a255cd3bb92ab40a169a54c15b53cb7732c99c5e66334e8d1d692ce48c2124",
-      "reason": "product"
-    },
-    {
-      "path": "packages/sheet/src/read/search-entries.ts",
-      "digest": "18f728a4dc6c04c73bddbc49d3259428dba9716adb12f31ea789a779658a0570",
-      "reason": "product"
-    },
-    {
-      "path": "packages/sheet/src/values/criteria.ts",
-      "digest": "d296522119167d11fe7a41016bb2dc5cf6eefcf86bcd8d8943ab0e4fa8bbc465",
-      "reason": "product"
-    },
-    {
-      "path": "packaging/about.ts",
-      "digest": "f9e377d819e9f293f7644cc09e5eb5076276f39240201aa5da3225b0dcd83eca",
-      "reason": "product"
-    },
-    {
-      "path": "packages/ooxml/src/xml/encoding.ts",
-      "digest": "8513d18505301497f52f3f8a640280a630e393cb8bfb7e953d509e566d7426fc",
-      "reason": "boards-used-it"
-    },
-    {
-      "path": "packages/server/src/pictures/painter.ts",
-      "digest": "5feead18c5083f70f3b30cc5e2020ce94833ab4bcde11294a23e20f796998b61",
-      "reason": "boards-used-it"
-    },
-    {
-      "path": "app/src/server/example-people.ts",
-      "digest": "98a88ba6a85b1672da15c1a1aecd0f07167dd691a1e726982cf09ac84b366c02",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "app/src/server/move.ts",
-      "digest": "b84a6837acd2ec434217904893532dfced50d964eafaed9b4b831f6d84e09ffb",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "app/src/server/restore.ts",
-      "digest": "24a294c1bec7592ad1c53697bc40ee5eca20d73f8100fae44517783bbf89df9e",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "app/src/server/serve.ts",
-      "digest": "e92696efab6b20b6ff60a744a3be649b1a95ef17d771e5c6084e1f932c1e704f",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "app/src/server/settings.test.ts",
-      "digest": "956c2734b481b31b6d555d6e62b3136167fad10fe6634d241ca13f2707aed7f5",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "app/src/server/trial.ts",
-      "digest": "c808c22ea1a5e3d82b55c3d2e9316937ba044a82f3ba7057f6dcce4d172462e7",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/checks/src/access/another-website.test.ts",
-      "digest": "7b6fd2169e1e2b1992ca6168ecc966622c4e86da8ab542b944743ac007d3b749",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/checks/src/access/answers-after-access.test.ts",
-      "digest": "e151e07983e3398d9c7106d18535faf030415cd983ab6bfa301a0564845cea0e",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/checks/src/access/closed-organisations.test.ts",
-      "digest": "98fc07287a10a82bd7bfea6dc1b91291d68a8b7c1423ba9b1b9b383357554ce2",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/checks/src/access/cropped-pictures.test.ts",
-      "digest": "f727223be3ad36760a10bd79dd2c91dc2df7f3c67cf700da7570b495f4e4b6e1",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/checks/src/access/deep-files.test.ts",
-      "digest": "96fe7e360b19282d100da02ff975bf719194822346ae638ccef9509ba52c81b3",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/checks/src/access/every-byte.test.ts",
-      "digest": "799af49a96fdee0aa85b24d5191c27a0067efb686f9da9b7a6465e5cb3c74376",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/checks/src/access/hostile-pictures.test.ts",
-      "digest": "9c242e48e752aaebf3dd3f4fedb0ace499f26e338bf88d8e71c7cfbadce6cf44",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/checks/src/access/hostile-texts.test.ts",
-      "digest": "8da922f516d27433cade000dd6820aeb7ef051ee27e9de701a248e4e3af4eefa",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/checks/src/access/limits.test.ts",
-      "digest": "7ae40ce290ea5a0ce56f3caca799b13b6f66b8f779427772f5d04bcf58047473",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/checks/src/access/live-access.test.ts",
-      "digest": "cdb11c2d287d45068248cc878bec197fcf578105badb0e6eb8d5b8f7f3bb4fac",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/checks/src/access/marked-files.ts",
-      "digest": "a69d018b689a1ca46807150adbf76c804f7aaca1594527a46397655f856b3832",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/checks/src/access/office-with-real-files.ts",
-      "digest": "1b085cee450a309266c067940857989742ae4153cb2cd5ad2622b5493f4600ca",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/checks/src/access/one-id-one-file.test.ts",
-      "digest": "c5020453217b301d0cfe1b2d2817b365e1075acc51e9bebe4e8c6881add3252f",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/checks/src/access/orders-in-files.test.ts",
-      "digest": "2f8e848fac9e0369b29e2284691a47baac58430e8ac7dec2ad4d747629190cc9",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/checks/src/access/people-at-the-door.ts",
-      "digest": "d18d3e0fcab6074ac4060eb0375d0613d346d16676cea7ee4004b5f98d51333d",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/checks/src/access/rows-of-others.test.ts",
-      "digest": "3bac8efa4035785b7bd67c3923dc175d67d2b2cd061ff5ebd36e415257705bc2",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/checks/src/access/stored-list.ts",
-      "digest": "fbc107d7acac6df3c0daa9518aeaf773c8ebef7fac14250a542a7cd15b3be122",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/checks/src/access/stored-things.test.ts",
-      "digest": "1a3b3a5ca63fc7a9ede329e1ee9562861fc25bbd902cf06d9bc807858b8c333f",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/checks/src/access/two-at-work.test.ts",
-      "digest": "63a5c617a7c05e7b5b8ba062676a2d448d54fe2e626e757f32911983a21e40d8",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/checks/src/access/what-the-log-holds.test.ts",
-      "digest": "522d31a43ef7a7a1e95482015ff57e51ebd6c734be4acd3d4128ae3f9eb9c688",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/checks/src/access/who-may-open-it.test.ts",
-      "digest": "099cbcfb01c3ce4463c6e763e71ee8b22796991f5030a1b5d9202764ce38b01f",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/checks/src/beside-chat/files-that-change.test.ts",
-      "digest": "5477b3c0e91f1535dee37126c8b59188506c329fa9d14ba8b3102dc044b6295d",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/checks/src/beside-chat/many-files.test.ts",
-      "digest": "2966d7d0814529877b36319d7c3e9e58aab02f996d66bbe493dae0083eda489d",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/checks/src/beside-chat/people-and-keys.test.ts",
-      "digest": "8d68c35baa2714bcbee25d5a05089fc0d962f4d30f64cf3ebb7e10a0334d2939",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/checks/src/beside-chat/three-kinds.test.ts",
-      "digest": "a8e82e056e60c01c3cd76dad9b766d6912c70c67009343e070c07a87d149fb6a",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/checks/src/contracts/announced.test.ts",
-      "digest": "3b97844472cd4610d9fb41108e6dce7374f65cb19735ce4b5d45146c2696b950",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/checks/src/contracts/old-chat-apps.test.ts",
-      "digest": "b383a0998952d4804d9632ed8e6addbd63a2c29a9055d245bb489d6a3661ea94",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/checks/src/contracts/old-versions.test.ts",
-      "digest": "b8f8628bf80729880b67db6d904fc3f43344370fd1b9d0688c26b58a10bd95b9",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/checks/src/search/finance-search.test.ts",
-      "digest": "130fe36118439b24199ee3bdc0bd3b481456f0642c9c970a3992abeae2cd1a32",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/checks/src/server/a-database-of-another-version.test.ts",
-      "digest": "53e9c6b8cf5de1a3d46b707d0995333f9b334cbfd5d2abb2d9a1cddfe93fa25b",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/checks/src/server/actions-over-http.test.ts",
-      "digest": "f9c797d412cfbaded64fe1078cdbdd9da13f388797f9c812a8f3f340a45dd6e2",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/checks/src/server/apart.test.ts",
-      "digest": "6ea770626ed041b201b0d505bf9220f797214507439def8037b706b71a0e4068",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/checks/src/server/backup.test.ts",
-      "digest": "22073a883361a9f14b46a7e7fe6ea3bc5840c72d7f240023dbfd83e681efe5c3",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/checks/src/server/bin-and-cleaning.test.ts",
-      "digest": "d664934647dc80ba4b1a7c53ba8f2eb34765fd3d833da8c1d7e08a92f0f84bd0",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/checks/src/server/browser.ts",
-      "digest": "653919a9183a3eee6db99879c76beddd5c0917206cb771e2ff9ac7fee540d6c3",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/checks/src/server/cited-sources.test.ts",
-      "digest": "7070f974d5e064d3bf232afa193b1d8c9a5f37e0d75e62fc24fd053c6269c8b9",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/checks/src/server/cleaning.test.ts",
-      "digest": "cff3518c035660d11c79725e9c4fb164003df02f28b263676cfe26d38e705e25",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/checks/src/server/deleting-an-organisation.test.ts",
-      "digest": "eb51307a836626b2a76962f497f298c3708863af2e4c0c9d2edede6c486ee7a9",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/checks/src/server/does-a-task.ts",
-      "digest": "f2e9533972db32a8c76def1dc8c08096e17dab66ed5e6c43409c0bff53d63b56",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/checks/src/server/drafts.test.ts",
-      "digest": "61a51cbd64ba4c2bbf13380ec4921df9e6c4967ebef63d9cff481feb3a5e2c0a",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/checks/src/server/end-of-a-plan.test.ts",
-      "digest": "172780948100a378189c92bd8d2120bf2c029c8f8c9a941e585c8026f3c1bc30",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/checks/src/server/faulty-door.ts",
-      "digest": "75bf8ec3ef8cff0a40d131b46a01db589d5f7b2df7ba7932cd57822069f1b5cb",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/checks/src/server/folder-chains.ts",
-      "digest": "6f77c4bdca12dae9fcc4746a65808b21c0f745e98a3ca6e7863dd5fe5f09ea66",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/checks/src/server/folders-keep-access.test.ts",
-      "digest": "9b4af260084ab72bb7485d387a391f28e863d6b86d9b0b30eee264fc0fb2a00f",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/checks/src/server/handover.test.ts",
-      "digest": "e967bd2d6f9d719edcc22ba5f3c46722e6f0eadea28bf05bcfbe660b61d2955d",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/checks/src/server/licence.test.ts",
-      "digest": "54027eb1cc17d485ca6886fb463c87fb7d1d8d7b257879b15b796ea6975f8f3d",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/checks/src/server/live.test.ts",
-      "digest": "f09145b3077dfc779d2e5328d174bd9928a1d5fad944251d1a8f0562ba5afb54",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/checks/src/server/moving-an-organisation.test.ts",
-      "digest": "f5370bf15ae1760e5266822238d414257dafc659811d9d08ec40e8cbf21d14d9",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/checks/src/server/moving-with-the-program.test.ts",
-      "digest": "e2dfee37aa57ae931868ff7833ebc017c7853ef682a217d63a3340aa46cb029d",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/checks/src/server/numbers-that-moved.test.ts",
-      "digest": "ee52974cee710619aa89061c8a346a8c2796f33e4e7dc14aa459b009364100cc",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/checks/src/server/old-numbers-wait.test.ts",
-      "digest": "6bca12d19fa1e7e6c7004e9a1bc5687a3934125e2c709cc6d8ec6c7d962bc821",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/checks/src/server/one-connection.test.ts",
-      "digest": "b6c879fd5e1a390e46d9422bd7c9a84bb53ef6e13b6d33254a98b4b535ad53c7",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/checks/src/server/one-server.ts",
-      "digest": "26d2f83dbf2d6260dc8b6312b69dc1e67ad0b98f11329de6db688150a3b583de",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/checks/src/server/over-http.ts",
-      "digest": "79b83c3b736088e1275e395ab1f5d87635f9fee659019fa54073aad532e38d93",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/checks/src/server/over-mcp.ts",
-      "digest": "e490900cebc3f065a7012cf6e7d546f00bf41d614beab343ff4be13a7fedd230",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/checks/src/server/pages-of-a-list.test.ts",
-      "digest": "211c7a284b44b093b99dcddb4b4f212dee137fae206275eed656bb0997cef46a",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/checks/src/server/plan-limits.test.ts",
-      "digest": "a3ee701a567d77f6ba7a15db59a1ebda7b6d424ea15a24d7bd31236220dd9597",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/checks/src/server/repeated-calls.test.ts",
-      "digest": "dfc8cacc8afc5025fc49cd62545b37b88bd84bedc1b2ab62345f39aafc67a82d",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/checks/src/server/several-servers.test.ts",
-      "digest": "9238ba5928d7c31f23014fa9b23430c8704ed51365d1398c85c7536063f919cb",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/checks/src/server/sharing-and-approvals.test.ts",
-      "digest": "48727ca8b20cd459dc28cf89359751b5ee9cf4837fbb8d1661caeb873172c5ed",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/checks/src/server/signed-files.test.ts",
-      "digest": "de4f834fdb7a8d53e82efc0cd7caaac78b1fb447930429ce9cbe17cfeef57908",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/checks/src/server/taken-away.test.ts",
-      "digest": "5ad4d44a5bc38df75565642995e457cd53b00189e5349a5ee1acd0a6ae487ecb",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/checks/src/server/tasks-between-files.ts",
-      "digest": "a1b4dbab800c23725ef51434a31b0aaa17e40e76bbd558d5491e06e28b9227e7",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/checks/src/server/two-servers.test.ts",
-      "digest": "992702175371edf55dea53ba2bbccff47669598aacd83365a9e280c40ecb3ea4",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/checks/src/server/updates-that-show-something-new.test.ts",
-      "digest": "3a6a4361892e89a8aee19becf23e06458f598bc7f13af68de89bfd0112db6b75",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/checks/src/server/view-for-a-chat.test.ts",
-      "digest": "fcf8fbafc423ae5b94600bf0c65ec40dd03679e8e119ff0ce68fc9f3d452f9a8",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/checks/src/server/what-approvals-cover.test.ts",
-      "digest": "5d5735218448dff81d04d2961a8f19f6aede5cd3fbb78ae7e82d189d015205ca",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/checks/src/server/what-moved.test.ts",
-      "digest": "1e278c9596b113751e95dbb0aa14600dde1d77c8a3d70f9a949653911775bb68",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/checks/src/server/what-others-may-know.test.ts",
-      "digest": "05c9d3a2daa09e35581f7d58b807ee7e3453f2d260ca6faffcca2b95680df3b6",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/checks/src/server/whole-undo.test.ts",
-      "digest": "fd534d957830dfe8087b5778db4187dba4dd2c223d29070f1a032de7df04a56a",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/core/src/define/ids.ts",
-      "digest": "7dd403f84436066f45561a0c0ae9e14229f42ba1690033ff6d639aca2f753a90",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/deck/src/read/for-role.ts",
-      "digest": "5aa7c371644728d7e3a02c6c5c6817db11a43024cd09d203d3f614f2527ab4ce",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/doc/src/read/for-role.ts",
-      "digest": "e06a77b55be3f4844e4d276e8bc3dd81eb97f9ef1371b570b81ec39d98b08d83",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/react/src/connection/office.test.ts",
-      "digest": "b03e9ba4be0111c186960bae0a161b4c9aaa9aa126556b1f5ae3bb12b87f9715",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/react/src/connection/person-pages.ts",
-      "digest": "7cf08a24fa8f674142797457856b420fd3312b81fcd0f6558b8ce38597fa0362",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/react/src/connection/session.ts",
-      "digest": "178964cdf6a8f828320f4c771653e1decaf1320e06b4b024f2f9dc253e48824f",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/react/src/connection/small-office-cases.ts",
-      "digest": "2b06f37859f335d277ade5a7311cf4638c0dfce0689ba2f529373a4eeb201e17",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/react/src/controls/sharing.tsx",
-      "digest": "267c149e07e38a3c9e01877f98c02f3e727fae6bacca37d32de61922783e7393",
-      "reason": "accounts-left"
     },
     {
       "path": "packages/react/src/workspace/rail.tsx",
@@ -1326,13 +1152,53 @@
       "reason": "accounts-left"
     },
     {
+      "path": "packages/server/migrations/048-filters-of-one-person.sql",
+      "digest": "194e03ad95fcb053569b21d33895ed382a9194d32b1ea10495c37c82a8b32bcf",
+      "reason": "product"
+    },
+    {
+      "path": "packages/server/migrations/049-agent-access.sql",
+      "digest": "74ed10a389951cfe4521c4c055376ce330958c4da2fabedff5ff369d021b411a",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/server/src/access/crowd.ts",
+      "digest": "391003b58a9784e427051197b6bd99f51aa01c8bd7479b39abac51969938f766",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/server/src/access/leases.ts",
+      "digest": "d03986c9b8b325abfcfcb5b4ef372d512c1e0a6f3f386d5fef40d02284fb2189",
+      "reason": "product"
+    },
+    {
+      "path": "packages/server/src/access/limits.data.ts",
+      "digest": "5786ffaa1db6d7b99c90310e02d5d96f8f66eaba6bc15f2f24cd5ac0b83fac6e",
+      "reason": "product"
+    },
+    {
       "path": "packages/server/src/access/location.ts",
       "digest": "c49dae3d43efffe75a3cdf6a1e474b7bb92d80360045c07e1314e3552c2e2454",
       "reason": "accounts-left"
     },
     {
+      "path": "packages/server/src/access/places.ts",
+      "digest": "08d20c4918279ae14a5a8a09e86011d7406ebe13345756606bfe81a6a306c2b1",
+      "reason": "accounts-left"
+    },
+    {
       "path": "packages/server/src/access/roles.ts",
       "digest": "bebbc6e476be19feea44be70512bea2c67daf8ab8fe3c878bc24db858ca3614c",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/server/src/access/shelf.ts",
+      "digest": "e5f17ee3a419afca169abb77efb20cd0697923a6177672d25d2e8aaf5267498e",
+      "reason": "product"
+    },
+    {
+      "path": "packages/server/src/access/visitors.ts",
+      "digest": "e1738fd695f8f41f93ae808a523bb0e9db949707ba88b3695e15a0959809c37a",
       "reason": "accounts-left"
     },
     {
@@ -1346,9 +1212,34 @@
       "reason": "accounts-left"
     },
     {
+      "path": "packages/server/src/actions/download-warnings.ts",
+      "digest": "3ffc5990df60574273f5f9ea564119738aa1df49d76904416881ab3d93956fdc",
+      "reason": "product"
+    },
+    {
       "path": "packages/server/src/actions/handler.ts",
       "digest": "8a2968f24c79854c076b873c9eb60c3d1a7d7da840230a72856de5bb9643f6f3",
       "reason": "accounts-left"
+    },
+    {
+      "path": "packages/server/src/artifacts/kept-marks.test.ts",
+      "digest": "b7850f9c3e5181504fa862f71c34c9e3bd9d54a6d4880e871e06ee623fb42173",
+      "reason": "test"
+    },
+    {
+      "path": "packages/server/src/artifacts/kept-marks.ts",
+      "digest": "8e8ac19f9a209dce6c5a11db5b700bfa91801547f58631f7d4237c62d88ea309",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/server/src/artifacts/two-sides.ts",
+      "digest": "6717beffe22236b6fb81b008980da416c46b75c13e7b39df7ac538f29275faeb",
+      "reason": "product"
+    },
+    {
+      "path": "packages/server/src/contract/strict-form.ts",
+      "digest": "9414edcaedd7e9b0e3941e835efb36a80d502e9487b7b110de57b8aa8d3be400",
+      "reason": "product"
     },
     {
       "path": "packages/server/src/deploy/backup.ts",
@@ -1368,6 +1259,21 @@
     {
       "path": "packages/server/src/deploy/restore.ts",
       "digest": "a3ad8002d56d24a8361b8ac2f7eabd9c98b50a745afb350b66f0f9f4f29d1b91",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/server/src/deploy/worker-memory.ts",
+      "digest": "7c1a48b7ddfa1a5c3230f2ff4342cf20e8fdcb82ddd99fedf36559611c737a18",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/server/src/deploy/worker-runtime.ts",
+      "digest": "41fba9f172a609bff6e7d8e60a70289c4d44f2c94f2ea905a8628937462a738a",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/server/src/http/access-routes.ts",
+      "digest": "166fb6826b8a12314cecc05af0b6126086cc25acf6f79a7e32eb825b1c08e825",
       "reason": "accounts-left"
     },
     {
@@ -1396,9 +1302,39 @@
       "reason": "accounts-left"
     },
     {
+      "path": "packages/server/src/http/sharing-routes.ts",
+      "digest": "0f2576920a945cbe9243857fd5c935826d978eb383c5bc2986c58ec5ea47d7ca",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/server/src/live/listed-people.ts",
+      "digest": "9b5fb03408aa78ab67f58e48034a27bcd3560942166fefe595c6d0d01f23b6f3",
+      "reason": "product"
+    },
+    {
       "path": "packages/server/src/live/watcher.ts",
       "digest": "951ad13b49b8ea76c04df78a15766a77f6f378f9204c9a8370f31190fb4665ad",
       "reason": "accounts-left"
+    },
+    {
+      "path": "packages/server/src/mcp/mcp-door.ts",
+      "digest": "736006a80bcf608c2ef8b8de77f569657d6c1c05dc698f947463dcaeebfd8b4f",
+      "reason": "product"
+    },
+    {
+      "path": "packages/server/src/mcp/preview-words.ts",
+      "digest": "e24eeadc2106afb5fe24d9838ed5c79292ececcb2001791d25fdf1579e66b2a0",
+      "reason": "product"
+    },
+    {
+      "path": "packages/server/src/pictures/drawn-pictures.ts",
+      "digest": "78f66bbdb4d9a59ac5ecebd9314d9e77617fa6206a788b98ef1f7619c72feca3",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/server/src/pictures/painter.ts",
+      "digest": "5feead18c5083f70f3b30cc5e2020ce94833ab4bcde11294a23e20f796998b61",
+      "reason": "boards-used-it"
     },
     {
       "path": "packages/server/src/plans/letters.ts",
@@ -1461,6 +1397,11 @@
       "reason": "accounts-left"
     },
     {
+      "path": "packages/server/src/store/together/crowd.ts",
+      "digest": "c5c9c6e83188f0d512cb987458be0a517b50c8ad026993b8e4fdd77f76287617",
+      "reason": "accounts-left"
+    },
+    {
       "path": "packages/server/src/store/together/door.ts",
       "digest": "aed7f8f26afc900afe3828007d9b3d5e8f02833ae9da382e0d4468cac7132983",
       "reason": "accounts-left"
@@ -1486,78 +1427,853 @@
       "reason": "accounts-left"
     },
     {
+      "path": "packages/sheet/src/calculator/agreeing.ts",
+      "digest": "ac5d8b90b63a480f373d6a2eb12e259095974143138a5dfc63cd6cdaecfc4ae6",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/calculator/cell-grid.ts",
+      "digest": "e71c14a031c152bd148ff80cd9d12a532019cc92c1a27e8d502b32457a23a7c2",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/calculator/choosing.ts",
+      "digest": "1d69b0054da67a4da4f5c9a3afe8c2a3e0521f767b6c367bbe7b3a2b3c0780e9",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/calculator/circles.ts",
+      "digest": "6bb79cb272df39c9756f1ea1ff10920e2dba89c257a41afaba26a524c71e8eeb",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/calculator/column-formula.ts",
+      "digest": "5cafe965109602f586867a8ba9068c7ced40e169ce61c60703253b8ea52b02ba",
+      "reason": "product"
+    },
+    {
+      "path": "packages/sheet/src/calculator/formula-answers.ts",
+      "digest": "99ea2a8a4ec4b47bc656d183f9ae4a704992d010e9b3faa1b7296d439108956a",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/calculator/formula-file.ts",
+      "digest": "beb72f3bfd2fd528e7e6968adc091598b8e1c8b576c0ce5d5d852a33d1154d77",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/calculator/formula-tokens.ts",
+      "digest": "a2c9c40cc3b2e2d497ab877d316dff68e3eac42fcb95188b83d74a45ae93a2ac",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/calculator/function-inputs.ts",
+      "digest": "0170a93c5ef37f782ac57dc18e7c2547533f405f9482d1404abe834623c98027",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/calculator/harmful-formulas.test.ts",
+      "digest": "b03244cb4694650c1472bccc5be8a7c388bc84f47fa4e30d5562198d951b4850",
+      "reason": "test"
+    },
+    {
+      "path": "packages/sheet/src/calculator/last-spilled.ts",
+      "digest": "4788d088b2b3a9efd99a7459b261cedfd5cc564f12c443a87c7d368245efb235",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/calculator/line-ranges.ts",
+      "digest": "6712348c15336604d29c664d726bd1e54dd2c84af5236b46bff8c6ee17d0478d",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/calculator/lists-cut-short.test.ts",
+      "digest": "25b5f78384aa8298bd06866360fb342a051ad67d00ad359aa1713b81e9782674",
+      "reason": "test"
+    },
+    {
+      "path": "packages/sheet/src/calculator/lookup-functions.ts",
+      "digest": "7f1fe03b2fbb9e7a348c43942fa61132d7410911ad8c037c15dc79f734ebeba3",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/calculator/loops.test.ts",
+      "digest": "c27b5687204f924a7e140bf7192e9d37a8e37ddde3cc8cb0305bc3a7d41f6834",
+      "reason": "test"
+    },
+    {
+      "path": "packages/sheet/src/calculator/moved-results.ts",
+      "digest": "f1dd916edb780357eeb4c522c6194eb3839bfc183dff1834cbd974411c1f2897",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/calculator/names-changed.test.ts",
+      "digest": "8c3f1742021a557298b1eaf604e522243946f2f1b5f3b854fa1fa916a5a20df3",
+      "reason": "test"
+    },
+    {
+      "path": "packages/sheet/src/calculator/names.ts",
+      "digest": "b4b955616a8ca4c14b2204c7a7590d4004faf0acb2ad333aeccf3f47011e58ec",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/calculator/nesting.test.ts",
+      "digest": "6c1e0567c41217ae44af15a05f1a94dc2af0c48f699d00e7eba7329eabc622dd",
+      "reason": "test"
+    },
+    {
+      "path": "packages/sheet/src/calculator/new-cells.test.ts",
+      "digest": "ae334057bc593d4d806a22717ff905040ce6e9cb43025d0d3b62f47d49a74ba8",
+      "reason": "test"
+    },
+    {
+      "path": "packages/sheet/src/calculator/new-cells.ts",
+      "digest": "06d172c22927861f63e714859c1844d9f9a115b9cc905b2a5547ac0b8b0144cc",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/calculator/patterns.ts",
+      "digest": "f8008523b1c362d316b90d1e9799ad27707bc903d6bf4017e6f2ca2070f3dc96",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/calculator/pivot-value.ts",
+      "digest": "70c19c57521af3df67f6236b1660e36519febbd4a0446a001222b8045f7f0098",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/calculator/programs.ts",
+      "digest": "cea4c71cbc46dd1e661a11bec57b3c8db53e9e55944faa3492aaf35d72b025b8",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/calculator/r1c1-address.ts",
+      "digest": "8d85e6bec917186724ff99328017b68947bbb5032dccf4ec2768823421932644",
+      "reason": "product"
+    },
+    {
+      "path": "packages/sheet/src/calculator/reads.ts",
+      "digest": "6086536ee56138028f50d7c9e1ff561ee111eaa35cdc55165e4e1a9cab3c1db1",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/calculator/recent-examples.data.ts",
+      "digest": "16fb340ee9a77df55730be2038373a1ffaec06bbac40b84e09df948f3cbf97ee",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/calculator/recent-functions.test.ts",
+      "digest": "5f53140e6181c2703491698abed393e1c1679907b8adfbf054d7c31d3f25ee9d",
+      "reason": "test"
+    },
+    {
+      "path": "packages/sheet/src/calculator/recent-functions.ts",
+      "digest": "01dc882d9933f3a2caf1ed7c49e414fb9b919414fb2cf6e5a7dd1d305a52e8c2",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/calculator/repeatable-functions.data.ts",
+      "digest": "d8ca3d27566697f5e6ad3b13e0283b7340c1fe21cd39c6cd46a9fe05d687d3cc",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/calculator/repeated-lists.test.ts",
+      "digest": "5c0bf2c67122361475ec0b5b714fca94f2b2fd9206a18e90fa567f929236babb",
+      "reason": "test"
+    },
+    {
+      "path": "packages/sheet/src/calculator/resolving.ts",
+      "digest": "8f2aed708d1c64eb1a12ff3c6b7084245f157f4220436615cdeacd9fe07bc1ec",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/calculator/resting-on-vendors.ts",
+      "digest": "766b1bcbf3c5075a36fd1aca57756762b46116ec81c77b357c37801ba97c3414",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/calculator/rounds.ts",
+      "digest": "a867e67f9ee6b91fb0f8a859ca5cfc9c1e7c58501c54b227dc08dc500dabc1c3",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/calculator/shared-steps.ts",
+      "digest": "f264eb5183420eb509ee8b10d49d6002175754b29c9f1258a4f30dd41b762d60",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/calculator/sheet-line.ts",
+      "digest": "b04e6d2e4dc65cd3b7f9258332e4f9391ea060f11c50db606a8fad61f0e19780",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/calculator/sheet-lines.ts",
+      "digest": "384d655cfb4881724943a86e732a2f4ada40718d5f6d70bcf5c6cc4a4a24752a",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/calculator/spreading.ts",
+      "digest": "35d664ae02ee8143e0a161b56219e1d93b03ef17364c9db033500cf4c1bf3d26",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/calculator/statistics-functions.ts",
+      "digest": "3c41f409118328e74c4a6ab46c776af9afceac1cc05193bd057ccb4e91de6cd0",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/calculator/table-plan.ts",
+      "digest": "326d155542967aa7b7638f1dfb81e8806cbb7c7de21aaf61fffcb713894aec51",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/calculator/text-functions.ts",
+      "digest": "67704d3d0fe1760b3cc82fc92c01d25600ff9b63256d78a92b4aa88d6f329d87",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/calculator/vendor-functions.data.ts",
+      "digest": "337aef8c7e4205ff4e2024655e416af1dbf19503cf7b2a8dd69b1879a8f959a7",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/calculator/vendor-functions.ts",
+      "digest": "266e759eef034ef7cfb02f27023639c66c0cd5563dfb58015f1520f4ceafeba7",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/calculator/watched-ranges.test.ts",
+      "digest": "cf3c538c4f152a3a980b2129ba5dd4244d784aaa643d876db3d6bd55eed8432a",
+      "reason": "test"
+    },
+    {
+      "path": "packages/sheet/src/calculator/watched-ranges.ts",
+      "digest": "2eb7cb0d38723ddd15cdb7b8466293269d4a7d4e6458fa1e27d1c368b068c072",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/calculator/whole-lists.ts",
+      "digest": "56acf79400b2884c2c1a3af1634a1960c67e3a42c30a8c99769e04a29ab12b7d",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/changing/controls-follow.test.ts",
+      "digest": "d43054b3f70bfb003540f05e08c54918586dac462a87648ff9bca45009317ffb",
+      "reason": "test"
+    },
+    {
+      "path": "packages/sheet/src/changing/edit-parts.ts",
+      "digest": "2aa7a378be5ad24826c6a4c4d45139641da30ca4ebba77ad380a20ab23f7b4ae",
+      "reason": "product"
+    },
+    {
+      "path": "packages/sheet/src/changing/every-edit.data.ts",
+      "digest": "7264cbfb244c560a37865d0f53a97cb635f7ac43bf5cae8e49b7f93a2bdac0bb",
+      "reason": "product"
+    },
+    {
+      "path": "packages/sheet/src/changing/every-refusal.data.ts",
+      "digest": "e764d0d1368fe3e088c1ef6d643182027a658c517cbf446234c737992bffda58",
+      "reason": "product"
+    },
+    {
+      "path": "packages/sheet/src/changing/filled.ts",
+      "digest": "7b2cecb53ed363de871ccbc2e7865d40161c57b5bc30f2cd788633aea228d85d",
+      "reason": "product"
+    },
+    {
+      "path": "packages/sheet/src/changing/kept-apart.ts",
+      "digest": "e15d4345de663a8cfc99ab1498194b73c6239e882ad92c2a7f7cc7242064054f",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/changing/lasting.ts",
+      "digest": "d067d04df2e3510cc1e3cedf7ccd9de55c6b9edfe3912eeab7552f27a38d0f91",
+      "reason": "product"
+    },
+    {
+      "path": "packages/sheet/src/changing/on-the-rich-workbook.ts",
+      "digest": "0f28eb41064082de2afae998172885fb400116c71bb765995998ffafe168562c",
+      "reason": "product"
+    },
+    {
+      "path": "packages/sheet/src/changing/pivot-input.ts",
+      "digest": "395719c14ea051615435bb055126d5478fe8e707b7a3808574beb6ccecbbd71f",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/changing/placing-drawings.ts",
+      "digest": "c53c6b3df5e7a7c75651c4090fa1621a35a34fe5b2311af1880cd9522ff1e8b1",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/changing/runs.ts",
+      "digest": "6dedbe87a49bc98003623e7fc19d6363a3958706c7bbdfc285634471c95fb9bb",
+      "reason": "product"
+    },
+    {
+      "path": "packages/sheet/src/changing/saved-as-excel.test.ts",
+      "digest": "8dd469837fbabc16940b53ef64d5915e3a2bc893fc70b8abf22a3e7beb17afd9",
+      "reason": "lost-link"
+    },
+    {
+      "path": "packages/sheet/src/changing/series.ts",
+      "digest": "9595d5d87ad1b25d7fc79f4262edd1b8a4a2188bd912a4de5fdf1ddd8f54ae21",
+      "reason": "product"
+    },
+    {
+      "path": "packages/sheet/src/changing/settling-first.ts",
+      "digest": "b6c0b193dbde6ee0b64cca7b98fd8f8ce2af2d170e5cf79acdd5d58623ea7562",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/changing/shape-look.ts",
+      "digest": "f325e95c28513da79eef717b0c592a9519c578f918979de8d9eb2ffb899b3d4e",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/changing/shape-routes.ts",
+      "digest": "0df9a34333962bddb44daa9646190731a634c6f7c25e68af35a6f68eed709196",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/changing/sheet-shapes.ts",
+      "digest": "5597e1f2b75d173f3111b8802b4df7390701c3266f8df7387501de90c8f2945d",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/changing/sheet-without-content.test.ts",
+      "digest": "ad4dc4ee92cb15255b922c2147adb1e47f0046241907f13dc5f35151dc9ec35e",
+      "reason": "lost-sheet"
+    },
+    {
+      "path": "packages/sheet/src/changing/spare-spaces.ts",
+      "digest": "d2c2fdef85f0c0de15de5c0574a2e1e6d4ab705c2659a7cba7dd290a8fcbf1d1",
+      "reason": "product"
+    },
+    {
+      "path": "packages/sheet/src/changing/style-input.ts",
+      "digest": "7bc4a15ab9b1ade92a8e484e26817a861315b847bc0f5f690a4bf1063599ad44",
+      "reason": "product"
+    },
+    {
+      "path": "packages/sheet/src/changing/swaps.ts",
+      "digest": "e21443070a2ad727b7de6904a77a3c0def92b248c26173223d43511ba2abf602",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/changing/table-growth.ts",
+      "digest": "b2401a77276fae27b508f44145eb0e4e17ad0c1ef945ed183b62504f7ca24bda",
+      "reason": "product"
+    },
+    {
+      "path": "packages/sheet/src/changing/table-words.ts",
+      "digest": "a12ff68fac4d50152b9718072da92599a15a9dfa9f32c974cee77517bc4cd07d",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/changing/vendor-values.test.ts",
+      "digest": "ddafbd2d3e6add833e799485cec4c4e78054e7cea235d44c743e36741ccec841",
+      "reason": "test"
+    },
+    {
+      "path": "packages/sheet/src/changing/where.ts",
+      "digest": "fa89cf5f1470361236b7eb43b39cd9fc5bd3ac1bf07f8b52feb418e9c51deaf1",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/editor/command-steps.ts",
+      "digest": "d9ad93880be3a779bb223f17f9597380c791257382a0e88c2bfe8264a4d43fcf",
+      "reason": "product"
+    },
+    {
+      "path": "packages/sheet/src/editor/commands.ts",
+      "digest": "482e9dca33c5fddf66d2b12bc05364bbcf61b63ee40284047a079c866fa5b541",
+      "reason": "product"
+    },
+    {
+      "path": "packages/sheet/src/editor/dialogs.tsx",
+      "digest": "b32e6b2bd53b3ac394b79f97e02277b45671bd3091357f51b8de96a80eab6597",
+      "reason": "product"
+    },
+    {
+      "path": "packages/sheet/src/editor/explaining.ts",
+      "digest": "09ae1ce061b9f8db0bb60cd92a0730029c952d08ae8ea5d3c50063a34254750e",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/editor/icon-set.tsx",
+      "digest": "ade34a8023c203a1e2cd6844ef7a1b7e116a842f0aa6fb4f5f389aa1e4ab5742",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/editor/look-tools.tsx",
+      "digest": "06bb606d1d82976c0a6dc70e69d85be47f842fdf0a952c1b029d8526e3ed372e",
+      "reason": "product"
+    },
+    {
+      "path": "packages/sheet/src/editor/lost-cells.ts",
+      "digest": "55e4ccd5c8599ba5e1c65883df98f7d3fce601b6b88900dc5b55ce241e5558e9",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/editor/panel-fields.tsx",
+      "digest": "2640987f21ad0cec291644037c9ee52efea0873aab85e21995c02634be67b3f6",
+      "reason": "product"
+    },
+    {
+      "path": "packages/sheet/src/editor/questions-shown.tsx",
+      "digest": "0738bd9ff25d9416140a5539db9702791d5c5d87ac9cbb4ba3458e4f247ebc50",
+      "reason": "product"
+    },
+    {
+      "path": "packages/sheet/src/editor/read-aloud.ts",
+      "digest": "8cbbee0487d1d2d05317e3297cabf561525ed5747fe23dc0915d98471b78b590",
+      "reason": "product"
+    },
+    {
+      "path": "packages/sheet/src/editor/states/questions.ts",
+      "digest": "bed19b2b2b6ddde39312b1ee3eb14f5ccc39e1b911ea6b0ba8a77682258a76d3",
+      "reason": "product"
+    },
+    {
+      "path": "packages/sheet/src/editor/waiting-marks.ts",
+      "digest": "c9124f85d79a628cd5194c313e1845a055fc954bed982f06a8e762448c2a4d83",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/edits/data/bars-and-ranges.test.ts",
+      "digest": "79d39bc98dd36abcebdb7c84b8215ad7097b24787623761bc547c19467a256e2",
+      "reason": "test"
+    },
+    {
+      "path": "packages/sheet/src/edits/drawings/shape-looks.test.ts",
+      "digest": "e4a2c0538da71c034a26986ab5e7ebedd4c2e4aa46bb77cac56b20f7632baaec",
+      "reason": "test"
+    },
+    {
+      "path": "packages/sheet/src/file/cell-media.ts",
+      "digest": "6704464de5e1e8c2d209d4cd911daca42e577543f34dbfc6d787fbb341167266",
+      "reason": "product"
+    },
+    {
+      "path": "packages/sheet/src/file/cell-values.ts",
+      "digest": "62c0f2846eadbee21490d0dfc8207869108ff60f70fd01fc6030abb04b066676",
+      "reason": "product"
+    },
+    {
+      "path": "packages/sheet/src/file/compound-file.ts",
+      "digest": "35a272daa6b132c6c77a14b8ee8b7e94afbc0b4b8c1005e402475fbf811605d2",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/file/linked-cells.ts",
+      "digest": "3fc8e3c745257640ed2be952863c7991ff889dea37d1d699e1e451b0e784bf9d",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/file/macro-letters.ts",
+      "digest": "3194678ddfc3c48a84b7bf39166c5f77de92010964a62c58ae8396b4bda7073b",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/file/macro-project.ts",
+      "digest": "1b22e42df15d9273f77a5d665cdc83464eaaf7422d53e1134004f77f0407a632",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/file/macro-touches.ts",
+      "digest": "1666978c1674fc41372eb7ca5fd80b04f7def42768940134fc43e2d0f17c764d",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/file/macros-in.ts",
+      "digest": "c8cde315faba0640167f4ee057269132ef3d562ce7b3a7fa33c21fddfbb4803b",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/file/made-macros.ts",
+      "digest": "ee5f3939f8f9ea37fe13ff172520e13ea72734a52780b226f1ffe40f3f6824be",
+      "reason": "helper"
+    },
+    {
+      "path": "packages/sheet/src/file/moved-controls.ts",
+      "digest": "5eea791010d15c6064c141a096cec170ea48599248f38324827b45f20f4f5dc5",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/file/packed-cells.ts",
+      "digest": "8e7ba68e8c5961a854db8809ddfe021f530fa22730563bf60fd24d9f54b10ef4",
+      "reason": "product"
+    },
+    {
+      "path": "packages/sheet/src/file/packed-macros.ts",
+      "digest": "b39661eced04c1aa2ff7a24bce0d22f3b00474b63ebf53d11263518adee57a41",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/file/page-setup.ts",
+      "digest": "c53dd49b2cc9556a695dfed67233d52de411fab23d4904fdc00b6b2d0352de34",
+      "reason": "product"
+    },
+    {
+      "path": "packages/sheet/src/file/pivot-measures-in-file.ts",
+      "digest": "9dd8be647df50112b04c9b0d021e1b4114dc3618e984272e74297cc1bdc2e570",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/file/read-cells.test.ts",
+      "digest": "d8cdba2d28241efefd0674218ea2b961fe5cd5378006ecffa275b44ded39823c",
+      "reason": "test"
+    },
+    {
+      "path": "packages/sheet/src/file/read-formulas.ts",
+      "digest": "22c2741351ea227ad4064a2c08f8ce0e7887e61c4e832c06a3c68d15ce0a1221",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/file/read-pivot-filter.ts",
+      "digest": "a9894ac9e481bc00260e1f5e8f0915555029c90c2cc5b04a54a6064e75317cd8",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/file/repeated-formulas.test.ts",
+      "digest": "fd50ee4e9e9886ce4d5541f219f9561ae9cdae69b504a40cded7692e18dceb9c",
+      "reason": "test"
+    },
+    {
+      "path": "packages/sheet/src/file/repeated-formulas.ts",
+      "digest": "15ff855d1e0e71ef4e910b79cea6ff045ccf97194b01c467f70056f77c4fb6a7",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/file/snapshot.test.ts",
+      "digest": "3b14c37e749f7d89a2d741409f3d0df3c5ef543caf35ab5678e01550698785d7",
+      "reason": "test"
+    },
+    {
+      "path": "packages/sheet/src/file/tables.ts",
+      "digest": "055eb786270b76645cbae6896e39e94e131ed2ef018b0c2672670d9debaa0bf7",
+      "reason": "product"
+    },
+    {
+      "path": "packages/sheet/src/file/tally-cells.ts",
+      "digest": "d0745f63cc958af7a6ad9428c4dccba27a14acde94ca6ba51e33ce25e411c442",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/file/vendor-note.ts",
+      "digest": "ac1bd670758b43ca312ac9e0d01fb7454435b699379d0de91540fc45337011b7",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/file/what-leaves.test.ts",
+      "digest": "2e93536379ee62cd1d47cf0287cffbac163ee994e413bf26bec2c62ba00631a8",
+      "reason": "test"
+    },
+    {
+      "path": "packages/sheet/src/file/write-formula.ts",
+      "digest": "760b74c22b86b77c5ef5c3b1f169608b2790fe161d6431b619042a3bd03f5795",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/file/write-wide-pivot.ts",
+      "digest": "fc6402d126147416cac7263f8365955bf0a1272b7ad2254a992361ae378a8ec5",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/layout/borders.ts",
+      "digest": "47ae91a7e5ae116fd3d7352382d1b96bfa272e7885d8af24fe49c3afea9a3e19",
+      "reason": "product"
+    },
+    {
+      "path": "packages/sheet/src/layout/cell-media.ts",
+      "digest": "8ace60defd9e04ef5707ebc04b16630ae3b1d13260b66109a380e493d8db6077",
+      "reason": "product"
+    },
+    {
+      "path": "packages/sheet/src/layout/cell-pictures.ts",
+      "digest": "9e3ef62711b9a56f9c2dc5b74c31e5da40f241a0857126407571ebeff37fe6d0",
+      "reason": "product"
+    },
+    {
+      "path": "packages/sheet/src/layout/dress.ts",
+      "digest": "6aed97fa79a75a8ba775197774c5484a7ae6ee32aae8b988e6bc50f138a45762",
+      "reason": "product"
+    },
+    {
+      "path": "packages/sheet/src/layout/icons.ts",
+      "digest": "c3b1ec59785c601f43a7fbe75489ac892576aa06614ce0f01cfb9d00280542be",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/layout/pivot-looks.test.ts",
+      "digest": "9c6a51fcc0513d11146d1f258a98b591ed0428dc053dc9c1e3210c74a3f7987c",
+      "reason": "test"
+    },
+    {
+      "path": "packages/sheet/src/layout/shapes.test.ts",
+      "digest": "4625f94d0fe663e03579f5560d976ad4c1dcf0fa35dd0bc88591a7aaba9f6e08",
+      "reason": "test"
+    },
+    {
+      "path": "packages/sheet/src/layout/shapes.ts",
+      "digest": "c22e77c4027a1e63d543dfd4601ca6d5b8ebd3a384d85e923611b9a1f266defb",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/model/axis.ts",
+      "digest": "a966c9b5399ed3ad9d29a9c735f6c416a92e9862ab212a84befc2532c0f7387f",
+      "reason": "product"
+    },
+    {
+      "path": "packages/sheet/src/model/boxes.ts",
+      "digest": "565796d2b26328940919ef66f19c35b0a863c02200d6288b043a5fac772d62e8",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/model/cell.ts",
+      "digest": "7bf80021ab9d0d17c7163a3c6e5f30c8f1e34bfafb2f26c22be4ebe3d4184336",
+      "reason": "product"
+    },
+    {
+      "path": "packages/sheet/src/model/duplicate-rows.ts",
+      "digest": "013254b4003fa16bdecd904bc3f28e9d47db3b659af6e5c0c0ead13b3d7003c7",
+      "reason": "product"
+    },
+    {
+      "path": "packages/sheet/src/model/fixed-blocks.ts",
+      "digest": "b8926abc8da5baa19621b9ad022b010175a6884faadecd061f5c6791a03328c0",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/model/formula-shape.test.ts",
+      "digest": "fac8e040742ca5bc994ab1fc6b80355d865dff45723fae86a357995fd91ae910",
+      "reason": "test"
+    },
+    {
+      "path": "packages/sheet/src/model/formula-shape.ts",
+      "digest": "7d8f8c1cc1128b31ad6480766bdf94f5319450ba5a84d32fea582649abbd9c56",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/model/meaning.ts",
+      "digest": "2b4c192464494cb7df5763dcdef194cde8c2e724ca5caa082193906887bd0e3b",
+      "reason": "product"
+    },
+    {
+      "path": "packages/sheet/src/model/pivot-dates.test.ts",
+      "digest": "78ad2a49d185f98107e21f826494dbe5ac5a9744379bf3d77dbe0c288c605c7b",
+      "reason": "test"
+    },
+    {
+      "path": "packages/sheet/src/model/pivot-fields.ts",
+      "digest": "9c34d3beb9d5281b42e5b4b9f5d449d140f92697e2424827c76939e6244edc32",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/model/pivot-group.ts",
+      "digest": "5f4555bc9979cff48997d0981c6aa0d7ac0b52b452a3b299a4d1c2bb6d2d618a",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/model/pivot-selection.ts",
+      "digest": "e1fe6bfe650625db6d525e6a32c6343dcef5a10be93bf62abab2a9e8bfd19f17",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/model/pivot-wide.test.ts",
+      "digest": "0af3ea44ccc20c17be4bd9cf31956fc70fb58e096ca7e2ecc51256f5b207e23f",
+      "reason": "test"
+    },
+    {
+      "path": "packages/sheet/src/model/pivot-wide.ts",
+      "digest": "f75dffed3ef4a61d1a7373146c06d4e809ad7da0896a35d8d8f08ea2f158db59",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/model/recent-pivots.ts",
+      "digest": "d8472267f8834791e5587a1959b53baa6b7b02a19b9d69b8fbebc3d13deb2ac2",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/model/row-cells.test.ts",
+      "digest": "4dbf4b1e31c9ac44bcfb62fc82be8de474f6b4eeb04eb11897eb1b5bb747f9bc",
+      "reason": "test"
+    },
+    {
+      "path": "packages/sheet/src/model/row-cells.ts",
+      "digest": "c27a74ba4b2ef4b2cd10a44b9e5f10d42294d914f227053496be7f2b3acfb917",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/model/rule-areas.test.ts",
+      "digest": "abea9e17f0eef22bcdb8db73768c39ad4c0caa29ab8027745a017ffe5fad684a",
+      "reason": "test"
+    },
+    {
+      "path": "packages/sheet/src/model/rule-areas.ts",
+      "digest": "fd8b127f1f7a46016338953378a4e13f207caa5b088eae2db999e39f0338449f",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/read/changed-places.ts",
+      "digest": "dbf4b2d2c29f9b65c5da57f0526bd1e9f3daaaa475d00f5440b9369e3bb9c3d0",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/read/checks.ts",
+      "digest": "ffc10d440b87f1cfeb3ada59b35048711e3bd4d5a1325077509eec110dc2c168",
+      "reason": "product"
+    },
+    {
+      "path": "packages/sheet/src/read/macro-replies.test.ts",
+      "digest": "818a31cbab755a3fbf89423dbef7ebc144798cddee533a805f126a0d765df989",
+      "reason": "test"
+    },
+    {
+      "path": "packages/sheet/src/read/macro-replies.ts",
+      "digest": "18fec08d2fb185a960b72440670d2391309a28f3afdd4a135474524b87dd11f4",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/read/marks.ts",
+      "digest": "8d340a75c5dc11de4bd504adaa3b57acd6de59177947e403059413c5ae861de9",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/read/model-checks.test.ts",
+      "digest": "561f918d89d3a934161254a5681c1db2c2536dc2b63f853b7adc979ed793929f",
+      "reason": "test"
+    },
+    {
+      "path": "packages/sheet/src/read/model-checks.ts",
+      "digest": "a5dd61fc8560f4fce9b3cf91b0d410e864dc15a139e073a99d95ac6d3ca1b454",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/read/moved-under-macros.ts",
+      "digest": "3915ef3c790c4e42847187054449a488036fe8b90f220d2518b5cc94d2828fba",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/read/pivots-out-of-date.ts",
+      "digest": "d11b1f744d3f475edf0f614466ce8bdafea021eb6bb2e06900977fe24de685da",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/read/recorded-display.ts",
+      "digest": "46a255cd3bb92ab40a169a54c15b53cb7732c99c5e66334e8d1d692ce48c2124",
+      "reason": "product"
+    },
+    {
+      "path": "packages/sheet/src/read/rules-in-replies.test.ts",
+      "digest": "edc8036ab7db436be45da6c55f9771e58d2356124088fbbbba6563e138afd420",
+      "reason": "test"
+    },
+    {
+      "path": "packages/sheet/src/read/search-entries.ts",
+      "digest": "18f728a4dc6c04c73bddbc49d3259428dba9716adb12f31ea789a779658a0570",
+      "reason": "product"
+    },
+    {
+      "path": "packages/sheet/src/read/statement-checks.ts",
+      "digest": "c139f682af927650cde37e8bf0dfe8515481c8d7128e2238789d29281cbef376",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/read/statement-lines.ts",
+      "digest": "95d7ead6497a035ffaf88fe99d9f54161a2fc6404ea3729b22646c2fcc29627f",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/read/typed-numbers.ts",
+      "digest": "51c56e46f3a2406b172fc9c4ff070039003548cd4d20fd02975520886277bda7",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/read/vendor-replies.test.ts",
+      "digest": "86d2933ee23501d8ff265a773c7dbb940b7cfcc9a7b64c0e88259c3938c3e5a2",
+      "reason": "test"
+    },
+    {
+      "path": "packages/sheet/src/read/vendor-replies.ts",
+      "digest": "ee7ab82aa6e1263a7f178d65c479171bd996bbe30250452cf69e59e99fcbff7d",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/values/criteria.ts",
+      "digest": "d296522119167d11fe7a41016bb2dc5cf6eefcf86bcd8d8943ab0e4fa8bbc465",
+      "reason": "product"
+    },
+    {
+      "path": "packages/sheet/src/values/delimiters.ts",
+      "digest": "bf3ce75b8189b26d85cb907acc3b13ea791b2f61b9049fbbd9b68145239699b4",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/values/finding.ts",
+      "digest": "0f2a0c1301a239b9a47bba062a242ca8b16597eb56fc17cadab097f468381cfc",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/values/grouping.ts",
+      "digest": "43c5806c811999268ab4be288d175377f0f2214ec3fd4a8708989758b2d1090e",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/values/long-text.ts",
+      "digest": "7698e3bd59ef31a7f67cacfd0ffca8474d797f6ff0dbdd14f9e2562c47bbb23d",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/values/regex-characters.ts",
+      "digest": "f974de702d2dc4f1ec713e50e9a7d28af76fb276745d97a83b8f1b413dd8a77b",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/values/regex-matcher.ts",
+      "digest": "16c0f9a724dd5a4796c63542fb4c0aa47110692b6af870f2c250f47f62ca129e",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/values/regex-parts.ts",
+      "digest": "dc7208b1b510a66828afd3999ee9f4c194272a6164fa6c9631cc1429e3997332",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/values/regex-reader.ts",
+      "digest": "a20dfceb2f9180c049106b04847aefaffa99c69546d60a411d0eddecd7892dc0",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/values/regex.ts",
+      "digest": "afbc401a6963959d6950dc2959e041b0b2affe1e262a95c8d7f9790150ac5123",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/values/workdays.ts",
+      "digest": "ab9ac2b7b1a6c7480cf25b389b996e087c037a6cda67c275f2813d781af749bc",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/values/yearless-date.test.ts",
+      "digest": "f4c88f35192ad9bbb02e82b477966c087df7c9fe8974f7cb13ad2c40760580df",
+      "reason": "test"
+    },
+    {
+      "path": "packages/sheet/src/values/yearless-date.ts",
+      "digest": "38170e3ffed577fdd1a8806a36115fdebf36acb54766e54c431420acb940c191",
+      "reason": "large-models"
+    },
+    {
+      "path": "packaging/about.ts",
+      "digest": "f9e377d819e9f293f7644cc09e5eb5076276f39240201aa5da3225b0dcd83eca",
+      "reason": "product"
+    },
+    {
       "path": "packaging/talk.mjs",
       "digest": "24a350c043d32a994da28a2d6e9989bd6a40dac01fc3b45c71cc6b800c846999",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "app/src/server/people.test.ts",
-      "digest": "b440961df746b26e92a2be7a6ee79f40339b51976b2b27aba68d2d4d56f91656",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "app/src/server/people.ts",
-      "digest": "f74d16ef2bc15367005d5c68553fb0a30a275a28c5a3d1cc794d5912fea03642",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/server/src/store/together/crowd.ts",
-      "digest": "c5c9c6e83188f0d512cb987458be0a517b50c8ad026993b8e4fdd77f76287617",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/server/src/http/access-routes.ts",
-      "digest": "166fb6826b8a12314cecc05af0b6126086cc25acf6f79a7e32eb825b1c08e825",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/server/src/http/sharing-routes.ts",
-      "digest": "0f2576920a945cbe9243857fd5c935826d978eb383c5bc2986c58ec5ea47d7ca",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/server/src/access/crowd.ts",
-      "digest": "391003b58a9784e427051197b6bd99f51aa01c8bd7479b39abac51969938f766",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/server/src/access/places.ts",
-      "digest": "08d20c4918279ae14a5a8a09e86011d7406ebe13345756606bfe81a6a306c2b1",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/server/src/access/visitors.ts",
-      "digest": "e1738fd695f8f41f93ae808a523bb0e9db949707ba88b3695e15a0959809c37a",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/server/migrations/049-agent-access.sql",
-      "digest": "74ed10a389951cfe4521c4c055376ce330958c4da2fabedff5ff369d021b411a",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/checks/src/server/administrators.test.ts",
-      "digest": "29acb1f5cb0175f42f3b236055bf9b164bd4d29a3dfa19a1fd8aced5f1587b76",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/checks/src/server/agent-access.test.ts",
-      "digest": "4126111a2182d5eed8cd4abceda19ac19af801b028a7af2351cbe8261984e89d",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/checks/src/server/in-another-application.test.ts",
-      "digest": "363170d76e4ad94bee452980cd53e50b56ff061f4d7aa75aa83d4bb9b72cf477",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/checks/src/server/tickets-over-servers.test.ts",
-      "digest": "bebcc6038a4466a6646c11cb77dcbaff9dc2acd8c9a7417b9e0a91bc0c60c159",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/checks/src/beside-chat/with-host-app.ts",
-      "digest": "246119de149758508063bbf6bd0e60ef9d5d8fdb3ab4e26c37f7965ea63ad24b",
       "reason": "accounts-left"
     }
   ],

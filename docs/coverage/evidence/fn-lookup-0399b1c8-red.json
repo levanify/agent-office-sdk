@@ -1,0 +1,11 @@
+{
+  "id": "FN-LOOKUP",
+  "kind": "red",
+  "build": "0399b1c8f02157615cfd1b4c6308c2d3f861a8c2",
+  "run": "Bun 1.5.0 on the main branch before the repairs for large models",
+  "fixture": "packages/sheet/src/changing/large-model-repairs.test.ts",
+  "expected": "[\n-   \"missing\",\n-   \"missing\",\n-   \"missing\",\n+   \"calculated\",\n+   \"calculated\",\n+   \"calculated\",\n  ]\n\n- Expected  - 3\n+ Received  + 3",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n-   \"missing\",\n-   \"missing\",\n-   \"missing\",\n+   \"calculated\",\n+   \"calculated\",\n+   \"calculated\",\n  ]\n\n- Expected  - 3\n+ Received  + 3",
+  "file": "packages/sheet/src/changing/large-model-repairs.test.ts",
+  "title": "T06 stops a search for the nearest value that would look through too many empty cells [cap:FN-MATCH] [cap:FN-VLOOKUP] [cap:FN-LOOKUP] [cap:SH-33]"
+}
