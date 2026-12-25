@@ -4,7 +4,7 @@ import type { Scalar } from '../model/cell.ts'
 import type { Workbook } from '../model/open-workbook.ts'
 import type { OfferedResult, Touched, WorkbookReader } from '../model/workbook.ts'
 import { isFailure } from '../values/value.ts'
-import { agree, sameScalar } from './agreeing.ts'
+import { agree, isAsGood, sameScalar } from './agreeing.ts'
 import { kindBefore, type CellNode } from './cell-node.ts'
 import { load, type LineReading } from './cells.ts'
 import { Evaluation, type Before } from './evaluation.ts'
@@ -251,7 +251,10 @@ export class Calculator {
         !this.#evaluation.onlyExcelCells.has(node)
       )
         this.#differing.add(node)
-    const doubted = originalDoubt !== undefined || calculation.mode === 'manual' || this.#differences.length > 0
+    const doubted =
+      originalDoubt !== undefined ||
+      calculation.mode === 'manual' ||
+      this.#differences.some((d) => !isAsGood(d.saved, d.calculated))
     if (doubted) this.#doubt()
     for (const node of all) if (!this.#differing.has(node)) this.#writer.settleQuietly(node)
     this.#evaluation.remember(all)

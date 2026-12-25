@@ -190,6 +190,21 @@ describe('a file that may have been saved without calculating', () => {
     ])
     expect(made.settle()).toEqual([])
   })
+  it('N26 does not doubt it for rounding in the last digits or another way to group thousands', () => {
+    const made = new WorkedWorkbook({
+      sheets: {
+        S: {
+          ...cells,
+          A2: 672750,
+          B1: price('=A1*2', 4.000000000004),
+          B2: price('=TEXT(A2,"#,##0")&" INR"', '6,72,750 INR'),
+        },
+      },
+    })
+    expect(made.calculator.differences()).toHaveLength(2)
+    expect(made.states('C1', 'D1')).toEqual(['saved', 'saved'])
+    expect(made.value('B2')).toBe('6,72,750 INR')
+  })
   it('N26 moves nothing in a file that agrees, and keeps the digits Excel saved', () => {
     const made = new WorkedWorkbook({
       sheets: { S: { A1: 0.1, A2: 0.2, B1: price('=A1+A2', 0.3), C1: price('=B1*3', 0.9) } },
