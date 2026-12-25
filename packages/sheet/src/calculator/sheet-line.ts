@@ -29,6 +29,7 @@ export class SheetLine {
   readonly #cells: () => PlacesAlong
   readonly #changed = new Set<CellNode>()
   #index: LineIndex | undefined
+  #notWorthIt: (Stretch & { readonly length: number }) | undefined
   #blocks: readonly KeptBlock[] = []
   #blockAsked: Stretch | undefined
   #asked = 0
@@ -42,6 +43,7 @@ export class SheetLine {
   note(node: CellNode): void {
     if (this.#index !== undefined) this.#changed.add(node)
     if (this.#blocks.length > 0) this.#blocks = []
+    this.#notWorthIt = undefined
   }
   forget(now: number): void {
     if ((this.#index === undefined && this.#blocks.length === 0) || now - this.#lastAsked <= keptFor) return
@@ -72,6 +74,8 @@ export class SheetLine {
       cells = this.#cells(),
       { length, placeOf } = cells
     if (length < fewestCells || isShort(wanted)) return undefined
+    const known = this.#notWorthIt
+    if (known !== undefined && known.from === from && known.to === to && known.length === length) return undefined
     this.#lastAsked = now
     if (++this.#asked < 2 || this.#asked * length < worthwhile) return undefined
     for (const node of this.#changed)
@@ -105,7 +109,10 @@ export class SheetLine {
       filled++
       last = place
     }
-    if (last > filled * sparsest + fewestCells) return undefined
+    if (last > filled * sparsest + fewestCells) {
+      this.#notWorthIt = { ...wanted, length }
+      return undefined
+    }
     for (const node of unsettled) this.#changed.add(node)
     return new LineIndex(
       last,

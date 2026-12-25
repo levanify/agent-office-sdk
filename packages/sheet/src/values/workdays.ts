@@ -21,13 +21,18 @@ export function restDaysFrom(said: Scalar | undefined): RestDays | ErrorValue {
 }
 export function holidaysIn(desk: Desk, given: Value | undefined): ReadonlySet<number> | ErrorValue {
   const found = new Set<number>()
-  const problem = given === undefined ? undefined : eachValue(desk, given, (value) => {
-    if (value === null) return undefined
-    const serial = typeof value === 'boolean' ? failures.value : toNumber(value, desk.date1904), day = typeof serial === 'number' ? dayGiven(desk, serial) : serial
-    if ('error' in day) return day
-    found.add(day.serial)
-    return undefined
-  })
+  const problem =
+    given === undefined
+      ? undefined
+      : eachValue(desk, given, (value) => {
+          if (value === null) return undefined
+          const serial = typeof value === 'boolean' ? failures.value : toNumber(value, desk.date1904),
+            day = typeof serial === 'number' ? dayGiven(desk, serial) : serial
+          if ('error' in day) return day
+          found.add(day.serial)
+          return undefined
+        })
+  desk.spend(found.size)
   return problem ?? found
 }
 export class WorkWeek {
@@ -39,8 +44,12 @@ export class WorkWeek {
     this.#holidays = [...holidays].filter((h) => !this.#rests(h)).sort((a, b) => a - b)
     this.#each = rest.filter((r) => !r).length
   }
-  #rests(serial: number): boolean { return this.#rest[daysSince(serial, monday)] === true }
-  #holidaysFrom(from: number, to: number): number { return this.#holidays.filter((h) => h >= from && h <= to).length }
+  #rests(serial: number): boolean {
+    return this.#rest[daysSince(serial, monday)] === true
+  }
+  #holidaysFrom(from: number, to: number): number {
+    return this.#holidays.filter((h) => h >= from && h <= to).length
+  }
   count(from: number, to: number): number {
     if (from > to) return -this.count(to, from)
     const weeks = Math.floor((to - from + 1) / 7)
@@ -50,11 +59,17 @@ export class WorkWeek {
   }
   after(start: number, days: number): number | undefined {
     const way = Math.sign(days)
-    let at = start, left = Math.abs(days)
+    let at = start,
+      left = Math.abs(days)
     while (left > 0) {
-      const weeks = Math.floor((left - 1) / this.#each), to = at + way * 7 * weeks
+      const weeks = Math.floor((left - 1) / this.#each),
+        to = at + way * 7 * weeks
       if (to < 0 || to > lastSerial) return undefined
-      if (weeks > 0) { left -= weeks * this.#each - this.#holidaysFrom(Math.min(at + way, to), Math.max(at + way, to)); at = to; continue }
+      if (weeks > 0) {
+        left -= weeks * this.#each - this.#holidaysFrom(Math.min(at + way, to), Math.max(at + way, to))
+        at = to
+        continue
+      }
       at += way
       if (at < 0 || at > lastSerial) return undefined
       if (!this.#rests(at) && this.#holidaysFrom(at, at) === 0) left--

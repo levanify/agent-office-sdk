@@ -86,6 +86,14 @@ const isReady = (kind: Slot['kind'], value: Value): boolean =>
   typeof value === 'number'
     ? kind === 'number' || kind === 'value' || kind === 'values' || kind === 'strict'
     : (typeof value === 'string' || value === null) && kind === 'value'
+const read = (desk: Desk, value: Value): void => {
+  if (value instanceof Block) desk.spend((value.filled.rows * value.filled.columns) / 8)
+  else weighed(desk, value)
+}
+function made(desk: Desk, value: Value): Value {
+  if (value instanceof Block) desk.spend(value.filled.values.length / 8)
+  return weighed(desk, finite(value))
+}
 const holdsOne = (value: Value): boolean => value instanceof Block && value.rows === 1 && value.columns === 1
 const firstOf = (desk: Desk, value: Value): Scalar =>
   value instanceof Range ? desk.read(value, 0, 0) : value instanceof Block ? value.at(0, 0) : desk.one(value)
@@ -134,7 +142,7 @@ export function callOf(f: SheetFunction, inputs: readonly Run[], spreads: Spread
         taken.push(value)
         continue
       }
-      if (!isPointing && value instanceof Block) desk.spend((value.filled.rows * value.filled.columns) / 8)
+      if (!isPointing) read(desk, value)
       const each = value instanceof Block && reads[i] === true ? value.each : undefined
       if (each !== undefined && value instanceof Block) {
         many.push({ at: i, value: new Block(each.rows, each.columns, Array.from(each.values.keys())), each })
@@ -163,7 +171,7 @@ export function callOf(f: SheetFunction, inputs: readonly Run[], spreads: Spread
         taken.push(value)
       else return failed(value) ? value : failures.value
     }
-    if (many.length === 0) return weighed(desk, finite(f.calculate(desk, arranged(taken))))
+    if (many.length === 0) return made(desk, f.calculate(desk, arranged(taken)))
     const eachTime =
       1 + taken.reduce((sum: number, t) => sum + (t instanceof Block ? (t.filled.rows * t.filled.columns) / 8 : 0), 0)
     const blocks = many.map((m) => blockFor(desk, m.value)),
@@ -176,7 +184,7 @@ export function callOf(f: SheetFunction, inputs: readonly Run[], spreads: Spread
         const own = many[j]
         if (own === undefined) break
         const { at, each } = own,
-          picked = values[j] ?? null
+          picked = weighed(desk, values[j] ?? null)
         if (each !== undefined) {
           const range = typeof picked === 'number' ? (each.values[picked] ?? failures.missing) : picked
           if (!(range instanceof Range)) return failed(range) ? range : failures.value
@@ -188,7 +196,7 @@ export function callOf(f: SheetFunction, inputs: readonly Run[], spreads: Spread
         if (kind !== 'value' && isFailure(read)) return read
         all[at] = read
       }
-      const result = weighed(desk, finite(f.calculate(desk, arranged(all))))
+      const result = made(desk, f.calculate(desk, arranged(all)))
       return f.gives === 'block' ? firstOf(desk, result) : result
     }
     const [tests] = blocks,
