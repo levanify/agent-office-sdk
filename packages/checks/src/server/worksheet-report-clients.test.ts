@@ -5,7 +5,7 @@ import { openFiles, sheetWith } from './changed-in-office.ts'
 import { withInstalledClient } from './installed-client.ts'
 import { overHttp } from './over-http.ts'
 import { overMcp } from './over-mcp.ts'
-import { agentOf, company, emailOf, good, idIn, joins, type Caller } from './test-office.ts'
+import { agentOf, company, whomOf, good, idIn, joins, type Caller } from './test-office.ts'
 
 type Connect = (who: Caller) => OfficeActionClient
 async function exercise(surface: 'sdk' | 'http' | 'mcp', access: (origin: string) => Connect) {
@@ -125,7 +125,7 @@ async function exercise(surface: 'sdk' | 'http' | 'mcp', access: (origin: string
       await boss.approve(
         await boss.send('share', {
           id: acme.shared,
-          change: { kind: 'remove', from: emailOf(acme, 'mia') },
+          change: { kind: 'remove', from: whomOf(acme, 'mia') },
           changeId: boss.changeId(),
         }),
       ),

@@ -5,7 +5,7 @@ import { openFiles, type Files } from './changed-in-office.ts'
 import { judgeUpdatedLinks } from './linked-values.ts'
 import { overHttp } from './over-http.ts'
 import { overMcp } from './over-mcp.ts'
-import { agentOf, good, idIn, joins, numberIn, type Caller } from './test-office.ts'
+import { agentOf, good, idIn, joins, numberIn, principalOf, type Caller } from './test-office.ts'
 
 const outcome = (reply: Reply | Refusal) => (isRefusal(reply) ? reply.refused : reply['status'])
 const title = 'Slide 1/Title 1'
@@ -29,8 +29,8 @@ describe('a larger audience for a saved deck', () => {
     files = await openFiles()
     ;({ boss, mia } = files)
     ben = await joins(files.office, files.acme, 'ben', 'editor')
-    miaId = good(await files.office.settings.me(mia.key)).person.id
-    benId = good(await files.office.settings.me(ben.key)).person.id
+    miaId = await principalOf(mia)
+    benId = await principalOf(ben)
   }, 60_000)
   afterAll(async () => {
     await files.close()

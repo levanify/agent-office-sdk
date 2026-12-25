@@ -54,7 +54,7 @@ it('T12 lists every public Office edit with its role and version over typed HTTP
       expect(new Set(expected.map((item) => item.id)).size).toBe(expected.length)
       for (const who of [agent, overHttp(agent, files.origin).caller, overMcp(agent, files.origin)]) {
         expect(await operations(who, type.name, expected.length)).toEqual(expected)
-        for (const place of ['endSession', 'addSigningKey', 'putInTeam']) {
+        for (const place of ['addWorkspace', 'deleteOrganisation', 'giveOwner']) {
           expect(await who.send('fetch', { what: 'capabilities', id: type.name, place })).toHaveProperty(
             'refused',
             'invalid',

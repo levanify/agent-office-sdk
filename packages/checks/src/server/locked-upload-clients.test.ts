@@ -70,7 +70,7 @@ it('F04 opens a locked Word upload on the page of its owner and brings changes b
       visitor = web(boss),
       page = await visitor.get(path)
     expect([page.status, page.text]).toEqual([200, saying('Plan.docx')])
-    expect(await web({ key: 'nobody' }).get(path)).toHaveProperty('status', 303)
+    expect(await web({ shows: {} }).get(path)).toHaveProperty('status', 303)
     const wrong = await visitor.post(path, new URLSearchParams({ password: 'wrong staple' }))
     expect(wrong.text).toContain('This password does not open the file')
     expect(wrong.text).not.toContain('wrong staple')
@@ -90,23 +90,13 @@ it('F04 lets only the person who sent a locked file open it and limits the tries
   try {
     const { office, acme, boss, origin } = its,
       from = await sent(boss, 'Locked.xlsx', locked(await book(its))),
-      asked = good(
-        await office.signIn.askFor(boss.key, {
-          app: 'chat',
-          appName: 'Chat',
-          kind: 'agent',
-          onlyReads: false,
-          resource: `${origin}/mcp`,
-          days: 30,
-        }),
-      ),
-      inChat = good(await office.signIn.start(asked.arrival, asked.says.print))
+      inChat = await agentOf(boss)
     for (const [says, who, status] of [
       ['an editor of the same organisation', await joins(office, acme, 'mia', 'editor'), 404],
       ['another organisation', (await company(office, 'outside')).boss, 404],
       ['a session that only reads', await agentOf(boss, true), 404],
       ['a chat agent', inChat, 404],
-      ['nobody', { key: 'x'.repeat(40) }, 401],
+      ['nobody', { shows: { cookie: 'x'.repeat(40) } }, 401],
     ] as const)
       expect((await opens(origin, who, from, { password })).status, says).toBe(status)
     expect((await opens(origin, boss, 'up_nothing', { password })).status).toBe(404)

@@ -4,11 +4,11 @@
 
 Use [GitHub private vulnerability reporting](https://github.com/levanify/agent-office-sdk/security/advisories/new). Include the affected revision, component, expected boundary, observed impact and minimal steps using synthetic data. Keep the report private while maintainers investigate.
 
-Do not include real passwords, access tokens, one-time setup links, customer files, personal details or full logs. If a credential has been exposed, revoke or rotate it immediately. Removing a post or commit alone leaves existing copies usable.
+Do not include real passwords, access tokens, owner keys, customer files, personal details or full logs. If a credential has been exposed, revoke or rotate it immediately. Removing a post or commit alone leaves existing copies usable.
 
 ## Supported versions
 
-This project is in beta. Security reports are accepted against the latest beta, `0.1.0-beta.4`, and the current `main` branch. Fixes go into the next beta. There is no stable release, long-term support branch, guaranteed response time or production support commitment.
+This project is in beta. Security reports are accepted against the latest beta, `0.1.0-beta.5`, and the current `main` branch. Fixes go into the next beta. There is no stable release, long-term support branch, guaranteed response time or production support commitment.
 
 ## Maintainer process
 

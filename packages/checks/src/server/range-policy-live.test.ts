@@ -3,7 +3,7 @@ import { sheet } from '@office/sheet'
 import { expect, it } from 'vitest'
 import { cellsIn, openFiles, sheetWith } from './changed-in-office.ts'
 import { changing, goesLive } from './live-person.ts'
-import { good, numberIn } from './test-office.ts'
+import { headersOf, good, numberIn } from './test-office.ts'
 
 it('P10 E01 revalidates an editor change on the live connection and acknowledges an exact retry once [cap:SH-71] [cap:CMD-SPREADSHEET-RANGE-POLICY]', async () => {
   const files = await openFiles()
@@ -14,7 +14,7 @@ it('P10 E01 revalidates an editor change on the live connection and acknowledges
     const policy = { edit: 'rangePolicy', range: 'Sheet1!B1', grants: [person] }
     await boss.edit(id, [policy])
     const start = await fetch(origin + '/v1/files/' + id + '/snapshot', {
-      headers: { authorization: 'Bearer ' + mia.key },
+      headers: headersOf(mia.key),
     })
     expect(start.status).toBe(200)
     const file = new OpenArtifact(sheet, new Uint8Array(await start.arrayBuffer()))

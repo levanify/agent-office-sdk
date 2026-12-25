@@ -9,8 +9,9 @@ import { expect, it } from 'vitest'
 import { z } from 'zod'
 import { Browser } from './browser.ts'
 import { overMcp } from './over-mcp.ts'
-import { SignInService } from './sign-in-service.ts'
 import {
+  joins,
+  principalOf,
   agentOf,
   company,
   good,
@@ -129,7 +130,6 @@ function storage(place: Place, setup: Setup): Storage {
     files: service?.files ?? inspect,
     inspect,
     close: async () => {
-      await service?.stop()
       db.close()
     },
   }
@@ -154,31 +154,10 @@ async function verifyStore(backend: Storage) {
   await store.removeAll('second')
 }
 
-const email = 'writer@company.test'
 const record = z.record(z.string(), z.unknown())
-async function enter(origin: string, service: SignInService | undefined, invite?: string) {
-  const web = new Browser(origin)
-  if (service === undefined) {
-    const local = { email, password: 'synthetic test only' }
-    const start =
-      invite === undefined
-        ? await web.post('/sign-in', local)
-        : await web.post('/sign-in/new', { ...local, key: invite, name: 'Writer' })
-    const { arrival, organisations } = z
-      .object({ arrival: z.string(), organisations: z.array(z.object({ id: z.string() })) })
-      .parse(start.json)
-    expect((await web.post('/sign-in/organisation', { arrival, organisation: organisations[0]?.id })).status).toBe(200)
-  } else {
-    service.isUsedBy({ sub: 'writer', email, email_verified: true, name: 'Writer' })
-    const begun = await web.get('/sign-in/with/company' + (invite === undefined ? '' : '?invite=' + invite))
-    const redirect = new URL(begun.headers.get('location') ?? '')
-    expect(redirect.origin).toBe(service.issuer)
-    const there = await fetch(redirect, { redirect: 'manual' })
-    const back = new URL(there.headers.get('location') ?? '')
-    expect(back.origin).toBe(origin)
-    expect((await web.get(back.href)).status).toBe(303)
-  }
-  expect((await web.get('/v1/me')).json).toMatchObject({ person: { name: 'Writer' }, organisation: { name: 'Parity' } })
+async function enter(origin: string, cookie: string) {
+  const web = new Browser(origin, { cookie })
+  expect((await web.get('/v1/me')).json).toMatchObject({ person: { name: 'writer' }, organisation: { name: 'Parity' } })
   return web
 }
 
@@ -210,13 +189,13 @@ async function write(web: Browser, id: string, amount: number) {
   return idIn(edited, 'change')
 }
 
-async function create(web: Browser, office: Office, origin: string, boss: Caller) {
+async function create(web: Browser, origin: string, boss: Caller) {
   const viewer = overMcp(await agentOf(boss), origin)
   const id = idIn(await send(web, 'create', { type: 'spreadsheet', title: 'Forecast', changeId: 'g1-create' }))
   await write(web, id, 7)
   const change = await write(web, id, 9)
   await send(web, 'undo', { of: [change], changeId: 'g1-undo' })
-  const to = good(await office.settings.me(boss.key)).person.id
+  const to = await principalOf(boss)
   const asked = await send(web, 'share', { id, change: { kind: 'give', role: 'viewer', to }, changeId: 'g1-give' })
   expect(asked).toMatchObject({ status: 'waiting_for_approval' })
   expect(await viewer.send('fetch', { id })).toMatchObject({ refused: 'not_found' })
@@ -253,7 +232,6 @@ async function reopen(web: Browser, id: string) {
 
 async function exercise(setup: Setup, sheet: ReturnType<typeof spreadsheets>) {
   const place = await makePlace()
-  const service = setup === 'folder' ? undefined : new SignInService()
   let backend = storage(place, setup)
   let office = openOffice(place)
   try {
@@ -262,19 +240,14 @@ async function exercise(setup: Setup, sheet: ReturnType<typeof spreadsheets>) {
     await verifyStore(backend)
     const { port } = await office.listen({ port: 0 })
     await office.close()
-    await service?.start()
     const origin = 'http://127.0.0.1:' + port
     const start = async () => {
       const options: Partial<ServerOptions> = {
         origin,
         types: [sheet],
         files: backend.files,
-        signInWith:
-          service === undefined
-            ? []
-            : [{ name: 'company', title: 'Company', issuer: service.issuer, client: 'office' }],
         ...(setup === 'hosted analogue'
-          ? { plans: { trial: { name: 'Trial', days: 14, files: 10, people: 10, agentWork: 100, requests: null } } }
+          ? { plans: { trial: { name: 'Trial', days: 14, files: 10, agentWork: 100, requests: null } } }
           : {}),
       }
       office = openOffice(place, options)
@@ -282,27 +255,26 @@ async function exercise(setup: Setup, sheet: ReturnType<typeof spreadsheets>) {
     }
     await start()
     const team = await company(office, 'Parity')
-    const invitation = good(await office.settings.invite(team.boss.key, email, false))
-    const web = await enter(origin, service, invitation.key)
+    const { cookie = '' } = (await joins(office, team, 'writer')).shows
+    const web = await enter(origin, cookie)
     if (setup === 'hosted analogue') {
       expect((await web.get('/v1/organisation')).json).toMatchObject({ error: { refused: 'not_allowed' } })
       const admin = new Browser(origin)
-      expect((await admin.get('/v1/organisation', { authorization: 'Bearer ' + team.boss.key })).json).toMatchObject({
+      expect((await admin.get('/v1/organisation', team.boss.shows)).json).toMatchObject({
         plan: 'Trial',
       })
     }
-    const id = await create(web, office, origin, team.boss)
+    const id = await create(web, origin, team.boss)
     await office.close()
     await backend.close()
     backend = storage(place, setup)
     const stored = await Array.fromAsync(backend.inspect.writtenBefore(team.id, later()))
     expect(stored.some((path) => path.startsWith(team.id + '/' + id + '/'))).toBe(true)
     await start()
-    return { name, result: await reopen(await enter(origin, service), id) }
+    return { name, result: await reopen(await enter(origin, cookie), id) }
   } finally {
     await office.close()
     await backend.close()
-    await service?.stop()
     await place.drop()
   }
 }

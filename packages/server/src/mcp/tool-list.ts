@@ -1,5 +1,5 @@
 import { actions, isPreview, type ActionName } from '@office/core'
-import type { Entered } from '../access/sign-in.ts'
+import type { Entered } from '../access/visitors.ts'
 import { commonEdits, renaming } from '../actions/edit-listing.ts'
 import { publishedAction } from '../contract/published.ts'
 import type { Doors } from '../http/doors.ts'

@@ -9,7 +9,8 @@ import { request } from '../store/request.ts'
 import { upload } from '../store/upload.ts'
 import { freshId, printOf, type Entered } from '../store/together/transaction.ts'
 import type { Desk } from './handler.ts'
-import { openerFor, unlessShut } from './perform.ts'
+import { unlessShut } from '../access/why-shut.ts'
+import { openerFor } from './perform.ts'
 
 export interface SnapshotSent {
   readonly bytes: Uint8Array
@@ -35,7 +36,7 @@ export function snapshotOf(desk: Desk, key: string, id: string): Promise<Snapsho
     desk.keeper.work(openerFor(desk, key), [], async (work): Promise<SnapshotSent | Refusal> => {
       const { who } = work.asking,
         its = freshId('q')
-      if (who === undefined || who.resource !== '') return notThere()
+      if (who === undefined) return notThere()
       if (!who.only_reads) await work.tx.tell(request.add, { id: its })
       const about = await (who.only_reads
         ? work.about(id)
@@ -76,8 +77,8 @@ export interface SourceSent {
 export function giveSource(desk: Desk, key: string, id: string): Promise<SourceSent | Refusal> {
   return unlessShut(() =>
     desk.keeper.work(openerFor(desk, key), [], async (work): Promise<SourceSent | Refusal> => {
-      const { who, organisation } = work.asking,
-        its = who?.resource === '' ? await sourceFor(work, id) : undefined
+      const { organisation } = work.asking,
+        its = await sourceFor(work, id)
       return its === undefined || isRefusal(its)
         ? (its ?? notThere())
         : {

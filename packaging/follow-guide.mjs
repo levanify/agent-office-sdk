@@ -5,6 +5,7 @@ import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { signedBy } from './talk.mjs'
 import { tried } from './tried.mjs'
 
 const installOnly = process.argv[2] === '--install-only'
@@ -15,7 +16,6 @@ const customer = /^Save this as `package\.json`:[\s\S]*?(?=^## Let your agent wo
 const steps = customer.exec(guide)?.[0]
 if (steps === undefined) throw new Error('Missing customer installation steps')
 const folder = await mkdtemp(join(tmpdir(), 'office-guide-'))
-const boss = { email: 'olga@customer.example', password: 'a long password for trying' }
 const { check, done } = tried(),
   running = [],
   ours = { container: undefined },
@@ -25,8 +25,8 @@ const say = (text) => {
   },
   wait = (ms) => new Promise((go) => setTimeout(go, ms))
 
-function start(command, input) {
-  const child = spawn('sh', ['-c', command], { cwd: folder, env, detached: true, stdio: ['pipe', 'pipe', 'pipe'] }),
+function start(command) {
+  const child = spawn('sh', ['-c', command], { cwd: folder, env, detached: true, stdio: ['ignore', 'pipe', 'pipe'] }),
     its = { child, command, text: '', ended: false }
   for (const out of [child.stdout, child.stderr])
     out.setEncoding('utf8').on('data', (part) => {
@@ -35,18 +35,17 @@ function start(command, input) {
   child.once('close', () => {
     its.ended = true
   })
-  child.stdin.end(input)
   return its
 }
-async function run(command, input, tries = 8) {
+async function run(command, tries = 8) {
   say(`      ${command}`)
-  const its = start(command, input),
+  const its = start(command),
     [code] = await once(its.child, 'close')
   if (code === 0) return its.text
   if (tries === 0 || !its.text.includes('"refused":"again"')) throw new Error(`${command}\n${its.text}`)
   say('      the server says that it is busy, and to try again in a minute')
   await wait(15_000)
-  return run(command, input, tries - 1)
+  return run(command, tries - 1)
 }
 async function runOn(command) {
   say(`      ${command}   (goes on)`)
@@ -91,11 +90,6 @@ async function post(path, body, cookie) {
   if (!answer.ok) throw new Error(`${path}: ${JSON.stringify(said)}`)
   return said
 }
-async function opensTheLink(its) {
-  const link = await until(() => /http\S+#key=\S+/.exec(its.text)?.[0], its),
-    { arrival } = await post('/sign-in/new', { key: new URL(link).hash.slice('#key='.length), name: 'Olga', ...boss })
-  await post('/sign-in/found', { arrival, name: 'Customer' })
-}
 async function carryOut(command, isLeftRunning) {
   if (command.startsWith('docker run')) {
     ours.container = (await run(command)).trim().split('\n').at(-1)
@@ -107,10 +101,9 @@ async function carryOut(command, isLeftRunning) {
     )
     return ''
   }
-  if (!isLeftRunning)
-    return run(command, command.includes('office-signing-key') ? `${boss.email}\n${boss.password}\n` : undefined)
+  if (!isLeftRunning) return run(command)
   const its = await runOn(command)
-  if (command.includes('office.ts')) await opensTheLink(its)
+  if (command.includes('office.ts')) await answers('http://localhost:4200/health', its)
   if (command.includes('app-server.ts')) await answers('http://127.0.0.1:4311', its)
   if (command.includes('vite')) await answers('http://localhost:4310', its)
   return ''
@@ -215,15 +208,19 @@ try {
       cells.includes('200') && cells.includes('Typed by Nia'),
       read,
     )
+    const secret = /^HOST_APP_SECRET=(\S+)$/m.exec(await readFile(join(folder, '.env'), 'utf8'))?.[1] ?? '',
+      assistant = {
+        authorization: `Bearer ${signedBy(secret, 'http://localhost:4200', { id: 'user-7', name: 'Nia', organisation: { id: 'customer', name: 'Customer', role: 'member' }, agent: { id: 'assistant', name: 'Assistant' } })}`,
+      }
     const {
         result: { resources },
-      } = await post('/mcp', { jsonrpc: '2.0', id: 1, method: 'resources/list', params: {} }, mine),
+      } = await post('/mcp', { jsonrpc: '2.0', id: 1, method: 'resources/list', params: {} }, assistant),
       [view] = resources
     const {
       result: {
         contents: [shown],
       },
-    } = await post('/mcp', { jsonrpc: '2.0', id: 2, method: 'resources/read', params: { uri: view?.uri } }, mine)
+    } = await post('/mcp', { jsonrpc: '2.0', id: 2, method: 'resources/read', params: { uri: view?.uri } }, assistant)
     check(
       'the installed package has the view inside a chat, in one piece',
       shown.mimeType.startsWith('text/html') &&

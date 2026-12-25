@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { isRefusal, refuse } from '@office/core'
 import { fileWorkers, joinedTypes, type Office } from '@office/server'
 import {
+  whomOf,
   company,
   good,
   idIn,
@@ -48,13 +49,12 @@ describe('a file that is too large for this server', () => {
     await place.drop()
   })
   const gives = (what: string, to: string) => ({ id: what, change: { kind: 'give', to, role: 'viewer' } })
-  const emailOfBen = () => `ben@${acme.id.toLowerCase()}.test`
   const lastly = async () => (await boss.read(id, { place: 'Sheet1!A1:A2' }))['cells']
 
   it('T14 refuses to change, share, move or copy it at once when it was changed here, and says what still works [cap:WORK-H1]', async () => {
     const other = good(await small.settings.addWorkspace(boss.key, 'Other', 'UTC')).id
     const changed = await boss.tryEdit(id, [{ edit: 'setCells', at: 'Sheet1!A1', values: [[1]] }]),
-      shared = await boss.send('share', { ...gives(id, emailOfBen()), changeId: boss.changeId() }),
+      shared = await boss.send('share', { ...gives(id, whomOf(acme, 'ben')), changeId: boss.changeId() }),
       moved = await boss.send('share', { id, change: { kind: 'move', to: other }, changeId: boss.changeId() }),
       copied = await boss.send('download', { id, format: 'office' })
     for (const answer of [changed, shared, moved])
@@ -71,14 +71,16 @@ describe('a file that is too large for this server', () => {
       copy = await makes({ from: id }),
       other = good(await small.settings.addWorkspace(boss.key, 'Third', 'UTC')).id
     expect(await ben.send('fetch', { id: arrived, what: 'outline' })).toMatchObject({ refused: 'not_found' })
-    good(await boss.approve(await boss.do('share', gives(arrived, emailOfBen()))))
+    good(await boss.approve(await boss.do('share', gives(arrived, whomOf(acme, 'ben')))))
     expect(isRefusal(await ben.send('fetch', { id: arrived, what: 'outline' }))).toBe(false)
     good(await boss.approve(await boss.do('share', { id: arrived, change: { kind: 'move', to: other } })))
-    expect(await boss.send('share', { ...gives(copy, emailOfBen()), changeId: boss.changeId() })).toMatchObject({
+    expect(await boss.send('share', { ...gives(copy, whomOf(acme, 'ben')), changeId: boss.changeId() })).toMatchObject({
       refused: 'too_large',
     })
     good(await acme.boss.approve(await acme.boss.do('share', { id: copy, change: { kind: 'restrict', on: false } })))
-    expect(await boss.send('share', { ...gives(shared, emailOfBen()), changeId: boss.changeId() })).toMatchObject({
+    expect(
+      await boss.send('share', { ...gives(shared, whomOf(acme, 'ben')), changeId: boss.changeId() }),
+    ).toMatchObject({
       refused: 'too_large',
       message: saying('"Arrived"'),
     })
@@ -86,7 +88,7 @@ describe('a file that is too large for this server', () => {
   it('T14 tells a viewer who can read it when it is too large to be shown to them [cap:WORK-H1]', async () => {
     const theirs = idIn(await acme.boss.do('create', { type: 'spreadsheet', title: 'Shared orders', in: acme.shared }))
     await acme.boss.edit(theirs, [{ edit: 'setCells', at: 'Sheet1!A1', values: [['Orders']] }])
-    good(await acme.boss.approve(await acme.boss.do('share', gives(theirs, emailOfBen()))))
+    good(await acme.boss.approve(await acme.boss.do('share', gives(theirs, whomOf(acme, 'ben')))))
     expect(await ben.on(small).send('fetch', { id: theirs, what: 'content', place: 'Sheet1!A1' })).toMatchObject({
       refused: 'too_large',
       message: saying('role editor'),
@@ -98,7 +100,7 @@ describe('a file that is too large for this server', () => {
       copy = idIn(await acme.boss.do('create', { type: 'spreadsheet', title: 'Copy', from: id, in: space }))
     good(await acme.boss.approve(await acme.boss.do('share', { id: copy, change: { kind: 'restrict', on: false } })))
     good(await boss.approve(await boss.do('delete', { id: copy })))
-    good(await boss.approve(await boss.do('share', gives(space, emailOfBen()))))
+    good(await boss.approve(await boss.do('share', gives(space, whomOf(acme, 'ben')))))
     const back = await boss.do('restore', { id: copy, baseRevision: 0 })
     expect(back).toMatchObject({ status: 'waiting_for_approval' })
     good(await boss.approve(back))

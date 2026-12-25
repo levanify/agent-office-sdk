@@ -3,13 +3,12 @@ import { randomBytes } from 'node:crypto'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { parseEnv, promisify } from 'node:util'
-import { z } from 'zod'
+import { hostApp } from '@agent-access/client'
 import { localFolder, startLocalDatabase, startServer } from '@office/server'
 import { openAI } from './openai-chat.ts'
 import { startExampleChat } from './example-chat.ts'
-import { OfficeKey } from './example-people.ts'
 import { artifactProviders } from './settings.ts'
-import { builtApp, report, tell, whyNotStarted } from './run.ts'
+import { builtApp, isMissing, report, tell, whyNotStarted } from './run.ts'
 
 const office = 'http://localhost:4101',
   port = 4300
@@ -32,33 +31,16 @@ async function databaseForChat(): Promise<{ readonly owner: string; readonly pas
   return { owner: address.href, password }
 }
 
-async function localKey(folder: string, first: string | undefined): Promise<OfficeKey> {
-  const file = `${folder}/office-key.json`
-  if (first === undefined) return OfficeKey.parse(JSON.parse(await readFile(file, 'utf8')))
-  const send = async (path: string, body: object, cookie = ''): Promise<Response> => {
-    const answer = await fetch(office + path, {
-      method: 'POST',
-      headers: { origin: office, 'content-type': 'application/json', cookie },
-      body: JSON.stringify(body),
+async function localSecret(folder: string): Promise<string> {
+  const file = `${folder}/host-secret`,
+    there = await readFile(file, 'utf8').catch((error: unknown) => {
+      if (isMissing(error)) return undefined
+      throw error
     })
-    if (!answer.ok) throw new Error(`Local chat setup failed at ${path} (HTTP ${answer.status})`)
-    return answer
-  }
-  const account = { email: 'owner@chat.example', password: randomBytes(32).toString('hex') }
-  await writeFile(`${folder}/owner.json`, JSON.stringify(account), { flag: 'wx', mode: 0o600 })
-  const made = await send('/sign-in/new', { ...account, key: new URL(first).hash.slice(5), name: 'Local owner' })
-  const founded = await send('/sign-in/found', {
-    ...z.object({ arrival: z.string() }).parse(await made.json()),
-    name: 'Office chat',
-  })
-  const cookie = founded.headers
-    .getSetCookie()
-    .map((line) => line.split(';')[0])
-    .join('; ')
-  const key = OfficeKey.parse(await (await send('/v1/signing-keys', { name: 'Local chat' }, cookie)).json())
-  await writeFile(file, JSON.stringify(key), { flag: 'wx', mode: 0o600 })
-  await send('/sign-out', {}, cookie)
-  return key
+  if (there !== undefined) return there.trim()
+  const secret = randomBytes(32).toString('hex')
+  await writeFile(file, `${secret}\n`, { flag: 'wx', mode: 0o600 })
+  return secret
 }
 
 async function start(): Promise<void> {
@@ -67,7 +49,8 @@ async function start(): Promise<void> {
     openAIKey = process.env['OPENAI_API_KEY'] ?? parseEnv(await readFile('.env', 'utf8'))['OPENAI_API_KEY']
   if (openAIKey === undefined || openAIKey.trim() === '') throw new Error('Set OPENAI_API_KEY in the project .env file')
   await mkdir(folder, { recursive: true, mode: 0o700 })
-  const appFolder = await builtApp()
+  const appFolder = await builtApp(),
+    secret = await localSecret(folder)
   const started = await startServer({
     ...providers,
     database: await databaseForChat(),
@@ -75,17 +58,17 @@ async function start(): Promise<void> {
     port: 4101,
     host: '127.0.0.1',
     address: office,
+    people: (project) => hostApp({ ...project, project: 'office', secret, signInUrl: `http://localhost:${port}/` }),
     alsoFrom: [`http://localhost:${port}`],
     ...(appFolder === undefined ? {} : { appFolder }),
   })
-  const key = await localKey(folder, started.firstLink)
   const chat = await startExampleChat({
     office,
     port,
-    key,
+    key: { address: office, secret, organisation: { id: 'local', name: 'Office chat' } },
     responses: openAI(openAIKey),
     folder: fileURLToPath(new URL('../../dist-chat/', import.meta.url)),
-    person: { id: 'local-user', name: 'You', email: 'user@chat.example' },
+    person: { id: 'local-user', name: 'You' },
     report: (error) => {
       tell(`Chat request failed (${error instanceof Error ? error.name : 'unknown error'})`)
     },

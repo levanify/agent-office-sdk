@@ -35,7 +35,7 @@ const aloud = async (command, args, cwd) => {
 await rm(stage, { recursive: true, force: true })
 await mkdir(join(stage, 'server'), { recursive: true })
 await cp(join(out, 'THIRD-PARTY-LICENCES.txt'), join(stage, 'THIRD-PARTY-LICENCES.txt'))
-for (const name of ['serve', 'settings', 'trial', 'run', 'move', 'place-here', 'backup', 'restore'])
+for (const name of ['serve', 'settings', 'people', 'trial', 'run', 'move', 'place-here', 'backup', 'restore'])
   await writeFile(join(stage, 'server', `${name}.js`), await script(`app/src/server/${name}.ts`))
 await cp(join(from, '../compile-server.mjs'), join(stage, 'compile-server.mjs'))
 await cp(join(from, 'make-secrets.mjs'), join(stage, 'server/make-secrets.js'))
@@ -138,7 +138,7 @@ const { stdout } = await run(
   files = stdout.trim().split('\n')
 const mayBe = [
     /^\/app\/(package\.json|THIRD-PARTY-LICENCES\.txt|office-server)$/,
-    /^\/app\/server\/(settings|trial|run|move|place-here|backup|restore|make-secrets)\.js$/,
+    /^\/app\/server\/(settings|people|trial|run|move|place-here|backup|restore|make-secrets)\.js$/,
     /^\/app\/server\/licence-key\.pem$/,
     /^\/app\/node_modules\//,
   ],

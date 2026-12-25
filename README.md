@@ -28,7 +28,7 @@ bun --bun run --filter @office/app build
 bun run start
 ```
 
-The server starts PostgreSQL 16 in Docker. On first launch, **open the one-time link printed in the terminal** to create an account and organisation. Keep the link private. On later visits, open [localhost:4100](http://localhost:4100).
+The server starts PostgreSQL 16 in Docker. Open [localhost:4100](http://localhost:4100) and **sign in with the owner key that the terminal prints**. Keep the key private. For more people, [set up Agent Access](#set-up-agent-access) or [use your own application](docs/guide/run-it.md#who-your-people-are).
 
 ### Try a calculation
 
@@ -38,6 +38,70 @@ The server starts PostgreSQL 16 in Docker. On first launch, **open the one-time 
 4. Choose **Download → Excel file** to save an XLSX copy. Try **New → Upload files** to open an existing file.
 
 Press Ctrl+C to stop the server. Run `docker compose stop` to stop PostgreSQL while keeping its data. Restart with `bun run start`. Keep the ignored `.local/` directory and Docker volume together. If port 4100 is busy, use `PORT=4200 bun run start`. The database needs port 55432 and only one local checkout can run it at a time.
+
+## Set up Agent Access
+
+[Agent Access](https://github.com/levanify/agent-access-sdk) is a small server of its own. It keeps the accounts, groups and invitations for every Agent Kit product, so people sign in once for all of them. You need it to share files with other people. Alone, an owner key is enough.
+
+**1. Start Agent Access**
+
+```sh
+git clone https://github.com/levanify/agent-access-sdk.git
+cd agent-access-sdk
+pnpm install
+pnpm dev
+```
+
+It prints its address, http://localhost:8788, and an owner key. Sign in with the key, and give your name and email address. You now run this server.
+
+**2. Connect Agent Office**
+
+In Agent Access open **Projects**, and fill in **Connect a project**:
+
+| Field | On your own computer | On a server |
+| --- | --- | --- |
+| Name | Agent Office | Agent Office |
+| Address | `http://localhost:4100` | `https://office.example.com` |
+| Sign-in address | `http://localhost:4100/access/callback` | `https://office.example.com/access/callback` |
+| MCP address | `http://localhost:4100/mcp` | `https://office.example.com/mcp` |
+| Agents may be allowed to | `read`, `write` | the same |
+
+Press **Connect**. It shows three settings, and the secret only this once.
+
+**3. Give Agent Office the three settings**
+
+In the folder of Agent Office, with the values you got:
+
+```sh
+export AGENT_ACCESS_URL=http://localhost:8788
+export AGENT_ACCESS_ID=project_…
+export AGENT_ACCESS_SECRET=secret_…
+bun run start
+```
+
+Open http://localhost:4100 and sign in. You go to Agent Access, and come back signed in.
+
+**4. Bring people in**
+
+In Agent Access, make an organisation and invite people to it by email address. Then open a file here, press **Share**, and choose a person, a group or everybody in the organisation.
+
+**5. Connect an agent**
+
+Agents sign in by themselves. For Claude Code:
+
+```sh
+claude mcp add --transport http agent-office http://localhost:4100/mcp
+```
+
+Start Claude Code, type `/mcp`, choose agent-office and sign in. A page of Agent Access asks what the agent may do. Under **Your agents** there, you can take that back, or make a key for a script that cannot open a browser.
+
+**Good to know**
+
+- Set only one of `AGENT_ACCESS_…`, `HOST_APP_…` and `OWNER_KEY`. With two of them the server does not start.
+- Decide before you begin to work. With another one of the three, people get other IDs, and cannot open what they made before.
+- Outside your own computer both servers need an `https://` address. Set `OFFICE_ADDRESS` to the one of Office. [Run Agent Access](https://github.com/levanify/agent-access-sdk/blob/main/docs/self-hosting.md) has its settings, with sign-in by Google or a company account.
+- For the [container](docs/guide/run-it.md#who-your-people-are), put the three settings in `.env` beside `compose.yaml`. In Docker, `localhost` is the container itself, so give Agent Access an address that the container can reach too.
+- Whoever is removed in Agent Access loses access here within about 10 seconds.
 
 ## Use the SDK
 
@@ -52,13 +116,13 @@ The SDK packages are built locally. After building the app, run `bun --no-env-fi
 
 ### Explore the API
 
-With the server running, inspect the available actions and edit examples without creating a key.
+With the server running, inspect the available actions and edit examples without a key.
 
 ```sh
 curl -fsS http://localhost:4100/v1/description
 ```
 
-For authenticated calls, open **Settings → Agents and apps** and create a read-only key to start. Keep it in a secret store. The MCP endpoint is `http://localhost:4100/mcp`. HTTP clients send JSON to `POST /v1/<action>`. Both use the same permissions and history. See the [worked example](docs/guide/agents.md) to create, edit and download a file.
+For authenticated calls, open **Settings → Agents and apps**. It shows the MCP endpoint, `http://localhost:4100/mcp`, and how to connect an agent. HTTP clients send JSON to `POST /v1/<action>`. Both use the same permissions and history. See the [worked example](docs/guide/agents.md) to create, edit and download a file.
 
 ## Develop and contribute
 

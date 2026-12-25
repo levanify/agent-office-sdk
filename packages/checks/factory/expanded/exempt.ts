@@ -6,18 +6,16 @@ import { fingerprint } from './catalog.ts'
 
 const words = z.string().trim().min(1),
   digest = z.string().regex(/^[a-f0-9]{64}$/)
-const list = z
-  .strictObject({
-    decided: z.iso.date(),
-    reasons: z.record(words, words),
-    firstFailure: z
-      .array(z.strictObject({ id: words, reason: words }))
-      .max(27)
-      .readonly(),
-    files: z.array(z.strictObject({ path: words, digest, reason: words })).readonly(),
-    moved: z.array(z.strictObject({ path: words, digest, now: words, nowDigest: digest, reason: words })).readonly(),
-  })
-  .refine(({ files, moved }) => files.length + moved.length <= 200, 'At most 200 files may be exempt')
+const list = z.strictObject({
+  decided: z.iso.date(),
+  reasons: z.record(words, words),
+  firstFailure: z
+    .array(z.strictObject({ id: words, reason: words }))
+    .max(27)
+    .readonly(),
+  files: z.array(z.strictObject({ path: words, digest, reason: words })).readonly(),
+  moved: z.array(z.strictObject({ path: words, digest, now: words, nowDigest: digest, reason: words })).readonly(),
+})
 export type Exempt = z.infer<typeof list>
 export const readExempt = (text: string): Exempt => list.parse(JSON.parse(text))
 

@@ -11,6 +11,7 @@ export const travels = [
   'link',
   'member',
   'pdf_bates',
+  'principal',
   'request',
   'review_item',
   'search_entry',
@@ -18,8 +19,6 @@ export const travels = [
   'snapshot',
   'source_file',
   'source_use',
-  'team',
-  'team_member',
   'workspace',
 ] as const
 export const staysBehind = [
@@ -27,9 +26,7 @@ export const staysBehind = [
   'agent_work',
   'app_version',
   'approval',
-  'arrival',
   'export',
-  'invite',
   'job',
   'look',
   'move_in',
@@ -38,14 +35,11 @@ export const staysBehind = [
   'search_word',
   'sent',
   'sheet_filter_view',
-  'signed_once',
-  'signing_key',
   'taken_away',
   'upload',
 ] as const
 export type Travels = (typeof travels)[number]
 export const changedOnTheWay: Readonly<Partial<Record<Travels, string>>> = {
   artifact: "jsonb_build_object('server', null, 'server_until', null)",
-  session:
-    "jsonb_build_object('key_print', 'moved ' || t.id, 'refresh_print', null, 'old_refresh_print', null, 'client_id', null, 'signed_with', null, 'ended_at', coalesce(t.ended_at, now()))",
+  session: "jsonb_build_object('principals', '[]'::jsonb)",
 }

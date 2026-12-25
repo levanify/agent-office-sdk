@@ -1,7 +1,8 @@
 import { connectionHeader, contractVersion, isRefusal, versionHeader } from '@office/core'
 import { Hono } from 'hono'
 import { actionCalled } from '../actions/handlers.ts'
-import { perform, unlessShut } from '../actions/perform.ts'
+import { unlessShut } from '../access/why-shut.ts'
+import { perform } from '../actions/perform.ts'
 import { answered, jsonOf, refused, statusOf } from './answers.ts'
 import { keyOf } from './caller.ts'
 import { describeAll } from './description.ts'
@@ -14,13 +15,31 @@ export function actionRoutes(doors: Doors): Hono {
     return c.json(describeAll(doors.contract, doors.version, doors.types, doors.versions.all))
   })
   app.post('/v1/:action', async (c, next) => {
-    const name = actionCalled(c.req.param('action')), key = keyOf(c, doors)
-    if (name === undefined) { await next(); return undefined }
+    const name = actionCalled(c.req.param('action')),
+      key = keyOf(c, doors)
+    if (name === undefined) {
+      await next()
+      return undefined
+    }
     if (isRefusal(key)) return refused(c, key)
-    const raw = await jsonOf(c), spoken = isRefusal(raw) ? raw : await unlessShut(async () => doors.versions.spoken(await doors.whoUses.versionOf(key, c.req.header(versionHeader))))
-    if (isRefusal(spoken)) { c.header(versionHeader, contractVersion); return refused(c, spoken) }
-    const answer = await perform(doors.desk, { key, connection: c.req.header(connectionHeader) }, name, spoken.request(name, raw))
-    if (!isRefusal(answer) || (answer.refused !== 'no_session' && answer.refused !== 'closed')) await doors.whoUses.called(key, name, 'http', spoken.version).catch(doors.report)
+    const raw = await jsonOf(c),
+      spoken = isRefusal(raw)
+        ? raw
+        : await unlessShut(async () =>
+            doors.versions.spoken(await doors.whoUses.versionOf(key, c.req.header(versionHeader))),
+          )
+    if (isRefusal(spoken)) {
+      c.header(versionHeader, contractVersion)
+      return refused(c, spoken)
+    }
+    const answer = await perform(
+      doors.desk,
+      { key, connection: c.req.header(connectionHeader) },
+      name,
+      spoken.request(name, raw),
+    )
+    if (!isRefusal(answer) || (answer.refused !== 'no_session' && answer.refused !== 'closed'))
+      await doors.whoUses.called(key, name, 'http', spoken.version).catch(doors.report)
     for (const [header, value] of spoken.headers) c.header(header, value)
     const said = spoken.answer(name, answer)
     return isRefusal(said) && isRefusal(answer) ? refused(c, said, statusOf(answer.refused)) : answered(c, said)

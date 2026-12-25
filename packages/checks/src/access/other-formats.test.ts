@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { compoundParts } from '../engines/compound-bytes.ts'
 import { unlockedFile } from '../engines/office-lock.ts'
 import { password, takesLocked } from '../server/locked-files.ts'
-import { emailOf, good, idIn, type Caller } from '../server/test-office.ts'
+import { whomOf, good, idIn, type Caller } from '../server/test-office.ts'
 import { bytesAt, sends, sharesWith, takesFrom } from './marked-files.ts'
 import { everyWord, words, wordsIn } from './marked-words.ts'
 import { realOffice, type RealOffice } from './office-with-real-files.ts'
@@ -121,7 +121,7 @@ describe('every other format of a download', () => {
       ['com', 'commenter'],
       ['edi', 'editor'],
     ] as const)
-      await sharesWith(boss, openBook, emailOf(all.acme, name), role)
+      await sharesWith(boss, openBook, whomOf(all.acme, name), role)
     files = { ...all.files, openBook }
   }, 600_000)
   afterAll(async () => {
@@ -274,7 +274,7 @@ describe('every other format of a download', () => {
   it('P04 P06 shuts the link of each format when the person has lost the file [cap:DO-70] [cap:DO-71] [cap:SH-79]', async () => {
     const { acme, people } = all,
       given = [files.book, files.openBook, files.deck, files.report],
-      email = emailOf(acme, 'otto'),
+      email = whomOf(acme, 'otto'),
       links: (readonly [Wish, string])[] = [],
       open: unknown[] = []
     for (const id of given) await sharesWith(acme.boss, id, email, 'viewer')

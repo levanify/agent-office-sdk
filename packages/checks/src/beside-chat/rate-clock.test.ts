@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import { limits } from '@office/server'
-import { joins } from '../server/test-office.ts'
+import { headersOf, joins } from '../server/test-office.ts'
 import { Browser } from '../server/browser.ts'
 import { Site } from './site.ts'
 
@@ -10,7 +10,7 @@ it('V11 restores the same visitor budget only in the next server minute [cap:WOR
   try {
     const who = await joins(site.office, await site.found(), 'visitor')
     const browser = new Browser(site.address)
-    const request = () => browser.get('/v1/people', { authorization: 'Bearer ' + who.key })
+    const request = () => browser.get('/v1/people', headersOf(who.key))
     for (let n = 0; n < limits.inAMinute.key; n += 20) {
       const replies = await Promise.all(Array.from({ length: Math.min(20, limits.inAMinute.key - n) }, request))
       for (const reply of replies) expect(reply.status).toBe(200)

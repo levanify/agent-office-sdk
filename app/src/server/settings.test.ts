@@ -5,55 +5,144 @@ import { z } from 'zod'
 import { readSettings, type Environment } from './settings.ts'
 import { trialIn } from './trial.ts'
 
-const whole: Environment = { PATH: '/bin', OFFICE_ADDRESS: 'https://office.example.com', OFFICE_DATABASE: 'postgres://office_owner@database:5432/office', OFFICE_DATABASE_PASSWORD: 'p@ss/word', OFFICE_FILES: '/data/files' }
-const trial = { days: 14, files: 100, people: 5, agentWork: 200, requests: null, agentWorkOfAllTrials: 500, letters: 'print' }
+const whole: Environment = {
+  PATH: '/bin',
+  OFFICE_ADDRESS: 'https://office.example.com',
+  OFFICE_DATABASE: 'postgres://office_owner@database:5432/office',
+  OFFICE_DATABASE_PASSWORD: 'p@ss/word',
+  OFFICE_FILES: '/data/files',
+}
+const trial = { days: 14, files: 100, agentWork: 200, requests: null, agentWorkOfAllTrials: 500, letters: 'print' }
 const files: Readonly<Record<string, string>> = {
   '/run/trial': JSON.stringify(trial),
-  '/run/password': 'from a file\n', '/run/empty': '\n', '/run/licence': 'a.b.c', '/run/sign-in': JSON.stringify([{ name: 'entra', title: 'Sign in with Microsoft', issuer: 'https://login.example.com/v2.0', client: 'office', secret: 's' }]), '/run/no-name': '[{ "title": "x" }]', '/run/broken': '{',
+  '/run/password': 'from a file\n',
+  '/run/empty': '\n',
+  '/run/licence': 'a.b.c',
+  '/run/broken': '{',
 }
-const readFile = async (path: string): Promise<string> => { const text = files[path]; if (text === undefined) throw new Error(`ENOENT ${path}`); return Promise.resolve(text) }
+const readFile = async (path: string): Promise<string> => {
+  const text = files[path]
+  if (text === undefined) throw new Error(`ENOENT ${path}`)
+  return Promise.resolve(text)
+}
 const read = (more: Environment = {}, publicKey?: string) => readSettings({ ...whole, ...more }, readFile, publicKey)
 
-const complaint = (more: Environment, publicKey?: string): Promise<string | undefined> => read(more, publicKey).then(() => undefined, (error: unknown) => { if (error instanceof CannotStart) return error.message; throw error })
+const complaint = (more: Environment, publicKey?: string): Promise<string | undefined> =>
+  read(more, publicKey).then(
+    () => undefined,
+    (error: unknown) => {
+      if (error instanceof CannotStart) return error.message
+      throw error
+    },
+  )
 
 describe('the settings of a server', () => {
   it('V01 reads everything from the environment', async () => {
-    expect(await read()).toEqual({ address: 'https://office.example.com', port: 4100, host: '127.0.0.1', files: '/data/files', database: { owner: 'postgres://office_owner:p%40ss%2Fword@database:5432/office', password: 'p@ss/word' }, alsoFrom: [], signInWith: [] })
+    expect(await read()).toEqual({
+      address: 'https://office.example.com',
+      port: 4100,
+      host: '127.0.0.1',
+      files: '/data/files',
+      database: { owner: 'postgres://office_owner:p%40ss%2Fword@database:5432/office', password: 'p@ss/word' },
+      alsoFrom: [],
+    })
   })
   it('V01 takes secrets from files, and the file before the environment', async () => {
-    expect(await read({ OFFICE_DATABASE_PASSWORD_FILE: '/run/password' })).toMatchObject({ database: { password: 'from a file' } })
-    expect(await read({ OFFICE_SIGN_IN_FILE: '/run/sign-in' })).toMatchObject({ signInWith: [{ name: 'entra', secret: 's' }] })
+    expect(await read({ OFFICE_DATABASE_PASSWORD_FILE: '/run/password' })).toMatchObject({
+      database: { password: 'from a file' },
+    })
   })
   it('V02 takes the pages of a customer, also with a slash at the end', async () => {
-    expect(await read({ OFFICE_OTHER_ADDRESSES: 'https://crm.example.com/, http://localhost:3000', OFFICE_PORT: '8080', OFFICE_HOST: '0.0.0.0', OFFICE_SERVER_NAME: 'one' })).toMatchObject({ alsoFrom: ['https://crm.example.com', 'http://localhost:3000'], port: 8080, host: '0.0.0.0', server: 'one' })
+    expect(
+      await read({
+        OFFICE_OTHER_ADDRESSES: 'https://crm.example.com/, http://localhost:3000',
+        OFFICE_PORT: '8080',
+        OFFICE_HOST: '0.0.0.0',
+        OFFICE_SERVER_NAME: 'one',
+      }),
+    ).toMatchObject({
+      alsoFrom: ['https://crm.example.com', 'http://localhost:3000'],
+      port: 8080,
+      host: '0.0.0.0',
+      server: 'one',
+    })
   })
   it.each<readonly [string, Environment]>([
-    ['OFFICE_ADDRESS', { OFFICE_ADDRESS: undefined }], ['OFFICE_ADDRESS', { OFFICE_ADDRESS: '  ' }], ['OFFICE_ADDRESS', { OFFICE_ADDRESS: 'office.example.com' }], ['OFFICE_ADDRESS', { OFFICE_ADDRESS: 'https://example.com/office' }],
-    ['OFFICE_DATABASE', { OFFICE_DATABASE: undefined }], ['OFFICE_DATABASE', { OFFICE_DATABASE: 'mysql://office@database/office' }], ['OFFICE_DATABASE_PASSWORD', { OFFICE_DATABASE: 'postgres://office:secret@database/office' }],
-    ['OFFICE_DATABASE_PASSWORD', { OFFICE_DATABASE_PASSWORD: undefined }], ['OFFICE_DATABASE_PASSWORD_FILE', { OFFICE_DATABASE_PASSWORD_FILE: '/run/nothing' }], ['OFFICE_DATABASE_PASSWORD_FILE', { OFFICE_DATABASE_PASSWORD_FILE: '/run/empty' }],
-    ['OFFICE_FILES', { OFFICE_FILES: '' }], ['OFFICE_PORT', { OFFICE_PORT: 'http' }], ['OFFICE_PORT', { OFFICE_PORT: '70000' }], ['OFFICE_OTHER_ADDRESSES', { OFFICE_OTHER_ADDRESSES: 'https://a.example.com, *' }],
-    ['OFFICE_SIGN_IN_FILE', { OFFICE_SIGN_IN_FILE: '/run/no-name' }], ['OFFICE_TRIAL_FILE', { OFFICE_TRIAL_FILE: '/run/sign-in' }], ['OFFICE_TRIAL_FILE', { OFFICE_TRIAL_FILE: '/run/broken' }], ['OFFICE_SIGN_IN_FILE', { OFFICE_SIGN_IN_FILE: '/run/broken' }], ['OFFICE_LICENCE_FILE', { OFFICE_LICENCE_FILE: '/run/licence' }], ['OFFICE_ADRESS', { OFFICE_ADRESS: 'https://office.example.com' }],
+    ['OFFICE_ADDRESS', { OFFICE_ADDRESS: undefined }],
+    ['OFFICE_ADDRESS', { OFFICE_ADDRESS: '  ' }],
+    ['OFFICE_ADDRESS', { OFFICE_ADDRESS: 'office.example.com' }],
+    ['OFFICE_ADDRESS', { OFFICE_ADDRESS: 'https://example.com/office' }],
+    ['OFFICE_DATABASE', { OFFICE_DATABASE: undefined }],
+    ['OFFICE_DATABASE', { OFFICE_DATABASE: 'mysql://office@database/office' }],
+    ['OFFICE_DATABASE_PASSWORD', { OFFICE_DATABASE: 'postgres://office:secret@database/office' }],
+    ['OFFICE_DATABASE_PASSWORD', { OFFICE_DATABASE_PASSWORD: undefined }],
+    ['OFFICE_DATABASE_PASSWORD_FILE', { OFFICE_DATABASE_PASSWORD_FILE: '/run/nothing' }],
+    ['OFFICE_DATABASE_PASSWORD_FILE', { OFFICE_DATABASE_PASSWORD_FILE: '/run/empty' }],
+    ['OFFICE_FILES', { OFFICE_FILES: '' }],
+    ['OFFICE_PORT', { OFFICE_PORT: 'http' }],
+    ['OFFICE_PORT', { OFFICE_PORT: '70000' }],
+    ['OFFICE_OTHER_ADDRESSES', { OFFICE_OTHER_ADDRESSES: 'https://a.example.com, *' }],
+    ['OFFICE_TRIAL_FILE', { OFFICE_TRIAL_FILE: '/run/password' }],
+    ['OFFICE_TRIAL_FILE', { OFFICE_TRIAL_FILE: '/run/broken' }],
+    ['OFFICE_LICENCE_FILE', { OFFICE_LICENCE_FILE: '/run/licence' }],
+    ['OFFICE_ADRESS', { OFFICE_ADRESS: 'https://office.example.com' }],
   ])('V01 names %s when it is missing or wrong', async (name, more) => {
     const said = await complaint(more)
     expect({ names: said?.includes(name), shows: said?.includes('secret@') }).toEqual({ names: true, shows: false })
   })
   it('V06 has trials only when a file says so, and never in a copy for one customer', async () => {
     expect((await read()).plans).toBeUndefined()
-    expect((await read({ OFFICE_TRIAL_FILE: '/run/trial' })).plans).toMatchObject({ trial: { name: 'Trial', days: 14, files: 100, requests: null }, agentWorkOfAllTrials: 500 })
-    expect(await complaint({ OFFICE_TRIAL_FILE: '/run/trial', OFFICE_LICENCE_FILE: '/run/licence' }, 'a key')).toContain('OFFICE_TRIAL_FILE')
+    expect((await read({ OFFICE_TRIAL_FILE: '/run/trial' })).plans).toMatchObject({
+      trial: { name: 'Trial', days: 14, files: 100, requests: null },
+      agentWorkOfAllTrials: 500,
+    })
+    expect(
+      await complaint({ OFFICE_TRIAL_FILE: '/run/trial', OFFICE_LICENCE_FILE: '/run/licence' }, 'a key'),
+    ).toContain('OFFICE_TRIAL_FILE')
   })
   it('V06 hands each letter to the service that the file names, with its secret, and says when that did not work', async () => {
-    const came: unknown[] = [], service = createServer((asks, answer) => { let body = ''; asks.on('data', (part) => { body += String(part) }); asks.on('end', () => { came.push([asks.headers.authorization, z.unknown().parse(JSON.parse(body))]); answer.writeHead(came.length === 1 ? 200 : 500).end('{}') }) })
-    await new Promise<void>((go) => { service.listen(0, '127.0.0.1', go) })
-    const at = service.address(), address = `http://127.0.0.1:${typeof at === 'object' && at !== null ? at.port : 0}/emails`
-    const { letters } = trialIn(JSON.stringify({ ...trial, letters: { address, from: 'office@example.com', secret: 'key-1' } }), () => undefined), letter = { which: 'trial', organisation: undefined, to: ['ana@acme.test'], subject: 'Hello', text: 'Open this' } as const
+    const came: unknown[] = [],
+      service = createServer((asks, answer) => {
+        let body = ''
+        asks.on('data', (part) => {
+          body += String(part)
+        })
+        asks.on('end', () => {
+          came.push([asks.headers.authorization, z.unknown().parse(JSON.parse(body))])
+          answer.writeHead(came.length === 1 ? 200 : 500).end('{}')
+        })
+      })
+    await new Promise<void>((go) => {
+      service.listen(0, '127.0.0.1', go)
+    })
+    const at = service.address(),
+      address = `http://127.0.0.1:${typeof at === 'object' && at !== null ? at.port : 0}/emails`
+    const { letters } = trialIn(
+        JSON.stringify({ ...trial, letters: { address, from: 'office@example.com', secret: 'key-1' } }),
+        () => undefined,
+      ),
+      letter = {
+        which: 'last',
+        organisation: 'org_1',
+        to: ['ana@acme.test'],
+        subject: 'Hello',
+        text: 'Open this',
+      } as const
     await letters?.(letter)
-    expect(came).toEqual([['Bearer key-1', { from: 'office@example.com', to: ['ana@acme.test'], subject: 'Hello', text: 'Open this' }]])
+    expect(came).toEqual([
+      ['Bearer key-1', { from: 'office@example.com', to: ['ana@acme.test'], subject: 'Hello', text: 'Open this' }],
+    ])
     await expect(letters?.(letter)).rejects.toBeInstanceOf(Error)
-    await new Promise<void>((go) => { service.close(() => { go() }) })
+    await new Promise<void>((go) => {
+      service.close(() => {
+        go()
+      })
+    })
   })
   it('V03 asks for a licence file in a copy that needs one', async () => {
     expect((await complaint({}, 'a key'))?.includes('OFFICE_LICENCE_FILE')).toBe(true)
-    expect(await read({ OFFICE_LICENCE_FILE: '/run/licence' }, 'a key')).toMatchObject({ licence: { file: 'a.b.c', publicKey: 'a key' } })
+    expect(await read({ OFFICE_LICENCE_FILE: '/run/licence' }, 'a key')).toMatchObject({
+      licence: { file: 'a.b.c', publicKey: 'a key' },
+    })
   })
 })

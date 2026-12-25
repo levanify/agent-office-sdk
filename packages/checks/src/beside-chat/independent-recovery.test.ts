@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { expect, it } from 'vitest'
 import { sheetWith } from '../server/changed-in-office.ts'
-import { emailOf, good, joins } from '../server/test-office.ts'
+import { whomOf, good, joins } from '../server/test-office.ts'
 import { builtPage } from './built-pages.ts'
 import { cellsOf, saved, toCell, until } from './hands.ts'
 import { guest } from './recovery-guest.ts'
@@ -55,7 +55,7 @@ it('P03 leaves private edits sealed after file access is revoked [cap:SH-67]', a
       { boss } = team
     const member = await joins(site.office, team, 'ben')
     const id = await sheetWith(boss, 'Revoked', [[10]], team.shared)
-    const address = emailOf(team, 'ben')
+    const address = whomOf(team, 'ben')
     good(await boss.approve(await boss.do('share', { id, change: { kind: 'give', to: address, role: 'editor' } })))
     const { page, context } = await site.as(member, '/files/' + id)
     await page.getByRole('grid').waitFor()

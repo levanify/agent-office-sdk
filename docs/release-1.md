@@ -1,6 +1,6 @@
 # Version 1: what is in it
 
-This page describes the fourth beta, `v0.1.0-beta.4` of 25 December 2026. The files say `0.1.3`. The facts come from the code and the tests as they stood on 23 December 2026, and the eight chart kinds, the repairs of 24 December and the new PDF editor of 25 December are added. The [release notes](release-notes.md) say how to install it.
+This page describes the fifth beta, `v0.1.0-beta.5` of 25 December 2026. The files say `0.1.4`. The facts come from the code and the tests as they stood on 23 December 2026, and the eight chart kinds, the repairs of 24 December the new PDF editor and the move of accounts to Agent Access of 25 December are added. The [release notes](release-notes.md) say how to install it.
 
 **Beta.** Spreadsheets, documents and slide decks work and are tested here, but not every feature has been compared with Microsoft Office. Keep the original of every file that matters.
 

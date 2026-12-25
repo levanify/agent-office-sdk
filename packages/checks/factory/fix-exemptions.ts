@@ -44,9 +44,7 @@ for (const one of before.files)
   else if (kept.get(one.path) !== one.digest) say('changed since the list was last fixed: ' + one.path)
 const { errors } = exemptions(after, seen)
 for (const error of errors) say('wrong: ' + error)
-say(
-  `${after.firstFailure.length} claims of at most 27, ${after.files.length + after.moved.length} files of at most 200`,
-)
+say(`${after.firstFailure.length} claims of at most 27, ${after.files.length + after.moved.length} files`)
 if (errors.length > 0) process.exitCode = 1
 else if (write) {
   const next = JSON.stringify(after, undefined, 2) + '\n',

@@ -3,7 +3,7 @@ import { overMcp } from '../server/over-mcp.ts'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import type { Page } from 'playwright-core'
 import { z } from 'zod'
-import { agentOf, emailOf, good, idIn, joins, listIn, type Caller, type Company } from '../server/test-office.ts'
+import { agentOf, whomOf, good, idIn, joins, listIn, type Caller, type Company } from '../server/test-office.ts'
 import { cellsOf, saved, toCell, until } from './hands.ts'
 import { Site } from './site.ts'
 
@@ -582,7 +582,7 @@ describe('working in a file in our own app', () => {
       await boss.approve(
         await boss.send('share', {
           id,
-          change: { kind: 'give', to: emailOf(acme, 'eve'), role: 'viewer' },
+          change: { kind: 'give', to: whomOf(acme, 'eve'), role: 'viewer' },
           changeId: boss.changeId(),
         }),
       ),

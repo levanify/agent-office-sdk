@@ -60,6 +60,7 @@ The research reports record what we found at the time. Where one disagrees with 
 | TypeScript, in its latest stable version, with the strictest types | 18 December 2026 |
 | Hosted data in Singapore | 18 December 2026 |
 | Everything runs on one computer for now. Later the owner opens Cloudflare and Supabase accounts for the hosted service | 18 December 2026 |
+| People, organisations, groups and agents come from Agent Access, from the application that Office is part of, or from one owner key. Office keeps no accounts | 25 December 2026 |
 | People try the hosted app first. Then they build on our service, or buy the SDK and run it themselves | 18 December 2026 |
 | Everything is organised by organisation, each with its own users. Sharing between organisations is planned for later, has to be intentional on both sides, and is not built now | 18 December 2026 |
 | No React effects, strict React rules, 60 frames a second, and checks for correctness and speed in every build | 18 December 2026 |

@@ -7,7 +7,7 @@ import { withInstalledClient } from './installed-client.ts'
 
 import { overHttp } from './over-http.ts'
 import { overMcp } from './over-mcp.ts'
-import { agentOf, company, good, idIn, joins, makePlace, openOffice, type Caller } from './test-office.ts'
+import { headersOf, agentOf, company, good, idIn, joins, makePlace, openOffice, type Caller } from './test-office.ts'
 
 import { openPdf } from '@office/pdf'
 import { placedPdf } from './placed-pdf.cases.ts'
@@ -116,7 +116,7 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', via: (origin: string) =>
     )
     record('viewer redraw', true, first !== (await picture(viewer)))
     const snapshot = await fetch(origin + '/v1/files/' + id + '/snapshot', {
-      headers: { authorization: 'Bearer ' + editor.key },
+      headers: headersOf(editor.key),
     })
     record('manifest only', { pages: 2 }, await snapshot.json())
     const download = async (who: OfficeActionClient, format: 'pdf' | 'original', place?: string) => {

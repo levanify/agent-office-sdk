@@ -6,7 +6,7 @@ body:
     attributes:
       value: |
         This form is public. [Report security problems privately](https://github.com/levanify/agent-office-sdk/security/advisories/new).
-        Remove personal information, credentials, setup links and private documents.
+        Remove personal information, credentials, owner keys and private documents.
   - type: input
     id: revision
     attributes:

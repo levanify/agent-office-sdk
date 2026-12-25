@@ -43,6 +43,7 @@ const checked = [
   'speed',
 ]
 export const libraries = new Set([
+  '@agent-access/client',
   '@embedpdf/pdfium',
   '@modelcontextprotocol/client',
   '@modelcontextprotocol/ext-apps',
