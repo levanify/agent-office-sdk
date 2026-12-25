@@ -10,6 +10,8 @@ import {
   joins,
   listIn,
   numberIn,
+  originOf,
+  peopleOf,
   principalOf,
   isRemoved,
   type Caller,
@@ -23,6 +25,7 @@ export const reasons = [
   'only a viewer now',
   'draft private again',
   'in the bin',
+  'session ended',
   'left',
   'licence ended',
 ] as const
@@ -108,7 +111,7 @@ const opens = async ({ real }: Stage, who: Caller, source: string): Promise<Used
   return { isRefused: page.status !== 200, says: page.text }
 }
 const cite = (upload: string) => [{ edit: 'citeSource', at: 'Sheet1!C2', upload, quote: '60', page: 1 }]
-const always: readonly Reason[] = ['access taken', 'in the bin', 'left'],
+const always: readonly Reason[] = ['access taken', 'in the bin', 'session ended', 'left'],
   asEditor: readonly Reason[] = [...always, 'only a viewer now']
 
 export const storedThings: readonly Stored[] = [
@@ -131,7 +134,7 @@ export const storedThings: readonly Stored[] = [
   },
   {
     name: 'the address of an upload',
-    endsWith: ['left', 'licence ended'],
+    endsWith: ['session ended', 'left', 'licence ended'],
     make: async ({ ben }) => {
       const url = idIn(await ben.do('upload', { name: 'a.pdf', size: 3 }), 'url')
       return {
@@ -142,7 +145,7 @@ export const storedThings: readonly Stored[] = [
   },
   {
     name: 'a file that arrived and was not used yet',
-    endsWith: ['left', 'licence ended'],
+    endsWith: ['session ended', 'left', 'licence ended'],
     make: async ({ ben }) => {
       const upload = await sends(ben, 'a.pdf', filing(1)),
         id = idIn(await ben.do('create', { type: 'spreadsheet', title: 'Own' }))
@@ -206,7 +209,7 @@ export const storedThings: readonly Stored[] = [
   },
   {
     name: 'the reply of a create',
-    endsWith: ['access taken', 'left'],
+    endsWith: ['access taken', 'session ended', 'left'],
     make: async ({ ben, company }) => ({
       use: (await said(ben, 'create', { type: 'spreadsheet', title: 'Quarter', in: company.shared })).use,
     }),
@@ -292,7 +295,7 @@ export const storedThings: readonly Stored[] = [
   },
   {
     name: 'an entry of the search',
-    endsWith: ['access taken', 'in the bin', 'left'],
+    endsWith: ['access taken', 'in the bin', 'session ended', 'left'],
     make: async ({ ben, boss, file }) => {
       await boss.edit(file, cell('A7', secret))
       return {
@@ -335,6 +338,21 @@ export const takesAway: Readonly<
   },
   'in the bin': async ({ boss, file }) => {
     good(await boss.approve(await boss.send('delete', { id: file, changeId: boss.changeId() })))
+  },
+  'session ended': async ({ real, ben }) => {
+    const people = peopleOf(real.office),
+      { person } = good(await real.office.settings.me(ben.key)),
+      { identity } = people
+    const out = await real.office.http.request('/access/signout', {
+      method: 'POST',
+      headers: { origin: originOf(real.office), ...ben.shows },
+    })
+    if (out.status !== 303) throw new Error(`Signing out answered ${out.status}`)
+    const signedOutAt = new Date().toISOString()
+    people.identity = async (id) => {
+      const its = await identity(id)
+      return its === null || id !== person.id ? its : { ...its, signedOutAt }
+    }
   },
   left: async ({ boss, ben }) => {
     await isRemoved(boss, ben)

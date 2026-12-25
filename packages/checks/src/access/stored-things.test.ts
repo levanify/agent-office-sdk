@@ -58,18 +58,16 @@ describe('things that are kept and used later', () => {
     draft: string,
     edits: readonly Readonly<Record<string, unknown>>[],
   ): Promise<Reply> =>
-    who
-      .do('fetch', { id, what: 'outline', draft })
-      .then((look) =>
-        who.do('edit', {
-          id,
-          draft,
-          baseRevision: numberIn(look),
-          request: idIn(look, 'request'),
-          seen: [idIn(look, 'seen')],
-          edits,
-        }),
-      )
+    who.do('fetch', { id, what: 'outline', draft }).then((look) =>
+      who.do('edit', {
+        id,
+        draft,
+        baseRevision: numberIn(look),
+        request: idIn(look, 'request'),
+        seen: [idIn(look, 'seen')],
+        edits,
+      }),
+    )
 
   it('L09 opens a filing that a private draft cites for nobody but its author, for editors while it is under review, and for all readers after the merge', async () => {
     const id = await book(),

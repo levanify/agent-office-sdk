@@ -237,17 +237,15 @@ describe('live editing', () => {
     const id = await acme.boss.note('Wire', ['a'], acme.shared),
       [a = ''] = await linesOf(id)
     const ticket = async (): Promise<string> =>
-      z
-        .object({ ticket: z.string() })
-        .parse(
-          await (
-            await fetch(`${origin}/v1/ticket`, {
-              method: 'POST',
-              headers: { ...acme.boss.shows, 'content-type': 'application/json' },
-              body: '{}',
-            })
-          ).json(),
-        ).ticket
+      z.object({ ticket: z.string() }).parse(
+        await (
+          await fetch(`${origin}/v1/ticket`, {
+            method: 'POST',
+            headers: { ...acme.boss.shows, 'content-type': 'application/json' },
+            body: '{}',
+          })
+        ).json(),
+      ).ticket
     const dial = (): LivePerson => new LivePerson((hear) => overTheWire(`${origin.replace('http', 'ws')}/live`, hear))
     const once = await ticket(),
       first = dial(),

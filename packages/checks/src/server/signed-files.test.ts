@@ -115,21 +115,19 @@ describe('a file that was signed before it came here', () => {
       boss = goesLive(its.office, acme.boss, id, 0),
       sent = await opens(id)
     if (type === undefined) throw new Error('There is no such file')
-    const made = type
-      .open(new Uint8Array(await sent.arrayBuffer()))
-      .request(
-        [edits.spreadsheet],
-        {
-          ids: { next: () => 'x1' },
-          author: 'u_1',
-          authorName: 'boss',
-          now: new Date().toISOString(),
-          upload: () => undefined,
-          linked: () => undefined,
-          source: () => undefined,
-        },
-        { now: '2026-12-19T09:00:00', fresh: 'no' },
-      )
+    const made = type.open(new Uint8Array(await sent.arrayBuffer())).request(
+      [edits.spreadsheet],
+      {
+        ids: { next: () => 'x1' },
+        author: 'u_1',
+        authorName: 'boss',
+        now: new Date().toISOString(),
+        upload: () => undefined,
+        linked: () => undefined,
+        source: () => undefined,
+      },
+      { now: '2026-12-19T09:00:00', fresh: 'no' },
+    )
     if ('refusal' in made) throw new Error(made.refusal.message)
     expect(sent.headers.get('x-office-signed')).toBe('yes')
     await boss.next('welcome')
