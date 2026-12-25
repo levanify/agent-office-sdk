@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- The checks of a financial model say once what a whole block of rows has in common, leave text positions and the tolerance of a check alone, and find a number that `IF` gives as an answer.
+
 ## 0.1.0-beta.6 (25 December 2026)
 
 The sixth beta, for large financial models. Its files say `0.1.5`. The [release notes](docs/release-notes.md) have the limits.
