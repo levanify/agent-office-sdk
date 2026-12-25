@@ -56,15 +56,15 @@ export class Crowd {
     return true
   }
   sharedWith({ principals }: Identity): Promise<readonly { readonly id: string; readonly name: string }[]> {
-    return this.#database().atTheDoor((tx) => tx.all(crowd.sharedFrom, { principals }))
+    return this.#database().onceAtTheDoor((tx) => tx.all(crowd.sharedFrom, { principals }))
   }
   async holding({ principals }: Identity, file: string): Promise<string | undefined> {
-    return (await this.#database().atTheDoor((tx) => tx.one(crowd.holdsFile, { file, principals })))?.id
+    return (await this.#database().onceAtTheDoor((tx) => tx.one(crowd.holdsFile, { file, principals })))?.id
   }
 
   async #ask(organisation: string): Promise<void> {
     try {
-      const asked = (await this.#database().atTheDoor((tx) => tx.all(crowd.asksAbout, { organisation }))).flatMap(
+      const asked = (await this.#database().onceAtTheDoor((tx) => tx.all(crowd.asksAbout, { organisation }))).flatMap(
         ({ principal }) => principalIn(principal) ?? [],
       )
       for (let at = 0; at < asked.length; at += atOnce) await this.#hear(organisation, asked.slice(at, at + atOnce))
@@ -91,7 +91,7 @@ export class Crowd {
       people: people.map(({ id, name }) => ({ id, name })),
       whole: canLack && !more,
     }))
-    await this.#database().atTheDoor((tx) => tx.tell(crowd.hear, { organisation, heard: JSON.stringify(heard) }))
+    await this.#database().onceAtTheDoor((tx) => tx.tell(crowd.hear, { organisation, heard: JSON.stringify(heard) }))
   }
   #remember(organisation: string): void {
     this.#heard.delete(organisation)

@@ -214,6 +214,9 @@ export class Database {
   atTheDoor<T>(run: (tx: Transaction) => Promise<T>): Promise<T> {
     return this.#within(this.#door, (client) => run(transaction(client)))
   }
+  onceAtTheDoor<T>(ask: (tx: Transaction) => Promise<T>): Promise<T> {
+    return this.#within(this.#door, (client) => ask(transaction(client)), true)
+  }
   stillThere(): Promise<void> {
     return this.#within(this.#door, async (client) => {
       await client.query('select 1')
@@ -276,7 +279,7 @@ export class Database {
       this.#holders.delete(oldest)
     }
   }
-  async #within<T>(pool: Sessions, run: (client: Connected) => Promise<T>): Promise<T> {
+  async #within<T>(pool: Sessions, run: (client: Connected) => Promise<T>, isOneStatement = false): Promise<T> {
     const reserved = await pool.reserve().catch((error: unknown) => {
       throw new NotConnected('The database gave no connection, so nothing was begun', { cause: error })
     })
@@ -285,6 +288,7 @@ export class Database {
     let broken = false,
       ending = false
     try {
+      if (isOneStatement) return await run(client)
       await client.query('begin')
       const result = await run(client)
       if (this.#outside !== undefined && (await tookAway(client))) await writeOutside(client, this.#outside)
