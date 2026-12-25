@@ -262,10 +262,16 @@ export function withSeriesLook(chart: Chart, number: number, change: SeriesLook,
               ? paintedWith(s.look, colour, 'line')
               : s.look
             : paintedWith(s.look, colour, drawn)
+    const joins =
+        drawn === 'dots' && (change.width !== undefined || change.dash !== undefined || change.smooth === true),
+      drawnLine =
+        joins && child(child(coloured, 'a:ln'), 'a:noFill') !== undefined
+          ? paintedWith(coloured, colour ?? asColourElement(seriesColour(s.number)), 'line')
+          : coloured
     const lined =
         change.width === undefined && change.dash === undefined
-          ? coloured
-          : withLine(coloured, { width: change.width, dash: change.dash }),
+          ? drawnLine
+          : withLine(drawnLine, { width: change.width, dash: change.dash }),
       shown = colour === undefined ? s.marker : markerPainted(s.marker, colour),
       old = child(shown, 'c:symbol')?.attributes['val']
     const marker = !symbols

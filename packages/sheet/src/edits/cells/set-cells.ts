@@ -21,7 +21,15 @@ export const setCells = defineEdit<WorkbookReader, Workbook>()({
   version: 1,
   role: 'editor',
   says: 'Write values and formulas, beginning at one cell and going right and down',
-  input: z.strictObject({ at: CellAddress, values: Values, validate: z.boolean().optional(), linksMayGo: LinksMayGo }),
+  input: z.strictObject({
+    at: CellAddress,
+    values: Values,
+    validate: z
+      .boolean()
+      .optional()
+      .describe('true refuses a value that breaks the choice list or input rule of its cell'),
+    linksMayGo: LinksMayGo,
+  }),
   stored: record({ sheet: SheetId, writes: Writes, linksMayGo: MayGo.optional() }),
   refuses: writeReasons,
   resolve: (book, { at, values, linksMayGo, validate }, { later }) => {

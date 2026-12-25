@@ -1,5 +1,5 @@
 import type { ColumnKey } from './ids.ts'
-import type { PivotReport } from './pivot-report.ts'
+import type { PivotReport } from './pivot-group.ts'
 import type { SheetMoment, SheetReader } from './workbook.ts'
 
 interface Entry {

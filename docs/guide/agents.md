@@ -470,7 +470,7 @@ After the operations are announced, the editor offers Insert and delete → Spar
 
 ## Moving and querying a pivot
 
-Use a named table or a bounded range with unique text headings. For example, send `{edit: 'setPivot', source: 'Sheet1!A1:C41', at: 'Sheet1!G2', rows: 'Region', columns: 'Quarter', values: 'Sales'}`. A second pivot on the same range can share the XLSX cache. To move it, send `{edit: 'setPivot', at: 'Sheet1!G2', moveTo: 'Summary!B4'}`. The destination must fit and all affected sheets must allow the change. Linked filters follow the pivot.
+Use a named table or a bounded range with a text heading above every column (a heading that comes twice gets a number, as in Excel). For example, send `{edit: 'setPivot', source: 'Sheet1!A1:C41', at: 'Sheet1!G2', rows: 'Region', columns: 'Quarter', values: 'Sales'}`. A second pivot on the same range can share the XLSX cache. To move it, send `{edit: 'setPivot', at: 'Sheet1!G2', moveTo: 'Summary!B4'}`. The destination must fit and all affected sheets must allow the change. Linked filters follow the pivot.
 
 In the Tables panel choose Pivot tables, then Change fields or move. Swap rows and columns with the keyboard, choose a field from a list or drag a field to its selector. The top left cell can include a sheet name.
 

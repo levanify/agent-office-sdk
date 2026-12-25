@@ -9,7 +9,9 @@ import { pivotSource } from './pivot-source.ts'
 import { tableBox } from './table-area.ts'
 import type { SheetReader, WorkbookReader } from './workbook.ts'
 import { fieldsOfMeasure, formulaOf } from './pivot-expression.ts'
-import { pivotReport, type PivotReport } from './pivot-report.ts'
+import { valuesOf } from './pivot-fields.ts'
+import { pivotReport } from './pivot-report.ts'
+import { type PivotReport } from './pivot-group.ts'
 
 export const mostCacheCells = 500_000
 export interface PivotInfo extends Pick<Pivot, 'rowDates' | 'columnDates' | 'rowOrder' | 'showAs'> {
@@ -32,6 +34,14 @@ export interface PivotInfo extends Pick<Pivot, 'rowDates' | 'columnDates' | 'row
   readonly columns: string | undefined
   readonly values: string | undefined
   readonly aggregate: Pivot['aggregate']
+  readonly valueName?: string
+  readonly moreRows?: readonly (string | undefined)[]
+  readonly moreValues?: readonly {
+    readonly field: string | undefined
+    readonly aggregate: Pivot['aggregate']
+    readonly name?: string
+  }[]
+  readonly layout?: Pivot['layout']
   readonly state: 'current' | 'stale' | 'unavailable'
   readonly nativeProblem?: string
 }
@@ -97,9 +107,21 @@ function inspect(book: WorkbookReader, sheet: SheetReader, stored: Pivot): Inspe
     at,
     source: table?.name,
     rows: field(pivot.rows),
-    columns: field(pivot.columns),
+    columns: pivot.columns === undefined ? undefined : field(pivot.columns),
     values: field(pivot.values),
     aggregate: pivot.aggregate,
+    ...(pivot.valueName === undefined ? {} : { valueName: pivot.valueName }),
+    ...(pivot.moreRows === undefined ? {} : { moreRows: pivot.moreRows.map(field) }),
+    ...(pivot.moreValues === undefined
+      ? {}
+      : {
+          moreValues: pivot.moreValues.map(({ column, aggregate, name }) => ({
+            field: field(column),
+            aggregate,
+            ...(name === undefined ? {} : { name }),
+          })),
+        }),
+    ...(pivot.layout === undefined ? {} : { layout: pivot.layout }),
   }
   if (
     source === undefined ||
@@ -166,7 +188,7 @@ export class PivotLookup {
       const box = boxIn(sheet, pivot.area)
       if (
         box === undefined ||
-        row < box.fromRow + 2 ||
+        row <= box.fromRow ||
         row > box.toRow ||
         column <= box.fromColumn ||
         column > box.toColumn
@@ -176,20 +198,26 @@ export class PivotLookup {
       this.#reports.set(pivot, inspected)
       const { report, info } = inspected,
         source = this.#book.sheet(pivot.source)
-      const inputs = pivot.expression === undefined ? [pivot.values] : fieldsOfMeasure(pivot.expression)
+      const across = report === undefined ? undefined : report.across?.[column - box.fromColumn - report.labels]
+      const inputs =
+        pivot.expression === undefined
+          ? [valuesOf(pivot)[across?.value ?? 0]?.column ?? pivot.values]
+          : fieldsOfMeasure(pivot.expression)
       const columns = inputs.map((key) => source?.columns.positionOf(key)).filter((n) => n !== undefined),
         field = columns[0]
       if (report === undefined || source === undefined || field === undefined)
         return refuse('unconfirmed', `Refresh the pivot at ${info.at} before tracing source rows`)
-      const r = row - box.fromRow - 2,
-        c = column - box.fromColumn - 1,
+      const r = row - box.fromRow - report.headings,
+        c = column - box.fromColumn - report.labels,
         line = report.sources[r],
-        totals = report.sources.at(-1)
+        totals = report.sources.at(-1),
+        grand = (pivot.moreValues?.length ?? 0) - (across?.value ?? 0) + 1
+      if (r < 0 || c < 0) continue
       let rows = line?.[c]
-      if (info.showAs === 'shareOfRow') rows = line?.at(-1)
+      if (info.showAs === 'shareOfRow') rows = line?.at(-grand)
       if (info.showAs === 'shareOfColumn' || info.showAs === 'rank')
         rows = info.showAs === 'rank' && line === totals ? [] : totals?.[c]
-      if (info.showAs === 'shareOfTotal') rows = totals?.at(-1)
+      if (info.showAs === 'shareOfTotal') rows = totals?.at(-grand)
       if (info.showAs === 'runningTotal' && line !== undefined && c < line.length - 1) {
         if (this.#running?.pivot !== pivot || this.#running.r !== r || this.#running.c !== c)
           this.#running = { pivot, r, c, rows: line.slice(0, c + 1).flat() }

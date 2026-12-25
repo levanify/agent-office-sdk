@@ -35,6 +35,21 @@ function change(members: readonly CellNode[], last: ReadonlyMap<CellNode, Before
   for (const m of members) highest = Math.max(highest, gap(m, last.get(m)))
   return highest
 }
+function newOnesFirst(
+  members: readonly CellNode[],
+  before: ReadonlyMap<CellNode, Before>,
+  again: (node: CellNode) => void,
+): void {
+  const isNew = (m: CellNode): boolean => (before.get(m)?.state ?? 'none') === 'none',
+    fresh = members.filter(isNew)
+  if (fresh.length === 0 || fresh.length === members.length) return
+  for (const m of members) {
+    const was = before.get(m)
+    if (was !== undefined) put(m, was.state === 'none' ? 'missing' : was.state, was.value)
+  }
+  for (const m of fresh) again(m)
+  for (const m of members) if (!isNew(m)) again(m)
+}
 export function iterate(
   members: readonly CellNode[],
   before: ReadonlyMap<CellNode, Before>,
@@ -42,6 +57,7 @@ export function iterate(
   quiet: boolean,
   again: (node: CellNode) => void,
 ): void {
+  newOnesFirst(members, before, again)
   let rounds = 1,
     residual = change(members, before)
   const stable = quiet && residual < settings.loopChange && members.every((m) => before.get(m)?.state !== 'none')

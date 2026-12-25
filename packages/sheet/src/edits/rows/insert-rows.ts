@@ -17,30 +17,70 @@ import type { WorkbookReader } from '../../model/workbook.ts'
 import { undoable } from '../undo/put-back.ts'
 
 export const insertRows = defineEdit<WorkbookReader, Workbook>()({
-  name: 'insertRows', version: 1, role: 'editor', says: 'Put new rows above a row. They look like the row above them',
-  input: z.strictObject({ before: RangeAddress, values: Values.optional(), count: z.int().min(1).max(100_000).optional().describe('How many, when there is nothing to write in them'), as: As.optional() }),
+  name: 'insertRows',
+  version: 1,
+  role: 'editor',
+  says: 'Put new rows above a row. They look like the row above them. Later addresses in the same call still mean the old rows',
+  input: z.strictObject({
+    before: RangeAddress,
+    values: Values.optional(),
+    count: z.int().min(1).max(100_000).optional().describe('How many, when there is nothing to write in them'),
+    as: As.optional(),
+  }),
   stored: record({ sheet: SheetId, before: RowKey, rows: RowRuns, writes: Writes, as: UserText.optional() }),
   refuses: openReasons,
   resolve: (book, { before, values = [], count, as }, { ids, later }) => {
     const found = locate(book, before)
     if (isRefusal(found)) return found
-    if (found.whole !== 'rows' && found.whole !== 'cells') return refuse('invalid', `Name the row to insert above, such as Revenue!14, and not "${before}"`)
-    const { sheet, area } = found, rows = newRows(ids, sheet.rows, Math.max(values.length, count ?? 1)), keys = rowsIn(rows), id = sheet.id
-    const made = keys.map((row, i) => ({ as: i === 0 ? as ?? '' : '', kind: 'rows' as const, sheet: id, id: '', row }))
-    const writes = writesFrom(book, values, { sheet: id, rows: keys, columns: keysAcross(sheet, 1, widthOf(values)), own: made[0], made, later })
-    return isRefusal(writes) ? writes : { sheet: id, before: area.fromRow, rows, writes, ...(as === undefined ? {} : { as: words(as) }) }
+    if (found.whole !== 'rows' && found.whole !== 'cells')
+      return refuse('invalid', `Name the row to insert above, such as Revenue!14, and not "${before}"`)
+    const { sheet, area } = found,
+      rows = newRows(ids, sheet.rows, Math.max(values.length, count ?? 1)),
+      keys = rowsIn(rows),
+      id = sheet.id
+    const made = keys.map((row, i) => ({
+      as: i === 0 ? (as ?? '') : '',
+      kind: 'rows' as const,
+      sheet: id,
+      id: '',
+      row,
+    }))
+    const writes = writesFrom(book, values, {
+      sheet: id,
+      rows: keys,
+      columns: keysAcross(sheet, 1, widthOf(values)),
+      own: made[0],
+      made,
+      later,
+    })
+    return isRefusal(writes)
+      ? writes
+      : { sheet: id, before: area.fromRow, rows, writes, ...(as === undefined ? {} : { as: words(as) }) }
   },
   check: (book, { sheet: id, before, rows, writes }) => {
-    const sheet = book.sheet(id), gap = sheet === undefined ? undefined : rowGap(sheet, before)
-    return sheet === undefined || gap === undefined ? missing('The row to insert above') : saysNo(whyNotOpen(book, sheet, 'rows', gap.at, rows.reduce((n, run) => n + run.count, 0)) ?? whyCovered(sheet, 'rows', gap.at, writes))
+    const sheet = book.sheet(id),
+      gap = sheet === undefined ? undefined : rowGap(sheet, before)
+    return sheet === undefined || gap === undefined
+      ? missing('The row to insert above')
+      : saysNo(
+          whyNotOpen(
+            book,
+            sheet,
+            'rows',
+            gap.at,
+            rows.reduce((n, run) => n + run.count, 0),
+          ) ?? whyCovered(sheet, 'rows', gap.at, writes),
+        )
   },
   touches: (book, { sheet, before, writes }) => openingRows(book, sheet, before, writes),
-  apply: (book, { sheet, before, rows, writes, as }) => undoable(book, (to) => {
-    const keys = rowsIn(rows), [row] = keys
-    openRows(to, sheet, before, rows)
-    putWrites(to, sheet, writes)
-    rowsLikeAbove(to, sheet, keys)
-    if (as !== undefined && row !== undefined) book.name({ as, kind: 'rows', sheet, id: String(amount(row)), row })
-  }),
+  apply: (book, { sheet, before, rows, writes, as }) =>
+    undoable(book, (to) => {
+      const keys = rowsIn(rows),
+        [row] = keys
+      openRows(to, sheet, before, rows)
+      putWrites(to, sheet, writes)
+      rowsLikeAbove(to, sheet, keys)
+      if (as !== undefined && row !== undefined) book.name({ as, kind: 'rows', sheet, id: String(amount(row)), row })
+    }),
   example: { before: 'Revenue!14', values: [['Services', 120, '=B{services}*2']], as: 'services' },
 })

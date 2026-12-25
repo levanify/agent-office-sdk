@@ -1,98 +1,27 @@
-import { refuse, type Refusal } from '@office/core'
-import { calendarOf, lower } from '@office/draw'
+import {
+  type TableHere,
+  type Label,
+  type PivotReport,
+  mostOutput,
+  mostInput,
+  key,
+  labelOf,
+  compare,
+  Group,
+  groupedDate,
+  type Axis,
+} from './pivot-group.ts'
+import { isRefusal, refuse, type Refusal } from '@office/core'
 import { shownValue, type Scalar } from './cell.ts'
 import type { ColumnKey, RowKey } from './ids.ts'
-import type { Pivot, Table } from './sheet-parts.ts'
+import type { Pivot } from './sheet-parts.ts'
 import { evaluateMeasure, fieldsOfMeasure } from './pivot-expression.ts'
-import { projected, measureTitles, PivotSum } from './pivot-measures.ts'
+import { projected, measureTitles } from './pivot-measures.ts'
+import { rowsChosen } from './pivot-selection.ts'
+import { wideReport } from './pivot-wide.ts'
+import { isWide } from './pivot-fields.ts'
 import { tableBox } from './table-area.ts'
-import type { SheetReader } from './workbook.ts'
 
-interface TableHere {
-  readonly table: Table
-  readonly sheet: SheetReader
-}
-
-type Label = number | string | boolean | null
-type Measure = Pivot['aggregate']
-export interface PivotReport {
-  readonly ambiguousBlank: boolean
-  readonly cells: readonly (readonly Scalar[])[]
-  readonly sources: readonly (readonly (readonly RowKey[])[])[]
-}
-const mostOutput = 10_000,
-  mostInput = 100_000
-const key = (label: Label): Label => (typeof label === 'string' ? lower(label) : label)
-const labelOf = (label: Label): Label => label ?? '(blank)'
-const rank = (v: Label): number => (v === null ? 3 : typeof v === 'number' ? 0 : typeof v === 'string' ? 1 : 2)
-function compare(a: Label, b: Label): number {
-  const byKind = rank(a) - rank(b)
-  if (byKind !== 0) return byKind
-  const first = key(a),
-    second = key(b)
-  return first === null || second === null || first === second ? 0 : first < second ? -1 : 1
-}
-
-class Group {
-  readonly #rows: RowKey[] = []
-  #parts?: Map<ColumnKey, Group>
-  addFields(row: RowKey, fields: ReadonlyMap<ColumnKey, Scalar>): void {
-    this.#rows.push(row)
-    this.#parts ??= new Map()
-    for (const [field, value] of fields) {
-      const group = this.#parts.get(field) ?? new Group()
-      group.include(value)
-      this.#parts.set(field, group)
-    }
-  }
-  subtotal(field: ColumnKey, aggregate: Measure): Scalar {
-    return this.#parts?.get(field)?.value(aggregate) ?? null
-  }
-  get rows(): readonly RowKey[] {
-    return this.#rows
-  }
-  #count = 0
-  #filled = 0
-  readonly #sum = new PivotSum()
-  #min = Infinity
-  #max = -Infinity
-  #error: Scalar = null
-  add(row: RowKey, value: Scalar): void {
-    this.#rows.push(row)
-    this.include(value)
-  }
-  include(value: Scalar): void {
-    if (value !== null) this.#filled++
-    if (typeof value === 'object' && value !== null) this.#error ??= value
-    if (typeof value !== 'number') return
-    this.#count++
-    this.#sum.include(value)
-    this.#min = Math.min(this.#min, value)
-    this.#max = Math.max(this.#max, value)
-  }
-  value(aggregate: Measure): Scalar {
-    if (aggregate === 'count') return this.#filled
-    if (this.#error !== null) return this.#error
-    if (this.#count === 0) return null
-    if (aggregate === 'min') return this.#min
-    if (aggregate === 'max') return this.#max
-    const total = this.#sum.total
-    return Number.isFinite(total) ? (aggregate === 'sum' ? total : total / this.#count) : { error: '#NUM!' }
-  }
-}
-
-export function groupedDate(value: Label, bucket: Pivot['rowDates'], date1904: boolean): Label | undefined {
-  if (value === null || bucket === undefined || bucket === 'none') return value
-  if (typeof value !== 'number' || value < 0 || !Number.isFinite(value)) return undefined
-  const { year, month } = calendarOf(value, date1904)
-  if (year > 9999) return undefined
-  return bucket === 'year'
-    ? year
-    : bucket === 'quarter'
-      ? `${year} Q${Math.ceil(month / 3)}`
-      : `${year}-${String(month).padStart(2, '0')}`
-}
-type Axis = Label | symbol
 export function pivotReport(
   { table, sheet }: TableHere,
   definition: Pick<
@@ -108,11 +37,16 @@ export function pivotReport(
     | 'filter'
     | 'dateWindow'
     | 'expression'
+    | 'moreRows'
+    | 'moreValues'
+    | 'valueName'
+    | 'layout'
   >,
   date1904: boolean,
 ): PivotReport | Refusal<'deleted' | 'invalid' | 'too_large' | 'unconfirmed'> {
   const source = tableBox(sheet, table),
     { rows, columns, values, aggregate } = definition
+  if (columns === undefined || isWide(definition)) return wideReport({ table, sheet }, definition, date1904)
   const title = (column: ColumnKey) => table.columns.find((field) => field.column === column)?.name
   const heading = title(rows),
     topName = title(columns),
@@ -138,13 +72,9 @@ export function pivotReport(
       : grouped === undefined
         ? group.value(aggregate)
         : evaluateMeasure(grouped, (field) => group.subtotal(field, aggregate))
-  const dates = definition.dateWindow
-  if (dates !== undefined && title(dates.column) === undefined)
-    return refuse('deleted', 'Choose a replacement for the removed date field')
-  const filter = definition.filter,
-    included = new Set(filter?.members.map(key))
-  if (filter !== undefined && title(filter.column) === undefined)
-    return refuse('deleted', 'Choose a replacement for the removed pivot filter field')
+  const chosen = rowsChosen({ table, sheet }, definition, date1904)
+  if (isRefusal(chosen)) return chosen
+  const { filter, dates } = chosen
   const signature = JSON.stringify([
     table.id,
     table.area,
@@ -161,6 +91,7 @@ export function pivotReport(
     definition.columnDates,
     definition.rowOrder,
     definition.showAs,
+    definition.valueName,
     filter,
     dates,
     expression,
@@ -175,27 +106,10 @@ export function pivotReport(
   for (let index = source.firstData; index <= source.lastData; index++) {
     const row = sheet.rows.keyAt(index)
     if (row === undefined) return refuse('deleted', 'A source row was deleted')
-    const at = (column: ColumnKey) => sheet.cell(row, column)
-    if (filter !== undefined) {
-      const cell = at(filter.column),
-        value = shownValue(cell)
-      if (cell?.result !== undefined && cell.result.state !== 'calculated' && cell.result.state !== 'saved')
-        return refuse('unconfirmed', 'Recalculate the pivot filter field before refreshing')
-      if ((typeof value === 'object' && value !== null) || !included.has(key(value))) continue
-    }
-    if (dates !== undefined) {
-      const cell = at(dates.column),
-        serial = shownValue(cell)
-      if (cell?.result !== undefined && cell.result.state !== 'calculated' && cell.result.state !== 'saved')
-        return refuse('unconfirmed', 'Recalculate the date field before refreshing')
-      if (serial === null) continue
-      if (typeof serial !== 'number' || serial < 0 || serial >= 2_958_466)
-        return refuse('invalid', 'The date field must contain only Excel dates or blanks')
-      const { year, month, day } = calendarOf(serial, date1904)
-      if (year > 9999) return refuse('invalid', 'The date field contains a value after the last Excel date')
-      const iso = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`
-      if (iso < dates.from || iso > dates.through) continue
-    }
+    const at = (column: ColumnKey) => sheet.cell(row, column),
+      kept = chosen.keeps(row)
+    if (isRefusal(kept)) return kept
+    if (!kept) continue
     const x = at(rows),
       y = at(columns),
       inputs = dependencies.map(at)
@@ -250,7 +164,11 @@ export function pivotReport(
   const lines: Scalar[][] = [],
     names: Scalar[] = []
   const cells: Scalar[][] = [
-      [prefix + (expression?.name ?? `${aggregate} of ${measure}`), topName, ...headers.map(() => null)],
+      [
+        prefix + (expression?.name ?? definition.valueName ?? `${aggregate} of ${measure}`),
+        topName,
+        ...headers.map(() => null),
+      ],
       [heading, ...headers.map(labelOf), 'Grand Total'],
     ],
     sources: (readonly RowKey[])[][] = []
@@ -265,6 +183,8 @@ export function pivotReport(
   const report = {
     cells,
     sources,
+    headings: 2,
+    labels: 1,
     ambiguousBlank: [left, top].some((labels) => labels.has(null) && labels.has('(blank)')),
   }
   sheet.recentPivots?.keep(

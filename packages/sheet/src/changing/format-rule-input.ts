@@ -133,6 +133,7 @@ function lookOf({
     ...(numberFormat === undefined ? {} : { numberFormat }),
   }
 }
+const looseCell = /(?<![\w.$])(?:[a-z]{1,3}\$?\d{1,7}|\$[a-z]{1,3}\d{1,7})(?![\w.(])/i
 function stopsFrom(
   { book, at }: Making,
   ends: readonly { readonly end: z.infer<typeof End>; readonly colour?: ColourInput }[],
@@ -148,10 +149,10 @@ function stopsFrom(
       return refuse('invalid', `${end.at} goes from 0 to 100`)
     const value = 'formula' in end ? ruleFormula(book, at, end.formula) : limitFormula(book, at, end.value)
     if (isRefusal(value)) return value
-    if ('formula' in end && value.text.includes('`') && !/^=?\$/.test(end.formula.replace(/^=(?:[^!]*!)?/, '')))
+    if ('formula' in end && looseCell.test(end.formula.replace(/"[^"]*"|'(?:[^']|'')*'!/g, '')))
       return refuse(
         'invalid',
-        `A colour scale, bar or icon uses one limit for all cells, so write ${end.formula} with $ signs, such as =$B$1`,
+        `A colour scale, bar or icon uses one limit for all cells, so write ${end.formula} with a $ sign before each letter and number of a cell, such as =$B$1`,
       )
     found.push({ at: 'at' in end ? end.at : 'formula', value, ...tint })
   }

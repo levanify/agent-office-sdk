@@ -1,3 +1,4 @@
+import { type RawEdit } from '@office/core'
 import { attribute, child, everyElement, readXml, type Element } from '@office/ooxml'
 import { describe, expect, it } from 'vitest'
 import {
@@ -11,7 +12,7 @@ import {
 } from '../../changing/on-the-rich-workbook.ts'
 
 const rich = calculated()
-function make(edits: readonly Readonly<Record<string, unknown>>[]): OpenSheet {
+function make(edits: readonly RawEdit[]): OpenSheet {
   const file = openSheet(rich)
   for (const [i, edit] of edits.entries()) done(file.request([edit], contextOf('u_1', `n${i}`), atNine))
   return file
@@ -22,7 +23,7 @@ function treeOf(file: OpenSheet, name: string): Element | undefined {
 }
 const item = (tree: Element | undefined, name: string): Element | undefined =>
   tree === undefined ? undefined : [...everyElement(tree)].find((e) => e.name === name)
-const refusal = (edit: Readonly<Record<string, unknown>>): string => {
+const refusal = (edit: RawEdit): string => {
   const made = openSheet(rich).request([edit], contextOf(), atNine)
   return 'refusal' in made ? made.refusal.message : 'done'
 }

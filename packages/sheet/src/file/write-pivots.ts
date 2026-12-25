@@ -1,8 +1,11 @@
+import { firstMeasure, nativeAggregate, sorts } from './pivot-measures-in-file.ts'
 import { NumberFormats } from '@office/draw'
 import { attribute, childrenOf, element, withChildren, writeXml, type Element } from '@office/ooxml'
 import { pivotSource } from '../model/pivot-source.ts'
 import { writeBox } from '../model/address.ts'
 import { boxIn } from '../model/boxes.ts'
+import { isWide } from '../model/pivot-fields.ts'
+import { wideDefinition } from './write-wide-pivot.ts'
 import { shownValue, type Scalar } from '../model/cell.ts'
 import type { ColumnKey, SheetId } from '../model/ids.ts'
 import type { Pivot, Table } from '../model/sheet-parts.ts'
@@ -10,19 +13,6 @@ import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import type { ChangedPackage } from './changed-package.ts'
 import { writeEscapedName } from './escaped-text.ts'
 import { bucketsOf, cacheFor, counted, labelKey, mime, xmlns, type Cache } from './pivot-cache.ts'
-
-const sorts: ReadonlyMap<Pivot['rowOrder'], 'descending' | 'ascending'> = new Map([
-  ['largest', 'descending'],
-  ['smallest', 'ascending'],
-])
-const firstMeasure = (): Element =>
-  element('autoSortScope', {}, [
-    element('pivotArea', { dataOnly: 0, outline: 0, fieldPosition: 0 }, [
-      counted('references', [
-        element('reference', { field: 4294967294, count: 1, selected: 0 }, [element('x', { v: 0 })]),
-      ]),
-    ]),
-  ])
 
 function positions(cache: Cache, column: ColumnKey, labels: readonly Scalar[]): readonly number[] | undefined {
   const dictionary = cache.groups.get(column)?.labels ?? cache.columns.get(column)
@@ -53,6 +43,7 @@ function report(sheet: SheetReader, pivot: Pivot, table: Table, cache: Cache, na
       column = sheet.columns.keyAt(c)
     return row === undefined || column === undefined ? null : shownValue(sheet.cell(row, column))
   }
+  if (pivot.columns === undefined || isWide(pivot)) return undefined
   const rows = positions(
     cache,
     pivot.rows,
@@ -124,9 +115,9 @@ function report(sheet: SheetReader, pivot: Pivot, table: Table, cache: Cache, na
       ...axis('col', axisField(pivot.columns), columns),
       counted('dataFields', [
         element('dataField', {
-          name: writeEscapedName(`${pivot.aggregate} of ${field.name}`),
+          name: writeEscapedName(pivot.valueName ?? `${pivot.aggregate} of ${field.name}`),
           fld: data,
-          subtotal: pivot.aggregate,
+          subtotal: nativeAggregate(pivot.aggregate),
         }),
       ]),
       element('pivotTableStyleInfo', {
@@ -188,7 +179,9 @@ export function writePivots(
       }
       const path = out.freePath('xl/pivotTables/pivotTable#.xml'),
         name = 'OfficePivot' + path.replace(/\D/g, '')
-      const made = report(sheet, pivot, table, cache, name)
+      const made = isWide(pivot)
+        ? wideDefinition({ sheet, pivot, source, table, cache, name, date1904: book.calculation.date1904 })
+        : report(sheet, pivot, table, cache, name)
       if (made === undefined) continue
       out.write(path, writeXml(made), mime + 'pivotTable+xml')
       out.relate(part, 'pivotTable', path)

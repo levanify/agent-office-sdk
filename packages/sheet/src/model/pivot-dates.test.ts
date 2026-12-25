@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { groupedDate } from './pivot-report.ts'
+import { groupedDate } from './pivot-group.ts'
 
 it('S11 N05 uses the workbook date system for grouping dates, retaining blanks and rejecting invalid dates', () => {
   expect(groupedDate(0, 'quarter', true)).toBe('1904 Q1')

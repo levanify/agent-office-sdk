@@ -258,13 +258,16 @@ export const LineSize = record({
 })
 export type LineSize = z.infer<typeof LineSize>
 
-export const aggregations = ['sum', 'count', 'average', 'min', 'max'] as const
+export const aggregations = ['sum', 'count', 'average', 'min', 'max', 'countNumbers'] as const
 export const timelineUnits = ['day', 'month', 'quarter', 'year'] as const
 export type TimelineUnit = (typeof timelineUnits)[number]
-export const dateGroups = ['none', 'month', 'quarter', 'year'] as const
+export const dateGroups = ['none', 'month', 'quarter', 'year', 'monthOfYear'] as const
 export const pivotOrders = ['label', 'largest', 'smallest'] as const
 export const pivotDisplays = ['value', 'runningTotal', 'shareOfRow', 'shareOfColumn', 'shareOfTotal', 'rank'] as const
 const selection = record({ column: ColumnKey, members: listOf(z.union([Amount, UserText, z.boolean(), z.null()])) })
+export const pivotLayouts = ['tabular', 'compact'] as const
+const PivotValue = record({ column: ColumnKey, aggregate: z.enum(aggregations), name: UserText.optional() })
+export type PivotValue = z.infer<typeof PivotValue>
 export const pivotGrouping = {
   showAs: z.enum(pivotDisplays).optional(),
   rowDates: z.enum(dateGroups).optional(),
@@ -292,9 +295,13 @@ export const Pivot = record({
   source: SheetId,
   table: TableId,
   rows: ColumnKey,
-  columns: ColumnKey,
+  moreRows: listOf(ColumnKey).optional(),
+  columns: ColumnKey.optional(),
   values: ColumnKey,
   aggregate: z.enum(aggregations),
+  valueName: UserText.optional(),
+  moreValues: listOf(PivotValue).optional(),
+  layout: z.enum(pivotLayouts).optional(),
 })
 export type Pivot = z.infer<typeof Pivot>
 

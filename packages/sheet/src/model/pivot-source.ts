@@ -10,6 +10,12 @@ import type { SheetReader, WorkbookReader } from './workbook.ts'
 export const rangeTableId = (sheet: SheetId, area: Area) =>
   TableId.parse(`b_Range${sheet.slice(2)}R${area.fromRow}C${area.fromColumn}R${area.toRow}C${area.toColumn}`)
 
+function numbered(heading: string, taken: ReadonlySet<string>): string {
+  if (!taken.has(lower(heading))) return heading
+  let n = 2
+  while (taken.has(lower(`${heading}${n}`))) n++
+  return `${heading}${n}`
+}
 export function rangeSource(sheet: SheetReader, area: Area): Table | undefined {
   const box = boxIn(sheet, area)
   if (box === undefined || box.fromRow >= box.toRow || box.fromColumn >= box.toColumn || cellsIn(box) > 500_000)
@@ -21,16 +27,11 @@ export function rangeSource(sheet: SheetReader, area: Area): Table | undefined {
     if (column === undefined) return undefined
     const cell = sheet.cell(area.fromRow, column),
       heading = cell?.typed
-    if (
-      cell?.formula !== undefined ||
-      typeof heading !== 'string' ||
-      heading.trim() === '' ||
-      heading.length > 255 ||
-      names.has(lower(heading))
-    )
+    if (cell?.formula !== undefined || typeof heading !== 'string' || heading.trim() === '' || heading.length > 255)
       return undefined
-    columns.push({ column, name: UserText.parse(heading) })
-    names.add(lower(heading))
+    const name = numbered(heading, names)
+    columns.push({ column, name: UserText.parse(name) })
+    names.add(lower(name))
   }
   return {
     id: rangeTableId(sheet.id, area),

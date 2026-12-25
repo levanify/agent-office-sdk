@@ -136,8 +136,8 @@ export class TableLooks {
     const doubts: string[] = [],
       placed = this.#sheet.parts.tables.flatMap((table): readonly Placed[] => {
         const box = boxIn(this.#sheet, table.area),
-          known = table.look === undefined ? undefined : lookNamed(table.look)
-        if (table.look !== undefined && known?.exact !== true)
+          known = table.look === undefined || table.look === '' ? undefined : lookNamed(table.look)
+        if (table.look !== undefined && table.look !== '' && known?.exact !== true)
           doubts.push(`The table style ${table.look} is drawn in a similar style`)
         return box === undefined || known === undefined ? [] : [{ table, box, look: known.look }]
       })

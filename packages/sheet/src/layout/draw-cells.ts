@@ -18,6 +18,8 @@ export interface Shown {
   readonly rows: readonly number[]
   readonly columns: readonly number[]
 }
+const iconPlace = (across: string): 'left' | 'center' | 'right' =>
+  across === 'left' || across === 'right' ? across : 'center'
 export interface CellLayers {
   readonly grid: string
   readonly fills: readonly Instruction[]
@@ -182,7 +184,11 @@ class RowDrawing {
     this.#write(cell, spot.dressed, frame, row, column, merge !== undefined)
   }
   #write(cell: Cell, { look, rule }: Dressed, frame: Frame, row: number, column: number, merged: boolean): void {
-    if (rule?.icon !== undefined) addAll(this.#texts, drawIcon(rule.icon, frame, rule.valueHidden))
+    if (rule?.icon !== undefined)
+      addAll(
+        this.#texts,
+        drawIcon(rule.icon, frame, rule.valueHidden ? iconPlace(look.style.alignment.across) : 'left'),
+      )
     const across =
       !merged && look.style.alignment.across === 'centerContinuous' ? this.#continued(row, column, frame) : frame
     const picture = this.#metrics.pictures.of(this.#metrics.formulas.inPlace(cell, row, column), look, across, {

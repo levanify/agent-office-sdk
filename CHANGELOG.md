@@ -9,9 +9,13 @@
 
 - Draw every shape that Excel has, with your own fill, fade, outline, arrows, text style, turn and mirror. Connect any two sides of two shapes with a straight, elbow or curved line. Before, there were four shapes in one colour and straight lines from right to left.
 - Data bars in one flat colour, with another colour below zero, an outline, and the line for zero in the middle. A rule can cover several ranges, and can draw lines on single sides of a cell.
+- Pivot tables with several row fields, several values with their own aggregate and name, no column field, subtotals, a compact layout, months of the year, and a count of numbers only. A heading that comes twice in the source gets a number, as in Excel.
 
 ### Fixed
 
+- An edit that leaves a circular formula without a result, or one that does not settle, says so in its reply. Before, it only said that it was done.
+- A scatter chart shows its lines when you set their width or dash.
+- Icons without a number follow the alignment of their cell. A colour scale can take its limits from an `IF` formula.
 - Merging cells on a sheet that has thousands of merged cells is about five times faster.
 - Shapes that fade from one colour to another are drawn that way. Before, they were drawn in one colour.
 - `DATEVALUE`, `MONTH` and `DAY` read dates such as `1Jan2024`, `Jan1` and `January1`. `TEXTJOIN` skips empty cells when its second input is left out.

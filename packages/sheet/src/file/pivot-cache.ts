@@ -3,7 +3,7 @@ import { element, elementsOf, writeXml, type Element } from '@office/ooxml'
 import { writeBox } from '../model/address.ts'
 import { shownValue, type Cell, type Scalar } from '../model/cell.ts'
 import type { ColumnKey } from '../model/ids.ts'
-import { groupedDate } from '../model/pivot-report.ts'
+import { groupedDate } from '../model/pivot-group.ts'
 import { mostCacheCells } from '../model/pivot-status.ts'
 import type { Pivot, Table } from '../model/sheet-parts.ts'
 import { tableBox } from '../model/table-area.ts'
@@ -67,7 +67,9 @@ export const bucketsOf = (pivot: Pivot): ReadonlyMap<ColumnKey, Bucket> =>
         [pivot.rows, pivot.rowDates],
         [pivot.columns, pivot.columnDates],
       ] as const
-    ).flatMap(([column, bucket]) => (bucket === undefined || bucket === 'none' ? [] : [[column, bucket] as const])),
+    ).flatMap(([column, bucket]) =>
+      column === undefined || bucket === undefined || bucket === 'none' ? [] : [[column, bucket] as const],
+    ),
   )
 function freeName(name: string, taken: ReadonlySet<string>): string {
   for (let n = 2, next = name; ; n++) {
