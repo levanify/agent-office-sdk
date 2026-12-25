@@ -30,24 +30,41 @@ export interface Where {
 const longest = 8_192
 
 export function readFormula(text: string, where: Where): Formula | Refusal<'invalid'> {
+  return readingOf(text, where, (tokens) => ({
+    kind: givesBlock(treeFrom(tokens), where.book, where.sheet, references(tokens)) ? 'dynamic' : 'plain',
+    parts: partsOf(tokens),
+    area: undefined,
+  }))
+}
+function readingOf<T>(text: string, where: Where, take: (tokens: readonly Token[]) => T): T | Refusal<'invalid'> {
   const inside = text.startsWith('=') ? text.slice(1) : text
   if (inside.trim() === '') return refuse('invalid', 'The formula is empty')
   if (inside.length > longest) return refuse('invalid', `Excel allows ${longest} characters in a formula`)
   try {
     const typed = tokensIn(inside),
-      local = localWords(typed),
-      tokens = typed.map((t, i) =>
-        t.kind === 'table' && t.table === '' && local[i]?.isLocal === true ? t : settled(t, where),
-      ),
-      tree = treeFrom(tokens)
-    return {
-      kind: givesBlock(tree, where.book, where.sheet, references(tokens)) ? 'dynamic' : 'plain',
-      parts: partsOf(tokens),
-      area: undefined,
-    }
+      local = localWords(typed)
+    return take(
+      typed.map((t, i) => (t.kind === 'table' && t.table === '' && local[i]?.isLocal === true ? t : settled(t, where))),
+    )
   } catch (problem) {
     if (problem instanceof Unreadable) return refuse('invalid', problem.message)
     throw problem
+  }
+}
+const patternOf = (parts: readonly FormulaPart[]): string =>
+  parts.map((part) => (typeof part === 'string' ? part : `\u0002${part.shape}`)).join('\u0003')
+export class RepeatedFormulas {
+  readonly #readable = new Set<string>()
+  parts(text: string, where: Where): readonly FormulaPart[] | Refusal<'invalid'> {
+    return readingOf(text, where, (tokens) => {
+      const parts = partsOf(tokens),
+        pattern = patternOf(parts)
+      if (!this.#readable.has(pattern)) {
+        treeFrom(tokens)
+        this.#readable.add(pattern)
+      }
+      return parts
+    })
   }
 }
 const references = (tokens: readonly Token[]): readonly Reference[] =>

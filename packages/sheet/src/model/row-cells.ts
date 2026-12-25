@@ -107,7 +107,7 @@ export class RowCells implements ReadonlyMap<ColumnKey, Cell> {
   }
   readonly get = (column: ColumnKey): Cell | undefined => this.#cellAt(this.#place(column), column)
   readonly has = (column: ColumnKey): boolean => this.#place(column) >= 0
-  readonly put = (column: ColumnKey, cell: Cell): void => {
+  readonly put = (column: ColumnKey, cell: Cell, shape?: FormulaShape): void => {
     const known = this.#place(column),
       place = known < 0 ? this.#columns.length : known,
       mark = this.#markOf(cell)
@@ -117,16 +117,16 @@ export class RowCells implements ReadonlyMap<ColumnKey, Cell> {
     } else if (this.#marks[place] === apart && mark !== apart) this.#whole.delete(column)
     if (mark === apart) this.#whole.set(column, cell)
     this.#marks[place] = mark
-    this.#keepShape(place, mark === apart ? undefined : cell.formula, column)
+    this.#keepShape(place, mark === apart ? undefined : cell.formula, column, shape)
     this.#values[place] = mark === apart ? null : shownValue(cell)
   }
-  #keepShape(place: number, formula: Cell['formula'], column: ColumnKey): void {
+  #keepShape(place: number, formula: Cell['formula'], column: ColumnKey, shape?: FormulaShape): void {
     if (formula === undefined) {
       if (this.#formulas !== undefined) this.#formulas[place] = undefined
       return
     }
     this.#formulas ??= Array.from({ length: this.#columns.length }, () => undefined)
-    this.#formulas[place] = this.#shapes.of(formula, this.#row, column)
+    this.#formulas[place] = shape ?? this.#shapes.of(formula, this.#row, column)
   }
   readonly shapeAt = (column: ColumnKey): FormulaShape | undefined => {
     const place = this.#place(column),

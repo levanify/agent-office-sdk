@@ -308,7 +308,12 @@ export class Sheet implements SheetReader {
     this.#cells.set(row, own)
     return own
   }
-  readonly putCell = (row: RowKey, column: ColumnKey, next: Cell | undefined): Cell | undefined => {
+  readonly putCell = (
+    row: RowKey,
+    column: ColumnKey,
+    next: Cell | undefined,
+    shape?: FormulaShape,
+  ): Cell | undefined => {
     const cells = this.#ownRow(row),
       before = cells?.get(column)
     this.#touch(row, column)
@@ -318,7 +323,7 @@ export class Sheet implements SheetReader {
     if ((before === undefined) !== (next === undefined)) this.#reaches(row, column, next !== undefined)
     if (next !== undefined) {
       const here = cells ?? new RowCells(row, this.#shapes)
-      here.put(column, next)
+      here.put(column, next, shape)
       if (cells === undefined) this.#cells.set(row, here)
     } else if (cells !== undefined) {
       cells.delete(column)

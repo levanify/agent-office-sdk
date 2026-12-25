@@ -83,7 +83,6 @@ function rowTag(
 interface PlacedCell {
   readonly at: number
   readonly column: ColumnKey
-  readonly cell: Cell
   readonly index: number
 }
 interface PlacedRow {
@@ -115,7 +114,19 @@ export function writeCells(now: View, before: View, text: string, writing: CellW
       text,
       old,
       out,
-      (cell, at) => writeOne(`${columnLetters(at)}${row.position}`, row.position, at, cell, writing, formulas),
+      (column, at) => {
+        const cell = now.sheet.cell(row.key, column)
+        return cell === undefined
+          ? ''
+          : writeOne(
+              `${columnLetters(at)}${row.position}`,
+              row.position,
+              at,
+              writing.leaving(now.sheet.id, row.position, at, cell),
+              writing,
+              formulas,
+            )
+      },
       before,
       writing.styleNumber,
     )
@@ -184,7 +195,7 @@ function placedRows(
         }
         const stays = equal && groupKept(index, still) && sameErrorMark(old, index, cell, position, at, writing)
         if (stays && still) kept.add(index)
-        cells.push({ at, column, cell, index: stays ? index : -1 })
+        cells.push({ at, column, index: stays ? index : -1 })
       }
       if (cells.some((c, i) => i > 0 && c.at < (cells[i - 1]?.at ?? 0))) cells.sort((a, b) => a.at - b.at)
       if (here === undefined && cells.length === 0 && size === undefined) return []
@@ -228,7 +239,7 @@ function lentEnds(
   return [first, last - 1].flatMap((index) => {
     const column = columnKey(old.column(index)),
       cell = cells.get(column)
-    return cell === undefined ? [] : [{ at: column, column, cell, index }]
+    return cell === undefined ? [] : [{ at: column, column, index }]
   })
 }
 const endsOf = (cells: readonly PlacedCell[]): readonly PlacedCell[] =>
@@ -238,7 +249,7 @@ function writeRow(
   text: string,
   old: OldCells,
   out: Pieces,
-  fresh: (cell: Cell, at: number) => string,
+  fresh: (column: ColumnKey, at: number) => string,
   before: View,
   style: (n: number) => number,
 ): void {
@@ -259,9 +270,9 @@ function writeRow(
     return
   }
   out.write(`${tag.slice(0, -2)}>`)
-  for (const { at, column, cell, index } of cells) {
+  for (const { at, column, index } of cells) {
     const start = old.from(index)
-    if (index < 0) out.write(fresh(cell, at))
+    if (index < 0) out.write(fresh(column, at))
     else if (position === key && at === column && text.startsWith(' r=', start + 2)) out.keep(start, old.to(index))
     else {
       const inside = tagEnd(text, start)
