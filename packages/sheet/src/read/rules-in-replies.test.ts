@@ -45,7 +45,9 @@ it('N10 tells it when a circular calculation does not settle', () => {
   expect(notesOf(file, { edit: 'setCells', at: 'Revenue!R1', values: [['=S1+1', '=R1+1']] }).join(' ')).toContain(
     'has not settled after 20 rounds, so do not trust Revenue!R1:S1',
   )
-  expect(notesOf(file, { edit: 'setCells', at: 'Revenue!R1', values: [['=S1/2', '=R1/2+1']] })).toEqual([])
+  expect(notesOf(file, { edit: 'setCells', at: 'Revenue!R1', values: [['=S1/2', '=R1/2+1']] })).toEqual([
+    'Revenue!R1:S1 is part of a circular calculation, which has settled because loops are on. If you did not mean a circle, change the formulas',
+  ])
 })
 it('N10 names a circle that has no result because loops are off', () => {
   expect(

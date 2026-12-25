@@ -20,6 +20,7 @@ import {
 import { tableBoxes } from '../model/table-area.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import type { Home, Reached } from '../model/kept-reach.ts'
+import { widerAreas } from './areas-with-rules.ts'
 import { reachOf } from './reach-of-formulas.ts'
 import { doomed } from './runs.ts'
 import type { Content } from './step.ts'
@@ -30,6 +31,7 @@ import type { Looks } from './paste.ts'
 import { headingText, namesAdded, namesWritten, wantedHeading } from './heading-names.ts'
 import type { Table } from '../model/sheet-parts.ts'
 
+type Way = 'writes' | 'uses'
 export interface Coming {
   readonly row: RowKey
   readonly column: ColumnKey
@@ -69,50 +71,51 @@ export class Touches {
   readonly opens = (above: Place | 'start', below: Place | 'end'): void => {
     this.#found.push({ opens: [above, below] })
   }
-  readonly boxes = (sheet: SheetReader, boxes: readonly Box[], way: 'writes' | 'uses', what: What): void => {
+  readonly boxes = (sheet: SheetReader, boxes: readonly Box[], way: Way, what: What): void => {
     for (const box of compact(boxes)) {
       const area = areaIn(sheet, box)
       if (area !== undefined) this[way](placeOfArea(sheet.id, area), what)
     }
   }
-  readonly notes = (sheet: SheetReader, boxes: readonly Box[], way: 'writes' | 'uses' = 'writes'): void => {
+  readonly notes = (sheet: SheetReader, boxes: readonly Box[], way: Way = 'writes'): void => {
     this.#attached(sheet, boxes, way, 'content')
   }
-  readonly linksAndRules = (sheet: SheetReader, boxes: readonly Box[], way: 'writes' | 'uses' = 'writes'): void => {
-    this.#attached(sheet, boxes, way, 'format')
-    if (way === 'writes') for (const box of boxes) this.cuts(sheet, box)
+  readonly linksAndRules = (sheet: SheetReader, boxes: readonly Box[], way: Way | 'adds' = 'writes'): void => {
+    this.#attached(sheet, boxes, way === 'uses' ? way : 'writes', 'format')
+    if (way === 'writes') this.cuts(sheet, ...boxes)
   }
-  readonly cuts = (sheet: SheetReader, box: Box): void => {
-    const { links, inputRules, formatRules } = sheet.parts
-    for (const area of [...links.map((l) => l.area), ...[...inputRules, ...formatRules].flatMap((r) => r.areas)]) {
-      const whole = boxIn(sheet, area),
-        part = whole === undefined ? undefined : meet(whole, box)
-      if (whole === undefined || part === undefined || contains(box, whole)) continue
-      if (part.fromRow > whole.fromRow || part.toRow < whole.toRow)
-        this.edges(
-          sheet,
-          { ...part, fromRow: Math.max(whole.fromRow, part.fromRow - 1), toRow: Math.min(whole.toRow, part.toRow + 1) },
-          'uses',
-        )
-      if (part.fromColumn > whole.fromColumn || part.toColumn < whole.toColumn)
-        this.edges(
-          sheet,
-          {
-            ...part,
-            fromColumn: Math.max(whole.fromColumn, part.fromColumn - 1),
-            toColumn: Math.min(whole.toColumn, part.toColumn + 1),
-          },
-          'uses',
-        )
-    }
+  readonly cuts = (sheet: SheetReader, ...boxes: readonly Box[]): void => {
+    if (boxes.length === 0) return
+    const wholes = widerAreas(sheet)
+    for (const box of boxes) for (const whole of wholes) this.#cut(sheet, box, whole)
   }
-  readonly #attached = (sheet: SheetReader, boxes: readonly Box[], way: 'writes' | 'uses', what: What): void => {
+  readonly #cut = (sheet: SheetReader, box: Box, whole: Box): void => {
+    const part = meet(whole, box)
+    if (part === undefined || contains(box, whole)) return
+    if (part.fromRow > whole.fromRow || part.toRow < whole.toRow)
+      this.edges(
+        sheet,
+        { ...part, fromRow: Math.max(whole.fromRow, part.fromRow - 1), toRow: Math.min(whole.toRow, part.toRow + 1) },
+        'uses',
+      )
+    if (part.fromColumn > whole.fromColumn || part.toColumn < whole.toColumn)
+      this.edges(
+        sheet,
+        {
+          ...part,
+          fromColumn: Math.max(whole.fromColumn, part.fromColumn - 1),
+          toColumn: Math.min(whole.toColumn, part.toColumn + 1),
+        },
+        'uses',
+      )
+  }
+  readonly #attached = (sheet: SheetReader, boxes: readonly Box[], way: Way, what: What): void => {
     for (const box of boxes) {
       const area = areaIn(sheet, box)
       if (area !== undefined) this[way](placeOfNotes(sheet.id, area), what)
     }
   }
-  readonly edges = (sheet: SheetReader, box: Box, way: 'writes' | 'uses'): void => {
+  readonly edges = (sheet: SheetReader, box: Box, way: Way): void => {
     const area = areaIn(sheet, box)
     if (area !== undefined) this[way](placeOfEdges(sheet.id, area), 'existence')
   }
@@ -135,7 +138,7 @@ export class Touches {
     return some([...seen.values()]) ?? [otherwise]
   }
 
-  readonly headings = (table: Table, names: readonly string[], way: 'writes' | 'uses' = 'writes'): void => {
+  readonly headings = (table: Table, names: readonly string[], way: Way = 'writes'): void => {
     for (const name of names) this[way](placeOfHeading(table.id, name), 'content')
   }
   readonly contents = (id: SheetId, list: readonly Coming[], tables: 'stay' | 'may grow' = 'stay'): void => {

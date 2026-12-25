@@ -82,7 +82,7 @@ it('S11 offers the clean copy when a pivot cannot stay a pivot in the full copy 
     accepted(book.edit([{ edit: 'setCells', at: 'Sheet1!C2', values: [[80]] }]))
     expect(book.exportOffice('full')).toMatchObject({
       refused: 'unconfirmed',
-      message: `Refresh or remove the pivot at ${at} before exporting, or choose a clean or numbers-only copy to keep the values it shows now`,
+      message: `Refresh the pivot at ${at} with setPivot and only that "at", or remove it, before exporting, or choose a clean or numbers-only copy to keep the values it shows now`,
     })
   } finally {
     book.dispose()

@@ -17,7 +17,7 @@ import type {
   PointLabel,
   PointStyle,
 } from './chart-spec.ts'
-import { asColourElement, markerPainted, paintedWith } from './convert-series.ts'
+import { asColourElement, markerPainted, paintedWith, unpainted } from './convert-series.ts'
 import { markerOf, noMarker, plainLabels, seriesColour, seriesKept, type House } from './defaults.ts'
 import { settled } from './derived.ts'
 import { withGaugeLook } from './gauge.ts'
@@ -164,7 +164,8 @@ function pointStyle(
     return kept.length === 0 ? rest : [...rest, { key: change.key, parts: kept }]
   }
   const was = old.find((e) => e.name === 'c:spPr') ?? s.look,
-    ink = change.colour ?? seriesColour(s.number),
+    isUnpainted = change.colour === 'none',
+    ink = isUnpainted ? seriesColour(s.number) : (change.colour ?? seriesColour(s.number)),
     colour = asColourElement(ink),
     byMarker = kindRules[drawn].stroked || drawn === 'dots'
   if (byMarker) {
@@ -177,7 +178,8 @@ function pointStyle(
           child(shown, 'c:spPr') === undefined ? put('c:marker', shown, element('c:spPr')) : shown,
           colour,
         ) ?? shown
-    return [...rest, { key: change.key, parts: [marker, ...others] }]
+    const bare = isUnpainted ? put('c:marker', marker, unpainted(child(marker, 'c:spPr'), 'column')) : marker
+    return [...rest, { key: change.key, parts: [bare, ...others] }]
   }
   const bars = others.some((e) => e.name === 'c:invertIfNegative') ? [] : seriesKept(drawn)
   return [
@@ -188,7 +190,11 @@ function pointStyle(
         ...bars,
         ...others,
         ...apart,
-        fadedWith(change.colour === undefined ? was : paintedWith(was, colour, drawn), change.fade, colour),
+        fadedWith(
+          change.colour === undefined ? was : isUnpainted ? unpainted(was, drawn) : paintedWith(was, colour, drawn),
+          change.fade,
+          colour,
+        ),
       ],
     },
   ]
@@ -263,10 +269,13 @@ export function withSeriesLook(chart: Chart, number: number, change: SeriesLook,
       (change.markerSize < limits.markerSize[0] || change.markerSize > limits.markerSize[1])
     )
       wrong = refuse('invalid', 'A marker is between 2 and 72 points')
-    const colour = change.colour === undefined ? undefined : asColourElement(change.colour),
+    const isUnpainted = change.colour === 'none',
+      colour = change.colour === undefined || isUnpainted ? undefined : asColourElement(change.colour),
       coloured =
         colour === undefined
-          ? s.look
+          ? isUnpainted
+            ? unpainted(s.look, drawn === 'dots' ? 'line' : drawn)
+            : s.look
           : drawn === 'dots'
             ? child(child(s.look, 'a:ln'), 'a:noFill') === undefined
               ? paintedWith(s.look, colour, 'line')
@@ -293,7 +302,11 @@ export function withSeriesLook(chart: Chart, number: number, change: SeriesLook,
       : change.markers === 'none'
         ? noMarker()
         : shown === undefined || old === 'none'
-          ? markerOf(change.markers ?? 'circle', change.markerSize ?? 7, change.colour ?? seriesColour(s.number))
+          ? markerOf(
+              change.markers ?? 'circle',
+              change.markerSize ?? 7,
+              isUnpainted ? seriesColour(s.number) : (change.colour ?? seriesColour(s.number)),
+            )
           : sizedMarker(shown, change)
     const labels = change.labels === undefined ? s.labels : labelsWith(s.labels, change.labels, drawn, size)
     const allowed =

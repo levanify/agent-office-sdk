@@ -351,7 +351,7 @@ it('S11 L05 computes shares, cumulative sums and tied ranks after filtering and 
     filter: { field: 'Region', members: ['East', 'WEST'] },
     state: 'current',
   })
-  expect(restored.exportOffice()).toMatchObject({ refused: 'unsupported' })
+  expect(restored.exportOffice()).toMatchObject({ ending: 'xlsx' })
   value(book.edit([{ ...change, showAs: 'rank' }]))
   expect(read().slice(0, 2)).toEqual([
     [1, 2, 1],

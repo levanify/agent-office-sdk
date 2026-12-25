@@ -19,6 +19,7 @@ import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { withoutNoise } from '../model/digits.ts'
 import { cellAt, cellReply, textOf } from './cell-reply.ts'
 import { chartsMoved } from './chart-replies.ts'
+import { pivotsOutOfDate } from './pivots-out-of-date.ts'
 import { boxName, cellName, placeOfSpot, shownAt, spotIn, type Spotted } from './places.ts'
 
 interface Moved {
@@ -156,6 +157,7 @@ export function changedPlaces(
           ]),
       ...circles(book, moved, isWritten),
       ...rulesNow(book, recorded),
+      ...pivotsOutOfDate(book, new Set([...spots, ...moved].map(({ sheet }) => sheet.id))),
       ...chartsMoved(book, recorded, [...spots, ...rangesOf(moved)]),
     ],
     notWritten: new Set(
@@ -173,18 +175,24 @@ function circles(
   const calculator = calculatorOf(book),
     changed = new Set(moved.map((m) => m.place)),
     { loops, loopCount } = book.calculation
-  const found = (calculator?.loops() ?? []).flatMap((at): readonly Cellish[] => {
+  const inCircle = (calculator?.loops() ?? []).flatMap((at): readonly (Cellish & { readonly isSettled: boolean })[] => {
     const sheet = book.sheet(at.sheet),
       row = sheet?.rows.positionOf(at.row),
       column = sheet?.columns.positionOf(at.column)
     if (sheet === undefined || row === undefined || column === undefined) return []
     const node = calculator?.workings.cells.keyed(at.sheet, at.row, at.column, false)
-    return (!loops || node?.iteration?.state === 'limit') &&
-      (changed.has(placeOfCell(at.sheet, at.row, at.column)) || isWritten(sheet, row, column))
-      ? [{ sheet, row, column }]
+    const isSettled = loops && node?.iteration?.state !== 'limit'
+    return isWritten(sheet, row, column) || (!isSettled && changed.has(placeOfCell(at.sheet, at.row, at.column)))
+      ? [{ sheet, row, column, isSettled }]
       : []
   })
-  if (found.length === 0) return []
+  const found = inCircle.filter((c) => !c.isSettled)
+  if (found.length === 0)
+    return inCircle.length === 0
+      ? []
+      : [
+          `${namesInShort(rangesOf(inCircle).map(boxName))} ${inCircle.length === 1 ? 'is' : 'are'} part of a circular calculation, which has settled because loops are on. If you did not mean a circle, change the formulas`,
+        ]
   const where = namesInShort(rangesOf(found).map(boxName))
   return [
     loops

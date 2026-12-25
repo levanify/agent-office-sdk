@@ -15,8 +15,10 @@ export function swapsBack<T extends object>(
   const shorter = Math.min(wasAll.length, isAll.length)
   let start = 0
   while (start < shorter && wasAll[start] === isAll[start]) start++
-  const before = wasAll.slice(start),
-    after = isAll.slice(start)
+  let ending = 0
+  while (ending < shorter - start && wasAll[wasAll.length - 1 - ending] === isAll[isAll.length - 1 - ending]) ending++
+  const before = wasAll.slice(start, wasAll.length - ending),
+    after = isAll.slice(start, isAll.length - ending)
   const now = new Map(after.map((item) => [key(item), item])),
     old = new Map(before.map((item) => [key(item), item]))
   const added = after.filter((item) => !old.has(key(item))).map((from): Swap<T> => ({ from }))

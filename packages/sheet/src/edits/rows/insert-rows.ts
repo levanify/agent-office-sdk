@@ -24,7 +24,12 @@ export const insertRows = defineEdit<WorkbookReader, Workbook>()({
   input: z.strictObject({
     before: RangeAddress,
     values: Values.optional(),
-    count: z.int().min(1).max(100_000).optional().describe('How many, when there is nothing to write in them'),
+    count: z
+      .int()
+      .min(1)
+      .max(100_000)
+      .optional()
+      .describe('How many, when there is nothing to write in them. Left out, as many as "before" names'),
     as: As.optional(),
   }),
   stored: record({ sheet: SheetId, before: RowKey, rows: RowRuns, writes: Writes, as: UserText.optional() }),
@@ -34,8 +39,9 @@ export const insertRows = defineEdit<WorkbookReader, Workbook>()({
     if (isRefusal(found)) return found
     if (found.whole !== 'rows' && found.whole !== 'cells')
       return refuse('invalid', `Name the row to insert above, such as Revenue!14, and not "${before}"`)
-    const { sheet, area } = found,
-      rows = newRows(ids, sheet.rows, Math.max(values.length, count ?? 1)),
+    const { sheet, area, box } = found,
+      named = box.toRow - box.fromRow + 1,
+      rows = newRows(ids, sheet.rows, Math.max(values.length, count ?? (values.length === 0 ? named : 1))),
       keys = rowsIn(rows),
       id = sheet.id
     const made = keys.map((row, i) => ({

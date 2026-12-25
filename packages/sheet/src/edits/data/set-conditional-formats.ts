@@ -158,7 +158,7 @@ export const setConditionalFormats = defineEdit<WorkbookReader, Workbook>()({
           whyNotWorkedOut(book, sheet, formulasIn(rules)))
         : missing('That rule'),
     ),
-  touches: (book, { sheet, area, also = [], rules, only, refresh }) => {
+  touches: (book, { sheet, area, also = [], rules, keepOthers, only, refresh }) => {
     const here = hereOf(book, sheet, area),
       touches = new Touches(book)
     if (here !== undefined) {
@@ -170,7 +170,7 @@ export const setConditionalFormats = defineEdit<WorkbookReader, Workbook>()({
             )
       if (refresh !== undefined) maskTouches(touches, here.sheet, refresh)
       touches.boxes(here.sheet, boxes, 'writes', 'format')
-      touches.linksAndRules(here.sheet, boxes)
+      touches.linksAndRules(here.sheet, boxes, only === undefined && keepOthers === true ? 'adds' : 'writes')
     }
     touches.formulas(
       sheet,
@@ -190,11 +190,8 @@ export const setConditionalFormats = defineEdit<WorkbookReader, Workbook>()({
         if (refresh !== undefined) refreshColours(to, sheet, refresh)
       }
       if (only === undefined) {
-        const cleared = [here.box, ...also.flatMap((a) => boxIn(here.sheet, a) ?? [])].reduce(
-          (left, box) => rulesWithout(to, sheet, left, box, formatRuleWith),
-          formatRules,
-        )
-        put([...rules, ...(keepOthers ? formatRules : cleared)])
+        const holes = keepOthers ? [] : [here.box, ...also.flatMap((a) => boxIn(here.sheet, a) ?? [])]
+        put([...rules, ...holes.reduce((left, box) => rulesWithout(to, sheet, left, box, formatRuleWith), formatRules)])
         return
       }
       if (old === undefined) return

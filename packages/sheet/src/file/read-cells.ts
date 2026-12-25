@@ -143,7 +143,8 @@ export function readCells(text: string, sheet: Sheet, source: CellSource): void 
     else keep(source.formulas.moved(master.formula, sheet, row - master.row, column - master.column))
   }
   let lastRow = 0,
-    lastColumn = 0
+    lastColumn = 0,
+    there = 0
   for (let kind = rows.next(); kind !== 'end'; kind = rows.next()) {
     if (kind === 'row end') {
       twins.end()
@@ -157,6 +158,7 @@ export function readCells(text: string, sheet: Sheet, source: CellSource): void 
     }
     const { style, row, column } = rows,
       seen = valueOf(rows, source)
+    there++
     if ((row < 1 || row > mostRows || column < 1 || column > mostColumns) && (seen !== undefined || rows.hasFormula))
       throw new BrokenXml(`A cell stands outside the sheet, in row ${row} and column ${column}`)
     if (row < lastRow || (row === lastRow && column <= lastColumn)) {
@@ -215,7 +217,7 @@ export function readCells(text: string, sheet: Sheet, source: CellSource): void 
         style,
       })
   }
-  let room = mostFollowers
+  let room = mostFollowers + there
   for (const block of blocks) room = markSpilled(sheet, block, room)
 }
 const mostFollowers = 2_000_000

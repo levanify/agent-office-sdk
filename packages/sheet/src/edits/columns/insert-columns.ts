@@ -24,7 +24,12 @@ export const insertColumns = defineEdit<WorkbookReader, Workbook>()({
   input: z.strictObject({
     before: RangeAddress,
     values: Values.optional(),
-    count: z.int().min(1).max(10_000).optional().describe('How many, when there is nothing to write in them'),
+    count: z
+      .int()
+      .min(1)
+      .max(10_000)
+      .optional()
+      .describe('How many, when there is nothing to write in them. Left out, as many as "before" names'),
     as: As.optional(),
   }),
   stored: record({ sheet: SheetId, before: ColumnKey, columns: ColumnRuns, writes: Writes, as: UserText.optional() }),
@@ -37,8 +42,9 @@ export const insertColumns = defineEdit<WorkbookReader, Workbook>()({
     if (isRefusal(found)) return found
     if (found.whole !== 'columns' && found.whole !== 'cells')
       return refuse('invalid', `Name the column to insert beside, such as Revenue!D:D, and not "${before}"`)
-    const { sheet, area } = found,
-      columns = newColumns(ids, sheet.columns, Math.max(widthOf(values), count ?? 1)),
+    const { sheet, area, box } = found,
+      named = box.toColumn - box.fromColumn + 1,
+      columns = newColumns(ids, sheet.columns, Math.max(widthOf(values), count ?? (values.length === 0 ? named : 1))),
       keys = columnsIn(columns),
       id = sheet.id
     const made = keys.map((column, i) => ({

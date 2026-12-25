@@ -44,7 +44,7 @@ export const addShape = defineEdit<WorkbookReader, Workbook>()({
     z.strictObject({
       kind: Preset,
       at: CellAddress,
-      right: offset.describe('Points from the left of that cell'),
+      right: offset.describe('Points from the left of that cell. It may reach past the cell'),
       down: offset,
       width: size,
       height: size,

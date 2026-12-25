@@ -48,6 +48,9 @@ export const ChartColour = z
   ])
   .describe('Prefer theme colours like {"theme":"accent1","lighter":0.4} to follow the file template.')
 export type Colour = string | ThemeColour
+export const ColourOrNone = z
+  .union([ChartColour, z.literal('none')])
+  .describe('"none" leaves it unpainted, such as the hidden base of a bridge made of stacked columns')
 export const dashNames = ['solid', 'dotted', 'dashed', 'dashDot', 'longDash'] as const
 export type DashName = (typeof dashNames)[number]
 const dashesInFile = {

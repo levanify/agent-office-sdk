@@ -1,6 +1,8 @@
 import { type RawEdit } from '@office/core'
 import { attribute, child, everyElement, readXml, type Element } from '@office/ooxml'
 import { describe, expect, it } from 'vitest'
+import { digitOf } from '../../model/column-width.ts'
+import { Grid } from '../../model/sheet-grid.ts'
 import {
   atNine,
   calculated,
@@ -124,4 +126,28 @@ describe('lines between shapes', () => {
     expect(item(treeOf(file, 'Rule'), 'xdr:cxnSp')).toBeDefined()
     expect(faultsOf(file)).toEqual([])
   })
+})
+it('S28 keeps a shape as far right and down as it was asked, past the end of its cell', () => {
+  const anchors = [{}, { right: 300, down: 100 }].map((offset, i) => {
+    const file = make([{ edit: 'addShape', kind: 'rect', at: 'Revenue!B2', name: `Far ${i}`, ...offset }]),
+      sheet = file.reader.sheetNamed('Revenue'),
+      drawing = sheet?.parts.drawings.find((d) => d.name === `Far ${i}`)
+    if (sheet === undefined || drawing === undefined) throw new Error('There is no shape')
+    const point = new Grid(sheet, digitOf(file.reader.style(0).font)).pointOf(drawing.anchor.from)
+    if (point === undefined) throw new Error('The shape has no place')
+    return point
+  })
+  const [near, far] = anchors
+  expect((far?.x ?? 0) - (near?.x ?? 0)).toBe(300 * 12_700)
+  expect((far?.y ?? 0) - (near?.y ?? 0)).toBe(100 * 12_700)
+})
+it('S06 inserts as many rows and columns as are named', () => {
+  const count = (edit: RawEdit): readonly (number | undefined)[] => {
+    const sheet = make([edit]).reader.sheetNamed('Revenue')
+    return [sheet?.used.rows, sheet?.used.columns]
+  }
+  const [rows = 0, columns = 0] = count({ edit: 'insertRows', before: 'Revenue!3' })
+  expect(count({ edit: 'insertRows', before: 'Revenue!3:5' })).toEqual([rows + 2, columns])
+  expect(count({ edit: 'insertRows', before: 'Revenue!3:5', count: 1 })).toEqual([rows, columns])
+  expect(count({ edit: 'insertColumns', before: 'Revenue!B:C' })).toEqual([rows - 1, columns + 2])
 })

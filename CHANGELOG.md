@@ -11,7 +11,8 @@
 - Data bars in one flat colour, with another colour below zero, an outline, and the line for zero in the middle. A rule can cover several ranges, and can draw lines on single sides of a cell.
 - Pivot tables with several row fields, several values with their own aggregate and name, no column field, subtotals, a compact layout, months of the year, and a count of numbers only. A heading that comes twice in the source gets a number, as in Excel.
 - Exponential, logarithmic, power, polynomial and moving average trend lines in charts, with a name, color, width and dash of their own. Before, only straight trend lines could be made or were drawn.
-- Chart series and single points can fade from one color to another.
+- Chart series and single points can fade from one color to another, or stay unpainted.
+- Pivot tables that show shares, or that filter a row or column field, can be downloaded as real pivot tables of Excel. Before, only a copy with plain values was possible.
 
 ### Fixed
 
@@ -26,6 +27,12 @@
 - `DATEVALUE`, `MONTH` and `DAY` read dates such as `1Jan2024`, `Jan1` and `January1`. `TEXTJOIN` skips empty cells when its second input is left out.
 - Models that calculate in loops and spill now give the same numbers as Excel. Before, some cells of the spill came in as empty formulas, and the loop started from zero.
 - `SCAN` and `REDUCE` without a first value start with the first item. `SEQUENCE` spills when another function gives its size. `SUBTOTAL`, `SUMIF` and similar functions total each range that `OFFSET` gives for a list.
+- When a source changes, the reply names the pivot tables that still show the old numbers, and how to refresh them. A formula that becomes part of a circle is named in the reply when loops are on.
+- Naming several rows or columns to insert before, such as `3:5`, inserts that many. Before, it inserted one.
+- Sheets with more than two million cells that formulas fill open with the right numbers. Before, some of those formulas showed `#SPILL!`.
+- A shape placed further right or down than the size of its cell stays where it was asked to be.
+- Adding color rules to a sheet that already has thousands of them is more than ten times faster.
+- Asking for the details of several edits gives the ones that exist when one name is wrong.
 
 ## 0.1.0-beta.4 (25 December 2026)
 

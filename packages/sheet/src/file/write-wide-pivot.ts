@@ -11,7 +11,7 @@ import type { Pivot, Table } from '../model/sheet-parts.ts'
 import type { SheetReader } from '../model/workbook.ts'
 import { writeEscapedName } from './escaped-text.ts'
 import { counted, labelKey, xmlns, type Cache } from './pivot-cache.ts'
-import { firstMeasure, nativeAggregate, sorts } from './pivot-measures-in-file.ts'
+import { firstMeasure, itemsInFile, measureShown, nativeAggregate, sorts } from './pivot-measures-in-file.ts'
 
 interface WidePivot {
   readonly sheet: SheetReader
@@ -132,13 +132,10 @@ export function wideDefinition({ sheet, pivot, source, table, cache, name, date1
         showAll: 0,
         sortType: order,
       },
-      members === undefined
+      members === undefined || column === undefined
         ? []
         : [
-            counted('items', [
-              ...members.items.map((item) => element('item', { x: item })),
-              element('item', { t: 'default' }),
-            ]),
+            itemsInFile(cache.groups.get(column)?.labels ?? cache.columns.get(column), members.items, column, pivot),
             order === undefined ? undefined : firstMeasure(),
           ],
     )
@@ -198,6 +195,7 @@ export function wideDefinition({ sheet, pivot, source, table, cache, name, date1
             name: writeEscapedName(nameOfValue(value, title)),
             fld: indexOf(value.column),
             subtotal: nativeAggregate(value.aggregate),
+            ...measureShown(pivot.showAs),
           }),
         ),
       ),

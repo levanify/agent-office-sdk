@@ -25,7 +25,12 @@ export const Values = z
     z.array(z.union([z.number(), z.string().max(2_000), z.null()])).max(100_000),
   ])
   .describe('Numbers or cells. null leaves a gap')
-const Format = z.string().min(1).max(255).optional().describe('Excel format, e.g. 0.0%')
+const Format = z
+  .string()
+  .min(1)
+  .max(255)
+  .optional()
+  .describe('Excel format for numbers written here, e.g. 0.0%. Linked cells keep their own')
 const SeriesSource = z.strictObject({
   name: z.string().max(2_000).optional().describe('Name or cell, e.g. =Revenue!B1'),
   values: Values,

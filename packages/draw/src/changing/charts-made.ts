@@ -32,7 +32,7 @@ export const ChartMade = z.strictObject({
   kind: z
     .enum(chartKinds)
     .describe(
-      'Funnel, treemap, sunburst: one series. Gauge: one series of value, minimum, further band starts, maximum. Candlestick: series open, high, low, close. High_low_close: no open',
+      'Funnel, treemap, sunburst: one series. Gauge: one series of value, minimum, further band starts, maximum. Candlestick: series open, high, low, close. High_low_close: no open. Football_field: series low, middle if there is one, high',
     ),
   data: WholeChartSource,
   title: z.string().max(2_000).optional(),

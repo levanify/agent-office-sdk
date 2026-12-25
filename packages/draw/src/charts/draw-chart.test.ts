@@ -572,6 +572,31 @@ describe('drawing charts', () => {
       ).toMatchObject({ refused: 'invalid' })
     })
   })
+  it('H14 leaves a series or a point unpainted when its colour is none, and paints it again', () => {
+    const painted = (edits: Parameters<typeof look>[2]): number =>
+      JSON.stringify(look('column', one([3, 5]), edits).drawn.instructions).split('#112233').length - 1
+    const all = painted(change(setSeries, { series: 1, colour: '#112233' }))
+    expect(all).toBeGreaterThan(1)
+    expect(
+      painted((shelf) => {
+        change(setSeries, { series: 1, colour: '#112233' })(shelf)
+        change(setSeries, { series: 1, points: [{ point: 2, colour: 'none' }] })(shelf)
+      }),
+    ).toBe(all - 1)
+    expect(
+      painted((shelf) => {
+        change(setSeries, { series: 1, colour: '#112233' })(shelf)
+        change(setSeries, { series: 1, colour: 'none' })(shelf)
+      }),
+    ).toBe(0)
+    expect(
+      painted((shelf) => {
+        change(setSeries, { series: 1, colour: 'none' })(shelf)
+        change(setSeries, { series: 1, colour: '#112233' })(shelf)
+      }),
+    ).toBe(all)
+    expect(look('line', one([1, 2, 3]), change(setSeries, { series: 1, colour: 'none' })).paths).toBeDefined()
+  })
   it('H14 joins the points of a scatter chart when its line gets a width', () => {
     const points = { points: [{ name: 'Path', x: [1, 2, 3], y: [2, 5, 3] }] },
       joined = (paths: readonly { readonly path: string; readonly clipped?: boolean }[]) =>

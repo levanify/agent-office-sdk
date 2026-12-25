@@ -8,7 +8,7 @@ import { chartReasons, linesOf, seriesOf, type Chart } from '../../charts/chart.
 import { groupKinds, lineBlanks } from '../../charts/chart-spec.ts'
 import { pointNamed, seriesNamed, shownSeries } from '../../charts/find-in-chart.ts'
 import type { HasCharts, WritesCharts } from '../../charts/has-charts.ts'
-import { ChartColour } from '../../charts/looks.ts'
+import { ChartColour, ColourOrNone } from '../../charts/looks.ts'
 import { ChartSource, Gathering, Values, gather, nameFrom } from '../../changing/chart-source.ts'
 import {
   chartAt,
@@ -34,7 +34,7 @@ const FadeInput = z
   .describe('Fades from its colour to another. 90 degrees, downwards, when left out')
 const Point = z.strictObject({
   point: PointRef,
-  colour: ChartColour.nullable().optional(),
+  colour: ColourOrNone.nullable().optional(),
   fade: FadeInput,
   label: z
     .union([z.string().max(2_000), LabelLook])
@@ -67,6 +67,7 @@ export const SeriesInput = z.strictObject({
   mayLose: z.boolean().optional().describe('Allow kind change to drop fits, error bars and gap overrides'),
   axis: z.enum(['first', 'second']).optional(),
   ...LineLook.shape,
+  colour: ColourOrNone.optional(),
   fade: FadeInput,
   markers: z.enum(['none', 'circle', 'square', 'diamond', 'triangle', 'dash', 'x', 'plus', 'star']).optional(),
   markerSize: z.int().min(2).max(72).optional(),

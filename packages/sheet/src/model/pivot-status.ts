@@ -48,6 +48,11 @@ export interface PivotInfo extends Pick<Pivot, 'rowDates' | 'columnDates' | 'row
 const same = (a: Scalar, b: Scalar): boolean =>
   a === b || (typeof a === 'object' && a !== null && typeof b === 'object' && b !== null && a.error === b.error)
 
+const isGrouped = (dates: Pivot['rowDates']): boolean => dates !== undefined && dates !== 'none'
+const filtersAxis = (pivot: Pivot, column: ColumnKey): boolean =>
+  (column === pivot.rows && !isGrouped(pivot.rowDates)) ||
+  (column === pivot.columns && !isGrouped(pivot.columnDates)) ||
+  pivot.moreRows?.includes(column) === true
 interface Inspection {
   readonly info: PivotInfo
   readonly report?: PivotReport
@@ -155,7 +160,12 @@ function inspect(book: WorkbookReader, sheet: SheetReader, stored: Pivot): Inspe
     return { report, info: { ...current, nativeProblem: 'Native calculated measures are not available' } }
   if (pivot.filtersFrom !== undefined)
     return { report, info: { ...current, nativeProblem: 'Native shared filters are not available' } }
-  if (pivot.dateWindow !== undefined || pivot.filter !== undefined || pivot.showAs !== undefined)
+  if (
+    pivot.dateWindow !== undefined ||
+    pivot.showAs === 'rank' ||
+    pivot.showAs === 'runningTotal' ||
+    (pivot.filter !== undefined && !filtersAxis(pivot, pivot.filter.column))
+  )
     return { report, info: { ...current, nativeProblem: 'Native filters and derived measures are not available' } }
   if (count < 1) return { report, info: { ...current, nativeProblem: 'The table has no data rows' } }
   if (count * table.columns.length > mostCacheCells)

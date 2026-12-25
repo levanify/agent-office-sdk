@@ -1,4 +1,4 @@
-import { firstMeasure, nativeAggregate, sorts } from './pivot-measures-in-file.ts'
+import { firstMeasure, itemsInFile, measureShown, nativeAggregate, sorts } from './pivot-measures-in-file.ts'
 import { NumberFormats } from '@office/draw'
 import { attribute, childrenOf, element, withChildren, writeXml, type Element } from '@office/ooxml'
 import { pivotSource } from '../model/pivot-source.ts'
@@ -14,9 +14,15 @@ import type { ChangedPackage } from './changed-package.ts'
 import { writeEscapedName } from './escaped-text.ts'
 import { bucketsOf, cacheFor, counted, labelKey, mime, xmlns, type Cache } from './pivot-cache.ts'
 
-function positions(cache: Cache, column: ColumnKey, labels: readonly Scalar[]): readonly number[] | undefined {
-  const dictionary = cache.groups.get(column)?.labels ?? cache.columns.get(column)
-  if (dictionary === undefined || labels.length !== dictionary.values.length) return undefined
+const dictionaryOf = (cache: Cache, column: ColumnKey) => cache.groups.get(column)?.labels ?? cache.columns.get(column)
+function positions(
+  cache: Cache,
+  column: ColumnKey,
+  labels: readonly Scalar[],
+  isFiltered: boolean,
+): readonly number[] | undefined {
+  const dictionary = dictionaryOf(cache, column)
+  if (dictionary === undefined || (!isFiltered && labels.length !== dictionary.values.length)) return undefined
   const found: number[] = []
   for (const label of labels) {
     const index =
@@ -48,11 +54,13 @@ function report(sheet: SheetReader, pivot: Pivot, table: Table, cache: Cache, na
     cache,
     pivot.rows,
     Array.from({ length: box.toRow - box.fromRow - 2 }, (_, i) => value(box.fromRow + i + 2, box.fromColumn)),
+    pivot.filter !== undefined,
   )
   const columns = positions(
     cache,
     pivot.columns,
     Array.from({ length: box.toColumn - box.fromColumn - 1 }, (_, i) => value(box.fromRow + 1, box.fromColumn + i + 1)),
+    pivot.filter !== undefined,
   )
   const indexOf = (id: ColumnKey) => table.columns.findIndex((c) => c.column === id)
   const data = indexOf(pivot.values),
@@ -76,10 +84,10 @@ function report(sheet: SheetReader, pivot: Pivot, table: Table, cache: Cache, na
         showAll: 0,
         sortType: order,
       },
-      series === undefined
+      series === undefined || column === undefined
         ? []
         : [
-            counted('items', [...series.map((x) => element('item', { x })), element('item', { t: 'default' })]),
+            itemsInFile(dictionaryOf(cache, column), series, column, pivot),
             order === undefined ? undefined : firstMeasure(),
           ],
     )
@@ -90,6 +98,7 @@ function report(sheet: SheetReader, pivot: Pivot, table: Table, cache: Cache, na
     ),
     ...[...cache.groups.keys()].map((column) => pivotField(column, false)),
   ]
+  const title = value(box.fromRow, box.fromColumn)
   const axisField = (column: ColumnKey): number => cache.groups.get(column)?.field ?? indexOf(column)
   return element(
     'pivotTableDefinition',
@@ -115,9 +124,14 @@ function report(sheet: SheetReader, pivot: Pivot, table: Table, cache: Cache, na
       ...axis('col', axisField(pivot.columns), columns),
       counted('dataFields', [
         element('dataField', {
-          name: writeEscapedName(pivot.valueName ?? `${pivot.aggregate} of ${field.name}`),
+          name: writeEscapedName(
+            pivot.showAs !== undefined && typeof title === 'string'
+              ? title
+              : (pivot.valueName ?? `${pivot.aggregate} of ${field.name}`),
+          ),
           fld: data,
           subtotal: nativeAggregate(pivot.aggregate),
+          ...measureShown(pivot.showAs),
         }),
       ]),
       element('pivotTableStyleInfo', {
