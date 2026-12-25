@@ -22,7 +22,9 @@ The full lists are in [release-1.md](release-1.md). The notes of the earlier bet
 - **Bloomberg, Capital IQ, FactSet and LSEG:** a formula keeps its last value and is labelled so. New values can be put in, and the formula stays.
 - **Wrong numbers repaired:** a circular model with a spilled list could stop early. A rank made with `COUNTIFS` and `">"&A1` could be one too high.
 
-**You can update from the fifth beta.** From the fourth or an earlier one you cannot, because Office kept accounts then. Download the files you need with the old version, start this one with an empty database, and upload them again.
+**Office keeps no accounts any more.** This came with the fifth beta, which was never published here, so it is new if you come from the fourth. People, organisations, groups and connected agents come from [Agent Access](https://github.com/levanify/agent-access-sdk), a server of its own with one sign-in for all Agent Kit products. They can also come from your own application, or you use Office alone with an owner key.
+
+**Data of the published betas does not come along.** This version refuses to start with a database that has accounts in it, and leaves it as it is. Download the files you need with the old version first, start this one with an empty database, and upload them again. The history, the sharing and anything else that a downloaded file cannot hold are lost.
 
 **Update if you run the first beta.** It can give out chart data that an author has hidden, and on some Linux servers it can refuse every file.
 
@@ -56,6 +58,11 @@ It is off at first. Write `OFFICE_PDF_PAGES=true` in the file `.env` beside `com
 
 ### Changed for programs
 
+Since the fourth beta:
+
+- An application that shows Office signs its people in with `HOST_APP_SECRET` and `signHostPerson`, in place of a signing key.
+- `share` takes a `principal` in place of an email address. Agents cannot share any more, and cannot take access away. A person does it.
+- The addresses for sign-in, invitations, people, teams, keys, signing keys and OAuth are gone, and so are API keys that Office made.
 - `fetch` takes three more words in `what` for a workbook: `checks`, `macros` and `addIns`.
 - `confirmResults` takes `values` for formulas of data providers.
 - `OFFICE_WORKER_MEMORY` gives the processes that read and write Office files more memory.
@@ -104,7 +111,9 @@ GitHub built the files from the tag, and the run "Release a beta" shows how. The
 
 ### Update and go back
 
-From the fifth beta, make a backup, unpack this version into a new folder, and follow [Update](https://github.com/levanify/agent-office-sdk/blob/v0.1.0-beta.6/docs/guide/run-it.md#update). An earlier beta cannot be updated in place. Give this version empty volumes: set another `COMPOSE_PROJECT_NAME` in its `.env`. The old version keeps its own data, and you can start it again at any time, one at a time on the same port.
+You cannot update a published beta in place, as said above. Unpack this version into a new folder, and give it empty volumes: set another `COMPOSE_PROJECT_NAME` in its `.env`. The old version keeps its own data, and you can start it again at any time, one at a time on the same port.
+
+If you built the fifth beta from the code yourself: we have not tried to update its data. Make a backup first, and follow [Update](https://github.com/levanify/agent-office-sdk/blob/v0.1.0-beta.6/docs/guide/run-it.md#update).
 
 ### Report a fault
 
