@@ -117,7 +117,7 @@ With this, the largest workbook that can be changed is about one of these. A wor
 - 760,000 simple formulas, with half as many numbers beside them
 - 1.6 million cells with short texts
 
-Formulas that fill many cells, long formulas and many different styles take more. We tried 101 financial models from a public benchmark, and 93 of them fit. The other 8 have from 600,000 to 6 million cells with formulas or their results.
+Formulas that fill many cells, long formulas and many different styles take more. We tried 101 financial models from a public benchmark, and 95 of them fit. The other 6 are much larger.
 
 | Memory of the server | `OFFICE_WORKER_MEMORY` | Largest workbook that can be changed |
 | --- | --- | --- |
