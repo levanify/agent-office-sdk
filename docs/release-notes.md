@@ -26,7 +26,7 @@ A beta means: use it for real trials, keep the original of every file you upload
 - **Working together:** several people in one file, comments, history, undo, and drafts that are merged later.
 - **Agents:** the same actions over MCP and HTTP. Sharing and deleting wait for a person.
 - **Your own app:** ten packages with React editors, and sessions that need no server.
-- **Your own server:** a container with sign-in, organisations, backup and restore. It needs no internet after installation.
+- **Your own server:** a container with backup and restore. People come from Agent Access or your own application, or you use it alone with a key. It needs no internet after installation.
 
 ### Preview
 

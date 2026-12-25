@@ -36,6 +36,7 @@ alter table session drop column signed_with, drop column resource, drop column c
   add column principals text[] not null default '{}', add column heard_at timestamptz not null default now(), drop constraint session_kind_check, add check (kind in ('web', 'agent'));
 alter table member drop column left_at, add column principals text[] not null default '{}';
 create index member_principals on member using gin (principals);
+create trigger told after update of principals, administrator on member for each row when (old.principals <> new.principals or old.administrator <> new.administrator) execute function door.tell_servers('organisation_id');
 alter table person drop column email;
 alter table plan drop column people;
 revoke insert, update, delete on member, session from office_rows;
@@ -85,10 +86,10 @@ declare found_one door.entered; first boolean := false; shared text[]; its_sessi
   select o.id, o.name, p.id, p.name, p.colour, its_session, for_app, for_app_name, for_kind, reads_only, leads, its_own, (select i.generation from public.installation i), first, l.name, l.ends_at, l.requests into found_one
     from public.organisation o join public.person p on p.id = who left join public.plan l on l.organisation_id = o.id where o.id = org;
   return found_one; end $$;
-create function door.behind_address(address_key text) returns table (organisation_id text, organisation text, person_id text, person text, app text, app_name text, kind text, only_reads boolean, principals text[], heard_at timestamptz, is_recent boolean) language sql stable security definer set search_path = '' as $$
-  select s.organisation_id, o.name, s.person_id, p.name, s.app, s.app_name, s.kind, s.only_reads, s.principals, s.heard_at, s.heard_at > now() - interval '1 hour' from (select u.organisation_id, u.session_id from public.upload u where u.key_print = door.print(address_key) and u.ends_at > now()
+create function door.behind_address(address_key text) returns table (organisation_id text, organisation text, person_id text, person text, app text, app_name text, kind text, only_reads boolean, principals text[], administrator boolean, heard_at timestamptz, is_recent boolean) language sql stable security definer set search_path = '' as $$
+  select s.organisation_id, o.name, s.person_id, p.name, s.app, s.app_name, s.kind, s.only_reads, s.principals, coalesce(m.administrator, false), s.heard_at, s.heard_at > now() - interval '1 hour' from (select u.organisation_id, u.session_id from public.upload u where u.key_print = door.print(address_key) and u.ends_at > now()
     union all select e.organisation_id, e.session_id from public.export e where e.key_print = door.print(address_key) and e.ends_at > now()) x
-    join public.session s on s.organisation_id = x.organisation_id and s.id = x.session_id join public.organisation o on o.id = s.organisation_id join public.person p on p.id = s.person_id $$;
+    join public.session s on s.organisation_id = x.organisation_id and s.id = x.session_id join public.organisation o on o.id = s.organisation_id join public.person p on p.id = s.person_id left join public.member m on m.organisation_id = s.organisation_id and m.person_id = s.person_id $$;
 create function door.shared_from(its_principals text[]) returns table (id text, name text) language sql stable security definer set search_path = '' as $$
   select o.id, o.name from public.organisation o where o.id in (select g.organisation_id from public."grant" g where g.principal = any (its_principals)) order by o.name, o.id $$;
 create function door.holds_file(which text, its_principals text[]) returns table (id text) language sql stable security definer set search_path = '' as $$
@@ -157,6 +158,10 @@ create function door.go_on(org text, which text, its_claim text) returns void la
 create or replace function door.clean_up() returns void language plpgsql security definer set search_path = '' as $$ begin
   if not pg_try_advisory_xact_lock(hashtext('office clean up')) then return; end if;
   delete from public.single_use where ends_at < now();
+  delete from public.session s where s.heard_at < now() - interval '30 days'
+    and not exists (select from public.request x where x.organisation_id = s.organisation_id and x.session_id = s.id) and not exists (select from public.change x where x.organisation_id = s.organisation_id and x.session_id = s.id)
+    and not exists (select from public.approval x where x.organisation_id = s.organisation_id and x.session_id = s.id) and not exists (select from public.access_change x where x.organisation_id = s.organisation_id and x.session_id = s.id)
+    and not exists (select from public.upload x where x.organisation_id = s.organisation_id and x.session_id = s.id) and not exists (select from public.export x where x.organisation_id = s.organisation_id and x.session_id = s.id);
   delete from public.agent_work where day < current_date - 30;
   delete from public.service_work where day < current_date - 30;
   insert into public.job (organisation_id, id, what, due_at) select o.id, door.fresh_id('j_'), w.what, now() + w.later from public.organisation o,

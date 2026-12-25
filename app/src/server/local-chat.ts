@@ -65,7 +65,7 @@ async function start(): Promise<void> {
   const chat = await startExampleChat({
     office,
     port,
-    key: { secret, organisation: { id: 'local', name: 'Office chat' } },
+    key: { address: office, secret, organisation: { id: 'local', name: 'Office chat' } },
     responses: openAI(openAIKey),
     folder: fileURLToPath(new URL('../../dist-chat/', import.meta.url)),
     person: { id: 'local-user', name: 'You' },

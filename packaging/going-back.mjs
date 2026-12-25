@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
-import { holds, kinds, talkTo } from './talk.mjs'
+import { holds, kinds, signedBy, talkTo } from './talk.mjs'
 import { tried } from './tried.mjs'
 
 const run = promisify(execFile),
@@ -17,8 +17,9 @@ const run = promisify(execFile),
 const wait = (ms) => new Promise((go) => setTimeout(go, ms)),
   port = 20_000 + Math.floor(Math.random() * 20_000),
   address = `http://localhost:${port}`,
-  password = randomBytes(12).toString('hex')
-const { good, agent, changes, file } = talkTo(address)
+  password = randomBytes(12).toString('hex'),
+  secret = randomBytes(24).toString('hex')
+const { agent, changes, file } = talkTo(address)
 const before = {
     name: `the version before (${(await run('git', ['-C', root, 'rev-parse', '--short', ref])).stdout.trim()})`,
     at: join(folder, 'before'),
@@ -77,6 +78,8 @@ async function starts({ name, at }, owner) {
     OFFICE_FILES: join(folder, 'files'),
     OFFICE_DATABASE: owner,
     OFFICE_DATABASE_PASSWORD: password,
+    HOST_APP_URL: 'http://localhost:1/',
+    HOST_APP_SECRET: secret,
   }
   const server = spawn(process.execPath, [join(at, 'app/src/server/serve.ts')], {
       env,
@@ -91,7 +94,7 @@ async function starts({ name, at }, owner) {
   for (let i = 0; i < 480 && server.exitCode === null; i++) {
     if (/Open http/.test(its.text)) {
       check(`${name} starts`, true)
-      return /http\S+#key=(\S+)/.exec(its.text)?.[1]
+      return
     }
     await wait(250)
   }
@@ -186,14 +189,16 @@ async function readsAll(its, version, files) {
 
 try {
   await unpack()
-  const owner = await database(),
-    key = await starts(before, owner),
-    boss = { email: 'boss@example.test', password: 'a long password for trying' }
-  const {
-      said: { arrival },
-    } = await good('/sign-in/new', { body: { key, name: 'Boss', ...boss } }),
-    { cookie } = await good('/sign-in/found', { body: { arrival, name: 'Company' } })
-  const its = agent((await good('/v1/keys', { cookie, body: { name: 'Drill', onlyReads: false } })).said.key),
+  const owner = await database()
+  await starts(before, owner)
+  const its = agent(
+      signedBy(secret, address, {
+        id: 'boss',
+        name: 'Boss',
+        organisation: { id: 'company', name: 'Company', role: 'admin' },
+        agent: { id: 'drill', name: 'Drill' },
+      }),
+    ),
     files = await makes(its, before)
   for (const one of files) one.last = await seen(its, one)
   for (const version of [next, before, next]) {

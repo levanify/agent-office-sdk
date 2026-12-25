@@ -76,6 +76,14 @@ async function keepWhatIsReached(folder, entries) {
   }
   for (const file of await inside(join(folder, 'dist'))) if (!reached.has(file)) await rm(file)
 }
+const vendored = new Map()
+function pinOf(wants) {
+  if (wants === 'workspace:*') return version
+  const [, file, name, its] = /^file:..\/..\/(vendor\/([a-z-]+-(\d+\.\d+\.\d+))-\w+\.tgz)$/.exec(wants) ?? []
+  if (file === undefined) return wants
+  vendored.set(`${name}.tgz`, file)
+  return its
+}
 const inDist = (path) => path.replace(/^\.\/src\//, './dist/')
 const entryOf = (path) =>
   path.endsWith('.css')
@@ -96,9 +104,8 @@ function card(name, { exports, dependencies }) {
       ...Object.fromEntries(Object.entries(exports).map(([entry, path]) => [entry, entryOf(path)])),
       './package.json': './package.json',
     },
-    ...(name === 'server' ? { bin: { 'office-signing-key': 'bin/signing-key.mjs' } } : {}),
     dependencies: Object.fromEntries(
-      Object.entries(others).map(([dependency, wants]) => [dependency, wants === 'workspace:*' ? version : wants]),
+      Object.entries(others).map(([dependency, wants]) => [dependency, pinOf(wants)]),
     ),
     ...(react === undefined ? {} : { peerDependencies: { react: '^19.2.0' } }),
     ...(isEngine ? { peerDependenciesMeta: { react: { optional: true } } } : {}),
@@ -147,7 +154,6 @@ async function build(name, types) {
   if (name === 'server') {
     for (const part of ['index.html', 'in-chat.html', 'assets'])
       await cp(join(root, 'app/dist', part), join(to, 'app', part), { recursive: true })
-    await cp(join(root, 'packaging/signing-key.mjs'), join(to, 'bin/signing-key.mjs'))
   }
   await cp(join(root, 'LICENSE'), join(to, 'LICENSE'))
   await cp(join(root, from, 'README.md'), join(to, 'README.md'))
@@ -184,11 +190,12 @@ for (const name of names) {
   const folder = join(out, 'packages', name)
   const entries = (await inside(folder)).map((path) => {
     const key = relative(folder, path).replaceAll('\\', '/')
-    return ['package/' + key, { data: Bun.file(path), mode: key === 'bin/signing-key.mjs' ? 0o755 : 0o644 }]
+    return ['package/' + key, { data: Bun.file(path), mode: 0o644 }]
   })
   await Bun.Archive.write(join(out, 'archives', `office-${name}-${version}.tgz`), Object.fromEntries(entries), {
     compress: 'gzip',
   })
 }
+for (const [name, file] of vendored) await cp(join(root, file), join(out, 'archives', name))
 await rm(types, { recursive: true })
 process.stdout.write(`Packed ${names.length} packages into ${relative(process.cwd(), join(out, 'archives'))}\n`)

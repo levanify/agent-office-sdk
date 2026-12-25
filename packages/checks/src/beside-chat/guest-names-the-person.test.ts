@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import { z } from 'zod'
-import { idIn, joins, type Caller } from '../server/test-office.ts'
+import { idIn, holderOf, type Caller } from '../server/test-office.ts'
 import { builtPage } from './built-pages.ts'
 import { Site } from './site.ts'
 
@@ -21,7 +21,8 @@ it('U08 a page that names its own person never works as somebody else who is sig
   try {
     const company = await site.found(),
       { boss } = company,
-      nia = await joins(site.office, company, 'nia')
+      token = await site.hostApp.personIn(site.address, { id: company.id, name: 'acme' }, { id: 'user-7', name: 'nia' }),
+      nia = holderOf(site.office, token)
     const id = idIn(await nia.do('create', { type: 'spreadsheet', title: 'Budget' }))
     await nia.edit(id, [{ edit: 'setCells', at: 'Sheet1!B2', values: [[120]] }])
     const nameOf = async (who: Caller) => Me.parse((await site.visitor(who).send('GET', '/v1/me')).json).person.name
@@ -29,11 +30,11 @@ it('U08 a page that names its own person never works as somebody else who is sig
     expect(await boss.send('fetch', { id, what: 'content' })).toMatchObject({ refused: 'not_found' })
 
     const { page, context } = await site.as(boss, '/robots.txt')
-    const people: string[] = []
+    const signedIn = await context.cookies(site.address), people: string[] = []
     let asked = 0
     await context.route('**/office-token', async (route) => {
       asked += 1
-      await route.fulfill({ body: nia.key })
+      await route.fulfill({ body: token })
     })
     page.on('response', (response) => {
       if (new URL(response.url()).pathname !== '/v1/me' || !response.ok()) return
@@ -49,7 +50,8 @@ it('U08 a page that names its own person never works as somebody else who is sig
     await page.getByText('120', { exact: true }).first().waitFor({ state: 'attached' })
     expect(asked).toBe(1)
     expect(new Set(people)).toEqual(new Set([await nameOf(nia)]))
-    expect((await context.cookies(site.address)).find(({ name }) => name === 'office')?.value).toBe(boss.key)
+    expect(signedIn).not.toEqual([])
+    expect(await context.cookies(site.address)).toEqual(signedIn)
   } finally {
     await site.close()
   }

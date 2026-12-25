@@ -1,61 +1,71 @@
-import type { Office } from '@office/server'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { z } from 'zod'
-import { Browser } from './browser.ts'
-import { LivePerson, overTheWire } from './live-person.ts'
-import { company, makePlace, openOffice, type Company, type Place } from './test-office.ts'
+import { Lifetime } from '@office/draw/editor'
+import type { Office } from '@office/server'
+import { pause } from './faulty-door.ts'
+import { goesLive, type LivePerson } from './live-person.ts'
+import { SilentWire } from './silent-wire.ts'
+import { company, idIn, joins, leaves, makePlace, openOffice, type Caller, type Company, type Place } from './test-office.ts'
 
-describe('two servers behind one address', () => {
-  let place: Place, offices: readonly Office[], origins: readonly string[], acme: Company
+const revisionsSaid = (live: LivePerson): readonly (number | undefined)[] => [...new Set(live.heard.flatMap((m) => (m.kind === 'now' ? [m.revision] : [])))]
+const until = async (is: () => boolean): Promise<void> => { while (!is()) await pause(20) }
+describe('two servers of one product', () => {
+  let place: Place, one: Office, two: Office, acme: Company, wire: SilentWire
   beforeAll(async () => {
     place = await makePlace()
-    offices = [openOffice(place, { server: 'one' }), openOffice(place, { server: 'two' })]
-    const ports = await Promise.all(offices.map((office) => office.listen({ port: 0 })))
-    origins = ports.map(({ port }) => `http://127.0.0.1:${port}`)
-    acme = await company(office(0), 'acme')
-  }, 60_000)
-  afterAll(async () => {
-    await Promise.all(offices.map((office) => office.close()))
-    await place.drop()
-  })
-  const office = (n: number): Office => {
-    const its = offices[n]
-    if (its === undefined) throw new Error(`There is no server ${n}`)
-    return its
+    const owner = new URL(place.database.owner)
+    wire = new SilentWire({ host: owner.hostname, port: Number(owner.port) }, 'office_access')
+    owner.port = String(await wire.start())
+    one = openOffice(place, { server: 'one' })
+    two = openOffice({ ...place, database: { ...place.database, owner: owner.toString() } }, { server: 'two' })
+    await until(() => !two.rooms.isDeaf())
+    acme = await company(one, 'acme')
+  }, 120_000)
+  afterAll(async () => { wire.carriesAgain(); await two.close(); await one.close(); await wire.stop(); await place.drop() }, 60_000)
+  const opened = async (name: string): Promise<{ readonly id: string; readonly who: Caller; readonly live: LivePerson }> => {
+    const id = await acme.boss.on(two).note(name, ['a'], acme.shared), who = await joins(one, acme, name, 'viewer')
+    const live = goesLive(two, who, id)
+    expect(await live.next('welcome')).toMatchObject({ role: 'viewer' })
+    return { id, who, live }
   }
-  const ticketFrom = async (n: number): Promise<string> =>
-    z
-      .object({ ticket: z.string() })
-      .parse((await new Browser(origins[n] ?? '').post('/v1/ticket', {}, acme.boss.shows)).json).ticket
-  const uses = async (n: number, id: string, ticket: string): Promise<string> => {
-    const person = new LivePerson((hear) => overTheWire(`${(origins[n] ?? '').replace('http', 'ws')}/live`, hear))
-    person.say({ kind: 'hello', id, revision: 0, ticket })
-    const { kind } = await Promise.race([person.next('welcome'), person.next('closed')])
-    person.leave()
-    return kind
-  }
-  const allEnd = () => place.database.ask("update single_use set ends_at = now() - interval '1 second'")
 
-  it('E05 takes a ticket on another server than the one that gave it, once, and not when it is old', async () => {
-    const id = await acme.boss.on(office(1)).note('Opened over there', ['x'], acme.shared),
-      ticket = await ticketFrom(0)
-    expect(await uses(1, id, ticket)).toBe('welcome')
-    expect([await uses(0, id, ticket), await uses(1, id, ticket)]).toEqual(['closed', 'closed'])
-    const old = await ticketFrom(0)
-    await allEnd()
-    expect(await uses(1, id, old)).toBe('closed')
-  })
-  it('P03 keeps nothing in the database that opens a session, and throws away what was never used', async () => {
-    const ticket = await ticketFrom(0),
-      kept = JSON.stringify(await place.database.ask('select * from single_use'))
-    for (const secret of [ticket, acme.boss.shows['cookie']?.split('=')[1]?.split(';')[0] ?? ''])
-      expect([
-        secret.length > 5,
-        kept.includes(secret),
-        kept.includes(Buffer.from(secret).toString('base64url').slice(0, -2)),
-      ]).toEqual([true, false, false])
-    await allEnd()
-    await office(0).care.clean()
-    expect(await place.database.ask('select count(*)::int as n from single_use')).toEqual([{ n: 0 }])
-  })
+  it('P03 closes the open file of somebody on another server within a second after their access was taken away', async () => {
+    const { live } = await opened('vic'), began = Date.now()
+    await leaves(one, acme, 'vic')
+    expect(await live.next('closed')).toEqual({ kind: 'closed', why: 'no_access' })
+    expect(Date.now() - began).toBeLessThan(1_000)
+  }, 60_000)
+  it('P03 sends nothing more from a server that cannot hear the others, before it has asked', async () => {
+    const { live, id } = await opened('zoe')
+    wire.carriesNothing()
+    await until(() => two.rooms.isDeaf())
+    await leaves(one, acme, 'zoe')
+    const often = new Lifetime()
+    often.every(1, () => { two.rooms.sayNow() })
+    await acme.boss.on(two).edit(id, [{ edit: 'setLine', at: 'L1', to: { text: 'after the end' } }])
+    expect(await live.next('closed')).toEqual({ kind: 'closed', why: 'no_access' })
+    often.close()
+    expect(JSON.stringify(live.heard)).not.toContain('after the end')
+    expect(revisionsSaid(live)).toEqual([1])
+    wire.carriesAgain()
+    await until(() => !two.rooms.isDeaf())
+  }, 60_000)
+  it('E09 says the revision of the draft to whoever has the draft open, and that of the file to the others', async () => {
+    const id = await acme.boss.note('Both', ['a'], acme.shared), draft = idIn(await acme.boss.edit(id, [{ edit: 'setLine', at: 'L1', to: { text: 'mine' } }], { draft: 'new' }), 'draft')
+    for (const text of ['b', 'c', 'd']) await acme.boss.edit(id, [{ edit: 'setLine', at: 'L1', to: { text } }])
+    const inDraft = goesLive(one, acme.boss, id, undefined, draft), inFile = goesLive(one, acme.boss, id), its = (await inDraft.next('welcome')).revision
+    expect((await inFile.next('welcome')).revision).toBe(4)
+    expect(its).not.toBe(4)
+    one.rooms.sayNow()
+    expect([(await inDraft.next('now')).revision, (await inFile.next('now')).revision]).toEqual([its, 4])
+    inDraft.leave()
+    inFile.leave()
+  }, 60_000)
+  it('P03 goes on for everybody who still may, also while it cannot hear the others', async () => {
+    const { live, id } = await opened('kim')
+    wire.carriesNothing()
+    await until(() => two.rooms.isDeaf())
+    await acme.boss.on(two).edit(id, [{ edit: 'setLine', at: 'L1', to: { text: 'still here' } }])
+    expect((await live.next('changed')).change.revision).toBe(2)
+    wire.carriesAgain()
+  }, 60_000)
 })

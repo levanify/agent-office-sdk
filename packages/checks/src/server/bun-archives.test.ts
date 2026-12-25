@@ -104,7 +104,7 @@ it('V01 packs every public module with declarations and dependency notices witho
       expect(await entry('THIRD-PARTY-LICENCES.txt')).toContain('Fixture library notice')
       expect(await entry('LICENSE')).toBe(await readFile(join(root, 'LICENSE'), 'utf8'))
       if (name === 'pdf') expect(await entry('dist/pdfium/engine.d.ts')).not.toContain('@embedpdf')
-      if (name === 'server') expect(JSON.parse(await entry('package.json'))).toMatchObject({ dependencies: { '@agent-access/client': '0.1.0' } })
+      if (name === 'server') expect(z.object({ dependencies: z.record(z.string(), z.string()) }).parse(JSON.parse(await entry('package.json'))).dependencies).toMatchObject({ '@agent-access/client': '0.1.0' })
     }
     expect(await readFile(join(folder, 'packaging/dist/archives/agent-access-client-0.1.0.tgz'), 'utf8')).toBe('the client as it came')
   } finally {

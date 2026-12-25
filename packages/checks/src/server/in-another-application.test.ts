@@ -41,7 +41,7 @@ describe('the people of an application that Office is part of', () => {
   const signed = async (person: HostPerson, how = {}): Promise<Caller> =>
     holderOf(office, await signHostPerson(secret, origin, person, how))
 
-  it('P01 takes a person that the application signed, from its own page, and nobody that somebody else signed', async () => {
+  it('P01 P13 takes a person that the application signed, from its own page, and nobody that somebody else signed', async () => {
     const token = await signHostPerson(secret, origin, nia),
       { port } = await office.listen({ port: 0 }),
       asks = async (authorization: string) =>

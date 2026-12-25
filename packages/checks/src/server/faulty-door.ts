@@ -4,6 +4,7 @@ import type { Office } from '@office/server'
 import type { Answered, Door, Heard, Line } from '../../../react/src/connection/door.ts'
 import { offline } from '../../../react/src/connection/failure.ts'
 import { seeded } from './breaking-wire.ts'
+import { headersOf } from './test-office.ts'
 
 export interface Faults { readonly lost: number; readonly doubled: number; readonly cut: number; readonly delay: number }
 export type Fault = 'lost' | 'doubled' | 'cut'
@@ -61,7 +62,7 @@ export class FaultyDoor implements Door {
     if (path === '/v1/edit' && typeof body === 'string') this.#notes(asked.exec(body))
     await pause(this.#rolls() * delay)
     if (roll < cut) { this.counts.lostCalls++; throw offline() }
-    const headers = { authorization: `Bearer ${this.#key}`, ...(body === undefined ? {} : { 'content-type': type }), ...(connection === undefined ? {} : { [connectionHeader]: connection }) }
+    const headers = { ...headersOf(this.#key), origin: 'http://localhost:4100', ...(body === undefined ? {} : { 'content-type': type }), ...(connection === undefined ? {} : { [connectionHeader]: connection }) }
     const answer = await this.#where().http.fetch(new Request(`http://localhost:4100${path}`, { method, headers, ...(body === undefined ? {} : { body: typeof body === 'string' ? body : new Uint8Array(body) }) }), {}), bytes = new Uint8Array(await answer.arrayBuffer())
     if (roll < 2 * cut) { this.counts.lostCalls++; throw offline() }
     return { status: answer.status, header: (name) => answer.headers.get(name) ?? undefined, text: () => Promise.resolve(new TextDecoder().decode(bytes)), bytes: () => Promise.resolve(bytes) }

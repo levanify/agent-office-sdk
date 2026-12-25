@@ -1,9 +1,9 @@
 # server
 
-The server: accounts, access, history, live editing, HTTP and MCP.
+The server: access, history, live editing, HTTP and MCP.
 
 - `store/` one file for each database table. `store/db/` is the only code that connects
-- `access/` who is signed in and what they may open. The database checks it again
+- `access/` who somebody is, asked from Agent Access or a host application, and what they may open. The database checks it again
 - `artifacts/` the open files, and the one path on which a change is judged and saved
 - `actions/` one file for each action. `http/` and `mcp/` are two doors to the same actions
 - `contract/` keeps old callers working

@@ -105,7 +105,7 @@ describe('changing a file inside a chat app', () => {
     await shown.context.close()
   })
   it('T23 offers nothing to change to those who may only look', async () => {
-    const id = await model(boss, 'Group budget', site.acme.shared), ada = await joins(site.office, site.acme, 'ada', 'viewer'), only = await ChatApp.connect(site, ada), shown = await only.show({ id })
+    const id = await model(boss, 'Group budget', site.acme.shared), ada = await joins(site.office, site.acme, 'ada', 'viewer'), only = await ChatApp.connect(site, await agentOf(ada)), shown = await only.show({ id })
     await shown.firstPicture()
     await cell(shown, 'F8').dblclick()
     await shown.view.getByText('F8', { exact: true }).waitFor()
@@ -162,7 +162,7 @@ describe('changing a file inside a chat app', () => {
     await shown.context.close()
   })
   it('T23 says so and shows nothing more when access ends while it is open', async () => {
-    const id = await model(boss, 'Group budget', site.acme.shared), mia = await joins(site.office, site.acme, 'mia', 'editor'), hers = await ChatApp.connect(site, mia), shown = await hers.show({ id })
+    const id = await model(boss, 'Group budget', site.acme.shared), mia = await joins(site.office, site.acme, 'mia', 'editor'), hers = await ChatApp.connect(site, await agentOf(mia)), shown = await hers.show({ id })
     await shown.firstPicture()
     await types(shown, 'F6', '7')
     await boss.approve(await boss.send('share', { id: site.acme.shared, change: { kind: 'remove', from: whomOf(site.acme, 'mia') }, changeId: boss.changeId() }))

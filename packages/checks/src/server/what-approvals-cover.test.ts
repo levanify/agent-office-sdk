@@ -102,6 +102,6 @@ describe('what an approval covers, and what it answers', () => {
     expect(await merge()).toMatchObject({ status: 'needs_review' })
     for (const { item } of await clashes()) await mia.do('decide', { id: draft, decisions: [{ item, choice: 'draft' }] })
     expect(await merge()).toMatchObject({ status: 'merged' })
-    expect(whomOf(acme, 'mia')).toContain('mia')
+    expect(whomOf(acme, 'mia')).toContain(acme.id)
   })
 })

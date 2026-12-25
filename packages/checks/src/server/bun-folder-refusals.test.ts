@@ -16,7 +16,7 @@ it('C02 returns an invalid folder refusal for a slash or duplicate name without 
       const page = await browser.post('/v1/edit', {
         id: shared, changeId: boss.changeId(), request: idIn(look, 'request'), seen: [idIn(look, 'seen')],
         baseRevision: numberIn(look), edits: [{ edit: 'addFolder', name }],
-      }, { authorization: 'Bearer ' + boss.key })
+      }, boss.shows)
       expect(page.status).toBe(400)
       expect(page.json).toMatchObject({ error: { refused: 'invalid', message: saying(reason) } })
       expect(page.text).not.toMatch(/one_name|folder_name_check|Postgres/)

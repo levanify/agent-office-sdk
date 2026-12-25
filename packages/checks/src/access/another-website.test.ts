@@ -1,9 +1,10 @@
 import { request } from 'node:http'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { limits } from '@office/server'
+import { justMe } from '@agent-access/client'
+import { createServer, limits, type Office } from '@office/server'
 import { Browser } from '../server/browser.ts'
 import { company, makePlace, openOffice, type Company, type Place } from '../server/test-office.ts'
-import type { Office } from '@office/server'
+import { notes } from '../server/notes-served.ts'
 
 const evil = 'https://evil.test', answeredByAccess: ReadonlySet<string> = new Set(['/access/*', '/mcp'])
 describe('what another website, or a request that lies, can do', () => {
@@ -22,6 +23,30 @@ describe('what another website, or a request that lies, can do', () => {
   it('P08 never takes a session that the browser brought and Agent Access does not know', async () => {
     for (const cookie of ['pretend-session=planted', `office-in=${acme.id}`, `office-in=${acme.id}; pretend-session=session_9999`]) expect((await new Browser(origin).get('/v1/me', { cookie })).status).toBe(401)
   })
+  const key = 'an owner key for the tests'
+  let mine: Office, at: string
+  const signsInAlone = async (next: string, headers: Readonly<Record<string, string>> = {}) => { const who = new Browser(at); return { who, page: await who.post('/access/signin', new URLSearchParams({ return: next, key }), headers) } }
+  beforeAll(async () => {
+    const first = openOffice(place), { port } = await first.listen({ port: 0 })
+    await first.close()
+    at = `http://127.0.0.1:${port}`
+    mine = createServer({ database: { owner: place.database.owner, password: place.database.password }, files: place.folder, origin: at, types: [notes], report: () => undefined, people: justMe({ ownerKey: key, project: 'office', origin: at, resource: `${at}/mcp`, scopes: ['read', 'write'] }) })
+    await mine.listen({ port })
+  }, 60_000)
+  afterAll(() => mine.close())
+  it('P08 gives a fresh key at each sign-in, and never takes one that the browser brought', async () => {
+    const [name = ''] = [...(await signsInAlone('/')).who.cookies.keys()], planted = 'p'.repeat(43), { who, page } = await signsInAlone('/', { cookie: `${name}=${planted}` })
+    expect([page.status, who.cookies.size, [...who.cookies.values()].includes(planted)]).toEqual([303, 1, false])
+    expect((await new Browser(at).get('/v1/me', { cookie: `${name}=${planted}` })).status).toBe(401)
+    expect((await who.get('/v1/me')).status).toBe(200)
+  })
+  it('P08 sends nobody to another website after signing in, however the address is written', async () => {
+    for (const next of ['//evil.test', '/\\evil.test', 'https:evil.test', 'https://evil.test', '/\t/evil.test', '\\\\evil.test', '/%09/evil.test', 'javascript:alert(1)', '/\n/evil.test', '///evil.test', '/..//evil.test', '/.//evil.test']) {
+      const form = await new Browser(at).get(`/access/signin?${new URLSearchParams({ return: next }).toString()}`), { page } = await signsInAlone(next)
+      expect([next, page.status, new URL(page.headers.get('location') ?? '', at).origin]).toEqual([next, 303, at])
+      expect([next, /href="[^"]*evil|action="[^"]*evil/.test(form.text)]).toEqual([next, false])
+    }
+  }, 60_000)
   it('P08 does nothing at any address that changes something when a page of another website sends our cookie', async () => {
     const changing = [...new Set(office.http.routes.filter((r) => r.method !== 'GET' && r.method !== 'ALL' && !answeredByAccess.has(r.path)).map((r) => `${r.method} ${r.path}`))].map((r) => r.split(' '))
     expect(changing.length).toBeGreaterThan(15)

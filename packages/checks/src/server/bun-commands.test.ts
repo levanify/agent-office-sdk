@@ -15,7 +15,7 @@ it('V01 gives runnable Bun examples before requiring any installation inputs [ca
     expect(chat ? stderr : stdout).toBe('')
     for (const line of (chat ? stdout : stderr).split('\n')) {
       if (!line.includes(path)) continue
-      const example = line.trim().replace(/^Say where the signing key is: /, '')
+      const example = line.trim().replace(/^Set HOST_APP_SECRET.*?: /, '')
       const end = example.indexOf(path) + path.length
       const mode = path.endsWith('licence.mjs') ? ' ' + example.slice(end).trim().split(' ', 1).join('') : ''
       commands.push(example.slice(0, end) + mode)

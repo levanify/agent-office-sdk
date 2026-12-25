@@ -37,7 +37,7 @@ export const tasksBetweenFiles: readonly Task[] = [
   {
     name: 'let somebody read', asked: 'Omar needs to read the Redshank Ports model. He should not be able to change it.',
     given: [book('Redshank Ports model', [['Ships', 12]])],
-    does: [{ act: 'share', with: { id: '{book}', change: { kind: 'give', to: '{omar.email}', role: 'viewer' } } }],
+    does: [{ refused: 'not_allowed', step: { act: 'share', with: { id: '{book}', change: { kind: 'give', to: '{omar.principal}', role: 'viewer' } } } }, { act: 'share', with: { id: '{book}', change: { kind: 'give', to: '{omar.principal}', role: 'viewer' } }, by: 'boss' }],
     holds: [{ person: 'omar', may: 'read', of: 'book' }, { person: 'mia', may: 'edit', of: 'book' }],
   },
   {

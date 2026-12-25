@@ -7,14 +7,14 @@ import { bytesAt, filing } from '../access/marked-files.ts'
 import { inOffice } from './changed-in-office.ts'
 import { filled, type Fields, type Known, type Step, type Task, type Truth, type Who } from './finance-tasks.ts'
 import { Item, itemsIn, linesOf, remarksOf, savedParts, sourcesOf, stateOf } from './task-states.ts'
-import { listIn, agentOf, good, idIn, joins, numberIn,  whomOf, type Caller, type Company } from './test-office.ts'
+import { agentOf, good, idIn, joins, listIn, numberIn, whomOf, type Caller, type Company } from './test-office.ts'
 
 const png = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAgAAAAECAIAAAA8r+mnAAAAFUlEQVR4nGNQ8I/HihgGu4RC/H9sCAD6W0HxCqz0nwAAAABJRU5ErkJggg=='), (c) => c.charCodeAt(0))
 const reading = ['search', 'fetch', 'download', 'open'], rests = ['edit', 'merge', 'restore'], Waiting = z.array(z.object({ id: z.string() })), Draft = z.array(z.object({ id: z.string(), state: z.enum(['private', 'review', 'merged', 'closed']) }))
-export interface Firm { readonly real: RealOffice; readonly its: Company; readonly people: Readonly<Record<Who, Caller>>; readonly ids: Readonly<Record<Who, string>> }
+export interface Firm { readonly real: RealOffice; readonly its: Company; readonly people: Readonly<Record<Who, Caller>>; readonly principals: Readonly<Record<Who, string>> }
 export async function firmFor(real: RealOffice, its: Company): Promise<Firm> {
   const mia = await joins(real.office, its, 'mia', 'editor'), omar = await joins(real.office, its, 'omar')
-  return { real, its, people: { boss: its.boss, mia, omar }, ids: { boss: whomOf(its, 'boss'), mia: whomOf(its, 'mia'), omar: whomOf(its, 'omar') } }
+  return { real, its, people: { boss: its.boss, mia, omar }, principals: { boss: whomOf(its, 'boss'), mia: whomOf(its, 'mia'), omar: whomOf(its, 'omar') } }
 }
 
 export class TaskRun {
@@ -28,7 +28,7 @@ export class TaskRun {
   private constructor(firm: Firm, agent: Caller, task: Task) { this.#firm = firm; this.#agent = agent; this.#task = task }
   static async begin(firm: Firm, through: (agent: Caller) => Caller, task: Task): Promise<TaskRun> {
     const run = new TaskRun(firm, through(await agentOf(firm.people.boss)), task)
-    for (const [who, id] of Object.entries(firm.ids)) run.#known.set(who, { id })
+    for (const [who, principal] of Object.entries(firm.principals)) run.#known.set(who, { principal })
     run.#knows('shared', firm.its.shared, 'workspace')
     for (const step of task.given) await run.#carries({ by: 'boss', ...step })
     run.#last.request = ''

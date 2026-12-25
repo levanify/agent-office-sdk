@@ -1,6 +1,7 @@
-import { hostApp, type Identity, type People, type ProjectOptions } from '@agent-access/client'
+import { hostApp, signHostPerson, type Identity, type People, type ProjectOptions } from '@agent-access/client'
 import type { Pretend } from '@agent-access/client/testing'
 
+interface Named { readonly id: string; readonly name: string }
 interface Said { readonly token: string; readonly isAgent: boolean }
 const sessionIn = (cookies: string): string => /pretend-session=[^;]+/.exec(cookies)?.[0] ?? ''
 export class WithHostApp {
@@ -26,6 +27,10 @@ export class WithHostApp {
         return token === undefined || found instanceof Response ? found : this.#ended.has(token) ? host.agent(new Request(request.url)) : notes(token, found, true)
       },
     }
+  }
+  personIn(office: string, organisation: Named, person: Named): Promise<string> { return signHostPerson(this.secret, office, { ...person, organizations: [organisation] }) }
+  agentIn(office: string, organisation: Named, person: Named): Promise<string> {
+    return signHostPerson(this.secret, office, { ...person, organizations: [organisation], agent: { id: 'claude', name: 'Claude', organization: organisation.id, scopes: ['read', 'write'] } })
   }
   endsSession(cookies: string): void { this.#ended.add(sessionIn(cookies)) }
   ends(which: 'people' | 'agents'): void { for (const { token, isAgent } of this.#said.values()) if (isAgent === (which === 'agents')) this.#ended.add(token) }

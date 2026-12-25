@@ -25,7 +25,7 @@ it('U05 P03 gives the sign-in of the example only to its own address, whatever n
     secret = 'a secret for tests that nobody else knows'
   const chat = await startExampleChat({
     office: 'http://localhost:4100',
-    key: { secret, organisation: { id: 'o', name: 'Example' } },
+    key: { address: 'http://localhost:4100', secret, organisation: { id: 'o', name: 'Example' } },
     port: 0,
     folder: '.',
     person: { id: 'p', name: 'Pat' },

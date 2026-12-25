@@ -6,7 +6,7 @@ import { Browser } from './browser.ts'
 import { changing, goesLive, puts } from './live-person.ts'
 import { pausedAfter, waitsOrEnds } from './pausing.ts'
 import { PaymentCompany } from './payment-company.ts'
-import { agentOf, comesBack, company, good, joins, listIn, makePlace, numberIn, openOffice, saying, type Caller, type Company, type Place } from './test-office.ts'
+import { agentOf, company, good, joins, listIn, makePlace, numberIn, openOffice, saying, type Caller, type Company, type Place } from './test-office.ts'
 
 const day = 86_400_000, planOf = (name: string): Plan => ({ name, files: null, agentWork: null, requests: null })
 const line = (text: string) => [{ edit: 'insertLine', after: 'start', line: { text } }]
@@ -125,7 +125,7 @@ describe('a trial and what comes after it', () => {
     later(1)
     await looks(its)
     await looks(its)
-    expect(mine()).toMatchObject([{ which: 'first', to: ['boss@forgotten.test'], text: saying(new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric' }).format(clock.now.getTime() + 30 * day)) }])
+    expect(mine()).toMatchObject([{ which: 'first', to: ['boss@example.com'], text: saying(new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric' }).format(clock.now.getTime() + 30 * day)) }])
     later(23)
     await looks(its)
     expect(mine().map((l) => l.which)).toEqual(['first', 'last'])
@@ -134,7 +134,7 @@ describe('a trial and what comes after it', () => {
     await looks(its)
     expect(pays.closed).toContain(its.id)
     expect(await boss.send('fetch', { id, what: 'content' })).toMatchObject(shut)
-    expect(await comesBack(office, its, 'ben')).toBeUndefined()
+    expect(await office.settings.me(ben.key)).toMatchObject(shut)
     later(29)
     pays.sells(its.id, planOf('late'))
     await looks(its)

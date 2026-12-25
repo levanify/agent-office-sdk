@@ -288,26 +288,26 @@ Three of them need more than the edit. Sending twice (A07) starts in 1.5, locks 
 | --- | --- | --- | --- | --- |
 | O01 | Keep organisations apart in the database | A query that forgets to say which, a row that points into another, a new table without protection | Rule | 1.5 |
 | O02 | Keep open files apart in memory | Two files with the same cell addresses and other numbers, edited at the same moment | Rule | 1.5 |
-| O03 | Let an administrator run their organisation | Inviting, confirming, removing, the last administrator, an invitation used by someone else | Rule | 1.9 |
+| O03 | Let an administrator run their organisation | Its people come from Agent Access, files that nobody owns, who may close it, an administrator who is none any more | Rule | 1.9 |
 | O04 | Let one person belong to two | Changing between them, search, an agent with an old approval, removed from one | Rule | 4.3 |
 
 ## Access
 
 | ID | It must | Corner cases | Judge | Unit |
 | --- | --- | --- | --- | --- |
-| P01 | Sign people in | Google, Microsoft, email link, company sign-on, one person with two sign-ins, an expired session | Rule | 1.9 |
-| P02 | Apply the right role | Workspace and file roles that differ, team and personal roles, restricted files, "everyone in the organisation" | Rule | 1.9 |
-| P03 | Remove access at once | An open editor, a running agent, a download link already handed out, someone who leaves a team | Rule | 4.3 |
+| P01 | Sign people in | Agent Access, an application that Office is part of, an owner key, an expired session, signing out | Rule | 1.9 |
+| P02 | Apply the right role | Workspace and file roles that differ, group and personal roles, restricted files, "everyone in the organisation" | Rule | 1.9 |
+| P03 | Remove access at once | An open editor, a running agent, a download link already handed out, someone who leaves a group or an organisation | Rule | 4.3 |
 | P04 | Reveal nothing without access | Names, counts, error messages, timing, search, traces, history, links, pictures, downloads | Rule | 4.5 |
 | P05 | Limit what viewers see | Old versions, drafts, the data behind a linked chart | Rule | 4.5 |
 | P06 | Keep organisations apart on a running server | Guessed IDs, the path of a stored file, shared lists, background jobs, exports | Rule | 5.1 |
 | P07 | Record every sharing change | Who, when, and the last owner leaving | Rule | 1.9 |
 | P08 | Give a viewer a clean download | Comments, speaker notes, other sheets inside a chart, copies of other workbooks, deleted text in tracked changes, text no cell uses any more, document properties, a part we have never seen | File | 4.5 |
-| P09 | Recognise people by their sign-in, not their email address | An address given to a new employee, two sign-ins for one person, an email link after a company turned on its own sign-in, an old invitation, someone who left and came back | Rule | 1.9 |
+| P09 | Recognise people by their ID, not their email address | An address given to a new employee, two people with one name, someone who left and came back | Rule | 1.9 |
 | P10 | Treat anything that widens access as sharing | Moving to a wider workspace, copying a restricted file, copying a slide with notes into a deck where a viewer of the source is an editor, linking into a deck others can read, the same in a draft that is sent for review and then rejected, an agent trying each | Rule | 4.5 |
 | P11 | Send each person only what their role may see | Live changes, what an undo holds, the first copy a browser receives, error messages | Rule | 1.9 |
 | P12 | Copy only what the person may see | A viewer who copies a deck, a copied chart with its workbook, a pasted shape, a restored version, a merged draft | Rule | 4.5 |
-| P13 | Let an administrator make a signing key for an application and end it | Shown once, ended while the application is in use, a member without that right | Browser | 1.9 |
+| P13 | Let an application sign its own people in | A person and an agent, another secret, a token for another server, an ended token, an organisation that the person does not name | Browser | 1.9 |
 
 ## Agents and search
 

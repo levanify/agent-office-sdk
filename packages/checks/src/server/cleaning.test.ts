@@ -32,7 +32,6 @@ describe('cleaning up', () => {
     await ages('request', ['started_at'], days)
     await ages('snapshot', ['at'], days)
     await ages('job', ['due_at', 'done_at'], days)
-    await ages('session', ['ends_at', 'ended_at'], 0)
   }
 
   it('P06 deletes downloads and uploads that have ended from the disk, and keeps the original of an uploaded file', async () => {
@@ -59,7 +58,7 @@ describe('cleaning up', () => {
       await office.care.run()
     }
     await agent.read(id)
-    await place.database.ask("update session set ended_at = now() - interval '31 days' where kind = 'agent'")
+    await place.database.ask("update session set heard_at = now() - interval '31 days' where kind = 'agent'")
     const [looks, snapshots, changes] = [await counted('look'), await counted('snapshot'), await counted('change')]
     await later(31)
     await office.care.clean()

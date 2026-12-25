@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto'
+import { createHmac, randomUUID } from 'node:crypto'
 
 export const kinds = {
   spreadsheet: {
@@ -9,6 +9,12 @@ export const kinds = {
 }
 export const holds = (reply, text) => JSON.stringify([reply.cells, reply.text]).includes(text)
 
+export function signedBy(secret, server, { id, name, organisation, agent }) {
+  const iat = Math.floor(Date.now() / 1000), part = (its) => Buffer.from(JSON.stringify(its)).toString('base64url')
+  const { origin: aud } = new URL(server), { id: within } = organisation
+  const text = `${part({ alg: 'HS256', typ: 'JWT' })}.${part({ sub: id, name, organizations: [organisation], ...(agent === undefined ? {} : { agent: { ...agent, organization: within, scopes: ['read', 'write'] } }), aud, iat, exp: iat + 3000 })}`
+  return `${text}.${createHmac('sha256', secret).update(text).digest('base64url')}`
+}
 export async function patiently(ask) {
   for (let i = 0; i < 8; i++) {
     const reply = await ask()

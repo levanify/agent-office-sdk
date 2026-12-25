@@ -8,7 +8,7 @@ import type { Pretend } from '@agent-access/client/testing'
 import { vi } from 'vitest'
 import { startExampleChat } from '../../../../app/src/server/example-chat.ts'
 import { Browser as Visitor } from '../server/browser.ts'
-import { company, idIn, knows, somePeople, testDatabase, type Caller, type Company } from '../server/test-office.ts'
+import { company, idIn, joins, knows, personIn, somePeople, testDatabase, type Caller, type Company } from '../server/test-office.ts'
 import { builtPage } from './built-pages.ts'
 import { WithHostApp } from './with-host-app.ts'
 
@@ -39,6 +39,7 @@ export class Site {
   readonly #chrome: Browser
   readonly #closing: (() => Promise<void>)[] = []
   #started: Started | undefined
+  #nia: Promise<{ readonly id: string; readonly name: string }> | undefined
   #acme: Company | undefined
   #another: Company | undefined
   private constructor(options: Omit<StartOptions, 'people'>, folder: string, database: ScratchDatabase, chrome: Browser) {
@@ -85,12 +86,16 @@ export class Site {
     return { send: (method, path, body) => visitor.send(method, path, body, who.shows) }
   }
   async chat(folder: string, pause?: () => Promise<void>, responses?: (request: object, signal: AbortSignal) => Promise<Response>, office = this.address): Promise<string> {
-    const port = await freePort(), key = { secret: this.hostApp.secret, organisation: { id: this.acme.id, name: 'acme' } }, address = `http://localhost:${port}`
+    const port = await freePort(), key = { address: this.address, secret: this.hostApp.secret, organisation: { id: this.acme.id, name: 'acme' } }, address = `http://localhost:${port}`
     await this.stop()
     await this.start({ alsoFrom: [...(this.#options.alsoFrom ?? []), address] })
-    const chat = await startExampleChat({ office, key, port, folder, ...(responses === undefined ? {} : { responses }), person: { id: 'user-7', name: 'Nia' }, ...(pause === undefined ? {} : { pause }), report: () => undefined })
+    const chat = await startExampleChat({ office, key, port, folder, ...(responses === undefined ? {} : { responses }), person: await this.nia(), ...(pause === undefined ? {} : { pause }), report: () => undefined })
     this.#closing.push(chat.close)
     return chat.address
+  }
+  async nia(): Promise<{ readonly id: string; readonly name: string }> {
+    this.#nia ??= joins(this.office, this.acme, 'Nia').then(() => ({ id: personIn(this.acme, 'Nia'), name: 'Nia' }))
+    return this.#nia
   }
   async endsSession(context: BrowserContext): Promise<void> { this.hostApp.endsSession((await context.cookies()).map(({ name, value }) => `${name}=${value}`).join('; ')) }
   async close(): Promise<void> {

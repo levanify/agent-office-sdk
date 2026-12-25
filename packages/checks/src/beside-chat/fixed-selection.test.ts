@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { cellsIn } from '../server/changed-in-office.ts'
 import { overHttp } from '../server/over-http.ts'
 import { overMcp } from '../server/over-mcp.ts'
-import { holderOf, idIn, numberIn, type Caller } from '../server/test-office.ts'
+import { holderOf, idIn, numberIn, whomOf, type Caller } from '../server/test-office.ts'
 import { Site } from './site.ts'
 
 const line = z.object({ kind: z.string(), text: z.string().optional(), request: z.string().optional(), place: z.string().optional() })
@@ -53,7 +53,7 @@ describe('chat on mixed worksheet references', () => {
 
   it('U03 edits a reversed mixed range in reading order and undoes by request [cap:CHAT-EDIT]', async () => {
     const target = await workbook(user), place = sheet + '$C2:B$2'
-    const http = overHttp(user, site.address).caller, mcp = overMcp(user, site.address)
+    const http = overHttp(user, site.address).caller, mcp = overMcp(holderOf(site.office, await site.hostApp.agentIn(site.address, { id: site.acme.id, name: 'acme' }, await site.nia())), site.address)
     expect(await cellsIn(http, target.file, place)).toEqual([[12, 15]])
     const lines = await ask({ ...target, place }, 'edit', () => Promise.resolve({ reply: 'Proposed', changes: [{ index: 1, value: 26 }] }))
     expect(lines.map(({ kind }) => kind)).toEqual(['request', 'file', 'text'])
@@ -64,7 +64,7 @@ describe('chat on mixed worksheet references', () => {
   }, 60_000)
 
   it('U05 U03 withholds a reply and edit when sharing ends during inference [cap:CHAT-INSPECT] [cap:CHAT-EDIT]', async () => {
-    const owner = site.acme.boss.on(site.office), to = 'nia@customer.test'
+    const owner = site.acme.boss.on(site.office), to = whomOf(site.acme, 'Nia')
     for (const mode of ['read', 'edit']) {
       const target = await workbook(owner), selection = { ...target, place: sheet + 'B2' }
       const share = async (change: object) => {

@@ -2,11 +2,11 @@ import { sheet } from '@office/sheet'
 import { expect, it } from 'vitest'
 import { openFiles, sheetWith } from './changed-in-office.ts'
 import { goesLive } from './live-person.ts'
-import { agentOf, good, joins, type Caller } from './test-office.ts'
+import { headersOf, agentOf, good, joins, type Caller } from './test-office.ts'
 
 async function grants(origin: string, id: string, who: Caller) {
   const response = await fetch(origin + '/v1/files/' + id + '/snapshot', {
-    headers: { authorization: 'Bearer ' + who.key },
+    headers: headersOf(who.key),
   })
   expect(response.status).toBe(200)
   const snapshot = sheet.open(new Uint8Array(await response.arrayBuffer()))

@@ -120,6 +120,6 @@ describe('drafts and merging', () => {
     expect(narrow).toMatchObject({ status: 'done', alsoChanged: [{ id: source, place: 'L1' }] })
     expect(await agent.send('edit', { ...edit, seen: ['q_other.1'], changeId: agent.changeId() })).toMatchObject({ refused: 'invalid' })
     expect(await agent.send('edit', { ...edit, seen: [`${request}.99`], changeId: agent.changeId() })).toMatchObject({ refused: 'invalid' })
-    expect(whomOf(acme, 'boss')).toContain('boss')
+    expect(whomOf(acme, 'boss')).toContain(acme.id)
   })
 })

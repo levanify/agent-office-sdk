@@ -59,17 +59,22 @@ async function smoke(archive) {
   const folder = await mkdtemp(join(tmpdir(), 'office-rehearsal-')),
     port = 20_000 + Math.floor(Math.random() * 20_000),
     record = join(folder, 'record'),
+    secret = randomBytes(24).toString('hex'),
     compose = (...args) => follow('smoke', 'docker', ['compose', ...args], { cwd: folder })
   try {
     await follow('smoke', 'tar', ['-xzf', archive, '-C', folder, '--strip-components', '1'])
     await mkdir(record)
     await writeFile(
       join(folder, '.env'),
-      `COMPOSE_PROJECT_NAME=office-rehearsal-${randomBytes(3).toString('hex')}\nOFFICE_PORT=${port}\nOFFICE_RECORD=${record}\nOFFICE_PDF_PAGES=true\n`,
+      `COMPOSE_PROJECT_NAME=office-rehearsal-${randomBytes(3).toString('hex')}\nOFFICE_PORT=${port}\nOFFICE_RECORD=${record}\nOFFICE_PDF_PAGES=true\nHOST_APP_URL=http://localhost:1/\nHOST_APP_SECRET=${secret}\n`,
     )
-    const [link] = /http\S+#key=\S+/.exec(await follow('smoke', './start.sh', [], { cwd: folder })) ?? []
-    if (link === undefined) throw new Error('The server started without giving its first link')
-    return await script('smoke', 'try', link)
+    await follow('smoke', './start.sh', [], { cwd: folder })
+    return await follow(
+      'smoke',
+      process.execPath,
+      ['--no-env-file', '--no-install', 'packaging/try.mjs', `http://localhost:${port}`],
+      { env: { HOST_APP_SECRET: secret } },
+    )
   } finally {
     await compose('--profile', 'tools', 'down', '--volumes', '--timeout', '5')
     await rm(folder, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 })

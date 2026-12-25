@@ -5,7 +5,7 @@ import { door } from '../store/together/door.ts'
 import { DoorShut, type Database, type Visitor } from '../store/together/transaction.ts'
 import { onlyPeopleShare } from './roles.ts'
 import type { Crowd } from './crowd.ts'
-import { aloneOf, memberIn, personAlone } from './places.ts'
+import { aloneOf, isAlone, memberIn, personAlone } from './places.ts'
 
 const Key = z.object({ authorization: z.string().optional(), cookie: z.string().optional(), place: z.string().optional() })
 export type Shown = z.infer<typeof Key>
@@ -31,10 +31,11 @@ export class Visitors {
     if (its === undefined) throw new DoorShut('no_session')
     const now = await surely(() => this.#people.identity(its.person_id)), isBelieved = this.#people.kind === 'host' && its.is_recent
     if (now === null ? !isBelieved : now.signedOutAt !== null && its.heard_at < new Date(now.signedOutAt)) throw new DoorShut('no_session')
-    const principals = now === null ? its.principals : its.principals.filter((one) => now.principals.some((p) => p === one)), own = memberIn(its.organisation_id, its.person_id)
+    const principals = now === null ? its.principals : its.principals.filter((one) => now.principals.some((p) => p === one)), own = memberIn(its.organisation_id, its.person_id), alone = personAlone(its.person_id)
+    const inAlone = isAlone(its.organisation_id), leads = now === null || inAlone || now.organizations.some(({ id, role }) => id === its.organisation_id && role === 'admin')
     return {
-      organisation: { id: its.organisation_id, name: its.organisation }, belongs: false, person: { id: its.person_id, name: its.person }, own: principals.includes(own) ? own : personAlone(its.person_id), principals,
-      app: its.app, appName: its.app_name, kind: its.kind, onlyReads: its.only_reads, administrator: false,
+      organisation: { id: its.organisation_id, name: its.organisation }, belongs: principals.includes(own) || (inAlone && principals.includes(alone)), person: { id: its.person_id, name: its.person }, own: principals.includes(own) ? own : alone, principals,
+      app: its.app, appName: its.app_name, kind: its.kind, onlyReads: its.only_reads, administrator: its.administrator && leads,
     }
   }
   async places(key: string): Promise<readonly Place[]> {

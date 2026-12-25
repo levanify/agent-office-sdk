@@ -28,7 +28,7 @@ bun --bun run --filter @office/app build
 bun run start
 ```
 
-The server starts PostgreSQL 16 in Docker. On first launch, **open the one-time link printed in the terminal** to create an account and organisation. Keep the link private. On later visits, open [localhost:4100](http://localhost:4100).
+The server starts PostgreSQL 16 in Docker. Open [localhost:4100](http://localhost:4100) and **sign in with the owner key that the terminal prints**. Keep the key private. For more people, connect [Agent Access or your own application](docs/guide/run-it.md#who-your-people-are).
 
 ### Try a calculation
 
@@ -52,13 +52,13 @@ The SDK packages are built locally. After building the app, run `bun --no-env-fi
 
 ### Explore the API
 
-With the server running, inspect the available actions and edit examples without creating a key.
+With the server running, inspect the available actions and edit examples without a key.
 
 ```sh
 curl -fsS http://localhost:4100/v1/description
 ```
 
-For authenticated calls, open **Settings → Agents and apps** and create a read-only key to start. Keep it in a secret store. The MCP endpoint is `http://localhost:4100/mcp`. HTTP clients send JSON to `POST /v1/<action>`. Both use the same permissions and history. See the [worked example](docs/guide/agents.md) to create, edit and download a file.
+For authenticated calls, open **Settings → Agents and apps**. It shows the MCP endpoint, `http://localhost:4100/mcp`, and how to connect an agent. HTTP clients send JSON to `POST /v1/<action>`. Both use the same permissions and history. See the [worked example](docs/guide/agents.md) to create, edit and download a file.
 
 ## Develop and contribute
 

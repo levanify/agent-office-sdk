@@ -50,12 +50,12 @@ describe('texts made to break something', () => {
     expect(broken).toEqual([])
     expect(its.noted.slice(before)).toEqual([])
   }, 60_000)
-  it.each([['/v1/access/%00', 'GET'], ['/v1/files/a%00b/snapshot', 'GET'], ['/sign-in?next=%00', 'GET'], ['/oauth/authorize?client_id=%00&redirect_uri=%00', 'GET'], ['/v1/approvals/%ED%A0%80', 'GET'], ['/v1/files/%', 'GET'], ['/v1/people/%00', 'DELETE']])('V11 answers the address %s without an error of ours', async (path, method) => {
+  it.each([['/v1/access/%00', 'GET'], ['/v1/files/a%00b/snapshot', 'GET'], ['/access/signin?return=%00', 'GET'], ['/v1/sharing/%00?search=%00', 'GET'], ['/v1/approvals/%ED%A0%80', 'GET'], ['/v1/files/%', 'GET'], ['/v1/sharing/%00', 'POST']])('V11 answers the address %s without an error of ours', async (path, method) => {
     const before = its.noted.length, page = await web.send(method, path, undefined, acme.boss.shows)
     expect(page.status).toBeLessThan(500)
     expect(its.noted.slice(before)).toEqual([])
   })
-  it.each(['/arrive', '/arrive/new', '/arrive/organisation', '/arrive/allow', '/oauth/token', '/oauth/revoke'])('V11 answers a form for %s full of odd characters without an error of ours', async (path) => {
+  it.each(['/access/signout', '/organisation/delete', '/organisation/move', '/organisation/back'])('V11 answers a form for %s full of odd characters without an error of ours', async (path) => {
     const before = its.noted.length
     for (const odd of [nothing, half, '\u202E', 'x'.repeat(40_000)]) {
       const page = await web.post(path, new URLSearchParams(fields.map((field) => [field, odd])))

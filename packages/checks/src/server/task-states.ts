@@ -180,7 +180,7 @@ export async function stateOf(who: Caller, id: string, type: string): Promise<un
     saved: comparableParts(await savedParts(who, id)),
   }
 }
-const names = /\b(?:[a-z]{1,2}_[A-Za-z0-9]{8,}|o_[a-z0-9]{8,})\b|\{[0-9A-F]{8}-[0-9A-F-]{27}\}/gi,
+const names = /\b(?:[a-z]{1,2}_[A-Za-z0-9]{8,}|o_[a-z0-9]{8,}|(?:usr|org)_[0-9]{4,})\b|\{[0-9A-F]{8}-[0-9A-F-]{27}\}/gi,
   times = /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z?/g,
   addresses = /http:\/\/127\.0\.0\.1:\d+/g
 export function alike(): (value: unknown) => string {

@@ -3,7 +3,7 @@ import { z } from 'zod'
 import type { AgentDoor } from './example-agent.ts'
 
 export interface Person { readonly id: string; readonly name: string }
-export interface OfficeSecret { readonly secret: string; readonly organisation: { readonly id: string; readonly name: string } }
+export interface OfficeSecret { readonly address: string; readonly secret: string; readonly organisation: { readonly id: string; readonly name: string } }
 const Me = z.object({ generation: z.string() })
 const lasts = 3_600
 
@@ -20,7 +20,7 @@ export class ExamplePeople {
     return { office: this.#office, key, generation: Me.parse(await answer.json()).generation }
   }
   #sign({ id, name }: Person, agent?: NonNullable<HostPerson['agent']>): Promise<string> {
-    const { secret, organisation } = this.#its
-    return signHostPerson(secret, this.#office, { id, name, organizations: [{ ...organisation, role: 'admin' }], ...(agent === undefined ? {} : { agent }) }, { seconds: lasts })
+    const { address, secret, organisation } = this.#its
+    return signHostPerson(secret, address, { id, name, organizations: [{ ...organisation, role: 'admin' }], ...(agent === undefined ? {} : { agent }) }, { seconds: lasts })
   }
 }
