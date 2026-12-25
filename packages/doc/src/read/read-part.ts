@@ -32,7 +32,7 @@ import { statistics, type Boundaries, type Statistics, type StatisticsAsk } from
 import { traceOf } from './trace.ts'
 
 export interface ReadAsk extends Pick<SessionRead, 'historyDisplay'> {
-  readonly what: 'outline' | 'content' | 'object' | 'comments' | 'trace'
+  readonly what: 'outline' | 'content' | 'object' | 'comments' | 'trace' | 'checks' | 'macros' | 'addIns'
   readonly place: string | undefined
   readonly after: string | undefined
   readonly limit: number
@@ -303,6 +303,10 @@ export function read(
       const { items, next } = cut(all, ask)
       return { comments: items, marks: new Map(), ...next }
     }
+    case 'checks':
+    case 'macros':
+    case 'addIns':
+      return refuse('unsupported', 'Only a workbook has checks, macros and add-in formulas to read')
     case 'trace': {
       const all = traceOf(doc, ask.place, ask.only, original)
       if (isRefusal(all)) return all

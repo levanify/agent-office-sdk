@@ -104,12 +104,16 @@ async function found(
       return view(work, call, about, role, input)
     case 'picture':
       return picture(work, call, about, role, input)
+    case 'macros':
+      return needs(role, 'editor') ?? readingOf(work, call, about, input, input.what)
     case 'comments':
       return needs(role, 'commenter') ?? readingOf(work, call, about, input, input.what)
     case 'object':
     case 'content':
     case 'outline':
     case 'trace':
+    case 'checks':
+    case 'addIns':
       return readingOf(work, call, about, input, input.what)
   }
 }
@@ -119,6 +123,9 @@ const readsNow: ReadonlySet<Input['what']> = new Set<Input['what']>([
   'outline',
   'comments',
   'trace',
+  'checks',
+  'macros',
+  'addIns',
 ])
 function fromAddress(origin: string, input: Input): Input {
   const at = addressedBy(origin, input.id)

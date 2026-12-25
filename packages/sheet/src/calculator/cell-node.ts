@@ -221,3 +221,5 @@ export function resultOf({ state, value }: Pick<CellNode, 'state' | 'value'>): R
       return { state, lastKnown: value }
   }
 }
+
+export const kindBefore = (node: CellNode): Kind => (node.owner?.kind === 'data table' ? 'data table' : node.kind)

@@ -5,7 +5,7 @@ import type { Workbook } from '../model/open-workbook.ts'
 import type { OfferedResult, Touched, WorkbookReader } from '../model/workbook.ts'
 import { isFailure } from '../values/value.ts'
 import { agree, sameScalar } from './agreeing.ts'
-import type { CellNode } from './cell-node.ts'
+import { kindBefore, type CellNode } from './cell-node.ts'
 import { load, type LineReading } from './cells.ts'
 import { Evaluation, type Before } from './evaluation.ts'
 import {
@@ -17,9 +17,11 @@ import {
   type PlacedCell,
   type StartingValue,
 } from './moved-results.ts'
+import { RestingOnVendors } from './resting-on-vendors.ts'
 import { Rounds } from './rounds.ts'
 import { tellingThePlace } from './tells-the-place.ts'
 import { momentIn, type Moment } from './today.ts'
+import { hasNamedVendor } from './vendor-functions.ts'
 import { Workings } from './workings.ts'
 
 export type { Difference, MovedMoment, MovedResult, PlacedCell, Spilled, StartingValue } from './moved-results.ts'
@@ -47,6 +49,7 @@ export class Calculator {
   #backTo: UserText | undefined
   readonly #rounds: Rounds
   readonly #writer: ResultWriter
+  readonly #resting = new RestingOnVendors()
   readonly seek: Rounds['seek']
   readonly suppose: Rounds['suppose']
   constructor(book: Workbook, readsLines: LineReading = 'from an index') {
@@ -77,6 +80,10 @@ export class Calculator {
   readonly differences = (): readonly Difference[] => this.#differences
   readonly loops = (): readonly PlacedCell[] => [...this.#evaluation.loops].map(placeOf)
   readonly onlyExcel = (): readonly PlacedCell[] => [...this.#evaluation.onlyExcelCells].map(placeOf)
+  readonly vendorsUnder = ({ sheet, row, column }: PlacedCell): readonly string[] => {
+    const node = this.workings.cells.keyed(sheet, row, column, false)
+    return node === undefined ? [] : this.#resting.under(node, this.#workings, this.#evaluation)
+  }
   readonly fallBehind = (
     touched: Touched,
     cells: readonly PlacedCell[],
@@ -289,7 +296,9 @@ export class Calculator {
   }
   #doubt(): void {
     const again: CellNode[] = [],
-      unknown = [...this.#evaluation.onlyExcelCells].filter((n) => n.state === 'saved')
+      unknown = [...this.#evaluation.onlyExcelCells].filter(
+        (n) => n.state === 'saved' && !hasNamedVendor(this.#workings.cells.cellOf(n)?.formula),
+      )
     if (unknown.length === 0) return
     this.#workings.ripple.from(unknown, (node) => {
       if (!node.calculates) return
@@ -377,8 +386,6 @@ export class Calculator {
     )
   }
 }
-const kindBefore = (node: CellNode): CellNode['kind'] => (node.owner?.kind === 'data table' ? 'data table' : node.kind)
-
 export function calculatorOf(book: WorkbookReader): Calculator | undefined {
   return book.calculator instanceof Calculator ? book.calculator : undefined
 }

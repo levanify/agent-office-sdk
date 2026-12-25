@@ -9,6 +9,8 @@ import { boxIn } from '../model/boxes.ts'
 import { holdsCells } from '../model/holds-cells.ts'
 import type { CellReply, PersonId } from '@office/core'
 import { formatNumber } from '@office/draw'
+import { calculatorOf } from '../calculator/calculate.ts'
+import { savedBy, vendorsIn } from '../calculator/vendor-functions.ts'
 import { loadFormula, writeFormula } from '../calculator/formula-text.ts'
 import { pictureIn, shownValue, type Cell, type Result, type Scalar } from '../model/cell.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
@@ -80,6 +82,16 @@ export function cellReply(book: WorkbookReader, spot: Spot, cell = cellAt(spot))
     }
   return reply
 }
+export function vendorsOf(book: WorkbookReader, spot: Spot, cell: Cell): Pick<CellReply, 'savedFrom' | 'restsOn'> {
+  const own = cell.formula === undefined ? [] : vendorsIn(cell.formula)
+  if (own.length > 0) return { savedFrom: savedBy(own) }
+  const row = spot.sheet.rows.keyAt(spot.row),
+    column = spot.sheet.columns.keyAt(spot.column)
+  if (row === undefined || column === undefined || (cell.formula === undefined && cell.spilledFrom === undefined))
+    return {}
+  const under = calculatorOf(book)?.vendorsUnder({ sheet: spot.sheet.id, row, column }) ?? []
+  return under.length === 0 ? {} : { restsOn: [...under] }
+}
 function valueOfCell(book: WorkbookReader, spot: Spot, cell: Cell | undefined): CellReply {
   if (cell === undefined || (cell.formula === undefined && cell.spilledFrom === undefined && cell.typed === null))
     return { state: 'empty' }
@@ -94,7 +106,8 @@ function valueOfCell(book: WorkbookReader, spot: Spot, cell: Cell | undefined): 
     shown = typeof value === 'number' ? shownText(book, cell) : undefined,
     plain = typeof value === 'number' ? String(value) : undefined
   const iteration = formula === undefined ? undefined : iterationAt(book, spot.sheet, spot)
-  const fixed = fixedArrayBox(spot.sheet, cell)
+  const fixed = fixedArrayBox(spot.sheet, cell),
+    vendors = vendorsOf(book, spot, cell)
   const blocked = reply.error === '#SPILL!' && formula !== undefined ? spillBlocker(book, spot.sheet, spot) : undefined
   return {
     ...reply,
@@ -102,6 +115,7 @@ function valueOfCell(book: WorkbookReader, spot: Spot, cell: Cell | undefined): 
       ? {}
       : { fixedArray: { range: writeBox(fixed), origin: columnLetters(fixed.fromColumn) + fixed.fromRow } }),
     ...(iteration === undefined ? {} : { iteration }),
+    ...vendors,
     ...(blocked === undefined ? {} : { spillBlocker: blocked }),
     ...(cell.rich === undefined ? {} : { runs: [...cell.rich] }),
     ...(shown === undefined || shown === plain || reply.state === 'missing' ? {} : { shown }),

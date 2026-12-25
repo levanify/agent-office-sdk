@@ -88,10 +88,10 @@ it('S05 names unrecognized worksheet extensions and form controls when refusing 
       ],
       parts: {
         'xl/ctrlProps/ctrlProp1.xml':
-          '<formControlPr xmlns="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main" objectType="Button"/>',
+          '<formControlPr xmlns="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main" objectType="Drop" fmlaLink="OFFSET(Data!A1,1,0)"/>',
       },
     }),
-  ).toContain('xl/worksheets/sheet2.xml#controls')
+  ).toContain('xl/ctrlProps/ctrlProp1.xml')
 })
 
 it('S05 keeps rows, columns, individual cells and moved cells intact around slicers, pivots and newer charts [cap:CMD-SPREADSHEET-INSERT-ROWS]', () => {

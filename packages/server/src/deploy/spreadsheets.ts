@@ -42,6 +42,7 @@ import {
   type Workbook,
   type WorkbookReader,
 } from '@office/sheet'
+import { wordsOf } from '../pictures/drawn-pictures.ts'
 import { serve, type Served } from '../artifacts/open-file.ts'
 import { weightOf } from '../artifacts/file-weight.ts'
 import { citedFiles } from './cited-files.ts'
@@ -102,7 +103,7 @@ export const spreadsheets = (fonts: FontBook): Served<'spreadsheet'> =>
       return textSheet(book, format, place)
     },
     read: (book, ask) => {
-      const result = readSheet(book, { ...ask, includeNotes: true })
+      const result = readSheet(book, { ...ask, includeNotes: true }, wordsOf)
       if (
         isRefusal(result) ||
         ask.what !== 'outline' ||
@@ -130,7 +131,7 @@ export const spreadsheets = (fonts: FontBook): Served<'spreadsheet'> =>
     linksShown: linksIn,
     cites: citedFiles,
     withoutNumbers,
-    changed: changedPlaces,
+    changed: (book, recorded, ask) => changedPlaces(book, recorded, ask, wordsOf),
     differences: differencesOf,
     guarded: guardedParts,
     cameBack,

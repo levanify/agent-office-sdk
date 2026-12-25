@@ -3,6 +3,7 @@ import { columnLetters, quotedSheet } from '../model/address.ts'
 import { readerOfLoads } from '../calculator/excel-loads.ts'
 import { loadFormula } from '../calculator/formula-text.ts'
 import { doubtWords, shownValue, type Cell, type Doubt, type Formula, type Result, type Scalar } from '../model/cell.ts'
+import { savedBy, vendorsIn } from '../calculator/vendor-functions.ts'
 import type { ColumnKey, SheetId } from '../model/ids.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { affectedCells, cellAt, notCurrent, type Affected, type FormulaCell } from './affected-cells.ts'
@@ -79,6 +80,7 @@ export function replacedNotes(
 }
 
 const missing = { error: '#N/A' } as const
+const hasNumber = ({ result }: Cell): boolean => result !== undefined && result.state !== 'missing'
 const doubtOf = (result: Result | undefined): Doubt =>
   result === undefined || result.state === 'calculated' || result.state === 'saved' ? 'may_be_old' : result.state
 export const shownText = (value: Scalar): string =>
@@ -109,6 +111,10 @@ const failed = (cell: Cell): Cell => ({
   rich: undefined,
   result: { state: 'saved', value: missing },
 })
+const lastSaved = (cell: Cell): Cell => {
+  const value = shownValue(cell)
+  return { ...cell, typed: null, rich: undefined, result: { state: 'saved', value } }
+}
 const place = (book: WorkbookReader, sheet: SheetId, row: number, column: number): string =>
   `${quotedSheet(book.sheet(sheet)?.name ?? '')}!${columnLetters(column)}${row}`
 
@@ -128,11 +134,22 @@ export function whatLeaves(book: WorkbookReader, copy: Copy): Leaving {
       recalculate: false,
       replaced,
     }
-  const stuck = [...outside].filter((key) => found.affected.has(key)),
-    alone = [...found.formulas].every(([key, { reads }]) => outside.has(key) || (!reads.addIn && !reads.outside)),
-    hiding = alone ? found.affectedBy(stuck) : found.affected,
-    fixed = new Set([...stuck, ...(copy === 'refresh' ? [] : hidingCells(found, hiding))])
-  const list = listOf(book, found, fixed)
+  const vendors = new Map<string, string>(),
+    needing = [...found.formulas].filter(([key, { reads }]) => !outside.has(key) && (reads.addIn || reads.outside)),
+    stuck = [...outside].filter((key) => found.affected.has(key))
+  let others = false
+  for (const [key, { cell }] of needing) {
+    const sources = cell.formula === undefined ? [] : vendorsIn(cell.formula)
+    if (sources.length === 0) others = true
+    else if (hasNumber(cell)) vendors.set(key, savedBy(sources))
+  }
+  const alone = needing.length === 0,
+    hiding = others ? found.affected : found.affectedBy(stuck),
+    fixed = new Set([
+      ...stuck,
+      ...(copy === 'refresh' ? [] : hidingCells(found, hiding).filter((key) => !vendors.has(key))),
+    ])
+  const list = listOf(book, found, fixed, vendors)
   return {
     ...list,
     replaced: [...lost.values(), ...[...refused].flatMap(([key, one]) => (found.affected.has(key) ? [] : [one]))],
@@ -140,7 +157,7 @@ export function whatLeaves(book: WorkbookReader, copy: Copy): Leaving {
     cell: (sheet, row, column, cell) => {
       const key = cellAt(sheet, row, column)
       if (!found.affected.has(key)) return outside.has(key) ? valueOnly(cell, shownValue(cell)) : cell
-      return fixed.has(key) ? valueOnly(cell, missing) : failed(cell)
+      return fixed.has(key) ? valueOnly(cell, missing) : vendors.has(key) ? lastSaved(cell) : failed(cell)
     },
   }
 }
@@ -198,6 +215,7 @@ function listOf(
   book: WorkbookReader,
   { affected, formulas }: Affected,
   fixed: ReadonlySet<string>,
+  vendors: ReadonlyMap<string, string>,
 ): Pick<Leaving, 'notes' | 'notCurrent'> {
   const notes = new Map<SheetId, CellNote[]>(),
     list: NotCurrent[] = []
@@ -217,7 +235,17 @@ function listOf(
           formulaRemoved = fixed.has(key) && cell.formula !== undefined,
           noted = written < mostNotes && cell.formula !== undefined && !taken.has(`${rowKey}:${columnKey}`)
         if (noted) {
-          own.push({ row, column, text: noteText(state, lastKnown, formulaRemoved, formulas.get(key)) })
+          own.push({
+            row,
+            column,
+            text: noteText({
+              state,
+              lastKnown,
+              removed: formulaRemoved,
+              at: formulas.get(key),
+              vendor: vendors.get(key),
+            }),
+          })
           written++
         }
         const confirmable =
@@ -243,7 +271,16 @@ function commented(book: WorkbookReader, sheet: SheetId): readonly string[] {
     return m === null || m[1] !== sheet ? [] : [`${Number.parseInt(m[2] ?? '', 36)}:${Number.parseInt(m[3] ?? '', 36)}`]
   })
 }
-function noteText(state: Doubt, lastKnown: Scalar | undefined, removed: boolean, at: FormulaCell | undefined): string {
+interface Noted {
+  readonly state: Doubt
+  readonly lastKnown: Scalar | undefined
+  readonly removed: boolean
+  readonly at: FormulaCell | undefined
+  readonly vendor: string | undefined
+}
+function noteText({ state, lastKnown, removed, at, vendor }: Noted): string {
+  if (vendor !== undefined)
+    return `${vendor}, last saved value. Something it uses has changed since, so refresh it in Excel before you rely on it.`
   const said =
     lastKnown === undefined
       ? 'This cell has no result yet.'

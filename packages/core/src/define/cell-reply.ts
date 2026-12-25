@@ -20,6 +20,8 @@ const cellForms = (...extra: string[]) =>
       'shown?',
       'asOf?',
       'formula?',
+      'savedFrom?',
+      'restsOn?',
       'fixedArray?',
       'watched?',
       'checkbox?',
@@ -77,6 +79,16 @@ export const cell = giving({
   asOf: z.string().optional(),
   error: z.string().optional(),
   formula: z.string().optional(),
+  savedFrom: z
+    .string()
+    .optional()
+    .describe(
+      'Whose data this is, such as Bloomberg. It is the last saved value: only Excel with that add-in can refresh it. Say so when you use it',
+    ),
+  restsOn: z
+    .array(z.string())
+    .optional()
+    .describe('This result is worked out from last saved values of these data providers'),
 }).meta(cellForms())
 export const contentCell = cell
   .extend({

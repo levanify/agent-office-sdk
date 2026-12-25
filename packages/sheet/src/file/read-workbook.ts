@@ -51,6 +51,7 @@ import { peopleIn, readThreads } from './threaded-comments.ts'
 import { upgraded } from './strict-files.ts'
 import { linksCells, withLinks } from '../calculator/chart-cells.ts'
 import { hasMacros, isSigned, unknownInFile, unknownInSheet } from './unknown-parts.ts'
+import { vendorNote } from './vendor-note.ts'
 import { firstStyles } from './write-styles.ts'
 import { slicesNamed, slicesOf, treesNamed, type Sliced } from './xml-slices.ts'
 
@@ -285,6 +286,7 @@ function readParts(
     sparklines: readSparklines(source),
     ...readSizes(source, digitOf((styles.styles[0] ?? plainStyle()).font)),
     ...given('oldFormulaRules', usesOldRules(source)),
+    ...given('codeName', hasMacros(file) ? attribute(source.one('sheetPr'), 'codeName') : undefined),
   })
   for (const name of [
     'chartTab',
@@ -304,6 +306,7 @@ function readParts(
     'standardWidth',
     'standardHeight',
     'oldFormulaRules',
+    'codeName',
   ] as const)
     sheet.putPart(name, parts[name])
   return said === undefined ? [] : readThreads(said, sheet.id, people)
@@ -350,6 +353,8 @@ function notesOn(file: OpenedFile, book: Workbook, unreadable: readonly string[]
   if (isSigned(file)) said.push('This file is digitally signed. Editing it breaks the signature')
   if (hasMacros(file))
     said.push('This file has macros. We keep them and never run them. A macro may expect a layout that an edit changes')
+  const vendors = vendorNote(book)
+  if (vendors !== undefined) said.push(vendors)
   if (book.originalDoubt !== undefined) said.push(book.originalDoubt)
   const others = book.sheets.filter((s) => !holdsCells(book, s) && s.parts.drawings.length === 0).length
   if (others > 0)

@@ -1,4 +1,5 @@
 import { differences } from './differences.ts'
+import { addInFormulas, macroModules, modelChecks } from './workbook-findings.ts'
 import { traceSources } from './trace-sources.ts'
 import { registeredFunction } from './registered-function.ts'
 import { namedFunction } from './named-function.ts'
@@ -32,6 +33,9 @@ export const parts = [
   'history',
   'comparison',
   'trace',
+  'checks',
+  'macros',
+  'addIns',
   'dependents',
   'edits',
   'capabilities',
@@ -131,6 +135,9 @@ export const fetchReply = giving({
   sources: traceSources,
   notCurrent: z.optional(staleNumbers.notCurrent),
   notCheckable: staleNumbers.notCheckable,
+  checks: modelChecks,
+  macros: macroModules,
+  addIns: addInFormulas,
   notes: z.array(z.string()).optional(),
   notCompared: z.array(z.string()).optional().describe('What a comparison left out, and in which document'),
   capabilities: giving({

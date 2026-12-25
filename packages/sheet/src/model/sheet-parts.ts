@@ -353,6 +353,7 @@ export const SheetParts = record({
   standardWidth: Amount,
   standardHeight: Amount,
   oldFormulaRules: z.boolean().optional(),
+  codeName: UserText.optional(),
 })
 export type SheetParts = z.infer<typeof SheetParts>
 export type SheetPartName = keyof SheetParts

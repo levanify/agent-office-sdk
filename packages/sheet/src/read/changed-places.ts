@@ -15,10 +15,12 @@ import type { Box } from '../model/address.ts'
 import { cellsIn, compact, contains } from '../model/boxes.ts'
 import { isError, shownValue, type Cell, type Result, type Scalar } from '../model/cell.ts'
 import { placeOfCell } from '../model/place.ts'
+import { westernWords, type Words } from '../file/macro-letters.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { withoutNoise } from '../model/digits.ts'
 import { cellAt, cellReply, textOf } from './cell-reply.ts'
 import { chartsMoved } from './chart-replies.ts'
+import { underMacros } from './moved-under-macros.ts'
 import { pivotsOutOfDate } from './pivots-out-of-date.ts'
 import { boxName, cellName, placeOfSpot, shownAt, spotIn, type Spotted } from './places.ts'
 
@@ -60,6 +62,7 @@ export function changedPlaces(
   book: WorkbookReader,
   recorded: Recorded,
   { read, most, each }: ChangesAsked,
+  words: Words = westernWords,
 ): WhatChanged {
   const written = [
       ...new Set(
@@ -157,6 +160,7 @@ export function changedPlaces(
           ]),
       ...circles(book, moved, isWritten),
       ...rulesNow(book, recorded),
+      ...underMacros(book, recorded, words),
       ...pivotsOutOfDate(book, new Set([...spots, ...moved].map(({ sheet }) => sheet.id))),
       ...chartsMoved(book, recorded, [...spots, ...rangesOf(moved)]),
     ],
