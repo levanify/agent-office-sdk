@@ -173,14 +173,39 @@ export function writeFormula(formula: Formula, where: Where): string {
     where,
   )
 }
-export const fileFormula = (formula: Formula, where: Where): string =>
-  written(
-    fileTokens(tokensOf(formula), formula.kind, (name) => {
-      const found = namedIn(where.book, { name, sheet: undefined }, where.sheet.id)
-      return found !== undefined && found !== 'no such sheet'
-    }),
-    where,
-  )
+const tokensInFile = (formula: Formula, where: Where): readonly Token[] =>
+  fileTokens(tokensOf(formula), formula.kind, (name) => {
+    const found = namedIn(where.book, { name, sheet: undefined }, where.sheet.id)
+    return found !== undefined && found !== 'no such sheet'
+  })
+export const fileFormula = (formula: Formula, where: Where): string => written(tokensInFile(formula, where), where)
+const mostPatterns = 20_000
+export class FileFormulas {
+  readonly #where: Where
+  readonly #between = new Map<string, readonly string[]>()
+  constructor(where: Where) {
+    this.#where = where
+  }
+  written(formula: Formula): string {
+    const pattern = `${formula.kind}\u0003${patternOf(formula.parts)}`,
+      between = this.#between.get(pattern) ?? this.#learned(pattern, formula),
+      { book, sheet } = this.#where
+    let text = between[0] ?? '',
+      at = 1
+    for (const part of formula.parts)
+      if (typeof part !== 'string') text += writeReference(book, sheet, part) + (between[at++] ?? '')
+    return text
+  }
+  #learned(pattern: string, formula: Formula): readonly string[] {
+    const between = ['']
+    for (const token of tokensInFile(formula, this.#where))
+      if (token.kind === 'reference') between.push('')
+      else between.push(`${between.pop() ?? ''}${shownWords(textOf(token), this.#where.book)}`)
+    if (this.#between.size >= mostPatterns) this.#between.clear()
+    this.#between.set(pattern, between)
+    return between
+  }
+}
 export function storeFormula(formula: Formula): StoredFormula {
   const stored = { kind: formula.kind, text: LastingFormula.parse(writeStored(formula.parts)) }
   return formula.area === undefined ? stored : { ...stored, area: formula.area }

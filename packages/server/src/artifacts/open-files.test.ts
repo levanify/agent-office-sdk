@@ -178,11 +178,11 @@ describe('the memory of the files that are open', () => {
   })
   it.each([
     ['2000000000', 8e9, 0.7e9, 1.8e9, 0.71e9 / 1.95],
-    ['4000000000', 8e9, 1.4e9, 3.6e9, 1.67e9 / 1.95],
+    ['4000000000', 8e9, 1.4e9, 3.6e9, 634.88e6],
     ['max', 2e9, 0.46e9, 1.2e9, 0.398e9 / 1.95],
-    ['max', 8e9, 1.84e9, 4.8e9, 1_003.52e6],
-    [undefined, 8e9, 1.84e9, 4.8e9, 1_003.52e6],
-    ['9223372036854771712', 8e9, 1.84e9, 4.8e9, 1_003.52e6],
+    ['max', 8e9, 1.84e9, 4.8e9, 634.88e6],
+    [undefined, 8e9, 1.84e9, 4.8e9, 634.88e6],
+    ['9223372036854771712', 8e9, 1.84e9, 4.8e9, 634.88e6],
   ])('T06 takes its budget from the limit of the container, %s', (limit, computer, budget, ceiling, largest) => {
     const share = shareFor(limit, computer)
     expect(share.budget).toBeCloseTo(budget)
@@ -201,9 +201,9 @@ describe('the memory of the files that are open', () => {
   it('T06 names the memory that a file needs, for the server and for the workers that write it [cap:WORK-H1]', () => {
     const share = shareFor('2000000000', 8e9)
     expect(share.neededFor(share.largest).server).toBeCloseTo(2e9)
-    expect(share.neededFor(800e6).server).toBeGreaterThan(2e9)
-    expect(share.neededFor(800e6).workers).toBeUndefined()
-    expect(share.neededFor(1_200e6).workers).toBe(3_072)
+    expect(share.neededFor(600e6).server).toBeGreaterThan(2e9)
+    expect(share.neededFor(600e6).workers).toBeUndefined()
+    expect(share.neededFor(900e6).workers).toBe(3_072)
   })
   it('T06 takes larger files when its workers get more memory, and never more than the server has room for [cap:WORK-H1]', () => {
     const largest = (gigabytes: number, megabytes: number): number =>
@@ -211,8 +211,8 @@ describe('the memory of the files that are open', () => {
     expect(largest(16, 4_096)).toBeCloseTo(largest(16, 2_048) * 2)
     expect(largest(4, 8_192)).toBeLessThan(largest(16, 4_096))
     const share = shareFor(String(16 * 1024 ** 3), 64e9, 4_096)
-    expect(share.neededFor(1_900e6).workers).toBeUndefined()
-    expect(share.neededFor(3_000e6).workers).toBe(6_144)
+    expect(share.neededFor(1_250e6).workers).toBeUndefined()
+    expect(share.neededFor(1_900e6).workers).toBe(6_144)
   })
 })
 describe('what a file worker may use', () => {

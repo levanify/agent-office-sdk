@@ -17,6 +17,7 @@
 - A line on a sheet can be exactly upright or level. Before, it was always at least 4 points wide and high, so it came out slanted.
 - Text in a shape can run down or up, stay on one line, and have its own margins.
 - Color and widen the line of a chart axis, and choose whether labels are spaced by their dates or evenly.
+- `OFFICE_WORKER_MEMORY` gives the processes that read and write Office files more memory, so that much larger workbooks can be changed. [Memory and large files](docs/guide/run-it.md#memory-and-large-files) says how much a workbook needs.
 
 ### Fixed
 
@@ -42,6 +43,10 @@
 - A shape placed further right or down than the size of its cell stays where it was asked to be.
 - Adding color rules to a sheet that already has thousands of them is more than ten times faster.
 - Asking for the details of several edits gives the ones that exist when one name is wrong.
+- Large workbooks take much less memory. The largest models that we tried need up to six times less on the server. By default, workbooks of up to about 3 million numbers or 700,000 formulas can be changed. Before, it was 1.5 million numbers or 240,000 formulas.
+- One formula can no longer fill the memory of the server or keep it busy for minutes, such as `SEQUENCE` with millions of cells or `INDIRECT` over a very long list. It is left out, and the reply says so.
+- Uploading a large workbook takes less than half as long. Long lookups, `IF` over a list and steps that many formulas repeat calculate faster, so that more large models finish.
+- Downloading a new copy of a workbook with many formulas is faster and needs less memory.
 
 ## 0.1.0-beta.4 (25 December 2026)
 

@@ -95,19 +95,19 @@ The server keeps the files that people work on in its memory. It lets go of the 
 
 With this, the largest workbook that can be changed is about one of these. A workbook with some of each has room for less of each:
 
-- 4.6 million cells with numbers
-- 1 million simple formulas, with half as many numbers beside them
-- 2.2 million cells with short texts
+- 3.1 million cells with numbers
+- 700,000 simple formulas, with half as many numbers beside them
+- 1.5 million cells with short texts
 
-Formulas that fill many cells, long formulas and many different styles take more. We tried 100 financial models from a public benchmark. 95 of them fit, and the largest of those has about 1.3 million cells.
+Formulas that fill many cells, long formulas and many different styles take more. We tried 101 financial models from a public benchmark, and 93 of them fit. The other 8 have from 600,000 to 6 million cells with formulas or their results.
 
 | Memory of the server | `OFFICE_WORKER_MEMORY` | Largest workbook that can be changed |
 | --- | --- | --- |
 | 2 GB | 2048 | 1.9 million numbers |
-| 4 GB | 2048 | 4.6 million numbers |
-| 8 GB | 2048 | 4.9 million numbers |
-| 8 GB | 4096 | 9.8 million numbers |
-| 16 GB | 8192 | 19 million numbers |
+| 4 GB | 2048 | 3.1 million numbers |
+| 4 GB | 4096 | 4.6 million numbers |
+| 8 GB | 4096 | 6.2 million numbers |
+| 16 GB | 8192 | 12 million numbers |
 
 We calculated these sizes from the memory that real workbooks took. Try your own largest file before you rely on them.
 
