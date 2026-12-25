@@ -18,7 +18,7 @@ import { isLoose, type Anchor, type Drawing } from '../model/sheet-parts.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { sizeOfDrawing } from './geometry.ts'
 import { amount } from './lasting.ts'
-import { dressed, kindOf, solid, type ShapeLook } from './shape-look.ts'
+import { dressed, isLineKind, kindOf, solid, type ShapeLook } from './shape-look.ts'
 import { routeBetween, routes, type Port, type Route, type Side } from './shape-routes.ts'
 
 const asXml = (tree: Element) => KeptXml.parse(writeXml(tree, false))
@@ -57,7 +57,8 @@ function sameWords(was: Element, text: string): Element {
       ),
   ])
 }
-export const isShape = (d: Drawing): boolean => shape(d) !== undefined || child(anchor(d), 'xdr:cxnSp') !== undefined
+export const isLine = (d: Drawing): boolean => child(anchor(d), 'xdr:cxnSp') !== undefined
+export const isShape = (d: Drawing): boolean => shape(d) !== undefined || isLine(d)
 export function changeText(d: Drawing, text: string): Drawing {
   const tree = anchor(d)
   if (tree === undefined) return d
@@ -110,7 +111,7 @@ export function shapeXml(
   text: string,
   look: ShapeLook | undefined,
 ): KeptXml {
-  const line = text === '' && /Connector\d$|^line/.test(kind)
+  const line = text === '' && isLineKind(kind)
   const shape = line
     ? element('xdr:cxnSp', {}, [
         element('xdr:nvCxnSpPr', {}, [nonVisual(sheet, name), element('xdr:cNvCxnSpPr')]),

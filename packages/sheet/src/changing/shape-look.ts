@@ -230,5 +230,8 @@ export function dressed(shape: Element, look: ShapeLook): Element {
     }),
   )
 }
+export const isLineKind = (kind: string | undefined): boolean => kind !== undefined && /Connector\d$|^line/.test(kind)
+export const tooThin = (kind: string | undefined, width: number | undefined, height: number | undefined): boolean =>
+  isLineKind(kind) ? Math.max(width ?? 4, height ?? 4) < 4 : Math.min(width ?? 4, height ?? 4) < 4
 export const kindOf = (shape: Element | undefined): string | undefined =>
   attribute(child(child(shape, 'xdr:spPr'), 'a:prstGeom'), 'prst')

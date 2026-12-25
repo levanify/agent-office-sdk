@@ -5,8 +5,8 @@ import { CellAddress } from '../../changing/inputs.ts'
 import { words } from '../../changing/lasting.ts'
 import { cornerAt, drawingAt, units, whyKeptAsItIs } from '../../changing/placing-drawings.ts'
 import { textInShape } from '../../model/shape-text.ts'
-import { ShapeLook } from '../../changing/shape-look.ts'
-import { attached, changeLook, changeText, isShape } from '../../changing/sheet-shapes.ts'
+import { ShapeLook, tooThin } from '../../changing/shape-look.ts'
+import { attached, changeLook, changeText, isLine, isShape } from '../../changing/sheet-shapes.ts'
 import { saysNo } from '../../changing/refusing.ts'
 import { locate } from '../../changing/where.ts'
 import { whyProtected } from '../../changing/writing.ts'
@@ -18,7 +18,7 @@ import type { WorkbookReader } from '../../model/workbook.ts'
 import { undoable } from '../undo/put-back.ts'
 
 const offset = z.number().min(0).max(5_000).optional(),
-  size = z.number().min(4).max(20_000).optional()
+  size = z.number().min(0).max(20_000).optional()
 export const placeOnSheet = defineEdit<WorkbookReader, Workbook>()({
   name: 'placeOnSheet',
   version: 1,
@@ -65,6 +65,11 @@ export const placeOnSheet = defineEdit<WorkbookReader, Workbook>()({
       )
     if (input.at === undefined && (input.right !== undefined || input.down !== undefined))
       return refuse('invalid', 'Say with "at" which cell "right" and "down" are measured from')
+    if (tooThin(isLine(drawing) ? 'line' : undefined, input.width, input.height))
+      return refuse(
+        'invalid',
+        'A drawing is at least 4 points wide and high. Only a line can be thinner in one direction',
+      )
     if (input.text !== undefined && textInShape(drawing) === undefined)
       return refuse('invalid', 'Choose a shape with editable text')
     const styled =

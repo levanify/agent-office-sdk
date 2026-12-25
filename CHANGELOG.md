@@ -14,6 +14,7 @@
 - Chart series and single points can fade from one color to another, or stay unpainted.
 - Pivot tables that show shares, or that filter a row or column field, can be downloaded as real pivot tables of Excel. Before, only a copy with plain values was possible.
 - Trends inside cells can have their own lowest and highest value, a line width, a direction from right to left, and colored first, last, highest and lowest points. Before, such trends in an Excel file were drawn without them.
+- A line on a sheet can be exactly upright or level. Before, it was always at least 4 points wide and high, so it came out slanted.
 - Text in a shape can run down or up, stay on one line, and have its own margins.
 - Color and widen the line of a chart axis, and choose whether labels are spaced by their dates or evenly.
 

@@ -4,7 +4,7 @@ import { z } from 'zod'
 import { CellAddress } from '../../changing/inputs.ts'
 import { cornerAt, drawingAt, freeName, units } from '../../changing/placing-drawings.ts'
 import { saysNo } from '../../changing/refusing.ts'
-import { ShapeLook } from '../../changing/shape-look.ts'
+import { ShapeLook, tooThin } from '../../changing/shape-look.ts'
 import { routes, sides } from '../../changing/shape-routes.ts'
 import { connector, ownShape, shapeXml } from '../../changing/sheet-shapes.ts'
 import { whyProtected } from '../../changing/writing.ts'
@@ -14,7 +14,7 @@ import { Drawing, DrawingId } from '../../model/sheet-parts.ts'
 import type { WorkbookReader } from '../../model/workbook.ts'
 import { undoable } from '../undo/put-back.ts'
 
-const size = z.number().min(4).max(20_000).optional(),
+const size = z.number().min(0).max(20_000).optional().describe('In points. Only a line can be thinner than 4'),
   name = z.string().trim().min(1).max(200).optional()
 const offset = z.number().min(0).max(5_000).optional()
 const Preset = z
@@ -83,6 +83,11 @@ export const addShape = defineEdit<WorkbookReader, Workbook>()({
         drawing: { id, kind, name: title, ...line },
       }
     }
+    if (tooThin(input.kind, input.width, input.height))
+      return refuse(
+        'invalid',
+        'A shape is at least 4 points wide and high. Only a line can be thinner in one direction',
+      )
     const corner = cornerAt(book, input.at, input.right, input.down)
     if (isRefusal(corner)) return corner
     const { from, sheet } = corner,

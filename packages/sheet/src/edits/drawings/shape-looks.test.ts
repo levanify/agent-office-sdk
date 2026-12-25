@@ -134,6 +134,15 @@ describe('lines between shapes', () => {
     expect(before).toBeDefined()
     expect(bend()).not.toBe(before)
   })
+  it('S28 draws a line that is exactly upright, and refuses a shape without a width', () => {
+    const upright = { edit: 'addShape', kind: 'line', at: 'Revenue!H2', width: 0, height: 200, name: 'Rule' } as const,
+      file = make([upright])
+    const drawing = file.reader.sheetNamed('Revenue')?.parts.drawings.find((d) => d.name === 'Rule')
+    expect([drawing?.anchor.width, drawing?.anchor.height]).toEqual([0, 200 * 12_700])
+    expect(faultsOf(file)).toEqual([])
+    expect(() => make([{ ...upright, kind: 'rect' }])).toThrow()
+    expect(() => make([{ ...upright, height: 0 }])).toThrow()
+  })
   it('S28 draws a line that joins nothing', () => {
     const file = make([{ edit: 'addShape', kind: 'line', at: 'Revenue!H2', width: 200, height: 20, name: 'Rule' }])
     expect(item(treeOf(file, 'Rule'), 'xdr:cxnSp')).toBeDefined()
