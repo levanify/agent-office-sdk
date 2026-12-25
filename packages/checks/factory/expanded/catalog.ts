@@ -231,6 +231,7 @@ export async function scopeAt(repository: string) {
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'moved-out-action-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'pdf-content-action-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'agent-access-action-revisions.json'))),
+      ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'large-models-action-revisions.json'))),
     ],
     [
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'edit-revisions.json'))),
@@ -263,6 +264,7 @@ export async function scopeAt(repository: string) {
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'chart-kinds-edit-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'pdf-content-edit-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'agent-access-edit-revisions.json'))),
+      ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'large-models-edit-revisions.json'))),
     ],
     [
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'joint-inspection-wording-revisions.json'))),
@@ -293,6 +295,7 @@ export async function scopeAt(repository: string) {
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'document-catalog-wording-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'moved-out-wording-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'pdf-content-wording-revisions.json'))),
+      ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'large-models-wording-revisions.json'))),
     ],
   )
   const moved = await movedOutAt(repository),

@@ -140,11 +140,5 @@ export const addShape = defineEdit<WorkbookReader, Workbook>()({
         title = automatic ? freeName(target, ends.length === 0 ? 'Shape' : 'Connector') : drawing.name
       to.part(sheet, 'drawings', [...target.parts.drawings, ownShape(target, drawing, title)])
     }),
-  example: {
-    kind: 'roundRect',
-    name: 'Start',
-    text: 'Take order',
-    at: 'Revenue!B2',
-    look: { fill: { theme: 'accent1' }, font: { colour: { theme: 'light1' } } },
-  },
+  example: { kind: 'rect', name: 'Start', text: 'Take order', at: 'Revenue!B2' },
 })

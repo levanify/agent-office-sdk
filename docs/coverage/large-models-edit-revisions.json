@@ -1,0 +1,164 @@
+[
+  {
+    "id": "CMD-SPREADSHEET-CONFIRM-RESULTS",
+    "field": "inputs",
+    "prior": "4e3d98ff3521e8d2e8f40e401f03f3f637a9d1a572a59eab0e3c3508c8cb13db",
+    "current": "f6a24d16304989a6d0c1c31d436ce168167e1bdfb63bda9ec6a1c16c9267a037"
+  },
+  {
+    "id": "CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS",
+    "field": "inputs",
+    "prior": "6b9c6b16352807de02c9ec1ad7995cc48dabf57d06ee6561c186b24d5d1a4e60",
+    "current": "e7bc5c370124f9ce3737002365bf7e10cc827d45b1a8a3c4c1a989e007cd56f9"
+  },
+  {
+    "id": "CMD-SPREADSHEET-SET-SPARKLINE",
+    "field": "inputs",
+    "prior": "71862e827d40a8d1f6e0b0d0fa57c4e3e04efa1be0845c0c757e025cadfdfe53",
+    "current": "1d0568579dd31f7a34574f6fa2d55fda64da77bd8fe112c223eeead47bdf2a1d"
+  },
+  {
+    "id": "CMD-SPREADSHEET-SET-CELLS",
+    "field": "inputs",
+    "prior": "43cb970fb2780f2701718c783f7811b1cf9986eb705f79cb569868cec1b05c99",
+    "current": "df836907f3001e9b2bf55c6436cda2eb0eaacad77454158927de850210eab8d7"
+  },
+  {
+    "id": "CMD-SPREADSHEET-INSERT-COLUMNS",
+    "field": "inputs",
+    "prior": "3455b0b02c62f2a2d46e649e80559292bba39acbb8910552a7533cca484e4776",
+    "current": "add2c67c6eb8076e3b8aa2a8892f3e5be3aba67af776bde6c5033e223a91f1fe"
+  },
+  {
+    "id": "CMD-SPREADSHEET-SET-NAME",
+    "field": "inputs",
+    "prior": "92d1a3a6558f6760e577e8396d6d776f743a33365ace7e7ea4bd2726416640c6",
+    "current": "a9243033b268256b557a16e1d48563163caab9de9786a906354be2f67b1f651f"
+  },
+  {
+    "id": "CMD-SPREADSHEET-INSERT-ROWS",
+    "field": "inputs",
+    "prior": "ae63df178ef5915a5b09e618596483d577427a19702d2ab1a3920947875ad702",
+    "current": "93f2b43aa95281113eca6091dfc8651be4c273c5850e9ecb4d8aa664391a199f"
+  },
+  {
+    "id": "CMD-SPREADSHEET-COPY-SHEET",
+    "field": "inputs",
+    "prior": "8062b9f158cb93fb88cd325390ec5fa73bdc02e812b6dd09b4315a9148e5b6c8",
+    "current": "88d3b0c4ddee5447c40437851713fcea01269b449678442c903187593e39d88b"
+  },
+  {
+    "id": "CMD-SPREADSHEET-SET-SHEET-VIEW",
+    "field": "inputs",
+    "prior": "bc744bc96a50dae13b62ee6c000328e1b608b50926a6a19c1014b5e2154bfede",
+    "current": "09075750c74eaa26b37aaaea8086858485c6c389fa8e9fc6e3146058b432ed49"
+  },
+  {
+    "id": "CMD-SPREADSHEET-SET-PIVOT",
+    "field": "inputs",
+    "prior": "dc6dbae87ee5b1bac7ff87e9302710c6f7f760df5de21ddcff9fc57be9418569",
+    "current": "79c680dc94550b48c5bf059de512ab7fb3da4359acc7f9668ad6c2cac9a064e4"
+  },
+  {
+    "id": "CMD-SPREADSHEET-ADD-CHART",
+    "field": "inputs",
+    "prior": "5a31cd0ab9580d0c871c344eae8bdd3afb1536df0c8d97648daf1b24c9224cec",
+    "current": "521168259bef7fd311066bd11b940d8cd3767b3d884c30e15c89195109b3f1fe"
+  },
+  {
+    "id": "CMD-SPREADSHEET-SET-CHART-DATA",
+    "field": "inputs",
+    "prior": "72890d96d7e03c94cc0d74fe5c1b3dfb9a3166568e3024072f168af1f54d83f1",
+    "current": "f7815b1482a8773606789d0fddf42abb6e960d777e9beb4760e1dcddcf3c2085"
+  },
+  {
+    "id": "CMD-SPREADSHEET-ADD-SERIES",
+    "field": "inputs",
+    "prior": "68dcea3f20e389020b73c749808c717d3aeec9a82cac1fb25e076a4f5e58f7a5",
+    "current": "ee0bf08495bc3f3ee1fa836e4ac398e305b33e67c228f79acf6a8562648191e6"
+  },
+  {
+    "id": "CMD-SPREADSHEET-SET-SERIES",
+    "field": "inputs",
+    "prior": "7e61f6db4132860999f28c9adba49cb790fcc8ac1e83e7921414c76cebe44ace",
+    "current": "d9129171c512c000b63e81535170531699f1797b54442d7f74b3de97ce5675c3"
+  },
+  {
+    "id": "CMD-SPREADSHEET-SET-AXIS",
+    "field": "inputs",
+    "prior": "dd6a7fa4c1d86786d6660cef8f33ac700ec338e5f54fdf92b8d32894de18aa5d",
+    "current": "76e6d1b028fbd19ebd26c73458e89385d1085ccbf7e7b400ac38009498fe1471"
+  },
+  {
+    "id": "CMD-SPREADSHEET-PLACE-ON-SHEET",
+    "field": "inputs",
+    "prior": "ab2dfe8b8656e5e67dae1b83eb5ca19dcb992ffb00276753d1b2f7c165ba3522",
+    "current": "cf21074a50931050e133d812a03a181c8b50cd51c23400d955cd2a6f3605b1a7"
+  },
+  {
+    "id": "CMD-DOCUMENT-ADD-CHART",
+    "field": "inputs",
+    "prior": "5eb41b2c8e463558c9bcab165d30213880885bab401875911accbaab490ac1c5",
+    "current": "32a9c75c423f23db165f03df233500530858b91a871d7b9fd8021a9bf3bc3392"
+  },
+  {
+    "id": "CMD-DOCUMENT-SET-CHART-DATA",
+    "field": "inputs",
+    "prior": "72890d96d7e03c94cc0d74fe5c1b3dfb9a3166568e3024072f168af1f54d83f1",
+    "current": "f7815b1482a8773606789d0fddf42abb6e960d777e9beb4760e1dcddcf3c2085"
+  },
+  {
+    "id": "CMD-DOCUMENT-ADD-SERIES",
+    "field": "inputs",
+    "prior": "68dcea3f20e389020b73c749808c717d3aeec9a82cac1fb25e076a4f5e58f7a5",
+    "current": "ee0bf08495bc3f3ee1fa836e4ac398e305b33e67c228f79acf6a8562648191e6"
+  },
+  {
+    "id": "CMD-DOCUMENT-SET-SERIES",
+    "field": "inputs",
+    "prior": "89df5e3771c799cd1b96244248a08f9c8f7d58d20d6f3f09fd625c7ec9d3698b",
+    "current": "e14d42136bef8bb27294501a0103f841f1b885b97472f5181acd61786482103e"
+  },
+  {
+    "id": "CMD-DOCUMENT-SET-AXIS",
+    "field": "inputs",
+    "prior": "dd6a7fa4c1d86786d6660cef8f33ac700ec338e5f54fdf92b8d32894de18aa5d",
+    "current": "76e6d1b028fbd19ebd26c73458e89385d1085ccbf7e7b400ac38009498fe1471"
+  },
+  {
+    "id": "CMD-DECK-ADD-CHART",
+    "field": "inputs",
+    "prior": "288fbcbbc497523b871f0a7165d9c812bc4103ae4d2c64df34980f7266bbb59c",
+    "current": "7667b91470a6a79a529aa893596c33553683b7c21624121f8b89e16063d631e0"
+  },
+  {
+    "id": "CMD-DECK-SET-CHART-DATA",
+    "field": "inputs",
+    "prior": "72890d96d7e03c94cc0d74fe5c1b3dfb9a3166568e3024072f168af1f54d83f1",
+    "current": "f7815b1482a8773606789d0fddf42abb6e960d777e9beb4760e1dcddcf3c2085"
+  },
+  {
+    "id": "CMD-DECK-ADD-SERIES",
+    "field": "inputs",
+    "prior": "68dcea3f20e389020b73c749808c717d3aeec9a82cac1fb25e076a4f5e58f7a5",
+    "current": "ee0bf08495bc3f3ee1fa836e4ac398e305b33e67c228f79acf6a8562648191e6"
+  },
+  {
+    "id": "CMD-DECK-SET-SERIES",
+    "field": "inputs",
+    "prior": "89df5e3771c799cd1b96244248a08f9c8f7d58d20d6f3f09fd625c7ec9d3698b",
+    "current": "e14d42136bef8bb27294501a0103f841f1b885b97472f5181acd61786482103e"
+  },
+  {
+    "id": "CMD-DECK-SET-AXIS",
+    "field": "inputs",
+    "prior": "dd6a7fa4c1d86786d6660cef8f33ac700ec338e5f54fdf92b8d32894de18aa5d",
+    "current": "76e6d1b028fbd19ebd26c73458e89385d1085ccbf7e7b400ac38009498fe1471"
+  },
+  {
+    "id": "CMD-SPREADSHEET-ADD-SHAPE",
+    "field": "inputs",
+    "prior": "b5b2dfce8aae468a3be54f11e5be1bd4b0227125bc6500ef71ecca34f7da9aa0",
+    "current": "7598a24f0cbc0fa96844ec98c19986948157f89123212284ef2489369def49dc"
+  }
+]
