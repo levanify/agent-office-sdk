@@ -468,6 +468,42 @@
     {
       "file": "packages/checks/src/factory/exempt-proof.test.ts",
       "title": "M04 never takes more than the 27 claims and 200 files that the owner allowed [cap:WORK-G1]"
+    },
+    {
+      "file": "packages/checks/src/access/hostile-texts.test.ts",
+      "title": "V11 answers a form for /arrive full of odd characters without an error of ours"
+    },
+    {
+      "file": "packages/checks/src/access/hostile-texts.test.ts",
+      "title": "V11 answers a form for /arrive/allow full of odd characters without an error of ours"
+    },
+    {
+      "file": "packages/checks/src/access/hostile-texts.test.ts",
+      "title": "V11 answers a form for /arrive/new full of odd characters without an error of ours"
+    },
+    {
+      "file": "packages/checks/src/access/hostile-texts.test.ts",
+      "title": "V11 answers a form for /arrive/organisation full of odd characters without an error of ours"
+    },
+    {
+      "file": "packages/checks/src/access/hostile-texts.test.ts",
+      "title": "V11 answers a form for /oauth/revoke full of odd characters without an error of ours"
+    },
+    {
+      "file": "packages/checks/src/access/hostile-texts.test.ts",
+      "title": "V11 answers a form for /oauth/token full of odd characters without an error of ours"
+    },
+    {
+      "file": "packages/checks/src/access/hostile-texts.test.ts",
+      "title": "V11 answers the address /oauth/authorize?client_id=%00&redirect_uri=%00 without an error of ours"
+    },
+    {
+      "file": "packages/checks/src/access/hostile-texts.test.ts",
+      "title": "V11 answers the address /sign-in?next=%00 without an error of ours"
+    },
+    {
+      "file": "packages/checks/src/access/hostile-texts.test.ts",
+      "title": "V11 answers the address /v1/people/%00 without an error of ours"
     }
   ],
   "failures": [
