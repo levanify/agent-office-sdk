@@ -46,6 +46,7 @@
 - Large workbooks take much less memory. The largest models that we tried need up to six times less on the server. By default, workbooks of up to about 3 million numbers or 700,000 formulas can be changed. Before, it was 1.5 million numbers or 240,000 formulas.
 - One formula can no longer fill the memory of the server or keep it busy for minutes, such as `SEQUENCE` with millions of cells or `INDIRECT` over a very long list. It is left out, and the reply says so.
 - Uploading a large workbook takes less than half as long. Long lookups, `IF` over a list and steps that many formulas repeat calculate faster, so that more large models finish.
+- Changes in models with circular formulas are much faster, and more of these models settle on an answer. In a model with a circle of 29,000 cells, the slowest change went from 157 to 5 seconds. A usual circular model needs about a third of the time.
 - Downloading a new copy of a workbook with many formulas is faster and needs less memory.
 
 ## 0.1.0-beta.4 (25 December 2026)

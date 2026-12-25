@@ -79,18 +79,24 @@ export function iterate(
     m.iteration = report
   }
 }
-export function finished(node: CellNode, pop: () => CellNode | undefined): readonly CellNode[] | undefined {
-  if (node.low !== node.order) {
-    node.step = steps.joined
-    return undefined
+export class Closed {
+  readonly #nodes: CellNode[] = []
+  clear(): void {
+    this.#nodes.length = 0
   }
-  const members: CellNode[] = []
-  for (let next = pop(); next !== undefined; next = pop()) {
-    next.step = steps.done
-    members.push(next)
-    if (next === node) break
+  circleOf(node: CellNode): readonly CellNode[] | undefined {
+    const nodes = this.#nodes
+    nodes.push(node)
+    if (node.low !== node.order) {
+      node.step = steps.joined
+      return undefined
+    }
+    let first = nodes.length - 1
+    while (first > 0 && (nodes[first - 1]?.order ?? 0) > node.order) first--
+    const members = nodes.splice(first)
+    for (const member of members) member.step = steps.done
+    return members.length > 1 || node.looped ? members : undefined
   }
-  return members.length > 1 || node.looped ? members : undefined
 }
 export function leaveLoop(
   members: readonly CellNode[],

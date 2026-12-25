@@ -29,6 +29,20 @@ describe('circular formulas', () => {
     expect(Number(valued.value('C1'))).toBeGreaterThan(0)
     expect(Number(valued.value('B1'))).toBeGreaterThan(0.5)
   })
+  it('N10 carries a change through a long chain in a circle in a few rounds', () => {
+    const chain = Object.fromEntries(
+        Array.from({ length: 200 }, (_, i) => [`B${i + 2}`, `=B${i + 1}*0.99+$A$1+$C$1*0`]),
+      ),
+      made = worked(
+        { A1: 10, B1: 0, ...chain, C1: '=B201*0.0001' },
+        { calculation: { loops: true, loopCount: Amount.parse(5) } },
+      ),
+      end = (input: number): number => input * ((1 - 0.99 ** 200) / 0.01)
+    expect(made.value('B201')).toBeCloseTo(end(10), 6)
+    made.type({ A1: 20 })
+    expect(made.value('B201')).toBeCloseTo(end(20), 6)
+    expect(made.calculator.loops()).toHaveLength(201)
+  })
   it('N10 keeps the answer it is near when a loop has two', () => {
     const squares = (saved: number) =>
       new WorkedWorkbook({ sheets: { S: { B1: 0, A1: { formula: '=IF(A1>5,10,1)+B1*0', saved } } }, ...loops })

@@ -1,4 +1,4 @@
-import { iterate, finished, leaveLoop } from './iteration.ts'
+import { Closed, iterate, leaveLoop } from './iteration.ts'
 import { SavedAnswers, old, put, type Before } from './saved-answers.ts'
 import type { Scalar } from '../model/cell.ts'
 import type { Calculation } from '../model/workbook.ts'
@@ -51,7 +51,7 @@ export class Evaluation {
   #desk: Desktop | undefined
   #settings: Calculation
   #path: CellNode[] = []
-  #stack: CellNode[] = []
+  readonly #closed = new Closed()
   #was = new Map<CellNode, Before>()
   #current: CellNode | undefined
   #counter = 0
@@ -153,7 +153,7 @@ export class Evaluation {
     this.#loops.clear()
     this.#given = new Map()
     this.#path = []
-    this.#stack = []
+    this.#closed.clear()
   }
   get before(): ReadonlyMap<CellNode, Before> {
     return this.#was
@@ -186,7 +186,6 @@ export class Evaluation {
     node.order = node.low = ++this.#counter
     node.looped = false
     this.#path.push(node)
-    this.#stack.push(node)
     if (this.#was.has(node)) return
     this.#was.set(node, { state: node.state, value: node.value, relies: node.relies, iteration: node.iteration })
     const start = this.#starts.get(node)
@@ -340,9 +339,8 @@ export class Evaluation {
       was !== undefined && node.step === steps.done && (was.state !== node.state || !sameScalar(was.value, node.value))
     )
   }
-  readonly #pop = () => this.#stack.pop()
   #finish(node: CellNode): void {
-    const members = finished(node, this.#pop)
+    const members = this.#closed.circleOf(node)
     if (members !== undefined) this.#goRound(members)
   }
   #goRound(members: readonly CellNode[]): void {

@@ -1,5 +1,6 @@
 import type { Range } from '../values/value.ts'
 import type { CellNode } from './cell-node.ts'
+import { LineRanges, type Ends } from './line-ranges.ts'
 
 const tallBits = 6,
   wideBits = 4,
@@ -31,22 +32,65 @@ export class WatchedRange {
   }
 }
 const tileOf = (row: number, column: number): number => (row >> tallBits) * 1_024 + (column >> wideBits)
+const holds = ({ range }: WatchedRange, row: number, column: number): boolean =>
+  row >= range.fromRow && row <= range.toRow && column >= range.fromColumn && column <= range.toColumn
+class Near {
+  readonly #all: WatchedRange[] = []
+  #left: WatchedRange[] = []
+  #round = 0
+  add(watched: WatchedRange): void {
+    this.#all.push(watched)
+    this.#round = 0
+  }
+  over(row: number, column: number, round: number, take: (watched: WatchedRange) => void): void {
+    if (this.#round !== round) {
+      this.#left = [...this.#all]
+      this.#round = round
+    }
+    const left = this.#left
+    let kept = 0
+    for (const watched of left) {
+      const isHere = holds(watched, row, column)
+      if (isHere && watched.firstTime(round)) take(watched)
+      if (!isHere) left[kept++] = watched
+    }
+    left.length = kept
+  }
+}
 class Bands {
-  readonly #lists = new Map<number, WatchedRange[]>()
-  readonly at = (place: number): readonly WatchedRange[] => this.#lists.get(place) ?? []
+  readonly #lists = new Map<number, Near>()
+  readonly at = (place: number): Near | undefined => this.#lists.get(place)
   keep(place: number, watched: WatchedRange): void {
-    const list = this.#lists.get(place)
-    if (list === undefined) this.#lists.set(place, [watched])
-    else list.push(watched)
+    const near = this.#lists.get(place) ?? new Near()
+    near.add(watched)
+    this.#lists.set(place, near)
+  }
+}
+
+const alongRow: Readonly<Ends> = { from: (w) => w.range.fromColumn, to: (w) => w.range.toColumn }
+const alongColumn: Readonly<Ends> = { from: (w) => w.range.fromRow, to: (w) => w.range.toRow }
+class Lines {
+  readonly #ends: Ends
+  readonly #lines = new Map<number, LineRanges>()
+  readonly at = (line: number): LineRanges | undefined => this.#lines.get(line)
+  constructor(ends: Ends) {
+    this.#ends = ends
+  }
+  keep(line: number, watched: WatchedRange): void {
+    const known = this.#lines.get(line) ?? new LineRanges(this.#ends)
+    known.add(watched)
+    this.#lines.set(line, known)
   }
 }
 
 export class WatchedRanges {
   readonly #known = new Map<number, Map<number, WatchedRange>>()
+  readonly #oneRow = new Lines(alongRow)
+  readonly #oneColumn = new Lines(alongColumn)
   readonly #tiles = new Bands()
   readonly #rows = new Bands()
   readonly #columns = new Bands()
-  readonly #large: WatchedRange[] = []
+  readonly #large = new Near()
   watch(range: Range): WatchedRange {
     const from = range.fromRow * columnsInSheet + range.fromColumn,
       to = range.toRow * columnsInSheet + range.toColumn
@@ -64,6 +108,14 @@ export class WatchedRanges {
   }
   #place(watched: WatchedRange): void {
     const { fromRow, fromColumn, toRow, toColumn } = watched.range
+    if (fromRow === toRow) {
+      this.#oneRow.keep(fromRow, watched)
+      return
+    }
+    if (fromColumn === toColumn) {
+      this.#oneColumn.keep(fromColumn, watched)
+      return
+    }
     const tall = (toRow >> tallBits) - (fromRow >> tallBits) + 1,
       wide = (toColumn >> wideBits) - (fromColumn >> wideBits) + 1
     if (tall * wide <= mostTiles) {
@@ -74,25 +126,14 @@ export class WatchedRanges {
       for (let r = 0; r < tall; r++) this.#rows.keep((fromRow >> tallBits) + r, watched)
     } else if (wide <= mostBands) {
       for (let c = 0; c < wide; c++) this.#columns.keep((fromColumn >> wideBits) + c, watched)
-    } else this.#large.push(watched)
+    } else this.#large.add(watched)
   }
   over(row: number, column: number, round: number, take: (watched: WatchedRange) => void): void {
-    const visit = (list: readonly WatchedRange[]): void => {
-      for (const w of list) {
-        const { range } = w
-        if (
-          row >= range.fromRow &&
-          row <= range.toRow &&
-          column >= range.fromColumn &&
-          column <= range.toColumn &&
-          w.firstTime(round)
-        )
-          take(w)
-      }
-    }
-    visit(this.#tiles.at(tileOf(row, column)))
-    visit(this.#rows.at(row >> tallBits))
-    visit(this.#columns.at(column >> wideBits))
-    if (this.#large.length > 0) visit(this.#large)
+    this.#oneRow.at(row)?.over(column, round, take)
+    this.#oneColumn.at(column)?.over(row, round, take)
+    this.#tiles.at(tileOf(row, column))?.over(row, column, round, take)
+    this.#rows.at(row >> tallBits)?.over(row, column, round, take)
+    this.#columns.at(column >> wideBits)?.over(row, column, round, take)
+    this.#large.over(row, column, round, take)
   }
 }
