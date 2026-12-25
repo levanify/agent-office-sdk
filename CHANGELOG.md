@@ -31,6 +31,7 @@
 - Naming several rows or columns to insert before, such as `3:5`, inserts that many. Before, it inserted one.
 - Sheets with more than two million cells that formulas fill open with the right numbers. Before, some of those formulas showed `#SPILL!`.
 - Models with named functions that build on each other open and calculate up to five times faster, and need less than half of the memory.
+- A file built with a few very large edits is tidied up sooner, so the server no longer refuses further changes because it counted all of them as open.
 - Workbooks with a data table over a very large model calculate up to twelve times faster.
 - A shape placed further right or down than the size of its cell stays where it was asked to be.
 - Adding color rules to a sheet that already has thousands of them is more than ten times faster.

@@ -60,6 +60,8 @@ export interface Plan {
   readonly make: Making | GoesBack
 }
 export const snapshotEvery = 200
+export const snapshotEveryWeight = 100e6
+const copiesDue = (weight: number): number => Math.floor(weight / snapshotEveryWeight)
 
 const zoned = (at: Date, zone: string): string => {
   const parts = new Map(
@@ -270,6 +272,7 @@ export async function save(work: Work, opened: Opened, plan: Plan): Promise<Chan
   if (draft === undefined && !isWhole && isOld(opened, today))
     await settleDay(work, opened, () => Promise.resolve(plan.author), now)
   const cited = held.file.cites(),
+    due = copiesDue(held.weightSinceCopy),
     { make } = plan,
     recorded =
       typeof make === 'function'
@@ -297,7 +300,7 @@ export async function save(work: Work, opened: Opened, plan: Plan): Promise<Chan
   if (draft === undefined) {
     await keepLinks(work, opened)
     await keepSearch(work, opened)
-    if (held.revision % snapshotEvery === 0)
+    if (held.revision % snapshotEvery === 0 || copiesDue(held.weightSinceCopy) > due)
       await work.tx.tell(job.care, { id: freshId('j'), what: 'save a snapshot', about: row.id, seconds: 0 })
   }
   return change

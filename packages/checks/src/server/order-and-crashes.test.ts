@@ -77,6 +77,15 @@ describe('order, crashes and several servers', () => {
     expect(await acme.boss.on(fresh).lines(id, { revision: 100 })).toEqual(['98'])
     await fresh.close()
   }, 60_000)
+  it('E07 makes a snapshot early when a few changes are very large', async () => {
+    const id = await acme.boss.note('Heavy', [], acme.shared), long = 'x'.repeat(8_000), edits = numbers(100).map(() => ({ edit: 'insertLine', after: 'start', line: { text: long } }))
+    for (const _ of numbers(12)) await acme.boss.edit(id, edits)
+    await office.care.run()
+    const copies = (await place.database.ask('select revision::int as r from snapshot where artifact_id = $1 order by 1', [id])).map((r) => Number(r['r']))
+    expect(copies[0]).toBe(0)
+    expect(copies.length).toBeGreaterThan(1)
+    expect(copies.at(-1)).toBeLessThanOrEqual(12)
+  }, 60_000)
   it('E12 calculates again on a new day, also when somebody only looks', async () => {
     const id = await acme.boss.note('Days', [1], acme.shared), tomorrow = openOffice(place, { ...quiet, server: 'tomorrow', now: () => new Date(Date.now() + 86_400_000) }), agent = await agentOf(acme.boss)
     await place.database.ask('update artifact set server_until = null where id = $1', [id])
