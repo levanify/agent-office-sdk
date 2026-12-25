@@ -178,11 +178,11 @@ describe('the memory of the files that are open', () => {
   })
   it.each([
     ['2000000000', 8e9, 0.7e9, 1.8e9, 0.71e9 / 1.95],
-    ['4000000000', 8e9, 1.4e9, 3.6e9, 634.88e6],
+    ['4000000000', 8e9, 1.4e9, 3.6e9, 696.32e6],
     ['max', 2e9, 0.46e9, 1.2e9, 0.398e9 / 1.95],
-    ['max', 8e9, 1.84e9, 4.8e9, 634.88e6],
-    [undefined, 8e9, 1.84e9, 4.8e9, 634.88e6],
-    ['9223372036854771712', 8e9, 1.84e9, 4.8e9, 634.88e6],
+    ['max', 8e9, 1.84e9, 4.8e9, 696.32e6],
+    [undefined, 8e9, 1.84e9, 4.8e9, 696.32e6],
+    ['9223372036854771712', 8e9, 1.84e9, 4.8e9, 696.32e6],
   ])('T06 takes its budget from the limit of the container, %s', (limit, computer, budget, ceiling, largest) => {
     const share = shareFor(limit, computer)
     expect(share.budget).toBeCloseTo(budget)

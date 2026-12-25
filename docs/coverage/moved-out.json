@@ -599,7 +599,7 @@
     {
       "path": "packages/checks/factory/expanded/catalog-digests.data.ts",
       "before": "bb816e45303f90796874dadfdfd1f90a71cef0b5ee81472b41d5c95c314dbb62",
-      "now": "0e3e2ba316f600c2fda61c880d0c4b6816da43357a01425f10abb3ff3f6e1fcf"
+      "now": "91791b22a95c4861df8174e582ce50ba8227e7eddad95a6ac188bc59f3ca5939"
     },
     {
       "path": "packages/checks/factory/expanded/catalog.ts",
@@ -2504,7 +2504,7 @@
     {
       "path": "packages/server/src/artifacts/open-files.test.ts",
       "before": "0bbc8d650fbd60c0708e83483e36a2937edeec813f7e8d4587beec24d7efb41e",
-      "now": "62e29cae28dac153a873f81cbc717623891017c6ae54179162667779e08c0ab6"
+      "now": "ad7bcff7ec9f98b47f83529ec0c64b6600f67011442a46ddbadaca6df7732b59"
     },
     {
       "path": "packages/sheet/src/calculator/cells-let-go.test.ts",
