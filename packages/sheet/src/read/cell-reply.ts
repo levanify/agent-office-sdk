@@ -166,6 +166,10 @@ export function inspectCell(book: WorkbookReader, spot: Spot, cell: Cell | undef
           empty: line.empty ?? 'gap',
           markers: line.markers,
           axis: line.axis,
+          ...(line.least === undefined ? {} : { least: line.least }),
+          ...(line.most === undefined ? {} : { most: line.most }),
+          ...(line.width === undefined ? {} : { width: line.width }),
+          ...(line.backwards === undefined ? {} : { backwards: true }),
           source: writeFormula(loadFormula(line.source), { book, ...spot }),
         },
       }

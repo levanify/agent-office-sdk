@@ -166,6 +166,23 @@ describe('drawing charts', () => {
     expect(shown.length).toBeGreaterThan(2)
     for (const [i, t] of shown.entries()) if (i > 0) expect(t.x - (shown[i - 1]?.x ?? 0)).toBeGreaterThan(35)
   })
+  it('H14 colours the line of an axis and spaces labels by date or evenly', () => {
+    const days = [47_212, 47_193, 47_213, 47_194, 47_200],
+      data = { labels: days, labelFormat: 'yyyy-mm-dd', series: [{ name: 'One', values: [18, 12, 25, 16, 22] }] },
+      firstBars = (more: object) =>
+        look('column', data, change(setAxis, { axis: 'labels', ...more })).bars.map((bar) => bar.left)
+    const even = firstBars({ byDate: false }),
+      dated = firstBars({ byDate: true })
+    expect((even[1] ?? 0) - (even[0] ?? 0)).toBeCloseTo((even[2] ?? 0) - (even[1] ?? 0), 0)
+    expect(Math.min(...dated)).toBe(dated[1])
+    expect((dated[3] ?? 0) - (dated[1] ?? 0)).toBeLessThan((dated[4] ?? 0) - (dated[3] ?? 0))
+    const { lines } = look(
+      'column',
+      data,
+      change(setAxis, { axis: 'values', shown: true, line: '#574936', lineWidth: 2, marks: 'out' }),
+    )
+    expect(lines.length).toBeGreaterThan(0)
+  })
   it('H14 puts a second axis on the right with its own numbers', () => {
     const { texts } = look('combo', {
       labels: ['A', 'B', 'C'],

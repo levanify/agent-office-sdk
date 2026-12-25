@@ -42,6 +42,10 @@ export const cell = giving({
     empty: word(['gap', 'zero', 'span']),
     markers: z.boolean(),
     axis: z.boolean(),
+    least: z.number().optional(),
+    most: z.number().optional(),
+    width: z.number().optional(),
+    backwards: z.boolean().optional(),
   }).optional(),
   checkbox: giving({
     checked: z.union([z.string(), z.number(), z.boolean()]),

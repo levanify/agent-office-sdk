@@ -28,7 +28,7 @@ const accents = ['accent1', 'accent2', 'accent3', 'accent4', 'accent5', 'accent6
 export const clusterSpacing = { gap: 80, overlap: -5 } as const
 export const quiet: Readonly<ThemeColour> = { theme: 'dark1', lighter: 0.35 }
 export const faint: Readonly<ThemeColour> = { theme: 'dark1', lighter: 0.85 }
-const axisGrey: Readonly<ThemeColour> = { theme: 'dark1', lighter: 0.65 }
+export const axisGrey: Readonly<ThemeColour> = { theme: 'dark1', lighter: 0.65 }
 
 export function seriesColour(number: number): ThemeColour {
   const theme = accents[number % accents.length] ?? 'accent1',
@@ -198,7 +198,7 @@ const daysIn = (values: readonly Value[]): readonly number[] => {
   const days = values.filter((v) => typeof v === 'number')
   return days.slice(1).map((v, i) => v - (days[i] ?? 0))
 }
-const dateStep = (values: readonly Value[]): string => {
+export const dateStep = (values: readonly Value[]): string => {
   const least = daysIn(values).reduce((gap, days) => Math.min(gap, days), Infinity)
   return least >= 360 ? 'years' : least >= 28 ? 'months' : 'days'
 }

@@ -13,9 +13,14 @@
 - Exponential, logarithmic, power, polynomial and moving average trend lines in charts, with a name, color, width and dash of their own. Before, only straight trend lines could be made or were drawn.
 - Chart series and single points can fade from one color to another, or stay unpainted.
 - Pivot tables that show shares, or that filter a row or column field, can be downloaded as real pivot tables of Excel. Before, only a copy with plain values was possible.
+- Trends inside cells can have their own lowest and highest value, a line width, a direction from right to left, and colored first, last, highest and lowest points. Before, such trends in an Excel file were drawn without them.
+- Text in a shape can run down or up, stay on one line, and have its own margins.
+- Color and widen the line of a chart axis, and choose whether labels are spaced by their dates or evenly.
 
 ### Fixed
 
+- A pivot table shows the usual look of Excel for its headings and its total. Before, it looked like plain cells until Excel opened the file.
+- New data for a treemap or sunburst on a sheet is no longer refused after a row was inserted into its cells.
 - An edit that leaves a circular formula without a result, or one that does not settle, says so in its reply. Before, it only said that it was done.
 - A scatter chart shows its lines when you set their width or dash.
 - Icons without a number follow the alignment of their cell. A colour scale can take its limits from an `IF` formula.

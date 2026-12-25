@@ -184,7 +184,8 @@ function withMarks(tree: Element, moving: (series: string) => Moving): Element {
     : tree
 }
 
-const groupSpan = 4_294_967_296
+const groupSpan = 4_294_967_296,
+  folded = (key: number): number => key % groupSpan
 function blocksIn(tree: Element, rows: RowsOfSeries): BlockNumbers | undefined {
   const series = groupsIn(tree).flatMap(seriesOfGroup)[0],
     id = attribute(child(series, 'cx:dataId'), 'val'),
@@ -198,15 +199,15 @@ function toKeys({ ofRow, groups }: BlockNumbers, keys: readonly number[]): Move 
       (g) =>
         [
           g.number,
-          g.path.length * groupSpan + g.keys.reduce((least, key) => Math.min(least, key), groupSpan - 1),
+          g.path.length * groupSpan + g.keys.reduce((least, key) => Math.min(least, folded(key)), groupSpan - 1),
         ] as const,
     ),
   ])
   return (number) => known.get(number) ?? -1 - number
 }
 function groupPlaces(blocks: BlockNumbers | undefined): Move {
-  const at = groupsByRow(blocks?.groups ?? [])
-  return (key) => at(Math.floor(key / groupSpan), key % groupSpan)?.number
+  const at = groupsByRow((blocks?.groups ?? []).map((g) => ({ ...g, keys: g.keys.map(folded) })))
+  return (key) => at(Math.floor(key / groupSpan), folded(key))?.number
 }
 
 export function byRow(tree: Element, rows: RowsOfSeries, sorts = false): Element {
@@ -232,12 +233,14 @@ export function byPlace(tree: Element, before: RowsOfSeries, touched: boolean): 
     return {
       sorts,
       move: (key) =>
-        key < 0 ? (-1 - key < count ? undefined : -1 - key) : key < groupSpan ? place.get(key) : ofGroup(key),
+        key < 0 ? (-1 - key < count ? undefined : -1 - key) : place.has(key) ? place.get(key) : ofGroup(key),
       count: (said) => (said === everyRow ? keys.length : said),
     }
   })
 }
 export const marksGone = (tree: Element, series: string, piece: Element): boolean => {
-  const rows = new Set(rowsIn(tree).get(series) ?? [])
-  return [...everyElement(piece)].some((e) => marks.has(e.name) && indexOf(e) >= 0 && !rows.has(indexOf(e) % groupSpan))
+  const rows = new Set((rowsIn(tree).get(series) ?? []).flatMap((key) => [key, folded(key)]))
+  return [...everyElement(piece)].some(
+    (e) => marks.has(e.name) && indexOf(e) >= 0 && !rows.has(indexOf(e)) && !rows.has(folded(indexOf(e))),
+  )
 }

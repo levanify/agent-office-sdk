@@ -21,3 +21,5 @@ export const valuesOf = ({
 ]
 export const nameOfValue = (value: PivotValue, title: (column: ColumnKey) => string | undefined): string =>
   value.name ?? `${value.aggregate} of ${title(value.column) ?? ''}`
+export const headingRowsOf = (pivot: Pivot): number =>
+  pivot.columns === undefined ? 1 : valuesOf(pivot).length === 1 ? 2 : 3

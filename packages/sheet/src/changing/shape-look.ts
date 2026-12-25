@@ -27,6 +27,7 @@ const themed: ReadonlyMap<(typeof themeNames)[number], string> = new Map([
 ])
 const share = z.number().min(0).max(1),
   arrow = z.enum(['none', 'triangle', 'stealth', 'diamond', 'oval', 'arrow'])
+const inside = z.number().min(0).max(1_000)
 export const ShapeLook = z
   .strictObject({
     fill: z
@@ -60,6 +61,14 @@ export const ShapeLook = z
       .partial(),
     across: z.enum(['left', 'centre', 'right', 'justify']),
     down: z.enum(['top', 'middle', 'bottom']),
+    words: z
+      .enum(['level', 'down', 'up'])
+      .describe('Direction of the text: level, or turned a quarter so that it reads down or up'),
+    wrap: z.boolean().describe('Whether text goes to a new line at the edge of the shape'),
+    margins: z
+      .strictObject({ left: inside, top: inside, right: inside, bottom: inside })
+      .partial()
+      .describe('Space between the text and the edges, in points'),
     turn: z.number().min(-360).max(360).describe('Degrees, clockwise'),
     mirror: z.enum(['none', 'across', 'down', 'both']),
     adjust: z
@@ -158,6 +167,16 @@ function adjusted({ adjust }: ShapeLook, was: Element | undefined): Element | un
 }
 const across = { left: 'l', centre: 'ctr', right: 'r', justify: 'just' } as const,
   down = { top: 't', middle: 'ctr', bottom: 'b' } as const
+const words = { level: 'horz', down: 'vert', up: 'vert270' } as const
+const boxOf = (look: ShapeLook) => ({
+  ...(look.words === undefined ? {} : { vert: words[look.words] }),
+  ...(look.wrap === undefined ? {} : { wrap: look.wrap ? 'square' : 'none' }),
+  ...(look.margins?.left === undefined ? {} : { lIns: Math.round(look.margins.left * 12_700) }),
+  ...(look.margins?.top === undefined ? {} : { tIns: Math.round(look.margins.top * 12_700) }),
+  ...(look.margins?.right === undefined ? {} : { rIns: Math.round(look.margins.right * 12_700) }),
+  ...(look.margins?.bottom === undefined ? {} : { bIns: Math.round(look.margins.bottom * 12_700) }),
+  ...(look.down === undefined ? {} : { anchor: down[look.down] }),
+})
 function lettered(body: Element, look: ShapeLook): Element {
   const { font } = look,
     run = (e: Element): Element =>
@@ -187,7 +206,7 @@ function lettered(body: Element, look: ShapeLook): Element {
   return mapElements(body, (e) => {
     if (e.name === 'a:rPr' || e.name === 'a:endParaRPr') return run(e)
     if (e.name === 'a:pPr' && look.across !== undefined) return withAttributes(e, { algn: across[look.across] })
-    if (e.name === 'a:bodyPr' && look.down !== undefined) return withAttributes(e, { anchor: down[look.down] })
+    if (e.name === 'a:bodyPr') return withAttributes(e, boxOf(look))
     return e
   })
 }

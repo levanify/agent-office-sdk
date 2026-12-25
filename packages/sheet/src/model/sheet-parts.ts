@@ -243,6 +243,14 @@ export const Sparkline = record({
   axis: z.boolean(),
   least: Amount.optional(),
   most: Amount.optional(),
+  width: Amount.optional(),
+  backwards: z.literal(true).optional(),
+  points: record({
+    first: Colour.optional(),
+    last: Colour.optional(),
+    highest: Colour.optional(),
+    lowest: Colour.optional(),
+  }).optional(),
 })
 export type Sparkline = z.infer<typeof Sparkline>
 export const LineSize = record({

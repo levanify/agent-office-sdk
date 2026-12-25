@@ -88,6 +88,19 @@ describe('the look of a shape', () => {
     expect(runs.map((e) => attribute(e, 'sz'))).toEqual(['1400', '1400'])
     expect(faultsOf(file)).toEqual([])
   })
+  it('S28 turns text inside a shape, sets its margins and leaves it on one line', () => {
+    const box = { edit: 'addShape', kind: 'rect', at: 'Revenue!H2', name: 'Label', text: 'Leaf atlas' },
+      settings = (look: Readonly<Record<string, unknown>>) =>
+        item(treeOf(make([{ ...box, look }]), 'Label'), 'a:bodyPr')
+    const own = settings({ words: 'down', wrap: false, margins: { left: 24, top: 6 } })
+    expect(attribute(own, 'vert')).toBe('vert')
+    expect(attribute(own, 'wrap')).toBe('none')
+    expect(attribute(own, 'lIns')).toBe('304800')
+    expect(attribute(own, 'tIns')).toBe('76200')
+    expect(attribute(own, 'anchor')).toBe('ctr')
+    expect(attribute(settings({ words: 'up' }), 'vert')).toBe('vert270')
+    expect(faultsOf(make([{ ...box, look: { words: 'down', wrap: false, margins: { left: 24 } } }]))).toEqual([])
+  })
   it('S28 says so when a kind is not known', () => {
     expect(refusal({ edit: 'addShape', kind: 'blob', at: 'Revenue!H2' })).toContain('There is no shape of that kind')
   })

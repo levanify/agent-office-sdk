@@ -1,4 +1,4 @@
-import { defineEdit, isRefusal, listOf, record, refuse } from '@office/core'
+import { Amount, defineEdit, isRefusal, listOf, record, refuse } from '@office/core'
 import { z } from 'zod'
 import { storeFormula } from '../../calculator/formula-text.ts'
 import { hereOf, within } from '../../changing/edit-parts.ts'
@@ -18,6 +18,9 @@ import { Sparkline } from '../../model/sheet-parts.ts'
 import type { WorkbookReader } from '../../model/workbook.ts'
 import { undoable } from '../undo/put-back.ts'
 
+const hex = z.string().regex(/^#[a-fA-F0-9]{6}$/),
+  limit = z.number().optional(),
+  inked = (colour: string) => ({ rgb: colour.toUpperCase() })
 export const setSparkline = defineEdit<WorkbookReader, Workbook>()({
   name: 'setSparkline',
   version: 1,
@@ -31,10 +34,16 @@ export const setSparkline = defineEdit<WorkbookReader, Workbook>()({
     shared: z.boolean().optional(),
     markers: z.boolean().optional(),
     axis: z.boolean().optional(),
-    colour: z
-      .string()
-      .regex(/^#[a-fA-F0-9]{6}$/)
-      .optional(),
+    colour: hex.optional(),
+    least: limit.describe('Lowest value of the scale, instead of the lowest of the data'),
+    most: limit,
+    width: z.number().min(0.25).max(6).optional().describe('Width of a line in points'),
+    backwards: z.boolean().optional().describe('Draw from right to left'),
+    marks: z
+      .strictObject({ first: hex, last: hex, highest: hex, lowest: hex, negative: hex })
+      .partial()
+      .optional()
+      .describe('Colours for single points'),
   }),
   stored: record({
     sheet: SheetId,
@@ -45,7 +54,21 @@ export const setSparkline = defineEdit<WorkbookReader, Workbook>()({
   refuses: ['deleted', 'not_allowed'],
   resolve: (
     book,
-    { target, source, kind = 'line', empty = 'gap', shared, colour, markers = false, axis = false },
+    {
+      target,
+      source,
+      kind = 'line',
+      empty = 'gap',
+      shared,
+      colour,
+      markers = false,
+      axis = false,
+      least,
+      most,
+      width: lineWidth,
+      backwards,
+      marks,
+    },
     { ids },
   ) => {
     const to = locate(book, target)
@@ -68,6 +91,28 @@ export const setSparkline = defineEdit<WorkbookReader, Workbook>()({
       return refuse('invalid', 'Use at most 500 trends, 5,000 values per trend and 100,000 cells in total')
     if (kind !== 'line' && (markers || empty === 'span'))
       return refuse('invalid', 'Only line trends have markers or join points across gaps')
+    if (shared === true && (least !== undefined || most !== undefined))
+      return refuse('invalid', 'Give either a shared scale or your own limits')
+    if (kind === 'winLoss' && (least !== undefined || most !== undefined))
+      return refuse('invalid', 'Win and loss bars have no scale')
+    if (least !== undefined && most !== undefined && least >= most)
+      return refuse('invalid', 'The lowest value of the scale must be below the highest')
+    if (kind !== 'line' && lineWidth !== undefined) return refuse('invalid', 'Only line trends have a width')
+    const { negative, ...points } = marks ?? {},
+      extra = {
+        ...(least === undefined ? {} : { least: Amount.parse(least) }),
+        ...(most === undefined ? {} : { most: Amount.parse(most) }),
+        ...(lineWidth === undefined ? {} : { width: Amount.parse(lineWidth) }),
+        ...(backwards === true ? { backwards } : {}),
+        ...(negative === undefined ? {} : { negative: inked(negative) }),
+        ...(Object.keys(points).length === 0
+          ? {}
+          : {
+              points: Object.fromEntries(
+                Object.entries(points).flatMap(([name, value]) => (value === undefined ? [] : [[name, inked(value)]])),
+              ),
+            }),
+      }
     const style = kind === 'winLoss' ? 'stacked' : kind
     const members =
       shared === true
@@ -78,6 +123,7 @@ export const setSparkline = defineEdit<WorkbookReader, Workbook>()({
         : []
     const [first] = members
     const same =
+      Object.keys(extra).length === 0 &&
       first?.group !== undefined &&
       members.length === rows * columns &&
       new Set(members.map((line) => line.at.fromRow + '/' + line.at.fromColumn)).size === members.length &&
@@ -99,7 +145,8 @@ export const setSparkline = defineEdit<WorkbookReader, Workbook>()({
           axis,
           ...(empty === 'gap' ? {} : { empty }),
           ...(shared === true ? { group: 'group-' + seedFrom(ids) } : {}),
-          ...(colour === undefined ? {} : { colour: { rgb: colour.toUpperCase() } }),
+          ...(colour === undefined ? {} : { colour: inked(colour) }),
+          ...extra,
         }
     const lines: Sparkline[] = []
     for (let i = 0; i < rows * columns; i++) {
