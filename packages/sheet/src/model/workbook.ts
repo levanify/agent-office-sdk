@@ -1,5 +1,6 @@
 import type { Box } from './address.ts'
 import { RecentPivots } from './recent-pivots.ts'
+import { RowCells } from './row-cells.ts'
 import { RuleAreas } from './rule-areas.ts'
 import type { BesideCells } from './beside-cells.ts'
 import { z } from 'zod'
@@ -171,7 +172,7 @@ export class Sheet implements SheetReader {
   readonly part: string | undefined
   #name: string
   #visibility: (typeof visibilities)[number] = 'visible'
-  readonly #cells = new Map<RowKey, Map<ColumnKey, Cell>>()
+  readonly #cells = new Map<RowKey, RowCells>()
   readonly #borrowed = new Set<RowKey>()
   readonly #spilling = new Map<string, { readonly row: RowKey; readonly column: ColumnKey }>()
   #fixed = 0
@@ -297,10 +298,10 @@ export class Sheet implements SheetReader {
     this.#cells.set(row, cells)
     this.#borrowed.add(row)
   }
-  #ownRow(row: RowKey): Map<ColumnKey, Cell> | undefined {
+  #ownRow(row: RowKey): RowCells | undefined {
     const cells = this.#cells.get(row)
     if (cells === undefined || !this.#borrowed.delete(row)) return cells
-    const own = new Map(cells)
+    const own = new RowCells(cells)
     this.#cells.set(row, own)
     return own
   }
@@ -313,8 +314,9 @@ export class Sheet implements SheetReader {
     else if (before?.formula?.kind === 'dynamic') this.#spilling.delete(`${row} ${column}`)
     if ((before === undefined) !== (next === undefined)) this.#reaches(row, column, next !== undefined)
     if (next !== undefined) {
-      if (cells === undefined) this.#cells.set(row, new Map([[column, next]]))
-      else cells.set(column, next)
+      const here = cells ?? new RowCells()
+      here.put(column, next)
+      if (cells === undefined) this.#cells.set(row, here)
     } else if (cells !== undefined) {
       cells.delete(column)
       if (cells.size === 0) this.#cells.delete(row)
