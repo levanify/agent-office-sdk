@@ -166,6 +166,23 @@ describe('drawing charts', () => {
     expect(shown.length).toBeGreaterThan(2)
     for (const [i, t] of shown.entries()) if (i > 0) expect(t.x - (shown[i - 1]?.x ?? 0)).toBeGreaterThan(35)
   })
+  it('H14 colours the line of an axis and spaces labels by date or evenly', () => {
+    const days = [47_212, 47_193, 47_213, 47_194, 47_200],
+      data = { labels: days, labelFormat: 'yyyy-mm-dd', series: [{ name: 'One', values: [18, 12, 25, 16, 22] }] },
+      firstBars = (more: object) =>
+        look('column', data, change(setAxis, { axis: 'labels', ...more })).bars.map((bar) => bar.left)
+    const even = firstBars({ byDate: false }),
+      dated = firstBars({ byDate: true })
+    expect((even[1] ?? 0) - (even[0] ?? 0)).toBeCloseTo((even[2] ?? 0) - (even[1] ?? 0), 0)
+    expect(Math.min(...dated)).toBe(dated[1])
+    expect((dated[3] ?? 0) - (dated[1] ?? 0)).toBeLessThan((dated[4] ?? 0) - (dated[3] ?? 0))
+    const { lines } = look(
+      'column',
+      data,
+      change(setAxis, { axis: 'values', shown: true, line: '#574936', lineWidth: 2, marks: 'out' }),
+    )
+    expect(lines.length).toBeGreaterThan(0)
+  })
   it('H14 puts a second axis on the right with its own numbers', () => {
     const { texts } = look('combo', {
       labels: ['A', 'B', 'C'],
@@ -516,6 +533,125 @@ describe('drawing charts', () => {
     look('pie', data, invalid({ fit: 'linear' }))
   })
 
+  it('H14 draws every kind of trend line through numbers that follow it exactly', () => {
+    const drawn = (values: readonly number[], fit: object | string) => {
+      const { paths } = look('line', one([...values]), change(setSeries, { series: 1, fit }))
+      const trend = numbers(paths.find((p) => p.clipped && p.wide === 1.5)?.path ?? ''),
+        line = numbers(
+          paths.find((p) => p.clipped && p.wide !== 1.5 && p.path.split('L').length === values.length)?.path ?? '',
+        )
+      return {
+        first: trend.slice(0, 2),
+        last: trend.slice(-2),
+        start: line.slice(0, 2),
+        end: line.slice(-2),
+        count: trend.length / 2,
+      }
+    }
+    const x = [1, 2, 3, 4, 5, 6]
+    for (const [fit, values] of [
+      ['exponential', x.map((n) => 3 * Math.exp(n / 2))],
+      ['logarithmic', x.map((n) => 2 + 5 * Math.log(n))],
+      ['power', x.map((n) => 4 * n ** 1.5)],
+      [{ kind: 'polynomial', order: 3 }, x.map((n) => n ** 3 - 6 * n ** 2 + 20)],
+    ] as const) {
+      const { first, last, start, end, count } = drawn(values, fit)
+      expect(count, JSON.stringify(fit)).toBeGreaterThan(20)
+      expect([...first, ...last].map((n) => n.toFixed(2))).toEqual([...start, ...end].map((n) => n.toFixed(2)))
+    }
+    expect(drawn([2, 4, 6, 8], { kind: 'moving_average', over: 3 }).count).toBe(2)
+  })
+  it('H14 fades columns and single slices from one colour to another, and stops', () => {
+    const fades = (chart: Parameters<typeof JSON.stringify>[0]): number =>
+      JSON.stringify(chart).split('a:gradFill').length - 1
+    const { chart, drawn } = look(
+      'column',
+      one([3, 5]),
+      change(setSeries, { series: 1, colour: '#112233', fade: { to: '#AABBCC' } }),
+    )
+    expect(fades(chart.spec)).toBe(1)
+    expect(JSON.stringify(drawn.instructions)).toContain('"kind":"linear"')
+    const pie = look(
+      'pie',
+      one([3, 5]),
+      change(setSeries, { series: 1, points: [{ point: 2, colour: '#112233', fade: { to: '#AABBCC', angle: 0 } }] }),
+    )
+    expect(fades(pie.chart.spec)).toBe(1)
+    const back = look('column', one([3, 5]), (shelf) => {
+      change(setSeries, { series: 1, colour: '#112233', fade: { to: '#AABBCC' } })(shelf)
+      change(setSeries, { series: 1, fade: null })(shelf)
+    })
+    expect(fades(back.chart.spec)).toBe(0)
+    expect(JSON.stringify(back.chart.spec)).toContain('112233')
+    look('line', one([1, 2, 3]), (shelf) => {
+      expect(
+        setSeries.prepare(shelf, { chart: shelf.names[0], series: 1, fade: { to: '#AABBCC' } }, shelfContext()),
+      ).toMatchObject({ refused: 'invalid' })
+    })
+  })
+  it('H14 leaves a series or a point unpainted when its colour is none, and paints it again', () => {
+    const painted = (edits: Parameters<typeof look>[2]): number =>
+      JSON.stringify(look('column', one([3, 5]), edits).drawn.instructions).split('#112233').length - 1
+    const all = painted(change(setSeries, { series: 1, colour: '#112233' }))
+    expect(all).toBeGreaterThan(1)
+    expect(
+      painted((shelf) => {
+        change(setSeries, { series: 1, colour: '#112233' })(shelf)
+        change(setSeries, { series: 1, points: [{ point: 2, colour: 'none' }] })(shelf)
+      }),
+    ).toBe(all - 1)
+    expect(
+      painted((shelf) => {
+        change(setSeries, { series: 1, colour: '#112233' })(shelf)
+        change(setSeries, { series: 1, colour: 'none' })(shelf)
+      }),
+    ).toBe(0)
+    expect(
+      painted((shelf) => {
+        change(setSeries, { series: 1, colour: 'none' })(shelf)
+        change(setSeries, { series: 1, colour: '#112233' })(shelf)
+      }),
+    ).toBe(all)
+    expect(look('line', one([1, 2, 3]), change(setSeries, { series: 1, colour: 'none' })).paths).toBeDefined()
+  })
+  it('H14 joins the points of a scatter chart when its line gets a width', () => {
+    const points = { points: [{ name: 'Path', x: [1, 2, 3], y: [2, 5, 3] }] },
+      joined = (paths: readonly { readonly path: string; readonly clipped?: boolean }[]) =>
+        paths.filter((p) => p.path.split('L').length === 3).length
+    expect(joined(look('scatter', points).paths)).toBe(0)
+    expect(joined(look('scatter', points, change(setSeries, { series: 1, width: 2 })).paths)).toBe(1)
+  })
+  it('H14 gives a trend line its own name, colour and width, and changes the one that is there', () => {
+    const { chart } = look('line', one([3, 5, 4, 8]), (shelf) => {
+      change(setSeries, { series: 1, fit: { kind: 'polynomial', name: 'Path', colour: '#BE123C', width: 3 } })(shelf)
+      change(setSeries, { series: 1, fit: { kind: 'polynomial', order: 3 } })(shelf)
+    })
+    const kept = chart.spec.plot.kind === 'axes' ? chart.spec.plot.groups[0].series[0].kept : []
+    expect(kept).toHaveLength(1)
+    expect(kept[0]?.children.map((e) => (typeof e === 'string' ? e : e.name))).toEqual([
+      'c:name',
+      'c:spPr',
+      'c:trendlineType',
+      'c:order',
+      'c:dispRSqr',
+      'c:dispEq',
+    ])
+    expect(JSON.stringify(kept[0])).toContain('BE123C')
+    expect(JSON.stringify(kept[0])).toContain('38100')
+  })
+  it('H14 refuses a trend line whose settings belong to another kind or that has too few points', () => {
+    const refused =
+      (fit: object) =>
+      (shelf: ChartShelf): void => {
+        expect(setSeries.prepare(shelf, { chart: shelf.names[0], series: 1, fit }, shelfContext())).toMatchObject({
+          refused: 'invalid',
+        })
+      }
+    look('line', one([1, 2, 3]), refused({ kind: 'linear', order: 3 }))
+    look('line', one([1, 2, 3]), refused({ kind: 'power', over: 3 }))
+    look('line', one([1, 2, 3]), refused({ kind: 'moving_average', over: 3 }))
+  })
+
   it('H14 preserves imported fits, captions and formatting when a linear fit is enabled twice or removed', () => {
     const imported = element('c:trendline', {}, [
       element('c:name', {}, ['Forecast']),
@@ -539,7 +675,7 @@ describe('drawing charts', () => {
         change(setSeries, { series: 1, fit, errors: { fixed: 1 } })(shelf)
       })
       const kept = chart.spec.plot.kind === 'axes' ? chart.spec.plot.groups[0].series[0].kept : []
-      expect(kept.filter((e) => e.name === 'c:trendline')).toEqual(fit === null ? [imported] : [imported, linear])
+      expect(kept.filter((e) => e.name === 'c:trendline')).toEqual(fit === null ? [] : [imported, linear])
     }
   })
 })

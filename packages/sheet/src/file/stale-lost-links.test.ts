@@ -36,7 +36,7 @@ it('F11 leaves out a formula that would hide the missing number of a lost link, 
 })
 it('F11 still leaves out every formula that could hide a number that only an add-in can give [cap:SH-73]', () => {
   const book = withLostLink(current(21))
-  putFormula(book, 'D1', '=FDS("price",A1)', old(50))
+  putFormula(book, 'D1', '=PRICEOF("price",A1)', old(50))
   const { bytes } = written(book)
   expect(formulaAt(opened(bytes), 'C2')).toBeUndefined()
   expect(partIn(bytes, 'xl/workbook.xml')).not.toContain('fullCalcOnLoad')

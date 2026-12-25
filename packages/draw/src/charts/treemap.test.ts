@@ -121,6 +121,13 @@ describe('treemap charts', () => {
     expect(colours.get('Clothes')).toBe(colours.get('Shoes'))
     expect(colours.get('Tech')).toBe(colours.get('Phones'))
   })
+  it('H14 keeps the names in a treemap readable after its colours change [cap:SH-55]', () => {
+    const { shelf } = added()
+    expect(run(shelf, setChartStyle, { colours: ['#176B87', '#F6E9C8'] })).toBeUndefined()
+    const { colours } = drawn(filesOf(shelf).xml)
+    expect([colours.get('Shoes'), colours.get('Clothes')]).toEqual(['#FFFFFF', '#FFFFFF'])
+    expect([colours.get('Phones'), colours.get('Tech')]).toEqual(['#000000', '#000000'])
+  })
   it('H14 leaves out a label that does not fit, and draws blanks as nothing, always the same [cap:SH-55]', () => {
     const xml = filesOf(
         added({ labels: ['Large', 'Tiny', 'Blank'], series: [{ name: 'N', values: [5_000, 1, null] }] }).shelf,

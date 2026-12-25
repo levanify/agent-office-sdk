@@ -1,22 +1,32 @@
+import type { Scalar } from '../model/cell.ts'
 import type { Calculation } from '../model/workbook.ts'
+import type { Block } from '../values/value.ts'
 import { sameScalar } from './agreeing.ts'
 import { steps, type CellNode } from './cell-node.ts'
 import { type Before, old, put, type SavedAnswers } from './saved-answers.ts'
 const negligible = 1e-13
 
+function valueGap(now: Scalar, was: Scalar): number {
+  if (typeof now !== 'number') return sameScalar(now, was) ? 0 : Number.POSITIVE_INFINITY
+  if (typeof was === 'number') return Math.abs(now - was)
+  return was === null ? Math.abs(now) : Number.POSITIVE_INFINITY
+}
+function listGap(now: Block | undefined, was: Block | undefined): number {
+  if (now === was) return 0
+  if (now === undefined || was === undefined || now.rows !== was.rows || now.columns !== was.columns)
+    return Number.POSITIVE_INFINITY
+  let highest = 0
+  const before = was.values
+  for (const [i, value] of now.values.entries()) highest = Math.max(highest, valueGap(value, before[i] ?? null))
+  return highest
+}
 function gap(node: CellNode, was: Before | undefined): number {
   if (
     was === undefined ||
     (was.state === 'missing' || was.state === 'out_of_date' || was.state === 'may_be_old') === node.usable
   )
     return Number.POSITIVE_INFINITY
-  if (typeof node.value === 'number')
-    return typeof was.value === 'number'
-      ? Math.abs(node.value - was.value)
-      : was.value === null
-        ? Math.abs(node.value)
-        : Number.POSITIVE_INFINITY
-  return sameScalar(node.value, was.value) ? 0 : Number.POSITIVE_INFINITY
+  return valueGap(node.value, was.value)
 }
 function still(node: CellNode, was: Before | undefined): boolean {
   return (
@@ -35,20 +45,61 @@ function change(members: readonly CellNode[], last: ReadonlyMap<CellNode, Before
   for (const m of members) highest = Math.max(highest, gap(m, last.get(m)))
   return highest
 }
-export function iterate(
+function newOnesFirst(
   members: readonly CellNode[],
   before: ReadonlyMap<CellNode, Before>,
-  settings: Calculation,
-  quiet: boolean,
   again: (node: CellNode) => void,
 ): void {
+  const isNew = (m: CellNode): boolean => (before.get(m)?.state ?? 'none') === 'none',
+    fresh = members.filter(isNew)
+  if (fresh.length === 0 || fresh.length === members.length) return
+  for (const m of members) {
+    const was = before.get(m)
+    if (was !== undefined) put(m, was.state === 'none' ? 'missing' : was.state, was.value)
+  }
+  for (const m of fresh) again(m)
+  for (const m of members) if (!isNew(m)) again(m)
+}
+interface Circle {
+  readonly before: ReadonlyMap<CellNode, Before>
+  readonly settings: Calculation
+  readonly quiet: boolean
+  readonly listOf: (node: CellNode) => Block | undefined
+  readonly note: (node: CellNode) => void
+  readonly again: (node: CellNode) => void
+  readonly joining: () => readonly CellNode[]
+}
+export function iterate(
+  found: readonly CellNode[],
+  { before, settings, quiet, listOf, note, again, joining }: Circle,
+): void {
+  const joined = new Set<CellNode>()
+  let members = found
+  newOnesFirst(members, before, again)
   let rounds = 1,
     residual = change(members, before)
   const stable = quiet && residual < settings.loopChange && members.every((m) => before.get(m)?.state !== 'none')
+  const lists = new Map(members.flatMap((m) => (listOf(m) === undefined ? [] : [[m, listOf(m)] as const])))
+  if (!stable && lists.size > 0) residual = Number.POSITIVE_INFINITY
   while (rounds < settings.loopCount && residual >= settings.loopChange) {
     const last = new Map(members.map((m) => [m, { state: m.state, value: m.value, relies: m.relies }]))
     for (const member of members) again(member)
     residual = change(members, last)
+    for (const [m, was] of lists) {
+      const list = listOf(m)
+      residual = Math.max(residual, listGap(list, was))
+      lists.set(m, list)
+    }
+    for (const m of joined) if (gap(m, last.get(m)) > 0) note(m)
+    const more = joining().filter((m) => !last.has(m) && !joined.has(m))
+    if (more.length > 0) {
+      residual = Number.POSITIVE_INFINITY
+      for (const m of more) {
+        joined.add(m)
+        if (listOf(m) !== undefined) lists.set(m, listOf(m))
+      }
+      members = [...found, ...joined]
+    }
     rounds++
   }
   const restore = stable || members.every((m) => still(m, before.get(m)))
@@ -57,24 +108,31 @@ export function iterate(
     rounds,
     ...(Number.isFinite(residual) ? { residual } : {}),
   }
+  for (const m of found) note(m)
   for (const m of members) {
     const was = before.get(m)
     if (restore && was !== undefined) m.value = was.value
     m.iteration = report
   }
 }
-export function finished(node: CellNode, pop: () => CellNode | undefined): readonly CellNode[] | undefined {
-  if (node.low !== node.order) {
-    node.step = steps.joined
-    return undefined
+export class Closed {
+  readonly #nodes: CellNode[] = []
+  clear(): void {
+    this.#nodes.length = 0
   }
-  const members: CellNode[] = []
-  for (let next = pop(); next !== undefined; next = pop()) {
-    next.step = steps.done
-    members.push(next)
-    if (next === node) break
+  circleOf(node: CellNode): readonly CellNode[] | undefined {
+    const nodes = this.#nodes
+    nodes.push(node)
+    if (node.low !== node.order) {
+      node.step = steps.joined
+      return undefined
+    }
+    let first = nodes.length - 1
+    while (first > 0 && (nodes[first - 1]?.order ?? 0) > node.order) first--
+    const members = nodes.splice(first)
+    for (const member of members) member.step = steps.done
+    return members.length > 1 || node.looped ? members : undefined
   }
-  return members.length > 1 || node.looped ? members : undefined
 }
 export function leaveLoop(
   members: readonly CellNode[],

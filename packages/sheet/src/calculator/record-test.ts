@@ -4,6 +4,7 @@ import { compile, type Workplace } from './compile.ts'
 import type { Names } from './names.ts'
 import type { Cells } from './cells.ts'
 import { referencesIn } from './formula-text.ts'
+import { referencesOf } from './resolving.ts'
 import { tokensOf, treeFrom, type Tree } from './formula-tree.ts'
 
 function comparison(tree: Tree, operand = false): boolean {
@@ -51,8 +52,9 @@ export function testRecords(
     if (!fields.has(name)) return undefined
   }
   const inputs: Range[] = []
+  const references = referencesOf(cells, node)
   for (const [index, ref] of referencesIn(formula).entries()) {
-    const start = program.references[index]
+    const start = references[index]
     if (ref.shape !== 'cell' || !(start instanceof Range)) return undefined
     const end = start.fromRow + (ref.fixed.fromRow ? 0 : table.rows - 2)
     const watched = desk.range(start.sheet, start.fromRow, start.fromColumn, end, start.fromColumn)

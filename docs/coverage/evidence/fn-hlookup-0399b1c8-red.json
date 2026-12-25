@@ -1,0 +1,11 @@
+{
+  "id": "FN-HLOOKUP",
+  "kind": "red",
+  "build": "0399b1c8f02157615cfd1b4c6308c2d3f861a8c2",
+  "run": "Bun 1.5.0 on the main branch before the repairs for large models",
+  "fixture": "packages/sheet/src/changing/large-model-repairs.test.ts",
+  "expected": "Expected: \"missing\"\nReceived: \"calculated\"",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: \"missing\"\nReceived: \"calculated\"",
+  "file": "packages/sheet/src/changing/large-model-repairs.test.ts",
+  "title": "T06 stops a search along a row that would look through too many empty cells [cap:FN-HLOOKUP]"
+}

@@ -73,7 +73,17 @@ export class ScaledSum {
   }
 }
 
+function plainTotal([input, ...others]: readonly Value[]): number | undefined {
+  if (!(input instanceof Block) || others.length > 0 || input.filled.rest !== null) return undefined
+  let total = 0
+  for (const value of input.filled.values)
+    if (typeof value === 'number') total += value
+    else if (isFailure(value)) return undefined
+  return Number.isFinite(total) ? total : undefined
+}
 export function numericTotal(desk: Desk, inputs: readonly Value[], operation: 'sum' | 'average'): number | ErrorValue {
+  const plain = operation === 'sum' ? plainTotal(inputs) : undefined
+  if (plain !== undefined) return plain
   const total = new ScaledSum()
   let count = 0
   const problem = eachNumber(desk, inputs, (value) => {

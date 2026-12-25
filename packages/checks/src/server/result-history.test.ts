@@ -21,10 +21,10 @@ async function check(who: Caller, id: string, revision: number | undefined) {
   const read = await who.read(id, { place, ...version })
   expect(listIn(read, 'cells', z.array(state)).flat()).toEqual([
     past
-      ? { state: 'out_of_date', lastKnown: 20, formula: '=FDS("price",A1)' }
-      : { state: 'saved', value: 20, formula: '=FDS("price",A1)' },
-    { state: 'saved', value: 21, formula: '=FDS("price",A2)' },
-    { state: 'missing', formula: '=FDS("price",A3)' },
+      ? { state: 'out_of_date', lastKnown: 20, formula: '=ACMEPRICE("price",A1)' }
+      : { state: 'saved', value: 20, formula: '=ACMEPRICE("price",A1)' },
+    { state: 'saved', value: 21, formula: '=ACMEPRICE("price",A2)' },
+    { state: 'missing', formula: '=ACMEPRICE("price",A3)' },
   ])
   const copy = await who.do('download', { id, format: 'office', ...version })
   expect(numberIn(copy)).toBe(numberIn(read))
@@ -50,9 +50,9 @@ it('N20 preserves saved, missing and stale results in reopened versions and down
     const bytes = inOffice(await given(boss, original), (text, path) =>
       path === 'xl/worksheets/sheet1.xml'
         ? text
-            .replace('<f>A1*2</f>', '<f>FDS("price",A1)</f>')
-            .replace('<f>A2*3</f>', '<f>FDS("price",A2)</f>')
-            .replace('<f>A3*4</f><v>8</v>', '<f>FDS("price",A3)</f>')
+            .replace('<f>A1*2</f>', '<f>ACMEPRICE("price",A1)</f>')
+            .replace('<f>A2*3</f>', '<f>ACMEPRICE("price",A2)</f>')
+            .replace('<f>A3*4</f><v>8</v>', '<f>ACMEPRICE("price",A3)</f>')
         : text,
     )
     const id = await importCopy(boss, original, 'xlsx', bytes, acme.shared)
@@ -82,9 +82,9 @@ it('N20 preserves saved, missing and stale results in reopened versions and down
     })
     for (const version of [{ revision }, {}]) {
       const sheet = OfficePackage.open(await given(boss, id, version)).text('xl/worksheets/sheet1.xml')
-      expect(sheet).toContain('FDS("price",A1)</f><v>' + ('revision' in version ? '#N/A' : '20') + '</v>')
-      expect(sheet).toContain('FDS("price",A2)</f><v>21</v>')
-      expect(sheet).toContain('FDS("price",A3)</f><v>#N/A</v>')
+      expect(sheet).toContain('ACMEPRICE("price",A1)</f><v>' + ('revision' in version ? '#N/A' : '20') + '</v>')
+      expect(sheet).toContain('ACMEPRICE("price",A2)</f><v>21</v>')
+      expect(sheet).toContain('ACMEPRICE("price",A3)</f><v>#N/A</v>')
     }
   } finally {
     await files.close()

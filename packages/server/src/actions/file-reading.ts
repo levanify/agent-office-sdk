@@ -50,6 +50,9 @@ export interface Input extends Paged {
     | 'history'
     | 'comparison'
     | 'trace'
+    | 'checks'
+    | 'macros'
+    | 'addIns'
     | 'dependents'
     | 'edits'
     | 'capabilities'
@@ -300,7 +303,7 @@ async function reading(work: Work, about: About, input: Input, what: ReadKind): 
       duplicates: input.duplicates,
       filterView: input.filterView,
     }
-  if (isNow && (await isLight(work, about)) && (await lostIn(work, about)).length === 0) {
+  if (isNow && (await isLight(work, about, what)) && (await lostIn(work, about)).length === 0) {
     const opened = work.file(input.id, branch)
     if (!isRefusal(opened)) {
       const { file } = opened.held,
@@ -337,9 +340,9 @@ async function reading(work: Work, about: About, input: Input, what: ReadKind): 
           : [],
       }
 }
-async function isLight(work: Work, { row, draft: its }: About): Promise<boolean> {
+async function isLight(work: Work, { row, draft: its }: About, what: ReadKind): Promise<boolean> {
   return (
-    work.isOpen(row.id, its?.draft_id ?? 'main') ||
+    (what !== 'checks' && work.isOpen(row.id, its?.draft_id ?? 'main')) ||
     ((await work.tx.one(snapshot.before, { artifact: row.id, revision: row.revision }))?.size ?? 0) < heavy
   )
 }

@@ -7,6 +7,7 @@ import { isError, shownValue } from '../model/cell.ts'
 import type { SheetId } from '../model/ids.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { boxOfReference } from '../calculator/formula-reference.ts'
+import { typedNumbersIn } from '../read/typed-numbers.ts'
 import type { Spot } from './states/choosing.ts'
 
 export const findingKinds = ['error', 'old', 'differs', 'typedNumber'] as const
@@ -32,25 +33,6 @@ export function relativeFormula(book: WorkbookReader, sheet: SheetReader, formul
       return `${part.sheet ?? ''}${part.shape === 'columns' ? '' : row(box.fromRow, fixed.fromRow)}${part.shape === 'rows' ? '' : column(box.fromColumn, fixed.fromColumn)}${part.shape === 'cell' ? '' : `:${part.shape === 'columns' ? '' : row(box.toRow, fixed.toRow)}${part.shape === 'rows' ? '' : column(box.toColumn, fixed.toColumn)}`}`
     })
     .join('')
-}
-export function typedNumbersIn(formula: Formula): readonly string[] {
-  const text = formula.parts
-      .map((part) => (typeof part === 'string' ? part : '§'))
-      .join('')
-      .replace(/"(?:[^"]|"")*"/g, '""'),
-    found: string[] = []
-  for (const m of text.matchAll(/(^|[-+*/^&(,\s])(\d+(?:\.\d+)?%?)(?=\s*(.|$))/g)) {
-    const [all, before = '', number = '', after = ''] = m,
-      left =
-        text
-          .slice(0, m.index + all.length - number.length)
-          .trimEnd()
-          .at(-1) ?? ''
-    if (['0', '1', '100%'].includes(number) || (before === '' && after === '')) continue
-    if ((/[-+*/^]/.test(left) && !/^[-+]$/.test(text.slice(0, m.index + 1).trim())) || /[-+*/^]/.test(after))
-      found.push(number)
-  }
-  return found
 }
 const notCurrent = {
   missing: 'There is no result',

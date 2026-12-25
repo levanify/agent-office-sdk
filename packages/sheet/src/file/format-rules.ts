@@ -127,6 +127,7 @@ function readRule({ rule, newer, areas }: Found, i: number, source: SheetSource)
     flagAt(box, 'negativeBarColorSameAsPositive') === true
       ? { signedBar: true }
       : {}),
+    ...given('bar', readBar(box)),
     id: `e_${source.number}a${i}`,
     areas,
     priority: numberAt(rule, 'priority') ?? 10_000 + i,
@@ -194,11 +195,7 @@ export function writeFormatRules(view: View, looks: RuleLooks): WrittenRules {
       ])
       const legacy = element('cfRule', { type: rule.kind }, [element('extLst', {}, [ext])])
       plain.push(element('conditionalFormatting', { sqref }, [writePlain(rule, legacy, view, looks)]))
-      const signed = element(
-        'x14:dataBar',
-        { minLength: 0, maxLength: 100, axisPosition: 'automatic', negativeBarColorSameAsPositive: true },
-        [element('x14:axisColor', { rgb: 'FF000000' })],
-      )
+      const signed = signedBar(rule.bar)
       const modern = element('x14:cfRule', { type: rule.kind, id }, [signed])
       newer.push(
         element('x14:conditionalFormatting', {}, [writeNewer(rule, modern, view), element('xm:sqref', {}, [sqref])]),
@@ -238,6 +235,38 @@ export function idFor(text: string): string {
     .join('')
     .toUpperCase()
   return `{${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20, 32)}}`
+}
+const signedBar = (bar: FormatRule['bar']): Element =>
+  element(
+    'x14:dataBar',
+    {
+      minLength: 0,
+      maxLength: 100,
+      border: bar?.outline === undefined ? undefined : true,
+      gradient: bar?.solid === true ? false : undefined,
+      direction: bar?.fromRight === true ? 'rightToLeft' : undefined,
+      axisPosition: bar?.axis ?? 'automatic',
+      negativeBarColorSameAsPositive: bar?.negative === undefined ? true : undefined,
+    },
+    [
+      ...(bar?.outline === undefined ? [] : [writeColour('x14:borderColor', bar.outline)]),
+      ...(bar?.negative === undefined ? [] : [writeColour('x14:negativeFillColor', bar.negative)]),
+      element('x14:axisColor', { rgb: 'FF000000' }),
+    ],
+  )
+function readBar(box: Element | undefined): FormatRule['bar'] {
+  if (box?.name !== 'x14:dataBar') return undefined
+  const axis = attribute(box, 'axisPosition'),
+    negative = named(box, 'negativeFillColor'),
+    outline = flagAt(box, 'border') === true ? named(box, 'borderColor') : undefined
+  const bar = {
+    ...(flagAt(box, 'gradient') === false ? { solid: true as const } : {}),
+    ...(negative === undefined ? {} : given('negative', readColour(negative))),
+    ...(outline === undefined ? {} : given('outline', readColour(outline))),
+    ...(axis === 'middle' || axis === 'none' ? { axis } : {}),
+    ...(attribute(box, 'direction') === 'rightToLeft' ? { fromRight: true as const } : {}),
+  }
+  return Object.keys(bar).length === 0 ? undefined : bar
 }
 const about = (rule: FormatRule): Readonly<Record<string, string | number | boolean | undefined>> => ({
   type: rule.kind,

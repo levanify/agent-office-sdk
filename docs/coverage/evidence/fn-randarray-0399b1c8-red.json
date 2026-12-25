@@ -1,0 +1,11 @@
+{
+  "id": "FN-RANDARRAY",
+  "kind": "red",
+  "build": "0399b1c8f02157615cfd1b4c6308c2d3f861a8c2",
+  "run": "Bun 1.5.0 on the main branch before the repairs for large models",
+  "fixture": "packages/sheet/src/changing/large-model-repairs.test.ts",
+  "expected": "[\n-   \"missing\",\n-   \"missing\",\n+   \"calculated\",\n+   \"calculated\",\n  ]\n\n- Expected  - 2\n+ Received  + 2",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n-   \"missing\",\n-   \"missing\",\n+   \"calculated\",\n+   \"calculated\",\n  ]\n\n- Expected  - 2\n+ Received  + 2",
+  "file": "packages/sheet/src/changing/large-model-repairs.test.ts",
+  "title": "T06 counts the numbers that RANDARRAY makes and the long formats of TEXT as work [cap:FN-RANDARRAY] [cap:FN-TEXT]"
+}

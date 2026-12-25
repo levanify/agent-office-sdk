@@ -1222,7 +1222,7 @@ export const rules = [
             return 'Only server/store/db can use the Bun SQL client'
         } else if (
           !file.startsWith('packages/server/src/deploy/') ||
-          !['serve', 'file', 'build', 'resolveSync', 'Server', 'ServerWebSocket'].includes(capability)
+          !['serve', 'file', 'build', 'gc', 'resolveSync', 'Server', 'ServerWebSocket'].includes(capability)
         )
           return 'Bun file, worker and server effects belong in server/deploy'
       }

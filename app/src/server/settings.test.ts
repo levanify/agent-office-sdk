@@ -67,6 +67,10 @@ describe('the settings of a server', () => {
       server: 'one',
     })
   })
+  it('V01 takes more memory for the processes that read and write large files', async () => {
+    expect(await read({ OFFICE_WORKER_MEMORY: '4096' })).toMatchObject({ workerMemory: 4096 })
+    expect('workerMemory' in (await read({ OFFICE_WORKER_MEMORY: '2048' }))).toBe(false)
+  })
   it.each<readonly [string, Environment]>([
     ['OFFICE_ADDRESS', { OFFICE_ADDRESS: undefined }],
     ['OFFICE_ADDRESS', { OFFICE_ADDRESS: '  ' }],
@@ -81,6 +85,8 @@ describe('the settings of a server', () => {
     ['OFFICE_FILES', { OFFICE_FILES: '' }],
     ['OFFICE_PORT', { OFFICE_PORT: 'http' }],
     ['OFFICE_PORT', { OFFICE_PORT: '70000' }],
+    ['OFFICE_WORKER_MEMORY', { OFFICE_WORKER_MEMORY: '4 GB' }],
+    ['OFFICE_WORKER_MEMORY', { OFFICE_WORKER_MEMORY: '512' }],
     ['OFFICE_OTHER_ADDRESSES', { OFFICE_OTHER_ADDRESSES: 'https://a.example.com, *' }],
     ['OFFICE_TRIAL_FILE', { OFFICE_TRIAL_FILE: '/run/password' }],
     ['OFFICE_TRIAL_FILE', { OFFICE_TRIAL_FILE: '/run/broken' }],

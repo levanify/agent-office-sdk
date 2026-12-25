@@ -174,7 +174,7 @@ function bookmarks({ reader }: PdfSource, ask: ReadAsk): ReadPart | Refusal {
 function read(source: PdfSource, ask: ReadAsk): ReadPart | Refusal {
   if (ask.find !== undefined || ask.duplicates !== undefined || ask.split !== undefined || ask.filterView !== undefined)
     return refuse('invalid', 'Use spreadsheet filters on a spreadsheet')
-  if (ask.what === 'comments' || ask.what === 'trace')
+  if (!['outline', 'content', 'object'].includes(ask.what))
     return refuse('unsupported', 'Read the PDF outline, a page object or a picture')
   if (ask.place?.startsWith('pdf.runs ') || ask.place?.startsWith('pdf.replace '))
     return readImported(source.reader, ask, ask.place)

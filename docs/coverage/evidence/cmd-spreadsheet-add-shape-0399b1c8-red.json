@@ -1,0 +1,11 @@
+{
+  "id": "CMD-SPREADSHEET-ADD-SHAPE",
+  "kind": "red",
+  "build": "0399b1c8f02157615cfd1b4c6308c2d3f861a8c2",
+  "run": "Bun 1.5.0 on the main branch before the repairs for large models",
+  "fixture": "packages/sheet/src/changing/large-model-repairs.test.ts",
+  "expected": "Expected: \"done\"\nReceived: \"invalid\"",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: \"done\"\nReceived: \"invalid\"",
+  "file": "packages/sheet/src/changing/large-model-repairs.test.ts",
+  "title": "S28 draws a shape of Excel that is not a rectangle, with its own colour [cap:CMD-SPREADSHEET-ADD-SHAPE]"
+}

@@ -67,6 +67,7 @@ export interface ServerOptions {
   readonly plans?: PlanOptions
   readonly outside?: OutsidePlace
   readonly memoryForFiles?: Partial<Memory>
+  readonly workerMemory?: number
 }
 export interface Office {
   readonly settings: Settings
@@ -146,7 +147,7 @@ export function createServer(options: ServerOptions): Office {
       leaseSeconds,
       now,
       report,
-      memory: memoryHere(options.memoryForFiles),
+      memory: memoryHere(options.memoryForFiles, options.workerMemory),
     })
   const contract = new Contract(),
     care = new Care(database, keeper),
@@ -221,7 +222,7 @@ export function createServer(options: ServerOptions): Office {
     tickets: rooms.tickets,
     pace,
     addressHeader: options.addressHeader,
-    version: options.version ?? '0.1.4',
+    version: options.version ?? '0.1.5',
     mayTryAgain: (error) => error instanceof CommitUnknown || error instanceof NotConnected,
   }
   const http = httpDoor(doors, (app) => {

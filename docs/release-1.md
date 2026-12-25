@@ -1,6 +1,6 @@
 # Version 1: what is in it
 
-This page describes the fifth beta, `v0.1.0-beta.5` of 25 December 2026. The files say `0.1.4`. The facts come from the code and the tests as they stood on 23 December 2026, and the eight chart kinds, the repairs of 24 December the new PDF editor and the move of accounts to Agent Access of 25 December are added. The [release notes](release-notes.md) say how to install it.
+This page describes the sixth beta, `v0.1.0-beta.6` of 25 December 2026. The files say `0.1.5`. The facts come from the code and the tests as they stood on 23 December 2026, and the eight chart kinds, the repairs of 24 December, the new PDF editor, the move of accounts to Agent Access and the work on large financial models of 25 December are added. The [release notes](release-notes.md) say how to install it.
 
 **Beta.** Spreadsheets, documents and slide decks work and are tested here, but not every feature has been compared with Microsoft Office. Keep the original of every file that matters.
 
@@ -26,11 +26,12 @@ PDF export of a sheet, document or deck is part of version 1 and is not a previe
 | --- | --- |
 | Cells | Typing, filling, sorting, filtering also by a typed date, finding and replacing, merging, splitting text, limits on input, tick boxes in cells, notes and comments |
 | Look | Fonts, fills, borders, number formats, conditional formats, groups, frozen panes, page setup |
-| Formulas | 483 functions, array formulas, named functions, circular references when the file turns them on, goal seek, scenarios and sensitivity tables. The View menu shows formulas in place of results |
+| Formulas | 491 functions, array formulas, named functions, circular references when the file turns them on, goal seek, scenarios and sensitivity tables. Checks of a financial model for balance, cash, signs and uneven rows. The View menu shows formulas in place of results |
 | Reports | A form that is built from the names in the workbook. It changes 1 to 64 inputs, shows the new results first and then writes them as one change with one undo. It keeps no recipes and has no schedule |
 | Data | Tables, pivot tables with slicers and drill-down, links to other workbooks |
 | Drawings | Charts, among them radar, gauge, candlestick, funnel, treemap and sunburst, sparklines, shapes, and pictures over the cells or inside one |
 | Protection | Protected sheets and workbooks, and rules for ranges |
+| Macros and add-ins | A workbook keeps its macros, which never run. An agent can list and read them, and is told when an edit moves cells that they use. Formulas of Bloomberg, Capital IQ, FactSet and LSEG keep their last value, and take new values without losing the formula |
 | Files | Opens XLSX, XLSM, XLTX, XLSB, XLS, ODS, CSV and TSV. Saves as an Excel file, XLSB, XLS, ODS, CSV, TSV and PDF. Hidden rows, columns and sheets stay hidden in ODS. A copy in another format can lose things, and the download says what |
 
 **Passwords.** A person can upload a workbook, document or deck that is locked with a password, and download an Excel, Word or PowerPoint file with one. The app asks for the password. An agent cannot give one, and passes on the address of the page where the person types it. After the upload the file on the server is no longer locked. Apps that use the SDK directly can open and save such files too.
@@ -89,7 +90,7 @@ Boards and tables are not part of this project any more. They are two projects o
 
 ## Left out of version 1
 
-- **Running macros.** They stay in the file and never run. A workbook with buttons, form controls, embedded objects or old macro sheets cannot have rows or columns inserted or removed, and we say so when somebody tries. Macros alone do not prevent it.
+- **Running macros.** They stay in the file and never run. Rows and columns can be inserted and removed around buttons and form controls, which move with their cells. An embedded object or an old macro sheet still prevents it, and we say so when somebody tries.
 - **Removing duplicates from only the chosen columns.** Here it removes the whole row, and we refuse when that would touch cells outside the choice. Excel closes up the chosen columns.
 - **Saved report recipes and reports on a schedule.**
 - **A hosted service.** You run the server yourself.
@@ -109,7 +110,7 @@ Boards and tables are not part of this project any more. They are two projects o
 - **Some files do not open.** In our public test files on 20 December, 463 of 496 workbooks, 695 of 718 documents and 345 of 362 decks opened.
 - **Some results differ from Excel.** On 23 December we compared 16,601 calls of 269 functions with Excel for Mac, and 3 of them differ. This was with the character set of the Mac. With our normal setting, which is that of Windows, 59 more calls of CHAR and CODE differ. 214 functions have no call in this comparison. [known-gaps.md](known-gaps.md#where-our-numbers-differ-from-excel-on-purpose) has examples. Check important numbers.
 - **Some pivot tables cannot leave as Excel pivots.** A pivot with a filter, a slicer, a date window, a running total or a calculated measure works here, but the full Excel copy is refused and names the pivot. The clean copy and the numbers-only copy hold its values instead. These kinds have not been compared with Excel. [known-gaps.md](known-gaps.md#pivots-in-downloaded-copies) has the table.
-- **Very large workbooks cannot be changed.** The limit is about 1.5 million numbers, 240,000 simple formulas or 750,000 short texts on a server with 4 GB, and more memory does not raise it. A larger one can be downloaded as it was uploaded. [Memory and large files](guide/run-it.md#memory-and-large-files) has the rest.
+- **Very large workbooks need more memory.** The limit is about 3 million numbers or 700,000 formulas on a server with 4 GB. `OFFICE_WORKER_MEMORY` raises it. A larger one can be downloaded as it was uploaded. [Memory and large files](guide/run-it.md#memory-and-large-files) has the rest.
 - **A file that needs too much memory or time is refused.** One that ran out of memory is tried once more at most, so that other people can go on.
 - **Pages can break in other places than in Word.** Page numbers in a table of contents come from our own layout. Where the screen shows a document without pages, a new table of contents lists only the titles.
 - **No locked presentation** has been opened in PowerPoint, and no Word file that our server locked has been opened in Word.

@@ -18,18 +18,54 @@ describe('circular formulas', () => {
     expect(worked({ A1: '=A1+1' }, loops).value('A1')).toBe(100)
     expect(worked({ A1: '=A1+1' }, { calculation: { loops: true, loopCount: Amount.parse(7) } }).value('A1')).toBe(7)
   })
+  it('N10 goes on from the last results when a new formula closes the loop', () => {
+    const made = worked({ A1: 100, B1: '=A1', C1: '=B1' }, loops)
+    made.type({ A1: '=IF(C1>50,C1,0)' })
+    expect(made.values('A1', 'B1', 'C1')).toEqual([100, 100, 100])
+    const valued = worked({ A1: 1000, A2: 200, B1: 0.8, C1: '=1/(0.1*B1+0.02*(1-B1)-0.02)*A1*0.07-A2' }, loops),
+      right = valued.value('C1')
+    valued.type({ B1: '=C1/(C1+A2)' })
+    expect(typeof right === 'number' && right > 0).toBe(true)
+    expect(Number(valued.value('C1'))).toBeGreaterThan(0)
+    expect(Number(valued.value('B1'))).toBeGreaterThan(0.5)
+  })
+  it('N10 carries a change through a long chain in a circle in a few rounds', () => {
+    const chain = Object.fromEntries(
+        Array.from({ length: 200 }, (_, i) => [`B${i + 2}`, `=B${i + 1}*0.99+$A$1+$C$1*0`]),
+      ),
+      made = worked(
+        { A1: 10, B1: 0, ...chain, C1: '=B201*0.0001' },
+        { calculation: { loops: true, loopCount: Amount.parse(5) } },
+      ),
+      end = (input: number): number => input * ((1 - 0.99 ** 200) / 0.01)
+    expect(made.value('B201')).toBeCloseTo(end(10), 6)
+    made.type({ A1: 20 })
+    expect(made.value('B201')).toBeCloseTo(end(20), 6)
+    expect(made.calculator.loops()).toHaveLength(201)
+  })
   it('N10 keeps the answer it is near when a loop has two', () => {
-    const squares = (saved: number) => new WorkedWorkbook({ sheets: { S: { B1: 0, A1: { formula: '=IF(A1>5,10,1)+B1*0', saved } } }, ...loops })
-    for (const saved of [10, 1]) { const made = squares(saved); made.type({ B1: 3 }); expect(made.value('A1')).toBe(saved) }
+    const squares = (saved: number) =>
+      new WorkedWorkbook({ sheets: { S: { B1: 0, A1: { formula: '=IF(A1>5,10,1)+B1*0', saved } } }, ...loops })
+    for (const saved of [10, 1]) {
+      const made = squares(saved)
+      made.type({ B1: 3 })
+      expect(made.value('A1')).toBe(saved)
+    }
   })
   it('N10 solves interest on an average balance across several cells, and again after an edit', () => {
     const made = worked({ A1: 1000, B1: 0.1, C1: '=(A1+D1)/2*B1', D1: '=A1+C1' }, loops)
-    expect(made.value('D1')).toBeCloseTo(1000 * 1.05 / 0.95, 2)
+    expect(made.value('D1')).toBeCloseTo((1000 * 1.05) / 0.95, 2)
     made.type({ B1: 0.2 })
-    expect(made.value('D1')).toBeCloseTo(1000 * 1.1 / 0.9, 2)
+    expect(made.value('D1')).toBeCloseTo((1000 * 1.1) / 0.9, 2)
   })
   it('N10 without iteration keeps the last results, marks them when an input changes, and lists the loop', () => {
-    const made = worked({ A1: 5, B1: { formula: '=C1+A1', saved: 7 }, C1: { formula: '=B1-5', saved: 2 }, D1: { formula: '=B1*2', saved: 14 }, E1: '=A1*2' })
+    const made = worked({
+      A1: 5,
+      B1: { formula: '=C1+A1', saved: 7 },
+      C1: { formula: '=B1-5', saved: 2 },
+      D1: { formula: '=B1*2', saved: 14 },
+      E1: '=A1*2',
+    })
     expect(made.states('B1', 'C1')).toEqual(['saved', 'saved'])
     expect(made.calculator.loops()).toHaveLength(2)
     made.type({ A1: 6 })
@@ -49,7 +85,8 @@ describe('circular formulas', () => {
     expect([made.values('B1', 'C1'), made.calculator.loops()]).toEqual([[10, 1], []])
   })
   it('N16 takes a change in a circular model back to the same numbers, digit by digit', () => {
-    const made = worked({ A1: 1000, B1: 0.1, C1: '=(A1+D1)/2*B1', D1: '=A1+C1', E1: '=D1/3' }, loops), now = { now: '2026-12-19T11:00:00', fresh: 'no' } as const
+    const made = worked({ A1: 1000, B1: 0.1, C1: '=(A1+D1)/2*B1', D1: '=A1+C1', E1: '=D1/3' }, loops),
+      now = { now: '2026-12-19T11:00:00', fresh: 'no' } as const
     const before = made.values('C1', 'D1', 'E1')
     writeCell(made.book, 'S', 'B1', 0.3)
     const settled = settleWorkbook(made.book, now)

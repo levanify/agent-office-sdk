@@ -16,7 +16,8 @@ import { Unreadable, bindSheet, tokensIn, withoutBound, type SheetWords, type To
 import { tokensOf, treeFrom } from './formula-tree.ts'
 import { readStored, writeStored } from './formula-stored.ts'
 import { givesBlock } from './formula-shape.ts'
-import { sheetMeant } from './named-in.ts'
+import { localWords } from './local-words.ts'
+import { namedIn, sheetMeant } from './named-in.ts'
 import { readTableWords, writeTableWords } from './table-words.ts'
 
 export interface Where {
@@ -29,20 +30,41 @@ export interface Where {
 const longest = 8_192
 
 export function readFormula(text: string, where: Where): Formula | Refusal<'invalid'> {
+  return readingOf(text, where, (tokens) => ({
+    kind: givesBlock(treeFrom(tokens), where.book, where.sheet, references(tokens)) ? 'dynamic' : 'plain',
+    parts: partsOf(tokens),
+    area: undefined,
+  }))
+}
+function readingOf<T>(text: string, where: Where, take: (tokens: readonly Token[]) => T): T | Refusal<'invalid'> {
   const inside = text.startsWith('=') ? text.slice(1) : text
   if (inside.trim() === '') return refuse('invalid', 'The formula is empty')
   if (inside.length > longest) return refuse('invalid', `Excel allows ${longest} characters in a formula`)
   try {
-    const tokens = tokensIn(inside).map((t) => settled(t, where)),
-      tree = treeFrom(tokens)
-    return {
-      kind: givesBlock(tree, where.book, where.sheet, references(tokens)) ? 'dynamic' : 'plain',
-      parts: partsOf(tokens),
-      area: undefined,
-    }
+    const typed = tokensIn(inside),
+      local = localWords(typed)
+    return take(
+      typed.map((t, i) => (t.kind === 'table' && t.table === '' && local[i]?.isLocal === true ? t : settled(t, where))),
+    )
   } catch (problem) {
     if (problem instanceof Unreadable) return refuse('invalid', problem.message)
     throw problem
+  }
+}
+const patternOf = (parts: readonly FormulaPart[]): string =>
+  parts.map((part) => (typeof part === 'string' ? part : `\u0002${part.shape}`)).join('\u0003')
+export class RepeatedFormulas {
+  readonly #readable = new Set<string>()
+  parts(text: string, where: Where): readonly FormulaPart[] | Refusal<'invalid'> {
+    return readingOf(text, where, (tokens) => {
+      const parts = partsOf(tokens),
+        pattern = patternOf(parts)
+      if (!this.#readable.has(pattern)) {
+        treeFrom(tokens)
+        this.#readable.add(pattern)
+      }
+      return parts
+    })
   }
 }
 const references = (tokens: readonly Token[]): readonly Reference[] =>
@@ -151,8 +173,39 @@ export function writeFormula(formula: Formula, where: Where): string {
     where,
   )
 }
-export const fileFormula = (formula: Formula, where: Where): string =>
-  written(fileTokens(tokensOf(formula), formula.kind), where)
+const tokensInFile = (formula: Formula, where: Where): readonly Token[] =>
+  fileTokens(tokensOf(formula), formula.kind, (name) => {
+    const found = namedIn(where.book, { name, sheet: undefined }, where.sheet.id)
+    return found !== undefined && found !== 'no such sheet'
+  })
+export const fileFormula = (formula: Formula, where: Where): string => written(tokensInFile(formula, where), where)
+const mostPatterns = 20_000
+export class FileFormulas {
+  readonly #where: Where
+  readonly #between = new Map<string, readonly string[]>()
+  constructor(where: Where) {
+    this.#where = where
+  }
+  written(formula: Formula): string {
+    const pattern = `${formula.kind}\u0003${patternOf(formula.parts)}`,
+      between = this.#between.get(pattern) ?? this.#learned(pattern, formula),
+      { book, sheet } = this.#where
+    let text = between[0] ?? '',
+      at = 1
+    for (const part of formula.parts)
+      if (typeof part !== 'string') text += writeReference(book, sheet, part) + (between[at++] ?? '')
+    return text
+  }
+  #learned(pattern: string, formula: Formula): readonly string[] {
+    const between = ['']
+    for (const token of tokensInFile(formula, this.#where))
+      if (token.kind === 'reference') between.push('')
+      else between.push(`${between.pop() ?? ''}${shownWords(textOf(token), this.#where.book)}`)
+    if (this.#between.size >= mostPatterns) this.#between.clear()
+    this.#between.set(pattern, between)
+    return between
+  }
+}
 export function storeFormula(formula: Formula): StoredFormula {
   const stored = { kind: formula.kind, text: LastingFormula.parse(writeStored(formula.parts)) }
   return formula.area === undefined ? stored : { ...stored, area: formula.area }

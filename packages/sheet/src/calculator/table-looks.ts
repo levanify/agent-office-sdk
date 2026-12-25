@@ -1,6 +1,6 @@
 import type { Box } from '../model/address.ts'
 import { boxIn } from '../model/boxes.ts'
-import type { Table } from '../model/sheet-parts.ts'
+import { headingRowsOf } from '../model/pivot-fields.ts'
 import { Colour, type Borders, type CellStyle, type Fill, type Line } from '../model/style.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 export const insideOf = (box: Box | undefined, row: number, column: number): boolean =>
@@ -20,7 +20,13 @@ interface TableLook {
   readonly body: Part
 }
 interface Placed {
-  readonly table: Table
+  readonly name: string
+  readonly headings: number
+  readonly totals: boolean
+  readonly firstColumn: boolean
+  readonly lastColumn: boolean
+  readonly rowStripes: boolean
+  readonly columnStripes: boolean
   readonly box: Box
   readonly look: TableLook
 }
@@ -115,6 +121,18 @@ function lookNamed(name: string): { readonly look: TableLook; readonly exact: bo
   }
 }
 
+function pivotLook(): TableLook {
+  const band: Part = { bold: true, colour: theme(1), fill: solid(theme(4, 0.79998168889431442)) },
+    edge = thin(theme(4, 0.39997558519241921))
+  return {
+    body: {},
+    stripe: {},
+    first: {},
+    heading: { ...band, borders: { bottom: edge } },
+    total: { ...band, borders: { top: edge } },
+  }
+}
+
 export class TableLooks {
   readonly #book: WorkbookReader
   readonly #sheet: SheetReader
@@ -136,27 +154,60 @@ export class TableLooks {
     const doubts: string[] = [],
       placed = this.#sheet.parts.tables.flatMap((table): readonly Placed[] => {
         const box = boxIn(this.#sheet, table.area),
-          known = table.look === undefined ? undefined : lookNamed(table.look)
-        if (table.look !== undefined && known?.exact !== true)
+          known = table.look === undefined || table.look === '' ? undefined : lookNamed(table.look)
+        if (table.look !== undefined && table.look !== '' && known?.exact !== true)
           doubts.push(`The table style ${table.look} is drawn in a similar style`)
-        return box === undefined || known === undefined ? [] : [{ table, box, look: known.look }]
+        return box === undefined || known === undefined
+          ? []
+          : [
+              {
+                name: table.look ?? '',
+                headings: table.headings ? 1 : 0,
+                totals: table.totals,
+                firstColumn: table.firstColumn,
+                lastColumn: table.lastColumn,
+                rowStripes: table.rowStripes,
+                columnStripes: table.columnStripes,
+                box,
+                look: known.look,
+              },
+            ]
       })
     this.#doubts = [...new Set(doubts)]
-    return placed
+    const pivots = (this.#sheet.parts.pivots ?? []).flatMap((pivot): readonly Placed[] => {
+      const box = boxIn(this.#sheet, pivot.area)
+      return box === undefined
+        ? []
+        : [
+            {
+              name: 'pivot',
+              headings: headingRowsOf(pivot),
+              totals: true,
+              firstColumn: false,
+              lastColumn: false,
+              rowStripes: false,
+              columnStripes: false,
+              box,
+              look: pivotLook(),
+            },
+          ]
+    })
+    return [...placed, ...pivots]
   }
   readonly dress = (row: number, column: number, style: CellStyle): CellStyle => {
     const placed = this.#tables.find((t) => insideOf(t.box, row, column))
     if (placed === undefined) return style
-    const { table, box, look } = placed,
-      heading = table.headings && row === box.fromRow,
-      total = table.totals && row === box.toRow,
-      inside = row - box.fromRow - (table.headings ? 1 : 0),
+    const { box, look } = placed,
+      heading = row < box.fromRow + placed.headings,
+      total = placed.totals && row === box.toRow,
+      inside = row - box.fromRow - placed.headings,
       body = !heading && !total
-    const edge = (table.firstColumn && column === box.fromColumn) || (table.lastColumn && column === box.toColumn),
+    const edge = (placed.firstColumn && column === box.fromColumn) || (placed.lastColumn && column === box.toColumn),
       striped =
-        body && ((table.rowStripes && inside % 2 === 0) || (table.columnStripes && (column - box.fromColumn) % 2 === 0))
+        body &&
+        ((placed.rowStripes && inside % 2 === 0) || (placed.columnStripes && (column - box.fromColumn) % 2 === 0))
     const key = [
-        table.look,
+        placed.name,
         heading,
         total,
         striped,

@@ -9,10 +9,10 @@ const emptySeparator = (value: Scalar): boolean => value === null || value === '
 
 export const textjoin = defineFunction({
   name: 'TEXTJOIN',
-  takes: ['arrays', 'truth', 'arrays*'],
+  takes: ['arrays', 'truth??', 'arrays*'],
   least: 3,
   errors: 'passed',
-  calculate: (desk, between, skips, inputs) => {
+  calculate: (desk, between, skips = true, inputs) => {
     const separators = desk.block(between)
     const { rows, columns, filled } = separators
     const beforeRest =

@@ -62,6 +62,7 @@ export class HeldFile {
   #changes: Change[] = []
   #weights: number[] = []
   #weight: number
+  #weightSinceCopy = 0
   #revision: number
   #number = -1
   #usedAt = 0
@@ -86,6 +87,9 @@ export class HeldFile {
   }
   get weight(): number {
     return this.#weight
+  }
+  get weightSinceCopy(): number {
+    return this.#weightSinceCopy
   }
   get isInUse(): boolean {
     return this.#users > 0
@@ -134,9 +138,10 @@ export class HeldFile {
   }
 
   weighed(snapshot: number, revision: number): void {
-    this.#weight = this.#weights
+    this.#weightSinceCopy = this.#weights
       .slice(Math.max(0, revision - this.oldest))
-      .reduce((sum, weight) => sum + weight, snapshot)
+      .reduce((sum, weight) => sum + weight, 0)
+    this.#weight = snapshot + this.#weightSinceCopy
   }
   catchUp({ change: saved, weight }: Weighed): void {
     const change = this.file.inNewestShape(saved)
@@ -149,12 +154,15 @@ export class HeldFile {
     this.#changes.push(change)
     this.#weights.push(weight)
     this.#weight += weight
+    this.#weightSinceCopy += weight
     this.#revision = change.revision
   }
   undone(): void {
     const last = this.#changes.pop()
     if (last === undefined) throw new Error('There is nothing to take back')
-    this.#weight -= this.#weights.pop() ?? 0
+    const weight = this.#weights.pop() ?? 0
+    this.#weight -= weight
+    this.#weightSinceCopy -= weight
     this.file.takeBack(last.recorded)
     this.#revision -= 1
   }

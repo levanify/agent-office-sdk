@@ -10,6 +10,7 @@ import {
   withChildren,
   type Element,
 } from '@office/ooxml'
+import { shownReference, withLinks } from '../calculator/chart-cells.ts'
 import { isLoose, type Anchor, type Drawing } from '../model/sheet-parts.ts'
 import type { View } from './places.ts'
 import { anchorIn, anchorNames } from './read-drawings.ts'
@@ -157,12 +158,14 @@ function fresh(drawing: Drawing, part: string): Element {
   ])
 }
 function writeOne(
-  drawing: Drawing,
+  given: Drawing,
+  book: View['book'],
   at: PlacedAnchor,
   links: DrawingLinks,
   number: (preferred: number) => number,
 ): Element | undefined {
-  const part = links.partFor(drawing),
+  const drawing = withLinks(given, (link) => shownReference(link, book)),
+    part = links.partFor(drawing),
     kept = drawing.kept === undefined ? undefined : readXml(drawing.kept)
   if (kept === undefined && (part === undefined || drawing.kind === 'kept')) return undefined
   const base = kept === undefined ? fresh(drawing, part ?? '') : framedAgain(kept, drawing, part ?? drawing.part ?? ''),
@@ -209,7 +212,7 @@ export const withRelations = (tree: Element, links: DrawingLinks): Element =>
   )
 export const drawingMeaning = (view: View, drawing: Drawing): string =>
   JSON.stringify({
-    ...drawing,
+    ...withLinks(drawing, (link) => shownReference(link, view.book)),
     needs: chartNeeds(drawing),
     chart: undefined,
     overlay: undefined,
@@ -264,7 +267,7 @@ export function writeDrawings(now: View, before: View, old: string | undefined, 
     const same = kept.get(d.id),
       at = placedAnchor(d.anchor, now)
     if (same !== undefined) return [same]
-    const written = at === undefined ? undefined : writeOne(d, at, links, number)
+    const written = at === undefined ? undefined : writeOne(d, now.book, at, links, number)
     return written === undefined ? [] : [sliceOf(written)]
   })
   return joined({ ...file, open: declaring(file.open, next.map((s) => s.text).join('')), children: next })

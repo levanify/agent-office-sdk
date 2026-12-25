@@ -42,7 +42,7 @@ bun --no-env-file --no-install packaging/image.mjs
 bun --no-env-file --no-install packaging/bundle.mjs
 ```
 
-`packages.mjs` builds the packages and checks the licence of every library in them. `image.mjs` builds the image `office-server:0.1.4` and then looks at each file in it. It stops if one does not belong there. `image.mjs` also makes `office-tools:0.1.4`, the same program together with the tools of Postgres, for backups. `bundle.mjs` puts the images, the compose file, some tools and this guide into one archive. Its name ends in `arm64` or `amd64`, the kind of computer it is for.
+`packages.mjs` builds the packages and checks the licence of every library in them. `image.mjs` builds the image `office-server:0.1.5` and then looks at each file in it. It stops if one does not belong there. `image.mjs` also makes `office-tools:0.1.5`, the same program together with the tools of Postgres, for backups. `bundle.mjs` puts the images, the compose file, some tools and this guide into one archive. Its name ends in `arm64` or `amd64`, the kind of computer it is for.
 
 The image is made for the kind of computer you are on. For a server with an Intel or AMD processor, when you are on a Mac with an Apple processor, do this first:
 
@@ -59,8 +59,8 @@ We have not tried the amd64 image yet.
 Copy the archive to the server. It does not need the internet from here on. Docker has to be installed.
 
 ```sh
-tar -xzf office-0.1.4-arm64.tar.gz
-cd office-0.1.4-arm64
+tar -xzf office-0.1.5-arm64.tar.gz
+cd office-0.1.5-arm64
 docker load --input images.tar
 ./start.sh
 ```
@@ -111,28 +111,34 @@ The server keeps the files that people work on in its memory. It lets go of the 
 
 **Give the server 4 GB, and the two processes that read and write Office files 2 GB each.** `compose.yaml` holds the two processes to 2 GB each and sets no limit for the server. Plan for a computer with 10 GB or more.
 
-The largest workbook that can be changed is about one of these. A workbook with some of each has room for less of each:
+With this, the largest workbook that can be changed is about one of these. A workbook with some of each has room for less of each:
 
-- 1.5 million cells with numbers
-- 240,000 simple formulas, with half as many numbers beside them
-- 750,000 cells with short texts
+- 3.1 million cells with numbers
+- 700,000 simple formulas, with half as many numbers beside them
+- 1.5 million cells with short texts
 
-| Memory of the server | Largest workbook that can be changed | Workbooks of that size open at once | Workbooks with 20,000 numbers on screens at once |
-| --- | --- | --- | --- |
-| 2 GB | 1 million numbers | 1 | 66, and 49 for one organisation |
-| 4 GB | 1.5 million numbers (measured) | 1 | 132, and 99 for one organisation (99 measured) |
-| 8 GB | 1.5 million numbers | 3, and 2 for one organisation | 265, and 198 for one organisation |
-| 16 GB | 1.5 million numbers | 7, and 5 for one organisation | 530, and 397 for one organisation |
+Formulas that fill many cells, long formulas and many different styles take more. We tried 101 financial models from a public benchmark, and 93 of them fit. The other 8 have from 600,000 to 6 million cells with formulas or their results.
 
-We measured only what the table says is measured, and calculated the rest.
+| Memory of the server | `OFFICE_WORKER_MEMORY` | Largest workbook that can be changed |
+| --- | --- | --- |
+| 2 GB | 2048 | 1.9 million numbers |
+| 4 GB | 2048 | 3.1 million numbers |
+| 4 GB | 4096 | 4.6 million numbers |
+| 8 GB | 4096 | 6.2 million numbers |
+| 16 GB | 8192 | 12 million numbers |
 
-The server puts away files that nobody has on a screen and opens them again when somebody needs them, so there can be many more of those. More memory does not make the largest workbook larger, because one process with 2 GB has to write it as an Excel file.
+We calculated these sizes from the memory that real workbooks took. Try your own largest file before you rely on them.
+
+**`OFFICE_WORKER_MEMORY` is how many MB each of the two processes may use** to read or write one file. It is 2048 unless you set it, and goes up to 65536. Raise it together with the memory of the server, because the server holds the file too. The computer needs room for the server and for both processes. A file that needs more is refused, with a sentence that says how much the server and this setting would need. The server itself keeps running.
+
+The server puts away files that nobody has on a screen and opens them again when somebody needs them, so there can be many more files than fit at once.
 
 - **A larger workbook** does not open in the browser. The page offers the download, and people who may edit the file can always take it as it was uploaded. An agent can still read it. For somebody who may only view it, that works up to about 2 million cells. To change it, split it into smaller files. Formulas in it that use today's date keep their last result, and a new Excel copy of it can fail.
 - **Sharing or moving a larger workbook** works while it is as it was uploaded. A copy, or a file that was changed here, is refused. Upload it into a workspace that is shared with the right people instead.
-- **Opening or changing a very large file pauses everybody on that server for a moment,** because one process holds all open files. If you need such files every day, give them a server of their own.
+- **Opening a very large file pauses everybody on that server,** because one process holds all open files. A model with 600,000 formulas took 16 seconds in our test, and one with 2 million formulas 38 seconds. Most financial models open in one or two seconds. If you need very large files every day, give them a server of their own.
 - **When more large files are in use than fit,** the server closes one and opens the next. With five of them on a server with 4 GB, a change took up to 25 seconds on a busy computer. If there is no room after about a minute, the server says that it is too busy. The browser keeps what was typed and tries again by itself.
-- **On a busy computer the upload of a very large file can take longer than the minute it may take.** Try it again.
+- **Reading or writing one file may take two minutes,** and longer when `OFFICE_WORKER_MEMORY` is higher, up to ten minutes. On a busy computer a very large file can take longer than that. Try it again.
+- **A formula that asks for too much work is left out.** Its cell keeps the last result, or stays empty, and the reply and the page say so. One formula cannot keep the server busy or fill its memory.
 
 Without a limit for the container, the server uses at most about 60% of the computer's memory while it opens a file. With `mem_limit` it uses at most about 90% of that limit.
 

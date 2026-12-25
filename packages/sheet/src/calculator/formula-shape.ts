@@ -1,6 +1,6 @@
 import type { Formula, Reference } from '../model/cell.ts'
 import { cutLists, passesWhole, wholeInputs } from './array-inputs.data.ts'
-import { takeAt } from './call.ts'
+import { fitsCount, readsRange, takeAt, takesOne } from './call.ts'
 import { readStored } from './formula-stored.ts'
 import { Unreadable, type SheetWords } from './formula-tokens.ts'
 import { tokensOf, treeFrom, type Tree } from './formula-tree.ts'
@@ -106,6 +106,8 @@ class Shape {
       shapes.some(({ take, many }) => take.startsWith('later') && many)
     )
       return true
+    if (inputs.some((input, i) => readsRange(f, i) && this.#severalRanges(input, inside)))
+      return this.#lift(true, inside)
     if (f.gives === 'one') return false
     if (f.gives === 'block')
       return f.takes[0] === 'range??'
@@ -113,6 +115,7 @@ class Shape {
         : name === 'TRANSPOSE'
           ? this.#lift(true, inside)
           : true
+    if (name === 'TRIMRANGE') return first
     if (name === 'INDEX') return first && (inputs.length === 1 || inputs.slice(1).some((t) => !isWhole(t)))
     if (name === 'AGGREGATE')
       return shapes[3]?.many === true && !(inputs[0]?.kind === 'value' && Number(inputs[0].value) < firstRanked)
@@ -123,6 +126,17 @@ class Shape {
           ? first && this.#isLong(inputs[0], i === 0 ? 'rows' : 'columns')
           : !(size.kind === 'value' && size.value === 1),
       )
+    )
+  }
+  #severalRanges(tree: Tree, around: Around): boolean {
+    if (tree.kind === 'group') return this.#severalRanges(tree.of, around)
+    const f = tree.kind === 'call' ? functionNamed(tree.name) : undefined
+    return (
+      tree.kind === 'call' &&
+      f?.gives === 'range' &&
+      f.looks === 'elsewhere' &&
+      fitsCount(f, tree.inputs.length) &&
+      tree.inputs.some((input, i) => takesOne(f, i) && this.many(input, { ...around, arrays: true }))
     )
   }
   #isLong(tree: Tree | undefined, side: 'rows' | 'columns'): boolean {

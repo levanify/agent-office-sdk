@@ -109,29 +109,48 @@ function differing(book: WorkbookReader, sheet: SheetReader, grid: Grid): readon
     }
   return found
 }
-export function checksOf(book: WorkbookReader, only?: SheetId): readonly Check[] {
-  const sheets = book.sheets
-      .filter((s) => only === undefined || s.id === only)
-      .map((sheet) => ({ sheet, grid: sortedLines(sheet) })),
-    errors: Check[] = [],
-    numbers: Check[] = []
-  for (const { sheet, grid } of sheets)
-    for (const [row, line] of grid)
-      for (const [column, cell] of line) {
-        const value = shownValue(cell),
-          place = cellName(sheet, row, column),
-          inside = cell.formula === undefined ? [] : numbersIn(cell.formula)
-        if (value !== null && typeof value === 'object')
-          errors.push({ place, kind: 'error', says: 'An error', value: value.error })
-        if (inside.length > 0)
-          numbers.push({
-            place,
-            kind: 'number_in_formula',
+interface Placed {
+  readonly row: number
+  readonly column: number
+  readonly cell: Cell
+}
+function* cellsOn(grid: Grid): Generator<Placed> {
+  for (const [row, line] of grid) for (const [column, cell] of line) yield { row, column, cell }
+}
+const errorsOn = (sheet: SheetReader, grid: Grid): readonly Check[] =>
+  Array.from(cellsOn(grid)).flatMap(({ row, column, cell }) => {
+    const value = shownValue(cell)
+    return value !== null && typeof value === 'object'
+      ? [{ place: cellName(sheet, row, column), kind: 'error' as const, says: 'An error', value: value.error }]
+      : []
+  })
+const numbersOn = (sheet: SheetReader, grid: Grid): readonly Check[] =>
+  Array.from(cellsOn(grid)).flatMap(({ row, column, cell }) => {
+    const inside = cell.formula === undefined ? [] : numbersIn(cell.formula)
+    return inside.length === 0
+      ? []
+      : [
+          {
+            place: cellName(sheet, row, column),
+            kind: 'number_in_formula' as const,
             says: 'A number typed inside a formula',
             value: inside.join(', '),
-          })
-      }
-  return [...errors, ...sheets.flatMap(({ sheet, grid }) => differing(book, sheet, grid)), ...numbers]
+          },
+        ]
+  })
+export function wrongOn(book: WorkbookReader, sheet: SheetReader): readonly Check[] {
+  const grid = sortedLines(sheet)
+  return [...errorsOn(sheet, grid), ...differing(book, sheet, grid)]
+}
+export function checksOf(book: WorkbookReader, only?: SheetId): readonly Check[] {
+  const sheets = book.sheets
+    .filter((s) => only === undefined || s.id === only)
+    .map((sheet) => ({ sheet, grid: sortedLines(sheet) }))
+  return [
+    ...sheets.flatMap(({ sheet, grid }) => errorsOn(sheet, grid)),
+    ...sheets.flatMap(({ sheet, grid }) => differing(book, sheet, grid)),
+    ...sheets.flatMap(({ sheet, grid }) => numbersOn(sheet, grid)),
+  ]
 }
 interface Unsourced extends Check {
   readonly sheet: SheetId

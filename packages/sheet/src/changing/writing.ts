@@ -2,7 +2,7 @@ import { lockedCell } from '../model/inherited-style.ts'
 import type { OldNumber } from '@office/core'
 import { loadFormula, writeFormula } from '../calculator/formula-text.ts'
 import { quotedSheet, writeBox, type Box } from '../model/address.ts'
-import { boxIn, cellsIn, contains, crosses } from '../model/boxes.ts'
+import { around, boxesCrossing, boxIn, cellsIn, contains, crosses } from '../model/boxes.ts'
 import type { Area } from '../model/cell.ts'
 import type { ColumnKey, RowKey, SheetId } from '../model/ids.ts'
 import { holdsCells, noCellsText } from '../model/holds-cells.ts'
@@ -187,7 +187,7 @@ export function whyNotWrite(
     whyLocked(book, sheet, writes) ??
     (formats.length === 0 ? undefined : whyProtected(sheet, 'formatCells', 'pasting cell formats'))
   if (locked !== undefined) return locked
-  const merges = sheet.parts.merges.flatMap((m) => boxIn(sheet, m) ?? []),
+  const merges = boxes.length === 0 ? [] : boxesCrossing(sheet, sheet.parts.merges, around(boxes)),
     pivots = pivotBoxes(book, sheet, replacing)
   for (const [i, box] of boxes.entries()) {
     const merge = merges.find((m) => contains(m, box)),
@@ -229,6 +229,7 @@ export function blockOf(
   sheet: SheetReader,
   { row, column }: Spot,
 ): { readonly kind: 'array' | 'data_table'; readonly box: Box; readonly area: Area } | undefined {
+  if (sheet.hasFixedBlocks?.() === false) return undefined
   const here = sheet.cell(row, column),
     first = here?.spilledFrom === undefined ? here : sheet.cell(here.spilledFrom.row, here.spilledFrom.column),
     formula = first?.formula

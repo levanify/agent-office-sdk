@@ -28,9 +28,15 @@ function obstruction(cells: Cells, owner: CellNode, room: Range): Position | 'ed
         continue
       include({ row: Math.max(room.fromRow, box.fromRow), column: Math.max(room.fromColumn, box.fromColumn) })
     }
-  cells.each(room, (node) => {
-    if (node !== owner && (node.kind === 'typed' ? node.value !== null : node.owner !== owner)) include(node.at)
-  })
+  cells.each(
+    room,
+    (node) => {
+      if (node !== owner && (node.kind === 'typed' ? node.value !== null : node.owner !== owner)) include(node.at)
+    },
+    (value, row, column) => {
+      if (value !== null) include({ row, column })
+    },
+  )
   return first
 }
 export function isFree(cells: Cells, owner: CellNode, room: Range): boolean {

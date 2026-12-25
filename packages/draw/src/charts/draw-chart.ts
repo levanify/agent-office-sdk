@@ -244,10 +244,12 @@ function trendsOf(plot: Plot, space: PlotSpace, blanks: Blanks): readonly Trende
   }
   return plot.groups.flatMap((g) =>
     g.series.map((s): Trended => {
-      const { categories, scale } = sideOf(g, space)
+      const { categories, scale } = sideOf(g, space),
+        [one = 0, two = 1] = (categories?.order ?? []).slice(0, 2).map((row) => categories?.centre(row) ?? 0)
       return {
         kept: s.kept,
         curved: scale.log,
+        count: (x) => (one === two ? 1 : 1 + (x - one) / (two - one)),
         spots: (categories?.order ?? []).flatMap((row) => {
           const y = numberAt(s.values, row)
           return y === undefined ? [] : [{ x: categories?.centre(row) ?? 0, y, row }]

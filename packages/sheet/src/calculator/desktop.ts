@@ -10,7 +10,9 @@ import type { CellFacts, Desk } from '../values/desk.ts'
 import type { LineIndex } from '../values/line-index.ts'
 import { Block, Lambda, LeftOut, Range, Several, failed, failures, rangesIn, type Value } from '../values/value.ts'
 import { agree } from './agreeing.ts'
+import { onlyValue } from './cell-grid.ts'
 import type { CellNode } from './cell-node.ts'
+import { lastSpilled } from './last-spilled.ts'
 import type { Cells } from './cells.ts'
 import type { Workplace } from './compile.ts'
 import type { Evaluation } from './evaluation.ts'
@@ -18,11 +20,13 @@ import { readerOfLoads } from './excel-loads.ts'
 import { factsOf } from './facts.ts'
 import type { SheetWords } from './formula-tokens.ts'
 import { Names } from './names.ts'
-import { Patterns, Programs } from './programs.ts'
+import { Patterns } from './patterns.ts'
+import { Programs } from './programs.ts'
 import { drawn } from './random.ts'
 import { testRecords } from './record-test.ts'
 import { isFree, roomFor } from './room.ts'
 import { roundedAsShown } from './shown-digits.ts'
+import { SharedSteps } from './shared-steps.ts'
 import { stampOf } from './stamps.ts'
 import { tableIn, wholeTable, type TableWords } from './table-words.ts'
 import type { Moment } from './today.ts'
@@ -34,6 +38,7 @@ export class Desktop implements Workplace {
   readonly #evaluation: Evaluation
   readonly #patterns = new Patterns()
   readonly #loads = readerOfLoads()
+  readonly steps = new SharedSteps()
   readonly #asking: ReadonlyMap<BesideCells, Set<CellNode>> = new Map(
     kindsBesideCells.map((kind) => [kind, new Set<CellNode>()]),
   )
@@ -51,9 +56,7 @@ export class Desktop implements Workplace {
     this.#programs = new Programs(cells, this, this.#patterns)
     this.#names = new Names(book, cells, this.#programs)
   }
-  readonly leave = (): void => {
-    this.#cells.close()
-  }
+  readonly leave = (): void => this.#cells.close()
   readonly sitWith = (cells: Cells): Programs => {
     this.#cells = cells
     this.#programs = new Programs(cells, this, this.#patterns)
@@ -171,10 +174,11 @@ export class Desktop implements Workplace {
     this.#asking.get('day')?.delete(here)
   }
   readonly read = (range: Range, down: number, right: number): Scalar => {
-    const node =
-      range.cell > 0
-        ? this.#cells.node(range.cell)
-        : this.#cells.at(range.sheet, range.fromRow + down, range.fromColumn + right)
+    const row = range.fromRow + down,
+      column = range.fromColumn + right
+    const plain = range.cell > 0 ? undefined : this.#cells.plain(range.sheet, row, column)
+    if (plain !== undefined) return plain
+    const node = range.cell > 0 ? this.#cells.node(range.cell) : this.#cells.at(range.sheet, row, column)
     return node === undefined ? null : this.#evaluation.read(node)
   }
   readonly visit = (range: Range, take: (value: Scalar, down: number, right: number) => boolean | undefined): void => {
@@ -188,12 +192,17 @@ export class Desktop implements Workplace {
     for (let i = grid.firstFrom(range.fromRow); i < rows.length; i++) {
       const row = rows[i] ?? 0
       if (row > range.toRow) return
-      const line = grid.row(row)
+      const line = grid.row(row),
+        values = grid.valuesIn(row)
       this.spend((1 + Math.max(0, Math.min(range.toColumn, (line?.length ?? 0) - 1) - range.fromColumn + 1)) / 8)
       if (line === undefined) continue
       for (let c = range.fromColumn, last = Math.min(range.toColumn, line.length - 1); c <= last; c++) {
-        const id = line[c] ?? 0,
-          node = id === 0 ? undefined : this.#cells.node(id)
+        const id = line[c] ?? 0
+        if (id === onlyValue) {
+          if (take(values?.[c] ?? null, row - range.fromRow, c - range.fromColumn) === false) return
+          continue
+        }
+        const node = id === 0 ? undefined : this.#cells.node(id)
         if (
           node !== undefined &&
           take(this.#evaluation.read(node), row - range.fromRow, c - range.fromColumn) === false
@@ -338,10 +347,13 @@ export class Desktop implements Workplace {
     if (!(value instanceof Range)) return failed(value) ? value : failures.reference
     const first = this.read(value, 0, 0),
       node = this.#cells.at(value.sheet, value.fromRow, value.fromColumn)
+    if (value.single && node?.kind === 'plain') return value
     if (!value.single || node?.kind !== 'spilling') return failures.reference
     const block = this.#evaluation.blockOf(node)
-    if (block === undefined)
-      return typeof first === 'object' && first !== null && first.error === '#SPILL!' ? failures.reference : value
+    if (block === undefined) {
+      if (typeof first === 'object' && first !== null && first.error === '#SPILL!') return failures.reference
+      return this.#noted(lastSpilled(value, node, this.#cells, this.spend))
+    }
     return this.range(
       value.sheet,
       value.fromRow,

@@ -16,6 +16,8 @@ import { filterMeaning, writeFilter } from './filters.ts'
 import { formatRulesMeaning, writeFormatRules, type RuleLooks } from './format-rules.ts'
 import { inputRulesMeaning, writeInputRules } from './input-rules.ts'
 import { linksMeaning, writeLinks, writeMerges } from './links.ts'
+import type { LinkedCells } from './linked-cells.ts'
+import { movedObjects } from './moved-controls.ts'
 import { movedRefs } from './moved-refs.ts'
 import {
   fitsOnPages,
@@ -47,6 +49,7 @@ export interface SheetLinks {
   readonly drawing: string | undefined
   readonly shapes: string | undefined
   readonly tables: readonly string[] | undefined
+  readonly linked: LinkedCells
 }
 export interface Looks extends RuleLooks {
   readonly number: (n: number) => number
@@ -85,6 +88,8 @@ export function writeSheet({ now, before, sliced, cells, looks, links }: SheetCh
         const at = old === undefined ? undefined : movedRefs(old, now)
         return at === undefined ? [] : [at]
       })
+  const objects = next.children.map((c) => movedObjects(c, now.sheet, links.linked))
+  if (objects.some((c, i) => c !== next.children[i])) next = { ...next, children: objects }
   if (cells !== undefined) put('dimension', () => [element('dimension', { ref: cells.dimension })])
   when(
     ({ sheet }) => [

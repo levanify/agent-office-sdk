@@ -25,7 +25,10 @@ const Look = z
     underline: z.enum(['none', 'single', 'double']),
     colour: ColourInput.describe('The colour of the text'),
     fill: ColourInput.describe('The colour behind it'),
-    border: LineInput,
+    border: z.union([
+      LineInput,
+      z.strictObject({ left: LineInput, right: LineInput, top: LineInput, bottom: LineInput }).partial(),
+    ]),
     numberFormat: z.string().min(1).max(255),
   })
   .partial()
@@ -82,6 +85,11 @@ export const RuleInput = z.discriminatedUnion('when', [
     from: End.optional(),
     to: End.optional(),
     valueShown: z.boolean().optional(),
+    solid: z.boolean().optional().describe('One flat colour'),
+    negative: ColourInput.optional().describe('Bars below zero'),
+    outline: ColourInput.optional(),
+    axis: z.enum(['automatic', 'middle', 'none']).optional().describe('Line for zero'),
+    fromRight: z.boolean().optional(),
   }),
   z.strictObject({
     when: z.literal('icons'),
@@ -113,7 +121,8 @@ function lookOf({
 }: z.infer<typeof Look>): Readonly<Record<string, unknown>> {
   const font = { bold, italic, strike, underline },
     some = Object.values(font).some((v) => v !== undefined),
-    lines = border === undefined ? undefined : changeFrom({ borders: { all: border } }).borders
+    sided = typeof border === 'object' && border !== null && !('kind' in border),
+    lines = border === undefined ? undefined : changeFrom({ borders: sided ? border : { all: border } }).borders
   return {
     ...(some ? { font } : {}),
     ...(colour === undefined ? {} : { fontColour: colourOf(colour) }),
@@ -124,6 +133,7 @@ function lookOf({
     ...(numberFormat === undefined ? {} : { numberFormat }),
   }
 }
+const looseCell = /(?<![\w.$])(?:[a-z]{1,3}\$?\d{1,7}|\$[a-z]{1,3}\d{1,7})(?![\w.(])/i
 function stopsFrom(
   { book, at }: Making,
   ends: readonly { readonly end: z.infer<typeof End>; readonly colour?: ColourInput }[],
@@ -139,14 +149,30 @@ function stopsFrom(
       return refuse('invalid', `${end.at} goes from 0 to 100`)
     const value = 'formula' in end ? ruleFormula(book, at, end.formula) : limitFormula(book, at, end.value)
     if (isRefusal(value)) return value
-    if ('formula' in end && value.text.includes('`') && !/^=?\$/.test(end.formula.replace(/^=(?:[^!]*!)?/, '')))
+    if ('formula' in end && looseCell.test(end.formula.replace(/"[^"]*"|'(?:[^']|'')*'!/g, '')))
       return refuse(
         'invalid',
-        `A colour scale, bar or icon uses one limit for all cells, so write ${end.formula} with $ signs, such as =$B$1`,
+        `A colour scale, bar or icon uses one limit for all cells, so write ${end.formula} with a $ sign before each letter and number of a cell, such as =$B$1`,
       )
     found.push({ at: 'at' in end ? end.at : 'formula', value, ...tint })
   }
   return found
+}
+function barFrom({
+  solid,
+  negative,
+  outline,
+  axis,
+  fromRight,
+}: Extract<RuleInput, { readonly when: 'bar' }>): FormatRule['bar'] {
+  const bar = {
+    ...(solid === true ? { solid } : {}),
+    ...(negative === undefined ? {} : { negative: colourOf(negative) }),
+    ...(outline === undefined ? {} : { outline: colourOf(outline) }),
+    ...(axis === undefined || axis === 'automatic' ? {} : { axis }),
+    ...(fromRight === true ? { fromRight } : {}),
+  }
+  return Object.keys(bar).length === 0 ? undefined : bar
 }
 const evenly = (count: number): readonly z.infer<typeof End>[] =>
   Array.from({ length: count }, (_, i) => ({
@@ -232,7 +258,7 @@ function about(making: Making, rule: RuleInput): Readonly<Record<string, unknown
     case 'bar':
       return stopped(
         'dataBar',
-        { signedBar: true, valueShown: rule.valueShown === false ? false : undefined },
+        { signedBar: true, bar: barFrom(rule), valueShown: rule.valueShown === false ? false : undefined },
         stopsFrom(making, [{ end: rule.from ?? 'min', colour: rule.colour }, { end: rule.to ?? 'max' }]),
       )
     case 'icons': {

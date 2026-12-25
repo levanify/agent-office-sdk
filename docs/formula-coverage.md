@@ -60,6 +60,8 @@ These functions fetch data from a paid service through software installed next t
 
 Your models have 1,834 of these formulas, from FactSet, Visible Alpha, Thomson Reuters and an exchange feed. They contain no Bloomberg or Capital IQ formulas, so we still need a file with some to test. Any function we do not recognise gets the same treatment, so this does not depend on a list of vendors.
 
+Formulas of Bloomberg, S&P Capital IQ, FactSet and LSEG are recognised by name, so replies, the editor and downloads say whose value a cell holds. `fetch` with `what: "addIns"` lists them with their inputs. `confirmResults` with `values` takes new values that somebody copied from Excel, and keeps the formulas. No sample file from a licensed terminal has been tried yet: our tests use files that we wrote with the documented names of the functions.
+
 A direct connection to a data provider could come later, for customers who hold a licence that allows it.
 
 ## How we prove each function

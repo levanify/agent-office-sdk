@@ -15,9 +15,23 @@ import { incompleteFilter, PivotMembers, type MemberFilter } from './pivot-membe
 import { PivotAnalysis } from './pivot-analysis.tsx'
 import { setPivot } from './raw-edits.ts'
 
-const periods = { none: 'Original values', month: 'Month', quarter: 'Quarter', year: 'Year' } as const
+const periods = {
+  none: 'Original values',
+  month: 'Month',
+  quarter: 'Quarter',
+  year: 'Year',
+  monthOfYear: 'Month, all years together',
+} as const
 const ordering = { label: 'Label', largest: 'Largest subtotal first', smallest: 'Smallest subtotal first' } as const
-const words = { sum: 'Sum', count: 'Count filled cells', min: 'Minimum', max: 'Maximum', average: 'Average' } as const
+const words = {
+  sum: 'Sum',
+  count: 'Count filled cells',
+  min: 'Minimum',
+  max: 'Maximum',
+  average: 'Average',
+  countNumbers: 'Count numbers',
+} as const
+const noColumns = 'none'
 function Fields({
   view,
   table,
@@ -28,7 +42,9 @@ function Fields({
   const current = (name: string | undefined, start: number) =>
     (initialPivot === undefined ? fields[start] : fields.find((field) => field.says === name))?.value ?? ''
   const [row, setRow] = useState(() => current(initialPivot?.rows, 0)),
-    [column, setColumn] = useState(() => current(initialPivot?.columns, 1))
+    [column, setColumn] = useState(() =>
+      initialPivot !== undefined && initialPivot.columns === undefined ? noColumns : current(initialPivot?.columns, 1),
+    )
   const [amount, setAmount] = useState(() => current(initialPivot?.values, fields.length > 2 ? 2 : 0))
   const [filter, setFilter] = useState<MemberFilter>({ field: '', members: [] })
   const [rowDates, setRowDates] = useState<(typeof dateGroups)[number]>(initialPivot?.rowDates ?? 'none'),
@@ -40,14 +56,20 @@ function Fields({
     return initialPivot?.at ?? writeBox({ fromRow: row, toRow: row, fromColumn: column, toColumn: column })
   })
   const name = (value: string): string | undefined => fields.find((f) => f.value === value)?.says
-  const incomplete = [row, column, amount].some((key) => name(key) === undefined)
+  const incomplete = [row, amount, ...(column === noColumns ? [] : [column])].some((key) => name(key) === undefined)
   const swap = (): void => {
+    if (column === noColumns) return
     setRow(column)
     setColumn(row)
     setRowDates(columnDates)
     setColumnDates(rowDates)
   }
   const place = (axis: 'Rows' | 'Columns' | 'Values', value: string): void => {
+    if (axis === 'Columns' && value === noColumns) {
+      setColumn(noColumns)
+      setColumnDates('none')
+      return
+    }
     if (name(value) === undefined) return
     if (axis === 'Values') {
       setAmount(value)
@@ -91,8 +113,12 @@ function Fields({
       axis,
       <Chosen
         says={says}
-        options={name(value) === undefined ? [{ value: '', says: 'Choose a replacement' }, ...fields] : fields}
-        value={name(value) === undefined ? '' : value}
+        options={[
+          ...(name(value) === undefined && value !== noColumns ? [{ value: '', says: 'Choose a replacement' }] : []),
+          ...(axis === 'Columns' ? [{ value: noColumns, says: 'No columns' }] : []),
+          ...fields,
+        ]}
+        value={name(value) === undefined && value !== noColumns ? '' : value}
         onChoose={(key) => {
           place(axis, key)
         }}
@@ -109,9 +135,9 @@ function Fields({
         setPivot({
           ...where,
           source: table.name,
-          rows: name(row),
-          columns: name(column),
-          values: name(amount),
+          ...(initialPivot?.moreRows !== undefined && name(row) === initialPivot.rows ? {} : { rows: name(row) }),
+          columns: column === noColumns ? null : name(column),
+          ...(initialPivot !== undefined && name(amount) === initialPivot.values ? {} : { values: name(amount) }),
           aggregate,
           rowDates,
           columnDates,
@@ -349,7 +375,7 @@ export function PivotPanel({ view }: Open): ReactNode {
       {useRange ? <Entry says="Source range" hint="A1:C20" value={range} onChange={setRange} /> : null}
       {table === undefined ? (
         <p className="ao-quiet">
-          Include a row of unique text headings and at least one data row. Limit the range to 500,000 cells.
+          Include a row of text headings and at least one data row. Limit the range to 500,000 cells.
         </p>
       ) : (
         <Fields key={table.id} view={view} table={table} />

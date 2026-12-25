@@ -1,0 +1,11 @@
+{
+  "id": "FN-REGEXREPLACE",
+  "kind": "red",
+  "build": "0399b1c8f02157615cfd1b4c6308c2d3f861a8c2",
+  "run": "Bun 1.5.0 on the main branch before the repairs for large models",
+  "fixture": "packages/sheet/src/changing/large-model-repairs.test.ts",
+  "expected": "[\n-   false,\n-   \"Dylan\",\n-   \"***-***5\",\n+   null,\n+   null,\n+   null,\n  ]\n\n- Expected  - 3\n+ Received  + 3",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n-   false,\n-   \"Dylan\",\n-   \"***-***5\",\n+   null,\n+   null,\n+   null,\n  ]\n\n- Expected  - 3\n+ Received  + 3",
+  "file": "packages/sheet/src/changing/large-model-repairs.test.ts",
+  "title": "N05 finds, takes out and replaces text by a pattern [cap:FN-REGEXTEST] [cap:FN-REGEXEXTRACT] [cap:FN-REGEXREPLACE]"
+}

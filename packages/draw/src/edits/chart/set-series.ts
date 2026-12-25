@@ -8,7 +8,7 @@ import { chartReasons, linesOf, seriesOf, type Chart } from '../../charts/chart.
 import { groupKinds, lineBlanks } from '../../charts/chart-spec.ts'
 import { pointNamed, seriesNamed, shownSeries } from '../../charts/find-in-chart.ts'
 import type { HasCharts, WritesCharts } from '../../charts/has-charts.ts'
-import { ChartColour } from '../../charts/looks.ts'
+import { ChartColour, ColourOrNone } from '../../charts/looks.ts'
 import { ChartSource, Gathering, Values, gather, nameFrom } from '../../changing/chart-source.ts'
 import {
   chartAt,
@@ -22,18 +22,25 @@ import {
 import { feeding } from '../../changing/linked-charts.ts'
 import { linksInKind, linksWithout } from '../../changing/links-after.ts'
 import { ChartAt, LabelLook, LineLook, PointRef, SeriesRef } from '../../changing/chart-words.ts'
+import { fitKinds } from '../../charts/trend-lines.ts'
 import { asStep } from './put-chart-back.ts'
 
 const Size = z.number().nonnegative()
 const Amounts = z.array(Size).min(1).max(100000)
+const FadeInput = z
+  .strictObject({ to: ChartColour, angle: z.number().min(0).max(359).optional() })
+  .nullable()
+  .optional()
+  .describe('Fade, downwards by default')
 const Point = z.strictObject({
   point: PointRef,
-  colour: ChartColour.nullable().optional(),
+  colour: ColourOrNone.nullable().optional(),
+  fade: FadeInput,
   label: z
     .union([z.string().max(2_000), LabelLook])
     .nullable()
     .optional()
-    .describe('Label text or style. null removes it'),
+    .describe('null removes it'),
   apart: z.int().min(0).max(400).optional().describe('Pie slice offset'),
 })
 export const SeriesErrors = z.union([
@@ -41,27 +48,35 @@ export const SeriesErrors = z.union([
   z.strictObject({ fixed: Size }),
   z.strictObject({ percent: Size }),
 ])
+const FitInput = z.union([
+  z.enum(fitKinds),
+  z.strictObject({
+    kind: z.enum(fitKinds),
+    order: z.int().min(2).max(6).optional().describe('For polynomial'),
+    over: z.int().min(2).max(255).optional().describe('For moving_average'),
+    name: z.string().min(1).max(255).optional(),
+    ...LineLook.shape,
+  }),
+])
 export const SeriesInput = z.strictObject({
   chart: ChartAt,
   series: z.union([z.literal('all'), SeriesRef]).describe('Name, number or all'),
   name: z.string().max(2_000).nullable().optional(),
   kind: z.enum(plainChartKinds).optional().describe('Use column, line or area for one series'),
   data: ChartSource.optional().describe('Kind changes only. Supply x/y for scatter, labels to leave it'),
-  mayLose: z.boolean().optional().describe('Allow kind change to drop fits, error bars and gap overrides'),
+  mayLose: z.boolean().optional().describe('Kind change may drop fits, errors and gaps'),
   axis: z.enum(['first', 'second']).optional(),
   ...LineLook.shape,
+  colour: ColourOrNone.optional(),
+  fade: FadeInput,
   markers: z.enum(['none', 'circle', 'square', 'diamond', 'triangle', 'dash', 'x', 'plus', 'star']).optional(),
   markerSize: z.int().min(2).max(72).optional(),
   smooth: z.boolean().optional(),
-  lineBlanks: z
-    .enum(lineBlanks)
-    .nullable()
-    .optional()
-    .describe('One unstacked line. null and Office use chart setting.'),
-  fit: z.literal('linear').nullable().optional(),
+  lineBlanks: z.enum(lineBlanks).nullable().optional().describe('One unstacked line. null: chart setting'),
+  fit: FitInput.nullable().optional().describe('Trend line. null removes all'),
   errors: SeriesErrors.nullable().optional(),
   labels: LabelLook.nullable().optional(),
-  labelTexts: Values.nullable().optional().describe('Point labels or their cells'),
+  labelTexts: Values.nullable().optional(),
   points: z.array(Point).min(1).max(1_000).optional(),
 })
 type Errors = z.infer<typeof SeriesInput>['errors'] | { readonly plusRange: string; readonly minusRange: string }
@@ -170,6 +185,7 @@ export const seriesChange = {
         name !== undefined ||
         labels !== undefined ||
         input.colour !== undefined ||
+        input.fade !== undefined ||
         input.width !== undefined ||
         input.dash !== undefined ||
         input.markers !== undefined ||
@@ -189,7 +205,7 @@ export const seriesChange = {
         for (const p of input.points ?? []) {
           const key = pointNamed(here, series, p.point, hidden)
           if (isRefusal(key)) return key
-          points.push({ key, colour: p.colour, label: p.label, apart: p.apart })
+          points.push({ key, colour: p.colour, fade: p.fade, label: p.label, apart: p.apart })
         }
         const changed = withSeriesLook(
           here,
@@ -200,6 +216,7 @@ export const seriesChange = {
             fit: input.fit,
             errors,
             colour: input.colour,
+            fade: input.fade,
             width: input.width,
             dash: input.dash,
             markers: input.markers,

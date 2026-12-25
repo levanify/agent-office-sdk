@@ -20,7 +20,7 @@ import { everyRight, rightsOn, type UsagePolicy, type UsageRights } from './usag
 
 export interface SessionRead {
   readonly historyDisplay?: '2026-12-19' | undefined
-  readonly what?: 'outline' | 'content' | 'object' | 'comments' | 'trace'
+  readonly what?: 'outline' | 'content' | 'object' | 'comments' | 'trace' | 'checks' | 'macros' | 'addIns'
   readonly place?: string
   readonly after?: string
   readonly limit?: number

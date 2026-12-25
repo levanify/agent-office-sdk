@@ -24,8 +24,8 @@ export const Values = z
     z.string().min(1).max(2_000).describe('Range, e.g. Revenue!B2:F2'),
     z.array(z.union([z.number(), z.string().max(2_000), z.null()])).max(100_000),
   ])
-  .describe('Numbers or cells. null leaves a gap')
-const Format = z.string().min(1).max(255).optional().describe('Excel format, e.g. 0.0%')
+  .describe('null leaves a gap')
+const Format = z.string().min(1).max(255).optional().describe('For typed numbers, e.g. 0.0%')
 const SeriesSource = z.strictObject({
   name: z.string().max(2_000).optional().describe('Name or cell, e.g. =Revenue!B1'),
   values: Values,
@@ -33,16 +33,11 @@ const SeriesSource = z.strictObject({
 })
 const PointsSource = z.strictObject({
   name: z.string().max(2_000).optional(),
-  ids: z
-    .string()
-    .min(1)
-    .max(2_000)
-    .optional()
-    .describe('Unique point ID range per group. Labels and colours track rows.'),
+  ids: z.string().min(1).max(2_000).optional().describe('Unique point ID range'),
   x: Values,
   y: Values,
   size: Values.optional(),
-  texts: Values.optional().describe('One label per point'),
+  texts: Values.optional(),
   format: Format,
 })
 export const ChartSource = z
@@ -55,27 +50,17 @@ export const ChartSource = z
       .describe('Labels and numbers, e.g. Revenue!A1:F6. Headers name series.'),
     seriesIn: z.enum(['columns', 'rows']).optional(),
     labels: Values.optional(),
-    outerLabels: z
-      .array(Values)
-      .min(1)
-      .max(7)
-      .optional()
-      .describe('Outer first (years over quarters). null repeats the last label.'),
+    outerLabels: z.array(Values).min(1).max(7).optional().describe('Outer first. null repeats the last label'),
     series: z.array(SeriesSource).min(1).max(255).optional(),
     points: z.array(PointsSource).min(1).max(255).optional().describe('Scatter or bubble'),
     sourceRevision: z.number().int().nonnegative().optional().describe('Require previewed workbook revision'),
-    artifact: z.string().max(200).optional().describe('External workbook ID for linked ranges'),
+    artifact: z.string().max(200).optional().describe('Workbook ID of linked ranges'),
     labelFormat: Format,
     oldIsFine: z.boolean().optional().describe('Only with human approval of stale or possibly stale data.'),
   })
   .describe('Use range, labels with series, or points')
 export const WholeChartSource = ChartSource.extend({
-  ids: z
-    .string()
-    .min(1)
-    .max(2_000)
-    .optional()
-    .describe('Unique category ID range. Link labels and values so labels and styles track rows.'),
+  ids: z.string().min(1).max(2_000).optional().describe('Unique category IDs, so styles track rows'),
 }).describe('Use range, labels with series, or points')
 export type ChartSource = z.infer<typeof WholeChartSource>
 export interface Gathered {

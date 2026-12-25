@@ -1,4 +1,5 @@
 import { readFileSync, rmSync } from 'node:fs'
+import { usualMegabytes } from './worker-memory.ts'
 import { workerService } from './worker-service.ts'
 
 const memory = (file: string): string => readFileSync('/sys/fs/cgroup/memory.' + file, 'utf8').trim()
@@ -7,9 +8,13 @@ const kills = (): number => {
   if (!Number.isSafeInteger(value)) throw new Error('Worker memory events unavailable')
   return value
 }
-if (memory('max') !== '2147483648' || memory('swap.max') !== '0') throw new Error('Require a 2048 MiB worker cgroup with swap disabled')
+function megabytesHere(): number {
+  const all = Number(memory('max')) / 1024 ** 2
+  if (Number.isInteger(all) && all >= usualMegabytes && memory('swap.max') === '0') return all
+  throw new Error(`Require a worker cgroup of at least ${usualMegabytes} MiB with swap disabled`)
+}
 kills()
 const path = '/worker/work'
 rmSync(path, { force: true })
 process.umask(0o077)
-workerService(kills).listen(path)
+workerService(kills, megabytesHere()).listen(path)

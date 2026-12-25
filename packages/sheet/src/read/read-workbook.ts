@@ -15,6 +15,10 @@ import type { WorkbookReader } from '../model/workbook.ts'
 import { contentOf } from './content.ts'
 import { readerFor } from './for-role.ts'
 import { Marks } from './marks.ts'
+import { westernWords, type Words } from '../file/macro-letters.ts'
+import { macrosOf, type MacroPage } from './macro-replies.ts'
+import { modelChecksOf, type ModelPage } from './model-checks.ts'
+import { vendorsOf, type VendorPage } from './vendor-replies.ts'
 import { objectsOf, type ObjectPage } from './objects.ts'
 import { outlineOf, type OutlineEntry } from './outline.ts'
 import { crosses } from '../model/boxes.ts'
@@ -24,7 +28,7 @@ import { traceOf } from './trace.ts'
 
 export interface ReadAsk extends Pick<SessionRead, 'historyDisplay'> {
   readonly editingAs?: PersonId | undefined
-  readonly what: 'outline' | 'content' | 'object' | 'comments' | 'trace'
+  readonly what: 'outline' | 'content' | 'object' | 'comments' | 'trace' | 'checks' | 'macros' | 'addIns'
   readonly place: string | undefined
   readonly after: string | undefined
   readonly limit: number
@@ -54,10 +58,14 @@ export interface SheetPart {
   readonly sources?: readonly TraceStep[]
   readonly complete?: boolean
   readonly stopped?: 'work_limit' | 'page_limit'
+  readonly macros?: MacroPage['macros']
+  readonly checks?: ModelPage['checks']
+  readonly addIns?: VendorPage['addIns']
+  readonly notes?: readonly string[]
   readonly marks: ReadonlyMap<Place, string>
   readonly next?: string
 }
-export function readSheet(whole: WorkbookReader, ask: ReadAsk): SheetPart | Refusal {
+export function readSheet(whole: WorkbookReader, ask: ReadAsk, words: Words = westernWords): SheetPart | Refusal {
   const book = readerFor(whole, ask.role),
     marks = new Map<Place, string>()
   switch (ask.what) {
@@ -75,6 +83,18 @@ export function readSheet(whole: WorkbookReader, ask: ReadAsk): SheetPart | Refu
     }
     case 'outline': {
       const found = outlineOf(book, ask)
+      return isRefusal(found) ? found : { ...found, marks }
+    }
+    case 'macros': {
+      const found = macrosOf(book, ask, words)
+      return isRefusal(found) ? found : { ...found, marks }
+    }
+    case 'addIns': {
+      const found = vendorsOf(book, ask)
+      return isRefusal(found) ? found : { ...found, marks }
+    }
+    case 'checks': {
+      const found = modelChecksOf(book, ask)
       return isRefusal(found) ? found : { ...found, marks }
     }
     case 'trace': {

@@ -61,3 +61,17 @@ it('N07 applies the same rule to records and averages [cap:FN-DSUM] [cap:FN-DCOU
   })
   expect(book.values('F1', 'F2', 'F3', 'F4', 'F5')).toEqual([254, 7, 15, 254 / 7, 2])
 })
+
+it('N07 does not count a number as greater than its own text, which keeps 15 digits [cap:FN-COUNTIFS] [cap:FN-SUMIFS]', () => {
+  const book = worked({
+    A1: 80.511988105646623,
+    A2: 88.101134558639941,
+    A3: 80.5,
+    ...Object.fromEntries([1, 2, 3].map((row) => ['B' + row, `=COUNTIFS(A$1:A$3,">"&A${row})+1`])),
+    C1: '=COUNTIF(A1:A3,"<="&A1)',
+    C2: '=COUNTIF(A1:A3,"="&A2)',
+    C3: '=SUMIFS(B1:B3,A1:A3,"<>"&A1)',
+    C4: '=COUNTIF(A1:A3,">80.5119881")',
+  })
+  expect(book.values('B1', 'B2', 'B3', 'C1', 'C2', 'C3', 'C4')).toEqual([2, 1, 3, 2, 1, 4, 2])
+})

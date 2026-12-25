@@ -12,6 +12,8 @@ import { readEscaped } from './escaped-text.ts'
 import type { OpenedFile } from './opened-file.ts'
 import { isSigned } from './unknown-parts.ts'
 import { writePivots } from './write-pivots.ts'
+import { nativeShares } from './pivot-measures-in-file.ts'
+import { filterRead } from './read-pivot-filter.ts'
 
 const groupNamed = (name: string): Pivot['rowDates'] =>
   (['year', 'quarter', 'month'] as const).find((bucket) => new RegExp(`\\(${bucket}\\)(?: \\d+)?$`).test(name))
@@ -65,7 +67,10 @@ function definition(
     rows = across?.column,
     columns = down?.column,
     values = table.columns[numberAt(data, 'fld') ?? -1]?.column
-  const aggregate = aggregations.find((a) => a === attribute(data, 'subtotal'))
+  const aggregate = aggregations.find((a) => a === attribute(data, 'subtotal')),
+    share = attribute(data, 'showDataAs'),
+    showAs = [...nativeShares].find(([, name]) => name === share)?.[0],
+    filter = filterRead(cached, shown, table.columns)
   if (
     at === undefined ||
     rows === undefined ||
@@ -104,6 +109,8 @@ function definition(
       ...(across?.bucket === undefined ? {} : { rowDates: across.bucket }),
       ...(down?.bucket === undefined ? {} : { columnDates: down.bucket }),
       ...(across?.order === undefined ? {} : { rowOrder: across.order }),
+      ...(showAs === undefined ? {} : { showAs }),
+      ...(filter === undefined ? {} : { filter }),
     },
     cache,
     records,

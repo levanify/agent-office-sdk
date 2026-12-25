@@ -43,14 +43,14 @@ function details(rule: FormatRule, looks: Pick<CellLooks, 'colour'>): Details {
     return {
       least: 0,
       most: 100,
-      gradient: true,
-      negative: undefined,
-      edge: undefined,
-      axis: 'automatic',
+      gradient: rule.bar?.solid !== true,
+      negative: rule.bar?.negative === undefined ? undefined : looks.colour(rule.bar.negative),
+      edge: rule.bar?.outline === undefined ? undefined : looks.colour(rule.bar.outline),
+      axis: rule.bar?.axis ?? 'automatic',
       axisColour: '#000000',
       leastIsAutomatic: false,
       mostIsAutomatic: false,
-      fromRight: false,
+      fromRight: rule.bar?.fromRight === true,
     }
   if (newer === undefined)
     return {

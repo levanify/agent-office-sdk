@@ -72,7 +72,7 @@ function notesOn(
   for (const [index, series] of list.entries()) {
     if ('lineBlanks' in series && series.lineBlanks !== undefined)
       notes.push(`${nameOf(series, index)} · ${series.lineBlanks === 'gap' ? 'leave gaps' : 'join across gaps'}`)
-    const { fit, errors } = analysisOf(series.kept, 'keys' in series ? series.keys.length : keys.length)
+    const { fits, errors } = analysisOf(series.kept, 'keys' in series ? series.keys.length : keys.length)
     const amounts = !errors
       ? ''
       : 'fixed' in errors
@@ -80,11 +80,11 @@ function notesOn(
         : 'percent' in errors
           ? String(errors.percent) + '%'
           : 'paired amounts'
-    if (fit === 'linear' || errors)
+    if (fits.length > 0 || errors)
       notes.push(
         [
           nameOf(series, index),
-          ...(fit === 'linear' ? ['linear fit'] : []),
+          ...fits.map((fit) => `${fit.replace('_', ' ')}${fit === 'moving_average' ? '' : ' fit'}`),
           ...(errors ? ['error bars ' + amounts] : []),
         ].join(' · '),
       )

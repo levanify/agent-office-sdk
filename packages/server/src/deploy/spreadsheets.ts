@@ -42,6 +42,7 @@ import {
   type Workbook,
   type WorkbookReader,
 } from '@office/sheet'
+import { wordsOf } from '../pictures/drawn-pictures.ts'
 import { serve, type Served } from '../artifacts/open-file.ts'
 import { weightOf } from '../artifacts/file-weight.ts'
 import { citedFiles } from './cited-files.ts'
@@ -65,9 +66,18 @@ function binaryWriter(write: typeof leaveAsXls, format: 'XLS' | 'XLSB'): typeof 
 function weighs(snapshot: Uint8Array): number {
   const packed = sizesIn(snapshot)?.find(({ name }) => name === 'cells.bin')
   if (packed === undefined) return weightOf(snapshot)
-  const { cells, texts, formulas, parts } = tallyCells(packed.isSqueezed ? inflateRawSync(packed.data) : packed.data)
+  const { cells, numbers, texts, spilled, formulas, parts, different } = tallyCells(
+    packed.isSqueezed ? inflateRawSync(packed.data) : packed.data,
+  )
   return (
-    weightOf(snapshot, { 'cells.bin': 0, 'texts.json': 4 }) + cells * 560 + texts * 450 + formulas * 1_200 + parts * 500
+    weightOf(snapshot, { 'cells.bin': 0, 'texts.json': 4 }) +
+    cells * 52 +
+    numbers * 150 +
+    texts * 370 +
+    spilled * 650 +
+    formulas * 750 +
+    parts * 20 +
+    different * 490
   )
 }
 export const spreadsheets = (fonts: FontBook): Served<'spreadsheet'> =>
@@ -93,7 +103,7 @@ export const spreadsheets = (fonts: FontBook): Served<'spreadsheet'> =>
       return textSheet(book, format, place)
     },
     read: (book, ask) => {
-      const result = readSheet(book, { ...ask, includeNotes: true })
+      const result = readSheet(book, { ...ask, includeNotes: true }, wordsOf)
       if (
         isRefusal(result) ||
         ask.what !== 'outline' ||
@@ -121,7 +131,7 @@ export const spreadsheets = (fonts: FontBook): Served<'spreadsheet'> =>
     linksShown: linksIn,
     cites: citedFiles,
     withoutNumbers,
-    changed: changedPlaces,
+    changed: (book, recorded, ask) => changedPlaces(book, recorded, ask, wordsOf),
     differences: differencesOf,
     guarded: guardedParts,
     cameBack,

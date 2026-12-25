@@ -29,7 +29,7 @@ import { anchorOf, slideAddress } from '../model/address.ts'
 import { commentAnchor, commentHome } from '../model/comment-anchor.ts'
 
 export interface ReadAsk extends Pick<SessionRead, 'historyDisplay'> {
-  readonly what: 'outline' | 'content' | 'object' | 'comments' | 'trace'
+  readonly what: 'outline' | 'content' | 'object' | 'comments' | 'trace' | 'checks' | 'macros' | 'addIns'
   readonly place: string | undefined
   readonly after: string | undefined
   readonly limit: number
@@ -300,6 +300,10 @@ export function read(full: DeckReader, asked: ReadAsk, fonts?: FontBook): DeckPa
       const { items, next } = cut(all, ask)
       return { comments: items, marks: new Map(), ...next }
     }
+    case 'checks':
+    case 'macros':
+    case 'addIns':
+      return refuse('unsupported', 'Only a workbook has checks, macros and add-in formulas to read')
     case 'trace': {
       const all = traceOf(deck, ask.place, ask.only)
       if (isRefusal(all)) return all

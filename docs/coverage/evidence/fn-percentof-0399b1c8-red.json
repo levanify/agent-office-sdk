@@ -1,0 +1,11 @@
+{
+  "id": "FN-PERCENTOF",
+  "kind": "red",
+  "build": "0399b1c8f02157615cfd1b4c6308c2d3f861a8c2",
+  "run": "Bun 1.5.0 on the main branch before the repairs for large models",
+  "fixture": "packages/sheet/src/changing/large-model-repairs.test.ts",
+  "expected": "[\n-   \"x, 2, y, 4, Total, 6\",\n-   \", p, q, x, 1, 3, y, , 2\",\n-   0.375,\n+   null,\n+   null,\n+   null,\n  ]\n\n- Expected  - 3\n+ Received  + 3",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n-   \"x, 2, y, 4, Total, 6\",\n-   \", p, q, x, 1, 3, y, , 2\",\n-   0.375,\n+   null,\n+   null,\n+   null,\n  ]\n\n- Expected  - 3\n+ Received  + 3",
+  "file": "packages/sheet/src/changing/large-model-repairs.test.ts",
+  "title": "N05 groups lists by their rows and by their columns [cap:FN-GROUPBY] [cap:FN-PIVOTBY] [cap:FN-PERCENTOF]"
+}

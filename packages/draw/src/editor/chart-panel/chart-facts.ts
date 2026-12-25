@@ -1,5 +1,5 @@
 import { bubbleSizing, type BubbleSizing } from '../../charts/bubble-size.ts'
-import { analysisOf, errorRanges, type ErrorRanges, type Analysis } from '../../charts/series-analysis.ts'
+import { analysisOf, errorRanges, type ErrorRanges, type Analysed } from '../../charts/series-analysis.ts'
 import { areaBlanks, type AreaBlanks } from '../../charts/area-blanks.ts'
 import { attribute, child, type Element } from '@office/ooxml'
 import { canSwitchPoints, plainChartKinds } from '../../charts/kind-options.ts'
@@ -33,7 +33,7 @@ export interface SeriesFacts {
   readonly lineBlanks?: LineBlanks | 'chart'
   readonly dots?: readonly string[]
   readonly canBindErrors: boolean
-  readonly analysis: Analysis & { readonly ranges?: ErrorRanges | undefined }
+  readonly analysis: Analysed & { readonly ranges?: ErrorRanges | undefined }
   readonly count: number
   readonly canFit: boolean
   readonly name: string

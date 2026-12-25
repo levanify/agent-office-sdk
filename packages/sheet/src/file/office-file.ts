@@ -107,7 +107,7 @@ export function leaveAsOffice(
         if (pivot.state !== 'current')
           return refuse(
             'unconfirmed',
-            `Refresh or remove the pivot at ${pivot.at} before exporting, or choose a clean or numbers-only copy to keep the values it shows now`,
+            `Refresh the pivot at ${pivot.at} with setPivot and only that "at", or remove it, before exporting, or choose a clean or numbers-only copy to keep the values it shows now`,
           )
         if (pivot.nativeProblem !== undefined)
           return refuse(

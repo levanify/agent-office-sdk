@@ -17,11 +17,12 @@ import type {
   PointLabel,
   PointStyle,
 } from './chart-spec.ts'
-import { asColourElement, markerPainted, paintedWith } from './convert-series.ts'
+import { asColourElement, markerPainted, paintedWith, unpainted } from './convert-series.ts'
 import { markerOf, noMarker, plainLabels, seriesColour, seriesKept, type House } from './defaults.ts'
 import { settled } from './derived.ts'
 import { withGaugeLook } from './gauge.ts'
 import { stockKindOf } from './stock.ts'
+import { fadedWith, type Fade } from './fades.ts'
 import { richText, withLine, withWords, words, type Colour, type DashName, type WordChange } from './looks.ts'
 
 export interface LabelChange {
@@ -88,6 +89,7 @@ const pointFollowing = (p: PointLabel, change: LabelChange): PointLabel =>
 export interface PointChange {
   readonly key: number
   readonly colour?: Colour | null | undefined
+  readonly fade?: Fade | null | undefined
   readonly label?: string | LabelChange | null | undefined
   readonly apart?: number | undefined
 }
@@ -149,43 +151,57 @@ function pointStyle(
   change: PointChange,
   drawn: Drawn,
 ): readonly PointStyle[] {
-  if (change.colour === undefined && change.apart === undefined) return points
+  if (change.colour === undefined && change.apart === undefined && change.fade === undefined) return points
   const old = points.find((p) => p.key === change.key)?.parts ?? [],
     rest = points.filter((p) => p.key !== change.key),
     others = old.filter(
       (e) => e.name !== 'c:spPr' && e.name !== 'c:marker' && (change.apart === undefined || e.name !== 'c:explosion'),
     ),
     apart = change.apart === undefined || change.apart === 0 ? [] : [value('c:explosion', change.apart)]
-  if (change.colour === undefined || change.colour === null) {
+  if ((change.colour === undefined && change.fade === undefined) || change.colour === null) {
     const kept =
       change.colour === null ? [...others, ...apart] : [...old.filter((e) => e.name !== 'c:explosion'), ...apart]
     return kept.length === 0 ? rest : [...rest, { key: change.key, parts: kept }]
   }
-  const colour = asColourElement(change.colour),
+  const was = old.find((e) => e.name === 'c:spPr') ?? s.look,
+    isUnpainted = change.colour === 'none',
+    ink = isUnpainted ? seriesColour(s.number) : (change.colour ?? seriesColour(s.number)),
+    colour = asColourElement(ink),
     byMarker = kindRules[drawn].stroked || drawn === 'dots'
   if (byMarker) {
     const shown =
         s.marker !== undefined && child(s.marker, 'c:symbol')?.attributes['val'] !== 'none'
           ? s.marker
-          : markerOf('circle', 7, change.colour),
+          : markerOf('circle', 7, ink),
       marker =
         markerPainted(
           child(shown, 'c:spPr') === undefined ? put('c:marker', shown, element('c:spPr')) : shown,
           colour,
         ) ?? shown
-    return [...rest, { key: change.key, parts: [marker, ...others] }]
+    const bare = isUnpainted ? put('c:marker', marker, unpainted(child(marker, 'c:spPr'), 'column')) : marker
+    return [...rest, { key: change.key, parts: [bare, ...others] }]
   }
   const bars = others.some((e) => e.name === 'c:invertIfNegative') ? [] : seriesKept(drawn)
   return [
     ...rest,
     {
       key: change.key,
-      parts: [...bars, ...others, ...apart, paintedWith(old.find((e) => e.name === 'c:spPr') ?? s.look, colour, drawn)],
+      parts: [
+        ...bars,
+        ...others,
+        ...apart,
+        fadedWith(
+          change.colour === undefined ? was : isUnpainted ? unpainted(was, drawn) : paintedWith(was, colour, drawn),
+          change.fade,
+          colour,
+        ),
+      ],
     },
   ]
 }
 
 export interface SeriesLook extends Analysis {
+  readonly fade?: Fade | null | undefined
   readonly name?: Name | null | undefined
   readonly colour?: Colour | undefined
   readonly width?: number | undefined
@@ -253,19 +269,32 @@ export function withSeriesLook(chart: Chart, number: number, change: SeriesLook,
       (change.markerSize < limits.markerSize[0] || change.markerSize > limits.markerSize[1])
     )
       wrong = refuse('invalid', 'A marker is between 2 and 72 points')
-    const colour = change.colour === undefined ? undefined : asColourElement(change.colour),
+    const isUnpainted = change.colour === 'none',
+      colour = change.colour === undefined || isUnpainted ? undefined : asColourElement(change.colour),
       coloured =
         colour === undefined
-          ? s.look
+          ? isUnpainted
+            ? unpainted(s.look, drawn === 'dots' ? 'line' : drawn)
+            : s.look
           : drawn === 'dots'
             ? child(child(s.look, 'a:ln'), 'a:noFill') === undefined
               ? paintedWith(s.look, colour, 'line')
               : s.look
             : paintedWith(s.look, colour, drawn)
+    const joins =
+        drawn === 'dots' && (change.width !== undefined || change.dash !== undefined || change.smooth === true),
+      drawnLine =
+        joins && child(child(coloured, 'a:ln'), 'a:noFill') !== undefined
+          ? paintedWith(coloured, colour ?? asColourElement(seriesColour(s.number)), 'line')
+          : coloured
+    if (change.fade && (rule.stroked || drawn === 'dots'))
+      wrong = refuse('invalid', 'Only something with an area can fade, such as a column, a bar, an area or a slice')
+    const faded =
+      change.fade === undefined ? drawnLine : fadedWith(drawnLine, change.fade, asColourElement(seriesColour(s.number)))
     const lined =
         change.width === undefined && change.dash === undefined
-          ? coloured
-          : withLine(coloured, { width: change.width, dash: change.dash }),
+          ? faded
+          : withLine(faded, { width: change.width, dash: change.dash }),
       shown = colour === undefined ? s.marker : markerPainted(s.marker, colour),
       old = child(shown, 'c:symbol')?.attributes['val']
     const marker = !symbols
@@ -273,7 +302,11 @@ export function withSeriesLook(chart: Chart, number: number, change: SeriesLook,
       : change.markers === 'none'
         ? noMarker()
         : shown === undefined || old === 'none'
-          ? markerOf(change.markers ?? 'circle', change.markerSize ?? 7, change.colour ?? seriesColour(s.number))
+          ? markerOf(
+              change.markers ?? 'circle',
+              change.markerSize ?? 7,
+              isUnpainted ? seriesColour(s.number) : (change.colour ?? seriesColour(s.number)),
+            )
           : sizedMarker(shown, change)
     const labels = change.labels === undefined ? s.labels : labelsWith(s.labels, change.labels, drawn, size)
     const allowed =

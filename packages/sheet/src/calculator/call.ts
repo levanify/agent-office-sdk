@@ -1,9 +1,25 @@
-import type { Scalar } from '../model/cell.ts'
+import type { ErrorValue, Scalar } from '../model/cell.ts'
 import type { SheetFunction, Take } from '../values/define-function.ts'
 import type { Desk } from '../values/desk.ts'
+import { weighed } from '../values/long-text.ts'
 import { toNumber, toText, toTruth } from '../values/reading.ts'
-import { Block, Lambda, LeftOut, Range, Several, failed, failures, isFailure, type Value } from '../values/value.ts'
-import { isMany, spreadResults } from './spreading.ts'
+import {
+  Block,
+  Lambda,
+  LeftOut,
+  Range,
+  Several,
+  failed,
+  failures,
+  isFailure,
+  type Each,
+  type Value,
+} from '../values/value.ts'
+import { readsEachRange } from './array-inputs.data.ts'
+import { pointingFunctions, repeatableFunctions } from './repeatable-functions.data.ts'
+import { chosen } from './choosing.ts'
+import type { Bench } from './shared-steps.ts'
+import { isMany, shapeOf, spreadResults } from './spreading.ts'
 
 export interface Frame {
   readonly references: readonly Value[]
@@ -62,16 +78,41 @@ function finite(value: Value): Value {
     ? value
     : new Block(value.rows, value.columns, values.map(inRange), { rows, columns, rest: inRange(rest) })
 }
+const plainOr = (taken: unknown, otherwise: ErrorValue): Scalar =>
+  taken === null || typeof taken === 'number' || typeof taken === 'string' || typeof taken === 'boolean'
+    ? taken
+    : otherwise
+const isReady = (kind: Slot['kind'], value: Value): boolean =>
+  typeof value === 'number'
+    ? kind === 'number' || kind === 'value' || kind === 'values' || kind === 'strict'
+    : (typeof value === 'string' || value === null) && kind === 'value'
+const read = (desk: Desk, value: Value): void => {
+  if (value instanceof Block) desk.spend((value.filled.rows * value.filled.columns) / 8)
+  else weighed(desk, value)
+}
+function made(desk: Desk, value: Value): Value {
+  if (value instanceof Block) desk.spend(value.filled.values.length / 8)
+  return weighed(desk, finite(value))
+}
+const holdsOne = (value: Value): boolean => value instanceof Block && value.rows === 1 && value.columns === 1
 const firstOf = (desk: Desk, value: Value): Scalar =>
   value instanceof Range ? desk.read(value, 0, 0) : value instanceof Block ? value.at(0, 0) : desk.one(value)
 export const takesOne = (f: SheetFunction, at: number): boolean => isOne(slot(takeAt(f, at)).kind)
+export const readsRange = (f: SheetFunction, at: number): boolean => {
+  const { kind } = slot(takeAt(f, at))
+  return kind === 'range' || ((kind === 'values' || kind === 'arrays') && readsEachRange.has(f.name))
+}
 export type Spreads = 'every' | 'lists' | 'none'
-export function callOf(f: SheetFunction, inputs: readonly Run[], spreads: Spreads, desk: Desk): Run {
+export function callOf(f: SheetFunction, inputs: readonly Run[], spreads: Spreads, desk: Bench): Run {
   const regional = f.asks.includes('currency region')
   const slots = inputs.map((_, i) => slot(takeAt(f, i))),
+    reads = inputs.map((_, i) => readsRange(f, i)),
     starred = f.takes.at(-1)?.endsWith('*') === true,
     fixed = starred ? f.takes.length - 1 : f.takes.length,
-    group = f.again.length
+    group = f.again.length,
+    isIf = f.name === 'IF',
+    isPointing = pointingFunctions.has(f.name),
+    isRepeatable = repeatableFunctions.has(f.name)
   const arranged = (taken: readonly unknown[]): readonly unknown[] => {
     if (starred) return [...taken.slice(0, fixed), taken.slice(fixed)]
     if (group === 0) return taken
@@ -79,25 +120,39 @@ export function callOf(f: SheetFunction, inputs: readonly Run[], spreads: Spread
     for (let i = fixed; i < taken.length; i += group) groups.push(taken.slice(i, i + group))
     return [...taken.slice(0, fixed), groups]
   }
-  return (frame) => {
-    desk.spend(1)
+  const [test, whenTrue, whenFalse] = inputs
+  const called = (frame: Frame, first?: Value): Value => {
     const taken: unknown[] = [],
-      many: { readonly at: number; readonly value: Value }[] = []
-    for (const [i, { kind, skipped }] of slots.entries()) {
-      const run = inputs[i]
-      if (run === undefined) break
+      many: { readonly at: number; readonly value: Value; readonly each?: Each }[] = [],
+      laters: (() => Value)[] = []
+    for (let i = 0; i < slots.length; i++) {
+      const run = inputs[i],
+        own = slots[i]
+      if (run === undefined || own === undefined) break
+      const { kind, skipped } = own
       if (kind === 'later') {
         let found: { readonly value: Value } | undefined
-        taken.push((): Value => (found ??= { value: run(frame) }).value)
+        const later = (): Value => (found ??= { value: run(frame) }).value
+        taken.push(later)
+        if (isIf) laters.push(later)
         continue
       }
-      const value = run(frame)
-      if (value instanceof Block) desk.spend((value.filled.rows * value.filled.columns) / 8)
-      if (skipped && value instanceof LeftOut) taken.push(undefined)
+      const value = i === 0 && first !== undefined ? first : run(frame)
+      if (isReady(kind, value)) {
+        taken.push(value)
+        continue
+      }
+      if (!isPointing) read(desk, value)
+      const each = value instanceof Block && reads[i] === true ? value.each : undefined
+      if (each !== undefined && value instanceof Block) {
+        many.push({ at: i, value: new Block(each.rows, each.columns, Array.from(each.values.keys())), each })
+        taken.push(undefined)
+      } else if (skipped && value instanceof LeftOut) taken.push(undefined)
       else if (kind === 'strict' && ((value instanceof Range && !value.single) || value instanceof Several))
         return failures.value
       else if (isOne(kind)) {
-        if ((spreads === 'every' && isMany(value)) || (spreads === 'lists' && value instanceof Block)) {
+        const whole = f.gives === 'block' && holdsOne(value)
+        if (!whole && ((spreads === 'every' && isMany(value)) || (spreads === 'lists' && value instanceof Block))) {
           many.push({ at: i, value })
           taken.push(undefined)
           continue
@@ -116,24 +171,75 @@ export function callOf(f: SheetFunction, inputs: readonly Run[], spreads: Spread
         taken.push(value)
       else return failed(value) ? value : failures.value
     }
-    if (many.length === 0) return finite(f.calculate(desk, arranged(taken)))
+    if (many.length === 0) return made(desk, f.calculate(desk, arranged(taken)))
     const eachTime =
       1 + taken.reduce((sum: number, t) => sum + (t instanceof Block ? (t.filled.rows * t.filled.columns) / 8 : 0), 0)
-    return spreadResults(
-      desk,
-      many.map((m) => blockFor(desk, m.value)),
-      (values) => {
-        desk.spend(eachTime)
-        const all = [...taken]
-        for (const [j, { at }] of many.entries()) {
-          const kind = slots[at]?.kind ?? 'value',
-            read = converted(kind, values[j] ?? null, desk, regional)
-          if (kind !== 'value' && isFailure(read)) return read
-          all[at] = read
+    const blocks = many.map((m) => blockFor(desk, m.value)),
+      kinds = many.map(({ at }) => slots[at]?.kind ?? 'value'),
+      ranges: Value[] = []
+    const once = (values: readonly Scalar[]): Value => {
+      desk.spend(eachTime)
+      const all = [...taken]
+      for (let j = 0; j < many.length; j++) {
+        const own = many[j]
+        if (own === undefined) break
+        const { at, each } = own,
+          picked = weighed(desk, values[j] ?? null)
+        if (each !== undefined) {
+          const range = typeof picked === 'number' ? (each.values[picked] ?? failures.missing) : picked
+          if (!(range instanceof Range)) return failed(range) ? range : failures.value
+          all[at] = range
+          continue
         }
-        const result = finite(f.calculate(desk, arranged(all)))
-        return f.gives === 'block' ? firstOf(desk, result) : result
-      },
-    )
+        const kind = kinds[j] ?? 'value',
+          read = converted(kind, picked, desk, regional)
+        if (kind !== 'value' && isFailure(read)) return read
+        all[at] = read
+      }
+      const result = made(desk, f.calculate(desk, arranged(all)))
+      return f.gives === 'block' ? firstOf(desk, result) : result
+    }
+    const [tests] = blocks,
+      [yes, no] = laters
+    if (isIf && many.length === 1 && many[0]?.at === 0 && tests !== undefined && yes !== undefined) {
+      const picked = chosen(desk, tests, yes, no ?? ((): Value => false))
+      if (picked !== undefined) return picked
+    }
+    if (f.gives !== 'range') {
+      const make = (): Block => spreadResults(desk, blocks, once)
+      return isRepeatable
+        ? desk.steps.of(
+            desk,
+            `${f.name}${desk.date1904 ? 'd' : ''}`,
+            taken.map((t, i) => {
+              const j = many.findIndex((m) => m.at === i)
+              return j < 0 ? plainOr(t, failures.value) : (blocks[j] ?? null)
+            }),
+            make,
+          )
+        : make()
+    }
+    const together = spreadResults(desk, blocks, (values) => {
+        const result = once(values)
+        ranges.push(result)
+        return result
+      }),
+      { rows, columns } = shapeOf(blocks)
+    return ranges.length === rows * columns && ranges.some((r) => r instanceof Range)
+      ? together.withEach({ rows, columns, values: ranges })
+      : together
+  }
+  if (isIf && test !== undefined && whenTrue !== undefined)
+    return (frame) => {
+      desk.spend(1)
+      const value = test(frame)
+      if (typeof value === 'object' && value !== null) return called(frame, value)
+      const truth = toTruth(value)
+      if (typeof truth !== 'boolean') return truth
+      return weighed(desk, finite(truth ? whenTrue(frame) : whenFalse === undefined ? false : whenFalse(frame)))
+    }
+  return (frame) => {
+    desk.spend(1)
+    return called(frame)
   }
 }

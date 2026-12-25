@@ -21,6 +21,7 @@ const names = [
   'OFFICE_RECORD',
   'OFFICE_SERVER_NAME',
   'OFFICE_TRIAL_FILE',
+  'OFFICE_WORKER_MEMORY',
 ] as const
 type Name = (typeof names)[number]
 const isOrigin = (text: string): boolean =>
@@ -34,6 +35,14 @@ export function artifactProviders(environment: Environment): Pick<StartOptions, 
     return mode.data === 'true'
   }
   return enabled('OFFICE_PDF_PAGES') ? { pdfPages: true } : {}
+}
+
+export function workerMemoryIn(environment: Environment): Pick<StartOptions, 'workerMemory'> {
+  const given = environment['OFFICE_WORKER_MEMORY']?.trim() ?? '',
+    workerMemory = Number(given === '' ? 2_048 : given)
+  if (!Number.isInteger(workerMemory) || workerMemory < 2_048 || workerMemory > 65_536)
+    throw new CannotStart(`OFFICE_WORKER_MEMORY is "${given}". It is a number of MB from 2048 to 65536, such as 4096`)
+  return workerMemory === 2_048 ? {} : { workerMemory }
 }
 
 export async function readSettings(
@@ -104,6 +113,7 @@ export async function readSettings(
     )
   return {
     ...providers,
+    ...workerMemoryIn(environment),
     address: new URL(origin).origin,
     port,
     host: given('OFFICE_HOST') ?? '127.0.0.1',

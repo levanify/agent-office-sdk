@@ -63,7 +63,7 @@ export function criterion(wanted: Scalar, date1904 = false): Judge {
     return judge(
       (v) =>
         typeof v === 'number'
-          ? by(v - n)
+          ? by(leftover(v, n, v - n))
           : turned || (order === '=' && typeof v === 'string' && numberIn(v, { date1904 }) === n),
       { numbers: numbers ?? { around: n }, texts: order === '=' ? { reading: n } : 'none', turned },
     )

@@ -143,7 +143,7 @@ export const StyleChange = record({
 export type StyleChange = z.infer<typeof StyleChange>
 
 export function whyNotFormat(code: string): Refusal<'invalid'> | undefined {
-  const plain = code.replace(/"[^"]*"|\\.|[_*]./g, ''),
+  const plain = code.replace(/"[^"]*"|\\.|[_*]./gs, ''),
     bad = /["\\]|\[[^\]]*$|^[^[]*\]/.exec(plain)
   if (bad !== null) return refuse('invalid', `The number format ${code} has a quote or a bracket that is not closed`)
   const bare = plain.replace(/\[[^\][]*\]/g, '')

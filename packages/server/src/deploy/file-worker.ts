@@ -22,7 +22,9 @@ workFor(async (report) => {
   const fontFolder = new URL(given.fontFolder)
   const office = await joinedTypes(fontFolder),
     painter = await picturePainter(fontFolder)
-  const defaults = new Workbench(registryOf(office), painter, report)
+  const defaults = new Workbench(registryOf(office), painter, report, () => {
+    Bun.gc(true)
+  })
   let pages: Workbench | undefined
   return {
     async carryOut(task) {

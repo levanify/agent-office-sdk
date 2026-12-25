@@ -1,3 +1,4 @@
+import { KeptMarks } from './kept-marks.ts'
 import type { Navigation, Viewport, PdfCopies } from '@office/pdf'
 import type { DelimitedInput, DelimitedOutput, SlideOutput } from '@office/core'
 import {
@@ -225,6 +226,7 @@ export function serve<Reader, Writer extends Reader, Name extends ArtifactKind =
         role === 'editor' || role === 'owner'
           ? file.reader
           : new OpenArtifact<Reader, Writer>(type.core, type.snapshotFor(file.reader, role, cut)).reader,
+      kept = new KeptMarks(() => type.marks(file.reader)),
       linkedFor = (role: Role): Reader => ((type.links?.(file.reader) ?? []).length === 0 ? file.reader : shownTo(role))
     return {
       type: type.name,
@@ -236,17 +238,18 @@ export function serve<Reader, Writer extends Reader, Name extends ArtifactKind =
         if (rules === undefined) return type.core.authorize === undefined ? undefined : 'unknown'
         return rules.length === 0 ? undefined : JSON.stringify(rules)
       },
-      request: (edits, context, settle, guard) => file.request(edits, context, settle, guard),
-      accept: (edits, settle, guard, from, startsFrom) => file.accept(edits, settle, guard, from, startsFrom),
+      request: (edits, context, settle, guard) => kept.change(() => file.request(edits, context, settle, guard)),
+      accept: (edits, settle, guard, from, startsFrom) =>
+        kept.change(() => file.accept(edits, settle, guard, from, startsFrom)),
       replay: (recorded) => {
-        file.replay(recorded)
+        kept.change(() => file.replay(recorded))
       },
       takeBack: (recorded) => {
-        file.takeBack(recorded)
+        kept.change(() => file.takeBack(recorded))
       },
       clashes: (mine, theirs) => file.clashes(mine, theirs),
-      settle: (context) => file.settle(context),
-      settledWith: (unsettled, context) => file.settledWith(unsettled, context),
+      settle: (context) => kept.change(() => file.settle(context)),
+      settledWith: (unsettled, context) => kept.change(() => file.settledWith(unsettled, context)),
       save: () => file.save(),
       ...(exportSelection === undefined
         ? {}
@@ -296,8 +299,8 @@ export function serve<Reader, Writer extends Reader, Name extends ArtifactKind =
       },
       shownAt: (place) => type.shownAt(file.reader, place),
       valueAt: (address) => type.valueAt?.(file.reader, address),
-      markOf: (place) => type.marks(file.reader)(place),
-      marks: () => type.marks(file.reader),
+      markOf: (place) => kept.now()(place),
+      marks: kept.now,
       links: (role = 'owner') => type.links?.(linkedFor(role)) ?? [],
       linksShown: (role, place) => type.linksShown?.(linkedFor(role), place) ?? [],
       cites: (role = 'owner') => type.cites?.(shownTo(role)) ?? [],
@@ -336,6 +339,7 @@ export function serve<Reader, Writer extends Reader, Name extends ArtifactKind =
         return copy
       },
       close: () => {
+        kept.forget()
         file.close()
       },
     }

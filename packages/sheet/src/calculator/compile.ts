@@ -1,16 +1,17 @@
 import { versionedFunction } from './named-in.ts'
 import type { NonEmpty } from '@office/core'
-import type { Desk } from '../values/desk.ts'
 import { Block, Lambda, LeftOut, Range, Several, failed, failures, type Value } from '../values/value.ts'
 import { callOf, fitsCount, takeAt, takesOne, type Frame, type Run, type Words } from './call.ts'
 import type { SheetWords } from './formula-tokens.ts'
 import type { Operand, Tree } from './formula-tree.ts'
+import { functionGiven, functionIn, functionsStacked } from './function-inputs.ts'
 import { functionNamed } from './function-list.ts'
-import { signWork, workFor, type Habits } from './operators.ts'
+import type { Bench } from './shared-steps.ts'
+import { signWork, weighing, workFor, type Habits } from './operators.ts'
 import { isMany, spread } from './spreading.ts'
 import type { TableWords } from './table-words.ts'
 
-export interface Workplace extends Desk, Habits {
+export interface Workplace extends Bench, Habits {
   readonly named: (name: string, sheet: SheetWords | undefined) => Value | undefined
   readonly tableNamed: (table: string, words: TableWords) => Value
   readonly spotNamed: (text: string, sheet: SheetWords | undefined) => Value
@@ -148,16 +149,21 @@ class Compiler {
     const first = operand(firstTree)
     const steps = rest.map(({ by, right }, i) => ({
       run: operand(right),
-      work: workFor(by, scope.last && i === rest.length - 1, place),
+      by: `${by}${scope.last && i === rest.length - 1 ? '!' : ''}`,
+      work: weighing(by, workFor(by, scope.last && i === rest.length - 1, place), place),
     }))
     return (frame) => {
       let so: Value = first(frame)
-      for (const { run, work } of steps) {
+      for (const { run, by, work } of steps) {
         const right = run(frame)
-        so =
-          isMany(so) || isMany(right)
-            ? spread(place, blockOf(place, so), blockOf(place, right), work)
-            : work(place.one(so), place.one(right))
+        if (isMany(so) || isMany(right)) {
+          const a = blockOf(place, so),
+            b = blockOf(place, right),
+            make = (): Block => spread(place, a, b, work, by)
+          so = by.startsWith('&')
+            ? make()
+            : place.steps.of(place, `${by}${place.textIsZero ? 'z' : ''}${place.date1904 ? 'd' : ''}`, [a, b], make)
+        } else so = work(place.one(so), place.one(right))
       }
       return so
     }
@@ -185,12 +191,14 @@ class Compiler {
       if (!fitsCount(f, trees.length)) return () => failures.value
       return callOf(
         f,
-        trees.map((t, i) => this.run(t, takeAt(f, i).startsWith('array') ? { ...scope, arrays: true } : scope)),
+        trees.map((_, i) =>
+          this.#input(name, trees, i, takeAt(f, i).startsWith('array') ? { ...scope, arrays: true } : scope),
+        ),
         scope.arrays ? 'every' : trees.some((tree) => holdsList(tree)) ? 'lists' : 'none',
         place,
       )
     }
-    const inputs = trees.map((t) => this.run(t, scope)),
+    const inputs = trees.map((_, i) => this.#input(name, trees, i, scope)),
       word = scope.words.includes(lower)
     return (frame) => {
       const what = word ? wordIn(frame.words, lower) : place.named(name, undefined)
@@ -204,6 +212,46 @@ class Compiler {
             ? what
             : failures.reference
     }
+  }
+  #input(called: string, trees: readonly Tree[], at: number, scope: Scope): Run {
+    const tree = trees[at],
+      stacked = functionsStacked(called, trees, at)
+    if (tree === undefined) return () => failures.value
+    if (stacked !== undefined) return this.#stack(stacked, scope)
+    return functionGiven(called, trees, at) === undefined ? this.run(tree, scope) : this.#function(tree, scope)
+  }
+  #stack(trees: readonly Tree[], scope: Scope): Run {
+    const runs = trees.map((tree) => ({
+      called: functionIn(tree) ?? '',
+      run: functionIn(tree) === undefined ? this.run(tree, scope) : this.#function(tree, scope),
+    }))
+    return (frame) => {
+      const several = runs.flatMap(({ called, run }) => {
+          const lambda = run(frame)
+          return lambda instanceof Lambda ? [{ called, lambda }] : []
+        }),
+        first = several[0]?.lambda
+      return first === undefined || several.length < runs.length
+        ? failures.value
+        : new Lambda(first.least, first.most, first.run, several)
+    }
+  }
+  #function(tree: Tree, scope: Scope): Run {
+    const f = functionNamed(functionIn(tree) ?? '')
+    if (f === undefined || tree.kind !== 'name' || scope.words.includes(tree.name.toLowerCase()))
+      return this.run(tree, scope)
+    const place = this.#place,
+      lambda = new Lambda(f.least, f.most, (inputs) =>
+        fitsCount(f, inputs.length)
+          ? callOf(
+              f,
+              inputs.map((value) => () => value),
+              'every',
+              place,
+            )({ references: [], words: undefined })
+          : failures.value,
+      )
+    return () => place.named(tree.name, undefined) ?? lambda
   }
   #applied(what: Value, inputs: readonly Run[], frame: Frame): Value {
     return what instanceof Lambda
@@ -219,7 +267,7 @@ class Compiler {
       const named = trees[i],
         value = trees[i + 1]
       if (named?.kind !== 'name' || value === undefined) return () => failures.name
-      steps.push({ name: named.name.toLowerCase(), run: this.run(value, { ...scope, words }) })
+      steps.push({ name: named.name.toLowerCase(), run: this.#input('LET', trees, i + 1, { ...scope, words }) })
       words = [...words, named.name.toLowerCase()]
     }
     const last = trees.at(trees.length % 2 === 0 ? -2 : -1)
@@ -237,14 +285,19 @@ class Compiler {
       names = trees.slice(0, -1).map((t) => (t.kind === 'name' ? t.name.toLowerCase() : undefined))
     if (last === undefined || names.includes(undefined)) return () => failures.value
     const bound = names.filter((n) => n !== undefined),
+      least = trees.slice(0, -1).findLastIndex((t) => t.kind === 'name' && t.optional !== true) + 1,
       body = this.run(last, { ...scope, arrays: true, words: [...scope.words, ...bound] })
     return (frame) =>
-      new Lambda(bound.length, bound.length, (inputs) => {
+      new Lambda(least, bound.length, (inputs) => {
         this.#place.spend(4)
         return body({
           references: frame.references,
           words: bound.reduce(
-            (rest: Words | undefined, name, i) => ({ name, value: inputs[i] ?? null, rest }),
+            (rest: Words | undefined, name, i) => ({
+              name,
+              value: i < inputs.length ? (inputs[i] ?? null) : new LeftOut(),
+              rest,
+            }),
             frame.words,
           ),
         })

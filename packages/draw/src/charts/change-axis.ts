@@ -1,9 +1,10 @@
-import { refuse, type Refusal } from '@office/core'
+import { isRefusal, refuse, type Refusal } from '@office/core'
 import { element, type Element } from '@office/ooxml'
 import type { Chart, Wrong } from './chart.ts'
 import { limits } from './chart-rules.data.ts'
 import type { Axes, Axis, Crossing, TickMark, Title } from './chart-spec.ts'
-import { axisTitle, faint, type House } from './defaults.ts'
+import { axisGrey, axisTitle, faint, type House } from './defaults.ts'
+import { spacedByDate } from './date-axis.ts'
 import { settled } from './derived.ts'
 import { withLine, withWords, type Colour } from './looks.ts'
 
@@ -30,6 +31,9 @@ export interface AxisChange {
   readonly size?: number | undefined
   readonly levels?: 'one' | 'all' | undefined
   readonly labelEvery?: number | null | undefined
+  readonly line?: Colour | undefined
+  readonly lineWidth?: number | undefined
+  readonly byDate?: boolean | undefined
 }
 const given = <T>(next: T | null | undefined, before: T | undefined): T | undefined =>
   next === undefined ? before : (next ?? undefined)
@@ -86,6 +90,13 @@ function changedAxis(
     asked === undefined && typeof change.log === 'number' && before !== undefined && before <= 0
       ? undefined
       : given(asked, before)
+  const look =
+    change.line === undefined && change.lineWidth === undefined
+      ? axis.look
+      : withLine(axis.look, {
+          ...(change.line === undefined ? {} : { colour: change.line === 'quiet' ? axisGrey : change.line }),
+          ...(change.lineWidth === undefined ? {} : { width: change.lineWidth }),
+        })
   const unit =
     change.unit === undefined
       ? axis.unit
@@ -96,6 +107,7 @@ function changedAxis(
     ...axis,
     kept: dates && change.every === null ? kept.filter((e) => e.name !== 'c:majorTimeUnit') : kept,
     words,
+    look,
     log,
     least: limit(change.least, axis.least),
     most: limit(change.most, axis.most),
@@ -137,11 +149,12 @@ export function withAxis(
     axes = second ? (plot.kind === 'axes' ? plot.second : undefined) : plot.first,
     name: 'x' | 'y' = which === 'labels' || which === 'x' || which === 'second_labels' ? 'x' : 'y'
   if (axes === undefined) return refuse('not_that_kind', 'This chart has no second axis. Move a series to it first')
-  const axis = axes[name],
-    wrong =
-      axis.kind === 'labels'
-        ? numbersOnly.find((field) => change[field] !== undefined && change[field] !== null)
-        : undefined
+  const axis = spacedByDate(axes[name], plot, change.byDate)
+  if (isRefusal(axis)) return axis
+  const wrong =
+    axis.kind === 'labels'
+      ? numbersOnly.find((field) => change[field] !== undefined && change[field] !== null)
+      : undefined
   if (wrong !== undefined) return refuse('invalid', 'That axis shows labels, so it has no scale. Use the axis "values"')
   if (change.unit !== undefined && change.unit !== null && change.unit <= 0)
     return refuse('invalid', 'The unit of an axis has to be above zero')

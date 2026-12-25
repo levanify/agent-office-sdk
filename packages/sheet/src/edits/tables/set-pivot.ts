@@ -7,17 +7,17 @@ import {
   checkOutput,
   applyOutput,
 } from '../../changing/pivot-output.ts'
-import { selectedWindow, windowOfDates } from '../../changing/pivot-window.ts'
+import { selectedWindow } from '../../changing/pivot-window.ts'
 import { defineEdit, isRefusal, listOf, placeFrom, record, refuse } from '@office/core'
 import { chartFromTable, chartStepTouches } from '@office/draw'
 import { blockOf } from '../../calculator/chart-cells.ts'
 import { chartsEdited } from '../../changing/book-charts.ts'
 import { drawingAt } from '../../changing/placing-drawings.ts'
-import { z } from 'zod'
-import { CellAddress } from '../../changing/inputs.ts'
 import { amount, words } from '../../changing/lasting.ts'
 import { filterOwner } from '../../model/pivot-status.ts'
 import { pivotReport } from '../../model/pivot-report.ts'
+import { nameOfValue, rowFieldsOf, valuesOf } from '../../model/pivot-fields.ts'
+import { PivotInput } from '../../changing/pivot-input.ts'
 import { pivotFormula } from '../../changing/pivot-formula.ts'
 import { missing } from '../../changing/refusing.ts'
 import { pivotSource, rangeSource } from '../../model/pivot-source.ts'
@@ -29,55 +29,16 @@ import { areaIn, boxIn } from '../../model/boxes.ts'
 import type { SheetId, ColumnKey } from '../../model/ids.ts'
 import type { Workbook } from '../../model/open-workbook.ts'
 import { placeOfArea, placeOfTable } from '../../model/place.ts'
-import { aggregations, type Pivot, pivotGrouping, pivotScopes } from '../../model/sheet-parts.ts'
+import { type Pivot, type PivotValue } from '../../model/sheet-parts.ts'
 import type { SheetReader, WorkbookReader } from '../../model/workbook.ts'
 import { undoable } from '../undo/put-back.ts'
 
-const calculation = z.strictObject({
-  name: z.string().trim().min(1).max(255),
-  scope: z
-    .enum(pivotScopes)
-    .describe('row calculates before aggregation. group aggregates each field before calculating each subtotal'),
-  formula: z.string().min(1).max(4096).describe('Arithmetic over source columns, for example ([Sales]-[Cost])/[Sales]'),
-})
-const field = z.string().min(1).max(255).optional()
-const selection = z
-  .strictObject({
-    field: z.string().min(1).max(255),
-    members: z
-      .array(z.union([z.string().max(32767), z.number(), z.boolean(), z.null()]))
-      .min(1)
-      .max(1000),
-  })
-  .nullable()
-  .optional()
 export const setPivot = defineEdit<WorkbookReader, Workbook>()({
   name: 'setPivot',
   version: 1,
   role: 'editor',
   says: 'Summarize a table or range. Link filtersFrom or use null to detach',
-  input: z.strictObject({
-    ...pivotGrouping,
-    chart: z
-      .string()
-      .min(1)
-      .max(2000)
-      .nullable()
-      .optional()
-      .describe('Bind an existing chart by name or ID to the pivot body. Set null to detach it'),
-    expression: calculation.nullable().optional(),
-    filtersFrom: CellAddress.nullable().optional(),
-    dateWindow: windowOfDates.nullable().optional(),
-    filter: selection,
-    at: CellAddress,
-    moveTo: CellAddress.optional(),
-    source: field,
-    rows: field,
-    columns: field,
-    values: field,
-    aggregate: z.enum(aggregations).optional(),
-    remove: z.boolean().optional(),
-  }),
+  input: PivotInput,
   stored: record({ ...outputFields, linked: listOf(Change).optional() }),
   refuses: [...writeReasons, 'too_large', 'in_the_way', 'changed_since'],
   resolve: (
@@ -100,6 +61,7 @@ export const setPivot = defineEdit<WorkbookReader, Workbook>()({
       filtersFrom,
       expression,
       chart,
+      layout,
     },
   ) => {
     const found = locateCell(book, at)
@@ -120,7 +82,10 @@ export const setPivot = defineEdit<WorkbookReader, Workbook>()({
     const sourceArea = source === undefined ? old?.sourceArea : region?.area
     const range = region?.whole === 'cells' ? rangeSource(region.sheet, region.area) : undefined
     if (region !== undefined && range === undefined)
-      return refuse('invalid', 'Use a bounded range of at most 500,000 cells with unique text headings and data rows')
+      return refuse(
+        'invalid',
+        'Use a bounded range of at most 500,000 cells with a text heading above every column and data rows',
+      )
     const from =
       source === undefined
         ? old === undefined
@@ -153,21 +118,52 @@ export const setPivot = defineEdit<WorkbookReader, Workbook>()({
       return refuse('invalid', 'Change the filters on the linked pivot or detach first')
     if (followers.length > 0 && old?.table !== from.table.id)
       return refuse('invalid', 'Detach the other pivots before changing the source')
+    const keyOf = (name: string): ColumnKey | undefined =>
+      from.table.columns.find((c) => c.name.toLowerCase() === name.toLowerCase())?.column
     const select = (name: string | undefined, previous: ColumnKey | undefined) =>
-      name === undefined
-        ? from.table.id === old?.table
-          ? previous
-          : undefined
-        : from.table.columns.find((c) => c.name.toLowerCase() === name.toLowerCase())?.column
-    const row = select(rows, old?.rows),
-      column = select(columns, old?.columns),
-      value = select(values, old?.values)
-    if (row === undefined || column === undefined || value === undefined || row === column)
+      name === undefined ? (from.table.id === old?.table ? previous : undefined) : keyOf(name)
+    const here = from.table.id === old?.table ? old : undefined,
+      rowFields = rows === undefined ? here && rowFieldsOf(here) : [rows].flat().map(keyOf),
+      column = columns === null ? undefined : select(columns, old?.columns)
+    const measures =
+      values === undefined
+        ? here && valuesOf(here).map((v, i) => (i === 0 && aggregate !== undefined ? { ...v, aggregate } : v))
+        : [values].flat().map((v): PivotValue | undefined => {
+            const asked = typeof v === 'string' ? { field: v } : v,
+              key = keyOf(asked.field),
+              name = 'name' in asked ? asked.name : undefined
+            return key === undefined
+              ? undefined
+              : {
+                  column: key,
+                  aggregate:
+                    ('aggregate' in asked ? asked.aggregate : undefined) ?? aggregate ?? here?.aggregate ?? 'sum',
+                  ...(name === undefined ? {} : { name: words(name) }),
+                }
+          })
+    const [row, ...moreRows] = rowFields?.filter((f) => f !== undefined) ?? [],
+      [value, ...moreValues] = measures?.filter((v) => v !== undefined) ?? [],
+      axes = [...(rowFields ?? []), ...(column === undefined ? [] : [column])]
+    if (
+      row === undefined ||
+      value === undefined ||
+      rowFields?.some((f) => f === undefined) === true ||
+      measures?.some((v) => v === undefined) === true ||
+      (column === undefined &&
+        (typeof columns === 'string' || (columns === undefined && old !== undefined && here === undefined))) ||
+      new Set(axes).size !== axes.length
+    )
       return refuse('invalid', 'Select distinct row and column headings and a value field in the source table')
+    const titles = [value, ...moreValues].map((v) =>
+      nameOfValue(v, (key) => from.table.columns.find((c) => c.column === key)?.name).toLowerCase(),
+    )
+    if (new Set(titles).size !== titles.length || from.table.columns.some((c) => titles.includes(c.name.toLowerCase())))
+      return refuse('invalid', 'Give each value a name of its own that is not a heading of the source')
     const groupRows = rowDates ?? old?.rowDates,
       groupColumns = columnDates ?? old?.columnDates,
       order = rowOrder ?? old?.rowOrder
-    const display = showAs ?? old?.showAs
+    const display = showAs ?? old?.showAs,
+      form = layout === undefined ? here?.layout : layout
     const filtered = filter === null ? undefined : select(filter?.field, old?.filter?.column)
     if (filter !== undefined && filter !== null && filtered === undefined)
       return refuse('invalid', 'Select a filter field in the source table')
@@ -222,9 +218,13 @@ export const setPivot = defineEdit<WorkbookReader, Workbook>()({
       ...(groupColumns === undefined || groupColumns === 'none' ? {} : { columnDates: groupColumns }),
       ...(order === undefined || order === 'label' ? {} : { rowOrder: order }),
       rows: row,
-      columns: column,
-      values: value,
-      aggregate: aggregate ?? old?.aggregate ?? 'sum',
+      ...(moreRows.length === 0 ? {} : { moreRows }),
+      ...(column === undefined ? {} : { columns: column }),
+      values: value.column,
+      aggregate: value.aggregate,
+      ...(value.name === undefined ? {} : { valueName: value.name }),
+      ...(moreValues.length === 0 ? {} : { moreValues }),
+      ...(form === undefined || form === null ? {} : { layout: form }),
     }
     const update = (targetSheet: SheetReader, previous: Pivot | undefined, next: Pivot, selection: Pivot) => {
       const report = pivotReport(
@@ -248,18 +248,18 @@ export const setPivot = defineEdit<WorkbookReader, Workbook>()({
       const changed = { sheet: targetSheet.id, old: previous, next: { ...next, area: target }, writes }
       if (next.chart === undefined) return changed
       const body = report.cells
-        .slice(1, -1)
+        .slice(report.headings - 1, -1)
         .map((line) =>
           line
-            .slice(0, -1)
+            .slice(0, next.columns === undefined ? undefined : -1 - (next.moreValues?.length ?? 0))
             .map((v) => (typeof v === 'boolean' ? String(v) : typeof v === 'object' && v !== null ? v.error : v)),
         )
       if (body.length < 2 || (body[0]?.length ?? 0) < 2)
         return refuse('invalid', 'The chart needs a result. Include at least one member or detach the chart')
       const block = blockOf(book, targetSheet, {
         ...start,
-        fromRow: start.fromRow + 1,
-        toRow: start.fromRow + body.length,
+        fromRow: start.fromRow + report.headings - 1,
+        toRow: start.fromRow + report.headings + body.length - 2,
         toColumn: start.fromColumn + (body[0]?.length ?? 0) - 1,
       })
       const plot = chartFromTable(chartsEdited(book), next.chart, { ...block, values: body, waits: () => false })

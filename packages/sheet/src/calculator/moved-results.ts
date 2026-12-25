@@ -1,0 +1,136 @@
+import type { UserText } from '@office/core'
+import type { Area, Result, Scalar } from '../model/cell.ts'
+import type { ColumnKey, RowKey, SheetId } from '../model/ids.ts'
+import type { Workbook } from '../model/open-workbook.ts'
+import { sameScalar } from './agreeing.ts'
+import { resultOf, type CellNode } from './cell-node.ts'
+import type { Before, Evaluation } from './evaluation.ts'
+import { areaOfBox } from './formula-reference.ts'
+import { roomFor } from './room.ts'
+import type { Workings } from './workings.ts'
+
+export interface PlacedCell {
+  readonly sheet: SheetId
+  readonly row: RowKey
+  readonly column: ColumnKey
+}
+export interface StartingValue extends PlacedCell {
+  readonly value: Scalar
+}
+export interface MovedMoment {
+  readonly to: UserText | null
+  readonly from: UserText | null
+}
+export interface Spilled {
+  readonly from: { readonly row: RowKey; readonly column: ColumnKey } | undefined
+  readonly area: Area | undefined
+}
+export interface MovedResult extends PlacedCell {
+  readonly before: Result | undefined
+  readonly after: Result | undefined
+  readonly spill: { readonly before: Spilled; readonly after: Spilled } | undefined
+}
+export interface Difference extends PlacedCell {
+  readonly saved: Scalar
+  readonly calculated: Scalar
+}
+export class ResultWriter {
+  readonly #book: Workbook
+  readonly #evaluation: Evaluation
+  readonly #workings: () => Workings
+  constructor(book: Workbook, evaluation: Evaluation, workings: () => Workings) {
+    this.#book = book
+    this.#evaluation = evaluation
+    this.#workings = workings
+  }
+  settleQuietly(node: CellNode): void {
+    const { cells } = this.#workings(),
+      cell = cells.cellOf(node),
+      before = cell?.result
+    if (cell === undefined) return
+    const { sheetId, rowKey, columnKey } = node.at
+    if (node.state === 'calculated' && before?.state === 'saved')
+      this.#book.putResult(sheetId, rowKey, columnKey, { state: 'calculated', value: before.value })
+    else if (node.state !== 'calculated' && node.state !== before?.state)
+      this.#book.putResult(sheetId, rowKey, columnKey, resultOf(node))
+  }
+
+  written(others: readonly CellNode[], same: (was: Before, node: CellNode) => boolean): readonly MovedResult[] {
+    this.#evaluation.rememberDraws(this.#workings().desk.asking('draws'))
+    this.#workings().cells.calculated()
+    const moved: MovedResult[] = [],
+      { before } = this.#evaluation
+    const write = (node: CellNode, changed: boolean): void => {
+      const done = this.write(node, changed)
+      if (done !== undefined) moved.push(done)
+    }
+    for (const [node, was] of before) {
+      const changed = !same(was, node)
+      if (changed || node.kind === 'spilling' || node.kind === 'shown' || node.kind === 'typed') write(node, changed)
+    }
+    for (const node of new Set(others)) if (!before.has(node)) write(node, true)
+    return moved
+  }
+  write(node: CellNode, changed: boolean): MovedResult | undefined {
+    const { cells } = this.#workings(),
+      cell = cells.cellOf(node),
+      sheet = cells.sheet(node.at.sheet),
+      { sheetId, rowKey, columnKey } = node.at,
+      before = cell?.result
+    if (node.kind === 'typed') {
+      if (cell?.spilledFrom === undefined) return undefined
+      this.#book.putSpill(sheetId, rowKey, columnKey, undefined, undefined)
+      return {
+        ...placeOf(node),
+        before,
+        after: undefined,
+        spill: { before: { from: cell.spilledFrom, area: undefined }, after: { from: undefined, area: undefined } },
+      }
+    }
+    const next = resultOf(node),
+      after = !changed || (before !== undefined && next !== undefined && sameResult(before, next)) ? before : next
+    if (node.kind === 'shown' && node.owner !== undefined) {
+      const from = { row: node.owner.at.rowKey, column: node.owner.at.columnKey },
+        had = cell?.spilledFrom
+      if (after === before && had?.row === from.row && had.column === from.column) return undefined
+      this.#book.putSpill(sheetId, rowKey, columnKey, from, after)
+      return {
+        ...placeOf(node),
+        before,
+        after,
+        spill:
+          had === undefined
+            ? { before: { from: undefined, area: undefined }, after: { from, area: undefined } }
+            : undefined,
+      }
+    }
+    const block = this.#evaluation.blockOf(node),
+      area = block === undefined || sheet === undefined ? undefined : areaOfBox(sheet, roomFor(node, block)),
+      had = cell?.formula?.area
+    const grown =
+      node.kind === 'spilling' &&
+      !sameArea(had, area) &&
+      !(area === undefined && had !== undefined && had.fromRow === had.toRow && had.fromColumn === had.toColumn)
+    if (after === before && !grown) return undefined
+    if (after !== before) this.#book.putResult(sheetId, rowKey, columnKey, after)
+    if (grown) this.#book.putSpillArea(sheetId, rowKey, columnKey, area)
+    return {
+      ...placeOf(node),
+      before,
+      after,
+      spill: grown ? { before: { from: undefined, area: had }, after: { from: undefined, area } } : undefined,
+    }
+  }
+}
+const sameArea = (a: Area | undefined, b: Area | undefined): boolean =>
+  a === b ||
+  (a !== undefined &&
+    b !== undefined &&
+    a.fromRow === b.fromRow &&
+    a.toRow === b.toRow &&
+    a.fromColumn === b.fromColumn &&
+    a.toColumn === b.toColumn)
+const valueOf = (result: Result): Scalar =>
+  'value' in result ? result.value : 'lastKnown' in result ? result.lastKnown : null
+const sameResult = (a: Result, b: Result): boolean => a.state === b.state && sameScalar(valueOf(a), valueOf(b))
+export const placeOf = ({ at }: CellNode): PlacedCell => ({ sheet: at.sheetId, row: at.rowKey, column: at.columnKey })

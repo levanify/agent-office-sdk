@@ -1,5 +1,5 @@
 import { attribute, at, BrokenXml, childrenOf, numberAt, readXml, SheetRows, type Element } from '@office/ooxml'
-import { shownValue, type Cell, type Formula, type Result, type Typed } from '../model/cell.ts'
+import { shownValue, type Area, type Cell, type Formula, type Result, type Typed } from '../model/cell.ts'
 import { columnKey, mostColumns, mostRows, rowKey } from '../model/ids.ts'
 import { inheritedStyle } from '../model/inherited-style.ts'
 import { LineSize } from '../model/sheet-parts.ts'
@@ -8,6 +8,7 @@ import { errorIn, numberInDate } from './cell-values.ts'
 import { readEscaped } from './escaped-text.ts'
 import { areaOf, boxIn, sizeOf } from './places.ts'
 import { readFormulaTag, tableText, type FormulaReader } from './read-formulas.ts'
+import { RepeatedFormulas } from './repeated-formulas.ts'
 import { readText, type FileText } from './rich-text.ts'
 import { TwinRows } from './twin-rows.ts'
 
@@ -104,6 +105,7 @@ export function readCells(text: string, sheet: Sheet, source: CellSource): void 
     blanks: Cell[] = [],
     waiting: Waiting[] = [],
     blocks: Master[] = [],
+    repeated = new RepeatedFormulas(sheet),
     twins = new TwinRows(sheet, source.known?.sheet(sheet.id))
   const put = (row: number, column: number, cell: Cell): void => {
     twins.putBack()
@@ -112,38 +114,40 @@ export function readCells(text: string, sheet: Sheet, source: CellSource): void 
   const withFormula = (result: Result, style: number): void => {
     const { row, column } = rows,
       words = rows.formula ?? ''
+    const write = (written: string, kind: Formula['kind'], area?: Area): Formula => {
+      twins.putBack()
+      return repeated.put(written, { row, column, result, style, kind, ...(area === undefined ? {} : { area }) }, () =>
+        source.formulas.read(written, sheet, row, column, kind, area),
+      )
+    }
     const keep = (formula: Formula): void => {
       put(row, column, { typed: null, rich: undefined, formula, result, spilledFrom: undefined, style })
     }
     if (rows.plainFormula) {
-      keep(source.formulas.read(words, sheet, row, column, 'plain'))
+      write(words, 'plain')
       return
     }
     const tag = readFormulaTag(rows.formulaTag ?? '')
     if (tag.table !== undefined || tag.kind === 'array') {
       const kind = tag.table !== undefined ? 'data_table' : source.spilling.has(rows.meta) ? 'dynamic' : 'array'
-      const formula = source.formulas.read(
+      const formula = write(
         tag.table === undefined ? words : tableText(tag.table),
-        sheet,
-        row,
-        column,
         kind,
         tag.area ?? areaOf({ fromRow: row, toRow: row, fromColumn: column, toColumn: column }),
       )
       blocks.push({ formula, row, column })
-      keep(formula)
       return
     }
     const master = tag.group === undefined ? undefined : masters.get(tag.group)
     if (tag.group === undefined || words !== '') {
-      const formula = source.formulas.read(words, sheet, row, column, 'plain')
+      const formula = write(words, 'plain')
       if (tag.group !== undefined && master === undefined) masters.set(tag.group, { formula, row, column })
-      keep(formula)
     } else if (master === undefined) waiting.push({ group: tag.group, row, column, result, style })
     else keep(source.formulas.moved(master.formula, sheet, row - master.row, column - master.column))
   }
   let lastRow = 0,
-    lastColumn = 0
+    lastColumn = 0,
+    there = 0
   for (let kind = rows.next(); kind !== 'end'; kind = rows.next()) {
     if (kind === 'row end') {
       twins.end()
@@ -157,6 +161,7 @@ export function readCells(text: string, sheet: Sheet, source: CellSource): void 
     }
     const { style, row, column } = rows,
       seen = valueOf(rows, source)
+    there++
     if ((row < 1 || row > mostRows || column < 1 || column > mostColumns) && (seen !== undefined || rows.hasFormula))
       throw new BrokenXml(`A cell stands outside the sheet, in row ${row} and column ${column}`)
     if (row < lastRow || (row === lastRow && column <= lastColumn)) {
@@ -215,10 +220,11 @@ export function readCells(text: string, sheet: Sheet, source: CellSource): void 
         style,
       })
   }
-  let room = mostFollowers
+  let room = mostFollowers + there
   for (const block of blocks) room = markSpilled(sheet, block, room)
 }
 const mostFollowers = 2_000_000
+const saysNothing = ({ kind, parts }: Formula): boolean => kind === 'plain' && parts.every((part) => part === '')
 function markSpilled(sheet: Sheet, { formula, row, column }: Master, room: number): number {
   const box = formula.area === undefined ? undefined : boxIn(sheet, formula.area),
     size = box === undefined ? 0 : sizeOf(box),
@@ -227,10 +233,11 @@ function markSpilled(sheet: Sheet, { formula, row, column }: Master, room: numbe
   for (let r = box.fromRow; r <= box.toRow; r++)
     for (let c = box.fromColumn; c <= box.toColumn; c++) {
       const cell = sheet.cell(rowKey(r), columnKey(c))
-      if (cell?.formula !== undefined) continue
+      if (cell?.formula !== undefined && !saysNothing(cell.formula)) continue
       if (cell !== undefined)
         sheet.putCell(rowKey(r), columnKey(c), {
           ...cell,
+          formula: undefined,
           typed: null,
           result: { state: 'saved', value: shownValue(cell) },
           spilledFrom,

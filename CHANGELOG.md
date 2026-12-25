@@ -1,5 +1,68 @@
 # Changelog
 
+## 0.1.0-beta.6 (25 December 2026)
+
+The sixth beta, for large financial models. Its files say `0.1.5`. The [release notes](docs/release-notes.md) have the limits.
+
+### Added
+
+- Agents get short guidance for financial models: inputs, signs, open choices, checks and a trial change.
+- Eight more Excel functions: `GROUPBY`, `PIVOTBY`, `PERCENTOF`, `TRIMRANGE`, `REGEXTEST`, `REGEXEXTRACT`, `REGEXREPLACE` and `ISOMITTED`. Ranges such as `A1:.A100` leave out the empty cells at their ends.
+- Use the name of a function where Excel takes a `LAMBDA`, such as `BYROW(A1:C9, SUM)`. A `LAMBDA` can have optional inputs in brackets.
+- Draw every shape that Excel has, with your own fill, fade, outline, arrows, text style, turn and mirror. Connect any two sides of two shapes with a straight, elbow or curved line. Before, there were four shapes in one colour and straight lines from right to left.
+- Data bars in one flat colour, with another colour below zero, an outline, and the line for zero in the middle. A rule can cover several ranges, and can draw lines on single sides of a cell.
+- Pivot tables with several row fields, several values with their own aggregate and name, no column field, subtotals, a compact layout, months of the year, and a count of numbers only. A heading that comes twice in the source gets a number, as in Excel.
+- Exponential, logarithmic, power, polynomial and moving average trend lines in charts, with a name, color, width and dash of their own. Before, only straight trend lines could be made or were drawn.
+- Chart series and single points can fade from one color to another, or stay unpainted.
+- Pivot tables that show shares, or that filter a row or column field, can be downloaded as real pivot tables of Excel. Before, only a copy with plain values was possible.
+- Trends inside cells can have their own lowest and highest value, a line width, a direction from right to left, and colored first, last, highest and lowest points. Before, such trends in an Excel file were drawn without them.
+- A line on a sheet can be exactly upright or level. Before, it was always at least 4 points wide and high, so it came out slanted.
+- Text in a shape can run down or up, stay on one line, and have its own margins.
+- Color and widen the line of a chart axis, and choose whether labels are spaced by their dates or evenly.
+- `OFFICE_WORKER_MEMORY` gives the processes that read and write Office files more memory, so that much larger workbooks can be changed. [Memory and large files](docs/guide/run-it.md#memory-and-large-files) says how much a workbook needs.
+
+- Check a financial model with one call: `fetch` with `what: "checks"`. It balances the balance sheet, ties cash to the cash flow, and lists costs with the wrong sign, typed numbers in formulas, uneven rows, errors and old results.
+- Read the macros of a workbook with `fetch` and `what: "macros"`: the modules, the code, and the cells that it uses. Macros are still never run. When an edit moves cells or renames a sheet that a macro uses, the reply names the macro.
+- List the formulas of Bloomberg, S&P Capital IQ, FactSet, LSEG and other add-ins with `what: "addIns"`, with their inputs and last values. `confirmResults` takes new `values` for them, and the formulas stay as they are.
+
+### Fixed
+
+- A formula that reads a spilled list no longer shows 0 without a mark when the time for calculating runs out. It says that it is not up to date.
+- Undoing "Turn into values" for another workbook no longer marks the numbers that come back as out of date.
+- A pivot table shows the usual look of Excel for its headings and its total. Before, it looked like plain cells until Excel opened the file.
+- New data for a treemap or sunburst on a sheet is no longer refused after a row was inserted into its cells.
+- An edit that leaves a circular formula without a result, or one that does not settle, says so in its reply. Before, it only said that it was done.
+- A scatter chart shows its lines when you set their width or dash.
+- Icons without a number follow the alignment of their cell. A colour scale can take its limits from an `IF` formula.
+- Writing many rows of formulas in one call is two to three times faster in workbooks whose formulas can spill. The limit of 1,000 frozen rows is gone.
+- The names in a treemap and other labels inside a chart turn white sooner on dark colors, so that small text is easy to read. Labels of a new chart no longer show long decimals.
+- The word "Ready" no longer covers the last sheet tabs when a workbook has many sheets.
+- Merging cells on a sheet that has thousands of merged cells is about five times faster.
+- Shapes that fade from one colour to another are drawn that way. Before, they were drawn in one colour.
+- `DATEVALUE`, `MONTH` and `DAY` read dates such as `1Jan2024`, `Jan1` and `January1`. `TEXTJOIN` skips empty cells when its second input is left out.
+- Models that calculate in loops and spill now give the same numbers as Excel. Before, some cells of the spill came in as empty formulas, and the loop started from zero.
+- `SCAN` and `REDUCE` without a first value start with the first item. `SEQUENCE` spills when another function gives its size. `SUBTOTAL`, `SUMIF` and similar functions total each range that `OFFSET` gives for a list.
+- When a source changes, the reply names the pivot tables that still show the old numbers, and how to refresh them. A formula that becomes part of a circle is named in the reply when loops are on.
+- Naming several rows or columns to insert before, such as `3:5`, inserts that many. Before, it inserted one.
+- Sheets with more than two million cells that formulas fill open with the right numbers. Before, some of those formulas showed `#SPILL!`.
+- Models with named functions that build on each other open and calculate up to five times faster, and need less than half of the memory.
+- A file built with a few very large edits is tidied up sooner, so the server no longer refuses further changes because it counted all of them as open.
+- Workbooks with a data table over a very large model calculate up to twelve times faster.
+- A shape placed further right or down than the size of its cell stays where it was asked to be.
+- Adding color rules to a sheet that already has thousands of them is more than ten times faster.
+- Asking for the details of several edits gives the ones that exist when one name is wrong.
+- Large workbooks take much less memory. The largest models that we tried need up to six times less on the server. By default, workbooks of up to about 3 million numbers or 700,000 formulas can be changed. Before, it was 1.5 million numbers or 240,000 formulas.
+- One formula can no longer fill the memory of the server or keep it busy for minutes, such as `SEQUENCE` with millions of cells or `INDIRECT` over a very long list. It is left out, and the reply says so.
+- Uploading a large workbook takes less than half as long. Long lookups, `IF` over a list and steps that many formulas repeat calculate faster, so that more large models finish.
+- Changes in models with circular formulas are much faster, and more of these models settle on an answer. In a model with a circle of 29,000 cells, the slowest change went from 157 to 5 seconds. A usual circular model needs about a third of the time.
+- Buttons, checkboxes, lists and shapes that point to a cell follow it when rows and columns are inserted or deleted. Before, such an edit was refused in files with macro buttons.
+- A formula of Bloomberg, Capital IQ, FactSet or LSEG keeps its last value and its formula in every download. When something that it uses has changed, a note on the cell says that the value is old. Before, the formula could be replaced by `#N/A`. Cells say whose saved value they hold or rest on.
+- A long task on one workbook no longer gets slower with every edit. After 20,000 changed places, an edit takes about a third of the time.
+- A condition such as `">"&A1` in COUNTIFS, SUMIFS and the like no longer counts A1 as greater than itself. Ranks made this way were sometimes one too high.
+- A workbook whose saved results differ from ours only in the last digits, or only in how thousands are grouped, no longer has other cells marked as possibly old.
+- A circular model now goes round until every entry of a spilled list has settled, and takes in cells that join the circle after an IF changes. Before, such a model could stop early with wrong numbers.
+- Downloading a new copy of a workbook with many formulas is faster and needs less memory.
+
 ## 0.1.0-beta.5 (25 December 2026)
 
 The fifth beta. Its files say `0.1.4`. The [release notes](docs/release-notes.md) have the limits.

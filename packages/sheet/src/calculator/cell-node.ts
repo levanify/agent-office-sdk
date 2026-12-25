@@ -1,6 +1,7 @@
 import type { CellReply } from '@office/core'
 import type { BesideCells } from '../model/beside-cells.ts'
 import type { Result, Scalar } from '../model/cell.ts'
+import type { FormulaShape } from '../model/formula-shape.ts'
 import type { ColumnKey, RowKey, SheetId } from '../model/ids.ts'
 import type { Value } from '../values/value.ts'
 import type { Run } from './call.ts'
@@ -23,8 +24,8 @@ export interface Pattern {
 }
 export interface Program {
   readonly pattern: Pattern | undefined
-  readonly references: readonly Value[]
-  readonly text: string
+  readonly shape: FormulaShape | undefined
+  readonly given: readonly Value[] | undefined
 }
 export interface Spot {
   readonly id: number
@@ -35,33 +36,58 @@ export interface Spot {
   readonly rowKey: RowKey
   readonly columnKey: ColumnKey
 }
+export type Place = Omit<Spot, 'sheet' | 'sheetId'>
+export interface Home {
+  readonly number: number
+  readonly id: SheetId
+  readonly lines: SheetLines | undefined
+}
 
-export class CellNode {
-  readonly at: Spot
-  readonly #lines: SheetLines | undefined
-  #value: Scalar = null
-  #kind: Kind = 'typed'
-  #state: State = 'none'
-  #step: Step = steps.done
+const kinds: readonly Kind[] = ['typed', 'plain', 'block', 'spilling', 'shown', 'data table'],
+  states: readonly State[] = ['none', 'calculated', 'saved', 'may_be_old', 'out_of_date', 'missing'],
+  allSteps: readonly Step[] = [steps.waiting, steps.working, steps.joined, steps.done]
+const lastUsable = 2,
+  stateFrom = 3,
+  stepFrom = 6,
+  low3 = 7,
+  low2 = 3,
+  reliesBit = 256,
+  loopedBit = 512
+
+export class CellNode implements Spot {
+  readonly id: number
+  readonly row: number
+  readonly column: number
+  readonly rowKey: RowKey
+  readonly columnKey: ColumnKey
+  readonly #home: Home
+  #value: Scalar
+  #marks: number = steps.done << stepFrom
   #order: number = 0
   #low: number = 0
-  #relies: boolean = false
-  #looped: boolean = false
-  #iteration: CellReply['iteration']
-  get iteration(): CellReply['iteration'] {
-    return this.#iteration
-  }
-  set iteration(report: CellReply['iteration']) {
-    this.#iteration = report
-  }
   #round: number = 0
   #owner: CellNode | undefined = undefined
+  #users: CellNode[] | undefined = undefined
   #program: Program | undefined = undefined
-  #users: CellNode[] | undefined
-  #watching: Set<WatchedRange> | undefined
-  constructor(at: Spot, lines?: SheetLines) {
-    this.at = at
-    this.#lines = lines
+  #iteration: CellReply['iteration'] = undefined
+  #watching: Set<WatchedRange> | undefined = undefined
+  constructor(home: Home, { id, row, column, rowKey, columnKey }: Place, value: Scalar = null) {
+    this.id = id
+    this.row = row
+    this.column = column
+    this.rowKey = rowKey
+    this.columnKey = columnKey
+    this.#home = home
+    this.#value = value
+  }
+  get at(): Spot {
+    return this
+  }
+  get sheet(): number {
+    return this.#home.number
+  }
+  get sheetId(): SheetId {
+    return this.#home.id
   }
   get value(): Scalar {
     return this.#value
@@ -69,35 +95,45 @@ export class CellNode {
   set value(next: Scalar) {
     if (this.#value !== next) {
       this.#value = next
-      this.#lines?.note(this)
+      this.#home.lines?.note(this)
+    }
+  }
+  #mark(from: number, mask: number, next: number): void {
+    const marks = (this.#marks & ~(mask << from)) | (next << from)
+    if (marks !== this.#marks) {
+      this.#marks = marks
+      this.#home.lines?.note(this)
     }
   }
   get kind(): Kind {
-    return this.#kind
+    return kinds[this.#marks & low3] ?? 'typed'
   }
   set kind(next: Kind) {
-    if (this.#kind !== next) {
-      this.#kind = next
-      this.#lines?.note(this)
-    }
+    this.#mark(0, low3, kinds.indexOf(next))
   }
   get state(): State {
-    return this.#state
+    return states[(this.#marks >> stateFrom) & low3] ?? 'none'
   }
   set state(next: State) {
-    if (this.#state !== next) {
-      this.#state = next
-      this.#lines?.note(this)
-    }
+    this.#mark(stateFrom, low3, states.indexOf(next))
   }
   get step(): Step {
-    return this.#step
+    return allSteps[(this.#marks >> stepFrom) & low2] ?? steps.done
   }
   set step(next: Step) {
-    if (this.#step !== next) {
-      this.#step = next
-      this.#lines?.note(this)
-    }
+    this.#mark(stepFrom, low2, next)
+  }
+  get relies(): boolean {
+    return (this.#marks & reliesBit) !== 0
+  }
+  set relies(next: boolean) {
+    this.#mark(8, 1, Number(next))
+  }
+  get looped(): boolean {
+    return (this.#marks & loopedBit) !== 0
+  }
+  set looped(next: boolean) {
+    this.#marks = next ? this.#marks | loopedBit : this.#marks & ~loopedBit
   }
   get order(): number {
     return this.#order
@@ -111,21 +147,6 @@ export class CellNode {
   set low(next: number) {
     this.#low = next
   }
-  get relies(): boolean {
-    return this.#relies
-  }
-  set relies(next: boolean) {
-    if (this.#relies !== next) {
-      this.#relies = next
-      this.#lines?.note(this)
-    }
-  }
-  get looped(): boolean {
-    return this.#looped
-  }
-  set looped(next: boolean) {
-    this.#looped = next
-  }
   get round(): number {
     return this.#round
   }
@@ -138,6 +159,12 @@ export class CellNode {
   set owner(next: CellNode | undefined) {
     this.#owner = next
   }
+  get iteration(): CellReply['iteration'] {
+    return this.#iteration
+  }
+  set iteration(report: CellReply['iteration']) {
+    this.#iteration = report
+  }
   get program(): Program | undefined {
     return this.#program
   }
@@ -145,16 +172,16 @@ export class CellNode {
     this.#program = next
   }
   get name(): string {
-    return `${this.at.sheetId}/${this.at.rowKey}/${this.at.columnKey}`
+    return `${this.sheetId}/${this.rowKey}/${this.columnKey}`
   }
   get usable(): boolean {
-    return this.#state === 'calculated' || this.#state === 'saved' || this.#state === 'none'
+    return ((this.#marks >> stateFrom) & low3) <= lastUsable
   }
   get settled(): boolean {
-    return this.#kind === 'typed' || (this.#step === steps.done && this.usable && !this.#relies)
+    return this.kind === 'typed' || (this.step === steps.done && this.usable && !this.relies)
   }
   get calculates(): boolean {
-    return this.#kind !== 'typed'
+    return (this.#marks & low3) !== 0
   }
   get users(): readonly CellNode[] {
     return this.#users ?? []
@@ -194,3 +221,5 @@ export function resultOf({ state, value }: Pick<CellNode, 'state' | 'value'>): R
       return { state, lastKnown: value }
   }
 }
+
+export const kindBefore = (node: CellNode): Kind => (node.owner?.kind === 'data table' ? 'data table' : node.kind)

@@ -1,12 +1,12 @@
 import { readFile } from 'node:fs/promises'
 import { CannotStart, localFolder, startLocally } from '@office/server'
-import { artifactProviders } from './settings.ts'
+import { artifactProviders, workerMemoryIn } from './settings.ts'
 import { peopleHere } from './people.ts'
 import { builtApp, report, run, tell, whyNotStarted } from './run.ts'
 import { trialIn } from './trial.ts'
 
 async function start(): Promise<void> {
-  const providers = artifactProviders(process.env)
+  const providers = { ...artifactProviders(process.env), ...workerMemoryIn(process.env) }
   const appFolder = await builtApp()
   if (appFolder === undefined)
     throw new CannotStart('The app is not built yet. Run bun --bun run --filter @office/app build, then start again')

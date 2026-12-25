@@ -32,7 +32,7 @@ import type {
 } from '@office/core'
 import type { FontBook, Pages, PictureCutter, SeenPart, SourceKind, TraceStep } from '@office/draw'
 
-export type ReadKind = 'outline' | 'content' | 'object' | 'comments' | 'trace'
+export type ReadKind = 'outline' | 'content' | 'object' | 'comments' | 'trace' | 'checks' | 'macros' | 'addIns'
 export interface ReadAsk {
   readonly editingAs?: PersonId | undefined
   readonly revision?: number

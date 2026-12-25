@@ -1,5 +1,5 @@
 import type { Box } from '../model/address.ts'
-import { areaIn, boxIn, contains, crosses, meet, minus } from '../model/boxes.ts'
+import { areaIn, boxesCrossing, boxIn, contains, crosses, meet, minus } from '../model/boxes.ts'
 import type { SheetId } from '../model/ids.ts'
 import type { WorkbookReader } from '../model/workbook.ts'
 import { mergeContent, mergeChanges, effectOf } from '../model/merge-content.ts'
@@ -75,7 +75,7 @@ export function whyNotMerge(
     apart = whyTogether(
       sheet,
       parts.map((b) => ({ kind: 'merge', box: b })),
-      heldOn(sheet).filter((h) => !(h.kind === 'merge' && parts.some((b) => contains(b, h.box)))),
+      heldOn(sheet, box).filter((h) => !(h.kind === 'merge' && parts.some((b) => contains(b, h.box)))),
     )
   if (apart !== undefined) return apart
   const lost = mergeChanges(sheet, box, how)
@@ -89,13 +89,10 @@ export function whyNotMerge(
   }
   return whyNotWrite(book, sheet.id, lost, { linksMayGo }) ?? whyLinked(book, sheet, emptiedBy(here, how), linksMayGo)
 }
-export const mergesOver = ({ sheet, box }: Here): readonly Box[] =>
-  sheet.parts.merges.flatMap((m) => {
-    const b = boxIn(sheet, m)
-    return b !== undefined && crosses(b, box) ? [b] : []
-  })
+export const mergesOver = ({ sheet, box }: Here): readonly Box[] => boxesCrossing(sheet, sheet.parts.merges, box)
 export function splitIn(to: Recording, id: SheetId, box: Box): void {
   const sheet = to.sheet(id)
+  if (boxesCrossing(sheet, sheet.parts.merges, box).length === 0) return
   to.part(
     id,
     'merges',

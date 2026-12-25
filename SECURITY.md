@@ -8,7 +8,7 @@ Do not include real passwords, access tokens, owner keys, customer files, person
 
 ## Supported versions
 
-This project is in beta. Security reports are accepted against the latest beta, `0.1.0-beta.5`, and the current `main` branch. Fixes go into the next beta. There is no stable release, long-term support branch, guaranteed response time or production support commitment.
+This project is in beta. Security reports are accepted against the latest beta, `0.1.0-beta.6`, and the current `main` branch. Fixes go into the next beta. There is no stable release, long-term support branch, guaranteed response time or production support commitment.
 
 ## Maintainer process
 

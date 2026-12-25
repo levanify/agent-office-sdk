@@ -32,6 +32,13 @@ export function mainColour(look: Element | undefined, marker: Element | undefine
       : fillColour(look)
 }
 const filledWith = (colour: Element): Element => element('a:solidFill', {}, [colour])
+export function unpainted(look: Element | undefined, drawn: Drawn): Element {
+  const own = look ?? element('c:spPr'),
+    nothing = element('a:noFill')
+  return byLine(drawn)
+    ? put('c:spPr', own, put('a:ln', child(own, 'a:ln') ?? element('a:ln'), nothing))
+    : put('c:spPr', own, nothing)
+}
 export function paintedWith(look: Element | undefined, colour: Element, drawn: Drawn): Element {
   const own = look ?? element('c:spPr')
   return byLine(drawn)

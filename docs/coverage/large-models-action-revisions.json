@@ -1,0 +1,38 @@
+[
+  {
+    "id": "ACTION-FETCH",
+    "field": "inputs",
+    "prior": "49b11e70e255a4715adf2a9db1492886afff781bcfd68f41c89a0da808c70294",
+    "current": "5f00eac339904a252d7bd473d296d3b06e4a239d1539f52812c1dd3a9b034b07"
+  },
+  {
+    "id": "ACTION-FETCH",
+    "field": "outputs",
+    "prior": "6e6f04f0150c73384899b272cfe48085ad4fa216d296f43db00591fc1fe2870a",
+    "current": "a200d1584e11848a432f63e989b6ed6af3e50a6068d6791d80f3c3eee00a8dc2"
+  },
+  {
+    "id": "ACTION-EDIT",
+    "field": "outputs",
+    "prior": "d31a783f27b3a7a3441d26f2d3547abb71c8d36f5d6b3e7b41a3e3cccce9750f",
+    "current": "6bfd8463c312c5f765071aea6402fdd8df0539901856e6c48e198247101560a9"
+  },
+  {
+    "id": "ACTION-UNDO",
+    "field": "outputs",
+    "prior": "1d697a2410170d2cb1907ac3e2ec56dab7d447f6cc1739b3252874ac999f97e3",
+    "current": "a2910a2a795d86eedea6e7760aadc3339c36cf33c73c934614607ed93f5c7861"
+  },
+  {
+    "id": "ACTION-RESTORE",
+    "field": "outputs",
+    "prior": "c8e8dbdbf054db76bc627c64a6711b8ff4f092934a6ac17f989229b7d91b2291",
+    "current": "6a64f3dabf6303819bbfcde39e843484494d7ae8cd00292b36d57c606b97fac8"
+  },
+  {
+    "id": "ACTION-MERGE",
+    "field": "outputs",
+    "prior": "c0dcb1d052aee1fddda88b0b202c61731a04c241a7508db9828d19e337a102a2",
+    "current": "591e79b25e685b3a1b2da6f734008203657606a15330293aa668973fba353ae6"
+  }
+]

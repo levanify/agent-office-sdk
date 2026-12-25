@@ -23,6 +23,9 @@ export const fetch = reads({
     edits: 'viewer',
     capabilities: 'viewer',
     presentation: 'editor',
+    checks: 'viewer',
+    macros: 'editor',
+    addIns: 'viewer',
     items: 'viewer',
     draft: 'editor',
     approval: 'viewer',
@@ -35,7 +38,7 @@ export const fetch = reads({
       .enum(parts)
       .default('outline')
       .describe(
-        'object reads cells or text with IDs. capabilities lists registered operations and permissions. Supply one operation ID in place for its input schema. dependents lists the files whose linked numbers are not what this file says now. view is for our own display inside a chat. Read content or picture instead',
+        'object reads cells or text with IDs. capabilities lists registered operations and permissions. Supply one operation ID in place for its input schema. dependents lists the files whose linked numbers are not what this file says now. For a workbook, checks looks for balance sheets that do not balance, cash that does not tie, wrong signs, typed numbers in formulas and uneven rows. macros lists its macros, and shows the code of the module named in place. addIns lists formulas of Bloomberg, Capital IQ, FactSet and other add-ins with their inputs. view is for our own display inside a chat. Read content or picture instead',
       ),
     place: z
       .string()
