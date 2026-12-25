@@ -1,6 +1,6 @@
 import { Activity, lazy, Suspense, useState, type ComponentType, type ReactNode } from 'react'
 import { IconPress, Press } from '@office/draw/editor'
-import type { Me } from '../connection/person-pages.ts'
+import type { Me, Place } from '../connection/person-pages.ts'
 import type { Screen } from '../connection/office.ts'
 import { later } from './old-page.tsx'
 import { Nothing, Trouble, Waiting } from '../controls/loads.tsx'
@@ -18,11 +18,15 @@ import { TabStrip } from './tab-strip.tsx'
 const FileScreen = lazy(() => later(() => import('./when-a-file-opens.ts').then((its) => its.FileScreen)))
 const SettingsScreen = lazy(() => later(() => import('./other-screens.ts').then((its) => its.SettingsScreen)))
 const DraftScreen = lazy(() => later(() => import('./other-screens.ts').then((its) => its.DraftScreen)))
-const ChooseOrganisation = lazy(() => later(() => import('./other-screens.ts').then((its) => its.ChooseOrganisation)))
 
+export interface SignInProps {
+  readonly again: boolean
+  readonly why: string | undefined
+  readonly places: readonly Place[]
+}
 export interface WorkspaceProps {
   readonly files: boolean
-  readonly signIn: ComponentType<{ readonly again: boolean; readonly why: string | undefined }> | undefined
+  readonly signIn: ComponentType<SignInProps> | undefined
 }
 export function Workspace({ files, signIn: SignIn }: WorkspaceProps): ReactNode {
   const { session } = useConnection(),
@@ -52,19 +56,11 @@ export function Workspace({ files, signIn: SignIn }: WorkspaceProps): ReactNode 
           </Nothing>
         </Kept>
       )
-    case 'choosing':
-      return (
-        <Kept me={signed.was} files={files} ownApp={SignIn !== undefined}>
-          <Suspense fallback={<Waiting says="Getting your organisations" />}>
-            <ChooseOrganisation arrival={signed.arrival} />
-          </Suspense>
-        </Kept>
-      )
     case 'out':
       return (
         <Kept me={signed.was} files={files} ownApp={SignIn !== undefined}>
           {SignIn !== undefined ? (
-            <SignIn again={signed.was !== undefined} why={signed.why} />
+            <SignIn again={signed.was !== undefined} why={signed.why} places={signed.places ?? []} />
           ) : (
             <div className="ao-sign-in">
               <h1>{signed.was === undefined ? 'You are not signed in' : 'Your session has ended'}</h1>

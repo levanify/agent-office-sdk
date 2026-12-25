@@ -4,7 +4,7 @@ import { isRefusal } from '@office/core'
 import { expect, it } from 'vitest'
 import { z } from 'zod'
 import { good } from './test-office.ts'
-import { installedPdf, pdfHttp, pdfMcp, type Trial } from './pdf-service.cases.ts'
+import { installedPdf, pdfHttp, pdfMcp, type Trial } from './pdf-service.ts'
 
 const example = z.strictObject({ what: z.literal('picture'), place: z.string().startsWith('pdf.thumbnails ') })
 const preview = (page: number, size: number) => 'pdf.thumbnails ' + JSON.stringify({ page, size })

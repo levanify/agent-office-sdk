@@ -24,7 +24,7 @@ it('L09 waits for placement geometry before offering the first click on a zoomed
       }),
     )
     const { page, context } = await site.window({ width: 1050, height: 900 })
-    await context.addCookies([{ name: 'office', value: team.boss.key, url: site.address }])
+    await context.addCookies(team.boss.cookies(site.address))
     const area = z.object({ id: z.literal(id), what: z.literal('object'), place: z.literal('page 1') })
     let requested = false
     await page.route('**/v1/fetch', async (route) => {

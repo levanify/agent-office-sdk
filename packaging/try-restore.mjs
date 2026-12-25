@@ -4,7 +4,7 @@ import { cp, mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { version } from './image-tag.mjs'
-import { holds, kinds, patiently, talkTo } from './talk.mjs'
+import { holds, kinds, patiently, signedBy, talkTo } from './talk.mjs'
 import { tried } from './tried.mjs'
 
 const [archive] = process.argv.slice(2)
@@ -16,7 +16,7 @@ if (archive === undefined) {
 }
 const folder = await mkdtemp(join(tmpdir(), 'office-try-restore-')),
   { check, done } = tried(),
-  password = randomBytes(18).toString('base64url'),
+  secret = randomBytes(24).toString('hex'),
   places = []
 const wait = (ms) => new Promise((go) => setTimeout(go, ms))
 const run = (cwd, command, ...args) =>
@@ -41,28 +41,31 @@ async function computer(name) {
   await mkdir(record, { recursive: true })
   await writeFile(
     join(at, '.env'),
-    `COMPOSE_PROJECT_NAME=office-try-${name}-${randomBytes(3).toString('hex')}\nOFFICE_PORT=${port}\nOFFICE_RECORD=${record}\n`,
+    `COMPOSE_PROJECT_NAME=office-try-${name}-${randomBytes(3).toString('hex')}\nOFFICE_PORT=${port}\nOFFICE_RECORD=${record}\nHOST_APP_URL=http://localhost:1/\nHOST_APP_SECRET=${secret}\n`,
   )
   places.push(at)
-  return { at, record, ...talkTo(address) }
+  return { at, record, address, ...talkTo(address) }
 }
-const starts = async ({ at }) => /http\S+#key=(\S+)/.exec((await must(at, './start.sh')).text)?.[1]
-const comes = async (its, name) => {
-  const answer = await its.call('/sign-in', { body: { email: `${name}@example.com`, password } }),
-    [found] = answer.said?.organisations ?? []
-  if (found === undefined) return undefined
-  const { cookie } = await its.good('/sign-in/organisation', {
-    body: { arrival: answer.said.arrival, organisation: found.id },
+const starts = async ({ at }) => /Open http/.test((await must(at, './start.sh')).text)
+const token = ({ address }, name, agent) =>
+  signedBy(secret, address, {
+    id: name.toLowerCase(),
+    name,
+    organisation: { id: 'company', name: 'Company', role: name === 'Boss' ? 'admin' : 'member' },
+    agent,
   })
+const comes = async (its, name) => {
+  const key = token(its, name)
+  await its.good('/v1/me', { key })
   return {
-    cookie,
     do: (action, input) =>
       patiently(async () => {
-        const { status, said } = await its.call(`/v1/${action}`, { cookie, body: input })
+        const { status, said } = await its.call(`/v1/${action}`, { key, body: input })
         return status === 200 ? said : { refused: status, ...said?.error }
       }),
   }
 }
+const ben = 'member:company:ben'
 const changeId = (generation = 'g1') => `${generation}-${randomUUID()}`
 async function goesThrough(who, action, input) {
   const asked = await who.do(action, { ...input, changeId: changeId() })
@@ -70,32 +73,16 @@ async function goesThrough(who, action, input) {
   const id = asked.approvalUrl.split('/').at(-1)
   return who.do('decide', { id, decisions: [{ item: id, choice: 'approve' }], changeId: changeId() })
 }
-const isOpenTo = async (who, id) =>
-  who !== undefined && (await who.do('fetch', { id, what: 'content' })).refused === undefined
+const isOpenTo = async (who, id) => (await who.do('fetch', { id, what: 'content' })).refused === undefined
 const filesOf = async (at) => (await readdir(at, { recursive: true })).sort().join()
 
 try {
   const old = await computer('old'),
-    key = await starts(old)
-  check('the first server starts with a record on another disk', key !== undefined)
-  const arrived = await old.good('/sign-in/new', { body: { key, email: 'boss@example.com', name: 'Boss', password } })
-  await old.good('/sign-in/found', { body: { arrival: arrived.said.arrival, name: 'Company' } })
-  const boss = await comes(old, 'boss'),
-    its = old.agent(
-      (await old.good('/v1/keys', { cookie: boss.cookie, body: { name: 'Try', onlyReads: false } })).said.key,
-    )
-  const { said: invited } = await old.good('/v1/invites', {
-    cookie: boss.cookie,
-    body: { email: 'ben@example.com', administrator: false },
-  })
-  await old.good('/sign-in/new', {
-    body: {
-      key: new URLSearchParams(new URL(invited.url).hash.slice(1)).get('invite'),
-      email: 'ben@example.com',
-      name: 'Ben',
-      password,
-    },
-  })
+    started = await starts(old)
+  check('the first server starts with a record on another disk', started)
+  const boss = await comes(old, 'Boss'),
+    its = old.agent(token(old, 'Boss', { id: 'try', name: 'Try' }))
+  await comes(old, 'Ben')
   const made = []
   for (const [type, { edits, shows }] of Object.entries(kinds)) {
     const { id } = await its.overHttp('create', { type, title: `A ${type}`, changeId: its.changeId() })
@@ -103,14 +90,14 @@ try {
     check(`the old server makes a ${type}`, first.status === 'done', first)
     made.push({ id, shows, type })
   }
-  const secret = (await its.overHttp('create', { type: 'document', title: 'Away for good', changeId: its.changeId() }))
+  const removed = (await its.overHttp('create', { type: 'document', title: 'Away for good', changeId: its.changeId() }))
       .id,
     [kept] = made
-  for (const id of [kept.id, secret])
-    await goesThrough(boss, 'share', { id, change: { kind: 'give', to: 'ben@example.com', role: 'viewer' } })
+  for (const id of [kept.id, removed])
+    await goesThrough(boss, 'share', { id, change: { kind: 'give', to: ben, role: 'viewer' } })
   check(
     'Ben can open what was shared with him',
-    (await isOpenTo(await comes(old, 'ben'), kept.id)) && (await isOpenTo(await comes(old, 'ben'), secret)),
+    (await isOpenTo(await comes(old, 'Ben'), kept.id)) && (await isOpenTo(await comes(old, 'Ben'), removed)),
   )
 
   const backed = await must(old.at, './backup.sh', 'first')
@@ -121,10 +108,8 @@ try {
     backed.text,
   )
 
-  const { people } = (await old.good('/v1/people', { cookie: boss.cookie })).said,
-    ben = people.find((p) => p.email === 'ben@example.com')
-  await old.good(`/v1/people/${ben.id}`, { cookie: boss.cookie, method: 'DELETE' })
-  await goesThrough(boss, 'delete', { id: secret })
+  await goesThrough(boss, 'share', { id: kept.id, change: { kind: 'remove', from: ben } })
+  await goesThrough(boss, 'delete', { id: removed })
   await must(
     old.at,
     'docker',
@@ -158,12 +143,12 @@ try {
         '--tuples-only',
         '--no-align',
         '--command',
-        `select count(*) from artifact where id = '${secret}'`,
+        `select count(*) from artifact where id = '${removed}'`,
       )
     ).stdout.trim()
   for (let i = 0; i < 90 && (await left()) !== '0'; i++) await wait(2_000)
   check('a file is deleted for good 30 days after it was put into the bin', (await left()) === '0')
-  check('Ben cannot get in any more', (await comes(old, 'ben')) === undefined)
+  check('Ben cannot open it any more', !(await isOpenTo(await comes(old, 'Ben'), kept.id)))
 
   const fresh = await computer('new')
   await cp(join(old.at, 'backups/first'), join(fresh.at, 'backups/first'), { recursive: true })
@@ -190,17 +175,15 @@ try {
       .join('\n')}\n\n`,
   )
   await starts(fresh)
-  const again = await comes(fresh, 'boss')
+  const again = await comes(fresh, 'Boss')
   for (const { id, shows, type } of made) {
     const there = await again.do('fetch', { id, what: 'content' })
     check(`the new server has the ${type}`, holds(there, shows), there)
   }
   check(
-    'on the new server Ben cannot get in, and the file that was deleted for good is gone',
-    (await comes(fresh, 'ben')) === undefined && !(await isOpenTo(again, secret)),
+    'on the new server Ben cannot open it, and the file that was deleted for good is gone',
+    !(await isOpenTo(await comes(fresh, 'Ben'), kept.id)) && !(await isOpenTo(again, removed)),
   )
-  const oldKey = await fresh.call('/v1/search', { key: its.key, body: {} })
-  check('the key of the agent from before does not work any more', oldKey.status === 401, oldKey.status)
   const now = await again.do('fetch', { id: kept.id, what: 'content' }),
     edited = await again.do('edit', {
       id: kept.id,
@@ -220,14 +203,14 @@ try {
   )
   await starts(old)
   check(
-    'Ben cannot get in there either, and the file stays away',
-    (await comes(old, 'ben')) === undefined && !(await isOpenTo(await comes(old, 'boss'), secret)),
+    'Ben cannot open it there either, and the file stays away',
+    !(await isOpenTo(await comes(old, 'Ben'), kept.id)) && !(await isOpenTo(await comes(old, 'Boss'), removed)),
   )
   const asItWas = await run(old.at, './restore.sh', 'backups/first', '--as-it-was')
   await starts(old)
   check(
     '--as-it-was gives the access and the file back',
-    asItWas.code === 0 && (await isOpenTo(await comes(old, 'ben'), secret)),
+    asItWas.code === 0 && (await isOpenTo(await comes(old, 'Ben'), removed)),
     asItWas.text.slice(-800),
   )
   const forgotten = await run(old.at, './restore.sh', '--forget-before')

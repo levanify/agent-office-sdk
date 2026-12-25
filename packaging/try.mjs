@@ -1,31 +1,32 @@
 import { randomBytes } from 'node:crypto'
 import { parseArgs } from 'node:util'
-import { holds, kinds, talkTo } from './talk.mjs'
+import { holds, kinds, signedBy, talkTo } from './talk.mjs'
 import { tried } from './tried.mjs'
 
 const {
   positionals: [given],
   values: { 'without-pictures': noPictures },
 } = parseArgs({ allowPositionals: true, options: { 'without-pictures': { type: 'boolean', default: false } } })
-if (given === undefined || !URL.canParse(given)) {
+const { HOST_APP_SECRET: secret, TRY_KEY: ownKey } = process.env
+if (given === undefined || !URL.canParse(given) || (secret === undefined && ownKey === undefined)) {
   process.stderr.write(
-    'Give the address of a running server, or the first link that it printed:\n  bun --no-env-file --no-install packaging/try.mjs "http://localhost:4100/#key=first_..."\nOn a server that has accounts already, set TRY_EMAIL and TRY_PASSWORD to one of them\n',
+    'Give the address of a running server:\n  bun --no-env-file --no-install packaging/try.mjs http://localhost:4100\nSet HOST_APP_SECRET to the one of the server, or TRY_KEY to the key of an agent that you have connected\n',
   )
   process.exit(2)
 }
-const at = new URL(given),
-  server = at.origin,
-  firstKey = /^#key=(.+)$/.exec(at.hash)?.[1],
+const server = new URL(given).origin,
   run = randomBytes(3).toString('hex')
-const email = process.env.TRY_EMAIL ?? `try-${run}@example.com`,
-  password = process.env.TRY_PASSWORD ?? randomBytes(18).toString('base64url')
 const { check, refuses, done } = tried()
 
 const { call, good, agent, changes, file } = talkTo(server)
-async function organisation(arrival, name) {
-  return (await good('/sign-in/found', { body: { arrival, name } })).cookie
-}
-const agentKey = async (cookie, name) => (await good('/v1/keys', { cookie, body: { name, onlyReads: false } })).said.key
+const signed = (name, agent) =>
+  signedBy(secret, server, {
+    id: `${name}-${run}`,
+    name: `Try ${name}`,
+    organisation: { id: `${name}-${run}`, name: `Organisation ${name} ${run}`, role: 'admin' },
+    agent,
+  })
+const agentOf = (name) => signed(name, { id: `agent-${name}-${run}`, name: 'Try' })
 
 async function tryKind(its, type) {
   const { edits, shows, instead, then, part } = kinds[type] ?? {}
@@ -157,7 +158,7 @@ async function listens(id, key) {
     })
   })
 }
-async function tryToReach(name, stranger, theirs, own) {
+async function tryToReach(name, stranger, person, theirs, own) {
   const { id, title, change } = theirs,
     { request, seen, revision } = await stranger.overHttp('fetch', { id: own })
   await refuses(`${name}: read it`, () => stranger.overHttp('fetch', { id }))
@@ -181,10 +182,10 @@ async function tryToReach(name, stranger, theirs, own) {
   )
   await refuses(`${name}: delete it`, () => stranger.overHttp('delete', { id, changeId: stranger.changeId() }))
   await refuses(`${name}: share it`, () =>
-    stranger.overHttp('share', {
+    person.overHttp('share', {
       id,
-      change: { kind: 'give', to: 'everyone', role: 'viewer' },
-      changeId: stranger.changeId(),
+      change: { kind: 'give', to: `organization:second-${run}`, role: 'viewer' },
+      changeId: person.changeId(),
     }),
   )
   const snapshot = await call(`/v1/files/${id}/snapshot`, { key: stranger.key }),
@@ -197,21 +198,7 @@ async function tryToReach(name, stranger, theirs, own) {
 
 const health = await call('/health')
 check('the server is well', health.status === 200 && health.said?.status === 'done', health.status)
-const arrived =
-  firstKey === undefined
-    ? await good('/sign-in', { body: { email, password } })
-    : await good('/sign-in/new', { body: { key: firstKey, email, name: 'Try', password } })
-const first = agent(await agentKey(await organisation(arrived.said.arrival, `First ${run}`), 'Try one'))
-check(
-  `${firstKey === undefined ? 'sign in' : 'make the first account'}, an organisation and an agent key`,
-  first.key.length > 20,
-)
-if (firstKey !== undefined) {
-  const again = await call('/sign-in/new', {
-    body: { key: firstKey, email: `again-${email}`, name: 'Again', password },
-  })
-  check('the first link works once', again.status !== 200, again.status)
-}
+const first = agent(ownKey ?? agentOf('first'))
 const { tools } = await first.tool('tools/list', {}),
   { said: description } = await good('/v1/description')
 check(
@@ -237,29 +224,20 @@ check(
   Object.keys(kinds).every((type) => offered.includes(type)),
 )
 
-const office = await good('/sign-in', { body: { email, password } }),
-  secondBoss = await organisation(office.said.arrival, `Second ${run}`),
-  stranger = `stranger-${run}@example.com`
-const { said: invited } = await good('/v1/invites', {
-    cookie: secondBoss,
-    body: { email: stranger, administrator: true },
-  }),
-  invite = new URLSearchParams(new URL(invited.url).hash.slice(1)).get('invite')
-const guest = await good('/sign-in/new', { body: { key: invite, email: stranger, name: 'Stranger', password } }),
-  [theirs] = guest.said.organisations
-const entered = await good('/sign-in/organisation', { body: { arrival: guest.said.arrival, organisation: theirs.id } }),
-  other = agent(await agentKey(entered.cookie, 'Try two'))
-check('somebody else joins a second organisation through an invitation', guest.said.organisations.length === 1)
-const own = await other.overHttp('create', {
-  type: offered[0],
-  title: 'Separate workspace',
-  changeId: other.changeId(),
-})
-check('the second organisation can make its own files', own.status === 'done', own)
-for (const [i, one] of made.entries())
-  await tryToReach(`the second organisation cannot, ${offered[i]}`, other, one, own.id)
+if (ownKey === undefined) {
+  const other = agent(agentOf('second')),
+    person = agent(signed('second')),
+    own = await other.overHttp('create', {
+      type: offered[0],
+      title: 'Separate workspace',
+      changeId: other.changeId(),
+    })
+  check('somebody of a second organisation can make files there', own.status === 'done', own)
+  for (const [i, one] of made.entries())
+    await tryToReach(`the second organisation cannot, ${offered[i]}`, other, person, one, own.id)
+} else process.stdout.write('      not tried: a second organisation, because this needs HOST_APP_SECRET\n')
 check(
-  'the first organisation still hears its own file live',
+  'the first organisation hears its own file live',
   made.length > 0 && (await listens(made[0].id, first.key)) === 'welcome',
 )
 const noKey = await call('/v1/search', { body: {} }),

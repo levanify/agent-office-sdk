@@ -60,6 +60,24 @@
 - A circular model now goes round until every entry of a spilled list has settled, and takes in cells that join the circle after an IF changes. Before, such a model could stop early with wrong numbers.
 - Downloading a new copy of a workbook with many formulas is faster and needs less memory.
 
+## 0.1.0-beta.5 (25 December 2026)
+
+The fifth beta. Its files say `0.1.4`. The [release notes](docs/release-notes.md) have the limits.
+
+### Changed
+
+- **Office keeps no accounts any more.** People, organisations, groups and connected agents come from Agent Access, or from the application that Office is part of. For one person an owner key is enough. Set one of the three as [who your people are](docs/guide/run-it.md#who-your-people-are) says. [Set up Agent Access](README.md#set-up-agent-access) has the steps. There is no way to take a database from before along, and the server refuses to start with one.
+- An application that shows Office signs its people in with `HOST_APP_SECRET` and `signHostPerson` from `@agent-access/client`, in place of a signing key. The [guide](docs/guide/put-it-in-your-app.md) has the whole example. `alsoFrom` works as before.
+- `share` takes the `principal` that the list of people gives, in place of an email address. An organisation as a whole is `organization:<id>`.
+- Agents cannot share and cannot take access away. A person does it in the app. An agent that is restricted to one organisation sees nothing of another.
+- Files outside every organisation are under "Only me", and cannot be shared.
+- Moving an organisation needs no list of people, because both servers know the same ones.
+- Plans have no number of people any more.
+
+### Removed
+
+- Accounts with a password, sign-in with a company account through `OFFICE_SIGN_IN_FILE`, sign-up, invitations, the pages for people and teams, API keys, signing keys, `office-signing-key` and the OAuth server. Agent Access has all of it.
+
 ## 0.1.0-beta.4 (25 December 2026)
 
 The fourth beta. Its files say `0.1.3`. The [release notes](docs/release-notes.md) have the limits.

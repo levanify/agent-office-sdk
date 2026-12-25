@@ -2,7 +2,7 @@ import { isRefusal } from '@office/core'
 import { fileWorkers, joinedTypes, type Workshop } from '@office/server'
 import { expect, it } from 'vitest'
 import { cellsIn, openFiles, sheetWith } from './changed-in-office.ts'
-import { company, good, idIn, joins, makePlace, numberIn, openOffice } from './test-office.ts'
+import { company, good, idIn, joins, makePlace, numberIn, openOffice, isRemoved } from './test-office.ts'
 
 const write = { edit: 'setCells', at: 'Sheet1!A1', values: [[2]] }
 const rule = (grants: readonly string[] | null) => ({ edit: 'rangePolicy', range: 'Sheet1!D10', grants })
@@ -67,7 +67,7 @@ it('P10 E07 refuses to restore a grant after its member has left the organizatio
     const member = good(await office.settings.me(mia.key)).person.id
     await boss.edit(id, [rule([member])])
     await boss.edit(id, [rule(null)])
-    good(await office.settings.removePerson(boss.key, member))
+    await isRemoved(boss, mia)
     expect(await boss.send('restore', { id, revision: 2, baseRevision: 3, changeId: boss.changeId() })).toHaveProperty(
       'refused',
       'not_allowed',
@@ -97,7 +97,7 @@ it('P10 S18 rechecks target membership after a delayed calculation before commit
     await boss.edit(id, [{ edit: 'setCells', at: 'Sheet1!D10', values: [['=IF(A1=MDETERM(MUNIT(184)),"USD","EUR")']] }])
     const before = count()
     leave = async () => {
-      good(await office.settings.removePerson(boss.key, member))
+      await isRemoved(boss, mia)
     }
     const answer = await boss.tryEdit(id, [write, rule([owner, member])])
     expect(count() - before).toBe(1)

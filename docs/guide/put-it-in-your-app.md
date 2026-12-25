@@ -10,7 +10,7 @@ Four ports must be free: 4200 for the Office server, 4310 for the page, 4311 for
 
 ## Get the packages
 
-If you downloaded the archives with a release, make an empty folder with a folder `archives` in it, put the ten `.tgz` files there, and go on with `package.json` below.
+If you downloaded the archives with a release, make an empty folder with a folder `archives` in it, put the eleven `.tgz` files there, and go on with `package.json` below.
 
 If you have the source, build them from the root of the repository:
 
@@ -30,20 +30,21 @@ Save this as `package.json`:
   "name": "customer",
   "engines": { "bun": "1.5.0" },
   "overrides": {
-    "@office/core": "file:archives/office-core-0.1.3.tgz",
-    "@office/ooxml": "file:archives/office-ooxml-0.1.3.tgz",
-    "@office/draw": "file:archives/office-draw-0.1.3.tgz",
-    "@office/sheet": "file:archives/office-sheet-0.1.3.tgz",
-    "@office/deck": "file:archives/office-deck-0.1.3.tgz",
-    "@office/doc": "file:archives/office-doc-0.1.3.tgz",
-    "@office/pdf": "file:archives/office-pdf-0.1.3.tgz"
+    "@agent-access/client": "file:archives/agent-access-client-0.1.0.tgz",
+    "@office/core": "file:archives/office-core-0.1.4.tgz",
+    "@office/ooxml": "file:archives/office-ooxml-0.1.4.tgz",
+    "@office/draw": "file:archives/office-draw-0.1.4.tgz",
+    "@office/sheet": "file:archives/office-sheet-0.1.4.tgz",
+    "@office/deck": "file:archives/office-deck-0.1.4.tgz",
+    "@office/doc": "file:archives/office-doc-0.1.4.tgz",
+    "@office/pdf": "file:archives/office-pdf-0.1.4.tgz"
   },
   "private": true,
   "type": "module",
   "dependencies": {
-    "@office/react": "file:archives/office-react-0.1.3.tgz",
-    "@office/server": "file:archives/office-server-0.1.3.tgz",
-    "jose": "6.3.1",
+    "@agent-access/client": "file:archives/agent-access-client-0.1.0.tgz",
+    "@office/react": "file:archives/office-react-0.1.4.tgz",
+    "@office/server": "file:archives/office-server-0.1.4.tgz",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
@@ -82,12 +83,13 @@ bun install --ignore-scripts
 
 ## Run our server
 
-If you run our container, skip this part. Set `OFFICE_OTHER_ADDRESSES=http://localhost:4310` in its `.env`, and write the address of your container, such as `http://localhost:4100`, wherever this page has `http://localhost:4200`.
+If you run our container, skip this part. In its `.env` set `OFFICE_OTHER_ADDRESSES=http://localhost:4310`, `HOST_APP_URL=http://localhost:4310` and `HOST_APP_SECRET` to the secret that you make below, and write the address of your container, such as `http://localhost:4100`, wherever this page has `http://localhost:4200`.
 
-The server needs an empty Postgres 16 database. Choose your own password in place of `choose-a-password`, and write the same one here and in the `docker run` command. Use only letters, digits and `-`, because it becomes part of an address. Save this as `.env`:
+The server needs an empty Postgres 16 database. Choose your own password in place of `choose-a-password`, and write the same one here and in the `docker run` command. Use only letters, digits and `-`, because it becomes part of an address. `HOST_APP_SECRET` is shared by your own server and the Office server. It has at least 32 characters. `openssl rand -hex 32` makes a good one. Save this as `.env`:
 
 ```
 DATABASE_PASSWORD=choose-a-password
+HOST_APP_SECRET=choose-your-own-secret-of-32-characters-or-more
 ```
 
 ```sh
@@ -97,19 +99,21 @@ docker run --detach --name customer-database --env POSTGRES_USER=office_owner --
 This is the whole server. Save this as `office.ts`:
 
 ```ts
+import { hostApp } from '@agent-access/client'
 import { startServer } from '@office/server'
 
-const password = process.env['DATABASE_PASSWORD']
-if (password === undefined) throw new Error('Set DATABASE_PASSWORD')
+const password = process.env['DATABASE_PASSWORD'], secret = process.env['HOST_APP_SECRET']
+if (password === undefined || secret === undefined) throw new Error('Set DATABASE_PASSWORD and HOST_APP_SECRET')
 
-const { office, address, firstLink } = await startServer({
+const { office, address } = await startServer({
   address: 'http://localhost:4200',
   port: 4200,
   files: './files',
   database: { owner: `postgres://office_owner:${password}@localhost:55433/office`, password },
+  people: (project) => hostApp({ ...project, project: 'office', secret, signInUrl: 'http://localhost:4310/' }),
   alsoFrom: ['http://localhost:4310'],
 })
-console.log(firstLink ?? address)
+console.log(address)
 
 process.once('SIGTERM', () => {
   void office.close()
@@ -122,15 +126,14 @@ Start it in a terminal window of its own, and leave it running:
 bun --env-file=.env office.ts
 ```
 
-The first time it prints a link. Open it once, and make an account and an organisation. The password needs at least 12 characters. Later starts print only the address of the server.
-
 `address` is what the browser uses. `alsoFrom` lists the addresses of your own pages. Without it the browser may not talk to the server from there. It serves our own app too, at its address.
+
+`people` says who people are. Here your own app does. With [Agent Access](run-it.md#who-your-people-are) in its place, people sign in there, and get its groups and its window for sharing.
 
 You can leave out the other options of `startServer`. You need no `licence` unless we gave you one.
 
 | Option | What it is for |
 | --- | --- |
-| `signInWith` | Signing in to our own app through your company's service |
 | `appFolder` | Another folder for the pages of our own app |
 | `licence` | A licence file that came with your copy |
 | `record` | Another folder for the record of changes. Without it: the name of `files` with `-record` |
@@ -138,43 +141,28 @@ You can leave out the other options of `startServer`. You need no `licence` unle
 
 ## Sign people in
 
-Your users do not need another password. Your own server says who they are.
-
-An administrator of the organisation makes a signing key. The command asks for the email address and the password of the account that you have just made:
-
-```sh
-bun run office-signing-key http://localhost:4200 ./office-key.json "Customer app"
-```
-
-With the container, the same command is in the folder of the bundle: `bun tools/signing-key.mjs http://localhost:4100 ./office-key.json "Customer app"`. Copy `office-key.json` into this folder then.
-
-`office-key.json` can sign in as anybody in the organisation. Keep it on your server. Keep it, `.env`, `files`, `files-record`, `node_modules` and `dist` out of your repository.
-
-Your server signs a short message about the person who is signed in to your app, and gets a token for it. Save this as `office-token.ts`:
+Your users do not need another password. Your own server says who they are. It signs a short text about the person who is signed in to your app, and that is the token. Save this as `office-token.ts`:
 
 ```ts
-import { randomUUID } from 'node:crypto'
-import { readFile } from 'node:fs/promises'
-import { importPKCS8, SignJWT } from 'jose'
+import { signHostPerson } from '@agent-access/client'
 
 export const office = 'http://localhost:4200'
-export interface Person { id: string; name: string; email: string }
-const { id, algorithm, issuer, audience, privateKey } = JSON.parse(await readFile('office-key.json', 'utf8'))
-const key = await importPKCS8(privateKey, algorithm)
+export interface Person { id: string; name: string; email?: string }
+interface Agent { id: string; name: string; onlyReads: boolean }
+const secret = process.env['HOST_APP_SECRET'] ?? ''
+const customer = { id: 'customer', name: 'Customer' }
 
-export async function officeToken(person: Person, agent?: { name: string; onlyReads: boolean }): Promise<string> {
-  const message = await new SignJWT({ name: person.name, email: person.email, agent })
-    .setProtectedHeader({ alg: algorithm, kid: id })
-    .setIssuer(issuer).setAudience(audience).setSubject(person.id).setJti(randomUUID())
-    .setIssuedAt().setExpirationTime('1m').sign(key)
-  const answer = await fetch(`${office}/v1/sign-in`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ message }) })
-  if (!answer.ok) throw new Error(await answer.text())
-  const { token } = await answer.json()
-  return token
-}
+export const officeToken = (person: Person, agent?: Agent): Promise<string> =>
+  signHostPerson(secret, office, {
+    ...person,
+    organizations: [{ ...customer, role: 'member' }],
+    ...(agent === undefined ? {} : { agent: { id: agent.id, name: agent.name, scopes: agent.onlyReads ? ['read'] : ['read', 'write'], organization: customer.id } }),
+  }, { seconds: 3600 })
 ```
 
-A person who comes for the first time becomes a member of the organisation, with a space for own files. `setSubject` is your own ID of the person and must never change. Give an email address only if you have checked it. A message works once and for at most five minutes. If your app has several customers, make an organisation and a key for each.
+Whoever has the secret can sign in as anybody. Keep it on your server. Keep `.env`, `files`, `files-record`, `node_modules` and `dist` out of your repository.
+
+A person who comes for the first time gets a space for own files in the organisation that you name. `id` is your own ID of the person and must never change. A token is good for at most an hour, and only for this Office server. If your app has several customers, name the one of this person, and an ID of your own for each. The role `admin` makes a person an administrator.
 
 The page asks your server for that token. In your app, take the person from your own session. Here it is always Nia. Save this as `app-server.ts`:
 
@@ -183,7 +171,7 @@ import { createServer } from 'node:http'
 import { officeToken } from './office-token.ts'
 
 createServer((request, response) => {
-  const signedIn = { id: 'user-7', name: 'Nia', email: 'nia@customer.example' }
+  const signedIn = { id: 'user-7', name: 'Nia' }
   if (request.method !== 'POST' || request.url !== '/office-token') { response.writeHead(404).end(); return }
   officeToken(signedIn).then(
     (token) => { response.writeHead(200, { 'content-type': 'text/plain', 'cache-control': 'no-store' }).end(token) },
@@ -195,7 +183,7 @@ createServer((request, response) => {
 Start it in a terminal window of its own, and leave it running:
 
 ```sh
-bun app-server.ts
+bun --env-file=.env app-server.ts
 ```
 
 ## Make the first spreadsheet
@@ -206,7 +194,7 @@ Usually an agent or a person makes files. Here a script does it for Nia. Save th
 import { randomUUID } from 'node:crypto'
 import { office, officeToken } from './office-token.ts'
 
-const token = await officeToken({ id: 'user-7', name: 'Nia', email: 'nia@customer.example' })
+const token = await officeToken({ id: 'user-7', name: 'Nia' })
 async function act(action: string, input: object) {
   const answer = await fetch(`${office}/v1/${action}`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` }, body: JSON.stringify(input) })
   if (!answer.ok) throw new Error(await answer.text())
@@ -224,10 +212,10 @@ console.log(`http://localhost:4310/?file=${id}`)
 Run it, and keep the address that it prints:
 
 ```sh
-bun first-file.ts
+bun --env-file=.env first-file.ts
 ```
 
-The file is private to Nia. Your administrator account does not see it, and an empty list there is right.
+The file is private to Nia. Nobody else sees it, not even an administrator.
 
 ## Show the workspace
 
@@ -330,6 +318,7 @@ Now open the address that `first-file.ts` has printed. Until a file is open, the
 
 - `signIn` is called when there is no token yet and when the old one has ended. The workspace then works as the person it names, even if somebody else is signed in to the Office server in the same browser. You can also give a first `token`. Without `token` the browser notes one refused request at the start. That is normal.
 - The workspace fills the element around it. Give that element a height.
+- **Share** lists the people who have been in Office before, and everybody in the organisation. Your app knows the others.
 - `files={false}` leaves out the list of files at the side. Files open as tabs. `office.show({ at: 'files' })` shows the files in the workspace itself.
 - `ArtifactCard` opens a file when it is clicked. `kind` is `spreadsheet`, `deck` or `document`, or the preview [`pdf`](#pdf-editing), and `place` goes to a range, a slide or a heading.
 - Your page stays small. The editors load when a file is opened.
@@ -350,7 +339,7 @@ The files above name `localhost`. Before you build, change these:
 
 Serve `dist` with your own server, which also has to answer `/office-token` for the person who is signed in. Both addresses need `https`. [run-it.md](run-it.md) says how to put a web server with a certificate in front of ours.
 
-To begin again from nothing, stop the three programs and remove the database with `docker rm --force customer-database` and `docker volume rm customer-database`. **This deletes every file in it.** Delete the folders `files` and `files-record` and the file `office-key.json` too.
+To begin again from nothing, stop the three programs and remove the database with `docker rm --force customer-database` and `docker volume rm customer-database`. **This deletes every file in it.** Delete the folders `files` and `files-record` too.
 
 ### PDF editing
 
@@ -366,17 +355,17 @@ The workspace marks it with the word "Preview", and says its known limits. `Arti
 
 ## Let your agent work in the files
 
-Give the agent a key of its own for each person. Your server asks for it in the message that it signs, and keeps it. Name the agent, and say whether it may only read:
+Give the agent a token of its own for each person. Your server signs it. Name the agent, and say whether it may only read:
 
 ```ts
 import { officeToken, type Person } from './office-token.ts'
 
-const agentKey = (person: Person): Promise<string> => officeToken(person, { name: 'Assistant', onlyReads: false })
+const agentToken = (person: Person): Promise<string> => officeToken(person, { id: 'assistant', name: 'Assistant', onlyReads: false })
 ```
 
-The key is good for 90 days. It ends at once when you end the signing key. Only your server can ask for it: the token of a person can neither make a key nor connect an app, so nobody in a browser can give themselves more time than you allowed.
+It is good for an hour. Sign a new one whenever the agent begins to work. Only your server can: the token of a person cannot make one, so nobody in a browser can give themselves more time than you allowed.
 
-The agent then works with the rights of that person, its changes carry its own name, and the person sees each of them as it happens. Do not give it the token of the person: its work would look like the person's own. The person can end the key in Settings. [agents.md](agents.md) has the actions.
+The agent then works with the rights of that person, its changes carry its own name, and the person sees each of them as it happens. Do not give it the token of the person: its work would look like the person's own. An agent never shares anything and never deletes for good. [agents.md](agents.md) has the actions.
 
 Answers of the server to the agent carry a `request`. Send it along with the next changes of the same request. Then one button takes back everything the agent did for it, over several files:
 
@@ -392,11 +381,11 @@ To talk about what the person has selected, send `now.selection()` with the mess
 
 This part needs the source. The archives do not have it.
 
-`app/src/web/chat` is a small chat beside the workspace, and `app/src/server/example-agent.ts` is a script that plays its agent, so it needs no model. An administrator makes a key in Settings, under "Keys for your own application", and saves it as `office-key.json`. Start the server with `OFFICE_OTHER_ADDRESSES=http://localhost:4300`, then:
+`app/src/web/chat` is a small chat beside the workspace, and `app/src/server/example-agent.ts` is a script that plays its agent, so it needs no model. Start the server with `OFFICE_OTHER_ADDRESSES=http://localhost:4300`, `HOST_APP_URL=http://localhost:4300` and your `HOST_APP_SECRET`, then with the same secret:
 
 ```sh
 OFFICE_PAGE=chat bun --bun run --filter @office/app build
-bun app/src/server/start-example-chat.ts office-key.json http://localhost:4100
+HOST_APP_SECRET=the-same-secret bun app/src/server/start-example-chat.ts http://localhost:4100
 ```
 
 ### Try the chat with OpenAI
@@ -409,7 +398,7 @@ To work on an existing file, open it and select cells, a paragraph, a slide or a
 
 For example, select a cost and ask “Change this to 62”. The spreadsheet recalculates. **Undo all of this** restores the previous value. Changes use the signed-in agent’s permissions and the version read from Office. Select at most 200 cells or text items and 24,000 characters. Formula cells can be read by value only. With **Keep private** the exact command “Raise what I selected by 10%” runs locally on selected spreadsheet cells.
 
-This is a single-user test app. Keep it on localhost. It signs you in automatically and uses a separate Office server on port 4101. Reloading clears the chat. Files persist in the local `office_chat` database and `.local/chat/`, which also holds private sign-in information. Press Ctrl+C to stop the servers. Run `bun run chat` again to reopen the workspace.
+This is a single-user test app. Keep it on localhost. It signs you in automatically and uses a separate Office server on port 4101. Reloading clears the chat. Files persist in the local `office_chat` database and `.local/chat/`, which also holds the secret that signs you in. Press Ctrl+C to stop the servers. Run `bun run chat` again to reopen the workspace.
 
 ## If your page has a content policy
 

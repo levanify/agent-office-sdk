@@ -1,7 +1,7 @@
 import { isRefusal } from '@office/core'
 import { expect, it } from 'vitest'
 import { cellsIn, clashesIn, merges, openFiles, sheetWith } from './changed-in-office.ts'
-import { emailOf, good, idIn, joins, numberIn, type Caller } from './test-office.ts'
+import { whomOf, good, idIn, joins, numberIn, type Caller } from './test-office.ts'
 
 const write = (cell: string, value: number) => ({ edit: 'setCells', at: 'Sheet1!' + cell, values: [[value]] })
 const policy = (grants: readonly string[] | null) => ({ edit: 'rangePolicy', range: 'Sheet1!B1', grants })
@@ -89,7 +89,7 @@ it('P10 E09 binds the protected file to its agreeing editor and verifies their c
     await boss.edit(shared, [write('A1', 6)], { draft, baseRevision: 0 })
     const access = await boss.send('share', {
       id: privateBook,
-      change: { kind: 'give', to: emailOf(acme, 'anna'), role: 'editor' },
+      change: { kind: 'give', to: whomOf(acme, 'anna'), role: 'editor' },
       changeId: boss.changeId(),
     })
     good('status' in access && access['status'] === 'waiting_for_approval' ? await boss.approve(access) : access)

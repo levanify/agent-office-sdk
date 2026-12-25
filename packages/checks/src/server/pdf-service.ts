@@ -1,11 +1,12 @@
 import { join } from 'node:path'
 import { actionClient, type OfficeActionClient } from '@office/core'
-import { startServer, type Office } from '@office/server'
+import { type Office } from '@office/server'
 import { pdfPlace, pdfReaders, comparisons, type PdfConnect } from './pdf-edits.ts'
 import { withInstalledClient } from './installed-client.ts'
 import { overHttp } from './over-http.ts'
 import { overMcp } from './over-mcp.ts'
 import { mixedPdf } from './mixed-pdf.cases.ts'
+import { startAt } from './test-office.ts'
 
 interface Trial {
   readonly id: string
@@ -20,10 +21,8 @@ async function compare(surface: Surface, via: (origin: string) => PdfConnect, ru
   const { place, port } = await pdfPlace()
   const address = 'http://127.0.0.1:' + port
   const setup = {
-    database: { owner: place.database.owner, password: place.database.password },
     files: join(place.folder, 'files'),
     record: join(place.folder, 'record'),
-    host: '127.0.0.1',
     address,
     port,
     pdfPages: true,
@@ -31,7 +30,7 @@ async function compare(surface: Surface, via: (origin: string) => PdfConnect, ru
   let office: Office | undefined
   const { rows, record } = comparisons(surface)
   try {
-    office = (await startServer(setup)).office
+    office = (await startAt(place, setup)).office
     const { id, agent, other } = await pdfReaders(office, bytes),
       connect = via(address)
     await run({
@@ -40,7 +39,7 @@ async function compare(surface: Surface, via: (origin: string) => PdfConnect, ru
       outsider: connect(other),
       restart: async () => {
         await office?.close()
-        office = (await startServer(setup)).office
+        office = (await startAt(place, setup)).office
         return connect(agent.on(office))
       },
       record,

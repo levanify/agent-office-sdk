@@ -1,10 +1,10 @@
 import { join } from 'node:path'
 import { isRefusal } from '@office/core'
-import { startServer, type Office } from '@office/server'
+import { type Office } from '@office/server'
 import { chromium, type BrowserContext } from 'playwright-core'
 import { expect, it } from 'vitest'
 import { sheetWith } from '../server/changed-in-office.ts'
-import { company, idIn, makePlace } from '../server/test-office.ts'
+import { company, idIn, makePlace, startAt } from '../server/test-office.ts'
 import { builtPage } from './built-pages.ts'
 import { cellsOf, saved, toCell, until } from './hands.ts'
 import { guest } from './recovery-guest.ts'
@@ -16,13 +16,11 @@ it('E05 handles an independent cell and a paragraph collision after full browser
   try {
     const port = await freePort(),
       address = 'http://localhost:' + port
-    const started = await startServer({
+    const started = await startAt(place, {
       address,
       port,
-      host: '127.0.0.1',
       files: join(place.folder, 'files'),
       appFolder: await builtPage('app', guest),
-      database: { owner: place.database.owner, password: place.database.password },
       tell: () => undefined,
     })
     office = started.office
@@ -36,7 +34,7 @@ it('E05 handles an independent cell and a paragraph collision after full browser
         headless: true,
       })
       try {
-        await context.addCookies([{ name: 'office', value: boss.key, url: address }])
+        await context.addCookies(boss.cookies(address))
         await read(context)
       } finally {
         await context.close()

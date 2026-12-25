@@ -20,7 +20,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import {
   agentOf,
   company,
-  emailOf,
+  whomOf,
   good,
   holding,
   idIn,
@@ -312,7 +312,7 @@ describe('a deck on the real server', () => {
     ])
     const waits = await acme.boss.do('share', {
         id: mine,
-        change: { kind: 'give', to: emailOf(acme, 'cy'), role: 'editor' },
+        change: { kind: 'give', to: whomOf(acme, 'cy'), role: 'editor' },
         changeId: acme.boss.changeId(),
       }),
       shown = JSON.stringify(
@@ -335,7 +335,7 @@ describe('a deck on the real server', () => {
     const ben = await joins(office, acme, 'bo'),
       shared = idIn(await ed.do('create', { type: 'deck', title: 'Both edit' })),
       ask = async (id: string, role: string): Promise<Reply | Refusal> =>
-        ed.send('share', { id, change: { kind: 'give', to: emailOf(acme, 'bo'), role }, changeId: ed.changeId() })
+        ed.send('share', { id, change: { kind: 'give', to: whomOf(acme, 'bo'), role }, changeId: ed.changeId() })
     good(await ed.approve(await ask(shared, 'editor')))
     const without = await ed.edit(shared, [
       { edit: 'duplicateSlide', slide: 'Slide 1', from: { artifact: source, revision: taken } },

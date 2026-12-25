@@ -5,23 +5,34 @@ import type { Database, Entered, Use } from '../store/together/transaction.ts'
 
 const most = 50_000
 type Door = Use['door']
-const integration = (who: Entered): string => (who.app === 'key' ? `key ${who.app_name}` : who.app)
+const integration = (who: Entered): string => who.app_name
 
 export class WhoUses {
   readonly #database: Database
   readonly #now: () => Date
   readonly #known = { noted: new Map<string, string>(), first: new Map<string, string>() }
-  constructor(database: Database, now: () => Date) { this.#database = database; this.#now = now }
+  constructor(database: Database, now: () => Date) {
+    this.#database = database
+    this.#now = now
+  }
 
   async versionOf(key: string, asked: string | undefined): Promise<string> {
-    return asked ?? this.#known.first.get(key) ?? this.#database.as(key, async (tx, who) => {
-      const version = who.kind === 'web' ? contractVersion : (await tx.one(appVersion.one, { app: integration(who) }))?.version ?? contractVersion
-      this.#keep('first', key, version)
-      return version
-    })
+    return (
+      asked ??
+      this.#known.first.get(key) ??
+      this.#database.as(key, async (tx, who) => {
+        const version =
+          who.kind === 'web'
+            ? contractVersion
+            : ((await tx.one(appVersion.one, { app: integration(who) }))?.version ?? contractVersion)
+        this.#keep('first', key, version)
+        return version
+      })
+    )
   }
   async called(key: string, action: ActionName, door: Door, version: string): Promise<void> {
-    const day = this.#now().toISOString().slice(0, 10), mark = `${key} ${action} ${door} ${version}`
+    const day = this.#now().toISOString().slice(0, 10),
+      mark = `${key} ${action} ${door} ${version}`
     if (this.#known.noted.get(mark) === day) return
     this.#keep('noted', mark, day)
     await this.#database.as(key, async (tx, who: Entered) => {
@@ -34,6 +45,9 @@ export class WhoUses {
     const map = this.#known[which]
     map.delete(key)
     map.set(key, value)
-    for (const oldest of map.keys()) { if (map.size <= most) break; map.delete(oldest) }
+    for (const oldest of map.keys()) {
+      if (map.size <= most) break
+      map.delete(oldest)
+    }
   }
 }

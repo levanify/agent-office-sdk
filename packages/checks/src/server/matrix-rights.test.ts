@@ -4,7 +4,7 @@ import { expect, it } from 'vitest'
 import { cellsIn, openFiles, sheetWith } from './changed-in-office.ts'
 import { overHttp } from './over-http.ts'
 import { overMcp } from './over-mcp.ts'
-import { agentOf, company, emailOf, good, idIn, joins, numberIn, type Caller } from './test-office.ts'
+import { agentOf, company, whomOf, good, idIn, joins, numberIn, type Caller } from './test-office.ts'
 
 const reason = (reply: Reply | Refusal): string => (isRefusal(reply) ? reply.refused : 'accepted')
 async function basis(who: Caller, id: string) {
@@ -96,7 +96,7 @@ it('N05 S10 replaces a fixed region once when an agent repeats its request and s
       await boss.approve(
         await boss.send('share', {
           id: acme.shared,
-          change: { kind: 'give', to: emailOf(acme, 'mia'), role: 'viewer' },
+          change: { kind: 'give', to: whomOf(acme, 'mia'), role: 'viewer' },
           changeId: boss.changeId(),
         }),
       ),

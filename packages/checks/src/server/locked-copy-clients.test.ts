@@ -14,7 +14,7 @@ import {
 } from './locked-files.ts'
 import { overHttp } from './over-http.ts'
 import { overMcp } from './over-mcp.ts'
-import { agentOf, good, idIn, joins, saying, type Caller } from './test-office.ts'
+import { whomOf, agentOf, good, idIn, joins, saying, type Caller } from './test-office.ts'
 
 async function exercise({ office, acme, boss }: LockedOffice, connect: (who: Caller) => OfficeActionClient) {
   const id = await sheetWith(boss, 'Prices', [[5, 7, '=A1*B1']], acme.shared)
@@ -94,7 +94,7 @@ it('F04 gives a locked Word copy on the page behind an agent link until access e
     expect(taken.status).toBe(200)
     expect(textInLocked(await taken.arrayBuffer())).toContain('Confidential margin')
     const second = await address(mia),
-      denied = { kind: 'remove', from: `mia@${acme.id.toLowerCase()}.test` }
+      denied = { kind: 'remove', from: whomOf(acme, 'mia') }
     good(await boss.approve(await boss.send('share', { id: acme.shared, change: denied, changeId: boss.changeId() })))
     const late = await visitor.post(second, form(password))
     expect([late.status, late.text]).toEqual([404, saying('you may not open it')])

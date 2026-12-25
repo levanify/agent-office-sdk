@@ -1,7 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { Page } from 'playwright-core'
-import { z } from 'zod'
-import { Caller, idIn, listIn } from '../server/test-office.ts'
+import { holderOf, idIn, type Caller } from '../server/test-office.ts'
 import { builtPage } from './built-pages.ts'
 import { cellsOf, saved, toCell, until } from './hands.ts'
 import { Site, type Size, type Window as Opened } from './site.ts'
@@ -11,31 +10,84 @@ const hostile = `
   html { color-scheme: dark; font-size: 30px; } body { line-height: 3; color: #fff; background: #000; text-align: center; letter-spacing: 4px; text-transform: uppercase; font: italic 700 22px/2 serif; word-spacing: 9px; }
   * { box-sizing: content-box; text-indent: 12px; } button, input, select, textarea { padding: 20px; border: 5px solid lime; border-radius: 20px; background: red; color: yellow; font: 30px serif; text-transform: uppercase; box-shadow: 0 0 9px red; min-height: 60px; }
   h1, h2, h3, p, ul, li, form, label { margin: 40px; padding: 30px; list-style: square; } svg, canvas, img { border: 3px solid red; opacity: .4; } a { color: red; } header, nav, main, section, aside { display: block; padding: 50px; background: purple; } button:hover { background: orange; }`
-const looks = ['display', 'width', 'height', 'color', 'background-color', 'font', 'letter-spacing', 'word-spacing', 'text-transform', 'text-align', 'text-indent', 'padding', 'margin', 'border', 'border-radius', 'box-shadow', 'opacity', 'list-style'] as const
-const looksOf = (page: Page): Promise<readonly string[]> => page.locator('.ao-office *:not(.ao-unseen *)').evaluateAll((all, names) => all.filter((one) => one.closest('svg') === null || one.tagName === 'svg').map((one) => { const its = getComputedStyle(one); return `${one.tagName} ${one.getAttribute('class') ?? ''} ${names.map((name) => its.getPropertyValue(name)).join(' | ')}` }), looks)
+const looks = [
+  'display',
+  'width',
+  'height',
+  'color',
+  'background-color',
+  'font',
+  'letter-spacing',
+  'word-spacing',
+  'text-transform',
+  'text-align',
+  'text-indent',
+  'padding',
+  'margin',
+  'border',
+  'border-radius',
+  'box-shadow',
+  'opacity',
+  'list-style',
+] as const
+const looksOf = (page: Page): Promise<readonly string[]> =>
+  page.locator('.ao-office *:not(.ao-unseen *)').evaluateAll(
+    (all, names) =>
+      all
+        .filter((one) => one.closest('svg') === null || one.tagName === 'svg')
+        .map((one) => {
+          const its = getComputedStyle(one)
+          return `${one.tagName} ${one.getAttribute('class') ?? ''} ${names.map((name) => its.getPropertyValue(name)).join(' | ')}`
+        }),
+    looks,
+  )
 
 describe('the workspace in a page of somebody else', () => {
   let site: Site, address: string, nia: Caller, sheet: string
-  const opens = async (size?: Size, path = ''): Promise<Opened> => { const made = await site.window(size); await made.page.goto(address + path); await made.page.getByLabel('Message').first().waitFor(); return made }
-  const files = async (page: Page, title = 'Budget'): Promise<void> => { await page.getByRole('button', { name: title, exact: true }).click(); await page.getByRole('grid').waitFor() }
+  const opens = async (size?: Size, path = ''): Promise<Opened> => {
+    const made = await site.window(size)
+    await made.page.goto(address + path)
+    await made.page.getByLabel('Message').first().waitFor()
+    return made
+  }
+  const files = async (page: Page, title = 'Budget'): Promise<void> => {
+    await page.getByRole('button', { name: title, exact: true }).click()
+    await page.getByRole('grid').waitFor()
+  }
   const said = (window: Opened): readonly string[] => window.problems.filter((problem) => !problem.includes('401'))
   beforeAll(async () => {
     site = await Site.open()
     await site.found()
     address = await site.chat(chatPage)
-    nia = new Caller(site.office, await (await fetch(`${address}/office-token`, { method: 'POST' })).text())
+    nia = holderOf(site.office, await (await fetch(`${address}/office-token`, { method: 'POST' })).text())
     sheet = idIn(await nia.do('create', { type: 'spreadsheet', title: 'Budget' }))
-    await nia.edit(sheet, [{ edit: 'setCells', at: 'Sheet1!A1', values: [['Revenue', 100], ['Costs', -60]] }])
+    await nia.edit(sheet, [
+      {
+        edit: 'setCells',
+        at: 'Sheet1!A1',
+        values: [
+          ['Revenue', 100],
+          ['Costs', -60],
+        ],
+      },
+    ])
   }, 240_000)
-  afterAll(async () => { await site.close() })
+  afterAll(async () => {
+    await site.close()
+  })
 
   it('U07 looks the same when the page around it has loud styles and is dark', async () => {
-    const window = await opens(), { page, context } = window
+    const window = await opens(),
+      { page, context } = window
     await files(page)
     await page.getByRole('button', { name: 'Comments' }).click()
     await saved(page)
     let before: readonly string[] = []
-    await until(async () => { const was = before; before = await looksOf(page); return before.length > 100 && was.join() === before.join() }, true)
+    await until(async () => {
+      const was = before
+      before = await looksOf(page)
+      return before.length > 100 && was.join() === before.join()
+    }, true)
     await page.addStyleTag({ content: hostile.replaceAll('body', '.beside') })
     expect(before.length).toBeGreaterThan(100)
     await until(async () => (await looksOf(page)).filter((look, at) => look !== before[at]), [])
@@ -43,16 +95,25 @@ describe('the workspace in a page of somebody else', () => {
     await context.close()
   })
   it('U07 leaves the scrolling of the page alone, works twice on one page, and in strict mode', async () => {
-    const window = await site.window(), { page, context } = window
-    await page.addInitScript({ content: "document.addEventListener('readystatechange', () => { const place = document.querySelector('.page'); if (document.readyState === 'interactive') place.after(place.cloneNode()) })" })
+    const window = await site.window(),
+      { page, context } = window
+    await page.addInitScript({
+      content:
+        "document.addEventListener('readystatechange', () => { const place = document.querySelector('.page'); if (document.readyState === 'interactive') place.after(place.cloneNode()) })",
+    })
     await page.goto(`${address}/`)
     const [first, second] = [page.locator('.page').nth(0), page.locator('.page').nth(1)]
-    for (const one of [first, second]) { await one.getByRole('button', { name: 'Budget', exact: true }).click(); await one.getByRole('grid').waitFor() }
+    for (const one of [first, second]) {
+      await one.getByRole('button', { name: 'Budget', exact: true }).click()
+      await one.getByRole('grid').waitFor()
+    }
     await second.getByRole('button', { name: 'Insert and delete' }).click()
     expect(await second.locator(':popover-open').count()).toBe(1)
     expect(await first.locator(':popover-open').count()).toBe(0)
     await page.keyboard.press('Escape')
-    await page.evaluate(() => { globalThis.scrollTo(0, 0) })
+    await page.evaluate(() => {
+      globalThis.scrollTo(0, 0)
+    })
     await page.mouse.move(800, 500)
     await page.mouse.wheel(0, 400)
     await page.mouse.wheel(0, 400)
@@ -71,7 +132,9 @@ describe('the workspace in a page of somebody else', () => {
     await context.close()
   })
   it('U01 U07 works in another site with a token and a strict content policy, in a panel of 360 pixels', async () => {
-    const window = await opens({ width: 360, height: 760 }), { page, context } = window, policy = (await page.request.get(address)).headers()['content-security-policy']
+    const window = await opens({ width: 360, height: 760 }),
+      { page, context } = window,
+      policy = (await page.request.get(address)).headers()['content-security-policy']
     expect(policy).toMatch(/default-src 'self'/)
     expect(new URL(address).origin).not.toBe(site.address)
     await files(page)
@@ -81,7 +144,12 @@ describe('the workspace in a page of somebody else', () => {
     await until(() => cellsOf(nia, sheet, 'Sheet1!E1'), [['narrow']])
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360)
     await page.getByRole('button', { name: 'History' }).click()
-    const covered = await page.locator('.ao-file-body > .ao-panel').evaluate((panel) => { const box = panel.getBoundingClientRect(); return Array.from({ length: 20 }, (_, n) => document.elementFromPoint(box.right - 60, box.top + (box.height - 4) * n / 19 + 2)).filter((one) => !panel.contains(one)).length })
+    const covered = await page.locator('.ao-file-body > .ao-panel').evaluate((panel) => {
+      const box = panel.getBoundingClientRect()
+      return Array.from({ length: 20 }, (_, n) =>
+        document.elementFromPoint(box.right - 60, box.top + ((box.height - 4) * n) / 19 + 2),
+      ).filter((one) => !panel.contains(one)).length
+    })
     expect(covered).toBe(0)
     expect(await context.cookies()).toEqual([])
     expect(said(window)).toEqual([])
@@ -107,14 +175,14 @@ describe('the workspace in a page of somebody else', () => {
   it('U08 asks the page around it for a new token when the session ends, and the person notices nothing', async () => {
     const { page, context } = await opens()
     let tokens = 0
-    page.on('request', (request) => { if (request.url().endsWith('/office-token')) tokens++ })
+    page.on('request', (request) => {
+      if (request.url().endsWith('/office-token')) tokens++
+    })
     await files(page)
     await toCell(page, 'G1')
     await page.keyboard.type('half ')
-    const all = listIn({ all: await site.office.settings.sessions(nia.key) }, 'all', z.looseObject({ id: z.string(), kind: z.string() }))
-    const fresh = new Caller(site.office, await (await fetch(`${address}/office-token`, { method: 'POST' })).text())
-    for (const one of all) await site.office.settings.endSession(fresh.key, one.id)
-    nia = fresh
+    site.hostApp.ends('people')
+    nia = holderOf(site.office, await (await fetch(`${address}/office-token`, { method: 'POST' })).text())
     await page.keyboard.type('and whole')
     await page.keyboard.press('Enter')
     await until(() => cellsOf(nia, sheet, 'Sheet1!G1'), [['half and whole']])

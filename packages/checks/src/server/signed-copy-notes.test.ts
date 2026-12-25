@@ -9,7 +9,7 @@ import { changedFile } from '../decks/try-deck.ts'
 import { exchangedDocument } from '../documents/exchanged-document.ts'
 import { signedFile } from '../documents/signed-file.ts'
 import { openFiles, type Files } from './changed-in-office.ts'
-import { emailOf, good, idIn, joins, listIn, type Caller } from './test-office.ts'
+import { whomOf, good, idIn, joins, listIn, type Caller } from './test-office.ts'
 
 const signedStill = 'The file is digitally signed, but this copy is not',
   ended = 'The digital signature that this file came with has ended. This copy is not signed'
@@ -25,7 +25,7 @@ async function shared(type: 'document' | 'spreadsheet', name: string, bytes: Uin
   const { boss, acme } = files,
     from = await sends(boss, name, bytes),
     id = idIn(await boss.do('create', { type, title: 'Signed', asNew: true, from }))
-  await sharesWith(boss, id, emailOf(acme, 'una'), 'viewer')
+  await sharesWith(boss, id, whomOf(acme, 'una'), 'viewer')
   return id
 }
 async function notesFor(who: Caller, asked: Readonly<Record<string, unknown>>): Promise<readonly string[]> {

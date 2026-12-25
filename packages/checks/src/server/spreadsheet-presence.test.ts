@@ -5,7 +5,7 @@ import { cellsIn, openFiles, sheetWith } from './changed-in-office.ts'
 import { goesLive } from './live-person.ts'
 import { overHttp } from './over-http.ts'
 import { overMcp } from './over-mcp.ts'
-import { agentOf, company, good, idIn, joins, numberIn, type Caller } from './test-office.ts'
+import { agentOf, company, good, idIn, joins, numberIn, isRemoved, type Caller } from './test-office.ts'
 
 const join = (selection = 'Sheet1!B1', baseRevision = 1) => ({ action: 'join', selection, baseRevision })
 const observe = (session: string) => ({ action: 'observe', session })
@@ -100,7 +100,7 @@ it('E01 T12 isolates authorized spreadsheet selections by tenant, file, signed-i
     expect(
       await send(agent, id, { action: 'select', session, selection: 'Sheet1!A2', baseRevision: 2, sequence: 1 }),
     ).toMatchObject({ selection: 'Sheet1!A2', sequence: 2 })
-    good(await office.settings.removePerson(boss.key, good(await office.settings.me(mia.key)).person.id))
+    await isRemoved(boss, mia)
     expect(await send(agent, id, observe(session))).toHaveProperty('refused')
     const fresh = await send(boss, id, join('Sheet1!B1', 2))
     expect(fresh).toHaveProperty('status', 'selecting')

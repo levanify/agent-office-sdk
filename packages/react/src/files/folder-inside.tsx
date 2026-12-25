@@ -211,7 +211,7 @@ export function FolderInside({ path }: { readonly path: readonly Entry[] }): Rea
           )}
         </h1>
         <span className="ao-page-buttons">
-          {here.kind === 'workspace' && here.id !== me?.myFiles ? (
+          {here.kind === 'workspace' && here.id !== me?.myFiles && me?.mayBeShared === true ? (
             <Press
               says="Share"
               icon="share"

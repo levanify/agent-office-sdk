@@ -1,25 +1,24 @@
 import { execFile } from 'node:child_process'
-import { createHash, createPrivateKey, randomUUID } from 'node:crypto'
+import { createHash } from 'node:crypto'
 import { mkdir, mkdtemp, readFile, realpath, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { promisify } from 'node:util'
+import { signHostPerson } from '@agent-access/client'
 import { expect, it } from 'vitest'
 import { z } from 'zod'
 import { filesInGuide } from '../../factory/customer/guide.ts'
-import { Browser } from '../server/browser.ts'
-import { messageFrom } from '../server/own-application.ts'
 import { version } from '../server/release-version.ts'
-import { Caller } from '../server/test-office.ts'
+import { holderOf, type Caller } from '../server/test-office.ts'
 import { Site } from './site.ts'
 
-async function firstFile(address: string, key: string): Promise<string> {
+async function firstFile(address: string, secret: string): Promise<string> {
   const root = join(import.meta.dirname, '../../../..')
   const guide = await readFile(join(root, 'docs/guide/put-it-in-your-app.md'), 'utf8')
   expect(
     createHash('sha256').update(guide.replaceAll(version, '0.1.0')).digest('hex'),
     'Repeat the independent onboarding trial when the guide changes',
-  ).toBe('bdb987ceffd3c4783a0bf0139755137ff1ced3e0bea7a4135e248c3751f2d012')
+  ).toBe('889821676d621a8f3c7989ca3009b26380b8bb01066162b654cf930781681c0b')
   const folder = await mkdtemp(join(tmpdir(), 'office-guide-sign-in-'))
   try {
     const files = filesInGuide(guide)
@@ -28,16 +27,15 @@ async function firstFile(address: string, key: string): Promise<string> {
       if (file === undefined) throw new Error('Guide lacks ' + name)
       await writeFile(join(folder, name), file.text.replace('http://localhost:4200', address))
     }
-    await writeFile(join(folder, 'office-key.json'), key, { mode: 0o600 })
-    await mkdir(join(folder, 'node_modules'))
+    await mkdir(join(folder, 'node_modules/@agent-access'), { recursive: true })
     await symlink(
-      await realpath(join(root, 'packages/server/node_modules/jose')),
-      join(folder, 'node_modules/jose'),
+      await realpath(join(root, 'packages/server/node_modules/@agent-access/client')),
+      join(folder, 'node_modules/@agent-access/client'),
       'dir',
     )
     const { stdout } = await promisify(execFile)(process.execPath, ['--no-env-file', '--no-install', 'first-file.ts'], {
       cwd: folder,
-      env: { HOME: folder, PATH: dirname(process.execPath) },
+      env: { HOME: folder, PATH: dirname(process.execPath), HOST_APP_SECRET: secret },
       timeout: 30000,
     })
     const link = new URL(stdout.trim())
@@ -52,20 +50,16 @@ it('T10 creates and reopens a private budget with the signed embedding guide [ca
   const site = await Site.open()
   try {
     await site.found()
-    const key = await site.signingKey('Customer app')
-    const id = await firstFile(site.address, JSON.stringify(key))
-    const signing = { ...key, secret: createPrivateKey(key.privateKey) }
-    const login = async (sub = 'user-7', name = 'Nia') => {
-      const message = messageFrom(signing, {
-        sub,
-        name,
-        email: name.toLowerCase() + '@customer.example',
-        jti: randomUUID(),
-      })
-      const answer = await new Browser(site.address).post('/v1/sign-in', { message })
-      expect(answer.status).toBe(200)
-      return new Caller(site.office, z.object({ token: z.string().min(1) }).parse(answer.json).token)
-    }
+    const id = await firstFile(site.address, site.hostApp.secret)
+    const login = async (person = 'user-7', name = 'Nia') =>
+      holderOf(
+        site.office,
+        await signHostPerson(site.hostApp.secret, site.address, {
+          id: person,
+          name,
+          organizations: [{ id: 'customer', name: 'Customer', role: 'member' }],
+        }),
+      )
     const budget = async (who: Caller) => who.read(id, { place: 'Sheet1!B2:B4' })
     const nia = await login()
     expect(await budget(nia)).toMatchObject({

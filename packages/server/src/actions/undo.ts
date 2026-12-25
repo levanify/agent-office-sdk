@@ -297,6 +297,7 @@ async function reviewed(work: Work, call: Call, input: Input, why: Refusal): Pro
 export const undo = (): Carried =>
   carry(actions.undo, {
     closes: ({ of }) => (of.length === 1 && of[0]?.startsWith('q_') === true ? of[0] : undefined),
+    before: ({ hearWhoIsThere }, key) => hearWhoIsThere(key),
     run: async (work, call, input: Input) => {
       if (input.of.every((id) => id === nothingChanged))
         return refuse('invalid', 'Nothing was changed, so there is nothing to take back')

@@ -12,30 +12,12 @@ const whole: Environment = {
   OFFICE_DATABASE_PASSWORD: 'p@ss/word',
   OFFICE_FILES: '/data/files',
 }
-const trial = {
-  days: 14,
-  files: 100,
-  people: 5,
-  agentWork: 200,
-  requests: null,
-  agentWorkOfAllTrials: 500,
-  letters: 'print',
-}
+const trial = { days: 14, files: 100, agentWork: 200, requests: null, agentWorkOfAllTrials: 500, letters: 'print' }
 const files: Readonly<Record<string, string>> = {
   '/run/trial': JSON.stringify(trial),
   '/run/password': 'from a file\n',
   '/run/empty': '\n',
   '/run/licence': 'a.b.c',
-  '/run/sign-in': JSON.stringify([
-    {
-      name: 'entra',
-      title: 'Sign in with Microsoft',
-      issuer: 'https://login.example.com/v2.0',
-      client: 'office',
-      secret: 's',
-    },
-  ]),
-  '/run/no-name': '[{ "title": "x" }]',
   '/run/broken': '{',
 }
 const readFile = async (path: string): Promise<string> => {
@@ -63,15 +45,11 @@ describe('the settings of a server', () => {
       files: '/data/files',
       database: { owner: 'postgres://office_owner:p%40ss%2Fword@database:5432/office', password: 'p@ss/word' },
       alsoFrom: [],
-      signInWith: [],
     })
   })
   it('V01 takes secrets from files, and the file before the environment', async () => {
     expect(await read({ OFFICE_DATABASE_PASSWORD_FILE: '/run/password' })).toMatchObject({
       database: { password: 'from a file' },
-    })
-    expect(await read({ OFFICE_SIGN_IN_FILE: '/run/sign-in' })).toMatchObject({
-      signInWith: [{ name: 'entra', secret: 's' }],
     })
   })
   it('V02 takes the pages of a customer, also with a slash at the end', async () => {
@@ -110,10 +88,8 @@ describe('the settings of a server', () => {
     ['OFFICE_WORKER_MEMORY', { OFFICE_WORKER_MEMORY: '4 GB' }],
     ['OFFICE_WORKER_MEMORY', { OFFICE_WORKER_MEMORY: '512' }],
     ['OFFICE_OTHER_ADDRESSES', { OFFICE_OTHER_ADDRESSES: 'https://a.example.com, *' }],
-    ['OFFICE_SIGN_IN_FILE', { OFFICE_SIGN_IN_FILE: '/run/no-name' }],
-    ['OFFICE_TRIAL_FILE', { OFFICE_TRIAL_FILE: '/run/sign-in' }],
+    ['OFFICE_TRIAL_FILE', { OFFICE_TRIAL_FILE: '/run/password' }],
     ['OFFICE_TRIAL_FILE', { OFFICE_TRIAL_FILE: '/run/broken' }],
-    ['OFFICE_SIGN_IN_FILE', { OFFICE_SIGN_IN_FILE: '/run/broken' }],
     ['OFFICE_LICENCE_FILE', { OFFICE_LICENCE_FILE: '/run/licence' }],
     ['OFFICE_ADRESS', { OFFICE_ADRESS: 'https://office.example.com' }],
   ])('V01 names %s when it is missing or wrong', async (name, more) => {
@@ -152,8 +128,8 @@ describe('the settings of a server', () => {
         () => undefined,
       ),
       letter = {
-        which: 'trial',
-        organisation: undefined,
+        which: 'last',
+        organisation: 'org_1',
         to: ['ana@acme.test'],
         subject: 'Hello',
         text: 'Open this',

@@ -1,184 +1,199 @@
 import { generateKeyPairSync, sign } from 'node:crypto'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import type { Page } from 'playwright-core'
-import { SignInService } from '../server/sign-in-service.ts'
-import { agentOf, Caller, company, emailOf, good, idIn, joins, type Company } from '../server/test-office.ts'
+import type { BrowserContext, Locator, Page } from 'playwright-core'
+import {
+  agentOf,
+  comesIn,
+  company,
+  everybodyIn,
+  good,
+  idIn,
+  joins,
+  leaves,
+  peopleOf,
+  personIn,
+  tokenOf,
+  type Caller,
+  type Company,
+} from '../server/test-office.ts'
 import { cellsOf, saved, toCell, until } from './hands.ts'
-import { Site, type Window } from './site.ts'
+import { Site } from './site.ts'
 
-const password = 'a long password for tests', day = 86_400_000
-const ours = generateKeyPairSync('ed25519'), coded = (value: unknown): string => Buffer.from(JSON.stringify(value)).toString('base64url')
+const day = 86_400_000
+const ours = generateKeyPairSync('ed25519'),
+  coded = (value: unknown): string => Buffer.from(JSON.stringify(value)).toString('base64url')
 function licenceFor(days: number): { readonly file: string; readonly publicKey: string } {
-  const lastDay = new Date(Date.now() + days * day).toISOString().slice(0, 10), text = `${coded({ alg: 'EdDSA', typ: 'office-licence' })}.${coded({ id: 'l1', customer: 'Acme', issued: new Date().toISOString(), lastDay })}`
-  return { file: `${text}.${sign(null, Buffer.from(text), ours.privateKey).toString('base64url')}`, publicKey: ours.publicKey.export({ type: 'spki', format: 'pem' }).toString() }
+  const lastDay = new Date(Date.now() + days * day).toISOString().slice(0, 10),
+    text = `${coded({ alg: 'EdDSA', typ: 'office-licence' })}.${coded({ id: 'l1', customer: 'Acme', issued: new Date().toISOString(), lastDay })}`
+  return {
+    file: `${text}.${sign(null, Buffer.from(text), ours.privateKey).toString('base64url')}`,
+    publicKey: ours.publicKey.export({ type: 'spki', format: 'pem' }).toString(),
+  }
 }
-const part = (page: Page, title: string) => page.locator('.ao-part').filter({ has: page.getByRole('heading', { name: title }) })
+const part = (page: Page, title: string) =>
+  page.locator('.ao-part').filter({ has: page.getByRole('heading', { name: title }) })
 
 describe('people, teams and keys in our own app', () => {
-  const service = new SignInService()
   let site: Site, acme: Company, boss: Caller, ben: Caller
-  const visits = async (address: string): Promise<Window> => { const made = await site.window(); await made.page.goto(address); return made }
   beforeAll(async () => {
-    await service.start()
-    site = await Site.open({ signInWith: [{ name: 'acme', title: 'Continue with Acme', issuer: service.issuer, client: 'office' }], licence: licenceFor(12) })
+    site = await Site.open({ licence: licenceFor(12) })
     acme = await site.found()
     boss = acme.boss
     ben = await joins(site.office, acme, 'ben')
   }, 240_000)
-  afterAll(async () => { await site.close(); await service.stop() })
+  afterAll(async () => {
+    await site.close()
+  })
+  const signsIn = async (context: BrowserContext, name: string): Promise<void> => {
+    await context.addCookies(comesIn(site.office, personIn(acme, name), acme.id).cookies(site.address).slice(0, 1))
+  }
+  const sharing = async (page: Page): Promise<Locator> => {
+    await page.getByRole('button', { name: 'Share', exact: true }).click()
+    await page.getByRole('button', { name: 'Add or change people' }).click()
+    return page.locator('agent-share').getByRole('dialog')
+  }
 
-  it('P01 signs a person in with the button of their company, and brings them back to the file they came for', async () => {
-    service.isUsedBy({ sub: 'cara', email: 'cara@acme.test', email_verified: true, name: 'Cara' })
-    const invited = good(await site.office.settings.invite(boss.key, 'cara@acme.test', false)), { page, context } = await visits(`${site.address}/shared#invite=${encodeURIComponent(invited.key)}`)
-    await page.getByRole('link', { name: 'Continue with Acme' }).click()
-    await page.getByRole('heading', { name: 'Shared with me' }).waitFor()
-    expect(new URL(page.url()).pathname).toBe('/shared')
-    expect((await context.cookies()).some((cookie) => cookie.httpOnly)).toBe(true)
+  it('P01 leads a person to sign in and back to the file they came for', async () => {
+    const id = await boss.do('create', { type: 'spreadsheet', title: 'Came for this', in: acme.shared }).then(idIn),
+      { page, context } = await site.window()
+    await page.goto(`${site.address}/files/${id}`)
+    expect(await page.getByRole('link', { name: 'Sign in', exact: true }).getAttribute('href')).toBe(
+      `${site.address}/access/signin?${new URLSearchParams({ return: `/files/${id}` }).toString()}`,
+    )
+    await signsIn(context, 'boss')
+    await page.reload()
+    await page.getByRole('grid').waitFor()
+    await page.getByRole('button', { name: 'boss, your account' }).click()
+    await page.getByRole('menuitem', { name: 'Sign out' }).click()
+    await page.getByRole('heading', { name: 'Sign in', exact: true }).waitFor()
+    await page.reload()
+    await page.getByRole('heading', { name: 'Sign in', exact: true }).waitFor()
     await context.close()
   })
-  it('O03 O04 lets a person join a second organisation with the account they have', async () => {
-    const other = await company(site.office, 'other'), one = good(await site.office.settings.invite(boss.key, 'nia@home.test', false)), first = await visits(`${site.address}/#invite=${encodeURIComponent(one.key)}`)
-    await first.page.getByLabel('Email address').fill('nia@home.test')
-    await first.page.getByLabel('Your name').fill('Nia')
-    await first.page.getByLabel(/^Password/).fill(password)
-    await first.page.getByRole('button', { name: 'Make the account' }).click()
-    await first.page.getByText('Nothing in here yet').waitFor()
-    await first.context.close()
-    const two = good(await site.office.settings.invite(other.boss.key, 'nia@home.test', false)), second = await visits(`${site.address}/#invite=${encodeURIComponent(two.key)}`)
-    await second.page.getByRole('button', { name: 'I have an account already' }).click()
-    await second.page.getByRole('heading', { name: 'Sign in to join' }).waitFor()
-    await second.page.getByLabel('Email address').fill('nia@home.test')
-    await second.page.getByLabel(/^Password/).fill('not the right one')
-    await second.page.getByRole('button', { name: 'Sign in' }).click()
-    await second.page.getByRole('alert').waitFor()
-    await second.page.getByLabel(/^Password/).fill(password)
-    await second.page.getByRole('button', { name: 'Sign in' }).click()
-    await second.page.getByRole('heading', { name: 'Where do you want to work?' }).waitFor()
-    await second.page.getByRole('button', { name: 'other', exact: true }).click()
-    await second.page.getByRole('heading', { name: 'My files' }).waitFor()
-    expect(await second.page.locator('.ao-organisation').innerText()).toBe('other')
-    const people = await site.office.settings.people(other.boss.key)
-    expect(good(people).filter((p) => p.email === 'nia@home.test')).toHaveLength(1)
-    await second.context.close()
-  })
-  it('P03 makes a team, puts a person in it, shares a file with the team, and that person sees it', async () => {
-    const id = idIn(await boss.do('create', { type: 'spreadsheet', title: 'For the deal team' })), { page, context } = await site.as(boss, '/settings'), his = await site.as(ben, '/shared')
-    await his.page.getByText('Nothing here yet').waitFor()
-    const teams = part(page, 'Teams')
-    await teams.getByLabel('Name of the new team').fill('Deal team')
-    await teams.getByRole('button', { name: 'Make a team' }).click()
-    await teams.getByText('0 people').waitFor()
-    await teams.getByRole('button', { name: 'Choose people' }).click()
-    await teams.getByRole('checkbox', { name: 'ben' }).click()
-    await teams.getByText('1 person').waitFor()
+  it('O04 lets a person with several organisations choose where to work, and opens a file of another one where it is', async () => {
+    const other = await company(site.office, 'other'),
+      id = idIn(await other.boss.do('create', { type: 'spreadsheet', title: 'In the other one', in: other.shared }))
+    peopleOf(site.office).join(personIn(acme, 'ben'), other.id)
+    good(
+      await other.boss.approve(
+        await other.boss.send('share', {
+          id: other.shared,
+          change: { kind: 'give', to: everybodyIn(other), role: 'viewer' },
+          changeId: other.boss.changeId(),
+        }),
+      ),
+    )
+    const { page, context } = await site.as(ben)
+    await page.getByRole('button', { name: 'Work somewhere else' }).click()
+    await page.getByRole('menuitem', { name: 'Only me' }).click()
+    await until(() => page.locator('.ao-organisation').innerText(), 'Only me')
+    expect(await page.getByRole('button', { name: 'Share', exact: true }).count()).toBe(0)
     await page.goto(`${site.address}/files/${id}`)
-    await page.getByRole('button', { name: 'Share', exact: true }).click()
-    const sharing = page.getByRole('dialog')
-    await sharing.getByRole('combobox').first().fill('Deal team')
-    await sharing.getByRole('button', { name: 'Share', exact: true }).click()
-    await page.getByRole('button', { name: 'Yes, go ahead' }).click()
+    await page.getByRole('grid').waitFor()
+    expect(await page.locator('.ao-organisation').innerText()).toBe('other')
+    peopleOf(site.office).leave(personIn(acme, 'ben'), other.id)
+    await page.reload()
+    await page.getByRole('heading', { name: 'Where do you want to work?' }).waitFor()
+    await page.getByRole('button', { name: 'acme', exact: true }).click()
+    await until(() => page.locator('.ao-organisation').innerText(), 'acme')
+    await context.close()
+  })
+  it('P03 shares a file with a group in the window of Agent Access, and everybody in the group sees it', async () => {
+    peopleOf(site.office).group('Deal team', acme.id, personIn(acme, 'ben'))
+    const id = idIn(await boss.do('create', { type: 'spreadsheet', title: 'For the deal team' })),
+      { page, context } = await site.as(boss, `/files/${id}`),
+      his = await site.as(ben, '/shared')
+    await his.page.getByText('Nothing here yet').waitFor()
+    const window = await sharing(page)
+    await window.getByRole('combobox', { name: 'Add people' }).fill('Deal')
+    await window.getByRole('option', { name: /Deal team/ }).click()
+    await window.getByRole('combobox', { name: 'What Deal team can do' }).waitFor()
+    await window.getByRole('button', { name: 'Close' }).click()
+    await page.locator('.ao-people').getByText('Deal team', { exact: true }).waitFor()
     await his.page.getByText('For the deal team').waitFor()
     expect(await cellsOf(ben, id, 'Sheet1!A1')).toEqual([[null]])
     await context.close()
     await his.context.close()
   })
   it('P03 never shares with the wrong one of two people who have the same name', async () => {
-    const first = await joins(site.office, acme, 'sam'), second = await joins(site.office, acme, 'samuel'), id = idIn(await boss.do('create', { type: 'spreadsheet', title: 'For one Sam' }))
-    for (const name of ['sam', 'samuel']) await site.database.ask('update person set name = $1 where email = $2', ['Sam Lee', emailOf(acme, name)])
-    const { page, context } = await site.as(boss, `/files/${id}`), email = emailOf(acme, 'samuel')
-    await page.getByRole('button', { name: 'Share', exact: true }).click()
-    const sharing = page.getByRole('dialog'), whom = sharing.getByRole('combobox').first(), share = sharing.getByRole('button', { name: 'Share', exact: true })
-    await whom.fill('Sam Lee')
-    await sharing.getByText('More than one here is called Sam Lee').waitFor()
-    expect(await share.isDisabled()).toBe(true)
-    await whom.fill(`Sam Lee (${email})`)
-    await share.click()
-    await page.getByRole('button', { name: 'Yes, go ahead' }).waitFor()
-    await page.getByRole('dialog').getByText(email).first().waitFor()
-    await page.getByRole('button', { name: 'Yes, go ahead' }).click()
-    await until(async () => JSON.stringify(await second.send('fetch', { id, what: 'outline' })).includes('For one Sam'), true)
+    const first = await joins(site.office, acme, 'Sam Lee'),
+      second = await joins(site.office, acme, 'Sam Lee'),
+      id = idIn(await boss.do('create', { type: 'spreadsheet', title: 'For one Sam' })),
+      { page, context } = await site.as(boss, `/files/${id}`),
+      window = await sharing(page)
+    await window.getByRole('combobox', { name: 'Add people' }).fill('Sam')
+    await until(() => window.getByRole('option', { name: /Sam Lee/ }).count(), 2)
+    await window
+      .getByRole('option', { name: /Sam Lee/ })
+      .last()
+      .click()
+    await until(
+      async () => JSON.stringify(await second.send('fetch', { id, what: 'outline' })).includes('For one Sam'),
+      true,
+    )
     expect(await first.send('fetch', { id, what: 'outline' })).toMatchObject({ refused: 'not_found' })
     await context.close()
   })
-  it('P07 shows what is connected, and a key that is ended stops at once', async () => {
-    const agent = await agentOf(boss), { page, context } = await site.as(boss, '/settings'), agents = part(page, 'Agents and apps')
-    await agents.getByText('Claude').first().waitFor()
-    await agents.getByLabel('Name for the new key').fill('My script')
-    await agents.getByRole('button', { name: 'Make a key' }).click()
-    const key = await page.getByRole('dialog').locator('code').innerText()
-    expect(key).toMatch(/^ok_/)
-    await page.getByRole('button', { name: 'Done' }).click()
-    await agents.getByRole('listitem').filter({ hasText: 'Claude' }).getByRole('button').click()
-    await until(async () => JSON.stringify(await agent.send('search', {})).includes('no_session'), true)
+  it('P07 gives the address for an agent, and stops an agent at once that the person disconnects', async () => {
+    const agent = await agentOf(boss),
+      { page, context } = await site.as(boss, '/settings')
+    await part(page, 'Agents and apps').getByText(`${site.address}/mcp`).waitFor()
+    expect(await agent.send('search', {})).toHaveProperty('results')
+    peopleOf(site.office).disallow(tokenOf(agent))
+    expect(await agent.send('search', {})).toMatchObject({ refused: 'no_session' })
     expect(await boss.send('search', {})).toHaveProperty('results')
     await context.close()
   })
-  it('P13 makes a signing key for an application, shows it once, and ends it', async () => {
-    const { page, context } = await site.as(boss, '/settings'), keys = part(page, 'Keys for your own application')
-    await keys.getByText('There is no signing key').waitFor()
-    await keys.getByLabel('Name of your application').fill('Deal room')
-    await keys.getByRole('button', { name: 'Make a signing key' }).click()
-    const file = page.waitForEvent('download')
-    await page.getByRole('button', { name: 'Save as a file' }).click()
-    expect((await file).suggestedFilename()).toBe('office-key.json')
-    await page.getByRole('button', { name: 'Done' }).click()
-    await keys.getByText('Deal room').waitFor()
-    expect(await page.getByText('PRIVATE KEY').count()).toBe(0)
-    await keys.getByRole('button', { name: 'End' }).click()
-    await page.getByRole('button', { name: 'End the key' }).click()
-    await keys.getByText('There is no signing key').waitFor()
-    await context.close()
-  })
-  it('O03 lets a person back in who was removed, and gives their files an owner', async () => {
-    const dan = await joins(site.office, acme, 'dan', 'editor'), id = await dan.do('create', { type: 'spreadsheet', title: 'What Dan made' }), { page, context } = await site.as(boss, '/settings')
-    await page.getByRole('button', { name: 'More for dan' }).click()
-    await page.getByRole('menuitem', { name: /Remove/ }).click()
-    await page.getByRole('button', { name: 'Remove', exact: true }).click()
-    await part(page, 'People who left').getByText('dan', { exact: true }).waitFor()
-    await page.reload()
+  it('O03 gives the files of somebody who left an owner', async () => {
+    const dan = await joins(site.office, acme, 'dan', 'editor'),
+      id = await dan.do('create', { type: 'spreadsheet', title: 'What Dan made' })
+    await leaves(site.office, acme, 'dan')
+    const { page, context } = await site.as(boss, '/settings')
     await page.getByRole('button', { name: 'Give What Dan made to somebody' }).click()
     await page.getByRole('menuitem', { name: 'ben' }).click()
     await until(() => page.getByText('What Dan made').count(), 0)
     expect(JSON.stringify(await ben.do('fetch', { id: idIn(id), what: 'outline' }))).toContain('What Dan made')
-    await part(page, 'People who left').getByRole('button', { name: 'Let back in' }).click()
-    await part(page, 'People in acme').getByText('dan', { exact: true }).waitFor()
     await context.close()
   })
   it('V03 tells an administrator that the licence ends soon, and nobody else', async () => {
-    const one = await site.as(boss), two = await site.as(ben)
-    await one.page.getByText(/licence/i).first().waitFor()
+    const one = await site.as(boss),
+      two = await site.as(ben)
+    await one.page
+      .getByText(/licence/i)
+      .first()
+      .waitFor()
     await two.page.getByText('Nothing in here yet').waitFor()
     expect(await two.page.getByText(/licence/i).count()).toBe(0)
     await one.context.close()
     await two.context.close()
   })
   it('U08 keeps what a person types when their session ends, and saves it after they sign in again', async () => {
-    const invited = good(await site.office.settings.invite(boss.key, 'flo@home.test', false)), { page, context } = await visits(`${site.address}/#invite=${encodeURIComponent(invited.key)}`)
-    await page.getByLabel('Email address').fill('flo@home.test')
-    await page.getByLabel('Your name').fill('Flo')
-    await page.getByLabel(/^Password/).fill(password)
-    await page.getByRole('button', { name: 'Make the account' }).click()
+    await joins(site.office, acme, 'flo')
+    const { page, context } = await site.window()
+    await signsIn(context, 'flo')
+    await page.goto(site.address)
     await page.getByRole('button', { name: 'New', exact: true }).click()
     await page.getByRole('menuitem', { name: /Spreadsheet/ }).click()
     const name = page.getByRole('dialog').getByRole('textbox')
     await name.fill('Typed while signed out')
     await name.press('Enter')
     await page.getByRole('grid').waitFor()
-    const id = new URL(page.url()).pathname.split('/').at(-1) ?? '', [cookie] = await context.cookies()
+    const id = new URL(page.url()).pathname.split('/').at(-1) ?? ''
     await toCell(page, 'B2')
     await page.keyboard.type('before ')
-    const key = cookie?.value ?? '', sessions = good(await site.office.settings.sessions(key))
-    for (const session of sessions) await site.office.settings.endSession(key, session.id)
+    await site.endsSession(context)
     await page.getByRole('heading', { name: 'Sign in again' }).waitFor()
-    await page.getByLabel('Email address').fill('flo@home.test')
-    await page.getByLabel(/^Password/).fill(password)
-    await page.getByRole('button', { name: 'Sign in', exact: true }).click()
+    await signsIn(context, 'flo')
+    await page.evaluate(() => {
+      globalThis.dispatchEvent(new Event('focus'))
+    })
     await until(() => page.getByRole('heading', { name: 'Sign in again' }).count(), 0)
     await page.keyboard.type('and after')
     await page.keyboard.press('Enter')
     await saved(page)
-    const again = (await context.cookies()).at(0)?.value ?? ''
-    expect(await cellsOf(new Caller(site.office, again), id, 'Sheet1!B2')).toEqual([['before and after']])
+    expect(await cellsOf(comesIn(site.office, personIn(acme, 'flo'), acme.id), id, 'Sheet1!B2')).toEqual([
+      ['before and after'],
+    ])
     await context.close()
   })
 })

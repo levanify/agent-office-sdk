@@ -1,6 +1,6 @@
 {
   "decided": "2026-12-24",
-  "why": "Boards and tables became two projects of their own. Their features, commands and evidence stay in the history of this repository. The list of shared files also has what later changes touched, such as the new PDF page of 25 December 2026. What was measured on the PDF editor before that day is taken off. First failures, and measurements of other features that share these files, are kept and were not repeated.",
+  "why": "Boards and tables became two projects of their own. Their features, commands and evidence stay in the history of this repository. The list of shared files also has what later changes touched, such as the new PDF page of 25 December 2026. What was measured on the PDF editor before that day is taken off. First failures, and measurements of other features that share these files, are kept and were not repeated. On 25 December 2026 the accounts left too: sign-in, passwords, invitations, teams, trial sign-up, the keys and the approval of apps belong to agent-access-sdk, or to the application around Office. Their files and cases are on this list, and what was measured before that day on the files that they shared was not repeated.",
   "products": [
     {
       "to": "agent-whiteboard-sdk",
@@ -205,7 +205,44 @@
     "packages/server/src/deploy/contact-tables.ts",
     "packages/server/src/deploy/contact-worker.test.ts",
     "packages/server/src/deploy/outline-worker.test.ts",
-    "packages/server/src/deploy/scalar-worker.test.ts"
+    "packages/server/src/deploy/scalar-worker.test.ts",
+    "packages/checks/src/beside-chat/a-trial-begins.test.ts",
+    "packages/checks/src/server/app-descriptions.test.ts",
+    "packages/checks/src/server/app-descriptions.ts",
+    "packages/checks/src/server/company-sign-in.test.ts",
+    "packages/checks/src/server/connecting-apps.test.ts",
+    "packages/checks/src/server/last-administrator.test.ts",
+    "packages/checks/src/server/own-application.test.ts",
+    "packages/checks/src/server/own-application.ts",
+    "packages/checks/src/server/pdf-service.cases.ts",
+    "packages/checks/src/server/shared-sign-in.test.ts",
+    "packages/checks/src/server/sign-in-service.ts",
+    "packages/checks/src/server/signing-up-for-a-trial.test.ts",
+    "packages/react/src/controls/whom.test.ts",
+    "packages/react/src/controls/whom.ts",
+    "packages/react/src/workspace/settings-people.tsx",
+    "packages/react/src/workspace/trial.tsx",
+    "packages/server/src/access/addresses-inside.data.ts",
+    "packages/server/src/access/connected-apps.ts",
+    "packages/server/src/access/openid.ts",
+    "packages/server/src/access/outside-page.test.ts",
+    "packages/server/src/access/outside-page.ts",
+    "packages/server/src/access/own-application.ts",
+    "packages/server/src/access/password.ts",
+    "packages/server/src/access/sign-in.ts",
+    "packages/server/src/access/signing-key.ts",
+    "packages/server/src/access/trials.ts",
+    "packages/server/src/access/who-sees-addresses.ts",
+    "packages/server/src/http/arrival-pages.ts",
+    "packages/server/src/http/arriving.ts",
+    "packages/server/src/http/oauth-routes.ts",
+    "packages/server/src/http/sign-in-routes.ts",
+    "packages/server/src/store/invite.ts",
+    "packages/server/src/store/session.ts",
+    "packages/server/src/store/signing-key.ts",
+    "packages/server/src/store/team-member.ts",
+    "packages/server/src/store/team.ts",
+    "packaging/signing-key.mjs"
   ],
   "cases": [
     {
@@ -299,6 +336,174 @@
     {
       "file": "packages/checks/src/server/public-declarations.test.ts",
       "title": "V01 emits declarations for all twelve public SDK entries under strict types [cap:WORK-H4]"
+    },
+    {
+      "file": "packages/checks/src/access/doors.test.ts",
+      "title": "P04 gives nobody without access one word of a file, and answers as if its ID had never existed"
+    },
+    {
+      "file": "packages/checks/src/access/doors.test.ts",
+      "title": "P04 has a try for every route of the server and for every action, so that a new one cannot be forgotten"
+    },
+    {
+      "file": "packages/checks/src/access/live-access.test.ts",
+      "title": "P04 says the same to an outsider about a real file and about none, and lets no key of a chat app in"
+    },
+    {
+      "file": "packages/checks/src/access/stored-things.test.ts",
+      "title": "P03 does nothing that an app asked for after the person has ended its session"
+    },
+    {
+      "file": "packages/checks/src/access/stored-things.test.ts",
+      "title": "P03 lets nobody in with an invitation of somebody who is no administrator any more"
+    },
+    {
+      "file": "packages/checks/src/beside-chat/people-and-keys.test.ts",
+      "title": "O03 O04 lets a person join a second organisation with the account they have"
+    },
+    {
+      "file": "packages/checks/src/beside-chat/people-and-keys.test.ts",
+      "title": "O03 lets a person back in who was removed, and gives their files an owner"
+    },
+    {
+      "file": "packages/checks/src/beside-chat/people-and-keys.test.ts",
+      "title": "P01 signs a person in with the button of their company, and brings them back to the file they came for"
+    },
+    {
+      "file": "packages/checks/src/beside-chat/people-and-keys.test.ts",
+      "title": "P03 makes a team, puts a person in it, shares a file with the team, and that person sees it"
+    },
+    {
+      "file": "packages/checks/src/beside-chat/people-and-keys.test.ts",
+      "title": "P07 shows what is connected, and a key that is ended stops at once"
+    },
+    {
+      "file": "packages/checks/src/beside-chat/people-and-keys.test.ts",
+      "title": "P13 makes a signing key for an application, shows it once, and ends it"
+    },
+    {
+      "file": "packages/checks/src/server/backup.test.ts",
+      "title": "V10 brings nobody back who has left or lost access since, and gives another generation each time"
+    },
+    {
+      "file": "packages/checks/src/server/deleting-an-organisation.test.ts",
+      "title": "V09 is asked for on a page, and undone with a button where people sign in"
+    },
+    {
+      "file": "packages/checks/src/server/deleting-an-organisation.test.ts",
+      "title": "V09 tells everybody in the app who closed it and until when, and lets an administrator bring it back there"
+    },
+    {
+      "file": "packages/checks/src/server/moving-an-organisation.test.ts",
+      "title": "V08 brings every file with its history, folders, people and sharing, and lets nobody in before the list is approved"
+    },
+    {
+      "file": "packages/checks/src/server/moving-with-the-program.test.ts",
+      "title": "V08 goes from the code of the new server to a link for each person, with a sentence for each step too early"
+    },
+    {
+      "file": "packages/checks/src/server/plan-limits.test.ts",
+      "title": "V06 lets exactly one of two people in who accept the last place at the same moment"
+    },
+    {
+      "file": "packages/checks/src/server/sharing-and-approvals.test.ts",
+      "title": "P05 waits for a person when an agent shares, shows who will read it, and works once"
+    },
+    {
+      "file": "packages/checks/src/server/taken-away.test.ts",
+      "title": "V10 stays taken away on an empty computer: who left, who lost a role or a file, and a file that was deleted for good"
+    },
+    {
+      "file": "packages/checks/src/server/web.test.ts",
+      "title": "P08 keeps the key out of reach of scripts, and refuses a wrong password and a guessed key"
+    },
+    {
+      "file": "packages/checks/src/server/web.test.ts",
+      "title": "P08 lets the first person in with the key from the server, once"
+    },
+    {
+      "file": "packages/checks/src/server/web.test.ts",
+      "title": "P08 stops somebody who tries many passwords"
+    },
+    {
+      "file": "packages/checks/src/server/web.test.ts",
+      "title": "P09 invites, lists, makes administrators and removes, and an invitation works once for one address"
+    },
+    {
+      "file": "packages/checks/src/server/what-others-may-know.test.ts",
+      "title": "P01 P03 gives an agent’s key to the customer’s server that asks for it in the message it signs, and ends it with the signing key"
+    },
+    {
+      "file": "packages/checks/src/server/what-others-may-know.test.ts",
+      "title": "P03 lets neither a customer’s user nor an agent make a key or connect an app, and says who can"
+    },
+    {
+      "file": "packages/checks/src/server/what-others-may-know.test.ts",
+      "title": "P05 answers an agent that shares the same for an address that exists and one that does not, and tells the person"
+    },
+    {
+      "file": "packages/checks/src/server/what-others-may-know.test.ts",
+      "title": "P05 shows email addresses only to people who are signed in to our own app"
+    },
+    {
+      "file": "packages/checks/src/server/what-others-may-know.test.ts",
+      "title": "P05 tells a customer’s user nothing about an address before they have said yes to sharing"
+    },
+    {
+      "file": "packages/react/src/connection/office.test.ts",
+      "title": "V09 says on an open page who closed the organisation, and lets an administrator bring it back there"
+    },
+    {
+      "file": "app/src/server/settings.test.ts",
+      "title": "V01 names OFFICE_SIGN_IN_FILE when it is missing or wrong"
+    },
+    {
+      "file": "packages/checks/src/server/bin-and-new-readers.test.ts",
+      "title": "L03 T09 asks when somebody joined a team that could open the workspace before [cap:ACTION-UNDO]"
+    },
+    {
+      "file": "packages/checks/src/server/sharing-history.test.ts",
+      "title": "P07 attributes team, workspace role and file move records to the acting session [cap:ACTION-SHARE]"
+    },
+    {
+      "file": "packages/checks/src/factory/exempt-proof.test.ts",
+      "title": "M04 never takes more than the 27 claims and 200 files that the owner allowed [cap:WORK-G1]"
+    },
+    {
+      "file": "packages/checks/src/access/hostile-texts.test.ts",
+      "title": "V11 answers a form for /arrive full of odd characters without an error of ours"
+    },
+    {
+      "file": "packages/checks/src/access/hostile-texts.test.ts",
+      "title": "V11 answers a form for /arrive/allow full of odd characters without an error of ours"
+    },
+    {
+      "file": "packages/checks/src/access/hostile-texts.test.ts",
+      "title": "V11 answers a form for /arrive/new full of odd characters without an error of ours"
+    },
+    {
+      "file": "packages/checks/src/access/hostile-texts.test.ts",
+      "title": "V11 answers a form for /arrive/organisation full of odd characters without an error of ours"
+    },
+    {
+      "file": "packages/checks/src/access/hostile-texts.test.ts",
+      "title": "V11 answers a form for /oauth/revoke full of odd characters without an error of ours"
+    },
+    {
+      "file": "packages/checks/src/access/hostile-texts.test.ts",
+      "title": "V11 answers a form for /oauth/token full of odd characters without an error of ours"
+    },
+    {
+      "file": "packages/checks/src/access/hostile-texts.test.ts",
+      "title": "V11 answers the address /oauth/authorize?client_id=%00&redirect_uri=%00 without an error of ours"
+    },
+    {
+      "file": "packages/checks/src/access/hostile-texts.test.ts",
+      "title": "V11 answers the address /sign-in?next=%00 without an error of ours"
+    },
+    {
+      "file": "packages/checks/src/access/hostile-texts.test.ts",
+      "title": "V11 answers the address /v1/people/%00 without an error of ours"
     }
   ],
   "failures": [
@@ -327,9 +532,19 @@
       "now": "1c48ab14e20fb63e974b300df9863669c05b3e6c01d4c746e9a417f004f19b7c"
     },
     {
+      "path": "app/src/server/local-chat.ts",
+      "before": "f7ea909fed9b20a44c430fde6a8aa6ca89fb3aa4b58a62a365a07babafe254eb",
+      "now": "a08de17a15cd16dffd2c447f6a5133d5734bcb7765eeb00a2abc951df1a1f09b"
+    },
+    {
       "path": "app/src/server/pdf-provider.test.ts",
       "before": "980eb1d0bf613b35b61f3d576d4edf96a3a33b258376f500155e661e4f1e53e3",
       "now": "4b03cf364b2d96654579077705851f45c54c53bd3f0e7235ec8bb68551bd219b"
+    },
+    {
+      "path": "app/src/server/run.ts",
+      "before": "d627f13064de1181e5008c214b75b5d2cf61c6071695df012366f4fffa56aefb",
+      "now": "8f177f92686872c4577a4239bdcf6f909c5adc917326ba73e3ec19cc1d9797ea"
     },
     {
       "path": "app/src/server/selection-chat.ts",
@@ -339,7 +554,17 @@
     {
       "path": "app/src/server/settings.ts",
       "before": "365776144f289dbbe82a9afde203244d3bad4d470343348aae42af2f75b26355",
-      "now": "a34daeeb947ad31540ac1bebaf599583328d3e686c8905172a638ce7a7706f5f"
+      "now": "f4b73c1ed6ac13bb3d2056cf2e69d6489c2e25aa1159bf4e5b62c8c1f91a2fa6"
+    },
+    {
+      "path": "app/src/server/start-example-chat.ts",
+      "before": "11bad9357d048ca0101cb1ff5f8a3d8ef794a426fc8bf7fdad0817f35249b4c6",
+      "now": "23f9ae4e178da1dc5b0402a6d9d3b2d2de7090ca6a620210abd77ad8e5073512"
+    },
+    {
+      "path": "app/src/server/start.ts",
+      "before": "7000d9b7cbc5c80f41852bca8fe6d77bf685a2d5a92652009a33aa831a7cf055",
+      "now": "a9790fc02d399b5fdf518245db539550be2a2cfcd8c80f363cedc1688971105b"
     },
     {
       "path": "app/src/web/chat/agent-says.ts",
@@ -355,6 +580,11 @@
       "path": "app/src/web/our-app.tsx",
       "before": "4cedcd25c7b93f89d8bcb385d63d8bafe928e68801d8c1dea773de5edfd82b49",
       "now": "08d684ea5b11133c2abfff5f96cd4b6dbb021de7b88289c95c968e2ceff114e4"
+    },
+    {
+      "path": "app/vite.config.mjs",
+      "before": "d35fc088b7fa956bc4b3c95adef8a79a4bd091fe770465067583784813df128c",
+      "now": "7af74e4ccfbde098b4833467e0f8cce041ec8073fb9c2fe25a85308f1090c847"
     },
     {
       "path": "packages/checks/factory/expanded.ts",
@@ -374,12 +604,17 @@
     {
       "path": "packages/checks/factory/expanded/catalog.ts",
       "before": "724f1b77d3b9d76b90089a3bbb5fce4660a243c8a9e45d0d1e3666d373402da0",
-      "now": "058e805de0ea8d0cfb9b71894417a0c3cc7d9aa7cd7a4b137ceb0da7130b040d"
+      "now": "29d04f64afede7be9f54818bd22499e887ef054cdca85b305ee8e4a5b427448f"
     },
     {
       "path": "packages/checks/factory/expanded/commands.ts",
       "before": "9c13c6e09ec9c182269d1618b55a7da19a76b5630ebf5b430b40b7ada0b5b2be",
       "now": "e4be8bd2b917abc6ca4ecfea41081583aec3a56ea65c8e8a3d0a990c3b72555d"
+    },
+    {
+      "path": "packages/checks/factory/expanded/exempt.ts",
+      "before": "af7fdf00f553748e307f35774e3d82e3c67b3faafe281a5dab8996417da3dcc9",
+      "now": "a4e4755e2fc4109c33a71ae6c63ece689fa286efe42c4f50516143aba67daf97"
     },
     {
       "path": "packages/checks/factory/expanded/proof.ts",
@@ -437,6 +672,26 @@
       "now": "ea3afc83761b725f2aee0faa70fe678f79a00b344dd09ed3a19bb867f23e3632"
     },
     {
+      "path": "packages/checks/src/access/cropped-copies.test.ts",
+      "before": "3322c3c0b59f270c2aca24f60f37e28cde64fad9aabaa726099c15fa7f329f85",
+      "now": "f3ebc2b3f3ad86beea37a8120c594b17d0a489c8ddbcdc8e26779859066f0fe8"
+    },
+    {
+      "path": "packages/checks/src/access/doors.test.ts",
+      "before": "d04d29c2b5baeb961861000ebceef08aa7ce28f6a8d58fba78472dc27fb78c39",
+      "now": "ae51502d480d9e7bcc4043eaf486bba46a224f2098023af13d7e3c2290a8c7eb"
+    },
+    {
+      "path": "packages/checks/src/access/other-formats.test.ts",
+      "before": "95e4a514b3e8dc4827191f6ef89ebfd8a9ec8201b521ab024350af82cbbee561",
+      "now": "8c796ad72873d74b5f790a01454e1664c6f8ddbdd61646939c992468013a6cc1"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/agent-beside.test.ts",
+      "before": "d90123089b2531c35f3315c7b0c649a5565091420486352477f2c03165cfb1b2",
+      "now": "ced153e1811bb86dcbb6811b1bb20d5a1cc89c7fbecd0688146f2bbea65c5566"
+    },
+    {
       "path": "packages/checks/src/beside-chat/bates.test.ts",
       "before": "6ed4d7adb6500680d6e8faf8436908dd793a61efe325093e938ec829d484584c",
       "now": "bd3f070aaf4e15ff415a179827d66bc29ee38a565bc1db333a3a1a17008a6ad3"
@@ -447,9 +702,34 @@
       "now": "2f55ae8b2345aeeecbb33be059a12579631581e9b63b0293fa60c399e0539908"
     },
     {
+      "path": "packages/checks/src/beside-chat/chart-creation.test.ts",
+      "before": "9841276b8f4ce7ef0939d33e74502eac429ab5db756f5e70d9c379dd86c862aa",
+      "now": "02ca9cf5f36f9aa71857e1b75b8f4c9d84b289faf1ce66bf963565d212835bfa"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/chat-app.ts",
+      "before": "b47a80f63ded31b74a95ccfa0225af655aa4591e24c33e45955dce15a03e4648",
+      "now": "efa713d3d8d7bf4264d6ab30facb9586c3d5a7af2fb31ce1ec426a8837a193f5"
+    },
+    {
       "path": "packages/checks/src/beside-chat/chat-entry.test.ts",
       "before": "e25bd7baa17b8103b0de79ed10581690172088861175c151a5863385e0957dd3",
       "now": "b074fba622b5c68aa57909bd8e7f55d36ee5c0696eb87af884badfa9c1fd89fc"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/creation-revision.test.ts",
+      "before": "3438ff18c19ea9a4b0d0b83c6b54132d5dea977dc0151715d858c3b3e391a25b",
+      "now": "11bca1f9d8622aa82ab9cc1aa986671039abc012af1f0c1948b8f0a4cabd9d20"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/editing-in-a-chat.test.ts",
+      "before": "386312b6269e00483244c4e8a0c664ded5a2b071745624356efa964a6400b8e8",
+      "now": "cab9a33c70d25d43a69a4503fb563f03327fc364c6102972df8b5bf4380b3cff"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/files-in-our-app.test.ts",
+      "before": "cb26ed8948285d642ba5ccf5ce7acd8c1b0a547293cae990e66ae104e8d6b0e9",
+      "now": "0bbe413f3dd320bfbd19e305b1b0fa32be0d693c54bf9929821beed5ce3cf1e0"
     },
     {
       "path": "packages/checks/src/beside-chat/fill.test.ts",
@@ -457,19 +737,44 @@
       "now": "d3a4876ef7577908fcc6f68d7e7771b85671a1b12f479e1e509c24672e206246"
     },
     {
+      "path": "packages/checks/src/beside-chat/fixed-selection.test.ts",
+      "before": "50110b4e09280620b72676bc5f713b8c87ad919c1ba3216a165221a259b670bc",
+      "now": "64ab902b4636be3e8e57166406c2930cb754a91c3515201d256df43b44e3939d"
+    },
+    {
       "path": "packages/checks/src/beside-chat/form-field.test.ts",
       "before": "57a642b33bfab34e3197477319bda2059ef0fe43917d0b527771ecb05cb1bef5",
       "now": "7757941ca3bf780742d50e7a1caec04fcc1da620b29ed0c8df23b5de534902e7"
     },
     {
+      "path": "packages/checks/src/beside-chat/guest-names-the-person.test.ts",
+      "before": "c4c66ac9b12db5eb6488e901dfa0415b13d137bf78717c69feb981d265ed27e8",
+      "now": "fa2f39fed95c0b225d4499a235fdb3f2a798fec66f835bb531c3266052b3d5e8"
+    },
+    {
       "path": "packages/checks/src/beside-chat/guide-sign-in.test.ts",
       "before": "3f9e8e31cc98bd2b4211713e48708c571bef3419d1f1c2fb02adcd04cd06a84a",
-      "now": "13c07a14cbfec475b1390ef6587565003acdc3c42a1ebf4c8f219403ab4ddf7a"
+      "now": "b68558e437c15ec24247a7fb986f35d847956a5a16ec9541febcce3fd1b523b0"
     },
     {
       "path": "packages/checks/src/beside-chat/hands.ts",
       "before": "56f90fb9ba2b4cf6500eae03b7d0df00a2de4d0d469de6d248f2a79de56e3468",
       "now": "7d73f26ffb992ad304c17373620be8708449462a8126ecbc8f266e7fad5c5694"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/in-any-page.test.ts",
+      "before": "f7a28f7d83b4c9566fbe70217ad989329747aa628b7acdfa257e1d410ebbce20",
+      "now": "386e2241f75a26b59dd872510d79b9f3432672e20b33ffb405d27b99bcb1b4a5"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/independent-recovery.test.ts",
+      "before": "47511f7b21a22381befbda6d1cc6d55e30aaa15ca6d95f8fce72b016244319ac",
+      "now": "1c05af8cb19a41ca3a8b3e7ed39c6bd39306d6fe5f8a816048f7878f9ad8476f"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/late-parts.test.ts",
+      "before": "fa229e7e0595c9d435cdf4c85c5129cf4106066f94be2b075bea5990b32c0d35",
+      "now": "d04948da45b97a03a978c3706c8c344fcd49580f76b53b616571e09fda4a54b7"
     },
     {
       "path": "packages/checks/src/beside-chat/movie-of-a-deck.ts",
@@ -564,7 +869,7 @@
     {
       "path": "packages/checks/src/beside-chat/pdf-markup-live.test.ts",
       "before": "e75dac0566f5750a20ff6b34e37f9cf44a3ebcc50c9727084aafedf2df2df87c",
-      "now": "a311a6e9901732c933a144f3f488e2a8e2854699e690031a44055899e941c2b1"
+      "now": "0f60ed35a4c501870b32df822ad2dd9aaab033755b97bc03b0f617a6258c531d"
     },
     {
       "path": "packages/checks/src/beside-chat/pdf-markup-ready.test.ts",
@@ -589,12 +894,12 @@
     {
       "path": "packages/checks/src/beside-chat/pdf-placement-ready.test.ts",
       "before": "4646cdaafb66acd9d510a5b68d95305460f28a6cb83a0ce5271e78b28a365585",
-      "now": "7e97bde006e63d1a91100dd0a8ef31a23b22211651d2b11d1b41dea8ef15e041"
+      "now": "fc07183ccc41486dd54637d8a8869df54980206ee05fbf52bee9c23a0c1bf2d9"
     },
     {
       "path": "packages/checks/src/beside-chat/pdf-previews.test.ts",
       "before": "fe1e636787c0a894aa6935fc3b8385a9d69cee82103d831a857c9ca0396b2adc",
-      "now": "448eba8bd0054419a35aaa9226c1da34c330a596f626eddaadf169dab47f3a01"
+      "now": "7d69c71efe6e97da15ab157c7e6caaf1eb299e5164e1daca00907c878c64d18e"
     },
     {
       "path": "packages/checks/src/beside-chat/pdf-promote.test.ts",
@@ -624,7 +929,7 @@
     {
       "path": "packages/checks/src/beside-chat/pdf-story-ready.test.ts",
       "before": "c6d4c697b08c184d731100472f44fdc3f7990a5c3540fbe87e6fbf8f6e61c293",
-      "now": "d8aefd9782e65b1d8762202ec66f68bcea5552a67a1cbb25b012fc2cd0763aca"
+      "now": "f603c7c3aea5cc325a375af85df9ccd13c43e727047c63facd0480731cb69640"
     },
     {
       "path": "packages/checks/src/beside-chat/preview-labels.test.ts",
@@ -632,9 +937,44 @@
       "now": "b26d31d85a4d499e32a2d576a56f216647b0c7d3838094d768092c2ec3d41309"
     },
     {
+      "path": "packages/checks/src/beside-chat/qualified-selection.test.ts",
+      "before": "0aff814c5c86f1bf7e63c0970b7432e3f8a2b43e59800af183c1cbcce2bfcd7f",
+      "now": "d41027ce95bff832f57a93d7eac8bbf0aabfb8db813d555b39d7249b67e7b097"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/rate-clock.test.ts",
+      "before": "4c1a09ecd3e04e27e74b851a1f280b5f71db2514e199c60d372f54a2274e61ab",
+      "now": "987438360c176409c86c67c5eb58f37a4dbb39db2e73cecfc36f0b48378a2582"
+    },
+    {
       "path": "packages/checks/src/beside-chat/recovery-guest.ts",
       "before": "009dbf7b35cef6b2270b8c9ba69b7de224d6efdf943da42f5c86ac4887a03d6b",
       "now": "8a548ebca8e81e5bc4ec9bdc2a87e4a48fc1cec9d90a7217c7d04ec183d27d30"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/restarted-recovery.test.ts",
+      "before": "8c9a3f08023b50e51f43f9aa5e7a7d32c505807527aac7c8bb343d32634bb821",
+      "now": "d72bb9a0b250a79970f2c4746d9b5af9f6edbb90bb3d50e8fa19707d6ddf1829"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/selected-text.test.ts",
+      "before": "450e4f45661a07b759fde531b8b24f29fc37166a706cb068736713bbe3690348",
+      "now": "9502fb39faf682f508ae9fb5e188af7d3b166fadb70aca94e2325ed36e68defc"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/selection-revision.test.ts",
+      "before": "77e298ef02525fffb1955f91b07e15f0fcde251a776923a0e52805b15fccf074",
+      "now": "4f943342e95cfc1b71aa86a64f4de722384c1d668cb619a2863df168b3a7792c"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/selection-save.test.ts",
+      "before": "caeafc6e96cba860433f8166c7e55a1d6ac2223419335c2e22b7419c91de5d13",
+      "now": "e7419d24886c4afacb7fa81d925416aeebc67e43abf53d87dbc8696ffe7f8f6e"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/site.ts",
+      "before": "48173fbc7887e90b1a880f3bcc280f5c42b4f4b4f64389b9f822718b84ecb027",
+      "now": "8f75fbb5c150a6a9316eda7cb5e32883d840433b00213b19dfd4b69be2910f7a"
     },
     {
       "path": "packages/checks/src/beside-chat/watermark.test.ts",
@@ -642,9 +982,24 @@
       "now": "e74b77ec9a2d03a9e41d85ecfe134fc316b6b693476794ba9c71418e654f4fca"
     },
     {
+      "path": "packages/checks/src/beside-chat/while-others-change-it.test.ts",
+      "before": "af3c421bb752128474fd283bfedd350a08f61d2f5dfb9705c2e74eaee006e080",
+      "now": "474d0f27c87a50c1b56309883ff1a9b8c9a00b55c3e51e58dd3cb5fa6017aff7"
+    },
+    {
       "path": "packages/checks/src/contracts/atomic-batches.test.ts",
       "before": "120eff319c0725118b47b4e2d8e74b192c93ce63c299f11328557d670486ce30",
       "now": "afe8f4a46b089ec9951d655f49b3bdd04991be67daee13593ff94e0c2d9dbe98"
+    },
+    {
+      "path": "packages/checks/src/contracts/contract-now.ts",
+      "before": "9c02d76fab77cbdc956a083921022c5de0dc062f9cc149d39c27611f4505060a",
+      "now": "e4d786ab07f3d11bc03d4a4c9ea58e0dab1b2c77a528643400e01ce2705db2b6"
+    },
+    {
+      "path": "packages/checks/src/contracts/one-version-back.test.ts",
+      "before": "73bf62a6b12d410bb75e806338e2def9fd1ec09e4cdf8338012c07d75c02212c",
+      "now": "0d9a8d4bdfe34ab0a12bf6bd2bba28da9466d02382e7dae6f5050f6e1ff1b6d3"
     },
     {
       "path": "packages/checks/src/engines/write-policy.test.ts",
@@ -665,6 +1020,11 @@
       "path": "packages/checks/src/factory/corrected-failures.test.ts",
       "before": "33d8d7a2ffa6eaf2423e5b38b6e596b0ceb44ccec4fd1d123637c93250a929f2",
       "now": "e667dba6f0aa570041599b871e2b9653bb4b7b380d89790410a32e58060a395e"
+    },
+    {
+      "path": "packages/checks/src/factory/exempt-proof.test.ts",
+      "before": "812559f0dde6795f99796f64fe5351a857746cd9e76bb001c1b49d4a74f3dbae",
+      "now": "53a5b261ce89b506fc1760457b1b6b7b006dadf0b50b13538f004badf795e93e"
     },
     {
       "path": "packages/checks/src/factory/expanded-engines.test.ts",
@@ -712,9 +1072,84 @@
       "now": "b4349882d7fd6032d4cc82151511eae220555e359c7c78fc1832ecc17331b863"
     },
     {
+      "path": "packages/checks/src/server/agent-authority.test.ts",
+      "before": "c5207f59708c43df255afe9b84da05b202f213ee15ae9132502220e35026975b",
+      "now": "220c6118c2d12eb6943d458a4650ad741f52e646af199b23c99203672416f15f"
+    },
+    {
+      "path": "packages/checks/src/server/author-clients.test.ts",
+      "before": "f9615a82b82db845d349ca8346d58d4dd9e3df4b7e2d4b555340fe36db030906",
+      "now": "4c8c9d8603c49f28e9b3b24f500e57141dd5d2c59654d885d07a219e39198886"
+    },
+    {
+      "path": "packages/checks/src/server/bates-transfer.test.ts",
+      "before": "d5f8531bb39c88724cfcafcf8716f3f73e967ab54a9eca9c2bccb46f2eaea895",
+      "now": "e4db00d6b7103c6590f86d615ac732c3d9798e0bca5119068346118918c3c1f7"
+    },
+    {
+      "path": "packages/checks/src/server/bin-and-new-readers.test.ts",
+      "before": "ec06568d66a51906b19c4de7086c5867f951eb94d61918caf6632927a40f3ab2",
+      "now": "fcb3f6cbdf51248ab7f2a0e8119075e54adbc050ef4d93f88cd2b1f64016080f"
+    },
+    {
       "path": "packages/checks/src/server/bun-archives.test.ts",
       "before": "3a77b9d089e137e0344840119a79db335c216e5305cb797f6ca3bd23f8537ce9",
-      "now": "4c244487424c0112dbc5dc544a690b39ce55c90daa2008aa04a9902908fe3f88"
+      "now": "e16d3cad12cd8a7237da2981d6d23d9b8efb3de42cbceeae8bd4394a35d98f54"
+    },
+    {
+      "path": "packages/checks/src/server/bun-assets.test.ts",
+      "before": "023daa8777dee0a301b5f6be76d15c52013cbe6108c8b04dd081f378f18ac7d5",
+      "now": "dcc0e2e454c4e26de542f8036690e5f00c8eff086e868cbc39e4949c7ee485ac"
+    },
+    {
+      "path": "packages/checks/src/server/bun-commands.test.ts",
+      "before": "683d0211ad0f0a13df4935dab73f4b23df1738c2d4243572303ed2ffeb355c4c",
+      "now": "4ab99fad46f5f209e605ca1f80e8f74125caaf78e6275ab782a15eebf6f30a86"
+    },
+    {
+      "path": "packages/checks/src/server/bun-folder-refusals.test.ts",
+      "before": "8273c9e63bdd9ced36bbaed627ccf33a95cbf3b5cf793894e1f3b0ab9ec08e08",
+      "now": "1534d7d5625c2d4fe7e76259ca7caf4fdb3654b0a85c8c30593382a43870524c"
+    },
+    {
+      "path": "packages/checks/src/server/bun-news.test.ts",
+      "before": "80ece84c6235ad45a261d8ec69e3d1e6c5d483232bb63fa73efe26b6d2d1dea6",
+      "now": "cd9fcfe1ba18ce95750ce24a3ad72283250ad6a7ab129a73773e5c09a46b46e5"
+    },
+    {
+      "path": "packages/checks/src/server/bun-revocations.test.ts",
+      "before": "b1711caa8404fbf43615fa2382bcd6fcc1810bb306d126bc3cb72e3762fed9ec",
+      "now": "fca66911ec7173387ebdc97e6a3fdb9dfa073238d7ca1112adf646f76d63a3f8"
+    },
+    {
+      "path": "packages/checks/src/server/decks.test.ts",
+      "before": "15010766ca5a31c949b84762a2e57a687e4cdd937c85958dc314974ced9914a2",
+      "now": "5963f558ced3821a59eeedf5183413b0ddf1c297419904e1c9981ffc4018b986"
+    },
+    {
+      "path": "packages/checks/src/server/document-roles.test.ts",
+      "before": "0a42ed174cdcb9540f253a3e469bc4915dcfd3d99e935095c5b3d12151392c76",
+      "now": "2cc502a2d5f628219bd33730793f98d545e4d39d6fb32d323c5b9a40e5f85ad0"
+    },
+    {
+      "path": "packages/checks/src/server/document-signatures.test.ts",
+      "before": "6513df27a17446af3f32747cd562970a561c9790d0b65398e633e326a7171ae6",
+      "now": "efb59b5daf5844e7fb9082f288638c4769f55724fb054b490ada851805f03dd4"
+    },
+    {
+      "path": "packages/checks/src/server/drafts-over-files.test.ts",
+      "before": "a8c1850ca4b194cab2ea4b626647ad1449d04d315f762cf6f4b8a15672051571",
+      "now": "206e22242d62f26113184dae1ce937b2952488f86418f0ccdc0a14462e1422e9"
+    },
+    {
+      "path": "packages/checks/src/server/fold-lease.test.ts",
+      "before": "88b2dc0dcd7f187f0efbf2e36b9c01e6dccf6d6ddc1df50171b851f6df7f1bdb",
+      "now": "b876ce0ed988d38b057a4041281b48ac41a041fe10484642ffdc6a448602a1ef"
+    },
+    {
+      "path": "packages/checks/src/server/fragment-clients.test.ts",
+      "before": "1b733bdf52802cee58a1d1bcad2e01323cf83a1e64baf6014c7fc3c8df944776",
+      "now": "b497364f300012dbe37a55d10e130012eeb351150cf240bf56997210e9dab4dd"
     },
     {
       "path": "packages/checks/src/server/guide-archives.test.ts",
@@ -722,9 +1157,39 @@
       "now": "fbbd0a2d1360be09a79926583b3dd947b193735725a3cea2ac41c3865e236742"
     },
     {
+      "path": "packages/checks/src/server/hosting-parity.test.ts",
+      "before": "7d73966cafdc793d8538a37b4c670ee93155a9696653d6ab770bba15ef746935",
+      "now": "a8f86be2bf087f333e3606e6d32b135afdf4372d2d5aa333bf23fb94457563a6"
+    },
+    {
       "path": "packages/checks/src/server/image-archives.test.ts",
       "before": "6c8a32130c76883990f925672ab6621ceb670e7bf697e58cb5c78d367d214a78",
       "now": "1564179799c4eab38307f37d483c839e684791be075fb405e64e75e0a06b9320"
+    },
+    {
+      "path": "packages/checks/src/server/locked-copy-clients.test.ts",
+      "before": "4c4bce5f119c0543bb9e04c34edcda2b8dd75d73fc06648c9449883bb48d7d56",
+      "now": "fa7c232d8b1c5fa02d99535cc217cb6841b070ba312e7c3fcfdeb70d10ce8622"
+    },
+    {
+      "path": "packages/checks/src/server/locked-files.ts",
+      "before": "3b40b9529197834510ee5c8652c1853885764af40cb888685f033823d7b18ad0",
+      "now": "f3441e805e6465b6b49958391b288538c180b0e2528b84682e14a5e6c8c26b9f"
+    },
+    {
+      "path": "packages/checks/src/server/locked-upload-clients.test.ts",
+      "before": "c5f7c25db4e14a5a907e1133e439d55e33464433891a06fd0dda86f41dd4638b",
+      "now": "2a7fdc32f1947630c77fec4006e6d111df0726b0269178f3a8fc461f7581b66a"
+    },
+    {
+      "path": "packages/checks/src/server/mail-merge-runs.test.ts",
+      "before": "94966ceff3612b77cafd539522a4e18e2257aa87740f8a7c2edf0d6619c32a8b",
+      "now": "c8d55f8d3efbbeac9b00b04a29a0f7db2a35aded48200c4cbc6ba4a642e31b49"
+    },
+    {
+      "path": "packages/checks/src/server/matrix-rights.test.ts",
+      "before": "58b8593d45bc1ec61af5f7a1b592fd3518ecae170379349815f289cc8695f420",
+      "now": "8df0878449d4db875a000172a3809ac73fe1936836d15b1397a7f20ecf28bbe4"
     },
     {
       "path": "packages/checks/src/server/pdf-edits.ts",
@@ -732,9 +1197,29 @@
       "now": "7093803bc88ae512bdfcb84350966b8a3c1963bb821fd86d6a64540d373cea9c"
     },
     {
+      "path": "packages/checks/src/server/pdf-file-access.test.ts",
+      "before": "b481ce7b87c1fdf1c700ed11e42114c4647ebc2cafe0e0597597c2d7207012a8",
+      "now": "63512a319f8ca661af3e374169544017f0cbd82c9859b8acf4d36dd99d252189"
+    },
+    {
       "path": "packages/checks/src/server/pdf-pages.test.ts",
       "before": "e99c185524a14dea43fe01f2b04171dcb45f20a7c96155fb65fa16149ecba68c",
-      "now": "6ac4faf0c8e1ec524370df0f5e73cb7121f2ef0ac63d63815b1d07bf605a0d96"
+      "now": "3fb9b1279e56e5a7bc3d4673061c13095cee1aad09adc62225ea21a42dde992e"
+    },
+    {
+      "path": "packages/checks/src/server/pdf-previews.test.ts",
+      "before": "1360f26ba455ba8d781712669e14653d351434cf50477f195f7fa9d045ce55e8",
+      "now": "cb385e9073d9630b8cdc4c33de429b81b56d008ed94a5f8fc3c3370d1772af2e"
+    },
+    {
+      "path": "packages/checks/src/server/pdf-rotation.test.ts",
+      "before": "3bcece21fcf2210dba509c279db9f9113cbcba8e7c6d5648003f5846c84c9873",
+      "now": "b1238480a35eb059a5159c8a6d916c86afd14b4f3b9a6ae8c42b1ff0359caac7"
+    },
+    {
+      "path": "packages/checks/src/server/pdf-service.ts",
+      "before": "0b9052007d6053dca7b2ab470cef948cc292942694d94379b79d50e34bb7e2ee",
+      "now": "cd72c6c13897201b803ee58ea20df462b4af773017f86bbfc262cd77c8347453"
     },
     {
       "path": "packages/checks/src/server/preview-kinds.test.ts",
@@ -744,12 +1229,117 @@
     {
       "path": "packages/checks/src/server/provider-options.test.ts",
       "before": "2ac58daf9603905b3d212bd3f77d2e227596e97eb4c5c330268d4f362897e656",
-      "now": "78e70008171d40a8f928d1f28b152e3827880974847011226daab1f1425ded97"
+      "now": "a8b942bad197a59e946649ba9b6282a90302487a4ab66ab0fd4e54960f546499"
     },
     {
       "path": "packages/checks/src/server/public-declarations.test.ts",
       "before": "e0052908026bdf134264aa5a20ea642a1b15b20f9c31883687b259218b541f6b",
       "now": "b6d0ac3b6db91c6a8d75f3d599e0eaf46358f04643b8b087c8a70e7fb72513dc"
+    },
+    {
+      "path": "packages/checks/src/server/publication-clients.test.ts",
+      "before": "454959f77464551ff4bd8d768496bbcb99299fdbce313533b33cd4aa3a7fca64",
+      "now": "165c5e4f359003160272b5af98497e36f19214c992cb94bff8e7b7b6634b382b"
+    },
+    {
+      "path": "packages/checks/src/server/range-policy-calculation.test.ts",
+      "before": "459bc9acf7704b7d9bf1fbd6a898ba99889dbac3d07a7939cfb0f6ee126f32aa",
+      "now": "113ae057733dd0e475947f362af437e22536846511bbf2b12e97df02a9f24486"
+    },
+    {
+      "path": "packages/checks/src/server/range-policy-draft.test.ts",
+      "before": "3db0723fd2099cf738b4ee3d481a3de4a418fe3bf2d8e58e39f544da002417df",
+      "now": "3c81c3c35292a901e7c2b807709d83c6fd3d58605338ab166cf91f6288f1e482"
+    },
+    {
+      "path": "packages/checks/src/server/range-policy-live.test.ts",
+      "before": "4b6f85d6f907f7263b4cc65f4c7b76461c2951f524d4c3ce772e53016c4d1163",
+      "now": "c77812e940ec5639cbb30d66f40c0a160bbb13905d0986ad1d3286cf5c52f92b"
+    },
+    {
+      "path": "packages/checks/src/server/range-policy-private.test.ts",
+      "before": "90c4700211c056bf94e43b2c756fdcf5960cd221b40f20cfe3661e95dc47ca0c",
+      "now": "7b2ce914b740a6653ccffc63ac8e04b3381f168f9501a5b289d2e763b0eb399e"
+    },
+    {
+      "path": "packages/checks/src/server/recipient-merge-clients.test.ts",
+      "before": "21a6afd240f1893d16544fef0d5cc07491c99adee33ae439d2b99ba01f427eaa",
+      "now": "ba1ff8a98209f04886f104f83f5eb1b6d5c5521e0ec276b6d8afe0d4e5b4103c"
+    },
+    {
+      "path": "packages/checks/src/server/registered-operations.test.ts",
+      "before": "c01549fe54f9718eddf90b9330d86ccc90072fb7036cb77cf466d3925fc0e44f",
+      "now": "a0d1338e345d060f998a7568ce1796f3f56d6e27b2494cfe9fea4065c671af09"
+    },
+    {
+      "path": "packages/checks/src/server/review-audience.test.ts",
+      "before": "f404105dcac0cb496cad35cc833129ca1c63114d78a4338fc162032fd32d65c5",
+      "now": "0d11b22d5d8a05b09fe76b18dddea25399e0bd47052495306a66ac18c459f50a"
+    },
+    {
+      "path": "packages/checks/src/server/sharing-history.test.ts",
+      "before": "bbe215f554edbb75b96ffa3c132f15ba49897c43809f8753ad2241e6223be548",
+      "now": "a9c499bb0c0655b78af66ec2d4dc3f2010e7b9de6b63430772352a9ed406ac34"
+    },
+    {
+      "path": "packages/checks/src/server/signed-copy-notes.test.ts",
+      "before": "978266d73defb9f42646682e39c6d4858d55b8f0a8703e950fdaf57d42bcffcd",
+      "now": "2aebb7f649c90dcc6fee8aa8d491c68907cca13f004a6b265abda7b23ba45743"
+    },
+    {
+      "path": "packages/checks/src/server/spreadsheet-presence.test.ts",
+      "before": "32d903d0fde25cbe15fc13c8c7e7d4c81ed092da1c83ddfc0a6a3ce388af4edf",
+      "now": "28fb7843b0e8c93794baddecdfe6e90a07fac1ba1e1ae01af40bedeb55c099a6"
+    },
+    {
+      "path": "packages/checks/src/server/starting-database.test.ts",
+      "before": "f6fb16a7511c05de544992baa23a7e4d30ae3f645ace9ef3f59b34a04b0a893e",
+      "now": "f86f69beb1ad9e9680d374b3291f5a50b777149d8f39f931a3a1d28156d69760"
+    },
+    {
+      "path": "packages/checks/src/server/subject-index-clients.test.ts",
+      "before": "e23d8d8808e50d20399af89a57eabe0603d36a7dd0ca0b682daf183d7281a65a",
+      "now": "5341162a2034a754c04a32d09c0ca8bf44bd96a96f1cb50e3367a2226f440b82"
+    },
+    {
+      "path": "packages/checks/src/server/task-states.ts",
+      "before": "1b5abd11b25449b5799a69d9a31c74d60d1e678def4fd413bd23ef2bafd224d3",
+      "now": "735a272aa1c46cc8b45e3ac334ff9d5723eb10f0ffa2ba10bd8e2dafaade631f"
+    },
+    {
+      "path": "packages/checks/src/server/template-clients.test.ts",
+      "before": "87f30104404f9ca2567cf82db6a3ed6bb7fd4a4b8c141c860e83abd955e6a4c4",
+      "now": "f4f036b3fa35969b5ea9334600274824cd7f09e2e1defa92f0b1a88594d3f771"
+    },
+    {
+      "path": "packages/checks/src/server/too-large-files.test.ts",
+      "before": "41380d088ad8e9e0a24fb193e9261e51d0d56ade6a0f7694dd51110b090c4b0e",
+      "now": "e16d750bc48dd7ab8e1fc6c8dceebfa993f22a198f247ec099366a17e7c32cc0"
+    },
+    {
+      "path": "packages/checks/src/server/undrawn-diagrams.test.ts",
+      "before": "f73cf52b8ac774b96c72ffad1874fdda52fbb2cccec2a044f67b0fb620c4a454",
+      "now": "759fa832cc8495a7c45194eecc18c65bd71373eeb2092314eb84ff20041da1a7"
+    },
+    {
+      "path": "packages/checks/src/server/web.test.ts",
+      "before": "58bb8cbad014a7cb6ea2a6eb923738db98cb1121693d7b1a6e529ea944746f0d",
+      "now": "4dc44696affb4724d0a57bbeeeda1199bf84df55514c08c049cfb50391e55f9c"
+    },
+    {
+      "path": "packages/checks/src/server/wider-audience.test.ts",
+      "before": "f3810a3214adb7a560afd37abcaff09a601ac5962208ac64b07729d82e1fffee",
+      "now": "9030722ba27617e2988b4a1bb2c892bca17cb9830813fc3d793f2fc7a9e892be"
+    },
+    {
+      "path": "packages/checks/src/server/word-field-clients.test.ts",
+      "before": "eb9b10137d88ff223524d994946966b465371a6aee4bf14310abd54ed18533cb",
+      "now": "bbbfd5efc5413a149a8697e498f47c03f736373584860de5a6262d3c54a9d2e7"
+    },
+    {
+      "path": "packages/checks/src/server/worksheet-report-clients.test.ts",
+      "before": "7333cb6c9868766e26d59a997991160296f8a80c3b38118eca680594c17efabb",
+      "now": "b0bd9fb1f1d910ca5b53d3f7cf9f515b7ffde62beec859b0bf6c9f5171fb66a2"
     },
     {
       "path": "packages/core/src/actions/create.ts",
@@ -784,7 +1374,7 @@
     {
       "path": "packages/core/src/define/fields.ts",
       "before": "63770fcd0efb4f734d3768812f95614f1de02e101b646551b2fb0787013ddf91",
-      "now": "87bca090476b8969818e5fb5b0c2b6ec8e3da06442ab79b590433cc989e9bea3"
+      "now": "892d3b589ec25209f7c2d8d718caebbd69354a0afb5dfe22c1db871a0d7b2d4b"
     },
     {
       "path": "packages/core/src/define/file-formats.ts",
@@ -917,6 +1507,11 @@
       "now": "2df5e18ec237685107226080a78da70567703f0c76d67d3e04d56dec972808f9"
     },
     {
+      "path": "packages/react/src/connection/connection.ts",
+      "before": "206a0a2f7758832a59c0b48b3f1ab967e404f3b5f366f80dbe6af5f60a4f5c84",
+      "now": "7c65a003bcac9be181cd170229b980224a4cd246f5aef9cf060ca5a1e6e1f695"
+    },
+    {
       "path": "packages/react/src/connection/library.ts",
       "before": "84725c99b02b17a36abf9c3ccbd77fb0022fad05a4beff122d3d03598f98c477",
       "now": "3259daa8355eb93d9ba5b6adfadb485e7b023eea5ed342eb9173dee4685639f3"
@@ -925,6 +1520,16 @@
       "path": "packages/react/src/connection/open-files.ts",
       "before": "966682b66f0204ae9ba2485a2bbc331bd4f9eeb14fb6a15a33ce8d0ab10c084c",
       "now": "55b056542c6609b08faf13a9add0991ec320ab7073dbfd637902b8d52afbc7c5"
+    },
+    {
+      "path": "packages/react/src/connection/recovery-policy.ts",
+      "before": "a471f8244631a3c817104224409f44f217c6e5bf1b0f2f4d9d0683a69a7a21e5",
+      "now": "6fc6766417cdb621be444431e7c2772cdfbe9e1ec161127c620257c354412192"
+    },
+    {
+      "path": "packages/react/src/connection/undo-lifetime.test.ts",
+      "before": "79fea398bd4da1162cda4bafa86c53904348e2f4b82675a590b31c3743dfe152",
+      "now": "f34dadb7a31bd2b68ecb151f96dd39c7c6f9374238fa2871a4f6215f4c300498"
     },
     {
       "path": "packages/react/src/controls/kind-icon.tsx",
@@ -942,14 +1547,24 @@
       "now": "cb4eaa792ce2e0ed42319b1aaee1b2bd9ed230bde8fb2c956c137db0e5bf0c04"
     },
     {
+      "path": "packages/react/src/files/folder-inside.tsx",
+      "before": "e35d7fbe6176b69a0e61ef215d5ed0966a995e2861a8c1736e1e006ca6a6c082",
+      "now": "5b4e85e71fbb8c563fc64fb208e9dc3b232ff223798ff8c4c4611285da03905b"
+    },
+    {
       "path": "packages/react/src/files/new-menu.tsx",
       "before": "7ab57e001532af5ebbf7bbcac044d46076e7d3be39fe0362b662bd860ff48bf6",
       "now": "40dce10bc71dea13a6fa9797d34a49caef28375bfb35de86f00cd33e15612f70"
     },
     {
+      "path": "packages/react/src/hooks/page.ts",
+      "before": "e50ebae528aeb13e411d91c71cc1ee8dbde912d233429d226f8c31d36bbd0579",
+      "now": "a0262ecf52c192459e3544bbd41ae2f972009d9d7431f2459831b92257a19c05"
+    },
+    {
       "path": "packages/react/src/look.css",
       "before": "43e1e3e2679e11f332d3958be5415488f44290b87fdb588b6a1432fe033f4dfd",
-      "now": "036ea4b0c1865b5e0ff6d5275637262654257f17661bea3493c3ec16916d2071"
+      "now": "0babb5408db12fc99204a0466c91787e0a6a2d1698fcb71eed29b906724ea874"
     },
     {
       "path": "packages/react/src/review/artifact-downloads.tsx",
@@ -969,7 +1584,7 @@
     {
       "path": "packages/react/src/workspace/file-screen.tsx",
       "before": "1bd0af0947b3ebe33f803376c9c0a49fef7d21cae0823d6eb268020298b50fb5",
-      "now": "c27134836927b7bacd2bc137d1c7875a3e072878f414775a401dc659c8ff8ff3"
+      "now": "417590158a74077c59afe7a238ac56c342e935d09cfd9718a707d5a30ca5de17"
     },
     {
       "path": "packages/react/src/workspace/office-workspace.tsx",
@@ -980,6 +1595,21 @@
       "path": "packages/react/src/workspace/openers.ts",
       "before": "dee8e26978d9a4c0e77827fecdac5bdf9f08cb41c84af54b8248877c8dc4e173",
       "now": "18ecf8c1d786a96d35ce357270432733c7292091d7e485fcaa10c179c6f93591"
+    },
+    {
+      "path": "packages/react/src/workspace/other-screens.ts",
+      "before": "f6c6d5363b198cc3f84e8a525fa64a78805c7fc0fac7720f3902f7d0ff93df57",
+      "now": "c40a46a281d4666dc7f064f17aa4384cdb7b8aefa59a1c32f321da2aca11dfd2"
+    },
+    {
+      "path": "packages/react/src/workspace/workspace.tsx",
+      "before": "92612663cd643f0ad6af96d36520853fb0834fb911a02ee651c8f72863ccad1d",
+      "now": "1a56528d3db4f950026b9ee1c5ac46ee070753f642c495ac0b5886552a5c45b8"
+    },
+    {
+      "path": "packages/server/src/access/settings.ts",
+      "before": "4d7209fc1263f3e8501bae0885aa57a5e32b65de02884c3886f68150cfcdc195",
+      "now": "75aa0eb7b0853adfb7416ff9a1dc1fcc47050e2d7da212db9b7d790cfdf680c6"
     },
     {
       "path": "packages/server/src/actions/create.ts",
@@ -1012,9 +1642,39 @@
       "now": "dba592fc7c9c174506ee8dc4af3ced8f8ac9b1fbd88e64fc0d08bcb8ec365129"
     },
     {
+      "path": "packages/server/src/actions/locked-files.ts",
+      "before": "4918d7eb5725e5ffd69dbd4433745ee066f5b85c54225545db11c0783671d878",
+      "now": "175a9cdb2337282bb9bd6c911a0501c4bfbab40f1911b74a31bc58e5b3efe10c"
+    },
+    {
+      "path": "packages/server/src/actions/moving-files.ts",
+      "before": "0d9e0da44831f6e4f785b233da963e96804833db4d8209ea020e7b6281530f07",
+      "now": "f97f770c88c7cbb080f81999faf7cce54fe91ee0c5a8a1481d1430d0ad4d67dc"
+    },
+    {
+      "path": "packages/server/src/actions/perform.ts",
+      "before": "a391c50684522cfd771b1ea90ada876d23153dc42f034d64677ffe484b933a7a",
+      "now": "273f5cc65ab93d07e03f46006f9a26a88db94e538c4c698cb9ba97fff4ea671b"
+    },
+    {
+      "path": "packages/server/src/actions/restore.ts",
+      "before": "c9fd7b6f134ac740703264ac67b26e5c123d8e22898a5d56e9b7b3df4ab7f4c6",
+      "now": "f175dc67cc4961789f84dd7bc3e05de30d593219fa4eed5e6f287d3305413313"
+    },
+    {
       "path": "packages/server/src/actions/session.ts",
       "before": "33d898c198e6453e289459458815c140e83256449bf98404f38df4d82c72d0fb",
       "now": "ec6b1b7935474c2fb651e3d02f5e2169de4c68ed9649110f620250d80be32e18"
+    },
+    {
+      "path": "packages/server/src/actions/share.ts",
+      "before": "ea8cc6cab2168bc91a83e555ae7f60a47ffb44e750cd6eab35d8f4e33250972a",
+      "now": "038f3c4bd988ac3e1165780c7f1743f53bb7b8d49577abad7c8ee3c8434915cf"
+    },
+    {
+      "path": "packages/server/src/actions/undo.ts",
+      "before": "7737385a8317390c071e7f8801eabf2ab88e418e71be6d5850697b62160f39d4",
+      "now": "542953c6b608c24d64131385c186fcfb78203202b2d4491db097eab3cfce686a"
     },
     {
       "path": "packages/server/src/artifacts/file-tasks.ts",
@@ -1049,7 +1709,7 @@
     {
       "path": "packages/server/src/contract/announced.json",
       "before": "258d5486b82a1c30608f217d37259281708d4527b50fd0f2529c761a9fecb24b",
-      "now": "e25d2c72ddf6ee566d6602c932846ea81d564f4695a1733b4ac0672303988c87"
+      "now": "a267e8c68d36b158317e6d1c46dad62a698823ff7c30d2bf8db78c6e0d50dadd"
     },
     {
       "path": "packages/server/src/contract/published.ts",
@@ -1059,7 +1719,7 @@
     {
       "path": "packages/server/src/deploy/create-server.ts",
       "before": "30213c88ce9f72f9029db9f914b067114af3d9cadd88e9a01daba47a29e6559c",
-      "now": "4afb846635fd2055030f6455de6110bb70858bb7f529282a4f6660cd9585134d"
+      "now": "152b6330b8dbddd6287ce77e7db4ea109f88a45768e9981366b5b5469560f0cf"
     },
     {
       "path": "packages/server/src/deploy/file-worker.ts",
@@ -1084,12 +1744,12 @@
     {
       "path": "packages/server/src/deploy/start-locally.ts",
       "before": "e1858143f8885d431db38c80cc6dcdcbe95d284b7f263554d40704b95cf03336",
-      "now": "8d6b1127a368fb1fe4e10f020c670693b9846d48025ff3c510f7f7cc1968b849"
+      "now": "53188147a5af9101d428ceaa6c547e78eb76202c7aec50a03c4418c3ef42e4ea"
     },
     {
       "path": "packages/server/src/deploy/start-server.ts",
       "before": "729256f5039f2189bf7c1e2de41e6bb2833dc24a338f9756e8342dd289c9321e",
-      "now": "cd1af6588b1c8e9ea9c7447097021051c4c1dce757650ff8d6ec7f9ee3465439"
+      "now": "51f9d13a966f61481582f93930a3e6c7f14f886f26ee4bad1d5afa222d5497a7"
     },
     {
       "path": "packages/server/src/deploy/work-for.ts",
@@ -1117,14 +1777,64 @@
       "now": "156f1462fb026f8e32f5e925628afe3feea554498b4bb1498b1be8aa259d6d07"
     },
     {
+      "path": "packages/server/src/http/caller.ts",
+      "before": "d902d9556bb2667b4e68be393c2f7b660bab509a43809d75d2a4ae0e103e05c0",
+      "now": "a42360301bf12aa34eac011d8b7ef1e393d37674f44e9d29cefcddd5eb3f2b9e"
+    },
+    {
+      "path": "packages/server/src/http/http-door.ts",
+      "before": "5f7f0e20ea31ab72117fc527c2e9e29a1e828107164ead266fe9361b9b390ad1",
+      "now": "feca2001625d2f1e739cec66b01d92a1ea57a3f7cf33ae83ad2e7bd3dc4ff996"
+    },
+    {
+      "path": "packages/server/src/http/password-routes.ts",
+      "before": "a3b7fb07b28248cd83e63a8c8751d7cd29357e3fd8b626daa8f75d626b24a995",
+      "now": "3c50274dfe041b3aeddf2ff27979e9d5bf2359fa4d0a3119f9fd4db8883a5d60"
+    },
+    {
       "path": "packages/server/src/mcp/tool-list.ts",
       "before": "fc5602db8ae02f6b12e5eda862a8e3fec91d81f9b8b584377bd70d5865883e7d",
-      "now": "d8331b97e9fb0ab6f156bcba7ba5b67b7e05c7e4b73df14b69fedbd0e40ea4ca"
+      "now": "dc33a715a0ace7dd1b68386c2366ddc9ef8a2af3686c19596a792c374a338016"
     },
     {
       "path": "packages/server/src/public.ts",
       "before": "c1649d58e8f13a8c88cfecdbb51983cede87e26592e63286f0af4153fd7bf3a1",
-      "now": "688b345d3c8ecfab003131cd401643f2c7e53f656116d738a395c2a309325503"
+      "now": "27e623b44d9195698fdc14bc1e93f5df3a964549f53875d36be1c030a7b93976"
+    },
+    {
+      "path": "packages/server/src/store/db/connection.ts",
+      "before": "2efbf484154eddb464aacebf3d3356da6728aebb8ef8d8d6a0616970fde9ecba",
+      "now": "1caa637fd3b20fa28f326b659ac9ab7e1aeec4c6acf017e0dcea44c7c13af942"
+    },
+    {
+      "path": "packages/server/src/store/db/restored.ts",
+      "before": "cba7b3036472a550846350c6f64b63daa60242e9bddbb5db2712a6cbb2b02242",
+      "now": "65c90279070579bebf6329e7e8066427f0ef3c64e2f4b7f1f6ed690cbaf07db1"
+    },
+    {
+      "path": "packages/server/src/store/db/taken-away.ts",
+      "before": "9f53f20a52e65403f98118160fa9531434c421723e2308bbabbc24aedacd42d3",
+      "now": "e3c2992ec1ed3160bed4ee67a83a76d059749ee4cf638b22f0284ff94c5c6349"
+    },
+    {
+      "path": "packages/server/src/store/db/travelling.data.ts",
+      "before": "e8b541454377f4cb380d64ade4c008fb7e8be7f0d401b0d9f05605a2717654e6",
+      "now": "5507e636cd27334e5c39bdcd0b8b0fdb2e469861178ca521f0ed55387d58f5c1"
+    },
+    {
+      "path": "packages/server/src/store/together/finding.ts",
+      "before": "d87cf34d67b45f7c16791b133ecbf0164895cb89d0b36cc79b813ee092c19040",
+      "now": "d80be57563ae869b5d33784946432e4af1531680455b0ff5658941d693758663"
+    },
+    {
+      "path": "packages/server/src/store/together/sharing.ts",
+      "before": "55771fe2127cbfb920648ea0783c9fec6c999288b144cdffe87568ee8eccc265",
+      "now": "91a1be26220ec00919cb219de486e9aad350d8abec4041604887670c5cfc28cb"
+    },
+    {
+      "path": "packages/sheet/src/read/for-role.ts",
+      "before": "e61acd7acd0e0f52b5b64cc8a769c9635b79109aeb9a94973aa0efe413998867",
+      "now": "f4c092ac248c1aaf1d2a82055d5dc823c2fca8223f548805df3286db6b4b3a61"
     },
     {
       "path": "packaging/about.ts",
@@ -1132,34 +1842,64 @@
       "now": "f9e377d819e9f293f7644cc09e5eb5076276f39240201aa5da3225b0dcd83eca"
     },
     {
+      "path": "packaging/bundle.mjs",
+      "before": "bb2295330864c4122f41ec2f3b238edc3f88092a79da181f2289d0d442126cdf",
+      "now": "e20db6ea290ebe36b41ddb91cb42b8b57c588a5daac47ac23b4058f28ca0c897"
+    },
+    {
+      "path": "packaging/compile-server.mjs",
+      "before": "29596591f35bd9e6fba179333869eb402cccd1830a4631be1f3ae167afb5d166",
+      "now": "5f8e2288d93345418c406293e716a5259382637afe761006fec402e4833b1f39"
+    },
+    {
       "path": "packaging/container/compose.yaml",
       "before": "bbf4ae857f45ef027a928a8df3d2e598f5cbd12c47c97201c14e15a34465138e",
-      "now": "e8b7f67dfb5126e56e8a355dd0f59ea1c2d2ce5bce5ab03b16f6b03222ea0db9"
+      "now": "9a28bc51e0ae3b7e1235556cefb82fe5d2793500f015b8ea21cff7135b502b76"
+    },
+    {
+      "path": "packaging/follow-guide.mjs",
+      "before": "a94ef0ed0aa4c8cfeef0303fa0d5159254d96d8cbdde925f2bac135dc54e1834",
+      "now": "f2eccdbef60a3335bd9c7f0984104aa31219e9b29eac1c201df91756690d6553"
     },
     {
       "path": "packaging/going-back.mjs",
       "before": "cae9548aeba4e1ccb15c46801dfc0560d1bb19fa4c7750c4dda504986e4ddadb",
-      "now": "ff3bfdc07f3ff74b06e0696c5a2f53ec9e11a5862be96c8769c776906dc97086"
+      "now": "0199a6baee68987e95ae9027b4652848527bc4280378b6dcafc5c8ad5e59ae67"
+    },
+    {
+      "path": "packaging/image-archives.ts",
+      "before": "926a83b9fb3f0fe2616093dc9dd76c5335c82d8200014dbf323b4ca509f59fb2",
+      "now": "f4ef54687a1f30021ea87385400c41891a9b5336aaa2bbaa4934906a07cbfb04"
     },
     {
       "path": "packaging/image-tag.mjs",
       "before": "82ec6206e93cc8d20863395b63729c774435142ee624947ad96de86cc9c70528",
-      "now": "dfffed0a6a352e251baed270a778089f4dfeeb5798fdede9f7ddd6f6125262f0"
+      "now": "94304880eeb6700948985bf15e1a27c67bbee928a1bb40aa22d2681c34e6ee29"
+    },
+    {
+      "path": "packaging/image.mjs",
+      "before": "053aa13b8399e5a437841a86986bd8939168ee969818f956aba50026cb0dbf4b",
+      "now": "862c062d9f31b7a451a74dab7535fea7af74c8e8a07f1956d263789a389fbaef"
     },
     {
       "path": "packaging/packages.mjs",
       "before": "787b91e832d29501edee4a391904f2e56a05bfbd0e64ef6f551f214d10b756bc",
-      "now": "06f16dabcac352d3761a9564e6ffe355135730f988c0b9cee36231b944beade9"
+      "now": "251cc77867a4203ba10c680c42a10fa6a000860ce2292f22fb1c1cfea30d9b36"
     },
     {
       "path": "packaging/rehearse.mjs",
       "before": "7f0ce31493be0d94092af1d4b942158ff2aae375f2cb4a48a8238af01b5cdc3a",
-      "now": "5f3b14fe2775d91d347fc7b90c15e0fd06e6bec7911b2d9a9975a758e3d3d6ea"
+      "now": "3e3ee710af2240be6951e757b2a8c97e94df470de13bea46fb5fb373889ed981"
+    },
+    {
+      "path": "packaging/try-restore.mjs",
+      "before": "d40e62edd96854c7a03c1094f5959ca3e5b01486499fdbe38b256b8ae285cc3f",
+      "now": "c78cf4036d190f29b0b4f40025653fc842e2501136c65119c6b4f9c9ef7e2b59"
     },
     {
       "path": "packaging/try.mjs",
       "before": "bf31f551a8a9cddec3a683ceaa2a1d321e2390e1d7f09b187345fc7908c54694",
-      "now": "aa607eb1fb6d2352e3a978ff9f6026a69000a042ac97d1e358143d75e1ad5889"
+      "now": "d2a5384253958e4647ff38e16ea4f01e05e3461b0b33928a6f40b09ee21a92de"
     },
     {
       "path": "plugin/skills/office/SKILL.md",

@@ -4,6 +4,7 @@ import { isRefusal } from '@office/core'
 import type { Office, Reply } from '@office/server'
 import { openFiles, textsOf, type Files } from './changed-in-office.ts'
 import {
+  everybodyIn,
   agentOf,
   company,
   good,
@@ -13,6 +14,9 @@ import {
   makePlace,
   numberIn,
   openOffice,
+  peopleOf,
+  whomOf,
+  isRemoved,
   type Caller,
   type Company,
   type Place,
@@ -38,7 +42,7 @@ describe('a file that was in the bin while its workspace got new readers', () =>
     await boss.edit(open, [{ edit: 'insertLine', after: 'L1', line: { from: secret, address: 'total' } }])
     const gives = {
       id: space,
-      change: { kind: 'give', to: `${name.toLowerCase()}@${acme.id.toLowerCase()}.test`, role: 'viewer' },
+      change: { kind: 'give', to: whomOf(acme, name.toLowerCase()), role: 'viewer' },
     }
     return { space, ben, open, gives }
   }
@@ -85,12 +89,14 @@ describe('a file that was in the bin while its workspace got new readers', () =>
     expect(await comesBack(way, open, gone)).toMatchObject({ status: 'done' })
     expect(await boss.lines(open)).toEqual(['Revenue', '42'])
   })
-  it('L03 T09 asks when somebody joined a team that could open the workspace before [cap:ACTION-UNDO]', async () => {
+  it('L03 T09 asks when somebody joined a group that could open the workspace before [cap:ACTION-UNDO]', async () => {
     const { space, ben, open } = await both('Team')
-    const team = good(await office.settings.addTeam(boss.key, 'Readers')).id
+    const { person, organisation } = good(await office.settings.me(ben.key)),
+      team = peopleOf(office).group('Readers', organisation.id, person.id)
+    await isRemoved(boss, ben)
     good(await boss.approve(await boss.do('share', { id: space, change: { kind: 'give', to: team, role: 'viewer' } })))
     const gone = await toBin(open)
-    good(await office.settings.putInTeam(boss.key, team, good(await office.settings.me(ben.key)).person.id, true))
+    peopleOf(office).join(person.id, organisation.id)
     expect(await comesBack('restore', open, gone)).toMatchObject({ status: 'waiting_for_approval' })
     expect(isRefusal(await ben.send('fetch', { id: open, what: 'content' }))).toBe(true)
   })
@@ -98,7 +104,7 @@ describe('a file that was in the bin while its workspace got new readers', () =>
     const { space, open } = await both('Everyone')
     good(
       await boss.approve(
-        await boss.do('share', { id: space, change: { kind: 'give', to: 'everyone', role: 'viewer' } }),
+        await boss.do('share', { id: space, change: { kind: 'give', to: everybodyIn(acme), role: 'viewer' } }),
       ),
     )
     const gone = await toBin(open)
@@ -167,7 +173,7 @@ describe('what comes back with a file after the question', () => {
     expect(before.listed).toEqual([deck])
     expect(before.comments).toHaveLength(1)
     good(await boss.approve(await boss.do('delete', { id: deck })))
-    const to = `whole@${acme.id.toLowerCase()}.test`
+    const to = whomOf(acme, 'whole')
     good(await boss.approve(await boss.do('share', { id: space, change: { kind: 'give', to, role: 'viewer' } })))
     const back = await boss.do('restore', { id: deck, baseRevision: numberIn(await boss.do('fetch', { id: model })) })
     expect(back).toMatchObject({ status: 'waiting_for_approval' })

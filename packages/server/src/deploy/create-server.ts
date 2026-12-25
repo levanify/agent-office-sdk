@@ -1,15 +1,14 @@
 import { randomBytes } from 'node:crypto'
+import type { People } from '@agent-access/client'
 import type { ActionName, Refusal } from '@office/core'
 import type { Hono } from 'hono'
-import { ConnectedApps } from '../access/connected-apps.ts'
 import { LicenceWatch, type Licence } from '../access/licence.ts'
-import { OpenId, type Provider } from '../access/openid.ts'
 import { limits } from '../access/limits.data.ts'
 import { Pace } from '../access/pace.ts'
-import { OwnApplications } from '../access/own-application.ts'
+import { Crowd } from '../access/crowd.ts'
+import { isAlone } from '../access/places.ts'
+import { Visitors } from '../access/visitors.ts'
 import { Settings } from '../access/settings.ts'
-import { Trials } from '../access/trials.ts'
-import { SignIn } from '../access/sign-in.ts'
 import { RightToChange } from '../access/right-to-change.ts'
 import { allHandlers } from '../actions/handlers.ts'
 import type { Desk } from '../actions/handler.ts'
@@ -50,9 +49,9 @@ export interface ServerOptions {
   readonly database: { readonly owner: string; readonly password: string; readonly connections?: number }
   readonly files: string | FileStore
   readonly origin: string
+  readonly people: People
   readonly alsoFrom?: readonly string[]
   readonly addressHeader?: string
-  readonly internalHosts?: readonly string[]
   readonly types: readonly Served[]
   readonly report: (error: unknown) => void
   readonly server?: string
@@ -62,7 +61,6 @@ export interface ServerOptions {
   readonly now?: () => Date
   readonly painter?: Painter
   readonly workshop?: Workshop
-  readonly signInWith?: readonly Provider[]
   readonly morePages?: (app: Hono) => void
   readonly inChat?: string
   readonly licence?: Licence
@@ -72,7 +70,6 @@ export interface ServerOptions {
   readonly workerMemory?: number
 }
 export interface Office {
-  readonly signIn: SignIn
   readonly settings: Settings
   readonly keeper: Keeper
   readonly rooms: Rooms
@@ -104,6 +101,18 @@ function storageFor(files: string | FileStore | null | undefined): FileStore {
   return files
 }
 
+const addressesFrom =
+  (people: People) =>
+  async (organisation: string, ids: readonly string[]): Promise<readonly string[]> => {
+    const all = await Promise.all(ids.map((id) => people.identity(id)))
+    return all.flatMap((its) =>
+      its?.person.confirmed === true &&
+      (isAlone(organisation) || its.organizations.some(({ id, role }) => id === organisation && role === 'admin'))
+        ? [its.person.email]
+        : [],
+    )
+  }
+
 export function createServer(options: ServerOptions): Office {
   const files = storageFor(options.files)
   const types = registryOf(
@@ -114,13 +123,17 @@ export function createServer(options: ServerOptions): Office {
         }))
       : options.types,
   )
-  const { report, origin, alsoFrom = [], leaseSeconds = 30, now = () => new Date() } = options,
+  const { report, origin, people, alsoFrom = [], leaseSeconds = 30, now = () => new Date() } = options,
     outside = options.outside === undefined ? undefined : outsideListIn(options.outside),
     at = addressesOf(options.database.owner, options.database.password),
-    database = new Database(
+    crowd = new Crowd(people, () => database, now, report),
+    visitors = new Visitors(people, origin, crowd),
+    begins = options.plans === undefined ? () => Promise.resolve() : beginTrial(options.plans, now),
+    database: Database = new Database(
       at,
       report,
       sharesOf(options.database.connections ?? limits.atOnce.transactions, limits.shareOfTransactions),
+      { of: visitors.of, behind: visitors.behind, begins },
       outside,
     )
   const licence = options.licence === undefined ? undefined : new LicenceWatch(options.licence, database, now),
@@ -138,7 +151,6 @@ export function createServer(options: ServerOptions): Office {
     })
   const contract = new Contract(),
     care = new Care(database, keeper),
-    signIn = new SignIn(database, options.plans === undefined ? undefined : beginTrial(options.plans, now)),
     pace = new Pace(now),
     rooms: Rooms = new Rooms(keeper, database, pace, () => news.isDeaf()),
     news = new AccessNews(at.work, {
@@ -168,13 +180,14 @@ export function createServer(options: ServerOptions): Office {
       origin,
       now,
       after,
+      addressesOf: addressesFrom(people),
       removeFiles: (organization) => files.removeAll(organization),
       accessChanged,
     }),
     lane = new Lane({ database, kinds: looking.kinds, one: looking.carryOut, report })
   const wake = quietly(() => care.run()),
     wakeLane = quietly(() => lane.run()),
-    settings = new Settings(database, accessChanged)
+    settings = new Settings({ database, visitors, crowd, accessChanged })
   const desk: Desk = {
     handlers: allHandlers(rooms.selections),
     problems: (name, reply) => contract.check(name, reply),
@@ -186,18 +199,16 @@ export function createServer(options: ServerOptions): Office {
     accessChanged,
     folderChanged: accessChanged,
     wake,
+    meet: visitors.meet,
+    hearWhoIsThere: visitors.hearWhoIsThere,
   }
   const versions = new Versions(options.oldVersions ?? oldVersions, now),
     whoUses = new WhoUses(database, now)
-  const letters = options.plans?.letters,
-    trials =
-      options.plans === undefined || letters === undefined
-        ? undefined
-        : new Trials({ database, signIn, origin, days: options.plans.trial.days, send: letters, report })
   const doors: Doors = {
     desk,
-    signIn,
-    trials,
+    people,
+    visitors,
+    recheck: quietly(() => rooms.checkAll()),
     settings,
     inChat: options.inChat,
     contract,
@@ -208,13 +219,10 @@ export function createServer(options: ServerOptions): Office {
     alsoFrom,
     now,
     report,
-    apps: new ConnectedApps(database, options.internalHosts ?? [], now),
-    ownApplications: new OwnApplications(database, origin, now),
-    openIds: (options.signInWith ?? []).map((p) => new OpenId(p, `${origin}/sign-in/back/${p.name}`, now, database)),
     tickets: rooms.tickets,
     pace,
     addressHeader: options.addressHeader,
-    version: options.version ?? '0.1.3',
+    version: options.version ?? '0.1.4',
     mayTryAgain: (error) => error instanceof CommitUnknown || error instanceof NotConnected,
   }
   const http = httpDoor(doors, (app) => {
@@ -268,7 +276,6 @@ export function createServer(options: ServerOptions): Office {
   }
   let closing: Promise<void> | undefined
   return {
-    signIn,
     settings,
     keeper,
     rooms,

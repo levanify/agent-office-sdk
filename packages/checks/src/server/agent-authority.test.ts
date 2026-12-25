@@ -3,7 +3,7 @@ import { cellsIn, openFiles, sheetWith } from './changed-in-office.ts'
 import { overHttp } from './over-http.ts'
 import { z } from 'zod'
 import { askMcp, overMcp } from './over-mcp.ts'
-import { agentOf, emailOf, good, idIn, joins, numberIn, saying, type Caller } from './test-office.ts'
+import { agentOf, whomOf, good, idIn, joins, numberIn, saying, type Caller } from './test-office.ts'
 
 it('T06 enforces viewer, read-only and removed access across agent operations [cap:ACTION-EDIT]', async () => {
   const files = await openFiles()
@@ -42,7 +42,7 @@ it('T06 enforces viewer, read-only and removed access across agent operations [c
     const allowed = good(await editor.tryEdit(id, [update(30)]))
     expect(numberIn(allowed)).toBe(initial + 1)
     const before = await editor.read(id, { place })
-    const removal = await boss.do('share', { id: acme.shared, change: { kind: 'remove', from: emailOf(acme, 'mia') } })
+    const removal = await boss.do('share', { id: acme.shared, change: { kind: 'remove', from: whomOf(acme, 'mia') } })
     good(await boss.approve(removal))
     for (const who of doors(editor)) {
       expect(await who.send('fetch', { id, what: 'content', place })).toMatchObject({ refused: 'not_found' })

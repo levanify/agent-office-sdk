@@ -5,7 +5,8 @@ import type { Work } from '../artifacts/keeper.ts'
 import { upload, type UploadRow } from '../store/upload.ts'
 import type { Desk } from './handler.ts'
 import { exportAt, type FileSent } from './moving-files.ts'
-import { openerFor, unlessShut } from './perform.ts'
+import { unlessShut } from '../access/why-shut.ts'
+import { openerFor } from './perform.ts'
 
 export const pageForUpload = (origin: string, id: string): string => `${origin}/uploads/${id}/password`
 export const addressesOf = (
@@ -26,7 +27,7 @@ export function orAsksPassword<T>(answer: T | Refusal, origin: string, id: strin
 async function ownUpload(work: Work, id: string): Promise<(UploadRow & { readonly path: string }) | Refusal> {
   const { who } = work.asking,
     { right } = work.world
-  if (who === undefined || who.resource !== '' || who.only_reads) return notThere()
+  if (who === undefined || who.kind !== 'web' || who.only_reads) return notThere()
   const no = right.refusal(right.arrival(), who)
   if (no !== undefined) return no
   const its = await work.tx.one(upload.one, { id })

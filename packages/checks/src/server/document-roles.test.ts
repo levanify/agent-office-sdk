@@ -5,7 +5,7 @@ import { given, openFiles } from './changed-in-office.ts'
 import { withInstalledClient } from './installed-client.ts'
 import { overHttp } from './over-http.ts'
 import { overMcp } from './over-mcp.ts'
-import { agentOf, company, emailOf, good, idIn, joins, numberIn, type Caller } from './test-office.ts'
+import { agentOf, company, whomOf, good, idIn, joins, numberIn, type Caller } from './test-office.ts'
 
 type Connect = (who: Caller) => OfficeActionClient
 async function roles(surface: 'sdk' | 'http' | 'mcp', access: (origin: string) => Connect) {
@@ -95,7 +95,7 @@ async function roles(surface: 'sdk' | 'http' | 'mcp', access: (origin: string) =
     const remove = async (name: string) =>
       good(
         await boss.approve(
-          await boss.do('share', { id: acme.shared, change: { kind: 'remove', from: emailOf(acme, name) } }),
+          await boss.do('share', { id: acme.shared, change: { kind: 'remove', from: whomOf(acme, name) } }),
         ),
       )
     await remove('reviewer')

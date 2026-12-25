@@ -14,7 +14,7 @@ bun --bun run --filter @office/app build
 bun run start
 ```
 
-The last command prints a link. Open it and make the first account. The link works once. While there is no organisation, every start prints a new link and the old one ends.
+The last command prints an owner key. Open http://localhost:4100 and sign in with it. The key is made once and kept in `.local/files/owner-key`, and every start prints it. You are then the only person on this server. For more people, see [who your people are](#who-your-people-are).
 
 The server listens on http://localhost:4100. To use another port, start it with `PORT=4200 bun run start`.
 
@@ -23,7 +23,7 @@ The server listens on http://localhost:4100. To use another port, start it with 
 The database on your computer remembers which steps it was made with. If such a step has changed in the code since, or if the database is from a newer state than your code, the server does not start and says so. It names the step and has touched nothing. This happens mostly when you take newer code in the middle of a day's work. The message offers two ways:
 
 - Go back to the code that the database was made with. Your files are all there.
-- Begin with an empty database. **This deletes every account and file that you have in this local office:**
+- Begin with an empty database. **This deletes every file that you have in this local office:**
 
   ```sh
   docker compose down --volumes
@@ -42,7 +42,7 @@ bun --no-env-file --no-install packaging/image.mjs
 bun --no-env-file --no-install packaging/bundle.mjs
 ```
 
-`packages.mjs` builds the packages and checks the licence of every library in them. `image.mjs` builds the image `office-server:0.1.3` and then looks at each file in it. It stops if one does not belong there. `image.mjs` also makes `office-tools:0.1.3`, the same program together with the tools of Postgres, for backups. `bundle.mjs` puts the images, the compose file, some tools and this guide into one archive. Its name ends in `arm64` or `amd64`, the kind of computer it is for.
+`packages.mjs` builds the packages and checks the licence of every library in them. `image.mjs` builds the image `office-server:0.1.4` and then looks at each file in it. It stops if one does not belong there. `image.mjs` also makes `office-tools:0.1.4`, the same program together with the tools of Postgres, for backups. `bundle.mjs` puts the images, the compose file, some tools and this guide into one archive. Its name ends in `arm64` or `amd64`, the kind of computer it is for.
 
 The image is made for the kind of computer you are on. For a server with an Intel or AMD processor, when you are on a Mac with an Apple processor, do this first:
 
@@ -59,13 +59,13 @@ We have not tried the amd64 image yet.
 Copy the archive to the server. It does not need the internet from here on. Docker has to be installed.
 
 ```sh
-tar -xzf office-0.1.3-arm64.tar.gz
-cd office-0.1.3-arm64
+tar -xzf office-0.1.4-arm64.tar.gz
+cd office-0.1.4-arm64
 docker load --input images.tar
 ./start.sh
 ```
 
-The last lines show the link that makes the first account.
+The last lines show the owner key with which you sign in. The server makes one only for `localhost`. For any other address, say first [who your people are](#who-your-people-are).
 
 The first start makes a password for the database. It stays in a volume and is never shown. The data is in four volumes: `office-server_database`, `office-server_files`, `office-server_secrets` and `office-server_record`.
 
@@ -80,12 +80,30 @@ Write settings into a file called `.env` beside `compose.yaml`, one on each line
 | `OFFICE_LISTEN` | Who can reach the port. Without it only this computer, `127.0.0.1`. With `0.0.0.0` the whole network |
 | `OFFICE_OTHER_ADDRESSES` | The addresses of your own pages that show our workspace, with commas between them |
 | `OFFICE_RECORD` | The folder for the [record of what was taken away](#the-record-of-what-was-taken-away). Put it on another disk |
-| `OFFICE_SIGN_IN_FILE` | The file for sign-in with a company account. See below |
+| `AGENT_ACCESS_URL`, `HOST_APP_URL`, `OWNER_KEY` | [Who your people are](#who-your-people-are) |
 | `OFFICE_LICENCE_FILE` | The licence file. See below |
 
 If a setting is wrong, the server does not start, and `start.sh` shows a sentence that says what to change.
 
-To let others in, put a web server with a certificate in front, such as Caddy or nginx. Let it pass on WebSocket connections too, and set `OFFICE_ADDRESS` to the `https` address. Do not open the port to a network without this, because passwords would travel without protection.
+To let others in, put a web server with a certificate in front, such as Caddy or nginx. Let it pass on WebSocket connections too, and set `OFFICE_ADDRESS` to the `https` address. Do not open the port to a network without this, because keys and sessions would travel without protection.
+
+### Who your people are
+
+Office keeps no accounts. Set one of these three, and no more than one:
+
+| Setting | Who signs people in |
+| --- | --- |
+| `AGENT_ACCESS_URL`, `AGENT_ACCESS_ID` and `AGENT_ACCESS_SECRET` | [Agent Access](https://github.com/levanify/agent-access-sdk), one sign-in for several projects. It has the organisations, invitations, groups and connected agents |
+| `HOST_APP_URL` and `HOST_APP_SECRET` | Your own application, which Office is part of. [Put it in your app](put-it-in-your-app.md) shows how. The secret has at least 32 characters |
+| `OWNER_KEY` | Nobody else. You sign in with this key, and there is nothing to share. It has at least 16 characters |
+
+For Agent Access, [connect Office there first](../../README.md#set-up-agent-access). The three values that you get belong into `.env`.
+
+Without any of them, a server on `localhost` makes an owner key by itself, keeps it beside the files as `owner-key` and prints it at each start. A server with another address does not start.
+
+- Everybody of an organisation in Agent Access can use Office, and an administrator there is one here. Files that you make under "Only me" belong to you and cannot be shared.
+- **Whoever leaves an organisation, or whose agent is disconnected, loses access here within about 10 seconds,** also in a file that is open.
+- If you change from one of the three to another, people get other IDs, and nobody can open the files from before. Decide before you begin to work.
 
 ### Memory and large files
 
@@ -144,15 +162,17 @@ The user in `OFFICE_DATABASE` has to own the database and needs the right `CREAT
 
 ## See that it works
 
-This makes an account, two organisations and some files, and tries everything from outside. Use it on a server that is still empty, because the files stay.
+This makes two organisations and some files, and tries everything from outside. Use it on a server that is still empty, because the files stay. It needs a server with `HOST_APP_SECRET`, and signs invented people in with it:
 
 ```sh
-bun --no-env-file --no-install tools/try.mjs "$(docker compose logs --no-log-prefix server | grep -o 'http.*key=.*' | tail -1)"
+HOST_APP_SECRET=the-secret-of-the-server bun --no-env-file --no-install tools/try.mjs http://localhost:4100
 ```
 
-The last line says how many checks were good. The tool needs Bun 1.5.0 on the computer where you run it.
+With another kind of server, set `TRY_KEY` to the key of an agent instead. Then it does everything except the tries of a second organisation, and says so. The last line says how many checks were good. The tool needs Bun 1.5.0 on the computer where you run it.
 
 ## Update
+
+**From 0.1.0-beta.4 or earlier you cannot update.** Office kept accounts then, and this version refuses such a database and leaves it as it is. Download your files with the old version, start this one in a new folder with another `COMPOSE_PROJECT_NAME` in `.env`, and upload them again. The steps below are for later versions.
 
 1. Make a backup with `./backup.sh`.
 2. Unpack the new archive beside the old folder. Load its images with `docker load --input images.tar`.
@@ -175,7 +195,7 @@ This works for **one version back**, the one that ran right before. We have a dr
 
 ## The record of what was taken away
 
-A backup remembers who could get in on that day. If somebody has left since, a restore would let them in again. So the server keeps a record beside the database: a file with one line for each time that somebody lost access or a file was deleted for good. It holds IDs and times, and no names or content. A line is written there first and only then in the database. A restore reads it and takes everything away again before anyone can sign in.
+A backup remembers who could open what on that day. If somebody has lost access to a file since, a restore would give it back. So the server keeps a record beside the database: a file with one line for each time that somebody lost access or a file was deleted for good. It holds IDs and times, and no names or content. A line is written there first and only then in the database. A restore reads it and takes everything away again before anyone can sign in. Who has left an organisation is not in it, because Agent Access or your application knows that.
 
 Without a setting, the record is in a volume of its own, `office-server_record`. It survives a broken database, and not a broken computer. **Put it on another disk or a network folder before you work with it.** Add this line to `.env`, and run `./start.sh`:
 
@@ -195,7 +215,7 @@ If the server cannot write the record, it does not take access away either, and 
 
 The server goes on while it runs. The backup is a new folder in `backups`, named after the day and the time. It has the database, every stored file and a list with a checksum for each. You can give it another name with `./backup.sh before-the-audit`.
 
-Copy the folder to another computer, with your `.env` and the folder `settings`. On Linux it belongs to user 1000, so copying needs `sudo`. It holds everything, also passwords in locked form.
+Copy the folder to another computer, with your `.env` and the folder `settings`. On Linux it belongs to user 1000, so copying needs `sudo`. It holds every file. The owner key is not in it.
 
 Do this every night, for example with `cron`. Delete old folders yourself.
 
@@ -209,8 +229,8 @@ A restore works on this server and on a new, empty one. On a new one, unpack the
 
 It stops the server, looks at each file of the backup, and puts everything in place. It does not open the server. Read what it says, and then run `./start.sh`.
 
-- Everybody has to sign in again, agents have to be connected again, and nothing that waited for an approval can be approved any more.
-- Whoever has left or lost access since the backup stays out, and files that were deleted for good since are deleted again. If somebody got access back in the meantime, give it to them once more.
+- Links for uploads and downloads end, and nothing that waited for an approval can be approved any more. People and agents stay signed in, because that is not in the backup.
+- Whoever has lost access since the backup stays out, and files that were deleted for good since are deleted again. If somebody got access back in the meantime, give it to them once more.
 - If something is wrong with the backup, it says so and changes nothing.
 - What was on this server before is kept beside it. When you are sure, delete it with `./restore.sh --forget-before`. Until then you need twice the space.
 
@@ -222,13 +242,13 @@ If the record is missing, cut off or from another installation, the restore stop
 ./restore.sh backups/2026-12-19-020000 --open-without-knowing
 ```
 
-Then people who have lost access since the backup may get in again. Before `./start.sh`, make a list of who has left since that day, and take their access away in Settings right after you start.
+Then people who have lost access since the backup may get in again. Whoever has left your organisation stays out all the same. After you start, look at the files that you have stopped sharing since that day.
 
 It also asks when only the small note with the number of the last line is missing. The server keeps that note with its files, so on a new computer it is always missing. If the record was on another disk and the server wrote there until the end, it is complete, and you can say yes.
 
 ### If you want everything as it was
 
-Somebody has deleted a file for good by mistake, and you want it back. The restore would delete it again. With `--as-it-was` it gives back all files and everybody's access from that day, also to people who have left since:
+Somebody has deleted a file for good by mistake, and you want it back. The restore would delete it again. With `--as-it-was` it gives back all files and everybody's access to them from that day:
 
 ```sh
 ./restore.sh backups/2026-12-19-020000 --as-it-was
@@ -242,14 +262,16 @@ Use `bun --no-env-file --no-install app/src/server/backup.ts <new folder>` and `
 
 ## Move an organisation here, or away
 
-One organisation can move from one installation to another, with its files, their history, the folders, the people and who may open what. [Hosting](../hosting.md#how-a-move-goes) says what comes along and what does not.
+One organisation can move from one installation to another, with its files, their history, the folders and who may open what. [Hosting](../hosting.md#how-a-move-goes) says what comes along and what does not.
 
 Two people do this together: an administrator of the organisation, in the app, and whoever looks after the two servers, in a terminal. If you do both, do both parts. People cannot open their files from step 3 until step 7. For a small organisation this is a few minutes of work, so choose a quiet hour.
 
 ### Before you begin
 
 - **Both servers run the same version.** In the folder of each one, `docker compose images` shows it. If they differ, update the older one first. [Update](#update) says how.
-- **The new server has been started once** with `./start.sh`, and its `OFFICE_ADDRESS` is the address that people will use. The links in step 7 are made from it. The organisation must not be there yet. Other organisations may be.
+- **The new server has been started once** with `./start.sh`.
+- **Both servers know the same people.** Sharing names people by the ID that Agent Access or your application gave them. So the new server uses the same Agent Access, or the same application, as the old one.
+- The organisation must not be there yet. Other organisations may be.
 - **Make a backup of both.** [Back up](#back-up) says how.
 - **Find out if there are restricted files.** If there are, 7 days pass between step 2 and step 3, so that their owners can say no. A restricted file that should stay behind goes into the bin before step 3.
 
@@ -278,7 +300,7 @@ Without the container, set the same `OFFICE_` settings as for the server and use
    move code
    ```
 
-2. **Old server, in the app.** The administrator opens Settings, goes down to "This organisation" and chooses "Move to another server". They put in the code and choose "Ask for the move". The page then shows two things: from which day on the copy can be made, and **the ID of the organisation**. It begins with `o_`. Send the ID to whoever looks after the servers. From now on everybody sees a line at the top of the app that says who asked for the move and from when on. An administrator can take it back on the same page with "Do not move".
+2. **Old server, in the app.** The administrator opens Settings, goes down to the name of the organisation and chooses "Move to another server". They put in the code and choose "Ask for the move". The page then shows two things: from which day on the copy can be made, and **the ID of the organisation**. Send the ID to whoever looks after the servers. From now on everybody sees a line at the top of the app that says who asked for the move and from when on. An administrator can take it back on the same page with "Do not move".
 
 3. **Old server.** When that day has come, make the copy. Put the ID in the place of `o_123`:
 
@@ -294,32 +316,13 @@ Without the container, set the same `OFFICE_` settings as for the server and use
    sudo chown -R 1000 move
    ```
 
-5. **New server.** Read them in. This takes two goes, because somebody has to say who comes along.
+5. **New server.** Read them in.
 
    ```sh
    move in /move
    ```
 
-   The first time it reads no files. It writes the list `move/people.json`. Open it with `sudo nano move/people.json`. It looks like this:
-
-   ```json
-   {
-     "organisation": "Acme Foods",
-     "approvedBy": "",
-     "people": [
-       { "person": "p_1", "name": "Ben", "emailBefore": "ben@old.example", "administrator": false, "signsInAs": null },
-       { "person": "p_2", "name": "Olga", "emailBefore": "olga@old.example", "administrator": true, "signsInAs": null }
-     ]
-   }
-   ```
-
-   At `signsInAs`, write the email address that each person will sign in with on the new server, in quotation marks. It may be the same as before. Leave `null`, without quotation marks, for whoever does not come along. At least one administrator has to come. Somebody who already belongs to another organisation on the new server needs another address here. At `approvedBy`, the administrator who has checked the list writes their name. Change nothing else, and take nobody out. Then call the same command again:
-
-   ```sh
-   move in /move
-   ```
-
-   Now it reads everything and compares it with the archive. It ends with **a receipt**. Nobody can open the organisation yet, on either server.
+   It reads everything and compares it with the archive. It ends with **a receipt**. Nobody can open the organisation yet, on either server.
 
 6. **Old server.** Put in the ID and the receipt:
 
@@ -332,10 +335,10 @@ Without the container, set the same `OFFICE_` settings as for the server and use
 7. **New server.** Put in the ID and the opening code:
 
    ```sh
-   move open /move o_123 CODE
+   move open o_123 CODE
    ```
 
-   It shows one link for each person. Send each one their own. It works once, for 30 days, and only for the address beside it.
+   Everybody signs in at the new address as before.
 
 8. **See that it is right,** then clean up. Sign in as the administrator, open a few files, and look at Settings. Then delete the folder `move` on both servers, and wherever you had the two files in between:
 
@@ -343,7 +346,7 @@ Without the container, set the same `OFFICE_` settings as for the server and use
    sudo rm -r move
    ```
 
-Keys, connected agents and open invitations do not come along. Make new ones in Settings.
+Connected agents do not come along. Give them the address of the new server.
 
 ### If something goes wrong
 
@@ -357,8 +360,7 @@ Every command says in one sentence what is wrong, and you can call it again. If 
 | "Permission denied" for the folder `move` | `sudo chown -R 1000 move` |
 | The old server says that nobody has asked for the move, or that it is too early | Step 2 is missing, or its 7 days are not over |
 | You have lost the receipt or the opening code | Call the same command again. It shows it once more |
-| `people.json` cannot be read | The sentence says where. Mostly a quotation mark or a comma is missing. If you delete the file, `move in /move` writes a new one |
-| Somebody is missing on the new server | They had `null` in the list, so they count as somebody who has left. Invite them in Settings. They come as a new person |
+| Somebody cannot open their files on the new server | Look in Agent Access, or in your application, if they belong to the same organisation there and if both servers use it |
 
 ## Licence
 
@@ -386,38 +388,10 @@ bun --no-env-file --no-install packaging/licence.mjs sign acme.licence --key ~/o
 
 Whoever has `private.pem` can make licences. If it is lost, every customer needs a new image.
 
-## Sign in with a company account
-
-People can sign in with any service that speaks OpenID Connect, such as Microsoft Entra, Okta or Google.
-
-1. Register an application at your service. Its redirect address is `https://office.example.com/sign-in/back/entra`. Use your own address, and the name that you choose in step 2 in place of `entra`.
-2. Make the file `settings/sign-in.json`:
-
-```json
-[
-  {
-    "name": "entra",
-    "title": "Sign in with Microsoft",
-    "issuer": "https://login.microsoftonline.com/YOUR-TENANT-ID/v2.0",
-    "client": "YOUR-CLIENT-ID",
-    "secret": "YOUR-CLIENT-SECRET",
-    "trustsEmail": true
-  }
-]
-```
-
-3. Add `OFFICE_SIGN_IN_FILE=/settings/sign-in.json` to `.env` and run `./start.sh`.
-
-The file contains a secret. Let only the user who runs the server read it. In the container this is user 1000.
-
-`trustsEmail` is for services that do not say whether an email address was checked. Microsoft Entra does not. Set it only if your own company decides which addresses people have there. An invitation is for an email address, so a wrong address would let the wrong person in.
-
-We have tried this with a test service of our own. We have not tried it with Microsoft, Okta or Google yet.
-
 ## What is not possible yet
 
 - More than one server for the same data. Run one.
-- Email. The server sends none, so you pass on invitations and links yourself. Someone who forgets a password cannot set a new one.
+- Email. The server sends none. Agent Access sends invitations.
 - A button for an administrator to say that the clock of the server is right.
 - Going back more than one version without a backup.
 - Backups that hold only what is new. Each one is a whole copy.

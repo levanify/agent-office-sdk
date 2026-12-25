@@ -14,14 +14,12 @@ import {
   PersonPages,
   type Access,
   type ApprovalShown,
-  type Invite,
-  type Key,
+  type Connecting,
   type Me,
   type Ownerless,
   type People,
+  type Place,
   type PlanAndUse,
-  type SigningKey,
-  type Ways,
 } from './person-pages.ts'
 import { Scope, type Resource, type Shelf } from './resource.ts'
 import { Sayings, type Saying, type WaysBack } from './sayings.ts'
@@ -41,6 +39,16 @@ export interface Leaving {
   readonly why: string
 }
 const keyOf = ({ person, organisation }: Me): string => `${person.id} ${organisation.id}`
+function fileOf({ settings, view }: Office): string | undefined {
+  const { screen } = view()
+  return settings.signIn !== undefined
+    ? undefined
+    : screen.at === 'file'
+      ? screen.id
+      : screen.at === 'review'
+        ? screen.file
+        : undefined
+}
 const everySoOften = 20_000
 const lookAgainAfter = 120_000
 const whileAgentDecides = 3_000
@@ -57,11 +65,9 @@ export class Connection<E extends Extension = never> {
       lockedCopy: (url: string, password: string) => lockedCopy(connection.calls, url, password),
       people: connection.people,
       planAndUse: connection.planAndUse,
-      keys: connection.keys,
-      invites: connection.invites,
-      signingKeys: connection.signingKeys,
+      connecting: connection.connecting,
+      places: connection.places,
       ownerless: connection.ownerless,
-      ways: connection.ways,
       sources: connection.sources,
       access: connection.access,
       approvals: connection.approvals,
@@ -87,6 +93,7 @@ export class Connection<E extends Extension = never> {
       share: connection.share,
       decide: connection.decide,
       signOut: connection.signOut,
+      workIn: connection.workIn,
       library: Library.forWorkspace(connection.library),
       prepare: connection.#files.prepare,
     }
@@ -99,11 +106,9 @@ export class Connection<E extends Extension = never> {
   readonly papers: Papers
   readonly people: Resource<People>
   readonly planAndUse: Resource<PlanAndUse>
-  readonly keys: Resource<readonly Key[]>
-  readonly invites: Resource<readonly Invite[]>
-  readonly signingKeys: Resource<readonly SigningKey[]>
+  readonly connecting: Resource<Connecting>
+  readonly places: Resource<readonly Place[]>
   readonly ownerless: Resource<readonly Ownerless[]>
-  readonly ways: Resource<Ways>
   readonly sources: Shelf<SourceFile>
   readonly access: Shelf<Access>
   readonly approvals: Shelf<readonly ApprovalShown[]>
@@ -156,6 +161,7 @@ export class Connection<E extends Extension = never> {
         this.#came(me)
       },
       isRenewing: () => this.#renewing === 'now',
+      wants: () => fileOf(this.#office),
     })
     this.toApprove = this.#scope.store<readonly ToApprove[]>([])
     this.sayings = this.#scope.store<readonly Saying[]>([])
@@ -178,11 +184,9 @@ export class Connection<E extends Extension = never> {
     })
     this.people = this.#scope.resource(this.pages.people)
     this.planAndUse = this.#scope.resource(this.pages.planAndUse)
-    this.keys = this.#scope.resource(this.pages.keys)
-    this.invites = this.#scope.resource(this.pages.invites)
-    this.signingKeys = this.#scope.resource(this.pages.signingKeys)
+    this.connecting = this.#scope.resource(this.pages.connecting)
+    this.places = this.#scope.resource(this.pages.places)
     this.ownerless = this.#scope.resource(this.pages.ownerless)
-    this.ways = this.#scope.resource(this.pages.ways)
     this.sources = this.#scope.shelf(this.wire.source)
     this.access = this.#scope.shelf(this.pages.access)
     this.approvals = this.#scope.shelf<readonly ApprovalShown[]>((ids) =>
@@ -339,6 +343,10 @@ export class Connection<E extends Extension = never> {
       report(error, () => undefined)
     })
     for (const shelf of [this.access, this.approvals, this.papers.draft]) void shelf.refresh()
+  }
+  readonly workIn = async (place: string): Promise<void> => {
+    await this.#files.finishAll()
+    await this.session.workIn(place)
   }
   readonly signOut = async (): Promise<void> => {
     await this.#files.finishAll()

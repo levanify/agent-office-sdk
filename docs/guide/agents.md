@@ -2,7 +2,7 @@
 
 **Beta.** Spreadsheets, documents and slide decks work and are tested here, but not every feature has been compared with Microsoft Office. Keep the original of every file that matters. [What version 1 has](../release-1.md) lists the rest.
 
-An agent works in the same files as people. It has the rights of the person who gave it a key, and never more. Each change has its name on it. `undo` takes back what it did to the content of files and to folders. Changes to who has access are taken back with `share`, a choice in a review can be made anew until the merge, and what is in a draft is changed in the draft.
+An agent works in the same files as people. It has the rights of the person who connected it, and never more. It cannot share, and it cannot delete for good. Each change has its name on it. `undo` takes back what it did to the content of files and to folders. A choice in a review can be made anew until the merge, and what is in a draft is changed in the draft.
 
 There are two doors to the same actions:
 
@@ -11,27 +11,31 @@ There are two doors to the same actions:
 
 On your own server, use its address in place of `http://localhost:4100`.
 
-## Get a key
+## Connect an agent
 
-Open Settings in the app. Under Agents and apps, type a name and make the key. Copy it, because it is shown once. It lasts 90 days. You can end it on the same page. A key can be for reading only.
+Settings in the app shows the address under "Agents and apps". An agent that can sign in by itself needs only that. In Claude Code:
 
-Keep it out of code and chats. Here it is in a variable:
-
-```
-export AGENT_KEY=ok_...
+```sh
+claude mcp add --transport http office http://localhost:4100/mcp
 ```
 
-## Connect Claude
+The first time, a page opens where you sign in and say yes. There you also choose the organisation that the agent works in, and whether it may only read. Then ask for something, such as "Make a spreadsheet with our revenue by region, and a total".
 
-In Claude Code:
+"See and disconnect your agents" in Settings opens the page where you end a connection. The agent then loses access within about 10 seconds.
+
+The Claude apps on the web and on phones reach only servers with a public `https` address, so `localhost` does not work there. We have not tried those apps yet.
+
+### With a key
+
+If only you use the server, with an owner key, Settings shows a key for agents. If Office is part of your application, your own server signs a token for each agent. [Put it in your app](put-it-in-your-app.md#let-your-agent-work-in-the-files) has the lines for it. Keep both out of code and chats. Here it is in a variable:
+
+```
+export AGENT_KEY=...
+```
 
 ```sh
 claude mcp add --transport http office http://localhost:4100/mcp --header "Authorization: Bearer $AGENT_KEY"
 ```
-
-Then ask for something, such as "Make a spreadsheet with our revenue by region, and a total".
-
-Apps that can sign in by themselves need only the address. They open a page of the server where you say yes. The Claude apps on the web and on phones reach only servers with a public `https` address, so `localhost` does not work there. We have not tried those apps yet.
 
 ## In a chat app that shows files
 
@@ -43,7 +47,7 @@ In a chat app that supports [MCP Apps](https://github.com/modelcontextprotocol/e
 
 It shows new changes within a few seconds and asks for them only while it can be seen. If somebody else changed the same place while the person was typing, it asks which of the two should stay. Those who may only look get nothing to change.
 
-**Whose name a change carries.** A change made in the chat goes through the chat app with the key or the sign-in of the person who connected it. The history shows it as "An agent for Ana Silva", also when she typed it herself, because the standard gives the server no way to tell the two apart. A change in the full editor has only her name.
+**Whose name a change carries.** A change made in the chat goes through the chat app with the sign-in of the person who connected it. The history shows it as "An agent for Ana Silva", also when she typed it herself, because the standard gives the server no way to tell the two apart. A change in the full editor has only her name.
 
 A chat app without MCP Apps gets the same answer as text, with a link. One that supports a part of it loses only the rest: without `openLinks`, for example, the person gets the address to copy. We have tested this with a host of our own that uses the official library, and not yet in Claude or another chat app.
 
@@ -219,7 +223,7 @@ An agent reads this in the instructions of the MCP server and in the text of `cr
 
 ## Limits
 
-One key can make 600 calls in a minute. One call can have up to 1,000 edits.
+One agent of one person can make 600 calls in a minute. One call can have up to 1,000 edits.
 
 ## Analyze a table
 

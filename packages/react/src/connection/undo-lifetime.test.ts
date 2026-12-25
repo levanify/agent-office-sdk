@@ -4,9 +4,14 @@ import type { Answered, Door } from './door.ts'
 import { Office } from './office.ts'
 
 const answered = (reply: object): Answered => ({
-  status: 200, header: () => undefined, text: () => Promise.resolve(JSON.stringify(reply)), bytes: () => Promise.resolve(new Uint8Array()),
+  status: 200,
+  header: () => undefined,
+  text: () => Promise.resolve(JSON.stringify(reply)),
+  bytes: () => Promise.resolve(new Uint8Array()),
 })
-const unused = (): never => { throw new Error('No editor needed for undo') }
+const unused = (): never => {
+  throw new Error('No editor needed for undo')
+}
 
 function mounted() {
   let person = 'first'
@@ -14,18 +19,33 @@ function mounted() {
   const door: Door = {
     ask: ({ path, body }) => {
       sent.push(path)
-      if (path === '/v1/me') return Promise.resolve(answered({ person: { id: person, name: person, email: person + '@example.test', colour: '#000' }, organisation: { id: 'o_1', name: 'One' }, administrator: false, generation: 'g1' }))
-      if (path === '/sign-out') return Promise.resolve(answered({}))
+      if (path === '/v1/me')
+        return Promise.resolve(
+          answered({
+            person: { id: person, name: person, colour: '#000' },
+            organisation: { id: 'o_1', name: 'One' },
+            administrator: false,
+            generation: 'g1',
+          }),
+        )
+      if (path === '/access/signout') return Promise.resolve(answered({}))
       if (path !== '/v1/undo') throw new Error('Unexpected action')
-      const outcome = String(body).includes('q_review') ? { status: 'needs_review', reviewUrl: '/review/a_1?draft=d_1' } : { status: 'waiting_for_approval', approvalUrl: '/approve/p_' + sent.length }
+      const outcome = String(body).includes('q_review')
+        ? { status: 'needs_review', reviewUrl: '/review/a_1?draft=d_1' }
+        : { status: 'waiting_for_approval', approvalUrl: '/approve/p_' + sent.length }
       return Promise.resolve(answered({ ...outcome, request: 'q_undo', generation: 'g1', seen: 'q_undo.1' }))
     },
     dial: unused,
     whenBack: () => () => undefined,
   }
   const office = new Office({ server: 'http://localhost' })
-  const connection = office.join((host) => new Connection(host, door, () => ({ spreadsheet: unused, deck: unused, document: unused })))
-  const next = async () => { person = 'second'; await connection.session.again() }
+  const connection = office.join(
+    (host) => new Connection(host, door, () => ({ spreadsheet: unused, deck: unused, document: unused })),
+  )
+  const next = async () => {
+    person = 'second'
+    await connection.session.again()
+  }
   const waiting = async (request: string) => {
     const outcome = office.takeBack(request)
     await vi.advanceTimersByTimeAsync(0)
@@ -40,7 +60,10 @@ beforeEach(() => {
   vi.useFakeTimers()
   vi.stubGlobal('document', { visibilityState: 'visible' })
 })
-afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals() })
+afterEach(() => {
+  vi.useRealTimers()
+  vi.unstubAllGlobals()
+})
 
 it('U08 settles an unanswered undo as left on sign-out or person replacement [cap:WORK-K1] [cap:ACTION-UNDO]', async () => {
   for (const leave of ['sign out', 'replace']) {
@@ -52,7 +75,7 @@ it('U08 settles an unanswered undo as left on sign-out or person replacement [ca
     else await next()
     await vi.advanceTimersByTimeAsync(0)
     expect(connection.toApprove.view()).toEqual([])
-    expect(sent).toEqual(['/v1/me', '/v1/undo', leave === 'sign out' ? '/sign-out' : '/v1/me'])
+    expect(sent).toEqual(['/v1/me', '/v1/undo', leave === 'sign out' ? '/access/signout' : '/v1/me'])
     expect(await Promise.race([outcome, Promise.resolve('pending')])).toBe('left')
     question.after()
     await vi.advanceTimersByTimeAsync(0)

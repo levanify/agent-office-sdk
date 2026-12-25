@@ -1,8 +1,21 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { z } from 'zod'
-import type { Office } from '@office/server'
+import { limits, type Office } from '@office/server'
 import { Browser, type Page } from './browser.ts'
-import { holding, makePlace, openOffice, saying, type Place } from './test-office.ts'
+import {
+  leaves,
+  agentOf,
+  joins,
+  comesIn,
+  personIn,
+  company,
+  holding,
+  makePlace,
+  openOffice,
+  somePeople,
+  type Company,
+  type Place,
+} from './test-office.ts'
 import { version } from './release-version.ts'
 
 const field = (page: Page, name: string): string =>
@@ -12,8 +25,7 @@ const field = (page: Page, name: string): string =>
     .parse(page.json)
 describe('the server over HTTP', () => {
   let place: Place, office: Office, web: Browser, origin: string
-  const password = 'a long enough one',
-    email = 'boss@acme.test'
+  let acme: Company
   beforeAll(async () => {
     place = await makePlace()
     const first = openOffice(place),
@@ -21,9 +33,11 @@ describe('the server over HTTP', () => {
       { port } = listening
     await first.close()
     origin = `http://127.0.0.1:${port}`
+    place = { ...place, people: somePeople(origin) }
     office = openOffice(place, { origin })
     await office.listen({ port })
-    web = new Browser(origin)
+    acme = await company(office, 'Acme')
+    web = new Browser(origin, acme.boss.shows)
   }, 60_000)
   afterAll(async () => {
     await office.close()
@@ -37,27 +51,44 @@ describe('the server over HTTP', () => {
         : { changeId: `g1-${Math.random().toString(36)}`, ...input },
     )
 
-  it('P08 lets the first person in with the key from the server, once', async () => {
-    const key = await office.signIn.firstKey()
-    expect((await web.get('/v1/me')).status).toBe(401)
-    expect((await web.post('/sign-in/new', { key, email, name: 'Boss', password: 'short' })).status).toBe(400)
-    const arrived = await web.post('/sign-in/new', { key, email, name: 'Boss', password })
-    expect(arrived.json).toMatchObject({ organisations: [] })
-    expect((await web.post('/sign-in/found', { arrival: field(arrived, 'arrival'), name: 'Acme' })).json).toEqual({
-      status: 'done',
-    })
+  it('P08 lets in whom Agent Access knows, says who they are and where they work, and nobody else', async () => {
+    const nobody = new Browser(origin)
+    expect((await nobody.get('/v1/me')).status).toBe(401)
+    for (const guess of [{ cookie: 'pretend-session=session_9999' }, { authorization: 'Bearer token_9999' }])
+      expect((await nobody.get('/v1/me', guess)).status).toBe(401)
     expect((await web.get('/v1/me')).json).toMatchObject({
-      person: { name: 'Boss', email },
-      organisation: { name: 'Acme' },
+      person: { name: 'boss' },
+      organisation: { id: acme.id, name: 'Acme' },
       administrator: true,
+      mayBeShared: true,
       generation: 'g1',
-      mcp: `${origin}/mcp`,
     })
+  })
+  it('P08 lets somebody choose where they work, only among the places that are theirs, and keeps the choice', async () => {
+    const rival = await company(office, 'Rival'),
+      { cookie = '' } = acme.boss.shows,
+      browser = new Browser(origin, { cookie }),
+      { places } = z
+        .object({ places: z.array(z.object({ id: z.string(), kind: z.string() })) })
+        .parse((await browser.get('/v1/places')).json)
+    expect(places.map(({ id, kind }) => [id, kind])).toEqual([
+      [acme.id, 'organisation'],
+      [`alone:${personIn(acme, 'boss')}`, 'alone'],
+    ])
+    expect((await browser.post('/v1/places', { id: rival.id })).status).toBe(404)
+    const chosen = await browser.post('/v1/places', { id: `alone:${personIn(acme, 'boss')}` })
+    expect(chosen.headers.get('set-cookie')).toMatch(/^office-in=.*HttpOnly.*SameSite=Lax/)
     expect(
-      (await new Browser(origin).post('/sign-in/new', { key, email: 'other@acme.test', name: 'Other', password }))
-        .status,
-    ).toBe(403)
-    expect(await office.signIn.firstKey()).toBeUndefined()
+      (
+        await new Browser(origin, {
+          cookie: `${cookie}; ${chosen.headers.get('set-cookie')?.split(';')[0] ?? ''}`,
+        }).get('/v1/me')
+      ).json,
+    ).toMatchObject({
+      organisation: { name: 'Only me' },
+      mayBeShared: false,
+    })
+    expect((await web.get('/v1/me', { 'x-office-organisation': rival.id })).status).toBe(401)
   })
   it('P08 tells the browser that every answer depends on the asking page, so a copy kept from our own page never blocks an application on another address [cap:WORK-K3]', async () => {
     const said = await Promise.all(
@@ -69,33 +100,23 @@ describe('the server over HTTP', () => {
     )
     expect(said).toEqual(said.map(() => 'Origin'))
   })
-  it('P08 keeps the key out of reach of scripts, and refuses a wrong password and a guessed key', async () => {
-    const other = new Browser(origin),
-      arrived = await other.post('/sign-in', { email, password })
-    const [only] = z.object({ organisations: z.array(z.object({ id: z.string() })) }).parse(arrived.json).organisations,
-      chosen = await other.post('/sign-in/organisation', { arrival: field(arrived, 'arrival'), organisation: only?.id })
-    expect(chosen.headers.get('set-cookie')).toMatch(/HttpOnly.*SameSite=Lax/)
+  it('P08 ends the session at once when somebody signs out on our own page, and not for another page', async () => {
+    const { shows } = comesIn(office, personIn(acme, 'boss'), acme.id),
+      other = new Browser(origin, shows)
+    expect((await other.post('/access/signout', new URLSearchParams(), { origin: 'https://evil.test' })).status).toBe(
+      403,
+    )
     expect((await other.get('/v1/me')).status).toBe(200)
-    expect(
-      (await other.post('/sign-in/organisation', { arrival: field(arrived, 'arrival'), organisation: only?.id }))
-        .status,
-    ).toBe(403)
-    await other.post('/sign-out', {})
+    expect((await other.post('/access/signout', new URLSearchParams(), { origin })).status).toBe(303)
     expect((await other.get('/v1/me')).status).toBe(401)
-    const wrong = await other.post('/sign-in', { email, password: 'wrong wrong wrong' }),
-      nobody = await other.post('/sign-in', { email: 'nobody@acme.test', password: 'wrong wrong wrong' })
-    expect([wrong.status, wrong.json]).toEqual([403, nobody.json])
-    expect(
-      (await other.get('/v1/me', { authorization: 'Bearer ow_00000000000000000000000000000000000000' })).status,
-    ).toBe(401)
   })
-  it('P08 stops somebody who tries many passwords', async () => {
+  it('P08 stops somebody who asks for a sign-in many times', async () => {
     const tries = await Promise.all(
-      Array.from({ length: 14 }, () =>
-        web.post('/sign-in', { email: 'victim@acme.test', password: 'guess guess guess' }),
+      Array.from({ length: limits.inAMinute.signInsFromOneAddress + 4 }, () =>
+        new Browser(origin).post('/access/signout', new URLSearchParams()),
       ),
     )
-    expect(tries.filter((t) => t.status === 429)).toHaveLength(4)
+    expect(tries.filter((t) => t.status === 429).length).toBeGreaterThanOrEqual(4)
   })
   it('P08 does nothing for a page of another website, although the browser sends our cookie', async () => {
     const steal = await web.post(
@@ -166,47 +187,34 @@ describe('the server over HTTP', () => {
       approval = field(asking, 'approvalUrl').split('/').at(-1) ?? ''
     expect((await web.get(`/v1/approvals/${approval}`)).json).toMatchObject({
       state: 'waiting',
-      askedBy: 'Boss',
+      askedBy: 'boss',
       items: holding({ name: 'From a file' }),
     })
     await act(web, 'decide', { id: approval, decisions: [{ item: approval, choice: 'approve' }] })
     expect((await stranger.get(field(second, 'url'))).status).toBe(404)
   })
-  it('P09 invites, lists, makes administrators and removes, and an invitation works once for one address', async () => {
-    const made = await web.post('/v1/invites', { email: 'Ann@acme.test', administrator: false }),
-      words = new URLSearchParams(new URL(field(made, 'url')).hash.slice(1)),
-      key = words.get('invite') ?? '',
-      ann = new Browser(origin)
-    expect((await ann.post('/sign-in/new', { key, email: 'thief@acme.test', name: 'Thief', password })).status).toBe(
-      403,
-    )
-    const arrived = await ann.post('/sign-in/new', { key, email: 'ann@acme.test', name: 'Ann', password }),
-      { organisations, arrival } = z
-        .object({ arrival: z.string(), organisations: z.array(z.object({ id: z.string(), name: z.string() })) })
-        .parse(arrived.json)
-    expect(organisations).toMatchObject([{ name: 'Acme' }])
-    await ann.post('/sign-in/organisation', { arrival, organisation: organisations[0]?.id })
-    expect((await ann.get('/v1/invites')).status).toBe(403)
-    expect(
-      (await new Browser(origin).post('/sign-in/new', { key, email: 'ann@acme.test', name: 'Ann', password })).status,
-    ).toBe(403)
-    const people = z
-        .object({ people: z.array(z.object({ id: z.string(), name: z.string(), administrator: z.boolean() })) })
-        .parse((await ann.get('/v1/people')).json).people,
-      idOf = (name: string): string => people.find((p) => p.name === name)?.id ?? ''
-    expect((await ann.send('DELETE', `/v1/people/${idOf('Boss')}`)).status).toBe(403)
-    expect((await web.post(`/v1/people/${idOf('Boss')}`, { administrator: false })).json).toMatchObject({
-      error: { message: saying('last administrator') },
-    })
-    const keyed = field(await ann.post('/v1/keys', { name: 'My script', onlyReads: true }), 'key'),
-      script = new Browser(origin),
-      bearer = { authorization: `Bearer ${keyed}` }
-    expect((await script.post('/v1/search', {}, { ...bearer, origin: 'https://anywhere.test' })).status).toBe(200)
-    expect((await script.post('/v1/create', { type: 'document', title: 'x', changeId: 'g1-x' }, bearer)).status).toBe(
-      403,
-    )
-    expect((await script.get('/v1/invites', bearer)).status).toBe(403)
-    expect((await web.send('DELETE', `/v1/people/${idOf('Ann')}`)).status).toBe(200)
-    expect([(await ann.get('/v1/me')).status, (await script.post('/v1/search', {}, bearer)).status]).toEqual([401, 401])
+  it('P09 lists the people of the organisation, connects an agent of one of them, and lets both in only as long as they belong', async () => {
+    const ann = await joins(office, acme, 'ann'),
+      reader = await agentOf(ann, true),
+      people = async () =>
+        z
+          .object({ people: z.array(z.object({ name: z.string(), administrator: z.boolean() })) })
+          .parse((await web.get('/v1/people')).json)
+          .people.map(({ name, administrator }) => [name, administrator]),
+      script = new Browser(origin, reader.shows)
+    await ann.do('search', {})
+    expect(await people()).toEqual([
+      ['ann', false],
+      ['boss', true],
+    ])
+    expect((await script.post('/v1/search', {}, { origin: 'https://anywhere.test' })).status).toBe(200)
+    expect((await script.post('/v1/create', { type: 'document', title: 'x', changeId: 'g1-x' })).status).toBe(403)
+    expect((await script.get('/v1/organisation')).status).toBe(403)
+    await leaves(office, acme, 'ann')
+    expect(await people()).toEqual([['boss', true]])
+    expect([
+      (await new Browser(origin, ann.shows).get('/v1/me')).status,
+      (await script.post('/v1/search', {})).status,
+    ]).toEqual([401, 401])
   })
 })

@@ -1,8 +1,8 @@
 import { mkdir, readFile, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { Announced, atRelease, mustKeep, promisesAt, startServer, type PromisePlace } from '@office/server'
-import { makePlace, type Place } from '../server/test-office.ts'
+import { Announced, atRelease, mustKeep, promisesAt, type PromisePlace } from '@office/server'
+import { startAt, makePlace, type Place } from '../server/test-office.ts'
 import { contractNow, namesNow } from './contract-now.ts'
 
 const added = 'edit spreadsheet setCells',
@@ -12,11 +12,9 @@ describe('going back to the version before', () => {
   let place: Place, where: PromisePlace, names: readonly string[], before: Announced, beta: Announced
   const isAdded = (name: string): boolean => name === added || name.startsWith(added + ' ')
   const runsOnce = async (announced: Announced): Promise<void> => {
-    const { office } = await startServer({
+    const { office } = await startAt(place, {
       address: 'http://127.0.0.1:1',
       port: 0,
-      database: { owner: place.database.owner, password: place.database.password },
-      files: place.folder,
       record: place.folder + '-record',
       announced,
       tell: () => undefined,

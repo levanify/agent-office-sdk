@@ -20,6 +20,7 @@ it('C02 M04 retains original Office contracts separately from later revisions', 
     'ACTION-RESTORE',
     'ACTION-SEARCH',
     'ACTION-SESSION',
+    'ACTION-SHARE',
     'ACTION-UNDO',
   ])
   const priorSession = old.find((row) => row.id === 'ACTION-SESSION')

@@ -20,16 +20,16 @@ The service is one container. It needs three things around it, and all three are
 | --- | --- | --- | --- |
 | Postgres | Postgres 16, in Docker | Supabase, in Singapore | Any Postgres with the `pgvector` extension |
 | File storage | A folder. The S3 interface is not built yet | [Supabase Storage](https://supabase.com/docs/guides/storage/s3/compatibility), in Singapore | Their own, such as Amazon S3 |
-| Someone who signs people in | The server itself, with email address and password | Supabase: Google, Microsoft, email, company sign-on | Their own sign-in |
+| Someone who signs people in | An owner key, for one person | [Agent Access](https://github.com/levanify/agent-access-sdk) | Agent Access, or [their own application](guide/run-it.md#who-your-people-are) |
 | Something to run the container | Docker | Cloudflare Containers | Docker, Kubernetes or any container service |
 | An AI model | None. Agents connect from outside, and search works by words. The key in `.env` is not used yet | Our key, with a limit for each organisation | Their own key and provider |
 
-**The code never mentions Cloudflare or Supabase by name** outside two small files: one for sign-in, one for deployment. A lint rule keeps it that way. It is what makes the third column possible, and it means that we can leave either company.
+**The code never mentions Cloudflare or Supabase by name** outside the files for deployment. A lint rule keeps it that way. It is what makes the third column possible, and it means that we can leave either company.
 
 ## Stage 1: everything on this Mac
 
-- `bun run start` starts the database, storage, sign-in, server and app, and keeps your files. [guide/run-it.md](guide/run-it.md) has the steps. `bun run drive` does the same with invented files, and removes everything at the end.
-- No account is needed. The server has its own sign-in, and Postgres runs in Docker. Supabase's local version turned out not to be needed.
+- `bun run start` starts the database, storage, server and app, and keeps your files. [guide/run-it.md](guide/run-it.md) has the steps. `bun run drive` does the same with invented files, and removes everything at the end.
+- No account is needed. You sign in with a key that the server makes, and Postgres runs in Docker. Supabase's local version turned out not to be needed.
 - Units 0.1 to 5.1 need nothing else. Only connecting Claude or ChatGPT needs a public address.
 
 ## Stage 2: our hosted service
@@ -41,8 +41,8 @@ You open the accounts, and I set everything up from files in the repository. Not
 | Open a Cloudflare account on the paid Workers plan, from $5 a month, and sign in to its command line tool on this Mac | It runs the container and serves the app |
 | Choose a domain name | It cannot easily change later. ChatGPT [asks for a new plugin](https://developers.openai.com/plugins/deploy/app-review) if it does |
 | Open a Supabase account, with a project in the specific region Singapore, not the general one called Asia-Pacific | The region of a project [cannot be changed](https://supabase.com/docs/guides/platform/regions) |
-| Register our app with Google and Microsoft | For their sign-in buttons |
-| Choose an email service, such as Resend or Amazon SES, and prove that the domain is yours | Supabase's own mail [goes only to members of your team](https://supabase.com/docs/guides/auth/auth-smtp). Without this, nobody outside could sign up |
+| Set up Agent Access and register Office there | It has the people, their organisations and their agents, and the sign-in buttons |
+| Choose an email service, such as Resend or Amazon SES, and prove that the domain is yours | Agent Access sends the invitations, and Office the letters about a trial |
 | Type the secret keys in yourself, where I show you | So that no key passes through a chat |
 
 There are two copies: one for testing, with invented files only, and the live one. **Each first release to the live copy waits for your yes.** Later ones go out once every check passes, to a few customers first.
@@ -52,7 +52,8 @@ There are two copies: one for testing, with invented files only, and the live on
 | What | Where it is kept | Where it is worked on |
 | --- | --- | --- |
 | Files, history, search entries | Singapore, with Supabase | In the memory of our container, somewhere in Asia-Pacific, while a file is open. Never written to disk there |
-| People, sharing, approvals | Singapore, with Supabase | The same |
+| Sharing, approvals, and the names of people in the history | Singapore, with Supabase | The same |
+| Accounts, organisations, connected agents | With Agent Access, wherever it runs | |
 | Backups, and the second copy of stored files | Singapore. The second copy is with another provider that has a region there | |
 | Our own logs | Singapore. They hold IDs, times and error codes, and never content | |
 | Cloudflare's logs | Where Cloudflare keeps them. They hold addresses and times, and no content. Our web addresses hold IDs only | |
@@ -77,20 +78,20 @@ Two names do not yet mean two versions. So each server tells the version it was 
 - Every night new files are copied to a second place, with a list that says which database backup they belong to.
 - Unit 5.2 restores both into an empty project and compares histories, attachments and sources.
 
-**A restored service stays closed until it knows what has happened since.** A backup from last night still says that Ben works there. He left this morning. If we simply opened the doors, his access would be back. So the few things that must never come undone are also written to a second place, outside the database, where nothing can be changed or removed. They are rare, so the extra step costs little:
+**A restored service stays closed until it knows what has happened since.** A backup from last night still says that Ben may open the salaries. He lost that this morning. If we simply opened the doors, his access would be back. So the few things that must never come undone are also written to a second place, outside the database, where nothing can be changed or removed. They are rare, so the extra step costs little:
 
 | Written there | After a restore |
 | --- | --- |
-| Someone left, or lost access to something | Applied again, before anyone can sign in |
+| Someone lost access to something | Applied again, before anyone can sign in |
 | A file was deleted for good | Deleted again |
 | An organisation has moved to its own server | It stays closed here |
 | Something went out that cannot be called back, such as an email | It is not sent twice |
 
 **It is written there first, and then in the database.** If the second step fails, the list holds something that never happened, and the check after a restore shows it to us. The other way round, something could have happened that the list does not know. Until both are written, the person is not told that it is done.
 
-Signing out, disconnecting an agent and using an approval are not on this list either. They need no entry, because a restore ends every session, every connection and every approval, as the next rule says. Ordinary edits are not on it. An earlier version also kept every `changeId` there. That would have put a second store in the way of every letter that someone types, and a reviewer showed that it was not needed, because of the next rule.
+Signing out, disconnecting an agent and using an approval are not on this list either. They need no entry, because Agent Access keeps the sessions and connections, and a restore ends every approval, as the next rule says. Ordinary edits are not on it. An earlier version also kept every `changeId` there. That would have put a second store in the way of every letter that someone types, and a reviewer showed that it was not needed, because of the next rule.
 
-**A restored service counts as a new generation.** The generation is a number that is part of every session, download link, page of a long reply, approval and revision that we hand out. After a restore it goes up, so everything that was handed out before is void, and people sign in and connect their agents again. An edit that comes with an old number is refused with "we went back to 02:00, please look again". So a repeated request is never quietly done a second time on top of older data.
+**A restored service counts as a new generation.** The generation is a number that is part of every download link, page of a long reply, approval and revision that we hand out. After a restore it goes up, so everything that was handed out before is void. An edit that comes with an old number is refused with "we went back to 02:00, please look again". So a repeated request is never quietly done a second time on top of older data.
 
 **Before the doors open, a script proves that the list is complete.** Each entry has a number without gaps and the fingerprint of the one before, so a missing one in the middle shows. A missing one at the **end** does not: entries 1 to 100 look complete, also if there was a 101. So the number of the last entry is kept in a third place as well, with another account. The order is: the entry, then that number, then the database. The number only ever goes up, so two servers that write at the same moment cannot put it back. After a restore the two are compared:
 
@@ -127,18 +128,18 @@ A restore opens first for us alone. A script goes through the list, reports ever
 | Question | Proposal. Yours to decide |
 | --- | --- |
 | How long is a trial? | 14 days, without a payment card |
-| What limits it? | 20 files, 3 people and a daily amount of agent work. Every feature is included, so people judge the whole product |
+| What limits it? | 20 files and a daily amount of agent work. Every feature is included, so people judge the whole product |
 | What happens when it ends? | Files can still be opened and downloaded for 90 days, and not changed. Then they are deleted. We write twice before that, with a link to everything in one download |
 | What if a paid plan ends? | The same on our service. On a customer's own server, [nothing is ever deleted](#stage-3-run-by-the-customer) |
 | What about an edit at that moment? | An edit that the server had received and written down before the end is saved, as on a [customer's own server](#stage-3-run-by-the-customer). Everything else stays on the screen and in that browser, with a button to copy it. If the plan starts again, it can be sent |
 | How do people pay? | On pages that a payment company hosts, such as Stripe. No card number reaches us |
 | What does it cost? | Your decision, after the first people have tried it |
 
-**Trials are a setting of our app, and off without it.** `OFFICE_TRIAL_FILE` names a file with the limits and the service that sends letters. A copy that needs a licence refuses to start with it, so a customer who runs the server themselves never has a sign-up page by accident.
+**Trials are a setting of our app, and off without it.** `OFFICE_TRIAL_FILE` names a file with the limits and the service that sends letters. A copy that needs a licence refuses to start with it, so a customer who runs the server themselves never has a trial by accident. With it, each organisation that comes for the first time begins one.
 
 ```json
 {
-  "days": 14, "files": 20, "people": 3, "agentWork": 200, "requests": 600,
+  "days": 14, "files": 20, "agentWork": 200, "requests": 600,
   "agentWorkOfAllTrials": 20000,
   "letters": { "address": "https://mail.example.com/emails", "from": "Agent Office <office@example.com>", "secret": "…" }
 }
@@ -146,7 +147,7 @@ A restore opens first for us alone. A script goes through the list, reports ever
 
 - `agentWork` is for one organisation and one day, `agentWorkOfAllTrials` for all trials together and one day, and `requests` for one minute. `null` means without a limit, except for `agentWorkOfAllTrials`.
 - The server sends `{ "from", "to", "subject", "text" }` to the address, with the secret as a bearer token. `"letters": "print"` writes each letter to the terminal instead, to try it on this Mac: `OFFICE_TRIAL_FILE=trial.json bun run start`.
-- **An account is made only after the person opens the link in the letter.** The link works once, for one day. So nobody can take the address of somebody else. The page says the same whether an address has an account or not, and only the letter tells. One address gets at most one letter in ten minutes.
+- The letters go to the administrators, at the addresses that Agent Access knows.
 - Not tried yet: a real service for letters. Not built yet: payment. Without a payment company, a trial that has ended can be read and downloaded, and nothing is deleted.
 
 **Limits live in one place.** A plan is a short list of numbers. The refusal names the limit, and no feature knows which plan an organisation has. The count goes up in the same database transaction as the work itself. So when two people each make the 20th file at the same moment, one of them is refused.
@@ -163,11 +164,11 @@ A restore opens first for us alone. A script goes through the list, reports ever
 
 ### What is built
 
-- **Plans and limits.** The numbers of a plan stand in the table `plan`: files, people, agent work a day, requests. No number means no limit, and a server without plans has none. The daily amount of agent work starts anew at 00:00 UTC.
+- **Plans and limits.** The numbers of a plan stand in the table `plan`: files, agent work a day, requests. No number means no limit, and a server without plans has none. The daily amount of agent work starts anew at 00:00 UTC.
 - **The end of a trial.** Read-only for 90 days, two letters in that time, then locked for 30 days, then deleted. The first day of the 30 is after the 90. If the payment company does not answer, nothing happens and the server asks again. The server sends no email itself: whoever starts it hands in a way to send the letters. Without one, nobody is locked out, because nobody could have been told.
 - **The payment company is an interface with two questions:** what is this customer's plan now, and close what is open. No company is connected yet. The tests use a pretend one.
-- **Deleting.** An administrator does it on the page `/organisation/delete` by typing the name. For 30 days every administrator can bring it back on the page for signing in, or where the app asks people to sign in.
-- **In the app.** Administrators see the plan and what is used of it in Settings, at "This organisation", with the way to both pages. Everybody sees one line at the top when a plan has ended or a move was asked for, with the date and the names of administrators. While nothing can be changed, the app does not offer it. Who comes back to a closed organisation reads who closed it, when, and until when it can be brought back.
+- **Deleting.** An administrator does it on the page `/organisation/delete` by typing the name. For 30 days every administrator can bring it back on the page `/organisation/back`, where the app sends them.
+- **In the app.** Administrators see the plan and what is used of it in Settings, at the name of the organisation, with the way to both pages. Everybody sees one line at the top when a plan has ended or a move was asked for, with the date and the names of administrators. While nothing can be changed, the app does not offer it. Who comes back to a closed organisation reads who closed it, when, and until when it can be brought back.
 
 **What is left after deleting.** No row and no stored file holds the organisation any more. Two things stay. The list outside the database keeps its ID, the date and the word "deleted", and no name. And backups that were made before still hold everything until they are deleted themselves, at the latest after their normal time. If one of them is put back, the server reads the list when it starts, and deletes the organisation again before anybody gets in. So the list has to survive a restore: put the newest one back, and not the one from the backup.
 
@@ -181,14 +182,14 @@ A restore opens first for us alone. A script goes through the list, reports ever
 
 - **From trial to paid:** nothing moves. The plan changes.
 - **The old place closes before the new one opens.** First the hosted organisation becomes read-only, and the copy is checked. Then "closed" is written to the list outside the database, and only after that does the new server let people in. If anything stops in between, both stay closed for a moment, and never are both open. Otherwise Ben, who is removed on the new server, could still read the old one.
-- **From hosted to self-hosted:** an administrator downloads one archive with every file, its history, folders, people and sharing, all as they were at one moment. Their own server reads it. People are matched to the customer's own sign-in, and nobody gets access until an administrator has approved the list.
+- **From hosted to self-hosted:** an administrator downloads one archive with every file, its history, folders and sharing, all as they were at one moment. Their own server reads it. It uses the same Agent Access, so everybody is the same person there.
 - **Restricted files are locked in the archive,** each for itself. The key travels separately, from our server to theirs. So the archive alone opens nothing, and neither the archive nor the app shows such a file to an administrator. On the new server it opens only for the people who had access.
 - **What we cannot promise.** Whoever runs the new server holds its keys, and someone who controls a server can reach what is on it. That is true of any software that a company runs itself. So the page that starts a move says it, every owner of a restricted file is told before, and can leave the file behind. An earlier version of this plan claimed that the administrator "cannot open" them. Both reviewers showed that this cannot be kept.
 - **A restricted file gets a new owner only if none of its owners comes along.** An administrator names one. That is recorded, and the people who have access see it. It is the same rule as on our own service.
 - **While the final copy is made, nobody can edit.** A first copy runs while people work. Then the service here becomes read-only, the rest is copied and compared, and only then does the new server open. From that moment nobody edits on the old one, so there are never two that both accept edits. If the comparison fails, the old one opens again.
-- **When the new server has opened, the old one closes for everyone.** Sessions, API keys, connected agents and download links end there. Otherwise somebody who is removed on the new server could still read everything on the old one, which knows nothing of it. A locked copy stays for 30 days in case the move has to be undone. Only we and an administrator together can open it, and then it is deleted.
+- **When the new server has opened, the old one closes for everyone.** Nobody can come in or download there any more. Otherwise somebody who is removed on the new server could still read everything on the old one, which knows nothing of it. A locked copy stays for 30 days in case the move has to be undone. Only we and an administrator together can open it, and then it is deleted.
 - **Files that were left behind on purpose** go to a place of their own, with the owner and the people they had. The owner is told, and it counts as their organisation from then on.
-- **Keys are not taken along.** API keys, sessions and connected agents belong to one installation, and are made anew on the other.
+- **Agents are not taken along.** Each one is connected to one address, and is connected again to the other.
 - **Back again** works the same way.
 
 ### How a move goes
@@ -198,13 +199,13 @@ A restore opens first for us alone. A script goes through the list, reports ever
 | 1 | New server | `move code` shows the code of this server. It is a public key |
 | 2 | Old server | An administrator puts the code in on the page `/organisation/move`, which Settings links to. From then on everybody sees a note that says when the move is, and that whoever runs the new server can reach everything. If there are restricted files, 7 days have to pass |
 | 3 | Old server | `move out` closes the organisation for everybody, waits for what is being saved, and writes two files: the archive and its keys. The keys open only with the private key of the new server |
-| 4 | New server | `move in` writes a list of the people. An administrator fills in with which address each one signs in here, or nobody. The second `move in` reads everything in one go, compares it with the archive, and shows a receipt. The organisation is still closed |
+| 4 | New server | It uses the same Agent Access or the same application as the old one. `move in` reads everything in one go, compares it with the archive, and shows a receipt. The organisation is still closed |
 | 5 | Old server | `move finish` with the receipt writes "moved" to the list outside, closes the organisation for good, and only then shows the opening code |
-| 6 | New server | `move open` with that code lets people in. Each one gets a link of their own, which works only for their address |
+| 6 | New server | `move open` with that code lets people in. They sign in as before |
 
 Until step 5, `move stay` opens the old side again, and `move forget` removes what the new one has read. Each step can be called again if a server stops in the middle. [Run it yourself](guide/run-it.md#move-an-organisation-here-or-away) has every command, one after the other.
 
-**What comes along:** files with their whole history, folders, the bin, workspaces, people, teams, sharing, drafts and reviews, source files. **What does not:** keys, sessions, connected agents, open invitations, approvals that wait, links for uploads and downloads, the plan, and jobs.
+**What comes along:** files with their whole history, folders, the bin, workspaces, sharing, the names in the history, drafts and reviews, source files. **What does not:** connected agents, approvals that wait, links for uploads and downloads, the plan, and jobs.
 
 ### What is simpler than planned
 
@@ -212,7 +213,6 @@ Until step 5, `move stay` opens the old side again, and `move forget` removes wh
 - **A restricted file that should not go has to be in the bin before the copy.** It then stays behind and is deleted with the old copy. A place of its own for files left behind is not built.
 - **A restricted file in the bin does not come along,** because nobody could decide about it there.
 - **Both servers need the same version.**
-- **Someone who already belongs to another organisation on the new server** cannot use their link. Give them another address in the list.
 - **The locked copy on the old server cannot be opened again.** It is deleted after 30 days. Moving back to that server works only after that.
 - **Letters to the owners of restricted files.** They see the note in the app, like everybody.
 

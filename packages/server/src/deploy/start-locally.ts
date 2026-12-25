@@ -5,7 +5,7 @@ import { startServer, type StartOptions, type Started } from './start-server.ts'
 
 export interface LocalOptions extends Pick<
   StartOptions,
-  'signInWith' | 'alsoFrom' | 'report' | 'appFolder' | 'plans' | 'pdfPages' | 'workerMemory'
+  'people' | 'alsoFrom' | 'report' | 'appFolder' | 'plans' | 'pdfPages' | 'workerMemory'
 > {
   readonly port?: number
 }
@@ -18,7 +18,7 @@ const otherState = ({
 To keep what is in it, start the state of the code that made it. Git shows when ${migration} changed:
   git log --oneline -- packages/server/migrations/${migration}
 
-If nothing in it matters, begin again with an empty one. This deletes every local account and file:
+If nothing in it matters, begin again with an empty one. This deletes every local file:
   docker compose down --volumes
   rm -r ${localFolder()}files
   bun run start`

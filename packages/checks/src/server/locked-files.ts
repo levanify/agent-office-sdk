@@ -61,11 +61,11 @@ export async function lockedOffice() {
     tables,
     stored,
     told: () => noted.map((error) => inspect(error, { depth: 8, maxStringLength: 100_000 })).join('\n'),
-    web: (who: Pick<Caller, 'key'>) => {
+    web: (who: Pick<Caller, 'shows'>) => {
       const browser = new Browser(origin)
       return {
-        get: (path: string) => browser.get(path, { cookie: `office=${who.key}` }),
-        post: (path: string, body: unknown) => browser.post(path, body, { cookie: `office=${who.key}` }),
+        get: (path: string) => browser.get(path, who.shows),
+        post: (path: string, body: unknown) => browser.post(path, body, who.shows),
       }
     },
     close: async () => {
@@ -75,8 +75,8 @@ export async function lockedOffice() {
   }
 }
 export type LockedOffice = Awaited<ReturnType<typeof lockedOffice>>
-export async function opens(origin: string, who: Pick<Caller, 'key'>, upload: string, body: unknown) {
-  return new Browser(origin).post(`/v1/uploads/${upload}/password`, body, { authorization: `Bearer ${who.key}` })
+export async function opens(origin: string, who: Pick<Caller, 'shows'>, upload: string, body: unknown) {
+  return new Browser(origin).post(`/v1/uploads/${upload}/password`, body, who.shows)
 }
 export async function takesLocked(address: string, body: unknown) {
   const { origin, pathname, search } = new URL(address)

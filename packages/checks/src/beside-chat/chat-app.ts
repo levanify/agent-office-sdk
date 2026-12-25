@@ -117,7 +117,7 @@ export class ChatApp {
       sandbox: Serving = await serving(() => sandboxPage(host.address), strictest)
     await client.connect(
       new StreamableHTTPClientTransport(new URL(`${site.address}/mcp`), {
-        requestInit: { headers: { authorization: `Bearer ${who.key}` } },
+        requestInit: { headers: who.shows },
       }),
     )
     const open = (await client.listTools()).tools.find(({ name }) => name === 'open'),

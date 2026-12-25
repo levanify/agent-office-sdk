@@ -10,7 +10,7 @@ import { KindIcon } from '../controls/kind-icon.tsx'
 import { Nothing, Trouble, Waiting } from '../controls/loads.tsx'
 import { PreviewNotice } from '../controls/preview-notice.tsx'
 import { loadPageAgain } from '../hooks/load-page-again.ts'
-import { useConnection, useOffice } from '../hooks/use-office.ts'
+import { useConnection, useMe, useOffice } from '../hooks/use-office.ts'
 import { usePart, useStore } from '../hooks/use-store.ts'
 import { useTitle } from '../hooks/use-title.ts'
 import { CommentsPanel } from '../review/comments-panel.tsx'
@@ -206,6 +206,7 @@ function FileHead({ id, host, place, beside, onToggle }: Head): ReactNode {
     { role, hasRole, uploaded, people, kind, comments, sources, addressOf } = useStore(host),
     { title } = useTitle(id),
     [asking, setAsking] = useState<'name' | 'share' | undefined>(undefined),
+    mayBeShared = useMe()?.mayBeShared === true,
     entry = { id, kind, title }
   const open = comments.filter((comment) => comment.open).length,
     leave = (): void => {
@@ -260,7 +261,7 @@ function FileHead({ id, host, place, beside, onToggle }: Head): ReactNode {
       ) : (
         <Downloads id={id} kind={kind} full={atLeast(hasRole, 'editor')} uploaded={uploaded} place={place} />
       )}
-      {hasRole === 'owner' ? (
+      {hasRole === 'owner' && mayBeShared ? (
         <Press
           says="Share"
           icon="share"

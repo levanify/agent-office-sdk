@@ -5,7 +5,7 @@ import { expect, it } from 'vitest'
 import { z } from 'zod'
 import { sent } from './changed-in-office.ts'
 import { noise } from './noise-picture.ts'
-import { company, emailOf, good, idIn, joins, makePlace, numberIn, openOffice, type Caller } from './test-office.ts'
+import { company, whomOf, good, idIn, joins, makePlace, numberIn, openOffice, type Caller } from './test-office.ts'
 
 type Workshop = NonNullable<ServerOptions['workshop']>
 type Group = () => Promise<unknown>
@@ -76,7 +76,7 @@ it('W01 T12 stops a running merge before its next group when it is cancelled or 
     groups.push(
       () => Promise.resolve(),
       async () => {
-        const change = { kind: 'give', to: emailOf(acme, 'mia'), role: 'viewer' }
+        const change = { kind: 'give', to: whomOf(acme, 'mia'), role: 'viewer' }
         good(
           await acme.boss.approve(
             await acme.boss.send('share', { id: acme.shared, change, changeId: acme.boss.changeId() }),
