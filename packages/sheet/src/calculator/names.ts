@@ -30,6 +30,13 @@ const deepestNames = 200,
   nowhere: Readonly<Reach> = { ranges: [], text: '', wanders: false, asks: [] }
 const spanOf = ({ sheet, fromRow, fromColumn, toRow, toColumn }: Range): string =>
   `${sheet}:${fromRow}:${fromColumn}:${toRow}:${toColumn}`
+class Followed {
+  readonly #names = new Set<NamedFormula>()
+  isNew(named: NamedFormula): boolean {
+    const before = this.#names.size
+    return this.#names.add(named).size > before
+  }
+}
 export class Names {
   readonly #book: Naming
   readonly #cells: Cells
@@ -114,11 +121,11 @@ export class Names {
         )
   }
   readonly reach = ({ mentions, pointsElsewhere, asks }: Pattern, at: Spot): Reach =>
-    this.#reachBelow({ mentions, pointsElsewhere, asks }, at, new Set(), 0)
+    this.#reachBelow({ mentions, pointsElsewhere, asks }, at, new Followed(), 0)
   #reachBelow(
     { mentions, pointsElsewhere, asks }: Pick<Pattern, 'mentions' | 'pointsElsewhere' | 'asks'>,
     at: Spot,
-    seen: Set<NamedFormula>,
+    seen: Followed,
     deep: number,
   ): Reach {
     const found = mentions.map((m) => this.#reachOf(m, at, seen, deep))
@@ -129,7 +136,7 @@ export class Names {
       asks: [...new Set([...asks, ...found.flatMap((r) => r.asks)])],
     }
   }
-  #reachOf(mention: Mention, at: Spot, seen: Set<NamedFormula>, deep: number): Reach {
+  #reachOf(mention: Mention, at: Spot, seen: Followed, deep: number): Reach {
     switch (mention.kind) {
       case 'table':
         return reachOver(`table ${mention.table}`, [this.tableRange(mention.table, mention.words, at)])
@@ -145,8 +152,7 @@ export class Names {
           return mention.sheet === undefined && this.table(mention.name, at) !== undefined
             ? this.#reachOf({ kind: 'table', table: mention.name, words: wholeTable }, at, seen, deep)
             : reachOver(`no ${mention.name}`, [])
-        if (seen.has(named)) return { ...nowhere, text: `again ${mention.name.toLowerCase()}` }
-        seen.add(named)
+        if (!seen.isNew(named)) return { ...nowhere, text: `again ${mention.name.toLowerCase()}` }
         const own = reachOver(named.text, this.references(named, at)),
           inner = named.pattern === undefined ? nowhere : this.#reachBelow(named.pattern, at, seen, deep + 1)
         return {
