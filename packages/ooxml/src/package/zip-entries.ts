@@ -1,4 +1,5 @@
 import { textOfBytes } from '../xml/encoding.ts'
+import { endOfList } from './fast-zip.ts'
 import { leadsOut, partName } from './office-package.ts'
 
 interface Entry {
@@ -12,14 +13,9 @@ const marks = { local: 0x04034b50, central: 0x02014b50, end: 0x06054b50 } as con
 const viewOf = (bytes: Uint8Array): DataView => new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
 const largest = 0xffffffff
 
-function endOf(view: DataView): number | undefined {
-  for (let at = view.byteLength - sizes.end; at >= 0 && at >= view.byteLength - sizes.end - 0xffff; at--)
-    if (view.getUint32(at, true) === marks.end) return at
-  return undefined
-}
 function entriesOf(bytes: Uint8Array): readonly Entry[] | undefined {
   const view = viewOf(bytes),
-    end = endOf(view)
+    end = endOfList(view)
   if (end === undefined) return undefined
   const count = view.getUint16(end + 10, true),
     entries: Entry[] = []
