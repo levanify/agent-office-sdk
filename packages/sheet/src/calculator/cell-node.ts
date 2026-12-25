@@ -196,6 +196,9 @@ export class CellNode implements Spot {
   dropUser(user: CellNode): void {
     this.#users = this.#users?.filter((u) => u !== user)
   }
+  dropUsers(gone: ReadonlySet<CellNode>): void {
+    if (gone.size > 0) this.#users = this.#users?.filter((u) => !gone.has(u))
+  }
   watch(range: WatchedRange): void {
     this.#watching ??= new Set()
     if (this.#watching.has(range)) return

@@ -332,7 +332,7 @@ export class Calculator {
     quietLoops = false,
   ): readonly MovedResult[] {
     const { ripple } = this.#workings,
-      real = new Set<CellNode>(),
+      reached: CellNode[] = [],
       silent = new Set<CellNode>(),
       differing = new Set(this.#differing)
     const { loops } = this.#evaluation,
@@ -341,13 +341,14 @@ export class Calculator {
     this.#differing.clear()
     this.#unsure = []
     ripple.from(seeds, (node) => {
-      real.add(node)
+      reached.push(node)
     })
+    const real = new Set(quiet.size > 0 || this.#uncertainBefore.size > 0 ? reached : [])
     ripple.from(quiet, (node) => {
       if (!real.has(node)) silent.add(node)
     })
-    const nodes = [...real, ...silent].filter((n) => n.calculates)
-    this.#workings.reads.begin(new Set([...real].filter((n) => !n.calculates)))
+    const nodes = [...reached, ...silent].filter((n) => n.calculates)
+    this.#workings.reads.begin(new Set(reached.filter((n) => !n.calculates)))
     this.#rounds.keepTables(nodes, silent)
     this.#evaluation.starts = starts
     this.#rounds.evaluate('editing', nodes, quietLoops)
@@ -357,10 +358,13 @@ export class Calculator {
         [...seeds, ...[...silent].filter((n) => n.kind === 'shown' && n.owner !== undefined && real.has(n.owner))],
         (node) => {
           if (silent.delete(node) && node.kind === 'data table') this.#rounds.reopen(node.owner ?? node)
-          real.add(node)
+          if (!real.has(node)) {
+            real.add(node)
+            reached.push(node)
+          }
         },
       )
-    this.#rounds.workTables('editing', [...real], false)
+    this.#rounds.workTables('editing', reached, false)
     for (const [node, was] of this.#evaluation.before)
       if (
         certain(node) &&

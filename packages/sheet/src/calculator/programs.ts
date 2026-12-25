@@ -1,4 +1,4 @@
-import type { Formula, Reference } from '../model/cell.ts'
+import type { Formula, Reference, Scalar } from '../model/cell.ts'
 import type { DefinedName } from '../model/workbook.ts'
 import type { FormulaShape } from '../model/formula-shape.ts'
 import { rangesIn, type Value } from '../values/value.ts'
@@ -7,7 +7,7 @@ import type { Cells } from './cells.ts'
 import type { Workplace } from './compile.ts'
 import { loadFormula, referencesIn } from './formula-text.ts'
 import type { Patterns } from './patterns.ts'
-import { referencesOf, resolved, type Move } from './resolving.ts'
+import { ReferencesOf, referencesOf, resolved, type Move } from './resolving.ts'
 
 const mark = '\u0001'
 export const programText = ({ kind, parts }: Formula): string =>
@@ -45,7 +45,8 @@ export class Programs {
       given: undefined,
     }))
   }
-  readonly referencesOf = (node: CellNode): readonly Value[] => referencesOf(this.#cells, node)
+  readonly referencesFor = (node: CellNode, read: (node: CellNode) => Scalar): ReferencesOf =>
+    new ReferencesOf(this.#cells, node, read)
   link(node: CellNode): void {
     for (const range of rangesIn(referencesOf(this.#cells, node))) {
       if (range.cell > 0) this.#cells.node(range.cell)?.addUser(node)

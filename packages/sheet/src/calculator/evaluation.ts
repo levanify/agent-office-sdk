@@ -218,8 +218,32 @@ export class Evaluation {
     this.#circles.finish(node)
     this.#current = user
   }
+  #showAgain(node: CellNode): boolean {
+    const { owner } = node
+    if (
+      node.kind !== 'shown' ||
+      owner === undefined ||
+      owner.step !== steps.done ||
+      !owner.usable ||
+      this.#desk?.roundsAsShown !== false ||
+      this.#before(node).state !== 'calculated'
+    )
+      return false
+    const block = this.#blocks.get(owner),
+      down = node.row - owner.row,
+      right = node.column - owner.column
+    if (owner.kind !== 'spilling' || block === undefined || down >= block.rows || right >= block.columns) return false
+    this.#circles.loops.delete(node)
+    this.#onlyExcelCells.delete(node)
+    this.#listless.delete(node)
+    node.iteration = undefined
+    node.relies = owner.relies
+    put(node, 'calculated', block.at(down, right) ?? 0)
+    return true
+  }
   #work(node: CellNode): void {
     this.#current = node
+    if (this.#showAgain(node)) return
     node.relies = false
     this.#circles.loops.delete(node)
     node.iteration = undefined
@@ -275,7 +299,7 @@ export class Evaluation {
       return desk.precise(node, given)
     }
     if (program?.pattern === undefined) throw this.onlyExcel
-    const value = program.pattern.run({ references: desk.programs.referencesOf(node), words: undefined })
+    const value = program.pattern.run({ references: desk.programs.referencesFor(node, this.read), words: undefined })
     if (node.kind === 'plain') return desk.precise(node, desk.one(value) ?? 0)
     return this.#keepBlock(node, value, desk)
   }

@@ -41,8 +41,8 @@ export function readBack([, , letter, value = null]: RecordedCell): Result | und
 const keyOf = ({ sheet, row, column }: PlacedCell): string => `${sheet}/${row}/${column}`
 function recorded(moved: readonly MovedResult[], which: 'before' | 'after', typed: ReadonlySet<string>): readonly RecordedSheet[] {
   const cellOf = (m: MovedResult): RecordedCell => which === 'before' && (m.before === undefined || m.before.state === 'missing') && typed.has(keyOf(m)) ? [m.row, m.column, '?'] : written(m.row, m.column, m[which])
-  return [...new Set(moved.map((m) => m.sheet))].map((sheet) => {
-    const here = moved.filter((m) => m.sheet === sheet), spills = here.flatMap(({ row, column, spill }) => spill === undefined ? [] : [spilled(row, column, spill[which])])
+  return [...Map.groupBy(moved, (m) => m.sheet)].map(([sheet, here]) => {
+    const spills = here.flatMap(({ row, column, spill }) => spill === undefined ? [] : [spilled(row, column, spill[which])])
     return { sheet, cells: here.map(cellOf), ...(spills.length === 0 ? {} : { spills }) }
   })
 }

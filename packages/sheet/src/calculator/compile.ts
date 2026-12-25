@@ -1,7 +1,7 @@
 import { versionedFunction } from './named-in.ts'
 import type { NonEmpty } from '@office/core'
 import { Block, Lambda, LeftOut, Range, Several, failed, failures, type Value } from '../values/value.ts'
-import { callOf, fitsCount, takeAt, takesOne, type Frame, type Run, type Words } from './call.ts'
+import { callOf, fitsCount, readsOnlyOne, takeAt, takesOne, type Frame, type Run, type Words } from './call.ts'
 import type { SheetWords } from './formula-tokens.ts'
 import type { Operand, Tree } from './formula-tree.ts'
 import { functionGiven, functionIn, functionsStacked } from './function-inputs.ts'
@@ -67,7 +67,7 @@ class Compiler {
         return this.run(tree.of, inner)
       case 'reference': {
         const { at } = tree
-        return (frame) => frame.references[at] ?? failures.reference
+        return (frame) => frame.references.at(at) ?? failures.reference
       }
       case 'spot': {
         const { text, sheet } = tree
@@ -138,6 +138,7 @@ class Compiler {
     const inner = { ...scope, last: false },
       place = this.#place
     const operand = (tree: Tree): Run => {
+      if (tree.kind === 'reference' && !scope.arrays) return this.#one(tree.at)
       const run = this.run(tree, inner)
       if (scope.arrays) return run
       const list = holdsList(tree)
@@ -168,6 +169,10 @@ class Compiler {
       return so
     }
   }
+  #one(at: number): Run {
+    const place = this.#place
+    return ({ references }) => references.one?.(at) ?? place.one(references.at(at) ?? failures.reference)
+  }
   #joined([first, ...rest]: NonEmpty<Tree>, scope: Scope, join: (a: Range, b: Range) => Value): Run {
     const left = this.run(first, scope),
       others = rest.map((t) => this.run(t, scope)),
@@ -191,8 +196,10 @@ class Compiler {
       if (!fitsCount(f, trees.length)) return () => failures.value
       return callOf(
         f,
-        trees.map((_, i) =>
-          this.#input(name, trees, i, takeAt(f, i).startsWith('array') ? { ...scope, arrays: true } : scope),
+        trees.map((tree, i) =>
+          tree.kind === 'reference' && !scope.arrays && readsOnlyOne(f, i)
+            ? this.#one(tree.at)
+            : this.#input(name, trees, i, takeAt(f, i).startsWith('array') ? { ...scope, arrays: true } : scope),
         ),
         scope.arrays ? 'every' : trees.some((tree) => holdsList(tree)) ? 'lists' : 'none',
         place,
@@ -241,14 +248,22 @@ class Compiler {
     if (f === undefined || tree.kind !== 'name' || scope.words.includes(tree.name.toLowerCase()))
       return this.run(tree, scope)
     const place = this.#place,
+      ready = new Map<number, Run>(),
+      calling = (count: number): Run => {
+        const known =
+          ready.get(count) ??
+          callOf(
+            f,
+            Array.from({ length: count }, (_, i) => (frame: Frame) => frame.references.at(i) ?? null),
+            'every',
+            place,
+          )
+        ready.set(count, known)
+        return known
+      },
       lambda = new Lambda(f.least, f.most, (inputs) =>
         fitsCount(f, inputs.length)
-          ? callOf(
-              f,
-              inputs.map((value) => () => value),
-              'every',
-              place,
-            )({ references: [], words: undefined })
+          ? calling(inputs.length)({ references: inputs, words: undefined })
           : failures.value,
       )
     return () => place.named(tree.name, undefined) ?? lambda
