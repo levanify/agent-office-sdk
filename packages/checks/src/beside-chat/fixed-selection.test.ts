@@ -53,7 +53,7 @@ describe('chat on mixed worksheet references', () => {
 
   it('U03 edits a reversed mixed range in reading order and undoes by request [cap:CHAT-EDIT]', async () => {
     const target = await workbook(user), place = sheet + '$C2:B$2'
-    const http = overHttp(user, site.address).caller, mcp = overMcp(holderOf(site.office, await site.hostApp.agentIn(site.address, { id: site.acme.id, name: 'acme' }, await site.nia())), site.address)
+    const http = overHttp(user, site.address).caller, mcp = overMcp(await site.agentOfNia(), site.address)
     expect(await cellsIn(http, target.file, place)).toEqual([[12, 15]])
     const lines = await ask({ ...target, place }, 'edit', () => Promise.resolve({ reply: 'Proposed', changes: [{ index: 1, value: 26 }] }))
     expect(lines.map(({ kind }) => kind)).toEqual(['request', 'file', 'text'])

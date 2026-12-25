@@ -42,7 +42,7 @@ describe('V06 a server with plans', () => {
     await its.boss.note('First', ['one'], its.shared)
     await (await agentOf(its.boss)).do('search', { query: 'one' })
     const shown = await asks(its.boss)
-    expect(shown).toMatchObject({ plan: 'trial', files: { used: 1, most: 2 }, people: { used: 2, most: 3 }, agentWork: { used: Number(await used(its)), most: 3 } })
+    expect(shown).toMatchObject({ plan: 'trial', files: { used: 1, most: 2 }, agentWork: { used: Number(await used(its)), most: 3 } })
     expect(shown).toHaveProperty('endsAt')
     expect(await asks(ben)).toMatchObject({ error: { refused: 'not_allowed' } })
     await change(its, 'files = null, ends_at = null')
@@ -61,7 +61,7 @@ describe('V06 a server with plans', () => {
   it('V06 takes nothing away when a plan becomes smaller than what is there', async () => {
     const its = await company(office, 'smaller'), { boss, shared } = its, id = await boss.note('First', ['one'], shared)
     await boss.note('Second', [], shared)
-    await change(its, 'files = 1, people = 1')
+    await change(its, 'files = 1')
     await boss.edit(id, [{ edit: 'insertLine', after: 'start', line: { text: 'zero' } }])
     expect(await boss.lines(id)).toEqual(['zero', 'one'])
     expect(await boss.send('create', create('Third', boss.changeId(), shared))).toMatchObject(full('room for 1 files'))

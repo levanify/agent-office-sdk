@@ -85,7 +85,7 @@ describe('selection access through the chat endpoint', () => {
 
   it('U03 saves one selected cell, reopens it and retries undo across HTTP and MCP [cap:CHAT-EDIT]', async () => {
     const selection = await workbook(boss), { file: id } = selection
-    const http = overHttp(boss, site.address).caller, mcp = overMcp(boss, site.address)
+    const agent = await site.agentOfNia(), http = overHttp(agent, site.address).caller, mcp = overMcp(agent, site.address)
     const lines = await ask({ selection, mode: 'edit', text: 'Use 29' }, () => Promise.resolve({ reply: 'Updated', changes: [{ index: 0, value: 29 }] }))
     const request = z.string().parse(lines.find((line) => line.kind === 'request')?.request)
     expect(lines).toContainEqual(expect.objectContaining({ kind: 'file', id, place: selection.place }))

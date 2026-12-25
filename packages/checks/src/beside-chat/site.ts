@@ -8,7 +8,7 @@ import type { Pretend } from '@agent-access/client/testing'
 import { vi } from 'vitest'
 import { startExampleChat } from '../../../../app/src/server/example-chat.ts'
 import { Browser as Visitor } from '../server/browser.ts'
-import { company, idIn, joins, knows, personIn, somePeople, testDatabase, type Caller, type Company } from '../server/test-office.ts'
+import { company, holderOf, idIn, joins, knows, personIn, somePeople, testDatabase, type Caller, type Company } from '../server/test-office.ts'
 import { builtPage } from './built-pages.ts'
 import { WithHostApp } from './with-host-app.ts'
 
@@ -97,6 +97,7 @@ export class Site {
     this.#nia ??= joins(this.office, this.acme, 'Nia').then(() => ({ id: personIn(this.acme, 'Nia'), name: 'Nia' }))
     return this.#nia
   }
+  async agentOfNia(): Promise<Caller> { return holderOf(this.office, await this.hostApp.agentIn(this.address, { id: this.acme.id, name: 'acme' }, await this.nia())) }
   async endsSession(context: BrowserContext): Promise<void> { this.hostApp.endsSession((await context.cookies()).map(({ name, value }) => `${name}=${value}`).join('; ')) }
   async close(): Promise<void> {
     await this.#chrome.close()

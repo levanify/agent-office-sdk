@@ -80,7 +80,7 @@ export class Settings {
       if (!Intl.supportedValuesOf('timeZone').includes(zone) && zone !== 'UTC') return refuse('invalid', 'This time zone is not known. It is like "Asia/Singapore"')
       const id = freshId('w')
       await tx.tell(workspace.add, { id, name, personal: false, zone })
-      await tx.tell(grant.put, { id: freshId('g'), workspace: id, artifact: null, principal: who.own, role: 4 })
+      await tx.tell(grant.forMaker, { id: freshId('g'), workspace: id, principal: who.own })
       return { id }
     })
   }

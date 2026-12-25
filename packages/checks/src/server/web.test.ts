@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { z } from 'zod'
 import { limits, type Office } from '@office/server'
 import { Browser, type Page } from './browser.ts'
-import { leaves, agentOf, joins, comesIn, personIn, company, holding, makePlace, openOffice, type Company, type Place } from './test-office.ts'
+import { leaves, agentOf, joins, comesIn, personIn, company, holding, makePlace, openOffice, somePeople, type Company, type Place } from './test-office.ts'
 import { version } from './release-version.ts'
 
 const field = (page: Page, name: string): string =>
@@ -20,6 +20,7 @@ describe('the server over HTTP', () => {
       { port } = listening
     await first.close()
     origin = `http://127.0.0.1:${port}`
+    place = { ...place, people: somePeople(origin) }
     office = openOffice(place, { origin })
     await office.listen({ port })
     acme = await company(office, 'Acme')

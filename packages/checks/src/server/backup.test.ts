@@ -1,14 +1,15 @@
-import { cp, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
+import { cp, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { z } from 'zod'
 import { catchUp, makeBackup, restoreBackup, type Office, type OutsidePlace, type Restored } from '@office/server'
-import { agentOf, comesBack, company, whomOf, good, joins, makePlace, openOffice, saying, toolsOfTests, type Caller, type Company, type Place } from './test-office.ts'
+import type { Reply } from '@office/server'
+import { agentOf, comesBack, company, good, idIn, joins, makePlace, openOffice, saying, toolsOfTests, whomOf, type Caller, type Company, type Place } from './test-office.ts'
 
 const numbers = (n: number): readonly number[] => Array.from({ length: n }, (_, i) => i)
 const here = (who: Caller | undefined): Caller => { if (who === undefined) throw new Error('This person does not get in'); return who }
 describe('a backup and its restore', () => {
-  let place: Place, first: Office, acme: Company, ben: Caller, eve: Caller, id: string, made: string, backup: string, home: Place, kept: readonly string[], outside: OutsidePlace
+  let place: Place, first: Office, acme: Company, ben: Caller, eve: Caller, id: string, made: string, backup: string, home: Place, kept: readonly string[], outside: OutsidePlace, waits: Reply, addresses: readonly string[]
   const open: Office[] = [], befores: string[] = []
   const starts = (at: Place): Office => { const office = openOffice(at, { outside }); open.push(office); return office }
   const restores = async (from = backup): Promise<Restored> => {
@@ -31,6 +32,9 @@ describe('a backup and its restore', () => {
     for (const n of numbers(205)) await acme.boss.edit(id, [{ edit: 'setLine', at: 'L1', to: { number: n } }])
     await first.care.run()
     kept = await acme.boss.lines(id)
+    const agent = await agentOf(acme.boss)
+    waits = await agent.do('share', { id: made, change: { kind: 'restrict', on: true } })
+    addresses = [idIn(await ben.do('download', { id, format: 'office' }), 'url'), idIn(await ben.do('upload', { name: 'later.txt', size: 1 }), 'url')]
     const target = new URL(place.database.owner)
     target.pathname += '_home'
     home = { ...place, folder: `${place.folder}-more/files`, database: { ...place.database, owner: target.toString() } }
@@ -47,10 +51,13 @@ describe('a backup and its restore', () => {
   })
 
   it('V10 brings the files, their history and their old versions back on an empty computer, and ends everything that was handed out', async () => {
-    const agent = await agentOf(acme.boss), waiting = acme.boss.changeId(), done = await restores()
+    const waiting = acme.boss.changeId(), done = await restores()
     expect(done).toMatchObject({ generation: 'g2', before: undefined, accessSince: 'no database to compare with' })
     const office = starts(home), boss = here(await comesBack(office, acme, 'boss'))
-    for (const old of [acme.boss, ben, agent]) expect(await old.on(office).send('fetch', { id, what: 'content' })).toMatchObject({ refused: 'no_session' })
+    const [download = '', upload = ''] = addresses
+    expect((await office.http.request(download)).status).toBe(404)
+    expect((await office.http.request(upload, { method: 'PUT', body: 'x' })).status).toBe(404)
+    expect(await boss.approve(waits)).toHaveProperty('refused')
     expect(await content(boss)).toEqual(kept)
     expect(await boss.lines(id, { revision: 150 })).toEqual(await acme.boss.lines(id, { revision: 150 }))
     expect(await boss.tryEdit(id, [{ edit: 'setLine', at: 'L1', to: { text: 'late' } }], { changeId: waiting })).toMatchObject({ refused: 'went_back' })
@@ -101,9 +108,9 @@ describe('a backup and its restore', () => {
     await office.close()
   }, 400_000)
   it('V10 refuses a damaged or unfinished backup, and changes nothing', async () => {
-    const damaged = `${place.folder}-more/damaged`, names = (await readdir(join(backup, 'files'), { recursive: true, withFileTypes: true })).filter((e) => e.isFile())
+    const damaged = `${place.folder}-more/damaged`, [{ path }] = z.tuple([z.object({ path: z.string() })]).rest(z.unknown()).parse(await place.database.ask('select path from snapshot order by path'))
     await cp(backup, damaged, { recursive: true })
-    const one = names[0], at = join(one?.parentPath ?? '', one?.name ?? '').replace(backup, damaged), bytes = await readFile(at)
+    const at = join(damaged, 'files', path), bytes = await readFile(at)
     bytes[10] = (bytes[10] ?? 0) ^ 1
     await writeFile(at, bytes)
     await expect(restores(damaged)).rejects.toMatchObject({ reason: 'damaged' })

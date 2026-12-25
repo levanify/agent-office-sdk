@@ -47,7 +47,7 @@ async function interrupted(after: string, cell: string) {
     const answer = await fetch(address + '/chat', { method: 'POST', headers, body: JSON.stringify({ text: 'Make a sales chart and summary' }) })
     const lines = (await answer.text()).trim().split('\n').map((entry) => line.parse(JSON.parse(entry)))
     expect(revision).toBe(1)
-    for (const who of [overHttp(owner, site.address).caller, overMcp(holderOf(site.office, await site.hostApp.agentIn(site.address, { id: site.acme.id, name: 'acme' }, await site.nia())), site.address)]) {
+    for (const who of [overHttp(owner, site.address).caller, overMcp(await site.agentOfNia(), site.address)]) {
       expect(await cellsIn(who, file, cell)).toEqual([[43]])
       expect(numberIn(await who.read(file))).toBe(revision)
     }

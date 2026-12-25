@@ -36,7 +36,7 @@ alter table session drop column signed_with, drop column resource, drop column c
   add column principals text[] not null default '{}', add column heard_at timestamptz not null default now(), drop constraint session_kind_check, add check (kind in ('web', 'agent'));
 alter table member drop column left_at, add column principals text[] not null default '{}';
 create index member_principals on member using gin (principals);
-create trigger told after update of principals, administrator on member for each row when (old.principals <> new.principals or old.administrator <> new.administrator) execute function door.tell_servers('organisation_id');
+create trigger told after update of principals, administrator on member for each row when (not old.principals <@ new.principals or old.administrator and not new.administrator) execute function door.tell_servers('organisation_id');
 alter table person drop column email;
 alter table plan drop column people;
 revoke insert, update, delete on member, session from office_rows;

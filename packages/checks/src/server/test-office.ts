@@ -51,6 +51,7 @@ function knownIn(office: Office): Known {
   return its
 }
 export const peopleOf = (office: Office): Pretend => knownIn(office).people
+export const originOf = (office: Office): string => knownIn(office).origin
 export async function makePlace(): Promise<Place> {
   const { owner, password } = await testDatabase(),
     database = await scratchDatabase(owner, password, () => undefined),

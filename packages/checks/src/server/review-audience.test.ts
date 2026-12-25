@@ -2,14 +2,14 @@ import { isRefusal } from '@office/core'
 import { expect, it } from 'vitest'
 import { cellsIn, openFiles, sheetWith } from './changed-in-office.ts'
 import { overMcp } from './over-mcp.ts'
-import { agentOf, good, idIn, joins, numberIn } from './test-office.ts'
+import { agentOf, good, idIn, joins, numberIn, principalOf } from './test-office.ts'
 
 it('P10 revalidates the audience across all reviewed files before a merge [cap:WORK-R4]', async () => {
   const files = await openFiles()
   const { office, acme, boss, mia, origin } = files
   try {
     const ben = await joins(office, acme, 'ben')
-    const to = good(await office.settings.me(ben.key)).person.id
+    const to = await principalOf(ben)
     const give = async (id: string, role: string) => {
       good(await boss.approve(await boss.do('share', { id, change: { kind: 'give', to, role } })))
     }
