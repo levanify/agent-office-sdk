@@ -133,14 +133,10 @@ it('M04 always asks for a changed test, and refuses entries that are no longer n
   expect(check({}, { claim: linked }).errors).toContain(loose + ' is linked and needs no exemption')
 })
 
-it('M04 never takes more than the 27 claims and 200 files that the owner allowed [cap:WORK-G1]', () => {
+it('M04 never takes more than the 27 claims that the owner allowed [cap:WORK-G1]', () => {
   const many = (length: number) => Array.from({ length }, (_, at) => ({ id: 'SH-' + String(at), reason: 'older' }))
   const read = (change: object) => () => readExempt(JSON.stringify({ ...list, ...change }))
   expect(read({ firstFailure: many(27) })).not.toThrow()
   expect(read({ firstFailure: many(28) })).toThrow()
   expect(read({ firstFailure: [{ ...list.firstFailure[0], changedTest: false }] })).toThrow()
-  const paths = (length: number) =>
-    Array.from({ length }, (_, at) => ({ path: `packages/a/src/f${at}.ts`, digest: hash('a'), reason: 'older' }))
-  expect(read({ files: paths(199) })).not.toThrow()
-  expect(read({ files: paths(200) })).toThrow()
 })

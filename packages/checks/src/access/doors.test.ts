@@ -104,13 +104,13 @@ describe('every door, tried with the IDs of files that somebody may not open', (
     ...Object.entries(writing).flatMap(([name, make]) => make(files, own).map((i) => [name, i] as const)),
   ]
 
-  it('P04 has a try for every route of the server and for every action, so that a new one cannot be forgotten', () => {
+  it('P04 has a try for every route of the server and for every action, so that a new one cannot be forgotten [cap:SH-72]', () => {
     const known = its.office.http.routes.filter((r) => r.path !== '/*').map((r) => `${r.method} ${r.path}`)
     expect([...new Set(known)].filter((r) => r !== coveredByActions && !(r in routes))).toEqual([])
     expect(Object.keys(routes).filter((r) => !known.includes(r))).toEqual([])
     expect(names.filter((n) => !(n in reading) && !(n in writing))).toEqual([])
   })
-  it('P04 gives nobody without access one word of a file, and answers as if its ID had never existed', async () => {
+  it('P04 gives nobody without access one word of a file, and answers as if its ID had never existed [cap:SH-72]', async () => {
     const wrong: unknown[] = []
     let tried = 0
     const tries = async (who: AtTheDoor): Promise<void> => {

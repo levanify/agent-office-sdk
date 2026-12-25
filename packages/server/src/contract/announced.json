@@ -1968,5 +1968,15 @@
   "refusal wrong_password": "2026-12-24",
   "version 2026-12-19": "2026-12-19"
  },
- "able": {}
+ "able": {
+  "address DELETE /v1/sharing/:id": "2026-12-19",
+  "address GET /.well-known/*": "2026-12-19",
+  "address GET /organisation/back": "2026-12-19",
+  "address GET /v1/connecting": "2026-12-19",
+  "address GET /v1/places": "2026-12-19",
+  "address GET /v1/sharing/:id": "2026-12-19",
+  "address POST /organisation/back": "2026-12-19",
+  "address POST /v1/places": "2026-12-19",
+  "address POST /v1/sharing/:id": "2026-12-19"
+ }
 }

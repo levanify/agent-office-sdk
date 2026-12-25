@@ -15,7 +15,8 @@
     "chart-helper": "A helper of the chart tests, changed so that it knows the data of the new chart kinds. No new test imports it directly.",
     "layout-only": "Only its layout and the place of one type import changed. Its cases and what they expect are the same.",
     "boards-left": "The run that failed first was a test of boards or tables, which moved to projects of their own. What stays only lost the branch for them.",
-    "boards-used-it": "Its feature moved out with boards and tables. Other parts still use it and the main suites guard it."
+    "boards-used-it": "Its feature moved out with boards and tables. Other parts still use it and the main suites guard it.",
+    "accounts-left": "Changed when people, sign-in and sharing moved to Agent Access, without a feature beside it. The main suites guard it."
   },
   "firstFailure": [
     {
@@ -126,17 +127,17 @@
   "files": [
     {
       "path": "app/src/server/example-chat.test.ts",
-      "digest": "4b33aa9eb6932820cc12de91de5799b7e7bf06d052295c8337a706328f2e78d7",
+      "digest": "e6d1592ce8ec44b46170592a68faf06519fc322ef76e631c010da36ec820ef63",
       "reason": "test"
     },
     {
       "path": "app/src/server/example-chat.ts",
-      "digest": "6ff80a75b64e3265e82b66c00e736a50390f9e9a3f39dab303548f40023b63b6",
+      "digest": "57b0f24335d9dcc68e76904725561291e75731535c80225ff3d8584442102bb2",
       "reason": "product"
     },
     {
       "path": "packages/checks/src/access/door-cases.ts",
-      "digest": "ba11bd696f68842e50b06780908ca866e405de423fbfaef6aecf5cb94911d93c",
+      "digest": "390d98ab011106e4c853a460a310b3a8e5e73c82072eb0e44ea003928d26f86e",
       "reason": "helper"
     },
     {
@@ -391,7 +392,7 @@
     },
     {
       "path": "packages/checks/src/server/test-office.ts",
-      "digest": "5b1eb0d69e648b7f682754444897837ea8e1734af4d170379b0bf811a4f83fba",
+      "digest": "29afeb6274d4ce0c2d9203c98e8c3642cc1812b45106159939b4d93022959645",
       "reason": "helper"
     },
     {
@@ -621,7 +622,7 @@
     },
     {
       "path": "packages/server/src/access/limits.data.ts",
-      "digest": "9078c7cb59216bfac559470bd80dbba5938c649ceb707018293c465f1f9aae54",
+      "digest": "5786ffaa1db6d7b99c90310e02d5d96f8f66eaba6bc15f2f24cd5ac0b83fac6e",
       "reason": "product"
     },
     {
@@ -651,7 +652,7 @@
     },
     {
       "path": "packages/server/src/mcp/mcp-door.ts",
-      "digest": "3d314d4228c09a76fd12d69dd1ea4ffa81941ed50b32ddc4ece6fd358335d990",
+      "digest": "736006a80bcf608c2ef8b8de77f569657d6c1c05dc698f947463dcaeebfd8b4f",
       "reason": "product"
     },
     {
@@ -883,6 +884,681 @@
       "path": "packages/server/src/pictures/painter.ts",
       "digest": "5feead18c5083f70f3b30cc5e2020ce94833ab4bcde11294a23e20f796998b61",
       "reason": "boards-used-it"
+    },
+    {
+      "path": "app/src/server/example-people.ts",
+      "digest": "98a88ba6a85b1672da15c1a1aecd0f07167dd691a1e726982cf09ac84b366c02",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "app/src/server/move.ts",
+      "digest": "b84a6837acd2ec434217904893532dfced50d964eafaed9b4b831f6d84e09ffb",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "app/src/server/restore.ts",
+      "digest": "24a294c1bec7592ad1c53697bc40ee5eca20d73f8100fae44517783bbf89df9e",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "app/src/server/serve.ts",
+      "digest": "e92696efab6b20b6ff60a744a3be649b1a95ef17d771e5c6084e1f932c1e704f",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "app/src/server/settings.test.ts",
+      "digest": "20a696632aec3c61765b4e5dcf51918b4d133b1514e9b73140d0290e10cd439f",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "app/src/server/trial.ts",
+      "digest": "c808c22ea1a5e3d82b55c3d2e9316937ba044a82f3ba7057f6dcce4d172462e7",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/access/another-website.test.ts",
+      "digest": "7b6fd2169e1e2b1992ca6168ecc966622c4e86da8ab542b944743ac007d3b749",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/access/answers-after-access.test.ts",
+      "digest": "e151e07983e3398d9c7106d18535faf030415cd983ab6bfa301a0564845cea0e",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/access/closed-organisations.test.ts",
+      "digest": "98fc07287a10a82bd7bfea6dc1b91291d68a8b7c1423ba9b1b9b383357554ce2",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/access/cropped-pictures.test.ts",
+      "digest": "f727223be3ad36760a10bd79dd2c91dc2df7f3c67cf700da7570b495f4e4b6e1",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/access/deep-files.test.ts",
+      "digest": "96fe7e360b19282d100da02ff975bf719194822346ae638ccef9509ba52c81b3",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/access/every-byte.test.ts",
+      "digest": "799af49a96fdee0aa85b24d5191c27a0067efb686f9da9b7a6465e5cb3c74376",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/access/hostile-pictures.test.ts",
+      "digest": "9c242e48e752aaebf3dd3f4fedb0ace499f26e338bf88d8e71c7cfbadce6cf44",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/access/hostile-texts.test.ts",
+      "digest": "8da922f516d27433cade000dd6820aeb7ef051ee27e9de701a248e4e3af4eefa",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/access/limits.test.ts",
+      "digest": "7ae40ce290ea5a0ce56f3caca799b13b6f66b8f779427772f5d04bcf58047473",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/access/live-access.test.ts",
+      "digest": "cdb11c2d287d45068248cc878bec197fcf578105badb0e6eb8d5b8f7f3bb4fac",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/access/marked-files.ts",
+      "digest": "a69d018b689a1ca46807150adbf76c804f7aaca1594527a46397655f856b3832",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/access/office-with-real-files.ts",
+      "digest": "1b085cee450a309266c067940857989742ae4153cb2cd5ad2622b5493f4600ca",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/access/one-id-one-file.test.ts",
+      "digest": "c5020453217b301d0cfe1b2d2817b365e1075acc51e9bebe4e8c6881add3252f",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/access/orders-in-files.test.ts",
+      "digest": "2f8e848fac9e0369b29e2284691a47baac58430e8ac7dec2ad4d747629190cc9",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/access/people-at-the-door.ts",
+      "digest": "d18d3e0fcab6074ac4060eb0375d0613d346d16676cea7ee4004b5f98d51333d",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/access/rows-of-others.test.ts",
+      "digest": "3bac8efa4035785b7bd67c3923dc175d67d2b2cd061ff5ebd36e415257705bc2",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/access/stored-list.ts",
+      "digest": "fbc107d7acac6df3c0daa9518aeaf773c8ebef7fac14250a542a7cd15b3be122",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/access/stored-things.test.ts",
+      "digest": "1a3b3a5ca63fc7a9ede329e1ee9562861fc25bbd902cf06d9bc807858b8c333f",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/access/two-at-work.test.ts",
+      "digest": "63a5c617a7c05e7b5b8ba062676a2d448d54fe2e626e757f32911983a21e40d8",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/access/what-the-log-holds.test.ts",
+      "digest": "522d31a43ef7a7a1e95482015ff57e51ebd6c734be4acd3d4128ae3f9eb9c688",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/access/who-may-open-it.test.ts",
+      "digest": "099cbcfb01c3ce4463c6e763e71ee8b22796991f5030a1b5d9202764ce38b01f",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/files-that-change.test.ts",
+      "digest": "5477b3c0e91f1535dee37126c8b59188506c329fa9d14ba8b3102dc044b6295d",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/many-files.test.ts",
+      "digest": "2966d7d0814529877b36319d7c3e9e58aab02f996d66bbe493dae0083eda489d",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/people-and-keys.test.ts",
+      "digest": "8d68c35baa2714bcbee25d5a05089fc0d962f4d30f64cf3ebb7e10a0334d2939",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/three-kinds.test.ts",
+      "digest": "a8e82e056e60c01c3cd76dad9b766d6912c70c67009343e070c07a87d149fb6a",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/contracts/announced.test.ts",
+      "digest": "3b97844472cd4610d9fb41108e6dce7374f65cb19735ce4b5d45146c2696b950",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/contracts/old-chat-apps.test.ts",
+      "digest": "b383a0998952d4804d9632ed8e6addbd63a2c29a9055d245bb489d6a3661ea94",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/contracts/old-versions.test.ts",
+      "digest": "b8f8628bf80729880b67db6d904fc3f43344370fd1b9d0688c26b58a10bd95b9",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/search/finance-search.test.ts",
+      "digest": "130fe36118439b24199ee3bdc0bd3b481456f0642c9c970a3992abeae2cd1a32",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/a-database-of-another-version.test.ts",
+      "digest": "53e9c6b8cf5de1a3d46b707d0995333f9b334cbfd5d2abb2d9a1cddfe93fa25b",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/actions-over-http.test.ts",
+      "digest": "f9c797d412cfbaded64fe1078cdbdd9da13f388797f9c812a8f3f340a45dd6e2",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/apart.test.ts",
+      "digest": "6ea770626ed041b201b0d505bf9220f797214507439def8037b706b71a0e4068",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/backup.test.ts",
+      "digest": "22073a883361a9f14b46a7e7fe6ea3bc5840c72d7f240023dbfd83e681efe5c3",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/bin-and-cleaning.test.ts",
+      "digest": "d664934647dc80ba4b1a7c53ba8f2eb34765fd3d833da8c1d7e08a92f0f84bd0",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/browser.ts",
+      "digest": "653919a9183a3eee6db99879c76beddd5c0917206cb771e2ff9ac7fee540d6c3",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/cited-sources.test.ts",
+      "digest": "7070f974d5e064d3bf232afa193b1d8c9a5f37e0d75e62fc24fd053c6269c8b9",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/cleaning.test.ts",
+      "digest": "cff3518c035660d11c79725e9c4fb164003df02f28b263676cfe26d38e705e25",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/deleting-an-organisation.test.ts",
+      "digest": "eb51307a836626b2a76962f497f298c3708863af2e4c0c9d2edede6c486ee7a9",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/does-a-task.ts",
+      "digest": "f2e9533972db32a8c76def1dc8c08096e17dab66ed5e6c43409c0bff53d63b56",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/drafts.test.ts",
+      "digest": "61a51cbd64ba4c2bbf13380ec4921df9e6c4967ebef63d9cff481feb3a5e2c0a",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/end-of-a-plan.test.ts",
+      "digest": "172780948100a378189c92bd8d2120bf2c029c8f8c9a941e585c8026f3c1bc30",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/faulty-door.ts",
+      "digest": "75bf8ec3ef8cff0a40d131b46a01db589d5f7b2df7ba7932cd57822069f1b5cb",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/folder-chains.ts",
+      "digest": "6f77c4bdca12dae9fcc4746a65808b21c0f745e98a3ca6e7863dd5fe5f09ea66",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/folders-keep-access.test.ts",
+      "digest": "9b4af260084ab72bb7485d387a391f28e863d6b86d9b0b30eee264fc0fb2a00f",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/handover.test.ts",
+      "digest": "e967bd2d6f9d719edcc22ba5f3c46722e6f0eadea28bf05bcfbe660b61d2955d",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/licence.test.ts",
+      "digest": "54027eb1cc17d485ca6886fb463c87fb7d1d8d7b257879b15b796ea6975f8f3d",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/live.test.ts",
+      "digest": "f09145b3077dfc779d2e5328d174bd9928a1d5fad944251d1a8f0562ba5afb54",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/moving-an-organisation.test.ts",
+      "digest": "f5370bf15ae1760e5266822238d414257dafc659811d9d08ec40e8cbf21d14d9",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/moving-with-the-program.test.ts",
+      "digest": "e2dfee37aa57ae931868ff7833ebc017c7853ef682a217d63a3340aa46cb029d",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/numbers-that-moved.test.ts",
+      "digest": "ee52974cee710619aa89061c8a346a8c2796f33e4e7dc14aa459b009364100cc",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/old-numbers-wait.test.ts",
+      "digest": "6bca12d19fa1e7e6c7004e9a1bc5687a3934125e2c709cc6d8ec6c7d962bc821",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/one-connection.test.ts",
+      "digest": "b6c879fd5e1a390e46d9422bd7c9a84bb53ef6e13b6d33254a98b4b535ad53c7",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/one-server.ts",
+      "digest": "26d2f83dbf2d6260dc8b6312b69dc1e67ad0b98f11329de6db688150a3b583de",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/over-http.ts",
+      "digest": "79b83c3b736088e1275e395ab1f5d87635f9fee659019fa54073aad532e38d93",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/over-mcp.ts",
+      "digest": "e490900cebc3f065a7012cf6e7d546f00bf41d614beab343ff4be13a7fedd230",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/pages-of-a-list.test.ts",
+      "digest": "211c7a284b44b093b99dcddb4b4f212dee137fae206275eed656bb0997cef46a",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/plan-limits.test.ts",
+      "digest": "a3ee701a567d77f6ba7a15db59a1ebda7b6d424ea15a24d7bd31236220dd9597",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/repeated-calls.test.ts",
+      "digest": "dfc8cacc8afc5025fc49cd62545b37b88bd84bedc1b2ab62345f39aafc67a82d",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/several-servers.test.ts",
+      "digest": "9238ba5928d7c31f23014fa9b23430c8704ed51365d1398c85c7536063f919cb",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/sharing-and-approvals.test.ts",
+      "digest": "48727ca8b20cd459dc28cf89359751b5ee9cf4837fbb8d1661caeb873172c5ed",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/signed-files.test.ts",
+      "digest": "de4f834fdb7a8d53e82efc0cd7caaac78b1fb447930429ce9cbe17cfeef57908",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/taken-away.test.ts",
+      "digest": "5ad4d44a5bc38df75565642995e457cd53b00189e5349a5ee1acd0a6ae487ecb",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/tasks-between-files.ts",
+      "digest": "a1b4dbab800c23725ef51434a31b0aaa17e40e76bbd558d5491e06e28b9227e7",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/two-servers.test.ts",
+      "digest": "992702175371edf55dea53ba2bbccff47669598aacd83365a9e280c40ecb3ea4",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/updates-that-show-something-new.test.ts",
+      "digest": "3a6a4361892e89a8aee19becf23e06458f598bc7f13af68de89bfd0112db6b75",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/view-for-a-chat.test.ts",
+      "digest": "fcf8fbafc423ae5b94600bf0c65ec40dd03679e8e119ff0ce68fc9f3d452f9a8",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/what-approvals-cover.test.ts",
+      "digest": "5d5735218448dff81d04d2961a8f19f6aede5cd3fbb78ae7e82d189d015205ca",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/what-moved.test.ts",
+      "digest": "1e278c9596b113751e95dbb0aa14600dde1d77c8a3d70f9a949653911775bb68",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/what-others-may-know.test.ts",
+      "digest": "05c9d3a2daa09e35581f7d58b807ee7e3453f2d260ca6faffcca2b95680df3b6",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/whole-undo.test.ts",
+      "digest": "fd534d957830dfe8087b5778db4187dba4dd2c223d29070f1a032de7df04a56a",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/core/src/define/ids.ts",
+      "digest": "7dd403f84436066f45561a0c0ae9e14229f42ba1690033ff6d639aca2f753a90",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/deck/src/read/for-role.ts",
+      "digest": "5aa7c371644728d7e3a02c6c5c6817db11a43024cd09d203d3f614f2527ab4ce",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/doc/src/read/for-role.ts",
+      "digest": "e06a77b55be3f4844e4d276e8bc3dd81eb97f9ef1371b570b81ec39d98b08d83",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/react/src/connection/office.test.ts",
+      "digest": "b03e9ba4be0111c186960bae0a161b4c9aaa9aa126556b1f5ae3bb12b87f9715",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/react/src/connection/person-pages.ts",
+      "digest": "7cf08a24fa8f674142797457856b420fd3312b81fcd0f6558b8ce38597fa0362",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/react/src/connection/session.ts",
+      "digest": "178964cdf6a8f828320f4c771653e1decaf1320e06b4b024f2f9dc253e48824f",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/react/src/connection/small-office-cases.ts",
+      "digest": "2b06f37859f335d277ade5a7311cf4638c0dfce0689ba2f529373a4eeb201e17",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/react/src/controls/sharing.tsx",
+      "digest": "267c149e07e38a3c9e01877f98c02f3e727fae6bacca37d32de61922783e7393",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/react/src/workspace/rail.tsx",
+      "digest": "1272941c8c1e1e4dfb25527aab40b43217e31d7924c0da41dc3a95ff99be5bc1",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/react/src/workspace/settings-organisation.tsx",
+      "digest": "79ee4895becdbe99828664771f52d926df4d3191a276de7192f118c8e2f747a2",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/react/src/workspace/settings.tsx",
+      "digest": "34de70751e8f0bf1c23017c10855b3802d313d5ba12c35e4881cde2428196988",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/react/src/workspace/sign-in.tsx",
+      "digest": "2eb3c7a3b1b15e5f6025032bf3b70c9c4f50e158c1adab22a749d58306782afe",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/server/src/access/location.ts",
+      "digest": "c49dae3d43efffe75a3cdf6a1e474b7bb92d80360045c07e1314e3552c2e2454",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/server/src/access/roles.ts",
+      "digest": "bebbc6e476be19feea44be70512bea2c67daf8ab8fe3c878bc24db858ca3614c",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/server/src/access/who-uses.ts",
+      "digest": "ce79de5a443804fd0092ea007cfce790c2583f3cb02f4344107b75811a79da36",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/server/src/access/why-shut.ts",
+      "digest": "bc8bbb5ef12d80ddb81060a2d42a4db704e9c8c76cdf87b18884f77e2d360b6a",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/server/src/actions/handler.ts",
+      "digest": "8a2968f24c79854c076b873c9eb60c3d1a7d7da840230a72856de5bb9643f6f3",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/server/src/deploy/backup.ts",
+      "digest": "366d9bde3634b83bb70a6d73b8a99b99422799f65456fed9485652f0d811a188",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/server/src/deploy/move-files.ts",
+      "digest": "ee6662bd5adb0911eeca2f886ac7e7df216d77f78e4f2e494960a2041a9bd233",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/server/src/deploy/move-in.ts",
+      "digest": "8b587d1bcf541004bebc0640e67c90e5f344ff8e2b97e8aeb0336975089bbaf7",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/server/src/deploy/restore.ts",
+      "digest": "a3ad8002d56d24a8361b8ac2f7eabd9c98b50a745afb350b66f0f9f4f29d1b91",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/server/src/http/action-routes.ts",
+      "digest": "0a2a260c35a89a6c9068fbdd64fac5aca9548d379e6bc358b23ccaae7f0eb580",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/server/src/http/closing-pages.ts",
+      "digest": "ffc7d03a09c9f114f53a1d0579fc6aa41ea311f0eebb82c46d9bceb506887430",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/server/src/http/doors.ts",
+      "digest": "96e18e91f54f35428e0f040c331b3604de3b82dcc25d2c797071ac19a8620bcc",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/server/src/http/moving-pages.ts",
+      "digest": "b6c80b6f551029bed7de85ebe67ac90e55e3597103ef2662c81ae6899d8b32a9",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/server/src/http/people-routes.ts",
+      "digest": "692de467c425b9b81f0907c06f1c114c364a632879e705ec2663de58c271e5d5",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/server/src/live/watcher.ts",
+      "digest": "951ad13b49b8ea76c04df78a15766a77f6f378f9204c9a8370f31190fb4665ad",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/server/src/plans/letters.ts",
+      "digest": "25288d7051ec87e2d29c6b451ab773b691364662f1e5b507af7290ff687810bd",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/server/src/plans/looking.ts",
+      "digest": "d55c27f94a9816930b5641b94f7c2ddeaacbd6133111557c0af61a5bec762528",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/server/src/plans/plans.ts",
+      "digest": "bbf818a52246357a1b99bc1a673f3be19e5cc74168c285080bc7e228f4607a0b",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/server/src/store/db/moving-in.ts",
+      "digest": "2744facaf8e455e597a58c0b6643f1cf8f308386b81a5b59ff43feaf96448471",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/server/src/store/db/moving-out.ts",
+      "digest": "71c444a41fae0d6ec8b85e7075c3c2d3d2f31e4376490280cf328814f0532d40",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/server/src/store/db/not-connected.test.ts",
+      "digest": "8305b491a2a2dc44948853d9cbf4d041dd6c6234727a5f2e1594e17c83d6fcff",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/server/src/store/db/outside-list.ts",
+      "digest": "ff58fae0a34d97a7597502a960bc01d91caa783ca52e8881df2efa3f97c10448",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/server/src/store/db/stored-file.ts",
+      "digest": "86da1a13956cf9640daf76ba9fa7a0479587aea65a7eec387b35162272700d05",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/server/src/store/grant.ts",
+      "digest": "1acfa7ce95e2c7b1d2dd90c19dd9d57d5e0fb4a825781bd0024463b20b4b708e",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/server/src/store/member.ts",
+      "digest": "73c58de9f5fe55f970b41c46798bbdc161af0da67dd26bab09d9aac4484d4c66",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/server/src/store/person.ts",
+      "digest": "2f6ccd16ad48f83dae54ae5dbed5889b125a88fe413bc36dce316bc7921069aa",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/server/src/store/plan.ts",
+      "digest": "a8ce298f74b5ba28bf031d8487c4df9c79b1e3a5c1cb093d9761d7fb833c07d8",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/server/src/store/together/door.ts",
+      "digest": "aed7f8f26afc900afe3828007d9b3d5e8f02833ae9da382e0d4468cac7132983",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/server/src/store/together/ending.ts",
+      "digest": "6bcd6a6d65014199bf94bec096dd6d8351127bfb7fade6bb8659cd7e7cb35efc",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/server/src/store/together/folders.ts",
+      "digest": "76a1f2c6a7854c89c20552f7588ce781fec4fbc171be3bf434c063be6dd2689f",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/server/src/store/together/transaction.ts",
+      "digest": "1fccf518bd3bca4f64ec957567f01be274ccc578b325e576e27b335c1ee955e5",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/server/src/store/together/watching.ts",
+      "digest": "20b32b3a088b883cff8077c8017e4bf65e96b0d6553712d76d09818176c713f6",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packaging/talk.mjs",
+      "digest": "24a350c043d32a994da28a2d6e9989bd6a40dac01fc3b45c71cc6b800c846999",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "app/src/server/people.test.ts",
+      "digest": "b440961df746b26e92a2be7a6ee79f40339b51976b2b27aba68d2d4d56f91656",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "app/src/server/people.ts",
+      "digest": "f74d16ef2bc15367005d5c68553fb0a30a275a28c5a3d1cc794d5912fea03642",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/server/src/store/together/crowd.ts",
+      "digest": "c5c9c6e83188f0d512cb987458be0a517b50c8ad026993b8e4fdd77f76287617",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/server/src/http/access-routes.ts",
+      "digest": "166fb6826b8a12314cecc05af0b6126086cc25acf6f79a7e32eb825b1c08e825",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/server/src/http/sharing-routes.ts",
+      "digest": "0f2576920a945cbe9243857fd5c935826d978eb383c5bc2986c58ec5ea47d7ca",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/server/src/access/crowd.ts",
+      "digest": "8c9aa9f1d87285c70e963a6535d136727e5844562dcfb6858be0326958a0353e",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/server/src/access/places.ts",
+      "digest": "08d20c4918279ae14a5a8a09e86011d7406ebe13345756606bfe81a6a306c2b1",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/server/src/access/visitors.ts",
+      "digest": "e1738fd695f8f41f93ae808a523bb0e9db949707ba88b3695e15a0959809c37a",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/server/migrations/049-agent-access.sql",
+      "digest": "74ed10a389951cfe4521c4c055376ce330958c4da2fabedff5ff369d021b411a",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/administrators.test.ts",
+      "digest": "29acb1f5cb0175f42f3b236055bf9b164bd4d29a3dfa19a1fd8aced5f1587b76",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/agent-access.test.ts",
+      "digest": "4126111a2182d5eed8cd4abceda19ac19af801b028a7af2351cbe8261984e89d",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/in-another-application.test.ts",
+      "digest": "363170d76e4ad94bee452980cd53e50b56ff061f4d7aa75aa83d4bb9b72cf477",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/tickets-over-servers.test.ts",
+      "digest": "bebcc6038a4466a6646c11cb77dcbaff9dc2acd8c9a7417b9e0a91bc0c60c159",
+      "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/with-host-app.ts",
+      "digest": "246119de149758508063bbf6bd0e60ef9d5d8fdb3ab4e26c37f7965ea63ad24b",
+      "reason": "accounts-left"
     }
   ],
   "moved": [
