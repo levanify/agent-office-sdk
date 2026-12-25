@@ -17,7 +17,7 @@ export const setAxis = defineEdit<HasCharts, WritesCharts>()({
   input: z.strictObject({
     chart: ChartAt,
     axis: z.enum(axisNames).describe('Scatter uses x/y. second_values is opposite values.'),
-    least: Limit.describe('Start. null lets Office fit close values above zero even on columns.'),
+    least: Limit.describe('null may start above zero, even on columns'),
     most: Limit,
     every: Limit.describe('Tick interval'),
     minorEvery: Limit,
@@ -25,7 +25,7 @@ export const setAxis = defineEdit<HasCharts, WritesCharts>()({
     format: z.string().min(1).max(255).nullable().optional(),
     title: z.string().max(2_000).nullable().optional(),
     shown: z.boolean().optional(),
-    labels: z.enum(['next', 'low', 'high', 'none']).optional().describe('low keeps labels below negative values'),
+    labels: z.enum(['next', 'low', 'high', 'none']).optional().describe('low is below negative values'),
     backwards: z.boolean().optional(),
     unit: Limit.describe(
       '1000000 for millions. Fixed 100% needs stacked_column or stacked_bar, unit=target, format="0%", shown=true, unitShown=false. Limits in source units.',
@@ -40,10 +40,10 @@ export const setAxis = defineEdit<HasCharts, WritesCharts>()({
     marks: z.enum(['none', 'in', 'out', 'cross']).optional(),
     turned: z.number().min(-90).max(90).nullable().optional().describe('Label degrees'),
     size: z.number().min(1).max(400).optional(),
-    line: GridLook.optional().describe('Colour of the axis line and its marks'),
+    line: GridLook.optional().describe('Axis line'),
     lineWidth: z.number().min(0.25).max(20).optional(),
-    byDate: z.boolean().optional().describe('true spaces the labels by their dates, false evenly'),
-    levels: z.enum(['one', 'all']).optional().describe('Inner labels only or years below quarters'),
+    byDate: z.boolean().optional().describe('Space labels by date'),
+    levels: z.enum(['one', 'all']).optional().describe('Inner only or years below quarters'),
     labelEvery: z.int().min(1).max(10_000).nullable().optional().describe('2 for alternate labels'),
   }),
   resolve: (file, { chart: address, axis, ...change }) => {

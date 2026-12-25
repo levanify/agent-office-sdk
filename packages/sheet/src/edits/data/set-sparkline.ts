@@ -35,10 +35,10 @@ export const setSparkline = defineEdit<WorkbookReader, Workbook>()({
     markers: z.boolean().optional(),
     axis: z.boolean().optional(),
     colour: hex.optional(),
-    least: limit.describe('Lowest value of the scale, instead of the lowest of the data'),
+    least: limit.describe('Start of the scale'),
     most: limit,
-    width: z.number().min(0.25).max(6).optional().describe('Width of a line in points'),
-    backwards: z.boolean().optional().describe('Draw from right to left'),
+    width: z.number().min(0.25).max(6).optional().describe('Of the line, in points'),
+    backwards: z.boolean().optional().describe('From right to left'),
     marks: z
       .strictObject({ first: hex, last: hex, highest: hex, lowest: hex, negative: hex })
       .partial()

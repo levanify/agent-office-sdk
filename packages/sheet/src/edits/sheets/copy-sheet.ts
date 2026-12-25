@@ -31,9 +31,7 @@ export const copySheet = defineEdit<WorkbookReader, Workbook>()({
   input: z.strictObject({
     sheet: SheetName,
     name: SheetName.optional(),
-    position: Position.describe(
-      'Where it stands among the sheets, from 1. Leave it out to put it right after the sheet it copies',
-    ),
+    position: Position.describe('From 1. Left out, right after the sheet it copies'),
     as: As.optional(),
   }),
   stored: record({

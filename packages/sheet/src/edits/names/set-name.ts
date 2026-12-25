@@ -53,7 +53,7 @@ export const setName = defineEdit<WorkbookReader, Workbook>()({
       .min(1)
       .max(8_000)
       .describe(
-        'Cells such as Revenue!B3:B6, or a formula such as =0.05. With =, parts without $ move with the cell, as seen from A1: =Revenue!$A1048576 is the cell above, in column A',
+        'Cells such as Revenue!B3:B6, or a formula such as =0.05. With =, parts without $ move with the cell, as seen from A1',
       ),
     sheet: SheetName.optional().describe('Only for this sheet. Left out, the name works everywhere'),
     note: z.string().max(255).optional(),

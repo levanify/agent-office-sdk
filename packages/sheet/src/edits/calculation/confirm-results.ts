@@ -47,7 +47,7 @@ export const confirmResults = defineEdit<WorkbookReader, Workbook>()({
   name: 'confirmResults',
   version: 1,
   role: 'editor',
-  says: 'Let results that only Excel can work out, and that may be old, count as saved numbers, because a person says that they still hold. Or write the new values that Excel shows for them, such as refreshed Bloomberg data, and keep the formulas',
+  says: 'Let results that only Excel can work out, and that may be old, count as saved numbers, because a person says that they still hold',
   input: z.strictObject({
     range: RangeAddress.optional().describe('The cells, such as Revenue!B3:B9. Left out, all of them in the file'),
     reviewed: z
@@ -62,7 +62,7 @@ export const confirmResults = defineEdit<WorkbookReader, Workbook>()({
       .max(5_000)
       .optional()
       .describe(
-        'New values of single cells whose formula only Excel can work out, such as =BDP(...) or =CIQ(...). Each formula stays, and what rests on it is calculated again. Take the values from the person or from a file that was refreshed in Excel, and never make them up. Use instead of range and reviewed',
+        'New values from a person or a file refreshed in Excel, never made up. The formulas stay, such as =BDP(...). Use instead of range and reviewed',
       ),
     oldIsFine: z.boolean().optional().describe('Say true only when a person said that these numbers still hold'),
   }),

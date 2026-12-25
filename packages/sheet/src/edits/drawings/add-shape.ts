@@ -14,7 +14,7 @@ import { Drawing, DrawingId } from '../../model/sheet-parts.ts'
 import type { WorkbookReader } from '../../model/workbook.ts'
 import { undoable } from '../undo/put-back.ts'
 
-const size = z.number().min(0).max(20_000).optional().describe('In points. Only a line can be thinner than 4'),
+const size = z.number().min(0).max(20_000).optional().describe('Points'),
   name = z.string().trim().min(1).max(200).optional()
 const offset = z.number().min(0).max(5_000).optional()
 const Preset = z
@@ -22,14 +22,14 @@ const Preset = z
   .regex(/^[a-z][A-Za-z0-9]{1,40}$/)
   .refine((kind) => kind !== 'connector' && presetShape(kind) !== undefined, 'There is no shape of that kind')
   .describe(
-    'rect, roundRect, ellipse, diamond, or another preset of Excel by its name in the file, such as triangle, hexagon, star5, heart, cloud, rightArrow, chevron, flowChartDecision, wedgeRoundRectCallout, rightBrace, line',
+    'rect, roundRect, ellipse, diamond, line or another preset of Excel, such as rightArrow, chevron or flowChartDecision',
   )
 const endpoint = z.string().min(1).max(2_000)
 export const addShape = defineEdit<WorkbookReader, Workbook>()({
   name: 'addShape',
   version: 1,
   role: 'editor',
-  says: 'Add a shape with text over a cell, or connect a side of one shape to a side of another on the same sheet',
+  says: 'Add a shape with text over a cell, or connect the right of one shape to the left of another on the same sheet',
   input: z.union([
     z.strictObject({
       kind: z.literal('connector'),
@@ -44,7 +44,7 @@ export const addShape = defineEdit<WorkbookReader, Workbook>()({
     z.strictObject({
       kind: Preset,
       at: CellAddress,
-      right: offset.describe('Points from the left of that cell. It may reach past the cell'),
+      right: offset.describe('Points from the left of the cell'),
       down: offset,
       width: size,
       height: size,

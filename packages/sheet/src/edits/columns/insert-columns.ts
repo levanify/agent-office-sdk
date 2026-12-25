@@ -20,7 +20,7 @@ export const insertColumns = defineEdit<WorkbookReader, Workbook>()({
   name: 'insertColumns',
   version: 1,
   role: 'editor',
-  says: 'Put new columns to the left of a column. They look like the column on their left. Later addresses in the same call still mean the old columns',
+  says: 'Put new columns to the left of a column. They look like the column on their left',
   input: z.strictObject({
     before: RangeAddress,
     values: Values.optional(),

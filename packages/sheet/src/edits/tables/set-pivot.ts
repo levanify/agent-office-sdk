@@ -37,7 +37,7 @@ export const setPivot = defineEdit<WorkbookReader, Workbook>()({
   name: 'setPivot',
   version: 1,
   role: 'editor',
-  says: 'Summarize a table or range by one or more row fields, with or without a column field, and one or more values. Link filtersFrom or use null to detach. A pivot keeps its numbers when the source changes: refresh it with only "at"',
+  says: 'Summarize a table or range. Link filtersFrom or use null to detach',
   input: PivotInput,
   stored: record({ ...outputFields, linked: listOf(Change).optional() }),
   refuses: [...writeReasons, 'too_large', 'in_the_way', 'changed_since'],

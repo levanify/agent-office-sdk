@@ -52,7 +52,7 @@ class ModuleReader {
   #sheetIn(words: string): string | undefined {
     const said = sheetSaid.exec(words)?.[1]?.replaceAll('""', '"')
     if (said !== undefined) return said
-    const name = /(\w+)\s*$/.exec(words)?.[1]
+    const name = /(?<!\w)(\w+)\s*$/.exec(words)?.[1]
     return name === undefined ? undefined : (this.#variables.get(name.toLowerCase()) ?? this.#sheetOf(name))
   }
   readonly read = (code: string): readonly CodeTouch[] => {
@@ -77,14 +77,14 @@ class ModuleReader {
     for (const m of text.matchAll(/(?:Work)?Sheets\(\s*"((?:[^"]|"")*)"\s*\)/gi))
       if (m[1] !== undefined) add('sheet', undefined, m[1].replaceAll('""', '"'))
     for (const m of text.matchAll(
-      /((?:(?:Work)?Sheets\(\s*"(?:[^"]|"")*"\s*\)|\b\w+)?\s*\.)?\b(Range|Rows|Columns)\(\s*"((?:[^"]|"")*)"(?:\s*,\s*"((?:[^"]|"")*)")?\s*([),&]?)/gi,
+      /((?:(?:Work)?Sheets\(\s*"(?:[^"]|"")*"\s*\)|\b\w+)?\s{0,99}\.)?\b(Range|Rows|Columns)\(\s*"((?:[^"]|"")*)"(?:\s*,\s*"((?:[^"]|"")*)")?\s*([),&]?)/gi,
     )) {
       const [, before, how = '', first = '', second, after] = m
       if (after === '&') continue
       this.#place(add, this.#on(before), how, second === undefined ? first : `${first}:${second}`)
     }
     for (const m of text.matchAll(
-      /((?:(?:Work)?Sheets\(\s*"(?:[^"]|"")*"\s*\)|\b\w+)?\s*\.)?\bCells\(\s*(\d+)\s*,\s*(?:(\d+)|"([A-Z]{1,3})")\s*\)/gi,
+      /((?:(?:Work)?Sheets\(\s*"(?:[^"]|"")*"\s*\)|\b\w+)?\s{0,99}\.)?\bCells\(\s*(\d+)\s*,\s*(?:(\d+)|"([A-Z]{1,3})")\s*\)/gi,
     ))
       add('cells', this.#on(m[1]), `${m[4]?.toUpperCase() ?? letters(Number(m[3]))}${m[2]}`)
     for (const m of text.matchAll(/(?<![\w)\]])\[(\$?[A-Z]{1,3}\$?\d{1,7}(?::\$?[A-Z]{1,3}\$?\d{1,7})?)\]/gi))

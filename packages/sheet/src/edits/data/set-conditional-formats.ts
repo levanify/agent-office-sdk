@@ -35,12 +35,7 @@ export const setConditionalFormats = defineEdit<WorkbookReader, Workbook>()({
   says: 'Colour cells, or mark them with bars or icons, depending on what they hold. These rules take the place of the ones in that range, or of the one rule you name. Read objects Sheet1!@formats for rules or Sheet1!@formats:B2 for the resulting style',
   input: z.strictObject({
     range: RangeAddress.optional().describe('The cells. Left out only with "only", and then the rule keeps its cells'),
-    also: z
-      .array(RangeAddress)
-      .min(1)
-      .max(200)
-      .optional()
-      .describe('More ranges of the same sheet that the same rules cover. The first cell of "range" stays the corner'),
+    also: z.array(RangeAddress).min(1).max(200).optional().describe('More ranges of this sheet for the same rules'),
     rules: z
       .array(RuleInput)
       .max(100)

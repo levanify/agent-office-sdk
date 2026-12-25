@@ -11,7 +11,7 @@ describe('expanded product inventory', () => {
     expect(count('Additional')).toBe(92)
     expect(count('Extension')).toBe(25)
     expect(count('Shared')).toBe(15)
-    expect(count('Formula')).toBe(529)
+    expect(count('Formula')).toBe(534)
     expect(count('Plot')).toBe(43)
     expect(count('Chart')).toBe(72)
     expect(new Set(specs.map((one) => one.id)).size).toBe(specs.length)

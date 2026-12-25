@@ -24,10 +24,7 @@ export const setCells = defineEdit<WorkbookReader, Workbook>()({
   input: z.strictObject({
     at: CellAddress,
     values: Values,
-    validate: z
-      .boolean()
-      .optional()
-      .describe('true refuses a value that breaks the choice list or input rule of its cell'),
+    validate: z.boolean().optional().describe('true refuses what breaks an input rule'),
     linksMayGo: LinksMayGo,
   }),
   stored: record({ sheet: SheetId, writes: Writes, linksMayGo: MayGo.optional() }),

@@ -295,7 +295,6 @@ export async function scopeAt(repository: string) {
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'document-catalog-wording-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'moved-out-wording-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'pdf-content-wording-revisions.json'))),
-      ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'large-models-wording-revisions.json'))),
     ],
   )
   const moved = await movedOutAt(repository),

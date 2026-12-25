@@ -44,7 +44,7 @@ export const PivotInput = z.strictObject({
   moveTo: CellAddress.optional(),
   source: field,
   rows: z.union([heading, z.array(heading).min(1).max(5)]).optional(),
-  columns: heading.nullable().optional().describe('null leaves the columns out'),
+  columns: heading.nullable().optional().describe('null: none'),
   values: z
     .union([
       heading,
@@ -55,7 +55,7 @@ export const PivotInput = z.strictObject({
         .max(12),
     ])
     .optional()
-    .describe('One field or several, each with its own aggregate and name'),
+    .describe('One or several fields'),
   layout: z.enum(pivotLayouts).nullable().optional().describe('compact puts all row fields in one column'),
   aggregate: z.enum(aggregations).optional(),
   remove: z.boolean().optional(),

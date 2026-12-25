@@ -79,7 +79,7 @@ const withoutTrimSigns = (text: string): string =>
   !/\.:|:\./.test(text)
     ? text
     : text.replace(
-        /"(?:[^"]|"")*"|((?:(?:'(?:[^']|'')+'|[\w.\u0080-\uffff]+)!)?\$?(?:[A-Za-z]{1,3}\$?\d{1,7}|[A-Za-z]{1,3}|\d{1,7}))(\.?):(\.?)(\$?(?:[A-Za-z]{1,3}\$?\d{1,7}|[A-Za-z]{1,3}|\d{1,7}))(?![\w.(])/g,
+        /"(?:[^"]|"")*"|(?<![\w.\u0080-\uffff])((?:(?:'(?:[^']|'')+'|[\w.\u0080-\uffff]+)!)?\$?(?:[A-Za-z]{1,3}\$?\d{1,7}|[A-Za-z]{1,3}|\d{1,7}))(\.?):(\.?)(\$?(?:[A-Za-z]{1,3}\$?\d{1,7}|[A-Za-z]{1,3}|\d{1,7}))(?![\w.(])/g,
         (all: string, from: string | undefined, first: string, last: string, to: string) => {
           if (from === undefined || (first === '' && last === '')) return all
           const which = (first === '' ? 0 : 1) + (last === '' ? 0 : 2)

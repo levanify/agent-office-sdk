@@ -28,11 +28,11 @@ export const ChartMade = z.strictObject({
         .max(maximumBins - 1),
     ])
     .optional()
-    .describe('Static count or upper bounds. Column or Pareto combo.'),
+    .describe('Count or upper bounds. Column or Pareto combo.'),
   kind: z
     .enum(chartKinds)
     .describe(
-      'Funnel, treemap, sunburst: one series. Gauge: one series of value, minimum, further band starts, maximum. Candlestick: series open, high, low, close. High_low_close: no open. Football_field: series low, middle if there is one, high. A bridge or football_field on a sheet keeps its helper numbers on a hidden sheet "Chart data" of the Excel file',
+      'Funnel, treemap, sunburst, gauge: one series. Gauge: value, minimum, band starts, maximum. Candlestick: open, high, low, close. High_low_close: no open. Football_field: low, high, optional middle between',
     ),
   data: WholeChartSource,
   title: z.string().max(2_000).optional(),

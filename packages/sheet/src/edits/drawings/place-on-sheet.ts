@@ -23,7 +23,7 @@ export const placeOnSheet = defineEdit<WorkbookReader, Workbook>()({
   name: 'placeOnSheet',
   version: 1,
   role: 'editor',
-  says: 'Moves or resizes a chart, picture or shape on its sheet, renames it, changes the look of a shape, or says whether it follows the cells under it',
+  says: 'Moves or resizes a chart, picture or shape on its sheet, renames it, or says whether it follows the cells under it',
   input: z.strictObject({
     shape: z.string().min(1).max(2_000).describe('A name such as "Revenue!Chart 1", or its ID'),
     at: CellAddress.optional().describe('The cell at its top left, or the range it covers'),

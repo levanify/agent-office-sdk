@@ -18,7 +18,7 @@ export const setSize = defineEdit<WorkbookReader, Workbook>()({
   name: 'setSize',
   version: 1,
   role: 'editor',
-  says: 'Set the height of rows or the width of columns, in points, or fit them to what they hold. Lines of one sheet at a time',
+  says: 'Set the height of rows or the width of columns, in points, or fit them to what they hold',
   input: z.strictObject({
     rows: Lines.optional().describe('Such as Revenue!5:7'),
     columns: Lines.optional().describe('Such as Revenue!B:C'),

@@ -85,10 +85,10 @@ export const RuleInput = z.discriminatedUnion('when', [
     from: End.optional(),
     to: End.optional(),
     valueShown: z.boolean().optional(),
-    solid: z.boolean().optional().describe('Say true for one flat colour instead of a fade'),
-    negative: ColourInput.optional().describe('The colour of bars below zero. Left out, they have the same colour'),
+    solid: z.boolean().optional().describe('One flat colour'),
+    negative: ColourInput.optional().describe('Bars below zero'),
     outline: ColourInput.optional(),
-    axis: z.enum(['automatic', 'middle', 'none']).optional().describe('Where the line for zero stands'),
+    axis: z.enum(['automatic', 'middle', 'none']).optional().describe('Line for zero'),
     fromRight: z.boolean().optional(),
   }),
   z.strictObject({

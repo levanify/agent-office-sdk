@@ -31,7 +31,7 @@ const FadeInput = z
   .strictObject({ to: ChartColour, angle: z.number().min(0).max(359).optional() })
   .nullable()
   .optional()
-  .describe('Fades from its colour to another. 90 degrees, downwards, when left out')
+  .describe('Fade, downwards by default')
 const Point = z.strictObject({
   point: PointRef,
   colour: ColourOrNone.nullable().optional(),
@@ -40,7 +40,7 @@ const Point = z.strictObject({
     .union([z.string().max(2_000), LabelLook])
     .nullable()
     .optional()
-    .describe('Label text or style. null removes it'),
+    .describe('null removes it'),
   apart: z.int().min(0).max(400).optional().describe('Pie slice offset'),
 })
 export const SeriesErrors = z.union([
@@ -52,8 +52,8 @@ const FitInput = z.union([
   z.enum(fitKinds),
   z.strictObject({
     kind: z.enum(fitKinds),
-    order: z.int().min(2).max(6).optional().describe('Polynomial only. 2 when left out'),
-    over: z.int().min(2).max(255).optional().describe('Points in a moving average. 2 when left out'),
+    order: z.int().min(2).max(6).optional().describe('For polynomial'),
+    over: z.int().min(2).max(255).optional().describe('For moving_average'),
     name: z.string().min(1).max(255).optional(),
     ...LineLook.shape,
   }),
@@ -64,7 +64,7 @@ export const SeriesInput = z.strictObject({
   name: z.string().max(2_000).nullable().optional(),
   kind: z.enum(plainChartKinds).optional().describe('Use column, line or area for one series'),
   data: ChartSource.optional().describe('Kind changes only. Supply x/y for scatter, labels to leave it'),
-  mayLose: z.boolean().optional().describe('Allow kind change to drop fits, error bars and gap overrides'),
+  mayLose: z.boolean().optional().describe('Kind change may drop fits, errors and gaps'),
   axis: z.enum(['first', 'second']).optional(),
   ...LineLook.shape,
   colour: ColourOrNone.optional(),
@@ -72,15 +72,11 @@ export const SeriesInput = z.strictObject({
   markers: z.enum(['none', 'circle', 'square', 'diamond', 'triangle', 'dash', 'x', 'plus', 'star']).optional(),
   markerSize: z.int().min(2).max(72).optional(),
   smooth: z.boolean().optional(),
-  lineBlanks: z
-    .enum(lineBlanks)
-    .nullable()
-    .optional()
-    .describe('One unstacked line. null and Office use chart setting.'),
-  fit: FitInput.nullable().optional().describe('Adds a trend line of that kind or changes it. null removes them all'),
+  lineBlanks: z.enum(lineBlanks).nullable().optional().describe('One unstacked line. null: chart setting'),
+  fit: FitInput.nullable().optional().describe('Trend line. null removes all'),
   errors: SeriesErrors.nullable().optional(),
   labels: LabelLook.nullable().optional(),
-  labelTexts: Values.nullable().optional().describe('Point labels or their cells'),
+  labelTexts: Values.nullable().optional(),
   points: z.array(Point).min(1).max(1_000).optional(),
 })
 type Errors = z.infer<typeof SeriesInput>['errors'] | { readonly plusRange: string; readonly minusRange: string }

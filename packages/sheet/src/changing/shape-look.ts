@@ -38,13 +38,13 @@ export const ShapeLook = z
             .array(z.strictObject({ at: share, colour: ColourInput }))
             .min(2)
             .max(10),
-          angle: z.number().min(0).max(360).optional().describe('0 runs to the right, 90 runs down'),
+          angle: z.number().min(0).max(360).optional().describe('90 runs down'),
         }),
       ])
       .nullable()
-      .describe('A colour, or stops for a fade. null leaves it empty'),
-    opacity: share.describe('How solid the fill is, 1 for fully'),
-    line: ColourInput.nullable().describe('The colour of the outline. null takes it away'),
+      .describe('null leaves it empty'),
+    opacity: share.describe('Of the fill'),
+    line: ColourInput.nullable().describe('Outline. null takes it away'),
     lineWidth: z.number().min(0.25).max(100).describe('In points'),
     dash: z.enum(['solid', 'sysDot', 'dash', 'lgDash', 'dashDot', 'lgDashDot', 'lgDashDotDot', 'sysDash']),
     startArrow: arrow,
@@ -61,22 +61,20 @@ export const ShapeLook = z
       .partial(),
     across: z.enum(['left', 'centre', 'right', 'justify']),
     down: z.enum(['top', 'middle', 'bottom']),
-    words: z
-      .enum(['level', 'down', 'up'])
-      .describe('Direction of the text: level, or turned a quarter so that it reads down or up'),
-    wrap: z.boolean().describe('Whether text goes to a new line at the edge of the shape'),
+    words: z.enum(['level', 'down', 'up']).describe('Direction of the text'),
+    wrap: z.boolean().describe('Text goes to a new line at the edge'),
     margins: z
       .strictObject({ left: inside, top: inside, right: inside, bottom: inside })
       .partial()
-      .describe('Space between the text and the edges, in points'),
+      .describe('Around the text, in points'),
     turn: z.number().min(-360).max(360).describe('Degrees, clockwise'),
     mirror: z.enum(['none', 'across', 'down', 'both']),
     adjust: z
       .record(z.string().regex(/^(adj\d?|hf|vf)$/), z.int().min(-100_000_000).max(100_000_000))
-      .describe('The yellow handles of the shape in Excel units, such as {"adj":25000}'),
+      .describe('Handles in Excel units, such as {"adj":25000}'),
   })
   .partial()
-  .describe('Colours, outline, text and turn. What is left out stays as it was')
+  .describe('What is left out stays as it was')
 export type ShapeLook = z.infer<typeof ShapeLook>
 
 export function solid(colour: ColourInput, opacity?: number): Element {
