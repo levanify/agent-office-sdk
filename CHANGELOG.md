@@ -30,6 +30,7 @@
 - When a source changes, the reply names the pivot tables that still show the old numbers, and how to refresh them. A formula that becomes part of a circle is named in the reply when loops are on.
 - Naming several rows or columns to insert before, such as `3:5`, inserts that many. Before, it inserted one.
 - Sheets with more than two million cells that formulas fill open with the right numbers. Before, some of those formulas showed `#SPILL!`.
+- Models with named functions that build on each other open and calculate up to five times faster, and need less than half of the memory.
 - A shape placed further right or down than the size of its cell stays where it was asked to be.
 - Adding color rules to a sheet that already has thousands of them is more than ten times faster.
 - Asking for the details of several edits gives the ones that exist when one name is wrong.
