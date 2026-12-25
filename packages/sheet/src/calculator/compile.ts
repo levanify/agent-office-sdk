@@ -262,9 +262,7 @@ class Compiler {
         return known
       },
       lambda = new Lambda(f.least, f.most, (inputs) =>
-        fitsCount(f, inputs.length)
-          ? calling(inputs.length)({ references: inputs, words: undefined })
-          : failures.value,
+        fitsCount(f, inputs.length) ? calling(inputs.length)({ references: inputs, words: undefined }) : failures.value,
       )
     return () => place.named(tree.name, undefined) ?? lambda
   }

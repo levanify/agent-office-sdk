@@ -73,7 +73,7 @@ interface Circle {
 export function iterate(
   found: readonly CellNode[],
   { before, settings, quiet, listOf, note, again, joining }: Circle,
-): void {
+): readonly CellNode[] {
   const joined = new Set<CellNode>(),
     own = new Set(found)
   let members = found
@@ -119,6 +119,7 @@ export function iterate(
     if (restore && was !== undefined) m.value = was.value
     m.iteration = report
   }
+  return members
 }
 export class Closed {
   readonly #nodes: CellNode[] = []

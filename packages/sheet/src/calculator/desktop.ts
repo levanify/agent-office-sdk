@@ -154,12 +154,12 @@ export class Desktop implements Workplace {
   }
   get now(): number {
     this.#ask('day')
-    if (this.#moment === undefined) throw this.#evaluation.noDay
+    if (this.#moment === undefined) throw this.#evaluation.signals.noDay
     return this.#moment.serial
   }
   readonly random = (): number => {
     const here = this.#ask('draws')
-    if (this.#evaluation.keepsDraw(here)) throw this.#evaluation.noDraw
+    if (this.#evaluation.keepsDraw(here)) throw this.#evaluation.signals.noDraw
     const before = this.#draws.get(here) ?? 0
     this.#draws.set(here, before + 1)
     return drawn(this.#book.calculation.random, here.name, before)
@@ -281,7 +281,7 @@ export class Desktop implements Workplace {
     this.#evaluation.spend(work)
   }
   readonly onlyExcelKnows = (): never => {
-    throw this.#evaluation.onlyExcel
+    throw this.#evaluation.signals.onlyExcel
   }
   readonly deeper = (run: () => Value): Value => {
     if (this.#lambdas >= deepestLambda) return this.onlyExcelKnows()

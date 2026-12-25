@@ -22,8 +22,8 @@ import type { Bench } from './shared-steps.ts'
 import { isMany, shapeOf, spreadResults } from './spreading.ts'
 
 export interface References {
-  at(place: number): Value | undefined
-  one?(place: number): Scalar | undefined
+  readonly at: (place: number) => Value | undefined
+  readonly one?: (place: number) => Scalar | undefined
 }
 export interface Frame {
   readonly references: References

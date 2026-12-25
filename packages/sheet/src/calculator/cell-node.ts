@@ -52,7 +52,9 @@ const lastUsable = 2,
   low3 = 7,
   low2 = 3,
   reliesBit = 256,
-  loopedBit = 512
+  loopedBit = 512,
+  neededBit = 1_024,
+  skippedBit = 2_048
 
 export class CellNode implements Spot {
   readonly id: number
@@ -66,6 +68,7 @@ export class CellNode implements Spot {
   #order: number = 0
   #low: number = 0
   #round: number = 0
+  #rank: number = 0
   #owner: CellNode | undefined = undefined
   #users: CellNode[] | undefined = undefined
   #program: Program | undefined = undefined
@@ -134,6 +137,24 @@ export class CellNode implements Spot {
   }
   set looped(next: boolean) {
     this.#marks = next ? this.#marks | loopedBit : this.#marks & ~loopedBit
+  }
+  get needed(): boolean {
+    return (this.#marks & neededBit) !== 0
+  }
+  set needed(next: boolean) {
+    this.#marks = next ? this.#marks | neededBit : this.#marks & ~neededBit
+  }
+  get skipped(): boolean {
+    return (this.#marks & skippedBit) !== 0
+  }
+  set skipped(next: boolean) {
+    this.#marks = next ? this.#marks | skippedBit : this.#marks & ~skippedBit
+  }
+  get rank(): number {
+    return this.#rank
+  }
+  set rank(next: number) {
+    this.#rank = next
   }
   get order(): number {
     return this.#order
@@ -225,4 +246,7 @@ export function resultOf({ state, value }: Pick<CellNode, 'state' | 'value'>): R
   }
 }
 
+const eachCell = 4,
+  eachBracket = 2
+export const weightOf = ({ program }: CellNode): number => eachCell + eachBracket * (program?.pattern?.depth ?? 0)
 export const kindBefore = (node: CellNode): Kind => (node.owner?.kind === 'data table' ? 'data table' : node.kind)

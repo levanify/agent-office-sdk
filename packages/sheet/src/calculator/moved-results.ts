@@ -2,7 +2,7 @@ import type { UserText } from '@office/core'
 import type { Area, Result, Scalar } from '../model/cell.ts'
 import type { ColumnKey, RowKey, SheetId } from '../model/ids.ts'
 import type { Workbook } from '../model/open-workbook.ts'
-import { sameScalar } from './agreeing.ts'
+import { agree, sameScalar } from './agreeing.ts'
 import { resultOf, type CellNode } from './cell-node.ts'
 import type { Before, Evaluation } from './evaluation.ts'
 import { areaOfBox } from './formula-reference.ts'
@@ -134,3 +134,6 @@ const valueOf = (result: Result): Scalar =>
   'value' in result ? result.value : 'lastKnown' in result ? result.lastKnown : null
 const sameResult = (a: Result, b: Result): boolean => a.state === b.state && sameScalar(valueOf(a), valueOf(b))
 export const placeOf = ({ at }: CellNode): PlacedCell => ({ sheet: at.sheetId, row: at.rowKey, column: at.columnKey })
+export const differs = (node: CellNode, was: Before): boolean =>
+  node.state === 'calculated' &&
+  ((was.state !== 'saved' && was.state !== 'calculated') || !agree(was.value, node.value))

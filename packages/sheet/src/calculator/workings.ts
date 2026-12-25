@@ -37,7 +37,7 @@ export class Workings {
     this.spills = new Spills(this.cells, evaluation)
     this.#evaluation = evaluation
     evaluation.forget()
-    evaluation.sitAt(this.desk, this.reads)
+    evaluation.sitAt(this.desk, this.reads, this.ripple)
     this.#orphans = this.#connect()
   }
   get orphans(): readonly CellNode[] {
@@ -131,6 +131,7 @@ export class Workings {
     owner?.dropUser(node)
     node.owner = undefined
     node.program = undefined
+    node.rank = 0
     this.#evaluation.drop(node)
     this.desk.forgetCell(node)
     const freed = this.spills.drop(node)

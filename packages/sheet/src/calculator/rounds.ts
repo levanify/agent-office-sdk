@@ -34,7 +34,9 @@ export class Rounds {
       wanted = nodes,
       was,
       trying = false,
+      seeds,
     }: {
+      readonly seeds?: Iterable<CellNode>
       readonly trying?: boolean
       readonly draws?: boolean
       readonly wanted?: readonly CellNode[]
@@ -42,11 +44,12 @@ export class Rounds {
     } = {},
   ): void {
     const { spills, ripple } = this.#workings()
-    this.#evaluation.begin(mood, this.#book.calculation, quietLoops, draws)
+    this.#evaluation.begin(mood, this.#book.calculation, quietLoops, draws, trying)
     if (was !== undefined) this.#evaluation.recall(was)
     if (mood !== 'editing') this.#workings().reads.begin(new Set())
     for (const node of nodes) node.step = steps.waiting
-    this.#evaluation.run(wanted)
+    if (seeds === undefined) this.#evaluation.run(wanted)
+    else this.#evaluation.runMoved(nodes, seeds)
     let owners = [...this.#evaluation.before.keys()].filter((n) => n.kind === 'spilling')
     if (mood === 'opening') {
       for (const owner of owners) spills.noteCramped(owner)
@@ -65,7 +68,7 @@ export class Rounds {
       if (!trying)
         for (const node of next)
           if (node.kind === 'data table' && this.#evaluation.given.has(node)) this.#reopened.add(node.owner ?? node)
-      this.#evaluation.run(next)
+      this.#evaluation.runMoved(next, seeds)
       owners = next.filter((n) => n.kind === 'spilling')
       if (round >= mostSpillRounds) {
         for (const owner of owners) this.#giveUp(owner)
