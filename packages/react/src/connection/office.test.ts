@@ -4,7 +4,9 @@ import { SmallOffice } from './small-office-cases.ts'
 import { SmallServer, pause, until } from './small-server-cases.ts'
 
 const idle = (): void => undefined
-afterEach(() => { vi.unstubAllGlobals() })
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
 
 describe('the workspace behind its screens', () => {
   it('R02 keeps a tab until everything in it is saved', async () => {
@@ -60,7 +62,12 @@ describe('the workspace behind its screens', () => {
     it.office.rest()
   })
   it('R02 finishes the work after the workspace has left the page, and R06 then leaves nothing behind', async () => {
-    const it = new SmallOffice(), asked = (): boolean => { const event = new Event('beforeunload', { cancelable: true }); window.dispatchEvent(event); return event.defaultPrevented }
+    const it = new SmallOffice(),
+      asked = (): boolean => {
+        const event = new Event('beforeunload', { cancelable: true })
+        window.dispatchEvent(event)
+        return event.defaultPrevented
+      }
     it.office.wake()
     await it.opened('a_1')
     it.server.goAway('away')
@@ -73,9 +80,15 @@ describe('the workspace behind its screens', () => {
     expect(asked()).toBe(false)
   })
   it('G07 shows a file that somebody adds after the workspace was away from the page for a while', async () => {
-    const it = new SmallOffice(), list = it.connection.library.inside.of('w_1'), shows = (title: string): boolean => { const now = list.view(); return now.state === 'ready' && now.value.entries.some((entry) => entry.title === title) }
+    const it = new SmallOffice(),
+      list = it.connection.library.inside.of('w_1'),
+      shows = (title: string): boolean => {
+        const now = list.view()
+        return now.state === 'ready' && now.value.entries.some((entry) => entry.title === title)
+      }
     for (const person of ['ben', 'cem']) {
-      const leaves = it.office.wake(), life = new Lifetime()
+      const leaves = it.office.wake(),
+        life = new Lifetime()
       life.follow(list.subscribe, idle)
       await until(() => shows('Private to ana') || shows('Private to ben'), 'the list is there')
       await pause(50)
@@ -104,7 +117,9 @@ describe('the workspace behind its screens', () => {
   it('E05 keeps the words with a file that cannot be opened again, asks before it throws them away, and signs nobody out', async () => {
     const it = new SmallOffice()
     it.office.wake()
-    const view = await it.opened('a_1'), file = it.fileOf('a_1'), now = file.view()
+    const view = await it.opened('a_1'),
+      file = it.fileOf('a_1'),
+      now = file.view()
     if (now.state !== 'open') throw new Error('It is open')
     now.opened.host.begin({ place: 'a', was: '', finish: () => undefined, refused: () => undefined }).typed('My words')
     expect(view().unfinished).toBe(1)
@@ -112,10 +127,21 @@ describe('the workspace behind its screens', () => {
     it.server.answerOnly([500, 'took_too_long'])
     it.server.cut()
     await until(() => file.view().state === 'failed', 'it cannot be opened')
-    const words = (): readonly string[] | undefined => it.connection.kept.view().get('a_1')?.map(({ text }) => text)
-    expect([file.view(), words(), it.connection.isUnsaved('a_1')]).toMatchObject([{ failure: { reason: 'took_too_long' } }, ['My words'], true])
+    const words = (): readonly string[] | undefined =>
+      it.connection.kept
+        .view()
+        .get('a_1')
+        ?.map(({ text }) => text)
+    expect([file.view(), words(), it.connection.isUnsaved('a_1')]).toMatchObject([
+      { failure: { reason: 'took_too_long' } },
+      ['My words'],
+      true,
+    ])
     it.office.close('a_1')
-    expect([it.office.view().tabs, it.connection.leaving.view()[0]?.why]).toEqual([['a_1'], expect.stringContaining('was not saved')])
+    expect([it.office.view().tabs, it.connection.leaving.view()[0]?.why]).toEqual([
+      ['a_1'],
+      expect.stringContaining('was not saved'),
+    ])
     it.connection.stay('a_1')
     await expect(it.connection.signOut()).rejects.toMatchObject({ reason: 'unsaved' })
     it.server.answerOnly(undefined)
@@ -155,8 +181,11 @@ describe('the workspace behind its screens', () => {
     it.office.wake()
     const before = await it.opened('a_1')
     expect(before().reader.values.get('secret')).toBe(99)
-    const states: string[] = [], file = it.fileOf('a_1')
-    new Lifetime().follow(file.subscribe, () => { states.push(file.view().state) })
+    const states: string[] = [],
+      file = it.fileOf('a_1')
+    new Lifetime().follow(file.subscribe, () => {
+      states.push(file.view().state)
+    })
     it.server.become('viewer')
     it.server.cut()
     await until(() => states.includes('open'), 'it is open again')
@@ -166,7 +195,9 @@ describe('the workspace behind its screens', () => {
     it.office.rest()
   })
   it('V09 says on an open page who closed the organisation, and where else the person can work', async () => {
-    const it = new SmallOffice(), { session } = it.connection, says = 'One is closed, because Olga asked to delete it'
+    const it = new SmallOffice(),
+      { session } = it.connection,
+      says = 'One is closed, because Olga asked to delete it'
     it.office.wake()
     await it.opened('a_1')
     it.closes(says)
@@ -174,8 +205,14 @@ describe('the workspace behind its screens', () => {
     expect(session.view()).toMatchObject({ state: 'out', was: { organisation: { id: 'o_1' } }, why: says })
     await session.again()
     expect(session.view()).toMatchObject({ state: 'out', why: says })
-    await until(() => { const now = session.view(); return now.state === 'out' && now.places?.length === 2 }, 'the other places are known')
-    expect(session.view()).toMatchObject({ places: [{ id: 'o_1' }, { id: 'o_2' }], was: { organisation: { id: 'o_1' } } })
+    await until(() => {
+      const now = session.view()
+      return now.state === 'out' && now.places?.length === 2
+    }, 'the other places are known')
+    expect(session.view()).toMatchObject({
+      places: [{ id: 'o_1' }, { id: 'o_2' }],
+      was: { organisation: { id: 'o_1' } },
+    })
     it.closes(undefined)
     await session.workIn('o_1')
     expect(session.view()).toMatchObject({ state: 'in', me: { organisation: { id: 'o_1' } } })
@@ -183,7 +220,8 @@ describe('the workspace behind its screens', () => {
     it.office.rest()
   })
   it('V07 offers no change of an open file while nothing can be changed, and offers it again afterwards', async () => {
-    const it = new SmallOffice(), { session } = it.connection
+    const it = new SmallOffice(),
+      { session } = it.connection
     it.office.wake()
     const view = await it.opened('a_1')
     expect([view().role, view().hasRole]).toEqual(['editor', 'editor'])
@@ -201,10 +239,12 @@ describe('the workspace behind its screens', () => {
     it.office.rest()
   })
   it('P04 shows nothing of the person before to the next one', async () => {
-    const it = new SmallOffice(), { library, people } = it.connection
+    const it = new SmallOffice(),
+      { library, people } = it.connection
     it.office.wake()
     await it.opened('a_1')
-    const life = new Lifetime(), lists = [library.bin, library.shared, library.workspaces, people]
+    const life = new Lifetime(),
+      lists = [library.bin, library.shared, library.workspaces, people]
     for (const list of lists) life.follow(list.subscribe, idle)
     await until(() => lists.every((one) => one.view().state === 'ready'), 'Ana sees them')
     life.close()
@@ -227,7 +267,8 @@ describe('the workspace behind its screens', () => {
     it.office.rest()
   })
   it('U08 opens a file clicked during sign-in without asking for the person on the expired session', async () => {
-    const next = Promise.withResolvers<string>(), it = new SmallOffice(new SmallServer(), () => next.promise)
+    const next = Promise.withResolvers<string>(),
+      it = new SmallOffice(new SmallServer(), () => next.promise)
     it.holdMe()
     it.office.renew()
     it.office.wake()
@@ -240,9 +281,11 @@ describe('the workspace behind its screens', () => {
     it.office.rest()
   })
   it('P01 does not let an old answer bring back the person before', async () => {
-    const it = new SmallOffice(), { session } = it.connection
+    const it = new SmallOffice(),
+      { session } = it.connection
     it.holdMe()
-    const first = session.who(), second = session.again()
+    const first = session.who(),
+      second = session.again()
     await until(() => it.asked === 2, 'both were asked')
     it.answerMe(1, 'ben')
     await second

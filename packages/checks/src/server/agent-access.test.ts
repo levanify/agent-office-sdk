@@ -53,8 +53,7 @@ describe('people, groups, organisations and agents of Agent Access', () => {
   }
   const sees = async (who: Caller, id: string): Promise<boolean> =>
     !('refused' in (await who.send('fetch', { id, what: 'content' })))
-  const found = async (who: Caller, query: string): Promise<readonly string[]> =>
-    [
+  const found = async (who: Caller, query: string): Promise<readonly string[]> => [
     ...new Set(Results.parse(await who.do('search', { query })).results.map(({ id }) => id)),
   ]
   const opens = async (who: Caller, id: string): Promise<LivePerson> => {
@@ -104,7 +103,9 @@ describe('people, groups, organisations and agents of Agent Access', () => {
     expect(await found(agent, 'walrus')).toEqual(files.slice(0, 1))
     expect([await sees(agent, files[1] ?? ''), await sees(agent, files[2] ?? '')]).toEqual([false, false])
     expect(await found(alone, 'walrus')).toEqual(files.slice(2))
-    expect((await asks(alone, 'POST', files[2] ?? '', { principal: everybodyIn(acme), role: 'viewer' })).status).toBe(400)
+    expect((await asks(alone, 'POST', files[2] ?? '', { principal: everybodyIn(acme), role: 'viewer' })).status).toBe(
+      400,
+    )
   })
   it('T06 lets an agent that only reads read, and lets no agent share', async () => {
     const id = await make('For agents'),

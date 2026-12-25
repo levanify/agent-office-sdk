@@ -73,8 +73,7 @@ async function goesThrough(who, action, input) {
   const id = asked.approvalUrl.split('/').at(-1)
   return who.do('decide', { id, decisions: [{ item: id, choice: 'approve' }], changeId: changeId() })
 }
-const isOpenTo = async (who, id) =>
-  (await who.do('fetch', { id, what: 'content' })).refused === undefined
+const isOpenTo = async (who, id) => (await who.do('fetch', { id, what: 'content' })).refused === undefined
 const filesOf = async (at) => (await readdir(at, { recursive: true })).sort().join()
 
 try {

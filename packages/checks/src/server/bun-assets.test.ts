@@ -11,7 +11,11 @@ it('V01 honors a cached asset validator and serves the requested bytes on the Bu
     await mkdir(join(place.folder, 'assets'))
     await writeFile(join(place.folder, 'assets/app.js'), 'let a = 12')
     const { office } = await startAt(place, {
-      address: 'http://127.0.0.1', port: 0, appFolder: place.folder, files: join(place.folder, 'files'), record: join(place.folder, 'record'),
+      address: 'http://127.0.0.1',
+      port: 0,
+      appFolder: place.folder,
+      files: join(place.folder, 'files'),
+      record: join(place.folder, 'record'),
       server: 'asset verification',
     })
     server = office
@@ -31,10 +35,19 @@ it('V01 honors a cached asset validator and serves the requested bytes on the Bu
     const last = await read({ range: 'bytes=-2' })
     expect([last.status, await last.text()]).toEqual([206, '12'])
     const outside = await read({ range: 'bytes=10-' })
-    expect([outside.status, outside.headers.get('content-range'), await outside.text()]).toEqual([416, 'bytes */10', ''])
+    expect([outside.status, outside.headers.get('content-range'), await outside.text()]).toEqual([
+      416,
+      'bytes */10',
+      '',
+    ])
     const { size } = await stat(new URL('../../../draw/fonts/Caladea-Regular.ttf', import.meta.url))
     const font = await fetch(url + '/fonts/Caladea-Regular.ttf', { method: 'HEAD' })
-    expect([font.status, font.headers.get('cache-control'), font.headers.get('content-length'), await font.text()]).toEqual([200, 'public, max-age=86400', String(size), ''])
+    expect([
+      font.status,
+      font.headers.get('cache-control'),
+      font.headers.get('content-length'),
+      await font.text(),
+    ]).toEqual([200, 'public, max-age=86400', String(size), ''])
     expect((await fetch(url + '/assets/absent.js')).status).toBe(404)
   } finally {
     await server?.close()

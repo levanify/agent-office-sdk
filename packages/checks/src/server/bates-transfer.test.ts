@@ -12,7 +12,8 @@ it('L09 retains PDF Bates reservations across bin recovery and an encrypted tran
   const outside = await mkdtemp(join(tmpdir(), 'pdf-bates-'))
   const people = somePeople()
   const launch = async (name: string) => {
-    const { place: found, port } = await pdfPlace(), place = { ...found, people }
+    const { place: found, port } = await pdfPlace(),
+      place = { ...found, people }
     const files = { list: join(outside, name + '.txt'), number: join(outside, name + '-last') }
     const office = openOffice(place, { types: [pdfPages()], outside: files, origin: 'http://127.0.0.1:' + port })
     await office.listen({ port })
@@ -44,7 +45,12 @@ it('L09 retains PDF Bates reservations across bin recovery and an encrypted tran
       await here.place.database.ask('update move_out set goes_from = now() where organisation_id = $1', [organisation])
       const from = await mkdtemp(join(outside, 'move-'))
       await moveOut({ owner: here.place.database.owner, files: here.place.folder, organisation, to: from })
-      const done = await moveIn({ owner: there.place.database.owner, files: there.place.folder, from, privateKey: own.privateKey })
+      const done = await moveIn({
+        owner: there.place.database.owner,
+        files: there.place.folder,
+        from,
+        privateKey: own.privateKey,
+      })
       const opening = await finishMove({
         owner: here.place.database.owner,
         outside: here.files,

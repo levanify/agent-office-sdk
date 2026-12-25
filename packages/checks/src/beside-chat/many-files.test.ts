@@ -7,10 +7,11 @@ import { Site } from './site.ts'
 
 describe('a workspace with 50,000 files', () => {
   let site: Site, acme: Company, boss: Caller
-  const focused = (page: Page): Promise<string> => page.evaluate(() => document.activeElement?.getAttribute('aria-label') ?? document.activeElement?.textContent ?? '')
+  const focused = (page: Page): Promise<string> =>
+    page.evaluate(() => document.activeElement?.getAttribute('aria-label') ?? document.activeElement?.textContent ?? '')
   const row = (page: Page, name: string) => page.getByRole('main').getByRole('button', { name, exact: true })
   const tabTo = async (page: Page, name: string): Promise<void> => {
-    for (let presses = 0; presses < 60 && await focused(page) !== name; presses++) await page.keyboard.press('Tab')
+    for (let presses = 0; presses < 60 && (await focused(page)) !== name; presses++) await page.keyboard.press('Tab')
     expect(await focused(page)).toBe(name)
   }
   beforeAll(async () => {
@@ -19,12 +20,21 @@ describe('a workspace with 50,000 files', () => {
     boss = acme.boss
     await hasManyFiles(site)
   }, 240_000)
-  afterAll(async () => { await site.close() })
+  afterAll(async () => {
+    await site.close()
+  })
 
   it('G07 shows all that is shared with a person and all that is in the bin, also more than one page of it', async () => {
-    const eve = await joins(site.office, acme, 'eve'), { ask } = site.database, names = async (page: Page): Promise<number> => page.locator('.ao-row-name').count()
-    await ask(`insert into "grant" (organisation_id, id, principal, artifact_id, role) select a.organisation_id, 'g_eve' || a.id, $1, a.id, 1 from artifact a where a.id like 'a_many%' order by a.id limit 1200`, [await principalOf(eve)])
-    await ask(`update artifact set gone = true, gone_at = now(), folder_id = null where id in (select id from artifact where id like 'a_many%' order by id desc limit 1100)`)
+    const eve = await joins(site.office, acme, 'eve'),
+      { ask } = site.database,
+      names = async (page: Page): Promise<number> => page.locator('.ao-row-name').count()
+    await ask(
+      `insert into "grant" (organisation_id, id, principal, artifact_id, role) select a.organisation_id, 'g_eve' || a.id, $1, a.id, 1 from artifact a where a.id like 'a_many%' order by a.id limit 1200`,
+      [await principalOf(eve)],
+    )
+    await ask(
+      `update artifact set gone = true, gone_at = now(), folder_id = null where id in (select id from artifact where id like 'a_many%' order by id desc limit 1100)`,
+    )
     const shared = await site.as(eve, '/shared')
     await until(() => names(shared.page), 1200)
     await shared.context.close()
@@ -36,7 +46,8 @@ describe('a workspace with 50,000 files', () => {
   it('G07 is used with the keyboard alone: open a folder, rename, choose several, bring them to the bin and back', async () => {
     const folder = idIn(await boss.do('create', { type: 'folder', title: 'A folder by keyboard', in: acme.shared }))
     for (const title of ['One', 'Two', 'Three']) await boss.do('create', { type: 'spreadsheet', title, in: folder })
-    const { page, context } = await site.as(boss), titles = (): Promise<readonly string[]> => page.locator('.ao-row-name').allInnerTexts()
+    const { page, context } = await site.as(boss),
+      titles = (): Promise<readonly string[]> => page.locator('.ao-row-name').allInnerTexts()
     await page.getByRole('button', { name: 'Open Shared' }).waitFor()
     await tabTo(page, 'Shared')
     await page.keyboard.press('Enter')

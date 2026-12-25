@@ -41,7 +41,13 @@ export interface Leaving {
 const keyOf = ({ person, organisation }: Me): string => `${person.id} ${organisation.id}`
 function fileOf({ settings, view }: Office): string | undefined {
   const { screen } = view()
-  return settings.signIn !== undefined ? undefined : screen.at === 'file' ? screen.id : screen.at === 'review' ? screen.file : undefined
+  return settings.signIn !== undefined
+    ? undefined
+    : screen.at === 'file'
+      ? screen.id
+      : screen.at === 'review'
+        ? screen.file
+        : undefined
 }
 const everySoOften = 20_000
 const lookAgainAfter = 120_000

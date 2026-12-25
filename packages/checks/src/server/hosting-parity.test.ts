@@ -130,7 +130,7 @@ function storage(place: Place, setup: Setup): Storage {
     files: service?.files ?? inspect,
     inspect,
     close: async () => {
-        db.close()
+      db.close()
     },
   }
 }

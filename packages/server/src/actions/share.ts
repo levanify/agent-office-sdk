@@ -50,11 +50,7 @@ async function sharedFile(work: Work, id: string): Promise<Opened | About | Refu
     (await work.tx.all(link.into, { artifact: id })).length === 0
   return isAsItArrived ? about : opened
 }
-async function carryOut(
-  work: Work,
-  input: Input,
-  opened: About | undefined,
-): Promise<string | Refusal> {
+async function carryOut(work: Work, input: Input, opened: About | undefined): Promise<string | Refusal> {
   const { change, id } = input,
     about = { workspace: id.startsWith('w_') ? id : null, artifact: id.startsWith('a_') ? id : null }
   if (change.kind === 'give') {
@@ -72,8 +68,7 @@ async function carryOut(
       no = await stays(work, input, from)
     if (no !== undefined) return no
     const taken = await work.tx.tell(grant.remove, { about: id, whose: from })
-    const made =
-      about.workspace === null ? 0 : await work.tx.tell(sharing.dropMade, { workspace: id, principal: from })
+    const made = about.workspace === null ? 0 : await work.tx.tell(sharing.dropMade, { workspace: id, principal: from })
     if (its === undefined || taken + made === 0)
       return refuse(
         'invalid',
@@ -98,10 +93,7 @@ async function carryOut(
   await work.tx.tell(artifact.toWorkspace, { id, workspace: to.id })
   return `Move it to the workspace "${to.name}"`
 }
-const changed = (
-  before: readonly Reader[],
-  after: readonly Reader[],
-): readonly Pick<Crossing, 'name' | 'detail'>[] => {
+const changed = (before: readonly Reader[], after: readonly Reader[]): readonly Pick<Crossing, 'name' | 'detail'>[] => {
   const was = new Map(before.map((r) => [r.id, r.role])),
     now = new Map(after.map((r) => [r.id, r.role]))
   const gets = after
@@ -162,11 +154,7 @@ export const share = (): Carried =>
       return finished(id)
     },
   })
-async function changing(
-  work: Work,
-  input: Input,
-  opened: Opened | About | undefined,
-): Promise<Told | Refusal> {
+async function changing(work: Work, input: Input, opened: Opened | About | undefined): Promise<Told | Refusal> {
   const readers = () =>
     opened === undefined
       ? work.tx.all(sharing.workspaceReaders, { workspace: input.id })

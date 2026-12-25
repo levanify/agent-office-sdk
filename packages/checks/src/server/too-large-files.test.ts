@@ -78,7 +78,9 @@ describe('a file that is too large for this server', () => {
       refused: 'too_large',
     })
     good(await acme.boss.approve(await acme.boss.do('share', { id: copy, change: { kind: 'restrict', on: false } })))
-    expect(await boss.send('share', { ...gives(shared, whomOf(acme, 'ben')), changeId: boss.changeId() })).toMatchObject({
+    expect(
+      await boss.send('share', { ...gives(shared, whomOf(acme, 'ben')), changeId: boss.changeId() }),
+    ).toMatchObject({
       refused: 'too_large',
       message: saying('"Arrived"'),
     })

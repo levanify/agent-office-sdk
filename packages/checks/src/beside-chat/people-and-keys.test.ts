@@ -1,19 +1,39 @@
 import { generateKeyPairSync, sign } from 'node:crypto'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { BrowserContext, Locator, Page } from 'playwright-core'
-import { agentOf, comesIn, company, everybodyIn, good, idIn, joins, leaves, peopleOf, personIn, tokenOf, type Caller, type Company } from '../server/test-office.ts'
+import {
+  agentOf,
+  comesIn,
+  company,
+  everybodyIn,
+  good,
+  idIn,
+  joins,
+  leaves,
+  peopleOf,
+  personIn,
+  tokenOf,
+  type Caller,
+  type Company,
+} from '../server/test-office.ts'
 import { cellsOf, saved, toCell, until } from './hands.ts'
 import { Site } from './site.ts'
 
 const day = 86_400_000
-const ours = generateKeyPairSync('ed25519'), coded = (value: unknown): string => Buffer.from(JSON.stringify(value)).toString('base64url')
+const ours = generateKeyPairSync('ed25519'),
+  coded = (value: unknown): string => Buffer.from(JSON.stringify(value)).toString('base64url')
 function licenceFor(days: number): { readonly file: string; readonly publicKey: string } {
-  const lastDay = new Date(Date.now() + days * day).toISOString().slice(0, 10), text = `${coded({ alg: 'EdDSA', typ: 'office-licence' })}.${coded({ id: 'l1', customer: 'Acme', issued: new Date().toISOString(), lastDay })}`
-  return { file: `${text}.${sign(null, Buffer.from(text), ours.privateKey).toString('base64url')}`, publicKey: ours.publicKey.export({ type: 'spki', format: 'pem' }).toString() }
+  const lastDay = new Date(Date.now() + days * day).toISOString().slice(0, 10),
+    text = `${coded({ alg: 'EdDSA', typ: 'office-licence' })}.${coded({ id: 'l1', customer: 'Acme', issued: new Date().toISOString(), lastDay })}`
+  return {
+    file: `${text}.${sign(null, Buffer.from(text), ours.privateKey).toString('base64url')}`,
+    publicKey: ours.publicKey.export({ type: 'spki', format: 'pem' }).toString(),
+  }
 }
-const part = (page: Page, title: string) => page.locator('.ao-part').filter({ has: page.getByRole('heading', { name: title }) })
+const part = (page: Page, title: string) =>
+  page.locator('.ao-part').filter({ has: page.getByRole('heading', { name: title }) })
 
-describe('people, sharing and agents in our own app', () => {
+describe('people, teams and keys in our own app', () => {
   let site: Site, acme: Company, boss: Caller, ben: Caller
   beforeAll(async () => {
     site = await Site.open({ licence: licenceFor(12) })
@@ -21,8 +41,12 @@ describe('people, sharing and agents in our own app', () => {
     boss = acme.boss
     ben = await joins(site.office, acme, 'ben')
   }, 240_000)
-  afterAll(async () => { await site.close() })
-  const signsIn = async (context: BrowserContext, name: string): Promise<void> => { await context.addCookies(comesIn(site.office, personIn(acme, name), acme.id).cookies(site.address).slice(0, 1)) }
+  afterAll(async () => {
+    await site.close()
+  })
+  const signsIn = async (context: BrowserContext, name: string): Promise<void> => {
+    await context.addCookies(comesIn(site.office, personIn(acme, name), acme.id).cookies(site.address).slice(0, 1))
+  }
   const sharing = async (page: Page): Promise<Locator> => {
     await page.getByRole('button', { name: 'Share', exact: true }).click()
     await page.getByRole('button', { name: 'Add or change people' }).click()
@@ -30,9 +54,12 @@ describe('people, sharing and agents in our own app', () => {
   }
 
   it('P01 leads a person to sign in and back to the file they came for', async () => {
-    const id = await boss.do('create', { type: 'spreadsheet', title: 'Came for this', in: acme.shared }).then(idIn), { page, context } = await site.window()
+    const id = await boss.do('create', { type: 'spreadsheet', title: 'Came for this', in: acme.shared }).then(idIn),
+      { page, context } = await site.window()
     await page.goto(`${site.address}/files/${id}`)
-    expect(await page.getByRole('link', { name: 'Sign in', exact: true }).getAttribute('href')).toBe(`${site.address}/access/signin?${new URLSearchParams({ return: `/files/${id}` }).toString()}`)
+    expect(await page.getByRole('link', { name: 'Sign in', exact: true }).getAttribute('href')).toBe(
+      `${site.address}/access/signin?${new URLSearchParams({ return: `/files/${id}` }).toString()}`,
+    )
     await signsIn(context, 'boss')
     await page.reload()
     await page.getByRole('grid').waitFor()
@@ -44,9 +71,18 @@ describe('people, sharing and agents in our own app', () => {
     await context.close()
   })
   it('O04 lets a person with several organisations choose where to work, and opens a file of another one where it is', async () => {
-    const other = await company(site.office, 'other'), id = idIn(await other.boss.do('create', { type: 'spreadsheet', title: 'In the other one', in: other.shared }))
+    const other = await company(site.office, 'other'),
+      id = idIn(await other.boss.do('create', { type: 'spreadsheet', title: 'In the other one', in: other.shared }))
     peopleOf(site.office).join(personIn(acme, 'ben'), other.id)
-    good(await other.boss.approve(await other.boss.send('share', { id: other.shared, change: { kind: 'give', to: everybodyIn(other), role: 'viewer' }, changeId: other.boss.changeId() })))
+    good(
+      await other.boss.approve(
+        await other.boss.send('share', {
+          id: other.shared,
+          change: { kind: 'give', to: everybodyIn(other), role: 'viewer' },
+          changeId: other.boss.changeId(),
+        }),
+      ),
+    )
     const { page, context } = await site.as(ben)
     await page.getByRole('button', { name: 'Work somewhere else' }).click()
     await page.getByRole('menuitem', { name: 'Only me' }).click()
@@ -64,7 +100,9 @@ describe('people, sharing and agents in our own app', () => {
   })
   it('P03 shares a file with a group in the window of Agent Access, and everybody in the group sees it', async () => {
     peopleOf(site.office).group('Deal team', acme.id, personIn(acme, 'ben'))
-    const id = idIn(await boss.do('create', { type: 'spreadsheet', title: 'For the deal team' })), { page, context } = await site.as(boss, `/files/${id}`), his = await site.as(ben, '/shared')
+    const id = idIn(await boss.do('create', { type: 'spreadsheet', title: 'For the deal team' })),
+      { page, context } = await site.as(boss, `/files/${id}`),
+      his = await site.as(ben, '/shared')
     await his.page.getByText('Nothing here yet').waitFor()
     const window = await sharing(page)
     await window.getByRole('combobox', { name: 'Add people' }).fill('Deal')
@@ -78,16 +116,27 @@ describe('people, sharing and agents in our own app', () => {
     await his.context.close()
   })
   it('P03 never shares with the wrong one of two people who have the same name', async () => {
-    const first = await joins(site.office, acme, 'Sam Lee'), second = await joins(site.office, acme, 'Sam Lee'), id = idIn(await boss.do('create', { type: 'spreadsheet', title: 'For one Sam' })), { page, context } = await site.as(boss, `/files/${id}`), window = await sharing(page)
+    const first = await joins(site.office, acme, 'Sam Lee'),
+      second = await joins(site.office, acme, 'Sam Lee'),
+      id = idIn(await boss.do('create', { type: 'spreadsheet', title: 'For one Sam' })),
+      { page, context } = await site.as(boss, `/files/${id}`),
+      window = await sharing(page)
     await window.getByRole('combobox', { name: 'Add people' }).fill('Sam')
     await until(() => window.getByRole('option', { name: /Sam Lee/ }).count(), 2)
-    await window.getByRole('option', { name: /Sam Lee/ }).last().click()
-    await until(async () => JSON.stringify(await second.send('fetch', { id, what: 'outline' })).includes('For one Sam'), true)
+    await window
+      .getByRole('option', { name: /Sam Lee/ })
+      .last()
+      .click()
+    await until(
+      async () => JSON.stringify(await second.send('fetch', { id, what: 'outline' })).includes('For one Sam'),
+      true,
+    )
     expect(await first.send('fetch', { id, what: 'outline' })).toMatchObject({ refused: 'not_found' })
     await context.close()
   })
   it('P07 gives the address for an agent, and stops an agent at once that the person disconnects', async () => {
-    const agent = await agentOf(boss), { page, context } = await site.as(boss, '/settings')
+    const agent = await agentOf(boss),
+      { page, context } = await site.as(boss, '/settings')
     await part(page, 'Agents and apps').getByText(`${site.address}/mcp`).waitFor()
     expect(await agent.send('search', {})).toHaveProperty('results')
     peopleOf(site.office).disallow(tokenOf(agent))
@@ -96,7 +145,8 @@ describe('people, sharing and agents in our own app', () => {
     await context.close()
   })
   it('O03 gives the files of somebody who left an owner', async () => {
-    const dan = await joins(site.office, acme, 'dan', 'editor'), id = await dan.do('create', { type: 'spreadsheet', title: 'What Dan made' })
+    const dan = await joins(site.office, acme, 'dan', 'editor'),
+      id = await dan.do('create', { type: 'spreadsheet', title: 'What Dan made' })
     await leaves(site.office, acme, 'dan')
     const { page, context } = await site.as(boss, '/settings')
     await page.getByRole('button', { name: 'Give What Dan made to somebody' }).click()
@@ -106,8 +156,12 @@ describe('people, sharing and agents in our own app', () => {
     await context.close()
   })
   it('V03 tells an administrator that the licence ends soon, and nobody else', async () => {
-    const one = await site.as(boss), two = await site.as(ben)
-    await one.page.getByText(/licence/i).first().waitFor()
+    const one = await site.as(boss),
+      two = await site.as(ben)
+    await one.page
+      .getByText(/licence/i)
+      .first()
+      .waitFor()
     await two.page.getByText('Nothing in here yet').waitFor()
     expect(await two.page.getByText(/licence/i).count()).toBe(0)
     await one.context.close()
@@ -130,12 +184,16 @@ describe('people, sharing and agents in our own app', () => {
     await site.endsSession(context)
     await page.getByRole('heading', { name: 'Sign in again' }).waitFor()
     await signsIn(context, 'flo')
-    await page.evaluate(() => { globalThis.dispatchEvent(new Event('focus')) })
+    await page.evaluate(() => {
+      globalThis.dispatchEvent(new Event('focus'))
+    })
     await until(() => page.getByRole('heading', { name: 'Sign in again' }).count(), 0)
     await page.keyboard.type('and after')
     await page.keyboard.press('Enter')
     await saved(page)
-    expect(await cellsOf(comesIn(site.office, personIn(acme, 'flo'), acme.id), id, 'Sheet1!B2')).toEqual([['before and after']])
+    expect(await cellsOf(comesIn(site.office, personIn(acme, 'flo'), acme.id), id, 'Sheet1!B2')).toEqual([
+      ['before and after'],
+    ])
     await context.close()
   })
 })

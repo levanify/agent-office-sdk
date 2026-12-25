@@ -35,7 +35,8 @@ export async function testDatabase(): Promise<{ readonly owner: string; readonly
 }
 export const toolsOfTests = (): PostgresTools => toolsInContainer(process.env['OFFICE_TEST_CONTAINER'])
 export const usualOrigin = 'http://localhost:4100'
-export const somePeople = (origin = usualOrigin): Pretend => pretendPeople({ origin, resource: `${origin}/mcp`, scopes: ['read', 'write'] })
+export const somePeople = (origin = usualOrigin): Pretend =>
+  pretendPeople({ origin, resource: `${origin}/mcp`, scopes: ['read', 'write'] })
 interface Known {
   readonly people: Pretend
   readonly origin: string
@@ -124,7 +125,11 @@ export const anyText = (): unknown => expect.any(String)
 export const listIn = <T>(reply: Reply, field: string, one: z.ZodType<T>): readonly T[] =>
   z.array(one).parse(reply[field] ?? [])
 
-const Key = z.object({ authorization: z.string().optional(), cookie: z.string().optional(), place: z.string().optional() })
+const Key = z.object({
+  authorization: z.string().optional(),
+  cookie: z.string().optional(),
+  place: z.string().optional(),
+})
 export function headersOf(key: string): Readonly<Record<string, string>> {
   const { authorization, cookie, place } = Key.parse(JSON.parse(key))
   return {

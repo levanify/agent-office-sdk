@@ -14,12 +14,15 @@ const part = /^(?!\.{1,2}$)[\w.@|:-]+$/
 
 export function filesOnDisk(root: string): FileStore {
   const within = (organisation: string, path: string): string => {
-    const home = resolve(root, organisation), at = resolve(root, path)
-    if (!part.test(organisation) || !at.startsWith(home + sep)) throw new Error('This file belongs to another organisation')
+    const home = resolve(root, organisation),
+      at = resolve(root, path)
+    if (!part.test(organisation) || !at.startsWith(home + sep))
+      throw new Error('This file belongs to another organisation')
     return at
   }
   const putAt = async (organisation: string, path: string, bytes: Uint8Array): Promise<void> => {
-    const at = within(organisation, path), half = `${at}.part`
+    const at = within(organisation, path),
+      half = `${at}.part`
     await mkdir(dirname(at), { recursive: true })
     await writeFile(half, bytes, { flush: true })
     await rename(half, at)
@@ -41,6 +44,7 @@ export function filesOnDisk(root: string): FileStore {
       }
     },
     remove: (organisation, path) => rm(within(organisation, path), { force: true }),
-    removeAll: (organisation) => rm(dirname(within(organisation, join(organisation, 'any'))), { recursive: true, force: true }),
+    removeAll: (organisation) =>
+      rm(dirname(within(organisation, join(organisation, 'any'))), { recursive: true, force: true }),
   }
 }

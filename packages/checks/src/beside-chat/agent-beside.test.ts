@@ -11,7 +11,12 @@ const Item = z.object({ id: z.string(), type: z.string(), title: z.string() })
 describe('an agent at work beside a chat', () => {
   let site: Site, address: string, nia: Caller
   const gate = new Gate()
-  const opens = async (size?: { readonly width: number; readonly height: number }): Promise<Window> => { const made = await site.window(size, { clipboard: true }); await made.page.goto(address); await made.page.getByLabel('Message').waitFor(); return made }
+  const opens = async (size?: { readonly width: number; readonly height: number }): Promise<Window> => {
+    const made = await site.window(size, { clipboard: true })
+    await made.page.goto(address)
+    await made.page.getByLabel('Message').waitFor()
+    return made
+  }
   const builds = async (page: Page): Promise<void> => {
     await page.getByRole('button', { name: 'Build the budget' }).click()
     await gate.pass()
@@ -19,17 +24,29 @@ describe('an agent at work beside a chat', () => {
     await page.getByText('The budget, a note and a slide are ready.').waitFor()
     await page.getByRole('grid').waitFor()
   }
-  const ask = async (page: Page, text: string): Promise<void> => { await page.getByLabel('Message').fill(text); await page.getByRole('button', { name: 'Send', exact: true }).click() }
-  const newest = async (type: string): Promise<string> => listIn(await nia.do('search', {}), 'results', Item).find((item) => item.type === type)?.id ?? ''
-  const folders = async (): Promise<number> => { const space = listIn(await nia.do('search', {}), 'results', Item).find((item) => item.type === 'workspace')?.id; return listIn(await nia.do('fetch', { id: space, what: 'items' }), 'items', Item).filter((item) => item.type === 'folder').length }
-  const card = (page: Page, title: string) => page.getByLabel('Chat').locator('.ao-card', { has: page.getByText(title, { exact: true }) })
+  const ask = async (page: Page, text: string): Promise<void> => {
+    await page.getByLabel('Message').fill(text)
+    await page.getByRole('button', { name: 'Send', exact: true }).click()
+  }
+  const newest = async (type: string): Promise<string> =>
+    listIn(await nia.do('search', {}), 'results', Item).find((item) => item.type === type)?.id ?? ''
+  const folders = async (): Promise<number> => {
+    const space = listIn(await nia.do('search', {}), 'results', Item).find((item) => item.type === 'workspace')?.id
+    return listIn(await nia.do('fetch', { id: space, what: 'items' }), 'items', Item).filter(
+      (item) => item.type === 'folder',
+    ).length
+  }
+  const card = (page: Page, title: string) =>
+    page.getByLabel('Chat').locator('.ao-card', { has: page.getByText(title, { exact: true }) })
   beforeAll(async () => {
     site = await Site.open()
     await site.found()
     address = await site.chat(chatPage, gate.wait)
     nia = holderOf(site.office, await (await fetch(`${address}/office-token`, { method: 'POST' })).text())
   }, 240_000)
-  afterAll(async () => { await site.close() })
+  afterAll(async () => {
+    await site.close()
+  })
 
   it('U04 undoes one request over several files, with the folder it made, or nothing', async () => {
     const { page, context } = await opens()
@@ -38,7 +55,9 @@ describe('an agent at work beside a chat', () => {
     await page.getByRole('button', { name: 'Undo all of this' }).click()
     const question = page.getByRole('dialog')
     await question.getByText('Budget slides').waitFor()
-    expect(await question.getByRole('listitem').allInnerTexts()).toEqual(expect.arrayContaining([expect.stringContaining('Budget note')]))
+    expect(await question.getByRole('listitem').allInnerTexts()).toEqual(
+      expect.arrayContaining([expect.stringContaining('Budget note')]),
+    )
     await page.getByRole('button', { name: 'No, leave it' }).click()
     await page.getByRole('button', { name: 'Undo all of this' }).waitFor()
     expect(await cellsOf(nia, id, 'Sheet1!B2')).toEqual([[1200]])
@@ -52,8 +71,11 @@ describe('an agent at work beside a chat', () => {
     await context.close()
   })
   it('U01 U09 shows several files beside the chat, opens the same file once, and loads an editor only when a file needs it', async () => {
-    const { page, context, problems } = await opens(), loaded: string[] = []
-    page.on('request', (request) => { loaded.push(new URL(request.url()).pathname) })
+    const { page, context, problems } = await opens(),
+      loaded: string[] = []
+    page.on('request', (request) => {
+      loaded.push(new URL(request.url()).pathname)
+    })
     await page.getByText('Nothing in here yet').waitFor()
     expect(await page.locator('canvas').count()).toBe(0)
     await builds(page)
@@ -114,20 +136,37 @@ describe('an agent at work beside a chat', () => {
     await page.keyboard.type(' here')
     await page.keyboard.press('Enter')
     await saved(page)
-    expect(await cellsOf(nia, id, 'Sheet1!B2:E5')).toEqual([[1320, 1485, null, null], [-800, -870, null, null], [520, 615, null, null], [null, null, null, 'still here']])
+    expect(await cellsOf(nia, id, 'Sheet1!B2:E5')).toEqual([
+      [1320, 1485, null, null],
+      [-800, -870, null, null],
+      [520, 615, null, null],
+      [null, null, null, 'still here'],
+    ])
     await context.close()
   })
   it('U03 T22 raises every number that the person selected, also far down, keeps every digit, and leaves text and formulas alone', async () => {
-    const { page, context } = await opens(), rows = 1_200
+    const { page, context } = await opens(),
+      rows = 1_200
     await builds(page)
     const id = await newest('spreadsheet')
-    await nia.edit(id, [{ edit: 'setStyle', range: 'H1:H1200', numberFormat: '@' }, { edit: 'setCells', at: 'Sheet1!G1', values: Array.from({ length: rows }, (_, row) => [row === 0 ? 0.0123 : row === 1 ? '=G1*2' : 100, 'as it is']) }])
+    await nia.edit(id, [
+      { edit: 'setStyle', range: 'H1:H1200', numberFormat: '@' },
+      {
+        edit: 'setCells',
+        at: 'Sheet1!G1',
+        values: Array.from({ length: rows }, (_, row) => [row === 0 ? 0.0123 : row === 1 ? '=G1*2' : 100, 'as it is']),
+      },
+    ])
     await toCell(page, `G1:H${rows}`)
     await ask(page, 'Raise what I selected by 10%')
     await gate.pass()
     await page.getByText('went up by 10%').waitFor()
     await page.getByText('1199 numbers changed by 10%').waitFor()
-    expect(await cellsOf(nia, id, 'Sheet1!G1:H3')).toEqual([[0.01353, 'as it is'], [0.02706, 'as it is'], [110, 'as it is']])
+    expect(await cellsOf(nia, id, 'Sheet1!G1:H3')).toEqual([
+      [0.01353, 'as it is'],
+      [0.02706, 'as it is'],
+      [110, 'as it is'],
+    ])
     expect(await cellsOf(nia, id, `Sheet1!G${rows}:H${rows}`)).toEqual([[110, 'as it is']])
     await context.close()
   })
@@ -176,7 +215,8 @@ describe('an agent at work beside a chat', () => {
     await gate.pass()
     await page.getByText('are ready').waitFor()
     await page.getByRole('grid').waitFor()
-    const id = await newest('spreadsheet'), about = page.locator('.about')
+    const id = await newest('spreadsheet'),
+      about = page.locator('.about')
     await toCell(page, 'B3')
     await until(() => about.innerText(), expect.stringContaining('Sheet1!B3'))
     await toCell(page, 'B2:C2')
@@ -186,16 +226,22 @@ describe('an agent at work beside a chat', () => {
     await nia.edit(id, [{ edit: 'insertRows', before: 'Sheet1!2', values: [['New', 5, 6]] }])
     await gate.pass()
     await page.getByText('went up by 10%').waitFor()
-    expect(await cellsOf(nia, id, 'Sheet1!A2:C4')).toEqual([['New', 5, 6], ['Revenue', 1320, 1485], ['Costs', -800, -870]])
+    expect(await cellsOf(nia, id, 'Sheet1!A2:C4')).toEqual([
+      ['New', 5, 6],
+      ['Revenue', 1320, 1485],
+      ['Costs', -800, -870],
+    ])
     await page.getByRole('button', { name: 'Send without the selection' }).click()
     await ask(page, 'Raise it by 10%')
     await until(() => page.getByText('Select some numbers in a spreadsheet first').count(), 2)
     await context.close()
   })
   it('U06 keeps typing, undo, Escape and Tab in the chat or in the file, wherever the person is', async () => {
-    const { page, context } = await opens(), message = page.getByLabel('Message')
+    const { page, context } = await opens(),
+      message = page.getByLabel('Message')
     await builds(page)
-    const id = await newest('spreadsheet'), focused = (): Promise<boolean> => message.evaluate((field) => field === document.activeElement)
+    const id = await newest('spreadsheet'),
+      focused = (): Promise<boolean> => message.evaluate((field) => field === document.activeElement)
     await toCell(page, 'E1')
     await page.keyboard.type('seven')
     await page.keyboard.press('Enter')

@@ -6,9 +6,21 @@ import { expect, it } from 'vitest'
 it('V01 gives runnable Bun examples before requiring any installation inputs [cap:WORK-H4]', () => {
   const root = fileURLToPath(new URL('../../../../', import.meta.url))
   const commands: string[] = []
-  for (const path of ['app/src/server/start-example-chat.ts', 'packaging/licence.mjs', 'packaging/try.mjs', 'packaging/try-restore.mjs']) {
-    const { status: code, stdout, stderr } = spawnSync(process.execPath, ['--no-env-file', '--no-install', path], {
-      cwd: root, env: { PATH: dirname(process.execPath) }, encoding: 'utf8', timeout: 10_000,
+  for (const path of [
+    'app/src/server/start-example-chat.ts',
+    'packaging/licence.mjs',
+    'packaging/try.mjs',
+    'packaging/try-restore.mjs',
+  ]) {
+    const {
+      status: code,
+      stdout,
+      stderr,
+    } = spawnSync(process.execPath, ['--no-env-file', '--no-install', path], {
+      cwd: root,
+      env: { PATH: dirname(process.execPath) },
+      encoding: 'utf8',
+      timeout: 10_000,
     })
     const chat = path.startsWith('app/')
     expect(code).toBe(chat || path.endsWith('licence.mjs') ? 1 : 2)

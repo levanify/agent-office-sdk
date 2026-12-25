@@ -21,7 +21,11 @@ it('U08 a page that names its own person never works as somebody else who is sig
   try {
     const company = await site.found(),
       { boss } = company,
-      token = await site.hostApp.personIn(site.address, { id: company.id, name: 'acme' }, { id: 'user-7', name: 'nia' }),
+      token = await site.hostApp.personIn(
+        site.address,
+        { id: company.id, name: 'acme' },
+        { id: 'user-7', name: 'nia' },
+      ),
       nia = holderOf(site.office, token)
     const id = idIn(await nia.do('create', { type: 'spreadsheet', title: 'Budget' }))
     await nia.edit(id, [{ edit: 'setCells', at: 'Sheet1!B2', values: [[120]] }])
@@ -30,7 +34,8 @@ it('U08 a page that names its own person never works as somebody else who is sig
     expect(await boss.send('fetch', { id, what: 'content' })).toMatchObject({ refused: 'not_found' })
 
     const { page, context } = await site.as(boss, '/robots.txt')
-    const signedIn = await context.cookies(site.address), people: string[] = []
+    const signedIn = await context.cookies(site.address),
+      people: string[] = []
     let asked = 0
     await context.route('**/office-token', async (route) => {
       asked += 1

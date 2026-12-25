@@ -275,7 +275,7 @@ export const editBatch = z.array(rawEdit).min(1).max(1_000)
 export const moving = z.union([
   taking({
     kind: z.literal('give'),
-    to: z.string().max(500).describe("The ID of a person, a group or an organisation, as the list of people gives it"),
+    to: z.string().max(500).describe('The ID of a person, a group or an organisation, as the list of people gives it'),
     role: z.enum(['viewer', 'commenter', 'editor', 'owner']),
   }),
   taking({ kind: z.literal('remove'), from: z.string().max(500) }),

@@ -244,7 +244,8 @@ export function changeFor(recorded: Recorded, role: Role, after: WorkbookReader)
     return 'open it again'
   return frozen({ ...recorded, edits: shown, undo: [], resultsBefore: undefined })
 }
-const By = z.looseObject({ by: z.string() }), Signed = z.looseObject({ by: z.string(), byName: z.string() }),
+const By = z.looseObject({ by: z.string() }),
+  Signed = z.looseObject({ by: z.string(), byName: z.string() }),
   InSource = z.looseObject({ source: By }),
   Confirmed = z.looseObject({ links: z.array(z.looseObject({ confirmedBy: z.string().optional() })) })
 export const signedBy = (edits: readonly StoredEdit[]): readonly string[] =>

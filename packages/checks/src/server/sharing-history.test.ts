@@ -1,6 +1,17 @@
 import { expect, it } from 'vitest'
 import { z } from 'zod'
-import { company, whomOf, good, idIn, isRemoved, joins, makePlace, openOffice, peopleOf, personIn } from './test-office.ts'
+import {
+  company,
+  whomOf,
+  good,
+  idIn,
+  isRemoved,
+  joins,
+  makePlace,
+  openOffice,
+  peopleOf,
+  personIn,
+} from './test-office.ts'
 
 it('P07 records only approved sharing changes and the recovery of a last-owner departure [cap:ACTION-SHARE]', async () => {
   const place = await makePlace()
@@ -77,7 +88,12 @@ it('P07 records only approved sharing changes and the recovery of a last-owner d
       { ...common, approval: keyOf(restrict), what: { kind: 'restrict', on: true } },
       { ...common, approval: keyOf(proposed), what: { kind: 'give', to, role: 'viewer' } },
       { ...common, approval: keyOf(removal), what: { kind: 'remove', from: to } },
-      { ...common, actor: admin, approval: null, what: { kind: 'give', to: `member:${team.id}:${grantee}`, role: 'owner' } },
+      {
+        ...common,
+        actor: admin,
+        approval: null,
+        what: { kind: 'give', to: `member:${team.id}:${grantee}`, role: 'owner' },
+      },
     ]
     expect(await log()).toMatchObject(expected)
     await office.close()
@@ -121,12 +137,7 @@ it('P07 attributes group, workspace role and file move records to the acting ses
       [workspace, file],
     )
     expect(rows).toMatchObject(
-      [
-        role,
-        move,
-        change,
-        remove,
-      ].map((item) => ({ ...item, actor, tenant: companyA.id, valid: true })),
+      [role, move, change, remove].map((item) => ({ ...item, actor, tenant: companyA.id, valid: true })),
     )
   } finally {
     await office.close()

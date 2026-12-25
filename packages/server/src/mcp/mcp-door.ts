@@ -84,15 +84,13 @@ function serverFor(doors: Doors, who: Entered, key: string): Server {
     const name = actionCalled(params.name)
     if (name === undefined || !toolNames(who, doors).includes(name))
       throw new McpError(ErrorCode.InvalidParams, `There is no tool called ${params.name}`)
-    const reply = await perform(doors.desk, { key }, name, params.arguments ?? {}).catch(
-      (error: unknown) => {
-        doors.report(error)
-        return refuse(
-          doors.mayTryAgain(error) ? 'again' : 'server',
-          'We could not finish this. Send the same again, with the same changeId. It is never done twice',
-        )
-      },
-    )
+    const reply = await perform(doors.desk, { key }, name, params.arguments ?? {}).catch((error: unknown) => {
+      doors.report(error)
+      return refuse(
+        doors.mayTryAgain(error) ? 'again' : 'server',
+        'We could not finish this. Send the same again, with the same changeId. It is never done twice',
+      )
+    })
     await doors.whoUses.called(key, name, 'mcp', contractVersion).catch(doors.report)
     return isRefusal(reply) ? failedWith(reply) : shown(reply)
   })

@@ -7,23 +7,40 @@ import { memo, model, slides } from './chat-files.ts'
 import { cellsOf, Gate, until } from './hands.ts'
 import { Site } from './site.ts'
 
-const Row = z.looseObject({ by: z.string(), via: z.string() }), historyOf = async (who: Caller, id: string): Promise<readonly z.infer<typeof Row>[]> => listIn(await who.do('fetch', { id, what: 'history' }), 'changes', Row), grid = (shown: Shown) => shown.view.getByRole('grid'), cell = (shown: Shown, at: string) => shown.view.getByRole('gridcell', { name: new RegExp(`^${at} `) })
-const save = (shown: Shown) => shown.view.getByRole('button', { name: 'Save' }), field = (shown: Shown, at: string) => shown.view.getByRole('textbox', { name: `New value for ${at}` })
-async function types(shown: Shown, at: string, text: string): Promise<void> { await cell(shown, at).dblclick(); await field(shown, at).fill(text) }
+const Row = z.looseObject({ by: z.string(), via: z.string() }),
+  historyOf = async (who: Caller, id: string): Promise<readonly z.infer<typeof Row>[]> =>
+    listIn(await who.do('fetch', { id, what: 'history' }), 'changes', Row),
+  grid = (shown: Shown) => shown.view.getByRole('grid'),
+  cell = (shown: Shown, at: string) => shown.view.getByRole('gridcell', { name: new RegExp(`^${at} `) })
+const save = (shown: Shown) => shown.view.getByRole('button', { name: 'Save' }),
+  field = (shown: Shown, at: string) => shown.view.getByRole('textbox', { name: `New value for ${at}` })
+async function types(shown: Shown, at: string, text: string): Promise<void> {
+  await cell(shown, at).dblclick()
+  await field(shown, at).fill(text)
+}
 
 describe('changing a file inside a chat app', () => {
   let site: Site, boss: Caller, agent: Caller, chat: ChatApp
-  const fresh = async (): Promise<readonly [string, Shown]> => { const id = await model(boss), shown = await chat.show({ id }); await shown.firstPicture(); return [id, shown] }
+  const fresh = async (): Promise<readonly [string, Shown]> => {
+    const id = await model(boss),
+      shown = await chat.show({ id })
+    await shown.firstPicture()
+    return [id, shown]
+  }
   beforeAll(async () => {
     site = await Site.open()
     boss = (await site.found()).boss
     agent = await agentOf(boss)
     chat = await ChatApp.connect(site, agent)
   }, 900_000)
-  afterAll(async () => { await chat.close(); await site.close() })
+  afterAll(async () => {
+    await chat.close()
+    await site.close()
+  })
 
   it('T23 saves a number that a person types, in the full editor too, and the history names them and says that it came through an agent', async () => {
-    const [id, shown] = await fresh(), editor = await site.as(boss, `/files/${id}`)
+    const [id, shown] = await fresh(),
+      editor = await site.as(boss, `/files/${id}`)
     await editor.page.getByRole('grid').waitFor()
     await types(shown, 'F6', '1,100')
     await field(shown, 'F6').press('Enter')
@@ -55,17 +72,23 @@ describe('changing a file inside a chat app', () => {
     await shown.context.close()
   })
   it('T23 changes a title on a slide and a paragraph of a document, and only the letters that are different', async () => {
-    const deck = await slides(boss), doc = await memo(boss), shown = await chat.show({ id: deck }), title = shown.view.getByRole('button', { name: /^title: Revenue grew 12%/i })
+    const deck = await slides(boss),
+      doc = await memo(boss),
+      shown = await chat.show({ id: deck }),
+      title = shown.view.getByRole('button', { name: /^title: Revenue grew 12%/i })
     await shown.firstPicture()
     await title.dblclick()
     await shown.view.getByRole('textbox').fill('Revenue grew 14% in the third quarter')
     await save(shown).click()
     await shown.view.getByRole('button', { name: /Revenue grew 14% in the third quarter/ }).waitFor()
-    expect(shown.calls.find((c) => c.name === 'edit')?.arguments).toMatchObject({ edits: [{ edit: 'setText', text: '4', part: { from: 14, to: 15 } }] })
+    expect(shown.calls.find((c) => c.name === 'edit')?.arguments).toMatchObject({
+      edits: [{ edit: 'setText', text: '4', part: { from: 14, to: 15 } }],
+    })
     await shown.view.getByRole('button', { name: 'Slide after' }).click()
     await shown.view.getByRole('button', { name: /What we ask the board/ }).waitFor()
     await shown.context.close()
-    const paper = await chat.show({ id: doc }), paragraph = paper.view.getByRole('button', { name: /We expect the same pace/ })
+    const paper = await chat.show({ id: doc }),
+      paragraph = paper.view.getByRole('button', { name: /We expect the same pace/ })
     await paragraph.dblclick()
     await paper.view.getByRole('textbox').press('End')
     await paper.view.getByRole('textbox').pressSequentially(' Nobody knows more.')
@@ -105,7 +128,10 @@ describe('changing a file inside a chat app', () => {
     await shown.context.close()
   })
   it('T23 offers nothing to change to those who may only look', async () => {
-    const id = await model(boss, 'Group budget', site.acme.shared), ada = await joins(site.office, site.acme, 'ada', 'viewer'), only = await ChatApp.connect(site, await agentOf(ada)), shown = await only.show({ id })
+    const id = await model(boss, 'Group budget', site.acme.shared),
+      ada = await joins(site.office, site.acme, 'ada', 'viewer'),
+      only = await ChatApp.connect(site, await agentOf(ada)),
+      shown = await only.show({ id })
     await shown.firstPicture()
     await cell(shown, 'F8').dblclick()
     await shown.view.getByText('F8', { exact: true }).waitFor()
@@ -134,7 +160,8 @@ describe('changing a file inside a chat app', () => {
     await shown.context.close()
   })
   it('T23 follows the agent without being asked, at a calm pace, and not at all while nobody can see it', async () => {
-    const [id, shown] = await fresh(), looks = (): number => shown.calls.filter((c) => c.name === 'fetch').length
+    const [id, shown] = await fresh(),
+      looks = (): number => shown.calls.filter((c) => c.name === 'fetch').length
     await agent.edit(id, [{ edit: 'setCells', at: 'Sheet1!F6', values: [[1001]] }])
     await shown.view.getByLabel('F6 1,001').waitFor()
     await shown.page.evaluate("outer.style.display = 'none'")
@@ -152,8 +179,11 @@ describe('changing a file inside a chat app', () => {
     await shown.context.close()
   })
   it('T23 says that a linked number is not current when only its source has changed', async () => {
-    const source = await model(boss), deck = await slides(boss, 'With a linked number')
-    await boss.edit(deck, [{ edit: 'linkTo', at: 'Slide 1/Title 1', part: { find: '12%' }, artifact: source, address: 'Sheet1!F6' }])
+    const source = await model(boss),
+      deck = await slides(boss, 'With a linked number')
+    await boss.edit(deck, [
+      { edit: 'linkTo', at: 'Slide 1/Title 1', part: { find: '12%' }, artifact: source, address: 'Sheet1!F6' },
+    ])
     const shown = await chat.show({ id: deck })
     await shown.firstPicture()
     expect(await shown.view.getByText('1 number is not current').count()).toBe(0)
@@ -162,10 +192,19 @@ describe('changing a file inside a chat app', () => {
     await shown.context.close()
   })
   it('T23 says so and shows nothing more when access ends while it is open', async () => {
-    const id = await model(boss, 'Group budget', site.acme.shared), mia = await joins(site.office, site.acme, 'mia', 'editor'), hers = await ChatApp.connect(site, await agentOf(mia)), shown = await hers.show({ id })
+    const id = await model(boss, 'Group budget', site.acme.shared),
+      mia = await joins(site.office, site.acme, 'mia', 'editor'),
+      hers = await ChatApp.connect(site, await agentOf(mia)),
+      shown = await hers.show({ id })
     await shown.firstPicture()
     await types(shown, 'F6', '7')
-    await boss.approve(await boss.send('share', { id: site.acme.shared, change: { kind: 'remove', from: whomOf(site.acme, 'mia') }, changeId: boss.changeId() }))
+    await boss.approve(
+      await boss.send('share', {
+        id: site.acme.shared,
+        change: { kind: 'remove', from: whomOf(site.acme, 'mia') },
+        changeId: boss.changeId(),
+      }),
+    )
     await shown.view.getByText('You have no access to this file any more, or it is gone').waitFor()
     expect(await shown.view.getByRole('grid').count()).toBe(0)
     expect(await shown.view.locator('body').innerText()).not.toContain('Group budget')
@@ -173,7 +212,18 @@ describe('changing a file inside a chat app', () => {
     await hers.close()
   })
   it('T21 does a thing once, however late or often the chat app answers', async () => {
-    const id = await model(boss), late = new Gate(), shown = await chat.show({ id }, { twice: true, answers: async (asked, go) => { if (asked.name === 'edit') await late.wait(); return go() } })
+    const id = await model(boss),
+      late = new Gate(),
+      shown = await chat.show(
+        { id },
+        {
+          twice: true,
+          answers: async (asked, go) => {
+            if (asked.name === 'edit') await late.wait()
+            return go()
+          },
+        },
+      )
     await shown.firstPicture()
     await types(shown, 'F6', '1300')
     await field(shown, 'F6').press('Enter')
@@ -184,9 +234,20 @@ describe('changing a file inside a chat app', () => {
     await shown.context.close()
   })
   it('T21 says that no answer came, and sends the same again without doing it twice', async () => {
-    const id = await model(boss), ids: unknown[] = []
+    const id = await model(boss),
+      ids: unknown[] = []
     let isDeaf = true
-    const shown = await chat.show({ id }, { answers: async (asked, go) => { if (asked.name !== 'edit') return go(); ids.push(asked.arguments?.['changeId']); const done = await go(); return isDeaf ? new Promise(() => undefined) : done } })
+    const shown = await chat.show(
+      { id },
+      {
+        answers: async (asked, go) => {
+          if (asked.name !== 'edit') return go()
+          ids.push(asked.arguments?.['changeId'])
+          const done = await go()
+          return isDeaf ? new Promise(() => undefined) : done
+        },
+      },
+    )
     await shown.firstPicture()
     await types(shown, 'F6', '1400')
     await field(shown, 'F6').press('Enter')
@@ -201,7 +262,10 @@ describe('changing a file inside a chat app', () => {
     await shown.context.close()
   }, 120_000)
   it('T23 shows a draft, says that it is one, and changes only the draft', async () => {
-    const id = await model(boss), made = await agent.edit(id, [{ edit: 'setCells', at: 'Sheet1!F6', values: [[1500]] }], { draft: 'new' }), draft = idIn(made, 'draft'), shown = await chat.show({ id, draft })
+    const id = await model(boss),
+      made = await agent.edit(id, [{ edit: 'setCells', at: 'Sheet1!F6', values: [[1500]] }], { draft: 'new' }),
+      draft = idIn(made, 'draft'),
+      shown = await chat.show({ id, draft })
     await shown.view.getByLabel('F6 1,500').waitFor()
     await shown.view.getByText('Draft', { exact: true }).waitFor()
     await types(shown, 'F9', '-300')
@@ -212,7 +276,11 @@ describe('changing a file inside a chat app', () => {
     await shown.context.close()
   })
   it('T23 asks the chat about what is chosen, opens the full file there, and fills the screen', async () => {
-    const id = await model(boss), shown = await chat.show({ id }, { can: everything, context: { theme: 'dark', availableDisplayModes: ['inline', 'fullscreen'] } })
+    const id = await model(boss),
+      shown = await chat.show(
+        { id },
+        { can: everything, context: { theme: 'dark', availableDisplayModes: ['inline', 'fullscreen'] } },
+      )
     await shown.firstPicture()
     await cell(shown, 'F8').click()
     await shown.view.getByRole('button', { name: 'Ask about F8' }).click()
@@ -223,7 +291,11 @@ describe('changing a file inside a chat app', () => {
     await until(() => Promise.resolve(shown.opened), [`${site.address}/files/${id}?place=Sheet1%21F8`])
     await shown.view.getByRole('button', { name: 'Full screen' }).click()
     await shown.view.getByRole('button', { name: 'Back to the chat' }).waitFor()
-    expect(await shown.view.locator('.chat').evaluate((all) => Math.abs(all.getBoundingClientRect().height - innerHeight) < 2)).toBe(true)
+    expect(
+      await shown.view
+        .locator('.chat')
+        .evaluate((all) => Math.abs(all.getBoundingClientRect().height - innerHeight) < 2),
+    ).toBe(true)
     expect(shown.calls).toEqual(holding({ name: 'fetch' }))
     await shown.context.close()
   })

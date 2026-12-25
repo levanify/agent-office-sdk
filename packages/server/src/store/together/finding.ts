@@ -2,12 +2,43 @@ import { z } from 'zod'
 import { count, defineTogether, given, sql } from '../db/table.ts'
 import { Lately } from './folders.ts'
 
-export const Found = z.object({ id: z.string(), type: z.string(), title: z.string(), place: z.string().nullable(), shown_at: z.string().nullable(), text: z.string().nullable(), score: count, ...Lately.shape }).readonly()
+export const Found = z
+  .object({
+    id: z.string(),
+    type: z.string(),
+    title: z.string(),
+    place: z.string().nullable(),
+    shown_at: z.string().nullable(),
+    text: z.string().nullable(),
+    score: count,
+    ...Lately.shape,
+  })
+  .readonly()
 export type Found = z.infer<typeof Found>
-export const finding = defineTogether(['artifact', 'search_entry', 'search_word', 'folder', 'grant', 'change', 'request', 'session', 'person', 'draft', 'draft_file', 'link'], {
-  stale: { gives: z.object({ id: z.string(), old: count, waiting: count }), run: sql`with linked as materialized (select l.artifact_id, l.source_id, l.state, l.checked_to from link l where l.artifact_id = any (${given('ids')})), open as materialized (select s.id, s.revision, s.gone from artifact s where s.id in (select source_id from linked) and role_on(s.id) is not null)
-    select l.artifact_id as id, count(*) filter (where l.state <> 'current' and l.checked_to >= s.revision or s.gone) as old, count(*) filter (where l.checked_to < s.revision and not s.gone) as waiting from linked l join open s on s.id = l.source_id where l.state <> 'current' or s.gone or l.checked_to < s.revision group by l.artifact_id` },
-  find: { gives: Found, run: sql`with recursive within as (select id from folder where id = ${given('where')} union select f.id from folder f join within w on f.parent_id = w.id),
+export const finding = defineTogether(
+  [
+    'artifact',
+    'search_entry',
+    'search_word',
+    'folder',
+    'grant',
+    'change',
+    'request',
+    'session',
+    'person',
+    'draft',
+    'draft_file',
+    'link',
+  ],
+  {
+    stale: {
+      gives: z.object({ id: z.string(), old: count, waiting: count }),
+      run: sql`with linked as materialized (select l.artifact_id, l.source_id, l.state, l.checked_to from link l where l.artifact_id = any (${given('ids')})), open as materialized (select s.id, s.revision, s.gone from artifact s where s.id in (select source_id from linked) and role_on(s.id) is not null)
+    select l.artifact_id as id, count(*) filter (where l.state <> 'current' and l.checked_to >= s.revision or s.gone) as old, count(*) filter (where l.checked_to < s.revision and not s.gone) as waiting from linked l join open s on s.id = l.source_id where l.state <> 'current' or s.gone or l.checked_to < s.revision group by l.artifact_id`,
+    },
+    find: {
+      gives: Found,
+      run: sql`with recursive within as (select id from folder where id = ${given('where')} union select f.id from folder f join within w on f.parent_id = w.id),
       mine as materialized (select a.id, a.type, a.title, a.title_words, a.revision = a.searched_to as fresh, v.role from artifact a join visible() v on v.artifact_id = a.id where not a.gone
         and (${given('where')}::text is null or a.workspace_id = ${given('where')} or a.id = ${given('where')} or a.folder_id in (select id from within)) and (${given('type')}::text is null or a.type = ${given('type')})),
       files as materialized (select coalesce(array_agg(id) filter (where fresh), '{}') as ids from mine),
@@ -27,6 +58,11 @@ export const finding = defineTogether(['artifact', 'search_entry', 'search_word'
       best as (select p.id, p.place, sum(p.fits * r.weight) - least(max(s.size), 2000) / 10000.0 - case when p.place is null then 0.01 else 0 end as score from pairs p join rare r using (n) join spots s on s.id = p.id and coalesce(s.place, '') = coalesce(p.place, '') group by p.id, p.place
         order by score desc, p.id, p.place nulls first offset ${given('skip')} limit ${given('limit')})
     select b.id, m.type, m.title, b.place, e.shown_at, case when e.text is null then null else left(case when e.title = '' then e.text else e.title || ': ' || e.text end, 300) end as text, b.score, l.*
-      from best b join mine m on m.id = b.id left join search_entry e on e.artifact_id = b.id and e.place = b.place left join lateral lately(b.id) l on true order by b.score desc, b.id, b.place nulls first` },
-  latest: { gives: z.object({ id: z.string(), type: z.string(), title: z.string(), workspace: z.string(), ...Lately.shape }), run: sql`with recursive within as (select id from folder where id = ${given('where')} union select f.id from folder f join within w on f.parent_id = w.id) select z.*, l.* from (select a.id, a.type, a.title, a.workspace_id as workspace, a.changed_at as at from artifact a where (a.id in (select g.artifact_id from my_grants() g) or (not a.restricted and a.workspace_id in (select g.workspace_id from my_grants() g))) and not a.gone and (${given('type')}::text is null or a.type = ${given('type')}) and (${given('where')}::text is null or a.workspace_id = ${given('where')} or a.id = ${given('where')} or a.folder_id in (select id from within)) order by a.changed_at desc, a.id offset ${given('skip')} limit ${given('limit')}) z left join lateral lately(z.id) l on true order by z.at desc, z.id` },
-})
+      from best b join mine m on m.id = b.id left join search_entry e on e.artifact_id = b.id and e.place = b.place left join lateral lately(b.id) l on true order by b.score desc, b.id, b.place nulls first`,
+    },
+    latest: {
+      gives: z.object({ id: z.string(), type: z.string(), title: z.string(), workspace: z.string(), ...Lately.shape }),
+      run: sql`with recursive within as (select id from folder where id = ${given('where')} union select f.id from folder f join within w on f.parent_id = w.id) select z.*, l.* from (select a.id, a.type, a.title, a.workspace_id as workspace, a.changed_at as at from artifact a where (a.id in (select g.artifact_id from my_grants() g) or (not a.restricted and a.workspace_id in (select g.workspace_id from my_grants() g))) and not a.gone and (${given('type')}::text is null or a.type = ${given('type')}) and (${given('where')}::text is null or a.workspace_id = ${given('where')} or a.id = ${given('where')} or a.folder_id in (select id from within)) order by a.changed_at desc, a.id offset ${given('skip')} limit ${given('limit')}) z left join lateral lately(z.id) l on true order by z.at desc, z.id`,
+    },
+  },
+)

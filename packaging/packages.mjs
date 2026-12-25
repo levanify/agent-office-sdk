@@ -104,9 +104,7 @@ function card(name, { exports, dependencies }) {
       ...Object.fromEntries(Object.entries(exports).map(([entry, path]) => [entry, entryOf(path)])),
       './package.json': './package.json',
     },
-    dependencies: Object.fromEntries(
-      Object.entries(others).map(([dependency, wants]) => [dependency, pinOf(wants)]),
-    ),
+    dependencies: Object.fromEntries(Object.entries(others).map(([dependency, wants]) => [dependency, pinOf(wants)])),
     ...(react === undefined ? {} : { peerDependencies: { react: '^19.2.0' } }),
     ...(isEngine ? { peerDependenciesMeta: { react: { optional: true } } } : {}),
   }

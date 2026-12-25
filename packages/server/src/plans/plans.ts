@@ -20,6 +20,8 @@ export interface PlanOptions {
   readonly letters?: SendLetter
 }
 const day = 86_400_000
-export const beginTrial = ({ trial: { days, ...its } }: PlanOptions, now: () => Date) => async (tx: Transaction): Promise<void> => {
-  await tx.tell(plan.begin, { ...its, waits: true, endsAt: new Date(now().getTime() + days * day) })
-}
+export const beginTrial =
+  ({ trial: { days, ...its } }: PlanOptions, now: () => Date) =>
+  async (tx: Transaction): Promise<void> => {
+    await tx.tell(plan.begin, { ...its, waits: true, endsAt: new Date(now().getTime() + days * day) })
+  }
