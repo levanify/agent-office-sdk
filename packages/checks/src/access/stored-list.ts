@@ -342,7 +342,7 @@ export const takesAway: Readonly<
   'session ended': async ({ real, ben }) => {
     const people = peopleOf(real.office),
       { person } = good(await real.office.settings.me(ben.key)),
-      { identity } = people
+      identity = people.identity.bind(people)
     const out = await real.office.http.request('/access/signout', {
       method: 'POST',
       headers: { origin: originOf(real.office), ...ben.shows },

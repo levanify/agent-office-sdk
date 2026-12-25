@@ -78,6 +78,7 @@ describe('moving an organisation', () => {
     const its = await company(office, name),
       ben = await joins(office, its, 'ben', 'editor'),
       cleo = await joins(office, its, 'cleo', 'editor')
+    for (const who of [its.boss, ben, cleo]) good(await office.settings.me(who.key))
     await fillEveryKind(its, ben)
     const plan = await its.boss.note('Plan', ['The plan', 5], its.shared),
       secret = await ben.note('Zirkonium', ['The Quetzalweg is closed'], its.shared),

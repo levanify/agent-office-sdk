@@ -27,7 +27,7 @@ export function orAsksPassword<T>(answer: T | Refusal, origin: string, id: strin
 async function ownUpload(work: Work, id: string): Promise<(UploadRow & { readonly path: string }) | Refusal> {
   const { who } = work.asking,
     { right } = work.world
-  if (who === undefined || who.only_reads) return notThere()
+  if (who === undefined || who.kind !== 'web' || who.only_reads) return notThere()
   const no = right.refusal(right.arrival(), who)
   if (no !== undefined) return no
   const its = await work.tx.one(upload.one, { id })
