@@ -137,7 +137,7 @@
     },
     {
       "path": "packages/checks/src/access/door-cases.ts",
-      "digest": "390d98ab011106e4c853a460a310b3a8e5e73c82072eb0e44ea003928d26f86e",
+      "digest": "eec56c9df691e2b3910c428c117779245d1d51d5018fd1b9c57cda688c45b527",
       "reason": "helper"
     },
     {
@@ -732,7 +732,7 @@
     },
     {
       "path": "packages/sheet/src/changing/style-input.ts",
-      "digest": "69b14b0b9e331c4e69b488f50563be04124e19e338ca6186909247bc5cbb5c9e",
+      "digest": "7bc4a15ab9b1ade92a8e484e26817a861315b847bc0f5f690a4bf1063599ad44",
       "reason": "product"
     },
     {
@@ -792,7 +792,7 @@
     },
     {
       "path": "packages/sheet/src/file/packed-cells.ts",
-      "digest": "bbd27d3a959dd57f5ece324888047067690d92117241d0d4da05c165750bced7",
+      "digest": "8e7ba68e8c5961a854db8809ddfe021f530fa22730563bf60fd24d9f54b10ef4",
       "reason": "product"
     },
     {
@@ -802,7 +802,7 @@
     },
     {
       "path": "packages/sheet/src/file/snapshot.test.ts",
-      "digest": "09ee9ca774a41d6228b17911050b072ed5d647d3738689c3ddb5352d6114864b",
+      "digest": "3b14c37e749f7d89a2d741409f3d0df3c5ef543caf35ab5678e01550698785d7",
       "reason": "test"
     },
     {
@@ -832,7 +832,7 @@
     },
     {
       "path": "packages/sheet/src/model/axis.ts",
-      "digest": "3fb37ed074d587c6f054b9193504c32c77c43e5ed981b57917a157de979aac3f",
+      "digest": "a966c9b5399ed3ad9d29a9c735f6c416a92e9862ab212a84befc2532c0f7387f",
       "reason": "product"
     },
     {
@@ -847,12 +847,12 @@
     },
     {
       "path": "packages/sheet/src/model/meaning.ts",
-      "digest": "41cd79bbd9fee920491a1604d2ca796269affc03b52c3ad939b4f6de03d26235",
+      "digest": "2b4c192464494cb7df5763dcdef194cde8c2e724ca5caa082193906887bd0e3b",
       "reason": "product"
     },
     {
       "path": "packages/sheet/src/read/checks.ts",
-      "digest": "c6a1326372e70fc3250f01a1653d41cce335ec096822019c35e432259df07b5a",
+      "digest": "ffc10d440b87f1cfeb3ada59b35048711e3bd4d5a1325077509eec110dc2c168",
       "reason": "product"
     },
     {
@@ -867,7 +867,7 @@
     },
     {
       "path": "packages/sheet/src/values/criteria.ts",
-      "digest": "eb593ae9581bd2f855da067fbf0d11dce6fb5097ba166856dc0169ee36d66d3f",
+      "digest": "d296522119167d11fe7a41016bb2dc5cf6eefcf86bcd8d8943ab0e4fa8bbc465",
       "reason": "product"
     },
     {
@@ -907,7 +907,7 @@
     },
     {
       "path": "app/src/server/settings.test.ts",
-      "digest": "20a696632aec3c61765b4e5dcf51918b4d133b1514e9b73140d0290e10cd439f",
+      "digest": "956c2734b481b31b6d555d6e62b3136167fad10fe6634d241ca13f2707aed7f5",
       "reason": "accounts-left"
     },
     {
@@ -1594,7 +1594,7 @@
       "path": "packages/sheet/src/layout/table-looks.ts",
       "digest": "8cc92a21767b0c8ffa7ce5b322ab956005840a5b8b23ca6025c6cd46dd6a762a",
       "now": "packages/sheet/src/calculator/table-looks.ts",
-      "nowDigest": "23c64cc5f0df6c6daef7f8e4d629eba414d239cdc14109373c6fe5a73794b003",
+      "nowDigest": "bf017d6827125d613b7f99b0375394fc35d13a65761197d1da8ac3edcda6a8c8",
       "reason": "moved"
     }
   ]
