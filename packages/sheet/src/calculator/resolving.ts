@@ -1,6 +1,6 @@
 import type { Reference, Scalar } from '../model/cell.ts'
 import { mostColumns, mostRows } from '../model/ids.ts'
-import { Range, Several, failures, type Value } from '../values/value.ts'
+import { Range, Several, failures, rangesIn, type Value } from '../values/value.ts'
 import type { References } from './call.ts'
 import type { FormulaShape } from '../model/formula-shape.ts'
 import type { CellNode } from './cell-node.ts'
@@ -17,6 +17,47 @@ export function referencesOf(cells: Cells, node: CellNode): readonly Value[] {
   const found: Value[] = []
   for (let i = 0; i < program.shape.references; i++) found.push(referenceOf(cells, program.shape, node, i))
   return found
+}
+export function readsOf(
+  cells: Cells,
+  node: CellNode,
+  take: { readonly one: (node: CellNode) => void; readonly many: (range: Range) => void },
+): void {
+  const { program } = node,
+    shape = program?.shape
+  const over = (value: Value): void => {
+    for (const range of rangesIn([value])) {
+      if (range.cell <= 0) take.many(range)
+      else {
+        const one = cells.node(range.cell)
+        if (one !== undefined) take.one(one)
+      }
+    }
+  }
+  if (shape === undefined) {
+    for (const value of program?.given ?? []) over(value)
+    return
+  }
+  for (let i = 0; i < shape.references; i++) {
+    const cell = shape.cellAt(i),
+      place = cell < 0 ? undefined : placeOf(cells, shape, node, cell),
+      found = place === undefined ? undefined : cells.wanted(place.sheet, place.row, place.column)
+    if (found !== undefined) take.one(found)
+    else if (cell < 0 || place !== undefined) over(referenceOf(cells, shape, node, i))
+  }
+}
+interface Placed {
+  readonly sheet: number
+  readonly row: number
+  readonly column: number
+}
+function placeOf(cells: Cells, shape: FormulaShape, node: CellNode, cell: number): Placed | undefined {
+  const named = shape.sheetFrom(cell),
+    sheet = named === undefined ? node.sheet : cells.numberOf(named),
+    on = sheet === undefined ? undefined : cells.sheet(sheet),
+    row = on?.rows.positionOf(shape.rowFrom(cell, node.rowKey)),
+    column = on?.columns.positionOf(shape.columnFrom(cell, node.columnKey))
+  return sheet === undefined || row === undefined || column === undefined ? undefined : { sheet, row, column }
 }
 export class ReferencesOf implements References {
   readonly #cells: Cells
@@ -38,12 +79,9 @@ export class ReferencesOf implements References {
       shape = node.program?.shape,
       cell = shape?.cellAt(place) ?? -1
     if (shape === undefined || cell < 0) return undefined
-    const named = shape.sheetFrom(cell),
-      sheet = named === undefined ? node.sheet : this.#cells.numberOf(named),
-      on = sheet === undefined ? undefined : this.#cells.sheet(sheet),
-      row = on?.rows.positionOf(shape.rowFrom(cell, node.rowKey)),
-      column = on?.columns.positionOf(shape.columnFrom(cell, node.columnKey))
-    if (sheet === undefined || row === undefined || column === undefined) return failures.reference
+    const spot = placeOf(this.#cells, shape, node, cell)
+    if (spot === undefined) return failures.reference
+    const { sheet, row, column } = spot
     const plain = this.#cells.plain(sheet, row, column)
     if (plain !== undefined) return plain
     const found = this.#cells.at(sheet, row, column)
@@ -56,12 +94,9 @@ function referenceOf(cells: Cells, shape: FormulaShape, node: CellNode, place: n
     const reference = shape.referenceAt(place, node.rowKey, node.columnKey)
     return reference === undefined ? failures.reference : resolved(cells, reference, node.sheet)
   }
-  const named = shape.sheetFrom(cell),
-    sheet = named === undefined ? node.sheet : cells.numberOf(named),
-    on = sheet === undefined ? undefined : cells.sheet(sheet),
-    row = on?.rows.positionOf(shape.rowFrom(cell, node.rowKey)),
-    column = on?.columns.positionOf(shape.columnFrom(cell, node.columnKey))
-  if (sheet === undefined || row === undefined || column === undefined) return failures.reference
+  const at = placeOf(cells, shape, node, cell)
+  if (at === undefined) return failures.reference
+  const { sheet, row, column } = at
   return new Range(sheet, row, column, row, column, cells.wanted(sheet, row, column)?.id ?? -1)
 }
 export function resolved(cells: Cells, reference: Reference, own: number, by?: Move): Value {

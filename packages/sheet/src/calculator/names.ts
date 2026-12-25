@@ -23,11 +23,12 @@ export interface Reach {
   readonly ranges: readonly Range[]
   readonly text: string
   readonly wanders: boolean
+  readonly still: boolean
   readonly asks: readonly BesideCells[]
 }
 type Spot = CellNode['at']
 const deepestNames = 200,
-  nowhere: Readonly<Reach> = { ranges: [], text: '', wanders: false, asks: [] }
+  nowhere: Readonly<Reach> = { ranges: [], text: '', wanders: false, still: true, asks: [] }
 const spanOf = ({ sheet, fromRow, fromColumn, toRow, toColumn }: Range): string =>
   `${sheet}:${fromRow}:${fromColumn}:${toRow}:${toColumn}`
 class Followed {
@@ -44,6 +45,7 @@ export class Names {
   readonly #means = new Map<string, DefinedName>()
   readonly #read = new Map<DefinedName, NamedFormula>()
   readonly #tables = new Map<string, PlacedTable>()
+  readonly #still = new Map<Pattern, Map<number, Reach>>()
   #everything: string | undefined
   constructor(book: WorkbookReader, cells: Cells, programs: Programs) {
     this.#book = book
@@ -120,8 +122,15 @@ export class Names {
           (_, i) => new Range(Math.min(from, last) + i, box.fromRow, box.fromColumn, box.toRow, box.toColumn),
         )
   }
-  readonly reach = ({ mentions, pointsElsewhere, asks }: Pattern, at: Spot): Reach =>
-    this.#reachBelow({ mentions, pointsElsewhere, asks }, at, new Followed(), 0)
+  readonly reach = (pattern: Pattern, at: Spot): Reach => {
+    const known = this.#still.get(pattern)?.get(at.sheet)
+    if (known !== undefined) return known
+    const reach = this.#reachBelow(pattern, at, new Followed(), 0)
+    if (!reach.still) return reach
+    const bySheet = this.#still.get(pattern) ?? new Map<number, Reach>()
+    this.#still.set(pattern, bySheet.set(at.sheet, reach))
+    return reach
+  }
   #reachBelow(
     { mentions, pointsElsewhere, asks }: Pick<Pattern, 'mentions' | 'pointsElsewhere' | 'asks'>,
     at: Spot,
@@ -133,13 +142,17 @@ export class Names {
       ranges: found.flatMap((r) => r.ranges),
       text: found.map((r) => r.text).join(';'),
       wanders: pointsElsewhere || found.some((r) => r.wanders),
+      still: found.every((r) => r.still),
       asks: [...new Set([...asks, ...found.flatMap((r) => r.asks)])],
     }
   }
   #reachOf(mention: Mention, at: Spot, seen: Followed, deep: number): Reach {
     switch (mention.kind) {
       case 'table':
-        return reachOver(`table ${mention.table}`, [this.tableRange(mention.table, mention.words, at)])
+        return {
+          ...reachOver(`table ${mention.table}`, [this.tableRange(mention.table, mention.words, at)]),
+          still: false,
+        }
       case 'spot':
         return mention.sheet?.book === undefined
           ? reachOver(`spot ${mention.text}`, this.spotRanges(mention.text, mention.sheet, at))
@@ -159,6 +172,7 @@ export class Names {
           ranges: [...own.ranges, ...inner.ranges],
           text: `${own.text}(${inner.text})`,
           wanders: inner.wanders,
+          still: !named.moves && inner.still,
           asks: inner.asks,
         }
       }
@@ -167,5 +181,5 @@ export class Names {
 }
 function reachOver(text: string, values: readonly Value[]): Reach {
   const ranges = rangesIn(values)
-  return { ranges, text: `${text} ${ranges.map(spanOf).join(' ')}`, wanders: false, asks: [] }
+  return { ranges, text: `${text} ${ranges.map(spanOf).join(' ')}`, wanders: false, still: true, asks: [] }
 }

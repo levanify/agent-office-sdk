@@ -79,8 +79,8 @@ export class Workings {
     return orphans
   }
   #fills(owner: CellNode): boolean {
-    const formula = this.cells.cellOf(owner)?.formula
-    return formula !== undefined && formula.kind !== 'plain'
+    const kind = this.cells.shapeOf(owner)?.kind
+    return kind !== undefined && kind !== 'plain'
   }
   #leftOver(node: CellNode, owner: CellNode): boolean {
     const area = owner.kind === 'spilling' ? undefined : this.cells.cellOf(owner)?.formula?.area,

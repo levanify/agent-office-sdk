@@ -44,11 +44,11 @@ export class ResultWriter {
     this.#workings = workings
   }
   settleQuietly(node: CellNode): void {
-    const { cells } = this.#workings(),
-      cell = cells.cellOf(node),
+    const { sheetId, rowKey, columnKey } = node.at
+    if (node.state === 'calculated' && this.#book.confirm(sheetId, rowKey, columnKey)) return
+    const cell = this.#workings().cells.cellOf(node),
       before = cell?.result
     if (cell === undefined) return
-    const { sheetId, rowKey, columnKey } = node.at
     if (node.state === 'calculated' && before?.state === 'saved')
       this.#book.putResult(sheetId, rowKey, columnKey, { state: 'calculated', value: before.value })
     else if (node.state !== 'calculated' && node.state !== before?.state)

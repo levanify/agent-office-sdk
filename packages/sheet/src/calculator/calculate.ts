@@ -341,9 +341,7 @@ export class Calculator {
     ripple.from(seeds, (node) => void reached.push(node))
     const plain = quiet.size === 0 && starts.size === 0 && this.#uncertainBefore.size === 0,
       real = new Set(plain ? [] : reached)
-    ripple.from(quiet, (node) => {
-      if (!real.has(node)) silent.add(node)
-    })
+    ripple.from(quiet, (node) => (real.has(node) ? undefined : void silent.add(node)))
     const nodes = [...reached, ...silent].filter((n) => n.calculates)
     this.#workings.reads.begin(new Set(reached.filter((n) => !n.calculates)))
     this.#rounds.keepTables(nodes, silent)
