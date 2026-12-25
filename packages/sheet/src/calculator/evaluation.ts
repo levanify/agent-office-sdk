@@ -6,6 +6,7 @@ import { Block, Range, failures, type Value } from '../values/value.ts'
 import { sameScalar } from './agreeing.ts'
 import { steps, type CellNode } from './cell-node.ts'
 import type { Desktop } from './desktop.ts'
+import { NewCells } from './new-cells.ts'
 import type { Reads } from './reads.ts'
 
 export type { Before } from './saved-answers.ts'
@@ -44,6 +45,7 @@ export class Evaluation {
   readonly #onlyExcelCells = new Set<CellNode>()
   readonly #loops = new Set<CellNode>()
   readonly #cut = new Set<CellNode>()
+  readonly #newCells = new NewCells()
   #given: ReadonlyMap<CellNode, Scalar> = new Map()
   #starts: ReadonlyMap<CellNode, Scalar> = new Map()
   #desk: Desktop | undefined
@@ -115,6 +117,7 @@ export class Evaluation {
   }
   readonly workAtMost = (work = usualWork): void => {
     this.#together = work
+    this.#newCells.clear()
     this.#cut.clear()
   }
   readonly spend = (work: number): void => {
@@ -273,6 +276,7 @@ export class Evaluation {
       this.#cramped.set(node, block)
       return failures.spill
     }
+    if (node.kind === 'spilling' && !this.#newCells.fits(node, block, this.spend)) throw this.#tooMuch
     this.#blocks.set(node, block)
     return desk.precise(node, block.at(0, 0) ?? 0)
   }

@@ -7,7 +7,7 @@ import type { SheetWords } from './formula-tokens.ts'
 import type { Operand, Tree } from './formula-tree.ts'
 import { functionGiven, functionIn, functionsStacked } from './function-inputs.ts'
 import { functionNamed } from './function-list.ts'
-import { signWork, workFor, type Habits } from './operators.ts'
+import { signWork, weighing, workFor, type Habits } from './operators.ts'
 import { isMany, spread } from './spreading.ts'
 import type { TableWords } from './table-words.ts'
 
@@ -149,7 +149,7 @@ class Compiler {
     const first = operand(firstTree)
     const steps = rest.map(({ by, right }, i) => ({
       run: operand(right),
-      work: workFor(by, scope.last && i === rest.length - 1, place),
+      work: weighing(by, workFor(by, scope.last && i === rest.length - 1, place), place),
     }))
     return (frame) => {
       let so: Value = first(frame)

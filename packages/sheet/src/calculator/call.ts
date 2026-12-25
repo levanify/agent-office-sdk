@@ -1,6 +1,7 @@
 import type { Scalar } from '../model/cell.ts'
 import type { SheetFunction, Take } from '../values/define-function.ts'
 import type { Desk } from '../values/desk.ts'
+import { weighed } from '../values/long-text.ts'
 import { toNumber, toText, toTruth } from '../values/reading.ts'
 import {
   Block,
@@ -138,7 +139,7 @@ export function callOf(f: SheetFunction, inputs: readonly Run[], spreads: Spread
         taken.push(value)
       else return failed(value) ? value : failures.value
     }
-    if (many.length === 0) return finite(f.calculate(desk, arranged(taken)))
+    if (many.length === 0) return weighed(desk, finite(f.calculate(desk, arranged(taken))))
     const eachTime =
       1 + taken.reduce((sum: number, t) => sum + (t instanceof Block ? (t.filled.rows * t.filled.columns) / 8 : 0), 0)
     const blocks = many.map((m) => blockFor(desk, m.value)),
@@ -159,7 +160,7 @@ export function callOf(f: SheetFunction, inputs: readonly Run[], spreads: Spread
         if (kind !== 'value' && isFailure(read)) return read
         all[at] = read
       }
-      const result = finite(f.calculate(desk, arranged(all)))
+      const result = weighed(desk, finite(f.calculate(desk, arranged(all))))
       return f.gives === 'block' ? firstOf(desk, result) : result
     }
     if (f.gives !== 'range') return spreadResults(desk, blocks, once)
