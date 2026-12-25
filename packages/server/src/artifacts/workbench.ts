@@ -59,10 +59,12 @@ const notComparable = (): Refusal => refuse('unsupported', 'Two files of this ki
 const noPictures = (): Refusal =>
   refuse('unsupported', 'This server cannot make pictures or PDFs. Read the content instead')
 
+const largeFile = 4_000_000
 export class Workbench {
   readonly #types: Registry
   readonly #painter: Painter | undefined
   readonly #report: (error: unknown) => void
+  readonly #tidy: () => void
   readonly #open = new Map<string, { readonly at: number; readonly file: OpenFile }>()
   #without: { readonly key: string; readonly file: OpenFile } | undefined
   #drawnFor: { readonly key: string; readonly file: OpenFile } | undefined
@@ -129,21 +131,15 @@ export class Workbench {
     entries: ({ of }) => printed(this.#shown(of).searchEntries()),
     marks: ({ of, places }) => placedIn(this.#opened(of), places),
     write: async ({ of, how }) => {
-      const file = this.#shown(of),
-        painter = this.#painter
-      const made =
-        how.format === 'office' && how.place !== undefined && file.exportSelection !== undefined
-          ? await file.exportSelection({
-              copy: how.copy,
-              title: of.title,
-              place: how.place,
-              ...(painter?.fonts === undefined ? {} : { renderer: { fonts: painter.fonts, picture: painter.picture } }),
-            })
-          : await this.#withCuts((cut) => file.writeOffice({ ...how, cut, title: of.title }))
-      if (isRefusal(made) || how.format !== 'office')
-        return isRefusal(made) ? made : { ...made, links: this.#opened(of).linksShown('viewer', how.place), faults: [] }
+      const made = await this.#written(of, how)
+      if (isRefusal(made) || how.format !== 'office') return made
       const bytes = withoutSignature(made.bytes)
-      return { ...made, bytes, links: this.#opened(of).linksShown('viewer', how.place), faults: faultsOfFile(bytes) }
+      if (bytes.length > largeFile) {
+        this.#open.delete(of.name)
+        this.#without = undefined
+        this.#tidy()
+      }
+      return { ...made, bytes, faults: faultsOfFile(bytes) }
     },
     pdf: async ({ of, place, role, slides, now, made: at }) => {
       const shown = await this.#asSeenBy(of, role)
@@ -232,7 +228,8 @@ export class Workbench {
       return isRefusal(pages) && isPdf(bytes) ? null : pages
     },
   }
-  constructor(types: Registry, painter: Painter | undefined, report: (error: unknown) => void) {
+  constructor(types: Registry, painter: Painter | undefined, report: (error: unknown) => void, tidy = () => {}) {
+    this.#tidy = tidy
     this.#types = types
     this.#painter = painter
     this.#report = report
@@ -268,6 +265,20 @@ export class Workbench {
     const type = this.#types.get(name)
     if (type === undefined) throw new Error(`Nobody has joined the type ${name} to this server`)
     return type
+  }
+  async #written(of: Paper, how: Tasks['write']['takes']['how']): Promise<Tasks['write']['gives'] | Refusal> {
+    const file = this.#shown(of),
+      painter = this.#painter,
+      made =
+        how.format === 'office' && how.place !== undefined && file.exportSelection !== undefined
+          ? await file.exportSelection({
+              copy: how.copy,
+              title: of.title,
+              place: how.place,
+              ...(painter?.fonts === undefined ? {} : { renderer: { fonts: painter.fonts, picture: painter.picture } }),
+            })
+          : await this.#withCuts((cut) => file.writeOffice({ ...how, cut, title: of.title }))
+    return isRefusal(made) ? made : { ...made, links: this.#opened(of).linksShown('viewer', how.place), faults: [] }
   }
   #opened({ name, type, from, snapshot, changes }: Paper): OpenFile {
     const had = this.#open.get(name),
