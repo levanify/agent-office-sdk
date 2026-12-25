@@ -19,7 +19,7 @@ const wait = (ms) => new Promise((go) => setTimeout(go, ms)),
   address = `http://localhost:${port}`,
   password = randomBytes(12).toString('hex'),
   secret = randomBytes(24).toString('hex')
-const { agent, changes, file } = talkTo(address)
+const { good, agent, changes, file } = talkTo(address)
 const before = {
     name: `the version before (${(await run('git', ['-C', root, 'rev-parse', '--short', ref])).stdout.trim()})`,
     at: join(folder, 'before'),
@@ -94,11 +94,35 @@ async function starts({ name, at }, owner) {
   for (let i = 0; i < 480 && server.exitCode === null; i++) {
     if (/Open http/.test(its.text)) {
       check(`${name} starts`, true)
-      return
+      return /http\S+#key=(\S+)/.exec(its.text)?.[1]
     }
     await wait(250)
   }
   throw new Error(`${name} did not start:\n${its.text}`)
+}
+const hadAccounts = async () =>
+  !(await run('git', ['-C', root, 'ls-tree', '--name-only', ref, 'packages/server/migrations/'])).stdout.includes(
+    '049-agent-access.sql',
+  )
+async function beginsAnew(owner) {
+  const key = await starts(before, owner),
+    boss = { email: 'boss@example.test', password: 'a long password for trying' }
+  const {
+    said: { arrival },
+  } = await good('/sign-in/new', { body: { key, name: 'Boss', ...boss } })
+  await good('/sign-in/found', { body: { arrival, name: 'Company' } })
+  await stops()
+  const said = await starts(next, owner).then(
+    () => '',
+    (error) => error.message,
+  )
+  check(
+    `${next.name} leaves a database with accounts alone and says why`,
+    /begin with an empty database/.test(said),
+    said,
+  )
+  await stops()
+  await starts(before, owner)
 }
 async function stops() {
   const { server } = ours
@@ -186,10 +210,7 @@ async function readsAll(its, version, files) {
     check(`${version.name} shows each of the ${one.last.revision} states before`, old.length === 0, old)
   }
 }
-
-try {
-  await unpack()
-  const owner = await database()
+async function goesBack(owner) {
   await starts(before, owner)
   const its = agent(
       signedBy(secret, address, {
@@ -210,6 +231,13 @@ try {
     for (const one of more) one.last = await seen(its, one)
     files.push(...more)
   }
+}
+
+try {
+  await unpack()
+  const owner = await database()
+  if (await hadAccounts()) await beginsAnew(owner)
+  else await goesBack(owner)
 } catch (error) {
   check(error instanceof Error ? error.message : String(error), false)
 } finally {

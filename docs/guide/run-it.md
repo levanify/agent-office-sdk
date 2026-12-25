@@ -42,7 +42,7 @@ bun --no-env-file --no-install packaging/image.mjs
 bun --no-env-file --no-install packaging/bundle.mjs
 ```
 
-`packages.mjs` builds the packages and checks the licence of every library in them. `image.mjs` builds the image `office-server:0.1.3` and then looks at each file in it. It stops if one does not belong there. `image.mjs` also makes `office-tools:0.1.3`, the same program together with the tools of Postgres, for backups. `bundle.mjs` puts the images, the compose file, some tools and this guide into one archive. Its name ends in `arm64` or `amd64`, the kind of computer it is for.
+`packages.mjs` builds the packages and checks the licence of every library in them. `image.mjs` builds the image `office-server:0.1.4` and then looks at each file in it. It stops if one does not belong there. `image.mjs` also makes `office-tools:0.1.4`, the same program together with the tools of Postgres, for backups. `bundle.mjs` puts the images, the compose file, some tools and this guide into one archive. Its name ends in `arm64` or `amd64`, the kind of computer it is for.
 
 The image is made for the kind of computer you are on. For a server with an Intel or AMD processor, when you are on a Mac with an Apple processor, do this first:
 
@@ -59,8 +59,8 @@ We have not tried the amd64 image yet.
 Copy the archive to the server. It does not need the internet from here on. Docker has to be installed.
 
 ```sh
-tar -xzf office-0.1.3-arm64.tar.gz
-cd office-0.1.3-arm64
+tar -xzf office-0.1.4-arm64.tar.gz
+cd office-0.1.4-arm64
 docker load --input images.tar
 ./start.sh
 ```
@@ -97,7 +97,7 @@ Office keeps no accounts. Set one of these three, and no more than one:
 | `HOST_APP_URL` and `HOST_APP_SECRET` | Your own application, which Office is part of. [Put it in your app](put-it-in-your-app.md) shows how. The secret has at least 32 characters |
 | `OWNER_KEY` | Nobody else. You sign in with this key, and there is nothing to share. It has at least 16 characters |
 
-For Agent Access, register Office there first. Give the address in `OFFICE_ADDRESS`, and the address of the agents, which is the same one with `/mcp`. The three values that you get belong into `.env`.
+For Agent Access, [connect Office there first](../../README.md#set-up-agent-access). The three values that you get belong into `.env`.
 
 Without any of them, a server on `localhost` makes an owner key by itself, keeps it beside the files as `owner-key` and prints it at each start. A server with another address does not start.
 
@@ -165,6 +165,8 @@ HOST_APP_SECRET=the-secret-of-the-server bun --no-env-file --no-install tools/tr
 With another kind of server, set `TRY_KEY` to the key of an agent instead. Then it does everything except the tries of a second organisation, and says so. The last line says how many checks were good. The tool needs Bun 1.5.0 on the computer where you run it.
 
 ## Update
+
+**From 0.1.0-beta.4 or earlier you cannot update.** Office kept accounts then, and this version refuses such a database and leaves it as it is. Download your files with the old version, start this one in a new folder with another `COMPOSE_PROJECT_NAME` in `.env`, and upload them again. The steps below are for later versions.
 
 1. Make a backup with `./backup.sh`.
 2. Unpack the new archive beside the old folder. Load its images with `docker load --input images.tar`.

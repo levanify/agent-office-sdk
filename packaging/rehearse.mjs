@@ -108,7 +108,7 @@ try {
   await step('restore', 'Back up, restore on a new server, over the old one, and from a damaged backup', () =>
     script('restore', 'try-restore', archive),
   )
-  await step('upgrade', `Upgrade the data of ${values.from}, go back once, and upgrade again`, () =>
+  await step('upgrade', `Upgrade from ${values.from} and go back, or say why its data cannot come along`, () =>
     script('upgrade', 'going-back', values.from),
   )
   const archives = (await readdir(join(out, 'archives'))).sort().map((name) => `archives/${name}`)

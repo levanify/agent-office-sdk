@@ -1,4 +1,4 @@
-ARG SERVER=office-server:0.1.3
+ARG SERVER=office-server:0.1.4
 FROM ${SERVER} AS server
 FROM postgres:16
 COPY --from=server /usr/local/bin/bun /usr/local/bin/bun

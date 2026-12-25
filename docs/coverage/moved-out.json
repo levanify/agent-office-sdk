@@ -1673,7 +1673,7 @@
     {
       "path": "packages/server/src/contract/announced.json",
       "before": "258d5486b82a1c30608f217d37259281708d4527b50fd0f2529c761a9fecb24b",
-      "now": "96c4a6705aed5373145f8d7117b234d92bc6c534920af96e6caa39197e4409f5"
+      "now": "a267e8c68d36b158317e6d1c46dad62a698823ff7c30d2bf8db78c6e0d50dadd"
     },
     {
       "path": "packages/server/src/contract/published.ts",
@@ -1683,7 +1683,7 @@
     {
       "path": "packages/server/src/deploy/create-server.ts",
       "before": "30213c88ce9f72f9029db9f914b067114af3d9cadd88e9a01daba47a29e6559c",
-      "now": "69ac9fb59f0bdca699e2310ba14d62a34f589cc15d03966998f4e058a56f3152"
+      "now": "152b6330b8dbddd6287ce77e7db4ea109f88a45768e9981366b5b5469560f0cf"
     },
     {
       "path": "packages/server/src/deploy/file-worker.ts",
@@ -1818,7 +1818,7 @@
     {
       "path": "packaging/container/compose.yaml",
       "before": "bbf4ae857f45ef027a928a8df3d2e598f5cbd12c47c97201c14e15a34465138e",
-      "now": "d4fe0e0851f4e5064c74d5ee4e2e0cfde77814f941cd655c16615b09234d88c5"
+      "now": "9a28bc51e0ae3b7e1235556cefb82fe5d2793500f015b8ea21cff7135b502b76"
     },
     {
       "path": "packaging/follow-guide.mjs",
@@ -1828,7 +1828,7 @@
     {
       "path": "packaging/going-back.mjs",
       "before": "cae9548aeba4e1ccb15c46801dfc0560d1bb19fa4c7750c4dda504986e4ddadb",
-      "now": "42dbf04bd6c6b4f48a62378b21e2c9a815bfc1248829426a38e3f4bcf0982565"
+      "now": "0199a6baee68987e95ae9027b4652848527bc4280378b6dcafc5c8ad5e59ae67"
     },
     {
       "path": "packaging/image-archives.ts",
@@ -1838,7 +1838,7 @@
     {
       "path": "packaging/image-tag.mjs",
       "before": "82ec6206e93cc8d20863395b63729c774435142ee624947ad96de86cc9c70528",
-      "now": "dfffed0a6a352e251baed270a778089f4dfeeb5798fdede9f7ddd6f6125262f0"
+      "now": "94304880eeb6700948985bf15e1a27c67bbee928a1bb40aa22d2681c34e6ee29"
     },
     {
       "path": "packaging/image.mjs",
@@ -1853,7 +1853,7 @@
     {
       "path": "packaging/rehearse.mjs",
       "before": "7f0ce31493be0d94092af1d4b942158ff2aae375f2cb4a48a8238af01b5cdc3a",
-      "now": "4d4dd5bfceb5b3333705a30f701f1e722ec7153f1ecb3304e10113df4b6ee477"
+      "now": "3e3ee710af2240be6951e757b2a8c97e94df470de13bea46fb5fb373889ed981"
     },
     {
       "path": "packaging/try-restore.mjs",
