@@ -5,6 +5,7 @@ import type { DefinedName, WorkbookReader } from '../model/workbook.ts'
 import { loadFormula } from './formula-text.ts'
 import { Unreadable } from './formula-tokens.ts'
 import { tokensOf, treeFrom, type Tree } from './formula-tree.ts'
+import { functionGiven, functionIn, functionsStacked } from './function-inputs.ts'
 import { functionNamed } from './function-list.ts'
 
 const deepestNames = 20
@@ -49,12 +50,29 @@ function inName(home: Home, { name, sheet }: Extract<Tree, { readonly kind: 'nam
 const tableCalled = (book: WorkbookReader, name: string): boolean =>
   book.sheets.some((s) => s.parts.tables.some((t) => t.name.toLowerCase() === name.toLowerCase()))
 function inCall(home: Home, name: string, inputs: readonly Tree[], words: readonly string[]): void {
+  const givesFunction = (at: number, known: readonly string[]): boolean => {
+    const input = inputs[at],
+      given = functionGiven(name, inputs, at),
+      stacked = functionsStacked(name, inputs, at)
+    if (stacked !== undefined) {
+      for (const one of stacked) {
+        const f = functionIn(one)
+        if (f === undefined) inTree(home, one, known)
+        else home.take({ kind: 'function', name: f })
+      }
+      return true
+    }
+    if (given === undefined || input?.kind !== 'name' || known.includes(input.name.toLowerCase())) return false
+    if (namedIn(home.book, { name: input.name, sheet: undefined }, home.sheet) !== undefined) return false
+    home.take({ kind: 'function', name: given })
+    return true
+  }
   if (name === 'LET' || name === 'LAMBDA') {
     let known = words
     for (const [i, input] of inputs.entries()) {
       if (input.kind === 'name' && i < inputs.length - 1 && (name === 'LAMBDA' || i % 2 === 0))
         known = [...known, input.name.toLowerCase()]
-      else inTree(home, input, known)
+      else if (!givesFunction(i, known)) inTree(home, input, known)
     }
     home.take({ kind: 'function', name })
     return
@@ -69,7 +87,7 @@ function inCall(home: Home, name: string, inputs: readonly Tree[], words: readon
         ? { kind: 'only Excel knows', name: `${name}(${literals.map(said).join(',')})` }
         : { kind: 'function', name },
     )
-  for (const input of inputs) inTree(home, input, words)
+  for (const [i, input] of inputs.entries()) if (!givesFunction(i, words)) inTree(home, input, words)
 }
 function inTree(home: Home, tree: Tree, words: readonly string[]): void {
   switch (tree.kind) {

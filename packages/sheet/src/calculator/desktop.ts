@@ -338,10 +338,13 @@ export class Desktop implements Workplace {
     if (!(value instanceof Range)) return failed(value) ? value : failures.reference
     const first = this.read(value, 0, 0),
       node = this.#cells.at(value.sheet, value.fromRow, value.fromColumn)
+    if (value.single && node?.kind === 'plain') return value
     if (!value.single || node?.kind !== 'spilling') return failures.reference
     const block = this.#evaluation.blockOf(node)
-    if (block === undefined)
-      return typeof first === 'object' && first !== null && first.error === '#SPILL!' ? failures.reference : value
+    if (block === undefined) {
+      if (typeof first === 'object' && first !== null && first.error === '#SPILL!') return failures.reference
+      return this.#asLastSpilled(value, node)
+    }
     return this.range(
       value.sheet,
       value.fromRow,
@@ -349,6 +352,16 @@ export class Desktop implements Workplace {
       value.fromRow + block.rows - 1,
       value.fromColumn + block.columns - 1,
     )
+  }
+  #asLastSpilled(from: Range, node: CellNode): Value {
+    const { sheet, fromRow, fromColumn } = from,
+      shows = (row: number, column: number): boolean => this.#cells.at(sheet, row, column)?.owner === node
+    let row = fromRow,
+      column = fromColumn
+    while (shows(row + 1, fromColumn)) row++
+    while (shows(fromRow, column + 1)) column++
+    this.spend((row - fromRow + column - fromColumn) / 8)
+    return this.range(sheet, fromRow, fromColumn, row, column)
   }
   readonly pivotValue = (where: Range, measure: string, pairs: readonly (readonly [string, Scalar])[]): Scalar =>
     visiblePivotValue(this, this.#book, this.#sheetAt(where.sheet), where, measure, pairs)

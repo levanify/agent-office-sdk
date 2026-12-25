@@ -16,7 +16,8 @@ import { Unreadable, bindSheet, tokensIn, withoutBound, type SheetWords, type To
 import { tokensOf, treeFrom } from './formula-tree.ts'
 import { readStored, writeStored } from './formula-stored.ts'
 import { givesBlock } from './formula-shape.ts'
-import { sheetMeant } from './named-in.ts'
+import { localWords } from './local-words.ts'
+import { namedIn, sheetMeant } from './named-in.ts'
 import { readTableWords, writeTableWords } from './table-words.ts'
 
 export interface Where {
@@ -33,7 +34,11 @@ export function readFormula(text: string, where: Where): Formula | Refusal<'inva
   if (inside.trim() === '') return refuse('invalid', 'The formula is empty')
   if (inside.length > longest) return refuse('invalid', `Excel allows ${longest} characters in a formula`)
   try {
-    const tokens = tokensIn(inside).map((t) => settled(t, where)),
+    const typed = tokensIn(inside),
+      local = localWords(typed),
+      tokens = typed.map((t, i) =>
+        t.kind === 'table' && t.table === '' && local[i]?.isLocal === true ? t : settled(t, where),
+      ),
       tree = treeFrom(tokens)
     return {
       kind: givesBlock(tree, where.book, where.sheet, references(tokens)) ? 'dynamic' : 'plain',
@@ -152,7 +157,13 @@ export function writeFormula(formula: Formula, where: Where): string {
   )
 }
 export const fileFormula = (formula: Formula, where: Where): string =>
-  written(fileTokens(tokensOf(formula), formula.kind), where)
+  written(
+    fileTokens(tokensOf(formula), formula.kind, (name) => {
+      const found = namedIn(where.book, { name, sheet: undefined }, where.sheet.id)
+      return found !== undefined && found !== 'no such sheet'
+    }),
+    where,
+  )
 export function storeFormula(formula: Formula): StoredFormula {
   const stored = { kind: formula.kind, text: LastingFormula.parse(writeStored(formula.parts)) }
   return formula.area === undefined ? stored : { ...stored, area: formula.area }

@@ -242,7 +242,10 @@ export class Evaluation {
         right = node.at.column - owner.at.column,
         shown = (value: Scalar): Scalar => desk.precise(node, value ?? 0)
       if (block === undefined && this.#cut.has(owner)) throw this.#tooMuch
-      if (block === undefined) return owner.kind === 'block' ? first : null
+      if (block === undefined) {
+        if (owner.step === steps.working) return this.#before(node).value
+        return owner.kind === 'block' ? first : null
+      }
       if (owner.kind === 'spilling')
         return down < block.rows && right < block.columns ? shown(block.at(down, right)) : null
       const r = block.rows === 1 ? 0 : down,

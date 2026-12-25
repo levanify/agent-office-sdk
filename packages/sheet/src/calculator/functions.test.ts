@@ -60,6 +60,7 @@ import { mathsCases } from './maths-cases.data.ts'
 import { statisticsCases } from './statistics-cases.data.ts'
 import { textCases } from './text-cases.data.ts'
 import { functionNames, functionNamed } from './function-list.ts'
+import { recentExamples } from './recent-examples.data.ts'
 import { publishedCases } from './published-cases.data.ts'
 import { resultOfFormula } from './worked-workbook.ts'
 
@@ -573,6 +574,7 @@ const proven = new Set(
     productExamples,
     selectionExamples,
     arrayExamples,
+    recentExamples,
     { QUERY: queryCasesFromSqlite },
     unicodeExamples,
     cases,

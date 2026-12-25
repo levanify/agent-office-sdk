@@ -10,3 +10,4 @@ export const passesWhole: ReadonlySet<string> = new Set(
   ).split(' '),
 )
 export const cutLists: ReadonlySet<string> = new Set(['SWITCH', 'TEXTAFTER', 'TEXTBEFORE', 'TEXTSPLIT'])
+export const readsEachRange: ReadonlySet<string> = new Set(['AGGREGATE', 'SUBTOTAL'])

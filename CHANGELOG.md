@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Eight more Excel functions: `GROUPBY`, `PIVOTBY`, `PERCENTOF`, `TRIMRANGE`, `REGEXTEST`, `REGEXEXTRACT`, `REGEXREPLACE` and `ISOMITTED`. Ranges such as `A1:.A100` leave out the empty cells at their ends.
+- Use the name of a function where Excel takes a `LAMBDA`, such as `BYROW(A1:C9, SUM)`. A `LAMBDA` can have optional inputs in brackets.
+
+### Fixed
+
+- Models that calculate in loops and spill now give the same numbers as Excel. Before, some cells of the spill came in as empty formulas, and the loop started from zero.
+- `SCAN` and `REDUCE` without a first value start with the first item. `SEQUENCE` spills when another function gives its size. `SUBTOTAL`, `SUMIF` and similar functions total each range that `OFFSET` gives for a list.
+
 ## 0.1.0-beta.4 (25 December 2026)
 
 The fourth beta. Its files say `0.1.3`. The [release notes](docs/release-notes.md) have the limits.

@@ -55,18 +55,26 @@ export interface Filled {
   readonly values: readonly Scalar[]
   readonly rest: Scalar
 }
+export interface Each {
+  readonly rows: number
+  readonly columns: number
+  readonly values: readonly Value[]
+}
 export class Block {
   readonly rows: number
   readonly columns: number
   readonly #filled: Filled
   readonly source: Range | undefined
+  readonly each: Each | undefined
   constructor(
     rows: number,
     columns: number,
     values: readonly Scalar[],
     filled?: { readonly rows: number; readonly columns: number; readonly rest: Scalar },
     source?: Range,
+    each?: Each,
   ) {
+    this.each = each
     this.source = source
     this.rows = rows
     this.columns = columns
@@ -81,6 +89,9 @@ export class Block {
   get filled(): Filled {
     return this.#filled
   }
+  withEach(each: Each): Block {
+    return new Block(this.rows, this.columns, this.#filled.values, this.#filled, this.source, each)
+  }
   at(row: number, column: number): Scalar {
     const { rows, columns, values, rest } = this.#filled
     return row < rows && column < columns ? (values[row * columns + column] ?? null) : rest
@@ -93,11 +104,22 @@ export class Block {
     return all
   }
 }
+export interface StackedLambda {
+  readonly called: string
+  readonly lambda: Lambda
+}
 export class Lambda {
+  readonly several: readonly StackedLambda[] | undefined
   readonly least: number
   readonly most: number
   readonly #run: (inputs: readonly Value[]) => Value
-  constructor(least: number, most: number, run: (inputs: readonly Value[]) => Value) {
+  constructor(
+    least: number,
+    most: number,
+    run: (inputs: readonly Value[]) => Value,
+    several?: readonly StackedLambda[],
+  ) {
+    this.several = several
     this.least = least
     this.most = most
     this.#run = run

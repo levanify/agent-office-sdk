@@ -1,0 +1,77 @@
+import type { Scalar } from '../model/cell.ts'
+
+export const recentExamples: Readonly<Record<string, readonly (readonly [formula: string, answer: Scalar])[]>> = {
+  ISOMITTED: [
+    ['LAMBDA(a,[b],IF(ISOMITTED(b),a,a+b))(3)', 3],
+    ['LAMBDA(a,[b],IF(ISOMITTED(b),a,a+b))(3,4)', 7],
+    ['ISOMITTED(1)', false],
+  ],
+  GROUPBY: [
+    ['ARRAYTOTEXT(GROUPBY({"y";"x";"y"},{1;2;3},SUM))', 'x, 2, y, 4, Total, 6'],
+    ['ARRAYTOTEXT(GROUPBY({"y";"x";"y"},{1;2;3},SUM,,0))', 'x, 2, y, 4'],
+    ['ARRAYTOTEXT(GROUPBY({"y";"x";"y"},{1;2;3},SUM,,-1))', 'Total, 6, x, 2, y, 4'],
+    ['ARRAYTOTEXT(GROUPBY({"y";"x";"y"},{1;2;3},SUM,,0,-2))', 'y, 4, x, 2'],
+    ['ARRAYTOTEXT(GROUPBY({"y";"x";"y"},{1;2;3},SUM,,0,,{1;1;0}))', 'x, 2, y, 1'],
+    ['ARRAYTOTEXT(GROUPBY({"Name";"x";"y"},{"Sum";2;3},SUM,3,0))', 'Name, Sum, x, 2, y, 3'],
+    ['ARRAYTOTEXT(GROUPBY({"x";"y"},{1;3},HSTACK(SUM,PERCENTOF),,0))', ', SUM, PERCENTOF, x, 1, 0.25, y, 3, 0.75'],
+    [
+      'ARRAYTOTEXT(GROUPBY({"a",1;"a",2;"b",1},{1;2;4},SUM,,2))',
+      'a, 1, 1, a, 2, 2, a, , 3, b, 1, 4, b, , 4, Grand Total, , 7',
+    ],
+    ['ARRAYTOTEXT(GROUPBY({"x";"y";"x"},{"p";"q";"r"},LAMBDA(v,TEXTJOIN("+",,v)),0,0))', 'x, p+r, y, q'],
+    ['GROUPBY({"x";"y"},{1;2;3},SUM)', { error: '#VALUE!' }],
+    ['GROUPBY({"x";"y"},{1;2},SUM,,,,{0;0})', { error: '#CALC!' }],
+  ],
+  PIVOTBY: [
+    [
+      'ARRAYTOTEXT(PIVOTBY({"x";"y";"x"},{"p";"q";"q"},{1;2;3},SUM))',
+      ', p, q, Total, x, 1, 3, 4, y, , 2, 2, Total, 1, 5, 6',
+    ],
+    ['ARRAYTOTEXT(PIVOTBY({"x";"y";"x"},{"p";"q";"q"},{1;2;3},SUM,,0,,0))', ', p, q, x, 1, 3, y, , 2'],
+    ['ARRAYTOTEXT(PIVOTBY({"x";"y"},{"p";"p"},{1;3},PERCENTOF,,0,,0))', ', p, x, 0.25, y, 0.75'],
+  ],
+  TRIMRANGE: [
+    ['ARRAYTOTEXT(TRIMRANGE(A1:C9))', '10, 1, a, 20, 2, b, 30, 3, bb'],
+    ['ROWS(TRIMRANGE(A1:C9,2))', 3],
+    ['ROWS(TRIMRANGE(A1:C9,1))', 9],
+    ['ROWS(A1:.A9)', 3],
+    ['ROWS(A1.:A9)', 9],
+    ['ROWS(A1.:.A9)', 3],
+    ['COLUMNS(A1:.Z1)', 3],
+    ['TRIMRANGE(A1:A3,4)', { error: '#VALUE!' }],
+  ],
+  PERCENTOF: [
+    ['PERCENTOF({1;2},{1;2;5})', 0.375],
+    ['PERCENTOF({1;2},{0;0})', { error: '#DIV/0!' }],
+  ],
+  REGEXTEST: [
+    ['REGEXTEST("alfalfa","a")', true],
+    ['REGEXTEST("alfalfa","A")', false],
+    ['REGEXTEST("alfalfa","A",1)', true],
+    ['REGEXTEST("alfalfa","[b-e]")', false],
+    ['REGEXTEST("(378) 555-4195","^\\(\\d{3}\\) \\d{3}-\\d{4}$")', true],
+    ['REGEXTEST("ab12","^(?=.*\\d)(?!.*\\s)[a-z\\d]{4,}$")', true],
+    ['REGEXTEST("aa bb","\\b(\\w)\\1 (?:b|c){2}\\b")', true],
+    ['REGEXTEST("x","(")', { error: '#VALUE!' }],
+    ['REGEXTEST("x","[z-a]")', { error: '#VALUE!' }],
+    ['REGEXTEST("x","x",2)', { error: '#VALUE!' }],
+  ],
+  REGEXEXTRACT: [
+    ['REGEXEXTRACT("DylanWilliams","[A-Z][a-z]+")', 'Dylan'],
+    ['ARRAYTOTEXT(REGEXEXTRACT("a12 b345","\\d+",1))', '12, 345'],
+    ['ARRAYTOTEXT(REGEXEXTRACT("a12 b345","([a-z])(\\d+)",2))', 'a, 12'],
+    ['REGEXEXTRACT("price 5€","(?<=price )\\d\\p{Sc}")', '5€'],
+    ['REGEXEXTRACT("<b>x</b>","<.+?>")', '<b>'],
+    ['REGEXEXTRACT("abc","\\d")', { error: '#N/A' }],
+  ],
+  REGEXREPLACE: [
+    ['REGEXREPLACE("Smith, John","(\\w+), (\\w+)","$2 $1")', 'John Smith'],
+    ['REGEXREPLACE("Smith, John","(?<last>\\w+), (?<first>\\w+)","${first} ${last}")', 'John Smith'],
+    ['REGEXREPLACE("a1b2c3","\\d","#")', 'a#b#c#'],
+    ['REGEXREPLACE("a1b2c3","\\d","#",2)', 'a1b#c3'],
+    ['REGEXREPLACE("a1b2c3","\\d","#",-1)', 'a1b2c#'],
+    ['REGEXREPLACE("a1b2c3","\\d","#",9)', 'a1b2c3'],
+    ['REGEXREPLACE("Aa","A","-",,1)', '--'],
+    ['REGEXREPLACE("5","5","$$")', '$'],
+  ],
+}

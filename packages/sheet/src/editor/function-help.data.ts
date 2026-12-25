@@ -217,6 +217,23 @@ export const functionHelp = {
   'CEILING.MATH': ['number, [significance], [mode]', 'Rounds up to a multiple, with a choice for negative numbers'],
   CELL: ['info_type, [reference]', 'Something about a cell, such as its address or format'],
   UNICHAR: ['number', 'The character at a Unicode code point, for example UNICHAR(8364) gives €'],
+  GROUPBY: [
+    'row_fields, values, function, [field_headers], [total_depth], [sort_order], [filter_array], [field_relationship]',
+    'Groups rows and totals the values of each group',
+  ],
+  ISOMITTED: ['argument', 'TRUE if an input of a LAMBDA was left out'],
+  PERCENTOF: ['data_subset, data_all', 'The share that some values have in all values'],
+  PIVOTBY: [
+    'row_fields, col_fields, values, function, [field_headers], [row_total_depth], [row_sort_order], [col_total_depth], [col_sort_order], [filter_array], [relative_to]',
+    'Groups by rows and by columns and totals the values of each',
+  ],
+  REGEXEXTRACT: ['text, pattern, [return_mode], [case_sensitivity]', 'The text that fits a regular expression'],
+  REGEXREPLACE: [
+    'text, pattern, replacement, [occurrence], [case_sensitivity]',
+    'Replaces the text that fits a regular expression',
+  ],
+  REGEXTEST: ['text, pattern, [case_sensitivity]', 'TRUE if any text fits a regular expression'],
+  TRIMRANGE: ['range, [trim_rows], [trim_cols]', 'A range without its empty rows and columns at the ends'],
   UNICODE: ['text', 'The first Unicode code point, for example UNICODE("€") gives 8364'],
   CHAR: ['number', 'The character with this number'],
   'CHISQ.TEST': ['actual_range, expected_range', 'Chi-square probability for observed and expected counts'],
