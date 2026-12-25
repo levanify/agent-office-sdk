@@ -17,7 +17,7 @@ import { NumberReader, type NumberWriter } from './packed-numbers.ts'
 
 const shapes = ['cell', 'range', 'rows', 'columns'] as const,
   states = ['calculated', 'saved', 'may_be_old', 'out_of_date', 'missing'] as const
-const has = { rich: 8, formula: 16, result: 32, spilled: 64, style: 128 } as const
+export const has = { rich: 8, formula: 16, result: 32, spilled: 64, style: 128 } as const
 export class Texts {
   readonly #known = new Map<string, number>()
   readonly numberOf = (text: string): number => {
@@ -255,59 +255,4 @@ function unpackResult(from: NumberReader, texts: readonly string[]): Result {
     : state === 'calculated' || state === 'saved'
       ? { state, value }
       : { state, lastKnown: value }
-}
-
-export interface Tally {
-  readonly cells: number
-  readonly texts: number
-  readonly formulas: number
-  readonly parts: number
-}
-export function tallyCells(packed: Uint8Array): Tally {
-  const from = new NumberReader(packed)
-  let cells = 0,
-    texts = 0,
-    formulas = 0,
-    parts = 0
-  while (from.hasMore)
-    for (let rows = from.count(); rows > 0; rows--) {
-      from.count()
-      for (let left = from.count(); left > 0; left--) {
-        const marks = from.byte()
-        from.count()
-        if ((marks & has.style) > 0) from.count()
-        passScalar(marks & 7, from)
-        cells++
-        if ((marks & 7) === 3) texts++
-        if ((marks & has.rich) > 0) from.count()
-        if ((marks & has.formula) > 0) {
-          formulas++
-          parts += passFormula(from)
-        }
-        if ((marks & has.result) > 0) passScalar(from.byte() & 7, from)
-        if ((marks & has.spilled) > 0) pass(from, 2)
-      }
-    }
-  return { cells, texts, formulas, parts }
-}
-function pass(from: NumberReader, numbers: number): void {
-  for (let left = numbers; left > 0; left--) from.count()
-}
-function passScalar(tag: number, from: NumberReader): void {
-  if (tag === 1 || tag === 3 || tag === 7) from.count()
-  else if (tag === 2) from.real()
-  else if (tag === 6) from.byte()
-}
-function passFormula(from: NumberReader): number {
-  if ((from.byte() & 8) > 0) pass(from, 4)
-  const parts = from.count()
-  for (let left = parts; left > 0; left--) {
-    const kind = from.byte()
-    if (kind === 0) from.count()
-    else {
-      from.byte()
-      pass(from, ((kind & 8) > 0 ? 1 : 0) + ((kind & 16) > 0 ? 1 : 0) + 4)
-    }
-  }
-  return parts
 }

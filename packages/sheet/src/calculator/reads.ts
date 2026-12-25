@@ -129,7 +129,9 @@ export class Reads {
       const span = `${range.sheet}:${range.fromRow}:${range.fromColumn}:${range.toRow}:${range.toColumn}`
       if (!range.single && walked.has(span)) continue
       if (!range.single) walked.add(span)
-      this.#cells.each(range, (n) => {
+      this.#cells.each(range, (cell) => {
+        this.#evaluation.finish(cell)
+        const n = this.#toldBy(cell)
         if (seen.has(n) || (n.kind === 'data table' && (n.owner ?? n) === owner)) return
         seen.add(n)
         this.#evaluation.finish(n)
@@ -138,6 +140,12 @@ export class Reads {
       })
     }
     return `${seen.size}:${a}:${b}`
+  }
+  #toldBy(node: CellNode): CellNode {
+    const { kind, owner, state } = node
+    return kind === 'shown' && owner !== undefined && state === 'calculated' && owner.state === 'calculated'
+      ? owner
+      : node
   }
   #stamps(node: CellNode, ranges: readonly Range[]): string {
     return this.#desk.stampsOf(

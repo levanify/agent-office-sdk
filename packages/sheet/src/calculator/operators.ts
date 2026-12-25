@@ -65,7 +65,14 @@ export function workFor(by: Operator, last: boolean, habits: Habits): Work {
     case '=':
     case '<>': {
       const wanted = by === '='
-      return (left, right) => (isFailure(left) ? left : isFailure(right) ? right : ties(left, right) === wanted)
+      return (left, right) =>
+        typeof left === 'number' && typeof right === 'number'
+          ? (left === right || leftover(left, right, left - right) === 0) === wanted
+          : isFailure(left)
+            ? left
+            : isFailure(right)
+              ? right
+              : ties(left, right) === wanted
     }
     case '<':
     case '>':

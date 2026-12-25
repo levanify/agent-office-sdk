@@ -16,7 +16,7 @@ import {
   valueAt,
   written,
 } from './made-file.ts'
-import { tallyCells } from './packed-cells.ts'
+import { tallyCells } from './tally-cells.ts'
 import { openSnapshot, saveSnapshot } from './snapshot.ts'
 
 const file = madeFile({

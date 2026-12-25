@@ -1,17 +1,17 @@
 import { versionedFunction } from './named-in.ts'
 import type { NonEmpty } from '@office/core'
-import type { Desk } from '../values/desk.ts'
 import { Block, Lambda, LeftOut, Range, Several, failed, failures, type Value } from '../values/value.ts'
 import { callOf, fitsCount, takeAt, takesOne, type Frame, type Run, type Words } from './call.ts'
 import type { SheetWords } from './formula-tokens.ts'
 import type { Operand, Tree } from './formula-tree.ts'
 import { functionGiven, functionIn, functionsStacked } from './function-inputs.ts'
 import { functionNamed } from './function-list.ts'
+import type { Bench } from './shared-steps.ts'
 import { signWork, weighing, workFor, type Habits } from './operators.ts'
 import { isMany, spread } from './spreading.ts'
 import type { TableWords } from './table-words.ts'
 
-export interface Workplace extends Desk, Habits {
+export interface Workplace extends Bench, Habits {
   readonly named: (name: string, sheet: SheetWords | undefined) => Value | undefined
   readonly tableNamed: (table: string, words: TableWords) => Value
   readonly spotNamed: (text: string, sheet: SheetWords | undefined) => Value
@@ -149,16 +149,21 @@ class Compiler {
     const first = operand(firstTree)
     const steps = rest.map(({ by, right }, i) => ({
       run: operand(right),
+      by: `${by}${scope.last && i === rest.length - 1 ? '!' : ''}`,
       work: weighing(by, workFor(by, scope.last && i === rest.length - 1, place), place),
     }))
     return (frame) => {
       let so: Value = first(frame)
-      for (const { run, work } of steps) {
+      for (const { run, by, work } of steps) {
         const right = run(frame)
-        so =
-          isMany(so) || isMany(right)
-            ? spread(place, blockOf(place, so), blockOf(place, right), work)
-            : work(place.one(so), place.one(right))
+        if (isMany(so) || isMany(right)) {
+          const a = blockOf(place, so),
+            b = blockOf(place, right),
+            make = (): Block => spread(place, a, b, work, by)
+          so = by.startsWith('&')
+            ? make()
+            : place.steps.of(place, `${by}${place.textIsZero ? 'z' : ''}${place.date1904 ? 'd' : ''}`, [a, b], make)
+        } else so = work(place.one(so), place.one(right))
       }
       return so
     }

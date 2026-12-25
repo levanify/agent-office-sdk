@@ -4,12 +4,10 @@ import type { FormulaShape } from '../model/formula-shape.ts'
 import { rangesIn, type Value } from '../values/value.ts'
 import type { CellNode, Pattern, Program } from './cell-node.ts'
 import type { Cells } from './cells.ts'
-import { compile, type Workplace } from './compile.ts'
+import type { Workplace } from './compile.ts'
 import { loadFormula, referencesIn } from './formula-text.ts'
-import { Unreadable } from './formula-tokens.ts'
-import { tokensOf, treeFrom, type Tree } from './formula-tree.ts'
+import type { Patterns } from './patterns.ts'
 import { referencesOf, resolved, type Move } from './resolving.ts'
-import { asksIn, bindsWords, depthOf, looksUp, mentionsIn, pointsElsewhere } from './mentions.ts'
 
 const mark = '\u0001'
 export const programText = ({ kind, parts }: Formula): string =>
@@ -23,27 +21,6 @@ export interface NamedFormula {
   readonly still: readonly Value[]
   readonly text: string
 }
-const treeOf = (formula: Formula): Tree | undefined => {
-  try {
-    return treeFrom(tokensOf(formula))
-  } catch (problem) {
-    if (problem instanceof Unreadable) return undefined
-    throw problem
-  }
-}
-export class Patterns {
-  readonly #prepared = new WeakMap<FormulaShape, Program>()
-  readonly #known = new Map<string, { readonly pattern: Pattern | undefined }>()
-  readonly find = (key: string): { readonly pattern: Pattern | undefined } | undefined => this.#known.get(key)
-  readonly keep = (key: string, pattern: Pattern | undefined): void => {
-    this.#known.set(key, { pattern })
-  }
-  readonly prepared = (shape: FormulaShape, make: () => Program): Program => {
-    const known = this.#prepared.get(shape) ?? make()
-    this.#prepared.set(shape, known)
-    return known
-  }
-}
 export class Programs {
   readonly #cells: Cells
   readonly #place: Workplace
@@ -53,31 +30,17 @@ export class Programs {
     this.#place = place
     this.#patterns = patterns
   }
-  pattern(formula: Formula): Pattern | undefined {
-    const arrays = formula.kind !== 'plain',
-      key = (arrays ? 'array ' : 'plain ') + formula.parts.map((p) => (typeof p === 'string' ? p : mark)).join('')
-    const known = this.#patterns.find(key)
-    if (known !== undefined) return known.pattern
-    const tree = treeOf(formula),
-      lookups = tree === undefined ? [] : looksUp(tree)
-    const made =
-      tree === undefined
-        ? undefined
-        : {
-            run: compile(tree, arrays, this.#place),
-            lookups: lookups.map((t) => compile(t, true, this.#place)),
-            words: lookups.length > 0 && bindsWords(tree),
-            depth: depthOf(tree),
-            asks: asksIn(tree),
-            mentions: mentionsIn(tree),
-            pointsElsewhere: pointsElsewhere(tree),
-          }
-    this.#patterns.keep(key, made)
-    return made
+  pattern(formula: Formula, again: () => Formula = () => formula): Pattern | undefined {
+    const key =
+      (formula.kind === 'plain' ? 'plain ' : 'array ') +
+      formula.parts.map((p) => (typeof p === 'string' ? p : mark)).join('')
+    return this.#patterns.of(key, formula, again, this.#place)
   }
   program(shape: FormulaShape, node: CellNode): Program {
+    const { rowKey, columnKey } = node.at,
+      formula = (): Formula => shape.at(rowKey, columnKey)
     return this.#patterns.prepared(shape, () => ({
-      pattern: shape.kind === 'data_table' ? undefined : this.pattern(shape.at(node.at.rowKey, node.at.columnKey)),
+      pattern: shape.kind === 'data_table' ? undefined : this.pattern(formula(), formula),
       shape,
       given: undefined,
     }))

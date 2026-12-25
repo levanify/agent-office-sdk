@@ -20,11 +20,13 @@ import { readerOfLoads } from './excel-loads.ts'
 import { factsOf } from './facts.ts'
 import type { SheetWords } from './formula-tokens.ts'
 import { Names } from './names.ts'
-import { Patterns, Programs } from './programs.ts'
+import { Patterns } from './patterns.ts'
+import { Programs } from './programs.ts'
 import { drawn } from './random.ts'
 import { testRecords } from './record-test.ts'
 import { isFree, roomFor } from './room.ts'
 import { roundedAsShown } from './shown-digits.ts'
+import { SharedSteps } from './shared-steps.ts'
 import { stampOf } from './stamps.ts'
 import { tableIn, wholeTable, type TableWords } from './table-words.ts'
 import type { Moment } from './today.ts'
@@ -36,6 +38,7 @@ export class Desktop implements Workplace {
   readonly #evaluation: Evaluation
   readonly #patterns = new Patterns()
   readonly #loads = readerOfLoads()
+  readonly steps = new SharedSteps()
   readonly #asking: ReadonlyMap<BesideCells, Set<CellNode>> = new Map(
     kindsBesideCells.map((kind) => [kind, new Set<CellNode>()]),
   )
@@ -53,9 +56,7 @@ export class Desktop implements Workplace {
     this.#programs = new Programs(cells, this, this.#patterns)
     this.#names = new Names(book, cells, this.#programs)
   }
-  readonly leave = (): void => {
-    this.#cells.close()
-  }
+  readonly leave = (): void => this.#cells.close()
   readonly sitWith = (cells: Cells): Programs => {
     this.#cells = cells
     this.#programs = new Programs(cells, this, this.#patterns)
