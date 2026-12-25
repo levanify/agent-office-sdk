@@ -1,10 +1,10 @@
-import { shownValue, type Cell } from '../model/cell.ts'
+import { shownValue, type Cell, type Scalar } from '../model/cell.ts'
 import type { ColumnKey, RowKey, SheetId } from '../model/ids.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import type { LineIndex } from '../values/line-index.ts'
 import type { Block, Range } from '../values/value.ts'
-import { CellGrid } from './cell-grid.ts'
-import { CellNode, steps } from './cell-node.ts'
+import { CellGrid, onlyValue } from './cell-grid.ts'
+import { CellNode, steps, type Home, type Place } from './cell-node.ts'
 import { SheetLines } from './sheet-lines.ts'
 import { WatchedRanges } from './watched-ranges.ts'
 
@@ -15,13 +15,18 @@ class SheetCells {
   readonly watched = new WatchedRanges()
   readonly #empty = new Map<number, CellNode>()
   #lines: SheetLines
+  #home: Home
   #grid = new CellGrid()
-  constructor(sheet: SheetReader, nodes: readonly CellNode[]) {
+  constructor(sheet: SheetReader, number: number, nodes: readonly CellNode[]) {
     this.sheet = sheet
     this.#lines = new SheetLines(this.#grid, nodes)
+    this.#home = { number, id: sheet.id, lines: this.#lines }
   }
   get grid(): CellGrid {
     return this.#grid
+  }
+  get home(): Home {
+    return this.#home
   }
   get lines(): SheetLines {
     return this.#lines
@@ -30,6 +35,7 @@ class SheetCells {
     this.#empty.clear()
     this.#grid = new CellGrid()
     this.#lines = new SheetLines(this.#grid, [])
+    this.#home = { ...this.#home, lines: this.#lines }
   }
   emptyAt(row: number, column: number): CellNode | undefined {
     return this.#empty.get(row * columnsInSheet + column)
@@ -52,9 +58,9 @@ export class Cells {
   constructor(book: WorkbookReader, readsLines: LineReading = 'from an index') {
     this.#book = book
     this.#readsLines = readsLines
-    this.#sheets = book.sheets.map((s) => new SheetCells(s, this.#nodes))
+    this.#sheets = book.sheets.map((s, i) => new SheetCells(s, i, this.#nodes))
     this.#numbers = new Map(book.sheets.map((s, i) => [s.id, i]))
-    for (const [sheet, cells] of this.#sheets.entries()) this.#fill(sheet, cells)
+    for (const cells of this.#sheets) this.#fill(cells)
   }
   close(): void {
     this.#nodes.length = 0
@@ -85,10 +91,25 @@ export class Cells {
   node(id: number): CellNode | undefined {
     return this.#nodes[id - 1]
   }
+  plain(sheet: number, row: number, column: number): Scalar | undefined {
+    const grid = this.#sheets[sheet]?.grid
+    return grid?.at(row, column) === onlyValue ? grid.valueAt(row, column) : undefined
+  }
   at(sheet: number, row: number, column: number): CellNode | undefined {
     const on = this.#sheets[sheet],
       id = on?.grid.at(row, column) ?? 0
-    return id === 0 ? on?.emptyAt(row, column) : this.#nodes[id - 1]
+    if (id === 0) return on?.emptyAt(row, column)
+    return id === onlyValue ? this.#ownNode(sheet, row, column) : this.#nodes[id - 1]
+  }
+  #ownNode(sheet: number, row: number, column: number): CellNode | undefined {
+    const on = this.#sheets[sheet],
+      rowKey = on?.sheet.rows.keyAt(row),
+      columnKey = on?.sheet.columns.keyAt(column)
+    if (on === undefined || rowKey === undefined || columnKey === undefined) return undefined
+    const value = on.grid.valueAt(row, column),
+      made = this.#make(on, { row, column, rowKey, columnKey }, value)
+    on.grid.put(row, column, made.at.id)
+    return made
   }
   wanted(sheet: number, row: number, column: number): CellNode | undefined {
     const found = this.at(sheet, row, column)
@@ -97,7 +118,7 @@ export class Cells {
       rowKey = on?.sheet.rows.keyAt(row),
       columnKey = on?.sheet.columns.keyAt(column)
     if (on === undefined || rowKey === undefined || columnKey === undefined) return undefined
-    const made = this.#make(sheet, on, row, column, rowKey, columnKey)
+    const made = this.#make(on, { row, column, rowKey, columnKey })
     on.keepEmpty(made)
     return made
   }
@@ -133,7 +154,11 @@ export class Cells {
   cellOf(node: CellNode): Cell | undefined {
     return this.#sheets[node.at.sheet]?.sheet.cell(node.at.rowKey, node.at.columnKey)
   }
-  each(range: Range, take: (node: CellNode) => void): void {
+  each(
+    range: Range,
+    take: (node: CellNode) => void,
+    plain?: (value: Scalar, row: number, column: number) => void,
+  ): void {
     const grid = this.#sheets[range.sheet]?.grid
     if (grid === undefined) return
     if (range.single) {
@@ -149,20 +174,22 @@ export class Cells {
       if (line === undefined) continue
       for (let c = range.fromColumn, last = Math.min(range.toColumn, line.length - 1); c <= last; c++) {
         const id = line[c] ?? 0,
-          node = id === 0 ? undefined : this.#nodes[id - 1]
+          own = id === onlyValue && plain === undefined ? this.#ownNode(range.sheet, row, c) : undefined
+        if (id === onlyValue && plain !== undefined) {
+          plain(grid.valueAt(row, c), row, c)
+          continue
+        }
+        const node = own ?? (id > 0 ? this.#nodes[id - 1] : undefined)
         if (node !== undefined) take(node)
       }
     }
   }
-  #make(sheet: number, on: SheetCells, row: number, column: number, rowKey: RowKey, columnKey: ColumnKey): CellNode {
-    const made = new CellNode(
-      { id: this.#nodes.length + 1, sheet, row, column, sheetId: on.sheet.id, rowKey, columnKey },
-      on.lines,
-    )
+  #make(on: SheetCells, place: Omit<Place, 'id'>, value: Scalar = null): CellNode {
+    const made = new CellNode(on.home, { id: this.#nodes.length + 1, ...place }, value)
     this.#nodes.push(made)
     return made
   }
-  #fill(number: number, on: SheetCells): void {
+  #fill(on: SheetCells): void {
     const columns = new Map<ColumnKey, number | undefined>()
     for (const [rowKey, cells] of on.sheet.filledRows) {
       const row = on.sheet.rows.positionOf(rowKey)
@@ -175,7 +202,11 @@ export class Cells {
           columns.set(columnKey, column)
         }
         if (column === undefined) continue
-        const node = this.#make(number, on, row, column, rowKey, columnKey)
+        if (cell.formula === undefined && cell.spilledFrom === undefined && !this.#book.calculation.precisionAsShown) {
+          on.grid.putValue(row, column, shownValue(cell))
+          continue
+        }
+        const node = this.#make(on, { row, column, rowKey, columnKey })
         on.grid.put(row, column, node.at.id)
         load(node, cell)
       }

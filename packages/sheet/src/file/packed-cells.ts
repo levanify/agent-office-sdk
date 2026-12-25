@@ -193,7 +193,8 @@ export function unpackCells(
   const riches = new Riches(texts),
     blanks: Cell[] = []
   let row = 0,
-    style = 0
+    style = 0,
+    owner: Cell['spilledFrom']
   for (let rows = from.count(); rows > 0; rows--) {
     row += from.count()
     let column = 0
@@ -222,10 +223,13 @@ export function unpackCells(
       const rich = (marks & has.rich) === 0 ? undefined : riches.at(from.count()),
         formula = (marks & has.formula) === 0 ? undefined : unpackFormula(from, { row, column }, texts, sheetNamed),
         result = (marks & has.result) === 0 ? undefined : unpackResult(from, texts)
-      const spilledFrom =
-        (marks & has.spilled) === 0
-          ? undefined
-          : { row: rowKey(from.step() + row), column: columnKey(from.step() + column) }
+      let spilledFrom: Cell['spilledFrom']
+      if ((marks & has.spilled) > 0) {
+        const ownerRow = rowKey(from.step() + row),
+          ownerColumn = columnKey(from.step() + column)
+        if (owner?.row !== ownerRow || owner.column !== ownerColumn) owner = { row: ownerRow, column: ownerColumn }
+        spilledFrom = owner
+      }
       sheet.putCell(r, c, { typed, rich, formula, result, spilledFrom, style })
     }
   }

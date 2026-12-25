@@ -22,9 +22,9 @@ it('T02 empties the old cells of a workbook before it reads the new ones, so tha
   })
   const again = new Workings(book, new Evaluation(book.calculation), undefined, desk)
   expect([before, held(cells), held(again.cells)]).toEqual([
-    [4, 1, 2],
+    [2, -1, 2],
     [0, 0, undefined],
-    [4, 1, 2],
+    [2, -1, 2],
   ])
   expect(whileReading.length).toBeGreaterThan(0)
   expect(new Set(whileReading)).toEqual(new Set([0]))
@@ -35,7 +35,7 @@ it('T02 empties the calculated cells of a workbook that is closed, also after it
     first = calculator.workings.cells
   calculator.fallBehind({ ...book.touched, everything: true }, [], [], false)
   const { cells } = calculator.workings
-  expect([cells === first, held(first), held(cells)]).toEqual([false, [0, 0, undefined], [4, 1, 2]])
+  expect([cells === first, held(first), held(cells)]).toEqual([false, [0, 0, undefined], [2, -1, 2]])
   sheet.close?.(book)
   expect([held(cells), book.sheets]).toEqual([[0, 0, undefined], []])
 })

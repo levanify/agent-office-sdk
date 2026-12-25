@@ -1,4 +1,6 @@
+import type { Box } from './address.ts'
 import { RecentPivots } from './recent-pivots.ts'
+import { RuleAreas } from './rule-areas.ts'
 import type { BesideCells } from './beside-cells.ts'
 import { z } from 'zod'
 import { Amount, KeptXml, UserText, listOf, record, type Gap, type Moment, type Place } from '@office/core'
@@ -105,6 +107,7 @@ export interface SheetReader {
   readonly blockFormulas?: () => readonly BlockFormula[]
   readonly rowsTouched?: (since: number | undefined) => RowsTouched
   readonly recentPivots?: RecentPivots
+  readonly areasWithRules?: (near: readonly Box[]) => readonly Box[]
   readonly columnsTouched?: (since: SheetMoment | undefined) => ColumnsTouched
 }
 export interface Made {
@@ -245,6 +248,9 @@ export class Sheet implements SheetReader {
     }
   }
   readonly recentPivots = new RecentPivots()
+  readonly #ruleAreas = new RuleAreas()
+  readonly areasWithRules = (near: readonly Box[]): readonly Box[] =>
+    this.#ruleAreas.crossing(this, this.#axesNow, near)
   readonly columnsTouched = (since: SheetMoment | undefined): ColumnsTouched => {
     this.#touched ??= new Map<RowKey, number>()
     const now = { turn: this.#turn, axes: this.#axesNow }

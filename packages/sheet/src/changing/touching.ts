@@ -20,7 +20,7 @@ import {
 import { tableBoxes } from '../model/table-area.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import type { Home, Reached } from '../model/kept-reach.ts'
-import { widerAreas } from './areas-with-rules.ts'
+import { RuleAreas } from '../model/rule-areas.ts'
 import { reachOf } from './reach-of-formulas.ts'
 import { doomed } from './runs.ts'
 import type { Content } from './step.ts'
@@ -86,7 +86,7 @@ export class Touches {
   }
   readonly cuts = (sheet: SheetReader, ...boxes: readonly Box[]): void => {
     if (boxes.length === 0) return
-    const wholes = widerAreas(sheet)
+    const wholes = sheet.areasWithRules?.(boxes) ?? new RuleAreas().crossing(sheet, '', boxes)
     for (const box of boxes) for (const whole of wholes) this.#cut(sheet, box, whole)
   }
   readonly #cut = (sheet: SheetReader, box: Box, whole: Box): void => {

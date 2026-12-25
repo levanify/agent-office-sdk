@@ -9,14 +9,21 @@ export class Spills {
   readonly #evaluation: Evaluation
   readonly #followers = new Map<CellNode, readonly CellNode[]>()
   readonly #wanted = new Map<CellNode, { readonly rows: number; readonly columns: number }>()
-  constructor(cells: Cells, evaluation: Evaluation) { this.#cells = cells; this.#evaluation = evaluation }
+  constructor(cells: Cells, evaluation: Evaluation) {
+    this.#cells = cells
+    this.#evaluation = evaluation
+  }
   adopt(owner: CellNode, followers: readonly CellNode[]): void {
     this.#followers.set(owner, followers)
     if (owner.kind === 'spilling') this.#wanted.set(owner, this.#sizeOf(owner))
   }
   #sizeOf(owner: CellNode): { readonly rows: number; readonly columns: number } {
-    let rows = 1, columns = 1
-    for (const { at } of this.followersOf(owner)) { rows = Math.max(rows, at.row - owner.at.row + 1); columns = Math.max(columns, at.column - owner.at.column + 1) }
+    let rows = 1,
+      columns = 1
+    for (const { at } of this.followersOf(owner)) {
+      rows = Math.max(rows, at.row - owner.at.row + 1)
+      columns = Math.max(columns, at.column - owner.at.column + 1)
+    }
     return { rows, columns }
   }
   drop(owner: CellNode): readonly CellNode[] {
@@ -26,22 +33,50 @@ export class Spills {
     this.#wanted.delete(owner)
     return freed
   }
-  get owners(): Iterable<CellNode> { return this.#wanted.keys() }
-  followersOf(owner: CellNode): readonly CellNode[] { return this.#followers.get(owner) ?? [] }
-  needing({ at }: CellNode): readonly CellNode[] {
+  get owners(): Iterable<CellNode> {
+    return this.#wanted.keys()
+  }
+  followersOf(owner: CellNode): readonly CellNode[] {
+    return this.#followers.get(owner) ?? []
+  }
+  needing(node: CellNode): readonly CellNode[] {
+    const { at } = node
     const found: CellNode[] = []
-    for (const [owner, size] of this.#wanted) if (owner.at !== at && owner.at.sheet === at.sheet && at.row >= owner.at.row && at.row < owner.at.row + size.rows && at.column >= owner.at.column && at.column < owner.at.column + size.columns) found.push(owner)
+    for (const [owner, size] of this.#wanted)
+      if (
+        owner !== node &&
+        owner.at.sheet === at.sheet &&
+        at.row >= owner.at.row &&
+        at.row < owner.at.row + size.rows &&
+        at.column >= owner.at.column &&
+        at.column < owner.at.column + size.columns
+      )
+        found.push(owner)
     return found
   }
   fits(owner: CellNode): boolean {
-    const block = this.#evaluation.blockOf(owner), all = this.followersOf(owner)
-    return (block === undefined ? 1 : block.rows * block.columns) === all.length + 1 && all.every((f) => block !== undefined && f.kind === 'shown' && f.owner === owner && f.at.row - owner.at.row < block.rows && f.at.column - owner.at.column < block.columns)
+    const block = this.#evaluation.blockOf(owner),
+      all = this.followersOf(owner)
+    return (
+      (block === undefined ? 1 : block.rows * block.columns) === all.length + 1 &&
+      all.every(
+        (f) =>
+          block !== undefined &&
+          f.kind === 'shown' &&
+          f.owner === owner &&
+          f.at.row - owner.at.row < block.rows &&
+          f.at.column - owner.at.column < block.columns,
+      )
+    )
   }
   keep(): () => void {
-    const followers = new Map(this.#followers), wanted = new Map(this.#wanted)
+    const followers = new Map(this.#followers),
+      wanted = new Map(this.#wanted)
     return () => {
-      const moved = [...this.#followers].filter(([owner, now]) => followers.get(owner) !== now), back = [...followers].filter(([owner, before]) => this.#followers.get(owner) !== before)
-      for (const [owner, now] of moved) for (const follower of now) if (follower.kind === 'shown' && follower.owner === owner) this.#release(follower)
+      const moved = [...this.#followers].filter(([owner, now]) => followers.get(owner) !== now),
+        back = [...followers].filter(([owner, before]) => this.#followers.get(owner) !== before)
+      for (const [owner, now] of moved)
+        for (const follower of now) if (follower.kind === 'shown' && follower.owner === owner) this.#release(follower)
       for (const [owner, before] of back) for (const follower of before) this.#take(owner, follower)
       this.#followers.clear()
       for (const [owner, before] of followers) this.#followers.set(owner, before)
@@ -65,23 +100,30 @@ export class Spills {
     if (!this.noteCramped(owner) && block === undefined) this.#wanted.delete(owner)
     if (this.fits(owner)) return []
     if (block !== undefined && !isFree(this.#cells, owner, roomFor(owner, block))) return [owner]
-    const before = this.followersOf(owner), now: CellNode[] = [], moved: CellNode[] = []
+    const before = this.followersOf(owner),
+      now: CellNode[] = [],
+      moved: CellNode[] = []
     if (block !== undefined) {
       const { sheet, fromRow, fromColumn, toRow, toColumn } = roomFor(owner, block)
-      for (let r = fromRow; r <= toRow; r++) for (let c = fromColumn; c <= toColumn; c++) {
-        if (r === fromRow && c === fromColumn) continue
-        const follower = this.#cells.filled(sheet, r, c)
-        if (follower === undefined) continue
-        now.push(follower)
-        if (follower.owner === owner && follower.kind === 'shown') continue
-        this.#take(owner, follower)
-        moved.push(follower)
-      }
+      for (let r = fromRow; r <= toRow; r++)
+        for (let c = fromColumn; c <= toColumn; c++) {
+          if (r === fromRow && c === fromColumn) continue
+          const follower = this.#cells.filled(sheet, r, c)
+          if (follower === undefined) continue
+          now.push(follower)
+          if (follower.owner === owner && follower.kind === 'shown') continue
+          this.#take(owner, follower)
+          moved.push(follower)
+        }
       this.#wanted.set(owner, { rows: block.rows, columns: block.columns })
       this.#followers.set(owner, now)
     } else this.#followers.delete(owner)
     const kept = new Set(now)
-    for (const follower of before) if (!kept.has(follower) && follower.kind === 'shown' && follower.owner === owner) { this.#release(follower); addAll(moved, [follower, ...this.needing(follower)]) }
+    for (const follower of before)
+      if (!kept.has(follower) && follower.kind === 'shown' && follower.owner === owner) {
+        this.#release(follower)
+        addAll(moved, [follower, ...this.needing(follower)])
+      }
     return moved
   }
   #release(follower: CellNode): void {

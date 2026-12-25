@@ -60,6 +60,7 @@ export class Workbook implements WorkbookReader, WritesMargin {
   readonly #layouts = new Map<SheetId, KeptLayout>()
   readonly freshCharts = new FreshCharts()
   #reach: KeptReach | undefined
+  #spillFrom: Cell['spilledFrom']
   #asked: 'day' | 'random' | undefined
   constructor(start: WorkbookStart) {
     this.#title = start.title
@@ -198,6 +199,9 @@ export class Workbook implements WorkbookReader, WritesMargin {
     from: Cell['spilledFrom'],
     result: Result | undefined,
   ): void => {
+    const last = this.#spillFrom
+    const spilledFrom = last?.row === from?.row && last?.column === from?.column ? last : from
+    this.#spillFrom = spilledFrom
     const here = this.#writesIn(sheet, row),
       before = here.cell(row, column),
       inherited = inheritedStyle(here, row, column),
@@ -207,7 +211,7 @@ export class Workbook implements WorkbookReader, WritesMargin {
       column,
       from === undefined && result === undefined && bare
         ? undefined
-        : { rich: undefined, formula: undefined, style: inherited, ...before, typed: null, result, spilledFrom: from },
+        : { rich: undefined, formula: undefined, style: inherited, ...before, typed: null, result, spilledFrom },
     )
   }
   readonly putSpillArea = (sheet: SheetId, row: RowKey, column: ColumnKey, area: Area | undefined): void => {

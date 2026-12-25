@@ -72,11 +72,19 @@ export class Reads {
         continue
       }
       add(`${found.rows}x${found.columns}`)
-      this.#cells.each(found, (n) => {
-        this.#evaluation.finish(n)
-        if (n.value === null && n.usable) return
-        add(`${n.at.row - found.fromRow},${n.at.column - found.fromColumn}${n.usable ? '' : n.state}${token(n.value)}`)
-      })
+      this.#cells.each(
+        found,
+        (n) => {
+          this.#evaluation.finish(n)
+          if (n.value === null && n.usable) return
+          add(
+            `${n.at.row - found.fromRow},${n.at.column - found.fromColumn}${n.usable ? '' : n.state}${token(n.value)}`,
+          )
+        },
+        (value, row, column) => {
+          if (value !== null) add(`${row - found.fromRow},${column - found.fromColumn}${token(value)}`)
+        },
+      )
     }
     return `${size}:${a}:${b}`
   }
@@ -160,9 +168,13 @@ export class Reads {
   readonly inputsMoved = (node: CellNode): boolean => {
     let moved = false
     for (const range of this.inputs(node))
-      this.#cells.each(range, (n) => {
-        if (this.#changed.has(n) || this.#evaluation.movedHere(n)) moved = true
-      })
+      this.#cells.each(
+        range,
+        (n) => {
+          if (this.#changed.has(n) || this.#evaluation.movedHere(n)) moved = true
+        },
+        () => undefined,
+      )
     return moved
   }
 }

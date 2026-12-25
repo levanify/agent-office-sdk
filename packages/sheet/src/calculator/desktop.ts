@@ -10,6 +10,7 @@ import type { CellFacts, Desk } from '../values/desk.ts'
 import type { LineIndex } from '../values/line-index.ts'
 import { Block, Lambda, LeftOut, Range, Several, failed, failures, rangesIn, type Value } from '../values/value.ts'
 import { agree } from './agreeing.ts'
+import { onlyValue } from './cell-grid.ts'
 import type { CellNode } from './cell-node.ts'
 import { lastSpilled } from './last-spilled.ts'
 import type { Cells } from './cells.ts'
@@ -172,10 +173,11 @@ export class Desktop implements Workplace {
     this.#asking.get('day')?.delete(here)
   }
   readonly read = (range: Range, down: number, right: number): Scalar => {
-    const node =
-      range.cell > 0
-        ? this.#cells.node(range.cell)
-        : this.#cells.at(range.sheet, range.fromRow + down, range.fromColumn + right)
+    const row = range.fromRow + down,
+      column = range.fromColumn + right
+    const plain = range.cell > 0 ? undefined : this.#cells.plain(range.sheet, row, column)
+    if (plain !== undefined) return plain
+    const node = range.cell > 0 ? this.#cells.node(range.cell) : this.#cells.at(range.sheet, row, column)
     return node === undefined ? null : this.#evaluation.read(node)
   }
   readonly visit = (range: Range, take: (value: Scalar, down: number, right: number) => boolean | undefined): void => {
@@ -189,12 +191,17 @@ export class Desktop implements Workplace {
     for (let i = grid.firstFrom(range.fromRow); i < rows.length; i++) {
       const row = rows[i] ?? 0
       if (row > range.toRow) return
-      const line = grid.row(row)
+      const line = grid.row(row),
+        values = grid.valuesIn(row)
       this.spend((1 + Math.max(0, Math.min(range.toColumn, (line?.length ?? 0) - 1) - range.fromColumn + 1)) / 8)
       if (line === undefined) continue
       for (let c = range.fromColumn, last = Math.min(range.toColumn, line.length - 1); c <= last; c++) {
-        const id = line[c] ?? 0,
-          node = id === 0 ? undefined : this.#cells.node(id)
+        const id = line[c] ?? 0
+        if (id === onlyValue) {
+          if (take(values?.[c] ?? null, row - range.fromRow, c - range.fromColumn) === false) return
+          continue
+        }
+        const node = id === 0 ? undefined : this.#cells.node(id)
         if (
           node !== undefined &&
           take(this.#evaluation.read(node), row - range.fromRow, c - range.fromColumn) === false
