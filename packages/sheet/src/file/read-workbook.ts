@@ -49,6 +49,7 @@ import { readTable } from './tables.ts'
 import { readTheme } from './theme.ts'
 import { peopleIn, readThreads } from './threaded-comments.ts'
 import { upgraded } from './strict-files.ts'
+import { linksCells, withLinks } from '../calculator/chart-cells.ts'
 import { hasMacros, isSigned, unknownInFile, unknownInSheet } from './unknown-parts.ts'
 import { firstStyles } from './write-styles.ts'
 import { slicesNamed, slicesOf, treesNamed, type Sliced } from './xml-slices.ts'
@@ -211,10 +212,10 @@ export function readPackage(parts: OfficePackage, options: ReadOptions, original
     if (sliced !== undefined) readOutlines(sheet, sliced)
   }
   for (const sheet of sheets)
-    if (sheet.parts.drawings.some((d) => d.kind === 'chart'))
+    if (sheet.parts.drawings.some((d) => d.kind === 'chart' || d.kept?.includes(' textlink="') === true))
       sheet.putPart(
         'drawings',
-        sheet.parts.drawings.map((d) => withChart(file, book, d)),
+        sheet.parts.drawings.map((d) => withLinks(withChart(file, book, d), (link) => linksCells(link, book, sheet))),
       )
   return {
     book,

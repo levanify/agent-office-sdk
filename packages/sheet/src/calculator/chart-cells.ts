@@ -18,6 +18,7 @@ import {
   mapElements,
   readXml,
   textOf,
+  withAttributes,
   withChildren,
   writeXml,
   type Element,
@@ -72,14 +73,33 @@ export function shownReference(text: string, book: WorkbookReader): string {
 export const shownReferences = (text: string, book: WorkbookReader): string =>
   withReferences(text, (said) => shownReference(said, book))
 export const followedChart = (
-  drawing: Drawing,
+  given: Drawing,
   change: (stored: StoredFormula) => StoredFormula | undefined,
 ): Drawing => {
+  const follow = (said: string): string => (said.includes(mark) ? (change(storedText(said))?.text ?? said) : said),
+    drawing = withLinks(given, follow)
   if (drawing.chart === undefined) return drawing
-  const next = withReferences(drawing.chart, (said) =>
-    said.includes(mark) ? (change(storedText(said))?.text ?? said) : said,
-  )
+  const next = withReferences(drawing.chart, follow)
   return next === drawing.chart ? drawing : { ...drawing, chart: KeptXml.parse(next) }
+}
+export function withLinks(drawing: Drawing, change: (link: string) => string): Drawing {
+  const { kept } = drawing
+  if (kept === undefined || !/ textlink="[^"]/.test(kept)) return drawing
+  const next = writeXml(
+    mapElements(readXml(kept), (e) => {
+      const link = attribute(e, 'textlink') ?? ''
+      return link === '' ? e : withAttributes(e, { textlink: change(link) })
+    }),
+    false,
+  )
+  return next === kept ? drawing : { ...drawing, kept: KeptXml.parse(next) }
+}
+export const linksCells = (text: string, book: WorkbookReader, sheet: SheetReader): string => {
+  const read = readFormula(text, { book, sheet })
+  return isRefusal(read) || read.parts.length !== 1 || typeof read.parts[0] !== 'object'
+    ? text
+    : storeFormula({ ...read, kind: 'plain', parts: [{ ...read.parts[0], sheet: read.parts[0].sheet ?? sheet.id }] })
+        .text
 }
 
 function plotted(book: WorkbookReader, parts: readonly FormulaPart[]): readonly Plotted[] | undefined {

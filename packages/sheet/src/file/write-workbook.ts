@@ -28,6 +28,8 @@ import { replacedNotes, whatLeaves, type Copy, type Leaving, type NotCurrent } f
 import { writeCells } from './write-cells.ts'
 import { writeEverybody, writeSheetComments } from './write-comments.ts'
 import { touchProperties, withSpilling, writeTitle } from './write-properties.ts'
+import { LinkedCells } from './linked-cells.ts'
+import { moveControls } from './moved-controls.ts'
 import { sameMeaning, writeSheet } from './write-sheet.ts'
 import { RichErrors } from './write-spill-errors.ts'
 import { StyleWriter } from './write-styles.ts'
@@ -106,6 +108,7 @@ class WorkbookWriter {
   #dynamic: { readonly mark: number; readonly tree: Element; readonly added: boolean } | undefined
   #errors: RichErrors | undefined
   readonly #media: CellMedia
+  readonly #linked: LinkedCells
   #formulasMoved = false
   constructor(now: WorkbookReader, base: Opened, leaving: Leaving, { own, when, charts }: Basis) {
     const { file } = base,
@@ -117,6 +120,7 @@ class WorkbookWriter {
     this.#when = when
     this.#out = new ChangedPackage(file)
     this.#media = new CellMedia(file)
+    this.#linked = new LinkedCells(now, base.book)
     this.#drawings = new WorkbookDrawings(now, base, this.#out, leaving, own, charts)
     this.#texts = new SharedTexts(textsPath === undefined ? undefined : file.text(textsPath), base.texts)
     this.#styles = new StyleWriter(base.styleTree, base.styles, now.styles, own)
@@ -246,13 +250,20 @@ class WorkbookWriter {
         before.known,
         attribute(treesNamed(before.sliced, 'drawing')[0], 'r:id'),
       )
+    if (before.known) moveControls(sheet, part, this.#linked, out)
     const written = writeSheet({
       now,
       before: before.view,
       sliced: before.sliced,
       cells,
       looks: this.#styles,
-      links: { hyperlink: (target) => out.relate(part, 'hyperlink', target, true), drawing, shapes, tables },
+      links: {
+        hyperlink: (target) => out.relate(part, 'hyperlink', target, true),
+        drawing,
+        shapes,
+        tables,
+        linked: this.#linked,
+      },
     })
     if (written === undefined) return
     out.write(part, written, before.known ? undefined : contentTypes.worksheet)
