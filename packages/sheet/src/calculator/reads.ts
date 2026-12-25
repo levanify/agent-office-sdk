@@ -7,6 +7,8 @@ import type { Cells } from './cells.ts'
 import type { Desktop } from './desktop.ts'
 import type { Evaluation } from './evaluation.ts'
 import type { Standing } from './standing.ts'
+import { textOf } from './programs.ts'
+import { referencesOf } from './resolving.ts'
 import { tableEdges } from './table-plan.ts'
 
 const token = (value: Scalar): string =>
@@ -51,9 +53,10 @@ export class Reads {
   #printOf(node: CellNode): string {
     const { program } = node
     if (program === undefined) return ''
-    const named = this.#ranges(node, (problem) => problem)
-    let a = hashed(program.text),
-      b = hashed(program.text, 5_381),
+    const named = this.#ranges(node, (problem) => problem),
+      text = textOf(node)
+    let a = hashed(text),
+      b = hashed(text, 5_381),
       size = 0
     const add = (text: string): void => {
       a = hashed(text, a)
@@ -91,9 +94,10 @@ export class Reads {
   #ranges(node: CellNode, say: (problem: string) => string): readonly (Range | string)[] {
     const { program } = node
     if (program === undefined) return []
-    const found: (Range | string)[] = [...rangesIn(program.references)]
+    const references = referencesOf(this.#cells, node),
+      found: (Range | string)[] = [...rangesIn(references)]
     for (const look of program.pattern?.lookups ?? []) {
-      const value = this.#evaluation.attempt(() => look({ references: program.references, words: undefined }))
+      const value = this.#evaluation.attempt(() => look({ references, words: undefined }))
       if (value === undefined) found.push(say('nobody knows'))
       else if (value instanceof Block)
         found.push(
@@ -114,7 +118,7 @@ export class Reads {
   #behindTable(owner: CellNode): string {
     const seen = new Set<CellNode>([owner]),
       waiting: Range[] = [...this.inputs(owner)]
-    let a = hashed(owner.program?.text ?? ''),
+    let a = hashed(textOf(owner)),
       b = hashed(this.#standing.mayReadMore(owner) ? `round ${this.#evaluation.round}` : 'table')
     const add = (text: string): void => {
       a = (a + hashed(text)) >>> 0
@@ -143,10 +147,10 @@ export class Reads {
     )
   }
   #contentOf(node: CellNode): string {
-    const { kind, state, value, program } = node
+    const { kind, state, value } = node
     if (kind === 'typed') return token(value)
     const reach = this.#standing.reachOf(node),
-      said = `${program?.text ?? ''}${reach?.text ?? ''}${reach?.wanders === true ? this.#desk.names.everything : ''}${this.#stamps(node, this.inputs(node))}`
+      said = `${textOf(node)}${reach?.text ?? ''}${reach?.wanders === true ? this.#desk.names.everything : ''}${this.#stamps(node, this.inputs(node))}`
     return state === 'calculated' && !this.#evaluation.loops.has(node) && !this.#desk.asking('draws').has(node)
       ? said
       : `${said}${state}${token(value)}`
@@ -158,7 +162,7 @@ export class Reads {
         return [new Range(owner.at.sheet, owner.at.row, owner.at.column, owner.at.row, owner.at.column)]
     }
     return [
-      ...rangesIn(node.program?.references ?? []),
+      ...rangesIn(referencesOf(this.#cells, node)),
       ...(this.#standing.reachOf(node)?.ranges ?? []),
       ...this.#standing.triedBy(node),
       ...[...(node.watching ?? [])].map((w) => w.range),

@@ -1,6 +1,7 @@
 import type { CellReply } from '@office/core'
 import type { BesideCells } from '../model/beside-cells.ts'
 import type { Result, Scalar } from '../model/cell.ts'
+import type { FormulaShape } from '../model/formula-shape.ts'
 import type { ColumnKey, RowKey, SheetId } from '../model/ids.ts'
 import type { Value } from '../values/value.ts'
 import type { Run } from './call.ts'
@@ -23,8 +24,8 @@ export interface Pattern {
 }
 export interface Program {
   readonly pattern: Pattern | undefined
-  readonly references: readonly Value[]
-  readonly text: string
+  readonly shape: FormulaShape | undefined
+  readonly given: readonly Value[] | undefined
 }
 export interface Spot {
   readonly id: number
@@ -42,10 +43,6 @@ export interface Home {
   readonly lines: SheetLines | undefined
 }
 
-interface FormulaSide {
-  readonly program: Program | undefined
-  readonly iteration: CellReply['iteration']
-}
 const kinds: readonly Kind[] = ['typed', 'plain', 'block', 'spilling', 'shown', 'data table'],
   states: readonly State[] = ['none', 'calculated', 'saved', 'may_be_old', 'out_of_date', 'missing'],
   allSteps: readonly Step[] = [steps.waiting, steps.working, steps.joined, steps.done]
@@ -71,7 +68,8 @@ export class CellNode implements Spot {
   #round: number = 0
   #owner: CellNode | undefined = undefined
   #users: CellNode[] | undefined = undefined
-  #formula: FormulaSide | undefined = undefined
+  #program: Program | undefined = undefined
+  #iteration: CellReply['iteration'] = undefined
   #watching: Set<WatchedRange> | undefined = undefined
   constructor(home: Home, { id, row, column, rowKey, columnKey }: Place, value: Scalar = null) {
     this.id = id
@@ -162,16 +160,16 @@ export class CellNode implements Spot {
     this.#owner = next
   }
   get iteration(): CellReply['iteration'] {
-    return this.#formula?.iteration
+    return this.#iteration
   }
   set iteration(report: CellReply['iteration']) {
-    if (this.iteration !== report) this.#formula = { program: this.program, iteration: report }
+    this.#iteration = report
   }
   get program(): Program | undefined {
-    return this.#formula?.program
+    return this.#program
   }
   set program(next: Program | undefined) {
-    if (this.program !== next) this.#formula = { program: next, iteration: this.iteration }
+    this.#program = next
   }
   get name(): string {
     return `${this.sheetId}/${this.rowKey}/${this.columnKey}`

@@ -1,4 +1,5 @@
 import { shownValue, type Cell, type Scalar } from '../model/cell.ts'
+import type { FormulaShape } from '../model/formula-shape.ts'
 import type { ColumnKey, RowKey, SheetId } from '../model/ids.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import type { LineIndex } from '../values/line-index.ts'
@@ -150,6 +151,9 @@ export class Cells {
   calculated(): void {
     this.#calculations++
     for (const { lines } of this.#sheets) lines.forget(this.#calculations)
+  }
+  shapeOf(node: CellNode): FormulaShape | undefined {
+    return this.#sheets[node.at.sheet]?.sheet.formulaShape?.(node.at.rowKey, node.at.columnKey)
   }
   cellOf(node: CellNode): Cell | undefined {
     return this.#sheets[node.at.sheet]?.sheet.cell(node.at.rowKey, node.at.columnKey)

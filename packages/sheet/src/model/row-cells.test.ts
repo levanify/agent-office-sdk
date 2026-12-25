@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest'
 import { UserText } from '@office/core'
 import type { Cell } from './cell.ts'
+import { FormulaShapes } from './formula-shape.ts'
 import { columnKey, rowKey, type ColumnKey } from './ids.ts'
 import { RowCells } from './row-cells.ts'
 
@@ -25,7 +26,7 @@ const kinds: readonly ((n: number) => Cell)[] = [
 ]
 it('T06 keeps the cells of a row as a map does, while cells come, change and go', () => {
   const kept = new Map<ColumnKey, Cell>()
-  let row = new RowCells(),
+  let row = new RowCells(rowKey(1), new FormulaShapes()),
     seed = 7
   const next = (most: number): number => (seed = (seed * 48_271) % 2_147_483_647) % most
   for (let turn = 0; turn < 4_000; turn++) {
@@ -38,7 +39,7 @@ it('T06 keeps the cells of a row as a map does, while cells come, change and go'
       kept.set(column, cell)
       row.put(column, cell)
     }
-    if (turn % 500 === 0) row = new RowCells(row)
+    if (turn % 500 === 0) row = new RowCells(rowKey(1), new FormulaShapes(), row)
     expect(row.get(column)).toEqual(kept.get(column))
     expect(row.size).toBe(kept.size)
   }
@@ -46,7 +47,7 @@ it('T06 keeps the cells of a row as a map does, while cells come, change and go'
   expect([...row.keys()].every((column) => row.has(column))).toBe(true)
 })
 it('T06 passes every cell of a row once while a loop takes them away', () => {
-  const row = new RowCells(),
+  const row = new RowCells(rowKey(1), new FormulaShapes()),
     seen: number[] = []
   for (let n = 1; n <= 9; n++) row.put(columnKey(n), { ...bare, typed: n })
   for (const column of row.keys()) {

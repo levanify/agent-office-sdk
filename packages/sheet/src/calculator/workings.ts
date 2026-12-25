@@ -1,4 +1,5 @@
-import { shownValue, type Formula } from '../model/cell.ts'
+import { shownValue } from '../model/cell.ts'
+import type { FormulaShape } from '../model/formula-shape.ts'
 import type { BesideCells } from '../model/beside-cells.ts'
 import type { Workbook } from '../model/open-workbook.ts'
 import { boxIn } from '../model/boxes.ts'
@@ -7,7 +8,6 @@ import type { CellNode } from './cell-node.ts'
 import { Cells, load, type LineReading } from './cells.ts'
 import { Desktop } from './desktop.ts'
 import type { Evaluation } from './evaluation.ts'
-import { programText } from './programs.ts'
 import { Reads } from './reads.ts'
 import { Ripple } from './ripple.ts'
 import { Spills } from './spills.ts'
@@ -52,7 +52,8 @@ export class Workings {
       orphans: CellNode[] = []
     for (const node of nodes) {
       const cell = this.cells.cellOf(node)
-      if (cell?.formula !== undefined) this.#link(node, cell.formula)
+      const shape = this.cells.shapeOf(node)
+      if (shape !== undefined) this.#link(node, shape)
       if (node.kind === 'typed') node.value = this.desk.precise(node, node.value)
       if (node.kind !== 'shown') continue
       const from = cell?.spilledFrom,
@@ -93,8 +94,9 @@ export class Workings {
         node.at.column > box.toColumn)
     )
   }
-  #link(node: CellNode, formula: Formula): void {
-    node.program = this.desk.programs.program(formula, node)
+  #link(node: CellNode, shape: FormulaShape): void {
+    node.program = this.desk.programs.program(shape, node)
+    this.desk.programs.link(node)
     this.standing.link(node, this.desk.names)
   }
   readonly asking = (kind: BesideCells): readonly CellNode[] => [
@@ -114,8 +116,8 @@ export class Workings {
   replace(node: CellNode): { readonly changed: boolean; readonly freed: readonly CellNode[] } {
     const cell = this.cells.cellOf(node),
       { program, kind, value, state, owner } = node,
-      formula = cell?.formula
-    const same = program !== undefined && formula !== undefined && program.text === programText(formula),
+      shape = this.cells.shapeOf(node)
+    const same = program?.shape !== undefined && program.shape === shape,
       follows = owner !== undefined && cell?.spilledFrom !== undefined
     if (same || follows) {
       if (!this.desk.roundsAsShown && state === (cell?.result?.state ?? 'none') && agree(value, shownValue(cell)))
@@ -124,7 +126,7 @@ export class Workings {
       node.kind = kind
       return { changed: true, freed: [] }
     }
-    if (program !== undefined) this.desk.programs.unlink(program, node)
+    if (program !== undefined) this.desk.programs.unlink(node)
     this.standing.unlink(node)
     owner?.dropUser(node)
     node.owner = undefined
@@ -139,9 +141,9 @@ export class Workings {
       node.state = 'none'
     }
     if (node.kind === 'typed') node.value = this.desk.precise(node, node.value)
-    if (formula !== undefined) this.#link(node, formula)
+    if (shape !== undefined) this.#link(node, shape)
     return {
-      changed: program !== undefined || formula !== undefined || owner !== undefined || !sameScalar(value, node.value),
+      changed: program !== undefined || shape !== undefined || owner !== undefined || !sameScalar(value, node.value),
       freed,
     }
   }

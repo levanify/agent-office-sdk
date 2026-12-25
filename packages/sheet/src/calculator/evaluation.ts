@@ -258,7 +258,7 @@ export class Evaluation {
       return desk.precise(node, given)
     }
     if (program?.pattern === undefined) throw this.onlyExcel
-    const value = program.pattern.run({ references: program.references, words: undefined })
+    const value = program.pattern.run({ references: desk.programs.referencesOf(node), words: undefined })
     if (node.kind === 'plain') return desk.precise(node, desk.one(value) ?? 0)
     return this.#keepBlock(node, value, desk)
   }

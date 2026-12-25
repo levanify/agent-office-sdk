@@ -185,11 +185,7 @@ export class Workbook implements WorkbookReader, WritesMargin {
   ): Result | undefined => {
     const here = this.#writesIn(sheet, row),
       before = here.cell(row, column)
-    if (before !== undefined)
-      here.putCell(row, column, {
-        ...before,
-        result: before.formula === undefined && before.spilledFrom === undefined ? undefined : result,
-      })
+    here.putResult(row, column, result)
     return before?.result
   }
   readonly putSpill = (

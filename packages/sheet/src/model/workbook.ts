@@ -1,5 +1,6 @@
 import type { Box } from './address.ts'
 import { RecentPivots } from './recent-pivots.ts'
+import { FormulaShapes, type FormulaShape } from './formula-shape.ts'
 import { RowCells } from './row-cells.ts'
 import { RuleAreas } from './rule-areas.ts'
 import type { BesideCells } from './beside-cells.ts'
@@ -7,7 +8,7 @@ import { z } from 'zod'
 import { Amount, KeptXml, UserText, listOf, record, type Gap, type Moment, type Place } from '@office/core'
 import { Margin, type HasMargin, type MarginReader, type WritesMargin } from '@office/draw'
 import { Axis, type AxisReader } from './axis.ts'
-import { StoredFormula, type Cell, type Scalar } from './cell.ts'
+import { StoredFormula, type Cell, type Result, type Scalar } from './cell.ts'
 import { SheetId, type TableId, columnKey, mostColumns, mostRows, rowKey, type ColumnKey, type RowKey } from './ids.ts'
 import type { BlockFormula, FixedBlock } from './fixed-blocks.ts'
 import type { FreshCharts } from './fresh-charts.ts'
@@ -99,6 +100,7 @@ export interface SheetReader {
   readonly parts: SheetParts
   readonly part: string | undefined
   readonly cell: (row: RowKey, column: ColumnKey) => Cell | undefined
+  readonly formulaShape?: (row: RowKey, column: ColumnKey) => FormulaShape | undefined
   readonly cellsIn: (row: RowKey) => ReadonlyMap<ColumnKey, Cell> | undefined
   readonly filledRows: ReadonlyMap<RowKey, ReadonlyMap<ColumnKey, Cell>>
   readonly used: { readonly rows: number; readonly columns: number }
@@ -174,6 +176,7 @@ export class Sheet implements SheetReader {
   #visibility: (typeof visibilities)[number] = 'visible'
   readonly #cells = new Map<RowKey, RowCells>()
   readonly #borrowed = new Set<RowKey>()
+  readonly #shapes = new FormulaShapes()
   readonly #spilling = new Map<string, { readonly row: RowKey; readonly column: ColumnKey }>()
   #fixed = 0
   #turn = 0
@@ -301,7 +304,7 @@ export class Sheet implements SheetReader {
   #ownRow(row: RowKey): RowCells | undefined {
     const cells = this.#cells.get(row)
     if (cells === undefined || !this.#borrowed.delete(row)) return cells
-    const own = new RowCells(cells)
+    const own = new RowCells(row, this.#shapes, cells)
     this.#cells.set(row, own)
     return own
   }
@@ -314,7 +317,7 @@ export class Sheet implements SheetReader {
     else if (before?.formula?.kind === 'dynamic') this.#spilling.delete(`${row} ${column}`)
     if ((before === undefined) !== (next === undefined)) this.#reaches(row, column, next !== undefined)
     if (next !== undefined) {
-      const here = cells ?? new RowCells()
+      const here = cells ?? new RowCells(row, this.#shapes)
       here.put(column, next)
       if (cells === undefined) this.#cells.set(row, here)
     } else if (cells !== undefined) {
@@ -323,6 +326,20 @@ export class Sheet implements SheetReader {
     }
     return before
   }
+  readonly putResult = (row: RowKey, column: ColumnKey, result: Result | undefined): void => {
+    if (this.#ownRow(row)?.putResult(column, result) === true) {
+      this.#touch(row, column)
+      return
+    }
+    const before = this.cell(row, column)
+    if (before !== undefined)
+      this.putCell(row, column, {
+        ...before,
+        result: before.formula === undefined && before.spilledFrom === undefined ? undefined : result,
+      })
+  }
+  readonly formulaShape = (row: RowKey, column: ColumnKey): FormulaShape | undefined =>
+    this.#cells.get(row)?.shapeAt(column)
   readonly putPart = <Name extends SheetPartName>(name: Name, next: SheetParts[Name]): SheetParts[Name] => {
     const before = this.#parts[name]
     this.#parts = { ...this.#parts, [name]: next }

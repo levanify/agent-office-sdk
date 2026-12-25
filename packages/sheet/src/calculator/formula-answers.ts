@@ -46,8 +46,8 @@ export class FormulaAnswers {
     node.kind = 'plain'
     node.program = {
       pattern: desk.programs.pattern(asked),
-      references: referencesIn(asked).map((r) => desk.programs.reference(r, number, { down: 0, right: 0 })),
-      text: '',
+      given: referencesIn(asked).map((r) => desk.programs.reference(r, number, { down: 0, right: 0 })),
+      shape: undefined,
     }
     node.step = steps.waiting
     evaluation.begin('editing', this.#book.calculation, false)
