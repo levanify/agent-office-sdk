@@ -4,6 +4,7 @@ import type { TaskName, Tasks, Workshop } from '../artifacts/workbench.ts'
 import { limits } from '../access/limits.data.ts'
 import { FairLine, sharesOf } from '../store/db/fair-line.ts'
 import { after } from './lifetime.ts'
+import { workerRuntime } from './worker-runtime.ts'
 import { workerEntry, type WorkerEntry } from './worker-entry.ts'
 import type { Ready, Told } from './work-for.ts'
 
@@ -55,12 +56,7 @@ class Hand {
         ? new URL('./worker-process.ts', import.meta.url)
         : new URL('./worker-bridge.ts', import.meta.url),
       [],
-      {
-        execArgv: ['--no-env-file', '--no-install'],
-        serialization: 'advanced',
-        env: { BUN_BE_BUN: '1', BUN_JSC_useFTLJIT: 'false' },
-        stdio: ['ignore', 'ignore', 'inherit', 'ipc'],
-      },
+      workerRuntime(),
     )
     this.#worker.unref()
     this.#worker.on('error', (error) => {
