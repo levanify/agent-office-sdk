@@ -80,10 +80,16 @@ describe('shapes and text boxes on a sheet', () => {
     const { seen } = shown(read(anchored(shape({ place: '<a:xfrm rot="5400000"/>', text: 'Up' }))))
     expect(seen.map((s) => rounded(s).slice(0, 4))).toEqual([[0, 1, -1, 0], [0, 1, -1, 0]])
   })
+  it('D10 P01 draws a shape that fades from one colour to another', () => {
+    const faded = '<a:gradFill><a:gsLst><a:gs pos="0"><a:srgbClr val="FF0000"/></a:gs><a:gs pos="100000"><a:srgbClr val="0000FF"/></a:gs></a:gsLst><a:lin ang="0"/></a:gradFill>',
+      page = sheetPages(read(anchored(shape({ name: 'Banner', look: faded }))), { fonts }).page(0)
+    expect(JSON.stringify(page)).toContain('"stops":[{"at":0,"colour":"#FF0000","opacity":1},{"at":1,"colour":"#0000FF","opacity":1}]')
+    expect(page?.notExact).toEqual([])
+  })
   it('D10 P01 says by name what it cannot draw, on every page that shows it', () => {
-    const faded = '<a:gradFill><a:gsLst><a:gs pos="0"><a:srgbClr val="FF0000"/></a:gs><a:gs pos="100000"><a:srgbClr val="0000FF"/></a:gs></a:gsLst></a:gradFill><a:effectLst><a:outerShdw/></a:effectLst>', slicer = '<xdr:graphicFrame macro=""><xdr:nvGraphicFramePr><xdr:cNvPr id="5" name="Region"/><xdr:cNvGraphicFramePr/></xdr:nvGraphicFramePr></xdr:graphicFrame>'
-    const notes = sheetPages(read(anchored(shape({ name: 'Banner', look: faded })), anchored(slicer)), { fonts }).page(0)?.notExact.join('\n') ?? ''
-    expect(notes).toContain('Banner: A shape with a gradient is drawn in one colour')
+    const hatched = '<a:pattFill prst="pct50"><a:fgClr><a:srgbClr val="FF0000"/></a:fgClr><a:bgClr><a:srgbClr val="0000FF"/></a:bgClr></a:pattFill><a:effectLst><a:outerShdw/></a:effectLst>', slicer = '<xdr:graphicFrame macro=""><xdr:nvGraphicFramePr><xdr:cNvPr id="5" name="Region"/><xdr:cNvGraphicFramePr/></xdr:nvGraphicFramePr></xdr:graphicFrame>'
+    const notes = sheetPages(read(anchored(shape({ name: 'Banner', look: hatched })), anchored(slicer)), { fonts }).page(0)?.notExact.join('\n') ?? ''
+    expect(notes).toContain('Banner: A shape with a pattern is drawn in one colour')
     expect(notes).toMatch(/Banner: .*shadow/i)
     expect(notes).toContain('Region is a drawing that is shown as an empty frame')
   })

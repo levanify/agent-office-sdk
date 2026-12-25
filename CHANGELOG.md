@@ -7,8 +7,14 @@
 - Eight more Excel functions: `GROUPBY`, `PIVOTBY`, `PERCENTOF`, `TRIMRANGE`, `REGEXTEST`, `REGEXEXTRACT`, `REGEXREPLACE` and `ISOMITTED`. Ranges such as `A1:.A100` leave out the empty cells at their ends.
 - Use the name of a function where Excel takes a `LAMBDA`, such as `BYROW(A1:C9, SUM)`. A `LAMBDA` can have optional inputs in brackets.
 
+- Draw every shape that Excel has, with your own fill, fade, outline, arrows, text style, turn and mirror. Connect any two sides of two shapes with a straight, elbow or curved line. Before, there were four shapes in one colour and straight lines from right to left.
+- Data bars in one flat colour, with another colour below zero, an outline, and the line for zero in the middle. A rule can cover several ranges, and can draw lines on single sides of a cell.
+
 ### Fixed
 
+- Merging cells on a sheet that has thousands of merged cells is about five times faster.
+- Shapes that fade from one colour to another are drawn that way. Before, they were drawn in one colour.
+- `DATEVALUE`, `MONTH` and `DAY` read dates such as `1Jan2024`, `Jan1` and `January1`. `TEXTJOIN` skips empty cells when its second input is left out.
 - Models that calculate in loops and spill now give the same numbers as Excel. Before, some cells of the spill came in as empty formulas, and the loop started from zero.
 - `SCAN` and `REDUCE` without a first value start with the first item. `SEQUENCE` spills when another function gives its size. `SUBTOTAL`, `SUMIF` and similar functions total each range that `OFFSET` gives for a list.
 

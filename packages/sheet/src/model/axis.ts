@@ -30,6 +30,7 @@ export class Axis<Name extends string> implements AxisReader<Name> {
   #here: readonly Placed<Name>[] = []
   #byKey: readonly Placed<Name>[] = []
   #length = 0
+  #plain = false
   #changes = 0
   constructor(of: (n: number) => LastingNumberOf<Name>, runs: readonly Run<Name>[]) {
     this.#of = of
@@ -54,6 +55,7 @@ export class Axis<Name extends string> implements AxisReader<Name> {
     return run === undefined ? undefined : this.#of(run.first + position - run.start)
   }
   readonly positionOf = (key: LastingNumberOf<Name>): number | undefined => {
+    if (this.#plain) return key >= 1 && key <= this.#length ? key : undefined
     const run = this.#find(key)
     return run === undefined || run.gone === true ? undefined : run.start + key - run.first
   }
@@ -170,6 +172,7 @@ export class Axis<Name extends string> implements AxisReader<Name> {
     })
     this.#here = this.#all.filter((run) => run.gone !== true)
     this.#length = start - 1
+    this.#plain = this.#all.length === 1 && this.#all[0]?.first === 1 && this.#here.length === 1
     this.#byKey = [...this.#all].sort((a, b) => a.first - b.first)
   }
 }

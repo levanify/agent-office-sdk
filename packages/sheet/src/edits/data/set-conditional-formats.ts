@@ -13,7 +13,7 @@ import { missing, saysNo } from '../../changing/refusing.ts'
 import { whyNotWorkedOut } from '../../changing/rule-input.ts'
 import { rulesWithout } from '../../changing/rules-without.ts'
 import { Touches } from '../../changing/touching.ts'
-import { locate, locateSheet } from '../../changing/where.ts'
+import { locate, locateSheet, type Located } from '../../changing/where.ts'
 import { whyProtected } from '../../changing/writing.ts'
 import { boxIn } from '../../model/boxes.ts'
 import { Area, type StoredFormula } from '../../model/cell.ts'
@@ -35,6 +35,12 @@ export const setConditionalFormats = defineEdit<WorkbookReader, Workbook>()({
   says: 'Colour cells, or mark them with bars or icons, depending on what they hold. These rules take the place of the ones in that range, or of the one rule you name. Read objects Sheet1!@formats for rules or Sheet1!@formats:B2 for the resulting style',
   input: z.strictObject({
     range: RangeAddress.optional().describe('The cells. Left out only with "only", and then the rule keeps its cells'),
+    also: z
+      .array(RangeAddress)
+      .min(1)
+      .max(200)
+      .optional()
+      .describe('More ranges of the same sheet that the same rules cover. The first cell of "range" stays the corner'),
     rules: z
       .array(RuleInput)
       .max(100)
@@ -59,13 +65,14 @@ export const setConditionalFormats = defineEdit<WorkbookReader, Workbook>()({
   stored: record({
     sheet: SheetId,
     area: Area,
+    also: listOf(Area).optional(),
     rules: listOf(FormatRule),
     keepOthers: z.boolean(),
     refresh: RowRuns.optional(),
     only: record({ id: RuleId, areas: listOf(Area), gone: z.boolean(), place: Amount.optional() }).optional(),
   }),
   refuses: ['deleted', 'not_allowed', 'unsupported'],
-  resolve: (book, { range, rules, keepOthers = false, only, place }, { ids }) => {
+  resolve: (book, { range, also, rules, keepOthers = false, only, place }, { ids }) => {
     const on = only === undefined ? undefined : locateSheet(book, only.sheet),
       one = on === undefined || isRefusal(on) ? undefined : inOrder(on.parts.formatRules)[(only?.rule ?? 0) - 1],
       [kept] = one?.areas ?? []
@@ -91,6 +98,14 @@ export const setConditionalFormats = defineEdit<WorkbookReader, Workbook>()({
     if (at === undefined) return refuse('invalid', 'The cells of that rule are gone')
     if (on !== undefined && on.id !== at.sheet.id)
       return refuse('invalid', 'A rule stays on its sheet. Make a new one on the other sheet')
+    const more: Located[] = []
+    for (const one of range === undefined ? [] : (also ?? [])) {
+      const next = locate(book, one)
+      if (isRefusal(next)) return next
+      if (next.sheet.id !== at.sheet.id) return refuse('invalid', 'All ranges of a rule are on the same sheet')
+      more.push(next)
+    }
+    const areas = [at.area, ...more.map((m) => m.area)]
     const first =
         smallest(
           at.sheet.parts.formatRules.map((r) => r.priority),
@@ -105,13 +120,18 @@ export const setConditionalFormats = defineEdit<WorkbookReader, Workbook>()({
       if (isRefusal(next)) return next
       const bare = next.style !== undefined || hasNoLook.has(next.kind)
       if (!bare && one === undefined) return lookMissing()
-      made.push(bare || one?.style === undefined ? next : FormatRule.parse({ ...next, style: one.style }))
+      made.push(FormatRule.parse({ ...next, areas, ...(bare || one?.style === undefined ? {} : { style: one.style }) }))
     }
-    const refresh = colourRows(at.sheet, [at.box, ...(one?.areas ?? []).flatMap((a) => boxIn(at.sheet, a) ?? [])])
+    const refresh = colourRows(at.sheet, [
+      at.box,
+      ...more.map((m) => m.box),
+      ...(one?.areas ?? []).flatMap((a) => boxIn(at.sheet, a) ?? []),
+    ])
     return {
       ...(refresh.length > 0 ? { refresh } : {}),
       sheet: at.sheet.id,
       area: at.area,
+      ...(more.length === 0 ? {} : { also: more.map((m) => m.area) }),
       rules: made,
       keepOthers,
       ...(one === undefined
@@ -119,14 +139,18 @@ export const setConditionalFormats = defineEdit<WorkbookReader, Workbook>()({
         : {
             only: {
               id: one.id,
-              areas: range === undefined ? one.areas : [at.area],
+              areas: range === undefined ? one.areas : areas,
               gone: rules === null,
               ...(place === undefined ? {} : { place: amount(place) }),
             },
           }),
     }
   },
-  check: (book, { sheet, area, rules, only, refresh }) =>
+  check: (book, { sheet, area, also = [], rules, only, refresh }) =>
+    also.reduce<ReturnType<typeof missing> | undefined>(
+      (no, a) => no ?? within(hereOf(book, sheet, a), 'That range', () => undefined),
+      undefined,
+    ) ??
     within(hereOf(book, sheet, area), 'That range', (here) =>
       only === undefined || here.sheet.parts.formatRules.some((r) => r.id === only.id)
         ? (saysNo(whyProtected(here.sheet, 'formatCells', 'changing formats')) ??
@@ -134,13 +158,13 @@ export const setConditionalFormats = defineEdit<WorkbookReader, Workbook>()({
           whyNotWorkedOut(book, sheet, formulasIn(rules)))
         : missing('That rule'),
     ),
-  touches: (book, { sheet, area, rules, only, refresh }) => {
+  touches: (book, { sheet, area, also = [], rules, only, refresh }) => {
     const here = hereOf(book, sheet, area),
       touches = new Touches(book)
     if (here !== undefined) {
       const boxes =
         only === undefined
-          ? [here.box]
+          ? [here.box, ...also.flatMap((a) => boxIn(here.sheet, a) ?? [])]
           : [...only.areas, ...(here.sheet.parts.formatRules.find((r) => r.id === only.id)?.areas ?? [])].flatMap(
               (a) => boxIn(here.sheet, a) ?? [],
             )
@@ -154,7 +178,7 @@ export const setConditionalFormats = defineEdit<WorkbookReader, Workbook>()({
     )
     return touches.done({ uses: placeFrom(sheet), what: 'existence' })
   },
-  apply: (book, { sheet, area, rules, keepOthers, only, refresh }) =>
+  apply: (book, { sheet, area, also = [], rules, keepOthers, only, refresh }) =>
     undoable(book, (to) => {
       const here = hereOf(book, sheet, area),
         { formatRules } = to.sheet(sheet).parts,
@@ -166,7 +190,11 @@ export const setConditionalFormats = defineEdit<WorkbookReader, Workbook>()({
         if (refresh !== undefined) refreshColours(to, sheet, refresh)
       }
       if (only === undefined) {
-        put([...rules, ...(keepOthers ? formatRules : rulesWithout(to, sheet, formatRules, here.box, formatRuleWith))])
+        const cleared = [here.box, ...also.flatMap((a) => boxIn(here.sheet, a) ?? [])].reduce(
+          (left, box) => rulesWithout(to, sheet, left, box, formatRuleWith),
+          formatRules,
+        )
+        put([...rules, ...(keepOthers ? formatRules : cleared)])
         return
       }
       if (old === undefined) return

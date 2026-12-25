@@ -1,0 +1,126 @@
+import { attribute, child, everyElement, readXml, type Element } from '@office/ooxml'
+import { describe, expect, it } from 'vitest'
+import {
+  atNine,
+  calculated,
+  contextOf,
+  done,
+  faultsOf,
+  openSheet,
+  type OpenSheet,
+} from '../../changing/on-the-rich-workbook.ts'
+
+const rich = calculated()
+function make(edits: readonly Readonly<Record<string, unknown>>[]): OpenSheet {
+  const file = openSheet(rich)
+  for (const [i, edit] of edits.entries()) done(file.request([edit], contextOf('u_1', `n${i}`), atNine))
+  return file
+}
+function treeOf(file: OpenSheet, name: string): Element | undefined {
+  const drawing = file.reader.sheetNamed('Revenue')?.parts.drawings.find((d) => d.name === name)
+  return drawing?.kept === undefined ? undefined : readXml(drawing.kept)
+}
+const item = (tree: Element | undefined, name: string): Element | undefined =>
+  tree === undefined ? undefined : [...everyElement(tree)].find((e) => e.name === name)
+const refusal = (edit: Readonly<Record<string, unknown>>): string => {
+  const made = openSheet(rich).request([edit], contextOf(), atNine)
+  return 'refusal' in made ? made.refusal.message : 'done'
+}
+
+describe('the look of a shape', () => {
+  const star = {
+    edit: 'addShape',
+    kind: 'star5',
+    at: 'Revenue!H2',
+    name: 'Star',
+    text: 'Best',
+    look: {
+      fill: { theme: 'accent2', lighter: 0.4 },
+      line: '#075985',
+      lineWidth: 2,
+      dash: 'dash',
+      font: { size: 14, bold: true, colour: '#0F172A' },
+      across: 'left',
+      down: 'top',
+      turn: 15,
+      adjust: { adj: 30000 },
+    },
+  }
+  it('S28 draws any shape of Excel with its own colours, outline, text and turn', () => {
+    const file = make([star]),
+      tree = treeOf(file, 'Star'),
+      look = item(tree, 'xdr:spPr')
+    expect(attribute(child(look, 'a:prstGeom'), 'prst')).toBe('star5')
+    expect(attribute(item(tree, 'a:gd'), 'fmla')).toBe('val 30000')
+    expect(attribute(child(look, 'a:xfrm'), 'rot')).toBe('900000')
+    expect(attribute(child(child(look, 'a:solidFill'), 'a:schemeClr'), 'val')).toBe('accent2')
+    expect(attribute(child(look, 'a:ln'), 'w')).toBe('25400')
+    expect(attribute(item(tree, 'a:rPr'), 'sz')).toBe('1400')
+    expect(attribute(item(tree, 'a:pPr'), 'algn')).toBe('l')
+    expect(attribute(item(tree, 'a:bodyPr'), 'anchor')).toBe('t')
+    expect(faultsOf(file)).toEqual([])
+  })
+  it('S28 changes the look later, and new words keep the look of the old ones', () => {
+    const file = make([
+        star,
+        {
+          edit: 'placeOnSheet',
+          shape: 'Revenue!Star',
+          text: 'One\nTwo',
+          look: {
+            fill: {
+              stops: [
+                { at: 0, colour: '#38BDF8' },
+                { at: 1, colour: '#99F6E4' },
+              ],
+              angle: 45,
+            },
+          },
+        },
+      ]),
+      tree = treeOf(file, 'Star')
+    expect(attribute(item(tree, 'a:lin'), 'ang')).toBe('2700000')
+    expect(attribute(item(tree, 'a:prstDash'), 'val')).toBe('dash')
+    const runs = tree === undefined ? [] : [...everyElement(tree)].filter((e) => e.name === 'a:rPr')
+    expect(runs.map((e) => attribute(e, 'sz'))).toEqual(['1400', '1400'])
+    expect(faultsOf(file)).toEqual([])
+  })
+  it('S28 says so when a kind is not known', () => {
+    expect(refusal({ edit: 'addShape', kind: 'blob', at: 'Revenue!H2' })).toContain('There is no shape of that kind')
+  })
+})
+describe('lines between shapes', () => {
+  const boxes = [
+    { edit: 'addShape', kind: 'rect', at: 'Revenue!H2', name: 'A' },
+    { edit: 'addShape', kind: 'hexagon', at: 'Revenue!K12', name: 'B' },
+  ]
+  const joined = (more: Readonly<Record<string, unknown>>): OpenSheet =>
+    make([...boxes, { edit: 'addShape', kind: 'connector', from: 'Revenue!A', to: 'Revenue!B', name: 'Line', ...more }])
+  it.each([
+    ['straight', 'right', 'left', 'straightConnector1'],
+    ['elbow', 'right', 'left', 'bentConnector3'],
+    ['elbow', 'bottom', 'top', 'bentConnector3'],
+    ['elbow', 'bottom', 'left', 'bentConnector2'],
+    ['curved', 'right', 'top', 'curvedConnector2'],
+  ])('S28 draws a %s line from %s to %s', (route, fromSide, toSide, preset) => {
+    const file = joined({ route, fromSide, toSide, look: { line: '#B45309', startArrow: 'oval', endArrow: 'none' } }),
+      tree = treeOf(file, 'Line')
+    expect(attribute(item(tree, 'a:prstGeom'), 'prst')).toBe(preset)
+    expect(attribute(item(tree, 'a:headEnd'), 'type')).toBe('oval')
+    expect(item(tree, 'a:tailEnd')).toBeUndefined()
+    expect(faultsOf(file)).toEqual([])
+  })
+  it('S28 takes the line along when a shape moves', () => {
+    const file = joined({ route: 'elbow', fromSide: 'right', toSide: 'right' }),
+      bend = (): string | undefined => attribute(item(treeOf(file, 'Line'), 'a:gd'), 'fmla'),
+      before = bend()
+    done(file.request([{ edit: 'placeOnSheet', shape: 'Revenue!B', at: 'Revenue!P20' }], contextOf('u_1', 'z'), atNine))
+    expect(before).toBeDefined()
+    expect(bend()).not.toBe(before)
+  })
+  it('S28 draws a line that joins nothing', () => {
+    const file = make([{ edit: 'addShape', kind: 'line', at: 'Revenue!H2', width: 200, height: 20, name: 'Rule' }])
+    expect(item(treeOf(file, 'Rule'), 'xdr:cxnSp')).toBeDefined()
+    expect(faultsOf(file)).toEqual([])
+  })
+})

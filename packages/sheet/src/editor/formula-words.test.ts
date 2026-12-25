@@ -56,7 +56,7 @@ it('S24 says which input of which function is being typed', () => {
 it('S24 finds the other bracket, offers names, and closes what is open', () => {
   expect(bracketsAt(wordsIn('=A((1)+2)'), 9)?.map((w) => w.start)).toEqual([2, 8])
   expect(suggestionsAt(wordsIn('=SUMI'), 5, [])?.list.map((s) => s.text)).toEqual(['SUMIF', 'SUMIFS'])
-  expect(suggestionsAt(wordsIn('=Gro'), 4, ['GrossMargin'])?.list.map((s) => s.text)).toEqual(['GROWTH', 'GrossMargin'])
+  expect(suggestionsAt(wordsIn('=Gro'), 4, ['GrossMargin'])?.list.map((s) => s.text)).toEqual(['GROUPBY', 'GROWTH', 'GrossMargin'])
   expect(
     suggestionsAt(wordsIn('=SUM(Dea'), 8, ['Deals', 'Deals[Buyer]', 'Deals[Value]'])?.list.map((s) => s.text),
   ).toEqual(['Deals'])

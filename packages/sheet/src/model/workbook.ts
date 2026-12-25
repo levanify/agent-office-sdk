@@ -6,7 +6,7 @@ import { Margin, type HasMargin, type MarginReader, type WritesMargin } from '@o
 import { Axis, type AxisReader } from './axis.ts'
 import { StoredFormula, type Cell, type Scalar } from './cell.ts'
 import { SheetId, type TableId, columnKey, mostColumns, mostRows, rowKey, type ColumnKey, type RowKey } from './ids.ts'
-import type { FixedBlock } from './fixed-blocks.ts'
+import type { BlockFormula, FixedBlock } from './fixed-blocks.ts'
 import type { FreshCharts } from './fresh-charts.ts'
 import type { KeptReach } from './kept-reach.ts'
 import type { SheetLayout } from './meaning.ts'
@@ -101,6 +101,7 @@ export interface SheetReader {
   readonly used: { readonly rows: number; readonly columns: number }
   readonly maySpillTo?: (row?: RowKey, column?: ColumnKey) => boolean
   readonly fixedBlocks?: () => readonly FixedBlock[]
+  readonly blockFormulas?: () => readonly BlockFormula[]
   readonly rowsTouched?: (since: number | undefined) => RowsTouched
   readonly recentPivots?: RecentPivots
   readonly columnsTouched?: (since: SheetMoment | undefined) => ColumnsTouched

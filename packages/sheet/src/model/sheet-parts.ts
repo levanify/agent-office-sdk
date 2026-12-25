@@ -92,6 +92,13 @@ export const FormatRule = record({
   reversed: z.boolean().optional(),
   valueShown: z.boolean().optional(),
   signedBar: z.literal(true).optional(),
+  bar: record({
+    solid: z.literal(true).optional(),
+    negative: Colour.optional(),
+    outline: Colour.optional(),
+    axis: z.enum(['middle', 'none']).optional(),
+    fromRight: z.literal(true).optional(),
+  }).optional(),
   style: RuleStyle.optional(),
   kept: KeptXml.optional(),
 })

@@ -25,7 +25,10 @@ const Look = z
     underline: z.enum(['none', 'single', 'double']),
     colour: ColourInput.describe('The colour of the text'),
     fill: ColourInput.describe('The colour behind it'),
-    border: LineInput,
+    border: z.union([
+      LineInput,
+      z.strictObject({ left: LineInput, right: LineInput, top: LineInput, bottom: LineInput }).partial(),
+    ]),
     numberFormat: z.string().min(1).max(255),
   })
   .partial()
@@ -82,6 +85,11 @@ export const RuleInput = z.discriminatedUnion('when', [
     from: End.optional(),
     to: End.optional(),
     valueShown: z.boolean().optional(),
+    solid: z.boolean().optional().describe('Say true for one flat colour instead of a fade'),
+    negative: ColourInput.optional().describe('The colour of bars below zero. Left out, they have the same colour'),
+    outline: ColourInput.optional(),
+    axis: z.enum(['automatic', 'middle', 'none']).optional().describe('Where the line for zero stands'),
+    fromRight: z.boolean().optional(),
   }),
   z.strictObject({
     when: z.literal('icons'),
@@ -113,7 +121,8 @@ function lookOf({
 }: z.infer<typeof Look>): Readonly<Record<string, unknown>> {
   const font = { bold, italic, strike, underline },
     some = Object.values(font).some((v) => v !== undefined),
-    lines = border === undefined ? undefined : changeFrom({ borders: { all: border } }).borders
+    sided = typeof border === 'object' && border !== null && !('kind' in border),
+    lines = border === undefined ? undefined : changeFrom({ borders: sided ? border : { all: border } }).borders
   return {
     ...(some ? { font } : {}),
     ...(colour === undefined ? {} : { fontColour: colourOf(colour) }),
@@ -147,6 +156,22 @@ function stopsFrom(
     found.push({ at: 'at' in end ? end.at : 'formula', value, ...tint })
   }
   return found
+}
+function barFrom({
+  solid,
+  negative,
+  outline,
+  axis,
+  fromRight,
+}: Extract<RuleInput, { readonly when: 'bar' }>): FormatRule['bar'] {
+  const bar = {
+    ...(solid === true ? { solid } : {}),
+    ...(negative === undefined ? {} : { negative: colourOf(negative) }),
+    ...(outline === undefined ? {} : { outline: colourOf(outline) }),
+    ...(axis === undefined || axis === 'automatic' ? {} : { axis }),
+    ...(fromRight === true ? { fromRight } : {}),
+  }
+  return Object.keys(bar).length === 0 ? undefined : bar
 }
 const evenly = (count: number): readonly z.infer<typeof End>[] =>
   Array.from({ length: count }, (_, i) => ({
@@ -232,7 +257,7 @@ function about(making: Making, rule: RuleInput): Readonly<Record<string, unknown
     case 'bar':
       return stopped(
         'dataBar',
-        { signedBar: true, valueShown: rule.valueShown === false ? false : undefined },
+        { signedBar: true, bar: barFrom(rule), valueShown: rule.valueShown === false ? false : undefined },
         stopsFrom(making, [{ end: rule.from ?? 'min', colour: rule.colour }, { end: rule.to ?? 'max' }]),
       )
     case 'icons': {

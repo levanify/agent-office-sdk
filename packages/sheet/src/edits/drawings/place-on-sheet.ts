@@ -1,11 +1,12 @@
-import { defineEdit, isRefusal, placeFrom, record, refuse, UserText } from '@office/core'
+import { defineEdit, isRefusal, KeptXml, placeFrom, record, refuse, UserText } from '@office/core'
 import { z } from 'zod'
 import { sizeOfDrawing } from '../../changing/geometry.ts'
 import { CellAddress } from '../../changing/inputs.ts'
 import { words } from '../../changing/lasting.ts'
 import { cornerAt, drawingAt, units, whyKeptAsItIs } from '../../changing/placing-drawings.ts'
 import { textInShape } from '../../model/shape-text.ts'
-import { attached, changeText } from '../../changing/sheet-shapes.ts'
+import { ShapeLook } from '../../changing/shape-look.ts'
+import { attached, changeLook, changeText, isShape } from '../../changing/sheet-shapes.ts'
 import { saysNo } from '../../changing/refusing.ts'
 import { locate } from '../../changing/where.ts'
 import { whyProtected } from '../../changing/writing.ts'
@@ -22,7 +23,7 @@ export const placeOnSheet = defineEdit<WorkbookReader, Workbook>()({
   name: 'placeOnSheet',
   version: 1,
   role: 'editor',
-  says: 'Moves or resizes a chart, picture or shape on its sheet, renames it, or says whether it follows the cells under it',
+  says: 'Moves or resizes a chart, picture or shape on its sheet, renames it, changes the look of a shape, or says whether it follows the cells under it',
   input: z.strictObject({
     shape: z.string().min(1).max(2_000).describe('A name such as "Revenue!Chart 1", or its ID'),
     at: CellAddress.optional().describe('The cell at its top left, or the range it covers'),
@@ -31,6 +32,7 @@ export const placeOnSheet = defineEdit<WorkbookReader, Workbook>()({
     width: size.describe('In points'),
     height: size,
     text: z.string().max(10_000).optional().describe('Replace the text of a simple shape'),
+    look: ShapeLook.optional(),
     follows: z
       .enum(['both', 'place', 'nothing'])
       .optional()
@@ -41,6 +43,7 @@ export const placeOnSheet = defineEdit<WorkbookReader, Workbook>()({
   stored: record({
     shape: DrawingId,
     text: UserText.optional(),
+    kept: KeptXml.optional(),
     anchor: Anchor,
     name: UserText,
     about: UserText.optional(),
@@ -64,12 +67,19 @@ export const placeOnSheet = defineEdit<WorkbookReader, Workbook>()({
       return refuse('invalid', 'Say with "at" which cell "right" and "down" are measured from')
     if (input.text !== undefined && textInShape(drawing) === undefined)
       return refuse('invalid', 'Choose a shape with editable text')
+    const styled =
+      input.look === undefined
+        ? undefined
+        : changeLook(input.text === undefined ? drawing : changeText(drawing, input.text), input.look)
+    if (styled !== undefined && (styled.kept === undefined || !isShape(styled)))
+      return refuse('invalid', 'Only a shape or a line takes a "look". Charts have setChartStyle')
     const follows = input.follows ?? anchor.follows,
       from = corner?.from ?? (follows === 'nothing' ? anchor.from : cornerUnder(book, sheet, drawing)),
       about = input.description ?? drawing.about,
       rest = {
         shape: drawing.id,
         ...(input.text === undefined ? {} : { text: words(input.text) }),
+        ...(styled?.kept === undefined ? {} : { kept: styled.kept }),
         name: input.name === undefined ? drawing.name : words(input.name),
         ...(about === undefined ? {} : { about: words(about) }),
       },
@@ -119,12 +129,13 @@ export const placeOnSheet = defineEdit<WorkbookReader, Workbook>()({
     return whyKeptAsItIs(found.drawing) ?? saysNo(whyProtected(found.sheet, 'objects', 'moving drawings'))
   },
   touches: (_book, { shape }) => [{ writes: placeFrom(shape), what: 'format' }],
-  apply: (book, { shape, anchor, name, about, text }) =>
+  apply: (book, { shape, anchor, name, about, text, kept }) =>
     undoable(book, (to) => {
       const found = drawingWithId(book, shape)
       if (found === undefined) return
       const { sheet, drawing } = found,
-        moved = { ...(text === undefined ? drawing : changeText(drawing, text)), anchor, name, about }
+        looked = kept !== undefined ? { ...drawing, kept } : text === undefined ? drawing : changeText(drawing, text),
+        moved = { ...looked, anchor, name, about }
       to.part(
         sheet.id,
         'drawings',
