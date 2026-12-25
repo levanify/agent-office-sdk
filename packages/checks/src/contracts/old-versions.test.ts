@@ -5,7 +5,7 @@ import { z } from 'zod'
 import { realOffice, type RealOffice } from '../access/office-with-real-files.ts'
 import { Browser, type Page } from '../server/browser.ts'
 import { askMcp } from '../server/over-mcp.ts'
-import { company, good, holding, idIn, numberIn, saying, type Company } from '../server/test-office.ts'
+import { agentOf, headersOf, company, good, holding, idIn, numberIn, saying, type Company } from '../server/test-office.ts'
 import { inventedVersions } from './invented-versions.ts'
 
 const Body = z.record(z.string(), z.unknown()), version = 'x-office-version', [first = '', second = ''] = inventedVersions.map((o) => o.version)
@@ -18,8 +18,8 @@ describe('answering old versions', () => {
     keys.old = await newKey('Accounts'); keys.next = await newKey('Accounts'); keys.now = await newKey('Reports')
   }, 600_000)
   afterAll(async () => { await its.close() })
-  const newKey = async (name: string): Promise<string> => z.object({ key: z.string() }).parse((await new Browser(its.origin).post('/v1/keys', { name, onlyReads: false }, { authorization: `Bearer ${acme.boss.key}` })).json).key
-  const ask = (key: string, action: string, input: object, speaks?: string): Promise<Page> => { its.clock.passes(1_000); return new Browser(its.origin).post(`/v1/${action}`, input, { authorization: `Bearer ${key}`, ...(speaks === undefined ? {} : { [version]: speaks }) }) }
+  const newKey = async (name: string): Promise<string> => (await agentOf(acme.boss, false, name)).key
+  const ask = (key: string, action: string, input: object, speaks?: string): Promise<Page> => { its.clock.passes(1_000); return new Browser(its.origin).post(`/v1/${action}`, input, { ...headersOf(key), ...(speaks === undefined ? {} : { [version]: speaks }) }) }
   const usesNow = async (): Promise<readonly string[]> => (await its.office.stillInUse()).map((u) => `${u.app} ${u.action} ${u.door} ${u.version}`).toSorted()
 
   it('C04 answers versions one and two behind as they were answered then, also an edit inside a batch, a refusal and a page of a long list', async () => {
@@ -44,10 +44,10 @@ describe('answering old versions', () => {
     expect(Body.parse((await ask(keys.next, 'search', { query: 'Quarter' }, contractVersion)).json)['results']).toEqual(holding({ title: 'Quarter 2' }))
     expect((await ask(keys.next, 'search', { text: 'Quarter' })).headers.get(version)).toBe(first)
     expect((await ask(keys.now, 'search', { query: 'Quarter' })).headers.get(version)).toBe(contractVersion)
-    expect((await ask(acme.boss.key, 'search', { query: 'Quarter' })).headers.get(version)).toBe(contractVersion)
+    expect((await new Browser(its.origin).post('/v1/search', { query: 'Quarter' }, acme.boss.shows)).headers.get(version)).toBe(contractVersion)
     const unknown = await ask(keys.now, 'search', { query: 'Quarter' }, '2031-01-01')
     expect([unknown.status, unknown.headers.get(version), unknown.json]).toEqual([422, contractVersion, { error: { refused: 'unsupported', message: saying(`We speak ${first}, ${second}, ${contractVersion}`) } }])
-    expect((await ask('wrong'.repeat(10), 'search', {})).status).toBe(401)
+    expect((await new Browser(its.origin).post('/v1/search', {}, { authorization: 'Bearer wrong' })).status).toBe(401)
     expect(Body.parse((await new Browser(its.origin).get('/v1/description')).json)['speaks']).toEqual([first, second, contractVersion])
   })
   it('C06 says in each reply when an old version ends, and nothing for a version that still has its 24 months', async () => {
@@ -67,13 +67,13 @@ describe('answering old versions', () => {
   })
   it('C06 knows which customers still use a version or an action, for 400 days, so that a job that runs once a year counts', async () => {
     await askMcp(its.origin, keys.now, 'tools/call', { name: 'search', arguments: { query: 'Quarter' } })
-    expect(await usesNow()).toEqual(expect.arrayContaining([`key Accounts edit http ${first}`, `key Accounts search http ${second}`, `key Reports search http ${contractVersion}`, `key Reports search mcp ${contractVersion}`]))
-    expect((await usesNow()).some((u) => /merge|^web/.test(u))).toBe(false)
+    expect(await usesNow()).toEqual(expect.arrayContaining([`Accounts edit http ${first}`, `Accounts search http ${second}`, `Reports search http ${contractVersion}`, `Reports search mcp ${contractVersion}`]))
+    expect((await usesNow()).some((u) => /merge|^Agent Office/.test(u))).toBe(false)
     await its.place.database.ask("update action_use set last_on = current_date - 366 where action = 'edit'")
     await its.place.database.ask("update action_use set last_on = current_date - 401 where action = 'search'")
     expect((await usesNow()).filter((u) => / (edit|search) /.test(u))).toEqual([expect.stringContaining('edit http'), expect.stringContaining('edit http')])
     its.clock.passes(86_400_000)
     await ask(keys.now, 'search', { query: 'Quarter' })
-    expect((await usesNow()).filter((u) => u.includes(' search '))).toEqual([`key Reports search http ${contractVersion}`])
+    expect((await usesNow()).filter((u) => u.includes(' search '))).toEqual([`Reports search http ${contractVersion}`])
   })
 })

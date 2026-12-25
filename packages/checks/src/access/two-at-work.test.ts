@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { z } from 'zod'
 import { isRefusal } from '@office/core'
-import { agentOf, comesBack, company, emailOf, good, idIn, listIn, joins, type Caller, type Company } from '../server/test-office.ts'
+import { agentOf, company, good, idIn, listIn, joins, peopleOf, comesIn, personIn, leaves, type Caller, type Company } from '../server/test-office.ts'
 import { goesLive } from '../server/live-person.ts'
 import { bytesAt } from './marked-files.ts'
 import { realOffice, type RealOffice } from './office-with-real-files.ts'
@@ -50,16 +50,14 @@ describe('two organisations at work on one server in the same moment', () => {
   })
   it('O04 keeps what a person sees in one organisation out of the other, also in search and with an agent of the first', async () => {
     const ann = await joins(its.office, acme, 'ann', 'editor'), mine = await newBook(ann, 'Of acme quokka'), agent = await agentOf(ann)
-    const invited = good(await its.office.settings.invite(rival.boss.key, emailOf(acme, 'ann'), false)), arrived = await its.office.signIn.arrive({ issuer: 'https://test', subject: `ann@${acme.id.toLowerCase()}`, email: emailOf(acme, 'ann'), emailChecked: true, name: 'ann' })
-    expect(await its.office.signIn.acceptInvite(arrived.arrival, invited.key)).toBe(rival.id)
-    const there = await comesBack(its.office, rival, 'ann', acme.id.toLowerCase())
-    if (there === undefined) throw new Error('Ann was not let in')
+    peopleOf(its.office).join(personIn(acme, 'ann'), rival.id)
+    const there = comesIn(its.office, personIn(acme, 'ann'), rival.id)
     const other = await newBook(there, 'Of rival quokka'), seenBy = async (who: Caller): Promise<readonly string[]> => listIn(await who.do('search', { query: 'quokka' }), 'results', Hit).map((h) => h.id)
     expect([await seenBy(ann), await seenBy(agent), await seenBy(there)]).toEqual([[mine], [mine], [other]])
     for (const [who, id] of [[ann, other], [agent, other], [there, mine]] as const) expect(await who.send('fetch', { id })).toMatchObject({ refused: 'not_found' })
     const waits = good(await agent.send('delete', { id: mine, changeId: agent.changeId() })), approval = idIn(waits, 'approvalUrl').split('/').at(-1) ?? ''
     expect(await there.send('decide', { id: approval, decisions: [{ item: approval, choice: 'approve' }], changeId: there.changeId() })).toMatchObject({ refused: 'not_found' })
-    good(await its.office.settings.removePerson(acme.boss.key, good(await its.office.settings.me(ann.key)).person.id))
+    await leaves(its.office, acme, 'ann')
     for (const who of [ann, agent]) expect(await who.send('fetch', { id: mine })).toMatchObject({ refused: 'no_session' })
     expect(await ann.send('decide', { id: approval, decisions: [{ item: approval, choice: 'approve' }], changeId: ann.changeId() })).toMatchObject({ refused: 'no_session' })
     expect(await seenBy(there)).toEqual([other])

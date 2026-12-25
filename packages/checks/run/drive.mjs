@@ -7,6 +7,7 @@ import { scratchDatabase, startLocalDatabase, startServer } from '@office/server
 import { chromium } from 'playwright-core'
 import { builtPage } from '../src/beside-chat/built-pages.ts'
 import { makeExampleFiles } from './example-files.mjs'
+import { examplePeople } from './example-people.mjs'
 
 const help = `Starts the whole product with a database and files of its own, uses it in Chrome, and removes everything at the end.
 
@@ -35,16 +36,17 @@ const { values, positionals } = parseArgs({ allowPositionals: true, options: { f
 if (values.help) { process.stdout.write(`${help}\n`); process.exit(0) }
 const say = (text) => process.stdout.write(`${text}\n`), sizeOf = (text) => { const [width, height] = text.split('x').map(Number); return { width, height } }
 const kinds = new Map([['.xlsx', 'spreadsheet'], ['.xlsm', 'spreadsheet'], ['.csv', 'spreadsheet'], ['.pptx', 'deck'], ['.docx', 'document']])
-const password = 'a long password for trying', people = [{ name: 'Ada', email: 'ada@example.test' }, { name: 'Ben', email: 'ben@example.test' }]
 
 const appFolder = await builtPage('app'), folder = await mkdtemp(join(tmpdir(), 'office-drive-'))
 const local = await startLocalDatabase(), database = await scratchDatabase(local.owner, local.password, () => undefined)
 const port = await new Promise((done, not) => { import('node:net').then(({ createServer }) => { const probe = createServer(); probe.once('error', not); probe.listen(0, () => { const { port: free } = probe.address(); probe.close(() => done(free)) }) }, not) })
-const { office, address, firstLink } = await startServer({ database: { owner: database.owner, password: database.password }, files: join(folder, 'files'), address: `http://localhost:${port}`, port, host: 'localhost', server: 'drive', appFolder })
+const address = `http://localhost:${port}`, company = examplePeople(address), people = [company.joins('Ada', 'admin'), company.joins('Ben')]
+const { office } = await startServer({ people: company.asked, database: { owner: database.owner, password: database.password }, files: join(folder, 'files'), address, port, host: 'localhost', server: 'drive', appFolder })
 const browser = await chromium.launch({ channel: 'chrome', headless: !values.show }), pages = [], reported = [], lines = new Map()
 
 const lineOf = (page) => { const line = lines.get(page) ?? { late: 0, off: false, sockets: new Set() }; lines.set(page, line); return line }
-async function newPerson(link, { name, email }) {
+async function newPerson(person) {
+  const { name } = person
   const page = await (await browser.newContext({ viewport: sizeOf(values.size), deviceScaleFactor: 2 })).newPage()
   page.on('pageerror', (error) => reported.push(`${name}: ${error.message}`))
   page.on('console', (line) => { if (line.type() === 'error') reported.push(`${name}: ${line.text()}`) })
@@ -58,16 +60,9 @@ async function newPerson(link, { name, email }) {
     server.onMessage((text) => { toPage(() => socket.send(text)) })
     server.onClose(() => { toPage(() => socket.close()) })
   })
-  await page.goto(link)
-  await page.getByRole('textbox').first().waitFor()
-  const fill = async (label, text) => { await page.getByLabel(label).first().fill(text) }
-  await fill('Email address', email)
-  await fill('Your name', name)
-  await fill('Password', password)
-  await page.getByRole('button', { name: 'Make the account' }).click()
-  if (pages.length > 0) return page
-  await page.getByLabel('Name of the organisation').fill('Example Company')
-  await page.getByRole('button', { name: 'Continue' }).click()
+  await company.signsIn(page.context(), person)
+  await page.goto(address)
+  await page.getByText('My files').first().waitFor({ timeout: 60_000 })
   return page
 }
 async function asPerson(page, action, input) {
@@ -75,7 +70,7 @@ async function asPerson(page, action, input) {
 }
 const agentKeys = []
 async function asAgent(action, input) {
-  agentKeys[now] ??= (await pages[now].evaluate(async () => (await fetch('/v1/keys', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: 'Claude', onlyReads: false }) })).json())).key
+  agentKeys[now] ??= company.agentOf(people[now])
   return (await fetch(`${address}/v1/${action}`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${agentKeys[now]}` }, body: JSON.stringify(input) })).json()
 }
 const tabs = new Map()
@@ -90,12 +85,9 @@ async function putIn(page, file) {
 let made
 const withIds = (text) => text.replace(/\$(folder|model|deck|report)\b/g, (word, name) => made?.[name] ?? word), page = () => pages[now]
 async function second() {
-  const first = pages[0], reply = await first.evaluate(async (email) => (await (await fetch('/v1/invites', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, administrator: false }) })).json()), people[1].email)
-  if (reply.url === undefined) throw new Error(`The invitation was refused: ${JSON.stringify(reply)}`)
-  const page = await newPerson(reply.url, people[1])
-  await page.getByText('My files').first().waitFor({ timeout: 60_000 })
+  const first = pages[0], page = await newPerson(people[1])
   for (const id of made === undefined ? [] : [made.model, made.deck, made.report]) {
-    const asked = await asPerson(first, 'share', { id, change: { kind: 'give', to: people[1].email, role: 'editor' }, changeId: changeId() })
+    const asked = await asPerson(first, 'share', { id, change: { kind: 'give', to: people[1].principal, role: 'editor' }, changeId: changeId() })
     if (asked.status === 'done') continue
     if (asked.approvalUrl === undefined) throw new Error(`Sharing was refused: ${JSON.stringify(asked)}`)
     await first.goto(asked.approvalUrl)
@@ -150,10 +142,9 @@ async function take(line) {
   await step(name === 'type' ? rest : rest.trim())
 }
 try {
-  const first = await newPerson(firstLink, people[0])
+  const first = await newPerson(people[0])
   pages.push(first)
   say(`The product runs at ${address}`)
-  await first.waitForTimeout(1_500)
   if (values.files === undefined) made = await makeExampleFiles((name, input) => asPerson(first, name, input))
   else for (const file of (await readdir(values.files)).filter((name) => kinds.has(extname(name).toLowerCase()) && !name.startsWith('~')).sort()) await putIn(first, join(values.files, file))
   if (positionals.length > 0) for (const line of positionals) await take(line)

@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { Refusal } from '@office/core'
 import type { Reply } from '@office/server'
-import { agentOf, company, emailOf, good, idIn, joins, makePlace, numberIn, openOffice, type Caller, type Company, type Place } from '../server/test-office.ts'
+import { agentOf, company, whomOf, good, idIn, joins, makePlace, numberIn, openOffice, type Caller, type Company, type Place } from '../server/test-office.ts'
 import { goesLive } from '../server/live-person.ts'
 import { sharesWith } from './marked-files.ts'
 
@@ -17,7 +17,7 @@ describe('a file that somebody may not open, in the keeper of open files', () =>
     acme = await company(first, 'acme'); otto = await joins(first, acme, 'otto'); edi = await joins(first, acme, 'edi')
     secret = await acme.boss.note('Secret', ['the word is plum'])
     for (let i = 0; i < 12; i++) await acme.boss.edit(secret, Array.from({ length: 900 }, (_, n) => ({ edit: 'insertLine', after: 'start', line: { text: `${'long line '.repeat(30)}${i} ${n}` } })))
-    await sharesWith(acme.boss, secret, emailOf(acme, 'edi'), 'editor')
+    await sharesWith(acme.boss, secret, whomOf(acme, 'edi'), 'editor')
     await first.close()
   }, 600_000)
   afterAll(async () => { await place.drop() })

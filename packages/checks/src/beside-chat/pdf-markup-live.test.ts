@@ -24,7 +24,7 @@ async function trial(mode: 'silent' | 'reconnect') {
       }),
     )
     const { page, context } = await site.window()
-    await context.addCookies([{ name: 'office', value: team.boss.key, url: site.address }])
+    await context.addCookies(team.boss.cookies(site.address))
     let armed = false,
       held = false,
       requests = 0,

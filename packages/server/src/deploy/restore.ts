@@ -13,12 +13,10 @@ export interface Restored {
   readonly backupOf: string
   readonly generation: string
   readonly files: number
-  readonly sessionsEnded: number
   readonly accessSince: 'taken away again' | 'not looked at' | 'no database to compare with'
   readonly takenAgain: number
   readonly filesDeletedAgain: number
   readonly notKnown: readonly string[]
-  readonly withoutAdministrator: readonly string[]
   readonly before: { readonly database: string; readonly files: string } | undefined
 }
 export class CannotRestore extends Error {
@@ -55,7 +53,7 @@ async function keepFilesOf(files: string, kept: string): Promise<void> {
 }
 const whatItMeans = (at: string, hasDatabase: boolean): string => {
   const since = `since ${at.slice(0, 16).replace('T', ' ')} UTC`
-  return hasDatabase ? ` The database that is here now still knows who has lost access, and this is looked at. But files that were deleted for good ${since} come back` : ` If you go on, whoever left or lost access ${since} can get in again, and files that were deleted for good come back. Nobody can tell you who and which`
+  return hasDatabase ? ` The database that is here now still knows who has lost access, and this is looked at. But files that were deleted for good ${since} come back` : ` If you go on, whoever lost access ${since} can get in again, and files that were deleted for good come back. Nobody can tell you who and which`
 }
 export async function restoreBackup({ owner, password, files, generationFile, from, outside, keepAccessOfBackup = false, openWithoutKnowing = false, tools = toolsInContainer() }: RestoreOptions): Promise<Restored> {
   const backup = await readBackup(from), stamp = new Date().toISOString().replace(/\D/g, '').slice(0, 14), kept = `${resolve(files)}-before-${stamp}`
@@ -89,7 +87,7 @@ export async function restoreBackup({ owner, password, files, generationFile, fr
     }
     const database = await putInPlace(owner, standby, stamp)
     return {
-      backupOf: backup.at, generation, files: stored.length, notKnown: keepAccessOfBackup ? [] : notKnown, filesDeletedAgain: closed.filesDeletedAgain, sessionsEnded: closed.sessions, takenAgain: closed.takenAgain, withoutAdministrator: closed.withoutAdministrator,
+      backupOf: backup.at, generation, files: stored.length, notKnown: keepAccessOfBackup ? [] : notKnown, filesDeletedAgain: closed.filesDeletedAgain, takenAgain: closed.takenAgain,
       accessSince: keepAccessOfBackup ? 'not looked at' : compares ? 'taken away again' : 'no database to compare with', before: database === undefined ? undefined : { database, files: kept },
     }
   } catch (error) {

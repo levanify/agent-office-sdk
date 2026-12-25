@@ -1,7 +1,7 @@
 import { scheduler } from 'node:timers/promises'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { z } from 'zod'
-import { agentOf, emailOf, holding, idIn, joins, listIn, type Caller } from '../server/test-office.ts'
+import { agentOf, whomOf, holding, idIn, joins, listIn, type Caller } from '../server/test-office.ts'
 import { ChatApp, everything, type Shown } from './chat-app.ts'
 import { memo, model, slides } from './chat-files.ts'
 import { cellsOf, Gate, until } from './hands.ts'
@@ -165,7 +165,7 @@ describe('changing a file inside a chat app', () => {
     const id = await model(boss, 'Group budget', site.acme.shared), mia = await joins(site.office, site.acme, 'mia', 'editor'), hers = await ChatApp.connect(site, mia), shown = await hers.show({ id })
     await shown.firstPicture()
     await types(shown, 'F6', '7')
-    await boss.approve(await boss.send('share', { id: site.acme.shared, change: { kind: 'remove', from: emailOf(site.acme, 'mia') }, changeId: boss.changeId() }))
+    await boss.approve(await boss.send('share', { id: site.acme.shared, change: { kind: 'remove', from: whomOf(site.acme, 'mia') }, changeId: boss.changeId() }))
     await shown.view.getByText('You have no access to this file any more, or it is gone').waitFor()
     expect(await shown.view.getByRole('grid').count()).toBe(0)
     expect(await shown.view.locator('body').innerText()).not.toContain('Group budget')

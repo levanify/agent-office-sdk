@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { z } from 'zod'
 import type { Office, Reply } from '@office/server'
-import { company, emailOf, good, idIn, joins, listIn, makePlace, numberIn, openOffice, type Caller, type Company, type Place } from './test-office.ts'
+import { company, whomOf, good, idIn, joins, listIn, makePlace, numberIn, openOffice, type Caller, type Company, type Place } from './test-office.ts'
 
 describe('an undo is one whole', () => {
   let place: Place, office: Office, acme: Company
@@ -37,10 +37,10 @@ describe('an undo is one whole', () => {
   })
   it('E08 E20 takes back nothing of a request when the person may not open a part of it any more', async () => {
     const { boss } = acme, other = good(await office.settings.addWorkspace(boss.key, 'Other', 'UTC')).id, ken = await joins(office, acme, 'ken', 'editor')
-    good(await boss.approve(await boss.send('share', { id: other, change: { kind: 'give', to: emailOf(acme, 'ken'), role: 'editor' }, changeId: boss.changeId() })))
+    good(await boss.approve(await boss.send('share', { id: other, change: { kind: 'give', to: whomOf(acme, 'ken'), role: 'editor' }, changeId: boss.changeId() })))
     const folder = await folderIn(boss, 'Named', other), id = await boss.note('Half', ['a'], acme.shared), done = await ken.edit(id, [{ edit: 'setLine', at: 'L1', to: { text: 'by ken' } }]), request = idIn(done, 'request')
     await renames(ken, other, folder, 'Named by ken', request)
-    good(await boss.approve(await boss.send('share', { id: other, change: { kind: 'remove', from: emailOf(acme, 'ken') }, changeId: boss.changeId() })))
+    good(await boss.approve(await boss.send('share', { id: other, change: { kind: 'remove', from: whomOf(acme, 'ken') }, changeId: boss.changeId() })))
     const refused = await undoes(ken, [request])
     expect(refused).toMatchObject({ refused: 'not_allowed' })
     expect(JSON.stringify(refused)).not.toContain('Named')

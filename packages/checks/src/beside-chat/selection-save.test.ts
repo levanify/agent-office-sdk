@@ -3,7 +3,7 @@ import { text } from 'node:stream/consumers'
 import { expect, it } from 'vitest'
 import { z } from 'zod'
 import { cellsIn } from '../server/changed-in-office.ts'
-import { Caller, idIn, numberIn } from '../server/test-office.ts'
+import { holderOf, idIn, numberIn } from '../server/test-office.ts'
 import { Site } from './site.ts'
 
 it('T03 rejects a selection proposal when another cell changes just before HTTP save [cap:CHAT-EDIT]', async () => {
@@ -32,7 +32,7 @@ it('T03 rejects a selection proposal when another cell changes just before HTTP 
     const proposed = JSON.stringify({ reply: 'Replace', changes: [{ index: 0, value: 99 }] })
     const address = await site.chat('', undefined, () => Promise.resolve(Response.json({ status: 'completed', output: [{ type: 'message', content: [{ type: 'output_text', text: proposed }] }] })), 'http://127.0.0.1:' + port)
     const headers = { origin: address, 'content-type': 'application/json' }
-    const owner = new Caller(site.office, await (await fetch(address + '/office-token', { method: 'POST', headers })).text())
+    const owner = holderOf(site.office, await (await fetch(address + '/office-token', { method: 'POST', headers })).text())
     const file = idIn(await owner.do('create', { type: 'spreadsheet', title: 'Interleaved' }))
     const revision = numberIn(await owner.edit(file, [{ edit: 'setCells', at: 'Sheet1!A1', values: [[17, 20]] }]))
     beforeSave = async () => { await owner.edit(file, [{ edit: 'setCells', at: 'Sheet1!B1', values: [[35]] }]) }

@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { z } from 'zod'
 import { catchUp, makeBackup, restoreBackup, type Office, type OutsidePlace, type Restored } from '@office/server'
-import { agentOf, comesBack, company, emailOf, good, joins, makePlace, openOffice, saying, toolsOfTests, type Caller, type Company, type Place } from './test-office.ts'
+import { agentOf, comesBack, company, whomOf, good, joins, makePlace, openOffice, saying, toolsOfTests, type Caller, type Company, type Place } from './test-office.ts'
 
 const numbers = (n: number): readonly number[] => Array.from({ length: n }, (_, i) => i)
 const here = (who: Caller | undefined): Caller => { if (who === undefined) throw new Error('This person does not get in'); return who }
@@ -27,7 +27,7 @@ describe('a backup and its restore', () => {
     eve = await joins(first, acme, 'eve')
     id = await acme.boss.note('Plan', ['a', 'b'], acme.shared)
     made = await acme.boss.note('Only mine', ['secret'])
-    good(await acme.boss.approve(await acme.boss.send('share', { id: made, change: { kind: 'give', to: emailOf(acme, 'eve'), role: 'viewer' }, changeId: acme.boss.changeId() })))
+    good(await acme.boss.approve(await acme.boss.send('share', { id: made, change: { kind: 'give', to: whomOf(acme, 'eve'), role: 'viewer' }, changeId: acme.boss.changeId() })))
     for (const n of numbers(205)) await acme.boss.edit(id, [{ edit: 'setLine', at: 'L1', to: { number: n } }])
     await first.care.run()
     kept = await acme.boss.lines(id)
@@ -48,8 +48,8 @@ describe('a backup and its restore', () => {
 
   it('V10 brings the files, their history and their old versions back on an empty computer, and ends everything that was handed out', async () => {
     const agent = await agentOf(acme.boss), waiting = acme.boss.changeId(), done = await restores()
-    expect(done).toMatchObject({ generation: 'g2', before: undefined, accessSince: 'no database to compare with', withoutAdministrator: [] })
-    const office = starts(home), boss = here(await comesBack(office, acme, 'boss', 'acme'))
+    expect(done).toMatchObject({ generation: 'g2', before: undefined, accessSince: 'no database to compare with' })
+    const office = starts(home), boss = here(await comesBack(office, acme, 'boss'))
     for (const old of [acme.boss, ben, agent]) expect(await old.on(office).send('fetch', { id, what: 'content' })).toMatchObject({ refused: 'no_session' })
     expect(await content(boss)).toEqual(kept)
     expect(await boss.lines(id, { revision: 150 })).toEqual(await acme.boss.lines(id, { revision: 150 }))
@@ -57,24 +57,24 @@ describe('a backup and its restore', () => {
     expect(await boss.tryEdit(id, [{ edit: 'setLine', at: 'L1', to: { text: 'after' } }])).toMatchObject({ status: 'done' })
     await office.close()
   }, 400_000)
-  it('V10 brings nobody back who has left or lost access since, and gives another generation each time', async () => {
-    const office = starts(home), boss = here(await comesBack(office, acme, 'boss', 'acme'))
-    good(await office.settings.removePerson(boss.key, (await office.settings.me(here(await comesBack(office, acme, 'ben')).key).then(good)).person.id))
-    const asked = await boss.do('share', { id: made, change: { kind: 'remove', from: emailOf(acme, 'eve') } })
+  it('V10 brings no access back that was taken away since, and gives another generation each time', async () => {
+    const office = starts(home), boss = here(await comesBack(office, acme, 'boss'))
+    good(await boss.approve(await boss.do('share', { id: acme.shared, change: { kind: 'remove', from: whomOf(acme, 'ben') } })))
+    const asked = await boss.do('share', { id: made, change: { kind: 'remove', from: whomOf(acme, 'eve') } })
     if (asked['approvalUrl'] !== undefined) good(await boss.approve(asked))
     await expect(restores()).rejects.toMatchObject({ reason: 'in_use' })
     await office.close()
     const done = await restores()
-    expect(done).toMatchObject({ generation: 'g3', accessSince: 'taken away again', withoutAdministrator: [] })
-    const again = starts(home), owner = here(await comesBack(again, acme, 'boss', 'acme'))
+    expect(done).toMatchObject({ generation: 'g3', accessSince: 'taken away again' })
+    const again = starts(home), owner = here(await comesBack(again, acme, 'boss'))
     expect(await content(owner)).toEqual(kept)
-    expect(await comesBack(again, acme, 'ben')).toBeUndefined()
+    expect(await here(await comesBack(again, acme, 'ben')).send('fetch', { id, what: 'content' })).toMatchObject({ refused: 'not_found' })
     expect(await here(await comesBack(again, acme, 'eve')).send('fetch', { id: made, what: 'content' })).toMatchObject({ refused: 'not_found' })
     expect(await eve.lines(made)).toEqual(['secret'])
     await again.close()
     const { database = '', files = '' } = done.before ?? {}, address = new URL(home.database.owner)
     address.pathname = `/${database}`
-    const before = starts({ ...home, folder: files, database: { ...home.database, owner: address.toString() } }), then = here(await comesBack(before, acme, 'boss', 'acme'))
+    const before = starts({ ...home, folder: files, database: { ...home.database, owner: address.toString() } }), then = here(await comesBack(before, acme, 'boss'))
     expect(await then.lines(id)).toContain('after')
     await before.close()
   }, 400_000)
@@ -97,7 +97,7 @@ describe('a backup and its restore', () => {
     await expect(restores(thin)).rejects.toMatchObject({ reason: 'incomplete', message: saying(gone?.path ?? '') })
     expect(await names()).toEqual(before)
     const office = starts(home)
-    expect(await content(here(await comesBack(office, acme, 'boss', 'acme')))).toEqual(kept)
+    expect(await content(here(await comesBack(office, acme, 'boss')))).toEqual(kept)
     await office.close()
   }, 400_000)
   it('V10 refuses a damaged or unfinished backup, and changes nothing', async () => {
@@ -110,7 +110,7 @@ describe('a backup and its restore', () => {
     await expect(restores(join(damaged, 'files'))).rejects.toMatchObject({ reason: 'no_backup' })
     await expect(makeBackup({ owner: place.database.owner, files: place.folder, to: backup, tools: toolsOfTests() })).rejects.toMatchObject({ reason: 'not_empty' })
     const office = starts(home)
-    expect(await content(here(await comesBack(office, acme, 'boss', 'acme')))).toEqual(kept)
+    expect(await content(here(await comesBack(office, acme, 'boss')))).toEqual(kept)
     await office.close()
   }, 400_000)
 })

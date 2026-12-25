@@ -20,23 +20,12 @@ const names = [
   'OFFICE_PORT',
   'OFFICE_RECORD',
   'OFFICE_SERVER_NAME',
-  'OFFICE_SIGN_IN_FILE',
   'OFFICE_TRIAL_FILE',
 ] as const
 type Name = (typeof names)[number]
 const isOrigin = (text: string): boolean =>
   URL.canParse(text) && /^https?:$/.test(new URL(text).protocol) && new URL(text).href === `${new URL(text).origin}/`
 const address = 'It is like https://office.example.com, with nothing after the name'
-const ProviderFile = z.array(
-  z.strictObject({
-    name: z.string().regex(/^[a-z0-9-]{1,40}$/, 'small letters, digits and hyphens'),
-    title: z.string().min(1),
-    issuer: z.url(),
-    client: z.string().min(1),
-    secret: z.string().min(1).optional(),
-    trustsEmail: z.boolean().optional(),
-  }),
-)
 
 export function artifactProviders(environment: Environment): Pick<StartOptions, 'pdfPages'> {
   const enabled = (name: Name): boolean => {
@@ -51,7 +40,7 @@ export async function readSettings(
   environment: Environment,
   readFile: ReadFile,
   publicKey: string | undefined,
-): Promise<StartOptions> {
+): Promise<Omit<StartOptions, 'people'>> {
   const unknown = Object.keys(environment).find(
     (key) => key.startsWith('OFFICE_') && !names.some((name) => name === key),
   )
@@ -122,7 +111,6 @@ export async function readSettings(
     database: { owner: databaseAt(needed('OFFICE_DATABASE', exampleDatabase), password), password },
     ...(given('OFFICE_RECORD') === undefined ? {} : { record: needed('OFFICE_RECORD', '') }),
     alsoFrom: others.map((other) => new URL(other).origin),
-    signInWith: providersIn(await fileAt('OFFICE_SIGN_IN_FILE')),
     ...(given('OFFICE_SERVER_NAME') === undefined ? {} : { server: needed('OFFICE_SERVER_NAME', '') }),
     ...licenceFrom(await fileAt('OFFICE_LICENCE_FILE'), publicKey),
     ...(trial === undefined ? {} : { plans: trialIn(trial, tell) }),
@@ -141,31 +129,6 @@ function databaseAt(text: string, password: string): string {
     )
   at.password = password
   return at.href
-}
-function providersIn(file: string | undefined): NonNullable<StartOptions['signInWith']> {
-  if (file === undefined) return []
-  const read = ProviderFile.safeParse(parsed(file))
-  if (!read.success)
-    throw new CannotStart(
-      `The file that OFFICE_SIGN_IN_FILE names is not right. ${read.error.issues
-        .slice(0, 3)
-        .map((issue) => `${issue.path.length === 0 ? 'All of it' : issue.path.join('.')}: ${issue.message}`)
-        .join(
-          '. ',
-        )}. It is like [{ "name": "entra", "title": "Sign in with Microsoft", "issuer": "https://...", "client": "...", "secret": "..." }]`,
-    )
-  return read.data.map(({ secret, trustsEmail, ...provider }) => ({
-    ...provider,
-    ...(secret === undefined ? {} : { secret }),
-    ...(trustsEmail === undefined ? {} : { trustsEmail }),
-  }))
-}
-function parsed(text: string): unknown {
-  try {
-    return z.unknown().parse(JSON.parse(text))
-  } catch (error) {
-    throw new CannotStart('The file that OFFICE_SIGN_IN_FILE names is not JSON', { cause: error })
-  }
 }
 function licenceFrom(file: string | undefined, publicKey: string | undefined): Pick<StartOptions, 'licence'> {
   if (publicKey === undefined) {

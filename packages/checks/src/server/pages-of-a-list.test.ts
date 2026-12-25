@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { Office } from '@office/server'
 import { z } from 'zod'
-import { agentOf, company, emailOf, good, idIn, joins, listIn, makePlace, openOffice, type Caller, type Company, type Place } from './test-office.ts'
+import { agentOf, company, whomOf, good, idIn, joins, listIn, makePlace, openOffice, type Caller, type Company, type Place } from './test-office.ts'
 
 const Title = z.object({ title: z.string() }), Lately = z.object({ id: z.string(), at: z.iso.datetime().optional(), by: z.string().optional(), review: z.string().optional() })
 const lately = async (who: Caller, of: Readonly<Record<string, unknown>>) => listIn(await who.do('fetch', { what: 'items', ...of }), 'items', Lately)
@@ -30,7 +30,7 @@ describe('lists that are longer than one page', () => {
   })
   it('T17 shows every file that was shared with somebody page by page', async () => {
     const guest = await joins(office, acme, 'guest'), ids = await Promise.all(names.map((title) => acme.boss.note(title, [], acme.shared)))
-    for (const id of ids) good(await acme.boss.approve(await acme.boss.send('share', { id, change: { kind: 'give', to: `guest@${acme.id.toLowerCase()}.test`, role: 'viewer' }, changeId: acme.boss.changeId() })))
+    for (const id of ids) good(await acme.boss.approve(await acme.boss.send('share', { id, change: { kind: 'give', to: whomOf(acme, 'guest'), role: 'viewer' }, changeId: acme.boss.changeId() })))
     const { id } = await guest.do('create', { type: 'folder', title: 'Own' }), whole = await paged(guest, { id, place: 'shared' }, 500)
     expect([...whole].sort()).toEqual([...names].sort())
     for (const limit of [1, 3]) expect(await paged(guest, { id, place: 'shared' }, limit)).toEqual(whole)
@@ -50,7 +50,7 @@ describe('lists that are longer than one page', () => {
     expect(now.map(({ id, by }) => [id, by])).toEqual([[made, 'Claude, for ada'], [typed, 'Claude, for ada']])
     expect(first?.by).toBe('Claude, for ada')
     expect(listIn(found, 'results', Lately).find((one) => one.id === typed)?.by).toBe('Claude, for ada')
-    good(await boss.approve(await boss.send('share', { id: typed, change: { kind: 'give', to: emailOf(acme, 'vic'), role: 'viewer' }, changeId: boss.changeId() })))
+    good(await boss.approve(await boss.send('share', { id: typed, change: { kind: 'give', to: whomOf(acme, 'vic'), role: 'viewer' }, changeId: boss.changeId() })))
     const { id } = await vic.do('create', { type: 'folder', title: 'Own' }), [only] = await lately(vic, { id, place: 'shared' })
     expect([only?.id, only?.by, only?.at]).toEqual([typed, undefined, now.find((one) => one.id === typed)?.at])
   })

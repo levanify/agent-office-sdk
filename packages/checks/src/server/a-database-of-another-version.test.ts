@@ -1,8 +1,8 @@
 import { execFile } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
-import { CannotStart, startServer } from '@office/server'
+import { CannotStart } from '@office/server'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { makePlace, saying, type Place } from './test-office.ts'
+import { startAt, makePlace, saying, type Place } from './test-office.ts'
 
 const serve = fileURLToPath(new URL('../../../../app/src/server/serve.ts', import.meta.url)), changed = '021-plans.sql', last = '028-who-closed-it.sql'
 
@@ -10,7 +10,7 @@ describe('a database that another state of the program has made', () => {
   let place: Place
   beforeAll(async () => { place = await makePlace() }, 120_000)
   afterAll(async () => { await place.drop() })
-  const starts = () => startServer({ database: { owner: place.database.owner, password: place.database.password }, files: place.folder, address: 'http://localhost:1', port: 0, host: '127.0.0.1', server: 'test' })
+  const starts = () => startAt(place, { address: 'http://localhost:1', port: 0, server: 'test' })
   const done = async (): Promise<unknown> => (await place.database.ask('select count(*)::int as n from migration'))[0]?.['n']
 
   it('V05 is not touched, and the program says in plain words which step differs, without where in the code that was', async () => {

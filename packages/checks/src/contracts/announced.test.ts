@@ -2,9 +2,9 @@ import { mkdir, mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { atRelease, lackingIn, startServer, takenOff, writeDown, type Announced, type PromisePlace, type Started } from '@office/server'
+import { atRelease, lackingIn, takenOff, writeDown, type Announced, type PromisePlace, type Started } from '@office/server'
 import { Browser } from '../server/browser.ts'
-import { makePlace, type Place } from '../server/test-office.ts'
+import { makePlace, startAt, type Place } from '../server/test-office.ts'
 import { contractNow, namesNow } from './contract-now.ts'
 
 const nothing: Announced = { announced: {}, able: {} }
@@ -28,7 +28,7 @@ describe('a server and what was announced', () => {
   let place: Place, where: PromisePlace, names: readonly string[], started: Started | undefined
   const record = (): string => `${place.folder}-record`
   const starts = async (announced: Announced): Promise<Started> => {
-    const its = await startServer({ address: 'http://127.0.0.1:1', port: 0, database: { owner: place.database.owner, password: place.database.password }, files: place.folder, record: record(), announced, tell: () => undefined, report: () => undefined })
+    const its = await startAt(place, { address: 'http://127.0.0.1:1', port: 0, record: record(), announced, tell: () => undefined, report: () => undefined })
     started = its
     return its
   }

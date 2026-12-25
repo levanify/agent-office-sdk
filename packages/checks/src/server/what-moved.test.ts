@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import type { Office } from '@office/server'
 import { watches, type LivePerson } from './live-person.ts'
-import { agentOf, company, emailOf, good, idIn, joins, listIn, makePlace, openOffice, type Caller, type Company, type Place } from './test-office.ts'
+import { agentOf, company, whomOf, good, idIn, joins, listIn, makePlace, openOffice, isRemoved, type Caller, type Company, type Place } from './test-office.ts'
 import { z } from 'zod'
 
 describe('being told that files moved, without looking again', () => {
@@ -57,12 +57,12 @@ describe('being told that files moved, without looking again', () => {
   it('P11 tells a person that something was shared with them, and later taken away, and names no workspace of others', async () => {
     const id = await acme.boss.note('For Eve', [], acme.shared), her = await watches(office, eve)
     const shared = async (): Promise<readonly string[]> => listIn(await eve.do('fetch', { id: await ownFiles(eve), what: 'items', place: 'shared' }), 'items', z.object({ title: z.string() })).map((item) => item.title)
-    await share(id, { kind: 'give', to: emailOf(acme, 'eve'), role: 'viewer' })
+    await share(id, { kind: 'give', to: whomOf(acme, 'eve'), role: 'viewer' })
     await hears(her)
     expect(await shared()).toContain('For Eve')
     await acme.boss.edit(id, [{ edit: 'rename', title: 'For Eve, again' }])
     await hears(her, 2)
-    await share(id, { kind: 'remove', from: emailOf(acme, 'eve') })
+    await share(id, { kind: 'remove', from: whomOf(acme, 'eve') })
     await hears(her, 3)
     expect(await shared()).toEqual([])
     expect(told(her)).toEqual([[], [], []])
@@ -90,7 +90,7 @@ describe('being told that files moved, without looking again', () => {
   })
   it('P01 stops telling a person whose session has ended', async () => {
     const gone = await joins(office, acme, 'gus', 'viewer'), person = await watches(office, gone)
-    good(await office.settings.endSession(gone.key, good(await office.settings.sessions(gone.key))[0]?.id ?? ''))
+    await isRemoved(acme.boss, gone)
     expect((await person.next('closed')).why).toBe('no_access')
   })
 })

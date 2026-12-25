@@ -2,7 +2,7 @@ import { readFile, rename, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { expect, it } from 'vitest'
 import { catchUp } from '@office/server'
-import { company, good, joins, makePlace, openOffice } from './test-office.ts'
+import { whomOf, company, good, joins, makePlace, openOffice } from './test-office.ts'
 
 it('V10 commits the external revocation with notices disabled and rolls back when the record cannot be written [cap:WORK-H4]', async () => {
   const place = await makePlace()
@@ -14,20 +14,21 @@ it('V10 commits the external revocation with notices disabled and rolls back whe
     await catchUp(owner, outside)
     const office = openOffice(place, { outside })
     try {
-      const team = await company(office, 'acme'), member = await joins(office, team, 'ben', 'editor')
-      const person = good(await office.settings.me(member.key)).person.id
-      good(await office.settings.removePerson(team.boss.key, person))
+      const team = await company(office, 'acme')
+      await joins(office, team, 'ben', 'editor')
+      const takes = async (from: string) => team.boss.approve(await team.boss.send('share', { id: team.shared, change: { kind: 'remove', from }, changeId: team.boss.changeId() }))
+      good(await takes(whomOf(team, 'ben')))
       expect(await ask('select count(*)::int as pending from taken_away')).toEqual([{ pending: 0 }])
       const record = await readFile(outside.list, 'utf8')
-      expect(record).toContain('"what":"left"')
-      expect(record).toContain(person)
+      expect(record).toContain('"what":"grant"')
+      expect(record).toContain(whomOf(team, 'ben'))
       expect(await ask('select outside_number::int as position from installation')).toEqual([{ position: record.trim().split('\n').length }])
       const next = await joins(office, team, 'eve', 'editor')
-      const stays = good(await office.settings.me(next.key)).person.id
+      const file = await team.boss.note('Kept', ['x'], team.shared)
       await rename(folder, folder + '-saved')
       await writeFile(folder, 'unavailable')
-      await expect(office.settings.removePerson(team.boss.key, stays)).rejects.toMatchObject({ code: 'ENOTDIR' })
-      expect(good(await office.settings.me(next.key)).person.id).toBe(stays)
+      await expect(takes(whomOf(team, 'eve'))).rejects.toMatchObject({ code: 'ENOTDIR' })
+      expect(await next.lines(file)).toEqual(['x'])
       expect(await ask('select count(*)::int as pending from taken_away')).toEqual([{ pending: 0 }])
       expect(await readFile(join(folder + '-saved', 'taken-away.txt'), 'utf8')).toBe(record)
       await office.care.clean()

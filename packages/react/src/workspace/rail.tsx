@@ -8,7 +8,7 @@ import { Loads, Wrong } from '../controls/loads.tsx'
 import { FolderBranch, type DropItems } from '../files/folder-tree.tsx'
 import { useMoving } from '../files/use-files.ts'
 import { useConnection, useOffice, useOfficeView } from '../hooks/use-office.ts'
-import { usePart } from '../hooks/use-store.ts'
+import { usePart, useStore } from '../hooks/use-store.ts'
 import { useWork } from '../hooks/use-work.ts'
 
 export function SearchBox(): ReactNode {
@@ -20,6 +20,11 @@ function Place({ says, icon, to }: { readonly says: string; readonly icon: IconN
   const office = useOffice(), { screen } = useOfficeView(), here = screen.at === to.at
   return <button type="button" className="ao-place-link" aria-current={here ? 'page' : undefined} onClick={() => { office.show(to) }}><Icon name={icon} />{says}</button>
 }
+function WhereYouWork({ me: { organisation } }: { readonly me: Me }): ReactNode {
+  const { places, workIn } = useConnection(), office = useOffice(), known = useStore(places), work = useWork(), others = known.state === 'ready' ? known.value.filter(({ id }) => id !== organisation.id) : []
+  if (others.length === 0) return <p className="ao-organisation">{organisation.name}</p>
+  return <><div className="ao-organisation"><Menu says="Work somewhere else" shown={organisation.name} items={others.map(({ id, name, kind }) => ({ says: kind === 'shared' ? `${name}, shared with you` : name, off: work.busy, onPress: () => { work.run(async () => { await workIn(id); office.show({ at: 'files' }) }) } }))} /></div><Wrong failure={work.failure} /></>
+}
 export function Rail({ me, ownApp }: { readonly me: Me; readonly ownApp: boolean }): ReactNode {
   const { library, pages, signOut } = useConnection(), office = useOffice(), { screen } = useOfficeView(), move = useMoving(), work = useWork(), [making, setMaking] = useState(false)
   const current = screen.at === 'files' ? screen.folder : screen.at === 'file' ? screen.id : undefined
@@ -29,7 +34,7 @@ export function Rail({ me, ownApp }: { readonly me: Me; readonly ownApp: boolean
     if (from !== undefined) work.run(() => move(all, into, from, workspace))
   }
   return <aside className="ao-rail" aria-label="Files">
-    {ownApp ? <p className="ao-organisation">{me.organisation.name}</p> : null}
+    {ownApp ? <WhereYouWork me={me} /> : null}
     <SearchBox />
     <nav className="ao-rail-tree" aria-label="Workspaces and folders">
       <Wrong failure={work.failure} />

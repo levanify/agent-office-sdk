@@ -41,7 +41,7 @@ async function workspace(folder: string): Promise<void> {
       JSON.stringify({
         name: '@office/' + name,
         exports: { '.': './src/public.ts' },
-        dependencies: name === 'pdf' ? { ws: '1.0.0' } : {},
+        dependencies: { ...(name === 'pdf' ? { ws: '1.0.0' } : {}), ...(name === 'server' ? { '@agent-access/client': 'file:../../vendor/agent-access-client-0.1.0-abc.tgz' } : {}) },
       }),
     )
   }
@@ -58,6 +58,11 @@ async function workspace(folder: string): Promise<void> {
     join(folder, 'packages/pdf/src/public.ts'),
     "export const value: number = 42\nexport type { Engine } from './pdfium/engine.ts'\n",
   )
+  await mkdir(join(folder, 'vendor'))
+  await writeFile(join(folder, 'vendor/agent-access-client-0.1.0-abc.tgz'), 'the client as it came')
+  const client = join(folder, 'packages/server/node_modules/@agent-access/client')
+  await mkdir(client, { recursive: true })
+  await writeFile(join(client, 'package.json'), JSON.stringify({ name: '@agent-access/client', version: '0.1.0', license: 'MIT' }))
   const dependency = join(folder, 'packages/pdf/node_modules/ws')
   await mkdir(dependency, { recursive: true })
   await writeFile(join(dependency, 'package.json'), JSON.stringify({ name: 'ws', version: '1.0.0', license: 'MIT' }))
@@ -99,8 +104,9 @@ it('V01 packs every public module with declarations and dependency notices witho
       expect(await entry('THIRD-PARTY-LICENCES.txt')).toContain('Fixture library notice')
       expect(await entry('LICENSE')).toBe(await readFile(join(root, 'LICENSE'), 'utf8'))
       if (name === 'pdf') expect(await entry('dist/pdfium/engine.d.ts')).not.toContain('@embedpdf')
-      if (name === 'server') expect(await entry('bin/signing-key.mjs')).toMatch(/^#!\/usr\/bin\/env bun/)
+      if (name === 'server') expect(JSON.parse(await entry('package.json'))).toMatchObject({ dependencies: { '@agent-access/client': '0.1.0' } })
     }
+    expect(await readFile(join(folder, 'packaging/dist/archives/agent-access-client-0.1.0.tgz'), 'utf8')).toBe('the client as it came')
   } finally {
     await rm(folder, { recursive: true, force: true })
   }

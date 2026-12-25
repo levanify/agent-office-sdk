@@ -3,8 +3,8 @@ import { company, joins, makePlace, openOffice, type Company, type Place } from 
 import type { Office } from '@office/server'
 import { fillEveryKind } from './both-filled.ts'
 
-const asSomebody = `create function tried(account text, key text, statement text) returns setof jsonb language plpgsql as $$ begin execute format('set local role %I', account); perform door.enter(key); return query execute 'select to_jsonb(q) from (' || statement || ') q'; end $$`
-const wroteSomething = `create function wrote(account text, key text, statement text) returns text language plpgsql as $$ declare n integer; begin execute format('set local role %I', account); perform door.enter(key); execute statement; get diagnostics n = row_count; return n::text; exception when others then return sqlstate; end $$`
+const asSomebody = `create function tried(account text, place text, statement text) returns setof jsonb language plpgsql as $$ begin perform door.open(place, m.person_id, '', '', m.principals) from member m where m.organisation_id = place and m.administrator; execute format('set local role %I', account); return query execute 'select to_jsonb(q) from (' || statement || ') q'; end $$`
+const wroteSomething = `create function wrote(account text, place text, statement text) returns text language plpgsql as $$ declare n integer; begin perform door.open(place, m.person_id, '', '', m.principals) from member m where m.organisation_id = place and m.administrator; execute format('set local role %I', account); execute statement; get diagnostics n = row_count; return n::text; exception when others then return sqlstate; end $$`
 const refusedBy: ReadonlySet<string> = new Set(['0', '42501', '23503', '23505', '23514', '428C9'])
 const ofEverybody: readonly string[] = ['installation', 'person', 'identity', 'password', 'client', 'arrival', 'code', 'migration', 'first_use', 'single_use', 'signed_once', 'licence_time', 'organisation']
 
@@ -31,7 +31,7 @@ describe('the rows of two organisations in one database', () => {
       const both = await place.database.ask(`select count(distinct organisation_id)::int as n from "${name}"`)
       if (both[0]?.['n'] === 2) filled.push(name)
       if (!(await may(name, 'select'))) continue
-      const seen = await place.database.ask(`select distinct t->>'id' as id from tried('office_app', $1, 'select organisation_id as id from "${name}"') t`, [acme.boss.key])
+      const seen = await place.database.ask(`select distinct t->>'id' as id from tried('office_app', $1, 'select organisation_id as id from "${name}"') t`, [acme.id])
       if (seen.some((r) => r['id'] !== acme.id)) mixed.push(name)
     }
     expect(mixed).toEqual([])
@@ -40,7 +40,7 @@ describe('the rows of two organisations in one database', () => {
   it('O01 changes, moves, deletes and adds no row of another organisation, whatever the statement says', async () => {
     const through: string[] = []
     const tries = async (name: string, statement: string): Promise<void> => {
-      const [said] = await place.database.ask("select wrote('office_app', $1, $2) as said", [acme.boss.key, statement])
+      const [said] = await place.database.ask("select wrote('office_app', $1, $2) as said", [acme.id, statement])
       if (!refusedBy.has(String(said?.['said']))) through.push(`${name}: ${String(said?.['said'])} ${statement}`)
     }
     for (const { name, columns } of tables.filter((t) => t.owned)) {

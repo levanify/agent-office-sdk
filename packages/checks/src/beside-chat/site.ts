@@ -4,12 +4,13 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { scratchDatabase, startServer, type ScratchDatabase, type StartOptions, type Started } from '@office/server'
 import { chromium, type Browser, type BrowserContext, type Page } from 'playwright-core'
+import type { Pretend } from '@agent-access/client/testing'
 import { vi } from 'vitest'
 import { startExampleChat } from '../../../../app/src/server/example-chat.ts'
-import { OfficeKey } from '../../../../app/src/server/example-people.ts'
 import { Browser as Visitor } from '../server/browser.ts'
-import { company, idIn, testDatabase, type Caller, type Company } from '../server/test-office.ts'
+import { company, idIn, knows, somePeople, testDatabase, type Caller, type Company } from '../server/test-office.ts'
 import { builtPage } from './built-pages.ts'
+import { WithHostApp } from './with-host-app.ts'
 
 const appFolder = await builtPage('app')
 
@@ -32,25 +33,30 @@ export class Site {
   readonly address: string
   readonly database: ScratchDatabase
   readonly #options: StartOptions
+  readonly #people: Pretend
+  readonly hostApp: WithHostApp
   readonly #folder: string
   readonly #chrome: Browser
   readonly #closing: (() => Promise<void>)[] = []
   #started: Started | undefined
   #acme: Company | undefined
   #another: Company | undefined
-  private constructor(options: StartOptions, folder: string, database: ScratchDatabase, chrome: Browser) { this.#options = options; this.#folder = folder; this.database = database; this.#chrome = chrome; this.address = options.address }
+  private constructor(options: Omit<StartOptions, 'people'>, folder: string, database: ScratchDatabase, chrome: Browser) {
+    this.#people = somePeople(options.address)
+    this.hostApp = new WithHostApp(this.#people, { origin: options.address, resource: `${options.address}/mcp`, scopes: ['read', 'write'] })
+    this.#options = { ...options, people: () => this.hostApp.people }; this.#folder = folder; this.database = database; this.#chrome = chrome; this.address = options.address
+  }
 
-  static async open(wishes: Partial<StartOptions> = {}, now?: () => Date): Promise<Site> {
+  static async open(wishes: Partial<Omit<StartOptions, 'people'>> = {}, now?: () => Date): Promise<Site> {
     const [database, chrome, folder, port] = await Promise.all([ownDatabase(), chromium.launch({ channel: 'chrome', headless: true, args: ['--enable-precise-memory-info', '--js-flags=--expose-gc'] }), mkdtemp(join(tmpdir(), 'beside-chat-')), freePort()])
     const site = new Site({ address: `http://localhost:${port}`, port, host: '127.0.0.1', files: join(folder, 'files'), appFolder, database: { owner: database.owner, password: database.password }, report: (error) => { process.stderr.write(`${error instanceof Error ? error.stack ?? error.message : String(error)}\n`) }, tell: () => undefined, ...wishes, ...(now === undefined ? {} : { now }) }, folder, database, chrome)
     await site.start()
     return site
   }
   get office(): Started['office'] { if (this.#started === undefined) throw new Error('The server is stopped'); return this.#started.office }
-  get firstLink(): string { return this.#started?.firstLink ?? '' }
   get acme(): Company { if (this.#acme === undefined) throw new Error('Make the company first'); return this.#acme }
   async found(): Promise<Company> { this.#acme = await company(this.office, 'acme'); this.#another = await company(this.office, 'another'); await this.#works(); return this.#acme }
-  async start(more: Partial<StartOptions> = {}): Promise<void> { this.#started = await startServer({ ...this.#options, ...more }); await this.#works() }
+  async start(more: Partial<StartOptions> = {}): Promise<void> { this.#started = await startServer({ ...this.#options, ...more }); knows(this.#started.office, this.#people, this.address); await this.#works() }
   async #works(): Promise<void> {
     const boss = this.#another?.boss.on(this.office)
     if (boss === undefined) return
@@ -70,23 +76,23 @@ export class Site {
   }
   async as(who: Caller, path = '/', size = usual): Promise<Window> {
     const made = await this.window(size, { clipboard: true })
-    await made.context.addCookies([{ name: 'office', value: who.key, url: this.address }])
+    await made.context.addCookies(who.cookies(this.address))
     await made.page.goto(this.address + path)
     return made
   }
   visitor(who: Caller): { readonly send: (method: string, path: string, body?: unknown) => ReturnType<Visitor['send']> } {
     const visitor = new Visitor(this.address)
-    return { send: (method, path, body) => visitor.send(method, path, body, { cookie: `office=${who.key}` }) }
+    return { send: (method, path, body) => visitor.send(method, path, body, who.shows) }
   }
-  async signingKey(name = 'Example chat'): Promise<OfficeKey> { return OfficeKey.parse((await this.visitor(this.acme.boss).send('POST', '/v1/signing-keys', { name })).json) }
   async chat(folder: string, pause?: () => Promise<void>, responses?: (request: object, signal: AbortSignal) => Promise<Response>, office = this.address): Promise<string> {
-    const port = await freePort(), key = await this.signingKey(), address = `http://localhost:${port}`
+    const port = await freePort(), key = { secret: this.hostApp.secret, organisation: { id: this.acme.id, name: 'acme' } }, address = `http://localhost:${port}`
     await this.stop()
     await this.start({ alsoFrom: [...(this.#options.alsoFrom ?? []), address] })
-    const chat = await startExampleChat({ office, key, port, folder, ...(responses === undefined ? {} : { responses }), person: { id: 'user-7', name: 'Nia', email: 'nia@customer.test' }, ...(pause === undefined ? {} : { pause }), report: () => undefined })
+    const chat = await startExampleChat({ office, key, port, folder, ...(responses === undefined ? {} : { responses }), person: { id: 'user-7', name: 'Nia' }, ...(pause === undefined ? {} : { pause }), report: () => undefined })
     this.#closing.push(chat.close)
     return chat.address
   }
+  async endsSession(context: BrowserContext): Promise<void> { this.hostApp.endsSession((await context.cookies()).map(({ name, value }) => `${name}=${value}`).join('; ')) }
   async close(): Promise<void> {
     await this.#chrome.close()
     for (const close of this.#closing) await close()

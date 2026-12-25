@@ -21,13 +21,9 @@ export async function builtApp(): Promise<string | undefined> {
 
 export const whyNotStarted = (error: unknown): unknown =>
   error instanceof CannotStart ? `The server did not start. ${error.message}` : error
-export function run({ office, address, firstLink }: Started): void {
+export function run({ office, address }: Started): void {
   tell('Agent Office is in beta. Keep the original of every file that matters')
-  tell(
-    firstLink === undefined
-      ? `Open ${address}`
-      : `Open ${firstLink}\nThis link makes the first account, and works once`,
-  )
+  tell(`Open ${address}`)
   const stop = (): void => {
     office.close().then(
       () => process.exit(0),

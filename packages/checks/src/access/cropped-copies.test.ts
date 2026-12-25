@@ -4,7 +4,7 @@ import { OfficePackage, unpackFiles } from '@office/ooxml'
 import { picturePainter } from '@office/server'
 import { expect, it } from 'vitest'
 import { documentWith } from '../documents/tracked-document.ts'
-import { company, emailOf, idIn, joins } from '../server/test-office.ts'
+import { company, whomOf, idIn, joins } from '../server/test-office.ts'
 import { bytesAt, sends, sharesWith } from './marked-files.ts'
 import { fontFolder, realOffice } from './office-with-real-files.ts'
 
@@ -75,7 +75,7 @@ it('P08 P11 shows the kept part of a cropped picture, and never the rest, in doc
         from: await sends(boss, 'Cropped.docx', croppedFile(whole)),
       }),
     )
-    await sharesWith(boss, id, emailOf(acme, 'viewer'), 'viewer')
+    await sharesWith(boss, id, whomOf(acme, 'viewer'), 'viewer')
     const asked = [
       [boss, 'owner', ['odt', 'rtf', 'html']],
       [viewer, 'viewer', ['odt', 'rtf', 'html', 'doc']],

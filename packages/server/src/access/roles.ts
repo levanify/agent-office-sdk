@@ -12,3 +12,4 @@ export function mayChangeDraft({ mine, state }: DraftState): Refusal | undefined
   if (state === 'merged' || state === 'closed') return refuse('invalid', `This draft was ${state}`)
   return mine ? undefined : refuse('not_allowed', 'Only its author can change a draft')
 }
+export const onlyPeopleShare = (): Refusal => refuse('not_allowed', 'Only a person can decide who has access, on our own page')

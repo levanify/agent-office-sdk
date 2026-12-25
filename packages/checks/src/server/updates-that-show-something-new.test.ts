@@ -4,7 +4,7 @@ import { loadFonts } from '@office/draw'
 import { decks, picturePainter, spreadsheets, type Office, type Reply } from '@office/server'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { z } from 'zod'
-import { agentOf, company, emailOf, good, holding, idIn, joins, listIn, makePlace, numberIn, openOffice, saying, type Caller, type Company, type Place } from './test-office.ts'
+import { everybodyIn, agentOf, company, whomOf, good, holding, idIn, joins, listIn, makePlace, numberIn, openOffice, saying, type Caller, type Company, type Place } from './test-office.ts'
 
 const fontFolder = new URL('../../../draw/fonts/', import.meta.url), Text = z.looseObject({ text: z.string() }), all = { edit: 'updateLinks', links: 'all' }
 describe('an update of linked numbers that would show people something new', () => {
@@ -60,7 +60,7 @@ describe('an update of linked numbers that would show people something new', () 
     await says(1499)
     const asked = await agent.tryEdit(deck, [all])
     expect(await page(asked)).not.toContain(name)
-    await shares(deck, { kind: 'give', to: whom === 'everybody' ? 'everyone' : emailOf(acme, name), role: 'viewer' })
+    await shares(deck, { kind: 'give', to: whom === 'everybody' ? everybodyIn(acme) : whomOf(acme, name), role: 'viewer' })
     expect(await boss.approve(asked)).toMatchObject({ refused: 'changed_since' })
     expect(await texts(mia)).toEqual(['Revenue was 1201'])
     expect(await page(await agent.tryEdit(deck, [all]))).toContain(name)
@@ -96,7 +96,7 @@ describe('an update of linked numbers that would show people something new', () 
     expect(await texts(mia)).toEqual(['Revenue was 1201'])
   })
   it('L10 asks nobody when everybody who reads the deck may open the source', async () => {
-    await shares(model, { kind: 'give', to: 'everyone', role: 'viewer' })
+    await shares(model, { kind: 'give', to: everybodyIn(acme), role: 'viewer' })
     await says(1499)
     expect(await agent.edit(deck, [all])).toMatchObject({ status: 'done', changes: holding({}) })
     expect(await texts(mia)).toEqual(['Revenue was 1499'])

@@ -14,7 +14,7 @@ export async function myFiles(tx: Transaction, who: Entered): Promise<string> {
   const id = freshId('w')
   await tx.tell(workspace.add, { id, name: 'My files', personal: true, zone: 'UTC' })
   const now = (await tx.one(workspace.mine, {}))?.id ?? id
-  await tx.tell(grant.put, { id: freshId('g'), workspace: now, artifact: null, person: who.person_id, team: null, everyone: false, role: 4 })
+  await tx.tell(grant.put, { id: freshId('g'), workspace: now, artifact: null, principal: who.own, role: 4 })
   return now
 }
 async function start(tx: Transaction, id: string): Promise<Location | Refusal> {

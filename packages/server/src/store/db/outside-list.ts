@@ -4,7 +4,7 @@ import { dirname } from 'node:path'
 import { z } from 'zod'
 
 export const Taken = z.object({
-  what: z.enum(['deleted', 'moved', 'back', 'left', 'administrator', 'team_member', 'grant', 'role', 'restricted', 'file_moved', 'key', 'file', 'begins', 'gap']),
+  what: z.enum(['deleted', 'moved', 'back', 'grant', 'role', 'restricted', 'file_moved', 'file', 'begins', 'gap']),
   organisation: z.string(), about: z.string(), whose: z.string().nullable(), role: z.number().nullable(), at: z.string(),
 }).readonly()
 export type Taken = z.infer<typeof Taken>

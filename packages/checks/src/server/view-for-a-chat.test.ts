@@ -93,7 +93,7 @@ describe('what our view inside a chat gets', () => {
     expect(Spots.parse((await sees(agent, doc, { place: costs?.id }))['view'])).toMatchObject({ about: costs?.id })
   })
   it('V06 counts the question of a view as work of an agent only when something has changed', async () => {
-    const paid = openOffice(place, { types: [spreadsheets(await loadFonts((file) => readFile(new URL(file, fontFolder))))], painter: await picturePainter(fontFolder), plans: { trial: { name: 'trial', files: 9, people: 9, agentWork: 99, requests: 999, days: 14 } } }), its = await company(paid, 'counted'), asks = await agentOf(its.boss)
+    const paid = openOffice(place, { types: [spreadsheets(await loadFonts((file) => readFile(new URL(file, fontFolder))))], painter: await picturePainter(fontFolder), plans: { trial: { name: 'trial', files: 9, agentWork: 99, requests: 999, days: 14 } } }), its = await company(paid, 'counted'), asks = await agentOf(its.boss)
     const used = async (): Promise<number> => Number((await place.database.ask('select used from agent_work where organisation_id = $1', [its.id]))[0]?.['used'] ?? 0), id = idIn(await its.boss.do('create', { type: 'spreadsheet', title: 'Budget', in: its.shared })), before = await used(), first = await asks.do('fetch', { id, what: 'view', place: 'Sheet1!A1' })
     expect(await used() - before).toBe(1)
     for (let i = 0; i < 4; i++) expect(await asks.do('fetch', { id, what: 'view', place: 'Sheet1!A1', since: numberIn(first) })).not.toHaveProperty('view')

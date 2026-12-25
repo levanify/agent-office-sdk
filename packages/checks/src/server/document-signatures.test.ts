@@ -7,7 +7,7 @@ import { signedFile, type Signing } from '../documents/signed-file.ts'
 import { openFiles, type Files } from './changed-in-office.ts'
 import { overHttp } from './over-http.ts'
 import { overMcp } from './over-mcp.ts'
-import { agentOf, emailOf, good, idIn, joins, listIn } from './test-office.ts'
+import { agentOf, whomOf, good, idIn, joins, listIn } from './test-office.ts'
 
 const signedBy = 'Digital signature of "Mira Signer", dated 2026-03-04. '
 const matches = `${signedBy}The file has not changed since. This does not prove who holds the certificate`
@@ -55,14 +55,14 @@ describe('the digital signature of an uploaded document', () => {
     expect(listIn(later, 'notes', z.string())).toEqual([endedOne])
     expect(isSigned(await bytesAt(later))).toBe(false)
     const vic = await joins(office, acme, 'vic')
-    await sharesWith(boss, id, emailOf(acme, 'vic'), 'viewer')
+    await sharesWith(boss, id, whomOf(acme, 'vic'), 'viewer')
     expect(listIn(await vic.do('download', asked), 'notes', z.string())).toEqual([endedOne])
   }, 90_000)
   it('F10 tells a viewer that a clean copy of a signed document carries no signature [cap:DO-66]', async () => {
     const { boss, office, acme } = files,
       { id } = await arrives(signedFile(exchangedDocument())),
       una = await joins(office, acme, 'una')
-    await sharesWith(boss, id, emailOf(acme, 'una'), 'viewer')
+    await sharesWith(boss, id, whomOf(acme, 'una'), 'viewer')
     const copy = await una.do('download', { id, format: 'office' })
     expect(listIn(copy, 'notes', z.string())).toEqual(['The file is digitally signed, but this copy is not'])
     expect(isSigned(await bytesAt(copy))).toBe(false)

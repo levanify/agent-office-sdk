@@ -72,7 +72,7 @@ describe('a call that arrives again', () => {
     const upload = { name: 'old.notes', size: 1, changeId: acme.boss.changeId() }, announced = await acme.boss.do('upload', upload)
     await passes(366)
     await office.care.clean()
-    const fresh = openOffice(place, { server: 'a year later' }), again = await comesBack(fresh, acme, 'boss', 'acme')
+    const fresh = openOffice(place, { server: 'a year later' }), again = await comesBack(fresh, acme, 'boss')
     if (again === undefined) throw new Error('The boss is gone')
     expect(without(await again.do('create', input), 'seen')).toEqual(without(first, 'seen'))
     expect(await again.send('create', { ...input, title: 'Something else' })).toMatchObject({ refused: 'invalid' })

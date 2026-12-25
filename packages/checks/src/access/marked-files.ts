@@ -3,7 +3,7 @@ import { z } from 'zod'
 import type { Refusal } from '@office/core'
 import type { Reply } from '@office/server'
 import { documentWith } from '../documents/tracked-document.ts'
-import { agentOf, good, idIn, listIn, numberIn, type Caller, type Company } from '../server/test-office.ts'
+import { principalOf, agentOf, good, idIn, listIn, numberIn, type Caller, type Company } from '../server/test-office.ts'
 import { withMarkedParts } from './added-parts.ts'
 import { words } from './marked-words.ts'
 
@@ -79,7 +79,7 @@ export async function makeMarkedFiles({ boss }: Company, other: Caller): Promise
   const [comment] = listIn(await boss.do('fetch', { id: book, what: 'comments' }), 'comments', z.object({ id: z.string() }))
   await boss.edit(deck, [{ edit: 'linkTo', at: 'Slide 1/Title 1', part: { find: 'Growth' }, artifact: book, address: at('B4') }])
   const look = await agent.read(book, { place: at('B2') }), drafted = await agent.do('edit', { id: book, draft: 'new', request: idIn(look, 'request'), seen: [idIn(look, 'seen')], baseRevision: numberIn(look), edits: [{ edit: 'setCells', at: at('B2'), values: [[5_511]] }, { edit: 'setCells', at: at('A12'), values: [[w.draft.word]] }] }), draft = idIn(drafted, 'draft')
-  await sharesWith(boss, book, await idOf(other), 'editor')
+  await sharesWith(boss, book, await principalOf(other), 'editor')
   await other.edit(book, [{ edit: 'setCells', at: at('B2'), values: [[6_011]] }])
   await agent.do('merge', { id: book, draft, baseRevision: numberIn(await agent.read(book)) })
   const items = listIn(await boss.do('fetch', { id: book, what: 'draft', draft }), 'clashes', z.looseObject({ item: z.string() })).map((c) => c.item)
@@ -92,4 +92,3 @@ export async function makeMarkedFiles({ boss }: Company, other: Caller): Promise
     upload: idIn(waiting, 'uploadId'), uploadAddress: idIn(waiting, 'url'), download: idIn(full, 'url'),
   }
 }
-export const idOf = async (who: Caller): Promise<string> => good(await who.office.settings.me(who.key)).person.id

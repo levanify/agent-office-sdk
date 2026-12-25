@@ -5,7 +5,7 @@ import { openFiles, sheetWith } from './changed-in-office.ts'
 import { withInstalledClient } from './installed-client.ts'
 import { overHttp } from './over-http.ts'
 import { overMcp } from './over-mcp.ts'
-import { agentOf, company, emailOf, good, joins, numberIn, openOffice, type Caller } from './test-office.ts'
+import { agentOf, company, whomOf, good, joins, numberIn, openOffice, type Caller } from './test-office.ts'
 
 type Connect = (who: Caller) => OfficeActionClient
 async function inspect(surface: 'sdk' | 'http' | 'mcp', access: (origin: string) => Connect) {
@@ -87,7 +87,7 @@ async function inspect(surface: 'sdk' | 'http' | 'mcp', access: (origin: string)
     } finally {
       await reopened.close()
     }
-    const removal = await boss.do('share', { id: acme.shared, change: { kind: 'remove', from: emailOf(acme, 'mia') } })
+    const removal = await boss.do('share', { id: acme.shared, change: { kind: 'remove', from: whomOf(acme, 'mia') } })
     good(await boss.approve(removal))
     const revoked = await who.act('fetch', old)
     check('removed access', 'not_found', isRefusal(revoked) ? revoked.refused : 'read')

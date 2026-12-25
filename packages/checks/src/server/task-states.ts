@@ -1,7 +1,7 @@
 import { elementsOf, escapeValue, readXml, relationsPath, tagEnd, textOfBytes, unpackFiles } from '@office/ooxml'
 import { z } from 'zod'
 import { bytesAt } from '../access/marked-files.ts'
-import { idIn, listIn, type Caller } from './test-office.ts'
+import { listIn, idIn, type Caller } from './test-office.ts'
 
 const plain = z.union([z.string(), z.number(), z.boolean(), z.null()])
 const Cell = z.looseObject({

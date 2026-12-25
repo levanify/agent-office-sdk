@@ -35,7 +35,7 @@ it('L09 waits for the saved PDF story revision before accepting a range or posit
       { edit: 'setTextBox', revision: 0, page: 1, text: 'Word', size: 10, box: { x: 2, y: 2, width: 80, height: 20 } },
     ])
     const { page, context } = await site.window()
-    await context.addCookies([{ name: 'office', value: team.boss.key, url: site.address }])
+    await context.addCookies(team.boss.cookies(site.address))
     let hold = false,
       received = false
     await page.routeWebSocket(/\/live$/, (client) => {

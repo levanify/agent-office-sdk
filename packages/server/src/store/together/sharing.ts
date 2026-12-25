@@ -1,38 +1,27 @@
 import { z } from 'zod'
 import { count, defineTogether, given, sql } from '../db/table.ts'
 
-export const Reader = z.object({ id: z.string(), name: z.string(), email: z.string(), role: count }).readonly()
+export const Reader = z.object({ id: z.string(), name: z.string(), role: count }).readonly()
 export type Reader = z.infer<typeof Reader>
 export const sharing = defineTogether(
-  ['artifact', 'grant', 'team', 'team_member', 'member', 'person', 'link', 'change', 'workspace', 'folder_change'],
+  ['artifact', 'grant', 'principal', 'member', 'person', 'link', 'change', 'workspace', 'folder_change'],
   {
     readers: {
       gives: Reader,
-      run: sql`select p.id, p.name, p.email, r.role from readers(${given('artifact')}) r join person p on p.id = r.person_id order by r.role desc, p.name, p.id`,
+      run: sql`select p.id, p.name, r.role from readers(${given('artifact')}) r join person p on p.id = r.person_id order by r.role desc, p.name, p.id`,
     },
     workspaceReaders: {
       gives: Reader,
-      run: sql`select p.id, p.name, p.email, max(g.role) as role from "grant" g left join team_member t on t.team_id = g.team_id join member m on m.left_at is null and (m.person_id = g.person_id or m.person_id = t.person_id or g.everyone) join person p on p.id = m.person_id where g.workspace_id = ${given('workspace')} group by p.id order by 4 desc, p.name, p.id`,
+      run: sql`select p.id, p.name, max(g.role) as role from "grant" g join member m on m.principals @> array[g.principal] join person p on p.id = m.person_id where g.workspace_id = ${given('workspace')} group by p.id order by 3 desc, p.name, p.id`,
     },
     people: {
       gives: z.object({
         id: z.string(),
         name: z.string(),
-        email: z.string(),
         colour: z.string(),
         administrator: z.boolean(),
-        joined_at: z.date(),
-        left_at: z.date().nullable(),
       }),
-      run: sql`select p.id, p.name, p.email, p.colour, m.administrator, m.joined_at, m.left_at from member m join person p on p.id = m.person_id order by p.name, p.id`,
-    },
-    personCalled: {
-      gives: z.object({ id: z.string(), name: z.string(), email: z.string() }),
-      run: sql`select p.id, p.name, p.email from member m join person p on p.id = m.person_id where m.left_at is null and (p.id = ${given('called')} or lower(p.email) = lower(${given('called')}))`,
-    },
-    teamCalled: {
-      gives: z.object({ id: z.string(), name: z.string() }),
-      run: sql`select id, name from team where id = ${given('called')}`,
+      run: sql`select p.id, p.name, p.colour, m.administrator from member m join person p on p.id = m.person_id where m.principals <> '{}' order by p.name, p.id`,
     },
     inWorkspace: {
       gives: z.object({ id: z.string(), title: z.string() }),
@@ -43,8 +32,12 @@ export const sharing = defineTogether(
       run: sql`select a.id, a.title from folder_change back cross join lateral jsonb_array_elements(back.before) was join artifact a on a.id = was->>'id' and a.workspace_id = back.workspace_id
     where back.workspace_id = ${given('workspace')} and back.id = ${given('change')} and (was->>'gone')::boolean and not a.gone and (a.first_from is not null or exists (select from link l where l.artifact_id = a.id)) order by a.id`,
     },
+    showsOthers: {
+      gives: z.object({ shows: z.boolean() }),
+      run: sql`select exists (select from artifact a where (a.id = ${given('about')} or (a.workspace_id = ${given('about')} and not a.restricted)) and not a.gone and (a.first_from is not null or exists (select from link l where l.artifact_id = a.id))) as shows`,
+    },
     dropMade: {
-      run: sql`delete from "grant" g using artifact a where a.id = g.artifact_id and a.workspace_id = ${given('workspace')} and not a.restricted and g.made and g.person_id = ${given('person')}`,
+      run: sql`delete from "grant" g using artifact a where a.id = g.artifact_id and a.workspace_id = ${given('workspace')} and not a.restricted and g.made and g.principal = ${given('principal')}`,
     },
     cannotRead: {
       gives: z.object({ id: z.string(), name: z.string() }),
@@ -52,9 +45,8 @@ export const sharing = defineTogether(
     },
     groupsThatCannotRead: {
       gives: z.object({ name: z.string() }),
-      run: sql`with on_file as (select f.id as file, g.everyone, g.team_id from artifact f join "grant" g on g.artifact_id = f.id or (g.workspace_id = f.workspace_id and not f.restricted) where f.id in (${given('artifact')}, ${given('source')}))
-    select distinct case when g.everyone then 'everyone in the organisation' else 'the team ' || t.name end as name from on_file g left join team t on t.id = g.team_id where g.file = ${given('artifact')} and (g.everyone or g.team_id is not null)
-    and not exists (select from on_file s where s.file = ${given('source')} and (s.everyone or s.team_id = g.team_id)) order by 1`,
+      run: sql`with on_file as (select f.id as file, g.principal from artifact f join "grant" g on g.artifact_id = f.id or (g.workspace_id = f.workspace_id and not f.restricted) where f.id in (${given('artifact')}, ${given('source')}))
+    select distinct p.name from on_file g join principal p on p.id = g.principal where g.file = ${given('artifact')} and p.kind in ('group', 'organization') and not exists (select from on_file s where s.file = ${given('source')} and s.principal = g.principal) order by 1`,
     },
     unreadableSources: {
       gives: z.object({

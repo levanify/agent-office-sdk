@@ -7,7 +7,7 @@ const listed = z.object({ id: z.string(), type: z.string(), title: z.string(), i
 export const Lately = z.object({ changed_at: z.date().nullable(), changed_by: z.string().nullable(), changed_app: z.string().nullable(), review: z.string().nullable() })
 export type Lately = z.infer<typeof Lately>
 const inPages = listed.extend({ key: z.string(), ...Lately.shape })
-export const folders = defineTogether(['folder', 'artifact', 'workspace', 'grant', 'team_member', 'folder_change', 'person', 'change', 'request', 'session', 'draft', 'draft_file'], {
+export const folders = defineTogether(['folder', 'artifact', 'workspace', 'grant', 'folder_change', 'person', 'change', 'request', 'session', 'draft', 'draft_file'], {
   hold: { run: sql`select hold(${given('workspace')})` },
   addFolder: { gives: revision, run: sql`select add_folder(${given('workspace')}, ${given('id')}, ${given('name')}, ${given('in')}, ${given('change')}, ${given('request')}) as revision` },
   addFile: { gives: revision, run: sql`select add_file(${given('workspace')}, ${given('id')}, ${given('type')}, ${given('title')}, ${given('in')}, ${given('alone')}, ${given('origin')}, ${given('change')}, ${given('request')}) as revision` },

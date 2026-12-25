@@ -3,14 +3,14 @@ import { createServer, type IncomingMessage, type ServerResponse } from 'node:ht
 import { basename, extname, join } from 'node:path'
 import { text } from 'node:stream/consumers'
 import { Asked, ExampleAgent } from './example-agent.ts'
-import { ExamplePeople, type OfficeKey, type Person } from './example-people.ts'
+import { ExamplePeople, type OfficeSecret, type Person } from './example-people.ts'
 import { ChatFailure, generate, model, type Responses } from './openai-chat.ts'
 import { isMissing } from './run.ts'
 
 export interface ExampleChat {
   readonly responses?: Responses
   readonly office: string
-  readonly key: OfficeKey
+  readonly key: OfficeSecret
   readonly port: number
   readonly folder: string
   readonly person: Person
@@ -97,7 +97,6 @@ export async function startExampleChat({
       else if (plan === undefined) await agent.answer(asked.data)
       else await agent.write(plan)
     } catch (error) {
-      people.forgetAgentOf(person)
       if (responses === undefined) throw error
       report(error)
       if (!response.destroyed)

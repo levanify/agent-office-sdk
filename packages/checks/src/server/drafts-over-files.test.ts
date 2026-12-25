@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { z } from 'zod'
 import { cellsIn, clashesIn, eitherSide, merges, openFiles, settles, sheetWith, textsOf, type Files } from './changed-in-office.ts'
-import { agentOf, anyText, emailOf, good, idIn, joins, listIn, saying, type Caller } from './test-office.ts'
+import { agentOf, anyText, whomOf, good, idIn, joins, listIn, saying, type Caller } from './test-office.ts'
 
 const Shown = z.looseObject({ value: z.unknown() })
 const set = (at: string, value: string | number) => ({ edit: 'setCells', at: `Sheet1!${at}`, values: [[value]] })
@@ -127,7 +127,7 @@ describe('a draft over several files', () => {
     good(await boss.approve(asked))
     expect(await textsOf(mia, deck, { draft })).toEqual(['Costs are 12'])
     const late = await joins(files.office, files.acme, 'late')
-    good(await boss.approve(await boss.send('share', { id: deck, change: { kind: 'give', to: emailOf(files.acme, 'late'), role: 'editor' }, changeId: boss.changeId() })))
+    good(await boss.approve(await boss.send('share', { id: deck, change: { kind: 'give', to: whomOf(files.acme, 'late'), role: 'editor' }, changeId: boss.changeId() })))
     expect(await textsOf(late, deck)).toEqual(['Costs were X'])
     for (const what of ['content', 'draft', 'trace']) expect(await late.send('fetch', { id: deck, what, draft })).toMatchObject(hidden)
     expect(await late.send('download', { id: deck, format: 'office', draft })).toMatchObject(hidden)
@@ -145,7 +145,7 @@ describe('a draft over several files', () => {
 
   describe('with two people who may each edit only one of the files', () => {
     let anna: Caller
-    const shares = async (id: string, name: string, role?: string): Promise<void> => { const who = emailOf(files.acme, name), asked = await boss.send('share', { id, change: role === undefined ? { kind: 'remove', from: who } : { kind: 'give', to: who, role }, changeId: boss.changeId() }); good('status' in asked && asked['status'] === 'waiting_for_approval' ? await boss.approve(asked) : asked) }
+    const shares = async (id: string, name: string, role?: string): Promise<void> => { const who = whomOf(files.acme, name), asked = await boss.send('share', { id, change: role === undefined ? { kind: 'remove', from: who } : { kind: 'give', to: who, role }, changeId: boss.changeId() }); good('status' in asked && asked['status'] === 'waiting_for_approval' ? await boss.approve(asked) : asked) }
     beforeAll(async () => { anna = await joins(files.office, files.acme, 'anna') })
     const sent = async (title: string) => {
       const its = await both(title, finance)

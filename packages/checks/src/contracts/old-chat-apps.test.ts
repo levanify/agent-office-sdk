@@ -4,19 +4,18 @@ import { z } from 'zod'
 import { realOffice, type RealOffice } from '../access/office-with-real-files.ts'
 import { Browser } from '../server/browser.ts'
 import { overMcp } from '../server/over-mcp.ts'
-import { Caller, company, good, idIn, numberIn, openOffice, type Company } from '../server/test-office.ts'
+import { Caller, company, idIn, numberIn, openOffice, agentOf, type Company } from '../server/test-office.ts'
 
 const versions = ['2024-10-07', '2024-11-05', '2025-03-26', '2025-06-18', '2025-11-25'] as const
 const Tools = z.object({ result: z.object({ tools: z.array(z.looseObject({ name: z.string(), inputSchema: z.record(z.string(), z.unknown()) })) }) }), Called = z.object({ result: z.looseObject({ content: z.array(z.looseObject({ type: z.string(), text: z.string().optional() })), structuredContent: z.record(z.string(), z.unknown()) }) })
 describe('chat apps of an earlier day', () => {
-  let its: RealOffice, acme: Company, key: string
+  let its: RealOffice, acme: Company, agent: Caller
   beforeAll(async () => {
     its = await realOffice(); acme = await company(its.office, 'acme')
-    const asked = good(await its.office.signIn.askFor(acme.boss.key, { app: 'claude', appName: 'Claude', kind: 'agent', onlyReads: false, resource: `${its.origin}/mcp`, days: 30 }))
-    key = good(await its.office.signIn.start(asked.arrival, asked.says.print)).key
+    agent = await agentOf(acme.boss)
   }, 600_000)
   afterAll(async () => { await its.close() })
-  const mcp = async (method: string, params: object = {}, version?: string) => { its.clock.passes(1_000); return new Browser(its.origin).post('/mcp', { jsonrpc: '2.0', id: 1, method, params }, { accept: 'application/json, text/event-stream', authorization: `Bearer ${key}`, ...(version === undefined ? {} : { 'mcp-protocol-version': version }) }) }
+  const mcp = async (method: string, params: object = {}, version?: string) => { its.clock.passes(1_000); return new Browser(its.origin).post('/mcp', { jsonrpc: '2.0', id: 1, method, params }, { accept: 'application/json, text/event-stream', ...agent.shows, ...(version === undefined ? {} : { 'mcp-protocol-version': version }) }) }
 
   it.each(versions)('C05 speaks the MCP version %s from greeting to call', async (version) => {
     const greeted = z.object({ result: z.object({ protocolVersion: z.string() }) }).parse((await mcp('initialize', { protocolVersion: version, capabilities: {}, clientInfo: { name: 'old', version: '1' } })).json)
@@ -44,7 +43,7 @@ describe('chat apps of an earlier day', () => {
     expect(ajv.compile(tools.find((t) => t.name === 'edit')?.inputSchema ?? {})({ id: book, changeId: 'g1-x', request: 'q_1', seen: ['q_1.1'], baseRevision: 0, edits: [{ edit: 'anEditOfNextYear', its: 1 }] })).toBe(true)
   })
   it('C05 goes on with a conversation that began before the release', async () => {
-    const before = overMcp(new Caller(its.office, key), its.origin), id = idIn(await before.do('create', { type: 'spreadsheet', title: 'Talk' })), look = await before.do('fetch', { id, what: 'content' }), port = Number(new URL(its.origin).port)
+    const before = overMcp(agent, its.origin), id = idIn(await before.do('create', { type: 'spreadsheet', title: 'Talk' })), look = await before.do('fetch', { id, what: 'content' }), port = Number(new URL(its.origin).port)
     const input = { id, changeId: 'g1-before', request: idIn(look, 'request'), seen: [idIn(look, 'seen')], baseRevision: numberIn(look), edits: [{ edit: 'setCells', at: 'Sheet1!A1', values: [[1]] }] }
     const done = await before.do('edit', input)
     await its.office.close()

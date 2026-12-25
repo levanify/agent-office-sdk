@@ -6,13 +6,14 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
+import { signHostPerson } from '@agent-access/client'
 import { chromium } from 'playwright-core'
 import { builtPage } from '../src/beside-chat/built-pages.ts'
 import { makeExampleModel } from './example-files.mjs'
 
 // bun --no-env-file --no-install packages/checks/run/sheet-through-server.mjs [folder for pictures]
 // With ONLY='E12 N12' in the environment, only the scenarios whose names begin so.
-// The way of docs/guide/run-it.md, "Without our container": our app built, a Postgres of its own, app/src/server/serve.ts as a program, and two people with an account each in two Chrome windows.
+// The way of docs/guide/run-it.md, "Without our container": our app built, a Postgres of its own, app/src/server/serve.ts as a program, and two people whom an application signs in, in two Chrome windows.
 const [pictures] = process.argv.slice(2), root = fileURLToPath(new URL('../../../', import.meta.url)), folder = await mkdtemp(join(tmpdir(), 'sheet-served-')), mod = process.platform === 'darwin' ? 'Meta' : 'Control', run = promisify(execFile)
 const freePort = () => new Promise((done) => { const probe = createServer(); probe.listen(0, '127.0.0.1', () => { const { port } = probe.address(); probe.close(() => done(port)) }) }), pause = (ms) => new Promise((go) => setTimeout(go, ms))
 const built = await builtPage('app'), served = join(root, 'app/dist'); await rm(served, { recursive: true, force: true }); await cp(built, served, { recursive: true })
@@ -23,19 +24,16 @@ async function startAll() {
   const passwordFile = join(folder, 'password'); await writeFile(passwordFile, secret, { mode: 0o644 })
   await run('docker', ['run', '--detach', '--rm', '--pull', 'never', '--name', container, '--tmpfs', '/var/lib/postgresql/data', '--publish', `127.0.0.1:${databasePort}:5432`, '--volume', `${passwordFile}:/run/password:ro`, '--env', 'POSTGRES_USER=office_owner', '--env', 'POSTGRES_DB=office', '--env', 'POSTGRES_PASSWORD_FILE=/run/password', 'postgres:16'])
   for (let i = 0, good = 0; good < 3; i++) { const up = await run('docker', ['exec', container, 'pg_isready', '-h', '127.0.0.1', '-U', 'office_owner', '-d', 'office']).then(() => true, () => false); good = up ? good + 1 : 0; if (i > 120) throw new Error('The database did not start'); await pause(400) }
-  server = spawn(process.execPath, ['app/src/server/serve.ts'], { cwd: root, stdio: ['ignore', 'pipe', 'pipe'], env: { PATH: process.env.PATH, HOME: process.env.HOME, OFFICE_DATABASE: `postgres://office_owner@localhost:${databasePort}/office`, OFFICE_DATABASE_PASSWORD_FILE: passwordFile, OFFICE_FILES: join(folder, 'files'), OFFICE_ADDRESS: address, OFFICE_PORT: String(port) } })
+  server = spawn(process.execPath, ['app/src/server/serve.ts'], { cwd: root, stdio: ['ignore', 'pipe', 'pipe'], env: { PATH: process.env.PATH, HOME: process.env.HOME, OFFICE_DATABASE: `postgres://office_owner@localhost:${databasePort}/office`, OFFICE_DATABASE_PASSWORD_FILE: passwordFile, OFFICE_FILES: join(folder, 'files'), OFFICE_ADDRESS: address, OFFICE_PORT: String(port), HOST_APP_URL: 'http://localhost:1/', HOST_APP_SECRET: secret } })
   for (const part of [server.stdout, server.stderr]) part.on('data', (text) => { said += text })
-  for (let i = 0; i < 900; i++) { const link = /Open (http\S+key=\S+)/.exec(said)?.[1]; if (link !== undefined) return link; if (server.exitCode !== null) break; await pause(200) }
+  for (let i = 0; i < 900; i++) { if (said.includes(`Open ${address}`)) return; if (server.exitCode !== null) break; await pause(200) }
   throw new Error(`The server did not start: ${said.slice(0, 500)}`)
 }
-async function newPerson(link, name, email, company) {
+async function newPerson(name, role) {
   const context = await browser.newContext({ viewport: { width: 1440, height: 860 }, locale: 'en-GB', permissions: ['clipboard-read', 'clipboard-write'] }), page = await context.newPage()
   page.setDefaultTimeout(8_000); page.on('pageerror', (e) => reported.push(`${name}: ${e.message}`))
-  await page.goto(link); await page.getByRole('textbox').first().waitFor()
-  if (company) await page.getByLabel('Email address').first().fill(email)
-  await page.getByLabel('Your name').first().fill(name); await page.getByLabel('Password').first().fill('a long password for trying'); await page.getByRole('button', { name: /Make the account|Join/ }).first().click()
-  if (company) { await page.getByLabel('Name of the organisation').fill('Example Company'); await page.getByRole('button', { name: 'Continue' }).click() }
-  await page.waitForTimeout(1_500); return page
+  const token = await signHostPerson(secret, address, { id: name.toLowerCase(), name, organizations: [{ id: 'example', name: 'Example Company', role }] })
+  await page.goto(`${address}/access/enter?${new URLSearchParams({ token, return: '/' })}`); await page.getByText('My files').first().waitFor(); return page
 }
 const post = (page, path, body) => page.evaluate(async ([where, input]) => (await fetch(`/v1/${where}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(input) })).json(), [path, body])
 const picture = async (page, title) => { if (pictures !== undefined) await page.screenshot({ path: `${pictures}/served-${String(++shots).padStart(2, '0')}-${title}.png` }) }
@@ -51,10 +49,10 @@ const cell = (at) => async (page) => (await seen(page))[at], dialog = (page) => 
 const only = process.env.ONLY?.split(' ')
 async function scenario(name, go, people) { if (only !== undefined && !only.some((id) => name.includes(id))) return; console.log(name); try { await go() } catch (error) { test(false, String(error).slice(0, 600)); for (const page of people) { await picture(page, 'problem') } } for (const page of people) await leave(page).catch(() => undefined) }
 try {
-  const firstLink = await startAll(); browser = await chromium.launch({ channel: 'chrome', headless: true })
-  const ada = await newPerson(firstLink, 'Ada', 'ada@example.test', true), { model, folder: shared, edit, good } = await makeExampleModel((name, input) => post(ada, name, input))
-  const invite = await post(ada, 'invites', { email: 'ben@example.test', administrator: false }), ben = await newPerson(invite.url, 'Ben', 'ben@example.test', false)
-  const gives = async (role, id = model) => { const asked = await post(ada, 'share', { id, change: { kind: 'give', to: 'ben@example.test', role }, changeId: `g1-share-${role}-${Date.now()}` }); if (asked.approvalUrl === undefined) return asked; const asking = asked.approvalUrl.split('/').at(-1); return post(ada, 'decide', { id: asking, decisions: [{ item: asking, choice: 'approve' }], changeId: `g1-decide-${Date.now()}` }) }
+  await startAll(); browser = await chromium.launch({ channel: 'chrome', headless: true })
+  const ada = await newPerson('Ada', 'admin'), { model, folder: shared, edit, good } = await makeExampleModel((name, input) => post(ada, name, input))
+  const ben = await newPerson('Ben', 'member')
+  const gives = async (role, id = model) => { const asked = await post(ada, 'share', { id, change: { kind: 'give', to: 'member:example:ben', role }, changeId: `g1-share-${role}-${Date.now()}` }); if (asked.approvalUrl === undefined) return asked; const asking = asked.approvalUrl.split('/').at(-1); return post(ada, 'decide', { id: asking, decisions: [{ item: asking, choice: 'approve' }], changeId: `g1-decide-${Date.now()}` }) }
   const given = await gives('editor'); if (given.error !== undefined) throw new Error(`The folder could not be shared: ${JSON.stringify(given).slice(0, 400)}`)
   const { url } = await good('open', { id: model }), kept = async (place) => (await good('fetch', { id: model, what: 'content', place })).cells, both = [ada, ben], valueOf = async (at) => (await kept(at))[0][0]?.value
   await ada.goto(url); await ben.goto(url); for (const page of both) { await ready(page); await page.getByRole('tab', { name: 'Assumptions' }).click() } await picture(ada, 'opened')

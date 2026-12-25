@@ -6,7 +6,7 @@ import { z } from 'zod'
 import { cellsIn, given } from '../server/changed-in-office.ts'
 import { overHttp } from '../server/over-http.ts'
 import { overMcp } from '../server/over-mcp.ts'
-import { Caller, numberIn } from '../server/test-office.ts'
+import { holderOf, numberIn, type Caller } from '../server/test-office.ts'
 import { Site } from './site.ts'
 
 const created = z.object({ id: z.string(), revision: z.number() })
@@ -43,7 +43,7 @@ async function interrupted(after: string, cell: string) {
     const plan = JSON.stringify({ reply: 'Ready', files: [book, note] })
     const address = await site.chat('', undefined, () => Promise.resolve(Response.json({ status: 'completed', output: [{ type: 'message', content: [{ type: 'output_text', text: plan }] }] })), 'http://127.0.0.1:' + port)
     const headers = { origin: address, 'content-type': 'application/json' }
-    owner = new Caller(site.office, await (await fetch(address + '/office-token', { method: 'POST', headers })).text())
+    owner = holderOf(site.office, await (await fetch(address + '/office-token', { method: 'POST', headers })).text())
     const answer = await fetch(address + '/chat', { method: 'POST', headers, body: JSON.stringify({ text: 'Make a sales chart and summary' }) })
     const lines = (await answer.text()).trim().split('\n').map((entry) => line.parse(JSON.parse(entry)))
     expect(revision).toBe(1)

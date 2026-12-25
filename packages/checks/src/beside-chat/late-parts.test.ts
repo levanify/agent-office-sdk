@@ -3,11 +3,10 @@ import type { BrowserContext, Locator, Page } from 'playwright-core'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { given, sheetWith } from '../server/changed-in-office.ts'
 import { locked, password } from '../server/locked-files.ts'
-import { Caller, good, idIn, joins, type Company } from '../server/test-office.ts'
+import { comesIn, good, idIn, joins, personIn, type Company } from '../server/test-office.ts'
 import { cellsOf, saved, toCell, until } from './hands.ts'
 import { Site } from './site.ts'
 
-const account = 'a long password for tests'
 const scripts = '**/assets/*.js'
 const missing = /There may be a newer version of the page/
 const button = (at: Page | Locator, name: string) => at.getByRole('button', { name, exact: true })
@@ -68,41 +67,33 @@ describe('parts of the page that come later', () => {
     await lost.waitFor()
     await findScripts(context)
     await button(lost, 'Try again').click()
-    await page.getByRole('dialog').getByRole('combobox').first().waitFor()
+    await button(page.getByRole('dialog'), 'Add or change people').waitFor()
     expect(await lost.count()).toBe(0)
     await context.close()
   })
   it('U08 P01 signs in again while no other part arrives, and saves what was being typed [cap:WORK-K1]', async () => {
-    const invited = good(await site.office.settings.invite(acme.boss.key, 'flo@home.test', false)),
-      { page, context } = await site.window()
-    await page.goto(`${site.address}/#invite=${encodeURIComponent(invited.key)}`)
-    await page.getByLabel('Email address').fill('flo@home.test')
-    await page.getByLabel('Your name').fill('Flo')
-    await page.getByLabel(/^Password/).fill(account)
-    await button(page, 'Make the account').click()
+    await joins(site.office, acme, 'flo')
+    const flo = () => comesIn(site.office, personIn(acme, 'flo'), acme.id),
+      { page, context } = await site.as(flo())
     await button(page, 'New').click()
     await page.getByRole('menuitem', { name: /Spreadsheet/ }).click()
     const name = page.getByRole('dialog').getByRole('textbox')
     await name.fill('Typed while signed out')
     await name.press('Enter')
     await page.getByRole('grid').waitFor()
-    const id = new URL(page.url()).pathname.split('/').at(-1) ?? '',
-      key = (await context.cookies()).at(0)?.value ?? ''
+    const id = new URL(page.url()).pathname.split('/').at(-1) ?? ''
     await loseScripts(context)
     await toCell(page, 'B2')
     await page.keyboard.type('before ')
-    for (const session of good(await site.office.settings.sessions(key)))
-      await site.office.settings.endSession(key, session.id)
+    await site.endsSession(context)
     await page.getByRole('heading', { name: 'Sign in again' }).waitFor()
-    await page.getByLabel('Email address').fill('flo@home.test')
-    await page.getByLabel(/^Password/).fill(account)
-    await button(page, 'Sign in').click()
+    await context.addCookies(flo().cookies(site.address))
+    await page.evaluate(() => globalThis.dispatchEvent(new Event('focus')))
     await until(() => page.getByRole('heading', { name: 'Sign in again' }).count(), 0)
     await page.keyboard.type('and after')
     await page.keyboard.press('Enter')
     await saved(page)
-    const flo = new Caller(site.office, (await context.cookies()).at(0)?.value ?? '')
-    expect(await cellsOf(flo, id, 'Sheet1!B2')).toEqual([['before and after']])
+    expect(await cellsOf(flo(), id, 'Sheet1!B2')).toEqual([['before and after']])
     await context.close()
   })
   it('C07 P01 offers another try on the first visit when the workspace itself did not arrive [cap:WORK-K1]', async () => {
@@ -117,18 +108,20 @@ describe('parts of the page that come later', () => {
     await page.getByText(missing).waitFor()
     await findScripts(context)
     await button(page, 'Try again').click()
-    await page.getByLabel('Email address').waitFor()
+    await page.getByRole('link', { name: 'Sign in', exact: true }).waitFor()
     expect(await page.getByText(missing).count()).toBe(0)
     await context.close()
   })
   it('U10 A05 puts every question in front at once on a slow connection, and nothing happens before the answer [cap:WORK-K3]', async () => {
     const { boss, shared } = acme,
-      ben = await joins(site.office, acme, 'ben'),
+      ben = await joins(site.office, acme, 'ben', 'viewer'),
       id = await sheetWith(boss, 'Shared slowly', [[5, 7]], shared),
       buffer = Buffer.from(locked(await given(boss, await sheetWith(boss, 'Prices', [[5, 7, '=A1*B1']], shared)))),
       { page, context } = await site.as(boss, `/folders/${shared}`),
       list = page.locator('.ao-files'),
       asked = page.getByRole('dialog')
+    const change = { kind: 'restrict', on: true }
+    good(await boss.approve(await boss.send('share', { id, change, changeId: boss.changeId() })))
     await button(list, 'Shared slowly').waitFor()
     await context.route(scripts, async (route) => {
       await scheduler.wait(3_000)
@@ -138,7 +131,7 @@ describe('parts of the page that come later', () => {
     const soon = page.getByRole('dialog', { name: 'One moment' })
     await soon.waitFor({ timeout: 1_500 })
     expect(await isOnTop(soon)).toBe(true)
-    await asked.getByRole('combobox').first().waitFor()
+    await button(asked, 'Add or change people').waitFor()
     expect(await soon.count()).toBe(0)
     await page.keyboard.press('Escape')
     await asked.waitFor({ state: 'detached' })
@@ -166,8 +159,7 @@ describe('parts of the page that come later', () => {
       await route.continue()
     })
     await button(page, 'Share').click()
-    await asked.getByRole('combobox').first().fill('ben')
-    await button(asked, 'Share').click()
+    await asked.getByRole('checkbox').click()
     const approval = page.getByRole('dialog', { name: 'One thing to confirm' })
     await approval.waitFor()
     expect([await isOnTop(approval), await button(approval, 'Yes, go ahead').isDisabled()]).toEqual([true, true])

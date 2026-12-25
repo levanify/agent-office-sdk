@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { ActionName } from '@office/core'
 import type { Office } from '@office/server'
-import { emailOf, company, good, idIn, joins, makePlace, numberIn, openOffice, type Caller, type Company, type Place } from '../server/test-office.ts'
+import { whomOf, company, good, idIn, joins, makePlace, numberIn, openOffice, type Caller, type Company, type Place } from '../server/test-office.ts'
 
 interface Asked { readonly name: ActionName; readonly input: Readonly<Record<string, unknown>>; readonly files: readonly string[] }
 describe('a call that comes again after somebody has lost a file that its answer was about', () => {
@@ -9,7 +9,7 @@ describe('a call that comes again after somebody has lost a file that its answer
   beforeAll(async () => { place = await makePlace(); office = openOffice(place); acme = await company(office, 'acme'); otto = await joins(office, acme, 'otto') }, 60_000)
   afterAll(async () => { await office.close(); await place.drop() })
   const shares = async (id: string, change: Readonly<Record<string, unknown>>): Promise<void> => { const { boss } = acme, reply = good(await boss.send('share', { id, change, changeId: boss.changeId() })); if (reply['status'] === 'waiting_for_approval') good(await boss.approve(reply)) }
-  const gives = (id: string, role: string): Promise<void> => shares(id, { kind: 'give', to: emailOf(acme, 'otto'), role }), takes = (id: string): Promise<void> => shares(id, { kind: 'remove', from: emailOf(acme, 'otto') })
+  const gives = (id: string, role: string): Promise<void> => shares(id, { kind: 'give', to: whomOf(acme, 'otto'), role }), takes = (id: string): Promise<void> => shares(id, { kind: 'remove', from: whomOf(acme, 'otto') })
   const secret = async (title: string): Promise<string> => { const id = await acme.boss.note(title, ['plumword', 424_242]); await gives(id, 'editor'); return id }
   const line = (text: string) => [{ edit: 'setLine', at: 'L1', to: { text } }]
   const both = async (): Promise<{ readonly request: string; readonly files: readonly string[] }> => {

@@ -34,7 +34,7 @@ describe('the bin and the cleaning', () => {
   it('T17 empties a folder with more files than one round takes, and everything else that is due', async () => {
     const full = idIn(await acme.boss.do('create', { type: 'folder', title: 'Full', in: acme.shared })), first = await acme.boss.note('First', ['x'], full)
     await place.database.ask(`insert into artifact (organisation_id, workspace_id, id, type, folder_id, title, made_by) select organisation_id, workspace_id, 'a_many' || n, type, folder_id, 'Many ' || n, made_by from artifact, generate_series(1, 250) n where id = $1`, [first])
-    await place.database.ask(`insert into "grant" (organisation_id, id, artifact_id, person_id, role, made) select organisation_id, 'g_many' || n, 'a_many' || n, made_by, 4, true from artifact, generate_series(1, 250) n where artifact.id = $1`, [first])
+    await place.database.ask(`insert into "grant" (organisation_id, id, artifact_id, principal, role, made) select g.organisation_id, 'g_many' || n, 'a_many' || n, g.principal, 4, true from "grant" g, generate_series(1, 250) n where g.artifact_id = $1 and g.made`, [first])
     const alone = idIn(await acme.boss.do('create', { type: 'folder', title: 'Nothing inside', in: acme.shared }))
     await bins(full)
     await bins(alone)

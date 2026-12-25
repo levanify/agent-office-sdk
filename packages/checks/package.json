@@ -4,6 +4,6 @@
   "private": true,
   "type": "module",
   "exports": { ".": "./src/public.ts" },
-  "dependencies": { "@office/pdf": "workspace:*", "@office/core": "workspace:*", "@office/deck": "workspace:*", "@office/doc": "workspace:*", "@office/draw": "workspace:*", "@office/ooxml": "workspace:*", "@office/react": "workspace:*", "@office/server": "workspace:*", "@office/sheet": "workspace:*", "ajv": "8.20.0", "playwright-core": "1.66.1", "zod": "4.6.7" },
+  "dependencies": { "@agent-access/client": "file:../../vendor/agent-access-client-0.1.0-730d183.tgz", "@office/pdf": "workspace:*", "@office/core": "workspace:*", "@office/deck": "workspace:*", "@office/doc": "workspace:*", "@office/draw": "workspace:*", "@office/ooxml": "workspace:*", "@office/react": "workspace:*", "@office/server": "workspace:*", "@office/sheet": "workspace:*", "ajv": "8.20.0", "playwright-core": "1.66.1", "zod": "4.6.7" },
   "devDependencies": { "@modelcontextprotocol/client": "2.6.0", "@modelcontextprotocol/core": "2.6.0", "@modelcontextprotocol/ext-apps": "2.2.0" }
 }

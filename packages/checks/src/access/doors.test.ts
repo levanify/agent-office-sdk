@@ -8,6 +8,7 @@ import type { MarkedFiles } from './marked-files.ts'
 import { everyWord, wordsIn } from './marked-words.ts'
 import { realOffice, type RealOffice } from './office-with-real-files.ts'
 import { crowd, type AtTheDoor, type Crowd } from './people-at-the-door.ts'
+import { headersOf } from '../server/test-office.ts'
 
 type Input = Readonly<Record<string, unknown>>
 const lasting = /\b(w|f|a|d|p|i|m|h|q|up|e|ek|uk|k)_[0-9A-Za-z]{20,}/g, names = Object.keys(actions)
@@ -29,14 +30,14 @@ describe('every door, tried with the IDs of files that somebody may not open', (
     }
     const lookAt = async (who: Caller | undefined, made: object): Promise<Own> => {
       const { id, request, seen } = z.object({ id: z.string(), request: z.string(), seen: z.string() }).parse(made), key = who?.key ?? ''
-      const { myFiles } = z.object({ myFiles: z.string() }).parse((await new Browser(its.origin).get('/v1/me', { authorization: `Bearer ${key}` })).json)
+      const { myFiles } = z.object({ myFiles: z.string() }).parse((await new Browser(its.origin).get('/v1/me', headersOf(key))).json)
       return { file: id, workspace: myFiles, request, seen }
     }
     owns = new Map((await Promise.all([...all.insiders, ...all.outsiders].map(own))).filter((x) => x !== undefined))
   }, 600_000)
   afterAll(async () => { await its.close() })
   const ownOf = ({ name }: AtTheDoor): Own => owns.get(name) ?? { file: `a_${'y'.repeat(22)}`, workspace: `w_${'y'.repeat(22)}`, request: `q_${'y'.repeat(22)}`, seen: `q_${'y'.repeat(22)}.1` }
-  const headers = ({ who }: AtTheDoor): Readonly<Record<string, string>> => (who === undefined ? {} : { authorization: `Bearer ${who.key}` })
+  const headers = ({ who }: AtTheDoor): Readonly<Record<string, string>> => (who === undefined ? {} : who.shows)
   const asks = async (who: AtTheDoor, { method, path, body, form }: Sent): Promise<Page> => {
     its.clock.passes(1_000)
     return new Browser(its.origin).send(method, path, form === undefined ? typeof body === 'string' ? new TextEncoder().encode(body) : body : new URLSearchParams(form), headers(who))

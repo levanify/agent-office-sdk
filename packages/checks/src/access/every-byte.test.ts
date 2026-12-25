@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { actions, atLeast, isRefusal, type Role } from '@office/core'
 import { z } from 'zod'
 import { overMcp } from '../server/over-mcp.ts'
-import { Caller, good, idIn, listIn } from '../server/test-office.ts'
+import { principalOf, Caller, good, idIn, listIn } from '../server/test-office.ts'
 import { reading, writing } from './door-cases.ts'
 import { bytesAt, sharesWith, takesFrom } from './marked-files.ts'
 import { everyWord, wordsIn } from './marked-words.ts'
@@ -17,7 +17,7 @@ describe('every byte that leaves the server', () => {
   beforeAll(async () => { its = await realOffice(); all = await crowd(its) }, 600_000)
   afterAll(async () => { await its.close() })
   const beyond = (role: Role): readonly string[] => everyWord.filter((w) => !atLeast(role, w.least)).map((w) => w.word)
-  const snapshotOf = async (who: Caller, id: string): Promise<Uint8Array> => new Uint8Array(await (await fetch(`${its.origin}/v1/files/${id}/snapshot`, { headers: { authorization: `Bearer ${who.key}` } })).arrayBuffer())
+  const snapshotOf = async (who: Caller, id: string): Promise<Uint8Array> => new Uint8Array(await (await fetch(`${its.origin}/v1/files/${id}/snapshot`, { headers: who.shows })).arrayBuffer())
   const everythingOf = async (who: Caller, id: string): Promise<readonly string[]> => {
     const found: string[] = [...wordsInBytes(await snapshotOf(who, id), 'snapshot')]
     for (const wish of [{ format: 'office' }, { format: 'office', numbersOnly: true }, { format: 'pdf' }, { format: 'csv' }, { format: 'png' }, { format: 'original' }]) {
@@ -72,10 +72,10 @@ describe('every byte that leaves the server', () => {
   it('P04 P06 refuses a link that was handed out once the person has lost the file, and gives it to nobody else', async () => {
     const { acme, people: { otto }, files: { book } } = all, ids = listIn(await acme.boss.do('search', {}), 'results', z.object({ id: z.string() }))
     expect(ids.length).toBeGreaterThan(0)
-    await sharesWith(acme.boss, book, 'otto@' + acme.id.toLowerCase() + '.test', 'viewer')
+    await sharesWith(acme.boss, book, await principalOf(otto), 'viewer')
     const link = idIn(good(await otto.send('download', { id: book, format: 'office' })), 'url'), other = idIn(good(await otto.send('download', { id: book, format: 'csv' })), 'url')
     expect((await fetch(link.replace('ek_', 'ek_0'))).status).toBe(404)
-    await takesFrom(acme.boss, book, 'otto@' + acme.id.toLowerCase() + '.test')
+    await takesFrom(acme.boss, book, await principalOf(otto))
     const late = [await fetch(link), await fetch(other)]
     expect(late.map((a) => a.status)).toEqual([404, 404])
     expect(wordsIn(await late[0]?.text() ?? '')).toEqual([])

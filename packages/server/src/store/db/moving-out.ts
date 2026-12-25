@@ -4,7 +4,7 @@ import type { OutsideList } from './outside-list.ts'
 import { writeOutside } from './taken-away.ts'
 import { changedOnTheWay, type Travels } from './travelling.data.ts'
 
-type WhyNot = 'how' | 'not_here' | 'here_already' | 'not_asked' | 'not_yet' | 'still_working' | 'closed' | 'has_moved' | 'not_moving' | 'no_archive' | 'wrong_receipt' | 'wrong_code' | 'damaged' | 'other_version' | 'not_approved' | 'list' | 'no_administrator' | 'waits_elsewhere'
+type WhyNot = 'how' | 'not_here' | 'here_already' | 'not_asked' | 'not_yet' | 'still_working' | 'closed' | 'has_moved' | 'not_moving' | 'no_archive' | 'wrong_receipt' | 'wrong_code' | 'damaged' | 'other_version'
 export class CannotMove extends Error {
   readonly reason: WhyNot
   constructor(reason: WhyNot, says: string) { super(says); this.reason = reason }
@@ -43,8 +43,8 @@ export const closeForGood = (owner: string, organisation: string, receipt: strin
   const its = await standing(client, organisation)
   if (its.opening === null || its.receipt === null || (its.closed_for !== 'copying' && its.closed_for !== 'moved')) throw new CannotMove('no_archive', `There is no finished archive of ${its.name}. Make it first`)
   if (its.receipt !== receipt.trim()) throw new CannotMove('wrong_receipt', 'This is not the receipt of the last archive. The new server shows it after it has read that archive completely. Nothing was changed')
-  for (const text of ['update session set ended_at = now() where organisation_id = $1 and ended_at is null', 'update signing_key set ended_at = now() where organisation_id = $1 and ended_at is null', 'update upload set ends_at = now() where organisation_id = $1 and ends_at > now()',
-    'update export set ends_at = now() where organisation_id = $1 and ends_at > now()', 'update invite set ends_at = now() where organisation_id = $1 and used_at is null and ends_at > now()', "update organisation set closed_at = case when closed_for = 'moved' then closed_at else now() end, closed_for = 'moved' where id = $1"]) await client.query({ text, values: [organisation] })
+  for (const text of ['update upload set ends_at = now() where organisation_id = $1 and ends_at > now()',
+    'update export set ends_at = now() where organisation_id = $1 and ends_at > now()', "update organisation set closed_at = case when closed_for = 'moved' then closed_at else now() end, closed_for = 'moved' where id = $1"]) await client.query({ text, values: [organisation] })
   await writeOutside(client, outside)
   return its.opening
 })

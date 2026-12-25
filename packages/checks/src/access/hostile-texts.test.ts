@@ -44,14 +44,14 @@ describe('texts made to break something', () => {
   it.each(hostile)('V11 answers %s in any place of any action with a plain word, at once', async (_name, wrong) => {
     const broken: string[] = [], before = its.noted.length
     for (const [name, its] of Object.entries(inputs)) for (const input of its) for (const bad of spoiled(reads.has(name) ? input : { changeId: `g1-${randomUUID()}`, ...input }, wrong)) {
-      const from = performance.now(), page = await web.post(`/v1/${name}`, bad, { authorization: `Bearer ${acme.boss.key}` }), took = performance.now() - from
+      const from = performance.now(), page = await web.post(`/v1/${name}`, bad, acme.boss.shows), took = performance.now() - from
       if (page.status >= 500 || page.status === 429 || took > 2_000 || page.text.length > 60_000) broken.push(`${name} ${page.status} ${Math.round(took)} ms ${page.text.length} bytes: ${JSON.stringify(bad).slice(0, 160)}`)
     }
     expect(broken).toEqual([])
     expect(its.noted.slice(before)).toEqual([])
   }, 60_000)
   it.each([['/v1/access/%00', 'GET'], ['/v1/files/a%00b/snapshot', 'GET'], ['/sign-in?next=%00', 'GET'], ['/oauth/authorize?client_id=%00&redirect_uri=%00', 'GET'], ['/v1/approvals/%ED%A0%80', 'GET'], ['/v1/files/%', 'GET'], ['/v1/people/%00', 'DELETE']])('V11 answers the address %s without an error of ours', async (path, method) => {
-    const before = its.noted.length, page = await web.send(method, path, undefined, { authorization: `Bearer ${acme.boss.key}` })
+    const before = its.noted.length, page = await web.send(method, path, undefined, acme.boss.shows)
     expect(page.status).toBeLessThan(500)
     expect(its.noted.slice(before)).toEqual([])
   })
@@ -65,7 +65,7 @@ describe('texts made to break something', () => {
   })
   it('V11 refuses JSON nested very deeply or with very many values, before it is read', async () => {
     const send = async (body: string): Promise<readonly [number, number]> => {
-      const from = performance.now(), answer = await fetch(`${its.origin}/v1/search`, { method: 'POST', body, headers: { 'content-type': 'application/json', authorization: `Bearer ${acme.boss.key}` } })
+      const from = performance.now(), answer = await fetch(`${its.origin}/v1/search`, { method: 'POST', body, headers: { 'content-type': 'application/json', ...acme.boss.shows } })
       await answer.text()
       return [answer.status, performance.now() - from]
     }

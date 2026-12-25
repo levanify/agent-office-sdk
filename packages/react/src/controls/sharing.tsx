@@ -1,41 +1,40 @@
-import { useId, useState, type SubmitEvent, type ReactNode } from 'react'
+import '@agent-access/client/share-element'
+import { createElement, useState, type ReactNode, type SubmitEvent } from 'react'
 import type { Role } from '@office/core'
 import { Choice, Press, Question, type Option } from '@office/draw/editor'
 import type { Entry } from '../connection/library.ts'
-import type { Access } from '../connection/person-pages.ts'
+import type { Access, People } from '../connection/person-pages.ts'
 import { Loads, Wrong } from './loads.tsx'
-import { called, thoseToShareWith } from './whom.ts'
-import { useConnection } from '../hooks/use-office.ts'
-import { useStore } from '../hooks/use-store.ts'
+import { useConnection, useMe } from '../hooks/use-office.ts'
 import { useWork } from '../hooks/use-work.ts'
 
 const roleNames: readonly Option<Role>[] = [{ value: 'viewer', says: 'Can look' }, { value: 'commenter', says: 'Can comment' }, { value: 'editor', says: 'Can edit' }, { value: 'owner', says: 'Owner' }]
 type Change = Parameters<ReturnType<typeof useConnection>['share']>[1]
 
 export function Sharing({ entry, onLeave }: { readonly entry: Entry; readonly onLeave: () => void }): ReactNode {
-  const { access, people, share, finished } = useConnection(), known = useStore(people), work = useWork(), suggestions = useId()
-  const [whom, setWhom] = useState(''), [role, setRole] = useState<Role>('viewer')
-  const change = (what: Change, after?: () => void): void => { work.run(async () => { await finished(entry.id); await share(entry.id, what); after?.() }) }
-  const all = known.state === 'ready' ? thoseToShareWith(known.value) : [], found = called(whom, all), isSeveral = whom.trim() !== '' && found.is === 'several'
-  const add = (event: SubmitEvent<HTMLFormElement>): void => { event.preventDefault(); if (whom.trim() !== '' && found.is === 'one') change({ kind: 'give', to: found.to, role }, () => { setWhom('') }) }
+  const { access, people, share, finished, library } = useConnection(), work = useWork(), me = useMe(), findsPeople = me?.peopleFrom === 'access', now = access.of(entry.id)
+  const change = (what: Change): void => { work.run(async () => { await finished(entry.id); await share(entry.id, what) }) }
   return <Question title={`Share "${entry.title}"`} onLeave={onLeave} buttons={<Press says="Done" look="main" onPress={onLeave} />}>
-    <form className="ao-share-add" onSubmit={add}>
-      <input className="ao-input" aria-label="A name, email address or team" placeholder="Name, email or team" list={suggestions} value={whom} onChange={(event) => { setWhom(event.currentTarget.value) }} />
-      <datalist id={suggestions}>{all.map((one) => <option key={one.id} value={one.says} />)}</datalist>
-      <Choice says="What they can do" value={role} options={roleNames} onChoose={setRole} />
-      <button type="submit" className="ao-press" data-look="plain" disabled={work.busy || known.state === 'loading' || isSeveral || whom.trim() === ''}>Share</button>
-    </form>
-    {isSeveral ? <p className="ao-hint" role="status">More than one here is called {whom.trim()}. Choose one from the list, or type the email address</p> : null}
+    {findsPeople ? createElement('agent-share', { src: `/v1/sharing/${encodeURIComponent(entry.id)}`, onchange: () => { work.run(async () => { await Promise.all([now.refresh(), library.refresh()]) }) } }, 'Add or change people')
+      : <Loads from={people} says="Getting the people">{(all) => <Add people={[...all.people, ...me === undefined ? [] : [{ principal: me.everyone, name: `Everyone in ${me.organisation.name}` }]]} off={work.busy} onAdd={(to, role) => { change({ kind: 'give', to, role }) }} />}</Loads>}
     <Wrong failure={work.failure} />
-    <Loads from={access.of(entry.id)} says="Getting who can open this">{(now) => <>
-      <ul className="ao-people">{once(now.people).map((person) => <Who key={`${person.id} ${person.from ?? ''}`} person={person} off={work.busy} onRole={(next) => { change({ kind: 'give', to: person.id, role: next }) }} onRemove={() => { change({ kind: 'remove', from: person.id }) }} />)}</ul>
-      {entry.kind === 'workspace' ? null : <label className="ao-check"><input type="checkbox" checked={now.restricted === true} disabled={work.busy} onChange={() => { change({ kind: 'restrict', on: now.restricted !== true }) }} /><span>Only the people named on this file can open it<small>Without this, everyone who can open the workspace can open it too</small></span></label>}
+    <Loads from={now} says="Getting who can open this">{({ people: all, restricted }) => <>
+      <ul className="ao-people">{once(all).map((person) => <Who key={`${person.id} ${person.from ?? ''}`} person={person} off={work.busy} onChange={findsPeople ? undefined : change} />)}</ul>
+      {entry.kind === 'workspace' ? null : <label className="ao-check"><input type="checkbox" checked={restricted === true} disabled={work.busy} onChange={() => { change({ kind: 'restrict', on: restricted !== true }) }} /><span>Only the people named on this file can open it<small>Without this, everyone who can open the workspace can open it too</small></span></label>}
     </>}</Loads>
   </Question>
 }
 const once = (people: Access['people']): Access['people'] => people.filter((person, at) => people.findIndex((other) => other.id === person.id) === at || person.from === undefined)
-function Who({ person, off, onRole, onRemove }: { readonly person: Access['people'][number]; readonly off: boolean; readonly onRole: (role: Role) => void; readonly onRemove: () => void }): ReactNode {
-  const own = person.from === undefined
-  return <li><span className="ao-who"><b>{person.name}</b><small>{person.from === undefined ? person.email ?? (person.kind === 'team' ? 'Team' : '') : `Through ${person.from}`}</small></span>
-    {own ? <><Choice says={`What ${person.name} can do`} value={person.role} options={roleNames} off={off} onChoose={onRole} /><Press says="Remove" off={off} onPress={onRemove} /></> : <span className="ao-hint">{roleNames.find((r) => r.value === person.role)?.says}</span>}</li>
+function Add({ people, off, onAdd }: { readonly people: readonly Pick<People['people'][number], 'principal' | 'name'>[]; readonly off: boolean; readonly onAdd: (to: string, role: Role) => void }): ReactNode {
+  const [chosen, setTo] = useState<string | undefined>(undefined), to = chosen ?? people[0]?.principal ?? '', [role, setRole] = useState<Role>('viewer')
+  const submit = (event: SubmitEvent<HTMLFormElement>): void => { event.preventDefault(); onAdd(to, role) }
+  return <form className="ao-share-add" onSubmit={submit}>
+    <Choice says="Who" value={to} options={people.map(({ principal, name }) => ({ value: principal, says: name }))} off={off} onChoose={setTo} /><Choice says="What they can do" value={role} options={roleNames} off={off} onChoose={setRole} />
+    <button type="submit" className="ao-press" data-look="plain" disabled={off || to === ''}>Share</button>
+  </form>
+}
+function Who({ person: { id, name, from, role }, off, onChange }: { readonly person: Access['people'][number]; readonly off: boolean; readonly onChange: ((change: Change) => void) | undefined }): ReactNode {
+  return <li><span className="ao-who"><b>{name}</b><small>{from === undefined ? '' : `Through ${from}`}</small></span>
+    {from !== undefined || onChange === undefined ? <span className="ao-hint">{roleNames.find((r) => r.value === role)?.says}</span>
+      : <><Choice says={`What ${name} can do`} value={role} options={roleNames} off={off} onChoose={(next) => { onChange({ kind: 'give', to: id, role: next }) }} /><Press says="Remove" off={off} onPress={() => { onChange({ kind: 'remove', from: id }) }} /></>}</li>
 }

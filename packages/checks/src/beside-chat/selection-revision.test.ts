@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { cellsIn, given, importCopy, textsOf } from '../server/changed-in-office.ts'
 import { overHttp } from '../server/over-http.ts'
 import { overMcp } from '../server/over-mcp.ts'
-import { Caller, company, idIn, numberIn } from '../server/test-office.ts'
+import { company, holderOf, idIn, numberIn, type Caller } from '../server/test-office.ts'
 import { Site } from './site.ts'
 
 const Line = z.object({ kind: z.string(), text: z.string().optional(), id: z.string().optional(), request: z.string().optional(), place: z.string().optional(), type: z.string().optional() })
@@ -24,7 +24,7 @@ describe('selection access through the chat endpoint', () => {
       status: 'completed', output: [{ type: 'message', content: [{ type: 'output_text', text: JSON.stringify(await respond(request)) }] }],
     }))
     const token = await fetch(address + '/office-token', { method: 'POST', headers: { origin: address } })
-    boss = new Caller(site.office, await token.text())
+    boss = holderOf(site.office, await token.text())
   }, 120_000)
   afterAll(async () => { await site.close() })
 

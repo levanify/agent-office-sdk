@@ -14,8 +14,8 @@ function mounted() {
   const door: Door = {
     ask: ({ path, body }) => {
       sent.push(path)
-      if (path === '/v1/me') return Promise.resolve(answered({ person: { id: person, name: person, email: person + '@example.test', colour: '#000' }, organisation: { id: 'o_1', name: 'One' }, administrator: false, generation: 'g1' }))
-      if (path === '/sign-out') return Promise.resolve(answered({}))
+      if (path === '/v1/me') return Promise.resolve(answered({ person: { id: person, name: person, colour: '#000' }, organisation: { id: 'o_1', name: 'One' }, administrator: false, generation: 'g1' }))
+      if (path === '/access/signout') return Promise.resolve(answered({}))
       if (path !== '/v1/undo') throw new Error('Unexpected action')
       const outcome = String(body).includes('q_review') ? { status: 'needs_review', reviewUrl: '/review/a_1?draft=d_1' } : { status: 'waiting_for_approval', approvalUrl: '/approve/p_' + sent.length }
       return Promise.resolve(answered({ ...outcome, request: 'q_undo', generation: 'g1', seen: 'q_undo.1' }))
@@ -52,7 +52,7 @@ it('U08 settles an unanswered undo as left on sign-out or person replacement [ca
     else await next()
     await vi.advanceTimersByTimeAsync(0)
     expect(connection.toApprove.view()).toEqual([])
-    expect(sent).toEqual(['/v1/me', '/v1/undo', leave === 'sign out' ? '/sign-out' : '/v1/me'])
+    expect(sent).toEqual(['/v1/me', '/v1/undo', leave === 'sign out' ? '/access/signout' : '/v1/me'])
     expect(await Promise.race([outcome, Promise.resolve('pending')])).toBe('left')
     question.after()
     await vi.advanceTimersByTimeAsync(0)

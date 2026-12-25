@@ -1,10 +1,7 @@
-import type { ConnectedApps } from '../access/connected-apps.ts'
-import type { OpenId } from '../access/openid.ts'
-import type { OwnApplications } from '../access/own-application.ts'
+import type { People } from '@agent-access/client'
 import type { Pace } from '../access/pace.ts'
 import type { Settings } from '../access/settings.ts'
-import type { SignIn } from '../access/sign-in.ts'
-import type { Trials } from '../access/trials.ts'
+import type { Visitors } from '../access/visitors.ts'
 import type { SingleUse } from '../access/single-use.ts'
 import type { Desk } from '../actions/handler.ts'
 import type { Registry } from '../artifacts/open-file.ts'
@@ -14,15 +11,13 @@ import type { WhoUses } from '../access/who-uses.ts'
 
 export interface Doors {
   readonly desk: Desk
-  readonly signIn: SignIn
-  readonly trials: Trials | undefined
+  readonly people: People
+  readonly visitors: Visitors
   readonly settings: Settings
-  readonly apps: ConnectedApps
-  readonly ownApplications: OwnApplications
-  readonly openIds: readonly OpenId[]
   readonly contract: Contract
   readonly versions: Versions
   readonly whoUses: WhoUses
+  readonly recheck: () => void
   readonly tickets: SingleUse<string>
   readonly types: Registry
   readonly pace: Pace

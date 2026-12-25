@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { Page } from 'playwright-core'
-import { agentOf, emailOf, good, idIn, joins, type Caller } from '../server/test-office.ts'
+import { agentOf, whomOf, good, idIn, joins, type Caller } from '../server/test-office.ts'
 import { until } from './hands.ts'
 import { Site } from './site.ts'
 
@@ -60,7 +60,7 @@ describe('a list of files while others work', () => {
     await benSees.page.getByText('Nothing here yet').waitFor()
     await bossSees.page.getByText('The bin is empty').waitFor()
     await searching.page.getByText('Quarter one').waitFor()
-    good(await boss.approve(await boss.send('share', { id: mineOnly, change: { kind: 'give', to: emailOf(site.acme, 'ben'), role: 'viewer' }, changeId: boss.changeId() })))
+    good(await boss.approve(await boss.send('share', { id: mineOnly, change: { kind: 'give', to: whomOf(site.acme, 'ben'), role: 'viewer' }, changeId: boss.changeId() })))
     await benSees.page.getByText('Quarter one').waitFor()
     await makes(agent, 'document', 'Quarter two', mine)
     await searching.page.getByText('Quarter two').waitFor()
@@ -90,7 +90,7 @@ describe('a list of files while others work', () => {
   })
   it('U08 R07 asks again when the connection is back, and when a page that rested is looked at again', async () => {
     const { page, context } = await site.window()
-    await context.addCookies([{ name: 'office', value: boss.key, url: site.address }])
+    await context.addCookies(boss.cookies(site.address))
     const lines = { open: 0 }
     page.on('websocket', (line) => { lines.open++; line.on('close', () => { lines.open-- }) })
     await page.goto(`${site.address}/folders/${shared}`)

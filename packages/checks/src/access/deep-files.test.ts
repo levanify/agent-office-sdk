@@ -3,7 +3,7 @@ import { isRefusal } from '@office/core'
 import { bytesOfText, OfficePackage, textOfBytes } from '@office/ooxml'
 import { fileWorkers } from '@office/server'
 import { documentWith } from '../documents/tracked-document.ts'
-import { company, emailOf, idIn, joins, type Caller, type Company } from '../server/test-office.ts'
+import { company, whomOf, idIn, joins, type Caller, type Company } from '../server/test-office.ts'
 import { bytesAt, sends, sharesWith } from './marked-files.ts'
 import { fontFolder, realOffice, type RealOffice } from './office-with-real-files.ts'
 
@@ -42,13 +42,13 @@ describe.each([['on the spot', false], ['in a worker', true]])('files that are n
   it('V11 carries every file that it accepts through all of its work', async () => {
     for (const depth of [100, 990]) for (const [type, name, bytes] of all(depth)) {
       const { boss } = acme, id = idIn(await boss.do('create', { type, title: name, asNew: true, from: await sends(boss, name, bytes) })), wrong: unknown[] = []
-      await sharesWith(boss, id, emailOf(acme, 'vic'), 'viewer')
+      await sharesWith(boss, id, whomOf(acme, 'vic'), 'viewer')
       for (const who of [boss, vic]) {
         for (const [action, input] of [['fetch', { what: 'content' }], ['fetch', { what: 'outline' }], ['fetch', { what: 'trace' }], ['fetch', { what: 'picture' }], ['download', { format: 'office' }], ['download', { format: 'pdf' }]] as const) {
           const answer = await who.send(action, { id, ...input })
           if (isRefusal(answer) && !answer.message.includes('trace')) wrong.push([name, depth, action, input, answer])
         }
-        const copy = await fetch(`${its.origin}/v1/files/${id}/snapshot`, { headers: { authorization: `Bearer ${who.key}` } })
+        const copy = await fetch(`${its.origin}/v1/files/${id}/snapshot`, { headers: who.shows })
         if (copy.status !== 200) wrong.push([name, depth, 'snapshot', await copy.text()])
       }
       const at = { document: { edit: 'insertBlocks', where: 'end', blocks: [{ paragraph: 'New' }] }, deck: { edit: 'addSlide', layout: 'Title Only', where: 'end', title: 'New' }, spreadsheet: { edit: 'setCells', at: 'Sheet1!A2', values: [['New']] } }[type]

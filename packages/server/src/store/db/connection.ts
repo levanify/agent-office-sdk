@@ -15,13 +15,19 @@ export interface Transaction {
 }
 export const Entered = z.object({
   organisation_id: z.string(), organisation: z.string(), person_id: z.string(), person: z.string(), colour: z.string(), session_id: z.string(), app: z.string(), app_name: z.string(),
-  kind: z.enum(['web', 'agent', 'application']), only_reads: z.boolean(), resource: z.string(), administrator: z.boolean(), generation: z.string(), ends_at: z.date(),
+  kind: z.enum(['web', 'agent']), only_reads: z.boolean(), administrator: z.boolean(), own: z.string(), generation: z.string(), is_new: z.boolean(),
   plan: z.string().nullable(), plan_ends_at: z.date().nullable(), requests: z.number().nullable(),
 }).readonly()
 export type Entered = z.infer<typeof Entered>
+interface Named { readonly id: string; readonly name: string }
+export interface Visitor {
+  readonly organisation: Named; readonly belongs: boolean; readonly person: Named; readonly own: string; readonly principals: readonly string[]
+  readonly app: string; readonly appName: string; readonly kind: 'web' | 'agent'; readonly onlyReads: boolean; readonly administrator: boolean
+}
+export interface Greeter { readonly of: (key: string) => Promise<Visitor>; readonly behind: (database: Database, addressKey: string) => Promise<Visitor>; readonly begins: (tx: Transaction) => Promise<void> }
 export const Use = z.object({ organisation: z.string(), app: z.string(), action: z.string(), door: z.enum(['http', 'mcp']), version: z.string(), last_on: z.string() }).readonly()
 export type Use = z.infer<typeof Use>
-export const Taken = z.object({ id: z.string(), what: z.string(), about: z.string(), asked: z.unknown(), claim: z.string(), organisation_id: z.string(), session_id: z.string().nullable() }).readonly()
+export const Taken = z.object({ id: z.string(), what: z.string(), about: z.string(), asked: z.unknown(), claim: z.string(), organisation_id: z.string() }).readonly()
 export type Taken = z.infer<typeof Taken>
 
 export interface Holder { readonly organisation: string; readonly person: string; readonly requests: number | undefined }
@@ -68,9 +74,11 @@ export class Database {
   readonly #report: (error: unknown) => void
   readonly #line: FairLine
   readonly #outside: OutsideList | undefined
+  readonly #greeter: Greeter
   readonly #holders = new Map<string, Holder>()
   #closed = false
-  constructor(at: Addresses, report: (error: unknown) => void, shares: Shares, outside?: OutsideList) {
+  constructor(at: Addresses, report: (error: unknown) => void, shares: Shares, greeter: Greeter, outside?: OutsideList) {
+    this.#greeter = greeter
     this.#outside = outside
     this.#line = new FairLine(shares)
     this.#report = report
@@ -79,21 +87,24 @@ export class Database {
     this.#door = new Sessions(at.door, 'door', 4, lost)
     this.#work = new Sessions(at.work, 'work', 3, lost)
   }
-  as<T>(key: string, run: (tx: Transaction, who: Entered) => Promise<T>): Promise<T> { return this.#through('enter', key, run) }
-  withAddress<T>(key: string, run: (tx: Transaction, who: Entered) => Promise<T>): Promise<T> { return this.#through('enter_with', key, run) }
+  as<T>(key: string, run: (tx: Transaction, who: Entered) => Promise<T>): Promise<T> { return this.#through(key, () => this.#greeter.of(key), run) }
+  withAddress<T>(key: string, run: (tx: Transaction, who: Entered) => Promise<T>): Promise<T> { return this.#through(key, () => this.#greeter.behind(this, key), run) }
   holderOf(key: string): Holder | undefined { return this.#holders.get(key) }
-  async #through<T>(door: 'enter' | 'enter_with', key: string, run: (tx: Transaction, who: Entered) => Promise<T>): Promise<T> {
-    const { organisation = '', person = '' } = this.#holders.get(key) ?? {}, done = await this.#line.turn([organisation, person, key])
+  async #through<T>(key: string, ask: () => Promise<Visitor>, run: (tx: Transaction, who: Entered) => Promise<T>): Promise<T> {
+    const visitor = await ask(), { organisation, person } = visitor, done = await this.#line.turn([organisation.id, person.id, key])
     try { return await this.#within(this.#app, async (client) => {
-      const entered = await client.query({ text: `select * from door.${door}($1)`, values: [key] }).catch((error: unknown) => { throw explained(error) })
+      const entered = await client.query({ text: 'select * from door.enter($1, $2, $3, $4, $5, $6, array(select jsonb_array_elements_text($7::text::jsonb)), $8, $9, $10, $11, $12)', values: [organisation.id, organisation.name, visitor.belongs, person.id, person.name, visitor.own, JSON.stringify(visitor.principals), visitor.app, visitor.appName, visitor.kind, visitor.onlyReads, visitor.administrator] }).catch((error: unknown) => { throw explained(error) })
       const who = Entered.parse(entered.rows[0])
       this.#remember(key, who)
-      return run(transaction(client), who)
+      const tx = transaction(client)
+      if (who.is_new) await this.#greeter.begins(tx)
+      return run(tx, who)
     }) } finally { done() }
   }
   atTheDoor<T>(run: (tx: Transaction) => Promise<T>): Promise<T> {
     return this.#within(this.#door, (client) => run(transaction(client)))
   }
+  stillThere(): Promise<void> { return this.#within(this.#door, async (client) => { await client.query('select 1') }) }
   cleanUp(): Promise<void> { return this.#within(this.#work, async (client) => { await client.query('select door.clean_up()') }) }
   whoUses(days: number): Promise<readonly Use[]> {
     return this.#within(this.#work, async (client) => z.array(Use).parse((await client.query({ text: 'select * from door.who_uses($1)', values: [days] })).rows))

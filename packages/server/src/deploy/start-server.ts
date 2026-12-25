@@ -1,6 +1,7 @@
 import { access, constants, mkdir, readdir, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import type { People, ProjectOptions } from '@agent-access/client'
 import { isRefusal } from '@office/core'
 import { readLicence, type Licence } from '../access/licence.ts'
 import { withClient } from '../store/db/connected.ts'
@@ -25,13 +26,14 @@ export interface LicenceFile {
 }
 export interface StartOptions extends Pick<
   ServerOptions,
-  'database' | 'signInWith' | 'alsoFrom' | 'addressHeader' | 'server' | 'plans'
+  'database' | 'alsoFrom' | 'addressHeader' | 'server' | 'plans'
 > {
   readonly files: string
   readonly record?: string
   readonly announced?: Announced
   readonly pdfPages?: boolean
   readonly address: string
+  readonly people: (project: ProjectOptions) => People
   readonly port: number
   readonly host?: string
   readonly appFolder?: string
@@ -42,7 +44,6 @@ export interface StartOptions extends Pick<
 export interface Started {
   readonly office: Office
   readonly address: string
-  readonly firstLink: string | undefined
 }
 
 export const lineFor = (error: unknown): string =>
@@ -138,6 +139,7 @@ const viewInChat = async (app: string): Promise<string | undefined> =>
     : undefined
 export async function startServer({
   address,
+  people,
   port,
   host,
   appFolder,
@@ -178,6 +180,7 @@ export async function startServer({
       outside,
       report,
       origin,
+      people: people({ origin, resource: `${origin}/mcp`, scopes: ['read', 'write'] }),
       types:
         promises.size === 0
           ? types
@@ -207,6 +210,5 @@ export async function startServer({
   }
   remind()
   every(86_400_000, remind)
-  const key = await office.signIn.firstKey()
-  return { office, address: origin, firstLink: key === undefined ? undefined : `${origin}/#key=${key}` }
+  return { office, address: origin }
 }

@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { z } from 'zod'
-import { good, joins, listIn, emailOf, saying } from './test-office.ts'
+import { good, joins, listIn, whomOf, saying } from './test-office.ts'
 import { agentsOffice, model, slide, type AgentsOffice, type WorkingAgent } from './working-agent.ts'
 
 const Stale = z.looseObject({ place: z.string(), state: z.string(), lastKnown: z.unknown(), now: z.string().optional(), from: z.string().optional() })
@@ -52,7 +52,7 @@ describe('what leaves a file whose source has moved on', () => {
   it('P04 tells a person who may not open the source that it cannot say, and gives neither the new number nor the name of the file', async () => {
     good(await office.acme.boss.approve(await office.acme.boss.send('share', { id: source, change: { kind: 'restrict', on: true }, changeId: office.acme.boss.changeId() })))
     const eve = await office.agentFor(await joins(office.its.office, office.acme, 'eve'))
-    good(await office.acme.boss.approve(await office.acme.boss.send('share', { id: deck, change: { kind: 'give', to: emailOf(office.acme, 'eve'), role: 'viewer' }, changeId: office.acme.boss.changeId() })))
+    good(await office.acme.boss.approve(await office.acme.boss.send('share', { id: deck, change: { kind: 'give', to: whomOf(office.acme, 'eve'), role: 'viewer' }, changeId: office.acme.boss.changeId() })))
     for (const reply of [await eve.does('download', { id: deck, format: 'pdf' }), await eve.reads(deck), await eve.does('fetch', { id: deck, what: 'picture' })]) {
       expect(reply).toMatchObject({ notCheckable: 2 })
       expect(JSON.stringify({ ...reply, picture: '' })).not.toMatch(/16\.34|Model|Sheet1!B9/)

@@ -1,7 +1,7 @@
 import { availableParallelism, loadavg } from 'node:os'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { z } from 'zod'
-import { agentOf, company, emailOf, idIn, joins, listIn, type Caller, type Company } from '../server/test-office.ts'
+import { agentOf, company, whomOf, idIn, joins, listIn, type Caller, type Company } from '../server/test-office.ts'
 import { realOffice, type RealOffice } from '../access/office-with-real-files.ts'
 import { fill, titles } from './filled-office.ts'
 import { questions, type Question } from './finance-questions.ts'
@@ -62,7 +62,7 @@ describe('finding places in ten thousand files', () => {
       const hits = await find('quokkaberry', boss), [first] = hits
       expect(hits.map((h) => h.id), type).toEqual([id])
       await boss.edit(id, gone.map((edit) => (edit.edit === 'deleteBlocks' ? { ...edit, blocks: [first?.place] } : edit)))
-      await boss.approve(await boss.send('share', { id, change: { kind: 'give', to: emailOf(acme, 'ben'), role: 'viewer' }, changeId: boss.changeId() }))
+      await boss.approve(await boss.send('share', { id, change: { kind: 'give', to: whomOf(acme, 'ben'), role: 'viewer' }, changeId: boss.changeId() }))
       for (const who of [boss, ben]) for (const query of ['quokkaberry', 'quokkaberri', 'quokka', `quokkaberry Moment ${type}`]) expect((await find(query, who)).filter((h) => (h.text ?? '').includes('quokka')), `${type} ${query}`).toEqual([])
     }
   }, 60_000)

@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { agentOf, anyText, company, emailOf, good, idIn, makePlace, openOffice, type Company, type Place } from './test-office.ts'
+import { agentOf, anyText, company, whomOf, good, idIn, makePlace, openOffice, everybodyIn, type Company, type Place } from './test-office.ts'
 import type { ActionName } from '@office/core'
 import type { Office } from '@office/server'
 
@@ -15,12 +15,12 @@ describe('organisations stay apart', () => {
     const base = { request: idIn(look, 'request'), seen: [idIn(look, 'seen')], baseRevision: 0 }, tries: readonly (readonly [ActionName, (id: string) => Readonly<Record<string, unknown>>, readonly string[]])[] = [
       ['fetch', (x) => ({ id: x }), [id, folder, acme.shared, asked]], ['fetch', (x) => ({ id: own, draft: x }), [draft]], ['download', (x) => ({ id: x, format: 'office' }), [id]], ['open', (x) => ({ id: x }), [id, folder, acme.shared]],
       ['edit', (x) => ({ ...base, id: x, edits: [{ edit: 'deleteLine', at: 'L1' }] }), [id, acme.shared]], ['edit', (x) => ({ ...base, id: own, edits: [{ edit: 'insertLine', after: 'start', line: { from: x, address: 'total' } }] }), [id]], ['edit', (x) => ({ ...base, id: own, draft: x, edits: [{ edit: 'deleteLine', at: 'L1' }] }), [draft]],
-      ['undo', (x) => ({ of: [x] }), [idIn(change, 'change')]], ['restore', (x) => ({ id: x, revision: 1, baseRevision: 2 }), [id, folder]], ['merge', (x) => ({ id: own, draft: x, baseRevision: 0 }), [draft]], ['share', (x) => ({ id: x, change: { kind: 'give', to: 'everyone', role: 'viewer' } }), [id, acme.shared]],
-      ['share', (x) => ({ id: own, change: { kind: 'move', to: x } }), [acme.shared]], ['share', (x) => ({ id: own, change: { kind: 'give', to: x, role: 'viewer' } }), [emailOf({ ...acme, id: 'acme' }, 'boss')]], ['delete', (x) => ({ id: x }), [id, folder]], ['decide', (x) => ({ id: x, decisions: [{ item: x, choice: 'approve' }] }), [asked, draft]],
+      ['undo', (x) => ({ of: [x] }), [idIn(change, 'change')]], ['restore', (x) => ({ id: x, revision: 1, baseRevision: 2 }), [id, folder]], ['merge', (x) => ({ id: own, draft: x, baseRevision: 0 }), [draft]], ['share', (x) => ({ id: x, change: { kind: 'give', to: everybodyIn(acme), role: 'viewer' } }), [id, acme.shared]],
+      ['share', (x) => ({ id: own, change: { kind: 'move', to: x } }), [acme.shared]], ['share', (x) => ({ id: own, change: { kind: 'give', to: x, role: 'viewer' } }), [whomOf(acme, 'boss')]], ['delete', (x) => ({ id: x }), [id, folder]], ['decide', (x) => ({ id: x, decisions: [{ item: x, choice: 'approve' }] }), [asked, draft]],
       ['create', (x) => ({ type: 'document', title: 't', from: x }), [id, up]], ['create', (x) => ({ type: 'document', title: 't', in: x }), [folder, acme.shared]], ['search', (x) => ({ where: x, query: 'secret' }), [acme.shared, folder]],
     ]
     for (const [action, input, real] of tries) for (const x of real) {
-      const at = x.indexOf('_'), forged = x.includes('@') ? 'nobody@nowhere.test' : `${x.slice(0, at)}_${'z'.repeat(x.length - at - 1)}`, send = (its: string) => rival.boss.send(action, { ...(['fetch', 'download', 'open', 'search'].includes(action) ? {} : { changeId: rival.boss.changeId() }), ...input(its) })
+      const at = x.indexOf('_'), forged = x.startsWith('member:') ? 'member:org_9999:usr_9999' : `${x.slice(0, at)}_${'z'.repeat(x.length - at - 1)}`, send = (its: string) => rival.boss.send(action, { ...(['fetch', 'download', 'open', 'search'].includes(action) ? {} : { changeId: rival.boss.changeId() }), ...input(its) })
       const [got, none] = [await send(x), await send(forged)]
       expect({ action, got }).toMatchObject({ action, got: { refused: anyText() } })
       expect({ action, got }).toEqual({ action, got: none })
@@ -46,12 +46,12 @@ describe('organisations stay apart', () => {
     expect(seen).toEqual([])
   })
   it('P01 refuses a context that the server made up for itself', async () => {
-    const got = await place.database.ask("select set_config('office.context', $1, false)", [JSON.stringify([acme.id, 'u_x', 's_x', 'guess'])]).then(() => place.database.ask('select here() as here'))
-    expect(got).toEqual([{ here: null }])
+    const got = await place.database.ask("select set_config('office.context', $1, false)", [JSON.stringify([acme.id, 'u_x', 's_x', '', [everybodyIn(acme)], 'guess'])]).then(() => place.database.ask('select here() as here, door.principals() as principals'))
+    expect(got).toEqual([{ here: null, principals: null }])
   })
   it('P02 finds only what a person may open, also by the words inside', async () => {
     const id = await acme.boss.note('Quarter', ['zebra forecast'], acme.shared)
-    good(await acme.boss.approve(await acme.boss.send('share', { id: acme.shared, change: { kind: 'give', to: 'everyone', role: 'viewer' }, changeId: acme.boss.changeId() })))
+    good(await acme.boss.approve(await acme.boss.send('share', { id: acme.shared, change: { kind: 'give', to: everybodyIn(acme), role: 'viewer' }, changeId: acme.boss.changeId() })))
     expect((await acme.boss.do('search', { query: 'zebra' }))['results']).toMatchObject([{ id, place: 'L1', text: 'zebra forecast' }])
     expect((await rival.boss.do('search', { query: 'zebra' }))['results']).toEqual([])
     await acme.boss.edit(id, [{ edit: 'setLine', at: 'L1', to: { text: 'lion forecast' } }])

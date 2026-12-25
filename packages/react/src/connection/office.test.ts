@@ -165,7 +165,7 @@ describe('the workspace behind its screens', () => {
     expect([after().role, after().reader.values.get('secret')]).toEqual(['viewer', undefined])
     it.office.rest()
   })
-  it('V09 says on an open page who closed the organisation, and lets an administrator bring it back there', async () => {
+  it('V09 says on an open page who closed the organisation, and where else the person can work', async () => {
     const it = new SmallOffice(), { session } = it.connection, says = 'One is closed, because Olga asked to delete it'
     it.office.wake()
     await it.opened('a_1')
@@ -174,13 +174,10 @@ describe('the workspace behind its screens', () => {
     expect(session.view()).toMatchObject({ state: 'out', was: { organisation: { id: 'o_1' } }, why: says })
     await session.again()
     expect(session.view()).toMatchObject({ state: 'out', why: says })
-    await session.signIn('ana@example.com', 'long enough to type')
-    expect(session.view()).toMatchObject({ state: 'choosing', arrival: { organisations: [{ id: 'o_2' }], closed: [{ id: 'o_1', says, mayBringBack: true }] } })
-    session.startOver()
-    expect(session.view()).toMatchObject({ state: 'out', was: { organisation: { id: 'o_1' } } })
-    await session.signIn('a@b.test', 'a password')
-    expect(session.view()).toMatchObject({ state: 'choosing' })
-    await session.bringBack('o_1')
+    await until(() => { const now = session.view(); return now.state === 'out' && now.places?.length === 2 }, 'the other places are known')
+    expect(session.view()).toMatchObject({ places: [{ id: 'o_1' }, { id: 'o_2' }], was: { organisation: { id: 'o_1' } } })
+    it.closes(undefined)
+    await session.workIn('o_1')
     expect(session.view()).toMatchObject({ state: 'in', me: { organisation: { id: 'o_1' } } })
     expect(it.office.view().tabs).toEqual(['a_1'])
     it.office.rest()

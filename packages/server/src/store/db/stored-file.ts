@@ -10,7 +10,7 @@ export interface FileStore {
   readonly remove: (organisation: string, path: string) => Promise<void>
   readonly removeAll: (organisation: string) => Promise<void>
 }
-const part = /^[0-9A-Za-z_-]+$/
+const part = /^(?!\.{1,2}$)[\w.@|:-]+$/
 
 export function filesOnDisk(root: string): FileStore {
   const within = (organisation: string, path: string): string => {

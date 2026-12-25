@@ -3,7 +3,7 @@ import { NeedsDraft, NeedsPerson, type Opener, type Work } from '../artifacts/ke
 import { changesFiles } from '../access/licence-rule.ts'
 import { notThere } from '../access/roles.ts'
 import { stillStands } from '../access/still-stands.ts'
-import { whyShut } from '../access/why-shut.ts'
+import { unlessShut } from '../access/why-shut.ts'
 import { tokenOf } from '../artifacts/marks.ts'
 import { approval } from '../store/approval.ts'
 import { job } from '../store/job.ts'
@@ -16,18 +16,11 @@ import type { Answer, Call, Desk, Ready } from './handler.ts'
 import { Confirmations } from './confirmations.ts'
 import { waitingAgain, waitingFor } from './waiting.ts'
 
-export interface Caller { readonly key: string; readonly connection?: string | undefined; readonly door?: string }
+export interface Caller { readonly key: string; readonly connection?: string | undefined }
 export type Reply = { readonly [field: string]: unknown }
 
 export const openerFor = (desk: Desk, key: string): Opener => (run) => desk.database.as(key, (tx, who) => run(tx, { organisation: who.organisation_id, who }))
 const noSession = (): Refusal => refuse('no_session', 'Sign in again. This session has ended')
-export async function unlessShut<T>(go: () => Promise<T>): Promise<T | Refusal> {
-  try { return await go() } catch (error) {
-    const shut = whyShut(error, new Date())
-    if (shut === undefined) throw error
-    return shut
-  }
-}
 async function requestFor(work: Work, writes: boolean, { envelope, closes }: Ready, before: string | null): Promise<{ readonly id: string; readonly number: number } | Refusal> {
   if (before !== null) return { id: before, number: (await work.tx.one(request.again, { id: before }))?.looks ?? 0 }
   if (envelope.request === undefined) {
@@ -41,8 +34,7 @@ async function requestFor(work: Work, writes: boolean, { envelope, closes }: Rea
   if (writes && closes !== envelope.request && (await work.tx.one(request.open, { id: envelope.request }))?.open !== true) return refuse('request_closed', 'This request was taken back, so nothing can be added to it. Leave "request" out to begin a new one')
   return { id: envelope.request, number: next.looks }
 }
-function mayCall(ready: Ready, kind: string, who: Entered, door: string): Refusal | undefined {
-  if (who.resource !== '' && who.resource !== door) return refuse('not_allowed', 'This key was made for another address')
+function mayCall(ready: Ready, kind: string, who: Entered): Refusal | undefined {
   if (kind !== 'reads' && who.only_reads) return refuse('not_allowed', `${who.app_name} was connected for reading only`)
   const id = ready.envelope.changeId
   if (id === undefined) return undefined
@@ -58,7 +50,7 @@ export async function perform(desk: Desk, caller: Caller, name: ActionName, raw:
   const within = (carryOut: (work: Work, call: Call) => Promise<Answer | Refusal>) => desk.keeper.work(open, ready.wants(desk.keeper.isOpenFor(desk.database.holderOf(caller.key)?.person)), async (work): Promise<Reply | Refusal> => {
     const { who } = work.asking
     if (who === undefined) return noSession()
-    const no = mayCall(ready, kind, who, caller.door ?? '')
+    const no = mayCall(ready, kind, who)
     if (no !== undefined) return no
     const changeId = ready.envelope.changeId ?? '', before = kind === 'reads' ? undefined : await work.tx.one(sent.one, { app: who.app, changeId })
     const its = await requestFor(work, kind !== 'reads' && before === undefined, ready, before?.request_id ?? null)
@@ -81,8 +73,9 @@ export async function perform(desk: Desk, caller: Caller, name: ActionName, raw:
     return reply
   })
   return unlessShut(async () => {
-    const { closes } = ready
-    if (closes !== undefined) await desk.database.as(caller.key, async (tx, who) => { if ((mayCall(ready, kind, who, caller.door ?? '') ?? right.refusal(arrival, who)) === undefined) await tx.tell(request.close, { id: closes }) })
+    const { closes } = ready, no = await ready.before(desk, caller.key)
+    if (no !== undefined) return no
+    if (closes !== undefined) await desk.database.as(caller.key, async (tx, who) => { if ((mayCall(ready, kind, who) ?? right.refusal(arrival, who)) === undefined) await tx.tell(request.close, { id: closes }) })
     try { return await within((work, call) => ready.run(work, call)) } catch (error) {
       if (error instanceof NeedsPerson) {
         const { based } = error, before = ready.envelope.changeId === undefined ? await desk.database.as(caller.key, (tx) => tx.one(approval.same, { action: name, print, based })) : undefined
@@ -112,4 +105,4 @@ async function ask(work: Work, call: Call, name: ActionName, input: unknown, pri
   return { body: waitingFor(call, id, name, input), did: { approval: id, rests: [] } }
 }
 export const careFor = (work: Work, what: 'refresh links' | 'refresh search' | 'save a snapshot', about: string): Promise<number> => work.tx.tell(job.care, { id: freshId('j'), what, about, seconds: 0 })
-export const whoCalls = (desk: Desk, caller: Caller): Promise<Entered | Refusal> => unlessShut<Entered | Refusal>(() => desk.database.as(caller.key, (_tx, who) => Promise.resolve(who.resource === '' || who.resource === caller.door ? who : noSession())))
+export const whoCalls = (desk: Desk, caller: Caller): Promise<Entered | Refusal> => unlessShut<Entered | Refusal>(() => desk.database.as(caller.key, (_tx, who) => Promise.resolve(who)))

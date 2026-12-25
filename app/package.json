@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": { "build": "vite build", "dev": "vite" },
   "dependencies": {
+    "@agent-access/client": "file:../vendor/agent-access-client-0.1.0-730d183.tgz",
     "@office/core": "workspace:*",
     "@office/draw": "workspace:*",
     "@office/react": "workspace:*",

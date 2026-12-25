@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 import { z } from 'zod'
 import { goesLive } from './live-person.ts'
-import { company, good, joins, makePlace, openOffice } from './test-office.ts'
+import { leaves, company, joins, makePlace, openOffice } from './test-office.ts'
 
 it('P03 reconnects the work listener and still closes a viewer on another server within a second [cap:WORK-H4]', async () => {
   const place = await makePlace(), first = openOffice(place, { server: 'first' })
@@ -20,8 +20,8 @@ it('P03 reconnects the work listener and still closes a viewer on another server
       const team = await company(second, 'acme'), viewer = await joins(second, team, 'ben', 'viewer')
       const id = await team.boss.on(first).note('Quarter', ['one'], team.shared), live = goesLive(first, viewer, id)
       expect(await live.next('welcome')).toMatchObject({ role: 'viewer' })
-      const person = good(await second.settings.me(viewer.key)).person.id, start = performance.now()
-      good(await second.settings.removePerson(team.boss.key, person))
+      const start = performance.now()
+      await leaves(second, team, 'ben')
       expect(await live.next('closed')).toEqual({ kind: 'closed', why: 'no_access' })
       expect(performance.now() - start).toBeLessThan(1_000)
     } finally { await second.close() }

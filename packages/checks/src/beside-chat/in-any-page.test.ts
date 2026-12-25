@@ -1,7 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { Page } from 'playwright-core'
-import { z } from 'zod'
-import { Caller, idIn, listIn } from '../server/test-office.ts'
+import { holderOf, idIn, type Caller } from '../server/test-office.ts'
 import { builtPage } from './built-pages.ts'
 import { cellsOf, saved, toCell, until } from './hands.ts'
 import { Site, type Size, type Window as Opened } from './site.ts'
@@ -23,7 +22,7 @@ describe('the workspace in a page of somebody else', () => {
     site = await Site.open()
     await site.found()
     address = await site.chat(chatPage)
-    nia = new Caller(site.office, await (await fetch(`${address}/office-token`, { method: 'POST' })).text())
+    nia = holderOf(site.office, await (await fetch(`${address}/office-token`, { method: 'POST' })).text())
     sheet = idIn(await nia.do('create', { type: 'spreadsheet', title: 'Budget' }))
     await nia.edit(sheet, [{ edit: 'setCells', at: 'Sheet1!A1', values: [['Revenue', 100], ['Costs', -60]] }])
   }, 240_000)
@@ -111,10 +110,8 @@ describe('the workspace in a page of somebody else', () => {
     await files(page)
     await toCell(page, 'G1')
     await page.keyboard.type('half ')
-    const all = listIn({ all: await site.office.settings.sessions(nia.key) }, 'all', z.looseObject({ id: z.string(), kind: z.string() }))
-    const fresh = new Caller(site.office, await (await fetch(`${address}/office-token`, { method: 'POST' })).text())
-    for (const one of all) await site.office.settings.endSession(fresh.key, one.id)
-    nia = fresh
+    site.hostApp.ends('people')
+    nia = holderOf(site.office, await (await fetch(`${address}/office-token`, { method: 'POST' })).text())
     await page.keyboard.type('and whole')
     await page.keyboard.press('Enter')
     await until(() => cellsOf(nia, sheet, 'Sheet1!G1'), [['half and whole']])

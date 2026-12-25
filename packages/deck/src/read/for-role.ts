@@ -31,8 +31,8 @@ export function guarded(deck: DeckReader): readonly Guarded[] {
 }
 
 export const changeFor = (recorded: Recorded, role: Role, deck: DeckReader): Recorded | 'open it again' => (changes(role) ? recorded : seenChanges(recorded, role, deck))
-const By = z.looseObject({ by: z.string().regex(/^u_/) }), InSource = z.looseObject({ source: By }), InChanges = z.looseObject({ changes: z.array(z.looseObject({ link: z.looseObject({ confirmedBy: z.string().optional() }).optional(), source: By.optional() })) })
+const By = z.looseObject({ by: z.string() }), Signed = z.looseObject({ by: z.string(), byName: z.string() }), InSource = z.looseObject({ source: By }), InChanges = z.looseObject({ changes: z.array(z.looseObject({ link: z.looseObject({ confirmedBy: z.string().optional() }).optional(), source: By.optional() })) })
 export const signedBy = (edits: readonly StoredEdit[]): readonly string[] => edits.flatMap(({ recorded }) => {
-  const own = By.safeParse(recorded), source = InSource.safeParse(recorded), inside = InChanges.safeParse(recorded)
+  const own = Signed.safeParse(recorded), source = InSource.safeParse(recorded), inside = InChanges.safeParse(recorded)
   return [...(own.success ? [own.data.by] : []), ...(source.success ? [source.data.source.by] : []), ...(inside.success ? inside.data.changes : []).flatMap((c) => c.link?.confirmedBy ?? []), ...chartSigners(recorded)]
 })

@@ -1,21 +1,18 @@
 import { join } from 'node:path'
-import { startServer } from '@office/server'
 import { openPdf } from '@office/pdf'
 import { expect, it } from 'vitest'
 import { z } from 'zod'
 import { pdfPlace } from './pdf-edits.ts'
 import { sent } from './changed-in-office.ts'
 import { placedPdf } from './placed-pdf.cases.ts'
-import { company, emailOf, good, idIn, joins } from './test-office.ts'
+import { startAt, company, whomOf, good, idIn, joins } from './test-office.ts'
 
 it('L09 checks editing rights on all PDF inputs at issuance and consumption with production file workers [cap:PD-23] [cap:PD-24] [cap:ACTION-DOWNLOAD]', async () => {
   const { place, port } = await pdfPlace()
   const address = 'http://127.0.0.1:' + port
-  const server = await startServer({
-    database: { owner: place.database.owner, password: place.database.password },
+  const server = await startAt(place, {
     files: join(place.folder, 'files'),
     record: join(place.folder, 'record'),
-    host: '127.0.0.1',
     address,
     port,
     pdfPages: true,
@@ -52,7 +49,7 @@ it('L09 checks editing rights on all PDF inputs at issuance and consumption with
       },
     }
     const allow = async (role: 'editor' | 'viewer') => {
-      const result = await boss.do('share', { id: other, change: { kind: 'give', to: emailOf(team, 'writer'), role } })
+      const result = await boss.do('share', { id: other, change: { kind: 'give', to: whomOf(team, 'writer'), role } })
       if (result['approvalUrl'] !== undefined) good(await boss.approve(result))
     }
     const link = async (input: Readonly<Record<string, unknown>>) =>
@@ -105,7 +102,7 @@ it('L09 checks editing rights on all PDF inputs at issuance and consumption with
     const single = await link(split)
     const down = await boss.do('share', {
       id: team.shared,
-      change: { kind: 'give', to: emailOf(team, 'writer'), role: 'viewer' },
+      change: { kind: 'give', to: whomOf(team, 'writer'), role: 'viewer' },
     })
     if (down['approvalUrl'] !== undefined) good(await boss.approve(down))
     expect((await fetch(single)).ok).toBe(false)

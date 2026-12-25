@@ -2,7 +2,7 @@ import { isRefusal, type Refusal } from '@office/core'
 import { Hono, type Context } from 'hono'
 import { inWords } from '../access/day-in-words.ts'
 import { formOf } from './answers.ts'
-import { cookieKey } from './caller.ts'
+import { cookieKey, toSignIn } from './caller.ts'
 import type { Doors } from './doors.ts'
 import { html, page } from './pages.ts'
 
@@ -12,18 +12,17 @@ export const movesText = (name: string, administrator: boolean, { from, by }: { 
 
 export function movingPages(doors: Doors): Hono {
   const app = new Hono(), { settings } = doors
-  const toSignIn = (c: Context): Response => c.redirect(`/sign-in?${new URLSearchParams({ next: at }).toString()}`, 303)
   const bad = (no: Refusal | undefined) => (no === undefined ? undefined : html`<p class="bad" role="alert">${no.message}</p>`)
   const shows = async (c: Context, run: (key: string) => Promise<Refusal | undefined>): Promise<Response> => {
     const key = cookieKey(c, doors), me = key === undefined ? undefined : await settings.me(key)
-    if (key === undefined || me === undefined || isRefusal(me)) return toSignIn(c)
+    if (key === undefined || me === undefined || isRefusal(me)) return toSignIn(c, at)
     const { name, id } = me.organisation
     if (!me.administrator) return page(c, 'Only an administrator can do this', html`<p>Ask an administrator of ${name}.</p>`, { status: 403 })
     const no = await run(key), its = await settings.movesFrom(key), status = no === undefined ? 200 : 403
-    if (isRefusal(its)) return toSignIn(c)
+    if (isRefusal(its)) return toSignIn(c, at)
     if (its.from !== undefined) return page(c, `${name} will move`, html`${bad(no)}<p>From ${inWords(its.from)} on, the person who looks after this server can make the copy. Give them this ID: <b>${id}</b></p><p>Everybody sees a note about it until then. While the copy is made nobody can open ${name}. It opens again on the new server.</p>
       <form method="post" action="${at}/cancel"><button>Do not move</button></form><p><a href="/">Back to the files</a></p>`, { status })
-    return page(c, `Move ${name} to another server`, html`${bad(no)}<p>Everything goes along: files with their history, folders, people and sharing. Keys, connected agents and open invitations do not. An administrator approves a list of the people before anybody gets in on the new server.</p><p>${aboutFiles}. If there are such files, their owners have 7 days before the copy can be made.</p>
+    return page(c, `Move ${name} to another server`, html`${bad(no)}<p>Everything goes along: files with their history, folders, and who may open them. The new server has to know the same people: connect it to the same Agent Access.</p><p>${aboutFiles}. If there are such files, their owners have 7 days before the copy can be made.</p>
       <form method="post" action="${at}"><label>The code of the new server<textarea name="code" rows="6" autocomplete="off" required></textarea></label><button>Ask for the move</button></form><p><a href="/">Back to the files</a></p>`, { status })
   }
   app.get(at, (c) => shows(c, () => Promise.resolve(undefined)))

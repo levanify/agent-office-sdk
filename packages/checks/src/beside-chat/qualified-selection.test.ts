@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 import { z } from 'zod'
 import { cellsIn } from '../server/changed-in-office.ts'
-import { Caller, idIn, numberIn } from '../server/test-office.ts'
+import { holderOf, idIn, numberIn } from '../server/test-office.ts'
 import { Site } from './site.ts'
 
 it('U05 reads cells and renames a chart on a worksheet named like a drawing [cap:CHAT-INSPECT] [cap:CHAT-EDIT]', async () => {
@@ -21,7 +21,7 @@ it('U05 reads cells and renames a chart on a worksheet named like a drawing [cap
     })
     const headers = { origin: address, 'content-type': 'application/json' }
     const token = await fetch(address + '/office-token', { method: 'POST', headers })
-    const owner = new Caller(site.office, await token.text())
+    const owner = holderOf(site.office, await token.text())
     const file = idIn(await owner.do('create', { type: 'spreadsheet', title: 'Planning' }))
     const revision = numberIn(await owner.edit(file, [
       { edit: 'renameSheet', sheet: 'Sheet1', name: 'g_forecast' },

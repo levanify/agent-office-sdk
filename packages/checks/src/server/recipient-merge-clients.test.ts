@@ -6,7 +6,7 @@ import { given, openFiles } from './changed-in-office.ts'
 import { withInstalledClient } from './installed-client.ts'
 import { overHttp } from './over-http.ts'
 import { overMcp } from './over-mcp.ts'
-import { agentOf, company, emailOf, good, idIn, joins, type Caller } from './test-office.ts'
+import { agentOf, company, whomOf, good, idIn, joins, type Caller } from './test-office.ts'
 
 type Connect = (who: Caller) => OfficeActionClient
 type Values = Extract<DocumentEdit, { readonly edit: 'populate' }>['values']
@@ -89,7 +89,7 @@ async function exercise(surface: 'sdk' | 'http' | 'mcp', access: (origin: string
     check('private until shared', ['not_found', 'not_found'], [await open(boss, ada.id), await open(boss, ben.id)])
     const viewer = await joins(office, acme, 'reader', 'viewer')
     for (const { id } of [ada, ben]) {
-      const change = { kind: 'give', to: emailOf(acme, 'reader'), role: 'viewer' }
+      const change = { kind: 'give', to: whomOf(acme, 'reader'), role: 'viewer' }
       good(await mia.approve(await mia.send('share', { id, change, changeId: mia.changeId() })))
     }
     check(

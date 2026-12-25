@@ -1,4 +1,4 @@
-export interface Letter { readonly which: 'first' | 'last' | 'trial' | 'account'; readonly organisation: string | undefined; readonly to: readonly string[]; readonly subject: string; readonly text: string }
+export interface Letter { readonly which: 'first' | 'last'; readonly organisation: string; readonly to: readonly string[]; readonly subject: string; readonly text: string }
 export type SendLetter = (letter: Letter) => Promise<void>
 
 const inWords = (at: Date): string => new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric' }).format(at)

@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { Page } from 'playwright-core'
-import { Caller, listIn } from '../server/test-office.ts'
+import { holderOf, listIn, type Caller } from '../server/test-office.ts'
 import { z } from 'zod'
 import { builtPage } from './built-pages.ts'
 import { Gate, cellsOf, saved, tabs, toCell, until } from './hands.ts'
@@ -27,7 +27,7 @@ describe('an agent at work beside a chat', () => {
     site = await Site.open()
     await site.found()
     address = await site.chat(chatPage, gate.wait)
-    nia = new Caller(site.office, await (await fetch(`${address}/office-token`, { method: 'POST' })).text())
+    nia = holderOf(site.office, await (await fetch(`${address}/office-token`, { method: 'POST' })).text())
   }, 240_000)
   afterAll(async () => { await site.close() })
 
@@ -136,7 +136,7 @@ describe('an agent at work beside a chat', () => {
     await page.getByRole('button', { name: 'Build the budget' }).click()
     await page.getByRole('grid').waitFor()
     const id = await newest('spreadsheet')
-    for (const key of listIn(await nia.office.settings.sessions(nia.key).then((all) => ({ all })), 'all', z.looseObject({ id: z.string(), kind: z.string() }))) if (key.kind === 'agent') expect(await nia.office.settings.endSession(nia.key, key.id)).toBe(true)
+    site.hostApp.ends('agents')
     await gate.pass()
     await page.getByText('The agent stopped halfway').waitFor()
     await page.getByRole('button', { name: 'Undo all of this' }).click()

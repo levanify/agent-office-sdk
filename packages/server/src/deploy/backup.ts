@@ -6,7 +6,7 @@ import { z } from 'zod'
 import { atOneMoment } from '../store/db/one-moment.ts'
 import { dump, toolsInContainer, type PostgresTools } from './postgres-tools.ts'
 
-const Kept = z.object({ path: z.string().regex(/^[\w-]+(?:\/[\w-]+)+$/), size: z.number(), print: z.string() }).readonly()
+const Kept = z.object({ path: z.string().regex(/^(?!\.{1,2}\/)[\w.@|:-]+(?:\/[\w-]+)+$/), size: z.number(), print: z.string() }).readonly()
 export const Backup = z.object({ form: z.literal(1), at: z.string(), generation: z.string(), database: z.object({ size: z.number(), print: z.string() }).readonly(), files: z.array(Kept).readonly() }).readonly()
 export type Backup = z.infer<typeof Backup>
 export interface BackupOptions { readonly owner: string; readonly files: string; readonly to: string; readonly tools?: PostgresTools }

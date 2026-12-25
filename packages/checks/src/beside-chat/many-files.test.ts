@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { Page } from 'playwright-core'
-import { emailOf, idIn, joins, type Caller, type Company } from '../server/test-office.ts'
+import { whomOf, idIn, joins, type Caller, type Company } from '../server/test-office.ts'
 import { until } from './hands.ts'
 import { hasManyFiles } from './has-many-files.ts'
 import { Site } from './site.ts'
@@ -23,7 +23,7 @@ describe('a workspace with 50,000 files', () => {
 
   it('G07 shows all that is shared with a person and all that is in the bin, also more than one page of it', async () => {
     const eve = await joins(site.office, acme, 'eve'), { ask } = site.database, names = async (page: Page): Promise<number> => page.locator('.ao-row-name').count()
-    await ask(`insert into "grant" (organisation_id, id, person_id, artifact_id, role) select a.organisation_id, 'g_eve' || a.id, p.id, a.id, 1 from artifact a, person p where a.id like 'a_many%' and p.email = $1 order by a.id limit 1200`, [emailOf(acme, 'eve')])
+    await ask(`insert into "grant" (organisation_id, id, person_id, artifact_id, role) select a.organisation_id, 'g_eve' || a.id, p.id, a.id, 1 from artifact a, person p where a.id like 'a_many%' and p.email = $1 order by a.id limit 1200`, [whomOf(acme, 'eve')])
     await ask(`update artifact set gone = true, gone_at = now(), folder_id = null where id in (select id from artifact where id like 'a_many%' order by id desc limit 1100)`)
     const shared = await site.as(eve, '/shared')
     await until(() => names(shared.page), 1200)

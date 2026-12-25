@@ -2,7 +2,7 @@ import { OfficePackage } from '@office/ooxml'
 import { expect, it } from 'vitest'
 import { z } from 'zod'
 import { given } from '../server/changed-in-office.ts'
-import { Caller, listIn } from '../server/test-office.ts'
+import { holderOf, listIn } from '../server/test-office.ts'
 import { builtPage } from './built-pages.ts'
 import { until } from './hands.ts'
 import { Site } from './site.ts'
@@ -22,7 +22,7 @@ it('U01 H14 writes chat charts through an agent request and downloads native Exc
       requests.push(request)
       return Promise.resolve(Response.json({ status: 'completed', output: [{ type: 'message', content: [{ type: 'output_text', text }] }] }))
     })
-    const boss = new Caller(site.office, await (await fetch(`${address}/office-token`, { method: 'POST', headers: { origin: address } })).text())
+    const boss = holderOf(site.office, await (await fetch(`${address}/office-token`, { method: 'POST', headers: { origin: address } })).text())
     const { page } = await site.window()
     await page.goto(address)
     await page.getByLabel('Message').fill('Create a sales workbook with a column chart and a deck with a Pareto chart.')

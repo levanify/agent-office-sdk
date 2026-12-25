@@ -2,7 +2,7 @@ import { generateKeyPairSync, sign, type KeyObject } from 'node:crypto'
 import { readLicence, type Licence, type Office } from '@office/server'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { changing, LivePerson, puts } from './live-person.ts'
-import { agentOf, anyText, company, good, idIn, joins, makePlace, numberIn, openOffice, saying, type Company, type Place } from './test-office.ts'
+import { headersOf, agentOf, anyText, company, good, idIn, joins, makePlace, numberIn, openOffice, saying, whomOf, type Company, type Place } from './test-office.ts'
 
 const day = 86_400_000, ours = generateKeyPairSync('ed25519'), others = generateKeyPairSync('ed25519')
 const openKey = ours.publicKey.export({ type: 'spki', format: 'pem' }).toString()
@@ -45,7 +45,7 @@ describe('V03 a server with a licence', () => {
     expect(await its.lines(id)).toEqual(['one'])
     expect(office.licence?.notice(true)).toContain('goes until 30 June 2027')
     expect(office.licence?.notice(false)).toBeUndefined()
-    const { port } = await office.listen({ port: 0 }), me = async (key: string): Promise<unknown> => (await fetch(`http://127.0.0.1:${port}/v1/me`, { headers: { authorization: `Bearer ${key}` } })).json()
+    const { port } = await office.listen({ port: 0 }), me = async (key: string): Promise<unknown> => (await fetch(`http://127.0.0.1:${port}/v1/me`, { headers: headersOf(key) })).json()
     expect(await me(its.key)).toMatchObject({ notice: saying('goes until 30 June 2027') })
     expect(await me((await joins(office, acme(), 'ben', 'editor')).key)).not.toHaveProperty('notice')
     await office.close()
@@ -70,7 +70,7 @@ describe('V03 a server with a licence', () => {
     expect(good(await its.send('edit', whole))).toMatchObject({ change: idIn(done, 'change'), revision: numberIn(done) })
     expect(await its.lines(id)).toEqual(['in time', 'just in time'])
     expect(await its.do('download', { id, format: 'office' })).toMatchObject({ status: 'ready', url: anyText() })
-    good(await its.approve(await its.send('share', { id: acme().shared, change: { kind: 'remove', from: `ben@${acme().id.toLowerCase()}.test` }, changeId: its.changeId() })))
+    good(await its.approve(await its.send('share', { id: acme().shared, change: { kind: 'remove', from: whomOf(acme(), 'ben') }, changeId: its.changeId() })))
     good(await its.approve(await its.send('delete', { id, changeId: its.changeId() })))
     good(await its.send('restore', { id, baseRevision: 0, changeId: its.changeId() }))
     expect(await its.lines(id)).toEqual(['in time', 'just in time'])

@@ -2,12 +2,12 @@ import { DoorShut, type Database, type Transaction } from '../store/together/tra
 import { watching } from '../store/together/watching.ts'
 
 interface Space { readonly name: string; readonly revision: number }
-interface Seen { readonly spaces: ReadonlyMap<string, Space>; readonly access: number; readonly shared: string; readonly open: string }
+interface Seen { readonly spaces: ReadonlyMap<string, Space>; readonly access: string; readonly shared: string; readonly open: string }
 export interface Told { readonly began: () => void; readonly changed: (workspaces: readonly string[]) => void; readonly ended: () => void }
 const pause = 1_000
 
 async function look(tx: Transaction, before: Seen | undefined): Promise<{ readonly now: Seen; readonly changed: readonly string[] | undefined }> {
-  const spaces = new Map((await tx.all(watching.spaces, {})).map(({ id, name, revision }) => [id, { name, revision }])), { access, shared } = await tx.one(watching.around, {}) ?? { access: 0, shared: '' }
+  const spaces = new Map((await tx.all(watching.spaces, {})).map(({ id, name, revision }) => [id, { name, revision }])), { access, shared } = await tx.one(watching.around, {}) ?? { access: '', shared: '' }
   const isSame = before?.access === access && [...spaces].every(([id, { revision }]) => before.spaces.get(id)?.revision === revision)
   const open = isSame ? before.open : (await tx.one(watching.open, {}))?.print ?? '', now: Seen = { spaces, access, shared, open }
   if (before === undefined) return { now, changed: undefined }
@@ -51,7 +51,7 @@ export class Watcher {
       else if (changed !== undefined) this.#told.changed(changed)
     } catch (error) {
       if (!(error instanceof DoorShut)) throw error
-      if (error.reason === 'moving') { this.#asked = true; return }
+      if (error.reason === 'moving' || error.reason === 'unsure') { this.#asked = true; return }
       this.#told.ended()
     }
   }

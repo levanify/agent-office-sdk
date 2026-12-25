@@ -1,8 +1,8 @@
 import { mkdir, stat, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { expect, it } from 'vitest'
-import { startServer, type Office } from '@office/server'
-import { makePlace } from './test-office.ts'
+import { type Office } from '@office/server'
+import { makePlace, startAt } from './test-office.ts'
 
 it('V01 honors a cached asset validator and serves the requested bytes on the Bun listener [cap:WORK-H4]', async () => {
   const place = await makePlace()
@@ -10,9 +10,9 @@ it('V01 honors a cached asset validator and serves the requested bytes on the Bu
   try {
     await mkdir(join(place.folder, 'assets'))
     await writeFile(join(place.folder, 'assets/app.js'), 'let a = 12')
-    const { office } = await startServer({
+    const { office } = await startAt(place, {
       address: 'http://127.0.0.1', port: 0, appFolder: place.folder, files: join(place.folder, 'files'), record: join(place.folder, 'record'),
-      database: { owner: place.database.owner, password: place.database.password }, server: 'asset verification',
+      server: 'asset verification',
     })
     server = office
     const { port } = await office.listen({ port: 0 })

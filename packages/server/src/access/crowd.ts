@@ -1,0 +1,60 @@
+import { AccessError, type Identity, type People, type Principal } from '@agent-access/client'
+import { refuse, type Refusal } from '@office/core'
+import { crowd } from '../store/together/crowd.ts'
+import type { Database } from '../store/together/transaction.ts'
+import { isAlone, principalIn } from './places.ts'
+
+const fresh = 60_000, atOnce = 200, mostRemembered = 10_000
+
+export class Crowd {
+  readonly #people: People
+  readonly #database: () => Database
+  readonly #now: () => Date
+  readonly #report: (error: unknown) => void
+  readonly #heard = new Map<string, number>()
+  readonly #asking = new Map<string, Promise<void>>()
+  constructor(people: People, database: () => Database, now: () => Date, report: (error: unknown) => void) { this.#report = report; this.#people = people; this.#database = database; this.#now = now }
+
+  async know(organisation: string, isNew = false): Promise<void> {
+    if (isAlone(organisation)) return
+    const at = this.#heard.get(organisation), report = this.#report
+    if (!isNew && at !== undefined && this.#now().getTime() - at < fresh) return
+    const asking = this.#asking.get(organisation) ?? this.#ask(organisation)
+    this.#asking.set(organisation, asking)
+    if (isNew || at === undefined) await asking
+    else asking.catch(report)
+  }
+  async meet(organisation: string, asked: string): Promise<true | Refusal> {
+    if (isAlone(organisation)) return refuse('invalid', 'This belongs to you alone, so it cannot be shared. Make it in an organisation to work on it with others')
+    const called = principalIn(asked)
+    if (called === undefined) return refuse('invalid', 'Share with a person, a group or an organisation, by the ID that the list of people gives')
+    const [its] = await this.#people.call('describe', { principals: [called] })
+    if (its === undefined || (its.organization !== organisation)) return refuse('not_found', 'Nobody in this organisation has this ID')
+    if (its.kind === 'invite' && !(await this.#people.rules(organisation)).shareOutside) return refuse('not_allowed', 'Your organisation does not allow sharing with people outside it. Ask an administrator')
+    await this.#hear(organisation, [called])
+    return true
+  }
+  sharedWith({ principals }: Identity): Promise<readonly { readonly id: string; readonly name: string }[]> { return this.#database().atTheDoor((tx) => tx.all(crowd.sharedFrom, { principals })) }
+  async holding({ principals }: Identity, file: string): Promise<string | undefined> { return (await this.#database().atTheDoor((tx) => tx.one(crowd.holdsFile, { file, principals })))?.id }
+
+  async #ask(organisation: string): Promise<void> {
+    try {
+      const asked = (await this.#database().atTheDoor((tx) => tx.all(crowd.asksAbout, { organisation }))).flatMap(({ principal }) => principalIn(principal) ?? [])
+      for (let at = 0; at < asked.length; at += atOnce) await this.#hear(organisation, asked.slice(at, at + atOnce))
+      if (asked.length > 0) this.#remember(organisation)
+    } catch (error) {
+      if (!(error instanceof AccessError)) throw error
+      this.#report(error)
+    } finally { this.#asking.delete(organisation) }
+  }
+  async #hear(organisation: string, asked: readonly Principal[]): Promise<void> {
+    const principals = [...asked], [members, listed] = await Promise.all([this.#people.call('members', { principals }), this.#people.call('describe', { principals })]), names = new Map(listed.map((one) => [one.principal, one])), canLack = this.#people.kind !== 'host'
+    const heard = members.map(({ principal, people, more }) => ({ principal, kind: names.get(principal)?.kind, called: names.get(principal)?.name, people: people.map(({ id, name }) => ({ id, name })), whole: canLack && !more }))
+    await this.#database().atTheDoor((tx) => tx.tell(crowd.hear, { organisation, heard: JSON.stringify(heard) }))
+  }
+  #remember(organisation: string): void {
+    this.#heard.delete(organisation)
+    this.#heard.set(organisation, this.#now().getTime())
+    for (const oldest of this.#heard.keys()) { if (this.#heard.size <= mostRemembered) break; this.#heard.delete(oldest) }
+  }
+}

@@ -5,13 +5,14 @@ export interface Page { readonly status: number; readonly text: string; readonly
 export class Browser {
   readonly origin: string
   readonly #cookies = new Map<string, string>()
-  constructor(origin: string) { this.origin = origin }
+  readonly #always: Readonly<Record<string, string>>
+  constructor(origin: string, always: Readonly<Record<string, string>> = {}) { this.origin = origin; this.#always = always }
   get cookies(): ReadonlyMap<string, string> { return this.#cookies }
   async send(method: string, path: string, body?: unknown, headers: Readonly<Record<string, string>> = {}): Promise<Page> {
     const isForm = body instanceof URLSearchParams, isBytes = body instanceof Uint8Array
     const answer = await fetch(new URL(path, this.origin), {
       method, redirect: 'manual',
-      headers: { ...(method === 'GET' ? {} : { origin: this.origin }), ...(body === undefined || isForm ? {} : { 'content-type': isBytes ? 'application/octet-stream' : 'application/json' }), ...(this.#cookies.size === 0 ? {} : { cookie: [...this.#cookies].map(([n, v]) => `${n}=${v}`).join('; ') }), ...headers },
+      headers: { ...(method === 'GET' ? {} : { origin: this.origin }), ...(body === undefined || isForm ? {} : { 'content-type': isBytes ? 'application/octet-stream' : 'application/json' }), ...(this.#cookies.size === 0 ? {} : { cookie: [...this.#cookies].map(([n, v]) => `${n}=${v}`).join('; ') }), ...this.#always, ...headers },
       ...(body === undefined ? {} : { body: isForm ? body : isBytes ? Buffer.from(body) : JSON.stringify(body) }),
     })
     for (const line of answer.headers.getSetCookie()) {

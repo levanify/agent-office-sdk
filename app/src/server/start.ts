@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises'
-import { CannotStart, startLocally } from '@office/server'
+import { CannotStart, localFolder, startLocally } from '@office/server'
 import { artifactProviders } from './settings.ts'
+import { peopleHere } from './people.ts'
 import { builtApp, report, run, tell, whyNotStarted } from './run.ts'
 import { trialIn } from './trial.ts'
 
@@ -19,10 +20,12 @@ async function start(): Promise<void> {
             }),
             tell,
           )
+  const port = Number(process.env['PORT'] ?? 4100)
   run(
     await startLocally({
       ...providers,
-      port: Number(process.env['PORT'] ?? 4100),
+      port,
+      people: await peopleHere(process.env, { address: `http://localhost:${port}`, files: `${localFolder()}files` }),
       appFolder,
       report,
       ...(plans === undefined ? {} : { plans }),

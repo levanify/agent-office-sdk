@@ -14,13 +14,12 @@ import type { Hono } from 'hono'
 import { z } from 'zod'
 import { jsonFrom } from '../access/json-from.ts'
 import { limits } from '../access/limits.data.ts'
-import type { Entered } from '../access/sign-in.ts'
+import type { Entered } from '../access/visitors.ts'
 import { actionCalled } from '../actions/handlers.ts'
 import { perform, whoCalls, type Reply } from '../actions/perform.ts'
 import { bytesOf, refused } from '../http/answers.ts'
 import { bearerKey } from '../http/caller.ts'
 import type { Doors } from '../http/doors.ts'
-import { doorOfMcp } from '../http/oauth-routes.ts'
 import { addressOfView, isOurView, typeOfView } from './file-view.ts'
 import { previewWords } from './preview-words.ts'
 import { toolList, toolNames } from './tool-list.ts'
@@ -57,7 +56,7 @@ function serverFor(doors: Doors, who: Entered, key: string): Server {
     { name: 'agent-office', title: 'Agent Office', version: doors.version },
     {
       capabilities: { tools: {}, resources: {} },
-      instructions: `${instructions}${previewWords(doors.types)}\nThe generation is ${who.generation} now.`,
+      instructions: `${instructions}${previewWords(doors.types)}\nYou work in ${who.organisation_id.startsWith('alone:') ? `the files of ${who.person} alone` : who.organisation}. The generation is ${who.generation} now.`,
     },
   )
   const html = doors.inChat,
@@ -85,7 +84,7 @@ function serverFor(doors: Doors, who: Entered, key: string): Server {
     const name = actionCalled(params.name)
     if (name === undefined || !toolNames(who, doors).includes(name))
       throw new McpError(ErrorCode.InvalidParams, `There is no tool called ${params.name}`)
-    const reply = await perform(doors.desk, { key, door: doorOfMcp(doors) }, name, params.arguments ?? {}).catch(
+    const reply = await perform(doors.desk, { key }, name, params.arguments ?? {}).catch(
       (error: unknown) => {
         doors.report(error)
         return refuse(
@@ -104,18 +103,12 @@ export const mcpRoutes =
   (doors: Doors) =>
   (app: Hono): void => {
     app.all('/mcp', async (c) => {
-      const key = bearerKey(c),
-        who =
-          key === undefined
-            ? refuse('no_session', 'Connect this app first')
-            : await whoCalls(doors.desk, { key, door: doorOfMcp(doors) })
-      if (key === undefined || isRefusal(who)) {
-        c.header(
-          'www-authenticate',
-          `Bearer ${key === undefined ? '' : 'error="invalid_token", '}resource_metadata="${doors.origin}/.well-known/oauth-protected-resource/mcp", scope="read write"`,
-        )
+      const agent = await doors.people.agent(c.req.raw)
+      if (agent instanceof Response) return new Response(agent.body, agent)
+      const key = bearerKey(c, doors),
+        who = key === undefined ? refuse('no_session', 'Connect this app first') : await whoCalls(doors.desk, { key })
+      if (key === undefined || isRefusal(who))
         return refused(c, isRefusal(who) ? who : refuse('no_session', 'Connect this app first'))
-      }
       if (c.req.method !== 'POST') {
         c.header('allow', 'POST')
         return c.body(null, 405)

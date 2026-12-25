@@ -7,8 +7,8 @@ import { isMissing, report, tell } from './run.ts'
 
 const how = `On the new server:
   code                                      shows the code of this server, for the page /organisation/move of the old one
-  in <folder>                               writes the list of people. After it is filled in, reads everything
-  open <folder> <organisation> <code>       lets people in, with the code that the old server has shown
+  in <folder>                               reads everything. This server has to know the same people as the old one
+  open <organisation> <code>                lets people in, with the code that the old server has shown
   forget <organisation>                     removes what was read, as long as it was never opened
 On the old server:
   out <organisation> <folder>               writes the archive and its keys. Nobody can open the organisation from then on
@@ -25,25 +25,19 @@ async function ownKey(files: string): Promise<z.infer<typeof Key>> {
 }
 async function takeIn({ owner, files }: Place, folder: string): Promise<void> {
   const done = await moveIn({ owner, files, from: resolve(folder), privateKey: (await ownKey(files)).privateKey })
-  if (done.waitsFor === 'people') { tell(`Nothing was read yet. Let an administrator fill in ${done.list}: at "signsInAs" the address that each person signs in with here, or null for who does not come along, and their own name at "approvedBy". Then call this again.`); return }
-  tell(`Everything was read and compared. Nobody can open it yet.${done.stay.length === 0 ? '' : ` Not coming along: ${done.stay.join(', ')}.`}\nThe ID is ${done.organisation}. Give this receipt to the old server:\n${done.receipt}`)
-}
-async function letIn({ owner, outside, address }: Place, folder: string, organisation: string, opening: string): Promise<void> {
-  const links = await openMovedIn({ owner, from: resolve(folder), organisation, opening, outside })
-  tell('It is open. Send everybody their own link. It works once, for 30 days, and only for the address beside it. Who has used this server before signs in as always.')
-  for (const { name, email, key } of links) tell(`${name}  ${email}  ${address}/#${new URLSearchParams({ invite: key, email }).toString()}`)
+  tell(`Everything was read and compared. Nobody can open it yet.\nThe ID is ${done.organisation}. Give this receipt to the old server:\n${done.receipt}`)
 }
 async function copyOut({ owner, files }: Place, organisation: string, folder: string): Promise<void> {
   const done = await moveOut({ owner, files, organisation, to: resolve(folder) })
   tell(`${done.name} is in ${resolve(folder)}: ${done.rows} rows and ${done.files} stored files.${done.leftOut === 0 ? '' : ` ${done.leftOut} restricted files are in the bin and stay behind.`} Nobody can open ${done.name} now.`)
   tell(`Send ${archiveFile} and ${keysFile} on two different ways. Only the new server can open the keys. When it has read everything, it shows a receipt. Then use "finish" here. To call it off, use "stay".`)
 }
-async function move([what, first, second, third]: readonly string[]): Promise<void> {
+async function move([what, first, second]: readonly string[]): Promise<void> {
   if (what === undefined) throw new CannotMove('how', how)
   const here = await placeHere(), { owner, files, outside } = here
   if (what === 'code') { tell((await ownKey(files)).code); return }
   if (what === 'in' && first !== undefined) { await takeIn(here, first); return }
-  if (what === 'open' && first !== undefined && second !== undefined && third !== undefined) { await letIn(here, first, second, third); return }
+  if (what === 'open' && first !== undefined && second !== undefined) { await openMovedIn({ owner, outside, organisation: first, opening: second }); tell('It is open. Everybody signs in as always.'); return }
   if (what === 'forget' && first !== undefined) { await forgetMovedIn({ owner, files, organisation: first }); tell('It is gone from this server.'); return }
   if (what === 'out' && first !== undefined && second !== undefined) { await copyOut(here, first, second); return }
   if (what === 'finish' && first !== undefined && second !== undefined) { tell(`It is closed here for good, and is deleted after 30 days. This code opens it on the new server:\n${await finishMove({ owner, outside, organisation: first, receipt: second })}`); return }

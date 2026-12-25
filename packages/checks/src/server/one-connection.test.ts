@@ -17,7 +17,7 @@ describe('a request from the page that has the file open', () => {
   }, 60_000)
   afterAll(async () => { await office.close(); await place.drop() })
   const asks = (who: Caller, name: string, input: Readonly<Record<string, unknown>>, connection?: string): Promise<Page> =>
-    web.post(`/v1/${name}`, { changeId: who.changeId(), ...input }, { authorization: `Bearer ${who.key}`, ...(connection === undefined ? {} : { [connectionHeader]: connection }) })
+    web.post(`/v1/${name}`, { changeId: who.changeId(), ...input }, { ...who.shows, ...(connection === undefined ? {} : { [connectionHeader]: connection }) })
 
   it('E04 is not stopped by the lock of its own page, and is by the lock of every other one', async () => {
     const id = await acme.boss.note('Own lock', ['a'], acme.shared), [line = ''] = listIn(await acme.boss.read(id), 'text', z.object({ id: z.string() })).map((l) => l.id)

@@ -5,11 +5,12 @@ import { join } from 'node:path'
 import { scratchDatabase, startLocalDatabase, startServer } from '@office/server'
 import { chromium } from 'playwright-core'
 import { builtPage } from '../src/beside-chat/built-pages.ts'
+import { examplePeople } from './example-people.mjs'
 
 const [pictures, only] = process.argv.slice(2), appFolder = await builtPage('app'), folder = await mkdtemp(join(tmpdir(), 'doc-served-')), mod = process.platform === 'darwin' ? 'Meta' : 'Control'
 const local = await startLocalDatabase(), database = await scratchDatabase(local.owner, local.password, () => undefined)
 const port = await new Promise((done) => { const probe = createServer(); probe.listen(0, () => { const { port: free } = probe.address(); probe.close(() => done(free)) }) })
-const { office, firstLink } = await startServer({ database: { owner: database.owner, password: database.password }, files: join(folder, 'files'), address: `http://localhost:${port}`, port, host: 'localhost', server: 'doc-served', appFolder })
+const address = `http://localhost:${port}`, company = examplePeople(address), { office } = await startServer({ people: company.asked, database: { owner: database.owner, password: database.password }, files: join(folder, 'files'), address, port, host: 'localhost', server: 'doc-served', appFolder })
 const browser = await chromium.launch({ channel: 'chrome', headless: true }), reported = []
 let problems = 0, shots = 0
 const test = (ok, text) => { if (!ok) problems++; console.log(`  ${ok ? 'passes ' : 'PROBLEM'}  ${text}`) }
@@ -37,9 +38,7 @@ const drawn = async (page) => {
 async function scenario(name, go) { if (only !== undefined && !name.includes(only)) return; console.log(name); try { await go() } catch (error) { test(false, String(error).slice(0, 500)) } }
 try {
   const one = await windowOf('one')
-  await one.goto(firstLink); await one.getByRole('textbox').first().waitFor()
-  await one.getByLabel('Email address').first().fill('ada@example.test'); await one.getByLabel('Your name').first().fill('Ada'); await one.getByLabel('Password').first().fill('a long password for trying'); await one.getByRole('button', { name: 'Make the account' }).click()
-  await one.getByLabel('Name of the organisation').fill('Example Company'); await one.getByRole('button', { name: 'Continue' }).click(); await one.waitForTimeout(1_200)
+  await company.signsIn(one.context(), company.joins('Ada', 'admin')); await one.goto(address); await one.getByText('My files').first().waitFor()
   let turn = 0
   const good = async (name, input) => { const reply = await act(one, name, input); if (reply.seen === undefined) throw new Error(`${name} was refused: ${JSON.stringify(reply)}`); return reply }
   const edit = async (file, edits) => { const seen = await good('fetch', { id: file, what: 'outline' }); return good('edit', { id: file, changeId: `g1-notes-edit-${turn++}`, baseRevision: seen.revision, request: seen.request, seen: [seen.seen], edits }) }

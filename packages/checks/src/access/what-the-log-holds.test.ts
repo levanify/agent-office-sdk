@@ -32,7 +32,7 @@ describe('what the server writes down about its own failures', () => {
     const second = its.office, answers: boolean[] = []
     for (const id of files) {
       for (const [name, input] of [['fetch', { id, what: 'content', revision: 1 }], ['restore', { id, revision: 0, baseRevision: 1 }], ['download', { id, format: 'pdf', revision: 1 }], ['download', { id, format: 'office', revision: 1 }], ['create', { type: 'spreadsheet', title: 'qxcopyzv', from: id }]] as const) {
-        const page = await web.post(`/v1/${name}`, { ...input, ...(['fetch', 'download'].includes(name) ? {} : { changeId: agent.changeId() }) }, { authorization: `Bearer ${agent.key}` })
+        const page = await web.post(`/v1/${name}`, { ...input, ...(['fetch', 'download'].includes(name) ? {} : { changeId: agent.changeId() }) }, agent.shows)
         answers.push(page.status >= 500)
         if (page.status >= 500) expect(page.text).not.toMatch(secret)
       }

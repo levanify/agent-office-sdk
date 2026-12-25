@@ -2,7 +2,7 @@ import { isRefusal } from '@office/core'
 import type { Office } from '@office/server'
 import { z } from 'zod'
 import type { Turns } from '../long-runs/turns.ts'
-import { company, idIn, joins, makePlace, openOffice, type Caller, type Company, type Place } from './test-office.ts'
+import { everybodyIn, company, idIn, joins, makePlace, openOffice, type Caller, type Company, type Place } from './test-office.ts'
 
 interface Item { readonly name: string | undefined; readonly parent: string | undefined }
 type Tree = ReadonlyMap<string, Item>
@@ -62,7 +62,7 @@ export class FolderPeople {
   async #workspace(): Promise<{ readonly id: string; readonly files: ReadonlySet<string> }> {
     const { boss } = this.#company, made = await this.#office.settings.addWorkspace(boss.key, `W${Math.random()}`, 'UTC')
     if (isRefusal(made)) throw new Error(made.message)
-    const shared = await boss.send('share', { id: made.id, change: { kind: 'give', to: 'everyone', role: 'editor' }, changeId: boss.changeId() })
+    const shared = await boss.send('share', { id: made.id, change: { kind: 'give', to: everybodyIn(this.#company), role: 'editor' }, changeId: boss.changeId() })
     if (isRefusal(shared)) throw new Error(shared.message)
     if (shared['approvalUrl'] !== undefined) await boss.approve(shared)
     const files = new Set<string>()

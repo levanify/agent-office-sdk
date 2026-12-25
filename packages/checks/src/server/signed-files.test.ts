@@ -4,7 +4,7 @@ import { joinedTypes } from '@office/server'
 import { bytesAt, sends, sharesWith } from '../access/marked-files.ts'
 import { fontFolder, realOffice, type RealOffice } from '../access/office-with-real-files.ts'
 import { changing, goesLive } from './live-person.ts'
-import { agentOf, company, emailOf, good, idIn, joins, matching, saying, type Caller, type Company } from './test-office.ts'
+import { agentOf, company, whomOf, good, idIn, joins, matching, saying, type Caller, type Company } from './test-office.ts'
 
 const types = { spreadsheet: 'xlsx', deck: 'pptx', document: 'docx' } as const, all = ['spreadsheet', 'deck', 'document'] as const
 type Type = (typeof all)[number]
@@ -30,7 +30,7 @@ describe('a file that was signed before it came here', () => {
     const bytes = signed(await bytesAt(await boss.do('download', { id: plain, format: 'office' })))
     return { id: idIn(await boss.do('create', { type, title: 'Contract', asNew: true, from: await sends(boss, `Contract.${types[type]}`, bytes) })), bytes }
   }
-  const opens = (id: string): Promise<Response> => fetch(`${its.origin}/v1/files/${id}/snapshot`, { headers: { authorization: `Bearer ${acme.boss.key}` } })
+  const opens = (id: string): Promise<Response> => fetch(`${its.origin}/v1/files/${id}/snapshot`, { headers: acme.boss.shows })
   const office = async (who: Caller, id: string): Promise<Uint8Array> => bytesAt(await who.do('download', { id, format: 'office' }))
   const history = async (id: string): Promise<string> => JSON.stringify((await acme.boss.do('fetch', { id, what: 'history' }))['changes'])
 
@@ -78,8 +78,8 @@ describe('a file that was signed before it came here', () => {
   }, 90_000)
   it('F10 does not let a commenter end a signature, and a viewer and a copy never get one', async () => {
     const { id } = await arrives('document'), { boss } = acme, ben = await joins(its.office, acme, 'ben'), vic = await joins(its.office, acme, 'vic')
-    await sharesWith(boss, id, emailOf(acme, 'ben'), 'commenter')
-    await sharesWith(boss, id, emailOf(acme, 'vic'), 'viewer')
+    await sharesWith(boss, id, whomOf(acme, 'ben'), 'commenter')
+    await sharesWith(boss, id, whomOf(acme, 'vic'), 'viewer')
     expect(await ben.tryEdit(id, [{ edit: 'addComment', at: 'paragraph 1', text: 'Why?' }])).toMatchObject({ refused: 'not_allowed', message: saying('digitally signed') })
     expect(await ben.send('decide', { id, decisions: [{ item: 'signature', choice: 'end' }], changeId: ben.changeId() })).toMatchObject({ refused: 'not_allowed' })
     expect(isSigned(await office(vic, id))).toBe(false)

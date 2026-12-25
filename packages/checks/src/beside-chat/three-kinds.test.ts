@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { Page } from 'playwright-core'
 import { z } from 'zod'
-import { Caller, idIn, listIn } from '../server/test-office.ts'
+import { holderOf, idIn, listIn, type Caller } from '../server/test-office.ts'
 import { builtPage } from './built-pages.ts'
 import { saved, tabs, toCell, until } from './hands.ts'
 import { Site } from './site.ts'
@@ -101,7 +101,7 @@ describe('a spreadsheet, a deck and a document in one workspace', () => {
     await page.getByLabel('Chat').locator('.ao-card', { hasText: 'Budget note' }).click()
     await until(() => about.innerText(), expect.stringContaining('paragraph 2'))
     await ask('And this?')
-    const nia = new Caller(site.office, await (await fetch(`${address}/office-token`, { method: 'POST' })).text()), budget = listIn(await nia.do('search', {}), 'results', z.object({ id: z.string(), type: z.string() })).find((item) => item.type === 'spreadsheet')?.id ?? ''
+    const nia = holderOf(site.office, await (await fetch(`${address}/office-token`, { method: 'POST' })).text()), budget = listIn(await nia.do('search', {}), 'results', z.object({ id: z.string(), type: z.string() })).find((item) => item.type === 'spreadsheet')?.id ?? ''
     await nia.edit(budget, [{ edit: 'addChart', on: 'Sheet1!E2', kind: 'column', title: 'Profit', data: { range: 'Sheet1!A1:C4' } }])
     await page.getByLabel('Chat').locator('.ao-card', { hasText: 'Made the budget' }).click()
     const grid = await page.getByRole('grid').boundingBox()

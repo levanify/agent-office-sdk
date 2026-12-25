@@ -12,6 +12,7 @@ export interface Looks {
   readonly origin: string
   readonly now: () => Date
   readonly after: (milliseconds: number, run: () => void) => () => void
+  readonly addressesOf: (organisation: string, people: readonly string[]) => Promise<readonly string[]>
   readonly removeFiles: (organisation: string) => Promise<void>
   readonly accessChanged: (organisation: string) => void
 }
@@ -65,15 +66,17 @@ export class Looking {
     }
     return closedAt !== null && isOver(closedAt, this.#its.now()) ? this.#goes(tx) : 'the same'
   }
-  async #goesOn(tx: Transaction, organisation: string, held: Held, { name, files, people, agentWork, requests }: Plan): Promise<'the same' | 'changed'> {
-    await tx.tell(plan.put, { organisation, name, files, people, agentWork, requests, waits: false, endsAt: null })
+  async #goesOn(tx: Transaction, organisation: string, held: Held, { name, files, agentWork, requests }: Plan): Promise<'the same' | 'changed'> {
+    await tx.tell(plan.put, { organisation, name, files, agentWork, requests, waits: false, endsAt: null })
     if (held.closed_at === null) return 'the same'
     await tx.tell(ending.reopen, { organisation, at: this.#its.now() })
     return 'changed'
   }
   async #write(tx: Transaction, organisation: string, { name }: Held, which: 'first' | 'last', ended: Ended): Promise<'the same'> {
-    const { options, origin, now } = this.#its, at = now(), to = (await tx.all(ending.administrators, {})).map(({ email }) => email)
-    if (options?.letters === undefined || to.length === 0) return 'the same'
+    const { options, origin, now, addressesOf } = this.#its, at = now()
+    if (options?.letters === undefined) return 'the same'
+    const to = await addressesOf(organisation, (await tx.all(ending.administrators, {})).map(({ id }) => id))
+    if (to.length === 0) return 'the same'
     const locks = locksAt(which === 'first' ? { ...ended, firstLetterAt: at } : { ...ended, lastLetterAt: at })
     await options.letters(letterFor(which, { organisation, name, to, origin, locks, goes: new Date(locks.getTime() + days.locked * day) }))
     await tx.tell(ending.noteLetter, { which, at })

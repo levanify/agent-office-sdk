@@ -8,7 +8,7 @@ import { pausedAfter, waitsOrEnds } from './pausing.ts'
 import { PaymentCompany } from './payment-company.ts'
 import { agentOf, comesBack, company, good, joins, listIn, makePlace, numberIn, openOffice, saying, type Caller, type Company, type Place } from './test-office.ts'
 
-const day = 86_400_000, planOf = (name: string): Plan => ({ name, files: null, people: null, agentWork: null, requests: null })
+const day = 86_400_000, planOf = (name: string): Plan => ({ name, files: null, agentWork: null, requests: null })
 const line = (text: string) => [{ edit: 'insertLine', after: 'start', line: { text } }]
 
 describe('a trial and what comes after it', () => {
@@ -63,7 +63,7 @@ describe('a trial and what comes after it', () => {
 
   it('V07 says in one line that a trial has ended, since when, and whom to ask, and that nothing can be changed now', async () => {
     const { its, boss } = await starts('told'), ben = await joins(office, its, 'ben', 'editor'), { port } = await office.listen({ port: 0 })
-    const me = async (who: Caller): Promise<unknown> => (await new Browser(`http://127.0.0.1:${port}`).send('GET', '/v1/me', undefined, { authorization: `Bearer ${who.key}` })).json
+    const me = async (who: Caller): Promise<unknown> => (await new Browser(`http://127.0.0.1:${port}`).send('GET', '/v1/me', undefined, who.shows)).json
     expect(await me(ben)).toMatchObject({ onlyReads: false })
     expect(await me(ben)).not.toHaveProperty('notice')
     const until = new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric' }).format(clock.now.getTime() + 14 * day)

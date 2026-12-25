@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { z } from 'zod'
 import type { Office } from '@office/server'
 import { overHttp } from './over-http.ts'
-import { agentOf, company, emailOf, good, idIn, joins, listIn, makePlace, numberIn, openOffice, saying, type Caller, type Company, type Place } from './test-office.ts'
+import { agentOf, company, whomOf, good, idIn, joins, listIn, makePlace, numberIn, openOffice, saying, type Caller, type Company, type Place } from './test-office.ts'
 
 describe('the actions over HTTP', () => {
   let place: Place, office: Office, acme: Company, boss: Caller, ben: Caller, agent: Caller, status: { readonly boss: () => number; readonly ben: () => number; readonly agent: () => number }
@@ -63,18 +63,19 @@ describe('the actions over HTTP', () => {
     expect(status.agent()).toBe(400)
   })
   it('P07 shares with a person after a yes on our own page, and takes it back at once', async () => {
-    const id = await boss.note('Share', ['only mine']), give = { id, change: { kind: 'give', to: emailOf(acme, 'ben'), role: 'viewer' }, changeId: agent.changeId() }
+    const id = await boss.note('Share', ['only mine']), give = { id, change: { kind: 'give', to: whomOf(acme, 'ben'), role: 'viewer' }, changeId: boss.changeId() }
     expect(await ben.send('fetch', { id, what: 'content' })).toMatchObject({ refused: 'not_found' })
     expect(status.ben()).toBe(404)
-    const asked = await agent.do('share', give), approval = idIn(asked, 'approvalUrl').split('/').at(-1) ?? ''
+    expect(await agent.send('share', give)).toMatchObject({ refused: 'not_allowed' })
+    const asked = await boss.do('share', give), approval = idIn(asked, 'approvalUrl').split('/').at(-1) ?? ''
     expect(asked).toMatchObject({ status: 'waiting_for_approval' })
     expect(await agent.send('decide', { id: approval, decisions: [{ item: approval, choice: 'approve' }], changeId: agent.changeId() })).toMatchObject({ refused: 'not_allowed' })
     expect([status.agent(), (await ben.send('fetch', { id, what: 'content' }))]).toMatchObject([403, { refused: 'not_found' }])
     await boss.do('decide', { id: approval, decisions: [{ item: approval, choice: 'approve' }] })
-    expect(await agent.do('share', give)).toMatchObject({ status: 'done' })
+    expect(await boss.do('share', give)).toMatchObject({ status: 'done' })
     expect(await ben.lines(id)).toEqual(['only mine'])
     expect(await ben.tryEdit(id, [{ edit: 'setLine', at: 'L1', to: { text: 'x' } }])).toMatchObject({ refused: 'not_allowed' })
-    const gone = await boss.send('share', { id, change: { kind: 'remove', from: emailOf(acme, 'ben') }, changeId: boss.changeId() })
+    const gone = await boss.send('share', { id, change: { kind: 'remove', from: whomOf(acme, 'ben') }, changeId: boss.changeId() })
     if (idIn(good(gone), 'status') === 'waiting_for_approval') good(await boss.approve(gone))
     expect(await ben.send('fetch', { id, what: 'content' })).toMatchObject({ refused: 'not_found' })
   })

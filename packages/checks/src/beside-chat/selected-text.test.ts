@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { z } from 'zod'
 import { given, importCopy, textsOf } from '../server/changed-in-office.ts'
-import { Caller, idIn, numberIn } from '../server/test-office.ts'
+import { holderOf, idIn, numberIn, type Caller } from '../server/test-office.ts'
 import { Site } from './site.ts'
 
 const part = z.object({ text: z.string(), kind: z.string() })
@@ -19,7 +19,7 @@ describe('selected Office text', () => {
       return Promise.resolve(Response.json({ status: 'completed', output: [{ type: 'message', content: [{ type: 'output_text', text }] }] }))
     })
     const token = await fetch(address + '/office-token', { method: 'POST', headers: { origin: address } })
-    owner = new Caller(site.office, await token.text())
+    owner = holderOf(site.office, await token.text())
     folder = idIn(await owner.do('create', { type: 'folder', title: 'Returned' }))
   }, 90_000)
   afterAll(async () => { await site.close() })

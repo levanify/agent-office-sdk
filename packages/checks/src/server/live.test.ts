@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { z } from 'zod'
 import type { Office } from '@office/server'
 import { changing, goesLive, links, LivePerson, overTheWire, puts, remarks } from './live-person.ts'
-import { agentOf, company, emailOf, good, joins, listIn, makePlace, openOffice, saying, type Caller, type Company, type Place } from './test-office.ts'
+import { agentOf, company, whomOf, good, joins, listIn, makePlace, openOffice, saying, type Caller, type Company, type Place } from './test-office.ts'
 
 describe('live editing', () => {
   let place: Place, office: Office, acme: Company, ben: Caller, origin: string
@@ -114,14 +114,14 @@ describe('live editing', () => {
   })
   it('P04 closes the connection at once when access ends, and not one later change arrives', async () => {
     const eve = await joins(office, acme, 'eve'), id = await acme.boss.note('Ends', ['a']), give = async (change: Readonly<Record<string, unknown>>) => { good(await acme.boss.approve(await acme.boss.send('share', { id, change, changeId: acme.boss.changeId() }))) }
-    await give({ kind: 'give', to: emailOf(acme, 'eve'), role: 'editor' })
+    await give({ kind: 'give', to: whomOf(acme, 'eve'), role: 'editor' })
     const [a = ''] = await linesOf(id), live = goesLive(office, eve, id, 1)
     await live.next('welcome')
-    await give({ kind: 'give', to: emailOf(acme, 'eve'), role: 'viewer' })
+    await give({ kind: 'give', to: whomOf(acme, 'eve'), role: 'viewer' })
     expect(await live.next('welcome')).toMatchObject({ role: 'viewer', reload: true })
     live.say(changing(1, 1, [puts(a, 'x')]))
     expect(await live.next('refused')).toMatchObject({ refused: 'not_allowed' })
-    const ended = give({ kind: 'remove', from: emailOf(acme, 'eve') }).then(() => acme.boss.edit(id, [{ edit: 'setLine', at: 'L1', to: { text: 'secret' } }]))
+    const ended = give({ kind: 'remove', from: whomOf(acme, 'eve') }).then(() => acme.boss.edit(id, [{ edit: 'setLine', at: 'L1', to: { text: 'secret' } }]))
     expect(await live.next('closed')).toEqual({ kind: 'closed', why: 'no_access' })
     await ended
     expect(JSON.stringify(live.heard)).not.toContain('secret')
@@ -171,7 +171,7 @@ describe('live editing', () => {
   })
   it('E05 closes the line of a deleted file, and works over a real connection with a ticket that works once', async () => {
     const id = await acme.boss.note('Wire', ['a'], acme.shared), [a = ''] = await linesOf(id)
-    const ticket = async (): Promise<string> => z.object({ ticket: z.string() }).parse(await (await fetch(`${origin}/v1/ticket`, { method: 'POST', headers: { authorization: `Bearer ${acme.boss.key}`, 'content-type': 'application/json' }, body: '{}' })).json()).ticket
+    const ticket = async (): Promise<string> => z.object({ ticket: z.string() }).parse(await (await fetch(`${origin}/v1/ticket`, { method: 'POST', headers: { ...acme.boss.shows, 'content-type': 'application/json' }, body: '{}' })).json()).ticket
     const dial = (): LivePerson => new LivePerson((hear) => overTheWire(`${origin.replace('http', 'ws')}/live`, hear))
     const once = await ticket(), first = dial(), second = dial()
     first.say({ kind: 'hello', id, revision: 1, ticket: once })

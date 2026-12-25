@@ -3,7 +3,7 @@ import { crc32, deflateSync } from 'node:zlib'
 import { bytesOfText, OfficePackage, textOfBytes, unpackFiles } from '@office/ooxml'
 import { picturePainter } from '@office/server'
 import { documentWith } from '../documents/tracked-document.ts'
-import { company, emailOf, idIn, joins, numberIn, type Caller, type Company } from '../server/test-office.ts'
+import { company, whomOf, idIn, joins, numberIn, type Caller, type Company } from '../server/test-office.ts'
 import { everyTextIn } from './added-parts.ts'
 import { goesLive } from '../server/live-person.ts'
 import { bytesAt, sends, sharesWith } from './marked-files.ts'
@@ -47,11 +47,11 @@ describe('a picture from which somebody cut something away', () => {
     withPicture(book, 'xl', drawing)
     const anchored = (inside: string): string => `<xdr:oneCellAnchor><xdr:from><xdr:col>1</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>1</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from><xdr:ext cx="1270000" cy="1270000"/>${inside.replaceAll('r:embed', `${r} r:embed`)}<xdr:clientData/></xdr:oneCellAnchor>`
     put(book, drawing, (text) => text.replace('</xdr:wsDr>', `${anchored(picture('xdr', 70))}${anchored(picture('xdr', 73, '', sameCut))}${anchored(picture('xdr', 71, ' hidden="1"'))}</xdr:wsDr>`))
-    const made = async (type: string, name: string, pack: OfficePackage): Promise<string> => { const id = idIn(await boss.do('create', { type, title: type, asNew: true, from: await sends(boss, name, pack.save()) })); await sharesWith(boss, id, emailOf(acme, 'vic'), 'viewer'); return id }
+    const made = async (type: string, name: string, pack: OfficePackage): Promise<string> => { const id = idIn(await boss.do('create', { type, title: type, asNew: true, from: await sends(boss, name, pack.save()) })); await sharesWith(boss, id, whomOf(acme, 'vic'), 'viewer'); return id }
     files = { document: await made('document', 'a.docx', paper), deck: await made('deck', 'a.pptx', slides), spreadsheet: await made('spreadsheet', 'a.xlsx', book) }
   }, 400_000)
   afterAll(async () => { await its.close() })
-  const opens = async (who: Caller, id: string): Promise<Uint8Array> => new Uint8Array(await (await fetch(`${its.origin}/v1/files/${id}/snapshot`, { headers: { authorization: `Bearer ${who.key}` } })).arrayBuffer())
+  const opens = async (who: Caller, id: string): Promise<Uint8Array> => new Uint8Array(await (await fetch(`${its.origin}/v1/files/${id}/snapshot`, { headers: who.shows })).arrayBuffer())
 
   it('P08 is really cut in the clean file, keeps no hidden layer, no name of a file and nothing that the camera wrote', async () => {
     for (const [type, id] of Object.entries(files)) {
@@ -104,7 +104,7 @@ describe('a picture from which somebody cut something away', () => {
       const said = JSON.stringify(await who.edit(to, [{ edit: 'duplicateSlide', slide: 'Slide 1', from: { artifact: files.deck, revision: numberIn(await who.read(files.deck)) } }]))
       return { said, bytes: await bytesAt(await who.do('download', { id: to, format: 'office' })) }
     }
-    const alone = await copies(boss), together = await copies(boss, emailOf(acme, 'vic')), viewer = await copies(vic)
+    const alone = await copies(boss), together = await copies(boss, whomOf(acme, 'vic')), viewer = await copies(vic)
     expect([everyTextIn(alone.bytes).includes(secret), alone.said.includes('cut off')]).toEqual([true, false])
     expect(together.said).toContain('Cropped pictures came along without the part that was cut off')
     for (const { bytes } of [together, viewer]) {

@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { Page } from 'playwright-core'
-import { emailOf, good, idIn, joins, type Caller, type Company } from '../server/test-office.ts'
+import { whomOf, good, idIn, joins, type Caller, type Company } from '../server/test-office.ts'
 import { model as value, slide } from '../server/working-agent.ts'
 import { cellsOf, saved, toCell, until } from './hands.ts'
 import { Site } from './site.ts'
@@ -11,7 +11,7 @@ describe('what a person decides about a file while others change it', () => {
   let site: Site, acme: Company, boss: Caller, ben: Caller
   const model = async (title: string): Promise<string> => { const id = idIn(await boss.do('create', { type: 'spreadsheet', title, in: acme.shared })); await boss.edit(id, [{ edit: 'setCells', at: 'Sheet1!A1', values: [['Revenue', 60], ['Costs', 20]] }]); return id }
   const opens = async (who: Caller, id: string) => { const made = await site.as(who, `/files/${id}`); await made.page.getByRole('grid').waitFor(); await made.page.getByRole('status').filter({ hasText: /Saved|You can look/ }).waitFor(); return made }
-  const gives = async (id: string, name: string, role: string): Promise<void> => { await boss.approve(await boss.send('share', { id, change: { kind: 'give', to: emailOf(acme, name), role }, changeId: boss.changeId() })) }
+  const gives = async (id: string, name: string, role: string): Promise<void> => { await boss.approve(await boss.send('share', { id, change: { kind: 'give', to: whomOf(acme, name), role }, changeId: boss.changeId() })) }
   const panel = (page: Page, name: string) => page.getByRole('complementary', { name, exact: true })
   beforeAll(async () => {
     site = await Site.open()
@@ -114,7 +114,7 @@ describe('what a person decides about a file while others change it', () => {
     await page.getByText('Not saved yet').waitFor()
     await gives(id, 'ben', 'viewer')
     await kept.getByText('half a thought').waitFor()
-    await boss.approve(await boss.do('share', { id, change: { kind: 'remove', from: emailOf(acme, 'ben') } }))
+    await boss.approve(await boss.do('share', { id, change: { kind: 'remove', from: whomOf(acme, 'ben') } }))
     await page.getByText('You cannot open this file any more').waitFor()
     await kept.getByRole('button', { name: 'Copy' }).click()
     await page.getByText('Copied what you typed').waitFor()

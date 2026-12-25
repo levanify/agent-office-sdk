@@ -33,7 +33,7 @@ describe('pictures made to break something', () => {
     const added = await boss.tryEdit(id, [{ edit: 'addPicture', at: 'Slide 1', upload, description: 'Odd', position: { x: 60, y: 60, width: 120 } }])
     if (isRefusal(added)) expect(added.refused).toMatch(/^(invalid|unsupported|too_large)$/)
     for (const reply of [await boss.send('fetch', { id, what: 'picture', place: 'Slide 1' }), await boss.send('download', { id, format: 'pdf' })]) if (isRefusal(reply)) expect(reply.refused).toMatch(/^(invalid|unsupported|too_large)$/)
-    const shown = await boss.do('download', { id, format: 'office' }), source = await fetch(`${its.origin}/v1/sources/${upload}`, { headers: { authorization: `Bearer ${boss.key}` } })
+    const shown = await boss.do('download', { id, format: 'office' }), source = await fetch(`${its.origin}/v1/sources/${upload}`, { headers: boss.shows })
     expect((await bytesAt(shown)).length).toBeGreaterThan(1_000)
     expect([source.headers.get('x-content-type-options'), source.headers.get('content-security-policy')]).toEqual(['nosniff', expect.stringContaining('sandbox')])
     expect(performance.now() - started).toBeLessThan(60_000)

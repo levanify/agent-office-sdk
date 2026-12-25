@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { z } from 'zod'
 import { chooses, choosesAll, clashesOf, inReview, lineIn, openReviewing, type InReview, type Reviewing } from './in-review.ts'
 import { overMcp } from './over-mcp.ts'
-import { agentOf, emailOf, good, idIn, joins, listIn, saying, type Caller } from './test-office.ts'
+import { agentOf, whomOf, good, idIn, joins, listIn, saying, type Caller } from './test-office.ts'
 import { overHttp } from './over-http.ts'
 
 const Past = z.looseObject({ id: z.string(), via: z.string(), says: z.string(), decisions: z.array(z.looseObject({ place: z.string(), choice: z.string(), choices: z.array(z.string()), by: z.string(), via: z.string(), why: z.string().optional(), handedOverBy: z.string().optional() })).optional() })
@@ -17,7 +17,7 @@ describe('letting an agent decide one merge', () => {
     for (const { item, choice, choices } of await clashesOf(who, its.id, its.draft)) if (choice === undefined) expect(await chooses(who, its.draft, item, choices.includes(side) ? side : 'draft', why)).toMatchObject({ status: 'done' })
   }
   const merges = async (who: Caller, id: string) => listIn(await who.do('fetch', { id, what: 'history' }), 'changes', Past).filter((c) => c.via === 'merge')
-  const leaves = async (name: string): Promise<void> => { good(await here.acme.boss.approve(await here.acme.boss.send('share', { id: here.acme.shared, change: { kind: 'remove', from: emailOf(here.acme, name) }, changeId: boss.changeId() }))) }
+  const leaves = async (name: string): Promise<void> => { good(await here.acme.boss.approve(await here.acme.boss.send('share', { id: here.acme.shared, change: { kind: 'remove', from: whomOf(here.acme, name) }, changeId: boss.changeId() }))) }
 
   it('E10 T16 counts what an agent decides after a person has handed the review over, and history says who did what', async () => {
     const its = await inReview(here, 'Handed over')

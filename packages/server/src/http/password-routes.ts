@@ -4,7 +4,7 @@ import { z } from 'zod'
 import { giveLocked, nameOfUpload, openUpload } from '../actions/locked-files.ts'
 import { answered, formOf, readAs, refused, statusOf } from './answers.ts'
 import { attached } from './attached.ts'
-import { addressOf, cookieKey, keyOf } from './caller.ts'
+import { addressOf, cookieKey, keyOf, toSignIn } from './caller.ts'
 import type { Doors } from './doors.ts'
 import { hidden, html, page, type Html } from './pages.ts'
 
@@ -52,7 +52,7 @@ export function passwordRoutes(doors: Doors): Hono {
       key = cookieKey(c, doors),
       name = key === undefined ? undefined : await nameOfUpload(desk, key, id)
     if (name === undefined || (isRefusal(name) && ['no_session', 'closed'].includes(name.refused)))
-      return c.redirect(`/sign-in?${new URLSearchParams({ next: at }).toString()}`, 303)
+      return toSignIn(c, at)
     if (isRefusal(name)) return page(c, 'There is no such file', html`${problem(name)}`, { status: 404 })
     return page(
       c,

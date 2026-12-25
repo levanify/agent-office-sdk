@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { cellsIn } from '../server/changed-in-office.ts'
 import { overHttp } from '../server/over-http.ts'
 import { overMcp } from '../server/over-mcp.ts'
-import { Caller, idIn, numberIn } from '../server/test-office.ts'
+import { holderOf, idIn, numberIn, type Caller } from '../server/test-office.ts'
 import { Site } from './site.ts'
 
 const line = z.object({ kind: z.string(), text: z.string().optional(), request: z.string().optional(), place: z.string().optional() })
@@ -21,7 +21,7 @@ describe('chat on mixed worksheet references', () => {
       const text = JSON.stringify(await answer())
       return Response.json({ status: 'completed', output: [{ type: 'message', content: [{ type: 'output_text', text }] }] })
     })
-    user = new Caller(site.office, await (await fetch(address + '/office-token', { method: 'POST', headers: { origin: address } })).text())
+    user = holderOf(site.office, await (await fetch(address + '/office-token', { method: 'POST', headers: { origin: address } })).text())
   }, 90_000)
   afterAll(async () => { await site.close() })
 

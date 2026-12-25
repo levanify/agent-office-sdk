@@ -2,10 +2,10 @@ import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { catchUp, makeBackup, recordOf, restoreBackup, type Office, type RecordPlace, type Restored } from '@office/server'
-import { comesBack, company, emailOf, good, joins, makePlace, matching, openOffice, saying, toolsOfTests, type Caller, type Company, type Place } from './test-office.ts'
+import { comesBack, company, whomOf, good, joins, makePlace, matching, openOffice, saying, toolsOfTests, type Company, type Place } from './test-office.ts'
 
 describe('what was taken away since a backup', () => {
-  let place: Place, first: Office, acme: Company, ben: Caller, more: string, record: RecordPlace, shared: string, binned: string, turn = 0
+  let place: Place, first: Office, acme: Company, more: string, record: RecordPlace, shared: string, binned: string, turn = 0
   const open: Office[] = [], homes: Place[] = []
   const starts = (at: Place, its = record): Office => { const office = openOffice(at, { outside: its.outside }); open.push(office); return office }
   const emptyComputer = (): Place => {
@@ -35,17 +35,17 @@ describe('what was taken away since a backup', () => {
     await catchUp(place.database.owner, record.outside)
     first = starts(place)
     acme = await company(first, 'acme')
-    ben = await joins(first, acme, 'ben', 'editor')
+    await joins(first, acme, 'ben', 'editor')
     await joins(first, acme, 'eve')
     await joins(first, acme, 'dan', 'editor')
     shared = await acme.boss.note('Salaries of Quetzalcoatl', ['a', 'b'], acme.shared)
     binned = await acme.boss.note('Delete me for good', ['secret'], acme.shared)
-    await shares(shared, { kind: 'give', to: emailOf(acme, 'eve'), role: 'viewer' })
+    await shares(shared, { kind: 'give', to: whomOf(acme, 'eve'), role: 'viewer' })
     await first.care.run()
     await makeBackup({ owner: place.database.owner, files: place.folder, to: join(more, 'backup'), tools: toolsOfTests() })
-    good(await first.settings.removePerson(acme.boss.key, good(await first.settings.me(ben.key)).person.id))
-    await shares(shared, { kind: 'remove', from: emailOf(acme, 'eve') })
-    await shares(acme.shared, { kind: 'give', to: emailOf(acme, 'dan'), role: 'viewer' })
+    await shares(acme.shared, { kind: 'remove', from: whomOf(acme, 'ben') })
+    await shares(shared, { kind: 'remove', from: whomOf(acme, 'eve') })
+    await shares(acme.shared, { kind: 'give', to: whomOf(acme, 'dan'), role: 'viewer' })
     const goes = await acme.boss.do('delete', { id: binned })
     if (goes['approvalUrl'] !== undefined) good(await acme.boss.approve(goes))
     await place.database.ask("update artifact set gone_at = gone_at - interval '31 days' where id = $1", [binned])
@@ -60,14 +60,14 @@ describe('what was taken away since a backup', () => {
     await rm(more, { recursive: true, force: true })
   })
 
-  it('V10 stays taken away on an empty computer: who left, who lost a role or a file, and a file that was deleted for good', async () => {
+  it('V10 stays taken away on an empty computer: who lost a role or a file, and a file that was deleted for good', async () => {
     const home = emptyComputer(), done = await restores(home)
-    expect(done).toMatchObject({ before: undefined, notKnown: [], filesDeletedAgain: 1, withoutAdministrator: [] })
+    expect(done).toMatchObject({ before: undefined, notKnown: [], filesDeletedAgain: 1 })
     expect(done.takenAgain).toBeGreaterThanOrEqual(3)
-    const office = starts(home), boss = await comesBack(office, acme, 'boss', 'acme')
+    const office = starts(home), boss = await comesBack(office, acme, 'boss')
     expect(await boss?.lines(shared)).toEqual(['a', 'b'])
     expect(await boss?.send('fetch', { id: binned, what: 'content' })).toMatchObject({ refused: 'not_found' })
-    expect(await comesBack(office, acme, 'ben')).toBeUndefined()
+    expect(await sees(office, 'ben', shared)).toMatchObject({ refused: 'not_found' })
     expect(await sees(office, 'eve', shared)).toMatchObject({ refused: 'not_found' })
     expect(await (await comesBack(office, acme, 'dan'))?.tryEdit(shared, [{ edit: 'setLine', at: 'L1', to: { text: 'x' } }])).toMatchObject({ refused: 'not_allowed' })
     await office.close()
@@ -75,7 +75,7 @@ describe('what was taken away since a backup', () => {
   }, 400_000)
   it('V10 says what it cannot know when the record is missing, cut off, changed or of somebody else, and opens only after a clear yes', async () => {
     const none = recordOf({ files: join(more, 'none') }), home = emptyComputer()
-    await expect(restores(home, none)).rejects.toMatchObject({ reason: 'not_known', message: matching(/There is no record.*Nothing was changed.*whoever left or lost access since .* can get in again/s) })
+    await expect(restores(home, none)).rejects.toMatchObject({ reason: 'not_known', message: matching(/There is no record.*Nothing was changed.*whoever lost access since .* can get in again/s) })
     const lines = (await readFile(record.outside.list, 'utf8')).trimEnd().split('\n'), write = (kept: readonly string[]) => (its: RecordPlace) => writeFile(its.outside.list, `${kept.join('\n')}\n`)
     expect(lines.length).toBeGreaterThan(4)
     const cases = [
@@ -85,7 +85,7 @@ describe('what was taken away since a backup', () => {
     for (const [change, says] of cases) await expect(restores(home, await copied(change))).rejects.toMatchObject({ reason: 'not_known', message: saying(says) })
     expect(await restores(home, none, { openWithoutKnowing: true })).toMatchObject({ notKnown: [saying('There is no record')], filesDeletedAgain: 0 })
     const office = starts(home, none)
-    expect(await comesBack(office, acme, 'ben')).toBeDefined()
+    expect(await sees(office, 'ben', shared)).not.toHaveProperty('refused')
     await office.close()
   }, 400_000)
   it('V10 gives back everything as it was only to somebody who asks for exactly that', async () => {
@@ -102,20 +102,20 @@ describe('what was taken away since a backup', () => {
     await rm(old.folder, { recursive: true })
     expect(await catchUp(home.database.owner, its.outside)).toMatchObject({ again: { files: 1 }, doubts: [] })
     const office = starts(home, its)
-    expect(await comesBack(office, acme, 'ben')).toBeUndefined()
+    expect(await sees(office, 'ben', shared)).toMatchObject({ refused: 'not_found' })
     await office.close()
   }, 400_000)
   it('V10 is written outside first: while that does not work, nobody is told that it was done, and it was not', async () => {
     const home = emptyComputer(), its = await copied(async (copy) => { await rm(copy.outside.list); await mkdir(copy.outside.list) })
     await restores(home, record, { keepAccessOfBackup: true })
-    const office = starts(home, its), boss = await comesBack(office, acme, 'boss', 'acme'), id = good(await office.settings.me((await comesBack(office, acme, 'dan'))?.key ?? '')).person.id
-    await expect(office.settings.removePerson(boss?.key ?? '', id)).rejects.toThrow()
-    expect(await comesBack(office, acme, 'dan')).toBeDefined()
+    const office = starts(home, its), boss = await comesBack(office, acme, 'boss'), takes = async (): Promise<unknown> => boss?.approve(await boss.do('share', { id: acme.shared, change: { kind: 'remove', from: whomOf(acme, 'dan') } }))
+    await expect(takes()).rejects.toThrow()
+    expect(await sees(office, 'dan', shared)).not.toHaveProperty('refused')
     await rm(its.outside.list, { recursive: true })
     await cp(record.outside.list, its.outside.list)
-    good(await office.settings.removePerson(boss?.key ?? '', id))
-    expect(await comesBack(office, acme, 'dan')).toBeUndefined()
-    expect(await readFile(its.outside.list, 'utf8')).toContain(`"what":"left","organisation":"${acme.id}","about":"${id}"`)
+    expect(await takes()).toMatchObject({ status: 'done' })
+    expect(await sees(office, 'dan', shared)).toMatchObject({ refused: 'not_found' })
+    expect(await readFile(its.outside.list, 'utf8')).toContain(`"what":"grant","organisation":"${acme.id}","about":"${acme.shared}"`)
     await office.close()
   }, 400_000)
   it('V10 holds IDs and times, and no names, addresses, titles or content', async () => {

@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import { z } from 'zod'
-import { agentOf, company, emailOf, good, idIn, joins, makePlace, openOffice } from './test-office.ts'
+import { company, whomOf, good, idIn, isRemoved, joins, makePlace, openOffice, peopleOf, personIn } from './test-office.ts'
 
 it('P07 records only approved sharing changes and the recovery of a last-owner departure [cap:ACTION-SHARE]', async () => {
   const place = await makePlace()
@@ -31,8 +31,8 @@ it('P07 records only approved sharing changes and the recovery of a last-owner d
         )
         .parse(
           await place.database.ask(
-            'select c.organisation_id as organisation, c.about as target, c.person_id as actor, c.approval_id as approval, c.what, (c.at <= now() and c.at >= a.made_at and s.person_id = c.person_id) as valid from access_change c join session s on s.organisation_id = c.organisation_id and s.id = c.session_id cross join artifact a where a.id = $1 and c.about in ($1,$2) order by c.number',
-            [id, actor],
+            'select c.organisation_id as organisation, c.about as target, c.person_id as actor, c.approval_id as approval, c.what, (c.at <= now() and c.at >= a.made_at and s.person_id = c.person_id) as valid from access_change c join session s on s.organisation_id = c.organisation_id and s.id = c.session_id cross join artifact a where a.id = $1 and c.about = $1 order by c.number',
+            [id],
           ),
         )
     const restrict = await owner.send('share', {
@@ -44,10 +44,9 @@ it('P07 records only approved sharing changes and the recovery of a last-owner d
     expect(await log()).toEqual([])
     good(await owner.approve(restrict))
     expect(await boss.send('fetch', { id })).toMatchObject({ refused: 'not_found' })
-    const agent = await agentOf(owner)
-    const to = emailOf(team, 'lee')
-    const request = { id, changeId: agent.changeId(), change: { kind: 'give', to, role: 'viewer' } }
-    const proposed = await agent.send('share', request)
+    const to = whomOf(team, 'lee')
+    const request = { id, changeId: owner.changeId(), change: { kind: 'give', to, role: 'viewer' } }
+    const proposed = await owner.send('share', request)
     expect(proposed).toMatchObject({ status: 'waiting_for_approval' })
     expect(await log()).toHaveLength(1)
     good(await owner.approve(proposed))
@@ -60,14 +59,14 @@ it('P07 records only approved sharing changes and the recovery of a last-owner d
       await owner.send('share', {
         id,
         changeId: owner.changeId(),
-        change: { kind: 'remove', from: emailOf(team, 'pat') },
+        change: { kind: 'remove', from: whomOf(team, 'pat') },
       }),
     ).toMatchObject({ refused: 'invalid' })
     expect(await log()).toHaveLength(3)
-    good(await office.settings.removePerson(boss.key, actor))
+    await isRemoved(boss, owner)
     expect(good(await office.settings.ownerless(boss.key)).map((item) => item.id)).toContain(id)
     expect(good(await office.settings.ownerless(other.boss.key)).map((item) => item.id)).not.toContain(id)
-    expect(await office.settings.giveOwner(other.boss.key, id, grantee)).toMatchObject({ refused: 'not_allowed' })
+    expect(await office.settings.giveOwner(other.boss.key, id, grantee)).toMatchObject({ refused: 'not_found' })
     expect(await office.settings.giveOwner(reader.key, id, grantee)).toMatchObject({ refused: 'not_allowed' })
     good(await office.settings.giveOwner(boss.key, id, grantee))
     expect(await office.settings.giveOwner(boss.key, id, admin)).toMatchObject({ refused: 'not_allowed' })
@@ -78,8 +77,7 @@ it('P07 records only approved sharing changes and the recovery of a last-owner d
       { ...common, approval: keyOf(restrict), what: { kind: 'restrict', on: true } },
       { ...common, approval: keyOf(proposed), what: { kind: 'give', to, role: 'viewer' } },
       { ...common, approval: keyOf(removal), what: { kind: 'remove', from: to } },
-      { ...common, target: actor, actor: admin, approval: null, what: { kind: 'left' } },
-      { ...common, actor: admin, approval: null, what: { kind: 'give', to: grantee, role: 'owner' } },
+      { ...common, actor: admin, approval: null, what: { kind: 'give', to: `member:${team.id}:${grantee}`, role: 'owner' } },
     ]
     expect(await log()).toMatchObject(expected)
     await office.close()
@@ -92,17 +90,16 @@ it('P07 records only approved sharing changes and the recovery of a last-owner d
   }
 }, 60000)
 
-it('P07 attributes team, workspace role and file move records to the acting session [cap:ACTION-SHARE]', async () => {
+it('P07 attributes group, workspace role and file move records to the acting session [cap:ACTION-SHARE]', async () => {
   const place = await makePlace()
   const office = openOffice(place)
   try {
     const companyA = await company(office, 'first')
     const { boss } = companyA
     const user = await joins(office, companyA, 'member')
-    const person = good(await office.settings.me(user.key)).person.id
     const actor = good(await office.settings.me(boss.key)).person.id
     const workspace = good(await office.settings.addWorkspace(boss.key, 'Review', 'UTC')).id
-    const team = good(await office.settings.addTeam(boss.key, 'Readers')).id
+    const team = peopleOf(office).group('Readers', companyA.id, personIn(companyA, 'member'))
     const file = await boss.note('Notes', ['Before'], companyA.shared)
     const share = async (id: string, change: Readonly<Record<string, unknown>>) => {
       const asked = await boss.send('share', { id, change, changeId: boss.changeId() })
@@ -111,27 +108,23 @@ it('P07 attributes team, workspace role and file move records to the acting sess
       return { target: id, approval, what: change }
     }
     const role = await share(workspace, { kind: 'give', to: team, role: 'viewer' })
-    good(await office.settings.putInTeam(boss.key, team, person, true))
     expect(await user.send('fetch', { id: file })).toMatchObject({ refused: 'not_found' })
     const move = await share(file, { kind: 'move', to: workspace })
     expect(await user.lines(file)).toEqual(['Before'])
     expect(await user.tryEdit(file, [{ edit: 'rename', title: 'Forbidden' }])).toMatchObject({ refused: 'not_allowed' })
     const change = await share(workspace, { kind: 'give', to: team, role: 'editor' })
     await user.edit(file, [{ edit: 'rename', title: 'Allowed' }])
-    good(await office.settings.putInTeam(boss.key, team, person, false))
-    expect(await user.send('fetch', { id: file })).toMatchObject({ refused: 'not_found' })
     const remove = await share(workspace, { kind: 'remove', from: team })
+    expect(await user.send('fetch', { id: file })).toMatchObject({ refused: 'not_found' })
     const rows = await place.database.ask(
-      'select c.about as target, c.approval_id as approval, c.what, c.person_id as actor, c.organisation_id as tenant, (c.person_id=s.person_id and c.at<=now() and c.at>=lag(c.at,1,s.started_at) over (order by c.number)) as valid from access_change c join session s on c.session_id=s.id and c.organisation_id=s.organisation_id where c.about in ($1,$2,$3) order by c.number',
-      [workspace, team, file],
+      'select c.about as target, c.approval_id as approval, c.what, c.person_id as actor, c.organisation_id as tenant, (c.person_id=s.person_id and c.at<=now() and c.at>=lag(c.at,1,s.started_at) over (order by c.number)) as valid from access_change c join session s on c.session_id=s.id and c.organisation_id=s.organisation_id where c.about in ($1,$2) order by c.number',
+      [workspace, file],
     )
     expect(rows).toMatchObject(
       [
         role,
-        { target: team, approval: null, what: { kind: 'joined', person } },
         move,
         change,
-        { target: team, approval: null, what: { kind: 'left', person } },
         remove,
       ].map((item) => ({ ...item, actor, tenant: companyA.id, valid: true })),
     )

@@ -1,25 +1,32 @@
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import type { Principal } from '@agent-access/client'
+import { pretendPeople, type Pretend } from '@agent-access/client/testing'
 import { isRefusal, type ActionName, type Refusal } from '@office/core'
 import { expect } from 'vitest'
 import { z } from 'zod'
 import {
   createServer,
+  keyFrom,
   scratchDatabase,
   startLocalDatabase,
+  startServer,
   toolsInContainer,
   type Office,
   type PostgresTools,
   type Reply,
   type ScratchDatabase,
   type ServerOptions,
+  type Started,
+  type StartOptions,
 } from '@office/server'
 import { notes } from './notes-served.ts'
 
 export interface Place {
   readonly database: ScratchDatabase
   readonly folder: string
+  readonly people: Pretend
   readonly drop: () => Promise<void>
 }
 export async function testDatabase(): Promise<{ readonly owner: string; readonly password: string }> {
@@ -27,6 +34,23 @@ export async function testDatabase(): Promise<{ readonly owner: string; readonly
   return owner === undefined ? startLocalDatabase() : { owner, password: decodeURIComponent(new URL(owner).password) }
 }
 export const toolsOfTests = (): PostgresTools => toolsInContainer(process.env['OFFICE_TEST_CONTAINER'])
+export const usualOrigin = 'http://localhost:4100'
+export const somePeople = (origin = usualOrigin): Pretend => pretendPeople({ origin, resource: `${origin}/mcp`, scopes: ['read', 'write'] })
+interface Known {
+  readonly people: Pretend
+  readonly origin: string
+}
+const known = new WeakMap<Office, Known>()
+export function knows(office: Office, people: Pretend, origin = usualOrigin): Office {
+  known.set(office, { people, origin })
+  return office
+}
+function knownIn(office: Office): Known {
+  const its = known.get(office)
+  if (its === undefined) throw new Error('Say who the people of this server are, with knows()')
+  return its
+}
+export const peopleOf = (office: Office): Pretend => knownIn(office).people
 export async function makePlace(): Promise<Place> {
   const { owner, password } = await testDatabase(),
     database = await scratchDatabase(owner, password, () => undefined),
@@ -34,6 +58,7 @@ export async function makePlace(): Promise<Place> {
   return {
     database,
     folder,
+    people: somePeople(),
     drop: async () => {
       await database.drop()
       await rm(folder, { recursive: true, force: true })
@@ -44,17 +69,37 @@ export const toldOf = (error: unknown): string =>
   error instanceof Error
     ? `${error.stack ?? error.message}\n${error.cause === undefined ? '' : toldOf(error.cause)}`
     : JSON.stringify(error)
-export const openOffice = (place: Place, wishes: Partial<ServerOptions> = {}): Office =>
-  createServer({
+export const openOffice = (place: Place, wishes: Partial<Omit<ServerOptions, 'people'>> = {}): Office =>
+  knows(
+    createServer({
+      database: { owner: place.database.owner, password: place.database.password },
+      files: place.folder,
+      origin: usualOrigin,
+      people: place.people,
+      types: [notes],
+      report: (error) => {
+        process.stderr.write(`${toldOf(error)}\n`)
+      },
+      ...wishes,
+    }),
+    place.people,
+    wishes.origin,
+  )
+
+export async function startAt(
+  place: Place,
+  options: Partial<Omit<StartOptions, 'people'>> & Pick<StartOptions, 'address' | 'port'>,
+): Promise<Started> {
+  const its = await startServer({
     database: { owner: place.database.owner, password: place.database.password },
     files: place.folder,
-    origin: 'http://localhost:4100',
-    types: [notes],
-    report: (error) => {
-      process.stderr.write(`${toldOf(error)}\n`)
-    },
-    ...wishes,
+    host: '127.0.0.1',
+    ...options,
+    people: () => place.people,
   })
+  knows(its.office, place.people, new URL(options.address).origin)
+  return its
+}
 
 export function good<T extends object | true>(value: T | Refusal): T {
   if (isRefusal(value)) throw new Error(`${value.refused}: ${value.message}`)
@@ -78,6 +123,15 @@ export const anyText = (): unknown => expect.any(String)
 export const listIn = <T>(reply: Reply, field: string, one: z.ZodType<T>): readonly T[] =>
   z.array(one).parse(reply[field] ?? [])
 
+const Key = z.object({ authorization: z.string().optional(), cookie: z.string().optional(), place: z.string().optional() })
+export function headersOf(key: string): Readonly<Record<string, string>> {
+  const { authorization, cookie, place } = Key.parse(JSON.parse(key))
+  return {
+    ...(authorization === undefined ? {} : { authorization }),
+    ...(cookie === undefined ? {} : { cookie }),
+    ...(place === undefined ? {} : { 'x-office-organisation': place }),
+  }
+}
 type Carrier = (key: string, name: ActionName, input: Readonly<Record<string, unknown>>) => Promise<Reply | Refusal>
 export class Caller {
   readonly #carry: Carrier
@@ -91,11 +145,23 @@ export class Caller {
     this.#carry = carry
     this.#generation = generation
   }
+  get shows(): Readonly<Record<string, string>> {
+    const headers = headersOf(this.key)
+    return 'cookie' in headers ? { ...headers, origin: knownIn(this.office).origin } : headers
+  }
+  cookies(url: string): { readonly name: string; readonly value: string; readonly url: string }[] {
+    const { cookie = '', place = '' } = Key.parse(JSON.parse(this.key)),
+      [name = '', value = ''] = cookie.split('=')
+    return [
+      { name, value, url },
+      { name: 'office-in', value: place, url },
+    ]
+  }
   on(office: Office): Caller {
     return new Caller(office, this.key)
   }
   changeId(): string {
-    return `${this.#generation}-${this.key.slice(-8)}-${this.#turns.next++}-${Math.random().toString(36).slice(2)}`
+    return `${this.#generation}-${this.#turns.next++}-${Math.random().toString(36).slice(2)}`
   }
   send(name: ActionName, input: Readonly<Record<string, unknown>>): Promise<Reply | Refusal> {
     return this.#carry(this.key, name, input)
@@ -164,71 +230,92 @@ export function textsIn(reply: Reply): readonly string[] {
     ? text.map((t: unknown) => (typeof t === 'object' && t !== null && 'text' in t ? String(t.text) : ''))
     : []
 }
-async function begin(office: Office, arrival: string, organisation: string): Promise<string> {
-  return good(await office.signIn.start(arrival, good(await office.signIn.choose(arrival, organisation)).print)).key
+class PeopleIn {
+  readonly #ids = new Map<string, string>()
+  with(name: string, id: string): this {
+    this.#ids.set(name, id)
+    return this
+  }
+  called(name: string): string {
+    const id = this.#ids.get(name)
+    if (id === undefined) throw new Error(`Nobody in this company is called ${name}`)
+    return id
+  }
 }
-const arriving = (office: Office, name: string, where: string) =>
-  office.signIn.arrive({
-    issuer: 'https://test',
-    subject: `${name}@${where}`,
-    email: `${name}@${where}.test`,
-    emailChecked: true,
-    name,
-  })
-
 export interface Company {
   readonly id: string
   readonly boss: Caller
   readonly shared: string
+  readonly people: PeopleIn
+}
+export function comesIn(office: Office, person: string, place: string): Caller {
+  return new Caller(office, keyFrom({ cookie: peopleOf(office).signIn(person), place }))
+}
+export function founded(
+  people: Pretend,
+  name: string,
+): { readonly id: string; readonly person: string; readonly cookie: string } {
+  const id = people.organization(name),
+    { id: person, cookie } = people.person('boss')
+  people.join(person, id, 'admin')
+  return { id, person, cookie }
 }
 export async function company(office: Office, name: string): Promise<Company> {
-  const { arrival } = await arriving(office, 'boss', name),
-    id = await office.signIn.foundOrganisation(arrival, name)
-  if (typeof id !== 'string') throw new Error(id.message)
-  const boss = new Caller(office, await begin(office, arrival, id))
-  return { id, boss, shared: good(await office.settings.addWorkspace(boss.key, 'Shared', 'UTC')).id }
+  const { id, person, cookie } = founded(peopleOf(office), name),
+    boss = new Caller(office, keyFrom({ cookie, place: id }))
+  return {
+    id,
+    boss,
+    shared: good(await office.settings.addWorkspace(boss.key, 'Shared', 'UTC')).id,
+    people: new PeopleIn().with('boss', person),
+  }
 }
 export async function joins(office: Office, to: Company, name: string, role?: string): Promise<Caller> {
-  const invited = good(await office.settings.invite(to.boss.key, `${name}@${to.id.toLowerCase()}.test`, false)),
-    { arrival } = await arriving(office, name, to.id.toLowerCase()),
-    accepted = await office.signIn.acceptInvite(arrival, invited.key)
-  if (typeof accepted !== 'string') throw new Error(accepted.message)
-  const caller = new Caller(office, await begin(office, arrival, to.id))
-  if (role !== undefined)
-    good(
-      await to.boss.approve(
-        await to.boss.send('share', {
-          id: to.shared,
-          change: { kind: 'give', to: `${name}@${to.id.toLowerCase()}.test`, role },
-          changeId: to.boss.changeId(),
-        }),
-      ),
-    )
-  return caller
+  const { id } = peopleOf(office).person(name, to.id)
+  to.people.with(name, id)
+  if (role !== undefined) {
+    const boss = to.boss.on(office),
+      change = { kind: 'give', to: whomOf(to, name), role }
+    good(await boss.approve(await boss.send('share', { id: to.shared, change, changeId: boss.changeId() })))
+  }
+  return comesIn(office, id, to.id)
 }
-export async function comesBack(
-  office: Office,
-  to: Company,
-  name: string,
-  where = to.id.toLowerCase(),
-): Promise<Caller | undefined> {
-  const { arrival, organisations } = await arriving(office, name, where)
-  if (!organisations.some((o) => o.id === to.id)) return undefined
-  const key = await begin(office, arrival, to.id)
+export function personIn(to: Company, name: string): string {
+  return to.people.called(name)
+}
+export const whomOf = (to: Company, name: string): Principal => `member:${to.id}:${personIn(to, name)}`
+export async function principalOf(who: Caller): Promise<Principal> {
+  const { person, organisation } = good(await who.office.settings.me(who.key))
+  return `member:${organisation.id}:${person.id}`
+}
+export async function isRemoved(boss: Caller, who: Caller): Promise<void> {
+  const { office } = boss,
+    { person, organisation } = good(await office.settings.me(who.key))
+  peopleOf(office).leave(person.id, organisation.id)
+  good(await office.settings.people(boss.key))
+}
+export const holderOf = (office: Office, token: string): Caller =>
+  new Caller(office, keyFrom({ authorization: `Bearer ${token}` }))
+export const tokenOf = ({ shows }: Caller): string => (shows['authorization'] ?? '').replace('Bearer ', '')
+export const everybodyIn = (to: Company): Principal => `organization:${to.id}`
+export async function comesBack(office: Office, to: Company, name: string): Promise<Caller | undefined> {
+  const id = personIn(to, name),
+    now = await peopleOf(office).identity(id)
+  if (now?.organizations.some((one) => one.id === to.id) !== true) return undefined
+  const { key } = comesIn(office, id, to.id)
   return new Caller(office, key, office.act, good(await office.settings.me(key)).generation)
 }
-export async function agentOf(caller: Caller, onlyReads = false): Promise<Caller> {
-  const asked = good(
-    await caller.office.signIn.askFor(caller.key, {
-      app: 'claude',
-      appName: 'Claude',
-      kind: 'agent',
-      onlyReads,
-      resource: '',
-      days: 30,
-    }),
-  )
-  return new Caller(caller.office, good(await caller.office.signIn.start(asked.arrival, asked.says.print)).key)
+export async function agentOf(caller: Caller, onlyReads = false, name = 'Claude'): Promise<Caller> {
+  const { office, key } = caller,
+    { person, organisation } = good(await office.settings.me(key)),
+    token = peopleOf(office).allow(person.id, {
+      name,
+      organization: organisation.id,
+      scopes: onlyReads ? ['read'] : ['read', 'write'],
+    })
+  return holderOf(office, token)
 }
-export const emailOf = (to: Company, name: string): string =>
-  name === 'boss' ? `boss@${name}.test` : `${name}@${to.id.toLowerCase()}.test`
+export async function leaves(office: Office, to: Company, name: string): Promise<void> {
+  peopleOf(office).leave(personIn(to, name), to.id)
+  good(await office.settings.people(to.boss.key))
+}

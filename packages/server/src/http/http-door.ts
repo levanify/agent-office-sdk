@@ -2,18 +2,17 @@ import { refuse } from '@office/core'
 import { Hono, type Context, type Next } from 'hono'
 import { actionRoutes } from './action-routes.ts'
 import { refused } from './answers.ts'
-import { arrivalPages } from './arrival-pages.ts'
+import { accessRoutes } from './access-routes.ts'
 import { closingPages } from './closing-pages.ts'
 import { movingPages } from './moving-pages.ts'
 import { asksTooMuch, comesFromElsewhere, isKnownOrigin } from './caller.ts'
 import type { Doors } from './doors.ts'
 import { fileRoutes } from './file-routes.ts'
-import { oauthRoutes } from './oauth-routes.ts'
 import { passwordRoutes } from './password-routes.ts'
 import { peopleRoutes } from './people-routes.ts'
-import { signInRoutes } from './sign-in-routes.ts'
+import { sharingRoutes } from './sharing-routes.ts'
 
-const forAnybody = /^\/(mcp|\.well-known\/.*|oauth\/(register|token|revoke)|v1\/description)$/
+const forAnybody = /^\/(mcp|\.well-known\/.*|v1\/description)$/
 const headers =
   'x-office-version, deprecation, sunset, x-office-revision, x-office-generation, x-office-title, x-office-role, x-office-owner-controls, x-office-signed, x-office-uploaded, x-office-pages, content-disposition, mcp-session-id, mcp-protocol-version, www-authenticate'
 export function httpDoor(doors: Doors, more: (app: Hono) => void): Hono {
@@ -51,7 +50,7 @@ export function httpDoor(doors: Doors, more: (app: Hono) => void): Hono {
     c.res.headers.set('access-control-allow-methods', 'GET, POST, PUT, DELETE, OPTIONS')
     c.res.headers.set(
       'access-control-allow-headers',
-      'authorization, content-type, mcp-session-id, mcp-protocol-version, last-event-id, x-office-version, x-office-connection',
+      'authorization, content-type, mcp-session-id, mcp-protocol-version, last-event-id, x-office-version, x-office-connection, x-office-organisation',
     )
     c.res.headers.set('access-control-expose-headers', headers)
     c.res.headers.set('access-control-max-age', '600')
@@ -69,15 +68,14 @@ export function httpDoor(doors: Doors, more: (app: Hono) => void): Hono {
         )
   })
   app.get('/health', async (c) => {
-    await doors.signIn.invitation('')
+    await doors.desk.database.stillThere()
     return c.json({ status: 'done', version: doors.version })
   })
   for (const routes of [
-    signInRoutes(doors),
-    arrivalPages(doors),
+    accessRoutes(doors),
+    sharingRoutes(doors),
     closingPages(doors),
     movingPages(doors),
-    oauthRoutes(doors),
     fileRoutes(doors),
     passwordRoutes(doors),
     actionRoutes(doors),

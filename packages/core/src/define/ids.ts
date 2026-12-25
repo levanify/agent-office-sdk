@@ -17,6 +17,10 @@ export function lastingId<const Name extends string, const Prefix extends `${Let
 export function lastingId(name: string, prefix: string): z.ZodType<string, string> {
   return z.string().regex(new RegExp(`^${prefix}[0-9A-Za-z]+$`), `Not a ${name}`)
 }
+export function givenId<const Name extends string>(name: Name): LastingIdSchema<Name, ''>
+export function givenId(name: string): z.ZodType<string, string> {
+  return z.string().regex(/^[\w.@|-]{1,200}$/, `Not a ${name}`)
+}
 const idShape = /^[a-z]_[0-9A-Za-z]+$/
 export function idIn<Name extends string, const Prefix extends `${Letter}_`>(schema: LastingIdSchema<Name, Prefix>, prefix: Prefix, text: string | undefined): LastingIdOf<Name, Prefix> | undefined
 export function idIn(_schema: unknown, prefix: string, text: string | undefined): string | undefined {
@@ -51,7 +55,7 @@ export const KeptXml: LastingTextSchema<'KeptXml'> = lastingText('KeptXml', 70_0
 export type KeptXml = z.infer<typeof KeptXml>
 export const Moment: LastingTextSchema<'Moment'> = lastingText('Moment', 40)
 export type Moment = z.infer<typeof Moment>
-export const PersonId: LastingIdSchema<'PersonId', 'u_'> = lastingId('PersonId', 'u_')
+export const PersonId: LastingIdSchema<'PersonId', ''> = givenId('PersonId')
 export type PersonId = z.infer<typeof PersonId>
 export const CommentId: LastingIdSchema<'CommentId', 'm_'> = lastingId('CommentId', 'm_')
 export type CommentId = z.infer<typeof CommentId>

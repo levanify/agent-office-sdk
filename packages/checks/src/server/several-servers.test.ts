@@ -27,7 +27,7 @@ describe('several servers on one database', () => {
   beforeAll(async () => { place = await makePlace(); office = openOffice(place, { leaseSeconds: lease }); acme = await company(office, 'acme') }, 60_000)
   afterAll(async () => { for (const child of started) child.kill('SIGKILL'); await office.close(); await place.drop() })
   const dials = async ({ origin }: Server, who: Caller, id: string, revision: number): Promise<{ readonly person: LivePerson; readonly revision: number } | undefined> => {
-    const { json } = await new Browser(origin).post('/v1/ticket', {}, { authorization: `Bearer ${who.key}` }), { ticket } = z.object({ ticket: z.string() }).parse(json)
+    const { json } = await new Browser(origin).post('/v1/ticket', {}, who.shows), { ticket } = z.object({ ticket: z.string() }).parse(json)
     const person = new LivePerson((hear) => overTheWire(`${origin.replace('http', 'ws')}/live`, hear))
     person.say({ kind: 'hello', id, ticket, revision })
     const first = await answer(person, 0, ['welcome', 'closed'])

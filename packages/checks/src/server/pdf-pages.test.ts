@@ -2,14 +2,14 @@ import { join } from 'node:path'
 import { expect, it } from 'vitest'
 import { z } from 'zod'
 import { actionClient, isRefusal, type OfficeActionClient } from '@office/core'
-import { startServer, type Office } from '@office/server'
+import { type Office } from '@office/server'
 import { sent } from './changed-in-office.ts'
 import { withInstalledClient } from './installed-client.ts'
 import { mixedPdf } from './mixed-pdf.cases.ts'
 import { protectedPdf, readingPdfs } from './ordinary-pdf.cases.ts'
 import { overHttp } from './over-http.ts'
 import { overMcp } from './over-mcp.ts'
-import { agentOf, company, good, idIn, joins, makePlace, openOffice, type Caller } from './test-office.ts'
+import { startAt, agentOf, company, good, idIn, joins, makePlace, openOffice, type Caller } from './test-office.ts'
 
 type Connect = (who: Caller) => OfficeActionClient
 const selection = 'pdf.render {"page":1,"scale":2,"region":{"x":5,"y":3,"width":50,"height":100}}'
@@ -27,10 +27,8 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', via: (address: string) =
   await first.close()
   const address = 'http://127.0.0.1:' + port
   const setup = {
-    database: { owner: place.database.owner, password: place.database.password },
     files: join(place.folder, 'files'),
     record: join(place.folder, 'record'),
-    host: '127.0.0.1',
     address,
     port,
   }
@@ -47,7 +45,7 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', via: (address: string) =
     rows.push({ surface, operation, expected, actual })
   }
   try {
-    office = (await startServer(setup)).office
+    office = (await startAt(place, setup)).office
     const team = await company(office, 'acme'),
       agent = await agentOf(team.boss)
     const file = { type: 'pdf', title: 'Two pages', in: team.shared } as const
@@ -55,7 +53,7 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', via: (address: string) =
       await overHttp(agent, address).caller.send('create', { ...file, changeId: agent.changeId() }),
     ).toHaveProperty('refused', 'invalid')
     await office.close()
-    office = (await startServer(enabled)).office
+    office = (await startAt(place, enabled)).office
     const owner = agent.on(office),
       bytes = mixedPdf()
     const upload = { ...file, from: await sent(owner, 'Canvas.pdf', bytes), changeId: owner.changeId() }
@@ -150,7 +148,7 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', via: (address: string) =
       )
     }
     await office.close()
-    office = (await startServer(enabled)).office
+    office = (await startAt(place, enabled)).office
     const back = connect(reader.on(office))
     const reread = good(await back.act('fetch', { id, what: 'picture', place: 'page 2' }))
     record('restart unchanged', [0, true], [reread.revision, reread.picture === bitmap])

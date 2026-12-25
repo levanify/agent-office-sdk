@@ -5,7 +5,7 @@ import type { Database, Entered, Use } from '../store/together/transaction.ts'
 
 const most = 50_000
 type Door = Use['door']
-const integration = (who: Entered): string => (who.app === 'key' ? `key ${who.app_name}` : who.app)
+const integration = (who: Entered): string => who.app_name
 
 export class WhoUses {
   readonly #database: Database

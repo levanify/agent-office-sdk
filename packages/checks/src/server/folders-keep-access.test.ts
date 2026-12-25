@@ -4,7 +4,7 @@ import { loadFonts } from '@office/draw'
 import { readFile } from 'node:fs/promises'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { z } from 'zod'
-import { agentOf, company, emailOf, good, idIn, joins, listIn, makePlace, numberIn, openOffice, type Caller, type Company, type Place } from './test-office.ts'
+import { agentOf, company, whomOf, good, idIn, joins, listIn, makePlace, numberIn, openOffice, type Caller, type Company, type Place } from './test-office.ts'
 
 const fontFolder = new URL('../../../draw/fonts/', import.meta.url), Item = z.looseObject({ id: z.string(), title: z.string(), type: z.string().optional() })
 describe('what a folder holds, and who may see it', () => {
@@ -59,7 +59,7 @@ describe('what a folder holds, and who may see it', () => {
   it('G05 keeps a restricted file restricted wherever it is moved, and shows a file to new people only after a yes', async () => {
     const ivy = await joins(office, acme, 'ivy', 'editor'), from = await folder('From'), to = await folder('To'), secret = await hidden('Payroll', from), other = good(await office.settings.addWorkspace(boss.key, 'Others', 'UTC')).id
     await joins(office, acme, 'out')
-    await shares(other, { kind: 'give', to: emailOf(acme, 'out'), role: 'viewer' })
+    await shares(other, { kind: 'give', to: whomOf(acme, 'out'), role: 'viewer' })
     const moved = await changes(boss, { edit: 'moveItems', ids: [secret], in: to })
     expect([await sees(ivy, secret), await inside(ivy, to), await inside(boss, to)]).toEqual([false, [], ['Payroll']])
     await undoes(boss, moved)

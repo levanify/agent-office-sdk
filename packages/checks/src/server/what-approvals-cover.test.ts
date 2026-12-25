@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { z } from 'zod'
 import { isRefusal, type ActionName } from '@office/core'
 import type { Office, Reply } from '@office/server'
-import { agentOf, company, emailOf, good, idIn, joins, listIn, makePlace, openOffice, type Caller, type Company, type Place } from './test-office.ts'
+import { agentOf, company, whomOf, good, idIn, joins, listIn, makePlace, openOffice, type Caller, type Company, type Place } from './test-office.ts'
 
 describe('what an approval covers, and what it answers', () => {
   let place: Place, office: Office, acme: Company, mia: Caller
@@ -78,7 +78,7 @@ describe('what an approval covers, and what it answers', () => {
     const { boss } = acme, agent = await agentOf(boss), { deck, changes } = await linked('Asked twice'), secret = await boss.note('Asked twice, third', [9]), made = await agent.do('create', { type: 'document', title: 'Made and taken back', in: acme.shared }), look = await agent.read(deck)
     const draft = idIn(await agent.edit(deck, [shows('L1', secret)], { draft: 'new' }), 'draft')
     const wishes: readonly (readonly [ActionName, Readonly<Record<string, unknown>>])[] = [
-      ['delete', { id: deck }], ['share', { id: deck, change: { kind: 'give', to: 'everyone', role: 'viewer' } }], ['undo', { of: changes }], ['undo', { of: [idIn(made, 'change')] }], ['restore', { id: deck, revision: 3, baseRevision: 5 }], ['merge', { id: deck, draft, baseRevision: 5 }],
+      ['delete', { id: deck }], ['share', { id: deck, change: { kind: 'restrict', on: true } }], ['undo', { of: changes }], ['undo', { of: [idIn(made, 'change')] }], ['restore', { id: deck, revision: 3, baseRevision: 5 }], ['merge', { id: deck, draft, baseRevision: 5 }],
       ['edit', { id: deck, request: idIn(look, 'request'), seen: [idIn(look, 'seen')], baseRevision: 5, edits: [shows('L1', secret)] }],
     ]
     for (const [name, wish] of wishes) {
@@ -102,6 +102,6 @@ describe('what an approval covers, and what it answers', () => {
     expect(await merge()).toMatchObject({ status: 'needs_review' })
     for (const { item } of await clashes()) await mia.do('decide', { id: draft, decisions: [{ item, choice: 'draft' }] })
     expect(await merge()).toMatchObject({ status: 'merged' })
-    expect(emailOf(acme, 'mia')).toContain('mia')
+    expect(whomOf(acme, 'mia')).toContain('mia')
   })
 })

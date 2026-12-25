@@ -110,7 +110,7 @@ export default defineConfig(({ mode }) => ({
   server: {
     port: 5173,
     proxy: Object.fromEntries(
-      ['/v1', '/live', '/sign-in', '/sign-out', '/mcp'].map((path) => [path, { target: server, ws: path === '/live' }]),
+      ['/v1', '/live', '/access', '/.well-known', '/organisation', '/mcp'].map((path) => [path, { target: server, ws: path === '/live' }]),
     ),
   },
 }))

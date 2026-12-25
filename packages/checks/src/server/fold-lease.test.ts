@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { openFiles } from './changed-in-office.ts'
 import { overHttp } from './over-http.ts'
 import { overMcp } from './over-mcp.ts'
-import { agentOf, emailOf, good, idIn } from './test-office.ts'
+import { agentOf, whomOf, good, idIn } from './test-office.ts'
 
 it('W08 T06 retires deleted folds and enforces private expiry and removal of access [cap:ACTION-SESSION] [cap:DO-14]', async () => {
   const files = await openFiles()
@@ -66,7 +66,7 @@ it('W08 T06 retires deleted folds and enforces private expiry and removal of acc
     const restarted = await start(2)
     const current = { ...inspect, session: idIn(restarted, 'session') }
     expect(current.session).not.toEqual(session)
-    const removal = await boss.do('share', { id: acme.shared, change: { kind: 'remove', from: emailOf(acme, 'mia') } })
+    const removal = await boss.do('share', { id: acme.shared, change: { kind: 'remove', from: whomOf(acme, 'mia') } })
     good(await boss.approve(removal))
     for (const who of [http, overMcp(agent, origin)])
       expect(await who.send('session', { id, changeId: who.changeId(), command: current })).toHaveProperty(

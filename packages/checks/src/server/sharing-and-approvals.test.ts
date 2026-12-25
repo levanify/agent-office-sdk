@@ -1,36 +1,35 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { agentOf, company, emailOf, good, idIn, joins, listIn, makePlace, openOffice, type Caller, type Company, type Place } from './test-office.ts'
-import { z } from 'zod'
+import { agentOf, company, whomOf, good, idIn, joins, leaves, everybodyIn, makePlace, openOffice, type Caller, type Company, type Place } from './test-office.ts'
 import type { Office } from '@office/server'
 
 describe('sharing, approvals and the bin', () => {
   let place: Place, office: Office, acme: Company
   beforeAll(async () => { place = await makePlace(); office = openOffice(place); acme = await company(office, 'acme') }, 60_000)
   afterAll(async () => { await office.close(); await place.drop() })
-  const give = async (who: Caller, id: string, name: string, role: string) => who.approve(await who.send('share', { id, change: { kind: 'give', to: emailOf(acme, name), role }, changeId: who.changeId() }))
+  const give = async (who: Caller, id: string, name: string, role: string) => who.approve(await who.send('share', { id, change: { kind: 'give', to: whomOf(acme, name), role }, changeId: who.changeId() }))
   const ask = (who: Caller, id: string, change: Readonly<Record<string, unknown>>) => who.send('share', { id, change, changeId: who.changeId() })
 
-  it('P05 waits for a person when an agent shares, shows who will read it, and works once', async () => {
-    const dan = await joins(office, acme, 'dan'), id = await acme.boss.note('Plan', ['x']), agent = await agentOf(acme.boss)
-    expect(await dan.send('fetch', { id })).toMatchObject({ refused: 'not_found' })
-    const changeId = agent.changeId(), input = { id, change: { kind: 'give', to: emailOf(acme, 'dan'), role: 'viewer' }, changeId }, asked = await agent.send('share', input), approval = idIn(good(asked), 'approvalUrl').split('/').at(-1) ?? ''
+  it('P05 waits for a person when an agent restricts a file, says what it means, works once, and lets no agent share', async () => {
+    const dan = await joins(office, acme, 'dan', 'viewer'), id = await acme.boss.note('Plan', ['x'], acme.shared), agent = await agentOf(acme.boss)
+    for (const change of [{ kind: 'give', to: whomOf(acme, 'dan'), role: 'editor' }, { kind: 'remove', from: whomOf(acme, 'dan') }]) expect(await ask(agent, id, change)).toMatchObject({ refused: 'not_allowed' })
+    const input = { id, change: { kind: 'restrict', on: true }, changeId: agent.changeId() }, asked = await agent.send('share', input), approval = idIn(good(asked), 'approvalUrl').split('/').at(-1) ?? ''
     expect(asked).toMatchObject({ status: 'waiting_for_approval' })
     expect(await agent.send('decide', { id: approval, decisions: [{ item: approval, choice: 'approve' }], changeId: agent.changeId() })).toMatchObject({ refused: 'not_allowed' })
     expect(await dan.send('decide', { id: approval, decisions: [{ item: approval, choice: 'approve' }], changeId: dan.changeId() })).toMatchObject({ refused: 'not_found' })
-    expect(await dan.send('fetch', { id })).toMatchObject({ refused: 'not_found' })
+    expect(await dan.lines(id)).toEqual(['x'])
     expect((await agent.do('fetch', { id: approval, what: 'approval' }))['approval']).toBe('waiting')
     expect(await acme.boss.approve(asked)).toMatchObject({ status: 'done' })
-    expect(await dan.lines(id)).toEqual(['x'])
+    expect(await dan.send('fetch', { id })).toMatchObject({ refused: 'not_found' })
     expect(await acme.boss.approve(asked)).toMatchObject({ refused: 'invalid' })
     expect(await agent.send('share', input)).toMatchObject({ status: 'done' })
     expect((await agent.do('fetch', { id: approval, what: 'approval' }))['approval']).toBe('approved')
   })
   it('P05 refuses an approval when what it would do has changed, and after 24 hours', async () => {
-    const eve = await joins(office, acme, 'eve'), id = await acme.boss.note('Moving', ['x']), asked = await ask(acme.boss, id, { kind: 'give', to: emailOf(acme, 'eve'), role: 'editor' })
+    const eve = await joins(office, acme, 'eve'), id = await acme.boss.note('Moving', ['x']), asked = await ask(acme.boss, id, { kind: 'give', to: whomOf(acme, 'eve'), role: 'editor' })
     await give(acme.boss, id, 'eve', 'viewer')
     expect(await acme.boss.approve(asked)).toMatchObject({ refused: 'changed_since' })
     expect(await eve.tryEdit(id, [{ edit: 'deleteLine', at: 'L1' }])).toMatchObject({ refused: 'not_allowed' })
-    const late = await ask(acme.boss, id, { kind: 'give', to: emailOf(acme, 'eve'), role: 'owner' })
+    const late = await ask(acme.boss, id, { kind: 'give', to: whomOf(acme, 'eve'), role: 'owner' })
     await place.database.ask("update approval set ends_at = now() - interval '1 second' where state = 'waiting'")
     expect(await acme.boss.approve(late)).toMatchObject({ refused: 'invalid' })
   })
@@ -38,8 +37,8 @@ describe('sharing, approvals and the bin', () => {
     const fay = await joins(office, acme, 'fay'), id = await acme.boss.note('Mine', ['x'])
     await give(acme.boss, id, 'fay', 'editor')
     expect(await fay.lines(id)).toEqual(['x'])
-    expect(await ask(fay, id, { kind: 'give', to: 'everyone', role: 'viewer' })).toMatchObject({ refused: 'not_allowed' })
-    good(await acme.boss.approve(await ask(acme.boss, id, { kind: 'remove', from: emailOf(acme, 'fay') })))
+    expect(await ask(fay, id, { kind: 'give', to: everybodyIn(acme), role: 'viewer' })).toMatchObject({ refused: 'not_allowed' })
+    good(await acme.boss.approve(await ask(acme.boss, id, { kind: 'remove', from: whomOf(acme, 'fay') })))
     expect(await fay.send('fetch', { id })).toMatchObject({ refused: 'not_found' })
     expect(await fay.tryEdit(id, [])).toMatchObject({ refused: 'not_found' })
   })
@@ -65,8 +64,8 @@ describe('sharing, approvals and the bin', () => {
     await joins(office, acme, 'jon')
     await acme.boss.edit(id, [{ edit: 'setSecret', at: 'L1', text: 'only for us' }])
     const copy = idIn(await ivy.do('create', { type: 'document', title: 'First copy', from: id })), second = idIn(await ivy.do('create', { type: 'document', title: 'Second copy', from: copy }))
-    expect(await ask(ivy, second, { kind: 'give', to: emailOf(acme, 'jon'), role: 'editor' })).toMatchObject({ refused: 'not_allowed' })
-    expect(await ask(ivy, second, { kind: 'give', to: emailOf(acme, 'jon'), role: 'viewer' })).toMatchObject({ status: 'waiting_for_approval' })
+    expect(await ask(ivy, second, { kind: 'give', to: whomOf(acme, 'jon'), role: 'editor' })).toMatchObject({ refused: 'not_allowed' })
+    expect(await ask(ivy, second, { kind: 'give', to: whomOf(acme, 'jon'), role: 'viewer' })).toMatchObject({ status: 'waiting_for_approval' })
   })
   it('P07 moves a folder to the bin only as it was approved, and brings everything back', async () => {
     const folder = idIn(await acme.boss.do('create', { type: 'folder', title: 'Deals', in: acme.shared })), one = await acme.boss.note('First', ['1'], folder)
@@ -82,9 +81,7 @@ describe('sharing, approvals and the bin', () => {
   it('P09 ends everything of a person who is removed from the organisation', async () => {
     const kim = await joins(office, acme, 'kim', 'editor'), agent = await agentOf(kim), id = await acme.boss.note('Team file', ['x'], acme.shared)
     expect(await agent.lines(id)).toEqual(['x'])
-    const people = await office.settings.people(acme.boss.key), its = listIn({ people }, 'people', z.object({ id: z.string(), name: z.string() })).find((p) => p.name === 'kim')?.id ?? ''
-    expect(await office.settings.removePerson(kim.key, its)).toMatchObject({ refused: 'not_allowed' })
-    expect(await office.settings.removePerson(acme.boss.key, its)).toBe(true)
+    await leaves(office, acme, 'kim')
     for (const who of [kim, agent]) expect(await who.send('fetch', { id })).toMatchObject({ refused: 'no_session' })
   })
   it('P10 lets an agent that may only read do nothing else', async () => {

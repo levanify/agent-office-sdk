@@ -5,7 +5,7 @@ import { Browser } from './browser.ts'
 import { pausedAfter, waitsOrEnds } from './pausing.ts'
 import { agentOf, company, good, idIn, joins, makePlace, openOffice, saying, type Caller, type Company, type Place } from './test-office.ts'
 
-const trial = { name: 'trial', files: 2, people: 3, agentWork: 3, requests: 40, days: 14 }, create = (title: string, changeId: string, into: string) => ({ type: 'document', title, changeId, in: into })
+const trial = { name: 'trial', files: 2, agentWork: 3, requests: 40, days: 14 }, create = (title: string, changeId: string, into: string) => ({ type: 'document', title, changeId, in: into })
 const full = (part: string) => ({ refused: 'not_allowed', message: saying(part) }), usedUp = (part: string) => ({ refused: 'too_many', message: saying(part) })
 
 describe('V06 a server with plans', () => {
@@ -38,7 +38,7 @@ describe('V06 a server with plans', () => {
   })
   it('V06 shows an administrator the plan and what is used of it, and nobody else', async () => {
     const its = await company(office, 'shown'), ben = await joins(office, its, 'ben', 'editor'), { port } = await office.listen({ port: 0 })
-    const asks = async (who: Caller): Promise<unknown> => (await new Browser(`http://127.0.0.1:${port}`).send('GET', '/v1/organisation', undefined, { authorization: `Bearer ${who.key}` })).json
+    const asks = async (who: Caller): Promise<unknown> => (await new Browser(`http://127.0.0.1:${port}`).send('GET', '/v1/organisation', undefined, who.shows)).json
     await its.boss.note('First', ['one'], its.shared)
     await (await agentOf(its.boss)).do('search', { query: 'one' })
     const shown = await asks(its.boss)
@@ -66,20 +66,6 @@ describe('V06 a server with plans', () => {
     expect(await boss.lines(id)).toEqual(['zero', 'one'])
     expect(await boss.send('create', create('Third', boss.changeId(), shared))).toMatchObject(full('room for 1 files'))
   })
-  it('V06 lets exactly one of two people in who accept the last place at the same moment', async () => {
-    const its = await company(office, 'people')
-    await joins(office, its, 'ben')
-    const arrives = async (name: string): Promise<() => Promise<string | Refusal>> => {
-      const { key } = good(await office.settings.invite(its.boss.key, `${name}@people.test`, false)), { arrival } = await office.signIn.arrive({ issuer: 'https://test', subject: `${name}@people`, email: `${name}@people.test`, emailChecked: true, name })
-      return () => office.signIn.acceptInvite(arrival, key)
-    }
-    const cara = await arrives('cara'), dan = await arrives('dan'), [one, two] = await bothAtOnce('member', its, cara, dan)
-    expect(one).toBe(its.id)
-    expect(two).toMatchObject(full('room for 3 people'))
-    expect(await office.settings.invite(its.boss.key, 'eve@people.test', false)).toMatchObject(full('room for 3 people'))
-    expect(await rowsOf(its, 'member')).toBe(3)
-  })
-
   const search = (its: Caller): Promise<Reply | Refusal> => its.send('search', { query: 'plan' })
   it('V06 gives the last step of the day to one of two agents, counts a repeated request once, and leaves people alone', async () => {
     const its = await company(office, 'agents'), { boss, shared } = its, id = await boss.note('Plan', ['one'], shared), agent = await agentOf(boss), other = await agentOf(boss), changeId = agent.changeId()
@@ -105,7 +91,7 @@ describe('V06 a server with plans', () => {
   it('V06 writes nothing for an agent whose day is used up, and tells it over HTTP when to try again', async () => {
     const its = await company(office, 'tomorrow'), { boss, shared } = its, agent = await agentOf(boss), { port } = await office.listen({ port: 0 })
     for (let i = 0; i < 3; i++) good(await search(agent))
-    const answer = await fetch(`http://127.0.0.1:${port}/v1/create`, { method: 'POST', headers: { authorization: `Bearer ${agent.key}`, 'content-type': 'application/json' }, body: JSON.stringify(create('Too late', agent.changeId(), shared)) })
+    const answer = await fetch(`http://127.0.0.1:${port}/v1/create`, { method: 'POST', headers: { ...agent.shows, 'content-type': 'application/json' }, body: JSON.stringify(create('Too late', agent.changeId(), shared)) })
     expect(answer.status).toBe(429)
     const wait = Number(answer.headers.get('retry-after')), untilMidnight = 86_400 - (Date.now() / 1_000) % 86_400
     expect(Math.abs(wait - untilMidnight)).toBeLessThan(5)
@@ -128,7 +114,7 @@ describe('V06 a server with plans', () => {
   it('V06 stops an agent in a loop at the number of its plan, with a time to try again, and nobody else', async () => {
     const looping = await company(office, 'looping'), quiet = await company(office, 'quiet'), agent = await agentOf(looping.boss), { port } = await office.listen({ port: 0 })
     await change(looping, 'agent_work = null')
-    const asks = (its: Caller): Promise<Response> => fetch(`http://127.0.0.1:${port}/v1/search`, { method: 'POST', headers: { authorization: `Bearer ${its.key}`, 'content-type': 'application/json' }, body: '{"query":"plan"}' })
+    const asks = (its: Caller): Promise<Response> => fetch(`http://127.0.0.1:${port}/v1/search`, { method: 'POST', headers: { ...its.shows, 'content-type': 'application/json' }, body: '{"query":"plan"}' })
     expect((await asks(agent)).status).toBe(200)
     const answers = await Promise.all(Array.from({ length: 120 }, () => asks(agent)))
     const tooMany = answers.filter((answer) => answer.status === 429)

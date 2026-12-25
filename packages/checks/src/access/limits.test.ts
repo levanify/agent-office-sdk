@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { limits } from '@office/server'
 import { Browser } from '../server/browser.ts'
 import { goesLive, type LivePerson } from '../server/live-person.ts'
-import { agentOf, Caller, company, good, joins, makePlace, openOffice, type Company, type Place } from '../server/test-office.ts'
+import { headersOf, agentOf, Caller, company, good, joins, makePlace, openOffice, type Company, type Place } from '../server/test-office.ts'
 import type { Office } from '@office/server'
 
 const slowest = (times: readonly number[]): number => Math.max(...times)
@@ -45,25 +45,25 @@ describe('how much one may ask for', () => {
   }, 600_000)
   it('V11 refuses more than one key, one person or one address may ask for in a minute, also for settings and tickets', async () => {
     const who = await joins(office, acme, 'cleo'), web = new Browser(origin), answers: number[] = []
-    for (let i = 0; i < limits.inAMinute.key + 20; i += 20) answers.push(...(await Promise.all(Array.from({ length: 20 }, () => web.get('/v1/people', { authorization: `Bearer ${who.key}` })))).map((p) => p.status))
+    for (let i = 0; i < limits.inAMinute.key + 20; i += 20) answers.push(...(await Promise.all(Array.from({ length: 20 }, () => web.get('/v1/people', who.shows)))).map((p) => p.status))
     expect([answers.filter((s) => s === 200).length, answers.at(-1)]).toEqual([limits.inAMinute.key, 429])
     for (const [method, path] of [['GET', '/v1/me'], ['POST', '/v1/ticket'], ['POST', '/v1/fetch'], ['GET', `/v1/files/a_${'0'.repeat(22)}/snapshot`]] as const) {
-      const page = await web.send(method, path, method === 'POST' ? {} : undefined, { authorization: `Bearer ${who.key}` })
+      const page = await web.send(method, path, method === 'POST' ? {} : undefined, who.shows)
       expect([path, page.status, page.headers.get('retry-after')]).toEqual([path, 429, '60'])
     }
-    expect((await web.get('/v1/people', { authorization: `Bearer ${acme.boss.key}` })).status).toBe(200)
+    expect((await web.get('/v1/people', acme.boss.shows)).status).toBe(200)
   }, 600_000)
   it('V11 adds up all keys of one person', async () => {
     const who = await joins(office, bolt, 'dana'), keys = [who, ...await Promise.all(Array.from({ length: 4 }, () => agentOf(who)))], web = new Browser(origin)
-    for (const { key } of keys) expect((await web.get('/v1/me', { authorization: `Bearer ${key}` })).status).toBe(200)
+    for (const { key } of keys) expect((await web.get('/v1/me', headersOf(key))).status).toBe(200)
     let fine = 0
-    for (let i = 0; i < Math.ceil(limits.inAMinute.person / 100) + 15; i++) fine += (await Promise.all(Array.from({ length: 100 }, (_, n) => web.get('/v1/me', { authorization: `Bearer ${(keys[n % keys.length] ?? who).key}` })))).filter((p) => p.status === 200).length
+    for (let i = 0; i < Math.ceil(limits.inAMinute.person / 100) + 15; i++) fine += (await Promise.all(Array.from({ length: 100 }, (_, n) => web.get('/v1/me', (keys[n % keys.length] ?? who).shows)))).filter((p) => p.status === 200).length
     expect(fine).toBeLessThanOrEqual(limits.inAMinute.person)
     expect(fine).toBeGreaterThan(limits.inAMinute.person * 0.9)
     expect(good(await new Caller(office, bolt.boss.key).send('search', { query: 'x' }))).toBeDefined()
   }, 600_000)
   it('V11 counts every call of an MCP message that holds many, and takes at most 50 in one', async () => {
-    const who = await agentOf(await joins(office, bolt, 'eve')), web = new Browser(origin), headers = { accept: 'application/json, text/event-stream', authorization: `Bearer ${who.key}` }
+    const who = await agentOf(await joins(office, bolt, 'eve')), web = new Browser(origin), headers = { accept: 'application/json, text/event-stream', ...who.shows }
     const sends = async (many: number): Promise<number> => (await web.post('/mcp', Array.from({ length: many }, (_, id) => ({ jsonrpc: '2.0', id, method: 'tools/call', params: { name: 'search', arguments: { query: 'x' } } })), headers)).status
     expect(await sends(limits.callsInOneMessage + 1)).toBe(429)
     let taken = 0

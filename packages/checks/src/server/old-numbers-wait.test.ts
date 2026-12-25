@@ -79,7 +79,7 @@ describe('a number that is out of date, kept as if it were certain', () => {
   }, 170_000)
   it('S19 keeps in the history that a person let an old number stand while working in the open file', async () => {
     const { acme, its } = office
-    const answer = await fetch(`${its.origin}/v1/files/${prices}/snapshot`, { headers: { authorization: `Bearer ${acme.boss.key}` } }), person = goesLive(its.office, acme.boss, prices), { revision } = await person.next('welcome')
+    const answer = await fetch(`${its.origin}/v1/files/${prices}/snapshot`, { headers: acme.boss.shows }), person = goesLive(its.office, acme.boss, prices), { revision } = await person.next('welcome')
     const copy = new LocalCopy(sheet, new Uint8Array(await answer.arrayBuffer()), revision), nothing = (): undefined => undefined
     const made = copy.edit([copies('M1')], { ids: { next: () => randomUUID().replaceAll('-', '') }, author: 'me', authorName: 'boss', now: new Date().toISOString(), linked: nothing, upload: nothing }, acme.boss.changeId(), 'Copied')
     if ('refusal' in made) throw new Error(made.refusal.message)

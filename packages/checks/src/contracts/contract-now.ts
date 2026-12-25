@@ -7,6 +7,7 @@ import { sheet } from '@office/sheet'
 import { z } from 'zod'
 import { componentsNow } from './components.ts'
 import { Saved, type SavedContract } from './saved-contract.ts'
+import { somePeople } from '../server/test-office.ts'
 
 const fonts = new URL('../../../draw/fonts/', import.meta.url)
 const shape = (schema: z.ZodType): unknown => z.toJSONSchema(schema, { io: 'input', unrepresentable: 'any' })
@@ -14,7 +15,7 @@ interface Kept { readonly name: string; readonly version: number; readonly store
 const recorded = (...steps: readonly Kept[]): unknown => Object.fromEntries(steps.map((s) => [s.name, { version: s.version, stored: shape(s.stored), ...(s.older.length > 0 ? { older: Object.fromEntries(s.older.map((o) => [String(o.version), shape(o.stored)])) } : {}) }]))
 
 async function addresses(): Promise<readonly string[]> {
-  const office = createServer({ database: { owner: 'postgres://nobody@127.0.0.1:1/nothing', password: 'none' }, files: fileURLToPath(fonts), origin: 'http://127.0.0.1', types: [], report: () => undefined })
+  const office = createServer({ database: { owner: 'postgres://nobody@127.0.0.1:1/nothing', password: 'none' }, files: fileURLToPath(fonts), origin: 'http://127.0.0.1', people: somePeople(), types: [], report: () => undefined })
   const all = addressesIn(office.http)
   await office.close()
   return all

@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { z } from 'zod'
 import { fileWorkers, joinedTypes, type Office } from '@office/server'
 import { Browser } from './browser.ts'
-import { company, emailOf, good, idIn, joins, listIn, makePlace, openOffice, saying, type Caller, type Company, type Place } from './test-office.ts'
+import { company, whomOf, good, idIn, joins, listIn, makePlace, openOffice, saying, type Caller, type Company, type Place } from './test-office.ts'
 
 const fontFolder = new URL('../../../draw/fonts/', import.meta.url), Step = z.looseObject({ place: z.string(), from: z.string(), id: z.string().optional() })
 const filing = (pages: number): Uint8Array => new TextEncoder().encode(`%PDF-1.4\n1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n2 0 obj << /Type /Pages /Kids [${Array.from({ length: pages }, (_, n) => `${n + 3} 0 R`).join(' ')}] /Count ${pages} >> endobj\n${Array.from({ length: pages }, (_, n) => `${n + 3} 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 100 100] >> endobj\n`).join('')}trailer << /Root 1 0 R >>\n%%EOF\n`)
@@ -24,7 +24,7 @@ describe('filings that numbers are traced to', () => {
     await fetch(idIn(sent, 'url'), { method: 'PUT', body: Buffer.from(bytes), headers: { 'content-type': 'application/octet-stream' } })
     return idIn(sent, 'uploadId')
   }
-  const opens = (who: Caller, id: string) => new Browser(origin).get(`/v1/sources/${id}`, { authorization: `Bearer ${who.key}` })
+  const opens = (who: Caller, id: string) => new Browser(origin).get(`/v1/sources/${id}`, who.shows)
   const model = async (): Promise<string> => { const id = idIn(await acme.boss.do('create', { type: 'spreadsheet', title: 'Model' })); await acme.boss.edit(id, [{ edit: 'setCells', at: 'Sheet1!A1', values: [['Revenue', 60]] }]); return id }
   const cite = (id: string, upload: string, page?: number, who = acme.boss) => who.tryEdit(id, [{ edit: 'citeSource', at: 'Sheet1!B1', upload, quote: '60', ...(page === undefined ? {} : { page }) }])
 
@@ -35,7 +35,7 @@ describe('filings that numbers are traced to', () => {
     const [step] = listIn(await acme.boss.do('fetch', { id, what: 'trace', place: 'Sheet1!B1' }), 'sources', Step).filter((s) => s.id === source)
     expect(step?.from).toContain('"Annual report (2026).pdf", page 400')
     expect((await opens(ben, source)).status).toBe(404)
-    good(await acme.boss.approve(await acme.boss.send('share', { id, change: { kind: 'give', to: emailOf(acme, 'ben'), role: 'viewer' }, changeId: acme.boss.changeId() })))
+    good(await acme.boss.approve(await acme.boss.send('share', { id, change: { kind: 'give', to: whomOf(acme, 'ben'), role: 'viewer' }, changeId: acme.boss.changeId() })))
     const page = await opens(ben, source)
     expect([page.status, page.headers.get('content-type'), page.headers.get('x-office-pages'), page.text.length]).toEqual([200, 'application/pdf', '400', bytes.length])
     expect(page.headers.get('content-disposition')).toMatch(/^inline/)

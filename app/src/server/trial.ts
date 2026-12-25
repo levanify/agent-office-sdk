@@ -3,8 +3,8 @@ import { z } from 'zod'
 
 const most = z.number().int().min(1).nullable(), secondsForAnAnswer = 10
 const Sender = z.strictObject({ address: z.url({ protocol: /^https?$/ }), from: z.string().min(3), secret: z.string().min(1) })
-const TrialFile = z.strictObject({ days: z.number().int().min(1).max(365), files: most, people: most, agentWork: most, requests: most, agentWorkOfAllTrials: z.number().int().min(1), letters: z.union([z.literal('print'), Sender]) })
-const example = '{ "days": 14, "files": 20, "people": 3, "agentWork": 200, "requests": 600, "agentWorkOfAllTrials": 20000, "letters": "print" }'
+const TrialFile = z.strictObject({ days: z.number().int().min(1).max(365), files: most, agentWork: most, requests: most, agentWorkOfAllTrials: z.number().int().min(1), letters: z.union([z.literal('print'), Sender]) })
+const example = '{ "days": 14, "files": 20, "agentWork": 200, "requests": 600, "agentWorkOfAllTrials": 20000, "letters": "print" }'
 
 const sentBy = ({ address, from, secret }: z.infer<typeof Sender>) => async ({ to, subject, text }: Letter): Promise<void> => {
   const { ok, status } = await fetch(address, { method: 'POST', redirect: 'error', signal: AbortSignal.timeout(secondsForAnAnswer * 1_000), headers: { 'content-type': 'application/json', authorization: `Bearer ${secret}` }, body: JSON.stringify({ from, to, subject, text }) })

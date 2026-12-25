@@ -24,7 +24,7 @@ it('L09 loads full PDF pages only near what is in view and reuses visible thumbn
       }),
     )
     const { page, context } = await site.window({ width: 680, height: 720 })
-    await context.addCookies([{ name: 'office', value: viewer.key, url: site.address }])
+    await context.addCookies(viewer.cookies(site.address))
     const places: string[] = []
     const picture = z.object({ id: z.literal(id), what: z.literal('picture'), place: z.string() })
     page.on('request', (request) => {

@@ -45,6 +45,7 @@ export const restore = (): Carried =>
       input.id.startsWith('a_') && input.revision !== undefined
         ? [{ artifact: input.id, branch: 'main', how: 'save' as const }]
         : [],
+    before: ({ hearWhoIsThere }, key) => hearWhoIsThere(key),
     run: async (work, call, input) => {
       if (input.id.startsWith('f_')) {
         const its = await work.tx.one(folder.one, { id: input.id })
