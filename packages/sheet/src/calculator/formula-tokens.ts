@@ -75,16 +75,17 @@ const trimmedForms: ReadonlyMap<string, string> = new Map([
   ['_XLFN._TRO_TRAILING', '2'],
   ['_XLFN._TRO_ALL', '3'],
 ])
-const trimmed =
-  /"(?:[^"]|"")*"|((?:(?:'(?:[^']|'')+'|[\w.\u0080-\uffff]+)!)?\$?(?:[A-Za-z]{1,3}\$?\d{1,7}|[A-Za-z]{1,3}|\d{1,7}))(\.?):(\.?)(\$?(?:[A-Za-z]{1,3}\$?\d{1,7}|[A-Za-z]{1,3}|\d{1,7}))(?![\w.(])/g
 const withoutTrimSigns = (text: string): string =>
   !/\.:|:\./.test(text)
     ? text
-    : text.replace(trimmed, (all: string, from: string | undefined, first: string, last: string, to: string) => {
-        if (from === undefined || (first === '' && last === '')) return all
-        const which = (first === '' ? 0 : 1) + (last === '' ? 0 : 2)
-        return `TRIMRANGE(${from}:${to},${which},${which})`
-      })
+    : text.replace(
+        /"(?:[^"]|"")*"|((?:(?:'(?:[^']|'')+'|[\w.\u0080-\uffff]+)!)?\$?(?:[A-Za-z]{1,3}\$?\d{1,7}|[A-Za-z]{1,3}|\d{1,7}))(\.?):(\.?)(\$?(?:[A-Za-z]{1,3}\$?\d{1,7}|[A-Za-z]{1,3}|\d{1,7}))(?![\w.(])/g,
+        (all: string, from: string | undefined, first: string, last: string, to: string) => {
+          if (from === undefined || (first === '' && last === '')) return all
+          const which = (first === '' ? 0 : 1) + (last === '' ? 0 : 2)
+          return `TRIMRANGE(${from}:${to},${which},${which})`
+        },
+      )
 export function tokensIn(typed: string): readonly Token[] {
   const text = withoutTrimSigns(typed)
   const next = new RegExp(pattern, 'gy'),

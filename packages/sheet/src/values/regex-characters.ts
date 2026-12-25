@@ -1,9 +1,10 @@
 import { BadPattern, type CharacterTest } from './regex-parts.ts'
 
-const between =
-  (from: number, to: number): CharacterTest =>
+type Ranges = readonly (readonly [from: number, to: number])[]
+const inRanges =
+  (ranges: Ranges): CharacterTest =>
   (c) =>
-    c >= from && c <= to
+    ranges.some(([from, to]) => c >= from && c <= to)
 export const anyOf =
   (tests: readonly CharacterTest[]): CharacterTest =>
   (c) =>
@@ -12,70 +13,116 @@ export const not =
   (test: CharacterTest): CharacterTest =>
   (c) =>
     !test(c)
-const digit = between(48, 57),
-  lower = between(97, 122),
-  upper = between(65, 90),
-  letter = anyOf([lower, upper]),
-  blank: CharacterTest = (c) => c === 32 || c === 9,
-  space = anyOf([between(9, 13), (c) => c === 32]),
-  inLine = not((c) => c === 10)
-export const isWordPart: CharacterTest = anyOf([letter, digit, (c) => c === 95])
+const isDigit: CharacterTest = (c) => c >= 48 && c <= 57
+const isSpace: CharacterTest = (c) => c === 32 || (c >= 9 && c <= 13)
+const isVertical: CharacterTest = (c) => (c >= 10 && c <= 13) || c === 133 || c === 8232 || c === 8233
+const isHorizontal: CharacterTest = (c) =>
+  c === 32 || c === 9 || (c >= 8192 && c <= 8202) || [160, 5760, 6158, 8239, 8287, 12_288].includes(c)
+export const isWordPart: CharacterTest = (c) => isDigit(c) || (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || c === 95
 export const isLineBreak: CharacterTest = (c) => c === 10
 export const anything: CharacterTest = () => true
-export const notLineBreak = inLine
+export const notLineBreak: CharacterTest = (c) => c !== 10
 
-const named: Readonly<Record<string, CharacterTest>> = {
-  alpha: letter,
-  digit,
-  alnum: anyOf([letter, digit]),
-  upper,
-  lower,
-  space,
-  blank,
-  punct: anyOf([between(33, 47), between(58, 64), between(91, 96), between(123, 126)]),
-  word: isWordPart,
-  xdigit: anyOf([digit, between(97, 102), between(65, 70)]),
-  cntrl: anyOf([between(0, 31), (c) => c === 127]),
-  print: between(32, 126),
-  graph: between(33, 126),
-  ascii: between(0, 127),
-}
+const named: ReadonlyMap<string, Ranges> = new Map<string, Ranges>([
+  [
+    'alpha',
+    [
+      [65, 90],
+      [97, 122],
+    ],
+  ],
+  ['digit', [[48, 57]]],
+  [
+    'alnum',
+    [
+      [48, 57],
+      [65, 90],
+      [97, 122],
+    ],
+  ],
+  ['upper', [[65, 90]]],
+  ['lower', [[97, 122]]],
+  [
+    'space',
+    [
+      [9, 13],
+      [32, 32],
+    ],
+  ],
+  [
+    'blank',
+    [
+      [9, 9],
+      [32, 32],
+    ],
+  ],
+  [
+    'punct',
+    [
+      [33, 47],
+      [58, 64],
+      [91, 96],
+      [123, 126],
+    ],
+  ],
+  [
+    'word',
+    [
+      [48, 57],
+      [65, 90],
+      [95, 95],
+      [97, 122],
+    ],
+  ],
+  [
+    'xdigit',
+    [
+      [48, 57],
+      [65, 70],
+      [97, 102],
+    ],
+  ],
+  [
+    'cntrl',
+    [
+      [0, 31],
+      [127, 127],
+    ],
+  ],
+  ['print', [[32, 126]]],
+  ['graph', [[33, 126]]],
+  ['ascii', [[0, 127]]],
+])
 export function namedCharacters(name: string): CharacterTest {
   const wanted = name.startsWith('^') ? name.slice(1) : name,
-    test = Object.hasOwn(named, wanted) ? named[wanted] : undefined
-  if (test === undefined) throw new BadPattern(`There is no kind of character named ${wanted}`)
-  return name.startsWith('^') ? not(test) : test
+    ranges = named.get(wanted)
+  if (ranges === undefined) throw new BadPattern(`There is no kind of character named ${wanted}`)
+  return name.startsWith('^') ? not(inRanges(ranges)) : inRanges(ranges)
 }
-const vertical = anyOf([between(10, 13), (c) => c === 133 || c === 8232 || c === 8233]),
-  horizontal = anyOf([
-    blank,
-    between(8192, 8202),
-    (c) => c === 160 || c === 5760 || c === 6158 || c === 8239 || c === 8287 || c === 12288,
-  ])
-export function shorthand(letterOf: string): CharacterTest | undefined {
-  switch (letterOf) {
+export function shorthand(letter: string): CharacterTest | undefined {
+  switch (letter) {
     case 'd':
-      return digit
+      return isDigit
     case 'D':
-      return not(digit)
+      return not(isDigit)
     case 'w':
       return isWordPart
     case 'W':
       return not(isWordPart)
     case 's':
-      return space
+      return isSpace
     case 'S':
-      return not(space)
+      return not(isSpace)
     case 'h':
-      return horizontal
+      return isHorizontal
     case 'H':
-      return not(horizontal)
+      return not(isHorizontal)
     case 'v':
-      return vertical
+      return isVertical
     case 'V':
-      return not(vertical)
+      return not(isVertical)
     case 'N':
-      return inLine
+      return notLineBreak
   }
   return undefined
 }
@@ -148,7 +195,7 @@ export const exactly =
     c === code
 export const range = (from: number, to: number): CharacterTest => {
   if (from > to) throw new BadPattern('A range of characters ends before it starts')
-  return between(from, to)
+  return (c) => c >= from && c <= to
 }
 export const inAnyCase =
   (test: CharacterTest): CharacterTest =>

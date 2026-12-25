@@ -37,7 +37,7 @@ class PatternReader {
   #groups = 0
   #deep = 0
   constructor(text: string) {
-    this.#text = [...text]
+    this.#text = Array.from(text)
   }
   whole(flags: Flags): ReadPattern {
     const of = this.#either(flags)
@@ -48,11 +48,11 @@ class PatternReader {
     return { of, groups: this.#groups, names: this.#names }
   }
   #is(text: string): boolean {
-    return [...text].every((c, i) => this.#text[this.#at + i] === c)
+    return Array.from(text).every((c, i) => this.#text[this.#at + i] === c)
   }
   #take(text: string): boolean {
     if (!this.#is(text)) return false
-    this.#at += [...text].length
+    this.#at += Array.from(text).length
     return true
   }
   #next(): string {
@@ -233,7 +233,7 @@ class PatternReader {
     }
     if (this.#take('Q')) {
       const said = this.#until('\\E')
-      return { kind: 'all', of: [...said].map((one) => this.#one(exactly(one.codePointAt(0) ?? 0), flags)) }
+      return { kind: 'all', of: Array.from(said, (one) => this.#one(exactly(one.codePointAt(0) ?? 0), flags)) }
     }
     if (this.#take('R'))
       return { kind: 'either', of: [this.#newLine(), { kind: 'one', test: shorthand('v') ?? anything }] }

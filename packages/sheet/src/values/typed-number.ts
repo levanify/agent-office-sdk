@@ -31,15 +31,21 @@ function dateIn(text: string, thisYear: number | undefined): number | undefined 
   if (m !== null) return inMonth(fullYear(m[3] ?? ''), Number(m[1]), Number(m[2]))
   m = /^(\d{4})[/-](\d{1,2})[/-](\d{1,2})$/.exec(text)
   if (m !== null) return inMonth(Number(m[1]), Number(m[2]), Number(m[3]))
-  m = /^(\d{1,2})[- ]?([a-z]{3,9})(?:[- ,]+(\d{4}|\d{2}))?$/i.exec(text)
+  m = /^(\d{1,2})[- ]?([a-z]{3,9})(?:[- ,]*(\d{4}|\d{2}))?$/i.exec(text)
   const year = (said: string | undefined): number | undefined => (said === undefined ? thisYear : fullYear(said))
   if (m !== null) {
     const y = year(m[3])
     return y === undefined || !wholeMonth(m[2]) ? undefined : inMonth(y, named(m[2] ?? ''), Number(m[1]))
   }
-  m = /^([a-z]{3,9})[- ](\d{1,2})(?:,? +(\d{4}))$/i.exec(text)
-  if (m !== null) return wholeMonth(m[1]) ? inMonth(Number(m[3]), named(m[1] ?? ''), Number(m[2])) : undefined
-  m = /^([a-z]{3,9})[- ](\d{4})$/i.exec(text)
+  m = /^([a-z]{3,9})[- ]?(\d{1,2})(?:[- ,]+(\d{4}|\d{2}))?$/i.exec(text)
+  if (m !== null) {
+    const month = named(m[1] ?? ''),
+      second = Number(m[2]),
+      onlyYear = m[3] === undefined && second > 31,
+      y = onlyYear ? fullYear(m[2] ?? '') : year(m[3])
+    return y === undefined || !wholeMonth(m[1]) ? undefined : inMonth(y, month, onlyYear ? 1 : second)
+  }
+  m = /^([a-z]{3,9})[- ,]*(\d{4})$/i.exec(text)
   if (m !== null) return wholeMonth(m[1]) ? inMonth(Number(m[2]), named(m[1] ?? ''), 1) : undefined
   m = /^(\d{1,2})\/(\d{1,2})$/.exec(text)
   return m === null || thisYear === undefined ? undefined : inMonth(thisYear, Number(m[1]), Number(m[2]))
