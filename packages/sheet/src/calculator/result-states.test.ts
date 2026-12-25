@@ -202,7 +202,7 @@ describe('a file that may have been saved without calculating', () => {
       },
     })
     expect(made.calculator.differences()).toHaveLength(2)
-    expect(made.states('C1', 'D1')).toEqual(['saved', 'saved'])
+    expect(made.states('C1', 'D1')).toEqual(['saved', 'calculated'])
     expect(made.value('B2')).toBe('6,72,750 INR')
   })
   it('N26 moves nothing in a file that agrees, and keeps the digits Excel saved', () => {

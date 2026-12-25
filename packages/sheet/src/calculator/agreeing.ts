@@ -16,9 +16,9 @@ export const agree = (a: Scalar, b: Scalar): boolean =>
       Math.abs(a - b) <= 5e-15 * Math.max(Math.abs(a), Math.abs(b))))
 const noise = 1e-9
 const ungrouped = (text: string): string => text.replace(/(?<=\d)[, \u00a0\u202f'’](?=\d)/g, '')
-export function isAsGood(saved: Scalar, worked: Scalar): boolean {
-  if (typeof saved === 'number' && typeof worked === 'number')
-    return Math.abs(saved - worked) <= noise * Math.max(1, Math.abs(saved), Math.abs(worked))
-  if (typeof saved === 'string' && typeof worked === 'string') return ungrouped(saved) === ungrouped(worked)
-  return sameScalar(saved, worked)
+export function tellsOfAge({ saved, calculated }: { readonly saved: Scalar; readonly calculated: Scalar }): boolean {
+  if (typeof saved === 'number' && typeof calculated === 'number')
+    return Math.abs(saved - calculated) > noise * Math.max(1, Math.abs(saved), Math.abs(calculated))
+  if (typeof saved === 'string' && typeof calculated === 'string') return ungrouped(saved) !== ungrouped(calculated)
+  return !sameScalar(saved, calculated)
 }
