@@ -43,7 +43,10 @@ export interface HowToWrite {
   readonly now: string
   readonly cut?: PictureCutter | undefined
   readonly title?: string | undefined
+  readonly tidy?: (() => void) | undefined
 }
+const largeSheet = 20_000_000
+
 export interface Written {
   readonly notes?: readonly string[]
   readonly bytes: Uint8Array
@@ -70,7 +73,7 @@ export function writeWorkbook(given: WorkbookReader, how: HowToWrite): Written {
       : derived,
     base,
     leaving,
-    { own: original !== undefined, when: how.now, charts: data.charts },
+    { own: original !== undefined, when: how.now, charts: data.charts, tidy: how.tidy },
   )
   const changed = writer.write(clean)
   const bytes = changed === undefined && original !== undefined ? original : (changed ?? source.save(1))
@@ -91,6 +94,7 @@ interface Basis {
   readonly own: boolean
   readonly when: string
   readonly charts: ReadonlyMap<string, Drawing>
+  readonly tidy: (() => void) | undefined
 }
 class WorkbookWriter {
   readonly #now: WorkbookReader
@@ -98,6 +102,7 @@ class WorkbookWriter {
   readonly #leaving: Leaving
   readonly #own: boolean
   readonly #when: string
+  readonly #tidy: () => void
   readonly #out: ChangedPackage
   readonly #texts: SharedTexts
   readonly #styles: StyleWriter
@@ -110,7 +115,7 @@ class WorkbookWriter {
   readonly #media: CellMedia
   readonly #linked: LinkedCells
   #formulasMoved = false
-  constructor(now: WorkbookReader, base: Opened, leaving: Leaving, { own, when, charts }: Basis) {
+  constructor(now: WorkbookReader, base: Opened, leaving: Leaving, { own, when, charts, tidy }: Basis) {
     const { file } = base,
       textsPath = file.one(file.workbook, 'sharedStrings')
     this.#now = now
@@ -118,6 +123,7 @@ class WorkbookWriter {
     this.#leaving = leaving
     this.#own = own
     this.#when = when
+    this.#tidy = tidy ?? (() => {})
     this.#out = new ChangedPackage(file)
     this.#media = new CellMedia(file)
     this.#linked = new LinkedCells(now, base.book)
@@ -223,6 +229,7 @@ class WorkbookWriter {
       return
     }
     if (!before.sliced.open.includes('<worksheet')) return
+    if (before.text.length > largeSheet) this.#tidy()
     const cells = writeCells(now, before.view, before.text, {
       texts: this.#texts,
       styleNumber: this.#styles.number,
@@ -232,6 +239,7 @@ class WorkbookWriter {
       blockedMark: (row, column) => this.#blockedMark(sheet, row, column),
       leaving: this.#cellsOf(now, before.view),
     })
+    if (before.text.length > largeSheet) this.#tidy()
     if (cells?.formulasMoved === true) this.#formulasMoved = true
     const tables = writeSheetTables(now, before.view, part, file, out, this.#tables, this.#styles),
       shapes = writeSheetComments(

@@ -92,10 +92,10 @@ export const spreadsheets = (fonts: FontBook): Served<'spreadsheet'> =>
     writeOds: leaveAsOds,
     writeXls: binaryWriter(leaveAsXls, 'XLS'),
     writeXlsb: binaryWriter(leaveAsXlsb, 'XLSB'),
-    writeOffice: (book, { copy, format, place, cut, title }) => {
+    writeOffice: (book, { copy, format, place, cut, title, tidy }) => {
       if (format === 'office')
         return place === undefined
-          ? leaveAsOffice(book, copy, new Date().toISOString(), cut, title)
+          ? leaveAsOffice(book, copy, new Date().toISOString(), cut, title, tidy)
           : refuse(
               'invalid',
               'An Office file always holds the whole workbook. Leave out "place", or ask for csv, tsv, pdf or png',

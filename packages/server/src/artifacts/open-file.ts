@@ -83,6 +83,7 @@ export interface OpenFile {
     readonly place: string | undefined
     readonly cut?: PictureCutter
     readonly title: string
+    readonly tidy?: () => void
   }) => Written | Refusal
   readonly read: (ask: ReadAsk) => ReadPart | Refusal
   readonly searchEntries: () => readonly SearchEntry[]

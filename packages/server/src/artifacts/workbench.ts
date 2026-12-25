@@ -273,7 +273,7 @@ export class Workbench {
               place: how.place,
               ...(painter?.fonts === undefined ? {} : { renderer: { fonts: painter.fonts, picture: painter.picture } }),
             })
-          : await this.#withCuts((cut) => file.writeOffice({ ...how, cut, title: of.title }))
+          : await this.#withCuts((cut) => file.writeOffice({ ...how, cut, title: of.title, tidy: this.#tidy }))
     return isRefusal(made) ? made : { ...made, links: this.#opened(of).linksShown('viewer', how.place), faults: [] }
   }
   #makeRoom(): void {
