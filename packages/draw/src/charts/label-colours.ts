@@ -23,7 +23,8 @@ const apart = (a: Shade, b: Shade): number => {
     y = light(b.colour)
   return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)
 }
-const readable = 3
+const readable = 3,
+  comfortable = 4.5
 
 const chosenColour = (text: Element | undefined): Element | undefined =>
   child(child(child(child(text, 'a:p'), 'a:pPr'), 'a:defRPr'), 'a:solidFill')
@@ -91,7 +92,7 @@ function tinted(seen: Seen, labels: Labels, behind: Shade, theme: ChartTheme): L
       apart(themeShade(tint === 'light1' ? 'bg1' : 'tx1', theme), ground) >= readable
   const others = labels.points.filter((p) => p.gone === true || p.tint === undefined),
     written = now === undefined ? (inside ? undefined : shadeOf(solid(quiet), theme)) : shadeOf(now, theme),
-    kept = (ground: Shade): boolean => written !== undefined && apart(written, ground) >= readable
+    kept = (ground: Shade): boolean => written !== undefined && apart(written, ground) >= comfortable
   const grounds = points.length === 0 || seen.varied === false ? [usual] : points.map(([, shade]) => shade),
     best = (ground: Shade): LabelTint => (can('light1', ground) ? 'light1' : 'dark1'),
     keeps = grounds.some(kept) && grounds.filter(kept).length * 2 >= grounds.length

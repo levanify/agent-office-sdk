@@ -97,7 +97,7 @@ export function checkedData(data: NewData): NewData | Refusal<'no_numbers' | 'di
   if (short !== undefined)
     return refuse(
       'different_lengths',
-      `${short.name?.text ?? 'A series'} has ${short.values.values.length} values and another has ${count}`,
+      `${short.name?.text ?? 'A series'} has ${short.values.values.length} values and another has ${count}. Give ranges of one length, or add the shorter series afterwards with addSeries`,
     )
   const levels = data.labels.levels.map((l) => padded(l, count)),
     empty = levels.every((l) => l.every((v) => v === null))

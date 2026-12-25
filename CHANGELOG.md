@@ -19,6 +19,8 @@
 - A scatter chart shows its lines when you set their width or dash.
 - Icons without a number follow the alignment of their cell. A colour scale can take its limits from an `IF` formula.
 - Writing many rows of formulas in one call is two to three times faster in workbooks whose formulas can spill. The limit of 1,000 frozen rows is gone.
+- The names in a treemap and other labels inside a chart turn white sooner on dark colors, so that small text is easy to read. Labels of a new chart no longer show long decimals.
+- The word "Ready" no longer covers the last sheet tabs when a workbook has many sheets.
 - Merging cells on a sheet that has thousands of merged cells is about five times faster.
 - Shapes that fade from one colour to another are drawn that way. Before, they were drawn in one colour.
 - `DATEVALUE`, `MONTH` and `DAY` read dates such as `1Jan2024`, `Jan1` and `January1`. `TEXTJOIN` skips empty cells when its second input is left out.

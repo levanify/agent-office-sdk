@@ -55,7 +55,7 @@
 .ao-tab:hover { background: var(--hover); }
 .ao-tab[aria-selected="true"] { background: var(--paper); color: var(--accent); font-weight: 600; margin-top: -1px; height: calc(100% + 1px); }
 .ao-tab-name { align-self: center; height: 24px; margin: 0 6px; padding: 0 8px; border: 0; border-radius: 4px; box-shadow: 0 0 0 2px var(--accent); outline: none !important; field-sizing: content; }
-.ao-sheet-foot .ao-status { flex: 1 1 auto; height: auto; border: 0; background: none; }
+.ao-sheet-foot .ao-status { flex: 1 0 auto; max-width: calc(100% - 120px); height: auto; border: 0; background: none; }
 .ao-sheet-foot .ao-status-word:first-child { min-width: 78px; }
 .ao-status-more { margin-inline-end: 0; }
 .ao-sums { display: flex; gap: 2px; white-space: nowrap; font-variant-numeric: tabular-nums; }
