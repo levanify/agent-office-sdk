@@ -60,10 +60,12 @@ export interface Each {
   readonly columns: number
   readonly values: readonly Value[]
 }
+const isBounded = (value: Scalar): boolean => typeof value !== 'number' || value - value === 0
 export class Block {
   readonly rows: number
   readonly columns: number
   readonly #filled: Filled
+  #isFinite: boolean | undefined
   readonly source: Range | undefined
   readonly each: Each | undefined
   constructor(
@@ -88,6 +90,12 @@ export class Block {
   }
   get filled(): Filled {
     return this.#filled
+  }
+  get isKnownFinite(): boolean {
+    return this.#isFinite === true
+  }
+  get isFinite(): boolean {
+    return (this.#isFinite ??= this.#filled.values.every(isBounded) && isBounded(this.#filled.rest))
   }
   withEach(each: Each): Block {
     return new Block(this.rows, this.columns, this.#filled.values, this.#filled, this.source, each)

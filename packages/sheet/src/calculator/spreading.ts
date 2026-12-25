@@ -2,7 +2,7 @@ import type { Scalar } from '../model/cell.ts'
 import type { Desk } from '../values/desk.ts'
 import { largest } from '../model/extremes.ts'
 import { Block, Range, Several, failures, type Value } from '../values/value.ts'
-import { together } from './whole-lists.ts'
+import { sized, together } from './whole-lists.ts'
 
 export const mostCells = 4_000_000
 export const isMany = (value: Value): boolean =>
@@ -61,18 +61,18 @@ function simply(
     return undefined
   const xs = a.values,
     ys = b?.values,
-    values: Scalar[] = [],
     size = rows * columns
   desk.spend(size / 8)
   const quick = ys === undefined ? undefined : together(by, xs, ys)
   if (quick !== undefined) return new Block(rows, columns, quick)
-  if (alike) for (let i = 0; i < size; i++) values.push(work(xs[i] ?? null, ys?.[i] ?? null))
+  const values = sized(size)
+  if (alike) for (let i = 0; i < size; i++) values[i] = work(xs[i] ?? null, ys?.[i] ?? null)
   else if (xs.length === 1) {
     const x = xs[0] ?? null
-    for (let i = 0; i < size; i++) values.push(work(x, ys?.[i] ?? null))
+    for (let i = 0; i < size; i++) values[i] = work(x, ys?.[i] ?? null)
   } else {
     const y = ys?.[0] ?? null
-    for (let i = 0; i < size; i++) values.push(work(xs[i] ?? null, y))
+    for (let i = 0; i < size; i++) values[i] = work(xs[i] ?? null, y)
   }
   return new Block(rows, columns, values)
 }

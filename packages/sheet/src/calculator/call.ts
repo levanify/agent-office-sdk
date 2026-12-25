@@ -78,7 +78,7 @@ function finite(value: Value): Value {
   if (typeof value === 'number') return Number.isFinite(value) ? value : failures.number
   if (!(value instanceof Block)) return value
   const { rows, columns, values, rest } = value.filled
-  return values.every((v) => v === inRange(v)) && rest === inRange(rest)
+  return value.isFinite
     ? value
     : new Block(value.rows, value.columns, values.map(inRange), { rows, columns, rest: inRange(rest) })
 }
@@ -95,7 +95,7 @@ const read = (desk: Desk, value: Value): void => {
   else weighed(desk, value)
 }
 function made(desk: Desk, value: Value): Value {
-  if (value instanceof Block) desk.spend(value.filled.values.length / 8)
+  if (value instanceof Block) desk.spend(value.isKnownFinite ? 1 : value.filled.values.length / 8)
   return weighed(desk, finite(value))
 }
 const holdsOne = (value: Value): boolean => value instanceof Block && value.rows === 1 && value.columns === 1
