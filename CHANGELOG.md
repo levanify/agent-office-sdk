@@ -65,7 +65,7 @@ The sixth beta, for large financial models. Its files say `0.1.5`. The [release 
 
 ## 0.1.0-beta.5 (25 December 2026)
 
-The fifth beta. Its files say `0.1.4`. The [release notes](docs/release-notes.md) have the limits.
+The fifth beta. It was never published on GitHub, and the sixth beta contains it. Its files would say `0.1.4`.
 
 ### Changed
 
