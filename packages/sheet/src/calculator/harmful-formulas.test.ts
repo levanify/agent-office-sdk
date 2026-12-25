@@ -26,3 +26,8 @@ it('T06 answers many conditions over a long column with few values', () => {
   book.type({ A500: 7 })
   expect(book.value('C1')).toBe(15)
 })
+it('T06 counts the empty cells that a nearest match looks through', () => {
+  const cells = { A2: 3, A900000: 5 }
+  expect(worked({ ...cells, C1: '=SUM(MATCH(SEQUENCE(400000,,3,0),A2:A1048576))' }).state('C1')).toBe('missing')
+  expect(worked({ ...cells, C1: '=MATCH(4,A2:A1048576)' }).value('C1')).toBe(1)
+})

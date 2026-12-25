@@ -107,7 +107,7 @@ A restore opens first for us alone. A script goes through the list, reports ever
 
 **Files leave only through our server.** The storage key can read every organisation's files, so only one part of the server has it. It checks the person's access at the moment of the download. A direct link to the storage [cannot be withdrawn](https://supabase.com/docs/guides/storage/serving/downloads), so we do not hand any out.
 
-**How large a workbook can be.** About 1.5 million numbers can be changed on a server with 4 GB or more. More memory lets more large files be open at once and does not raise that size. [Memory and large files](guide/run-it.md#memory-and-large-files) has the table.
+**How large a workbook can be.** About 4.6 million numbers can be changed on a server with 4 GB. More memory for the server and for the processes that read and write files raises that size. [Memory and large files](guide/run-it.md#memory-and-large-files) has the table.
 
 **What it costs.** One mid-sized container with 6 GB of memory, always on, comes to about $45 a month at [Cloudflare's prices](https://developers.cloudflare.com/containers/pricing/), if its processor is busy a tenth of the time. Supabase, network traffic and AI use come on top. The second server for new releases can sleep when nobody uses it. When one steady server is not enough, we add another, and each file is open on one of them.
 
