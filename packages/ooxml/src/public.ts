@@ -29,6 +29,7 @@ export { canonicalXml, namespaceOf } from './xml/canonical.ts'
 export { SheetRows, lettersToNumber, type Span } from './check/sheet-rows.ts'
 export {
   bytesOfText,
+  bytesTogether,
   deflated,
   inflated,
   sizeWhenInflated,

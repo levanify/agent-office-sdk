@@ -1,6 +1,6 @@
 import { UserText } from '@office/core'
 import type { PictureCutter } from '@office/draw'
-import { attribute, OfficePackage, writeXml, type Element } from '@office/ooxml'
+import { attribute, bytesOfText, bytesTogether, OfficePackage, writeXml, type Element } from '@office/ooxml'
 import { calculatorOf } from '../calculator/calculate.ts'
 import type { SheetId } from '../model/ids.ts'
 import type { Drawing } from '../model/sheet-parts.ts'
@@ -30,7 +30,7 @@ import { writeEverybody, writeSheetComments } from './write-comments.ts'
 import { touchProperties, withSpilling, writeTitle } from './write-properties.ts'
 import { LinkedCells } from './linked-cells.ts'
 import { moveControls } from './moved-controls.ts'
-import { sameMeaning, writeSheet } from './write-sheet.ts'
+import { placeOfCells, sameMeaning, writeSheet } from './write-sheet.ts'
 import { RichErrors } from './write-spill-errors.ts'
 import { StyleWriter } from './write-styles.ts'
 import { TableNumbers, writeSheetTables } from './write-tables.ts'
@@ -266,7 +266,14 @@ class WorkbookWriter {
       },
     })
     if (written === undefined) return
-    out.write(part, written, before.known ? undefined : contentTypes.worksheet)
+    const [start = '', end] = written.split(placeOfCells)
+    out.put(
+      part,
+      end === undefined
+        ? bytesOfText(start)
+        : bytesTogether([bytesOfText(start), ...(cells?.bytes ?? []), bytesOfText(end)]),
+      before.known ? undefined : contentTypes.worksheet,
+    )
     const used = new Set([...written.matchAll(/\sr:\w+="([^"]+)"/g)].map((m) => m[1]))
     out.keepRelations(part, (r) => !r.type.endsWith('/hyperlink') || used.has(r.id))
   }

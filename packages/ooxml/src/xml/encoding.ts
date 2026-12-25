@@ -2,6 +2,15 @@ import { gunzipSync, strFromU8, strToU8, unzlibSync, zlibSync } from 'fflate'
 import { unzipped, zipped } from '../package/fast-zip.ts'
 
 export const bytesOfText = (text: string): Uint8Array => strToU8(text)
+export function bytesTogether(parts: readonly Uint8Array[]): Uint8Array {
+  const all = new Uint8Array(parts.reduce((sum, part) => sum + part.length, 0))
+  let at = 0
+  for (const part of parts) {
+    all.set(part, at)
+    at += part.length
+  }
+  return all
+}
 export function strictUtf8(bytes: Uint8Array): string | undefined {
   const text = strFromU8(bytes)
   if (!text.includes('�')) return text

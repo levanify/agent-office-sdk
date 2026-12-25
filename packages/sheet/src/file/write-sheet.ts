@@ -206,6 +206,7 @@ function writePage(when: When, now: View): void {
   )
   when(part('header', 'footer'), 'headerFooter', (old) => writeHeaderFooter(page, old))
 }
+export const placeOfCells = '\u0000'
 function withCells(sliced: Sliced, cells: WrittenCells): Sliced {
   return {
     ...sliced,
@@ -215,9 +216,9 @@ function withCells(sliced: Sliced, cells: WrittenCells): Sliced {
       return {
         name: c.name,
         text:
-          cells.text === ''
+          cells.bytes.length === 0
             ? '<sheetData/>'
-            : `${open.endsWith('/>') ? `${open.slice(0, -2)}>` : open}${cells.text}</sheetData>`,
+            : `${open.endsWith('/>') ? `${open.slice(0, -2)}>` : open}${placeOfCells}</sheetData>`,
       }
     }),
   }
