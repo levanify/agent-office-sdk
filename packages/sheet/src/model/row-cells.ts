@@ -8,7 +8,9 @@ const ownStyle = 1_024,
   mostOwners = 126,
   mostStyles = 1_000_000,
   stateBits = 8,
-  apart = -1
+  apart = -1,
+  calculatedMark = 1,
+  savedMark = 2
 function resultOf(state: number, value: Scalar): Result | undefined {
   const name = states[state - 1]
   return name === undefined
@@ -20,6 +22,10 @@ function resultOf(state: number, value: Scalar): Result | undefined {
         : { state: name, lastKnown: value }
 }
 
+export interface TakesCells {
+  readonly value: (column: ColumnKey, value: Scalar, style: number) => void
+  readonly cell: (column: ColumnKey, cell: Cell) => void
+}
 export class RowCells implements ReadonlyMap<ColumnKey, Cell> {
   #columns: ColumnKey[]
   readonly #values: Scalar[]
@@ -47,7 +53,7 @@ export class RowCells implements ReadonlyMap<ColumnKey, Cell> {
   #place(column: ColumnKey): number {
     const all = this.#columns,
       first = all[0]
-    if (first === undefined) return -1
+    if (first === undefined || (this.#sorted && column > (all[all.length - 1] ?? 0))) return -1
     const near = column - first
     if (all[near] === column) return near
     if (!this.#sorted) return all.indexOf(column)
@@ -144,6 +150,38 @@ export class RowCells implements ReadonlyMap<ColumnKey, Cell> {
     this.#values[place] = result === undefined ? null : shownValue({ typed: null, result })
     return true
   }
+  readonly walk = ({ value, cell }: TakesCells): void => {
+    const columns = this.#columns,
+      places = this.#sorted
+        ? undefined
+        : Array.from(columns.keys()).sort((a, b) => (columns[a] ?? 0) - (columns[b] ?? 0))
+    for (let i = 0; i < columns.length; i++) {
+      const place = places?.[i] ?? i,
+        column = columns[place],
+        mark = this.#marks[place] ?? apart
+      if (column === undefined) continue
+      if (mark !== apart && mark % ownStyle === 0 && this.#formulas?.[place] === undefined) {
+        value(column, this.#values[place] ?? null, mark / ownStyle)
+        continue
+      }
+      const its = this.#cellAt(place, column)
+      if (its !== undefined) cell(column, its)
+    }
+  }
+  readonly eachFormula = (take: (column: ColumnKey, shape: FormulaShape) => void): void => {
+    if (this.#formulas === undefined && this.#whole.size === 0) return
+    for (const column of this.#columns) {
+      const shape = this.shapeAt(column)
+      if (shape !== undefined) take(column, shape)
+    }
+  }
+  readonly confirm = (column: ColumnKey): boolean => {
+    const place = this.#place(column),
+      mark = this.#marks[place]
+    if (mark === undefined || mark === apart) return false
+    if (mark % stateBits === savedMark) this.#marks[place] = mark - savedMark + calculatedMark
+    return true
+  }
   readonly delete = (column: ColumnKey): void => {
     const place = this.#place(column)
     if (place < 0) return
@@ -171,4 +209,8 @@ export class RowCells implements ReadonlyMap<ColumnKey, Cell> {
   forEach(take: (cell: Cell, column: ColumnKey, all: ReadonlyMap<ColumnKey, Cell>) => void): void {
     for (const [column, cell] of this) take(cell, column, this)
   }
+}
+export function walkCells(cells: ReadonlyMap<ColumnKey, Cell>, take: TakesCells): void {
+  if (cells instanceof RowCells) cells.walk(take)
+  else for (const [column, cell] of [...cells].sort(([a], [b]) => a - b)) take.cell(column, cell)
 }

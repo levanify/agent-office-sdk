@@ -188,6 +188,8 @@ export class Workbook implements WorkbookReader, WritesMargin {
     here.putResult(row, column, result)
     return before?.result
   }
+  readonly confirm = (sheet: SheetId, row: RowKey, column: ColumnKey): boolean =>
+    this.#writesIn(sheet, row).confirm(row, column)
   readonly putSpill = (
     sheet: SheetId,
     row: RowKey,

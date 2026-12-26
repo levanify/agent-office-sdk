@@ -26,6 +26,7 @@ export class FormulaShape {
   readonly #kind: Formula['kind']
   readonly #code: readonly number[]
   readonly #words: Words
+  #starts: readonly number[] | undefined
   constructor(code: readonly number[], words: Words) {
     this.#kind = formulaKinds[code[0] ?? 0] ?? 'plain'
     this.#code = code
@@ -33,6 +34,41 @@ export class FormulaShape {
   }
   get kind(): Formula['kind'] {
     return this.#kind
+  }
+  get references(): number {
+    return this.#placesInCode().length
+  }
+  #placesInCode(): readonly number[] {
+    if (this.#starts !== undefined) return this.#starts
+    const starts: number[] = [],
+      code = this.#code
+    for (let i = code[1] === 1 ? 6 : 2; i < code.length;) {
+      if ((code[i] ?? 0) < 0) {
+        i++
+        continue
+      }
+      starts.push(i)
+      i += numbersInReference
+    }
+    return (this.#starts = starts)
+  }
+  cellAt(at: number): number {
+    const start = this.#placesInCode()[at] ?? -1,
+      marks = this.#code[start] ?? -1
+    return marks < 0 || (marks & 3) !== 0 || (this.#code[start + 2] ?? -1) >= 0 ? -1 : start
+  }
+  sheetFrom(cell: number): SheetId | undefined {
+    return this.#words.sheet(this.#code[cell + 1] ?? -1)
+  }
+  rowFrom(cell: number, row: RowKey): RowKey {
+    return rowKey((this.#code[cell + 3] ?? 0) + (((this.#code[cell] ?? 0) & 4) === 0 ? row : 0))
+  }
+  columnFrom(cell: number, column: ColumnKey): ColumnKey {
+    return columnKey((this.#code[cell + 4] ?? 0) + (((this.#code[cell] ?? 0) & 8) === 0 ? column : 0))
+  }
+  referenceAt(at: number, row: RowKey, column: ColumnKey): Reference | undefined {
+    const start = this.#placesInCode()[at]
+    return start === undefined ? undefined : this.#referenceFrom(start, row, column)
   }
   hasCode(code: readonly number[]): boolean {
     return this.#code.length === code.length && this.#code.every((n, i) => n === code[i])
@@ -61,6 +97,23 @@ export class FormulaShape {
       toColumn: columnKey((code[from + 3] ?? 0) + rightTo),
     }
   }
+  #referenceFrom(start: number, row: RowKey, column: ColumnKey): Reference {
+    const code = this.#code,
+      marks = code[start] ?? 0,
+      fixed = marks >> 2
+    return {
+      sheet: this.#words.sheet(code[start + 1] ?? -1),
+      lastSheet: this.#words.sheet(code[start + 2] ?? -1),
+      shape: forms[marks & 3] ?? 'cell',
+      area: this.#areaAt(start + 3, fixed, row, column),
+      fixed: {
+        fromRow: (fixed & 1) > 0,
+        fromColumn: (fixed & 2) > 0,
+        toRow: (fixed & 4) > 0,
+        toColumn: (fixed & 8) > 0,
+      },
+    }
+  }
   partsAt(row: RowKey, column: ColumnKey): readonly FormulaPart[] {
     const code = this.#code,
       parts: FormulaPart[] = []
@@ -70,20 +123,7 @@ export class FormulaShape {
         parts.push(this.#words.at(-1 - marks))
         continue
       }
-      const fixed = marks >> 2,
-        reference: Reference = {
-          sheet: this.#words.sheet(code[i] ?? -1),
-          lastSheet: this.#words.sheet(code[i + 1] ?? -1),
-          shape: forms[marks & 3] ?? 'cell',
-          area: this.#areaAt(i + 2, fixed, row, column),
-          fixed: {
-            fromRow: (fixed & 1) > 0,
-            fromColumn: (fixed & 2) > 0,
-            toRow: (fixed & 4) > 0,
-            toColumn: (fixed & 8) > 0,
-          },
-        }
-      parts.push(reference)
+      parts.push(this.#referenceFrom(i - 1, row, column))
       i += numbersInReference - 1
     }
     return parts

@@ -1,6 +1,6 @@
 import type { Calculation } from '../model/workbook.ts'
 import type { Block } from '../values/value.ts'
-import type { CellNode } from './cell-node.ts'
+import { steps, type CellNode } from './cell-node.ts'
 import { Closed, iterate, leaveLoop } from './iteration.ts'
 import type { Before, SavedAnswers } from './saved-answers.ts'
 
@@ -15,6 +15,7 @@ interface Ways {
   readonly cache: SavedAnswers
   readonly listOf: (node: CellNode) => Block | undefined
   readonly again: (node: CellNode) => void
+  readonly done: (nodes: readonly CellNode[]) => void
 }
 export class Circles {
   readonly loops = new Set<CellNode>()
@@ -32,20 +33,21 @@ export class Circles {
   finish(node: CellNode): void {
     if (this.#inside > 0) this.#met.push(node)
     const members = this.#closed.circleOf(node)
-    if (members !== undefined) this.#goRound(members)
+    if (members !== undefined) this.#ways.done(this.#goRound(members))
+    else if (node.step === steps.done) this.#ways.done([node])
   }
-  #goRound(members: readonly CellNode[]): void {
+  #goRound(members: readonly CellNode[]): readonly CellNode[] {
     const { before, settings, quiet, opening } = this.#ways.present(),
       { cache, listOf, again } = this.#ways
     for (const m of members) this.loops.add(m)
     if (!settings.loops) {
       leaveLoop(members, before, cache, opening)
-      return
+      return members
     }
     let taken = this.#met.length
     this.#inside++
     try {
-      iterate(members, {
+      return iterate(members, {
         before,
         settings,
         quiet,

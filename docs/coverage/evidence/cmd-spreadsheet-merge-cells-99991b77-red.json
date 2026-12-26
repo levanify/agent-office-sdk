@@ -1,0 +1,11 @@
+{
+  "id": "CMD-SPREADSHEET-MERGE-CELLS",
+  "kind": "red",
+  "build": "99991b772ebc83ef0e5d81f44c716a225beebbbd",
+  "run": "Bun 1.5.0 before mergeCells had a usual choice",
+  "fixture": "packages/sheet/src/changing/around-merged-cells.test.ts",
+  "expected": "Expected: \"it was changed\"\nReceived: \"invalid\"",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: \"it was changed\"\nReceived: \"invalid\"",
+  "file": "packages/sheet/src/changing/around-merged-cells.test.ts",
+  "title": "E03 one cell comes from a range alone, without saying how [cap:CMD-SPREADSHEET-MERGE-CELLS]"
+}

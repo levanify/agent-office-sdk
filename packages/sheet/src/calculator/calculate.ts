@@ -1,4 +1,4 @@
-import { Amount, UserText } from '@office/core'
+import { Amount, UserText, type SettleContext } from '@office/core'
 import { kindsBesideCells } from '../model/beside-cells.ts'
 import type { Scalar } from '../model/cell.ts'
 import type { Workbook } from '../model/open-workbook.ts'
@@ -7,8 +7,9 @@ import { isFailure } from '../values/value.ts'
 import { agree, sameScalar, tellsOfAge } from './agreeing.ts'
 import { kindBefore, type CellNode } from './cell-node.ts'
 import { load, type LineReading } from './cells.ts'
-import { Evaluation, type Before } from './evaluation.ts'
+import { Evaluation } from './evaluation.ts'
 import {
+  differs,
   placeOf,
   ResultWriter,
   type Difference,
@@ -25,11 +26,9 @@ import { hasNamedVendor } from './vendor-functions.ts'
 import { Workings } from './workings.ts'
 
 export type { Difference, MovedMoment, MovedResult, PlacedCell, Spilled, StartingValue } from './moved-results.ts'
-export interface Request {
-  readonly touched: Touched
-  readonly now: string
-  readonly fresh: 'no' | 'day' | 'random'
+export interface Request extends Omit<SettleContext, 'atMost'> {
   readonly atMost?: number | undefined
+  readonly touched: Touched
 }
 const words = (text: string): UserText => UserText.parse(text)
 
@@ -46,6 +45,7 @@ export class Calculator {
   #starts: readonly StartingValue[] = []
   readonly #uncertainBefore = new Map<CellNode, Scalar>()
   #restart = false
+  #worked = 0
   #backTo: UserText | undefined
   readonly #rounds: Rounds
   readonly #writer: ResultWriter
@@ -73,6 +73,9 @@ export class Calculator {
   }
   get unfinished(): boolean {
     return this.#evaluation.unfinished
+  }
+  get worked(): number {
+    return this.#worked
   }
   get settled(): boolean {
     return this.#book.settled
@@ -122,6 +125,7 @@ export class Calculator {
       moment = request.fresh === 'no' ? (this.#backTo ?? known ?? words(request.now)) : words(request.now)
     this.#backTo = undefined
     const moved = this.#recalculated(request, momentIn(day ?? moment, this.#book.calculation.date1904))
+    this.#worked = this.#evaluation.before.size
     this.#uncertainBefore.clear()
     this.#evaluation.recall(new Map())
     this.#book.putMoment(
@@ -177,7 +181,7 @@ export class Calculator {
   }
   readonly savedAnswer = ({ sheet, row, column }: PlacedCell): Pick<OfferedResult, 'value' | 'reads'> | undefined => {
     const node = this.#workings.cells.keyed(sheet, row, column, false)
-    return node === undefined ? undefined : this.#evaluation.savedAnswer(node)
+    return node && this.#evaluation.savedAnswer(node)
   }
   #startingValues(): ReadonlyMap<CellNode, Scalar> {
     const starts = this.#book.calculation.loops ? this.#starts : []
@@ -238,7 +242,7 @@ export class Calculator {
     const { before } = this.#evaluation,
       ours = this.#ownPlace(all)
     for (const [node, was] of before)
-      if (!ours.has(node) && this.#differs(node, was)) {
+      if (!ours.has(node) && differs(node, was)) {
         this.#differing.add(node)
         if (was.state !== 'none' && was.state !== 'missing' && !this.#evaluation.loops.has(node))
           this.#differences.push({ ...placeOf(node), saved: was.value, calculated: node.value })
@@ -288,12 +292,6 @@ export class Calculator {
     }
     return reached
   }
-  #differs(node: CellNode, was: Before): boolean {
-    return (
-      node.state === 'calculated' &&
-      ((was.state !== 'saved' && was.state !== 'calculated') || !agree(was.value, node.value))
-    )
-  }
   #doubt(): void {
     const again: CellNode[] = [],
       unknown = [...this.#evaluation.onlyExcelCells].filter(
@@ -332,7 +330,7 @@ export class Calculator {
     quietLoops = false,
   ): readonly MovedResult[] {
     const { ripple } = this.#workings,
-      real = new Set<CellNode>(),
+      reached: CellNode[] = [],
       silent = new Set<CellNode>(),
       differing = new Set(this.#differing)
     const { loops } = this.#evaluation,
@@ -340,27 +338,28 @@ export class Calculator {
       certain = (node: CellNode): boolean => silent.has(node) && (!unsure.has(node) || loops.has(node))
     this.#differing.clear()
     this.#unsure = []
-    ripple.from(seeds, (node) => {
-      real.add(node)
-    })
-    ripple.from(quiet, (node) => {
-      if (!real.has(node)) silent.add(node)
-    })
-    const nodes = [...real, ...silent].filter((n) => n.calculates)
-    this.#workings.reads.begin(new Set([...real].filter((n) => !n.calculates)))
+    ripple.from(seeds, (node) => void reached.push(node))
+    const plain = quiet.size === 0 && starts.size === 0 && this.#uncertainBefore.size === 0,
+      real = new Set(plain ? [] : reached)
+    ripple.from(quiet, (node) => (real.has(node) ? undefined : void silent.add(node)))
+    const nodes = [...reached, ...silent].filter((n) => n.calculates)
+    this.#workings.reads.begin(new Set(reached.filter((n) => !n.calculates)))
     this.#rounds.keepTables(nodes, silent)
     this.#evaluation.starts = starts
-    this.#rounds.evaluate('editing', nodes, quietLoops)
+    this.#rounds.evaluate('editing', nodes, quietLoops, plain ? { seeds } : {})
     this.#evaluation.starts = new Map()
     if (silent.size > 0 && seeds.size > 0)
       ripple.from(
         [...seeds, ...[...silent].filter((n) => n.kind === 'shown' && n.owner !== undefined && real.has(n.owner))],
         (node) => {
           if (silent.delete(node) && node.kind === 'data table') this.#rounds.reopen(node.owner ?? node)
-          real.add(node)
+          if (!real.has(node)) {
+            real.add(node)
+            reached.push(node)
+          }
         },
       )
-    this.#rounds.workTables('editing', [...real], false)
+    this.#rounds.workTables('editing', reached, false)
     for (const [node, was] of this.#evaluation.before)
       if (
         certain(node) &&

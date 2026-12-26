@@ -296,6 +296,7 @@ interface OfficeProvider<Reader> {
       readonly place: string | undefined
       readonly cut?: PictureCutter
       readonly title: string
+      readonly tidy?: () => void
     },
   ) => Written | Refusal
 }

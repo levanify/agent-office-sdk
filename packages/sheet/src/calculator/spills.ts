@@ -28,7 +28,7 @@ export class Spills {
   }
   drop(owner: CellNode): readonly CellNode[] {
     const freed = this.followersOf(owner).filter((f) => f.kind === 'shown' && f.owner === owner)
-    for (const follower of freed) this.#release(follower)
+    this.#release(owner, freed)
     this.#followers.delete(owner)
     this.#wanted.delete(owner)
     return freed
@@ -76,7 +76,10 @@ export class Spills {
       const moved = [...this.#followers].filter(([owner, now]) => followers.get(owner) !== now),
         back = [...followers].filter(([owner, before]) => this.#followers.get(owner) !== before)
       for (const [owner, now] of moved)
-        for (const follower of now) if (follower.kind === 'shown' && follower.owner === owner) this.#release(follower)
+        this.#release(
+          owner,
+          now.filter((f) => f.kind === 'shown' && f.owner === owner),
+        )
       for (const [owner, before] of back) for (const follower of before) this.#take(owner, follower)
       this.#followers.clear()
       for (const [owner, before] of followers) this.#followers.set(owner, before)
@@ -119,20 +122,20 @@ export class Spills {
       this.#wanted.set(owner, { rows: block.rows, columns: block.columns })
       this.#followers.set(owner, now)
     } else this.#followers.delete(owner)
-    const kept = new Set(now)
-    for (const follower of before)
-      if (!kept.has(follower) && follower.kind === 'shown' && follower.owner === owner) {
-        this.#release(follower)
-        addAll(moved, [follower, ...this.needing(follower)])
-      }
+    const kept = new Set(now),
+      left = before.filter((f) => !kept.has(f) && f.kind === 'shown' && f.owner === owner)
+    this.#release(owner, left)
+    for (const follower of left) addAll(moved, [follower, ...this.needing(follower)])
     return moved
   }
-  #release(follower: CellNode): void {
-    follower.owner?.dropUser(follower)
-    follower.owner = undefined
-    follower.kind = 'typed'
-    follower.state = 'none'
-    follower.value = null
-    follower.step = steps.done
+  #release(owner: CellNode, followers: readonly CellNode[]): void {
+    owner.dropUsers(new Set(followers))
+    for (const follower of followers) {
+      follower.owner = undefined
+      follower.kind = 'typed'
+      follower.state = 'none'
+      follower.value = null
+      follower.step = steps.done
+    }
   }
 }
