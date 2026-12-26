@@ -10,7 +10,7 @@ export interface Edited {
   readonly changed: readonly ChangedCell[]
   readonly worked: number
   readonly written: readonly CellNode[]
-  readonly tables: ReadonlySet<CellNode>
+  readonly afterwards: ReadonlySet<CellNode>
 }
 export interface NotEdited {
   readonly left: readonly CellNode[]
@@ -23,14 +23,16 @@ export function editedByRust(
   settings: Calculation,
 ): Edited | NotEdited {
   const change = new RustChange(rust, workings, evaluation),
-    touched: CellNode[] = []
+    touched: CellNode[] = [],
+    resting: CellNode[] = []
   for (const seed of seeds) {
     const table = seed.kind === 'data table' ? (seed.owner ?? seed) : undefined
     if (table !== undefined) change.tables.add(table)
     else if (seed.kind === 'shown') return { left: carried(rust, workings) }
+    else if (seed.calculates && seed.relies) resting.push(seed)
     else touched.push(seed)
   }
-  for (const seed of touched) if (!seed.calculates) rust.putAwake(seed)
+  for (const seed of [...touched.filter((node) => !node.calculates), ...resting]) rust.putAwake(seed)
   const was = touched.map(({ value, state }) => ({ value, state }))
   change.begin(settings)
   for (const seed of touched) rust.touch(seed)
@@ -50,7 +52,12 @@ export function editedByRust(
     seed.state = 'calculated'
   }
   const { changed } = rust
-  return { changed, worked: rust.endChange(true), written: change.written, tables: change.tables }
+  return {
+    changed,
+    worked: rust.endChange(true),
+    written: change.written,
+    afterwards: new Set([...change.tables, ...resting]),
+  }
 }
 function carried(rust: RustCells, { cells }: Workings): readonly CellNode[] {
   const all = cells.wakeAll(rust.carried)

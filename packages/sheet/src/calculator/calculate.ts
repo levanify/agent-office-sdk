@@ -321,11 +321,11 @@ export class Calculator {
     if ('left' in edited) return edited
     const moved = this.#writer.writtenByRust(edited.changed, [...seeds, ...this.#differing, ...edited.written])
     this.#differing.clear()
-    if (edited.tables.size === 0) {
+    if (edited.afterwards.size === 0) {
       this.#editedByRust = edited.worked
       return moved
     }
-    const after = this.#incrementally(edited.tables, new Set())
+    const after = this.#incrementally(edited.afterwards, new Set())
     this.#editedByRust = edited.worked + this.#evaluation.before.size
     return joinedMoves(moved, after)
   }
