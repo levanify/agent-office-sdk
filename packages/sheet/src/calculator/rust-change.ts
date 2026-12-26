@@ -84,6 +84,7 @@ export class RustChange {
   }
   #end(): void {
     this.#lists?.end()
+    this.#workings.spills.takeHanded()
     this.#evaluation.partnerWith(undefined)
     this.#workings.cells.forgetLines()
   }

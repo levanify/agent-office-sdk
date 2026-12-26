@@ -22,6 +22,7 @@ export class Spills {
   readonly #asleep = new Map<CellNode, Asleep>()
   readonly #kept = new Set<Woke>()
   readonly #wanted = new Map<CellNode, { readonly rows: number; readonly columns: number }>()
+  readonly #handed = new Set<CellNode>()
   constructor(cells: Cells, evaluation: Evaluation) {
     this.#cells = cells
     this.#evaluation = evaluation
@@ -145,7 +146,13 @@ export class Spills {
     }
     return { back, end: () => void this.#kept.delete(woke) }
   }
+  readonly takeHanded = (): readonly CellNode[] => {
+    const all = [...this.#handed]
+    this.#handed.clear()
+    return all
+  }
   #take(owner: CellNode, follower: CellNode): void {
+    this.#handed.add(follower)
     follower.kind = 'shown'
     follower.owner = owner
     owner.addUser(follower)
@@ -189,6 +196,7 @@ export class Spills {
   #release(owner: CellNode, followers: readonly CellNode[]): void {
     owner.dropUsers(new Set(followers))
     for (const follower of followers) {
+      this.#handed.add(follower)
       follower.owner = undefined
       follower.kind = 'typed'
       follower.state = 'none'

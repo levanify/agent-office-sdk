@@ -104,7 +104,8 @@ impl Engine {
             });
         if !is_ours {
             self.lists.grew = is_free;
-            self.lists.offered = (is_free && !self.is_unsure() && !self.is_looped()).then_some((id, block));
+            self.lists.offered =
+                (self.lists.is_welcome && !self.is_unsure() && !self.is_looped()).then_some((id, block));
             return Err(Stop::Later);
         }
         let first = shown(block.values[0]);

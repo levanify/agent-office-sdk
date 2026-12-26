@@ -70,18 +70,24 @@ const mostNames = 200,
 export class ShapeEncoder {
   readonly #book: WorkbookReader
   readonly #cells: Cells
-  readonly #names: Names
+  readonly #desk: { readonly names: Names }
   readonly #words: RustWords
   readonly #numbers = new DataView(new ArrayBuffer(8))
   #references: (readonly number[])[] = []
   #slots = 0
   #hasNames = false
   readonly #lent: LentFunctions
-  constructor(book: WorkbookReader, cells: Cells, names: Names, words: RustWords, lent: LentFunctions) {
+  constructor(
+    book: WorkbookReader,
+    cells: Cells,
+    desk: { readonly names: Names },
+    words: RustWords,
+    lent: LentFunctions,
+  ) {
     this.#lent = lent
     this.#book = book
     this.#cells = cells
-    this.#names = names
+    this.#desk = desk
     this.#words = words
   }
   #namesFollowed = 0
@@ -215,13 +221,13 @@ export class ShapeEncoder {
     this.#hasNames = true
     if (++this.#namesFollowed > mostNames) return undefined
     if (tree.sheet?.book !== undefined || functionNamed(tree.name.toUpperCase()) !== undefined) return undefined
-    const found = this.#names.find(tree.name, tree.sheet, at)
+    const found = this.#desk.names.find(tree.name, tree.sheet, at)
     if (found === undefined || found === 'no such sheet' || found.moves) return undefined
     const named = namedIn(this.#book, { name: tree.name, sheet: tree.sheet }, at.sheetId),
       means = typeof named === 'object' ? treeOf({ ...loadFormula(named.means), kind: 'dynamic' as const }) : undefined,
       base = this.#references.length
     if (means === undefined || asksIn(means).length > 0) return undefined
-    for (const range of this.#names.references(found, at)) {
+    for (const range of this.#desk.names.references(found, at)) {
       if (!(range instanceof Range)) return undefined
       this.#references.push([range.sheet, 15, range.fromRow, range.fromColumn, range.toRow, range.toColumn])
     }
@@ -278,7 +284,7 @@ export class ShapeEncoder {
     this.#hasNames = true
     if (
       given === undefined ||
-      this.#names.find(name, undefined, at) !== undefined ||
+      this.#desk.names.find(name, undefined, at) !== undefined ||
       f === undefined ||
       !fitsCount(f, given)
     )

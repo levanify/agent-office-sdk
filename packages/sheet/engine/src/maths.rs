@@ -335,6 +335,27 @@ pub fn logarithm(x: f64) -> f64 {
     if k == 0.0 { f - s * (f - r) } else { upper - (s * (f - r) - lower - f) }
 }
 
+pub fn logarithm10(x: f64) -> f64 {
+    if x == 0.0 || x == f64::INFINITY || x < 0.0 || x.is_nan() {
+        return logarithm(x);
+    }
+    let tiny = x < 2.2250738585072014e-308;
+    let from = if tiny { x * 18014398509481984.0 } else { x };
+    let hx = high(from);
+    let k = (if tiny { -54 } else { 0 }) + (hx >> 20) - 1023;
+    let i = i32::from(k < 0);
+    let y = (k + i) as f64;
+    let part = with_high(from, (hx & 0x000fffff) | ((0x3ff - i) << 20));
+    let z = y * 3.69423907715893078616e-13 + 4.34294481903251816668e-01 * logarithm(part);
+    z + y * 3.01029995663611771306e-01
+}
+pub fn largest(a: f64, b: f64) -> f64 {
+    if a.is_nan() || b.is_nan() { f64::NAN } else { a.max(b) }
+}
+pub fn smallest(a: f64, b: f64) -> f64 {
+    if a.is_nan() || b.is_nan() { f64::NAN } else { a.min(b) }
+}
+
 fn rounded_to(x: f64, places: usize) -> f64 {
     if x == 0.0 || !x.is_finite() {
         return x;

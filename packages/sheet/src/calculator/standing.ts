@@ -86,9 +86,11 @@ export class Standing {
   }
   readonly woken = (node: CellNode, names: Names): void => {
     const pattern = node.program?.pattern
+    if (node.kind === 'spilling') this.#moving.add(node)
     if (pattern === undefined || pattern.mentions.length === 0) return
     const reach = names.reach(pattern, node.at)
     this.#reached.set(node, reach)
+    if (reach.wanders) this.#moving.add(node)
     this.#watch(node, reach.ranges)
   }
   readonly unlink = (node: CellNode): void => {
@@ -115,7 +117,8 @@ export class Standing {
     else known.add(node)
   }
   #wanders(table: CellNode): boolean {
-    const plan = this.#moving.size === 0 ? undefined : planOf(this.#cells, this.#ripple, table)
+    const mayMove = this.#moving.size > 0 || this.#cells.rust?.mayHaveLists === true,
+      plan = !mayMove ? undefined : planOf(this.#cells, this.#ripple, table)
     return plan !== undefined && plan.reached.some((n) => this.#moving.has(n))
   }
   #watch(node: CellNode, ranges: readonly Range[]): void {

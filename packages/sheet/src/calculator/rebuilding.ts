@@ -27,8 +27,12 @@ export interface Rebuilt {
   readonly moved: readonly MovedResult[]
   readonly unsettled: readonly CellNode[]
 }
-export function tellRust({ cells: { rust } }: Workings, nodes: Iterable<CellNode>): void {
-  if (rust !== undefined) for (const node of nodes) rust.putAwake(node)
+export function tellRust({ cells: { rust }, spills }: Workings, nodes: Iterable<CellNode>): void {
+  if (rust === undefined) return
+  for (const node of new Set([...nodes, ...spills.takeHanded()])) {
+    rust.putAwake(node)
+    if (node.kind === 'spilling') rust.noteList(node, spills.settledSize(node))
+  }
 }
 export const startingNodes = (
   { cells }: Workings,

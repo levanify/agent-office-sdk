@@ -188,7 +188,10 @@ impl Engine {
                 _ => None,
             };
             if let Some(failure) = stops {
-                frame.given.borrow_mut().truncate(base);
+                let before = frame.given.borrow_mut().split_off(base);
+                if wide.is_empty() {
+                    self.all_convert(frame, called, before)?;
+                }
                 return Err(Stop::Fail(failure));
             }
             if is_wide {
@@ -199,6 +202,17 @@ impl Engine {
         let found = self.all_apart(frame, called, inputs, &wide);
         frame.given.borrow_mut().truncate(base);
         found
+    }
+    fn all_convert(&mut self, frame: &Frame, called: Called, given: Vec<(u32, Option<Value>)>) -> Found<()> {
+        for (at, (_, value)) in given.into_iter().enumerate() {
+            if let (kind @ (Kind::Number | Kind::Strict | Kind::Text | Kind::Truth), Some(value)) =
+                (called.takes(at), value)
+            {
+                let one = self.one(frame, &value)?;
+                self.converted(kind, one)?;
+            }
+        }
+        Ok(())
     }
     fn all_apart(&mut self, frame: &Frame, called: Called, inputs: &[u32], wide: &[(usize, Value)]) -> Found<Value> {
         if wide.is_empty() {

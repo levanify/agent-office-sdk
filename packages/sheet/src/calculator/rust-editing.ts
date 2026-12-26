@@ -31,11 +31,16 @@ export function editedByRust(
     else touched.push(seed)
   }
   for (const seed of touched) if (!seed.calculates) rust.putAwake(seed)
+  const was = touched.map(({ value, state }) => ({ value, state }))
   change.begin(settings)
   for (const seed of touched) rust.touch(seed)
   rust.later.takeUpCarried()
   if (!change.works()) {
     change.undo(true, seeds)
+    for (const [i, seed] of touched.entries()) {
+      seed.value = was[i]?.value ?? null
+      seed.state = was[i]?.state ?? 'none'
+    }
     return { left: [...change.left, ...carried(rust, workings)] }
   }
   change.keep()

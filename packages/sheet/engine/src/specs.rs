@@ -56,6 +56,87 @@ impl Function {
             Function::Exact => spec!(false phrased take(Text), take(Text)),
             Function::YearFraction => spec!(false phrased take(Strict), take(Strict), take(Strict)),
             Function::Days360 => spec!(false phrased take(Number), take(Number), take(Truth)),
+            Function::Pmt | Function::Pv | Function::Fv | Function::Nper => spec!(false paid_evenly take(Number)),
+            Function::Ipmt | Function::Ppmt | Function::Rri => spec!(false paid_evenly take(Number)),
+            Function::CumulativeInterest
+            | Function::CumulativePrincipal
+            | Function::Effect
+            | Function::Nominal
+            | Function::PeriodsToGrow => spec!(false paid_evenly take(Strict)),
+            Function::Npv => spec!(false returned take(Number), take(Values)),
+            Function::Irr => spec!(false returned take(Values), take(Number)),
+            Function::Mirr => spec!(false returned take(Values), take(Number), take(Number)),
+            Function::Rate => spec!(false returned take(Number)),
+            Function::Xnpv => spec!(false returned take(Strict), take(Array), take(Array)),
+            Function::Xirr => spec!(false returned take(Array), take(Array), skip(Strict)),
+            Function::StraightLine | Function::SumOfYears | Function::DoubleDecline | Function::FixedDecline => {
+                spec!(false written_off take(Number))
+            }
+            Function::VariableDecline => spec!(
+                false written_off take(Number), take(Number), take(Number), take(Number), take(Number), take(Number),
+                take(Truth)
+            ),
+            Function::Median
+            | Function::Deviation
+            | Function::PopulationDeviation
+            | Function::Variance
+            | Function::PopulationVariance
+            | Function::DeviationA
+            | Function::PopulationDeviationA
+            | Function::VarianceA
+            | Function::PopulationVarianceA
+            | Function::SumOfSquares
+            | Function::MaxA
+            | Function::MinA
+            | Function::AverageA
+            | Function::GeometricMean
+            | Function::HarmonicMean => spec!(false sampled take(Values)),
+            Function::Rank | Function::RankAverage => {
+                spec!(false ranked take(Number), take(Values), take(Number))
+            }
+            Function::Percentile
+            | Function::PercentileExclusive
+            | Function::Quartile
+            | Function::QuartileExclusive
+            | Function::Large
+            | Function::Small
+            | Function::PercentRank
+            | Function::PercentRankInclusive
+            | Function::PercentRankExclusive => spec!(false ranked take(Values), take(Number)),
+            Function::Forecast => spec!(false related take(Number), take(Array), take(Array)),
+            Function::Correlation
+            | Function::Pearson
+            | Function::Covariance
+            | Function::SampleCovariance
+            | Function::Determination
+            | Function::Slope
+            | Function::Intercept
+            | Function::StandardError => spec!(false related take(Array), take(Array)),
+            Function::Sin
+            | Function::Cos
+            | Function::Tan
+            | Function::Asin
+            | Function::Acos
+            | Function::Atan
+            | Function::Atan2
+            | Function::Sinh
+            | Function::Cosh
+            | Function::Tanh
+            | Function::Radians
+            | Function::Degrees
+            | Function::Pi
+            | Function::Log10
+            | Function::Ceiling
+            | Function::Floor
+            | Function::ToMultiple
+            | Function::Even
+            | Function::Odd
+            | Function::Factorial => spec!(false figured take(Number)),
+            Function::Quotient => spec!(false figured take(Strict)),
+            Function::Log => spec!(false figured take(Number), AMOUNT),
+            Function::CeilingMath | Function::FloorMath => {
+                spec!(false figured take(Number), AMOUNT, take(Number))
+            }
             Function::IsOmitted => spec!(false phrased take(Values)),
             Function::IsLogical => spec!(false phrased take(Value)),
             _ => None,

@@ -7,6 +7,7 @@ use crate::inputs::Inputs;
 use crate::scalar::{Block, Failure, Found, Lambda, Range, Scalar, Stop, Value};
 
 const DEEPEST: u32 = 12;
+const EACH_CALL: u32 = 128;
 const LARGEST: f64 = 1_048_576.0;
 
 fn cell_of(from: &Value, block: &Block, row: u32, column: u32) -> Value {
@@ -36,7 +37,7 @@ impl Engine {
         if self.depth >= DEEPEST {
             return Err(Stop::Later);
         }
-        self.spend(32)?;
+        self.spend(EACH_CALL)?;
         let mut words = lambda.words.clone();
         let mut inputs = inputs.into_iter();
         for &slot in &lambda.slots {

@@ -68,7 +68,7 @@ export class Workings {
       const lent = new LentFunctions(new LentDesk(this.desk, cells, rust)),
         shifted = new ShiftedReferences(book, cells)
       rust.encodeWith(
-        new ShapeEncoder(book, cells, this.desk.names, rust, lent),
+        new ShapeEncoder(book, cells, this.desk, rust, lent),
         lent,
         shifted.isNeeded ? shifted : undefined,
       )
@@ -128,6 +128,7 @@ export class Workings {
         node.kind = 'typed'
         node.value = null
         node.state = 'none'
+        this.cells.rust?.put(node, null)
         orphans.push(node)
         continue
       }
@@ -163,7 +164,7 @@ export class Workings {
   }
   #link(node: CellNode, shape: FormulaShape, isOpening = false): void {
     node.program = this.desk.programs.program(shape, node)
-    if (this.cells.rust === undefined || !isOpening) {
+    if (this.cells.rust === undefined || (!isOpening && node.kind === 'data table')) {
       this.desk.programs.link(node)
       this.#ownLinks.add(node)
     }
@@ -176,19 +177,18 @@ export class Workings {
   ]
   readNamesAgain(): readonly CellNode[] {
     const { rust } = this.cells
-    for (const node of rust === undefined ? [] : this.cells.wakeAll(rust.named)) {
-      if (this.#ownLinks.has(node) || !node.calculates) continue
-      this.desk.programs.link(node)
-      this.#ownLinks.add(node)
-      rust?.putAwake(node, true)
-    }
+    const named = rust === undefined ? [] : this.cells.wakeAll(rust.named)
     const using = [...this.standing.mentioning]
     this.desk.readNamesAgain()
+    rust?.forgetShapes()
     for (const node of using) {
       this.standing.unlink(node)
       this.standing.link(node, this.desk.names)
     }
-    return [...using, ...this.asking('names')]
+    const again = [...using, ...this.asking('names')]
+    for (const node of new Set([...named, ...again]))
+      if (node.calculates) rust?.putAwake(node, true, this.cells.shapeOf(node))
+    return again
   }
   replace(node: CellNode, hasSlept = false): { readonly changed: boolean; readonly freed: readonly CellNode[] } {
     const cell = this.cells.cellOf(node),
@@ -224,7 +224,11 @@ export class Workings {
     }
     if (node.kind === 'typed') node.value = this.desk.precise(node, node.value)
     if (shape !== undefined) this.#link(node, shape)
-    this.cells.rust?.putAwake(node, program !== undefined || shape !== undefined || owner !== undefined || hasSlept)
+    this.cells.rust?.putAwake(
+      node,
+      program !== undefined || shape !== undefined || owner !== undefined || hasSlept,
+      shape,
+    )
     return {
       changed:
         hasSlept ||

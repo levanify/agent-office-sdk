@@ -99,7 +99,7 @@ impl Engine {
             }
         }
     }
-    fn each_number(&mut self, inputs: &[Value], mut take: impl FnMut(f64)) -> Found<()> {
+    pub fn each_number(&mut self, inputs: &[Value], mut take: impl FnMut(f64)) -> Found<()> {
         for input in inputs {
             if let Value::Range(range) = input {
                 let mut wrong = None;

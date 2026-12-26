@@ -28,6 +28,8 @@ const batch = 4_096,
   columnBits = 65_536
 
 const leastNamedShare = 10
+const putBits = (view: DataView, at: number, tag: number, bits: number): void =>
+  tag === 1 ? view.setFloat64(at, bits, true) : view.setBigUint64(at, BigInt(bits), true)
 export class RustCells {
   readonly #home: RustEngine
   readonly #engine: RustExports
@@ -129,8 +131,13 @@ export class RustCells {
     const isWhole = this.#engine.add_shape(this.#at, code.length) !== 0 && encoded?.isWhole === true && !encoded.isList,
       made = { number: this.#shapesAdded++, isWhole }
     if (encoded?.hasNames === true) this.#named.push(made.number)
+    if (code[0] === 1) this.#mayHaveLists = true
     on.keep(shape, at, made)
     return made
+  }
+  #mayHaveLists = false
+  get mayHaveLists(): boolean {
+    return this.#mayHaveLists
   }
   readonly #shown = new Map<number, number>()
   readonly putShown = (at: CellAt, from: { readonly row: number; readonly column: number }, value: Scalar): void => {
@@ -181,6 +188,7 @@ export class RustCells {
       this.put(at, value, this.#shapeOf(shape, at).number)
     }
   }
+  readonly forgetShapes = (): void => void this.#shapes.splice(0)
   #bareShape: number | undefined
   #bare(): number {
     return (this.#bareShape ??= this.#add([3, 0]))
@@ -241,11 +249,7 @@ export class RustCells {
       view = new DataView(this.#home.buffer(), at)
     for (const [i, [tag, bits]] of packed.entries()) {
       view.setUint32(i * 16, tag, true)
-      if (tag === 1) view.setFloat64(i * 16 + 8, bits, true)
-      else {
-        view.setUint32(i * 16 + 8, bits, true)
-        view.setUint32(i * 16 + 12, 0, true)
-      }
+      putBits(view, i * 16 + 8, tag, bits)
     }
     this.#engine.tell_block(this.#at, size.rows, size.columns)
   }
@@ -268,13 +272,8 @@ export class RustCells {
     void this.#engine.ask_where_covered(this.#at, sheet, fromRow, fromColumn, toRow, toColumn)
   #written(value: Scalar): number {
     const [tag, bits] = this.#packed(value),
-      at = this.#engine.room_for(bytesEach),
-      view = new DataView(this.#home.buffer())
-    if (tag === 1) view.setFloat64(at, bits, true)
-    else {
-      view.setUint32(at, bits, true)
-      view.setUint32(at + 4, 0, true)
-    }
+      at = this.#engine.room_for(bytesEach)
+    putBits(new DataView(this.#home.buffer()), at, tag, bits)
     return tag
   }
   readonly read = (sheet: number, row: number, column: number): Scalar => {
@@ -302,13 +301,21 @@ export class RustCells {
     !this.#isRunning || this.#engine.settled(this.#at, sheet, row, column) !== 0
   readonly orderAt = (sheet: number, row: number, column: number): number =>
     this.#engine.order_at(this.#at, sheet, row, column)
-  readonly putAwake = (node: CellNode, isNew = false): void => {
-    const bare = this.#bare(),
+  readonly putAwake = (node: CellNode, isNew = false, shape?: FormulaShape): void => {
+    const { owner } = node,
+      from = node.kind === 'shown' && owner?.kind === 'spilling' ? owner : undefined,
+      isAlike = from !== undefined || (shape !== undefined && node.kind !== 'data table'),
+      placed =
+        from !== undefined
+          ? this.#shownFrom(from.row - node.row, from.column - node.column)
+          : shape !== undefined && isAlike
+            ? this.#shapeOf(shape, node).number
+            : this.#bare(),
       tag = this.#written(node.value),
       isDoubted = node.calculates && (!node.usable || node.relies) && !isNew,
       isTheirs = isNew || node.kind === 'data table',
-      how = Number(node.calculates) | (Number(isDoubted) << 1) | (Number(isTheirs) << 2)
-    this.#engine.put_awake(this.#at, node.sheet, node.row, node.column, tag, bare * 8 + how)
+      how = Number(node.calculates) | (Number(isDoubted) << 1) | (Number(isTheirs) << 2) | (Number(isAlike) << 3)
+    this.#engine.put_awake(this.#at, node.sheet, node.row, node.column, tag, placed * 16 + how)
   }
   readonly beginChange = ({ loops, loopCount, loopChange }: Calculation): void => {
     this.#gathered.clear()

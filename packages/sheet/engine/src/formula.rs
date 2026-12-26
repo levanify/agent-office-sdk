@@ -3,7 +3,7 @@ use std::rc::Rc;
 use crate::engine::{Engine, Frame};
 use crate::lent::Called;
 use crate::maths::{leftover, raised};
-use crate::program::{By, MOST_COLUMNS, MOST_ROWS, Node};
+use crate::program::{By, MOST_COLUMNS, MOST_NESTED, MOST_ROWS, Node};
 use crate::scalar::{Block, Failure, Found, Range, Scalar, Stop, Value};
 use crate::steps::WORTH_KEEPING;
 use crate::together::together;
@@ -45,6 +45,15 @@ impl Engine {
         })
     }
     pub fn eval(&mut self, frame: &Frame, at: u32) -> Found<Value> {
+        if self.nested == MOST_NESTED {
+            return Err(Stop::Later);
+        }
+        self.nested += 1;
+        let found = self.kept(frame, at);
+        self.nested -= 1;
+        found
+    }
+    fn kept(&mut self, frame: &Frame, at: u32) -> Found<Value> {
         let place = frame.given.borrow().iter().rposition(|(node, _)| *node == at);
         let Some(place) = place else {
             return self.evaluated(frame, at);

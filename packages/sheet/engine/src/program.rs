@@ -5,6 +5,7 @@ use crate::inputs::Kind;
 use crate::lent::Lent;
 use crate::scalar::{Block, Failure, Scalar};
 
+pub const MOST_NESTED: u32 = 300;
 pub const MOST_ROWS: i64 = 1_048_576;
 pub const MOST_COLUMNS: i64 = 16_384;
 
@@ -80,6 +81,7 @@ pub struct Reader<'a> {
     code: &'a [i32],
     at: usize,
     nodes: Vec<Node>,
+    depth: u32,
 }
 
 impl<'a> Reader<'a> {
@@ -116,6 +118,15 @@ impl<'a> Reader<'a> {
         Some(Lent { number, gives_list, slots: slots.into() })
     }
     fn node(&mut self, arrays: bool) -> Option<u32> {
+        if self.depth == MOST_NESTED {
+            return None;
+        }
+        self.depth += 1;
+        let found = self.inner(arrays);
+        self.depth -= 1;
+        found
+    }
+    fn inner(&mut self, arrays: bool) -> Option<u32> {
         match self.next()? {
             0 => {
                 let value = self.scalar()?;
@@ -231,7 +242,7 @@ impl<'a> Reader<'a> {
 
 impl Shape {
     pub fn read(code: &[i32]) -> Self {
-        let mut reader = Reader { code, at: 0, nodes: Vec::new() };
+        let mut reader = Reader { code, at: 0, depth: 0, nodes: Vec::new() };
         let (Some(kind), Some(count)) = (reader.next(), reader.count()) else {
             return Shape::default();
         };

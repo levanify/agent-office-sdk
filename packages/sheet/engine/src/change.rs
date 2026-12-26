@@ -70,11 +70,14 @@ impl Engine {
         }
         self.store.set_step(id, WAITING);
         self.note_reached(id);
-        if !self.change.picks {
+        if !self.change.picks || self.can_be_list(id) {
             self.change.waiting.push(id);
         }
         self.note_before(id);
         true
+    }
+    fn can_be_list(&self, id: u32) -> bool {
+        self.shapes.get(self.store.shape(id) as usize).is_some_and(|shape| shape.arrays)
     }
     pub fn only_wanted(&mut self) {
         self.change.picks = true;
@@ -119,6 +122,10 @@ impl Engine {
         let (sheet, row, column) = self.store.place(id);
         self.change.touched.push((sheet, row, column));
         self.change.fresh.push((sheet, Box4::one(row, column)));
+        self.stretch_to(id);
+    }
+    pub fn stretch_to(&mut self, id: u32) {
+        let (_, row, column) = self.store.place(id);
         if let Some(owner) = self.owner(id)
             && let Some(graph) = &mut self.graph
         {
@@ -142,15 +149,15 @@ impl Engine {
         let (mut is_fine, mut found) = (true, Vec::new());
         while is_fine && let Some((sheet, area)) = self.change.fresh.pop() {
             found.clear();
-            graph.reached_from(&self.shapes, sheet, area, |sheet, reached| found.push((sheet, reached)));
-            for &(sheet, reached) in &found {
-                is_fine = is_fine && self.reach_all(sheet, reached, None);
+            graph.reached_from(&self.shapes, sheet, area, |sheet, shape, reached| found.push((sheet, shape, reached)));
+            for &(sheet, shape, reached) in &found {
+                is_fine = is_fine && self.reach_all(sheet, reached, None, shape);
             }
             if graph.has_lists() {
                 area.each(|row, column| {
                     let owner = self.store.id(sheet, row, column);
                     if let Some(list) = graph.list_of(owner, row, column) {
-                        is_fine = is_fine && self.reach_all(sheet, list, Some(owner));
+                        is_fine = is_fine && self.reach_all(sheet, list, Some(owner), NOWHERE);
                     }
                 });
             }
@@ -159,13 +166,15 @@ impl Engine {
         self.graph = Some(graph);
         is_fine
     }
-    fn reach_all(&mut self, sheet: u32, area: Box4, owner: Option<u32>) -> bool {
+    fn reach_all(&mut self, sheet: u32, area: Box4, owner: Option<u32>, shape: u32) -> bool {
         let mut above: Option<Box4> = None;
         for row in area.from_row..=area.to_row {
             let mut here: Option<Box4> = None;
             for column in area.from_column..=area.to_column {
                 let id = self.store.id(sheet, row, column);
-                if id == NOWHERE || self.store.shape(id) == NOWHERE || owner.is_some() && self.owner(id) != owner {
+                let its = if id == NOWHERE { NOWHERE } else { self.store.shape(id) };
+                let is_other = if owner.is_some() { self.owner(id) != owner } else { its != shape };
+                if its == NOWHERE || is_other {
                     continue;
                 }
                 let marks = self.store.marks(id);

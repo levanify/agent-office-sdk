@@ -17,7 +17,7 @@ use crate::store::{DONE, JOINED, NOWHERE, STEP, Store, UNSURE, WAITING, WORKING,
 use crate::words::Words;
 
 const HELD: u32 = 0;
-const MOST_STEPS: u64 = 400_000_000;
+const MOST_STEPS: u64 = 1_500_000_000;
 const FEW_STEPS: u64 = 8_000;
 const USUAL_LENGTH: usize = 256;
 const PENDING: u32 = u32::MAX;
@@ -92,6 +92,7 @@ pub struct Engine {
     pub lists: Lists,
     pub later: Later,
     pub depth: u32,
+    pub nested: u32,
 }
 
 impl Engine {
@@ -240,6 +241,7 @@ impl Engine {
         self.lists.is_welcome = true;
         self.lists.offered = None;
         self.depth = 0;
+        self.nested = 0;
         self.hurries = self.change.is_open;
         let found = self.work(id);
         self.hurries = false;

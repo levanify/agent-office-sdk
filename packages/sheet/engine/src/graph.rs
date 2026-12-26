@@ -7,6 +7,7 @@ use crate::scalar::Range;
 use crate::store::{NOWHERE, SIDE, Store, THEIRS};
 
 const FANOUT: usize = 16;
+const MOST_LOOSE: usize = 1024;
 
 #[derive(Clone, Copy)]
 pub struct Box4 {
@@ -104,6 +105,7 @@ impl Tree {
 pub struct Graph {
     runs: Vec<Run>,
     trees: Vec<Tree>,
+    loose: Vec<Vec<Use>>,
     lists: HashMap<u32, (u32, u32)>,
 }
 
@@ -197,7 +199,40 @@ fn runs_in(store: &Store, is_shown: &[bool]) -> Vec<Run> {
     runs
 }
 
+fn uses_of(run: &Run, at: u32, shapes: &[Rc<Shape>], uses: &mut [Vec<Use>]) {
+    for (number, reference) in shapes[run.shape as usize].references.iter().enumerate() {
+        let sheet = if reference.sheet < 0 { run.sheet } else { reference.sheet as u32 };
+        let Some(list) = uses.get_mut(sheet as usize) else {
+            continue;
+        };
+        let rows = (run.area.from_row, run.area.to_row);
+        let columns = (run.area.from_column, run.area.to_column);
+        let (from_row, to_row) = ends(reference.from_row, reference.to_row, rows_fixed(reference), rows, MOST_ROWS);
+        let (from_column, to_column) =
+            ends(reference.from_column, reference.to_column, columns_fixed(reference), columns, MOST_COLUMNS);
+        let covers = Box4 { from_row, from_column, to_row, to_column };
+        list.push(Use { covers, run: at, reference: number as u32 });
+    }
+}
+
 impl Graph {
+    pub fn add(&mut self, shapes: &[Rc<Shape>], place: (u32, u32, u32), shape: u32) {
+        let run = Run { sheet: place.0, shape, area: Box4::one(place.1, place.2) };
+        uses_of(&run, self.runs.len() as u32, shapes, &mut self.loose);
+        self.runs.push(run);
+        for (tree, loose) in self.trees.iter_mut().zip(&mut self.loose) {
+            if loose.len() > MOST_LOOSE {
+                loose.append(&mut tree.uses);
+                *tree = Tree::build(std::mem::take(loose));
+            }
+        }
+    }
+    fn over(&self, sheet: u32, here: Box4, mut take: impl FnMut(&Use)) {
+        if let (Some(tree), Some(loose)) = (self.trees.get(sheet as usize), self.loose.get(sheet as usize)) {
+            tree.over(here, &mut take);
+            loose.iter().filter(|its| its.covers.crosses(&here)).for_each(take);
+        }
+    }
     pub fn stretch(&mut self, owner: u32, rows: u32, columns: u32) {
         let size = self.lists.entry(owner).or_default();
         *size = (size.0.max(rows), size.1.max(columns));
@@ -209,11 +244,8 @@ impl Graph {
         let &(rows, columns) = self.lists.get(&owner)?;
         Some(Box4 { from_row: row, from_column: column, to_row: row + rows - 1, to_column: column + columns - 1 })
     }
-    pub fn reached_from(&self, shapes: &[Rc<Shape>], sheet: u32, area: Box4, mut take: impl FnMut(u32, Box4)) {
-        let Some(tree) = self.trees.get(sheet as usize) else {
-            return;
-        };
-        tree.over(area, |its| {
+    pub fn reached_from(&self, shapes: &[Rc<Shape>], sheet: u32, area: Box4, mut take: impl FnMut(u32, u32, Box4)) {
+        self.over(sheet, area, |its| {
             let run = &self.runs[its.run as usize];
             let reference = &shapes[run.shape as usize].references[its.reference as usize];
             let own_rows = (run.area.from_row, run.area.to_row);
@@ -235,6 +267,7 @@ impl Graph {
             if let (Some(rows), Some(columns)) = (rows, columns) {
                 take(
                     run.sheet,
+                    run.shape,
                     Box4 { from_row: rows.0, from_column: columns.0, to_row: rows.1, to_column: columns.1 },
                 );
             }
@@ -274,31 +307,19 @@ impl Engine {
     }
     fn graphed(&mut self) -> Graph {
         let runs = runs_in(&self.store, &self.shapes.iter().map(|shape| shape.shown).collect::<Vec<bool>>());
-        let mut uses: Vec<Vec<Use>> = self.store.sheets.iter().map(|_| Vec::new()).collect();
+        let none = || self.store.sheets.iter().map(|_| Vec::new()).collect::<Vec<Vec<Use>>>();
+        let mut uses = none();
         for (at, run) in runs.iter().enumerate() {
-            for (number, reference) in self.shapes[run.shape as usize].references.iter().enumerate() {
-                let sheet = if reference.sheet < 0 { run.sheet } else { reference.sheet as u32 };
-                let Some(list) = uses.get_mut(sheet as usize) else {
-                    continue;
-                };
-                let rows = (run.area.from_row, run.area.to_row);
-                let columns = (run.area.from_column, run.area.to_column);
-                let (from_row, to_row) =
-                    ends(reference.from_row, reference.to_row, rows_fixed(reference), rows, MOST_ROWS);
-                let (from_column, to_column) =
-                    ends(reference.from_column, reference.to_column, columns_fixed(reference), columns, MOST_COLUMNS);
-                let covers = Box4 { from_row, from_column, to_row, to_column };
-                list.push(Use { covers, run: at as u32, reference: number as u32 });
-            }
+            uses_of(run, at as u32, &self.shapes, &mut uses);
         }
         let lists = self.lists();
-        Graph { runs, lists, trees: uses.into_iter().map(Tree::build).collect() }
+        Graph { runs, lists, loose: none(), trees: uses.into_iter().map(Tree::build).collect() }
     }
     pub fn dependents(&mut self, sheet: u32, row: u32, column: u32, mut take: impl FnMut(u32, u32, u32) -> bool) {
         let mut is_full = false;
         let graph = self.graph.take().unwrap_or_else(|| self.graphed());
-        if let Some(tree) = graph.trees.get(sheet as usize) {
-            tree.over(Box4::one(row, column), |its| {
+        {
+            graph.over(sheet, Box4::one(row, column), |its| {
                 if is_full {
                     return;
                 }
@@ -320,7 +341,8 @@ impl Engine {
                 for r in rows.0..=rows.1 {
                     for c in columns.0..=columns.1 {
                         let id = self.store.id(run.sheet, r, c);
-                        if self.store.marks(id) & THEIRS == 0 && !take(run.sheet, r, c) {
+                        let is_its = self.store.marks(id) & THEIRS == 0 && self.store.shape(id) == run.shape;
+                        if is_its && !take(run.sheet, r, c) {
                             is_full = true;
                             return;
                         }

@@ -1,7 +1,10 @@
 mod ahead;
+mod angles;
+mod annuity;
 mod change;
 mod dates;
 mod engine;
+mod flows;
 mod formula;
 mod functions;
 mod graph;
@@ -19,6 +22,7 @@ mod program;
 mod quiet;
 mod reshape;
 mod rounds;
+mod samples;
 mod scalar;
 mod searches;
 mod specs;
@@ -283,13 +287,22 @@ pub unsafe extern "C" fn order_at(engine: *mut Engine, sheet: u32, row: u32, col
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn put_awake(engine: *mut Engine, sheet: u32, row: u32, column: u32, tag: u32, what: u32) {
     let (bits, engine) = (unsafe { *room(1) }, unsafe { &mut *engine });
-    let (bare, how) = (what >> 3, what & 7);
+    let (placed, how) = (what >> 4, what & 15);
     let id = engine.store.make(sheet, row, column);
     engine.store.set_value(id, Scalar::unpack(tag as u8, bits));
     let has_shape = engine.store.shape(id) != NOWHERE;
     let calculates = how & 1 != 0;
-    if calculates != has_shape || how & 4 != 0 {
-        engine.put_shape(id, if calculates { bare } else { NOWHERE });
+    if how & 8 != 0 {
+        let is_new = engine.store.shape(id) != placed;
+        engine.put_shape(id, placed);
+        engine.store.clear_mark(id, THEIRS);
+        if is_new && engine.shapes[placed as usize].shown {
+            engine.stretch_to(id);
+        } else if is_new && let Some(graph) = &mut engine.graph {
+            graph.add(&engine.shapes, (sheet, row, column), placed);
+        }
+    } else if calculates != has_shape || how & 4 != 0 {
+        engine.put_shape(id, if calculates { placed } else { NOWHERE });
         engine.store.add_mark(id, THEIRS);
     }
     if how & 2 != 0 { engine.store.add_mark(id, UNSURE) } else { engine.store.clear_mark(id, UNSURE) }

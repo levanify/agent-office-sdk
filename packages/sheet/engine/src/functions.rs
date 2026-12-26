@@ -39,6 +39,25 @@ functions! {
     "CONCAT" Concat 1 255, "FIND" Find 2 3, "UPPER" Upper 1 1, "LOWER" Lower 1 1, "REPT" Repeat 2 2,
     "EXACT" Exact 2 2, "YEARFRAC" YearFraction 2 3, "DAYS360" Days360 2 3, "ISOMITTED" IsOmitted 1 1,
     "ISLOGICAL" IsLogical 1 1,
+    "PMT" Pmt 3 5, "PV" Pv 3 5, "FV" Fv 3 5, "IPMT" Ipmt 4 6, "PPMT" Ppmt 4 6, "NPER" Nper 3 5, "RATE" Rate 3 6,
+    "CUMIPMT" CumulativeInterest 6 6, "CUMPRINC" CumulativePrincipal 6 6, "EFFECT" Effect 2 2, "NOMINAL" Nominal 2 2,
+    "RRI" Rri 3 3, "PDURATION" PeriodsToGrow 3 3, "NPV" Npv 1 255, "IRR" Irr 1 2, "MIRR" Mirr 3 3, "XNPV" Xnpv 3 3,
+    "XIRR" Xirr 2 3, "SLN" StraightLine 3 3, "SYD" SumOfYears 4 4, "DDB" DoubleDecline 4 5, "DB" FixedDecline 4 5,
+    "VDB" VariableDecline 5 7, "MEDIAN" Median 1 255, "STDEV.S" Deviation 1 255, "STDEV.P" PopulationDeviation 1 255,
+    "VAR.S" Variance 1 255, "VAR.P" PopulationVariance 1 255, "STDEVA" DeviationA 1 255,
+    "STDEVPA" PopulationDeviationA 1 255, "VARA" VarianceA 1 255, "VARPA" PopulationVarianceA 1 255,
+    "SUMSQ" SumOfSquares 1 255, "MAXA" MaxA 1 255, "MINA" MinA 1 255, "AVERAGEA" AverageA 1 255,
+    "GEOMEAN" GeometricMean 1 255, "HARMEAN" HarmonicMean 1 255, "RANK.EQ" Rank 2 3, "RANK.AVG" RankAverage 2 3,
+    "PERCENTILE.INC" Percentile 2 2, "PERCENTILE.EXC" PercentileExclusive 2 2, "QUARTILE.INC" Quartile 2 2,
+    "QUARTILE.EXC" QuartileExclusive 2 2, "LARGE" Large 2 2, "SMALL" Small 2 2, "PERCENTRANK" PercentRank 2 3,
+    "PERCENTRANK.INC" PercentRankInclusive 2 3, "PERCENTRANK.EXC" PercentRankExclusive 2 3, "CORREL" Correlation 2 2,
+    "PEARSON" Pearson 2 2, "COVARIANCE.P" Covariance 2 2, "COVARIANCE.S" SampleCovariance 2 2, "RSQ" Determination 2 2,
+    "SLOPE" Slope 2 2, "INTERCEPT" Intercept 2 2, "STEYX" StandardError 2 2, "FORECAST.LINEAR" Forecast 3 3,
+    "SIN" Sin 1 1, "COS" Cos 1 1, "TAN" Tan 1 1, "ASIN" Asin 1 1, "ACOS" Acos 1 1, "ATAN" Atan 1 1, "ATAN2" Atan2 2 2,
+    "SINH" Sinh 1 1, "COSH" Cosh 1 1, "TANH" Tanh 1 1, "RADIANS" Radians 1 1, "DEGREES" Degrees 1 1, "PI" Pi 0 0,
+    "LOG" Log 1 2, "LOG10" Log10 1 1, "CEILING" Ceiling 2 2, "FLOOR" Floor 2 2, "CEILING.MATH" CeilingMath 1 3,
+    "FLOOR.MATH" FloorMath 1 3, "MROUND" ToMultiple 2 2, "QUOTIENT" Quotient 2 2, "EVEN" Even 1 1, "ODD" Odd 1 1,
+    "FACT" Factorial 1 1,
 }
 const FARTHEST: f64 = 32_767.0;
 
@@ -50,8 +69,21 @@ enum Takes {
     Any,
 }
 
+const ALIASES: &[(&str, &str)] = &[
+    ("STDEV", "STDEV.S"),
+    ("STDEVP", "STDEV.P"),
+    ("VAR", "VAR.S"),
+    ("VARP", "VAR.P"),
+    ("RANK", "RANK.EQ"),
+    ("PERCENTILE", "PERCENTILE.INC"),
+    ("QUARTILE", "QUARTILE.INC"),
+    ("COVAR", "COVARIANCE.P"),
+    ("FORECAST", "FORECAST.LINEAR"),
+];
+
 impl Function {
     pub fn numbered(name: &str) -> i32 {
+        let name = ALIASES.iter().find(|(known, _)| *known == name).map_or(name, |(_, same)| same);
         ALL.iter().position(|(known, ..)| *known == name).map_or(-1, |at| at as i32)
     }
     pub fn from_number(number: i32) -> Option<Self> {
