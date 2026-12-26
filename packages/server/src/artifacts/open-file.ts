@@ -26,6 +26,7 @@ import {
   type Settled,
   type SettleContext,
   type Unsettled,
+  type Steps,
   type StoredEdit,
   type Touch,
   type WhatChanged,
@@ -143,6 +144,7 @@ export interface Served<Name extends ArtifactKind = ArtifactKind> {
   readonly records: readonly string[]
   readonly empty: (title: string) => Uint8Array
   readonly open: (snapshot: Uint8Array) => OpenFile
+  readonly opening: (snapshot: Uint8Array) => Steps<OpenFile>
   readonly weighs: (snapshot: Uint8Array) => number
   readonly cameBack: ((how: Returning) => CameBack | Refusal) | undefined
   readonly wentIn: (recorded: Recorded) => string | undefined
@@ -220,9 +222,9 @@ export function serve<Reader, Writer extends Reader, Name extends ArtifactKind =
     citations: type.cites !== undefined,
     values: type.valueAt !== undefined,
   })
-  const open = (snapshot: Uint8Array): OpenFile => {
+  const open = (snapshot: Uint8Array): OpenFile => serving(new OpenArtifact<Reader, Writer>(type.core, snapshot))
+  const serving = (file: OpenArtifact<Reader, Writer>): OpenFile => {
     const { clientSnapshot, pdfBates, pdfViewport } = type,
-      file = new OpenArtifact<Reader, Writer>(type.core, snapshot),
       shownTo = (role: Role, cut?: PictureCutter): Reader =>
         role === 'editor' || role === 'owner'
           ? file.reader
@@ -361,6 +363,9 @@ export function serve<Reader, Writer extends Reader, Name extends ArtifactKind =
     wentIn: type.wentIn ?? (() => undefined),
     trail: type.trail ?? (() => (at: Place) => ({ at, hasMoved: false })),
     open,
+    opening: function* (snapshot: Uint8Array): Steps<OpenFile> {
+      return serving(yield* OpenArtifact.opening<Reader, Writer>(type.core, snapshot))
+    },
     weighs: type.weighs ?? weightOf,
     edits: type.core.edits.map((e) => ({
       name: e.name,

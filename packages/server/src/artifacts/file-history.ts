@@ -6,6 +6,7 @@ import { snapshot } from '../store/snapshot.ts'
 import type { FileStore, Transaction } from '../store/together/transaction.ts'
 import { changeFrom, HeldFile, type FileKey, type Weighed } from './held.ts'
 import type { Served } from './open-file.ts'
+import { inTurns } from './in-turns.ts'
 import { NeedsRoom, type Admitted, type OpenFiles } from './open-files.ts'
 import { Stopped } from './requested-files.ts'
 
@@ -42,7 +43,7 @@ export class FileHistory {
     if (admitted instanceof NeedsRoom) throw admitted
     if (isRefusal(admitted)) throw new Stopped(admitted)
     arrives(admitted)
-    const held = new HeldFile(key, type.open(bytes), from.revision, weight)
+    const held = new HeldFile(key, await inTurns(type.opening(bytes)), from.revision, weight)
     admitted.holds(held)
     for (const change of missing) held.catchUp(change)
     return held

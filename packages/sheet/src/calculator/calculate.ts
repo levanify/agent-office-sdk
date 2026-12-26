@@ -1,4 +1,13 @@
-import { Amount, UserText, type SettleContext } from '@office/core'
+import {
+  Amount,
+  UserText,
+  atOnce,
+  someAtOnce,
+  startedLater,
+  type SettleContext,
+  type Start,
+  type Steps,
+} from '@office/core'
 import { kindsBesideCells } from '../model/beside-cells.ts'
 import type { Scalar } from '../model/cell.ts'
 import type { Workbook } from '../model/open-workbook.ts'
@@ -37,7 +46,7 @@ export class Calculator {
   readonly #evaluation: Evaluation
   readonly #differences: Difference[] = []
   readonly #differing = new Set<CellNode>()
-  readonly #doubted: boolean
+  #doubted = false
   readonly #readsLines: LineReading
   #workings: Workings
   #behind: readonly PlacedCell[] = []
@@ -52,17 +61,18 @@ export class Calculator {
   readonly #resting = new RestingOnVendors()
   readonly seek: Rounds['seek']
   readonly suppose: Rounds['suppose']
-  constructor(book: Workbook, readsLines: LineReading = 'from an index') {
+  constructor(book: Workbook, readsLines: LineReading = 'from an index', start: Start = atOnce) {
     this.#book = book
     this.#readsLines = readsLines
     this.#evaluation = new Evaluation(book.calculation)
-    this.#workings = new Workings(book, this.#evaluation, readsLines)
+    const linking: Steps<void>[] = []
+    this.#workings = new Workings(book, this.#evaluation, readsLines, undefined, (steps) => void linking.push(steps))
     const now = (): Workings => this.#workings
     this.#rounds = new Rounds(book, this.#evaluation, now, () => this.workings)
     this.#writer = new ResultWriter(book, this.#evaluation, now)
     this.seek = this.#rounds.seek
     this.suppose = this.#rounds.suppose
-    this.#doubted = this.#open()
+    start(this.#open(linking))
   }
   get workings(): Workings {
     this.#catchUp()
@@ -232,22 +242,24 @@ export class Calculator {
     }
     return seeds
   }
-  #open(): boolean {
+  *#open(linking: readonly Steps<void>[]): Steps<void> {
+    for (const steps of linking) yield* steps
     this.#evaluation.workAtMost()
     const { calculation, originalDoubt } = this.#book,
       { desk } = this.#workings,
       all = this.#workings.calculating
     desk.moment = this.#stated()
-    this.#rounds.evaluate('opening', all, true)
+    yield* this.#rounds.opening(all)
     const { before } = this.#evaluation,
       ours = this.#ownPlace(all)
-    for (const [node, was] of before)
-      if (!ours.has(node) && differs(node, was)) {
-        this.#differing.add(node)
-        if (was.state !== 'none' && was.state !== 'missing' && !this.#evaluation.loops.has(node))
-          this.#differences.push({ ...placeOf(node), saved: was.value, calculated: node.value })
-      }
-    for (const node of all)
+    yield
+    yield* someAtOnce(before, ([node, was]) => {
+      if (ours.has(node) || !differs(node, was)) return
+      this.#differing.add(node)
+      if (was.state !== 'none' && was.state !== 'missing' && !this.#evaluation.loops.has(node))
+        this.#differences.push({ ...placeOf(node), saved: was.value, calculated: node.value })
+    })
+    yield* someAtOnce(all, (node) => {
       if (
         node.kind === 'spilling' &&
         !this.#workings.spills.fits(node) &&
@@ -255,13 +267,17 @@ export class Calculator {
         !this.#evaluation.onlyExcelCells.has(node)
       )
         this.#differing.add(node)
+    })
     const doubted = originalDoubt !== undefined || calculation.mode === 'manual' || this.#differences.some(tellsOfAge)
     if (doubted) this.#doubt()
-    for (const node of all) if (!this.#differing.has(node)) this.#writer.settleQuietly(node)
+    yield* someAtOnce(all, (node) => {
+      if (!this.#differing.has(node)) this.#writer.settleQuietly(node)
+    })
+    yield
     this.#evaluation.remember(all)
     this.#evaluation.rememberDraws(desk.asking('draws'))
     this.#evaluation.recall(new Map())
-    return doubted
+    this.#doubted = doubted
   }
   #ownPlace(all: readonly CellNode[]): ReadonlySet<CellNode> {
     const { ripple, cells } = this.#workings,
@@ -388,10 +404,11 @@ export class Calculator {
 export function calculatorOf(book: WorkbookReader): Calculator | undefined {
   return book.calculator instanceof Calculator ? book.calculator : undefined
 }
-export function startCalculating(book: Workbook): Calculator {
+export const startCalculating = (book: Workbook): Calculator => atOnce(startingToCalculate(book))
+export function* startingToCalculate(book: Workbook): Steps<Calculator> {
   const here = calculatorOf(book)
   if (here !== undefined) return here
-  const made = new Calculator(book)
+  const made = yield* startedLater((start) => new Calculator(book, undefined, start))
   book.takeTouched()
   book.calculateWith(made)
   return made

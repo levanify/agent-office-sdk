@@ -1,3 +1,4 @@
+import type { Steps } from '@office/core'
 import type { Result, Scalar } from '../model/cell.ts'
 import type { Workbook } from '../model/open-workbook.ts'
 import { failures } from '../values/value.ts'
@@ -24,6 +25,14 @@ export class Rounds {
   }
   readonly reopen = (node: CellNode): void => {
     this.#reopened.add(node)
+  };
+  *opening(nodes: readonly CellNode[]): Steps<void> {
+    const { spills, reads } = this.#workings()
+    this.#evaluation.begin('opening', this.#book.calculation, true)
+    reads.begin(new Set())
+    for (const node of nodes) node.step = steps.waiting
+    yield* this.#evaluation.running(nodes)
+    for (const owner of this.#evaluation.before.keys()) if (owner.kind === 'spilling') spills.noteCramped(owner)
   }
   evaluate(
     mood: Mood,
