@@ -19,6 +19,7 @@ const names = [
   'OFFICE_PDF_PAGES',
   'OFFICE_PORT',
   'OFFICE_RECORD',
+  'OFFICE_RUST_ENGINE',
   'OFFICE_SERVER_NAME',
   'OFFICE_TRIAL_FILE',
   'OFFICE_WORKER_MEMORY',
@@ -35,6 +36,11 @@ export function artifactProviders(environment: Environment): Pick<StartOptions, 
     return mode.data === 'true'
   }
   return enabled('OFFICE_PDF_PAGES') ? { pdfPages: true } : {}
+}
+
+export function rustEngineIn(environment: Environment): Pick<StartOptions, 'rustEngine'> {
+  const rustEngine = environment['OFFICE_RUST_ENGINE']?.trim() ?? ''
+  return rustEngine === '' ? {} : { rustEngine }
 }
 
 export function workerMemoryIn(environment: Environment): Pick<StartOptions, 'workerMemory'> {
@@ -114,6 +120,7 @@ export async function readSettings(
   return {
     ...providers,
     ...workerMemoryIn(environment),
+    ...rustEngineIn(environment),
     address: new URL(origin).origin,
     port,
     host: given('OFFICE_HOST') ?? '127.0.0.1',

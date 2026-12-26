@@ -7,6 +7,7 @@ import { resultOf, type CellNode } from './cell-node.ts'
 import type { Before, Evaluation } from './evaluation.ts'
 import { areaOfBox } from './formula-reference.ts'
 import { roomFor } from './room.ts'
+import type { ChangedCell } from './rust-cells.ts'
 import type { Workings } from './workings.ts'
 
 export interface PlacedCell {
@@ -43,6 +44,12 @@ export class ResultWriter {
     this.#evaluation = evaluation
     this.#workings = workings
   }
+  readonly confirm = (sheet: SheetId, row: RowKey, column: ColumnKey): void => {
+    if (this.#book.confirm(sheet, row, column)) return
+    const before = this.#book.sheet(sheet)?.cell(row, column)?.result
+    if (before?.state === 'saved')
+      this.#book.putResult(sheet, row, column, { state: 'calculated', value: before.value })
+  }
   settleQuietly(node: CellNode): void {
     const { sheetId, rowKey, columnKey } = node.at
     if (node.state === 'calculated' && this.#book.confirm(sheetId, rowKey, columnKey)) return
@@ -55,6 +62,30 @@ export class ResultWriter {
       this.#book.putResult(sheetId, rowKey, columnKey, resultOf(node))
   }
 
+  writtenByRust(changed: readonly ChangedCell[], beside: Iterable<CellNode>): readonly MovedResult[] {
+    const { cells, desk } = this.#workings(),
+      others = new Set(beside),
+      moved: MovedResult[] = []
+    this.#evaluation.rememberDraws(desk.asking('draws'))
+    cells.calculated()
+    for (const cell of changed) {
+      const node = cells.awake(cell)
+      if (node === undefined) {
+        const done = this.writeAsleep(cell)
+        if (done !== undefined) moved.push(done)
+        continue
+      }
+      others.add(node)
+      if (!node.calculates) continue
+      node.value = cell.value
+      node.state = 'calculated'
+    }
+    for (const node of others) {
+      const done = this.write(node, true)
+      if (done !== undefined) moved.push(done)
+    }
+    return moved
+  }
   written(others: readonly CellNode[], same: (was: Before, node: CellNode) => boolean): readonly MovedResult[] {
     this.#evaluation.rememberDraws(this.#workings().desk.asking('draws'))
     this.#workings().cells.calculated()
@@ -70,6 +101,19 @@ export class ResultWriter {
     }
     for (const node of new Set(others)) if (!before.has(node)) write(node, true)
     return moved
+  }
+  writeAsleep({ sheet: number, row, column, value }: ChangedCell): MovedResult | undefined {
+    const sheet = this.#workings().cells.sheet(number),
+      rowKey = sheet?.rows.keyAt(row),
+      columnKey = sheet?.columns.keyAt(column)
+    if (sheet === undefined || rowKey === undefined || columnKey === undefined) return undefined
+    const cell = sheet.cell(rowKey, columnKey),
+      before = cell?.result,
+      after: Result = { state: 'calculated', value }
+    if (before !== undefined && sameResult(before, after)) return undefined
+    if (cell?.spilledFrom === undefined) this.#book.putResult(sheet.id, rowKey, columnKey, after)
+    else this.#book.putSpill(sheet.id, rowKey, columnKey, cell.spilledFrom, after)
+    return { sheet: sheet.id, row: rowKey, column: columnKey, before, after, spill: undefined }
   }
   write(node: CellNode, changed: boolean): MovedResult | undefined {
     const { cells } = this.#workings(),
@@ -104,7 +148,7 @@ export class ResultWriter {
             : undefined,
       }
     }
-    const block = this.#evaluation.blockOf(node),
+    const block = this.#evaluation.sizeOf(node),
       area = block === undefined || sheet === undefined ? undefined : areaOfBox(sheet, roomFor(node, block)),
       had = cell?.formula?.area
     const grown =
@@ -137,3 +181,21 @@ export const placeOf = ({ at }: CellNode): PlacedCell => ({ sheet: at.sheetId, r
 export const differs = (node: CellNode, was: Before): boolean =>
   node.state === 'calculated' &&
   ((was.state !== 'saved' && was.state !== 'calculated') || !agree(was.value, node.value))
+
+const spillOver = (first: MovedResult['spill'], last: MovedResult['spill']): MovedResult['spill'] =>
+  first === undefined || last === undefined ? (last ?? first) : { before: first.before, after: last.after }
+export function joinedMoves(first: readonly MovedResult[], last: readonly MovedResult[]): readonly MovedResult[] {
+  const nameOf = ({ sheet, row, column }: PlacedCell): string => `${sheet}:${row}:${column}`,
+    all = new Map(first.map((moved) => [nameOf(moved), moved]))
+  for (const moved of last) {
+    const known = all.get(nameOf(moved)),
+      before = known === undefined ? moved.before : known.before,
+      spill = spillOver(known?.spill, moved.spill),
+      isBack =
+        spill === undefined &&
+        (before === undefined || moved.after === undefined ? before === moved.after : sameResult(before, moved.after))
+    if (isBack) all.delete(nameOf(moved))
+    else all.set(nameOf(moved), { ...moved, before, spill })
+  }
+  return [...all.values()]
+}

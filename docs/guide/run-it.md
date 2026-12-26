@@ -151,6 +151,7 @@ It is off unless you turn it on:
 | Setting | What it turns on |
 | --- | --- |
 | `OFFICE_PDF_PAGES=true` | PDF editing |
+| `OFFICE_RUST_ENGINE=<path>` | A faster calculation engine for large workbooks. It is a trial, and you build the file yourself. It does not work with our container yet |
 
 With the container, write the setting in the file `.env` beside `compose.yaml` and start it again. It also works with `bun run start` and with the server [as a program](#without-our-container).
 

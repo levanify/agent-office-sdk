@@ -10,8 +10,11 @@ export class NewCells {
     this.#made.clear()
     this.#all = 0
   }
-  fits(owner: CellNode, { rows, columns }: Block, spend: (work: number) => void): boolean {
-    const more = Math.max(0, rows * columns - 1 - owner.users.filter((user) => user.owner === owner).length),
+  fits(owner: CellNode, { rows, columns }: Block, spend: (work: number) => void, asleep: number): boolean {
+    const more = Math.max(
+        0,
+        rows * columns - 1 - (asleep > 0 ? asleep : owner.users.filter((user) => user.owner === owner).length),
+      ),
       before = this.#made.get(owner) ?? 0
     if (more > before) spend((more - before) * eachNewCell)
     this.#made.set(owner, more)

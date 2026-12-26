@@ -2,6 +2,7 @@ import type { Scalar } from '../model/cell.ts'
 
 const spare = 8
 export const onlyValue = -1
+export const asleep = -2
 export class CellGrid {
   readonly #rows: (Int32Array | undefined)[] = []
   readonly #values: (Scalar[] | undefined)[] = []

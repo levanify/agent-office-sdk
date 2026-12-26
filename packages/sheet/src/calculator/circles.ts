@@ -30,6 +30,19 @@ export class Circles {
     this.loops.clear()
     this.#closed.clear()
   }
+  readonly leaveLoops = (hasLeft: (node: CellNode) => boolean): void => {
+    for (const node of this.loops) {
+      if (!hasLeft(node)) continue
+      this.loops.delete(node)
+      node.iteration = undefined
+    }
+  }
+  readonly backInLoops = (nodes: readonly CellNode[]): void => {
+    for (const node of nodes) this.loops.add(node)
+  }
+  leave(): void {
+    this.#closed.clear()
+  }
   finish(node: CellNode): void {
     if (this.#inside > 0) this.#met.push(node)
     const members = this.#closed.circleOf(node)
@@ -68,3 +81,4 @@ export class Circles {
     }
   }
 }
+export const inLoop = ({ looped }: CellNode): boolean => looped

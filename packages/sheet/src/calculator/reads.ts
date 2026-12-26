@@ -11,6 +11,7 @@ import { textOf } from './programs.ts'
 import { referencesOf } from './resolving.ts'
 import { tableEdges } from './table-plan.ts'
 
+const mostWoken = 200_000
 const token = (value: Scalar): string =>
   value === null
     ? '_'
@@ -118,7 +119,8 @@ export class Reads {
   #behindTable(owner: CellNode): string {
     const seen = new Set<CellNode>([owner]),
       waiting: Range[] = [...this.inputs(owner)]
-    let a = hashed(textOf(owner)),
+    let asleep = 0,
+      a = hashed(textOf(owner)),
       b = hashed(this.#standing.mayReadMore(owner) ? `round ${this.#evaluation.round}` : 'table')
     const add = (text: string): void => {
       a = (a + hashed(text)) >>> 0
@@ -129,6 +131,8 @@ export class Reads {
       const span = `${range.sheet}:${range.fromRow}:${range.fromColumn}:${range.toRow}:${range.toColumn}`
       if (!range.single && walked.has(span)) continue
       if (!range.single) walked.add(span)
+      asleep += this.#cells.asleepIn(range)
+      if (asleep > mostWoken) return `round ${this.#evaluation.round}`
       this.#cells.each(range, (cell) => {
         this.#evaluation.finish(cell)
         const n = this.#toldBy(cell)

@@ -7,6 +7,7 @@ export interface PlacesAlong {
   readonly length: number
   readonly nodeAt: (place: number) => CellNode | undefined
   readonly plainAt: (place: number) => Scalar
+  readonly isReady: (place: number) => boolean
   readonly placeOf: (node: CellNode) => number
 }
 export interface Stretch {
@@ -29,6 +30,7 @@ export class SheetLine {
   readonly #cells: () => PlacesAlong
   readonly #changed = new Set<CellNode>()
   #index: LineIndex | undefined
+  #unready = 0
   #notWorthIt: (Stretch & { readonly length: number }) | undefined
   #blocks: readonly KeptBlock[] = []
   #blockAsked: Stretch | undefined
@@ -96,13 +98,18 @@ export class SheetLine {
     return true
   }
   #made(wanted: Stretch, cells: PlacesAlong, date1904: boolean): LineIndex | undefined {
-    const { length, nodeAt, plainAt } = cells,
+    const { length, nodeAt, plainAt, isReady } = cells,
       unsettled: CellNode[] = []
+    if (this.#unready > 0 && !isReady(this.#unready)) return undefined
     let filled = 0,
       last = 0
     this.#changed.clear()
     if (!areSettled(cells, wanted)) return undefined
     for (let place = 1; place <= length; place++) {
+      if (!isReady(place)) {
+        this.#unready = place
+        return undefined
+      }
       const node = nodeAt(place)
       if (node === undefined && plainAt(place) === null) continue
       if (node?.settled === false) unsettled.push(node)
@@ -124,8 +131,8 @@ export class SheetLine {
     )
   }
 }
-function areSettled({ length, nodeAt }: PlacesAlong, { from, to }: Stretch): boolean {
+function areSettled({ length, nodeAt, isReady }: PlacesAlong, { from, to }: Stretch): boolean {
   for (let place = from, last = Math.min(to, length); place <= last; place++)
-    if (nodeAt(place)?.settled === false) return false
+    if (nodeAt(place)?.settled === false || !isReady(place)) return false
   return true
 }

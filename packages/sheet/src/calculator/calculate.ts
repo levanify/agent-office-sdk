@@ -6,7 +6,6 @@ import {
   someAtOnce,
   startedLater,
   type IsOver,
-  type SettleContext,
   type Start,
   type Steps,
 } from '@office/core'
@@ -16,11 +15,12 @@ import type { Workbook } from '../model/open-workbook.ts'
 import type { OfferedResult, Touched, WorkbookReader } from '../model/workbook.ts'
 import { isFailure } from '../values/value.ts'
 import { agree, sameScalar, tellsOfAge } from './agreeing.ts'
-import { kindBefore, type CellNode } from './cell-node.ts'
-import { load, type LineReading } from './cells.ts'
+import type { CellNode } from './cell-node.ts'
+import type { LineReading } from './cells.ts'
 import { Evaluation } from './evaluation.ts'
 import {
   differs,
+  joinedMoves,
   placeOf,
   ResultWriter,
   type Difference,
@@ -29,20 +29,23 @@ import {
   type PlacedCell,
   type StartingValue,
 } from './moved-results.ts'
+import type { Request } from './request.ts'
 import { RestingOnVendors } from './resting-on-vendors.ts'
+import { cellsInDoubt, hasNoRoom } from './in-doubt.ts'
+import { rebuilt, startingNodes, tellRust, uncertainIn } from './rebuilding.ts'
+import { Replacing } from './replacing.ts'
+import { editedByRust, type NotEdited } from './rust-editing.ts'
+import type { RustModule } from './rust-module.ts'
 import { Rounds } from './rounds.ts'
 import { ownPlace } from './tells-the-place.ts'
 import { momentIn, momentSaid, type Moment } from './today.ts'
-import { hasNamedVendor } from './vendor-functions.ts'
 import { Workings } from './workings.ts'
 
+export type { Request } from './request.ts'
 export type { Difference, MovedMoment, MovedResult, PlacedCell, Spilled, StartingValue } from './moved-results.ts'
-export interface Request extends Omit<SettleContext, 'atMost'> {
-  readonly atMost?: number | undefined
-  readonly touched: Touched
-}
 const words = (text: string): UserText => UserText.parse(text)
 
+const mostWoken = 20_000
 export class Calculator {
   readonly #book: Workbook
   readonly #evaluation: Evaluation
@@ -50,25 +53,35 @@ export class Calculator {
   readonly #differing = new Set<CellNode>()
   #doubted = false
   readonly #readsLines: LineReading
+  readonly #engine: RustModule | undefined
   #workings: Workings
-  #behind: readonly PlacedCell[] = []
   #unsure: readonly PlacedCell[] = []
   #starts: readonly StartingValue[] = []
   readonly #uncertainBefore = new Map<CellNode, Scalar>()
   #restart = false
   #worked = 0
+  #editedByRust: number | undefined
   #backTo: UserText | undefined
   readonly #rounds: Rounds
   readonly #writer: ResultWriter
+  readonly #replacing = new Replacing(() => this.#workings)
   readonly #resting = new RestingOnVendors()
   readonly seek: Rounds['seek']
   readonly suppose: Rounds['suppose']
-  constructor(book: Workbook, readsLines: LineReading = 'from an index', start: Start = atOnce, isOver = neverOver) {
+  constructor(
+    book: Workbook,
+    readsLines: LineReading = 'from an index',
+    start: Start = atOnce,
+    isOver = neverOver,
+    engine?: RustModule,
+  ) {
     this.#book = book
     this.#readsLines = readsLines
+    this.#engine = engine
     this.#evaluation = new Evaluation(book.calculation)
-    const linking: Steps<void>[] = []
-    this.#workings = new Workings(book, this.#evaluation, readsLines, undefined, (steps) => void linking.push(steps))
+    const linking: Steps<void>[] = [],
+      later = (steps: Steps<void>): void => void linking.push(steps)
+    this.#workings = new Workings(book, this.#evaluation, readsLines, undefined, later, engine)
     const now = (): Workings => this.#workings
     this.#rounds = new Rounds(book, this.#evaluation, now, () => this.workings)
     this.#writer = new ResultWriter(book, this.#evaluation, now)
@@ -108,7 +121,7 @@ export class Calculator {
     for (const one of touched.offered)
       if (one.value === undefined || one.reads !== undefined) this.#evaluation.offer(one)
     this.#unsure = [...this.#unsure, ...unsure]
-    this.#behind = [...this.#behind, ...touched.cells, ...cells]
+    this.#replacing.fallBehind([...touched.cells, ...cells])
     if (touched.everything || touched.moved.has('names') || spilled) this.#restart = true
   }
   readonly readAhead = (): void => {
@@ -131,13 +144,13 @@ export class Calculator {
     )
       this.#backTo = moment.to
   }
-
   readonly recalculate = (request: Request): readonly MovedResult[] => {
     const { day, moment: known } = this.#book.calculation,
       moment = request.fresh === 'no' ? (this.#backTo ?? known ?? words(request.now)) : words(request.now)
     this.#backTo = undefined
     const moved = this.#recalculated(request, momentIn(day ?? moment, this.#book.calculation.date1904))
-    this.#worked = this.#evaluation.before.size
+    this.#worked = this.#editedByRust ?? this.#evaluation.before.size
+    this.#editedByRust = undefined
     this.#uncertainBefore.clear()
     this.#evaluation.recall(new Map())
     this.#book.putMoment(
@@ -157,19 +170,20 @@ export class Calculator {
       return this.#rebuild(touched.cells.length === 0, true)
     }
     for (const one of touched.offered) this.#evaluation.offer(one)
-    if (touched.everything || this.#restart) return this.#rebuild(touched.cells.length === 0)
+    if (touched.everything || this.#restart || (touched.moved.has('names') && this.#workings.cells.rust?.isMostlyNamed))
+      return this.#rebuild(touched.cells.length === 0)
     const kinds = kindsBesideCells.filter(
         (kind) => kind !== 'names' && (touched.moved.has(kind) || (kind === 'day' && dayMoved)),
       ),
       asking = kinds.flatMap(this.#workings.asking)
-    const seeds = this.#replaced(touched.cells)
+    const seeds = this.#replacing.seeds(touched.cells)
     for (const cell of touched.offered) {
       const node = this.#workings.cells.placed(cell)
       if (node !== undefined) seeds.add(node)
     }
-    for (const node of this.#changedMeanwhile(touched.cells))
+    for (const node of this.#replacing.changedMeanwhile(touched.cells))
       for (const near of [node, ...this.#workings.spills.needing(node)]) seeds.add(near)
-    const quiet = this.#quietly()
+    const quiet = this.#replacing.quietly()
     for (const node of this.#differing) if (node.kind === 'spilling') seeds.add(node)
     if (touched.moved.has('names')) for (const node of this.#workings.readNamesAgain()) seeds.add(node)
     for (const node of asking) if (node.calculates) seeds.add(node)
@@ -184,12 +198,23 @@ export class Calculator {
     for (const [node, value] of starts)
       if (this.#evaluation.loops.has(node) && isFailure(node.value) && !isFailure(value)) seeds.add(node)
     if (seeds.size === 0 && quiet.size === 0 && this.#differing.size === 0) return []
-    return this.#incrementally(seeds, quiet, starts, touched.moved.has('names') && touched.cells.length === 0)
+    const namesMoved = touched.moved.has('names'),
+      onlyNames = namesMoved && touched.cells.length === 0,
+      isPlain = quiet.size === 0 && starts.size === 0 && this.#uncertainBefore.size === 0 && this.#unsure.length === 0,
+      isInCircle = namesMoved && [...seeds].some((node) => this.#evaluation.loops.has(node))
+    if (!namesMoved || this.#workings.cells.rust === undefined)
+      return isPlain && !namesMoved ? this.#edited([...seeds]) : this.#incrementally(seeds, quiet, starts, onlyNames)
+    const found = isPlain && !isInCircle ? this.#throughRust(seeds) : { left: [] }
+    if (!('left' in found)) return found
+    return starts.size === 0 &&
+      this.#workings.ripple.within([...seeds, ...quiet, ...found.left], mostWoken) === undefined
+      ? this.#rebuild(onlyNames)
+      : this.#incrementally(new Set([...seeds, ...found.left]), quiet, starts, onlyNames)
   }
   blockedSize(cell: PlacedCell): { readonly rows: number; readonly columns: number } | undefined {
-    const node = this.workings.cells.placed(cell)
-    const blocked = node === undefined ? undefined : this.#evaluation.crampedOf(node)
-    return blocked === undefined ? undefined : { rows: blocked.rows, columns: blocked.columns }
+    const node = this.workings.cells.placed(cell),
+      blocked = node && this.#evaluation.crampedOf(node)
+    return blocked && { rows: blocked.rows, columns: blocked.columns }
   }
   readonly savedAnswer = (cell: PlacedCell): Pick<OfferedResult, 'value' | 'reads'> | undefined => {
     const node = this.#workings.cells.placed(cell)
@@ -198,52 +223,22 @@ export class Calculator {
   #startingValues(): ReadonlyMap<CellNode, Scalar> {
     const starts = this.#book.calculation.loops ? this.#starts : []
     this.#starts = []
-    return new Map(
-      starts.flatMap((cell) => {
-        const node = this.#workings.cells.placed(cell)
-        return node?.calculates === true ? [[node, cell.value]] : []
-      }),
-    )
+    return startingNodes(this.#workings, starts)
   }
   #catchUp(): void {
     this.#workings.desk.moment = momentSaid(this.#book.calculation) ?? this.#workings.desk.moment
     if (this.#restart) this.#rebuild(true)
-    else if (this.#behind.length > 0) this.#incrementally(new Set(), this.#quietly())
-  }
-  #quietly(): Set<CellNode> {
-    const behind = this.#behind
-    this.#behind = []
-    return this.#replaced(behind)
-  }
-  #changedMeanwhile(now: readonly PlacedCell[]): readonly CellNode[] {
-    if (this.#behind.length === 0) return []
-    const { cells } = this.#workings,
-      touched = new Set(now.map((cell) => cells.placed(cell)))
-    return this.#behind.flatMap((cell) => cells.placed(cell) ?? []).filter((node) => touched.has(node))
-  }
-  #replaced(cells: readonly PlacedCell[]): Set<CellNode> {
-    const { cells: all, spills } = this.#workings,
-      seeds = new Set<CellNode>()
-    for (const { sheet, row, column } of cells) {
-      const node = all.keyed(sheet, row, column, true)
-      if (node === undefined) continue
-      const { changed, freed } = this.#workings.replace(node)
-      for (const follower of freed) for (const near of [follower, ...spills.needing(follower)]) seeds.add(near)
-      if (!changed) continue
-      seeds.add(node)
-      for (const owner of spills.needing(node)) seeds.add(owner)
-    }
-    return seeds
+    else if (this.#replacing.isBehind) this.#incrementally(new Set(), this.#replacing.quietly())
   }
   *#open(linking: readonly Steps<void>[], isOver: IsOver): Steps<void> {
     for (const steps of linking) yield* steps
     this.#evaluation.workAtMost()
     const { calculation, originalDoubt } = this.#book,
-      { desk } = this.#workings,
-      all = this.#workings.calculating
+      { desk, cells } = this.#workings
     desk.moment = momentSaid(calculation)
-    yield* this.#rounds.opening(all, isOver)
+    yield* this.#rounds.opening(this.#workings.calculating, isOver)
     const { before } = this.#evaluation,
+      all = this.#workings.calculating,
       ours = ownPlace(this.#book, this.#workings, all, {
         again: (nodes) => {
           this.#rounds.evaluate('opening', nodes, true)
@@ -258,55 +253,72 @@ export class Calculator {
         this.#differences.push({ ...placeOf(node), saved: was.value, calculated: node.value })
     })
     yield* someAtOnce(all, (node) => {
-      if (
-        node.kind === 'spilling' &&
-        !this.#workings.spills.fits(node) &&
-        node.usable &&
-        !this.#evaluation.onlyExcelCells.has(node)
-      )
-        this.#differing.add(node)
+      if (hasNoRoom(node, this.#workings, this.#evaluation)) this.#differing.add(node)
     })
     const doubted = originalDoubt !== undefined || calculation.mode === 'manual' || this.#differences.some(tellsOfAge)
-    if (doubted) this.#doubt()
-    yield* someAtOnce(all, (node) => {
+    if (doubted) this.#again(cellsInDoubt(this.#workings, this.#evaluation))
+    const known = this.#workings.calculating
+    yield* someAtOnce(known, (node) => {
       if (!this.#differing.has(node)) this.#writer.settleQuietly(node)
     })
+    cells.eachAsleep(this.#writer.confirm)
     yield
-    this.#evaluation.remember(all)
+    this.#evaluation.remember(known)
     this.#evaluation.rememberDraws(desk.asking('draws'))
     this.#evaluation.recall(new Map())
     this.#doubted = doubted
   }
-  #doubt(): void {
-    const again: CellNode[] = [],
-      unknown = [...this.#evaluation.onlyExcelCells].filter(
-        (n) => n.state === 'saved' && !hasNamedVendor(this.#workings.cells.cellOf(n)?.formula),
-      )
-    if (unknown.length === 0) return
-    this.#workings.ripple.from(unknown, (node) => {
-      if (!node.calculates) return
-      load(node, this.#workings.cells.cellOf(node))
-      again.push(node)
-    })
-    for (const node of again) node.kind = kindBefore(node)
-    for (const node of unknown) node.state = 'may_be_old'
-    this.#rounds.evaluate('opening', again, true)
-    for (const node of again) if (!node.usable) this.#differing.delete(node)
+  #again(doubted: readonly CellNode[]): void {
+    if (doubted.length === 0) return
+    this.#rounds.evaluate('opening', doubted, true)
+    for (const node of doubted) if (!node.usable) this.#differing.delete(node)
   }
   #rebuild(onlyMoved: boolean, draws = false): readonly MovedResult[] {
-    const reliant = new Set(this.#workings.cells.all.filter((n) => n.relies).map((n) => n.name))
-    this.#behind = []
+    const reliant = this.#workings.cells.all.filter((n) => n.relies).map(placeOf)
+    this.#replacing.forget()
     this.#unsure = []
     this.#restart = false
     this.#differing.clear()
-    this.#workings = new Workings(this.#book, this.#evaluation, this.#readsLines, this.#workings.desk)
-    const { calculating, orphans } = this.#workings
-    for (const node of calculating) if (reliant.has(node.name)) node.relies = true
+    this.#workings = new Workings(
+      this.#book,
+      this.#evaluation,
+      this.#readsLines,
+      this.#workings.desk,
+      atOnce,
+      this.#engine,
+    )
     this.#evaluation.starts = this.#startingValues()
-    this.#rounds.evaluate('rebuilding', calculating, onlyMoved, { draws })
-    this.#evaluation.starts = new Map()
-    this.#rounds.workTables('rebuilding', calculating, draws)
-    return this.#writer.written(orphans, (was, node) => was.state === node.state && agree(was.value, node.value))
+    const tools = {
+        workings: this.#workings,
+        evaluation: this.#evaluation,
+        rounds: this.#rounds,
+        writer: this.#writer,
+      },
+      { moved, unsettled } = rebuilt(tools, { reliant, onlyMoved, draws })
+    if (unsettled.length === 0) return moved
+    for (const [node, value] of uncertainIn(this.#workings)) this.#uncertainBefore.set(node, value)
+    const after = joinedMoves(moved, this.#edited(unsettled))
+    this.#uncertainBefore.clear()
+    return after
+  }
+  #edited(seeds: readonly CellNode[]): readonly MovedResult[] {
+    const found = this.#throughRust(new Set(seeds))
+    return 'left' in found ? this.#incrementally(new Set([...seeds, ...found.left]), new Set()) : found
+  }
+  #throughRust(seeds: ReadonlySet<CellNode>): readonly MovedResult[] | NotEdited {
+    const { rust } = this.#workings.cells
+    if (rust === undefined || seeds.size === 0) return { left: [] }
+    const edited = editedByRust(rust, this.#workings, this.#evaluation, seeds, this.#book.calculation)
+    if ('left' in edited) return edited
+    const moved = this.#writer.writtenByRust(edited.changed, [...seeds, ...this.#differing, ...edited.written])
+    this.#differing.clear()
+    if (edited.tables.size === 0) {
+      this.#editedByRust = edited.worked
+      return moved
+    }
+    const after = this.#incrementally(edited.tables, new Set())
+    this.#editedByRust = edited.worked + this.#evaluation.before.size
+    return joinedMoves(moved, after)
   }
   #incrementally(
     seeds: ReadonlySet<CellNode>,
@@ -360,7 +372,8 @@ export class Calculator {
       }
     }
     this.#evaluation.remember([...silent].filter((n) => n.calculates))
-    return this.#writer.written(
+    const told = new Set([...seeds, ...quiet, ...this.#evaluation.before.keys()])
+    const moved = this.#writer.written(
       [...seeds, ...differing],
       (was, node) =>
         certain(node) ||
@@ -368,16 +381,18 @@ export class Calculator {
           was.state === node.state &&
           (quiet.has(node) ? agree : sameScalar)(was.value, node.value)),
     )
+    tellRust(this.#workings, told)
+    return moved
   }
 }
 export function calculatorOf(book: WorkbookReader): Calculator | undefined {
   return book.calculator instanceof Calculator ? book.calculator : undefined
 }
 export const startCalculating = (book: Workbook): Calculator => atOnce(startingToCalculate(book))
-export function* startingToCalculate(book: Workbook, isOver = neverOver): Steps<Calculator> {
+export function* startingToCalculate(book: Workbook, isOver = neverOver, engine?: RustModule): Steps<Calculator> {
   const here = calculatorOf(book)
   if (here !== undefined) return here
-  const made = yield* startedLater((start) => new Calculator(book, undefined, start, isOver))
+  const made = yield* startedLater((start) => new Calculator(book, undefined, start, isOver, engine))
   book.takeTouched()
   book.calculateWith(made)
   return made

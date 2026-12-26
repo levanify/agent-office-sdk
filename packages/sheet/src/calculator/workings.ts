@@ -6,12 +6,21 @@ import type { Workbook } from '../model/open-workbook.ts'
 import { boxIn } from '../model/boxes.ts'
 import { agree, sameScalar } from './agreeing.ts'
 import type { CellNode } from './cell-node.ts'
-import { Cells, load, type LineReading } from './cells.ts'
+import { besideOwner, Cells, type LineReading } from './cells.ts'
+import { LentDesk } from './lent-desk.ts'
+import { LentFunctions } from './lent-functions.ts'
+import { load } from './loaded-cell.ts'
 import { Desktop } from './desktop.ts'
 import type { Evaluation } from './evaluation.ts'
 import { Reads } from './reads.ts'
+import { RustCells } from './rust-cells.ts'
+import { suitsRust } from './suits-rust.ts'
+import type { RustModule } from './rust-module.ts'
+import { ShapeEncoder } from './rust-shapes.ts'
 import { Ripple } from './ripple.ts'
+import { ShiftedReferences } from './shifted-references.ts'
 import { Spills } from './spills.ts'
+import { askWhereCovered } from './room.ts'
 import { Standing } from './standing.ts'
 
 const cellsAtOnce = 2_000
@@ -23,11 +32,23 @@ export class Workings {
   readonly spills: Spills
   readonly ripple: Ripple
   readonly #evaluation: Evaluation
+  readonly #ownLinks = new Set<CellNode>()
   #orphans: readonly CellNode[] = []
-  constructor(book: Workbook, evaluation: Evaluation, readsLines?: LineReading, desk?: Desktop, start: Start = atOnce) {
+  constructor(
+    book: Workbook,
+    evaluation: Evaluation,
+    readsLines?: LineReading,
+    desk?: Desktop,
+    start: Start = atOnce,
+    engine?: RustModule,
+  ) {
     desk?.leave()
     const filling: Steps<void>[] = [],
-      cells = new Cells(book, readsLines, (steps) => void filling.push(steps))
+      rust =
+        engine !== undefined && readsLines !== 'cell by cell' && suitsRust(book, engine.leastFormulas)
+          ? new RustCells(engine, book)
+          : undefined,
+      cells = new Cells(book, readsLines, (steps) => void filling.push(steps), rust)
     this.cells = cells
     book.closesWith(() => {
       cells.close()
@@ -39,8 +60,32 @@ export class Workings {
     this.reads = new Reads(this.cells, this.desk, evaluation, this.standing)
     this.spills = new Spills(this.cells, evaluation)
     this.#evaluation = evaluation
+    evaluation.asleepWith((node) => this.spills.asleepBy(node)?.count ?? 0)
+    evaluation.shareListsWith(rust)
     evaluation.forget()
     evaluation.sitAt(this.desk, this.reads, this.ripple)
+    if (rust !== undefined) {
+      const lent = new LentFunctions(new LentDesk(this.desk, cells, rust)),
+        shifted = new ShiftedReferences(book, cells)
+      rust.encodeWith(
+        new ShapeEncoder(book, cells, this.desk.names, rust, lent),
+        lent,
+        shifted.isNeeded ? shifted : undefined,
+      )
+      cells.whenWoken((node) => {
+        const shape = cells.shapeOf(node)
+        if (shape === undefined) {
+          const from = cells.cellOf(node)?.spilledFrom,
+            owner = from === undefined ? undefined : cells.keyed(node.sheetId, from.row, from.column, false)
+          node.owner = owner
+          owner?.addUser(node)
+          node.rank = (owner?.rank ?? 0) + besideOwner
+          return
+        }
+        node.program = this.desk.programs.program(shape, node)
+        this.standing.woken(node, this.desk.names)
+      })
+    }
     start(this.#connecting(filling))
   }
   *#connecting(filling: readonly Steps<void>[]): Steps<void> {
@@ -53,7 +98,17 @@ export class Workings {
   get calculating(): readonly CellNode[] {
     return this.cells.all.filter((n) => n.calculates)
   }
+  #adoptSleeping(): void {
+    this.cells.rust?.flush()
+    if (this.cells.rust !== undefined) askWhereCovered(this.cells, this.cells.rust)
+    for (const spill of this.cells.takeSpills()) {
+      const owner = this.cells.at(spill.sheet, spill.row, spill.column)
+      if (owner?.kind === 'spilling' && !this.cells.isGuest(owner)) this.spills.adoptAsleep(owner, spill)
+      else this.cells.wakeSpill(spill)
+    }
+  }
   *#connect(): Steps<readonly CellNode[]> {
+    this.#adoptSleeping()
     const nodes = [...this.cells.all],
       followers = new Map<CellNode, CellNode[]>(),
       orphans: CellNode[] = []
@@ -61,9 +116,12 @@ export class Workings {
       if (i % cellsAtOnce === 0) yield
       const cell = this.cells.cellOf(node)
       const shape = this.cells.shapeOf(node)
-      if (shape !== undefined) this.#link(node, shape)
+      if (shape !== undefined) this.#link(node, shape, true)
       if (node.kind === 'typed') node.value = this.desk.precise(node, node.value)
-      if (node.kind !== 'shown') continue
+      if (node.kind !== 'shown') {
+        if (node.calculates) this.cells.rust?.putFormula(node, node.value, shape)
+        continue
+      }
       const from = cell?.spilledFrom,
         owner = from === undefined ? undefined : this.cells.keyed(node.at.sheetId, from.row, from.column, false)
       if (owner === undefined || !this.#fills(owner) || this.#leftOver(node, owner)) {
@@ -75,6 +133,7 @@ export class Workings {
       }
       node.owner = owner
       owner.addUser(node)
+      this.cells.rust?.putFormula(node, node.value, undefined)
       if (owner.kind === 'data table') {
         node.kind = 'data table'
         continue
@@ -102,9 +161,12 @@ export class Workings {
         node.at.column > box.toColumn)
     )
   }
-  #link(node: CellNode, shape: FormulaShape): void {
+  #link(node: CellNode, shape: FormulaShape, isOpening = false): void {
     node.program = this.desk.programs.program(shape, node)
-    this.desk.programs.link(node)
+    if (this.cells.rust === undefined || !isOpening) {
+      this.desk.programs.link(node)
+      this.#ownLinks.add(node)
+    }
     this.standing.link(node, this.desk.names)
   }
   readonly asking = (kind: BesideCells): readonly CellNode[] => [
@@ -113,6 +175,13 @@ export class Workings {
     ...this.standing.asking(kind),
   ]
   readNamesAgain(): readonly CellNode[] {
+    const { rust } = this.cells
+    for (const node of rust === undefined ? [] : this.cells.wakeAll(rust.named)) {
+      if (this.#ownLinks.has(node) || !node.calculates) continue
+      this.desk.programs.link(node)
+      this.#ownLinks.add(node)
+      rust?.putAwake(node, true)
+    }
     const using = [...this.standing.mentioning]
     this.desk.readNamesAgain()
     for (const node of using) {
@@ -121,21 +190,25 @@ export class Workings {
     }
     return [...using, ...this.asking('names')]
   }
-  replace(node: CellNode): { readonly changed: boolean; readonly freed: readonly CellNode[] } {
+  replace(node: CellNode, hasSlept = false): { readonly changed: boolean; readonly freed: readonly CellNode[] } {
     const cell = this.cells.cellOf(node),
       { program, kind, value, state, owner } = node,
       shape = this.cells.shapeOf(node)
     const same = program?.shape !== undefined && program.shape === shape,
-      follows = owner !== undefined && cell?.spilledFrom !== undefined
-    if (same || follows) {
+      follows = owner !== undefined && cell?.spilledFrom !== undefined,
+      isKnown = !hasSlept || (follows && this.cells.rust?.isOwned(node, owner) === true)
+    if (isKnown && (same || follows)) {
       if (!this.desk.roundsAsShown && state === (cell?.result?.state ?? 'none') && agree(value, shownValue(cell)))
         return { changed: false, freed: [] }
       load(node, cell)
       node.kind = kind
       return { changed: true, freed: [] }
     }
-    if (program !== undefined) this.desk.programs.unlink(node)
+    if (program !== undefined && (this.cells.rust === undefined || this.#ownLinks.has(node)))
+      this.desk.programs.unlink(node)
     this.standing.unlink(node)
+    if (owner !== undefined) this.spills.followersOf(owner)
+    else if (hasSlept) for (const near of this.spills.needing(node)) this.spills.followersOf(near)
     owner?.dropUser(node)
     node.owner = undefined
     node.program = undefined
@@ -151,8 +224,14 @@ export class Workings {
     }
     if (node.kind === 'typed') node.value = this.desk.precise(node, node.value)
     if (shape !== undefined) this.#link(node, shape)
+    this.cells.rust?.putAwake(node, program !== undefined || shape !== undefined || owner !== undefined || hasSlept)
     return {
-      changed: program !== undefined || shape !== undefined || owner !== undefined || !sameScalar(value, node.value),
+      changed:
+        hasSlept ||
+        program !== undefined ||
+        shape !== undefined ||
+        owner !== undefined ||
+        !sameScalar(value, node.value),
       freed,
     }
   }

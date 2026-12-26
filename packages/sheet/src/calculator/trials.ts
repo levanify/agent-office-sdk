@@ -1,11 +1,13 @@
 import type { BesideCells } from '../model/beside-cells.ts'
 import type { Scalar } from '../model/cell.ts'
+import type { Calculation } from '../model/workbook.ts'
 import { Block, type Range } from '../values/value.ts'
 import { steps, type CellNode } from './cell-node.ts'
-import type { Before } from './evaluation.ts'
+import type { Before, Evaluation } from './evaluation.ts'
 import { roomFor } from './room.ts'
 import { untold } from './standing.ts'
-import { isWorkable, planOf, reachedFrom } from './table-plan.ts'
+import { RustTrials } from './rust-trials.ts'
+import { layoutOf, mostReached, planOf, reachedFrom, type TableLayout } from './table-plan.ts'
 import type { Workings } from './workings.ts'
 
 interface Kept extends Before {
@@ -16,15 +18,19 @@ type Evaluate = (
   wanted: readonly CellNode[],
   withTables: boolean,
 ) => ReadonlyMap<CellNode, Before>
-interface Looking {
-  readonly blockOf: (node: CellNode) => Block | undefined
-  readonly crampedOf: (node: CellNode) => Block | undefined
+interface Outcome {
+  readonly ranges: readonly Range[]
+  readonly shown: ReadonlyMap<CellNode, Pick<CellNode, 'value' | 'usable'>>
 }
+type Attempt = (values: readonly Scalar[]) => Outcome | undefined
+const mostMissed = 20
 export class Trials {
   readonly #workings: Workings
-  readonly #looking: Looking
+  readonly #looking: Evaluation
+  readonly #settings: Calculation
   readonly #evaluate: Evaluate
-  constructor(workings: Workings, looking: Looking, evaluate: Evaluate) {
+  constructor(workings: Workings, looking: Evaluation, settings: Calculation, evaluate: Evaluate) {
+    this.#settings = settings
     this.#workings = workings
     this.#looking = looking
     this.#evaluate = evaluate
@@ -42,13 +48,13 @@ export class Trials {
     const { reads, spills } = this.#workings,
       given = new Set(inputs),
       kept = new Map<CellNode, Kept>(),
-      takeBackSpills = spills.keep()
+      keeping = spills.keep()
     const keep = (node: CellNode, { state, value, relies, iteration }: Before): void => {
       if (!kept.has(node)) kept.set(node, { state, value, relies, iteration, kind: node.kind })
     }
     for (const node of reached) keep(node, node)
     const back = (): void => {
-      takeBackSpills()
+      keeping.back()
       for (const [node, { state, value, relies, kind, iteration }] of kept) {
         node.state = state
         node.value = value
@@ -83,50 +89,91 @@ export class Trials {
       const all = working()
       this.#evaluate(all, all, true)
       back()
+      keeping.end()
     }
   }
   table(owner: CellNode, unlimited: boolean): Block | undefined {
-    const { cells, desk, ripple, standing } = this.#workings,
-      plan = planOf(cells, ripple, owner),
-      tried = new Map<string, Range>(),
-      asked = new Set<BesideCells>()
-    if (plan === undefined || (!unlimited && !isWorkable(plan))) {
-      standing.tried(owner, untold())
-      return undefined
+    const { cells, ripple } = this.#workings,
+      layout = layoutOf(cells, owner),
+      quick = layout === undefined ? 'beyond' : this.#throughRust(owner, layout, unlimited)
+    if (quick !== 'beyond') return quick
+    const plan = planOf(cells, ripple, owner, unlimited)
+    if (plan === undefined || axesOf(plan).some((n) => n !== undefined && (!n.usable || plan.reached.includes(n))))
+      return this.#untold(owner)
+    const results = resultsOf(plan)
+    return this.run(plan.inputs, plan.reached, results, (attempt) =>
+      this.#tried(owner, plan, (values) => this.#outcome(attempt(values), results)),
+    )
+  }
+  #untold(owner: CellNode): undefined {
+    this.#workings.standing.tried(owner, untold())
+  }
+  #outcome(worked: readonly CellNode[], results: readonly CellNode[]): Outcome {
+    return {
+      ranges: worked.flatMap((node) => this.#lookedAt(node)),
+      shown: new Map(results.map((node) => [node, { value: node.value, usable: node.usable }])),
     }
-    const { by, rows, columns, across, down, corner } = plan,
-      axes = by === 'both' ? [...across, ...down] : by === 'row' ? across : down
-    if (axes.some((n) => n !== undefined && (!n.usable || plan.reached.includes(n)))) {
-      standing.tried(owner, untold())
-      return undefined
+  }
+  #throughRust(owner: CellNode, layout: TableLayout, unlimited: boolean): Block | undefined | 'beyond' {
+    const { cells, ripple } = this.#workings,
+      { rust } = cells
+    if (rust?.isOpened !== true) return 'beyond'
+    const axes = axesOf(layout).flatMap((n) => n ?? []),
+      results = resultsOf(layout),
+      most = mostReached(layout.trials, unlimited)
+    if (axes.some((n) => !n.usable)) return this.#untold(owner)
+    for (const node of this.#looking.before.keys()) rust.putAwake(node)
+    const trying = { rust, workings: this.#workings, evaluation: this.#looking, settings: this.#settings, most },
+      trials = new RustTrials(trying, layout.inputs, results)
+    const count = { done: 0, missed: 0, round: 0 }
+    const slowly = (values: readonly Scalar[]): Outcome | undefined => {
+      if (count.done === 0 || count.missed++ === mostMissed) return undefined
+      trials.end()
+      const reached = ripple.within(layout.inputs, most)
+      return reached === undefined
+        ? undefined
+        : this.run(layout.inputs, reached, results, (attempt) => this.#outcome(attempt(values), results))
     }
-    const values = new Map<number, Scalar>(),
-      at = (r: number, c: number): number => r * columns + c
-    const read = (node: CellNode | undefined, r: number, c: number): boolean => {
-      values.set(at(r, c), node?.value ?? null)
-      return node?.usable !== false
-    }
-    const line = by === 'row' ? down : across,
-      results = (by === 'both' ? [corner] : line).flatMap((n) => n ?? [])
-    const fine = this.run(plan.inputs, plan.reached, results, (attempt) => {
-      desk.takeAsked()
-      for (let i = 0; i < plan.trials; i++) {
-        const r = by === 'both' ? Math.floor(i / columns) : i,
-          c = i % columns,
-          worked = attempt(
-            by === 'both' ? [across[c]?.value ?? null, down[r]?.value ?? null] : [axes[i]?.value ?? null],
-          )
-        for (const kind of desk.takeAsked()) asked.add(kind)
-        for (const node of worked)
-          for (const range of this.#lookedAt(node))
-            tried.set(`${range.sheet}:${range.fromRow}:${range.fromColumn}:${range.toRow}:${range.toColumn}`, range)
-        if (by === 'both' ? !read(corner, r, c) : !line.every((n, k) => (by === 'row' ? read(n, k, i) : read(n, i, k))))
-          return false
-      }
-      return true
+    const found = this.#tried(owner, layout, (values) => {
+      const worked = trials.attempt(values)
+      if (worked === undefined) return slowly(values)
+      count.done++
+      if (axes.some(trials.reaches)) count.round++
+      return count.round > 0 ? undefined : this.#outcome(worked, results)
     })
-    standing.tried(owner, { ranges: [...tried.values()], asked })
-    return fine
+    trials.end()
+    return count.round > 0 ? this.#untold(owner) : count.done > 0 && count.missed <= mostMissed ? found : 'beyond'
+  }
+  #tried(owner: CellNode, layout: TableLayout, attempt: Attempt): Block | undefined {
+    const { desk, standing } = this.#workings,
+      { by, rows, columns, across, down, corner } = layout,
+      axes = axesOf(layout),
+      line = by === 'row' ? down : across,
+      ranges = new Map<string, Range>(),
+      asked = new Set<BesideCells>(),
+      values = new Map<number, Scalar>(),
+      known = new Map<string, Outcome>()
+    let isFine = true
+    desk.takeAsked()
+    for (let i = 0; i < layout.trials && isFine; i++) {
+      const r = by === 'both' ? Math.floor(i / columns) : i,
+        c = i % columns,
+        given = by === 'both' ? [across[c]?.value ?? null, down[r]?.value ?? null] : [axes[i]?.value ?? null],
+        name = JSON.stringify(given),
+        outcome = known.get(name) ?? attempt(given)
+      if (outcome === undefined) return undefined
+      for (const kind of desk.takeAsked()) asked.add(kind)
+      if (!asked.has('draws')) known.set(name, outcome)
+      for (const range of outcome.ranges) ranges.set(spanOf(range), range)
+      const read = (node: CellNode | undefined, row: number, column: number): boolean => {
+        const its = node && outcome.shown.get(node)
+        values.set(row * columns + column, its?.value ?? null)
+        return its?.usable !== false
+      }
+      isFine = by === 'both' ? read(corner, r, c) : line.every((n, k) => (by === 'row' ? read(n, k, i) : read(n, i, k)))
+    }
+    standing.tried(owner, { ranges: [...ranges.values()], asked })
+    return isFine
       ? new Block(
           rows,
           columns,
@@ -136,7 +183,13 @@ export class Trials {
       : undefined
   }
   #lookedAt(node: CellNode): readonly Range[] {
-    const block = node.kind === 'spilling' ? (this.#looking.blockOf(node) ?? this.#looking.crampedOf(node)) : undefined
+    const block = node.kind === 'spilling' ? (this.#looking.sizeOf(node) ?? this.#looking.crampedOf(node)) : undefined
     return [...[...(node.watching ?? [])].map((w) => w.range), ...(block === undefined ? [] : [roomFor(node, block)])]
   }
 }
+const axesOf = ({ by, across, down }: TableLayout): readonly (CellNode | undefined)[] =>
+  by === 'both' ? [...across, ...down] : by === 'row' ? across : down
+const resultsOf = ({ by, across, down, corner }: TableLayout): readonly CellNode[] =>
+  (by === 'both' ? [corner] : by === 'row' ? down : across).flatMap((n) => n ?? [])
+const spanOf = ({ sheet, fromRow, fromColumn, toRow, toColumn }: Range): string =>
+  `${sheet}:${fromRow}:${fromColumn}:${toRow}:${toColumn}`

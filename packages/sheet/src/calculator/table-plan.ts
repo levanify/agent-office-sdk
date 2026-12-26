@@ -7,7 +7,8 @@ import { boxOfReference } from './formula-reference.ts'
 import { referencesOf } from './resolving.ts'
 import type { Ripple } from './ripple.ts'
 
-const tableInputs = /^TABLE\((.?),(.?)\)$/
+const mostWork = 3_000_000,
+  tableInputs = /^TABLE\((.?),(.?)\)$/
 export interface TablePlan {
   readonly by: 'both' | 'row' | 'column'
   readonly rows: number
@@ -58,7 +59,10 @@ export function inputsAt(cells: Cells, owner: CellNode): readonly CellNode[] {
     (r) => cells.filled(r.sheet, r.fromRow, r.fromColumn) ?? [],
   )
 }
-export function planOf(cells: Cells, ripple: Ripple, owner: CellNode): TablePlan | undefined {
+export type TableLayout = Omit<TablePlan, 'reached'>
+export const mostReached = (trials: number, unlimited: boolean): number | undefined =>
+  unlimited ? undefined : mostWork / trials
+export function layoutOf(cells: Cells, owner: CellNode): TableLayout | undefined {
   const [top, left] = tableEdges(cells, owner),
     by = inputsOf(cells.cellOf(owner)?.formula),
     inputs = inputsAt(cells, owner),
@@ -68,19 +72,20 @@ export function planOf(cells: Cells, ripple: Ripple, owner: CellNode): TablePlan
     columns = top.toColumn - column + 1,
     line = (count: number, node: (i: number) => CellNode | undefined): readonly (CellNode | undefined)[] =>
       Array.from({ length: count }, (_, i) => node(i))
-  return inputs.length !== (by === 'both' ? 2 : 1)
-    ? undefined
-    : {
-        by,
-        rows,
-        columns,
-        trials: by === 'both' ? rows * columns : by === 'row' ? columns : rows,
-        inputs,
-        reached: reachedFrom(ripple, inputs),
-        across: line(columns, (i) => cells.at(sheet, row - 1, column + i)),
-        down: line(rows, (i) => cells.at(sheet, row + i, column - 1)),
-        corner: cells.at(sheet, row - 1, column - 1),
-      }
+  if (inputs.length !== (by === 'both' ? 2 : 1)) return undefined
+  return {
+    by,
+    rows,
+    columns,
+    trials: by === 'both' ? rows * columns : by === 'row' ? columns : rows,
+    inputs,
+    across: line(columns, (i) => cells.at(sheet, row - 1, column + i)),
+    down: line(rows, (i) => cells.at(sheet, row + i, column - 1)),
+    corner: cells.at(sheet, row - 1, column - 1),
+  }
 }
-const mostWork = 3_000_000
-export const isWorkable = ({ reached, trials }: TablePlan): boolean => reached.length * trials <= mostWork
+export function planOf(cells: Cells, ripple: Ripple, owner: CellNode, unlimited = false): TablePlan | undefined {
+  const layout = layoutOf(cells, owner),
+    reached = layout && ripple.within(layout.inputs, mostReached(layout.trials, unlimited))
+  return layout === undefined || reached === undefined ? undefined : { ...layout, reached }
+}
