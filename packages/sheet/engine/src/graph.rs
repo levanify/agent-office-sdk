@@ -195,6 +195,10 @@ fn runs_in(store: &Store, is_shown: &[bool]) -> Vec<Run> {
 }
 
 impl Graph {
+    pub fn stretch(&mut self, owner: u32, rows: u32, columns: u32) {
+        let size = self.lists.entry(owner).or_default();
+        *size = (size.0.max(rows), size.1.max(columns));
+    }
     pub fn has_lists(&self) -> bool {
         !self.lists.is_empty()
     }

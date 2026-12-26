@@ -271,6 +271,25 @@ pub unsafe extern "C" fn touch(engine: *mut Engine, sheet: u32, row: u32, column
     unsafe { &mut *engine }.touch(sheet, row, column);
 }
 #[unsafe(no_mangle)]
+pub unsafe extern "C" fn only_wanted(engine: *mut Engine) {
+    unsafe { &mut *engine }.only_wanted();
+}
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn want(engine: *mut Engine, sheet: u32, row: u32, column: u32) {
+    let engine = unsafe { &mut *engine };
+    engine.want(engine.store.id(sheet, row, column));
+}
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn next_round(engine: *mut Engine) {
+    unsafe { &mut *engine }.next_round();
+}
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn reshape(engine: *mut Engine, sheet: u32, row: u32, column: u32, tag: u32, shape: u32) {
+    let (bits, engine) = (unsafe { *room(1) }, unsafe { &mut *engine });
+    let id = engine.store.make(sheet, row, column);
+    engine.reshape(id, shape, Scalar::unpack(tag as u8, bits));
+}
+#[unsafe(no_mangle)]
 pub unsafe extern "C" fn reach(engine: *mut Engine, most: u32) -> i32 {
     unsafe { &mut *engine }.reach(most as usize) as i32
 }

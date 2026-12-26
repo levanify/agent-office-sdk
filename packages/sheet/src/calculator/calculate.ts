@@ -21,6 +21,7 @@ import { load, type LineReading } from './cells.ts'
 import { Evaluation } from './evaluation.ts'
 import {
   differs,
+  joinedMoves,
   placeOf,
   ResultWriter,
   type Difference,
@@ -30,7 +31,7 @@ import {
   type StartingValue,
 } from './moved-results.ts'
 import { RestingOnVendors } from './resting-on-vendors.ts'
-import { RustEditing } from './rust-editing.ts'
+import { editedByRust } from './rust-editing.ts'
 import { Rounds } from './rounds.ts'
 import { ownPlace } from './tells-the-place.ts'
 import { momentIn, momentSaid, type Moment } from './today.ts'
@@ -325,16 +326,21 @@ export class Calculator {
   #throughRust(seeds: Set<CellNode>): readonly MovedResult[] | undefined {
     const { rust } = this.#workings.cells
     if (rust === undefined || seeds.size === 0) return undefined
-    const editing = new RustEditing(rust, this.#workings, this.#evaluation),
-      edited = editing.run(seeds, this.#book.calculation)
-    if (edited === undefined) {
-      for (const node of editing.left) seeds.add(node)
+    const edited = editedByRust(rust, this.#workings, this.#evaluation, seeds, this.#book.calculation)
+    if ('left' in edited) {
+      for (const node of edited.left) seeds.add(node)
       return undefined
     }
     const others = new Set([...seeds, ...this.#differing, ...edited.solved])
     this.#differing.clear()
-    this.#editedByRust = edited.worked
-    return this.#writer.writtenByRust(edited.changed, others)
+    const moved = this.#writer.writtenByRust(edited.changed, others)
+    if (edited.tables.size === 0) {
+      this.#editedByRust = edited.worked
+      return moved
+    }
+    const after = this.#incrementally(edited.tables, new Set())
+    this.#editedByRust = edited.worked + this.#evaluation.before.size
+    return joinedMoves(moved, after)
   }
   #tellRust(nodes: Iterable<CellNode>): void {
     const { rust } = this.#workings.cells

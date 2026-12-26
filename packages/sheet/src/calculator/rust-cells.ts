@@ -151,12 +151,23 @@ export class RustCells {
   }
   readonly #shown = new Map<number, number>()
   readonly putShown = (at: CellAt, from: { readonly row: number; readonly column: number }, value: Scalar): void => {
-    const down = from.row - at.row,
-      right = from.column - at.column,
-      key = down * columnBits + right,
+    this.put(at, value, this.#shownFrom(from.row - at.row, from.column - at.column))
+  }
+  #shownFrom(down: number, right: number): number {
+    const key = down * columnBits + right,
       known = this.#shown.get(key) ?? this.#add([2, 1, -1, 0, down, right, down, right])
     this.#shown.set(key, known)
-    this.put(at, value, known)
+    return known
+  }
+  readonly onlyWanted = (): void => void this.#engine.only_wanted(this.#at)
+  readonly want = ({ sheet, row, column }: CellAt): void => void this.#engine.want(this.#at, sheet, row, column)
+  readonly nextRound = (): void => {
+    this.#gathered.clear()
+    this.#engine.next_round(this.#at)
+  }
+  readonly adopt = ({ sheet, row, column }: CellAt, owner: CellAt | undefined, value: Scalar): void => {
+    const shape = owner === undefined ? nowhere : this.#shownFrom(owner.row - row, owner.column - column)
+    this.#engine.reshape(this.#at, sheet, row, column, this.#written(value), shape)
   }
   #add(code: readonly number[]): number {
     const room = this.#engine.room_for(code.length * 4 + 8)
@@ -309,10 +320,9 @@ export class RustCells {
   readonly putAwake = (node: CellNode, isNew = false): void => {
     const bare = this.#bare(),
       tag = this.#written(node.value),
-      how =
-        Number(node.calculates) |
-        (Number(node.calculates && (!node.usable || node.relies) && !isNew) << 1) |
-        (Number(isNew) << 2)
+      isDoubted = node.calculates && (!node.usable || node.relies) && !isNew,
+      isTheirs = isNew || node.kind === 'data table',
+      how = Number(node.calculates) | (Number(isDoubted) << 1) | (Number(isTheirs) << 2)
     this.#engine.put_awake(this.#at, node.sheet, node.row, node.column, tag, bare * 8 + how)
   }
   readonly beginChange = (): void => {
@@ -323,6 +333,8 @@ export class RustCells {
   readonly reach = (most: number): boolean => this.#engine.reach(this.#at, most) !== 0
   readonly isTouched = ({ sheet, fromRow, fromColumn, toRow, toColumn }: Range): boolean =>
     this.#engine.is_touched(this.#at, sheet, fromRow, fromColumn, toRow, toColumn) !== 0
+  readonly isWaiting = ({ sheet, row, column }: CellAt): boolean =>
+    this.#engine.is_touched(this.#at, sheet, row, column, row, column) !== 0
   readonly wasReached = ({ sheet, row, column }: CellAt): boolean =>
     this.#engine.was_reached(this.#at, sheet, row, column) !== 0
   readonly changing = (isBeyond: () => boolean): boolean => {

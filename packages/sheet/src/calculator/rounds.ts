@@ -91,7 +91,7 @@ export class Rounds {
     }
   }
   #trials(): Trials {
-    return new Trials(this.#workings(), this.#evaluation, (nodes, wanted, given) => {
+    return new Trials(this.#workings(), this.#evaluation, this.#book.calculation, (nodes, wanted, given) => {
       const { given: before } = this.#evaluation
       this.#evaluation.given = given ? before : new Map()
       this.evaluate('editing', nodes, false, { wanted, trying: true })

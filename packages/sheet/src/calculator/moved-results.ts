@@ -74,9 +74,10 @@ export class ResultWriter {
         if (done !== undefined) moved.push(done)
         continue
       }
+      others.add(node)
+      if (!node.calculates) continue
       node.value = cell.value
       node.state = 'calculated'
-      others.add(node)
     }
     for (const node of others) {
       const done = this.write(node, true)
@@ -179,3 +180,21 @@ export const placeOf = ({ at }: CellNode): PlacedCell => ({ sheet: at.sheetId, r
 export const differs = (node: CellNode, was: Before): boolean =>
   node.state === 'calculated' &&
   ((was.state !== 'saved' && was.state !== 'calculated') || !agree(was.value, node.value))
+
+const spillOver = (first: MovedResult['spill'], last: MovedResult['spill']): MovedResult['spill'] =>
+  first === undefined || last === undefined ? (last ?? first) : { before: first.before, after: last.after }
+export function joinedMoves(first: readonly MovedResult[], last: readonly MovedResult[]): readonly MovedResult[] {
+  const nameOf = ({ sheet, row, column }: PlacedCell): string => `${sheet}:${row}:${column}`,
+    all = new Map(first.map((moved) => [nameOf(moved), moved]))
+  for (const moved of last) {
+    const known = all.get(nameOf(moved)),
+      before = known === undefined ? moved.before : known.before,
+      spill = spillOver(known?.spill, moved.spill),
+      isBack =
+        spill === undefined &&
+        (before === undefined || moved.after === undefined ? before === moved.after : sameResult(before, moved.after))
+    if (isBack) all.delete(nameOf(moved))
+    else all.set(nameOf(moved), { ...moved, before, spill })
+  }
+  return [...all.values()]
+}

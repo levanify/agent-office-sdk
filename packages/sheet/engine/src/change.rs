@@ -13,6 +13,10 @@ pub struct Change {
     touched: Vec<(u32, u32, u32)>,
     before: Vec<(u32, Scalar)>,
     fresh: Vec<(u32, Box4)>,
+    waiting: Vec<u32>,
+    picks: bool,
+    shapes: Vec<(u32, u32, bool)>,
+    round: u32,
     next: usize,
     unsure_before: usize,
     was: HashMap<u32, Scalar>,
@@ -49,8 +53,56 @@ impl Engine {
             return false;
         }
         self.store.set_step(id, WAITING);
-        self.change.before.push((id, self.store.value(id)));
+        if !self.change.picks {
+            self.change.waiting.push(id);
+        }
+        self.note_before(id);
         true
+    }
+    pub fn only_wanted(&mut self) {
+        self.change.picks = true;
+    }
+    pub fn want(&mut self, id: u32) {
+        if id != NOWHERE {
+            self.change.waiting.push(id);
+        }
+    }
+    fn note_before(&mut self, id: u32) {
+        let was = self.store.value(id);
+        if self.change.round > 0 {
+            if self.change.was.contains_key(&id) {
+                return;
+            }
+            self.change.was.insert(id, was);
+        }
+        self.change.before.push((id, was));
+    }
+    pub fn next_round(&mut self) {
+        self.know_before();
+        self.lines.clear();
+        self.steps.clear();
+        self.start_again();
+        self.change.round += 1;
+        self.change.next = 0;
+        self.change.touched.clear();
+        self.change.waiting.clear();
+    }
+    pub fn reshape(&mut self, id: u32, shape: u32, value: Scalar) {
+        self.note_before(id);
+        self.change.shapes.push((id, self.store.shape(id), self.store.marks(id) & THEIRS != 0));
+        self.store.clear_mark(id, THEIRS | UNSURE);
+        self.store.set_shape(id, shape);
+        self.store.set_value(id, value);
+        self.store.set_step(id, DONE);
+        let (sheet, row, column) = self.store.place(id);
+        self.change.touched.push((sheet, row, column));
+        self.change.fresh.push((sheet, Box4::one(row, column)));
+        if let Some(owner) = self.owner(id)
+            && let Some(graph) = &mut self.graph
+        {
+            let (_, from_row, from_column) = self.store.place(owner);
+            graph.stretch(owner, row + 1 - from_row, column + 1 - from_column);
+        }
     }
     pub fn reach(&mut self, most: usize) -> bool {
         let graph = self.taken_graph();
@@ -126,7 +178,7 @@ impl Engine {
         found
     }
     pub fn next_changing(&mut self) -> Next {
-        while let Some(&(id, _)) = self.change.before.get(self.change.next) {
+        while let Some(&id) = self.change.waiting.get(self.change.next) {
             self.change.next += 1;
             if self.store.step(id) == WAITING {
                 self.enter(id);
@@ -184,6 +236,12 @@ impl Engine {
     pub fn end_change(&mut self, keep: bool) -> usize {
         let change = std::mem::take(&mut self.change);
         if !keep {
+            for &(id, shape, is_theirs) in change.shapes.iter().rev() {
+                self.store.set_shape(id, shape);
+                if is_theirs {
+                    self.store.add_mark(id, THEIRS);
+                }
+            }
             for &(id, was) in &change.before {
                 self.store.set_step(id, DONE);
                 self.store.clear_mark(id, UNSURE);

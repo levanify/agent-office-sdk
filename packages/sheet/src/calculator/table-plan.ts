@@ -59,7 +59,10 @@ export function inputsAt(cells: Cells, owner: CellNode): readonly CellNode[] {
     (r) => cells.filled(r.sheet, r.fromRow, r.fromColumn) ?? [],
   )
 }
-export function planOf(cells: Cells, ripple: Ripple, owner: CellNode, unlimited = false): TablePlan | undefined {
+export type TableLayout = Omit<TablePlan, 'reached'>
+export const mostReached = (trials: number, unlimited: boolean): number | undefined =>
+  unlimited ? undefined : mostWork / trials
+export function layoutOf(cells: Cells, owner: CellNode): TableLayout | undefined {
   const [top, left] = tableEdges(cells, owner),
     by = inputsOf(cells.cellOf(owner)?.formula),
     inputs = inputsAt(cells, owner),
@@ -70,19 +73,19 @@ export function planOf(cells: Cells, ripple: Ripple, owner: CellNode, unlimited 
     line = (count: number, node: (i: number) => CellNode | undefined): readonly (CellNode | undefined)[] =>
       Array.from({ length: count }, (_, i) => node(i))
   if (inputs.length !== (by === 'both' ? 2 : 1)) return undefined
-  const trials = by === 'both' ? rows * columns : by === 'row' ? columns : rows,
-    reached = ripple.within(inputs, unlimited ? undefined : mostWork / trials)
-  return reached === undefined
-    ? undefined
-    : {
-        by,
-        rows,
-        columns,
-        trials,
-        inputs,
-        reached,
-        across: line(columns, (i) => cells.at(sheet, row - 1, column + i)),
-        down: line(rows, (i) => cells.at(sheet, row + i, column - 1)),
-        corner: cells.at(sheet, row - 1, column - 1),
-      }
+  return {
+    by,
+    rows,
+    columns,
+    trials: by === 'both' ? rows * columns : by === 'row' ? columns : rows,
+    inputs,
+    across: line(columns, (i) => cells.at(sheet, row - 1, column + i)),
+    down: line(rows, (i) => cells.at(sheet, row + i, column - 1)),
+    corner: cells.at(sheet, row - 1, column - 1),
+  }
+}
+export function planOf(cells: Cells, ripple: Ripple, owner: CellNode, unlimited = false): TablePlan | undefined {
+  const layout = layoutOf(cells, owner),
+    reached = layout && ripple.within(layout.inputs, mostReached(layout.trials, unlimited))
+  return layout === undefined || reached === undefined ? undefined : { ...layout, reached }
 }

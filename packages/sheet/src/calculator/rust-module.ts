@@ -21,6 +21,10 @@ export interface RustExports {
   readonly last_order: Taking<1>
   readonly put_awake: Taking<6>
   readonly begin_change: Taking<1>
+  readonly next_round: Taking<1>
+  readonly only_wanted: Taking<1>
+  readonly want: Taking<4>
+  readonly reshape: Taking<6>
   readonly was_reached: Taking<4>
   readonly work_needs: Taking<1>
   readonly touch: Taking<4>
