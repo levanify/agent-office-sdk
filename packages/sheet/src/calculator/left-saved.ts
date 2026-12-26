@@ -6,7 +6,7 @@ interface Left {
   readonly owner: CellNode
   readonly to: number
 }
-interface Extent {
+export interface Extent {
   readonly rows: number
   readonly columns: number
 }
