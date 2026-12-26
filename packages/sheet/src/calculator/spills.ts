@@ -85,6 +85,7 @@ export class Spills {
   fits(owner: CellNode): boolean {
     const block = this.#evaluation.blockOf(owner),
       asleep = this.#asleep.get(owner)
+    if (asleep !== undefined && block === undefined) return false
     if (asleep !== undefined && block?.rows === asleep.rows && block.columns === asleep.columns)
       return asleep.count + 1 === block.rows * block.columns
     const all = this.followersOf(owner)

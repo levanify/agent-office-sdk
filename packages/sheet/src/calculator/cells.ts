@@ -16,6 +16,14 @@ import { WatchedRanges } from './watched-ranges.ts'
 const columnsInSheet = 16_385,
   cellsAtOnce = 2_000
 export const besideOwner = 0.5
+interface LeftSaved {
+  readonly owner: CellNode
+  readonly to: number
+}
+interface Extent {
+  readonly rows: number
+  readonly columns: number
+}
 export interface SleepingSpill {
   readonly sheet: number
   readonly row: number
@@ -151,7 +159,10 @@ export class Cells {
     on.grid.put(row, column, node.id)
     node.value = rust.peek(sheet, row, column)
     node.kind = wakingKind(this.shapeOf(node))
-    node.state = 'calculated'
+    const staysSaved = this.#isConfirmed
+      ? this.cellOf(node)?.result?.state === 'saved'
+      : this.#staysSaved(sheet, row, column)
+    node.state = staysSaved ? 'saved' : 'calculated'
     node.rank = rust.orderAt(sheet, row, column)
     if (!rust.isOpened) this.#guests.add(node)
     this.#woken(node)
@@ -166,18 +177,38 @@ export class Cells {
       if (node.kind === 'shown' && node.owner !== undefined) node.rank = node.owner.rank + besideOwner
   }
   readonly takeStale = (): readonly CellAt[] => this.#stale.splice(0)
+  readonly #leftSaved = new Map<number, LeftSaved[]>()
+  readonly leaveSaved = (owner: CellNode, { rows, columns }: Extent): void => {
+    for (let row = owner.row; row < owner.row + rows; row++) {
+      const key = owner.sheet * mostRows + row,
+        known = this.#leftSaved.get(key),
+        its = { owner, to: owner.column + columns }
+      if (known === undefined) this.#leftSaved.set(key, [its])
+      else known.push(its)
+    }
+  }
+  #isConfirmed = false
+  #staysSaved(sheet: number, row: number, column: number): boolean {
+    if (this.#leftSaved.size === 0) return false
+    const saved = this.#leftSaved.get(sheet * mostRows + row),
+      isIn = ({ owner, to }: LeftSaved): boolean =>
+        column >= owner.column && column < to && this.#rust?.isOwned({ sheet, row, column }, owner) === true
+    return saved?.some(isIn) === true
+  }
   readonly eachAsleep = (take: (sheet: SheetId, row: RowKey, column: ColumnKey) => void): void => {
     if (this.#rust === undefined) return
-    for (const { sheet, grid } of this.#sheets)
+    for (const { sheet, grid, home } of this.#sheets)
       for (const row of grid.filledRows) {
         const line = grid.row(row),
           rowKey = sheet.rows.keyAt(row)
         if (line === undefined || rowKey === undefined) continue
         for (let c = line.indexOf(asleep); c >= 0; c = line.indexOf(asleep, c + 1)) {
           const columnKey = sheet.columns.keyAt(c)
-          if (columnKey !== undefined) take(sheet.id, rowKey, columnKey)
+          if (columnKey !== undefined && !this.#staysSaved(home.number, row, c)) take(sheet.id, rowKey, columnKey)
         }
       }
+    this.#leftSaved.clear()
+    this.#isConfirmed = true
   }
   #ownNode(sheet: number, row: number, column: number): CellNode | undefined {
     const on = this.#sheets[sheet],
@@ -191,6 +222,10 @@ export class Cells {
     else on.grid.put(row, column, made.at.id)
     return made
   }
+  readonly shows = (sheet: number, row: number, column: number, owner: CellNode): boolean =>
+    this.#sheets[sheet]?.grid.at(row, column) === asleep
+      ? this.#rust?.isOwned({ sheet, row, column }, owner) === true
+      : this.at(sheet, row, column)?.owner === owner
   wanted(sheet: number, row: number, column: number): CellNode | undefined {
     const found = this.at(sheet, row, column)
     if (found !== undefined) return found
@@ -271,6 +306,20 @@ export class Cells {
         if (node !== undefined) take(node)
       }
     }
+  }
+  readonly asleepIn = (range: Range): number => {
+    const grid = this.#rust === undefined ? undefined : this.#sheets[range.sheet]?.grid
+    if (grid === undefined || range.single) return 0
+    const rows = grid.filledRows
+    let found = 0
+    for (let i = grid.firstFrom(range.fromRow); i < rows.length; i++) {
+      const row = rows[i] ?? 0
+      if (row > range.toRow) break
+      const line = grid.row(row),
+        last = Math.min(range.toColumn, (line?.length ?? 0) - 1)
+      for (let c = range.fromColumn; c <= last; c++) if (line?.[c] === asleep) found++
+    }
+    return found
   }
   readonly #spills = new Map<number, SleepingSpill>()
   readonly takeSpills = (): readonly SleepingSpill[] => {

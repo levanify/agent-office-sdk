@@ -5,7 +5,7 @@ import { steps, type CellNode } from './cell-node.ts'
 import type { Before } from './evaluation.ts'
 import { roomFor } from './room.ts'
 import { untold } from './standing.ts'
-import { isWorkable, planOf, reachedFrom } from './table-plan.ts'
+import { planOf, reachedFrom } from './table-plan.ts'
 import type { Workings } from './workings.ts'
 
 interface Kept extends Before {
@@ -87,10 +87,10 @@ export class Trials {
   }
   table(owner: CellNode, unlimited: boolean): Block | undefined {
     const { cells, desk, ripple, standing } = this.#workings,
-      plan = planOf(cells, ripple, owner),
+      plan = planOf(cells, ripple, owner, unlimited),
       tried = new Map<string, Range>(),
       asked = new Set<BesideCells>()
-    if (plan === undefined || (!unlimited && !isWorkable(plan))) {
+    if (plan === undefined) {
       standing.tried(owner, untold())
       return undefined
     }

@@ -4,7 +4,7 @@ import type { CellNode } from './cell-node.ts'
 import type { Cells } from './cells.ts'
 import type { Names, Reach } from './names.ts'
 import type { Ripple } from './ripple.ts'
-import { inputsAt, isWorkable, planOf, reachedFrom, tableEdges } from './table-plan.ts'
+import { inputsAt, planOf, reachedFrom, tableEdges } from './table-plan.ts'
 
 export interface Tried { readonly ranges: readonly Range[]; readonly asked: ReadonlySet<BesideCells> }
 export const untold = (): Tried => ({ ranges: [], asked: new Set() })
@@ -89,7 +89,7 @@ export class Standing {
   #mayAsk(kind: BesideCells, node: CellNode): void { const known = this.#asking.get(kind); if (known === undefined) this.#asking.set(kind, new Set([node])); else known.add(node) }
   #wanders(table: CellNode): boolean {
     const plan = this.#moving.size === 0 ? undefined : planOf(this.#cells, this.#ripple, table)
-    return plan !== undefined && isWorkable(plan) && plan.reached.some((n) => this.#moving.has(n))
+    return plan !== undefined && plan.reached.some((n) => this.#moving.has(n))
   }
   #watch(node: CellNode, ranges: readonly Range[]): void { for (const range of ranges) this.#cells.watched(range.sheet)?.watch(range).add(node) }
   #leave(node: CellNode, ranges: readonly Range[]): void { for (const range of ranges) this.#cells.watched(range.sheet)?.watch(range).remove(node) }

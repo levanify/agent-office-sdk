@@ -25,6 +25,24 @@ export class Ripple {
       this.#over(node.at.sheet, node.at.row, node.at.column, round, reach)
     }
   }
+  within(seeds: Iterable<CellNode>, most: number): readonly CellNode[] | undefined {
+    const round = ++this.#round,
+      found: CellNode[] = [],
+      isFull = (): boolean => found.length > most
+    const reach = (node: CellNode): void => {
+      if (node.round === round) return
+      node.round = round
+      found.push(node)
+    }
+    for (const seed of seeds) reach(seed)
+    for (let i = 0; i < found.length && !isFull(); i++) {
+      const node = found[i]
+      if (node === undefined) break
+      for (const user of node.users) reach(user)
+      this.#over(node.at.sheet, node.at.row, node.at.column, round, reach, isFull)
+    }
+    return isFull() ? undefined : found
+  }
   spreading(): (node: CellNode, reach: (node: CellNode) => void) => void {
     const round = ++this.#round
     return (node, reach) => {
@@ -42,11 +60,23 @@ export class Ripple {
     })
     return [...found]
   }
-  #over(sheet: number, row: number, column: number, round: number, reach: (node: CellNode) => void): void {
+  #over(
+    sheet: number,
+    row: number,
+    column: number,
+    round: number,
+    reach: (node: CellNode) => void,
+    isFull: () => boolean = () => false,
+  ): void {
     this.#cells.watched(sheet)?.over(row, column, round, (watched) => {
       for (const user of watched.users) reach(user)
     })
     const { rust } = this.#cells
-    if (rust !== undefined) for (const user of this.#cells.wakeAll(rust.dependents(sheet, row, column))) reach(user)
+    if (rust === undefined || isFull()) return
+    for (const at of rust.dependents(sheet, row, column)) {
+      const user = this.#cells.at(at.sheet, at.row, at.column)
+      if (user !== undefined) reach(user)
+      if (isFull()) return
+    }
   }
 }

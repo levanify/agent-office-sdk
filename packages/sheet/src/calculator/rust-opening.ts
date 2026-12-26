@@ -41,8 +41,10 @@ export class RustOpening {
     for (const node of left) this.#takeBack(node)
     for (const node of cells.wakeAll([...rust.differing, ...cells.takeStale()]))
       evaluation.recordBefore(node, this.#savedOf(node))
-    for (const owner of this.#leftOff)
-      for (const node of this.#workings.spills.followersOf(owner)) this.#takeBack(node)
+    for (const owner of this.#leftOff) {
+      const size = this.#workings.spills.asleepBy(owner)
+      if (size !== undefined) cells.leaveSaved(owner, size)
+    }
     return left
   }
   #savedOf(node: CellNode): Before {
