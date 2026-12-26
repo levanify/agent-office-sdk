@@ -151,9 +151,22 @@ It is off unless you turn it on:
 | Setting | What it turns on |
 | --- | --- |
 | `OFFICE_PDF_PAGES=true` | PDF editing |
-| `OFFICE_RUST_ENGINE=<path>` | A faster calculation engine for large workbooks. It is a trial, and you build the file yourself. With the container, put it in the folder `engine` beside `compose.yaml` and write `/engine/<file>` |
+| `OFFICE_RUST_ENGINE=<path>` | A faster calculation engine for large workbooks. It is a trial, and you build the file yourself. Our container needs one more file for it, [as explained below](#the-trial-engine-in-our-container) |
 
 With the container, write the setting in the file `.env` beside `compose.yaml` and start it again. It also works with `bun run start` and with the server [as a program](#without-our-container).
+
+#### The trial engine in our container
+
+1. Copy `packaging/container/compose.rust.yaml` from this repository to the folder with `compose.yaml`. It is not in the archive.
+2. Make a folder `engine` there and put the file you built in it.
+3. Write these two lines in `.env`, and run `./start.sh` again:
+
+```
+COMPOSE_FILE=compose.yaml:compose.rust.yaml
+OFFICE_RUST_ENGINE=/engine/sheet_engine.wasm
+```
+
+The processes that read and write files then see the folder `engine` too, and cannot write in it. Take the two lines away to go back.
 
 ### Without our container
 
