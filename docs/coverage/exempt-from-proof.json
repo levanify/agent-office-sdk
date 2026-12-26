@@ -1294,7 +1294,7 @@
     },
     {
       "path": "packages/server/src/deploy/rust-engine.test.ts",
-      "digest": "0caf0744c970b83243f3fb4a07218f4da2fe2447f0d395ffe48488a6ec999e19",
+      "digest": "1992d55a6fae362d57771344f73a53e3f74e5feb86127aaa4fde8be1a6427430",
       "reason": "large-models"
     },
     {
