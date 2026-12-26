@@ -1,6 +1,6 @@
 import type { Scalar } from '../model/cell.ts'
 import type { OfferedResult } from '../model/workbook.ts'
-import type { CellNode, State } from './cell-node.ts'
+import { steps, type CellNode, type State } from './cell-node.ts'
 export interface Before {
   readonly iteration?: CellNode['iteration']
   readonly state: State
@@ -53,8 +53,10 @@ export class SavedAnswers {
     const answer = this.#answers.get(node.name)
     return answer === undefined || this.#read(node) !== answer.reads ? undefined : [answer.state, answer.value]
   }
-  rememberDraw(node: CellNode): void {
-    this.#drawn.set(this.#drawName(node), this.#answerOf(node))
+  rememberDraws(nodes: Iterable<CellNode>, hasList: (node: CellNode) => boolean): void {
+    for (const node of nodes)
+      if (node.usable && node.step === steps.done && !hasList(node))
+        this.#drawn.set(this.#drawName(node), this.#answerOf(node))
   }
   #drawName(node: CellNode): string {
     return `${node.name}@${this.#seed()}`
@@ -63,8 +65,10 @@ export class SavedAnswers {
     const drew = this.#drawn.get(this.#drawName(node))
     return drew === undefined || this.#read(node) !== drew.reads ? undefined : drew
   }
-  keepAnswer(node: CellNode): void {
-    this.#answers.set(node.name, this.#answerOf(node))
+  remember(nodes: Iterable<CellNode>, onlyExcel: ReadonlySet<CellNode>): void {
+    for (const node of nodes)
+      if ((onlyExcel.has(node) || node.relies) && (node.state === 'saved' || node.state === 'may_be_old'))
+        this.#answers.set(node.name, this.#answerOf(node))
   }
   #answerOf(node: CellNode): Answer {
     const reads = this.#capture(node)

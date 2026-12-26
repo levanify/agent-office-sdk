@@ -1,3 +1,4 @@
+import { atOnce, type Start, type Steps } from '@office/core'
 import { shownValue } from '../model/cell.ts'
 import type { FormulaShape } from '../model/formula-shape.ts'
 import type { BesideCells } from '../model/beside-cells.ts'
@@ -13,6 +14,7 @@ import { Ripple } from './ripple.ts'
 import { Spills } from './spills.ts'
 import { Standing } from './standing.ts'
 
+const cellsAtOnce = 2_000
 export class Workings {
   readonly cells: Cells
   readonly desk: Desktop
@@ -21,10 +23,11 @@ export class Workings {
   readonly spills: Spills
   readonly ripple: Ripple
   readonly #evaluation: Evaluation
-  readonly #orphans: readonly CellNode[]
-  constructor(book: Workbook, evaluation: Evaluation, readsLines?: LineReading, desk?: Desktop) {
+  #orphans: readonly CellNode[] = []
+  constructor(book: Workbook, evaluation: Evaluation, readsLines?: LineReading, desk?: Desktop, start: Start = atOnce) {
     desk?.leave()
-    const cells = new Cells(book, readsLines)
+    const filling: Steps<void>[] = [],
+      cells = new Cells(book, readsLines, (steps) => void filling.push(steps))
     this.cells = cells
     book.closesWith(() => {
       cells.close()
@@ -38,7 +41,11 @@ export class Workings {
     this.#evaluation = evaluation
     evaluation.forget()
     evaluation.sitAt(this.desk, this.reads, this.ripple)
-    this.#orphans = this.#connect()
+    start(this.#connecting(filling))
+  }
+  *#connecting(filling: readonly Steps<void>[]): Steps<void> {
+    for (const steps of filling) yield* steps
+    this.#orphans = yield* this.#connect()
   }
   get orphans(): readonly CellNode[] {
     return this.#orphans
@@ -46,11 +53,12 @@ export class Workings {
   get calculating(): readonly CellNode[] {
     return this.cells.all.filter((n) => n.calculates)
   }
-  #connect(): readonly CellNode[] {
+  *#connect(): Steps<readonly CellNode[]> {
     const nodes = [...this.cells.all],
       followers = new Map<CellNode, CellNode[]>(),
       orphans: CellNode[] = []
-    for (const node of nodes) {
+    for (const [i, node] of nodes.entries()) {
+      if (i % cellsAtOnce === 0) yield
       const cell = this.cells.cellOf(node)
       const shape = this.cells.shapeOf(node)
       if (shape !== undefined) this.#link(node, shape)

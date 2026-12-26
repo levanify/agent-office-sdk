@@ -1,5 +1,6 @@
 import type { ArtifactType, EditPrincipal, Settled, SettledMidway, SettleContext } from '../define/type.ts'
 import { replay, type Context, type Prepared, type RawEdit, type Undo } from '../define/edit.ts'
+import type { IsOver, Steps } from '../define/steps.ts'
 import { clash, type Touch } from '../define/place.ts'
 import { isRefusal, refuse, type Refusal } from '../define/refusal.ts'
 import type { Recorded, StoredEdit } from './change.ts'
@@ -18,12 +19,22 @@ export interface Guard {
   readonly meant?: (touches: readonly Touch[]) => Refusal | undefined
 }
 
+export function* openingArtifact<Reader, Writer extends Reader>(
+  type: ArtifactType<string, Reader, Writer>,
+  snapshot: Uint8Array,
+  isOver: IsOver,
+): Steps<OpenArtifact<Reader, Writer>> {
+  return new OpenArtifact(
+    type,
+    type.opening === undefined ? snapshot : { opened: yield* type.opening(snapshot, isOver) },
+  )
+}
 export class OpenArtifact<Reader, Writer extends Reader> {
   readonly #type: ArtifactType<string, Reader, Writer>
   #open: Writer | undefined
-  constructor(type: ArtifactType<string, Reader, Writer>, snapshot: Uint8Array) {
+  constructor(type: ArtifactType<string, Reader, Writer>, from: Uint8Array | { readonly opened: Writer }) {
     this.#type = type
-    this.#open = type.open(snapshot)
+    this.#open = from instanceof Uint8Array ? type.open(from) : from.opened
   }
   get #state(): Writer {
     if (this.#open === undefined) throw new Error('This file is closed')

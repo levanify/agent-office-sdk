@@ -1,6 +1,6 @@
 import { setCellWatch } from './edits/calculation/set-cell-watch.ts'
 export type { FunctionImport, NamedFunction } from './read/named-functions.ts'
-import { defineType, type EditCommand } from '@office/core'
+import { atOnce, defineType, neverOver, type EditCommand, type Steps } from '@office/core'
 import { WorkbookFactory } from './sdk/workbook-session.ts'
 import {
   addComment,
@@ -13,7 +13,7 @@ import {
   resolveComment,
   putMarginBack,
 } from '@office/draw'
-import { startCalculating } from './calculator/calculate.ts'
+import { startingToCalculate } from './calculator/calculate.ts'
 import { settlingFirst } from './changing/settling-first.ts'
 import {
   catchUp,
@@ -95,7 +95,7 @@ import { putBack } from './edits/undo/put-back.ts'
 import { cameBackTo } from './returned/came-back.ts'
 import { emptyWorkbook } from './file/empty-workbook.ts'
 import { tallyCells } from './file/tally-cells.ts'
-import { openSnapshot, saveSnapshot } from './file/snapshot.ts'
+import { openingSnapshot, openSnapshot, saveSnapshot } from './file/snapshot.ts'
 import type { Workbook } from './model/open-workbook.ts'
 import type { WorkbookReader } from './model/workbook.ts'
 
@@ -172,6 +172,11 @@ const registered = () => [
   addShape,
 ]
 export type WorkbookEdit = EditCommand<ReturnType<typeof registered>[number]>
+function* opening(snapshot: Uint8Array, isOver = neverOver): Steps<Workbook> {
+  const book = yield* openingSnapshot(snapshot)
+  yield* startingToCalculate(book, isOver)
+  return book
+}
 export const sheet = defineType<WorkbookReader, Workbook>()({
   name: 'spreadsheet',
   inverses: [putBack, restoreAxes, putMarginBack, ...chartInverses()],
@@ -182,11 +187,8 @@ export const sheet = defineType<WorkbookReader, Workbook>()({
   selections: spreadsheetSelections,
   checkpoint: (book) => book.checkpoint(),
   empty: (title) => saveSnapshot(emptyWorkbook(title)),
-  open: (snapshot) => {
-    const book = openSnapshot(snapshot)
-    startCalculating(book)
-    return book
-  },
+  open: (snapshot) => atOnce(opening(snapshot)),
+  opening,
   save: saveSnapshot,
   begin: (book, edits) => {
     book.takeAsked()

@@ -4,6 +4,7 @@ import type { WorkbookReader } from '../model/workbook.ts'
 import type { CellNode } from './cell-node.ts'
 import type { Cells } from './cells.ts'
 import { loadFormula } from './formula-text.ts'
+import type { Workings } from './workings.ts'
 
 const asks =
     /\b(?:INFO|FORMULATEXT)\s*\(|\bGET\.[A-Z.]+\s*\(|\bCELL\s*\(\s*(?!"(?:address|row|col|contents|type|protect|width|format|color|parentheses|prefix)")/i,
@@ -11,7 +12,7 @@ const asks =
 const wordsOf = (text: string): readonly string[] => text.toLowerCase().split(/[^\p{L}\p{N}_.\\?]+/u)
 const textOf = (parts: readonly FormulaPart[]): string => parts.map((p) => (typeof p === 'string' ? p : ' ')).join('')
 
-export function tellingThePlace(book: WorkbookReader, cells: Cells, nodes: readonly CellNode[]): readonly CellNode[] {
+function tellingThePlace(book: WorkbookReader, cells: Cells, nodes: readonly CellNode[]): readonly CellNode[] {
   const names = new Map(book.names.map((n) => [n, textOf(loadFormula(n.means).parts)])),
     telling = new Set<string>(),
     known = new Map<string, boolean>()
@@ -34,4 +35,38 @@ export function tellingThePlace(book: WorkbookReader, cells: Cells, nodes: reado
     if (shape !== undefined) byShape.set(shape, answer)
     return answer
   })
+}
+interface Ways {
+  readonly again: (nodes: readonly CellNode[]) => void
+  readonly write: (node: CellNode) => void
+}
+export function ownPlace(
+  book: WorkbookReader,
+  { ripple, cells }: Workings,
+  all: readonly CellNode[],
+  { again, write }: Ways,
+): ReadonlySet<CellNode> {
+  const telling = tellingThePlace(book, cells, all),
+    reached = new Set<CellNode>(),
+    once = new Set<CellNode>()
+  const missing = (node: CellNode): void => {
+    if (node.state === 'calculated') return
+    node.state = 'missing'
+    node.value = null
+  }
+  if (telling.length === 0) return reached
+  ripple.from(telling, (node) => {
+    if (node.calculates) reached.add(node)
+  })
+  const unanswered = [...reached].filter((node) => node.state !== 'calculated')
+  ripple.from(unanswered, (node) => {
+    if (node.calculates) once.add(node)
+  })
+  for (const node of once) missing(node)
+  if (once.size > 0) again([...once])
+  for (const node of reached) {
+    missing(node)
+    write(node)
+  }
+  return reached
 }
