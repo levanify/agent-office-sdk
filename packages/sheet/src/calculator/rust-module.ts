@@ -1,0 +1,54 @@
+type Numbers<Count extends number, Found extends readonly number[] = []> = Found['length'] extends Count
+  ? Found
+  : Numbers<Count, [...Found, number]>
+type Taking<Count extends number> = (...given: Numbers<Count>) => number
+
+export interface RustExports {
+  readonly room_for: Taking<1>
+  readonly open: Taking<2>
+  readonly function_number: Taking<1>
+  readonly word: Taking<2>
+  readonly word_at: Taking<2>
+  readonly add_shape: Taking<2>
+  readonly put_cells: Taking<3>
+  readonly run: Taking<2>
+  readonly tell: Taking<2>
+  readonly look_at: Taking<4>
+  readonly peek: Taking<4>
+  readonly gather: Taking<6>
+  readonly ready: Taking<6>
+  readonly settled: Taking<4>
+  readonly order_at: Taking<4>
+  readonly last_order: Taking<1>
+  readonly forget: Taking<4>
+  readonly dependents: Taking<4>
+  readonly listed: Taking<2>
+  readonly of_shapes: Taking<2>
+  readonly settle: Taking<1>
+}
+export interface RustHost {
+  readonly workOut: (sheet: number, row: number, column: number) => number
+  readonly numberIn: (text: string) => number | undefined
+  readonly compare: (a: string, b: string) => number
+  readonly same: (a: string, b: string) => boolean
+  readonly textOf: (n: number) => string
+}
+export interface RustEngine {
+  readonly calls: RustExports
+  readonly buffer: () => ArrayBufferLike
+  readonly textAt: (at: number, length: number) => string
+  readonly putText: (text: string, at: number, most: number) => number
+}
+export interface RustModule {
+  readonly start: (host: RustHost) => RustEngine
+}
+export class EngineShelf {
+  #module: RustModule | undefined
+  get module(): RustModule | undefined {
+    return this.#module
+  }
+  readonly put = (module: RustModule | undefined): void => {
+    this.#module = module
+  }
+}
+export const engineShelf = new EngineShelf()

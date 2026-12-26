@@ -46,5 +46,7 @@ export class Ripple {
     this.#cells.watched(sheet)?.over(row, column, round, (watched) => {
       for (const user of watched.users) reach(user)
     })
+    const { rust } = this.#cells
+    if (rust !== undefined) for (const user of this.#cells.wakeAll(rust.dependents(sheet, row, column))) reach(user)
   }
 }

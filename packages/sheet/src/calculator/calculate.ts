@@ -239,11 +239,11 @@ export class Calculator {
     for (const steps of linking) yield* steps
     this.#evaluation.workAtMost()
     const { calculation, originalDoubt } = this.#book,
-      { desk } = this.#workings,
-      all = this.#workings.calculating
+      { desk, cells } = this.#workings
     desk.moment = momentSaid(calculation)
-    yield* this.#rounds.opening(all, isOver)
+    yield* this.#rounds.opening(this.#workings.calculating, isOver)
     const { before } = this.#evaluation,
+      all = this.#workings.calculating,
       ours = ownPlace(this.#book, this.#workings, all, {
         again: (nodes) => {
           this.#rounds.evaluate('opening', nodes, true)
@@ -271,6 +271,7 @@ export class Calculator {
     yield* someAtOnce(all, (node) => {
       if (!this.#differing.has(node)) this.#writer.settleQuietly(node)
     })
+    cells.eachAsleep(this.#book.confirm)
     yield
     this.#evaluation.remember(all)
     this.#evaluation.rememberDraws(desk.asking('draws'))

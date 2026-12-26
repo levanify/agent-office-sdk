@@ -12,6 +12,7 @@ import type { Desktop } from './desktop.ts'
 import { NewCells } from './new-cells.ts'
 import type { Reads } from './reads.ts'
 import type { Ripple } from './ripple.ts'
+import type { Answer } from './rust-cells.ts'
 import { Sparing } from './sparing.ts'
 import { Turn } from './turn.ts'
 import { openedForExcel, openedUntold } from './without-an-answer.ts'
@@ -20,6 +21,10 @@ import { WorkLimit } from './work-limit.ts'
 export type { Before } from './saved-answers.ts'
 export type Mood = 'opening' | 'rebuilding' | 'editing'
 const deepest = 1_600
+export interface Partner {
+  readonly look: (node: CellNode) => void
+  readonly tell: (value: Scalar) => void
+}
 
 export class Evaluation {
   readonly signals = new Signals()
@@ -71,6 +76,7 @@ export class Evaluation {
     },
     done: this.#sparing.done,
   })
+  #partner: Partner | undefined
   #current: CellNode | undefined
   #counter = 0
   #depth = 0
@@ -142,7 +148,7 @@ export class Evaluation {
     this.#cut.clear()
   }
   readonly finish = (node: CellNode): void => {
-    if (node.step === steps.waiting) this.#compute(node)
+    if (node.step === steps.waiting && this.#partner === undefined) this.#compute(node)
   }
   readonly forget = (): void => {
     this.#blocks.clear()
@@ -179,12 +185,39 @@ export class Evaluation {
     this.#turn.endsWhen(neverOver)
     this.#current = undefined
   }
+  readonly partnerWith = (partner: Partner | undefined, rank = 0): void => {
+    this.#partner = partner
+    this.#sparing.ranksFrom(rank)
+  }
+  readonly recordBefore = (node: CellNode, was: Before): void => {
+    if (!this.#was.has(node)) this.#was.set(node, was)
+  }
+  readonly answer = (node: CellNode): Answer => {
+    this.recordBefore(node, { state: node.state, value: node.value, relies: node.relies, iteration: node.iteration })
+    node.step = steps.working
+    node.looped = false
+    try {
+      if (node.owner !== undefined) this.#partner?.look(node.owner)
+      this.#work(node)
+    } catch (problem) {
+      if (problem !== this.signals.waiting) throw problem
+      node.step = steps.waiting
+      return 'waits'
+    } finally {
+      this.#current = undefined
+    }
+    node.step = steps.done
+    if (!node.usable || node.relies || node.looped) return 'unsettled'
+    this.#partner?.tell(node.value)
+    return 'settled'
+  }
   readonly runMoved = (nodes: readonly CellNode[], seeds: Iterable<CellNode>): void => {
     if (!this.#sparing.run(nodes, seeds)) this.run(nodes)
   }
   readonly read = (node: CellNode): Scalar => {
     if (node.kind === 'typed') return node.value
-    if (node.step === steps.waiting) this.#compute(node)
+    if (this.#partner !== undefined) this.#partner.look(node)
+    else if (node.step === steps.waiting) this.#compute(node)
     const user = this.#current
     if (user !== undefined) {
       if (node.step !== steps.done) {
@@ -239,6 +272,7 @@ export class Evaluation {
     this.#desk?.startCell()
     const before = this.#limit.left,
       opened = this.#limit.opens()
+    let isWaiting = false
     try {
       const result = this.#result(node),
         value = result === 0 ? 0 : typeof result === 'number' && !Number.isFinite(result) ? failures.number : result
@@ -246,13 +280,14 @@ export class Evaluation {
       put(node, 'calculated', value)
       this.#onlyExcelCells.delete(node)
     } catch (problem) {
+      isWaiting = problem === this.signals.waiting
       if (problem === this.signals.onlyExcel) this.#askExcel(node)
       else if (problem === this.signals.tooMuch) this.#leaveOff(node)
       else if (problem === this.signals.unanswered) this.#cannotTell(node)
       else if (problem === this.signals.noDay || problem === this.signals.noDraw) this.#keepForNow(node)
       else throw problem
     } finally {
-      this.#limit.closes(before, opened, !this.#turn.hasStopped)
+      this.#limit.closes(before, opened, !this.#turn.hasStopped && !isWaiting)
     }
   }
   #result(node: CellNode): Scalar {

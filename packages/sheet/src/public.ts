@@ -252,3 +252,4 @@ export type {
   WorkbookSources,
 } from './sdk/workbook-session.ts'
 export { passwordEncryption, type FileProtection, type OfficeEncryption, type ProtectionRequest } from '@office/draw'
+export { engineShelf, type RustExports, type RustHost, type RustModule } from './calculator/rust-module.ts'

@@ -21,7 +21,7 @@ use engine::{Answer, Engine, Next};
 use functions::Function;
 use program::Shape;
 use scalar::{Range, Scalar, Stop};
-use store::{NOWHERE, THEIRS};
+use store::{NOWHERE, STEP, THEIRS, UNSURE};
 
 #[link(wasm_import_module = "host")]
 unsafe extern "C" {
@@ -131,6 +131,18 @@ pub unsafe extern "C" fn look_at(engine: *mut Engine, sheet: u32, row: u32, colu
     }
 }
 #[unsafe(no_mangle)]
+pub unsafe extern "C" fn gather(
+    engine: *mut Engine,
+    sheet: u32,
+    from_row: u32,
+    from_column: u32,
+    to_row: u32,
+    to_column: u32,
+) -> i32 {
+    let range = Range { sheet, from_row, from_column, to_row, to_column };
+    if unsafe { &mut *engine }.gather(&range) { NEEDED } else { 0 }
+}
+#[unsafe(no_mangle)]
 pub unsafe extern "C" fn ready(
     engine: *mut Engine,
     sheet: u32,
@@ -144,6 +156,24 @@ pub unsafe extern "C" fn ready(
         Err(Stop::Need) => NEEDED,
         _ => 0,
     }
+}
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn peek(engine: *mut Engine, sheet: u32, row: u32, column: u32) -> i32 {
+    let store = &unsafe { &*engine }.store;
+    let id = store.id(sheet, row, column);
+    let (tag, bits) = if id == NOWHERE { (0, 0) } else { store.value(id).pack() };
+    unsafe { *room(1) = bits };
+    tag as i32
+}
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn settled(engine: *mut Engine, sheet: u32, row: u32, column: u32) -> i32 {
+    let store = &unsafe { &*engine }.store;
+    let id = store.id(sheet, row, column);
+    (id == NOWHERE || store.marks(id) & (STEP | UNSURE) == 0) as i32
+}
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn last_order(engine: *mut Engine) -> u32 {
+    unsafe { &*engine }.order
 }
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn order_at(engine: *mut Engine, sheet: u32, row: u32, column: u32) -> u32 {

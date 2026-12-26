@@ -52,7 +52,7 @@ pub struct Engine {
     places: Places,
     joined: Vec<u32>,
     from: u32,
-    order: u32,
+    pub order: u32,
 }
 
 impl Engine {
@@ -102,6 +102,18 @@ impl Engine {
             needs.len() > before || take(scalar_of(marks, bits), id)
         });
         if needs.len() > before { Err(Stop::Need) } else { Ok(()) }
+    }
+
+    pub fn gather(&mut self, range: &Range) -> bool {
+        let needs = &mut self.needs;
+        let before = needs.len();
+        self.store.each_filled(range, |id, marks, _| {
+            if marks & STEP == WAITING {
+                needs.push(id);
+            }
+            true
+        });
+        needs.len() > before
     }
 
     pub fn next(&mut self) -> Next {

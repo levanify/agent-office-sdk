@@ -10,6 +10,9 @@ import { Cells, load, type LineReading } from './cells.ts'
 import { Desktop } from './desktop.ts'
 import type { Evaluation } from './evaluation.ts'
 import { Reads } from './reads.ts'
+import { suitsRust, RustCells, type Answer, type CellAt } from './rust-cells.ts'
+import { engineShelf } from './rust-module.ts'
+import { ShapeEncoder } from './rust-shapes.ts'
 import { Ripple } from './ripple.ts'
 import { Spills } from './spills.ts'
 import { Standing } from './standing.ts'
@@ -23,11 +26,17 @@ export class Workings {
   readonly spills: Spills
   readonly ripple: Ripple
   readonly #evaluation: Evaluation
+  readonly #ownLinks = new Set<CellNode>()
   #orphans: readonly CellNode[] = []
   constructor(book: Workbook, evaluation: Evaluation, readsLines?: LineReading, desk?: Desktop, start: Start = atOnce) {
     desk?.leave()
     const filling: Steps<void>[] = [],
-      cells = new Cells(book, readsLines, (steps) => void filling.push(steps))
+      { module } = engineShelf,
+      rust =
+        module !== undefined && desk === undefined && readsLines !== 'cell by cell' && suitsRust(book)
+          ? new RustCells(module, book)
+          : undefined,
+      cells = new Cells(book, readsLines, (steps) => void filling.push(steps), rust)
     this.cells = cells
     book.closesWith(() => {
       cells.close()
@@ -41,11 +50,31 @@ export class Workings {
     this.#evaluation = evaluation
     evaluation.forget()
     evaluation.sitAt(this.desk, this.reads, this.ripple)
+    if (rust !== undefined) {
+      rust.encodeWith(new ShapeEncoder(book, cells, this.desk.names, rust), {
+        waits: () => {
+          throw evaluation.signals.waiting
+        },
+        answer: (at) => this.#answer(at),
+      })
+      cells.whenWoken((node) => {
+        const shape = cells.shapeOf(node)
+        if (shape === undefined) return
+        node.program = this.desk.programs.program(shape, node)
+        this.standing.woken(node, this.desk.names)
+      })
+    }
     start(this.#connecting(filling))
   }
   *#connecting(filling: readonly Steps<void>[]): Steps<void> {
     for (const steps of filling) yield* steps
     this.#orphans = yield* this.#connect()
+  }
+  #answer({ sheet, row, column }: CellAt): Answer {
+    const node = this.cells.at(sheet, row, column)
+    if (node === undefined) return 'unsettled'
+    if (this.cells.takeGuest(node)) load(node, this.cells.cellOf(node))
+    return this.#evaluation.answer(node)
   }
   get orphans(): readonly CellNode[] {
     return this.#orphans
@@ -61,9 +90,12 @@ export class Workings {
       if (i % cellsAtOnce === 0) yield
       const cell = this.cells.cellOf(node)
       const shape = this.cells.shapeOf(node)
-      if (shape !== undefined) this.#link(node, shape)
+      if (shape !== undefined) this.#link(node, shape, true)
       if (node.kind === 'typed') node.value = this.desk.precise(node, node.value)
-      if (node.kind !== 'shown') continue
+      if (node.kind !== 'shown') {
+        if (node.calculates) this.cells.rust?.putFormula(node, node.value, shape)
+        continue
+      }
       const from = cell?.spilledFrom,
         owner = from === undefined ? undefined : this.cells.keyed(node.at.sheetId, from.row, from.column, false)
       if (owner === undefined || !this.#fills(owner) || this.#leftOver(node, owner)) {
@@ -75,6 +107,7 @@ export class Workings {
       }
       node.owner = owner
       owner.addUser(node)
+      this.cells.rust?.putFormula(node, node.value, undefined)
       if (owner.kind === 'data table') {
         node.kind = 'data table'
         continue
@@ -102,9 +135,12 @@ export class Workings {
         node.at.column > box.toColumn)
     )
   }
-  #link(node: CellNode, shape: FormulaShape): void {
+  #link(node: CellNode, shape: FormulaShape, isOpening = false): void {
     node.program = this.desk.programs.program(shape, node)
-    this.desk.programs.link(node)
+    if (this.cells.rust === undefined || !isOpening) {
+      this.desk.programs.link(node)
+      this.#ownLinks.add(node)
+    }
     this.standing.link(node, this.desk.names)
   }
   readonly asking = (kind: BesideCells): readonly CellNode[] => [
@@ -113,6 +149,7 @@ export class Workings {
     ...this.standing.asking(kind),
   ]
   readNamesAgain(): readonly CellNode[] {
+    if (this.cells.rust !== undefined) this.cells.wakeAll(this.cells.rust.named)
     const using = [...this.standing.mentioning]
     this.desk.readNamesAgain()
     for (const node of using) {
@@ -134,7 +171,8 @@ export class Workings {
       node.kind = kind
       return { changed: true, freed: [] }
     }
-    if (program !== undefined) this.desk.programs.unlink(node)
+    if (this.cells.rust !== undefined && !this.#ownLinks.has(node)) this.cells.rust.forget(node)
+    else if (program !== undefined) this.desk.programs.unlink(node)
     this.standing.unlink(node)
     owner?.dropUser(node)
     node.owner = undefined

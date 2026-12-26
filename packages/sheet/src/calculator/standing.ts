@@ -65,6 +65,13 @@ export class Standing {
     if (reach.wanders) this.#moving.add(node)
     this.#watch(node, reach.ranges)
   }
+  readonly woken = (node: CellNode, names: Names): void => {
+    const pattern = node.program?.pattern
+    if (pattern === undefined || pattern.mentions.length === 0) return
+    const reach = names.reach(pattern, node.at)
+    this.#reached.set(node, reach)
+    this.#watch(node, reach.ranges)
+  }
   readonly unlink = (node: CellNode): void => {
     this.#leave(node, [...(this.#reached.get(node)?.ranges ?? []), ...this.triedBy(node), ...(this.#tables.get(node) ?? [])])
     for (const nodes of this.#asking.values()) nodes.delete(node)

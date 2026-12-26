@@ -1,0 +1,246 @@
+import type { IsOver, Steps } from '@office/core'
+import { compareText } from '@office/draw'
+import { errorCodes, type Scalar } from '../model/cell.ts'
+import type { FormulaShape } from '../model/formula-shape.ts'
+import { legacyGeneration, type WorkbookReader } from '../model/workbook.ts'
+import { sameWords } from '../values/comparing.ts'
+import { generalText } from '../values/reading.ts'
+import { numberIn } from '../values/typed-number.ts'
+import type { Range } from '../values/value.ts'
+import type { CellNode, Spot } from './cell-node.ts'
+import type { RustEngine, RustExports, RustModule } from './rust-module.ts'
+import type { ShapeEncoder } from './rust-shapes.ts'
+
+const batch = 4_096,
+  numbersEach = 6,
+  bytesEach = 24,
+  nowhere = 0xff_ff_ff_ff,
+  needed = 8,
+  stepsAtOnce = 256,
+  columnBits = 65_536,
+  answers = { settled: 0, waits: 1, unsettled: 2 } as const
+export type Answer = keyof typeof answers
+export interface CellAt {
+  readonly sheet: number
+  readonly row: number
+  readonly column: number
+}
+interface PlacedShape {
+  readonly number: number
+  readonly isWhole: boolean
+}
+interface Listeners {
+  readonly waits: () => never
+  readonly answer: (at: CellAt) => Answer
+}
+
+export const suitsRust = ({ calculation, sheets }: WorkbookReader): boolean =>
+  !calculation.precisionAsShown &&
+  calculation.currencyRegion !== 'GB' &&
+  sheets.every((sheet) => sheet.rows.untouched && sheet.columns.untouched)
+
+export class RustCells {
+  readonly #home: RustEngine
+  readonly #engine: RustExports
+  readonly #at: number
+  readonly #words = new Map<string, number>()
+  readonly #texts: string[] = []
+  readonly #shapes: Map<FormulaShape, PlacedShape>[] = []
+  readonly #named: number[] = []
+  readonly #functions = new Map<string, number>()
+  readonly #numbers = new Uint32Array(batch * numbersEach)
+  readonly #values = new Float64Array(this.#numbers.buffer)
+  readonly #oldRules: ReadonlySet<number>
+  #encoder: ShapeEncoder | undefined
+  #listeners: Listeners | undefined
+  #count = 0
+  #shapesAdded = 0
+  #sheet = 0
+  #view: DataView
+  #isRunning = false
+  constructor(module: RustModule, book: WorkbookReader) {
+    const { date1904, legacyCalcId } = book.calculation
+    this.#home = module.start({
+      workOut: (sheet, row, column) => answers[this.#listeners?.answer({ sheet, row, column }) ?? 'unsettled'],
+      numberIn: (text) => numberIn(text, { date1904 }),
+      compare: compareText,
+      same: sameWords,
+      textOf: generalText,
+    })
+    this.#engine = this.#home.calls
+    this.#at = this.#engine.open(Number(date1904), Number(legacyGeneration(legacyCalcId) === 15))
+    this.#oldRules = new Set(book.sheets.flatMap((s, i) => (s.parts.oldFormulaRules === true ? [i] : [])))
+    this.#view = new DataView(this.#home.buffer())
+  }
+  get isRunning(): boolean {
+    return this.#isRunning
+  }
+  get lastOrder(): number {
+    return this.#engine.last_order(this.#at)
+  }
+  get bytes(): number {
+    return this.#home.buffer().byteLength
+  }
+  readonly encodeWith = (encoder: ShapeEncoder, listeners: Listeners): void => {
+    this.#encoder = encoder
+    this.#listeners = listeners
+  }
+  readonly #put = (text: string): number => {
+    const most = text.length * 3 + 8,
+      at = this.#engine.room_for(most)
+    return this.#home.putText(text, at, most)
+  }
+  readonly numberOf = (text: string): number => {
+    const known = this.#words.get(text)
+    if (known !== undefined) return known
+    const made = this.#engine.word(this.#at, this.#put(text))
+    this.#words.set(text, made)
+    this.#texts[made] = text
+    return made
+  }
+  readonly functionNumber = (name: string): number => {
+    const known = this.#functions.get(name) ?? this.#engine.function_number(this.#put(name))
+    this.#functions.set(name, known)
+    return known
+  }
+  #shapeOf(shape: FormulaShape, at: Spot): PlacedShape {
+    const on = (this.#shapes[at.sheet] ??= new Map<FormulaShape, PlacedShape>()),
+      known = on.get(shape)
+    if (known !== undefined) return known
+    const encoded = this.#encoder?.codeOf(shape, at, !this.#oldRules.has(at.sheet)),
+      code = encoded?.code ?? [0, 0],
+      room = this.#engine.room_for(code.length * 4 + 8)
+    new Int32Array(this.#home.buffer(), room, code.length).set(code)
+    const isWhole = this.#engine.add_shape(this.#at, code.length) !== 0 && encoded?.isWhole === true,
+      made = { number: this.#shapesAdded++, isWhole }
+    if (encoded?.hasNames === true) this.#named.push(made.number)
+    on.set(shape, made)
+    return made
+  }
+  readonly takes = (shape: FormulaShape, at: Spot): boolean => this.#shapeOf(shape, at).isWhole
+  readonly put = ({ sheet, row, column }: CellAt, value: Scalar, shape = nowhere): void => {
+    if (sheet !== this.#sheet || this.#count === batch) this.#flush()
+    this.#sheet = sheet
+    const [tag, bits] = this.#packed(value),
+      from = this.#count++ * numbersEach
+    this.#numbers[from] = row
+    this.#numbers[from + 1] = column
+    this.#numbers[from + 2] = tag
+    this.#numbers[from + 3] = shape
+    if (tag === 1) this.#values[from / 2 + 2] = bits
+    else {
+      this.#numbers[from + 4] = bits
+      this.#numbers[from + 5] = 0
+    }
+  }
+  readonly putFormula = (at: Spot, value: Scalar, shape: FormulaShape | undefined): void => {
+    if (shape === undefined) this.put(at, value, this.#bare())
+    else this.put(at, value, this.#shapeOf(shape, at).number)
+  }
+  #bareShape: number | undefined
+  #bare(): number {
+    if (this.#bareShape !== undefined) return this.#bareShape
+    const room = this.#engine.room_for(16)
+    new Int32Array(this.#home.buffer(), room, 2).set([0, 0])
+    this.#engine.add_shape(this.#at, 2)
+    return (this.#bareShape = this.#shapesAdded++)
+  }
+  #flush(): void {
+    if (this.#count === 0) return
+    const room = this.#engine.room_for(batch * bytesEach)
+    new Uint32Array(this.#home.buffer(), room, this.#count * numbersEach).set(
+      this.#numbers.subarray(0, this.#count * numbersEach),
+    )
+    this.#engine.put_cells(this.#at, this.#sheet, this.#count)
+    this.#count = 0
+  }
+  #packed(value: Scalar): readonly [tag: number, bits: number] {
+    if (value === null) return [0, 0]
+    if (typeof value === 'number') return [1, value]
+    if (typeof value === 'boolean') return [2, Number(value)]
+    if (typeof value === 'string') return [3, this.numberOf(value)]
+    return [4, errorCodes.indexOf(value.error)]
+  }
+  #unpacked(tag: number): Scalar {
+    if (tag === 0) return null
+    if (this.#view.buffer !== this.#home.buffer()) this.#view = new DataView(this.#home.buffer())
+    const at = this.#engine.room_for(bytesEach)
+    if (tag === 1) return this.#view.getFloat64(at, true)
+    const bits = this.#view.getUint32(at, true)
+    if (tag === 2) return bits !== 0
+    if (tag === 3) return (this.#texts[bits] ??= this.#textOf(bits))
+    const error = errorCodes[bits]
+    return error === undefined ? null : { error }
+  }
+  #textOf(number: number): string {
+    const length = this.#engine.word_at(this.#at, number),
+      at = this.#engine.room_for(length)
+    return this.#home.textAt(at, length)
+  }
+  *running(isOver: IsOver): Steps<void> {
+    this.#flush()
+    this.#isRunning = true
+    while (this.#engine.run(this.#at, stepsAtOnce) !== 0) if (isOver()) yield
+    this.#isRunning = false
+    this.#engine.settle(this.#at)
+  }
+  readonly tell = (value: Scalar): void => {
+    const [tag, bits] = this.#packed(value),
+      at = this.#engine.room_for(bytesEach),
+      view = new DataView(this.#home.buffer())
+    if (tag === 1) view.setFloat64(at, bits, true)
+    else {
+      view.setUint32(at, bits, true)
+      view.setUint32(at + 4, 0, true)
+    }
+    this.#engine.tell(this.#at, tag)
+  }
+  readonly read = (sheet: number, row: number, column: number): Scalar => {
+    const tag = this.#engine.look_at(this.#at, sheet, row, column)
+    return tag === needed ? this.#wait() : this.#unpacked(tag)
+  }
+  readonly peek = (sheet: number, row: number, column: number): Scalar =>
+    this.#unpacked(this.#engine.peek(this.#at, sheet, row, column))
+  readonly gather = ({ sheet, fromRow, fromColumn, toRow, toColumn }: Range): void => {
+    if (this.#isRunning && this.#engine.gather(this.#at, sheet, fromRow, fromColumn, toRow, toColumn) === needed)
+      this.#wait()
+  }
+  readonly ready = ({ sheet, fromRow, fromColumn, toRow, toColumn }: Range): void => {
+    if (this.#isRunning && this.#engine.ready(this.#at, sheet, fromRow, fromColumn, toRow, toColumn) === needed)
+      this.#wait()
+  }
+  #wait(): never {
+    if (this.#listeners === undefined) throw new Error('Nobody waits for these cells')
+    return this.#listeners.waits()
+  }
+  readonly isSettled = (sheet: number, row: number, column: number): boolean =>
+    !this.#isRunning || this.#engine.settled(this.#at, sheet, row, column) !== 0
+  readonly orderAt = (sheet: number, row: number, column: number): number =>
+    this.#engine.order_at(this.#at, sheet, row, column)
+  readonly forget = ({ sheet, row, column }: CellNode): void => {
+    this.#engine.forget(this.#at, sheet, row, column)
+  }
+  #placed(count: number): readonly CellAt[] {
+    const at = this.#engine.room_for(count * 8),
+      packed = new Uint32Array(this.#home.buffer(), at, count * 2),
+      found: CellAt[] = []
+    for (let i = 0; i < count * 2; i += 2) {
+      const high = packed[i + 1] ?? 0
+      found.push({ row: packed[i] ?? 0, sheet: Math.floor(high / columnBits), column: high % columnBits })
+    }
+    return found
+  }
+  readonly dependents = (sheet: number, row: number, column: number): readonly CellAt[] =>
+    this.#placed(this.#engine.dependents(this.#at, sheet, row, column))
+  get differing(): readonly CellAt[] {
+    return this.#placed(this.#engine.listed(this.#at, 0))
+  }
+  get unsure(): readonly CellAt[] {
+    return this.#placed(this.#engine.listed(this.#at, 1))
+  }
+  get named(): readonly CellAt[] {
+    const room = this.#engine.room_for(this.#named.length * 4 + 8)
+    new Uint32Array(this.#home.buffer(), room, this.#named.length).set(this.#named)
+    return this.#placed(this.#engine.of_shapes(this.#at, this.#named.length))
+  }
+}

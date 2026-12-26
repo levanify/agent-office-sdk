@@ -1,6 +1,8 @@
+import type { Scalar } from '../model/cell.ts'
 import type { Range } from '../values/value.ts'
-import { onlyValue, type CellGrid } from './cell-grid.ts'
+import { asleep, onlyValue, type CellGrid } from './cell-grid.ts'
 import type { CellNode } from './cell-node.ts'
+import type { RustCells } from './rust-cells.ts'
 import { SheetLine, type Stretch } from './sheet-line.ts'
 
 export interface PlacedLine {
@@ -10,12 +12,18 @@ export interface PlacedLine {
 const rowOf = ({ at }: CellNode): number => at.row,
   columnOf = ({ at }: CellNode): number => at.column
 
+interface Sleeping {
+  readonly number: number
+  readonly rust: RustCells
+}
 export class SheetLines {
+  readonly #sleeping: Sleeping | undefined
   readonly #grid: CellGrid
   readonly #nodes: readonly CellNode[]
   readonly #columns: (SheetLine | undefined)[] = []
   readonly #rows = new Map<number, SheetLine>()
-  constructor(grid: CellGrid, nodes: readonly CellNode[]) {
+  constructor(grid: CellGrid, nodes: readonly CellNode[], sleeping?: Sleeping) {
+    this.#sleeping = sleeping
     this.#grid = grid
     this.#nodes = nodes
   }
@@ -43,11 +51,27 @@ export class SheetLines {
   #all(): readonly SheetLine[] {
     return [...this.#rows.values(), ...this.#columns.flatMap((line) => line ?? [])]
   }
+  #plainAt(row: number, column: number): Scalar {
+    const id = this.#grid.at(row, column)
+    return id === onlyValue
+      ? this.#grid.valueAt(row, column)
+      : id === asleep && this.#sleeping !== undefined
+        ? this.#sleeping.rust.peek(this.#sleeping.number, row, column)
+        : null
+  }
+  #isReady(row: number, column: number): boolean {
+    return (
+      this.#sleeping?.rust.isRunning !== true ||
+      this.#grid.at(row, column) !== asleep ||
+      this.#sleeping.rust.isSettled(this.#sleeping.number, row, column)
+    )
+  }
   #column(column: number): SheetLine {
     return new SheetLine(() => ({
       length: this.#grid.height,
       nodeAt: (row) => this.#nodes[this.#grid.at(row, column) - 1],
-      plainAt: (row) => (this.#grid.at(row, column) === onlyValue ? this.#grid.valueAt(row, column) : null),
+      plainAt: (row) => this.#plainAt(row, column),
+      isReady: (row) => this.#isReady(row, column),
       placeOf: rowOf,
     }))
   }
@@ -55,7 +79,8 @@ export class SheetLines {
     return new SheetLine(() => ({
       length: this.#grid.width,
       nodeAt: (column) => this.#nodes[this.#grid.at(row, column) - 1],
-      plainAt: (column) => (this.#grid.at(row, column) === onlyValue ? this.#grid.valueAt(row, column) : null),
+      plainAt: (column) => this.#plainAt(row, column),
+      isReady: (column) => this.#isReady(row, column),
       placeOf: columnOf,
     }))
   }

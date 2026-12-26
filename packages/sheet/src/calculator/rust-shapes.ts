@@ -1,0 +1,214 @@
+import type { Formula, Reference, Scalar } from '../model/cell.ts'
+import { errorCodes } from '../model/cell.ts'
+import type { FormulaShape } from '../model/formula-shape.ts'
+import { mostColumns, mostRows } from '../model/ids.ts'
+import type { WorkbookReader } from '../model/workbook.ts'
+import { Range } from '../values/value.ts'
+import type { Spot } from './cell-node.ts'
+import type { Cells } from './cells.ts'
+import { loadFormula } from './formula-text.ts'
+import { functionNamed } from './function-list.ts'
+import type { Tree } from './formula-tree.ts'
+import { asksIn } from './mentions.ts'
+import { namedIn } from './named-in.ts'
+import type { Names } from './names.ts'
+import { treeOf } from './patterns.ts'
+
+const operators = ['+', '-', '*', '/', '^', '&', '=', '<>', '<', '>', '<=', '>='],
+  codes = {
+    value: 0,
+    omitted: 1,
+    reference: 2,
+    minus: 3,
+    percent: 4,
+    operation: 5,
+    call: 6,
+    array: 7,
+    single: 8,
+    let: 9,
+    word: 10,
+    named: 11,
+  } as const,
+  numberBits = new Float64Array(1),
+  numberWords = new Int32Array(numberBits.buffer),
+  fixedRows = 5,
+  fixedColumns = 10
+export interface RustWords {
+  readonly numberOf: (text: string) => number
+  readonly functionNumber: (name: string) => number
+}
+export interface ShapeCode {
+  readonly code: readonly number[]
+  readonly isWhole: boolean
+  readonly hasNames: boolean
+}
+type Encoded = readonly number[] | undefined
+interface Scope {
+  readonly base: number
+  readonly words: ReadonlyMap<string, number>
+  readonly last: boolean
+}
+
+export class ShapeEncoder {
+  readonly #book: WorkbookReader
+  readonly #cells: Cells
+  readonly #names: Names
+  readonly #words: RustWords
+  #references: (readonly number[])[] = []
+  #slots = 0
+  #hasNames = false
+  constructor(book: WorkbookReader, cells: Cells, names: Names, words: RustWords) {
+    this.#book = book
+    this.#cells = cells
+    this.#names = names
+    this.#words = words
+  }
+  codeOf(shape: FormulaShape, at: Spot, isPlainSheet: boolean): ShapeCode {
+    this.#references = []
+    this.#slots = 0
+    this.#hasNames = false
+    const formula = shape.at(at.rowKey, at.columnKey),
+      isWhole = this.#own(formula, at),
+      tree = isWhole && isPlainSheet && formula.kind === 'plain' ? treeOf(formula) : undefined,
+      body =
+        tree === undefined || asksIn(tree).length > 0
+          ? undefined
+          : this.#encode(tree, at, { base: 0, words: new Map(), last: true })
+    return {
+      code: [0, this.#references.length, ...this.#references.flat(), ...(body ?? [])],
+      isWhole: body !== undefined,
+      hasNames: this.#hasNames,
+    }
+  }
+  #own({ parts }: Formula, at: Spot): boolean {
+    let isWhole = true
+    for (const part of parts) {
+      if (typeof part === 'string') continue
+      const first = part.sheet === undefined ? -1 : this.#cells.numberOf(part.sheet),
+        last = part.lastSheet === undefined ? first : this.#cells.numberOf(part.lastSheet)
+      if (first === undefined || last === undefined) {
+        isWhole = false
+        continue
+      }
+      if (first !== last) isWhole = false
+      for (let sheet = Math.min(first, last); sheet <= Math.max(first, last); sheet++)
+        this.#references.push(this.#referenceCode(part, sheet, at))
+    }
+    return isWhole
+  }
+  #referenceCode({ area, fixed, shape }: Reference, sheet: number, { row, column }: Spot): readonly number[] {
+    const whole = shape === 'columns' ? fixedRows : shape === 'rows' ? fixedColumns : 0,
+      marks =
+        Number(fixed.fromRow) |
+        (Number(fixed.fromColumn) << 1) |
+        (Number(fixed.toRow) << 2) |
+        (Number(fixed.toColumn) << 3) |
+        whole
+    return [
+      sheet,
+      marks,
+      shape === 'columns' ? 1 : area.fromRow - ((marks & 1) === 0 ? row : 0),
+      shape === 'rows' ? 1 : area.fromColumn - ((marks & 2) === 0 ? column : 0),
+      shape === 'columns' ? mostRows : area.toRow - ((marks & 4) === 0 ? row : 0),
+      shape === 'rows' ? mostColumns : area.toColumn - ((marks & 8) === 0 ? column : 0),
+    ]
+  }
+  #scalar(value: Scalar): Encoded {
+    if (value === null) return [0]
+    if (typeof value === 'boolean') return [2, Number(value)]
+    if (typeof value === 'string') return [3, this.#words.numberOf(value)]
+    if (typeof value === 'object') return 'error' in value ? [4, errorCodes.indexOf(value.error)] : undefined
+    numberBits[0] = value
+    return [1, numberWords[0] ?? 0, numberWords[1] ?? 0]
+  }
+  #encode(tree: Tree, at: Spot, scope: Scope): Encoded {
+    const inside = { ...scope, last: false },
+      after = (code: number, of: Tree): Encoded => join([[code], this.#encode(of, at, inside)])
+    switch (tree.kind) {
+      case 'value':
+        return join([[codes.value], this.#scalar(tree.value)])
+      case 'omitted':
+        return [codes.omitted]
+      case 'group':
+      case 'plus':
+        return this.#encode(tree.of, at, inside)
+      case 'reference':
+        return [codes.reference, scope.base + tree.at]
+      case 'minus':
+        return after(codes.minus, tree.of)
+      case 'percent':
+        return after(codes.percent, tree.of)
+      case 'single':
+        return after(codes.single, tree.of)
+      case 'array':
+        return join([
+          [codes.array, tree.rows.length, tree.rows[0]?.length ?? 0],
+          ...tree.rows.flat().map((value) => this.#scalar(value)),
+        ])
+      case 'operation':
+        return tree.rest.reduce<Encoded>(
+          (left, { by, right }, i) =>
+            join([
+              [codes.operation, operators.indexOf(by), Number(scope.last && i === tree.rest.length - 1)],
+              left,
+              this.#encode(right, at, inside),
+            ]),
+          this.#encode(tree.first, at, inside),
+        )
+      case 'name':
+        return this.#name(tree, at, scope)
+      case 'call':
+        return this.#call(tree, at, inside)
+      default:
+        return undefined
+    }
+  }
+  #name(tree: Extract<Tree, { readonly kind: 'name' }>, at: Spot, { words }: Scope): Encoded {
+    this.#hasNames = true
+    const slot = tree.sheet === undefined ? words.get(tree.name.toLowerCase()) : undefined
+    if (slot !== undefined) return [codes.word, slot]
+    if (tree.sheet?.book !== undefined || functionNamed(tree.name.toUpperCase()) !== undefined) return undefined
+    const found = this.#names.find(tree.name, tree.sheet, at)
+    if (found === undefined || found === 'no such sheet' || found.moves) return undefined
+    const named = namedIn(this.#book, { name: tree.name, sheet: tree.sheet }, at.sheetId),
+      means =
+        typeof named === 'object' ? treeOf({ ...loadFormula(named.means), kind: 'dynamic' as const }) : undefined,
+      base = this.#references.length
+    if (means === undefined || asksIn(means).length > 0) return undefined
+    for (const range of this.#names.references(found, at)) {
+      if (!(range instanceof Range)) return undefined
+      this.#references.push([range.sheet, 15, range.fromRow, range.fromColumn, range.toRow, range.toColumn])
+    }
+    return join([[codes.named], this.#encode(means, at, { base, words: new Map(), last: true })])
+  }
+  #call(tree: Extract<Tree, { readonly kind: 'call' }>, at: Spot, scope: Scope): Encoded {
+    if (tree.name === 'LET') return this.#let(tree.inputs, at, scope)
+    const number = this.#words.functionNumber(tree.name)
+    return number < 0 || scope.words.has(tree.name.toLowerCase())
+      ? undefined
+      : join([[codes.call, number, tree.inputs.length], ...tree.inputs.map((input) => this.#encode(input, at, scope))])
+  }
+  #let(inputs: readonly Tree[], at: Spot, scope: Scope): Encoded {
+    const words = new Map(scope.words),
+      said: Encoded[] = [],
+      body = inputs.at(-1)
+    if (inputs.length % 2 === 0 || inputs.length < 3 || body === undefined) return undefined
+    for (let i = 0; i + 1 < inputs.length; i += 2) {
+      const name = inputs[i],
+        means = inputs[i + 1]
+      if (name?.kind !== 'name' || means === undefined) return undefined
+      const value = this.#encode(means, at, { ...scope, words })
+      words.set(name.name.toLowerCase(), this.#slots)
+      said.push([this.#slots++], value)
+    }
+    return join([[codes.let, said.length / 2], ...said, this.#encode(body, at, { ...scope, words })])
+  }
+}
+function join(parts: readonly Encoded[]): Encoded {
+  const all: number[] = []
+  for (const part of parts) {
+    if (part === undefined) return undefined
+    for (const n of part) all.push(n)
+  }
+  return all
+}

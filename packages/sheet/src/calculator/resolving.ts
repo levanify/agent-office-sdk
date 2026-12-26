@@ -97,7 +97,7 @@ function referenceOf(cells: Cells, shape: FormulaShape, node: CellNode, place: n
   const at = placeOf(cells, shape, node, cell)
   if (at === undefined) return failures.reference
   const { sheet, row, column } = at
-  return new Range(sheet, row, column, row, column, cells.wanted(sheet, row, column)?.id ?? -1)
+  return new Range(sheet, row, column, row, column, cells.idAt(sheet, row, column))
 }
 export function resolved(cells: Cells, reference: Reference, own: number, by?: Move): Value {
   const first = reference.sheet === undefined ? own : cells.numberOf(reference.sheet),
@@ -131,7 +131,7 @@ function on(
   const a = row(box.fromRow, fixed.fromRow),
     c = column(box.fromColumn, fixed.fromColumn)
   if (shape === 'cell')
-    return new Range(target, a, c, a, c, by === undefined ? (cells.wanted(target, a, c)?.at.id ?? -1) : -1)
+    return new Range(target, a, c, a, c, by === undefined ? cells.idAt(target, a, c) : -1)
   const b = row(box.toRow, fixed.toRow),
     d = column(box.toColumn, fixed.toColumn)
   return new Range(target, Math.min(a, b), Math.min(c, d), Math.max(a, b), Math.max(c, d))

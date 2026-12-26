@@ -11,7 +11,7 @@ import type { CellFacts, Desk } from '../values/desk.ts'
 import type { LineIndex } from '../values/line-index.ts'
 import { Block, Lambda, LeftOut, Range, Several, failed, failures, rangesIn, type Value } from '../values/value.ts'
 import { agree } from './agreeing.ts'
-import { onlyValue } from './cell-grid.ts'
+import { asleep, onlyValue } from './cell-grid.ts'
 import type { CellNode } from './cell-node.ts'
 import { lastSpilled } from './last-spilled.ts'
 import type { Cells } from './cells.ts'
@@ -189,6 +189,7 @@ export class Desktop implements Workplace {
       take(this.read(range, 0, 0), 0, 0)
       return
     }
+    this.#cells.rust?.gather(range)
     const rows = grid.filledRows
     for (let i = grid.firstFrom(range.fromRow); i < rows.length; i++) {
       const row = rows[i] ?? 0
@@ -201,6 +202,11 @@ export class Desktop implements Workplace {
         const id = line[c] ?? 0
         if (id === onlyValue) {
           if (take(values?.[c] ?? null, row - range.fromRow, c - range.fromColumn) === false) return
+          continue
+        }
+        if (id === asleep) {
+          const value = this.#cells.plain(range.sheet, row, c) ?? null
+          if (take(value, row - range.fromRow, c - range.fromColumn) === false) return
           continue
         }
         const node = id === 0 ? undefined : this.#cells.node(id)

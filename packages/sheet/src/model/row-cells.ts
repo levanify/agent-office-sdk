@@ -25,6 +25,7 @@ function resultOf(state: number, value: Scalar): Result | undefined {
 export interface TakesCells {
   readonly value: (column: ColumnKey, value: Scalar, style: number) => void
   readonly cell: (column: ColumnKey, cell: Cell) => void
+  readonly formula?: (column: ColumnKey, shape: FormulaShape, value: Scalar, state: Result['state'] | undefined) => boolean
 }
 export class RowCells implements ReadonlyMap<ColumnKey, Cell> {
   #columns: ColumnKey[]
@@ -150,7 +151,7 @@ export class RowCells implements ReadonlyMap<ColumnKey, Cell> {
     this.#values[place] = result === undefined ? null : shownValue({ typed: null, result })
     return true
   }
-  readonly walk = ({ value, cell }: TakesCells): void => {
+  readonly walk = ({ value, cell, formula }: TakesCells): void => {
     const columns = this.#columns,
       places = this.#sorted
         ? undefined
@@ -164,6 +165,12 @@ export class RowCells implements ReadonlyMap<ColumnKey, Cell> {
         value(column, this.#values[place] ?? null, mark / ownStyle)
         continue
       }
+      const shape = mark === apart || formula === undefined ? undefined : this.#formulas?.[place]
+      if (
+        shape !== undefined &&
+        formula?.(column, shape, this.#values[place] ?? null, states[(mark % stateBits) - 1]) === true
+      )
+        continue
       const its = this.#cellAt(place, column)
       if (its !== undefined) cell(column, its)
     }
