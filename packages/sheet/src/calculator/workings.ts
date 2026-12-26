@@ -18,6 +18,7 @@ import { suitsRust } from './suits-rust.ts'
 import type { RustModule } from './rust-module.ts'
 import { ShapeEncoder } from './rust-shapes.ts'
 import { Ripple } from './ripple.ts'
+import { ShiftedReferences } from './shifted-references.ts'
 import { Spills } from './spills.ts'
 import { askWhereCovered } from './room.ts'
 import { Standing } from './standing.ts'
@@ -44,10 +45,7 @@ export class Workings {
     desk?.leave()
     const filling: Steps<void>[] = [],
       rust =
-        engine !== undefined &&
-        desk === undefined &&
-        readsLines !== 'cell by cell' &&
-        suitsRust(book, engine.leastFormulas)
+        engine !== undefined && readsLines !== 'cell by cell' && suitsRust(book, engine.leastFormulas)
           ? new RustCells(engine, book)
           : undefined,
       cells = new Cells(book, readsLines, (steps) => void filling.push(steps), rust)
@@ -67,8 +65,13 @@ export class Workings {
     evaluation.forget()
     evaluation.sitAt(this.desk, this.reads, this.ripple)
     if (rust !== undefined) {
-      const lent = new LentFunctions(new LentDesk(this.desk, cells, rust))
-      rust.encodeWith(new ShapeEncoder(book, cells, this.desk.names, rust, lent), lent)
+      const lent = new LentFunctions(new LentDesk(this.desk, cells, rust)),
+        shifted = new ShiftedReferences(book, cells)
+      rust.encodeWith(
+        new ShapeEncoder(book, cells, this.desk.names, rust, lent),
+        lent,
+        shifted.isNeeded ? shifted : undefined,
+      )
       cells.whenWoken((node) => {
         const shape = cells.shapeOf(node)
         if (shape === undefined) {
@@ -172,7 +175,13 @@ export class Workings {
     ...this.standing.asking(kind),
   ]
   readNamesAgain(): readonly CellNode[] {
-    if (this.cells.rust !== undefined) this.cells.wakeAll(this.cells.rust.named)
+    const { rust } = this.cells
+    for (const node of rust === undefined ? [] : this.cells.wakeAll(rust.named)) {
+      if (this.#ownLinks.has(node) || !node.calculates) continue
+      this.desk.programs.link(node)
+      this.#ownLinks.add(node)
+      rust?.putAwake(node, true)
+    }
     const using = [...this.standing.mentioning]
     this.desk.readNamesAgain()
     for (const node of using) {
@@ -199,6 +208,7 @@ export class Workings {
       this.desk.programs.unlink(node)
     this.standing.unlink(node)
     if (owner !== undefined) this.spills.followersOf(owner)
+    else if (hasSlept) for (const near of this.spills.needing(node)) this.spills.followersOf(near)
     owner?.dropUser(node)
     node.owner = undefined
     node.program = undefined

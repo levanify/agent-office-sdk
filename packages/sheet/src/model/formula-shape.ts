@@ -60,6 +60,10 @@ export class FormulaShape {
   sheetFrom(cell: number): SheetId | undefined {
     return this.#words.sheet(this.#code[cell + 1] ?? -1)
   }
+  fixedFrom(cell: number): { readonly row: boolean; readonly column: boolean } {
+    const marks = this.#code[cell] ?? 0
+    return { row: (marks & 4) !== 0, column: (marks & 8) !== 0 }
+  }
   rowFrom(cell: number, row: RowKey): RowKey {
     return rowKey((this.#code[cell + 3] ?? 0) + (((this.#code[cell] ?? 0) & 4) === 0 ? row : 0))
   }

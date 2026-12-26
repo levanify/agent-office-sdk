@@ -1,8 +1,8 @@
-import type { IsOver, Steps } from '@office/core'
+import { atOnce, neverOver, type IsOver, type Steps } from '@office/core'
 import { shownValue, type Scalar } from '../model/cell.ts'
 import type { CellNode } from './cell-node.ts'
 import type { Before, Evaluation } from './evaluation.ts'
-import type { Answer, CellAt, RustCells } from './rust-cells.ts'
+import type { Answer, CellAt, ChangedCell, RustCells } from './rust-cells.ts'
 import { shownIn } from './shown-cells.ts'
 import type { Workings } from './workings.ts'
 
@@ -17,6 +17,29 @@ export class RustOpening {
     this.#evaluation = evaluation
   }
   *run(isOver: IsOver): Steps<readonly CellNode[]> {
+    const left = yield* this.#ran(isOver),
+      { cells } = this.#workings
+    for (const node of cells.wakeAll([...this.#rust.differing, ...cells.takeStale()]))
+      this.#evaluation.recordBefore(node, this.#savedOf(node))
+    for (const owner of this.#leftOff) {
+      const size = this.#workings.spills.asleepBy(owner)
+      if (size !== undefined) cells.leaveSaved(owner, size)
+    }
+    return left
+  }
+  readonly again = (): { readonly left: readonly CellNode[]; readonly changed: readonly ChangedCell[] } => {
+    const left = atOnce(this.#ran(neverOver)),
+      { cells } = this.#workings,
+      rust = this.#rust,
+      changed: ChangedCell[] = []
+    for (const at of [...rust.differing, ...cells.takeStale()]) {
+      const node = cells.awake(at)
+      if (node === undefined) changed.push({ ...at, value: rust.peek(at.sheet, at.row, at.column) })
+      else this.#evaluation.recordBefore(node, this.#savedOf(node))
+    }
+    return { left, changed }
+  };
+  *#ran(isOver: IsOver): Steps<readonly CellNode[]> {
     const { cells } = this.#workings,
       rust = this.#rust,
       evaluation = this.#evaluation
@@ -41,18 +64,11 @@ export class RustOpening {
     for (const node of cells.all) if (node.kind === 'spilling') this.#follow(node)
     const left = cells.wakeAll(rust.unsure)
     for (const node of left) this.#takeBack(node)
-    for (const node of cells.wakeAll([...rust.differing, ...cells.takeStale()]))
-      evaluation.recordBefore(node, this.#savedOf(node))
-    for (const owner of this.#leftOff) {
-      const size = this.#workings.spills.asleepBy(owner)
-      if (size !== undefined) cells.leaveSaved(owner, size)
-    }
     return left
   }
   #follow(node: CellNode): void {
     if (this.#evaluation.before.has(node)) return
-    const { state, value, relies } = node
-    this.#evaluation.recordBefore(node, { state, value, relies })
+    this.#evaluation.recordBefore(node, { ...this.#savedOf(node), relies: node.relies })
     node.value = this.#rust.peek(node.sheet, node.row, node.column)
     node.state = 'calculated'
   }

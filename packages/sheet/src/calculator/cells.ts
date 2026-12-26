@@ -9,7 +9,7 @@ import type { Block, Range } from '../values/value.ts'
 import { asleep, onlyValue, type CellGrid } from './cell-grid.ts'
 import { CellNode, type Place } from './cell-node.ts'
 import { LeftSaved } from './left-saved.ts'
-import { holdsSomething, isPlain, load, wakingKind } from './loaded-cell.ts'
+import { holdsSomething, isPlain, load, placeIn, wakingKind } from './loaded-cell.ts'
 import type { PlacedCell } from './moved-results.ts'
 import type { CellAt, RustCells } from './rust-cells.ts'
 import { columnsInSheet, SheetCells } from './sheet-cells.ts'
@@ -305,8 +305,8 @@ export class Cells {
   }
   #sleepShown(on: SheetCells, rust: RustCells, row: number, columnKey: ColumnKey, cell: Cell): boolean {
     const column = on.sheet.columns.positionOf(columnKey),
-      from = cell.spilledFrom,
-      sheet = on.home.number
+      sheet = on.home.number,
+      from = cell.spilledFrom === undefined ? undefined : placeIn(on.sheet, cell.spilledFrom)
     if (column === undefined || from === undefined || from.row > row || from.column > column) return false
     const at = { sheet, row, column },
       key = (sheet * mostRows + from.row) * columnsInSheet + from.column,

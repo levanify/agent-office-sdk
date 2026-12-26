@@ -1,5 +1,7 @@
 import { shownValue, type Cell } from '../model/cell.ts'
 import type { FormulaShape } from '../model/formula-shape.ts'
+import type { ColumnKey, RowKey } from '../model/ids.ts'
+import type { SheetReader } from '../model/workbook.ts'
 import { steps, type CellNode } from './cell-node.ts'
 
 export const wakingKind = (shape: FormulaShape | undefined): 'shown' | 'spilling' | 'plain' =>
@@ -33,4 +35,12 @@ export function load(node: CellNode, cell: Cell | undefined): void {
     case 'data_table':
       node.kind = 'data table'
   }
+}
+export const placeIn = (
+  sheet: SheetReader,
+  from: { readonly row: RowKey; readonly column: ColumnKey },
+): { readonly row: number; readonly column: number } | undefined => {
+  const row = sheet.rows.positionOf(from.row),
+    column = sheet.columns.positionOf(from.column)
+  return row === undefined || column === undefined ? undefined : { row, column }
 }

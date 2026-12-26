@@ -1,4 +1,4 @@
-import type { IsOver, Steps } from '@office/core'
+import { atOnce, neverOver, type IsOver, type Steps } from '@office/core'
 import type { Result, Scalar } from '../model/cell.ts'
 import type { Workbook } from '../model/open-workbook.ts'
 import { failures } from '../values/value.ts'
@@ -6,6 +6,7 @@ import { sameScalar } from './agreeing.ts'
 import { resultOf, steps, type CellNode } from './cell-node.ts'
 import type { Before, Evaluation, Mood } from './evaluation.ts'
 import type { PlacedCell } from './moved-results.ts'
+import type { ChangedCell } from './rust-cells.ts'
 import { RustOpening } from './rust-opening.ts'
 import { reachedFrom } from './table-plan.ts'
 import { Trials } from './trials.ts'
@@ -28,16 +29,37 @@ export class Rounds {
     this.#reopened.add(node)
   };
   *opening(nodes: readonly CellNode[], isOver: IsOver): Steps<void> {
-    const { spills, reads } = this.#workings()
+    const { reads } = this.#workings()
     this.#evaluation.begin('opening', this.#book.calculation, true)
     reads.begin(new Set())
     const workings = this.#workings(),
       { rust } = workings.cells,
       left = rust === undefined ? nodes : yield* new RustOpening(rust, workings, this.#evaluation).run(isOver)
+    yield* this.#finishing(left, isOver)
+  }
+  *#finishing(left: readonly CellNode[], isOver: IsOver): Steps<void> {
+    const {
+      spills,
+      cells: { rust },
+    } = this.#workings()
     for (const node of left) node.step = steps.waiting
     yield* this.#evaluation.running(left, isOver)
     if (rust !== undefined) for (const node of left) rust.putAwake(node)
     for (const owner of this.#evaluation.before.keys()) if (owner.kind === 'spilling') spills.noteCramped(owner)
+  }
+  readonly rebuilding = (quietLoops: boolean, draws: boolean): readonly ChangedCell[] => {
+    const workings = this.#workings(),
+      { rust } = workings.cells
+    if (rust === undefined) {
+      this.evaluate('rebuilding', workings.calculating, quietLoops, { draws })
+      return []
+    }
+    this.#evaluation.begin('rebuilding', this.#book.calculation, quietLoops, draws)
+    workings.reads.begin(new Set())
+    const { left, changed } = new RustOpening(rust, workings, this.#evaluation).again()
+    workings.reads.begin(new Set())
+    atOnce(this.#finishing(left, neverOver))
+    return changed
   }
   evaluate(
     mood: Mood,

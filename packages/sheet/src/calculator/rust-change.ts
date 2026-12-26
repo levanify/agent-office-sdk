@@ -184,7 +184,7 @@ export class RustChange {
   readonly #goRound = (places: readonly CellAt[]): boolean | 'waits' => {
     const evaluation = this.#evaluation,
       members = places.flatMap((at) => this.#workings.cells.at(at.sheet, at.row, at.column) ?? [])
-    if (this.#isBeyond || this.#round > 0 || members.some(({ kind }) => kind === 'data table')) return this.#stop()
+    if (this.#isBeyond || members.some(({ kind }) => kind === 'data table')) return this.#stop()
     for (const node of members) {
       this.#remember(node)
       const was = evaluation.before.get(node)

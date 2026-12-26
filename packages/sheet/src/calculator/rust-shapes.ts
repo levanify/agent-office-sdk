@@ -1,11 +1,13 @@
 import type { Formula, Reference, Scalar } from '../model/cell.ts'
 import { errorCodes } from '../model/cell.ts'
 import type { FormulaShape } from '../model/formula-shape.ts'
+import type { Box } from '../model/address.ts'
 import { mostColumns, mostRows } from '../model/ids.ts'
 import type { WorkbookReader } from '../model/workbook.ts'
 import { Range } from '../values/value.ts'
 import type { Spot } from './cell-node.ts'
 import type { Cells } from './cells.ts'
+import { boxOfReference } from './formula-reference.ts'
 import { loadFormula } from './formula-text.ts'
 import { fitsCount } from './call.ts'
 import { functionGiven } from './function-inputs.ts'
@@ -49,6 +51,7 @@ export interface ShapeCode {
   readonly isList: boolean
   readonly hasNames: boolean
 }
+type BoxedReference = Pick<Reference, 'fixed' | 'shape'> & { readonly box: Box }
 type Encoded = readonly number[] | undefined
 interface Scope {
   readonly base: number
@@ -119,13 +122,19 @@ export class ShapeEncoder {
         isWhole = false
         continue
       }
+      const on = this.#cells.sheet(first < 0 ? at.sheet : first),
+        box = on === undefined ? undefined : boxOfReference(on, part)
       if (first !== last) isWhole = false
+      if (box === undefined) {
+        isWhole = false
+        continue
+      }
       for (let sheet = Math.min(first, last); sheet <= Math.max(first, last); sheet++)
-        this.#references.push(this.#referenceCode(part, sheet, at))
+        this.#references.push(this.#referenceCode({ ...part, box }, sheet, at))
     }
     return isWhole
   }
-  #referenceCode({ area, fixed, shape }: Reference, sheet: number, { row, column }: Spot): readonly number[] {
+  #referenceCode({ box, fixed, shape }: BoxedReference, sheet: number, { row, column }: Spot): readonly number[] {
     const whole = shape === 'columns' ? fixedRows : shape === 'rows' ? fixedColumns : 0,
       marks =
         Number(fixed.fromRow) |
@@ -136,10 +145,10 @@ export class ShapeEncoder {
     return [
       sheet,
       marks,
-      shape === 'columns' ? 1 : area.fromRow - ((marks & 1) === 0 ? row : 0),
-      shape === 'rows' ? 1 : area.fromColumn - ((marks & 2) === 0 ? column : 0),
-      shape === 'columns' ? mostRows : area.toRow - ((marks & 4) === 0 ? row : 0),
-      shape === 'rows' ? mostColumns : area.toColumn - ((marks & 8) === 0 ? column : 0),
+      shape === 'columns' ? 1 : box.fromRow - ((marks & 1) === 0 ? row : 0),
+      shape === 'rows' ? 1 : box.fromColumn - ((marks & 2) === 0 ? column : 0),
+      shape === 'columns' ? mostRows : box.toRow - ((marks & 4) === 0 ? row : 0),
+      shape === 'rows' ? mostColumns : box.toColumn - ((marks & 8) === 0 ? column : 0),
     ]
   }
   #scalar(value: Scalar): Encoded {
@@ -201,10 +210,10 @@ export class ShapeEncoder {
     }
   }
   #name(tree: Extract<Tree, { readonly kind: 'name' }>, at: Spot, { words }: Scope): Encoded {
-    this.#hasNames = true
-    if (++this.#namesFollowed > mostNames) return undefined
     const slot = tree.sheet === undefined ? words.get(tree.name.toLowerCase()) : undefined
     if (slot !== undefined) return [codes.word, slot]
+    this.#hasNames = true
+    if (++this.#namesFollowed > mostNames) return undefined
     if (tree.sheet?.book !== undefined || functionNamed(tree.name.toUpperCase()) !== undefined) return undefined
     const found = this.#names.find(tree.name, tree.sheet, at)
     if (found === undefined || found === 'no such sheet' || found.moves) return undefined
@@ -266,6 +275,7 @@ export class ShapeEncoder {
   #function(name: string, called: string, count: number, at: Spot): Encoded {
     const given = called === 'MAP' ? count - 1 : linesGiven.get(called),
       f = functionNamed(name)
+    this.#hasNames = true
     if (
       given === undefined ||
       this.#names.find(name, undefined, at) !== undefined ||

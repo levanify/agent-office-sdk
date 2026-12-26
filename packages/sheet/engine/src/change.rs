@@ -105,6 +105,9 @@ impl Engine {
         self.change.waiting.clear();
     }
     pub fn reshape(&mut self, id: u32, shape: u32, value: Scalar) {
+        if self.graph.is_none() {
+            self.graph = Some(self.taken_graph());
+        }
         self.note_before(id);
         self.change.shapes.push((id, self.store.shape(id), self.store.marks(id) & THEIRS != 0));
         self.store.clear_mark(id, THEIRS | UNSURE);
@@ -161,7 +164,7 @@ impl Engine {
             let mut here: Option<Box4> = None;
             for column in area.from_column..=area.to_column {
                 let id = self.store.id(sheet, row, column);
-                if id == NOWHERE || owner.is_some() && self.owner(id) != owner {
+                if id == NOWHERE || self.store.shape(id) == NOWHERE || owner.is_some() && self.owner(id) != owner {
                     continue;
                 }
                 let marks = self.store.marks(id);
@@ -273,7 +276,7 @@ impl Engine {
                     self.store.add_mark(id, THEIRS);
                 }
             }
-            for &(id, was) in &change.before {
+            for &(id, was) in change.before.iter().rev() {
                 self.store.set_step(id, DONE);
                 self.store.clear_mark(id, UNSURE);
                 self.store.set_value(id, was);

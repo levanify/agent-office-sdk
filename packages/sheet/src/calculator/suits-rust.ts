@@ -11,8 +11,5 @@ function hasFormulas({ sheets }: WorkbookReader, least: number): boolean {
   return found >= least
 }
 export const suitsRust = (book: WorkbookReader, least: number): boolean => suits(book) && hasFormulas(book, least)
-const suits = ({ calculation, sheets }: WorkbookReader): boolean =>
-  !calculation.date1904 &&
-  !calculation.precisionAsShown &&
-  calculation.currencyRegion !== 'GB' &&
-  sheets.every((sheet) => sheet.rows.untouched && sheet.columns.untouched)
+const suits = ({ calculation }: WorkbookReader): boolean =>
+  !calculation.date1904 && !calculation.precisionAsShown && calculation.currencyRegion !== 'GB'

@@ -11,8 +11,10 @@ import type { CellNode, Spot } from './cell-node.ts'
 import { Gathered } from './gathered.ts'
 import type { ListSize, WrittenList } from './kept-lists.ts'
 import type { LendingRoom, LentFunctions } from './lent-functions.ts'
+import { PlacedShapes, type PlacedShape } from './placed-shapes.ts'
 import type { RustEngine, RustExports, RustModule } from './rust-module.ts'
 import type { ShapeEncoder } from './rust-shapes.ts'
+import type { ShiftedReferences } from './shifted-references.ts'
 
 const batch = 4_096,
   mostNumbers = 0x7fff_ffff,
@@ -33,10 +35,6 @@ export interface CellAt {
 export interface ChangedCell extends CellAt {
   readonly value: Scalar
 }
-interface PlacedShape {
-  readonly number: number
-  readonly isWhole: boolean
-}
 interface Listeners {
   readonly waits: () => never
   readonly answer: (at: CellAt) => Answer
@@ -45,13 +43,15 @@ interface Listeners {
   readonly circleSolved?: (cells: readonly CellAt[], rounds: number, residual: number) => void
 }
 
+const leastNamedShare = 10
 export class RustCells {
   readonly #home: RustEngine
   readonly #engine: RustExports
   readonly #at: number
   readonly #words = new Map<string, number>()
   readonly #texts: string[] = []
-  readonly #shapes: Map<FormulaShape, PlacedShape>[] = []
+  readonly #shapes: PlacedShapes[] = []
+  #shifted: ShiftedReferences | undefined
   readonly #named: number[] = []
   readonly #functions = new Map<string, number>()
   readonly #numbers = new Uint32Array(batch * numbersEach)
@@ -106,7 +106,8 @@ export class RustCells {
     valueOf: (tag, bits) => this.#valueOf(tag, bits),
     numberOf: (text) => this.numberOf(text),
   }
-  readonly encodeWith = (encoder: ShapeEncoder, lent: LentFunctions): void => {
+  readonly encodeWith = (encoder: ShapeEncoder, lent: LentFunctions, shifted?: ShiftedReferences): void => {
+    this.#shifted = shifted
     this.#encoder = encoder
     this.#lent = lent
   }
@@ -132,8 +133,8 @@ export class RustCells {
     return known
   }
   #shapeOf(shape: FormulaShape, at: Spot): PlacedShape {
-    const on = (this.#shapes[at.sheet] ??= new Map<FormulaShape, PlacedShape>()),
-      known = on.get(shape)
+    const on = (this.#shapes[at.sheet] ??= new PlacedShapes(this.#shifted)),
+      known = on.find(shape, at)
     if (known !== undefined) return known
     const encoded = this.#encoder?.codeOf(shape, at, !this.#oldRules.has(at.sheet)),
       code = encoded?.code ?? [3, 0],
@@ -142,7 +143,7 @@ export class RustCells {
     const isWhole = this.#engine.add_shape(this.#at, code.length) !== 0 && encoded?.isWhole === true && !encoded.isList,
       made = { number: this.#shapesAdded++, isWhole }
     if (encoded?.hasNames === true) this.#named.push(made.number)
-    on.set(shape, made)
+    on.keep(shape, at, made)
     return made
   }
   readonly #shown = new Map<number, number>()
@@ -189,7 +190,10 @@ export class RustCells {
   }
   readonly putFormula = (at: Spot, value: Scalar, shape: FormulaShape | undefined): void => {
     if (shape === undefined) this.put(at, value, this.#bare())
-    else this.put(at, value, this.#shapeOf(shape, at).number)
+    else {
+      this.#formulas++
+      this.put(at, value, this.#shapeOf(shape, at).number)
+    }
   }
   #bareShape: number | undefined
   #bare(): number {
@@ -382,6 +386,10 @@ export class RustCells {
   }
   get unsure(): readonly CellAt[] {
     return this.#placed(this.#engine.listed(this.#at, 1))
+  }
+  #formulas = 0
+  get isMostlyNamed(): boolean {
+    return this.named.length * leastNamedShare > this.#formulas
   }
   get named(): readonly CellAt[] {
     const room = this.#engine.room_for(this.#named.length * 4 + 8)

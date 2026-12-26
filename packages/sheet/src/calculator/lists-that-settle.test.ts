@@ -3,7 +3,7 @@ import { Amount } from '@office/core'
 import { worked } from './worked-workbook.ts'
 
 const loops = { calculation: { loops: true, loopCount: Amount.parse(100), loopChange: Amount.parse(1e-9) } }
-it('SH-34 follows a whole list when it grows, shrinks and becomes one value [cap:SH-34]', () => {
+it('N05 follows a whole list when it grows, shrinks and becomes one value [cap:SH-34]', () => {
   const book = worked({ A1: 3, B1: '=SEQUENCE(A1)', D1: '=SUM(B1#*2)', E1: '=B1#+1', F1: '=ROWS(E1#)' })
   expect(book.values('D1', 'F1', 'E3')).toEqual([12, 3, 4])
   book.type({ A1: 5 })
@@ -13,12 +13,12 @@ it('SH-34 follows a whole list when it grows, shrinks and becomes one value [cap
   book.type({ A1: 2 })
   expect(book.values('D1', 'F1', 'E2')).toEqual([6, 2, 3])
 })
-it('SH-34 follows a list whose later values change while its first value stays [cap:SH-34]', () => {
+it('N05 follows a list whose later values change while its first value stays [cap:SH-34]', () => {
   const book = worked({ A1: 1, A2: 2, A3: 3, C1: '=A1:A3*1', D1: '=SUM(C1#)', E1: '=INDEX(C1#,3)' })
   book.type({ A3: 10 })
   expect(book.values('C1', 'D1', 'E1')).toEqual([1, 13, 10])
 })
-it('SH-34 says that a whole list is not there when its cells are taken [cap:SH-34]', () => {
+it('N05 says that a whole list is not there when its cells are taken [cap:SH-34]', () => {
   const book = worked({ B1: '=SEQUENCE(3)', B2: 'taken', D1: '=SUM(B1#)', E1: '=F1#', F1: 5 })
   expect(book.values('B1', 'D1', 'E1')).toEqual(['#SPILL!', '#REF!', '#REF!'])
   book.type({ B2: undefined })
@@ -46,4 +46,13 @@ it('N05 works out rarely used functions inside lists, words and lambdas [cap:FN-
   expect(book.values('C1', 'C2', 'C3', 'C4', 'C5', 'C6')).toEqual([15, -20.9747, 10, 'Ab CdEf', 2, true])
   book.type({ A3: 5 })
   expect(book.value('C1')).toBe(14)
+})
+it('N05 writes a list again after its own cells are emptied or moved aside [cap:FN-SEQUENCE]', () => {
+  const book = worked({ B1: '=SEQUENCE(3)', D1: '=SUM(B1:B3)', E1: '=B2*10' }),
+    own = book.cell('B1')
+  expect(own?.formula?.area).toBeDefined()
+  book.type({ B2: undefined, B3: undefined })
+  expect(book.values('B1', 'B2', 'B3', 'D1', 'E1')).toEqual([1, 2, 3, 6, 20])
+  book.type({ B2: 9 })
+  expect(book.values('B1', 'B2', 'D1', 'E1')).toEqual(['#SPILL!', 9, '#SPILL!', 90])
 })
