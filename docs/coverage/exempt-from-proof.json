@@ -1534,7 +1534,7 @@
     },
     {
       "path": "packages/sheet/src/calculator/left-saved.ts",
-      "digest": "efbdcec1eda73c5f66b0269db3866c19d4a30be004028655b93bb1b53f7f04f0",
+      "digest": "ec9f92bc18aaf90323d2642c6cab7d1f14712318ce0397036cfef40330ba6d45",
       "reason": "rust-trial"
     },
     {
