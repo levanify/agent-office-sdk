@@ -35,6 +35,7 @@ export class RustChange {
   readonly #looped = new Set<CellNode>()
   readonly #solved = new Set<CellNode>()
   readonly #answered = new Set<CellNode>()
+  readonly #resized = new Set<CellNode>()
   readonly #moved = new Map<CellNode, Shown>()
   #round = 0
   constructor(rust: RustCells, workings: Workings, evaluation: Evaluation, { wanted, most }: Limits = {}) {
@@ -47,8 +48,8 @@ export class RustChange {
   get left(): readonly CellNode[] {
     return [...this.#blocks.keys()]
   }
-  get solved(): ReadonlySet<CellNode> {
-    return this.#solved
+  get written(): readonly CellNode[] {
+    return [...this.#solved, ...this.#resized]
   }
   readonly begin = (settings: Calculation): void => {
     const { cells, reads, spills } = this.#workings
@@ -232,17 +233,23 @@ export class RustChange {
     return 'unsettled'
   }
   #tellBlock(node: CellNode): void {
-    if (node.kind !== 'spilling') return
-    this.#answered.add(node)
     const block = this.#evaluation.blockOf(node),
+      isSame = sameBlocks(this.#blocks.get(node), block),
       values: Scalar[] = []
+    if (node.kind !== 'spilling') {
+      if (!isSame) this.#rust.noteChanged(node)
+      return
+    }
+    this.#answered.add(node)
     if (block === undefined) return
     const { rows, columns } = block
     for (let r = 0; r < rows; r++)
       for (let c = 0; c < columns; c++)
         values.push(shownIn(block, { row: node.row + r, column: node.column + c }, node))
     this.#rust.tellBlock({ rows, columns }, values)
-    if (!sameBlocks(this.#blocks.get(node), block) || !this.#workings.spills.fits(node)) this.#rust.noteChanged(node)
+    if (isSame && this.#workings.spills.fits(node)) return
+    this.#resized.add(node)
+    this.#rust.noteChanged(node)
   }
   #putBack(): void {
     for (const [node, was] of this.#evaluation.before) this.#evaluation.putBack(node, was, this.#blocks.get(node))
@@ -253,9 +260,11 @@ export class RustChange {
     this.#evaluation.backInLoops([...this.#looped])
   }
 }
-const sameBlocks = (was: Block | undefined, now: Block): boolean =>
-  was !== undefined &&
-  was.rows === now.rows &&
-  was.columns === now.columns &&
-  now.values.every((value, i) => sameScalar(value, was.values[i] ?? null))
+const sameBlocks = (was: Block | undefined, now: Block | undefined): boolean =>
+  was === now ||
+  (was !== undefined &&
+    now !== undefined &&
+    was.rows === now.rows &&
+    was.columns === now.columns &&
+    now.values.every((value, i) => sameScalar(value, was.values[i] ?? null)))
 const rangeOf = ({ sheet, row, column }: CellNode): Range => new Range(sheet, row, column, row, column)

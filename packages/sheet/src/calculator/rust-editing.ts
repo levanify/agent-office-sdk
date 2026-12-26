@@ -8,7 +8,7 @@ import type { Workings } from './workings.ts'
 export interface Edited {
   readonly changed: readonly ChangedCell[]
   readonly worked: number
-  readonly solved: ReadonlySet<CellNode>
+  readonly written: readonly CellNode[]
   readonly tables: ReadonlySet<CellNode>
 }
 export interface NotEdited {
@@ -38,5 +38,5 @@ export function editedByRust(
   }
   change.keep()
   const { changed } = rust
-  return { changed, worked: rust.endChange(true), solved: change.solved, tables: change.tables }
+  return { changed, worked: rust.endChange(true), written: change.written, tables: change.tables }
 }

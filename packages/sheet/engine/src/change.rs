@@ -45,6 +45,7 @@ impl Engine {
         let id = self.store.id(sheet, row, column);
         if id != NOWHERE && self.store.shape(id) != NOWHERE {
             self.must_work(id);
+            self.note_changed(id);
             if !self.wait_again(id) {
                 return;
             }

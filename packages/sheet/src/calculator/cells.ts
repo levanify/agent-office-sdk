@@ -270,6 +270,12 @@ export class Cells {
   readonly forgetLines = (): void => {
     for (const { lines } of this.#sheets) lines.clear()
   }
+  readonly isAsleep = ({ sheet, row, column }: PlacedCell): boolean => {
+    const on = this.#sheets[this.#numbers.get(sheet) ?? -1],
+      r = on?.sheet.rows.positionOf(row),
+      c = on?.sheet.columns.positionOf(column)
+    return r !== undefined && c !== undefined && on?.grid.at(r, c) === asleep
+  }
   readonly awake = ({ sheet, row, column }: CellAt): CellNode | undefined => {
     const id = this.#sheets[sheet]?.grid.at(row, column) ?? 0
     return id > 0 ? this.#nodes[id - 1] : undefined

@@ -164,13 +164,14 @@ export class Workings {
     }
     return [...using, ...this.asking('names')]
   }
-  replace(node: CellNode): { readonly changed: boolean; readonly freed: readonly CellNode[] } {
+  replace(node: CellNode, hasSlept = false): { readonly changed: boolean; readonly freed: readonly CellNode[] } {
     const cell = this.cells.cellOf(node),
       { program, kind, value, state, owner } = node,
       shape = this.cells.shapeOf(node)
     const same = program?.shape !== undefined && program.shape === shape,
-      follows = owner !== undefined && cell?.spilledFrom !== undefined
-    if (same || follows) {
+      follows = owner !== undefined && cell?.spilledFrom !== undefined,
+      isKnown = !hasSlept || (follows && this.cells.rust?.isOwned(node, owner) === true)
+    if (isKnown && (same || follows)) {
       if (!this.desk.roundsAsShown && state === (cell?.result?.state ?? 'none') && agree(value, shownValue(cell)))
         return { changed: false, freed: [] }
       load(node, cell)
@@ -196,9 +197,14 @@ export class Workings {
     }
     if (node.kind === 'typed') node.value = this.desk.precise(node, node.value)
     if (shape !== undefined) this.#link(node, shape)
-    this.cells.rust?.putAwake(node, program !== undefined || shape !== undefined || owner !== undefined)
+    this.cells.rust?.putAwake(node, program !== undefined || shape !== undefined || owner !== undefined || hasSlept)
     return {
-      changed: program !== undefined || shape !== undefined || owner !== undefined || !sameScalar(value, node.value),
+      changed:
+        hasSlept ||
+        program !== undefined ||
+        shape !== undefined ||
+        owner !== undefined ||
+        !sameScalar(value, node.value),
       freed,
     }
   }

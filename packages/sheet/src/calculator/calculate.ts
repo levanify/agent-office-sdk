@@ -63,6 +63,7 @@ export class Calculator {
   #backTo: UserText | undefined
   readonly #rounds: Rounds
   readonly #writer: ResultWriter
+  readonly #hadSlept = new Set<CellNode>()
   readonly #resting = new RestingOnVendors()
   readonly seek: Rounds['seek']
   readonly suppose: Rounds['suppose']
@@ -112,6 +113,7 @@ export class Calculator {
       if (one.value === undefined || one.reads !== undefined) this.#evaluation.offer(one)
     this.#unsure = [...this.#unsure, ...unsure]
     this.#behind = [...this.#behind, ...touched.cells, ...cells]
+    this.#wakeChanged(this.#behind)
     if (touched.everything || touched.moved.has('names') || spilled) this.#restart = true
   }
   readonly readAhead = (): void => {
@@ -234,13 +236,22 @@ export class Calculator {
       touched = new Set(now.map((cell) => cells.placed(cell)))
     return this.#behind.flatMap((cell) => cells.placed(cell) ?? []).filter((node) => touched.has(node))
   }
+  #wakeChanged(cells: readonly PlacedCell[]): void {
+    const { cells: all } = this.#workings
+    if (all.rust === undefined) return
+    for (const cell of cells.filter(all.isAsleep)) {
+      const node = all.placed(cell)
+      if (node !== undefined) this.#hadSlept.add(node)
+    }
+  }
   #replaced(cells: readonly PlacedCell[]): Set<CellNode> {
+    this.#wakeChanged(cells)
     const { cells: all, spills } = this.#workings,
       seeds = new Set<CellNode>()
     for (const { sheet, row, column } of cells) {
       const node = all.keyed(sheet, row, column, true)
       if (node === undefined) continue
-      const { changed, freed } = this.#workings.replace(node)
+      const { changed, freed } = this.#workings.replace(node, this.#hadSlept.delete(node))
       for (const follower of freed) for (const near of [follower, ...spills.needing(follower)]) seeds.add(near)
       if (!changed) continue
       seeds.add(node)
@@ -331,7 +342,7 @@ export class Calculator {
       for (const node of edited.left) seeds.add(node)
       return undefined
     }
-    const others = new Set([...seeds, ...this.#differing, ...edited.solved])
+    const others = new Set([...seeds, ...this.#differing, ...edited.written])
     this.#differing.clear()
     const moved = this.#writer.writtenByRust(edited.changed, others)
     if (edited.tables.size === 0) {
