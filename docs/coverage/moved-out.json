@@ -599,7 +599,7 @@
     {
       "path": "packages/checks/factory/expanded/catalog-digests.data.ts",
       "before": "bb816e45303f90796874dadfdfd1f90a71cef0b5ee81472b41d5c95c314dbb62",
-      "now": "a8571a3d0e9c346674a0ca92fc0425b5c693066509112ee27fa4056bf609ab70"
+      "now": "8cce989e3e8fbeb89465a5ce9c674a4b85a534d23075bb5f31332eba2d9a9b46"
     },
     {
       "path": "packages/checks/factory/expanded/catalog.ts",
@@ -2334,7 +2334,7 @@
     {
       "path": "packages/sheet/src/calculator/calculate.ts",
       "before": "f7c5af28950db31f56933b4f98c6198311de55eb8d2556fb237668593b45968a",
-      "now": "67cde87090a038fcb27187f1914dd080b2470b9db373c82ccc9afff08856c505"
+      "now": "4ef8fcc19c131a2f9be9199322ecf6f9661c7b460efeb458e75cfc79a1e6614a"
     },
     {
       "path": "packages/sheet/src/file/part-kinds.data.ts",
@@ -2364,7 +2364,7 @@
     {
       "path": "packages/sheet/src/calculator/cell-node.ts",
       "before": "792bbb70ef169758db5f71e91e0fa38f1a14ef46340f951b4d2bd31271adb988",
-      "now": "c93be9b4416975c5b076183a2ba4d99d47ab111dd0851d029272cde3df5e79fd"
+      "now": "665aa5147a34f930bb63e25fbd60f31e25b1d9d71e6acfd5ceae7b28415e2cf5"
     },
     {
       "path": "packages/sheet/src/calculator/iteration.ts",
@@ -2479,7 +2479,7 @@
     {
       "path": "packages/sheet/src/calculator/workings.ts",
       "before": "f8b703795b17919ab653fc0eb44f2464f4e887b6058c230e017b6e414aa26c3e",
-      "now": "753e987a723f207993fe304109b19a9157ebb0041cea5b8b3195e1f9ccb89ddb"
+      "now": "5b00dd482677657bc7fe62c46af4ec77827028f89c58f51694c5c419be2cdbe4"
     },
     {
       "path": "packages/sheet/src/calculator/cells.ts",
@@ -2625,6 +2625,11 @@
       "path": "packages/sheet/src/calculator/without-an-answer.ts",
       "before": "892bf0b94dc7b720fcdb78129f4c509458bc6713ea79fd0d49b82114d04221d8",
       "now": "61829a99bdd7eebe0733ea2724310eafcf0a6f9292379a21b5f45772940a8268"
+    },
+    {
+      "path": "packages/sheet/src/calculator/stamps.ts",
+      "before": "73f7c9a4a58f8a11bd307a9993afc09ef51880384f9fdff7d2eec2ab5739b843",
+      "now": "21543bd8ec46332e5ea8b14e2fcb47056a8fcc4252983bcc76e905abe33f65fc"
     }
   ]
 }
