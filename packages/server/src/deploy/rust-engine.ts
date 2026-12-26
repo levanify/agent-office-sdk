@@ -23,6 +23,10 @@ const names = [
   'listed',
   'of_shapes',
   'settle',
+  'give_at',
+  'tell_block',
+  'spread_at',
+  'is_owned',
 ] as const satisfies readonly (keyof RustExports)[]
 const Calls = z.custom<RustExports>(
     (value) =>
@@ -35,7 +39,7 @@ const Calls = z.custom<RustExports>(
 export function rustModule(bytes: BufferSource): RustModule {
   const module = new WebAssembly.Module(bytes)
   return {
-    start: ({ workOut, numberIn, compare, same, textOf }: RustHost) => {
+    start: ({ workOut, goRound, numberIn, compare, same, textOf }: RustHost) => {
       const reader = new TextDecoder(),
         writer = new TextEncoder()
       const buffer = (): ArrayBufferLike => memory.buffer,
@@ -45,6 +49,7 @@ export function rustModule(bytes: BufferSource): RustModule {
       const { exports } = new WebAssembly.Instance(module, {
           host: {
             work_out: workOut,
+            go_round: goRound,
             number_in: (at: number, length: number) => numberIn(textAt(at, length)) ?? Number.NaN,
             compare_text: (a: number, aLength: number, b: number, bLength: number) =>
               Math.sign(compare(textAt(a, aLength), textAt(b, bLength))),

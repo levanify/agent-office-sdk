@@ -66,6 +66,7 @@ pub struct Shape {
     pub references: Vec<Reference>,
     pub ours: bool,
     pub arrays: bool,
+    pub shown: bool,
 }
 
 pub struct Reader<'a> {
@@ -177,7 +178,8 @@ impl<'a> Reader<'a> {
 impl Shape {
     pub fn read(code: &[i32]) -> Self {
         let mut reader = Reader { code, at: 0, nodes: Vec::new() };
-        let (Some(arrays), Some(count)) = (reader.next(), reader.count()) else { return Shape::default() };
+        let (Some(kind), Some(count)) = (reader.next(), reader.count()) else { return Shape::default() };
+        let (arrays, shown) = (kind == 1, kind == 2);
         let mut references = Vec::with_capacity(count);
         for _ in 0..count {
             let mut field = || reader.next().unwrap_or(0);
@@ -190,9 +192,12 @@ impl Shape {
                 to_column: field(),
             });
         }
-        match reader.node(arrays != 0) {
-            Some(top) if reader.at == code.len() => Shape { nodes: reader.nodes, top, references, ours: true, arrays: arrays != 0 },
-            _ => Shape { nodes: Vec::new(), top: 0, references, ours: false, arrays: arrays != 0 },
+        if shown {
+            return Shape { references, ours: true, shown, ..Shape::default() };
+        }
+        match reader.node(arrays) {
+            Some(top) if reader.at == code.len() => Shape { nodes: reader.nodes, top, references, ours: true, arrays, shown },
+            _ => Shape { references, arrays, ..Shape::default() },
         }
     }
 }

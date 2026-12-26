@@ -4,10 +4,17 @@ import type { Cells } from './cells.ts'
 import type { Evaluation } from './evaluation.ts'
 import { isFree, roomFor } from './room.ts'
 
+export interface Asleep {
+  readonly rows: number
+  readonly columns: number
+  readonly count: number
+}
 export class Spills {
   readonly #cells: Cells
   readonly #evaluation: Evaluation
   readonly #followers = new Map<CellNode, readonly CellNode[]>()
+  readonly #asleep = new Map<CellNode, Asleep>()
+  readonly #kept = new Set<Map<CellNode, readonly CellNode[]>>()
   readonly #wanted = new Map<CellNode, { readonly rows: number; readonly columns: number }>()
   constructor(cells: Cells, evaluation: Evaluation) {
     this.#cells = cells
@@ -16,6 +23,26 @@ export class Spills {
   adopt(owner: CellNode, followers: readonly CellNode[]): void {
     this.#followers.set(owner, followers)
     if (owner.kind === 'spilling') this.#wanted.set(owner, this.#sizeOf(owner))
+  }
+  adoptAsleep(owner: CellNode, asleep: Asleep): void {
+    this.#asleep.set(owner, asleep)
+    this.#wanted.set(owner, { rows: asleep.rows, columns: asleep.columns })
+  }
+  readonly asleepBy = (owner: CellNode): Asleep | undefined => this.#asleep.get(owner)
+  #wake(owner: CellNode, { rows, columns }: Asleep): readonly CellNode[] {
+    const { rust } = this.#cells,
+      { sheet } = owner,
+      found: CellNode[] = []
+    this.#asleep.delete(owner)
+    for (let row = owner.row; row < owner.row + rows; row++)
+      for (let column = owner.column; column < owner.column + columns; column++) {
+        if (rust?.isOwned({ sheet, row, column }, owner) !== true) continue
+        const node = this.#cells.at(sheet, row, column)
+        if (node !== undefined) found.push(node)
+      }
+    this.#followers.set(owner, found)
+    for (const kept of this.#kept) kept.set(owner, found)
+    return found
   }
   #sizeOf(owner: CellNode): { readonly rows: number; readonly columns: number } {
     let rows = 1,
@@ -37,7 +64,8 @@ export class Spills {
     return this.#wanted.keys()
   }
   followersOf(owner: CellNode): readonly CellNode[] {
-    return this.#followers.get(owner) ?? []
+    const asleep = this.#asleep.get(owner)
+    return asleep === undefined ? (this.#followers.get(owner) ?? []) : this.#wake(owner, asleep)
   }
   needing(node: CellNode): readonly CellNode[] {
     const { at } = node
@@ -56,7 +84,10 @@ export class Spills {
   }
   fits(owner: CellNode): boolean {
     const block = this.#evaluation.blockOf(owner),
-      all = this.followersOf(owner)
+      asleep = this.#asleep.get(owner)
+    if (asleep !== undefined && block?.rows === asleep.rows && block.columns === asleep.columns)
+      return asleep.count + 1 === block.rows * block.columns
+    const all = this.followersOf(owner)
     return (
       (block === undefined ? 1 : block.rows * block.columns) === all.length + 1 &&
       all.every(
@@ -72,7 +103,9 @@ export class Spills {
   keep(): () => void {
     const followers = new Map(this.#followers),
       wanted = new Map(this.#wanted)
+    this.#kept.add(followers)
     return () => {
+      this.#kept.delete(followers)
       const moved = [...this.#followers].filter(([owner, now]) => followers.get(owner) !== now),
         back = [...followers].filter(([owner, before]) => this.#followers.get(owner) !== before)
       for (const [owner, now] of moved)

@@ -76,7 +76,9 @@ export class Evaluation {
     },
     done: this.#sparing.done,
   })
+  #asleepBy: (node: CellNode) => number = () => 0
   #partner: Partner | undefined
+  #solving: ReadonlySet<CellNode> = new Set()
   #current: CellNode | undefined
   #counter = 0
   #depth = 0
@@ -185,6 +187,9 @@ export class Evaluation {
     this.#turn.endsWhen(neverOver)
     this.#current = undefined
   }
+  readonly asleepWith = (asleepBy: (node: CellNode) => number): void => {
+    this.#asleepBy = asleepBy
+  }
   readonly partnerWith = (partner: Partner | undefined, rank = 0): void => {
     this.#partner = partner
     this.#sparing.ranksFrom(rank)
@@ -211,12 +216,29 @@ export class Evaluation {
     this.#partner?.tell(node.value)
     return 'settled'
   }
+  readonly solve = (members: readonly CellNode[]): boolean => {
+    this.#solving = new Set(members)
+    for (const node of members) node.step = steps.waiting
+    try {
+      this.run(members)
+    } catch (problem) {
+      if (problem !== this.signals.waiting) throw problem
+      this.#path = []
+      this.#current = undefined
+      this.#depth = 0
+      for (const node of members) node.step = steps.done
+      return false
+    } finally {
+      this.#solving = new Set()
+    }
+    return members.every((node) => node.usable && !node.relies)
+  }
   readonly runMoved = (nodes: readonly CellNode[], seeds: Iterable<CellNode>): void => {
     if (!this.#sparing.run(nodes, seeds)) this.run(nodes)
   }
   readonly read = (node: CellNode): Scalar => {
     if (node.kind === 'typed') return node.value
-    if (this.#partner !== undefined) this.#partner.look(node)
+    if (this.#partner !== undefined && !this.#solving.has(node)) this.#partner.look(node)
     else if (node.step === steps.waiting) this.#compute(node)
     const user = this.#current
     if (user !== undefined) {
@@ -326,7 +348,7 @@ export class Evaluation {
       this.#cramped.set(node, block)
       return failures.spill
     }
-    if (node.kind === 'spilling' && !this.#newCells.fits(node, block, this.spend)) throw this.signals.tooMuch
+    if (node.kind === 'spilling' && !this.#newCells.fits(node, block, this.spend, this.#asleepBy(node))) throw this.signals.tooMuch
     this.#blocks.set(node, block)
     return desk.precise(node, block.at(0, 0) ?? 0)
   }

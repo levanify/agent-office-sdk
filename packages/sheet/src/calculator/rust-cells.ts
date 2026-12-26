@@ -32,6 +32,7 @@ interface PlacedShape {
 interface Listeners {
   readonly waits: () => never
   readonly answer: (at: CellAt) => Answer
+  readonly goRound: (cells: readonly CellAt[]) => boolean
 }
 
 export const suitsRust = ({ calculation, sheets }: WorkbookReader): boolean =>
@@ -58,10 +59,12 @@ export class RustCells {
   #sheet = 0
   #view: DataView
   #isRunning = false
+  #isOpened = false
   constructor(module: RustModule, book: WorkbookReader) {
     const { date1904, legacyCalcId } = book.calculation
     this.#home = module.start({
       workOut: (sheet, row, column) => answers[this.#listeners?.answer({ sheet, row, column }) ?? 'unsettled'],
+      goRound: (count) => Number(this.#listeners?.goRound(this.#placed(count)) === true),
       numberIn: (text) => numberIn(text, { date1904 }),
       compare: compareText,
       same: sameWords,
@@ -75,14 +78,19 @@ export class RustCells {
   get isRunning(): boolean {
     return this.#isRunning
   }
+  get isOpened(): boolean {
+    return this.#isOpened
+  }
   get lastOrder(): number {
     return this.#engine.last_order(this.#at)
   }
   get bytes(): number {
     return this.#home.buffer().byteLength
   }
-  readonly encodeWith = (encoder: ShapeEncoder, listeners: Listeners): void => {
+  readonly encodeWith = (encoder: ShapeEncoder): void => {
     this.#encoder = encoder
+  }
+  readonly listenTo = (listeners: Listeners): void => {
     this.#listeners = listeners
   }
   readonly #put = (text: string): number => {
@@ -117,6 +125,21 @@ export class RustCells {
     on.set(shape, made)
     return made
   }
+  readonly #shown = new Map<number, number>()
+  readonly putShown = (at: CellAt, from: { readonly row: number; readonly column: number }, value: Scalar): void => {
+    const down = from.row - at.row,
+      right = from.column - at.column,
+      key = down * columnBits + right,
+      known = this.#shown.get(key) ?? this.#add([2, 1, -1, 0, down, right, down, right])
+    this.#shown.set(key, known)
+    this.put(at, value, known)
+  }
+  #add(code: readonly number[]): number {
+    const room = this.#engine.room_for(code.length * 4 + 8)
+    new Int32Array(this.#home.buffer(), room, code.length).set(code)
+    this.#engine.add_shape(this.#at, code.length)
+    return this.#shapesAdded++
+  }
   readonly takes = (shape: FormulaShape, at: Spot): boolean => this.#shapeOf(shape, at).isWhole
   readonly put = ({ sheet, row, column }: CellAt, value: Scalar, shape = nowhere): void => {
     if (sheet !== this.#sheet || this.#count === batch) this.#flush()
@@ -139,11 +162,7 @@ export class RustCells {
   }
   #bareShape: number | undefined
   #bare(): number {
-    if (this.#bareShape !== undefined) return this.#bareShape
-    const room = this.#engine.room_for(16)
-    new Int32Array(this.#home.buffer(), room, 2).set([0, 0])
-    this.#engine.add_shape(this.#at, 2)
-    return (this.#bareShape = this.#shapesAdded++)
+    return (this.#bareShape ??= this.#add([0, 0]))
   }
   #flush(): void {
     if (this.#count === 0) return
@@ -182,9 +201,34 @@ export class RustCells {
     this.#isRunning = true
     while (this.#engine.run(this.#at, stepsAtOnce) !== 0) if (isOver()) yield
     this.#isRunning = false
+    this.#isOpened = true
     this.#engine.settle(this.#at)
   }
   readonly tell = (value: Scalar): void => {
+    this.#engine.tell(this.#at, this.#written(value))
+  }
+  readonly give = ({ sheet, row, column }: CellAt, value: Scalar): void => {
+    this.#engine.give_at(this.#at, sheet, row, column, this.#written(value))
+  }
+  readonly tellBlock = (size: { readonly rows: number; readonly columns: number }, values: readonly Scalar[]): void => {
+    const packed = values.map((value) => this.#packed(value)),
+      view = new DataView(this.#home.buffer(), this.#engine.room_for(values.length * 16 + 8))
+    for (const [i, [tag, bits]] of packed.entries()) {
+      view.setUint32(i * 16, tag, true)
+      if (tag === 1) view.setFloat64(i * 16 + 8, bits, true)
+      else {
+        view.setUint32(i * 16 + 8, bits, true)
+        view.setUint32(i * 16 + 12, 0, true)
+      }
+    }
+    this.#engine.tell_block(this.#at, size.rows, size.columns)
+  }
+  readonly spread = ({ sheet, row, column }: CellAt): void => {
+    this.#engine.spread_at(this.#at, sheet, row, column)
+  }
+  readonly isOwned = ({ sheet, row, column }: CellAt, owner: CellAt): boolean =>
+    this.#engine.is_owned(this.#at, sheet, row, column, owner.row, owner.column) !== 0
+  #written(value: Scalar): number {
     const [tag, bits] = this.#packed(value),
       at = this.#engine.room_for(bytesEach),
       view = new DataView(this.#home.buffer())
@@ -193,7 +237,7 @@ export class RustCells {
       view.setUint32(at, bits, true)
       view.setUint32(at + 4, 0, true)
     }
-    this.#engine.tell(this.#at, tag)
+    return tag
   }
   readonly read = (sheet: number, row: number, column: number): Scalar => {
     const tag = this.#engine.look_at(this.#at, sheet, row, column)

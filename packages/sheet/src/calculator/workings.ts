@@ -6,11 +6,11 @@ import type { Workbook } from '../model/open-workbook.ts'
 import { boxIn } from '../model/boxes.ts'
 import { agree, sameScalar } from './agreeing.ts'
 import type { CellNode } from './cell-node.ts'
-import { Cells, load, type LineReading } from './cells.ts'
+import { besideOwner, Cells, load, type LineReading } from './cells.ts'
 import { Desktop } from './desktop.ts'
 import type { Evaluation } from './evaluation.ts'
 import { Reads } from './reads.ts'
-import { suitsRust, RustCells, type Answer, type CellAt } from './rust-cells.ts'
+import { suitsRust, RustCells } from './rust-cells.ts'
 import { engineShelf } from './rust-module.ts'
 import { ShapeEncoder } from './rust-shapes.ts'
 import { Ripple } from './ripple.ts'
@@ -48,18 +48,21 @@ export class Workings {
     this.reads = new Reads(this.cells, this.desk, evaluation, this.standing)
     this.spills = new Spills(this.cells, evaluation)
     this.#evaluation = evaluation
+    evaluation.asleepWith((node) => this.spills.asleepBy(node)?.count ?? 0)
     evaluation.forget()
     evaluation.sitAt(this.desk, this.reads, this.ripple)
     if (rust !== undefined) {
-      rust.encodeWith(new ShapeEncoder(book, cells, this.desk.names, rust), {
-        waits: () => {
-          throw evaluation.signals.waiting
-        },
-        answer: (at) => this.#answer(at),
-      })
+      rust.encodeWith(new ShapeEncoder(book, cells, this.desk.names, rust))
       cells.whenWoken((node) => {
         const shape = cells.shapeOf(node)
-        if (shape === undefined) return
+        if (shape === undefined) {
+          const from = cells.cellOf(node)?.spilledFrom,
+            owner = from === undefined ? undefined : cells.keyed(node.sheetId, from.row, from.column, false)
+          node.owner = owner
+          owner?.addUser(node)
+          node.rank = (owner?.rank ?? 0) + besideOwner
+          return
+        }
         node.program = this.desk.programs.program(shape, node)
         this.standing.woken(node, this.desk.names)
       })
@@ -70,19 +73,21 @@ export class Workings {
     for (const steps of filling) yield* steps
     this.#orphans = yield* this.#connect()
   }
-  #answer({ sheet, row, column }: CellAt): Answer {
-    const node = this.cells.at(sheet, row, column)
-    if (node === undefined) return 'unsettled'
-    if (this.cells.takeGuest(node)) load(node, this.cells.cellOf(node))
-    return this.#evaluation.answer(node)
-  }
   get orphans(): readonly CellNode[] {
     return this.#orphans
   }
   get calculating(): readonly CellNode[] {
     return this.cells.all.filter((n) => n.calculates)
   }
+  #adoptSleeping(): void {
+    for (const spill of this.cells.takeSpills()) {
+      const owner = this.cells.at(spill.sheet, spill.row, spill.column)
+      if (owner?.kind === 'spilling' && !this.cells.isGuest(owner)) this.spills.adoptAsleep(owner, spill)
+      else this.cells.wakeSpill(spill)
+    }
+  }
   *#connect(): Steps<readonly CellNode[]> {
+    this.#adoptSleeping()
     const nodes = [...this.cells.all],
       followers = new Map<CellNode, CellNode[]>(),
       orphans: CellNode[] = []
@@ -174,6 +179,7 @@ export class Workings {
     if (this.cells.rust !== undefined && !this.#ownLinks.has(node)) this.cells.rust.forget(node)
     else if (program !== undefined) this.desk.programs.unlink(node)
     this.standing.unlink(node)
+    if (owner !== undefined) this.spills.followersOf(owner)
     owner?.dropUser(node)
     node.owner = undefined
     node.program = undefined

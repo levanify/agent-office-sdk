@@ -1,0 +1,90 @@
+import type { IsOver, Steps } from '@office/core'
+import { shownValue, type Scalar } from '../model/cell.ts'
+import type { CellNode } from './cell-node.ts'
+import type { Before, Evaluation } from './evaluation.ts'
+import type { Answer, CellAt, RustCells } from './rust-cells.ts'
+import { shownIn } from './shown-cells.ts'
+import type { Workings } from './workings.ts'
+
+export class RustOpening {
+  readonly #rust: RustCells
+  readonly #workings: Workings
+  readonly #evaluation: Evaluation
+  constructor(rust: RustCells, workings: Workings, evaluation: Evaluation) {
+    this.#rust = rust
+    this.#workings = workings
+    this.#evaluation = evaluation
+  }
+  *run(isOver: IsOver): Steps<readonly CellNode[]> {
+    const { cells } = this.#workings,
+      rust = this.#rust,
+      evaluation = this.#evaluation
+    rust.listenTo({
+      waits: () => {
+        throw evaluation.signals.waiting
+      },
+      answer: this.#answer,
+      goRound: this.#goRound,
+    })
+    evaluation.partnerWith({
+      look: (node) => {
+        const value = rust.read(node.sheet, node.row, node.column)
+        if (cells.isGuest(node)) node.value = value
+      },
+      tell: rust.tell,
+    })
+    yield* rust.running(isOver)
+    evaluation.partnerWith(undefined, rust.lastOrder)
+    cells.afterRust(rust)
+    const left = cells.wakeAll(rust.unsure)
+    for (const node of left) this.#takeBack(node)
+    for (const node of cells.wakeAll([...rust.differing, ...cells.takeStale()]))
+      evaluation.recordBefore(node, this.#savedOf(node))
+    return left
+  }
+  #savedOf(node: CellNode): Before {
+    const cell = this.#workings.cells.cellOf(node)
+    return { state: cell?.result?.state ?? 'none', value: shownValue(cell), relies: false }
+  }
+  #takeBack(node: CellNode): void {
+    const { state, value, relies } = this.#evaluation.before.get(node) ?? this.#savedOf(node)
+    node.state = state
+    node.value = value
+    node.relies = relies
+  }
+  readonly #awake = (at: CellAt): CellNode | undefined => {
+    const { cells } = this.#workings,
+      node = cells.at(at.sheet, at.row, at.column)
+    if (node !== undefined && cells.takeGuest(node)) this.#takeBack(node)
+    return node
+  }
+  readonly #answer = (at: CellAt): Answer => {
+    const node = this.#awake(at)
+    if (node === undefined) return 'unsettled'
+    const answer = this.#evaluation.answer(node)
+    if (answer === 'settled') this.#tellBlock(node)
+    return answer
+  }
+  #tellBlock(node: CellNode): boolean {
+    const size = this.#workings.spills.asleepBy(node)
+    if (size === undefined) return false
+    const block = this.#evaluation.blockOf(node),
+      values: Scalar[] = []
+    for (let r = 0; r < size.rows; r++)
+      for (let c = 0; c < size.columns; c++)
+        values.push(block === undefined ? null : shownIn(block, { row: node.row + r, column: node.column + c }, node))
+    this.#rust.tellBlock(size, values)
+    return true
+  }
+  readonly #goRound = (cells: readonly CellAt[]): boolean => {
+    const members = cells.flatMap((at) => this.#awake(at) ?? [])
+    for (const node of members) {
+      this.#evaluation.recordBefore(node, this.#savedOf(node))
+      this.#takeBack(node)
+    }
+    if (!this.#evaluation.solve(members)) return false
+    for (const node of members) this.#rust.give(node, node.value)
+    for (const node of members) if (this.#tellBlock(node)) this.#rust.spread(node)
+    return true
+  }
+}

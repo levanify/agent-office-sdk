@@ -69,13 +69,13 @@ export class ShapeEncoder {
     this.#hasNames = false
     const formula = shape.at(at.rowKey, at.columnKey),
       isWhole = this.#own(formula, at),
-      tree = isWhole && isPlainSheet && formula.kind === 'plain' ? treeOf(formula) : undefined,
+      tree = isWhole && isPlainSheet && fits(formula) ? treeOf(formula) : undefined,
       body =
         tree === undefined || asksIn(tree).length > 0
           ? undefined
           : this.#encode(tree, at, { base: 0, words: new Map(), last: true })
     return {
-      code: [0, this.#references.length, ...this.#references.flat(), ...(body ?? [])],
+      code: [Number(formula.kind === 'dynamic'), this.#references.length, ...this.#references.flat(), ...(body ?? [])],
       isWhole: body !== undefined,
       hasNames: this.#hasNames,
     }
@@ -204,6 +204,10 @@ export class ShapeEncoder {
     return join([[codes.let, said.length / 2], ...said, this.#encode(body, at, { ...scope, words })])
   }
 }
+const fits = ({ kind, area }: Formula): boolean =>
+  kind === 'plain' ||
+  (kind === 'dynamic' &&
+    (area === undefined || (area.fromRow === area.toRow && area.fromColumn === area.toColumn)))
 function join(parts: readonly Encoded[]): Encoded {
   const all: number[] = []
   for (const part of parts) {

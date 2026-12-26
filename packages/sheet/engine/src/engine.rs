@@ -51,7 +51,10 @@ pub struct Engine {
     path: Vec<(u32, u32)>,
     places: Places,
     joined: Vec<u32>,
-    from: u32,
+    from: (u32, u32, u32),
+    pub circle: Vec<u32>,
+    pub strict: bool,
+    pub told_block: Option<(u32, u32, Vec<Scalar>)>,
     pub order: u32,
 }
 
@@ -67,7 +70,7 @@ impl Engine {
         if marks & STEP == DONE {
             return Ok(self.store.value(id));
         }
-        if marks & STEP == WAITING {
+        if marks & STEP == WAITING || self.strict {
             self.needs.push(id);
             return Err(Stop::Need);
         }
@@ -84,6 +87,7 @@ impl Engine {
     }
     pub fn visit(&mut self, range: &Range, mut take: impl FnMut(Scalar, u32) -> bool) -> Found<()> {
         let (needs, places, low) = (&mut self.needs, &self.places, &mut self.low);
+        let strict = self.strict;
         let (here, saw_itself, is_unsure) = (self.here, &mut self.saw_itself, &mut self.is_unsure);
         let before = needs.len();
         self.store.each_filled(range, |id, marks, bits| {
@@ -91,7 +95,7 @@ impl Engine {
                 *is_unsure |= marks & UNSURE != 0;
                 match marks & STEP {
                     DONE => {}
-                    WAITING => {
+                    step if step == WAITING || strict => {
                         needs.push(id);
                         return true;
                     }
@@ -105,10 +109,10 @@ impl Engine {
     }
 
     pub fn gather(&mut self, range: &Range) -> bool {
-        let needs = &mut self.needs;
+        let (needs, strict) = (&mut self.needs, self.strict);
         let before = needs.len();
         self.store.each_filled(range, |id, marks, _| {
-            if marks & STEP == WAITING {
+            if marks & STEP == WAITING || strict && marks & STEP != DONE {
                 needs.push(id);
             }
             true
@@ -131,15 +135,19 @@ impl Engine {
         Next::Worked
     }
     fn find_next(&mut self) -> Next {
-        let end = (self.store.tiles.len() as u32) << 8;
-        while self.from < end {
-            let id = self.from;
-            self.from += 1;
-            if self.store.step(id) == WAITING {
-                self.enter(id);
-                return Next::Worked;
+        let (mut sheet, mut row, mut column) = self.from;
+        while let Some(on) = self.store.sheets.get(sheet as usize) {
+            while row <= on.height {
+                if let Some(id) = self.store.next_waiting(sheet, row, column) {
+                    self.from = (sheet, row, self.store.place(id).2 + 1);
+                    self.enter(id);
+                    return Next::Worked;
+                }
+                (row, column) = (row + 1, 0);
             }
+            (sheet, row, column) = (sheet + 1, 0, 0);
         }
+        self.from = (sheet, row, column);
         self.places.clear();
         Next::Finished
     }
@@ -149,13 +157,46 @@ impl Engine {
             Answer::Settled => {
                 let told = self.told;
                 self.finish(id, None);
-                if self.store.marks(id) & UNSURE == 0 {
+                if self.store.marks(id) & (STEP | UNSURE) == 0 {
                     self.store.set_value(id, told);
+                    self.spread_told(id);
                 }
             }
             Answer::Unsettled => {
                 self.is_unsure = true;
                 self.finish(id, None);
+            }
+        }
+    }
+    pub fn spread_told(&mut self, id: u32) {
+        let Some((rows, columns, values)) = self.told_block.take() else { return };
+        let (sheet, row, column) = self.store.place(id);
+        for (at, &value) in values.iter().enumerate().skip(1) {
+            let (down, right) = (at as u32 / columns, at as u32 % columns);
+            let its = self.store.id(sheet, row + down, column + right);
+            if down < rows && self.owner(its) == Some(id) {
+                self.keep(its, value);
+                if self.store.step(its) == WAITING {
+                    self.store.set_step(its, DONE);
+                }
+            }
+        }
+    }
+    pub fn owner(&self, id: u32) -> Option<u32> {
+        if id == NOWHERE {
+            return None;
+        }
+        let shape = self.shapes.get(self.store.shape(id) as usize).filter(|shape| shape.shown)?;
+        let (sheet, row, column) = self.store.place(id);
+        let its = &shape.references[0];
+        let at = |own: u32, by: i32| (own as i32 + by) as u32;
+        Some(self.store.id(sheet, at(row, its.from_row), at(column, its.from_column)))
+    }
+    pub fn solved(&mut self, ids: &[u32], is_solved: bool) {
+        self.needs.clear();
+        if !is_solved {
+            for &id in ids {
+                self.doubt(id);
             }
         }
     }
@@ -187,6 +228,9 @@ impl Engine {
         self.path.pop();
         if low < place {
             self.store.set_step(id, JOINED);
+            if self.is_unsure {
+                self.store.add_mark(id, UNSURE);
+            }
             self.places.insert(id, low);
             self.joined.push(id);
             if let Some(user) = self.path.last_mut() {
@@ -195,8 +239,10 @@ impl Engine {
             return;
         }
         self.places.remove(id);
+        self.order += 1;
         self.close(id);
-        let mut is_circle = self.saw_itself;
+        let mut is_unsure = self.is_unsure;
+        let mut members = vec![id];
         while let Some(&member) = self.joined.last() {
             if self.places.get(member).is_none_or(|its| its < place) {
                 break;
@@ -204,18 +250,21 @@ impl Engine {
             self.joined.pop();
             self.places.remove(member);
             self.close(member);
-            self.doubt(member);
-            is_circle = true;
+            is_unsure |= self.store.marks(member) & UNSURE != 0;
+            members.push(member);
         }
-        if is_circle || self.is_unsure {
-            self.doubt(id);
+        if is_unsure {
+            for member in members {
+                self.doubt(member);
+            }
+        } else if members.len() > 1 || self.saw_itself {
+            self.circle = members;
         } else if let Some(value) = found {
             self.keep(id, value);
         }
     }
     fn close(&mut self, id: u32) {
         self.store.set_step(id, DONE);
-        self.order += 1;
         self.store.set_order(id, self.order);
     }
     fn keep(&mut self, id: u32, value: Scalar) {
@@ -232,6 +281,11 @@ impl Engine {
         let shape = self.shapes[self.store.shape(id) as usize].clone();
         if !shape.ours {
             return Err(Stop::Later);
+        }
+        if shape.shown {
+            let owner = self.owner(id).unwrap_or(NOWHERE);
+            self.look(owner)?;
+            return Ok(self.store.value(id));
         }
         let (sheet, row, column) = self.store.place(id);
         let frame = Frame { sheet, row, column, shape, words: Default::default() };

@@ -1,7 +1,7 @@
 import { atOnce, type Start, type Steps } from '@office/core'
 import { shownValue, type Cell, type Scalar } from '../model/cell.ts'
 import type { FormulaShape } from '../model/formula-shape.ts'
-import type { ColumnKey, RowKey, SheetId } from '../model/ids.ts'
+import { mostRows, type ColumnKey, type RowKey, type SheetId } from '../model/ids.ts'
 import { walkCells } from '../model/row-cells.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import type { LineIndex } from '../values/line-index.ts'
@@ -15,6 +15,15 @@ import { WatchedRanges } from './watched-ranges.ts'
 
 const columnsInSheet = 16_385,
   cellsAtOnce = 2_000
+export const besideOwner = 0.5
+export interface SleepingSpill {
+  readonly sheet: number
+  readonly row: number
+  readonly column: number
+  rows: number
+  columns: number
+  count: number
+}
 export type LineReading = 'from an index' | 'cell by cell'
 class SheetCells {
   readonly sheet: SheetReader
@@ -141,10 +150,10 @@ export class Cells {
     const { sheet, row, column } = node
     on.grid.put(row, column, node.id)
     node.value = rust.peek(sheet, row, column)
-    node.kind = 'plain'
+    node.kind = wakingKind(this.shapeOf(node))
     node.state = 'calculated'
     node.rank = rust.orderAt(sheet, row, column)
-    if (rust.isRunning) this.#guests.add(node)
+    if (!rust.isOpened) this.#guests.add(node)
     this.#woken(node)
   }
   readonly wakeAll = (cells: readonly CellAt[]): readonly CellNode[] =>
@@ -153,6 +162,8 @@ export class Cells {
     for (const node of this.#guests) node.value = rust.peek(node.sheet, node.row, node.column)
     this.#guests.clear()
     for (const node of this.#nodes) if (node.calculates) node.rank = rust.orderAt(node.sheet, node.row, node.column)
+    for (const node of this.#nodes)
+      if (node.kind === 'shown' && node.owner !== undefined) node.rank = node.owner.rank + besideOwner
   }
   readonly takeStale = (): readonly CellAt[] => this.#stale.splice(0)
   readonly eachAsleep = (take: (sheet: SheetId, row: RowKey, column: ColumnKey) => void): void => {
@@ -234,7 +245,7 @@ export class Cells {
   each(
     range: Range,
     take: (node: CellNode) => void,
-    plain?: (value: Scalar, row: number, column: number) => void,
+    plain?: (value: Scalar, row: number, column: number, isAsleep: boolean) => void,
   ): void {
     const grid = this.#sheets[range.sheet]?.grid
     if (grid === undefined) return
@@ -253,13 +264,51 @@ export class Cells {
         const id = line[c] ?? 0,
           own = id < 0 && plain === undefined ? this.#ownNode(range.sheet, row, c) : undefined
         if (id < 0 && plain !== undefined) {
-          plain(id === onlyValue ? grid.valueAt(row, c) : (this.#rust?.peek(range.sheet, row, c) ?? null), row, c)
+          plain(id === onlyValue ? grid.valueAt(row, c) : (this.#rust?.peek(range.sheet, row, c) ?? null), row, c, id === asleep)
           continue
         }
         const node = own ?? (id > 0 ? this.#nodes[id - 1] : undefined)
         if (node !== undefined) take(node)
       }
     }
+  }
+  readonly #spills = new Map<number, SleepingSpill>()
+  readonly takeSpills = (): readonly SleepingSpill[] => {
+    const all = [...this.#spills.values()]
+    this.#spills.clear()
+    return all
+  }
+  readonly wakeSpill = ({ sheet, row, column, rows, columns }: SleepingSpill): void => {
+    const on = this.#sheets[sheet]
+    if (on === undefined || this.#rust === undefined) return
+    for (let r = row; r < row + rows; r++)
+      for (let c = column; c < column + columns; c++) {
+        const rowKey = on.sheet.rows.keyAt(r),
+          columnKey = on.sheet.columns.keyAt(c)
+        if (on.grid.at(r, c) !== asleep || rowKey === undefined || columnKey === undefined) continue
+        if (!this.#rust.isOwned({ sheet, row: r, column: c }, { sheet, row, column })) continue
+        const node = this.#make(on, { row: r, column: c, rowKey, columnKey })
+        on.grid.put(r, c, node.id)
+        load(node, this.cellOf(node))
+      }
+  }
+  #sleepShown(on: SheetCells, rust: RustCells, row: number, columnKey: ColumnKey, cell: Cell): boolean {
+    const column = on.sheet.columns.positionOf(columnKey),
+      from = cell.spilledFrom,
+      sheet = on.home.number
+    if (column === undefined || from === undefined || from.row > row || from.column > column) return false
+    const at = { sheet, row, column },
+      key = (sheet * mostRows + from.row) * columnsInSheet + from.column,
+      known = this.#spills.get(key) ?? { sheet, row: from.row, column: from.column, rows: 1, columns: 1, count: 0 }
+    known.rows = Math.max(known.rows, row - from.row + 1)
+    known.columns = Math.max(known.columns, column - from.column + 1)
+    known.count++
+    this.#spills.set(key, known)
+    const state = cell.result?.state
+    if (state !== 'saved' && state !== 'calculated') this.#stale.push(at)
+    rust.putShown(at, from, shownValue(cell))
+    on.grid.put(row, column, asleep)
+    return true
   }
   #make(on: SheetCells, place: Omit<Place, 'id'>, value: Scalar = null): CellNode {
     const made = new CellNode(on.home, { id: this.#nodes.length + 1, ...place }, value)
@@ -298,7 +347,7 @@ export class Cells {
           ? {}
           : {
               formula: (columnKey, shape, value, state) => {
-                const column = shape.kind === 'plain' ? placeOf(columnKey) : undefined,
+                const column = shape.kind === 'plain' || shape.kind === 'dynamic' ? placeOf(columnKey) : undefined,
                   spot = column === undefined ? undefined : { ...at, column, columnKey }
                 if (spot === undefined || !rust.takes(shape, spot)) return false
                 if (state !== 'saved' && state !== 'calculated') this.#stale.push(spot)
@@ -319,6 +368,8 @@ export class Cells {
         },
         cell: (columnKey, cell) => {
           const column = isPlain(cell) && !precisionAsShown ? placeOf(columnKey) : undefined
+          if (rust !== undefined && cell.spilledFrom !== undefined && this.#sleepShown(on, rust, row, columnKey, cell))
+            return
           if (column !== undefined && holdsSomething(cell)) {
             const value = shownValue(cell)
             on.grid.putValue(row, column, value)
@@ -330,6 +381,8 @@ export class Cells {
     }
   }
 }
+const wakingKind = (shape: FormulaShape | undefined): 'shown' | 'spilling' | 'plain' =>
+  shape === undefined ? 'shown' : shape.kind === 'dynamic' ? 'spilling' : 'plain'
 const isPlain = (cell: Cell): boolean => cell.formula === undefined && cell.spilledFrom === undefined
 const holdsSomething = (cell: Cell): boolean =>
   cell.typed !== null || cell.formula !== undefined || cell.result !== undefined || cell.spilledFrom !== undefined

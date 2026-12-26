@@ -33,8 +33,9 @@ function obstruction(cells: Cells, owner: CellNode, room: Range): Position | 'ed
     (node) => {
       if (node !== owner && (node.kind === 'typed' ? node.value !== null : node.owner !== owner)) include(node.at)
     },
-    (value, row, column) => {
-      if (value !== null) include({ row, column })
+    (value, row, column, isAsleep) => {
+      if (isAsleep && cells.rust?.isOwned({ sheet: room.sheet, row, column }, owner) === true) return
+      if (value !== null || isAsleep) include({ row, column })
     },
   )
   return first

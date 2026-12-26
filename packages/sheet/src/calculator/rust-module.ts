@@ -25,9 +25,14 @@ export interface RustExports {
   readonly listed: Taking<2>
   readonly of_shapes: Taking<2>
   readonly settle: Taking<1>
+  readonly give_at: Taking<5>
+  readonly tell_block: Taking<3>
+  readonly spread_at: Taking<4>
+  readonly is_owned: Taking<6>
 }
 export interface RustHost {
   readonly workOut: (sheet: number, row: number, column: number) => number
+  readonly goRound: (count: number) => number
   readonly numberIn: (text: string) => number | undefined
   readonly compare: (a: string, b: string) => number
   readonly same: (a: string, b: string) => boolean

@@ -95,6 +95,23 @@ impl Store {
     pub fn step(&self, id: u32) -> u8 {
         self.marks(id) & STEP
     }
+    pub fn next_waiting(&self, sheet: u32, row: u32, column: u32) -> Option<u32> {
+        let line = self.sheets.get(sheet as usize)?.line(row);
+        let start = (row & (SIDE - 1)) << SHIFT;
+        for (across, &number) in line.iter().enumerate().skip((column >> SHIFT) as usize) {
+            if number == NOWHERE {
+                continue;
+            }
+            let first = if across as u32 == column >> SHIFT { column & (SIDE - 1) } else { 0 };
+            let marks = &self.tiles[number as usize].marks;
+            for at in start + first..start + SIDE {
+                if marks[at as usize] & STEP == WAITING {
+                    return Some((number << 8) | at);
+                }
+            }
+        }
+        None
+    }
     pub fn set_step(&mut self, id: u32, step: u8) {
         let mark = &mut self.tiles[(id >> 8) as usize].marks[(id & 255) as usize];
         *mark = (*mark & !STEP) | step;

@@ -1,11 +1,12 @@
 import type { IsOver, Steps } from '@office/core'
-import { shownValue, type Result, type Scalar } from '../model/cell.ts'
+import type { Result, Scalar } from '../model/cell.ts'
 import type { Workbook } from '../model/open-workbook.ts'
 import { failures } from '../values/value.ts'
 import { sameScalar } from './agreeing.ts'
 import { resultOf, steps, type CellNode } from './cell-node.ts'
 import type { Before, Evaluation, Mood } from './evaluation.ts'
 import type { PlacedCell } from './moved-results.ts'
+import { RustOpening } from './rust-opening.ts'
 import { reachedFrom } from './table-plan.ts'
 import { Trials } from './trials.ts'
 import type { Workings } from './workings.ts'
@@ -30,40 +31,12 @@ export class Rounds {
     const { spills, reads } = this.#workings()
     this.#evaluation.begin('opening', this.#book.calculation, true)
     reads.begin(new Set())
-    const left = yield* this.#withRust(nodes, isOver)
+    const workings = this.#workings(),
+      { rust } = workings.cells,
+      left = rust === undefined ? nodes : yield* new RustOpening(rust, workings, this.#evaluation).run(isOver)
     for (const node of left) node.step = steps.waiting
     yield* this.#evaluation.running(left, isOver)
     for (const owner of this.#evaluation.before.keys()) if (owner.kind === 'spilling') spills.noteCramped(owner)
-  }
-  *#withRust(nodes: readonly CellNode[], isOver: IsOver): Steps<readonly CellNode[]> {
-    const { cells } = this.#workings(),
-      { rust } = cells
-    if (rust === undefined) return nodes
-    this.#evaluation.partnerWith({
-      look: (node) => {
-        const value = rust.read(node.sheet, node.row, node.column)
-        if (cells.isGuest(node)) node.value = value
-      },
-      tell: rust.tell,
-    })
-    yield* rust.running(isOver)
-    this.#evaluation.partnerWith(undefined, rust.lastOrder)
-    cells.afterRust(rust)
-    const { before } = this.#evaluation,
-      left = cells.wakeAll(rust.unsure)
-    for (const node of left) {
-      const was = before.get(node) ?? this.#beforeOf(node)
-      node.state = was.state
-      node.value = was.value
-      node.relies = was.relies
-    }
-    for (const node of cells.wakeAll([...rust.differing, ...cells.takeStale()]))
-      this.#evaluation.recordBefore(node, this.#beforeOf(node))
-    return left
-  }
-  #beforeOf(node: CellNode): Before {
-    const cell = this.#workings().cells.cellOf(node)
-    return { state: cell?.result?.state ?? 'none', value: shownValue(cell), relies: false }
   }
   evaluate(
     mood: Mood,

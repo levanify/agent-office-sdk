@@ -26,6 +26,7 @@ use store::{NOWHERE, STEP, THEIRS, UNSURE};
 #[link(wasm_import_module = "host")]
 unsafe extern "C" {
     fn work_out(sheet: u32, row: u32, column: u32) -> i32;
+    fn go_round(count: usize) -> i32;
 }
 const NEEDED: i32 = 8;
 
@@ -93,6 +94,60 @@ pub unsafe extern "C" fn put_cells(engine: *mut Engine, sheet: u32, count: usize
         }
     }
 }
+unsafe fn solve(engine: *mut Engine) {
+    let members = std::mem::take(&mut unsafe { &mut *engine }.circle);
+    if members.is_empty() {
+        return;
+    }
+    let count = give(&places(unsafe { &*engine }, &members));
+    unsafe { &mut *engine }.strict = true;
+    let is_solved = unsafe { go_round(count) } != 0;
+    let engine = unsafe { &mut *engine };
+    engine.strict = false;
+    engine.solved(&members, is_solved);
+}
+fn places(engine: &Engine, ids: &[u32]) -> Vec<u64> {
+    let mut found = Vec::with_capacity(ids.len());
+    for &id in ids {
+        let (sheet, row, column) = engine.store.place(id);
+        found.push(packed(sheet, row, column));
+    }
+    found
+}
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn give_at(engine: *mut Engine, sheet: u32, row: u32, column: u32, tag: u32) {
+    let bits = unsafe { *room(1) };
+    let store = &mut unsafe { &mut *engine }.store;
+    let id = store.id(sheet, row, column);
+    if id != NOWHERE {
+        store.set_value(id, Scalar::unpack(tag as u8, bits));
+    }
+}
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn tell_block(engine: *mut Engine, rows: u32, columns: u32) {
+    let count = (rows * columns) as usize;
+    let cells = unsafe { std::slice::from_raw_parts(room(0), count * 2) };
+    let values = cells.chunks_exact(2).map(|cell| Scalar::unpack(cell[0] as u8, cell[1])).collect();
+    unsafe { &mut *engine }.told_block = Some((rows, columns, values));
+}
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn spread_at(engine: *mut Engine, sheet: u32, row: u32, column: u32) {
+    let engine = unsafe { &mut *engine };
+    engine.spread_told(engine.store.id(sheet, row, column));
+}
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn is_owned(
+    engine: *mut Engine,
+    sheet: u32,
+    row: u32,
+    column: u32,
+    owner_row: u32,
+    owner_column: u32,
+) -> i32 {
+    let engine = unsafe { &*engine };
+    let wanted = engine.store.id(sheet, owner_row, owner_column);
+    (wanted != NOWHERE && engine.owner(engine.store.id(sheet, row, column)) == Some(wanted)) as i32
+}
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn run(engine: *mut Engine, most: u32) -> i32 {
     for _ in 0..most {
@@ -109,6 +164,7 @@ pub unsafe extern "C" fn run(engine: *mut Engine, most: u32) -> i32 {
                 unsafe { &mut *engine }.answered(id, answer);
             }
         }
+        unsafe { solve(engine) };
     }
     1
 }
@@ -209,14 +265,7 @@ pub unsafe extern "C" fn dependents(engine: *mut Engine, sheet: u32, row: u32, c
 pub unsafe extern "C" fn listed(engine: *mut Engine, what: i32) -> usize {
     let engine = unsafe { &*engine };
     let list = if what == 0 { &engine.differing } else { &engine.unsure };
-    let found: Vec<u64> = list
-        .iter()
-        .map(|&id| {
-            let (sheet, row, column) = engine.store.place(id);
-            packed(sheet, row, column)
-        })
-        .collect();
-    give(&found)
+    give(&places(engine, list))
 }
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn of_shapes(engine: *mut Engine, count: usize) -> usize {
