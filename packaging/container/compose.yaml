@@ -5,6 +5,8 @@ x-offline: &offline
 x-slot: &slot
   <<: *offline
   command: ["bun", "--no-env-file", "--no-install", "node_modules/@office/server/dist/deploy/worker-slot.js"]
+  environment:
+    OFFICE_RUST_ENGINE: ${OFFICE_RUST_ENGINE:-}
   restart: unless-stopped
   mem_limit: ${OFFICE_WORKER_MEMORY:-2048}m
   memswap_limit: ${OFFICE_WORKER_MEMORY:-2048}m
@@ -27,6 +29,7 @@ x-office: &office
     OFFICE_LICENCE_FILE: ${OFFICE_LICENCE_FILE:-}
     OFFICE_PDF_PAGES: ${OFFICE_PDF_PAGES:-false}
     OFFICE_WORKER_MEMORY: ${OFFICE_WORKER_MEMORY:-2048}
+    OFFICE_RUST_ENGINE: ${OFFICE_RUST_ENGINE:-}
   security_opt: ["no-new-privileges:true"]
   cap_drop: ["ALL"]
 services:
@@ -52,10 +55,10 @@ services:
       retries: 60
   first:
     <<: *slot
-    volumes: ["first:/worker"]
+    volumes: ["first:/worker", "./engine:/engine:ro"]
   second:
     <<: *slot
-    volumes: ["second:/worker"]
+    volumes: ["second:/worker", "./engine:/engine:ro"]
   server:
     <<: *office
     depends_on:
@@ -74,13 +77,13 @@ services:
     image: office-server:0.1.5
     restart: unless-stopped
     ports: ["${OFFICE_LISTEN:-127.0.0.1}:${OFFICE_PORT:-4100}:4100"]
-    volumes: ["files:/data", "${OFFICE_RECORD:-record}:/record", "secrets:/secrets:ro", "./settings:/settings:ro", "first:/workers/first:ro", "second:/workers/second:ro"]
+    volumes: ["files:/data", "${OFFICE_RECORD:-record}:/record", "secrets:/secrets:ro", "./settings:/settings:ro", "./engine:/engine:ro", "first:/workers/first:ro", "second:/workers/second:ro"]
   tools:
     <<: *office
     image: office-tools:0.1.5
     profiles: ["tools"]
     tmpfs: ["/var/lib/postgresql/data"]
-    volumes: ["files:/data", "${OFFICE_RECORD:-record}:/record", "secrets:/secrets:ro", "./settings:/settings:ro", "./backups:/backups"]
+    volumes: ["files:/data", "${OFFICE_RECORD:-record}:/record", "secrets:/secrets:ro", "./settings:/settings:ro", "./engine:/engine:ro", "./backups:/backups"]
 volumes:
   first:
   second:
