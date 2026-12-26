@@ -10,9 +10,12 @@ mod maths;
 mod places;
 mod program;
 mod scalar;
+mod searches;
 mod store;
+mod texts;
 mod totals;
 mod words;
+mod workdays;
 
 use std::cell::RefCell;
 use std::rc::Rc;

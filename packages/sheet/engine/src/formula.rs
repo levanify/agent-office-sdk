@@ -153,7 +153,7 @@ impl Engine {
                 }
                 let same = match (left, right) {
                     (Scalar::Number(a), Scalar::Number(b)) => a == b || leftover(a, b, a - b) == 0.0,
-                    (Scalar::Text(a), Scalar::Text(b)) => self.words.same(a, b) || self.words.compare(a, b) == 0,
+                    (Scalar::Text(a), Scalar::Text(b)) => self.words.compare(a, b) == 0,
                     _ => self.compare(left, right) == 0,
                 };
                 Ok(Scalar::Truth(same == (by == By::Equal)))
@@ -203,6 +203,7 @@ impl Engine {
                 if rows as u64 * columns as u64 > MOST_IN_BLOCK || self.store.extent(range) != (rows, columns) {
                     return Err(Stop::Later);
                 }
+                self.spend(rows * columns)?;
                 let mut values = vec![Scalar::Null; (rows * columns) as usize];
                 let mut places = Vec::new();
                 self.visit(range, |value, id| {
@@ -231,6 +232,7 @@ impl Engine {
         if rows as u64 * columns as u64 > MOST_IN_BLOCK {
             return Err(Stop::Later);
         }
+        self.spend((rows * columns).saturating_mul(2))?;
         let mut values = Vec::with_capacity((rows * columns) as usize);
         let mut picked = vec![Scalar::Null; blocks.len()];
         for row in 0..rows {

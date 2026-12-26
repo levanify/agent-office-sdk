@@ -3,7 +3,7 @@ use std::rc::Rc;
 use crate::dates::{Day, day_of, months_later, serial_for};
 use crate::engine::{Engine, Frame};
 use crate::formula::{pick, settled};
-use crate::maths::{digits15, exponent, logarithm, raised, round_half, round_to};
+use crate::maths::{exponent, logarithm, raised, round_half, round_to, rounded15};
 use crate::scalar::{Block, Failure, Found, Range, Scalar, Stop, Value};
 
 macro_rules! functions {
@@ -27,6 +27,9 @@ functions! {
     "ISTEXT" IsText 1 1, "ISNA" IsNa 1 1, "NA" Na 0 0, "N" N 1 1, "TRUE" True 0 0, "FALSE" False 0 0,
     "INDEX" Index 2 4, "MATCH" Match 2 3, "VLOOKUP" VLookup 3 4, "HLOOKUP" HLookup 3 4,
     "ROW" Row 0 1, "COLUMN" Column 0 1, "ROWS" Rows 1 1, "COLUMNS" Columns 1 1,
+    "TEXTBEFORE" TextBefore 2 3, "TEXTAFTER" TextAfter 2 3, "TRIM" Trim 1 1, "SUBSTITUTE" Substitute 3 4, "LEFT" Left 1 2,
+    "RIGHT" Right 1 2, "MID" Mid 3 3, "LEN" Len 1 1, "DAYS" Days 2 2, "DATEDIF" DateDif 3 3, "WORKDAY" WorkDay 2 3,
+    "NETWORKDAYS" NetworkDays 2 3, "XLOOKUP" XLookup 3 6, "XMATCH" XMatch 2 4,
 }
 const FARTHEST: f64 = 32_767.0;
 
@@ -57,6 +60,10 @@ impl Function {
     pub fn takes_arrays(self) -> bool {
         self == Function::SumProduct
     }
+    fn is_worded(self) -> bool {
+        use Function::*;
+        matches!(self, TextBefore | TextAfter | Trim | Substitute | Left | Right | Mid | Len)
+    }
     fn simple(self) -> Option<Takes> {
         use Function::*;
         match self {
@@ -65,6 +72,8 @@ impl Function {
             }
             EndOfMonth | MonthsLater => Some(Takes::Strict),
             Not => Some(Takes::Truth),
+            _ if self.is_worded() => Some(Takes::Any),
+            Days | DateDif => Some(Takes::Any),
             Day | Month | IsNumber | IsBlank | IsError | IsErr | IsText | IsNa | Na | True | False => Some(Takes::Any),
             _ => None,
         }
@@ -120,6 +129,8 @@ impl Engine {
                 }
                 Err(Stop::Fail(Failure::Missing))
             }
+            Function::WorkDay | Function::NetworkDays => self.workdays(frame, function, inputs, arrays),
+            Function::XLookup | Function::XMatch => self.searched(frame, function, inputs, arrays),
             Function::Index | Function::Match | Function::VLookup | Function::HLookup => {
                 self.found(frame, function, inputs, arrays)
             }
@@ -166,6 +177,11 @@ impl Engine {
             if takes == Takes::Strict && value.many() && matches!(value, Value::Range(_)) {
                 return Err(Stop::Fail(Failure::Value));
             }
+            if function.is_worded() && matches!(value, Value::LeftOut)
+                || at == 1 && matches!(function, Function::TextBefore | Function::TextAfter) && value.many()
+            {
+                return Err(Stop::Later);
+            }
             if arrays && value.many() {
                 blocks.get_or_insert_default().push(self.block(frame, &value)?);
                 continue;
@@ -196,6 +212,17 @@ impl Engine {
                 }
                 *into = self.number(value)?;
             }
+        }
+        if function.is_worded() {
+            return self.worded(function, given);
+        }
+        if matches!(function, Function::Days | Function::DateDif) {
+            let (a, b) = (self.number(given[0])?, self.number(given[1])?);
+            if function == Function::Days {
+                return Ok(Scalar::Number(self.day(a)?.serial - self.day(b)?.serial));
+            }
+            let (from, to) = (self.day(a)?, self.day(b)?);
+            return self.apart(&from, &to, given[2]);
         }
         let first = given.first().copied().unwrap_or(Scalar::Null);
         let fail = |failure: Failure| Err(Stop::Fail(failure));
@@ -246,7 +273,7 @@ impl Engine {
                         _ => return fail(Failure::Number),
                     }
                 }
-                Function::Int => digits15(n[0]).floor(),
+                Function::Int => rounded15(n[0], f64::floor),
                 Function::Mod => return self.rest(n[0], n[1]),
                 Function::Round => round_to(n[0], n[1], round_half),
                 Function::RoundUp => round_to(n[0], n[1], f64::ceil),
@@ -283,7 +310,7 @@ impl Engine {
             rest + by
         }))
     }
-    fn day(&self, serial: f64) -> Found<Day> {
+    pub fn day(&self, serial: f64) -> Found<Day> {
         if self.date1904 {
             return Err(Stop::Later);
         }

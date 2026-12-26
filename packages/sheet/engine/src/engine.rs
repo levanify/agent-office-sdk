@@ -11,6 +11,8 @@ use crate::scalar::{Failure, Found, Range, Scalar, Stop, Value};
 use crate::store::{DONE, JOINED, NOWHERE, STEP, Store, UNSURE, WAITING, WORKING, scalar_of};
 use crate::words::Words;
 
+const MOST_STEPS: u64 = 400_000_000;
+const FEW_STEPS: u64 = 8_000;
 const PENDING: u32 = u32::MAX;
 
 #[derive(Clone, Copy)]
@@ -67,6 +69,8 @@ pub struct Engine {
     pub strict: bool,
     pub told_block: Option<(u32, u32, Vec<Scalar>)>,
     pub order: u32,
+    spent: u64,
+    spent_before: u64,
     saved: HashMap<u32, Scalar>,
 }
 
@@ -102,7 +106,9 @@ impl Engine {
         let strict = self.strict;
         let (here, saw_itself, is_unsure) = (self.here, &mut self.saw_itself, &mut self.is_unsure);
         let before = needs.len();
+        let mut passed = 0u32;
         self.store.each_filled(range, |id, marks, bits| {
+            passed += 1;
             if marks & (STEP | UNSURE) != 0 {
                 *is_unsure |= marks & UNSURE != 0;
                 match marks & STEP {
@@ -117,7 +123,15 @@ impl Engine {
             }
             needs.len() > before || take(scalar_of(marks, bits), id)
         });
-        if needs.len() > before { Err(Stop::Need) } else { Ok(()) }
+        if needs.len() > before {
+            return Err(Stop::Need);
+        }
+        self.spend(passed)
+    }
+    pub fn spend(&mut self, steps: u32) -> Found<()> {
+        self.spent += steps as u64;
+        let is_over = self.spent > MOST_STEPS && self.spent - self.spent_before > FEW_STEPS;
+        if is_over { Err(Stop::Later) } else { Ok(()) }
     }
 
     pub fn gather(&mut self, range: &Range) -> bool {
@@ -150,6 +164,7 @@ impl Engine {
             self.low = low;
         }
         self.here = id;
+        self.spent_before = self.spent;
         self.saw_itself = false;
         self.is_unsure = false;
         match self.work(id) {

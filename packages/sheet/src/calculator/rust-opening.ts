@@ -10,6 +10,7 @@ export class RustOpening {
   readonly #rust: RustCells
   readonly #workings: Workings
   readonly #evaluation: Evaluation
+  readonly #leftOff: CellNode[] = []
   constructor(rust: RustCells, workings: Workings, evaluation: Evaluation) {
     this.#rust = rust
     this.#workings = workings
@@ -40,6 +41,8 @@ export class RustOpening {
     for (const node of left) this.#takeBack(node)
     for (const node of cells.wakeAll([...rust.differing, ...cells.takeStale()]))
       evaluation.recordBefore(node, this.#savedOf(node))
+    for (const owner of this.#leftOff)
+      for (const node of this.#workings.spills.followersOf(owner)) this.#takeBack(node)
     return left
   }
   #savedOf(node: CellNode): Before {
@@ -68,6 +71,10 @@ export class RustOpening {
   #tellBlock(node: CellNode): boolean {
     const size = this.#workings.spills.asleepBy(node)
     if (size === undefined) return false
+    if (this.#evaluation.leftOff(node)) {
+      this.#leftOff.push(node)
+      return false
+    }
     const block = this.#evaluation.blockOf(node),
       values: Scalar[] = []
     for (let r = 0; r < size.rows; r++)

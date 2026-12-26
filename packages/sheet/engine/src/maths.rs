@@ -383,6 +383,11 @@ pub fn digits15(x: f64) -> f64 {
     }
     rounded_to(x, 15)
 }
+pub fn rounded15(x: f64, round: fn(f64) -> f64) -> f64 {
+    let twice = (x * 2.0).abs();
+    let away = (twice - (twice + 0.5).floor()).abs();
+    if twice < 1e14 && away > 2e-14 * twice.max(1.0) { round(x) } else { round(digits15(x)) }
+}
 pub fn round_half(x: f64) -> f64 {
     let below = x.floor();
     if x - below >= 0.5 { below + 1.0 } else { below }
@@ -397,7 +402,7 @@ pub fn round_to(x: f64, digits: f64, round: fn(f64) -> f64) -> f64 {
     if !size.is_finite() {
         return x;
     }
-    let size = round(digits15(size));
+    let size = rounded15(size, round);
     let result = if whole >= 0.0 { size / by } else { size * by };
     if x < 0.0 { 0.0 - result } else { result }
 }

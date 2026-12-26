@@ -216,6 +216,7 @@ export class Evaluation {
     this.#partner?.tell(node.value)
     return 'settled'
   }
+  readonly leftOff = (node: CellNode): boolean => !this.#blocks.has(node) && this.#listless.has(node)
   readonly solve = (members: readonly CellNode[]): boolean => {
     this.#solving = new Set(members)
     for (const node of members) {

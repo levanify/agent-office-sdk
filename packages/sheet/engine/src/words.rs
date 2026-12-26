@@ -1,4 +1,7 @@
+use std::cell::RefCell;
 use std::collections::HashMap;
+
+const MOST_COMPARED: usize = 200_000;
 
 #[link(wasm_import_module = "host")]
 unsafe extern "C" {
@@ -13,6 +16,9 @@ pub struct Words {
     all: Vec<Box<str>>,
     known: HashMap<Box<str>, u32>,
     numbers: HashMap<u32, f64>,
+    folds: RefCell<HashMap<u32, u32>>,
+    folded: RefCell<HashMap<Box<str>, u32>>,
+    compared: RefCell<HashMap<(u32, u32), i32>>,
 }
 
 impl Words {
@@ -36,6 +42,14 @@ impl Words {
         });
         if found.is_nan() { None } else { Some(found) }
     }
+    pub fn fold(&self, id: u32) -> u32 {
+        *self.folds.borrow_mut().entry(id).or_insert_with(|| {
+            let fold = self.at(id).to_lowercase().into_boxed_str();
+            let mut folded = self.folded.borrow_mut();
+            let next = folded.len() as u32;
+            *folded.entry(fold).or_insert(next)
+        })
+    }
     pub fn reads_as_number(text: &str) -> Option<f64> {
         let found = unsafe { number_in(text.as_ptr(), text.len()) };
         if found.is_nan() { None } else { Some(found) }
@@ -44,11 +58,17 @@ impl Words {
         a == b || same_text(self.at(a), self.at(b))
     }
     pub fn compare(&self, a: u32, b: u32) -> i32 {
-        if self.same(a, b) {
+        if a == b {
             return 0;
         }
-        let (a, b) = (self.at(a), self.at(b));
-        unsafe { compare_text(a.as_ptr(), a.len(), b.as_ptr(), b.len()) }
+        let mut compared = self.compared.borrow_mut();
+        if compared.len() > MOST_COMPARED {
+            compared.clear();
+        }
+        *compared.entry((a, b)).or_insert_with(|| {
+            let (a, b) = (self.at(a), self.at(b));
+            if same_text(a, b) { 0 } else { unsafe { compare_text(a.as_ptr(), a.len(), b.as_ptr(), b.len()) } }
+        })
     }
     pub fn of_number(&mut self, n: f64) -> u32 {
         if n.trunc() == n && n.abs() < 1e15 {

@@ -63,7 +63,7 @@ impl Engine {
             Scalar::Failure(failure) => return Err(Stop::Fail(failure)),
         })
     }
-    fn each_value(
+    pub fn each_value(
         &mut self,
         input: &Value,
         mut take: impl FnMut(&mut Engine, Scalar, bool) -> Found<()>,

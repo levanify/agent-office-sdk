@@ -7,17 +7,17 @@ use crate::program::{By, MOST_COLUMNS, MOST_ROWS};
 use crate::scalar::{Block, Failure, Found, Range, Scalar, Stop, Value};
 
 #[derive(Clone)]
-enum Line {
+pub enum Line {
     Range { range: Range, across: bool, length: u32 },
     Block { block: Rc<Block>, across: bool, line: u32, length: u32 },
 }
 impl Line {
-    fn length(&self) -> u32 {
+    pub fn length(&self) -> u32 {
         match self {
             Line::Range { length, .. } | Line::Block { length, .. } => *length,
         }
     }
-    fn at(&self, engine: &mut Engine, place: u32) -> Found<Scalar> {
+    pub fn at(&self, engine: &mut Engine, place: u32) -> Found<Scalar> {
         match self {
             Line::Range { range, across: true, .. } => engine.read(range, 0, place),
             Line::Range { range, .. } => engine.read(range, place, 0),
@@ -31,7 +31,7 @@ fn missing<T>() -> Found<T> {
 }
 
 impl Engine {
-    fn line(&self, table: &Value, across: bool, line: u32) -> Found<Line> {
+    pub fn line(&self, table: &Value, across: bool, line: u32) -> Found<Line> {
         match table {
             Value::Range(range) => {
                 let own = if across {
@@ -52,7 +52,7 @@ impl Engine {
             _ => Err(Stop::Fail(Failure::Value)),
         }
     }
-    fn same(&mut self, line: &Line, wanted: Scalar) -> Found<u32> {
+    pub fn same(&mut self, line: &Line, wanted: Scalar) -> Found<u32> {
         let target = match wanted {
             Scalar::Failure(failure) => return Err(Stop::Fail(failure)),
             Scalar::Null => Scalar::Number(0.0),
@@ -75,6 +75,7 @@ impl Engine {
                 return missing();
             }
         }
+        self.spend(line.length())?;
         for place in 0..line.length() {
             let value = line.at(self, place)?;
             if self.is_same(value, target) {
@@ -83,13 +84,13 @@ impl Engine {
         }
         missing()
     }
-    fn is_same(&mut self, value: Scalar, target: Scalar) -> bool {
+    pub fn is_same(&mut self, value: Scalar, target: Scalar) -> bool {
         match (value, target) {
             (Scalar::Text(a), Scalar::Text(b)) => self.words.same(a, b),
             _ => self.gap(value, target) == Some(0),
         }
     }
-    fn gap(&mut self, value: Scalar, target: Scalar) -> Option<i32> {
+    pub fn gap(&mut self, value: Scalar, target: Scalar) -> Option<i32> {
         match (value, target) {
             (Scalar::Number(_), Scalar::Number(_))
             | (Scalar::Text(_), Scalar::Text(_))
@@ -329,15 +330,8 @@ impl Engine {
         mut take: impl FnMut(&mut Engine, u32, u32, f64) -> Found<()>,
     ) -> Found<()> {
         let (rows, columns) = (ranges[0].rows(), ranges[0].columns());
-        let mut best: Option<(usize, Vec<u32>)> = None;
-        for (at, (range, &judge)) in ranges.iter().zip(judges).enumerate() {
-            if let Some(places) = self.places(range, judge) {
-                if best.as_ref().is_none_or(|(_, known)| places.len() < known.len()) {
-                    best = Some((at, places));
-                }
-            }
-        }
-        if let Some((_, places)) = best {
+        if let Some(places) = self.candidates(ranges, judges) {
+            self.spend(places.len() as u32)?;
             for place in places {
                 let (down, right) = if columns == 1 { (place, 0) } else { (0, place) };
                 if self.all_fit(ranges, judges, down, right)? {
@@ -353,6 +347,7 @@ impl Engine {
             wide = wide.max(columns);
             self.visit(range, |_, _| true)?;
         }
+        self.spend(tall.saturating_mul(wide))?;
         for down in 0..tall {
             for right in 0..wide {
                 if self.all_fit(ranges, judges, down, right)? {
