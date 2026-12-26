@@ -38,6 +38,7 @@ export interface RustWords {
 export interface ShapeCode {
   readonly code: readonly number[]
   readonly isWhole: boolean
+  readonly isList: boolean
   readonly hasNames: boolean
 }
 type Encoded = readonly number[] | undefined
@@ -71,7 +72,7 @@ export class ShapeEncoder {
     this.#namesFollowed = 0
     const formula = shape.at(at.rowKey, at.columnKey),
       isWhole = this.#own(formula, at),
-      tree = isWhole && isPlainSheet && fits(formula) ? treeOf(formula) : undefined,
+      tree = isWhole && isPlainSheet && (formula.kind === 'plain' || formula.kind === 'dynamic') ? treeOf(formula) : undefined,
       body =
         tree === undefined || asksIn(tree).length > 0
           ? undefined
@@ -79,6 +80,7 @@ export class ShapeEncoder {
     return {
       code: [Number(formula.kind === 'dynamic'), this.#references.length, ...this.#references.flat(), ...(body ?? [])],
       isWhole: body !== undefined,
+      isList: !fits(formula),
       hasNames: this.#hasNames,
     }
   }

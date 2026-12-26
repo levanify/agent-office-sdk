@@ -43,6 +43,9 @@ export interface RustExports {
   readonly tell_block: Taking<3>
   readonly spread_at: Taking<4>
   readonly is_owned: Taking<6>
+  readonly ask_where_covered: Taking<6>
+  readonly list_at: Taking<4>
+  readonly forget_list: Taking<4>
 }
 export interface RustHost {
   readonly workOut: (sheet: number, row: number, column: number) => number

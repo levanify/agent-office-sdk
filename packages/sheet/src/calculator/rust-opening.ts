@@ -37,6 +37,13 @@ export class RustOpening {
     yield* rust.running(isOver)
     evaluation.partnerWith(undefined, rust.lastOrder)
     cells.afterRust(rust)
+    for (const node of cells.all) {
+      if (node.kind !== 'spilling' || evaluation.before.has(node)) continue
+      const { state, value, relies } = node
+      evaluation.recordBefore(node, { state, value, relies })
+      node.value = rust.peek(node.sheet, node.row, node.column)
+      node.state = 'calculated'
+    }
     const left = cells.wakeAll(rust.unsure)
     for (const node of left) this.#takeBack(node)
     for (const node of cells.wakeAll([...rust.differing, ...cells.takeStale()]))

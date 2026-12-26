@@ -10,9 +10,10 @@ import { steps, weightOf, type CellNode } from './cell-node.ts'
 import { listShownBy, shownIn } from './shown-cells.ts'
 import { Signals } from './signals.ts'
 import type { Desktop } from './desktop.ts'
+import { KeptLists, type ListSize } from './kept-lists.ts'
 import type { Reads } from './reads.ts'
 import type { Ripple } from './ripple.ts'
-import type { Answer } from './rust-cells.ts'
+import type { Answer, RustCells } from './rust-cells.ts'
 import { Sparing } from './sparing.ts'
 import { Turn } from './turn.ts'
 import { WithoutAnAnswer, type Mood } from './without-an-answer.ts'
@@ -30,11 +31,10 @@ export class Evaluation {
   readonly #limit = new WorkLimit(this.signals)
   readonly spend = this.#limit.spend
   readonly attempt = this.#limit.attempt
-  readonly #blocks = new Map<CellNode, Block>()
+  readonly #blocks = new KeptLists()
   readonly #cramped = new Map<CellNode, Block>()
   readonly #keepList = (node: CellNode, list: Block | undefined): void => {
-    if (list === undefined) this.#blocks.delete(node)
-    else this.#blocks.set(node, list)
+    this.#blocks.keep(node, list)
   }
   readonly #cache = new SavedAnswers(
     (node) => this.#reads?.fingerprint(node),
@@ -117,10 +117,14 @@ export class Evaluation {
     return this.#untold.onlyExcel
   }
   readonly blockOf = (node: CellNode): Block | undefined => this.#blocks.get(node)
+  readonly sizeOf = (node: CellNode): ListSize | undefined => this.#blocks.sizeOf(node)
+  readonly shareListsWith = (rust: RustCells | undefined): void => {
+    this.#blocks.shareWith(rust)
+  }
   readonly crampedOf = (node: CellNode): Block | undefined => this.#cramped.get(node)
   readonly lacksList = (node: CellNode): boolean => this.#untold.listless.has(node)
   readonly drop = (node: CellNode): void => {
-    this.#blocks.delete(node)
+    this.#keepList(node, undefined)
     this.#untold.listless.delete(node)
     this.#cramped.delete(node)
     this.#untold.onlyExcel.delete(node)
@@ -246,7 +250,7 @@ export class Evaluation {
     this.#solving = new Set(members)
     for (const node of members) {
       node.step = steps.waiting
-      this.#blocks.delete(node)
+      this.#keepList(node, undefined)
       this.#untold.listless.delete(node)
       this.#cramped.delete(node)
     }

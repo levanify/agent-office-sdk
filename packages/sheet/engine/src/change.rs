@@ -28,6 +28,7 @@ pub struct Change {
     pub notes: Vec<Note>,
     pub must: HashSet<u32>,
     pub also: HashMap<u32, Vec<Range>>,
+    pub lists: Vec<u32>,
 }
 
 fn same(a: Scalar, b: Scalar) -> bool {
@@ -104,7 +105,7 @@ impl Engine {
         self.note_before(id);
         self.change.shapes.push((id, self.store.shape(id), self.store.marks(id) & THEIRS != 0));
         self.store.clear_mark(id, THEIRS | UNSURE);
-        self.store.set_shape(id, shape);
+        self.put_shape(id, shape);
         self.store.set_value(id, value);
         self.store.set_step(id, DONE);
         self.note_changed(id);
@@ -264,7 +265,7 @@ impl Engine {
         let change = std::mem::take(&mut self.change);
         if !keep {
             for &(id, shape, is_theirs) in change.shapes.iter().rev() {
-                self.store.set_shape(id, shape);
+                self.put_shape(id, shape);
                 if is_theirs {
                     self.store.add_mark(id, THEIRS);
                 }
@@ -275,6 +276,10 @@ impl Engine {
                 self.store.set_value(id, was);
             }
             self.unsure.truncate(change.unsure_before);
+            self.lists.undone += 1;
+            for id in change.lists {
+                self.forget_list(id);
+            }
         }
         self.start_again();
         self.lines.clear();

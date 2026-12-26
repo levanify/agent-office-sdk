@@ -6,10 +6,11 @@ use crate::ahead::Ahead;
 use crate::change::Change;
 use crate::graph::Graph;
 use crate::lines::Lines;
+use crate::lists::{Lists, shown};
 use crate::maths::agree;
 use crate::places::Places;
 use crate::program::Shape;
-use crate::scalar::{Failure, Found, Range, Scalar, Stop, Value};
+use crate::scalar::{Block, Failure, Found, Range, Scalar, Stop, Value};
 use crate::steps::Steps;
 use crate::store::{DONE, JOINED, NOWHERE, STEP, Store, UNSURE, WAITING, WORKING, scalar_of};
 use crate::words::Words;
@@ -81,6 +82,7 @@ pub struct Engine {
     pub saved: HashMap<u32, Scalar>,
     pub change: Change,
     pub ahead: Ahead,
+    pub lists: Lists,
 }
 
 impl Engine {
@@ -193,11 +195,31 @@ impl Engine {
             self.finish(id, Some(value));
             return Next::Worked;
         }
-        match self.work(id) {
+        self.lists.is_welcome = true;
+        let found = self.work(id);
+        self.lists.is_welcome = false;
+        if let (Ok(first), Some(list)) = (&found, self.lists.made.take()) {
+            return self.finish_list(id, *first, &list);
+        }
+        match found {
             Err(Stop::Later) => return Next::Ask(id),
             Err(Stop::Need) => self.wait(),
             Ok(value) => self.finish(id, Some(value)),
             Err(Stop::Fail(failure)) => self.finish(id, Some(Scalar::Failure(failure))),
+        }
+        Next::Worked
+    }
+    fn finish_list(&mut self, id: u32, first: Scalar, list: &Block) -> Next {
+        let entry = self.path.last().map_or(0, |top| top.entry);
+        let is_looped =
+            self.low < entry || self.saw_itself || self.joined.last().is_some_and(|&(_, joined)| joined >= entry);
+        if is_looped {
+            return Next::Ask(id);
+        }
+        let is_unsure = self.is_unsure;
+        self.finish(id, Some(first));
+        if !is_unsure {
+            self.spread_list(id, list);
         }
         Next::Worked
     }
@@ -284,16 +306,6 @@ impl Engine {
             }
         }
         found
-    }
-    pub fn owner(&self, id: u32) -> Option<u32> {
-        if id == NOWHERE {
-            return None;
-        }
-        let shape = self.shapes.get(self.store.shape(id) as usize).filter(|shape| shape.shown)?;
-        let (sheet, row, column) = self.store.place(id);
-        let its = &shape.references[0];
-        let at = |own: u32, by: i32| (own as i32 + by) as u32;
-        Some(self.store.id(sheet, at(row, its.from_row), at(column, its.from_column)))
     }
     pub fn solved(&mut self, ids: &[u32], is_solved: bool) {
         self.needs.clear();
@@ -430,7 +442,7 @@ impl Engine {
             self.store.set_order(id, self.order);
         }
     }
-    fn keep(&mut self, id: u32, value: Scalar) {
+    pub fn keep(&mut self, id: u32, value: Scalar) {
         let was = self.saved.remove(&id).unwrap_or_else(|| self.store.value(id));
         let same = match (was, value) {
             (Scalar::Number(a), Scalar::Number(b)) => agree(a, b),
@@ -456,13 +468,13 @@ impl Engine {
         let frame = Frame { sheet, row, column, shape, words: Default::default() };
         let value = self.eval(&frame, frame.shape.top)?;
         if frame.shape.arrays && value.many() {
+            let block = self.block(&frame, &value)?;
+            return self.makes_list(id, block);
+        }
+        if frame.shape.arrays && self.owns(id) > 0 {
             return Err(Stop::Later);
         }
-        Ok(match self.one(&frame, &value)?.finite() {
-            Scalar::Null => Scalar::Number(0.0),
-            Scalar::Number(0.0) => Scalar::Number(0.0),
-            other => other,
-        })
+        self.one(&frame, &value).map(shown)
     }
     pub fn one(&mut self, frame: &Frame, value: &Value) -> Found<Scalar> {
         match value {
@@ -483,7 +495,7 @@ impl Engine {
         }
     }
     pub fn put_formula(&mut self, id: u32, shape: u32) {
-        self.store.set_shape(id, shape);
+        self.put_shape(id, shape);
         self.store.set_step(id, WAITING);
     }
 }

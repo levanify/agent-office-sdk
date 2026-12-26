@@ -90,7 +90,7 @@ export class Spills {
     return found
   }
   fits(owner: CellNode): boolean {
-    const block = this.#evaluation.blockOf(owner),
+    const block = this.#evaluation.sizeOf(owner),
       asleep = this.#asleep.get(owner)
     if (asleep !== undefined && block === undefined) return false
     if (asleep !== undefined && block?.rows === asleep.rows && block.columns === asleep.columns)
@@ -149,7 +149,7 @@ export class Spills {
   }
   settle(owner: CellNode): readonly CellNode[] {
     if (owner.kind !== 'spilling') return []
-    const block = this.#evaluation.blockOf(owner)
+    const block = this.#evaluation.sizeOf(owner)
     if (block === undefined && this.#evaluation.lacksList(owner)) return []
     if (!this.noteCramped(owner) && block === undefined) this.#wanted.delete(owner)
     if (this.fits(owner)) return []

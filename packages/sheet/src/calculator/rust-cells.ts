@@ -8,6 +8,7 @@ import { generalText } from '../values/reading.ts'
 import { numberIn } from '../values/typed-number.ts'
 import type { Range } from '../values/value.ts'
 import type { CellNode, Spot } from './cell-node.ts'
+import type { WrittenList } from './kept-lists.ts'
 import type { RustEngine, RustExports, RustModule } from './rust-module.ts'
 import type { ShapeEncoder } from './rust-shapes.ts'
 
@@ -130,7 +131,7 @@ export class RustCells {
       code = encoded?.code ?? [0, 0],
       room = this.#engine.room_for(code.length * 4 + 8)
     new Int32Array(this.#home.buffer(), room, code.length).set(code)
-    const isWhole = this.#engine.add_shape(this.#at, code.length) !== 0 && encoded?.isWhole === true,
+    const isWhole = this.#engine.add_shape(this.#at, code.length) !== 0 && encoded?.isWhole === true && !encoded.isList,
       made = { number: this.#shapesAdded++, isWhole }
     if (encoded?.hasNames === true) this.#named.push(made.number)
     on.set(shape, made)
@@ -255,6 +256,16 @@ export class RustCells {
   }
   readonly isOwned = ({ sheet, row, column }: CellAt, owner: CellAt): boolean =>
     this.#engine.is_owned(this.#at, sheet, row, column, owner.row, owner.column) !== 0
+  readonly listAt = ({ sheet, row, column }: CellAt): WrittenList | undefined => {
+    const rows = this.#engine.list_at(this.#at, sheet, row, column)
+    if (rows === 0) return undefined
+    const [columns = 0, write = 0, undone = 0] = new Uint32Array(this.#home.buffer(), this.#engine.room_for(16), 3)
+    return { rows, columns, write, undone }
+  }
+  readonly forgetList = ({ sheet, row, column }: CellAt): void =>
+    void this.#engine.forget_list(this.#at, sheet, row, column)
+  readonly askWhereCovered = ({ sheet, fromRow, fromColumn, toRow, toColumn }: Range): void =>
+    void this.#engine.ask_where_covered(this.#at, sheet, fromRow, fromColumn, toRow, toColumn)
   #written(value: Scalar): number {
     const [tag, bits] = this.#packed(value),
       at = this.#engine.room_for(bytesEach),

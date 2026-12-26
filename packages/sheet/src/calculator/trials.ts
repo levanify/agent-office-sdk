@@ -183,7 +183,7 @@ export class Trials {
       : undefined
   }
   #lookedAt(node: CellNode): readonly Range[] {
-    const block = node.kind === 'spilling' ? (this.#looking.blockOf(node) ?? this.#looking.crampedOf(node)) : undefined
+    const block = node.kind === 'spilling' ? (this.#looking.sizeOf(node) ?? this.#looking.crampedOf(node)) : undefined
     return [...[...(node.watching ?? [])].map((w) => w.range), ...(block === undefined ? [] : [roomFor(node, block)])]
   }
 }

@@ -40,7 +40,7 @@ impl Engine {
         }
         let is_plain = |id: &u32| {
             let shape = &self.shapes[self.store.shape(*id) as usize];
-            shape.ours && !shape.shown && !self.change.must.contains(id) && self.store.marks(*id) & UNSURE == 0
+            shape.ours && !shape.shown && self.owns(*id) == 0 && !self.change.must.contains(id) && self.store.marks(*id) & UNSURE == 0
         };
         if !members.iter().all(is_plain) {
             return Rounds::NotOurs;

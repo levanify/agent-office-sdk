@@ -2,6 +2,7 @@ import type { Scalar } from '../model/cell.ts'
 import { Block, Range, failures, type Value } from '../values/value.ts'
 import { steps, type CellNode } from './cell-node.ts'
 import type { Desktop } from './desktop.ts'
+import type { KeptLists } from './kept-lists.ts'
 import { NewCells } from './new-cells.ts'
 import type { Before } from './saved-answers.ts'
 import { shownIn } from './shown-cells.ts'
@@ -10,7 +11,7 @@ import type { Signals } from './signals.ts'
 interface Ways {
   readonly signals: Signals
   readonly spend: (work: number) => void
-  readonly blocks: ReadonlyMap<CellNode, Block>
+  readonly blocks: Pick<KeptLists, 'get'>
   readonly keep: (node: CellNode, block: Block | undefined) => void
   readonly cramp: (node: CellNode, block: Block) => void
   readonly listless: ReadonlySet<CellNode>

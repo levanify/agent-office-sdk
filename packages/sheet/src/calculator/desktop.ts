@@ -346,7 +346,7 @@ export class Desktop implements Workplace {
       node = this.#cells.at(value.sheet, value.fromRow, value.fromColumn)
     if (value.single && node?.kind === 'plain') return value
     if (!value.single || node?.kind !== 'spilling') return failures.reference
-    const block = this.#evaluation.blockOf(node)
+    const block = this.#evaluation.sizeOf(node)
     if (block === undefined) {
       if (typeof first === 'object' && first !== null && first.error === '#SPILL!') return failures.reference
       return this.#noted(lastSpilled(value, node, this.#cells, this.spend))

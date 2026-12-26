@@ -17,6 +17,7 @@ import type { RustModule } from './rust-module.ts'
 import { ShapeEncoder } from './rust-shapes.ts'
 import { Ripple } from './ripple.ts'
 import { Spills } from './spills.ts'
+import { askWhereCovered } from './room.ts'
 import { Standing } from './standing.ts'
 
 const cellsAtOnce = 2_000
@@ -60,6 +61,7 @@ export class Workings {
     this.spills = new Spills(this.cells, evaluation)
     this.#evaluation = evaluation
     evaluation.asleepWith((node) => this.spills.asleepBy(node)?.count ?? 0)
+    evaluation.shareListsWith(rust)
     evaluation.forget()
     evaluation.sitAt(this.desk, this.reads, this.ripple)
     if (rust !== undefined) {
@@ -92,6 +94,7 @@ export class Workings {
   }
   #adoptSleeping(): void {
     this.cells.rust?.flush()
+    if (this.cells.rust !== undefined) askWhereCovered(this.cells, this.cells.rust)
     for (const spill of this.cells.takeSpills()) {
       const owner = this.cells.at(spill.sheet, spill.row, spill.column)
       if (owner?.kind === 'spilling' && !this.cells.isGuest(owner)) this.spills.adoptAsleep(owner, spill)

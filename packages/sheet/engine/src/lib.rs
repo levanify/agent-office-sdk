@@ -7,6 +7,7 @@ mod functions;
 mod graph;
 mod judge;
 mod lines;
+mod lists;
 mod lookups;
 mod maths;
 mod places;
@@ -278,10 +279,39 @@ pub unsafe extern "C" fn put_awake(engine: *mut Engine, sheet: u32, row: u32, co
     let has_shape = engine.store.shape(id) != NOWHERE;
     let calculates = how & 1 != 0;
     if calculates != has_shape || how & 4 != 0 {
-        engine.store.set_shape(id, if calculates { bare } else { NOWHERE });
+        engine.put_shape(id, if calculates { bare } else { NOWHERE });
         engine.store.add_mark(id, THEIRS);
     }
     if how & 2 != 0 { engine.store.add_mark(id, UNSURE) } else { engine.store.clear_mark(id, UNSURE) }
+}
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn ask_where_covered(
+    engine: *mut Engine,
+    sheet: u32,
+    from_row: u32,
+    from_column: u32,
+    to_row: u32,
+    to_column: u32,
+) {
+    unsafe { &mut *engine }.ask_where_covered(&Range { sheet, from_row, from_column, to_row, to_column });
+}
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn list_at(engine: *mut Engine, sheet: u32, row: u32, column: u32) -> u32 {
+    let engine = unsafe { &*engine };
+    let list = engine.list_at(engine.store.id(sheet, row, column));
+    list.map_or(0, |list| {
+        let into = room(2);
+        unsafe {
+            *into = list.columns as u64 | (list.write as u64) << 32;
+            *into.add(1) = engine.lists.undone as u64;
+        }
+        list.rows
+    })
+}
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn forget_list(engine: *mut Engine, sheet: u32, row: u32, column: u32) {
+    let engine = unsafe { &mut *engine };
+    engine.forget_list(engine.store.id(sheet, row, column));
 }
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn work_needs(engine: *mut Engine) -> i32 {

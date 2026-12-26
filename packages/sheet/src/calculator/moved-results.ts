@@ -148,7 +148,7 @@ export class ResultWriter {
             : undefined,
       }
     }
-    const block = this.#evaluation.blockOf(node),
+    const block = this.#evaluation.sizeOf(node),
       area = block === undefined || sheet === undefined ? undefined : areaOfBox(sheet, roomFor(node, block)),
       had = cell?.formula?.area
     const grown =
