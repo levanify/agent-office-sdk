@@ -6,12 +6,14 @@ import type { Workbook } from '../model/open-workbook.ts'
 import { boxIn } from '../model/boxes.ts'
 import { agree, sameScalar } from './agreeing.ts'
 import type { CellNode } from './cell-node.ts'
-import { besideOwner, Cells, load, type LineReading } from './cells.ts'
+import { besideOwner, Cells, type LineReading } from './cells.ts'
+import { load } from './loaded-cell.ts'
 import { Desktop } from './desktop.ts'
 import type { Evaluation } from './evaluation.ts'
 import { Reads } from './reads.ts'
-import { suitsRust, RustCells } from './rust-cells.ts'
-import { engineShelf } from './rust-module.ts'
+import { RustCells } from './rust-cells.ts'
+import { suitsRust } from './suits-rust.ts'
+import type { RustModule } from './rust-module.ts'
 import { ShapeEncoder } from './rust-shapes.ts'
 import { Ripple } from './ripple.ts'
 import { Spills } from './spills.ts'
@@ -28,13 +30,22 @@ export class Workings {
   readonly #evaluation: Evaluation
   readonly #ownLinks = new Set<CellNode>()
   #orphans: readonly CellNode[] = []
-  constructor(book: Workbook, evaluation: Evaluation, readsLines?: LineReading, desk?: Desktop, start: Start = atOnce) {
+  constructor(
+    book: Workbook,
+    evaluation: Evaluation,
+    readsLines?: LineReading,
+    desk?: Desktop,
+    start: Start = atOnce,
+    engine?: RustModule,
+  ) {
     desk?.leave()
     const filling: Steps<void>[] = [],
-      { module, leastFormulas } = engineShelf,
       rust =
-        module !== undefined && desk === undefined && readsLines !== 'cell by cell' && suitsRust(book, leastFormulas)
-          ? new RustCells(module, book)
+        engine !== undefined &&
+        desk === undefined &&
+        readsLines !== 'cell by cell' &&
+        suitsRust(book, engine.leastFormulas)
+          ? new RustCells(engine, book)
           : undefined,
       cells = new Cells(book, readsLines, (steps) => void filling.push(steps), rust)
     this.cells = cells

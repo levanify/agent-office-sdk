@@ -6,71 +6,26 @@ import { walkCells } from '../model/row-cells.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import type { LineIndex } from '../values/line-index.ts'
 import type { Block, Range } from '../values/value.ts'
-import { asleep, CellGrid, onlyValue } from './cell-grid.ts'
-import { CellNode, steps, type Home, type Place } from './cell-node.ts'
+import { asleep, onlyValue, type CellGrid } from './cell-grid.ts'
+import { CellNode, type Place } from './cell-node.ts'
+import { LeftSaved } from './left-saved.ts'
+import { holdsSomething, isPlain, load, wakingKind } from './loaded-cell.ts'
 import type { PlacedCell } from './moved-results.ts'
 import type { CellAt, RustCells } from './rust-cells.ts'
-import { SheetLines } from './sheet-lines.ts'
-import { WatchedRanges } from './watched-ranges.ts'
+import { columnsInSheet, SheetCells } from './sheet-cells.ts'
+import type { WatchedRanges } from './watched-ranges.ts'
 
-const columnsInSheet = 16_385,
-  cellsAtOnce = 2_000
+const cellsAtOnce = 2_000
 export const besideOwner = 0.5
-interface LeftSaved {
-  readonly owner: CellNode
-  readonly to: number
-}
-interface Extent {
-  readonly rows: number
-  readonly columns: number
-}
 export interface SleepingSpill {
   readonly sheet: number
   readonly row: number
   readonly column: number
-  rows: number
-  columns: number
-  count: number
+  readonly rows: number
+  readonly columns: number
+  readonly count: number
 }
 export type LineReading = 'from an index' | 'cell by cell'
-class SheetCells {
-  readonly sheet: SheetReader
-  readonly watched = new WatchedRanges()
-  readonly #empty = new Map<number, CellNode>()
-  #lines: SheetLines
-  #home: Home
-  #grid = new CellGrid()
-  constructor(sheet: SheetReader, number: number, nodes: readonly CellNode[], rust: RustCells | undefined) {
-    this.sheet = sheet
-    this.#lines = new SheetLines(this.#grid, nodes, rust === undefined ? undefined : { number, rust })
-    this.#home = { number, id: sheet.id, lines: this.#lines }
-  }
-  get grid(): CellGrid {
-    return this.#grid
-  }
-  get home(): Home {
-    return this.#home
-  }
-  get lines(): SheetLines {
-    return this.#lines
-  }
-  close(): void {
-    this.#empty.clear()
-    this.#grid = new CellGrid()
-    this.#lines = new SheetLines(this.#grid, [])
-    this.#home = { ...this.#home, lines: this.#lines }
-  }
-  emptyAt(row: number, column: number): CellNode | undefined {
-    return this.#empty.get(row * columnsInSheet + column)
-  }
-  keepEmpty(node: CellNode): void {
-    this.#empty.set(node.at.row * columnsInSheet + node.at.column, node)
-  }
-  fill(node: CellNode): void {
-    this.#empty.delete(node.at.row * columnsInSheet + node.at.column)
-    this.grid.put(node.at.row, node.at.column, node.at.id)
-  }
-}
 export class Cells {
   readonly #book: WorkbookReader
   readonly #sheets: readonly SheetCells[]
@@ -177,23 +132,12 @@ export class Cells {
       if (node.kind === 'shown' && node.owner !== undefined) node.rank = node.owner.rank + besideOwner
   }
   readonly takeStale = (): readonly CellAt[] => this.#stale.splice(0)
-  readonly #leftSaved = new Map<number, LeftSaved[]>()
-  readonly leaveSaved = (owner: CellNode, { rows, columns }: Extent): void => {
-    for (let row = owner.row; row < owner.row + rows; row++) {
-      const key = owner.sheet * mostRows + row,
-        known = this.#leftSaved.get(key),
-        its = { owner, to: owner.column + columns }
-      if (known === undefined) this.#leftSaved.set(key, [its])
-      else known.push(its)
-    }
-  }
+  readonly #leftSaved = new LeftSaved()
+  readonly leaveSaved = this.#leftSaved.leave
   #isConfirmed = false
   #staysSaved(sheet: number, row: number, column: number): boolean {
-    if (this.#leftSaved.size === 0) return false
-    const saved = this.#leftSaved.get(sheet * mostRows + row),
-      isIn = ({ owner, to }: LeftSaved): boolean =>
-        column >= owner.column && column < to && this.#rust?.isOwned({ sheet, row, column }, owner) === true
-    return saved?.some(isIn) === true
+    const isOwned = (owner: CellNode): boolean => this.#rust?.isOwned({ sheet, row, column }, owner) === true
+    return this.#leftSaved.has({ sheet, row, column }, isOwned)
   }
   readonly eachAsleep = (take: (sheet: SheetId, row: RowKey, column: ColumnKey) => void): void => {
     if (this.#rust === undefined) return
@@ -367,10 +311,12 @@ export class Cells {
     const at = { sheet, row, column },
       key = (sheet * mostRows + from.row) * columnsInSheet + from.column,
       known = this.#spills.get(key) ?? { sheet, row: from.row, column: from.column, rows: 1, columns: 1, count: 0 }
-    known.rows = Math.max(known.rows, row - from.row + 1)
-    known.columns = Math.max(known.columns, column - from.column + 1)
-    known.count++
-    this.#spills.set(key, known)
+    this.#spills.set(key, {
+      ...known,
+      rows: Math.max(known.rows, row - from.row + 1),
+      columns: Math.max(known.columns, column - from.column + 1),
+      count: known.count + 1,
+    })
     const state = cell.result?.state
     if (state !== 'saved' && state !== 'calculated') this.#stale.push(at)
     rust.putShown(at, from, shownValue(cell))
@@ -445,37 +391,5 @@ export class Cells {
         },
       })
     }
-  }
-}
-const wakingKind = (shape: FormulaShape | undefined): 'shown' | 'spilling' | 'plain' =>
-  shape === undefined ? 'shown' : shape.kind === 'dynamic' ? 'spilling' : 'plain'
-const isPlain = (cell: Cell): boolean => cell.formula === undefined && cell.spilledFrom === undefined
-const holdsSomething = (cell: Cell): boolean =>
-  cell.typed !== null || cell.formula !== undefined || cell.result !== undefined || cell.spilledFrom !== undefined
-export function load(node: CellNode, cell: Cell | undefined): void {
-  node.value = shownValue(cell)
-  node.state = cell?.result?.state ?? 'none'
-  node.step = steps.done
-  node.relies = false
-  if (cell?.spilledFrom !== undefined) {
-    node.kind = 'shown'
-    return
-  }
-  switch (cell?.formula?.kind) {
-    case undefined:
-      node.kind = 'typed'
-      node.state = 'none'
-      return
-    case 'plain':
-      node.kind = 'plain'
-      return
-    case 'array':
-      node.kind = 'block'
-      return
-    case 'dynamic':
-      node.kind = 'spilling'
-      return
-    case 'data_table':
-      node.kind = 'data table'
   }
 }

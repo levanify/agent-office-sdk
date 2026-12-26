@@ -125,11 +125,9 @@ export class Trials {
     for (const node of this.#looking.before.keys()) rust.putAwake(node)
     const trying = { rust, workings: this.#workings, evaluation: this.#looking, settings: this.#settings, most },
       trials = new RustTrials(trying, layout.inputs, results)
-    let isRound = false,
-      done = 0,
-      missed = 0
+    const count = { done: 0, missed: 0, round: 0 }
     const slowly = (values: readonly Scalar[]): Outcome | undefined => {
-      if (done === 0 || missed++ === mostMissed) return undefined
+      if (count.done === 0 || count.missed++ === mostMissed) return undefined
       trials.end()
       const reached = ripple.within(layout.inputs, most)
       return reached === undefined
@@ -139,12 +137,12 @@ export class Trials {
     const found = this.#tried(owner, layout, (values) => {
       const worked = trials.attempt(values)
       if (worked === undefined) return slowly(values)
-      isRound = axes.some(trials.reaches)
-      done++
-      return isRound ? undefined : this.#outcome(worked, results)
+      count.done++
+      if (axes.some(trials.reaches)) count.round++
+      return count.round > 0 ? undefined : this.#outcome(worked, results)
     })
     trials.end()
-    return isRound ? this.#untold(owner) : done > 0 && missed <= mostMissed ? found : 'beyond'
+    return count.round > 0 ? this.#untold(owner) : count.done > 0 && count.missed <= mostMissed ? found : 'beyond'
   }
   #tried(owner: CellNode, layout: TableLayout, attempt: Attempt): Block | undefined {
     const { desk, standing } = this.#workings,

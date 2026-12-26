@@ -71,6 +71,11 @@ describe('the settings of a server', () => {
     expect(await read({ OFFICE_WORKER_MEMORY: '4096' })).toMatchObject({ workerMemory: 4096 })
     expect('workerMemory' in (await read({ OFFICE_WORKER_MEMORY: '2048' }))).toBe(false)
   })
+  it('V01 calculates with the usual engine unless a file with another one is named', async () => {
+    expect('rustEngine' in (await read({}))).toBe(false)
+    expect('rustEngine' in (await read({ OFFICE_RUST_ENGINE: ' ' }))).toBe(false)
+    expect(await read({ OFFICE_RUST_ENGINE: '/data/engine.wasm' })).toMatchObject({ rustEngine: '/data/engine.wasm' })
+  })
   it.each<readonly [string, Environment]>([
     ['OFFICE_ADDRESS', { OFFICE_ADDRESS: undefined }],
     ['OFFICE_ADDRESS', { OFFICE_ADDRESS: '  ' }],

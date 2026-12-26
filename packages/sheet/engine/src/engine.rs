@@ -171,7 +171,7 @@ impl Engine {
                 self.path.pop();
                 return Next::Worked;
             }
-            if self.makes_ready(id) {
+            if self.change.is_open && self.makes_ready(id) {
                 return Next::Worked;
             }
             self.entered += 1;

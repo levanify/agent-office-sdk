@@ -9,6 +9,7 @@ import { registryOf } from '../artifacts/registry.ts'
 import { Workbench, type TaskName, type Tasks } from '../artifacts/workbench.ts'
 import { picturePainter } from '../pictures/painter.ts'
 import { joinedTypes } from './joined-types.ts'
+import { rustEngineAt } from './rust-engine.ts'
 import { workFor } from './work-for.ts'
 
 function usesPdf(input: Tasks[TaskName]['takes']): boolean {
@@ -18,9 +19,11 @@ function usesPdf(input: Tasks[TaskName]['takes']): boolean {
 }
 
 workFor(async (report) => {
-  const given = z.object({ fontFolder: z.url(), pdfiumFile: z.url() }).parse(workerData)
+  const given = z
+    .object({ fontFolder: z.url(), pdfiumFile: z.url(), rustEngine: z.string().optional() })
+    .parse(workerData)
   const fontFolder = new URL(given.fontFolder)
-  const office = await joinedTypes(fontFolder),
+  const office = await joinedTypes(fontFolder, undefined, await rustEngineAt(given.rustEngine)),
     painter = await picturePainter(fontFolder)
   const defaults = new Workbench(registryOf(office), painter, report, () => {
     Bun.gc(true)

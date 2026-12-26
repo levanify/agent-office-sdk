@@ -1,7 +1,10 @@
 import type { RustExports, RustHost, RustModule } from '@office/sheet'
+import { readFile } from 'node:fs/promises'
+import { resolve } from 'node:path'
 import { z } from 'zod'
+import { CannotStart } from './cannot-start.ts'
 
-const names = [
+const names = (): readonly (keyof RustExports)[] => [
   'room_for',
   'open',
   'function_number',
@@ -41,25 +44,25 @@ const names = [
   'tell_block',
   'spread_at',
   'is_owned',
-] as const satisfies readonly (keyof RustExports)[]
+]
 const Calls = z.custom<RustExports>(
     (value) =>
       typeof value === 'object' &&
       value !== null &&
-      names.every((name) => name in value && typeof Reflect.get(value, name) === 'function'),
+      names().every((name) => name in value && typeof Reflect.get(value, name) === 'function'),
   ),
   roomForNumber = 64
 
-export function rustModule(bytes: BufferSource): RustModule {
+const worthStarting = 1_000
+export function rustModule(bytes: BufferSource, leastFormulas = worthStarting): RustModule {
   const module = new WebAssembly.Module(bytes)
   return {
+    leastFormulas,
     start: ({ workOut, goRound, circleStands, circleSolved, numberIn, compare, same, textOf }: RustHost) => {
-      const reader = new TextDecoder(),
-        writer = new TextEncoder()
+      const reader = new TextDecoder()
       const buffer = (): ArrayBufferLike => memory.buffer,
         textAt = (at: number, length: number): string => reader.decode(new Uint8Array(buffer(), at, length)),
-        putText = (text: string, at: number, most: number): number =>
-          writer.encodeInto(text, new Uint8Array(buffer(), at, most)).written
+        putText = (text: string, at: number, most: number): number => Buffer.from(buffer(), at, most).write(text)
       const { exports } = new WebAssembly.Instance(module, {
           host: {
             work_out: workOut,
@@ -77,5 +80,16 @@ export function rustModule(bytes: BufferSource): RustModule {
         memory = z.instanceof(WebAssembly.Memory).parse(exports['memory'])
       return { calls: Calls.parse(exports), buffer, textAt, putText }
     },
+  }
+}
+export async function rustEngineAt(path: string | undefined): Promise<RustModule | undefined> {
+  if (path === undefined) return undefined
+  const bytes = await readFile(resolve(path)).catch((error: unknown) => {
+    throw new CannotStart(`The calculation engine ${path} cannot be read. Check the path`, { cause: error })
+  })
+  try {
+    return rustModule(bytes)
+  } catch (error) {
+    throw new CannotStart(`The file ${path} is not a calculation engine. Build it again`, { cause: error })
   }
 }

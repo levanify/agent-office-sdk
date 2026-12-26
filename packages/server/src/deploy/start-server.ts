@@ -1,5 +1,5 @@
 import { access, constants, mkdir, readdir, readFile } from 'node:fs/promises'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { People, ProjectOptions } from '@agent-access/client'
 import { isRefusal } from '@office/core'
@@ -16,6 +16,7 @@ import { pdfiumFile, pdfReading } from './pdf-reading.ts'
 import { joinedTypes } from './joined-types.ts'
 import { mustKeep, ownList, promisesAt, writeDown, type PromisePlace } from './kept-promises.ts'
 import { after, every } from './lifetime.ts'
+import { rustEngineAt } from './rust-engine.ts'
 import { recordOf } from './record.ts'
 import { catchUp } from '../store/db/taken-away.ts'
 import { WorkerPool, type PoolOptions } from './worker-pool.ts'
@@ -32,6 +33,7 @@ export interface StartOptions extends Pick<
   readonly record?: string
   readonly announced?: Announced
   readonly pdfPages?: boolean
+  readonly rustEngine?: string
   readonly address: string
   readonly people: (project: ProjectOptions) => People
   readonly port: number
@@ -57,6 +59,7 @@ export const fileWorkers = (
   fontFolder: URL,
   report: (error: unknown) => void,
   limits: Pick<PoolOptions, 'workers' | 'seconds' | 'secondsToStart' | 'megabytes' | 'sockets' | 'pdfPages'> = {},
+  rustEngine?: string,
 ): WorkerPool =>
   new WorkerPool({
     ...limits,
@@ -64,7 +67,11 @@ export const fileWorkers = (
       ? {}
       : { sockets: ['/workers/first/work', '/workers/second/work'] }),
     entry: new URL('./file-worker.ts', import.meta.url),
-    gives: { fontFolder: fontFolder.href, pdfiumFile: pdfiumFile() },
+    gives: {
+      fontFolder: fontFolder.href,
+      pdfiumFile: pdfiumFile(),
+      ...(rustEngine === undefined ? {} : { rustEngine: resolve(rustEngine) }),
+    },
     report,
   })
 
@@ -146,6 +153,7 @@ export async function startServer({
   record,
   announced,
   pdfPages: pages = false,
+  rustEngine,
   licence: given,
   report = toTheLog,
   tell = toTheLog,
@@ -174,7 +182,11 @@ export async function startServer({
   const own = announced ?? (await ownList()),
     promises = await promisesAt(place, own),
     pdfium = pages ? await pdfReading(pdfiumFile(), fontFolder) : undefined,
-    types = await joinedTypes(fontFolder, (fonts) => (pages ? [pdfPages(fonts, pdfium)] : [])),
+    types = await joinedTypes(
+      fontFolder,
+      (fonts) => (pages ? [pdfPages(fonts, pdfium)] : []),
+      await rustEngineAt(rustEngine),
+    ),
     office = createServer({
       ...options,
       outside,
@@ -185,10 +197,15 @@ export async function startServer({
         promises.size === 0
           ? types
           : saying(types, (type, edit) => (pages && type === 'pdf') || promises.has(nameOfEdit(type, edit))),
-      workshop: fileWorkers(fontFolder, report, {
-        pdfPages: pages,
-        ...(options.workerMemory === undefined ? {} : { megabytes: options.workerMemory }),
-      }),
+      workshop: fileWorkers(
+        fontFolder,
+        report,
+        {
+          pdfPages: pages,
+          ...(options.workerMemory === undefined ? {} : { megabytes: options.workerMemory }),
+        },
+        rustEngine,
+      ),
       ...(licence === undefined ? {} : { licence }),
       ...(inChat === undefined ? {} : { inChat }),
       morePages: (http) => {

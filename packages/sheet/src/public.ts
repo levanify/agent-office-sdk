@@ -14,6 +14,7 @@ import {
   putMarginBack,
 } from '@office/draw'
 import { startingToCalculate } from './calculator/calculate.ts'
+import type { RustExports, RustHost, RustModule } from './calculator/rust-module.ts'
 import { settlingFirst } from './changing/settling-first.ts'
 import {
   catchUp,
@@ -172,11 +173,12 @@ const registered = () => [
   addShape,
 ]
 export type WorkbookEdit = EditCommand<ReturnType<typeof registered>[number]>
-function* opening(snapshot: Uint8Array, isOver = neverOver): Steps<Workbook> {
-  const book = yield* openingSnapshot(snapshot)
-  yield* startingToCalculate(book, isOver)
-  return book
-}
+const openingWith = (engine?: RustModule) =>
+  function* (snapshot: Uint8Array, isOver = neverOver): Steps<Workbook> {
+    const book = yield* openingSnapshot(snapshot)
+    yield* startingToCalculate(book, isOver, engine)
+    return book
+  }
 export const sheet = defineType<WorkbookReader, Workbook>()({
   name: 'spreadsheet',
   inverses: [putBack, restoreAxes, putMarginBack, ...chartInverses()],
@@ -187,8 +189,8 @@ export const sheet = defineType<WorkbookReader, Workbook>()({
   selections: spreadsheetSelections,
   checkpoint: (book) => book.checkpoint(),
   empty: (title) => saveSnapshot(emptyWorkbook(title)),
-  open: (snapshot) => atOnce(opening(snapshot)),
-  opening,
+  open: (snapshot) => atOnce(openingWith()(snapshot)),
+  opening: openingWith(),
   save: saveSnapshot,
   begin: (book, edits) => {
     book.takeAsked()
@@ -203,6 +205,11 @@ export const sheet = defineType<WorkbookReader, Workbook>()({
   putResults,
   startFrom,
   midway: { behind: (book) => !settledNow(book), joined: joinedResults, putEarlier, settlingFirst },
+})
+export const sheetWith = (engine: RustModule): typeof sheet => ({
+  ...sheet,
+  open: (snapshot) => atOnce(openingWith(engine)(snapshot)),
+  opening: openingWith(engine),
 })
 export const cameBack = cameBackTo(sheet)
 export { cellsWritten } from './changing/cells-written.ts'
@@ -252,4 +259,4 @@ export type {
   WorkbookSources,
 } from './sdk/workbook-session.ts'
 export { passwordEncryption, type FileProtection, type OfficeEncryption, type ProtectionRequest } from '@office/draw'
-export { engineShelf, type RustExports, type RustHost, type RustModule } from './calculator/rust-module.ts'
+export type { RustExports, RustHost, RustModule }

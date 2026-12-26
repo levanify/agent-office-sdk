@@ -14,7 +14,7 @@ import { namedIn } from './named-in.ts'
 import type { Names } from './names.ts'
 import { treeOf } from './patterns.ts'
 
-const operators = ['+', '-', '*', '/', '^', '&', '=', '<>', '<', '>', '<=', '>='],
+const operators: readonly string[] = ['+', '-', '*', '/', '^', '&', '=', '<>', '<', '>', '<=', '>='],
   codes = {
     value: 0,
     omitted: 1,
@@ -29,8 +29,6 @@ const operators = ['+', '-', '*', '/', '^', '&', '=', '<>', '<', '>', '<=', '>='
     word: 10,
     named: 11,
   } as const,
-  numberBits = new Float64Array(1),
-  numberWords = new Int32Array(numberBits.buffer),
   fixedRows = 5,
   fixedColumns = 10
 export interface RustWords {
@@ -55,6 +53,7 @@ export class ShapeEncoder {
   readonly #cells: Cells
   readonly #names: Names
   readonly #words: RustWords
+  readonly #numbers = new DataView(new ArrayBuffer(8))
   #references: (readonly number[])[] = []
   #slots = 0
   #hasNames = false
@@ -121,8 +120,8 @@ export class ShapeEncoder {
     if (typeof value === 'boolean') return [2, Number(value)]
     if (typeof value === 'string') return [3, this.#words.numberOf(value)]
     if (typeof value === 'object') return 'error' in value ? [4, errorCodes.indexOf(value.error)] : undefined
-    numberBits[0] = value
-    return [1, numberWords[0] ?? 0, numberWords[1] ?? 0]
+    this.#numbers.setFloat64(0, value, true)
+    return [1, this.#numbers.getInt32(0, true), this.#numbers.getInt32(4, true)]
   }
   #encode(tree: Tree, at: Spot, scope: Scope): Encoded {
     const inside = { ...scope, last: false },
@@ -162,7 +161,13 @@ export class ShapeEncoder {
         return this.#name(tree, at, scope)
       case 'call':
         return this.#call(tree, at, inside)
-      default:
+      case 'apply':
+      case 'intersection':
+      case 'range':
+      case 'spilled':
+      case 'spot':
+      case 'table':
+      case 'union':
         return undefined
     }
   }

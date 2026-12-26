@@ -61,21 +61,6 @@ export interface RustEngine {
   readonly putText: (text: string, at: number, most: number) => number
 }
 export interface RustModule {
+  readonly leastFormulas: number
   readonly start: (host: RustHost) => RustEngine
 }
-const worthStarting = 1_000
-export class EngineShelf {
-  #module: RustModule | undefined
-  #leastFormulas = worthStarting
-  get leastFormulas(): number {
-    return this.#leastFormulas
-  }
-  get module(): RustModule | undefined {
-    return this.#module
-  }
-  readonly put = (module: RustModule | undefined, leastFormulas = worthStarting): void => {
-    this.#module = module
-    this.#leastFormulas = leastFormulas
-  }
-}
-export const engineShelf = new EngineShelf()

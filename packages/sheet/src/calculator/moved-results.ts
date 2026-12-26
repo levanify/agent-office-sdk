@@ -62,8 +62,9 @@ export class ResultWriter {
       this.#book.putResult(sheetId, rowKey, columnKey, resultOf(node))
   }
 
-  writtenByRust(changed: readonly ChangedCell[], others: Set<CellNode>): readonly MovedResult[] {
+  writtenByRust(changed: readonly ChangedCell[], beside: Iterable<CellNode>): readonly MovedResult[] {
     const { cells, desk } = this.#workings(),
+      others = new Set(beside),
       moved: MovedResult[] = []
     this.#evaluation.rememberDraws(desk.asking('draws'))
     cells.calculated()

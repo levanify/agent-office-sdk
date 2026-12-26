@@ -1,5 +1,6 @@
 import type { Calculation } from '../model/workbook.ts'
 import type { Scalar } from '../model/cell.ts'
+import { addAll } from '../model/extremes.ts'
 import { Range, type Block } from '../values/value.ts'
 import { sameScalar } from './agreeing.ts'
 import type { CellNode } from './cell-node.ts'
@@ -147,7 +148,7 @@ export class RustChange {
     const { cells } = this.#workings,
       found: Link[] = []
     for (const node of cells.all) if (node.users.length > 0) found.push({ range: rangeOf(node), users: node.users })
-    for (let sheet = 0; sheet < cells.count; sheet++) found.push(...(cells.watched(sheet)?.watching() ?? []))
+    for (let sheet = 0; sheet < cells.count; sheet++) addAll(found, cells.watched(sheet)?.watching() ?? [])
     return found
   }
   #listen(): void {

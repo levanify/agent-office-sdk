@@ -5,7 +5,6 @@ interface Until {
   readonly most: number | undefined
   readonly isFull: () => boolean
 }
-const whole: Until = { most: undefined, isFull: () => false }
 export class Ripple {
   readonly #cells: Cells
   #round = 0
@@ -71,7 +70,7 @@ export class Ripple {
     column: number,
     round: number,
     reach: (node: CellNode) => void,
-    { most, isFull }: Until = whole,
+    { most, isFull }: Until = { most: undefined, isFull: () => false },
   ): void {
     this.#cells.watched(sheet)?.over(row, column, round, (watched) => {
       for (const user of watched.users) reach(user)
