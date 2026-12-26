@@ -13,6 +13,9 @@ pub struct Change {
     pub is_open: bool,
     touched: Vec<(u32, u32, u32)>,
     pub before: Vec<(u32, Scalar)>,
+    pub most_rounds: u32,
+    pub places: HashMap<u32, u32>,
+    pub enough: f64,
     fresh: Vec<(u32, Box4)>,
     pub waiting: Vec<u32>,
     pub picks: bool,
@@ -35,11 +38,11 @@ fn same(a: Scalar, b: Scalar) -> bool {
 }
 
 impl Engine {
-    pub fn begin_change(&mut self) {
+    pub fn begin_change(&mut self, most_rounds: u32, enough: f64) {
         self.lines.clear();
         self.steps.clear();
         self.start_again();
-        self.change = Change { is_open: true, unsure_before: self.unsure.len(), ..Change::default() };
+        self.change = Change { is_open: true, unsure_before: self.unsure.len(), most_rounds, enough, ..Change::default() };
     }
     pub fn touch(&mut self, sheet: u32, row: u32, column: u32) {
         let id = self.store.id(sheet, row, column);
@@ -213,6 +216,7 @@ impl Engine {
     fn know_before(&mut self) {
         if self.change.was.is_empty() {
             self.change.was = self.change.before.iter().copied().collect();
+            self.change.places = self.change.before.iter().enumerate().map(|(at, (id, _))| (*id, at as u32)).collect();
         }
     }
     pub fn was_reached(&mut self, id: u32) -> bool {

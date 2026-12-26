@@ -11,6 +11,7 @@ mod maths;
 mod places;
 mod program;
 mod quiet;
+mod rounds;
 mod scalar;
 mod searches;
 mod steps;
@@ -21,6 +22,7 @@ mod totals;
 mod words;
 mod workdays;
 
+use rounds::{Rounds, Solved};
 use std::cell::RefCell;
 use std::rc::Rc;
 
@@ -35,6 +37,7 @@ unsafe extern "C" {
     fn work_out(sheet: u32, row: u32, column: u32) -> i32;
     fn go_round(count: usize) -> i32;
     fn circle_stands(count: usize);
+    fn circle_solved(count: usize, rounds: u32, residual: f64);
 }
 const NEEDED: i32 = 8;
 
@@ -116,6 +119,22 @@ unsafe fn solve(engine: *mut Engine) {
         unsafe { circle_stands(count) };
         return;
     }
+    match unsafe { &mut *engine }.go_rounds(&mut members) {
+        Rounds::Solved(Solved { rounds, residual }) => {
+            let count = give(&places(unsafe { &*engine }, &members));
+            unsafe { &mut *engine }.solved(&members, true);
+            unsafe { &mut *engine }.note_circle(&members);
+            unsafe { circle_solved(count, rounds, residual) };
+            return;
+        }
+        Rounds::Waits => {
+            if unsafe { &mut *engine }.goes_round_again(&members) {
+                return;
+            }
+        }
+        Rounds::NotOurs => {}
+    }
+    let count = give(&places(unsafe { &*engine }, &members));
     unsafe { &mut *engine }.hold(&members, true);
     let found = unsafe { go_round(count) };
     let engine = unsafe { &mut *engine };
@@ -273,8 +292,8 @@ pub unsafe extern "C" fn was_reached(engine: *mut Engine, sheet: u32, row: u32, 
     engine.was_reached(engine.store.id(sheet, row, column)) as i32
 }
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn begin_change(engine: *mut Engine) {
-    unsafe { &mut *engine }.begin_change();
+pub unsafe extern "C" fn begin_change(engine: *mut Engine, most_rounds: u32, enough: f64) {
+    unsafe { &mut *engine }.begin_change(most_rounds, enough);
 }
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn touch(engine: *mut Engine, sheet: u32, row: u32, column: u32) {

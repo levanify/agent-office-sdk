@@ -53,7 +53,7 @@ const Calls = z.custom<RustExports>(
 export function rustModule(bytes: BufferSource): RustModule {
   const module = new WebAssembly.Module(bytes)
   return {
-    start: ({ workOut, goRound, circleStands, numberIn, compare, same, textOf }: RustHost) => {
+    start: ({ workOut, goRound, circleStands, circleSolved, numberIn, compare, same, textOf }: RustHost) => {
       const reader = new TextDecoder(),
         writer = new TextEncoder()
       const buffer = (): ArrayBufferLike => memory.buffer,
@@ -65,6 +65,7 @@ export function rustModule(bytes: BufferSource): RustModule {
             work_out: workOut,
             go_round: goRound,
             circle_stands: circleStands,
+            circle_solved: circleSolved,
             number_in: (at: number, length: number) => numberIn(textAt(at, length)) ?? Number.NaN,
             compare_text: (a: number, aLength: number, b: number, bLength: number) =>
               Math.sign(compare(textAt(a, aLength), textAt(b, bLength))),

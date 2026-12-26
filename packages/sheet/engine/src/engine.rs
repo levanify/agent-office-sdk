@@ -71,6 +71,7 @@ pub struct Engine {
     joined: Vec<(u32, u32)>,
     from: (u32, u32, u32),
     pub circle: Vec<u32>,
+    pub closing: Option<Scalar>,
     pub strict: bool,
     pub told_block: Option<(u32, u32, Vec<Scalar>)>,
     pub order: u32,
@@ -326,19 +327,36 @@ impl Engine {
         while self.path.len() > deep {
             let is_alone = matches!(self.next(), Next::Worked) && self.circle.is_empty() && self.joined.len() == joined;
             if !is_alone {
-                self.circle.clear();
-                let left: Vec<u32> = self.path.drain(deep..).map(|step| step.id).collect();
-                let tied: Vec<u32> = self.joined.drain(joined..).map(|(id, _)| id).collect();
-                for id in left.into_iter().chain(tied) {
-                    if self.store.step(id) != DONE {
-                        self.store.set_step(id, WAITING);
-                        self.places.remove(id);
-                    }
-                }
+                self.leave(deep, joined);
                 return false;
             }
         }
         true
+    }
+    pub fn path_length(&self) -> usize {
+        self.path.len()
+    }
+    pub fn joined_length(&self) -> usize {
+        self.joined.len()
+    }
+    pub fn is_unsure(&self) -> bool {
+        self.is_unsure
+    }
+    pub fn leave(&mut self, deep: usize, joined: usize) {
+        self.circle.clear();
+        let left: Vec<u32> = self.path.drain(deep.min(self.path.len())..).map(|step| step.id).collect();
+        let tied: Vec<u32> = self.joined.drain(joined.min(self.joined.len())..).map(|(id, _)| id).collect();
+        for id in left.into_iter().chain(tied) {
+            if self.store.step(id) != DONE {
+                self.store.set_step(id, WAITING);
+                self.places.remove(id);
+            }
+        }
+    }
+    pub fn work_held(&mut self, id: u32) -> Found<Scalar> {
+        (self.here, self.low, self.spent_before) = (id, HELD, self.spent);
+        (self.saw_itself, self.is_unsure) = (false, false);
+        self.work(id)
     }
     pub fn enter(&mut self, id: u32) {
         self.path.push(Step { id, low: PENDING, entry: PENDING });
@@ -395,6 +413,7 @@ impl Engine {
             }
         } else if members.len() > 1 || self.saw_itself {
             self.circle = members;
+            self.closing = found;
         } else if let Some(value) = found {
             self.keep(id, value);
         }

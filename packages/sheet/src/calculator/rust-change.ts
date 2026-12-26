@@ -38,6 +38,7 @@ export class RustChange {
   readonly #resized = new Set<CellNode>()
   readonly #moved = new Map<CellNode, Shown>()
   #round = 0
+  #enough = 0
   constructor(rust: RustCells, workings: Workings, evaluation: Evaluation, { wanted, most }: Limits = {}) {
     this.#wanted = wanted
     this.#most = Math.min(most ?? mostCells, mostCells)
@@ -52,9 +53,10 @@ export class RustChange {
     return [...this.#solved, ...this.#resized]
   }
   readonly begin = (settings: Calculation): void => {
+    this.#enough = settings.loopChange
     const { cells, reads, spills } = this.#workings
     cells.forgetLines()
-    this.#rust.beginChange()
+    this.#rust.beginChange(settings)
     this.#evaluation.begin('editing', settings, false, false, true)
     reads.begin(new Set())
     this.#lists = spills.keep()
@@ -158,6 +160,7 @@ export class RustChange {
       answer: this.#answer,
       goRound: this.#goRound,
       circleStands: this.#circleStands,
+      circleSolved: this.#circleSolved,
     })
     evaluation.partnerWith({
       look: (node) => {
@@ -216,6 +219,27 @@ export class RustChange {
       const was = this.#evaluation.before.get(node)
       if (was !== undefined) this.#evaluation.putBack(node, was, this.#blocks.get(node))
       if (this.#looped.has(node)) this.#evaluation.backInLoops([node])
+      this.#solved.add(node)
+    }
+  }
+  readonly #circleSolved = (places: readonly CellAt[], rounds: number, residual: number): void => {
+    const evaluation = this.#evaluation,
+      report: NonNullable<CellNode['iteration']> = {
+        state: residual < this.#enough ? 'converged' : 'limit',
+        rounds,
+        ...(Number.isFinite(residual) ? { residual } : {}),
+      }
+    for (const at of places) {
+      const node = this.#workings.cells.at(at.sheet, at.row, at.column)
+      if (node === undefined) continue
+      this.#remember(node)
+      const { state, value, relies, iteration } = node
+      evaluation.recordBefore(node, { state, value, relies, iteration })
+      node.value = this.#rust.peek(at.sheet, at.row, at.column)
+      node.state = 'calculated'
+      node.relies = false
+      node.iteration = report
+      evaluation.backInLoops([node])
       this.#solved.add(node)
     }
   }

@@ -20,7 +20,7 @@ export interface RustExports {
   readonly order_at: Taking<4>
   readonly last_order: Taking<1>
   readonly put_awake: Taking<6>
-  readonly begin_change: Taking<1>
+  readonly begin_change: Taking<3>
   readonly next_round: Taking<1>
   readonly touch_reader: Taking<9>
   readonly note_changed: Taking<4>
@@ -48,6 +48,7 @@ export interface RustHost {
   readonly workOut: (sheet: number, row: number, column: number) => number
   readonly goRound: (count: number) => number
   readonly circleStands: (count: number) => void
+  readonly circleSolved: (count: number, rounds: number, residual: number) => void
   readonly numberIn: (text: string) => number | undefined
   readonly compare: (a: string, b: string) => number
   readonly same: (a: string, b: string) => boolean

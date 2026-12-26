@@ -103,9 +103,9 @@ impl Engine {
         true
     }
     pub fn first_reached(&self, members: &mut [u32]) {
-        let all: HashSet<u32> = members.iter().copied().collect();
-        let first = self.change.before.iter().find(|(id, _)| all.contains(id));
-        if let Some(at) = first.and_then(|(id, _)| members.iter().position(|member| member == id)) {
+        let place = |id: &u32| self.change.places.get(id).copied().unwrap_or(u32::MAX);
+        let first = members.iter().enumerate().min_by_key(|(_, id)| place(id));
+        if let Some((at, _)) = first {
             members.swap(0, at);
         }
     }

@@ -2,7 +2,7 @@ import type { IsOver, Steps } from '@office/core'
 import { compareText } from '@office/draw'
 import { errorCodes, type Scalar } from '../model/cell.ts'
 import type { FormulaShape } from '../model/formula-shape.ts'
-import { legacyGeneration, type WorkbookReader } from '../model/workbook.ts'
+import { legacyGeneration, type Calculation, type WorkbookReader } from '../model/workbook.ts'
 import { sameWords } from '../values/comparing.ts'
 import { generalText } from '../values/reading.ts'
 import { numberIn } from '../values/typed-number.ts'
@@ -41,6 +41,7 @@ interface Listeners {
   readonly answer: (at: CellAt) => Answer
   readonly goRound: (cells: readonly CellAt[]) => boolean | 'waits'
   readonly circleStands?: (cells: readonly CellAt[]) => void
+  readonly circleSolved?: (cells: readonly CellAt[], rounds: number, residual: number) => void
 }
 
 function hasFormulas({ sheets }: WorkbookReader, least: number): boolean {
@@ -86,6 +87,7 @@ export class RustCells {
       workOut: (sheet, row, column) => answers[this.#listeners?.answer({ sheet, row, column }) ?? 'unsettled'],
       goRound: (count) => rounds(this.#listeners?.goRound(this.#placed(count))),
       circleStands: (count) => this.#listeners?.circleStands?.(this.#placed(count)),
+      circleSolved: (count, rounds, residual) => this.#listeners?.circleSolved?.(this.#placed(count), rounds, residual),
       numberIn: (text) => numberIn(text, { date1904 }),
       compare: compareText,
       same: sameWords,
@@ -327,9 +329,9 @@ export class RustCells {
       how = Number(node.calculates) | (Number(isDoubted) << 1) | (Number(isTheirs) << 2)
     this.#engine.put_awake(this.#at, node.sheet, node.row, node.column, tag, bare * 8 + how)
   }
-  readonly beginChange = (): void => {
+  readonly beginChange = ({ loops, loopCount, loopChange }: Calculation): void => {
     this.#gathered.clear()
-    this.#engine.begin_change(this.#at)
+    this.#engine.begin_change(this.#at, loops ? loopCount : 0, loopChange)
   }
   readonly touch = ({ sheet, row, column }: CellAt): void => void this.#engine.touch(this.#at, sheet, row, column)
   readonly touchReader = ({ sheet, row, column }: CellAt, reads: Range): void => {
