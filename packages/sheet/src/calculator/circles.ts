@@ -30,6 +30,9 @@ export class Circles {
     this.loops.clear()
     this.#closed.clear()
   }
+  leave(): void {
+    this.#closed.clear()
+  }
   finish(node: CellNode): void {
     if (this.#inside > 0) this.#met.push(node)
     const members = this.#closed.circleOf(node)

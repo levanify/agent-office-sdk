@@ -138,7 +138,7 @@ export class Cells {
         : undefined
   }
   idAt(sheet: number, row: number, column: number): number {
-    return this.#sheets[sheet]?.grid.at(row, column) === asleep ? -1 : (this.wanted(sheet, row, column)?.id ?? -1)
+    return this.#rust === undefined ? (this.wanted(sheet, row, column)?.id ?? -1) : -1
   }
   at(sheet: number, row: number, column: number): CellNode | undefined {
     const on = this.#sheets[sheet],

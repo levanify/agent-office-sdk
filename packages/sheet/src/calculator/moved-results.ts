@@ -43,6 +43,11 @@ export class ResultWriter {
     this.#evaluation = evaluation
     this.#workings = workings
   }
+  readonly confirm = (sheet: SheetId, row: RowKey, column: ColumnKey): void => {
+    if (this.#book.confirm(sheet, row, column)) return
+    const before = this.#book.sheet(sheet)?.cell(row, column)?.result
+    if (before?.state === 'saved') this.#book.putResult(sheet, row, column, { state: 'calculated', value: before.value })
+  }
   settleQuietly(node: CellNode): void {
     const { sheetId, rowKey, columnKey } = node.at
     if (node.state === 'calculated' && this.#book.confirm(sheetId, rowKey, columnKey)) return

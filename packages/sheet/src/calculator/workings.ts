@@ -80,6 +80,7 @@ export class Workings {
     return this.cells.all.filter((n) => n.calculates)
   }
   #adoptSleeping(): void {
+    this.cells.rust?.flush()
     for (const spill of this.cells.takeSpills()) {
       const owner = this.cells.at(spill.sheet, spill.row, spill.column)
       if (owner?.kind === 'spilling' && !this.cells.isGuest(owner)) this.spills.adoptAsleep(owner, spill)

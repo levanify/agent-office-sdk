@@ -1,4 +1,5 @@
 use std::cell::RefCell;
+use std::collections::HashMap;
 use std::rc::Rc;
 
 use crate::graph::Graph;
@@ -9,6 +10,15 @@ use crate::program::Shape;
 use crate::scalar::{Failure, Found, Range, Scalar, Stop, Value};
 use crate::store::{DONE, JOINED, NOWHERE, STEP, Store, UNSURE, WAITING, WORKING, scalar_of};
 use crate::words::Words;
+
+const PENDING: u32 = u32::MAX;
+
+#[derive(Clone, Copy)]
+struct Step {
+    id: u32,
+    low: u32,
+    entry: u32,
+}
 
 pub struct Frame {
     pub sheet: u32,
@@ -48,14 +58,16 @@ pub struct Engine {
     here: u32,
     saw_itself: bool,
     is_unsure: bool,
-    path: Vec<(u32, u32)>,
+    path: Vec<Step>,
+    entered: u32,
     places: Places,
-    joined: Vec<u32>,
+    joined: Vec<(u32, u32)>,
     from: (u32, u32, u32),
     pub circle: Vec<u32>,
     pub strict: bool,
     pub told_block: Option<(u32, u32, Vec<Scalar>)>,
     pub order: u32,
+    saved: HashMap<u32, Scalar>,
 }
 
 impl Engine {
@@ -121,8 +133,22 @@ impl Engine {
     }
 
     pub fn next(&mut self) -> Next {
-        let Some(&(id, low)) = self.path.last() else { return self.find_next() };
-        self.low = low;
+        let Some(&Step { id, low, .. }) = self.path.last() else { return self.find_next() };
+        if low == PENDING {
+            if self.store.step(id) != WAITING {
+                self.path.pop();
+                return Next::Worked;
+            }
+            self.entered += 1;
+            let entry = self.entered;
+            self.store.set_step(id, WORKING);
+            self.places.insert(id, entry);
+            self.path.pop();
+            self.path.push(Step { id, low: entry, entry });
+            self.low = entry;
+        } else {
+            self.low = low;
+        }
         self.here = id;
         self.saw_itself = false;
         self.is_unsure = false;
@@ -157,30 +183,49 @@ impl Engine {
             Answer::Settled => {
                 let told = self.told;
                 self.finish(id, None);
-                if self.store.marks(id) & (STEP | UNSURE) == 0 {
+                if self.store.marks(id) & STEP == JOINED {
+                    self.store.set_value(id, told);
+                    self.show_first(id);
+                } else if !self.circle.is_empty() {
+                    self.told_block = None;
+                } else if self.store.marks(id) & (STEP | UNSURE) == 0 {
                     self.store.set_value(id, told);
                     self.spread_told(id);
                 }
             }
             Answer::Unsettled => {
+                self.told_block = None;
                 self.is_unsure = true;
                 self.finish(id, None);
             }
         }
     }
     pub fn spread_told(&mut self, id: u32) {
-        let Some((rows, columns, values)) = self.told_block.take() else { return };
-        let (sheet, row, column) = self.store.place(id);
-        for (at, &value) in values.iter().enumerate().skip(1) {
-            let (down, right) = (at as u32 / columns, at as u32 % columns);
-            let its = self.store.id(sheet, row + down, column + right);
-            if down < rows && self.owner(its) == Some(id) {
-                self.keep(its, value);
-                if self.store.step(its) == WAITING {
-                    self.store.set_step(its, DONE);
-                }
+        for (its, value) in self.told_to(id) {
+            self.keep(its, value);
+            if self.store.step(its) == WAITING {
+                self.store.set_step(its, DONE);
             }
         }
+    }
+    fn show_first(&mut self, id: u32) {
+        for (its, value) in self.told_to(id) {
+            let was = self.store.value(its);
+            self.saved.entry(its).or_insert(was);
+            self.store.set_value(its, value);
+        }
+    }
+    fn told_to(&mut self, id: u32) -> Vec<(u32, Scalar)> {
+        let Some((_, columns, values)) = self.told_block.take() else { return Vec::new() };
+        let (sheet, row, column) = self.store.place(id);
+        let mut found = Vec::with_capacity(values.len());
+        for (at, &value) in values.iter().enumerate().skip(1) {
+            let its = self.store.id(sheet, row + at as u32 / columns, column + at as u32 % columns);
+            if self.owner(its) == Some(id) && matches!(self.store.step(its), WAITING | WORKING) {
+                found.push((its, value));
+            }
+        }
+        found
     }
     pub fn owner(&self, id: u32) -> Option<u32> {
         if id == NOWHERE {
@@ -201,14 +246,11 @@ impl Engine {
         }
     }
     fn enter(&mut self, id: u32) {
-        let place = self.path.len() as u32;
-        self.store.set_step(id, WORKING);
-        self.places.insert(id, place);
-        self.path.push((id, place));
+        self.path.push(Step { id, low: PENDING, entry: PENDING });
     }
     fn wait(&mut self) {
         if let Some(top) = self.path.last_mut() {
-            top.1 = self.low;
+            top.low = self.low;
         }
         let mut needs = std::mem::take(&mut self.needs);
         for &need in needs.iter().rev() {
@@ -224,18 +266,17 @@ impl Engine {
         self.unsure.push(id);
     }
     fn finish(&mut self, id: u32, found: Option<Scalar>) {
-        let (low, place) = (self.low, self.path.len() as u32 - 1);
-        self.path.pop();
-        if low < place {
+        let (low, entry) = (self.low, self.path.pop().map_or(0, |top| top.entry));
+        if low < entry {
             self.store.set_step(id, JOINED);
+            if let Some(value) = found {
+                self.store.set_value(id, value);
+            }
             if self.is_unsure {
                 self.store.add_mark(id, UNSURE);
             }
             self.places.insert(id, low);
-            self.joined.push(id);
-            if let Some(user) = self.path.last_mut() {
-                user.1 = user.1.min(low);
-            }
+            self.joined.push((id, entry));
             return;
         }
         self.places.remove(id);
@@ -243,8 +284,8 @@ impl Engine {
         self.close(id);
         let mut is_unsure = self.is_unsure;
         let mut members = vec![id];
-        while let Some(&member) = self.joined.last() {
-            if self.places.get(member).is_none_or(|its| its < place) {
+        while let Some(&(member, its)) = self.joined.last() {
+            if its < entry {
                 break;
             }
             self.joined.pop();
@@ -268,7 +309,8 @@ impl Engine {
         self.store.set_order(id, self.order);
     }
     fn keep(&mut self, id: u32, value: Scalar) {
-        let same = match (self.store.value(id), value) {
+        let was = self.saved.remove(&id).unwrap_or_else(|| self.store.value(id));
+        let same = match (was, value) {
             (Scalar::Number(a), Scalar::Number(b)) => agree(a, b),
             (a, b) => a == b,
         };

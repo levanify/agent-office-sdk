@@ -268,12 +268,13 @@ export class Calculator {
     })
     const doubted = originalDoubt !== undefined || calculation.mode === 'manual' || this.#differences.some(tellsOfAge)
     if (doubted) this.#doubt()
-    yield* someAtOnce(all, (node) => {
+    const known = this.#workings.calculating
+    yield* someAtOnce(known, (node) => {
       if (!this.#differing.has(node)) this.#writer.settleQuietly(node)
     })
-    cells.eachAsleep(this.#book.confirm)
+    cells.eachAsleep(this.#writer.confirm)
     yield
-    this.#evaluation.remember(all)
+    this.#evaluation.remember(known)
     this.#evaluation.rememberDraws(desk.asking('draws'))
     this.#evaluation.recall(new Map())
     this.#doubted = doubted

@@ -142,7 +142,7 @@ export class RustCells {
   }
   readonly takes = (shape: FormulaShape, at: Spot): boolean => this.#shapeOf(shape, at).isWhole
   readonly put = ({ sheet, row, column }: CellAt, value: Scalar, shape = nowhere): void => {
-    if (sheet !== this.#sheet || this.#count === batch) this.#flush()
+    if (sheet !== this.#sheet || this.#count === batch) this.flush()
     this.#sheet = sheet
     const [tag, bits] = this.#packed(value),
       from = this.#count++ * numbersEach
@@ -164,7 +164,7 @@ export class RustCells {
   #bare(): number {
     return (this.#bareShape ??= this.#add([0, 0]))
   }
-  #flush(): void {
+  flush(): void {
     if (this.#count === 0) return
     const room = this.#engine.room_for(batch * bytesEach)
     new Uint32Array(this.#home.buffer(), room, this.#count * numbersEach).set(
@@ -197,7 +197,7 @@ export class RustCells {
     return this.#home.textAt(at, length)
   }
   *running(isOver: IsOver): Steps<void> {
-    this.#flush()
+    this.flush()
     this.#isRunning = true
     while (this.#engine.run(this.#at, stepsAtOnce) !== 0) if (isOver()) yield
     this.#isRunning = false
@@ -212,7 +212,8 @@ export class RustCells {
   }
   readonly tellBlock = (size: { readonly rows: number; readonly columns: number }, values: readonly Scalar[]): void => {
     const packed = values.map((value) => this.#packed(value)),
-      view = new DataView(this.#home.buffer(), this.#engine.room_for(values.length * 16 + 8))
+      at = this.#engine.room_for(values.length * 16 + 8),
+      view = new DataView(this.#home.buffer(), at)
     for (const [i, [tag, bits]] of packed.entries()) {
       view.setUint32(i * 16, tag, true)
       if (tag === 1) view.setFloat64(i * 16 + 8, bits, true)

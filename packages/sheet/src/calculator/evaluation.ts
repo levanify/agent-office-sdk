@@ -218,7 +218,12 @@ export class Evaluation {
   }
   readonly solve = (members: readonly CellNode[]): boolean => {
     this.#solving = new Set(members)
-    for (const node of members) node.step = steps.waiting
+    for (const node of members) {
+      node.step = steps.waiting
+      this.#blocks.delete(node)
+      this.#listless.delete(node)
+      this.#cramped.delete(node)
+    }
     try {
       this.run(members)
     } catch (problem) {
@@ -226,6 +231,7 @@ export class Evaluation {
       this.#path = []
       this.#current = undefined
       this.#depth = 0
+      this.#circles.leave()
       for (const node of members) node.step = steps.done
       return false
     } finally {
