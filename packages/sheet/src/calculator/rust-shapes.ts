@@ -49,6 +49,7 @@ interface Scope {
   readonly last: boolean
 }
 
+const mostNames = 200
 export class ShapeEncoder {
   readonly #book: WorkbookReader
   readonly #cells: Cells
@@ -63,10 +64,12 @@ export class ShapeEncoder {
     this.#names = names
     this.#words = words
   }
+  #namesFollowed = 0
   codeOf(shape: FormulaShape, at: Spot, isPlainSheet: boolean): ShapeCode {
     this.#references = []
     this.#slots = 0
     this.#hasNames = false
+    this.#namesFollowed = 0
     const formula = shape.at(at.rowKey, at.columnKey),
       isWhole = this.#own(formula, at),
       tree = isWhole && isPlainSheet && fits(formula) ? treeOf(formula) : undefined,
@@ -165,6 +168,7 @@ export class ShapeEncoder {
   }
   #name(tree: Extract<Tree, { readonly kind: 'name' }>, at: Spot, { words }: Scope): Encoded {
     this.#hasNames = true
+    if (++this.#namesFollowed > mostNames) return undefined
     const slot = tree.sheet === undefined ? words.get(tree.name.toLowerCase()) : undefined
     if (slot !== undefined) return [codes.word, slot]
     if (tree.sheet?.book !== undefined || functionNamed(tree.name.toUpperCase()) !== undefined) return undefined

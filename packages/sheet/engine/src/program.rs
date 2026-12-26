@@ -133,10 +133,9 @@ impl<'a> Reader<'a> {
                 if !function.fits(count) {
                     return None;
                 }
-                let inner = arrays || function.takes_arrays();
                 let mut inputs = Vec::with_capacity(count);
-                for _ in 0..count {
-                    inputs.push(self.node(inner)?);
+                for at in 0..count {
+                    inputs.push(self.node(arrays || function.takes_array(at))?);
                 }
                 self.add(Node::Call { function, inputs: inputs.into(), arrays })
             }

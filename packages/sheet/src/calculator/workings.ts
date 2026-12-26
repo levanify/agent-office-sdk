@@ -31,9 +31,9 @@ export class Workings {
   constructor(book: Workbook, evaluation: Evaluation, readsLines?: LineReading, desk?: Desktop, start: Start = atOnce) {
     desk?.leave()
     const filling: Steps<void>[] = [],
-      { module } = engineShelf,
+      { module, leastFormulas } = engineShelf,
       rust =
-        module !== undefined && desk === undefined && readsLines !== 'cell by cell' && suitsRust(book)
+        module !== undefined && desk === undefined && readsLines !== 'cell by cell' && suitsRust(book, leastFormulas)
           ? new RustCells(module, book)
           : undefined,
       cells = new Cells(book, readsLines, (steps) => void filling.push(steps), rust)

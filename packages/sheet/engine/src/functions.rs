@@ -57,8 +57,15 @@ impl Function {
         };
         count >= least && count <= most && pairs
     }
-    pub fn takes_arrays(self) -> bool {
-        self == Function::SumProduct
+    pub fn takes_array(self, at: usize) -> bool {
+        use Function::*;
+        match self {
+            SumProduct | Rows | Columns => true,
+            Index => at == 0,
+            TextBefore | TextAfter | XMatch => at == 1,
+            XLookup => at == 1 || at == 2,
+            _ => false,
+        }
     }
     fn is_worded(self) -> bool {
         use Function::*;
