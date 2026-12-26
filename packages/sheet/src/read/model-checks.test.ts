@@ -131,4 +131,30 @@ describe('checks of a financial model', () => {
       ]),
     )
   })
+  it('F11 says once what a whole block of rows has in common', () => {
+    const grown = (label: string): Row => across(label, (c) => `=${c}2*1.07`)
+    const { checks } = checksIn([...flow(running), grown('North'), grown('South'), grown('West')], balance(debt))
+    expect(checks.filter((c) => c.kind === 'number_in_formula')).toMatchObject([
+      { place: "'Cash flow'!B6:F8", value: '1.07' },
+    ])
+  })
+  it('F11 leaves the tolerance of a check alone', () => {
+    const { checks } = checksIn([...flow(running), ['Tolerance of the checks', 0.5]], balance(debt))
+    expect(failing(checks)).toEqual([])
+  })
+  it('F11 leaves positions in a text alone, and finds a number that a condition gives', () => {
+    const { checks } = checksIn(
+      [
+        ...flow(running),
+        ['Code', '=MID("Series 20 A",FIND("e",A1)+3,20)'],
+        ['Term', '=IF(B2=1,1,10)'],
+        ['Price', '=LEN(MID("abc",2+3,9))*7'],
+      ],
+      balance(debt),
+    )
+    expect(checks.filter((c) => c.kind === 'number_in_formula').map((c) => [c.place, c.value])).toEqual([
+      ["'Cash flow'!B7", '10'],
+      ["'Cash flow'!B8", '7'],
+    ])
+  })
 })
