@@ -2,6 +2,7 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
 
+use crate::ahead::Ahead;
 use crate::change::Change;
 use crate::graph::Graph;
 use crate::lines::Lines;
@@ -79,6 +80,7 @@ pub struct Engine {
     spent_before: u64,
     pub saved: HashMap<u32, Scalar>,
     pub change: Change,
+    pub ahead: Ahead,
 }
 
 impl Engine {
@@ -169,6 +171,9 @@ impl Engine {
                 self.path.pop();
                 return Next::Worked;
             }
+            if self.makes_ready(id) {
+                return Next::Worked;
+            }
             self.entered += 1;
             let entry = self.entered;
             self.store.set_step(id, WORKING);
@@ -198,6 +203,7 @@ impl Engine {
     }
     pub fn start_again(&mut self) {
         self.path.clear();
+        self.ahead = Ahead::default();
         self.joined.clear();
         self.places.clear();
         self.needs.clear();
