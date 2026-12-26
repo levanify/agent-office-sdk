@@ -31,6 +31,7 @@ export class Reads {
   readonly #evaluation: Evaluation
   readonly #standing: Standing
   #tables = new Map<CellNode, string>()
+  readonly #withMany = new Set<CellNode>()
   #changed: ReadonlySet<CellNode> = new Set()
   constructor(cells: Cells, desk: Desktop, evaluation: Evaluation, standing: Standing) {
     this.#cells = cells
@@ -119,6 +120,7 @@ export class Reads {
     return found
   }
   #behindTable(owner: CellNode): string {
+    if (this.#withMany.has(owner)) return this.#behindMany(owner)
     const seen = new Set<CellNode>([owner]),
       waiting: Range[] = [...this.inputs(owner)]
     let asleep = 0,
@@ -134,7 +136,10 @@ export class Reads {
       if (!range.single && walked.has(span)) continue
       if (!range.single) walked.add(span)
       asleep += this.#cells.asleepIn(range)
-      if (asleep > mostWoken) return this.#behindMany(owner)
+      if (asleep > mostWoken) {
+        this.#withMany.add(owner)
+        return this.#behindMany(owner)
+      }
       this.#cells.each(range, (cell) => {
         this.#evaluation.finish(cell)
         const n = this.#toldBy(cell)
