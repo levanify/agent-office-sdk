@@ -10,6 +10,6 @@ it.each(['./no-such-engine.wasm', './rust-engine.ts'])(
   'V01 does not start with an engine that cannot be used: %s',
   async (name) => {
     const path = fileURLToPath(new URL(name, import.meta.url))
-    expect(await rustEngineAt(path).catch((error: unknown) => error)).toBeInstanceOf(CannotStart)
+    await expect(rustEngineAt(path)).rejects.toBeInstanceOf(CannotStart)
   },
 )
