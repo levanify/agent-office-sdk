@@ -599,7 +599,7 @@
     {
       "path": "packages/checks/factory/expanded/catalog-digests.data.ts",
       "before": "bb816e45303f90796874dadfdfd1f90a71cef0b5ee81472b41d5c95c314dbb62",
-      "now": "f9ed99a89a679d24ac6c9fe3f0cc4397d1b412a185ba93b0bc67dc9e0ae10558"
+      "now": "494200adf065c50ab47cf3955e08c2b822ff2e9617bee8d71ec41b95f7b93aaa"
     },
     {
       "path": "packages/checks/factory/expanded/catalog.ts",
@@ -1854,7 +1854,7 @@
     {
       "path": "packaging/container/compose.yaml",
       "before": "bbf4ae857f45ef027a928a8df3d2e598f5cbd12c47c97201c14e15a34465138e",
-      "now": "4599eb0a58003802344c04fdbc77066d94f16e9bb93147abc0c891f3bf1b20a4"
+      "now": "f49990e5dd81a55adf4147d7412402c5be41af60c4f4d7276d9dda3c42bb6ba7"
     },
     {
       "path": "packaging/follow-guide.mjs",
