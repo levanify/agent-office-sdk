@@ -10,6 +10,7 @@ mod lookups;
 mod maths;
 mod places;
 mod program;
+mod quiet;
 mod scalar;
 mod searches;
 mod steps;
@@ -33,6 +34,7 @@ use store::{NOWHERE, STEP, THEIRS, UNSURE};
 unsafe extern "C" {
     fn work_out(sheet: u32, row: u32, column: u32) -> i32;
     fn go_round(count: usize) -> i32;
+    fn circle_stands(count: usize);
 }
 const NEEDED: i32 = 8;
 
@@ -101,14 +103,19 @@ pub unsafe extern "C" fn put_cells(engine: *mut Engine, sheet: u32, count: usize
     }
 }
 unsafe fn solve(engine: *mut Engine) {
-    let members = std::mem::take(&mut unsafe { &mut *engine }.circle);
+    let mut members = std::mem::take(&mut unsafe { &mut *engine }.circle);
     if members.is_empty() {
         return;
     }
     if unsafe { &*engine }.change.is_open {
         unsafe { &mut *engine }.values_before(&members);
+        unsafe { &*engine }.first_reached(&mut members);
     }
     let count = give(&places(unsafe { &*engine }, &members));
+    if unsafe { &mut *engine }.circle_stands_still(&members) {
+        unsafe { circle_stands(count) };
+        return;
+    }
     unsafe { &mut *engine }.hold(&members, true);
     let found = unsafe { go_round(count) };
     let engine = unsafe { &mut *engine };
@@ -117,6 +124,9 @@ unsafe fn solve(engine: *mut Engine) {
         return;
     }
     engine.solved(&members, found == 1);
+    if engine.change.is_open {
+        engine.note_circle(&members);
+    }
 }
 fn places(engine: &Engine, ids: &[u32]) -> Vec<u64> {
     let mut found = Vec::with_capacity(ids.len());
@@ -288,6 +298,26 @@ pub unsafe extern "C" fn reshape(engine: *mut Engine, sheet: u32, row: u32, colu
     let (bits, engine) = (unsafe { *room(1) }, unsafe { &mut *engine });
     let id = engine.store.make(sheet, row, column);
     engine.reshape(id, shape, Scalar::unpack(tag as u8, bits));
+}
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn note_changed(engine: *mut Engine, sheet: u32, row: u32, column: u32) {
+    let engine = unsafe { &mut *engine };
+    engine.note_changed(engine.store.id(sheet, row, column));
+}
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn touch_reader(
+    engine: *mut Engine,
+    sheet: u32,
+    row: u32,
+    column: u32,
+    on: u32,
+    from_row: u32,
+    from_column: u32,
+    to_row: u32,
+    to_column: u32,
+) {
+    let range = Range { sheet: on, from_row, from_column, to_row, to_column };
+    unsafe { &mut *engine }.touch_reader(sheet, row, column, range);
 }
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn reach(engine: *mut Engine, most: u32) -> i32 {

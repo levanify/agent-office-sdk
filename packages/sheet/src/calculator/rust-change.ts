@@ -1,6 +1,7 @@
 import type { Calculation } from '../model/workbook.ts'
 import type { Scalar } from '../model/cell.ts'
 import { Range, type Block } from '../values/value.ts'
+import { sameScalar } from './agreeing.ts'
 import type { CellNode } from './cell-node.ts'
 import type { Evaluation } from './evaluation.ts'
 import type { Answer, CellAt, RustCells } from './rust-cells.ts'
@@ -31,7 +32,7 @@ export class RustChange {
   #isBeyond = false
   #lists: Keeping | undefined
   readonly #blocks = new Map<CellNode, Block | undefined>()
-  readonly #looped: CellNode[] = []
+  readonly #looped = new Set<CellNode>()
   readonly #solved = new Set<CellNode>()
   readonly #answered = new Set<CellNode>()
   readonly #moved = new Map<CellNode, Shown>()
@@ -131,7 +132,7 @@ export class RustChange {
           if (user.kind === 'data table') this.tables.add(user.owner ?? user)
           if (!user.calculates || user.kind === 'data table') continue
           if (!user.usable) return false
-          this.#rust.touch(user)
+          this.#rust.touchReader(user, link.range)
         }
       }
       if (left.length === count) return true
@@ -155,6 +156,7 @@ export class RustChange {
       },
       answer: this.#answer,
       goRound: this.#goRound,
+      circleStands: this.#circleStands,
     })
     evaluation.partnerWith({
       look: (node) => {
@@ -205,6 +207,17 @@ export class RustChange {
     }
     return true
   }
+  readonly #circleStands = (places: readonly CellAt[]): void => {
+    for (const at of places) {
+      const node = this.#workings.cells.awake(at)
+      if (node === undefined) continue
+      this.#remember(node)
+      const was = this.#evaluation.before.get(node)
+      if (was !== undefined) this.#evaluation.putBack(node, was, this.#blocks.get(node))
+      if (this.#looped.has(node)) this.#evaluation.backInLoops([node])
+      this.#solved.add(node)
+    }
+  }
   #stop(): false {
     this.#isBeyond = true
     return false
@@ -212,7 +225,7 @@ export class RustChange {
   #remember(node: CellNode): void {
     if (this.#blocks.has(node)) return
     this.#blocks.set(node, this.#evaluation.blockOf(node))
-    if (this.#evaluation.loops.has(node)) this.#looped.push(node)
+    if (this.#evaluation.loops.has(node)) this.#looped.add(node)
   }
   #leave(): Answer {
     this.#isBeyond = true
@@ -229,6 +242,7 @@ export class RustChange {
       for (let c = 0; c < columns; c++)
         values.push(shownIn(block, { row: node.row + r, column: node.column + c }, node))
     this.#rust.tellBlock({ rows, columns }, values)
+    if (!sameBlocks(this.#blocks.get(node), block) || !this.#workings.spills.fits(node)) this.#rust.noteChanged(node)
   }
   #putBack(): void {
     for (const [node, was] of this.#evaluation.before) this.#evaluation.putBack(node, was, this.#blocks.get(node))
@@ -236,7 +250,12 @@ export class RustChange {
       node.state = state
       node.value = value
     }
-    this.#evaluation.backInLoops(this.#looped)
+    this.#evaluation.backInLoops([...this.#looped])
   }
 }
+const sameBlocks = (was: Block | undefined, now: Block): boolean =>
+  was !== undefined &&
+  was.rows === now.rows &&
+  was.columns === now.columns &&
+  now.values.every((value, i) => sameScalar(value, was.values[i] ?? null))
 const rangeOf = ({ sheet, row, column }: CellNode): Range => new Range(sheet, row, column, row, column)

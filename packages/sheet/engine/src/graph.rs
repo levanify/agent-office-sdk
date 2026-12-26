@@ -3,6 +3,7 @@ use std::rc::Rc;
 
 use crate::engine::Engine;
 use crate::program::{MOST_COLUMNS, MOST_ROWS, Reference, Shape};
+use crate::scalar::Range;
 use crate::store::{NOWHERE, SIDE, Store, THEIRS};
 
 const FANOUT: usize = 16;
@@ -226,6 +227,15 @@ impl Graph {
                 take(run.sheet, Box4 { from_row: rows.0, from_column: columns.0, to_row: rows.1, to_column: columns.1 });
             }
         });
+    }
+}
+impl Reference {
+    pub fn range_from(&self, sheet: u32, row: u32, column: u32) -> Range {
+        let (from_row, to_row) = ends(self.from_row, self.to_row, rows_fixed(self), (row, row), MOST_ROWS);
+        let (from_column, to_column) =
+            ends(self.from_column, self.to_column, columns_fixed(self), (column, column), MOST_COLUMNS);
+        let sheet = if self.sheet < 0 { sheet } else { self.sheet as u32 };
+        Range { sheet, from_row, from_column, to_row, to_column }
     }
 }
 impl Engine {

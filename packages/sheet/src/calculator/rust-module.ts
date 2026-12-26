@@ -22,6 +22,8 @@ export interface RustExports {
   readonly put_awake: Taking<6>
   readonly begin_change: Taking<1>
   readonly next_round: Taking<1>
+  readonly touch_reader: Taking<9>
+  readonly note_changed: Taking<4>
   readonly only_wanted: Taking<1>
   readonly want: Taking<4>
   readonly reshape: Taking<6>
@@ -45,6 +47,7 @@ export interface RustExports {
 export interface RustHost {
   readonly workOut: (sheet: number, row: number, column: number) => number
   readonly goRound: (count: number) => number
+  readonly circleStands: (count: number) => void
   readonly numberIn: (text: string) => number | undefined
   readonly compare: (a: string, b: string) => number
   readonly same: (a: string, b: string) => boolean

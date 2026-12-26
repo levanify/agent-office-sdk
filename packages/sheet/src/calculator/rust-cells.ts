@@ -40,6 +40,7 @@ interface Listeners {
   readonly waits: () => never
   readonly answer: (at: CellAt) => Answer
   readonly goRound: (cells: readonly CellAt[]) => boolean | 'waits'
+  readonly circleStands?: (cells: readonly CellAt[]) => void
 }
 
 function hasFormulas({ sheets }: WorkbookReader, least: number): boolean {
@@ -84,6 +85,7 @@ export class RustCells {
     this.#home = module.start({
       workOut: (sheet, row, column) => answers[this.#listeners?.answer({ sheet, row, column }) ?? 'unsettled'],
       goRound: (count) => rounds(this.#listeners?.goRound(this.#placed(count))),
+      circleStands: (count) => this.#listeners?.circleStands?.(this.#placed(count)),
       numberIn: (text) => numberIn(text, { date1904 }),
       compare: compareText,
       same: sameWords,
@@ -330,6 +332,12 @@ export class RustCells {
     this.#engine.begin_change(this.#at)
   }
   readonly touch = ({ sheet, row, column }: CellAt): void => void this.#engine.touch(this.#at, sheet, row, column)
+  readonly touchReader = ({ sheet, row, column }: CellAt, reads: Range): void => {
+    const { fromRow, fromColumn, toRow, toColumn } = reads
+    this.#engine.touch_reader(this.#at, sheet, row, column, reads.sheet, fromRow, fromColumn, toRow, toColumn)
+  }
+  readonly noteChanged = ({ sheet, row, column }: CellAt): void =>
+    void this.#engine.note_changed(this.#at, sheet, row, column)
   readonly reach = (most: number): boolean => this.#engine.reach(this.#at, most) !== 0
   readonly isTouched = ({ sheet, fromRow, fromColumn, toRow, toColumn }: Range): boolean =>
     this.#engine.is_touched(this.#at, sheet, fromRow, fromColumn, toRow, toColumn) !== 0

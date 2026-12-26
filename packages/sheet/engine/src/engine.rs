@@ -76,7 +76,7 @@ pub struct Engine {
     pub order: u32,
     spent: u64,
     spent_before: u64,
-    saved: HashMap<u32, Scalar>,
+    pub saved: HashMap<u32, Scalar>,
     pub change: Change,
 }
 
@@ -182,6 +182,11 @@ impl Engine {
         self.spent_before = self.spent;
         self.saw_itself = false;
         self.is_unsure = false;
+        if self.stands_still(id) {
+            let value = self.store.value(id);
+            self.finish(id, Some(value));
+            return Next::Worked;
+        }
         match self.work(id) {
             Err(Stop::Later) => return Next::Ask(id),
             Err(Stop::Need) => self.wait(),
@@ -234,6 +239,7 @@ impl Engine {
                 } else if !self.circle.is_empty() {
                     self.told_block = None;
                 } else if self.store.marks(id) & (STEP | UNSURE) == 0 {
+                    self.note_if_changed(id, self.store.value(id), told);
                     self.store.set_value(id, told);
                     self.spread_told(id);
                 }
@@ -408,6 +414,7 @@ impl Engine {
         if !same {
             self.differing.push(id);
         }
+        self.note_if_changed(id, was, value);
         self.store.set_value(id, value);
     }
     fn work(&mut self, id: u32) -> Found<Scalar> {

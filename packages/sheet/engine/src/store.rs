@@ -163,6 +163,25 @@ impl Store {
             range.columns().min((width + 1).saturating_sub(range.from_column)),
         )
     }
+    pub fn tiles_over(&self, range: &Range) -> impl Iterator<Item = (u32, (u32, u32), (u32, u32))> {
+        let range = *range;
+        let on = self.sheets.get(range.sheet as usize);
+        let last = on.map_or(0, |on| range.to_row.min(on.height)) >> SHIFT;
+        (range.from_row >> SHIFT..=last).flat_map(move |down| {
+            let line = on.and_then(|on| on.tiles.get(down as usize)).map_or(&[][..], |line| line.as_slice());
+            let most = (line.len() as u32).min((range.to_column >> SHIFT) + 1);
+            (range.from_column >> SHIFT..most).filter_map(move |across| {
+                let number = line[across as usize];
+                let within = |from: u32, to: u32, at: u32| {
+                    let first = if from >> SHIFT == at { from & (SIDE - 1) } else { 0 };
+                    (first, if to >> SHIFT == at { to & (SIDE - 1) } else { SIDE - 1 })
+                };
+                let (rows, columns) =
+                    (within(range.from_row, range.to_row, down), within(range.from_column, range.to_column, across));
+                (number != NOWHERE).then_some((number, (rows.0, columns.0), (rows.1, columns.1)))
+            })
+        })
+    }
     pub fn each_filled(&self, range: &Range, mut take: impl FnMut(u32, u8, u64) -> bool) {
         let Some(on) = self.sheets.get(range.sheet as usize) else { return };
         let last = range.to_row.min(on.height);

@@ -1,7 +1,8 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use crate::engine::{Engine, Next};
 use crate::graph::Box4;
+use crate::quiet::Note;
 use crate::scalar::{Range, Scalar};
 use crate::store::{DONE, NOWHERE, STEP, THEIRS, UNSURE, WAITING};
 
@@ -11,16 +12,19 @@ const MOST_ROUNDS: usize = 200;
 pub struct Change {
     pub is_open: bool,
     touched: Vec<(u32, u32, u32)>,
-    before: Vec<(u32, Scalar)>,
+    pub before: Vec<(u32, Scalar)>,
     fresh: Vec<(u32, Box4)>,
-    waiting: Vec<u32>,
-    picks: bool,
+    pub waiting: Vec<u32>,
+    pub picks: bool,
     shapes: Vec<(u32, u32, bool)>,
-    round: u32,
-    next: usize,
+    pub round: u32,
+    pub next: usize,
     unsure_before: usize,
-    was: HashMap<u32, Scalar>,
+    pub was: HashMap<u32, Scalar>,
     again: usize,
+    pub notes: Vec<Note>,
+    pub must: HashSet<u32>,
+    pub also: HashMap<u32, Vec<Range>>,
 }
 
 fn same(a: Scalar, b: Scalar) -> bool {
@@ -40,11 +44,15 @@ impl Engine {
     pub fn touch(&mut self, sheet: u32, row: u32, column: u32) {
         let id = self.store.id(sheet, row, column);
         if id != NOWHERE && self.store.shape(id) != NOWHERE {
+            self.must_work(id);
             if !self.wait_again(id) {
                 return;
             }
         } else {
             self.change.touched.push((sheet, row, column));
+            if id != NOWHERE {
+                self.note_changed(id);
+            }
         }
         self.change.fresh.push((sheet, Box4::one(row, column)));
     }
@@ -53,6 +61,7 @@ impl Engine {
             return false;
         }
         self.store.set_step(id, WAITING);
+        self.note_reached(id);
         if !self.change.picks {
             self.change.waiting.push(id);
         }
@@ -94,6 +103,7 @@ impl Engine {
         self.store.set_shape(id, shape);
         self.store.set_value(id, value);
         self.store.set_step(id, DONE);
+        self.note_changed(id);
         let (sheet, row, column) = self.store.place(id);
         self.change.touched.push((sheet, row, column));
         self.change.fresh.push((sheet, Box4::one(row, column)));
@@ -102,6 +112,17 @@ impl Engine {
         {
             let (_, from_row, from_column) = self.store.place(owner);
             graph.stretch(owner, row + 1 - from_row, column + 1 - from_column);
+        }
+    }
+    pub fn touch_reader(&mut self, sheet: u32, row: u32, column: u32, range: Range) {
+        let id = self.store.id(sheet, row, column);
+        if id == NOWHERE || self.store.shape(id) == NOWHERE {
+            self.touch(sheet, row, column);
+            return;
+        }
+        self.reads_also(id, range);
+        if self.wait_again(id) {
+            self.change.fresh.push((sheet, Box4::one(row, column)));
         }
     }
     pub fn reach(&mut self, most: usize) -> bool {
@@ -178,6 +199,7 @@ impl Engine {
         found
     }
     pub fn next_changing(&mut self) -> Next {
+        self.in_order();
         while let Some(&id) = self.change.waiting.get(self.change.next) {
             self.change.next += 1;
             if self.store.step(id) == WAITING {

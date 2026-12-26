@@ -218,6 +218,7 @@ export class Evaluation {
   }
   readonly answer = (node: CellNode): Answer => {
     this.recordBefore(node, { state: node.state, value: node.value, relies: node.relies, iteration: node.iteration })
+    const user = this.#current
     node.step = steps.working
     node.looped = false
     try {
@@ -225,10 +226,10 @@ export class Evaluation {
       this.#work(node)
     } catch (problem) {
       if (problem !== this.signals.waiting) throw problem
-      node.step = steps.waiting
+      node.step = steps.done
       return 'waits'
     } finally {
-      this.#current = undefined
+      this.#current = user
     }
     node.step = steps.done
     if (!node.usable || node.relies || node.looped) return 'unsettled'
