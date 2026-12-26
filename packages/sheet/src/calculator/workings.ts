@@ -7,6 +7,8 @@ import { boxIn } from '../model/boxes.ts'
 import { agree, sameScalar } from './agreeing.ts'
 import type { CellNode } from './cell-node.ts'
 import { besideOwner, Cells, type LineReading } from './cells.ts'
+import { LentDesk } from './lent-desk.ts'
+import { LentFunctions } from './lent-functions.ts'
 import { load } from './loaded-cell.ts'
 import { Desktop } from './desktop.ts'
 import type { Evaluation } from './evaluation.ts'
@@ -65,7 +67,8 @@ export class Workings {
     evaluation.forget()
     evaluation.sitAt(this.desk, this.reads, this.ripple)
     if (rust !== undefined) {
-      rust.encodeWith(new ShapeEncoder(book, cells, this.desk.names, rust))
+      const lent = new LentFunctions(new LentDesk(this.desk, cells, rust))
+      rust.encodeWith(new ShapeEncoder(book, cells, this.desk.names, rust, lent), lent)
       cells.whenWoken((node) => {
         const shape = cells.shapeOf(node)
         if (shape === undefined) {

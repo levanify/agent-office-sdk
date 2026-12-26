@@ -2,7 +2,7 @@ use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 
 use crate::engine::Engine;
-use crate::scalar::{Block, Found, Range, Scalar, Stop};
+use crate::scalar::{Block, Failure, Found, Range, Scalar, Stop};
 use crate::store::{DONE, NOWHERE, WAITING};
 
 #[derive(Clone, Copy)]
@@ -11,6 +11,11 @@ pub struct Written {
     pub columns: u32,
     pub write: u32,
 }
+#[derive(Clone, Copy)]
+pub enum Size {
+    Known(u32, u32),
+    Moving,
+}
 #[derive(Default)]
 pub struct Lists {
     owned: HashMap<(u32, u32, u32), u32>,
@@ -18,6 +23,7 @@ pub struct Lists {
     writes: u32,
     pub undone: u32,
     asks: HashSet<u32>,
+    sizes: HashMap<u32, Size>,
     pub is_welcome: bool,
     pub made: Option<Rc<Block>>,
 }
@@ -92,6 +98,31 @@ impl Engine {
         self.lists.made = Some(block);
         Ok(first)
     }
+    pub fn show_list(&mut self, id: u32, block: &Block, saves: bool) {
+        let (sheet, row, column) = self.store.place(id);
+        for (at, &value) in block.values.iter().enumerate().skip(1) {
+            let its = self.store.id(sheet, row + at as u32 / block.columns, column + at as u32 % block.columns);
+            if saves {
+                let was = self.store.value(its);
+                self.saved.entry(its).or_insert(was);
+            }
+            self.store.set_value(its, shown(value));
+        }
+        self.set_size(id, Some(Size::Known(block.rows, block.columns)));
+    }
+    pub fn followers(&self, id: u32) -> Option<Vec<u32>> {
+        let &Size::Known(rows, columns) = self.lists.sizes.get(&id)? else { return None };
+        let (sheet, row, column) = self.store.place(id);
+        let all = (1..rows * columns).map(|at| self.store.id(sheet, row + at / columns, column + at % columns));
+        let found: Vec<u32> = all.filter(|&its| self.owner(its) == Some(id)).collect();
+        if found.len() as u32 + 1 == rows * columns { Some(found) } else { None }
+    }
+    pub fn list_shown(&self, id: u32) -> Option<Block> {
+        let &Size::Known(rows, columns) = self.lists.sizes.get(&id)? else { return None };
+        let (sheet, row, column) = self.store.place(id);
+        let at = |at: u32| self.store.value(self.store.id(sheet, row + at / columns, column + at % columns));
+        Some(Block { rows, columns, values: (0..rows * columns).map(at).collect() })
+    }
     pub fn spread_list(&mut self, id: u32, block: &Block) {
         let (sheet, row, column) = self.store.place(id);
         let mut is_changed = false;
@@ -109,6 +140,7 @@ impl Engine {
         }
         self.lists.writes += 1;
         let written = Written { rows: block.rows, columns: block.columns, write: self.lists.writes };
+        self.set_size(id, Some(Size::Known(block.rows, block.columns)));
         if self.lists.ours.insert(id, written).is_none() && self.change.is_open {
             self.change.lists.push(id);
         }
@@ -118,5 +150,37 @@ impl Engine {
     }
     pub fn forget_list(&mut self, id: u32) {
         self.lists.ours.remove(&id);
+        self.set_size(id, None);
+    }
+    pub fn set_size(&mut self, id: u32, size: Option<Size>) {
+        let was = match size {
+            Some(size) => self.lists.sizes.insert(id, size),
+            None => self.lists.sizes.remove(&id),
+        };
+        if self.change.is_open {
+            self.change.sizes.push((id, was));
+        }
+    }
+    pub fn whole_list(&mut self, from: &Range) -> Found<Range> {
+        let id = self.store.id(from.sheet, from.from_row, from.from_column);
+        if !from.single() || id == NOWHERE || self.store.shape(id) == NOWHERE {
+            return Err(Stop::Later);
+        }
+        let first = self.look(id)?;
+        let shape = self.shapes[self.store.shape(id) as usize].clone();
+        if shape.plain {
+            return Ok(*from);
+        }
+        let is_known = matches!(self.lists.sizes.get(&id), Some(Size::Known(..)));
+        if self.store.step(id) != DONE && !is_known || first == Scalar::Failure(Failure::SPILLED) {
+            return Err(Stop::Later);
+        }
+        match self.lists.sizes.get(&id) {
+            Some(&Size::Known(rows, columns)) => {
+                Ok(Range { to_row: from.from_row + rows - 1, to_column: from.from_column + columns - 1, ..*from })
+            }
+            None if shape.ours && shape.arrays && self.owns(id) == 0 => Ok(*from),
+            _ => Err(Stop::Later),
+        }
     }
 }

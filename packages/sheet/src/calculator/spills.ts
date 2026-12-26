@@ -2,6 +2,7 @@ import { addAll } from '../model/extremes.ts'
 import { steps, type CellNode } from './cell-node.ts'
 import type { Cells } from './cells.ts'
 import type { Evaluation } from './evaluation.ts'
+import type { ListSize } from './kept-lists.ts'
 import { isFree, roomFor } from './room.ts'
 
 export interface Asleep {
@@ -107,6 +108,13 @@ export class Spills {
           f.at.column - owner.at.column < block.columns,
       )
     )
+  }
+  settledSize(owner: CellNode): ListSize | undefined {
+    if (this.#evaluation.crampedOf(owner) !== undefined) return undefined
+    const block = this.#evaluation.sizeOf(owner),
+      asleep = this.#asleep.get(owner)
+    if (asleep !== undefined && (block?.rows !== asleep.rows || block.columns !== asleep.columns)) return undefined
+    return this.fits(owner) ? (block ?? { rows: 1, columns: 1 }) : undefined
   }
   keep(): Keeping {
     const followers = new Map(this.#followers),

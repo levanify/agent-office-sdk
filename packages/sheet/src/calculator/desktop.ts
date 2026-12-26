@@ -277,6 +277,9 @@ export class Desktop implements Workplace {
   readonly spend = (work: number): void => {
     this.#evaluation.spend(work)
   }
+  get attempt(): Evaluation['attempt'] {
+    return this.#evaluation.attempt
+  }
   readonly onlyExcelKnows = (): never => {
     throw this.#evaluation.signals.onlyExcel
   }

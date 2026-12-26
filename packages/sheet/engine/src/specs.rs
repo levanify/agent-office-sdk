@@ -1,0 +1,146 @@
+use crate::engine::Engine;
+use crate::functions::Function;
+use crate::inputs::{Kind, Slot, Spec, skip, take};
+
+use Kind::{Array, Arrays, Lambda, Later, Number, Range, Strict, Text, Truth, Value, Values};
+
+macro_rules! spec {
+    ($gives_list:literal $work:ident $($slot:expr),*) => {{
+        static SPEC: Spec = Spec { takes: &[$($slot),*], gives_list: $gives_list, work: Engine::$work };
+        Some(&SPEC)
+    }};
+}
+const AMOUNT: Slot = skip(Number);
+
+impl Function {
+    pub fn spec(self) -> Option<&'static Spec> {
+        match self {
+            Function::Map => spec!(true mapped take(Values)),
+            Function::Reduce | Function::Scan => {
+                spec!(true mapped take(Values), take(Values), take(Lambda))
+            }
+            Function::ByRow | Function::ByColumn => spec!(true mapped take(Values), take(Lambda)),
+            Function::MakeArray => spec!(true mapped take(Number), take(Number), take(Lambda)),
+            Function::Sequence => spec!(true reshaped AMOUNT, AMOUNT, AMOUNT, AMOUNT),
+            Function::Filter => spec!(true reshaped take(Array), take(Array), take(Later)),
+            Function::StackDown | Function::StackAcross | Function::Transpose => {
+                spec!(true reshaped take(Array))
+            }
+            Function::Drop | Function::Take => spec!(true reshaped take(Arrays), AMOUNT, AMOUNT),
+            Function::ToColumn | Function::ToRow => {
+                spec!(true reshaped take(Array), AMOUNT, take(Truth))
+            }
+            Function::ChooseColumns | Function::ChooseRows | Function::SortBy => {
+                spec!(true reshaped take(Array), take(Array))
+            }
+            Function::Unique => spec!(true reshaped take(Array), take(Truth), take(Truth)),
+            Function::Sort => {
+                spec!(true reshaped take(Array), skip(Array), skip(Array), take(Truth))
+            }
+            Function::Expand => spec!(true reshaped take(Array), AMOUNT, AMOUNT, skip(Value)),
+            Function::WrapRows | Function::WrapColumns => {
+                spec!(true reshaped take(Array), take(Number), skip(Value))
+            }
+            Function::TrimRange => spec!(false reshaped take(Arrays), AMOUNT, AMOUNT),
+            Function::TextBefore | Function::TextAfter => {
+                spec!(false phrased take(Text), take(Arrays), AMOUNT, take(Truth), take(Truth), take(Later))
+            }
+            Function::TextSplit => {
+                spec!(true phrased take(Text), skip(Arrays), skip(Arrays), take(Truth), take(Truth), skip(Value))
+            }
+            Function::TextJoin => spec!(false phrased take(Arrays), skip(Truth), take(Arrays)),
+            Function::Concat => spec!(false phrased take(Arrays)),
+            Function::Find => spec!(false phrased take(Text), take(Text), take(Number)),
+            Function::Upper | Function::Lower => spec!(false phrased take(Text)),
+            Function::Repeat => spec!(false phrased take(Text), take(Number)),
+            Function::Exact => spec!(false phrased take(Text), take(Text)),
+            Function::YearFraction => spec!(false phrased take(Strict), take(Strict), take(Strict)),
+            Function::Days360 => spec!(false phrased take(Number), take(Number), take(Truth)),
+            Function::IsOmitted => spec!(false phrased take(Values)),
+            Function::IsLogical => spec!(false phrased take(Value)),
+            _ => None,
+        }
+    }
+    pub fn takes(self, at: usize) -> Kind {
+        if let Some(spec) = self.spec() {
+            return spec.slot(at).kind;
+        }
+        match self {
+            Function::If if at == 0 => Truth,
+            Function::If => Later,
+            Function::IfError | Function::IfNa | Function::Switch if at == 0 => Value,
+            Function::Choose if at == 0 => Number,
+            Function::IfError | Function::IfNa | Function::Switch | Function::Choose => Later,
+            Function::Ifs => {
+                if at.is_multiple_of(2) {
+                    Value
+                } else {
+                    Later
+                }
+            }
+            Function::SumProduct => Array,
+            Function::SumIf if at != 1 => Range,
+            Function::SumIfs | Function::AverageIfs if at == 0 || at % 2 == 1 => Range,
+            Function::CountIf | Function::CountIfs if at.is_multiple_of(2) => Range,
+            Function::Row | Function::Column => Range,
+            Function::Rows | Function::Columns => Arrays,
+            Function::Index if at == 0 => Arrays,
+            Function::Match | Function::VLookup | Function::HLookup if at == 1 => Values,
+            Function::XLookup | Function::XMatch if at == 1 => Arrays,
+            Function::XLookup if at == 2 => Arrays,
+            Function::XLookup if at == 3 => Later,
+            Function::WorkDay | Function::NetworkDays => {
+                if at < 2 {
+                    Strict
+                } else {
+                    Values
+                }
+            }
+            Function::And
+            | Function::Or
+            | Function::Sum
+            | Function::Max
+            | Function::Min
+            | Function::Average
+            | Function::Count
+            | Function::CountA
+            | Function::Product
+            | Function::N => Values,
+            _ => Value,
+        }
+    }
+    pub fn takes_array(self, at: usize) -> bool {
+        matches!(self.takes(at), Array | Arrays)
+    }
+    pub fn makes_lists(self) -> bool {
+        self == Function::TrimRange || self.gives_list() && self.spec().is_some()
+    }
+    pub fn gives_list(self) -> bool {
+        matches!(self, Function::XLookup | Function::Row | Function::Column)
+            || self.spec().is_some_and(|spec| spec.gives_list)
+    }
+    pub fn goes_apart(self) -> bool {
+        self.spec().is_some_and(|spec| spec.takes.iter().any(|slot| slot.kind.is_one()))
+            || matches!(
+                self,
+                Function::IfError
+                    | Function::IfNa
+                    | Function::Choose
+                    | Function::Switch
+                    | Function::Ifs
+                    | Function::Index
+                    | Function::Match
+                    | Function::VLookup
+                    | Function::HLookup
+                    | Function::XLookup
+                    | Function::XMatch
+                    | Function::SumIf
+                    | Function::SumIfs
+                    | Function::AverageIfs
+                    | Function::CountIf
+                    | Function::CountIfs
+                    | Function::WorkDay
+                    | Function::NetworkDays
+            )
+    }
+}

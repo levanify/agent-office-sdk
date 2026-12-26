@@ -18,6 +18,7 @@ use crate::words::Words;
 const HELD: u32 = 0;
 const MOST_STEPS: u64 = 400_000_000;
 const FEW_STEPS: u64 = 8_000;
+const USUAL_LENGTH: usize = 256;
 const PENDING: u32 = u32::MAX;
 
 #[derive(Clone, Copy)]
@@ -33,6 +34,7 @@ pub struct Frame {
     pub column: u32,
     pub shape: Rc<Shape>,
     pub words: RefCell<Vec<Option<Value>>>,
+    pub given: RefCell<Vec<(u32, Option<Value>)>>,
 }
 #[derive(PartialEq, Eq)]
 pub enum Next {
@@ -83,6 +85,7 @@ pub struct Engine {
     pub change: Change,
     pub ahead: Ahead,
     pub lists: Lists,
+    pub depth: u32,
 }
 
 impl Engine {
@@ -141,6 +144,12 @@ impl Engine {
         }
         self.spend(passed)
     }
+    pub fn written(&mut self, text: &str) -> Found<Scalar> {
+        if text.len() > USUAL_LENGTH {
+            self.spend(text.len() as u32 * 3)?;
+        }
+        Ok(Scalar::Text(self.words.of(text)))
+    }
     pub fn spend(&mut self, steps: u32) -> Found<()> {
         self.spent += steps as u64;
         let is_over = self.spent > MOST_STEPS && self.spent - self.spent_before > FEW_STEPS;
@@ -167,7 +176,9 @@ impl Engine {
     }
 
     pub fn next(&mut self) -> Next {
-        let Some(&Step { id, low, .. }) = self.path.last() else { return self.find_next() };
+        let Some(&Step { id, low, .. }) = self.path.last() else {
+            return self.find_next();
+        };
         if low == PENDING {
             if self.store.step(id) != WAITING {
                 self.path.pop();
@@ -196,13 +207,14 @@ impl Engine {
             return Next::Worked;
         }
         self.lists.is_welcome = true;
+        self.depth = 0;
         let found = self.work(id);
         self.lists.is_welcome = false;
         if let (Ok(first), Some(list)) = (&found, self.lists.made.take()) {
             return self.finish_list(id, *first, &list);
         }
         match found {
-            Err(Stop::Later) => return Next::Ask(id),
+            Err(Stop::Later | Stop::Many | Stop::Instead) => return Next::Ask(id),
             Err(Stop::Need) => self.wait(),
             Ok(value) => self.finish(id, Some(value)),
             Err(Stop::Fail(failure)) => self.finish(id, Some(Scalar::Failure(failure))),
@@ -213,12 +225,11 @@ impl Engine {
         let entry = self.path.last().map_or(0, |top| top.entry);
         let is_looped =
             self.low < entry || self.saw_itself || self.joined.last().is_some_and(|&(_, joined)| joined >= entry);
-        if is_looped {
-            return Next::Ask(id);
-        }
         let is_unsure = self.is_unsure;
         self.finish(id, Some(first));
-        if !is_unsure {
+        if is_looped {
+            self.show_list(id, list, true);
+        } else if !is_unsure {
             self.spread_list(id, list);
         }
         Next::Worked
@@ -296,7 +307,9 @@ impl Engine {
         }
     }
     fn told_to(&mut self, id: u32) -> Vec<(u32, Scalar)> {
-        let Some((_, columns, values)) = self.told_block.take() else { return Vec::new() };
+        let Some((_, columns, values)) = self.told_block.take() else {
+            return Vec::new();
+        };
         let (sheet, row, column) = self.store.place(id);
         let mut found = Vec::with_capacity(values.len());
         for (at, &value) in values.iter().enumerate().skip(1) {
@@ -374,7 +387,11 @@ impl Engine {
     pub fn work_held(&mut self, id: u32) -> Found<Scalar> {
         (self.here, self.low, self.spent_before) = (id, HELD, self.spent);
         (self.saw_itself, self.is_unsure) = (false, false);
-        self.work(id)
+        self.lists.is_welcome = true;
+        self.lists.made = None;
+        let found = self.work(id);
+        self.lists.is_welcome = false;
+        found
     }
     pub fn enter(&mut self, id: u32) {
         self.path.push(Step { id, low: PENDING, entry: PENDING });
@@ -465,7 +482,7 @@ impl Engine {
             return Ok(self.store.value(id));
         }
         let (sheet, row, column) = self.store.place(id);
-        let frame = Frame { sheet, row, column, shape, words: Default::default() };
+        let frame = Frame { sheet, row, column, shape, words: Default::default(), given: Default::default() };
         let value = self.eval(&frame, frame.shape.top)?;
         if frame.shape.arrays && value.many() {
             let block = self.block(&frame, &value)?;
@@ -481,6 +498,7 @@ impl Engine {
             Value::One(scalar) => Ok(*scalar),
             Value::LeftOut => Ok(Scalar::Null),
             Value::Block(block) => Ok(block.at(0, 0)),
+            Value::Lambda(_) => Ok(Scalar::Failure(Failure::CALCULATION)),
             Value::Range(range) => {
                 if range.single() {
                     self.read(range, 0, 0)

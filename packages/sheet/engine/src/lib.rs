@@ -5,7 +5,10 @@ mod engine;
 mod formula;
 mod functions;
 mod graph;
+mod inputs;
 mod judge;
+mod lambdas;
+mod lent;
 mod lines;
 mod lists;
 mod lookups;
@@ -13,14 +16,17 @@ mod maths;
 mod places;
 mod program;
 mod quiet;
+mod reshape;
 mod rounds;
 mod scalar;
 mod searches;
+mod specs;
 mod steps;
 mod store;
 mod texts;
 mod together;
 mod totals;
+mod wording;
 mod words;
 mod workdays;
 
@@ -30,6 +36,7 @@ use std::rc::Rc;
 
 use engine::{Answer, Engine, Next};
 use functions::Function;
+use lists::Size;
 use program::Shape;
 use scalar::{Range, Scalar};
 use store::{NOWHERE, STEP, THEIRS, UNSURE};
@@ -46,7 +53,7 @@ const NEEDED: i32 = 8;
 thread_local! {
     static ROOM: RefCell<Vec<u64>> = const { RefCell::new(Vec::new()) };
 }
-fn room(words: usize) -> *mut u64 {
+pub fn room(words: usize) -> *mut u64 {
     ROOM.with(|room| {
         let mut room = room.borrow_mut();
         if room.len() < words {
@@ -312,6 +319,12 @@ pub unsafe extern "C" fn list_at(engine: *mut Engine, sheet: u32, row: u32, colu
 pub unsafe extern "C" fn forget_list(engine: *mut Engine, sheet: u32, row: u32, column: u32) {
     let engine = unsafe { &mut *engine };
     engine.forget_list(engine.store.id(sheet, row, column));
+}
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn note_list(engine: *mut Engine, sheet: u32, row: u32, column: u32, rows: u32, columns: u32) {
+    let engine = unsafe { &mut *engine };
+    let size = if rows == 0 { Size::Moving } else { Size::Known(rows, columns) };
+    engine.set_size(engine.store.id(sheet, row, column), Some(size));
 }
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn work_needs(engine: *mut Engine) -> i32 {

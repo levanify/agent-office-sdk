@@ -1,6 +1,7 @@
 use std::rc::Rc;
 
 use crate::engine::{Engine, Frame};
+use crate::lent::Called;
 use crate::maths::{leftover, raised};
 use crate::program::{By, MOST_COLUMNS, MOST_ROWS, Node};
 use crate::scalar::{Block, Failure, Found, Range, Scalar, Stop, Value};
@@ -9,6 +10,7 @@ use crate::together::together;
 
 const LONGEST: usize = 32_767;
 const MOST_IN_BLOCK: u64 = 4_000_000;
+const MOST_WITH_BLANKS: u64 = 65_536;
 
 fn placed(offset: i32, own: u32, fixed: bool) -> i64 {
     offset as i64 + if fixed { 0 } else { own as i64 }
@@ -43,6 +45,18 @@ impl Engine {
         })
     }
     pub fn eval(&mut self, frame: &Frame, at: u32) -> Found<Value> {
+        let place = frame.given.borrow().iter().rposition(|(node, _)| *node == at);
+        let Some(place) = place else {
+            return self.evaluated(frame, at);
+        };
+        if let Some(known) = &frame.given.borrow()[place].1 {
+            return Ok(known.clone());
+        }
+        let found = self.evaluated(frame, at)?;
+        frame.given.borrow_mut()[place].1 = Some(found.clone());
+        Ok(found)
+    }
+    fn evaluated(&mut self, frame: &Frame, at: u32) -> Found<Value> {
         let shape = frame.shape.clone();
         match &shape.nodes[at as usize] {
             Node::Value(value) => Ok(Value::One(*value)),
@@ -88,10 +102,10 @@ impl Engine {
                 }
                 self.spread(name, &blocks, |engine, values| engine.operate(by, last, values[0], values[1]))
             }
-            Node::Call { function, inputs, arrays } => {
-                let found = self.call(frame, *function, inputs, *arrays);
-                settled(found)
+            Node::Call { function, inputs, arrays, twin } => {
+                settled(self.call(frame, Called::Ours(*function, twin.as_deref()), inputs, *arrays))
             }
+            Node::Lent { lent, inputs, arrays } => settled(self.call(frame, Called::Lent(lent), inputs, *arrays)),
             Node::Let { words, body } => {
                 for (slot, value) in words {
                     let value = self.eval(frame, *value)?;
@@ -103,6 +117,16 @@ impl Engine {
                     known[slot] = Some(value);
                 }
                 self.eval(frame, *body)
+            }
+            Node::Lambda { slots, least, body } => Ok(self.lambda_here(frame, slots, *least, *body)),
+            Node::Whole(of) => match self.eval(frame, *of)? {
+                Value::Range(range) => self.whole_list(&range).map(Value::Range),
+                Value::One(Scalar::Failure(failure)) => Ok(Value::failure(failure)),
+                _ => Err(Stop::Later),
+            },
+            Node::Apply { what, inputs } => {
+                let what = self.eval(frame, *what)?;
+                self.called(frame, what, inputs)
             }
             Node::Word(slot) => frame.words.borrow().get(*slot as usize).cloned().flatten().ok_or(Stop::Later),
         }
@@ -163,7 +187,7 @@ impl Engine {
                 if text.len() > LONGEST {
                     return Err(Stop::Later);
                 }
-                Ok(Scalar::Text(self.words.of(&text)))
+                self.written(&text)
             }
             By::Equal | By::Unequal => {
                 if let Scalar::Failure(_) = right {
@@ -218,7 +242,8 @@ impl Engine {
             Value::Block(block) => Ok(block.clone()),
             Value::Range(range) if !range.single() => {
                 let (rows, columns) = (range.rows(), range.columns());
-                if rows as u64 * columns as u64 > MOST_IN_BLOCK || self.store.extent(range) != (rows, columns) {
+                let size = rows as u64 * columns as u64;
+                if size > MOST_IN_BLOCK || size > MOST_WITH_BLANKS && self.store.extent(range) != (rows, columns) {
                     return Err(Stop::Later);
                 }
                 if let Some(known) = self.steps.range(range) {

@@ -7,7 +7,10 @@ import { Range } from '../values/value.ts'
 import type { Spot } from './cell-node.ts'
 import type { Cells } from './cells.ts'
 import { loadFormula } from './formula-text.ts'
+import { fitsCount } from './call.ts'
+import { functionGiven } from './function-inputs.ts'
 import { functionNamed } from './function-list.ts'
+import type { LentFunctions } from './lent-functions.ts'
 import type { Tree } from './formula-tree.ts'
 import { asksIn } from './mentions.ts'
 import { namedIn } from './named-in.ts'
@@ -28,6 +31,11 @@ const operators: readonly string[] = ['+', '-', '*', '/', '^', '&', '=', '<>', '
     let: 9,
     word: 10,
     named: 11,
+    lambda: 12,
+    apply: 13,
+    spilled: 14,
+    lent: 15,
+    twin: 16,
   } as const,
   fixedRows = 5,
   fixedColumns = 10
@@ -48,7 +56,14 @@ interface Scope {
   readonly last: boolean
 }
 
-const mostNames = 200
+const mostNames = 200,
+  linesGiven: ReadonlyMap<string, number> = new Map([
+    ['BYROW', 1],
+    ['BYCOL', 1],
+    ['REDUCE', 2],
+    ['SCAN', 2],
+    ['MAKEARRAY', 2],
+  ])
 export class ShapeEncoder {
   readonly #book: WorkbookReader
   readonly #cells: Cells
@@ -58,7 +73,9 @@ export class ShapeEncoder {
   #references: (readonly number[])[] = []
   #slots = 0
   #hasNames = false
-  constructor(book: WorkbookReader, cells: Cells, names: Names, words: RustWords) {
+  readonly #lent: LentFunctions
+  constructor(book: WorkbookReader, cells: Cells, names: Names, words: RustWords, lent: LentFunctions) {
+    this.#lent = lent
     this.#book = book
     this.#cells = cells
     this.#names = names
@@ -72,13 +89,21 @@ export class ShapeEncoder {
     this.#namesFollowed = 0
     const formula = shape.at(at.rowKey, at.columnKey),
       isWhole = this.#own(formula, at),
-      tree = isWhole && isPlainSheet && (formula.kind === 'plain' || formula.kind === 'dynamic') ? treeOf(formula) : undefined,
+      tree =
+        isWhole && isPlainSheet && (formula.kind === 'plain' || formula.kind === 'dynamic')
+          ? treeOf(formula)
+          : undefined,
       body =
         tree === undefined || asksIn(tree).length > 0
           ? undefined
           : this.#encode(tree, at, { base: 0, words: new Map(), last: true })
     return {
-      code: [Number(formula.kind === 'dynamic'), this.#references.length, ...this.#references.flat(), ...(body ?? [])],
+      code: [
+        formula.kind === 'dynamic' ? 1 : formula.kind === 'plain' ? 0 : 3,
+        this.#references.length,
+        ...this.#references.flat(),
+        ...(body ?? []),
+      ],
       isWhole: body !== undefined,
       isList: !fits(formula),
       hasNames: this.#hasNames,
@@ -164,9 +189,11 @@ export class ShapeEncoder {
       case 'call':
         return this.#call(tree, at, inside)
       case 'apply':
+        return this.#applied(this.#encode(tree.what, at, inside), tree.inputs, at, inside)
+      case 'spilled':
+        return after(codes.spilled, tree.of)
       case 'intersection':
       case 'range':
-      case 'spilled':
       case 'spot':
       case 'table':
       case 'union':
@@ -193,10 +220,65 @@ export class ShapeEncoder {
   }
   #call(tree: Extract<Tree, { readonly kind: 'call' }>, at: Spot, scope: Scope): Encoded {
     if (tree.name === 'LET') return this.#let(tree.inputs, at, scope)
-    const number = this.#words.functionNumber(tree.name)
-    return number < 0 || scope.words.has(tree.name.toLowerCase())
-      ? undefined
-      : join([[codes.call, number, tree.inputs.length], ...tree.inputs.map((input) => this.#encode(input, at, scope))])
+    if (tree.name === 'LAMBDA') return this.#lambda(tree.inputs, at, scope)
+    if (functionNamed(tree.name) === undefined)
+      return this.#applied(
+        this.#name({ kind: 'name', name: tree.name, sheet: undefined }, at, scope),
+        tree.inputs,
+        at,
+        scope,
+      )
+    if (scope.words.has(tree.name.toLowerCase())) return undefined
+    return join([
+      this.#called(tree.name, tree.inputs.length),
+      ...tree.inputs.map((input, i) => {
+        const given = functionGiven(tree.name, tree.inputs, i)
+        return given === undefined || scope.words.has(given.toLowerCase())
+          ? this.#encode(input, at, scope)
+          : this.#function(given, tree.name, tree.inputs.length, at)
+      }),
+    ])
+  }
+  #called(name: string, count: number): Encoded {
+    const f = functionNamed(name),
+      number = this.#words.functionNumber(name),
+      lent = f === undefined || !fitsCount(f, count) ? undefined : this.#lent.codeOf(f, count)
+    if (number < 0) return join([[codes.lent], lent])
+    return [...(lent === undefined ? [] : [codes.twin, ...lent]), codes.call, number, count]
+  }
+  #applied(what: Encoded, inputs: readonly Tree[], at: Spot, scope: Scope): Encoded {
+    return join([[codes.apply], what, [inputs.length], ...inputs.map((input) => this.#encode(input, at, scope))])
+  }
+  #lambda(inputs: readonly Tree[], at: Spot, scope: Scope): Encoded {
+    const words = new Map(scope.words),
+      slots: number[] = [],
+      body = inputs.at(-1)
+    let least = 0
+    if (body === undefined) return undefined
+    for (const input of inputs.slice(0, -1)) {
+      if (input.kind !== 'name') return undefined
+      words.set(input.name.toLowerCase(), this.#slots)
+      slots.push(this.#slots++)
+      if (input.optional !== true) least = slots.length
+    }
+    return join([[codes.lambda, least, slots.length, ...slots], this.#encode(body, at, { ...scope, words })])
+  }
+  #function(name: string, called: string, count: number, at: Spot): Encoded {
+    const given = called === 'MAP' ? count - 1 : linesGiven.get(called),
+      f = functionNamed(name)
+    if (
+      given === undefined ||
+      this.#names.find(name, undefined, at) !== undefined ||
+      f === undefined ||
+      !fitsCount(f, given)
+    )
+      return undefined
+    const slots = Array.from({ length: given }, () => this.#slots++)
+    return join([
+      [codes.lambda, given, given, ...slots],
+      this.#called(name, given),
+      slots.flatMap((slot) => [codes.word, slot]),
+    ])
   }
   #let(inputs: readonly Tree[], at: Spot, scope: Scope): Encoded {
     const words = new Map(scope.words),

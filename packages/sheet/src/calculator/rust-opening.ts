@@ -31,19 +31,14 @@ export class RustOpening {
       look: (node) => {
         const value = rust.read(node.sheet, node.row, node.column)
         if (cells.isGuest(node)) node.value = value
+        else if (node.kind === 'spilling' && rust.isSettled(node.sheet, node.row, node.column)) this.#follow(node)
       },
       tell: rust.tell,
     })
     yield* rust.running(isOver)
     evaluation.partnerWith(undefined, rust.lastOrder)
     cells.afterRust(rust)
-    for (const node of cells.all) {
-      if (node.kind !== 'spilling' || evaluation.before.has(node)) continue
-      const { state, value, relies } = node
-      evaluation.recordBefore(node, { state, value, relies })
-      node.value = rust.peek(node.sheet, node.row, node.column)
-      node.state = 'calculated'
-    }
+    for (const node of cells.all) if (node.kind === 'spilling') this.#follow(node)
     const left = cells.wakeAll(rust.unsure)
     for (const node of left) this.#takeBack(node)
     for (const node of cells.wakeAll([...rust.differing, ...cells.takeStale()]))
@@ -53,6 +48,13 @@ export class RustOpening {
       if (size !== undefined) cells.leaveSaved(owner, size)
     }
     return left
+  }
+  #follow(node: CellNode): void {
+    if (this.#evaluation.before.has(node)) return
+    const { state, value, relies } = node
+    this.#evaluation.recordBefore(node, { state, value, relies })
+    node.value = this.#rust.peek(node.sheet, node.row, node.column)
+    node.state = 'calculated'
   }
   #savedOf(node: CellNode): Before {
     const cell = this.#workings.cells.cellOf(node)
@@ -78,6 +80,7 @@ export class RustOpening {
     return answer
   }
   #tellBlock(node: CellNode): boolean {
+    if (node.kind === 'spilling') this.#rust.noteList(node, this.#workings.spills.settledSize(node))
     const size = this.#workings.spills.asleepBy(node)
     if (size === undefined) return false
     if (this.#evaluation.leftOff(node)) {

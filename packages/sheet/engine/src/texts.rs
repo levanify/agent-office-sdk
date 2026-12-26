@@ -68,11 +68,11 @@ impl Engine {
                 let first = given.get(1).map_or(Ok(1.0), |&n| self.number(n))?;
                 let second = given.get(2).map_or(Ok(0.0), |&n| self.number(n))?;
                 if !text.is_ascii() {
-                    return Err(Stop::Later);
+                    return Err(Stop::Instead);
                 }
                 let first = first.trunc() - if function == Function::Mid { 1.0 } else { 0.0 };
                 if first < 0.0 || second < 0.0 || given.len() == 2 && first == 0.0 && given[1] != Scalar::Number(0.0) {
-                    return if first < 0.0 || second < 0.0 { wrong() } else { Err(Stop::Later) };
+                    return if first < 0.0 || second < 0.0 { wrong() } else { Err(Stop::Instead) };
                 }
                 match function {
                     Function::Left => between(&text, 0.0, first),
@@ -82,6 +82,6 @@ impl Engine {
                 .to_owned()
             }
         };
-        if made.len() > LONGEST { Err(Stop::Later) } else { Ok(Scalar::Text(self.words.of(&made))) }
+        if made.len() > LONGEST { Err(Stop::Instead) } else { self.written(&made) }
     }
 }

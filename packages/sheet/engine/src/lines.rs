@@ -44,9 +44,7 @@ fn stretch(judge: Judge) -> Option<Stretch> {
     let near = |n: f64| n.abs() * 4e-15;
     Some(match judge {
         Judge::Near(n) => Stretch { from: n - near(n), to: n + near(n), reading: Some(n) },
-        Judge::Number(By::Less | By::AtMost, n) => {
-            Stretch { from: f64::NEG_INFINITY, to: n + near(n), reading: None }
-        }
+        Judge::Number(By::Less | By::AtMost, n) => Stretch { from: f64::NEG_INFINITY, to: n + near(n), reading: None },
         Judge::Number(By::More | By::AtLeast, n) => Stretch { from: n - near(n), to: f64::INFINITY, reading: None },
         _ => return None,
     })
@@ -142,6 +140,23 @@ impl Engine {
         index.numbers.sort_by(|a, b| a.0.total_cmp(&b.0));
         index.readings.sort_by(|a, b| a.0.total_cmp(&b.0));
     }
+    pub fn beside(&mut self, range: &Range, wanted: f64, how: i32) -> Option<Vec<u32>> {
+        let (key, from, last) = self.index(range)?;
+        let index = &self.lines.known[&key];
+        let numbers = &index.numbers;
+        let is_here = |&&(_, place): &&(f64, u32)| place >= from && place <= last;
+        let nearest = if how < 0 {
+            numbers[..numbers.partition_point(|(n, _)| *n < wanted)].iter().rev().find(is_here)
+        } else {
+            numbers[numbers.partition_point(|(n, _)| *n <= wanted)..].iter().find(is_here)
+        };
+        let mut places: Vec<u32> = nearest.map_or(Vec::new(), |&(n, _)| {
+            between(numbers, n, n).iter().filter(is_here).map(|(_, place)| place - from).collect()
+        });
+        places.sort_unstable();
+        places.extend((index.end.max(from)..=last).map(|place| place - from));
+        Some(places)
+    }
     pub fn places(&mut self, range: &Range, judge: Judge) -> Option<Vec<u32>> {
         self.candidates(std::slice::from_ref(range), &[judge])
     }
@@ -152,7 +167,9 @@ impl Engine {
             if wanted.is_none() && !matches!(judge, Judge::Words { turned: false, .. }) {
                 continue;
             }
-            let Some(at) = self.index(range) else { continue };
+            let Some(at) = self.index(range) else {
+                continue;
+            };
             for (known, _, theirs) in &mut found {
                 if let (true, Some(theirs), Some(own)) = (*known == at, theirs, &mut wanted) {
                     if theirs.reading.is_none() && own.reading.is_none() {

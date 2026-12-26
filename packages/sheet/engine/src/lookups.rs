@@ -4,7 +4,10 @@ use crate::engine::{Engine, Frame};
 use crate::functions::Function;
 use crate::judge::{Judge, has_wildcard};
 use crate::program::{By, MOST_COLUMNS, MOST_ROWS};
+use crate::reshape::part;
 use crate::scalar::{Block, Failure, Found, Range, Scalar, Stop, Value};
+
+const STEPS_EACH: u32 = 5;
 
 #[derive(Clone)]
 pub enum Line {
@@ -24,6 +27,13 @@ impl Line {
             Line::Block { block, across: true, line, .. } => Ok(block.at(*line, place)),
             Line::Block { block, line, .. } => Ok(block.at(place, *line)),
         }
+    }
+}
+fn stretch_of(range: &Range, across: bool, from: u32, last: u32) -> Range {
+    if across {
+        Range { from_column: range.from_column + from, to_column: range.from_column + last, ..*range }
+    } else {
+        Range { from_row: range.from_row + from, to_row: range.from_row + last, ..*range }
     }
 }
 fn missing<T>() -> Found<T> {
@@ -56,7 +66,7 @@ impl Engine {
         let target = match wanted {
             Scalar::Failure(failure) => return Err(Stop::Fail(failure)),
             Scalar::Null => Scalar::Number(0.0),
-            Scalar::Text(id) if has_wildcard(self.words.at(id)) => return Err(Stop::Later),
+            Scalar::Text(id) if has_wildcard(self.words.at(id)) => return Err(Stop::Instead),
             other => other,
         };
         if let Line::Range { range, length, .. } = line {
@@ -98,6 +108,18 @@ impl Engine {
             _ => None,
         }
     }
+    fn next_filled(&self, line: &Line, from: u32, last: u32) -> u32 {
+        let Line::Range { range, across, .. } = line else { return from };
+        let mut found = None;
+        self.store.each_filled(&stretch_of(range, *across, from, last), |id, _, _| {
+            found = Some(id);
+            false
+        });
+        found.map_or(last, |id| {
+            let (_, row, column) = self.store.place(id);
+            if *across { column - range.from_column } else { row - range.from_row }
+        })
+    }
     fn nearest(&mut self, line: &Line, wanted: Scalar, up: bool) -> Found<u32> {
         let target = match wanted {
             Scalar::Failure(failure) => return Err(Stop::Fail(failure)),
@@ -123,8 +145,10 @@ impl Engine {
             let value = line.at(self, at as u32)?;
             let mut gap = self.gap(value, target);
             while at < high && gap.is_none() {
-                at += 1;
-                let value = line.at(self, at as u32)?;
+                let next = self.next_filled(line, at as u32 + 1, high as u32);
+                self.spend((next - at as u32).saturating_mul(STEPS_EACH))?;
+                at = next as i64;
+                let value = line.at(self, next)?;
                 gap = self.gap(value, target);
             }
             match gap {
@@ -148,7 +172,7 @@ impl Engine {
         }
         best.map_or_else(missing, Ok)
     }
-    pub fn found(&mut self, frame: &Frame, function: Function, inputs: &[u32], arrays: bool) -> Found<Value> {
+    pub fn found(&mut self, frame: &Frame, function: Function, inputs: &[u32]) -> Found<Value> {
         let mut values = Vec::with_capacity(inputs.len());
         for (at, &input) in inputs.iter().enumerate() {
             let value = self.eval(frame, input)?;
@@ -156,9 +180,6 @@ impl Engine {
             if is_table {
                 values.push(value);
                 continue;
-            }
-            if arrays && value.many() {
-                return Err(Stop::Later);
             }
             values.push(Value::One(self.one(frame, &value)?));
         }
@@ -170,7 +191,9 @@ impl Engine {
             let (first, second, area) = (scalar(self, 1, 0.0)?, scalar(self, 2, -1.0)?, scalar(self, 3, 1.0)?);
             return self.at_index(frame, &values[0], first.trunc(), values.get(2).map(|_| second.trunc()), area);
         }
-        let Value::One(wanted) = values[0] else { return Err(Stop::Later) };
+        let Value::One(wanted) = values[0] else {
+            return Err(Stop::Later);
+        };
         let table = values[1].clone();
         if function == Function::Match {
             let how = scalar(self, 2, 1.0)?;
@@ -253,12 +276,12 @@ impl Engine {
             }));
         }
         if tall > 1 || wide > 1 {
-            return Err(Stop::Later);
+            return part(from, down, right, tall, wide);
         }
         let block = self.block(frame, from)?;
         Ok(Value::One(block.at(down, right)))
     }
-    pub fn where_fits(&mut self, frame: &Frame, function: Function, inputs: &[u32], arrays: bool) -> Found<Value> {
+    pub fn where_fits(&mut self, frame: &Frame, function: Function, inputs: &[u32]) -> Found<Value> {
         let has_total = matches!(function, Function::SumIfs | Function::AverageIfs);
         let range_at = |at: usize| match function {
             Function::SumIf => at != 1,
@@ -273,12 +296,10 @@ impl Engine {
                     Value::Range(range) => ranges.push(range),
                     Value::One(Scalar::Failure(failure)) => return Err(Stop::Fail(failure)),
                     Value::LeftOut if function == Function::SumIf => {}
+                    Value::Block(_) => return Err(Stop::Later),
                     _ => return Err(Stop::Fail(Failure::Value)),
                 }
                 continue;
-            }
-            if arrays && value.many() {
-                return Err(Stop::Later);
             }
             let wanted = self.one(frame, &value)?;
             judges.push(self.judge(wanted)?);
@@ -357,8 +378,10 @@ impl Engine {
         }
         let outside = rows as f64 * columns as f64 - tall as f64 * wide as f64;
         if outside > 0.0 && judges.iter().all(|&judge| self.fits(judge, Scalar::Null)) {
-            if matches!(judges[0], Judge::Number(By::Unequal, _) | Judge::Words { turned: true, .. } | Judge::Blank | Judge::Empty)
-            {
+            if matches!(
+                judges[0],
+                Judge::Number(By::Unequal, _) | Judge::Words { turned: true, .. } | Judge::Blank | Judge::Empty
+            ) {
                 take(self, tall, 0, outside)?;
             } else {
                 return Err(Stop::Later);

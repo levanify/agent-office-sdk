@@ -72,7 +72,9 @@ impl Engine {
     }
     fn is_still(&self, range: &Range, members: &HashSet<u32>) -> bool {
         self.store.tiles_over(range).all(|(number, from, to)| {
-            let Some(note) = self.change.notes.get(number as usize).filter(|note| note.is_reached) else { return true };
+            let Some(note) = self.change.notes.get(number as usize).filter(|note| note.is_reached) else {
+                return true;
+            };
             let tile = &self.store.tiles[number as usize];
             (from.0..=to.0).all(|down| {
                 (from.1..=to.1).all(|right| {

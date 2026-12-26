@@ -10,6 +10,10 @@ pub struct Solved {
     pub rounds: u32,
     pub residual: f64,
 }
+struct ListsIn {
+    owners: Vec<u32>,
+    beside: Vec<(u32, Scalar)>,
+}
 pub enum Rounds {
     Solved(Solved),
     Waits,
@@ -40,19 +44,23 @@ impl Engine {
         }
         let is_plain = |id: &u32| {
             let shape = &self.shapes[self.store.shape(*id) as usize];
-            shape.ours && !shape.shown && self.owns(*id) == 0 && !self.change.must.contains(id) && self.store.marks(*id) & UNSURE == 0
+            shape.ours && !self.change.must.contains(id) && self.store.marks(*id) & UNSURE == 0
         };
         if !members.iter().all(is_plain) {
             return Rounds::NotOurs;
         }
+        let Some(lists) = self.lists_in(members) else {
+            return Rounds::NotOurs;
+        };
         let before: Vec<Scalar> = members.iter().map(|&id| self.store.value(id)).collect();
-        let known: Vec<(u32, Scalar)> = members.iter().copied().zip(before).collect();
+        let known: Vec<(u32, Scalar)> =
+            members.iter().copied().zip(before).chain(lists.beside.iter().copied()).collect();
         let unsure = self.unsure.len();
         let found = self.first_round(members);
         let solved = match found {
             Some(order) => {
                 *members = order;
-                self.rounds_of(members, &known)
+                self.rounds_of(members, &known, &lists)
             }
             None => Rounds::NotOurs,
         };
@@ -66,6 +74,20 @@ impl Engine {
             }
         }
         solved
+    }
+    fn lists_in(&self, members: &[u32]) -> Option<ListsIn> {
+        let mut found = ListsIn { owners: Vec::new(), beside: Vec::new() };
+        let mut all = None;
+        for &id in members.iter().filter(|&&id| self.owns(id) > 0) {
+            let all: &HashSet<u32> = all.get_or_insert_with(|| members.iter().copied().collect());
+            let followers = self.followers(id)?;
+            let beside = followers.into_iter().filter(|its| !all.contains(its));
+            found
+                .beside
+                .extend(beside.map(|its| (its, self.saved.get(&its).copied().unwrap_or(self.store.value(its)))));
+            found.owners.push(id);
+        }
+        Some(found)
     }
     fn first_round(&mut self, members: &[u32]) -> Option<Vec<u32>> {
         for &id in members {
@@ -92,16 +114,17 @@ impl Engine {
         self.leave(deep, joined);
         None
     }
-    fn rounds_of(&mut self, members: &[u32], known: &[(u32, Scalar)]) -> Rounds {
+    fn rounds_of(&mut self, members: &[u32], known: &[(u32, Scalar)], lists: &ListsIn) -> Rounds {
         let was: std::collections::HashMap<u32, Scalar> = known.iter().copied().collect();
-        let first: Vec<Scalar> = members.iter().map(|id| was[id]).collect();
+        let seen: Vec<u32> = members.iter().copied().chain(lists.beside.iter().map(|&(id, _)| id)).collect();
+        let first: Vec<Scalar> = seen.iter().map(|id| was[id]).collect();
         let (most, enough) = (self.change.most_rounds, self.change.enough);
         let mut last = first.clone();
         let mut rounds = 1;
-        let mut residual = self.moved_from(members, &last);
+        let mut residual = if lists.owners.is_empty() { self.moved_from(&seen, &last) } else { f64::INFINITY };
         self.hold(members, true);
         while rounds < most && residual >= enough {
-            for (at, &id) in members.iter().enumerate() {
+            for (at, &id) in seen.iter().enumerate() {
                 last[at] = self.store.value(id);
             }
             for &id in members {
@@ -110,14 +133,23 @@ impl Engine {
                     return rounds;
                 }
             }
-            residual = self.moved_from(members, &last);
+            residual = self.moved_from(&seen, &last);
             rounds += 1;
         }
         self.hold(members, false);
-        if members.iter().zip(&first).all(|(&id, &was)| still(self.store.value(id), was)) {
-            for (&id, &was) in members.iter().zip(&first) {
+        if seen.iter().zip(&first).all(|(&id, &was)| still(self.store.value(id), was)) {
+            for (&id, &was) in seen.iter().zip(&first) {
                 self.store.set_value(id, was);
             }
+        }
+        for &owner in &lists.owners {
+            let Some(block) = self.list_shown(owner) else { continue };
+            for &(id, was) in &lists.beside {
+                if self.owner(id) == Some(owner) {
+                    self.store.set_value(id, was);
+                }
+            }
+            self.spread_list(owner, &block);
         }
         Rounds::Solved(Solved { rounds, residual })
     }
@@ -127,9 +159,14 @@ impl Engine {
     fn once_more(&mut self, id: u32) -> Result<(), Rounds> {
         loop {
             match self.work_held(id) {
-                Ok(value) => self.store.set_value(id, value),
+                Ok(value) => {
+                    self.store.set_value(id, value);
+                    if let Some(list) = self.lists.made.take() {
+                        self.show_list(id, &list, false);
+                    }
+                }
                 Err(Stop::Fail(failure)) => self.store.set_value(id, Scalar::Failure(failure)),
-                Err(Stop::Later) => return Err(Rounds::NotOurs),
+                Err(Stop::Later | Stop::Many | Stop::Instead) => return Err(Rounds::NotOurs),
                 Err(Stop::Need) => {
                     if self.work_needs() {
                         continue;

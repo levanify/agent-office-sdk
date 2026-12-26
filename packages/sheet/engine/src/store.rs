@@ -50,7 +50,9 @@ fn offset(row: u32, column: u32) -> u32 {
 
 impl Store {
     pub fn id(&self, sheet: u32, row: u32, column: u32) -> u32 {
-        let Some(on) = self.sheets.get(sheet as usize) else { return NOWHERE };
+        let Some(on) = self.sheets.get(sheet as usize) else {
+            return NOWHERE;
+        };
         match on.tiles.get((row >> SHIFT) as usize).and_then(|line| line.get((column >> SHIFT) as usize)) {
             Some(&tile) if tile != NOWHERE => (tile << 8) | offset(row, column),
             _ => NOWHERE,
@@ -183,11 +185,15 @@ impl Store {
         })
     }
     pub fn each_filled(&self, range: &Range, mut take: impl FnMut(u32, u8, u64) -> bool) {
-        let Some(on) = self.sheets.get(range.sheet as usize) else { return };
+        let Some(on) = self.sheets.get(range.sheet as usize) else {
+            return;
+        };
         let last = range.to_row.min(on.height);
         let mut row = range.from_row;
         while row <= last {
-            let Some(line) = on.tiles.get((row >> SHIFT) as usize) else { return };
+            let Some(line) = on.tiles.get((row >> SHIFT) as usize) else {
+                return;
+            };
             if line.is_empty() {
                 row = (row | (SIDE - 1)) + 1;
                 continue;

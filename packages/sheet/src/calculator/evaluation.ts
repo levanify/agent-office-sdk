@@ -13,7 +13,7 @@ import type { Desktop } from './desktop.ts'
 import { KeptLists, type ListSize } from './kept-lists.ts'
 import type { Reads } from './reads.ts'
 import type { Ripple } from './ripple.ts'
-import type { Answer, RustCells } from './rust-cells.ts'
+import type { Answer } from './rust-cells.ts'
 import { Sparing } from './sparing.ts'
 import { Turn } from './turn.ts'
 import { WithoutAnAnswer, type Mood } from './without-an-answer.ts'
@@ -33,9 +33,7 @@ export class Evaluation {
   readonly attempt = this.#limit.attempt
   readonly #blocks = new KeptLists()
   readonly #cramped = new Map<CellNode, Block>()
-  readonly #keepList = (node: CellNode, list: Block | undefined): void => {
-    this.#blocks.keep(node, list)
-  }
+  readonly #keepList = this.#blocks.keep
   readonly #cache = new SavedAnswers(
     (node) => this.#reads?.fingerprint(node),
     (node) => {
@@ -118,9 +116,7 @@ export class Evaluation {
   }
   readonly blockOf = (node: CellNode): Block | undefined => this.#blocks.get(node)
   readonly sizeOf = (node: CellNode): ListSize | undefined => this.#blocks.sizeOf(node)
-  readonly shareListsWith = (rust: RustCells | undefined): void => {
-    this.#blocks.shareWith(rust)
-  }
+  readonly shareListsWith = this.#blocks.shareWith
   readonly crampedOf = (node: CellNode): Block | undefined => this.#cramped.get(node)
   readonly lacksList = (node: CellNode): boolean => this.#untold.listless.has(node)
   readonly drop = (node: CellNode): void => {

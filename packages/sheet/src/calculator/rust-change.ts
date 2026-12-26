@@ -105,6 +105,7 @@ export class RustChange {
         }
         rust.adopt(node, owner, node.value)
       }
+      for (const owner of this.#resized) rust.noteList(owner, this.#workings.spills.settledSize(owner))
     }
     return false
   }
@@ -266,6 +267,7 @@ export class RustChange {
       return
     }
     this.#answered.add(node)
+    this.#rust.noteList(node, this.#workings.spills.settledSize(node))
     if (block === undefined) return
     const { rows, columns } = block
     for (let r = 0; r < rows; r++)

@@ -44,6 +44,10 @@ const names = (): readonly (keyof RustExports)[] => [
   'tell_block',
   'spread_at',
   'is_owned',
+  'list_at',
+  'forget_list',
+  'note_list',
+  'ask_where_covered',
 ]
 const Calls = z.custom<RustExports>(
     (value) =>
@@ -58,7 +62,7 @@ export function rustModule(bytes: BufferSource, leastFormulas = worthStarting): 
   const module = new WebAssembly.Module(bytes)
   return {
     leastFormulas,
-    start: ({ workOut, goRound, circleStands, circleSolved, numberIn, compare, same, textOf }: RustHost) => {
+    start: ({ workOut, goRound, circleStands, circleSolved, lend, numberIn, compare, same, textOf }: RustHost) => {
       const reader = new TextDecoder()
       const buffer = (): ArrayBufferLike => memory.buffer,
         textAt = (at: number, length: number): string => reader.decode(new Uint8Array(buffer(), at, length)),
@@ -69,6 +73,7 @@ export function rustModule(bytes: BufferSource, leastFormulas = worthStarting): 
             go_round: goRound,
             circle_stands: circleStands,
             circle_solved: circleSolved,
+            lend: (_engine: number, count: number) => lend(count),
             number_in: (at: number, length: number) => numberIn(textAt(at, length)) ?? Number.NaN,
             compare_text: (a: number, aLength: number, b: number, bLength: number) =>
               Math.sign(compare(textAt(a, aLength), textAt(b, bLength))),

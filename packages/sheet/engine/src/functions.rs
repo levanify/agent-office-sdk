@@ -27,9 +27,18 @@ functions! {
     "ISTEXT" IsText 1 1, "ISNA" IsNa 1 1, "NA" Na 0 0, "N" N 1 1, "TRUE" True 0 0, "FALSE" False 0 0,
     "INDEX" Index 2 4, "MATCH" Match 2 3, "VLOOKUP" VLookup 3 4, "HLOOKUP" HLookup 3 4,
     "ROW" Row 0 1, "COLUMN" Column 0 1, "ROWS" Rows 1 1, "COLUMNS" Columns 1 1,
-    "TEXTBEFORE" TextBefore 2 3, "TEXTAFTER" TextAfter 2 3, "TRIM" Trim 1 1, "SUBSTITUTE" Substitute 3 4, "LEFT" Left 1 2,
+    "TEXTBEFORE" TextBefore 2 6, "TEXTAFTER" TextAfter 2 6, "TRIM" Trim 1 1, "SUBSTITUTE" Substitute 3 4, "LEFT" Left 1 2,
     "RIGHT" Right 1 2, "MID" Mid 3 3, "LEN" Len 1 1, "DAYS" Days 2 2, "DATEDIF" DateDif 3 3, "WORKDAY" WorkDay 2 3,
     "NETWORKDAYS" NetworkDays 2 3, "XLOOKUP" XLookup 3 6, "XMATCH" XMatch 2 4,
+    "MAP" Map 2 255, "REDUCE" Reduce 3 3, "SCAN" Scan 3 3, "BYROW" ByRow 2 2, "BYCOL" ByColumn 2 2,
+    "MAKEARRAY" MakeArray 3 3, "SEQUENCE" Sequence 1 4, "FILTER" Filter 2 3, "VSTACK" StackDown 1 255,
+    "HSTACK" StackAcross 1 255, "DROP" Drop 2 3, "TAKE" Take 2 3, "TOCOL" ToColumn 1 3, "TOROW" ToRow 1 3,
+    "CHOOSECOLS" ChooseColumns 2 255, "CHOOSEROWS" ChooseRows 2 255, "UNIQUE" Unique 1 3, "SORT" Sort 1 4,
+    "SORTBY" SortBy 2 255, "TRANSPOSE" Transpose 1 1, "EXPAND" Expand 2 4, "WRAPROWS" WrapRows 2 3,
+    "WRAPCOLS" WrapColumns 2 3, "TRIMRANGE" TrimRange 1 3, "TEXTSPLIT" TextSplit 2 6, "TEXTJOIN" TextJoin 3 255,
+    "CONCAT" Concat 1 255, "FIND" Find 2 3, "UPPER" Upper 1 1, "LOWER" Lower 1 1, "REPT" Repeat 2 2,
+    "EXACT" Exact 2 2, "YEARFRAC" YearFraction 2 3, "DAYS360" Days360 2 3, "ISOMITTED" IsOmitted 1 1,
+    "ISLOGICAL" IsLogical 1 1,
 }
 const FARTHEST: f64 = 32_767.0;
 
@@ -57,16 +66,6 @@ impl Function {
         };
         count >= least && count <= most && pairs
     }
-    pub fn takes_array(self, at: usize) -> bool {
-        use Function::*;
-        match self {
-            SumProduct | Rows | Columns => true,
-            Index => at == 0,
-            TextBefore | TextAfter | XMatch => at == 1,
-            XLookup => at == 1 || at == 2,
-            _ => false,
-        }
-    }
     fn is_worded(self) -> bool {
         use Function::*;
         matches!(self, TextBefore | TextAfter | Trim | Substitute | Left | Right | Mid | Len)
@@ -74,9 +73,8 @@ impl Function {
     fn simple(self) -> Option<Takes> {
         use Function::*;
         match self {
-            Year | Date | Weekday | Int | Mod | Round | RoundUp | RoundDown | Trunc | Abs | Sign | Sqrt | Power | Exp | Ln => {
-                Some(Takes::Number)
-            }
+            Year | Date | Weekday | Int | Mod | Round | RoundUp | RoundDown | Trunc | Abs | Sign | Sqrt | Power
+            | Exp | Ln => Some(Takes::Number),
             EndOfMonth | MonthsLater => Some(Takes::Strict),
             Not => Some(Takes::Truth),
             _ if self.is_worded() => Some(Takes::Any),
@@ -103,18 +101,21 @@ fn sign_of(n: f64) -> f64 {
 }
 
 impl Engine {
-    pub fn call(&mut self, frame: &Frame, function: Function, inputs: &[u32], arrays: bool) -> Found<Value> {
-        if let Some(takes) = function.simple() {
-            return self.simple(frame, function, takes, inputs, arrays);
+    pub fn at_once(&mut self, frame: &Frame, function: Function, inputs: &[u32], arrays: bool) -> Found<Value> {
+        match function.simple().filter(|_| inputs.len() < 5) {
+            Some(takes) => self.simple(frame, function, takes, inputs, arrays),
+            None => Err(Stop::Many),
+        }
+    }
+    pub fn work_function(&mut self, frame: &Frame, function: Function, inputs: &[u32], arrays: bool) -> Found<Value> {
+        if let Some(spec) = function.spec() {
+            return self.general(frame, function, spec, inputs);
         }
         match function {
             Function::If => self.chosen(frame, inputs, arrays),
-            Function::IfError | Function::IfNa => self.instead(frame, function, inputs, arrays),
+            Function::IfError | Function::IfNa => self.instead(frame, function, inputs),
             Function::Choose => {
                 let which = self.eval(frame, inputs[0])?;
-                if arrays && which.many() {
-                    return Err(Stop::Later);
-                }
                 let which = self.one(frame, &which)?;
                 let which = self.number(which)?;
                 if which < 1.0 || which >= inputs.len() as f64 {
@@ -122,13 +123,10 @@ impl Engine {
                 }
                 self.eval(frame, inputs[which.trunc() as usize])
             }
-            Function::Switch => self.switch(frame, inputs, arrays),
+            Function::Switch => self.switch(frame, inputs),
             Function::Ifs => {
                 for pair in inputs.chunks(2) {
                     let test = self.eval(frame, pair[0])?;
-                    if arrays && test.many() {
-                        return Err(Stop::Later);
-                    }
                     let test = self.one(frame, &test)?;
                     if self.truth(test)? {
                         return self.eval(frame, pair[1]);
@@ -136,17 +134,17 @@ impl Engine {
                 }
                 Err(Stop::Fail(Failure::Missing))
             }
-            Function::WorkDay | Function::NetworkDays => self.workdays(frame, function, inputs, arrays),
-            Function::XLookup | Function::XMatch => self.searched(frame, function, inputs, arrays),
+            Function::WorkDay | Function::NetworkDays => self.workdays(frame, function, inputs),
+            Function::XLookup | Function::XMatch => self.searched(frame, function, inputs),
             Function::Index | Function::Match | Function::VLookup | Function::HLookup => {
-                self.found(frame, function, inputs, arrays)
+                self.found(frame, function, inputs)
             }
-            Function::SumIf
-            | Function::SumIfs
-            | Function::CountIf
-            | Function::CountIfs
-            | Function::AverageIfs => self.where_fits(frame, function, inputs, arrays),
-            Function::Row | Function::Column | Function::Rows | Function::Columns => self.place(frame, function, inputs),
+            Function::SumIf | Function::SumIfs | Function::CountIf | Function::CountIfs | Function::AverageIfs => {
+                self.where_fits(frame, function, inputs)
+            }
+            Function::Row | Function::Column | Function::Rows | Function::Columns => {
+                self.place(frame, function, inputs)
+            }
             Function::N => {
                 let value = self.eval(frame, inputs[0])?;
                 let first = match &value {
@@ -184,9 +182,12 @@ impl Engine {
             if takes == Takes::Strict && value.many() && matches!(value, Value::Range(_)) {
                 return Err(Stop::Fail(Failure::Value));
             }
-            if function.is_worded() && matches!(value, Value::LeftOut)
-                || at == 1 && matches!(function, Function::TextBefore | Function::TextAfter) && value.many()
+            if matches!(function, Function::TextBefore | Function::TextAfter)
+                && (at > 2 || at == 1 && value.many() || matches!(value, Value::LeftOut))
             {
+                return Err(Stop::Many);
+            }
+            if function.is_worded() && matches!(value, Value::LeftOut) {
                 return Err(Stop::Later);
             }
             if arrays && value.many() {
@@ -373,11 +374,8 @@ impl Engine {
         }
         Ok(Value::Block(Rc::new(Block { rows, columns, values })))
     }
-    fn instead(&mut self, frame: &Frame, function: Function, inputs: &[u32], arrays: bool) -> Found<Value> {
+    fn instead(&mut self, frame: &Frame, function: Function, inputs: &[u32]) -> Found<Value> {
         let value = self.eval(frame, inputs[0])?;
-        if arrays && value.many() {
-            return Err(Stop::Later);
-        }
         let one = self.one(frame, &value)?;
         let fails = match function {
             Function::IfError => is_failure(one),
@@ -385,20 +383,19 @@ impl Engine {
         };
         if fails { self.eval(frame, inputs[1]) } else { Ok(Value::One(one)) }
     }
-    fn switch(&mut self, frame: &Frame, inputs: &[u32], arrays: bool) -> Found<Value> {
+    fn switch(&mut self, frame: &Frame, inputs: &[u32]) -> Found<Value> {
         let wanted = self.eval(frame, inputs[0])?;
-        if arrays && wanted.many() {
-            return Err(Stop::Later);
-        }
         let wanted = self.one(frame, &wanted)?;
         if is_failure(wanted) {
             return Ok(Value::One(wanted));
         }
         let choices = &inputs[1..];
         for pair in choices.chunks(2) {
-            let [given, result] = pair else { return self.eval(frame, pair[0]) };
+            let [given, result] = pair else {
+                return self.eval(frame, pair[0]);
+            };
             let given = self.eval(frame, *given)?;
-            if given.many() {
+            if given.many() && !given.holds_one() {
                 return Err(Stop::Later);
             }
             let given = self.one(frame, &given)?;
@@ -425,6 +422,11 @@ impl Engine {
         match self.eval(frame, input)? {
             Value::Range(range) => whole(&range).map(|n| Value::number(n as f64)).ok_or(Stop::Later),
             Value::One(Scalar::Failure(failure)) => Err(Stop::Fail(failure)),
+            Value::Block(block) if function == Function::Rows => Ok(Value::number(block.rows as f64)),
+            Value::Block(block) if function == Function::Columns => Ok(Value::number(block.columns as f64)),
+            Value::One(_) | Value::LeftOut if matches!(function, Function::Rows | Function::Columns) => {
+                Ok(Value::number(1.0))
+            }
             _ => Err(Stop::Later),
         }
     }

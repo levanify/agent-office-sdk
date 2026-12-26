@@ -46,12 +46,14 @@ export interface RustExports {
   readonly ask_where_covered: Taking<6>
   readonly list_at: Taking<4>
   readonly forget_list: Taking<4>
+  readonly note_list: Taking<6>
 }
 export interface RustHost {
   readonly workOut: (sheet: number, row: number, column: number) => number
   readonly goRound: (count: number) => number
   readonly circleStands: (count: number) => void
   readonly circleSolved: (count: number, rounds: number, residual: number) => void
+  readonly lend: (count: number) => number
   readonly numberIn: (text: string) => number | undefined
   readonly compare: (a: string, b: string) => number
   readonly same: (a: string, b: string) => boolean

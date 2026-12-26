@@ -20,6 +20,8 @@ pub enum Failure {
 }
 
 impl Failure {
+    pub const SPILLED: Failure = Failure::Other(8);
+    pub const CALCULATION: Failure = Failure::Other(9);
     pub fn code(self) -> u8 {
         match self {
             Failure::Null => 0,
@@ -119,15 +121,28 @@ impl Block {
     }
 }
 
+pub struct Lambda {
+    pub slots: Box<[u32]>,
+    pub least: usize,
+    pub body: u32,
+    pub words: Vec<Option<Value>>,
+}
 #[derive(Clone)]
 pub enum Value {
     One(Scalar),
     Range(Range),
     Block(Rc<Block>),
+    Lambda(Rc<Lambda>),
     LeftOut,
 }
 
 impl Value {
+    pub fn block(rows: u32, columns: u32, values: Vec<Scalar>) -> Self {
+        Value::Block(Rc::new(Block { rows, columns, values }))
+    }
+    pub fn holds_one(&self) -> bool {
+        matches!(self, Value::Block(block) if block.rows == 1 && block.columns == 1)
+    }
     pub fn failure(f: Failure) -> Self {
         Value::One(Scalar::Failure(f))
     }
@@ -146,6 +161,8 @@ impl Value {
 pub enum Stop {
     Need,
     Later,
+    Many,
+    Instead,
     Fail(Failure),
 }
 

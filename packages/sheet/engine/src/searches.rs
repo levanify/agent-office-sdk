@@ -1,6 +1,8 @@
 use crate::engine::{Engine, Frame};
 use crate::functions::Function;
+use crate::judge::Judge;
 use crate::lookups::Line;
+use crate::reshape::part;
 use crate::scalar::{Failure, Found, Range, Scalar, Stop, Value};
 
 fn sides(value: &Value) -> Option<(u32, u32)> {
@@ -15,20 +17,21 @@ fn failed(value: &Value) -> Found<()> {
 }
 
 impl Engine {
-    pub fn searched(&mut self, frame: &Frame, function: Function, inputs: &[u32], arrays: bool) -> Found<Value> {
+    pub fn searched(&mut self, frame: &Frame, function: Function, inputs: &[u32]) -> Found<Value> {
         let is_match = function == Function::XMatch;
         let wanted = self.eval(frame, inputs[0])?;
-        if arrays && wanted.many() {
-            return Err(Stop::Later);
-        }
         let wanted = self.one(frame, &wanted)?;
         let among = self.eval(frame, inputs[1])?;
         let results = if is_match { Value::LeftOut } else { self.eval(frame, inputs[2])? };
         let first = if is_match { 2 } else { 4 };
-        let how = self.setting(frame, inputs.get(first), 0.0, arrays)?;
-        let way = self.setting(frame, inputs.get(first + 1), 1.0, arrays)?;
+        let how = self.setting(frame, inputs.get(first), 0.0)?;
+        let way = self.setting(frame, inputs.get(first + 1), 1.0)?;
         failed(&among)?;
-        let Some((rows, columns)) = sides(&among) else { return Err(Stop::Later) };
+        let among =
+            if let Value::One(_) | Value::LeftOut = among { Value::Block(self.block(frame, &among)?) } else { among };
+        let Some((rows, columns)) = sides(&among) else {
+            return Err(Stop::Later);
+        };
         if rows > 1 && columns > 1 {
             return Err(Stop::Fail(Failure::Value));
         }
@@ -36,7 +39,10 @@ impl Engine {
         let across = if is_match {
             rows == 1 && columns > 1
         } else {
-            let Some((down, right)) = sides(&results) else { return Err(Stop::Later) };
+            let Some((down, right)) = sides(&results).or(Some((1, 1)).filter(|_| matches!(results, Value::One(_))))
+            else {
+                return Err(Stop::Later);
+            };
             let across = rows == 1 && (columns > 1 || down != 1);
             if if across { right != columns } else { down != rows } {
                 return Err(Stop::Fail(Failure::Value));
@@ -67,20 +73,51 @@ impl Engine {
             }
             Value::Block(block) if across && block.rows == 1 => Ok(Value::One(block.at(0, place))),
             Value::Block(block) if !across && block.columns == 1 => Ok(Value::One(block.at(place, 0))),
+            Value::Block(block) if across => part(&results, 0, place, block.rows, 1),
+            Value::Block(block) => part(&results, place, 0, 1, block.columns),
             _ => Err(Stop::Later),
         }
     }
-    fn setting(&mut self, frame: &Frame, input: Option<&u32>, otherwise: f64, arrays: bool) -> Found<i32> {
-        let Some(&input) = input else { return Ok(otherwise as i32) };
+    fn setting(&mut self, frame: &Frame, input: Option<&u32>, otherwise: f64) -> Found<i32> {
+        let Some(&input) = input else {
+            return Ok(otherwise as i32);
+        };
         let value = self.eval(frame, input)?;
-        if arrays && value.many() {
-            return Err(Stop::Later);
-        }
         if let Value::LeftOut = value {
             return Ok(otherwise as i32);
         }
         let one = self.one(frame, &value)?;
         Ok(self.number(one)?.trunc() as i32)
+    }
+    fn places_near(&mut self, line: &Line, wanted: Scalar, how: i32) -> Found<Option<Vec<u32>>> {
+        let Line::Range { range, length, .. } = line else {
+            return Ok(None);
+        };
+        let judge = match wanted {
+            Scalar::Number(n) => Judge::Near(n),
+            Scalar::Text(text) if how == 0 => Judge::Words { text, turned: false },
+            _ => return Ok(None),
+        };
+        let Some(mut places) = self.places(range, judge) else {
+            return Ok(None);
+        };
+        places.retain(|place| place < length);
+        if how == 0 {
+            return Ok(Some(places));
+        }
+        for &place in &places {
+            let value = line.at(self, place)?;
+            if self.is_same(value, wanted) {
+                return Ok(Some(places));
+            }
+        }
+        let Scalar::Number(n) = wanted else {
+            return Ok(None);
+        };
+        Ok(self.beside(range, n, how).map(|mut places| {
+            places.retain(|place| place < length);
+            places
+        }))
     }
     fn search(&mut self, line: &Line, wanted: Scalar, how: i32, way: i32) -> Found<u32> {
         if let Scalar::Failure(failure) = wanted {
@@ -95,16 +132,20 @@ impl Engine {
         if how == 2 {
             return Err(Stop::Later);
         }
-        let length = line.length();
+        let known = self.places_near(line, wanted, how)?;
+        let length = known.as_ref().map_or(line.length(), |places| places.len() as u32);
         self.spend(length)?;
         let mut nearest: Option<(u32, Scalar)> = None;
         for next in 0..length {
-            let place = if way < 0 { length - 1 - next } else { next };
+            let turn = if way < 0 { length - 1 - next } else { next };
+            let place = known.as_ref().map_or(turn, |places| places[turn as usize]);
             let value = line.at(self, place)?;
             if self.is_same(value, wanted) {
                 return Ok(place);
             }
-            let Some(gap) = self.gap(value, wanted) else { continue };
+            let Some(gap) = self.gap(value, wanted) else {
+                continue;
+            };
             if how == 0 || (gap < 0) != (how < 0) {
                 continue;
             }

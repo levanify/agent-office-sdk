@@ -150,7 +150,9 @@ fn runs_in(store: &Store, is_shown: &[bool]) -> Vec<Run> {
             let mut open: Option<(u32, u32, u32)> = None;
             let mut candidates = above.iter().peekable();
             let mut close = |open: &mut Option<(u32, u32, u32)>, runs: &mut Vec<Run>| {
-                let Some((shape, from, to)) = open.take() else { return };
+                let Some((shape, from, to)) = open.take() else {
+                    return;
+                };
                 while candidates.peek().is_some_and(|&&at| runs[at].area.from_column < from) {
                     candidates.next();
                 }
@@ -208,14 +210,21 @@ impl Graph {
         Some(Box4 { from_row: row, from_column: column, to_row: row + rows - 1, to_column: column + columns - 1 })
     }
     pub fn reached_from(&self, shapes: &[Rc<Shape>], sheet: u32, area: Box4, mut take: impl FnMut(u32, Box4)) {
-        let Some(tree) = self.trees.get(sheet as usize) else { return };
+        let Some(tree) = self.trees.get(sheet as usize) else {
+            return;
+        };
         tree.over(area, |its| {
             let run = &self.runs[its.run as usize];
             let reference = &shapes[run.shape as usize].references[its.reference as usize];
             let own_rows = (run.area.from_row, run.area.to_row);
             let own_columns = (run.area.from_column, run.area.to_column);
-            let rows =
-                along((area.from_row, area.to_row), reference.from_row, reference.to_row, rows_fixed(reference), own_rows);
+            let rows = along(
+                (area.from_row, area.to_row),
+                reference.from_row,
+                reference.to_row,
+                rows_fixed(reference),
+                own_rows,
+            );
             let columns = along(
                 (area.from_column, area.to_column),
                 reference.from_column,
@@ -224,7 +233,10 @@ impl Graph {
                 own_columns,
             );
             if let (Some(rows), Some(columns)) = (rows, columns) {
-                take(run.sheet, Box4 { from_row: rows.0, from_column: columns.0, to_row: rows.1, to_column: columns.1 });
+                take(
+                    run.sheet,
+                    Box4 { from_row: rows.0, from_column: columns.0, to_row: rows.1, to_column: columns.1 },
+                );
             }
         });
     }
@@ -250,7 +262,9 @@ impl Engine {
         for number in 0..self.store.tiles.len() as u32 {
             for at in 0..SIDE * SIDE {
                 let id = (number << 8) | at;
-                let Some(owner) = self.owner(id) else { continue };
+                let Some(owner) = self.owner(id) else {
+                    continue;
+                };
                 let ((_, row, column), (_, from_row, from_column)) = (self.store.place(id), self.store.place(owner));
                 let size = found.entry(owner).or_default();
                 *size = (size.0.max(row + 1 - from_row), size.1.max(column + 1 - from_column));
@@ -264,7 +278,9 @@ impl Engine {
         for (at, run) in runs.iter().enumerate() {
             for (number, reference) in self.shapes[run.shape as usize].references.iter().enumerate() {
                 let sheet = if reference.sheet < 0 { run.sheet } else { reference.sheet as u32 };
-                let Some(list) = uses.get_mut(sheet as usize) else { continue };
+                let Some(list) = uses.get_mut(sheet as usize) else {
+                    continue;
+                };
                 let rows = (run.area.from_row, run.area.to_row);
                 let columns = (run.area.from_column, run.area.to_column);
                 let (from_row, to_row) =
@@ -291,9 +307,16 @@ impl Engine {
                 let own_rows = (run.area.from_row, run.area.to_row);
                 let own_columns = (run.area.from_column, run.area.to_column);
                 let rows = along((row, row), reference.from_row, reference.to_row, rows_fixed(reference), own_rows);
-                let columns =
-                    along((column, column), reference.from_column, reference.to_column, columns_fixed(reference), own_columns);
-                let (Some(rows), Some(columns)) = (rows, columns) else { return };
+                let columns = along(
+                    (column, column),
+                    reference.from_column,
+                    reference.to_column,
+                    columns_fixed(reference),
+                    own_columns,
+                );
+                let (Some(rows), Some(columns)) = (rows, columns) else {
+                    return;
+                };
                 for r in rows.0..=rows.1 {
                     for c in columns.0..=columns.1 {
                         let id = self.store.id(run.sheet, r, c);

@@ -54,7 +54,8 @@ export function askWhereCovered(cells: Cells, rust: Pick<RustCells, 'askWhereCov
     if (sheet === undefined) continue
     for (const area of [...sheet.parts.merges, ...sheet.parts.tables.map((t) => t.area)]) {
       const box = boxOfReference(sheet, { shape: 'range', area })
-      if (box !== undefined) rust.askWhereCovered(new Range(number, box.fromRow, box.fromColumn, box.toRow, box.toColumn))
+      if (box !== undefined)
+        rust.askWhereCovered(new Range(number, box.fromRow, box.fromColumn, box.toRow, box.toColumn))
     }
   }
 }

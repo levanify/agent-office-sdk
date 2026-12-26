@@ -51,15 +51,23 @@ pub fn has_wildcard(text: &str) -> bool {
 impl Engine {
     pub fn judge(&mut self, wanted: Scalar) -> Found<Judge> {
         let id = match wanted {
-            Scalar::Failure(failure) => return Ok(Judge::Failure { failure, turned: false }),
+            Scalar::Failure(failure) => {
+                return Ok(Judge::Failure { failure, turned: false });
+            }
             Scalar::Truth(b) => return Ok(Judge::Truth(By::Equal, b)),
             Scalar::Number(n) => return Ok(Judge::Near(n)),
             Scalar::Null => return Ok(Judge::Near(0.0)),
             Scalar::Text(id) => id,
         };
         let whole = self.words.at(id).to_owned();
-        let signs =
-            [("<>", By::Unequal), ("<=", By::AtMost), (">=", By::AtLeast), ("=", By::Equal), ("<", By::Less), (">", By::More)];
+        let signs = [
+            ("<>", By::Unequal),
+            ("<=", By::AtMost),
+            (">=", By::AtLeast),
+            ("=", By::Equal),
+            ("<", By::Less),
+            (">", By::More),
+        ];
         let said = signs.iter().find(|(sign, _)| whole.starts_with(sign));
         let (text, by) = said.map_or((whole.as_str(), By::Equal), |(sign, by)| (&whole[sign.len()..], *by));
         let n = if text.trim().is_empty() { None } else { Words::reads_as_number(text) };
@@ -85,7 +93,7 @@ impl Engine {
         }
         if matches!(by, By::Equal | By::Unequal) {
             if has_wildcard(text) {
-                return Err(Stop::Later);
+                return Err(Stop::Instead);
             }
             return Ok(Judge::Words { text: self.words.of(text), turned });
         }
@@ -102,9 +110,7 @@ impl Engine {
                 Scalar::Number(v) => by_order(by, leftover(v, n, v - n)),
                 _ => by == By::Unequal,
             },
-            Judge::Words { text, turned } => {
-                matches!(value, Scalar::Text(id) if self.words.same(id, text)) != turned
-            }
+            Judge::Words { text, turned } => matches!(value, Scalar::Text(id) if self.words.same(id, text)) != turned,
             Judge::TextOrder(by, text) => {
                 matches!(value, Scalar::Text(id) if by_order(by, f64::from(self.words.compare(id, text))))
             }

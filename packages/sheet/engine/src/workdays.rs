@@ -50,12 +50,12 @@ fn after(holidays: &[f64], start: f64, days: f64) -> Option<f64> {
 }
 
 impl Engine {
-    pub fn workdays(&mut self, frame: &Frame, function: Function, inputs: &[u32], arrays: bool) -> Found<Value> {
+    pub fn workdays(&mut self, frame: &Frame, function: Function, inputs: &[u32]) -> Found<Value> {
         let mut n = [0.0; 2];
         for (into, &input) in n.iter_mut().zip(inputs) {
             let value = self.eval(frame, input)?;
-            if value.many() {
-                return Err(if arrays { Stop::Later } else { Stop::Fail(Failure::Value) });
+            if value.many() && !matches!(value, Value::Block(_)) {
+                return Err(Stop::Fail(Failure::Value));
             }
             let one = self.one(frame, &value)?;
             if let Scalar::Truth(_) = one {

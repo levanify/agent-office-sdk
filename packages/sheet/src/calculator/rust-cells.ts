@@ -8,14 +8,14 @@ import { generalText } from '../values/reading.ts'
 import { numberIn } from '../values/typed-number.ts'
 import type { Range } from '../values/value.ts'
 import type { CellNode, Spot } from './cell-node.ts'
-import type { WrittenList } from './kept-lists.ts'
+import { Gathered } from './gathered.ts'
+import type { ListSize, WrittenList } from './kept-lists.ts'
+import type { LendingRoom, LentFunctions } from './lent-functions.ts'
 import type { RustEngine, RustExports, RustModule } from './rust-module.ts'
 import type { ShapeEncoder } from './rust-shapes.ts'
 
 const batch = 4_096,
   mostNumbers = 0x7fff_ffff,
-  mostRowsAtOnce = 1_048_577,
-  mostColumnsAtOnce = 16_385,
   numbersEach = 6,
   bytesEach = 24,
   nowhere = 0xff_ff_ff_ff,
@@ -72,6 +72,7 @@ export class RustCells {
       goRound: (count) => rounds(this.#listeners?.goRound(this.#placed(count))),
       circleStands: (count) => this.#listeners?.circleStands?.(this.#placed(count)),
       circleSolved: (count, rounds, residual) => this.#listeners?.circleSolved?.(this.#placed(count), rounds, residual),
+      lend: (count) => this.#lent?.lend(count, this.#room) ?? 0,
       numberIn: (text) => numberIn(text, { date1904 }),
       compare: compareText,
       same: sameWords,
@@ -99,8 +100,15 @@ export class RustCells {
   get bytes(): number {
     return this.#home.buffer().byteLength
   }
-  readonly encodeWith = (encoder: ShapeEncoder): void => {
+  #lent: LentFunctions | undefined
+  readonly #room: LendingRoom = {
+    words: (count) => new DataView(this.#home.buffer(), this.#engine.room_for(count * 8), count * 8),
+    valueOf: (tag, bits) => this.#valueOf(tag, bits),
+    numberOf: (text) => this.numberOf(text),
+  }
+  readonly encodeWith = (encoder: ShapeEncoder, lent: LentFunctions): void => {
     this.#encoder = encoder
+    this.#lent = lent
   }
   readonly listenTo = (listeners: Listeners): void => {
     this.#listeners = listeners
@@ -128,7 +136,7 @@ export class RustCells {
       known = on.get(shape)
     if (known !== undefined) return known
     const encoded = this.#encoder?.codeOf(shape, at, !this.#oldRules.has(at.sheet)),
-      code = encoded?.code ?? [0, 0],
+      code = encoded?.code ?? [3, 0],
       room = this.#engine.room_for(code.length * 4 + 8)
     new Int32Array(this.#home.buffer(), room, code.length).set(code)
     const isWhole = this.#engine.add_shape(this.#at, code.length) !== 0 && encoded?.isWhole === true && !encoded.isList,
@@ -185,7 +193,7 @@ export class RustCells {
   }
   #bareShape: number | undefined
   #bare(): number {
-    return (this.#bareShape ??= this.#add([0, 0]))
+    return (this.#bareShape ??= this.#add([3, 0]))
   }
   flush(): void {
     if (this.#count === 0) return
@@ -264,6 +272,8 @@ export class RustCells {
   }
   readonly forgetList = ({ sheet, row, column }: CellAt): void =>
     void this.#engine.forget_list(this.#at, sheet, row, column)
+  readonly noteList = ({ sheet, row, column }: CellAt, size: ListSize | undefined): void =>
+    void this.#engine.note_list(this.#at, sheet, row, column, size?.rows ?? 0, size?.columns ?? 0)
   readonly askWhereCovered = ({ sheet, fromRow, fromColumn, toRow, toColumn }: Range): void =>
     void this.#engine.ask_where_covered(this.#at, sheet, fromRow, fromColumn, toRow, toColumn)
   #written(value: Scalar): number {
@@ -285,25 +295,12 @@ export class RustCells {
   }
   readonly peek = (sheet: number, row: number, column: number): Scalar =>
     this.#unpacked(this.#engine.peek(this.#at, sheet, row, column))
-  readonly #gathered = new Map<number, Set<number>>()
-  #isGathered({ sheet, fromRow, fromColumn, toRow, toColumn }: Range): boolean {
-    const from = (sheet * mostRowsAtOnce + fromRow) * mostColumnsAtOnce + fromColumn,
-      to = toRow * mostColumnsAtOnce + toColumn,
-      known = this.#gathered.get(from)
-    if (known?.has(to) === true) return true
-    if (known === undefined) this.#gathered.set(from, new Set([to]))
-    else known.add(to)
-    return false
-  }
-  #notGathered({ sheet, fromRow, fromColumn, toRow, toColumn }: Range): void {
-    const from = (sheet * mostRowsAtOnce + fromRow) * mostColumnsAtOnce + fromColumn
-    this.#gathered.get(from)?.delete(toRow * mostColumnsAtOnce + toColumn)
-  }
+  readonly #gathered = new Gathered()
   readonly gather = (range: Range): void => {
-    if (!this.#isRunning || this.#isGathered(range)) return
+    if (!this.#isRunning || this.#gathered.has(range)) return
     const { sheet, fromRow, fromColumn, toRow, toColumn } = range
     const found = this.#engine.gather(this.#at, sheet, fromRow, fromColumn, toRow, toColumn)
-    if (found !== 0) this.#notGathered(range)
+    if (found !== 0) this.#gathered.drop(range)
     if (found === needed) this.#wait()
   }
   #wait(): void {

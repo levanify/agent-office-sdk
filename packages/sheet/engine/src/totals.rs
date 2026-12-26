@@ -71,6 +71,7 @@ impl Engine {
         match input {
             Value::One(value) => take(self, *value, false),
             Value::LeftOut => take(self, Scalar::Number(0.0), false),
+            Value::Lambda(_) => take(self, Scalar::Failure(Failure::CALCULATION), false),
             Value::Block(block) => {
                 for &value in &block.values {
                     take(self, value, true)?;

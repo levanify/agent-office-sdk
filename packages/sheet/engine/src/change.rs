@@ -2,6 +2,7 @@ use std::collections::{HashMap, HashSet};
 
 use crate::engine::{Engine, Next};
 use crate::graph::Box4;
+use crate::lists::Size;
 use crate::quiet::Note;
 use crate::scalar::{Range, Scalar};
 use crate::store::{DONE, NOWHERE, STEP, THEIRS, UNSURE, WAITING};
@@ -29,6 +30,7 @@ pub struct Change {
     pub must: HashSet<u32>,
     pub also: HashMap<u32, Vec<Range>>,
     pub lists: Vec<u32>,
+    pub sizes: Vec<(u32, Option<Size>)>,
 }
 
 fn same(a: Scalar, b: Scalar) -> bool {
@@ -43,7 +45,8 @@ impl Engine {
         self.lines.clear();
         self.steps.clear();
         self.start_again();
-        self.change = Change { is_open: true, unsure_before: self.unsure.len(), most_rounds, enough, ..Change::default() };
+        self.change =
+            Change { is_open: true, unsure_before: self.unsure.len(), most_rounds, enough, ..Change::default() };
     }
     pub fn touch(&mut self, sheet: u32, row: u32, column: u32) {
         let id = self.store.id(sheet, row, column);
@@ -279,6 +282,9 @@ impl Engine {
             self.lists.undone += 1;
             for id in change.lists {
                 self.forget_list(id);
+            }
+            for (id, size) in change.sizes.into_iter().rev() {
+                self.set_size(id, size);
             }
         }
         self.start_again();

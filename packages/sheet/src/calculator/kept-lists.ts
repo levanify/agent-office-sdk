@@ -15,7 +15,7 @@ export class KeptLists {
   readonly #copies = new Map<CellNode, Copy>()
   readonly #blocks = new Map<CellNode, Block>()
   #rust: RustCells | undefined
-  shareWith(rust: RustCells | undefined): void {
+  readonly shareWith = (rust: RustCells | undefined): void => {
     this.#rust = rust
   }
   #inRust(node: CellNode): WrittenList | undefined {
@@ -40,7 +40,7 @@ export class KeptLists {
     this.#copies.set(node, { ...list, block })
     return block
   }
-  keep(node: CellNode, list: Block | undefined): void {
+  readonly keep = (node: CellNode, list: Block | undefined): void => {
     if (node.kind === 'spilling') this.#rust?.forgetList(node)
     this.#copies.delete(node)
     if (list === undefined) this.#blocks.delete(node)
