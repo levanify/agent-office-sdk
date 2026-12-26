@@ -99,7 +99,7 @@ export const locked: ReadonlyMap<string, string> = new Map(
     'large-models-edit-revisions.json': '0ea7d8640b2fc132bf9b4802aa13718cc72e537d432dd331000d55cf7ce7e0bc',
     'claims.json': '209d44433361ab1134f0ca851be04b2691a8765e98b84a68227f015ef6bbbb57',
     'agent-access-edit-revisions.json': 'd0a1dc3ae9bf48481ac486cce29bd81eb88d8956e3a7f4d9fac1d70952d77485',
-    'moved-out.json': '2bf37f1b7c50637136899fd2f9c09d0f4c5f84083ee6283cdbfe29e623189e91',
+    'moved-out.json': '9a00beb7a7aba85828d55c4d005474be2a339ee4063c6f562ce473d5e03dece3',
     'moved-out-action-revisions.json': '95d99179e31a5314be56053e07223512ad3aa677cbf3bc2e0741cf7310228bcc',
     'moved-out-wording-revisions.json': 'bbb4a64fa0f3fdeb564905d7eb49d3e92385d61e4de191aa7c16032ff39cb7ff',
     'scalar-refresh-edit-revisions.json': '7514262e058a1147f36982996f4ddec96519236d6797a947d2737455c205bdb4',
