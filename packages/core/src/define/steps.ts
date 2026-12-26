@@ -1,4 +1,6 @@
 export type Steps<T> = Generator<undefined, T, undefined>
+export type IsOver = () => boolean
+export const neverOver: IsOver = () => false
 export function atOnce<T>(steps: Steps<T>): T {
   for (;;) {
     const next = steps.next()

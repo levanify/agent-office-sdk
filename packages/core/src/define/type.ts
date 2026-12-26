@@ -4,7 +4,7 @@ import { inNewestShape, type InShape } from './older-shape.ts'
 import type { PersonId } from './ids.ts'
 import type { Role } from './role.ts'
 import type { Refusal } from './refusal.ts'
-import type { Steps } from './steps.ts'
+import type { IsOver, Steps } from './steps.ts'
 import type { AnyStep, ListedEdit, ListedInverse } from './edit.ts'
 import type { MustBeReadonly } from './recordable.ts'
 
@@ -52,7 +52,7 @@ export interface TypeDefinition<Name extends string, Reader, Writer extends Read
   ) => Refusal | undefined
   readonly empty: (title: string) => Uint8Array
   readonly open: (snapshot: Uint8Array) => Writer
-  readonly opening?: (snapshot: Uint8Array) => Steps<Writer>
+  readonly opening?: (snapshot: Uint8Array, isOver: IsOver) => Steps<Writer>
   readonly save: (state: Reader) => Uint8Array
   readonly selections?: {
     readonly at: (reader: Reader, address: string) => Place | Refusal | undefined

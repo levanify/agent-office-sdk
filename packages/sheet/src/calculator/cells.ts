@@ -8,6 +8,7 @@ import type { LineIndex } from '../values/line-index.ts'
 import type { Block, Range } from '../values/value.ts'
 import { CellGrid, onlyValue } from './cell-grid.ts'
 import { CellNode, steps, type Home, type Place } from './cell-node.ts'
+import type { PlacedCell } from './moved-results.ts'
 import { SheetLines } from './sheet-lines.ts'
 import { WatchedRanges } from './watched-ranges.ts'
 
@@ -142,6 +143,9 @@ export class Cells {
       c = on?.sheet.columns.positionOf(column)
     if (number === undefined || r === undefined || c === undefined) return undefined
     return make ? this.filled(number, r, c) : this.at(number, r, c)
+  }
+  placed({ sheet, row, column }: PlacedCell): CellNode | undefined {
+    return this.keyed(sheet, row, column, false)
   }
   indexed(range: Range, date1904: boolean): LineIndex | undefined {
     const found = this.#readsLines === 'cell by cell' ? undefined : this.#sheets[range.sheet]?.lines.find(range)

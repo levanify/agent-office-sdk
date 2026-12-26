@@ -43,7 +43,12 @@ export class FileHistory {
     if (admitted instanceof NeedsRoom) throw admitted
     if (isRefusal(admitted)) throw new Stopped(admitted)
     arrives(admitted)
-    const held = new HeldFile(key, await inTurns(type.opening(bytes)), from.revision, weight)
+    const held = new HeldFile(
+      key,
+      await inTurns((isOver) => type.opening(bytes, isOver), this.#open.others),
+      from.revision,
+      weight,
+    )
     admitted.holds(held)
     for (const change of missing) held.catchUp(change)
     return held

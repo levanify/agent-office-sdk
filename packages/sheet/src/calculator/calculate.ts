@@ -2,8 +2,10 @@ import {
   Amount,
   UserText,
   atOnce,
+  neverOver,
   someAtOnce,
   startedLater,
+  type IsOver,
   type SettleContext,
   type Start,
   type Steps,
@@ -29,8 +31,8 @@ import {
 } from './moved-results.ts'
 import { RestingOnVendors } from './resting-on-vendors.ts'
 import { Rounds } from './rounds.ts'
-import { tellingThePlace } from './tells-the-place.ts'
-import { momentIn, type Moment } from './today.ts'
+import { ownPlace } from './tells-the-place.ts'
+import { momentIn, momentSaid, type Moment } from './today.ts'
 import { hasNamedVendor } from './vendor-functions.ts'
 import { Workings } from './workings.ts'
 
@@ -61,7 +63,7 @@ export class Calculator {
   readonly #resting = new RestingOnVendors()
   readonly seek: Rounds['seek']
   readonly suppose: Rounds['suppose']
-  constructor(book: Workbook, readsLines: LineReading = 'from an index', start: Start = atOnce) {
+  constructor(book: Workbook, readsLines: LineReading = 'from an index', start: Start = atOnce, isOver = neverOver) {
     this.#book = book
     this.#readsLines = readsLines
     this.#evaluation = new Evaluation(book.calculation)
@@ -72,7 +74,7 @@ export class Calculator {
     this.#writer = new ResultWriter(book, this.#evaluation, now)
     this.seek = this.#rounds.seek
     this.suppose = this.#rounds.suppose
-    start(this.#open(linking))
+    start(this.#open(linking, isOver))
   }
   get workings(): Workings {
     this.#catchUp()
@@ -93,8 +95,8 @@ export class Calculator {
   readonly differences = (): readonly Difference[] => this.#differences
   readonly loops = (): readonly PlacedCell[] => [...this.#evaluation.loops].map(placeOf)
   readonly onlyExcel = (): readonly PlacedCell[] => [...this.#evaluation.onlyExcelCells].map(placeOf)
-  readonly vendorsUnder = ({ sheet, row, column }: PlacedCell): readonly string[] => {
-    const node = this.#workings.cells.keyed(sheet, row, column, false)
+  readonly vendorsUnder = (cell: PlacedCell): readonly string[] => {
+    const node = this.#workings.cells.placed(cell)
     return node === undefined ? [] : this.#resting.under(node, this.#workings, this.#evaluation)
   }
   readonly fallBehind = (
@@ -117,9 +119,9 @@ export class Calculator {
     moment: MovedMoment | undefined,
     uncertain: readonly StartingValue[],
   ): void => {
-    for (const { sheet, row, column, value } of uncertain) {
-      const node = this.#workings.cells.keyed(sheet, row, column, false)
-      if (node !== undefined) this.#uncertainBefore.set(node, value)
+    for (const cell of uncertain) {
+      const node = this.#workings.cells.placed(cell)
+      if (node !== undefined) this.#uncertainBefore.set(node, cell.value)
     }
     this.#starts = [...this.#starts, ...values]
     if (
@@ -161,8 +163,8 @@ export class Calculator {
       ),
       asking = kinds.flatMap(this.#workings.asking)
     const seeds = this.#replaced(touched.cells)
-    for (const { sheet, row, column } of touched.offered) {
-      const node = this.#workings.cells.keyed(sheet, row, column, false)
+    for (const cell of touched.offered) {
+      const node = this.#workings.cells.placed(cell)
       if (node !== undefined) seeds.add(node)
     }
     for (const node of this.#changedMeanwhile(touched.cells))
@@ -184,34 +186,29 @@ export class Calculator {
     if (seeds.size === 0 && quiet.size === 0 && this.#differing.size === 0) return []
     return this.#incrementally(seeds, quiet, starts, touched.moved.has('names') && touched.cells.length === 0)
   }
-  blockedSize({ sheet, row, column }: PlacedCell): { readonly rows: number; readonly columns: number } | undefined {
-    const node = this.workings.cells.keyed(sheet, row, column, false)
+  blockedSize(cell: PlacedCell): { readonly rows: number; readonly columns: number } | undefined {
+    const node = this.workings.cells.placed(cell)
     const blocked = node === undefined ? undefined : this.#evaluation.crampedOf(node)
     return blocked === undefined ? undefined : { rows: blocked.rows, columns: blocked.columns }
   }
-  readonly savedAnswer = ({ sheet, row, column }: PlacedCell): Pick<OfferedResult, 'value' | 'reads'> | undefined => {
-    const node = this.#workings.cells.keyed(sheet, row, column, false)
+  readonly savedAnswer = (cell: PlacedCell): Pick<OfferedResult, 'value' | 'reads'> | undefined => {
+    const node = this.#workings.cells.placed(cell)
     return node && this.#evaluation.savedAnswer(node)
   }
   #startingValues(): ReadonlyMap<CellNode, Scalar> {
     const starts = this.#book.calculation.loops ? this.#starts : []
     this.#starts = []
     return new Map(
-      starts.flatMap(({ sheet, row, column, value }) => {
-        const node = this.#workings.cells.keyed(sheet, row, column, false)
-        return node?.calculates === true ? [[node, value]] : []
+      starts.flatMap((cell) => {
+        const node = this.#workings.cells.placed(cell)
+        return node?.calculates === true ? [[node, cell.value]] : []
       }),
     )
   }
   #catchUp(): void {
-    this.#workings.desk.moment = this.#stated() ?? this.#workings.desk.moment
+    this.#workings.desk.moment = momentSaid(this.#book.calculation) ?? this.#workings.desk.moment
     if (this.#restart) this.#rebuild(true)
     else if (this.#behind.length > 0) this.#incrementally(new Set(), this.#quietly())
-  }
-  #stated(): Moment | undefined {
-    const { day, moment, date1904 } = this.#book.calculation,
-      said = day ?? moment
-    return said === undefined ? undefined : momentIn(said, date1904)
   }
   #quietly(): Set<CellNode> {
     const behind = this.#behind
@@ -220,13 +217,9 @@ export class Calculator {
   }
   #changedMeanwhile(now: readonly PlacedCell[]): readonly CellNode[] {
     if (this.#behind.length === 0) return []
-    const nodeAt = ({ sheet, row, column }: PlacedCell): CellNode | undefined =>
-        this.#workings.cells.keyed(sheet, row, column, false),
-      touched = new Set(now.map(nodeAt))
-    return this.#behind.flatMap((cell) => {
-      const node = nodeAt(cell)
-      return node !== undefined && touched.has(node) ? [node] : []
-    })
+    const { cells } = this.#workings,
+      touched = new Set(now.map((cell) => cells.placed(cell)))
+    return this.#behind.flatMap((cell) => cells.placed(cell) ?? []).filter((node) => touched.has(node))
   }
   #replaced(cells: readonly PlacedCell[]): Set<CellNode> {
     const { cells: all, spills } = this.#workings,
@@ -242,16 +235,21 @@ export class Calculator {
     }
     return seeds
   }
-  *#open(linking: readonly Steps<void>[]): Steps<void> {
+  *#open(linking: readonly Steps<void>[], isOver: IsOver): Steps<void> {
     for (const steps of linking) yield* steps
     this.#evaluation.workAtMost()
     const { calculation, originalDoubt } = this.#book,
       { desk } = this.#workings,
       all = this.#workings.calculating
-    desk.moment = this.#stated()
-    yield* this.#rounds.opening(all)
+    desk.moment = momentSaid(calculation)
+    yield* this.#rounds.opening(all, isOver)
     const { before } = this.#evaluation,
-      ours = this.#ownPlace(all)
+      ours = ownPlace(this.#book, this.#workings, all, {
+        again: (nodes) => {
+          this.#rounds.evaluate('opening', nodes, true)
+        },
+        write: (node) => void this.#writer.write(node, true),
+      })
     yield
     yield* someAtOnce(before, ([node, was]) => {
       if (ours.has(node) || !differs(node, was)) return
@@ -278,35 +276,6 @@ export class Calculator {
     this.#evaluation.rememberDraws(desk.asking('draws'))
     this.#evaluation.recall(new Map())
     this.#doubted = doubted
-  }
-  #ownPlace(all: readonly CellNode[]): ReadonlySet<CellNode> {
-    const { ripple, cells } = this.#workings,
-      telling = tellingThePlace(this.#book, cells, all),
-      reached = new Set<CellNode>(),
-      again = new Set<CellNode>(),
-      missing = (node: CellNode): void => {
-        if (node.state !== 'calculated') {
-          node.state = 'missing'
-          node.value = null
-        }
-      }
-    if (telling.length === 0) return reached
-    ripple.from(telling, (node) => {
-      if (node.calculates) reached.add(node)
-    })
-    ripple.from(
-      [...reached].filter((n) => n.state !== 'calculated'),
-      (node) => {
-        if (node.calculates) again.add(node)
-      },
-    )
-    for (const node of again) missing(node)
-    if (again.size > 0) this.#rounds.evaluate('opening', [...again], true)
-    for (const node of reached) {
-      missing(node)
-      this.#writer.write(node, true)
-    }
-    return reached
   }
   #doubt(): void {
     const again: CellNode[] = [],
@@ -350,7 +319,7 @@ export class Calculator {
       silent = new Set<CellNode>(),
       differing = new Set(this.#differing)
     const { loops } = this.#evaluation,
-      unsure = new Set(this.#unsure.flatMap((c) => this.#workings.cells.keyed(c.sheet, c.row, c.column, false) ?? [])),
+      unsure = new Set(this.#unsure.flatMap((cell) => this.#workings.cells.placed(cell) ?? [])),
       certain = (node: CellNode): boolean => silent.has(node) && (!unsure.has(node) || loops.has(node))
     this.#differing.clear()
     this.#unsure = []
@@ -405,10 +374,10 @@ export function calculatorOf(book: WorkbookReader): Calculator | undefined {
   return book.calculator instanceof Calculator ? book.calculator : undefined
 }
 export const startCalculating = (book: Workbook): Calculator => atOnce(startingToCalculate(book))
-export function* startingToCalculate(book: Workbook): Steps<Calculator> {
+export function* startingToCalculate(book: Workbook, isOver = neverOver): Steps<Calculator> {
   const here = calculatorOf(book)
   if (here !== undefined) return here
-  const made = yield* startedLater((start) => new Calculator(book, undefined, start))
+  const made = yield* startedLater((start) => new Calculator(book, undefined, start, isOver))
   book.takeTouched()
   book.calculateWith(made)
   return made

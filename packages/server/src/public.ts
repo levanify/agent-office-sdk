@@ -1,12 +1,6 @@
 export * from './artifacts/served-type.ts'
-export {
-  registryOf,
-  serve,
-  type EditListing,
-  type OpenFile,
-  type Registry,
-  type Served,
-} from './artifacts/open-file.ts'
+export { serve, type EditListing, type OpenFile, type Served } from './artifacts/open-file.ts'
+export { registryOf, type Registry } from './artifacts/registry.ts'
 export { Keeper, type Opened, type Opener, type Work, type World } from './artifacts/keeper.ts'
 export { filesOnDisk, type FileStore } from './store/db/stored-file.ts'
 export { migrate, addressesOf } from './store/db/migrate.ts'

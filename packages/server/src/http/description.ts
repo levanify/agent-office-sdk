@@ -1,6 +1,7 @@
 import { renaming } from '../actions/edit-listing.ts'
 import { folderEdits } from '../actions/folder-edits.ts'
-import type { EditListing, Registry } from '../artifacts/open-file.ts'
+import type { EditListing } from '../artifacts/open-file.ts'
+import type { Registry } from '../artifacts/registry.ts'
 import type { Contract, PublishedEdit } from '../contract/published.ts'
 
 interface Routed {

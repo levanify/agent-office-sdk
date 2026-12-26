@@ -33,6 +33,7 @@ describe('the memory of the files that are open', () => {
         neededFor: (weight) => ({ server: weight * 10, workers: undefined }),
         now: () => now,
         used: () => used,
+        others: () => Promise.resolve(),
         pause: () => {
           pauses++
           afterPause()

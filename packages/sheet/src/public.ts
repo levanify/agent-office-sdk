@@ -1,6 +1,6 @@
 import { setCellWatch } from './edits/calculation/set-cell-watch.ts'
 export type { FunctionImport, NamedFunction } from './read/named-functions.ts'
-import { atOnce, defineType, type EditCommand, type Steps } from '@office/core'
+import { atOnce, defineType, neverOver, type EditCommand, type Steps } from '@office/core'
 import { WorkbookFactory } from './sdk/workbook-session.ts'
 import {
   addComment,
@@ -172,9 +172,9 @@ const registered = () => [
   addShape,
 ]
 export type WorkbookEdit = EditCommand<ReturnType<typeof registered>[number]>
-function* opening(snapshot: Uint8Array): Steps<Workbook> {
+function* opening(snapshot: Uint8Array, isOver = neverOver): Steps<Workbook> {
   const book = yield* openingSnapshot(snapshot)
-  yield* startingToCalculate(book)
+  yield* startingToCalculate(book, isOver)
   return book
 }
 export const sheet = defineType<WorkbookReader, Workbook>()({
