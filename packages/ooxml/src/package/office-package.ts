@@ -1,7 +1,8 @@
-import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
+import { strFromU8, strToU8 } from 'fflate'
 import { element, elementsOf, type Element } from '../xml/element.ts'
 import { readXml } from '../xml/read.ts'
 import { writeXml } from '../xml/write.ts'
+import { unzipped, zipped } from './fast-zip.ts'
 
 export interface Relation {
   readonly id: string
@@ -95,22 +96,20 @@ export class OfficePackage {
     const names = new Set<string>()
     let size = 0,
       count = 0
-    const unpacked = (): ReturnType<typeof unzipSync> => {
+    const unpacked = (): ReadonlyMap<string, Uint8Array> => {
       try {
-        unzipSync(bytes, {
-          filter: (file) => {
-            size += file.originalSize
-            count++
-            if (size > limits.unpacked || count > limits.files)
-              throw new NotAnOfficeFile('This file is too large when it is unpacked')
-            const name = partName(file.name).toLowerCase()
-            if (names.has(name))
-              throw new NotAnOfficeFile(`This file is damaged. It has two parts with the name ${partName(file.name)}`)
-            names.add(name)
-            return false
-          },
+        unzipped(bytes, (file) => {
+          size += file.originalSize
+          count++
+          if (size > limits.unpacked || count > limits.files)
+            throw new NotAnOfficeFile('This file is too large when it is unpacked')
+          const name = partName(file.name).toLowerCase()
+          if (names.has(name))
+            throw new NotAnOfficeFile(`This file is damaged. It has two parts with the name ${partName(file.name)}`)
+          names.add(name)
+          return false
         })
-        return unzipSync(bytes, { filter: (file) => !file.name.endsWith('/') })
+        return unzipped(bytes, (file) => !file.name.endsWith('/'))
       } catch (error) {
         throw error instanceof NotAnOfficeFile
           ? error
@@ -119,7 +118,7 @@ export class OfficePackage {
     }
     const files = unpacked()
     return new Map(
-      Object.entries(files).flatMap(([name, data]) => {
+      [...files].flatMap(([name, data]) => {
         const path = partName(name)
         return leadsOut(path) ? [] : [[path, data]]
       }),
@@ -244,14 +243,11 @@ export class OfficePackage {
   save(level: 0 | 1 | 6 = 6): Uint8Array {
     const first = [typesPath, '_rels/.rels'],
       order = [...first.filter((p) => this.#parts.has(p)), ...[...this.#parts.keys()].filter((p) => !first.includes(p))]
-    return zipSync(
-      Object.fromEntries(
-        order.flatMap((path) => {
-          const bytes = this.#parts.get(path)
-          return bytes === undefined ? [] : [[path, bytes]]
-        }),
-      ),
-      { level, mtime: '1980-01-01T00:00:00' },
+    return zipped(
+      order.flatMap((path) => {
+        const bytes = this.#parts.get(path)
+        return bytes === undefined ? [] : [{ path, bytes, level }]
+      }),
     )
   }
   #declare(path: string, contentType: string): void {

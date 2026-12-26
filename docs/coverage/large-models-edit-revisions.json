@@ -178,5 +178,11 @@
     "field": "inputs",
     "prior": "f0804a0d7cc526de24d4a81bfcfac832cc977b38dd3c502582bc12a79d9ad502",
     "current": "627c0edf1672f49e7fdc6d022ae5412f8a352d1df97e9da85a4ca2ab7827eaad"
+  },
+  {
+    "id": "CMD-SPREADSHEET-MERGE-CELLS",
+    "field": "inputs",
+    "prior": "09de9980ff613622012e59490ff7e142c129753791958775fe7ab71739cb5847",
+    "current": "9a8b88cfa73c1f4c34c7f2016a977df09a87777b7b5d918698c4b43408990f6e"
   }
 ]

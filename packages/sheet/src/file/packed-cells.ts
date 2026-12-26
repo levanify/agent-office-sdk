@@ -9,9 +9,11 @@ import {
   type FormulaPart,
   type Reference,
   type Result,
+  type Scalar,
   type Typed,
 } from '../model/cell.ts'
 import { columnKey, rowKey } from '../model/ids.ts'
+import { walkCells } from '../model/row-cells.ts'
 import type { Sheet, SheetReader } from '../model/workbook.ts'
 import { NumberReader, type NumberWriter } from './packed-numbers.ts'
 
@@ -133,21 +135,28 @@ export function packCells(sheet: SheetReader, out: NumberWriter, texts: Texts): 
     out.count(row - lastRow)
     out.count(cells.size)
     lastRow = row
-    for (const [column, cell] of [...cells].sort(([a], [b]) => a - b)) {
-      const here = { row, column },
-        { typed, rich, formula, result, spilledFrom } = cell
-      out.byte(
+    const begin = (marks: number, column: number, own: number): void => {
+      out.byte(marks + (own === style ? 0 : has.style))
+      out.count(column - lastColumn)
+      lastColumn = column
+      if (own !== style) out.count(own)
+      style = own
+    }
+    const value = (column: number, typed: Scalar, own: number): void => {
+      begin(tagOf(typed), column, own)
+      writeScalar(out, typed, texts)
+    }
+    const whole = (column: number, { typed, rich, formula, result, spilledFrom, style: own }: Cell): void => {
+      const here = { row, column }
+      begin(
         tagOf(typed) +
           (rich === undefined ? 0 : has.rich) +
           (formula === undefined ? 0 : has.formula) +
           (result === undefined ? 0 : has.result) +
-          (spilledFrom === undefined ? 0 : has.spilled) +
-          (cell.style === style ? 0 : has.style),
+          (spilledFrom === undefined ? 0 : has.spilled),
+        column,
+        own,
       )
-      out.count(column - lastColumn)
-      lastColumn = column
-      if (cell.style !== style) out.count(cell.style)
-      ;({ style } = cell)
       writeScalar(out, typed, texts)
       if (rich !== undefined) out.count(texts.numberOf(JSON.stringify(rich)))
       if (formula !== undefined) packFormula(out, formula, here, texts)
@@ -157,6 +166,7 @@ export function packCells(sheet: SheetReader, out: NumberWriter, texts: Texts): 
         out.step(spilledFrom.column - column)
       }
     }
+    walkCells(cells, { value, cell: whole })
   }
 }
 function packFormula(out: NumberWriter, formula: Formula, here: Here, texts: Texts): void {

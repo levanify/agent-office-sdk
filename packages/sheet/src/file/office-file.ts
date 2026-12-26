@@ -93,6 +93,7 @@ export function leaveAsOffice(
   now: string,
   cut?: PictureCutter,
   title?: string,
+  tidy?: () => void,
 ): Left | Refusal {
   if (book.sheets.some((sheet) => (sheet.parts.rangePolicies?.length ?? 0) > 0))
     return refuse(
@@ -116,7 +117,7 @@ export function leaveAsOffice(
           )
       }
     }
-  const { bytes, kind, notCurrent, notes } = writeWorkbook(book, { copy, now, cut, title })
+  const { bytes, kind, notCurrent, notes } = writeWorkbook(book, { copy, now, cut, title, tidy })
   return {
     bytes,
     ...(notes === undefined ? {} : { notes }),

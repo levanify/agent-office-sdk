@@ -40,6 +40,7 @@ export class TwinRows {
   }
   putBack(): void {
     this.#isWhole = false
+    if (this.#cells.length === 0) return
     for (const [i, cell] of this.#cells.entries())
       this.#sheet.putCell(rowKey(this.#row), columnKey(this.#columns[i] ?? 0), cell)
     this.#forget()

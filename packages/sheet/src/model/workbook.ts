@@ -1,3 +1,4 @@
+import type { ColumnsTouched, RowsTouched, SheetMoment } from './touched-cells.ts'
 import type { Box } from './address.ts'
 import { RecentPivots } from './recent-pivots.ts'
 import { FormulaShapes, type FormulaShape } from './formula-shape.ts'
@@ -76,19 +77,6 @@ export const Theme = record({
 })
 export type Theme = z.infer<typeof Theme>
 
-export interface RowsTouched {
-  readonly turn: number
-  readonly sizes: boolean
-  readonly rows: readonly RowKey[] | undefined
-}
-export interface SheetMoment {
-  readonly turn: number
-  readonly axes: string
-}
-export interface ColumnsTouched {
-  readonly now: SheetMoment
-  readonly columns: readonly ColumnKey[] | undefined
-}
 export interface SheetReader {
   readonly id: SheetId
   readonly name: string
@@ -287,10 +275,10 @@ export class Sheet implements SheetReader {
     return (this.#used = { rows, columns })
   }
   #reaches(row: RowKey, column: ColumnKey, more: boolean): void {
-    const used = this.#used,
-      at = this.rows.positionOf(row) ?? 0,
-      across = this.columns.positionOf(column) ?? 0
+    const used = this.#used
     if (used === undefined || this.#axes !== this.#axesNow) return
+    const at = this.rows.positionOf(row) ?? 0,
+      across = this.columns.positionOf(column) ?? 0
     if (more) this.#used = { ...used, rows: Math.max(used.rows, at), columns: Math.max(used.columns, across) }
     else if (at >= used.rows || across >= used.columns) this.#used = undefined
   }
@@ -303,7 +291,7 @@ export class Sheet implements SheetReader {
   }
   #ownRow(row: RowKey): RowCells | undefined {
     const cells = this.#cells.get(row)
-    if (cells === undefined || !this.#borrowed.delete(row)) return cells
+    if (cells === undefined || this.#borrowed.size === 0 || !this.#borrowed.delete(row)) return cells
     const own = new RowCells(row, this.#shapes, cells)
     this.#cells.set(row, own)
     return own
@@ -342,6 +330,10 @@ export class Sheet implements SheetReader {
         ...before,
         result: before.formula === undefined && before.spilledFrom === undefined ? undefined : result,
       })
+  }
+  readonly confirm = (row: RowKey, column: ColumnKey): boolean => {
+    this.#touch(row, column)
+    return this.#ownRow(row)?.confirm(column) === true
   }
   readonly formulaShape = (row: RowKey, column: ColumnKey): FormulaShape | undefined =>
     this.#cells.get(row)?.shapeAt(column)
@@ -394,4 +386,4 @@ export interface WorkbookStart {
   readonly changedHere: boolean
   readonly originalDoubt: string | undefined
 }
-export type { Moment, MarginReader, WritesMargin }
+export type { ColumnsTouched, Moment, MarginReader, RowsTouched, SheetMoment, WritesMargin }

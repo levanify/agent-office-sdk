@@ -1,4 +1,4 @@
-import { readXml, tagEnd, withAttributes, writeXml, type Element } from '@office/ooxml'
+import { bytesOfText, readXml, tagEnd, withAttributes, writeXml, type Element } from '@office/ooxml'
 import { columnLetters } from '../model/address.ts'
 import { pictureIn, shownValue, type Cell, type CellPicture } from '../model/cell.ts'
 import { columnKey, rowKey, type ColumnKey, type RowKey, type SheetId } from '../model/ids.ts'
@@ -23,7 +23,7 @@ export interface CellWriting {
 const mostPieces = 4_096
 class Pieces {
   readonly #text: string
-  readonly #joined: string[] = []
+  readonly #joined: Uint8Array[] = []
   #done: string[] = []
   #from = 0
   #to = 0
@@ -48,7 +48,7 @@ class Pieces {
     if (this.#done.length >= mostPieces) this.#join()
   }
   #join(): void {
-    this.#joined.push(this.#done.join(''))
+    if (this.#done.length > 0) this.#joined.push(bytesOfText(this.#done.join('')))
     this.#done = []
   }
   #flush(): void {
@@ -56,10 +56,10 @@ class Pieces {
     this.#from = 0
     this.#to = 0
   }
-  joined(): string {
+  joined(): readonly Uint8Array[] {
     this.#flush()
     this.#join()
-    return this.#joined.join('')
+    return this.#joined
   }
 }
 
@@ -107,7 +107,7 @@ interface PlacedRow {
   readonly formulasMoved: boolean
 }
 export interface WrittenCells {
-  readonly text: string
+  readonly bytes: readonly Uint8Array[]
   readonly from: number
   readonly to: number
   readonly dimension: string
@@ -142,7 +142,7 @@ export function writeCells(now: View, before: View, text: string, writing: CellW
       before,
       writing.styleNumber,
     )
-  return { text: out.joined(), from: old.start, to: old.end, dimension: dimensionOf(rows), formulasMoved }
+  return { bytes: out.joined(), from: old.start, to: old.end, dimension: dimensionOf(rows), formulasMoved }
 }
 
 function placedRows(

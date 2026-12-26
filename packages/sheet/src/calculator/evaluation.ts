@@ -4,29 +4,23 @@ import type { Scalar } from '../model/cell.ts'
 import type { Calculation } from '../model/workbook.ts'
 import { Block, Range, failures, type Value } from '../values/value.ts'
 import { sameScalar } from './agreeing.ts'
-import { steps, type CellNode } from './cell-node.ts'
+import { steps, weightOf, type CellNode } from './cell-node.ts'
+import { listShownBy, shownIn } from './shown-cells.ts'
+import { Signals } from './signals.ts'
 import type { Desktop } from './desktop.ts'
 import { NewCells } from './new-cells.ts'
 import type { Reads } from './reads.ts'
+import type { Ripple } from './ripple.ts'
+import { Sparing } from './sparing.ts'
 
 export type { Before } from './saved-answers.ts'
 export type Mood = 'opening' | 'rebuilding' | 'editing'
-class Signal extends Error {
-  readonly kind = 'signal'
-}
 const deepest = 1_600,
-  eachCell = 4,
-  eachBracket = 2,
   usualWork = 10_000_000,
   smallWork = 1_000
 
 export class Evaluation {
-  readonly onlyExcel = new Signal('Only Excel can work this out')
-  readonly #unanswered = new Signal('This uses a cell that has no current answer')
-  readonly #tooMuch = new Signal('This takes more work than there is time for')
-  readonly noDay = new Signal('Nobody has said what day it is')
-  readonly noDraw = new Signal('This random number stays as it is')
-  readonly #tooDeep = new Signal('This has to be taken apart first')
+  readonly signals = new Signals()
   readonly #blocks = new Map<CellNode, Block>()
   readonly #cramped = new Map<CellNode, Block>()
   readonly #cache = new SavedAnswers(
@@ -52,6 +46,12 @@ export class Evaluation {
   #settings: Calculation
   #path: CellNode[] = []
   #was = new Map<CellNode, Before>()
+  readonly #sparing = new Sparing({
+    listOf: (node) => this.#blocks.get(node),
+    work: (node) => {
+      this.run([node])
+    },
+  })
   readonly #circles = new Circles({
     present: () => ({
       before: this.#was,
@@ -64,6 +64,7 @@ export class Evaluation {
     again: (node) => {
       this.#again(node)
     },
+    done: this.#sparing.done,
   })
   #current: CellNode | undefined
   #counter = 0
@@ -102,11 +103,13 @@ export class Evaluation {
   get round(): number {
     return this.#round
   }
-  readonly sitAt = (desk: Desktop, reads: Reads): void => {
+  readonly sitAt = (desk: Desktop, reads: Reads, ripple?: Ripple): void => {
+    this.#sparing.sitAt(ripple)
     this.#desk = desk
     this.#reads = reads
   }
-  readonly begin = (mood: Mood, settings: Calculation, quietLoops: boolean, draws = false): void => {
+  readonly begin = (mood: Mood, settings: Calculation, quietLoops: boolean, draws = false, trying = false): void => {
+    this.#sparing.begin(trying)
     this.#mood = mood
     this.#draws = draws
     this.#settings = settings
@@ -136,7 +139,7 @@ export class Evaluation {
   }
   readonly spend = (work: number): void => {
     this.#left -= work
-    if (this.#left < 0) throw this.#tooMuch
+    if (this.#left < 0) throw this.signals.tooMuch
   }
   readonly finish = (node: CellNode): void => {
     if (node.step === steps.waiting) this.#compute(node)
@@ -147,14 +150,7 @@ export class Evaluation {
     try {
       return look()
     } catch (problem) {
-      if (
-        problem === this.onlyExcel ||
-        problem === this.#tooMuch ||
-        problem === this.#unanswered ||
-        problem === this.noDay ||
-        problem === this.noDraw
-      )
-        return undefined
+      if (this.signals.leavesOpen(problem)) return undefined
       throw problem
     } finally {
       this.#left = before
@@ -181,6 +177,9 @@ export class Evaluation {
     }
     this.#current = undefined
   }
+  readonly runMoved = (nodes: readonly CellNode[], seeds: Iterable<CellNode>): void => {
+    if (!this.#sparing.run(nodes, seeds)) this.run(nodes)
+  }
   readonly read = (node: CellNode): Scalar => {
     if (node.kind === 'typed') return node.value
     if (node.step === steps.waiting) this.#compute(node)
@@ -191,8 +190,9 @@ export class Evaluation {
         if (node === user) user.looped = true
       }
       if (node.relies) user.relies = true
+      this.#sparing.read(node, user)
     }
-    if (!node.usable && node.step !== steps.working) throw this.#unanswered
+    if (!node.usable && node.step !== steps.working) throw this.signals.unanswered
     return node.value
   }
   #enter(node: CellNode): void {
@@ -200,6 +200,7 @@ export class Evaluation {
     node.order = node.low = ++this.#counter
     node.looped = false
     this.#path.push(node)
+    this.#sparing.entered(node)
     if (this.#was.has(node)) return
     this.#was.set(node, { state: node.state, value: node.value, relies: node.relies, iteration: node.iteration })
     const start = this.#starts.get(node)
@@ -207,7 +208,7 @@ export class Evaluation {
   }
   #compute(node: CellNode): void {
     this.#enter(node)
-    if (this.#depth >= deepest) throw this.#tooDeep
+    if (this.#depth >= deepest) throw this.signals.tooDeep
     const user = this.#current,
       weight = weightOf(node)
     this.#depth += weight
@@ -220,27 +221,35 @@ export class Evaluation {
   }
   #work(node: CellNode): void {
     this.#current = node
-    node.relies = false
     this.#circles.loops.delete(node)
+    this.#listless.delete(node)
     node.iteration = undefined
+    const { owner } = node,
+      list = owner === undefined ? undefined : listShownBy(node, owner, this.#blocks.get(owner))
+    node.relies = list !== undefined && owner?.relies === true
+    if (list !== undefined && owner !== undefined && this.#desk?.roundsAsShown === false)
+      if (this.#before(node).state === 'calculated') {
+        this.#onlyExcelCells.delete(node)
+        put(node, 'calculated', shownIn(list, node, owner))
+        return
+      }
     if (node.kind === 'spilling') this.#cramped.delete(node)
     if (node.watching !== undefined) node.unwatch()
     this.#desk?.startCell()
-    this.#listless.delete(node)
     const before = this.#left,
       may = Math.max(smallWork, this.#together)
     this.#left = may
     try {
       const result = this.#result(node),
         value = result === 0 ? 0 : typeof result === 'number' && !Number.isFinite(result) ? failures.number : result
-      if (this.#desk?.keepsFromFile(node, this.#before(node), value) === true) throw this.onlyExcel
+      if (this.#desk?.keepsFromFile(node, this.#before(node), value) === true) throw this.signals.onlyExcel
       put(node, 'calculated', value)
       this.#onlyExcelCells.delete(node)
     } catch (problem) {
-      if (problem === this.onlyExcel) this.#askExcel(node)
-      else if (problem === this.#tooMuch) this.#leaveOff(node)
-      else if (problem === this.#unanswered) this.#cannotTell(node)
-      else if (problem === this.noDay || problem === this.noDraw) this.#keepForNow(node)
+      if (problem === this.signals.onlyExcel) this.#askExcel(node)
+      else if (problem === this.signals.tooMuch) this.#leaveOff(node)
+      else if (problem === this.signals.unanswered) this.#cannotTell(node)
+      else if (problem === this.signals.noDay || problem === this.signals.noDraw) this.#keepForNow(node)
       else throw problem
     } finally {
       this.#together -= may - Math.max(0, this.#left)
@@ -254,28 +263,21 @@ export class Evaluation {
     if (node.kind === 'shown') {
       if (owner === undefined) return null
       const first = this.read(owner),
-        block = this.#blocks.get(owner),
-        down = node.at.row - owner.at.row,
-        right = node.at.column - owner.at.column,
-        shown = (value: Scalar): Scalar => desk.precise(node, value ?? 0)
-      if (block === undefined && this.#listless.has(owner)) throw this.#tooMuch
+        block = this.#blocks.get(owner)
+      if (block === undefined && this.#listless.has(owner)) throw this.signals.tooMuch
       if (block === undefined) {
         if (owner.step === steps.working) return this.#before(node).value
         return owner.kind === 'block' ? first : null
       }
-      if (owner.kind === 'spilling')
-        return down < block.rows && right < block.columns ? shown(block.at(down, right)) : null
-      const r = block.rows === 1 ? 0 : down,
-        c = block.columns === 1 ? 0 : right
-      return r < block.rows && c < block.columns ? shown(block.at(r, c)) : failures.missing
+      return desk.precise(node, shownIn(block, node, owner))
     }
     const given = node.kind === 'data table' ? this.#given.get(node) : undefined
     if (given !== undefined) {
       node.relies = true
       return desk.precise(node, given)
     }
-    if (program?.pattern === undefined) throw this.onlyExcel
-    const value = program.pattern.run({ references: desk.programs.referencesOf(node), words: undefined })
+    if (program?.pattern === undefined) throw this.signals.onlyExcel
+    const value = program.pattern.run({ references: desk.programs.referencesFor(node, this.read), words: undefined })
     if (node.kind === 'plain') return desk.precise(node, desk.one(value) ?? 0)
     return this.#keepBlock(node, value, desk)
   }
@@ -290,7 +292,7 @@ export class Evaluation {
       this.#cramped.set(node, block)
       return failures.spill
     }
-    if (node.kind === 'spilling' && !this.#newCells.fits(node, block, this.spend)) throw this.#tooMuch
+    if (node.kind === 'spilling' && !this.#newCells.fits(node, block, this.spend)) throw this.signals.tooMuch
     this.#blocks.set(node, block)
     return desk.precise(node, block.at(0, 0) ?? 0)
   }
@@ -366,7 +368,7 @@ export class Evaluation {
         this.#depth = depth
         return
       } catch (problem) {
-        if (problem !== this.#tooDeep) throw problem
+        if (problem !== this.signals.tooDeep) throw problem
         this.#drain(floor)
       }
     }
@@ -377,7 +379,7 @@ export class Evaluation {
       try {
         this.#work(top)
       } catch (problem) {
-        if (problem === this.#tooDeep) continue
+        if (problem === this.signals.tooDeep) continue
         throw problem
       }
       this.#path.pop()
@@ -395,4 +397,3 @@ export class Evaluation {
         this.#cache.rememberDraw(node)
   }
 }
-const weightOf = ({ program }: CellNode): number => eachCell + eachBracket * (program?.pattern?.depth ?? 0)

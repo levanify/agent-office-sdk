@@ -599,7 +599,7 @@
     {
       "path": "packages/checks/factory/expanded/catalog-digests.data.ts",
       "before": "bb816e45303f90796874dadfdfd1f90a71cef0b5ee81472b41d5c95c314dbb62",
-      "now": "ffd5794b8f3dada65fc838e48c02c1f77e8c3f58e2e81747a1ffbb5725ee60bb"
+      "now": "91791b22a95c4861df8174e582ce50ba8227e7eddad95a6ac188bc59f3ca5939"
     },
     {
       "path": "packages/checks/factory/expanded/catalog.ts",
@@ -1684,7 +1684,7 @@
     {
       "path": "packages/server/src/artifacts/open-file.ts",
       "before": "956aca6d8436b9999a90330d431cad86524ff03d3a167f499c9e3f61073c6804",
-      "now": "a98af85fcf15f3e54f8899068189fba92bc8acd14145d78426e30595839f13e3"
+      "now": "ee3645b6ad448354510f899c6b14176b6422d28c865a31f64a18b76506b7c616"
     },
     {
       "path": "packages/server/src/artifacts/pdf-files.ts",
@@ -1699,12 +1699,12 @@
     {
       "path": "packages/server/src/artifacts/served-type.ts",
       "before": "eaa08dddf83640694f277c2e43ed4d610772a8852c2963049e9dffe82e76323c",
-      "now": "1006f494df69280c6ec229ecfb85a4387a8ef965e9f83a2cce29b54f31b0cbbb"
+      "now": "c25866caa6465bb4bf5f44f0099a6aa99b297485487150e2a6e4884f175a5069"
     },
     {
       "path": "packages/server/src/artifacts/workbench.ts",
       "before": "085298aab225fdf4e1a9dfa35a5585592fd2f6ac7ebf9a1dab1a2631a4b044e5",
-      "now": "58208a394cdd94733e832e4a62bc53640b0e7e1f36a5b78ac8dafa5b4e13fa3c"
+      "now": "4b16131c9a9ad74900fbca9a4e0b8bb3e162770bb06d414c8e9f373269b44f73"
     },
     {
       "path": "packages/server/src/contract/announced.json",
@@ -1914,7 +1914,7 @@
     {
       "path": "packages/sheet/src/values/totals.ts",
       "before": "8684cc33f26af449311a3b8623c86fad7bec4c936f750fe12c167a4fb3ec88e8",
-      "now": "36bbe885e9484c344118dc55f9e31d7b2c703f540431e4bbfe10c82fd553ee90"
+      "now": "e3730f5e7cdeb7112e6f0a405360892301b54957fc41107e7f6ec7eb0352f6fd"
     },
     {
       "path": "packages/sheet/src/calculator/text-that-reads-as-a-number.test.ts",
@@ -1924,12 +1924,12 @@
     {
       "path": "packages/sheet/src/file/write-cells.ts",
       "before": "a79ee421e8883490c9b17e31eeaa0ff0ec864c2b67d2cb120f5327dbe59df923",
-      "now": "be71f657f6a994ddff63c91dc2dbc586d88266f47d2e31e9d47fbf3be66deabb"
+      "now": "2fccd71254c0cb9ae65084319189febc42e7fa6ea66a9ae0c56fae8eef2034ff"
     },
     {
       "path": "packages/sheet/src/file/write-workbook.ts",
       "before": "6e37342339c20168fa1240c3f0f8ffe17f6258d8eafdc61929ed3b1337ac84b1",
-      "now": "dcc1d5b385bb245a51617d5c91f8e010139c6363f1e7755b70b40e6516bded75"
+      "now": "48edb1c806d79f38997477a05c42fdb2d03029561427a409333861176bd0db34"
     },
     {
       "path": "packages/sheet/src/formulas/dates/day.ts",
@@ -1939,12 +1939,12 @@
     {
       "path": "packages/sheet/src/model/workbook.ts",
       "before": "41605f0fda54ce0a3de9f171deec4954ef2ec1385e9c28a701f69589c43581c7",
-      "now": "719f2fbdf28d8953ef87f9de3a5e66b9738111c870ff6376ac6449d924eaee1b"
+      "now": "3f8f25f5198c3b3a7a031501678ad73b8a2ad5c4394d163e4e58da2b4ce8b265"
     },
     {
       "path": "packages/sheet/src/calculator/desktop.ts",
       "before": "f52f4fd878a10c205b06bc3ac9d1298932a8940158e8a8b53500829a1bd2ec10",
-      "now": "d9846981507932f207c12bc7ca7be70d6baf2c35416b3eabde074264eb6ada87"
+      "now": "3a99b72dd0a53d17db6dda4e1a50fb34f13e6a5427435037beb40092c4ce4313"
     },
     {
       "path": "packages/sheet/src/values/typed-number.ts",
@@ -1954,7 +1954,7 @@
     {
       "path": "packages/sheet/src/calculator/call.ts",
       "before": "11261eb8684aa11c0a9eb24f7f104abf9ad3c0796ac66933d95828095529c208",
-      "now": "aa20c0cd03709967716e1b68eb1a83ba6dbfc85359a05df6c82af25f5e9cef49"
+      "now": "5a28a7f9c2a9592e70a99467003679a995b0fd693af013f6652e2ffe9249c64c"
     },
     {
       "path": "packages/sheet/src/formulas/lookup/hlookup.ts",
@@ -1964,7 +1964,7 @@
     {
       "path": "packages/sheet/src/calculator/compile.ts",
       "before": "2c03b2d807679a6193b9665e27805be17cd40995f66afc332fd057afceab39f4",
-      "now": "44a65ef543fbe874cc72e9003d5cef87661e2b6e3485bf5b617f4998e847b5ae"
+      "now": "89c39bc363a35562afe79441bdaefc40fecb3522b085173d815ebb401c319f56"
     },
     {
       "path": "packages/sheet/src/formulas/lookup/lookup.ts",
@@ -2024,7 +2024,7 @@
     {
       "path": "packages/sheet/src/calculator/evaluation.ts",
       "before": "337ad18587c2281c6486d26e43a635ea24e702b7aa333fe4479be617fbb1de30",
-      "now": "cfd8cd191505b336d998877ccb0e3825f749fb2735ef1e935c37c05fe4dcb58a"
+      "now": "0b91c5030f20f8558943d2c7f454fb69087006c37f1a341877b26ab772f16b16"
     },
     {
       "path": "packages/draw/src/editor/chart-panel/chart-facts.ts",
@@ -2134,7 +2134,7 @@
     {
       "path": "packages/sheet/src/model/open-workbook.ts",
       "before": "cfee8c19a8238d1944cb732607e114ced87636c2fee75855aa6183f847be1ea0",
-      "now": "865707542c5d0f636ed90e49db358993703327656acc911f3a793968025c84c2"
+      "now": "0c4f31b9fea4fc65aba63e988d37310b5a43243706f41f7628f4f386e87f13ae"
     },
     {
       "path": "packages/sheet/src/edits/cells/set-cells.ts",
@@ -2174,7 +2174,7 @@
     {
       "path": "packages/sheet/src/file/write-sheet.ts",
       "before": "323b8f2832b1e9f82b7f520a0c446b16d70dfc91d6e8bd532a34972084471900",
-      "now": "018cf93b1b932ef188868ae2284461997adb00731ad9b14d04230173d01ec32b"
+      "now": "75c9b4eda060ccdd7238caf3ce63c2ee6a0947b702a30f4ead8774b3041f68b5"
     },
     {
       "path": "packages/sheet/src/file/read-workbook.ts",
@@ -2309,12 +2309,12 @@
     {
       "path": "packages/server/src/mcp/tools.data.ts",
       "before": "3236f2e12357e83844bbc36c1bb8bc045bc49a9cbc790528b7c7430137684a67",
-      "now": "87b440f26600c7577add129b5a63c9bb0ae7fdb014c901df5d5c24359c85662b"
+      "now": "aa0a2000385f9f4eaf99889a743b2e4484e25e2a48e6dd8673e5305cc3200a7c"
     },
     {
       "path": "packages/server/src/deploy/spreadsheets.ts",
       "before": "d9707d8d3c6103314ebc5221f12a17fb35c89a4a3f53dea4576d157d3fa2e7f5",
-      "now": "2430daa0f8f050105465ed372e3590cb3f8b57b7c1503f5c1f29d50379371854"
+      "now": "2752a5eaad9998c5ca1fe59c174776439820cd8b47f44ab4a139bbd8d097f4e0"
     },
     {
       "path": "packages/sheet/src/changing/merging.ts",
@@ -2334,7 +2334,7 @@
     {
       "path": "packages/sheet/src/calculator/calculate.ts",
       "before": "f7c5af28950db31f56933b4f98c6198311de55eb8d2556fb237668593b45968a",
-      "now": "795eeec8c4483acab92d956a85229bbe3e1da12c67e8ea8873b7987a2c431b21"
+      "now": "f58289387d578ef66a22f49f0844acbcdde206b6b11f901b6cfdc8894826f41a"
     },
     {
       "path": "packages/sheet/src/file/part-kinds.data.ts",
@@ -2359,17 +2359,17 @@
     {
       "path": "packages/sheet/src/calculator/spills.ts",
       "before": "54c7a54a33694394c805c0d177d1ec1fc6975be746f954be1df7729178033299",
-      "now": "6a898c9f05b7bdb092e87cd5e3566ea243d5e81392417329e2471b8f7f064bb9"
+      "now": "de2bc56d360d4db7ce3cd8074de53ef9039fe951d2ea336cedbe15c518c940d0"
     },
     {
       "path": "packages/sheet/src/calculator/cell-node.ts",
       "before": "792bbb70ef169758db5f71e91e0fa38f1a14ef46340f951b4d2bd31271adb988",
-      "now": "b048f25afe66f4f436905db00049215c36ec5266948b9bd42859ffba769c6315"
+      "now": "c93be9b4416975c5b076183a2ba4d99d47ab111dd0851d029272cde3df5e79fd"
     },
     {
       "path": "packages/sheet/src/calculator/iteration.ts",
       "before": "2c1b0d02bd9c256fed9394ad3f77e4d08c6e30260d27ed0b1a715d423a3e0a33",
-      "now": "fe2348d10f5af760e415ea465466a2d59019ad8e4c937b832b40ba936408fcdf"
+      "now": "aa7c7a0fc8319263136dfcd61376339f0e16d05a5d75d9eba010f9eb7eddb96f"
     },
     {
       "path": "packages/sheet/src/calculator/operators.ts",
@@ -2379,7 +2379,7 @@
     {
       "path": "packages/sheet/src/file/office-file.ts",
       "before": "31bf6b77bd087abf9461147100a2c6e7b4319b391bb354a2743edd60fa0b3987",
-      "now": "2f9e2b707dd665945005a0c1279bc776c5a1e7f5d09a83b707bcc331d75925e0"
+      "now": "efac7a9047fc72476bb67377bbba8ef0b97f2496ee0d7e58d6bc4e2ac1b47409"
     },
     {
       "path": "packages/doc/src/read/read-part.ts",
@@ -2449,7 +2449,7 @@
     {
       "path": "packages/sheet/src/values/value.ts",
       "before": "81b3c0917b70beb94eac4a11e16c53168dffecb42b958a994dfdafcb5623c43f",
-      "now": "a90fe08a574ecf11530bb7511bd78b4ff95b7c1a3a58f299c51eb0f9304d0a71"
+      "now": "4acd02afe25aa427b55e184e640ede521dcf111f5a421b40091ab894a6b12168"
     },
     {
       "path": "packages/draw/src/charts/change-axis.ts",
@@ -2479,12 +2479,12 @@
     {
       "path": "packages/sheet/src/calculator/workings.ts",
       "before": "f8b703795b17919ab653fc0eb44f2464f4e887b6058c230e017b6e414aa26c3e",
-      "now": "f412dd362755a0895874113eccd56378ab4e344ae0ef31c9f40e14ae9155b325"
+      "now": "5691d0d07f6b146fe562f52df5d2dda7f1752d3513d76dca836b13442fb584f8"
     },
     {
       "path": "packages/sheet/src/calculator/cells.ts",
       "before": "88683c5e16c3b060a0250dc27846c0d81b887d96480c3ab93a3e590a83623942",
-      "now": "404da117b0f777ba8b1cb102ad75c6c9cb8d56c2ad7b1ea12c8165071e0ff07a"
+      "now": "83ab291ff0b93e10154d1010e52b6171e229e3c90edb4c707a6098e3528e014e"
     },
     {
       "path": "packages/checks/src/server/isolated-workers.test.ts",
@@ -2504,7 +2504,7 @@
     {
       "path": "packages/server/src/artifacts/open-files.test.ts",
       "before": "0bbc8d650fbd60c0708e83483e36a2937edeec813f7e8d4587beec24d7efb41e",
-      "now": "62e29cae28dac153a873f81cbc717623891017c6ae54179162667779e08c0ab6"
+      "now": "ad7bcff7ec9f98b47f83529ec0c64b6600f67011442a46ddbadaca6df7732b59"
     },
     {
       "path": "packages/sheet/src/calculator/cells-let-go.test.ts",
@@ -2560,6 +2560,26 @@
       "path": "packages/sheet/src/calculator/formula-text.ts",
       "before": "bd71fc1b8b5f7c4341f1cc98ed4c7da2e35580639c5726c3ee38c0e89ebc9505",
       "now": "6563a3bb6bedc2e8396c36b4562a004c9901e3844dcacf0dac5621f3faff0e6d"
+    },
+    {
+      "path": "packages/sheet/src/edits/cells/merge-cells.ts",
+      "before": "c6c6c3a371e8433e806d54a9a2f2589e2c9075872a05ef7afa49ed47fca78acf",
+      "now": "c7c8b091519c5f416bf7530dbed4bc2f13bb4f76ab11ac4258e7b305bdc10b02"
+    },
+    {
+      "path": "packages/ooxml/src/public.ts",
+      "before": "187d56bc30b35b070a00f5e68ec388920bb80ad2cb929da3e5effd666798127b",
+      "now": "b520c81f1028b3f18612a5eec38a394b115a8bb3ffa527ac9eb082f2c7817564"
+    },
+    {
+      "path": "packages/ooxml/src/package/office-package.ts",
+      "before": "c159f2bca0a12b3ac092a8408908dc6a700d2e38ed5a9eacd9d00d8fa5fbc34f",
+      "now": "03fa051fc7637c27a6ec0bd0f0a3d0c499bc5373d8593de3323decbc3bec21bd"
+    },
+    {
+      "path": "packages/sheet/src/file/twin-rows.ts",
+      "before": "ad1b35c00db20d3dcf20b0874e9e915edea595dceb159ad30e116ea879869557",
+      "now": "1d89c048cd5a38b03919e3c22af6d7979095c828a49d8f538877d7ab1e1322ca"
     }
   ]
 }

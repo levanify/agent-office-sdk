@@ -20,7 +20,8 @@ function listGap(now: Block | undefined, was: Block | undefined): number {
   for (const [i, value] of now.values.entries()) highest = Math.max(highest, valueGap(value, before[i] ?? null))
   return highest
 }
-function gap(node: CellNode, was: Before | undefined): number {
+type Standing = Pick<Before, 'state' | 'value'>
+function gap(node: CellNode, was: Standing | undefined): number {
   if (
     was === undefined ||
     (was.state === 'missing' || was.state === 'out_of_date' || was.state === 'may_be_old') === node.usable
@@ -40,9 +41,9 @@ function still(node: CellNode, was: Before | undefined): boolean {
   )
 }
 
-function change(members: readonly CellNode[], last: ReadonlyMap<CellNode, Before>): number {
+function change(members: readonly CellNode[], last: (place: number, member: CellNode) => Standing | undefined): number {
   let highest = 0
-  for (const m of members) highest = Math.max(highest, gap(m, last.get(m)))
+  for (const [i, m] of members.entries()) highest = Math.max(highest, gap(m, last(i, m)))
   return highest
 }
 function newOnesFirst(
@@ -72,17 +73,20 @@ interface Circle {
 export function iterate(
   found: readonly CellNode[],
   { before, settings, quiet, listOf, note, again, joining }: Circle,
-): void {
-  const joined = new Set<CellNode>()
+): readonly CellNode[] {
+  const joined = new Set<CellNode>(),
+    own = new Set(found)
   let members = found
   newOnesFirst(members, before, again)
   let rounds = 1,
-    residual = change(members, before)
+    residual = change(members, (_, m) => before.get(m))
   const stable = quiet && residual < settings.loopChange && members.every((m) => before.get(m)?.state !== 'none')
   const lists = new Map(members.flatMap((m) => (listOf(m) === undefined ? [] : [[m, listOf(m)] as const])))
   if (!stable && lists.size > 0) residual = Number.POSITIVE_INFINITY
   while (rounds < settings.loopCount && residual >= settings.loopChange) {
-    const last = new Map(members.map((m) => [m, { state: m.state, value: m.value, relies: m.relies }]))
+    const values = members.map((m) => m.value),
+      states = members.map((m) => m.state),
+      last = (place: number): Standing => ({ state: states[place] ?? 'none', value: values[place] ?? null })
     for (const member of members) again(member)
     residual = change(members, last)
     for (const [m, was] of lists) {
@@ -90,8 +94,9 @@ export function iterate(
       residual = Math.max(residual, listGap(list, was))
       lists.set(m, list)
     }
-    for (const m of joined) if (gap(m, last.get(m)) > 0) note(m)
-    const more = joining().filter((m) => !last.has(m) && !joined.has(m))
+    let place = found.length
+    for (const m of joined) if (gap(m, last(place++)) > 0) note(m)
+    const more = joining().filter((m) => !own.has(m) && !joined.has(m))
     if (more.length > 0) {
       residual = Number.POSITIVE_INFINITY
       for (const m of more) {
@@ -114,6 +119,7 @@ export function iterate(
     if (restore && was !== undefined) m.value = was.value
     m.iteration = report
   }
+  return members
 }
 export class Closed {
   readonly #nodes: CellNode[] = []

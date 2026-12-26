@@ -38,6 +38,16 @@ export function eachValue(
 }
 export function eachNumber(desk: Desk, inputs: readonly Value[], take: (n: number) => void): ErrorValue | undefined {
   for (const input of inputs) {
+    if (input instanceof Range) {
+      let wrong: ErrorValue | undefined
+      desk.visit(input, (value) => {
+        if (typeof value === 'number') take(value)
+        else if (isFailure(value)) wrong = value
+        return wrong === undefined
+      })
+      if (wrong !== undefined) return wrong
+      continue
+    }
     const problem = eachValue(desk, input, (value, inside) => {
       if (typeof value === 'number') {
         take(value)

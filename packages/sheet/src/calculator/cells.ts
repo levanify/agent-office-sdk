@@ -1,6 +1,7 @@
 import { shownValue, type Cell, type Scalar } from '../model/cell.ts'
 import type { FormulaShape } from '../model/formula-shape.ts'
 import type { ColumnKey, RowKey, SheetId } from '../model/ids.ts'
+import { walkCells } from '../model/row-cells.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import type { LineIndex } from '../values/line-index.ts'
 import type { Block, Range } from '../values/value.ts'
@@ -198,25 +199,39 @@ export class Cells {
     for (const [rowKey, cells] of on.sheet.filledRows) {
       const row = on.sheet.rows.positionOf(rowKey)
       if (row === undefined) continue
-      for (const [columnKey, cell] of cells) {
-        if (!holdsSomething(cell)) continue
-        let column = columns.get(columnKey)
-        if (column === undefined) {
-          column = on.sheet.columns.positionOf(columnKey)
-          columns.set(columnKey, column)
-        }
-        if (column === undefined) continue
-        if (cell.formula === undefined && cell.spilledFrom === undefined && !this.#book.calculation.precisionAsShown) {
-          on.grid.putValue(row, column, shownValue(cell))
-          continue
-        }
+      const placeOf = (columnKey: ColumnKey): number | undefined => {
+        const known = columns.get(columnKey),
+          column = known ?? on.sheet.columns.positionOf(columnKey)
+        if (known === undefined) columns.set(columnKey, column)
+        return column
+      }
+      const own = (columnKey: ColumnKey, cell: Cell): void => {
+        const column = holdsSomething(cell) ? placeOf(columnKey) : undefined
+        if (column === undefined) return
         const node = this.#make(on, { row, column, rowKey, columnKey })
         on.grid.put(row, column, node.at.id)
         load(node, cell)
       }
+      const { precisionAsShown } = this.#book.calculation
+      walkCells(cells, {
+        value: (columnKey, value) => {
+          const column = value === null || precisionAsShown ? undefined : placeOf(columnKey)
+          if (column !== undefined) on.grid.putValue(row, column, value)
+          else if (value !== null) {
+            const cell = cells.get(columnKey)
+            if (cell !== undefined) own(columnKey, cell)
+          }
+        },
+        cell: (columnKey, cell) => {
+          const column = isPlain(cell) && !precisionAsShown ? placeOf(columnKey) : undefined
+          if (column !== undefined && holdsSomething(cell)) on.grid.putValue(row, column, shownValue(cell))
+          else own(columnKey, cell)
+        },
+      })
     }
   }
 }
+const isPlain = (cell: Cell): boolean => cell.formula === undefined && cell.spilledFrom === undefined
 const holdsSomething = (cell: Cell): boolean =>
   cell.typed !== null || cell.formula !== undefined || cell.result !== undefined || cell.spilledFrom !== undefined
 export function load(node: CellNode, cell: Cell | undefined): void {

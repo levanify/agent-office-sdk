@@ -37,7 +37,7 @@ export class Workings {
     this.spills = new Spills(this.cells, evaluation)
     this.#evaluation = evaluation
     evaluation.forget()
-    evaluation.sitAt(this.desk, this.reads)
+    evaluation.sitAt(this.desk, this.reads, this.ripple)
     this.#orphans = this.#connect()
   }
   get orphans(): readonly CellNode[] {
@@ -79,8 +79,8 @@ export class Workings {
     return orphans
   }
   #fills(owner: CellNode): boolean {
-    const formula = this.cells.cellOf(owner)?.formula
-    return formula !== undefined && formula.kind !== 'plain'
+    const kind = this.cells.shapeOf(owner)?.kind
+    return kind !== undefined && kind !== 'plain'
   }
   #leftOver(node: CellNode, owner: CellNode): boolean {
     const area = owner.kind === 'spilling' ? undefined : this.cells.cellOf(owner)?.formula?.area,
@@ -131,6 +131,7 @@ export class Workings {
     owner?.dropUser(node)
     node.owner = undefined
     node.program = undefined
+    node.rank = 0
     this.#evaluation.drop(node)
     this.desk.forgetCell(node)
     const freed = this.spills.drop(node)

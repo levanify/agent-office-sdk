@@ -1,3 +1,4 @@
+import { sized } from './whole-lists.ts'
 import { visiblePivotValue } from './pivot-value.ts'
 import type { ErrorValue, Scalar } from '../model/cell.ts'
 import { fromR1C1 } from './r1c1-address.ts'
@@ -154,12 +155,12 @@ export class Desktop implements Workplace {
   }
   get now(): number {
     this.#ask('day')
-    if (this.#moment === undefined) throw this.#evaluation.noDay
+    if (this.#moment === undefined) throw this.#evaluation.signals.noDay
     return this.#moment.serial
   }
   readonly random = (): number => {
     const here = this.#ask('draws')
-    if (this.#evaluation.keepsDraw(here)) throw this.#evaluation.noDraw
+    if (this.#evaluation.keepsDraw(here)) throw this.#evaluation.signals.noDraw
     const before = this.#draws.get(here) ?? 0
     this.#draws.set(here, before + 1)
     return drawn(this.#book.calculation.random, here.name, before)
@@ -269,7 +270,7 @@ export class Desktop implements Workplace {
     const { rows, columns } = this.extent(value)
     if (rows * columns > mostCells) return this.onlyExcelKnows()
     this.spend((rows * columns) / 8)
-    const values: Scalar[] = Array.from({ length: rows * columns }, () => null)
+    const values: Scalar[] = sized(rows * columns).fill(null)
     this.visit(value, (v, down, right) => {
       values[down * columns + right] = v
       return undefined
@@ -281,7 +282,7 @@ export class Desktop implements Workplace {
     this.#evaluation.spend(work)
   }
   readonly onlyExcelKnows = (): never => {
-    throw this.#evaluation.onlyExcel
+    throw this.#evaluation.signals.onlyExcel
   }
   readonly deeper = (run: () => Value): Value => {
     if (this.#lambdas >= deepestLambda) return this.onlyExcelKnows()
@@ -364,11 +365,10 @@ export class Desktop implements Workplace {
   }
   readonly pivotValue = (where: Range, measure: string, pairs: readonly (readonly [string, Scalar])[]): Scalar =>
     visiblePivotValue(this, this.#book, this.#sheetAt(where.sheet), where, measure, pairs)
-  readonly about = (range: Range, down: number, right: number): CellFacts => {
-    return factsOf(this.#book, this.#sheetAt(range.sheet), range.fromRow + down, range.fromColumn + right, (kind) => {
+  readonly about = (range: Range, down: number, right: number): CellFacts =>
+    factsOf(this.#book, this.#sheetAt(range.sheet), range.fromRow + down, range.fromColumn + right, (kind) => {
       this.#ask(kind)
     })
-  }
   get title(): string {
     this.#ask('names')
     return this.#book.title

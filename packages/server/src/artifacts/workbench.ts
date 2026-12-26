@@ -134,11 +134,7 @@ export class Workbench {
       const made = await this.#written(of, how)
       if (isRefusal(made) || how.format !== 'office') return made
       const bytes = withoutSignature(made.bytes)
-      if (bytes.length > largeFile) {
-        this.#open.delete(of.name)
-        this.#without = undefined
-        this.#tidy()
-      }
+      if (bytes.length > largeFile) this.#makeRoom()
       return { ...made, bytes, faults: faultsOfFile(bytes) }
     },
     pdf: async ({ of, place, role, slides, now, made: at }) => {
@@ -277,12 +273,19 @@ export class Workbench {
               place: how.place,
               ...(painter?.fonts === undefined ? {} : { renderer: { fonts: painter.fonts, picture: painter.picture } }),
             })
-          : await this.#withCuts((cut) => file.writeOffice({ ...how, cut, title: of.title }))
+          : await this.#withCuts((cut) => file.writeOffice({ ...how, cut, title: of.title, tidy: this.#tidy }))
     return isRefusal(made) ? made : { ...made, links: this.#opened(of).linksShown('viewer', how.place), faults: [] }
   }
+  #makeRoom(): void {
+    this.#open.clear()
+    this.#without = undefined
+    this.#drawnFor = undefined
+    this.#tidy()
+  }
   #opened({ name, type, from, snapshot, changes }: Paper): OpenFile {
-    const had = this.#open.get(name),
-      wanted = from + changes.length,
+    const had = this.#open.get(name)
+    if (had === undefined && snapshot.length > largeFile) this.#makeRoom()
+    const wanted = from + changes.length,
       its =
         had !== undefined && had.at >= from && had.at <= wanted
           ? had
