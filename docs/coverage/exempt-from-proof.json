@@ -2538,6 +2538,11 @@
       "reason": "product"
     },
     {
+      "path": "packaging/container/compose.rust.yaml",
+      "digest": "6010bcf01a41cfd1a39e365a7b27b4029180addfd9056eff7c0cf861ec948917",
+      "reason": "rust-trial"
+    },
+    {
       "path": "packaging/talk.mjs",
       "digest": "24a350c043d32a994da28a2d6e9989bd6a40dac01fc3b45c71cc6b800c846999",
       "reason": "accounts-left"
