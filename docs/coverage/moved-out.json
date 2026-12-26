@@ -599,7 +599,7 @@
     {
       "path": "packages/checks/factory/expanded/catalog-digests.data.ts",
       "before": "bb816e45303f90796874dadfdfd1f90a71cef0b5ee81472b41d5c95c314dbb62",
-      "now": "92c19fc1dc745265c1bcd8938c5a4dac4e89026159f3779fa5d6009dad7bad89"
+      "now": "d8c4b793f285d9f449f1136348402e0c5e61b931e455722cc45cc54a78c0da58"
     },
     {
       "path": "packages/checks/factory/expanded/catalog.ts",
@@ -1774,7 +1774,7 @@
     {
       "path": "packages/server/src/deploy/worker-service.ts",
       "before": "781d22bccd6656edd6b8efa2e39188d996ca3042da76fff8903b9b2fe08b1f96",
-      "now": "1a9e6befde17ba496cfbd07b32e0d1bdcb12dc6274df750fd460c3f0fbbcbd6e"
+      "now": "4dd7cb727eb827edf4c2e42df597d2e2aa0cbe47bf150b52bf9c3cc5e0288bc6"
     },
     {
       "path": "packages/server/src/http/caller.ts",
@@ -1854,7 +1854,7 @@
     {
       "path": "packaging/container/compose.yaml",
       "before": "bbf4ae857f45ef027a928a8df3d2e598f5cbd12c47c97201c14e15a34465138e",
-      "now": "f49990e5dd81a55adf4147d7412402c5be41af60c4f4d7276d9dda3c42bb6ba7"
+      "now": "4599eb0a58003802344c04fdbc77066d94f16e9bb93147abc0c891f3bf1b20a4"
     },
     {
       "path": "packaging/follow-guide.mjs",
@@ -2334,7 +2334,7 @@
     {
       "path": "packages/sheet/src/calculator/calculate.ts",
       "before": "f7c5af28950db31f56933b4f98c6198311de55eb8d2556fb237668593b45968a",
-      "now": "6f48c5d4b5642f6a1cb685ab282ca1e034bb86724f9c9652e5002192bfd028e9"
+      "now": "67cde87090a038fcb27187f1914dd080b2470b9db373c82ccc9afff08856c505"
     },
     {
       "path": "packages/sheet/src/file/part-kinds.data.ts",
@@ -2459,7 +2459,7 @@
     {
       "path": "packages/server/src/deploy/worker-slot.ts",
       "before": "5f577f2e0b059ad3df4e7864b622eb21c838bf736694e22a87cb5d18087e9421",
-      "now": "063ec3490ddbeaf4712cc684da4a1a57ca85ff7261248e9ae43c349edaabf63b"
+      "now": "1394c57ac640f8252d10ec17a81c1562899b842a129753a27f9b0fd58e4b8b34"
     },
     {
       "path": "packages/server/src/artifacts/held.ts",
@@ -2499,7 +2499,7 @@
     {
       "path": "packages/server/src/deploy/worker-service.test.ts",
       "before": "f93f7aed1e387dd9e390f9459ebe76b983202d92f4d4d60e5930906a9ae7d4f9",
-      "now": "683b67bfd62bb3fb089984b2d4fa43e92be972af70cc527e5c45bdc57eb6e414"
+      "now": "9a92d9dc8133891ae02b47f06ca71f90b7d590a2babc2f42b4e9fedfc42c256a"
     },
     {
       "path": "packages/server/src/artifacts/open-files.test.ts",
