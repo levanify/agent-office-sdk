@@ -1,11 +1,13 @@
 import { addAll } from '../model/extremes.ts'
-import type { Scalar } from '../model/cell.ts'
+import { shownValue, type Scalar } from '../model/cell.ts'
 import { hashed } from '../values/hashing.ts'
 import { Block, Lambda, Range, rangesIn } from '../values/value.ts'
+import { tellsOfAge } from './agreeing.ts'
 import type { CellNode } from './cell-node.ts'
 import type { Cells } from './cells.ts'
 import type { Desktop } from './desktop.ts'
 import type { Evaluation } from './evaluation.ts'
+import type { RustCells } from './rust-cells.ts'
 import type { Standing } from './standing.ts'
 import { textOf } from './programs.ts'
 import { referencesOf } from './resolving.ts'
@@ -132,7 +134,7 @@ export class Reads {
       if (!range.single && walked.has(span)) continue
       if (!range.single) walked.add(span)
       asleep += this.#cells.asleepIn(range)
-      if (asleep > mostWoken) return `round ${this.#evaluation.round}`
+      if (asleep > mostWoken) return this.#behindMany(owner)
       this.#cells.each(range, (cell) => {
         this.#evaluation.finish(cell)
         const n = this.#toldBy(cell)
@@ -144,6 +146,24 @@ export class Reads {
       })
     }
     return `${seen.size}:${a}:${b}`
+  }
+  #behindMany(owner: CellNode): string {
+    const { rust } = this.#cells
+    if (rust === undefined || (this.#evaluation.mood !== 'opening' && this.#hasMoved(rust, owner)))
+      return `round ${this.#evaluation.round}`
+    return `${textOf(owner)} ${rust.contents} ${this.#stamps(owner, [])} ${hashed(this.#desk.names.everything)}`
+  }
+  #hasMoved(rust: RustCells, owner: CellNode): boolean {
+    return rust.differing.some((at) => {
+      const node = this.#cells.awake(at),
+        sheet = this.#cells.sheet(at.sheet),
+        row = sheet?.rows.keyAt(at.row),
+        column = sheet?.columns.keyAt(at.column)
+      if (row === undefined || column === undefined || (node !== undefined && (node.owner ?? node) === owner))
+        return false
+      const saved = shownValue(sheet?.cell(row, column))
+      return tellsOfAge({ saved, calculated: rust.peek(at.sheet, at.row, at.column) })
+    })
   }
   #toldBy(node: CellNode): CellNode {
     const { kind, owner, state } = node

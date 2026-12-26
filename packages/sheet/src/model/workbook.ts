@@ -137,6 +137,7 @@ export interface WorkbookReader extends HasMargin {
   readonly keptPart: (path: string) => Uint8Array | undefined
   readonly keptPaths: readonly string[]
   readonly changedHere: boolean
+  readonly timesEdited?: number
   readonly calculator: object | undefined
   readonly originalDoubt: string | undefined
   readonly seen: Seen | undefined

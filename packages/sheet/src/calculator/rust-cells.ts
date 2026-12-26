@@ -12,7 +12,16 @@ import { Gathered } from './gathered.ts'
 import type { ListSize, WrittenList } from './kept-lists.ts'
 import type { LendingRoom, LentFunctions } from './lent-functions.ts'
 import { PlacedShapes, type PlacedShape } from './placed-shapes.ts'
-import { answers, rounds, type CellAt, type ChangedCell, type Listeners } from './rust-answers.ts'
+import {
+  answers,
+  changedIn,
+  columnBits,
+  placeIn,
+  rounds,
+  type CellAt,
+  type ChangedCell,
+  type Listeners,
+} from './rust-answers.ts'
 import { LaterCells } from './rust-later.ts'
 import type { RustEngine, RustExports, RustModule } from './rust-module.ts'
 import type { ShapeEncoder } from './rust-shapes.ts'
@@ -24,8 +33,7 @@ const batch = 4_096,
   bytesEach = 24,
   nowhere = 0xff_ff_ff_ff,
   needed = 8,
-  stepsAtOnce = 256,
-  columnBits = 65_536
+  stepsAtOnce = 256
 
 const leastNamedShare = 10
 const putBits = (view: DataView, at: number, tag: number, bits: number): void =>
@@ -52,7 +60,9 @@ export class RustCells {
   #view: DataView
   #isRunning = false
   #isOpened = false
+  readonly #book: WorkbookReader
   constructor(module: RustModule, book: WorkbookReader) {
+    this.#book = book
     const { date1904, legacyCalcId } = book.calculation
     this.#home = module.start({
       workOut: (sheet, row, column) => answers[this.#listeners?.answer({ sheet, row, column }) ?? 'unsettled'],
@@ -169,6 +179,7 @@ export class RustCells {
   readonly put = ({ sheet, row, column }: CellAt, value: Scalar, shape = nowhere): void => {
     if (sheet !== this.#sheet || this.#count === batch) this.flush()
     this.#sheet = sheet
+    if (!this.#isOpened) this.#loaded++
     const [tag, bits] = this.#packed(value),
       from = this.#count++ * numbersEach
     this.#numbers[from] = row
@@ -187,6 +198,10 @@ export class RustCells {
       this.#formulas++
       this.put(at, value, this.#shapeOf(shape, at).number)
     }
+  }
+  #loaded = 0
+  get contents(): string {
+    return `${this.#loaded} ${this.#book.timesEdited ?? 0}`
   }
   readonly forgetShapes = (): void => void this.#shapes.splice(0)
   #bareShape: number | undefined
@@ -216,7 +231,7 @@ export class RustCells {
     if (tag === 1) return this.#view.getFloat64(at, true)
     return this.#valueOf(tag, this.#view.getUint32(at, true))
   }
-  #valueOf(tag: number, bits: number): Scalar {
+  readonly #valueOf = (tag: number, bits: number): Scalar => {
     if (tag === 0) return null
     if (tag === 2) return bits !== 0
     if (tag === 3) return (this.#texts[bits] ??= this.#textOf(bits))
@@ -344,33 +359,13 @@ export class RustCells {
   }
   readonly endChange = (keep: boolean): number => this.#engine.end_change(this.#at, Number(keep))
   get changed(): readonly ChangedCell[] {
-    const count = this.#engine.changed(this.#at),
-      at = this.#engine.room_for(count * 8),
-      whole = new Uint32Array(this.#home.buffer(), at, count * 2).slice(),
-      numbers = new Float64Array(whole.buffer),
-      found: ChangedCell[] = []
-    for (let i = 0; i < count; i += 3) {
-      const high = whole[i * 2 + 1] ?? 0,
-        tag = whole[i * 2 + 2] ?? 0,
-        bits = whole[i * 2 + 4] ?? 0
-      found.push({
-        row: whole[i * 2] ?? 0,
-        sheet: Math.floor(high / columnBits),
-        column: high % columnBits,
-        value: tag === 1 ? (numbers[i + 2] ?? 0) : this.#valueOf(tag, bits),
-      })
-    }
-    return found
+    const count = this.#engine.changed(this.#at)
+    return changedIn(this.#home.buffer(), this.#engine.room_for(count * 8), count, this.#valueOf)
   }
   #placed(count: number): readonly CellAt[] {
     const at = this.#engine.room_for(count * 8),
-      packed = new Uint32Array(this.#home.buffer(), at, count * 2),
-      found: CellAt[] = []
-    for (let i = 0; i < count * 2; i += 2) {
-      const high = packed[i + 1] ?? 0
-      found.push({ row: packed[i] ?? 0, sheet: Math.floor(high / columnBits), column: high % columnBits })
-    }
-    return found
+      packed = new Uint32Array(this.#home.buffer(), at, count * 2)
+    return Array.from({ length: count }, (_, i) => placeIn(packed, i * 2))
   }
   readonly dependents = (sheet: number, row: number, column: number, most = mostNumbers): readonly CellAt[] =>
     this.#placed(this.#engine.dependents(this.#at, sheet, row, column, most))

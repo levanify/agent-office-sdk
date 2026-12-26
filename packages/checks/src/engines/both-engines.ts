@@ -63,9 +63,11 @@ function firstApart(one: WorkbookReader, another: WorkbookReader): string | unde
   return undefined
 }
 function repeatsItself(book: OpenBook): boolean {
-  const again: OpenBook = new OpenArtifact(sheet, book.save())
-  again.request([{ edit: 'recalculate' }], contextOf('again'), now)
-  return firstApart(book.reader, again.reader) === undefined && firstApart(again.reader, book.reader) === undefined
+  return [{ edit: 'recalculate' }, { edit: 'insertRows', before: 'First!900:900', count: 1 }].every((edit) => {
+    const again: OpenBook = new OpenArtifact(sheet, book.save())
+    again.request([edit], contextOf('again'), now)
+    return firstApart(book.reader, again.reader) === undefined && firstApart(again.reader, book.reader) === undefined
+  })
 }
 function formula(random: Random): string {
   const cell = (): string => `${letter(random(6))}${1 + random(16)}`,
@@ -85,6 +87,17 @@ function formula(random: Random): string {
       `SORT(${cell()}#)`,
       `LET(x,${cell()},x*x+Rate)`,
       `NPV(0.1,${range()})`,
+      `IRR(${range()})`,
+      `PMT(${cell()}/100,${1 + random(20)},${cell()})`,
+      `IPMT(0.05,${1 + random(5)},5,${cell()},${cell()})`,
+      `XIRR(A1:A${3 + random(5)},B1:B${3 + random(5)})`,
+      `${['MEDIAN', 'STDEV.S', 'VAR.P', 'AVERAGEA', 'GEOMEAN'][random(5)] ?? ''}(${range()},${cell()})`,
+      `PERCENTILE.INC(${range()},0.${random(10)})`,
+      `RANK.EQ(${cell()},${range()},${random(2)})`,
+      `SLOPE(A1:A9,B1:B9)+CORREL(A1:A${8 + random(2)},C1:C9)`,
+      `LARGE(${range()},${1 + random(4)})-ROUND(SIN(${cell()}),4)`,
+      `CEILING(${cell()},0.5)+MROUND(${cell()},3)`,
+      `DDB(${cell()},1,5,${1 + random(5)})-SLN(${cell()},2,4)`,
       `SUM(OFFSET(A1,0,0,${1 + random(5)},2))`,
       `TEXT(${cell()},"0.0")&"x"`,
       `IFERROR(${cell()}/${cell()},-1)`,

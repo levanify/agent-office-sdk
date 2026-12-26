@@ -125,6 +125,9 @@ export class Evaluation {
     node.iteration = undefined
     node.unwatch()
   }
+  get mood(): Mood {
+    return this.#mood
+  }
   get round(): number {
     return this.#round
   }
