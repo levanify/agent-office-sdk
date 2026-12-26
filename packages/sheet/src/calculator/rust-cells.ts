@@ -12,6 +12,8 @@ import type { RustEngine, RustExports, RustModule } from './rust-module.ts'
 import type { ShapeEncoder } from './rust-shapes.ts'
 
 const batch = 4_096,
+  mostRowsAtOnce = 1_048_577,
+  mostColumnsAtOnce = 16_385,
   numbersEach = 6,
   bytesEach = 24,
   nowhere = 0xff_ff_ff_ff,
@@ -202,6 +204,7 @@ export class RustCells {
     while (this.#engine.run(this.#at, stepsAtOnce) !== 0) if (isOver()) yield
     this.#isRunning = false
     this.#isOpened = true
+    this.#gathered.clear()
     this.#engine.settle(this.#at)
   }
   readonly tell = (value: Scalar): void => {
@@ -246,13 +249,26 @@ export class RustCells {
   }
   readonly peek = (sheet: number, row: number, column: number): Scalar =>
     this.#unpacked(this.#engine.peek(this.#at, sheet, row, column))
-  readonly gather = ({ sheet, fromRow, fromColumn, toRow, toColumn }: Range): void => {
-    if (this.#isRunning && this.#engine.gather(this.#at, sheet, fromRow, fromColumn, toRow, toColumn) === needed)
-      this.#wait()
+  readonly #gathered = new Map<number, Set<number>>()
+  #isGathered({ sheet, fromRow, fromColumn, toRow, toColumn }: Range): boolean {
+    const from = (sheet * mostRowsAtOnce + fromRow) * mostColumnsAtOnce + fromColumn,
+      to = toRow * mostColumnsAtOnce + toColumn,
+      known = this.#gathered.get(from)
+    if (known?.has(to) === true) return true
+    if (known === undefined) this.#gathered.set(from, new Set([to]))
+    else known.add(to)
+    return false
   }
-  readonly ready = ({ sheet, fromRow, fromColumn, toRow, toColumn }: Range): void => {
-    if (this.#isRunning && this.#engine.ready(this.#at, sheet, fromRow, fromColumn, toRow, toColumn) === needed)
-      this.#wait()
+  #notGathered({ sheet, fromRow, fromColumn, toRow, toColumn }: Range): void {
+    const from = (sheet * mostRowsAtOnce + fromRow) * mostColumnsAtOnce + fromColumn
+    this.#gathered.get(from)?.delete(toRow * mostColumnsAtOnce + toColumn)
+  }
+  readonly gather = (range: Range): void => {
+    if (!this.#isRunning || this.#isGathered(range)) return
+    const { sheet, fromRow, fromColumn, toRow, toColumn } = range
+    const found = this.#engine.gather(this.#at, sheet, fromRow, fromColumn, toRow, toColumn)
+    if (found !== 0) this.#notGathered(range)
+    if (found === needed) this.#wait()
   }
   #wait(): never {
     if (this.#listeners === undefined) throw new Error('Nobody waits for these cells')

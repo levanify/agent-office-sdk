@@ -11,8 +11,10 @@ mod places;
 mod program;
 mod scalar;
 mod searches;
+mod steps;
 mod store;
 mod texts;
+mod together;
 mod totals;
 mod words;
 mod workdays;
@@ -23,7 +25,7 @@ use std::rc::Rc;
 use engine::{Answer, Engine, Next};
 use functions::Function;
 use program::Shape;
-use scalar::{Range, Scalar, Stop};
+use scalar::{Range, Scalar};
 use store::{NOWHERE, STEP, THEIRS, UNSURE};
 
 #[link(wasm_import_module = "host")]
@@ -199,21 +201,9 @@ pub unsafe extern "C" fn gather(
     to_column: u32,
 ) -> i32 {
     let range = Range { sheet, from_row, from_column, to_row, to_column };
-    if unsafe { &mut *engine }.gather(&range) { NEEDED } else { 0 }
-}
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn ready(
-    engine: *mut Engine,
-    sheet: u32,
-    from_row: u32,
-    from_column: u32,
-    to_row: u32,
-    to_column: u32,
-) -> i32 {
-    let range = Range { sheet, from_row, from_column, to_row, to_column };
-    match unsafe { &mut *engine }.visit(&range, |_, _| true) {
-        Err(Stop::Need) => NEEDED,
-        _ => 0,
+    match unsafe { &mut *engine }.gather(&range) {
+        Err(_) => NEEDED,
+        Ok(is_unsure) => is_unsure as i32,
     }
 }
 #[unsafe(no_mangle)]
@@ -299,7 +289,9 @@ pub unsafe extern "C" fn word_at(engine: *mut Engine, id: u32) -> usize {
 }
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn settle(engine: *mut Engine) {
-    unsafe { &mut *engine }.lines.clear();
+    let engine = unsafe { &mut *engine };
+    engine.lines.clear();
+    engine.steps.clear();
 }
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn size_of(engine: *mut Engine, what: i32) -> usize {

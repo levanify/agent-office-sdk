@@ -8,6 +8,7 @@ use crate::maths::agree;
 use crate::places::Places;
 use crate::program::Shape;
 use crate::scalar::{Failure, Found, Range, Scalar, Stop, Value};
+use crate::steps::Steps;
 use crate::store::{DONE, JOINED, NOWHERE, STEP, Store, UNSURE, WAITING, WORKING, scalar_of};
 use crate::words::Words;
 
@@ -48,6 +49,8 @@ pub struct Engine {
     pub words: Words,
     pub shapes: Vec<Rc<Shape>>,
     pub lines: Lines,
+    pub steps: Steps,
+    pub saw_open: bool,
     pub graph: Option<Graph>,
     pub date1904: bool,
     pub legacy_text: bool,
@@ -107,9 +110,11 @@ impl Engine {
         let (here, saw_itself, is_unsure) = (self.here, &mut self.saw_itself, &mut self.is_unsure);
         let before = needs.len();
         let mut passed = 0u32;
+        let saw_open = &mut self.saw_open;
         self.store.each_filled(range, |id, marks, bits| {
             passed += 1;
             if marks & (STEP | UNSURE) != 0 {
+                *saw_open = true;
                 *is_unsure |= marks & UNSURE != 0;
                 match marks & STEP {
                     DONE => {}
@@ -134,16 +139,23 @@ impl Engine {
         if is_over { Err(Stop::Later) } else { Ok(()) }
     }
 
-    pub fn gather(&mut self, range: &Range) -> bool {
+    pub fn gather(&mut self, range: &Range) -> Found<bool> {
         let (needs, strict) = (&mut self.needs, self.strict);
         let before = needs.len();
+        let (mut unsure, mut open) = (false, false);
         self.store.each_filled(range, |id, marks, _| {
+            unsure |= marks & UNSURE != 0;
+            open |= marks & STEP != DONE;
             if marks & STEP == WAITING || strict && marks & STEP != DONE {
                 needs.push(id);
             }
             true
         });
-        needs.len() > before
+        if needs.len() > before {
+            return Err(Stop::Need);
+        }
+        self.is_unsure |= unsure;
+        Ok(unsure || open)
     }
 
     pub fn next(&mut self) -> Next {

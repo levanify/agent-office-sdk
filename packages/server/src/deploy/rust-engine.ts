@@ -14,7 +14,6 @@ const names = [
   'look_at',
   'peek',
   'gather',
-  'ready',
   'settled',
   'order_at',
   'last_order',

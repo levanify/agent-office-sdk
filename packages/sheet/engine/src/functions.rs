@@ -197,7 +197,8 @@ impl Engine {
             return self.worked(function, takes, &given[..inputs.len()]).map(Value::One);
         };
         let first = inputs.len() - blocks.len();
-        self.spread(&blocks, |engine, values| {
+        let name = if first == 0 { 100 + function as u32 } else { 0 };
+        self.spread(name, &blocks, |engine, values| {
             let mut all = given;
             all[first..first + values.len()].copy_from_slice(values);
             engine.worked(function, takes, &all[..inputs.len()])

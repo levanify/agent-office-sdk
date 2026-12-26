@@ -83,7 +83,7 @@ impl Scalar {
     }
 }
 
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 pub struct Range {
     pub sheet: u32,
     pub from_row: u32,

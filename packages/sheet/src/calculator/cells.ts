@@ -221,12 +221,12 @@ export class Cells {
   }
   indexed(range: Range, date1904: boolean): LineIndex | undefined {
     const found = this.#readsLines === 'cell by cell' ? undefined : this.#sheets[range.sheet]?.lines.find(range)
-    if (found !== undefined) this.#rust?.ready(range)
+    if (found !== undefined) this.#rust?.gather(range)
     return found?.line.ask(found.wanted, this.#calculations, date1904)
   }
   block(range: Range, read: () => Block): Block {
     const found = this.#readsLines === 'cell by cell' ? undefined : this.#sheets[range.sheet]?.lines.find(range)
-    if (found !== undefined) this.#rust?.ready(range)
+    if (found !== undefined) this.#rust?.gather(range)
     return found === undefined ? read() : found.line.block(found.wanted, this.#calculations, read)
   }
   get indexedLines(): number {

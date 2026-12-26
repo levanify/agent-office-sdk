@@ -4,6 +4,8 @@ use crate::engine::{Engine, Frame};
 use crate::maths::{leftover, raised};
 use crate::program::{By, MOST_COLUMNS, MOST_ROWS, Node};
 use crate::scalar::{Block, Failure, Found, Range, Scalar, Stop, Value};
+use crate::steps::WORTH_KEEPING;
+use crate::together::together;
 
 const LONGEST: usize = 32_767;
 const MOST_IN_BLOCK: u64 = 4_000_000;
@@ -68,7 +70,23 @@ impl Engine {
                     return self.operate(by, last, a, b).map(Value::One);
                 }
                 let (a, b) = (self.block(frame, &a)?, self.block(frame, &b)?);
-                self.spread(&[a, b], |engine, values| engine.operate(by, last, values[0], values[1]))
+                let name = 2 + by as u32 * 2 + last as u32;
+                let blocks = [a, b];
+                let step = self.steps.step(name, &blocks);
+                if let Some(known) = step.as_ref().and_then(|step| self.steps.known(step)) {
+                    return Ok(Value::Block(known));
+                }
+                let [a, b] = &blocks;
+                if let Some(values) = together(by, last, a, b) {
+                    self.spend(values.len() as u32 / 4)?;
+                    let (rows, columns) = (a.rows.max(b.rows), a.columns.max(b.columns));
+                    let block = Rc::new(Block { rows, columns, values });
+                    if let Some(step) = step {
+                        self.steps.keep_step(step, &block);
+                    }
+                    return Ok(Value::Block(block));
+                }
+                self.spread(name, &blocks, |engine, values| engine.operate(by, last, values[0], values[1]))
             }
             Node::Call { function, inputs, arrays } => {
                 let found = self.call(frame, *function, inputs, *arrays);
@@ -100,7 +118,7 @@ impl Engine {
         };
         if arrays && value.many() {
             let block = self.block(frame, &value)?;
-            return self.spread(&[block], |engine, values| work(engine, values[0]));
+            return self.spread(0, &[block], |engine, values| work(engine, values[0]));
         }
         let one = self.one(frame, &value)?;
         work(self, one).map(Value::One)
@@ -203,7 +221,11 @@ impl Engine {
                 if rows as u64 * columns as u64 > MOST_IN_BLOCK || self.store.extent(range) != (rows, columns) {
                     return Err(Stop::Later);
                 }
+                if let Some(known) = self.steps.range(range) {
+                    return Ok(known);
+                }
                 self.spend(rows * columns)?;
+                self.saw_open = false;
                 let mut values = vec![Scalar::Null; (rows * columns) as usize];
                 let mut places = Vec::new();
                 self.visit(range, |value, id| {
@@ -214,7 +236,11 @@ impl Engine {
                     let (_, row, column) = self.store.place(id);
                     values[((row - range.from_row) * columns + column - range.from_column) as usize] = value;
                 }
-                Ok(Rc::new(Block { rows, columns, values }))
+                let block = Rc::new(Block { rows, columns, values });
+                if !self.saw_open && block.values.len() >= WORTH_KEEPING {
+                    self.steps.keep_range(*range, &block);
+                }
+                Ok(block)
             }
             other => {
                 let one = self.one(frame, other)?;
@@ -224,6 +250,7 @@ impl Engine {
     }
     pub fn spread(
         &mut self,
+        name: u32,
         blocks: &[Rc<Block>],
         mut work: impl FnMut(&mut Engine, &[Scalar]) -> Found<Scalar>,
     ) -> Found<Value> {
@@ -231,6 +258,10 @@ impl Engine {
         let columns = blocks.iter().map(|b| b.columns).max().unwrap_or(1);
         if rows as u64 * columns as u64 > MOST_IN_BLOCK {
             return Err(Stop::Later);
+        }
+        let step = if name == 0 { None } else { self.steps.step(name, blocks) };
+        if let Some(known) = step.as_ref().and_then(|step| self.steps.known(step)) {
+            return Ok(Value::Block(known));
         }
         self.spend((rows * columns).saturating_mul(2))?;
         let mut values = Vec::with_capacity((rows * columns) as usize);
@@ -247,7 +278,11 @@ impl Engine {
                 });
             }
         }
-        Ok(Value::Block(Rc::new(Block { rows, columns, values })))
+        let block = Rc::new(Block { rows, columns, values });
+        if let Some(step) = step {
+            self.steps.keep_step(step, &block);
+        }
+        Ok(Value::Block(block))
     }
 }
 pub fn pick(block: &Block, row: u32, column: u32) -> Scalar {

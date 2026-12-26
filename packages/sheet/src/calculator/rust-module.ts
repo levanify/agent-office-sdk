@@ -16,7 +16,6 @@ export interface RustExports {
   readonly look_at: Taking<4>
   readonly peek: Taking<4>
   readonly gather: Taking<6>
-  readonly ready: Taking<6>
   readonly settled: Taking<4>
   readonly order_at: Taking<4>
   readonly last_order: Taking<1>
