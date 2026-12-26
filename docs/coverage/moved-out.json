@@ -599,7 +599,7 @@
     {
       "path": "packages/checks/factory/expanded/catalog-digests.data.ts",
       "before": "bb816e45303f90796874dadfdfd1f90a71cef0b5ee81472b41d5c95c314dbb62",
-      "now": "91791b22a95c4861df8174e582ce50ba8227e7eddad95a6ac188bc59f3ca5939"
+      "now": "d5059894200db00a26577f10e384e6098a617470eb698c9f74e2d7dae6a410af"
     },
     {
       "path": "packages/checks/factory/expanded/catalog.ts",
@@ -1394,7 +1394,7 @@
     {
       "path": "packages/core/src/public.ts",
       "before": "1e065382e686cb61bfad66597c30be8afbe26d2b353ed51ba004034ea1485c40",
-      "now": "b011ded750509e3d305f869cc54e972225f4ef2c89d66ae6e9faa16acfcd3bc9"
+      "now": "af07cee5ef41a6289c7f5e6246e2d801a53b7009d61beb98e37ce11bd7c48a27"
     },
     {
       "path": "packages/draw/src/editor/hooks/place.ts",
@@ -1684,7 +1684,7 @@
     {
       "path": "packages/server/src/artifacts/open-file.ts",
       "before": "956aca6d8436b9999a90330d431cad86524ff03d3a167f499c9e3f61073c6804",
-      "now": "ee3645b6ad448354510f899c6b14176b6422d28c865a31f64a18b76506b7c616"
+      "now": "d1f638315653ae1cc6943595460c409d98c1e91447e3ec7c77ad4c989a9e4a4a"
     },
     {
       "path": "packages/server/src/artifacts/pdf-files.ts",
@@ -1704,7 +1704,7 @@
     {
       "path": "packages/server/src/artifacts/workbench.ts",
       "before": "085298aab225fdf4e1a9dfa35a5585592fd2f6ac7ebf9a1dab1a2631a4b044e5",
-      "now": "4b16131c9a9ad74900fbca9a4e0b8bb3e162770bb06d414c8e9f373269b44f73"
+      "now": "fb55de0db96a5e17614fdb70f6c62723e30ecddb2d5825628f9971f2936f9c59"
     },
     {
       "path": "packages/server/src/contract/announced.json",
@@ -1719,12 +1719,12 @@
     {
       "path": "packages/server/src/deploy/create-server.ts",
       "before": "30213c88ce9f72f9029db9f914b067114af3d9cadd88e9a01daba47a29e6559c",
-      "now": "36f848759ce6b1548d7633b7d14f0aecaa348f0c6d00aef799ac87c7b23b6b99"
+      "now": "016ed592005d0077f6d0c76f547bea861610a18750aa77bbc506931c2cdb411d"
     },
     {
       "path": "packages/server/src/deploy/file-worker.ts",
       "before": "084ebbda7965262f98b765d97c4ab00a22c4f485fa3422cf32b988cd51fc0dfc",
-      "now": "33f49d4df96478490e67ab8007dce0a683286b6d32b21d2b477ded950430c9ae"
+      "now": "6842e517ae32dbdad9d99cd548e56455d802082eaf319ccb1f16c58b22f321fe"
     },
     {
       "path": "packages/server/src/deploy/pdf-forms.ts",
@@ -1799,7 +1799,7 @@
     {
       "path": "packages/server/src/public.ts",
       "before": "c1649d58e8f13a8c88cfecdbb51983cede87e26592e63286f0af4153fd7bf3a1",
-      "now": "27e623b44d9195698fdc14bc1e93f5df3a964549f53875d36be1c030a7b93976"
+      "now": "a4bd43e2db597470b7d88636fc846a5e7f55f5928463d5cac60d6d56e4fa3eb5"
     },
     {
       "path": "packages/server/src/store/db/connection.ts",
@@ -2024,7 +2024,7 @@
     {
       "path": "packages/sheet/src/calculator/evaluation.ts",
       "before": "337ad18587c2281c6486d26e43a635ea24e702b7aa333fe4479be617fbb1de30",
-      "now": "0b91c5030f20f8558943d2c7f454fb69087006c37f1a341877b26ab772f16b16"
+      "now": "b45ed71e7f75b0febfe6944876649714c00bf88c8b00425aaa5124582e05270e"
     },
     {
       "path": "packages/draw/src/editor/chart-panel/chart-facts.ts",
@@ -2254,7 +2254,7 @@
     {
       "path": "packages/sheet/src/public.ts",
       "before": "b5a96dd29229980f6ed827b61c33dc17e27134f14651c2c905930622442158bc",
-      "now": "febad49297493699df1bf751e74adeeed488cf627c8dc3dff83a3fb36a683db8"
+      "now": "9bbd3f87a729b2467946b164b7da5b1169625ddef7d756d152988863766e8ef1"
     },
     {
       "path": "packages/draw/src/sdk/office-session.ts",
@@ -2334,7 +2334,7 @@
     {
       "path": "packages/sheet/src/calculator/calculate.ts",
       "before": "f7c5af28950db31f56933b4f98c6198311de55eb8d2556fb237668593b45968a",
-      "now": "f58289387d578ef66a22f49f0844acbcdde206b6b11f901b6cfdc8894826f41a"
+      "now": "8f4bade6f81d6303acb0391232f8df3690f3db50dd22d64d51030df09d568d9e"
     },
     {
       "path": "packages/sheet/src/file/part-kinds.data.ts",
@@ -2469,22 +2469,22 @@
     {
       "path": "packages/server/src/artifacts/open-files.ts",
       "before": "d40b5f22d309f63cbd4713b67786123780374a14a133b905e75355e099530d0e",
-      "now": "00ee543cc21f8f0b7c07775828a9f9fa4246c4654eea4ef3b6c949f6bbab49ef"
+      "now": "b97794e842ed52fec76505e28d15693eeca2fe32e30c9ae95bfce4bd5355ea5e"
     },
     {
       "path": "packages/server/src/deploy/memory.ts",
       "before": "be5c678993a859b1ce7bd7a09d40ca70c4936bd92a136051742e1f82c937ee82",
-      "now": "b6fb8a5b24b31c935df6676f32feb6996f9ae4e70052abd41fa9978c192fdc5e"
+      "now": "48e20d8fd1f4709a03b4a5797a6fc5147927881a8a6840563071dda6ccdbdd2f"
     },
     {
       "path": "packages/sheet/src/calculator/workings.ts",
       "before": "f8b703795b17919ab653fc0eb44f2464f4e887b6058c230e017b6e414aa26c3e",
-      "now": "5691d0d07f6b146fe562f52df5d2dda7f1752d3513d76dca836b13442fb584f8"
+      "now": "488b0e92ea0945e805f10ea7e6ca9fc1c667a80982dcc3c57c2d517a415a9e54"
     },
     {
       "path": "packages/sheet/src/calculator/cells.ts",
       "before": "88683c5e16c3b060a0250dc27846c0d81b887d96480c3ab93a3e590a83623942",
-      "now": "83ab291ff0b93e10154d1010e52b6171e229e3c90edb4c707a6098e3528e014e"
+      "now": "d261cb732c58ecfe1e844ed09b5914c6b8dd593880096762d6a1df240419a087"
     },
     {
       "path": "packages/checks/src/server/isolated-workers.test.ts",
@@ -2504,7 +2504,7 @@
     {
       "path": "packages/server/src/artifacts/open-files.test.ts",
       "before": "0bbc8d650fbd60c0708e83483e36a2937edeec813f7e8d4587beec24d7efb41e",
-      "now": "ad7bcff7ec9f98b47f83529ec0c64b6600f67011442a46ddbadaca6df7732b59"
+      "now": "0f7a1505898775b5bda52255dc46237f42666b2bd5334de7b8e0c22e5cf63de9"
     },
     {
       "path": "packages/sheet/src/calculator/cells-let-go.test.ts",
@@ -2580,6 +2580,36 @@
       "path": "packages/sheet/src/file/twin-rows.ts",
       "before": "ad1b35c00db20d3dcf20b0874e9e915edea595dceb159ad30e116ea879869557",
       "now": "1d89c048cd5a38b03919e3c22af6d7979095c828a49d8f538877d7ab1e1322ca"
+    },
+    {
+      "path": "packages/sheet/src/calculator/saved-answers.ts",
+      "before": "3e608d939764f17bbc9606a63532aa1e98e3f3f879568a4b19c1d9df2027f6c6",
+      "now": "c075e7006057705d890a12ac1874d0cf08c4013a0f224a6ad9382962ea64e9be"
+    },
+    {
+      "path": "packages/core/src/changes/open-artifact.ts",
+      "before": "a094aa1cd82935328738b063db28b28cf207eeefec767e3be7b921b58f91134a",
+      "now": "4a9904e535725e89a2155fa5e6fe060d58833bd7bc68d8a3945c4d05db143b1a"
+    },
+    {
+      "path": "packages/core/src/define/type.ts",
+      "before": "66f4be7ea897761ed1fdb663c038ccf97e7c751b97a8196ffe2138a5beb13cb7",
+      "now": "fc5960972fde38c6b9698d774527dffe28f19a22fd1208e53523e6d4d063dbf3"
+    },
+    {
+      "path": "packages/server/src/http/description.ts",
+      "before": "d2722836c02b0b8d6b8f14b24fae7fa32332d33beba408aad8ad9be4d706a1bd",
+      "now": "8120a2bbc8495bdcedb118e7bc324085f78cba10f168078892e5d45bc2e3744c"
+    },
+    {
+      "path": "packages/server/src/artifacts/file-history.ts",
+      "before": "680c8e5f100cb12e793ef1a7e20264d0f3b855b46dd49f3a81d981eb30334ede",
+      "now": "74a41ab5609e0bb1487e41fb7fbd74b7a7219580fd5935de825ffe0d3d997071"
+    },
+    {
+      "path": "packages/server/src/artifacts/requested-files.ts",
+      "before": "337641ebecfc839e6773b6ec1bf5037e5407ee1b4e5c9884250ac1614fe26e30",
+      "now": "e94f2d57b003fe352239455e90e75c2998d46ceb56cac7b2b5ea7922248ec31e"
     }
   ]
 }
