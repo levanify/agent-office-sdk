@@ -23,7 +23,7 @@ const table = (formula: string, area: string): WrittenCell => ({ formula, kind: 
     G8: 4,
     H7: table('=TABLE(A2,A1)', 'H7:I8'),
   }
-it('N02 works out a formula that a table tries values in, from what that table shows [cap:SH-34]', () => {
+it('N02 works out a formula that a table tries values in, from what that table shows', () => {
   const book = writtenWorkbook({ sheets: { S: cells } })
   startCalculating(book)
   book.putCalculation(book.calculation)
