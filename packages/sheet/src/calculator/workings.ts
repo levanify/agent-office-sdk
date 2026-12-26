@@ -45,9 +45,9 @@ export class Workings {
     start: Start = atOnce,
     engine?: RustModule,
   ) {
+    desk?.leave()
     this.#book = book
     this.#titles = titlesOf(book)
-    desk?.leave()
     const filling: Steps<void>[] = [],
       rust =
         engine !== undefined && readsLines !== 'cell by cell' && suitsRust(book, engine.leastFormulas)
