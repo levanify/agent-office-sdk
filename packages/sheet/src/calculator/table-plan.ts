@@ -71,7 +71,7 @@ export function planOf(cells: Cells, ripple: Ripple, owner: CellNode, unlimited 
       Array.from({ length: count }, (_, i) => node(i))
   if (inputs.length !== (by === 'both' ? 2 : 1)) return undefined
   const trials = by === 'both' ? rows * columns : by === 'row' ? columns : rows,
-    reached = ripple.within(inputs, unlimited ? Number.POSITIVE_INFINITY : mostWork / trials)
+    reached = ripple.within(inputs, unlimited ? undefined : mostWork / trials)
   return reached === undefined
     ? undefined
     : {

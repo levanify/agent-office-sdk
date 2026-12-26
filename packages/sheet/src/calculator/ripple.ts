@@ -1,6 +1,11 @@
 import type { CellNode } from './cell-node.ts'
 import type { Cells } from './cells.ts'
 
+interface Until {
+  readonly most: number | undefined
+  readonly isFull: () => boolean
+}
+const whole: Until = { most: undefined, isFull: () => false }
 export class Ripple {
   readonly #cells: Cells
   #round = 0
@@ -25,10 +30,10 @@ export class Ripple {
       this.#over(node.at.sheet, node.at.row, node.at.column, round, reach)
     }
   }
-  within(seeds: Iterable<CellNode>, most: number): readonly CellNode[] | undefined {
+  within(seeds: Iterable<CellNode>, most: number | undefined): readonly CellNode[] | undefined {
     const round = ++this.#round,
       found: CellNode[] = [],
-      isFull = (): boolean => found.length > most
+      isFull = (): boolean => most !== undefined && found.length > most
     const reach = (node: CellNode): void => {
       if (node.round === round) return
       node.round = round
@@ -39,7 +44,7 @@ export class Ripple {
       const node = found[i]
       if (node === undefined) break
       for (const user of node.users) reach(user)
-      this.#over(node.at.sheet, node.at.row, node.at.column, round, reach, isFull)
+      this.#over(node.at.sheet, node.at.row, node.at.column, round, reach, { most, isFull })
     }
     return isFull() ? undefined : found
   }
@@ -66,17 +71,20 @@ export class Ripple {
     column: number,
     round: number,
     reach: (node: CellNode) => void,
-    isFull: () => boolean = () => false,
+    { most, isFull }: Until = whole,
   ): void {
     this.#cells.watched(sheet)?.over(row, column, round, (watched) => {
       for (const user of watched.users) reach(user)
     })
     const { rust } = this.#cells
     if (rust === undefined || isFull()) return
-    for (const at of rust.dependents(sheet, row, column)) {
-      const user = this.#cells.at(at.sheet, at.row, at.column)
-      if (user !== undefined) reach(user)
-      if (isFull()) return
-    }
+    const enough = most === undefined ? undefined : Math.floor(most) * 2 + 2,
+      listed = rust.dependents(sheet, row, column, enough)
+    for (const all of enough === undefined || listed.length < enough ? [listed] : [listed, undefined])
+      for (const at of all ?? rust.dependents(sheet, row, column)) {
+        const user = this.#cells.at(at.sheet, at.row, at.column)
+        if (user !== undefined) reach(user)
+        if (isFull()) return
+      }
   }
 }

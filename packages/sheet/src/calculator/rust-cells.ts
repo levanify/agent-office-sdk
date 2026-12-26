@@ -12,6 +12,7 @@ import type { RustEngine, RustExports, RustModule } from './rust-module.ts'
 import type { ShapeEncoder } from './rust-shapes.ts'
 
 const batch = 4_096,
+  mostNumbers = 0x7fff_ffff,
   mostRowsAtOnce = 1_048_577,
   mostColumnsAtOnce = 16_385,
   numbersEach = 6,
@@ -291,8 +292,8 @@ export class RustCells {
     }
     return found
   }
-  readonly dependents = (sheet: number, row: number, column: number): readonly CellAt[] =>
-    this.#placed(this.#engine.dependents(this.#at, sheet, row, column))
+  readonly dependents = (sheet: number, row: number, column: number, most = mostNumbers): readonly CellAt[] =>
+    this.#placed(this.#engine.dependents(this.#at, sheet, row, column, most))
   get differing(): readonly CellAt[] {
     return this.#placed(this.#engine.listed(this.#at, 0))
   }

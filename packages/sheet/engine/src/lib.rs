@@ -249,9 +249,12 @@ fn packed(sheet: u32, row: u32, column: u32) -> u64 {
     ((sheet as u64) << 48) | ((column as u64) << 32) | row as u64
 }
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn dependents(engine: *mut Engine, sheet: u32, row: u32, column: u32) -> usize {
+pub unsafe extern "C" fn dependents(engine: *mut Engine, sheet: u32, row: u32, column: u32, most: u32) -> usize {
     let mut found = Vec::new();
-    unsafe { &mut *engine }.dependents(sheet, row, column, |sheet, row, column| found.push(packed(sheet, row, column)));
+    unsafe { &mut *engine }.dependents(sheet, row, column, |sheet, row, column| {
+        found.push(packed(sheet, row, column));
+        found.len() < most as usize
+    });
     give(&found)
 }
 #[unsafe(no_mangle)]

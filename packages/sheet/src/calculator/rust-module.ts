@@ -20,7 +20,7 @@ export interface RustExports {
   readonly order_at: Taking<4>
   readonly last_order: Taking<1>
   readonly forget: Taking<4>
-  readonly dependents: Taking<4>
+  readonly dependents: Taking<5>
   readonly listed: Taking<2>
   readonly of_shapes: Taking<2>
   readonly settle: Taking<1>

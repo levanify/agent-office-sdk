@@ -1,3 +1,5 @@
+use std::collections::HashMap;
+
 use crate::engine::Engine;
 use crate::program::{MOST_COLUMNS, MOST_ROWS, Reference};
 use crate::store::{NOWHERE, SIDE, Store, THEIRS};
@@ -81,6 +83,7 @@ impl Tree {
 pub struct Graph {
     runs: Vec<Run>,
     trees: Vec<Tree>,
+    lists: HashMap<u32, (u32, u32)>,
 }
 
 fn ends(from: i32, to: i32, fixed: (bool, bool), own: (u32, u32), most: i64) -> (u32, u32) {
@@ -115,7 +118,7 @@ fn columns_fixed(reference: &Reference) -> (bool, bool) {
     (reference.fixed & 2 != 0, reference.fixed & 8 != 0)
 }
 
-fn runs_in(store: &Store) -> Vec<Run> {
+fn runs_in(store: &Store, is_shown: &[bool]) -> Vec<Run> {
     let mut runs: Vec<Run> = Vec::new();
     for (sheet, on) in store.sheets.iter().enumerate() {
         let mut above: Vec<usize> = Vec::new();
@@ -149,6 +152,7 @@ fn runs_in(store: &Store) -> Vec<Run> {
                 let (tile, start) = (&store.tiles[tile as usize], ((row & (SIDE - 1)) * SIDE) as usize);
                 for at in 0..SIDE {
                     let shape = shapes[start + at as usize];
+                    let shape = if is_shown.get(shape as usize) == Some(&true) { NOWHERE } else { shape };
                     let column = tile.column + at;
                     match &mut open {
                         Some((known, _, to)) if *known == shape && *to + 1 == column => *to = column,
@@ -169,8 +173,24 @@ fn runs_in(store: &Store) -> Vec<Run> {
 }
 
 impl Engine {
+    fn lists(&self) -> HashMap<u32, (u32, u32)> {
+        let mut found: HashMap<u32, (u32, u32)> = HashMap::new();
+        if !self.shapes.iter().any(|shape| shape.shown) {
+            return found;
+        }
+        for number in 0..self.store.tiles.len() as u32 {
+            for at in 0..SIDE * SIDE {
+                let id = (number << 8) | at;
+                let Some(owner) = self.owner(id) else { continue };
+                let ((_, row, column), (_, from_row, from_column)) = (self.store.place(id), self.store.place(owner));
+                let size = found.entry(owner).or_default();
+                *size = (size.0.max(row + 1 - from_row), size.1.max(column + 1 - from_column));
+            }
+        }
+        found
+    }
     fn graphed(&mut self) -> Graph {
-        let runs = runs_in(&self.store);
+        let runs = runs_in(&self.store, &self.shapes.iter().map(|shape| shape.shown).collect::<Vec<bool>>());
         let mut uses: Vec<Vec<Use>> = self.store.sheets.iter().map(|_| Vec::new()).collect();
         for (at, run) in runs.iter().enumerate() {
             for (number, reference) in self.shapes[run.shape as usize].references.iter().enumerate() {
@@ -186,12 +206,17 @@ impl Engine {
                 list.push(Use { covers, run: at as u32, reference: number as u32 });
             }
         }
-        Graph { runs, trees: uses.into_iter().map(Tree::build).collect() }
+        let lists = self.lists();
+        Graph { runs, lists, trees: uses.into_iter().map(Tree::build).collect() }
     }
-    pub fn dependents(&mut self, sheet: u32, row: u32, column: u32, mut take: impl FnMut(u32, u32, u32)) {
+    pub fn dependents(&mut self, sheet: u32, row: u32, column: u32, mut take: impl FnMut(u32, u32, u32) -> bool) {
+        let mut is_full = false;
         let graph = self.graph.take().unwrap_or_else(|| self.graphed());
         if let Some(tree) = graph.trees.get(sheet as usize) {
             tree.over(row, column, |its| {
+                if is_full {
+                    return;
+                }
                 let run = &graph.runs[its.run as usize];
                 let reference = &self.shapes[run.shape as usize].references[its.reference as usize];
                 let own_rows = (run.area.from_row, run.area.to_row);
@@ -203,12 +228,25 @@ impl Engine {
                 for r in rows.0..=rows.1 {
                     for c in columns.0..=columns.1 {
                         let id = self.store.id(run.sheet, r, c);
-                        if self.store.marks(id) & THEIRS == 0 {
-                            take(run.sheet, r, c);
+                        if self.store.marks(id) & THEIRS == 0 && !take(run.sheet, r, c) {
+                            is_full = true;
+                            return;
                         }
                     }
                 }
             });
+        }
+        let owner = self.store.id(sheet, row, column);
+        if let Some(&(rows, columns)) = graph.lists.get(&owner) {
+            'all: for r in row..row + rows {
+                for c in column..column + columns {
+                    let id = self.store.id(sheet, r, c);
+                    let is_theirs = id == NOWHERE || self.store.marks(id) & THEIRS != 0;
+                    if !is_full && !is_theirs && self.owner(id) == Some(owner) && !take(sheet, r, c) {
+                        break 'all;
+                    }
+                }
+            }
         }
         self.graph = Some(graph);
     }
