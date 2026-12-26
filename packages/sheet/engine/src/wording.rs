@@ -2,11 +2,14 @@ use std::rc::Rc;
 
 use crate::dates::{Day, month_length, serial_for};
 use crate::engine::{Engine, Frame};
+use crate::formats;
 use crate::functions::Function;
 use crate::inputs::Inputs;
 use crate::scalar::{Block, Failure, Found, Scalar, Stop, Value};
+use crate::shown::{self, Shown};
 
 const LONGEST: usize = 32_767;
+const LONGEST_FORMAT: usize = 256;
 
 fn fail<T>(failure: Failure) -> Found<T> {
     Err(Stop::Fail(failure))
@@ -225,6 +228,36 @@ impl Engine {
         }
         self.worded_as(&whole)
     }
+    fn formatted(&mut self, value: Scalar, code: &str) -> Found<Value> {
+        let value = match value {
+            Scalar::Text(id) => self.words.number(id).map_or(value, Scalar::Number),
+            Scalar::Null => Scalar::Number(0.0),
+            other => other,
+        };
+        let is_number = matches!(value, Scalar::Number(_));
+        if code.is_empty() {
+            let text = if is_number { String::new() } else { self.text(value)? };
+            return self.worded_as(&text);
+        }
+        if code.len() > LONGEST_FORMAT {
+            return Err(Stop::Instead);
+        }
+        let id = self.words.of(code);
+        let known = self.formats.entry(id).or_insert_with(|| formats::read(code).map(Rc::new)).clone();
+        let Some(format) = known else {
+            return Err(Stop::Instead);
+        };
+        let text = match value {
+            Scalar::Number(n) => match shown::number_as(n, &format, self.date1904) {
+                Shown::Text(text) => text,
+                Shown::Impossible => return fail(Failure::Value),
+                Shown::Elsewhere => return Err(Stop::Instead),
+            },
+            Scalar::Truth(_) if format.sections.len() < 4 => self.text(value)?,
+            other => shown::text_as(&self.text(other)?, &format),
+        };
+        if text.len() > LONGEST { Err(Stop::Instead) } else { self.worded_as(&text) }
+    }
     pub fn phrased(&mut self, frame: &Frame, function: Function, given: &Inputs) -> Found<Value> {
         match function {
             Function::TextBefore | Function::TextAfter => self.text_beside(frame, function, given),
@@ -249,6 +282,7 @@ impl Engine {
                     None => fail(Failure::Value),
                 }
             }
+            Function::Text => self.formatted(given.one(0, Scalar::Null), &given.text(1)),
             Function::Search => {
                 let (wanted, text) = (given.text(0), given.text(1));
                 if !text.is_ascii() || !wanted.is_ascii() || wanted.contains(['*', '?', '~']) {

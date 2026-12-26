@@ -52,6 +52,7 @@ impl Function {
             Function::Concat => spec!(false phrased take(Arrays)),
             Function::Find | Function::Search => spec!(false phrased take(Text), take(Text), take(Number)),
             Function::Upper | Function::Lower | Function::Proper => spec!(false phrased take(Text)),
+            Function::Text => spec!(false phrased take(Value), take(Text)),
             Function::Repeat => spec!(false phrased take(Text), take(Number)),
             Function::Exact => spec!(false phrased take(Text), take(Text)),
             Function::YearFraction => spec!(false phrased take(Strict), take(Strict), take(Strict)),

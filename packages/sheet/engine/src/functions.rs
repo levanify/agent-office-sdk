@@ -20,7 +20,7 @@ functions! {
     "COUNTA" CountA 1 255, "PRODUCT" Product 1 255, "SUMPRODUCT" SumProduct 1 255,
     "SUMIF" SumIf 2 3, "SUMIFS" SumIfs 3 255, "COUNTIF" CountIf 2 2, "COUNTIFS" CountIfs 2 254,
     "AVERAGEIFS" AverageIfs 3 255, "AVERAGEIF" AverageIf 2 3, "MAXIFS" MaxIfs 3 255, "MINIFS" MinIfs 3 255,
-    "SEARCH" Search 2 3, "PROPER" Proper 1 1,
+    "SEARCH" Search 2 3, "TEXT" Text 2 2, "PROPER" Proper 1 1,
     "DAY" Day 1 1, "MONTH" Month 1 1, "YEAR" Year 1 1, "DATE" Date 3 3, "EOMONTH" EndOfMonth 2 2, "EDATE" MonthsLater 2 2,
     "WEEKDAY" Weekday 1 2, "INT" Int 1 1, "MOD" Mod 2 2, "ROUND" Round 2 2, "ROUNDUP" RoundUp 2 2,
     "ROUNDDOWN" RoundDown 2 2, "TRUNC" Trunc 1 2, "ABS" Abs 1 1, "SIGN" Sign 1 1, "SQRT" Sqrt 1 1, "POWER" Power 2 2,

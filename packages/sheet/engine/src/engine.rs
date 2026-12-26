@@ -4,6 +4,7 @@ use std::rc::Rc;
 
 use crate::ahead::Ahead;
 use crate::change::Change;
+use crate::formats::Format;
 use crate::graph::Graph;
 use crate::later::Later;
 use crate::lines::Lines;
@@ -93,6 +94,7 @@ pub struct Engine {
     pub later: Later,
     pub depth: u32,
     pub nested: u32,
+    pub formats: HashMap<u32, Option<Rc<Format>>>,
 }
 
 impl Engine {
