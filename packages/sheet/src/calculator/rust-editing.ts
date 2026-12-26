@@ -37,6 +37,11 @@ export function editedByRust(
     return { left: change.left }
   }
   change.keep()
+  for (const seed of touched) {
+    if (!seed.calculates || seed.state !== 'none') continue
+    seed.value = rust.peek(seed.sheet, seed.row, seed.column)
+    seed.state = 'calculated'
+  }
   const { changed } = rust
   return { changed, worked: rust.endChange(true), written: change.written, tables: change.tables }
 }

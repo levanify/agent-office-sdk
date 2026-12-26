@@ -32,7 +32,7 @@ import {
 import type { Request } from './request.ts'
 import { RestingOnVendors } from './resting-on-vendors.ts'
 import { cellsInDoubt, hasNoRoom } from './in-doubt.ts'
-import { rebuilt, startingNodes, tellRust } from './rebuilding.ts'
+import { rebuilt, startingNodes, tellRust, uncertainIn } from './rebuilding.ts'
 import { Replacing } from './replacing.ts'
 import { editedByRust, type NotEdited } from './rust-editing.ts'
 import type { RustModule } from './rust-module.ts'
@@ -45,6 +45,7 @@ export type { Request } from './request.ts'
 export type { Difference, MovedMoment, MovedResult, PlacedCell, Spilled, StartingValue } from './moved-results.ts'
 const words = (text: string): UserText => UserText.parse(text)
 
+const mostWoken = 20_000
 export class Calculator {
   readonly #book: Workbook
   readonly #evaluation: Evaluation
@@ -197,20 +198,23 @@ export class Calculator {
     for (const [node, value] of starts)
       if (this.#evaluation.loops.has(node) && isFailure(node.value) && !isFailure(value)) seeds.add(node)
     if (seeds.size === 0 && quiet.size === 0 && this.#differing.size === 0) return []
-    const isPlain =
-      quiet.size === 0 &&
-      starts.size === 0 &&
-      this.#uncertainBefore.size === 0 &&
-      this.#unsure.length === 0 &&
-      !touched.moved.has('names')
-    return isPlain
-      ? this.#edited([...seeds])
-      : this.#incrementally(seeds, quiet, starts, touched.moved.has('names') && touched.cells.length === 0)
+    const namesMoved = touched.moved.has('names'),
+      onlyNames = namesMoved && touched.cells.length === 0,
+      isPlain = quiet.size === 0 && starts.size === 0 && this.#uncertainBefore.size === 0 && this.#unsure.length === 0,
+      isInCircle = namesMoved && [...seeds].some((node) => this.#evaluation.loops.has(node))
+    if (!namesMoved || this.#workings.cells.rust === undefined)
+      return isPlain && !namesMoved ? this.#edited([...seeds]) : this.#incrementally(seeds, quiet, starts, onlyNames)
+    const found = isPlain && !isInCircle ? this.#throughRust(seeds) : { left: [] }
+    if (!('left' in found)) return found
+    return starts.size === 0 &&
+      this.#workings.ripple.within([...seeds, ...quiet, ...found.left], mostWoken) === undefined
+      ? this.#rebuild(onlyNames)
+      : this.#incrementally(new Set([...seeds, ...found.left]), quiet, starts, onlyNames)
   }
   blockedSize(cell: PlacedCell): { readonly rows: number; readonly columns: number } | undefined {
-    const node = this.workings.cells.placed(cell)
-    const blocked = node === undefined ? undefined : this.#evaluation.crampedOf(node)
-    return blocked === undefined ? undefined : { rows: blocked.rows, columns: blocked.columns }
+    const node = this.workings.cells.placed(cell),
+      blocked = node && this.#evaluation.crampedOf(node)
+    return blocked && { rows: blocked.rows, columns: blocked.columns }
   }
   readonly savedAnswer = (cell: PlacedCell): Pick<OfferedResult, 'value' | 'reads'> | undefined => {
     const node = this.#workings.cells.placed(cell)
@@ -292,8 +296,7 @@ export class Calculator {
       },
       { moved, unsettled } = rebuilt(tools, { reliant, onlyMoved, draws })
     if (unsettled.length === 0) return moved
-    for (const node of this.#workings.cells.all)
-      if (node.state === 'may_be_old') this.#uncertainBefore.set(node, node.value)
+    for (const [node, value] of uncertainIn(this.#workings)) this.#uncertainBefore.set(node, value)
     const after = joinedMoves(moved, this.#edited(unsettled))
     this.#uncertainBefore.clear()
     return after

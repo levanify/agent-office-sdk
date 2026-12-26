@@ -322,7 +322,7 @@ impl Engine {
             return Err(Stop::Fail(Failure::Value));
         }
         let (mut sum, mut count) = (0.0, 0.0);
-        self.each_place(&ranges, &judges, |engine, down, right, times| {
+        self.each_place(&ranges, &judges, total.as_ref(), |engine, down, right, times| {
             let Some(total) = &total else {
                 count += times;
                 return Ok(());
@@ -348,6 +348,7 @@ impl Engine {
         &mut self,
         ranges: &[Range],
         judges: &[Judge],
+        total: Option<&Range>,
         mut take: impl FnMut(&mut Engine, u32, u32, f64) -> Found<()>,
     ) -> Found<()> {
         let (rows, columns) = (ranges[0].rows(), ranges[0].columns());
@@ -368,6 +369,13 @@ impl Engine {
             wide = wide.max(columns);
             self.visit(range, |_, _| true)?;
         }
+        let takes_blanks = judges.iter().all(|&judge| self.fits(judge, Scalar::Null));
+        if let Some(total) = total
+            && takes_blanks
+        {
+            let (rows, columns) = self.store.extent(total);
+            (tall, wide) = (tall.max(rows), wide.max(columns));
+        }
         self.spend(tall.saturating_mul(wide))?;
         for down in 0..tall {
             for right in 0..wide {
@@ -377,7 +385,7 @@ impl Engine {
             }
         }
         let outside = rows as f64 * columns as f64 - tall as f64 * wide as f64;
-        if outside > 0.0 && judges.iter().all(|&judge| self.fits(judge, Scalar::Null)) {
+        if outside > 0.0 && takes_blanks {
             if matches!(
                 judges[0],
                 Judge::Number(By::Unequal, _) | Judge::Words { turned: true, .. } | Judge::Blank | Judge::Empty

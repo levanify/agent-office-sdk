@@ -151,7 +151,9 @@ impl Engine {
             numbers[numbers.partition_point(|(n, _)| *n <= wanted)..].iter().find(is_here)
         };
         let mut places: Vec<u32> = nearest.map_or(Vec::new(), |&(n, _)| {
-            between(numbers, n, n).iter().filter(is_here).map(|(_, place)| place - from).collect()
+            let near = n.abs() * 4e-15;
+            let (least, most) = if how < 0 { (n - near, n) } else { (n, n + near) };
+            between(numbers, least, most).iter().filter(is_here).map(|(_, place)| place - from).collect()
         });
         places.sort_unstable();
         places.extend((index.end.max(from)..=last).map(|place| place - from));

@@ -40,6 +40,8 @@ export const startingNodes = (
       return node?.calculates === true ? [[node, cell.value]] : []
     }),
   )
+export const uncertainIn = ({ cells }: Workings): readonly (readonly [CellNode, CellNode['value']])[] =>
+  cells.all.flatMap((node) => (node.state === 'may_be_old' ? [[node, node.value] as const] : []))
 export function rebuilt(
   { workings, evaluation, rounds, writer }: Rebuilders,
   { reliant, onlyMoved, draws }: Rebuilding,
