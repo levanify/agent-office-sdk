@@ -64,7 +64,7 @@ impl Engine {
         }
         self.change.fresh.push((sheet, Box4::one(row, column)));
     }
-    fn wait_again(&mut self, id: u32) -> bool {
+    pub fn wait_again(&mut self, id: u32) -> bool {
         if self.store.marks(id) & STEP == WAITING {
             return false;
         }
@@ -103,6 +103,7 @@ impl Engine {
         self.change.next = 0;
         self.change.touched.clear();
         self.change.waiting.clear();
+        self.take_up_later();
     }
     pub fn reshape(&mut self, id: u32, shape: u32, value: Scalar) {
         if self.graph.is_none() {
@@ -260,7 +261,7 @@ impl Engine {
         let mut found = Vec::new();
         for &(id, was) in &self.change.before {
             let now = self.store.value(id);
-            if !same(was, now) {
+            if !same(was, now) || self.later.is_carried(id) {
                 let ((sheet, row, column), (tag, bits)) = (self.store.place(id), now.pack());
                 found.extend([((sheet as u64) << 48) | ((column as u64) << 32) | row as u64, tag as u64, bits]);
             }
@@ -269,7 +270,10 @@ impl Engine {
     }
     pub fn end_change(&mut self, keep: bool) -> usize {
         let change = std::mem::take(&mut self.change);
-        if !keep {
+        self.end_later();
+        if keep {
+            self.later.drop_carried();
+        } else {
             for &(id, shape, is_theirs) in change.shapes.iter().rev() {
                 self.put_shape(id, shape);
                 if is_theirs {

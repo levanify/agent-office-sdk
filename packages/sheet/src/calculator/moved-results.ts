@@ -7,7 +7,7 @@ import { resultOf, type CellNode } from './cell-node.ts'
 import type { Before, Evaluation } from './evaluation.ts'
 import { areaOfBox } from './formula-reference.ts'
 import { roomFor } from './room.ts'
-import type { ChangedCell } from './rust-cells.ts'
+import type { ChangedCell } from './rust-answers.ts'
 import type { Workings } from './workings.ts'
 
 export interface PlacedCell {

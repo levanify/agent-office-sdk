@@ -12,6 +12,8 @@ import { Gathered } from './gathered.ts'
 import type { ListSize, WrittenList } from './kept-lists.ts'
 import type { LendingRoom, LentFunctions } from './lent-functions.ts'
 import { PlacedShapes, type PlacedShape } from './placed-shapes.ts'
+import { answers, rounds, type CellAt, type ChangedCell, type Listeners } from './rust-answers.ts'
+import { LaterCells } from './rust-later.ts'
 import type { RustEngine, RustExports, RustModule } from './rust-module.ts'
 import type { ShapeEncoder } from './rust-shapes.ts'
 import type { ShiftedReferences } from './shifted-references.ts'
@@ -23,31 +25,14 @@ const batch = 4_096,
   nowhere = 0xff_ff_ff_ff,
   needed = 8,
   stepsAtOnce = 256,
-  columnBits = 65_536,
-  answers = { settled: 0, waits: 1, unsettled: 2 } as const
-const rounds = (found: boolean | 'waits' | undefined): number => (found === 'waits' ? 2 : Number(found === true))
-export type Answer = keyof typeof answers
-export interface CellAt {
-  readonly sheet: number
-  readonly row: number
-  readonly column: number
-}
-export interface ChangedCell extends CellAt {
-  readonly value: Scalar
-}
-interface Listeners {
-  readonly waits: () => never
-  readonly answer: (at: CellAt) => Answer
-  readonly goRound: (cells: readonly CellAt[]) => boolean | 'waits'
-  readonly circleStands?: (cells: readonly CellAt[]) => void
-  readonly circleSolved?: (cells: readonly CellAt[], rounds: number, residual: number) => void
-}
+  columnBits = 65_536
 
 const leastNamedShare = 10
 export class RustCells {
   readonly #home: RustEngine
   readonly #engine: RustExports
   readonly #at: number
+  readonly later: LaterCells
   readonly #words = new Map<string, number>()
   readonly #texts: string[] = []
   readonly #shapes: PlacedShapes[] = []
@@ -82,6 +67,7 @@ export class RustCells {
     this.#at = this.#engine.open(Number(date1904), Number(legacyGeneration(legacyCalcId) === 15))
     this.#oldRules = new Set(book.sheets.flatMap((s, i) => (s.parts.oldFormulaRules === true ? [i] : [])))
     this.#view = new DataView(this.#home.buffer())
+    this.later = new LaterCells(this.#engine, this.#at, this.#room)
   }
   #held: ReadonlySet<CellNode> = new Set()
   readonly hold = (nodes: ReadonlySet<CellNode>): void => {
@@ -386,6 +372,12 @@ export class RustCells {
   }
   get unsure(): readonly CellAt[] {
     return this.#placed(this.#engine.listed(this.#at, 1))
+  }
+  get putOff(): readonly CellAt[] {
+    return this.#placed(this.#engine.listed(this.#at, 2))
+  }
+  get carried(): readonly CellAt[] {
+    return this.#placed(this.#engine.listed(this.#at, 3))
   }
   #formulas = 0
   get isMostlyNamed(): boolean {

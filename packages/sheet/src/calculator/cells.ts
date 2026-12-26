@@ -11,7 +11,8 @@ import { CellNode, type Place } from './cell-node.ts'
 import { LeftSaved } from './left-saved.ts'
 import { holdsSomething, isPlain, load, placeIn, wakingKind } from './loaded-cell.ts'
 import type { PlacedCell } from './moved-results.ts'
-import type { CellAt, RustCells } from './rust-cells.ts'
+import type { CellAt } from './rust-answers.ts'
+import type { RustCells } from './rust-cells.ts'
 import { columnsInSheet, SheetCells } from './sheet-cells.ts'
 import type { WatchedRanges } from './watched-ranges.ts'
 
@@ -114,10 +115,9 @@ export class Cells {
     on.grid.put(row, column, node.id)
     node.value = rust.peek(sheet, row, column)
     node.kind = wakingKind(this.shapeOf(node))
-    const staysSaved = this.#isConfirmed
-      ? this.cellOf(node)?.result?.state === 'saved'
-      : this.#staysSaved(sheet, row, column)
-    node.state = staysSaved ? 'saved' : 'calculated'
+    const state = this.cellOf(node)?.result?.state ?? 'none',
+      staysSaved = this.#isConfirmed ? state === 'saved' : this.#staysSaved(sheet, row, column)
+    node.state = rust.later.isCarried(node) ? state : staysSaved ? 'saved' : 'calculated'
     node.rank = rust.orderAt(sheet, row, column)
     if (!rust.isOpened) this.#guests.add(node)
     this.#woken(node)
@@ -136,6 +136,7 @@ export class Cells {
   readonly leaveSaved = this.#leftSaved.leave
   #isConfirmed = false
   #staysSaved(sheet: number, row: number, column: number): boolean {
+    if (this.#rust?.later.isCarried({ sheet, row, column }) === true) return true
     const isOwned = (owner: CellNode): boolean => this.#rust?.isOwned({ sheet, row, column }, owner) === true
     return this.#leftSaved.has({ sheet, row, column }, isOwned)
   }

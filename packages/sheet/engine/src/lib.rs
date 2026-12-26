@@ -8,6 +8,7 @@ mod graph;
 mod inputs;
 mod judge;
 mod lambdas;
+mod later;
 mod lent;
 mod lines;
 mod lists;
@@ -209,6 +210,8 @@ pub unsafe extern "C" fn run(engine: *mut Engine, most: u32) -> i32 {
                 let answer = match unsafe { work_out(sheet, row, column) } {
                     0 => Answer::Settled,
                     1 => Answer::Waits,
+                    3 => Answer::Later,
+                    4 => Answer::Grown,
                     _ => Answer::Unsettled,
                 };
                 unsafe { &mut *engine }.answered(id, answer);
@@ -227,7 +230,7 @@ pub unsafe extern "C" fn tell(engine: *mut Engine, tag: u32) {
 pub unsafe extern "C" fn look_at(engine: *mut Engine, sheet: u32, row: u32, column: u32) -> i32 {
     let engine = unsafe { &mut *engine };
     let id = engine.store.id(sheet, row, column);
-    match engine.look(id) {
+    match engine.look_calmly(id) {
         Ok(value) => {
             let (tag, bits) = value.pack();
             unsafe { *room(1) = bits };
@@ -429,7 +432,12 @@ pub unsafe extern "C" fn dependents(engine: *mut Engine, sheet: u32, row: u32, c
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn listed(engine: *mut Engine, what: i32) -> usize {
     let engine = unsafe { &*engine };
-    let list = if what == 0 { &engine.differing } else { &engine.unsure };
+    let list = match what {
+        0 => &engine.differing,
+        1 => &engine.unsure,
+        2 => &engine.later.heads,
+        _ => &engine.later.carried,
+    };
     give(&places(engine, list))
 }
 #[unsafe(no_mangle)]
@@ -451,6 +459,53 @@ pub unsafe extern "C" fn of_shapes(engine: *mut Engine, count: usize) -> usize {
         }
     }
     give(&found)
+}
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn put_off_lists(engine: *mut Engine, is_on: i32) {
+    let engine = unsafe { &mut *engine };
+    engine.later.is_on = is_on != 0;
+    if is_on == 0 {
+        engine.carry_over();
+    }
+}
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn take_up_carried(engine: *mut Engine) {
+    unsafe { &mut *engine }.take_up_carried();
+}
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn is_carried(engine: *mut Engine, sheet: u32, row: u32, column: u32) -> i32 {
+    let engine = unsafe { &*engine };
+    engine.later.is_carried(engine.store.id(sheet, row, column)) as i32
+}
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn offered(engine: *mut Engine, sheet: u32, row: u32, column: u32) -> u32 {
+    let engine = unsafe { &mut *engine };
+    let Some(block) = engine.offered(engine.store.id(sheet, row, column)) else { return 0 };
+    let words = block.values.len() * 2 + 1;
+    let cells = unsafe { std::slice::from_raw_parts_mut(room(words), words) };
+    cells[0] = block.columns as u64;
+    for (cell, value) in cells[1..].chunks_exact_mut(2).zip(&block.values) {
+        let (tag, bits) = value.pack();
+        (cell[0], cell[1]) = (tag as u64, bits);
+    }
+    block.rows
+}
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn drop_carried(engine: *mut Engine) {
+    unsafe { &mut *engine }.later.drop_carried();
+}
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn is_later(engine: *mut Engine, sheet: u32, row: u32, column: u32) -> i32 {
+    let engine = unsafe { &*engine };
+    engine.later.has(engine.store.id(sheet, row, column)) as i32
+}
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn later_reads(engine: *mut Engine) -> u32 {
+    unsafe { &*engine }.later.reads
+}
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn later_count(engine: *mut Engine) -> usize {
+    unsafe { &*engine }.later.count()
 }
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn word_at(engine: *mut Engine, id: u32) -> usize {

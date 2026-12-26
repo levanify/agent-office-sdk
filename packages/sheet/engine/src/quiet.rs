@@ -46,8 +46,11 @@ impl Engine {
     pub fn reads_also(&mut self, id: u32, range: Range) {
         self.change.also.entry(id).or_default().push(range);
     }
+    fn is_forced(&self, id: u32) -> bool {
+        self.change.must.contains(&id) || self.later.is_carried(id)
+    }
     pub fn stands_still(&self, id: u32) -> bool {
-        if !self.change.is_open || self.change.round > 0 || self.change.must.contains(&id) {
+        if !self.change.is_open || self.change.round > 0 || self.is_forced(id) {
             return false;
         }
         let shape = &self.shapes[self.store.shape(id) as usize];
@@ -90,7 +93,7 @@ impl Engine {
             return false;
         }
         let all: HashSet<u32> = members.iter().copied().collect();
-        let is_free = |id: &u32| !self.change.must.contains(id);
+        let is_free = |id: &u32| !self.is_forced(*id);
         if !members.iter().all(|id| is_free(id) && self.reads_nothing_new(*id, &all)) {
             return false;
         }

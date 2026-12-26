@@ -26,6 +26,8 @@ pub struct Lists {
     sizes: HashMap<u32, Size>,
     pub is_welcome: bool,
     pub made: Option<Rc<Block>>,
+    pub grew: bool,
+    pub offered: Option<(u32, Rc<Block>)>,
 }
 
 pub fn shown(value: Scalar) -> Scalar {
@@ -66,6 +68,10 @@ impl Engine {
         }
         self.lists.owned.get(&self.store.place(id)).copied().unwrap_or(0)
     }
+    pub fn had_list(&self, id: u32) -> bool {
+        let is_known = matches!(self.lists.sizes.get(&id), Some(&Size::Known(rows, columns)) if rows * columns > 1);
+        is_known || self.owns(id) > 0
+    }
     pub fn ask_where_covered(&mut self, range: &Range) {
         let mut found = Vec::new();
         self.store.each_filled(range, |id, _, _| {
@@ -80,18 +86,25 @@ impl Engine {
             }
         }
     }
+    pub fn offered(&mut self, id: u32) -> Option<Rc<Block>> {
+        self.lists.offered.take().filter(|&(its, _)| its == id).map(|(_, block)| block)
+    }
+    pub fn may_list(&self, id: u32) -> bool {
+        self.lists.is_welcome && !self.lists.asks.contains(&id) && !self.change.must.contains(&id)
+    }
     pub fn makes_list(&mut self, id: u32, block: Rc<Block>) -> Found<Scalar> {
         let (sheet, row, column) = self.store.place(id);
         let size = block.rows as u64 * block.columns as u64;
-        let is_ours = self.lists.is_welcome
+        let is_free = self.may_list(id);
+        let is_ours = is_free
             && self.owns(id) as u64 + 1 == size
-            && !self.lists.asks.contains(&id)
-            && !self.change.must.contains(&id)
             && (1..size as u32).all(|at| {
                 let its = self.store.id(sheet, row + at / block.columns, column + at % block.columns);
                 self.owner(its) == Some(id)
             });
         if !is_ours {
+            self.lists.grew = is_free;
+            self.lists.offered = (is_free && !self.is_unsure() && !self.is_looped()).then_some((id, block));
             return Err(Stop::Later);
         }
         let first = shown(block.values[0]);

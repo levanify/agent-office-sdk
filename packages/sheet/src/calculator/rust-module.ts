@@ -47,6 +47,14 @@ export interface RustExports {
   readonly list_at: Taking<4>
   readonly forget_list: Taking<4>
   readonly note_list: Taking<6>
+  readonly put_off_lists: Taking<2>
+  readonly is_later: Taking<4>
+  readonly take_up_carried: Taking<1>
+  readonly drop_carried: Taking<1>
+  readonly is_carried: Taking<4>
+  readonly offered: Taking<4>
+  readonly later_reads: Taking<1>
+  readonly later_count: Taking<1>
 }
 export interface RustHost {
   readonly workOut: (sheet: number, row: number, column: number) => number

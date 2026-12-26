@@ -21,3 +21,5 @@ export function cellsInDoubt({ cells, ripple }: Workings, evaluation: Evaluation
 }
 export const hasNoRoom = (node: CellNode, { spills }: Workings, { onlyExcelCells }: Evaluation): boolean =>
   node.kind === 'spilling' && !spills.fits(node) && node.usable && !onlyExcelCells.has(node)
+export const hasGrown = (node: CellNode, { spills }: Workings, { blockOf, crampedOf }: Evaluation): boolean =>
+  node.kind === 'spilling' && crampedOf(node) === undefined && blockOf(node) !== undefined && !spills.fits(node)

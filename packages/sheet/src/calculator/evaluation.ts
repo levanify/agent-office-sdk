@@ -11,9 +11,10 @@ import { listShownBy, shownIn } from './shown-cells.ts'
 import { Signals } from './signals.ts'
 import type { Desktop } from './desktop.ts'
 import { KeptLists, type ListSize } from './kept-lists.ts'
+import type { Partner } from './partner.ts'
 import type { Reads } from './reads.ts'
 import type { Ripple } from './ripple.ts'
-import type { Answer } from './rust-cells.ts'
+import type { Answer } from './rust-answers.ts'
 import { Sparing } from './sparing.ts'
 import { Turn } from './turn.ts'
 import { WithoutAnAnswer, type Mood } from './without-an-answer.ts'
@@ -21,11 +22,6 @@ import { WorkLimit } from './work-limit.ts'
 
 export type { Before, Mood } from './without-an-answer.ts'
 const deepest = 1_600
-export interface Partner {
-  readonly look: (node: CellNode) => void
-  readonly tell: (value: Scalar) => void
-}
-
 export class Evaluation {
   readonly signals = new Signals()
   readonly #limit = new WorkLimit(this.signals)
@@ -74,6 +70,7 @@ export class Evaluation {
     cramp: (node, block) => void this.#cramped.set(node, block),
     listless: this.#untold.listless,
     desk: () => this.#desk,
+    offered: (node) => this.#partner?.offered(node),
     read: (node) => this.read(node),
     before: (node) => this.#before(node),
   })

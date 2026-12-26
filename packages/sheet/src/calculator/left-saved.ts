@@ -1,6 +1,6 @@
 import { mostRows } from '../model/ids.ts'
 import type { CellNode } from './cell-node.ts'
-import type { CellAt } from './rust-cells.ts'
+import type { CellAt } from './rust-answers.ts'
 
 interface Left {
   readonly owner: CellNode

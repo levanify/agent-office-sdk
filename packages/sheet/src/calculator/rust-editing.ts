@@ -1,7 +1,8 @@
 import type { Calculation } from '../model/workbook.ts'
 import type { CellNode } from './cell-node.ts'
 import type { Evaluation } from './evaluation.ts'
-import type { ChangedCell, RustCells } from './rust-cells.ts'
+import type { ChangedCell } from './rust-answers.ts'
+import type { RustCells } from './rust-cells.ts'
 import { RustChange } from './rust-change.ts'
 import type { Workings } from './workings.ts'
 
@@ -26,22 +27,32 @@ export function editedByRust(
   for (const seed of seeds) {
     const table = seed.kind === 'data table' ? (seed.owner ?? seed) : undefined
     if (table !== undefined) change.tables.add(table)
-    else if (seed.kind === 'shown') return { left: [] }
+    else if (seed.kind === 'shown') return { left: carried(rust, workings) }
     else touched.push(seed)
   }
   for (const seed of touched) if (!seed.calculates) rust.putAwake(seed)
   change.begin(settings)
   for (const seed of touched) rust.touch(seed)
+  rust.later.takeUpCarried()
   if (!change.works()) {
-    change.undo()
-    return { left: change.left }
+    change.undo(true, seeds)
+    return { left: [...change.left, ...carried(rust, workings)] }
   }
   change.keep()
   for (const seed of touched) {
-    if (!seed.calculates || seed.state !== 'none') continue
+    if (!seed.calculates || (seed.usable && seed.state !== 'none')) continue
     seed.value = rust.peek(seed.sheet, seed.row, seed.column)
     seed.state = 'calculated'
   }
   const { changed } = rust
   return { changed, worked: rust.endChange(true), written: change.written, tables: change.tables }
+}
+function carried(rust: RustCells, { cells }: Workings): readonly CellNode[] {
+  const all = cells.wakeAll(rust.carried)
+  for (const node of all) {
+    node.state = cells.cellOf(node)?.result?.state ?? 'none'
+    node.relies &&= node.value !== null
+  }
+  rust.later.dropCarried()
+  return all
 }

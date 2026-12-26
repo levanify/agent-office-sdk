@@ -6,8 +6,7 @@ import { sameScalar } from './agreeing.ts'
 import { resultOf, steps, type CellNode } from './cell-node.ts'
 import type { Before, Evaluation, Mood } from './evaluation.ts'
 import type { PlacedCell } from './moved-results.ts'
-import type { ChangedCell } from './rust-cells.ts'
-import { RustOpening } from './rust-opening.ts'
+import { RustOpening, type RanAgain } from './rust-opening.ts'
 import { reachedFrom } from './table-plan.ts'
 import { Trials } from './trials.ts'
 import type { Workings } from './workings.ts'
@@ -47,19 +46,19 @@ export class Rounds {
     if (rust !== undefined) for (const node of left) rust.putAwake(node)
     for (const owner of this.#evaluation.before.keys()) if (owner.kind === 'spilling') spills.noteCramped(owner)
   }
-  readonly rebuilding = (quietLoops: boolean, draws: boolean): readonly ChangedCell[] => {
+  readonly rebuilding = (quietLoops: boolean, draws: boolean): RanAgain => {
     const workings = this.#workings(),
       { rust } = workings.cells
     if (rust === undefined) {
       this.evaluate('rebuilding', workings.calculating, quietLoops, { draws })
-      return []
+      return { left: [], changed: [], heads: [], later: new Set() }
     }
     this.#evaluation.begin('rebuilding', this.#book.calculation, quietLoops, draws)
     workings.reads.begin(new Set())
-    const { left, changed } = new RustOpening(rust, workings, this.#evaluation).again()
+    const ran = new RustOpening(rust, workings, this.#evaluation).again()
     workings.reads.begin(new Set())
-    atOnce(this.#finishing(left, neverOver))
-    return changed
+    atOnce(this.#finishing(ran.left, neverOver))
+    return ran
   }
   evaluate(
     mood: Mood,

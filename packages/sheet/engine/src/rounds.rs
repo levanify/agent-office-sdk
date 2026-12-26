@@ -166,7 +166,7 @@ impl Engine {
                     }
                 }
                 Err(Stop::Fail(failure)) => self.store.set_value(id, Scalar::Failure(failure)),
-                Err(Stop::Later | Stop::Many | Stop::Instead) => return Err(Rounds::NotOurs),
+                Err(Stop::Later | Stop::Many | Stop::Instead | Stop::Late) => return Err(Rounds::NotOurs),
                 Err(Stop::Need) => {
                     if self.work_needs() {
                         continue;

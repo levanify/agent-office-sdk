@@ -163,6 +163,7 @@ pub enum Stop {
     Later,
     Many,
     Instead,
+    Late,
     Fail(Failure),
 }
 

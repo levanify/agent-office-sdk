@@ -5,6 +5,7 @@ use std::rc::Rc;
 use crate::ahead::Ahead;
 use crate::change::Change;
 use crate::graph::Graph;
+use crate::later::Later;
 use crate::lines::Lines;
 use crate::lists::{Lists, shown};
 use crate::maths::agree;
@@ -47,6 +48,8 @@ pub enum Answer {
     Settled,
     Waits,
     Unsettled,
+    Later,
+    Grown,
 }
 
 #[derive(Default)]
@@ -69,10 +72,12 @@ pub struct Engine {
     here: u32,
     saw_itself: bool,
     is_unsure: bool,
+    is_firm: bool,
+    pub hurries: bool,
     path: Vec<Step>,
     entered: u32,
     places: Places,
-    joined: Vec<(u32, u32)>,
+    joined: Vec<(u32, u32, Scalar)>,
     from: (u32, u32, u32),
     pub circle: Vec<u32>,
     pub closing: Option<Scalar>,
@@ -85,6 +90,7 @@ pub struct Engine {
     pub change: Change,
     pub ahead: Ahead,
     pub lists: Lists,
+    pub later: Later,
     pub depth: u32,
 }
 
@@ -96,6 +102,11 @@ impl Engine {
         let marks = self.store.marks(id);
         if marks & UNSURE != 0 {
             self.is_unsure = true;
+            if !self.later.has(id) {
+                self.is_firm = true;
+            } else if self.hurries {
+                return Err(Stop::Late);
+            }
         }
         if marks & STEP == DONE {
             return Ok(self.store.value(id));
@@ -119,6 +130,8 @@ impl Engine {
         let (needs, places, low) = (&mut self.needs, &self.places, &mut self.low);
         let strict = self.strict;
         let (here, saw_itself, is_unsure) = (self.here, &mut self.saw_itself, &mut self.is_unsure);
+        let (later, is_firm, hurries) = (&self.later, &mut self.is_firm, self.hurries);
+        let mut is_late = false;
         let before = needs.len();
         let mut passed = 0u32;
         let saw_open = &mut self.saw_open;
@@ -126,7 +139,15 @@ impl Engine {
             passed += 1;
             if marks & (STEP | UNSURE) != 0 {
                 *saw_open = true;
-                *is_unsure |= marks & UNSURE != 0;
+                if marks & UNSURE != 0 {
+                    *is_unsure = true;
+                    let is_later = later.has(id);
+                    *is_firm |= !is_later;
+                    if is_later && hurries {
+                        is_late = true;
+                        return false;
+                    }
+                }
                 match marks & STEP {
                     DONE => {}
                     step if step == WAITING || strict && places.get(id) != Some(HELD) => {
@@ -139,6 +160,10 @@ impl Engine {
             }
             needs.len() > before || take(scalar_of(marks, bits), id)
         });
+        if is_late {
+            needs.truncate(before);
+            return Err(Stop::Late);
+        }
         if needs.len() > before {
             return Err(Stop::Need);
         }
@@ -159,9 +184,13 @@ impl Engine {
     pub fn gather(&mut self, range: &Range) -> Found<bool> {
         let (needs, strict, places) = (&mut self.needs, self.strict, &self.places);
         let before = needs.len();
-        let (mut unsure, mut open) = (false, false);
+        let (mut unsure, mut open, mut firm) = (false, false, false);
+        let later = &self.later;
         self.store.each_filled(range, |id, marks, _| {
-            unsure |= marks & UNSURE != 0;
+            if marks & UNSURE != 0 {
+                unsure = true;
+                firm |= !later.has(id);
+            }
             open |= marks & STEP != DONE;
             if marks & STEP == WAITING || strict && marks & STEP != DONE && places.get(id) != Some(HELD) {
                 needs.push(id);
@@ -172,6 +201,8 @@ impl Engine {
             return Err(Stop::Need);
         }
         self.is_unsure |= unsure;
+        self.is_firm |= firm;
+        self.later.reads += u32::from(unsure && !firm);
         Ok(unsure || open)
     }
 
@@ -200,31 +231,40 @@ impl Engine {
         self.here = id;
         self.spent_before = self.spent;
         self.saw_itself = false;
-        self.is_unsure = false;
+        (self.is_unsure, self.is_firm) = (false, false);
         if self.stands_still(id) {
             let value = self.store.value(id);
             self.finish(id, Some(value));
             return Next::Worked;
         }
         self.lists.is_welcome = true;
+        self.lists.offered = None;
         self.depth = 0;
+        self.hurries = self.change.is_open;
         let found = self.work(id);
+        self.hurries = false;
         self.lists.is_welcome = false;
+        let grew = std::mem::take(&mut self.lists.grew) && self.later.is_on && !self.is_unsure;
         if let (Ok(first), Some(list)) = (&found, self.lists.made.take()) {
             return self.finish_list(id, *first, &list);
         }
         match found {
-            Err(Stop::Later | Stop::Many | Stop::Instead) => return Next::Ask(id),
             Err(Stop::Need) => self.wait(),
+            Err(Stop::Late) => self.finish(id, None),
+            Err(_) if self.is_unsure && !self.is_firm => self.finish(id, None),
+            Err(Stop::Later | Stop::Many | Stop::Instead) if grew => {
+                self.is_unsure = true;
+                self.finish(id, None);
+                self.later.heads.push(id);
+            }
+            Err(Stop::Later | Stop::Many | Stop::Instead) => return Next::Ask(id),
             Ok(value) => self.finish(id, Some(value)),
             Err(Stop::Fail(failure)) => self.finish(id, Some(Scalar::Failure(failure))),
         }
         Next::Worked
     }
     fn finish_list(&mut self, id: u32, first: Scalar, list: &Block) -> Next {
-        let entry = self.path.last().map_or(0, |top| top.entry);
-        let is_looped =
-            self.low < entry || self.saw_itself || self.joined.last().is_some_and(|&(_, joined)| joined >= entry);
+        let is_looped = self.is_looped();
         let is_unsure = self.is_unsure;
         self.finish(id, Some(first));
         if is_looped {
@@ -269,8 +309,12 @@ impl Engine {
     }
     pub fn answered(&mut self, id: u32, answer: Answer) {
         match answer {
+            Answer::Grown if self.later.is_on => {
+                self.answered(id, Answer::Later);
+                self.later.heads.push(id);
+            }
             Answer::Waits => self.wait(),
-            Answer::Settled => {
+            Answer::Settled | Answer::Grown => {
                 let told = self.told;
                 self.finish(id, None);
                 if self.store.marks(id) & STEP == JOINED {
@@ -283,8 +327,16 @@ impl Engine {
                     self.store.set_value(id, told);
                     self.spread_told(id);
                 }
+                if answer == Answer::Grown {
+                    self.put_off_head(id);
+                }
             }
             Answer::Unsettled => {
+                self.told_block = None;
+                (self.is_unsure, self.is_firm) = (true, true);
+                self.finish(id, None);
+            }
+            Answer::Later => {
                 self.told_block = None;
                 self.is_unsure = true;
                 self.finish(id, None);
@@ -323,6 +375,7 @@ impl Engine {
     pub fn solved(&mut self, ids: &[u32], is_solved: bool) {
         self.needs.clear();
         if !is_solved {
+            self.is_firm = true;
             for &id in ids {
                 self.doubt(id);
             }
@@ -367,6 +420,10 @@ impl Engine {
     pub fn path_length(&self) -> usize {
         self.path.len()
     }
+    pub fn is_looped(&self) -> bool {
+        let entry = self.path.last().map_or(0, |top| top.entry);
+        self.low < entry || self.saw_itself || self.joined.last().is_some_and(|&(_, joined, _)| joined >= entry)
+    }
     pub fn joined_length(&self) -> usize {
         self.joined.len()
     }
@@ -376,7 +433,7 @@ impl Engine {
     pub fn leave(&mut self, deep: usize, joined: usize) {
         self.circle.clear();
         let left: Vec<u32> = self.path.drain(deep.min(self.path.len())..).map(|step| step.id).collect();
-        let tied: Vec<u32> = self.joined.drain(joined.min(self.joined.len())..).map(|(id, _)| id).collect();
+        let tied: Vec<u32> = self.joined.drain(joined.min(self.joined.len())..).map(|(id, _, _)| id).collect();
         for id in left.into_iter().chain(tied) {
             if self.store.step(id) != DONE {
                 self.store.set_step(id, WAITING);
@@ -386,7 +443,7 @@ impl Engine {
     }
     pub fn work_held(&mut self, id: u32) -> Found<Scalar> {
         (self.here, self.low, self.spent_before) = (id, HELD, self.spent);
-        (self.saw_itself, self.is_unsure) = (false, false);
+        (self.saw_itself, self.is_unsure, self.is_firm) = (false, false, false);
         self.lists.is_welcome = true;
         self.lists.made = None;
         let found = self.work(id);
@@ -410,21 +467,25 @@ impl Engine {
         self.needs = needs;
     }
     fn doubt(&mut self, id: u32) {
-        self.store.add_mark(id, UNSURE);
+        if !self.is_firm {
+            return self.put_off(id);
+        }
+        self.join_unsure(id, true);
         self.unsure.push(id);
     }
     fn finish(&mut self, id: u32, found: Option<Scalar>) {
         let (low, entry) = (self.low, self.path.pop().map_or(0, |top| top.entry));
         if low < entry {
+            let was = self.store.value(id);
             self.store.set_step(id, JOINED);
             if let Some(value) = found {
                 self.store.set_value(id, value);
             }
             if self.is_unsure {
-                self.store.add_mark(id, UNSURE);
+                self.join_unsure(id, self.is_firm);
             }
             self.places.insert(id, low);
-            self.joined.push((id, entry));
+            self.joined.push((id, entry, was));
             return;
         }
         self.places.remove(id);
@@ -432,17 +493,27 @@ impl Engine {
         self.close(id);
         let mut is_unsure = self.is_unsure;
         let mut members = vec![id];
-        while let Some(&(member, its)) = self.joined.last() {
+        let mut before = Vec::new();
+        while let Some(&(member, its, was)) = self.joined.last() {
             if its < entry {
                 break;
             }
             self.joined.pop();
             self.places.remove(member);
             self.close(member);
-            is_unsure |= self.store.marks(member) & UNSURE != 0;
+            if self.store.marks(member) & UNSURE != 0 {
+                is_unsure = true;
+                self.is_firm |= !self.later.has(member);
+            }
             members.push(member);
+            before.push((member, was));
         }
         if is_unsure {
+            if !self.is_firm {
+                for (member, was) in before {
+                    self.store.set_value(member, was);
+                }
+            }
             for member in members {
                 self.doubt(member);
             }
@@ -483,12 +554,16 @@ impl Engine {
         }
         let (sheet, row, column) = self.store.place(id);
         let frame = Frame { sheet, row, column, shape, words: Default::default(), given: Default::default() };
-        let value = self.eval(&frame, frame.shape.top)?;
+        let value = match self.eval(&frame, frame.shape.top) {
+            Err(Stop::Fail(failure)) if frame.shape.arrays => Value::One(Scalar::Failure(failure)),
+            found => found?,
+        };
         if frame.shape.arrays && value.many() {
             let block = self.block(&frame, &value)?;
             return self.makes_list(id, block);
         }
-        if frame.shape.arrays && self.owns(id) > 0 {
+        if frame.shape.arrays && self.had_list(id) {
+            self.lists.grew = self.may_list(id);
             return Err(Stop::Later);
         }
         self.one(&frame, &value).map(shown)

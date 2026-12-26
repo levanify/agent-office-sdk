@@ -5,7 +5,9 @@ import { Range, type Block } from '../values/value.ts'
 import { sameScalar } from './agreeing.ts'
 import type { CellNode } from './cell-node.ts'
 import type { Evaluation } from './evaluation.ts'
-import type { Answer, CellAt, RustCells } from './rust-cells.ts'
+import type { Answer, CellAt } from './rust-answers.ts'
+import type { RustCells } from './rust-cells.ts'
+import { hasGrown } from './in-doubt.ts'
 import { shownIn } from './shown-cells.ts'
 import type { Keeping } from './spills.ts'
 import type { Workings } from './workings.ts'
@@ -13,7 +15,7 @@ import type { Workings } from './workings.ts'
 const mostCells = 5_000_000,
   mostRounds = 64,
   mostLinks = 400_000,
-  mostResizes = 8
+  mostResizes = 32
 interface Link {
   readonly range: Range
   readonly users: Iterable<CellNode>
@@ -67,9 +69,13 @@ export class RustChange {
     this.#evaluation.leaveLoops((node) => !this.#solved.has(node) && this.#rust.wasReached(node))
     this.#end()
   }
-  readonly undo = (refresh = true): void => {
+  readonly undo = (refresh = true, seeds?: ReadonlySet<CellNode>): void => {
     const rust = this.#rust,
-      stale = refresh ? this.#workings.cells.all.filter((node) => node.calculates && rust.wasReached(node)) : []
+      stale = refresh
+        ? this.#workings.cells.all.filter(
+            (node) => node.calculates && seeds?.has(node) !== true && rust.wasReached(node),
+          )
+        : []
     this.#lists?.back()
     this.#putBack()
     rust.endChange(false)
@@ -88,7 +94,7 @@ export class RustChange {
       for (const node of this.#wanted?.() ?? []) rust.want(node)
       if (!rust.changing(() => this.#isBeyond)) return false
       const moved = this.#settled()
-      if (moved.length === 0) return true
+      if (moved.length === 0) return rust.later.count === 0
       rust.nextRound()
       this.#workings.cells.forgetLines()
       for (const node of moved) {
@@ -170,16 +176,21 @@ export class RustChange {
         if (rust.isSettled(node.sheet, node.row, node.column)) node.value = value
       },
       tell: rust.tell,
+      offered: rust.later.offered,
     })
   }
   readonly #answer = (at: CellAt): Answer => {
     const node = this.#workings.cells.at(at.sheet, at.row, at.column)
     if (this.#isBeyond || node === undefined || node.kind === 'data table') return this.#leave()
     this.#remember(node)
-    const answer = this.#evaluation.answer(node)
+    const { later } = this.#rust,
+      { reads } = later,
+      answer = this.#evaluation.answer(node)
+    if (answer !== 'waits' && later.reads > reads) return 'later'
     if (answer === 'unsettled') return this.#leave()
-    if (answer === 'settled') this.#tellBlock(node)
-    return answer
+    if (answer !== 'settled') return answer
+    this.#tellBlock(node)
+    return hasGrown(node, this.#workings, this.#evaluation) ? 'grown' : answer
   }
   readonly #goRound = (places: readonly CellAt[]): boolean | 'waits' => {
     const evaluation = this.#evaluation,
@@ -198,10 +209,11 @@ export class RustChange {
       })
     }
     this.#rust.hold(new Set(members))
-    const isSolved = evaluation.solve(members)
+    const { reads } = this.#rust.later,
+      isSolved = evaluation.solve(members)
     this.#rust.hold(new Set())
     if (isSolved === 'waits') return 'waits'
-    if (!isSolved) return this.#stop()
+    if (!isSolved || this.#rust.later.reads > reads) return this.#stop()
     for (const node of members) {
       this.#rust.give(node, node.value)
       this.#solved.add(node)

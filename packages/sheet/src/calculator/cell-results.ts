@@ -16,6 +16,7 @@ interface Ways {
   readonly cramp: (node: CellNode, block: Block) => void
   readonly listless: ReadonlySet<CellNode>
   readonly desk: () => Desktop | undefined
+  readonly offered: (node: CellNode) => Block | undefined
   readonly read: (node: CellNode) => Scalar
   readonly before: (node: CellNode) => Before
 }
@@ -57,6 +58,8 @@ export class CellResults {
       return desk.precise(node, given)
     }
     if (program?.pattern === undefined) throw this.#ways.signals.onlyExcel
+    const offered = node.kind === 'spilling' ? this.#ways.offered(node) : undefined
+    if (offered !== undefined) return this.#keepBlock(node, offered, desk)
     const value = program.pattern.run({
       references: desk.programs.referencesFor(node, this.#ways.read),
       words: undefined,

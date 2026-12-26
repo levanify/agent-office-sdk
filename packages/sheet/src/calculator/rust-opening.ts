@@ -2,10 +2,18 @@ import { atOnce, neverOver, type IsOver, type Steps } from '@office/core'
 import { shownValue, type Scalar } from '../model/cell.ts'
 import type { CellNode } from './cell-node.ts'
 import type { Before, Evaluation } from './evaluation.ts'
-import type { Answer, CellAt, ChangedCell, RustCells } from './rust-cells.ts'
+import type { Answer, CellAt, ChangedCell } from './rust-answers.ts'
+import type { RustCells } from './rust-cells.ts'
+import { hasGrown } from './in-doubt.ts'
 import { shownIn } from './shown-cells.ts'
 import type { Workings } from './workings.ts'
 
+export interface RanAgain {
+  readonly left: readonly CellNode[]
+  readonly changed: readonly ChangedCell[]
+  readonly heads: readonly CellNode[]
+  readonly later: ReadonlySet<CellNode>
+}
 export class RustOpening {
   readonly #rust: RustCells
   readonly #workings: Workings
@@ -27,17 +35,22 @@ export class RustOpening {
     }
     return left
   }
-  readonly again = (): { readonly left: readonly CellNode[]; readonly changed: readonly ChangedCell[] } => {
+  readonly again = (): RanAgain => {
+    this.#rust.later.putOffLists(true)
     const left = atOnce(this.#ran(neverOver)),
       { cells } = this.#workings,
       rust = this.#rust,
-      changed: ChangedCell[] = []
+      changed: ChangedCell[] = [],
+      heads = cells.wakeAll(rust.putOff),
+      later = new Set([...cells.all, ...this.#evaluation.before.keys()].filter(rust.later.has))
+    for (const node of later) this.#takeBack(node)
+    rust.later.putOffLists(false)
     for (const at of [...rust.differing, ...cells.takeStale()]) {
       const node = cells.awake(at)
       if (node === undefined) changed.push({ ...at, value: rust.peek(at.sheet, at.row, at.column) })
       else this.#evaluation.recordBefore(node, this.#savedOf(node))
     }
-    return { left, changed }
+    return { left, changed, heads, later }
   };
   *#ran(isOver: IsOver): Steps<readonly CellNode[]> {
     const { cells } = this.#workings,
@@ -57,6 +70,7 @@ export class RustOpening {
         else if (node.kind === 'spilling' && rust.isSettled(node.sheet, node.row, node.column)) this.#follow(node)
       },
       tell: rust.tell,
+      offered: rust.later.offered,
     })
     yield* rust.running(isOver)
     evaluation.partnerWith(undefined, rust.lastOrder)
@@ -91,7 +105,11 @@ export class RustOpening {
   readonly #answer = (at: CellAt): Answer => {
     const node = this.#awake(at)
     if (node === undefined) return 'unsettled'
-    const answer = this.#evaluation.answer(node)
+    const { later } = this.#rust,
+      { reads } = later,
+      answer = this.#evaluation.answer(node)
+    if (answer !== 'waits' && later.reads > reads) return 'later'
+    if (answer === 'settled' && later.isOn && hasGrown(node, this.#workings, this.#evaluation)) return 'grown'
     if (answer === 'settled') this.#tellBlock(node)
     return answer
   }
@@ -117,7 +135,8 @@ export class RustOpening {
       this.#evaluation.recordBefore(node, this.#savedOf(node))
       this.#takeBack(node)
     }
-    if (this.#evaluation.solve(members) !== true) return false
+    const { reads } = this.#rust.later
+    if (this.#evaluation.solve(members) !== true || this.#rust.later.reads > reads) return false
     for (const node of members) this.#rust.give(node, node.value)
     for (const node of members) if (this.#tellBlock(node)) this.#rust.spread(node)
     return true

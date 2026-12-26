@@ -62,6 +62,11 @@ function firstApart(one: WorkbookReader, another: WorkbookReader): string | unde
       }
   return undefined
 }
+function repeatsItself(book: OpenBook): boolean {
+  const again: OpenBook = new OpenArtifact(sheet, book.save())
+  again.request([{ edit: 'recalculate' }], contextOf('again'), now)
+  return firstApart(book.reader, again.reader) === undefined && firstApart(again.reader, book.reader) === undefined
+}
 function formula(random: Random): string {
   const cell = (): string => `${letter(random(6))}${1 + random(16)}`,
     range = (): string => `${cell()}:${cell()}`,
@@ -76,6 +81,8 @@ function formula(random: Random): string {
       `SEQUENCE(${1 + random(4)},${1 + random(2)},${cell()})`,
       `SUM(${cell()}#)`,
       `SUM(FILTER(A1:A9,B1:B9>${random(4)},0))`,
+      `FILTER(A1:A${3 + random(9)},B1:B${3 + random(9)}>${random(4)},0)`,
+      `SORT(${cell()}#)`,
       `LET(x,${cell()},x*x+Rate)`,
       `NPV(0.1,${range()})`,
       `SUM(OFFSET(A1,0,0,${1 + random(5)},2))`,
@@ -137,7 +144,7 @@ export function comparedEngines(engine: RustModule, workbooks: number): Comparis
       undo: (readonly [Undo, Undo])[] = []
     const compare = (says: string): void => {
       const apart = firstApart(usual.reader, rust.reader) ?? firstApart(rust.reader, usual.reader)
-      if (apart !== undefined && openLists(usual.reader) !== openLists(rust.reader)) {
+      if (apart !== undefined && (openLists(usual.reader) !== openLists(rust.reader) || !repeatsItself(usual))) {
         skipped++
         return
       }
@@ -153,12 +160,14 @@ export function comparedEngines(engine: RustModule, workbooks: number): Comparis
       compare(says)
       return !('refusal' in one)
     }
+    let typed: RawEdit | undefined
     if (!ask(start(random), 0)) throw new Error(`Workbook ${seed} could not be made`)
     for (let step = 1; step <= edits; step++) {
       const last = undo.length > 1 && random(5) === 0 ? undo.pop() : undefined
       if (last === undefined) {
-        const edit = change(random),
+        const edit = typed !== undefined && random(8) === 0 ? typed : change(random),
           kind = String(edit['edit'])
+        typed = kind === 'setCells' ? edit : undefined
         if (ask([edit], step)) taken[kind] = (taken[kind] ?? 0) + 1
         continue
       }

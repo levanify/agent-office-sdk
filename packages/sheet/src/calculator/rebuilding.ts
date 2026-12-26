@@ -52,21 +52,36 @@ export function rebuilt(
     const node = cells.placed(cell)
     if (node?.calculates === true) node.relies = true
   }
-  const changed = rounds.rebuilding(onlyMoved, draws)
+  const { left, changed, heads, later } = rounds.rebuilding(onlyMoved, draws)
   evaluation.starts = new Map()
   const { rust } = cells,
     asleep = changed.flatMap((cell) => writer.writeAsleep(cell) ?? [])
   if (rust !== undefined)
-    for (const owner of cells.all.filter((node) => node.kind === 'spilling' && !workings.spills.fits(node)))
+    for (const owner of cells.all.filter(
+      (node) => node.kind === 'spilling' && !later.has(node) && !workings.spills.fits(node),
+    ))
       for (const node of workings.spills.followersOf(owner))
         evaluation.recordBefore(node, { state: node.state, value: node.value, relies: node.relies })
-  rounds.workTables('rebuilding', workings.calculating, draws)
+  const waiting =
+    heads.length === 0
+      ? []
+      : [
+          ...left.filter((node) => node.kind !== 'shown' && node.usable),
+          ...cells.all.filter((node) => node.kind === 'data table' && !node.usable),
+        ]
+  if (!waiting.some((node) => node.kind === 'data table')) rounds.workTables('rebuilding', workings.calculating, draws)
   cells.eachAsleep(writer.confirm)
   tellRust(workings, evaluation.before.keys())
   const moved = writer.written(orphans, (was, node) => was.state === node.state && agree(was.value, node.value))
   return {
     moved: asleep.length === 0 ? moved : joinedMoves(asleep, moved),
     unsettled:
-      rust === undefined ? [] : cells.all.filter((node) => hasNoRoom(node, workings, evaluation) || isOpen(node)),
+      rust === undefined
+        ? []
+        : [
+            ...heads,
+            ...waiting,
+            ...cells.all.filter((node) => !later.has(node) && (hasNoRoom(node, workings, evaluation) || isOpen(node))),
+          ],
   }
 }
