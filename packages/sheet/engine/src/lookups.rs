@@ -282,9 +282,10 @@ impl Engine {
         Ok(Value::One(block.at(down, right)))
     }
     pub fn where_fits(&mut self, frame: &Frame, function: Function, inputs: &[u32]) -> Found<Value> {
-        let has_total = matches!(function, Function::SumIfs | Function::AverageIfs);
+        let is_one = matches!(function, Function::SumIf | Function::AverageIf);
+        let has_total = !is_one && !matches!(function, Function::CountIf | Function::CountIfs);
         let range_at = |at: usize| match function {
-            Function::SumIf => at != 1,
+            Function::SumIf | Function::AverageIf => at != 1,
             _ => (at + usize::from(has_total)).is_multiple_of(2) || (has_total && at == 0),
         };
         let mut ranges = Vec::new();
@@ -295,7 +296,7 @@ impl Engine {
                 match value {
                     Value::Range(range) => ranges.push(range),
                     Value::One(Scalar::Failure(failure)) => return Err(Stop::Fail(failure)),
-                    Value::LeftOut if function == Function::SumIf => {}
+                    Value::LeftOut if is_one && at == 2 => {}
                     Value::Block(_) => return Err(Stop::Later),
                     _ => return Err(Stop::Fail(Failure::Value)),
                 }
@@ -305,8 +306,8 @@ impl Engine {
             judges.push(self.judge(wanted)?);
         }
         let total = match function {
-            Function::SumIfs | Function::AverageIfs => Some(ranges.remove(0)),
-            Function::SumIf => {
+            _ if has_total => Some(ranges.remove(0)),
+            _ if is_one => {
                 let from = if ranges.len() > 1 { ranges.pop().unwrap_or(ranges[0]) } else { ranges[0] };
                 let to_row = from.from_row + ranges[0].rows() - 1;
                 let to_column = from.from_column + ranges[0].columns() - 1;
@@ -322,6 +323,7 @@ impl Engine {
             return Err(Stop::Fail(Failure::Value));
         }
         let (mut sum, mut count) = (0.0, 0.0);
+        let (is_most, is_least) = (function == Function::MaxIfs, function == Function::MinIfs);
         self.each_place(&ranges, &judges, total.as_ref(), |engine, down, right, times| {
             let Some(total) = &total else {
                 count += times;
@@ -329,6 +331,12 @@ impl Engine {
             };
             match engine.read(total, down, right)? {
                 Scalar::Failure(failure) => return Err(Stop::Fail(failure)),
+                Scalar::Number(n) if is_most || is_least => {
+                    if count == 0.0 || (is_most && n > sum) || (is_least && n < sum) {
+                        sum = n;
+                    }
+                    count = 1.0;
+                }
                 Scalar::Number(n) => {
                     sum += n;
                     count += 1.0;
@@ -338,10 +346,10 @@ impl Engine {
             Ok(())
         })?;
         Ok(Value::One(match function {
-            Function::SumIf | Function::SumIfs => Scalar::Number(sum),
-            Function::AverageIfs if count == 0.0 => Scalar::Failure(Failure::Zero),
-            Function::AverageIfs => Scalar::Number(sum / count),
-            _ => Scalar::Number(count),
+            Function::CountIf | Function::CountIfs => Scalar::Number(count),
+            Function::AverageIf | Function::AverageIfs if count == 0.0 => Scalar::Failure(Failure::Zero),
+            Function::AverageIf | Function::AverageIfs => Scalar::Number(sum / count),
+            _ => Scalar::Number(sum),
         }))
     }
     fn each_place(

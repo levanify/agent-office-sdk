@@ -50,8 +50,8 @@ impl Function {
             }
             Function::TextJoin => spec!(false phrased take(Arrays), skip(Truth), take(Arrays)),
             Function::Concat => spec!(false phrased take(Arrays)),
-            Function::Find => spec!(false phrased take(Text), take(Text), take(Number)),
-            Function::Upper | Function::Lower => spec!(false phrased take(Text)),
+            Function::Find | Function::Search => spec!(false phrased take(Text), take(Text), take(Number)),
+            Function::Upper | Function::Lower | Function::Proper => spec!(false phrased take(Text)),
             Function::Repeat => spec!(false phrased take(Text), take(Number)),
             Function::Exact => spec!(false phrased take(Text), take(Text)),
             Function::YearFraction => spec!(false phrased take(Strict), take(Strict), take(Strict)),
@@ -160,8 +160,10 @@ impl Function {
                 }
             }
             Function::SumProduct => Array,
-            Function::SumIf if at != 1 => Range,
-            Function::SumIfs | Function::AverageIfs if at == 0 || at % 2 == 1 => Range,
+            Function::SumIf | Function::AverageIf if at != 1 => Range,
+            Function::SumIfs | Function::AverageIfs | Function::MaxIfs | Function::MinIfs if at == 0 || at % 2 == 1 => {
+                Range
+            }
             Function::CountIf | Function::CountIfs if at.is_multiple_of(2) => Range,
             Function::Row | Function::Column => Range,
             Function::Rows | Function::Columns => Arrays,
@@ -218,6 +220,9 @@ impl Function {
                     | Function::SumIf
                     | Function::SumIfs
                     | Function::AverageIfs
+                    | Function::AverageIf
+                    | Function::MaxIfs
+                    | Function::MinIfs
                     | Function::CountIf
                     | Function::CountIfs
                     | Function::WorkDay

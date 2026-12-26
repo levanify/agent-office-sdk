@@ -249,6 +249,37 @@ impl Engine {
                     None => fail(Failure::Value),
                 }
             }
+            Function::Search => {
+                let (wanted, text) = (given.text(0), given.text(1));
+                if !text.is_ascii() || !wanted.is_ascii() || wanted.contains(['*', '?', '~']) {
+                    return Err(Stop::Instead);
+                }
+                let start = given.number(2, 1.0).trunc() - 1.0;
+                if start < 0.0 || start >= text.len() as f64 {
+                    return fail(Failure::Value);
+                }
+                let start = start as usize;
+                match text[start..].to_ascii_lowercase().find(&wanted.to_ascii_lowercase()) {
+                    Some(at) => Ok(Value::number((start + at + 1) as f64)),
+                    None => fail(Failure::Value),
+                }
+            }
+            Function::Proper => {
+                let text = given.text(0);
+                if !text.is_ascii() {
+                    return Err(Stop::Instead);
+                }
+                let mut in_word = false;
+                let made: String = text
+                    .chars()
+                    .map(|c| {
+                        let was_in_word = in_word;
+                        in_word = c.is_ascii_alphabetic();
+                        if was_in_word { c.to_ascii_lowercase() } else { c.to_ascii_uppercase() }
+                    })
+                    .collect();
+                self.worded_as(&made)
+            }
             Function::Upper | Function::Lower => {
                 let text = given.text(0);
                 if !text.is_ascii() {

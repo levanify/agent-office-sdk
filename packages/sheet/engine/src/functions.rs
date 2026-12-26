@@ -19,7 +19,8 @@ functions! {
     "SUM" Sum 1 255, "MAX" Max 1 255, "MIN" Min 1 255, "AVERAGE" Average 1 255, "COUNT" Count 1 255,
     "COUNTA" CountA 1 255, "PRODUCT" Product 1 255, "SUMPRODUCT" SumProduct 1 255,
     "SUMIF" SumIf 2 3, "SUMIFS" SumIfs 3 255, "COUNTIF" CountIf 2 2, "COUNTIFS" CountIfs 2 254,
-    "AVERAGEIFS" AverageIfs 3 255,
+    "AVERAGEIFS" AverageIfs 3 255, "AVERAGEIF" AverageIf 2 3, "MAXIFS" MaxIfs 3 255, "MINIFS" MinIfs 3 255,
+    "SEARCH" Search 2 3, "PROPER" Proper 1 1,
     "DAY" Day 1 1, "MONTH" Month 1 1, "YEAR" Year 1 1, "DATE" Date 3 3, "EOMONTH" EndOfMonth 2 2, "EDATE" MonthsLater 2 2,
     "WEEKDAY" Weekday 1 2, "INT" Int 1 1, "MOD" Mod 2 2, "ROUND" Round 2 2, "ROUNDUP" RoundUp 2 2,
     "ROUNDDOWN" RoundDown 2 2, "TRUNC" Trunc 1 2, "ABS" Abs 1 1, "SIGN" Sign 1 1, "SQRT" Sqrt 1 1, "POWER" Power 2 2,
@@ -92,7 +93,7 @@ impl Function {
     pub fn fits(self, count: usize) -> bool {
         let (_, _, least, most) = ALL[self as usize];
         let pairs = match self {
-            Function::SumIfs | Function::AverageIfs => count % 2 == 1,
+            Function::SumIfs | Function::AverageIfs | Function::MaxIfs | Function::MinIfs => count % 2 == 1,
             Function::CountIfs | Function::Ifs => count.is_multiple_of(2),
             _ => true,
         };
@@ -171,9 +172,14 @@ impl Engine {
             Function::Index | Function::Match | Function::VLookup | Function::HLookup => {
                 self.found(frame, function, inputs)
             }
-            Function::SumIf | Function::SumIfs | Function::CountIf | Function::CountIfs | Function::AverageIfs => {
-                self.where_fits(frame, function, inputs)
-            }
+            Function::SumIf
+            | Function::SumIfs
+            | Function::CountIf
+            | Function::CountIfs
+            | Function::AverageIf
+            | Function::AverageIfs
+            | Function::MaxIfs
+            | Function::MinIfs => self.where_fits(frame, function, inputs),
             Function::Row | Function::Column | Function::Rows | Function::Columns => {
                 self.place(frame, function, inputs)
             }

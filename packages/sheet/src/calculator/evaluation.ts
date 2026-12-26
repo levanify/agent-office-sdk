@@ -5,13 +5,13 @@ import { SavedAnswers, put, type Before } from './saved-answers.ts'
 import type { Scalar } from '../model/cell.ts'
 import type { Calculation } from '../model/workbook.ts'
 import { failures, type Block } from '../values/value.ts'
-import { sameScalar } from './agreeing.ts'
 import { steps, weightOf, type CellNode } from './cell-node.ts'
 import { listShownBy, shownIn } from './shown-cells.ts'
 import { Signals } from './signals.ts'
 import type { Desktop } from './desktop.ts'
 import { KeptLists, type ListSize } from './kept-lists.ts'
 import type { Partner } from './partner.ts'
+import { hasMoved } from './keeping-values.ts'
 import type { Reads } from './reads.ts'
 import type { Ripple } from './ripple.ts'
 import type { Answer } from './rust-answers.ts'
@@ -174,8 +174,15 @@ export class Evaluation {
     this.#cramped.clear()
     this.#untold.onlyExcel.clear()
     this.#results.give(new Map())
-    this.#path = []
+    this.#leave()
+    this.partnerWith(undefined)
     this.#circles.clear()
+  }
+  #leave(): void {
+    this.#path = []
+    this.#current = undefined
+    this.#depth = 0
+    this.#circles.leave()
   }
   readonly leaveLoops = this.#circles.leaveLoops
   readonly backInLoops = this.#circles.backInLoops
@@ -254,10 +261,7 @@ export class Evaluation {
       this.run(members)
     } catch (problem) {
       if (problem !== this.signals.waiting) throw problem
-      this.#path = []
-      this.#current = undefined
-      this.#depth = 0
-      this.#circles.leave()
+      this.#leave()
       for (const node of members) node.step = steps.done
       return 'waits'
     } finally {
@@ -347,12 +351,7 @@ export class Evaluation {
   readonly #before = (node: CellNode): Before =>
     this.#was.get(node) ?? { state: node.state, value: node.value, relies: node.relies }
   readonly keepsDraw = (node: CellNode): boolean => this.#untold.keepsDraw(node)
-  readonly movedHere = (node: CellNode): boolean => {
-    const was = this.#was.get(node)
-    return (
-      was !== undefined && node.step === steps.done && (was.state !== node.state || !sameScalar(was.value, node.value))
-    )
-  }
+  readonly movedHere = (node: CellNode): boolean => hasMoved(node, this.#was.get(node))
   #again(node: CellNode): void {
     const floor = this.#path.length,
       depth = this.#depth

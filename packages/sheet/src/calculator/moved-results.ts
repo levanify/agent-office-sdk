@@ -102,6 +102,17 @@ export class ResultWriter {
     for (const node of new Set(others)) if (!before.has(node)) write(node, true)
     return moved
   }
+  #noted: MovedResult[] = []
+  get noted(): readonly MovedResult[] {
+    return this.#noted
+  }
+  startNoting(): void {
+    this.#noted = []
+  }
+  #note(moved: MovedResult): MovedResult {
+    this.#noted.push(moved)
+    return moved
+  }
   writeAsleep({ sheet: number, row, column, value }: ChangedCell): MovedResult | undefined {
     const sheet = this.#workings().cells.sheet(number),
       rowKey = sheet?.rows.keyAt(row),
@@ -113,9 +124,13 @@ export class ResultWriter {
     if (before !== undefined && sameResult(before, after)) return undefined
     if (cell?.spilledFrom === undefined) this.#book.putResult(sheet.id, rowKey, columnKey, after)
     else this.#book.putSpill(sheet.id, rowKey, columnKey, cell.spilledFrom, after)
-    return { sheet: sheet.id, row: rowKey, column: columnKey, before, after, spill: undefined }
+    return this.#note({ sheet: sheet.id, row: rowKey, column: columnKey, before, after, spill: undefined })
   }
   write(node: CellNode, changed: boolean): MovedResult | undefined {
+    const moved = this.#written(node, changed)
+    return moved && this.#note(moved)
+  }
+  #written(node: CellNode, changed: boolean): MovedResult | undefined {
     const { cells } = this.#workings(),
       cell = cells.cellOf(node),
       sheet = cells.sheet(node.at.sheet),

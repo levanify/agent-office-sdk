@@ -33,12 +33,14 @@ import type { Request } from './request.ts'
 import { RestingOnVendors } from './resting-on-vendors.ts'
 import { cellsInDoubt, hasNoRoom } from './in-doubt.ts'
 import { rebuilt, startingNodes, tellRust, uncertainIn } from './rebuilding.ts'
+import { keepCertain, keepUncertain, placedValues } from './keeping-values.ts'
 import { Replacing } from './replacing.ts'
 import { editedByRust, type NotEdited } from './rust-editing.ts'
 import type { RustModule } from './rust-module.ts'
 import { Rounds } from './rounds.ts'
 import { ownPlace } from './tells-the-place.ts'
 import { momentIn, momentSaid, type Moment } from './today.ts'
+import { openedCalmly, UsualInstead } from './usual-instead.ts'
 import { Workings } from './workings.ts'
 
 export type { Request } from './request.ts'
@@ -53,7 +55,7 @@ export class Calculator {
   readonly #differing = new Set<CellNode>()
   #doubted = false
   readonly #readsLines: LineReading
-  readonly #engine: RustModule | undefined
+  readonly #engine: UsualInstead
   #workings: Workings
   #unsure: readonly PlacedCell[] = []
   #starts: readonly StartingValue[] = []
@@ -77,7 +79,7 @@ export class Calculator {
   ) {
     this.#book = book
     this.#readsLines = readsLines
-    this.#engine = engine
+    this.#engine = new UsualInstead(engine)
     this.#evaluation = new Evaluation(book.calculation)
     const linking: Steps<void>[] = [],
       later = (steps: Steps<void>): void => void linking.push(steps)
@@ -85,8 +87,8 @@ export class Calculator {
     const now = (): Workings => this.#workings
     this.#rounds = new Rounds(book, this.#evaluation, now, () => this.workings)
     this.#writer = new ResultWriter(book, this.#evaluation, now)
-    this.seek = this.#rounds.seek
-    this.suppose = this.#rounds.suppose
+    this.seek = (...all) => this.#calmly(() => this.#rounds.seek(...all))
+    this.suppose = (...all) => this.#calmly(() => this.#rounds.suppose(...all))
     start(this.#open(linking, isOver))
   }
   get workings(): Workings {
@@ -132,10 +134,7 @@ export class Calculator {
     moment: MovedMoment | undefined,
     uncertain: readonly StartingValue[],
   ): void => {
-    for (const cell of uncertain) {
-      const node = this.#workings.cells.placed(cell)
-      if (node !== undefined) this.#uncertainBefore.set(node, cell.value)
-    }
+    for (const [node, value] of placedValues(this.#workings.cells, uncertain)) this.#uncertainBefore.set(node, value)
     this.#starts = [...this.#starts, ...values]
     if (
       moment !== undefined &&
@@ -148,7 +147,12 @@ export class Calculator {
     const { day, moment: known } = this.#book.calculation,
       moment = request.fresh === 'no' ? (this.#backTo ?? known ?? words(request.now)) : words(request.now)
     this.#backTo = undefined
-    const moved = this.#recalculated(request, momentIn(day ?? moment, this.#book.calculation.date1904))
+    this.#writer.startNoting()
+    const moved = this.#engine.ifItStops(
+      () => this.#recalculated(request, momentIn(day ?? moment, this.#book.calculation.date1904)),
+      () => joinedMoves(this.#writer.noted, this.#rebuild(false, request.fresh === 'random')),
+    )
+    this.#writer.startNoting()
     this.#worked = this.#editedByRust ?? this.#evaluation.before.size
     this.#editedByRust = undefined
     this.#uncertainBefore.clear()
@@ -212,9 +216,8 @@ export class Calculator {
       : this.#incrementally(new Set([...seeds, ...found.left]), quiet, starts, onlyNames)
   }
   blockedSize(cell: PlacedCell): { readonly rows: number; readonly columns: number } | undefined {
-    const node = this.workings.cells.placed(cell),
-      blocked = node && this.#evaluation.crampedOf(node)
-    return blocked && { rows: blocked.rows, columns: blocked.columns }
+    const node = this.workings.cells.placed(cell)
+    return node && this.#evaluation.crampedOf(node)
   }
   readonly savedAnswer = (cell: PlacedCell): Pick<OfferedResult, 'value' | 'reads'> | undefined => {
     const node = this.#workings.cells.placed(cell)
@@ -225,10 +228,16 @@ export class Calculator {
     this.#starts = []
     return startingNodes(this.#workings, starts)
   }
+  #calmly<T>(work: () => T): T {
+    return this.#engine.ifItStops(work, () => {
+      this.#rebuild(true)
+      return work()
+    })
+  }
   #catchUp(): void {
     this.#workings.desk.moment = momentSaid(this.#book.calculation) ?? this.#workings.desk.moment
-    if (this.#restart) this.#rebuild(true)
-    else if (this.#replacing.isBehind) this.#incrementally(new Set(), this.#replacing.quietly())
+    if (this.#restart) this.#calmly(() => this.#rebuild(true))
+    else if (this.#replacing.isBehind) this.#calmly(() => this.#incrementally(new Set(), this.#replacing.quietly()))
   }
   *#open(linking: readonly Steps<void>[], isOver: IsOver): Steps<void> {
     for (const steps of linking) yield* steps
@@ -285,7 +294,7 @@ export class Calculator {
       this.#readsLines,
       this.#workings.desk,
       atOnce,
-      this.#engine,
+      this.#engine.engine,
     )
     this.#evaluation.starts = this.#startingValues()
     const tools = {
@@ -357,20 +366,8 @@ export class Calculator {
         },
       )
     this.#rounds.workTables('editing', reached, false)
-    for (const [node, was] of this.#evaluation.before)
-      if (
-        certain(node) &&
-        (!agree(was.value, node.value) || (was.state === 'calculated' && node.state !== 'calculated'))
-      ) {
-        node.value = was.value
-        node.state = was.state
-      }
-    for (const [node, value] of this.#uncertainBefore) {
-      if (real.has(node) && node.state === 'out_of_date' && sameScalar(node.value, value)) {
-        node.state = 'may_be_old'
-        this.#evaluation.remember([node])
-      }
-    }
+    keepCertain(this.#evaluation, certain)
+    keepUncertain(this.#evaluation, this.#uncertainBefore, real)
     this.#evaluation.remember([...silent].filter((n) => n.calculates))
     const told = new Set([...seeds, ...quiet, ...this.#evaluation.before.keys()])
     const moved = this.#writer.written(
@@ -392,7 +389,9 @@ export const startCalculating = (book: Workbook): Calculator => atOnce(startingT
 export function* startingToCalculate(book: Workbook, isOver = neverOver, engine?: RustModule): Steps<Calculator> {
   const here = calculatorOf(book)
   if (here !== undefined) return here
-  const made = yield* startedLater((start) => new Calculator(book, undefined, start, isOver, engine))
+  const made = yield* openedCalmly(engine, (one) =>
+    startedLater((start) => new Calculator(book, undefined, start, isOver, one)),
+  )
   book.takeTouched()
   book.calculateWith(made)
   return made

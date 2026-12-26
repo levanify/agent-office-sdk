@@ -146,14 +146,32 @@ export interface Comparison {
   readonly skipped: number
   readonly taken: Readonly<Record<string, number>>
 }
+class Stopped extends Error {}
+const stoppingAfter = (engine: RustModule, runs: number): RustModule => {
+  let left = runs
+  return {
+    ...engine,
+    hasStopped: (error) => error instanceof Stopped,
+    start: (host) => {
+      const started = engine.start(host),
+        run: typeof started.calls.run = (at, most) => {
+          if (left-- <= 0) throw new Stopped('The engine stopped')
+          return started.calls.run(at, most)
+        }
+      return { ...started, calls: { ...started.calls, run } }
+    },
+  }
+}
+const eachStopping = 5
 export function comparedEngines(engine: RustModule, workbooks: number): Comparison {
   const taken: Record<string, number> = {}
   let compared = 0,
     skipped = 0
   for (let seed = 1; seed <= workbooks; seed++) {
     const random = randomFrom(seed * 7_919),
+      one = seed % eachStopping === 0 ? stoppingAfter(engine, random(60)) : engine,
       usual: OpenBook = new OpenArtifact(sheet, sheet.empty('Book')),
-      rust: OpenBook = new OpenArtifact(sheetWith(engine), sheet.empty('Book')),
+      rust: OpenBook = new OpenArtifact(sheetWith(one), sheet.empty('Book')),
       undo: (readonly [Undo, Undo])[] = []
     const compare = (says: string): void => {
       const apart = firstApart(usual.reader, rust.reader) ?? firstApart(rust.reader, usual.reader)

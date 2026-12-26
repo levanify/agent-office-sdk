@@ -76,4 +76,5 @@ export interface RustEngine {
 export interface RustModule {
   readonly leastFormulas: number
   readonly start: (host: RustHost) => RustEngine
+  readonly hasStopped: (error: unknown) => boolean
 }

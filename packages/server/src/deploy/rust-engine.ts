@@ -62,6 +62,13 @@ export function rustModule(bytes: BufferSource, leastFormulas = worthStarting): 
   const module = new WebAssembly.Module(bytes)
   return {
     leastFormulas,
+    hasStopped: (error) => {
+      if (!(error instanceof WebAssembly.RuntimeError)) return false
+      process.stderr.write(
+        `The Rust calculation engine stopped, so this workbook uses the usual one: ${error.message}\n`,
+      )
+      return true
+    },
     start: ({ workOut, goRound, circleStands, circleSolved, lend, numberIn, compare, same, textOf }: RustHost) => {
       const reader = new TextDecoder()
       const buffer = (): ArrayBufferLike => memory.buffer,
