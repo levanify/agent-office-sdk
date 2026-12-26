@@ -40,6 +40,7 @@ export const startingNodes = (
       return node?.calculates === true ? [[node, cell.value]] : []
     }),
   )
+const isOpen = ({ kind, state }: CellNode): boolean => kind === 'spilling' && state === 'missing'
 export const uncertainIn = ({ cells }: Workings): readonly (readonly [CellNode, CellNode['value']])[] =>
   cells.all.flatMap((node) => (node.state === 'may_be_old' ? [[node, node.value] as const] : []))
 export function rebuilt(
@@ -65,6 +66,7 @@ export function rebuilt(
   const moved = writer.written(orphans, (was, node) => was.state === node.state && agree(was.value, node.value))
   return {
     moved: asleep.length === 0 ? moved : joinedMoves(asleep, moved),
-    unsettled: rust === undefined ? [] : cells.all.filter((node) => hasNoRoom(node, workings, evaluation)),
+    unsettled:
+      rust === undefined ? [] : cells.all.filter((node) => hasNoRoom(node, workings, evaluation) || isOpen(node)),
   }
 }

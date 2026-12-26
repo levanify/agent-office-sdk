@@ -310,9 +310,8 @@ export class Calculator {
     if (rust === undefined || seeds.size === 0) return { left: [] }
     const edited = editedByRust(rust, this.#workings, this.#evaluation, seeds, this.#book.calculation)
     if ('left' in edited) return edited
-    const others = [...seeds, ...this.#differing, ...edited.written]
+    const moved = this.#writer.writtenByRust(edited.changed, [...seeds, ...this.#differing, ...edited.written])
     this.#differing.clear()
-    const moved = this.#writer.writtenByRust(edited.changed, others)
     if (edited.tables.size === 0) {
       this.#editedByRust = edited.worked
       return moved
