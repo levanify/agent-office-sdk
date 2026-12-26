@@ -174,7 +174,7 @@ export class Calculator {
       return this.#rebuild(touched.cells.length === 0, true)
     }
     for (const one of touched.offered) this.#evaluation.offer(one)
-    if (touched.everything || this.#restart || (touched.moved.has('names') && this.#workings.cells.rust?.isMostlyNamed))
+    if (touched.everything || this.#restart || (touched.moved.has('names') && this.#workings.readNamesAgain()))
       return this.#rebuild(touched.cells.length === 0)
     const kinds = kindsBesideCells.filter(
         (kind) => kind !== 'names' && (touched.moved.has(kind) || (kind === 'day' && dayMoved)),
@@ -189,7 +189,7 @@ export class Calculator {
       for (const near of [node, ...this.#workings.spills.needing(node)]) seeds.add(near)
     const quiet = this.#replacing.quietly()
     for (const node of this.#differing) if (node.kind === 'spilling') seeds.add(node)
-    if (touched.moved.has('names')) for (const node of this.#workings.readNamesAgain()) seeds.add(node)
+    if (touched.moved.has('names')) for (const node of this.#workings.usersOfNames()) seeds.add(node)
     for (const node of asking) if (node.calculates) seeds.add(node)
     for (const node of quiet)
       if (

@@ -52,6 +52,26 @@ describe('names and sheets that change', () => {
     made.type({ A2: 4 })
     expect(made.values('B1', 'B3')).toEqual([40, 8])
   })
+  it('N02 works out nothing when a name comes that no formula uses, and follows a name that is read from text', () => {
+    const made = worked(
+      {
+        A1: 2,
+        A2: 3,
+        B1: '=Rate*10',
+        B2: '=SUM(B1,A2)',
+        B3: '=INDIRECT("Pick")+1',
+        B4: '=SUM(C1#)',
+        C1: '=A1:A2*Rate',
+      },
+      { names: { Rate: '=S!$A$1', Pick: '=S!$A$1' } },
+    )
+    putName(made, 'Unused', 'S!$A$2')
+    expect(made.settle()).toHaveLength(0)
+    expect(made.calculator.worked).toBeLessThan(3)
+    putName(made, 'Pick', 'S!$A$2')
+    expect(made.settle()).toHaveLength(1)
+    expect(made.values('B1', 'B2', 'B3', 'B4')).toEqual([20, 23, 4, 10])
+  })
   it('N02 follows names that build on each other many times over without following any of them twice', () => {
     const steps = Array.from({ length: 24 }, (_, i) => i + 1),
       names = {

@@ -22,6 +22,7 @@ import { ShiftedReferences } from './shifted-references.ts'
 import { Spills } from './spills.ts'
 import { askWhereCovered } from './room.ts'
 import { Standing } from './standing.ts'
+import { titlesOf } from './stamps.ts'
 
 const cellsAtOnce = 2_000
 export class Workings {
@@ -33,6 +34,8 @@ export class Workings {
   readonly ripple: Ripple
   readonly #evaluation: Evaluation
   readonly #ownLinks = new Set<CellNode>()
+  readonly #book: Workbook
+  #titles: string
   #orphans: readonly CellNode[] = []
   constructor(
     book: Workbook,
@@ -42,6 +45,8 @@ export class Workings {
     start: Start = atOnce,
     engine?: RustModule,
   ) {
+    this.#book = book
+    this.#titles = titlesOf(book)
     desk?.leave()
     const filling: Steps<void>[] = [],
       rust =
@@ -175,20 +180,25 @@ export class Workings {
     ...this.desk.asking(kind),
     ...this.standing.asking(kind),
   ]
-  readNamesAgain(): readonly CellNode[] {
-    const { rust } = this.cells
-    const named = rust === undefined ? [] : this.cells.wakeAll(rust.named)
-    const using = [...this.standing.mentioning]
+  readNamesAgain(): boolean {
     this.desk.readNamesAgain()
-    rust?.forgetShapes()
+    this.cells.rust?.named.compare(this.desk.names)
+    return this.cells.rust?.mostMeanOther === true
+  }
+  usersOfNames(): readonly CellNode[] {
+    const { rust } = this.cells,
+      named = rust === undefined ? [] : this.cells.wakeAll(rust.meaningOther),
+      using = [...this.standing.mentioning].filter((node) => this.standing.meansOther(node, this.desk.names))
     for (const node of using) {
       this.standing.unlink(node)
       this.standing.link(node, this.desk.names)
     }
-    const again = [...using, ...this.asking('names')]
+    const titles = titlesOf(this.#book),
+      again = titles === this.#titles ? using : [...using, ...this.asking('names')]
+    this.#titles = titles
     for (const node of new Set([...named, ...again]))
       if (node.calculates) rust?.putAwake(node, true, this.cells.shapeOf(node))
-    return again
+    return [...named, ...again]
   }
   replace(node: CellNode, hasSlept = false): { readonly changed: boolean; readonly freed: readonly CellNode[] } {
     const cell = this.cells.cellOf(node),

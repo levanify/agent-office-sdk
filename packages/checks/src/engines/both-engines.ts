@@ -108,6 +108,9 @@ function formula(random: Random): string {
       `MAP(A1:A3,LAMBDA(v,v+${cell()}))`,
       `SUM(First:Second!A1:A${1 + random(9)})`,
       `Second!${cell()}+Rate`,
+      `Twice-${cell()}`,
+      `IFERROR(Later,-3)+${cell()}`,
+      `SUM(INDIRECT("${random(2) === 0 ? 'Rate' : 'Later'}"))`,
     ]
   return `=${all[random(all.length)] ?? '1'}`
 }
@@ -131,6 +134,9 @@ function change(random: Random): RawEdit {
       { edit: 'moveCells', from: range, to: at, linksMayGo: true },
       { edit: 'copyCells', from: range, to: at, linksMayGo: true },
       { edit: 'setName', name: 'Rate', means: `First!$A$${1 + random(9)}` },
+      { edit: 'setName', name: 'Twice', means: `=Rate*${2 + random(3)}` },
+      { edit: 'deleteName', name: random(2) === 0 ? 'Later' : 'Unused' },
+      { edit: 'setName', name: random(2) === 0 ? 'Later' : 'Unused', means: `=First!$B$${1 + random(9)}+1` },
     ],
     typed: RawEdit = { edit: 'setCells', at, values: [[content(random)]], linksMayGo: true }
   return random(3) === 0 ? (rare[random(rare.length)] ?? typed) : typed
@@ -139,6 +145,8 @@ const start = (random: Random): readonly RawEdit[] => [
   { edit: 'addSheet', name: 'First' },
   { edit: 'addSheet', name: 'Second' },
   { edit: 'setName', name: 'Rate', means: 'First!$A$1' },
+  { edit: 'setName', name: 'Twice', means: '=Rate*2' },
+  { edit: 'setName', name: 'Later', means: '=First!$B$2+1' },
   ...['First', 'Second'].map((name) => ({
     edit: 'setCells',
     at: `${name}!A1`,

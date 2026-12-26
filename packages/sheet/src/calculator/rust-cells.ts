@@ -11,6 +11,7 @@ import type { CellNode, Spot } from './cell-node.ts'
 import { Gathered } from './gathered.ts'
 import type { ListSize, WrittenList } from './kept-lists.ts'
 import type { LendingRoom, LentFunctions } from './lent-functions.ts'
+import { NamedShapes } from './named-shapes.ts'
 import { PlacedShapes, type PlacedShape } from './placed-shapes.ts'
 import {
   answers,
@@ -47,7 +48,7 @@ export class RustCells {
   readonly #texts: string[] = []
   readonly #shapes: PlacedShapes[] = []
   #shifted: ShiftedReferences | undefined
-  readonly #named: number[] = []
+  readonly named = new NamedShapes()
   readonly #functions = new Map<string, number>()
   readonly #numbers = new Uint32Array(batch * numbersEach)
   readonly #values = new Float64Array(this.#numbers.buffer)
@@ -133,14 +134,14 @@ export class RustCells {
   #shapeOf(shape: FormulaShape, at: Spot): PlacedShape {
     const on = (this.#shapes[at.sheet] ??= new PlacedShapes(this.#shifted)),
       known = on.find(shape, at)
-    if (known !== undefined) return known
+    if (known !== undefined && !this.named.isGone(known.number)) return known
     const encoded = this.#encoder?.codeOf(shape, at, !this.#oldRules.has(at.sheet)),
       code = encoded?.code ?? [3, 0],
       room = this.#engine.room_for(code.length * 4 + 8)
     new Int32Array(this.#home.buffer(), room, code.length).set(code)
     const isWhole = this.#engine.add_shape(this.#at, code.length) !== 0 && encoded?.isWhole === true && !encoded.isList,
       made = { number: this.#shapesAdded++, isWhole }
-    if (encoded?.hasNames === true) this.#named.push(made.number)
+    if (encoded?.named !== undefined) this.named.keep(made.number, encoded.named)
     if (code[0] === 1) this.#mayHaveLists = true
     on.keep(shape, at, made)
     return made
@@ -203,7 +204,6 @@ export class RustCells {
   get contents(): string {
     return `${this.#loaded} ${this.#book.timesEdited ?? 0}`
   }
-  readonly forgetShapes = (): void => void this.#shapes.splice(0)
   #bareShape: number | undefined
   #bare(): number {
     return (this.#bareShape ??= this.#add([3, 0]))
@@ -382,12 +382,14 @@ export class RustCells {
     return this.#placed(this.#engine.listed(this.#at, 3))
   }
   #formulas = 0
-  get isMostlyNamed(): boolean {
-    return this.named.length * leastNamedShare > this.#formulas
+  get mostMeanOther(): boolean {
+    return this.meaningOther.length * leastNamedShare > this.#formulas
   }
-  get named(): readonly CellAt[] {
-    const room = this.#engine.room_for(this.#named.length * 4 + 8)
-    new Uint32Array(this.#home.buffer(), room, this.#named.length).set(this.#named)
-    return this.#placed(this.#engine.of_shapes(this.#at, this.#named.length))
+  get meaningOther(): readonly CellAt[] {
+    const { changed } = this.named
+    if (changed.length === 0) return []
+    const room = this.#engine.room_for(changed.length * 4 + 8)
+    new Uint32Array(this.#home.buffer(), room, changed.length).set(changed)
+    return this.#placed(this.#engine.of_shapes(this.#at, changed.length))
   }
 }

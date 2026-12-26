@@ -14,8 +14,9 @@ import { functionGiven } from './function-inputs.ts'
 import { functionNamed } from './function-list.ts'
 import type { LentFunctions } from './lent-functions.ts'
 import type { Tree } from './formula-tree.ts'
-import { asksIn } from './mentions.ts'
+import { asksIn, type Mention } from './mentions.ts'
 import { namedIn } from './named-in.ts'
+import type { NamedShape } from './named-shapes.ts'
 import type { Names } from './names.ts'
 import { treeOf } from './patterns.ts'
 
@@ -49,7 +50,7 @@ export interface ShapeCode {
   readonly code: readonly number[]
   readonly isWhole: boolean
   readonly isList: boolean
-  readonly hasNames: boolean
+  readonly named: NamedShape | undefined
 }
 type BoxedReference = Pick<Reference, 'fixed' | 'shape'> & { readonly box: Box }
 type Encoded = readonly number[] | undefined
@@ -75,7 +76,7 @@ export class ShapeEncoder {
   readonly #numbers = new DataView(new ArrayBuffer(8))
   #references: (readonly number[])[] = []
   #slots = 0
-  #hasNames = false
+  #mentions: Mention[] = []
   readonly #lent: LentFunctions
   constructor(
     book: WorkbookReader,
@@ -94,7 +95,7 @@ export class ShapeEncoder {
   codeOf(shape: FormulaShape, at: Spot, isPlainSheet: boolean): ShapeCode {
     this.#references = []
     this.#slots = 0
-    this.#hasNames = false
+    this.#mentions = []
     this.#namesFollowed = 0
     const formula = shape.at(at.rowKey, at.columnKey),
       isWhole = this.#own(formula, at),
@@ -115,7 +116,10 @@ export class ShapeEncoder {
       ],
       isWhole: body !== undefined,
       isList: !fits(formula),
-      hasNames: this.#hasNames,
+      named:
+        this.#mentions.length === 0
+          ? undefined
+          : { mentions: this.#mentions, at, meaning: this.#desk.names.meaning(this.#mentions, at) },
     }
   }
   #own({ parts }: Formula, at: Spot): boolean {
@@ -218,7 +222,7 @@ export class ShapeEncoder {
   #name(tree: Extract<Tree, { readonly kind: 'name' }>, at: Spot, { words }: Scope): Encoded {
     const slot = tree.sheet === undefined ? words.get(tree.name.toLowerCase()) : undefined
     if (slot !== undefined) return [codes.word, slot]
-    this.#hasNames = true
+    this.#mentions.push(tree)
     if (++this.#namesFollowed > mostNames) return undefined
     if (tree.sheet?.book !== undefined || functionNamed(tree.name.toUpperCase()) !== undefined) return undefined
     const found = this.#desk.names.find(tree.name, tree.sheet, at)
@@ -281,7 +285,7 @@ export class ShapeEncoder {
   #function(name: string, called: string, count: number, at: Spot): Encoded {
     const given = called === 'MAP' ? count - 1 : linesGiven.get(called),
       f = functionNamed(name)
-    this.#hasNames = true
+    this.#mentions.push({ kind: 'name', name, sheet: undefined })
     if (
       given === undefined ||
       this.#desk.names.find(name, undefined, at) !== undefined ||

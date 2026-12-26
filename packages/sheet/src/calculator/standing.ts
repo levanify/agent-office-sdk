@@ -30,6 +30,16 @@ export class Standing {
   get mentioning(): Iterable<CellNode> {
     return this.#reached.keys()
   }
+  readonly meansOther = (node: CellNode, names: Names): boolean => {
+    const reach = this.#reached.get(node),
+      pattern = node.program?.pattern
+    return (
+      reach === undefined ||
+      pattern === undefined ||
+      reach.readsNames ||
+      names.reach(pattern, node.at).text !== reach.text
+    )
+  }
   readonly reachOf = (node: CellNode): Reach | undefined => this.#reached.get(node)
   readonly triedBy = (table: CellNode): readonly Range[] => this.#tried.get(table)?.ranges ?? []
   readonly asking = (kind: BesideCells): readonly CellNode[] => {

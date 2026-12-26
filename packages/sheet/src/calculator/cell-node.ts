@@ -21,6 +21,7 @@ export interface Pattern {
   readonly asks: readonly BesideCells[]
   readonly mentions: readonly Mention[]
   readonly pointsElsewhere: boolean
+  readonly readsNames: boolean
 }
 export interface Program {
   readonly pattern: Pattern | undefined

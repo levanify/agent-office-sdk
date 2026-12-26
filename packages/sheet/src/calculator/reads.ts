@@ -187,7 +187,7 @@ export class Reads {
     const { kind, state, value } = node
     if (kind === 'typed') return token(value)
     const reach = this.#standing.reachOf(node),
-      said = `${textOf(node)}${reach?.text ?? ''}${reach?.wanders === true ? this.#desk.names.everything : ''}${this.#stamps(node, this.inputs(node))}`
+      said = `${textOf(node)}${reach?.text ?? ''}${reach?.readsNames === true ? this.#desk.names.everything : ''}${this.#stamps(node, this.inputs(node))}`
     return state === 'calculated' && !this.#evaluation.loops.has(node) && !this.#desk.asking('draws').has(node)
       ? said
       : `${said}${state}${token(value)}`
