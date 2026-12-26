@@ -9,12 +9,20 @@ export interface Asleep {
   readonly columns: number
   readonly count: number
 }
+interface Kept {
+  readonly followers: Map<CellNode, readonly CellNode[]>
+  readonly woken: Map<CellNode, Pick<CellNode, 'value' | 'state'>>
+}
+export interface Keeping {
+  readonly back: () => void
+  readonly end: () => void
+}
 export class Spills {
   readonly #cells: Cells
   readonly #evaluation: Evaluation
   readonly #followers = new Map<CellNode, readonly CellNode[]>()
   readonly #asleep = new Map<CellNode, Asleep>()
-  readonly #kept = new Set<Map<CellNode, readonly CellNode[]>>()
+  readonly #kept = new Set<Kept>()
   readonly #wanted = new Map<CellNode, { readonly rows: number; readonly columns: number }>()
   constructor(cells: Cells, evaluation: Evaluation) {
     this.#cells = cells
@@ -29,6 +37,8 @@ export class Spills {
     this.#wanted.set(owner, { rows: asleep.rows, columns: asleep.columns })
   }
   readonly asleepBy = (owner: CellNode): Asleep | undefined => this.#asleep.get(owner)
+  readonly sizeOf = (owner: CellNode): { readonly rows: number; readonly columns: number } =>
+    this.#asleep.get(owner) ?? this.#sizeOf(owner)
   #wake(owner: CellNode, { rows, columns }: Asleep): readonly CellNode[] {
     const { rust } = this.#cells,
       { sheet } = owner,
@@ -41,7 +51,10 @@ export class Spills {
         if (node !== undefined) found.push(node)
       }
     this.#followers.set(owner, found)
-    for (const kept of this.#kept) kept.set(owner, found)
+    for (const { followers, woken } of this.#kept) {
+      followers.set(owner, found)
+      for (const node of found) woken.set(node, { value: node.value, state: node.state })
+    }
     return found
   }
   #sizeOf(owner: CellNode): { readonly rows: number; readonly columns: number } {
@@ -101,12 +114,13 @@ export class Spills {
       )
     )
   }
-  keep(): () => void {
+  keep(): Keeping {
     const followers = new Map(this.#followers),
-      wanted = new Map(this.#wanted)
-    this.#kept.add(followers)
-    return () => {
-      this.#kept.delete(followers)
+      wanted = new Map(this.#wanted),
+      woken: Kept['woken'] = new Map(),
+      kept = { followers, woken }
+    this.#kept.add(kept)
+    const back = (): void => {
       const moved = [...this.#followers].filter(([owner, now]) => followers.get(owner) !== now),
         back = [...followers].filter(([owner, before]) => this.#followers.get(owner) !== before)
       for (const [owner, now] of moved)
@@ -119,7 +133,12 @@ export class Spills {
       for (const [owner, before] of followers) this.#followers.set(owner, before)
       this.#wanted.clear()
       for (const [owner, before] of wanted) this.#wanted.set(owner, before)
+      for (const [node, { value, state }] of woken) {
+        node.value = value
+        node.state = state
+      }
     }
+    return { back, end: () => void this.#kept.delete(kept) }
   }
   #take(owner: CellNode, follower: CellNode): void {
     follower.kind = 'shown'

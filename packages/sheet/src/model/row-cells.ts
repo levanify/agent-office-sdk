@@ -25,7 +25,12 @@ function resultOf(state: number, value: Scalar): Result | undefined {
 export interface TakesCells {
   readonly value: (column: ColumnKey, value: Scalar, style: number) => void
   readonly cell: (column: ColumnKey, cell: Cell) => void
-  readonly formula?: (column: ColumnKey, shape: FormulaShape, value: Scalar, state: Result['state'] | undefined) => boolean
+  readonly formula?: (
+    column: ColumnKey,
+    shape: FormulaShape,
+    value: Scalar,
+    state: Result['state'] | undefined,
+  ) => boolean
 }
 export class RowCells implements ReadonlyMap<ColumnKey, Cell> {
   #columns: ColumnKey[]

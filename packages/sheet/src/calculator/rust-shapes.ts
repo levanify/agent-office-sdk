@@ -175,8 +175,7 @@ export class ShapeEncoder {
     const found = this.#names.find(tree.name, tree.sheet, at)
     if (found === undefined || found === 'no such sheet' || found.moves) return undefined
     const named = namedIn(this.#book, { name: tree.name, sheet: tree.sheet }, at.sheetId),
-      means =
-        typeof named === 'object' ? treeOf({ ...loadFormula(named.means), kind: 'dynamic' as const }) : undefined,
+      means = typeof named === 'object' ? treeOf({ ...loadFormula(named.means), kind: 'dynamic' as const }) : undefined,
       base = this.#references.length
     if (means === undefined || asksIn(means).length > 0) return undefined
     for (const range of this.#names.references(found, at)) {
@@ -210,8 +209,7 @@ export class ShapeEncoder {
 }
 const fits = ({ kind, area }: Formula): boolean =>
   kind === 'plain' ||
-  (kind === 'dynamic' &&
-    (area === undefined || (area.fromRow === area.toRow && area.fromColumn === area.toColumn)))
+  (kind === 'dynamic' && (area === undefined || (area.fromRow === area.toRow && area.fromColumn === area.toColumn)))
 function join(parts: readonly Encoded[]): Encoded {
   const all: number[] = []
   for (const part of parts) {

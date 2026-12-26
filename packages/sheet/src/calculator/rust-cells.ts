@@ -22,11 +22,15 @@ const batch = 4_096,
   stepsAtOnce = 256,
   columnBits = 65_536,
   answers = { settled: 0, waits: 1, unsettled: 2 } as const
+const rounds = (found: boolean | 'waits' | undefined): number => (found === 'waits' ? 2 : Number(found === true))
 export type Answer = keyof typeof answers
 export interface CellAt {
   readonly sheet: number
   readonly row: number
   readonly column: number
+}
+export interface ChangedCell extends CellAt {
+  readonly value: Scalar
 }
 interface PlacedShape {
   readonly number: number
@@ -35,7 +39,7 @@ interface PlacedShape {
 interface Listeners {
   readonly waits: () => never
   readonly answer: (at: CellAt) => Answer
-  readonly goRound: (cells: readonly CellAt[]) => boolean
+  readonly goRound: (cells: readonly CellAt[]) => boolean | 'waits'
 }
 
 function hasFormulas({ sheets }: WorkbookReader, least: number): boolean {
@@ -79,7 +83,7 @@ export class RustCells {
     const { date1904, legacyCalcId } = book.calculation
     this.#home = module.start({
       workOut: (sheet, row, column) => answers[this.#listeners?.answer({ sheet, row, column }) ?? 'unsettled'],
-      goRound: (count) => Number(this.#listeners?.goRound(this.#placed(count)) === true),
+      goRound: (count) => rounds(this.#listeners?.goRound(this.#placed(count))),
       numberIn: (text) => numberIn(text, { date1904 }),
       compare: compareText,
       same: sameWords,
@@ -90,6 +94,11 @@ export class RustCells {
     this.#oldRules = new Set(book.sheets.flatMap((s, i) => (s.parts.oldFormulaRules === true ? [i] : [])))
     this.#view = new DataView(this.#home.buffer())
   }
+  #held: ReadonlySet<CellNode> = new Set()
+  readonly hold = (nodes: ReadonlySet<CellNode>): void => {
+    this.#held = nodes
+  }
+  readonly isHeld = (node: CellNode): boolean => this.#held.has(node)
   get isRunning(): boolean {
     return this.#isRunning
   }
@@ -200,7 +209,10 @@ export class RustCells {
     if (this.#view.buffer !== this.#home.buffer()) this.#view = new DataView(this.#home.buffer())
     const at = this.#engine.room_for(bytesEach)
     if (tag === 1) return this.#view.getFloat64(at, true)
-    const bits = this.#view.getUint32(at, true)
+    return this.#valueOf(tag, this.#view.getUint32(at, true))
+  }
+  #valueOf(tag: number, bits: number): Scalar {
+    if (tag === 0) return null
     if (tag === 2) return bits !== 0
     if (tag === 3) return (this.#texts[bits] ??= this.#textOf(bits))
     const error = errorCodes[bits]
@@ -258,7 +270,9 @@ export class RustCells {
   }
   readonly read = (sheet: number, row: number, column: number): Scalar => {
     const tag = this.#engine.look_at(this.#at, sheet, row, column)
-    return tag === needed ? this.#wait() : this.#unpacked(tag)
+    if (tag !== needed) return this.#unpacked(tag)
+    this.#wait()
+    return this.peek(sheet, row, column)
   }
   readonly peek = (sheet: number, row: number, column: number): Scalar =>
     this.#unpacked(this.#engine.peek(this.#at, sheet, row, column))
@@ -283,16 +297,60 @@ export class RustCells {
     if (found !== 0) this.#notGathered(range)
     if (found === needed) this.#wait()
   }
-  #wait(): never {
+  #wait(): void {
+    if (this.#held.size > 0 && this.#engine.work_needs(this.#at) !== 0) return
     if (this.#listeners === undefined) throw new Error('Nobody waits for these cells')
-    return this.#listeners.waits()
+    this.#listeners.waits()
   }
   readonly isSettled = (sheet: number, row: number, column: number): boolean =>
     !this.#isRunning || this.#engine.settled(this.#at, sheet, row, column) !== 0
   readonly orderAt = (sheet: number, row: number, column: number): number =>
     this.#engine.order_at(this.#at, sheet, row, column)
-  readonly forget = ({ sheet, row, column }: CellNode): void => {
-    this.#engine.forget(this.#at, sheet, row, column)
+  readonly putAwake = (node: CellNode, isNew = false): void => {
+    const bare = this.#bare(),
+      tag = this.#written(node.value),
+      how =
+        Number(node.calculates) |
+        (Number(node.calculates && (!node.usable || node.relies) && !isNew) << 1) |
+        (Number(isNew) << 2)
+    this.#engine.put_awake(this.#at, node.sheet, node.row, node.column, tag, bare * 8 + how)
+  }
+  readonly beginChange = (): void => {
+    this.#gathered.clear()
+    this.#engine.begin_change(this.#at)
+  }
+  readonly touch = ({ sheet, row, column }: CellAt): void => void this.#engine.touch(this.#at, sheet, row, column)
+  readonly reach = (most: number): boolean => this.#engine.reach(this.#at, most) !== 0
+  readonly isTouched = ({ sheet, fromRow, fromColumn, toRow, toColumn }: Range): boolean =>
+    this.#engine.is_touched(this.#at, sheet, fromRow, fromColumn, toRow, toColumn) !== 0
+  readonly wasReached = ({ sheet, row, column }: CellAt): boolean =>
+    this.#engine.was_reached(this.#at, sheet, row, column) !== 0
+  readonly changing = (isBeyond: () => boolean): boolean => {
+    this.#isRunning = true
+    while (!isBeyond() && this.#engine.run(this.#at, stepsAtOnce) !== 0);
+    this.#isRunning = false
+    this.#gathered.clear()
+    return !isBeyond() && this.#engine.grew_unsure(this.#at) === 0
+  }
+  readonly endChange = (keep: boolean): number => this.#engine.end_change(this.#at, Number(keep))
+  get changed(): readonly ChangedCell[] {
+    const count = this.#engine.changed(this.#at),
+      at = this.#engine.room_for(count * 8),
+      whole = new Uint32Array(this.#home.buffer(), at, count * 2).slice(),
+      numbers = new Float64Array(whole.buffer),
+      found: ChangedCell[] = []
+    for (let i = 0; i < count; i += 3) {
+      const high = whole[i * 2 + 1] ?? 0,
+        tag = whole[i * 2 + 2] ?? 0,
+        bits = whole[i * 2 + 4] ?? 0
+      found.push({
+        row: whole[i * 2] ?? 0,
+        sheet: Math.floor(high / columnBits),
+        column: high % columnBits,
+        value: tag === 1 ? (numbers[i + 2] ?? 0) : this.#valueOf(tag, bits),
+      })
+    }
+    return found
   }
   #placed(count: number): readonly CellAt[] {
     const at = this.#engine.room_for(count * 8),

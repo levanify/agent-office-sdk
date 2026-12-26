@@ -19,7 +19,16 @@ export interface RustExports {
   readonly settled: Taking<4>
   readonly order_at: Taking<4>
   readonly last_order: Taking<1>
-  readonly forget: Taking<4>
+  readonly put_awake: Taking<6>
+  readonly begin_change: Taking<1>
+  readonly was_reached: Taking<4>
+  readonly work_needs: Taking<1>
+  readonly touch: Taking<4>
+  readonly reach: Taking<2>
+  readonly is_touched: Taking<6>
+  readonly grew_unsure: Taking<1>
+  readonly changed: Taking<1>
+  readonly end_change: Taking<2>
   readonly dependents: Taking<5>
   readonly listed: Taking<2>
   readonly of_shapes: Taking<2>

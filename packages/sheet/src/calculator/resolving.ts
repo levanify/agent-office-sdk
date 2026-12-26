@@ -130,8 +130,7 @@ function on(
       by === undefined || still || shape === 'rows' ? n : wrap(n, by.right, mostColumns)
   const a = row(box.fromRow, fixed.fromRow),
     c = column(box.fromColumn, fixed.fromColumn)
-  if (shape === 'cell')
-    return new Range(target, a, c, a, c, by === undefined ? cells.idAt(target, a, c) : -1)
+  if (shape === 'cell') return new Range(target, a, c, a, c, by === undefined ? cells.idAt(target, a, c) : -1)
   const b = row(box.toRow, fixed.toRow),
     d = column(box.toColumn, fixed.toColumn)
   return new Range(target, Math.min(a, b), Math.min(c, d), Math.max(a, b), Math.max(c, d))

@@ -91,6 +91,7 @@ export class WatchedRanges {
   readonly #rows = new Bands()
   readonly #columns = new Bands()
   readonly #large = new Near()
+  readonly watching = (): readonly WatchedRange[] => [...this.#known.values()].flatMap((ends) => [...ends.values()])
   watch(range: Range): WatchedRange {
     const from = range.fromRow * columnsInSheet + range.fromColumn,
       to = range.toRow * columnsInSheet + range.toColumn

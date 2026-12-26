@@ -42,13 +42,13 @@ export class Trials {
     const { reads, spills } = this.#workings,
       given = new Set(inputs),
       kept = new Map<CellNode, Kept>(),
-      takeBackSpills = spills.keep()
+      keeping = spills.keep()
     const keep = (node: CellNode, { state, value, relies, iteration }: Before): void => {
       if (!kept.has(node)) kept.set(node, { state, value, relies, iteration, kind: node.kind })
     }
     for (const node of reached) keep(node, node)
     const back = (): void => {
-      takeBackSpills()
+      keeping.back()
       for (const [node, { state, value, relies, kind, iteration }] of kept) {
         node.state = state
         node.value = value
@@ -83,6 +83,7 @@ export class Trials {
       const all = working()
       this.#evaluate(all, all, true)
       back()
+      keeping.end()
     }
   }
   table(owner: CellNode, unlimited: boolean): Block | undefined {

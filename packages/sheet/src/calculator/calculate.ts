@@ -30,6 +30,7 @@ import {
   type StartingValue,
 } from './moved-results.ts'
 import { RestingOnVendors } from './resting-on-vendors.ts'
+import { RustEditing } from './rust-editing.ts'
 import { Rounds } from './rounds.ts'
 import { ownPlace } from './tells-the-place.ts'
 import { momentIn, momentSaid, type Moment } from './today.ts'
@@ -57,6 +58,7 @@ export class Calculator {
   readonly #uncertainBefore = new Map<CellNode, Scalar>()
   #restart = false
   #worked = 0
+  #editedByRust: number | undefined
   #backTo: UserText | undefined
   readonly #rounds: Rounds
   readonly #writer: ResultWriter
@@ -137,7 +139,8 @@ export class Calculator {
       moment = request.fresh === 'no' ? (this.#backTo ?? known ?? words(request.now)) : words(request.now)
     this.#backTo = undefined
     const moved = this.#recalculated(request, momentIn(day ?? moment, this.#book.calculation.date1904))
-    this.#worked = this.#evaluation.before.size
+    this.#worked = this.#editedByRust ?? this.#evaluation.before.size
+    this.#editedByRust = undefined
     this.#uncertainBefore.clear()
     this.#evaluation.recall(new Map())
     this.#book.putMoment(
@@ -184,7 +187,16 @@ export class Calculator {
     for (const [node, value] of starts)
       if (this.#evaluation.loops.has(node) && isFailure(node.value) && !isFailure(value)) seeds.add(node)
     if (seeds.size === 0 && quiet.size === 0 && this.#differing.size === 0) return []
-    return this.#incrementally(seeds, quiet, starts, touched.moved.has('names') && touched.cells.length === 0)
+    const isPlain =
+      quiet.size === 0 &&
+      starts.size === 0 &&
+      this.#uncertainBefore.size === 0 &&
+      this.#unsure.length === 0 &&
+      !touched.moved.has('names')
+    return (
+      (isPlain ? this.#throughRust(seeds) : undefined) ??
+      this.#incrementally(seeds, quiet, starts, touched.moved.has('names') && touched.cells.length === 0)
+    )
   }
   blockedSize(cell: PlacedCell): { readonly rows: number; readonly columns: number } | undefined {
     const node = this.workings.cells.placed(cell)
@@ -310,6 +322,24 @@ export class Calculator {
     this.#rounds.workTables('rebuilding', calculating, draws)
     return this.#writer.written(orphans, (was, node) => was.state === node.state && agree(was.value, node.value))
   }
+  #throughRust(seeds: Set<CellNode>): readonly MovedResult[] | undefined {
+    const { rust } = this.#workings.cells
+    if (rust === undefined || seeds.size === 0) return undefined
+    const editing = new RustEditing(rust, this.#workings, this.#evaluation),
+      edited = editing.run(seeds, this.#book.calculation)
+    if (edited === undefined) {
+      for (const node of editing.left) seeds.add(node)
+      return undefined
+    }
+    const others = new Set([...seeds, ...this.#differing, ...edited.solved])
+    this.#differing.clear()
+    this.#editedByRust = edited.worked
+    return this.#writer.writtenByRust(edited.changed, others)
+  }
+  #tellRust(nodes: Iterable<CellNode>): void {
+    const { rust } = this.#workings.cells
+    if (rust !== undefined) for (const node of nodes) rust.putAwake(node)
+  }
   #incrementally(
     seeds: ReadonlySet<CellNode>,
     quiet: ReadonlySet<CellNode>,
@@ -362,7 +392,8 @@ export class Calculator {
       }
     }
     this.#evaluation.remember([...silent].filter((n) => n.calculates))
-    return this.#writer.written(
+    const told = new Set([...seeds, ...quiet, ...this.#evaluation.before.keys()])
+    const moved = this.#writer.written(
       [...seeds, ...differing],
       (was, node) =>
         certain(node) ||
@@ -370,6 +401,8 @@ export class Calculator {
           was.state === node.state &&
           (quiet.has(node) ? agree : sameScalar)(was.value, node.value)),
     )
+    this.#tellRust(told)
+    return moved
   }
 }
 export function calculatorOf(book: WorkbookReader): Calculator | undefined {

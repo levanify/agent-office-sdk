@@ -34,6 +34,10 @@ export class SheetLines {
     this.#columns[node.at.column]?.note(node)
     if (this.#rows.size > 0) this.#rows.get(node.at.row)?.note(node)
   }
+  clear(): void {
+    this.#columns.length = 0
+    this.#rows.clear()
+  }
   forget(now: number): void {
     for (const line of this.#all()) line.forget(now)
   }
@@ -60,11 +64,14 @@ export class SheetLines {
         : null
   }
   #isReady(row: number, column: number): boolean {
-    return (
-      this.#sleeping?.rust.isRunning !== true ||
-      this.#grid.at(row, column) !== asleep ||
-      this.#sleeping.rust.isSettled(this.#sleeping.number, row, column)
-    )
+    if (this.#sleeping?.rust.isRunning !== true) return true
+    const { rust, number } = this.#sleeping,
+      id = this.#grid.at(row, column),
+      node = this.#nodes[id - 1]
+    if (id !== asleep && (node?.calculates !== true || rust.isHeld(node))) return true
+    if (!rust.isSettled(number, row, column)) return false
+    if (node !== undefined && rust.isOpened) node.value = rust.peek(number, row, column)
+    return true
   }
   #column(column: number): SheetLine {
     return new SheetLine(() => ({

@@ -161,6 +161,25 @@ export class Evaluation {
     this.#path = []
     this.#circles.clear()
   }
+  readonly leaveLoops = (hasLeft: (node: CellNode) => boolean): void => {
+    for (const node of this.#circles.loops) {
+      if (!hasLeft(node)) continue
+      this.#circles.loops.delete(node)
+      node.iteration = undefined
+    }
+  }
+  readonly backInLoops = (nodes: readonly CellNode[]): void => {
+    for (const node of nodes) this.#circles.loops.add(node)
+  }
+  readonly putBack = (node: CellNode, was: Before, list: Block | undefined): void => {
+    if (list === undefined) this.#blocks.delete(node)
+    else this.#blocks.set(node, list)
+    node.value = was.value
+    node.state = was.state
+    node.relies = was.relies
+    node.iteration = was.iteration
+    node.step = steps.done
+  }
   get before(): ReadonlyMap<CellNode, Before> {
     return this.#was
   }
@@ -217,7 +236,7 @@ export class Evaluation {
     return 'settled'
   }
   readonly leftOff = (node: CellNode): boolean => !this.#blocks.has(node) && this.#listless.has(node)
-  readonly solve = (members: readonly CellNode[]): boolean => {
+  readonly solve = (members: readonly CellNode[]): boolean | 'waits' => {
     this.#solving = new Set(members)
     for (const node of members) {
       node.step = steps.waiting
@@ -234,7 +253,7 @@ export class Evaluation {
       this.#depth = 0
       this.#circles.leave()
       for (const node of members) node.step = steps.done
-      return false
+      return 'waits'
     } finally {
       this.#solving = new Set()
     }
@@ -355,7 +374,8 @@ export class Evaluation {
       this.#cramped.set(node, block)
       return failures.spill
     }
-    if (node.kind === 'spilling' && !this.#newCells.fits(node, block, this.spend, this.#asleepBy(node))) throw this.signals.tooMuch
+    if (node.kind === 'spilling' && !this.#newCells.fits(node, block, this.spend, this.#asleepBy(node)))
+      throw this.signals.tooMuch
     this.#blocks.set(node, block)
     return desk.precise(node, block.at(0, 0) ?? 0)
   }

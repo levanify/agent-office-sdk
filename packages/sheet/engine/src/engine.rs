@@ -2,6 +2,7 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
 
+use crate::change::Change;
 use crate::graph::Graph;
 use crate::lines::Lines;
 use crate::maths::agree;
@@ -12,6 +13,7 @@ use crate::steps::Steps;
 use crate::store::{DONE, JOINED, NOWHERE, STEP, Store, UNSURE, WAITING, WORKING, scalar_of};
 use crate::words::Words;
 
+const HELD: u32 = 0;
 const MOST_STEPS: u64 = 400_000_000;
 const FEW_STEPS: u64 = 8_000;
 const PENDING: u32 = u32::MAX;
@@ -58,7 +60,7 @@ pub struct Engine {
     pub unsure: Vec<u32>,
     pub spare: Vec<Scalar>,
     pub told: Scalar,
-    needs: Vec<u32>,
+    pub needs: Vec<u32>,
     low: u32,
     here: u32,
     saw_itself: bool,
@@ -75,6 +77,7 @@ pub struct Engine {
     spent: u64,
     spent_before: u64,
     saved: HashMap<u32, Scalar>,
+    pub change: Change,
 }
 
 impl Engine {
@@ -89,7 +92,7 @@ impl Engine {
         if marks & STEP == DONE {
             return Ok(self.store.value(id));
         }
-        if marks & STEP == WAITING || self.strict {
+        if marks & STEP == WAITING || self.strict && self.places.get(id) != Some(HELD) {
             self.needs.push(id);
             return Err(Stop::Need);
         }
@@ -118,7 +121,7 @@ impl Engine {
                 *is_unsure |= marks & UNSURE != 0;
                 match marks & STEP {
                     DONE => {}
-                    step if step == WAITING || strict => {
+                    step if step == WAITING || strict && places.get(id) != Some(HELD) => {
                         needs.push(id);
                         return true;
                     }
@@ -140,13 +143,13 @@ impl Engine {
     }
 
     pub fn gather(&mut self, range: &Range) -> Found<bool> {
-        let (needs, strict) = (&mut self.needs, self.strict);
+        let (needs, strict, places) = (&mut self.needs, self.strict, &self.places);
         let before = needs.len();
         let (mut unsure, mut open) = (false, false);
         self.store.each_filled(range, |id, marks, _| {
             unsure |= marks & UNSURE != 0;
             open |= marks & STEP != DONE;
-            if marks & STEP == WAITING || strict && marks & STEP != DONE {
+            if marks & STEP == WAITING || strict && marks & STEP != DONE && places.get(id) != Some(HELD) {
                 needs.push(id);
             }
             true
@@ -187,7 +190,22 @@ impl Engine {
         }
         Next::Worked
     }
+    pub fn start_again(&mut self) {
+        self.path.clear();
+        self.joined.clear();
+        self.places.clear();
+        self.needs.clear();
+        self.circle.clear();
+        self.saved.clear();
+        self.differing = Vec::new();
+        self.told_block = None;
+        self.strict = false;
+        (self.spent, self.spent_before) = (0, 0);
+    }
     fn find_next(&mut self) -> Next {
+        if self.change.is_open {
+            return self.next_changing();
+        }
         let (mut sheet, mut row, mut column) = self.from;
         while let Some(on) = self.store.sheets.get(sheet as usize) {
             while row <= on.height {
@@ -272,7 +290,51 @@ impl Engine {
             }
         }
     }
-    fn enter(&mut self, id: u32) {
+    pub fn hold(&mut self, members: &[u32], is_held: bool) {
+        for &id in members {
+            self.store.set_step(id, if is_held { WORKING } else { DONE });
+            if is_held {
+                self.places.insert(id, HELD);
+            } else {
+                self.places.remove(id);
+            }
+        }
+        self.strict = is_held;
+    }
+    pub fn work_needs(&mut self) -> bool {
+        let needs = std::mem::take(&mut self.needs);
+        self.strict = false;
+        let is_done = needs.iter().all(|&id| self.work_now(id));
+        self.strict = true;
+        self.needs = if is_done { Vec::new() } else { needs };
+        is_done
+    }
+    fn work_now(&mut self, id: u32) -> bool {
+        match self.store.step(id) {
+            DONE => return true,
+            WAITING => {}
+            _ => return false,
+        }
+        let (deep, joined) = (self.path.len(), self.joined.len());
+        self.enter(id);
+        while self.path.len() > deep {
+            let is_alone = matches!(self.next(), Next::Worked) && self.circle.is_empty() && self.joined.len() == joined;
+            if !is_alone {
+                self.circle.clear();
+                let left: Vec<u32> = self.path.drain(deep..).map(|step| step.id).collect();
+                let tied: Vec<u32> = self.joined.drain(joined..).map(|(id, _)| id).collect();
+                for id in left.into_iter().chain(tied) {
+                    if self.store.step(id) != DONE {
+                        self.store.set_step(id, WAITING);
+                        self.places.remove(id);
+                    }
+                }
+                return false;
+            }
+        }
+        true
+    }
+    pub fn enter(&mut self, id: u32) {
         self.path.push(Step { id, low: PENDING, entry: PENDING });
     }
     fn wait(&mut self) {
@@ -333,7 +395,9 @@ impl Engine {
     }
     fn close(&mut self, id: u32) {
         self.store.set_step(id, DONE);
-        self.store.set_order(id, self.order);
+        if !self.change.is_open {
+            self.store.set_order(id, self.order);
+        }
     }
     fn keep(&mut self, id: u32, value: Scalar) {
         let was = self.saved.remove(&id).unwrap_or_else(|| self.store.value(id));

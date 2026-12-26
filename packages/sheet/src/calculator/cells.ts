@@ -267,6 +267,13 @@ export class Cells {
   get indexedLines(): number {
     return this.#sheets.reduce((n, s) => n + s.lines.indexed, 0)
   }
+  readonly forgetLines = (): void => {
+    for (const { lines } of this.#sheets) lines.clear()
+  }
+  readonly awake = ({ sheet, row, column }: CellAt): CellNode | undefined => {
+    const id = this.#sheets[sheet]?.grid.at(row, column) ?? 0
+    return id > 0 ? this.#nodes[id - 1] : undefined
+  }
   calculated(): void {
     this.#calculations++
     for (const { lines } of this.#sheets) lines.forget(this.#calculations)
@@ -299,7 +306,12 @@ export class Cells {
         const id = line[c] ?? 0,
           own = id < 0 && plain === undefined ? this.#ownNode(range.sheet, row, c) : undefined
         if (id < 0 && plain !== undefined) {
-          plain(id === onlyValue ? grid.valueAt(row, c) : (this.#rust?.peek(range.sheet, row, c) ?? null), row, c, id === asleep)
+          plain(
+            id === onlyValue ? grid.valueAt(row, c) : (this.#rust?.peek(range.sheet, row, c) ?? null),
+            row,
+            c,
+            id === asleep,
+          )
           continue
         }
         const node = own ?? (id > 0 ? this.#nodes[id - 1] : undefined)
@@ -423,8 +435,7 @@ export class Cells {
             const value = shownValue(cell)
             on.grid.putValue(row, column, value)
             if (value !== null) rust?.put({ sheet: at.sheet, row, column }, value)
-          }
-          else own(columnKey, cell)
+          } else own(columnKey, cell)
         },
       })
     }

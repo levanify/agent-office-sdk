@@ -1,20 +1,40 @@
 use std::collections::HashMap;
+use std::rc::Rc;
 
 use crate::engine::Engine;
-use crate::program::{MOST_COLUMNS, MOST_ROWS, Reference};
+use crate::program::{MOST_COLUMNS, MOST_ROWS, Reference, Shape};
 use crate::store::{NOWHERE, SIDE, Store, THEIRS};
 
 const FANOUT: usize = 16;
 
 #[derive(Clone, Copy)]
-struct Box4 {
-    from_row: u32,
-    from_column: u32,
-    to_row: u32,
-    to_column: u32,
+pub struct Box4 {
+    pub from_row: u32,
+    pub from_column: u32,
+    pub to_row: u32,
+    pub to_column: u32,
 }
 impl Box4 {
-    fn meets(&self, row: u32, column: u32) -> bool {
+    pub fn one(row: u32, column: u32) -> Self {
+        Box4 { from_row: row, from_column: column, to_row: row, to_column: column }
+    }
+    pub fn each(self, mut take: impl FnMut(u32, u32)) {
+        for row in self.from_row..=self.to_row {
+            for column in self.from_column..=self.to_column {
+                take(row, column);
+            }
+        }
+    }
+    pub fn stands_on(&self, other: Box4) -> bool {
+        self.from_column == other.from_column && self.to_column == other.to_column
+    }
+    fn crosses(&self, other: &Box4) -> bool {
+        self.from_row <= other.to_row
+            && other.from_row <= self.to_row
+            && self.from_column <= other.to_column
+            && other.from_column <= self.to_column
+    }
+    pub fn meets(&self, row: u32, column: u32) -> bool {
         self.from_row <= row && row <= self.to_row && self.from_column <= column && column <= self.to_column
     }
     fn with(self, other: Box4) -> Self {
@@ -61,19 +81,19 @@ impl Tree {
         levels.push(below);
         Tree { uses, levels }
     }
-    fn over(&self, row: u32, column: u32, mut take: impl FnMut(&Use)) {
+    fn over(&self, here: Box4, mut take: impl FnMut(&Use)) {
         let mut waiting: Vec<(usize, usize)> = vec![(self.levels.len(), 0)];
         while let Some((level, at)) = waiting.pop() {
             let from = at * FANOUT;
             if level == 0 {
                 let to = (from + FANOUT).min(self.uses.len());
-                self.uses[from..to].iter().filter(|u| u.covers.meets(row, column)).for_each(&mut take);
+                self.uses[from..to].iter().filter(|u| u.covers.crosses(&here)).for_each(&mut take);
                 continue;
             }
             let boxes = &self.levels[level - 1];
             let to = if level == self.levels.len() { boxes.len() } else { (from + FANOUT).min(boxes.len()) };
             for (child, area) in boxes.iter().enumerate().take(to).skip(from) {
-                if area.meets(row, column) {
+                if area.crosses(&here) {
                     waiting.push((level - 1, child));
                 }
             }
@@ -92,19 +112,21 @@ fn ends(from: i32, to: i32, fixed: (bool, bool), own: (u32, u32), most: i64) -> 
     let (least, largest) = (all.iter().min().copied().unwrap_or(1), all.iter().max().copied().unwrap_or(1));
     (least.clamp(1, most) as u32, largest.clamp(1, most) as u32)
 }
-fn along(place: u32, from: i32, to: i32, fixed: (bool, bool), own: (u32, u32)) -> Option<(u32, u32)> {
-    let (place, from, to) = (place as i64, from as i64, to as i64);
+fn along(place: (u32, u32), from: i32, to: i32, fixed: (bool, bool), own: (u32, u32)) -> Option<(u32, u32)> {
+    let (start, end, from, to) = (place.0 as i64, place.1 as i64, from as i64, to as i64);
     let (first, last) = (own.0 as i64, own.1 as i64);
     let (low, high) = match fixed {
-        (true, true) if place >= from.min(to) && place <= from.max(to) => (first, last),
+        (true, true) if end >= from.min(to) && start <= from.max(to) => (first, last),
         (true, true) => return None,
-        (false, false) => (place - from.max(to), place - from.min(to)),
+        (false, false) => (start - from.max(to), end - from.min(to)),
         _ => {
             let (still, moving) = if fixed.0 { (from, to) } else { (to, from) };
-            match place.cmp(&still) {
-                std::cmp::Ordering::Equal => (first, last),
-                std::cmp::Ordering::Greater => (place - moving, last),
-                std::cmp::Ordering::Less => (first, place - moving),
+            if still < start {
+                (start - moving, last)
+            } else if still > end {
+                (first, end - moving)
+            } else {
+                (first, last)
             }
         }
     };
@@ -172,7 +194,40 @@ fn runs_in(store: &Store, is_shown: &[bool]) -> Vec<Run> {
     runs
 }
 
+impl Graph {
+    pub fn has_lists(&self) -> bool {
+        !self.lists.is_empty()
+    }
+    pub fn list_of(&self, owner: u32, row: u32, column: u32) -> Option<Box4> {
+        let &(rows, columns) = self.lists.get(&owner)?;
+        Some(Box4 { from_row: row, from_column: column, to_row: row + rows - 1, to_column: column + columns - 1 })
+    }
+    pub fn reached_from(&self, shapes: &[Rc<Shape>], sheet: u32, area: Box4, mut take: impl FnMut(u32, Box4)) {
+        let Some(tree) = self.trees.get(sheet as usize) else { return };
+        tree.over(area, |its| {
+            let run = &self.runs[its.run as usize];
+            let reference = &shapes[run.shape as usize].references[its.reference as usize];
+            let own_rows = (run.area.from_row, run.area.to_row);
+            let own_columns = (run.area.from_column, run.area.to_column);
+            let rows =
+                along((area.from_row, area.to_row), reference.from_row, reference.to_row, rows_fixed(reference), own_rows);
+            let columns = along(
+                (area.from_column, area.to_column),
+                reference.from_column,
+                reference.to_column,
+                columns_fixed(reference),
+                own_columns,
+            );
+            if let (Some(rows), Some(columns)) = (rows, columns) {
+                take(run.sheet, Box4 { from_row: rows.0, from_column: columns.0, to_row: rows.1, to_column: columns.1 });
+            }
+        });
+    }
+}
 impl Engine {
+    pub fn taken_graph(&mut self) -> Graph {
+        self.graph.take().unwrap_or_else(|| self.graphed())
+    }
     fn lists(&self) -> HashMap<u32, (u32, u32)> {
         let mut found: HashMap<u32, (u32, u32)> = HashMap::new();
         if !self.shapes.iter().any(|shape| shape.shown) {
@@ -213,7 +268,7 @@ impl Engine {
         let mut is_full = false;
         let graph = self.graph.take().unwrap_or_else(|| self.graphed());
         if let Some(tree) = graph.trees.get(sheet as usize) {
-            tree.over(row, column, |its| {
+            tree.over(Box4::one(row, column), |its| {
                 if is_full {
                     return;
                 }
@@ -221,9 +276,9 @@ impl Engine {
                 let reference = &self.shapes[run.shape as usize].references[its.reference as usize];
                 let own_rows = (run.area.from_row, run.area.to_row);
                 let own_columns = (run.area.from_column, run.area.to_column);
-                let rows = along(row, reference.from_row, reference.to_row, rows_fixed(reference), own_rows);
+                let rows = along((row, row), reference.from_row, reference.to_row, rows_fixed(reference), own_rows);
                 let columns =
-                    along(column, reference.from_column, reference.to_column, columns_fixed(reference), own_columns);
+                    along((column, column), reference.from_column, reference.to_column, columns_fixed(reference), own_columns);
                 let (Some(rows), Some(columns)) = (rows, columns) else { return };
                 for r in rows.0..=rows.1 {
                     for c in columns.0..=columns.1 {

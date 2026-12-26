@@ -91,7 +91,7 @@ export class RustOpening {
       this.#evaluation.recordBefore(node, this.#savedOf(node))
       this.#takeBack(node)
     }
-    if (!this.#evaluation.solve(members)) return false
+    if (this.#evaluation.solve(members) !== true) return false
     for (const node of members) this.#rust.give(node, node.value)
     for (const node of members) if (this.#tellBlock(node)) this.#rust.spread(node)
     return true

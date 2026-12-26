@@ -1,3 +1,4 @@
+mod change;
 mod dates;
 mod engine;
 mod formula;
@@ -104,12 +105,18 @@ unsafe fn solve(engine: *mut Engine) {
     if members.is_empty() {
         return;
     }
+    if unsafe { &*engine }.change.is_open {
+        unsafe { &mut *engine }.values_before(&members);
+    }
     let count = give(&places(unsafe { &*engine }, &members));
-    unsafe { &mut *engine }.strict = true;
-    let is_solved = unsafe { go_round(count) } != 0;
+    unsafe { &mut *engine }.hold(&members, true);
+    let found = unsafe { go_round(count) };
     let engine = unsafe { &mut *engine };
-    engine.strict = false;
-    engine.solved(&members, is_solved);
+    engine.hold(&members, false);
+    if found == 2 && engine.goes_round_again(&members) {
+        return;
+    }
+    engine.solved(&members, found == 1);
 }
 fn places(engine: &Engine, ids: &[u32]) -> Vec<u64> {
     let mut found = Vec::with_capacity(ids.len());
@@ -233,12 +240,62 @@ pub unsafe extern "C" fn order_at(engine: *mut Engine, sheet: u32, row: u32, col
     }
 }
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn forget(engine: *mut Engine, sheet: u32, row: u32, column: u32) {
-    let store = &mut unsafe { &mut *engine }.store;
-    let id = store.id(sheet, row, column);
-    if id != NOWHERE {
-        store.add_mark(id, THEIRS);
+pub unsafe extern "C" fn put_awake(engine: *mut Engine, sheet: u32, row: u32, column: u32, tag: u32, what: u32) {
+    let (bits, engine) = (unsafe { *room(1) }, unsafe { &mut *engine });
+    let (bare, how) = (what >> 3, what & 7);
+    let id = engine.store.make(sheet, row, column);
+    engine.store.set_value(id, Scalar::unpack(tag as u8, bits));
+    let has_shape = engine.store.shape(id) != NOWHERE;
+    let calculates = how & 1 != 0;
+    if calculates != has_shape || how & 4 != 0 {
+        engine.store.set_shape(id, if calculates { bare } else { NOWHERE });
+        engine.store.add_mark(id, THEIRS);
     }
+    if how & 2 != 0 { engine.store.add_mark(id, UNSURE) } else { engine.store.clear_mark(id, UNSURE) }
+}
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn work_needs(engine: *mut Engine) -> i32 {
+    unsafe { &mut *engine }.work_needs() as i32
+}
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn was_reached(engine: *mut Engine, sheet: u32, row: u32, column: u32) -> i32 {
+    let engine = unsafe { &mut *engine };
+    engine.was_reached(engine.store.id(sheet, row, column)) as i32
+}
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn begin_change(engine: *mut Engine) {
+    unsafe { &mut *engine }.begin_change();
+}
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn touch(engine: *mut Engine, sheet: u32, row: u32, column: u32) {
+    unsafe { &mut *engine }.touch(sheet, row, column);
+}
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn reach(engine: *mut Engine, most: u32) -> i32 {
+    unsafe { &mut *engine }.reach(most as usize) as i32
+}
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn is_touched(
+    engine: *mut Engine,
+    sheet: u32,
+    from_row: u32,
+    from_column: u32,
+    to_row: u32,
+    to_column: u32,
+) -> i32 {
+    unsafe { &*engine }.is_touched(&Range { sheet, from_row, from_column, to_row, to_column }) as i32
+}
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn grew_unsure(engine: *mut Engine) -> i32 {
+    unsafe { &*engine }.grew_unsure() as i32
+}
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn changed(engine: *mut Engine) -> usize {
+    give(&unsafe { &*engine }.changed())
+}
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn end_change(engine: *mut Engine, keep: i32) -> usize {
+    unsafe { &mut *engine }.end_change(keep != 0)
 }
 fn give(list: &[u64]) -> usize {
     let into = room(list.len());

@@ -36,6 +36,7 @@ export class Rounds {
       left = rust === undefined ? nodes : yield* new RustOpening(rust, workings, this.#evaluation).run(isOver)
     for (const node of left) node.step = steps.waiting
     yield* this.#evaluation.running(left, isOver)
+    if (rust !== undefined) for (const node of left) rust.putAwake(node)
     for (const owner of this.#evaluation.before.keys()) if (owner.kind === 'spilling') spills.noteCramped(owner)
   }
   evaluate(

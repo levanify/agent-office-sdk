@@ -116,6 +116,9 @@ impl Store {
         let mark = &mut self.tiles[(id >> 8) as usize].marks[(id & 255) as usize];
         *mark = (*mark & !STEP) | step;
     }
+    pub fn clear_mark(&mut self, id: u32, mark: u8) {
+        self.tiles[(id >> 8) as usize].marks[(id & 255) as usize] &= !mark;
+    }
     pub fn add_mark(&mut self, id: u32, mark: u8) {
         self.tiles[(id >> 8) as usize].marks[(id & 255) as usize] |= mark;
     }
@@ -139,7 +142,8 @@ impl Store {
         let tile = &mut self.tiles[(id >> 8) as usize];
         let shapes = tile.shapes.get_or_insert_with(|| Box::new([NOWHERE; CELLS]));
         shapes[(id & 255) as usize] = shape;
-        tile.marks[(id & 255) as usize] |= FORMULA;
+        let mark = &mut tile.marks[(id & 255) as usize];
+        *mark = if shape == NOWHERE { *mark & !FORMULA } else { *mark | FORMULA };
     }
     pub fn order(&self, id: u32) -> u32 {
         let tile = &self.tiles[(id >> 8) as usize];

@@ -7,6 +7,7 @@ import { resultOf, type CellNode } from './cell-node.ts'
 import type { Before, Evaluation } from './evaluation.ts'
 import { areaOfBox } from './formula-reference.ts'
 import { roomFor } from './room.ts'
+import type { ChangedCell } from './rust-cells.ts'
 import type { Workings } from './workings.ts'
 
 export interface PlacedCell {
@@ -46,7 +47,8 @@ export class ResultWriter {
   readonly confirm = (sheet: SheetId, row: RowKey, column: ColumnKey): void => {
     if (this.#book.confirm(sheet, row, column)) return
     const before = this.#book.sheet(sheet)?.cell(row, column)?.result
-    if (before?.state === 'saved') this.#book.putResult(sheet, row, column, { state: 'calculated', value: before.value })
+    if (before?.state === 'saved')
+      this.#book.putResult(sheet, row, column, { state: 'calculated', value: before.value })
   }
   settleQuietly(node: CellNode): void {
     const { sheetId, rowKey, columnKey } = node.at
@@ -60,6 +62,28 @@ export class ResultWriter {
       this.#book.putResult(sheetId, rowKey, columnKey, resultOf(node))
   }
 
+  writtenByRust(changed: readonly ChangedCell[], others: Set<CellNode>): readonly MovedResult[] {
+    const { cells, desk } = this.#workings(),
+      moved: MovedResult[] = []
+    this.#evaluation.rememberDraws(desk.asking('draws'))
+    cells.calculated()
+    for (const cell of changed) {
+      const node = cells.awake(cell)
+      if (node === undefined) {
+        const done = this.writeAsleep(cell)
+        if (done !== undefined) moved.push(done)
+        continue
+      }
+      node.value = cell.value
+      node.state = 'calculated'
+      others.add(node)
+    }
+    for (const node of others) {
+      const done = this.write(node, true)
+      if (done !== undefined) moved.push(done)
+    }
+    return moved
+  }
   written(others: readonly CellNode[], same: (was: Before, node: CellNode) => boolean): readonly MovedResult[] {
     this.#evaluation.rememberDraws(this.#workings().desk.asking('draws'))
     this.#workings().cells.calculated()
@@ -75,6 +99,19 @@ export class ResultWriter {
     }
     for (const node of new Set(others)) if (!before.has(node)) write(node, true)
     return moved
+  }
+  writeAsleep({ sheet: number, row, column, value }: ChangedCell): MovedResult | undefined {
+    const sheet = this.#workings().cells.sheet(number),
+      rowKey = sheet?.rows.keyAt(row),
+      columnKey = sheet?.columns.keyAt(column)
+    if (sheet === undefined || rowKey === undefined || columnKey === undefined) return undefined
+    const cell = sheet.cell(rowKey, columnKey),
+      before = cell?.result,
+      after: Result = { state: 'calculated', value }
+    if (before !== undefined && sameResult(before, after)) return undefined
+    if (cell?.spilledFrom === undefined) this.#book.putResult(sheet.id, rowKey, columnKey, after)
+    else this.#book.putSpill(sheet.id, rowKey, columnKey, cell.spilledFrom, after)
+    return { sheet: sheet.id, row: rowKey, column: columnKey, before, after, spill: undefined }
   }
   write(node: CellNode, changed: boolean): MovedResult | undefined {
     const { cells } = this.#workings(),

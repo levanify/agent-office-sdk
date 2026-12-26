@@ -177,8 +177,8 @@ export class Workings {
       node.kind = kind
       return { changed: true, freed: [] }
     }
-    if (this.cells.rust !== undefined && !this.#ownLinks.has(node)) this.cells.rust.forget(node)
-    else if (program !== undefined) this.desk.programs.unlink(node)
+    if (program !== undefined && (this.cells.rust === undefined || this.#ownLinks.has(node)))
+      this.desk.programs.unlink(node)
     this.standing.unlink(node)
     if (owner !== undefined) this.spills.followersOf(owner)
     owner?.dropUser(node)
@@ -196,6 +196,7 @@ export class Workings {
     }
     if (node.kind === 'typed') node.value = this.desk.precise(node, node.value)
     if (shape !== undefined) this.#link(node, shape)
+    this.cells.rust?.putAwake(node, program !== undefined || shape !== undefined || owner !== undefined)
     return {
       changed: program !== undefined || shape !== undefined || owner !== undefined || !sameScalar(value, node.value),
       freed,
