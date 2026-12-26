@@ -1,0 +1,396 @@
+use std::rc::Rc;
+
+use crate::dates::{Day, day_of, months_later, serial_for};
+use crate::engine::{Engine, Frame};
+use crate::formula::{pick, settled};
+use crate::maths::{digits15, exponent, logarithm, raised, round_half, round_to};
+use crate::scalar::{Block, Failure, Found, Range, Scalar, Stop, Value};
+
+macro_rules! functions {
+    ($($name:literal $variant:ident $least:literal $most:literal),* $(,)?) => {
+        #[derive(Clone, Copy, PartialEq, Eq, Debug)]
+        pub enum Function { $($variant),* }
+        const ALL: &[(&str, Function, usize, usize)] = &[$(($name, Function::$variant, $least, $most)),*];
+    };
+}
+functions! {
+    "IF" If 2 3, "IFERROR" IfError 2 2, "IFNA" IfNa 2 2, "CHOOSE" Choose 2 255, "SWITCH" Switch 3 255, "IFS" Ifs 2 254,
+    "AND" And 1 255, "OR" Or 1 255, "NOT" Not 1 1,
+    "SUM" Sum 1 255, "MAX" Max 1 255, "MIN" Min 1 255, "AVERAGE" Average 1 255, "COUNT" Count 1 255,
+    "COUNTA" CountA 1 255, "PRODUCT" Product 1 255, "SUMPRODUCT" SumProduct 1 255,
+    "SUMIF" SumIf 2 3, "SUMIFS" SumIfs 3 255, "COUNTIF" CountIf 2 2, "COUNTIFS" CountIfs 2 254,
+    "AVERAGEIFS" AverageIfs 3 255,
+    "DAY" Day 1 1, "MONTH" Month 1 1, "YEAR" Year 1 1, "DATE" Date 3 3, "EOMONTH" EndOfMonth 2 2, "EDATE" MonthsLater 2 2,
+    "WEEKDAY" Weekday 1 2, "INT" Int 1 1, "MOD" Mod 2 2, "ROUND" Round 2 2, "ROUNDUP" RoundUp 2 2,
+    "ROUNDDOWN" RoundDown 2 2, "TRUNC" Trunc 1 2, "ABS" Abs 1 1, "SIGN" Sign 1 1, "SQRT" Sqrt 1 1, "POWER" Power 2 2,
+    "EXP" Exp 1 1, "LN" Ln 1 1, "ISNUMBER" IsNumber 1 1, "ISBLANK" IsBlank 1 1, "ISERROR" IsError 1 1, "ISERR" IsErr 1 1,
+    "ISTEXT" IsText 1 1, "ISNA" IsNa 1 1, "NA" Na 0 0, "N" N 1 1, "TRUE" True 0 0, "FALSE" False 0 0,
+    "INDEX" Index 2 4, "MATCH" Match 2 3, "VLOOKUP" VLookup 3 4, "HLOOKUP" HLookup 3 4,
+    "ROW" Row 0 1, "COLUMN" Column 0 1, "ROWS" Rows 1 1, "COLUMNS" Columns 1 1,
+}
+const FARTHEST: f64 = 32_767.0;
+
+#[derive(Clone, Copy, PartialEq)]
+enum Takes {
+    Number,
+    Strict,
+    Truth,
+    Any,
+}
+
+impl Function {
+    pub fn numbered(name: &str) -> i32 {
+        ALL.iter().position(|(known, ..)| *known == name).map_or(-1, |at| at as i32)
+    }
+    pub fn from_number(number: i32) -> Option<Self> {
+        ALL.get(usize::try_from(number).ok()?).map(|(_, function, ..)| *function)
+    }
+    pub fn fits(self, count: usize) -> bool {
+        let (_, _, least, most) = ALL[self as usize];
+        let pairs = match self {
+            Function::SumIfs | Function::AverageIfs => count % 2 == 1,
+            Function::CountIfs | Function::Ifs => count.is_multiple_of(2),
+            _ => true,
+        };
+        count >= least && count <= most && pairs
+    }
+    pub fn takes_arrays(self) -> bool {
+        self == Function::SumProduct
+    }
+    fn simple(self) -> Option<Takes> {
+        use Function::*;
+        match self {
+            Year | Date | Weekday | Int | Mod | Round | RoundUp | RoundDown | Trunc | Abs | Sign | Sqrt | Power | Exp | Ln => {
+                Some(Takes::Number)
+            }
+            EndOfMonth | MonthsLater => Some(Takes::Strict),
+            Not => Some(Takes::Truth),
+            Day | Month | IsNumber | IsBlank | IsError | IsErr | IsText | IsNa | Na | True | False => Some(Takes::Any),
+            _ => None,
+        }
+    }
+}
+fn truth(value: bool) -> Scalar {
+    Scalar::Truth(value)
+}
+fn is_failure(value: Scalar) -> bool {
+    matches!(value, Scalar::Failure(_))
+}
+fn sign_of(n: f64) -> f64 {
+    if n > 0.0 {
+        1.0
+    } else if n < 0.0 {
+        -1.0
+    } else {
+        n
+    }
+}
+
+impl Engine {
+    pub fn call(&mut self, frame: &Frame, function: Function, inputs: &[u32], arrays: bool) -> Found<Value> {
+        if let Some(takes) = function.simple() {
+            return self.simple(frame, function, takes, inputs, arrays);
+        }
+        match function {
+            Function::If => self.chosen(frame, inputs, arrays),
+            Function::IfError | Function::IfNa => self.instead(frame, function, inputs, arrays),
+            Function::Choose => {
+                let which = self.eval(frame, inputs[0])?;
+                if arrays && which.many() {
+                    return Err(Stop::Later);
+                }
+                let which = self.one(frame, &which)?;
+                let which = self.number(which)?;
+                if which < 1.0 || which >= inputs.len() as f64 {
+                    return Err(Stop::Fail(Failure::Value));
+                }
+                self.eval(frame, inputs[which.trunc() as usize])
+            }
+            Function::Switch => self.switch(frame, inputs, arrays),
+            Function::Ifs => {
+                for pair in inputs.chunks(2) {
+                    let test = self.eval(frame, pair[0])?;
+                    if arrays && test.many() {
+                        return Err(Stop::Later);
+                    }
+                    let test = self.one(frame, &test)?;
+                    if self.truth(test)? {
+                        return self.eval(frame, pair[1]);
+                    }
+                }
+                Err(Stop::Fail(Failure::Missing))
+            }
+            Function::Index | Function::Match | Function::VLookup | Function::HLookup => {
+                self.found(frame, function, inputs, arrays)
+            }
+            Function::SumIf
+            | Function::SumIfs
+            | Function::CountIf
+            | Function::CountIfs
+            | Function::AverageIfs => self.where_fits(frame, function, inputs, arrays),
+            Function::Row | Function::Column | Function::Rows | Function::Columns => self.place(frame, function, inputs),
+            Function::N => {
+                let value = self.eval(frame, inputs[0])?;
+                let first = match &value {
+                    Value::Range(range) => self.read(range, 0, 0)?,
+                    Value::Block(_) => return Err(Stop::Later),
+                    other => self.one(frame, other)?,
+                };
+                Ok(Value::One(match first {
+                    Scalar::Number(_) | Scalar::Failure(_) => first,
+                    Scalar::Truth(true) => Scalar::Number(1.0),
+                    _ => Scalar::Number(0.0),
+                }))
+            }
+            _ => {
+                let mut values = Vec::with_capacity(inputs.len());
+                for &input in inputs {
+                    values.push(self.eval(frame, input)?);
+                }
+                self.total(frame, function, &values).map(Value::One)
+            }
+        }
+    }
+    fn simple(
+        &mut self,
+        frame: &Frame,
+        function: Function,
+        takes: Takes,
+        inputs: &[u32],
+        arrays: bool,
+    ) -> Found<Value> {
+        let mut given = [Scalar::Null; 4];
+        let mut blocks: Option<Vec<Rc<Block>>> = None;
+        for (at, &input) in inputs.iter().enumerate() {
+            let value = self.eval(frame, input)?;
+            if takes == Takes::Strict && value.many() && matches!(value, Value::Range(_)) {
+                return Err(Stop::Fail(Failure::Value));
+            }
+            if arrays && value.many() {
+                blocks.get_or_insert_default().push(self.block(frame, &value)?);
+                continue;
+            }
+            let one = self.one(frame, &value)?;
+            if let Some(blocks) = &mut blocks {
+                blocks.push(Rc::new(Block { rows: 1, columns: 1, values: vec![one] }));
+                continue;
+            }
+            given[at] = one;
+        }
+        let Some(blocks) = blocks else {
+            return self.worked(function, takes, &given[..inputs.len()]).map(Value::One);
+        };
+        let first = inputs.len() - blocks.len();
+        self.spread(&blocks, |engine, values| {
+            let mut all = given;
+            all[first..first + values.len()].copy_from_slice(values);
+            engine.worked(function, takes, &all[..inputs.len()])
+        })
+    }
+    fn worked(&mut self, function: Function, takes: Takes, given: &[Scalar]) -> Found<Scalar> {
+        let mut n = [0.0; 4];
+        if matches!(takes, Takes::Number | Takes::Strict) {
+            for (into, &value) in n.iter_mut().zip(given) {
+                if takes == Takes::Strict && matches!(value, Scalar::Truth(_)) {
+                    return Err(Stop::Fail(Failure::Value));
+                }
+                *into = self.number(value)?;
+            }
+        }
+        let first = given.first().copied().unwrap_or(Scalar::Null);
+        let fail = |failure: Failure| Err(Stop::Fail(failure));
+        Ok(match function {
+            Function::Not => truth(!self.truth(first)?),
+            Function::IsNumber => truth(matches!(first, Scalar::Number(_))),
+            Function::IsText => truth(matches!(first, Scalar::Text(_))),
+            Function::IsBlank => truth(first == Scalar::Null),
+            Function::IsError => truth(is_failure(first)),
+            Function::IsNa => truth(first == Scalar::Failure(Failure::Missing)),
+            Function::IsErr => truth(is_failure(first) && first != Scalar::Failure(Failure::Missing)),
+            Function::Na => Scalar::Failure(Failure::Missing),
+            Function::True => truth(true),
+            Function::False => truth(false),
+            Function::Day | Function::Month => {
+                if let Scalar::Text(_) = first {
+                    return Err(Stop::Later);
+                }
+                let serial = self.number(first)?;
+                let day = self.day(serial)?;
+                Scalar::Number(if function == Function::Day { day.day } else { day.month } as f64)
+            }
+            _ => Scalar::Number(match function {
+                Function::Year => self.day(n[0])?.year as f64,
+                Function::Date => {
+                    let year = n[0].trunc();
+                    let full = if year < 1900.0 { year + 1900.0 } else { year };
+                    if year < 0.0 || full > 9999.0 || n[1].abs() > FARTHEST || n[2] < -FARTHEST - 1.0 {
+                        return fail(Failure::Number);
+                    }
+                    serial_for(full as i64, n[1].trunc() as i64, n[2].min(FARTHEST))
+                        .ok_or(Stop::Fail(Failure::Number))?
+                }
+                Function::EndOfMonth | Function::MonthsLater => {
+                    let day = self.day(n[0])?;
+                    let on = if function == Function::EndOfMonth { None } else { Some(day.day) };
+                    months_later(&day, n[1].trunc(), on).map_err(Stop::Fail)?
+                }
+                Function::Weekday => {
+                    let day = self.day(n[0])?;
+                    let kind = if given.len() < 2 { 1 } else { n[1].trunc() as i64 };
+                    let since = |first: i64| (day.serial as i64 - 1 - first).rem_euclid(7) as f64;
+                    match kind {
+                        1 | 17 => since(0) + 1.0,
+                        2 | 11 => since(1) + 1.0,
+                        3 => since(1),
+                        12..=16 => since(kind - 10) + 1.0,
+                        _ => return fail(Failure::Number),
+                    }
+                }
+                Function::Int => digits15(n[0]).floor(),
+                Function::Mod => return self.rest(n[0], n[1]),
+                Function::Round => round_to(n[0], n[1], round_half),
+                Function::RoundUp => round_to(n[0], n[1], f64::ceil),
+                Function::RoundDown | Function::Trunc => round_to(n[0], n[1], f64::floor),
+                Function::Abs => n[0].abs(),
+                Function::Sign => sign_of(n[0]),
+                Function::Sqrt if n[0] < 0.0 => return fail(Failure::Number),
+                Function::Sqrt => n[0].sqrt(),
+                Function::Ln if n[0] <= 0.0 => return fail(Failure::Number),
+                Function::Ln => logarithm(n[0]),
+                Function::Exp => exponent(n[0]),
+                Function::Power => raised(n[0], n[1]).map_err(Stop::Fail)?,
+                _ => return Err(Stop::Later),
+            }),
+        })
+    }
+    fn rest(&self, x: f64, by: f64) -> Found<Scalar> {
+        if by == 0.0 {
+            return Err(Stop::Fail(Failure::Zero));
+        }
+        let times = (x / by).abs();
+        if times >= 1_125_899_906_842_624.0 {
+            return Err(Stop::Fail(Failure::Number));
+        }
+        if times >= 1_125_900_000_000.0 {
+            return Err(Stop::Later);
+        }
+        let rest = x % by;
+        Ok(Scalar::Number(if rest == 0.0 {
+            0.0
+        } else if (rest < 0.0) == (by < 0.0) {
+            rest
+        } else {
+            rest + by
+        }))
+    }
+    fn day(&self, serial: f64) -> Found<Day> {
+        if self.date1904 {
+            return Err(Stop::Later);
+        }
+        if serial < 0.0 {
+            return Err(Stop::Fail(Failure::Number));
+        }
+        day_of(serial).map_err(Stop::Fail)
+    }
+    fn chosen(&mut self, frame: &Frame, inputs: &[u32], arrays: bool) -> Found<Value> {
+        let test = self.eval(frame, inputs[0])?;
+        if !arrays || !test.many() {
+            let test = self.one(frame, &test)?;
+            return match (self.truth(test)?, inputs.get(2)) {
+                (true, _) => self.eval(frame, inputs[1]),
+                (false, Some(&no)) => self.eval(frame, no),
+                (false, None) => Ok(Value::One(truth(false))),
+            };
+        }
+        let tests = self.block(frame, &test)?;
+        let mut truths = Vec::with_capacity(tests.values.len());
+        for &value in &tests.values {
+            truths.push(match self.truth(value) {
+                Ok(b) => truth(b),
+                Err(Stop::Fail(failure)) => Scalar::Failure(failure),
+                Err(stop) => return Err(stop),
+            });
+        }
+        let blank = Rc::new(Block { rows: 1, columns: 1, values: vec![Scalar::Null] });
+        let mut given = |wanted: bool, input: Option<&u32>| -> Found<Rc<Block>> {
+            if !truths.contains(&truth(wanted)) {
+                return Ok(blank.clone());
+            }
+            let Some(&input) = input else {
+                return Ok(Rc::new(Block { rows: 1, columns: 1, values: vec![truth(false)] }));
+            };
+            let value = settled(self.eval(frame, input))?;
+            self.block(frame, &value)
+        };
+        let (yes, no) = (given(true, inputs.get(1))?, given(false, inputs.get(2))?);
+        let tests = Rc::new(Block { rows: tests.rows, columns: tests.columns, values: truths });
+        let rows = tests.rows.max(yes.rows).max(no.rows);
+        let columns = tests.columns.max(yes.columns).max(no.columns);
+        let mut values = Vec::with_capacity((rows * columns) as usize);
+        for row in 0..rows {
+            for column in 0..columns {
+                values.push(match pick(&tests, row, column) {
+                    Scalar::Truth(true) => pick(&yes, row, column),
+                    Scalar::Truth(false) => pick(&no, row, column),
+                    other => other,
+                });
+            }
+        }
+        Ok(Value::Block(Rc::new(Block { rows, columns, values })))
+    }
+    fn instead(&mut self, frame: &Frame, function: Function, inputs: &[u32], arrays: bool) -> Found<Value> {
+        let value = self.eval(frame, inputs[0])?;
+        if arrays && value.many() {
+            return Err(Stop::Later);
+        }
+        let one = self.one(frame, &value)?;
+        let fails = match function {
+            Function::IfError => is_failure(one),
+            _ => one == Scalar::Failure(Failure::Missing),
+        };
+        if fails { self.eval(frame, inputs[1]) } else { Ok(Value::One(one)) }
+    }
+    fn switch(&mut self, frame: &Frame, inputs: &[u32], arrays: bool) -> Found<Value> {
+        let wanted = self.eval(frame, inputs[0])?;
+        if arrays && wanted.many() {
+            return Err(Stop::Later);
+        }
+        let wanted = self.one(frame, &wanted)?;
+        if is_failure(wanted) {
+            return Ok(Value::One(wanted));
+        }
+        let choices = &inputs[1..];
+        for pair in choices.chunks(2) {
+            let [given, result] = pair else { return self.eval(frame, pair[0]) };
+            let given = self.eval(frame, *given)?;
+            if given.many() {
+                return Err(Stop::Later);
+            }
+            let given = self.one(frame, &given)?;
+            if is_failure(given) {
+                return Ok(Value::One(given));
+            }
+            if self.compare(wanted, given) == 0 {
+                return self.eval(frame, *result);
+            }
+        }
+        Err(Stop::Fail(Failure::Missing))
+    }
+    fn place(&mut self, frame: &Frame, function: Function, inputs: &[u32]) -> Found<Value> {
+        let whole = |range: &Range| match function {
+            Function::Rows => Some(range.rows()),
+            Function::Columns => Some(range.columns()),
+            Function::Row if range.rows() == 1 => Some(range.from_row),
+            Function::Column if range.columns() == 1 => Some(range.from_column),
+            _ => None,
+        };
+        let Some(&input) = inputs.first() else {
+            return Ok(Value::number(if function == Function::Row { frame.row } else { frame.column } as f64));
+        };
+        match self.eval(frame, input)? {
+            Value::Range(range) => whole(&range).map(|n| Value::number(n as f64)).ok_or(Stop::Later),
+            Value::One(Scalar::Failure(failure)) => Err(Stop::Fail(failure)),
+            _ => Err(Stop::Later),
+        }
+    }
+}

@@ -1,0 +1,198 @@
+use std::rc::Rc;
+
+use crate::functions::Function;
+use crate::scalar::{Block, Failure, Scalar};
+
+pub const MOST_ROWS: i64 = 1_048_576;
+pub const MOST_COLUMNS: i64 = 16_384;
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum By {
+    Add,
+    Subtract,
+    Multiply,
+    Divide,
+    Power,
+    Join,
+    Equal,
+    Unequal,
+    Less,
+    More,
+    AtMost,
+    AtLeast,
+}
+const OPERATORS: [By; 12] = [
+    By::Add,
+    By::Subtract,
+    By::Multiply,
+    By::Divide,
+    By::Power,
+    By::Join,
+    By::Equal,
+    By::Unequal,
+    By::Less,
+    By::More,
+    By::AtMost,
+    By::AtLeast,
+];
+
+pub struct Reference {
+    pub sheet: i32,
+    pub fixed: u32,
+    pub from_row: i32,
+    pub from_column: i32,
+    pub to_row: i32,
+    pub to_column: i32,
+}
+
+pub enum Node {
+    Value(Scalar),
+    LeftOut,
+    Reference(u32),
+    Array(Rc<Block>),
+    Single(u32),
+    Minus { of: u32, arrays: bool },
+    Percent { of: u32, arrays: bool },
+    Operation { by: By, last: bool, left: u32, right: u32, arrays: bool },
+    Call { function: Function, inputs: Box<[u32]>, arrays: bool },
+    Let { words: Box<[(u32, u32)]>, body: u32 },
+    Word(u32),
+}
+
+#[derive(Default)]
+pub struct Shape {
+    pub nodes: Vec<Node>,
+    pub top: u32,
+    pub references: Vec<Reference>,
+    pub ours: bool,
+    pub arrays: bool,
+}
+
+pub struct Reader<'a> {
+    code: &'a [i32],
+    at: usize,
+    nodes: Vec<Node>,
+}
+
+impl<'a> Reader<'a> {
+    fn next(&mut self) -> Option<i32> {
+        let found = self.code.get(self.at).copied();
+        self.at += 1;
+        found
+    }
+    fn count(&mut self) -> Option<usize> {
+        self.next().and_then(|n| usize::try_from(n).ok())
+    }
+    fn add(&mut self, node: Node) -> Option<u32> {
+        self.nodes.push(node);
+        Some(self.nodes.len() as u32 - 1)
+    }
+    fn scalar(&mut self) -> Option<Scalar> {
+        Some(match self.next()? {
+            0 => Scalar::Null,
+            1 => {
+                let (low, high) = (self.next()? as u32, self.next()? as u32);
+                Scalar::Number(f64::from_bits(((high as u64) << 32) | low as u64))
+            }
+            2 => Scalar::Truth(self.next()? != 0),
+            3 => Scalar::Text(self.next()? as u32),
+            4 => Scalar::Failure(Failure::from_code(self.next()? as u8)),
+            _ => return None,
+        })
+    }
+    fn node(&mut self, arrays: bool) -> Option<u32> {
+        match self.next()? {
+            0 => {
+                let value = self.scalar()?;
+                self.add(Node::Value(value))
+            }
+            1 => self.add(Node::LeftOut),
+            2 => {
+                let at = self.next()? as u32;
+                self.add(Node::Reference(at))
+            }
+            3 => {
+                let of = self.node(arrays)?;
+                self.add(Node::Minus { of, arrays })
+            }
+            4 => {
+                let of = self.node(arrays)?;
+                self.add(Node::Percent { of, arrays })
+            }
+            5 => {
+                let by = *OPERATORS.get(self.count()?)?;
+                let last = self.next()? != 0;
+                let left = self.node(arrays)?;
+                let right = self.node(arrays)?;
+                self.add(Node::Operation { by, last, left, right, arrays })
+            }
+            6 => {
+                let function = Function::from_number(self.next()?)?;
+                let count = self.count()?;
+                if !function.fits(count) {
+                    return None;
+                }
+                let inner = arrays || function.takes_arrays();
+                let mut inputs = Vec::with_capacity(count);
+                for _ in 0..count {
+                    inputs.push(self.node(inner)?);
+                }
+                self.add(Node::Call { function, inputs: inputs.into(), arrays })
+            }
+            7 => {
+                let (rows, columns) = (self.count()?, self.count()?);
+                if !arrays {
+                    return None;
+                }
+                let mut values = Vec::with_capacity(rows * columns);
+                for _ in 0..rows * columns {
+                    values.push(self.scalar()?);
+                }
+                self.add(Node::Array(Rc::new(Block { rows: rows as u32, columns: columns as u32, values })))
+            }
+            8 => {
+                let of = self.node(false)?;
+                self.add(Node::Single(of))
+            }
+            9 => {
+                let count = self.count()?;
+                let mut words = Vec::with_capacity(count);
+                for _ in 0..count {
+                    let slot = self.next()? as u32;
+                    words.push((slot, self.node(arrays)?));
+                }
+                let body = self.node(arrays)?;
+                self.add(Node::Let { words: words.into(), body })
+            }
+            10 => {
+                let slot = self.next()? as u32;
+                self.add(Node::Word(slot))
+            }
+            11 => self.node(true),
+            _ => None,
+        }
+    }
+}
+
+impl Shape {
+    pub fn read(code: &[i32]) -> Self {
+        let mut reader = Reader { code, at: 0, nodes: Vec::new() };
+        let (Some(arrays), Some(count)) = (reader.next(), reader.count()) else { return Shape::default() };
+        let mut references = Vec::with_capacity(count);
+        for _ in 0..count {
+            let mut field = || reader.next().unwrap_or(0);
+            references.push(Reference {
+                sheet: field(),
+                fixed: field() as u32,
+                from_row: field(),
+                from_column: field(),
+                to_row: field(),
+                to_column: field(),
+            });
+        }
+        match reader.node(arrays != 0) {
+            Some(top) if reader.at == code.len() => Shape { nodes: reader.nodes, top, references, ours: true, arrays: arrays != 0 },
+            _ => Shape { nodes: Vec::new(), top: 0, references, ours: false, arrays: arrays != 0 },
+        }
+    }
+}

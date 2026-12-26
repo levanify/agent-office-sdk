@@ -1,0 +1,232 @@
+mod dates;
+mod engine;
+mod formula;
+mod functions;
+mod graph;
+mod judge;
+mod lines;
+mod lookups;
+mod maths;
+mod places;
+mod program;
+mod scalar;
+mod store;
+mod totals;
+mod words;
+
+use std::cell::RefCell;
+use std::rc::Rc;
+
+use engine::{Answer, Engine, Next};
+use functions::Function;
+use program::Shape;
+use scalar::{Range, Scalar, Stop};
+use store::{NOWHERE, THEIRS};
+
+#[link(wasm_import_module = "host")]
+unsafe extern "C" {
+    fn work_out(sheet: u32, row: u32, column: u32) -> i32;
+}
+const NEEDED: i32 = 8;
+
+thread_local! {
+    static ROOM: RefCell<Vec<u64>> = const { RefCell::new(Vec::new()) };
+}
+fn room(words: usize) -> *mut u64 {
+    ROOM.with(|room| {
+        let mut room = room.borrow_mut();
+        if room.len() < words {
+            room.resize(words, 0);
+        }
+        room.as_mut_ptr()
+    })
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn room_for(bytes: usize) -> *mut u64 {
+    room(bytes.div_ceil(8))
+}
+#[unsafe(no_mangle)]
+pub extern "C" fn open(date1904: i32, legacy_text: i32) -> *mut Engine {
+    let mut engine = Engine::default();
+    engine.date1904 = date1904 != 0;
+    engine.legacy_text = legacy_text != 0;
+    Box::into_raw(Box::new(engine))
+}
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn close(engine: *mut Engine) {
+    drop(unsafe { Box::from_raw(engine) });
+}
+unsafe fn text_from<'a>(length: usize) -> &'a str {
+    let bytes = unsafe { std::slice::from_raw_parts(room(0) as *const u8, length) };
+    std::str::from_utf8(bytes).unwrap_or("")
+}
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn function_number(length: usize) -> i32 {
+    Function::numbered(unsafe { text_from(length) })
+}
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn word(engine: *mut Engine, length: usize) -> u32 {
+    let text = unsafe { text_from(length) }.to_owned();
+    unsafe { &mut *engine }.words.of(&text)
+}
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn add_shape(engine: *mut Engine, count: usize) -> i32 {
+    let engine = unsafe { &mut *engine };
+    let code = unsafe { std::slice::from_raw_parts(room(0) as *const i32, count) };
+    let shape = Shape::read(code);
+    let ours = shape.ours;
+    engine.shapes.push(Rc::new(shape));
+    ours as i32
+}
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn put_cells(engine: *mut Engine, sheet: u32, count: usize) {
+    let engine = unsafe { &mut *engine };
+    let cells = unsafe { std::slice::from_raw_parts(room(0), count * 3) };
+    for cell in cells.chunks_exact(3) {
+        let (row, column) = (cell[0] as u32, (cell[0] >> 32) as u32);
+        let (tag, shape) = (cell[1] as u8, (cell[1] >> 32) as u32);
+        let id = engine.store.make(sheet, row, column);
+        engine.store.set_value(id, Scalar::unpack(tag, cell[2]));
+        if shape != NOWHERE {
+            engine.put_formula(id, shape);
+        }
+    }
+}
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn run(engine: *mut Engine, most: u32) -> i32 {
+    for _ in 0..most {
+        match unsafe { &mut *engine }.next() {
+            Next::Finished => return 0,
+            Next::Worked => {}
+            Next::Ask(id) => {
+                let (sheet, row, column) = unsafe { &*engine }.store.place(id);
+                let answer = match unsafe { work_out(sheet, row, column) } {
+                    0 => Answer::Settled,
+                    1 => Answer::Waits,
+                    _ => Answer::Unsettled,
+                };
+                unsafe { &mut *engine }.answered(id, answer);
+            }
+        }
+    }
+    1
+}
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn tell(engine: *mut Engine, tag: u32) {
+    let bits = unsafe { *room(1) };
+    unsafe { &mut *engine }.told = Scalar::unpack(tag as u8, bits);
+}
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn look_at(engine: *mut Engine, sheet: u32, row: u32, column: u32) -> i32 {
+    let engine = unsafe { &mut *engine };
+    let id = engine.store.id(sheet, row, column);
+    match engine.look(id) {
+        Ok(value) => {
+            let (tag, bits) = value.pack();
+            unsafe { *room(1) = bits };
+            tag as i32
+        }
+        Err(_) => NEEDED,
+    }
+}
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn ready(
+    engine: *mut Engine,
+    sheet: u32,
+    from_row: u32,
+    from_column: u32,
+    to_row: u32,
+    to_column: u32,
+) -> i32 {
+    let range = Range { sheet, from_row, from_column, to_row, to_column };
+    match unsafe { &mut *engine }.visit(&range, |_, _| true) {
+        Err(Stop::Need) => NEEDED,
+        _ => 0,
+    }
+}
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn order_at(engine: *mut Engine, sheet: u32, row: u32, column: u32) -> u32 {
+    let store = &unsafe { &*engine }.store;
+    match store.id(sheet, row, column) {
+        NOWHERE => 0,
+        id => store.order(id),
+    }
+}
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn forget(engine: *mut Engine, sheet: u32, row: u32, column: u32) {
+    let store = &mut unsafe { &mut *engine }.store;
+    let id = store.id(sheet, row, column);
+    if id != NOWHERE {
+        store.add_mark(id, THEIRS);
+    }
+}
+fn give(list: &[u64]) -> usize {
+    let into = room(list.len());
+    unsafe { std::ptr::copy_nonoverlapping(list.as_ptr(), into, list.len()) };
+    list.len()
+}
+fn packed(sheet: u32, row: u32, column: u32) -> u64 {
+    ((sheet as u64) << 48) | ((column as u64) << 32) | row as u64
+}
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn dependents(engine: *mut Engine, sheet: u32, row: u32, column: u32) -> usize {
+    let mut found = Vec::new();
+    unsafe { &mut *engine }.dependents(sheet, row, column, |sheet, row, column| found.push(packed(sheet, row, column)));
+    give(&found)
+}
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn listed(engine: *mut Engine, what: i32) -> usize {
+    let engine = unsafe { &*engine };
+    let list = if what == 0 { &engine.differing } else { &engine.unsure };
+    let found: Vec<u64> = list
+        .iter()
+        .map(|&id| {
+            let (sheet, row, column) = engine.store.place(id);
+            packed(sheet, row, column)
+        })
+        .collect();
+    give(&found)
+}
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn of_shapes(engine: *mut Engine, count: usize) -> usize {
+    let wanted = unsafe { std::slice::from_raw_parts(room(0) as *const u32, count) }.to_vec();
+    let engine = unsafe { &*engine };
+    let mut is_wanted = vec![false; engine.shapes.len()];
+    for shape in wanted {
+        is_wanted[shape as usize] = true;
+    }
+    let mut found = Vec::new();
+    for (number, tile) in engine.store.tiles.iter().enumerate() {
+        let Some(shapes) = &tile.shapes else { continue };
+        for (at, &shape) in shapes.iter().enumerate() {
+            if shape != NOWHERE && is_wanted[shape as usize] {
+                let (sheet, row, column) = engine.store.place(((number as u32) << 8) | at as u32);
+                found.push(packed(sheet, row, column));
+            }
+        }
+    }
+    give(&found)
+}
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn word_at(engine: *mut Engine, id: u32) -> usize {
+    let text = unsafe { &*engine }.words.at(id);
+    let into = room(text.len().div_ceil(8)) as *mut u8;
+    unsafe { std::ptr::copy_nonoverlapping(text.as_ptr(), into, text.len()) };
+    text.len()
+}
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn settle(engine: *mut Engine) {
+    unsafe { &mut *engine }.lines.clear();
+}
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn size_of(engine: *mut Engine, what: i32) -> usize {
+    let engine = unsafe { &mut *engine };
+    match what {
+        0 => engine.sizes().0,
+        1 => engine.sizes().1,
+        2 => engine.differing.len(),
+        3 => engine.unsure.len(),
+        _ => engine.store.tiles.len(),
+    }
+}
