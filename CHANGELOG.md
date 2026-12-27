@@ -4,6 +4,7 @@
 
 ### Fixed
 
+- A Word file with a new drawing canvas opens after export. Before, the canvas used a prefix that the file did not declare, and Word cannot read such a file.
 - A workbook written by openpyxl stays valid when a sheet is added. Before, the exported file could not be opened, because the new sheet used a prefix that the file declares only on its other sheets. The check of Office files now finds such a prefix.
 - A cell from Google Sheets that uses a function Excel does not have, such as `GOOGLEFINANCE`, shows the last answer that its file holds, as in Excel. Before, it and everything behind it stayed without an answer.
 - The check of a financial model ties the cash of a yearly summary to the cash flow on the same sheet. Before, it compared years with the months of another sheet and reported a difference that was not there.
