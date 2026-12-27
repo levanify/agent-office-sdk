@@ -76,7 +76,8 @@ export function cashTies(book: WorkbookReader, lines: readonly Line[]): readonly
         return above.slice(-1)
       })
   return held.flatMap((one) => {
-    const end = ends.find((l) => l.sheet === one.sheet && l.row > one.row) ?? ends[0]
+    const near = ends.filter((l) => l.sheet === one.sheet),
+      end = near.find((l) => l.row > one.row) ?? near.at(-1) ?? ends[0]
     return end === undefined || end === one
       ? []
       : compared('cash', 'Cash ties to the cash flow', one, [end], sideBySide(book, one, [end]))

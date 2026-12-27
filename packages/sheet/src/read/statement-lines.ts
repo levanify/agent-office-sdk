@@ -58,7 +58,7 @@ export function sideBySide(book: WorkbookReader, one: Line, others: readonly Lin
       )
     return byColumn.size >= 2
       ? (column: number) => other.numbers.get(byColumn.get(column) ?? 0)
-      : (column: number) => other.numbers.get(column)
+      : (column: number) => (here.size >= 2 && there.size >= 2 ? undefined : other.numbers.get(column))
   })
   return [...one.numbers]
     .flatMap(([column, value]): readonly Compared[] => {

@@ -94,6 +94,21 @@ describe('checks of a financial model', () => {
       ['differs', "'Balance sheet'!E2"],
     ])
   })
+  it('F11 ties cash to the cash flow above it on the same sheet, not to that of another sheet', () => {
+    const summary = [
+      years,
+      across('Closing cash balance', () => 900),
+      across('Cash and cash equivalents', (c) => `=${c}2`),
+      across('Total assets', (c) => `=${c}3`),
+    ]
+    const { checks } = checksIn(flow(running), summary)
+    expect(checks.filter((c) => c.kind === 'cash').map((c) => c.passes)).toEqual([true])
+  })
+  it('F11 does not compare the cash of years with that of months', () => {
+    const months = ['USD m', 'Jan 2025', 'Feb 2025', 'Mar 2025', 'Apr 2025', 'May 2025'],
+      { checks } = checksIn(flow(running).with(0, months), balance(debt))
+    expect(checks.map((c) => c.kind)).toEqual(['balance'])
+  })
   it('F11 finds a cost with the wrong sign and costs that follow two ways', () => {
     const odd = checksIn(flow(running, ['Operating costs', -60, -60, 60, -60, -60]), balance(debt))
     expect(failing(odd.checks)).toEqual([['sign', "'Cash flow'!D3"]])
