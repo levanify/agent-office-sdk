@@ -148,6 +148,7 @@ export class Desktop implements Workplace {
     return this.#cells.sheet(this.sheet)?.parts.oldFormulaRules === true
   }
   get sheetCount(): number {
+    this.#ask('names')
     return this.#cells.count
   }
   get today(): number {

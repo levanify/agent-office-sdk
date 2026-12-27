@@ -15,6 +15,8 @@
 
 - The first change after a workbook opens no longer works out again the lists that opening just worked out. In large models with many lists it takes a small part of the time it took.
 - The Rust engine also works out circular formulas behind a list that grows or shrinks. Before, the usual engine did that part.
+- Adding an empty sheet to a large model no longer calculates the whole model again. In one model with 220,000 heavy formulas it took 11 seconds, and the server kept everybody else waiting. It now takes 13 ms, and the first change after it 3 seconds instead of 9.
+- A new empty file is made at once, also while all file workers read or write large files.
 
 ## 0.1.0-beta.8 (27 December 2026)
 

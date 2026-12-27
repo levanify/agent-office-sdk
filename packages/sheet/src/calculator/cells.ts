@@ -22,8 +22,8 @@ export const besideOwner = 0.5
 export type LineReading = 'from an index' | 'cell by cell'
 export class Cells {
   readonly #book: WorkbookReader
-  readonly #sheets: readonly SheetCells[]
-  readonly #numbers: ReadonlyMap<SheetId, number>
+  readonly #sheets: SheetCells[]
+  readonly #numbers: Map<SheetId, number>
   readonly #nodes: CellNode[] = []
   readonly #readsLines: LineReading
   #calculations = 0
@@ -44,6 +44,13 @@ export class Cells {
     this.#numbers = new Map(book.sheets.map((s, i) => [s.id, i]))
     start(this.#filling())
   }
+  readonly takeNewSheets = (): void => {
+    for (const sheet of this.#book.sheets.slice(this.#sheets.length)) {
+      const number = this.#sheets.length
+      this.#sheets.push(new SheetCells(sheet, number, this.#nodes, this.#rust))
+      this.#numbers.set(sheet.id, number)
+    }
+  };
   *#filling(): Steps<void> {
     for (const cells of this.#sheets) yield* this.#fill(cells)
   }
