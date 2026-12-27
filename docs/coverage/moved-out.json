@@ -2802,36 +2802,6 @@
       "now": "7cba4d1a3e1cc594524e149471c8f6ee2850a85f88495485590c700ded05a653"
     },
     {
-      "path": "packages/checks/src/engines/legacy-read.test.ts",
-      "before": "341fc4a6b820e51a7fc8712228a2ba12aaaf2302b25e1fff9780e14cf4072bfd",
-      "now": "5706ef8733318cb83a440325abd5a349b0236d71e7d80d85f77e24188b819487"
-    },
-    {
-      "path": "packages/checks/src/engines/legacy-layout.test.ts",
-      "before": "3d8796939e5c9350ed26c7c868732215ac57ae4c18a5090ac75319c54e4039e0",
-      "now": "b07fcb5b8ed3f55263e545390f0ea7315d27ce88bf2f355b1c335b5a5fb9c520"
-    },
-    {
-      "path": "packages/checks/src/engines/binary-intersection.test.ts",
-      "before": "49267ad6d69626f8b2d6375eedf4e0b7f2632d13bcbffecb60019d3f775bf71a",
-      "now": "38e81160265effd3bb14de5a42cde2cfa80bf71366c218bdd97e0584d81be715"
-    },
-    {
-      "path": "packages/checks/src/engines/native-name-constants.test.ts",
-      "before": "0c755679012c7e0b5552da6ec8a50bf380a3d2f5f4b31d19132625109f0ab8cb",
-      "now": "2fe0b2e28742d749398e968508f073a710c53e0adc2a27eee21996832574ed6f"
-    },
-    {
-      "path": "packages/checks/src/engines/legacy-open.test.ts",
-      "before": "8ee56202ca520e9244c5d66aa09ddb62d3bc40d72467e1835a95f33c02dfc4cb",
-      "now": "07fcd6fc12ced07a644c6bd4cd759e6425e620e1c81d8f672b129379785bde13"
-    },
-    {
-      "path": "packages/checks/src/engines/legacy-looks.test.ts",
-      "before": "0000000000000000000000000000000000000000000000000000000000000000",
-      "now": "15c239225a92e529df6a6ef9625a2f16677a556cfa7430ce9afece7df5999b61"
-    },
-    {
       "path": "packages/sheet/src/file/write-xls.ts",
       "before": "69c8c7607b63522e00f945d3cae5cc93ff31900440fa6c80894434a829a665f0",
       "now": "e6740251f9d1d2d892f1e11a884b2cee0b160b8ee0cfda10791d1a13648dcdf0"
@@ -2895,11 +2865,6 @@
       "path": "packages/sheet/src/file/xlsb-appearance.ts",
       "before": "9f7132aac8b28d574cb4c036fa5d3434749fab89c58966241d4481871daec5be",
       "now": "da69044148c6a801bfcfd52350195d75748854ba4cdf6424a3ef06bceec3416e"
-    },
-    {
-      "path": "packages/checks/src/engines/binary-read.test.ts",
-      "before": "c68b6a383c6db97a9084194f00d7530da7befab84b7c9aba542da929a0f4553d",
-      "now": "7ef0ff16e5bd9367037039cd9fa1dedec6f45a531ad7ff73898b0ee56fd85e9e"
     },
     {
       "path": "packages/checks/src/engines/legacy-dimensions.test.ts",
