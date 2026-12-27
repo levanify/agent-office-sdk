@@ -599,7 +599,7 @@
     {
       "path": "packages/checks/factory/expanded/catalog-digests.data.ts",
       "before": "bb816e45303f90796874dadfdfd1f90a71cef0b5ee81472b41d5c95c314dbb62",
-      "now": "bc2e55ca531b4eaf386ea3097835604edac84c436c8903e9168ddd2323e70635"
+      "now": "35ecdc11940933445f85e371ffcfb375820455e3fa41bd661663e9d1f5482a3e"
     },
     {
       "path": "packages/checks/factory/expanded/catalog.ts",
@@ -1369,7 +1369,7 @@
     {
       "path": "packages/core/src/define/fetch-reply.ts",
       "before": "b0e380e99fcef124dc8654c56e23e49173697c0771e84eda732db3e008276b22",
-      "now": "14a162f7b16f44568cb7d68ce8ee898283da2e992f9a90dab304a684241ae06b"
+      "now": "a29b00fed41ded4d615077a9f1946e818629dcc2c15d09f97ea07f9a44d83268"
     },
     {
       "path": "packages/core/src/define/fields.ts",
@@ -2129,7 +2129,7 @@
     {
       "path": "packages/sheet/src/file/unsafe-shifts.test.ts",
       "before": "e2760c8a40e327aeb101c8e632a5ad9c845333b468e2ea7006a9e25f7936b46c",
-      "now": "be125b40bd12c8ab4089f27377387e8e02c854d4272d2b354d7fc26114263e60"
+      "now": "8c66c3346d6bdc1221c88a60d5c90cccdb925be13a8eba16563d81dfea0a6152"
     },
     {
       "path": "packages/sheet/src/model/open-workbook.ts",
@@ -2164,7 +2164,7 @@
     {
       "path": "packages/sheet/src/changing/format-rule-input.ts",
       "before": "4cfc2ee6a00e8f07384aaace22b3d75da71a174f82daa9ed488fc5179ca3310f",
-      "now": "8423792debe386dd153d04c0b71770a586e785b82b56822fcc2eda1185e2b004"
+      "now": "c98b59bc1ffbf6218f377c69a9d275147f417234389ea79fd6ac38ceeb2e6141"
     },
     {
       "path": "packages/sheet/src/file/format-rules.ts",
@@ -2439,7 +2439,7 @@
     {
       "path": "packages/sheet/src/file/read-cells.ts",
       "before": "2b821769eb2d55b42421453371680198fccdadc93d3387d33c244366b985dfb7",
-      "now": "184653a008311ad6d97b31d4d8c0b8f1b70e53a54ca5b492ba64dafe3750eb29"
+      "now": "091d4987724383c755c940952ee08366b0e7bcce5e3c8991a9ba640dd6fa2fa5"
     },
     {
       "path": "packages/sheet/src/calculator/record-test.ts",
@@ -2610,6 +2610,11 @@
       "path": "packages/server/src/artifacts/requested-files.ts",
       "before": "337641ebecfc839e6773b6ec1bf5037e5407ee1b4e5c9884250ac1614fe26e30",
       "now": "e94f2d57b003fe352239455e90e75c2998d46ceb56cac7b2b5ea7922248ec31e"
+    },
+    {
+      "path": "packages/checks/src/server/short-and-useful-replies.test.ts",
+      "before": "7c8e6846e93f8ebfd6514013ba4aa8b05cc776f9e2f8e06460d570782500a340",
+      "now": "a80deefeb38f072ff53cf11ac36b00f5709aca9bb5d15bf26b14f0293e1f10eb"
     }
   ]
 }
