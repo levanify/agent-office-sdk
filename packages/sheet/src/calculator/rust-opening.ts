@@ -1,6 +1,7 @@
 import { atOnce, neverOver, type IsOver, type Steps } from '@office/core'
 import { shownValue, type Scalar } from '../model/cell.ts'
 import type { CellNode } from './cell-node.ts'
+import type { Calculation } from '../model/workbook.ts'
 import type { Before, Evaluation } from './evaluation.ts'
 import type { Answer, CellAt, ChangedCell } from './rust-answers.ts'
 import type { RustCells } from './rust-cells.ts'
@@ -18,13 +19,16 @@ export class RustOpening {
   readonly #rust: RustCells
   readonly #workings: Workings
   readonly #evaluation: Evaluation
+  readonly #settings: Calculation
   readonly #leftOff: CellNode[] = []
-  constructor(rust: RustCells, workings: Workings, evaluation: Evaluation) {
+  constructor(rust: RustCells, workings: Workings, evaluation: Evaluation, settings: Calculation) {
+    this.#settings = settings
     this.#rust = rust
     this.#workings = workings
     this.#evaluation = evaluation
   }
   *run(isOver: IsOver): Steps<readonly CellNode[]> {
+    this.#rust.calmLoops(this.#settings, true)
     const left = yield* this.#ran(isOver),
       { cells } = this.#workings
     for (const node of cells.wakeAll([...this.#rust.differing, ...cells.takeStale()]))
@@ -35,7 +39,8 @@ export class RustOpening {
     }
     return left
   }
-  readonly again = (): RanAgain => {
+  readonly again = (quietLoops: boolean): RanAgain => {
+    this.#rust.calmLoops(this.#settings, quietLoops)
     this.#rust.later.putOffLists(true)
     const left = atOnce(this.#ran(neverOver)),
       { cells } = this.#workings,
@@ -62,6 +67,7 @@ export class RustOpening {
       },
       answer: this.#answer,
       goRound: this.#goRound,
+      circleSolved: this.#circleSolved,
     })
     evaluation.partnerWith({
       look: (node) => {
@@ -128,6 +134,19 @@ export class RustOpening {
         values.push(block === undefined ? null : shownIn(block, { row: node.row + r, column: node.column + c }, node))
     this.#rust.tellBlock(size, values)
     return true
+  }
+  readonly #circleSolved = (cells: readonly CellAt[], rounds: number, residual: number): void => {
+    const report: NonNullable<CellNode['iteration']> = { state: 'converged', rounds, residual }
+    for (const at of cells) {
+      const node = this.#awake(at)
+      if (node === undefined) continue
+      this.#evaluation.recordBefore(node, this.#savedOf(node))
+      node.value = this.#rust.peek(at.sheet, at.row, at.column)
+      node.state = 'calculated'
+      node.relies = false
+      node.iteration = report
+      this.#evaluation.backInLoops([node])
+    }
   }
   readonly #goRound = (cells: readonly CellAt[]): boolean => {
     const members = cells.flatMap((at) => this.#awake(at) ?? [])

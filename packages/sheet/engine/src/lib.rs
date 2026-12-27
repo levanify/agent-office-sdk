@@ -1,6 +1,7 @@
 mod ahead;
 mod angles;
 mod annuity;
+mod calm;
 mod change;
 mod dates;
 mod decimals;
@@ -19,6 +20,7 @@ mod lines;
 mod lists;
 mod lookups;
 mod maths;
+mod memory;
 mod places;
 mod program;
 mod quiet;
@@ -134,6 +136,11 @@ unsafe fn solve(engine: *mut Engine) {
     let count = give(&places(unsafe { &*engine }, &members));
     if unsafe { &mut *engine }.circle_stands_still(&members) {
         unsafe { circle_stands(count) };
+        return;
+    }
+    if let Some(residual) = unsafe { &mut *engine }.stays_calm(&members) {
+        unsafe { &mut *engine }.solved(&members, true);
+        unsafe { circle_solved(count, 1, residual) };
         return;
     }
     match unsafe { &mut *engine }.go_rounds(&mut members) {
@@ -357,6 +364,10 @@ pub unsafe extern "C" fn was_reached(engine: *mut Engine, sheet: u32, row: u32, 
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn begin_change(engine: *mut Engine, most_rounds: u32, enough: f64) {
     unsafe { &mut *engine }.begin_change(most_rounds, enough);
+}
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn calm_loops(engine: *mut Engine, enough: f64) {
+    unsafe { &mut *engine }.calm.enough = enough;
 }
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn touch(engine: *mut Engine, sheet: u32, row: u32, column: u32) {

@@ -12,6 +12,7 @@ export interface RustExports {
   readonly add_shape: Taking<2>
   readonly put_cells: Taking<3>
   readonly run: Taking<2>
+  readonly calm_loops: Taking<2>
   readonly tell: Taking<2>
   readonly look_at: Taking<4>
   readonly peek: Taking<4>

@@ -20,7 +20,7 @@ pub enum Rounds {
     NotOurs,
 }
 
-fn gap(now: Scalar, was: Scalar) -> f64 {
+pub fn gap(now: Scalar, was: Scalar) -> f64 {
     match (now, was) {
         (Scalar::Number(now), Scalar::Number(was)) => (now - was).abs(),
         (Scalar::Number(now), Scalar::Null) => now.abs(),

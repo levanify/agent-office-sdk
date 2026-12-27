@@ -111,6 +111,10 @@ impl Engine {
                 }
                 self.spread(name, &blocks, |engine, values| engine.operate(by, last, values[0], values[1]))
             }
+            Node::Call { function, inputs, arrays, twin } if function.repeats() => {
+                let called = Called::Ours(*function, twin.as_deref());
+                self.once(frame, at, |engine| settled(engine.call(frame, called, inputs, *arrays)))
+            }
             Node::Call { function, inputs, arrays, twin } => {
                 settled(self.call(frame, Called::Ours(*function, twin.as_deref()), inputs, *arrays))
             }

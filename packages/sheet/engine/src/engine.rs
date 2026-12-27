@@ -3,6 +3,7 @@ use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 
 use crate::ahead::Ahead;
+use crate::calm::Calm;
 use crate::change::Change;
 use crate::formats::Format;
 use crate::graph::Graph;
@@ -10,6 +11,7 @@ use crate::later::Later;
 use crate::lines::Lines;
 use crate::lists::{Lists, shown};
 use crate::maths::agree;
+use crate::memory::Memory;
 use crate::places::Places;
 use crate::program::Shape;
 use crate::scalar::{Block, Failure, Found, Range, Scalar, Stop, Value};
@@ -92,10 +94,12 @@ pub struct Engine {
     too_long: HashSet<u32>,
     pub saved: HashMap<u32, Scalar>,
     pub change: Change,
+    pub calm: Calm,
     pub ahead: Ahead,
     pub lists: Lists,
     pub later: Later,
     pub depth: u32,
+    pub memory: Memory,
     pub nested: u32,
     pub formats: HashMap<u32, Option<Rc<Format>>>,
 }
@@ -180,6 +184,9 @@ impl Engine {
             self.spend(text.len() as u32 * 3)?;
         }
         Ok(Scalar::Text(self.words.of(text)))
+    }
+    pub fn spent(&self) -> u64 {
+        self.spent
     }
     pub fn spend(&mut self, steps: u32) -> Found<()> {
         self.spent += steps as u64;
@@ -335,11 +342,16 @@ impl Engine {
             Answer::Settled | Answer::Grown => {
                 let told = self.told;
                 self.finish(id, None);
+                let is_circle = self.store.marks(id) & STEP == JOINED || !self.circle.is_empty();
+                if is_circle && self.is_calm_wanted() {
+                    self.calm.asked.insert(id);
+                }
                 if self.store.marks(id) & STEP == JOINED {
                     self.store.set_value(id, told);
                     self.show_first(id);
                 } else if !self.circle.is_empty() {
-                    self.told_block = None;
+                    self.closing = Some(told);
+                    self.calm.told = self.told_to(id);
                 } else if self.store.marks(id) & (STEP | UNSURE) == 0 {
                     self.note_if_changed(id, self.store.value(id), told);
                     self.store.set_value(id, told);
@@ -536,6 +548,10 @@ impl Engine {
                 self.doubt(member);
             }
         } else if members.len() > 1 || self.saw_itself {
+            if self.is_calm_wanted() {
+                before.push((id, self.store.value(id)));
+                self.calm.before = before;
+            }
             self.circle = members;
             self.closing = found;
         } else if let Some(value) = found {
@@ -572,6 +588,7 @@ impl Engine {
         }
         let (sheet, row, column) = self.store.place(id);
         let frame = Frame { sheet, row, column, shape, words: Default::default(), given: Default::default() };
+        self.memory.clear();
         let value = match self.eval(&frame, frame.shape.top) {
             Err(Stop::Fail(failure)) if frame.shape.arrays => Value::One(Scalar::Failure(failure)),
             found => found?,

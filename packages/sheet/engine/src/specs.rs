@@ -203,6 +203,10 @@ impl Function {
         matches!(self, Function::XLookup | Function::Row | Function::Column)
             || self.spec().is_some_and(|spec| spec.gives_list)
     }
+    pub fn repeats(self) -> bool {
+        use Function::{ByColumn, ByRow, MakeArray, Map, Reduce, Scan};
+        matches!(self, Map | Reduce | Scan | ByRow | ByColumn | MakeArray)
+    }
     pub fn goes_apart(self) -> bool {
         self.spec().is_some_and(|spec| spec.takes.iter().any(|slot| slot.kind.is_one()))
             || matches!(

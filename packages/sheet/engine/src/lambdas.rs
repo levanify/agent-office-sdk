@@ -4,9 +4,10 @@ use crate::engine::{Engine, Frame};
 use crate::formula::settled;
 use crate::functions::Function;
 use crate::inputs::Inputs;
+use crate::memory::same;
 use crate::scalar::{Block, Failure, Found, Lambda, Range, Scalar, Stop, Value};
 
-const DEEPEST: u32 = 12;
+const DEEPEST: u32 = 128;
 const EACH_CALL: u32 = 128;
 const LARGEST: f64 = 1_048_576.0;
 
@@ -30,7 +31,23 @@ fn line_of(from: &Value, block: &Block, across: bool, line: u32) -> Value {
 }
 
 impl Engine {
+    fn frame_for(frame: &Frame, lambda: &Lambda) -> Frame {
+        let mut words = lambda.words.clone();
+        let most = lambda.slots.iter().map(|&slot| slot as usize + 1).max().unwrap_or(0);
+        words.resize(words.len().max(most), None);
+        Frame {
+            sheet: frame.sheet,
+            row: frame.row,
+            column: frame.column,
+            shape: frame.shape.clone(),
+            words: words.into(),
+            given: Default::default(),
+        }
+    }
     pub fn apply(&mut self, frame: &Frame, lambda: &Lambda, inputs: Vec<Value>) -> Found<Value> {
+        self.apply_in(&Self::frame_for(frame, lambda), lambda, inputs)
+    }
+    fn apply_in(&mut self, own: &Frame, lambda: &Lambda, inputs: Vec<Value>) -> Found<Value> {
         if inputs.len() < lambda.least || inputs.len() > lambda.slots.len() {
             return Ok(Value::failure(Failure::Value));
         }
@@ -38,25 +55,13 @@ impl Engine {
             return Err(Stop::Later);
         }
         self.spend(EACH_CALL)?;
-        let mut words = lambda.words.clone();
+        own.given.borrow_mut().clear();
         let mut inputs = inputs.into_iter();
         for &slot in &lambda.slots {
-            let slot = slot as usize;
-            if words.len() <= slot {
-                words.resize(slot + 1, None);
-            }
-            words[slot] = Some(inputs.next().unwrap_or(Value::LeftOut));
+            own.words.borrow_mut()[slot as usize] = Some(inputs.next().unwrap_or(Value::LeftOut));
         }
-        let own = Frame {
-            sheet: frame.sheet,
-            row: frame.row,
-            column: frame.column,
-            shape: frame.shape.clone(),
-            words: words.into(),
-            given: Default::default(),
-        };
         self.depth += 1;
-        let found = settled(self.eval(&own, lambda.body));
+        let found = settled(self.eval(own, lambda.body));
         self.depth -= 1;
         found
     }
@@ -94,6 +99,7 @@ impl Engine {
                 let Some(run) = given.last_lambda() else {
                     return Err(Stop::Fail(Failure::Value));
                 };
+                let own = Self::frame_for(frame, &run);
                 let over = given.values_before_last();
                 let mut blocks = Vec::with_capacity(over.len());
                 for value in &over {
@@ -112,19 +118,20 @@ impl Engine {
                             }
                         });
                         let inputs = inputs.collect();
-                        waits |= !self.gives_one(frame, &run, inputs, &mut values)?;
+                        waits |= !self.gives_one(&own, &run, inputs, &mut values)?;
                     }
                 }
                 Ok(Value::block(rows, columns, values))
             }
             Function::ByRow | Function::ByColumn => {
                 let (from, run) = (given.value(0), given.lambda(1));
+                let own = Self::frame_for(frame, &run);
                 let block = self.block(frame, &from)?;
                 let across = function == Function::ByRow;
                 let count = if across { block.rows } else { block.columns };
                 let mut values = Vec::with_capacity(count as usize);
                 for line in 0..count {
-                    waits |= !self.gives_one(frame, &run, vec![line_of(&from, &block, across, line)], &mut values)?;
+                    waits |= !self.gives_one(&own, &run, vec![line_of(&from, &block, across, line)], &mut values)?;
                 }
                 Ok(if across { Value::block(count, 1, values) } else { Value::block(1, count, values) })
             }
@@ -135,11 +142,12 @@ impl Engine {
                     return Err(Stop::Fail(Failure::Value));
                 }
                 let run = given.lambda(2);
+                let own = Self::frame_for(frame, &run);
                 let mut values = Vec::with_capacity((rows * columns) as usize);
                 for row in 1..=rows as u32 {
                     for column in 1..=columns as u32 {
                         let place = vec![Value::number(row as f64), Value::number(column as f64)];
-                        waits |= !self.gives_one(frame, &run, place, &mut values)?;
+                        waits |= !self.gives_one(&own, &run, place, &mut values)?;
                     }
                 }
                 Ok(Value::block(rows as u32, columns as u32, values))
@@ -147,9 +155,9 @@ impl Engine {
         };
         if waits { Err(Stop::Need) } else { found }
     }
-    fn gives_one(&mut self, frame: &Frame, run: &Lambda, inputs: Vec<Value>, into: &mut Vec<Scalar>) -> Found<bool> {
-        let found = match self.apply(frame, run, inputs) {
-            Ok(found) => self.only_one(frame, &found),
+    fn gives_one(&mut self, own: &Frame, run: &Lambda, inputs: Vec<Value>, into: &mut Vec<Scalar>) -> Found<bool> {
+        let found = match self.apply_in(own, run, inputs) {
+            Ok(found) => self.only_one(own, &found),
             Err(stop) => Err(stop),
         };
         into.push(match found {
@@ -161,6 +169,8 @@ impl Engine {
     fn folded(&mut self, frame: &Frame, keeps_all: bool, given: &Inputs) -> Found<Value> {
         let (start, over, run) = (given.value(0), given.value(1), given.lambda(2));
         let block = self.block(frame, &over)?;
+        let own = Self::frame_for(frame, &run);
+        let reads_next = run.slots.get(1).is_none_or(|slot| self.words_outside(frame, run.body).contains(slot));
         let mut has_begun = !matches!(start, Value::LeftOut);
         let mut so_far = match start {
             Value::LeftOut => Value::One(Scalar::Null),
@@ -168,12 +178,18 @@ impl Engine {
             start => start,
         };
         let mut values = Vec::new();
-        for row in 0..block.rows {
+        'all: for row in 0..block.rows {
             for column in 0..block.columns {
                 let next = cell_of(&over, &block, row, column);
                 so_far = if has_begun {
-                    let found = self.apply(frame, &run, vec![so_far, next])?;
-                    if keeps_all { Value::One(self.only_one(frame, &found)?) } else { found }
+                    let before = so_far.clone();
+                    let found = self.apply_in(&own, &run, vec![so_far, next])?;
+                    let found = if keeps_all { Value::One(self.only_one(frame, &found)?) } else { found };
+                    if !reads_next && same(&before, &found) {
+                        so_far = found;
+                        break 'all;
+                    }
+                    found
                 } else if keeps_all {
                     Value::One(block.at(row, column))
                 } else {
@@ -184,6 +200,9 @@ impl Engine {
                     values.push(self.one(frame, &so_far)?);
                 }
             }
+        }
+        if keeps_all && values.len() < block.values.len() {
+            values.resize(block.values.len(), self.one(frame, &so_far)?);
         }
         Ok(if keeps_all { Value::block(block.rows, block.columns, values) } else { so_far })
     }
