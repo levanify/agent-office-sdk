@@ -65,7 +65,7 @@ it('F01 opens an XLS file with a long name, a broken format, a number that is no
     book.dispose()
   }
 })
-function manyCells(ending: 'Xls' | 'Xlsb'): void {
+function lastOfMany(ending: 'Xls' | 'Xlsb'): unknown {
   const book = workbooks.create('Large', host()),
     values = Array.from({ length: 21_000 }, (_, row) => Array.from({ length: 10 }, (__, column) => row * 10 + column))
   try {
@@ -77,7 +77,7 @@ function manyCells(ending: 'Xls' | 'Xlsb'): void {
       'Large.' + ending.toLowerCase(),
     )
     try {
-      expect(value(value(again.range('Data!J21000')).read()).cells[0]?.[0]?.value).toBe(209_999)
+      return value(value(again.range('Data!J21000')).read()).cells[0]?.[0]?.value
     } finally {
       again.dispose()
     }
@@ -86,8 +86,8 @@ function manyCells(ending: 'Xls' | 'Xlsb'): void {
   }
 }
 it('F01 writes and reads an XLS file with more than 200,000 cells [cap:SH-74]', () => {
-  manyCells('Xls')
+  expect(lastOfMany('Xls')).toBe(209_999)
 })
 it('F01 writes and reads an XLSB file with more than 200,000 cells [cap:SH-78]', () => {
-  manyCells('Xlsb')
+  expect(lastOfMany('Xlsb')).toBe(209_999)
 })
