@@ -7,6 +7,7 @@ export class Signals {
   readonly tooMuch = new Signal('This takes more work than there is time for')
   readonly noDay = new Signal('Nobody has said what day it is')
   readonly noDraw = new Signal('This random number stays as it is')
+  readonly waiting = new Signal('This waits for another cell')
   readonly tooDeep = new Signal('This has to be taken apart first')
   readonly leavesOpen = (problem: unknown): boolean =>
     problem === this.onlyExcel ||

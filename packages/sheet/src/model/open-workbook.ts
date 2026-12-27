@@ -123,6 +123,10 @@ export class Workbook implements WorkbookReader, WritesMargin {
   get calculator(): object | undefined {
     return this.#calculator
   }
+  #timesEdited = 0
+  get timesEdited(): number {
+    return this.#timesEdited
+  }
   get settled(): boolean {
     return this.#cells.length === 0 && !this.#everything && this.#movedBeside.size === 0 && this.#offered.length === 0
   }
@@ -171,6 +175,7 @@ export class Workbook implements WorkbookReader, WritesMargin {
     const here = this.#writesIn(sheet, row),
       before = here.putCell(row, column, next)
     this.#cells.push({ sheet, row, column })
+    this.#timesEdited++
     if (before?.formula !== next?.formula) this.#reach?.changed({ sheet, row, column })
     if (before?.style !== next?.style) this.#movedBeside.add('looks')
     if (fillsBlock(before) || fillsBlock(next)) this.#everything = true

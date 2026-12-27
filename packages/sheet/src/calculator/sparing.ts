@@ -36,6 +36,9 @@ export class Sparing {
   sitAt(ripple: Ripple | undefined): void {
     this.#ripple = ripple
   }
+  readonly ranksFrom = (rank: number): void => {
+    this.#rank = Math.max(this.#rank, rank)
+  }
   begin(trying: boolean): void {
     this.#resting = trying
   }

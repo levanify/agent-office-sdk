@@ -2,7 +2,8 @@ import type { Scalar } from '../model/cell.ts'
 import { failures, type Block } from '../values/value.ts'
 import { steps, type CellNode } from './cell-node.ts'
 
-export function shownIn(block: Block, node: CellNode, owner: CellNode): Scalar {
+type Position = Pick<CellNode, 'row' | 'column'>
+export function shownIn(block: Block, node: Position, owner: CellNode): Scalar {
   const down = node.row - owner.row,
     right = node.column - owner.column
   if (owner.kind === 'spilling') return down < block.rows && right < block.columns ? (block.at(down, right) ?? 0) : null

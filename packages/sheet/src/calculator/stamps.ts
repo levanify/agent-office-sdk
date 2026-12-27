@@ -32,6 +32,7 @@ const mergedOn = (sheet: SheetReader): string =>
     })
     .sort()
     .join()
+export const titlesOf = ({ title, sheets }: WorkbookReader): string => [title, ...sheets.map((s) => s.name)].join('|')
 export function stampOf(book: WorkbookReader, kind: BesideCells, { node, ranges, sheetAt, moment }: Asked): string {
   const each = (say: (sheet: SheetReader, range: Range) => string): string =>
     ranges
@@ -52,7 +53,7 @@ export function stampOf(book: WorkbookReader, kind: BesideCells, { node, ranges,
     case 'draws':
       return `${book.calculation.random}`
     case 'names':
-      return [book.title, ...book.sheets.map((s) => s.name)].join('|')
+      return titlesOf(book)
     case 'places':
       return `${node.at.sheet}:${node.at.row}:${node.at.column} ${ranges.map(spanOf).join(' ')}`
     case 'merges': {

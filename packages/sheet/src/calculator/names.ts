@@ -23,12 +23,13 @@ export interface Reach {
   readonly ranges: readonly Range[]
   readonly text: string
   readonly wanders: boolean
+  readonly readsNames: boolean
   readonly still: boolean
   readonly asks: readonly BesideCells[]
 }
 type Spot = CellNode['at']
 const deepestNames = 200,
-  nowhere: Readonly<Reach> = { ranges: [], text: '', wanders: false, still: true, asks: [] }
+  nowhere: Readonly<Reach> = { ranges: [], text: '', wanders: false, readsNames: false, still: true, asks: [] }
 const spanOf = ({ sheet, fromRow, fromColumn, toRow, toColumn }: Range): string =>
   `${sheet}:${fromRow}:${fromColumn}:${toRow}:${toColumn}`
 class Followed {
@@ -122,6 +123,8 @@ export class Names {
           (_, i) => new Range(Math.min(from, last) + i, box.fromRow, box.fromColumn, box.toRow, box.toColumn),
         )
   }
+  readonly meaning = (mentions: readonly Mention[], at: Spot): string =>
+    this.#reachBelow({ mentions, pointsElsewhere: false, readsNames: false, asks: [] }, at, new Followed(), 0).text
   readonly reach = (pattern: Pattern, at: Spot): Reach => {
     const known = this.#still.get(pattern)?.get(at.sheet)
     if (known !== undefined) return known
@@ -132,7 +135,12 @@ export class Names {
     return reach
   }
   #reachBelow(
-    { mentions, pointsElsewhere, asks }: Pick<Pattern, 'mentions' | 'pointsElsewhere' | 'asks'>,
+    {
+      mentions,
+      pointsElsewhere,
+      readsNames,
+      asks,
+    }: Pick<Pattern, 'mentions' | 'pointsElsewhere' | 'readsNames' | 'asks'>,
     at: Spot,
     seen: Followed,
     deep: number,
@@ -142,6 +150,7 @@ export class Names {
       ranges: found.flatMap((r) => r.ranges),
       text: found.map((r) => r.text).join(';'),
       wanders: pointsElsewhere || found.some((r) => r.wanders),
+      readsNames: readsNames || found.some((r) => r.readsNames),
       still: found.every((r) => r.still),
       asks: [...new Set([...asks, ...found.flatMap((r) => r.asks)])],
     }
@@ -172,6 +181,7 @@ export class Names {
           ranges: [...own.ranges, ...inner.ranges],
           text: `${own.text}(${inner.text})`,
           wanders: inner.wanders,
+          readsNames: inner.readsNames,
           still: !named.moves && inner.still,
           asks: inner.asks,
         }
@@ -181,5 +191,12 @@ export class Names {
 }
 function reachOver(text: string, values: readonly Value[]): Reach {
   const ranges = rangesIn(values)
-  return { ranges, text: `${text} ${ranges.map(spanOf).join(' ')}`, wanders: false, still: true, asks: [] }
+  return {
+    ranges,
+    text: `${text} ${ranges.map(spanOf).join(' ')}`,
+    wanders: false,
+    readsNames: false,
+    still: true,
+    asks: [],
+  }
 }

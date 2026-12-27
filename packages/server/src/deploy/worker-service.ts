@@ -1,10 +1,11 @@
 import { pdfiumFile } from './pdf-reading.ts'
+import type { EngineChoice } from './rust-engine.ts'
 import { fork } from 'node:child_process'
 import { createServer, type Server } from 'node:net'
 import { workerRuntime } from './worker-runtime.ts'
 import { greeting, receive, request, response, send } from './worker-channel.ts'
 
-export function workerService(kills: () => number, megabytes: number): Server {
+export function workerService(kills: () => number, megabytes: number, rustEngine?: EngineChoice): Server {
   let occupied = false
   return createServer((socket) => {
     if (occupied) {
@@ -50,7 +51,11 @@ export function workerService(kills: () => number, megabytes: number): Server {
     })
     child.send({
       entry: new URL('./file-worker.ts', import.meta.url).href,
-      gives: { fontFolder: new URL('../../../draw/fonts/', import.meta.url).href, pdfiumFile: pdfiumFile() },
+      gives: {
+        fontFolder: new URL('../../../draw/fonts/', import.meta.url).href,
+        pdfiumFile: pdfiumFile(),
+        ...(rustEngine === undefined ? {} : { rustEngine }),
+      },
       megabytes,
     })
   })

@@ -5,7 +5,7 @@ import { startServer, type StartOptions, type Started } from './start-server.ts'
 
 export interface LocalOptions extends Pick<
   StartOptions,
-  'people' | 'alsoFrom' | 'report' | 'appFolder' | 'plans' | 'pdfPages' | 'workerMemory'
+  'people' | 'alsoFrom' | 'report' | 'appFolder' | 'plans' | 'pdfPages' | 'rustEngine' | 'workerMemory'
 > {
   readonly port?: number
 }

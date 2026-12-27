@@ -1,16 +1,19 @@
 import { addAll } from '../model/extremes.ts'
-import type { Scalar } from '../model/cell.ts'
+import { shownValue, type Scalar } from '../model/cell.ts'
 import { hashed } from '../values/hashing.ts'
 import { Block, Lambda, Range, rangesIn } from '../values/value.ts'
+import { tellsOfAge } from './agreeing.ts'
 import type { CellNode } from './cell-node.ts'
 import type { Cells } from './cells.ts'
 import type { Desktop } from './desktop.ts'
 import type { Evaluation } from './evaluation.ts'
+import type { RustCells } from './rust-cells.ts'
 import type { Standing } from './standing.ts'
 import { textOf } from './programs.ts'
 import { referencesOf } from './resolving.ts'
 import { tableEdges } from './table-plan.ts'
 
+const mostWoken = 200_000
 const token = (value: Scalar): string =>
   value === null
     ? '_'
@@ -28,6 +31,7 @@ export class Reads {
   readonly #evaluation: Evaluation
   readonly #standing: Standing
   #tables = new Map<CellNode, string>()
+  readonly #withMany = new Set<CellNode>()
   #changed: ReadonlySet<CellNode> = new Set()
   constructor(cells: Cells, desk: Desktop, evaluation: Evaluation, standing: Standing) {
     this.#cells = cells
@@ -116,9 +120,11 @@ export class Reads {
     return found
   }
   #behindTable(owner: CellNode): string {
+    if (this.#withMany.has(owner)) return this.#behindMany(owner)
     const seen = new Set<CellNode>([owner]),
       waiting: Range[] = [...this.inputs(owner)]
-    let a = hashed(textOf(owner)),
+    let asleep = 0,
+      a = hashed(textOf(owner)),
       b = hashed(this.#standing.mayReadMore(owner) ? `round ${this.#evaluation.round}` : 'table')
     const add = (text: string): void => {
       a = (a + hashed(text)) >>> 0
@@ -129,6 +135,11 @@ export class Reads {
       const span = `${range.sheet}:${range.fromRow}:${range.fromColumn}:${range.toRow}:${range.toColumn}`
       if (!range.single && walked.has(span)) continue
       if (!range.single) walked.add(span)
+      asleep += this.#cells.asleepIn(range)
+      if (asleep > mostWoken) {
+        this.#withMany.add(owner)
+        return this.#behindMany(owner)
+      }
       this.#cells.each(range, (cell) => {
         this.#evaluation.finish(cell)
         const n = this.#toldBy(cell)
@@ -140,6 +151,24 @@ export class Reads {
       })
     }
     return `${seen.size}:${a}:${b}`
+  }
+  #behindMany(owner: CellNode): string {
+    const { rust } = this.#cells
+    if (rust === undefined || (this.#evaluation.mood !== 'opening' && this.#hasMoved(rust, owner)))
+      return `round ${this.#evaluation.round}`
+    return `${textOf(owner)} ${rust.contents} ${this.#stamps(owner, [])} ${hashed(this.#desk.names.everything)}`
+  }
+  #hasMoved(rust: RustCells, owner: CellNode): boolean {
+    return rust.differing.some((at) => {
+      const node = this.#cells.awake(at),
+        sheet = this.#cells.sheet(at.sheet),
+        row = sheet?.rows.keyAt(at.row),
+        column = sheet?.columns.keyAt(at.column)
+      if (row === undefined || column === undefined || (node !== undefined && (node.owner ?? node) === owner))
+        return false
+      const saved = shownValue(sheet?.cell(row, column))
+      return tellsOfAge({ saved, calculated: rust.peek(at.sheet, at.row, at.column) })
+    })
   }
   #toldBy(node: CellNode): CellNode {
     const { kind, owner, state } = node
@@ -158,7 +187,7 @@ export class Reads {
     const { kind, state, value } = node
     if (kind === 'typed') return token(value)
     const reach = this.#standing.reachOf(node),
-      said = `${textOf(node)}${reach?.text ?? ''}${reach?.wanders === true ? this.#desk.names.everything : ''}${this.#stamps(node, this.inputs(node))}`
+      said = `${textOf(node)}${reach?.text ?? ''}${reach?.readsNames === true ? this.#desk.names.everything : ''}${this.#stamps(node, this.inputs(node))}`
     return state === 'calculated' && !this.#evaluation.loops.has(node) && !this.#desk.asking('draws').has(node)
       ? said
       : `${said}${state}${token(value)}`

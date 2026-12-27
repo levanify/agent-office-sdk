@@ -35,7 +35,7 @@ export interface Words {
   readonly rest: Words | undefined
 }
 export type Run = (frame: Frame) => Value
-interface Slot {
+export interface Slot {
   readonly kind:
     'number' | 'strict' | 'text' | 'truth' | 'value' | 'values' | 'array' | 'arrays' | 'range' | 'lambda' | 'later'
   readonly skipped: boolean
@@ -57,6 +57,7 @@ export function takeAt(f: SheetFunction, at: number): Take {
   if (own === undefined) throw new Error(`${f.name} takes no such input`)
   return own
 }
+export const slotAt = (f: SheetFunction, at: number): Slot => slot(takeAt(f, at))
 export const fitsCount = (f: SheetFunction, count: number): boolean =>
   count >= f.least && count <= f.most && (f.again.length === 0 || (count - f.takes.length) % f.again.length === 0)
 
@@ -98,6 +99,18 @@ function made(desk: Desk, value: Value): Value {
   if (value instanceof Block) desk.spend(value.isKnownFinite ? 1 : value.filled.values.length / 8)
   return weighed(desk, finite(value))
 }
+function arrangedFor({ takes, again }: SheetFunction, taken: readonly unknown[]): readonly unknown[] {
+  const starred = takes.at(-1)?.endsWith('*') === true,
+    fixed = starred ? takes.length - 1 : takes.length,
+    group = again.length
+  if (starred) return fixed === 0 ? [taken] : [...taken.slice(0, fixed), taken.slice(fixed)]
+  if (group === 0) return taken
+  const groups: (readonly unknown[])[] = []
+  for (let i = fixed; i < taken.length; i += group) groups.push(taken.slice(i, i + group))
+  return [...taken.slice(0, fixed), groups]
+}
+export const calledWith = (f: SheetFunction, desk: Desk, taken: readonly unknown[]): Value =>
+  made(desk, f.calculate(desk, arrangedFor(f, taken)))
 const holdsOne = (value: Value): boolean => value instanceof Block && value.rows === 1 && value.columns === 1
 const firstOf = (desk: Desk, value: Value): Scalar =>
   value instanceof Range ? desk.read(value, 0, 0) : value instanceof Block ? value.at(0, 0) : desk.one(value)
@@ -113,19 +126,9 @@ export function callOf(f: SheetFunction, inputs: readonly Run[], spreads: Spread
   const regional = f.asks.includes('currency region')
   const slots = inputs.map((_, i) => slot(takeAt(f, i))),
     reads = inputs.map((_, i) => readsRange(f, i)),
-    starred = f.takes.at(-1)?.endsWith('*') === true,
-    fixed = starred ? f.takes.length - 1 : f.takes.length,
-    group = f.again.length,
     isIf = f.name === 'IF',
     isPointing = pointingFunctions.has(f.name),
     isRepeatable = repeatableFunctions.has(f.name)
-  const arranged = (taken: readonly unknown[]): readonly unknown[] => {
-    if (starred) return fixed === 0 ? [taken] : [...taken.slice(0, fixed), taken.slice(fixed)]
-    if (group === 0) return taken
-    const groups: (readonly unknown[])[] = []
-    for (let i = fixed; i < taken.length; i += group) groups.push(taken.slice(i, i + group))
-    return [...taken.slice(0, fixed), groups]
-  }
   const [test, whenTrue, whenFalse] = inputs
   const called = (frame: Frame, first?: Value): Value => {
     const taken: unknown[] = []
@@ -177,7 +180,7 @@ export function callOf(f: SheetFunction, inputs: readonly Run[], spreads: Spread
         taken.push(value)
       else return failed(value) ? value : failures.value
     }
-    if (many === undefined) return made(desk, f.calculate(desk, arranged(taken)))
+    if (many === undefined) return calledWith(f, desk, taken)
     const wide = many
     const eachTime =
       1 + taken.reduce((sum: number, t) => sum + (t instanceof Block ? (t.filled.rows * t.filled.columns) / 8 : 0), 0)
@@ -203,7 +206,7 @@ export function callOf(f: SheetFunction, inputs: readonly Run[], spreads: Spread
         if (kind !== 'value' && isFailure(read)) return read
         all[at] = read
       }
-      const result = made(desk, f.calculate(desk, arranged(all)))
+      const result = calledWith(f, desk, all)
       return f.gives === 'block' ? firstOf(desk, result) : result
     }
     const [tests] = blocks,

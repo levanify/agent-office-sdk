@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 import { about } from './about.ts'
 import { script, withJs } from './compile.mjs'
+import { buildEngine } from './engine.mjs'
 import { version } from './image-tag.mjs'
 import { compilerConfig, stopAtStrangers } from './only-this-copy.mjs'
 import { publicPackages, thirdParty } from './third-party.mjs'
@@ -16,7 +17,8 @@ const run = promisify(execFile),
 const names = await publicPackages(root)
 for (const name of names)
   if (!Object.hasOwn(about, name)) throw new Error('Describe the public package before packing it: ' + name)
-const extra = { draw: ['fonts'], server: ['migrations'] }
+const hasEngine = names.includes('sheet') && (await readdir(join(root, 'packages/sheet'))).includes('engine')
+const extra = { draw: ['fonts'], server: hasEngine ? ['migrations', 'engine'] : ['migrations'] }
 const isTest = (file) => /(\.test|\.cases|-cases\.data)\.tsx?$/.test(file),
   exists = (path) =>
     access(path).then(
@@ -182,6 +184,7 @@ if (!(await exists(join(root, 'app/dist/in-chat.html'))))
 for (const part of ['packages', 'types', 'archives']) await rm(join(out, part), { recursive: true, force: true })
 await mkdir(join(out, 'archives'), { recursive: true })
 await writeFile(join(out, 'THIRD-PARTY-LICENCES.txt'), await thirdParty(root))
+if (hasEngine) await buildEngine(root)
 const types = await declarations(config)
 for (const name of names) await build(name, types)
 for (const name of names) {

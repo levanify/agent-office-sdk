@@ -11,7 +11,7 @@ import type { CellFacts, Desk } from '../values/desk.ts'
 import type { LineIndex } from '../values/line-index.ts'
 import { Block, Lambda, LeftOut, Range, Several, failed, failures, rangesIn, type Value } from '../values/value.ts'
 import { agree } from './agreeing.ts'
-import { onlyValue } from './cell-grid.ts'
+import { asleep } from './cell-grid.ts'
 import type { CellNode } from './cell-node.ts'
 import { lastSpilled } from './last-spilled.ts'
 import type { Cells } from './cells.ts'
@@ -189,6 +189,7 @@ export class Desktop implements Workplace {
       take(this.read(range, 0, 0), 0, 0)
       return
     }
+    this.#cells.rust?.gather(range)
     const rows = grid.filledRows
     for (let i = grid.firstFrom(range.fromRow); i < rows.length; i++) {
       const row = rows[i] ?? 0
@@ -198,17 +199,12 @@ export class Desktop implements Workplace {
       this.spend((1 + Math.max(0, Math.min(range.toColumn, (line?.length ?? 0) - 1) - range.fromColumn + 1)) / 8)
       if (line === undefined) continue
       for (let c = range.fromColumn, last = Math.min(range.toColumn, line.length - 1); c <= last; c++) {
-        const id = line[c] ?? 0
-        if (id === onlyValue) {
-          if (take(values?.[c] ?? null, row - range.fromRow, c - range.fromColumn) === false) return
-          continue
-        }
-        const node = id === 0 ? undefined : this.#cells.node(id)
-        if (
-          node !== undefined &&
-          take(this.#evaluation.read(node), row - range.fromRow, c - range.fromColumn) === false
-        )
-          return
+        const id = line[c] ?? 0,
+          node = id > 0 ? this.#cells.node(id) : undefined
+        if (id >= 0 && node === undefined) continue
+        const asleepHere = id === asleep ? (this.#cells.plain(range.sheet, row, c) ?? null) : undefined,
+          value = node === undefined ? (asleepHere ?? values?.[c] ?? null) : this.#evaluation.read(node)
+        if (take(value, row - range.fromRow, c - range.fromColumn) === false) return
       }
     }
   }
@@ -281,6 +277,9 @@ export class Desktop implements Workplace {
   readonly spend = (work: number): void => {
     this.#evaluation.spend(work)
   }
+  get attempt(): Evaluation['attempt'] {
+    return this.#evaluation.attempt
+  }
   readonly onlyExcelKnows = (): never => {
     throw this.#evaluation.signals.onlyExcel
   }
@@ -350,7 +349,7 @@ export class Desktop implements Workplace {
       node = this.#cells.at(value.sheet, value.fromRow, value.fromColumn)
     if (value.single && node?.kind === 'plain') return value
     if (!value.single || node?.kind !== 'spilling') return failures.reference
-    const block = this.#evaluation.blockOf(node)
+    const block = this.#evaluation.sizeOf(node)
     if (block === undefined) {
       if (typeof first === 'object' && first !== null && first.error === '#SPILL!') return failures.reference
       return this.#noted(lastSpilled(value, node, this.#cells, this.spend))

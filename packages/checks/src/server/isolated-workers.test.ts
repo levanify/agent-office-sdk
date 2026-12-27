@@ -39,7 +39,7 @@ it('V11 gives each packaged file worker its own capped offline service and priva
       cap_drop: ['ALL'],
       volumes: [name + ':/worker'],
     })
-    expect(slot?.['environment']).toBeUndefined()
+    expect(slot?.['environment']).toEqual({ OFFICE_RUST_ENGINE: '${OFFICE_RUST_ENGINE:-}' })
     expect(slot?.['ports']).toBeUndefined()
     expect(services['server']?.['volumes']).toContain(name + ':/workers/' + name + ':ro')
   }

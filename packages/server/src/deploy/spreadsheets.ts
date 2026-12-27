@@ -29,6 +29,7 @@ import {
   seenSheet,
   sheet,
   sheetAt,
+  sheetWith,
   shownAt,
   signedBy,
   snapshotFor,
@@ -39,6 +40,7 @@ import {
   whatIsLeft,
   whyNotTyped,
   withoutNumbers,
+  type RustModule,
   type Workbook,
   type WorkbookReader,
 } from '@office/sheet'
@@ -80,10 +82,10 @@ function weighs(snapshot: Uint8Array): number {
     different * 490
   )
 }
-export const spreadsheets = (fonts: FontBook): Served<'spreadsheet'> =>
+export const spreadsheets = (fonts: FontBook, engine?: RustModule): Served<'spreadsheet'> =>
   serve<WorkbookReader, Workbook, 'spreadsheet'>({
     name: 'spreadsheet',
-    core: sheet,
+    core: engine === undefined ? sheet : sheetWith(engine),
     formulas: workbooks.formulas(),
     common: ['setCells', 'insertRows', 'setStyle', 'fillCells', 'linkTo', 'addChart'],
     endings: officeEndings,

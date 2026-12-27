@@ -42,7 +42,7 @@ bun --no-env-file --no-install packaging/image.mjs
 bun --no-env-file --no-install packaging/bundle.mjs
 ```
 
-`packages.mjs` builds the packages and checks the licence of every library in them. `image.mjs` builds the image `office-server:0.1.6` and then looks at each file in it. It stops if one does not belong there. `image.mjs` also makes `office-tools:0.1.6`, the same program together with the tools of Postgres, for backups. `bundle.mjs` puts the images, the compose file, some tools and this guide into one archive. Its name ends in `arm64` or `amd64`, the kind of computer it is for.
+You need [Rust](https://rustup.rs) for this, and nothing else beside what is named above. `packages.mjs` builds the calculation engine and the packages, and checks the licence of every library in them. `image.mjs` builds the image `office-server:0.1.7` and then looks at each file in it. It stops if one does not belong there. `image.mjs` also makes `office-tools:0.1.7`, the same program together with the tools of Postgres, for backups. `bundle.mjs` puts the images, the compose file, some tools and this guide into one archive. Its name ends in `arm64` or `amd64`, the kind of computer it is for.
 
 The image is made for the kind of computer you are on. For a server with an Intel or AMD processor, when you are on a Mac with an Apple processor, do this first:
 
@@ -59,8 +59,8 @@ We have not tried the amd64 image yet.
 Copy the archive to the server. It does not need the internet from here on. Docker has to be installed.
 
 ```sh
-tar -xzf office-0.1.6-arm64.tar.gz
-cd office-0.1.6-arm64
+tar -xzf office-0.1.7-arm64.tar.gz
+cd office-0.1.7-arm64
 docker load --input images.tar
 ./start.sh
 ```
@@ -153,6 +153,14 @@ It is off unless you turn it on:
 | `OFFICE_PDF_PAGES=true` | PDF editing |
 
 With the container, write the setting in the file `.env` beside `compose.yaml` and start it again. It also works with `bun run start` and with the server [as a program](#without-our-container).
+
+### The calculation engine
+
+Workbooks with 1,000 formulas or more are calculated on the server by an engine written in Rust. It is part of the package and the image, and needs no setting. Smaller workbooks, and the page in the browser, use our usual engine. Both give the same numbers. In loops the last digits can differ.
+
+If a workbook gives you trouble, write `OFFICE_RUST_ENGINE=off` in `.env` and start the server again. Then the usual engine calculates everything. Your files stay as they are. Please [tell us](https://github.com/levanify/agent-office-sdk/issues) what happened. When the server starts, it says which engine it uses.
+
+If you start the server from this repository, build the engine once with `bun --no-env-file --no-install packaging/engine.mjs`. It needs [Rust](https://rustup.rs). Without it, the server uses the usual engine.
 
 ### Without our container
 

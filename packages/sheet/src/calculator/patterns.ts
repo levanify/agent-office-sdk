@@ -4,7 +4,7 @@ import type { Pattern, Program } from './cell-node.ts'
 import { compile, type Workplace } from './compile.ts'
 import { Unreadable } from './formula-tokens.ts'
 import { tokensOf, treeFrom, type Tree } from './formula-tree.ts'
-import { asksIn, bindsWords, depthOf, looksUp, mentionsIn, pointsElsewhere } from './mentions.ts'
+import { asksIn, bindsWords, depthOf, looksUp, mentionsIn, pointsElsewhere, readsNames } from './mentions.ts'
 
 type Compiled = Pick<Pattern, 'run' | 'lookups'>
 export const mostCompiled = 20_000
@@ -24,6 +24,7 @@ class KeptPattern implements Pattern {
   readonly asks: Pattern['asks']
   readonly mentions: Pattern['mentions']
   readonly pointsElsewhere: boolean
+  readonly readsNames: boolean
   readonly #place: Workplace
   readonly #formula: () => Formula
   readonly #patterns: Patterns
@@ -35,6 +36,7 @@ class KeptPattern implements Pattern {
     this.asks = orNone(asksIn(tree))
     this.mentions = orNone(mentionsIn(tree))
     this.pointsElsewhere = pointsElsewhere(tree)
+    this.readsNames = readsNames(tree)
     this.#place = place
     this.#formula = formula
     this.#patterns = patterns

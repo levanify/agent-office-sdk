@@ -4,7 +4,7 @@ import type { Cells } from './cells.ts'
 
 export function lastSpilled(from: Range, node: CellNode, cells: Cells, spend: (work: number) => void): Range {
   const { sheet, fromRow, fromColumn } = from,
-    shows = (row: number, column: number): boolean => cells.at(sheet, row, column)?.owner === node
+    shows = (row: number, column: number): boolean => cells.shows(sheet, row, column, node)
   let row = fromRow,
     column = fromColumn
   while (shows(row + 1, fromColumn)) row++

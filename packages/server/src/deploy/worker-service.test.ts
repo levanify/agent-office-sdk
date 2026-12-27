@@ -50,3 +50,32 @@ it('V11 transports a real workbook and reopens it without allowing a second work
     await rm(root, { recursive: true, force: true })
   }
 }, 30_000)
+it('V11 does not work with a calculation engine that the slot cannot read [cap:WORK-H1]', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'isolated-')),
+    path = join(root, 'work'),
+    slot = workerService(() => 0, 2_048, join(root, 'no-engine.wasm')),
+    office = fileWorkers(new URL('../../../draw/fonts/', import.meta.url), () => undefined, {
+      workers: 1,
+      sockets: [path],
+      secondsToStart: 5,
+    })
+  await new Promise<void>((done) => {
+    slot.listen(path, done)
+  })
+  try {
+    const given = {
+      type: 'spreadsheet',
+      from: { kind: 'empty', title: 'Budget' },
+      now: '2026-12-19T00:00:00Z',
+    } as const
+    expect(isRefusal(await office.run('begin', given, ['one']))).toBe(true)
+  } finally {
+    await office.close()
+    await new Promise<void>((done) => {
+      slot.close(() => {
+        done()
+      })
+    })
+    await rm(root, { recursive: true, force: true })
+  }
+}, 30_000)
