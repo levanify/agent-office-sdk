@@ -44,7 +44,7 @@ export const toolWords: Readonly<Partial<Record<ActionName, ToolWords>>> = {
   edit: {
     title: 'Change a file',
     destructive: true,
-    says: 'Applies all the edits, or none. Read the place first. Send baseRevision (the revision you read), "request" and "seen" from that reply. If somebody else changed the same place since, it is refused with changed_since: read again and decide anew. Your own edits never count. To prepare something without changing the file, send draft: "new". The reply shows which results moved, from what to what, and which calculations fail. Check both. dependents names other files that show old numbers now: bring each up to date with updateLinks. For a workspace, the edits are for folders: list them with fetch what: "edits" on the workspace.',
+    says: 'Applies all the edits, or none. Read the place first. Every place in a call means the file as you read it, even behind an edit in the same call that inserts, deletes or moves rows or columns. Send baseRevision (the revision you read), "request" and "seen" from that reply. If somebody else changed the same place since, it is refused with changed_since: read again and decide anew. Your own edits never count. To prepare something without changing the file, send draft: "new". The reply shows which results moved, from what to what, and which calculations fail. Check both. dependents names other files that show old numbers now: bring each up to date with updateLinks. For a workspace, the edits are for folders: list them with fetch what: "edits" on the workspace.',
   },
   undo: {
     title: 'Take changes back',

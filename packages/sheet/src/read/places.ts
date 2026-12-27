@@ -66,7 +66,7 @@ function tableOrName(book: WorkbookReader, said: string): Spotted | undefined {
   const wanted = said.toLowerCase()
   for (const sheet of book.sheets)
     for (const table of sheet.parts.tables)
-      if (table.name.toLowerCase() === wanted) {
+      if (table.name.toLowerCase() === wanted || table.id === said) {
         const box = tableBox(sheet, table)?.box
         return box === undefined ? undefined : { sheet, box, whole: 'cells' }
       }
