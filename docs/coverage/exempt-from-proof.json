@@ -654,7 +654,7 @@
     },
     {
       "path": "packages/checks/src/server/downloads-with-doubts.test.ts",
-      "digest": "f5ccbbfed560cad4d3a5235fb6ef90f742b8230c2ed00b899a977197ecf367ce",
+      "digest": "f6c8126ceb64c4db0bf1064199d2bb6bf27e79da8b26679bd3aac97cbbe6aa84",
       "reason": "test"
     },
     {
@@ -2304,7 +2304,7 @@
     },
     {
       "path": "packages/sheet/src/file/macros-in.ts",
-      "digest": "a83fbf804fdd736de8557cc9a49c4429487a7226e92a8d012ebf88ba64971b63",
+      "digest": "6e63c2fad9eb7523ae5838a8384b54b9a1e74fb0b9573fe862aa3d35ecaee410",
       "reason": "large-models"
     },
     {
