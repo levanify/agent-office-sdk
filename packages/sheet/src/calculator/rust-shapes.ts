@@ -19,6 +19,7 @@ import { namedIn } from './named-in.ts'
 import type { NamedShape } from './named-shapes.ts'
 import type { Names } from './names.ts'
 import { treeOf } from './patterns.ts'
+import { totalsAlongside, totalsRead } from './rust-totals.ts'
 
 const operators: readonly string[] = ['+', '-', '*', '/', '^', '&', '=', '<>', '<', '>', '<=', '>='],
   codes = {
@@ -260,15 +261,25 @@ export class ShapeEncoder {
         scope,
       )
     if (scope.words.has(tree.name.toLowerCase())) return undefined
-    return join([
-      this.#called(tree.name, tree.inputs.length),
-      ...tree.inputs.map((input, i) => {
-        const given = functionGiven(tree.name, tree.inputs, i)
-        return given === undefined || scope.words.has(given.toLowerCase())
-          ? this.#encode(input, at, scope)
-          : this.#function(given, tree.name, tree.inputs.length, at)
-      }),
-    ])
+    const inputs = tree.inputs.map((input, i) => {
+      const given = functionGiven(tree.name, tree.inputs, i)
+      return given === undefined || scope.words.has(given.toLowerCase())
+        ? this.#encode(input, at, scope)
+        : this.#function(given, tree.name, tree.inputs.length, at)
+    })
+    return totalsAlongside.has(tree.name) && !this.#readsTotals(inputs)
+      ? undefined
+      : join([this.#called(tree.name, tree.inputs.length), ...inputs])
+  }
+  #readsTotals([tested, , totalled]: readonly Encoded[]): boolean {
+    if (totalled === undefined || totalled[0] === codes.omitted) return true
+    const found = totalsRead(this.#referenced(tested), this.#referenced(totalled))
+    if (found !== undefined && found !== 'as written') this.#references.push(found)
+    return found !== undefined
+  }
+  #referenced(code: Encoded): readonly number[] | undefined {
+    const [kind, number = 0] = code?.[0] === codes.named ? code.slice(2) : (code ?? [])
+    return kind === codes.reference ? this.#references[number] : undefined
   }
   #called(name: string, count: number): Encoded {
     const f = functionNamed(name),

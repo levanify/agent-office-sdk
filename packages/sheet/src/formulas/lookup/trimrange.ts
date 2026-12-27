@@ -1,4 +1,4 @@
-import { part } from '../../values/block-parts.ts'
+import { part, spelledOut } from '../../values/block-parts.ts'
 import { defineFunction } from '../../values/define-function.ts'
 import type { Desk } from '../../values/desk.ts'
 import { Block, Range, failed, failures } from '../../values/value.ts'
@@ -43,7 +43,7 @@ export const trimrange = defineFunction({
     const down = which(rows),
       across = which(columns)
     if (down === undefined || across === undefined) return failures.value
-    const from = given instanceof Range || given instanceof Block ? given : desk.block(given),
+    const from = given instanceof Range ? given : spelledOut(desk, desk.block(given)),
       filled = filledIn(desk, from)
     if (filled === undefined) return failures.reference
     const top = down % 2 === 1 ? filled.top : 0,

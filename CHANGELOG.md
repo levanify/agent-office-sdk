@@ -17,6 +17,8 @@ The eighth beta, with a faster calculation engine for large workbooks. Its files
 ### Fixed
 
 - `SEQUENCE` counts as Excel does when a division falls just short of a whole number: `SEQUENCE((0.03-0.01)/0.0025+1)` gives 9 numbers. Before, it gave 8, and tables of sensitivities lost their last row.
+- `=#DIV/0!` can be typed in a formula. Before, it was refused as the name of a sheet.
+- `TEXTSPLIT`, `TEXTBEFORE`, `TEXTAFTER` and `SORT` count the blank cells at the end of a range of separators or sort columns, also below the last used row. `TRIMRANGE` and lists made from ranges of different sizes keep their full size there.
 
 ## 0.1.0-beta.7 (27 December 2026)
 

@@ -191,7 +191,7 @@ function unknownSheet({ parts }: Formula, book: WorkbookReader): string | undefi
   const words = parts
       .filter((p) => typeof p === 'string')
       .join(' ')
-      .replaceAll(/"(?:[^"]|"")*"/g, '""'),
+      .replaceAll(/"(?:[^"]|"")*"|#DIV\/0!/gi, '""'),
     named = [...words.matchAll(/(?<![#\]'\p{L}\p{N}_.])(?:'((?:[^']|'')+)'|([\p{L}\p{N}_.]+))!/gu)].map(
       ([, quoted, plain]) => quoted?.replaceAll("''", "'") ?? plain ?? '',
     )

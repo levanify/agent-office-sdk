@@ -223,6 +223,9 @@ impl Engine {
         for (at, &input) in inputs.iter().enumerate() {
             let value = self.eval(frame, input)?;
             if takes == Takes::Strict && value.many() && matches!(value, Value::Range(_)) {
+                if blocks.is_none() {
+                    self.all_ready(function, takes, &given[..at])?;
+                }
                 return Err(Stop::Fail(Failure::Value));
             }
             if matches!(function, Function::TextBefore | Function::TextAfter)
