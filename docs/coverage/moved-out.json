@@ -599,7 +599,7 @@
     {
       "path": "packages/checks/factory/expanded/catalog-digests.data.ts",
       "before": "bb816e45303f90796874dadfdfd1f90a71cef0b5ee81472b41d5c95c314dbb62",
-      "now": "f66c6a9e3c95e904a0777d7c4b6645080bbdbad153df6de32cc10021cf28f4eb"
+      "now": "28ceb3cd0f602f05af59decc08d583aa9bc22906aa54807d33b05bc78c02882a"
     },
     {
       "path": "packages/checks/factory/expanded/catalog.ts",
@@ -2665,6 +2665,11 @@
       "path": "packages/sheet/src/calculator/named-in.ts",
       "before": "9e6024dc846f90546bf874cc05c38abb09662d8d8dfddaff98257c14bd334398",
       "now": "03e3d10bceb975b8e0dbf00c7fa141858cda243b14ff468601ff38813275c8eb"
+    },
+    {
+      "path": "packages/doc/src/layout/canvas-identity.test.ts",
+      "before": "1f99daa6f58fe3599f0afae324df7ec9870f6761556d879b2e41cf4ff5a73639",
+      "now": "481fd130832618442cf4d503a184ddaede3466f4390ea6e6e84be0a35cba3986"
     }
   ]
 }
