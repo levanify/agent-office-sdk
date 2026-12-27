@@ -99,7 +99,7 @@ it('F01 carries hidden rows, columns and empty axes into XLSX without allowing a
     book.dispose()
   }
 })
-it('F03 refuses broken XLS shared groups and default-hidden or out-of-range axes [cap:SH-74]', () => {
+it('F03 refuses broken XLS shared groups and out-of-range axes [cap:SH-74]', () => {
   for (const bytes of [shared(1), append(words(0x7d, 12, 4, 257, 2048, 0, 1, 0))])
     expect(workbooks.importOffice(bytes, 'Invalid.xls', host())).toHaveProperty('refused', 'invalid')
 })

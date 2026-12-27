@@ -100,7 +100,7 @@ it('F03 rejects invalid BIFF12 cells, dimensions, groups, relationships, text in
     expect(result).toHaveProperty('message', expect.stringMatching(/BIFF12|invalid|truncated/i))
   }
 })
-it('F04 refuses protected binary worksheets instead of stripping their locks [cap:SH-78]', () => {
+it('F04 refuses an XLSB sheet whose lock cannot be read [cap:SH-78]', () => {
   const result = workbooks.importOffice(binaryFixture('unreadable lock'), 'Guarded.xlsb', host())
   expect(result).toHaveProperty('refused', 'invalid')
 })
