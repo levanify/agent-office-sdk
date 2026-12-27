@@ -22,6 +22,7 @@ export interface Memory {
   readonly now: () => number
   readonly used: () => number
   readonly pause: () => Promise<void>
+  readonly others: () => Promise<void>
 }
 export class NeedsRoom extends Error {
   readonly weight: number
@@ -88,6 +89,7 @@ export class OpenFiles {
     this.#memory = memory
     this.#isShown = isShown
   }
+  readonly others = (): Promise<void> => this.#memory.others()
   get size(): number {
     return this.#open.size
   }

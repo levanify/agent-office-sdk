@@ -1,3 +1,4 @@
+import { atOnce, type Start, type Steps } from '@office/core'
 import { shownValue, type Cell, type Scalar } from '../model/cell.ts'
 import type { FormulaShape } from '../model/formula-shape.ts'
 import type { ColumnKey, RowKey, SheetId } from '../model/ids.ts'
@@ -7,10 +8,12 @@ import type { LineIndex } from '../values/line-index.ts'
 import type { Block, Range } from '../values/value.ts'
 import { CellGrid, onlyValue } from './cell-grid.ts'
 import { CellNode, steps, type Home, type Place } from './cell-node.ts'
+import type { PlacedCell } from './moved-results.ts'
 import { SheetLines } from './sheet-lines.ts'
 import { WatchedRanges } from './watched-ranges.ts'
 
-const columnsInSheet = 16_385
+const columnsInSheet = 16_385,
+  cellsAtOnce = 2_000
 export type LineReading = 'from an index' | 'cell by cell'
 class SheetCells {
   readonly sheet: SheetReader
@@ -57,12 +60,15 @@ export class Cells {
   readonly #nodes: CellNode[] = []
   readonly #readsLines: LineReading
   #calculations = 0
-  constructor(book: WorkbookReader, readsLines: LineReading = 'from an index') {
+  constructor(book: WorkbookReader, readsLines: LineReading = 'from an index', start: Start = atOnce) {
     this.#book = book
     this.#readsLines = readsLines
     this.#sheets = book.sheets.map((s, i) => new SheetCells(s, i, this.#nodes))
     this.#numbers = new Map(book.sheets.map((s, i) => [s.id, i]))
-    for (const cells of this.#sheets) this.#fill(cells)
+    start(this.#filling())
+  }
+  *#filling(): Steps<void> {
+    for (const cells of this.#sheets) yield* this.#fill(cells)
   }
   close(): void {
     this.#nodes.length = 0
@@ -138,6 +144,9 @@ export class Cells {
     if (number === undefined || r === undefined || c === undefined) return undefined
     return make ? this.filled(number, r, c) : this.at(number, r, c)
   }
+  placed({ sheet, row, column }: PlacedCell): CellNode | undefined {
+    return this.keyed(sheet, row, column, false)
+  }
   indexed(range: Range, date1904: boolean): LineIndex | undefined {
     const found = this.#readsLines === 'cell by cell' ? undefined : this.#sheets[range.sheet]?.lines.find(range)
     return found?.line.ask(found.wanted, this.#calculations, date1904)
@@ -194,9 +203,15 @@ export class Cells {
     this.#nodes.push(made)
     return made
   }
-  #fill(on: SheetCells): void {
+  *#fill(on: SheetCells): Steps<void> {
     const columns = new Map<ColumnKey, number | undefined>()
+    let left = cellsAtOnce
     for (const [rowKey, cells] of on.sheet.filledRows) {
+      left -= cells.size
+      if (left < 0) {
+        left = cellsAtOnce
+        yield
+      }
       const row = on.sheet.rows.positionOf(rowKey)
       if (row === undefined) continue
       const placeOf = (columnKey: ColumnKey): number | undefined => {

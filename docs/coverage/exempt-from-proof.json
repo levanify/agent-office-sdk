@@ -1257,6 +1257,11 @@
       "reason": "large-models"
     },
     {
+      "path": "packages/server/src/artifacts/registry.ts",
+      "digest": "bd2fee529cc79cf8136c4967d917d5099c1272f0509d2b45af94ca96b5e85fa9",
+      "reason": "large-models"
+    },
+    {
       "path": "packages/server/src/artifacts/two-sides.ts",
       "digest": "6717beffe22236b6fb81b008980da416c46b75c13e7b39df7ac538f29275faeb",
       "reason": "product"
@@ -1313,7 +1318,7 @@
     },
     {
       "path": "packages/server/src/http/doors.ts",
-      "digest": "96e18e91f54f35428e0f040c331b3604de3b82dcc25d2c797071ac19a8620bcc",
+      "digest": "11ef253bd5e02517ce83b04a0e93f5a5fb0fd6dcfa09033d5b01eb238872feae",
       "reason": "accounts-left"
     },
     {
@@ -1623,7 +1628,7 @@
     },
     {
       "path": "packages/sheet/src/calculator/rounds.ts",
-      "digest": "52ed7a9f42d0f7919f49b57e4915bcb9b8fa9ed41fb1328a2252b4a82333a478",
+      "digest": "32883e217d619809f2bf6671cc222635da567cf80e52a012a43c8476d9abadaa",
       "reason": "large-models"
     },
     {
@@ -1683,12 +1688,17 @@
     },
     {
       "path": "packages/sheet/src/calculator/tells-the-place.ts",
-      "digest": "ceb44107244f1a98c66404d2ae68c77d6964b02f0bc45d95350d71c6c8614937",
+      "digest": "d8b14722246fb277e825dc565758458249201b601ca745c33234f855946c922b",
       "reason": "large-models"
     },
     {
       "path": "packages/sheet/src/calculator/text-functions.ts",
       "digest": "67704d3d0fe1760b3cc82fc92c01d25600ff9b63256d78a92b4aa88d6f329d87",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/calculator/today.ts",
+      "digest": "0327ca31faeccc617772b5cc36b2a3a9ebca304a81c54e0e2e1cb32533ae2308",
       "reason": "large-models"
     },
     {
@@ -1963,7 +1973,7 @@
     },
     {
       "path": "packages/sheet/src/file/packed-cells.ts",
-      "digest": "175d0fdc212e09955a2492a9404700e048458c8405b09f93c8ac699558f96000",
+      "digest": "884092a01837058547bc3c69ac1912198e11e9193bafcc0d5517b322327b48cc",
       "reason": "product"
     },
     {
@@ -2010,6 +2020,11 @@
       "path": "packages/sheet/src/file/snapshot.test.ts",
       "digest": "3b14c37e749f7d89a2d741409f3d0df3c5ef543caf35ab5678e01550698785d7",
       "reason": "test"
+    },
+    {
+      "path": "packages/sheet/src/file/snapshot.ts",
+      "digest": "fe1cf436244fd43b2795635a55b9c2c78ef05d13f74b15eacbcd871e0c5e0884",
+      "reason": "large-models"
     },
     {
       "path": "packages/sheet/src/file/tables.ts",

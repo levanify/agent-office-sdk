@@ -62,6 +62,7 @@ export {
   type Undo,
 } from './define/edit.ts'
 export * from './define/type.ts'
+export * from './define/steps.ts'
 export { olderShape, type OlderShape } from './define/older-shape.ts'
 export * from './define/states.ts'
 export * from './define/role.ts'

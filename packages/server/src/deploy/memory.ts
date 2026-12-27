@@ -52,5 +52,6 @@ export const memoryHere = (wishes: Partial<Memory> = {}, megabytes = usualMegaby
   now: () => Date.now(),
   used: () => process.memoryUsage.rss(),
   pause: () => new Promise((go) => after(50, go)),
+  others: () => new Promise((go) => after(0, go)),
   ...wishes,
 })
