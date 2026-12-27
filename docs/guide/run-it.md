@@ -42,7 +42,7 @@ bun --no-env-file --no-install packaging/image.mjs
 bun --no-env-file --no-install packaging/bundle.mjs
 ```
 
-`packages.mjs` builds the packages and checks the licence of every library in them. `image.mjs` builds the image `office-server:0.1.5` and then looks at each file in it. It stops if one does not belong there. `image.mjs` also makes `office-tools:0.1.5`, the same program together with the tools of Postgres, for backups. `bundle.mjs` puts the images, the compose file, some tools and this guide into one archive. Its name ends in `arm64` or `amd64`, the kind of computer it is for.
+`packages.mjs` builds the packages and checks the licence of every library in them. `image.mjs` builds the image `office-server:0.1.6` and then looks at each file in it. It stops if one does not belong there. `image.mjs` also makes `office-tools:0.1.6`, the same program together with the tools of Postgres, for backups. `bundle.mjs` puts the images, the compose file, some tools and this guide into one archive. Its name ends in `arm64` or `amd64`, the kind of computer it is for.
 
 The image is made for the kind of computer you are on. For a server with an Intel or AMD processor, when you are on a Mac with an Apple processor, do this first:
 
@@ -59,8 +59,8 @@ We have not tried the amd64 image yet.
 Copy the archive to the server. It does not need the internet from here on. Docker has to be installed.
 
 ```sh
-tar -xzf office-0.1.5-arm64.tar.gz
-cd office-0.1.5-arm64
+tar -xzf office-0.1.6-arm64.tar.gz
+cd office-0.1.6-arm64
 docker load --input images.tar
 ./start.sh
 ```
@@ -135,7 +135,7 @@ The server puts away files that nobody has on a screen and opens them again when
 
 - **A larger workbook** does not open in the browser. The page offers the download, and people who may edit the file can always take it as it was uploaded. An agent can still read it. For somebody who may only view it, that works up to about 2 million cells. To change it, split it into smaller files. Formulas in it that use today's date keep their last result, and a new Excel copy of it can fail.
 - **Sharing or moving a larger workbook** works while it is as it was uploaded. A copy, or a file that was changed here, is refused. Upload it into a workspace that is shared with the right people instead.
-- **Opening a very large file pauses everybody on that server,** because one process holds all open files. A model with 600,000 formulas took 16 seconds in our test, and one with 2 million formulas 38 seconds. Most financial models open in one or two seconds. If you need very large files every day, give them a server of their own.
+- **Opening a very large file takes time.** Most financial models open in one or two seconds, and the largest ones that we tried in 10 to 30 seconds. The server answers other people in between. In our largest test model they waited up to 0.3 seconds. One change in a very large model can still make others wait for some seconds. If you need very large files every day, give them a server of their own.
 - **When more large files are in use than fit,** the server closes one and opens the next. With five of them on a server with 4 GB, a change took up to 25 seconds on a busy computer. If there is no room after about a minute, the server says that it is too busy. The browser keeps what was typed and tries again by itself.
 - **Reading or writing one file may take two minutes,** and longer when `OFFICE_WORKER_MEMORY` is higher, up to ten minutes. On a busy computer a very large file can take longer than that. Try it again.
 - **A formula that asks for too much work is left out.** Its cell keeps the last result, or stays empty, and the reply and the page say so. One formula cannot keep the server busy or fill its memory.

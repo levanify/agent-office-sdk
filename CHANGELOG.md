@@ -1,13 +1,22 @@
 # Changelog
 
-## Unreleased
+## 0.1.0-beta.7 (27 December 2026)
+
+The seventh beta, faster and lighter with large workbooks. Its files say `0.1.6`. The [release notes](docs/release-notes.md) have the limits.
 
 ### Changed
 
+- The checks of a financial model say once what a whole block of rows has in common, leave text positions and the tolerance of a check alone, and find a number that `IF` gives as an answer.
 - The largest workbooks open about twice as fast, and take about half the memory while they are open. A change calculates again only the cells whose inputs really changed. In large financial models most changes take a third to two thirds of the time they took.
 - Downloading a large workbook needs up to a third less memory. With the usual settings, workbooks of up to 3.4 million numbers can now be changed. Before, it was 3.1 million.
 - While a large workbook opens, the server answers other people. In the largest test model they wait up to 0.3 seconds. Before, it was about 5 seconds.
 - `mergeCells` makes one cell when `how` is left out.
+- The number format `0.0x` is taken as Excel takes it, and shows 2.6x.
+
+### Fixed
+
+- Rows and columns can be inserted, and sheets renamed, in workbooks where Excel left empty formulas in the cells of a spill. About a quarter of the real financial models we test with have them, and refused these changes.
+- Asking what several edits take, with one name that does not exist, gives the others and says which is missing. Before, the server answered with an error.
 
 ### Removed
 
@@ -15,7 +24,7 @@
 
 ## 0.1.0-beta.6 (25 December 2026)
 
-The sixth beta, for large financial models. Its files say `0.1.5`. The [release notes](docs/release-notes.md) have the limits.
+The sixth beta, for large financial models. It was prepared as `0.1.5` and never published. Everything below came with the seventh.
 
 ### Added
 

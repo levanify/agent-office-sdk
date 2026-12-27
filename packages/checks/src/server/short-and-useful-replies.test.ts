@@ -121,6 +121,9 @@ describe('what an agent reads is short, in order and complete', () => {
       said = JSON.stringify({ edits: reply['edits'], shared: reply['shared'] })
     expect(names).toEqual(edits)
     expect(said.length).toBeLessThan(most)
+    const partly = await agent.does('fetch', { id: id(type), what: 'edits', place: `${has[0]} noSuchEdit` })
+    expect(listIn(partly, 'edits', z.object({ name: z.string() })).map(({ name }) => name)).toEqual([has[0]])
+    expect(partly['notThere']).toContain('noSuchEdit')
     const whole = await agent.does('fetch', { id: id(type), what: 'edits', place: has.join(' ') }),
       listed = listIn(whole, 'edits', Edit),
       text = JSON.stringify({ edits: whole['edits'], shared: whole['shared'] })
