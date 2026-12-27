@@ -1,6 +1,6 @@
 # Version 1: what is in it
 
-This page describes the sixth beta, `v0.1.0-beta.6` of 25 December 2026. The files say `0.1.5`. The facts come from the code and the tests as they stood on 23 December 2026, and the eight chart kinds, the repairs of 24 December, the new PDF editor, the move of accounts to Agent Access and the work on large financial models of 25 December are added. The [release notes](release-notes.md) say how to install it.
+This page describes the seventh beta, `v0.1.0-beta.7` of 27 December 2026. The files say `0.1.6`. The facts come from the code and the tests as they stood on 23 December 2026, and the eight chart kinds, the repairs of 24 December, the new PDF editor, the move of accounts to Agent Access and the work on large financial models of 25 to 27 December are added. The [release notes](release-notes.md) say how to install it.
 
 **Beta.** Spreadsheets, documents and slide decks work and are tested here, but not every feature has been compared with Microsoft Office. Keep the original of every file that matters.
 
@@ -110,7 +110,7 @@ Boards and tables are not part of this project any more. They are two projects o
 - **Some files do not open.** In our public test files on 20 December, 463 of 496 workbooks, 695 of 718 documents and 345 of 362 decks opened.
 - **Some results differ from Excel.** On 23 December we compared 16,601 calls of 269 functions with Excel for Mac, and 3 of them differ. This was with the character set of the Mac. With our normal setting, which is that of Windows, 59 more calls of CHAR and CODE differ. 214 functions have no call in this comparison. [known-gaps.md](known-gaps.md#where-our-numbers-differ-from-excel-on-purpose) has examples. Check important numbers.
 - **Some pivot tables cannot leave as Excel pivots.** A pivot with a filter, a slicer, a date window, a running total or a calculated measure works here, but the full Excel copy is refused and names the pivot. The clean copy and the numbers-only copy hold its values instead. These kinds have not been compared with Excel. [known-gaps.md](known-gaps.md#pivots-in-downloaded-copies) has the table.
-- **Very large workbooks need more memory.** The limit is about 3 million numbers or 700,000 formulas on a server with 4 GB. `OFFICE_WORKER_MEMORY` raises it. A larger one can be downloaded as it was uploaded. [Memory and large files](guide/run-it.md#memory-and-large-files) has the rest.
+- **Very large workbooks need more memory.** The limit is about 3.4 million numbers or 760,000 formulas on a server with 4 GB. `OFFICE_WORKER_MEMORY` raises it. A larger one can be downloaded as it was uploaded. [Memory and large files](guide/run-it.md#memory-and-large-files) has the rest.
 - **A file that needs too much memory or time is refused.** One that ran out of memory is tried once more at most, so that other people can go on.
 - **Pages can break in other places than in Word.** Page numbers in a table of contents come from our own layout. Where the screen shows a document without pages, a new table of contents lists only the titles.
 - **No locked presentation** has been opened in PowerPoint, and no Word file that our server locked has been opened in Word.

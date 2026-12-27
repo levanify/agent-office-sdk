@@ -29,7 +29,10 @@ export const mergeCells = defineEdit<WorkbookReader, Workbook>()({
   says: 'Make one cell of several, or split it again. Only the first content stays',
   input: z.strictObject({
     range: RangeAddress,
-    how: z.enum(['merge', 'across', 'split']).default('merge').describe('across makes one cell of each row'),
+    how: z
+      .enum(['merge', 'across', 'split'])
+      .optional()
+      .describe('across makes one cell of each row. Without how, the range becomes one cell'),
     contentMayGo: z.boolean().optional().describe('Say true if content in the other cells may be lost or move'),
     linksMayGo: LinksMayGo,
   }),
@@ -41,7 +44,7 @@ export const mergeCells = defineEdit<WorkbookReader, Workbook>()({
     linksMayGo: MayGo.optional(),
   }),
   refuses: mergeReasons,
-  resolve: (book, { range, how, contentMayGo, linksMayGo }, { later }) => {
+  resolve: (book, { range, how = 'merge', contentMayGo, linksMayGo }, { later }) => {
     const found = locate(book, range)
     return isRefusal(found)
       ? found

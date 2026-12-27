@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.1.0-beta.7 (27 December 2026)
+
+The seventh beta, faster and lighter with large workbooks. Its files say `0.1.6`. The [release notes](docs/release-notes.md) have the limits.
 
 ### Changed
 
@@ -16,7 +18,7 @@
 
 ## 0.1.0-beta.6 (25 December 2026)
 
-The sixth beta, for large financial models. Its files say `0.1.5`. The [release notes](docs/release-notes.md) have the limits.
+The sixth beta, for large financial models. It was prepared as `0.1.5` and never published. Everything below came with the seventh.
 
 ### Added
 
