@@ -599,7 +599,7 @@
     {
       "path": "packages/checks/factory/expanded/catalog-digests.data.ts",
       "before": "bb816e45303f90796874dadfdfd1f90a71cef0b5ee81472b41d5c95c314dbb62",
-      "now": "dc59720bece70869e400f3ea0edce45ec65e13cedebfde644ce18daa813cffb4"
+      "now": "9a1fa9d2cd752e76e09e8715f6a7b0af8a655ffb3ffc66014f4c0c2d10cf456f"
     },
     {
       "path": "packages/checks/factory/expanded/catalog.ts",
@@ -1369,7 +1369,7 @@
     {
       "path": "packages/core/src/define/fetch-reply.ts",
       "before": "b0e380e99fcef124dc8654c56e23e49173697c0771e84eda732db3e008276b22",
-      "now": "14a162f7b16f44568cb7d68ce8ee898283da2e992f9a90dab304a684241ae06b"
+      "now": "a29b00fed41ded4d615077a9f1946e818629dcc2c15d09f97ea07f9a44d83268"
     },
     {
       "path": "packages/core/src/define/fields.ts",
@@ -1709,7 +1709,7 @@
     {
       "path": "packages/server/src/contract/announced.json",
       "before": "258d5486b82a1c30608f217d37259281708d4527b50fd0f2529c761a9fecb24b",
-      "now": "9b7cec5f964b934cc84af90b934230b7a2cc804e1cb0ec0d73aa677456f60438"
+      "now": "a01cfc26bc6cf7b7a0aa3cd5e15979aa354e9d216aea19e1e66de38eb4d2f5f4"
     },
     {
       "path": "packages/server/src/contract/published.ts",
@@ -1719,7 +1719,7 @@
     {
       "path": "packages/server/src/deploy/create-server.ts",
       "before": "30213c88ce9f72f9029db9f914b067114af3d9cadd88e9a01daba47a29e6559c",
-      "now": "016ed592005d0077f6d0c76f547bea861610a18750aa77bbc506931c2cdb411d"
+      "now": "78ff23d5d57469b13de38c15b334bace1b4ffd93818fcf373abcffff1f2d891c"
     },
     {
       "path": "packages/server/src/deploy/file-worker.ts",
@@ -1854,7 +1854,7 @@
     {
       "path": "packaging/container/compose.yaml",
       "before": "bbf4ae857f45ef027a928a8df3d2e598f5cbd12c47c97201c14e15a34465138e",
-      "now": "f49990e5dd81a55adf4147d7412402c5be41af60c4f4d7276d9dda3c42bb6ba7"
+      "now": "fcdc140944afcd0a083ed5fa3658d26a46c7710907d0f1da2e63bfd4f10d329e"
     },
     {
       "path": "packaging/follow-guide.mjs",
@@ -1874,7 +1874,7 @@
     {
       "path": "packaging/image-tag.mjs",
       "before": "82ec6206e93cc8d20863395b63729c774435142ee624947ad96de86cc9c70528",
-      "now": "dd321b94d9db7f5a26e4c5076a8a07eefd60d3fc1310e96cd25d323b6ccbd70a"
+      "now": "a784fbce9530d7a7b82037d40316782640cf14973f0ff4d69484190901f85857"
     },
     {
       "path": "packaging/image.mjs",
@@ -2164,7 +2164,7 @@
     {
       "path": "packages/sheet/src/changing/format-rule-input.ts",
       "before": "4cfc2ee6a00e8f07384aaace22b3d75da71a174f82daa9ed488fc5179ca3310f",
-      "now": "8423792debe386dd153d04c0b71770a586e785b82b56822fcc2eda1185e2b004"
+      "now": "c98b59bc1ffbf6218f377c69a9d275147f417234389ea79fd6ac38ceeb2e6141"
     },
     {
       "path": "packages/sheet/src/file/format-rules.ts",
@@ -2439,7 +2439,7 @@
     {
       "path": "packages/sheet/src/file/read-cells.ts",
       "before": "2b821769eb2d55b42421453371680198fccdadc93d3387d33c244366b985dfb7",
-      "now": "184653a008311ad6d97b31d4d8c0b8f1b70e53a54ca5b492ba64dafe3750eb29"
+      "now": "091d4987724383c755c940952ee08366b0e7bcce5e3c8991a9ba640dd6fa2fa5"
     },
     {
       "path": "packages/sheet/src/calculator/record-test.ts",
@@ -2564,7 +2564,7 @@
     {
       "path": "packages/sheet/src/edits/cells/merge-cells.ts",
       "before": "c6c6c3a371e8433e806d54a9a2f2589e2c9075872a05ef7afa49ed47fca78acf",
-      "now": "c7c8b091519c5f416bf7530dbed4bc2f13bb4f76ab11ac4258e7b305bdc10b02"
+      "now": "fe229fc3c35b82665156ef822053678ef14254d7801394f65f70fefbfe7c902a"
     },
     {
       "path": "packages/ooxml/src/public.ts",
@@ -2630,6 +2630,11 @@
       "path": "packages/sheet/src/calculator/stamps.ts",
       "before": "73f7c9a4a58f8a11bd307a9993afc09ef51880384f9fdff7d2eec2ab5739b843",
       "now": "21543bd8ec46332e5ea8b14e2fcb47056a8fcc4252983bcc76e905abe33f65fc"
+    },
+    {
+      "path": "packages/checks/src/server/short-and-useful-replies.test.ts",
+      "before": "7c8e6846e93f8ebfd6514013ba4aa8b05cc776f9e2f8e06460d570782500a340",
+      "now": "a80deefeb38f072ff53cf11ac36b00f5709aca9bb5d15bf26b14f0293e1f10eb"
     }
   ]
 }
