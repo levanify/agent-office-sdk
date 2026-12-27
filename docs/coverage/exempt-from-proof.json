@@ -538,11 +538,6 @@
       "reason": "helper"
     },
     {
-      "path": "packages/checks/src/engines/legacy-protection.test.ts",
-      "digest": "c4cefbc96fccc5991263744d885c5f3d54025b6a84695d6c54a3df56ff65a163",
-      "reason": "large-models"
-    },
-    {
       "path": "packages/checks/src/engines/odt-fixture.ts",
       "digest": "363e12906f652bd2eea30755ec92f1c22c173d496927fb6bf1342ab376fe0175",
       "reason": "helper"
@@ -1580,11 +1575,6 @@
     {
       "path": "packages/sheet/src/calculator/criteria-past-the-end.test.ts",
       "digest": "38eb7391565c3385df862996d34c50c9cbac6e800b1b55a105596a384d88ab48",
-      "reason": "large-models"
-    },
-    {
-      "path": "packages/sheet/src/calculator/fifteen-digits.test.ts",
-      "digest": "ada3ea6415dbacc3c6487ddcb6ceed5d377f7ac1e46aa3855265b8930f31dda8",
       "reason": "large-models"
     },
     {
