@@ -182,6 +182,7 @@ it('F02 opens a folded XLS group so that its rows show again [cap:SH-78]', () =>
     expect(modernLines(book).rows.map((r) => [r.at, r.level, r.hidden, r.folded])).toEqual([
       [2, 1, false, false],
       [3, 1, false, false],
+      [4, 0, false, false],
     ])
     expect(book.exportXls()).not.toHaveProperty('refused')
   } finally {

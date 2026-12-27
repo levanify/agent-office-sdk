@@ -19,6 +19,7 @@ export class LegacyLines {
   #units: number | undefined
   #characters: number | undefined
   #axes = 0
+  #hasHeight = false
   readonly #styleAt: (index: number) => number
   constructor(sheet: Sheet, note: (text: string) => void, styleAt: (index: number) => number) {
     this.#sheet = sheet
@@ -33,12 +34,14 @@ export class LegacyLines {
     else if (type === 0x81) readSummary(this.#sheet, body.word(0))
     else if (type === 0x225) {
       if ((body.word(0) & 2) !== 0) this.#note('Rows that are hidden by default are shown.')
+      this.#hasHeight = true
       const twips = body.word(2)
       if (twips > mostTwips) badXls('Invalid default row height.')
       this.#sheet.putPart('standardHeight', Amount.parse(twips / 20))
     }
   }
   finish(): void {
+    if (!this.#hasHeight) this.#sheet.putPart('standardHeight', Amount.parse(legacyLimits.usualTwips / 20))
     const sheet = this.#sheet,
       { standardWidth } = sheet.parts,
       width = this.#standardWidth()

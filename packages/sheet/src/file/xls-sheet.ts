@@ -43,6 +43,8 @@ function special(kind: number, code: number): Scalar {
   return badXls('Unsupported cached value.')
 }
 const readable: ReadonlySet<number> = new Set([0x203, 0x204, 0x205, 0x27e, 0xbd, 0xfd, 0x201, 0xbe]),
+  viewStarts = 0x1aa,
+  viewEnds = 0x1ab,
   afterText: ReadonlySet<number> = new Set([0x221, 0x4bc, 0x236])
 function optionally(note: (text: string) => void, read: () => void): void {
   try {
@@ -68,7 +70,8 @@ export function readLegacySheet(
     rules = new LegacyRules({ number, book, sheet, styles, tables }),
     blocks: Master[] = [],
     blanks = new Map<number, Cell>()
-  let pending: Pending | undefined,
+  let isOtherView = false,
+    pending: Pending | undefined,
     emptyLeft = mostCellsRead
   function put(row: number, column: number, style: number, typed: Scalar, formula?: Formula, rich?: RichText) {
     spend(1, typeof typed === 'string' ? typed.length : 0)
@@ -145,6 +148,8 @@ export function readLegacySheet(
       pending = undefined
       continue
     }
+    if (type === viewStarts || type === viewEnds) isOtherView = type === viewStarts
+    if (isOtherView) continue
     if (!readable.has(type) && !formulaRecords.has(type)) {
       optionally(note, () => {
         page.take(type, body)

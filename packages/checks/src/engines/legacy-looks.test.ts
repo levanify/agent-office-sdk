@@ -73,6 +73,10 @@ it('F01 keeps merged cells, frozen panes, page settings and breaks of an XLS fil
     record(0x23e, words(0xbc, 0, 0, 64, 0, 0, 0, 0, 0)),
     record(0xa0, words(3, 4)),
     record(0x41, words(1, 2, 2, 1, 0)),
+    record(0x1aa, words(0)),
+    record(0xa1, words(9, 100, 1, 1, 7, 0, 2, 0), double(0.5), double(0.4), words(1)),
+    record(0x14, wide('&COther view')),
+    record(0x1ab, words(1)),
   ])
   expect(sheet).toContain('<mergeCell ref="A1:B2"/>')
   expect(sheet.match(/<mergeCell /g)).toHaveLength(1)
