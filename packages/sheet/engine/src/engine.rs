@@ -1,5 +1,5 @@
 use std::cell::RefCell;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 
 use crate::ahead::Ahead;
@@ -20,6 +20,7 @@ use crate::words::Words;
 const HELD: u32 = 0;
 const MOST_STEPS: u64 = 1_500_000_000;
 const FEW_STEPS: u64 = 8_000;
+const AGAIN_STEPS: u64 = 20_000_000;
 const USUAL_LENGTH: usize = 256;
 const PENDING: u32 = u32::MAX;
 
@@ -87,6 +88,8 @@ pub struct Engine {
     pub order: u32,
     spent: u64,
     spent_before: u64,
+    most: u64,
+    too_long: HashSet<u32>,
     pub saved: HashMap<u32, Scalar>,
     pub change: Change,
     pub ahead: Ahead,
@@ -180,7 +183,7 @@ impl Engine {
     }
     pub fn spend(&mut self, steps: u32) -> Found<()> {
         self.spent += steps as u64;
-        let is_over = self.spent > MOST_STEPS && self.spent - self.spent_before > FEW_STEPS;
+        let is_over = self.spent > self.most && self.spent - self.spent_before > FEW_STEPS;
         if is_over { Err(Stop::Later) } else { Ok(()) }
     }
 
@@ -233,6 +236,8 @@ impl Engine {
         }
         self.here = id;
         self.spent_before = self.spent;
+        let is_again = !self.too_long.is_empty() && self.too_long.contains(&id);
+        self.most = if is_again { MOST_STEPS.min(self.spent + AGAIN_STEPS) } else { MOST_STEPS };
         self.saw_itself = false;
         (self.is_unsure, self.is_firm) = (false, false);
         if self.stands_still(id) {
@@ -246,6 +251,7 @@ impl Engine {
         self.nested = 0;
         self.hurries = self.change.is_open;
         let found = self.work(id);
+        self.note_length(id, is_again, &found);
         self.hurries = false;
         self.lists.is_welcome = false;
         let grew = std::mem::take(&mut self.lists.grew) && self.later.is_on && !self.is_unsure;
@@ -266,6 +272,14 @@ impl Engine {
             Err(Stop::Fail(failure)) => self.finish(id, Some(Scalar::Failure(failure))),
         }
         Next::Worked
+    }
+    fn note_length(&mut self, id: u32, is_again: bool, found: &Found<Scalar>) {
+        self.most = MOST_STEPS;
+        if is_again && found.is_ok() {
+            self.too_long.remove(&id);
+        } else if matches!(found, Err(Stop::Later)) && self.spent - self.spent_before > AGAIN_STEPS {
+            self.too_long.insert(id);
+        }
     }
     fn finish_list(&mut self, id: u32, first: Scalar, list: &Block) -> Next {
         let is_looped = self.is_looped();
@@ -289,7 +303,7 @@ impl Engine {
         self.differing = Vec::new();
         self.told_block = None;
         self.strict = false;
-        (self.spent, self.spent_before) = (0, 0);
+        (self.spent, self.spent_before, self.most) = (0, 0, MOST_STEPS);
     }
     fn find_next(&mut self) -> Next {
         if self.change.is_open {
@@ -446,7 +460,7 @@ impl Engine {
         }
     }
     pub fn work_held(&mut self, id: u32) -> Found<Scalar> {
-        (self.here, self.low, self.spent_before) = (id, HELD, self.spent);
+        (self.here, self.low, self.spent_before, self.most) = (id, HELD, self.spent, MOST_STEPS);
         (self.saw_itself, self.is_unsure, self.is_firm) = (false, false, false);
         self.lists.is_welcome = true;
         self.lists.made = None;
