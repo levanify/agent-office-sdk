@@ -39,6 +39,7 @@ const operators: readonly string[] = ['+', '-', '*', '/', '^', '&', '=', '<>', '
     spilled: 14,
     lent: 15,
     twin: 16,
+    again: 17,
   } as const,
   fixedRows = 5,
   fixedColumns = 10
@@ -92,11 +93,15 @@ export class ShapeEncoder {
     this.#words = words
   }
   #namesFollowed = 0
+  #named = 0
+  readonly #open = new Map<object, number>()
   codeOf(shape: FormulaShape, at: Spot, isPlainSheet: boolean): ShapeCode {
     this.#references = []
     this.#slots = 0
     this.#mentions = []
     this.#namesFollowed = 0
+    this.#named = 0
+    this.#open.clear()
     const formula = shape.at(at.rowKey, at.columnKey),
       isWhole = this.#own(formula, at),
       tree =
@@ -227,6 +232,8 @@ export class ShapeEncoder {
     if (tree.sheet?.book !== undefined || functionNamed(tree.name.toUpperCase()) !== undefined) return undefined
     const found = this.#desk.names.find(tree.name, tree.sheet, at)
     if (found === undefined || found === 'no such sheet' || found.moves) return undefined
+    const open = this.#open.get(found)
+    if (open !== undefined) return [codes.again, open]
     const named = namedIn(this.#book, { name: tree.name, sheet: tree.sheet }, at.sheetId),
       means = typeof named === 'object' ? treeOf({ ...loadFormula(named.means), kind: 'dynamic' as const }) : undefined,
       base = this.#references.length
@@ -235,7 +242,11 @@ export class ShapeEncoder {
       if (!(range instanceof Range)) return undefined
       this.#references.push([range.sheet, 15, range.fromRow, range.fromColumn, range.toRow, range.toColumn])
     }
-    return join([[codes.named], this.#encode(means, at, { base, words: new Map(), last: true })])
+    const number = this.#named++
+    this.#open.set(found, number)
+    const body = this.#encode(means, at, { base, words: new Map(), last: true })
+    this.#open.delete(found)
+    return join([[codes.named, number], body])
   }
   #call(tree: Extract<Tree, { readonly kind: 'call' }>, at: Spot, scope: Scope): Encoded {
     if (tree.name === 'LET') return this.#let(tree.inputs, at, scope)

@@ -71,7 +71,7 @@ fn words_in(nodes: &[Node], top: u32) -> Rc<[u32]> {
     let (mut read, mut own, mut open) = (HashSet::new(), HashSet::new(), vec![top]);
     while let Some(at) = open.pop() {
         match &nodes[at as usize] {
-            Node::Value(_) | Node::LeftOut | Node::Reference(_) | Node::Array(_) => {}
+            Node::Value(_) | Node::LeftOut | Node::Reference(_) | Node::Array(_) | Node::Again(_) => {}
             Node::Single(of) | Node::Whole(of) => open.push(*of),
             Node::Minus { of, .. } | Node::Percent { of, .. } => open.push(*of),
             Node::Operation { left, right, .. } => open.extend([*left, *right]),

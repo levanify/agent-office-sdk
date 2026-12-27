@@ -141,6 +141,7 @@ impl Engine {
                 let what = self.eval(frame, *what)?;
                 self.called(frame, what, inputs)
             }
+            Node::Again(number) => self.eval(frame, frame.shape.named[*number as usize]),
             Node::Word(slot) => frame.words.borrow().get(*slot as usize).cloned().flatten().ok_or(Stop::Later),
         }
     }
