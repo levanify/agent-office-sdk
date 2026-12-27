@@ -2556,6 +2556,11 @@
       "path": "packaging/talk.mjs",
       "digest": "24a350c043d32a994da28a2d6e9989bd6a40dac01fc3b45c71cc6b800c846999",
       "reason": "accounts-left"
+    },
+    {
+      "path": "packaging/try-rust.mjs",
+      "digest": "70b7929f9562846474d0165149e11875a67c8c0c5cc78a958339a8086a000ef9",
+      "reason": "rust-trial"
     }
   ],
   "moved": [
