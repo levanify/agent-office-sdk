@@ -65,8 +65,28 @@ interface Stretch {
   readonly from: number
   readonly to: number
 }
+interface Block {
+  readonly numbers: string
+  readonly from: number
+  readonly to: number
+  readonly fromRow: number
+  readonly toRow: number
+}
+function blocksOf(rows: readonly (Omit<Block, 'fromRow' | 'toRow'> & { readonly row: number })[]): readonly Block[] {
+  const blocks: Block[] = [],
+    newest = new Map<string, number>()
+  for (const { row, ...its } of rows.toSorted((a, b) => a.row - b.row)) {
+    const key = `${its.from}/${its.to}/${its.numbers}`,
+      at = newest.get(key) ?? -1,
+      above = blocks[at]
+    if (above?.toRow === row - 1) blocks[at] = { ...above, toRow: row }
+    else newest.set(key, blocks.push({ ...its, fromRow: row, toRow: row }) - 1)
+  }
+  return blocks
+}
 function unevenRows(book: WorkbookReader, sheet: SheetReader): readonly ModelCheck[] {
-  const found: ModelCheck[] = []
+  const found: ModelCheck[] = [],
+    typed: Parameters<typeof blocksOf>[0][number][] = []
   for (const [key, cells] of sheet.filledRows) {
     const row = sheet.rows.positionOf(key)
     if (row === undefined) continue
@@ -88,13 +108,7 @@ function unevenRows(book: WorkbookReader, sheet: SheetReader): readonly ModelChe
       const numbers =
         stretch.formula === undefined ? [] : typedNumbersIn(stretch.formula).filter((n) => !measures.has(n))
       if (numbers.length > 0)
-        found.push({
-          place: placeOf(stretch),
-          kind: 'number_in_formula',
-          passes: false,
-          says: 'A number typed inside a formula. An assumption belongs in its own cell with a label',
-          value: [...new Set(numbers)].join(', '),
-        })
+        typed.push({ row, from: stretch.from, to: stretch.to, numbers: [...new Set(numbers)].join(', ') })
     }
     for (const [i, lapse] of stretches.entries()) {
       const before = stretches[i - 1],
@@ -125,7 +139,16 @@ function unevenRows(book: WorkbookReader, sheet: SheetReader): readonly ModelChe
       })
     }
   }
-  return found
+  return [
+    ...found,
+    ...blocksOf(typed).map(({ numbers, from, to, fromRow, toRow }): ModelCheck => ({
+      place: boxName({ sheet, box: { fromRow, toRow, fromColumn: from, toColumn: to }, whole: 'cells' }),
+      kind: 'number_in_formula',
+      passes: false,
+      says: 'A number typed inside a formula. An assumption belongs in its own cell with a label',
+      value: numbers,
+    })),
+  ]
 }
 function notCurrentOn(sheet: SheetReader): ModelCheck | undefined {
   let count = 0,
@@ -216,5 +239,5 @@ const words: Readonly<Record<ModelCheck['kind'], string>> = {
   not_current: 'sheets with old or missing results',
   differs: 'cells that differ from their neighbours',
   sign: 'possible sign errors',
-  number_in_formula: 'formulas with typed numbers',
+  number_in_formula: 'places with typed numbers in formulas',
 }

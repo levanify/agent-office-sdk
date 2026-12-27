@@ -15,6 +15,7 @@ const assets = /^total assets\b/,
   closingCash =
     /^(?:(?:ending|closing|year end|period end)\b.*\bcash\b.*|cash\b.*\b(?:ending|closing|end of|at end)\b.*|closing balance of cash)$/,
   ownCheck = /\b(?:check|checks|balanced|difference should be|should be zero|must be zero)\b/,
+  settingOfCheck = /\b(?:tolerance|threshold)\b/,
   spending =
     /\b(?:costs?|cogs|expenses?|opex|capex|capital expenditures?|depreciation|amortisation|amortization|taxes|dividends? paid|repayments?)\b/,
   notSpending =
@@ -83,7 +84,7 @@ export function cashTies(book: WorkbookReader, lines: readonly Line[]): readonly
 }
 export const ownChecks = (lines: readonly Line[]): readonly ModelCheck[] =>
   lines
-    .filter((l) => ownCheck.test(l.label))
+    .filter((l) => ownCheck.test(l.label) && !settingOfCheck.test(l.label))
     .flatMap((line) => {
       const off = [...line.numbers].filter(([, n]) => Math.abs(n) > 1e-3 && n !== 1)
       return off.length === 0
