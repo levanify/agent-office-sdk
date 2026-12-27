@@ -138,7 +138,7 @@ export function tokensIn(typed: string): readonly Token[] {
 }
 const calledName = (name: string): string => {
   const plain = plainName(name)
-  return /^_xl/i.test(plain) ? plain : /[a-z]/.test(plain) ? plain.toUpperCase() : plain
+  return /^_{1,2}xl/i.test(plain) ? plain : /[a-z]/.test(plain) ? plain.toUpperCase() : plain
 }
 
 const isMark = (t: Token | undefined, text: string): boolean => t?.kind === 'mark' && t.text === text

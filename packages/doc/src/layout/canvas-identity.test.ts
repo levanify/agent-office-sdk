@@ -1,5 +1,5 @@
 import { isRefusal, type DocumentCanvas } from '@office/core'
-import { child, everyElement, mapElements, OfficePackage, withAttributes } from '@office/ooxml'
+import { checkPackage, child, everyElement, mapElements, OfficePackage, withAttributes } from '@office/ooxml'
 import { expect, it } from 'vitest'
 import { documents, openSnapshot, documentPages } from '../public.ts'
 import { done, fonts, host, main } from './section-widths.cases.ts'
@@ -33,6 +33,7 @@ function twoCanvases() {
 it('W01 keeps local connector endpoints bound when separate paragraph drawings use identical IDs [cap:CMD-DOCUMENT-DRAWING] [cap:DO-39]', () => {
   const file = twoCanvases()
   const output = done(file.exportOffice()).bytes
+  expect(checkPackage(OfficePackage.open(output))).toEqual([])
   const pack = OfficePackage.open(output),
     root = pack.xml(main)
   if (!root) throw Error('No document')

@@ -1,4 +1,4 @@
-import { namedIn, versionedFunction } from './named-in.ts'
+import { namedIn, standsInForGoogle, versionedFunction } from './named-in.ts'
 import type { SheetId } from '../model/ids.ts'
 import type { Formula, Scalar } from '../model/cell.ts'
 import type { DefinedName, WorkbookReader } from '../model/workbook.ts'
@@ -37,7 +37,8 @@ function inName(home: Home, { name, sheet }: Extract<Tree, { readonly kind: 'nam
     return
   }
   if (found === undefined || found === 'no such sheet' || home.path.length > deepestNames) {
-    if (called || !tableCalled(home.book, name))
+    if (called && standsInForGoogle(name)) home.take({ kind: 'function', name })
+    else if (called || !tableCalled(home.book, name))
       home.take({ kind: called && !versionedFunction(name) ? 'unknown function' : 'unknown name', name })
   } else if (home.path.includes(found)) home.take({ kind: 'circular name', name })
   else

@@ -1,3 +1,4 @@
+import { Amount } from '@office/core'
 import { expect, it } from 'vitest'
 import { worked } from './worked-workbook.ts'
 
@@ -66,4 +67,28 @@ it('S14 keeps the shape of a list whose blank end works out to errors', () => {
   const made = worked({ A1: 1, C1: list('=TRIMRANGE(IPMT(0,2.9,1,-1,A1,A1:A7))'), E1: list('=XMATCH(5,A1:A3,A1:A9)') })
   expect(made.values('C1', 'C7')).toEqual(['#NUM!', '#NUM!'])
   expect(made.value('E9')).toEqual('#N/A')
+})
+it('S14 shows the last answer of Google Sheets where its file has a function that Excel does not know', () => {
+  const made = worked({
+    A1: '=IFERROR(__xludf.DUMMYFUNCTION("GOOGLEFINANCE(C2&""usd"")"),1.25)',
+    A2: '=A1*2',
+    A3: '=__xludf.DUMMYFUNCTION("""COMPUTED_VALUE""")',
+    A4: { formula: '=IFERROR(__xludf.dummyfunction(1/0),"PILLOW")', saved: 'PILLOW' },
+    A5: '=IFERROR(NOSUCHFUNCTION(1),7)',
+  })
+  expect(made.values('A1', 'A2', 'A3', 'A4')).toEqual([1.25, 2.5, '#NAME?', 'PILLOW'])
+  expect(made.state('A5')).toEqual('missing')
+})
+it('S14 goes round a circle behind a list that grows in the same change', () => {
+  const made = worked(
+    { A1: 2, B1: list('=SEQUENCE(A1)'), D1: '=SUM(B1:B9)', D2: '=D1+D3/2', D3: '=D2/2' },
+    { calculation: { loops: true, loopChange: Amount.parse(0.000001) } },
+  )
+  expect(made.value('D2')).toBeCloseTo(4, 5)
+  made.type({ A1: 5 })
+  expect(made.value('B5')).toBe(5)
+  expect(made.value('D2')).toBeCloseTo(20, 5)
+  made.type({ A1: 1 })
+  expect(made.value('B2')).toBe(null)
+  expect(made.value('D2')).toBeCloseTo(4 / 3, 5)
 })

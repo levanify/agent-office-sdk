@@ -15,7 +15,7 @@ import { functionNamed } from './function-list.ts'
 import type { LentFunctions } from './lent-functions.ts'
 import type { Tree } from './formula-tree.ts'
 import { asksIn, type Mention } from './mentions.ts'
-import { namedIn } from './named-in.ts'
+import { namedIn, standsInForGoogle } from './named-in.ts'
 import type { NamedShape } from './named-shapes.ts'
 import type { Names } from './names.ts'
 import { treeOf } from './patterns.ts'
@@ -253,6 +253,8 @@ export class ShapeEncoder {
   #call(tree: Extract<Tree, { readonly kind: 'call' }>, at: Spot, scope: Scope): Encoded {
     if (tree.name === 'LET') return this.#let(tree.inputs, at, scope)
     if (tree.name === 'LAMBDA') return this.#lambda(tree.inputs, at, scope)
+    if (standsInForGoogle(tree.name) && this.#desk.names.find(tree.name, undefined, at) === undefined)
+      return this.#encode({ kind: 'value', value: { error: '#NAME?' } }, at, scope)
     if (functionNamed(tree.name) === undefined)
       return this.#applied(
         this.#name({ kind: 'name', name: tree.name, sheet: undefined }, at, scope),
