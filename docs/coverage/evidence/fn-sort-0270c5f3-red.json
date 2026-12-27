@@ -1,0 +1,11 @@
+{
+  "id": "FN-SORT",
+  "kind": "red",
+  "build": "0270c5f3253ef1ed3fafbd3a1324bd84dacbb831",
+  "run": "Bun 1.5.0 on the main branch with only the new test added",
+  "fixture": "packages/sheet/src/calculator/blank-ends.test.ts",
+  "expected": "Expected: \"#VALUE!\"\nReceived: 2",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: \"#VALUE!\"\nReceived: 2",
+  "file": "packages/sheet/src/calculator/blank-ends.test.ts",
+  "title": "S14 takes a blank sort column below the used cells as no column [cap:FN-SORT]"
+}

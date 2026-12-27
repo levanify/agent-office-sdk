@@ -1,0 +1,11 @@
+{
+  "id": "FN-TRIMRANGE",
+  "kind": "red",
+  "build": "0270c5f3253ef1ed3fafbd3a1324bd84dacbb831",
+  "run": "Bun 1.5.0 on the main branch with only the new test added",
+  "fixture": "packages/sheet/src/calculator/blank-ends.test.ts",
+  "expected": "Expected: 7\nReceived: 1",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: 7\nReceived: 1",
+  "file": "packages/sheet/src/calculator/blank-ends.test.ts",
+  "title": "S14 keeps the errors at the end of a list when it trims blanks [cap:FN-TRIMRANGE]"
+}
