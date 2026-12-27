@@ -119,6 +119,7 @@ jobs:
       - name: Build our images
         run: |
           bun run --cwd app build
+          bun --no-env-file --no-install packaging/packages.mjs
           bun --no-env-file --no-install packaging/image.mjs --tag rust-trial
           bun --no-env-file --no-install packaging/bundle.mjs --tag rust-trial
       - name: Calculate in the container with and without the engine
