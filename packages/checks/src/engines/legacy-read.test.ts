@@ -73,10 +73,9 @@ it('F06 reports an unsupported external XLS name token and keeps its cache witho
     book.dispose()
   }
 })
-it('F04 explains encrypted, protected and earlier XLS input separately [cap:SH-74]', () => {
+it('F04 explains encrypted and earlier XLS input separately [cap:SH-74]', () => {
   for (const [mode, why] of [
     ['encrypted', /encrypt/i],
-    ['protected', /protect/i],
     ['earlier', /BIFF8|97/],
   ] as const) {
     const result = workbooks.importOffice(legacyFixture(mode), 'Old.xls', host())

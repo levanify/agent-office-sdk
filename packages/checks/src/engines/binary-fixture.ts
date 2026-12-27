@@ -110,7 +110,9 @@ export function binaryFixture(mode: Mode = 'ordinary') {
     record(5, integers(300, 0), number(6)),
     formula(9, 301, number(6), bytes(0x44, 112, 17, 1, 0, 44, 193)),
     record(0x92),
-    ...(mode === 'protected' ? [record(0x217, bytes(0, 0), integers(1), Buffer.alloc(60))] : []),
+    ...(mode === 'protected'
+      ? [record(0x217, bytes(0x7f, 0xca), integers(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 0))]
+      : []),
     record(0x82),
   ])
   zip.setBytes('grid/data.bin', mode === 'truncated' ? data.subarray(0, -1) : data, type + 'worksheet')

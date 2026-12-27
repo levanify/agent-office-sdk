@@ -31,6 +31,8 @@ function dateIn(text: string, thisYear: number | undefined): number | undefined 
   if (m !== null) return inMonth(fullYear(m[3] ?? ''), Number(m[1]), Number(m[2]))
   m = /^(\d{4})[/-](\d{1,2})[/-](\d{1,2})$/.exec(text)
   if (m !== null) return inMonth(Number(m[1]), Number(m[2]), Number(m[3]))
+  m = /^(\d{4})[- ]([a-z]{3,9})[- ](\d{1,2})$/i.exec(text)
+  if (m !== null) return wholeMonth(m[2]) ? inMonth(Number(m[1]), named(m[2] ?? ''), Number(m[3])) : undefined
   m = /^(\d{1,2})[- ]?([a-z]{3,9})(?:[- ,]*(\d{4}|\d{2}))?$/i.exec(text)
   const year = (said: string | undefined): number | undefined => (said === undefined ? thisYear : fullYear(said))
   if (m !== null) {

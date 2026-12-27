@@ -30,7 +30,7 @@ export class LegacyLines {
     else if (type === 0x99) this.#units = body.word(0)
     else if (type === 0x81) readSummary(this.#sheet, body.word(0))
     else if (type === 0x225) {
-      if ((body.word(0) & 2) !== 0) badXls('The default row height hides all rows.')
+      if ((body.word(0) & 2) !== 0) this.#note('Rows that are hidden by default are shown.')
       const twips = body.word(2)
       if (twips > mostTwips) badXls('Invalid default row height.')
       this.#sheet.putPart('standardHeight', Amount.parse(twips / 20))
@@ -57,7 +57,7 @@ export class LegacyLines {
       last = body.word(2),
       flags = body.word(8),
       isHidden = (flags & 1) !== 0
-    if (isHidden && (first > last || last >= legacyLimits.lastColumn)) badXls('Invalid column range.')
+    if (isHidden && (first > last || last > legacyLimits.lastColumn)) badXls('Invalid column range.')
     const end = Math.min(last, legacyLimits.lastColumn - 1)
     this.#axes += Math.max(0, end - first + 1)
     if (this.#axes > mostUnits + 1) badXls('Too many column definitions.')

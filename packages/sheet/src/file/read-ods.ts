@@ -1,3 +1,4 @@
+import { mostCellsRead, mostCharactersRead } from './most-read.data.ts'
 import { childrenOf, elementsOf, type Element, type Node } from '@office/ooxml'
 import { moveFormula } from '../calculator/formula-text.ts'
 import { errorCodes, type Cell, type Scalar } from '../model/cell.ts'
@@ -171,8 +172,8 @@ export function readOds(
     return made
   }
   const room = new OdsRoom()
-  let left = 200_000,
-    characters = 16_000_000
+  let left = mostCellsRead,
+    characters = mostCharactersRead
   for (const [index, table] of tables.entries()) {
     const sheet = sheets[index] ?? badOds('Missing worksheet')
     const columns = columnRunsIn(table),

@@ -1,4 +1,4 @@
-use crate::maths::leftover;
+use crate::maths::{apart, leftover};
 use crate::program::By;
 use crate::scalar::{Block, Scalar};
 
@@ -36,7 +36,7 @@ fn worked(a: &Block, b: &Block, work: impl Fn(f64, f64) -> f64) -> Option<Vec<Sc
 }
 fn ordered(a: &Block, b: &Block, fits: impl Fn(f64) -> bool) -> Option<Vec<Scalar>> {
     each(a, b, |x, y| match (x, y) {
-        (Scalar::Number(x), Scalar::Number(y)) => Some(Scalar::Truth(fits(leftover(x, y, x - y)))),
+        (Scalar::Number(x), Scalar::Number(y)) => Some(Scalar::Truth(fits(apart(x, y)))),
         _ => None,
     })
 }

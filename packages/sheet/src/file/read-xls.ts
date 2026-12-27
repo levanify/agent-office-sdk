@@ -7,6 +7,8 @@ import { CellStyle, plainStyle } from '../model/style.ts'
 import { Calculation, legacyGeneration, Sheet, visibilities } from '../model/workbook.ts'
 import { emptyWorkbook } from './empty-workbook.ts'
 import { builtInFormats } from './number-formats.data.ts'
+import { LegacyProtection, putBinaryStructure } from './binary-protection.ts'
+import { mostCellsRead, mostCharactersRead } from './most-read.data.ts'
 import { badXls, workbookStream } from './xls-container.ts'
 import { resolveXlsNames, type LegacyName } from './xls-names.ts'
 import { worksheetLayout } from './xls-layout.ts'
@@ -21,6 +23,14 @@ function special(kind: number, code: number): Scalar {
   if (kind === 3) return ''
   return badXls('Unsupported cached value.')
 }
+const mostLetters = 31
+function shortName(name: string, used: ReadonlySet<string>): string {
+  for (let i = 1; ; i++) {
+    const end = i === 1 ? '' : `~${i}`,
+      short = name.slice(0, mostLetters - end.length) + end
+    if (!used.has(short.toLowerCase())) return short
+  }
+}
 function directory(data: Biff) {
   const tabs: { readonly sheet: Sheet | undefined; readonly start: number }[] = []
   const used = new Set<string>(),
@@ -30,7 +40,9 @@ function directory(data: Biff) {
   const internal: boolean[] = [],
     links: { readonly source: number; readonly first: number; readonly last: number }[] = []
   const formats = new Map(builtInFormats),
-    styles: number[] = []
+    styles: { readonly format: number; readonly isLocked: boolean; readonly isHidden: boolean }[] = [],
+    said = new Set<string>(),
+    protection = new LegacyProtection()
   let text: readonly string[] = [],
     country: number | undefined,
     engine: number | undefined,
@@ -39,6 +51,7 @@ function directory(data: Biff) {
     after = 0
   for (const { type, body, chunks, end } of records(data, 0, 5)) {
     after = end
+    protection.take(type, body)
     if (type === 0x85) {
       if (tabs.length >= 256) badXls('Too many worksheets.')
       if (![0, 1, 2, 6].includes(body.byte(5))) badXls('Unknown kind of worksheet.')
@@ -46,7 +59,9 @@ function directory(data: Biff) {
         tabs.push({ sheet: undefined, start: body.long(0) })
         continue
       }
-      const name = body.text(8, body.byte(6), (body.byte(7) & 1) !== 0)
+      const full = body.text(8, body.byte(6), (body.byte(7) & 1) !== 0),
+        name = full.length > mostLetters ? shortName(full, used) : full
+      if (name !== full) said.add('Sheet names over 31 characters were shortened.')
       if (!name.isWellFormed() || sheetNameProblem(name) !== undefined || used.has(name.toLowerCase()))
         badXls('Invalid or duplicate sheet name.')
       used.add(name.toLowerCase())
@@ -59,12 +74,15 @@ function directory(data: Biff) {
     else if (type === 0x1c1 && body.word(0) === 0x1c1) engine = body.long(4)
     else if (type === 0xfc) text = strings(chunks, true)
     else if (type === 0x41e) {
-      const format = body.text(5, body.word(2), (body.byte(4) & 1) !== 0)
+      const wide = (body.byte(4) & 1) !== 0,
+        length = body.word(2)
+      if (5 + length * (wide ? 2 : 1) > body.bytes.length) continue
+      const format = body.text(5, length, wide)
       if (!format.isWellFormed() || format.length > 255) badXls('Invalid number format.')
       formats.set(body.word(0), format)
     } else if (type === 0xe0) {
       if (styles.length >= 4096) badXls('Too many cell styles.')
-      styles.push(body.word(2))
+      styles.push({ format: body.word(2), isLocked: (body.word(4) & 1) !== 0, isHidden: (body.word(4) & 2) !== 0 })
     } else if (type === 0x1ae) internal.push(body.bytes.length === 4 && body.word(2) === 0x401)
     else if (type === 0x17) {
       for (let i = 0; i < body.word(0); i++) {
@@ -106,6 +124,8 @@ function directory(data: Biff) {
     engine,
     limits,
     sheets,
+    structure: protection.structure,
+    said,
   }
 }
 export function readXls(bytes: Uint8Array, title: string) {
@@ -114,11 +134,27 @@ export function readXls(bytes: Uint8Array, title: string) {
   const notes = new Set([
     'XLS conversion keeps values, number formats, row heights, column widths, groups and supported formulas. Other formatting, objects and scripts are omitted.',
   ])
-  const { tabs, omitted, entries, sheets, styles, formats, text, date1904, precisionAsShown, country, engine, limits } =
-    directory(data)
+  const {
+    tabs,
+    omitted,
+    entries,
+    sheets,
+    styles,
+    formats,
+    text,
+    date1904,
+    precisionAsShown,
+    country,
+    engine,
+    limits,
+    structure,
+    said,
+  } = directory(data)
+  for (const one of said) notes.add(one)
   if (omitted > 0)
     notes.add(omitted + (omitted === 1 ? ' chart or macro tab was omitted.' : ' chart or macro tabs were omitted.'))
   book.putSheets(tabs.map((t) => t.sheet))
+  putBinaryStructure(book, structure, (text) => notes.add(text))
   const first = book.sheets[0] ?? badXls('Missing worksheet.')
   const { names, definitions } = resolveXlsNames(entries, sheets, { book, sheet: first })
   if (names.includes(undefined)) notes.add('Unsupported, hidden or ambiguous defined names were omitted.')
@@ -136,26 +172,30 @@ export function readXls(bytes: Uint8Array, title: string) {
       ...(legacyGeneration(engine) === undefined ? {} : { legacyCalcId: engine }),
     }),
   )
-  const byFormat = new Map<number, number>()
+  const byStyle = new Map<number, number>()
   function styleAt(index: number) {
-    const id = styles[index] ?? badXls('Unknown cell style.')
-    const previous = byFormat.get(id)
+    const previous = byStyle.get(index)
     if (previous !== undefined) return previous
-    const format = formats.get(id)
+    const { format: id, isLocked, isHidden } = styles[index] ?? badXls('Unknown cell style.'),
+      format = formats.get(id)
     if (format === undefined) notes.add('Unrecognized number formats were replaced by General.')
-    const style =
-      format === undefined || format === 'General'
-        ? 0
-        : book.numberOfStyle(CellStyle.parse({ ...plainStyle(), numberFormat: format }))
-    byFormat.set(id, style)
+    const style = book.numberOfStyle(
+      CellStyle.parse({
+        ...plainStyle(),
+        numberFormat: format === undefined || format === '' ? 'General' : format,
+        locked: isLocked,
+        hidden: isHidden,
+      }),
+    )
+    byStyle.set(index, style)
     return style
   }
   function lost(reason: string): undefined {
     if (notes.size >= 16) notes.add('Other unsupported formulas were also converted to cached values.')
     else notes.add('Unsupported XLS ' + reason + ' was converted to a cached value and will not update.')
   }
-  let left = 200000,
-    characters = 16000000
+  let left = mostCellsRead,
+    characters = mostCharactersRead
   for (const { sheet, start } of tabs) {
     const sharedAt = worksheetLayout(data, start, limits.get(start), sheet, (text) => notes.add(text))
     let pending:
@@ -197,7 +237,7 @@ export function readXls(bytes: Uint8Array, title: string) {
       const row = body.word(0),
         column = body.word(2),
         style = body.word(4)
-      if (type === 0x203) put(row, column, style, body.number(6))
+      if (type === 0x203) put(row, column, style, body.answer(6))
       else if (type === 0x27e) put(row, column, style, compact(body.long(6)))
       else if (type === 0xbd) {
         const last = body.word(body.bytes.length - 2)
@@ -222,7 +262,7 @@ export function readXls(bytes: Uint8Array, title: string) {
           { book, sheet, row: row + 1, column: column + 1 },
           { names, sheets, lost, shared: shared !== undefined },
         )
-        if (body.word(12) !== 65535) put(row, column, style, body.number(6), formula)
+        if (body.word(12) !== 65535) put(row, column, style, body.answer(6), formula)
         else if (body.byte(6) === 0) pending = { row, column, style, formula }
         else put(row, column, style, special(body.byte(6), body.byte(8)), formula)
       }

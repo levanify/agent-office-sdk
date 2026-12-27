@@ -1,5 +1,5 @@
 import type { Scalar } from '../model/cell.ts'
-import { leftover } from '../values/comparing.ts'
+import { apart } from '../values/comparing.ts'
 
 export function sized(size: number): Scalar[] {
   const all: Scalar[] = []
@@ -27,7 +27,7 @@ function alike(xs: readonly Scalar[], y: number): Scalar[] | undefined {
   for (let i = 0; i < size; i++) {
     const x = xs[i]
     if (typeof x !== 'number') return undefined
-    found[i] = x === y || leftover(x, y, x - y) === 0
+    found[i] = apart(x, y) === 0
   }
   return found
 }

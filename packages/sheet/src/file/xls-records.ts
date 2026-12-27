@@ -1,3 +1,4 @@
+import { mostCellsRead, mostCharactersRead } from './most-read.data.ts'
 import { badXls } from './xls-container.ts'
 
 export const formulaRecords: ReadonlySet<number> = new Set([6, 0x206, 0x406])
@@ -20,9 +21,13 @@ export class Biff {
     return this.#view.getUint32(at, true)
   }
   number(at: number): number {
+    const result = this.answer(at)
+    return typeof result === 'number' ? result : badXls('Invalid workbook number.')
+  }
+  answer(at: number): number | { readonly error: '#NUM!' } {
     if (at + 8 > this.bytes.length) badXls('Truncated workbook number.')
     const result = this.#view.getFloat64(at, true)
-    return Number.isFinite(result) ? result : badXls('Invalid workbook number.')
+    return Number.isFinite(result) ? result : { error: '#NUM!' }
   }
   text(at: number, count: number, wide: boolean): string {
     const end = at + count * (wide ? 2 : 1)
@@ -56,8 +61,6 @@ export function* records(data: Biff, start: number, kind: number, limit = data.b
     }
     if (type === 0xa) return
     if (type === 0x2f) badXls('Encrypted workbooks cannot be converted.')
-    if ((type === 0x12 || type === 0x19 || type === 0x63 || type === 0xdd) && body.word(0) !== 0)
-      badXls('Protected sheets and workbooks cannot be converted.')
     const chunks: Biff[] = [body]
     if (type === 0xfc || type === 0x207) {
       while (at + 4 <= limit && data.word(at) === 0x3c) {
@@ -94,10 +97,11 @@ export function strings(chunks: readonly Biff[], shared: boolean): readonly stri
     at += size
   }
   const count = shared ? part.long(4) : 1
-  if (count > 200000) badXls('Too many shared strings.')
+  if (count > mostCellsRead) badXls('Too many shared strings.')
   const values: string[] = []
-  let left = 16000000
+  let left = mostCharactersRead
   for (let i = 0; i < count; i++) {
+    if (shared && at === part.bytes.length && index === chunks.length - 1) break
     const length = word(),
       flags = byte(),
       rich = (flags & 8) === 0 ? 0 : word(),

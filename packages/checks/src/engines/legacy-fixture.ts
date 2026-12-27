@@ -57,6 +57,7 @@ function numeric(value: number) {
 function expression(column: number, value: Buffer, tokens: readonly number[]) {
   return record(6, words(0, column, 0), value, words(0, 0, 0, tokens.length), Buffer.from(tokens))
 }
+export const wornName = 'Plan of all that is left to do in 2003'
 export function legacyFixture(
   mode:
     | 'plain'
@@ -65,6 +66,7 @@ export function legacyFixture(
     | 'encrypted'
     | 'earlier'
     | 'protected'
+    | 'worn'
     | 'oversized'
     | 'cycle'
     | 'truncated' = 'plain',
@@ -76,11 +78,14 @@ export function legacyFixture(
     opening(5),
     record(0x22, words(0)),
     record(0xe0, Buffer.alloc(20)),
+    ...(mode === 'protected' ? [record(0x12, words(1)), record(0x13, words(0xca7f))] : []),
     record(0xfc, words(1, 0, 1, 0, 4), Buffer.from([0, 61, 65])),
     record(0x3c, Buffer.from([1]), Buffer.from('東京', 'utf16le')),
+    ...(mode === 'worn' ? [record(0x41e, words(7, 900), Buffer.from([0, 48]))] : []),
     ...(mode === 'encrypted' ? [record(0x2f, words(0, 0, 0))] : []),
   ])
-  const title = record(0x85, words(0, 0, 0), Buffer.from([4, 0]), Buffer.from('Plan'))
+  const named = mode === 'worn' ? wornName : 'Plan',
+    title = record(0x85, words(0, 0, 0), Buffer.from([named.length, 0]), Buffer.from(named))
   title.writeUInt32LE(globals.length + title.length + endRecord.length, 4)
   const entries = Buffer.concat([
     globals,
@@ -88,7 +93,15 @@ export function legacyFixture(
     endRecord,
     opening(16),
     record(0x12, words(Number(mode === 'protected'))),
-    record(0x203, words(0, mode === 'oversized' ? 256 : 0, 0), numeric(3.5)),
+    ...(mode === 'protected'
+      ? [
+          record(0x63, words(1)),
+          record(0x13, words(0xca7f)),
+          record(0x867, words(0x867, 0, 0, 0, 0, 0, 2), Buffer.from([1]), words(0xffff, 0xffff, 0x4004, 0)),
+        ]
+      : []),
+    record(0x203, words(0, mode === 'oversized' ? 256 : 0, 0), numeric(mode === 'worn' ? Number.NaN : 3.5)),
+    ...(mode === 'worn' ? [record(0x225, words(2, 255)), record(0x7d, words(20, 256, 2000, 0, 1, 0))] : []),
     record(0xbd, words(0, 1, 0, 18, 0, 0, 503, 0, 2)),
     expression(
       3,
@@ -110,6 +123,7 @@ export function legacyFixture(
     endRecord,
   ])
   const data = envelope(entries, mode === 'mini')
+  if (mode === 'worn') data.writeUInt32LE(1, 512 + 4 * (1 + data.readUInt32LE(1152 + 120) / 512))
   if (mode === 'cycle') data.writeUInt32LE(2, 520)
   if (mode === 'truncated') return data.subarray(0, data.length - 512)
   return data

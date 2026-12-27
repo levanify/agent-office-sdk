@@ -1,3 +1,4 @@
+import { mostCellsRead, mostCharactersRead } from './most-read.data.ts'
 import { refuse } from '@office/core'
 import { shownValue, type Cell } from '../model/cell.ts'
 import { pivotsOn } from '../model/pivot-status.ts'
@@ -33,8 +34,8 @@ export function binarySelection(book: WorkbookReader, copy: Copy, place: string 
   if (named !== undefined) return refuse('unsupported', named)
   const styles = new Set<number>()
   const tabs: Positioned[][] = []
-  let left = 200000,
-    characters = 12000000
+  let left = mostCellsRead,
+    characters = mostCharactersRead
   for (const sheet of sheets) {
     const cells: Positioned[] = []
     for (const [rk, rowCells] of sheet.filledRows) {

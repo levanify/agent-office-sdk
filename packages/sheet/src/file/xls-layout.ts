@@ -1,4 +1,5 @@
 import type { Sheet } from '../model/workbook.ts'
+import { LegacyProtection } from './binary-protection.ts'
 import { badXls } from './xls-container.ts'
 import { LegacyLines } from './xls-dimensions.ts'
 import { formulaRecords, records, type Biff } from './xls-records.ts'
@@ -21,7 +22,8 @@ export function worksheetLayout(
   note: (text: string) => void,
 ) {
   const groups = new Map<number, Group>(),
-    lines = new LegacyLines(sheet, note)
+    lines = new LegacyLines(sheet, note),
+    protection = new LegacyProtection()
   let anchor: Biff | undefined
   for (const { type, body } of records(data, start, 16, limit)) {
     if (type === 0x4bc) {
@@ -48,10 +50,14 @@ export function worksheetLayout(
       )
         badXls('Invalid shared formula definition.')
       groups.set(key, group)
-    } else lines.take(type, body)
+    } else {
+      lines.take(type, body)
+      protection.take(type, body)
+    }
     anchor = formulaRecords.has(type) ? body : undefined
   }
   lines.finish()
+  if (protection.sheet !== null) sheet.putPart('protection', protection.sheet)
   return (body: Biff, row: number, column: number): Uint8Array | undefined => {
     if (body.byte(22) !== 1 || body.word(20) !== 5) return undefined
     const anchorColumn = body.word(25)

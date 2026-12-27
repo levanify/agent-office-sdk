@@ -1,3 +1,6 @@
+import { putBinaryStructure } from './binary-protection.ts'
+import { mostCellsRead, mostCharactersRead } from './most-read.data.ts'
+import type { Structure } from '../model/workbook.ts'
 import { readBinaryNames } from './xlsb-names.ts'
 import type { Biff } from './xls-records.ts'
 import { OfficePackage, type Relation } from '@office/ooxml'
@@ -20,13 +23,13 @@ function shared(data: Uint8Array | undefined) {
   const values: string[] = []
   if (data === undefined) return values
   let expected: number | undefined,
-    remaining = 16000000
+    remaining = mostCharactersRead
   for (const { type, body } of binaryRecords(data, 0x9f, 0xa0)) {
     if (type === 0x9f && expected === undefined) {
       expected = body.long(4)
       continue
     }
-    if (type !== 0x13 || values.length >= 200000) invalidBinary('Invalid shared string record.')
+    if (type !== 0x13 || values.length >= mostCellsRead) invalidBinary('Invalid shared string record.')
     const text = binaryText(body, 1)
     remaining -= text.length
     if (remaining < 0) invalidBinary('Too much text.')
@@ -47,6 +50,7 @@ function directory(data: Uint8Array, relations: readonly Relation[]) {
     byId = new Map(relations.map((r) => [r.id, r]))
   if (byId.size !== relations.length) invalidBinary('Duplicate relationship.')
   let date1904 = false,
+    structure: Structure | undefined,
     engine: number | undefined,
     state: 'before' | 'sheets' | 'after' = 'before'
   const local: boolean[] = [],
@@ -80,7 +84,8 @@ function directory(data: Uint8Array, relations: readonly Relation[]) {
       if (entries.length >= 65536) invalidBinary('Too many names.')
       entries.push(body)
     } else if (type === 0x216) {
-      if (body.bytes.length !== 6 || body.long(2) !== 0) invalidBinary('Protected workbooks cannot be converted.')
+      if (body.bytes.length !== 6) invalidBinary('Invalid workbook protection.')
+      if ((body.word(4) & 1) !== 0) structure = { allowed: [], ...(body.word(0) === 0 ? {} : { managed: true }) }
     } else if ([0x163, 0x165, 0x166].includes(type)) local.push(type === 0x165)
     else if (type === 0x16a) {
       const n = body.long(0)
@@ -94,7 +99,7 @@ function directory(data: Uint8Array, relations: readonly Relation[]) {
   const sheets = links.map((link) =>
     local[link.source] && link.first === link.last ? tabs[link.first]?.sheet.name : undefined,
   )
-  return { tabs, sheets, date1904, engine, entries }
+  return { tabs, sheets, date1904, engine, entries, structure }
 }
 export function readXlsb(bytes: Uint8Array, title: string) {
   const parts = OfficePackage.open(bytes)
@@ -110,11 +115,12 @@ export function readXlsb(bytes: Uint8Array, title: string) {
   const notes = new Set([
     'XLSB conversion keeps values, number formats, row heights, column widths, groups and supported formulas. Other formatting, objects and scripts are omitted.',
   ])
-  const { tabs, sheets, date1904, engine, entries } = directory(data, relations)
+  const { tabs, sheets, date1904, engine, entries, structure } = directory(data, relations)
   const strings = shared(optional('sharedStrings'))
   const styles = readBinaryStyles(optional('styles'), (message) => notes.add(message))
   const book = emptyWorkbook(title)
   book.putSheets(tabs.map((tab) => tab.sheet))
+  putBinaryStructure(book, structure, (text) => notes.add(text))
   const { names, definitions } = readBinaryNames(entries, sheets, {
     book,
     sheet: book.sheets[0] ?? invalidBinary('Missing worksheet.'),
@@ -143,8 +149,8 @@ export function readXlsb(bytes: Uint8Array, title: string) {
         : 'Unsupported XLSB ' + reason + ' was converted to a cached value and will not update.',
     )
   }
-  let left = 200000,
-    characters = 16000000
+  let left = mostCellsRead,
+    characters = mostCharactersRead
   function spend(length: number) {
     characters -= length
     if (--left < 0 || characters < 0) invalidBinary('The workbook data exceeds conversion limits.')

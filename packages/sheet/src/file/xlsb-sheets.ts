@@ -1,3 +1,4 @@
+import { binaryProtection } from './binary-protection.ts'
 import type { Formula, Scalar } from '../model/cell.ts'
 import { foldOutlines } from './outline-visibility.ts'
 import { readColumns, readDefaults, readHeight, readProperties } from './xlsb-dimensions.ts'
@@ -53,7 +54,9 @@ export function readBinarySheet(data: Uint8Array, sheet: Sheet, source: Source) 
     axes = 0
   for (const { type, body } of binaryRecords(data, 0x81, 0x82)) {
     if (type === 0x217) {
-      if (body.bytes.length !== 66 || body.long(2) !== 0) invalidBinary('Protected sheets cannot be converted.')
+      if (body.bytes.length !== 66) invalidBinary('Invalid sheet protection.')
+      const protection = binaryProtection(body)
+      if (protection !== null) sheet.putPart('protection', protection)
     } else if (type === 0x3c) {
       const first = body.long(0),
         last = body.long(4)
