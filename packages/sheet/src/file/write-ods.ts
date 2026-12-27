@@ -15,7 +15,7 @@ import { odsTable, type FilledRow } from './write-ods-table.ts'
 import { OdsFormats } from './write-ods-formats.ts'
 import { loadableRules } from './loadable-rules.ts'
 import { pivotsLeftAsValues } from './pivots-left-as-values.ts'
-import { picturesLeftOut, replacedNotes, shownText, whatLeaves, type Copy } from './what-leaves.ts'
+import { picturesLeftOut, removedNotes, replacedNotes, shownText, whatLeaves, type Copy } from './what-leaves.ts'
 
 function paragraph(text: string): Element {
   const parts: Node[] = []
@@ -140,6 +140,7 @@ export function leaveAsOds(given: WorkbookReader, copy: Copy): Left | Refusal {
     'ODS conversion keeps cell data, supported formulas, the look of numbers, merged cells, hidden rows, columns and sheets, column widths and row heights. Other formatting and objects are omitted.',
     ...pivotsLeftAsValues(book),
     ...replacedNotes(leaving.replaced, { sheets: book.sheets, others: changedNames }),
+    ...removedNotes(leaving),
   ])
   const note = (message: string) => notes.add(message)
   if (

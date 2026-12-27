@@ -10,6 +10,15 @@
 - The check of a financial model ties the cash of a yearly summary to the cash flow on the same sheet. Before, it compared years with the months of another sheet and reported a difference that was not there.
 - In a Word file, page numbers and headers go to the section you work in after you choose “Same as the section before”. Before, the panel went to section 1 and changed that one.
 - A sound or a video on a slide stops exactly at the end of its clip. Before, it could stand a few milliseconds behind it.
+- `=`, `<` and `>` compare numbers by their first 15 digits, as in Excel. Before, a sum of 100.0000000000004 counted as more than 100, and one of 99.99999999999994 as equal to it. Adding and subtracting still use all digits.
+- Protected `.xls` and `.xlsb` files open. The locks, the password check and what stays allowed are kept in the workbook and in its exports. Before, such files were refused.
+- `.xls` files open that Excel also opens although something in them is off: a sheet name over 31 characters, a broken number format, a list of texts that ends early, or a number that is none.
+- `.xls`, `.xlsb` and `.ods` files can have two million cells. Before, the limit was 200,000.
+- `DATEVALUE` and typed dates read `2020-FEB-01`.
+- A chart can be made from cells whose number format is empty in the file.
+- A group of edits on a heavy workbook in which some use the results of others no longer fails as too large. It is calculated in parts and saved as one change.
+- An agent that read a place several times before its own edit can go on editing. It was told that it had seen the place twice with different values.
+- A formula that uses a function from the file's own macros stays in the downloaded workbook. Where a copy has to leave a formula out, its notes name the cells.
 
 ### Changed
 

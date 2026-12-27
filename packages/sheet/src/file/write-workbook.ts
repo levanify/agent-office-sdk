@@ -24,7 +24,8 @@ import { SharedTexts } from './shared-texts.ts'
 import { headingNames, tableMeaning } from './tables.ts'
 import { threadsOn } from './threaded-comments.ts'
 import { loadableRules } from './loadable-rules.ts'
-import { replacedNotes, whatLeaves, type Copy, type Leaving, type NotCurrent } from './what-leaves.ts'
+import { functionsInMacros } from './macros-in.ts'
+import { removedNotes, replacedNotes, whatLeaves, type Copy, type Leaving, type NotCurrent } from './what-leaves.ts'
 import { writeCells } from './write-cells.ts'
 import { writeEverybody, writeSheetComments } from './write-comments.ts'
 import { touchProperties, withSpilling, writeTitle } from './write-properties.ts'
@@ -56,7 +57,7 @@ export interface Written {
 
 export function writeWorkbook(given: WorkbookReader, how: HowToWrite): Written {
   const { book, names, rules } = loadableRules(given),
-    leaving = whatLeaves(book, how.copy),
+    leaving = whatLeaves(book, how.copy, how.copy === 'full' ? functionsInMacros(book) : undefined),
     clean = how.copy === 'clean' || how.copy === 'numbers',
     original = clean ? undefined : book.keptPart(originalFile)
   const normal = book.styles[0] ?? plainStyle(),
@@ -80,6 +81,7 @@ export function writeWorkbook(given: WorkbookReader, how: HowToWrite): Written {
   const notes = [
     ...(clean ? pivotsLeftAsValues(book) : []),
     ...replacedNotes(leaving.replaced, { sheets: book.sheets, others: [...names, ...rules] }),
+    ...removedNotes(leaving),
     ...packageReview(book, base.file, bytes, clean),
   ]
   return {

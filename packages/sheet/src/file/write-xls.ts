@@ -7,7 +7,7 @@ import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { builtInFormats, regionalFormats } from './number-formats.data.ts'
 import type { Left } from './office-file.ts'
 import { pivotsLeftAsValues } from './pivots-left-as-values.ts'
-import { picturesLeftOut, replacedNotes, type Copy } from './what-leaves.ts'
+import { picturesLeftOut, removedNotes, replacedNotes, type Copy } from './what-leaves.ts'
 import { compoundFile, joinXls, long, numberBytes, record, stringRecords, unicode, words } from './xls-binary.ts'
 import { calculationRecords } from './xls-calculation.ts'
 import { legacyLimits, rowBlocks, sizeRecords, widthRecord, type WrittenCell } from './xls-dimensions.ts'
@@ -76,6 +76,7 @@ export function leaveAsXls(book: WorkbookReader, copy: Copy, place?: string): Le
     'XLS conversion keeps values, number formats, row heights, column widths, groups and supported formulas. Other formatting and objects are omitted.',
     ...pivotsLeftAsValues(book, sheets),
     ...replacedNotes(leaving.replaced, { sheets }),
+    ...removedNotes(leaving),
   ])
   const formats = new Map([['General', 15]]),
     strings = new Map<string, number>()
