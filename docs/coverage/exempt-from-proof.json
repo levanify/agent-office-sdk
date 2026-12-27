@@ -1068,6 +1068,11 @@
       "reason": "product"
     },
     {
+      "path": "packages/ooxml/src/check/undeclared-prefixes.ts",
+      "digest": "761f118282b8ec03528fb0de461dff88744738943014ae411f9173f007dfd3cf",
+      "reason": "rust-trial"
+    },
+    {
       "path": "packages/ooxml/src/package/copy-record.test.ts",
       "digest": "fa0981b419a595ea7320c97b71602a50356305182a3039a9a7fae99326a9353a",
       "reason": "test"
@@ -1535,6 +1540,11 @@
     {
       "path": "packages/sheet/src/calculator/formula-file.ts",
       "digest": "beb72f3bfd2fd528e7e6968adc091598b8e1c8b576c0ce5d5d852a33d1154d77",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/calculator/formula-text.test.ts",
+      "digest": "5fb279281c0245a7b536bcbda41aaceefd402d4184119c866a21cec644d94f52",
       "reason": "large-models"
     },
     {
@@ -2223,6 +2233,11 @@
       "reason": "large-models"
     },
     {
+      "path": "packages/sheet/src/file/prefixes-in-parts.test.ts",
+      "digest": "6db9cd5baab892e909d53e7f3709c49d10fce8119a72bf665d69eaa55be7e94d",
+      "reason": "large-models"
+    },
+    {
       "path": "packages/sheet/src/file/read-cells.test.ts",
       "digest": "d8cdba2d28241efefd0674218ea2b961fe5cd5378006ecffa275b44ded39823c",
       "reason": "test"
@@ -2291,6 +2306,11 @@
       "path": "packages/sheet/src/file/write-wide-pivot.ts",
       "digest": "fc6402d126147416cac7263f8365955bf0a1272b7ad2254a992361ae378a8ec5",
       "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/file/xml-slices.ts",
+      "digest": "cd6be6c1e2346159f72e3c7405d17fd84b2e370c80e8bb0e9b63f9f078fc97b5",
+      "reason": "rust-trial"
     },
     {
       "path": "packages/sheet/src/layout/borders.ts",
