@@ -1,59 +1,9 @@
 import { Alignment, Borders, Colour, Fill, Font, type Line } from '../model/style.ts'
+import { across, down, fills, lines, raised, underline } from './binary-looks.data.ts'
 import { joinXls, long, words } from './xls-binary.ts'
 import type { Biff } from './xls-records.ts'
 import { binaryRecord, binaryString } from './xlsb-output.ts'
 import { binaryText, invalidBinary } from './xlsb-records.ts'
-
-const underline = ['none', 'single', 'double'] as const
-const raised = ['none', 'superscript', 'subscript'] as const
-const fills: readonly Fill['pattern'][] = [
-  'none',
-  'solid',
-  'mediumGray',
-  'darkGray',
-  'lightGray',
-  'darkHorizontal',
-  'darkVertical',
-  'darkDown',
-  'darkUp',
-  'darkGrid',
-  'darkTrellis',
-  'lightHorizontal',
-  'lightVertical',
-  'lightDown',
-  'lightUp',
-  'lightGrid',
-  'lightTrellis',
-  'gray125',
-  'gray0625',
-]
-const lines: readonly Line['kind'][] = [
-  'none',
-  'thin',
-  'medium',
-  'dashed',
-  'dotted',
-  'thick',
-  'double',
-  'hair',
-  'mediumDashed',
-  'dashDot',
-  'mediumDashDot',
-  'dashDotDot',
-  'mediumDashDotDot',
-  'slantDashDot',
-]
-const across: readonly Alignment['across'][] = [
-  'general',
-  'left',
-  'center',
-  'right',
-  'fill',
-  'justify',
-  'centerContinuous',
-  'distributed',
-]
-const down: readonly Alignment['down'][] = ['top', 'center', 'bottom', 'justify', 'distributed']
 
 function colour(body: Biff, at: number): Colour {
   const kind = body.byte(at) >>> 1,

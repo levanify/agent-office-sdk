@@ -86,7 +86,7 @@ function valueOf(rows: SheetRows, source: CellSource): Seen | undefined {
     }
   }
 }
-interface Master {
+export interface Master {
   readonly formula: Formula
   readonly row: number
   readonly column: number
@@ -220,9 +220,9 @@ export function readCells(text: string, sheet: Sheet, source: CellSource): void 
   let room = mostFollowers + there
   for (const block of blocks) room = markSpilled(sheet, block, room)
 }
-const mostFollowers = 2_000_000
+export const mostFollowers = 2_000_000
 const saysNothing = ({ kind, parts }: Formula): boolean => kind === 'plain' && parts.every((part) => part === '')
-function markSpilled(sheet: Sheet, { formula, row, column }: Master, room: number): number {
+export function markSpilled(sheet: Sheet, { formula, row, column }: Master, room: number): number {
   const box = formula.area === undefined ? undefined : boxIn(sheet, formula.area),
     size = box === undefined ? 0 : sizeOf(box),
     spilledFrom = { row: rowKey(row), column: columnKey(column) }

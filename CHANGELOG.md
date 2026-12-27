@@ -13,6 +13,8 @@
 - `=`, `<` and `>` compare numbers by their first 15 digits, as in Excel. Before, a sum of 100.0000000000004 counted as more than 100, and one of 99.99999999999994 as equal to it. Adding and subtracting still use all digits.
 - Protected `.xls` and `.xlsb` files open. The locks, the password check and what stays allowed are kept in the workbook and in its exports. Before, such files were refused.
 - `.xls` files open that Excel also opens although something in them is off: a sheet name over 31 characters, a broken number format, a list of texts that ends early, or a number that is none.
+- An `.xls` file keeps its look: fonts, colours, borders, fills, alignment, merged cells, frozen panes, tab colours, page settings, comments, links, input rules, conditional formats and text with several fonts. Before, only number formats, row heights and column widths came over.
+- Formulas of an `.xls` file stay live when they use hidden names, add-in functions, array formulas, data tables, lists in braces, ranges over several sheets or deleted cells. Before, they became plain values. What still becomes a value, such as a link to another workbook, is named cell by cell in the notes.
 - `.xls`, `.xlsb` and `.ods` files can have two million cells. Before, the limit was 200,000.
 - `DATEVALUE` and typed dates read `2020-FEB-01`.
 - A chart can be made from cells whose number format is empty in the file.

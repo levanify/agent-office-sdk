@@ -58,4 +58,5 @@ export function blankPackage(normal: CellStyle, theme?: string): OfficePackage {
   return pkg
 }
 export const emptyWorkbookFile = (): Uint8Array => blankPackage(plainStyle()).save()
-export const emptyWorkbook = (title: string): Workbook => readWorkbook(emptyWorkbookFile(), { title, zone: 'UTC' }).book
+export const emptyWorkbook = (title: string, normal: CellStyle = plainStyle(), theme?: string): Workbook =>
+  readWorkbook(blankPackage(normal, theme).save(), { title, zone: 'UTC' }).book

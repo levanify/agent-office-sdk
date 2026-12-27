@@ -19,9 +19,11 @@ export class LegacyLines {
   #units: number | undefined
   #characters: number | undefined
   #axes = 0
-  constructor(sheet: Sheet, note: (text: string) => void) {
+  readonly #styleAt: (index: number) => number
+  constructor(sheet: Sheet, note: (text: string) => void, styleAt: (index: number) => number) {
     this.#sheet = sheet
     this.#note = note
+    this.#styleAt = styleAt
   }
   take(type: number, body: Biff): void {
     if (type === 0x208) this.#rows.push(body)
@@ -69,6 +71,7 @@ export class LegacyLines {
         level: (flags >> 8) & 7,
         isHidden,
         isFolded: (flags & 0x1000) !== 0,
+        style: this.#styleAt(body.word(6)),
       })
     if (line === undefined) return
     for (let i = first; i <= end; i++)
@@ -89,6 +92,7 @@ export class LegacyLines {
       level: flags & 7,
       isHidden,
       isFolded: (flags & 16) !== 0,
+      style: (flags & 128) === 0 ? 0 : this.#styleAt(body.word(14) & 0xfff),
     })
     if (line !== undefined)
       this.#sheet.putRowSize(this.#sheet.rows.keyAt(body.word(0) + 1) ?? badXls('Invalid row.'), line)

@@ -3,7 +3,7 @@ import { cellsIn, openFiles, sheetWith } from './changed-in-office.ts'
 import { idIn } from './test-office.ts'
 
 const rows = 3_000,
-  heavy = 400
+  heavy = 2_500
 const answer = (first: number, upTo: number): number =>
   Array.from({ length: rows }, (_, i) => (i === 0 ? first : i + 1))
     .filter((n) => n <= upTo)

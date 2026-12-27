@@ -4,11 +4,12 @@ import { whyBadName } from '../model/defined-name.ts'
 import type { DefinedName, SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { long } from './xls-binary.ts'
 import { eligibleNames, nameDefinition, binaryNameTokens } from './xls-names.ts'
+import type { SheetsMeant } from './xls-expression.ts'
 import { Biff } from './xls-records.ts'
 import { binaryRecord, binaryString } from './xlsb-output.ts'
 import { binaryText, invalidBinary } from './xlsb-records.ts'
 
-export function readBinaryNames(entries: readonly Biff[], sheets: readonly (string | undefined)[], where: Where) {
+export function readBinaryNames(entries: readonly Biff[], sheets: readonly (SheetsMeant | undefined)[], where: Where) {
   const seen = new Set<string>(),
     duplicates = new Set<string>()
   const values = entries.map((body) => {
@@ -33,10 +34,15 @@ export function readBinaryNames(entries: readonly Biff[], sheets: readonly (stri
   const definitions: DefinedName[] = []
   const names = values.map((item) => {
     if (item === undefined || duplicates.has(item.key)) return undefined
-    const means = nameDefinition(item.tokens, sheets, where, 12)
+    const means = nameDefinition(item.tokens, where, {
+      version: 12,
+      sheets,
+      names: [],
+      lost: () => undefined,
+    })
     if (means === undefined) return undefined
     definitions.push({ name: UserText.parse(item.name), means, hidden: false })
-    return item.name
+    return { text: item.name }
   })
   return { names, definitions }
 }

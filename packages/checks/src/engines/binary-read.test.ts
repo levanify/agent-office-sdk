@@ -85,7 +85,7 @@ it('F02 edits BIFF12 shared expressions and references beyond the BIFF8 grid wit
 it('F06 discloses frozen XLSB references and retains their cache on an edit [cap:SH-78]', () => {
   const book = open('unsupported')
   try {
-    expect(book.notes.join(' ')).toMatch(/0x39.*cached/i)
+    expect(book.notes.join(' ')).toMatch(/Plan!C1/)
     value(value(book.range('Plan!A1')).set([[99]]))
     value(book.recalculate())
     expect(read(book, 'C1')).toEqual([5.75])

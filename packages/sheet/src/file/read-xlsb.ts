@@ -1,4 +1,6 @@
 import { putBinaryStructure } from './binary-protection.ts'
+import { LostFormulas } from './lost-formulas.ts'
+import type { SheetsMeant } from './xls-expression.ts'
 import { mostCellsRead, mostCharactersRead } from './most-read.data.ts'
 import type { Structure } from '../model/workbook.ts'
 import { readBinaryNames } from './xlsb-names.ts'
@@ -97,9 +99,19 @@ function directory(data: Uint8Array, relations: readonly Relation[]) {
   if (state !== 'after' || !tabs.some((tab) => tab.sheet.visibility === 'visible'))
     invalidBinary('Incomplete workbook.')
   const sheets = links.map((link) =>
-    local[link.source] && link.first === link.last ? tabs[link.first]?.sheet.name : undefined,
+    linkedSheets(local[link.source], tabs[link.first]?.sheet.name, tabs[link.last]?.sheet.name, link.first),
   )
   return { tabs, sheets, date1904, engine, entries, structure }
+}
+function linkedSheets(
+  isLocal: boolean | undefined,
+  first: string | undefined,
+  last: string | undefined,
+  index: number,
+): SheetsMeant | undefined {
+  if (isLocal !== true) return isLocal === undefined ? undefined : 'outside'
+  if (index >= 0xfffffffe) return 'gone'
+  return first === undefined || last === undefined ? undefined : { first, last: first === last ? undefined : last }
 }
 export function readXlsb(bytes: Uint8Array, title: string) {
   const parts = OfficePackage.open(bytes)
@@ -113,7 +125,7 @@ export function readXlsb(bytes: Uint8Array, title: string) {
     return found[0] === undefined ? undefined : contents(parts, found[0], name)
   }
   const notes = new Set([
-    'XLSB conversion keeps values, number formats, row heights, column widths, groups and supported formulas. Other formatting, objects and scripts are omitted.',
+    'A binary workbook (XLSB) was converted. It keeps values, formulas, cell formats and row and column sizes. Merged cells, comments, links, rules, page settings, charts, pictures and macros were left out.',
   ])
   const { tabs, sheets, date1904, engine, entries, structure } = directory(data, relations)
   const strings = shared(optional('sharedStrings'))
@@ -142,13 +154,7 @@ export function readXlsb(bytes: Uint8Array, title: string) {
     ids.set(index, result)
     return result
   }
-  function lost(reason: string): undefined {
-    notes.add(
-      notes.size >= 16
-        ? 'Other unsupported formulas were also converted to cached values.'
-        : 'Unsupported XLSB ' + reason + ' was converted to a cached value and will not update.',
-    )
-  }
+  const lost = new LostFormulas()
   let left = mostCellsRead,
     characters = mostCharactersRead
   function spend(length: number) {
@@ -162,8 +168,8 @@ export function readXlsb(bytes: Uint8Array, title: string) {
       sheets,
       names,
       styleAt,
-      lost,
+      lost: lost.take,
       spend,
     })
-  return { book, notes: [...notes] }
+  return { book, notes: [...notes, ...lost.notes()] }
 }
