@@ -6,6 +6,7 @@
 
 - The largest workbooks open about twice as fast, and take about half the memory while they are open. A change calculates again only the cells whose inputs really changed. In large financial models most changes take a third to two thirds of the time they took.
 - Downloading a large workbook needs up to a third less memory. With the usual settings, workbooks of up to 3.4 million numbers can now be changed. Before, it was 3.1 million.
+- While a large workbook opens, the server answers other people. In the largest test model they wait up to 0.3 seconds. Before, it was about 5 seconds.
 - `mergeCells` makes one cell when `how` is left out.
 
 ### Removed

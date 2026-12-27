@@ -1,3 +1,4 @@
+import type { Steps } from '@office/core'
 import {
   CellPicture,
   errorCodes,
@@ -17,6 +18,7 @@ import { walkCells } from '../model/row-cells.ts'
 import type { Sheet, SheetReader } from '../model/workbook.ts'
 import { NumberReader, type NumberWriter } from './packed-numbers.ts'
 
+const cellsAtOnce = 2_000
 const shapes = ['cell', 'range', 'rows', 'columns'] as const,
   states = ['calculated', 'saved', 'may_be_old', 'out_of_date', 'missing'] as const
 export const has = { rich: 8, formula: 16, result: 32, spilled: 64, style: 128 } as const
@@ -194,21 +196,26 @@ class Riches {
     return rich
   }
 }
-export function unpackCells(
+export function* unpackCells(
   sheet: Sheet,
   from: NumberReader,
   texts: readonly string[],
   sheetNamed: (text: string) => Reference['sheet'],
-): void {
+): Steps<void> {
   const riches = new Riches(texts),
     blanks: Cell[] = []
-  let row = 0,
+  let left = cellsAtOnce,
+    row = 0,
     style = 0,
     owner: Cell['spilledFrom']
   for (let rows = from.count(); rows > 0; rows--) {
     row += from.count()
     let column = 0
     for (let cells = from.count(); cells > 0; cells--) {
+      if (--left < 0) {
+        left = cellsAtOnce
+        yield
+      }
       const marks = from.byte()
       column += from.count()
       if ((marks & has.style) > 0) style = from.count()

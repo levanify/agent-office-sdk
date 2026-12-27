@@ -4,6 +4,7 @@ import type { DelimitedInput, DelimitedOutput, SlideOutput } from '@office/core'
 import {
   isRefusal,
   OpenArtifact,
+  openingArtifact,
   refuse,
   type ArtifactType,
   type Attempt,
@@ -16,6 +17,7 @@ import {
   type EditPrincipal,
   type ArtifactKind,
   type Guard,
+  type IsOver,
   type PersonId,
   type Place,
   type RawEdit,
@@ -26,6 +28,7 @@ import {
   type Settled,
   type SettleContext,
   type Unsettled,
+  type Steps,
   type StoredEdit,
   type Touch,
   type WhatChanged,
@@ -143,6 +146,7 @@ export interface Served<Name extends ArtifactKind = ArtifactKind> {
   readonly records: readonly string[]
   readonly empty: (title: string) => Uint8Array
   readonly open: (snapshot: Uint8Array) => OpenFile
+  readonly opening: (snapshot: Uint8Array, isOver: IsOver) => Steps<OpenFile>
   readonly weighs: (snapshot: Uint8Array) => number
   readonly cameBack: ((how: Returning) => CameBack | Refusal) | undefined
   readonly wentIn: (recorded: Recorded) => string | undefined
@@ -154,7 +158,6 @@ export interface Served<Name extends ArtifactKind = ArtifactKind> {
     settings?: DelimitedInput,
   ) => { readonly snapshot: Uint8Array; readonly notes: readonly string[] } | Refusal
 }
-export type Registry = ReadonlyMap<string, Served>
 
 function newestOf(newest: (stored: StoredEdit) => StoredEdit | Refusal, change: Change): Change {
   const each = (stored: StoredEdit): StoredEdit => {
@@ -220,9 +223,12 @@ export function serve<Reader, Writer extends Reader, Name extends ArtifactKind =
     citations: type.cites !== undefined,
     values: type.valueAt !== undefined,
   })
-  const open = (snapshot: Uint8Array): OpenFile => {
+  const open = (snapshot: Uint8Array): OpenFile => serving(new OpenArtifact<Reader, Writer>(type.core, snapshot))
+  function* opening(snapshot: Uint8Array, isOver: IsOver): Steps<OpenFile> {
+    return serving(yield* openingArtifact(type.core, snapshot, isOver))
+  }
+  const serving = (file: OpenArtifact<Reader, Writer>): OpenFile => {
     const { clientSnapshot, pdfBates, pdfViewport } = type,
-      file = new OpenArtifact<Reader, Writer>(type.core, snapshot),
       shownTo = (role: Role, cut?: PictureCutter): Reader =>
         role === 'editor' || role === 'owner'
           ? file.reader
@@ -361,6 +367,7 @@ export function serve<Reader, Writer extends Reader, Name extends ArtifactKind =
     wentIn: type.wentIn ?? (() => undefined),
     trail: type.trail ?? (() => (at: Place) => ({ at, hasMoved: false })),
     open,
+    opening,
     weighs: type.weighs ?? weightOf,
     edits: type.core.edits.map((e) => ({
       name: e.name,
@@ -387,11 +394,3 @@ const readyToSend = (edit: string, example: unknown): unknown => ({
   edit,
   ...(typeof example === 'object' ? example : {}),
 })
-export function registryOf(types: readonly Served[]): Registry {
-  const registry = new Map<string, Served>()
-  for (const type of types) {
-    if (registry.has(type.name)) throw new TypeError(`Two providers are registered for ${type.name}`)
-    registry.set(type.name, type)
-  }
-  return registry
-}

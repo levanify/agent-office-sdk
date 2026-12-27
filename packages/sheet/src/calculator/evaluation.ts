@@ -1,3 +1,4 @@
+import { neverOver, type IsOver, type Steps } from '@office/core'
 import { Circles } from './circles.ts'
 import { SavedAnswers, old, put, type Before } from './saved-answers.ts'
 import type { Scalar } from '../model/cell.ts'
@@ -12,15 +13,19 @@ import { NewCells } from './new-cells.ts'
 import type { Reads } from './reads.ts'
 import type { Ripple } from './ripple.ts'
 import { Sparing } from './sparing.ts'
+import { Turn } from './turn.ts'
+import { openedForExcel, openedUntold } from './without-an-answer.ts'
+import { WorkLimit } from './work-limit.ts'
 
 export type { Before } from './saved-answers.ts'
 export type Mood = 'opening' | 'rebuilding' | 'editing'
-const deepest = 1_600,
-  usualWork = 10_000_000,
-  smallWork = 1_000
+const deepest = 1_600
 
 export class Evaluation {
   readonly signals = new Signals()
+  readonly #limit = new WorkLimit(this.signals)
+  readonly spend = this.#limit.spend
+  readonly attempt = this.#limit.attempt
   readonly #blocks = new Map<CellNode, Block>()
   readonly #cramped = new Map<CellNode, Block>()
   readonly #cache = new SavedAnswers(
@@ -68,9 +73,8 @@ export class Evaluation {
   })
   #current: CellNode | undefined
   #counter = 0
-  #left = 0
-  #together = usualWork
   #depth = 0
+  readonly #turn = new Turn()
   #mood: Mood = 'opening'
   #quietLoops = true
   #draws = false
@@ -132,29 +136,13 @@ export class Evaluation {
   get unfinished(): boolean {
     return this.#cut.size > 0
   }
-  readonly workAtMost = (work = usualWork): void => {
-    this.#together = work
+  readonly workAtMost = (work?: number): void => {
+    this.#limit.atMost(work)
     this.#newCells.clear()
     this.#cut.clear()
   }
-  readonly spend = (work: number): void => {
-    this.#left -= work
-    if (this.#left < 0) throw this.signals.tooMuch
-  }
   readonly finish = (node: CellNode): void => {
     if (node.step === steps.waiting) this.#compute(node)
-  }
-  readonly attempt = (look: () => Value): Value | undefined => {
-    const before = this.#left
-    this.#left = Math.max(smallWork, this.#together)
-    try {
-      return look()
-    } catch (problem) {
-      if (this.signals.leavesOpen(problem)) return undefined
-      throw problem
-    } finally {
-      this.#left = before
-    }
   }
   readonly forget = (): void => {
     this.#blocks.clear()
@@ -175,6 +163,20 @@ export class Evaluation {
       this.#enter(node)
       this.#drain(0)
     }
+    this.#current = undefined
+  };
+  *running(nodes: readonly CellNode[], isOver: IsOver): Steps<void> {
+    this.#turn.endsWhen(isOver)
+    for (const node of nodes) {
+      if (node.step !== steps.waiting) continue
+      this.#enter(node)
+      while (this.#path.length > 0) {
+        if (this.#turn.isOver()) yield
+        this.#turn.begin(this.#path.at(-1))
+        this.#top()
+      }
+    }
+    this.#turn.endsWhen(neverOver)
     this.#current = undefined
   }
   readonly runMoved = (nodes: readonly CellNode[], seeds: Iterable<CellNode>): void => {
@@ -203,12 +205,11 @@ export class Evaluation {
     this.#sparing.entered(node)
     if (this.#was.has(node)) return
     this.#was.set(node, { state: node.state, value: node.value, relies: node.relies, iteration: node.iteration })
-    const start = this.#starts.get(node)
-    if (start !== undefined) node.value = start
+    if (this.#starts.has(node)) node.value = this.#starts.get(node) ?? null
   }
   #compute(node: CellNode): void {
     this.#enter(node)
-    if (this.#depth >= deepest) throw this.signals.tooDeep
+    if (this.#depth >= deepest || this.#turn.stops(this.#counter)) throw this.signals.tooDeep
     const user = this.#current,
       weight = weightOf(node)
     this.#depth += weight
@@ -216,7 +217,7 @@ export class Evaluation {
     this.#depth -= weight
     this.#current = user
     this.#path.pop()
-    this.#circles.finish(node)
+    this.#finished(node)
     this.#current = user
   }
   #work(node: CellNode): void {
@@ -236,9 +237,8 @@ export class Evaluation {
     if (node.kind === 'spilling') this.#cramped.delete(node)
     if (node.watching !== undefined) node.unwatch()
     this.#desk?.startCell()
-    const before = this.#left,
-      may = Math.max(smallWork, this.#together)
-    this.#left = may
+    const before = this.#limit.left,
+      opened = this.#limit.opens()
     try {
       const result = this.#result(node),
         value = result === 0 ? 0 : typeof result === 'number' && !Number.isFinite(result) ? failures.number : result
@@ -252,8 +252,7 @@ export class Evaluation {
       else if (problem === this.signals.noDay || problem === this.signals.noDraw) this.#keepForNow(node)
       else throw problem
     } finally {
-      this.#together -= may - Math.max(0, this.#left)
-      this.#left = before
+      this.#limit.closes(before, opened, !this.#turn.hasStopped)
     }
   }
   #result(node: CellNode): Scalar {
@@ -304,23 +303,19 @@ export class Evaluation {
     this.#blocks.delete(node)
     this.#onlyExcelCells.add(node)
     this.#cache.takeOffered(node)
-    if (this.#mood === 'opening') {
-      if (was.state === 'none') put(node, 'missing', null)
-      else if (this.#desk?.onlyDoubted(node, was) === true) put(node, 'saved', was.value)
-      else put(node, was.state === 'calculated' && node.kind !== 'data table' ? 'saved' : was.state, was.value)
-    } else put(node, ...(this.#cache.answered(node) ?? old(was)))
+    const isOnlyDoubted = (): boolean => this.#desk?.onlyDoubted(node, was) === true
+    if (this.#mood === 'opening') put(node, ...openedForExcel(was, node.kind === 'data table', isOnlyDoubted))
+    else put(node, ...(this.#cache.answered(node) ?? old(was)))
     node.relies = true
   }
   #leaveOff(node: CellNode): void {
     const was = this.#before(node)
     this.#cut.add(node)
     this.#listless.add(node)
-    if (this.#mood !== 'opening') {
-      this.#cannotTell(node)
-      return
-    }
-    put(node, was.state === 'none' ? 'missing' : was.state, was.value)
-    node.relies = was.relies
+    if (this.#mood === 'opening') {
+      put(node, was.state === 'none' ? 'missing' : was.state, was.value)
+      node.relies = was.relies
+    } else this.#cannotTell(node)
   }
   #cannotTell(node: CellNode): void {
     const was = this.#before(node)
@@ -328,8 +323,7 @@ export class Evaluation {
     this.#listless.add(node)
     node.relies = true
     if (was.state === 'none') put(node, 'missing', null)
-    else if (this.#mood === 'opening')
-      put(node, was.state === 'saved' || was.state === 'calculated' ? 'may_be_old' : was.state, was.value)
+    else if (this.#mood === 'opening') put(node, ...openedUntold(was))
     else if (
       was.state === 'may_be_old' &&
       (this.#mood === 'rebuilding' ? this.#cache.answered(node) !== undefined : this.#reads?.inputsMoved(node) !== true)
@@ -374,26 +368,31 @@ export class Evaluation {
     }
   }
   #drain(floor: number): void {
-    for (let top = this.#path.at(-1); top !== undefined && this.#path.length > floor; top = this.#path.at(-1)) {
-      this.#depth = 1
-      try {
-        this.#work(top)
-      } catch (problem) {
-        if (problem === this.signals.tooDeep) continue
-        throw problem
-      }
-      this.#path.pop()
-      this.#circles.finish(top)
+    while (this.#path.length > floor) this.#top()
+  }
+  #top(): void {
+    const top = this.#path.at(-1)
+    if (top === undefined) return
+    this.#depth = 1
+    try {
+      this.#work(top)
+    } catch (problem) {
+      if (problem !== this.signals.tooDeep) throw problem
+      this.#turn.leaves(top)
+      return
     }
+    this.#path.pop()
+    this.#finished(top)
+  }
+  #finished(node: CellNode): void {
+    this.#turn.whole(() => {
+      this.#circles.finish(node)
+    })
   }
   readonly remember = (nodes: Iterable<CellNode>): void => {
-    for (const node of nodes)
-      if ((this.#onlyExcelCells.has(node) || node.relies) && (node.state === 'saved' || node.state === 'may_be_old'))
-        this.#cache.keepAnswer(node)
+    this.#cache.remember(nodes, this.#onlyExcelCells)
   }
   readonly rememberDraws = (nodes: Iterable<CellNode>): void => {
-    for (const node of nodes)
-      if (node.usable && node.step === steps.done && !this.#blocks.has(node) && !this.#cramped.has(node))
-        this.#cache.rememberDraw(node)
+    this.#cache.rememberDraws(nodes, (node) => this.#blocks.has(node) || this.#cramped.has(node))
   }
 }
