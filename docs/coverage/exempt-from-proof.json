@@ -169,7 +169,7 @@
     },
     {
       "path": "app/src/server/settings.test.ts",
-      "digest": "e04174f494712457a3acb3af566588551643fc68a02fb55e5e5bf45231f0be8d",
+      "digest": "831f932a207725e6dc829fa93d8b2c667db4b9cf06820af7f31afbcee73f6f73",
       "reason": "accounts-left"
     },
     {
@@ -1299,12 +1299,12 @@
     },
     {
       "path": "packages/server/src/deploy/rust-engine.test.ts",
-      "digest": "1992d55a6fae362d57771344f73a53e3f74e5feb86127aaa4fde8be1a6427430",
+      "digest": "4d91692866bd7e682eddc1ad7ae9ea0f371a1957a302b4ddd783b92eaaf8be11",
       "reason": "large-models"
     },
     {
       "path": "packages/server/src/deploy/rust-engine.ts",
-      "digest": "7af1cfb06fc38e98e5ab497901b30d681215d2f3a9af5a30fdf2831d1879e6d4",
+      "digest": "44cf6b3bef13da041abf768e12eeb9d7e943ee85df687111e4be3071d007b323",
       "reason": "rust-trial"
     },
     {

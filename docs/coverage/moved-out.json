@@ -554,7 +554,7 @@
     {
       "path": "app/src/server/settings.ts",
       "before": "365776144f289dbbe82a9afde203244d3bad4d470343348aae42af2f75b26355",
-      "now": "e4fd7494725fa0805804bc6e9812a8f5bc76d83389e8abe45b5533dcc016d595"
+      "now": "c3a5c7f325790536080139c4a406730e091086987614c2774ea83043fd9e3f10"
     },
     {
       "path": "app/src/server/start-example-chat.ts",
@@ -599,7 +599,7 @@
     {
       "path": "packages/checks/factory/expanded/catalog-digests.data.ts",
       "before": "bb816e45303f90796874dadfdfd1f90a71cef0b5ee81472b41d5c95c314dbb62",
-      "now": "e1beeef5af6444e3d7c2e6ca18a8b8ba05acfc7b41f7214e3da2995fec40f67c"
+      "now": "3fd815a99ef4d0df16ef00edc33dfd7d016c5994d91ac0a977ae9e51549cc298"
     },
     {
       "path": "packages/checks/factory/expanded/catalog.ts",
@@ -1724,7 +1724,7 @@
     {
       "path": "packages/server/src/deploy/file-worker.ts",
       "before": "084ebbda7965262f98b765d97c4ab00a22c4f485fa3422cf32b988cd51fc0dfc",
-      "now": "ed5180abbe42d2f756db2f748615dd62cab964bb90eb2c4860280e8d56de88b0"
+      "now": "4fa8c30ab0ee3c8d9221e8029f397af7b8abe526a059bc2f2b21eca265695985"
     },
     {
       "path": "packages/server/src/deploy/pdf-forms.ts",
@@ -1749,7 +1749,7 @@
     {
       "path": "packages/server/src/deploy/start-server.ts",
       "before": "729256f5039f2189bf7c1e2de41e6bb2833dc24a338f9756e8342dd289c9321e",
-      "now": "a0aea5e4b1f9dada7641527aecfa54aa838ae4f150c9ea20140f27732387a9c9"
+      "now": "ec549d7f14a449d1df36b7e8e821233c5b82a0cfa222dbdb5e8f9e12ed67ff62"
     },
     {
       "path": "packages/server/src/deploy/work-for.ts",
@@ -1774,7 +1774,7 @@
     {
       "path": "packages/server/src/deploy/worker-service.ts",
       "before": "781d22bccd6656edd6b8efa2e39188d996ca3042da76fff8903b9b2fe08b1f96",
-      "now": "4dd7cb727eb827edf4c2e42df597d2e2aa0cbe47bf150b52bf9c3cc5e0288bc6"
+      "now": "be7ca2e17eff24c1cecbbba83bc231727cd99be8e37161a5480477f17e191642"
     },
     {
       "path": "packages/server/src/http/caller.ts",
@@ -1854,7 +1854,7 @@
     {
       "path": "packaging/container/compose.yaml",
       "before": "bbf4ae857f45ef027a928a8df3d2e598f5cbd12c47c97201c14e15a34465138e",
-      "now": "fcdc140944afcd0a083ed5fa3658d26a46c7710907d0f1da2e63bfd4f10d329e"
+      "now": "11e9f6007b98b4b01bed9f3c86d5929c2bc5413e290e3c80a41e487908de3e15"
     },
     {
       "path": "packaging/follow-guide.mjs",
@@ -1884,12 +1884,12 @@
     {
       "path": "packaging/packages.mjs",
       "before": "787b91e832d29501edee4a391904f2e56a05bfbd0e64ef6f551f214d10b756bc",
-      "now": "251cc77867a4203ba10c680c42a10fa6a000860ce2292f22fb1c1cfea30d9b36"
+      "now": "628c89e43bb0e741979121965d9433c5bc7fa811c10889ca2a0f7e753b85160d"
     },
     {
       "path": "packaging/rehearse.mjs",
       "before": "7f0ce31493be0d94092af1d4b942158ff2aae375f2cb4a48a8238af01b5cdc3a",
-      "now": "3e3ee710af2240be6951e757b2a8c97e94df470de13bea46fb5fb373889ed981"
+      "now": "b1161f016516705bd46d58dfd486201f3e2e1df611e4c09c5458afb0ec644e74"
     },
     {
       "path": "packaging/try-restore.mjs",
@@ -2459,7 +2459,7 @@
     {
       "path": "packages/server/src/deploy/worker-slot.ts",
       "before": "5f577f2e0b059ad3df4e7864b622eb21c838bf736694e22a87cb5d18087e9421",
-      "now": "1394c57ac640f8252d10ec17a81c1562899b842a129753a27f9b0fd58e4b8b34"
+      "now": "a87eb2a4ac9d3bd703426532ce666d37e761d7ad3b8f33983a745c4d41081963"
     },
     {
       "path": "packages/server/src/artifacts/held.ts",
@@ -2489,7 +2489,7 @@
     {
       "path": "packages/checks/src/server/isolated-workers.test.ts",
       "before": "5b2be28fd3c1245c2a2b15d2afb2bf4cacbad014b286f2c6b20d8653ea8c39fe",
-      "now": "213957d9c16cf6420d4071b597698270e6977afd18a11520b226a2a2fab2733b"
+      "now": "2900415cca02a740cd78d070f39a4ec3f7bb7c235258186b65ee0d16d70ddece"
     },
     {
       "path": "packages/server/src/deploy/worker-retry.test.ts",
@@ -2635,6 +2635,11 @@
       "path": "packages/checks/src/server/short-and-useful-replies.test.ts",
       "before": "7c8e6846e93f8ebfd6514013ba4aa8b05cc776f9e2f8e06460d570782500a340",
       "now": "a80deefeb38f072ff53cf11ac36b00f5709aca9bb5d15bf26b14f0293e1f10eb"
+    },
+    {
+      "path": "packaging/third-party.mjs",
+      "before": "6915f3b5838f87cc26f3b75dd0a5c81376485cde3adb8da366f7b747d664e800",
+      "now": "9bb078111900f8e0c019fa3c972a32ab347d391d2b5cad1364b45da30c1fec68"
     }
   ]
 }
