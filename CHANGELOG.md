@@ -8,6 +8,8 @@
 - A workbook written by openpyxl stays valid when a sheet is added. Before, the exported file could not be opened, because the new sheet used a prefix that the file declares only on its other sheets. The check of Office files now finds such a prefix.
 - A cell from Google Sheets that uses a function Excel does not have, such as `GOOGLEFINANCE`, shows the last answer that its file holds, as in Excel. Before, it and everything behind it stayed without an answer.
 - The check of a financial model ties the cash of a yearly summary to the cash flow on the same sheet. Before, it compared years with the months of another sheet and reported a difference that was not there.
+- In a Word file, page numbers and headers go to the section you work in after you choose “Same as the section before”. Before, the panel went to section 1 and changed that one.
+- A sound or a video on a slide stops exactly at the end of its clip. Before, it could stand a few milliseconds behind it.
 
 ### Changed
 

@@ -44,8 +44,10 @@ it('L09 keeps the author on the next PDF page during undo and redo while a reade
       ['Point size', '10'],
     ] as const)
       await page.getByRole('spinbutton', { name, exact: true }).fill(value)
+    const empty = await image()
     await button(page, 'Insert text').click()
     await until(() => text(reader).inputValue(), 'Alpha')
+    await until(async () => (await image()) !== empty, true)
     const first = await image()
     await button(page, 'Save text').waitFor()
     await text(page).fill('Gamma')

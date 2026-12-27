@@ -65,7 +65,7 @@ export function mediaPlayer(bytes: Uint8Array, clip: Playback, update: (progress
         if (reached.length > 0) cue = reached.map((b) => b.name).join(', ')
         cursor = time
       }
-      if (time >= endMs && !media.paused) {
+      if (!media.seeking && time === endMs && (!media.paused || media.currentTime * 1000 > endMs)) {
         media.pause()
         media.currentTime = endMs / 1000
       }

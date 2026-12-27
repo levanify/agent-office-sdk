@@ -69,7 +69,7 @@ export class LookReader {
       paragraph,
       table: tableAround(doc, { from, to }),
       where: view.flowOf(from.block)?.where ?? 'body',
-      section: id === undefined ? 1 : sectionNumberAt(doc, id),
+      section: (id && sectionNumberAt(doc, id)) ?? Math.min(known?.section ?? 1, doc.sections.length),
       picture,
       chart: picture !== undefined && isChart(doc, picture),
       chosen,

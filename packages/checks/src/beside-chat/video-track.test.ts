@@ -70,14 +70,15 @@ it('D11 D12 extracts a poster and seeks real offline video frames without changi
         return { paused: e.paused, source: e.getAttribute('src'), time: Math.round(e.currentTime * 1000) }
       })
     await until(frame, 'red', 5)
-    const poster = await slide.locator('canvas').evaluate((canvas) => {
-      if (!(canvas instanceof HTMLCanvasElement)) throw new Error('Missing slide canvas')
-      const [red = 0, , blue = 0] =
-        canvas.getContext('2d')?.getImageData(Math.floor(canvas.width / 2), Math.floor(canvas.height / 2), 1, 1).data ??
-        []
-      return red > 210 && blue < 30
-    })
-    expect(poster).toBe(true)
+    const poster = () =>
+      slide.locator('canvas').evaluate((canvas) => {
+        if (!(canvas instanceof HTMLCanvasElement)) throw new Error('Missing slide canvas')
+        const [red = 0, , blue = 0] =
+          canvas.getContext('2d')?.getImageData(Math.floor(canvas.width / 2), Math.floor(canvas.height / 2), 1, 1)
+            .data ?? []
+        return red > 210 && blue < 30
+      })
+    await until(poster, true, 5)
     expect((await state()).source).toMatch(/^blob:/)
     await context.setOffline(true)
     try {
