@@ -246,12 +246,12 @@ export class Desktop implements Workplace {
     if (typeof value !== 'object' || value === null) return value
     if (value instanceof Range) {
       if (value.single) return this.read(value, 0, 0)
-      const { at } = this.#here()
-      if (value.columns === 1 && at.row >= value.fromRow && at.row <= value.toRow)
-        return this.read(value, at.row - value.fromRow, 0)
-      if (value.rows === 1 && at.column >= value.fromColumn && at.column <= value.toColumn)
-        return this.read(value, 0, at.column - value.fromColumn)
-      return failures.value
+      const { at } = this.#here(),
+        down = value.rows === 1 ? 0 : at.row - value.fromRow,
+        right = value.columns === 1 ? 0 : at.column - value.fromColumn
+      return down >= 0 && down < value.rows && right >= 0 && right < value.columns
+        ? this.read(value, down, right)
+        : failures.value
     }
     if (value instanceof Block) return value.at(0, 0)
     if (value instanceof LeftOut) return null

@@ -610,14 +610,13 @@ impl Engine {
             Value::Block(block) => Ok(block.at(0, 0)),
             Value::Lambda(_) => Ok(Scalar::Failure(Failure::CALCULATION)),
             Value::Range(range) => {
-                if range.single() {
-                    self.read(range, 0, 0)
-                } else if range.columns() == 1 && frame.row >= range.from_row && frame.row <= range.to_row {
-                    self.read(range, frame.row - range.from_row, 0)
-                } else if range.rows() == 1 && frame.column >= range.from_column && frame.column <= range.to_column {
-                    self.read(range, 0, frame.column - range.from_column)
-                } else {
-                    Ok(Scalar::Failure(Failure::Value))
+                let down = if range.rows() == 1 { Some(0) } else { frame.row.checked_sub(range.from_row) };
+                let right = if range.columns() == 1 { Some(0) } else { frame.column.checked_sub(range.from_column) };
+                match (down, right) {
+                    (Some(down), Some(right)) if down < range.rows() && right < range.columns() => {
+                        self.read(range, down, right)
+                    }
+                    _ => Ok(Scalar::Failure(Failure::Value)),
                 }
             }
         }
