@@ -184,7 +184,10 @@ impl Engine {
                 for column in 0..block.columns {
                     found.push(match headed {
                         Heading { is_made: true, .. } => self.said(&format!("{word} {}", column + 1)),
-                        Heading { from: 1, .. } => block.at(0, column),
+                        Heading { from: 1, .. } => match block.at(0, column) {
+                            Scalar::Null if word == "Value" => nothing,
+                            other => other,
+                        },
                         _ => nothing,
                     });
                 }

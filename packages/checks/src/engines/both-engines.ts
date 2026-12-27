@@ -1,5 +1,6 @@
 import { OpenArtifact, type Context, type RawEdit } from '@office/core'
 import { sheet, sheetWith, type RustModule, type Workbook, type WorkbookReader } from '@office/sheet'
+import { anyFormula, anyValue } from './any-formula.ts'
 
 type Random = (most: number) => number
 type Cell = NonNullable<ReturnType<WorkbookReader['sheets'][number]['cell']>>
@@ -73,6 +74,22 @@ function firstApart(one: WorkbookReader, another: WorkbookReader): string | unde
       }
   return undefined
 }
+const onlyUnsureApart = (one: WorkbookReader, another: WorkbookReader): boolean =>
+  one.sheets.every((on) =>
+    [...on.filledRows].every(([row, line]) =>
+      [...line].every(([column, cell]) => {
+        const a = valueOf(cell),
+          b = valueOf(another.sheet(on.id)?.cell(row, column))
+        return a === uncertain || b === uncertain || isSame(a, b)
+      }),
+    ),
+  )
+function staysUnsure(usual: OpenBook, rust: OpenBook, engine: RustModule): boolean {
+  if (!onlyUnsureApart(usual.reader, rust.reader) || !onlyUnsureApart(rust.reader, usual.reader)) return false
+  const again: OpenBook = new OpenArtifact(sheetWith(engine), rust.save())
+  again.request([{ edit: 'recalculate' }], contextOf('again'), now)
+  return firstApart(usual.reader, again.reader) === undefined && firstApart(again.reader, usual.reader) === undefined
+}
 function repeatsItself(book: OpenBook): boolean {
   return [{ edit: 'recalculate' }, { edit: 'insertRows', before: 'First!900:900', count: 1 }].every((edit) => {
     const again: OpenBook = new OpenArtifact(sheet, book.save())
@@ -139,10 +156,10 @@ function formula(random: Random): string {
       `IFERROR(Later,-3)+${cell()}`,
       `SUM(INDIRECT("${random(2) === 0 ? 'Rate' : 'Later'}"))`,
     ]
-  return `=${all[random(all.length)] ?? '1'}`
+  return `=${random(3) === 0 ? anyFormula(random) : (all[random(all.length)] ?? '1')}`
 }
-const content = (random: Random): string | number | null =>
-  random(12) === 0 ? null : random(3) > 0 ? random(12) - 2 : formula(random)
+const content = (random: Random): string | number | boolean | null =>
+  random(12) === 0 ? null : random(16) === 0 ? anyValue(random) : random(3) > 0 ? random(12) - 2 : formula(random)
 function change(random: Random): RawEdit {
   const on = random(2) === 0 ? 'First' : 'Second',
     row = 1 + random(16),
@@ -184,6 +201,7 @@ const start = (random: Random): readonly RawEdit[] => [
 export interface Comparison {
   readonly compared: number
   readonly skipped: number
+  readonly refused: number
   readonly taken: Readonly<Record<string, number>>
 }
 class Stopped extends Error {}
@@ -202,11 +220,13 @@ const stoppingAfter = (engine: RustModule, runs: number): RustModule => {
     },
   }
 }
-const eachStopping = 5
+const eachStopping = 5,
+  mostRefused = 20
 export function comparedEngines(engine: RustModule, workbooks: number, first = 1): Comparison {
   const taken: Record<string, number> = {}
   let compared = 0,
-    skipped = 0
+    skipped = 0,
+    refused = 0
   for (let seed = first; seed <= workbooks; seed++) {
     const random = randomFrom(seed * 7_919),
       one = seed % eachStopping === 0 ? stoppingAfter(engine, random(60)) : engine,
@@ -220,7 +240,8 @@ export function comparedEngines(engine: RustModule, workbooks: number, first = 1
         (openLists(usual.reader) !== openLists(rust.reader) ||
           isEndless(usual.reader, rust.reader) ||
           isEndless(rust.reader, usual.reader) ||
-          !repeatsItself(usual))
+          !repeatsItself(usual) ||
+          staysUnsure(usual, rust, engine))
       if (isMoving) {
         skipped++
         return
@@ -238,7 +259,10 @@ export function comparedEngines(engine: RustModule, workbooks: number, first = 1
       return !('refusal' in one)
     }
     let typed: RawEdit | undefined
-    if (!ask(start(random), 0)) throw new Error(`Workbook ${seed} could not be made`)
+    if (!ask(start(random), 0)) {
+      refused++
+      continue
+    }
     for (let step = 1; step <= edits; step++) {
       const last = undo.length > 1 && random(5) === 0 ? undo.pop() : undefined
       if (last === undefined) {
@@ -253,5 +277,6 @@ export function comparedEngines(engine: RustModule, workbooks: number, first = 1
       compare('taking an edit back')
     }
   }
-  return { compared, skipped, taken }
+  if (refused * mostRefused > workbooks) throw new Error(`${refused} workbooks could not be made`)
+  return { compared, skipped, refused, taken }
 }

@@ -52,6 +52,14 @@ impl Called<'_> {
             Called::Lent(lent) => lent.slots[at].kind,
         }
     }
+    pub fn may_skip(&self, at: usize) -> bool {
+        match self {
+            Called::Ours(Function::Row | Function::Column, _) => true,
+            Called::Ours(Function::SumIf | Function::AverageIf, _) => at == 2,
+            Called::Ours(..) => false,
+            Called::Lent(lent) => lent.slots[at].is_skipped,
+        }
+    }
     pub fn gives_list(&self) -> bool {
         match self {
             Called::Ours(function, _) => function.gives_list(),
@@ -76,7 +84,13 @@ impl Engine {
         if let Called::Ours(function, twin) = called {
             match self.at_once(frame, function, inputs, arrays) {
                 Err(Stop::Many) => {}
-                Err(Stop::Instead) => return self.instead_of(frame, twin, inputs),
+                Err(Stop::Instead) => {
+                    return match twin.map(Called::Lent) {
+                        Some(lent) if arrays && lent.goes_apart() => self.each_apart(frame, lent, inputs),
+                        Some(lent) => self.call_once(frame, lent, inputs, arrays),
+                        None => Err(Stop::Later),
+                    };
+                }
                 found => return found,
             }
         }

@@ -599,7 +599,7 @@
     {
       "path": "packages/checks/factory/expanded/catalog-digests.data.ts",
       "before": "bb816e45303f90796874dadfdfd1f90a71cef0b5ee81472b41d5c95c314dbb62",
-      "now": "25a4db934c647cf2962a13dcefc0a51eaf7c57233cc5cb93063d731f59843925"
+      "now": "ec4893a9ed814aefda9c6e7dd5691eb45b8607d920e881a9f8ce82e1656a1381"
     },
     {
       "path": "packages/checks/factory/expanded/catalog.ts",
@@ -2645,6 +2645,16 @@
       "path": "packages/sheet/src/formulas/lookup/sequence.ts",
       "before": "025304b0cf0526de2f0ce283916a0a223243bb2c4ca1e744a4df2cc83e31d5e2",
       "now": "006b9c635cec22cc5ed94af4080f503c3acdc05aa8e6c8251b0746aeda4f4679"
+    },
+    {
+      "path": "packages/sheet/src/formulas/lookup/sort.ts",
+      "before": "88ade7bfedf2ff9c72004e8867f3ea420f291f4d209420d7e008343adee3592b",
+      "now": "4aaba816d01f4d6e01252ad851b1fbe3a5f68a6f2b1d6501a7ff133f24e47243"
+    },
+    {
+      "path": "packages/sheet/src/formulas/lookup/trimrange.ts",
+      "before": "b3ceadd9569bc5fcf5d0c32fbc2b3702386aa2732eb0babc39bea8047b574331",
+      "now": "7b385cfdbf0966c7d1be5e10f91ac0063ef7ef56b90c73a91860c851d284a3cf"
     }
   ]
 }

@@ -493,6 +493,16 @@
       "reason": "test"
     },
     {
+      "path": "packages/checks/src/engines/any-formula.data.ts",
+      "digest": "6cee752c8ea5f96dae59ad73adab392a33ccbed20d268441501734a9e3c9e2fa",
+      "reason": "rust-trial"
+    },
+    {
+      "path": "packages/checks/src/engines/any-formula.ts",
+      "digest": "96ca8aa583db869299595040a0d54c0819a31132b05bf9985e66e8fd655f6999",
+      "reason": "rust-trial"
+    },
+    {
       "path": "packages/checks/src/engines/binary-fixture.ts",
       "digest": "71ef30dfdc8cce180f8201c6f9e12c8c7e6e26654dd81b0c24c2891db75a216a",
       "reason": "helper"
@@ -504,7 +514,7 @@
     },
     {
       "path": "packages/checks/src/engines/both-engines.ts",
-      "digest": "68e22a381614408dde7c661b2197586567197fcd773dbc089bf0cd2c19422ba7",
+      "digest": "e3f3300c30f89d093b115abcd25134e15359bb82b1436d27f2616c055bac3470",
       "reason": "rust-trial"
     },
     {
@@ -1478,6 +1488,11 @@
       "reason": "large-models"
     },
     {
+      "path": "packages/sheet/src/calculator/alike-in-both.test.ts",
+      "digest": "00b69bcc651622fc2f95c55a405be453e7ed7b9fbb751f65319fe8ca2c8dddb3",
+      "reason": "large-models"
+    },
+    {
       "path": "packages/sheet/src/calculator/beside-the-range.test.ts",
       "digest": "0c1bc85b156e53136c4e93e1c19fab31cdeea29db2a9d51e07639b1d286efb04",
       "reason": "large-models"
@@ -1774,7 +1789,7 @@
     },
     {
       "path": "packages/sheet/src/calculator/rust-later.ts",
-      "digest": "e57f7465657c2500a433f205ca6a3a3581fedde4fb82f7db96449e353c1b3c4a",
+      "digest": "fc27767694db3a25a8fadccc8f424a428661f90da5d2f60eb821f5f7a5dda84a",
       "reason": "rust-trial"
     },
     {
@@ -1789,7 +1804,12 @@
     },
     {
       "path": "packages/sheet/src/calculator/rust-shapes.ts",
-      "digest": "5db7db2fd8d6ba96e78a7a81a908296761e57c138dd8fa4e1f6697cf90dbc0ab",
+      "digest": "0fb6aa2b26732511e0e34f7df9981ad27caa173bb5f2541330dd9796c34de32c",
+      "reason": "rust-trial"
+    },
+    {
+      "path": "packages/sheet/src/calculator/rust-totals.ts",
+      "digest": "3bfba38d176b071c5104f0ba87cd752b09bd8dfc1cd0b4299b40a9813fe09762",
       "reason": "rust-trial"
     },
     {
@@ -1854,7 +1874,7 @@
     },
     {
       "path": "packages/sheet/src/calculator/spreading.ts",
-      "digest": "c86dd2cc2f209630afddd849eee562dc2e2f9212a764e50c7621e70029958a34",
+      "digest": "592190d23fd380a3b6b74ea6f279682d2edd96f94b6590dbf4c3c754a8f3e2ac",
       "reason": "large-models"
     },
     {
@@ -2043,13 +2063,18 @@
       "reason": "large-models"
     },
     {
+      "path": "packages/sheet/src/changing/typed-errors.test.ts",
+      "digest": "595ea75909358fdd30b3d7ad81ffa52f3d75f0a82717ae787b9e4424d9002702",
+      "reason": "large-models"
+    },
+    {
       "path": "packages/sheet/src/changing/vendor-values.test.ts",
       "digest": "ddafbd2d3e6add833e799485cec4c4e78054e7cea235d44c743e36741ccec841",
       "reason": "test"
     },
     {
       "path": "packages/sheet/src/changing/where.ts",
-      "digest": "fa89cf5f1470361236b7eb43b39cd9fc5bd3ac1bf07f8b52feb418e9c51deaf1",
+      "digest": "e34d34ec39cf58739882528ddc917422efb33c129307b428aad8a2a29a278cef",
       "reason": "large-models"
     },
     {
@@ -2493,13 +2518,18 @@
       "reason": "large-models"
     },
     {
+      "path": "packages/sheet/src/values/block-parts.ts",
+      "digest": "a12f7565e83ddd5ce7aa9ab9da2a339fe9c6c687293543d83c29b6deffe14325",
+      "reason": "rust-trial"
+    },
+    {
       "path": "packages/sheet/src/values/criteria.ts",
       "digest": "d296522119167d11fe7a41016bb2dc5cf6eefcf86bcd8d8943ab0e4fa8bbc465",
       "reason": "product"
     },
     {
       "path": "packages/sheet/src/values/delimiters.ts",
-      "digest": "bf3ce75b8189b26d85cb907acc3b13ea791b2f61b9049fbbd9b68145239699b4",
+      "digest": "3c05c4daf51fe7c3320aadca83c9ddf123cab322930fdea69eaab7e32947c3eb",
       "reason": "large-models"
     },
     {

@@ -182,7 +182,8 @@ impl Engine {
             let is_wide = kind.is_one() && value.many() && !(called.gives_list() && value.holds_one());
             let stops = match (&value, kind) {
                 (Value::Range(range), Kind::Strict) if !range.single() => Some(Failure::Value),
-                (Value::Range(_) | Value::LeftOut | Value::Block(_), Kind::Range) => None,
+                (Value::LeftOut, Kind::Range) if called.may_skip(at) => None,
+                (Value::Range(_) | Value::Block(_), Kind::Range) => None,
                 (Value::One(Scalar::Failure(failure)), Kind::Range) => Some(*failure),
                 (_, Kind::Range) => Some(Failure::Value),
                 _ => None,

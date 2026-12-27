@@ -1,6 +1,6 @@
 import { lower } from '@office/draw'
 import type { ErrorValue } from '../model/cell.ts'
-import { spelledOut } from './block-parts.ts'
+import { endsInBlanks, spelledOut } from './block-parts.ts'
 import type { Desk } from './desk.ts'
 import { toText } from './reading.ts'
 import { isFailure, type Value } from './value.ts'
@@ -10,8 +10,10 @@ export interface Cut {
   readonly length: number
 }
 export function delimitersIn(desk: Desk, given: Value): readonly string[] | ErrorValue {
-  const found: string[] = []
-  for (const value of spelledOut(desk, desk.block(given)).filled.values) {
+  const found: string[] = [],
+    block = spelledOut(desk, desk.block(given))
+  if (endsInBlanks(block)) found.push('')
+  for (const value of block.filled.values) {
     if (isFailure(value)) return value
     found.push(toText(value))
   }
