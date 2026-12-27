@@ -5,6 +5,8 @@ x-offline: &offline
 x-slot: &slot
   <<: *offline
   command: ["bun", "--no-env-file", "--no-install", "node_modules/@office/server/dist/deploy/worker-slot.js"]
+  environment:
+    OFFICE_RUST_ENGINE: ${OFFICE_RUST_ENGINE:-}
   restart: unless-stopped
   mem_limit: ${OFFICE_WORKER_MEMORY:-2048}m
   memswap_limit: ${OFFICE_WORKER_MEMORY:-2048}m
@@ -26,6 +28,7 @@ x-office: &office
     OFFICE_OTHER_ADDRESSES: ${OFFICE_OTHER_ADDRESSES:-}
     OFFICE_LICENCE_FILE: ${OFFICE_LICENCE_FILE:-}
     OFFICE_PDF_PAGES: ${OFFICE_PDF_PAGES:-false}
+    OFFICE_RUST_ENGINE: ${OFFICE_RUST_ENGINE:-}
     OFFICE_WORKER_MEMORY: ${OFFICE_WORKER_MEMORY:-2048}
   security_opt: ["no-new-privileges:true"]
   cap_drop: ["ALL"]

@@ -15,6 +15,7 @@ dist/
 .local/
 *.tsbuildinfo
 dist-chat/
+packages/server/engine/
 
 # Local sign-in, signing keys and backups
 *.pem

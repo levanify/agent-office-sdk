@@ -27,6 +27,7 @@ jobs:
         with:
           bun-version: '1.5.0'
       - run: bun install --frozen-lockfile
+      - run: bun --no-env-file --no-install packaging/engine.mjs
       - run: bun run check:types
       - run: bun run check:lint
       - run: bun run check:format
@@ -89,17 +90,15 @@ jobs:
           bun-version: '1.5.0'
       - run: bun install --frozen-lockfile
       - name: Build the engine
-        working-directory: packages/sheet/engine
         run: |
-          rustup toolchain install 1.97.0 --profile minimal --component rustfmt --target wasm32-unknown-unknown
-          cargo +1.97.0 fmt --check
-          RUSTFLAGS='-D warnings' cargo +1.97.0 build --release --locked --target wasm32-unknown-unknown
+          bun --no-env-file --no-install packaging/engine.mjs
+          cd packages/sheet/engine && cargo fmt --check
       - name: Compare its answers with the usual engine
         run: >-
           bun --no-env-file --no-install packages/checks/factory/both-engines.ts
-          packages/sheet/engine/target/wasm32-unknown-unknown/release/sheet_engine.wasm 200
-  rust-container:
-    name: Rust engine in our container
+          packages/server/engine/sheet_engine.wasm 200
+  engines-in-container:
+    name: Both engines in our container
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -111,19 +110,13 @@ jobs:
           bun-version: '1.5.0'
       - run: bun install --frozen-lockfile
       - run: docker pull postgres:16
-      - name: Build the engine
-        working-directory: packages/sheet/engine
-        run: |
-          rustup toolchain install 1.97.0 --profile minimal --target wasm32-unknown-unknown
-          cargo +1.97.0 build --release --locked --target wasm32-unknown-unknown
       - name: Build our images
         run: |
           bun run --cwd app build
           bun --no-env-file --no-install packaging/packages.mjs
-          bun --no-env-file --no-install packaging/image.mjs --tag rust-trial
-          bun --no-env-file --no-install packaging/bundle.mjs --tag rust-trial
-      - name: Calculate in the container with and without the engine
+          bun --no-env-file --no-install packaging/image.mjs --tag engines
+          bun --no-env-file --no-install packaging/bundle.mjs --tag engines
+      - name: Calculate in the container with both engines
         run: >-
-          sudo --preserve-env=PATH,HOME "$(command -v bun)" --no-env-file --no-install packaging/try-rust.mjs
+          sudo --preserve-env=PATH,HOME "$(command -v bun)" --no-env-file --no-install packaging/try-engines.mjs
           packaging/dist/office-*.tar.gz
-          packages/sheet/engine/target/wasm32-unknown-unknown/release/sheet_engine.wasm

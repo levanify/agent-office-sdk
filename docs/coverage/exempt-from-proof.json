@@ -18,7 +18,7 @@
     "boards-used-it": "Its feature moved out with boards and tables. Other parts still use it and the main suites guard it.",
     "accounts-left": "Changed when people, sign-in and sharing moved to Agent Access, without a feature beside it. The main suites guard it.",
     "large-models": "Built or changed for large financial models, for macros in files or for formulas of data providers, without a feature beside it. No failing run was recorded. Its own tests and the main suites guard it.",
-    "rust-trial": "Part of the trial of a calculation engine in Rust, which is off unless a setting names the engine. The main suites do not run the engine; one check on GitHub compares its answers with the usual engine on random workbooks. On 26 December 2026 every test of Sheets was run by hand with it turned on."
+    "rust-trial": "Part of the calculation engine in Rust, which the server uses for workbooks with 1,000 formulas or more unless a setting turns it off. The main suites of Sheets run the usual engine. Two checks on GitHub compare both engines, one on random workbooks and one in the built container. On 26 December 2026 every test of Sheets was run by hand with the Rust engine, and its answers for 101 financial models were compared with the numbers that Excel saved."
   },
   "firstFailure": [
     {
@@ -2548,8 +2548,8 @@
       "reason": "product"
     },
     {
-      "path": "packaging/container/compose.rust.yaml",
-      "digest": "6010bcf01a41cfd1a39e365a7b27b4029180addfd9056eff7c0cf861ec948917",
+      "path": "packaging/engine.mjs",
+      "digest": "81b4c38882f1150d17ef1d3f76745b2e4b999d2e061abdc2a02debf377fb27f3",
       "reason": "rust-trial"
     },
     {
@@ -2558,8 +2558,8 @@
       "reason": "accounts-left"
     },
     {
-      "path": "packaging/try-rust.mjs",
-      "digest": "70b7929f9562846474d0165149e11875a67c8c0c5cc78a958339a8086a000ef9",
+      "path": "packaging/try-engines.mjs",
+      "digest": "1ef8101e0346a873105df6c7fc787bbf9e707b663a0cbdf6671024353d9bff28",
       "reason": "rust-trial"
     }
   ],

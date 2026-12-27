@@ -18,16 +18,17 @@ This is the list for the person who releases Sheets, Documents and Decks as a be
 
 [release.yml](../.github/workflows/release.yml) runs `packaging/rehearse.mjs` on an arm64 machine, puts the files into a draft, downloads them again, compares them, and publishes the prerelease. It stops at the first fault, and then nothing is public. In a pull request from a branch `release/...` it does the rehearsal only.
 
-The same script runs on a Mac: `bun --no-env-file --no-install packaging/rehearse.mjs --tag VERSION --from TAG_BEFORE`. It keeps a log of each part in `packaging/dist/rehearsal/COMMIT/`. Leave the folder alone while it runs: when a file changes, it refuses the whole run at the end.
+The same script runs on a Mac with [Rust](https://rustup.rs): `bun --no-env-file --no-install packaging/rehearse.mjs --tag VERSION --from TAG_BEFORE`. It keeps a log of each part in `packaging/dist/rehearsal/COMMIT/`. Leave the folder alone while it runs: when a file changes, it refuses the whole run at the end.
 
 | Part | What it proves |
 | --- | --- |
 | app | The workspace builds |
-| packages | The ten packages build with their types, and every library has a licence that we accept |
+| packages | The Rust engine and the ten packages build, with their types, and every library has a licence that we accept |
 | sdk-install | A new project can install the packages and follow the guide |
 | image | The server and the tools build, and hold no file that does not belong there |
 | bundle | The archive that people install |
 | smoke | A fresh install starts, and spreadsheets, documents and decks work over HTTP and MCP |
+| engines | The Rust engine is used without a setting, gives the same numbers as the usual one, and can be turned off |
 | restore | Backup and restore: on a new server, over the old one, without the record and from a damaged backup |
 | upgrade | Data of the last version works in the new one, in the old one again, and in the new one again |
 | checksums | `SHA256SUMS` for every file that people download |

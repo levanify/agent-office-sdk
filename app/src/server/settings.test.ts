@@ -74,6 +74,7 @@ describe('the settings of a server', () => {
   it('V01 calculates with the usual engine unless a file with another one is named', async () => {
     expect('rustEngine' in (await read({}))).toBe(false)
     expect('rustEngine' in (await read({ OFFICE_RUST_ENGINE: ' ' }))).toBe(false)
+    expect(await read({ OFFICE_RUST_ENGINE: 'off' })).toMatchObject({ rustEngine: false })
     expect(await read({ OFFICE_RUST_ENGINE: '/data/engine.wasm' })).toMatchObject({ rustEngine: '/data/engine.wasm' })
   })
   it.each<readonly [string, Environment]>([

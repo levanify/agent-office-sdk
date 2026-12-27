@@ -105,6 +105,7 @@ try {
     await step('bundle', 'Make the archive that people install', () => script('bundle', 'bundle', '--tag', tag))
   ).split('\n')
   await step('smoke', 'Install the archive and try every kind of file', () => smoke(archive))
+  await step('engines', 'Calculate a large workbook with both engines', () => script('engines', 'try-engines', archive))
   await step('restore', 'Back up, restore on a new server, over the old one, and from a damaged backup', () =>
     script('restore', 'try-restore', archive),
   )

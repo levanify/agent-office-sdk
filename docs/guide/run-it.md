@@ -42,7 +42,7 @@ bun --no-env-file --no-install packaging/image.mjs
 bun --no-env-file --no-install packaging/bundle.mjs
 ```
 
-`packages.mjs` builds the packages and checks the licence of every library in them. `image.mjs` builds the image `office-server:0.1.6` and then looks at each file in it. It stops if one does not belong there. `image.mjs` also makes `office-tools:0.1.6`, the same program together with the tools of Postgres, for backups. `bundle.mjs` puts the images, the compose file, some tools and this guide into one archive. Its name ends in `arm64` or `amd64`, the kind of computer it is for.
+You need [Rust](https://rustup.rs) for this, and nothing else beside what is named above. `packages.mjs` builds the calculation engine and the packages, and checks the licence of every library in them. `image.mjs` builds the image `office-server:0.1.6` and then looks at each file in it. It stops if one does not belong there. `image.mjs` also makes `office-tools:0.1.6`, the same program together with the tools of Postgres, for backups. `bundle.mjs` puts the images, the compose file, some tools and this guide into one archive. Its name ends in `arm64` or `amd64`, the kind of computer it is for.
 
 The image is made for the kind of computer you are on. For a server with an Intel or AMD processor, when you are on a Mac with an Apple processor, do this first:
 
@@ -151,22 +151,16 @@ It is off unless you turn it on:
 | Setting | What it turns on |
 | --- | --- |
 | `OFFICE_PDF_PAGES=true` | PDF editing |
-| `OFFICE_RUST_ENGINE=<path>` | A faster calculation engine for large workbooks. It is a trial, and you build the file yourself. Our container needs one more file for it, [as explained below](#the-trial-engine-in-our-container) |
 
 With the container, write the setting in the file `.env` beside `compose.yaml` and start it again. It also works with `bun run start` and with the server [as a program](#without-our-container).
 
-#### The trial engine in our container
+### The calculation engine
 
-1. Copy `packaging/container/compose.rust.yaml` from this repository to the folder with `compose.yaml`. It is not in the archive.
-2. Make a folder `engine` there and put the file you built in it.
-3. Write these two lines in `.env`, and run `./start.sh` again:
+Workbooks with 1,000 formulas or more are calculated on the server by an engine written in Rust. It is part of the package and the image, and needs no setting. Smaller workbooks, and the page in the browser, use our usual engine. Both give the same numbers. In loops the last digits can differ.
 
-```
-COMPOSE_FILE=compose.yaml:compose.rust.yaml
-OFFICE_RUST_ENGINE=/engine/sheet_engine.wasm
-```
+If a workbook gives you trouble, write `OFFICE_RUST_ENGINE=off` in `.env` and start the server again. Then the usual engine calculates everything. Your files stay as they are. Please [tell us](https://github.com/levanify/agent-office-sdk/issues) what happened. When the server starts, it says which engine it uses.
 
-The processes that read and write files then see the folder `engine` too, and cannot write in it. Take the two lines away to go back.
+If you start the server from this repository, build the engine once with `bun --no-env-file --no-install packaging/engine.mjs`. It needs [Rust](https://rustup.rs). Without it, the server uses the usual engine.
 
 ### Without our container
 

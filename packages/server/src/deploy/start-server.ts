@@ -16,7 +16,7 @@ import { pdfiumFile, pdfReading } from './pdf-reading.ts'
 import { joinedTypes } from './joined-types.ts'
 import { mustKeep, ownList, promisesAt, writeDown, type PromisePlace } from './kept-promises.ts'
 import { after, every } from './lifetime.ts'
-import { rustEngineAt } from './rust-engine.ts'
+import { rustEngineAt, type EngineChoice } from './rust-engine.ts'
 import { recordOf } from './record.ts'
 import { catchUp } from '../store/db/taken-away.ts'
 import { WorkerPool, type PoolOptions } from './worker-pool.ts'
@@ -33,7 +33,7 @@ export interface StartOptions extends Pick<
   readonly record?: string
   readonly announced?: Announced
   readonly pdfPages?: boolean
-  readonly rustEngine?: string
+  readonly rustEngine?: EngineChoice
   readonly address: string
   readonly people: (project: ProjectOptions) => People
   readonly port: number
@@ -59,7 +59,7 @@ export const fileWorkers = (
   fontFolder: URL,
   report: (error: unknown) => void,
   limits: Pick<PoolOptions, 'workers' | 'seconds' | 'secondsToStart' | 'megabytes' | 'sockets' | 'pdfPages'> = {},
-  rustEngine?: string,
+  rustEngine?: EngineChoice,
 ): WorkerPool =>
   new WorkerPool({
     ...limits,
@@ -70,7 +70,7 @@ export const fileWorkers = (
     gives: {
       fontFolder: fontFolder.href,
       pdfiumFile: pdfiumFile(),
-      ...(rustEngine === undefined ? {} : { rustEngine: resolve(rustEngine) }),
+      ...(rustEngine === undefined ? {} : { rustEngine: rustEngine === false ? false : resolve(rustEngine) }),
     },
     report,
   })
@@ -181,12 +181,9 @@ export async function startServer({
     )
   const own = announced ?? (await ownList()),
     promises = await promisesAt(place, own),
+    engine = await rustEngineAt(rustEngine),
     pdfium = pages ? await pdfReading(pdfiumFile(), fontFolder) : undefined,
-    types = await joinedTypes(
-      fontFolder,
-      (fonts) => (pages ? [pdfPages(fonts, pdfium)] : []),
-      await rustEngineAt(rustEngine),
-    ),
+    types = await joinedTypes(fontFolder, (fonts) => (pages ? [pdfPages(fonts, pdfium)] : []), engine),
     office = createServer({
       ...options,
       outside,
@@ -224,6 +221,7 @@ export async function startServer({
     await office.close()
     throw error
   })
+  tell(`Large workbooks are calculated by the ${engine === undefined ? 'usual' : 'Rust'} engine`)
   const remind = (): void => {
     const notice = office.licence?.notice(true)
     if (notice !== undefined) tell(notice)

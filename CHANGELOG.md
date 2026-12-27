@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- A calculation engine in Rust. The server uses it for workbooks with 1,000 formulas or more, without a setting. In 91 real financial models opening took 24 seconds in place of 57, and three changes in each of 84 took 20 in place of 58. The largest model we tried takes 2.5 GB in place of 7. If the engine stops in the middle of a change, the usual engine takes over that workbook.
+- `OFFICE_RUST_ENGINE=off` brings back the usual engine. In your own program it is `rustEngine: false`. At the start the server says which engine it uses.
+
+### Changed
+
+- Whoever builds the packages or the image from this repository needs Rust.
+
 ## 0.1.0-beta.7 (27 December 2026)
 
 The seventh beta, faster and lighter with large workbooks. Its files say `0.1.6`. The [release notes](docs/release-notes.md) have the limits.

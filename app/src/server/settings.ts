@@ -40,7 +40,7 @@ export function artifactProviders(environment: Environment): Pick<StartOptions, 
 
 export function rustEngineIn(environment: Environment): Pick<StartOptions, 'rustEngine'> {
   const rustEngine = environment['OFFICE_RUST_ENGINE']?.trim() ?? ''
-  return rustEngine === '' ? {} : { rustEngine }
+  return rustEngine === '' ? {} : { rustEngine: rustEngine === 'off' ? false : rustEngine }
 }
 
 export function workerMemoryIn(environment: Environment): Pick<StartOptions, 'workerMemory'> {

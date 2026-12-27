@@ -1,9 +1,0 @@
-x-engine: &engine
-  environment:
-    OFFICE_RUST_ENGINE: ${OFFICE_RUST_ENGINE:?Write the path of the engine, such as /engine/sheet_engine.wasm}
-  volumes: ["./engine:/engine:ro"]
-services:
-  first: *engine
-  second: *engine
-  server: *engine
-  tools: *engine

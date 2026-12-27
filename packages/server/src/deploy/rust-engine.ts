@@ -1,6 +1,7 @@
 import type { RustExports, RustHost, RustModule } from '@office/sheet'
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { z } from 'zod'
 import { CannotStart } from './cannot-start.ts'
 
@@ -94,11 +95,18 @@ export function rustModule(bytes: BufferSource, leastFormulas = worthStarting): 
     },
   }
 }
-export async function rustEngineAt(path: string | undefined): Promise<RustModule | undefined> {
-  if (path === undefined) return undefined
+export type EngineChoice = string | false
+const ownEngine = (): URL => new URL('../../engine/sheet_engine.wasm', import.meta.url)
+const isMissing = (error: unknown): boolean =>
+  typeof error === 'object' && error !== null && 'code' in error && error.code === 'ENOENT'
+export async function rustEngineAt(choice?: EngineChoice, own: URL = ownEngine()): Promise<RustModule | undefined> {
+  if (choice === false) return undefined
+  const path = choice ?? fileURLToPath(own)
   const bytes = await readFile(resolve(path)).catch((error: unknown) => {
+    if (choice === undefined && isMissing(error)) return undefined
     throw new CannotStart(`The calculation engine ${path} cannot be read. Check the path`, { cause: error })
   })
+  if (bytes === undefined) return undefined
   try {
     return rustModule(bytes)
   } catch (error) {
