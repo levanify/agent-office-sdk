@@ -1,9 +1,31 @@
 # Changelog
 
-## Unreleased
+## 0.1.0-beta.8 (27 December 2026)
+
+The eighth beta, with a faster calculation engine for large workbooks. Its files say `0.1.7`. The [release notes](docs/release-notes.md) have the limits.
+
+### Added
+
+- A calculation engine in Rust. The server uses it for workbooks with 1,000 formulas or more, without a setting. In 91 real financial models opening took 24 seconds in place of 57, and three changes in each of 84 took 20 in place of 58. The largest model we tried takes 2.5 GB in place of 7. If the engine stops in the middle of a change, the usual engine takes over that workbook.
+- `OFFICE_RUST_ENGINE=off` brings back the usual engine. In your own program it is `rustEngine: false`. At the start the server says which engine it uses.
+
+### Changed
+
+- Whoever builds the packages or the image from this repository needs Rust.
+- The Rust engine also takes `GROUPBY`, named functions that call themselves, and `N`, `TAKE` and `DROP` inside a total. Work that repeats inside one formula is done once. Loops that stand still when a workbook opens stay in the Rust engine. The two hardest models we test with now finish.
+- The first change after a workbook opens no longer works out again the lists that opening just worked out. In large models with many lists it takes a small part of the time it took.
+- The Rust engine also works out circular formulas behind a list that grows or shrinks. Before, the usual engine did that part.
+- Adding an empty sheet to a large model no longer calculates the whole model again. In one model with 220,000 heavy formulas it took 11 seconds, and the server kept everybody else waiting. It now takes 13 ms, and the first change after it 3 seconds instead of 9.
+- A new empty file is made at once, also while all file workers read or write large files.
+- Over MCP a reply gives each picture once, as a picture. Before, the same picture also came as a long text, which Claude and other clients counted as words.
+- Over MCP the cells of a reply are shorter: `{}` is an empty cell, a row ends at its last filled cell, and a cell without a `state` is up to date. In twelve recorded tasks this takes a third off what agents read of cells. Replies over HTTP and in the SDK stay as they were.
+- One read of cells ends after about 60,000 letters, and `next` gives the rest. Before, one reply could hold 350,000.
 
 ### Fixed
 
+- `SEQUENCE` counts as Excel does when a division falls just short of a whole number: `SEQUENCE((0.03-0.01)/0.0025+1)` gives 9 numbers. Before, it gave 8, and tables of sensitivities lost their last row.
+- `=#DIV/0!` can be typed in a formula. Before, it was refused as the name of a sheet.
+- `TEXTSPLIT`, `TEXTBEFORE`, `TEXTAFTER` and `SORT` count the blank cells at the end of a range of separators or sort columns, also below the last used row. `TRIMRANGE` and lists made from ranges of different sizes keep their full size there.
 - A Word file with a new drawing canvas opens after export. Before, the canvas used a prefix that the file did not declare, and Word cannot read such a file.
 - A workbook written by openpyxl stays valid when a sheet is added. Before, the exported file could not be opened, because the new sheet used a prefix that the file declares only on its other sheets. The check of Office files now finds such a prefix.
 - A cell from Google Sheets that uses a function Excel does not have, such as `GOOGLEFINANCE`, shows the last answer that its file holds, as in Excel. Before, it and everything behind it stayed without an answer.
@@ -21,33 +43,10 @@
 - A group of edits on a heavy workbook in which some use the results of others no longer fails as too large. It is calculated in parts and saved as one change.
 - An agent that read a place several times before its own edit can go on editing. It was told that it had seen the place twice with different values.
 - A formula that uses a function from the file's own macros stays in the downloaded workbook. Where a copy has to leave a formula out, its notes name the cells.
-
-### Changed
-
-- The first change after a workbook opens no longer works out again the lists that opening just worked out. In large models with many lists it takes a small part of the time it took.
-- The Rust engine also works out circular formulas behind a list that grows or shrinks. Before, the usual engine did that part.
-- Adding an empty sheet to a large model no longer calculates the whole model again. In one model with 220,000 heavy formulas it took 11 seconds, and the server kept everybody else waiting. It now takes 13 ms, and the first change after it 3 seconds instead of 9.
-- A new empty file is made at once, also while all file workers read or write large files.
-
-## 0.1.0-beta.8 (27 December 2026)
-
-The eighth beta, with a faster calculation engine for large workbooks. Its files say `0.1.7`. The [release notes](docs/release-notes.md) have the limits.
-
-### Added
-
-- A calculation engine in Rust. The server uses it for workbooks with 1,000 formulas or more, without a setting. In 91 real financial models opening took 24 seconds in place of 57, and three changes in each of 84 took 20 in place of 58. The largest model we tried takes 2.5 GB in place of 7. If the engine stops in the middle of a change, the usual engine takes over that workbook.
-- `OFFICE_RUST_ENGINE=off` brings back the usual engine. In your own program it is `rustEngine: false`. At the start the server says which engine it uses.
-
-### Changed
-
-- Whoever builds the packages or the image from this repository needs Rust.
-- The Rust engine also takes `GROUPBY`, named functions that call themselves, and `N`, `TAKE` and `DROP` inside a total. Work that repeats inside one formula is done once. Loops that stand still when a workbook opens stay in the Rust engine. The two hardest models we test with now finish.
-
-### Fixed
-
-- `SEQUENCE` counts as Excel does when a division falls just short of a whole number: `SEQUENCE((0.03-0.01)/0.0025+1)` gives 9 numbers. Before, it gave 8, and tables of sensitivities lost their last row.
-- `=#DIV/0!` can be typed in a formula. Before, it was refused as the name of a sheet.
-- `TEXTSPLIT`, `TEXTBEFORE`, `TEXTAFTER` and `SORT` count the blank cells at the end of a range of separators or sort columns, also below the last used row. `TRIMRANGE` and lists made from ranges of different sizes keep their full size there.
+- A formula that uses a block of cells where Excel wants one value takes the cell in its own row and column, as Excel does.
+- Copied cells take their inline trends along, and so do cells that move to another sheet. Before, the trends were lost.
+- A new table keeps the spaces at the ends of its headings, as Excel does. Before, making a table changed those cells.
+- `checks` no longer calls two formulas that take turns along a row a mistake, and the ID of a table is a place that can be read.
 
 ## 0.1.0-beta.7 (27 December 2026)
 

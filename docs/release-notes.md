@@ -34,6 +34,9 @@ Since the sixth beta, other people wait up to 0.3 seconds while the hardest test
 - **Check a model:** an agent can ask whether the balance sheet balances, whether cash ties to the cash flow, and which cells have a wrong sign, a typed number inside a formula or a formula unlike its neighbours.
 - **Macros:** a workbook keeps its macros and buttons, which still never run. An agent can read the code, and is told when an edit moves cells that a macro uses.
 - **Bloomberg, Capital IQ, FactSet and LSEG:** a formula keeps its last value and is labelled so. New values can be put in, and the formula stays.
+- **Old `.xls` files:** a file keeps its look, comments, links, rules and page settings, and nearly all formulas stay live. In 402 real files 94,617 formulas are live, where it was 41,676. Charts and pictures of an `.xls` file are still left out, and the notes of the file say so.
+- **Agents read less:** a reply over MCP gives a picture once, and the cells in it take about a third fewer words.
+- **Many people at once:** with 40 people and five large models a small edit takes 0.1 seconds, and none was lost. The server used 1.7 GB.
 - **Wrong numbers repaired:** a circular model with a spilled list could stop early. A rank made with `COUNTIFS` and `">"&A1` could be one too high.
 
 **Office keeps no accounts any more.** People, organisations, groups and connected agents come from [Agent Access](https://github.com/levanify/agent-access-sdk), a server of its own with one sign-in for all Agent Kit products. They can also come from your own application, or you use Office alone with an owner key.
