@@ -32,7 +32,7 @@ functions! {
     "RIGHT" Right 1 2, "MID" Mid 3 3, "LEN" Len 1 1, "DAYS" Days 2 2, "DATEDIF" DateDif 3 3, "WORKDAY" WorkDay 2 3,
     "NETWORKDAYS" NetworkDays 2 3, "XLOOKUP" XLookup 3 6, "XMATCH" XMatch 2 4,
     "MAP" Map 2 255, "REDUCE" Reduce 3 3, "SCAN" Scan 3 3, "BYROW" ByRow 2 2, "BYCOL" ByColumn 2 2,
-    "MAKEARRAY" MakeArray 3 3, "SEQUENCE" Sequence 1 4, "FILTER" Filter 2 3, "VSTACK" StackDown 1 255,
+    "MAKEARRAY" MakeArray 3 3, "SEQUENCE" Sequence 1 4, "GROUPBY" GroupBy 3 8, "FILTER" Filter 2 3, "VSTACK" StackDown 1 255,
     "HSTACK" StackAcross 1 255, "DROP" Drop 2 3, "TAKE" Take 2 3, "TOCOL" ToColumn 1 3, "TOROW" ToRow 1 3,
     "CHOOSECOLS" ChooseColumns 2 255, "CHOOSEROWS" ChooseRows 2 255, "UNIQUE" Unique 1 3, "SORT" Sort 1 4,
     "SORTBY" SortBy 2 255, "TRANSPOSE" Transpose 1 1, "EXPAND" Expand 2 4, "WRAPROWS" WrapRows 2 3,
@@ -185,16 +185,21 @@ impl Engine {
             }
             Function::N => {
                 let value = self.eval(frame, inputs[0])?;
-                let first = match &value {
-                    Value::Range(range) => self.read(range, 0, 0)?,
-                    Value::Block(_) => return Err(Stop::Later),
-                    other => self.one(frame, other)?,
-                };
-                Ok(Value::One(match first {
-                    Scalar::Number(_) | Scalar::Failure(_) => first,
+                let in_number = |value: Scalar| match value {
+                    Scalar::Number(_) | Scalar::Failure(_) => value,
                     Scalar::Truth(true) => Scalar::Number(1.0),
                     _ => Scalar::Number(0.0),
-                }))
+                };
+                Ok(match &value {
+                    Value::Range(range) => Value::One(in_number(self.read(range, 0, 0)?)),
+                    Value::Block(_) if !arrays => return Err(Stop::Later),
+                    Value::Block(block) => {
+                        self.spend(block.values.len() as u32)?;
+                        let values = block.values.iter().copied().map(in_number).collect();
+                        Value::block(block.rows, block.columns, values)
+                    }
+                    other => Value::One(in_number(self.one(frame, other)?)),
+                })
             }
             _ => {
                 let mut values = Vec::with_capacity(inputs.len());

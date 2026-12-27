@@ -21,6 +21,9 @@ impl Function {
             }
             Function::ByRow | Function::ByColumn => spec!(true mapped take(Values), take(Lambda)),
             Function::MakeArray => spec!(true mapped take(Number), take(Number), take(Lambda)),
+            Function::GroupBy => spec!(
+                true grouped_by take(Array), take(Array), take(Lambda), AMOUNT, AMOUNT, skip(Arrays), skip(Arrays), AMOUNT
+            ),
             Function::Sequence => spec!(true reshaped AMOUNT, AMOUNT, AMOUNT, AMOUNT),
             Function::Filter => spec!(true reshaped take(Array), take(Array), take(Later)),
             Function::StackDown | Function::StackAcross | Function::Transpose => {
@@ -199,9 +202,16 @@ impl Function {
     pub fn makes_lists(self) -> bool {
         self == Function::TrimRange || self.gives_list() && self.spec().is_some()
     }
+    pub fn cuts_lists(self) -> bool {
+        matches!(self, Function::Take | Function::Drop)
+    }
     pub fn gives_list(self) -> bool {
         matches!(self, Function::XLookup | Function::Row | Function::Column)
             || self.spec().is_some_and(|spec| spec.gives_list)
+    }
+    pub fn repeats(self) -> bool {
+        use Function::{ByColumn, ByRow, MakeArray, Map, Reduce, Scan};
+        matches!(self, Map | Reduce | Scan | ByRow | ByColumn | MakeArray)
     }
     pub fn goes_apart(self) -> bool {
         self.spec().is_some_and(|spec| spec.takes.iter().any(|slot| slot.kind.is_one()))

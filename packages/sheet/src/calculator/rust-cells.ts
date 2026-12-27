@@ -332,6 +332,8 @@ export class RustCells {
       how = Number(node.calculates) | (Number(isDoubted) << 1) | (Number(isTheirs) << 2) | (Number(isAlike) << 3)
     this.#engine.put_awake(this.#at, node.sheet, node.row, node.column, tag, placed * 16 + how)
   }
+  readonly calmLoops = ({ loops, loopChange }: Calculation, isQuiet: boolean): void =>
+    void this.#engine.calm_loops(this.#at, loops && isQuiet ? loopChange : 0)
   readonly beginChange = ({ loops, loopCount, loopChange }: Calculation): void => {
     this.#gathered.clear()
     this.#engine.begin_change(this.#at, loops ? loopCount : 0, loopChange)

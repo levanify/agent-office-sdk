@@ -33,7 +33,10 @@ export class Rounds {
     reads.begin(new Set())
     const workings = this.#workings(),
       { rust } = workings.cells,
-      left = rust === undefined ? nodes : yield* new RustOpening(rust, workings, this.#evaluation).run(isOver)
+      left =
+        rust === undefined
+          ? nodes
+          : yield* new RustOpening(rust, workings, this.#evaluation, this.#book.calculation).run(isOver)
     yield* this.#finishing(left, isOver)
   }
   *#finishing(left: readonly CellNode[], isOver: IsOver): Steps<void> {
@@ -55,7 +58,7 @@ export class Rounds {
     }
     this.#evaluation.begin('rebuilding', this.#book.calculation, quietLoops, draws)
     workings.reads.begin(new Set())
-    const ran = new RustOpening(rust, workings, this.#evaluation).again()
+    const ran = new RustOpening(rust, workings, this.#evaluation, this.#book.calculation).again(quietLoops)
     workings.reads.begin(new Set())
     atOnce(this.#finishing(ran.left, neverOver))
     return ran

@@ -6,6 +6,7 @@ use crate::lent::Lent;
 use crate::scalar::{Block, Failure, Scalar};
 
 pub const MOST_NESTED: u32 = 300;
+const UNREAD: u32 = u32::MAX;
 pub const MOST_ROWS: i64 = 1_048_576;
 pub const MOST_COLUMNS: i64 = 16_384;
 
@@ -64,10 +65,12 @@ pub enum Node {
     Lambda { slots: Box<[u32]>, least: usize, body: u32 },
     Apply { what: u32, inputs: Box<[u32]> },
     Whole(u32),
+    Again(u32),
 }
 
 #[derive(Default)]
 pub struct Shape {
+    pub named: Vec<u32>,
     pub nodes: Vec<Node>,
     pub top: u32,
     pub references: Vec<Reference>,
@@ -82,6 +85,9 @@ pub struct Reader<'a> {
     at: usize,
     nodes: Vec<Node>,
     depth: u32,
+    is_gathered: bool,
+    named: Vec<u32>,
+    asked_again: Vec<u32>,
 }
 
 impl<'a> Reader<'a> {
@@ -122,11 +128,12 @@ impl<'a> Reader<'a> {
             return None;
         }
         self.depth += 1;
-        let found = self.inner(arrays);
+        let is_gathered = std::mem::take(&mut self.is_gathered);
+        let found = self.inner(arrays, is_gathered);
         self.depth -= 1;
         found
     }
-    fn inner(&mut self, arrays: bool) -> Option<u32> {
+    fn inner(&mut self, arrays: bool, is_gathered: bool) -> Option<u32> {
         match self.next()? {
             0 => {
                 let value = self.scalar()?;
@@ -155,11 +162,13 @@ impl<'a> Reader<'a> {
             6 => {
                 let function = Function::from_number(self.next()?)?;
                 let count = self.count()?;
-                if !function.fits(count) || !arrays && function.makes_lists() {
+                let may_list = arrays || is_gathered && function.cuts_lists() || !function.makes_lists();
+                if !function.fits(count) || !may_list {
                     return None;
                 }
                 let mut inputs = Vec::with_capacity(count);
                 for at in 0..count {
+                    self.is_gathered = function.takes(at) == Kind::Values;
                     inputs.push(self.node(arrays || function.takes_array(at))?);
                 }
                 self.add(Node::Call { function, inputs: inputs.into(), arrays, twin: None })
@@ -193,7 +202,28 @@ impl<'a> Reader<'a> {
                 let slot = self.next()? as u32;
                 self.add(Node::Word(slot))
             }
-            11 => self.node(true),
+            11 => {
+                let number = self.count()?;
+                if number != self.named.len() {
+                    return None;
+                }
+                self.named.push(UNREAD);
+                let at = self.node(true)?;
+                let is_function = matches!(self.nodes.get(at as usize), Some(Node::Lambda { .. }));
+                if !is_function && self.asked_again.contains(&(number as u32)) {
+                    return None;
+                }
+                self.named[number] = at;
+                Some(at)
+            }
+            17 => {
+                let number = self.next()? as u32;
+                if self.named.get(number as usize) != Some(&UNREAD) {
+                    return None;
+                }
+                self.asked_again.push(number);
+                self.add(Node::Again(number))
+            }
             12 => {
                 let (least, count) = (self.count()?, self.count()?);
                 let mut slots = Vec::with_capacity(count);
@@ -216,7 +246,10 @@ impl<'a> Reader<'a> {
             }
             16 => {
                 let lent = self.lent()?;
-                let at = self.node(arrays)?;
+                let at = {
+                    self.is_gathered = is_gathered;
+                    self.node(arrays)?
+                };
                 if let Some(Node::Call { twin, .. }) = self.nodes.last_mut() {
                     *twin = Some(Box::new(lent));
                 }
@@ -242,7 +275,15 @@ impl<'a> Reader<'a> {
 
 impl Shape {
     pub fn read(code: &[i32]) -> Self {
-        let mut reader = Reader { code, at: 0, depth: 0, nodes: Vec::new() };
+        let mut reader = Reader {
+            code,
+            at: 0,
+            depth: 0,
+            is_gathered: false,
+            nodes: Vec::new(),
+            named: Vec::new(),
+            asked_again: Vec::new(),
+        };
         let (Some(kind), Some(count)) = (reader.next(), reader.count()) else {
             return Shape::default();
         };
@@ -264,7 +305,7 @@ impl Shape {
         }
         match reader.node(arrays) {
             Some(top) if reader.at == code.len() => {
-                Shape { nodes: reader.nodes, top, references, ours: true, arrays, shown, plain }
+                Shape { nodes: reader.nodes, named: reader.named, top, references, ours: true, arrays, shown, plain }
             }
             _ => Shape { references, arrays, plain, ..Shape::default() },
         }

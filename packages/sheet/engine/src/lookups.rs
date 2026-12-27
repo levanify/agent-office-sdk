@@ -398,7 +398,8 @@ impl Engine {
                 judges[0],
                 Judge::Number(By::Unequal, _) | Judge::Words { turned: true, .. } | Judge::Blank | Judge::Empty
             ) {
-                take(self, tall, 0, outside)?;
+                let (down, right) = if tall < rows { (tall, 0) } else { (0, wide) };
+                take(self, down, right, outside)?;
             } else {
                 return Err(Stop::Later);
             }

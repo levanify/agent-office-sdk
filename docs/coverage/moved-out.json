@@ -599,7 +599,7 @@
     {
       "path": "packages/checks/factory/expanded/catalog-digests.data.ts",
       "before": "bb816e45303f90796874dadfdfd1f90a71cef0b5ee81472b41d5c95c314dbb62",
-      "now": "9317633ec042c2520784a2d565522e51a5170189a95149427d362c39ac00c7cf"
+      "now": "25a4db934c647cf2962a13dcefc0a51eaf7c57233cc5cb93063d731f59843925"
     },
     {
       "path": "packages/checks/factory/expanded/catalog.ts",
@@ -2484,7 +2484,7 @@
     {
       "path": "packages/sheet/src/calculator/cells.ts",
       "before": "88683c5e16c3b060a0250dc27846c0d81b887d96480c3ab93a3e590a83623942",
-      "now": "10cc3528b5215306fe35e884e402493b669580ddec3fdaf27175ea30af44449a"
+      "now": "0f9f41c67a0685d0397dde12f836c37bbdd6ba6936bcd7a51f8d834a6fe55449"
     },
     {
       "path": "packages/checks/src/server/isolated-workers.test.ts",
@@ -2640,6 +2640,11 @@
       "path": "packaging/third-party.mjs",
       "before": "6915f3b5838f87cc26f3b75dd0a5c81376485cde3adb8da366f7b747d664e800",
       "now": "9bb078111900f8e0c019fa3c972a32ab347d391d2b5cad1364b45da30c1fec68"
+    },
+    {
+      "path": "packages/sheet/src/formulas/lookup/sequence.ts",
+      "before": "025304b0cf0526de2f0ce283916a0a223243bb2c4ca1e744a4df2cc83e31d5e2",
+      "now": "006b9c635cec22cc5ed94af4080f503c3acdc05aa8e6c8251b0746aeda4f4679"
     }
   ]
 }

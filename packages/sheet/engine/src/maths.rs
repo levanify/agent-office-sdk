@@ -466,5 +466,19 @@ pub fn agree(a: f64, b: f64) -> bool {
         || (a != 0.0
             && b != 0.0
             && ((a - b).abs() <= 5e-15 * a.abs().max(b.abs())
-                || ((a - b).abs() <= 1e-12 * a.abs().max(b.abs()) && rounded_to(a, 14) == rounded_to(b, 14))))
+                || ((a - b).abs() <= 1e-12 * a.abs().max(b.abs()) && same_digits(a, b))))
+}
+fn whole_digits(x: f64) -> Option<(i32, f64)> {
+    let up = 13 - x.log10().floor() as i32;
+    let power = TENS.get(up.unsigned_abs() as usize)?;
+    let digits = if up < 0 { x / power } else { x * power };
+    let (whole, rest) = (digits.floor(), digits.fract());
+    let is_sure = (1e13..99_999_999_999_999.0).contains(&digits) && (rest - 0.5).abs() > 0.05;
+    is_sure.then_some((up, if rest > 0.5 { whole + 1.0 } else { whole }))
+}
+fn same_digits(a: f64, b: f64) -> bool {
+    match (whole_digits(a.abs()), whole_digits(b.abs())) {
+        (Some(a), Some(b)) => a == b,
+        _ => rounded_to(a, 14) == rounded_to(b, 14),
+    }
 }

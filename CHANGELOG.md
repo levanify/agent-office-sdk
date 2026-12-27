@@ -12,6 +12,11 @@ The eighth beta, with a faster calculation engine for large workbooks. Its files
 ### Changed
 
 - Whoever builds the packages or the image from this repository needs Rust.
+- The Rust engine also takes `GROUPBY`, named functions that call themselves, and `N`, `TAKE` and `DROP` inside a total. Work that repeats inside one formula is done once. Loops that stand still when a workbook opens stay in the Rust engine. The two hardest models we test with now finish.
+
+### Fixed
+
+- `SEQUENCE` counts as Excel does when a division falls just short of a whole number: `SEQUENCE((0.03-0.01)/0.0025+1)` gives 9 numbers. Before, it gave 8, and tables of sensitivities lost their last row.
 
 ## 0.1.0-beta.7 (27 December 2026)
 

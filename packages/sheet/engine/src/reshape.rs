@@ -49,6 +49,9 @@ pub fn part(from: &Value, down: u32, right: u32, rows: u32, columns: u32) -> Fou
         _ => Err(Stop::Later),
     }
 }
+fn whole_count(n: f64) -> f64 {
+    if n.trunc() == n { n } else { format!("{n:.14e}").parse().unwrap_or(n).trunc() }
+}
 fn kept(length: u32, wanted: Option<f64>) -> (u32, u32) {
     let count = wanted.map_or(length, |n| (length as f64).min(n.trunc().abs()) as u32);
     (if wanted.is_some_and(|n| n < 0.0) { length - count } else { 0 }, count)
@@ -85,7 +88,7 @@ impl Engine {
         });
         if is_up { found } else { found.reverse() }
     }
-    fn sorted(&self, count: u32, levels: &[(Vec<Scalar>, bool)]) -> Vec<u32> {
+    pub fn sorted(&self, count: u32, levels: &[(Vec<Scalar>, bool)]) -> Vec<u32> {
         let mut places: Vec<u32> = (0..count).collect();
         places.sort_by(|&a, &b| {
             levels
@@ -152,6 +155,14 @@ impl Engine {
         let places = self.sorted(length, &levels);
         if across { columns_of(&from, &places) } else { rows_of(&from, &places) }
     }
+    pub fn key_of(&self, value: Scalar) -> Found<(u8, u64)> {
+        Ok(match value {
+            Scalar::Text(id) if !self.words.at(id).is_ascii() => return Err(Stop::Later),
+            Scalar::Text(id) => (9, self.words.fold(id) as u64),
+            Scalar::Number(0.0) => Scalar::Number(0.0).pack(),
+            value => value.pack(),
+        })
+    }
     fn unique(&mut self, given: &Inputs) -> Found<Value> {
         let (from, across, once) = (given.block(0), given.truth(1, false), given.truth(2, false));
         let (all, other) = if across { (from.columns, from.rows) } else { (from.rows, from.columns) };
@@ -160,12 +171,7 @@ impl Engine {
         for i in 0..all {
             let mut key = Vec::with_capacity(other as usize);
             for j in 0..other {
-                key.push(match if across { from.at(j, i) } else { from.at(i, j) } {
-                    Scalar::Text(id) if !self.words.at(id).is_ascii() => return Err(Stop::Later),
-                    Scalar::Text(id) => (9, self.words.fold(id) as u64),
-                    Scalar::Number(0.0) => Scalar::Number(0.0).pack(),
-                    value => value.pack(),
-                });
+                key.push(self.key_of(if across { from.at(j, i) } else { from.at(i, j) })?);
             }
             let next = found.len();
             let at = *seen.entry(key).or_insert(next);
@@ -357,7 +363,7 @@ impl Engine {
     pub fn reshaped(&mut self, frame: &Frame, function: Function, given: &Inputs) -> Found<Value> {
         match function {
             Function::Sequence => {
-                let (rows, columns) = (given.number(0, 1.0).trunc(), given.number(1, 1.0).trunc());
+                let (rows, columns) = (whole_count(given.number(0, 1.0)), whole_count(given.number(1, 1.0)));
                 let (start, step) = (given.number(2, 1.0), given.number(3, 1.0));
                 if rows < 0.0 || columns < 0.0 {
                     return fail(Failure::Value);

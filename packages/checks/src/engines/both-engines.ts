@@ -49,6 +49,17 @@ const openLists = (book: WorkbookReader): string =>
       )
       .sort((a, b) => (a < b ? -1 : 1)),
   )
+const isEndless = (one: WorkbookReader, another: WorkbookReader): boolean =>
+  one.sheets.some((on) =>
+    [...on.filledRows].some(([row, line]) =>
+      [...line].some(
+        ([column, cell]) =>
+          cell.formula?.kind === 'dynamic' &&
+          valueOf(cell) === uncertain &&
+          isSame(valueOf(another.sheet(on.id)?.cell(row, column)), { error: '#SPILL!' }),
+      ),
+    ),
+  )
 function firstApart(one: WorkbookReader, another: WorkbookReader): string | undefined {
   for (const on of one.sheets)
     for (const [row, line] of on.filledRows)
@@ -72,6 +83,9 @@ function repeatsItself(book: OpenBook): boolean {
 function formula(random: Random): string {
   const cell = (): string => `${letter(random(6))}${1 + random(16)}`,
     range = (): string => `${cell()}:${cell()}`,
+    row = 1 + random(12),
+    beyond = (): string => `${letter(random(4))}${row}:${letter(6 + random(5))}${row + random(12)}`,
+    criterion = (): string => ['<>0', '<>', '', '>1', '<5', '=0', '3', '<>x', 'x*'][random(9)] ?? '',
     all = [
       `${cell()}*2+${cell()}`,
       `SUM(${range()})`,
@@ -107,6 +121,19 @@ function formula(random: Random): string {
       `IFERROR(${cell()}/${cell()},-1)`,
       `MAP(A1:A3,LAMBDA(v,v+${cell()}))`,
       `SUM(First:Second!A1:A${1 + random(9)})`,
+      `SUM(TAKE(${range()},,${random(5) - 2}))+SUM(N(DROP(A1:A9,${random(4)})))`,
+      `REDUCE(${cell()},SEQUENCE(6),LAMBDA(a,b,MIN(a,${cell()})))`,
+      `SCAN(${cell()},A1:A3,LAMBDA(a,b,${random(2) === 0 ? 'a/2' : 'a+b'}))`,
+      `SUM(MAP(A1:A4,LAMBDA(v,REDUCE(${random(3)},SEQUENCE(40),LAMBDA(a,b,a+b*N(${cell()}))))))`,
+      `GROUPBY(A1:B5,C1:D5,${['SUM', 'MAX', 'COUNTA'][random(3)] ?? 'SUM'},${['', '0', '1', '2', '3'][random(5)] ?? ''},${random(6) - 2},${['', '3', '-4', '{-2,1}'][random(4)] ?? ''},${['', 'A1:A5>1'][random(2)] ?? ''},${random(2)})`,
+      `SumTo(${random(9)})+${cell()}`,
+      `COUNT(SEQUENCE((${cell()}-0.01)/0.0025))`,
+      `SUMIF(${beyond()},"${criterion()}")+COUNTIF(${beyond()},"${criterion()}")`,
+      `AVERAGEIF(${beyond()},"${criterion()}")-MAXIFS(A1:J4,A1:J4,"${criterion()}")`,
+      `SUMIFS(A${row}:J${row},H${row}:Q${row},"${criterion()}")+COUNTIFS(A1:J3,"${criterion()}",H1:Q3,"")`,
+      `COUNTBLANK(${beyond()})+SUMPRODUCT((${beyond()}<>0)*1)+COLUMNS(${beyond()})`,
+      `IFERROR(MATCH(0,A${row}:M${row},0),0)+SUM(INDEX(A1:M9,0,${1 + random(9)}))+LARGE(${beyond()},1)`,
+      `IFERROR(HLOOKUP(${random(5)},A${row}:M${row + 2},2,FALSE),0)+SUM(OFFSET(A1,${random(4)},${random(9)},3,4))`,
       `Second!${cell()}+Rate`,
       `Twice-${cell()}`,
       `IFERROR(Later,-3)+${cell()}`,
@@ -147,6 +174,7 @@ const start = (random: Random): readonly RawEdit[] => [
   { edit: 'setName', name: 'Rate', means: 'First!$A$1' },
   { edit: 'setName', name: 'Twice', means: '=Rate*2' },
   { edit: 'setName', name: 'Later', means: '=First!$B$2+1' },
+  { edit: 'setName', name: 'SumTo', means: '=LAMBDA(n,IF(n<1,0,n+SumTo(n-1)))' },
   ...['First', 'Second'].map((name) => ({
     edit: 'setCells',
     at: `${name}!A1`,
@@ -175,11 +203,11 @@ const stoppingAfter = (engine: RustModule, runs: number): RustModule => {
   }
 }
 const eachStopping = 5
-export function comparedEngines(engine: RustModule, workbooks: number): Comparison {
+export function comparedEngines(engine: RustModule, workbooks: number, first = 1): Comparison {
   const taken: Record<string, number> = {}
   let compared = 0,
     skipped = 0
-  for (let seed = 1; seed <= workbooks; seed++) {
+  for (let seed = first; seed <= workbooks; seed++) {
     const random = randomFrom(seed * 7_919),
       one = seed % eachStopping === 0 ? stoppingAfter(engine, random(60)) : engine,
       usual: OpenBook = new OpenArtifact(sheet, sheet.empty('Book')),
@@ -187,7 +215,13 @@ export function comparedEngines(engine: RustModule, workbooks: number): Comparis
       undo: (readonly [Undo, Undo])[] = []
     const compare = (says: string): void => {
       const apart = firstApart(usual.reader, rust.reader) ?? firstApart(rust.reader, usual.reader)
-      if (apart !== undefined && (openLists(usual.reader) !== openLists(rust.reader) || !repeatsItself(usual))) {
+      const isMoving =
+        apart !== undefined &&
+        (openLists(usual.reader) !== openLists(rust.reader) ||
+          isEndless(usual.reader, rust.reader) ||
+          isEndless(rust.reader, usual.reader) ||
+          !repeatsItself(usual))
+      if (isMoving) {
         skipped++
         return
       }
