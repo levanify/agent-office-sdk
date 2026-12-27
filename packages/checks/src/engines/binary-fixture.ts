@@ -30,7 +30,16 @@ function formula(kind: number, col: number, value: Buffer, tokens: Buffer, extra
   )
 }
 type Mode =
-  'ordinary' | 'duplicate' | 'missing' | 'truncated' | 'protected' | 'outside' | 'wrong' | 'unsupported' | 'group'
+  | 'ordinary'
+  | 'duplicate'
+  | 'missing'
+  | 'truncated'
+  | 'protected'
+  | 'unreadable lock'
+  | 'outside'
+  | 'wrong'
+  | 'unsupported'
+  | 'group'
 export function binaryFixture(mode: Mode = 'ordinary') {
   const zip = new OfficePackage(new Map())
   const base = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/'
@@ -110,7 +119,10 @@ export function binaryFixture(mode: Mode = 'ordinary') {
     record(5, integers(300, 0), number(6)),
     formula(9, 301, number(6), bytes(0x44, 112, 17, 1, 0, 44, 193)),
     record(0x92),
-    ...(mode === 'protected' ? [record(0x217, bytes(0, 0), integers(1), Buffer.alloc(60))] : []),
+    ...(mode === 'protected'
+      ? [record(0x217, bytes(0x7f, 0xca), integers(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 0))]
+      : []),
+    ...(mode === 'unreadable lock' ? [record(0x217, bytes(0x7f, 0xca), integers(1, 1))] : []),
     record(0x82),
   ])
   zip.setBytes('grid/data.bin', mode === 'truncated' ? data.subarray(0, -1) : data, type + 'worksheet')
