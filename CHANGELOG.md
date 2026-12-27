@@ -12,6 +12,7 @@
 ### Changed
 
 - The first change after a workbook opens no longer works out again the lists that opening just worked out. In large models with many lists it takes a small part of the time it took.
+- The Rust engine also works out circular formulas behind a list that grows or shrinks. Before, the usual engine did that part.
 
 ## 0.1.0-beta.8 (27 December 2026)
 

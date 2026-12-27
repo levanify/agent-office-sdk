@@ -39,7 +39,7 @@ fn still(now: Scalar, was: Scalar) -> bool {
 
 impl Engine {
     pub fn go_rounds(&mut self, members: &mut Vec<u32>) -> Rounds {
-        if !self.change.is_open || self.change.round > 0 || self.change.most_rounds == 0 {
+        if !self.change.is_open || self.change.most_rounds == 0 {
             return Rounds::NotOurs;
         }
         let is_plain = |id: &u32| {
