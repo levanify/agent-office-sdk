@@ -142,8 +142,10 @@ export const StyleChange = record({
 })
 export type StyleChange = z.infer<typeof StyleChange>
 
+export const formatForExcel = (code: string): string =>
+  code.replace(/"[^"]*"|\\.|[_*].|\[[^\][]*\]|x+/gis, (part) => (/^x+$/i.test(part) ? `"${part}"` : part))
 export function whyNotFormat(code: string): Refusal<'invalid'> | undefined {
-  const plain = code.replace(/"[^"]*"|\\.|[_*]./gs, ''),
+  const plain = formatForExcel(code).replace(/"[^"]*"|\\.|[_*]./gs, ''),
     bad = /["\\]|\[[^\]]*$|^[^[]*\]/.exec(plain)
   if (bad !== null) return refuse('invalid', `The number format ${code} has a quote or a bracket that is not closed`)
   const bare = plain.replace(/\[[^\][]*\]/g, '')
@@ -184,7 +186,7 @@ export function changeFrom({ font, fill, borders, numberFormat, alignment, locke
                 : { pattern: 'solid', colour: colourOf(fill) },
         }),
     ...(lines === undefined ? {} : { borders: lines }),
-    ...(numberFormat === undefined ? {} : { numberFormat: numberFormat ?? 'General' }),
+    ...(numberFormat === undefined ? {} : { numberFormat: formatForExcel(numberFormat ?? 'General') }),
     ...(alignment === undefined
       ? {}
       : {

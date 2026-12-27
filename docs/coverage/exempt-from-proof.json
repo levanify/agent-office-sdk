@@ -1823,7 +1823,7 @@
     },
     {
       "path": "packages/sheet/src/changing/style-input.ts",
-      "digest": "7bc4a15ab9b1ade92a8e484e26817a861315b847bc0f5f690a4bf1063599ad44",
+      "digest": "c4719cfba687f7d18786b34e66a9f4997f30a84577eb4eda033e1a67fb4a217a",
       "reason": "product"
     },
     {
@@ -1922,6 +1922,11 @@
       "reason": "test"
     },
     {
+      "path": "packages/sheet/src/edits/look/set-style.test.ts",
+      "digest": "14c64ab0e59f0076043bcf37f54881477de847f42580da9817239cab2092014c",
+      "reason": "large-models"
+    },
+    {
       "path": "packages/sheet/src/file/cell-media.ts",
       "digest": "6704464de5e1e8c2d209d4cd911daca42e577543f34dbfc6d787fbb341167266",
       "reason": "product"
@@ -2014,6 +2019,11 @@
     {
       "path": "packages/sheet/src/file/repeated-formulas.ts",
       "digest": "15ff855d1e0e71ef4e910b79cea6ff045ccf97194b01c467f70056f77c4fb6a7",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/file/shifts-beside-spills.test.ts",
+      "digest": "ba3b793dc4dae6a2db377e79aab5219c4122682c3bdb9fd3b0e870e118339420",
       "reason": "large-models"
     },
     {
