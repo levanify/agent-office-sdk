@@ -1,7 +1,7 @@
 import { atOnce, type Start, type Steps } from '@office/core'
 import { shownValue, type Cell, type Scalar } from '../model/cell.ts'
 import type { FormulaShape } from '../model/formula-shape.ts'
-import { mostRows, type ColumnKey, type RowKey, type SheetId } from '../model/ids.ts'
+import type { ColumnKey, RowKey, SheetId } from '../model/ids.ts'
 import { walkCells } from '../model/row-cells.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import type { LineIndex } from '../values/line-index.ts'
@@ -13,19 +13,12 @@ import { holdsSomething, isPlain, load, placeIn, wakingKind } from './loaded-cel
 import type { PlacedCell } from './moved-results.ts'
 import type { CellAt } from './rust-answers.ts'
 import type { RustCells } from './rust-cells.ts'
-import { columnsInSheet, SheetCells } from './sheet-cells.ts'
+import { SheetCells } from './sheet-cells.ts'
+import { SleepingSpills, type SleepingSpill } from './sleeping-spills.ts'
 import type { WatchedRanges } from './watched-ranges.ts'
 
 const cellsAtOnce = 2_000
 export const besideOwner = 0.5
-export interface SleepingSpill {
-  readonly sheet: number
-  readonly row: number
-  readonly column: number
-  readonly rows: number
-  readonly columns: number
-  readonly count: number
-}
 export type LineReading = 'from an index' | 'cell by cell'
 export class Cells {
   readonly #book: WorkbookReader
@@ -284,12 +277,8 @@ export class Cells {
     }
     return found
   }
-  readonly #spills = new Map<number, SleepingSpill>()
-  readonly takeSpills = (): readonly SleepingSpill[] => {
-    const all = [...this.#spills.values()]
-    this.#spills.clear()
-    return all
-  }
+  readonly #spills = new SleepingSpills()
+  readonly takeSpills = (): readonly SleepingSpill[] => this.#spills.take()
   readonly wakeSpill = ({ sheet, row, column, rows, columns }: SleepingSpill): void => {
     const on = this.#sheets[sheet]
     if (on === undefined || this.#rust === undefined) return
@@ -309,15 +298,8 @@ export class Cells {
       sheet = on.home.number,
       from = cell.spilledFrom === undefined ? undefined : placeIn(on.sheet, cell.spilledFrom)
     if (column === undefined || from === undefined || from.row > row || from.column > column) return false
-    const at = { sheet, row, column },
-      key = (sheet * mostRows + from.row) * columnsInSheet + from.column,
-      known = this.#spills.get(key) ?? { sheet, row: from.row, column: from.column, rows: 1, columns: 1, count: 0 }
-    this.#spills.set(key, {
-      ...known,
-      rows: Math.max(known.rows, row - from.row + 1),
-      columns: Math.max(known.columns, column - from.column + 1),
-      count: known.count + 1,
-    })
+    const at = { sheet, row, column }
+    this.#spills.add(at, from)
     const state = cell.result?.state
     if (state !== 'saved' && state !== 'calculated') this.#stale.push(at)
     rust.putShown(at, from, shownValue(cell))

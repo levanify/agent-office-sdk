@@ -18,7 +18,13 @@ it('S14 takes a part of a range inside a total', () => {
   expect(made.values('A3', 'A4')).toEqual([4, 3])
 })
 it('S14 reads every number of a list with N', () => {
-  const made = worked({ A1: 5, A2: 'x', A3: true, B1: list('=N(VSTACK(A1:A3,2)*1=5)'), C1: list('=SUM(N(VSTACK(A1,A3)))') })
+  const made = worked({
+    A1: 5,
+    A2: 'x',
+    A3: true,
+    B1: list('=N(VSTACK(A1:A3,2)*1=5)'),
+    C1: list('=SUM(N(VSTACK(A1,A3)))'),
+  })
   expect(made.values('B1', 'B4', 'C1')).toEqual([1, 0, 6])
 })
 it('S14 gives the same when a repeated step changes nothing more, and when each step differs', () => {
