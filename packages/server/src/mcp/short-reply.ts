@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-const Cell = z.looseObject({ state: z.string(), formula: z.string().optional() }),
+const Cell = z.record(z.string(), z.unknown()),
   Cells = z.array(z.array(Cell)),
   Pictures = z.array(z.looseObject({ picture: z.string() }))
 type CellTold = z.output<typeof Cell>
@@ -9,7 +9,7 @@ export interface ShortReply {
   readonly told: Readonly<Record<string, unknown>>
 }
 function shortCell({ state, ...rest }: CellTold): Readonly<Record<string, unknown>> {
-  const isUsual = state === 'empty' || state === 'typed' || (state === 'calculated' && rest.formula !== undefined)
+  const isUsual = state === 'empty' || state === 'typed' || (state === 'calculated' && rest['formula'] !== undefined)
   return isUsual ? rest : { state, ...rest }
 }
 function shortRow(row: readonly CellTold[]): readonly Readonly<Record<string, unknown>>[] {

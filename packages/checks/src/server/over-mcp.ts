@@ -12,7 +12,7 @@ const Told = z.object({
   }),
   Refused = z.object({ error: z.object({ refused: z.string(), message: z.string() }) })
 const Several = z.array(z.looseObject({})),
-  Cells = z.array(z.array(z.looseObject({ state: z.string().optional(), formula: z.string().optional() })))
+  Cells = z.array(z.array(z.record(z.string(), z.unknown())))
 function widthOf(range: string): number {
   const [from = '', to = from] = range
       .slice(range.lastIndexOf('!') + 1)
@@ -33,7 +33,7 @@ export function wholeReply(
       const { state, ...cell } = row[i] ?? {}
       return {
         state:
-          state ?? (Object.keys(cell).length === 0 ? 'empty' : cell.formula === undefined ? 'typed' : 'calculated'),
+          state ?? (Object.keys(cell).length === 0 ? 'empty' : cell['formula'] === undefined ? 'typed' : 'calculated'),
         ...cell,
       }
     }),
@@ -49,6 +49,21 @@ export function wholeReply(
         : { picture: drawn[0] }),
   }
 }
+const obvious: readonly (readonly [string, unknown])[] = [
+  ['readOnly', true],
+  ['maximum', Number.MAX_SAFE_INTEGER],
+  ['minimum', -Number.MAX_SAFE_INTEGER],
+]
+export const asListed = (input: unknown): Readonly<Record<string, unknown>> =>
+  z
+    .record(z.string(), z.unknown())
+    .parse(
+      JSON.parse(
+        JSON.stringify(input, (key, value: unknown) =>
+          key === '$schema' || obvious.some(([name, said]) => key === name && value === said) ? undefined : value,
+        ),
+      ),
+    )
 export const askMcp = (origin: string, key: string, method: string, params: Readonly<Record<string, unknown>> = {}) =>
   new Browser(origin).post(
     '/mcp',
