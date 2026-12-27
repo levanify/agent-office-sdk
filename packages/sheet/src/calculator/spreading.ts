@@ -9,12 +9,20 @@ export const isMany = (value: Value): boolean =>
   typeof value === 'object' &&
   value !== null &&
   (value instanceof Block || (value instanceof Range && !value.single) || value instanceof Several)
-const reach = (blocks: readonly Block[], rows: number, side: 'rows' | 'columns', other: 'rows' | 'columns'): number => {
+const reach = (
+  blocks: readonly Block[],
+  rows: number,
+  across: number,
+  side: 'rows' | 'columns',
+  other: 'rows' | 'columns',
+): number => {
   const filled = largest(
     blocks.map((b) => (b[side] === rows ? b.filled[side] : b[side])),
     0,
   )
-  return filled < rows && blocks.some((b) => b[side] !== rows && (b[side] > 1 || b[other] > 1)) ? rows : filled
+  const isUneven = (b: Block): boolean =>
+    (b[side] !== rows && (b[side] > 1 || b[other] > 1)) || (b[other] !== across && b[other] > 1)
+  return filled < rows && blocks.some(isUneven) ? rows : filled
 }
 export function shapeOf(blocks: readonly Block[]): {
   readonly rows: number
@@ -33,8 +41,8 @@ export function shapeOf(blocks: readonly Block[]): {
   return {
     rows,
     columns,
-    filledRows: blocks.length === 0 ? rows : reach(blocks, rows, 'rows', 'columns'),
-    filledColumns: blocks.length === 0 ? columns : reach(blocks, columns, 'columns', 'rows'),
+    filledRows: blocks.length === 0 ? rows : reach(blocks, rows, columns, 'rows', 'columns'),
+    filledColumns: blocks.length === 0 ? columns : reach(blocks, columns, rows, 'columns', 'rows'),
   }
 }
 export function pick(block: Block, row: number, column: number): Scalar {

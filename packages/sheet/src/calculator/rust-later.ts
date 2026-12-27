@@ -37,7 +37,8 @@ export class LaterCells {
     if (rows === 0) return undefined
     const columns = this.#room.words(1).getUint32(0, true),
       count = rows * columns,
-      cells = this.#room.words(1 + count * wordsEach),
+      shared = this.#room.words(1 + count * wordsEach),
+      cells = new DataView(shared.buffer.slice(shared.byteOffset, shared.byteOffset + shared.byteLength)),
       values: Scalar[] = []
     for (let i = 0; i < count; i++) {
       const at = (1 + i * wordsEach) * bytesEach,

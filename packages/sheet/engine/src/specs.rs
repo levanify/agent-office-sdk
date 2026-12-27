@@ -176,6 +176,9 @@ impl Function {
             Function::XLookup | Function::XMatch if at == 1 => Arrays,
             Function::XLookup if at == 2 => Arrays,
             Function::XLookup if at == 3 => Later,
+            Function::VLookup | Function::HLookup if at == 3 => Truth,
+            Function::Index | Function::Match | Function::VLookup | Function::HLookup if at > 0 => Number,
+            Function::XLookup | Function::XMatch if at > 0 => Number,
             Function::WorkDay | Function::NetworkDays => {
                 if at < 2 {
                     Strict

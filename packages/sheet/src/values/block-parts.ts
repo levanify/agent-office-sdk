@@ -10,6 +10,7 @@ export function made(desk: Desk, rows: number, columns: number, at: (row: number
   return new Block(rows, columns, values)
 }
 export const spelledOut = (desk: Desk, from: Block): Block => from.filled.rows === from.rows && from.filled.columns === from.columns || from.filled.rest === null ? from : made(desk, from.rows, from.columns, (r, c) => from.at(r, c))
+export const endsInBlanks = ({ rows, columns, filled }: Block): boolean => filled.rest === null && (filled.rows < rows || filled.columns < columns)
 
 export function part(from: Range | Block, down: number, right: number, rows: number, columns: number): Range | Block {
   if (from instanceof Range) return new Range(from.sheet, from.fromRow + down, from.fromColumn + right, from.fromRow + down + rows - 1, from.fromColumn + right + columns - 1)

@@ -234,6 +234,9 @@ impl Engine {
                 return Err(Stop::Later);
             }
             if arrays && value.many() {
+                if blocks.is_none() {
+                    self.all_ready(function, takes, &given[..at])?;
+                }
                 blocks.get_or_insert_default().push(self.block(frame, &value)?);
                 continue;
             }
@@ -255,6 +258,22 @@ impl Engine {
             engine.worked(function, takes, &all[..inputs.len()])
         })
     }
+    fn all_ready(&mut self, function: Function, takes: Takes, given: &[Scalar]) -> Found<()> {
+        for (at, &value) in given.iter().enumerate() {
+            if at == 1 && matches!(function, Function::TextBefore | Function::TextAfter) {
+                continue;
+            }
+            let is_text = function.is_worded() && (at == 0 || function == Function::Substitute && at < 3);
+            if is_text {
+                self.text(value)?;
+            } else if takes == Takes::Strict && matches!(value, Scalar::Truth(_)) {
+                return Err(Stop::Fail(Failure::Value));
+            } else {
+                self.number(value)?;
+            }
+        }
+        Ok(())
+    }
     fn worked(&mut self, function: Function, takes: Takes, given: &[Scalar]) -> Found<Scalar> {
         let mut n = [0.0; 4];
         if matches!(takes, Takes::Number | Takes::Strict) {
@@ -272,6 +291,9 @@ impl Engine {
             let (a, b) = (self.number(given[0])?, self.number(given[1])?);
             if function == Function::Days {
                 return Ok(Scalar::Number(self.day(a)?.serial - self.day(b)?.serial));
+            }
+            if let Scalar::Failure(failure) = given[2] {
+                return Err(Stop::Fail(failure));
             }
             let (from, to) = (self.day(a)?, self.day(b)?);
             return self.apart(&from, &to, given[2]);

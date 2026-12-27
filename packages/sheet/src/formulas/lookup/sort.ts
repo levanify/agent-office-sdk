@@ -1,5 +1,5 @@
 import type { ErrorValue } from '../../model/cell.ts'
-import { columnsOf, rowsOf, spelledOut } from '../../values/block-parts.ts'
+import { columnsOf, endsInBlanks, rowsOf, spelledOut } from '../../values/block-parts.ts'
 import { defineFunction } from '../../values/define-function.ts'
 import type { Desk } from '../../values/desk.ts'
 import { toNumber } from '../../values/reading.ts'
@@ -7,7 +7,7 @@ import { sortedPlaces, type SortLevel } from '../../values/sorting.ts'
 import { failures, type Block } from '../../values/value.ts'
 
 function wholesIn(desk: Desk, given: Block | undefined): readonly number[] | ErrorValue {
-  const found: number[] = []
+  const found: number[] = given !== undefined && endsInBlanks(given) ? [0] : []
   for (const value of given === undefined ? [1] : spelledOut(desk, given).filled.values) { const n = toNumber(value, desk.date1904); if (typeof n !== 'number') return n; found.push(Math.trunc(n)) }
   return found
 }
