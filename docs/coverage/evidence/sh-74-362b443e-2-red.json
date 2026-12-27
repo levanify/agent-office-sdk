@@ -1,0 +1,11 @@
+{
+  "id": "SH-74",
+  "kind": "red",
+  "build": "362b443ed0c3df5d4942219087234aa0c637a1a2",
+  "run": "bun test --timeout 120000 ./packages/checks/src/engines/native-name-constants.test.ts",
+  "fixture": "packages/checks/src/engines/native-name-constants.test.ts",
+  "expected": "Expected: 52",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: 52\nReceived: 8.75\n\n      at <anonymous> (packages/checks/src/engines/native-name-constants.test.ts:206:27)",
+  "file": "packages/checks/src/engines/native-name-constants.test.ts",
+  "title": "F02 keeps hidden and function-based XLS names live without shifting visible indices [cap:SH-74]"
+}

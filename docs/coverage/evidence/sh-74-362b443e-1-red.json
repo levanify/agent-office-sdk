@@ -1,0 +1,11 @@
+{
+  "id": "SH-74",
+  "kind": "red",
+  "build": "362b443ed0c3df5d4942219087234aa0c637a1a2",
+  "run": "bun test --timeout 120000 ./packages/checks/src/engines/binary-intersection.test.ts",
+  "fixture": "packages/checks/src/engines/binary-intersection.test.ts",
+  "expected": "Expected: 94",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: 94\nReceived: 8.75\n\n      at <anonymous> (packages/checks/src/engines/binary-intersection.test.ts:109:47)",
+  "file": "packages/checks/src/engines/binary-intersection.test.ts",
+  "title": "F02 aligns reference and array forms of an area with the calling column [cap:SH-74] [cap:SH-78]"
+}

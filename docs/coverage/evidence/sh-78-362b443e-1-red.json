@@ -1,0 +1,11 @@
+{
+  "id": "SH-78",
+  "kind": "red",
+  "build": "362b443ed0c3df5d4942219087234aa0c637a1a2",
+  "run": "bun test --timeout 120000 ./packages/checks/src/engines/binary-read.test.ts",
+  "fixture": "packages/checks/src/engines/binary-read.test.ts",
+  "expected": "Expected substring or pattern: /Plan!C1/",
+  "actual": "AssertionError: expect(received).toMatch(expected)\n\nExpected substring or pattern: /Plan!C1/\nReceived: \"XLSB conversion keeps values, number formats, row heights, column widths, groups and supported formulas. Other formatting, objects and scripts are omitted. Unsupported XLSB token 0x39 was converted to a cached value and will not update.\"\n\n      at <anonymous> (packages/checks/src/engines/binary-read.test.ts:88:34)",
+  "file": "packages/checks/src/engines/binary-read.test.ts",
+  "title": "F06 discloses frozen XLSB references and retains their cache on an edit [cap:SH-78]"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "SH-74",
+  "kind": "red",
+  "build": "362b443ed0c3df5d4942219087234aa0c637a1a2",
+  "run": "bun test --timeout 120000 ./packages/checks/src/engines/legacy-read.test.ts",
+  "fixture": "packages/checks/src/engines/legacy-read.test.ts",
+  "expected": "Expected substring or pattern: /Plan!D1/",
+  "actual": "AssertionError: expect(received).toMatch(expected)\n\nExpected substring or pattern: /Plan!D1/\nReceived: \"XLS conversion keeps values, number formats, row heights, column widths, groups and supported formulas. Other formatting, objects and scripts are omitted. Unsupported XLS token 0x39 was converted to a cached value and will not update.\"\n\n      at <anonymous> (packages/checks/src/engines/legacy-read.test.ts:68:34)",
+  "file": "packages/checks/src/engines/legacy-read.test.ts",
+  "title": "F06 reports an unsupported external XLS name token and keeps its cache without a live source [cap:SH-74]"
+}
