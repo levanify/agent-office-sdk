@@ -199,6 +199,9 @@ impl Function {
     pub fn makes_lists(self) -> bool {
         self == Function::TrimRange || self.gives_list() && self.spec().is_some()
     }
+    pub fn cuts_lists(self) -> bool {
+        matches!(self, Function::Take | Function::Drop)
+    }
     pub fn gives_list(self) -> bool {
         matches!(self, Function::XLookup | Function::Row | Function::Column)
             || self.spec().is_some_and(|spec| spec.gives_list)

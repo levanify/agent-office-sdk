@@ -185,16 +185,21 @@ impl Engine {
             }
             Function::N => {
                 let value = self.eval(frame, inputs[0])?;
-                let first = match &value {
-                    Value::Range(range) => self.read(range, 0, 0)?,
-                    Value::Block(_) => return Err(Stop::Later),
-                    other => self.one(frame, other)?,
-                };
-                Ok(Value::One(match first {
-                    Scalar::Number(_) | Scalar::Failure(_) => first,
+                let in_number = |value: Scalar| match value {
+                    Scalar::Number(_) | Scalar::Failure(_) => value,
                     Scalar::Truth(true) => Scalar::Number(1.0),
                     _ => Scalar::Number(0.0),
-                }))
+                };
+                Ok(match &value {
+                    Value::Range(range) => Value::One(in_number(self.read(range, 0, 0)?)),
+                    Value::Block(_) if !arrays => return Err(Stop::Later),
+                    Value::Block(block) => {
+                        self.spend(block.values.len() as u32)?;
+                        let values = block.values.iter().copied().map(in_number).collect();
+                        Value::block(block.rows, block.columns, values)
+                    }
+                    other => Value::One(in_number(self.one(frame, other)?)),
+                })
             }
             _ => {
                 let mut values = Vec::with_capacity(inputs.len());

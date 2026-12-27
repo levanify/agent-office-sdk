@@ -82,6 +82,7 @@ pub struct Reader<'a> {
     at: usize,
     nodes: Vec<Node>,
     depth: u32,
+    is_gathered: bool,
 }
 
 impl<'a> Reader<'a> {
@@ -122,11 +123,12 @@ impl<'a> Reader<'a> {
             return None;
         }
         self.depth += 1;
-        let found = self.inner(arrays);
+        let is_gathered = std::mem::take(&mut self.is_gathered);
+        let found = self.inner(arrays, is_gathered);
         self.depth -= 1;
         found
     }
-    fn inner(&mut self, arrays: bool) -> Option<u32> {
+    fn inner(&mut self, arrays: bool, is_gathered: bool) -> Option<u32> {
         match self.next()? {
             0 => {
                 let value = self.scalar()?;
@@ -155,11 +157,13 @@ impl<'a> Reader<'a> {
             6 => {
                 let function = Function::from_number(self.next()?)?;
                 let count = self.count()?;
-                if !function.fits(count) || !arrays && function.makes_lists() {
+                let may_list = arrays || is_gathered && function.cuts_lists() || !function.makes_lists();
+                if !function.fits(count) || !may_list {
                     return None;
                 }
                 let mut inputs = Vec::with_capacity(count);
                 for at in 0..count {
+                    self.is_gathered = function.takes(at) == Kind::Values;
                     inputs.push(self.node(arrays || function.takes_array(at))?);
                 }
                 self.add(Node::Call { function, inputs: inputs.into(), arrays, twin: None })
@@ -216,7 +220,10 @@ impl<'a> Reader<'a> {
             }
             16 => {
                 let lent = self.lent()?;
-                let at = self.node(arrays)?;
+                let at = {
+                    self.is_gathered = is_gathered;
+                    self.node(arrays)?
+                };
                 if let Some(Node::Call { twin, .. }) = self.nodes.last_mut() {
                     *twin = Some(Box::new(lent));
                 }
@@ -242,7 +249,7 @@ impl<'a> Reader<'a> {
 
 impl Shape {
     pub fn read(code: &[i32]) -> Self {
-        let mut reader = Reader { code, at: 0, depth: 0, nodes: Vec::new() };
+        let mut reader = Reader { code, at: 0, depth: 0, is_gathered: false, nodes: Vec::new() };
         let (Some(kind), Some(count)) = (reader.next(), reader.count()) else {
             return Shape::default();
         };
