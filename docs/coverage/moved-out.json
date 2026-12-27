@@ -599,7 +599,7 @@
     {
       "path": "packages/checks/factory/expanded/catalog-digests.data.ts",
       "before": "bb816e45303f90796874dadfdfd1f90a71cef0b5ee81472b41d5c95c314dbb62",
-      "now": "861cbfbc5b38b341827640221ceba9a7d4561eac1a29532c7035b9153b5cf519"
+      "now": "7c4ec031a93e817157ae2eae15ef6368b84db2ac8b6ac87f6db5dbc43fe124ed"
     },
     {
       "path": "packages/checks/factory/expanded/catalog.ts",
@@ -2804,12 +2804,12 @@
     {
       "path": "packages/checks/src/engines/legacy-read.test.ts",
       "before": "341fc4a6b820e51a7fc8712228a2ba12aaaf2302b25e1fff9780e14cf4072bfd",
-      "now": "718cc4b9c0e8f5cc49f30f8e377f72d6fae8504617ec0edda89eacfd91def31b"
+      "now": "5706ef8733318cb83a440325abd5a349b0236d71e7d80d85f77e24188b819487"
     },
     {
       "path": "packages/checks/src/engines/legacy-layout.test.ts",
       "before": "3d8796939e5c9350ed26c7c868732215ac57ae4c18a5090ac75319c54e4039e0",
-      "now": "8d70808be12fdca90c495bc3c570e8cafbe4b28a7877693d867cb82c09b44444"
+      "now": "b07fcb5b8ed3f55263e545390f0ea7315d27ce88bf2f355b1c335b5a5fb9c520"
     },
     {
       "path": "packages/checks/src/engines/binary-intersection.test.ts",
@@ -2899,7 +2899,7 @@
     {
       "path": "packages/checks/src/engines/binary-read.test.ts",
       "before": "c68b6a383c6db97a9084194f00d7530da7befab84b7c9aba542da929a0f4553d",
-      "now": "544bc299881df1fa3d0183ebd1308b1c4618ad19459e2cec9e7e86fbf6bc5b56"
+      "now": "7ef0ff16e5bd9367037039cd9fa1dedec6f45a531ad7ff73898b0ee56fd85e9e"
     },
     {
       "path": "packages/checks/src/engines/legacy-dimensions.test.ts",
