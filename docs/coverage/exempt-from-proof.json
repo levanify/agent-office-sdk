@@ -1478,6 +1478,11 @@
       "reason": "large-models"
     },
     {
+      "path": "packages/sheet/src/calculator/beside-the-range.test.ts",
+      "digest": "0c1bc85b156e53136c4e93e1c19fab31cdeea29db2a9d51e07639b1d286efb04",
+      "reason": "large-models"
+    },
+    {
       "path": "packages/sheet/src/calculator/cell-grid.ts",
       "digest": "201292831d4315f769bc287743ddcfef1c2721f50bce7b7e658ec65192cbb228",
       "reason": "large-models"
@@ -1531,6 +1536,11 @@
       "path": "packages/sheet/src/calculator/gathered.ts",
       "digest": "4f9920494a5cb1f1f1cabfbc78361e85cfb4d194c0726987fe9f1b34cb18aea6",
       "reason": "rust-trial"
+    },
+    {
+      "path": "packages/sheet/src/calculator/grouped-and-named.test.ts",
+      "digest": "fd5559068542e3b2bd61de0e411895ad3fffc3b9cc6648cc1da1cc8b19b438dd",
+      "reason": "large-models"
     },
     {
       "path": "packages/sheet/src/calculator/harmful-formulas.test.ts",
@@ -1826,6 +1836,11 @@
       "path": "packages/sheet/src/calculator/signals.ts",
       "digest": "c5d3dd5a325acabd8ae93a0f8e107ac4ec58ccfa1c6722fed7f6b1d4f3b5df7e",
       "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/calculator/sleeping-spills.ts",
+      "digest": "c83f79828113dec1a06d231eeff033cd994299c62ea800aee4a9fc14e716a627",
+      "reason": "rust-trial"
     },
     {
       "path": "packages/sheet/src/calculator/sparing.test.ts",
@@ -2526,6 +2541,11 @@
       "path": "packages/sheet/src/values/regex.ts",
       "digest": "afbc401a6963959d6950dc2959e041b0b2affe1e262a95c8d7f9790150ac5123",
       "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/values/whole-count.ts",
+      "digest": "e6a97d5627bcfb4901eb10a1c64a4da498e87df94767fa71ae4b76c1d94c7b9d",
+      "reason": "rust-trial"
     },
     {
       "path": "packages/sheet/src/values/workdays.ts",

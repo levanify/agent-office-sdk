@@ -1,0 +1,11 @@
+{
+  "id": "FN-SEQUENCE",
+  "kind": "red",
+  "build": "ff4995b8e73c46994968f2914ddbca6f5db46741",
+  "run": "Bun 1.5.0 on the main branch with only the new test added",
+  "fixture": "packages/sheet/src/calculator/sequence-length.test.ts",
+  "expected": "Expected: 9\nReceived: 8",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: 9\nReceived: 8",
+  "file": "packages/sheet/src/calculator/sequence-length.test.ts",
+  "title": "S14 gives the last row of a list when the division falls just short of a whole number [cap:FN-SEQUENCE]"
+}
