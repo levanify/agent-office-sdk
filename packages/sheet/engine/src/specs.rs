@@ -21,6 +21,9 @@ impl Function {
             }
             Function::ByRow | Function::ByColumn => spec!(true mapped take(Values), take(Lambda)),
             Function::MakeArray => spec!(true mapped take(Number), take(Number), take(Lambda)),
+            Function::GroupBy => spec!(
+                true grouped_by take(Array), take(Array), take(Lambda), AMOUNT, AMOUNT, skip(Arrays), skip(Arrays), AMOUNT
+            ),
             Function::Sequence => spec!(true reshaped AMOUNT, AMOUNT, AMOUNT, AMOUNT),
             Function::Filter => spec!(true reshaped take(Array), take(Array), take(Later)),
             Function::StackDown | Function::StackAcross | Function::Transpose => {

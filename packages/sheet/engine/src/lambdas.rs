@@ -31,7 +31,7 @@ fn line_of(from: &Value, block: &Block, across: bool, line: u32) -> Value {
 }
 
 impl Engine {
-    fn frame_for(frame: &Frame, lambda: &Lambda) -> Frame {
+    pub fn frame_for(frame: &Frame, lambda: &Lambda) -> Frame {
         let mut words = lambda.words.clone();
         let most = lambda.slots.iter().map(|&slot| slot as usize + 1).max().unwrap_or(0);
         words.resize(words.len().max(most), None);
@@ -47,7 +47,7 @@ impl Engine {
     pub fn apply(&mut self, frame: &Frame, lambda: &Lambda, inputs: Vec<Value>) -> Found<Value> {
         self.apply_in(&Self::frame_for(frame, lambda), lambda, inputs)
     }
-    fn apply_in(&mut self, own: &Frame, lambda: &Lambda, inputs: Vec<Value>) -> Found<Value> {
+    pub fn apply_in(&mut self, own: &Frame, lambda: &Lambda, inputs: Vec<Value>) -> Found<Value> {
         if inputs.len() < lambda.least || inputs.len() > lambda.slots.len() {
             return Ok(Value::failure(Failure::Value));
         }
@@ -78,7 +78,7 @@ impl Engine {
             _ => Ok(Value::failure(Failure::Reference)),
         }
     }
-    fn only_one(&mut self, frame: &Frame, result: &Value) -> Found<Scalar> {
+    pub fn only_one(&mut self, frame: &Frame, result: &Value) -> Found<Scalar> {
         let is_list = match result {
             Value::Block(block) => block.rows > 1 || block.columns > 1,
             Value::Range(range) => !range.single(),

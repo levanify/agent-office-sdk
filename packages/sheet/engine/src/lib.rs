@@ -11,6 +11,7 @@ mod formats;
 mod formula;
 mod functions;
 mod graph;
+mod grouping;
 mod inputs;
 mod judge;
 mod lambdas;

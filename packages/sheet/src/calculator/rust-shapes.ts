@@ -65,6 +65,7 @@ const mostNames = 200,
   linesGiven: ReadonlyMap<string, number> = new Map([
     ['BYROW', 1],
     ['BYCOL', 1],
+    ['GROUPBY', 1],
     ['REDUCE', 2],
     ['SCAN', 2],
     ['MAKEARRAY', 2],
