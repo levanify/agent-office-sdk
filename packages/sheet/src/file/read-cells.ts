@@ -172,12 +172,9 @@ export function readCells(text: string, sheet: Sheet, source: CellSource): void 
       lastRow = row
       lastColumn = column
     }
-    const literalError =
-      rows.type === 'e' &&
-      seen !== undefined &&
-      rows.formula === '' &&
-      readFormulaTag(rows.formulaTag ?? '').kind === 'normal'
-    if (rows.hasFormula && !literalError)
+    const saysNothing =
+      seen !== undefined && rows.formula?.trim() === '' && readFormulaTag(rows.formulaTag ?? '').kind === 'normal'
+    if (rows.hasFormula && !saysNothing)
       withFormula(
         seen === undefined
           ? { state: 'missing' }

@@ -14,7 +14,7 @@ import {
   textKinds,
 } from './format-rule-words.data.ts'
 import { comparisons, Limit, limitFormula, limitsFor, plainFormula, ruleFormula } from './rule-input.ts'
-import { ColourInput, colourOf, LineInput, whyNotFormat, changeFrom } from './style-input.ts'
+import { ColourInput, colourOf, LineInput, formatForExcel, whyNotFormat, changeFrom } from './style-input.ts'
 import type { Located } from './where.ts'
 
 const Look = z
@@ -130,7 +130,7 @@ function lookOf({
     ...(lines === undefined
       ? {}
       : { borders: { left: lines.left, right: lines.right, top: lines.top, bottom: lines.bottom } }),
-    ...(numberFormat === undefined ? {} : { numberFormat }),
+    ...(numberFormat === undefined ? {} : { numberFormat: formatForExcel(numberFormat) }),
   }
 }
 const looseCell = /(?<![\w.$])(?:[a-z]{1,3}\$?\d{1,7}|\$[a-z]{1,3}\d{1,7})(?![\w.(])/i

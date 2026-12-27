@@ -152,3 +152,12 @@ it('S05 still shifts a workbook with a recognized extension and list whitespace 
   done(book.edit([{ edit: 'insertRows', before: 'Data!1', count: 1 }]))
   expect(done(done(book.range('Data!A2')).read()).cells[0]?.[0]).toMatchObject({ value: 12 })
 })
+
+it.each(shifts.filter(({ edit }) => edit === 'insertRows' || edit === 'renameSheet' || edit === 'insertColumns'))(
+  'S04 allows $edit beside the empty formulas that Excel writes in the cells of a spill',
+  (shift) => {
+    const spill = `<row r="1"><c r="A1"><v>12</v></c><c r="B1" cm="1"><f t="array" aca="1" ref="B1:B3" ca="1">_xlfn.SEQUENCE(3)</f><v>1</v></c></row><row r="2"><c r="B2"><f ca="1"/><v>2</v></c></row><row r="3"><c r="B3"><f ca="1"></f><v>3</v></c></row>`,
+      book = open({ sheets: [{ name: 'Data', rows: spill }] })
+    done(book.edit([shift]))
+  },
+)

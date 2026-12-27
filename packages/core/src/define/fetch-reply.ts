@@ -189,6 +189,7 @@ export const fetchReply = giving({
     )
     .optional(),
   shared: z.record(z.string(), z.string()).optional().describe('What the names in "takes" stand for'),
+  notThere: z.string().optional().describe('Which edits you named that there are none of, and which there are'),
   clashes: z
     .array(
       giving({
@@ -266,7 +267,7 @@ export const fetchReply = giving({
       addIns: ['addIns', 'notCurrent?', 'notCheckable?', 'notes?'],
       trace: ['sources', 'complete?', 'stopped?'],
       dependents: ['dependents?'],
-      edits: ['edits', 'shared?', 'capabilities?'],
+      edits: ['edits', 'shared?', 'notThere?', 'capabilities?'],
       capabilities: ['capabilities', 'operations'],
       presentation: ['presentation'],
       items: ['items'],
