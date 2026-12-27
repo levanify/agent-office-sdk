@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- A workbook written by openpyxl stays valid when a sheet is added. Before, the exported file could not be opened, because the new sheet used a prefix that the file declares only on its other sheets. The check of Office files now finds such a prefix.
+- A cell from Google Sheets that uses a function Excel does not have, such as `GOOGLEFINANCE`, shows the last answer that its file holds, as in Excel. Before, it and everything behind it stayed without an answer.
+
+### Changed
+
+- The first change after a workbook opens no longer works out again the lists that opening just worked out. In large models with many lists it takes a small part of the time it took.
+
 ## 0.1.0-beta.8 (27 December 2026)
 
 The eighth beta, with a faster calculation engine for large workbooks. Its files say `0.1.7`. The [release notes](docs/release-notes.md) have the limits.

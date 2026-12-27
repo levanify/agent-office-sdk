@@ -67,3 +67,14 @@ it('S14 keeps the shape of a list whose blank end works out to errors', () => {
   expect(made.values('C1', 'C7')).toEqual(['#NUM!', '#NUM!'])
   expect(made.value('E9')).toEqual('#N/A')
 })
+it('S14 shows the last answer of Google Sheets where its file has a function that Excel does not know', () => {
+  const made = worked({
+    A1: '=IFERROR(__xludf.DUMMYFUNCTION("GOOGLEFINANCE(C2&""usd"")"),1.25)',
+    A2: '=A1*2',
+    A3: '=__xludf.DUMMYFUNCTION("""COMPUTED_VALUE""")',
+    A4: { formula: '=IFERROR(__xludf.dummyfunction(1/0),"PILLOW")', saved: 'PILLOW' },
+    A5: '=IFERROR(NOSUCHFUNCTION(1),7)',
+  })
+  expect(made.values('A1', 'A2', 'A3', 'A4')).toEqual([1.25, 2.5, '#NAME?', 'PILLOW'])
+  expect(made.state('A5')).toEqual('missing')
+})

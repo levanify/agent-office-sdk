@@ -18,6 +18,15 @@ function opened(cells: Cells, more: Omit<WrittenBook, 'sheets'> = {}): WorkedWor
   made.settle()
   return made
 }
+function withOldAnswers(cells: Cells): WorkedWorkbook {
+  const { book } = opened(cells),
+    all = book.sheets.flatMap(({ id, filledRows }) =>
+      [...filledRows].flatMap(([row, line]) => [...line].map(([column, cell]) => ({ id, row, column, cell }))),
+    )
+  for (const { id, row, column, cell } of all)
+    if (cell.result !== undefined) book.putCell(id, row, column, { ...cell, result: { state: 'saved', value: 9 } })
+  return new WorkedWorkbook(openSnapshot(saveSnapshot(book)))
+}
 const answers = (book: WorkbookReader): readonly string[] =>
   book.sheets.flatMap((sheet) =>
     [...sheet.filledRows].flatMap(([row, line]) =>
@@ -67,6 +76,25 @@ describe('working out only what an edit changes', () => {
     made.type({ A1: 0 })
     made.type({ A2: 7 })
     expect([made.calculator.worked, ...made.values('B1', 'D1')]).toEqual([length + 1, -1, -2])
+  })
+  it('N02 writes the new answers after opening without working out the lists that fit their place again', () => {
+    const made = withOldAnswers({ A1: 1, A2: 2, C1: '=A1:A2*2', ...down('E', '=C2+1', (r) => `=E${r - 1}+1`) })
+    made.settle()
+    expect([made.calculator.worked, ...made.values('C1', 'C2', 'E1', 'E60')]).toEqual([0, 2, 4, 5, 64])
+  })
+  it('N02 also works out the sensitivity tables with the first answers after opening', () => {
+    const made = withOldAnswers({
+      A1: 1,
+      A2: 2,
+      C1: '=A1:A2*2',
+      E2: 10,
+      E3: 20,
+      F1: '=A1*3',
+      F2: { formula: '=TABLE(,A1)', kind: 'data_table', area: 'F2:F3' },
+    })
+    made.settle()
+    expect(made.values('C1', 'C2', 'F1', 'F2', 'F3')).toEqual([2, 4, 3, 30, 60])
+    expect(made.state('F3')).toEqual('calculated')
   })
   it('N02 goes round a circle again only when something feeding it moves', () => {
     const made = opened(

@@ -11,6 +11,7 @@ import { OrderCheck } from './element-order.ts'
 import { found, type Fault, type Found } from './fault.ts'
 import { gainedFaults } from './gained-faults.ts'
 import { checkRelations, checkUsed, relationName } from './package-relations.ts'
+import { checkPrefixes } from './undeclared-prefixes.ts'
 import { checkWorkbook } from './workbook-rules.ts'
 
 interface ReadPart {
@@ -66,6 +67,7 @@ function faultsIn(pkg: OfficePackage, unchanged: (path: string) => boolean): rea
     const broken = parts.broken(path),
       part = parts.at(path)
     if (broken !== undefined) add(path, [found('broken xml', path, broken)])
+    if (part !== undefined) add(path, checkPrefixes(part.tree))
     if (part === undefined || path.endsWith('.rels') || path === '[Content_Types].xml') continue
     const type = pkg.contentType(path) ?? ''
     add(path, [

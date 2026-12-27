@@ -1,4 +1,4 @@
-import { versionedFunction } from './named-in.ts'
+import { standsInForGoogle, versionedFunction } from './named-in.ts'
 import type { NonEmpty } from '@office/core'
 import { Block, Lambda, LeftOut, Range, Several, failed, failures, type Value } from '../values/value.ts'
 import { callOf, fitsCount, readsOnlyOne, takeAt, takesOne, type Frame, type Run, type Words } from './call.ts'
@@ -212,7 +212,7 @@ class Compiler {
       return what instanceof Lambda
         ? this.#applied(what, inputs, frame)
         : what === undefined
-          ? versionedFunction(name)
+          ? versionedFunction(name) || standsInForGoogle(name)
             ? failures.name
             : place.onlyExcelKnows()
           : failed(what)
