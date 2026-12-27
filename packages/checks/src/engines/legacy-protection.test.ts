@@ -65,7 +65,7 @@ it('F01 opens an XLS file with a long name, a broken format, a number that is no
     book.dispose()
   }
 })
-it.each(['Xls', 'Xlsb'] as const)('F01 writes and reads %s with more than 200,000 cells [cap:SH-74]', (ending) => {
+function manyCells(ending: 'Xls' | 'Xlsb'): void {
   const book = workbooks.create('Large', host()),
     values = Array.from({ length: 21_000 }, (_, row) => Array.from({ length: 10 }, (__, column) => row * 10 + column))
   try {
@@ -84,4 +84,10 @@ it.each(['Xls', 'Xlsb'] as const)('F01 writes and reads %s with more than 200,00
   } finally {
     book.dispose()
   }
+}
+it('F01 writes and reads an XLS file with more than 200,000 cells [cap:SH-74]', () => {
+  manyCells('Xls')
+})
+it('F01 writes and reads an XLSB file with more than 200,000 cells [cap:SH-78]', () => {
+  manyCells('Xlsb')
 })
