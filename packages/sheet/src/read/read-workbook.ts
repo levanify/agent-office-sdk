@@ -65,6 +65,7 @@ export interface SheetPart {
   readonly marks: ReadonlyMap<Place, string>
   readonly next?: string
 }
+const mostLetters = 60_000
 export function readSheet(whole: WorkbookReader, ask: ReadAsk, words: Words = westernWords): SheetPart | Refusal {
   const book = readerFor(whole, ask.role),
     marks = new Map<Place, string>()
@@ -75,7 +76,7 @@ export function readSheet(whole: WorkbookReader, ask: ReadAsk, words: Words = we
       return objectsOf(seenWith(book, { parts: ({ parts }) => ({ ...parts, notes: [] }) }), ask)
     }
     case 'content':
-      return contentOf(book, ask)
+      return contentOf(book, { ...ask, mostLetters })
     case 'comments': {
       const only = ask.place === undefined ? undefined : spotAt(book, ask.place)
       if (ask.place !== undefined && only === undefined) return notThere(book, ask.place)

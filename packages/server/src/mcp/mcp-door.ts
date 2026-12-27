@@ -11,7 +11,6 @@ import {
   type CallToolResult,
 } from '@modelcontextprotocol/sdk/types.js'
 import type { Hono } from 'hono'
-import { z } from 'zod'
 import { jsonFrom } from '../access/json-from.ts'
 import { limits } from '../access/limits.data.ts'
 import type { Entered } from '../access/visitors.ts'
@@ -22,33 +21,26 @@ import { bearerKey } from '../http/caller.ts'
 import type { Doors } from '../http/doors.ts'
 import { addressOfView, isOurView, typeOfView } from './file-view.ts'
 import { previewWords } from './preview-words.ts'
+import { shortReply } from './short-reply.ts'
 import { toolList, toolNames } from './tool-list.ts'
 import { instructions } from './tools.data.ts'
 
-const Pictures = z.array(z.looseObject({ picture: z.string() })).default([])
 const failedWith = (no: Refusal): CallToolResult => ({
   isError: true,
   content: [{ type: 'text', text: `${no.refused}: ${no.message}` }],
   structuredContent: { error: { refused: no.refused, message: no.message } },
 })
 function shown(reply: Reply): CallToolResult {
-  const { picture, pictures, view, ...rest } = reply,
-    several = Pictures.parse(pictures),
-    all = typeof picture === 'string' ? [picture] : several.map((p) => p.picture),
-    words = several.map(({ picture: _bytes, ...words }) => words)
+  const { pictures, told } = shortReply(reply)
   return {
     content: [
-      ...all.map((data) => ({ type: 'image' as const, data, mimeType: 'image/png' })),
+      ...pictures.map((data) => ({ type: 'image' as const, data, mimeType: 'image/png' })),
       {
         type: 'text',
-        text: JSON.stringify({
-          ...rest,
-          ...(view === undefined ? {} : { view: 'Shown to the person in the chat' }),
-          ...(words.length === 0 ? {} : { pictures: words }),
-        }),
+        text: JSON.stringify(told['view'] === undefined ? told : { ...told, view: 'Shown to the person in the chat' }),
       },
     ],
-    structuredContent: { ...reply },
+    structuredContent: { ...told },
   }
 }
 function serverFor(doors: Doors, who: Entered, key: string): Server {
