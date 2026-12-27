@@ -599,7 +599,7 @@
     {
       "path": "packages/checks/factory/expanded/catalog-digests.data.ts",
       "before": "bb816e45303f90796874dadfdfd1f90a71cef0b5ee81472b41d5c95c314dbb62",
-      "now": "ec4893a9ed814aefda9c6e7dd5691eb45b8607d920e881a9f8ce82e1656a1381"
+      "now": "1267ad7f5303463de08ac1749e6a53dfab453d52794773c3599ece30ceca9cad"
     },
     {
       "path": "packages/checks/factory/expanded/catalog.ts",
@@ -1964,7 +1964,7 @@
     {
       "path": "packages/sheet/src/calculator/compile.ts",
       "before": "2c03b2d807679a6193b9665e27805be17cd40995f66afc332fd057afceab39f4",
-      "now": "89c39bc363a35562afe79441bdaefc40fecb3522b085173d815ebb401c319f56"
+      "now": "9ff594cbd70331e052abe0f1d47331a0417624f067f2a3226e1a63dd065cc33e"
     },
     {
       "path": "packages/sheet/src/formulas/lookup/lookup.ts",
@@ -2204,7 +2204,7 @@
     {
       "path": "packages/sheet/src/calculator/error-flow.ts",
       "before": "f3c35e6912ad3b2633cbb68be2fee5d7cc3fd2086288274ed259f7657727baa7",
-      "now": "067156d0aca96f349470d871217ec082d44542e0c4e101d01fd92b8a5562b404"
+      "now": "ffc2ff4a501543ba083ca5774405710544c86111c31f25b10dd9b0ac4fd428ae"
     },
     {
       "path": "packages/sheet/src/edits/tables/set-pivot.ts",
@@ -2334,7 +2334,7 @@
     {
       "path": "packages/sheet/src/calculator/calculate.ts",
       "before": "f7c5af28950db31f56933b4f98c6198311de55eb8d2556fb237668593b45968a",
-      "now": "4ef8fcc19c131a2f9be9199322ecf6f9661c7b460efeb458e75cfc79a1e6614a"
+      "now": "20a79695d08748218f00614bd68ec3eaa99285cf3044cfe43c266e6198a32044"
     },
     {
       "path": "packages/sheet/src/file/part-kinds.data.ts",
@@ -2655,6 +2655,16 @@
       "path": "packages/sheet/src/formulas/lookup/trimrange.ts",
       "before": "b3ceadd9569bc5fcf5d0c32fbc2b3702386aa2732eb0babc39bea8047b574331",
       "now": "7b385cfdbf0966c7d1be5e10f91ac0063ef7ef56b90c73a91860c851d284a3cf"
+    },
+    {
+      "path": "packages/ooxml/src/check/check-package.ts",
+      "before": "46fbd0a62d7c4bc84723396746da39bc31a59d6e36d3f46da4e7623e84caf54a",
+      "now": "c06c76bd7097f824502c6c27b8c1ca843f98cc5e99ff76390a02c5ea23e9c6b7"
+    },
+    {
+      "path": "packages/sheet/src/calculator/named-in.ts",
+      "before": "9e6024dc846f90546bf874cc05c38abb09662d8d8dfddaff98257c14bd334398",
+      "now": "03e3d10bceb975b8e0dbf00c7fa141858cda243b14ff468601ff38813275c8eb"
     }
   ]
 }
