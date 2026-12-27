@@ -86,8 +86,10 @@ describe('downloads that hold something a person has to know', () => {
       'draft',
     )
     expect(await agent.does('download', { id: prices, draft, format: 'office' })).toMatchObject({
-      notes: [saying('merge')],
+      notes: [saying('merge'), saying('Sheet1!D1')],
     })
-    expect(await agent.does('download', { id: prices, format: 'office' })).not.toHaveProperty('notes')
+    expect(await agent.does('download', { id: prices, format: 'office' })).toMatchObject({
+      notes: [saying('Sheet1!D1')],
+    })
   }, 170_000)
 })

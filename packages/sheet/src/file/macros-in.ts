@@ -12,7 +12,7 @@ export interface MacrosHere {
 export const macroPart = (book: WorkbookReader): string | undefined =>
   book.keptPaths.find((path) => path.endsWith('vbaProject.bin'))
 export function functionsInMacros(book: WorkbookReader): ReadonlySet<string> {
-  const functionAt = /^\s*(?:(?:Public|Global)\s+)?(?:Static\s+)?Function\s+([^\s($%&!#@]+)/gim,
+  const functionAt = /^[ \t]*(?:(?:Public|Global)[ \t]+)?(?:Static[ \t]+)?Function[ \t]+([^\s($%&!#@]+)/gim,
     here = macrosIn(book, westernWords)
   if (here === undefined || here === 'cannot be read') return new Set()
   return new Set(
