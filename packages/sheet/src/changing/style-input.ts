@@ -143,7 +143,7 @@ export const StyleChange = record({
 export type StyleChange = z.infer<typeof StyleChange>
 
 export const formatForExcel = (code: string): string =>
-  code.replace(/"[^"]*"|\\.|[_*].|\[[^\]]*\]|x+/gis, (part) => (/^x+$/i.test(part) ? `"${part}"` : part))
+  code.replace(/"[^"]*"|\\.|[_*].|\[[^\][]*\]|x+/gis, (part) => (/^x+$/i.test(part) ? `"${part}"` : part))
 export function whyNotFormat(code: string): Refusal<'invalid'> | undefined {
   const plain = formatForExcel(code).replace(/"[^"]*"|\\.|[_*]./gs, ''),
     bad = /["\\]|\[[^\]]*$|^[^[]*\]/.exec(plain)
