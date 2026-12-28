@@ -374,7 +374,7 @@
     },
     {
       "path": "packages/checks/src/contracts/old-chat-apps.test.ts",
-      "digest": "b383a0998952d4804d9632ed8e6addbd63a2c29a9055d245bb489d6a3661ea94",
+      "digest": "226bfd001af950015e61071756d590bd5e3141999e642c267e933e2216ea3769",
       "reason": "accounts-left"
     },
     {
@@ -1408,8 +1408,13 @@
       "reason": "accounts-left"
     },
     {
+      "path": "packages/server/src/mcp/kit.ts",
+      "digest": "18c2137e77a6a956c24bf83eba202d4fe5fb83f35cd23ae516690445798ed371",
+      "reason": "product"
+    },
+    {
       "path": "packages/server/src/mcp/mcp-door.ts",
-      "digest": "76555fa3a566856bac7602a64a05bba9f286733741d2c33b3064142bb614dfe3",
+      "digest": "ce6f4108e5cc9c840fae2185400cff47bfdd5018a4aff5df1bc35c3f8dfb1bae",
       "reason": "product"
     },
     {
@@ -2809,7 +2814,7 @@
     },
     {
       "path": "packaging/try-engines.mjs",
-      "digest": "60830297ee126ad5cb75ff28680d67b3c8067555e9a38427aecfdf406233cd7e",
+      "digest": "baac0c83c56a63859c37a5ea25a9a38a206c4770727ee24035f708bdcd514645",
       "reason": "rust-trial"
     }
   ],
