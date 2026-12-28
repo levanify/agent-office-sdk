@@ -2,7 +2,7 @@ import { scheduler } from 'node:timers/promises'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { z } from 'zod'
 import { agentOf, whomOf, holding, idIn, joins, listIn, type Caller } from '../server/test-office.ts'
-import { ChatApp, everything, type Shown } from './chat-app.ts'
+import { ChatApp, everything, type Shown, type Wishes } from './chat-app.ts'
 import { memo, model, slides } from './chat-files.ts'
 import { cellsOf, Gate, until } from './hands.ts'
 import { Site } from './site.ts'
@@ -14,6 +14,10 @@ const Row = z.looseObject({ by: z.string(), via: z.string() }),
   cell = (shown: Shown, at: string) => shown.view.getByRole('gridcell', { name: new RegExp(`^${at} `) })
 const save = (shown: Shown) => shown.view.getByRole('button', { name: 'Save' }),
   field = (shown: Shown, at: string) => shown.view.getByRole('textbox', { name: `New value for ${at}` })
+const textOnly: NonNullable<Wishes['answers']> = async (_, go) => {
+  const { content, isError } = await go()
+  return { content, isError: isError === true }
+}
 async function types(shown: Shown, at: string, text: string): Promise<void> {
   await cell(shown, at).dblclick()
   await field(shown, at).fill(text)
@@ -54,25 +58,18 @@ describe('changing a file inside a chat app', () => {
     await editor.context.close()
     await shown.context.close()
   })
-  it('T23 shows and changes a file in an app that hands the panel only the text of an answer, and says why it cannot', async () => {
+  it('T23 shows and changes a file in an app that hands the panel only the text of an answer', async () => {
     const id = await model(boss),
-      shown = await chat.show(
-        { id },
-        {
-          answers: async (_, go) => {
-            const { content, isError } = await go()
-            return { content, isError: isError === true }
-          },
-        },
-      )
+      before = await cellsOf(boss, id, 'Sheet1!F6'),
+      shown = await chat.show({ id }, { answers: textOnly })
     await shown.firstPicture()
     await types(shown, 'F6', '1,100')
     await field(shown, 'F6').press('Enter')
     await shown.view.getByLabel('F8 577').waitFor()
+    expect(await cellsOf(boss, id, 'Sheet1!F6')).toEqual([[1100]])
     await shown.view.getByRole('button', { name: 'Undo' }).click()
-    await until(() => cellsOf(boss, id, 'Sheet1!F6').then((all) => all[0]?.[0] !== 1100), true)
-    await boss.do('delete', { id })
-    await shown.view.getByText('You have no access to this file any more, or it is gone').waitFor()
+    await until(() => shown.view.getByRole('button', { name: 'Undo' }).count(), 0)
+    expect(await cellsOf(boss, id, 'Sheet1!F6')).toEqual(before)
     await shown.context.close()
   })
   it('T23 takes a formula, a percentage and an emptied cell as the full editor does, and takes the last change back', async () => {
@@ -212,11 +209,11 @@ describe('changing a file inside a chat app', () => {
     await shown.view.getByText('1 number is not current').waitFor()
     await shown.context.close()
   })
-  it('T23 says so and shows nothing more when access ends while it is open', async () => {
+  const afterAccessEnds = async (answers: typeof textOnly): Promise<string> => {
     const id = await model(boss, 'Group budget', site.acme.shared),
       mia = await joins(site.office, site.acme, 'mia', 'editor'),
       hers = await ChatApp.connect(site, await agentOf(mia)),
-      shown = await hers.show({ id })
+      shown = await hers.show({ id }, { answers })
     await shown.firstPicture()
     await types(shown, 'F6', '7')
     await boss.approve(
@@ -228,9 +225,16 @@ describe('changing a file inside a chat app', () => {
     )
     await shown.view.getByText('You have no access to this file any more, or it is gone').waitFor()
     expect(await shown.view.getByRole('grid').count()).toBe(0)
-    expect(await shown.view.locator('body').innerText()).not.toContain('Group budget')
+    const left = await shown.view.locator('body').innerText()
     await shown.context.close()
     await hers.close()
+    return left
+  }
+  it('T23 says so and shows nothing more when access ends while it is open', async () => {
+    expect(await afterAccessEnds((_, go) => go())).not.toContain('Group budget')
+  })
+  it('T23 says so and shows nothing more when access ends and the app hands over only the text of an answer', async () => {
+    expect(await afterAccessEnds(textOnly)).not.toContain('Group budget')
   })
   it('T21 does a thing once, however late or often the chat app answers', async () => {
     const id = await model(boss),

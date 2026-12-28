@@ -108,8 +108,9 @@ describe('chat apps of an earlier day', () => {
       ).result
       expect(z.unknown().parse(JSON.parse(content.at(-1)?.text ?? ''))).toEqual(structuredContent)
     }
-    const shown = Called.parse((await mcp('tools/call', { name: 'fetch', arguments: { id: book, what: 'view' } })).json)
-      .result
+    const shown = Called.parse(
+      (await mcp('tools/call', { name: 'fetch', arguments: { id: book, what: 'view' } })).json,
+    ).result
     expect(shown.structuredContent).toHaveProperty('view.drawing')
     expect(z.unknown().parse(JSON.parse(shown.content.at(-1)?.text ?? ''))).toEqual(shown.structuredContent)
     expect(

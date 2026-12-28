@@ -36,10 +36,7 @@ function shown(reply: Reply): CallToolResult {
   return {
     content: [
       ...pictures.map((data) => ({ type: 'image' as const, data, mimeType: 'image/png' })),
-      {
-        type: 'text',
-        text: JSON.stringify(told['view'] === undefined ? told : { ...told, view: 'Shown to the person in the chat' }),
-      },
+      { type: 'text', text: JSON.stringify(told) },
     ],
     structuredContent: { ...told },
   }
