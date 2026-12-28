@@ -14,12 +14,13 @@ const ActionSchema = z.looseObject({
   properties: z.record(z.string(), z.unknown()).default({}),
   required: z.array(z.string()).default([]),
 })
-function withoutPaperwork(schema: unknown): z.infer<typeof ActionSchema> {
-  const { additionalProperties: _, properties, required, ...rest } = ActionSchema.parse(schema)
+function withoutPaperwork(name: ActionName, schema: unknown): z.infer<typeof ActionSchema> {
+  const { additionalProperties: _, properties, required, ...rest } = ActionSchema.parse(schema),
+    isAsked = (field: string): boolean => !paperwork.has(field) || (name === 'create' && field === 'changeId')
   return {
     ...rest,
-    properties: Object.fromEntries(Object.entries(properties).filter(([field]) => !paperwork.has(field))),
-    required: required.filter((field) => !paperwork.has(field)),
+    properties: Object.fromEntries(Object.entries(properties).filter(([field]) => isAsked(field))),
+    required: required.filter(isAsked),
   }
 }
 const anyWholeNumber = Number.MAX_SAFE_INTEGER
@@ -134,7 +135,7 @@ export function toolList(doors: Doors, who: Entered): readonly Tool[] {
         name,
         title,
         description: `${does}. ${help}${name === 'edit' ? editsInWords(doors) : ''}${name === 'create' ? previewWords(doors.types) : ''}`,
-        inputSchema: withoutPaperwork(withoutTheObvious(input, doors)),
+        inputSchema: withoutPaperwork(name, withoutTheObvious(input, doors)),
         annotations: {
           title,
           readOnlyHint: isRead,

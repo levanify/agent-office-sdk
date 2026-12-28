@@ -165,12 +165,12 @@ describe('an agent that hands back only what it has seen', () => {
       }),
     ).toMatchObject({ refused: 'not_found' })
   }, 60_000)
-  it('C05 tells agents of no paperwork, and still does a call once for those who send its ID', async () => {
+  it('C05 asks agents for an ID only to make a file, and then makes it once', async () => {
     const { tools } = Tools.parse((await askMcp(its.origin, key, 'tools/list')).json).result
     for (const { name, description, inputSchema } of tools) {
-      expect(Object.keys(inputSchema.properties), name).not.toContain('changeId')
+      expect(Object.keys(inputSchema.properties).includes('changeId'), name).toBe(name === 'create')
       expect(Object.keys(inputSchema.properties), name).not.toContain('request')
-      expect(inputSchema.required ?? [], name).not.toContain('changeId')
+      expect((inputSchema.required ?? []).includes('changeId'), name).toBe(name === 'create')
       expect(description, name).not.toMatch(/changeId|generation/)
     }
     const changeId = agent.changeId(),

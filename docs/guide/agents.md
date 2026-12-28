@@ -88,7 +88,7 @@ The reply of an edit says what matters first:
 
 `undo`, `restore` and `merge` answer in the same way.
 
-The `changeId` begins with the generation, which is `g1-` on a new server, and has to be different each time. If you get no answer, send the same call with the same `changeId`. It is never done twice. Over MCP you can leave it out. Then send the very same call again, with the same `seen`. A call without `seen` begins a new task, so the same `create` twice makes two files.
+The `changeId` begins with the generation, which is `g1-` on a new server, and has to be different each time. If you get no answer, send the same call with the same `changeId`. It is never done twice. Over MCP only `create` asks for it, because a first call has no `seen` to know it by, and the same `create` twice would make two files. For all others send the very same call again, with the same `seen`.
 
 A refusal has a short reason that does not change, such as `not_found`, and a sentence for people. Use the reason in code.
 
