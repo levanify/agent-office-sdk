@@ -31,6 +31,7 @@ The eighth beta, with a faster calculation engine for large workbooks. Its files
 - A cell from Google Sheets that uses a function Excel does not have, such as `GOOGLEFINANCE`, shows the last answer that its file holds, as in Excel. Before, it and everything behind it stayed without an answer.
 - The check of a financial model ties the cash of a yearly summary to the cash flow on the same sheet. Before, it compared years with the months of another sheet and reported a difference that was not there.
 - In a Word file, page numbers and headers go to the section you work in after you choose “Same as the section before”. Before, the panel went to section 1 and changed that one.
+- A video on a slide gets its first frame as its picture, also on a busy computer. Before, the picture could stay blank for good.
 - A sound or a video on a slide stops exactly at the end of its clip. Before, it could stand a few milliseconds behind it.
 - `=`, `<` and `>` compare numbers by their first 15 digits, as in Excel. Before, a sum of 100.0000000000004 counted as more than 100, and one of 99.99999999999994 as equal to it. Adding and subtracting still use all digits.
 - Protected `.xls` and `.xlsb` files open. The locks, the password check and what stays allowed are kept in the workbook and in its exports. Before, such files were refused.
