@@ -142,7 +142,7 @@ export class Looks {
       ? found
       : refuse(
           'changed_since',
-          `You have seen ${namesInShort([...new Set(twice)])} twice, and it was not the same. Send the "seen" of the last reply you have, read it again, or name the reply you mean in "reliedOn"`,
+          `You have seen ${namesInShort([...new Set(twice)])} twice, and it was not the same. Read it again, and send the "seen" of that reply both as "seen" and as "reliedOn"`,
         )
   }
   async renamedSince(work: Work, basis: Basis, id: string): Promise<Refusal | undefined> {
