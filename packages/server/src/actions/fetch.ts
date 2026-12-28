@@ -197,6 +197,8 @@ export const fetch = (presenting: Presenting, { cursor, continuing } = continuat
         return refuse('invalid', 'Preview a split with an object read on one column without find')
       if (input.find !== undefined && input.what !== 'object')
         return refuse('invalid', 'Use find with a spreadsheet object read')
+      if (input.places !== undefined && input.what !== 'picture')
+        return refuse('invalid', 'Only pictures take several places. Read each place with a call of its own')
       if (input.categories !== undefined && input.comparedWith === undefined)
         return refuse('invalid', 'Choose categories for a comparison with another document, named in comparedWith')
       if (

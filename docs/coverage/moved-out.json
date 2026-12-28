@@ -724,7 +724,7 @@
     {
       "path": "packages/checks/src/beside-chat/editing-in-a-chat.test.ts",
       "before": "386312b6269e00483244c4e8a0c664ded5a2b071745624356efa964a6400b8e8",
-      "now": "cab9a33c70d25d43a69a4503fb563f03327fc364c6102972df8b5bf4380b3cff"
+      "now": "3c8f6fb1ee22bd169abeaabfa1eabdf6ba8308e9dc47e2bf732502076c2e59cd"
     },
     {
       "path": "packages/checks/src/beside-chat/files-in-our-app.test.ts",
@@ -1614,7 +1614,7 @@
     {
       "path": "packages/server/src/actions/create.ts",
       "before": "a9abe37f1b488dc4150ec51a162d37711266f16eedf734503914ad7b2f637c19",
-      "now": "aa8fb5a9edd23e1ce4b204aa0b2ebd75e1d403152bca0ffa2126eee06eead0e0"
+      "now": "11d2bf3103485ec3866294595ef8bbed027a33a280674ec55aa1a5730def8501"
     },
     {
       "path": "packages/server/src/actions/download.ts",
@@ -1624,12 +1624,12 @@
     {
       "path": "packages/server/src/actions/edit.ts",
       "before": "056c200aa3a20819190b8f06343bd68888e2a04203e7bbd95888a4d2e849097e",
-      "now": "1e30f4a55a0ee6d072d74dc84cf4fa3b21cfe7a26b8a6999f4be0b18c9ed6f15"
+      "now": "ec789dba54a6da2766f5b7a6a3c10c426d06e655d89f3dacdffc8d57c7b84f10"
     },
     {
       "path": "packages/server/src/actions/fetch.ts",
       "before": "4b2e19ebe7314ab24a972e01accddd9891b4144c7d8a39618ba8ff8ce5c7d5a5",
-      "now": "f55a781b750d35c699fe8401af9f48187ea1e517c54ba14b93c968a27e810896"
+      "now": "dfa8f92ef788199f16ef6209c620e4e6c216d964c3dc38405367c665eaa90635"
     },
     {
       "path": "packages/server/src/actions/file-reading.ts",
@@ -1654,7 +1654,7 @@
     {
       "path": "packages/server/src/actions/perform.ts",
       "before": "a391c50684522cfd771b1ea90ada876d23153dc42f034d64677ffe484b933a7a",
-      "now": "273f5cc65ab93d07e03f46006f9a26a88db94e538c4c698cb9ba97fff4ea671b"
+      "now": "e6064cbd8ed196cda92fc6fdd3e703cefc338d6fc7b920f6acd9aaac3b311dca"
     },
     {
       "path": "packages/server/src/actions/restore.ts",
@@ -1719,7 +1719,7 @@
     {
       "path": "packages/server/src/deploy/create-server.ts",
       "before": "30213c88ce9f72f9029db9f914b067114af3d9cadd88e9a01daba47a29e6559c",
-      "now": "cc4424cb581f31ac63a3dda3ec094941da926bb76d745c0f8cd7ca3aebf4fc26"
+      "now": "2a7b6fca6cc28ae0c44dd14be09def5c6d8d0dab3456af94f0692dd0bda93e8c"
     },
     {
       "path": "packages/server/src/deploy/file-worker.ts",
@@ -1794,7 +1794,7 @@
     {
       "path": "packages/server/src/mcp/tool-list.ts",
       "before": "fc5602db8ae02f6b12e5eda862a8e3fec91d81f9b8b584377bd70d5865883e7d",
-      "now": "6e47db13a6c9d2933591a2b912bb52e5576da09a54713bfe4d3a4779a44028b2"
+      "now": "0d62b69429fd6efb707d956dadd1e4dc78f1ad3fffd0a5f3c5a9c455aa039665"
     },
     {
       "path": "packages/server/src/public.ts",
@@ -1854,7 +1854,7 @@
     {
       "path": "packaging/container/compose.yaml",
       "before": "bbf4ae857f45ef027a928a8df3d2e598f5cbd12c47c97201c14e15a34465138e",
-      "now": "cfff53300ce51474b7f8b1856b45735852bc9f783a8af95692ca7b6bde96407e"
+      "now": "0eb582c3a415684eca53c7ee6ae63ac63a81c13d2a1c70f5bc9d4cd1661783eb"
     },
     {
       "path": "packaging/follow-guide.mjs",
@@ -1874,7 +1874,7 @@
     {
       "path": "packaging/image-tag.mjs",
       "before": "82ec6206e93cc8d20863395b63729c774435142ee624947ad96de86cc9c70528",
-      "now": "d21b1837db903bd31efbf9e4c6503029cd3e819c7ae8d355e14f51dd1dcf65d5"
+      "now": "c5aae7805ef080a5c8b1086e1f62dbfde2657f2bd8b15b2837029771c2e013f8"
     },
     {
       "path": "packaging/image.mjs",
@@ -2309,7 +2309,7 @@
     {
       "path": "packages/server/src/mcp/tools.data.ts",
       "before": "3236f2e12357e83844bbc36c1bb8bc045bc49a9cbc790528b7c7430137684a67",
-      "now": "c9a0b967ffe522aba99979a0a33563cca6af7cccaa69a291a37b665ecfe14c3f"
+      "now": "858605ec9e8143fb6d6d735042c19e35789f92d6a64055dad82244adc4564c35"
     },
     {
       "path": "packages/server/src/deploy/spreadsheets.ts",

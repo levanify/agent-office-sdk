@@ -19,6 +19,7 @@ import { waitingAgain, waitingFor } from './waiting.ts'
 export interface Caller {
   readonly key: string
   readonly connection?: string | undefined
+  readonly isOurId?: boolean
 }
 export type Reply = { readonly [field: string]: unknown }
 
@@ -151,13 +152,19 @@ export async function perform(desk: Desk, caller: Caller, name: ActionName, raw:
     } catch (error) {
       if (error instanceof NeedsPerson) {
         const { based } = error,
+          isOurId = caller.isOurId === true,
           before =
-            ready.envelope.changeId === undefined
+            ready.envelope.changeId === undefined || isOurId
               ? await desk.database.as(caller.key, (tx) => tx.one(approval.same, { action: name, print, based }))
               : undefined
         if (before?.state === 'waiting')
-          return within((_work, call) => Promise.resolve({ body: waitingFor(call, before.id, name, ready.input) }))
-        if (before?.state === 'approved')
+          return within((_work, call) =>
+            Promise.resolve({
+              body: waitingFor(call, before.id, name, ready.input),
+              did: { approval: before.id, rests: [] },
+            }),
+          )
+        if (before?.state === 'approved' && !isOurId)
           return within((work, call) => ready.run(work, { ...call, approved: { id: before.id, based } }))
         return within((work, call) => ask(work, call, name, ready.input, print, error, undefined))
       }

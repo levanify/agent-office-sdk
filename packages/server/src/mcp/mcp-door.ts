@@ -21,6 +21,7 @@ import { bearerKey } from '../http/caller.ts'
 import type { Doors } from '../http/doors.ts'
 import { addressOfView, isOurView, typeOfView } from './file-view.ts'
 import { forKit, kitItems } from './kit.ts'
+import { withPaperwork } from '../actions/paperwork.ts'
 import { previewWords } from './preview-words.ts'
 import { shortReply } from './short-reply.ts'
 import { toolList, toolNames } from './tool-list.ts'
@@ -36,10 +37,7 @@ function shown(reply: Reply): CallToolResult {
   return {
     content: [
       ...pictures.map((data) => ({ type: 'image' as const, data, mimeType: 'image/png' })),
-      {
-        type: 'text',
-        text: JSON.stringify(told['view'] === undefined ? told : { ...told, view: 'Shown to the person in the chat' }),
-      },
+      { type: 'text', text: JSON.stringify(told) },
     ],
     structuredContent: { ...told },
   }
@@ -49,7 +47,7 @@ function serverFor(doors: Doors, who: Entered, key: string): Server {
     { name: 'agent-office', title: 'Agent Office', version: doors.version },
     {
       capabilities: { tools: {}, resources: {} },
-      instructions: `${instructions}${previewWords(doors.types)}\nYou work in ${who.organisation_id.startsWith('alone:') ? `the files of ${who.person} alone` : who.organisation}. The generation is ${who.generation} now.`,
+      instructions: `${instructions}${previewWords(doors.types)}\nYou work in ${who.organisation_id.startsWith('alone:') ? `the files of ${who.person} alone` : who.organisation}.`,
     },
   )
   const html = doors.inChat,
@@ -77,11 +75,12 @@ function serverFor(doors: Doors, who: Entered, key: string): Server {
     const name = actionCalled(params.name)
     if (name === undefined || !toolNames(who, doors).includes(name))
       throw new McpError(ErrorCode.InvalidParams, `There is no tool called ${params.name}`)
-    const reply = await perform(doors.desk, { key }, name, params.arguments ?? {}).catch((error: unknown) => {
+    const { input, isOurId } = withPaperwork(name, params.arguments ?? {}, who.generation)
+    const reply = await perform(doors.desk, { key, isOurId }, name, input).catch((error: unknown) => {
       doors.report(error)
       return refuse(
         doors.mayTryAgain(error) ? 'again' : 'server',
-        'We could not finish this. Send the same again, with the same changeId. It is never done twice',
+        'We could not finish this. Send the very same call again. It is never done twice',
       )
     })
     await doors.whoUses.called(key, name, 'mcp', contractVersion).catch(doors.report)

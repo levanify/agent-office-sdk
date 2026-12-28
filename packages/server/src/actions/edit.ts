@@ -9,7 +9,7 @@ import {
   type Touch,
 } from '@office/core'
 import { mayChangeDraft, mayOpenDraft, needs, notThere } from '../access/roles.ts'
-import { movingThings } from '../access/location.ts'
+import { locate, movingThings } from '../access/location.ts'
 import { restOf } from '../access/still-stands.ts'
 import type { Opened, Work } from '../artifacts/keeper.ts'
 import { keptAsTheyAre } from '../artifacts/linked-numbers.ts'
@@ -143,9 +143,11 @@ export const edit = (): Carried =>
           const its = await call.desk.looks.relied(work, basis)
           return isRefusal(its) ? its : ((await call.desk.looks.stillFits(work, its, call.request)) ?? its)
         }
-      if (input.id.startsWith('w_')) {
+      if (input.id.startsWith('w_') || input.id.startsWith('f_')) {
+        const at = await locate(work.tx, call.who, input.id, undefined)
+        if (isRefusal(at)) return at
         const its = await asRead()
-        return isRefusal(its) ? its : editFolders(work, call, input.id, input.baseRevision, input.edits)
+        return isRefusal(its) ? its : editFolders(work, call, at.workspace, input.baseRevision, input.edits)
       }
       const opened = await target(work, call, input)
       if (isRefusal(opened)) return opened

@@ -4,11 +4,25 @@ import { commonEdits, renaming } from '../actions/edit-listing.ts'
 import { publishedAction } from '../contract/published.ts'
 import type { Doors } from '../http/doors.ts'
 import { addressOfView } from './file-view.ts'
+import { paperwork } from '../actions/paperwork.ts'
 import { previewWords } from './preview-words.ts'
 import { toolWords } from './tools.data.ts'
 import { z } from 'zod'
 
-const ActionSchema = z.looseObject({ type: z.literal('object') })
+const ActionSchema = z.looseObject({
+  type: z.literal('object'),
+  properties: z.record(z.string(), z.unknown()).default({}),
+  required: z.array(z.string()).default([]),
+})
+function withoutPaperwork(name: ActionName, schema: unknown): z.infer<typeof ActionSchema> {
+  const { additionalProperties: _, properties, required, ...rest } = ActionSchema.parse(schema),
+    isAsked = (field: string): boolean => !paperwork.has(field) || (name === 'create' && field === 'changeId')
+  return {
+    ...rest,
+    properties: Object.fromEntries(Object.entries(properties).filter(([field]) => isAsked(field))),
+    required: required.filter(isAsked),
+  }
+}
 const anyWholeNumber = Number.MAX_SAFE_INTEGER
 const needs = { pdfJob: 'pdf', mergeJob: 'document' } as const
 const isOffered = (key: string, doors: Doors): boolean =>
@@ -120,8 +134,8 @@ export function toolList(doors: Doors, who: Entered): readonly Tool[] {
       {
         name,
         title,
-        description: `${does}. ${help}${name === 'edit' ? editsInWords(doors) : ''}${name === 'create' ? previewWords(doors.types) : ''}${isRead ? '' : `\nBegin the changeId with "${who.generation}-".`}`,
-        inputSchema: ActionSchema.parse(withoutTheObvious(input, doors)),
+        description: `${does}. ${help}${name === 'edit' ? editsInWords(doors) : ''}${name === 'create' ? previewWords(doors.types) : ''}`,
+        inputSchema: withoutPaperwork(name, withoutTheObvious(input, doors)),
         annotations: {
           title,
           readOnlyHint: isRead,

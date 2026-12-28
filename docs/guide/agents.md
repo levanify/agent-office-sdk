@@ -71,7 +71,7 @@ A chat app without MCP Apps gets the same answer as text, with a link. One that 
 ## How an edit works
 
 1. Read what you will change. The reply has a `revision`, a `request` and a `seen`.
-2. Send the edit with these three, and a new `changeId`.
+2. Send the edit with these three, and a new `changeId`. Over MCP, `seen` and the revision as `baseRevision` are enough: Office reads the request from `seen`, and takes the same call with the same `seen` as the same change.
    Every place in one call means the file as you read it. If the first edit of a call inserts two rows above row 14, `A16` in the second edit is still the cell that was `A16` before the call. To reach a row that the same call inserts, name it with `as`, or send a second call.
 3. If somebody else changed what you read in the meantime, the edit is refused, and the reply names every place, who changed it and how. Read again and decide again. Your own edits of the same request never count against you, because their replies told you what moved.
 
@@ -88,13 +88,13 @@ The reply of an edit says what matters first:
 
 `undo`, `restore` and `merge` answer in the same way.
 
-The `changeId` begins with the generation, which is `g1-` on a new server, and has to be different each time. If you get no answer, send the same call with the same `changeId`. It is never done twice.
+The `changeId` begins with the generation, which is `g1-` on a new server, and has to be different each time. If you get no answer, send the same call with the same `changeId`. It is never done twice. Over MCP only `create` asks for it, because a first call has no `seen` to know it by, and the same `create` twice would make two files. There it counts together with what you ask for, so the same ID for another file makes another file. For all others send the very same call again, with the same `seen`.
 
 A refusal has a short reason that does not change, such as `not_found`, and a sentence for people. Use the reason in code.
 
 `share`, `delete` and copies that show someone new content may answer `waiting_for_approval`, with an address. A person has to open it and say yes. Two more wait for a person, because nobody could see afterwards that a number was old:
 
-- An edit with `"oldIsFine": true`. That is a person's word and not yours. The page lists each old number, and the person's yes makes the edit. Send the same call with the same `changeId` to see what it did.
+- An edit with `"oldIsFine": true`. That is a person's word and not yours. The page lists each old number, and the person's yes makes the edit. Send the same call with the same `changeId` to see what it did, or `fetch` the address.
 - A CSV in which numbers are not current. After the yes, call `download` again.
 
 ## When a linked number moves on

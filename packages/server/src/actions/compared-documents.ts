@@ -12,7 +12,12 @@ async function comparable(work: Work, id: string): Promise<About | Refusal> {
   if (about.role === undefined || about.row.gone) return notThere()
   return (
     needs(about.role, 'editor') ??
-    (about.type.comparing === undefined ? refuse('invalid', `"${about.row.title}" is not a document`) : about)
+    (about.type.comparing === undefined
+      ? refuse(
+          'invalid',
+          `Only documents can be set beside each other, and "${about.row.title}" is not one. Read the same places of both files instead`,
+        )
+      : about)
   )
 }
 export async function comparedFiles(

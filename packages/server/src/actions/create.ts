@@ -91,6 +91,11 @@ async function contentOf(work: Work, type: Served, input: Input, workspace: stri
           original: undefined,
         }
   }
+  if (!from.startsWith('up_'))
+    return refuse(
+      'invalid',
+      '"from" takes an uploadId or the ID of a file here. For a file on a computer, call upload first',
+    )
   const its = await work.tx.one(upload.one, { id: from })
   if (its === undefined) return notThere()
   const { path, name, arrived } = its

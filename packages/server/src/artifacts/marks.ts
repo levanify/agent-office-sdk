@@ -95,7 +95,10 @@ export class Looks {
     const numbers = seen.map((token) => numberIn(token, request)).filter((n) => n !== undefined)
     return numbers.length === seen.length
       ? numbers
-      : refuse('invalid', `"seen" has to come from a reply of the request ${request}`)
+      : refuse(
+          'invalid',
+          `These "seen" belong to different tasks, not all to the request ${request}. Read what you work from again with only the last of them, and then send the "seen" of that reply alone`,
+        )
   }
   async relied(work: Work, basis: Basis): Promise<ReliedOn | Refusal> {
     const all = await this.#all(work, basis.request),
@@ -142,7 +145,7 @@ export class Looks {
       ? found
       : refuse(
           'changed_since',
-          `You have seen ${namesInShort([...new Set(twice)])} twice, and it was not the same. Send the "seen" of the last reply you have, read it again, or name the reply you mean in "reliedOn"`,
+          `You have seen ${namesInShort([...new Set(twice)])} twice, and it was not the same. Read it again, and send the "seen" of that reply both as "seen" and as "reliedOn"`,
         )
   }
   async renamedSince(work: Work, basis: Basis, id: string): Promise<Refusal | undefined> {

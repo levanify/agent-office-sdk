@@ -54,16 +54,27 @@ const obvious: readonly (readonly [string, unknown])[] = [
   ['maximum', Number.MAX_SAFE_INTEGER],
   ['minimum', -Number.MAX_SAFE_INTEGER],
 ]
-export const asListed = (input: unknown): Readonly<Record<string, unknown>> =>
-  z
-    .record(z.string(), z.unknown())
-    .parse(
+const Listed = z.looseObject({ properties: z.record(z.string(), z.unknown()), required: z.array(z.string()) })
+export function asListed(input: unknown): Readonly<Record<string, unknown>> {
+  const {
+      additionalProperties: _,
+      properties,
+      required,
+      ...rest
+    } = Listed.parse(
       JSON.parse(
         JSON.stringify(input, (key, value: unknown) =>
           key === '$schema' || obvious.some(([name, said]) => key === name && value === said) ? undefined : value,
         ),
       ),
-    )
+    ),
+    { changeId: _changeId, request: _request, ...shown } = properties
+  return {
+    ...rest,
+    properties: shown,
+    required: required.filter((field) => field !== 'changeId' && field !== 'request'),
+  }
+}
 export const askMcp = (origin: string, key: string, method: string, params: Readonly<Record<string, unknown>> = {}) =>
   new Browser(origin).post(
     '/mcp',
