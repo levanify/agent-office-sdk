@@ -41,4 +41,12 @@ describe('a draft that a person can see, and several pictures at once', () => {
     expect(new Set(shown.map((p) => p.picture)).size).toBe(2)
     expect(good(await agent.tries('fetch', { id: deck, what: 'picture', place: 'Slide 2' }))).toMatchObject({ picture: anyText() })
   }, 100_000)
+  it('T04 refuses several places where it would read only the first', async () => {
+    for (const what of ['content', 'object', 'outline'])
+      expect(await agent.tries('fetch', { id: sheet, what, places: ['Sheet1!A1', 'Sheet1!B5'] })).toMatchObject({ refused: 'invalid', message: saying('each place') })
+  }, 60_000)
+  it('F11 says how a file on a computer gets here, when somebody names it by its path', async () => {
+    expect(await agent.tries('create', { type: 'spreadsheet', title: 'Sales', from: 'in/sales.xlsx' })).toMatchObject({ refused: 'invalid', message: saying('upload') })
+    expect(await agent.tries('create', { type: 'spreadsheet', title: 'Sales', from: 'up_nothing' })).toMatchObject({ refused: 'not_found' })
+  }, 60_000)
 })
