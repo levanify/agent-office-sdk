@@ -127,6 +127,27 @@ describe('an agent that hands back only what it has seen', () => {
     good(await agent.send('edit', { ...wish, seen: fresh, reliedOn: fresh }))
     expect(await valueIn(id, 'B1')).toBe(2)
   }, 60_000)
+  it('C02 edits a folder by the ID that it was read by', async () => {
+    const folder = good(await agent.send('create', { type: 'folder', title: 'Package', in: acme.shared })),
+      file = idIn(await makes('Plan of the package')),
+      look = good(await agent.send('fetch', { id: idIn(folder), what: 'edits' })),
+      wish = { baseRevision: numberIn(look), seen: [idIn(look, 'seen')] }
+    good(
+      await agent.send('edit', {
+        id: idIn(folder),
+        ...wish,
+        edits: [{ edit: 'moveItems', ids: [file], in: idIn(folder) }],
+      }),
+    )
+    expect(good(await agent.send('fetch', { id: idIn(folder), what: 'items' }))['items']).toMatchObject([{ id: file }])
+    expect(
+      await agent.send('edit', {
+        id: 'f_nobodyHasThisFolder000',
+        ...wish,
+        edits: [{ edit: 'addFolder', name: 'New' }],
+      }),
+    ).toMatchObject({ refused: 'not_found' })
+  }, 60_000)
   it('C05 tells agents of no paperwork, and still does a call once for those who send its ID', async () => {
     const { tools } = Tools.parse((await askMcp(its.origin, key, 'tools/list')).json).result
     for (const { name, description, inputSchema } of tools) {
