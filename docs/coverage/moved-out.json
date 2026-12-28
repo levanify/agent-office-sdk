@@ -1624,7 +1624,7 @@
     {
       "path": "packages/server/src/actions/edit.ts",
       "before": "056c200aa3a20819190b8f06343bd68888e2a04203e7bbd95888a4d2e849097e",
-      "now": "1e30f4a55a0ee6d072d74dc84cf4fa3b21cfe7a26b8a6999f4be0b18c9ed6f15"
+      "now": "ec789dba54a6da2766f5b7a6a3c10c426d06e655d89f3dacdffc8d57c7b84f10"
     },
     {
       "path": "packages/server/src/actions/fetch.ts",
@@ -2114,12 +2114,12 @@
     {
       "path": "packages/sheet/src/edits/columns/insert-columns.ts",
       "before": "105333fb0778ff137e9a7a83d1f1f3c80240621beeb776640e3fcb87504a193c",
-      "now": "e9ee88cd9f617e29aa0859898f123df95dba7ffcf2cc984c584aeef91ce2c3b6"
+      "now": "677045a5871c36426989ce10d9623487652236281ecba831b800dcb8e270b308"
     },
     {
       "path": "packages/sheet/src/edits/rows/insert-rows.ts",
       "before": "53c374f1b27710b1f583fb500452a7129699660a34c129a4da183e322ba6ed63",
-      "now": "a06a972bbceb2f96c185972678864e7b6be5e07ec1c5ffc238ac910fe66ff51a"
+      "now": "0635465705da69baebcb4658b3867f9963b779b13906b2964824d0dc85229f3e"
     },
     {
       "path": "packages/sheet/src/file/unknown-parts.ts",
@@ -2309,7 +2309,7 @@
     {
       "path": "packages/server/src/mcp/tools.data.ts",
       "before": "3236f2e12357e83844bbc36c1bb8bc045bc49a9cbc790528b7c7430137684a67",
-      "now": "93763ccc22e1012558db27ec7981dc1398ec741aa4135ca3fdbc9ab7c85c9508"
+      "now": "224517b6c7810c3afccb80187e68d573222a539f492911f853d45d4945b1379b"
     },
     {
       "path": "packages/server/src/deploy/spreadsheets.ts",

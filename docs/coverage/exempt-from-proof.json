@@ -599,7 +599,7 @@
     },
     {
       "path": "packages/checks/src/server/agents-paperwork.test.ts",
-      "digest": "185a8f58b4379ef9f0801e2f4f33a40648f23aba7c3f2cc2d455a2d5f1facd4a",
+      "digest": "c507882f89153d395653fcce0819c66dfae98e7c38efc83e96942c39d4ced106",
       "reason": "test"
     },
     {
@@ -779,7 +779,7 @@
     },
     {
       "path": "packages/checks/src/server/over-mcp.ts",
-      "digest": "dd2d7782eefe435c85cdaf2c4b7ea9eeabfd20bec41c5dff7b6eedbcd6f14065",
+      "digest": "9cd4cde878f4c07760ff94380f556585f0571fbbdc3914192868d276985b90d3",
       "reason": "accounts-left"
     },
     {
