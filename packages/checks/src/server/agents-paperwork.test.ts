@@ -101,6 +101,32 @@ describe('an agent that hands back only what it has seen', () => {
       await agent.send('edit', { id, baseRevision: numberIn(read), seen: [idIn(read, 'seen')], edits: cells('A1', 6) }),
     ).toMatchObject({ refused: 'changed_since', message: saying('changed since you read it') })
   }, 60_000)
+  it('T21 lets an agent call side by side, when it hands back what each reply showed', async () => {
+    const id = idIn(await makes('Side by side')),
+      look = good(await agent.send('fetch', { id, what: 'content', place: 'Sheet1!A1:B2' })),
+      from = { id, seen: [idIn(look, 'seen')] },
+      edit = good(await agent.send('edit', { ...from, baseRevision: numberIn(look), edits: cells('A1', 1) })),
+      other = good(await agent.send('fetch', { ...from, what: 'content', place: 'Sheet1!A1:B2' })),
+      seen = [idIn(edit, 'seen'), idIn(other, 'seen')]
+    good(await agent.send('edit', { id, seen, baseRevision: numberIn(edit), edits: cells('B1', '=A1*2') }))
+    expect(await valueIn(id, 'B1')).toBe(2)
+  }, 60_000)
+  it('T03 tells an agent that left out a reply how to go on, and that works', async () => {
+    const id = idIn(await makes('Left out')),
+      look = good(await agent.send('fetch', { id, what: 'outline' })),
+      from = { id, seen: [idIn(look, 'seen')] }
+    good(await agent.send('fetch', { ...from, what: 'content', place: 'Sheet1!A1:B2' }))
+    const edit = good(await agent.send('edit', { ...from, baseRevision: numberIn(look), edits: cells('A1', 1) })),
+      wish = { id, baseRevision: numberIn(edit), edits: cells('B1', '=A1*2') },
+      again = good(await agent.send('fetch', { ...from, what: 'content', place: 'Sheet1!A1:B2' })),
+      fresh = [idIn(again, 'seen')]
+    expect(await agent.send('edit', { ...wish, seen: fresh })).toMatchObject({
+      refused: 'changed_since',
+      message: saying('Read it again, and send the "seen" of that reply both as "seen" and as "reliedOn"'),
+    })
+    good(await agent.send('edit', { ...wish, seen: fresh, reliedOn: fresh }))
+    expect(await valueIn(id, 'B1')).toBe(2)
+  }, 60_000)
   it('C05 tells agents of no paperwork, and still does a call once for those who send its ID', async () => {
     const { tools } = Tools.parse((await askMcp(its.origin, key, 'tools/list')).json).result
     for (const { name, description, inputSchema } of tools) {
