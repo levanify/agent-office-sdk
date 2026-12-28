@@ -1,10 +1,9 @@
 export const locked: ReadonlyMap<string, string> = new Map(
   Object.entries({
-    'agents-wording-revisions.json': '0f9d3c32f368519b650fc95df64b96fb7dd7bdc76793c145a44adcfbdc30896c',
     'pdf-content-wording-revisions.json': '37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570',
     'pdf-content-edit-revisions.json': 'a20779096516383cc40dba97ebfd17f20f2eeb4a1e0daa3085bb8fee1919305c',
     'pdf-content-action-revisions.json': '8a423309cb1d549f0d4271597b6b1946ebb4cb3e0ff0c4135ed835b41565411d',
-    'exempt-from-proof.json': '3ae5a05b1c0e02db0ada393cd10431995becfbc2bec693120ae8b9a3ee9f3cd2',
+    'exempt-from-proof.json': '996326bffe5b6b495c476d2a92bd3099fc0fd219c94fe581f8b2944d76330d78',
     'first-release.json': '4f5e35e81ecc82abe09808b1859dad50208f02b56b0b51b088bf5f2bd30051c8',
     'document-catalog-wording-revisions.json': 'efaa8668d88ec7b22af1705fb48b725886fc0504383a44dab0fa112ef39e54b7',
     'first-release-wording-revisions.json': '6503dcfeb80e492b6803bcbd39eab094c11f737174f899e69617df00341700c8',
@@ -100,7 +99,7 @@ export const locked: ReadonlyMap<string, string> = new Map(
     'large-models-edit-revisions.json': '9b0b25f2bae8b845bec0be646a027559db93a936284e5147a13337df65c6672e',
     'claims.json': '209d44433361ab1134f0ca851be04b2691a8765e98b84a68227f015ef6bbbb57',
     'agent-access-edit-revisions.json': 'd0a1dc3ae9bf48481ac486cce29bd81eb88d8956e3a7f4d9fac1d70952d77485',
-    'moved-out.json': '62f2616396237ef8f3497af824476917b425fca74080fa1c1992b54f40ee8f56',
+    'moved-out.json': 'de37e0b9d036d339d434ecfef59ed6253181a6e5d9c78bb51b28d3b8b813d60b',
     'moved-out-action-revisions.json': '95d99179e31a5314be56053e07223512ad3aa677cbf3bc2e0741cf7310228bcc',
     'moved-out-wording-revisions.json': 'bbb4a64fa0f3fdeb564905d7eb49d3e92385d61e4de191aa7c16032ff39cb7ff',
     'scalar-refresh-edit-revisions.json': '7514262e058a1147f36982996f4ddec96519236d6797a947d2737455c205bdb4',
