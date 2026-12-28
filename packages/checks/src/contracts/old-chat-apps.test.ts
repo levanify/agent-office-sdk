@@ -119,6 +119,28 @@ describe('chat apps of an earlier day', () => {
       }),
     ).toBe(true)
   })
+  it('C02 tells Agent Kit which tools to offer, and lists a file once however many places in it match', async () => {
+    const { tools } = Tools.parse((await mcp('tools/list')).json).result,
+      kitOf = (name: string) => tools.find((tool) => tool.name === name)?.['_meta']
+    for (const { name } of tools) expect(kitOf(name), name).toMatchObject({ kit: { v: 1 } })
+    expect(kitOf('search')).toEqual({ kit: { v: 1, home: { search: 'query' } } })
+    expect(kitOf('edit')).toEqual({ kit: { v: 1, panel: true } })
+    expect(kitOf('share')).toEqual({ kit: { v: 1 } })
+    const id = idIn(await acme.boss.do('create', { type: 'spreadsheet', title: 'Zebra', in: acme.shared }))
+    await acme.boss.edit(id, [{ edit: 'setCells', at: 'Sheet1!A1', values: [['zebra one'], ['zebra two']] }])
+    const Items = z.object({
+      result: z.object({ _meta: z.object({ kit: z.object({ items: z.array(z.unknown()) }) }) }),
+    })
+    const { items } = Items.parse((await mcp('tools/call', { name: 'search', arguments: { query: 'zebra' } })).json)
+      .result._meta.kit
+    expect(items).toHaveLength(1)
+    expect(items[0]).toMatchObject({
+      id,
+      title: 'Zebra',
+      type: 'spreadsheet',
+      open: { tool: 'open', arguments: { id } },
+    })
+  })
   it('C05 goes on with a conversation that began before the release', async () => {
     const before = overMcp(agent, its.origin),
       id = idIn(await before.do('create', { type: 'spreadsheet', title: 'Talk' })),

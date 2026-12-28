@@ -20,6 +20,7 @@ import { bytesOf, refused } from '../http/answers.ts'
 import { bearerKey } from '../http/caller.ts'
 import type { Doors } from '../http/doors.ts'
 import { addressOfView, isOurView, typeOfView } from './file-view.ts'
+import { forKit, kitItems } from './kit.ts'
 import { previewWords } from './preview-words.ts'
 import { shortReply } from './short-reply.ts'
 import { toolList, toolNames } from './tool-list.ts'
@@ -64,7 +65,7 @@ function serverFor(doors: Doors, who: Entered, key: string): Server {
               _meta: { ui: { prefersBorder: true, csp: { connectDomains: [], resourceDomains: [] } } },
             },
           ]
-  server.setRequestHandler(ListToolsRequestSchema, () => ({ tools: toolList(doors, who).map((t) => ({ ...t })) }))
+  server.setRequestHandler(ListToolsRequestSchema, () => ({ tools: toolList(doors, who).map(forKit) }))
   server.setRequestHandler(ListResourcesRequestSchema, () => ({ resources: views }))
   server.setRequestHandler(ReadResourceRequestSchema, ({ params }) => {
     const [view] = views
@@ -84,7 +85,7 @@ function serverFor(doors: Doors, who: Entered, key: string): Server {
       )
     })
     await doors.whoUses.called(key, name, 'mcp', contractVersion).catch(doors.report)
-    return isRefusal(reply) ? failedWith(reply) : shown(reply)
+    return isRefusal(reply) ? failedWith(reply) : { ...shown(reply), ...kitItems(name, reply, doors.types) }
   })
   return server
 }
