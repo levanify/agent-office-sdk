@@ -190,7 +190,8 @@ describe('an agent that hands back only what it has seen', () => {
   it('C05 names only what is wrong when an agent sends an empty "seen"', async () => {
     const id = idIn(await makes('Kept')),
       no = await agent.send('edit', { id, baseRevision: 0, seen: [null], edits: cells('A1', 1) })
-    expect(no).toMatchObject({ refused: 'invalid', message: expect.stringContaining('seen') })
-    expect(no).toMatchObject({ message: expect.not.stringContaining('changeId') })
+    expect(no).toMatchObject({ refused: 'invalid' })
+    expect(String(no['message'])).toMatch(/seen/)
+    expect(String(no['message'])).not.toMatch(/changeId/)
   }, 60_000)
 })
