@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.1.0-beta.10 (29 December 2026)
+
+The tenth beta, easier for agents. Its files say `0.1.9`. The [release notes](docs/release-notes.md) have the limits.
+
+### Changed
+
+- Over MCP an agent no longer sends `request`, and sends a `changeId` only with `create`. Office takes the request from `seen`, and the same call with the same `seen` still counts once. Agents that send both can go on doing so. HTTP and the SDK stay as they were.
+- Over MCP the `changeId` of `create` counts together with what is asked for. The same ID for another file makes another file. Before, it was refused.
+- Refusals about `seen` say which call to make next.
+
+### Fixed
+
+- An agent can edit a folder by the ID that it read, and not only by its path.
+- The panel shows the file in chat apps that hand it only the text of an answer.
+- A refusal about an empty `seen` no longer complains about a missing `changeId`.
+- The `share` tool tells agents who gives access, and where.
+
 ## 0.1.0-beta.9 (28 December 2026)
 
 The ninth beta, for Agent Kit. Its files say `0.1.8`. The [release notes](docs/release-notes.md) have the limits.
