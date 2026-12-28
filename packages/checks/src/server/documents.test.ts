@@ -36,7 +36,7 @@ function tracePayload(reply: Readonly<Record<string, unknown>>) {
 it('P05 detects hidden trace values in payload fields even with matching transport identifiers [cap:ACTION-FETCH]', () => {
   const envelope = { request: 'work88', seen: 'token88', generation: 'g88' }
   expect(tracePayload({ ...envelope, sources: ['Seen 77'] })).not.toContain('88')
-  expect(tracePayload({ ...envelope, sources: [{ id: 'a_ZmFlAExkc88Z8d9NPneXlHJ' }] })).not.toContain('88')
+  expect(tracePayload({ ...envelope, sources: [{ id: 'a_ZmFlAExkc88Z8d9NPneXlH' }] })).not.toContain('88')
   expect(tracePayload({ ...envelope, sources: [{ value: 88 }] })).toContain('88')
   expect(tracePayload({ ...envelope, extra: 'Unseen 88' })).toContain('88')
 })
