@@ -599,7 +599,7 @@
     {
       "path": "packages/checks/factory/expanded/catalog-digests.data.ts",
       "before": "bb816e45303f90796874dadfdfd1f90a71cef0b5ee81472b41d5c95c314dbb62",
-      "now": "f1a9d30e1d391983cf906da21af578ca2d66caa34e64177a4dfd0f2c244d6d44"
+      "now": "bb8ca784f158b586e0a25c0faca0a2427a2bb6d748e08cf1b73a7d056261e739"
     },
     {
       "path": "packages/checks/factory/expanded/catalog.ts",
@@ -2769,7 +2769,7 @@
     {
       "path": "packages/checks/src/beside-chat/video-track.test.ts",
       "before": "9a48e7486e21dbfdd8b289fd20cd89a4c75946393efa5e496ea9e26822cbaebd",
-      "now": "cf6d5c4bd23ce036a31bf0c50da3833be22e93d1976085613812bd388183228c"
+      "now": "5fd43df104bb23e8099f9b8bc26c1642f0fb7c3825e325b512deb89ec8045512"
     },
     {
       "path": "packages/sheet/src/file/read-xls.ts",
@@ -2870,6 +2870,11 @@
       "path": "packages/checks/src/engines/legacy-dimensions.test.ts",
       "before": "e9326cbcc59b06f4fb560a9d9db6b37fe736a32c009753ecf3ca6a9ace9ffbeb",
       "now": "c9d9282cdcec8f73a19fd708a5593f73d2ce6fcfa5a6bd5bcd2c7e748c431da3"
+    },
+    {
+      "path": "packages/draw/src/editor/hooks/video-poster.ts",
+      "before": "ee6e4a9dc4c56b1fbdfcd2b372f53b6db289cf45ae5cde397f622aad6f3a50b2",
+      "now": "dd8311f11ab4b26f64a20e4a0a1671971906b7b3cf110c2b85c5178f75bb86ae"
     }
   ]
 }
