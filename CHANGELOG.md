@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.0-beta.9 (28 December 2026)
+
+The ninth beta, for Agent Kit. Its files say `0.1.8`. The [release notes](docs/release-notes.md) have the limits.
+
+### Added
+
+- Office tells [Agent Kit](https://github.com/levanify/agent-kit) which tools to offer and how to open recent files, in `_meta.kit` of its MCP answers. The next version of Kit needs this. Models and other clients do not see it, and tools, inputs and replies stay as they were.
+
 ## 0.1.0-beta.8 (28 December 2026)
 
 The eighth beta, with a faster calculation engine for large workbooks. Its files say `0.1.7`. The [release notes](docs/release-notes.md) have the limits.
