@@ -1794,7 +1794,7 @@
     {
       "path": "packages/server/src/mcp/tool-list.ts",
       "before": "fc5602db8ae02f6b12e5eda862a8e3fec91d81f9b8b584377bd70d5865883e7d",
-      "now": "43115790a0151b0555620682fce85da8f17c3fa1c7e92b8dd6bd8271a8d74a04"
+      "now": "0d62b69429fd6efb707d956dadd1e4dc78f1ad3fffd0a5f3c5a9c455aa039665"
     },
     {
       "path": "packages/server/src/public.ts",
