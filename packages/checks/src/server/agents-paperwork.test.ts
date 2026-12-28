@@ -179,4 +179,18 @@ describe('an agent that hands back only what it has seen', () => {
       again = idIn(good(await agent.send('create', wish)))
     expect(again).toBe(first)
   }, 60_000)
+  it('A07 makes another file when an agent gives the ID of an earlier one again', async () => {
+    const wish = { type: 'document', in: acme.shared, changeId: 'g1-document' },
+      first = idIn(good(await agent.send('create', { ...wish, title: 'Monday' }))),
+      other = idIn(good(await agent.send('create', { ...wish, title: 'Tuesday' }))),
+      again = idIn(good(await agent.send('create', { ...wish, title: 'Tuesday' })))
+    expect(other).not.toBe(first)
+    expect(again).toBe(other)
+  }, 60_000)
+  it('C05 names only what is wrong when an agent sends an empty "seen"', async () => {
+    const id = idIn(await makes('Kept')),
+      no = await agent.send('edit', { id, baseRevision: 0, seen: [null], edits: cells('A1', 1) })
+    expect(no).toMatchObject({ refused: 'invalid', message: expect.stringContaining('seen') })
+    expect(no).toMatchObject({ message: expect.not.stringContaining('changeId') })
+  }, 60_000)
 })
