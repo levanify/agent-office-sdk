@@ -2,7 +2,7 @@ import type { SheetId } from '../model/ids.ts'
 import type { WorkbookReader } from '../model/workbook.ts'
 import { touchesOf, type CodeTouch } from './macro-touches.ts'
 import { NotReadable } from './compound-file.ts'
-import type { Words } from './macro-letters.ts'
+import { westernWords, type Words } from './macro-letters.ts'
 import { readMacros, type MacroProject } from './macro-project.ts'
 
 export interface MacrosHere {
@@ -11,6 +11,17 @@ export interface MacrosHere {
 }
 export const macroPart = (book: WorkbookReader): string | undefined =>
   book.keptPaths.find((path) => path.endsWith('vbaProject.bin'))
+export function functionsInMacros(book: WorkbookReader): ReadonlySet<string> {
+  const functionAt = /^[ \t]*(?:(?:Public|Global)[ \t]+)?(?:Static[ \t]+)?Function[ \t]+([^\s($%&!#@]+)/gim,
+    here = macrosIn(book, westernWords)
+  if (here === undefined || here === 'cannot be read') return new Set()
+  return new Set(
+    here.project.modules
+      .filter((one) => one.kind === 'module')
+      .flatMap(({ code }) => [...code.matchAll(functionAt)].flatMap(([, name]) => (name === undefined ? [] : [name])))
+      .map((name) => name.toUpperCase()),
+  )
+}
 export function macrosIn(book: WorkbookReader, words: Words): MacrosHere | 'cannot be read' | undefined {
   const path = macroPart(book),
     bytes = path === undefined ? undefined : book.keptPart(path)

@@ -504,7 +504,7 @@
     },
     {
       "path": "packages/checks/src/engines/binary-fixture.ts",
-      "digest": "71ef30dfdc8cce180f8201c6f9e12c8c7e6e26654dd81b0c24c2891db75a216a",
+      "digest": "123a25ae23ef8cb2b534a0500f2f8046ff42fab037cfab9f5b71213f2b2127fe",
       "reason": "helper"
     },
     {
@@ -534,7 +534,7 @@
     },
     {
       "path": "packages/checks/src/engines/legacy-fixture.ts",
-      "digest": "f509e38caaabf296b542a6f942e5a6d34bb4ed941f45c3ddb1260fe8b8c7840e",
+      "digest": "eedd6ef82feb798ea17062fbd54b30fb2638224e90ceee74905d57597f09ce50",
       "reason": "helper"
     },
     {
@@ -613,6 +613,11 @@
       "reason": "accounts-left"
     },
     {
+      "path": "packages/checks/src/server/blank-files.test.ts",
+      "digest": "a9bcf404a31a563cb1fb6eb5a60779d145a1f34245b533138b1821b4a0ca1dbc",
+      "reason": "large-models"
+    },
+    {
       "path": "packages/checks/src/server/browser.ts",
       "digest": "653919a9183a3eee6db99879c76beddd5c0917206cb771e2ff9ac7fee540d6c3",
       "reason": "accounts-left"
@@ -649,7 +654,7 @@
     },
     {
       "path": "packages/checks/src/server/downloads-with-doubts.test.ts",
-      "digest": "f5ccbbfed560cad4d3a5235fb6ef90f742b8230c2ed00b899a977197ecf367ce",
+      "digest": "f6c8126ceb64c4db0bf1064199d2bb6bf27e79da8b26679bd3aac97cbbe6aa84",
       "reason": "test"
     },
     {
@@ -696,6 +701,11 @@
       "path": "packages/checks/src/server/handover.test.ts",
       "digest": "e967bd2d6f9d719edcc22ba5f3c46722e6f0eadea28bf05bcfbe660b61d2955d",
       "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/heavy-group.test.ts",
+      "digest": "a229382b5edfe0afe0cdeaa50273ed0ea31d9894c5e156a9de1a4381b1a67cec",
+      "reason": "large-models"
     },
     {
       "path": "packages/checks/src/server/in-another-application.test.ts",
@@ -759,8 +769,13 @@
     },
     {
       "path": "packages/checks/src/server/over-mcp.ts",
-      "digest": "e490900cebc3f065a7012cf6e7d546f00bf41d614beab343ff4be13a7fedd230",
+      "digest": "dd2d7782eefe435c85cdaf2c4b7ea9eeabfd20bec41c5dff7b6eedbcd6f14065",
       "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/server/own-edits.test.ts",
+      "digest": "276a348ab7debfae9f079bf495b5829e37ace546b0b0eb0f46c15fa0910071d0",
+      "reason": "large-models"
     },
     {
       "path": "packages/checks/src/server/pages-of-a-list.test.ts",
@@ -1273,6 +1288,11 @@
       "reason": "accounts-left"
     },
     {
+      "path": "packages/server/src/artifacts/blank-files.ts",
+      "digest": "e891b0248fbb433980f1270b6587a11bc033fe27c3dcb450862fd7ac31bcaa79",
+      "reason": "rust-trial"
+    },
+    {
       "path": "packages/server/src/artifacts/kept-marks.test.ts",
       "digest": "b7850f9c3e5181504fa862f71c34c9e3bd9d54a6d4880e871e06ee623fb42173",
       "reason": "test"
@@ -1281,6 +1301,11 @@
       "path": "packages/server/src/artifacts/kept-marks.ts",
       "digest": "8e8ac19f9a209dce6c5a11db5b700bfa91801547f58631f7d4237c62d88ea309",
       "reason": "large-models"
+    },
+    {
+      "path": "packages/server/src/artifacts/marks.ts",
+      "digest": "39fa72bbf5f2dd1746c9a5706602954bd38830d492faadf45544cd7885a6415c",
+      "reason": "rust-trial"
     },
     {
       "path": "packages/server/src/artifacts/registry.ts",
@@ -1384,13 +1409,23 @@
     },
     {
       "path": "packages/server/src/mcp/mcp-door.ts",
-      "digest": "736006a80bcf608c2ef8b8de77f569657d6c1c05dc698f947463dcaeebfd8b4f",
+      "digest": "76555fa3a566856bac7602a64a05bba9f286733741d2c33b3064142bb614dfe3",
       "reason": "product"
     },
     {
       "path": "packages/server/src/mcp/preview-words.ts",
       "digest": "e24eeadc2106afb5fe24d9838ed5c79292ececcb2001791d25fdf1579e66b2a0",
       "reason": "product"
+    },
+    {
+      "path": "packages/server/src/mcp/short-reply.test.ts",
+      "digest": "066ba5d81f75620d69e2a562e4bac3b34c1c13a940268afa511c0d705c9d608f",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/server/src/mcp/short-reply.ts",
+      "digest": "dabd307e72ea3e1fbef5ea02733b1c2371908276439c4c8bf640872064518e2c",
+      "reason": "rust-trial"
     },
     {
       "path": "packages/server/src/pictures/drawn-pictures.ts",
@@ -1508,6 +1543,11 @@
       "reason": "large-models"
     },
     {
+      "path": "packages/sheet/src/calculator/block-as-one-value.test.ts",
+      "digest": "81f8e0874c8c19a0184f398fc02f6d87a4eb72b7d838ef8ef252d7ed97c80708",
+      "reason": "large-models"
+    },
+    {
       "path": "packages/sheet/src/calculator/cell-grid.ts",
       "digest": "201292831d4315f769bc287743ddcfef1c2721f50bce7b7e658ec65192cbb228",
       "reason": "large-models"
@@ -1578,6 +1618,11 @@
       "reason": "test"
     },
     {
+      "path": "packages/sheet/src/calculator/heading-text.ts",
+      "digest": "ec67679cfd8d201069d571dc41c5de90a86e9d0cedcb502bf3c7948faeb2b995",
+      "reason": "rust-trial"
+    },
+    {
       "path": "packages/sheet/src/calculator/in-doubt.ts",
       "digest": "b110ee8d95e014952c2cca5ca62506f6b214c32d662e6651de6b202c5de1e37c",
       "reason": "large-models"
@@ -1609,7 +1654,7 @@
     },
     {
       "path": "packages/sheet/src/calculator/lent-desk.ts",
-      "digest": "6edb68470ab877f37a3c494f99202126db80912c00556119696857f2e4c74ee7",
+      "digest": "73b9353035bb1ae44c06bcd33a2a79d2d36507cac881c4a4805ae80ccca82332",
       "reason": "rust-trial"
     },
     {
@@ -1959,7 +2004,7 @@
     },
     {
       "path": "packages/sheet/src/calculator/whole-lists.ts",
-      "digest": "42a017332de622f06256ea95f1b7dec94adf969e6c492131f0183aec169d0164",
+      "digest": "4ab344e6c74bfe4d869df4322bba67cb70812456ddbb0bc8de1b6aae49ca002b",
       "reason": "large-models"
     },
     {
@@ -1984,8 +2029,13 @@
     },
     {
       "path": "packages/sheet/src/changing/filled.ts",
-      "digest": "7b2cecb53ed363de871ccbc2e7865d40161c57b5bc30f2cd788633aea228d85d",
+      "digest": "03b294bb54bd23f0a86ec9ccb087834abdefa512dc2cb134cad21f955ccc4f99",
       "reason": "product"
+    },
+    {
+      "path": "packages/sheet/src/changing/heading-names.ts",
+      "digest": "aff2258cea9d68f2819abbf31344798bc3baf0e337359ec302e7b4e1df35bb00",
+      "reason": "rust-trial"
     },
     {
       "path": "packages/sheet/src/changing/kept-apart.ts",
@@ -1998,9 +2048,19 @@
       "reason": "product"
     },
     {
+      "path": "packages/sheet/src/changing/new-sheet-noticed.test.ts",
+      "digest": "75fd3da2c22646693bda3f97e7f7cf476aa729aaed9564aa62f04ee218059a28",
+      "reason": "large-models"
+    },
+    {
       "path": "packages/sheet/src/changing/on-the-rich-workbook.ts",
       "digest": "0f28eb41064082de2afae998172885fb400116c71bb765995998ffafe168562c",
       "reason": "product"
+    },
+    {
+      "path": "packages/sheet/src/changing/parts-arrive.ts",
+      "digest": "b9a82bebaf03e6e453230a3f830d92af66ff342805ce88d792a34d2e621e2f12",
+      "reason": "rust-trial"
     },
     {
       "path": "packages/sheet/src/changing/pivot-input.ts",
@@ -2010,6 +2070,11 @@
     {
       "path": "packages/sheet/src/changing/placing-drawings.ts",
       "digest": "c53c6b3df5e7a7c75651c4090fa1621a35a34fe5b2311af1880cd9522ff1e8b1",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/changing/resumes-half-way.test.ts",
+      "digest": "01f0bd2d5c2c25515fed3e011d56589c131a8a95b18149bc416de2cbc48f6164",
       "reason": "large-models"
     },
     {
@@ -2073,9 +2138,19 @@
       "reason": "product"
     },
     {
+      "path": "packages/sheet/src/changing/table-shape.ts",
+      "digest": "90437ccf8acddf6116a7424ed4a33496510ed77ad0298d7bad392d3d4a670dd1",
+      "reason": "rust-trial"
+    },
+    {
       "path": "packages/sheet/src/changing/table-words.ts",
       "digest": "a12ff68fac4d50152b9718072da92599a15a9dfa9f32c974cee77517bc4cd07d",
       "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/changing/totals.ts",
+      "digest": "600d4eec68dbc76d1c27096c7c92d77c723e7383718657c4d1b2a9672d34ded2",
+      "reason": "rust-trial"
     },
     {
       "path": "packages/sheet/src/changing/typed-errors.test.ts",
@@ -2153,6 +2228,11 @@
       "reason": "large-models"
     },
     {
+      "path": "packages/sheet/src/edits/cells/copied-trends.test.ts",
+      "digest": "43c287d8ec123f998c664596bd67f0dd08c28caba4bf7530f0ef708f9c363d48",
+      "reason": "large-models"
+    },
+    {
       "path": "packages/sheet/src/edits/data/bars-and-ranges.test.ts",
       "digest": "79d39bc98dd36abcebdb7c84b8215ad7097b24787623761bc547c19467a256e2",
       "reason": "test"
@@ -2166,6 +2246,21 @@
       "path": "packages/sheet/src/edits/look/set-style.test.ts",
       "digest": "14c64ab0e59f0076043bcf37f54881477de847f42580da9817239cab2092014c",
       "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/edits/tables/spaced-headings.test.ts",
+      "digest": "2f88b71ba8ebcbfbd427ca54e1e239d3e0fe17e466946ced4511f886f4fe971f",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/file/binary-looks.data.ts",
+      "digest": "9d1dcfc4bcbfb38dd3c66eb35b88915c1316fc27ae8d894c564b78fa0bf73e63",
+      "reason": "rust-trial"
+    },
+    {
+      "path": "packages/sheet/src/file/binary-protection.ts",
+      "digest": "e4de61f22f0367e326f838791562e42b76ccb444b5cbb4e945cde7e11ad729fd",
+      "reason": "rust-trial"
     },
     {
       "path": "packages/sheet/src/file/cell-media.ts",
@@ -2188,6 +2283,11 @@
       "reason": "large-models"
     },
     {
+      "path": "packages/sheet/src/file/lost-formulas.ts",
+      "digest": "a1d6bd8b76154fcad8eb5bca3a029878f95d1218bb266ad847624a8ff614b758",
+      "reason": "rust-trial"
+    },
+    {
       "path": "packages/sheet/src/file/macro-letters.ts",
       "digest": "3194678ddfc3c48a84b7bf39166c5f77de92010964a62c58ae8396b4bda7073b",
       "reason": "large-models"
@@ -2204,13 +2304,18 @@
     },
     {
       "path": "packages/sheet/src/file/macros-in.ts",
-      "digest": "c8cde315faba0640167f4ee057269132ef3d562ce7b3a7fa33c21fddfbb4803b",
+      "digest": "6e63c2fad9eb7523ae5838a8384b54b9a1e74fb0b9573fe862aa3d35ecaee410",
       "reason": "large-models"
     },
     {
       "path": "packages/sheet/src/file/made-macros.ts",
       "digest": "ee5f3939f8f9ea37fe13ff172520e13ea72734a52780b226f1ffe40f3f6824be",
       "reason": "helper"
+    },
+    {
+      "path": "packages/sheet/src/file/most-read.data.ts",
+      "digest": "77dcf1389bdc881f38c4eb61c65746883d4beb03d9ad851fc7944a205d0ab715",
+      "reason": "rust-trial"
     },
     {
       "path": "packages/sheet/src/file/moved-controls.ts",
@@ -2258,6 +2363,11 @@
       "reason": "large-models"
     },
     {
+      "path": "packages/sheet/src/file/read-styles.ts",
+      "digest": "a0032688b798685273e57d3eda25b62518b96b6adec754cf21a4633079bf015b",
+      "reason": "rust-trial"
+    },
+    {
       "path": "packages/sheet/src/file/repeated-formulas.test.ts",
       "digest": "fd50ee4e9e9886ce4d5541f219f9561ae9cdae69b504a40cded7692e18dceb9c",
       "reason": "test"
@@ -2280,6 +2390,11 @@
     {
       "path": "packages/sheet/src/file/snapshot.ts",
       "digest": "fe1cf436244fd43b2795635a55b9c2c78ef05d13f74b15eacbcd871e0c5e0884",
+      "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/file/styles.test.ts",
+      "digest": "42e1f975ba204a6df4d2c188e0d565189270d16c4ce8032dbb964f660a922c5d",
       "reason": "large-models"
     },
     {
@@ -2311,6 +2426,51 @@
       "path": "packages/sheet/src/file/write-wide-pivot.ts",
       "digest": "fc6402d126147416cac7263f8365955bf0a1272b7ad2254a992361ae378a8ec5",
       "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/file/xls-arrays.ts",
+      "digest": "d56a8de7c5aa40e4946a0bd711352cf5575b2f90f98fd34a7c21ae7fc793bbbe",
+      "reason": "rust-trial"
+    },
+    {
+      "path": "packages/sheet/src/file/xls-functions-read.data.ts",
+      "digest": "222907c899afdfbd57753014658df56e9c8a9ab9dd3cdad109342c25221a62b5",
+      "reason": "rust-trial"
+    },
+    {
+      "path": "packages/sheet/src/file/xls-links.ts",
+      "digest": "e5d7e38702bcb2c4e3de82f8163d10686b2fa4f9b7f4a3e2a0bda76f329f2ea2",
+      "reason": "rust-trial"
+    },
+    {
+      "path": "packages/sheet/src/file/xls-page.ts",
+      "digest": "d8c7656dba668e67636a92fc3a63001bcbe62837ad5ae8be50b455fe55b3f9dd",
+      "reason": "rust-trial"
+    },
+    {
+      "path": "packages/sheet/src/file/xls-remarks.ts",
+      "digest": "30e71a6cf35069c26057584f5492e86206f76dc926c3b45e2e9319799d923a4d",
+      "reason": "rust-trial"
+    },
+    {
+      "path": "packages/sheet/src/file/xls-rules.ts",
+      "digest": "aa0ec39e695160d00e591c6d0a2ab285df822e4d21c1010fe4328ec1dba312be",
+      "reason": "rust-trial"
+    },
+    {
+      "path": "packages/sheet/src/file/xls-sheet.ts",
+      "digest": "6c7e9d9506f017b11fb33b3fe6cec3bf028e1956a7ff94998c15e2f8d4657175",
+      "reason": "rust-trial"
+    },
+    {
+      "path": "packages/sheet/src/file/xls-styles.ts",
+      "digest": "e2537a536e8cec2f760e03d1b71b6a1494fc3ae1a1e812336aee69bd53928cae",
+      "reason": "rust-trial"
+    },
+    {
+      "path": "packages/sheet/src/file/xls-theme.ts",
+      "digest": "f4ccc353d457da74e1aaacbcc13290349a8e3670b66caa79c381fd576e7a80b0",
+      "reason": "rust-trial"
     },
     {
       "path": "packages/sheet/src/file/xml-slices.ts",
@@ -2361,6 +2521,11 @@
       "path": "packages/sheet/src/model/axis.ts",
       "digest": "a966c9b5399ed3ad9d29a9c735f6c416a92e9862ab212a84befc2532c0f7387f",
       "reason": "product"
+    },
+    {
+      "path": "packages/sheet/src/model/bare-sheets.ts",
+      "digest": "97ed75f9eda789e6bdd4a4b93b2baa56ef10564a65df72dd688ec9285e920fda",
+      "reason": "rust-trial"
     },
     {
       "path": "packages/sheet/src/model/boxes.ts",
@@ -2464,8 +2629,13 @@
     },
     {
       "path": "packages/sheet/src/read/checks.ts",
-      "digest": "ffc10d440b87f1cfeb3ada59b35048711e3bd4d5a1325077509eec110dc2c168",
+      "digest": "3b14fe43f5642501accfd8d1416ccbcd9603a037e7f738f64cd699df74f03579",
       "reason": "product"
+    },
+    {
+      "path": "packages/sheet/src/read/content-pages.test.ts",
+      "digest": "df16b25d667a7116f92428b771d08543ccf1bf518401c51b5a4396c8f453793d",
+      "reason": "large-models"
     },
     {
       "path": "packages/sheet/src/read/macro-replies.test.ts",
@@ -2484,7 +2654,7 @@
     },
     {
       "path": "packages/sheet/src/read/model-checks.test.ts",
-      "digest": "ba020084ca3b8dc87a010d1121d3f53d1c80aece6c06e3aa131b0dd730db245c",
+      "digest": "e9dc4c7248655a1919d031709bead893b9a0b4b19abb5d9be71bec533b7eff27",
       "reason": "test"
     },
     {
@@ -2545,6 +2715,11 @@
     {
       "path": "packages/sheet/src/values/block-parts.ts",
       "digest": "a12f7565e83ddd5ce7aa9ab9da2a339fe9c6c687293543d83c29b6deffe14325",
+      "reason": "rust-trial"
+    },
+    {
+      "path": "packages/sheet/src/values/comparing.ts",
+      "digest": "f76c33385f40b9a7e0a7fc123ac6d4c267dfb5b1db759727b45265b7e21a0b1a",
       "reason": "rust-trial"
     },
     {

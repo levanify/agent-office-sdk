@@ -6,7 +6,7 @@ import { openFiles, sheetWith } from './changed-in-office.ts'
 import { withInstalledClient } from './installed-client.ts'
 import { goesLive } from './live-person.ts'
 import { overHttp } from './over-http.ts'
-import { askMcp, overMcp } from './over-mcp.ts'
+import { asListed, askMcp, overMcp } from './over-mcp.ts'
 import { agentOf, good, idIn, joins, numberIn, type Caller } from './test-office.ts'
 
 type Connect = (who: Caller) => OfficeActionClient
@@ -109,7 +109,7 @@ it('E01 T12 publishes the same session commands to writing clients and keeps req
       .object({ actions: z.object({ session: z.object({ input: z.unknown() }) }) })
       .parse((await new Browser(origin).get('/v1/description')).json)
     const schema = published.actions.session.input
-    expect((await listed(false))?.inputSchema).toEqual(schema)
+    expect((await listed(false))?.inputSchema).toEqual(asListed(schema))
     for (const action of ['join', 'select', 'observe', 'leave', 'inspect', 'report', 'start', 'close', 'send'])
       expect(JSON.stringify(schema)).toContain(JSON.stringify(action))
     expect(await listed(true)).toBeUndefined()

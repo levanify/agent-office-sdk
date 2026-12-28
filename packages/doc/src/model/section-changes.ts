@@ -78,7 +78,7 @@ export function withEdge(properties: Element, kind: EdgeKind, pages: EdgePages, 
     rest = kept.filter((c) => !edges.includes(c))
   return withChildren(properties, [...edges, element(name, { 'w:type': pages, 'r:id': relation }), ...rest])
 }
-export function sectionNumberAt(doc: DocReader, block: BlockId): number {
+export function sectionNumberAt(doc: DocReader, block: BlockId): number | undefined {
   const story = doc.storyOf(block)
   if (story === doc.body)
     return sectionOf(doc, readBlockId(story.pathTo(block)[0]?.attributes['k']) ?? null)?.number ?? 1
@@ -86,7 +86,7 @@ export function sectionNumberAt(doc: DocReader, block: BlockId): number {
     edgeKinds
       .flatMap((kind) => childrenOf(section.properties, referenceName(kind)))
       .some((edge) => doc.story(doc.relation(doc.main, edge.attributes['r:id'])?.target ?? '') === story)
-  return doc.sections.find(shows)?.number ?? 1
+  return doc.sections.find(shows)?.number
 }
 const pageLooks = { lowerRoman: 'i', upperRoman: 'I', lowerLetter: 'a', upperLetter: 'A' } as const
 export interface PageNumbering {

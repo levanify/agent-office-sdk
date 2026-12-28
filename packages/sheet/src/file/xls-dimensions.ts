@@ -19,9 +19,12 @@ export class LegacyLines {
   #units: number | undefined
   #characters: number | undefined
   #axes = 0
-  constructor(sheet: Sheet, note: (text: string) => void) {
+  #hasHeight = false
+  readonly #styleAt: (index: number) => number
+  constructor(sheet: Sheet, note: (text: string) => void, styleAt: (index: number) => number) {
     this.#sheet = sheet
     this.#note = note
+    this.#styleAt = styleAt
   }
   take(type: number, body: Biff): void {
     if (type === 0x208) this.#rows.push(body)
@@ -30,13 +33,15 @@ export class LegacyLines {
     else if (type === 0x99) this.#units = body.word(0)
     else if (type === 0x81) readSummary(this.#sheet, body.word(0))
     else if (type === 0x225) {
-      if ((body.word(0) & 2) !== 0) badXls('The default row height hides all rows.')
+      if ((body.word(0) & 2) !== 0) this.#note('Rows that are hidden by default are shown.')
+      this.#hasHeight = true
       const twips = body.word(2)
       if (twips > mostTwips) badXls('Invalid default row height.')
       this.#sheet.putPart('standardHeight', Amount.parse(twips / 20))
     }
   }
   finish(): void {
+    if (!this.#hasHeight) this.#sheet.putPart('standardHeight', Amount.parse(legacyLimits.usualTwips / 20))
     const sheet = this.#sheet,
       { standardWidth } = sheet.parts,
       width = this.#standardWidth()
@@ -57,7 +62,7 @@ export class LegacyLines {
       last = body.word(2),
       flags = body.word(8),
       isHidden = (flags & 1) !== 0
-    if (isHidden && (first > last || last >= legacyLimits.lastColumn)) badXls('Invalid column range.')
+    if (isHidden && (first > last || last > legacyLimits.lastColumn)) badXls('Invalid column range.')
     const end = Math.min(last, legacyLimits.lastColumn - 1)
     this.#axes += Math.max(0, end - first + 1)
     if (this.#axes > mostUnits + 1) badXls('Too many column definitions.')
@@ -69,6 +74,7 @@ export class LegacyLines {
         level: (flags >> 8) & 7,
         isHidden,
         isFolded: (flags & 0x1000) !== 0,
+        style: this.#styleAt(body.word(6)),
       })
     if (line === undefined) return
     for (let i = first; i <= end; i++)
@@ -89,6 +95,7 @@ export class LegacyLines {
       level: flags & 7,
       isHidden,
       isFolded: (flags & 16) !== 0,
+      style: (flags & 128) === 0 ? 0 : this.#styleAt(body.word(14) & 0xfff),
     })
     if (line !== undefined)
       this.#sheet.putRowSize(this.#sheet.rows.keyAt(body.word(0) + 1) ?? badXls('Invalid row.'), line)

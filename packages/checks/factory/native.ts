@@ -7,6 +7,7 @@ import { realDesk } from './native/desk.ts'
 import { sha } from './native/digest.ts'
 import { says } from './native/drive.ts'
 import { beforeOffice, byOffice, caught, same } from './native/judge.ts'
+import { openFolder } from './native/outside-files.ts'
 import { pagesOf } from './native/pdf-words.ts'
 import type { Program } from './native/programs.data.ts'
 import { type Proven, receiptsFor, writeReceipts } from './native/receipts.ts'
@@ -23,12 +24,15 @@ const root = fileURLToPath(new URL('../../../', import.meta.url)),
   access    lets a person at the Mac give all programs access at once, then repeats without a person
   run       has Office open, read, save and print every specimen that it has not done yet, then compares
   compare   compares what Office saved earlier
+  folder    has Office open, print and save every xlsx, docx and pptx file in --from, and writes office.txt there.
+            A file with macros, connections or links to other files is not opened
   receipts  writes a receipt for each line whose comparisons all match, on a clean commit`
 const { positionals, values } = parseArgs({
   allowPositionals: true,
   options: {
     program: { type: 'string' },
     only: { type: 'string' },
+    from: { type: 'string' },
     seconds: { type: 'string', default: '90' },
   },
 })
@@ -164,6 +168,22 @@ async function run(): Promise<number> {
     say('STOPPED ' + program + ': ' + why + '. Give the same command again to go on')
   return wrong + stopped.length
 }
+async function folder(): Promise<number> {
+  const { from } = values
+  if (from === undefined) throw new Error('Name the folder with --from')
+  const { told, stopped } = await openFolder(realDesk, store, from, limits, say),
+    bad = told.filter(({ good }) => !good),
+    lines = [
+      ...told.map(({ name, said }) => name + ': ' + said),
+      ...stopped.map(
+        ({ program, why }) => 'STOPPED ' + program + ': ' + why + '. Give the same command again to go on',
+      ),
+      told.length - bad.length + ' of ' + told.length + ' files are good',
+    ]
+  writeFileSync(join(from, 'office.txt'), lines.join('\n') + '\n')
+  for (const line of lines) say(line)
+  return bad.length + stopped.length
+}
 async function receipts(): Promise<number> {
   if (git('status', '--porcelain') !== '') throw new Error('Commit first. A receipt names the exact build')
   if (values.program !== undefined || values.only !== undefined)
@@ -185,9 +205,11 @@ const wrong =
         ? await run()
         : what === 'compare'
           ? (await compare()).wrong
-          : what === 'receipts'
-            ? await receipts()
-            : undefined
+          : what === 'folder'
+            ? await folder()
+            : what === 'receipts'
+              ? await receipts()
+              : undefined
 if (wrong === undefined) say(help)
 if (what === 'run' || what === 'compare')
   writeFileSync(join(root, '.local/office/last.txt'), new Date().toISOString() + ' ' + wrong + ' differences\n')

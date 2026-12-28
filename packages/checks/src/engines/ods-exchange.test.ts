@@ -140,7 +140,7 @@ it('F03 rejects bad ODS dimensions, excessive repeated payloads, duplicate names
   const row = `<t:table-row>${n(1)}</t:table-row>`
   const invalid = [
     input(table(row.replace('row>', 'row t:number-rows-repeated="0">'))),
-    input(table(row.replace('row>', 'row t:number-rows-repeated="200001">'))),
+    input(table(row.replace('row>', 'row t:number-rows-repeated="2000001">'))),
     input(table(row.replace('cell ', 'cell t:number-columns-repeated="16385" '))),
     input(table(row) + table(row)),
     input(table(row), '<m:encryption-data/>'),

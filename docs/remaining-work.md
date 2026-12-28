@@ -15,6 +15,18 @@ Taken from [known-gaps.md](known-gaps.md), [release-1.md](release-1.md), [releas
 - Correct the answer to an agent that sends somebody else's `request` with an edit. It says to leave the request out, but an edit needs one.
 - CI: name the Compose project in the last step, so that it removes only its own containers.
 
+## Found while agents worked on messy workbooks
+
+Twelve real files on 27 December 2026. What went wrong with numbers or formulas is repaired. This is still open:
+
+- A pivot table that ONLYOFFICE wrote stops edits that move rows, also on other sheets, and cannot be removed here.
+- 3-D charts are drawn as an empty frame, and so are tick boxes. Pictures of a workbook have no Chinese, Japanese or Korean letters if the server has no font for them.
+- Charts and pictures of an XLS file are left out, and merged cells, comments, links and rules of an XLSB file. The notes of the file say so.
+- Conditional formats cannot be given borders.
+- A new pie chart stands where it covers a heading below it.
+- A numbers-only copy does not say that it leaves out comments and equations.
+- Whether Excel writes French short months with a full stop (`janv.`). We write none. The workbook of questions for the next check with Excel asks it.
+
 ## Proof that is missing
 
 - Measure speed again. 16 features are released without it.

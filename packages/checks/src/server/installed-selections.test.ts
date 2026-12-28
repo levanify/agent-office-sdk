@@ -3,7 +3,7 @@ import { joinedTypes } from '@office/server'
 import { expect, it } from 'vitest'
 import { z } from 'zod'
 import { Browser } from './browser.ts'
-import { askMcp } from './over-mcp.ts'
+import { asListed, askMcp } from './over-mcp.ts'
 import { agentOf, company, makePlace, openOffice } from './test-office.ts'
 
 it('T16 E01 publishes only installed session controls to spreadsheet agents and HTTP readers [cap:SH-63] [cap:ACTION-SESSION]', async () => {
@@ -37,7 +37,7 @@ it('T16 E01 publishes only installed session controls to spreadsheet agents and 
     const http = z
       .object({ actions: z.object({ session: z.object({ input: z.unknown(), reply: z.unknown() }) }) })
       .parse((await new Browser(origin).get('/v1/description')).json).actions.session
-    expect(tool?.inputSchema).toEqual(http.input)
+    expect(tool?.inputSchema).toEqual(asListed(http.input))
     expect(JSON.stringify(http.reply)).toContain('"people"')
     expect(JSON.stringify(http)).not.toMatch(
       /allowControl|pdf\.navigate|document\.collapse|"pending"|"matrix"|"folded"/,

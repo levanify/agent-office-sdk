@@ -460,6 +460,11 @@ pub fn leftover(a: f64, b: f64, result: f64) -> f64 {
         0.0
     }
 }
+const LAST_OF_FIFTEEN: f64 = 1.1e-14;
+pub fn apart(a: f64, b: f64) -> f64 {
+    let gap = a - b;
+    if gap == 0.0 || gap.abs() > a.abs().max(b.abs()) * LAST_OF_FIFTEEN { gap } else { digits15(a) - digits15(b) }
+}
 pub fn agree(a: f64, b: f64) -> bool {
     a == b
         || (a.is_nan() && b.is_nan())

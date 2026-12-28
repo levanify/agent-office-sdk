@@ -19,6 +19,15 @@ it('D11 D12 extracts a poster and seeks real offline video frames without changi
     await page.getByRole('button', { name: /^Format \(/ }).click({ timeout: 8000 })
     const video = page.getByRole('region', { name: 'Slide video', exact: true })
     expect(await video.count()).toBe(1)
+    await page.evaluate(() => {
+      const { prototype } = OffscreenCanvasRenderingContext2D,
+        drawImage = Reflect.get(prototype, 'drawImage')
+      let late = 2
+      Reflect.set(prototype, 'drawImage', function (this: unknown, ...given: readonly unknown[]) {
+        if (given[0] instanceof HTMLVideoElement && late-- > 0) return
+        Reflect.apply(drawImage, this, given)
+      })
+    })
     await video
       .getByLabel('Add video', { exact: true })
       .setInputFiles({ name: 'Movie.mp4', mimeType: 'video/mp4', buffer: Buffer.from(syntheticMovie()) })
@@ -70,14 +79,15 @@ it('D11 D12 extracts a poster and seeks real offline video frames without changi
         return { paused: e.paused, source: e.getAttribute('src'), time: Math.round(e.currentTime * 1000) }
       })
     await until(frame, 'red', 5)
-    const poster = await slide.locator('canvas').evaluate((canvas) => {
-      if (!(canvas instanceof HTMLCanvasElement)) throw new Error('Missing slide canvas')
-      const [red = 0, , blue = 0] =
-        canvas.getContext('2d')?.getImageData(Math.floor(canvas.width / 2), Math.floor(canvas.height / 2), 1, 1).data ??
-        []
-      return red > 210 && blue < 30
-    })
-    expect(poster).toBe(true)
+    const poster = () =>
+      slide.locator('canvas').evaluate((canvas) => {
+        if (!(canvas instanceof HTMLCanvasElement)) throw new Error('Missing slide canvas')
+        const [red = 0, , blue = 0] =
+          canvas.getContext('2d')?.getImageData(Math.floor(canvas.width / 2), Math.floor(canvas.height / 2), 1, 1)
+            .data ?? []
+        return red > 210 && blue < 30
+      })
+    await until(poster, true, 5)
     expect((await state()).source).toMatch(/^blob:/)
     await context.setOffline(true)
     try {

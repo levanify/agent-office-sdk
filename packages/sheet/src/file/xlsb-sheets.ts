@@ -1,19 +1,21 @@
+import { binaryProtection } from './binary-protection.ts'
 import type { Formula, Scalar } from '../model/cell.ts'
 import { foldOutlines } from './outline-visibility.ts'
 import { readColumns, readDefaults, readHeight, readProperties } from './xlsb-dimensions.ts'
 import type { Sheet, WorkbookReader } from '../model/workbook.ts'
-import { xlsFormula } from './xls-expression.ts'
+import type { Lost } from './lost-formulas.ts'
+import { xlsFormula, type NameMeant, type SheetsMeant } from './xls-expression.ts'
 import { xlsErrors } from './xls-formulas.data.ts'
 import { compact, type Biff } from './xls-records.ts'
 import { binaryGroups, binaryRecords, binaryText, invalidBinary } from './xlsb-records.ts'
 
 interface Source {
   readonly book: WorkbookReader
-  readonly names: readonly (string | undefined)[]
+  readonly names: readonly (NameMeant | undefined)[]
   readonly strings: readonly string[]
-  readonly sheets: readonly (string | undefined)[]
+  readonly sheets: readonly (SheetsMeant | undefined)[]
   readonly styleAt: (index: number) => number
-  readonly lost: (reason: string) => undefined
+  readonly lost: Lost
   readonly spend: (characters: number) => void
 }
 function saved(type: number, body: Biff, strings: readonly string[]): Scalar {
@@ -53,7 +55,9 @@ export function readBinarySheet(data: Uint8Array, sheet: Sheet, source: Source) 
     axes = 0
   for (const { type, body } of binaryRecords(data, 0x81, 0x82)) {
     if (type === 0x217) {
-      if (body.bytes.length !== 66 || body.long(2) !== 0) invalidBinary('Protected sheets cannot be converted.')
+      if (body.bytes.length !== 66) invalidBinary('Invalid sheet protection.')
+      const protection = binaryProtection(body)
+      if (protection !== null) sheet.putPart('protection', protection)
     } else if (type === 0x3c) {
       const first = body.long(0),
         last = body.long(4)

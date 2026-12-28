@@ -137,7 +137,7 @@ it('D11 D12 plays only the clip, pauses at a cue, seeks and releases its local s
     await play.click()
     await until(async () => (await sample()).paused, false, 3)
     await until(async () => (await sample()).paused, true, 5)
-    expect((await sample()).time).toBe(1750)
+    await until(async () => (await sample()).time, 1750, 3)
     await play.click()
     await until(async () => (await sample()).paused, false, 3)
     await page.keyboard.press('ArrowRight')

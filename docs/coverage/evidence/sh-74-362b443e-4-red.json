@@ -1,0 +1,11 @@
+{
+  "id": "SH-74",
+  "kind": "red",
+  "build": "362b443ed0c3df5d4942219087234aa0c637a1a2",
+  "run": "bun test --timeout 120000 ./packages/checks/src/engines/legacy-looks.test.ts",
+  "fixture": "packages/checks/src/engines/legacy-looks.test.ts",
+  "expected": "Expected to contain: \"<mergeCell ref=\\\"A1:B2\\\"/>\"",
+  "actual": "AssertionError: expect(received).toContain(expected)\n\nExpected to contain: \"<mergeCell ref=\\\"A1:B2\\\"/>\"\nReceived: \"<?xml version=\\\"1.0\\\" encoding=\\\"UTF-8\\\" standalone=\\\"yes\\\"?>\\r\\n<worksheet xmlns=\\\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\\\" xmlns:r=\\\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\\\"><sheetPr><outlinePr summaryBelow=\\\"0\\\" summaryRight=\\\"0\\\"/></sheetPr><dimension ref=\\\"A1\\\"/><sheetViews><sheetView tabSelected=\\\"1\\\" workbookViewId=\\\"0\\\"/></sheetViews><sheetFormatPr defaultRowHeight=\\\"15\\\"/><sheetData><row r=\\\"1\\\"><c r=\\\"A1\\\"><v>4</v></c></row></sheetData><pageMargins left=\\\"0.7\\\" right=\\\"0.7\\\" top=\\\"0.75\\\" bottom=\\\"0.75\\\" header=\\\"0.3\\\" footer=\\\"0.3\\\"/><pageSetup paperSize=\\\"9\\\" orientation=\\\"portrait\\\"/></worksheet>\"\n\n      at <anonymous> (packages/checks/src/engines/legacy-looks.test.ts:81:17)",
+  "file": "packages/checks/src/engines/legacy-looks.test.ts",
+  "title": "F01 keeps merged cells, frozen panes, page settings and breaks of an XLS file [cap:SH-74]"
+}

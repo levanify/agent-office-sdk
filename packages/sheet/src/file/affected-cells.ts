@@ -55,7 +55,7 @@ class Lists<Item> {
   readonly of = (key: string): readonly Item[] => this.#lists.get(key) ?? []
 }
 
-export function affectedCells(book: WorkbookReader): Affected | undefined {
+export function affectedCells(book: WorkbookReader, ownFunctions?: ReadonlySet<string>): Affected | undefined {
   const start: string[] = [],
     formulas = new Map<string, FormulaCell>(),
     places = new Map<string, { readonly sheet: SheetId; readonly row: number; readonly column: number }>(),
@@ -64,7 +64,7 @@ export function affectedCells(book: WorkbookReader): Affected | undefined {
     !book.sheets.some((sheet) => [...sheet.filledRows.values()].some((cells) => [...cells.values()].some(notCurrent)))
   )
     return undefined
-  const reads = new FormulaReads(book),
+  const reads = new FormulaReads(book, undefined, ownFunctions),
     readers = new Readers(),
     anywhere: string[] = []
   for (const sheet of book.sheets)

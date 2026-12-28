@@ -1,0 +1,11 @@
+{
+  "id": "CMD-SPREADSHEET-MOVE-CELLS",
+  "kind": "red",
+  "build": "193400a74bcc0f531a1099d3ca163ea02572acd1",
+  "run": "bun test --timeout 120000 ./packages/sheet/src/edits/cells/moved-trend.test.ts",
+  "fixture": "packages/sheet/src/edits/cells/moved-trend.test.ts",
+  "expected": "expect(received).toEqual(expected)",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n@@ -2,5 +2,3 @@\n    [],\n-   [\n-     \"Two!B2 Sheet1!A1:C1\",\n-   ],\n+   [],\n  ]\n\n- Expected  - 3\n+ Received  + 1\n\n      at <anonymous> (packages/sheet/src/edits/cells/moved-trend.test.ts:25:45)",
+  "file": "packages/sheet/src/edits/cells/moved-trend.test.ts",
+  "title": "S14 a cell that moves to another sheet takes its inline trend along, and undo brings it back [cap:CMD-SPREADSHEET-MOVE-CELLS]"
+}

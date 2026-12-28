@@ -104,9 +104,9 @@ it('F02 aligns XLSB value areas by column, accepts a sole cell and rejects ambig
   expect(horizontal('xlsb', 'wide')).toBe('#VALUE!')
   expect(horizontal('xlsb', 'outside')).toBe('#VALUE!')
 })
-it('F02 keeps unhandled reference and array forms cached when the same scalar function would spill [cap:SH-74] [cap:SH-78]', () => {
+it('F02 aligns reference and array forms of an area with the calling column [cap:SH-74] [cap:SH-78]', () => {
   for (const kind of [0x25, 0x65]) {
-    expect(horizontal('xls', 'across', kind)).toBe(8.75)
-    expect(horizontal('xlsb', 'across', kind)).toBe(5.75)
+    expect(horizontal('xls', 'across', kind)).toBe(94)
+    expect(horizontal('xlsb', 'across', kind)).toBe(93)
   }
 })

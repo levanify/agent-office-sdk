@@ -80,7 +80,10 @@ function differing(book: WorkbookReader, sheet: SheetReader, grid: Grid): readon
       ).find(([r, c, r2, c2]) => {
         const one = shapeAt(row + r, column + c),
           two = shapeAt(row + r2, column + c2)
-        return one !== undefined && one === two && one !== own
+        const alternates =
+          own !== undefined &&
+          (shapeAt(row + 2 * r, column + 2 * c) === own || shapeAt(row + 2 * r2, column + 2 * c2) === own)
+        return one !== undefined && one === two && one !== own && !alternates
       })
       const agrees =
         own !== undefined &&

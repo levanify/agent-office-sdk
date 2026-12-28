@@ -17,6 +17,7 @@ import { Keeper } from '../artifacts/keeper.ts'
 import { Looks } from '../artifacts/marks.ts'
 import { type Served } from '../artifacts/open-file.ts'
 import { registryOf } from '../artifacts/registry.ts'
+import { blankFilesHere } from '../artifacts/blank-files.ts'
 import { onTheSpot, Workbench, type Painter, type Workshop } from '../artifacts/workbench.ts'
 import { namesIn } from '../contract/announced.ts'
 import { oldVersions, type OldVersion } from '../contract/old-versions.ts'
@@ -138,7 +139,8 @@ export function createServer(options: ServerOptions): Office {
       outside,
     )
   const licence = options.licence === undefined ? undefined : new LicenceWatch(options.licence, database, now),
-    workshop = options.workshop ?? onTheSpot(new Workbench(types, options.painter, report)),
+    bench = new Workbench(types, options.painter, report),
+    workshop = options.workshop === undefined ? onTheSpot(bench) : blankFilesHere(bench, options.workshop),
     keeper = new Keeper({
       types,
       workshop,

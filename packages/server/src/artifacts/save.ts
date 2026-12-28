@@ -12,7 +12,7 @@ import {
   type Recorded,
   type Refusal,
   type StoredEdit,
-  type SettleContext,
+  type Settling,
   type Touch,
 } from '@office/core'
 import { artifact } from '../store/artifact.ts'
@@ -41,7 +41,7 @@ export interface Author {
   readonly changeId: string
 }
 export type Judge = (touches: readonly Touch[]) => Refusal | undefined
-export type Making = (held: HeldFile, context: Context, settle: SettleContext) => Recorded | Attempt | Refusal
+export type Making = (held: HeldFile, context: Context, settle: Settling) => Recorded | Attempt | Refusal
 export interface GoesBack {
   readonly editor: BoundEditor
   readonly edits: readonly StoredEdit[]

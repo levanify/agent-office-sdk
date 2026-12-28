@@ -136,7 +136,10 @@ export const confirmResults = defineEdit<WorkbookReader, Workbook>()({
         return refuse('invalid', 'Name each reviewed cell once, by itself')
       const cell = sheet.cell(row, column)
       if (cell?.formula === undefined || !isOld(cell) || !apart.has(key))
-        return refuse('deleted', 'A reviewed input is no longer available. Check the list again')
+        return refuse(
+          'deleted',
+          `${spotName(sheet, { row, column })} holds no old number that waits for a yes. Its number is up to date, or its formula is gone. Check the list again`,
+        )
       const actual = shownValue(cell)
       if (!same(actual !== null && typeof actual === 'object' ? actual.error : actual, value))
         return refuse('deleted', 'A reviewed value has changed. Check the list again')

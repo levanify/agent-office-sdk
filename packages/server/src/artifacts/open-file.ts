@@ -27,6 +27,7 @@ import {
   type Role,
   type Settled,
   type SettleContext,
+  type Settling,
   type Unsettled,
   type Steps,
   type StoredEdit,
@@ -59,15 +60,10 @@ export interface OpenFile {
   readonly type: ArtifactKind
   readonly checkEffects: (touches: readonly Touch[], principal: EditPrincipal | undefined) => Refusal | undefined
   readonly restrictions: () => string | undefined
-  readonly request: (
-    edits: readonly RawEdit[],
-    context: Context,
-    settle: SettleContext,
-    guard?: Guard,
-  ) => Recorded | Attempt
+  readonly request: (edits: readonly RawEdit[], context: Context, settle: Settling, guard?: Guard) => Recorded | Attempt
   readonly accept: (
     edits: readonly StoredEdit[],
-    settle: SettleContext,
+    settle: Settling,
     guard?: Guard,
     from?: 'person' | 'undo' | 'projection',
     startsFrom?: readonly unknown[],

@@ -28,7 +28,15 @@ export async function videoPoster(file: File): Promise<Uint8Array> {
     )
     const context = frame.getContext('2d')
     if (context === null) throw new Error('Cannot capture the first frame')
-    context.drawImage(video, 0, 0, frame.width, frame.height)
+    const isDrawn = (): boolean => {
+      context.drawImage(video, 0, 0, frame.width, frame.height)
+      return context.getImageData(0, 0, 1, 1).data[3] === 255
+    }
+    for (let tries = 0; !isDrawn() && tries < 100; tries++)
+      await new Promise<void>((resolve) => {
+        life.after(50, resolve)
+      })
+    if (video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) throw new Error('This movie needs a poster image')
     const image = await frame.convertToBlob({ type: 'image/png' })
     return new Uint8Array(await image.arrayBuffer())
   } finally {

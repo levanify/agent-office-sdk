@@ -148,6 +148,7 @@
   "action fetch gives notCompared": "2026-12-24",
   "action fetch gives notCurrent": "2026-12-19",
   "action fetch gives notExact": "2026-12-19",
+  "action fetch gives notThere": "2026-12-28",
   "action fetch gives notes": "2026-12-19",
   "action fetch gives objects": "2026-12-24",
   "action fetch gives operations": "2026-12-24",
@@ -2007,7 +2008,5 @@
   "refusal wrong_password": "2026-12-24",
   "version 2026-12-19": "2026-12-19"
  },
- "able": {
-  "action fetch gives notThere": "2026-12-27"
- }
+ "able": {}
 }

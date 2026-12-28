@@ -1,20 +1,6 @@
 # Changelog
 
-## Unreleased
-
-### Fixed
-
-- A Word file with a new drawing canvas opens after export. Before, the canvas used a prefix that the file did not declare, and Word cannot read such a file.
-- A workbook written by openpyxl stays valid when a sheet is added. Before, the exported file could not be opened, because the new sheet used a prefix that the file declares only on its other sheets. The check of Office files now finds such a prefix.
-- A cell from Google Sheets that uses a function Excel does not have, such as `GOOGLEFINANCE`, shows the last answer that its file holds, as in Excel. Before, it and everything behind it stayed without an answer.
-- The check of a financial model ties the cash of a yearly summary to the cash flow on the same sheet. Before, it compared years with the months of another sheet and reported a difference that was not there.
-
-### Changed
-
-- The first change after a workbook opens no longer works out again the lists that opening just worked out. In large models with many lists it takes a small part of the time it took.
-- The Rust engine also works out circular formulas behind a list that grows or shrinks. Before, the usual engine did that part.
-
-## 0.1.0-beta.8 (27 December 2026)
+## 0.1.0-beta.8 (28 December 2026)
 
 The eighth beta, with a faster calculation engine for large workbooks. Its files say `0.1.7`. The [release notes](docs/release-notes.md) have the limits.
 
@@ -27,12 +13,41 @@ The eighth beta, with a faster calculation engine for large workbooks. Its files
 
 - Whoever builds the packages or the image from this repository needs Rust.
 - The Rust engine also takes `GROUPBY`, named functions that call themselves, and `N`, `TAKE` and `DROP` inside a total. Work that repeats inside one formula is done once. Loops that stand still when a workbook opens stay in the Rust engine. The two hardest models we test with now finish.
+- The first change after a workbook opens no longer works out again the lists that opening just worked out. In large models with many lists it takes a small part of the time it took.
+- The Rust engine also works out circular formulas behind a list that grows or shrinks. Before, the usual engine did that part.
+- Adding an empty sheet to a large model no longer calculates the whole model again. In one model with 220,000 heavy formulas it took 11 seconds, and the server kept everybody else waiting. It now takes 13 ms, and the first change after it 3 seconds instead of 9.
+- A new empty file is made at once, also while all file workers read or write large files.
+- Over MCP a reply gives each picture once, as a picture. Before, the same picture also came as a long text, which Claude and other clients counted as words.
+- Over MCP the cells of a reply are shorter: `{}` is an empty cell, a row ends at its last filled cell, and a cell without a `state` is up to date. In twelve recorded tasks this takes a third off what agents read of cells. Replies over HTTP and in the SDK stay as they were.
+- One read of cells ends after about 60,000 letters, and `next` gives the rest. Before, one reply could hold 350,000.
 
 ### Fixed
 
 - `SEQUENCE` counts as Excel does when a division falls just short of a whole number: `SEQUENCE((0.03-0.01)/0.0025+1)` gives 9 numbers. Before, it gave 8, and tables of sensitivities lost their last row.
 - `=#DIV/0!` can be typed in a formula. Before, it was refused as the name of a sheet.
 - `TEXTSPLIT`, `TEXTBEFORE`, `TEXTAFTER` and `SORT` count the blank cells at the end of a range of separators or sort columns, also below the last used row. `TRIMRANGE` and lists made from ranges of different sizes keep their full size there.
+- A Word file with a new drawing canvas opens after export. Before, the canvas used a prefix that the file did not declare, and Word cannot read such a file.
+- A workbook written by openpyxl stays valid when a sheet is added. Before, the exported file could not be opened, because the new sheet used a prefix that the file declares only on its other sheets. The check of Office files now finds such a prefix.
+- A cell from Google Sheets that uses a function Excel does not have, such as `GOOGLEFINANCE`, shows the last answer that its file holds, as in Excel. Before, it and everything behind it stayed without an answer.
+- The check of a financial model ties the cash of a yearly summary to the cash flow on the same sheet. Before, it compared years with the months of another sheet and reported a difference that was not there.
+- In a Word file, page numbers and headers go to the section you work in after you choose “Same as the section before”. Before, the panel went to section 1 and changed that one.
+- A video on a slide gets its first frame as its picture, also on a busy computer. Before, the picture could stay blank for good.
+- A sound or a video on a slide stops exactly at the end of its clip. Before, it could stand a few milliseconds behind it.
+- `=`, `<` and `>` compare numbers by their first 15 digits, as in Excel. Before, a sum of 100.0000000000004 counted as more than 100, and one of 99.99999999999994 as equal to it. Adding and subtracting still use all digits.
+- Protected `.xls` and `.xlsb` files open. The locks, the password check and what stays allowed are kept in the workbook and in its exports. Before, such files were refused.
+- `.xls` files open that Excel also opens although something in them is off: a sheet name over 31 characters, a broken number format, a list of texts that ends early, or a number that is none.
+- An `.xls` file keeps its look: fonts, colours, borders, fills, alignment, merged cells, frozen panes, tab colours, page settings, comments, links, input rules, conditional formats and text with several fonts. Before, only number formats, row heights and column widths came over.
+- Formulas of an `.xls` file stay live when they use hidden names, add-in functions, array formulas, data tables, lists in braces, ranges over several sheets or deleted cells. Before, they became plain values. What still becomes a value, such as a link to another workbook, is named cell by cell in the notes.
+- `.xls`, `.xlsb` and `.ods` files can have two million cells. Before, the limit was 200,000.
+- `DATEVALUE` and typed dates read `2020-FEB-01`.
+- A chart can be made from cells whose number format is empty in the file.
+- A group of edits on a heavy workbook in which some use the results of others no longer fails as too large. It is calculated in parts and saved as one change.
+- An agent that read a place several times before its own edit can go on editing. It was told that it had seen the place twice with different values.
+- A formula that uses a function from the file's own macros stays in the downloaded workbook. Where a copy has to leave a formula out, its notes name the cells.
+- A formula that uses a block of cells where Excel wants one value takes the cell in its own row and column, as Excel does.
+- Copied cells take their inline trends along, and so do cells that move to another sheet. Before, the trends were lost.
+- A new table keeps the spaces at the ends of its headings, as Excel does. Before, making a table changed those cells.
+- `checks` no longer calls two formulas that take turns along a row a mistake, and the ID of a table is a place that can be read.
 
 ## 0.1.0-beta.7 (27 December 2026)
 

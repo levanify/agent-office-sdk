@@ -193,15 +193,18 @@ it('F02 reads independent XLS arithmetic, Boolean and mixed-width text name reco
     book.dispose()
   }
 })
-it('F06 keeps hidden and function-based XLS name uses frozen without shifting visible indices [cap:SH-74]', () => {
-  for (const index of [1, 4]) {
+it('F02 keeps hidden and function-based XLS names live without shifting visible indices [cap:SH-74]', () => {
+  for (const [index, answer] of [
+    [1, 52],
+    [4, 4],
+  ] as const) {
     const book = legacy(index)
     try {
+      expect(value(value(book.range('Plan!D1')).read()).cells[0]?.[0]?.value).toBe(8.75)
       value(book.recalculate())
-      const row = value(value(book.range('Plan!D1')).read()).cells[0]
-      expect(row?.[0]?.value).toBe(8.75)
-      expect(row?.[0]?.formula).toBeUndefined()
-      expect(book.notes.join(' ')).toMatch(/cached/i)
+      const cell = value(value(book.range('Plan!D1')).read()).cells[0]?.[0]
+      expect(cell?.value).toBe(answer)
+      expect(cell?.formula).toBeDefined()
     } finally {
       book.dispose()
     }

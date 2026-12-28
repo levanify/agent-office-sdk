@@ -17,6 +17,7 @@ import { PlaceIndex } from './place.ts'
 import type { LineSize, SheetPartName, SheetParts } from './sheet-parts.ts'
 import { sourceWithout } from './source-pieces.ts'
 import type { CellStyle, StyleTable } from './style.ts'
+import { isOnlyLonger } from './bare-sheets.ts'
 import {
   Sheet,
   type Calculation,
@@ -304,7 +305,8 @@ export class Workbook implements WorkbookReader, WritesMargin {
   readonly putSheets = (next: readonly Sheet[]): readonly Sheet[] => {
     const before = this.#sheets
     this.#sheets = next
-    this.moved()
+    if (isOnlyLonger(before, next)) this.renamed()
+    else this.moved()
     return before
   }
   readonly putNames = (next: readonly DefinedName[]): readonly DefinedName[] => {

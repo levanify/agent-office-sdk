@@ -2,7 +2,7 @@ use std::rc::Rc;
 
 use crate::engine::{Engine, Frame};
 use crate::lent::Called;
-use crate::maths::{leftover, raised};
+use crate::maths::{apart, leftover, raised};
 use crate::program::{By, MOST_COLUMNS, MOST_NESTED, MOST_ROWS, Node};
 use crate::scalar::{Block, Failure, Found, Range, Scalar, Stop, Value};
 use crate::steps::WORTH_KEEPING;
@@ -208,7 +208,7 @@ impl Engine {
                     return Ok(right);
                 }
                 let same = match (left, right) {
-                    (Scalar::Number(a), Scalar::Number(b)) => a == b || leftover(a, b, a - b) == 0.0,
+                    (Scalar::Number(a), Scalar::Number(b)) => apart(a, b) == 0.0,
                     (Scalar::Text(a), Scalar::Text(b)) => self.words.compare(a, b) == 0,
                     _ => self.compare(left, right) == 0,
                 };
@@ -218,7 +218,13 @@ impl Engine {
                 if let Scalar::Failure(_) = right {
                     return Ok(right);
                 }
-                let order = self.compare(left, right);
+                let order = match (left, right) {
+                    (Scalar::Number(a), Scalar::Number(b)) => {
+                        let gap = apart(a, b);
+                        i32::from(gap > 0.0) - i32::from(gap < 0.0)
+                    }
+                    _ => self.compare(left, right),
+                };
                 Ok(Scalar::Truth(match by {
                     By::Less => order < 0,
                     By::More => order > 0,

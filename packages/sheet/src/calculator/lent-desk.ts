@@ -122,13 +122,12 @@ export class LentDesk implements Desk {
   readonly one = (value: Value): Scalar => {
     if (typeof value !== 'object' || value === null) return value
     if (value instanceof Range) {
-      const { row, column } = this.#place
-      if (value.single) return this.read(value, 0, 0)
-      if (value.columns === 1 && row >= value.fromRow && row <= value.toRow)
-        return this.read(value, row - value.fromRow, 0)
-      if (value.rows === 1 && column >= value.fromColumn && column <= value.toColumn)
-        return this.read(value, 0, column - value.fromColumn)
-      return failures.value
+      const { row, column } = this.#place,
+        down = value.rows === 1 ? 0 : row - value.fromRow,
+        right = value.columns === 1 ? 0 : column - value.fromColumn
+      return down >= 0 && down < value.rows && right >= 0 && right < value.columns
+        ? this.read(value, down, right)
+        : failures.value
     }
     if (value instanceof Block) return value.at(0, 0)
     if (value instanceof LeftOut) return null

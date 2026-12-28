@@ -13,6 +13,7 @@ import {
   type Recorded,
   type Refusal,
   type Role,
+  type HalfDone,
   type SettleContext,
   type Unsettled,
   Address,
@@ -116,6 +117,11 @@ function judged(
   if (no !== undefined) file.takeBack(made)
   return no ?? made
 }
+function stillAllowed({ file }: HeldFile, made: Recorded, judge: Judge | undefined): Recorded | Refusal {
+  const no = judge?.(made.touched)
+  if (no !== undefined) file.takeBack(made)
+  return no ?? made
+}
 export async function calculated(
   work: Work,
   opened: Opened,
@@ -136,6 +142,25 @@ export async function calculated(
     }))
   return isRefusal(done) ? done : judged(held, done.made.recorded, judge, done.made.meant, principal)
 }
+function halfDone(work: Work, which: string): HalfDone | Refusal | undefined {
+  let sofar: HalfDone | undefined
+  for (;;) {
+    const next = work.workedOut('calculate', partOf(which, sofar))
+    if (next === undefined || isRefusal(next)) return next ?? sofar
+    const { edits, undo, touched, results, resultsBefore, moved } = next.made.recorded,
+      { meant } = next.made
+    sofar = {
+      edits,
+      undo,
+      touched: touched.slice(0, touched.length - meant.length),
+      midway: [
+        ...(sofar?.midway ?? []),
+        { after: results, before: resultsBefore, count: moved, meant, editsBefore: edits.length },
+      ],
+    }
+  }
+}
+const partOf = (which: string, sofar: HalfDone | undefined): string => `${which} part ${sofar?.midway.length ?? 0}`
 const mostHere = 1_000
 export async function wentBack(
   work: Work,
@@ -197,6 +222,8 @@ export async function made(
         ? there
         : () => judged(held, there.made.recorded, judge, there.made.meant, principal)
   if (result !== undefined && (isRefusal(result) || !makesAgain)) return isRefusal(result) ? result : result()
+  const resumes = halfDone(work, which)
+  if (isRefusal(resumes)) return resumes
   const beside =
     draft === undefined
       ? undefined
@@ -233,15 +260,26 @@ export async function made(
     const tried = make(opened.held, contextFor(work, opened.role, now, brought, lacks, beside), {
       ...settle,
       atMost: spot,
+      resumes,
     })
     const isSettled = files.length === 0 && uploads.size === 0 && asked.size === 0 && followed.size === 0
     if (isSettled && pictures.isComplete)
       return isRefusal(tried) || !('refusal' in tried)
-        ? tried
+        ? resumes === undefined || isRefusal(tried)
+          ? tried
+          : stillAllowed(opened.held, tried, judge)
         : tried.unsettled === undefined
           ? numbered(tried)
           : result === undefined
-            ? calculated(work, opened, tried.unsettled, settle, which, judge, principal)
+            ? calculated(
+                work,
+                opened,
+                tried.unsettled,
+                settle,
+                tried.unsettled.midway === undefined ? which : partOf(which, resumes),
+                judge,
+                principal,
+              )
             : result()
     if (!isRefusal(tried) && !('refusal' in tried)) opened.held.file.takeBack(tried)
     if (files.length > 0) throw new NeedMore(files)
@@ -263,7 +301,8 @@ export function resolvedAt(
 ): Pick<Unsettled, 'edits' | 'touched'> | Attempt {
   return held.asOf(base, () => {
     const tried = held.file.request(edits, context, settle, actor)
-    if ('refusal' in tried) return tried.unsettled ?? tried
+    if ('refusal' in tried)
+      return tried.unsettled?.midway === undefined ? (tried.unsettled ?? tried) : { refusal: tried.refusal, index: 0 }
     held.file.takeBack(tried)
     return tried
   })

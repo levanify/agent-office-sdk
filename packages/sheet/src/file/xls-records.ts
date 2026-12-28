@@ -1,3 +1,4 @@
+import { mostCellsRead, mostCharactersRead } from './most-read.data.ts'
 import { badXls } from './xls-container.ts'
 
 export const formulaRecords: ReadonlySet<number> = new Set([6, 0x206, 0x406])
@@ -20,9 +21,13 @@ export class Biff {
     return this.#view.getUint32(at, true)
   }
   number(at: number): number {
+    const result = this.answer(at)
+    return typeof result === 'number' ? result : badXls('Invalid workbook number.')
+  }
+  answer(at: number): number | { readonly error: '#NUM!' } {
     if (at + 8 > this.bytes.length) badXls('Truncated workbook number.')
     const result = this.#view.getFloat64(at, true)
-    return Number.isFinite(result) ? result : badXls('Invalid workbook number.')
+    return Number.isFinite(result) ? result : { error: '#NUM!' }
   }
   text(at: number, count: number, wide: boolean): string {
     const end = at + count * (wide ? 2 : 1)
@@ -56,10 +61,8 @@ export function* records(data: Biff, start: number, kind: number, limit = data.b
     }
     if (type === 0xa) return
     if (type === 0x2f) badXls('Encrypted workbooks cannot be converted.')
-    if ((type === 0x12 || type === 0x19 || type === 0x63 || type === 0xdd) && body.word(0) !== 0)
-      badXls('Protected sheets and workbooks cannot be converted.')
     const chunks: Biff[] = [body]
-    if (type === 0xfc || type === 0x207) {
+    if (type === 0xfc || type === 0x207 || type === 0x1b6) {
       while (at + 4 <= limit && data.word(at) === 0x3c) {
         const more = record(data, at, limit)
         if (more.body.bytes.length === 0 || chunks.length > 8192) badXls('Invalid continuation record.')
@@ -71,7 +74,26 @@ export function* records(data: Biff, start: number, kind: number, limit = data.b
   }
   badXls('Missing end of workbook records.')
 }
-export function strings(chunks: readonly Biff[], shared: boolean): readonly string[] {
+export function lettersIn(chunks: readonly Biff[], length: number): string {
+  let text = ''
+  for (const chunk of chunks) {
+    if (text.length >= length || chunk.bytes.length === 0) break
+    const wide = (chunk.byte(0) & 1) !== 0,
+      count = Math.min(length - text.length, Math.floor((chunk.bytes.length - 1) / (wide ? 2 : 1)))
+    text += chunk.text(1, count, wide)
+  }
+  return text
+}
+export interface FontRun {
+  readonly from: number
+  readonly font: number
+}
+export interface Texts {
+  readonly values: readonly string[]
+  readonly runs: ReadonlyMap<number, readonly FontRun[]>
+}
+export const strings = (chunks: readonly Biff[], shared: boolean): readonly string[] => texts(chunks, shared).values
+export function texts(chunks: readonly Biff[], shared: boolean): Texts {
   let index = 0,
     part = chunks[index] ?? badXls('Missing text.'),
     at = shared ? 8 : 0
@@ -94,10 +116,12 @@ export function strings(chunks: readonly Biff[], shared: boolean): readonly stri
     at += size
   }
   const count = shared ? part.long(4) : 1
-  if (count > 200000) badXls('Too many shared strings.')
-  const values: string[] = []
-  let left = 16000000
+  if (count > mostCellsRead) badXls('Too many shared strings.')
+  const values: string[] = [],
+    runs = new Map<number, readonly FontRun[]>()
+  let left = mostCharactersRead
   for (let i = 0; i < count; i++) {
+    if (shared && at === part.bytes.length && index === chunks.length - 1) break
     const length = word(),
       flags = byte(),
       rich = (flags & 8) === 0 ? 0 : word(),
@@ -120,10 +144,16 @@ export function strings(chunks: readonly Biff[], shared: boolean): readonly stri
       at += amount * width
     }
     if (!value.isWellFormed()) badXls('Invalid Unicode in cell text.')
+    if (rich > 0 && rich <= length)
+      runs.set(
+        values.length,
+        Array.from({ length: rich }, () => ({ from: word(), font: word() })),
+      )
+    else skip(4 * rich)
     values.push(value)
-    skip(4 * rich + extension)
+    skip(extension)
   }
-  return values
+  return { values, runs }
 }
 
 export function compact(value: number) {

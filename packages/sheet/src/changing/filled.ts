@@ -43,7 +43,7 @@ export function filledWith(
         const s = spot(line, other)
         return s === undefined || isBlank(sheet.cell(s.row, s.column))
       }),
-    firstBlank = ordered.findIndex(blank)
+    firstBlank = (mode === 'copy' ? ordered.slice(0, 1) : ordered).findIndex(blank)
   const seeds = from ?? (firstBlank < 0 || mode === 'copy' ? 1 : firstBlank)
   if (seeds < 1 || firstBlank === 0)
     return refuse(

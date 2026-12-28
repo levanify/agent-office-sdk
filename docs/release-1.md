@@ -1,6 +1,6 @@
 # Version 1: what is in it
 
-This page describes the eighth beta, `v0.1.0-beta.8` of 27 December 2026. The files say `0.1.7`. The facts come from the code and the tests as they stood on 23 December 2026, and the eight chart kinds, the repairs of 24 December, the new PDF editor, the move of accounts to Agent Access and the work on large financial models of 25 to 27 December are added. The [release notes](release-notes.md) say how to install it.
+This page describes the eighth beta, `v0.1.0-beta.8` of 28 December 2026. The files say `0.1.7`. The facts come from the code and the tests as they stood on 23 December 2026, and the eight chart kinds, the repairs of 24 December, the new PDF editor, the move of accounts to Agent Access and the work on large financial models of 25 to 27 December are added. The [release notes](release-notes.md) say how to install it.
 
 **Beta.** Spreadsheets, documents and slide decks work and are tested here, but not every feature has been compared with Microsoft Office. Keep the original of every file that matters.
 

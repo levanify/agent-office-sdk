@@ -146,6 +146,16 @@ describe('checks of a financial model', () => {
       ]),
     )
   })
+  it('F11 does not take two formulas in turn for a mistake, and still finds the one that breaks a row', () => {
+    const turns = [
+        years,
+        across('Price', () => 2),
+        ['Shown', '=B2', '=C2/7', '=D2', '=E2/7', '=F2'],
+        ['Sum', '=B2*2', '=C2*2', '=D2*3', '=E2*2', '=F2*2'],
+      ],
+      { checks } = checksIn(turns, balance(debt))
+    expect(checks.filter((c) => c.kind === 'differs').map((c) => c.place)).toEqual(["'Cash flow'!D4"])
+  })
   it('F11 says once what a whole block of rows has in common', () => {
     const grown = (label: string): Row => across(label, (c) => `=${c}2*1.07`)
     const { checks } = checksIn([...flow(running), grown('North'), grown('South'), grown('West')], balance(debt))

@@ -31,11 +31,12 @@ function tracePayload(reply: Readonly<Record<string, unknown>>) {
   const envelope = new Set(['request', 'seen', 'generation'])
   return JSON.stringify(
     Object.fromEntries(Object.entries(reply).filter(([key, value]) => !envelope.has(key) || typeof value !== 'string')),
-  )
+  ).replace(/"[a-z]_[0-9A-Za-z]{22}"/g, '"an ID"')
 }
 it('P05 detects hidden trace values in payload fields even with matching transport identifiers [cap:ACTION-FETCH]', () => {
   const envelope = { request: 'work88', seen: 'token88', generation: 'g88' }
   expect(tracePayload({ ...envelope, sources: ['Seen 77'] })).not.toContain('88')
+  expect(tracePayload({ ...envelope, sources: [{ id: 'a_ZmFlAExkc88Z8d9NPneXlH' }] })).not.toContain('88')
   expect(tracePayload({ ...envelope, sources: [{ value: 88 }] })).toContain('88')
   expect(tracePayload({ ...envelope, extra: 'Unseen 88' })).toContain('88')
 })

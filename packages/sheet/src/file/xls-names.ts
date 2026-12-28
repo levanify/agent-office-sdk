@@ -1,19 +1,10 @@
-import { isRefusal, UserText } from '@office/core'
-import { loadFormula, readFormula, storeFormula, type Where } from '../calculator/formula-text.ts'
-import { columnLetters, quotedSheet } from '../model/address.ts'
+import { loadFormula, storeFormula, type Where } from '../calculator/formula-text.ts'
 import type { DefinedName, SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { record, words, unicode } from './xls-binary.ts'
 import { Biff } from './xls-records.ts'
-import { xlsFormula } from './xls-expression.ts'
+import { xlsFormula, type Tables } from './xls-expression.ts'
 import { formulaBytes, xlsPoint } from './xls-tokens.ts'
 
-export interface LegacyName {
-  readonly name: string
-  readonly tokens: Uint8Array
-}
-function absolute(row: number, column: number) {
-  return '$' + columnLetters(column + 1) + '$' + (row + 1)
-}
 function constant(tokens: Uint8Array, version: 8 | 12) {
   const data = new Biff(tokens)
   let depth = 0
@@ -39,55 +30,9 @@ function constant(tokens: Uint8Array, version: 8 | 12) {
   }
   return depth === 1
 }
-export function nameDefinition(
-  tokens: Uint8Array,
-  sheets: readonly (string | undefined)[],
-  where: Where,
-  version: 8 | 12,
-) {
-  if (!constant(tokens, version)) return namedArea(tokens, sheets, where, version)
-  const formula = xlsFormula(tokens, where, {
-    ...(version === 12 ? { version } : {}),
-    names: [],
-    sheets: [],
-    shared: false,
-    lost: () => undefined,
-  })
+export function nameDefinition(tokens: Uint8Array, where: Where, tables: Omit<Tables, 'shared' | 'isName'>) {
+  const formula = xlsFormula(tokens, where, { ...tables, shared: true, isName: true })
   return formula === undefined ? undefined : storeFormula(formula)
-}
-function namedArea(tokens: Uint8Array, sheets: readonly (string | undefined)[], where: Where, version: 8 | 12) {
-  const data = new Biff(tokens)
-  const width = version === 12 ? 4 : 2
-  const one = tokens.length === 5 + width && tokens[0] === 0x3a
-  if (!one && !(tokens.length === 7 + width * 2 && tokens[0] === 0x3b)) return undefined
-  const sheet = sheets[data.word(1)]
-  if (sheet === undefined) return undefined
-  const columnStart = 3 + width * (one ? 1 : 2)
-  const first = data.word(columnStart),
-    last = one ? first : data.word(columnStart + 2)
-  const limit = version === 12 ? 16383 : 255
-  const start = version === 12 ? data.long(3) : data.word(3)
-  const end = one ? start : version === 12 ? data.long(7) : data.word(5)
-  if (first > limit || last > limit || start > 1048575 || end > 1048575) return undefined
-  const text = quotedSheet(sheet) + '!' + absolute(start, first) + (one ? '' : ':' + absolute(end, last))
-  const formula = readFormula(text, where)
-  if (isRefusal(formula)) return undefined
-  return storeFormula({ ...formula, kind: 'plain' })
-}
-export function resolveXlsNames(
-  records: readonly (LegacyName | undefined)[],
-  sheets: readonly (string | undefined)[],
-  where: Where,
-) {
-  const definitions: DefinedName[] = []
-  const names = records.map((entry) => {
-    if (entry === undefined || entry.tokens.length === 0) return entry?.name
-    const means = nameDefinition(entry.tokens, sheets, where, 8)
-    if (means === undefined) return undefined
-    definitions.push({ name: UserText.parse(entry.name), hidden: false, means })
-    return entry.name
-  })
-  return { names, definitions }
 }
 export function nameRecord(name: string, tokens: Uint8Array = new Uint8Array()) {
   return record(0x18, words(0, 256 * name.length, tokens.length, 0, 0, 0, 0), Uint8Array.of(1), unicode(name), tokens)

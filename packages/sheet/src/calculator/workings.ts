@@ -181,6 +181,7 @@ export class Workings {
     ...this.standing.asking(kind),
   ]
   readNamesAgain(): boolean {
+    this.cells.takeNewSheets()
     this.desk.readNamesAgain()
     this.cells.rust?.named.compare(this.desk.names)
     return this.cells.rust?.mostMeanOther === true

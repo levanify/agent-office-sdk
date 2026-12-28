@@ -9,6 +9,25 @@ import { toolWords } from './tools.data.ts'
 import { z } from 'zod'
 
 const ActionSchema = z.looseObject({ type: z.literal('object') })
+const anyWholeNumber = Number.MAX_SAFE_INTEGER
+const needs = { pdfJob: 'pdf', mergeJob: 'document' } as const
+const isOffered = (key: string, doors: Doors): boolean =>
+  key === 'pdfJob' || key === 'mergeJob' ? doors.types.has(needs[key]) : true
+function withoutTheObvious(schema: unknown, doors: Doors): unknown {
+  if (Array.isArray(schema)) return schema.map((one) => withoutTheObvious(one, doors))
+  if (typeof schema !== 'object' || schema === null) return schema
+  return Object.fromEntries(
+    Object.entries(schema).flatMap(([key, value]: readonly [string, unknown]) =>
+      key === '$schema' ||
+      !isOffered(key, doors) ||
+      (key === 'readOnly' && value === true) ||
+      (key === 'maximum' && value === anyWholeNumber) ||
+      (key === 'minimum' && value === -anyWholeNumber)
+        ? []
+        : [[key, withoutTheObvious(value, doors)]],
+    ),
+  )
+}
 export interface Tool {
   readonly name: ActionName
   readonly inputSchema: z.infer<typeof ActionSchema>
@@ -102,7 +121,7 @@ export function toolList(doors: Doors, who: Entered): readonly Tool[] {
         name,
         title,
         description: `${does}. ${help}${name === 'edit' ? editsInWords(doors) : ''}${name === 'create' ? previewWords(doors.types) : ''}${isRead ? '' : `\nBegin the changeId with "${who.generation}-".`}`,
-        inputSchema: ActionSchema.parse(input),
+        inputSchema: ActionSchema.parse(withoutTheObvious(input, doors)),
         annotations: {
           title,
           readOnlyHint: isRead,

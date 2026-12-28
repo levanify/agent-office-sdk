@@ -101,14 +101,16 @@ interface ReadLine {
   readonly level: number
   readonly isHidden: boolean
   readonly isFolded: boolean
+  readonly style?: number
 }
-export function readLine({ size, isMeasured, level, isHidden, isFolded }: ReadLine): LineSize | undefined {
-  if (size === undefined && level === 0 && !isHidden && !isFolded) return undefined
+export function readLine({ size, isMeasured, level, isHidden, isFolded, style = 0 }: ReadLine): LineSize | undefined {
+  if (size === undefined && level === 0 && !isHidden && !isFolded && style === 0) return undefined
   return LineSize.parse({
     ...(size === undefined ? {} : { size, ...(isMeasured ? { measured: true } : {}) }),
     hidden: isHidden,
     level: Amount.parse(level),
     folded: isFolded,
+    ...(style === 0 ? {} : { style: Amount.parse(style) }),
   })
 }
 export function readSummary(sheet: Sheet, flags: number): void {

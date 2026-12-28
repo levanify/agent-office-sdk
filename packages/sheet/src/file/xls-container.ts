@@ -21,7 +21,7 @@ export function workbookStream(bytes: Uint8Array): Uint8Array {
     badXls('Unsupported compound storage layout.')
   const size = 1 << shift,
     total = Math.ceil(bytes.length / size) - 1
-  if (bytes.length > 32 * 1024 * 1024) badXls('The file is over 32 MiB.')
+  if (bytes.length > 128 * 1024 * 1024) badXls('The file is over 128 MiB.')
   const used = new Set<number>()
   function sector(index: number, needed = size) {
     if (index >= total || used.has(index)) badXls('A sector is missing or reused.')
@@ -49,7 +49,7 @@ export function workbookStream(bytes: Uint8Array): Uint8Array {
   if (allocation.length !== (count * size) / 4) badXls('Incomplete allocation table.')
   function chain(index: number, length?: number) {
     const offsets: number[] = []
-    while (index !== end) {
+    while (index !== end && (length === undefined || offsets.length * size < length)) {
       const needed = length === undefined ? size : Math.min(size, Math.max(0, length - offsets.length * size))
       offsets.push(sector(index, needed))
       if (length === undefined && offsets.length * size > 512 * 1024) badXls('The file directory is too large.')

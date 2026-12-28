@@ -20,7 +20,7 @@ export function columnSaid(
   const row = headings ? sheet.rows.keyAt(box.fromRow) : undefined
   for (let c = box.fromColumn; c <= box.toColumn && row !== undefined; c++) {
     const column = sheet.columns.keyAt(c)
-    if (column !== undefined && headingText(sheet.cell(row, column)).toLowerCase() === said.trim().toLowerCase())
+    if (column !== undefined && headingText(sheet.cell(row, column)).trim().toLowerCase() === said.trim().toLowerCase())
       return column
   }
   const at = /^[A-Za-z]{1,3}$/.test(said) ? columnPosition(said.toUpperCase()) : 0,

@@ -85,7 +85,7 @@ it('F02 edits BIFF12 shared expressions and references beyond the BIFF8 grid wit
 it('F06 discloses frozen XLSB references and retains their cache on an edit [cap:SH-78]', () => {
   const book = open('unsupported')
   try {
-    expect(book.notes.join(' ')).toMatch(/0x39.*cached/i)
+    expect(book.notes.join(' ')).toMatch(/Plan!C1/)
     value(value(book.range('Plan!A1')).set([[99]]))
     value(book.recalculate())
     expect(read(book, 'C1')).toEqual([5.75])
@@ -100,8 +100,7 @@ it('F03 rejects invalid BIFF12 cells, dimensions, groups, relationships, text in
     expect(result).toHaveProperty('message', expect.stringMatching(/BIFF12|invalid|truncated/i))
   }
 })
-it('F04 refuses protected binary worksheets instead of stripping their locks [cap:SH-78]', () => {
-  const result = workbooks.importOffice(binaryFixture('protected'), 'Guarded.xlsb', host())
+it('F04 refuses an XLSB sheet whose lock cannot be read [cap:SH-78]', () => {
+  const result = workbooks.importOffice(binaryFixture('unreadable lock'), 'Guarded.xlsb', host())
   expect(result).toHaveProperty('refused', 'invalid')
-  expect(result).toHaveProperty('message', expect.stringMatching(/protect|unsupported/i))
 })

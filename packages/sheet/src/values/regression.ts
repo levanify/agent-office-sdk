@@ -37,10 +37,8 @@ export function variablesOf(block: Block, layout: Layout): readonly Numbers[] | 
     : Array.from({ length: rows }, (_, r) => all.slice(r * columns, (r + 1) * columns))
 }
 export function pointsOf(known: Block, given: Block | undefined): Points | ErrorValue {
-  const problem = firstFailure(known, ...(given === undefined ? [] : [given])),
-    ys = numbersOf(known)
-  if (problem !== undefined) return problem
-  if ('error' in ys) return ys
+  const ys = numbersOf(known)
+  if ('error' in ys) return firstFailure(known) ?? ys
   if (given === undefined) return { layout: 'one', ys, variables: [ys.map((_, i) => i + 1)] }
   const layout =
     given.rows === known.rows && given.columns === known.columns
@@ -50,7 +48,7 @@ export function pointsOf(known: Block, given: Block | undefined): Points | Error
         : known.rows === 1 && given.columns === known.columns
           ? 'across'
           : undefined
-  if (layout === undefined) return failures.reference
+  if (layout === undefined) return firstFailure(given) ?? failures.reference
   const variables = variablesOf(given, layout)
   return 'error' in variables ? variables : { layout, ys, variables }
 }

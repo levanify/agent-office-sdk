@@ -1,5 +1,5 @@
 import type { ErrorValue, Scalar } from '../model/cell.ts'
-import { compare, leftover, ties } from '../values/comparing.ts'
+import { apart, compare, leftover, ties } from '../values/comparing.ts'
 import type { Desk } from '../values/desk.ts'
 import { weighed } from '../values/long-text.ts'
 import { fitting } from '../values/text-length.ts'
@@ -67,7 +67,7 @@ export function workFor(by: Operator, last: boolean, habits: Habits): Work {
       const wanted = by === '='
       return (left, right) =>
         typeof left === 'number' && typeof right === 'number'
-          ? (left === right || leftover(left, right, left - right) === 0) === wanted
+          ? (apart(left, right) === 0) === wanted
           : isFailure(left)
             ? left
             : isFailure(right)
@@ -79,7 +79,14 @@ export function workFor(by: Operator, last: boolean, habits: Habits): Work {
     case '<=':
     case '>=': {
       const fits = orders[by]
-      return (left, right) => (isFailure(left) ? left : isFailure(right) ? right : fits(compare(left, right)))
+      return (left, right) =>
+        typeof left === 'number' && typeof right === 'number'
+          ? fits(apart(left, right))
+          : isFailure(left)
+            ? left
+            : isFailure(right)
+              ? right
+              : fits(compare(left, right))
     }
   }
 }

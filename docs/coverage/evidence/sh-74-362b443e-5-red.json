@@ -1,0 +1,11 @@
+{
+  "id": "SH-74",
+  "kind": "red",
+  "build": "362b443ed0c3df5d4942219087234aa0c637a1a2",
+  "run": "bun test --timeout 120000 ./packages/checks/src/engines/legacy-looks.test.ts",
+  "fixture": "packages/checks/src/engines/legacy-looks.test.ts",
+  "expected": "Expected: true",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: true\nReceived: false\n\n      at <anonymous> (packages/checks/src/engines/legacy-looks.test.ts:132:103)",
+  "file": "packages/checks/src/engines/legacy-looks.test.ts",
+  "title": "F01 keeps comments, links, input rules and conditional formats of an XLS file [cap:SH-74]"
+}

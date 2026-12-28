@@ -27,7 +27,7 @@ export function* binaryRecords(bytes: Uint8Array, opening: number, closing: numb
   while (at < bytes.length) {
     const type = field(2),
       length = field(4)
-    if (++count > 1000000 || at + length > bytes.length) invalidBinary('Invalid record bounds.')
+    if (++count > 4_000_000 || at + length > bytes.length) invalidBinary('Invalid record bounds.')
     const body = new Biff(bytes.subarray(at, at + length))
     at += length
     if (count === 1) {

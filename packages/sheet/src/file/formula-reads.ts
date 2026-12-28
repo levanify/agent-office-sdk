@@ -38,9 +38,15 @@ export class FormulaReads {
   readonly #names = new Map<string, Reads>()
   readonly #defined = new Map<string, readonly DefinedName[]>()
   readonly #ownBooks: ReadonlySet<string>
-  constructor(book: WorkbookReader, ownBooks: ReadonlySet<string> = new Set()) {
+  readonly #ownFunctions: ReadonlySet<string>
+  constructor(
+    book: WorkbookReader,
+    ownBooks: ReadonlySet<string> = new Set(),
+    ownFunctions: ReadonlySet<string> = new Set(),
+  ) {
     this.#book = book
     this.#ownBooks = ownBooks
+    this.#ownFunctions = ownFunctions
     for (const n of book.names) {
       const key = n.name.toLowerCase()
       this.#defined.set(key, [...(this.#defined.get(key) ?? []), n])
@@ -74,6 +80,7 @@ export class FormulaReads {
         } else if (
           (firstFunctions.has(name) && !changesWithTime.has(name)) ||
           laterFunctions.has(name) ||
+          this.#ownFunctions.has(name) ||
           sheetFunctions.has(name)
         )
           swallows = true

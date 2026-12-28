@@ -2,7 +2,7 @@ import { expect, it } from 'vitest'
 import { sent } from '../server/changed-in-office.ts'
 import { ordinaryPdf } from '../server/ordinary-pdf.cases.ts'
 import { company, idIn, joins } from '../server/test-office.ts'
-import { until } from './hands.ts'
+import { saved, until } from './hands.ts'
 import { Site } from './site.ts'
 
 it('L09 lets a person mark, rewrite, add and draw on an ordinary PDF while a reader watches, and undo it all [cap:PD-01] [cap:PD-29] [cap:PD-32]', async () => {
@@ -30,6 +30,7 @@ it('L09 lets a person mark, rewrite, add and draw on an ordinary PDF while a rea
       const before = await shown(watching)
       await go()
       await until(async () => (await shown(watching)) === before, false)
+      await saved(page)
     }
     const sheet = page.locator('.pdf-sheet').first()
     const at = async (x: number, y: number) => {

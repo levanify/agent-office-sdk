@@ -79,6 +79,15 @@ export function replacedNotes(
   ]
 }
 
+export function removedNotes({ notCurrent }: Pick<Leaving, 'notCurrent'>): readonly string[] {
+  const removed = notCurrent.flatMap((one) => (one.formulaRemoved ? [one.place] : []))
+  return removed.length === 0
+    ? []
+    : [
+        `This copy holds #N/A in place of the formulas in ${listing(removed, 'cell', 'cells')}. They use numbers that only an add-in or another workbook can give, and they could hide that such a number is missing. The file here still has these formulas.`,
+      ]
+}
+
 const missing = { error: '#N/A' } as const
 const hasNumber = ({ result }: Cell): boolean => result !== undefined && result.state !== 'missing'
 const doubtOf = (result: Result | undefined): Doubt =>
@@ -118,12 +127,12 @@ const lastSaved = (cell: Cell): Cell => {
 const place = (book: WorkbookReader, sheet: SheetId, row: number, column: number): string =>
   `${quotedSheet(book.sheet(sheet)?.name ?? '')}!${columnLetters(column)}${row}`
 
-export function whatLeaves(book: WorkbookReader, copy: Copy): Leaving {
+export function whatLeaves(book: WorkbookReader, copy: Copy, ownFunctions?: ReadonlySet<string>): Leaving {
   const lost = readersOfOthers(book, linkedBooks(book)),
     refused = notLoaded(book),
     replaced = [...lost.values(), ...refused.values()]
   if (copy === 'numbers') return { ...onlyNumbers(book), replaced }
-  const found = affectedCells(book),
+  const found = affectedCells(book, ownFunctions),
     outside = new Set([...(copy === 'clean' ? readersOfOthers(book, new Set()) : lost).keys(), ...refused.keys()])
   if (found === undefined)
     return {

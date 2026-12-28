@@ -51,3 +51,17 @@ export const officeColours: readonly string[] = [
   '#0563C1',
   '#954F72',
 ]
+export const olderColours: readonly string[] = [
+  '#FFFFFF',
+  '#000000',
+  '#EEECE1',
+  '#1F497D',
+  '#4F81BD',
+  '#C0504D',
+  '#9BBB59',
+  '#8064A2',
+  '#4BACC6',
+  '#F79646',
+  '#0000FF',
+  '#800080',
+]
