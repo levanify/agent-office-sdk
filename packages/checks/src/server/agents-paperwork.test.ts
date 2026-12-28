@@ -111,6 +111,23 @@ describe('an agent that hands back only what it has seen', () => {
     good(await agent.send('edit', { id, seen, baseRevision: numberIn(edit), edits: cells('B1', '=A1*2') }))
     expect(await valueIn(id, 'B1')).toBe(2)
   }, 60_000)
+  it('T03 still refuses when two readings side by side disagree, whichever of them is handed back', async () => {
+    const id = idIn(await makes('Two answers')),
+      look = good(await agent.send('fetch', { id, what: 'outline' })),
+      reads = async () =>
+        good(await agent.send('fetch', { id, what: 'content', place: 'Sheet1!A1', seen: [idIn(look, 'seen')] }))
+    await reads()
+    await acme.boss.edit(id, cells('A1', 240))
+    const later = await reads()
+    expect(
+      await agent.send('edit', {
+        id,
+        baseRevision: numberIn(later),
+        seen: [idIn(later, 'seen')],
+        edits: cells('B1', 'Nothing yet'),
+      }),
+    ).toMatchObject({ refused: 'changed_since', message: saying('twice') })
+  }, 60_000)
   it('T03 tells an agent that left out a reply how to go on, and that works', async () => {
     const id = idIn(await makes('Left out')),
       look = good(await agent.send('fetch', { id, what: 'outline' })),
