@@ -95,7 +95,10 @@ export class Looks {
     const numbers = seen.map((token) => numberIn(token, request)).filter((n) => n !== undefined)
     return numbers.length === seen.length
       ? numbers
-      : refuse('invalid', `"seen" has to come from a reply of the request ${request}`)
+      : refuse(
+          'invalid',
+          `These "seen" belong to different tasks, not all to the request ${request}. Read what you work from again with only the last of them, and then send the "seen" of that reply alone`,
+        )
   }
   async relied(work: Work, basis: Basis): Promise<ReliedOn | Refusal> {
     const all = await this.#all(work, basis.request),
