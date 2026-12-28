@@ -54,6 +54,27 @@ describe('changing a file inside a chat app', () => {
     await editor.context.close()
     await shown.context.close()
   })
+  it('T23 shows and changes a file in an app that hands the panel only the text of an answer, and says why it cannot', async () => {
+    const id = await model(boss),
+      shown = await chat.show(
+        { id },
+        {
+          answers: async (_, go) => {
+            const { content, isError } = await go()
+            return { content, isError: isError === true }
+          },
+        },
+      )
+    await shown.firstPicture()
+    await types(shown, 'F6', '1,100')
+    await field(shown, 'F6').press('Enter')
+    await shown.view.getByLabel('F8 577').waitFor()
+    await shown.view.getByRole('button', { name: 'Undo' }).click()
+    await until(() => cellsOf(boss, id, 'Sheet1!F6').then((all) => all[0]?.[0] !== 1100), true)
+    await boss.do('delete', { id })
+    await shown.view.getByText('You have no access to this file any more, or it is gone').waitFor()
+    await shown.context.close()
+  })
   it('T23 takes a formula, a percentage and an emptied cell as the full editor does, and takes the last change back', async () => {
     const [id, shown] = await fresh()
     await types(shown, 'F9', '=-200-16*2')
