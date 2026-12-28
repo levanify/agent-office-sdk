@@ -20,7 +20,7 @@ export const insertRows = defineEdit<WorkbookReader, Workbook>()({
   name: 'insertRows',
   version: 1,
   role: 'editor',
-  says: 'Put new rows above a row. They look like the row above them',
+  says: 'Put new rows above a row. They look like the row above them. A formula in values means the cells as you read them, before the new rows are there. For a cell of the new row, give "as" a name such as fees and write =B{fees}*3',
   input: z.strictObject({
     before: RangeAddress,
     values: Values.optional(),

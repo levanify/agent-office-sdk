@@ -15,7 +15,7 @@ export const addChart = defineEdit<HasCharts<string>, WritesCharts<string>>()({
   ...asNewChart,
   name: 'addChart',
   refuses: chartReasons,
-  says: 'Chart cells or values. Use snapshotBins for frequencies or Pareto.',
+  says: 'Chart cells or values. Use snapshotBins for frequencies or Pareto. A first column of numbers in a range, such as months 1 to 12, becomes a series: name it in labels, and the rest in series',
   input: ChartInput,
   resolve: (file, { on, position, ...made }, context) =>
     addedChart(file, file.charts.seat({ on, name: made.name, ...position }, context), made, context),
