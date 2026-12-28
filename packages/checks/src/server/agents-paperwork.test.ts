@@ -194,4 +194,15 @@ describe('an agent that hands back only what it has seen', () => {
     expect(String(no['message'])).toMatch(/seen/)
     expect(String(no['message'])).not.toMatch(/changeId/)
   }, 60_000)
+  it('C05 says how to go on when the readings began tasks of their own', async () => {
+    const id = idIn(await makes('Side by side')),
+      reads = async (seen?: string) =>
+        good(await agent.send('fetch', { id, what: 'content', ...(seen === undefined ? {} : { seen: [seen] }) })),
+      [one, other] = await Promise.all([reads(), reads()]),
+      asks = { id, baseRevision: numberIn(one), edits: cells('A1', 1) },
+      no = await agent.send('edit', { ...asks, seen: [idIn(one, 'seen'), idIn(other, 'seen')] })
+    expect(String(no['message'])).toMatch(/different tasks.*Read .* again with only the last of them/)
+    const read = await reads(idIn(other, 'seen'))
+    good(await agent.send('edit', { ...asks, seen: [idIn(read, 'seen')] }))
+  }, 60_000)
 })
