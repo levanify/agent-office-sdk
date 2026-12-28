@@ -2309,7 +2309,7 @@
     {
       "path": "packages/server/src/mcp/tools.data.ts",
       "before": "3236f2e12357e83844bbc36c1bb8bc045bc49a9cbc790528b7c7430137684a67",
-      "now": "c9a0b967ffe522aba99979a0a33563cca6af7cccaa69a291a37b665ecfe14c3f"
+      "now": "fd503f2e811e4a92fac65e9b90b7327e0e61fc403c159bbf7ec6da3a9e4f157e"
     },
     {
       "path": "packages/server/src/deploy/spreadsheets.ts",

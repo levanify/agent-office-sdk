@@ -64,7 +64,7 @@ export const toolWords: Readonly<Partial<Record<ActionName, ToolWords>>> = {
   share: {
     title: 'Change who may open it',
     destructive: true,
-    says: 'Gives, changes or removes access, restricts a file, or moves it to another workspace. A person has to approve it first: give them the approvalUrl.',
+    says: 'Restricts a file, or moves it to another workspace. A person has to approve it first: give them the approvalUrl. Only people give or take away access: for that, give them the address of the file, which has a Share button.',
   },
   delete: {
     title: 'Move to the bin',
