@@ -1408,6 +1408,11 @@
       "reason": "accounts-left"
     },
     {
+      "path": "packages/server/src/mcp/kit.ts",
+      "digest": "0000000000000000000000000000000000000000000000000000000000000000",
+      "reason": "product"
+    },
+    {
       "path": "packages/server/src/mcp/mcp-door.ts",
       "digest": "76555fa3a566856bac7602a64a05bba9f286733741d2c33b3064142bb614dfe3",
       "reason": "product"
