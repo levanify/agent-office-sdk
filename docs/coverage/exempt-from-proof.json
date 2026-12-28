@@ -374,7 +374,7 @@
     },
     {
       "path": "packages/checks/src/contracts/old-chat-apps.test.ts",
-      "digest": "226bfd001af950015e61071756d590bd5e3141999e642c267e933e2216ea3769",
+      "digest": "cb6b07eac2d75f2e6f529bccce50e8f18adabcdcfae768241fa13a4e3ca1dfde",
       "reason": "accounts-left"
     },
     {
@@ -598,6 +598,11 @@
       "reason": "accounts-left"
     },
     {
+      "path": "packages/checks/src/server/agents-paperwork.test.ts",
+      "digest": "185a8f58b4379ef9f0801e2f4f33a40648f23aba7c3f2cc2d455a2d5f1facd4a",
+      "reason": "test"
+    },
+    {
       "path": "packages/checks/src/server/apart.test.ts",
       "digest": "6ea770626ed041b201b0d505bf9220f797214507439def8037b706b71a0e4068",
       "reason": "accounts-left"
@@ -655,6 +660,11 @@
     {
       "path": "packages/checks/src/server/downloads-with-doubts.test.ts",
       "digest": "f6c8126ceb64c4db0bf1064199d2bb6bf27e79da8b26679bd3aac97cbbe6aa84",
+      "reason": "test"
+    },
+    {
+      "path": "packages/checks/src/server/drafts-and-pictures.test.ts",
+      "digest": "219d1ca381f0182c3a84cd0168d81b1e17a860e98d9dd15491e5dd352d3f364c",
       "reason": "test"
     },
     {
@@ -1193,6 +1203,11 @@
       "reason": "product"
     },
     {
+      "path": "packages/react/src/in-chat/host/host-forms.ts",
+      "digest": "f3e6eff8f14de42386131336a02d833b795d1f17b756006823c16588249af459",
+      "reason": "product"
+    },
+    {
       "path": "packages/react/src/review/download-warnings.ts",
       "digest": "3c1aa2eb2b905386335ea187c33cfe72682d18908671c2bd0cddf280c6419eee",
       "reason": "product"
@@ -1288,6 +1303,11 @@
       "reason": "accounts-left"
     },
     {
+      "path": "packages/server/src/actions/paperwork.ts",
+      "digest": "00884daee886ed821c618f47e7fab7c2dce2b7cba4c22133be3bb89724e00426",
+      "reason": "product"
+    },
+    {
       "path": "packages/server/src/artifacts/blank-files.ts",
       "digest": "e891b0248fbb433980f1270b6587a11bc033fe27c3dcb450862fd7ac31bcaa79",
       "reason": "rust-trial"
@@ -1304,7 +1324,7 @@
     },
     {
       "path": "packages/server/src/artifacts/marks.ts",
-      "digest": "39fa72bbf5f2dd1746c9a5706602954bd38830d492faadf45544cd7885a6415c",
+      "digest": "16eb8c17aefa511ddbf1e2109417227215a7cf3f20ea2d68e10c86f09ca28a94",
       "reason": "rust-trial"
     },
     {
@@ -1414,7 +1434,7 @@
     },
     {
       "path": "packages/server/src/mcp/mcp-door.ts",
-      "digest": "ce6f4108e5cc9c840fae2185400cff47bfdd5018a4aff5df1bc35c3f8dfb1bae",
+      "digest": "739529f06a415d812ca27b69973a144885a41a8350f883a6bceff17de315bc1f",
       "reason": "product"
     },
     {

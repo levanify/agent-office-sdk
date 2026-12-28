@@ -42,9 +42,7 @@ export const had = z
   .array(seen)
   .min(1)
   .max(1_000)
-  .describe(
-    'The "seen" of the last reply you have. Send it with every call, also when you only read. Name several if you read several things at the same time',
-  )
+  .describe('The "seen" of the last reply you have. Name several if you read several things at the same time')
 export const page = {
   after: z.string().max(2_000).optional().describe('Where the last page ended'),
   limit: z.int().min(1).max(500).default(100),
