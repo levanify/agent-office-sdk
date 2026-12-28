@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0-beta.8 (27 December 2026)
+## 0.1.0-beta.8 (28 December 2026)
 
 The eighth beta, with a faster calculation engine for large workbooks. Its files say `0.1.7`. The [release notes](docs/release-notes.md) have the limits.
 

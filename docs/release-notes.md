@@ -6,7 +6,7 @@ The full lists are in [release-1.md](release-1.md). The notes of the earlier bet
 
 ## Agent Office SDK 0.1.0-beta.8
 
-27 December 2026, tag `v0.1.0-beta.8`. The files say `0.1.7`.
+28 December 2026, tag `v0.1.0-beta.8`. The files say `0.1.7`.
 
 **Sheets is faster and lighter with large financial models.** The results still agree with the numbers that Excel saved. The fifth, sixth and seventh betas were never published, so their changes are new here too.
 
