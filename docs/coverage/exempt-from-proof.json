@@ -599,7 +599,7 @@
     },
     {
       "path": "packages/checks/src/server/agents-paperwork.test.ts",
-      "digest": "f0660d51cf2c1d82aa06a473ca3e5766c1647e1e5016ae736e2e085f738ba446",
+      "digest": "5e43f269ae5279a3cb98656725be1ed71eb26385246703bfe162f3e79d8bf5ed",
       "reason": "test"
     },
     {
@@ -1324,7 +1324,7 @@
     },
     {
       "path": "packages/server/src/artifacts/marks.ts",
-      "digest": "16eb8c17aefa511ddbf1e2109417227215a7cf3f20ea2d68e10c86f09ca28a94",
+      "digest": "2ffa0b34743f474bb4bd4bd9d19eb028844c3c6931fc4bc8c53f6bf2ab2e0c84",
       "reason": "rust-trial"
     },
     {
