@@ -2834,7 +2834,7 @@
     },
     {
       "path": "packaging/try-engines.mjs",
-      "digest": "baac0c83c56a63859c37a5ea25a9a38a206c4770727ee24035f708bdcd514645",
+      "digest": "a3d79ce169c6eab55e530ea866111fd8434a056c1258cac5db6b2459ef91ee2b",
       "reason": "rust-trial"
     }
   ],

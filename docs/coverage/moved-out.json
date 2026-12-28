@@ -1719,7 +1719,7 @@
     {
       "path": "packages/server/src/deploy/create-server.ts",
       "before": "30213c88ce9f72f9029db9f914b067114af3d9cadd88e9a01daba47a29e6559c",
-      "now": "cc4424cb581f31ac63a3dda3ec094941da926bb76d745c0f8cd7ca3aebf4fc26"
+      "now": "2a7b6fca6cc28ae0c44dd14be09def5c6d8d0dab3456af94f0692dd0bda93e8c"
     },
     {
       "path": "packages/server/src/deploy/file-worker.ts",
@@ -1854,7 +1854,7 @@
     {
       "path": "packaging/container/compose.yaml",
       "before": "bbf4ae857f45ef027a928a8df3d2e598f5cbd12c47c97201c14e15a34465138e",
-      "now": "cfff53300ce51474b7f8b1856b45735852bc9f783a8af95692ca7b6bde96407e"
+      "now": "0eb582c3a415684eca53c7ee6ae63ac63a81c13d2a1c70f5bc9d4cd1661783eb"
     },
     {
       "path": "packaging/follow-guide.mjs",
@@ -1874,7 +1874,7 @@
     {
       "path": "packaging/image-tag.mjs",
       "before": "82ec6206e93cc8d20863395b63729c774435142ee624947ad96de86cc9c70528",
-      "now": "d21b1837db903bd31efbf9e4c6503029cd3e819c7ae8d355e14f51dd1dcf65d5"
+      "now": "c5aae7805ef080a5c8b1086e1f62dbfde2657f2bd8b15b2837029771c2e013f8"
     },
     {
       "path": "packaging/image.mjs",
