@@ -599,7 +599,7 @@
     },
     {
       "path": "packages/checks/src/server/agents-paperwork.test.ts",
-      "digest": "394b64fb4bf7c88634f203b488aa34d9df34114c4bcff9dc008993f9e9b93eee",
+      "digest": "f0660d51cf2c1d82aa06a473ca3e5766c1647e1e5016ae736e2e085f738ba446",
       "reason": "test"
     },
     {
@@ -1304,7 +1304,7 @@
     },
     {
       "path": "packages/server/src/actions/paperwork.ts",
-      "digest": "00884daee886ed821c618f47e7fab7c2dce2b7cba4c22133be3bb89724e00426",
+      "digest": "e780fa169f0f784834c707a428f16481a39fa3d5e7f6215c130f7f57fe506be1",
       "reason": "product"
     },
     {
