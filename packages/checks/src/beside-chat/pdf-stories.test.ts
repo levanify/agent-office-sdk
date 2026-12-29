@@ -57,9 +57,12 @@ it('L09 edits PDF story text, glyphs and wrap with a narrow live viewer, undo an
     expect(await story(viewer).isEditable()).toBe(false)
     expect(await button(viewer, 'Save text').count()).toBe(0)
     await until(async () => (await image()) !== initial, true)
+    const first = await image()
     await story(page).fill('Gamma\nBeta')
     await button(page, 'Save text').click()
     await until(() => story(viewer).inputValue(), 'Gamma\nBeta')
+    await until(async () => (await image()) !== first, true)
+    const unstyled = await image()
     await field('Range start').fill('1')
     await field('Range end').fill('4')
     await page.getByRole('combobox', { name: 'Font weight' }).selectOption('bold')
@@ -70,6 +73,7 @@ it('L09 edits PDF story text, glyphs and wrap with a narrow live viewer, undo an
       .getByText(/Showing Courier Bold with Liberation Mono Bold/)
       .first()
       .waitFor()
+    await until(async () => (await image()) !== unstyled, true)
     const styled = await image()
     for (const [name, value] of [
       ['Left', '20'],
