@@ -11,6 +11,8 @@ export type Told<T> =
   | { readonly kind: 'unreached' }
 const secondsToLook = 45,
   secondsToEdit = 30
+const isOfAnotherSession = (code: string, message: string): boolean =>
+  code === 'invalid' && message.startsWith('We never gave')
 
 export class FileCalls {
   readonly #line: HostLine
@@ -77,10 +79,11 @@ export class FileCalls {
     const said = saidIn(result.data)
     if (result.data.isError === true) {
       const no = Refused.safeParse(said)
-      if (no.data?.error.refused === 'request_closed') this.#basis = undefined
-      return no.success
-        ? { kind: 'refused', code: no.data.error.refused, message: no.data.error.message }
-        : { kind: 'refused', code: 'unknown', message: wordsOf(result.data) }
+      if (!no.success) return { kind: 'refused', code: 'unknown', message: wordsOf(result.data) }
+      const { refused, message } = no.data.error,
+        code = isOfAnotherSession(refused, message) ? 'request_closed' : refused
+      if (code === 'request_closed') this.#basis = undefined
+      return { kind: 'refused', code, message }
     }
     const reply = form.safeParse(said),
       basis = Basis.safeParse(said)
