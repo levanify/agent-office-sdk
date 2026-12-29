@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { Icon } from '@office/draw/editor'
+import { takesKeys } from '../host/keys-taken.ts'
 import type { ChatSession } from '../session/chat-session.ts'
 import { standing } from '../session/edits-typed.ts'
 import type { Look, Typed, Viewing } from '../states/viewing.ts'
@@ -24,7 +25,7 @@ function Question({ session, where, done }: { readonly session: ChatSession; rea
   const [text, setText] = useState('')
   return (
     <form className="chat-question" onSubmit={(event) => { event.preventDefault(); if (text.trim() !== '') { void session.ask(text.trim()); done() } }}>
-      <input className="chat-input" aria-label={`Your question about ${where}`} placeholder={`Ask about ${where}`} value={text} maxLength={2_000} onChange={(event) => { setText(event.target.value) }} onKeyDown={(event) => { if (event.key === 'Escape') done() }} />
+      <input ref={takesKeys} className="chat-input" aria-label={`Your question about ${where}`} placeholder={`Ask about ${where}`} value={text} maxLength={2_000} onChange={(event) => { setText(event.target.value) }} onKeyDown={(event) => { if (event.key === 'Escape') done() }} />
       <button type="submit" className="chat-press" data-look="main" disabled={text.trim() === ''}>Send</button>
     </form>
   )
