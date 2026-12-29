@@ -1,6 +1,6 @@
 import type { Frame, Media, PageDrawing } from './drawing.ts'
 
-export interface Wording { readonly size: number; readonly bold: boolean; readonly align: 'left' | 'centre' | 'right' | 'justify' }
+export interface Wording { readonly size: number; readonly bold: boolean; readonly align: 'left' | 'centre' | 'right' | 'justify'; readonly anchor?: 'middle' | 'bottom' }
 export interface TextSpot {
   readonly id: string
   readonly place: string

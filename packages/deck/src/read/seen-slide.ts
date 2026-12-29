@@ -17,9 +17,9 @@ import { kindInWords } from './shape-words.ts'
 
 const aligned: Readonly<Record<string, Wording['align']>> = { center: 'centre', right: 'right', justify: 'justify', distributed: 'justify' }, least = 14, automatic: ReadonlySet<string> = new Set(['dt', 'ftr', 'sldNum'])
 const fillsItself = (shape: ShapeView): boolean => { const holder = placeholderOf(shape.shown); return holder !== undefined && automatic.has(placeholderType(holder)) }
-function wordingOf({ paragraphs, scale }: LaidText): Wording {
+function wordingOf({ paragraphs, scale, settings: { anchor } }: LaidText): Wording {
   const [first] = paragraphs, run = first?.runs[0]
-  return { size: Math.round((run?.size ?? first?.empty.size ?? 18) * scale.font * 10) / 10, bold: run?.font.bold === true, align: aligned[first?.align ?? ''] ?? 'left' }
+  return { size: Math.round((run?.size ?? first?.empty.size ?? 18) * scale.font * 10) / 10, bold: run?.font.bold === true, align: aligned[first?.align ?? ''] ?? 'left', ...(anchor === 'top' ? {} : { anchor }) }
 }
 const spotOf = (text: LaidText, its: Pick<TextSpot, 'id' | 'place' | 'kind' | 'frame'>): TextSpot => ({ ...its, text: bodyText(text.body), wording: wordingOf(text), ...(marksIn(text.body).length === 0 ? {} : { linked: true }) })
 function spotsOf(deck: DeckReader, slide: SlideEntry, drawn: PlacedShape, shape: ShapeView | undefined): readonly TextSpot[] {

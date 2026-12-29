@@ -7,7 +7,7 @@ export interface Cell {
   readonly quoted?: boolean | undefined; readonly across?: number | undefined; readonly down?: number | undefined; readonly why?: string | undefined
 }
 export interface Frame { readonly x: number; readonly y: number; readonly width: number; readonly height: number }
-export interface TextSpot { readonly id: string; readonly place: string; readonly kind: string; readonly frame: Frame; readonly text: string; readonly wording: { readonly size: number; readonly bold: boolean; readonly align: string }; readonly linked?: boolean | undefined; readonly why?: string | undefined }
+export interface TextSpot { readonly id: string; readonly place: string; readonly kind: string; readonly frame: Frame; readonly text: string; readonly wording: { readonly size: number; readonly bold: boolean; readonly align: string; readonly anchor?: string | undefined }; readonly linked?: boolean | undefined; readonly why?: string | undefined }
 export interface Ways { readonly above?: string | undefined; readonly below?: string | undefined; readonly left?: string | undefined; readonly right?: string | undefined }
 export interface Part {
   readonly place: string; readonly name: string; readonly width: number; readonly height: number; readonly picture: string; readonly about?: string | undefined; readonly grid?: Grid | undefined; readonly spots: readonly TextSpot[]

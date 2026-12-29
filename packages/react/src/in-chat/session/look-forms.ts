@@ -10,7 +10,7 @@ const Seen = z.looseObject({
     sheet: z.string(), rows: z.array(line), columns: z.array(line), date1904: z.boolean(),
     cells: z.array(z.looseObject({ at: z.string(), shown: z.string(), value: z.union([z.string(), z.number(), z.boolean(), z.null()]).optional(), formula: text, format: text, quoted: yes, across: z.number().optional(), down: z.number().optional(), why: text })),
   }).optional(),
-  spots: z.array(z.looseObject({ id: z.string(), place: z.string(), kind: z.string(), frame: z.looseObject({ x: z.number(), y: z.number(), width: size, height: size }), text: z.string(), wording: z.looseObject({ size, bold: z.boolean(), align: z.string() }), linked: yes, why: text })).default([]),
+  spots: z.array(z.looseObject({ id: z.string(), place: z.string(), kind: z.string(), frame: z.looseObject({ x: z.number(), y: z.number(), width: size, height: size }), text: z.string(), wording: z.looseObject({ size, bold: z.boolean(), align: z.string(), anchor: text }), linked: yes, why: text })).default([]),
 })
 const Stale = z.looseObject({ place: z.string(), state: text })
 export const Basis = z.looseObject({ request: z.string(), seen: z.string(), generation: z.string() })

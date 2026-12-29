@@ -5,11 +5,11 @@ import { standing } from '../session/edits-typed.ts'
 import type { Frame, Look, Part, TextSpot, Viewing } from '../states/viewing.ts'
 import { Field } from './field.tsx'
 
-const percent = (part: number, whole: number): string => `${(part / whole) * 100}%`, sides: Readonly<Record<string, 'left' | 'center' | 'right' | 'justify'>> = { left: 'left', centre: 'center', right: 'right', justify: 'justify' }
+const percent = (part: number, whole: number): string => `${(part / whole) * 100}%`, sides: Readonly<Record<string, 'left' | 'center' | 'right' | 'justify'>> = { left: 'left', centre: 'center', right: 'right', justify: 'justify' }, heights: Readonly<Record<string, 'center' | 'end'>> = { middle: 'center', bottom: 'end' }
 const placed = ({ x, y, width, height }: Frame, { width: wide, height: high }: Part): CSSProperties => ({ left: percent(x, wide), top: percent(y, high), width: percent(width, wide), height: percent(height, high) })
 function fieldStyle({ frame, wording }: TextSpot, { width, height }: Part): CSSProperties {
   const left = Math.max(0, frame.x / width) * 100, wide = Math.min(100 - left, (frame.width / width) * 100)
-  return { left: `min(${left}%, 100% - 230px)`, top: percent(frame.y, height), width: `max(${wide}%, 220px)`, minHeight: percent(frame.height, height), fontSize: `max(14px, ${(wording.size / width) * 100}cqw)`, fontWeight: wording.bold ? 700 : 400, textAlign: sides[wording.align] ?? 'left' }
+  return { left: `min(${left}%, 100% - 230px)`, top: percent(frame.y, height), width: `max(${wide}%, 220px)`, minHeight: percent(frame.height, height), fontSize: `max(14px, ${(wording.size / width) * 100}cqw)`, fontWeight: wording.bold ? 700 : 400, textAlign: sides[wording.align] ?? 'left', alignContent: heights[wording.anchor ?? ''] }
 }
 
 interface PageProps { readonly session: ChatSession; readonly viewing: Viewing; readonly look: Look }

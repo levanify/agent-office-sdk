@@ -15,6 +15,6 @@ export const viewOfPart = giving({
     cells: z.array(giving({ at: z.string(), shown: z.string(), value: plain.optional(), formula: text, format: text, quoted: yes, across: z.int().optional(), down: z.int().optional(), why: text })).max(10_000),
   }).optional(),
   spots: z.array(giving({
-    id: z.string(), place: z.string(), kind: z.string(), frame, text: z.string(), wording: giving({ size: z.number(), bold: z.boolean(), align: word(['left', 'centre', 'right', 'justify']) }), linked: yes, why: text,
+    id: z.string(), place: z.string(), kind: z.string(), frame, text: z.string(), wording: giving({ size: z.number(), bold: z.boolean(), align: word(['left', 'centre', 'right', 'justify']), anchor: word(['middle', 'bottom']).optional() }), linked: yes, why: text,
   })).max(10_000).optional(),
 })
