@@ -24,16 +24,6 @@ To add an entry, copy the last one, give it a short heading in the right area, a
 - **Now:** a label uses the unit of the axis that its series belongs to.
 - **Proof:** `packages/checks/src/charts/display-values.test.ts`, [#39](https://github.com/levanify/agent-office-sdk/issues/39)
 
-### A hidden axis does not name the visible one
-
-`c:cat`, `c:axId` and `c:catAx/c:delete`
-
-- **Spec:** each series has its own names in `c:cat` (§21.2.2.24), and its chart group points to its axes with `c:axId` (§21.2.2.9). An axis with `c:delete` (§21.2.2.40) is not shown. So the names under an axis come from the series on that axis.
-- **PowerPoint:** Mac 16.118.1 shows the names of the bars on the visible axis, although the series on the hidden axis come first in the file.
-- **We assumed:** one list of names serves the whole chart, the first in the file.
-- **Now:** the names come from the group with a visible category axis.
-- **Proof:** `packages/checks/src/charts/visible-categories.test.ts`, [#44](https://github.com/levanify/agent-office-sdk/issues/44)
-
 ## Error bars
 
 ### Error bars can run along the x axis
@@ -45,3 +35,15 @@ To add an entry, copy the last one, give it a short heading in the right area, a
 - **We assumed:** error bars are always vertical. `x` was treated as not supported and left out with a warning.
 - **Now:** horizontal bars in scatter charts are drawn. Standard error and standard deviation are still left out in both directions.
 - **Proof:** `packages/checks/src/charts/scatter-ranges.test.ts`, [#49](https://github.com/levanify/agent-office-sdk/issues/49)
+
+## Chart labels, axes and series
+
+### Labels on clipped bars
+
+`c:dLblPos`
+
+- **Spec** §21.2.2.48 places labels inside the base or end of a bar. Clipping is unspecified.
+- **PowerPoint** Mac 16.118.1 keeps the label even if the entire segment falls outside the axis.
+- **We assumed** A segment with no visible area could drop its label.
+- **Now** Keep labels at the base and end of a stack and respect each point’s position before using the series setting.
+- **Proof** `packages/checks/src/charts/range-endpoint.test.ts`, [#40](https://github.com/levanify/agent-office-sdk/issues/40)

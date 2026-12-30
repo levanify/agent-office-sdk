@@ -3,14 +3,24 @@ import type { Frame, Instruction } from '../model/drawing.ts'
 import { rectangle } from '../text/draw-line.ts'
 import { valueOf } from './assembled.ts'
 import { contentWords, placeWords } from './chart-rules.data.ts'
-import type { Data, Dots, Labels, Line } from './chart-spec.ts'
+import type { Data, Dots, Labels, Line, PointLabel } from './chart-spec.ts'
 import { formatAt, formatOf, shown } from './formats-of-values.ts'
 import type { ChartWords, Side, WordStyle, Written } from './chart-words.ts'
 import type { LookPainter } from './paint-looks.ts'
 import { withWords } from './looks.ts'
 import { manual } from './plot-space.ts'
 
+export function labelPosition(all: Labels, own: PointLabel | undefined, usual: string): string {
+  const parts = own === undefined || own.gone === true || own.tint !== undefined ? undefined : own.parts
+  return (
+    valueOf(parts === undefined ? undefined : { name: 'c:dLbl', attributes: {}, children: parts }, 'c:dLblPos') ??
+    (all.place === undefined ? undefined : placeWords.get(all.place)) ??
+    usual
+  )
+}
+
 export interface Asked {
+  readonly barEdge?: boolean
   readonly x: number
   readonly y: number
   readonly across: Side
@@ -154,19 +164,31 @@ export class LabelPainter {
             style,
           )
         : this.#words.rich(rich, style, this.#whole.width / 3, field)
-    const placed =
-        valueOf(parts === undefined ? undefined : { name: 'c:dLbl', attributes: {}, children: parts }, 'c:dLblPos') ??
-        (all.place === undefined ? undefined : placeWords.get(all.place)) ??
-        p.usual,
+    const placed = labelPosition(all, own, p.usual),
       usual = p.place(placed),
       layout = part('c:layout'),
       dx = manual(layout, 'c:x'),
       dy = manual(layout, 'c:y')
+    const edge = usual.barEdge === true && dx === undefined && dy === undefined && (style.turned ?? 0) === 0
+    const x =
+      edge && usual.across !== 'middle'
+        ? Math.max(
+            this.#whole.x + 3 + (usual.across === 'end' ? written.width : 0),
+            Math.min(usual.x, this.#whole.x + this.#whole.width - 3 - (usual.across === 'start' ? written.width : 0)),
+          )
+        : usual.x
+    const y =
+      edge && usual.down !== 'middle'
+        ? Math.max(
+            this.#whole.y + 2 + (usual.down === 'end' ? written.height : 0),
+            Math.min(usual.y, this.#whole.y + this.#whole.height - 2 - (usual.down === 'start' ? written.height : 0)),
+          )
+        : usual.y
     return {
       written,
       look,
       turn: style.turned ?? 0,
-      at: { ...usual, x: usual.x + (dx ?? 0) * this.#whole.width, y: usual.y + (dy ?? 0) * this.#whole.height },
+      at: { ...usual, x: x + (dx ?? 0) * this.#whole.width, y: y + (dy ?? 0) * this.#whole.height },
       moved: dx !== undefined || dy !== undefined,
       place: placed,
     }
