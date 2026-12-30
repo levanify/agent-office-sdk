@@ -106,6 +106,7 @@ function locations(chart: Element) {
 }
 
 function exerciseAxisIds(start: number) {
+  const checked = new Set<string>()
   const pack = examples()
   const originals = parts(pack)
   expect(new Set(originals.map((p) => p.path)).size).toBe(21)
@@ -134,20 +135,23 @@ function exerciseAxisIds(start: number) {
         const faults = checkPackage(pack)
         for (const { path, xml, kind, place } of expected) {
           const here = faults.filter((f) => f.part === path && f.kind === 'chart').map((f) => f.place)
-          expect(here, `${kind}, reversed=${reverse}, slot ${i}, val=${bad}`).toContain(place)
+          const scenario = `${kind}, reversed=${reverse}, slot ${i}, val=${bad}`
+          expect(here, scenario).toContain(place)
+          checked.add(scenario)
           pack.setXml(path, xml)
         }
       }
     }
   }
+  return checked.size
 }
 
 it('H06 checks linked and dangling chart references from zero per ECMA-376-1 21.2.2.9 and 21.2.2.31 [cap:TC11]', () => {
-  exerciseAxisIds(0)
+  expect(exerciseAxisIds(0)).toBe(1088)
 })
 
 it('H06 checks references at the upper bound per MS-OI29500 2.1.1432 and 2.1.1446 [cap:TC11]', () => {
-  exerciseAxisIds(officeMaximum)
+  expect(exerciseAxisIds(officeMaximum)).toBe(1088)
 })
 
 it('H06 applies the Office limit to a fully linked combo axis per MS-OI29500 2.1.1432 and 2.1.1446 [cap:TC11]', () => {
