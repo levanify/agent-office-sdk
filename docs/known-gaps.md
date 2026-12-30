@@ -245,6 +245,7 @@ What stays open:
 
 ## Work left on the release proof
 
+- Breaking 82 of the 743 functions in the catalogue made none of the tests that we tried fail. [catalogue-gaps.md](coverage/catalogue-gaps.md) lists them.
 - For 0.1.0-beta.1 the full test run was on 0cfaf8717, not on the released commit. For 0.1.0-beta.2 every test that GitHub can run ran on the pull request of the release. `bun run ready beta` does not read those reports yet.
 - [narrowed-schemas.json](coverage/evidence/narrowed-schemas.json) lists what was removed or narrowed since the last public version. A list of all added fields is still to be made.
 - Speed has to be measured again.
