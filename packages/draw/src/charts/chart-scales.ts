@@ -230,17 +230,21 @@ export function categoriesOf(spec: ChartSpec, axes: Axes, count: number, most: n
       span = last - least + (y.between ? 1 : last === least ? 1 : 0),
       place = (u: number): number => flip((u - least + (y.between ? 0.5 : 0)) / span)
     const major = stepIn(x, 'c:majorTimeUnit'),
-      asked = x.every === undefined ? undefined : x.every * (major === 'years' && step === 'months' ? 12 : 1),
+      months =
+        step === 'days' && x.every !== undefined && (major === 'years' || major === 'months')
+          ? x.every * (major === 'years' ? 12 : 1)
+          : undefined,
+      asked =
+        x.every === undefined
+          ? undefined
+          : x.every *
+            (months !== undefined ? (major === 'years' ? 365 : 30) : major === 'years' && step === 'months' ? 12 : 1),
       every = Math.ceil(
         Math.max(1, span / mostDays, asked ?? jumps[step].find((j) => span / j <= most) ?? span / Math.max(1, most)),
       )
     const stops =
-      step === 'days' &&
-      (major === 'years' || major === 'months') &&
-      asked !== undefined &&
-      Number.isInteger(asked) &&
-      asked > 0
-        ? calendarTicks(least, last, asked * (major === 'years' ? 12 : 1), spec.from1904)
+      months !== undefined && Number.isInteger(months) && months > 0
+        ? calendarTicks(least, last, months, spec.from1904)
         : Array.from({ length: Math.floor((last - least) / every) + 1 }, (_, i) => least + i * every)
     const ticks = stops.map((u) => {
       const row = rowOf.get(u) ?? -1
