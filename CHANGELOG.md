@@ -6,6 +6,7 @@
 
 - Labels on a chart use the same units as their axis. With an axis in thousands, 96,000 is labelled 96, as in PowerPoint.
 - Scatter charts show their horizontal error bars. Those based on standard error or standard deviation are still left out, with a warning.
+- A label at the end of a stacked bar stays when the axis cuts off the part of the bar that carries it.
 - Share price charts without high-low lines, or without bars from open to close, are drawn instead of a grey box. They still cannot be edited.
 
 ## 0.1.0-beta.11
