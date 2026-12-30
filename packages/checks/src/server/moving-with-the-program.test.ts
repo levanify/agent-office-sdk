@@ -6,7 +6,17 @@ import { fileURLToPath } from 'node:url'
 import { archiveFile, keysFile, type Office } from '@office/server'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { Browser } from './browser.ts'
-import { company, good, joins, makePlace, openOffice, saying, type Company, type Place } from './test-office.ts'
+import {
+  company,
+  good,
+  holding,
+  joins,
+  makePlace,
+  openOffice,
+  saying,
+  type Company,
+  type Place,
+} from './test-office.ts'
 
 const program = fileURLToPath(new URL('../../../../app/src/server/move.ts', import.meta.url)),
   guide = fileURLToPath(new URL('../../../../docs/guide/run-it.md', import.meta.url))
@@ -108,6 +118,6 @@ describe('moving an organisation with nothing but the program and the guide', ()
     words(await old('out', other.id, await mkdtemp(join(folders, 'again-'))))
     words(await old('stay', other.id))
     expect(await there.database.ask('select 1 as there from organisation where id = $1', [other.id])).toEqual([])
-    expect(await other.boss.send('search', { what: 'files' })).not.toHaveProperty('refused', 'closed')
+    expect((await other.boss.do('search', { query: '' }))['results']).toEqual(holding({ title: 'My files' }))
   }, 900_000)
 })

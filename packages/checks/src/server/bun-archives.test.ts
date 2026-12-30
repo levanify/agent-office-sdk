@@ -43,9 +43,7 @@ async function workspace(folder: string): Promise<void> {
         exports: { '.': './src/public.ts' },
         dependencies: {
           ...(name === 'pdf' ? { ws: '1.0.0' } : {}),
-          ...(name === 'server'
-            ? { '@agent-access/client': 'file:../../vendor/agent-access-client-0.1.0.tgz' }
-            : {}),
+          ...(name === 'server' ? { '@agent-access/client': 'file:../../vendor/agent-access-client-0.1.0.tgz' } : {}),
         },
       }),
     )
