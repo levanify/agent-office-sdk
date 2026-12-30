@@ -36,7 +36,7 @@ describe('the small parts of an editor, in a page of their own', () => {
   it('W08 finds the letter under the pointer, also behind letters of another look', () => {
     expect(did['letter']).toBe(4)
   })
-  it('W12 opens a link without telling the other page where it came from', () => {
+  it('S01 opens a link without telling the other page where it came from', () => {
     expect(did['link']).toEqual(['https://example.com/', '_blank', 'noopener,noreferrer'])
   })
   it('H14 marks the chosen bar of a chart with a line around it', () => {

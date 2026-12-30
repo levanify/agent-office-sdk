@@ -284,7 +284,7 @@
     },
     {
       "path": "packages/checks/src/access/watched-work.ts",
-      "digest": "f4255f654affdbfb14b790251d45cf580513b021a374b45721541c29229ce53b",
+      "digest": "8def697cc2f69f3960d63b0d1d736f41cbe45fa0e05fe56d117996bb030e9195",
       "reason": "helper"
     },
     {
@@ -311,6 +311,11 @@
       "path": "packages/checks/src/beside-chat/people-and-keys.test.ts",
       "digest": "8d68c35baa2714bcbee25d5a05089fc0d962f4d30f64cf3ebb7e10a0334d2939",
       "reason": "accounts-left"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/small-page.ts",
+      "digest": "67328f75abcc13bd9148fc5a747aa96a2a4a19eedd51b770662d643d5792a916",
+      "reason": "helper"
     },
     {
       "path": "packages/checks/src/beside-chat/three-kinds.test.ts",
@@ -764,7 +769,7 @@
     },
     {
       "path": "packages/checks/src/server/moving-with-the-program.test.ts",
-      "digest": "e6caa7fb880728fbf258dfe1efb5792d1f925dc6b742f877af7a3ff989ac44b2",
+      "digest": "c067a73dbef5ffacac02bb312c3987e3b562f213585a714af6fa1b1efb5ae015",
       "reason": "accounts-left"
     },
     {
@@ -2213,6 +2218,11 @@
       "reason": "test"
     },
     {
+      "path": "packages/sheet/src/changing/what-is-left.test.ts",
+      "digest": "31fa540587737d9bd7ab7f0ae4e4fe8647772400f79357a6671204695758fc0b",
+      "reason": "test"
+    },
+    {
       "path": "packages/sheet/src/changing/where.ts",
       "digest": "e34d34ec39cf58739882528ddc917422efb33c129307b428aad8a2a29a278cef",
       "reason": "large-models"
@@ -2844,7 +2854,7 @@
     },
     {
       "path": "packaging/about.ts",
-      "digest": "2811d194e409f8814a97d4afb0b8b2861e3a42af68f4bb8df676186a40ba9f0c",
+      "digest": "81b79a9eadc768d54cd78b405b869a44a77c0570ebee8100fc8dcb9c9497b40d",
       "reason": "product"
     },
     {

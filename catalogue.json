@@ -1,0 +1,2463 @@
+{
+  "tools": {
+    "create": [
+      "packages/checks/src/server/every-tool.test.ts: T13 %s does its work",
+      "packages/checks/src/server/every-tool.test.ts: T21 %s sent twice counts once"
+    ],
+    "decide": [
+      "packages/checks/src/server/every-tool.test.ts: T13 %s does its work",
+      "packages/checks/src/server/every-tool.test.ts: T21 %s sent twice counts once"
+    ],
+    "delete": [
+      "packages/checks/src/server/every-tool.test.ts: T13 %s does its work",
+      "packages/checks/src/server/every-tool.test.ts: T21 %s sent twice counts once"
+    ],
+    "download": [
+      "packages/checks/src/server/every-tool.test.ts: T13 %s does its work"
+    ],
+    "edit": [
+      "packages/checks/src/server/every-tool.test.ts: T13 %s does its work",
+      "packages/checks/src/server/every-tool.test.ts: T21 %s sent twice counts once"
+    ],
+    "fetch": [
+      "packages/checks/src/server/every-tool.test.ts: T13 %s does its work"
+    ],
+    "merge": [
+      "packages/checks/src/server/every-tool.test.ts: T13 %s does its work",
+      "packages/checks/src/server/every-tool.test.ts: T21 %s sent twice counts once"
+    ],
+    "open": [
+      "packages/checks/src/server/every-tool.test.ts: T13 %s does its work"
+    ],
+    "restore": [
+      "packages/checks/src/server/every-tool.test.ts: T13 %s does its work",
+      "packages/checks/src/server/every-tool.test.ts: T21 %s sent twice counts once"
+    ],
+    "search": [
+      "packages/checks/src/server/every-tool.test.ts: T13 %s does its work"
+    ],
+    "session": [
+      "packages/checks/src/server/every-tool.test.ts: T13 %s does its work"
+    ],
+    "share": [
+      "packages/checks/src/server/every-tool.test.ts: T13 %s does its work",
+      "packages/checks/src/server/every-tool.test.ts: T21 %s sent twice counts once"
+    ],
+    "undo": [
+      "packages/checks/src/server/every-tool.test.ts: T13 %s does its work",
+      "packages/checks/src/server/every-tool.test.ts: T21 %s sent twice counts once"
+    ],
+    "upload": [
+      "packages/checks/src/server/every-tool.test.ts: T13 %s does its work",
+      "packages/checks/src/server/every-tool.test.ts: T21 %s sent twice counts once"
+    ]
+  },
+  "endpoints": {
+    "ALL /access/*": [
+      "packages/checks/src/server/web.test.ts: P08 ends the session at once when somebody signs out on our own page, and not for another page"
+    ],
+    "ALL /mcp": [
+      "packages/checks/src/contracts/old-chat-apps.test.ts: C05 answers an app that names no version, an unknown one, or never greeted, in words it can act on"
+    ],
+    "ALL /v1/*": [
+      "packages/checks/src/server/web.test.ts: T01 answers every action, says what it needs, and shows nothing of its inside"
+    ],
+    "DELETE /v1/sharing/:id": [
+      "packages/checks/src/server/agent-access.test.ts: P02 shares a file with a person, a group and the whole organisation, and each takes only that way in back"
+    ],
+    "GET /.well-known/*": [
+      "packages/checks/src/server/first-addresses.test.ts: T01 shows an agent without a key where it can sign in, as Agent Access says it"
+    ],
+    "GET /downloads/:id/password": [
+      "packages/checks/src/server/locked-copy-clients.test.ts: F04 gives a locked Word copy on the page behind an agent link until access ends [cap:DO-65]"
+    ],
+    "GET /health": [
+      "packages/checks/src/server/first-addresses.test.ts: V04 says that it is healthy only as long as the database answers"
+    ],
+    "GET /organisation/back": [
+      "packages/checks/src/server/deleting-an-organisation.test.ts: V09 is asked for on a page, and undone with a button on another, and tells everybody who closed it and until when"
+    ],
+    "GET /organisation/delete": [
+      "packages/checks/src/server/deleting-an-organisation.test.ts: V09 is asked for on a page, and undone with a button on another, and tells everybody who closed it and until when"
+    ],
+    "GET /organisation/move": [
+      "packages/checks/src/server/moving-an-organisation.test.ts: V08 says what happens, lets only an administrator ask, and gives the owners of locked files a week"
+    ],
+    "GET /uploads/:id/password": [
+      "packages/checks/src/server/locked-upload-clients.test.ts: F04 opens a locked Word upload on the page of its owner and brings changes back as a draft [cap:DO-65]"
+    ],
+    "GET /v1/access/:id": [
+      "packages/checks/src/server/what-others-may-know.test.ts: P05 shows email addresses to nobody, and stores none"
+    ],
+    "GET /v1/approvals/:id": [
+      "packages/checks/src/server/web.test.ts: P11 takes a file and gives one at addresses that work once and end with the access"
+    ],
+    "GET /v1/connecting": [
+      "packages/checks/src/server/first-addresses.test.ts: P09 tells somebody who is signed in where to connect an agent, and nobody else"
+    ],
+    "GET /v1/description": [
+      "packages/checks/src/server/installed-products.test.ts: T13 T20 advertises only installed choices to agents and applies a discovered document operation [cap:WORK-K2]"
+    ],
+    "GET /v1/downloads/:id": [
+      "packages/checks/src/server/locked-copy-clients.test.ts: F04 leaves no password in a table, stored file, report or reply [cap:SH-72]"
+    ],
+    "GET /v1/files/:id/snapshot": [
+      "packages/checks/src/server/web.test.ts: T01 answers every action, says what it needs, and shows nothing of its inside"
+    ],
+    "GET /v1/me": [
+      "packages/checks/src/server/web.test.ts: P08 lets in whom Agent Access knows, says who they are and where they work, and nobody else"
+    ],
+    "GET /v1/organisation": [
+      "packages/checks/src/server/web.test.ts: P09 lists the people of the organisation, connects an agent of one of them, and lets both in only as long as they belong"
+    ],
+    "GET /v1/ownerless": [
+      "packages/checks/src/server/addresses-of-an-organisation.test.ts: O03 lists the files that nobody owns any more, and gives one to somebody"
+    ],
+    "GET /v1/people": [
+      "packages/checks/src/server/web.test.ts: P09 lists the people of the organisation, connects an agent of one of them, and lets both in only as long as they belong"
+    ],
+    "GET /v1/places": [
+      "packages/checks/src/server/web.test.ts: P08 lets somebody choose where they work, only among the places that are theirs, and keeps the choice"
+    ],
+    "GET /v1/sharing/:id": [
+      "packages/checks/src/server/agent-access.test.ts: O03 lets only somebody with the file share it, and an administrator only what is theirs"
+    ],
+    "GET /v1/sources/:id": [
+      "packages/checks/src/access/stored-things.test.ts: L09 opens a filing that a private draft cites for nobody but its author, for editors while it is under review, and for all readers after the merge"
+    ],
+    "POST /downloads/:id/password": [
+      "packages/checks/src/server/locked-copy-clients.test.ts: F04 gives a locked Word copy on the page behind an agent link until access ends [cap:DO-65]"
+    ],
+    "POST /organisation/back": [
+      "packages/checks/src/server/deleting-an-organisation.test.ts: V09 is asked for on a page, and undone with a button on another, and tells everybody who closed it and until when"
+    ],
+    "POST /organisation/delete": [
+      "packages/checks/src/server/deleting-an-organisation.test.ts: V09 is asked for on a page, and undone with a button on another, and tells everybody who closed it and until when"
+    ],
+    "POST /organisation/move": [
+      "packages/checks/src/server/addresses-of-an-organisation.test.ts: V08 asks for a move with the code of the new server, and takes that back [cap:WORK-H1]"
+    ],
+    "POST /organisation/move/cancel": [
+      "packages/checks/src/server/addresses-of-an-organisation.test.ts: V08 asks for a move with the code of the new server, and takes that back [cap:WORK-H1]"
+    ],
+    "POST /uploads/:id/password": [
+      "packages/checks/src/server/locked-upload-clients.test.ts: F04 opens a locked Word upload on the page of its owner and brings changes back as a draft [cap:DO-65]"
+    ],
+    "POST /v1/downloads/:id/password": [
+      "packages/checks/src/server/locked-copy-clients.test.ts: T14 F04 gives each role a locked copy of what it may download, for the installed SDK client [cap:SH-72]"
+    ],
+    "POST /v1/organisation/delete": [
+      "packages/checks/src/server/addresses-of-an-organisation.test.ts: V09 deletes the organisation only when its name is typed, and says until when it can come back"
+    ],
+    "POST /v1/ownerless/:id": [
+      "packages/checks/src/server/addresses-of-an-organisation.test.ts: O03 lists the files that nobody owns any more, and gives one to somebody"
+    ],
+    "POST /v1/places": [
+      "packages/checks/src/server/web.test.ts: P08 lets somebody choose where they work, only among the places that are theirs, and keeps the choice"
+    ],
+    "POST /v1/sharing/:id": [
+      "packages/checks/src/server/agent-access.test.ts: P02 shares a file with a person, a group and the whole organisation, and each takes only that way in back"
+    ],
+    "POST /v1/ticket": [
+      "packages/checks/src/server/tickets-over-servers.test.ts: E05 takes a ticket on another server than the one that gave it, once, and not when it is old"
+    ],
+    "POST /v1/uploads/:id/password": [
+      "packages/checks/src/beside-chat/password-files.test.ts: U10 T14 F04 asks for the password of a locked upload, keeps it for another try and opens it [cap:SH-72]"
+    ],
+    "POST /v1/workspaces": [
+      "packages/checks/src/server/addresses-of-an-organisation.test.ts: P02 adds a workspace for somebody, and shows it to nobody else until they share it"
+    ],
+    "PUT /v1/uploads/:id": [
+      "packages/checks/src/beside-chat/password-files.test.ts: U10 T14 F04 asks for the password of a locked upload, keeps it for another try and opens it [cap:SH-72]"
+    ]
+  },
+  "functions": {
+    "@office/core LocalCopy": [
+      "packages/core/src/changes/local-copy.test.ts: C01 ends like the server, in whatever order things arrive"
+    ],
+    "@office/core LocalSession": [
+      "packages/checks/src/contracts/atomic-batches.test.ts: A08 restores bytes and history on each spreadsheet batch refusal [cap:SDK-LOCAL-BATCH]"
+    ],
+    "@office/core OldNumbers": [
+      "packages/core/src/changes/local-copy.test.ts: C01 ends like the server, in whatever order things arrive"
+    ],
+    "@office/core OpenArtifact": [
+      "packages/core/src/changes/open-artifact.test.ts: E01 empties a closed file and refuses to read or save it afterwards [cap:WORK-H1]"
+    ],
+    "@office/core actionClient": [
+      "packages/core/src/define/spill-address.test.ts: N12 T13 accepts one local spill obstruction and rejects malformed and out of sheet addresses [cap:SH-38]"
+    ],
+    "@office/core atLeast": [
+      "packages/checks/src/server/rounding-round-trip.test.ts: N05 T16 replays a sign change across numeric formulas [cap:FN-EVEN] [cap:FN-ODD] [cap:FN-CEILING_PRECISE] [cap:FN-ISO_CEILING] [cap:FN-FLOOR_PRECISE] [cap:FN-DEGREES] [cap:FN-RADIANS] [cap:FN-SQRTPI]"
+    ],
+    "@office/core atOnce": [
+      "packages/sheet/src/calculator/opens-in-turns.test.ts: T14 opens a workbook in many short turns with the same answers as at once [cap:WORK-H1]"
+    ],
+    "@office/core clash": [
+      "packages/checks/src/decks/two-authors.test.ts: D08 notices a shape that is put over or under one which somebody moves or deletes"
+    ],
+    "@office/core counting": [
+      "packages/checks/src/contracts/small-exports.test.ts: C09 takes the IDs, numbers and lists that a recorded step may hold, and refuses the others"
+    ],
+    "@office/core defineEdit": [
+      "packages/core/src/define/definitions.test.ts: K03 offers nobody a way to carry out a stored edit without its check"
+    ],
+    "@office/core defineEditLike": [
+      "packages/checks/src/server/range-policy-rebase.test.ts: P10 T03 T21 rechecks the range on rebase and preserves an acknowledged retry without a second write [cap:SH-71] [cap:CMD-SPREADSHEET-RANGE-POLICY]"
+    ],
+    "@office/core defineInverse": [
+      "packages/core/src/define/definitions.test.ts: K03 offers nobody a way to carry out a stored edit without its check"
+    ],
+    "@office/core defineStates": [
+      "packages/sheet/src/editor/states/sheet-editor.test.ts: S01 keeps every promise in every state of a small version of the editor"
+    ],
+    "@office/core defineType": [
+      "packages/core/src/define/definitions.test.ts: K40 fixes every definition all the way down when it is made"
+    ],
+    "@office/core digits15": [
+      "packages/checks/src/server/complex-round-trip.test.ts: N05 recalculates complex extension results on XLSX reopen [cap:FN-IMLOG] [cap:FN-IMCOTH] [cap:FN-IMTANH]"
+    ],
+    "@office/core each": [
+      "packages/checks/src/charts/uploaded-charts.test.ts: H09 writes only the cell that an edit changed, and never a formula or a cell beside it"
+    ],
+    "@office/core editThrough": [
+      "packages/checks/src/charts/charts-on-sheets.test.ts: H12 shows the cells it stands for, and follows them when they change"
+    ],
+    "@office/core exponent": [
+      "packages/draw/src/charts/draw-chart.test.ts: H14 draws every kind of trend line through numbers that follow it exactly"
+    ],
+    "@office/core fileKindForName": [
+      "packages/checks/src/beside-chat/ods-exchange-panel.test.ts: T14 F01 U10 exchanges a workbook with review, replay and historical access over HTTP and MCP [cap:SH-79]"
+    ],
+    "@office/core forms": [
+      "packages/core/src/actions/slide-selections.test.ts: E01 T12 offers slide selections and presentations in one published session of a server with decks alone [cap:SL-51]"
+    ],
+    "@office/core frozen": [
+      "packages/checks/src/beside-chat/worksheet-panes.test.ts: S08 keeps both frozen headers under the pointer while scrolling past hidden lines and reopening [cap:SH-05]"
+    ],
+    "@office/core givenId": [
+      "packages/checks/src/contracts/small-exports.test.ts: C09 takes the IDs, numbers and lists that a recorded step may hold, and refuses the others"
+    ],
+    "@office/core giving": [
+      "packages/checks/src/documents/changing-text.test.ts: L01 keeps the rest of a number that loses its link"
+    ],
+    "@office/core idIn": [
+      "packages/core/src/define/definitions.test.ts: K03 offers nobody a way to carry out a stored edit without its check"
+    ],
+    "@office/core inverseThrough": [
+      "packages/checks/src/charts/charts-on-sheets.test.ts: H12 shows the cells it stands for, and follows them when they change"
+    ],
+    "@office/core isPreview": [
+      "packages/checks/src/contracts/small-exports.test.ts: T20 says which kinds of files are a preview"
+    ],
+    "@office/core isRefusal": [
+      "packages/core/src/define/action-client.test.ts: T13 keeps a prepared edit unchanged across ambiguous retries [cap:WORK-K1]"
+    ],
+    "@office/core keptIn": [
+      "packages/core/src/merge/wording.test.ts: E11 proposes one sentence when both changed other words of it"
+    ],
+    "@office/core lastingId": [
+      "packages/core/src/define/definitions.test.ts: K04 lets nobody give an undo, an edit or a refusal another name"
+    ],
+    "@office/core lastingNumber": [
+      "packages/checks/src/contracts/small-exports.test.ts: C09 takes the IDs, numbers and lists that a recorded step may hold, and refuses the others"
+    ],
+    "@office/core lastingText": [
+      "packages/core/src/changes/open-artifact.test.ts: E01 does nothing at all when one of its edits stops with a fault: %s"
+    ],
+    "@office/core likeness": [
+      "packages/core/src/merge/matching.test.ts: F11 rows that stay, rows that come in and rows that go are told apart"
+    ],
+    "@office/core listOf": [
+      "packages/core/src/define/definitions.test.ts: K03 offers nobody a way to carry out a stored edit without its check"
+    ],
+    "@office/core logarithm": [
+      "packages/sheet/src/calculator/complex-extensions.test.ts: N05 takes a principal complex logarithm in a real base [cap:FN-IMLOG]"
+    ],
+    "@office/core logarithm10": [
+      "packages/checks/src/contracts/small-exports.test.ts: N05 compares numbers and takes logarithms with the 15 digits of Excel"
+    ],
+    "@office/core longestRun": [
+      "packages/core/src/merge/matching.test.ts: F11 rows that stay, rows that come in and rows that go are told apart"
+    ],
+    "@office/core mayChangeWordsOf": [
+      "packages/checks/src/speed/word-uploads.test.ts: F11 finds four changes among 6,000 paragraphs and 1,000 rows within 10 seconds"
+    ],
+    "@office/core namesInShort": [
+      "packages/checks/src/server/where-numbers-come-from.test.ts: L05 L06 says it the same way in spreadsheets, decks and documents, in the order of the file, and lists only the unsourced ones when asked"
+    ],
+    "@office/core needsPerson": [
+      "packages/core/src/define/definitions.test.ts: K40 fixes every definition all the way down when it is made"
+    ],
+    "@office/core neverHappens": [
+      "packages/checks/src/contracts/small-exports.test.ts: A02 stops with the name of a case that nobody handles"
+    ],
+    "@office/core neverOver": [
+      "packages/checks/src/contracts/small-exports.test.ts: A02 stops with the name of a case that nobody handles"
+    ],
+    "@office/core nonEmpty": [
+      "packages/checks/src/contracts/small-exports.test.ts: C09 takes the IDs, numbers and lists that a recorded step may hold, and refuses the others"
+    ],
+    "@office/core olderShape": [
+      "packages/core/src/changes/open-artifact.test.ts: E01 empties a closed file and refuses to read or save it afterwards [cap:WORK-H1]"
+    ],
+    "@office/core openingArtifact": [
+      "packages/checks/src/server/names-from-what-was-read.test.ts: T06 K34 refuses a title, and a folder, that were named after a total which has moved since"
+    ],
+    "@office/core pairLines": [
+      "packages/core/src/merge/matching.test.ts: F11 rows that stay, rows that come in and rows that go are told apart"
+    ],
+    "@office/core partsOf": [
+      "packages/core/src/define/long-text.test.ts: R05 leaves a short text alone"
+    ],
+    "@office/core personOnly": [
+      "packages/core/src/define/definitions.test.ts: K40 fixes every definition all the way down when it is made"
+    ],
+    "@office/core placeFrom": [
+      "packages/checks/src/decks/reading-and-links.test.ts: E03 changes the mark of what changed and of what holds it, and of nothing else"
+    ],
+    "@office/core placeOf": [
+      "packages/checks/src/factory/first-release.test.ts: M04 places every registered row in version 1, preview or left out, and holds version 1 by default [cap:WORK-G1]"
+    ],
+    "@office/core placesIn": [
+      "packages/checks/src/documents/blocks-in-gaps.test.ts: E02 ends the same in both orders, and the first is taken back exactly, in %s"
+    ],
+    "@office/core power": [
+      "packages/draw/src/charts/draw-chart.test.ts: H02 says the growth a year from the first to the last number, and draws an arrow with its head"
+    ],
+    "@office/core previewOf": [
+      "packages/checks/src/contracts/small-exports.test.ts: T20 says which kinds of files are a preview"
+    ],
+    "@office/core previewsIn": [
+      "packages/checks/src/beside-chat/selection-save.test.ts: T03 rejects a selection proposal when another cell changes just before HTTP save [cap:CHAT-EDIT]"
+    ],
+    "@office/core reads": [
+      "packages/core/src/define/definitions.test.ts: K40 fixes every definition all the way down when it is made"
+    ],
+    "@office/core record": [
+      "packages/core/src/changes/open-artifact.test.ts: E01 does nothing at all when one of its edits stops with a fault: %s"
+    ],
+    "@office/core refuse": [
+      "packages/core/src/define/action-data.test.ts: T13 refuses circular or over-deep data before dispatch and accepts shared values [cap:WORK-K1]"
+    ],
+    "@office/core same": [
+      "packages/checks/src/contracts/small-exports.test.ts: N05 compares numbers and takes logarithms with the 15 digits of Excel"
+    ],
+    "@office/core sessionFor": [
+      "packages/checks/src/server/installed-selections.test.ts: T16 E01 publishes only installed session controls to spreadsheet agents and HTTP readers [cap:SH-63] [cap:ACTION-SESSION]"
+    ],
+    "@office/core some": [
+      "packages/deck/src/returned/changes-by-hand.test.ts: F11 one word in one paragraph gives one edit and the other runs keep their look (other shape numbers: %s)"
+    ],
+    "@office/core someAtOnce": [
+      "packages/sheet/src/calculator/names-changed.test.ts: N02 works out only the cells that use a name when a name changes"
+    ],
+    "@office/core someOf": [
+      "packages/checks/src/contracts/small-exports.test.ts: C09 takes the IDs, numbers and lists that a recorded step may hold, and refuses the others"
+    ],
+    "@office/core standing": [
+      "packages/checks/src/server/rounding-round-trip.test.ts: N05 T16 replays a sign change across numeric formulas [cap:FN-EVEN] [cap:FN-ODD] [cap:FN-CEILING_PRECISE] [cap:FN-ISO_CEILING] [cap:FN-FLOOR_PRECISE] [cap:FN-DEGREES] [cap:FN-RADIANS] [cap:FN-SQRTPI]"
+    ],
+    "@office/core startedLater": [
+      "packages/sheet/src/calculator/names-changed.test.ts: N02 works out only the cells that use a name when a name changes"
+    ],
+    "@office/core taking": [
+      "packages/sheet/src/calculator/loops-undone.test.ts: N16 brings the numbers back after a typed value put an error into the circle, also when somebody changed something else since"
+    ],
+    "@office/core told": [
+      "packages/checks/src/access/orders-in-files.test.ts: T05 gives what a file says only as the content of a place, and never in our own words to an agent"
+    ],
+    "@office/core trusted": [
+      "packages/sheet/src/changing/batches-read-results.test.ts: S19 pastes the numbers that the same request works out"
+    ],
+    "@office/core undoWith": [
+      "packages/core/src/define/definitions.test.ts: K04 lets nobody give an undo, an edit or a refusal another name"
+    ],
+    "@office/core word": [
+      "packages/core/src/define/document-inspection.test.ts: T13 carries paragraph settings in an object reply, lets a later word through and refuses a value of the wrong kind [cap:DO-03] [cap:DO-04] [cap:DO-09]"
+    ],
+    "@office/core wordChanges": [
+      "packages/core/src/merge/wording.test.ts: E11 gives back the other text when its changes are made one after the other, for 2,000 random pairs"
+    ],
+    "@office/core wordingOfBoth": [
+      "packages/core/src/merge/wording.test.ts: E11 proposes one sentence when both changed other words of it"
+    ],
+    "@office/core writes": [
+      "packages/core/src/define/definitions.test.ts: K40 fixes every definition all the way down when it is made"
+    ],
+    "@office/deck Deck": [
+      "packages/checks/src/server/where-numbers-come-from.test.ts: L05 L06 says it the same way in spreadsheets, decks and documents, in the order of the file, and lists only the unsourced ones when asked"
+    ],
+    "@office/deck cameBack": [
+      "packages/deck/src/returned/awkward-uploads.test.ts: F11 an empty file that comes back is empty, and one slide written in it is a new slide"
+    ],
+    "@office/deck changeFor": [
+      "packages/checks/src/charts/timeline.test.ts: D04 limits hidden timeline source to full copies and rejects corrupt or stripped metadata [cap:TC15]"
+    ],
+    "@office/deck changed": [
+      "packages/checks/src/server/downloads-with-doubts.test.ts: F11 names what a pdf and a picture show only approximately"
+    ],
+    "@office/deck copy": [
+      "packages/checks/src/access/cropped-pictures.test.ts: P08 gives a copy that a viewer makes no more than the viewer saw"
+    ],
+    "@office/deck deckPages": [
+      "packages/deck/src/layout/pictures.test.ts: D10 shows the picture of an embedded object that only the old drawing names"
+    ],
+    "@office/deck differences": [
+      "packages/checks/src/decks/files-and-roles.test.ts: T07 compares two versions slide by slide, shape by shape and cell by cell"
+    ],
+    "@office/deck emptyDeck": [
+      "packages/deck/src/returned/awkward-uploads.test.ts: F11 an empty file that comes back is empty, and one slide written in it is a new slide"
+    ],
+    "@office/deck findPlace": [
+      "packages/deck/src/editor/shape-content.test.ts: D12 a picture can be compared with how it was when it was cut"
+    ],
+    "@office/deck fitsNoMore": [
+      "packages/checks/src/decks/what-fits-no-more.test.ts: T04 names text that does not fit, once, and not again for a change beside it"
+    ],
+    "@office/deck guarded": [
+      "packages/checks/src/decks/files-and-roles.test.ts: P12 copies for a viewer only what a viewer sees, and remembers for an editor where notes came from"
+    ],
+    "@office/deck layoutsOf": [
+      "packages/checks/src/charts/chart-panel.test.ts: D12 says back what it changed: title, legend, labels, axes, look, and every series"
+    ],
+    "@office/deck leftAsItWas": [
+      "packages/checks/src/decks/slides-and-text.test.ts: D06 says which speaker notes still hold the words that were replaced on the slides"
+    ],
+    "@office/deck links": [
+      "packages/deck/src/returned/links-that-come-back.test.ts: F11 a linked title that was copied in Office brings its link along, under a name of its own"
+    ],
+    "@office/deck linksShown": [
+      "packages/checks/src/server/where-numbers-come-from.test.ts: L05 L06 says it the same way in spreadsheets, decks and documents, in the order of the file, and lists only the unsourced ones when asked"
+    ],
+    "@office/deck markOf": [
+      "packages/checks/src/decks/reading-and-links.test.ts: E03 changes the mark of what changed and of what holds it, and of nothing else"
+    ],
+    "@office/deck moviePlan": [
+      "packages/checks/src/decks/movie-plan.test.ts: D12 plans the slides of the saved show once, in order, with saved times and a time for the others [cap:SL-65]"
+    ],
+    "@office/deck notesOf": [
+      "packages/deck/src/returned/changes-by-hand.test.ts: F11 one word in one paragraph gives one edit and the other runs keep their look (other shape numbers: %s)"
+    ],
+    "@office/deck openSnapshot": [
+      "packages/checks/src/decks/crowded-slide.test.ts: D08 P04 reads, lists and finds the words of a slide with 4,000 shapes in seconds [cap:SL-55]"
+    ],
+    "@office/deck pages": [
+      "packages/checks/src/charts/office-pptx-cycle.test.ts: H07 H09 preserves all 27 PPTX chart families and their embedded data after a title edit [cap:CMD-DECK-SET-CHART-TEXT]"
+    ],
+    "@office/deck passwordEncryption": [
+      "packages/checks/src/engines/shared-sectors.test.ts: F04 refuses a locked file whose parts all claim the same bytes before it copies them [cap:SH-72]"
+    ],
+    "@office/deck placeAt": [
+      "packages/deck/src/returned/links-that-come-back.test.ts: F11 links, sources and comments survive a download and an upload (other shape numbers: %s)"
+    ],
+    "@office/deck placeOf": [
+      "packages/checks/src/decks/reading-and-links.test.ts: E03 changes the mark of what changed and of what holds it, and of nothing else"
+    ],
+    "@office/deck read": [
+      "packages/checks/src/server/pictures-in-files.test.ts: D10 puts pictures that were sent into a deck, and takes them back"
+    ],
+    "@office/deck readDeck": [
+      "packages/checks/src/charts/newer-charts-saved-by-office.test.ts: H12 writes nothing of our own into a %s in a %s [cap:SH-55]"
+    ],
+    "@office/deck readOffice": [
+      "packages/checks/src/decks/crowded-slide.test.ts: D08 P04 reads, lists and finds the words of a slide with 4,000 shapes in seconds [cap:SL-55]"
+    ],
+    "@office/deck saveSnapshot": [
+      "packages/deck/src/returned/awkward-uploads.test.ts: F11 an empty file that comes back is empty, and one slide written in it is a new slide"
+    ],
+    "@office/deck searchEntries": [
+      "packages/checks/src/decks/crowded-slide.test.ts: D08 P04 reads, lists and finds the words of a slide with 4,000 shapes in seconds [cap:SL-55]"
+    ],
+    "@office/deck seenSlide": [
+      "packages/checks/src/server/host-rendering.test.ts: T13 T23 reports only renderers installed on this host and preserves the engines for another host [cap:WORK-K2]"
+    ],
+    "@office/deck shapeOn": [
+      "packages/deck/src/returned/links-that-come-back.test.ts: F11 links, sources and comments survive a download and an upload (other shape numbers: %s)"
+    ],
+    "@office/deck shapesOn": [
+      "packages/deck/src/returned/changes-by-hand.test.ts: F11 one word in one paragraph gives one edit and the other runs keep their look (other shape numbers: %s)"
+    ],
+    "@office/deck shownAt": [
+      "packages/deck/src/read/places.test.ts: A05 names the slide size, the slide numbers, a 3D model and the design when another person holds them [cap:SL-51]"
+    ],
+    "@office/deck signedBy": [
+      "packages/checks/src/beside-chat/timeline-guides.test.ts: D12 pastes anchored timeline guides and previews a window without discarding hidden brackets [cap:TC15]"
+    ],
+    "@office/deck snapshotFor": [
+      "packages/checks/src/charts/newer-chart-style-parts.test.ts: P11 keeps the parts of a %s in a copy for others [cap:SH-55]"
+    ],
+    "@office/deck textFits": [
+      "packages/checks/src/decks/fit-floor.test.ts: D08 sizes both runs relative to the smaller face during insertion [cap:SL-17] [cap:CMD-DECK-ADD-SHAPE]"
+    ],
+    "@office/deck timelineOf": [
+      "packages/checks/src/beside-chat/timeline-fiscal.test.ts: D12 keeps the selected fiscal start across scale changes and exports ending-year headings [cap:TC15]"
+    ],
+    "@office/deck valueAt": [
+      "packages/deck/src/returned/links-that-come-back.test.ts: F11 a row is renamed, gets a new number and moves down, and its link still finds it or is flagged (other shape numbers: %s)"
+    ],
+    "@office/deck withoutNumbers": [
+      "packages/checks/src/server/links-that-are-lost.test.ts: L02 F03 shows no number when its cells are deleted or its file is in the bin, in text, charts, cells, downloads and search, and shows it again when they come back"
+    ],
+    "@office/deck withoutSource": [
+      "packages/checks/src/access/cropped-pictures.test.ts: P11 tells a viewer nothing of a layer that is switched off when they read or search"
+    ],
+    "@office/deck writeDeck": [
+      "packages/checks/src/charts/newer-charts-saved-by-office.test.ts: H12 writes nothing of our own into a %s in a %s [cap:SH-55]"
+    ],
+    "@office/deck writeOffice": [
+      "packages/checks/src/server/no-damaged-file.test.ts: F09 refuses it, and the log names the rule and the part of the %s, and no content"
+    ],
+    "@office/deck/editor DeckEditor": [
+      "packages/checks/src/beside-chat/timeline-guides.test.ts: D12 pastes anchored timeline guides and previews a window without discarding hidden brackets [cap:TC15]"
+    ],
+    "@office/deck/editor PresentationSession": [
+      "packages/deck/src/editor/presentation-session.test.ts: D12 D06 only controls an authorized show, skips hidden slides, refuses stale commands and releases the host"
+    ],
+    "@office/doc Doc": [
+      "packages/doc/src/editor/linked-words.test.ts: L11 asks exactly where the engine does not let the link go unasked"
+    ],
+    "@office/doc cameBack": [
+      "packages/doc/src/returned/awkward-uploads.test.ts: F11 takes over everything that was written into an empty file, and everything that was deleted"
+    ],
+    "@office/doc changeFor": [
+      "packages/checks/src/documents/what-viewers-get.test.ts: P11 shows a viewer each block where it is after a move into, out of and inside a content control"
+    ],
+    "@office/doc changed": [
+      "packages/checks/src/server/operation-catalog.test.ts: U01 T16 discovers edit schemas before creating a file, enforces scope and binds continuation to the file revision"
+    ],
+    "@office/doc chartsRead": [
+      "packages/checks/src/charts/linked-charts.test.ts: H03 H16 solves a blank opening total back from an anchor and refreshes it without writing to the source"
+    ],
+    "@office/doc chartsWritten": [
+      "packages/checks/src/charts/formats-of-labels.test.ts: H07 shows each year in the format of its own cell, in words, in the picture, and in the file"
+    ],
+    "@office/doc compareDocuments": [
+      "packages/checks/src/beside-chat/compared-documents.test.ts: U10 W01 compares a document with another one and opens the result with tracked changes [cap:DO-61]"
+    ],
+    "@office/doc convertDocument": [
+      "packages/checks/src/engines/damaged-parts.test.ts: F07 opens a document whose chart %s for everybody, and names the damaged part where a clean copy is refused"
+    ],
+    "@office/doc copy": [
+      "packages/checks/src/access/cropped-pictures.test.ts: P08 gives a copy that a viewer makes no more than the viewer saw"
+    ],
+    "@office/doc countsPages": [
+      "packages/doc/src/read/section-counters.test.ts: W05 requests layout for a live body label or section total without a bookmark [cap:DO-24]"
+    ],
+    "@office/doc differences": [
+      "packages/checks/src/engines/document-deck-session.test.ts: U01 W07 originates a proposal in the local SDK, reviews a DOCX import and rolls back an invalid batch"
+    ],
+    "@office/doc documentPages": [
+      "packages/doc/src/layout/paragraph-keeps.test.ts: W04 changes widow control and restores inherited line breaks after undo and DOCX reopen [cap:DO-22]"
+    ],
+    "@office/doc emptyDocument": [
+      "packages/checks/src/charts/linked-charts.test.ts: H03 H16 solves a blank opening total back from an anchor and refreshes it without writing to the source"
+    ],
+    "@office/doc fitsNoMore": [
+      "packages/checks/src/documents/fits-no-more.test.ts: W03 tells about %s"
+    ],
+    "@office/doc guarded": [
+      "packages/checks/src/documents/readings.test.ts: P10 remembers which document a comment was first written in, and leaves it out of a copy by a viewer"
+    ],
+    "@office/doc halvesOf": [
+      "packages/checks/src/server/changed-by-both.test.ts: F11 E09 takes a deck back from PowerPoint while others work on it"
+    ],
+    "@office/doc layOutInSteps": [
+      "packages/checks/src/documents/writing-places.test.ts: W04 gives after each random edit, and while typing, the very pages that a new layout gives, and never calls an old page up to date"
+    ],
+    "@office/doc leftUnmarked": [
+      "packages/checks/src/server/where-numbers-come-from.test.ts: L05 binds an incomplete trace to the inspected revision and the requested filter"
+    ],
+    "@office/doc links": [
+      "packages/doc/src/returned/links-and-comments.test.ts: F11 L03 keeps every link, comment and source on its own place when %s"
+    ],
+    "@office/doc linksShown": [
+      "packages/checks/src/server/where-numbers-come-from.test.ts: L05 L06 says it the same way in spreadsheets, decks and documents, in the order of the file, and lists only the unsourced ones when asked"
+    ],
+    "@office/doc markOf": [
+      "packages/checks/src/documents/readings.test.ts: T03 marks a place as changed when its words or its row change, and not when something else does"
+    ],
+    "@office/doc mergeProblem": [
+      "packages/checks/src/server/mail-merge-links.test.ts: W01 F11 names a linked number that is not current in merged files, also when the same merge is asked again [cap:DO-55]"
+    ],
+    "@office/doc openSnapshot": [
+      "packages/doc/src/file/endnote-place.test.ts: W09 F04 writes the place of the endnotes into the document settings, where Word reads it [cap:DO-45]"
+    ],
+    "@office/doc overWhatIsThere": [
+      "packages/checks/src/server/changed-by-both.test.ts: F11 E09 takes a document back from Word while others work on it"
+    ],
+    "@office/doc pages": [
+      "packages/doc/src/read/locked-page-reference.test.ts: W09 keeps locked placeholders while a live page reference follows its target across undo and redo [cap:DO-48]"
+    ],
+    "@office/doc passwordEncryption": [
+      "packages/checks/src/engines/shared-sectors.test.ts: F04 refuses a locked file whose parts all claim the same bytes before it copies them [cap:SH-72]"
+    ],
+    "@office/doc placeOf": [
+      "packages/checks/src/documents/readings.test.ts: T03 marks a place as changed when its words or its row change, and not when something else does"
+    ],
+    "@office/doc read": [
+      "packages/doc/src/read/decimal-order.test.ts: W03 compares long decimals and exact percentages without machine rounding and protects extra headers [cap:DO-34]"
+    ],
+    "@office/doc readDocument": [
+      "packages/doc/src/returned/single-changes.test.ts: F11 brings nothing when nobody changed it and Word %s"
+    ],
+    "@office/doc readOffice": [
+      "packages/checks/src/engines/damaged-parts.test.ts: F09 makes a clean copy without a link from a chart to a part that it leaves out, and keeps the chart colours [cap:DO-67]"
+    ],
+    "@office/doc recipientCopies": [
+      "packages/checks/src/documents/pages-through-word.test.ts: W06 lays out the pages of recipient copies when it has fonts, and says so when it has none [cap:DO-48] [cap:DO-55]"
+    ],
+    "@office/doc saveSnapshot": [
+      "packages/checks/src/documents/writing-places.test.ts: W04 gives after each random edit, and while typing, the very pages that a new layout gives, and never calls an old page up to date"
+    ],
+    "@office/doc searchEntries": [
+      "packages/checks/src/documents/what-viewers-get.test.ts: P11 forgets a header that was replaced and a footnote that was taken out"
+    ],
+    "@office/doc seenPage": [
+      "packages/checks/src/beside-chat/looks-in-a-chat.test.ts: T22 fits ${width} points in ${theme} colours, for each kind of file"
+    ],
+    "@office/doc shownAt": [
+      "packages/doc/src/returned/links-and-comments.test.ts: F11 L03 asks about a linked number that somebody typed over, and no longer calls it linked"
+    ],
+    "@office/doc signedBy": [
+      "packages/checks/src/beside-chat/task-keyboard.test.ts: W02 adds a task to the selected bullet, toggles by keyboard and undoes completion alone [cap:DO-13]"
+    ],
+    "@office/doc snapshotFor": [
+      "packages/checks/src/engines/damaged-parts.test.ts: F07 opens a document whose chart %s for everybody, and names the damaged part where a clean copy is refused"
+    ],
+    "@office/doc trackComparison": [
+      "packages/doc/src/returned/track-comparison.test.ts: W01 tracks changed words, added, removed and moved paragraphs so that both documents come back [cap:DO-61]"
+    ],
+    "@office/doc unmarkedNotes": [
+      "packages/doc/src/returned/single-changes.test.ts: F11 brings nothing when nobody changed it and Word %s"
+    ],
+    "@office/doc valueAt": [
+      "packages/checks/src/contracts/linked-number-formats.test.ts: L04 follows the format of the source when nobody asked for another one"
+    ],
+    "@office/doc withoutNumbers": [
+      "packages/checks/src/server/links-that-are-lost.test.ts: L02 F03 shows no number when its cells are deleted or its file is in the bin, in text, charts, cells, downloads and search, and shows it again when they come back"
+    ],
+    "@office/doc wordChanges": [
+      "packages/checks/src/documents/readings.test.ts: E07 says which words came and went"
+    ],
+    "@office/doc writeDocument": [
+      "packages/doc/src/returned/single-changes.test.ts: F11 gives one edit for each place, so that a person can leave one out and keep the rest"
+    ],
+    "@office/doc writeOffice": [
+      "packages/doc/src/file/endnote-place.test.ts: W09 F04 writes the place of the endnotes into the document settings, where Word reads it [cap:DO-45]"
+    ],
+    "@office/doc/editor DocumentEditor": [
+      "packages/checks/src/beside-chat/equation-drafts.test.ts: W04 protects an equation draft when a second editor inserts before the selected equation [cap:DO-43]"
+    ],
+    "@office/draw ChartShelf": [
+      "packages/draw/src/charts/draw-chart.test.ts: H14 chooses round steps on the value axis, and starts columns at zero"
+    ],
+    "@office/draw FontBook": [
+      "packages/checks/src/charts/office-pptx-cycle.test.ts: H07 H09 preserves all 27 PPTX chart families and their embedded data after a title edit [cap:CMD-DECK-SET-CHART-TEXT]"
+    ],
+    "@office/draw KnownPictures": [
+      "packages/checks/src/engines/damaged-parts.test.ts: F09 makes a clean copy without a link from a chart to a part that it leaves out, and keeps the chart colours [cap:DO-67]"
+    ],
+    "@office/draw Margin": [
+      "packages/checks/src/charts/formats-of-labels.test.ts: H07 shows each year in the format of its own cell, in words, in the picture, and in the file"
+    ],
+    "@office/draw NumberFormats": [
+      "packages/checks/src/charts/formats-of-labels.test.ts: H07 shows each year in the format of its own cell, in words, in the picture, and in the file"
+    ],
+    "@office/draw OfficeFactory": [
+      "packages/checks/src/charts/office-pptx-cycle.test.ts: H07 H09 preserves all 27 PPTX chart families and their embedded data after a title edit [cap:CMD-DECK-SET-CHART-TEXT]"
+    ],
+    "@office/draw OfficeSession": [
+      "packages/checks/src/charts/office-pptx-cycle.test.ts: H07 H09 preserves all 27 PPTX chart families and their embedded data after a title edit [cap:CMD-DECK-SET-CHART-TEXT]"
+    ],
+    "@office/draw OpenedPicture": [
+      "packages/checks/src/beside-chat/old-word-upload.test.ts: F01 U10 uploads a Word 97 file in the browser, says what was left out and opens it for editing [cap:DO-68]"
+    ],
+    "@office/draw PagePainter": [
+      "packages/checks/src/beside-chat/timeline-guides.test.ts: D12 pastes anchored timeline guides and previews a window without discarding hidden brackets [cap:TC15]"
+    ],
+    "@office/draw ParagraphCache": [
+      "packages/deck/src/editor/slides-by-hand.test.ts: D12 shows while dragging exactly what is drawn when the mouse is let go"
+    ],
+    "@office/draw ShownPictures": [
+      "packages/sheet/src/changing/what-viewers-reach.test.ts: P11 V11 keeps %s from a viewer, and from a commenter unless it is a comment"
+    ],
+    "@office/draw addedChart": [
+      "packages/draw/src/charts/draw-chart.test.ts: H14 chooses round steps on the value axis, and starts columns at zero"
+    ],
+    "@office/draw advanceAt": [
+      "packages/checks/src/charts/charts-on-sheets.test.ts: H12 shows the cells it stands for, and follows them when they change"
+    ],
+    "@office/draw applyChartStep": [
+      "packages/draw/src/charts/draw-chart.test.ts: H14 hangs a negative column below the axis, and keeps its label beside it"
+    ],
+    "@office/draw arcFrom": [
+      "packages/draw/src/layout/shapes.test.ts: D04 draws every preset in the standard, at any size, with numbers only"
+    ],
+    "@office/draw asGroup": [
+      "packages/deck/src/returned/changes-by-hand.test.ts: F11 a shape added inside a group, and grouping two shapes"
+    ],
+    "@office/draw asTheyStand": [
+      "packages/sheet/src/changing/what-viewers-reach.test.ts: P11 V11 keeps %s from a viewer, and from a commenter unless it is a comment"
+    ],
+    "@office/draw base64": [
+      "packages/checks/src/contracts/small-exports.test.ts: F01 writes the bytes of a picture as text and reads them again"
+    ],
+    "@office/draw besideChart": [
+      "packages/deck/src/returned/awkward-uploads.test.ts: F11 an empty file that comes back is empty, and one slide written in it is a new slide"
+    ],
+    "@office/draw besideIds": [
+      "packages/checks/src/charts/newer-charts-saved-by-office.test.ts: H12 writes nothing of our own into a %s in a %s [cap:SH-55]"
+    ],
+    "@office/draw besideName": [
+      "packages/checks/src/charts/newer-charts-that-follow-cells.test.ts: H12 leads a %s chart that Excel fed through hidden names to its cells [cap:SH-55]"
+    ],
+    "@office/draw calendarOf": [
+      "packages/draw/src/charts/draw-chart.test.ts: H14 colours the line of an axis and spaces labels by date or evenly"
+    ],
+    "@office/draw canDraw": [
+      "packages/checks/src/access/cropped-pictures.test.ts: P11 is really cut in what the browser of a viewer gets, and in a PDF"
+    ],
+    "@office/draw caretAt": [
+      "packages/draw/src/text/path-caret.test.ts: D08 projects insertion, hit testing and the whole selection onto a curved first line without moving flat text [cap:SL-18]"
+    ],
+    "@office/draw cellsIn": [
+      "packages/checks/src/contracts/small-exports.test.ts: H02 finds the cells that a chart names, and leaves out what is no range"
+    ],
+    "@office/draw centred": [
+      "packages/deck/src/editor/slides-by-hand.test.ts: D12 shows while dragging exactly what is drawn when the mouse is let go"
+    ],
+    "@office/draw changeBetween": [
+      "packages/draw/src/charts/chart-changes.test.ts: H13 explains the short names that a piece uses, whatever it is put into"
+    ],
+    "@office/draw changeMargin": [
+      "packages/deck/src/returned/awkward-uploads.test.ts: F11 a shape that moved, changed its words and went to the back is still the same shape (other shape numbers: %s)"
+    ],
+    "@office/draw chartAround": [
+      "packages/checks/src/contracts/small-exports.test.ts: H04 puts a chart back into the frame that it came in, with the parts around it"
+    ],
+    "@office/draw chartChoice": [
+      "packages/checks/src/charts/charts-on-sheets.test.ts: H12 shows the cells it stands for, and follows them when they change"
+    ],
+    "@office/draw chartFiles": [
+      "packages/draw/src/charts/label-colours.test.ts: H06 gives each label inside a slice a colour that can be read on that slice, in the picture and in the file"
+    ],
+    "@office/draw chartFromCells": [
+      "packages/checks/src/charts/charts-on-sheets.test.ts: H16 draws computed bridge endpoints and keeps the missing input distinct across an XLSX round trip"
+    ],
+    "@office/draw chartFromTable": [
+      "packages/checks/src/served/sheet-through-server.test.ts: S11 E03 discovers, creates, retries, protects and undoes a pivot over HTTP and MCP"
+    ],
+    "@office/draw chartGraphic": [
+      "packages/checks/src/charts/charts-on-sheets.test.ts: H12 shows the cells it stands for, and follows them when they change"
+    ],
+    "@office/draw chartNumbers": [
+      "packages/checks/src/server/who-typed-a-number.test.ts: L05 L08 does the same for the words of a deck and a document, and lists the numbers of a chart"
+    ],
+    "@office/draw chartOnCells": [
+      "packages/checks/src/charts/marks-and-identity.test.ts: H04 H09 lets the average of an average follow the cells in Excel too"
+    ],
+    "@office/draw chartPartKind": [
+      "packages/checks/src/charts/charts-on-sheets.test.ts: H12 shows the cells it stands for, and follows them when they change"
+    ],
+    "@office/draw chartReplies": [
+      "packages/checks/src/server/rounding-round-trip.test.ts: N05 T16 replays a sign change across numeric formulas [cap:FN-EVEN] [cap:FN-ODD] [cap:FN-CEILING_PRECISE] [cap:FN-ISO_CEILING] [cap:FN-FLOOR_PRECISE] [cap:FN-DEGREES] [cap:FN-RADIANS] [cap:FN-SQRTPI]"
+    ],
+    "@office/draw chartReply": [
+      "packages/checks/src/beside-chat/chart-analysis.test.ts: H14 S22 edits a chart in the grid, exports its fit and paired errors and changes both over the wire"
+    ],
+    "@office/draw chartSays": [
+      "packages/draw/src/charts/draw-chart.test.ts: H14 measures clustered spacing in bar widths in either direction and reports it after reopen [cap:TC03]"
+    ],
+    "@office/draw chartSigners": [
+      "packages/checks/src/beside-chat/calculation-panel.test.ts: N05 A07 replaces an entire fixed array from a result and repeats a seed after concurrent redraw [cap:SH-40] [cap:SH-41]"
+    ],
+    "@office/draw chartStepTouches": [
+      "packages/checks/src/charts/formats-of-labels.test.ts: H03 H07 takes a new format over when nothing but the format of the source changed"
+    ],
+    "@office/draw chartTargetAt": [
+      "packages/draw/src/charts/draw-chart.test.ts: H14 uses painted column and bar rectangles as point targets and identifies their categories and axes"
+    ],
+    "@office/draw chartsIn": [
+      "packages/checks/src/server/where-numbers-come-from.test.ts: L05 binds an incomplete trace to the inspected revision and the requested filter"
+    ],
+    "@office/draw citedLater": [
+      "packages/sheet/src/changing/what-viewers-reach.test.ts: P11 tells nobody in a live change what a note or a comment says"
+    ],
+    "@office/draw compareText": [
+      "packages/draw/src/locale/letters.test.ts: S12 puts text in the order of Excel, whatever the computer speaks"
+    ],
+    "@office/draw copiedChart": [
+      "packages/checks/src/charts/charts-on-sheets.test.ts: H10 changes a copy and leaves the original alone"
+    ],
+    "@office/draw cosine": [
+      "packages/checks/src/charts/office-cache-undo.test.ts: H11 restores the original native chart part on undo with calculated sources [cap:OFFICE-1]"
+    ],
+    "@office/draw coveredOf": [
+      "packages/deck/src/returned/awkward-uploads.test.ts: F11 a change on a clean copy goes to the right place and leaves alone what the copy did not have"
+    ],
+    "@office/draw dashLengths": [
+      "packages/draw/src/layout/shapes.test.ts: D04 adds the steps of a soft shadow up to the darkness that is asked"
+    ],
+    "@office/draw dataBlockOf": [
+      "packages/checks/src/charts/formats-of-labels.test.ts: H02 H07 writes the marks of the years above the quarters into the file of a finance chart"
+    ],
+    "@office/draw decorations": [
+      "packages/draw/src/charts/draw-chart.test.ts: H14 chooses round steps on the value axis, and starts columns at zero"
+    ],
+    "@office/draw degreesTo": [
+      "packages/checks/src/contracts/small-exports.test.ts: D05 measures turned shapes, gradients and lines"
+    ],
+    "@office/draw diagramColours": [
+      "packages/checks/src/server/undrawn-diagrams.test.ts: D08 tells a viewer who downloads a deck what the copy says beyond the app, also when the file was signed [cap:SL-26]"
+    ],
+    "@office/draw diagramData": [
+      "packages/checks/src/engines/diagram-tree.test.ts: D04 D08 promotes, reparents and relabels a native diagram before switching its layout and reopening [cap:SL-26]"
+    ],
+    "@office/draw diagramDrawing": [
+      "packages/checks/src/decks/diagram-without-drawing.test.ts: D08 F01 keeps the words of a diagram with %s in the clean copy"
+    ],
+    "@office/draw diagramHierarchy": [
+      "packages/checks/src/documents/every-edit.test.ts: W01 %s happens, is undone to the same file, happens again, and is the same on another copy, and names every place that it makes, changes or removes"
+    ],
+    "@office/draw diagramLayout": [
+      "packages/draw/src/model/diagram-layout.test.ts: D08 F04 tells Office how to draw each item of a diagram in both directions with its words, so that saving there keeps them [cap:SL-26] [cap:DO-40]"
+    ],
+    "@office/draw diagramLayoutId": [
+      "packages/checks/src/beside-chat/diagram-panel.test.ts: D08 A07 creates and reorganizes an announced hierarchy in Format before agent changes and PowerPoint reimport [cap:SL-26] [cap:CMD-DECK-SET-DIAGRAM]"
+    ],
+    "@office/draw diagramStyle": [
+      "packages/checks/src/server/undrawn-diagrams.test.ts: D08 tells a viewer who downloads a deck what the copy says beyond the app, also when the file was signed [cap:SL-26]"
+    ],
+    "@office/draw digitWidth": [
+      "packages/draw/src/fonts/fonts.test.ts: S17 knows the width of a digit without opening a font, and it is the width that the font has"
+    ],
+    "@office/draw distributionOf": [
+      "packages/draw/src/charts/distribution.test.ts: H14 counts upper endpoints once, separates overflow and sorts cumulative counts stably"
+    ],
+    "@office/draw drawChart": [
+      "packages/draw/src/charts/draw-chart.test.ts: H14 chooses round steps on the value axis, and starts columns at zero"
+    ],
+    "@office/draw drawLine": [
+      "packages/draw/src/text/automatic-breaks.test.ts: D01 lays out English dictionary breaks without changing text, language or glyph positions [cap:DO-26]"
+    ],
+    "@office/draw drawPlainShape": [
+      "packages/draw/src/layout/plain-shape.test.ts: D10 draws a line with both its heads and no fill"
+    ],
+    "@office/draw drawText": [
+      "packages/draw/src/text/text.test.ts: D01 moves text to a tab stop, also one that text ends at"
+    ],
+    "@office/draw drawnLine": [
+      "packages/checks/src/beside-chat/gradient-opacity.test.ts: D08 A07 preserves the theme reference and tint when changing the opacity of a gradient stop [cap:SL-25] [cap:CMD-DECK-SET-SHAPE-STYLE]"
+    ],
+    "@office/draw eachCitedAgain": [
+      "packages/checks/src/server/citing-again.test.ts: L05 T20 replaces a linked number in a deck when the same call links or cites the new one, one for one"
+    ],
+    "@office/draw effectNotes": [
+      "packages/sheet/src/changing/what-viewers-reach.test.ts: P11 V11 keeps %s from a viewer, and from a commenter unless it is a comment"
+    ],
+    "@office/draw endedLinks": [
+      "packages/sheet/src/changing/what-viewers-reach.test.ts: P11 tells nobody in a live change what a note or a comment says"
+    ],
+    "@office/draw errorRanges": [
+      "packages/checks/src/charts/charts-on-sheets.test.ts: H12 shows the cells it stands for, and follows them when they change"
+    ],
+    "@office/draw faultsIn": [
+      "packages/draw/src/charts/sunburst.test.ts: H14 makes the sunburst of Office 2016 with every level of its labels, and reads it back [cap:SH-55]"
+    ],
+    "@office/draw fontsAsNeeded": [
+      "packages/draw/src/fonts/fonts-as-needed.test.ts: U09 reads only the font that the text uses, and reads it once"
+    ],
+    "@office/draw foreignFile": [
+      "packages/checks/src/server/selection-round-trip.test.ts: N05 recalculates selection results after XLSX re-import and undo [cap:FN-COMBIN] [cap:FN-COMBINA]"
+    ],
+    "@office/draw formatNumber": [
+      "packages/draw/src/locale/number-format.test.ts: S06 shows General with eleven characters and no more"
+    ],
+    "@office/draw foundWords": [
+      "packages/draw/src/text/found-words.test.ts: W01 D07 gives the places in the text as it is, also behind letters that grow when they are made small"
+    ],
+    "@office/draw fromBase64": [
+      "packages/checks/src/contracts/small-exports.test.ts: F01 writes the bytes of a picture as text and reads them again"
+    ],
+    "@office/draw geometryIn": [
+      "packages/sheet/src/changing/what-viewers-reach.test.ts: P11 T01 reads the same cells, formulas and sources to a viewer as to an editor when nothing is hidden"
+    ],
+    "@office/draw holdsDerived": [
+      "packages/checks/src/charts/formats-of-labels.test.ts: H02 H07 writes the marks of the years above the quarters into the file of a finance chart"
+    ],
+    "@office/draw inShort": [
+      "packages/checks/src/server/mail-merge-links.test.ts: W01 F11 names a linked number that is not current in merged files, also when the same merge is asked again [cap:DO-55]"
+    ],
+    "@office/draw intoGroup": [
+      "packages/checks/src/decks/two-authors.test.ts: D08 notices that a group is deleted while somebody changes a shape in it"
+    ],
+    "@office/draw isAskedFor": [
+      "packages/sheet/src/changing/what-viewers-reach.test.ts: P11 V11 keeps %s from a viewer, and from a commenter unless it is a comment"
+    ],
+    "@office/draw isDateFormat": [
+      "packages/sheet/src/changing/what-viewers-reach.test.ts: P11 T01 reads the same cells, formulas and sources to a viewer as to an editor when nothing is hidden"
+    ],
+    "@office/draw isEmptyPicture": [
+      "packages/checks/src/engines/open-copy-details.test.ts: F09 converts a document with 40,000 distinct links without scanning them again for each one [cap:DO-70]"
+    ],
+    "@office/draw isHiddenObject": [
+      "packages/sheet/src/changing/what-viewers-reach.test.ts: P11 V11 keeps %s from a viewer, and from a commenter unless it is a comment"
+    ],
+    "@office/draw isInsideSign": [
+      "packages/deck/src/returned/awkward-uploads.test.ts: F11 an empty file that comes back is empty, and one slide written in it is a new slide"
+    ],
+    "@office/draw isLocked": [
+      "packages/checks/src/engines/protected-office.test.ts: F04 opens a Word file that an independent writer locked and saves one that an independent reader opens [cap:DO-65]"
+    ],
+    "@office/draw isNotForAll": [
+      "packages/checks/src/decks/crowded-slide.test.ts: D08 P04 reads, lists and finds the words of a slide with 4,000 shapes in seconds [cap:SL-55]"
+    ],
+    "@office/draw isNothing": [
+      "packages/deck/src/returned/every-change.test.ts: F11 $what, done in PowerPoint, gives the same deck here (other shape numbers: $renumbers)"
+    ],
+    "@office/draw isStock": [
+      "packages/draw/src/charts/draw-chart.test.ts: H14 draws every kind of chart it can make without leaving anything out"
+    ],
+    "@office/draw isStyleRelation": [
+      "packages/checks/src/charts/newer-charts-saved-by-office.test.ts: H12 writes nothing of our own into a %s in a %s [cap:SH-55]"
+    ],
+    "@office/draw keptAround": [
+      "packages/checks/src/charts/newer-chart-style-parts.test.ts: H12 gives a new %s a style part and a colours part [cap:SH-55]"
+    ],
+    "@office/draw layoutText": [
+      "packages/draw/src/text/path-caret.test.ts: D08 projects insertion, hit testing and the whole selection onto a curved first line without moving flat text [cap:SL-18]"
+    ],
+    "@office/draw linearPaint": [
+      "packages/draw/src/layout/shapes.test.ts: D04 runs a gradient from corner to corner at the angle that is asked"
+    ],
+    "@office/draw linkFrom": [
+      "packages/deck/src/returned/links-that-come-back.test.ts: F11 links, sources and comments survive a download and an upload (other shape numbers: %s)"
+    ],
+    "@office/draw linkStatus": [
+      "packages/checks/src/engines/workbook-refresh.test.ts: S22 L04 refreshes selected workbook links atomically and leaves unconfirmed or unavailable results unchanged [cap:SH-47]"
+    ],
+    "@office/draw linkedTable": [
+      "packages/checks/src/beside-chat/live-word-access.test.ts: W01 L04 closes a live Word sheet on source revocation and denies reentry without exposing the changed model [cap:DO-42]"
+    ],
+    "@office/draw linkedWords": [
+      "packages/checks/src/server/links-that-are-lost.test.ts: L02 F03 shows no number when its cells are deleted or its file is in the bin, in text, charts, cells, downloads and search, and shows it again when they come back"
+    ],
+    "@office/draw linksAt": [
+      "packages/sheet/src/changing/what-viewers-reach.test.ts: P11 tells nobody in a live change what a note or a comment says"
+    ],
+    "@office/draw linksThere": [
+      "packages/checks/src/charts/charts-on-sheets.test.ts: H12 shows the cells it stands for, and follows them when they change"
+    ],
+    "@office/draw loadFonts": [
+      "packages/draw/src/fonts/fonts-as-needed.test.ts: U09 reads another font for a letter that the first one lacks, before the first picture"
+    ],
+    "@office/draw lockedCopy": [
+      "packages/checks/src/engines/protected-office.test.ts: F04 opens a Word file that an independent writer locked and saves one that an independent reader opens [cap:DO-65]"
+    ],
+    "@office/draw lower": [
+      "packages/draw/src/locale/letters.test.ts: S12 puts text in the order of Excel, whatever the computer speaks"
+    ],
+    "@office/draw lying": [
+      "packages/checks/src/contracts/small-exports.test.ts: D05 measures turned shapes, gradients and lines"
+    ],
+    "@office/draw marginTouches": [
+      "packages/sheet/src/changing/what-viewers-reach.test.ts: P11 tells nobody in a live change what a note or a comment says"
+    ],
+    "@office/draw matrixOf": [
+      "packages/checks/src/charts/office-pptx-cycle.test.ts: H07 H09 preserves all 27 PPTX chart families and their embedded data after a title edit [cap:CMD-DECK-SET-CHART-TEXT]"
+    ],
+    "@office/draw mayOpen": [
+      "packages/checks/src/engines/damaged-parts.test.ts: F09 makes a clean copy without a link from a chart to a part that it leaves out, and keeps the chart colours [cap:DO-67]"
+    ],
+    "@office/draw mekko": [
+      "packages/draw/src/charts/mekko.test.ts: D04 conserves each segment area and shares column edges"
+    ],
+    "@office/draw movedLinks": [
+      "packages/checks/src/server/where-numbers-come-from.test.ts: L05 L06 says it the same way in spreadsheets, decks and documents, in the order of the file, and lists only the unsourced ones when asked"
+    ],
+    "@office/draw movieFile": [
+      "packages/deck/src/model/movie-file.test.ts: F04 writes a movie file that the reader of imported movies accepts with its size and length [cap:SL-65]"
+    ],
+    "@office/draw nameForAll": [
+      "packages/sheet/src/changing/what-viewers-reach.test.ts: P11 V11 keeps %s from a viewer, and from a commenter unless it is a comment"
+    ],
+    "@office/draw nameOf": [
+      "packages/draw/src/charts/draw-chart.test.ts: H14 puts a second axis on the right with its own numbers"
+    ],
+    "@office/draw naturalSize": [
+      "packages/checks/src/contracts/small-exports.test.ts: D10 knows the size of an old picture, how it is cut and coloured, and what is a picture at all"
+    ],
+    "@office/draw newLink": [
+      "packages/deck/src/returned/links-that-come-back.test.ts: F11 links, sources and comments survive a download and an upload (other shape numbers: %s)"
+    ],
+    "@office/draw noPlace": [
+      "packages/checks/src/server/slide-discussion-clients.test.ts: P05 discusses a shape and quoted words through regrouping, edits and deletion with the installed SDK [cap:SL-52]"
+    ],
+    "@office/draw numberColumns": [
+      "packages/deck/src/returned/awkward-uploads.test.ts: F11 an empty file that comes back is empty, and one slide written in it is a new slide"
+    ],
+    "@office/draw oldPictureLook": [
+      "packages/checks/src/contracts/small-exports.test.ts: D10 knows the size of an old picture, how it is cut and coloured, and what is a picture at all"
+    ],
+    "@office/draw oldPictures": [
+      "packages/draw/src/pictures/pictures.test.ts: D10 finds the pictures of embedded objects in an old drawing"
+    ],
+    "@office/draw openAnyPicture": [
+      "packages/checks/src/decks/object-pictures.test.ts: D10 U01 shows the name and the kind of an embedded file on its picture, shortens a long name and says nothing of its content [cap:SL-35] [cap:CMD-DECK-SET-OBJECT]"
+    ],
+    "@office/draw openChart": [
+      "packages/draw/src/charts/draw-chart.test.ts: H14 chooses round steps on the value axis, and starts columns at zero"
+    ],
+    "@office/draw openChartOnSheet": [
+      "packages/checks/src/charts/formats-of-labels.test.ts: H07 shows each year in the format of its own cell, in words, in the picture, and in the file"
+    ],
+    "@office/draw openNewerText": [
+      "packages/draw/src/charts/newer-charts.test.ts: H14 says why it does not draw the others"
+    ],
+    "@office/draw openToDraw": [
+      "packages/checks/src/charts/office-pptx-cycle.test.ts: H07 H09 preserves all 27 PPTX chart families and their embedded data after a title edit [cap:CMD-DECK-SET-CHART-TEXT]"
+    ],
+    "@office/draw orderedDiagram": [
+      "packages/checks/src/server/undrawn-diagrams.test.ts: D08 tells a viewer who downloads a deck what the copy says beyond the app, also when the file was signed [cap:SL-26]"
+    ],
+    "@office/draw outOfGroup": [
+      "packages/deck/src/returned/changes-by-hand.test.ts: F11 a shape added inside a group, and grouping two shapes"
+    ],
+    "@office/draw pageAsSvg": [
+      "packages/pdf/src/file/open-pdf.test.ts: L09 paints only the cited embedded scan and keeps JPEG bytes isolated across reads [cap:PD-01]"
+    ],
+    "@office/draw partOf": [
+      "packages/checks/src/beside-chat/document-long-report.test.ts: W01 W04 W05 W06 lays out a long report by hand, takes every step back, repeats it, and keeps every word in the Word file [cap:DO-01] [cap:DO-03] [cap:DO-06] [cap:DO-15] [cap:DO-17] [cap:DO-20] [cap:DO-21] [cap:DO-24] [cap:DO-25]"
+    ],
+    "@office/draw passwordEncryption": [
+      "packages/checks/src/engines/shared-sectors.test.ts: F04 refuses a locked file whose parts all claim the same bytes before it copies them [cap:SH-72]"
+    ],
+    "@office/draw patternFill": [
+      "packages/draw/src/layout/shapes.test.ts: D04 keeps dots of a pattern inside the shape, and gives a large shape one mixed colour"
+    ],
+    "@office/draw pictureKind": [
+      "packages/checks/src/engines/open-copy-details.test.ts: F09 converts a document with 40,000 distinct links without scanning them again for each one [cap:DO-70]"
+    ],
+    "@office/draw pictureLook": [
+      "packages/draw/src/pictures/pictures.test.ts: D05 reads what the file asks for, and says what it does not do"
+    ],
+    "@office/draw pictureSize": [
+      "packages/deck/src/returned/awkward-uploads.test.ts: F11 an empty file that comes back is empty, and one slide written in it is a new slide"
+    ],
+    "@office/draw placeAt": [
+      "packages/draw/src/text/path-caret.test.ts: D08 projects insertion, hit testing and the whole selection onto a curved first line without moving flat text [cap:SL-18]"
+    ],
+    "@office/draw placeItems": [
+      "packages/draw/src/text/automatic-breaks.test.ts: D01 lays out English dictionary breaks without changing text, language or glyph positions [cap:DO-26]"
+    ],
+    "@office/draw placedIn": [
+      "packages/draw/src/layout/plain-shape.test.ts: D10 draws a line with both its heads and no fill"
+    ],
+    "@office/draw plainParagraph": [
+      "packages/draw/src/text/automatic-breaks.test.ts: D01 lays out English dictionary breaks without changing text, language or glyph positions [cap:DO-26]"
+    ],
+    "@office/draw plainTheme": [
+      "packages/draw/src/charts/draw-chart.test.ts: H14 chooses round steps on the value axis, and starts columns at zero"
+    ],
+    "@office/draw planOf": [
+      "packages/checks/src/charts/formats-of-labels.test.ts: H02 H07 writes the marks of the years above the quarters into the file of a finance chart"
+    ],
+    "@office/draw presetShape": [
+      "packages/checks/src/contracts/small-exports.test.ts: D05 measures turned shapes, gradients and lines"
+    ],
+    "@office/draw proper": [
+      "packages/draw/src/locale/letters.test.ts: N05 changes capitals one character at a time"
+    ],
+    "@office/draw radialPaint": [
+      "packages/checks/src/contracts/small-exports.test.ts: D05 measures turned shapes, gradients and lines"
+    ],
+    "@office/draw rankedCategories": [
+      "packages/checks/src/beside-chat/pareto.test.ts: D12 H14 inserts a Pareto chart through the deck editor and reranks the PPTX through MCP"
+    ],
+    "@office/draw readAround": [
+      "packages/checks/src/charts/formats-of-labels.test.ts: H07 shows each year in the format of its own cell, in words, in the picture, and in the file"
+    ],
+    "@office/draw readBlock": [
+      "packages/checks/src/charts/charts-on-sheets.test.ts: H16 draws computed bridge endpoints and keeps the missing input distinct across an XLSX round trip"
+    ],
+    "@office/draw readFormat": [
+      "packages/draw/src/charts/draw-chart.test.ts: H14 chooses round steps on the value axis, and starts columns at zero"
+    ],
+    "@office/draw readLineForm": [
+      "packages/draw/src/layout/plain-shape.test.ts: D10 draws a line with both its heads and no fill"
+    ],
+    "@office/draw readPlacement": [
+      "packages/checks/src/beside-chat/group-history.test.ts: D08 E08 moves a group and uses undo and redo after navigating between slides [cap:SL-04]"
+    ],
+    "@office/draw readsTheSame": [
+      "packages/checks/src/server/range-policy-rebase.test.ts: P10 T03 T21 rechecks the range on rebase and preserves an acknowledged retry without a second write [cap:SH-71] [cap:CMD-SPREADSHEET-RANGE-POLICY]"
+    ],
+    "@office/draw rectangle": [
+      "packages/draw/src/layout/plain-shape.test.ts: D10 says what it draws in a simpler way"
+    ],
+    "@office/draw revisedDiagram": [
+      "packages/checks/src/beside-chat/diagram-panel.test.ts: D08 A07 creates and reorganizes an announced hierarchy in Format before agent changes and PowerPoint reimport [cap:SL-26] [cap:CMD-DECK-SET-DIAGRAM]"
+    ],
+    "@office/draw sameText": [
+      "packages/sheet/src/calculator/line-indexes.test.ts: N02 forgets what it sorted when nobody has asked for it in a while"
+    ],
+    "@office/draw saveChart": [
+      "packages/draw/src/charts/draw-chart.test.ts: H14 chooses round steps on the value axis, and starts columns at zero"
+    ],
+    "@office/draw saysTheSame": [
+      "packages/checks/src/contracts/command-replay.test.ts: A03 replays deck removeLink after a reopen [cap:CMD-DECK-REMOVE-LINK]"
+    ],
+    "@office/draw scaleToFit": [
+      "packages/draw/src/text/text.test.ts: D02 gives text that fits its full size, and shrinks text that has one line too many"
+    ],
+    "@office/draw seededNumbers": [
+      "packages/sheet/src/file/ods-words.test.ts: S09 reads the same texts of an ODS file as numbers as the slower patterns did [cap:SH-79]"
+    ],
+    "@office/draw selectionFrames": [
+      "packages/draw/src/text/path-caret.test.ts: D08 projects insertion, hit testing and the whole selection onto a curved first line without moving flat text [cap:SL-18]"
+    ],
+    "@office/draw shadeOf": [
+      "packages/draw/src/charts/draw-chart.test.ts: H14 chooses round steps on the value axis, and starts columns at zero"
+    ],
+    "@office/draw shadowBehind": [
+      "packages/draw/src/layout/shapes.test.ts: D04 adds the steps of a soft shadow up to the darkness that is asked"
+    ],
+    "@office/draw shapeGeometry": [
+      "packages/checks/src/charts/office-pptx-cycle.test.ts: H07 H09 preserves all 27 PPTX chart families and their embedded data after a title edit [cap:CMD-DECK-SET-CHART-TEXT]"
+    ],
+    "@office/draw shapePath": [
+      "packages/draw/src/layout/shapes.test.ts: D04 draws every preset in the standard, at any size, with numbers only"
+    ],
+    "@office/draw shelfContext": [
+      "packages/draw/src/charts/draw-chart.test.ts: H14 chooses round steps on the value axis, and starts columns at zero"
+    ],
+    "@office/draw shownSeries": [
+      "packages/draw/src/charts/draw-chart.test.ts: H14 chooses round steps on the value axis, and starts columns at zero"
+    ],
+    "@office/draw showsPictureOrHides": [
+      "packages/checks/src/contracts/small-exports.test.ts: D10 knows the size of an old picture, how it is cut and coloured, and what is a picture at all"
+    ],
+    "@office/draw signAround": [
+      "packages/checks/src/server/typography-clients.test.ts: D07 replaces two styled words and inspects their formatting with the installed client [cap:SL-10] [cap:CMD-DECK-SET-TEXT] [cap:CMD-DECK-SET-TEXT-STYLE]"
+    ],
+    "@office/draw signedNote": [
+      "packages/checks/src/server/copies-to-refresh.test.ts: F11 lets a person say that an old number still holds, and from then on it leaves as a number, with the name and the day"
+    ],
+    "@office/draw sine": [
+      "packages/checks/src/charts/office-cache-undo.test.ts: H11 restores the original native chart part on undo with calculated sources [cap:OFFICE-1]"
+    ],
+    "@office/draw sourceCheck": [
+      "packages/deck/src/returned/awkward-uploads.test.ts: F11 an empty file that comes back is empty, and one slide written in it is a new slide"
+    ],
+    "@office/draw sourceDimensions": [
+      "packages/checks/src/beside-chat/live-word-access.test.ts: W01 L04 closes a live Word sheet on source revocation and denies reentry without exposing the changed model [cap:DO-42]"
+    ],
+    "@office/draw sourceInWords": [
+      "packages/checks/src/server/where-numbers-come-from.test.ts: L05 L06 says it the same way in spreadsheets, decks and documents, in the order of the file, and lists only the unsourced ones when asked"
+    ],
+    "@office/draw standInFor": [
+      "packages/draw/src/charts/draw-chart.test.ts: H14 chooses round steps on the value axis, and starts columns at zero"
+    ],
+    "@office/draw staysProtected": [
+      "packages/checks/src/contracts/small-exports.test.ts: F05 writes a file that was opened with protection only with its protection"
+    ],
+    "@office/draw storedChart": [
+      "packages/draw/src/charts/label-colours.test.ts: H06 gives each label inside a slice a colour that can be read on that slice, in the picture and in the file"
+    ],
+    "@office/draw strokeOf": [
+      "packages/checks/src/beside-chat/gradient-opacity.test.ts: D08 A07 preserves the theme reference and tint when changing the opacity of a gradient stop [cap:SL-25] [cap:CMD-DECK-SET-SHAPE-STYLE]"
+    ],
+    "@office/draw styleChange": [
+      "packages/deck/src/returned/awkward-uploads.test.ts: F11 an empty file that comes back is empty, and one slide written in it is a new slide"
+    ],
+    "@office/draw takesPassword": [
+      "packages/checks/src/contracts/small-exports.test.ts: F05 writes a file that was opened with protection only with its protection"
+    ],
+    "@office/draw tangent": [
+      "packages/checks/src/contracts/small-exports.test.ts: D05 measures turned shapes, gradients and lines"
+    ],
+    "@office/draw timeline": [
+      "packages/checks/src/beside-chat/timeline-fiscal.test.ts: D12 keeps the selected fiscal start across scale changes and exports ending-year headings [cap:TC15]"
+    ],
+    "@office/draw transformIn": [
+      "packages/sheet/src/changing/what-viewers-reach.test.ts: P11 T01 reads the same cells, formulas and sources to a viewer as to an editor when nothing is hidden"
+    ],
+    "@office/draw turned": [
+      "packages/draw/src/charts/draw-chart.test.ts: H14 chooses round steps on the value axis, and starts columns at zero"
+    ],
+    "@office/draw turnedPoint": [
+      "packages/deck/src/returned/changes-by-hand.test.ts: F11 a shape added inside a group, and grouping two shapes"
+    ],
+    "@office/draw typedFromOld": [
+      "packages/sheet/src/changing/what-viewers-reach.test.ts: P11 T01 reads the same cells, formulas and sources to a viewer as to an editor when nothing is hidden"
+    ],
+    "@office/draw unlocked": [
+      "packages/checks/src/engines/protected-office.test.ts: F04 opens a Word file that an independent writer locked and saves one that an independent reader opens [cap:DO-65]"
+    ],
+    "@office/draw updatedLinks": [
+      "packages/checks/src/charts/charts-on-sheets.test.ts: H03 takes numbers from another file with a link, and takes them again with updateLinks and with setChartData"
+    ],
+    "@office/draw uploadedPicture": [
+      "packages/deck/src/returned/awkward-uploads.test.ts: F11 an empty file that comes back is empty, and one slide written in it is a new slide"
+    ],
+    "@office/draw upper": [
+      "packages/draw/src/locale/letters.test.ts: N05 changes capitals one character at a time"
+    ],
+    "@office/draw upright": [
+      "packages/checks/src/decks/vertical-writing.test.ts: D08 writes both vertical directions and returns to horizontal without changing mixed-direction runs or placement [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE]"
+    ],
+    "@office/draw uprightWords": [
+      "packages/sheet/src/changing/what-viewers-reach.test.ts: P11 V11 keeps %s from a viewer, and from a commenter unless it is a comment"
+    ],
+    "@office/draw validBins": [
+      "packages/checks/src/beside-chat/box-snapshot.test.ts: H14 offers a box snapshot in the grid and keeps its quartiles after an agent edit to the sample [cap:SH-58] [cap:CMD-SPREADSHEET-ADD-CHART]"
+    ],
+    "@office/draw whereItShows": [
+      "packages/checks/src/server/rounding-round-trip.test.ts: N05 T16 replays a sign change across numeric formulas [cap:FN-EVEN] [cap:FN-ODD] [cap:FN-CEILING_PRECISE] [cap:FN-ISO_CEILING] [cap:FN-FLOOR_PRECISE] [cap:FN-DEGREES] [cap:FN-RADIANS] [cap:FN-SQRTPI]"
+    ],
+    "@office/draw whyNotChartStep": [
+      "packages/checks/src/charts/charts-on-sheets.test.ts: H12 shows the cells it stands for, and follows them when they change"
+    ],
+    "@office/draw withCells": [
+      "packages/checks/src/charts/formats-of-labels.test.ts: H07 shows each year in the format of its own cell, in words, in the picture, and in the file"
+    ],
+    "@office/draw withHeads": [
+      "packages/draw/src/layout/shapes.test.ts: D04 shortens a line under its arrow head, so that the line does not stick out of the tip"
+    ],
+    "@office/draw withOpacity": [
+      "packages/checks/src/beside-chat/gradient-opacity.test.ts: D08 A07 preserves the theme reference and tint when changing the opacity of a gradient stop [cap:SL-25] [cap:CMD-DECK-SET-SHAPE-STYLE]"
+    ],
+    "@office/draw withWorkbookPointer": [
+      "packages/deck/src/returned/awkward-uploads.test.ts: F11 an empty file that comes back is empty, and one slide written in it is a new slide"
+    ],
+    "@office/draw withoutLost": [
+      "packages/checks/src/server/links-that-are-lost.test.ts: L02 F03 shows no number when its cells are deleted or its file is in the bin, in text, charts, cells, downloads and search, and shows it again when they come back"
+    ],
+    "@office/draw withoutMetadata": [
+      "packages/draw/src/pictures/without-metadata.test.ts: P08 takes the place, the author, the small preview and what hangs behind the end out of a photo, and leaves the photo"
+    ],
+    "@office/draw withoutNote": [
+      "packages/deck/src/returned/links-that-come-back.test.ts: F11 links, sources and comments survive a download and an upload (other shape numbers: %s)"
+    ],
+    "@office/draw withoutWorkbookPointer": [
+      "packages/deck/src/returned/every-change.test.ts: F11 $what, done in PowerPoint, gives the same deck here (other shape numbers: $renumbers)"
+    ],
+    "@office/draw wordFixes": [
+      "packages/checks/src/beside-chat/document-proofing.test.ts: W01 W02 reviews one paragraph or the whole document and applies only the chosen corrections as one change [cap:DO-08]"
+    ],
+    "@office/draw workbookPointerOf": [
+      "packages/checks/src/charts/office-pptx-cycle.test.ts: H07 H09 preserves all 27 PPTX chart families and their embedded data after a title edit [cap:CMD-DECK-SET-CHART-TEXT]"
+    ],
+    "@office/draw/editor Amount": [
+      "packages/checks/src/beside-chat/vector-editor.test.ts: D10 inserts artwork, zooms, decodes the PNG rendition and replaces cropped media through the editor [cap:SL-20] [cap:SL-19] [cap:CMD-DECK-ADD-PICTURE] [cap:CMD-DECK-REPLACE-PICTURE]"
+    ],
+    "@office/draw/editor BarGap": [
+      "packages/checks/src/beside-chat/timeline-guides.test.ts: D12 pastes anchored timeline guides and previews a window without discarding hidden brackets [cap:TC15]"
+    ],
+    "@office/draw/editor ChartGrid": [
+      "packages/checks/src/beside-chat/word-chart-draft.test.ts: H03 H09 preserves a Word chart draft and blocks stale writes when the latest data has the same size or more rows [cap:DO-41]"
+    ],
+    "@office/draw/editor ChartPanel": [
+      "packages/checks/src/beside-chat/chart-analysis.test.ts: H14 S22 edits a chart in the grid, exports its fit and paired errors and changes both over the wire"
+    ],
+    "@office/draw/editor Choice": [
+      "packages/checks/src/beside-chat/timeline-guides.test.ts: D12 pastes anchored timeline guides and previews a window without discarding hidden brackets [cap:TC15]"
+    ],
+    "@office/draw/editor ChooseFiles": [
+      "packages/checks/src/beside-chat/vector-editor.test.ts: D10 inserts artwork, zooms, decodes the PNG rendition and replaces cropped media through the editor [cap:SL-20] [cap:SL-19] [cap:CMD-DECK-ADD-PICTURE] [cap:CMD-DECK-REPLACE-PICTURE]"
+    ],
+    "@office/draw/editor Chosen": [
+      "packages/checks/src/beside-chat/timeline-guides.test.ts: D12 pastes anchored timeline guides and previews a window without discarding hidden brackets [cap:TC15]"
+    ],
+    "@office/draw/editor Colours": [
+      "packages/checks/src/beside-chat/timeline-guides.test.ts: D12 pastes anchored timeline guides and previews a window without discarding hidden brackets [cap:TC15]"
+    ],
+    "@office/draw/editor Drafts": [
+      "packages/draw/src/editor/writing/drafts.test.ts: R02 keeps refused words until the person has answered, and sends nothing twice"
+    ],
+    "@office/draw/editor DropFiles": [
+      "packages/checks/src/beside-chat/vector-editor.test.ts: D10 inserts artwork, zooms, decodes the PNG rendition and replaces cropped media through the editor [cap:SL-20] [cap:SL-19] [cap:CMD-DECK-ADD-PICTURE] [cap:CMD-DECK-REPLACE-PICTURE]"
+    ],
+    "@office/draw/editor Empty": [
+      "packages/checks/src/beside-chat/typed-checkbox-panel.test.ts: S25 writes number checkbox values from the rule form and the grid and tells blank and invalid cells apart [cap:SH-25] [cap:CMD-SPREADSHEET-SET-INPUT-RULE]"
+    ],
+    "@office/draw/editor Entry": [
+      "packages/checks/src/beside-chat/timeline-guides.test.ts: D12 pastes anchored timeline guides and previews a window without discarding hidden brackets [cap:TC15]"
+    ],
+    "@office/draw/editor Followers": [
+      "packages/checks/src/beside-chat/timeline-guides.test.ts: D12 pastes anchored timeline guides and previews a window without discarding hidden brackets [cap:TC15]"
+    ],
+    "@office/draw/editor Icon": [
+      "packages/checks/src/beside-chat/timeline-guides.test.ts: D12 pastes anchored timeline guides and previews a window without discarding hidden brackets [cap:TC15]"
+    ],
+    "@office/draw/editor IconPress": [
+      "packages/checks/src/beside-chat/timeline-guides.test.ts: D12 pastes anchored timeline guides and previews a window without discarding hidden brackets [cap:TC15]"
+    ],
+    "@office/draw/editor Labelled": [
+      "packages/checks/src/beside-chat/document-pages-download.test.ts: U10 T14 downloads chosen document pages as a PDF and explains a page that is not there [cap:DO-72]"
+    ],
+    "@office/draw/editor LastDraft": [
+      "packages/draw/src/editor/writing/writer.test.ts: W08 holds a paragraph only as long as something is being typed in it"
+    ],
+    "@office/draw/editor Lifetime": [
+      "packages/react/src/connection/call-lifetime.test.ts: U08 settles the pending remote action when the client closes during backoff [cap:WORK-K1]"
+    ],
+    "@office/draw/editor LinkCard": [
+      "packages/checks/src/beside-chat/small-page.test.ts: L01 asks before somebody types over a linked number"
+    ],
+    "@office/draw/editor LinkStates": [
+      "packages/draw/src/editor/hooks/link-states.test.ts: L11 shows what the server found for this very link"
+    ],
+    "@office/draw/editor Menu": [
+      "packages/checks/src/beside-chat/timeline-guides.test.ts: D12 pastes anchored timeline guides and previews a window without discarding hidden brackets [cap:TC15]"
+    ],
+    "@office/draw/editor MenuAt": [
+      "packages/checks/src/beside-chat/worksheet-copy.test.ts: S09 duplicates a tab, drags the copy before the original and recalculates only that copy on reopen [cap:SH-01]"
+    ],
+    "@office/draw/editor MenuItems": [
+      "packages/checks/src/beside-chat/browser-attributes.test.ts: U10 lets the attributes of the browser work inside our panels, as our own look resets every element [cap:WORK-K2]"
+    ],
+    "@office/draw/editor NamesShown": [
+      "packages/checks/src/beside-chat/timeline-guides.test.ts: D12 pastes anchored timeline guides and previews a window without discarding hidden brackets [cap:TC15]"
+    ],
+    "@office/draw/editor OfflineWord": [
+      "packages/checks/src/beside-chat/live-word-access.test.ts: W01 L04 closes a live Word sheet on source revocation and denies reentry without exposing the changed model [cap:DO-42]"
+    ],
+    "@office/draw/editor OtherCarets": [
+      "packages/checks/src/beside-chat/equation-drafts.test.ts: W04 protects an equation draft when a second editor inserts before the selected equation [cap:DO-43]"
+    ],
+    "@office/draw/editor Over": [
+      "packages/checks/src/beside-chat/timeline-guides.test.ts: D12 pastes anchored timeline guides and previews a window without discarding hidden brackets [cap:TC15]"
+    ],
+    "@office/draw/editor PageFonts": [
+      "packages/checks/src/beside-chat/box-snapshot.test.ts: H14 offers a box snapshot in the grid and keeps its quartiles after an agent edit to the sample [cap:SH-58] [cap:CMD-SPREADSHEET-ADD-CHART]"
+    ],
+    "@office/draw/editor Panel": [
+      "packages/checks/src/beside-chat/picture-wrap.test.ts: W01 selects an inserted picture for resizing and changing text flow in the editor [cap:DO-37] [cap:DO-38]"
+    ],
+    "@office/draw/editor Part": [
+      "packages/checks/src/beside-chat/vector-editor.test.ts: D10 inserts artwork, zooms, decodes the PNG rendition and replaces cropped media through the editor [cap:SL-20] [cap:SL-19] [cap:CMD-DECK-ADD-PICTURE] [cap:CMD-DECK-REPLACE-PICTURE]"
+    ],
+    "@office/draw/editor Press": [
+      "packages/checks/src/beside-chat/timeline-guides.test.ts: D12 pastes anchored timeline guides and previews a window without discarding hidden brackets [cap:TC15]"
+    ],
+    "@office/draw/editor Question": [
+      "packages/checks/src/beside-chat/timeline-guides.test.ts: D12 pastes anchored timeline guides and previews a window without discarding hidden brackets [cap:TC15]"
+    ],
+    "@office/draw/editor QuestionRoom": [
+      "packages/checks/src/beside-chat/timeline-guides.test.ts: D12 pastes anchored timeline guides and previews a window without discarding hidden brackets [cap:TC15]"
+    ],
+    "@office/draw/editor Said": [
+      "packages/checks/src/beside-chat/pdf-placement-ready.test.ts: L09 waits for placement geometry before offering the first click on a zoomed PDF page [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    ],
+    "@office/draw/editor SheetPreview": [
+      "packages/checks/src/beside-chat/live-word-sheet.test.ts: W01 L01 previews a Word live sheet, rejects a stale range and returns to the same table after recalculation and independent undo [cap:DO-42]"
+    ],
+    "@office/draw/editor Tick": [
+      "packages/checks/src/beside-chat/chart-analysis.test.ts: H14 S22 edits a chart in the grid, exports its fit and paired errors and changes both over the wire"
+    ],
+    "@office/draw/editor WaysToPaste": [
+      "packages/checks/src/beside-chat/three-kinds.test.ts: U10 copies cells from the spreadsheet to a slide and to the document"
+    ],
+    "@office/draw/editor Writer": [
+      "packages/draw/src/editor/writing/writer.test.ts: W08 holds a paragraph only as long as something is being typed in it"
+    ],
+    "@office/draw/editor WritingBox": [
+      "packages/checks/src/beside-chat/vector-editor.test.ts: D10 inserts artwork, zooms, decodes the PNG rendition and replaces cropped media through the editor [cap:SL-20] [cap:SL-19] [cap:CMD-DECK-ADD-PICTURE] [cap:CMD-DECK-REPLACE-PICTURE]"
+    ],
+    "@office/draw/editor WritingField": [
+      "packages/checks/src/beside-chat/moved-total.test.ts: W03 updates a settled link when a remote insertion moves the selected total [cap:DO-35]"
+    ],
+    "@office/draw/editor WritingPointer": [
+      "packages/checks/src/beside-chat/task-keyboard.test.ts: W02 adds a task to the selected bullet, toggles by keyboard and undoes completion alone [cap:DO-13]"
+    ],
+    "@office/draw/editor Written": [
+      "packages/checks/src/beside-chat/vector-editor.test.ts: D10 inserts artwork, zooms, decodes the PNG rendition and replaces cropped media through the editor [cap:SL-20] [cap:SL-19] [cap:CMD-DECK-ADD-PICTURE] [cap:CMD-DECK-REPLACE-PICTURE]"
+    ],
+    "@office/draw/editor addSeries": [
+      "packages/checks/src/charts/chart-panel.test.ts: D12 adds, moves and deletes a series, and an average follows its series"
+    ],
+    "@office/draw/editor addressOfCopied": [
+      "packages/checks/src/beside-chat/three-kinds.test.ts: U10 copies cells from the spreadsheet to a slide and to the document"
+    ],
+    "@office/draw/editor asQuestion": [
+      "packages/checks/src/beside-chat/timeline-guides.test.ts: D12 pastes anchored timeline guides and previews a window without discarding hidden brackets [cap:TC15]"
+    ],
+    "@office/draw/editor atOnce": [
+      "packages/sheet/src/editor/tracing.test.ts: N01 names the cells that a formula uses and those that use it, with what they show now"
+    ],
+    "@office/draw/editor audienceWindow": [
+      "packages/checks/src/beside-chat/save-ink-taps.test.ts: D12 D08 saves the drawn stroke without a mark dragged off the slide edge and reports a slide with nothing to save [cap:SL-49] [cap:CMD-DECK-ADD-INK]"
+    ],
+    "@office/draw/editor besideNumber": [
+      "packages/draw/src/editor/hooks/place-said.test.ts: U05 a number that stands alone has no words beside it"
+    ],
+    "@office/draw/editor besideWords": [
+      "packages/draw/src/editor/link-place.test.ts: L11 stands below the words, and above them where there is no room"
+    ],
+    "@office/draw/editor bringIntoView": [
+      "packages/checks/src/beside-chat/pdf-placement-ready.test.ts: L09 waits for placement geometry before offering the first click on a zoomed PDF page [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    ],
+    "@office/draw/editor chartFacts": [
+      "packages/draw/src/editor/chart-panel/chart-facts.test.ts: H14 keeps the 201st point editable beyond the agent preview"
+    ],
+    "@office/draw/editor chartInkFor": [
+      "packages/checks/src/charts/chart-panel.test.ts: D12 keeps a colour of the theme as one, and any other colour as it is"
+    ],
+    "@office/draw/editor copiedCellsIn": [
+      "packages/checks/src/beside-chat/three-kinds.test.ts: U10 copies cells from the spreadsheet to a slide and to the document"
+    ],
+    "@office/draw/editor covered": [
+      "packages/draw/src/editor/writing/covered-words.test.ts: L03 covers only the words whose number is lost, wherever the piece begins and ends"
+    ],
+    "@office/draw/editor dataOfGrid": [
+      "packages/checks/src/charts/chart-panel.test.ts: D12 adds, moves and deletes a series, and an average follows its series"
+    ],
+    "@office/draw/editor fillField": [
+      "packages/checks/src/beside-chat/selection-picker.test.ts: N12 finds both selection functions and inserts the repeated choice [cap:FN-COMBIN] [cap:FN-COMBINA]"
+    ],
+    "@office/draw/editor firstNumbersOf": [
+      "packages/checks/src/charts/office-pptx-cycle.test.ts: H07 H09 preserves all 27 PPTX chart families and their embedded data after a title edit [cap:CMD-DECK-SET-CHART-TEXT]"
+    ],
+    "@office/draw/editor fits": [
+      "packages/draw/src/editor/writing/writer.test.ts: W08 says that it fits beside a change of somebody else only while it covers nothing of it"
+    ],
+    "@office/draw/editor followed": [
+      "packages/draw/src/editor/writing/field-change.test.ts: E01 goes to the end of the paragraph before when somebody deletes its own"
+    ],
+    "@office/draw/editor frameIn": [
+      "packages/checks/src/beside-chat/pdf-ink-and-stamps.test.ts: L09 draws ink, revises a pen and places a dated PDF stamp with an independent viewer [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+    ],
+    "@office/draw/editor fullScreen": [
+      "packages/checks/src/beside-chat/show-range.test.ts: D12 D06 repeats only the slides chosen in the Format panel on time and by hand until the setting is cleared [cap:SL-50] [cap:CMD-DECK-SET-SHOW]"
+    ],
+    "@office/draw/editor goFrom": [
+      "packages/draw/src/editor/writing/going.test.ts: W08 goes up and down at one column, also over a short line"
+    ],
+    "@office/draw/editor goRound": [
+      "packages/checks/src/beside-chat/calculation-panel.test.ts: N05 A07 replaces an entire fixed array from a result and repeats a seed after concurrent redraw [cap:SH-40] [cap:SH-41]"
+    ],
+    "@office/draw/editor gridOfChart": [
+      "packages/checks/src/charts/chart-panel.test.ts: D12 adds, moves and deletes a series, and an average follows its series"
+    ],
+    "@office/draw/editor holdsPlace": [
+      "packages/checks/src/contracts/small-exports.test.ts: W08 compares places in a text, and knows a draft that is not saved"
+    ],
+    "@office/draw/editor inFileOrder": [
+      "packages/draw/src/editor/hooks/place-said.test.ts: U05 places stand in the order of the file, and those that are gone come last"
+    ],
+    "@office/draw/editor inOrder": [
+      "packages/checks/src/contracts/small-exports.test.ts: W08 compares places in a text, and knows a draft that is not saved"
+    ],
+    "@office/draw/editor isApple": [
+      "packages/checks/src/beside-chat/timeline-guides.test.ts: D12 pastes anchored timeline guides and previews a window without discarding hidden brackets [cap:TC15]"
+    ],
+    "@office/draw/editor isOffline": [
+      "packages/checks/src/contracts/small-exports.test.ts: W08 compares places in a text, and knows a draft that is not saved"
+    ],
+    "@office/draw/editor isOurCopy": [
+      "packages/checks/src/beside-chat/formulas-in-place.test.ts: S17 shows the formulas from the View menu, undoes it, and shows them again after reopening [cap:CMD-SPREADSHEET-SET-SHEET-VIEW]"
+    ],
+    "@office/draw/editor isUnfinished": [
+      "packages/checks/src/contracts/small-exports.test.ts: W08 compares places in a text, and knows a draft that is not saved"
+    ],
+    "@office/draw/editor leavesMenu": [
+      "packages/checks/src/beside-chat/sheet-new-selection.test.ts: S05 S21 changes the cells of the sheet that is shown now after a panel was opened on another sheet [cap:SH-62] [cap:SH-20]"
+    ],
+    "@office/draw/editor letterAfter": [
+      "packages/draw/src/editor/writing/steps.test.ts: W08 steps over a family, a flag, a skin colour and an accent as one letter"
+    ],
+    "@office/draw/editor letterAt": [
+      "packages/checks/src/beside-chat/small-page.test.ts: W08 finds the letter under the pointer, also behind letters of another look"
+    ],
+    "@office/draw/editor letterBefore": [
+      "packages/draw/src/editor/writing/steps.test.ts: W08 steps over a family, a flag, a skin colour and an accent as one letter"
+    ],
+    "@office/draw/editor meaningOf": [
+      "packages/draw/src/editor/writing/going.test.ts: W08 knows the keys of a Mac and those of Windows"
+    ],
+    "@office/draw/editor mediaPlayer": [
+      "packages/checks/src/beside-chat/audio-track.test.ts: D11 D12 plays only the clip, pauses at a cue, seeks and releases its local source on slide exit [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    ],
+    "@office/draw/editor motionAllowed": [
+      "packages/checks/src/beside-chat/triggered-paths.test.ts: D11 D12 restarts a moving rectangle from the original position on click and keyboard while a neighbor stays still [cap:SL-41] [cap:CMD-DECK-SET-BUILDS]"
+    ],
+    "@office/draw/editor moveAmong": [
+      "packages/checks/src/beside-chat/small-page.test.ts: T23 goes through a menu and down a column with the keyboard"
+    ],
+    "@office/draw/editor moveInGrid": [
+      "packages/checks/src/beside-chat/small-page.test.ts: T23 goes through a menu and down a column with the keyboard"
+    ],
+    "@office/draw/editor moveSeries": [
+      "packages/checks/src/charts/chart-panel.test.ts: D12 adds, moves and deletes a series, and an average follows its series"
+    ],
+    "@office/draw/editor movieFrames": [
+      "packages/checks/src/beside-chat/deck-movie.test.ts: D12 U10 writes a timed show as a movie with its exact length, sound at the right moment and the final state of the last slide [cap:SL-65]"
+    ],
+    "@office/draw/editor narration": [
+      "packages/checks/src/beside-chat/record-narration.test.ts: D11 D12 asks for consent, stops a synthetic microphone, and keeps the narration with its reordered slide [cap:SL-45] [cap:SL-42] [cap:CMD-DECK-SET-MEDIA]"
+    ],
+    "@office/draw/editor nextMark": [
+      "packages/checks/src/contracts/small-exports.test.ts: H14 goes from mark to mark of a chart with the arrow keys"
+    ],
+    "@office/draw/editor nothingChosen": [
+      "packages/checks/src/contracts/small-exports.test.ts: W08 compares places in a text, and knows a draft that is not saved"
+    ],
+    "@office/draw/editor nothingHasKeys": [
+      "packages/checks/src/beside-chat/timeline-guides.test.ts: D12 pastes anchored timeline guides and previews a window without discarding hidden brackets [cap:TC15]"
+    ],
+    "@office/draw/editor numberIn": [
+      "packages/checks/src/beside-chat/table-style-panel.test.ts: D09 A07 edits one side and a margin in Format before a shared cell override is retried and reopened [cap:SL-31]"
+    ],
+    "@office/draw/editor onPage": [
+      "packages/checks/src/beside-chat/visible-order.test.ts: S12 S13 S08 sorts and filters by the displayed style while retaining a manually hidden row [cap:SH-19] [cap:SH-20] [cap:SH-21] [cap:SH-23] [cap:CMD-SPREADSHEET-SET-FILTER] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SORT]"
+    ],
+    "@office/draw/editor oncePerFrame": [
+      "packages/checks/src/beside-chat/timeline-guides.test.ts: D12 pastes anchored timeline guides and previews a window without discarding hidden brackets [cap:TC15]"
+    ],
+    "@office/draw/editor openAt": [
+      "packages/checks/src/beside-chat/worksheet-copy.test.ts: S09 duplicates a tab, drags the copy before the original and recalculates only that copy on reopen [cap:SH-01]"
+    ],
+    "@office/draw/editor openLink": [
+      "packages/checks/src/beside-chat/small-page.test.ts: S01 opens a link without telling the other page where it came from"
+    ],
+    "@office/draw/editor openPicture": [
+      "packages/checks/src/beside-chat/vector-editor.test.ts: D10 inserts artwork, zooms, decodes the PNG rendition and replaces cropped media through the editor [cap:SL-20] [cap:SL-19] [cap:CMD-DECK-ADD-PICTURE] [cap:CMD-DECK-REPLACE-PICTURE]"
+    ],
+    "@office/draw/editor overLinkSays": [
+      "packages/checks/src/contracts/small-exports.test.ts: L01 names the cells that somebody copied, and asks before a linked number is typed over"
+    ],
+    "@office/draw/editor paintMark": [
+      "packages/checks/src/beside-chat/small-page.test.ts: H14 marks the chosen bar of a chart with a line around it"
+    ],
+    "@office/draw/editor pastedInto": [
+      "packages/checks/src/charts/chart-panel.test.ts: D12 pastes a block of cells into the numbers, and adds the rows it needs"
+    ],
+    "@office/draw/editor pictureOfCells": [
+      "packages/checks/src/beside-chat/small-page.test.ts: L01 pastes a picture of the copied cells without the empty paper around it"
+    ],
+    "@office/draw/editor plainMessage": [
+      "packages/draw/src/editor/plain-message.test.ts: E12 a message for people leaves out what only a program can do"
+    ],
+    "@office/draw/editor pngRendition": [
+      "packages/checks/src/beside-chat/vector-editor.test.ts: D10 inserts artwork, zooms, decodes the PNG rendition and replaces cropped media through the editor [cap:SL-20] [cap:SL-19] [cap:CMD-DECK-ADD-PICTURE] [cap:CMD-DECK-REPLACE-PICTURE]"
+    ],
+    "@office/draw/editor pointIn": [
+      "packages/checks/src/beside-chat/chart-analysis.test.ts: H14 S22 edits a chart in the grid, exports its fit and paired errors and changes both over the wire"
+    ],
+    "@office/draw/editor printPictures": [
+      "packages/checks/src/beside-chat/small-page.test.ts: L09 prints the pages of a PDF once, under its title"
+    ],
+    "@office/draw/editor putOnClipboard": [
+      "packages/checks/src/beside-chat/pdf-by-hand.test.ts: L09 lets a person mark, rewrite, add and draw on an ordinary PDF while a reader watches, and undo it all [cap:PD-01] [cap:PD-29] [cap:PD-32]"
+    ],
+    "@office/draw/editor readCell": [
+      "packages/checks/src/charts/chart-panel.test.ts: D12 adds, moves and deletes a series, and an average follows its series"
+    ],
+    "@office/draw/editor readClipboard": [
+      "packages/checks/src/beside-chat/worksheet-paste.test.ts: S19 pastes clipboard values, formulas and styles independently through the worksheet dialog [cap:SH-07]"
+    ],
+    "@office/draw/editor readField": [
+      "packages/checks/src/beside-chat/timeline-guides.test.ts: D12 pastes anchored timeline guides and previews a window without discarding hidden brackets [cap:TC15]"
+    ],
+    "@office/draw/editor remember": [
+      "packages/draw/src/editor/writing/field-change.test.ts: E01 goes to the end of the paragraph before when somebody deletes its own"
+    ],
+    "@office/draw/editor rememberCopy": [
+      "packages/checks/src/beside-chat/worksheet-paste.test.ts: S19 pastes clipboard values, formulas and styles independently through the worksheet dialog [cap:SH-07]"
+    ],
+    "@office/draw/editor rememberInTab": [
+      "packages/checks/src/beside-chat/files-in-our-app.test.ts: L09 opens the filing behind a number beside the file, at the cited page"
+    ],
+    "@office/draw/editor removeSeries": [
+      "packages/checks/src/charts/chart-panel.test.ts: D12 adds, moves and deletes a series, and an average follows its series"
+    ],
+    "@office/draw/editor rested": [
+      "packages/checks/src/beside-chat/silent-movie.test.ts: D12 U10 stops a movie on request without a file, refuses one that is too long and writes a silent show without a sound track [cap:SL-65]"
+    ],
+    "@office/draw/editor samePlace": [
+      "packages/checks/src/contracts/small-exports.test.ts: W08 compares places in a text, and knows a draft that is not saved"
+    ],
+    "@office/draw/editor sameSpot": [
+      "packages/checks/src/contracts/small-exports.test.ts: W08 compares places in a text, and knows a draft that is not saved"
+    ],
+    "@office/draw/editor saveFile": [
+      "packages/checks/src/beside-chat/silent-movie.test.ts: D12 U10 stops a movie on request without a file, refuses one that is too long and writes a silent show without a sound track [cap:SL-65]"
+    ],
+    "@office/draw/editor savedOffset": [
+      "packages/draw/src/editor/states/writing.test.ts: W08 knows where each letter that is seen stands in the file"
+    ],
+    "@office/draw/editor scrollTo": [
+      "packages/checks/src/beside-chat/worksheet-panes.test.ts: S08 keeps both frozen headers under the pointer while scrolling past hidden lines and reopening [cap:SH-05]"
+    ],
+    "@office/draw/editor scrolledTo": [
+      "packages/checks/src/beside-chat/timeline-guides.test.ts: D12 pastes anchored timeline guides and previews a window without discarding hidden brackets [cap:TC15]"
+    ],
+    "@office/draw/editor setAxis": [
+      "packages/checks/src/charts/chart-panel.test.ts: D12 says back what it changed: title, legend, labels, axes, look, and every series"
+    ],
+    "@office/draw/editor setChartData": [
+      "packages/checks/src/charts/chart-panel.test.ts: D12 adds, moves and deletes a series, and an average follows its series"
+    ],
+    "@office/draw/editor setChartStyle": [
+      "packages/checks/src/charts/chart-panel.test.ts: D12 says back what it changed: title, legend, labels, axes, look, and every series"
+    ],
+    "@office/draw/editor setChartText": [
+      "packages/checks/src/charts/chart-panel.test.ts: D12 says back what it changed: title, legend, labels, axes, look, and every series"
+    ],
+    "@office/draw/editor setFinanceParts": [
+      "packages/checks/src/charts/chart-panel.test.ts: D12 changes the totals of a bridge by its bars, also when two bars have one name"
+    ],
+    "@office/draw/editor setSeries": [
+      "packages/checks/src/charts/chart-panel.test.ts: D12 says back what it changed: title, legend, labels, axes, look, and every series"
+    ],
+    "@office/draw/editor shifted": [
+      "packages/draw/src/editor/writing/field-change.test.ts: E01 stays at its letter when somebody writes before it, and when its words are replaced"
+    ],
+    "@office/draw/editor shownInk": [
+      "packages/checks/src/charts/chart-panel.test.ts: D12 keeps a colour of the theme as one, and any other colour as it is"
+    ],
+    "@office/draw/editor sizeTo": [
+      "packages/checks/src/beside-chat/pdf-placement-ready.test.ts: L09 waits for placement geometry before offering the first click on a zoomed PDF page [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    ],
+    "@office/draw/editor slideTransition": [
+      "packages/checks/src/beside-chat/video-track.test.ts: D11 D12 extracts a poster and seeks real offline video frames without changing the deck during playback [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    ],
+    "@office/draw/editor slowly": [
+      "packages/checks/src/beside-chat/late-parts.test.ts: U10 A05 puts every question in front at once on a slow connection, and nothing happens before the answer [cap:WORK-K3]"
+    ],
+    "@office/draw/editor sourceOf": [
+      "packages/checks/src/beside-chat/chart-analysis.test.ts: H14 S22 edits a chart in the grid, exports its fit and paired errors and changes both over the wire"
+    ],
+    "@office/draw/editor spanOfCopied": [
+      "packages/checks/src/contracts/small-exports.test.ts: L01 names the cells that somebody copied, and asks before a linked number is typed over"
+    ],
+    "@office/draw/editor stepFrom": [
+      "packages/draw/src/editor/writing/going.test.ts: W08 stands at the end of a line that breaks, and not at the start of the next one"
+    ],
+    "@office/draw/editor stillThere": [
+      "packages/checks/src/beside-chat/odt-upload-panel.test.ts: F01 F02 opens an uploaded ODT file over HTTP and MCP with its notes, rights, retry and original [cap:DO-70]"
+    ],
+    "@office/draw/editor stretchOf": [
+      "packages/checks/src/beside-chat/equation-drafts.test.ts: W04 protects an equation draft when a second editor inserts before the selected equation [cap:DO-43]"
+    ],
+    "@office/draw/editor surfaceOf": [
+      "packages/checks/src/beside-chat/timeline-guides.test.ts: D12 pastes anchored timeline guides and previews a window without discarding hidden brackets [cap:TC15]"
+    ],
+    "@office/draw/editor tabPreference": [
+      "packages/checks/src/beside-chat/account-filters.test.ts: S13 filters one table in two editors, writes the same visible row and restores account views in a new tab [cap:SH-22]"
+    ],
+    "@office/draw/editor tableInHtml": [
+      "packages/checks/src/beside-chat/formulas-in-place.test.ts: S17 shows the formulas from the View menu, undoes it, and shows them again after reopening [cap:CMD-SPREADSHEET-SET-SHEET-VIEW]"
+    ],
+    "@office/draw/editor takeKeys": [
+      "packages/checks/src/beside-chat/timeline-guides.test.ts: D12 pastes anchored timeline guides and previews a window without discarding hidden brackets [cap:TC15]"
+    ],
+    "@office/draw/editor textBetween": [
+      "packages/draw/src/editor/writing/going.test.ts: W08 copies what is chosen over several paragraphs"
+    ],
+    "@office/draw/editor typesText": [
+      "packages/draw/src/editor/writing/types-text.test.ts: K46 knows the third sign of a key, as on German, Polish and French keyboards"
+    ],
+    "@office/draw/editor uncovered": [
+      "packages/draw/src/editor/writing/covered-words.test.ts: L03 covers only the words whose number is lost, wherever the piece begins and ends"
+    ],
+    "@office/draw/editor useFile": [
+      "packages/checks/src/beside-chat/timeline-guides.test.ts: D12 pastes anchored timeline guides and previews a window without discarding hidden brackets [cap:TC15]"
+    ],
+    "@office/draw/editor usePart": [
+      "packages/checks/src/beside-chat/timeline-guides.test.ts: D12 pastes anchored timeline guides and previews a window without discarding hidden brackets [cap:TC15]"
+    ],
+    "@office/draw/editor usePartOfFile": [
+      "packages/checks/src/beside-chat/timeline-guides.test.ts: D12 pastes anchored timeline guides and previews a window without discarding hidden brackets [cap:TC15]"
+    ],
+    "@office/draw/editor useRead": [
+      "packages/checks/src/beside-chat/calculation-panel.test.ts: N05 A07 replaces an entire fixed array from a result and repeats a seed after concurrent redraw [cap:SH-40] [cap:SH-41]"
+    ],
+    "@office/draw/editor videoPoster": [
+      "packages/checks/src/beside-chat/video-track.test.ts: D11 D12 extracts a poster and seeks real offline video frames without changing the deck during playback [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    ],
+    "@office/draw/editor watchSize": [
+      "packages/checks/src/beside-chat/timeline-guides.test.ts: D12 pastes anchored timeline guides and previews a window without discarding hidden brackets [cap:TC15]"
+    ],
+    "@office/draw/editor wholeLetter": [
+      "packages/draw/src/editor/writing/steps.test.ts: W08 puts a caret that landed inside such a letter at its start"
+    ],
+    "@office/draw/editor withDraft": [
+      "packages/draw/src/editor/states/writing.test.ts: W08 gathers letters, and letters taken away again, into one change"
+    ],
+    "@office/draw/editor withoutLastMark": [
+      "packages/draw/src/editor/writing/writer.test.ts: W08 holds a paragraph only as long as something is being typed in it"
+    ],
+    "@office/draw/editor wordAfter": [
+      "packages/draw/src/editor/writing/steps.test.ts: W08 goes to the end of a word on a Mac, and to the start of the next one elsewhere"
+    ],
+    "@office/draw/editor wordAround": [
+      "packages/draw/src/editor/writing/steps.test.ts: W08 chooses a word, also from its end, and Chinese words without spaces"
+    ],
+    "@office/draw/editor wordBefore": [
+      "packages/draw/src/editor/writing/steps.test.ts: W08 goes to the end of a word on a Mac, and to the start of the next one elsewhere"
+    ],
+    "@office/draw/editor wordsAround": [
+      "packages/draw/src/editor/hooks/place-said.test.ts: U05 words around a number are cut short between words, and the number stays whole"
+    ],
+    "@office/draw/editor writeField": [
+      "packages/checks/src/beside-chat/selection-picker.test.ts: N12 finds both selection functions and inserts the repeated choice [cap:FN-COMBIN] [cap:FN-COMBINA]"
+    ],
+    "@office/draw/editor writesMovies": [
+      "packages/checks/src/beside-chat/silent-movie.test.ts: D12 U10 stops a movie on request without a file, refuses one that is too long and writes a silent show without a sound track [cap:SL-65]"
+    ],
+    "@office/draw/editor writingElsewhere": [
+      "packages/checks/src/beside-chat/timeline-guides.test.ts: D12 pastes anchored timeline guides and previews a window without discarding hidden brackets [cap:TC15]"
+    ],
+    "@office/draw/editor writtenIn": [
+      "packages/draw/src/editor/writing/going.test.ts: W08 goes up and down at one column, also over a short line"
+    ],
+    "@office/draw/editor writtenMovie": [
+      "packages/checks/src/beside-chat/silent-movie.test.ts: D12 U10 stops a movie on request without a file, refuses one that is too long and writes a silent show without a sound track [cap:SL-65]"
+    ],
+    "@office/office-addins advanced": [
+      "packages/office-addins/src/model/advanced.test.ts: H02 computes both directions of a mixed segment bridge from selected cells [cap:XL03]"
+    ],
+    "@office/office-addins openExcel": [
+      "packages/office-addins/src/excel/window.test.ts: L01 crops and transposes the reviewed Excel cells without widening worksheet access [cap:HOST-2204]"
+    ],
+    "@office/office-addins openPowerPoint": [
+      "packages/office-addins/src/powerpoint/presentation.test.ts: D12 restores the selected shape only on the same slide [cap:XL06]"
+    ],
+    "@office/office-addins publicationData": [
+      "packages/office-addins/src/model/lease.test.ts: P04 keeps formula and unrelated fields out of a preview grant [cap:EXCEL-PREVIEWPUBLISH]"
+    ],
+    "@office/ooxml AllowedNames": [
+      "packages/ooxml/src/allowed/allowed-names.test.ts: P11 has a decision for every element and every open text of drawings, charts and diagrams"
+    ],
+    "@office/ooxml BrokenXml": [
+      "packages/checks/src/contracts/small-exports.test.ts: F01 reads names, shares and the ends of tags in the XML of a file"
+    ],
+    "@office/ooxml LockedFile": [
+      "packages/checks/src/engines/protected-office.test.ts: F04 refuses a wrong or missing password, a foreign ending and damaged protection of a Word file [cap:DO-65]"
+    ],
+    "@office/ooxml NotAnOfficeFile": [
+      "packages/checks/src/documents/files.test.ts: F04 says what is wrong with a file that is no document"
+    ],
+    "@office/ooxml OfficePackage": [
+      "packages/ooxml/src/package/free-names.test.ts: F09 gives a new part a name that no other part has, also when only its capital letters differ"
+    ],
+    "@office/ooxml SheetRows": [
+      "packages/checks/src/charts/formats-of-labels.test.ts: H07 shows each year in the format of its own cell, in words, in the picture, and in the file"
+    ],
+    "@office/ooxml at": [
+      "packages/checks/src/charts/bridge-anchor.test.ts: H02 identifies the closing anchor across blank subtotals and reversed categories [cap:TC05]"
+    ],
+    "@office/ooxml attribute": [
+      "packages/ooxml/src/check/check-package.test.ts: F09 finds nothing in a good file"
+    ],
+    "@office/ooxml base64": [
+      "packages/checks/src/contracts/small-exports.test.ts: F01 writes the bytes of a picture as text and reads them again"
+    ],
+    "@office/ooxml bytesOfText": [
+      "packages/checks/src/charts/newer-charts-saved-by-office.test.ts: H12 writes nothing of our own into a %s in a %s [cap:SH-55]"
+    ],
+    "@office/ooxml bytesTogether": [
+      "packages/checks/src/charts/charts-on-sheets.test.ts: H12 shows the cells it stands for, and follows them when they change"
+    ],
+    "@office/ooxml canonicalXml": [
+      "packages/ooxml/src/xml/canonical.test.ts: F05 keeps what is meant with %s, and gives each prefix one owner"
+    ],
+    "@office/ooxml checkPackage": [
+      "packages/ooxml/src/check/check-package.test.ts: F09 finds nothing in a good file"
+    ],
+    "@office/ooxml checkWhole": [
+      "packages/ooxml/src/xml/whole.test.ts: V11 refuses everything that the full reader refuses"
+    ],
+    "@office/ooxml child": [
+      "packages/checks/src/charts/office-pptx-cycle.test.ts: H07 H09 preserves all 27 PPTX chart families and their embedded data after a title edit [cap:CMD-DECK-SET-CHART-TEXT]"
+    ],
+    "@office/ooxml childrenOf": [
+      "packages/checks/src/contracts/named-style.test.ts: W01 refuses each blank name without changing the file, revision or prior undo and redo [cap:CMD-DOCUMENT-SET-NAMED-STYLE]"
+    ],
+    "@office/ooxml contentsOf": [
+      "packages/checks/src/server/gaussian-round-trip.test.ts: N05 recalculates Gaussian results on XLSX reopen [cap:FN-ERF] [cap:FN-ERFC] [cap:FN-ERF_PRECISE] [cap:FN-ERFC_PRECISE]"
+    ],
+    "@office/ooxml copyRecordIn": [
+      "packages/ooxml/src/package/copy-record.test.ts: F11 a copy says which one it is, and the rest of the file stays as it was"
+    ],
+    "@office/ooxml cutOff": [
+      "packages/checks/src/contracts/small-exports.test.ts: F01 reads names, shares and the ends of tags in the XML of a file"
+    ],
+    "@office/ooxml deflated": [
+      "packages/checks/src/beside-chat/model-view-panel.test.ts: D10 A07 previews a 3D mesh in Format and reopens an independently rotated agent view through a PPTX copy [cap:SL-28] [cap:CMD-DECK-SET-MODEL-VIEW]"
+    ],
+    "@office/ooxml element": [
+      "packages/checks/src/charts/charts-on-sheets.test.ts: H12 shows the cells it stands for, and follows them when they change"
+    ],
+    "@office/ooxml elementEnd": [
+      "packages/checks/src/charts/charts-on-sheets.test.ts: H12 shows the cells it stands for, and follows them when they change"
+    ],
+    "@office/ooxml elementsOf": [
+      "packages/ooxml/src/xml/canonical.test.ts: F05 keeps what is meant with %s, and gives each prefix one owner"
+    ],
+    "@office/ooxml escapeText": [
+      "packages/checks/src/charts/charts-on-sheets.test.ts: H12 shows the cells it stands for, and follows them when they change"
+    ],
+    "@office/ooxml escapeValue": [
+      "packages/checks/src/charts/charts-on-sheets.test.ts: H12 shows the cells it stands for, and follows them when they change"
+    ],
+    "@office/ooxml everyElement": [
+      "packages/checks/src/charts/office-pptx-cycle.test.ts: H07 H09 preserves all 27 PPTX chart families and their embedded data after a title edit [cap:CMD-DECK-SET-CHART-TEXT]"
+    ],
+    "@office/ooxml faultsInWords": [
+      "packages/checks/src/contracts/small-exports.test.ts: F01 counts equal faults of a file, and says how many more kinds there are"
+    ],
+    "@office/ooxml faultsOfFile": [
+      "packages/checks/src/charts/newer-charts-saved-by-office.test.ts: H12 writes nothing of our own into a %s in a %s [cap:SH-55]"
+    ],
+    "@office/ooxml flagAt": [
+      "packages/sheet/src/changing/what-viewers-reach.test.ts: P11 V11 keeps %s from a viewer, and from a commenter unless it is a comment"
+    ],
+    "@office/ooxml fromBase64": [
+      "packages/checks/src/contracts/small-exports.test.ts: F01 writes the bytes of a picture as text and reads them again"
+    ],
+    "@office/ooxml gainedFaults": [
+      "packages/checks/src/server/web.test.ts: P11 takes a file and gives one at addresses that work once and end with the access"
+    ],
+    "@office/ooxml inflated": [
+      "packages/checks/src/engines/model-view.test.ts: D04 D10 renders a rotated model and a zoomed fallback with the same embedded mesh through PPTX and snapshot reopen [cap:SL-28] [cap:CMD-DECK-SET-MODEL-VIEW]"
+    ],
+    "@office/ooxml inserted": [
+      "packages/checks/src/charts/charts-on-sheets.test.ts: H02 makes every finance chart from cells, and opens each of them again as the same chart"
+    ],
+    "@office/ooxml isCompound": [
+      "packages/checks/src/documents/old-word-import.test.ts: F01 F04 opens a Word 97 document with its text, headings, lists, tables, fields and sections [cap:DO-68]"
+    ],
+    "@office/ooxml isElement": [
+      "packages/checks/src/charts/charts-on-sheets.test.ts: H12 shows the cells it stands for, and follows them when they change"
+    ],
+    "@office/ooxml isSigned": [
+      "packages/ooxml/src/package/signature.test.ts: F10 has no signature and stays as it is: %j"
+    ],
+    "@office/ooxml lettersToNumber": [
+      "packages/checks/src/charts/charts-on-sheets.test.ts: H12 shows the cells it stands for, and follows them when they change"
+    ],
+    "@office/ooxml localName": [
+      "packages/checks/src/contracts/small-exports.test.ts: F01 reads names, shares and the ends of tags in the XML of a file"
+    ],
+    "@office/ooxml lockFile": [
+      "packages/checks/src/engines/protected-office.test.ts: F04 opens a Word file that an independent writer locked and saves one that an independent reader opens [cap:DO-65]"
+    ],
+    "@office/ooxml mapElements": [
+      "packages/deck/src/returned/both-sides.test.ts: F11 somebody edits the live deck while PowerPoint edits the download, and nothing of either side is lost"
+    ],
+    "@office/ooxml nameForAll": [
+      "packages/deck/src/returned/awkward-uploads.test.ts: F11 a change on a clean copy goes to the right place and leaves alone what the copy did not have"
+    ],
+    "@office/ooxml namespaceOf": [
+      "packages/checks/src/charts/newer-charts-saved-by-office.test.ts: H12 writes nothing of our own into a %s in a %s [cap:SH-55]"
+    ],
+    "@office/ooxml needsPassword": [
+      "packages/checks/src/server/web.test.ts: P08 lets in whom Agent Access knows, says who they are and where they work, and nobody else"
+    ],
+    "@office/ooxml numberAt": [
+      "packages/checks/src/charts/timeline-fiscal.test.ts: D04 aligns fiscal quarters to leap-year month boundaries without shifting the underlying tasks [cap:TC15]"
+    ],
+    "@office/ooxml openDocumentFiles": [
+      "packages/checks/src/engines/open-copy-details.test.ts: F02 keeps the name of a character style through ODT and writes only what the text changes [cap:DO-70]"
+    ],
+    "@office/ooxml openDocumentNames": [
+      "packages/checks/src/engines/open-copy-details.test.ts: F02 keeps the name of a character style through ODT and writes only what the text changes [cap:DO-70]"
+    ],
+    "@office/ooxml openDocumentSpace": [
+      "packages/checks/src/engines/open-copy-details.test.ts: F02 keeps the name of a character style through ODT and writes only what the text changes [cap:DO-70]"
+    ],
+    "@office/ooxml openLocked": [
+      "packages/checks/src/engines/protected-office.test.ts: F04 opens a Word file that an independent writer locked and saves one that an independent reader opens [cap:DO-65]"
+    ],
+    "@office/ooxml orderOf": [
+      "packages/checks/src/charts/charts-on-sheets.test.ts: H12 shows the cells it stands for, and follows them when they change"
+    ],
+    "@office/ooxml packFiles": [
+      "packages/checks/src/server/missing-sheet-part.test.ts: F05 E03 does not open a workbook as an empty sheet when the part with its cells is missing [cap:SH-73]"
+    ],
+    "@office/ooxml packOpenDocument": [
+      "packages/checks/src/engines/damaged-parts.test.ts: F07 renames and copies a document whose list of properties %s"
+    ],
+    "@office/ooxml readCompound": [
+      "packages/checks/src/documents/old-word-import.test.ts: F01 F04 opens a Word 97 document with its text, headings, lists, tables, fields and sections [cap:DO-68]"
+    ],
+    "@office/ooxml readIfWhole": [
+      "packages/checks/src/charts/formats-of-labels.test.ts: H07 shows each year in the format of its own cell, in words, in the picture, and in the file"
+    ],
+    "@office/ooxml readTypes": [
+      "packages/checks/src/charts/charts-on-sheets.test.ts: H12 shows the cells it stands for, and follows them when they change"
+    ],
+    "@office/ooxml readXml": [
+      "packages/checks/src/contracts/small-exports.test.ts: F01 reads names, shares and the ends of tags in the XML of a file"
+    ],
+    "@office/ooxml relationsPath": [
+      "packages/checks/src/charts/charts-on-sheets.test.ts: H12 shows the cells it stands for, and follows them when they change"
+    ],
+    "@office/ooxml relativePath": [
+      "packages/checks/src/charts/charts-on-sheets.test.ts: H12 shows the cells it stands for, and follows them when they change"
+    ],
+    "@office/ooxml resolvePath": [
+      "packages/checks/src/charts/charts-on-sheets.test.ts: H12 shows the cells it stands for, and follows them when they change"
+    ],
+    "@office/ooxml shareAt": [
+      "packages/checks/src/contracts/small-exports.test.ts: F01 reads names, shares and the ends of tags in the XML of a file"
+    ],
+    "@office/ooxml shareIn": [
+      "packages/checks/src/contracts/small-exports.test.ts: F01 reads names, shares and the ends of tags in the XML of a file"
+    ],
+    "@office/ooxml sheetDataEnd": [
+      "packages/checks/src/charts/charts-on-sheets.test.ts: H12 shows the cells it stands for, and follows them when they change"
+    ],
+    "@office/ooxml sizeWhenInflated": [
+      "packages/checks/src/contracts/small-exports.test.ts: F01 reads names, shares and the ends of tags in the XML of a file"
+    ],
+    "@office/ooxml sizesIn": [
+      "packages/checks/src/server/rounding-round-trip.test.ts: N05 preserves mathematical spellings and results across XLSX edits [cap:FN-EVEN] [cap:FN-ODD] [cap:FN-CEILING_PRECISE] [cap:FN-ISO_CEILING] [cap:FN-FLOOR_PRECISE] [cap:FN-DEGREES] [cap:FN-RADIANS] [cap:FN-SQRTPI]"
+    ],
+    "@office/ooxml strictUtf8": [
+      "packages/checks/src/engines/open-copy-details.test.ts: F02 keeps the name of a character style through ODT and writes only what the text changes [cap:DO-70]"
+    ],
+    "@office/ooxml tagEnd": [
+      "packages/checks/src/contracts/small-exports.test.ts: F01 reads names, shares and the ends of tags in the XML of a file"
+    ],
+    "@office/ooxml textForAll": [
+      "packages/deck/src/returned/awkward-uploads.test.ts: F11 a change on a clean copy goes to the right place and leaves alone what the copy did not have"
+    ],
+    "@office/ooxml textOf": [
+      "packages/checks/src/charts/office-pptx-cycle.test.ts: H07 H09 preserves all 27 PPTX chart families and their embedded data after a title edit [cap:CMD-DECK-SET-CHART-TEXT]"
+    ],
+    "@office/ooxml textOfBytes": [
+      "packages/checks/src/engines/damaged-parts.test.ts: F09 makes a clean copy without a link from a chart to a part that it leaves out, and keeps the chart colours [cap:DO-67]"
+    ],
+    "@office/ooxml unpackFiles": [
+      "packages/sheet/src/changing/what-viewers-reach.test.ts: P11 V11 keeps %s from a viewer, and from a commenter unless it is a comment"
+    ],
+    "@office/ooxml webCipher": [
+      "packages/checks/src/engines/protected-office.test.ts: F04 opens a Word file that an independent writer locked and saves one that an independent reader opens [cap:DO-65]"
+    ],
+    "@office/ooxml withAttributes": [
+      "packages/deck/src/returned/links-that-come-back.test.ts: F11 links, sources and comments survive a download and an upload (other shape numbers: %s)"
+    ],
+    "@office/ooxml withChild": [
+      "packages/checks/src/charts/slide-chart-drawings.test.ts: H07 draws a signed chart annotation and a level connector at the resized width after saving [cap:SL-32] [cap:TC11]"
+    ],
+    "@office/ooxml withChildren": [
+      "packages/checks/src/decks/slide-ownership.test.ts: D06 duplicates the chart and workbook on an imported speaker notes page [cap:SL-01] [cap:CMD-DECK-DUPLICATE-SLIDE]"
+    ],
+    "@office/ooxml withCopyRecord": [
+      "packages/ooxml/src/package/copy-record.test.ts: F11 a copy says which one it is, and the rest of the file stays as it was"
+    ],
+    "@office/ooxml withWholeNumbers": [
+      "packages/checks/src/charts/charts-on-sheets.test.ts: H12 shows the cells it stands for, and follows them when they change"
+    ],
+    "@office/ooxml without": [
+      "packages/checks/src/engines/damaged-parts.test.ts: F07 changes and saves a workbook whose lists of properties %s, and leaves them as they came"
+    ],
+    "@office/ooxml withoutChoices": [
+      "packages/checks/src/charts/charts-on-sheets.test.ts: H16 draws computed bridge endpoints and keeps the missing input distinct across an XLSX round trip"
+    ],
+    "@office/ooxml withoutSignature": [
+      "packages/ooxml/src/package/signature.test.ts: F10 has no signature and stays as it is: %j"
+    ],
+    "@office/ooxml withoutUnseenTitles": [
+      "packages/checks/src/engines/damaged-parts.test.ts: F09 makes a clean copy without a link from a chart to a part that it leaves out, and keeps the chart colours [cap:DO-67]"
+    ],
+    "@office/ooxml writeCompound": [
+      "packages/checks/src/engines/damaged-parts.test.ts: F07 renames and copies a document whose list of properties %s"
+    ],
+    "@office/ooxml writeXml": [
+      "packages/checks/src/charts/uploaded-charts.test.ts: H09 writes only the cell that an edit changed, and never a formula or a cell beside it"
+    ],
+    "@office/ooxml wrongNumber": [
+      "packages/checks/src/charts/charts-on-sheets.test.ts: H12 shows the cells it stands for, and follows them when they change"
+    ],
+    "@office/pdf loadPdfium": [
+      "packages/checks/src/beside-chat/pdf-placement-ready.test.ts: L09 waits for placement geometry before offering the first click on a zoomed PDF page [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    ],
+    "@office/pdf openPdf": [
+      "packages/checks/src/server/pdf-image-summary.test.ts: L09 reports a single new PDF picture without claiming a text deletion and retains the other JPEG users [cap:PD-14] [cap:CMD-PDF-INSERT-IMAGE]"
+    ],
+    "@office/pdf openPdfSource": [
+      "packages/pdf/src/file/registered-images.test.ts: L09 reopens a registered PDF insertion, reverses its only JPEG and restores the same placement [cap:PD-14] [cap:CMD-PDF-INSERT-IMAGE]"
+    ],
+    "@office/pdf pageManifest": [
+      "packages/pdf/src/model/page-manifest.test.ts: L09 reopens a PDF snapshot with only the original page count and valid addresses [cap:PD-01]"
+    ],
+    "@office/pdf pdfCopies": [
+      "packages/checks/src/beside-chat/pdf-placement-ready.test.ts: L09 waits for placement geometry before offering the first click on a zoomed PDF page [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    ],
+    "@office/pdf pdfPageAt": [
+      "packages/checks/src/beside-chat/pdf-placement-ready.test.ts: L09 waits for placement geometry before offering the first click on a zoomed PDF page [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    ],
+    "@office/pdf pdfRender": [
+      "packages/checks/src/beside-chat/pdf-placement-ready.test.ts: L09 waits for placement geometry before offering the first click on a zoomed PDF page [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    ],
+    "@office/pdf pdfReplace": [
+      "packages/checks/src/beside-chat/pdf-replace-beside-a-colleague.test.ts: L09 keeps what a person typed to find and replace in a PDF while a colleague edits it, and asks for a new preview [cap:PD-12] [cap:CMD-PDF-REPLACE-TEXT]"
+    ],
+    "@office/pdf pdfSearch": [
+      "packages/pdf/src/file/selectable-search.test.ts: L09 builds a typed PDF search request for an inclusive page range and exact case [cap:PD-04]"
+    ],
+    "@office/pdf pdfThumbnail": [
+      "packages/checks/src/beside-chat/pdf-placement-ready.test.ts: L09 waits for placement geometry before offering the first click on a zoomed PDF page [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    ],
+    "@office/pdf replacementAt": [
+      "packages/checks/src/beside-chat/pdf-replace-beside-a-colleague.test.ts: L09 keeps what a person typed to find and replace in a PDF while a colleague edits it, and asks for a new preview [cap:PD-12] [cap:CMD-PDF-REPLACE-TEXT]"
+    ],
+    "@office/pdf searchAt": [
+      "packages/checks/src/beside-chat/pdf-search.test.ts: L09 searches a rotated PDF, steps across pages and clears highlights after an edit by another reader [cap:PD-04]"
+    ],
+    "@office/pdf/editor PdfEditor": [
+      "packages/checks/src/beside-chat/pdf-placement-ready.test.ts: L09 waits for placement geometry before offering the first click on a zoomed PDF page [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    ],
+    "@office/react ArtifactCard": [
+      "packages/checks/src/beside-chat/three-kinds.test.ts: U05 U10 opens a shape, a sentence and a chart from the chat, and sends each with a message"
+    ],
+    "@office/react FileInChat": [
+      "packages/checks/src/beside-chat/undo-retry.test.ts: T21 retries the identical undo after the MCP host loses its result [cap:ACTION-UNDO]"
+    ],
+    "@office/react OfficeProvider": [
+      "packages/checks/src/beside-chat/browser-attributes.test.ts: U10 lets the attributes of the browser work inside our panels, as our own look resets every element [cap:WORK-K2]"
+    ],
+    "@office/react OfficeWorkspace": [
+      "packages/checks/src/beside-chat/browser-attributes.test.ts: U10 lets the attributes of the browser work inside our panels, as our own look resets every element [cap:WORK-K2]"
+    ],
+    "@office/react openInChat": [
+      "packages/checks/src/beside-chat/undo-retry.test.ts: T21 retries the identical undo after the MCP host loses its result [cap:ACTION-UNDO]"
+    ],
+    "@office/react useOffice": [
+      "packages/checks/src/beside-chat/browser-attributes.test.ts: U10 lets the attributes of the browser work inside our panels, as our own look resets every element [cap:WORK-K2]"
+    ],
+    "@office/react useOfficeNow": [
+      "packages/checks/src/beside-chat/three-kinds.test.ts: U05 U10 opens a shape, a sentence and a chart from the chat, and sends each with a message"
+    ],
+    "@office/server CannotBackUp": [
+      "packages/checks/src/server/programs.test.ts: V10 brings back with the restore program what the backup program wrote, and says so when a folder is missing [cap:WORK-H4]"
+    ],
+    "@office/server CannotMove": [
+      "packages/checks/src/server/moving-with-the-program.test.ts: V08 goes from the code of the new server to the first person who opens it there, with a sentence for each step too early"
+    ],
+    "@office/server CannotOpen": [
+      "packages/checks/src/server/moving-with-the-program.test.ts: V08 goes from the code of the new server to the first person who opens it there, with a sentence for each step too early"
+    ],
+    "@office/server CannotRestore": [
+      "packages/checks/src/server/programs.test.ts: V10 brings back with the restore program what the backup program wrote, and says so when a folder is missing [cap:WORK-H4]"
+    ],
+    "@office/server CannotStart": [
+      "app/src/server/people.test.ts: P01 does not start for others before it is told who they are, and takes one answer only"
+    ],
+    "@office/server Contract": [
+      "packages/checks/src/server/installed-products.test.ts: T13 T20 keeps creation and search choices local to the installed providers [cap:WORK-K2]"
+    ],
+    "@office/server Database": [
+      "packages/server/src/store/db/not-connected.test.ts: V04 says that nothing was begun, so that the same can be sent again"
+    ],
+    "@office/server DoorShut": [
+      "packages/checks/src/access/closed-organisations.test.ts: P04 shows the plan and its use to an administrator of that organisation on our own page, and to nobody else"
+    ],
+    "@office/server Keeper": [
+      "packages/checks/src/server/rounding-round-trip.test.ts: N05 T16 replays a sign change across numeric formulas [cap:FN-EVEN] [cap:FN-ODD] [cap:FN-CEILING_PRECISE] [cap:FN-ISO_CEILING] [cap:FN-FLOOR_PRECISE] [cap:FN-DEGREES] [cap:FN-RADIANS] [cap:FN-SQRTPI]"
+    ],
+    "@office/server Settings": [
+      "packages/checks/src/server/rounding-round-trip.test.ts: N05 T16 replays a sign change across numeric formulas [cap:FN-EVEN] [cap:FN-ODD] [cap:FN-CEILING_PRECISE] [cap:FN-ISO_CEILING] [cap:FN-FLOOR_PRECISE] [cap:FN-DEGREES] [cap:FN-RADIANS] [cap:FN-SQRTPI]"
+    ],
+    "@office/server Versions": [
+      "packages/checks/src/contracts/old-versions.test.ts: C04 answers versions one and two behind as they were answered then, also an edit inside a batch, a refusal and a page of a long list"
+    ],
+    "@office/server Workbench": [
+      "packages/checks/src/server/search-in-order.test.ts: T08 finds what stands in the file now, when the work for an older version ends during that for a later one"
+    ],
+    "@office/server WorkerPool": [
+      "packages/checks/src/beside-chat/browser-attributes.test.ts: U10 lets the attributes of the browser work inside our panels, as our own look resets every element [cap:WORK-K2]"
+    ],
+    "@office/server addressesIn": [
+      "packages/checks/src/beside-chat/selection-save.test.ts: T03 rejects a selection proposal when another cell changes just before HTTP save [cap:CHAT-EDIT]"
+    ],
+    "@office/server addressesOf": [
+      "packages/checks/src/server/rounding-round-trip.test.ts: N05 T16 replays a sign change across numeric formulas [cap:FN-EVEN] [cap:FN-ODD] [cap:FN-CEILING_PRECISE] [cap:FN-ISO_CEILING] [cap:FN-FLOOR_PRECISE] [cap:FN-DEGREES] [cap:FN-RADIANS] [cap:FN-SQRTPI]"
+    ],
+    "@office/server atRelease": [
+      "packages/checks/src/contracts/finished-edits.test.ts: C01 mentions every edit of sheets, documents and decks from the next release on, except those held back by name [cap:WORK-K2]"
+    ],
+    "@office/server catchUp": [
+      "packages/checks/src/beside-chat/selection-save.test.ts: T03 rejects a selection proposal when another cell changes just before HTTP save [cap:CHAT-EDIT]"
+    ],
+    "@office/server createServer": [
+      "packages/checks/src/beside-chat/selection-save.test.ts: T03 rejects a selection proposal when another cell changes just before HTTP save [cap:CHAT-EDIT]"
+    ],
+    "@office/server decks": [
+      "packages/checks/src/beside-chat/slide-media-policy.test.ts: D11 P08 opens local slide audio while keeping the existing restrictions for every other resource [cap:SL-42] [cap:SL-44]"
+    ],
+    "@office/server describeAll": [
+      "packages/checks/src/server/installed-products.test.ts: T13 T20 keeps creation and search choices local to the installed providers [cap:WORK-K2]"
+    ],
+    "@office/server documents": [
+      "packages/checks/src/server/where-numbers-come-from.test.ts: L05 binds an incomplete trace to the inspected revision and the requested filter"
+    ],
+    "@office/server fileWorkers": [
+      "packages/server/src/deploy/worker-service.test.ts: V11 transports a real workbook and reopens it without allowing a second worker in the same slot [cap:WORK-H1]"
+    ],
+    "@office/server filesOnDisk": [
+      "packages/checks/src/server/hosting-parity.test.ts: V02 preserves workbook edits and viewer access under local, customer and simulated hosted trial policies [cap:WORK-H1]"
+    ],
+    "@office/server finishMove": [
+      "packages/checks/src/server/bates-transfer.test.ts: L09 retains PDF Bates reservations across bin recovery and an encrypted transfer to another server [cap:PD-28] [cap:CMD-PDF-BATES]"
+    ],
+    "@office/server forgetBefore": [
+      "packages/checks/src/server/programs.test.ts: V10 brings back with the restore program what the backup program wrote, and says so when a folder is missing [cap:WORK-H4]"
+    ],
+    "@office/server forgetMovedIn": [
+      "packages/checks/src/server/moving-with-the-program.test.ts: V08 goes from the code of the new server to the first person who opens it there, with a sentence for each step too early"
+    ],
+    "@office/server joinedTypes": [
+      "packages/checks/src/server/blank-files.test.ts: F04 leaves the copy of a file to the workers"
+    ],
+    "@office/server keyFrom": [
+      "packages/checks/src/access/live-access.test.ts: P04 says the same to an outsider about a real file and about none, and lets an agent in only where its person is let in"
+    ],
+    "@office/server lackingIn": [
+      "packages/checks/src/beside-chat/selection-save.test.ts: T03 rejects a selection proposal when another cell changes just before HTTP save [cap:CHAT-EDIT]"
+    ],
+    "@office/server localFolder": [
+      "packages/checks/src/server/programs.test.ts: V01 keeps local files in the folder .local, and says that Docker has to run when the local database cannot start"
+    ],
+    "@office/server makeBackup": [
+      "packages/checks/src/server/cut-off-work.test.ts: V10 a backup says that it failed when the database ends its connection, and the program goes on"
+    ],
+    "@office/server migrate": [
+      "packages/checks/src/server/rounding-round-trip.test.ts: N05 T16 replays a sign change across numeric formulas [cap:FN-EVEN] [cap:FN-ODD] [cap:FN-CEILING_PRECISE] [cap:FN-ISO_CEILING] [cap:FN-FLOOR_PRECISE] [cap:FN-DEGREES] [cap:FN-RADIANS] [cap:FN-SQRTPI]"
+    ],
+    "@office/server moveIn": [
+      "packages/checks/src/server/bates-transfer.test.ts: L09 retains PDF Bates reservations across bin recovery and an encrypted transfer to another server [cap:PD-28] [cap:CMD-PDF-BATES]"
+    ],
+    "@office/server moveOut": [
+      "packages/checks/src/server/bates-transfer.test.ts: L09 retains PDF Bates reservations across bin recovery and an encrypted transfer to another server [cap:PD-28] [cap:CMD-PDF-BATES]"
+    ],
+    "@office/server mustBeOwn": [
+      "packages/checks/src/server/two-copies.test.ts: V01 never takes over the database of another copy, and says where that is"
+    ],
+    "@office/server mustKeep": [
+      "packages/checks/src/contracts/one-version-back.test.ts: C01 a version that lacks an older name is still refused, and so is one that lacks a name of its own [cap:WORK-H5]"
+    ],
+    "@office/server namesIn": [
+      "packages/checks/src/beside-chat/selection-save.test.ts: T03 rejects a selection proposal when another cell changes just before HTTP save [cap:CHAT-EDIT]"
+    ],
+    "@office/server newMoveKey": [
+      "packages/checks/src/server/bates-transfer.test.ts: L09 retains PDF Bates reservations across bin recovery and an encrypted transfer to another server [cap:PD-28] [cap:CMD-PDF-BATES]"
+    ],
+    "@office/server onTheSpot": [
+      "packages/checks/src/server/search-in-order.test.ts: T08 finds what stands in the file now, when the work for an older version ends during that for a later one"
+    ],
+    "@office/server openMovedIn": [
+      "packages/checks/src/server/bates-transfer.test.ts: L09 retains PDF Bates reservations across bin recovery and an encrypted transfer to another server [cap:PD-28] [cap:CMD-PDF-BATES]"
+    ],
+    "@office/server outsideListIn": [
+      "packages/checks/src/server/deleting-an-organisation.test.ts: V09 leaves no row and no stored file with its ID or its words, and touches nothing of the others"
+    ],
+    "@office/server ownList": [
+      "packages/checks/src/beside-chat/pdf-placement-ready.test.ts: L09 waits for placement geometry before offering the first click on a zoomed PDF page [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    ],
+    "@office/server pagesToPdf": [
+      "packages/server/src/pictures/pictures.test.ts: T14 keeps the words as words, so that they can be searched and copied"
+    ],
+    "@office/server pdfPages": [
+      "packages/checks/src/server/reply-ownership.test.ts: E08 keeps a PDF reply and its undo under the correct commenter when a colleague reads the thread [cap:ACTION-UNDO] [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION]"
+    ],
+    "@office/server pdfReading": [
+      "packages/checks/src/beside-chat/pdf-placement-ready.test.ts: L09 waits for placement geometry before offering the first click on a zoomed PDF page [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    ],
+    "@office/server pdfiumFile": [
+      "packages/checks/src/server/gaussian-round-trip.test.ts: N05 T16 deduplicates concurrent Gaussian edits in an independent copy [cap:FN-ERF] [cap:FN-ERFC] [cap:FN-ERF_PRECISE] [cap:FN-ERFC_PRECISE]"
+    ],
+    "@office/server picturePainter": [
+      "packages/server/src/pictures/pictures.test.ts: T14 makes a sharper picture on request, and refuses a page that is not there"
+    ],
+    "@office/server promisesAt": [
+      "packages/checks/src/beside-chat/pdf-placement-ready.test.ts: L09 waits for placement geometry before offering the first click on a zoomed PDF page [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    ],
+    "@office/server readLicence": [
+      "packages/checks/src/server/licence.test.ts: V03 is read as it was signed, also after an email has broken its line"
+    ],
+    "@office/server recordOf": [
+      "packages/checks/src/server/a-database-of-another-version.test.ts: V05 names the step that does not fit when the database has it already under another name"
+    ],
+    "@office/server registryOf": [
+      "packages/checks/src/server/installed-products.test.ts: T13 T20 keeps creation and search choices local to the installed providers [cap:WORK-K2]"
+    ],
+    "@office/server restoreBackup": [
+      "packages/checks/src/server/programs.test.ts: V10 brings back with the restore program what the backup program wrote, and says so when a folder is missing [cap:WORK-H4]"
+    ],
+    "@office/server rustEngineAt": [
+      "packages/server/src/deploy/rust-engine.test.ts: V01 does not start with a broken engine in the package"
+    ],
+    "@office/server scratchDatabase": [
+      "packages/checks/src/server/rounding-round-trip.test.ts: N05 T16 replays a sign change across numeric formulas [cap:FN-EVEN] [cap:FN-ODD] [cap:FN-CEILING_PRECISE] [cap:FN-ISO_CEILING] [cap:FN-FLOOR_PRECISE] [cap:FN-DEGREES] [cap:FN-RADIANS] [cap:FN-SQRTPI]"
+    ],
+    "@office/server serve": [
+      "packages/checks/src/server/a-database-of-another-version.test.ts: V05 is not touched, and the program says in plain words which step differs, without where in the code that was"
+    ],
+    "@office/server spreadsheets": [
+      "packages/checks/src/server/where-numbers-come-from.test.ts: L05 binds an incomplete trace to the inspected revision and the requested filter"
+    ],
+    "@office/server startLocalDatabase": [
+      "packages/checks/src/server/programs.test.ts: V01 keeps local files in the folder .local, and says that Docker has to run when the local database cannot start"
+    ],
+    "@office/server startLocally": [
+      "packages/checks/src/server/programs.test.ts: V01 keeps local files in the folder .local, and says that Docker has to run when the local database cannot start"
+    ],
+    "@office/server startServer": [
+      "packages/checks/src/server/a-database-of-another-version.test.ts: V05 names the step that does not fit when the database has it already under another name"
+    ],
+    "@office/server stayHere": [
+      "packages/checks/src/server/moving-with-the-program.test.ts: V08 goes from the code of the new server to the first person who opens it there, with a sentence for each step too early"
+    ],
+    "@office/server takenOff": [
+      "packages/checks/src/contracts/announced.test.ts: C01 notices a name that is taken off the list, that has another day, or that this version cannot do"
+    ],
+    "@office/server toolsBesideUs": [
+      "packages/checks/src/server/programs.test.ts: V10 brings back with the restore program what the backup program wrote, and says so when a folder is missing [cap:WORK-H4]"
+    ],
+    "@office/server toolsInContainer": [
+      "packages/checks/src/server/programs.test.ts: V10 brings back with the restore program what the backup program wrote, and says so when a folder is missing [cap:WORK-H4]"
+    ],
+    "@office/server workFor": [
+      "packages/checks/src/access/slow-starting-worker.test.ts: V11 asks to try again, never blames the file, and goes on with the worker that it was waiting for"
+    ],
+    "@office/server writeDown": [
+      "packages/checks/src/contracts/announced.test.ts: C01 does not mention an edit that is not announced yet, and goes on to offer it after the release went back"
+    ],
+    "@office/sheet Lines": [
+      "packages/sheet/src/layout/lines.test.ts: R01 finds the place of a row, past hidden rows and a taller one"
+    ],
+    "@office/sheet Merges": [
+      "packages/checks/src/charts/charts-on-sheets.test.ts: H12 shows the cells it stands for, and follows them when they change"
+    ],
+    "@office/sheet SheetMetrics": [
+      "packages/sheet/src/layout/row-heights.test.ts: S05 rows keep the right height through every kind of change, as if they were measured anew"
+    ],
+    "@office/sheet Workbook": [
+      "packages/sheet/src/calculator/loops-undone.test.ts: N16 brings the numbers back after a typed value put an error into the circle, also when somebody changed something else since"
+    ],
+    "@office/sheet arrive": [
+      "packages/sheet/src/file/tsv.test.ts: T14 exchanges tab fields with embedded newlines, literal numbers and guarded text [cap:SH-76]"
+    ],
+    "@office/sheet cameBack": [
+      "packages/sheet/src/returned/uncertain-chart-tabs.test.ts: F11 S09 refuses a returned chart tab when two identically named charts disappeared [cap:SH-57]"
+    ],
+    "@office/sheet captureFormatting": [
+      "packages/checks/src/engines/formatting-recipe.test.ts: S07 captures a portable sequence from actual formatting and inspects another workbook before editing [cap:SH-82] [cap:CMD-SPREADSHEET-RECORD-OPERATIONS]"
+    ],
+    "@office/sheet cellsWritten": [
+      "packages/checks/src/access/live-access.test.ts: P04 says the same to an outsider about a real file and about none, and lets an agent in only where its person is let in"
+    ],
+    "@office/sheet changeFor": [
+      "packages/sheet/src/changing/what-viewers-reach.test.ts: P11 tells nobody in a live change what a note or a comment says"
+    ],
+    "@office/sheet changedPlaces": [
+      "packages/sheet/src/read/macro-replies.test.ts: F10 warns when an edit moves cells that a macro uses by address, and keeps the macros as they are"
+    ],
+    "@office/sheet chartsRead": [
+      "packages/checks/src/charts/chart-panel.test.ts: D12 says back what it changed: title, legend, labels, axes, look, and every series"
+    ],
+    "@office/sheet chartsWritten": [
+      "packages/checks/src/charts/formats-of-labels.test.ts: H07 shows each year in the format of its own cell, in words, in the picture, and in the file"
+    ],
+    "@office/sheet checksOf": [
+      "packages/sheet/src/changing/what-agents-read.test.ts: T04 checks find an error, and a formula that differs from its neighbours"
+    ],
+    "@office/sheet contentIn": [
+      "packages/checks/src/access/live-access.test.ts: P04 says the same to an outsider about a real file and about none, and lets an agent in only where its person is let in"
+    ],
+    "@office/sheet copyOf": [
+      "packages/sheet/src/changing/what-viewers-reach.test.ts: P11 V11 keeps %s from a viewer, and from a commenter unless it is a comment"
+    ],
+    "@office/sheet differencesOf": [
+      "packages/sheet/src/changing/what-agents-read.test.ts: E09 distinguishes number formats and text styling even when the underlying value is unchanged"
+    ],
+    "@office/sheet emptyWorkbook": [
+      "packages/sheet/src/file/tsv.test.ts: T14 exchanges tab fields with embedded newlines, literal numbers and guarded text [cap:SH-76]"
+    ],
+    "@office/sheet guardedParts": [
+      "packages/sheet/src/changing/seen-by-role.test.ts: P05 a viewer gets no notes and no comments, and a commenter gets the comments"
+    ],
+    "@office/sheet halvesOf": [
+      "packages/checks/src/server/files-that-come-back.test.ts: F11 E11 asks a person where both changed the same number, and loses neither"
+    ],
+    "@office/sheet inspectFormatting": [
+      "packages/checks/src/engines/formatting-recipe.test.ts: S07 captures a portable sequence from actual formatting and inspects another workbook before editing [cap:SH-82] [cap:CMD-SPREADSHEET-RECORD-OPERATIONS]"
+    ],
+    "@office/sheet leaveAsCsv": [
+      "packages/sheet/src/changing/what-viewers-reach.test.ts: P11 V11 keeps %s from a viewer, and from a commenter unless it is a comment"
+    ],
+    "@office/sheet leaveAsOds": [
+      "packages/sheet/src/file/not-loaded.test.ts: F05 writes the last value of a formula that Excel cannot load and names its cell in a %s %s"
+    ],
+    "@office/sheet leaveAsOffice": [
+      "packages/sheet/src/changing/what-viewers-reach.test.ts: P11 V11 keeps %s from a viewer, and from a commenter unless it is a comment"
+    ],
+    "@office/sheet leaveAsXls": [
+      "packages/sheet/src/file/not-loaded.test.ts: F05 writes the last value of a formula that Excel cannot load and names its cell in a %s %s"
+    ],
+    "@office/sheet leaveAsXlsb": [
+      "packages/sheet/src/file/not-loaded.test.ts: F05 writes the last value of a formula that Excel cannot load and names its cell in a %s %s"
+    ],
+    "@office/sheet linksIn": [
+      "packages/sheet/src/changing/what-viewers-reach.test.ts: P11 V11 keeps %s from a viewer, and from a commenter unless it is a comment"
+    ],
+    "@office/sheet markOf": [
+      "packages/sheet/src/changing/what-agents-read.test.ts: L03 a mark stays after an unrelated edit and after rows move, and changes with the number, its heading, its label or its source"
+    ],
+    "@office/sheet marks": [
+      "packages/checks/src/server/rounding-round-trip.test.ts: N05 T16 replays a sign change across numeric formulas [cap:FN-EVEN] [cap:FN-ODD] [cap:FN-CEILING_PRECISE] [cap:FN-ISO_CEILING] [cap:FN-FLOOR_PRECISE] [cap:FN-DEGREES] [cap:FN-RADIANS] [cap:FN-SQRTPI]"
+    ],
+    "@office/sheet openSnapshot": [
+      "packages/sheet/src/file/snapshot.test.ts: E07 holds every kind of result and value"
+    ],
+    "@office/sheet pagesAt": [
+      "packages/sheet/src/changing/what-viewers-reach.test.ts: P11 V11 keeps %s from a viewer, and from a commenter unless it is a comment"
+    ],
+    "@office/sheet panesOf": [
+      "packages/checks/src/charts/charts-on-sheets.test.ts: S17 draws the charts of a sheet from its cells, and says what it leaves out"
+    ],
+    "@office/sheet passwordEncryption": [
+      "packages/checks/src/engines/shared-sectors.test.ts: F04 refuses a locked file whose parts all claim the same bytes before it copies them [cap:SH-72]"
+    ],
+    "@office/sheet placeAt": [
+      "packages/sheet/src/returned/changes-in-excel.test.ts: F11 does not guess between two rows that were the same"
+    ],
+    "@office/sheet readKeyed": [
+      "packages/sheet/src/editor/percent-sign.test.ts: S01 reads %s as Excel does"
+    ],
+    "@office/sheet readSheet": [
+      "packages/sheet/src/changing/what-viewers-reach.test.ts: P11 V11 keeps %s from a viewer, and from a commenter unless it is a comment"
+    ],
+    "@office/sheet readWorkbook": [
+      "packages/sheet/src/file/whole-file.test.ts: F05 keeps macros and parts that it does not know, byte for byte, and names those that may hold positions"
+    ],
+    "@office/sheet saveSnapshot": [
+      "packages/sheet/src/file/snapshot.test.ts: E07 holds every kind of result and value"
+    ],
+    "@office/sheet searchEntries": [
+      "packages/sheet/src/changing/what-viewers-reach.test.ts: P11 V11 keeps %s from a viewer, and from a commenter unless it is a comment"
+    ],
+    "@office/sheet seenSheet": [
+      "packages/checks/src/contracts/old-chat-apps.test.ts: C05 takes what an app sends by a description that it saved, and gives the same text to an app that reads no structure"
+    ],
+    "@office/sheet sheetAt": [
+      "packages/checks/src/engines/damaged-parts.test.ts: F07 changes and saves a workbook whose lists of properties %s, and leaves them as they came"
+    ],
+    "@office/sheet sheetPages": [
+      "packages/sheet/src/layout/print.test.ts: S16 prints every cell once over all pages, down first and then across"
+    ],
+    "@office/sheet sheetWith": [
+      "packages/checks/src/beside-chat/value-history.test.ts: U10 S12 follows a sorted workbook value to two authors without disturbing the live cell [cap:SH-68]"
+    ],
+    "@office/sheet shownAt": [
+      "packages/sheet/src/returned/every-change.test.ts: F11 takes a number that somebody typed over the last value of a missing link [cap:SH-73]"
+    ],
+    "@office/sheet signedBy": [
+      "packages/checks/src/beside-chat/calculation-panel.test.ts: N05 A07 replaces an entire fixed array from a result and repeats a seed after concurrent redraw [cap:SH-40] [cap:SH-41]"
+    ],
+    "@office/sheet snapshotFor": [
+      "packages/sheet/src/changing/what-viewers-reach.test.ts: P11 V11 keeps %s from a viewer, and from a commenter unless it is a comment"
+    ],
+    "@office/sheet tallyCells": [
+      "packages/sheet/src/file/snapshot.test.ts: E07 holds every kind of result and value"
+    ],
+    "@office/sheet textForTyping": [
+      "packages/sheet/src/changing/typed-text.test.ts: S01 gives back the same value after opening a cell and closing it"
+    ],
+    "@office/sheet trailOf": [
+      "packages/sheet/src/changing/where-cells-went.test.ts: L02 follows every number through chains of sorting, moving, inserting, deleting, undo and redo"
+    ],
+    "@office/sheet valueAt": [
+      "packages/checks/src/charts/bridge-anchor.test.ts: H09 recalculates an exported opening without regenerating the bridge [cap:TC05]"
+    ],
+    "@office/sheet viewInstructions": [
+      "packages/sheet/src/layout/formulas-shown.test.ts: S17 paints each formula where its result stood while the sheet shows formulas, and the result again after it [cap:CMD-SPREADSHEET-SET-SHEET-VIEW]"
+    ],
+    "@office/sheet wentIn": [
+      "packages/sheet/src/changing/where-cells-went.test.ts: L02 follows every number through chains of sorting, moving, inserting, deleting, undo and redo"
+    ],
+    "@office/sheet whatIsLeft": [
+      "packages/sheet/src/changing/what-is-left.test.ts: E14 deletes only the rows that nobody deleted meanwhile"
+    ],
+    "@office/sheet whyNotTyped": [
+      "packages/checks/src/contracts/old-chat-apps.test.ts: C05 takes what an app sends by a description that it saved, and gives the same text to an app that reads no structure"
+    ],
+    "@office/sheet withoutNumbers": [
+      "packages/checks/src/server/links-that-are-lost.test.ts: L02 F03 shows no number when its cells are deleted or its file is in the bin, in text, charts, cells, downloads and search, and shows it again when they come back"
+    ],
+    "@office/sheet withoutSource": [
+      "packages/sheet/src/changing/what-agents-read.test.ts: L06 numbers without a source are listed, and years and cited numbers are not"
+    ],
+    "@office/sheet writeWorkbook": [
+      "packages/checks/src/charts/newer-charts-that-follow-cells.test.ts: H12 opens a ${kind} with groups ${way} that holds no copy of its cells, through %s [cap:SH-55]"
+    ],
+    "@office/sheet/editor SpreadsheetEditor": [
+      "packages/checks/src/beside-chat/calculation-panel.test.ts: N05 A07 replaces an entire fixed array from a result and repeats a seed after concurrent redraw [cap:SH-40] [cap:SH-41]"
+    ]
+  },
+  "commands": {
+    "backup.sh": [
+      "packages/checks/src/server/programs.test.ts: V10 writes a backup under the name that somebody gives, or under the time"
+    ],
+    "bun run start": [
+      "packages/checks/src/server/bun-start.test.ts: V01 explains how to build an absent app before opening a database or reading trial data [cap:WORK-H4]",
+      "packages/checks/src/server/programs.test.ts: V01 keeps local files in the folder .local, and says that Docker has to run when the local database cannot start"
+    ],
+    "packaging/licence.mjs pair": [
+      "packages/checks/src/server/programs.test.ts: V03 signs a licence that a server with the public key accepts, and never writes over a key"
+    ],
+    "packaging/licence.mjs sign": [
+      "packages/checks/src/server/programs.test.ts: V03 signs a licence that a server with the public key accepts, and never writes over a key"
+    ],
+    "restore.sh": [
+      "packages/checks/src/server/programs.test.ts: V10 stops the server before it restores, and starts it again only when nothing was restored"
+    ],
+    "server/backup.js": [
+      "packages/checks/src/server/programs.test.ts: V10 brings back with the restore program what the backup program wrote, and says so when a folder is missing [cap:WORK-H4]"
+    ],
+    "server/move.js code": [
+      "packages/checks/src/server/moving-with-the-program.test.ts: V08 goes from the code of the new server to the first person who opens it there, with a sentence for each step too early"
+    ],
+    "server/move.js finish": [
+      "packages/checks/src/server/moving-with-the-program.test.ts: V08 goes from the code of the new server to the first person who opens it there, with a sentence for each step too early"
+    ],
+    "server/move.js forget": [
+      "packages/checks/src/server/moving-with-the-program.test.ts: V08 opens the old side again with \"stay\", and \"forget\" removes what the new one has read"
+    ],
+    "server/move.js in": [
+      "packages/checks/src/server/moving-with-the-program.test.ts: V08 goes from the code of the new server to the first person who opens it there, with a sentence for each step too early"
+    ],
+    "server/move.js open": [
+      "packages/checks/src/server/moving-with-the-program.test.ts: V08 goes from the code of the new server to the first person who opens it there, with a sentence for each step too early"
+    ],
+    "server/move.js out": [
+      "packages/checks/src/server/moving-with-the-program.test.ts: V08 goes from the code of the new server to the first person who opens it there, with a sentence for each step too early"
+    ],
+    "server/move.js stay": [
+      "packages/checks/src/server/moving-with-the-program.test.ts: V08 opens the old side again with \"stay\", and \"forget\" removes what the new one has read"
+    ],
+    "server/restore.js": [
+      "packages/checks/src/server/programs.test.ts: V10 brings back with the restore program what the backup program wrote, and says so when a folder is missing [cap:WORK-H4]"
+    ],
+    "server/serve.js": [
+      "packages/checks/src/server/programs.test.ts: V01 tells the owner in one sentence why the server did not start"
+    ],
+    "start.sh": [
+      "packages/checks/src/server/programs.test.ts: V01 starts and waits, and fails with the last lines of the server when it did not start [cap:WORK-H4]"
+    ]
+  },
+  "panels": {
+    "open": [
+      "packages/checks/src/beside-chat/through-kit.test.ts: T23 looks, changes a number and takes it back from a panel whose tools are called with the prefix %s [cap:CHAT-EDIT]",
+      "packages/checks/src/beside-chat/signed-in-again.test.ts: T21 keeps an open file up to date and editable after the chat app signed in again [cap:CHAT-EDIT]",
+      "packages/checks/src/beside-chat/in-a-chat-app.test.ts: T22 makes nothing of a file into markup, a link or a program"
+    ]
+  }
+}

@@ -162,3 +162,17 @@ it('T20 publishes the chosen fields of the visible rows from Excel, and no hidde
   expect(publicationData(selection, [0])).toMatchObject({ headers: ['Item'], rows: [[{ value: 'Food' }]] })
   expect(publicationData(selection, [1])).toMatchObject({ refused: 'not_allowed' })
 })
+it('H04 puts a chart back into the frame that it came in, with the parts around it', () => {
+  const chart = '<cx:chart xmlns:cx="x" r:id="old"/>',
+    around = {
+      relation: 'x',
+      content: 'x',
+      graphic: xml(`<a:graphicData uri="x">${chart}</a:graphicData>`),
+      shell: xml('<mc:AlternateContent><mc:Choice Requires="cx1"/><mc:Fallback/></mc:AlternateContent>'),
+    }
+  expect(
+    ooxml.writeXml(draw.chartAround(xml('<p:frame><a:graphicData uri="new"/></p:frame>'), around, 'rId7'), false),
+  ).toBe(
+    `<mc:AlternateContent><mc:Choice Requires="cx1"><p:frame><a:graphicData uri="x">${chart.replace('old', 'rId7')}</a:graphicData></p:frame></mc:Choice><mc:Fallback/></mc:AlternateContent>`,
+  )
+})
