@@ -603,6 +603,16 @@
       "reason": "helper"
     },
     {
+      "path": "packages/checks/src/long-runs/known-faults.ts",
+      "digest": "9224ebf6c44904772b47e900ad976411368083337937e65b3e98533f29331272",
+      "reason": "helper"
+    },
+    {
+      "path": "packages/checks/src/long-runs/making-shorter.test.ts",
+      "digest": "7c3a4f84cecdd41d72f8657d2efd5fda4a0d4d218d63d53709fc66044743b1b9",
+      "reason": "test"
+    },
+    {
       "path": "packages/checks/src/search/finance-search.test.ts",
       "digest": "130fe36118439b24199ee3bdc0bd3b481456f0642c9c970a3992abeae2cd1a32",
       "reason": "accounts-left"
