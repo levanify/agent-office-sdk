@@ -72,7 +72,7 @@ export class FileCalls {
     return { ...(this.draft === undefined ? {} : { draft: this.draft }), ...this.#basisOnly() }
   }
   async #call<T>(name: string, input: object, form: z.ZodType<T>, seconds: number): Promise<Told<T>> {
-    const answer = await this.#line.ask('tools/call', { name, arguments: input }, seconds)
+    const answer = await this.#line.callTool(name, input, seconds)
     if (answer.kind !== 'answered') return { kind: 'unreached' }
     const result = ToolResult.safeParse(answer.result)
     if (!result.success) return { kind: 'unreached' }
