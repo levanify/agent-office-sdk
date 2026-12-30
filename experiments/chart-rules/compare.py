@@ -1,7 +1,6 @@
 import argparse
 from collections import Counter
 import json
-import os
 from hashlib import sha256
 from pathlib import Path
 import subprocess
@@ -15,21 +14,7 @@ HERE = Path(__file__).resolve().parent
 MODERN = {'funnel', 'treemap', 'sunburst'}
 
 
-def known_cases():
-    labels = {
-        'doughnut': {'doughnutChart/c:ser/c:dLbls/c:dLbl/c:showPercent': '44%'},
-        'line': {f'lineChart/c:ser[{i}]/c:dLbls/c:dLbl/c:showSerName': f'Series {i}' for i in (1, 2)},
-    }
-    return {
-        f'{kind}-created /c:chartSpace/c:chart/c:plotArea/c:{path}/@val {operation}': lost
-        for kind, paths in labels.items()
-        for path, lost in paths.items()
-        for operation in ('omit', 'set=true')
-    }
-
-
-KNOWN = known_cases()
-COVERAGE = 'a750ffadd74b329c9bd98f38a2bab2db7b01f910a45399d19fc25f865b07f2d0'
+COVERAGE = '65ca896c49f55be3cfc648e29b7317d239f73c2e8fd62b1adc314a162e9f1bf4'
 
 
 def run_sdk(deck, part, requests, folder):
@@ -101,9 +86,6 @@ def run(args, folder):
                         raise ValueError(f"Rejected an equivalent spelling at {r['id']}")
                     if not r['same']:
                         failures.append(r['id'])
-                        lost = KNOWN.get(r['id'])
-                        if lost and Counter(r['before']) != Counter(r['after']) + Counter([lost]):
-                            raise ValueError(f"Unexpected text change at {r['id']}")
                 print(json.dumps(r, sort_keys=True), file=out)
     print('Distinct chart part mutations:', counts.total())
     for valid in [True, False]:
@@ -112,17 +94,12 @@ def run(args, folder):
     print('Attribute omissions in agreement:', omissions.total())
     print('Equivalent Boolean drawings:', drawings[True], 'same,', drawings[False], 'different')
     for failure in failures[:10]:
-        print('Known mismatch' if failure in KNOWN else 'New mismatch', failure)
+        print('Drawing mismatch', failure)
     fingerprint = sha256(json.dumps(sorted(identifiers), separators=(',', ':')).encode()).hexdigest()
     print('Coverage fingerprint:', fingerprint)
     if fingerprint != COVERAGE:
         raise ValueError('Changed case inventory or XSD verdicts. Compare report IDs before updating coverage.')
-    expected = set() if os.environ.get('OFFICE_OOXML_STRICT') == '1' else set(KNOWN)
-    if set(failures) != expected:
-        print('New mismatches:', sorted(set(failures) - expected)[:10])
-        print('Recovered cases to remove:', sorted(expected - set(failures)))
-        return 1
-    return 0
+    return 1 if failures else 0
 
 
 if __name__ == '__main__':

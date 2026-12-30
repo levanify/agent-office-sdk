@@ -7,6 +7,10 @@ from lxml import etree as xml
 
 X = '{http://www.w3.org/2001/XMLSchema}'
 C = '{http://schemas.openxmlformats.org/drawingml/2006/chart}'
+P = '{http://schemas.openxmlformats.org/presentationml/2006/main}'
+TYPES = '{http://schemas.openxmlformats.org/package/2006/content-types}Types'
+RELS = '{http://schemas.openxmlformats.org/package/2006/relationships}Relationships'
+CHART_EX = '{http://schemas.microsoft.com/office/drawing/2014/chartex}chartSpace'
 MC = '{http://schemas.openxmlformats.org/markup-compatibility/2006}'
 RELEASES = {
     'OfficeOpenXML-XMLSchema-Transitional.zip': 'd34187520749998af306faf1b730e568b0ca6d88ad24638a407c0a9bb4ca04fc',
@@ -27,13 +31,37 @@ def load_schemas(folder, archives):
     return validators, xml.parse(str(folder / 'dml-chart.xsd'))
 
 
+def required_root(key):
+    if key == '[Content_Types].xml':
+        return TYPES
+    if key.endswith('.rels'):
+        return RELS
+    if key == 'ppt/presentation.xml':
+        return P+'presentation'
+    folder = key.rpartition('/')[0]
+    names = {'ppt/slides': 'sld', 'ppt/slideLayouts': 'sldLayout', 'ppt/slideMasters': 'sldMaster'}
+    if folder in names:
+        return P+names[folder]
+    return None
+
+
 def baseline(deck, validators, newer):
     charts = []
     with ZipFile(deck) as package:
+        required = {'[Content_Types].xml', '_rels/.rels', 'ppt/presentation.xml', 'ppt/_rels/presentation.xml.rels'}
+        missing = required.difference(package.namelist())
+        if missing:
+            raise ValueError(f'{deck.name} missing package parts: {sorted(missing)}')
+        slides = 0
         for key in sorted(package.namelist()):
             if not key.endswith(('.xml', '.rels')):
                 continue
             root = xml.fromstring(package.read(key))
+            expected = required_root(key)
+            if expected is not None and root.tag != expected:
+                raise ValueError(f'{deck.name} {key} expected {expected}, found {root.tag}')
+            if expected == P+'sld':
+                slides += 1
             for alt in root.iter(MC+'AlternateContent'):
                 fallback = alt.find(MC+'Fallback')
                 if not newer or fallback is None or len(fallback) != 1:
@@ -44,8 +72,10 @@ def baseline(deck, validators, newer):
                 raise ValueError(f'{deck.name} {key} {schema.error_log.last_error}')
             if root.tag == C+'chartSpace':
                 charts.append((key, root))
-            if root.tag == '{http://schemas.microsoft.com/office/drawing/2014/chartex}chartSpace':
+            if root.tag == CHART_EX:
                 charts.append((key, None))
+    if slides != 1:
+        raise ValueError(f'{deck.name} expected one slide')
     if len(charts) != 1 or (charts[0][1] is None) != newer:
         raise ValueError(f'{deck.name} expected a single chart of the right kind')
     return charts[0]
@@ -59,6 +89,7 @@ def definitions(schema):
     classes = {el.get('name'): el for el in schema.findall(X+'complexType')}
     enums = {el.get('name'): [v.get('value') for v in el.iter(X+'enumeration')]
              for el in schema.findall(X+'simpleType')}
+    defaults = {('numFmt', 'sourceLinked'): 'true'}
     declared = {}
     for name, kinds in names.items():
         if len(kinds) != 1:
@@ -66,7 +97,7 @@ def definitions(schema):
         kind = next(iter(kinds))
         if kind not in classes:
             continue
-        declared[C+name] = [(a.get('name'), a.get('type'), a.get('default'))
+        declared[C+name] = [(a.get('name'), a.get('type'), a.get('default', defaults.get((name, a.get('name')))))
                             for a in classes[kind].findall(X+'attribute') if a.get('name')]
     return declared, enums
 
