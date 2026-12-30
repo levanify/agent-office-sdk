@@ -120,13 +120,27 @@ export function drawBars(
             inverted && bar.to < bar.from ? { fill: themeShade('bg1', looks.theme), line: usual } : { fill: usual },
           ),
         )
-      if (centre >= 0 && centre <= 1 && (Math.abs(to - from) > unseen || failed || shows(bar.to)))
+      if (
+        centre >= 0 &&
+        centre <= 1 &&
+        (Math.abs(to - from) > unseen ||
+          failed ||
+          shows(bar.to) ||
+          (stacked && (s.labels?.place === 'inside_base' || s.labels?.place === 'inside_end')))
+      )
         marks.push({
           region: frame,
           series: s.number,
           row,
           usual: stacked ? 'ctr' : 'outEnd',
-          place: (place) => barLabel(frame, plot.flat, forward, place),
+          place: (place) => {
+            if (!stacked || (place !== 'inBase' && place !== 'inEnd')) return barLabel(frame, plot.flat, forward, place)
+            const outside = !shows(bar.to) && from === to
+            const point = !shows(bar.to) && place === 'inEnd' ? at(plot, centre, scale.place(bar.to)) : undefined
+            const anchor = point === undefined ? frame : plot.flat ? { ...frame, x: point.x } : { ...frame, y: point.y }
+            const reverse = outside && bar.to < scale.least
+            return { ...barLabel(anchor, plot.flat, reverse ? !forward : forward, place), barEdge: true }
+          },
         })
     }
   }

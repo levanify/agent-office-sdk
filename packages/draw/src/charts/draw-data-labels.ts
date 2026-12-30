@@ -11,6 +11,7 @@ import { withWords } from './looks.ts'
 import { manual } from './plot-space.ts'
 
 export interface Asked {
+  readonly barEdge?: boolean
   readonly x: number
   readonly y: number
   readonly across: Side
@@ -162,11 +163,26 @@ export class LabelPainter {
       layout = part('c:layout'),
       dx = manual(layout, 'c:x'),
       dy = manual(layout, 'c:y')
+    const edge = usual.barEdge === true && dx === undefined && dy === undefined && (style.turned ?? 0) === 0
+    const x =
+      edge && usual.across !== 'middle'
+        ? Math.max(
+            this.#whole.x + 3 + (usual.across === 'end' ? written.width : 0),
+            Math.min(usual.x, this.#whole.x + this.#whole.width - 3 - (usual.across === 'start' ? written.width : 0)),
+          )
+        : usual.x
+    const y =
+      edge && usual.down !== 'middle'
+        ? Math.max(
+            this.#whole.y + 2 + (usual.down === 'end' ? written.height : 0),
+            Math.min(usual.y, this.#whole.y + this.#whole.height - 2 - (usual.down === 'start' ? written.height : 0)),
+          )
+        : usual.y
     return {
       written,
       look,
       turn: style.turned ?? 0,
-      at: { ...usual, x: usual.x + (dx ?? 0) * this.#whole.width, y: usual.y + (dy ?? 0) * this.#whole.height },
+      at: { ...usual, x: x + (dx ?? 0) * this.#whole.width, y: y + (dy ?? 0) * this.#whole.height },
       moved: dx !== undefined || dy !== undefined,
       place: placed,
     }
