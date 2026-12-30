@@ -35,3 +35,15 @@ To add an entry, copy the last one, give it a short heading in the right area, a
 - **We assumed:** error bars are always vertical. `x` was treated as not supported and left out with a warning.
 - **Now:** horizontal bars in scatter charts are drawn. Standard error and standard deviation are still left out in both directions.
 - **Proof:** `packages/checks/src/charts/scatter-ranges.test.ts`, [#49](https://github.com/levanify/agent-office-sdk/issues/49)
+
+## Stock charts
+
+### High-low lines and up-down bars are optional
+
+`c:stockChart/c:hiLowLines` and `c:stockChart/c:upDownBars`
+
+- **Spec:** §21.2.2.198 allows three or four series. Both parts are optional, whatever the number of series.
+- **PowerPoint:** Mac 16.118.1 always draws the prices with their markers, and each of the two parts only if the file names it.
+- **We assumed:** three series always come with high-low lines, and four with both parts. All other stock charts became a grey box.
+- **Now:** every stock chart with three or four series is drawn. Those outside the two known layouts cannot be edited, and a note says so.
+- **Proof:** `packages/checks/src/charts/stock-decorations.test.ts` and `stock-markers.test.ts`, [#84](https://github.com/levanify/agent-office-sdk/issues/84)
