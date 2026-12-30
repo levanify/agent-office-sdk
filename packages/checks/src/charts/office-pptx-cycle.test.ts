@@ -19,6 +19,36 @@ import { OfficePackage, attribute, checkPackage, child, everyElement, textOf, ty
 import { expect, it } from 'vitest'
 import { seenIn } from './drawn-marks.ts'
 
+const expectedFamily: Readonly<Record<ChartKind, string>> = {
+  column: 'column',
+  stacked_column: 'stacked column',
+  percent_column: '100% stacked column',
+  bar: 'bar',
+  stacked_bar: 'stacked bar',
+  percent_bar: '100% stacked bar',
+  line: 'line',
+  area: 'area',
+  stacked_area: 'stacked area',
+  percent_area: '100% area',
+  pie: 'pie',
+  doughnut: 'doughnut',
+  scatter: 'scatter',
+  bubble: 'bubble',
+  radar: 'radar',
+  filled_radar: 'filled radar',
+  combo: 'column and line',
+  bridge: 'bridge',
+  football_field: 'football field',
+  stacked_with_totals: 'stacked totals',
+  growth_line: 'growth',
+  gauge: 'gauge',
+  candlestick: 'candlestick',
+  high_low_close: 'high low close',
+  funnel: 'funnel',
+  treemap: 'treemap',
+  sunburst: 'sunburst',
+}
+
 function success<T>(result: T | Refusal): T {
   if (isRefusal(result)) throw new Error(result.message)
   return result
@@ -100,7 +130,9 @@ function inspect(bytes: Uint8Array, kind: ChartKind) {
   const ranges = checkNumbers(xml, book, kind)
   const { opened } = openToDraw(xml)
   if (opened.kind === 'kept') throw new Error(kind + ' ' + opened.why)
-  return { report: chartSays(opened.chart), data, ranges }
+  const report = chartSays(opened.chart)
+  expect(report.kind, kind).toBe(expectedFamily[kind])
+  return { report, data, ranges }
 }
 
 function checkRows(kind: ChartKind, rows: readonly (readonly string[])[]) {
@@ -174,12 +206,11 @@ it('H07 H09 preserves all 27 PPTX chart families and their embedded data after a
     await mkdir(output)
   }
   const fonts = await loadFonts((file) => readFile(new URL(`../../../draw/fonts/${file}`, import.meta.url)))
-  const kinds = new Set<string>()
+  expect(chartKinds).toHaveLength(27)
   for (const kind of chartKinds) {
     const name = kind + '.pptx'
     const created = createSlide(kind)
     const before = inspect(created, kind)
-    kinds.add(before.report.kind)
     expect(before.report.title, kind).toBe('')
     checkRows(kind, before.report.rows)
     const title = 'Revised'
@@ -194,5 +225,4 @@ it('H07 H09 preserves all 27 PPTX chart families and their embedded data after a
       await writeFile(join(output, kind + '-edited.pptx'), edited, { flag: 'wx' })
     }
   }
-  expect(kinds.size).toBe(27)
 })

@@ -154,7 +154,7 @@ it('H06 checks references at the upper bound per MS-OI29500 2.1.1432 and 2.1.144
   expect(exerciseAxisIds(officeMaximum)).toBe(1088)
 })
 
-it('H06 applies the Office limit to a fully linked combo axis per MS-OI29500 2.1.1432 and 2.1.1446 [cap:TC11]', () => {
+it('H06 rejects every out-of-range declaration and reference on a linked combo axis per MS-OI29500 2.1.1432 and 2.1.1446 [cap:TC11]', () => {
   const pack = examples(['combo'])
   const [combo] = parts(pack, ['combo'])
   if (combo === undefined) throw new Error('Missing combo chart')
@@ -167,12 +167,6 @@ it('H06 applies the Office limit to a fully linked combo axis per MS-OI29500 2.1
   expect(locations(over).filter(({ node }) => value(node) === String(officeMaximum + 1))).toHaveLength(3)
   pack.setXml(combo.path, over)
   const faults = checkPackage(pack)
-  for (const fault of faults) {
-    expect(fault).toMatchObject({ part: combo.path, kind: 'chart' })
-    expect(['c:axId', 'c:crossAx']).toContain(fault.place)
-  }
-  const missed = faults.length === 0 ? ['combo/2147483648'] : []
-  expect(missed, 'Remove the Office axis gap once the checker applies the tighter bound').toEqual(
-    process.env['OFFICE_OOXML_STRICT'] === '1' ? [] : ['combo/2147483648'],
-  )
+  for (const fault of faults) expect(fault).toMatchObject({ part: combo.path, kind: 'chart' })
+  expect(faults.map((fault) => fault.place).sort()).toEqual(['c:axId', 'c:axId', 'c:crossAx'])
 })

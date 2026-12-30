@@ -80,18 +80,7 @@ const margin: Readonly<Record<Flag, { readonly on: string; readonly off: string 
   delete: { on: '42%', off: '42%' },
 }
 
-const issue45 = {
-  'sourceLinked/true': '0',
-  'sourceLinked/default': '0',
-  'showVal/true': '',
-  'showVal/default': '',
-  'showCatName/true': '42%',
-  'showCatName/default': '42%',
-  'showSerName/true': '42%',
-  'showSerName/default': '42%',
-}
-
-it('H07 H14 checks ECMA-376 §21.2.2 label flags and legend deletion on an imported PPTX [cap:SL-32]', async () => {
+it('H07 H14 preserves ECMA-376 §21.2.2 Boolean label defaults and legend deletion on an imported PPTX [cap:SL-32] [cap:TC11]', async () => {
   const fonts = await loadFonts((file) => readFile(new URL(`../../../draw/fonts/${file}`, import.meta.url)))
   const deck = example()
   const mismatches: Record<string, string> = {}
@@ -112,7 +101,5 @@ it('H07 H14 checks ECMA-376 §21.2.2 label flags and legend deletion on an impor
       if (point !== margin[name][on ? 'on' : 'off']) mismatches[key] = point
     }
   }
-  expect(mismatches, 'Remove recovered #45 cases from the baseline').toEqual(
-    process.env['OFFICE_OOXML_STRICT'] === '1' ? {} : issue45,
-  )
+  expect(mismatches).toEqual({})
 })
