@@ -137,7 +137,8 @@ def compare_slide(deck, i, expected, page, folder, native):
     with Image.open(folder / f"sdk-{i}.png") as file:
         if file.size != (1440, 810):
             raise ValueError("Unexpected SDK bitmap dimensions")
-        png = file.convert("RGB")
+        paper = Image.new("RGBA", file.size, "white")
+        png = Image.alpha_composite(paper, file.convert("RGBA")).convert("RGB")
     result = {
         "page": i,
         "words": changes,

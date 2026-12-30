@@ -24,15 +24,19 @@ def regions(deck, slide):
 
 
 def measure(image, probe):
-    _, color, boxes, minimum, needed, distance = probe
-    r, g, b = ImageColor.getrgb("#" + color)
+    _, color, boxes, minimum, needed, distance, background = probe
+    colors = [ImageColor.getrgb("#" + value) for value in (color, background) if value]
     scale = image.width / 960
     hits = 0
     for box in boxes:
         area = image.crop(tuple(round(f * scale) for f in box))
         data = area.get_flattened_data() if hasattr(area, "get_flattened_data") else area.getdata()
-        pixels = sum(max(abs(x - r), abs(y - g), abs(z - b)) < distance for x, y, z in data)
-        hits += pixels / scale**2 >= minimum
+
+        def enough(r, g, b):
+            pixels = sum(max(abs(x - r), abs(y - g), abs(z - b)) < distance for x, y, z in data)
+            return pixels / scale**2 >= minimum
+
+        hits += all(enough(*rgb) for rgb in colors)
     return hits >= needed
 
 
@@ -43,8 +47,8 @@ def point(x, y, radius=5):
 def marks(deck, slide):
     checks = []
 
-    def add(name, color, boxes, minimum, needed=None, distance=55):
-        checks.append((name, color, boxes, minimum, needed or len(boxes), distance))
+    def add(name, color, boxes, minimum, needed=None, distance=55, background=None):
+        checks.append((name, color, boxes, minimum, needed or len(boxes), distance, background))
 
     if deck == "labels":
         for i, (x, y, _, _) in enumerate(regions(deck, slide)):
@@ -52,7 +56,8 @@ def marks(deck, slide):
             if slide == 5:
                 add(name + " ring", "00786E", [point(x + 137, y + 94, 3)], 4)
                 if i != 3:
-                    add(name + " percentage", "FFFFFF", [(x + 123, y + 66, x + 142, y + 77)], 6)
+                    label = (x + 123, y + 66, x + 142, y + 77)
+                    add(name + " percentage", "FFFFFF", [label], 6, background="00786E")
             else:
                 add(name + " bar", "00786E", [(x + 200, y + 48, x + 236, y + 55)], 100)
                 if i != 3:
