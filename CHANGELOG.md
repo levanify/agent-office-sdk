@@ -19,6 +19,7 @@
 - Share price charts without high-low lines, or without bars from open to close, are drawn instead of a grey box. They still cannot be edited.
 - Horizontal bar charts with a scatter chart on top are drawn with their guide lines instead of an empty frame.
 - Bars and scatter points that share an axis are drawn on one scale.
+- Replacing the data of a slide chart now reports numbers, series and workbook links that the edit removed.
 
 ## 0.1.0-beta.11
 
