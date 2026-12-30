@@ -80,6 +80,12 @@ export function zeroBase(group: Group, row: number): boolean {
   }
   return observed
 }
+function missingRange(group: Group, row: number): boolean {
+  return (
+    numberAt(group.series.at(-3)?.values, row) === undefined || numberAt(group.series.at(-2)?.values, row) === undefined
+  )
+}
+
 export function stackOf(
   original: Group,
   count: number,
@@ -92,7 +98,7 @@ export function stackOf(
   for (let i = 0; i < count; i++) {
     if (
       (stack !== undefined && incomplete(stack, i)) ||
-      (isStock(group.kind) && incomplete(group, i)) ||
+      (isStock(group.kind) && missingRange(group, i)) ||
       zeroBase(group, i)
     ) {
       for (const points of out.values()) points.push('gap')
