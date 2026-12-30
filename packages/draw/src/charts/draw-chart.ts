@@ -1,5 +1,7 @@
 import { scatterRanges } from './scatter-ranges.ts'
 import { pointLeader } from './point-leader.ts'
+import { mixedLegend } from './mixed-legend.ts'
+import { innerLayout } from './defaults.ts'
 import { child, element, type Element } from '@office/ooxml'
 import type { FontBook } from '../fonts/font-book.ts'
 import type { Frame, Instruction } from '../model/drawing.ts'
@@ -41,15 +43,17 @@ interface Pens {
   readonly labels: LabelPainter
 }
 
-function titleOf(spec: ChartSpec): Title | undefined {
+function titleOf(spec: ChartSpec, mixed: boolean): Title | undefined {
   const list = shownSeries(spec),
     [one] = list,
     own = one === undefined ? 'Chart title' : nameOf(one, 0)
   if (spec.title !== undefined)
     return spec.title.text === '' && spec.title.rich === undefined
-      ? { ...spec.title, text: list.length === 1 ? own : 'Chart title' }
+      ? { ...spec.title, text: !mixed && list.length === 1 ? own : 'Chart title' }
       : spec.title
-  return spec.titleGone || list.length !== 1 || one?.name === undefined ? undefined : { text: own, overlay: false }
+  return mixed || spec.titleGone || list.length !== 1 || one?.name === undefined
+    ? undefined
+    : { text: own, overlay: false }
 }
 function drawTitle(
   title: Title,
@@ -180,7 +184,13 @@ function labelsFor(
     return alignedLabels(items).flatMap((label) => labels.draw(label))
   })
 }
-function drawPlot(chart: Chart, whole: Frame, area: Frame, pens: Pens): Pick<DrawnChart, 'instructions' | 'targets'> {
+function drawPlot(
+  chart: Chart,
+  whole: Frame,
+  area: Frame,
+  pens: Pens,
+  guides?: Chart,
+): Pick<DrawnChart, 'instructions' | 'targets'> {
   const { spec } = chart,
     { plot, table } = spec,
     { words, looks, labels } = pens
@@ -224,6 +234,15 @@ function drawPlot(chart: Chart, whole: Frame, area: Frame, pens: Pens): Pick<Dra
   const list = plot.kind === 'dots' ? [drawDots(plot, space, first, looks, blanks)] : groups.map((g) => g.drawn),
     above = plot.kind === 'dots' ? list : groups.flatMap(({ group, drawn }) => (ruleOf(group).stroked ? [drawn] : [])),
     under = list.filter((d) => !above.includes(d))
+  const overlay: Instruction[] = []
+  if (guides?.spec.plot.kind === 'dots') {
+    const spec = guides.spec
+    const secondary = new SpacePlanner({ ...spec, layout: innerLayout(0, 0, 1, 1) }, words, frame).plan(frame, 0, 0)
+    const missing = blanksOf(spec)
+    const marks = drawDots(guides.spec.plot, secondary, secondary.first, looks, missing)
+    const trends = trendsOf(spec.plot, secondary, missing).flatMap((t) => scatterRanges(t, looks, secondary))
+    overlay.push(...clipped(frame, trends), ...marks.instructions, ...labelsFor(spec, [marks], pens, whole))
+  }
   return {
     targets: chartTargets(spec, [...under, ...above], frame),
     instructions: [
@@ -241,6 +260,7 @@ function drawPlot(chart: Chart, whole: Frame, area: Frame, pens: Pens): Pick<Dra
             0,
           )
         : above.flatMap((d) => d.instructions)),
+      ...overlay,
       ...(below?.draw(frame, first.categories) ?? []),
       ...labelsFor(spec, list, pens, whole),
     ],
@@ -294,6 +314,7 @@ export function drawChart(
   theme: ChartTheme,
   on: 'sheet' | 'page' = 'page',
   overlay?: Pick<DrawnChart, 'instructions' | 'notExact'>,
+  guides?: Chart,
 ): DrawnChart {
   const { spec } = chart,
     words = new ChartWords(fonts, theme, spec.words),
@@ -309,7 +330,7 @@ export function drawChart(
     ]
   if (frame.width < tightest || frame.height < tightest) return { instructions: out, targets: [], notExact: [] }
   const edge = Math.min(widestEdge, frame.width / 8, frame.height / 8)
-  const title = titleOf(spec),
+  const title = titleOf(spec, guides !== undefined),
     top = title === undefined ? undefined : drawTitle(title, frame, pens, spec.words !== undefined),
     start = top === undefined ? edge : Math.min(top.below, frame.height * 0.5)
   let area = {
@@ -318,7 +339,8 @@ export function drawChart(
     width: frame.width - 2 * edge,
     height: frame.height - start - edge,
   }
-  const legend = legendFor(spec, frame, words, looks),
+  const legend =
+      guides === undefined ? legendFor(spec, frame, words, looks) : mixedLegend(spec, guides.spec, frame, words, looks),
     side = spec.legend?.side,
     lx = manual(spec.legend?.layout, 'c:x'),
     ly = manual(spec.legend?.layout, 'c:y'),
@@ -354,7 +376,7 @@ export function drawChart(
               ? { ...area, y: area.y + h, height: area.height - h }
               : { ...area, height: area.height - h }
   }
-  const { instructions, targets } = drawPlot(chart, frame, area, pens)
+  const { instructions, targets } = drawPlot(chart, frame, area, pens, guides)
   out.push(...instructions, ...after, ...(top?.instructions ?? []))
   if (spec.keptOutside.some((e) => e.name === 'c:userShapes')) {
     if (overlay === undefined) looks.note('Drawings on top of a chart are left out')
