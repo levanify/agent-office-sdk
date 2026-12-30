@@ -45,7 +45,7 @@ async function requestFor(
   }
   const next = await work.tx.one(request.next, { id: envelope.request })
   if (next === undefined)
-    return refuse('invalid', 'We never gave this "request" to this session. Leave it out to begin a new one')
+    return refuse('other_request', 'We never gave this "request" to this session. Leave it out to begin a new one')
   if (
     writes &&
     closes !== envelope.request &&

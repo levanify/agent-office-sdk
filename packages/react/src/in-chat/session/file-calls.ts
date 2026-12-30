@@ -11,8 +11,7 @@ export type Told<T> =
   | { readonly kind: 'unreached' }
 const secondsToLook = 45,
   secondsToEdit = 30
-const isOfAnotherSession = (code: string, message: string): boolean =>
-  code === 'invalid' && message.startsWith('We never gave')
+const startsAnew: readonly string[] = ['request_closed', 'other_request']
 
 export class FileCalls {
   readonly #line: HostLine
@@ -63,7 +62,7 @@ export class FileCalls {
     const result = await this.#call('undo', input, EditReply, secondsToEdit)
     if (result.kind === 'unreached') this.#unanswered.set(of, input)
     else this.#unanswered.delete(of)
-    return result
+    return result.kind === 'refused' && result.code === 'request_closed' && 'request' in input ? this.undo(of) : result
   }
   #basisOnly(): object {
     return this.#basis === undefined ? {} : { request: this.#basis.request, seen: [this.#basis.seen] }
@@ -81,7 +80,7 @@ export class FileCalls {
       const no = Refused.safeParse(said)
       if (!no.success) return { kind: 'refused', code: 'unknown', message: wordsOf(result.data) }
       const { refused, message } = no.data.error,
-        code = isOfAnotherSession(refused, message) ? 'request_closed' : refused
+        code = startsAnew.includes(refused) ? 'request_closed' : refused
       if (code === 'request_closed') this.#basis = undefined
       return { kind: 'refused', code, message }
     }
