@@ -15,8 +15,5 @@ const packages: Readonly<Record<string, Described>> = {
   react: { says: 'The workspace as a React component' },
 }
 export const about: Readonly<Record<string, string>> = Object.fromEntries(
-  Object.entries(packages).map(([name, { says, preview }]) => [
-    name,
-    (preview === true ? 'Preview: ' : '') + says,
-  ]),
+  Object.entries(packages).map(([name, { says, preview }]) => [name, (preview === true ? 'Preview: ' : '') + says]),
 )

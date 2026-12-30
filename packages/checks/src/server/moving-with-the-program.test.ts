@@ -19,7 +19,7 @@ const words = ({ code, says, wrong }: Said): string => {
   expect([code, wrong]).toEqual([0, ''])
   return says.trim()
 }
-const only = (part: string): RegExp => new RegExp(`^[^\\n]*${part}[^\\n]*\\n$`)
+const only = (part: string): unknown => expect.stringMatching(new RegExp(`^[^\\n]*${part}[^\\n]*\\n$`))
 const lastWord = (said: Said): string => words(said).split(/\s/).at(-1) ?? ''
 
 describe('moving an organisation with nothing but the program and the guide', () => {
@@ -83,23 +83,23 @@ describe('moving an organisation with nothing but the program and the guide', ()
     expect(await old('out', its.id, out)).toMatchObject({
       code: 1,
       says: '',
-      wrong: expect.stringMatching(only('/organisation/move')),
+      wrong: only('/organisation/move'),
     })
     good(await office.settings.askToMove(its.boss.key, code, new Date()))
     const page = await web.get('/organisation/move', boss)
     expect(page.status === 303 || page.text.includes(its.id)).toBe(true)
     expect(words(await old('out', its.id, out))).toContain(archiveFile)
     expect((await web.get('/v1/me', boss)).json).toMatchObject({ error: { refused: 'again' } })
-    expect(await fresh('in', into)).toMatchObject({ code: 1, wrong: expect.stringMatching(only(keysFile)) })
+    expect(await fresh('in', into)).toMatchObject({ code: 1, wrong: only(keysFile) })
     await rename(join(out, keysFile), join(into, keysFile))
     await writeFile(join(into, archiveFile), (await readFile(join(out, archiveFile))).subarray(0, -1))
-    expect(await fresh('in', into)).toMatchObject({ code: 1, wrong: expect.stringMatching(only('cut off')) })
+    expect(await fresh('in', into)).toMatchObject({ code: 1, wrong: only('cut off') })
     await rename(join(out, archiveFile), join(into, archiveFile))
     const receipt = lastWord(await fresh('in', into))
     expect(lastWord(await fresh('in', into))).toBe(receipt)
     expect(await old('finish', its.id, `${receipt}x`)).toMatchObject({
       code: 1,
-      wrong: expect.stringMatching(only('receipt')),
+      wrong: only('receipt'),
     })
     const opening = lastWord(await old('finish', its.id, receipt))
     expect(lastWord(await old('finish', its.id, receipt))).toBe(opening)

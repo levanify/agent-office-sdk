@@ -138,7 +138,7 @@ it('F01 writes the bytes of a picture as text and reads them again', () => {
   expect(draw.base64(bytes)).toBe('AP+JUA==')
   expect(draw.fromBase64('AP+JUA==')).toEqual(bytes)
 })
-it('T20 publishes the chosen fields of the visible rows from Excel, and no hidden field', () => {
+it('T20 publishes the chosen fields of the visible rows from Excel, and no hidden field [cap:WORK-K2]', () => {
   const text = (value: string) =>
       ({ kind: 'text', value, text: value, formula: undefined, format: undefined }) as const,
     selection: Selection = {

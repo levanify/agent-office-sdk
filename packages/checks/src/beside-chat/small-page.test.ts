@@ -29,7 +29,7 @@ describe('the small parts of an editor, in a page of their own', () => {
   }, 60_000)
   afterAll(() => rm(folder, { recursive: true, force: true }))
 
-  it('T23 goes through a menu and down a column with the keyboard', () => {
+  it('T23 goes through a menu and down a column with the keyboard [cap:CHAT-EDIT]', () => {
     expect(did['menu']).toEqual(['cut', 'paste', 'cut'])
     expect(did['grid']).toBe('b2')
   })
