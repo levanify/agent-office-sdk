@@ -39,7 +39,7 @@ it('T20 gives the measured limit of PDF editing wherever its limits are listed [
     expect(await read(path), path).toContain(pdfLimit)
 })
 
-it('T20 starts the npm description of every package with Beta, and of the two preview packages with Preview [cap:WORK-H4]', () => {
+it('T20 marks the two preview packages in their npm description, and calls no package a beta [cap:WORK-H4]', () => {
   const script = "import { about } from './packaging/about.ts'; console.log(JSON.stringify({ about }))"
   const { status, stdout } = spawnSync(process.execPath, ['--no-env-file', '--no-install', '-e', script], {
     cwd: root,
@@ -49,7 +49,7 @@ it('T20 starts the npm description of every package with Beta, and of the two pr
   const { about } = packed.parse(JSON.parse(stdout))
   const marked = Object.keys(about).filter((name) => about[name]?.startsWith('Preview: '))
   expect(marked.toSorted()).toEqual(['office-addins', 'pdf'])
-  expect(Object.values(about).filter((says) => says.startsWith('Beta: '))).toHaveLength(8)
+  expect(Object.values(about).filter((says) => /beta/i.test(says))).toEqual([])
   expect(Object.keys(about)).toHaveLength(10)
 })
 
@@ -59,9 +59,9 @@ it.each([
   'docs/guide/agents.md',
   'docs/guide/put-it-in-your-app.md',
   'docs/guide/run-it.md',
-])('T20 says near the start of %s that this is a beta and to keep the originals', async (path) => {
+])('T20 says near the start of %s to keep the originals', async (path) => {
   const start = (await read(path)).slice(0, 1_500)
-  expect(start).toContain('**Beta.**')
+  expect(start).toContain('not every feature has been compared with Microsoft Office')
   expect(start).toContain('Keep the original of every file that matters')
 })
 
