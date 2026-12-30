@@ -202,6 +202,7 @@ export function createServer(options: ServerOptions): Office {
     accessChanged,
     folderChanged: accessChanged,
     wake,
+    tellWhatAgentsDo: (key, done) => visitors.tellWhatAgentsDo(key, done).catch(report),
     meet: visitors.meet,
     hearWhoIsThere: visitors.hearWhoIsThere,
   }
@@ -225,7 +226,7 @@ export function createServer(options: ServerOptions): Office {
     tickets: rooms.tickets,
     pace,
     addressHeader: options.addressHeader,
-    version: options.version ?? '0.1.10',
+    version: options.version ?? '0.1.0',
     mayTryAgain: (error) => error instanceof CommitUnknown || error instanceof NotConnected,
   }
   const http = httpDoor(doors, (app) => {

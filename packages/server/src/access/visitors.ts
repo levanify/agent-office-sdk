@@ -114,22 +114,32 @@ export class Visitors {
     await this.#crowd.know((await this.of(key)).organisation.id, true)
   }
 
+  readonly tellWhatAgentsDo = async (key: string, done: Parameters<People['record']>[1]): Promise<void> => {
+    const shown = Key.parse(JSON.parse(key))
+    if (shown.authorization === undefined) return
+    const its = await this.#people.agent(this.#request(shown))
+    if (!(its instanceof Response)) this.#people.record(its, done)
+  }
+
   async #known(key: string): Promise<Known> {
     const shown = Key.parse(JSON.parse(key)),
       found = await surely(() => this.#who(shown))
     if (found === undefined) throw new DoorShut('no_session')
     return { ...found, asked: shown.place }
   }
-  async #who({ authorization, cookie }: Shown): Promise<Pick<Known, 'identity' | 'agent'> | undefined> {
-    const request = new Request(`${this.#origin}/mcp`, {
+  #request({ authorization, cookie }: Shown): Request {
+    return new Request(`${this.#origin}/mcp`, {
       headers: {
         ...(authorization === undefined ? {} : { authorization }),
         ...(cookie === undefined ? {} : { cookie }),
       },
     })
-    const person = await this.#people.who(request)
+  }
+  async #who(shown: Shown): Promise<Pick<Known, 'identity' | 'agent'> | undefined> {
+    const request = this.#request(shown),
+      person = await this.#people.who(request)
     if (person !== null) return { identity: person, agent: undefined }
-    if (authorization === undefined) return undefined
+    if (shown.authorization === undefined) return undefined
     const its = await this.#people.agent(request)
     return its instanceof Response
       ? undefined

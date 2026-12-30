@@ -1,4 +1,3 @@
-import type { AgentIdentity, People } from '@agent-access/client'
 import type { KitItem, KitTool } from '@agent-kit/product'
 import { actions, type ActionName } from '@office/core'
 import { z } from 'zod'
@@ -46,29 +45,4 @@ export function kitItems(
       }
     })
   return { _meta: { kit: { items } } }
-}
-
-const OurId = z.string().regex(/^[a-z]{1,2}_[0-9A-Za-z]{22}$/)
-type Outcome = Parameters<People['record']>[1]['outcome']
-export interface Called {
-  readonly people: People
-  readonly agent: AgentIdentity
-  readonly trace: string | null
-}
-export async function recorded<T>(
-  { people, agent, trace }: Called,
-  action: ActionName,
-  id: unknown,
-  carryOut: () => Promise<{ readonly outcome: Outcome; readonly id?: unknown; readonly gives: T }>,
-): Promise<T> {
-  const from = performance.now(),
-    { outcome, id: made, gives } = await carryOut()
-  people.record(agent, {
-    action,
-    outcome,
-    trace,
-    item: OurId.safeParse(made).data ?? OurId.safeParse(id).data ?? null,
-    ms: performance.now() - from,
-  })
-  return gives
 }

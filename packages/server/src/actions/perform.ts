@@ -1,3 +1,4 @@
+import { z } from 'zod'
 import { isRefusal, refuse, type ActionName, type Refusal } from '@office/core'
 import { NeedsDraft, NeedsPerson, type Opener, type Work } from '../artifacts/keeper.ts'
 import { changesFiles } from '../access/licence-rule.ts'
@@ -12,7 +13,7 @@ import { request } from '../store/request.ts'
 import type { DidBefore } from '../store/sent.ts'
 import { sent } from '../store/sent.ts'
 import { freshId, printOfContent, type Entered } from '../store/together/transaction.ts'
-import type { Answer, Call, Desk, Ready } from './handler.ts'
+import type { Answer, Call, Desk, Done, Ready } from './handler.ts'
 import { Confirmations } from './confirmations.ts'
 import { waitingAgain, waitingFor } from './waiting.ts'
 
@@ -20,6 +21,7 @@ export interface Caller {
   readonly key: string
   readonly connection?: string | undefined
   readonly isOurId?: boolean
+  readonly trace?: string | null
 }
 export type Reply = { readonly [field: string]: unknown }
 
@@ -65,7 +67,36 @@ function mayCall(ready: Ready, kind: string, who: Entered): Refusal | undefined 
     : refuse('invalid', `Begin your changeId with "${who.generation}-"`)
 }
 
-export async function perform(desk: Desk, caller: Caller, name: ActionName, raw: unknown): Promise<Reply | Refusal> {
+const OurId = z.string().regex(/^[a-z]{1,2}_[0-9A-Za-z]{22}$/),
+  About = z.looseObject({ id: OurId })
+export async function perform(
+  desk: Desk,
+  caller: Caller,
+  name: ActionName,
+  raw: unknown,
+  carryOut = carriedOut,
+): Promise<Reply | Refusal> {
+  const from = performance.now(),
+    ended = async (outcome: Done['outcome'], reply?: Reply | Refusal): Promise<void> => {
+      const item = (About.safeParse(reply).data ?? About.safeParse(raw).data)?.id ?? null
+      await desk.tellWhatAgentsDo(caller.key, {
+        action: name,
+        outcome,
+        item,
+        trace: caller.trace,
+        ms: performance.now() - from,
+      })
+    }
+  try {
+    const reply = await carryOut(desk, caller, name, raw)
+    await ended(isRefusal(reply) ? 'refused' : 'ok', reply)
+    return reply
+  } catch (error) {
+    await ended(desk.handlers[name].kind === 'reads' ? 'failed' : 'unconfirmed')
+    throw error
+  }
+}
+async function carriedOut(desk: Desk, caller: Caller, name: ActionName, raw: unknown): Promise<Reply | Refusal> {
   const { kind, read } = desk.handlers[name],
     ready = read(raw)
   if (isRefusal(ready)) return ready
