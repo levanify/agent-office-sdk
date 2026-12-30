@@ -35,3 +35,15 @@ To add an entry, copy the last one, give it a short heading in the right area, a
 - **We assumed:** error bars are always vertical. `x` was treated as not supported and left out with a warning.
 - **Now:** horizontal bars in scatter charts are drawn. Standard error and standard deviation are still left out in both directions.
 - **Proof:** `packages/checks/src/charts/scatter-ranges.test.ts`, [#49](https://github.com/levanify/agent-office-sdk/issues/49)
+
+## Chart labels, axes and series
+
+### Labels on clipped bars
+
+`c:dLblPos`
+
+- **Spec** §21.2.2.48 places labels inside the base or end of a bar. Clipping is unspecified.
+- **PowerPoint** Mac 16.118.1 keeps the label even if the entire segment falls outside the axis.
+- **We assumed** A segment with no visible area could drop its label.
+- **Now** Keep labels at the base and end of a stack and respect each point’s position before using the series setting.
+- **Proof** `packages/checks/src/charts/range-endpoint.test.ts`, [#40](https://github.com/levanify/agent-office-sdk/issues/40)
