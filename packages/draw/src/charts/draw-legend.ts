@@ -2,7 +2,7 @@ import type { Frame, Instruction } from '../model/drawing.ts'
 import { rectangle } from '../text/draw-line.ts'
 import { isOn, valueOf } from './assembled.ts'
 import { marksPoints, ruleOf } from './chart.ts'
-import type { ChartSpec, Dots, Line, Plot } from './chart-spec.ts'
+import type { ChartSpec, Dots, Legend, Line, Plot } from './chart-spec.ts'
 import { groupLooks } from './block-marks.ts'
 import { branchesIn, pathsOf, varyingIn } from './block-tree.ts'
 import type { ChartWords, Written } from './chart-words.ts'
@@ -64,15 +64,17 @@ export function keyFor(
     },
   }
 }
+export const deletedEntries = (legend: Legend | undefined): ReadonlySet<number> =>
+  new Set(
+    (legend?.kept ?? [])
+      .filter((e) => e.name === 'c:legendEntry' && isOn(e, 'c:delete') === true)
+      .map((e) => Number(valueOf(e, 'c:idx'))),
+  )
 function entriesOf(spec: ChartSpec, words: ChartWords, looks: LookPainter, width: number): readonly Entry[] {
   const { plot, legend } = spec,
     style = words.style(legend?.words),
     out = new Set(legend?.leftOut ?? []),
-    gone = new Set(
-      (legend?.kept ?? [])
-        .filter((e) => e.name === 'c:legendEntry' && isOn(e, 'c:delete') === true)
-        .map((e) => Number(valueOf(e, 'c:idx'))),
-    ),
+    gone = deletedEntries(legend),
     write = (text: string): Written => words.write(text, style, width, 'left')
   if (
     plot.kind === 'pie' ||

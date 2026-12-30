@@ -5,6 +5,7 @@ import { isOn, valueOf } from './assembled.ts'
 import { contentWords, placeWords, uris } from './chart-rules.data.ts'
 import type { Data, Dots, Labels, Line, PointLabel } from './chart-spec.ts'
 import { extensionIn } from './extensions.ts'
+import { readCellTexts } from './read-labels.ts'
 import { formatAt, formatOf, shown } from './formats-of-values.ts'
 import type { ChartWords, Side, WordStyle, Written } from './chart-words.ts'
 import type { LookPainter } from './paint-looks.ts'
@@ -120,17 +121,16 @@ export class LabelPainter {
       ),
       percentCode = code === undefined || code.linked || !code.code.includes('%') ? '0%' : code.code
     const said: Readonly<Record<string, string>> = {
-        series: p.name,
-        category: p.category,
-        value,
-        percent: p.share === undefined ? '' : shown(p.share, percentCode, this.#from1904),
-        size: shown(
-          p.size?.values[p.row] ?? null,
-          formatOf(code, p.size === undefined ? undefined : formatAt(p.size, p.row)),
-          this.#from1904,
-        ),
-      },
-      cell = all.cells?.texts[p.row] ?? ''
+      series: p.name,
+      category: p.category,
+      value,
+      percent: p.share === undefined ? '' : shown(p.share, percentCode, this.#from1904),
+      size: shown(
+        p.size?.values[p.row] ?? null,
+        formatOf(code, p.size === undefined ? undefined : formatAt(p.size, p.row)),
+        this.#from1904,
+      ),
+    }
     const ref = child(part('c:tx'), 'c:strRef')
     const cached = childrenOf(child(ref, 'c:strCache'), 'c:pt').find((e) => e.attributes['idx'] === '0')
     const caption = child(cached, 'c:v')
@@ -138,9 +138,11 @@ export class LabelPainter {
       parts === undefined
         ? all.cells !== undefined
         : isOn(extensionIn(parts, uris.labels), 'c15:showDataLabelsRange') === true
+    const cells = all.cells ?? (range ? readCellTexts(p.series.kept.find((e) => e.name === 'c:extLst')) : undefined),
+      cell = cells?.texts[p.row] ?? ''
     if (
       (ref !== undefined && caption === undefined) ||
-      (range && (all.cells === undefined || (all.cells.from !== undefined && p.row >= all.cells.texts.length)))
+      (range && (cells === undefined || (cells.from !== undefined && p.row >= cells.texts.length)))
     )
       this.#looks.note('A linked chart caption has no cached text')
     const texts =

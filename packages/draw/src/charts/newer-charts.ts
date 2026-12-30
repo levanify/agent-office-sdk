@@ -337,7 +337,9 @@ function stockLines(root: Element): ChartToDraw | undefined {
   const count = childrenOf(stock, 'c:ser').length
   if (count !== 3 && count !== 4) return undefined
   const lines = withChild({ ...stock, name: 'c:lineChart' }, value('c:marker', true), orderOf('c:lineChart'))
-  const xml = mapElements(root, (e) => (e === stock ? lines : e))
+  const xml = mapElements(root, (e) =>
+    e === stock ? lines : e.name === 'c:chart' ? withChild(e, value('c:dispBlanksAs', 'gap'), orderOf('c:chart')) : e,
+  )
   const opened = openChart({ xml })
   return opened.kind === 'kept' ? undefined : { opened, notes: ['This stock chart can be drawn but not edited.'] }
 }

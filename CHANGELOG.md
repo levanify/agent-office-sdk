@@ -10,12 +10,12 @@
 - A date axis with steps of a month or a year puts its marks on calendar dates.
 - A chart with a hidden second axis keeps the names under its bars.
 - Labels moved away from their point on a line or scatter chart keep the line that joins them to it.
-- Chart labels that take their text from a cell show it, also when a single label has its own settings.
+- Chart labels that take their text from a cell show it, also when a single label has its own settings or is the only one that asks for it.
 - A chart setting with a value that Office does not allow gives a warning that names it.
 - Raised and lowered marks in chart text are drawn smaller and higher or lower, as in PowerPoint. A label of 42 with footnote 2 no longer reads 422.
 - Legends of pie and doughnut charts, and of charts with one series in several colours, keep a name unless the file deletes it.
 - Scatter charts keep the line between their points when a series has no style of its own, as in decks made with python-pptx. A line that is switched off stays off.
-- A share price chart keeps the high and the low of a day when only its opening or closing price is missing.
+- A share price chart keeps the high and the low of a day when only its opening or closing price is missing. The missing price is left as a gap in every layout and never drawn as zero.
 - Share price charts without high-low lines, or without bars from open to close, are drawn instead of a grey box. They still cannot be edited.
 - Horizontal bar charts with a scatter chart on top are drawn with their guide lines instead of an empty frame.
 - Bars and scatter points that share an axis are drawn on one scale.

@@ -2,7 +2,7 @@ import type { Frame, Instruction } from '../model/drawing.ts'
 import { rectangle } from '../text/draw-line.ts'
 import type { ChartSpec } from './chart-spec.ts'
 import type { ChartWords } from './chart-words.ts'
-import { keyFor, type ReadyLegend } from './draw-legend.ts'
+import { deletedEntries, keyFor, type ReadyLegend } from './draw-legend.ts'
 import { nameOf, shownSeries } from './find-in-chart.ts'
 import type { LookPainter } from './paint-looks.ts'
 import { manual } from './plot-space.ts'
@@ -25,7 +25,7 @@ export function mixedLegend(
   const limit = whole.width * (manual(legend.layout, 'c:w') ?? (side ? 0.36 : 0.96))
   const entries = [bars, guides].flatMap((spec) =>
     shownSeries(spec).flatMap((s, i) =>
-      spec.legend?.leftOut.includes(s.number)
+      spec.legend?.leftOut.includes(s.number) || deletedEntries(spec.legend).has(i)
         ? []
         : [
             {
