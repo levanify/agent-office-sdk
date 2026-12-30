@@ -38,9 +38,7 @@ export function keyFor(
   const { plot } = spec,
     group = groupOf(plot, s),
     stroked = group !== undefined && ruleOf(group).stroked,
-    lined =
-      stroked ||
-      (plot.kind === 'dots' && !plot.sized && hasLine(s.look, plot.style !== 'lineMarker' || s.look !== undefined)),
+    lined = stroked || (plot.kind === 'dots' && !plot.sized && hasLine(s.look, true)),
     keys = 'keys' in s ? s.keys : plot.kind === 'dots' ? [] : plot.rows.keys
   const point =
       row === undefined
