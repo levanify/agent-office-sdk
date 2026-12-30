@@ -70,7 +70,7 @@ function compare() {
     denied('tenant preview', 'not_found', await outsider.act('fetch', { id, what: 'object', place: preview(all) }))
     for (const [label, reason, place] of [
       ['clipped preview', 'invalid', preview({ ...all, query: 'SECRET', replacement: 'HIDDEN' })],
-      ['unknown field', 'invalid', preview({ ...all, other: true })],
+      ['unknown field', 'invalid', preview({ ...all, skip: true })],
       ['malformed', 'invalid', 'pdf.replace {'],
       ['wrong page', 'invalid', page(4)],
       ['longer', 'unsupported', preview({ ...all, replacement: 'XYZ' })],

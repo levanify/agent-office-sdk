@@ -78,7 +78,7 @@ async function commands(): Promise<readonly string[]> {
   ]
 }
 
-it('T13 lists every tool, address, function, command and panel that others use in catalogue.json, and nothing that is gone', async () => {
+it('T13 lists every tool, address, function, command and panel that others use in catalogue.json, and nothing that is gone [cap:WORK-K2]', async () => {
   const listed = z
     .record(z.string(), z.record(z.string(), z.array(z.string())))
     .transform((kinds) =>

@@ -51,7 +51,7 @@ describe('what the page of an organisation sends', () => {
     expect((await web.get('/v1/ownerless')).json).toEqual({ files: [] })
     expect(await ben.lines(id)).toEqual(['one'])
   })
-  it('V08 asks for a move with the code of the new server, and takes that back', async () => {
+  it('V08 asks for a move with the code of the new server, and takes that back [cap:WORK-H1]', async () => {
     const asks = await web.get('/organisation/move')
     expect((await web.submit(asks, 'Ask for the move', { code: 'office-move-abc' })).status).toBe(403)
     const will = await web.submit(asks, 'Ask for the move', { code: newMoveKey().code })

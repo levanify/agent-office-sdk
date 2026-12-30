@@ -125,7 +125,7 @@ describe.each(['HTTP', 'MCP'] as const)('what agents did over %s, as Agent Acces
     const asked = { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: input } }
     return Said.safeParse((await browser.post('/mcp', asked, headers)).json).data?.result.structuredContent ?? {}
   }
-  it('T06 reports each call of an agent once, with its outcome and ID, and never a title', async () => {
+  it('T06 reports each call of an agent once, with its outcome and ID, and never a title [cap:WORK-K1]', async () => {
     const { boss } = acme,
       { actions: told } = peopleOf(its.office),
       agent = await agentOf(boss),
@@ -154,7 +154,7 @@ describe.each(['HTTP', 'MCP'] as const)('what agents did over %s, as Agent Acces
     }
     expect(JSON.stringify(told)).not.toContain('Secret')
   })
-  it('T06 says that nobody knows how a change ended when the database went away in between', async () => {
+  it('T06 says that nobody knows how a change ended when the database went away in between [cap:WORK-H1]', async () => {
     const agent = await agentOf(acme.boss),
       file = await acme.boss.note('Plan', []),
       { actions: told } = peopleOf(its.office)

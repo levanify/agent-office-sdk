@@ -25,7 +25,7 @@ const Tools = z.object({
     result: z.object({ resources: z.array(z.object({ uri: z.string(), mimeType: z.string() })) }),
   })
 
-it('T13 offers Agent Kit every tool that it knows from the last release, with the same shape, and none without a contract', async () => {
+it('T13 offers Agent Kit every tool that it knows from the last release, with the same shape, and none without a contract [cap:WORK-K2]', async () => {
   const its = await realOffice({ inChat: '<!doctype html><title>File</title>' })
   try {
     const { key } = await agentOf((await company(its.office, 'acme')).boss),

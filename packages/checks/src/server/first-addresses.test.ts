@@ -22,7 +22,7 @@ describe('the addresses that a machine asks first', () => {
   }, 60_000)
   afterAll(() => office.close())
 
-  it('T01 shows an agent without a key where it can sign in, as Agent Access says it', async () => {
+  it('T01 shows an agent without a key where it can sign in, as Agent Access says it [cap:WORK-K1]', async () => {
     expect(await web.get(document)).toMatchObject({ status: 200, json: { resource: 'https://office.test/mcp' } })
     expect((await web.get('/.well-known/anything-else')).status).toBe(404)
   })
@@ -31,7 +31,7 @@ describe('the addresses that a machine asks first', () => {
     expect((await web.get('/v1/connecting', boss.shows)).json).toMatchObject({ key: null })
     expect((await web.get('/v1/connecting')).status).toBe(401)
   })
-  it('V04 says that it is healthy only as long as the database answers', async () => {
+  it('V04 says that it is healthy only as long as the database answers [cap:WORK-H1]', async () => {
     expect((await web.get('/health')).json).toEqual({ status: 'done', version })
     await place.drop()
     expect((await web.get('/health')).status).toBeGreaterThanOrEqual(500)

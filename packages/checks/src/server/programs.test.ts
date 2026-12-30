@@ -58,7 +58,7 @@ describe('the programs that a customer runs', () => {
     await rm(folder, { recursive: true, force: true })
   })
 
-  it('V10 brings back with the restore program what the backup program wrote, and says so when a folder is missing', async () => {
+  it('V10 brings back with the restore program what the backup program wrote, and says so when a folder is missing [cap:WORK-H4]', async () => {
     const copy = join(folder, 'backup'),
       before = openOffice(place),
       { boss } = await company(before, 'acme'),
@@ -164,7 +164,7 @@ describe('the scripts beside the image, with a Docker that writes down what it i
   })
   afterAll(() => rm(folder, { recursive: true, force: true }))
 
-  it('V01 starts and waits, and fails with the last lines of the server when it did not start', async () => {
+  it('V01 starts and waits, and fails with the last lines of the server when it did not start [cap:WORK-H4]', async () => {
     expect(await runsWith('start.sh', [], never)).toMatchObject({ code: 0, asked: saying('up --detach --wait') })
     expect(await runsWith('start.sh', [], 'up --detach')).toMatchObject({ code: 1, asked: saying('logs') })
   })

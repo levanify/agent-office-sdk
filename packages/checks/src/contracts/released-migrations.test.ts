@@ -7,7 +7,7 @@ import { z } from 'zod'
 const listed = new URL('./released-migrations.json', import.meta.url),
   folder = fileURLToPath(new URL('../../../server/migrations/', import.meta.url))
 
-it('V05 never changes a step of the database that customers have, and only adds new ones behind it', async () => {
+it('V05 never changes a step of the database that customers have, and only adds new ones behind it [cap:WORK-H1]', async () => {
   const released = z.record(z.string(), z.string()).parse(JSON.parse(await readFile(listed, 'utf8'))),
     names = (await readdir(folder)).sort(),
     known = Object.keys(released),
