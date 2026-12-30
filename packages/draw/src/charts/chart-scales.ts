@@ -139,6 +139,16 @@ export function valueExtent(
 ): Extent | undefined {
   const count = plot.rows.keys.length,
     seen: number[] = []
+  if (on === 'first' && plot.sharedPoints !== undefined) {
+    const { series, coordinate } = plot.sharedPoints
+    for (const s of series) {
+      for (const i of s.keys.keys()) {
+        const point = dotAt(s, i, blanks)
+        if (typeof point !== 'string') seen.push(point[coordinate])
+      }
+      if (coordinate === 'y') for (const end of errorExtent(s.kept, s.y.values)) seen.push(end)
+    }
+  }
   for (const g of plot.groups) {
     if (g.on !== on) continue
     for (const series of g.series) for (const end of errorExtent(series.kept, series.values.values)) seen.push(end)

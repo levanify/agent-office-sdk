@@ -18,6 +18,7 @@
 - A share price chart keeps the high and the low of a day when only its opening or closing price is missing.
 - Share price charts without high-low lines, or without bars from open to close, are drawn instead of a grey box. They still cannot be edited.
 - Horizontal bar charts with a scatter chart on top are drawn with their guide lines instead of an empty frame.
+- Bars and scatter points that share an axis are drawn on one scale.
 
 ## 0.1.0-beta.11
 
