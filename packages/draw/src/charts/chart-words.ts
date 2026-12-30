@@ -1,4 +1,4 @@
-import { attribute, child, childrenOf, elementsOf, numberAt, textOf, type Element } from '@office/ooxml'
+import { attribute, child, childrenOf, elementsOf, numberAt, shareAt, textOf, type Element } from '@office/ooxml'
 import type { FontBook } from '../fonts/font-book.ts'
 import type { Instruction } from '../model/drawing.ts'
 import { ParagraphCache } from '../text/lay-paragraph.ts'
@@ -16,6 +16,7 @@ export interface WordStyle {
   readonly colour: string
   readonly opacity: number
   readonly turned: number | undefined
+  readonly raise?: number | undefined
   readonly underlined: boolean
 }
 export interface Written {
@@ -70,6 +71,7 @@ export class ChartWords {
       size: (numberAt(e, 'sz') ?? from.size * 100) / 100,
       bold: bold === undefined ? from.bold : bold === '1' || bold === 'true',
       italic: italic === undefined ? from.italic : italic === '1' || italic === 'true',
+      raise: shareAt(e, 'baseline') ?? from.raise,
       colour: shade?.colour ?? from.colour,
       opacity: shade?.opacity ?? from.opacity,
       underlined: attribute(e, 'u') === undefined ? from.underlined : attribute(e, 'u') !== 'none',
@@ -88,6 +90,7 @@ export class ChartWords {
       text,
       font: { family: s.family, bold: s.bold, italic: s.italic },
       size: s.size,
+      raise: s.raise,
       colour: s.colour,
       opacity: s.opacity,
       ...(s.underlined ? ({ underline: 'single' } as const) : {}),
