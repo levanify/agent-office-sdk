@@ -1,0 +1,11 @@
+{
+  "id": "TC11",
+  "kind": "red",
+  "build": "2b8c40b2ed94f9ab6552859bed4edf1a73e658ab",
+  "run": "bun run test packages/checks/src/charts/fractional-ticks.test.ts",
+  "fixture": "H06 treats half years as six months and keeps fractional months on the daily scale [cap:TC11]",
+  "file": "packages/checks/src/charts/fractional-ticks.test.ts",
+  "title": "H06 treats half years as six months and keeps fractional months on the daily scale [cap:TC11]",
+  "expected": "-   \"01-Jul-23\"",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n    \"01-Jan-23\",\n-   \"01-Jul-23\",\n-   \"01-Jan-24\",\n+   \"26-Jan-23\",\n+   \"20-Feb-23\",\n+   \"17-Mar-23\",\n+   \"11-Apr-23\",\n+   \"06-May-23\",\n+   \"31-May-23\",\n+   \"25-Jun-23\",\n+   \"20-Jul-23\",\n+   \"14-Aug-23\",\n+   \"08-Sep-23\",\n+   \"03-Oct-23\",\n+   \"28-Oct-23\",\n+   \"22-Nov-23\",\n+   \"17-Dec-23\",\n  ]\n\n- Expected  - 2\n+ Received  + 14"
+}

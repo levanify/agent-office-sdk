@@ -7,6 +7,7 @@
 - Labels on a chart use the same units as their axis. With an axis in thousands, 96,000 is labelled 96, as in PowerPoint.
 - Scatter charts show their horizontal error bars. Those based on standard error or standard deviation are still left out, with a warning.
 - A label at the end of a stacked bar stays when the axis cuts off the part of the bar that carries it.
+- A date axis with steps of a month or a year puts its marks on calendar dates.
 - Chart labels that take their text from a cell show it, also when a single label has its own settings.
 
 ## 0.1.0-beta.11
