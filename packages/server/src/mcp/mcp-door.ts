@@ -80,7 +80,7 @@ function serverFor(doors: Doors, who: Entered, key: string): Server {
       doors.report(error)
       return refuse(
         doors.mayTryAgain(error) ? 'again' : 'server',
-        'We could not finish this. Send the very same call again. It is never done twice',
+        'The outcome is unknown. Check the file and its history before retrying. Reuse a creation ID only with the same input.',
       )
     })
     await doors.whoUses.called(key, name, 'mcp', contractVersion).catch(doors.report)

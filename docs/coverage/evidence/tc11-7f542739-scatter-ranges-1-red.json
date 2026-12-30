@@ -1,0 +1,11 @@
+{
+  "id": "TC11",
+  "kind": "red",
+  "build": "7f542739ec8a2ff64015b8637c18d99f2e10507e",
+  "run": "bun test --timeout=120000 packages/checks/src/charts/scatter-ranges.test.ts",
+  "fixture": "H06 places asymmetric X and Y ranges at each scatter point, with perpendicular caps [cap:TC11]",
+  "expected": "Expected length: 2",
+  "actual": "AssertionError: expect(received).toHaveLength(expected)\n\nExpected length: 2\nReceived length: 0",
+  "file": "packages/checks/src/charts/scatter-ranges.test.ts",
+  "title": "H06 places asymmetric X and Y ranges at each scatter point, with perpendicular caps [cap:TC11]"
+}

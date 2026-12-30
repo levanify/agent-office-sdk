@@ -128,9 +128,11 @@ describe('chat apps of an earlier day', () => {
     const { tools } = Tools.parse((await mcp('tools/list')).json).result,
       kitOf = (name: string) => tools.find((tool) => tool.name === name)?.['_meta']
     for (const { name } of tools) expect(kitOf(name), name).toMatchObject({ kit: { v: 1 } })
-    expect(kitOf('search')).toEqual({ kit: { v: 1, home: { search: 'query' } } })
-    expect(kitOf('edit')).toEqual({ kit: { v: 1, panel: true } })
-    expect(kitOf('share')).toEqual({ kit: { v: 1 } })
+    expect(kitOf('search')).toEqual({ kit: { v: 1, actionVersion: 1, retry: 'read', home: { search: 'query' } } })
+    expect(kitOf('edit')).toEqual({ kit: { v: 1, actionVersion: 1, retry: 'reconcile', panel: true } })
+    expect(kitOf('share')).toEqual({ kit: { v: 1, actionVersion: 1, retry: 'reconcile' } })
+    expect(kitOf('open')).toMatchObject({ kit: { reference: ['id'], retry: 'read' } })
+    expect(kitOf('create')).toMatchObject({ kit: { retry: 'key' } })
     const id = idIn(await acme.boss.do('create', { type: 'spreadsheet', title: 'Zebra', in: acme.shared }))
     await acme.boss.edit(id, [{ edit: 'setCells', at: 'Sheet1!A1', values: [['zebra one'], ['zebra two']] }])
     const Items = z.object({
