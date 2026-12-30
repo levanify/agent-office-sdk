@@ -1,4 +1,4 @@
-import type { ActionName } from '@office/core'
+import { actions, type ActionName } from '@office/core'
 import { z } from 'zod'
 import type { Doors } from '../http/doors.ts'
 import type { Tool } from './tool-list.ts'
@@ -21,6 +21,9 @@ export const forKit = (tool: Tool) => ({
     ...Meta.parse(tool['_meta']),
     kit: {
       v: 1,
+      actionVersion: 1,
+      retry: actions[tool.name].kind === 'reads' ? 'read' : tool.name === 'create' ? 'key' : 'reconcile',
+      ...(tool.name === 'open' ? { reference: ['id'] } : {}),
       ...(calledByPanel.has(tool.name) ? { panel: true } : {}),
       ...(tool.name === 'search' ? { home: { search: 'query' } } : {}),
     },

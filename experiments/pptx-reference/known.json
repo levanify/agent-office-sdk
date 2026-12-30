@@ -1,5 +1,5 @@
 {
-  "exhibits": {"faults": [], "pdf": ["This type of error bar is left out"], "png": [[], [], [], [], ["This type of error bar is left out"]]},
+  "exhibits": {"faults": [], "pdf": [], "png": [[], [], [], [], []]},
   "exhibits/1": [12, 2],
   "exhibits/1/pdf": [],
   "exhibits/1/png": [],
@@ -13,8 +13,8 @@
   "exhibits/4/pdf": [],
   "exhibits/4/png": [],
   "exhibits/5": [6, 18],
-  "exhibits/5/pdf": ["A growth interval", "A end caps", "B growth interval", "B end caps", "C growth interval", "C end caps", "D growth interval", "D end caps", "E growth interval", "E end caps", "F growth interval", "F end caps"],
-  "exhibits/5/png": ["A growth interval", "A end caps", "B growth interval", "B end caps", "C growth interval", "C end caps", "D growth interval", "D end caps", "E growth interval", "E end caps", "F growth interval", "F end caps"],
+  "exhibits/5/pdf": [],
+  "exhibits/5/png": [],
   "labels": {"faults": [], "pdf": [], "png": [[], [], [], [], []]},
   "labels/1": [39, 7],
   "labels/1/pdf": [],
