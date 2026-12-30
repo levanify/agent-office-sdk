@@ -23,6 +23,7 @@ export interface Labelled {
   readonly row: number
   readonly category: string
   readonly value: Data
+  readonly unit?: number | undefined
   readonly blank?: number | undefined
   readonly size?: Data | undefined
   readonly share?: number | undefined
@@ -100,7 +101,12 @@ export class LabelPainter {
           ? all.format
           : { code: format.attributes['formatCode'] ?? 'General', linked: flagAt(format, 'sourceLinked') ?? true },
       linked = formatAt(p.value, p.row),
-      value = shown(p.value.values[p.row] ?? p.blank ?? null, formatOf(code, linked), this.#from1904),
+      raw = p.value.values[p.row] ?? p.blank ?? null,
+      value = shown(
+        typeof raw === 'number' && p.unit !== undefined && p.unit > 0 ? raw / p.unit : raw,
+        formatOf(code, linked),
+        this.#from1904,
+      ),
       percentCode = code === undefined || code.linked || !code.code.includes('%') ? '0%' : code.code
     const said: Readonly<Record<string, string>> = {
         series: p.name,
