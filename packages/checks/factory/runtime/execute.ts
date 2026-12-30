@@ -23,17 +23,16 @@ export function argumentsFor(files: readonly string[], workers: number, output: 
   ]
 }
 
-const alone = new Set(
-  [
-    'access/hostile-files',
-    'access/slow-patterns',
-    'access/heavy-work',
-    'beside-chat/forty-files',
-    'server/large-files',
-    'server/five-browsers',
-    'server/bun-executable',
-  ].map((part) => 'packages/checks/src/' + part + '.test.ts'),
-)
+const alone = new Set([
+  'packages/checks/src/access/hostile-files.test.ts',
+  'packages/checks/src/access/slow-patterns.test.ts',
+  'packages/checks/src/access/heavy-work.test.ts',
+  'packages/checks/src/beside-chat/forty-files.test.ts',
+  'packages/checks/src/server/large-files.test.ts',
+  'packages/checks/src/server/five-browsers.test.ts',
+  'packages/checks/src/server/bun-executable.test.ts',
+  'packages/draw/src/charts/kept-in-newer-kinds.test.ts',
+])
 
 type Kind = 'alone' | 'task pane' | 'browser' | 'ordinary'
 const sizes: Readonly<Record<Kind, number>> = { alone: 1, 'task pane': 8, browser: 8, ordinary: 16 }
