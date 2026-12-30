@@ -4,7 +4,7 @@ import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { readLicence } from '@office/server'
+import { localFolder, readLicence } from '@office/server'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { company, makePlace, openOffice, saying, toolsOfTests, type Place } from './test-office.ts'
 
@@ -80,6 +80,11 @@ describe('the programs that a customer runs', () => {
       await after.close()
     }
     expect(await program('restore', ['--forget-before'])).toMatchObject({ code: 0, says: saying('1 databases') })
+    expect(await program('backup', [copy])).toEqual({
+      code: 1,
+      says: '',
+      wrong: `The folder ${copy} is not empty. Name a new one for each backup\n`,
+    })
     expect(await program('backup')).toMatchObject({ code: 1, says: '', wrong: saying('folder') })
     expect(await program('restore')).toMatchObject({ code: 1, says: '', wrong: saying('--as-it-was') })
   }, 120_000)
@@ -101,6 +106,19 @@ describe('the programs that a customer runs', () => {
       taken.close()
     }
   }, 120_000)
+  it('V01 keeps local files in the folder .local, and says that Docker has to run when the local database cannot start', async () => {
+    expect(localFolder()).toBe(join(root, '.local/'))
+    const without = await mkdtemp(join(folder, 'no-docker-'))
+    await script(join(without, 'docker'), 'echo "Cannot connect to the Docker daemon" >&2', 'exit 1')
+    for (const starts of ['startLocally({})', 'startLocalDatabase()'])
+      expect(
+        await runs(
+          process.execPath,
+          ['--no-env-file', '--no-install', '-e', `(await import("@office/server")).${starts}`],
+          { cwd: join(root, 'packages/checks'), env: { PATH: `${without}:${path}` } },
+        ),
+      ).toMatchObject({ code: 1, wrong: saying('Docker has to be installed and running') })
+  }, 60_000)
   it('V03 signs a licence that a server with the public key accepts, and never writes over a key', async () => {
     const licence = (...args: readonly string[]): Promise<Said> =>
         runs(process.execPath, ['--no-env-file', '--no-install', 'packaging/licence.mjs', ...args]),
