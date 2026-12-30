@@ -5,6 +5,7 @@
 ### Fixed
 
 - Labels on a chart use the same units as their axis. With an axis in thousands, 96,000 is labelled 96, as in PowerPoint.
+- A date axis with steps of a month or a year puts its marks on calendar dates.
 
 ## 0.1.0-beta.10 (29 December 2026)
 
