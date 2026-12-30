@@ -20,6 +20,41 @@ function standIn(
   work.note(why)
   return labelledFrame(label, localBox(position), paintingFor(work, of))
 }
+const labelFlags: ReadonlySet<string> = new Set([
+  'c:varyColors',
+  'c:delete',
+  'c:showLegendKey',
+  'c:showVal',
+  'c:showCatName',
+  'c:showSerName',
+  'c:showPercent',
+  'c:showBubbleSize',
+  'c:showLeaderLines',
+])
+function chartSettings(e: Element, work: PageWork): void {
+  if (!e.name.startsWith('c:') || e.name === 'c:extLst') return
+  const key = e.name === 'c:numFmt' ? 'sourceLinked' : 'val'
+  const raw = e.attributes[key]
+  if (raw !== undefined) {
+    const allowed =
+      e.name === 'c:barDir'
+        ? ['bar', 'col']
+        : key === 'sourceLinked' || labelFlags.has(e.name)
+          ? ['1', '0', 'true', 'false']
+          : undefined
+    if (allowed !== undefined && !allowed.includes(raw))
+      work.note(
+        'Unsupported chart setting ' +
+          e.name +
+          ' @' +
+          key +
+          '="' +
+          raw +
+          '". The export may omit labels or use a different layout.',
+      )
+  }
+  for (const c of elementsOf(e)) chartSettings(c, work)
+}
 export function drawChartFrame(
   shown: Element,
   position: ShapePosition,
@@ -28,6 +63,7 @@ export function drawChartFrame(
 ): { readonly instructions: readonly Instruction[]; readonly targets: readonly ChartTarget[] } {
   const reference = readReference(chartReference(shown)),
     tree = reference === undefined || reference.external ? undefined : work.deck.tree(reference.target)
+  if (tree?.name === 'c:chartSpace') chartSettings(tree, work)
   const { opened, notes } =
     tree === undefined
       ? { opened: { kind: 'kept' as const, why: 'Its file is not there' }, notes: [] }
