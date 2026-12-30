@@ -5,6 +5,7 @@ import { pictureOfOldObject } from '../model/old-object.ts'
 import type { ShapePosition } from '../model/position.ts'
 import { kindOfRelation, readReference } from '../model/relations.ts'
 import { chartReference, dataKind } from '../model/shapes.ts'
+import { scatterGuides } from './scatter-guides.ts'
 import { chartDrawings } from './chart-drawings.ts'
 import { labelledFrame, owned } from './paint-fill.ts'
 import { paintingFor, type PageWork } from './page-work.ts'
@@ -32,19 +33,21 @@ export function drawChartFrame(
     tree === undefined
       ? { opened: { kind: 'kept' as const, why: 'Its file is not there' }, notes: [] }
       : openToDraw(tree)
-  if (opened.kind === 'kept')
+  const mixed = opened.kind === 'kept' && tree !== undefined ? scatterGuides(tree, (why) => work.note(why)) : undefined
+  const chart = opened.kind === 'kept' ? mixed?.bars : opened.chart
+  if (chart === undefined)
     return {
       targets: [],
       instructions: standIn(
         'Chart',
-        `A chart is not drawn, and a frame stands in its place. ${opened.why}`,
+        `A chart is not drawn, and a frame stands in its place. ${opened.kind === 'kept' ? opened.why : ''}`,
         position,
         of,
         work,
       ),
     }
   const { instructions, notExact, targets } = drawChart(
-    opened.chart,
+    chart,
     localBox(position),
     work.cache.fonts,
     {
@@ -54,6 +57,7 @@ export function drawChartFrame(
     },
     'page',
     chartDrawings(tree, position, of, work),
+    mixed?.guides,
   )
   for (const note of [...notExact, ...notes]) work.note(note)
   return { targets, instructions: [{ kind: 'group', matrix: [1, 0, 0, 1, 0, 0], inside: instructions, ...owned(of) }] }
