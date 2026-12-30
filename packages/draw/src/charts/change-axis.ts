@@ -121,6 +121,7 @@ function changedAxis(
           : { code: change.format, linked: false },
     title: titleWith(axis.title, change.title, (text) => axisTitle(text, size, upright), retitled),
     hidden: change.shown === undefined ? axis.hidden : !change.shown,
+    deleted: change.shown === undefined ? axis.deleted : undefined,
     labels: change.labels ?? axis.labels,
     backwards: change.backwards ?? axis.backwards,
     unit:

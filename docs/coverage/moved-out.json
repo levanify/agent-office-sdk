@@ -599,7 +599,7 @@
     {
       "path": "packages/checks/factory/expanded/catalog-digests.data.ts",
       "before": "bb816e45303f90796874dadfdfd1f90a71cef0b5ee81472b41d5c95c314dbb62",
-      "now": "786cd2228df751f0d4c994563da3a30681a5c8370cf286c7d8f9c0d12d973ac6"
+      "now": "cd670492d35e4278fea389a11be7cc4c06e29bae2804f6826281beb002842a6e"
     },
     {
       "path": "packages/checks/factory/expanded/catalog.ts",
@@ -2454,7 +2454,7 @@
     {
       "path": "packages/draw/src/charts/change-axis.ts",
       "before": "edff6e0b505e722fe42e69280ee700685c3f840ae5a5e5514ddcee29b515e6dc",
-      "now": "86e989d7be4189639f353509dea2e134d4fe0a0677afe842152a7ddc3d13ea1f"
+      "now": "49705c2ca47e6dc470274a9e75d3b0de2bae6d4374b18e30a9d61f6821dbb392"
     },
     {
       "path": "packages/server/src/deploy/worker-slot.ts",
