@@ -19,6 +19,7 @@
 - Share price charts without high-low lines, or without bars from open to close, are drawn instead of a grey box. They still cannot be edited.
 - Horizontal bar charts with a scatter chart on top are drawn with their guide lines instead of an empty frame.
 - Bars and scatter points that share an axis are drawn on one scale.
+- Hiding a value scale of a chart with two scales keeps its bars and lines at their height in PowerPoint. The same holds when a line with its own scale is added.
 
 ## 0.1.0-beta.11
 
