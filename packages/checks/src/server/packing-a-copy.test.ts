@@ -112,9 +112,7 @@ describe('packing a copy of the repository', () => {
     for (const file of files) {
       const entry = async (path: string): Promise<string> =>
         (await promisify(execFile)('tar', ['-xOf', join(archives, file), 'package/' + path])).stdout
-      expect(z.object({ license: z.string() }).parse(JSON.parse(await entry('package.json'))).license).toBe(
-        'Apache-2.0',
-      )
+      expect(z.object({ license: z.string() }).parse(JSON.parse(await entry('package.json'))).license).toBe('MIT')
       expect(await entry('LICENSE')).toBe(license)
       expect(await entry('THIRD-PARTY-LICENCES.txt')).toContain('Sample font notice')
     }
