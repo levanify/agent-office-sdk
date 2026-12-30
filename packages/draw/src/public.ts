@@ -234,7 +234,7 @@ export { addedChart, ChartMade, ChartName, copiedChart } from './changing/charts
 export { ChartAt, ChartSize } from './changing/chart-words.ts'
 export { chartTargetAt, type ChartTarget, drawChart, type DrawnChart } from './charts/draw-chart.ts'
 export { plainTheme, shadeOf, type ChartTheme, type Shade } from './charts/theme-colours.ts'
-export { chartSays, type ChartSays } from './charts/chart-says.ts'
+export { chartInputs, hasRoundedInput, chartSays, type ChartSays } from './charts/chart-says.ts'
 export { inShort, linkedWords } from './charts/linked-words.ts'
 export type { House } from './charts/defaults.ts'
 export { holdsDerived, planOf, type DataPlan, type PlacesAt, type Planned, type PlacesOf } from './charts/data-plan.ts'

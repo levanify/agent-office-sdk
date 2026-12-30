@@ -1,0 +1,11 @@
+{
+  "id": "TC03",
+  "kind": "red",
+  "build": "b78ec98bf2a434a64c9a0fd0b121214c51b08cd5",
+  "run": "bun test --timeout=120000 packages/checks/src/decks/chart-data-read.test.ts",
+  "fixture": "H14 points to the exact chart data for a hidden zero beside a blank [cap:TC03]",
+  "expected": "expect(",
+  "actual": "AssertionError: expect(received).toContain(expected)\n\nExpected to contain: \"Chart data of Slide 1/Sales\"\nReceived: \"A column chart\\nLabel | Sales\\nEmpty | missing\\nActual | \\n1 number is missing, and shown as a gap\"",
+  "file": "packages/checks/src/decks/chart-data-read.test.ts",
+  "title": "H14 points to the exact chart data for a hidden zero beside a blank [cap:TC03]"
+}

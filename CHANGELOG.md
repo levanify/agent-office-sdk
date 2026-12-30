@@ -23,6 +23,7 @@
 - Hiding a value scale of a chart with two scales keeps its bars and lines at their height in PowerPoint. The same holds when a line with its own scale is added.
 - The warning that new words cover old ones looks at the place where the words are drawn, also when they are centred or right-aligned.
 - Replacing the data of a slide chart now reports numbers, series and workbook links that the edit removed.
+- An agent that reads a slide chart is told when figures are rounded, scaled or hidden, and can ask for the exact ones.
 
 ## 0.1.0-beta.11
 

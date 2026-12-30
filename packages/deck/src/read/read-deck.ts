@@ -14,7 +14,15 @@ import { printMaster } from '../model/print-master.ts'
 import { isRefusal, refuse, placeFrom, type Place, type Refusal, type Role } from '@office/core'
 import { fitRanges } from '../layout/fit-ranges.ts'
 import { drawPage } from '../layout/draw-page.ts'
-import { ParagraphCache, type FontBook, type SessionRead, type SourceKind, type TraceStep } from '@office/draw'
+import {
+  chartInputs,
+  openChart,
+  ParagraphCache,
+  type FontBook,
+  type SessionRead,
+  type SourceKind,
+  type TraceStep,
+} from '@office/draw'
 import { hidesNothing, shownDeck } from '../model/shown-deck.ts'
 import type { DeckReader } from '../model/deck.ts'
 import { contentOf, seesNotes, type Content, type TextEntry } from './content.ts'
@@ -75,6 +83,19 @@ function marksOf(deck: DeckReader, anchors: readonly (string | undefined)[]): Re
 export function read(full: DeckReader, asked: ReadAsk, fonts?: FontBook): DeckPart | Refusal {
   const ask = { ...asked, place: partOf(asked.place) }
   const deck = seesNotes(ask.role) || ask.what === 'comments' || hidesNothing(full) ? full : shownDeck(full, [])
+  if (ask.what === 'object' && ask.place?.startsWith('Chart data of ')) {
+    const place = ask.place.slice('Chart data of '.length),
+      where = found(deck, place)
+    if (isRefusal(where)) return where
+    if (where.shape?.kind !== 'chart' || where.cell !== undefined) return refuse('invalid', 'Choose a chart')
+    const id = anchorOf(where),
+      files = deck.charts.files(id),
+      opened = files === undefined ? undefined : openChart(files)
+    if (opened === undefined || opened.kind === 'kept') return refuse('unsupported', 'The chart data could not be read')
+    const text = chartInputs(opened.chart)
+    const { items, next } = cut([{ id, place, kind: 'chartData', text }], ask)
+    return { objects: items, marks: marksOf(deck, [id]), ...next }
+  }
   if (ask.what === 'object' && ask.place?.startsWith('Proofing ')) {
     if (!seesNotes(ask.role)) return refuse('not_allowed', 'Only editors can request corrections')
     const [, language, name] = /^Proofing (en-US|en-GB) of (.+)$/.exec(ask.place) ?? []
