@@ -503,8 +503,13 @@
       "reason": "helper"
     },
     {
+      "path": "packages/checks/src/documents/still-true.ts",
+      "digest": "83affa63165ff2eaf9ba8e1d3c57daefca9fc7dfd1c7e7113b219f6a1351fae4",
+      "reason": "helper"
+    },
+    {
       "path": "packages/checks/src/documents/what-viewers-get.test.ts",
-      "digest": "1e8750f53135615314d9e25564a262609a8fb13653c47d315f953cd8370281d9",
+      "digest": "db2a6ae674a1a69983ecaddc27d55b2701f2dfb8fb55169fed658a462dfd25c7",
       "reason": "test"
     },
     {

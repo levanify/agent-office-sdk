@@ -277,7 +277,11 @@ describe('what a viewer of a document can reach', () => {
           `<w:t>${other}</w:t>`,
         )
       const came = packFiles(
-        [...parts].map(([path, bytes]) => ({ path, bytes: path === main ? bytesOfText(text) : bytes })),
+        [...parts].map(([path, bytes]) => ({
+          path,
+          bytes: path === main ? bytesOfText(text) : bytes,
+          squeeze: true,
+        })),
       )
       const told = cameBack({ mine, gave, came, name: 'Read.docx', now: settling.now, ids: request.ids })
       if ('refused' in told) throw new Error(told.message)
@@ -288,6 +292,28 @@ describe('what a viewer of a document can reach', () => {
       expect(file.reader.margin.comments.map((c) => c.text)).toEqual(['SECRET?'])
     },
   )
+  it('P11 M01 keeps a comment that Word put on hidden words from others, also when the words change', () => {
+    const file = from(p(run('Open '), run('SECRET', gone)) + p(run('Last')))
+    does(
+      file,
+      { edit: 'addComment', at: 'paragraph 1 "SECRET"', text: 'SECRET?' },
+      { edit: 'addComment', at: 'paragraph 1 "Open"', text: 'Why open?' },
+    )
+    const fromWord = new OpenArtifact<DocReader, Doc>(
+        doc,
+        saveSnapshot(readDocument(writeDocument(file.reader).bytes, 'Read').doc),
+      ),
+      seen = (): readonly string[] =>
+        openSnapshot(snapshotFor(fromWord.reader, 'commenter')).margin.comments.map((c) => c.text)
+    expect(fromWord.reader.margin.comments.map((c) => fromWord.reader.addressOf(c.at) ?? '').toSorted()).toEqual([
+      'paragraph 1 "Open"',
+      'paragraph 1 "SECRET"',
+    ])
+    expect([seen(), shows(fromWord, 'commenter')]).toEqual([['Why open?'], false])
+    does(fromWord, setText('paragraph 1'))
+    expect([seen().includes('SECRET?'), shows(fromWord, 'commenter')]).toEqual([false, false])
+    expect(fromWord.reader.margin.comments.map((c) => c.text).toSorted()).toEqual(['SECRET?', 'Why open?'])
+  })
   it('P11 L06 forgets a linked number that is hidden', () => {
     const file = from(p(run('Net ')) + p(run('Last')))
     does(
