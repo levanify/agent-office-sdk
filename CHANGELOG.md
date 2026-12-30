@@ -5,6 +5,7 @@
 ### Fixed
 
 - Labels on a chart use the same units as their axis. With an axis in thousands, 96,000 is labelled 96, as in PowerPoint.
+- Legends of pie and doughnut charts, and of charts with one series in several colours, keep a name unless the file deletes it.
 
 ## 0.1.0-beta.11
 
