@@ -1,0 +1,1 @@
+For #52, validate Boolean spellings and the enumeration belonging to each chart attribute. Include the rejected setting, value and containing part. Keep allowed omissions, correct spellings and vendor extension payloads intact. Warn on the permissive export without rewriting the file.

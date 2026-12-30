@@ -11,6 +11,7 @@
 - A chart with a hidden second axis keeps the names under its bars.
 - Labels moved away from their point on a line or scatter chart keep the line that joins them to it.
 - Chart labels that take their text from a cell show it, also when a single label has its own settings.
+- A chart setting with a value that Office does not allow gives a warning that names it.
 
 ## 0.1.0-beta.11
 
