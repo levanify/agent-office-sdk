@@ -3,12 +3,21 @@ import type { Frame, Instruction } from '../model/drawing.ts'
 import { rectangle } from '../text/draw-line.ts'
 import { valueOf } from './assembled.ts'
 import { contentWords, placeWords } from './chart-rules.data.ts'
-import type { Data, Dots, Labels, Line } from './chart-spec.ts'
+import type { Data, Dots, Labels, Line, PointLabel } from './chart-spec.ts'
 import { formatAt, formatOf, shown } from './formats-of-values.ts'
 import type { ChartWords, Side, WordStyle, Written } from './chart-words.ts'
 import type { LookPainter } from './paint-looks.ts'
 import { withWords } from './looks.ts'
 import { manual } from './plot-space.ts'
+
+export function labelPosition(all: Labels, own: PointLabel | undefined, usual: string): string {
+  const parts = own === undefined || own.gone === true || own.tint !== undefined ? undefined : own.parts
+  return (
+    valueOf(parts === undefined ? undefined : { name: 'c:dLbl', attributes: {}, children: parts }, 'c:dLblPos') ??
+    (all.place === undefined ? undefined : placeWords.get(all.place)) ??
+    usual
+  )
+}
 
 export interface Asked {
   readonly barEdge?: boolean
@@ -155,10 +164,7 @@ export class LabelPainter {
             style,
           )
         : this.#words.rich(rich, style, this.#whole.width / 3, field)
-    const placed =
-        valueOf(parts === undefined ? undefined : { name: 'c:dLbl', attributes: {}, children: parts }, 'c:dLblPos') ??
-        (all.place === undefined ? undefined : placeWords.get(all.place)) ??
-        p.usual,
+    const placed = labelPosition(all, own, p.usual),
       usual = p.place(placed),
       layout = part('c:layout'),
       dx = manual(layout, 'c:x'),
