@@ -5,6 +5,7 @@
 ### Fixed
 
 - Labels on a chart use the same units as their axis. With an axis in thousands, 96,000 is labelled 96, as in PowerPoint.
+- Horizontal bar charts with a scatter chart on top are drawn with their guide lines instead of an empty frame.
 
 ## 0.1.0-beta.10 (29 December 2026)
 
