@@ -5,6 +5,8 @@
 ### Fixed
 
 - Labels on a chart use the same units as their axis. With an axis in thousands, 96,000 is labelled 96, as in PowerPoint.
+- Scatter charts show their horizontal error bars. Those based on standard error or standard deviation are still left out, with a warning.
+- A label at the end of a stacked bar stays when the axis cuts off the part of the bar that carries it.
 - Scatter charts keep the line between their points when a series has no style of its own, as in decks made with python-pptx. A line that is switched off stays off.
 
 ## 0.1.0-beta.11

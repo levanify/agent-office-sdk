@@ -1,0 +1,1 @@
+TC11. Render horizontal scatter uncertainty using each x value and its own indexed positive and negative errors. Keep the y interval and direction of each cap. Check positions and widths against the two independent scales. Report missing or clipped horizontal ranges.

@@ -38,6 +38,7 @@ Research, in [research/](research/):
 | [validation-and-rendering.md](research/validation-and-rendering.md) | File checkers, repair problems, LibreOffice |
 | [test-files.md](research/test-files.md) | What the test models contain |
 | [univer.md](research/univer.md), [ooxml.md](research/ooxml.md) | The reference products and the Office formats |
+| [ooxml-quirks.md](research/ooxml-quirks.md) | What Office files leave unsaid, and what we got wrong. Read it before you change how something is drawn |
 | [collaboration-and-sites.md](research/collaboration-and-sites.md) | Live editing, merging, sites |
 | [search-and-permissions.md](research/search-and-permissions.md) | Search and access control |
 | [mcp-and-plugins.md](research/mcp-and-plugins.md) | Working inside Claude and other chat apps |
