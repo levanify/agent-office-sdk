@@ -199,6 +199,20 @@ const jumps: Readonly<Record<Step, readonly number[]>> = {
 }
 
 const mostDays = 2_000
+function calendarTicks(first: number, last: number, months: number, from1904: boolean): number[] {
+  const start = inSteps(first, 'months', from1904)
+  const end = inSteps(last, 'months', from1904)
+  const every = Math.max(months, Math.ceil((end - start) / mostDays / months) * months)
+  const day = calendarOf(first, from1904).day
+  const ticks = [first]
+  for (let m = start + every; m <= end; m += every) {
+    const next = serialAt(m, 'months', from1904)
+    const following = serialAt(m + 1, 'months', from1904)
+    const serial = Math.min(next + day - 1, following - 1)
+    if (serial <= last) ticks.push(serial)
+  }
+  return ticks
+}
 export function categoriesOf(spec: ChartSpec, axes: Axes, count: number, most: number): Categories {
   const { x, y } = axes,
     labels = spec.plot.kind === 'dots' ? undefined : spec.plot.rows.labels,
@@ -216,23 +230,20 @@ export function categoriesOf(spec: ChartSpec, axes: Axes, count: number, most: n
       span = last - least + (y.between ? 1 : last === least ? 1 : 0),
       place = (u: number): number => flip((u - least + (y.between ? 0.5 : 0)) / span)
     const major = stepIn(x, 'c:majorTimeUnit'),
-      asked =
-        x.every === undefined
-          ? undefined
-          : x.every *
-            (major === 'years' && step === 'months'
-              ? 12
-              : major === 'years' && step === 'days'
-                ? 365
-                : major === 'months' && step === 'days'
-                  ? 30
-                  : 1),
+      asked = x.every === undefined ? undefined : x.every * (major === 'years' && step === 'months' ? 12 : 1),
       every = Math.ceil(
         Math.max(1, span / mostDays, asked ?? jumps[step].find((j) => span / j <= most) ?? span / Math.max(1, most)),
       )
-    const ticks = Array.from({ length: Math.floor((last - least) / every) + 1 }, (_, i) => {
-      const u = least + i * every,
-        row = rowOf.get(u) ?? -1
+    const stops =
+      step === 'days' &&
+      (major === 'years' || major === 'months') &&
+      asked !== undefined &&
+      Number.isInteger(asked) &&
+      asked > 0
+        ? calendarTicks(least, last, asked * (major === 'years' ? 12 : 1), spec.from1904)
+        : Array.from({ length: Math.floor((last - least) / every) + 1 }, (_, i) => least + i * every)
+    const ticks = stops.map((u) => {
+      const row = rowOf.get(u) ?? -1
       return { at: place(u), row, serial: serials[row] ?? serialAt(u, step, spec.from1904) }
     })
     return {
