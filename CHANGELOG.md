@@ -5,7 +5,13 @@
 ### Fixed
 
 - Labels on a chart use the same units as their axis. With an axis in thousands, 96,000 is labelled 96, as in PowerPoint.
+- Scatter charts show their horizontal error bars. Those based on standard error or standard deviation are still left out, with a warning.
+- A label at the end of a stacked bar stays when the axis cuts off the part of the bar that carries it.
 - Chart labels that take their text from a cell show it, also when a single label has its own settings.
+
+## 0.1.0-beta.11
+
+The files say `0.1.10`. Agent Kit can open a file by stable ID and distinguish reads, keyed creation and actions that require checking the result. The existing editing engines, permission checks, revision checks and evidence stay in force. The previous beta remains available for rollback.
 
 ## 0.1.0-beta.10 (29 December 2026)
 
