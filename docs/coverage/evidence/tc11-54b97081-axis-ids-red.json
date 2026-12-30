@@ -1,0 +1,11 @@
+{
+  "id": "TC11",
+  "kind": "red",
+  "build": "54b9708169091f0cb1d604df57670d0819d8cd5d",
+  "run": "bun test --timeout=120000 packages/checks/src/charts/office-axis-ids.test.ts packages/checks/src/charts/office-label-flags.test.ts -t 'preserves ECMA|rejects every'",
+  "fixture": "H06 rejects every out-of-range declaration and reference on a linked combo axis per MS-OI29500 2.1.1432 and 2.1.1446 [cap:TC11]",
+  "expected": "+ []",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n- [\n-   \"c:axId\",\n-   \"c:axId\",\n-   \"c:crossAx\",\n- ]\n+ []\n\n- Expected  - 5\n+ Received  + 1",
+  "file": "packages/checks/src/charts/office-axis-ids.test.ts",
+  "title": "H06 rejects every out-of-range declaration and reference on a linked combo axis per MS-OI29500 2.1.1432 and 2.1.1446 [cap:TC11]"
+}
