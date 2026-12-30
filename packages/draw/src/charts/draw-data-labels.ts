@@ -81,15 +81,21 @@ export class LabelPainter {
   readonly #looks: LookPainter
   readonly #whole: Frame
   readonly #from1904: boolean
+  readonly #byKey = new WeakMap<readonly PointLabel[], ReadonlyMap<number, PointLabel>>()
   constructor(words: ChartWords, looks: LookPainter, whole: Frame, from1904: boolean) {
     this.#words = words
     this.#looks = looks
     this.#whole = whole
     this.#from1904 = from1904
   }
+  #pointLabel(points: readonly PointLabel[], key: number): PointLabel | undefined {
+    const known = this.#byKey.get(points) ?? new Map(points.toReversed().map((point) => [point.key, point]))
+    this.#byKey.set(points, known)
+    return known.get(key)
+  }
   ready(p: Labelled, all: Labels | undefined): ReadyLabel | undefined {
     if (all === undefined) return undefined
-    const own = all.points.find((x) => x.key === p.key),
+    const own = this.#pointLabel(all.points, p.key),
       tint = own?.gone === true ? undefined : own?.tint,
       parts = own === undefined || own.gone === true || own.tint !== undefined ? undefined : own.parts,
       part = (name: string): Element | undefined => parts?.find((e) => e.name === name)
