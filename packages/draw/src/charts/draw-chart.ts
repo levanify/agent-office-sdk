@@ -1,3 +1,4 @@
+import { pointLeader } from './point-leader.ts'
 import { child, element, type Element } from '@office/ooxml'
 import type { FontBook } from '../fonts/font-book.ts'
 import type { Frame, Instruction } from '../model/drawing.ts'
@@ -110,7 +111,7 @@ function drawGroups(
     }
   })
 }
-function labelsFor(spec: ChartSpec, drawn: readonly Drawn[], { labels }: Pens): readonly Instruction[] {
+function labelsFor(spec: ChartSpec, drawn: readonly Drawn[], { labels, looks }: Pens): readonly Instruction[] {
   const { plot } = spec,
     list = shownSeries(spec),
     all = new Map(seriesOf(spec).map((s) => [s.number, { series: s, name: nameOf(s, list.indexOf(s)) }])),
@@ -158,7 +159,15 @@ function labelsFor(spec: ChartSpec, drawn: readonly Drawn[], { labels }: Pens): 
     if (align === undefined || marks[0] === undefined || !align.has(marks[0].series))
       return marks.flatMap((m) => {
         const label = ready(m)
-        return label === undefined ? [] : labels.draw(label)
+        if (label === undefined) return []
+        const series = all.get(m.series)?.series
+        const line =
+          plot.kind === 'dots' ||
+          (plot.kind === 'axes' &&
+            plot.groups.some((g) => g.kind === 'line' && g.series.some((s) => s.number === m.series)))
+        return line
+          ? [...pointLeader(series?.labels, label, m.place('ctr'), looks), ...labels.draw(label)]
+          : labels.draw(label)
       })
     const items = marks.flatMap((m) => {
       const label = ready(m)
