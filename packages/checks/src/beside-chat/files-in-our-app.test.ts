@@ -447,7 +447,6 @@ describe('working in a file in our own app', () => {
     ])
     await context.close()
   })
-
   it('L01 P04 asks the person before an edit shows numbers to somebody who could not see them', async () => {
     const hidden = idIn(await boss.do('create', { type: 'spreadsheet', title: 'Salaries' })),
       open = await model('Open to Ben')

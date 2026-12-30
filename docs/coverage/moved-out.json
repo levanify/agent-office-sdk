@@ -599,7 +599,7 @@
     {
       "path": "packages/checks/factory/expanded/catalog-digests.data.ts",
       "before": "bb816e45303f90796874dadfdfd1f90a71cef0b5ee81472b41d5c95c314dbb62",
-      "now": "1d79942b4e9f779a3cb4c66c69f69e0a39b534025a732dc98b8014a1476bdf24"
+      "now": "51c84766a8eb76dfbe651364fb3e8e3a5643a6a1f3a920193e382758483f1e05"
     },
     {
       "path": "packages/checks/factory/expanded/catalog.ts",
@@ -689,7 +689,7 @@
     {
       "path": "packages/checks/src/beside-chat/agent-beside.test.ts",
       "before": "d90123089b2531c35f3315c7b0c649a5565091420486352477f2c03165cfb1b2",
-      "now": "7f623cbe9feb08b1a870bb0215f2470ac3af72a9f024c568527ccc0284258855"
+      "now": "0a15e9be98f1b97fb43d8ca3dbe7152bfed9564ffe555caa87e4cf03d24fb28f"
     },
     {
       "path": "packages/checks/src/beside-chat/bates.test.ts",
@@ -729,7 +729,7 @@
     {
       "path": "packages/checks/src/beside-chat/files-in-our-app.test.ts",
       "before": "cb26ed8948285d642ba5ccf5ce7acd8c1b0a547293cae990e66ae104e8d6b0e9",
-      "now": "b049e9ebfbc57ffa914b3165ee7116db5c400f01ba71b63df717392f61465166"
+      "now": "fb779021dc86e5443608a56d5969eb92d87b04003c2a00f199451c3461cecf4f"
     },
     {
       "path": "packages/checks/src/beside-chat/fill.test.ts",

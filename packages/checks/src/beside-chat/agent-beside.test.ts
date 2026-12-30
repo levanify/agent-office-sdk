@@ -30,6 +30,11 @@ describe('an agent at work beside a chat', () => {
     await page.getByLabel('Message').fill(text)
     await page.getByRole('button', { name: 'Send', exact: true }).click()
   }
+  const raises = async (page: Page, place: string): Promise<void> => {
+    await toCell(page, place)
+    await until(() => page.locator('.about').innerText(), expect.stringContaining(`Sheet1!${place}`))
+    await ask(page, 'Raise what I selected by 10%')
+  }
   const newest = async (type: string): Promise<string> =>
     listIn(await nia.do('search', {}), 'results', Item).find((item) => item.type === type)?.id ?? ''
   const folders = async (): Promise<number> => {
@@ -133,8 +138,7 @@ describe('an agent at work beside a chat', () => {
     const { page, context } = await opens()
     await builds(page)
     const id = await newest('spreadsheet')
-    await toCell(page, 'B2:C2')
-    await ask(page, 'Raise what I selected by 10%')
+    await raises(page, 'B2:C2')
     await toCell(page, 'E5')
     await page.keyboard.type('still')
     await gate.pass()
@@ -163,8 +167,7 @@ describe('an agent at work beside a chat', () => {
         values: Array.from({ length: rows }, (_, row) => [row === 0 ? 0.0123 : row === 1 ? '=G1*2' : 100, 'as it is']),
       },
     ])
-    await toCell(page, `G1:H${rows}`)
-    await ask(page, 'Raise what I selected by 10%')
+    await raises(page, `G1:H${rows}`)
     await gate.pass()
     await page.getByText('went up by 10%').waitFor()
     await page.getByText('1199 numbers changed by 10%').waitFor()
@@ -195,8 +198,7 @@ describe('an agent at work beside a chat', () => {
     const { page, context } = await opens()
     await builds(page)
     const id = await newest('spreadsheet')
-    await toCell(page, 'B2:C2')
-    await ask(page, 'Raise what I selected by 10%')
+    await raises(page, 'B2:C2')
     await gate.pass()
     await page.getByText('went up by 10%').waitFor()
     await page.getByRole('gridcell', { name: '1485', exact: true }).waitFor()
