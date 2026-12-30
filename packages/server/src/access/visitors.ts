@@ -19,6 +19,8 @@ export interface Place {
   readonly name: string
   readonly kind: 'organisation' | 'alone' | 'shared'
 }
+type Agent = Exclude<Awaited<ReturnType<People['agent']>>, Response>
+const mostAgents = 500
 interface Known {
   readonly identity: Identity
   readonly agent:
@@ -39,6 +41,7 @@ export class Visitors {
   readonly #people: People
   readonly #origin: string
   readonly #crowd: Crowd
+  readonly #agents = new Map<string, Agent | undefined>()
   constructor(people: People, origin: string, crowd: Crowd) {
     this.#people = people
     this.#origin = origin
@@ -117,8 +120,20 @@ export class Visitors {
   readonly tellWhatAgentsDo = async (key: string, done: Parameters<People['record']>[1]): Promise<void> => {
     const shown = Key.parse(JSON.parse(key))
     if (shown.authorization === undefined) return
-    const its = await this.#people.agent(this.#request(shown))
-    if (!(its instanceof Response)) this.#people.record(its, done)
+    if (!this.#agents.has(shown.authorization)) await this.#agent(shown, shown.authorization)
+    const its = this.#agents.get(shown.authorization)
+    if (its !== undefined) this.#people.record(its, done)
+  }
+  async #agent(shown: Shown, token: string): Promise<Agent | undefined> {
+    const said = await this.#people.agent(this.#request(shown)),
+      its = said instanceof Response ? undefined : said
+    this.#agents.delete(token)
+    this.#agents.set(token, its)
+    for (const oldest of this.#agents.keys()) {
+      if (this.#agents.size <= mostAgents) break
+      this.#agents.delete(oldest)
+    }
+    return its
   }
 
   async #known(key: string): Promise<Known> {
@@ -136,12 +151,11 @@ export class Visitors {
     })
   }
   async #who(shown: Shown): Promise<Pick<Known, 'identity' | 'agent'> | undefined> {
-    const request = this.#request(shown),
-      person = await this.#people.who(request)
+    const person = await this.#people.who(this.#request(shown))
     if (person !== null) return { identity: person, agent: undefined }
     if (shown.authorization === undefined) return undefined
-    const its = await this.#people.agent(request)
-    return its instanceof Response
+    const its = await this.#agent(shown, shown.authorization)
+    return its === undefined
       ? undefined
       : { identity: its, agent: { ...its.agent, organisation: its.organization, scopes: its.scopes } }
   }
