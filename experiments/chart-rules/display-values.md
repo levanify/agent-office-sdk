@@ -1,0 +1,1 @@
+TC11. Honour the display unit of each series value axis when formatting data labels. Keep source values, explicit literal texts and other axes unchanged. Verify the same chart in full units and thousands, and a second scale with independent units.
