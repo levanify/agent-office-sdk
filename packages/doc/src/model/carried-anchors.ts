@@ -3,8 +3,9 @@ import type { Margin, MarginReader, SourceId } from '@office/draw'
 import { everyElement, type Element } from '@office/ooxml'
 import { readSpot, writeSpot, type Spot, type TextPart } from './address.ts'
 import type { DocReader } from './doc.ts'
+import { drawnWords } from './drawn-words.ts'
 import { markOf, textOffset, type BlockId } from './ids.ts'
-import { tagOf } from './inline.ts'
+import { objectCharacter, tagOf } from './inline.ts'
 import type { AnchorStep, CarryStep } from './steps.ts'
 import { idOf } from './tree.ts'
 
@@ -64,38 +65,52 @@ export function reachAfter(had: string, has: string, { from, to }: Reach): Reach
 const placed = (block: BlockId, { from, to }: Reach, text: string): UserText =>
   writeSpot(to > from ? { block, words: { from: textOffset(from), to: textOffset(to), was: markOf(text) } } : { block })
 
-interface Worded extends Anchor {
+interface Place extends Reach {
+  readonly paragraph: Element
+  readonly text: string
+}
+const wordsOf = ({ text, from, to }: Place): string => text.slice(from, to)
+export const isDrawn = (doc: DocReader, at: Place): boolean =>
+  drawnWords(doc, at.paragraph, at.from, at.to) === wordsOf(at).replaceAll(objectCharacter, '')
+export const comesToLight = (doc: DocReader, before: Place, after: Place): boolean =>
+  wordsOf(before) !== wordsOf(after) && !isDrawn(doc, before) && isDrawn(doc, after)
+interface Standing extends Anchor {
   readonly block: BlockId
-  readonly words: TextPart
+  readonly words: TextPart | undefined
 }
 export function anchorsAfter(doc: DocReader, before: Element, after: Element): AnchorsAfter {
-  const worded = anchorsOf(doc.margin).flatMap((a): readonly Worded[] => {
+  const standing = anchorsOf(doc.margin).flatMap((a): readonly Standing[] => {
     const spot = readSpot(a.at)
-    return spot?.words === undefined ? [] : [{ ...a, block: spot.block, words: spot.words }]
+    return spot === undefined || spot.drawing !== undefined || spot.inside !== undefined
+      ? []
+      : [{ ...a, block: spot.block, words: spot.words }]
   })
-  if (worded.length === 0) return { moved: [], lost: [] }
-  const wanted = new Set<string>(worded.map((a) => a.block)),
-    textsIn = (e: Element): ReadonlyMap<string, string> =>
+  if (standing.length === 0) return { moved: [], lost: [] }
+  const wanted = new Set<string>(standing.map((a) => a.block)),
+    textsIn = (e: Element): ReadonlyMap<string, Omit<Place, keyof Reach>> =>
       new Map(
         [...everyElement(e)].flatMap((p) => {
           const id = p.name === 'w:p' ? idOf(p) : undefined
-          return id === undefined || !wanted.has(id) ? [] : [[id, doc.inline(p).text] as const]
+          return id === undefined || !wanted.has(id) ? [] : [[id, { paragraph: p, text: doc.inline(p).text }] as const]
         }),
       )
   const had = textsIn(before),
     has = textsIn(after)
   const moved: Anchor[] = [],
     lost: SourceId[] = []
-  for (const { of, block, words } of worded) {
+  for (const { of, block, words } of standing) {
     const old = had.get(block),
       next = has.get(block)
-    if (old === undefined || next === undefined || old === next || markOf(old) !== words.was) continue
-    const reach = reachAfter(old, next, words),
-      source = reach.to > reach.from ? undefined : doc.margin.sources.find((s) => s.id === of)
+    if (old === undefined || next === undefined || old.text === next.text) continue
+    if (words !== undefined && markOf(old.text) !== words.was) continue
+    const reach = words === undefined ? { from: 0, to: next.text.length } : reachAfter(old.text, next.text, words),
+      isGone =
+        (words !== undefined && reach.to <= reach.from) ||
+        comesToLight(doc, { ...old, ...(words ?? { from: 0, to: old.text.length }) }, { ...next, ...reach }),
+      source = isGone ? doc.margin.sources.find((s) => s.id === of) : undefined
     if (source !== undefined) lost.push(source.id)
-    else if (reach.to <= reach.from && doc.margin.comments.some((c) => c.id === of))
-      moved.push({ of, at: deletedSelection })
-    else moved.push({ of, at: placed(block, reach, next) })
+    else if (isGone && doc.margin.comments.some((c) => c.id === of)) moved.push({ of, at: deletedSelection })
+    else if (words !== undefined) moved.push({ of, at: placed(block, reach, next.text) })
   }
   return { moved, lost }
 }
