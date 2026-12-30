@@ -1,0 +1,11 @@
+{
+  "id": "TC03",
+  "kind": "red",
+  "build": "be41321a5d63916291cc071d79c4f05b973a1ea6",
+  "run": "bun test --timeout=120000 packages/checks/src/decks/chart-scaled-figures.test.ts",
+  "fixture": "H14 points to the exact chart data when millions carry a letter [cap:TC03]",
+  "expected": "expect(",
+  "actual": "AssertionError: expect(received).toContain(expected)\n\nExpected to contain: \"Chart data of Slide 1/Sales\"\nReceived: \"A column chart\\nLabel | Sales\\nEmpty | missing\\nActual | 2.5m\\n1 number is missing, and shown as a gap\"",
+  "file": "packages/checks/src/decks/chart-scaled-figures.test.ts",
+  "title": "H14 points to the exact chart data when millions carry a letter [cap:TC03]"
+}
