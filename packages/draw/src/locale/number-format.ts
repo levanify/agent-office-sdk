@@ -137,12 +137,15 @@ const onlyNegative = (condition: Condition | undefined): boolean =>
   ((condition.value < 0 && (condition.compare === '<' || condition.compare === '<=' || condition.compare === '=')) ||
     (condition.value === 0 && condition.compare === '<'))
 
+const showsMinus = ({ pieces }: Section): boolean => pieces.some((p) => p.kind === 'text' && /[-−–(]/.test(p.text))
 export function roundsNumber(value: number, format: string): boolean {
-  const section = choose(value, readFormat(format))?.section
+  const chosen = choose(value, readFormat(format)),
+    section = chosen?.section
   if (section === undefined) return true
+  if (section.kind === 'date' || section.kind === 'system_date' || section.kind === 'system_time') return false
+  if (section.shift < 0 || (value < 0 && chosen?.signed === false && !showsMinus(section))) return true
   if (section.kind === 'general' || section.kind === 'text') return Number(generalText(value)) !== value
   if (section.kind === 'fraction') return fractionRounds(value, section)
-  if (section.kind !== 'number' && section.kind !== 'scientific') return false
   if (!section.pieces.some((p) => p.kind === 'digit')) return true
   if (value === 0) return !section.pieces.some((p) => p.kind === 'digit' && p.mark === '0')
   const x = decimalOf(value),

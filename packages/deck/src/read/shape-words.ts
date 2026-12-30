@@ -46,7 +46,7 @@ export function chartWords(deck: DeckReader, slide: SlideEntry, shape: ShapeView
     title === '' ? `A ${kind} chart` : `A ${kind} chart: ${title}`,
     ...(!original && hasRoundedInput(opened.chart)
       ? [
-          `Some figures are rounded or hidden. For the exact ones, read Chart data of ${shapeAddress(deck, slide, shape)}`,
+          `Some figures are rounded, scaled or hidden. For the exact ones, read Chart data of ${shapeAddress(deck, slide, shape)}`,
         ]
       : []),
     columns.join(' | '),
