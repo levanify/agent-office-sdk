@@ -9,7 +9,7 @@ import { rectangle } from '../text/draw-line.ts'
 import { valueOf } from './assembled.ts'
 import type { Chart } from './chart.ts'
 import { clustered, isRound, ruleOf, seriesOf } from './chart.ts'
-import type { ChartSpec, Group, Plot, Title } from './chart-spec.ts'
+import type { ChartSpec, Group, Plot } from './chart-spec.ts'
 import { chartTargets, type ChartTarget } from './chart-targets.ts'
 import { drawAxis, drawGrid, type Trended } from './draw-axes.ts'
 import { drawBars, type Drawn, type Mark } from './draw-bars.ts'
@@ -17,6 +17,7 @@ import { alignedLabels, LabelPainter, type ReadyLabel } from './draw-data-labels
 import { legendFor } from './draw-legend.ts'
 import { drawAreas, drawDots, drawLines } from './draw-lines.ts'
 import { drawRound } from './draw-pies.ts'
+import { drawTitle, titleOf, widestEdge } from './draw-title.ts'
 import { drawBlocks } from './draw-blocks.ts'
 import { drawRadar } from './draw-radar.ts'
 import { tableFor } from './draw-table.ts'
@@ -35,53 +36,13 @@ export interface DrawnChart {
   readonly instructions: readonly Instruction[]
   readonly notExact: readonly string[]
 }
-const widestEdge = 6,
-  tightest = 12
+const tightest = 12
 interface Pens {
   readonly words: ChartWords
   readonly looks: LookPainter
   readonly labels: LabelPainter
 }
 
-function titleOf(spec: ChartSpec, mixed: boolean): Title | undefined {
-  const list = shownSeries(spec),
-    [one] = list,
-    own = one === undefined ? 'Chart title' : nameOf(one, 0)
-  if (spec.title !== undefined)
-    return spec.title.text === '' && spec.title.rich === undefined
-      ? { ...spec.title, text: !mixed && list.length === 1 ? own : 'Chart title' }
-      : spec.title
-  return mixed || spec.titleGone || list.length !== 1 || one?.name === undefined
-    ? undefined
-    : { text: own, overlay: false }
-}
-function drawTitle(
-  title: Title,
-  whole: Frame,
-  { words, looks }: Pens,
-  sized: boolean,
-): { readonly instructions: readonly Instruction[]; readonly below: number } {
-  const base = { ...words.base, size: sized ? words.base.size * 1.2 : 18, bold: true },
-    style = words.style(title.words, base),
-    written =
-      title.rich === undefined
-        ? words.write(title.text, style, whole.width * 0.9)
-        : words.rich(title.rich, style, whole.width * 0.9),
-    x = manual(title.layout, 'c:x'),
-    y = manual(title.layout, 'c:y')
-  const left = x === undefined ? whole.x + (whole.width - written.width) / 2 : whole.x + x * whole.width,
-    top = y === undefined ? whole.y + widestEdge : whole.y + y * whole.height,
-    frame = { x: left - 4, y: top - 2, width: written.width + 8, height: written.height + 4 }
-  return {
-    instructions: [
-      ...(title.look === undefined
-        ? []
-        : looks.shape(rectangle(frame.x, frame.y, frame.width, frame.height), frame, title.look, {})),
-      ...words.put(written, left, top, 'start', 'start'),
-    ],
-    below: title.overlay ? 0 : top - whole.y + written.height + 6,
-  }
-}
 const depths: Readonly<Record<Group['kind'], number>> = {
   area: 0,
   column: 1,
