@@ -5,6 +5,8 @@
 ### Fixed
 
 - Labels on a chart use the same units as their axis. With an axis in thousands, 96,000 is labelled 96, as in PowerPoint.
+- Scatter charts show their horizontal error bars. Those based on standard error or standard deviation are still left out, with a warning.
+- A label at the end of a stacked bar stays when the axis cuts off the part of the bar that carries it.
 - Legends of pie and doughnut charts, and of charts with one series in several colours, keep a name unless the file deletes it.
 
 ## 0.1.0-beta.11
