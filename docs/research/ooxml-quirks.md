@@ -57,3 +57,13 @@ To add an entry, copy the last one, give it a short heading in the right area, a
 - **We assumed** A month was 30 days and a year was 365 days.
 - **Now** Step by whole months from the original date, clipping to the last day of shorter months. Half a year counts as six months. Fractional months retain the approximate day conversion.
 - **Proof** `packages/checks/src/charts/calendar-major.test.ts`, [#43](https://github.com/levanify/agent-office-sdk/issues/43)
+
+### Category names on a visible axis
+
+`c:cat / c:axId`
+
+- **Spec** §21.2.2.24 associates the category names with a series and §21.2.2.9 links each group to its axes.
+- **PowerPoint** Mac 16.118.1 shows the names on the visible axis even if a hidden axis comes first.
+- **We assumed** The first list of names in the file supplied the categories.
+- **Now** Prefer categories belonging to visible axes.
+- **Proof** `packages/checks/src/charts/visible-categories.test.ts`, [#44](https://github.com/levanify/agent-office-sdk/issues/44)

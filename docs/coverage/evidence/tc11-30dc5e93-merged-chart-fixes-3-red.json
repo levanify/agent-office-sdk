@@ -1,0 +1,11 @@
+{
+  "id": "TC11",
+  "kind": "red",
+  "build": "30dc5e93d743f3cf8819a718475b2fe8d11f8378",
+  "run": "bun test --timeout=120000 packages/checks/src/charts/merged-chart-fixes.test.ts",
+  "fixture": "H14 leaves a gap for a missing close in every stock layout and never draws it as zero [cap:TC11]",
+  "expected": "234.16",
+  "actual": "AssertionError: expect(received).toBeCloseTo(expected, precision)\n\nExpected: 234.16\nReceived: 358.9\n\nExpected precision: 2\nExpected difference: < 0.005\nReceived difference: 124.73999999999998",
+  "file": "packages/checks/src/charts/merged-chart-fixes.test.ts",
+  "title": "H14 leaves a gap for a missing close in every stock layout and never draws it as zero [cap:TC11]"
+}

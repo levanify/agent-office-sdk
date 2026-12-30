@@ -1,0 +1,11 @@
+{
+  "id": "TC11",
+  "kind": "red",
+  "build": "cb038aee7ee6e6523fa4990937ea215cf47fd380",
+  "run": "bun test --timeout=120000 packages/checks/src/charts/scatter-guides.test.ts",
+  "fixture": "H06 lists bar and scatter names once and honors hidden keys [cap:TC11]",
+  "expected": "expect(",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n-   \"Base\",\n-   \"Offer\",\n+   \"Chart\",\n  ]\n\n- Expected  - 2\n+ Received  + 1",
+  "file": "packages/checks/src/charts/scatter-guides.test.ts",
+  "title": "H06 lists bar and scatter names once and honors hidden keys [cap:TC11]"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "TC11",
+  "kind": "red",
+  "build": "2052c52701a6113e9c7b6a3c800faa6261b34f59",
+  "run": "bun test --timeout=120000 packages/checks/src/charts/stock-decorations.test.ts",
+  "fixture": "H14 draws each stock line and only the requested high-low lines and up-down bars [cap:TC11]",
+  "expected": "expect(",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: \"editable\"\nReceived: \"kept\"",
+  "file": "packages/checks/src/charts/stock-decorations.test.ts",
+  "title": "H14 draws each stock line and only the requested high-low lines and up-down bars [cap:TC11]"
+}

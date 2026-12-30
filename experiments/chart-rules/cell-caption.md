@@ -1,0 +1,1 @@
+For #41, point formatting must preserve explicitly enabled range labels and single-cell label text. Check the saved caches in the correct row. Disabled or deleted labels stay absent. Report unresolved links without substituting values.

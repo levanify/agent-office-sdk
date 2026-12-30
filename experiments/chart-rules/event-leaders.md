@@ -1,0 +1,1 @@
+TC11. For moved line or scatter point labels, read the Office 2012 leader switch and style across sibling extensions. Connect the plotted point to the nearest label edge. Disabled leaders must produce no connector. Check all four event dates against the native price chart.

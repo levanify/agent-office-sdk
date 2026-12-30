@@ -1,0 +1,11 @@
+{
+  "id": "TC11",
+  "kind": "red",
+  "build": "cb038aee7ee6e6523fa4990937ea215cf47fd380",
+  "run": "bun test --timeout=120000 packages/checks/src/charts/scatter-guides.test.ts",
+  "fixture": "H06 scales scatter guides against their own axis pair on a bar plot [cap:TC11]",
+  "expected": "expect(",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n- []\n+ [\n+   \"A chart is not drawn, and a frame stands in its place. It mixes kinds that we do not edit together\",\n+ ]\n\n- Expected  - 1\n+ Received  + 3",
+  "file": "packages/checks/src/charts/scatter-guides.test.ts",
+  "title": "H06 scales scatter guides against their own axis pair on a bar plot [cap:TC11]"
+}

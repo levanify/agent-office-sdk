@@ -1,0 +1,11 @@
+{
+  "id": "TC11",
+  "kind": "red",
+  "build": "135e39b58e01fa929fa6d861a6df1c0b0404a514",
+  "run": "bun test --timeout=120000 packages/checks/src/charts/chart-baseline.test.ts",
+  "fixture": "H14 keeps raised and lowered marks separate from amounts, titles and the text that follows [cap:TC11]",
+  "expected": "expect(",
+  "actual": "AssertionError: expect(received).toBeCloseTo(expected, precision)\n\nExpected: 4.2\nReceived: 0\n\nExpected precision: 2\nExpected difference: < 0.005\nReceived difference: 4.2",
+  "file": "packages/checks/src/charts/chart-baseline.test.ts",
+  "title": "H14 keeps raised and lowered marks separate from amounts, titles and the text that follows [cap:TC11]"
+}

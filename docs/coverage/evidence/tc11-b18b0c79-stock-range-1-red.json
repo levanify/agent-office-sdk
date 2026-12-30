@@ -1,0 +1,11 @@
+{
+  "id": "TC11",
+  "kind": "red",
+  "build": "b18b0c79c720a3d808f26d373f7436f852ec4b8e",
+  "run": "bun test --timeout=120000 packages/checks/src/charts/stock-range.test.ts",
+  "fixture": "H14 keeps a complete range and the other quotes when the open or close is missing [cap:TC11]",
+  "expected": "expect(",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n@@ -2,3 +2,2 @@\n    114.85714285714286,\n-   84.22857142857146,\n    91.8857142857143,\n\n- Expected  - 1\n+ Received  + 0",
+  "file": "packages/checks/src/charts/stock-range.test.ts",
+  "title": "H14 keeps a complete range and the other quotes when the open or close is missing [cap:TC11]"
+}

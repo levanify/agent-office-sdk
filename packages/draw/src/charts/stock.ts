@@ -198,7 +198,7 @@ export function stockNotes(spec: ChartSpec, group: Group): readonly string[] {
     ...(short === 0
       ? []
       : [
-          `${short} ${short === 1 ? 'row lacks' : 'rows lack'} some of ${short === 1 ? 'its' : 'their'} numbers, and ${short === 1 ? 'is' : 'are'} shown as a gap. Office may draw the numbers that are there`,
+          `${short} ${short === 1 ? 'row lacks' : 'rows lack'} some of ${short === 1 ? 'its' : 'their'} numbers. Rows without a high or low are shown as gaps. A missing open or close leaves the range visible`,
         ]),
     ...(impossible === undefined ? [] : [`${impossible}. The chart draws the numbers as they are`]),
   ]

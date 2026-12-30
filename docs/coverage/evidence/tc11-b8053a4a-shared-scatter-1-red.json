@@ -1,0 +1,11 @@
+{
+  "id": "TC11",
+  "kind": "red",
+  "build": "b8053a4aca8410338d67a8cb3293292b82ba3744",
+  "run": "bun test --timeout=120000 packages/checks/src/charts/shared-scatter.test.ts",
+  "fixture": "H06 locates joined scatter points on the shared bar or column axis [cap:TC11]",
+  "expected": "Received length: 0",
+  "actual": "AssertionError: expect(received).toHaveLength(expected)\n\nExpected length: 4\nReceived length: 0",
+  "file": "packages/checks/src/charts/shared-scatter.test.ts",
+  "title": "H06 locates joined scatter points on the shared bar or column axis [cap:TC11]"
+}
