@@ -41,8 +41,8 @@ function wordsOf({ position, text }: PlacedShape, box: Frame): Frame | undefined
   if (text === undefined || !hasWords(text.paragraphs)) return undefined
   const { lines } = text.layout
   if (position.rotation !== 0 || position.flipV || text.settings.turn !== 0 || lines.length === 0) return box
-  const left = Math.min(...lines.map((l) => l.left + l.line.start)),
-    right = Math.max(...lines.map((l) => l.left + l.line.start + l.line.width)),
+  const left = Math.min(...lines.map((l) => l.left + l.line.x)),
+    right = Math.max(...lines.map((l) => l.left + l.line.x + l.line.width)),
     top = Math.min(...lines.map((l) => l.top)),
     bottom = Math.max(...lines.map((l) => l.top + l.line.height))
   return { x: box.x + left, y: box.y + top, width: right - left, height: bottom - top }

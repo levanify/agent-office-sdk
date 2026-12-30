@@ -599,7 +599,7 @@
     {
       "path": "packages/checks/factory/expanded/catalog-digests.data.ts",
       "before": "bb816e45303f90796874dadfdfd1f90a71cef0b5ee81472b41d5c95c314dbb62",
-      "now": "cd670492d35e4278fea389a11be7cc4c06e29bae2804f6826281beb002842a6e"
+      "now": "af7edf81ed1fda9823bb2db9b2e284247cf409da0014231b2fb36affac7ae236"
     },
     {
       "path": "packages/checks/factory/expanded/catalog.ts",
@@ -2880,6 +2880,11 @@
       "path": "packages/checks/src/server/documents.test.ts",
       "before": "0019305fd86f76e3e89e0a0220b1d61b2093cec48a83111bd62438afdc934394",
       "now": "a092e4af3f444b0be67c9650bbcd0f1d09465c435794337ecff5586a94cf8a05"
+    },
+    {
+      "path": "packages/deck/src/read/fits-no-more.ts",
+      "before": "49a586c3afe2332f7306633845a27956162af4b2688487a7699787d13e731e0a",
+      "now": "ee86a22953e16e8e67cf1f0e1ebebf35efc6e73687af6e4fab965fd23fa2e4ef"
     }
   ]
 }
