@@ -1,0 +1,11 @@
+{
+  "id": "TC11",
+  "kind": "red",
+  "build": "135e39b58e01fa929fa6d861a6df1c0b0404a514",
+  "run": "bun test --timeout=120000 packages/checks/src/charts/chart-baseline.test.ts",
+  "fixture": "H14 applies the legend paragraph baseline while leaving an ordinary key full size [cap:TC11]",
+  "expected": "expect(",
+  "actual": "AssertionError: expect(received).toBeCloseTo(expected, precision)\n\nExpected: 9.333333333333334\nReceived: 14\n\nExpected precision: 2\nExpected difference: < 0.005\nReceived difference: 4.666666666666666",
+  "file": "packages/checks/src/charts/chart-baseline.test.ts",
+  "title": "H14 applies the legend paragraph baseline while leaving an ordinary key full size [cap:TC11]"
+}

@@ -5,6 +5,7 @@
 ### Fixed
 
 - Labels on a chart use the same units as their axis. With an axis in thousands, 96,000 is labelled 96, as in PowerPoint.
+- Raised and lowered marks in chart text are drawn smaller and higher or lower, as in PowerPoint. A label of 42 with footnote 2 no longer reads 422.
 
 ## 0.1.0-beta.11
 
