@@ -2039,7 +2039,7 @@
     {
       "path": "packages/draw/src/charts/change-series-look.ts",
       "before": "ece3c2b96b439b775c924c217c124f901240bdca3463080b23ea1c62c8a0e259",
-      "now": "9f752bd5be893df190d0629427a4ad922bba90f4bedce0c69cce92fa491bced1"
+      "now": "4d106e4387fc5af1fe914562defe3461cd136e53d7358fc5729f4aee6a5697dd"
     },
     {
       "path": "packages/draw/src/charts/draw-axes.ts",
@@ -2534,7 +2534,7 @@
     {
       "path": "packages/draw/src/charts/series-analysis.ts",
       "before": "42bb72dc5ae5b0285fc9929295838664f245985df07d8169acd911acfce4e9cb",
-      "now": "86551cd07be7500a4ec7ee3521c3fd86a278c2dab8e1ac8bb3c07bb52eaceb6f"
+      "now": "71d5c698e721f91bf7d63c8540c0198d91e3d5790be34f986b01ab0bf7770b63"
     },
     {
       "path": "packages/sheet/src/file/what-leaves.ts",
