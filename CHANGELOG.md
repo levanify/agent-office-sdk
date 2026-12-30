@@ -6,7 +6,6 @@ From this release on, versions are plain numbers. It updates 0.1.0-beta.5 to bet
 
 ### Changed
 
-- The licence is Apache-2.0. Until now it was MIT.
 - Agent Access hears which tool an agent used, how that ended, how long it took and the ID of the file. It never hears a title, a name or an input.
 - The panel in a chat works when Agent Kit gives its tools a prefix.
 - `upload` is refused at once when somebody names a workspace in which they may only look. Until now only the `create` after it was refused.

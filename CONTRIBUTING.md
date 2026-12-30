@@ -32,4 +32,4 @@ A run of every test needs the public Office files in `reference/`, which Git ign
 
 Use generated examples or fixtures you have permission to redistribute. Never commit customer documents, licensed models, `.env`, `.local/`, secrets, owner keys, session data or raw logs. Review `git diff --cached` before committing. Use [private reporting](SECURITY.md) for security issues.
 
-Follow the [code of conduct](CODE_OF_CONDUCT.md). By contributing, you agree to license your contribution under the [Apache License 2.0](LICENSE). Identify third-party material and include its original notices.
+Follow the [code of conduct](CODE_OF_CONDUCT.md). By contributing, you agree to license your contribution under the [MIT License](LICENSE). Identify third-party material and include its original notices.

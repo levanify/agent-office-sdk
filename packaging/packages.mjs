@@ -99,7 +99,7 @@ function card(name, { exports, dependencies }) {
     version,
     description: about[name],
     private: true,
-    license: 'Apache-2.0',
+    license: 'MIT',
     type: 'module',
     engines: { bun: '1.5.0' },
     exports: {
