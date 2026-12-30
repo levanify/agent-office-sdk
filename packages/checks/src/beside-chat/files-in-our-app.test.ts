@@ -466,6 +466,7 @@ describe('working in a file in our own app', () => {
       }
     await links()
     await page.getByRole('button', { name: 'No, leave it' }).click()
+    await until(() => page.getByRole('dialog').count(), 0)
     expect(await cellsOf(ben, open, 'Sheet1!D1')).toEqual([[null]])
     await links()
     await page.getByRole('button', { name: 'Yes, go ahead' }).click()

@@ -159,7 +159,9 @@ describe('a spreadsheet, a deck and a document in one workspace', () => {
     await nia.edit(budget, [
       { edit: 'addChart', on: 'Sheet1!E2', kind: 'column', title: 'Profit', data: { range: 'Sheet1!A1:C4' } },
     ])
+    await until(() => tabs(page), expect.arrayContaining(['Budget (changed)']))
     await page.getByLabel('Chat').locator('.ao-card', { hasText: 'Made the budget' }).click()
+    await until(() => about.innerText(), expect.stringContaining('Sheet1!A1:C4'))
     const grid = await page.getByRole('grid').boundingBox()
     await page.mouse.click((grid?.x ?? 0) + 34 + 4 * 64 + 40, (grid?.y ?? 0) + 120)
     await until(() => about.innerText(), expect.stringMatching(/Chart/))

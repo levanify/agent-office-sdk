@@ -199,6 +199,7 @@ describe('an agent at work beside a chat', () => {
     await ask(page, 'Raise what I selected by 10%')
     await gate.pass()
     await page.getByText('went up by 10%').waitFor()
+    await page.getByRole('gridcell', { name: '1485', exact: true }).waitFor()
     await toCell(page, 'C2')
     await page.keyboard.type('2000')
     await page.keyboard.press('Enter')
