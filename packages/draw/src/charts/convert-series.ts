@@ -135,16 +135,21 @@ export function styledFor<S extends Styled>(said: S, drawn: Drawn, to: Drawn): S
         : { drawn: kind, look: s.look, marker: s.marker, smooth: s.smooth },
   }
 }
+const alongBars = (kept: readonly Element[], to: Drawn): readonly Element[] =>
+  to !== 'bar'
+    ? kept
+    : kept.map((k) => (k.name === 'c:errBars' && valueOf(k, 'c:errDir') === 'y' ? withoutParts(k, 'c:errDir') : k))
 function dressedFor<S extends Styled>(s: S, from: Drawn, to: Drawn): S {
   const before = kindRules[from],
     rule = kindRules[to]
-  if (before.series === rule.series && isStock(from) === isStock(to)) return { ...s, labels: labelsFor(s.labels, rule) }
+  if (before.series === rule.series && isStock(from) === isStock(to))
+    return { ...s, labels: labelsFor(s.labels, rule), kept: alongBars(s.kept, to) }
   const colour = mainColour(s.look, s.marker, from),
     plain = seriesLook(to, s.number)
   const look = colour === undefined || hidesColour(to) || to === 'dots' ? plain : paintedWith(plain, colour, to)
   const own = isStock(from) || isStock(to) ? undefined : s.marker,
     marker = !rule.marker ? undefined : (own ?? (byLine(to) ? noMarker() : withColour(colour, s.number)))
-  const kept = keptFor(s.kept, to).filter((k) => k.name !== 'c:invertIfNegative')
+  const kept = alongBars(keptFor(s.kept, to), to).filter((k) => k.name !== 'c:invertIfNegative')
   return {
     ...s,
     look,
