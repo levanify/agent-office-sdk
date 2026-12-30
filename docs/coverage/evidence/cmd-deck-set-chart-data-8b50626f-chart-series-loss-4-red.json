@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DECK-SET-CHART-DATA",
+  "kind": "red",
+  "build": "8b50626fe030e0fc8ec19503fbccd694bc3cee5c",
+  "run": "bun test --timeout=120000 packages/checks/src/decks/chart-series-loss.test.ts",
+  "fixture": "D12 counts only lost source steps in a bridge [cap:CMD-DECK-SET-CHART-DATA]",
+  "expected": "expect(",
+  "actual": "AssertionError: expect(received).toContain(expected)\n\nExpected to contain: \"1 number is gone\"\nReceived: \"\"",
+  "file": "packages/checks/src/decks/chart-series-loss.test.ts",
+  "title": "D12 counts only lost source steps in a bridge [cap:CMD-DECK-SET-CHART-DATA]"
+}
