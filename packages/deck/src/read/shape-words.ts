@@ -1,8 +1,8 @@
 import { diagramParts } from '../model/diagram-parts.ts'
 import { numberedOn } from '../model/slide-numbers.ts'
-import { chartSays, openChart } from '@office/draw'
+import { chartSays, hasRoundedInput, openChart } from '@office/draw'
 import { child, childrenOf, writeXml } from '@office/ooxml'
-import { anchorOf } from '../model/address.ts'
+import { anchorOf, shapeAddress } from '../model/address.ts'
 import type { DeckReader } from '../model/deck.ts'
 import { placeholderType } from '../model/inherit.ts'
 import { withoutOwn } from '../model/names.ts'
@@ -44,6 +44,11 @@ export function chartWords(deck: DeckReader, slide: SlideEntry, shape: ShapeView
   const { kind, title, columns, rows, more, notes } = chartSays(opened.chart, { original })
   return [
     title === '' ? `A ${kind} chart` : `A ${kind} chart: ${title}`,
+    ...(!original && hasRoundedInput(opened.chart)
+      ? [
+          `Some figures are rounded or hidden. For the exact ones, read Chart data of ${shapeAddress(deck, slide, shape)}`,
+        ]
+      : []),
     columns.join(' | '),
     ...rows.map((r) => r.join(' | ')),
     ...(more > 0 ? [`and ${more} more rows`] : []),

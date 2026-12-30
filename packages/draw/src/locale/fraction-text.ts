@@ -3,7 +3,7 @@ import type { DigitMark, Piece, Section } from './format-code.ts'
 import { putWhole } from './number-text.ts'
 import type { ShownText } from './shown-text.ts'
 
-export function fractionText(out: ShownText, value: number, section: Section): void {
+function fractionOf(value: number, section: Section) {
   const over = section.pieces.findIndex((p) => p.kind === 'over' || p.kind === 'over_fixed'),
     slash = section.pieces[over]
   const front = section.pieces.slice(0, over),
@@ -17,6 +17,14 @@ export function fractionText(out: ShownText, value: number, section: Section): v
     units = mixed ? Math.floor(exact) : 0,
     rest = exact - units
   const [a, b] = slash?.kind === 'over_fixed' ? [Math.round(rest * slash.by), slash.by] : nearest(rest, most)
+  return { exact, units, a, b, mixed, whole, top, slash, back }
+}
+export function fractionRounds(value: number, section: Section): boolean {
+  const { exact, units, a, b } = fractionOf(value, section)
+  return units + a / b !== exact
+}
+export function fractionText(out: ShownText, value: number, section: Section): void {
+  const { units, a, b, mixed, whole, top, slash, back } = fractionOf(value, section)
   const carried = mixed && a === b ? 1 : 0,
     above = carried === 1 ? 0 : a,
     shownUnits = units + carried

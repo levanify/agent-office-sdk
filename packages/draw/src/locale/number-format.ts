@@ -1,7 +1,7 @@
 import { calendarOf, dateText, languageOf } from './date-text.ts'
 import { decimalOf } from './decimal.ts'
 import { readFormat, type Condition, type FormatCode, type Section } from './format-code.ts'
-import { fractionText } from './fraction-text.ts'
+import { fractionRounds, fractionText } from './fraction-text.ts'
 import { generalText } from './general.ts'
 import { numberText, scientificText } from './number-text.ts'
 import { ShownText, type Fill, type Skip } from './shown-text.ts'
@@ -137,6 +137,23 @@ const onlyNegative = (condition: Condition | undefined): boolean =>
   ((condition.value < 0 && (condition.compare === '<' || condition.compare === '<=' || condition.compare === '=')) ||
     (condition.value === 0 && condition.compare === '<'))
 
+export function roundsNumber(value: number, format: string): boolean {
+  const section = choose(value, readFormat(format))?.section
+  if (section === undefined) return true
+  if (section.kind === 'general' || section.kind === 'text') return Number(generalText(value)) !== value
+  if (section.kind === 'fraction') return fractionRounds(value, section)
+  if (section.kind !== 'number' && section.kind !== 'scientific') return false
+  if (!section.pieces.some((p) => p.kind === 'digit')) return true
+  if (value === 0) return !section.pieces.some((p) => p.kind === 'digit' && p.mark === '0')
+  const x = decimalOf(value),
+    power = section.pieces.findIndex((p) => p.kind === 'power'),
+    pieces = power < 0 ? section.pieces : section.pieces.slice(0, power),
+    point = pieces.findIndex((p) => p.kind === 'point'),
+    places = point < 0 ? 0 : pieces.slice(point).filter((p) => p.kind === 'digit').length,
+    step = Math.max(1, pieces.filter((p) => p.kind === 'digit').length - places),
+    digits = power < 0 ? x.point + section.shift : x.point - step * Math.floor((x.point - 1) / step)
+  return x.digits.length > digits + places
+}
 function showNumber(value: number, section: Section, signed: boolean, options: FormatOptions): Shown {
   const out = new ShownText(),
     language = languageOf(undefined, options.locale)
