@@ -19,7 +19,7 @@
 - Share price charts without high-low lines, or without bars from open to close, are drawn instead of a grey box. They still cannot be edited.
 - Horizontal bar charts with a scatter chart on top are drawn with their guide lines instead of an empty frame.
 - Bars and scatter points that share an axis are drawn on one scale.
-- Error bars on horizontal bars run along the bars in PowerPoint, too. Before, they stood upright there and squeezed the bars.
+- Error bars on horizontal bars run along the bars in PowerPoint, too, also when the chart had another kind before. Before, they stood upright there and squeezed the bars. The next change to a chart that was saved that way repairs it.
 - Hiding a value scale of a chart with two scales keeps its bars and lines at their height in PowerPoint. The same holds when a line with its own scale is added.
 - The warning that new words cover old ones looks at the place where the words are drawn, also when they are centred or right-aligned.
 - Replacing the data of a slide chart now reports numbers, series and workbook links that the edit removed.

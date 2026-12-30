@@ -1,7 +1,6 @@
 import { isRefusal, refuse, type Refusal } from '@office/core'
-import { child, childrenOf, element, textOf, withChild, type Element } from '@office/ooxml'
+import { child, childrenOf, element, textOf, withChild, without, type Element } from '@office/ooxml'
 import { value, valueOf } from './assembled.ts'
-import type { Drawn } from './chart-rules.data.ts'
 import { fitOf, withFit, withoutFits, type Fit, type FitKind } from './trend-lines.ts'
 
 export interface ErrorRanges {
@@ -40,10 +39,10 @@ export function withAnalysis(
   kept: readonly Element[],
   { fit, errors }: Analysis,
   count: number,
-  drawn: Drawn | undefined,
+  allowed: boolean,
 ): readonly Element[] | Refusal<'invalid'> {
   if (fit === undefined && errors === undefined) return kept
-  if (drawn === undefined && ((fit !== undefined && fit !== null) || (errors !== undefined && errors !== null)))
+  if (!allowed && ((fit !== undefined && fit !== null) || (errors !== undefined && errors !== null)))
     return refuse('invalid', 'Use unstacked lines, columns, bars, areas or a scatter plot')
   const fitted = fit === undefined ? kept : fit === null ? withoutFits(kept) : withFit(kept, fit, count)
   if (isRefusal(fitted)) return fitted
@@ -58,7 +57,7 @@ export function withAnalysis(
       : [value('c:val', 'fixed' in errors ? errors.fixed : errors.percent)]
     next.push(
       element('c:errBars', {}, [
-        ...(drawn === 'bar' ? [] : [value('c:errDir', 'y')]),
+        value('c:errDir', 'y'),
         value('c:errBarType', 'both'),
         value('c:errValType', kind),
         ...parts,
@@ -67,6 +66,14 @@ export function withAnalysis(
   }
   return next
 }
+export const directedErrors = (kept: readonly Element[], direction: 'y' | undefined): readonly Element[] =>
+  kept.map((e) =>
+    e.name !== 'c:errBars' || valueOf(e, 'c:errDir') === 'x'
+      ? e
+      : direction === undefined
+        ? without(e, 'c:errDir')
+        : withChild(e, value('c:errDir', direction), ['c:errDir', 'c:errBarType']),
+  )
 
 function cached(source: Element | undefined): ReadonlyMap<number, number> {
   const data = child(source, 'c:numLit') ?? child(child(source, 'c:numRef'), 'c:numCache')

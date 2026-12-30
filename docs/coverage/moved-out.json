@@ -599,7 +599,7 @@
     {
       "path": "packages/checks/factory/expanded/catalog-digests.data.ts",
       "before": "bb816e45303f90796874dadfdfd1f90a71cef0b5ee81472b41d5c95c314dbb62",
-      "now": "f682eddad43717e939cc465b6490d8071077d001595662c829b0056441d4b01f"
+      "now": "12a826ba72caed5ad746577dc91fc679bff2bfcdae92838b45e3c46d82f821e8"
     },
     {
       "path": "packages/checks/factory/expanded/catalog.ts",
@@ -2039,7 +2039,7 @@
     {
       "path": "packages/draw/src/charts/change-series-look.ts",
       "before": "ece3c2b96b439b775c924c217c124f901240bdca3463080b23ea1c62c8a0e259",
-      "now": "4d106e4387fc5af1fe914562defe3461cd136e53d7358fc5729f4aee6a5697dd"
+      "now": "9f752bd5be893df190d0629427a4ad922bba90f4bedce0c69cce92fa491bced1"
     },
     {
       "path": "packages/draw/src/charts/draw-axes.ts",
@@ -2534,7 +2534,7 @@
     {
       "path": "packages/draw/src/charts/series-analysis.ts",
       "before": "42bb72dc5ae5b0285fc9929295838664f245985df07d8169acd911acfce4e9cb",
-      "now": "71d5c698e721f91bf7d63c8540c0198d91e3d5790be34f986b01ab0bf7770b63"
+      "now": "39d8b3dc30d72748afd43e5ffbcf5bfb5d0db850ff96340c422827ab040e9f80"
     },
     {
       "path": "packages/sheet/src/file/what-leaves.ts",
