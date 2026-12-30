@@ -1,6 +1,6 @@
 import type { Frame, Instruction } from '../model/drawing.ts'
 import { rectangle } from '../text/draw-line.ts'
-import { valueOf } from './assembled.ts'
+import { isOn, valueOf } from './assembled.ts'
 import { marksPoints, ruleOf } from './chart.ts'
 import type { ChartSpec, Dots, Line, Plot } from './chart-spec.ts'
 import { groupLooks } from './block-marks.ts'
@@ -72,7 +72,7 @@ function entriesOf(spec: ChartSpec, words: ChartWords, looks: LookPainter, width
     out = new Set(legend?.leftOut ?? []),
     gone = new Set(
       (legend?.kept ?? [])
-        .filter((e) => e.name === 'c:legendEntry' && valueOf(e, 'c:delete') !== '0')
+        .filter((e) => e.name === 'c:legendEntry' && isOn(e, 'c:delete') === true)
         .map((e) => Number(valueOf(e, 'c:idx'))),
     ),
     write = (text: string): Written => words.write(text, style, width, 'left')
