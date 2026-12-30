@@ -164,9 +164,11 @@ export function chartsIn(file: HasCharts): (at: string) => ChartInReply | undefi
       : { whole, shown, name: file.charts.seatOf(at)?.name ?? '' }
   }
 }
+type ExtraNotes = (before: Chart['spec'], now: Chart['spec']) => readonly string[]
 export function chartReplies(
   undo: readonly { readonly recorded: unknown }[],
   find: (at: string) => ChartInReply | undefined,
+  extra?: (steps: readonly ChartStep[], ...charts: Parameters<ExtraNotes>) => readonly string[],
 ): readonly string[] {
   return [
     ...Map.groupBy(
@@ -181,15 +183,19 @@ export function chartReplies(
           steps.reduce((files, { change }) => withChange(files, change), found.whole),
           found.shown,
           found.name,
+          extra && ((was, is) => extra(steps, was, is)),
         )
   })
 }
-export function chartReply(before: ChartFiles, now: ChartFiles, name: string): readonly string[] {
+export function chartReply(before: ChartFiles, now: ChartFiles, name: string, extra?: ExtraNotes): readonly string[] {
   const was = openChart(before),
     is = openChart(now)
   return was.kind === 'kept' || is.kind === 'kept'
     ? []
-    : axisReply(was.chart.spec, is.chart.spec).map((note) => `${name === '' ? 'The chart' : name}: ${note}`)
+    : [
+        ...axisReply(was.chart.spec, is.chart.spec).map((note) => `${name === '' ? 'The chart' : name}: ${note}`),
+        ...(extra?.(was.chart.spec, is.chart.spec) ?? []),
+      ]
 }
 export const oldLinks = (file: HasCharts, at: string): ChartStep['links'] =>
   linksOf(file, at).map((l) => ({ id: l.id }))

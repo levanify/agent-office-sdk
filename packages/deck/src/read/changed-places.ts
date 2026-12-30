@@ -6,7 +6,7 @@ import {
   type Recorded,
   type WhatChanged,
 } from '@office/core'
-import { asTheyStand, chartReplies, chartsIn, movedLinks, whereItShows } from '@office/draw'
+import { asTheyStand, deckChartReplies, movedLinks, whereItShows } from '@office/draw'
 import { bodyIn } from '../model/shape-body.ts'
 import { placeAt } from '../model/address.ts'
 import { orderInDeck } from '../model/file-order.ts'
@@ -120,7 +120,7 @@ export function changed(deck: DeckReader, recorded: Recorded, { most }: ChangesA
     notes: [
       ...stayedIn(recorded.edits),
       ...notes,
-      ...chartReplies(recorded.undo, chartsIn(deck)),
+      ...deckChartReplies(deck, recorded),
       ...(found.length > most
         ? [`${found.length - most} more places changed: ${namesInShort(found.slice(most).map((f) => f.shownAt))}`]
         : []),
