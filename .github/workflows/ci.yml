@@ -67,6 +67,9 @@ jobs:
           packages/checks/src/factory/expanded-proof.test.ts
           packages/checks/src/factory/interruption-order.test.ts
           packages/checks/src/charts/imported-numbers.test.ts
+          packages/checks/src/charts/office-axis-ids.test.ts
+          packages/checks/src/charts/office-label-flags.test.ts
+          packages/checks/src/charts/office-pptx-cycle.test.ts
           packages/checks/src/charts/timeline-authors.test.ts
       - run: bun --bun run --filter @office/app build
       - run: bun --no-env-file --no-install packaging/packages.mjs
