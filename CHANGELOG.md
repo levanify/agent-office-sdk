@@ -9,6 +9,7 @@
 - A label at the end of a stacked bar stays when the axis cuts off the part of the bar that carries it.
 - A date axis with steps of a month or a year puts its marks on calendar dates.
 - A chart with a hidden second axis keeps the names under its bars.
+- Labels moved away from their point on a line or scatter chart keep the line that joins them to it.
 
 ## 0.1.0-beta.11
 
