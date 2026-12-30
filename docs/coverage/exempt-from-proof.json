@@ -339,7 +339,7 @@
     },
     {
       "path": "packages/checks/src/charts/chart-hosts.ts",
-      "digest": "5538415fff15989a0275a13c85f5c0b48ef7ceab16ca227f6ba145bbd3d55e27",
+      "digest": "aa1ffe532f234d20a5efd961ed7780ec58ae088bee09e7ce14f9de1d03946392",
       "reason": "chart-helper"
     },
     {

@@ -1,4 +1,12 @@
-import { chartSays, openChart, ChartShelf, shelfContext, storedChart, type WritesCharts } from '@office/draw'
+import {
+  chartSays,
+  openChart,
+  ChartShelf,
+  shelfContext,
+  storedChart,
+  withoutNote,
+  type WritesCharts,
+} from '@office/draw'
 import { deck as deckType, emptyDeck, shapesOn, readDeck, writeDeck, type Deck } from '@office/deck'
 import { chartsWritten, emptyWorkbook, readWorkbook, sheet as sheetType, writeWorkbook } from '@office/sheet'
 import {
@@ -78,7 +86,7 @@ const chartTexts = (deck: Deck): readonly string[] =>
         return files === undefined
           ? 'missing'
           : [
-              writeXml(files.xml, false),
+              writeXml(withoutNote(files.xml), false),
               files.workbook?.length ?? 0,
               files.overlay === undefined ? '' : writeXml(files.overlay, false),
             ].join('\n')
