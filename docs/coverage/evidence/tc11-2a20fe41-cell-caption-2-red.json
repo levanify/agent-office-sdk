@@ -1,0 +1,11 @@
+{
+  "id": "TC11",
+  "kind": "red",
+  "build": "2a20fe4116302a101becc2b504d61d9985974d8e",
+  "run": "bun test --timeout=120000 packages/checks/src/charts/cell-caption.test.ts",
+  "fixture": "H06 draws the cached single-cell caption instead of dropping the label [cap:TC11]",
+  "expected": "Peak",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n    \"3\",\n-   \"Peak\",\n    \"5\",\n  ]\n\n- Expected  - 1\n+ Received  + 0",
+  "file": "packages/checks/src/charts/cell-caption.test.ts",
+  "title": "H06 draws the cached single-cell caption instead of dropping the label [cap:TC11]"
+}

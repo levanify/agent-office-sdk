@@ -1,9 +1,10 @@
-import { child, flagAt, type Element } from '@office/ooxml'
+import { child, childrenOf, textOf, flagAt, type Element } from '@office/ooxml'
 import type { Frame, Instruction } from '../model/drawing.ts'
 import { rectangle } from '../text/draw-line.ts'
-import { valueOf } from './assembled.ts'
-import { contentWords, placeWords } from './chart-rules.data.ts'
+import { isOn, valueOf } from './assembled.ts'
+import { contentWords, placeWords, uris } from './chart-rules.data.ts'
 import type { Data, Dots, Labels, Line, PointLabel } from './chart-spec.ts'
+import { extensionIn } from './extensions.ts'
 import { formatAt, formatOf, shown } from './formats-of-values.ts'
 import type { ChartWords, Side, WordStyle, Written } from './chart-words.ts'
 import type { LookPainter } from './paint-looks.ts'
@@ -130,10 +131,27 @@ export class LabelPainter {
         ),
       },
       cell = all.cells?.texts[p.row] ?? ''
-    const texts = [
-      ...(all.cells === undefined || parts !== undefined ? [] : [cell]),
-      ...['series', 'category', 'value', 'percent', 'size'].filter((c) => shows.has(c)).map((c) => said[c] ?? ''),
-    ].filter((t) => t !== '')
+    const ref = child(part('c:tx'), 'c:strRef')
+    const cached = childrenOf(child(ref, 'c:strCache'), 'c:pt').find((e) => e.attributes['idx'] === '0')
+    const caption = child(cached, 'c:v')
+    const range =
+      parts === undefined
+        ? all.cells !== undefined
+        : isOn(extensionIn(parts, uris.labels), 'c15:showDataLabelsRange') === true
+    if (
+      (ref !== undefined && caption === undefined) ||
+      (range && (all.cells === undefined || (all.cells.from !== undefined && p.row >= all.cells.texts.length)))
+    )
+      this.#looks.note('A linked chart caption has no cached text')
+    const texts =
+      ref !== undefined
+        ? caption === undefined
+          ? []
+          : [textOf(caption)]
+        : [
+            ...(range ? [cell] : []),
+            ...['series', 'category', 'value', 'percent', 'size'].filter((c) => shows.has(c)).map((c) => said[c] ?? ''),
+          ].filter((t) => t !== '')
     const rich = child(part('c:tx'), 'c:rich'),
       base = p.colour === undefined ? this.#words.base : { ...this.#words.base, colour: p.colour },
       style = this.#words.style(
