@@ -1,0 +1,11 @@
+{
+  "id": "TC11",
+  "kind": "red",
+  "build": "775b8ad3832658f01707f7461209914dc7206397",
+  "run": "bun test --timeout=120000 packages/checks/src/charts/bar-intervals-kind.test.ts",
+  "fixture": "D12 turns the ranges along when columns or lines become horizontal bars [cap:TC11]",
+  "expected": "expect(",
+  "actual": "AssertionError: expect(received).not.toContain(expected)\n\nExpected to not contain: \"c:errDir\"\nReceived: \"<c:errBars><c:errDir val=\\\"y\\\"/><c:errBarType val=\\\"both\\\"/><c:errValType val=\\\"fixedVal\\\"/><c:val val=\\\"10\\\"/></c:errBars>\"",
+  "file": "packages/checks/src/charts/bar-intervals-kind.test.ts",
+  "title": "D12 turns the ranges along when columns or lines become horizontal bars [cap:TC11]"
+}
