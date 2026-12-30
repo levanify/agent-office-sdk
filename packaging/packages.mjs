@@ -81,7 +81,7 @@ async function keepWhatIsReached(folder, entries) {
 const vendored = new Map()
 function pinOf(wants) {
   if (wants === 'workspace:*') return version
-  const [, file, name, its] = /^file:..\/..\/(vendor\/([a-z-]+-(\d+\.\d+\.\d+))\.tgz)$/.exec(wants) ?? []
+  const [, file, name, its] = /^file:..\/..\/(vendor\/([a-z-]+-(\d+\.\d+\.\d+))(?:-[0-9a-f]+)?\.tgz)$/.exec(wants) ?? []
   if (file === undefined) return wants
   vendored.set(`${name}.tgz`, file)
   return its

@@ -45,6 +45,7 @@
         "@office/deck": "workspace:*",
         "@office/doc": "workspace:*",
         "@office/draw": "workspace:*",
+        "@office/office-addins": "workspace:*",
         "@office/ooxml": "workspace:*",
         "@office/pdf": "workspace:*",
         "@office/react": "workspace:*",

@@ -3,7 +3,7 @@ import { agentOf, idIn } from '../server/test-office.ts'
 import { ChatApp } from './chat-app.ts'
 import { Site } from './site.ts'
 
-it('T24 keeps the text of a slide at the height it had when somebody changes it [cap:CHAT-EDIT]', async () => {
+it('T23 keeps the text of a slide at the height it had when somebody changes it [cap:CHAT-EDIT]', async () => {
   const site = await Site.open()
   try {
     const { boss, shared } = await site.found()

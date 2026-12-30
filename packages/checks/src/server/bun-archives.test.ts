@@ -43,7 +43,9 @@ async function workspace(folder: string): Promise<void> {
         exports: { '.': './src/public.ts' },
         dependencies: {
           ...(name === 'pdf' ? { ws: '1.0.0' } : {}),
-          ...(name === 'server' ? { '@agent-access/client': 'file:../../vendor/agent-access-client-0.1.0.tgz' } : {}),
+          ...(name === 'server'
+            ? { '@agent-access/client': 'file:../../vendor/agent-access-client-0.1.0-abc.tgz' }
+            : {}),
         },
       }),
     )
@@ -62,7 +64,7 @@ async function workspace(folder: string): Promise<void> {
     "export const value: number = 42\nexport type { Engine } from './pdfium/engine.ts'\n",
   )
   await mkdir(join(folder, 'vendor'))
-  await writeFile(join(folder, 'vendor/agent-access-client-0.1.0.tgz'), 'the client as it came')
+  await writeFile(join(folder, 'vendor/agent-access-client-0.1.0-abc.tgz'), 'the client as it came')
   const client = join(folder, 'packages/server/node_modules/@agent-access/client')
   await mkdir(client, { recursive: true })
   await writeFile(
