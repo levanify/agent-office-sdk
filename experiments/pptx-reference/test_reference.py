@@ -10,7 +10,7 @@ from PIL import Image
 
 from fixtures import DECKS, HERE, build
 from probes import marks, measure
-from reference import compare_words, delta, harvest, require_reference
+from reference import compare_slide, compare_words, delta, harvest, require_reference
 from regression import changed, signatures
 
 
@@ -57,11 +57,35 @@ class Lab(unittest.TestCase):
 
     def test_missing_marks(self):
         blank = Image.new("RGB", (1440, 810), "white")
-        for i in range(1, 6):
-            checks = marks("exhibits", i)
-            self.assertTrue(checks)
-            for check in checks:
-                self.assertFalse(measure(blank, check), check)
+        count = 0
+        for deck, pages in DECKS.items():
+            for i in range(1, pages + 1):
+                checks = marks(deck, i)
+                self.assertTrue(checks)
+                self.assertEqual(len(checks), len({check[0] for check in checks}))
+                for check in checks:
+                    with self.subTest(deck=deck, page=i, mark=check[0]):
+                        self.assertFalse(measure(blank, check))
+                    count += 1
+        self.assertEqual(count, 131)
+
+    def test_percentage_requires_white_ink_on_the_ring(self):
+        probe = next(m for m in marks("labels", 5) if m[0] == "Numeric percentage")
+        image = Image.new("RGB", (960, 540), "#00786E")
+        self.assertFalse(measure(image, probe))
+        image.paste("white", (164, 177, 170, 181))
+        self.assertTrue(measure(image, probe))
+        image.paste("white", probe[2][0])
+        self.assertFalse(measure(image, probe))
+
+    def test_transparent_png_pixels_cannot_supply_a_bar(self):
+        with TemporaryDirectory() as temp, pymupdf.open() as doc:
+            folder = Path(temp)
+            page = doc.new_page(width=960, height=540)
+            image = Image.new("RGBA", (1440, 810), (0, 120, 110, 0))
+            image.save(folder / "sdk-1.png")
+            result = compare_slide("labels", 1, {"words": [[], [], [], []]}, page, folder, None)
+            self.assertIn("Numeric bar", result["png"])
 
     def test_stale_or_unidentified_reference(self):
         for data in ({}, {"sha256": "a"}, {"sha256": "b", "build": "16", "fonts": ["Arial"]}):
