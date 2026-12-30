@@ -5,6 +5,7 @@
 ### Fixed
 
 - Labels on a chart use the same units as their axis. With an axis in thousands, 96,000 is labelled 96, as in PowerPoint.
+- A share price chart keeps the high and the low of a day when only its opening or closing price is missing.
 
 ## 0.1.0-beta.11
 
