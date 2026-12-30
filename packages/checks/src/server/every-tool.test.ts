@@ -154,6 +154,26 @@ describe.each(['HTTP', 'MCP'] as const)('what agents did over %s, as Agent Acces
     }
     expect(JSON.stringify(told)).not.toContain('Secret')
   })
+  it('T06 answers a finished call, and reports it, although Agent Access went away in the meantime [cap:WORK-K1]', async () => {
+    const agent = await agentOf(acme.boss),
+      people = peopleOf(its.office),
+      { actions: told } = people,
+      { keeper } = its.office,
+      work = keeper.work.bind(keeper)
+    told.length = 0
+    keeper.work = async (open, first, run) => {
+      const done = await work(open, first, run)
+      people.away = true
+      return done
+    }
+    try {
+      const made = await calls(agent, 'create', { type: 'spreadsheet', title: 'Kept', changeId: 'g1-kept' })
+      expect(told.map(({ action, outcome, item }) => [action, outcome, item])).toEqual([['create', 'ok', idIn(made)]])
+    } finally {
+      people.away = false
+      keeper.work = work
+    }
+  })
   it('T06 says that nobody knows how a change ended when the database went away in between [cap:WORK-H1]', async () => {
     const agent = await agentOf(acme.boss),
       file = await acme.boss.note('Plan', []),
