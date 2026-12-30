@@ -128,7 +128,10 @@ export class LabelPainter {
       parts === undefined
         ? all.cells !== undefined
         : isOn(extensionIn(parts, uris.labels), 'c15:showDataLabelsRange') === true
-    if ((ref !== undefined && caption === undefined) || (range && (all.cells?.texts[p.row] ?? null) === null))
+    if (
+      (ref !== undefined && caption === undefined) ||
+      (range && (all.cells === undefined || (all.cells.from !== undefined && p.row >= all.cells.texts.length)))
+    )
       this.#looks.note('A linked chart caption has no cached text')
     const texts =
       ref !== undefined
