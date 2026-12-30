@@ -30,13 +30,13 @@ jobs:
       - run: bun run check:static
 
   tests:
-    name: Tests ${{ matrix.share }} of 5
+    name: Tests ${{ matrix.share }} of 6
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
-        share: [1, 2, 3, 4, 5]
+        share: [1, 2, 3, 4, 5, 6]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -55,7 +55,7 @@ jobs:
           restore-keys: pages-
       - run: sudo apt-get install --yes --no-install-recommends poppler-utils || (sudo apt-get update && sudo apt-get install --yes --no-install-recommends poppler-utils)
       - run: bun --no-env-file --no-install packages/checks/factory/samples.ts
-      - run: bun run check:tests --on=github --workers=4 --share=${{ matrix.share }}/5
+      - run: bun run check:tests --on=github --workers=4 --share=${{ matrix.share }}/6
 
   build:
     name: Engine, app and packages
