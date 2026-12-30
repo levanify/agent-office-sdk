@@ -225,6 +225,22 @@ describe('what a viewer of a document can reach', () => {
   })
   const other = 'Quite other words',
     setText = (at: string): RawEdit => ({ edit: 'setText', at, text: other, linksMayGo: true })
+  const fromWordWith = (file: OpenDocument, was: string, is: string): void => {
+    const mine = file.save(),
+      gave = writeDocument(file.reader).bytes,
+      main = 'word/document.xml',
+      came = packFiles(
+        [...unpackFiles(gave)].map(([path, bytes]) => ({
+          path,
+          bytes: path === main ? bytesOfText(textOfBytes(bytes).replaceAll(was, is)) : bytes,
+          squeeze: true,
+        })),
+      )
+    const told = cameBack({ mine, gave, came, name: 'Read.docx', now: settling.now, ids: request.ids })
+    if ('refused' in told) throw new Error(told.message)
+    const taken = file.accept(told.edits, settling, {}, 'undo')
+    if ('refusal' in taken) throw new Error(taken.refusal.message)
+  }
   const rewritten: readonly (readonly [string, string, readonly RawEdit[]])[] = [
     ['hidden words', 'paragraph 2 "SECRET"', [setText('paragraph 2')]],
     ['words that are partly hidden', 'paragraph 2 "Open SECRET"', [setText('paragraph 2')]],
@@ -268,30 +284,35 @@ describe('what a viewer of a document can reach', () => {
         { edit: 'citeSource', at, web: 'https://example.com/SECRET', note: 'SECRET' },
         { edit: 'addComment', at, text: 'SECRET?' },
       )
-      const mine = file.save(),
-        gave = writeDocument(file.reader).bytes,
-        parts = unpackFiles(gave),
-        main = 'word/document.xml',
-        text = textOfBytes(parts.get(main) ?? new Uint8Array()).replaceAll(
-          `<w:rPr>${gone}</w:rPr><w:t xml:space="preserve">SECRET</w:t>`,
-          `<w:t>${other}</w:t>`,
-        )
-      const came = packFiles(
-        [...parts].map(([path, bytes]) => ({
-          path,
-          bytes: path === main ? bytesOfText(text) : bytes,
-          squeeze: true,
-        })),
-      )
-      const told = cameBack({ mine, gave, came, name: 'Read.docx', now: settling.now, ids: request.ids })
-      if ('refused' in told) throw new Error(told.message)
-      const taken = file.accept(told.edits, settling, {}, 'undo')
-      if ('refusal' in taken) throw new Error(taken.refusal.message)
+      fromWordWith(file, `<w:rPr>${gone}</w:rPr><w:t xml:space="preserve">SECRET</w:t>`, `<w:t>${other}</w:t>`)
       expect(everythingReached(file.reader, 'viewer').split(other).length).toBeGreaterThan(2)
       expect(everyone.map((role) => shows(file, role))).toEqual([false, false])
       expect(file.reader.margin.comments.map((c) => c.text)).toEqual(['SECRET?'])
     },
   )
+  it.each<readonly [string, (file: OpenDocument) => void]>([
+    ['is joined with one that they see', (file) => void does(file, { edit: 'joinParagraphs', first: 'paragraph 2' })],
+    [
+      'gets a picture',
+      (file) =>
+        void does(file, { edit: 'addPicture', where: { in: 'paragraph 2' }, upload: 'u_logo', description: 'Logo' }),
+    ],
+    [
+      'gets words in Word that they see',
+      (file) => fromWordWith(file, 'SECRET</w:t></w:r>', `SECRET</w:t></w:r>${run(other)}`),
+    ],
+  ])('P11 L06 keeps a source and a comment on a hidden paragraph from others when it %s', (_what, change) => {
+    const file = from(p(run('First')) + p(run('SECRET', gone)) + p(run('Last')))
+    does(
+      file,
+      { edit: 'citeSource', at: 'paragraph 2', web: 'https://example.com/SECRET', note: 'SECRET' },
+      { edit: 'addComment', at: 'paragraph 2', text: 'SECRET?' },
+    )
+    change(file)
+    expect(everyone.map((role) => shows(file, role))).toEqual([false, false])
+    expect(file.reader.margin.comments.map((c) => file.reader.addressOf(c.at))).toEqual(['paragraph 2 "SECRET"'])
+    expect(file.reader.margin.sources.map((c) => file.reader.addressOf(c.at))).toEqual(['paragraph 2 "SECRET"'])
+  })
   it('P11 M01 keeps a comment that Word put on hidden words from others, also when the words change', () => {
     const file = from(p(run('Open '), run('SECRET', gone)) + p(run('Last')))
     does(
