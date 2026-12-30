@@ -6,7 +6,7 @@ import { run } from '../../factory/closed/programs.ts'
 import { discover } from '../../factory/runtime/discovery.ts'
 import { missingCases, verifiedIn } from '../../factory/runtime/inventory.ts'
 import { InvalidRun } from '../../factory/runtime/junit.ts'
-import { onlyOnAMac, runnable } from '../../factory/runtime/mac-only.ts'
+import { needsMore, runnable } from '../../factory/runtime/needs-more.ts'
 import { changedSince, provenIn, quickOf } from '../../factory/runtime/quick.ts'
 import { knownSeconds, putTogether, secondsIn, shareOf, sharesOf } from '../../factory/runtime/shares.ts'
 import { ourRepository, SmallRepository } from './small-repository.ts'
@@ -87,12 +87,18 @@ it('M07 learns from the reports how long each file takes, without the build that
     report(file).replace('<testsuite ', `<testsuite time="${all}" `).replace('<testcase ', `<testcase time="${its}" `)
   expect(secondsIn([lasted(one, 50, 6), lasted(two, 0.4, 0.3)])).toEqual({ [one]: 16 })
 })
-it('M07 leaves out on GitHub only the files that need a Mac, all of which are there', () => {
-  const files = discover(ourRepository, false)
-  expect(files).toEqual(expect.arrayContaining(Object.keys(onlyOnAMac)))
-  expect(runnable(files, undefined)).toEqual(files)
-  expect(files.filter((file) => !runnable(files, 'github').includes(file))).toEqual(Object.keys(onlyOnAMac))
-  expect(() => runnable(files, 'elsewhere')).toThrow(InvalidRun)
+it('M07 leaves out on GitHub only the files that need a Mac or the public Office files, all of which are there', () => {
+  const files = discover(ourRepository, false),
+    without = (place: string | undefined, hasPublicFiles: boolean) => {
+      const run = new Set(runnable(files, place, hasPublicFiles))
+      return files.filter((file) => !run.has(file))
+    }
+  expect(without(undefined, true)).toEqual([])
+  expect(without('github', false)).toEqual(Object.keys(needsMore))
+  const publicFiles = without(undefined, false)
+  expect(publicFiles).toHaveLength(6)
+  expect(without('github', true)).toEqual(Object.keys(needsMore).filter((file) => !publicFiles.includes(file)))
+  expect(() => runnable(files, 'elsewhere', true)).toThrow(InvalidRun)
 })
 it('M07 asks a partial run for the verified cases of its own files only', () => {
   const verified = { [one]: [['M07 works']], [two]: [['M07 is renamed']] },

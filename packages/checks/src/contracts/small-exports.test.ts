@@ -57,6 +57,7 @@ it('F01 counts equal faults of a file, and says how many more kinds there are', 
 })
 it('D05 measures turned shapes, gradients and lines', () => {
   expect([draw.degreesTo(0, 0), draw.degreesTo(1, 0), draw.degreesTo(0, 1)]).toEqual([0, 0, 90])
+  expect([draw.sine(30), draw.cosine(60)].map((n) => Math.round(n * 1e9) / 1e9)).toEqual([0.5, 0.5])
   expect(draw.tangent(45)).toBeCloseTo(1, 12)
   expect([0, 90, 200].map(draw.lying)).toEqual([false, true, false])
   expect(
@@ -175,4 +176,17 @@ it('H04 puts a chart back into the frame that it came in, with the parts around 
   ).toBe(
     `<mc:AlternateContent><mc:Choice Requires="cx1"><p:frame><a:graphicData uri="x">${chart.replace('old', 'rId7')}</a:graphicData></p:frame></mc:Choice><mc:Fallback/></mc:AlternateContent>`,
   )
+})
+it('F11 lets only the author or an owner change the words of a comment in a file that came back', () => {
+  const [ana, ben, owner] = [
+    { person: 'ana', isOwner: false },
+    { person: 'ben', isOwner: false },
+    { person: 'eva', isOwner: true },
+  ]
+  expect([ana, ben, owner, undefined].map((who) => core.mayChangeWordsOf(who, 'ana'))).toEqual([
+    true,
+    false,
+    true,
+    true,
+  ])
 })

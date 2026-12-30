@@ -9,7 +9,7 @@ This is the list for the person who makes a release. [RELEASING.md](../RELEASING
 | 3 | Give the changelog a part `## X.Y.Z`. It becomes the text on GitHub | People read what changed for them |
 | 4 | Look through every commit since the last release for secrets, private files, names and mail addresses, also the author and committer | Nothing private becomes public. A public commit cannot be taken back |
 | 5 | Open a pull request, and wait for `check`. Start "Nightly" and "Release" for the branch under Actions, and wait for both | Everything passes on this commit, also the slow tests and the rehearsal below |
-| 6 | Run the test files that need a Mac, one or a few at a time. `packages/checks/factory/runtime/mac-only.ts` names them | The rest of the tests pass |
+| 6 | Run the test files that need a Mac, one or a few at a time. `packages/checks/factory/runtime/needs-more.ts` names them | The rest of the tests pass |
 | 7 | Merge, and wait for "CI" on `main` | `main` holds what was tested |
 | 8 | `git tag --annotate vX.Y.Z MERGE_COMMIT --message "Agent Office SDK X.Y.Z"`, look at it with `git cat-file tag vX.Y.Z`, then push the tag | GitHub publishes it |
 | 9 | Download the files again without an account, and compare them with `SHA256SUMS` | What people get is what was checked |

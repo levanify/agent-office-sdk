@@ -281,7 +281,7 @@
       "packages/core/src/merge/matching.test.ts: F11 rows that stay, rows that come in and rows that go are told apart"
     ],
     "@office/core mayChangeWordsOf": [
-      "packages/checks/src/speed/word-uploads.test.ts: F11 finds four changes among 6,000 paragraphs and 1,000 rows within 10 seconds"
+      "packages/checks/src/contracts/small-exports.test.ts: F11 lets only the author or an owner change the words of a comment in a file that came back"
     ],
     "@office/core namesInShort": [
       "packages/checks/src/server/where-numbers-come-from.test.ts: L05 L06 says it the same way in spreadsheets, decks and documents, in the order of the file, and lists only the unsourced ones when asked"
@@ -791,7 +791,7 @@
       "packages/checks/src/charts/charts-on-sheets.test.ts: H10 changes a copy and leaves the original alone"
     ],
     "@office/draw cosine": [
-      "packages/checks/src/charts/office-cache-undo.test.ts: H11 restores the original native chart part on undo with calculated sources [cap:OFFICE-1]"
+      "packages/checks/src/contracts/small-exports.test.ts: D05 measures turned shapes, gradients and lines"
     ],
     "@office/draw coveredOf": [
       "packages/deck/src/returned/awkward-uploads.test.ts: F11 a change on a clean copy goes to the right place and leaves alone what the copy did not have"
@@ -1145,7 +1145,7 @@
       "packages/checks/src/server/copies-to-refresh.test.ts: F11 lets a person say that an old number still holds, and from then on it leaves as a number, with the name and the day"
     ],
     "@office/draw sine": [
-      "packages/checks/src/charts/office-cache-undo.test.ts: H11 restores the original native chart part on undo with calculated sources [cap:OFFICE-1]"
+      "packages/checks/src/contracts/small-exports.test.ts: D05 measures turned shapes, gradients and lines"
     ],
     "@office/draw sourceCheck": [
       "packages/deck/src/returned/awkward-uploads.test.ts: F11 an empty file that comes back is empty, and one slide written in it is a new slide"

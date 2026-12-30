@@ -24,9 +24,9 @@ Use Bun 1.5.0 and the workspace versions in [package.json](package.json). Start 
 | `bun run check` | What a pull request has to pass: the standard, rules, types, lint, formats, evidence, and every test file that takes at most five seconds, that [catalogue.json](catalogue.json) names or that your branch changes. |
 | `bun run check:all` | The same with every test. GitHub does it each night. Set `OFFICE_CHECK_SERIAL=1` to run one stage and one test worker at a time. |
 
-A run of every test needs the public Office files in `reference/`, which Git ignores. Without them, these six tests fail: `packages/checks/src/engines/pivot-values.test.ts`, `packages/checks/src/engines/public-workbooks.test.ts`, `packages/checks/src/decks/public-decks.test.ts`, `packages/checks/src/decks/old-powerpoint.test.ts`, `packages/checks/src/charts/office-chains.test.ts` and `packages/checks/src/charts/office-cache-undo.test.ts`. CI selects none of the six, so its run needs no such files.
+Six test files need the public Office files in `reference/`, which Git ignores. Without that folder the runner leaves them out and says so. They and the tests that only a Mac can run are listed in `packages/checks/factory/runtime/needs-more.ts`. GitHub runs neither, so run `bun run check:all` on a Mac with `reference/` before a release.
 
-[CI](.github/workflows/ci.yml) runs `bun run check` in parts side by side, builds the engine, the app and the packages, and asks a fresh server for its description. The job `check` passes only when all of them did. [Nightly](.github/workflows/nightly.yml) runs every test, long random runs with new seeds and both calculation engines in our container. The tests that only a Mac can run are in `packages/checks/factory/runtime/mac-only.ts`. Maintainers handle checks that require private inputs.
+[CI](.github/workflows/ci.yml) runs `bun run check` in parts side by side, builds the engine, the app and the packages, and asks a fresh server for its description. The job `check` passes only when all of them did. [Nightly](.github/workflows/nightly.yml) runs every test, long random runs with new seeds and both calculation engines in our container. Maintainers handle checks that require private inputs.
 
 ## Protect data
 
