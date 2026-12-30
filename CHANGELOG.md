@@ -14,6 +14,7 @@
 - A chart setting with a value that Office does not allow gives a warning that names it.
 - Raised and lowered marks in chart text are drawn smaller and higher or lower, as in PowerPoint. A label of 42 with footnote 2 no longer reads 422.
 - Legends of pie and doughnut charts, and of charts with one series in several colours, keep a name unless the file deletes it.
+- Scatter charts keep the line between their points when a series has no style of its own, as in decks made with python-pptx. A line that is switched off stays off.
 
 ## 0.1.0-beta.11
 

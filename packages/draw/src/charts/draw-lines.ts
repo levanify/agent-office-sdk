@@ -327,7 +327,7 @@ export function drawDots(
   looks: LookPainter,
   blanks: Blanks,
 ): Drawn {
-  const { series, sized, style, varied } = group,
+  const { series, sized, varied } = group,
     { bubbleSize, bubbleScale } = bubbleSizing(group)
   const { across, scale } = side,
     isVaried = varied && series.length === 1
@@ -349,7 +349,7 @@ export function drawDots(
           {
             series: s,
             spots,
-            lined: hasLine(s.look, style !== 'lineMarker' || s.look !== undefined),
+            lined: hasLine(s.look, true),
             marked: true,
             varied: isVaried,
             width: 2.25,
