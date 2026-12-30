@@ -33,14 +33,36 @@ function counts({ data }: Inputs) {
   }
   return { numbers, rows: data.kind === 'table' ? (data.series[0]?.values.values.length ?? 0) : points }
 }
-function fewer(before: Inputs, after: Inputs) {
+function seriesAfter(before: Inputs, after: Inputs) {
+  const old = new Set(before.numbers)
+  const live = new Set(after.numbers)
+  const key = (s: Series) => JSON.stringify([s.name?.text, ...fields(s).map((part) => part?.values)])
+  const added = Map.groupBy(
+    after.numbers.flatMap((id, i) => {
+      const series = after.data.series[i]
+      return old.has(id) || series === undefined ? [] : [{ id, series }]
+    }),
+    ({ series }) => key(series),
+  )
+  const restored = new Map<number, number>()
+  if (added.size > 0)
+    for (const [i, id] of before.numbers.entries()) {
+      const series = before.data.series[i]
+      if (live.has(id) || series === undefined) continue
+      const next = added.get(key(series))?.pop()
+      if (next !== undefined) restored.set(id, next.id)
+    }
+  return (id: number) => restored.get(id) ?? id
+}
+type SeriesAfter = ReturnType<typeof seriesAfter>
+function fewer(before: Inputs, after: Inputs, now: SeriesAfter) {
   const a = counts(before),
     b = counts(after),
     n = a.numbers - b.numbers
   const remaining = new Map(after.numbers.map((id, i) => [id, after.data.series[i]]))
   const replaced: string[] = []
   const removed = before.data.series.flatMap((s, i) => {
-    const next = remaining.get(before.numbers[i] ?? -1)
+    const next = remaining.get(now(before.numbers[i] ?? -1))
     if (next === undefined) return [s.name?.text ?? 'Series ' + String(i + 1)]
     const from = s.name?.text,
       to = next.name?.text
@@ -58,12 +80,12 @@ function fewer(before: Inputs, after: Inputs) {
   const what = details.length === 0 ? '' : ' (' + details.join(', ') + ')'
   return [...changes, `${count}${what}. To keep them, undo and send all the data`]
 }
-function source(link: Link) {
-  return JSON.stringify([link.artifact, link.address, link.feeds?.part, link.feeds?.series])
+function source(link: Link, now: SeriesAfter) {
+  return JSON.stringify([link.artifact, link.address, link.feeds?.part, link.feeds?.series.map(now)])
 }
-function disconnected(before: Inputs, old: readonly Link[], now: readonly Link[]) {
-  const live = new Set(now.map(source))
-  const lost = old.filter((l) => !live.has(source(l)))
+function disconnected(before: Inputs, old: readonly Link[], now: readonly Link[], current: SeriesAfter) {
+  const live = new Set(now.map((l) => source(l, (id) => id)))
+  const lost = old.filter((l) => !live.has(source(l, current)))
   if (lost.length === 0) return []
   const names = new Map(before.numbers.map((n, i) => [n, before.data.series[i]?.name?.text]))
   const ranges = lost.map(({ feeds, address }) => {
@@ -90,11 +112,13 @@ export function deckChartReplies(file: HasCharts, recorded: Recorded) {
     const before = heldData(was),
       after = heldData(is)
     const prior = new Map(steps.flatMap((s) => s.links.map((l) => [l.id, l.link] as const)))
+    const current = seriesAfter(before, after)
     const lost = disconnected(
       before,
       [...prior.values()].flatMap((l) => l ?? []),
       linksOf(file, at),
+      current,
     )
-    return [...fewer(before, after), ...lost].map((note) => (file.addressOf(at) ?? 'Chart') + ': ' + note)
+    return [...fewer(before, after, current), ...lost].map((note) => (file.addressOf(at) ?? 'Chart') + ': ' + note)
   })
 }
