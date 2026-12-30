@@ -2,6 +2,7 @@ import { gzipSync } from 'node:zlib'
 import * as core from '@office/core'
 import * as draw from '@office/draw'
 import * as editor from '@office/draw/editor'
+import { publicationData, type Selection } from '@office/office-addins'
 import * as ooxml from '@office/ooxml'
 import { expect, it } from 'vitest'
 import { z } from 'zod'
@@ -49,9 +50,9 @@ it('F01 reads names, shares and the ends of tags in the XML of a file', () => {
   expect(ooxml.sizeWhenInflated(gzipSync('a'.repeat(1234)))).toBe(1234)
 })
 it('F01 counts equal faults of a file, and says how many more kinds there are', () => {
-  const fault = (kind: string) => ({ kind, part: 'word/document.xml', place: '', message: '' })
-  expect(ooxml.faultsInWords([fault('order'), fault('order'), fault('name')], 1)).toBe(
-    '2 x "order" in word/document.xml, and 1 more kinds',
+  const fault = (kind: ooxml.FaultKind) => ({ kind, part: 'word/document.xml', place: '', message: '' })
+  expect(ooxml.faultsInWords([fault('wrong order'), fault('wrong order'), fault('bad name')], 1)).toBe(
+    '2 x "wrong order" in word/document.xml, and 1 more kinds',
   )
 })
 it('D05 measures turned shapes, gradients and lines', () => {
@@ -130,4 +131,34 @@ it('H14 goes from mark to mark of a chart with the arrow keys', () => {
   expect(editor.nextMark(marks, marks[1], 'ArrowRight')).toBe(marks[0])
   expect(editor.nextMark(marks, marks[1], 'ArrowDown')).toBe(marks[3])
   expect(editor.nextMark(marks, marks[1], 'a')).toBeUndefined()
+})
+
+it('F01 writes the bytes of a picture as text and reads them again', () => {
+  const bytes = Uint8Array.from([0, 255, 137, 80])
+  expect(draw.base64(bytes)).toBe('AP+JUA==')
+  expect(draw.fromBase64('AP+JUA==')).toEqual(bytes)
+})
+it('T20 publishes the chosen fields of the visible rows from Excel, and no hidden field', () => {
+  const text = (value: string) =>
+      ({ kind: 'text', value, text: value, formula: undefined, format: undefined }) as const,
+    selection: Selection = {
+      table: { id: '1', name: 'Costs' },
+      fields: [],
+      sheetId: 's',
+      sheetName: 'Costs',
+      address: 'A1:B3',
+      row: 0,
+      column: 0,
+      dateSystem: 'unknown',
+      rows: [
+        [text('Item'), text('Margin')],
+        [text('Rent'), text('a')],
+        [text('Food'), text('b')],
+      ],
+      shown: [],
+      hiddenRows: [false, true, false],
+      hiddenColumns: [false, true],
+    }
+  expect(publicationData(selection, [0])).toMatchObject({ headers: ['Item'], rows: [[{ value: 'Food' }]] })
+  expect(publicationData(selection, [1])).toMatchObject({ refused: 'not_allowed' })
 })
