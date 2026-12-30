@@ -1,0 +1,11 @@
+{
+  "id": "TC11",
+  "kind": "red",
+  "build": "54b9708169091f0cb1d604df57670d0819d8cd5d",
+  "run": "bun test --timeout=120000 packages/checks/src/charts/office-axis-ids.test.ts packages/checks/src/charts/office-label-flags.test.ts -t 'preserves ECMA|rejects every'",
+  "fixture": "H07 H14 preserves ECMA-376 §21.2.2 Boolean label defaults and legend deletion on an imported PPTX [cap:SL-32] [cap:TC11]",
+  "expected": "+   \"sourceLinked/true\": \"0\"",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n- {}\n+ {\n+   \"showCatName/default\": \"42%\",\n+   \"showCatName/true\": \"42%\",\n+   \"showSerName/default\": \"42%\",\n+   \"showSerName/true\": \"42%\",\n+   \"showVal/default\": \"\",\n+   \"showVal/true\": \"\",\n+   \"sourceLinked/default\": \"0\",\n+   \"sourceLinked/true\": \"0\",\n+ }\n\n- Expected  - 1\n+ Received  + 10",
+  "file": "packages/checks/src/charts/office-label-flags.test.ts",
+  "title": "H07 H14 preserves ECMA-376 §21.2.2 Boolean label defaults and legend deletion on an imported PPTX [cap:SL-32] [cap:TC11]"
+}
