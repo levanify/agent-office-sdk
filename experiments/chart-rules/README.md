@@ -22,3 +22,5 @@ It needs macOS, `test-files/`, and the ECMA-376 schemas and Apache POI in `refer
 Every chart must get a clear answer, or the script stops. It first removes the schema on purpose and confirms that it then fails. A check that could not run must never look like a pass.
 
 **What this does not show.** One public chart was broken, so other kinds may behave differently. It also does not show whether Office would repair each broken chart. Some, such as a series with no values, may be harmless. Opening them in real Office is part of unit 0.4.
+
+[Run the synthetic PPTX chart conformance suite](pptx.md) for current exports and reproducible schema comparisons.

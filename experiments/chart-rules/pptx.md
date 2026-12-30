@@ -14,3 +14,55 @@ Test contract for H01, H06, H07, H08 and H14, supporting SL-32. This audit makes
 - MS-OI29500 (2026-05-19) §§2.1.1432 and 2.1.1446 restrict axis IDs to 2147483647 and require matching axes. §2.1.1504 concerns trendline labels. The number-format test uses a point label.
 
 All examples are invented. Keep the standards, sample decks, fonts and generated output outside the contribution.
+
+## Run the portable checks
+
+From the repository root, after the normal frozen install with Bun 1.5.0, run
+
+```sh
+bun run test --workers=1 packages/checks/src/charts/office-axis-ids.test.ts \
+  packages/checks/src/charts/office-label-flags.test.ts \
+  packages/checks/src/charts/office-pptx-cycle.test.ts
+```
+
+CI runs these three files. The five tests batch 2,261 axis cases, 25 flag cases and 27 create/edit cycles. The axis cases use 21 families, two ID ranges and two declaration orders. That gives 84 good charts. Each of 136 reference or definition sites per configuration receives four bad values, giving 2,176 negative cases. Each check requires the right diagnostic on the right part. One final case crosses the Office limit with matching references.
+
+The default accepts exactly the recorded gaps. To see the failures directly, run
+
+```sh
+OFFICE_OOXML_STRICT=1 bun test packages/checks/src/charts/office-axis-ids.test.ts \
+  packages/checks/src/charts/office-label-flags.test.ts
+```
+
+On the starting revision this fails for the synchronized axis at 2147483648 and eight point-label variants related to #45. A recovered case also fails the default comparison. Remove its corresponding baseline entry when fixing it. The ordinary package checker is not a complete Office validator.
+
+## Compare the official schemas offline
+
+This opt-in check needs Python 3.10+ and lxml (tested with 6.2.1). Provide the two original, unmodified **inner** ZIPs from [ECMA-376](https://ecma-international.org/publications-and-standards/standards/ecma-376/). Use the December 2016 Part 4 and December 2021 Part 2 fifth editions. Set PART4 and PART2 to the extracted directories. The code checks both archive digests. No downloads or private samples are used.
+
+```sh
+work=$(mktemp -d)
+OFFICE_OOXML_OUTPUT="$work/decks" bun run test packages/checks/src/charts/office-pptx-cycle.test.ts
+python3 -B experiments/chart-rules/compare.py "$work/decks" \
+  "$PART4/OfficeOpenXML-XMLSchema-Transitional.zip" \
+  "$PART2/OpenPackagingConventions-XMLSchema.zip" "$work/report.jsonl"
+```
+
+Use a new absolute output directory and report path. Keep the temporary folder only while reviewing. The repository's optional Microsoft validator can also check the 54 exports with `bun packages/checks/run/valid.mjs "$work/decks"` when the local validator image is installed.
+
+The comparator validates presentation, classic chart, content-type and relationship XML. It selects the fallback of the three newer chart families. Their ChartEx payloads are outside the ECMA schema matrix. Only the 24 original classic chart parts are mutated. Each trial starts from its original, and the generator restores the tree and checks for leakage. Attribute generation uses unambiguous chart element types, direct declarations, enumeration values, Boolean forms and unsigned integer boundaries. Structural trials remove, duplicate or exchange adjacent elements. The generator excludes extension payloads and deduplicates identical XML within a family.
+
+Each JSON line gives the seed, XPath, operation, XSD validity and SDK diagnostics. The SDK reads, writes and checks every mutated part in its original package. A hash covers the sorted case IDs, schema verdicts and drawing-comparison inventory. Review differences in the IDs before updating the hash for intentional changes. An interrupted report is incomplete. Always check the exit code.
+
+## Interpreting the baseline
+
+| Classic chart parts | SDK clear | SDK flagged |
+|---|---:|---:|
+| XSD accepts | 7,357 | 1,476 |
+| XSD rejects | 1,211 | 8,408 |
+
+These 18,452 judgments include 1,512 attribute omissions where agreement is enforced. Other disagreements are diagnostic. For instance, a chart can pass XSD while pointing to a missing axis. An invalid Boolean can pass the SDK's limited checks. Treat each difference as a lead.
+
+Of 677 equivalent Boolean changes, 671 preserve the exact drawing. Six lose text. On the doughnut, 44% disappears. On the line chart, one series name disappears. Each affected point has two equivalent changes, omitting val or writing true. See Part 1 §21.2.2.187 and MS-OI29500 §2.1.1551 for the percentage case. The comparator checks these specific losses and reports new or recovered discrepancies. Set OFFICE_OOXML_STRICT=1 for a zero-gap run. Comparing drawing instructions tests consistency, not native layout accuracy.
+
+No product code, schemas, generated PPTX files or rendered images are shipped by the suite. Full Strict OOXML, arbitrary markup compatibility processing, Word and Excel application behavior, and native PowerPoint rendering remain outside this audit.
