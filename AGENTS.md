@@ -58,7 +58,7 @@ Inside a file type: `model/` is the file in memory, `edits/<subject>/` one file 
 
 ## More
 
-[docs/README.md](docs/README.md) is the map of the plan. [docs/status.md](docs/status.md) says what exists and what does not work yet. [docs/known-gaps.md](docs/known-gaps.md) lists ways past the checks.
+[docs/README.md](docs/README.md) is the map of the plan. [docs/status.md](docs/status.md) says what exists and what does not work yet. [docs/known-gaps.md](docs/known-gaps.md) lists ways past the checks. [docs/research/ooxml-quirks.md](docs/research/ooxml-quirks.md) lists what Office files leave unsaid. Read it before you change how something is drawn, and add to it with each such fix.
 
 ## Expanded capabilities
 
