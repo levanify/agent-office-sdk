@@ -47,3 +47,13 @@ To add an entry, copy the last one, give it a short heading in the right area, a
 - **We assumed** A segment with no visible area could drop its label.
 - **Now** Keep labels at the base and end of a stack and respect each point’s position before using the series setting.
 - **Proof** `packages/checks/src/charts/range-endpoint.test.ts`, [#40](https://github.com/levanify/agent-office-sdk/issues/40)
+
+### Calendar steps across leap years
+
+`c:dateAx / c:majorTimeUnit`
+
+- **Spec** §21.2.2.103 gives the major interval in the specified time unit.
+- **PowerPoint** Mac 16.118.1 steps through the calendar even on a daily axis.
+- **We assumed** A month was 30 days and a year was 365 days.
+- **Now** Step by whole months from the original date, clipping to the last day of shorter months. Half a year counts as six months. Fractional months retain the approximate day conversion.
+- **Proof** `packages/checks/src/charts/calendar-major.test.ts`, [#43](https://github.com/levanify/agent-office-sdk/issues/43)
