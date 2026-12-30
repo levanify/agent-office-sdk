@@ -78,7 +78,7 @@ function fewer(before: Inputs, after: Inputs, now: SeriesAfter) {
   if (b.rows < a.rows) details.push(`${a.rows - b.rows} of ${a.rows} ${unit}`)
   const count = n === 1 ? '1 number is gone' : `${n} numbers are gone`
   const what = details.length === 0 ? '' : ' (' + details.join(', ') + ')'
-  return [...changes, `${count}${what}. To keep them, undo and send all the data`]
+  return [...changes, `${count}${what}. If that was not meant, undo and send all the data`]
 }
 function source(link: Link, now: SeriesAfter) {
   return JSON.stringify([link.artifact, link.address, link.feeds?.part, link.feeds?.series.map(now)])
