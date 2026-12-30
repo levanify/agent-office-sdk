@@ -225,7 +225,7 @@ export function createServer(options: ServerOptions): Office {
     tickets: rooms.tickets,
     pace,
     addressHeader: options.addressHeader,
-    version: options.version ?? '0.1.9',
+    version: options.version ?? '0.1.10',
     mayTryAgain: (error) => error instanceof CommitUnknown || error instanceof NotConnected,
   }
   const http = httpDoor(doors, (app) => {

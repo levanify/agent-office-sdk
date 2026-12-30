@@ -2,6 +2,8 @@
 
 Checked 18 December 2026. "Source" means we read the code at the linked commit; we ran no library and opened no file in Office. "Inference" is our reasoning. "Unverified" means no primary source confirmed it.
 
+Faults we found in our own drawing, one by one, are in [ooxml-quirks.md](ooxml-quirks.md).
+
 ## Answer
 
 Keep the original OOXML package as the source of truth. Let people and agents change it through typed operations that rewrite only the parts they touch, and keep every other part byte for byte. Write finance charts as classic `c:` charts by default. Read and preserve `cx:` charts, but do not depend on them.

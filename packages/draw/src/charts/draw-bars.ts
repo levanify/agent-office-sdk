@@ -1,9 +1,9 @@
 import type { Frame, Instruction } from '../model/drawing.ts'
 import { rectangle } from '../text/draw-line.ts'
 import type { Sector } from './chart-targets.ts'
-import type { Group } from './chart-spec.ts'
+import type { Group, Labels } from './chart-spec.ts'
 import { barSpacing, isError, stackOf, type Blanks } from './chart-scales.ts'
-import type { Asked } from './draw-data-labels.ts'
+import { labelPosition, type Asked } from './draw-data-labels.ts'
 import type { LookPainter } from './paint-looks.ts'
 import { strokeOf } from './paint-looks.ts'
 import { at, type PlotSpace, type Side } from './plot-place.ts'
@@ -22,6 +22,14 @@ export interface Drawn {
   readonly instructions: readonly Instruction[]
   readonly marks: readonly Mark[]
 }
+function atBarEdge(labels: Labels | undefined, key: number): boolean {
+  if (labels === undefined) return false
+  const own = labels.points.find((point) => point.key === key)
+  if (own?.gone === true) return false
+  const position = labelPosition(labels, own, 'ctr')
+  return position === 'inBase' || position === 'inEnd'
+}
+
 const space = 3,
   unseen = 1e-6,
   nothing = { from: 0, to: 0 } as const
@@ -120,13 +128,24 @@ export function drawBars(
             inverted && bar.to < bar.from ? { fill: themeShade('bg1', looks.theme), line: usual } : { fill: usual },
           ),
         )
-      if (centre >= 0 && centre <= 1 && (Math.abs(to - from) > unseen || failed || shows(bar.to)))
+      if (
+        centre >= 0 &&
+        centre <= 1 &&
+        (Math.abs(to - from) > unseen || failed || shows(bar.to) || (stacked && atBarEdge(s.labels, key)))
+      )
         marks.push({
           region: frame,
           series: s.number,
           row,
           usual: stacked ? 'ctr' : 'outEnd',
-          place: (place) => barLabel(frame, plot.flat, forward, place),
+          place: (place) => {
+            if (!stacked || (place !== 'inBase' && place !== 'inEnd')) return barLabel(frame, plot.flat, forward, place)
+            const outside = !shows(bar.to) && from === to
+            const point = !shows(bar.to) && place === 'inEnd' ? at(plot, centre, scale.place(bar.to)) : undefined
+            const anchor = point === undefined ? frame : plot.flat ? { ...frame, x: point.x } : { ...frame, y: point.y }
+            const reverse = outside && bar.to < scale.least
+            return { ...barLabel(anchor, plot.flat, reverse ? !forward : forward, place), barEdge: true }
+          },
         })
     }
   }

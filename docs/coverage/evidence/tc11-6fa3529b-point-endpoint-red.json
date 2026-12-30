@@ -1,0 +1,11 @@
+{
+  "id": "TC11",
+  "kind": "red",
+  "build": "6fa3529b94fd4f4a8866bed8379d1fc565c00335",
+  "run": "bun run test packages/checks/src/charts/point-endpoint.test.ts",
+  "fixture": "H06 keeps point-specific stacked labels when the series position is centred [cap:TC11]",
+  "file": "packages/checks/src/charts/point-endpoint.test.ts",
+  "title": "H06 keeps point-specific stacked labels when the series position is centred [cap:TC11]",
+  "expected": "-   \"$18\"",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n-   \"$18\",\n    \"$32\",\n  ]\n\n- Expected  - 1\n+ Received  + 0"
+}

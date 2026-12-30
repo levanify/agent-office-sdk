@@ -1,3 +1,4 @@
+import { scatterRanges } from './scatter-ranges.ts'
 import { mixedLegend } from './mixed-legend.ts'
 import { innerLayout } from './defaults.ts'
 import { child, element, type Element } from '@office/ooxml'
@@ -9,7 +10,7 @@ import type { Chart } from './chart.ts'
 import { clustered, isRound, ruleOf, seriesOf } from './chart.ts'
 import type { ChartSpec, Group, Plot, Title } from './chart-spec.ts'
 import { chartTargets, type ChartTarget } from './chart-targets.ts'
-import { drawAxis, drawGrid, drawTrends, type Trended } from './draw-axes.ts'
+import { drawAxis, drawGrid, type Trended, drawTrends } from './draw-axes.ts'
 import { drawBars, type Drawn, type Mark } from './draw-bars.ts'
 import { alignedLabels, LabelPainter, type ReadyLabel } from './draw-data-labels.ts'
 import { legendFor } from './draw-legend.ts'
@@ -237,7 +238,7 @@ function drawPlot(
       ...axes.flatMap((a) => drawGrid(a, space, looks)),
       ...clipped(frame, [
         ...under.flatMap((d) => d.instructions),
-        ...trendsOf(plot, space, blanks).flatMap((t) => drawTrends(t, looks, space)),
+        ...trendsOf(plot, space, blanks).flatMap((t) => scatterRanges(t, looks, space)),
       ]),
       ...axes.flatMap((a) => drawAxis(a, space, whole, words, looks)),
       ...(plot.kind === 'dots' && plot.sized
