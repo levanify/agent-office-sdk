@@ -1,0 +1,11 @@
+{
+  "id": "TC13",
+  "kind": "red",
+  "build": "7a232c60ada964d60c1df14a632d3157c21cea92",
+  "run": "bun test --timeout=120000 packages/checks/src/charts/scatter-stroke.test.ts",
+  "fixture": "H14 resolves each of three series independently for default, mixed and marker-only strokes [cap:TC13]",
+  "expected": "expect(",
+  "actual": "AssertionError: expect(received).toHaveLength(expected)\n\nExpected length: 3\nReceived length: 0",
+  "file": "packages/checks/src/charts/scatter-stroke.test.ts",
+  "title": "H14 resolves each of three series independently for default, mixed and marker-only strokes [cap:TC13]"
+}
