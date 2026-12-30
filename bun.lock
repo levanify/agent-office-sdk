@@ -190,9 +190,9 @@
     },
   },
   "packages": {
-    "@agent-access/client": ["@agent-access/client@../vendor/agent-access-client-0.3.0.tgz", {}, "sha512-qJ5TNheuHs1rmib6an8eCg3y1rZ5dw9EuTrv5vFt/XrOhdWsSUCDt1XcIXjOGtkW69dRtWqDmOFsAOssyb4+2w=="],
+    "@agent-access/client": ["@agent-access/client@../vendor/agent-access-client-0.3.0.tgz", {}, "sha512-6XjXEjbD81FsNDtFKkz92wsDPwJPiGt06gP780Nq04aQSawNTZFv3eDr5hZnCiPa+uXY4W8KxIksemjxP8pmSw=="],
 
-    "@agent-kit/product": ["@agent-kit/product@../../vendor/agent-kit-product-0.1.0.tgz", {}, "sha512-5lKfGKki9/hUtXBfik5F4czgtUWhH3dhGhXKd/CxpOH/SaseW5DOGaGf8c+CiYm6B492Io3/ks89dX4UCF2z+g=="],
+    "@agent-kit/product": ["@agent-kit/product@../../vendor/agent-kit-product-0.1.0.tgz", {}, "sha512-mnRGNPwuzedii6IGDYcBWswqmis62+ZObtmwU7PXQnNNGnpwhzD+tFruVyLNtGaFGC+9eXjoL8bXnPRKJMEq8A=="],
 
     "@babel/code-frame": ["@babel/code-frame@8.1.8", "", { "dependencies": { "@babel/helper-validator-identifier": "8.1.8", "js-tokens": "10.0.3" } }, "sha512-hGrKOLATDcAKhbZEZOvVCXmdPaDKNoD415hYBRtZ8uzfDmibQ9kYYOnemmQ/jQMrcocBrZc2cXuSyEjQB3+6nw=="],
 
@@ -800,11 +800,11 @@
 
     "@modelcontextprotocol/sdk/hono": ["hono@4.13.27", "", {}, "sha512-5C6wX4P3eIpQpE7bLNu5ED904q9OrKPP4DkXBlu/PAW20332ttTi/bbZF9j5PC60g7jkSxe6BOzkB6XLciq2mQ=="],
 
-    "@office/checks/@agent-access/client": ["@agent-access/client@../../vendor/agent-access-client-0.3.0.tgz", {}, "sha512-qJ5TNheuHs1rmib6an8eCg3y1rZ5dw9EuTrv5vFt/XrOhdWsSUCDt1XcIXjOGtkW69dRtWqDmOFsAOssyb4+2w=="],
+    "@office/checks/@agent-access/client": ["@agent-access/client@../../vendor/agent-access-client-0.3.0.tgz", {}, "sha512-6XjXEjbD81FsNDtFKkz92wsDPwJPiGt06gP780Nq04aQSawNTZFv3eDr5hZnCiPa+uXY4W8KxIksemjxP8pmSw=="],
 
-    "@office/react/@agent-access/client": ["@agent-access/client@../../vendor/agent-access-client-0.3.0.tgz", {}, "sha512-qJ5TNheuHs1rmib6an8eCg3y1rZ5dw9EuTrv5vFt/XrOhdWsSUCDt1XcIXjOGtkW69dRtWqDmOFsAOssyb4+2w=="],
+    "@office/react/@agent-access/client": ["@agent-access/client@../../vendor/agent-access-client-0.3.0.tgz", {}, "sha512-6XjXEjbD81FsNDtFKkz92wsDPwJPiGt06gP780Nq04aQSawNTZFv3eDr5hZnCiPa+uXY4W8KxIksemjxP8pmSw=="],
 
-    "@office/server/@agent-access/client": ["@agent-access/client@../../vendor/agent-access-client-0.3.0.tgz", {}, "sha512-qJ5TNheuHs1rmib6an8eCg3y1rZ5dw9EuTrv5vFt/XrOhdWsSUCDt1XcIXjOGtkW69dRtWqDmOFsAOssyb4+2w=="],
+    "@office/server/@agent-access/client": ["@agent-access/client@../../vendor/agent-access-client-0.3.0.tgz", {}, "sha512-6XjXEjbD81FsNDtFKkz92wsDPwJPiGt06gP780Nq04aQSawNTZFv3eDr5hZnCiPa+uXY4W8KxIksemjxP8pmSw=="],
 
     "body-parser/content-type": ["content-type@2.1.0", "", {}, "sha512-mj7UPXE0jaqaOsukNZRUEfEi2AcL7C/vwmwcHV0O97eO1E1pxBZuyjlZrx5seTaNBg1U6+o35wpa35Qfcc+7ag=="],
 
