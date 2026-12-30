@@ -1,6 +1,8 @@
 import { element, withChildren, elementsOf, type Element } from '@office/ooxml'
 import { assembled, value } from './assembled.ts'
-import { builtInUnits } from './chart-rules.data.ts'
+import { withLine } from './looks.ts'
+import { extensionIn, putExtension, withPieces } from './extensions.ts'
+import { builtInUnits, uris } from './chart-rules.data.ts'
 import type { Axes, Axis, Grid, Title } from './chart-spec.ts'
 import { nameData } from './write-data.ts'
 
@@ -69,10 +71,33 @@ function axisElement(axis: Axis, id: number, other: number): Element {
     ...axis.kept,
   ])
 }
+function keepScale(axis: Axis): Axis {
+  if (!axis.hidden || axis.deleted) return axis
+  const name = 'ao:hiddenScale',
+    previous = element(
+      name,
+      { labels: axis.labels, major: axis.marks, minor: axis.minorMarks },
+      axis.look ? [axis.look] : [],
+    ),
+    ext = withPieces(extensionIn(axis.kept, uris.ours), uris.ours, [previous], [name])
+  return {
+    ...axis,
+    hidden: false,
+    labels: 'none',
+    marks: 'none',
+    minorMarks: 'none',
+    look: withLine(axis.look, { colour: 'none' }),
+    kept: putExtension(axis.kept, uris.ours, ext),
+  }
+}
 export const axisIds = { first: [500_000_001, 500_000_002], second: [500_000_003, 500_000_004] } as const
-export const axesElements = (axes: Axes, which: 'first' | 'second'): readonly Element[] => {
+export const axesElements = (
+  axes: Axes,
+  which: 'first' | 'second',
+  paired = which === 'second',
+): readonly Element[] => {
   const [x, y] = axisIds[which],
-    both = [axisElement(axes.x, x, y), axisElement(axes.y, y, x)]
+    both = [axisElement(axes.x, x, y), axisElement(paired ? keepScale(axes.y) : axes.y, y, x)]
   return which === 'first' ? both : both.toReversed()
 }
 export const joinedTo = (group: Element, which: 'first' | 'second'): Element =>

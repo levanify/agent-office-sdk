@@ -152,6 +152,7 @@ export interface Grid {
   readonly look?: Element | undefined
 }
 export interface Axis {
+  readonly deleted?: boolean | undefined
   readonly kind: 'labels' | 'dates' | 'numbers'
   readonly hidden: boolean
   readonly side: 'bottom' | 'left' | 'right' | 'top'

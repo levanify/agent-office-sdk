@@ -113,7 +113,7 @@ function plotElements(spec: ChartSpec, writing: Writing): readonly Element[] {
     case 'axes':
       return [
         ...plot.groups.map((g) => groupElement(g, plot.rows, writing)),
-        ...axesElements(plot.first, 'first'),
+        ...axesElements(plot.first, 'first', plot.second !== undefined),
         ...(plot.second === undefined ? [] : axesElements(plot.second, 'second')),
       ]
     case 'dots': {

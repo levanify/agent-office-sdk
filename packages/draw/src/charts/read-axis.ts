@@ -1,6 +1,7 @@
-import { child, elementsOf, type Element } from '@office/ooxml'
+import { at, child, elementsOf, type Element } from '@office/ooxml'
 import { isOn, numberIn, others, valueOf } from './assembled.ts'
-import { builtInUnits } from './chart-rules.data.ts'
+import { extensionIn, putExtension, withPieces } from './extensions.ts'
+import { builtInUnits, uris } from './chart-rules.data.ts'
 import type { Axis, Grid, TickMark, Title } from './chart-spec.ts'
 import { paragraphsOf } from './looks.ts'
 import { readName } from './read-data.ts'
@@ -55,15 +56,17 @@ function readUnit(e: Element | undefined): Axis['unit'] {
     size = numberIn(e, 'c:custUnit') ?? [...builtInUnits].find(([, w]) => w === word)?.[0]
   return size === undefined ? undefined : { size, label: child(e, 'c:dispUnitsLbl'), kept: child(e, 'c:extLst') }
 }
-export function readAxis(e: Element): Axis {
+export function readAxis(e: Element, paired = false): Axis {
   const kind = e.name === 'c:catAx' ? 'labels' : e.name === 'c:dateAx' ? 'dates' : 'numbers',
     scaling = child(e, 'c:scaling'),
     crosses = valueOf(e, 'c:crosses'),
     words = valueOf(e, 'c:tickLblPos')
   const numbered = kind === 'labels' ? [] : ['c:majorUnit', 'c:minorUnit']
-  return {
+  const deleted = isOn(e, 'c:delete') ?? false
+  const axis: Axis = {
     kind,
-    hidden: isOn(e, 'c:delete') ?? false,
+    hidden: deleted,
+    ...(paired && kind === 'numbers' && deleted ? { deleted: true } : {}),
     side: sideOf(valueOf(e, 'c:axPos')),
     backwards: valueOf(scaling, 'c:orientation') === 'maxMin',
     least: numberIn(scaling, 'c:min'),
@@ -85,6 +88,29 @@ export function readAxis(e: Element): Axis {
     between: valueOf(e, 'c:crossBetween') !== 'midCat',
     unit: readUnit(child(e, 'c:dispUnits')),
     kept: others(e, ...taken, ...numbered),
+  }
+  const name = 'ao:hiddenScale',
+    ext = extensionIn(axis.kept, uris.ours),
+    saved = child(ext, name)
+  if (saved === undefined || kind !== 'numbers') return axis
+  const kept = putExtension(axis.kept, uris.ours, withPieces(ext, uris.ours, [], [name]))
+  if (
+    deleted ||
+    axis.labels !== 'none' ||
+    axis.marks !== 'none' ||
+    axis.minorMarks !== 'none' ||
+    !at(axis.look, 'a:ln', 'a:noFill')
+  )
+    return { ...axis, kept }
+  const labels = saved.attributes['labels']
+  return {
+    ...axis,
+    kept,
+    hidden: true,
+    labels: labels === 'low' || labels === 'high' || labels === 'none' ? labels : 'next',
+    marks: mark(saved.attributes['major']),
+    minorMarks: mark(saved.attributes['minor']),
+    look: child(saved, 'c:spPr'),
   }
 }
 export const axisId = (e: Element): string => valueOf(e, 'c:axId') ?? ''
