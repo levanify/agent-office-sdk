@@ -276,6 +276,7 @@ export function createServer(options: ServerOptions): Office {
     await workshop.close()
     await news.close()
     await database.close()
+    await people.recorded()
   }
   let closing: Promise<void> | undefined
   return {
