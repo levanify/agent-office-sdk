@@ -136,3 +136,9 @@ An agent may add to a contract. It cannot change what has been released, and it 
 **What the script misses today.** Reviewers got several changes past it, such as a private field that belongs to no kind of reply. They are in [known-gaps.md](known-gaps.md), and unit 0.1 has to notice them all.
 
 **What these checks cannot see.** A contract says what a reply looks like, not whether it is right. If a total is rounded differently, the description is the same. Only the recorded requests and the tests against Excel notice that.
+
+### Agent Kit and Office
+
+The Kit v1 contract adds an action version, a retry policy and the fields needed to open a reference. A link to a file contains the stable file identifier. Opening it always goes through Office with the current viewer. Links inside an Office file keep their existing meaning. When importing a Tables snapshot, include the selected source revision and the time of the copy in the file, with the user's approval. Do not copy private credentials or share a model's session evidence.
+
+For creation, keep the same explicit changeId and identical request across a lost response. For edits, preserve the file revision and evidence from fetch. If the result is uncertain, check the latest revision and history before issuing a new edit. A conflict requires a new read and review.
