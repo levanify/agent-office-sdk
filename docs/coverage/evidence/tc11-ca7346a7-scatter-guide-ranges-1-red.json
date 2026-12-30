@@ -1,0 +1,11 @@
+{
+  "id": "TC11",
+  "kind": "red",
+  "build": "ca7346a7e20984827379e1601c11a4f5b462787c",
+  "run": "bun test --timeout=120000 packages/checks/src/charts/scatter-guide-ranges.test.ts",
+  "fixture": "H06 draws horizontal error bars of a scatter chart on top of bars [cap:TC11]",
+  "expected": "expect(",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n- []\n+ [\n+   \"This type of error bar is left out\",\n+ ]\n\n- Expected  - 1\n+ Received  + 3",
+  "file": "packages/checks/src/charts/scatter-guide-ranges.test.ts",
+  "title": "H06 draws horizontal error bars of a scatter chart on top of bars [cap:TC11]"
+}

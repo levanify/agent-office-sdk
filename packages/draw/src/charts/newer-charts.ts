@@ -1,5 +1,18 @@
 import { each, isRefusal, type NonEmpty } from '@office/core'
-import { attribute, BrokenXml, child, childrenOf, element, readXml, textOf, type Element } from '@office/ooxml'
+import {
+  attribute,
+  BrokenXml,
+  child,
+  childrenOf,
+  element,
+  elementsOf,
+  mapElements,
+  readXml,
+  textOf,
+  withChild,
+  type Element,
+} from '@office/ooxml'
+import { orderOf, value } from './assembled.ts'
 import { limits } from './chart-rules.data.ts'
 import { linesOf, makeChart } from './chart.ts'
 import type { Axes, Axis, ChartSpec, Data, Group, Labels, Line, PointStyle, RowLabels, Value } from './chart-spec.ts'
@@ -312,8 +325,30 @@ export interface ChartToDraw {
   readonly opened: OpenedChart
   readonly notes: readonly string[]
 }
+function stockLines(root: Element): ChartToDraw | undefined {
+  const plot = child(child(root, 'c:chart'), 'c:plotArea'),
+    stock = child(plot, 'c:stockChart')
+  if (
+    plot === undefined ||
+    stock === undefined ||
+    elementsOf(plot).filter((g) => g.name.endsWith('Chart')).length !== 1
+  )
+    return undefined
+  const count = childrenOf(stock, 'c:ser').length
+  if (count !== 3 && count !== 4) return undefined
+  const lines = withChild({ ...stock, name: 'c:lineChart' }, value('c:marker', true), orderOf('c:lineChart'))
+  const xml = mapElements(root, (e) =>
+    e === stock ? lines : e.name === 'c:chart' ? withChild(e, value('c:dispBlanksAs', 'gap'), orderOf('c:chart')) : e,
+  )
+  const opened = openChart({ xml })
+  return opened.kind === 'kept' ? undefined : { opened, notes: ['This stock chart can be drawn but not edited.'] }
+}
 export function openToDraw(root: Element): ChartToDraw {
   const opened = openChart({ xml: root })
+  if (opened.kind === 'kept' && root.name === 'c:chartSpace') {
+    const stock = stockLines(root)
+    if (stock !== undefined) return stock
+  }
   if (opened.kind !== 'kept' || root.name !== 'cx:chartSpace') return { opened, notes: [] }
   const looked = openNewerChart(root)
   return { opened: looked, notes: looked.kind === 'kept' ? [] : [`A chart is of a newer kind. ${savedNumbersOnly}`] }

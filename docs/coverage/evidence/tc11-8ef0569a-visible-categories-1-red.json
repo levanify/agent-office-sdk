@@ -1,0 +1,11 @@
+{
+  "id": "TC11",
+  "kind": "red",
+  "build": "8ef0569a5f87bbe1e2e2bb8ead443713e54a83a4",
+  "run": "bun test --timeout=120000 packages/checks/src/charts/visible-categories.test.ts",
+  "fixture": "H06 prefers the visible category axis in both group orders [cap:TC11]",
+  "expected": "Transactions",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n-   \"Transactions\",\n-   \"Peers\",\n-   \"Trading\",\n+   \"Start\",\n+   \"End\",\n  ]\n\n- Expected  - 3\n+ Received  + 2",
+  "file": "packages/checks/src/charts/visible-categories.test.ts",
+  "title": "H06 prefers the visible category axis in both group orders [cap:TC11]"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "TC12",
+  "kind": "red",
+  "build": "f071f23d088beaed4f29c26530a7fd9e59b5d7b9",
+  "run": "bun test --timeout=120000 packages/checks/src/charts/point-legend-entries.test.ts",
+  "fixture": "H14 keeps the name of a point when its legend entry does not delete it [cap:TC12]",
+  "expected": "expect(",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n@@ -2,3 +2,2 @@\n    \"Cash\",\n-   \"Loan\",\n    \"Equity\",\n\n- Expected  - 1\n+ Received  + 0",
+  "file": "packages/checks/src/charts/point-legend-entries.test.ts",
+  "title": "H14 keeps the name of a point when its legend entry does not delete it [cap:TC12]"
+}

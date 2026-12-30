@@ -1,0 +1,1 @@
+Draw category series and scatter series at the same plot area for issue 44. Honor per-series markers, labels, error intervals and combined legend entries. Preserve bars with a diagnostic for unsupported scatter axes.

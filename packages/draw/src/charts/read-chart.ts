@@ -97,7 +97,20 @@ function axesPlot(groups: readonly Element[], plotArea: Element, memory: Memory,
     sharedX = ordered[1] !== undefined && ordered[0]?.some((id) => ordered[1]?.includes(id) === true) === true
   if (first === undefined || (ordered[1] !== undefined && second === undefined))
     return doubts.add('It has an axis of a kind that we do not edit')
-  const rows = rowsFrom(groups, memory, doubts)
+  const visible = (group: Element) =>
+    childrenOf(group, 'c:axId').some((id) => {
+      const axis = axes.get(attribute(id, 'val') ?? '')
+      return (
+        (axis?.name === 'c:catAx' || axis?.name === 'c:dateAx') &&
+        isOn(axis, 'c:delete') !== true &&
+        valueOf(axis, 'c:tickLblPos') !== 'none'
+      )
+    })
+  const rows = rowsFrom(
+    second === undefined ? groups : groups.toSorted((a, b) => Number(visible(b)) - Number(visible(a))),
+    memory,
+    doubts,
+  )
   const read = some(
     groups.flatMap((g): readonly Group[] => {
       const { kept, shared } = keptPieces(g),

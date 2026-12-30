@@ -80,6 +80,12 @@ export function zeroBase(group: Group, row: number): boolean {
   }
   return observed
 }
+function missingRange(group: Group, row: number): boolean {
+  return (
+    numberAt(group.series.at(-3)?.values, row) === undefined || numberAt(group.series.at(-2)?.values, row) === undefined
+  )
+}
+
 export function stackOf(
   original: Group,
   count: number,
@@ -92,7 +98,7 @@ export function stackOf(
   for (let i = 0; i < count; i++) {
     if (
       (stack !== undefined && incomplete(stack, i)) ||
-      (isStock(group.kind) && incomplete(group, i)) ||
+      (isStock(group.kind) && missingRange(group, i)) ||
       zeroBase(group, i)
     ) {
       for (const points of out.values()) points.push('gap')
@@ -133,6 +139,16 @@ export function valueExtent(
 ): Extent | undefined {
   const count = plot.rows.keys.length,
     seen: number[] = []
+  if (on === 'first' && plot.sharedPoints !== undefined) {
+    const { series, coordinate } = plot.sharedPoints
+    for (const s of series) {
+      for (const i of s.keys.keys()) {
+        const point = dotAt(s, i, blanks)
+        if (typeof point !== 'string') seen.push(point[coordinate])
+      }
+      if (coordinate === 'y') for (const end of errorExtent(s.kept, s.y.values)) seen.push(end)
+    }
+  }
   for (const g of plot.groups) {
     if (g.on !== on) continue
     for (const series of g.series) for (const end of errorExtent(series.kept, series.values.values)) seen.push(end)

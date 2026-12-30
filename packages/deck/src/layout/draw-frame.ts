@@ -5,6 +5,7 @@ import { pictureOfOldObject } from '../model/old-object.ts'
 import type { ShapePosition } from '../model/position.ts'
 import { kindOfRelation, readReference } from '../model/relations.ts'
 import { chartReference, dataKind } from '../model/shapes.ts'
+import { scatterGuides } from './scatter-guides.ts'
 import { chartDrawings } from './chart-drawings.ts'
 import { labelledFrame, owned } from './paint-fill.ts'
 import { paintingFor, type PageWork } from './page-work.ts'
@@ -20,6 +21,41 @@ function standIn(
   work.note(why)
   return labelledFrame(label, localBox(position), paintingFor(work, of))
 }
+const labelFlags: ReadonlySet<string> = new Set([
+  'c:varyColors',
+  'c:delete',
+  'c:showLegendKey',
+  'c:showVal',
+  'c:showCatName',
+  'c:showSerName',
+  'c:showPercent',
+  'c:showBubbleSize',
+  'c:showLeaderLines',
+])
+function chartSettings(e: Element, work: PageWork): void {
+  if (!e.name.startsWith('c:') || e.name === 'c:extLst') return
+  const key = e.name === 'c:numFmt' ? 'sourceLinked' : 'val'
+  const raw = e.attributes[key]
+  if (raw !== undefined) {
+    const allowed =
+      e.name === 'c:barDir'
+        ? ['bar', 'col']
+        : key === 'sourceLinked' || labelFlags.has(e.name)
+          ? ['1', '0', 'true', 'false']
+          : undefined
+    if (allowed !== undefined && !allowed.includes(raw))
+      work.note(
+        'Unsupported chart setting ' +
+          e.name +
+          ' @' +
+          key +
+          '="' +
+          raw +
+          '". The export may omit labels or use a different layout.',
+      )
+  }
+  for (const c of elementsOf(e)) chartSettings(c, work)
+}
 export function drawChartFrame(
   shown: Element,
   position: ShapePosition,
@@ -28,23 +64,26 @@ export function drawChartFrame(
 ): { readonly instructions: readonly Instruction[]; readonly targets: readonly ChartTarget[] } {
   const reference = readReference(chartReference(shown)),
     tree = reference === undefined || reference.external ? undefined : work.deck.tree(reference.target)
+  if (tree?.name === 'c:chartSpace') chartSettings(tree, work)
   const { opened, notes } =
     tree === undefined
       ? { opened: { kind: 'kept' as const, why: 'Its file is not there' }, notes: [] }
       : openToDraw(tree)
-  if (opened.kind === 'kept')
+  const mixed = opened.kind === 'kept' && tree !== undefined ? scatterGuides(tree, (why) => work.note(why)) : undefined
+  const chart = opened.kind === 'kept' ? mixed?.bars : opened.chart
+  if (chart === undefined)
     return {
       targets: [],
       instructions: standIn(
         'Chart',
-        `A chart is not drawn, and a frame stands in its place. ${opened.why}`,
+        `A chart is not drawn, and a frame stands in its place. ${opened.kind === 'kept' ? opened.why : ''}`,
         position,
         of,
         work,
       ),
     }
   const { instructions, notExact, targets } = drawChart(
-    opened.chart,
+    chart,
     localBox(position),
     work.cache.fonts,
     {
@@ -54,6 +93,7 @@ export function drawChartFrame(
     },
     'page',
     chartDrawings(tree, position, of, work),
+    mixed?.guides,
   )
   for (const note of [...notExact, ...notes]) work.note(note)
   return { targets, instructions: [{ kind: 'group', matrix: [1, 0, 0, 1, 0, 0], inside: instructions, ...owned(of) }] }
