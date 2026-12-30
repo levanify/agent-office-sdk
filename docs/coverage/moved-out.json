@@ -599,7 +599,7 @@
     {
       "path": "packages/checks/factory/expanded/catalog-digests.data.ts",
       "before": "bb816e45303f90796874dadfdfd1f90a71cef0b5ee81472b41d5c95c314dbb62",
-      "now": "7d6925089a06f7816557037f93df603825aba7a071cf59ef226ec6f008eaa6bd"
+      "now": "1d79942b4e9f779a3cb4c66c69f69e0a39b534025a732dc98b8014a1476bdf24"
     },
     {
       "path": "packages/checks/factory/expanded/catalog.ts",
@@ -689,7 +689,7 @@
     {
       "path": "packages/checks/src/beside-chat/agent-beside.test.ts",
       "before": "d90123089b2531c35f3315c7b0c649a5565091420486352477f2c03165cfb1b2",
-      "now": "8731d73fdadc22d62fb35448b9070c605e0fe89eca9584da4b0dfec4b0a2253a"
+      "now": "7f623cbe9feb08b1a870bb0215f2470ac3af72a9f024c568527ccc0284258855"
     },
     {
       "path": "packages/checks/src/beside-chat/bates.test.ts",
@@ -729,7 +729,7 @@
     {
       "path": "packages/checks/src/beside-chat/files-in-our-app.test.ts",
       "before": "cb26ed8948285d642ba5ccf5ce7acd8c1b0a547293cae990e66ae104e8d6b0e9",
-      "now": "0bbe413f3dd320bfbd19e305b1b0fa32be0d693c54bf9929821beed5ce3cf1e0"
+      "now": "b049e9ebfbc57ffa914b3165ee7116db5c400f01ba71b63df717392f61465166"
     },
     {
       "path": "packages/checks/src/beside-chat/fill.test.ts",
@@ -759,7 +759,7 @@
     {
       "path": "packages/checks/src/beside-chat/hands.ts",
       "before": "56f90fb9ba2b4cf6500eae03b7d0df00a2de4d0d469de6d248f2a79de56e3468",
-      "now": "7838800fad33dae735a785c5e6e642400fe02f05bb5766892bba7a71073e4abe"
+      "now": "0673f50f30986c8bf529545be8d0242990c2b04ad4f20b3d4381496aad1fef71"
     },
     {
       "path": "packages/checks/src/beside-chat/in-any-page.test.ts",
@@ -974,7 +974,7 @@
     {
       "path": "packages/checks/src/beside-chat/site.ts",
       "before": "48173fbc7887e90b1a880f3bcc280f5c42b4f4b4f64389b9f822718b84ecb027",
-      "now": "8f75fbb5c150a6a9316eda7cb5e32883d840433b00213b19dfd4b69be2910f7a"
+      "now": "5b5771e38c74879eeaf3039e295bf501bfc455e8cd3182a270b1aedf301599ae"
     },
     {
       "path": "packages/checks/src/beside-chat/watermark.test.ts",
