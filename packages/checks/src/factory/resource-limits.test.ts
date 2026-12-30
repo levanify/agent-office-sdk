@@ -31,23 +31,31 @@ it('M07 bounds compiler and test concurrency while collecting every failure and 
     }
     for (const file of ['check', 'types', 'lint', 'format', 'rules', 'capabilities'])
       await install(scripts + file + '.mjs')
-    for (const file of ['packages/checks/factory/runtime/tests.ts', 'packages/checks/factory/expanded.ts'])
+    for (const file of [
+      'packages/checks/factory/runtime/tests.ts',
+      'packages/checks/factory/expanded.ts',
+      'packages/checks/factory/inventory.ts',
+    ])
       await install(file)
     await traceCompiler(root, true)
-    const result = await run(process.execPath, [scripts + 'check.mjs'], { in: root, env: { OFFICE_CHECK_SERIAL: '1' } })
+    const result = await run(process.execPath, [scripts + 'check.mjs', '--all'], {
+      in: root,
+      env: { OFFICE_CHECK_SERIAL: '1' },
+    })
     const read = (name: string): Promise<string> => readFile(join(root, name), 'utf8')
     expect(result.code).toBe(1)
     expect(result.out).toContain('types: FAILED')
     expect(result.out).toContain('browser.ts(1,14): error TS2322')
     expect(result.out).toContain('expanded: passed')
     const steps = [
-      'rules.mjs',
+      'lint.mjs',
       'tsconfig.engine.json',
       'tsconfig.browser.json',
       'tsconfig.server.json',
-      'lint.mjs',
+      'rules.mjs',
       'format.mjs',
       'capabilities.mjs',
+      'inventory.ts',
       'tests.ts',
       'expanded.ts',
     ]

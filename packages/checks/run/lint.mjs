@@ -1,4 +1,5 @@
-import { spawnSync } from 'node:child_process'
+import { execFile } from 'node:child_process'
+import { availableParallelism } from 'node:os'
 import { checkTypes } from '../lint/by-type.mjs'
 import { check, rules } from '../lint/rules.mjs'
 import { judgePath } from '../lint/places.mjs'
@@ -30,6 +31,26 @@ const permitted = new Map(
     .filter((e) => e.rule === 'import-map' && e.imports !== undefined && e.until >= today)
     .map((e) => [e.file, new Set(e.imports)]),
 )
+const inputs = only.length ? only : ['packages', 'app', 'packaging/image-archives.ts'],
+  isSerial = process.env.OFFICE_CHECK_SERIAL === '1',
+  threads = '--threads=' + (isSerial ? 2 : Math.max(2, Math.floor(availableParallelism() / 2)))
+const judge = (args) =>
+  new Promise((done) => {
+    execFile(
+      process.execPath,
+      ['--no-env-file', '--no-install', ...args, threads, '--type-aware', '--format', 'unix', ...inputs],
+      { cwd: root, encoding: 'utf8', maxBuffer: 1e8 },
+      (error, out, problems) => {
+        done(error === null ? undefined : (out + problems).trim().replaceAll(root, '') || String(error))
+      },
+    )
+  })
+const delegated = ['typescript/no-misused-promises', 'react/refs'].flatMap((rule) => ['--rule', rule + ': off'])
+const linters = [
+  ['lint', '--no-script', '--no-inline-config', '--all', ...delegated],
+  ['--bun', 'run', 'oxlint'],
+].map(judge)
+if (isSerial) await Promise.all(linters)
 const paths = sourceFiles(only),
   bad = new Map(
     paths.flatMap((file) => {
@@ -77,29 +98,10 @@ for (const file of scriptFiles(root, only))
       'Do not import by absolute path. It works on one computer only, and in a copy it reaches back into the real folder',
     )
 await closeParser()
-const inputs = only.length ? only : ['packages', 'app', 'packaging/image-archives.ts']
-const delegated = ['typescript/no-misused-promises', 'react/refs']
-const commands = [
-  [
-    'lint',
-    '--no-script',
-    '--no-inline-config',
-    '--all',
-    '--threads=2',
-    ...delegated.flatMap((rule) => ['--rule', rule + ': off']),
-  ],
-  ['--bun', 'run', 'oxlint', '--threads=2'],
-]
-for (const args of commands) {
-  const result = spawnSync(
-    process.execPath,
-    ['--no-env-file', '--no-install', ...args, '--type-aware', '--format', 'unix', ...inputs],
-    { cwd: root, encoding: 'utf8', maxBuffer: 1e8 },
-  )
-  if (result.status !== 0) {
-    found++
-    console.log((result.stdout + result.stderr).trim().replaceAll(root, '') || String(result.error ?? result.signal))
-  }
+for (const said of await Promise.all(linters)) {
+  if (said === undefined) continue
+  found++
+  console.log(said)
 }
 console.log(found === 0 ? `lint: no problems (${rules.length} own rules, Bun and Oxlint)` : `lint: ${found} problems`)
 process.exitCode = found ? 1 : 0

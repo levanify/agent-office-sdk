@@ -1,12 +1,12 @@
-import { globSync, readFileSync } from 'node:fs'
+import { globSync, readFileSync, writeFileSync } from 'node:fs'
 import { parseArgs } from 'node:util'
 import { discover } from './runtime/discovery.ts'
 import { baseline, verifiedIn } from './runtime/inventory.ts'
 import { onlyOnAMac, runnable } from './runtime/mac-only.ts'
-import { putTogether } from './runtime/shares.ts'
+import { putTogether, secondsIn } from './runtime/shares.ts'
 
 const { values, positionals } = parseArgs({
-    options: { on: { type: 'string' } },
+    options: { on: { type: 'string' }, 'keep-seconds': { type: 'boolean' } },
     allowPositionals: true,
   }),
   [folder] = positionals,
@@ -19,3 +19,8 @@ const all = discover(root, false),
 process.stdout.write(`${reports.length} shares ran ${files} of ${all.length} test files and ${cases} cases\n`)
 for (const file of all.filter((one) => !here.includes(one)))
   process.stdout.write(`::warning file=${file}::Did not run here, because it needs ${onlyOnAMac[file]}\n`)
+if (values['keep-seconds'] === true)
+  writeFileSync(
+    `${root}/packages/checks/factory/runtime/seconds.json`,
+    `${JSON.stringify(secondsIn(reports), undefined, 2)}\n`,
+  )

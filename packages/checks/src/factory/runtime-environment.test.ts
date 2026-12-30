@@ -5,7 +5,7 @@ import { expect, it } from 'vitest'
 import { run } from '../../factory/closed/programs.ts'
 import { ourRepository } from './small-repository.ts'
 
-it('M04 keeps workspace environment files out of all six check stages and removes temporary reports', async () => {
+it('M04 keeps workspace environment files out of every check stage and removes temporary reports', async () => {
   const root = await mkdtemp(join(tmpdir(), 'office-variables-'))
   const env = {
     PATH: dirname(process.execPath),
@@ -16,17 +16,20 @@ it('M04 keeps workspace environment files out of all six check stages and remove
   }
   try {
     const stages = [
-      'run/rules.mjs',
-      'run/types.mjs',
-      'run/lint.mjs',
-      'run/format.mjs',
-      'run/capabilities.mjs',
-      'factory/inventory.ts',
-      'factory/runtime/tests.ts',
-      'factory/expanded.ts',
+      'scripts/standard.mjs',
+      ...[
+        'run/rules.mjs',
+        'run/types.mjs',
+        'run/lint.mjs',
+        'run/format.mjs',
+        'run/capabilities.mjs',
+        'factory/inventory.ts',
+        'factory/runtime/tests.ts',
+        'factory/expanded.ts',
+      ].map((stage) => 'packages/checks/' + stage),
     ]
     for (const stage of stages) {
-      const file = join(root, 'packages/checks', stage)
+      const file = join(root, stage)
       await mkdir(dirname(file), { recursive: true })
       await writeFile(
         file,
@@ -44,13 +47,17 @@ it('M04 keeps workspace environment files out of all six check stages and remove
     expect(checked.code).toBe(0)
     expect(checked.out.match(/isolated|read file/g)).toEqual(stages.map(() => 'isolated'))
     await rm(join(root, 'bunfig.toml'))
-    const direct = await run(process.execPath, ['--no-env-file', '--no-install', 'packages/checks/run/check.mjs'], {
-      in: root,
-      env: { ...env, OFFICE_REFUSE: '1' },
-    })
+    const direct = await run(
+      process.execPath,
+      ['--no-env-file', '--no-install', 'packages/checks/run/check.mjs', '--all'],
+      {
+        in: root,
+        env: { ...env, OFFICE_REFUSE: '1' },
+      },
+    )
     expect(direct.code).toBe(1)
     expect(direct.out).toContain('lint: FAILED')
-    expect(direct.out.match(/isolated|read file/g)).toEqual(stages.map(() => 'isolated'))
+    expect(direct.out.match(/isolated|read file/g)).toEqual(stages.slice(1).map(() => 'isolated'))
     expect((await readdir(root)).filter((name) => name.startsWith('office-check-'))).toEqual([])
   } finally {
     await rm(root, { recursive: true, force: true })

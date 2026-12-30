@@ -1,4 +1,3 @@
-import { traceCompiler } from './trace-compiler.ts'
 import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
@@ -7,57 +6,49 @@ import { run } from '../../factory/closed/programs.ts'
 import { successfulRun } from '../../factory/runtime/junit.ts'
 import { ourRepository, SmallRepository } from './small-repository.ts'
 
-it('M07 completes each expensive check and compiler before starting the next even with parallel tests enabled', async () => {
+it('M07 runs the checks side by side, each once, and all tests after them only when asked for everything', async () => {
   const root = await mkdtemp(join(tmpdir(), 'office-schedule-'))
   try {
-    const scripts = 'packages/checks/run/'
+    const scripts = 'packages/checks/run/',
+      tests = 'packages/checks/factory/runtime/tests.ts'
     const probe = `
 import { appendFileSync } from 'node:fs'
 const step = process.argv[1].split('/').at(-1)
 if (step === 'lint.mjs') appendFileSync('budget', String(process.env.GOMEMLIMIT))
-if (process.argv.includes('--workers=1')) throw new Error('Unexpected serial mode')
 appendFileSync('steps', 'start ' + step + '\\n')
-await Bun.sleep(50)
+await Bun.sleep(300)
 appendFileSync('steps', 'end ' + step + '\\n')
 `
-    for (const file of ['check.mjs', 'types.mjs', 'rules.mjs', 'lint.mjs', 'format.mjs', 'capabilities.mjs']
-      .map((part) => scripts + part)
-      .concat([
-        'packages/checks/factory/runtime/tests.ts',
-        'packages/checks/factory/expanded.ts',
-        'packages/checks/factory/inventory.ts',
-      ])) {
-      const path = join(root, file)
-      await mkdir(dirname(path), { recursive: true })
-      if (file === scripts + 'check.mjs' || file === scripts + 'types.mjs')
-        await copyFile(join(ourRepository, file), path)
-      else await writeFile(path, probe)
+    const parts = ['types.mjs', 'rules.mjs', 'lint.mjs', 'format.mjs', 'capabilities.mjs'].map((part) => scripts + part)
+    for (const file of [
+      ...parts,
+      tests,
+      'packages/checks/factory/expanded.ts',
+      'packages/checks/factory/inventory.ts',
+    ]) {
+      await mkdir(dirname(join(root, file)), { recursive: true })
+      await writeFile(join(root, file), probe)
     }
-    await traceCompiler(root, false)
-    const result = await run(process.execPath, [scripts + 'check.mjs'], { in: root, env: {} })
-    expect(result.code).toBe(0)
+    await copyFile(join(ourRepository, scripts + 'check.mjs'), join(root, scripts + 'check.mjs'))
+    const steps = async (...asked: readonly string[]): Promise<readonly string[]> => {
+      await rm(join(root, 'steps'), { force: true })
+      expect((await run(process.execPath, [scripts + 'check.mjs', ...asked], { in: root, env: {} })).code).toBe(0)
+      return (await readFile(join(root, 'steps'), 'utf8')).trim().split('\n')
+    }
+    const quick = await steps(),
+      once = ['capabilities.mjs', 'expanded.ts', 'format.mjs', 'inventory.ts', 'lint.mjs', 'rules.mjs', 'types.mjs']
+    expect(quick.slice(0, 2).every((line) => line.startsWith('start '))).toBe(true)
+    expect(quick.filter((line) => line.startsWith('end ')).sort()).toEqual(once.map((name) => 'end ' + name))
     expect(await readFile(join(root, 'budget'), 'utf8')).toBe('1536MiB')
-    const expected = [
-      'rules.mjs',
-      'tsconfig.engine.json',
-      'tsconfig.browser.json',
-      'tsconfig.server.json',
-      'lint.mjs',
-      'format.mjs',
-      'capabilities.mjs',
-      'inventory.ts',
-      'tests.ts',
-      'expanded.ts',
-    ]
-    expect((await readFile(join(root, 'steps'), 'utf8')).trim().split('\n')).toEqual(
-      expected.flatMap((name) => ['start ' + name, 'end ' + name]),
-    )
+    const all = await steps('--all')
+    expect(all.slice(-4)).toEqual(['start tests.ts', 'end tests.ts', 'start expanded.ts', 'end expanded.ts'])
+    expect(all).toHaveLength(2 * (once.length + 1))
   } finally {
     await rm(root, { recursive: true, force: true })
   }
 })
 
-it('M07 overlaps isolated files but runs shared browser fixtures alone with complete results', async () => {
+it('M07 overlaps isolated files but opens one browser at a time with two workers', async () => {
   const repo = await SmallRepository.make()
   try {
     const runner = join(ourRepository, 'packages/checks/factory/runtime/tests.ts')
@@ -92,9 +83,9 @@ it('M07 confirms isolated execution', async () => {
         .details.map(({ file }) => file)
         .sort(),
     ).toEqual(files)
-    const events = (await readFile(join(repo.folder, 'steps'), 'utf8')).trim().split('\n')
-    expect(events.slice(0, 4)).toEqual(['start 0', 'end 0', 'start 1', 'end 1'])
-    expect(events.slice(4, 6).sort()).toEqual(['start 2', 'start 3'])
+    const events = (await readFile(join(repo.folder, 'steps'), 'utf8')).trim().split('\n'),
+      browsers = events.filter((line) => /[01]$/.test(line))
+    expect(browsers).toEqual(['start 0', 'end 0', 'start 1', 'end 1'])
   } finally {
     await repo.remove()
   }

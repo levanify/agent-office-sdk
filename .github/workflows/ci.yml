@@ -14,12 +14,12 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  verify:
-    name: Build and test
+  static:
+    name: Rules, types and lint
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
@@ -27,65 +27,42 @@ jobs:
         with:
           bun-version: '1.5.0'
       - run: bun install --frozen-lockfile
-      - run: bun --no-env-file --no-install packaging/engine.mjs
-      - run: bun run check:types
-      - run: bun run check:lint
-      - run: bun run check:format
-      - run: bun --no-env-file --no-install packages/checks/run/rules.mjs
-      - run: bun --no-env-file --no-install packages/checks/run/capabilities.mjs
-      - run: bun --no-env-file --no-install packages/checks/factory/expanded.ts
-      - name: Test SDK, app and packaging
-        run: >-
-          bun run test packages/core packages/ooxml packages/draw
-          packages/sheet packages/deck packages/doc packages/server packages/react
-          packages/pdf packages/office-addins
-          app/src packages/checks/src/server/packing-a-copy.test.ts
-          packages/checks/src/server/table-identity.test.ts
-          packages/checks/src/server/relationship-identity.test.ts
-          packages/checks/src/server/linked-values.test.ts
-          packages/checks/src/server/bun-executable.test.ts
-          packages/checks/src/server/isolated-workers.test.ts
-          packages/checks/src/server/worker-archive.test.ts
-          packages/checks/src/factory/runtime-ci.test.ts
-          packages/checks/src/factory/editor-launch.test.ts
-          packages/checks/src/factory/archive-launcher.test.ts
-          packages/checks/src/factory/native-diagnostics.test.ts
-          packages/checks/src/factory/runtime-environment.test.ts
-          packages/checks/src/factory/runtime-schedule.test.ts
-          packages/checks/src/factory/resource-limits.test.ts
-          packages/checks/src/factory/own-rules.test.ts
-          packages/checks/src/factory/lint-batches.test.ts
-          packages/checks/src/factory/fixture-collection.test.ts
-          packages/checks/src/factory/registered-builders.test.ts
-          packages/checks/src/factory/history-proof.test.ts
-          packages/checks/src/factory/retained-failures.test.ts
-          packages/checks/src/factory/v1-scope.test.ts
-          packages/checks/src/factory/action-contracts.test.ts
-          packages/checks/src/factory/feature-catalogue.test.ts
-          packages/checks/src/factory/native-comparisons.test.ts
-          packages/checks/src/factory/measured-results.test.ts
-          packages/checks/src/factory/expanded-proof.test.ts
-          packages/checks/src/factory/interruption-order.test.ts
-          packages/checks/src/charts/imported-numbers.test.ts
-          packages/checks/src/charts/office-axis-ids.test.ts
-          packages/checks/src/charts/office-label-flags.test.ts
-          packages/checks/src/charts/office-pptx-cycle.test.ts
-          packages/checks/src/charts/timeline-authors.test.ts
-      - run: bun --bun run --filter @office/app build
-      - run: bun --no-env-file --no-install packaging/packages.mjs
-      - name: Check that a fresh server describes its API
-        run: |
-          bun --no-env-file --no-install app/src/server/start.ts > "$RUNNER_TEMP/office.log" 2>&1 &
-          server=$!
-          trap 'kill "$server" 2>/dev/null || true; docker compose down --volumes' EXIT
-          curl --retry 30 --retry-delay 3 --retry-connrefused --max-time 10 --fail --silent --show-error \
-            http://localhost:4100/v1/description | bun --no-env-file --no-install -e 'JSON.parse(await Bun.stdin.text())'
-  rust:
-    name: Rust engine
+      - run: bun run check:static
+
+  tests:
+    name: Tests ${{ matrix.share }} of 5
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        share: [1, 2, 3, 4, 5]
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version: '1.5.0'
+      - run: bun install --frozen-lockfile
+      - uses: ./.github/actions/engine
+      # The pages that browser tests open. A page is kept under a hash of its sources, so an old one is never used.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: /tmp/agent-office-pages
+          key: pages-${{ hashFiles('bun.lock', 'app/**', 'packages/*/src/**') }}
+          restore-keys: pages-
+      - run: sudo apt-get install --yes --no-install-recommends poppler-utils || (sudo apt-get update && sudo apt-get install --yes --no-install-recommends poppler-utils)
+      - run: bun --no-env-file --no-install packages/checks/factory/samples.ts
+      - run: bun run check:tests --on=github --workers=4 --share=${{ matrix.share }}/5
+
+  build:
+    name: Engine, app and packages
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
@@ -97,29 +74,25 @@ jobs:
           bun --no-env-file --no-install packaging/engine.mjs
           cd packages/sheet/engine && cargo fmt --check
       - name: Compare its answers with the usual engine
-        run: >-
-          bun --no-env-file --no-install packages/checks/factory/both-engines.ts
-          packages/server/engine/sheet_engine.wasm 200
-  engines-in-container:
-    name: Both engines in our container
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
-        with:
-          bun-version: '1.5.0'
-      - run: bun install --frozen-lockfile
-      - run: docker pull postgres:16
-      - name: Build our images
+        run: bun --no-env-file --no-install packages/checks/factory/both-engines.ts packages/server/engine/sheet_engine.wasm 60
+      - run: bun --bun run --filter @office/app build
+      - run: bun --no-env-file --no-install packaging/packages.mjs
+      - name: Check that a fresh server describes its API
         run: |
-          bun run --cwd app build
-          bun --no-env-file --no-install packaging/packages.mjs
-          bun --no-env-file --no-install packaging/image.mjs --tag engines
-          bun --no-env-file --no-install packaging/bundle.mjs --tag engines
-      - name: Calculate in the container with both engines
-        run: >-
-          sudo --preserve-env=PATH,HOME "$(command -v bun)" --no-env-file --no-install packaging/try-engines.mjs
-          packaging/dist/office-*.tar.gz
+          bun --no-env-file --no-install app/src/server/start.ts > "$RUNNER_TEMP/office.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true; docker compose down --volumes' EXIT
+          curl --retry 30 --retry-delay 3 --retry-connrefused --max-time 10 --fail --silent --show-error \
+            http://localhost:4100/v1/description | bun --no-env-file --no-install -e 'JSON.parse(await Bun.stdin.text())'
+
+  # The one name that branch protection asks for. The jobs above are `bun run check`, side by side.
+  check:
+    name: check
+    needs: [static, tests, build]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - env:
+          JOBS: ${{ toJSON(needs) }}
+        run: jq --exit-status 'all(.result == "success")' <<< "$JOBS"

@@ -1,0 +1,13 @@
+name: Calculation engine
+description: Takes the Rust engine from the cache, and builds it when its code is new.
+runs:
+  using: composite
+  steps:
+    - id: kept
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: packages/server/engine/sheet_engine.wasm
+        key: engine-${{ hashFiles('packages/sheet/engine/**', 'packaging/engine.mjs') }}
+    - if: steps.kept.outputs.cache-hit != 'true'
+      shell: bash
+      run: bun --no-env-file --no-install packaging/engine.mjs

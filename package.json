@@ -10,7 +10,10 @@
   "workspaces": ["packages/*", "app", "plugin"],
   "trustedDependencies": ["esbuild"],
   "scripts": {
-    "check": "bun --no-env-file --no-install packages/checks/run/check.mjs",
+    "check": "bun run check:static && bun run check:tests",
+    "check:static": "bun --no-env-file --no-install scripts/standard.mjs && bun --no-env-file --no-install packages/checks/run/check.mjs",
+    "check:tests": "bun --no-env-file --no-install packages/checks/factory/runtime/tests.ts --quick",
+    "check:all": "bun --no-env-file --no-install scripts/standard.mjs && bun --no-env-file --no-install packages/checks/run/check.mjs --all",
     "check:types": "bun --no-env-file --no-install packages/checks/run/types.mjs",
     "check:lint": "bun --no-env-file --no-install packages/checks/run/lint.mjs",
     "check:format": "bun --no-env-file --no-install packages/checks/run/format.mjs",
@@ -38,7 +41,7 @@
   },
   "devDependencies": {
     "@types/bun": "1.5.0",
-    "@types/node": "22.20.8",
+    "@types/node": "26.6.12",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "oxlint": "1.99.0",
