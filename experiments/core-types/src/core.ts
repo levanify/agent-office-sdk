@@ -245,6 +245,7 @@ export type EditRequest<T extends AnyType> = T['edits'][number] extends infer E
 /** A file that has been opened as one type. The server has confirmed that it is that type. */
 export interface OpenFile<T extends AnyType> { readonly edit: (base: Revision, edits: NonEmpty<EditRequest<T>>) => void }
 /** Listed by name, so two types cannot share one, and each must be listed under its own. */
+// oxlint-disable-next-line typescript/no-explicit-any -- files read and write their own types, and only `any` accepts them all
 type Named<Types> = { readonly [Name in keyof Types]: ArtifactType<Name & string, any, readonly any[]> }
 type FileOf<Types, Name extends keyof Types> = Name extends keyof Types ? Types[Name] extends infer T extends AnyType ? OpenFile<T> : never : never
 export declare function createOffice<const Types extends Named<Types>>(options: { types: Types }): {

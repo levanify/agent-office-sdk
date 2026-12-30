@@ -32,13 +32,14 @@ const permitted = new Map(
     .map((e) => [e.file, new Set(e.imports)]),
 )
 const inputs = only.length ? only : ['packages', 'app', 'packaging/image-archives.ts'],
+  beside = only.length ? [] : ['packaging', 'experiments'],
   isSerial = process.env.OFFICE_CHECK_SERIAL === '1',
   threads = '--threads=' + (isSerial ? 2 : Math.max(2, Math.floor(availableParallelism() / 2)))
-const judge = (args) =>
+const judge = ({ args, paths }) =>
   new Promise((done) => {
     execFile(
       process.execPath,
-      ['--no-env-file', '--no-install', ...args, threads, '--type-aware', '--format', 'unix', ...inputs],
+      ['--no-env-file', '--no-install', ...args, threads, '--type-aware', '--format', 'unix', ...paths],
       { cwd: root, encoding: 'utf8', maxBuffer: 1e8 },
       (error, out, problems) => {
         done(error === null ? undefined : (out + problems).trim().replaceAll(root, '') || String(error))
@@ -47,8 +48,8 @@ const judge = (args) =>
   })
 const delegated = ['typescript/no-misused-promises', 'react/refs'].flatMap((rule) => ['--rule', rule + ': off'])
 const linters = [
-  ['lint', '--no-script', '--no-inline-config', '--all', ...delegated],
-  ['--bun', 'run', 'oxlint'],
+  { args: ['lint', '--no-script', '--no-inline-config', '--all', ...delegated], paths: inputs },
+  { args: ['--bun', 'run', 'oxlint'], paths: [...inputs, ...beside] },
 ].map(judge)
 if (isSerial) await Promise.all(linters)
 const paths = sourceFiles(only),

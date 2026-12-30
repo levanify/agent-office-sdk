@@ -9,7 +9,7 @@ function mount(element: HTMLDivElement) {
   const image = new Image()
   image.src = 'data:image/svg+xml,' + encodeURIComponent(result.svg)
   image.alt = 'Recalculated total ' + result.after
-  element.dataset.result = JSON.stringify(result)
+  element.dataset['result'] = JSON.stringify(result)
   element.replaceChildren(image)
   return () => { image.remove() }
 }

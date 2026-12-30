@@ -22,18 +22,18 @@ export function report(fonts: FontBook) {
   const events: string[] = []
   const stop = book.onChange(({ kind, revision }) => events.push(kind + ' ' + revision))
   try {
-    const before = value(units.read()).cells[0][0].value
+    const before = value(units.read()).cells[0]?.[0]?.value
     value(units.set([[5]]))
-    const after = value(total.read()).cells[0][0].value
+    const after = value(total.read()).cells[0]?.[0]?.value
     const page = value(total.pages(fonts)).page(0)
     if (!page) throw new Error('Missing page')
     const svg = pageAsSvg(page, fonts, () => undefined)
     const office = value(book.exportOffice())
     const copy = value(workbooks.importOffice(office.bytes, 'Quarter.xlsx', host))
-    const reopened = value(value(copy.range('Sheet1!C1')).read()).cells[0][0].value
+    const reopened = value(value(copy.range('Sheet1!C1')).read()).cells[0]?.[0]?.value
     copy.dispose()
     value(book.undo())
-    const undone = value(total.read()).cells[0][0].value
+    const undone = value(total.read()).cells[0]?.[0]?.value
     return { before, after, reopened, undone, svg, events }
   } finally {
     stop()

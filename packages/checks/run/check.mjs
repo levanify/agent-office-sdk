@@ -8,9 +8,12 @@ const root = fileURLToPath(new URL('../../../', import.meta.url)),
   isAll = process.argv.includes('--all'),
   isSerial = process.env.OFFICE_CHECK_SERIAL === '1',
   lanes = isSerial ? 1 : Math.max(2, Math.floor(availableParallelism() / 2))
+// The scripts `lint` and `typecheck` come in as words, so that package.json says what `check` runs.
 const steps = [
-  ['lint', 'packages/checks/run/lint.mjs'],
-  ['types', 'packages/checks/run/types.mjs'],
+  ...process.argv
+    .slice(2)
+    .filter((word) => !word.startsWith('--'))
+    .map((words) => [words.split(' ').at(-1), ...words.split(' ').slice(1)]),
   ['rules', 'packages/checks/run/rules.mjs'],
   ['format', 'packages/checks/run/format.mjs'],
   ['known gaps', 'packages/checks/run/capabilities.mjs'],
