@@ -5,6 +5,7 @@ import { pictureOfOldObject } from '../model/old-object.ts'
 import type { ShapePosition } from '../model/position.ts'
 import { kindOfRelation, readReference } from '../model/relations.ts'
 import { chartReference, dataKind } from '../model/shapes.ts'
+import { chartDrawings } from './chart-drawings.ts'
 import { labelledFrame, owned } from './paint-fill.ts'
 import { paintingFor, type PageWork } from './page-work.ts'
 
@@ -42,11 +43,18 @@ export function drawChartFrame(
         work,
       ),
     }
-  const { instructions, notExact, targets } = drawChart(opened.chart, localBox(position), work.cache.fonts, {
-    colours: work.palette.colours,
-    heading: work.fonts.heading,
-    body: work.fonts.body,
-  })
+  const { instructions, notExact, targets } = drawChart(
+    opened.chart,
+    localBox(position),
+    work.cache.fonts,
+    {
+      colours: work.palette.colours,
+      heading: work.fonts.heading,
+      body: work.fonts.body,
+    },
+    'page',
+    chartDrawings(tree, position, of, work),
+  )
   for (const note of [...notExact, ...notes]) work.note(note)
   return { targets, instructions: [{ kind: 'group', matrix: [1, 0, 0, 1, 0, 0], inside: instructions, ...owned(of) }] }
 }

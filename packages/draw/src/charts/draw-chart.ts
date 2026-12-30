@@ -272,6 +272,7 @@ export function drawChart(
   fonts: FontBook,
   theme: ChartTheme,
   on: 'sheet' | 'page' = 'page',
+  overlay?: Pick<DrawnChart, 'instructions' | 'notExact'>,
 ): DrawnChart {
   const { spec } = chart,
     words = new ChartWords(fonts, theme, spec.words),
@@ -334,6 +335,12 @@ export function drawChart(
   }
   const { instructions, targets } = drawPlot(chart, frame, area, pens)
   out.push(...instructions, ...after, ...(top?.instructions ?? []))
-  if (spec.keptOutside.some((e) => e.name === 'c:userShapes')) looks.note('Drawings on top of a chart are left out')
+  if (spec.keptOutside.some((e) => e.name === 'c:userShapes')) {
+    if (overlay === undefined) looks.note('Drawings on top of a chart are left out')
+    else {
+      for (const mark of overlay.instructions) out.push(mark)
+      for (const note of overlay.notExact) looks.note(note)
+    }
+  }
   return { instructions: out, targets, notExact: [...words.notes, ...looks.notes] }
 }
