@@ -12,6 +12,7 @@
 - Labels moved away from their point on a line or scatter chart keep the line that joins them to it.
 - Chart labels that take their text from a cell show it, also when a single label has its own settings.
 - A chart setting with a value that Office does not allow gives a warning that names it.
+- Raised and lowered marks in chart text are drawn smaller and higher or lower, as in PowerPoint. A label of 42 with footnote 2 no longer reads 422.
 
 ## 0.1.0-beta.11
 
