@@ -1,0 +1,11 @@
+{
+  "id": "TC11",
+  "kind": "red",
+  "build": "2520605933436602f1942645eaa4078ecf5fe962",
+  "run": "bun test --timeout=120000 packages/checks/src/charts/range-endpoint.test.ts",
+  "fixture": "H06 keeps stacked bar prices at and above the maximum [cap:TC11]",
+  "expected": "expect(",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n-   \"$18\",\n    \"$32\",\n  ]\n\n- Expected  - 1\n+ Received  + 0",
+  "file": "packages/checks/src/charts/range-endpoint.test.ts",
+  "title": "H06 keeps stacked bar prices at and above the maximum [cap:TC11]"
+}
