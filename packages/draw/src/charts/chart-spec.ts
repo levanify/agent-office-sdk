@@ -190,6 +190,7 @@ export interface SlicePin {
 export type Plot =
   | {
       readonly kind: 'axes'
+      readonly sharedPoints?: { readonly series: readonly Dots[]; readonly coordinate: 'x' | 'y' }
       readonly rows: Rows
       readonly groups: NonEmpty<Group>
       readonly first: Axes

@@ -171,12 +171,16 @@ function labelsFor(spec: ChartSpec, drawn: readonly Drawn[], { labels }: Pens): 
     return alignedLabels(items).flatMap((label) => labels.draw(label))
   })
 }
+interface Guides {
+  readonly spec: ChartSpec
+  readonly shared?: 'x' | 'y'
+}
 function drawPlot(
   chart: Chart,
   whole: Frame,
   area: Frame,
   pens: Pens,
-  guides?: Chart,
+  guides?: Guides,
 ): Pick<DrawnChart, 'instructions' | 'targets'> {
   const { spec } = chart,
     { plot, table } = spec,
@@ -212,7 +216,11 @@ function drawPlot(
     }
   }
   const below = table === undefined ? undefined : tableFor(spec, table, words, looks, whole.width),
-    space = new SpacePlanner(spec, words, whole).plan(area, below?.height ?? 0, below?.aside ?? 0),
+    joint =
+      plot.kind === 'axes' && guides?.shared !== undefined && guides.spec.plot.kind === 'dots'
+        ? { ...spec, plot: { ...plot, sharedPoints: { series: guides.spec.plot.series, coordinate: guides.shared } } }
+        : spec,
+    space = new SpacePlanner(joint, words, whole).plan(area, below?.height ?? 0, below?.aside ?? 0),
     { first, second, frame } = space,
     inside = rectangle(frame.x, frame.y, frame.width, frame.height)
   const blanks = blanksOf(spec),
@@ -224,7 +232,11 @@ function drawPlot(
   const overlay: Instruction[] = []
   if (guides?.spec.plot.kind === 'dots') {
     const spec = guides.spec
-    const secondary = new SpacePlanner({ ...spec, layout: innerLayout(0, 0, 1, 1) }, words, frame).plan(frame, 0, 0)
+    const planned = new SpacePlanner({ ...spec, layout: innerLayout(0, 0, 1, 1) }, words, frame).plan(frame, 0, 0)
+    const secondary =
+      guides.shared === undefined
+        ? planned
+        : { ...planned, first: { ...planned.first, [guides.shared === 'x' ? 'across' : 'scale']: first.scale } }
     const missing = blanksOf(spec)
     const marks = drawDots(guides.spec.plot, secondary, secondary.first, looks, missing)
     const trends = trendsOf(spec.plot, secondary, missing).flatMap((t) => drawTrends(t, looks, secondary))
@@ -301,7 +313,7 @@ export function drawChart(
   theme: ChartTheme,
   on: 'sheet' | 'page' = 'page',
   overlay?: Pick<DrawnChart, 'instructions' | 'notExact'>,
-  guides?: Chart,
+  guides?: Guides,
 ): DrawnChart {
   const { spec } = chart,
     words = new ChartWords(fonts, theme, spec.words),
