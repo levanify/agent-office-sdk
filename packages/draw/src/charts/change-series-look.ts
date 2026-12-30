@@ -321,7 +321,7 @@ export function withSeriesLook(chart: Chart, number: number, change: SeriesLook,
       s.kept,
       change,
       'keys' in s ? s.keys.length : spec.plot.kind === 'axes' ? spec.plot.rows.keys.length : s.values.values.length,
-      allowed,
+      allowed ? drawn : undefined,
     )
     if (isRefusal(kept)) {
       wrong = kept
