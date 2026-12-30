@@ -10,7 +10,7 @@ import type { Chart } from './chart.ts'
 import { clustered, isRound, ruleOf, seriesOf } from './chart.ts'
 import type { ChartSpec, Group, Plot, Title } from './chart-spec.ts'
 import { chartTargets, type ChartTarget } from './chart-targets.ts'
-import { drawAxis, drawGrid, type Trended, drawTrends } from './draw-axes.ts'
+import { drawAxis, drawGrid, type Trended } from './draw-axes.ts'
 import { drawBars, type Drawn, type Mark } from './draw-bars.ts'
 import { alignedLabels, LabelPainter, type ReadyLabel } from './draw-data-labels.ts'
 import { legendFor } from './draw-legend.ts'
@@ -228,7 +228,7 @@ function drawPlot(
     const secondary = new SpacePlanner({ ...spec, layout: innerLayout(0, 0, 1, 1) }, words, frame).plan(frame, 0, 0)
     const missing = blanksOf(spec)
     const marks = drawDots(guides.spec.plot, secondary, secondary.first, looks, missing)
-    const trends = trendsOf(spec.plot, secondary, missing).flatMap((t) => drawTrends(t, looks, secondary))
+    const trends = trendsOf(spec.plot, secondary, missing).flatMap((t) => scatterRanges(t, looks, secondary))
     overlay.push(...clipped(frame, trends), ...marks.instructions, ...labelsFor(spec, [marks], pens))
   }
   return {
