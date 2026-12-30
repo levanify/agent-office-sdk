@@ -1,0 +1,11 @@
+{
+  "id": "TC11",
+  "kind": "red",
+  "build": "9135214ff7008026a8e6534770c3c6a50792c3a8",
+  "run": "bun test --timeout=120000 packages/checks/src/charts/calendar-major.test.ts",
+  "fixture": "H06 advances month ticks across February on a daily scale [cap:TC11]",
+  "expected": "expect(",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n    \"01-Jan-24\",\n-   \"01-Feb-24\",\n+   \"31-Jan-24\",\n    \"01-Mar-24\",\n-   \"01-Apr-24\",\n-   \"01-May-24\",\n-   \"01-Jun-24\",\n-   \"01-Jul-24\",\n+   \"31-Mar-24\",\n+   \"30-Apr-24\",\n+   \"30-May-24\",\n+   \"29-Jun-24\",\n  ]\n\n- Expected  - 5\n+ Received  + 5",
+  "file": "packages/checks/src/charts/calendar-major.test.ts",
+  "title": "H06 advances month ticks across February on a daily scale [cap:TC11]"
+}
