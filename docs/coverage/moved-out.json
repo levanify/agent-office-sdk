@@ -1,6 +1,6 @@
 {
   "decided": "2026-12-24",
-  "why": "Boards and tables became two projects of their own. Their features, commands and evidence stay in the history of this repository. The list of shared files also has what later changes touched, such as the new PDF page of 25 December 2026. What was measured on the PDF editor before that day is taken off. First failures, and measurements of other features that share these files, are kept and were not repeated. On 25 December 2026 the accounts left too: sign-in, passwords, invitations, teams, trial sign-up, the keys and the approval of apps belong to agent-access-sdk, or to the application around Office. Their files and cases are on this list, and what was measured before that day on the files that they shared was not repeated. On 25 December 2026 it also got the files of Sheets that changed for large financial models. They pass their tests, and the older measurements of them were not repeated.",
+  "why": "Boards and tables became two projects of their own. Their features, commands and evidence stay in the history of this repository. The list of shared files also has what later changes touched, such as the new PDF page of 25 December 2026. What was measured on the PDF editor before that day is taken off. First failures, and measurements of other features that share these files, are kept and were not repeated. On 25 December 2026 the accounts left too: sign-in, passwords, invitations, teams, trial sign-up, the keys and the approval of apps belong to agent-access-sdk, or to the application around Office. Their files and cases are on this list, and what was measured before that day on the files that they shared was not repeated. On 25 December 2026 it also got the files of Sheets that changed for large financial models. They pass their tests, and the older measurements of them were not repeated. On 31 December 2026 it got the files that say where a comment or a source stands in a document, and the edit that copies cells. Their measured operations, 21 and 19, were tried again over the SDK, HTTP and MCP and agreed. Other files of these features are on this list, so the older measurements stay the recorded ones.",
   "products": [
     {
       "to": "agent-whiteboard-sdk",
@@ -599,7 +599,7 @@
     {
       "path": "packages/checks/factory/expanded/catalog-digests.data.ts",
       "before": "bb816e45303f90796874dadfdfd1f90a71cef0b5ee81472b41d5c95c314dbb62",
-      "now": "679196b6d2fd8f9993310c932ed7bdba85bf66c47ca590038ccd9bb8bef975d5"
+      "now": "a95a3ece0065e07092b67e93a7c5fb7ccff40b183db2fe36c59a8d4624b9fde6"
     },
     {
       "path": "packages/checks/factory/expanded/catalog.ts",
@@ -2880,6 +2880,36 @@
       "path": "packages/checks/src/server/documents.test.ts",
       "before": "0019305fd86f76e3e89e0a0220b1d61b2093cec48a83111bd62438afdc934394",
       "now": "a092e4af3f444b0be67c9650bbcd0f1d09465c435794337ecff5586a94cf8a05"
+    },
+    {
+      "path": "packages/sheet/src/edits/cells/copy-cells.ts",
+      "before": "723dc6a83069846e336cc8d56cbfac8f84ded36b6b21d4e3852f670bbf5bd678",
+      "now": "c04bf26fb752f010f1e304c05151f0a4dc3ffb41e6c468ae70e89853b90ea399"
+    },
+    {
+      "path": "packages/doc/src/model/carried-anchors.ts",
+      "before": "29fbbe01e7b27126d35638cf66e3620940db2a67eec90a694c6696d987419e75",
+      "now": "5a42dee223e50a8de339c1c946d17d6c7a46f5dfe0cf54545ee4bacbf66319c0"
+    },
+    {
+      "path": "packages/doc/src/model/comment-marks.ts",
+      "before": "fc768d123771d164fa4eb9f7089a89b9d62576e39d57c2937fa6c2081ef0f9b8",
+      "now": "ca7ef87529c72ca25096b722c8bd863734c3ec7d0842e2c09f0cb1089801f6fa"
+    },
+    {
+      "path": "packages/doc/src/returned/anchors.ts",
+      "before": "be5dcc48059e450b33e60393be50086e65dbb2a8424e961fc03bb0cf77ad5225",
+      "now": "bc5d358059221e6bd41233b1acec85eafd3b469fa949f00e02480a21d8deab83"
+    },
+    {
+      "path": "packages/doc/src/file/shown-anchors.ts",
+      "before": "0801ef6fdccb588ca759e8e22b08409f99e9f32bdb00071c2cc83dbaf04d8436",
+      "now": "a95fc3471f9ec3edc4938c30400bca6781144b682c3d39512c173950939fb9ef"
+    },
+    {
+      "path": "packages/doc/src/model/drawn-words.ts",
+      "before": "2d77b00ad4c86388795889d298f43a22770adf25322a8ce51490b9d0fcf558d8",
+      "now": "c59826ba5a2df52b4fa1c73677ed402495ee8a2033d4268a2efd35c3562ca477"
     }
   ]
 }

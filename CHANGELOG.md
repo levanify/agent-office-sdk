@@ -19,6 +19,9 @@ From this release on, versions are plain numbers. It is 0.2.0 because the files 
 
 ### Fixed
 
+- A comment or a source on hidden words in a document stays hidden from people who may not see those words. Until now they could see it once somebody wrote new words in that place, joined the paragraph with a visible one, or sent the file back from Word. People who can edit still see the comment. The source of words that are gone is taken away.
+- Comments that came with a Word file, on words that are hidden in it, are no longer shown to people who can only comment.
+- When you paste cells with their formats under a table in a spreadsheet, a conditional format that reached further down than the table no longer comes back over the pasted cells.
 - Labels on a chart use the same units as their axis. With an axis in thousands, 96,000 is labelled 96, as in PowerPoint.
 - Scatter charts show their horizontal error bars. Those based on standard error or standard deviation are still left out, with a warning.
 - A label at the end of a stacked bar stays when the axis cuts off the part of the bar that carries it.

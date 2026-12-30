@@ -509,7 +509,7 @@
     },
     {
       "path": "packages/checks/src/documents/what-viewers-get.test.ts",
-      "digest": "db2a6ae674a1a69983ecaddc27d55b2701f2dfb8fb55169fed658a462dfd25c7",
+      "digest": "a041f0d38dad29880a3d7156fedd19f55adb5fd386dfee419d9b1b646ab3a2e6",
       "reason": "test"
     },
     {
@@ -2136,6 +2136,11 @@
       "path": "packages/sheet/src/changing/resumes-half-way.test.ts",
       "digest": "01f0bd2d5c2c25515fed3e011d56589c131a8a95b18149bc416de2cbc48f6164",
       "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/changing/rules-beside-a-paste.test.ts",
+      "digest": "43b5a46c3ceca38b46733205e97980cf44c9b2d848fed3fc3c11c7aca6c2eca5",
+      "reason": "test"
     },
     {
       "path": "packages/sheet/src/changing/runs.ts",
