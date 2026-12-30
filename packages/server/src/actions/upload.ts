@@ -1,9 +1,10 @@
 import { actions, isRefusal, refuse, type Refusal } from '@office/core'
 import { limits } from '../access/limits.data.ts'
 import { locate } from '../access/location.ts'
-import { notThere } from '../access/roles.ts'
+import { needs, notThere, roleFrom } from '../access/roles.ts'
 import type { Work } from '../artifacts/keeper.ts'
 import { upload as uploads } from '../store/upload.ts'
+import { workspace } from '../store/workspace.ts'
 import { freshId, freshKey, printOf } from '../store/together/transaction.ts'
 import { carry, type Answer, type Call, type Carried } from './handler.ts'
 
@@ -17,6 +18,8 @@ export const upload = (): Carried => carry(actions.upload, {
     if (input.size > mostBytes) return refuse('invalid', 'A file can be 100 MB at most')
     const at = input.in === undefined ? undefined : await locate(work.tx, call.who, input.in, undefined)
     if (isRefusal(at)) return at
+    const no = at === undefined ? undefined : needs(roleFrom((await work.tx.one(workspace.one, { id: at.workspace }))?.role), 'editor')
+    if (no !== undefined) return no
     const id = freshId('up'), key = freshKey('uk')
     await work.tx.tell(uploads.add, { id, name: input.name, size: input.size, print: printOf(key) })
     return answer(call, id, key)
