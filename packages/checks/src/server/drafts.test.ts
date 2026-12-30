@@ -257,10 +257,10 @@ describe('drafts and merging', () => {
     const narrow = await agent.send('edit', { ...edit, changeId: agent.changeId(), reliedOn: [idIn(other, 'seen')] })
     expect(narrow).toMatchObject({ status: 'done', alsoChanged: [{ id: source, place: 'L1' }] })
     expect(await agent.send('edit', { ...edit, seen: ['q_other.1'], changeId: agent.changeId() })).toMatchObject({
-      refused: 'invalid',
+      refused: 'other_request',
     })
     expect(await agent.send('edit', { ...edit, seen: [`${request}.99`], changeId: agent.changeId() })).toMatchObject({
-      refused: 'invalid',
+      refused: 'other_request',
     })
     expect(whomOf(acme, 'boss')).toContain(acme.id)
   })
