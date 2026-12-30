@@ -36,14 +36,14 @@ To add an entry, copy the last one, give it a short heading in the right area, a
 - **Now:** horizontal bars in scatter charts are drawn. Standard error and standard deviation are still left out in both directions.
 - **Proof:** `packages/checks/src/charts/scatter-ranges.test.ts`, [#49](https://github.com/levanify/agent-office-sdk/issues/49)
 
-## Data labels
+## Chart labels, axes and series
 
-### A moved label can keep a line to its point
+### Labels on clipped bars
 
-`c:dLbls/c:extLst/c:ext/c15:showLeaderLines`
+`c:dLblPos`
 
-- **Spec:** `c:showLeaderLines` (§21.2.2.183) and `c:leaderLines` (§21.2.2.92). Office 2013 added `c15:showLeaderLines` and `c15:leaderLines` as an extension ([MS-ODRAWXML] §2.6.1.23 and §2.6.1.18). Silent on the path of the line.
-- **PowerPoint:** Mac 16.118.1 draws a line with one short bend at the side of the label.
-- **We assumed:** nothing. We never read these settings for line and scatter charts, so the line was missing.
-- **Now:** line and scatter charts draw it when the file asks for it. A rotated label gets a warning instead.
-- **Proof:** `packages/checks/src/charts/event-leaders.test.ts`, [#47](https://github.com/levanify/agent-office-sdk/issues/47)
+- **Spec** §21.2.2.48 places labels inside the base or end of a bar. Clipping is unspecified.
+- **PowerPoint** Mac 16.118.1 keeps the label even if the entire segment falls outside the axis.
+- **We assumed** A segment with no visible area could drop its label.
+- **Now** Keep labels at the base and end of a stack and respect each point’s position before using the series setting.
+- **Proof** `packages/checks/src/charts/range-endpoint.test.ts`, [#40](https://github.com/levanify/agent-office-sdk/issues/40)
