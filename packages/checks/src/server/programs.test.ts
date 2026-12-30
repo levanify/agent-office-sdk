@@ -58,7 +58,7 @@ describe('the programs that a customer runs', () => {
     await rm(folder, { recursive: true, force: true })
   })
 
-  it('V05 brings back with the restore program what the backup program wrote, and says so when a folder is missing', async () => {
+  it('V10 brings back with the restore program what the backup program wrote, and says so when a folder is missing', async () => {
     const copy = join(folder, 'backup'),
       before = openOffice(place),
       { boss } = await company(before, 'acme'),
@@ -150,14 +150,14 @@ describe('the scripts beside the image, with a Docker that writes down what it i
     expect(await runsWith('start.sh', [], never)).toMatchObject({ code: 0, asked: saying('up --detach --wait') })
     expect(await runsWith('start.sh', [], 'up --detach')).toMatchObject({ code: 1, asked: saying('logs') })
   })
-  it('V05 writes a backup under the name that somebody gives, or under the time', async () => {
+  it('V10 writes a backup under the name that somebody gives, or under the time', async () => {
     expect((await runsWith('backup.sh', ['friday'], never)).asked).toContain('server/backup.js backups/friday\n')
     expect((await runsWith('backup.sh', [], never)).asked).toMatch(
       /server\/backup\.js backups\/\d{4}-\d\d-\d\d-\d{6}\n/,
     )
     expect(await runsWith('backup.sh', [], 'backup.js')).toMatchObject({ code: 1 })
   })
-  it('V05 stops the server before it restores, and starts it again only when nothing was restored', async () => {
+  it('V10 stops the server before it restores, and starts it again only when nothing was restored', async () => {
     const steps = (asked: string): readonly string[] => asked.match(/stop server|restore\.js.*|start server/g) ?? [],
       done = await runsWith('restore.sh', ['backups/friday', '--as-it-was'], never),
       failed = await runsWith('restore.sh', ['backups/friday'], 'restore.js')

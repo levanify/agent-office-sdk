@@ -16,6 +16,9 @@ export async function toCell(page: Page, place: string): Promise<void> {
 }
 export class Gate {
   #open: (() => void) | undefined
+  forget(): void {
+    this.#open = undefined
+  }
   readonly wait = (): Promise<void> =>
     new Promise((go) => {
       this.#open = go

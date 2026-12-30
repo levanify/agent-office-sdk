@@ -42,7 +42,7 @@ The files say `0.1.10`. Agent Kit can open a file by stable ID and distinguish r
 
 ## 0.1.0-beta.10 (29 December 2026)
 
-The tenth beta, easier for agents. Its files say `0.1.9`. The [release notes](docs/release-notes.md) have the limits.
+The tenth beta, easier for agents. Its files say `0.1.9`. The [release notes](https://github.com/levanify/agent-office-sdk/blob/v0.1.0-beta.11/docs/release-notes.md) have the limits.
 
 ### Changed
 
@@ -59,7 +59,7 @@ The tenth beta, easier for agents. Its files say `0.1.9`. The [release notes](do
 
 ## 0.1.0-beta.9 (28 December 2026)
 
-The ninth beta, for Agent Kit. Its files say `0.1.8`. The [release notes](docs/release-notes.md) have the limits.
+The ninth beta, for Agent Kit. Its files say `0.1.8`. The [release notes](https://github.com/levanify/agent-office-sdk/blob/v0.1.0-beta.11/docs/release-notes.md) have the limits.
 
 ### Added
 
@@ -67,7 +67,7 @@ The ninth beta, for Agent Kit. Its files say `0.1.8`. The [release notes](docs/r
 
 ## 0.1.0-beta.8 (28 December 2026)
 
-The eighth beta, with a faster calculation engine for large workbooks. Its files say `0.1.7`. The [release notes](docs/release-notes.md) have the limits.
+The eighth beta, with a faster calculation engine for large workbooks. Its files say `0.1.7`. The [release notes](https://github.com/levanify/agent-office-sdk/blob/v0.1.0-beta.11/docs/release-notes.md) have the limits.
 
 ### Added
 
@@ -219,7 +219,7 @@ The fifth beta. It was never published on GitHub, and the sixth beta contains it
 
 ## 0.1.0-beta.4 (25 December 2026)
 
-The fourth beta. Its files say `0.1.3`. The [release notes](docs/release-notes.md) have the limits.
+The fourth beta. Its files say `0.1.3`. The [release notes](https://github.com/levanify/agent-office-sdk/blob/v0.1.0-beta.11/docs/release-notes.md) have the limits.
 
 ### Added
 
@@ -231,7 +231,7 @@ The fourth beta. Its files say `0.1.3`. The [release notes](docs/release-notes.m
 
 ## 0.1.0-beta.3 (24 December 2026)
 
-The third beta. Its files say `0.1.2`. The [release notes](docs/release-notes.md) have the limits.
+The third beta. Its files say `0.1.2`. The [release notes](https://github.com/levanify/agent-office-sdk/blob/v0.1.0-beta.11/docs/release-notes.md) have the limits.
 
 ### Removed
 
@@ -239,7 +239,7 @@ The third beta. Its files say `0.1.2`. The [release notes](docs/release-notes.md
 
 ## 0.1.0-beta.2 (24 December 2026)
 
-The second beta. Its files say `0.1.1`. The [release notes](docs/release-notes.md) have the limits.
+The second beta. Its files say `0.1.1`. The [release notes](https://github.com/levanify/agent-office-sdk/blob/v0.1.0-beta.11/docs/release-notes.md) have the limits.
 
 ### Security
 
@@ -258,7 +258,7 @@ The second beta. Its files say `0.1.1`. The [release notes](docs/release-notes.m
 
 ## 0.1.0-beta.1 (24 December 2026)
 
-The first beta. It is for Sheets, Documents and Decks. Boards, Contact tables, PDF editing and the Office add-ins are previews. The [release notes](docs/release-notes.md) have the limits.
+The first beta. It is for Sheets, Documents and Decks. Boards, Contact tables, PDF editing and the Office add-ins are previews. The [release notes](https://github.com/levanify/agent-office-sdk/blob/v0.1.0-beta.11/docs/release-notes.md) have the limits.
 
 ### Security
 

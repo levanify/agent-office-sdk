@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 import type { Page } from 'playwright-core'
 import { holderOf, listIn, type Caller } from '../server/test-office.ts'
 import { z } from 'zod'
@@ -10,9 +10,11 @@ const chatPage = await builtPage('chat')
 const Item = z.object({ id: z.string(), type: z.string(), title: z.string() })
 describe('an agent at work beside a chat', () => {
   let site: Site, address: string, nia: Caller
-  const gate = new Gate()
+  const gate = new Gate(),
+    open: Window[] = []
   const opens = async (size?: { readonly width: number; readonly height: number }): Promise<Window> => {
     const made = await site.window(size, { clipboard: true })
+    open.push(made)
     await made.page.goto(address)
     await made.page.getByLabel('Message').waitFor()
     return made
@@ -44,6 +46,10 @@ describe('an agent at work beside a chat', () => {
     address = await site.chat(chatPage, gate.wait)
     nia = holderOf(site.office, await (await fetch(`${address}/office-token`, { method: 'POST' })).text())
   }, 240_000)
+  afterEach(async () => {
+    await Promise.all(open.splice(0).map(({ context }) => context.close()))
+    gate.forget()
+  })
   afterAll(async () => {
     await site.close()
   })
@@ -196,7 +202,7 @@ describe('an agent at work beside a chat', () => {
     await toCell(page, 'C2')
     await page.keyboard.type('2000')
     await page.keyboard.press('Enter')
-    await saved(page)
+    await until(() => cellsOf(nia, id, 'Sheet1!C2'), [[2000]])
     await page.getByRole('button', { name: 'Undo all of this' }).last().click()
     await page.getByText('Somebody has worked on this since').waitFor()
     const clash = page.locator('.ao-clashes > li').first()
