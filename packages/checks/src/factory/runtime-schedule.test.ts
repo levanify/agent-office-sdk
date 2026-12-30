@@ -29,10 +29,18 @@ appendFileSync('steps', 'end ' + step + '\\n')
       await mkdir(dirname(join(root, file)), { recursive: true })
       await writeFile(join(root, file), probe)
     }
-    await copyFile(join(ourRepository, scripts + 'check.mjs'), join(root, scripts + 'check.mjs'))
+    for (const file of ['package.json', scripts + 'check.mjs'])
+      await copyFile(join(ourRepository, file), join(root, file))
     const steps = async (...asked: readonly string[]): Promise<readonly string[]> => {
       await rm(join(root, 'steps'), { force: true })
-      expect((await run(process.execPath, [scripts + 'check.mjs', ...asked], { in: root, env: {} })).code).toBe(0)
+      expect(
+        (
+          await run(process.execPath, [scripts + 'check.mjs', 'bun run lint', 'bun run typecheck', ...asked], {
+            in: root,
+            env: {},
+          })
+        ).code,
+      ).toBe(0)
       return (await readFile(join(root, 'steps'), 'utf8')).trim().split('\n')
     }
     const quick = await steps(),

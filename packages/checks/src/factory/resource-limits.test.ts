@@ -37,14 +37,15 @@ it('M07 bounds compiler and test concurrency while collecting every failure and 
       'packages/checks/factory/inventory.ts',
     ])
       await install(file)
+    await copyFile(new URL('../../../../package.json', import.meta.url), join(root, 'package.json'))
     await traceCompiler(root, true)
-    const result = await run(process.execPath, [scripts + 'check.mjs', '--all'], {
+    const result = await run(process.execPath, [scripts + 'check.mjs', 'bun run lint', 'bun run typecheck', '--all'], {
       in: root,
       env: { OFFICE_CHECK_SERIAL: '1' },
     })
     const read = (name: string): Promise<string> => readFile(join(root, name), 'utf8')
     expect(result.code).toBe(1)
-    expect(result.out).toContain('types: FAILED')
+    expect(result.out).toContain('typecheck: FAILED')
     expect(result.out).toContain('browser.ts(1,14): error TS2322')
     expect(result.out).toContain('expanded: passed')
     const steps = [
@@ -52,6 +53,7 @@ it('M07 bounds compiler and test concurrency while collecting every failure and 
       'tsconfig.engine.json',
       'tsconfig.browser.json',
       'tsconfig.server.json',
+      'tsconfig.beside.json',
       'rules.mjs',
       'format.mjs',
       'capabilities.mjs',

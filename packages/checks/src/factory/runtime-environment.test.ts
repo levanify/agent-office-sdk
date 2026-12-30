@@ -49,7 +49,7 @@ it('M04 keeps workspace environment files out of every check stage and removes t
     await rm(join(root, 'bunfig.toml'))
     const direct = await run(
       process.execPath,
-      ['--no-env-file', '--no-install', 'packages/checks/run/check.mjs', '--all'],
+      ['--no-env-file', '--no-install', 'packages/checks/run/check.mjs', 'bun run lint', 'bun run typecheck', '--all'],
       {
         in: root,
         env: { ...env, OFFICE_REFUSE: '1' },
