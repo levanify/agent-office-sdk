@@ -50,18 +50,18 @@ Review the source and native pictures first. Diff the proposal against the store
 | stress | Does the fitted multiple extend to both endpoints with the equation and R²? Do signed sales stacks and a secondary margin scale line up? Does a logarithmic debt axis display millions? | #39, #46 |
 
 - Compare exact PDF words within 28 chart regions. Each word needs a distinct match within 5 pt of its centre on the 960 × 540 pt slide. Five points allows roughly half a small label's height. The nearest repeated word in one reference region is over 24 pt away. Preserve signs, units and punctuation. A word outside tolerance appears as missing and unexpected. This can also reflect PDF tokenization.
-- Check 131 selected marks separately in each SDK output. `probes.py` names the colour, sampled regions and minimum area in square points. Some checks sample multiple locations along a line. Sampling cannot exclude extra marks, clipping or overlap elsewhere. Review PNG text visually. This is not OCR.
+- Check 131 selected marks separately in each SDK output. `probes.py` names the colour, sampled regions and minimum area in square points. Composite PNGs on white before measuring. White percentage labels require both white ink and teal ring pixels in the same sample. Some checks sample multiple locations along a line. Sampling cannot exclude extra marks, clipping or overlap elsewhere. Review PNG text visually. This is not OCR.
 - Red pixels in the native report show a change of more than 40 levels in any RGB channel at 1440 × 810. Pixel differences are for inspection only. They respond to font and antialiasing differences.
 - `test_reference.py` shifts each reference word independently, tests duplicates and sign changes, and verifies that the four inputs on each label slide differ in only the intended chart attribute. The decks have embedded workbooks. No external refresh, recalculation or arbitrary input is tested.
 
-The starting run on fbc77b8 found differences on 11 of 13 deliberately challenging slides. The signed stacks and log-scale controls matched the selected checks. This sample is enriched for known problems and gives no estimate of the overall renderer failure rate. The 28 native charts are complementary to the XML mutation suite in #50. The two experiments can run independently.
+The starting run on fbc77b8 found differences on 11 of 13 deliberately challenging slides. After #50 (b4e1f1729), 7 slides still differ. All five exhibits, the doughnut and the fitted line need review. The first four label slides now match the selected checks. The Boolean and defaulted doughnut labels now show 44%, with the same position offset as the numeric control. The signed stacks and log-scale controls still match. This targeted sample gives no estimate of the overall renderer failure rate.
 
-## Optional XML checks with #50
+## Optional XML checks
 
-The native comparisons above work on their own. If the schema generator from #50 is available, use it to test the 26 additional chart element names exercised by these decks. Use a trusted checkout of that PR at `88e2673e2` for the generator. The SDK being tested comes from the current checkout. Supply the original ECMA-376 fifth edition inner ZIPs listed in that PR.
+The XML checks use the [chart schema generator](../chart-rules/pptx.md) and SDK from this checkout. Supply the original ECMA-376 fifth edition inner ZIPs listed there. The command verifies the three deck hashes against `powerpoint.json` and checks 26 additional chart element names. It can run without rendering the decks.
 
 ```sh
-PYTHONPATH="$checkout50/experiments/chart-rules" "$py" -B "$lab/part_checks.py" \
+PYTHONPATH=experiments/chart-rules "$py" -B "$lab/part_checks.py" \
   "$PART4/OfficeOpenXML-XMLSchema-Transitional.zip" \
   "$PART2/OpenPackagingConventions-XMLSchema.zip" "$work/parts.jsonl"
 ```
