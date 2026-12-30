@@ -1,6 +1,22 @@
 # Changelog
 
-## Unreleased
+## 0.1.0
+
+From this release on, versions are plain numbers. It updates 0.1.0-beta.5 to beta.11 in place, as the [guide](docs/guide/run-it.md#update) says.
+
+### Changed
+
+- The licence is Apache-2.0. Until now it was MIT.
+- Agent Access hears which tool an agent used, how that ended, how long it took and the ID of the file. It never hears a title, a name or an input.
+- The panel in a chat works when Agent Kit gives its tools a prefix.
+- `upload` is refused at once when somebody names a workspace in which they may only look. Until now only the `create` after it was refused.
+- `@agent-access/client` is 0.3.0, and `@agent-kit/product` comes with the archives. Take both into the `overrides` of your `package.json`, as the [guide](docs/guide/put-it-in-your-app.md) shows.
+
+### Fixed in the panel in a chat
+
+- An open file goes on working after the chat app signs in again.
+- A question about a place can be typed straight away.
+- The text of a slide stays at its height while somebody changes it.
 
 ### Fixed
 

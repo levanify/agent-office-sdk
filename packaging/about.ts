@@ -17,6 +17,6 @@ const packages: Readonly<Record<string, Described>> = {
 export const about: Readonly<Record<string, string>> = Object.fromEntries(
   Object.entries(packages).map(([name, { says, preview }]) => [
     name,
-    (preview === true ? 'Preview: ' : 'Beta: ') + says,
+    (preview === true ? 'Preview: ' : '') + says,
   ]),
 )
