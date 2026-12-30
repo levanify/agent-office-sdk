@@ -1,0 +1,11 @@
+{
+  "id": "TC11",
+  "kind": "red",
+  "build": "b2dbadaf1892653dd6ebc748c2868a3d5e60e1a6",
+  "run": "bun test --timeout=120000 packages/checks/src/charts/slide-chart-drawings.test.ts",
+  "fixture": "H07 draws a signed chart annotation and a level connector at the resized width after saving [cap:SL-32] [cap:TC11]",
+  "expected": "M0 0L200 0",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n- [\n-   \"M0 0L200 0\",\n-   \"(47)\",\n- ]\n+ []\n\n- Expected  - 4\n+ Received  + 1",
+  "file": "packages/checks/src/charts/slide-chart-drawings.test.ts",
+  "title": "H07 draws a signed chart annotation and a level connector at the resized width after saving [cap:SL-32] [cap:TC11]"
+}
