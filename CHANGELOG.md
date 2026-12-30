@@ -16,6 +16,7 @@
 - Legends of pie and doughnut charts, and of charts with one series in several colours, keep a name unless the file deletes it.
 - Scatter charts keep the line between their points when a series has no style of its own, as in decks made with python-pptx. A line that is switched off stays off.
 - A share price chart keeps the high and the low of a day when only its opening or closing price is missing.
+- Share price charts without high-low lines, or without bars from open to close, are drawn instead of a grey box. They still cannot be edited.
 
 ## 0.1.0-beta.11
 
