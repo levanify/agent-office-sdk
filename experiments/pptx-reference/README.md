@@ -54,7 +54,9 @@ Review the source and native pictures first. Diff the proposal against the store
 - Red pixels in the native report show a change of more than 40 levels in any RGB channel at 1440 × 810. Pixel differences are for inspection only. They respond to font and antialiasing differences.
 - `test_reference.py` shifts each reference word independently, tests duplicates and sign changes, and verifies that the four inputs on each label slide differ in only the intended chart attribute. The decks have embedded workbooks. No external refresh, recalculation or arbitrary input is tested.
 
-The starting run on fbc77b8 found differences on 11 of 13 deliberately challenging slides. After #50 (b4e1f1729), 7 slides still differ. All five exhibits, the doughnut and the fitted line need review. The first four label slides now match the selected checks. The Boolean and defaulted doughnut labels now show 44%, with the same position offset as the numeric control. The signed stacks and log-scale controls still match. This targeted sample gives no estimate of the overall renderer failure rate.
+The starting run on fbc77b8 found differences on 11 of 13 deliberately challenging slides. After #50, the first four label slides matched and 7 slides still differed. The Boolean and defaulted doughnut labels now show 44%, with the same position offset as the numeric control.
+
+With #55 the maturity wall and cash bridge also match. The SDK draws the liquidity limit, shortfall bracket, seven totals, ten cash-flow figures, nine connectors and conversion bracket. The annotations are literal drawings and do not recalculate when the data changes. Five slides still need review for price-event leaders, valuation ranges, peer intervals, doughnut positions and the fitted line. This targeted sample gives no estimate of the overall renderer failure rate.
 
 ## Optional XML checks
 

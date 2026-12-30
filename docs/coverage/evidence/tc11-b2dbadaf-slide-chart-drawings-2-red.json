@@ -1,0 +1,11 @@
+{
+  "id": "TC11",
+  "kind": "red",
+  "build": "b2dbadaf1892653dd6ebc748c2868a3d5e60e1a6",
+  "run": "bun test --timeout=120000 packages/checks/src/charts/slide-chart-drawings.test.ts",
+  "fixture": "H07 reports a malformed chart anchor without losing the valid neighbours [cap:SL-32] [cap:TC11]",
+  "expected": "Drawings on top of a chart are left out",
+  "actual": "AssertionError: expect(received).toContain(expected)\n\nExpected to contain: \"anchor\"\nReceived: \"Drawings on top of a chart are left out\"",
+  "file": "packages/checks/src/charts/slide-chart-drawings.test.ts",
+  "title": "H07 reports a malformed chart anchor without losing the valid neighbours [cap:SL-32] [cap:TC11]"
+}
