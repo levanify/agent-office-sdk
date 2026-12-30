@@ -111,7 +111,12 @@ function drawGroups(
     }
   })
 }
-function labelsFor(spec: ChartSpec, drawn: readonly Drawn[], { labels, looks }: Pens): readonly Instruction[] {
+function labelsFor(
+  spec: ChartSpec,
+  drawn: readonly Drawn[],
+  { labels, looks }: Pens,
+  whole: Frame,
+): readonly Instruction[] {
   const { plot } = spec,
     list = shownSeries(spec),
     all = new Map(seriesOf(spec).map((s) => [s.number, { series: s, name: nameOf(s, list.indexOf(s)) }])),
@@ -165,9 +170,7 @@ function labelsFor(spec: ChartSpec, drawn: readonly Drawn[], { labels, looks }: 
           plot.kind === 'dots' ||
           (plot.kind === 'axes' &&
             plot.groups.some((g) => g.kind === 'line' && g.series.some((s) => s.number === m.series)))
-        return line
-          ? [...pointLeader(series?.labels, label, m.place('ctr'), looks), ...labels.draw(label)]
-          : labels.draw(label)
+        return line ? pointLeader(series?.labels, label, m.place('ctr'), looks, whole, labels) : labels.draw(label)
       })
     const items = marks.flatMap((m) => {
       const label = ready(m)
@@ -206,7 +209,7 @@ function drawPlot(chart: Chart, whole: Frame, area: Frame, pens: Pens): Pick<Dra
       inner = given !== undefined && valueOf(child(spec.layout, 'c:manualLayout'), 'c:layoutTarget') === 'inner',
       round = drawRadar(spec, plot, given ?? area, inner, words, looks, blanksOf(spec))
     return {
-      instructions: [...round.instructions, ...labelsFor(spec, [round.drawn], pens)],
+      instructions: [...round.instructions, ...labelsFor(spec, [round.drawn], pens, whole)],
       targets: chartTargets(spec, [round.drawn], area),
     }
   }
@@ -238,7 +241,7 @@ function drawPlot(chart: Chart, whole: Frame, area: Frame, pens: Pens): Pick<Dra
           )
         : above.flatMap((d) => d.instructions)),
       ...(below?.draw(frame, first.categories) ?? []),
-      ...labelsFor(spec, list, pens),
+      ...labelsFor(spec, list, pens, whole),
     ],
   }
 }
