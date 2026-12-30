@@ -239,11 +239,17 @@ function roundedAt(data: Line['values'], i: number): boolean {
   const value = data.values[i]
   return typeof value === 'number' && roundsNumber(value, formatAt(data, i) ?? 'General')
 }
+function inputSeries(spec: ChartSpec) {
+  const own = givenTo(spec.finance)
+  if (own !== undefined) return own
+  const lines = givenLines(spec)
+  return (spec.pareto === undefined ? lines : lines.slice(0, 1)).map((s, n) => ({ name: nameOf(s, n), data: s.values }))
+}
+
 export function hasRoundedInput({ spec }: Chart): boolean {
   const { plot } = spec
-  if (spec.finance !== undefined || spec.pareto !== undefined || plot.kind === 'blocks') return false
   if (plot.kind !== 'dots')
-    return givenLines(spec).some((s) => s.values.values.slice(0, mostRows).some((_, i) => roundedAt(s.values, i)))
+    return inputSeries(spec).some(({ data }) => data.values.slice(0, mostRows).some((_, i) => roundedAt(data, i)))
   let left = mostRows
   for (const s of plot.series) {
     for (let i = 0; i < s.keys.length; i++) {
@@ -254,9 +260,8 @@ export function hasRoundedInput({ spec }: Chart): boolean {
   return false
 }
 
-export function chartInputs({ spec }: Chart): string | undefined {
-  const { plot } = spec
-  if (spec.finance !== undefined || spec.pareto !== undefined || plot.kind === 'blocks') return undefined
+export function chartInputs({ spec }: Chart): string {
+  const { plot, finance } = spec
   const source = 'chart'
   if (plot.kind === 'dots')
     return JSON.stringify({
@@ -269,11 +274,13 @@ export function chartInputs({ spec }: Chart): string | undefined {
         texts: s.labels?.cells?.texts,
       })),
     })
-  const { labels } = plot.rows
+  const { labels, keys } = plot.rows
   return JSON.stringify({
     source,
     labels: labels.levels[0] ?? null,
-    ...(labels.levels.length > 1 ? { levels: labels.levels } : {}),
-    series: givenLines(spec).map((s, n) => ({ name: nameOf(s, n), values: s.values.values })),
+    ...(labels.levels.length > 1 ? { levels: labels.levels, outerLabels: labels.levels.slice(1).reverse() } : {}),
+    series: inputSeries(spec).map(({ name, data }) => ({ name, values: data.values })),
+    totals:
+      finance?.kind === 'bridge' ? keys.flatMap((key, i) => (finance.totals.includes(key) ? [i + 1] : [])) : undefined,
   })
 }

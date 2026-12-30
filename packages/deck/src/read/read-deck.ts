@@ -93,8 +93,6 @@ export function read(full: DeckReader, asked: ReadAsk, fonts?: FontBook): DeckPa
       opened = files === undefined ? undefined : openChart(files)
     if (opened === undefined || opened.kind === 'kept') return refuse('unsupported', 'The chart data could not be read')
     const text = chartInputs(opened.chart)
-    if (text === undefined)
-      return refuse('unsupported', 'Chart data is available for ordinary series and scatter points only')
     const { items, next } = cut([{ id, place, kind: 'chartData', text }], ask)
     return { objects: items, marks: marksOf(deck, [id]), ...next }
   }
