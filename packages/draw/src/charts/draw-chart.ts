@@ -115,6 +115,13 @@ function labelsFor(spec: ChartSpec, drawn: readonly Drawn[], { labels }: Pens): 
     list = shownSeries(spec),
     all = new Map(seriesOf(spec).map((s) => [s.number, { series: s, name: nameOf(s, list.indexOf(s)) }])),
     texts = plot.kind === 'dots' ? [] : plot.rows.keys.map((_, i) => labelTextsOf(plot.rows.labels, i, spec.from1904))
+  const units = new Map<number, number>()
+  if (plot.kind === 'axes') {
+    for (const group of plot.groups) {
+      const size = (group.on === 'first' ? plot.first : plot.second)?.y.unit?.size
+      if (size !== undefined && size > 0) for (const s of group.series) units.set(s.number, size)
+    }
+  }
   const ready = (m: Mark): ReadyLabel | undefined => {
     const item = all.get(m.series)
     if (item === undefined) return undefined
@@ -134,6 +141,7 @@ function labelsFor(spec: ChartSpec, drawn: readonly Drawn[], { labels }: Pens): 
             row: m.row,
             category,
             value: values,
+            unit: plot.kind === 'dots' ? plot.first.y.unit?.size : units.get(m.series),
             blank: 0,
             size: dots?.size,
             place: m.place,

@@ -1,0 +1,11 @@
+{
+  "id": "TC11",
+  "kind": "red",
+  "build": "4a1cffb5ae51770944dca43599a315cefc3e784e",
+  "run": "bun test --timeout=120000 packages/checks/src/charts/display-values.test.ts",
+  "fixture": "H06 scales chart values only on their owning display axis [cap:TC11]",
+  "expected": "72,000",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n    \"3,000\",\n-   \"48\",\n+   \"48,000\",\n    \"6,000\",\n-   \"72\",\n+   \"72,000\",\n    \"9,000\",\n-   \"96\",\n+   \"96,000\",\n  ]\n\n- Expected  - 3\n+ Received  + 3",
+  "file": "packages/checks/src/charts/display-values.test.ts",
+  "title": "H06 scales chart values only on their owning display axis [cap:TC11]"
+}
