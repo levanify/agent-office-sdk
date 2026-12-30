@@ -28,4 +28,4 @@ const office = createServer({
 process.send?.((await office.listen({ port: 0 })).port)
 await Promise.race([once(process, 'message'), once(process, 'disconnect')])
 await office.close()
-if (process.connected) process.disconnect()
+if (process.connected) process.disconnect?.()

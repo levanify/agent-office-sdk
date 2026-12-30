@@ -34,7 +34,7 @@ export async function watchedWire(owner: string): Promise<WatchedWire> {
     for (const socket of [near, far]) { socket.on('error', end); socket.on('close', end) }
     near.once('data', (hello) => { kept.asksForPeople = hello.includes('user\0office_app\0') })
     near.pipe(far)
-    far.on('data', (data) => {
+    far.on('data', (data: Buffer) => {
       const all = Buffer.concat([kept.bytes, data])
       let read = 0
       for (const { kind, body, ends } of messagesOf(all)) {

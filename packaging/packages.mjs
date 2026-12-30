@@ -81,7 +81,7 @@ async function keepWhatIsReached(folder, entries) {
 const vendored = new Map()
 function pinOf(wants) {
   if (wants === 'workspace:*') return version
-  const [, file, name, its] = /^file:..\/..\/(vendor\/([a-z-]+-(\d+\.\d+\.\d+))-\w+\.tgz)$/.exec(wants) ?? []
+  const [, file, name, its] = /^file:..\/..\/(vendor\/([a-z-]+-(\d+\.\d+\.\d+))\.tgz)$/.exec(wants) ?? []
   if (file === undefined) return wants
   vendored.set(`${name}.tgz`, file)
   return its
@@ -99,7 +99,7 @@ function card(name, { exports, dependencies }) {
     version,
     description: about[name],
     private: true,
-    license: 'MIT',
+    license: 'Apache-2.0',
     type: 'module',
     engines: { bun: '1.5.0' },
     exports: {

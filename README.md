@@ -1,7 +1,7 @@
 # Agent Office SDK
 
 [![CI](https://github.com/levanify/agent-office-sdk/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/levanify/agent-office-sdk/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![License: Apache 2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
 Agent Office SDK is a TypeScript toolkit for adding spreadsheets, slide decks and documents to a React app. People and AI agents can work on the same files, review changes and undo edits. Run the included app locally, embed the workspace beside a chat, or connect an agent over MCP or HTTP.
 
@@ -141,4 +141,4 @@ See [Contributing](CONTRIBUTING.md) for the full `bun run check` environment and
 
 ## License
 
-Project code is available under the [MIT License](LICENSE). Bundled [fonts](packages/draw/fonts/LICENCES.txt) and third-party libraries retain their own licenses. The packaging command generates `THIRD-PARTY-LICENCES.txt`.
+Project code is available under the [Apache License 2.0](LICENSE). Bundled [fonts](packages/draw/fonts/LICENCES.txt) and third-party libraries retain their own licenses. The packaging command generates `THIRD-PARTY-LICENCES.txt`.

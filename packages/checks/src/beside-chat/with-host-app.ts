@@ -44,6 +44,10 @@ export class WithHostApp {
       rules: (organisation) => own.rules(organisation),
       connecting: (who) => own.connecting(who),
       call: (name, input) => own.call(name, input),
+      record: (agent, done) => {
+        own.record(agent, done)
+      },
+      recorded: () => own.recorded(),
       identity: async (person) => known.get(person) ?? own.identity(person),
       who: async (request) => {
         const token = tokenIn(request)

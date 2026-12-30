@@ -18,7 +18,7 @@ async function wire(owner: string, watches: () => Watched, cut: () => void): Pro
     const far = connect(Number(to.port), to.hostname), { said } = watches(), state = { waits: false }, both = [near, far], end = (): void => { for (const socket of both) socket.destroy() }
     const cuts = (): void => { if (!near.destroyed) cut(); end() }
     for (const socket of both) { open.add(socket); socket.on('error', end); socket.on('close', () => { open.delete(socket); end() }) }
-    near.on('data', (data) => {
+    near.on('data', (data: Buffer) => {
       const part = said(data)
       if (part === 'is cut') { cuts(); return }
       state.waits = part !== 'goes'
