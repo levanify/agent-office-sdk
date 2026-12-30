@@ -1,4 +1,4 @@
-"""Optional integration with the schema generator from #50, independent of native captures."""
+"""Check the reviewed decks with the repository's offline chart schema generator."""
 
 import argparse
 import json
@@ -11,7 +11,7 @@ from zipfile import ZipFile
 
 from lxml import etree
 
-from fixtures import DECKS, HERE, build
+from fixtures import CHARTS, DECKS, HERE, build
 
 TARGETS = {
     "backward",
@@ -54,18 +54,23 @@ def inputs(tmp, archives):
     try:
         from schema_cases import C, cases, definitions, load_schemas
     except ImportError as exc:
-        raise RuntimeError("Set PYTHONPATH to the chart-rules directory from #50 (88e2673e2)") from exc
+        raise RuntimeError("Run from the repository root with PYTHONPATH=experiments/chart-rules") from exc
     schemas, types = load_schemas(tmp, archives)
     chart = schemas[C[1:-1]]
     defs = definitions(types)
+    refs = json.loads((HERE / "powerpoint.json").read_text())
     for name in DECKS:
-        deck, _ = build(name, tmp / name)
+        deck, digest = build(name, tmp / name)
+        if digest != refs[name]["sha256"]:
+            raise ValueError(f"{name} SHA-256 differs from the reviewed deck")
         with ZipFile(deck) as src:
-            for part in sorted(src.namelist()):
-                if not re.fullmatch(r"ppt/charts/chart\d+\.xml", part):
-                    continue
+            parts = [p for p in src.namelist() if re.fullmatch(r"ppt/charts/chart\d+\.xml", p)]
+            if len(parts) != CHARTS[name]:
+                raise ValueError(f"{name} requires {CHARTS[name]} chart parts")
+            for part in sorted(parts):
                 root = etree.fromstring(src.read(part))
                 chart.assertValid(root)
+                original = etree.tostring(root)
                 for pos, op, body, valid, _ in cases(root, chart, *defs):
                     element = pos.split("/@")[0].split("/")[-1].split("[")[0]
                     if element.removeprefix("c:") in TARGETS:
@@ -77,6 +82,8 @@ def inputs(tmp, archives):
                             "valid": valid,
                             "xml": body,
                         }
+                if etree.tostring(root) != original:
+                    raise ValueError(f"A mutation changed the seed at {name}/{part}")
 
 
 def run(args, tmp):

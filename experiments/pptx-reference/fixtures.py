@@ -12,6 +12,7 @@ from zipfile import ZipFile, ZipInfo
 
 HERE = Path(__file__).resolve().parent
 DECKS = {"exhibits": 5, "labels": 5, "stress": 3}
+CHARTS = {"exhibits": 5, "labels": 20, "stress": 3}
 
 
 def stable(data):

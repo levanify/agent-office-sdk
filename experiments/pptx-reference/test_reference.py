@@ -8,7 +8,7 @@ import pymupdf
 from lxml import etree
 from PIL import Image
 
-from fixtures import DECKS, HERE, build
+from fixtures import CHARTS, DECKS, HERE, build
 from probes import marks, measure
 from reference import compare_slide, compare_words, delta, harvest, require_reference
 from regression import changed, signatures
@@ -121,7 +121,7 @@ class Lab(unittest.TestCase):
                     charts = [
                         n for n in src.namelist() if n.startswith("ppt/charts/chart") and n.endswith(".xml")
                     ]
-                    self.assertEqual(len(charts), 20 if key == "labels" else count)
+                    self.assertEqual(len(charts), CHARTS[key])
                     self.assertEqual(len(charts), sum(n.endswith(".xlsx") for n in src.namelist()))
                     if key == "labels":
                         self.paired_inputs(src)
