@@ -1,7 +1,7 @@
 import { UserText } from '@office/core'
 import { everyElement, type Element } from '@office/ooxml'
 import { readSpot, writeSpot } from '../model/address.ts'
-import { comesToLight, deletedSelection } from '../model/carried-anchors.ts'
+import { comesToLight, deletedSelection, hiddenWhole } from '../model/carried-anchors.ts'
 import type { DocReader } from '../model/doc.ts'
 import { markOf, textOffset, type BlockId } from '../model/ids.ts'
 import { readInline } from '../model/inline.ts'
@@ -94,8 +94,10 @@ export function anchorsMoved(
       const e = after[paragraph]
       return e === undefined ? undefined : idOf(e)
     }
-    if (spot.words !== undefined && markOf(text) === spot.words.was) {
-      const { from: start, to: end } = spot.words,
+    const alone = spot.inside === undefined && spot.drawing === undefined && p.name === 'w:p',
+      words = spot.words ?? (alone ? hiddenWhole(doc, p, text) : undefined)
+    if (words !== undefined && (spot.words === undefined || markOf(text) === spot.words.was)) {
+      const { from: start, to: end } = words,
         kept = all.flatMap((x) => {
           const was = old.get(x),
             is = placed.get(x)
@@ -106,12 +108,12 @@ export function anchorsMoved(
         [first] = kept
       const these = kept.filter((s) => s.paragraph === first?.paragraph),
         block = first === undefined ? undefined : home(first.paragraph),
-        words = first === undefined ? '' : readInline(after[first.paragraph] ?? p).text
+        now = first === undefined ? '' : readInline(after[first.paragraph] ?? p).text
       if (first !== undefined && block !== undefined) {
         const low = Math.min(...these.map((s) => s.from)),
           high = Math.max(...these.map((s) => s.to))
         return {
-          at: writeSpot({ block, words: { from: textOffset(low), to: textOffset(high), was: markOf(words) } }),
+          at: writeSpot({ block, words: { from: textOffset(low), to: textOffset(high), was: markOf(now) } }),
           whole: true,
         }
       }

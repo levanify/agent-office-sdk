@@ -3,9 +3,9 @@ import type { Margin, MarginReader, SourceId } from '@office/draw'
 import { everyElement, type Element } from '@office/ooxml'
 import { readSpot, writeSpot, type Spot, type TextPart } from './address.ts'
 import type { DocReader } from './doc.ts'
-import { drawnWords } from './drawn-words.ts'
+import { drawnText } from './drawn-words.ts'
 import { markOf, textOffset, type BlockId } from './ids.ts'
-import { objectCharacter, tagOf } from './inline.ts'
+import { tagOf } from './inline.ts'
 import type { AnchorStep, CarryStep } from './steps.ts'
 import { idOf } from './tree.ts'
 
@@ -71,9 +71,11 @@ interface Place extends Reach {
 }
 const wordsOf = ({ text, from, to }: Place): string => text.slice(from, to)
 export const isDrawn = (doc: DocReader, at: Place): boolean =>
-  drawnWords(doc, at.paragraph, at.from, at.to) === wordsOf(at).replaceAll(objectCharacter, '')
+  drawnText(doc, at.paragraph, at.from, at.to) === wordsOf(at)
 export const comesToLight = (doc: DocReader, before: Place, after: Place): boolean =>
   wordsOf(before) !== wordsOf(after) && !isDrawn(doc, before) && isDrawn(doc, after)
+export const hiddenWhole = (doc: DocReader, paragraph: Element, text: string): Reach | undefined =>
+  text.trim() !== '' && drawnText(doc, paragraph).trim() === '' ? { from: 0, to: text.length } : undefined
 interface Standing extends Anchor {
   readonly block: BlockId
   readonly words: TextPart | undefined
@@ -98,11 +100,12 @@ export function anchorsAfter(doc: DocReader, before: Element, after: Element): A
     has = textsIn(after)
   const moved: Anchor[] = [],
     lost: SourceId[] = []
-  for (const { of, block, words } of standing) {
+  for (const { of, block, words: named } of standing) {
     const old = had.get(block),
       next = has.get(block)
     if (old === undefined || next === undefined || old.text === next.text) continue
-    if (words !== undefined && markOf(old.text) !== words.was) continue
+    if (named !== undefined && markOf(old.text) !== named.was) continue
+    const words = named ?? hiddenWhole(doc, old.paragraph, old.text)
     const reach = words === undefined ? { from: 0, to: next.text.length } : reachAfter(old.text, next.text, words),
       isGone =
         (words !== undefined && reach.to <= reach.from) ||
