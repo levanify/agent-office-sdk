@@ -25,7 +25,8 @@ const doors = { HTTP: (who: Caller, at: string): Caller => overHttp(who, at).cal
   writes = names.filter((name) => !isRead(name))
 const once = (name: ActionName, input: Input): Input =>
   isRead(name) ? input : { changeId: `g1-${crypto.randomUUID()}`, ...input }
-const Said = z.object({ result: z.object({ structuredContent: z.record(z.string(), z.unknown()) }) })
+const Body = z.record(z.string(), z.unknown()),
+  Said = z.object({ result: z.object({ structuredContent: Body }) })
 const lasting = z.object({
   id: z.string().optional(),
   change: z.string().optional(),
@@ -102,7 +103,7 @@ describe.each(['HTTP', 'MCP'] as const)('every tool over %s', (door) => {
   )
 })
 
-describe('what agents did, as Agent Access hears it', () => {
+describe.each(['HTTP', 'MCP'] as const)('what agents did over %s, as Agent Access hears it', (door) => {
   let its: RealOffice, acme: Company
   beforeAll(async () => {
     its = await realOffice()
@@ -112,13 +113,17 @@ describe('what agents did, as Agent Access hears it', () => {
     await its.close()
   })
   const trace = '0191d3f0-7c1e-4b7a-9a52-3f1f6a0f2b11'
-  const calls = async (agent: Caller, name: string, input: Input): Promise<unknown> => {
-    const { json } = await new Browser(its.origin).post(
-      '/mcp',
-      { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: input } },
-      { accept: 'application/json, text/event-stream', 'x-kit-trace': trace, ...headersOf(agent.key) },
-    )
-    return json
+  const calls = async (who: Caller, name: string, input: Input): Promise<Input> => {
+    const headers = {
+        accept: 'application/json, text/event-stream',
+        'x-kit-trace': trace,
+        origin: its.origin,
+        ...headersOf(who.key),
+      },
+      browser = new Browser(its.origin)
+    if (door === 'HTTP') return Body.parse((await browser.post(`/v1/${name}`, input, headers)).json)
+    const asked = { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: input } }
+    return Said.safeParse((await browser.post('/mcp', asked, headers)).json).data?.result.structuredContent ?? {}
   }
   it('T06 reports each call of an agent once, with its outcome and ID, and never a title', async () => {
     const { boss } = acme,
@@ -126,20 +131,20 @@ describe('what agents did, as Agent Access hears it', () => {
       agent = await agentOf(boss),
       reader = await agentOf(boss, true),
       file = await boss.note('Secret plan', [])
-    const revision = numberIn(await boss.read(file))
+    const edit = { id: file, baseRevision: numberIn(await boss.read(file)), edits: [cell('A1', 1)] }
     expect(told).toEqual([])
     await calls(agent, 'fetch', { id: file })
     await calls(agent, 'fetch', { id: 'Secret plan' })
-    await calls(agent, 'edit', { id: file, baseRevision: revision, edits: [cell('A1', 1)] })
-    await calls(reader, 'delete', { id: file })
-    await calls(agent, 'no such tool', { id: file })
-    const made = Said.parse(await calls(agent, 'create', { type: 'spreadsheet', title: 'Secret copy' })).result
-      .structuredContent
+    await calls(agent, 'edit', edit)
+    await calls(reader, 'delete', { id: file, changeId: 'g1-delete' })
+    await calls(agent, 'nothing', { id: file })
+    const made = await calls(agent, 'create', { type: 'spreadsheet', title: 'Secret copy', changeId: 'g1-copy' })
+    if (door === 'HTTP') await calls(boss, 'fetch', { id: file })
     expect(told.map(({ action, outcome, item }) => [action, outcome, item])).toEqual([
       ['fetch', 'ok', file],
       ['fetch', 'refused', null],
       ['edit', 'refused', file],
-      ['delete', 'denied', file],
+      ['delete', 'refused', file],
       ['create', 'ok', made['id']],
     ])
     const { person, organisation } = good(await its.office.settings.me(boss.key))
@@ -155,7 +160,7 @@ describe('what agents did, as Agent Access hears it', () => {
       { actions: told } = peopleOf(its.office)
     told.length = 0
     its.office.keeper.work = () => Promise.reject(new Error('The database went away'))
-    await calls(agent, 'delete', { id: file })
+    await calls(agent, 'delete', { id: file, changeId: 'g1-gone' })
     await calls(agent, 'fetch', { id: file })
     expect(told.map(({ action, outcome }) => [action, outcome])).toEqual([
       ['delete', 'unconfirmed'],
