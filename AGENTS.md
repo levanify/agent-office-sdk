@@ -79,6 +79,6 @@ Inside a file type: `model/` is the file in memory, `edits/<subject>/` one file 
 - When a file with evidence changes, renew its digest in `docs/coverage/claims.json` in the same pull request, and say what changed. Link a new file to the feature that it serves. Never touch what a proof expects.
 - When a test or a rule looks wrong, or after three tries that failed, stop and say so in the pull request. Do not change the check.
 - Commits read `type(scope): subject`.
-- Releases are plain numbers such as `0.1.0`. `CHANGELOG.md` says what changed for users.
+- Releases are plain numbers such as `0.2.0`. `CHANGELOG.md` says what changed for users.
 
 [docs/README.md](docs/README.md) is the map of the plan, [docs/status.md](docs/status.md) says what exists, and [docs/known-gaps.md](docs/known-gaps.md) lists ways past the checks.

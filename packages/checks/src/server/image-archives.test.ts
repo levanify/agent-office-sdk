@@ -58,7 +58,7 @@ it('V01 installs only the server dependency graph from offline Office archives [
     expect(card).toContain(`file:archives/office-pdf-${version}.tgz`)
     expect(card).toContain(`file:archives/office-palette-${version}.tgz`)
     const correct = await readFile(manifest('palette'), 'utf8')
-    for (const invalid of [correct.replace(version, '0.2.0'), correct.replace('palette', 'another')]) {
+    for (const invalid of [correct.replace(version, '0.0.1'), correct.replace('palette', 'another')]) {
       await writeFile(manifest('palette'), invalid)
       expect(stage().stderr).toContain(`Expected @office/palette@${version}`)
     }

@@ -1,6 +1,6 @@
 # Releases
 
-A release has a plain number, `X.Y.Z`, and the tag `vX.Y.Z`. Packages, archives, images and the changelog carry the same number. A number is never used twice. The releases up to `v0.1.0-beta.11` had tags with `beta`, and their files said `0.1.0` to `0.1.10`. So the files of `v0.1.0` have the names that the files of `v0.1.0-beta.1` had. Compare them with the `SHA256SUMS` of their own release.
+A release has a plain number, `X.Y.Z`, and the tag `vX.Y.Z`. Packages, archives, images and the changelog carry the same number. A number is never used twice. The releases up to `v0.1.0-beta.11` had tags with `beta`, and their files said `0.1.0` to `0.1.10`. So the first plain release is `v0.2.0`.
 
 ## Compatibility
 

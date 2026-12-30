@@ -599,7 +599,7 @@
     {
       "path": "packages/checks/factory/expanded/catalog-digests.data.ts",
       "before": "bb816e45303f90796874dadfdfd1f90a71cef0b5ee81472b41d5c95c314dbb62",
-      "now": "d42a5b11efd3d01742ef784d880339918557865679789376db6873c1a3d336a8"
+      "now": "7d6925089a06f7816557037f93df603825aba7a071cf59ef226ec6f008eaa6bd"
     },
     {
       "path": "packages/checks/factory/expanded/catalog.ts",
@@ -1164,7 +1164,7 @@
     {
       "path": "packages/checks/src/server/image-archives.test.ts",
       "before": "6c8a32130c76883990f925672ab6621ceb670e7bf697e58cb5c78d367d214a78",
-      "now": "1564179799c4eab38307f37d483c839e684791be075fb405e64e75e0a06b9320"
+      "now": "5a0bde89ec73b1505ea9acc15625e6d20911e8052da97c83f53b4f090c0d2639"
     },
     {
       "path": "packages/checks/src/server/locked-copy-clients.test.ts",
@@ -1719,7 +1719,7 @@
     {
       "path": "packages/server/src/deploy/create-server.ts",
       "before": "30213c88ce9f72f9029db9f914b067114af3d9cadd88e9a01daba47a29e6559c",
-      "now": "45af7903ed396157faab5078660e33017b01597fb71bcaf63cab61f4cf906b9a"
+      "now": "70fa1837d4dcc026803425d57eca357c3e718e9d3ae4a3291b427a862bfa1faa"
     },
     {
       "path": "packages/server/src/deploy/file-worker.ts",
@@ -1854,7 +1854,7 @@
     {
       "path": "packaging/container/compose.yaml",
       "before": "bbf4ae857f45ef027a928a8df3d2e598f5cbd12c47c97201c14e15a34465138e",
-      "now": "f3b601b0d3436d30685dac6f4517c480880291d7f4bf999c0f58971a941c411b"
+      "now": "0179709417e3818954c860c46f1e500a99fec0a53ac477c376a6d8be7cc16b65"
     },
     {
       "path": "packaging/follow-guide.mjs",
@@ -1874,7 +1874,7 @@
     {
       "path": "packaging/image-tag.mjs",
       "before": "82ec6206e93cc8d20863395b63729c774435142ee624947ad96de86cc9c70528",
-      "now": "2957cb55782e2f26892384c84c465d82c128a9240930885a8266d6c4ea158c01"
+      "now": "90528b4a5188c325621c3305392bb833107bdfaa3192f8823db322bf88002c5f"
     },
     {
       "path": "packaging/image.mjs",

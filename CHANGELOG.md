@@ -1,8 +1,8 @@
 # Changelog
 
-## 0.1.0
+## 0.2.0
 
-From this release on, versions are plain numbers. It updates 0.1.0-beta.5 to beta.11 in place, as the [guide](docs/guide/run-it.md#update) says.
+From this release on, versions are plain numbers. It is 0.2.0 because the files of the betas already used 0.1.0 to 0.1.10. It updates 0.1.0-beta.5 to beta.11 in place, as the [guide](docs/guide/run-it.md#update) says.
 
 ### Changed
 

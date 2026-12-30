@@ -17,7 +17,7 @@
     },
     "app": {
       "name": "@office/app",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "dependencies": {
         "@agent-access/client": "file:../vendor/agent-access-client-0.3.0.tgz",
         "@office/core": "workspace:*",
@@ -37,7 +37,7 @@
     },
     "packages/checks": {
       "name": "@office/checks",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "dependencies": {
         "@agent-access/client": "file:../../vendor/agent-access-client-0.3.0.tgz",
         "@agent-kit/product": "file:../../vendor/agent-kit-product-0.1.0.tgz",
@@ -65,14 +65,14 @@
     },
     "packages/core": {
       "name": "@office/core",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "dependencies": {
         "zod": "4.6.7",
       },
     },
     "packages/deck": {
       "name": "@office/deck",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "dependencies": {
         "@office/core": "workspace:*",
         "@office/draw": "workspace:*",
@@ -83,7 +83,7 @@
     },
     "packages/doc": {
       "name": "@office/doc",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "dependencies": {
         "@office/core": "workspace:*",
         "@office/draw": "workspace:*",
@@ -94,7 +94,7 @@
     },
     "packages/draw": {
       "name": "@office/draw",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "dependencies": {
         "@office/core": "workspace:*",
         "@office/ooxml": "workspace:*",
@@ -106,7 +106,7 @@
     },
     "packages/office-addins": {
       "name": "@office/office-addins",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "dependencies": {
         "@office/core": "workspace:*",
         "@office/draw": "workspace:*",
@@ -121,14 +121,14 @@
     },
     "packages/ooxml": {
       "name": "@office/ooxml",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "dependencies": {
         "fflate": "0.8.4",
       },
     },
     "packages/pdf": {
       "name": "@office/pdf",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "dependencies": {
         "@embedpdf/pdfium": "2.15.1",
         "@office/core": "workspace:*",
@@ -139,7 +139,7 @@
     },
     "packages/react": {
       "name": "@office/react",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "dependencies": {
         "@agent-access/client": "file:../../vendor/agent-access-client-0.3.0.tgz",
         "@agent-kit/product": "file:../../vendor/agent-kit-product-0.1.0.tgz",
@@ -155,7 +155,7 @@
     },
     "packages/server": {
       "name": "@office/server",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "dependencies": {
         "@agent-access/client": "file:../../vendor/agent-access-client-0.3.0.tgz",
         "@agent-kit/product": "file:../../vendor/agent-kit-product-0.1.0.tgz",
@@ -177,7 +177,7 @@
     },
     "packages/sheet": {
       "name": "@office/sheet",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "dependencies": {
         "@office/core": "workspace:*",
         "@office/draw": "workspace:*",
@@ -188,7 +188,7 @@
     },
     "plugin": {
       "name": "@office/plugin",
-      "version": "0.1.0",
+      "version": "0.2.0",
     },
   },
   "packages": {
