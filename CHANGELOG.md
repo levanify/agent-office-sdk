@@ -5,6 +5,7 @@
 ### Fixed
 
 - Labels on a chart use the same units as their axis. With an axis in thousands, 96,000 is labelled 96, as in PowerPoint.
+- Scatter charts show their horizontal error bars. Those based on standard error or standard deviation are still left out, with a warning.
 
 ## 0.1.0-beta.11
 
