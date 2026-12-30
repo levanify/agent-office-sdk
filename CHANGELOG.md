@@ -8,6 +8,7 @@
 - Scatter charts show their horizontal error bars. Those based on standard error or standard deviation are still left out, with a warning.
 - A label at the end of a stacked bar stays when the axis cuts off the part of the bar that carries it.
 - A date axis with steps of a month or a year puts its marks on calendar dates.
+- A chart with a hidden second axis keeps the names under its bars.
 
 ## 0.1.0-beta.11
 

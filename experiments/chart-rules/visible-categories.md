@@ -1,0 +1,1 @@
+For a chart with two category axes, source shared row titles from the visible category axis before falling back to a hidden axis. Keep group and series order unchanged. Exercise both group orders and a hidden series with fewer points. TC11.
