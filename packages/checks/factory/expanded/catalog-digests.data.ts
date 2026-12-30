@@ -95,6 +95,7 @@ export const locked: ReadonlyMap<string, string> = new Map(
     'navigation-edit-revisions.json': '7e60bd44409037ea0a541d48796012ccf714dc8eb1b378ec2236d1dc103d34ff',
     'navigation-action-revisions.json': '7e542721c9c0d3c7beb1dd947e182ef4a96640a99e7630c67f32edbac808f051',
     'agent-access-action-revisions.json': '631c05baa0976979716c3321a42173f11b53e307e563c85b79702c65f13c3d0e',
+    'slide-height-action-revisions.json': 'dca85e275397698d02b0157f0cc7189fd8943b22049b113de3c4e834c7e89622',
     'large-models-action-revisions.json': '8dcb23ae127a13427500ec90eb93f138da62f3a9c77aaf09e3016a84880738af',
     'large-models-edit-revisions.json': '9b0b25f2bae8b845bec0be646a027559db93a936284e5147a13337df65c6672e',
     'claims.json': '209d44433361ab1134f0ca851be04b2691a8765e98b84a68227f015ef6bbbb57',
