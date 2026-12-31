@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.4.0
+
+Charts look more like they do in PowerPoint, and an agent can no longer change the wrong place because something moved in the meantime. An edit that would do so is now refused, where the server answered "done" before. The reply says what to read again. If your agents follow the [guide](docs/guide/agents.md) and send the latest `seen`, you have nothing to do.
+
+### Added
+
+- A program can draw a slide as PNG or JPEG without `@office/server`. `pagePicture` in `@office/draw` takes the canvas from the caller, and our server draws its pictures with the same function. A [new guide](docs/guide/use-a-deck-without-a-server.md) opens, edits, reads, draws and saves a deck in one short program.
+
+### Changed
+
+- An edit is refused if somebody moved the slide, paragraph, chart or cell that its address meant, also in a formula, and the reply says once where places are now.
+- When an agent sends two edits of the same slide table, text or PDF page at once, the second one is refused if it would undo the first. Before, both were answered with "done", and the first one was lost.
+
+### Fixed
+
+- When one of two value axes in a chart of a file is deleted, all series are drawn on the axis that is left, as in PowerPoint. Before, the preview kept two scales. The notes for agents go by the same axis.
+- Columns that share their value axis with a line in percent keep plain numbers on that axis, as in PowerPoint. Before, 40 orders read as 4000%. The axis also leaves room above the line at 100%.
+- A chart is drawn when one of its series has no numbers. Before, a grey box stood in its place. The empty series keeps its name in the legend and its place beside the columns, and a warning names it.
+- When you set the step between the dates of a chart axis, its unit is saved, too. Before, PowerPoint could take a step of 91 days as 91 months, and showed one single date for three years of prices (#145). The preview reads a step in days as days, also when the file does not name the unit of the axis.
+- A chart label keeps its own words when it is moved or coloured, also words from a spreadsheet cell. It keeps its place when it is changed again later, and its own text takes a new colour. When the words of the series change, the label takes the new one.
+- A chart label that was moved away from its bar stands where PowerPoint puts it, also for bars below zero, for reversed axes and in stacked bars. Before, it could go the other way. The file does not change.
+- When a bridge becomes an ordinary chart, such as columns, the totals that AgentOffice had worked out stay, if the chart holds its own numbers. Before, they were left out. Pies, doughnuts, treemaps and sunbursts still leave them out, because a total beside its own parts would count twice. A chart that follows a workbook or cells keeps its blank totals. The server now also says that the new chart no longer marks which rows are totals, and which of them are blank (#100).
+
 ## 0.3.0
 
 Office can now run where the disk is lost at every restart, with a Postgres database that somebody else runs. If you run it as before, you have nothing to do.
