@@ -61,11 +61,9 @@ export const solidFill = (colour: ColourInput): Element => element('a:solidFill'
 
 const size = Schema.Finite.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(4000))
 export const TextStyleInput = taking({
-  font: Schema.optional(
-    Schema.NullOr(Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(100))).annotate({
-      description: 'A font name, or "heading" or "body" for the theme\'s',
-    }),
-  ),
+  font: Schema.optional(Schema.NullOr(Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(100)))).annotate({
+    description: 'A font name, or "heading" or "body" for the theme\'s',
+  }),
   size: Schema.optional(Schema.NullOr(size)),
   colour: Schema.optional(Schema.NullOr(ColourInput)),
   bold: Schema.optional(Schema.NullOr(Schema.Boolean)),
@@ -148,8 +146,8 @@ export const ParagraphStyleInput = taking({
         Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0.1), Schema.isLessThanOrEqualTo(10)),
         taking({ points: Schema.Finite.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(1584)) }),
       ]),
-    ).annotate({ description: '1.5 for one and a half lines, or a fixed height in points' }),
-  ),
+    ),
+  ).annotate({ description: '1.5 for one and a half lines, or a fixed height in points' }),
   bullet: Schema.optional(
     Schema.NullOr(
       Schema.Union([
@@ -168,15 +166,15 @@ export const ParagraphStyleInput = taking({
     ),
   ),
   indent: Schema.optional(
-    Schema.NullOr(Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(4032))).annotate({
-      description: 'Where the text begins, in points',
-    }),
-  ),
+    Schema.NullOr(Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(4032))),
+  ).annotate({
+    description: 'Where the text begins, in points',
+  }),
   hanging: Schema.optional(
-    Schema.NullOr(Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(4032))).annotate({
-      description: 'How far the first line stands before that',
-    }),
-  ),
+    Schema.NullOr(Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(4032))),
+  ).annotate({
+    description: 'How far the first line stands before that',
+  }),
   rightToLeft: Schema.optional(Schema.NullOr(Schema.Boolean)),
 })
 export type ParagraphStyleInput = typeof ParagraphStyleInput.Type

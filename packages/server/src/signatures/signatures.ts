@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { createHash, timingSafeEqual, X509Certificate } from 'node:crypto'
 import {
   attribute,
@@ -21,8 +22,10 @@ interface Checked {
   readonly on?: string | undefined
   readonly isOutdated?: boolean
 }
-class NotChecked extends Error {}
-
+class NotChecked extends Schema.TaggedError<NotChecked>()('NotChecked', {
+  message: Schema.String,
+  cause: Schema.optional(Schema.Defect()),
+}) {}
 const dsig = 'http://www.w3.org/2000/09/xmldsig#',
   more = 'http://www.w3.org/2001/04/xmldsig-more#',
   enc = 'http://www.w3.org/2001/04/xmlenc#',
@@ -49,12 +52,12 @@ const dsig = 'http://www.w3.org/2000/09/xmldsig#',
   mostSignatures = 8
 const known = (from: ReadonlyMap<string, string>, name: string | undefined): string => {
   const found = from.get(name ?? '')
-  if (found === undefined) throw new NotChecked()
+  if (found === undefined) throw new NotChecked({ message: says.unknown })
   return found
 }
 const only = (parent: Placed | undefined, local: string): Placed => {
   const [one, ...others] = named(parent, dsig, local)
-  if (one === undefined || others.length > 0) throw new NotChecked()
+  if (one === undefined || others.length > 0) throw new NotChecked({ message: says.unknown })
   return one
 }
 const algorithm = (parent: Placed, local: string): string | undefined =>
@@ -66,7 +69,7 @@ function idsIn(root: Placed): ReadonlyMap<string, Placed> {
     waiting = [root]
   for (let next = waiting.pop(); next !== undefined; next = waiting.pop()) {
     const id = attribute(next.element, 'Id')
-    if (id !== undefined && found.has(id)) throw new NotChecked()
+    if (id !== undefined && found.has(id)) throw new NotChecked({ message: says.unknown })
     if (id !== undefined) found.set(id, next)
     for (const child of within(next)) waiting.push(child)
   }
@@ -109,7 +112,8 @@ const isAside = (link: Element): boolean =>
 function partOf(pack: OfficePackage, uri: string): string {
   const [said = '', kind] = uri.split('?ContentType='),
     path = decodeURIComponent(said.replace(/^\//, ''))
-  if (kind === undefined || pack.contentType(path) !== decodeURIComponent(kind)) throw new NotChecked()
+  if (kind === undefined || pack.contentType(path) !== decodeURIComponent(kind))
+    throw new NotChecked({ message: says.unknown })
   return path
 }
 function contentOf(pack: OfficePackage, reference: Placed, covers: Coverage): Uint8Array | undefined {
@@ -118,7 +122,8 @@ function contentOf(pack: OfficePackage, reference: Placed, covers: Coverage): Ui
     transforms = named(named(reference, dsig, 'Transforms')[0], dsig, 'Transform')
   if (bytes === undefined) return undefined
   const [first, ...others] = transforms
-  if (others.some((one) => !canonical.has(attribute(one.element, 'Algorithm') ?? ''))) throw new NotChecked()
+  if (others.some((one) => !canonical.has(attribute(one.element, 'Algorithm') ?? '')))
+    throw new NotChecked({ message: says.unknown })
   if (first === undefined) {
     covers.part(path)
     return bytes
@@ -140,7 +145,7 @@ function contentOf(pack: OfficePackage, reference: Placed, covers: Coverage): Ui
     covers.links(path, new Set(signed))
     return bytesOfText(chosenRelations(root, ids, types))
   }
-  if (!canonical.has(kind)) throw new NotChecked()
+  if (!canonical.has(kind)) throw new NotChecked({ message: says.unknown })
   covers.part(path)
   return bytesOfText(canonicalText(placedIn(root)))
 }
@@ -166,12 +171,13 @@ function timeIn(objects: readonly Placed[]): string | undefined {
 }
 function checkOne(pack: OfficePackage, path: string): Checked {
   const root = placedIn(xmlAt(pack, path))
-  if (root.space !== dsig || root.local !== 'Signature') throw new NotChecked()
+  if (root.space !== dsig || root.local !== 'Signature') throw new NotChecked({ message: says.unknown })
   const info = only(root, 'SignedInfo'),
     ids = idsIn(root),
     certificates = named(named(only(root, 'KeyInfo'), dsig, 'X509Data')[0], dsig, 'X509Certificate'),
     [first] = certificates
-  if (first === undefined || !canonical.has(algorithm(info, 'CanonicalizationMethod') ?? '')) throw new NotChecked()
+  if (first === undefined || !canonical.has(algorithm(info, 'CanonicalizationMethod') ?? ''))
+    throw new NotChecked({ message: says.unknown })
   const method = known(methods, algorithm(info, 'SignatureMethod')),
     certificate = new X509Certificate(bytesIn(first)),
     signer = nameIn(certificate),
@@ -188,8 +194,9 @@ function checkOne(pack: OfficePackage, path: string): Checked {
   for (const reference of named(info, dsig, 'Reference')) {
     const target = ids.get(/^#(.+)$/.exec(attribute(reference.element, 'URI') ?? '')?.[1] ?? ''),
       transforms = named(named(reference, dsig, 'Transforms')[0], dsig, 'Transform')
-    if (target === undefined) throw new NotChecked()
-    if (transforms.some((one) => !canonical.has(attribute(one.element, 'Algorithm') ?? ''))) throw new NotChecked()
+    if (target === undefined) throw new NotChecked({ message: says.unknown })
+    if (transforms.some((one) => !canonical.has(attribute(one.element, 'Algorithm') ?? '')))
+      throw new NotChecked({ message: says.unknown })
     const digest = digestOf(reference, bytesOfText(canonicalText(target)))
     hashes.add(digest.hash)
     isRight &&= digest.isRight
@@ -200,7 +207,7 @@ function checkOne(pack: OfficePackage, path: string): Checked {
     named(object, dsig, 'Manifest').flatMap((manifest) => named(manifest, dsig, 'Reference')),
   )) {
     const uri = attribute(reference.element, 'URI') ?? ''
-    if (seen.has(uri)) throw new NotChecked()
+    if (seen.has(uri)) throw new NotChecked({ message: says.unknown })
     seen.add(uri)
     const content = contentOf(pack, reference, covers),
       digest = content === undefined ? undefined : digestOf(reference, content)

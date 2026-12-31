@@ -1,4 +1,4 @@
-import { defineEdit, isRefusal, placeFrom, record, refuse } from '@office/core'
+import { listOf, defineEdit, isRefusal, placeFrom, record, refuse } from '@office/core'
 import { Schema } from 'effect'
 import { hereOf, type Here } from '../../changing/edit-parts.ts'
 import { cellsIn } from '../../model/boxes.ts'
@@ -37,7 +37,7 @@ export const recordOperations = defineEdit<WorkbookReader, Workbook>()({
   input: replayInput,
   stored: record({
     sheet: SheetId,
-    steps: Schema.Array(recorded).check(Schema.isMinLength(1), Schema.isMaxLength(64)),
+    steps: listOf(recorded).check(Schema.isMinLength(1), Schema.isMaxLength(64)),
   }),
   refuses: ['deleted', 'not_allowed'],
   resolve: (book, { steps, parameters }) => {

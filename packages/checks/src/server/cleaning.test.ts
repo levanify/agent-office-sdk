@@ -1,5 +1,6 @@
 import { readdir, utimes } from 'node:fs/promises'
 import { join } from 'node:path'
+import { Effect } from 'effect'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { isRefusal, type Refusal } from '@office/core'
 import type { Office, Reply } from '@office/server'
@@ -132,10 +133,10 @@ describe('cleaning up', () => {
     expect((await onDisk()).length).toBe(before.length + 1)
   })
   it('V04 removes files from the disk that no record knows, when they are a day old', async () => {
-    const { files } = office.keeper.world,
+    const { files } = office.effect.keeper.world,
       [old, fresh] = [
-        await files.put(acme.id, 'lost', new Uint8Array([1])),
-        await files.put(acme.id, 'lost', new Uint8Array([2])),
+        await Effect.runPromise(files.put(acme.id, 'lost', new Uint8Array([1]))),
+        await Effect.runPromise(files.put(acme.id, 'lost', new Uint8Array([2]))),
       ],
       known = (await onDisk()).length,
       yesterday = new Date(Date.now() - 25 * 3_600_000)

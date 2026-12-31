@@ -13,21 +13,19 @@ export const setSlideNumbers = defineEdit<DeckReader, Deck>()({
   refuses: ['invalid', 'deleted', 'not_allowed', 'unsupported'],
   says: 'Set slide numbers or deck start. Fetch Slide numbers for labels and fields.',
   input: taking({
-    slides: Schema.optional(
-      Schema.Array(At)
-        .check(Schema.isMinLength(1), Schema.isMaxLength(1000))
-        .annotate({ description: 'Leave out for all slides' }),
-    ),
+    slides: Schema.optional(Schema.Array(At).check(Schema.isMinLength(1), Schema.isMaxLength(1000))).annotate({
+      description: 'Leave out for all slides',
+    }),
     format: Schema.optional(
-      Schema.NullOr(Schema.String.check(Schema.isMinLength(3), Schema.isMaxLength(200))).annotate({
-        description: 'Include {n} once for the slide number. null removes the number.',
-      }),
-    ),
+      Schema.NullOr(Schema.String.check(Schema.isMinLength(3), Schema.isMaxLength(200))),
+    ).annotate({
+      description: 'Include {n} once for the slide number. null removes the number.',
+    }),
     start: Schema.optional(
-      Schema.Int.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(1000000)).annotate({
-        description: 'Starting number of the entire presentation',
-      }),
-    ),
+      Schema.Int.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(1000000)),
+    ).annotate({
+      description: 'Starting number of the entire presentation',
+    }),
   }),
   resolve: (deck, { slides, format, start }, context) => {
     if (format === undefined && (slides !== undefined || start === undefined))

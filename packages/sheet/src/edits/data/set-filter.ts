@@ -46,11 +46,9 @@ export const setFilter = defineEdit<WorkbookReader, Workbook>()({
     columns: Schema.NullOr(Schema.Array(FilterAsk).check(Schema.isMaxLength(100))).annotate({
       description: '[] shows all rows and keeps the buttons. null takes the filter away',
     }),
-    replace: Schema.optional(
-      Schema.Boolean.annotate({
-        description: 'Say true when the filter of the sheet may move here from somewhere else',
-      }),
-    ),
+    replace: Schema.optional(Schema.Boolean).annotate({
+      description: 'Say true when the filter of the sheet may move here from somewhere else',
+    }),
   }),
   stored: record({
     sheet: SheetId,

@@ -23,24 +23,18 @@ export const setSlide = defineEdit<DeckReader, Deck>()({
   input: taking({
     slide: At,
     advanceMs: Schema.optional(
-      Schema.NullOr(
-        Schema.Int.check(Schema.isGreaterThanOrEqualTo(100), Schema.isLessThanOrEqualTo(86_400_000)),
-      ).annotate({ description: 'Milliseconds before advancing. null restores manual advance' }),
-    ),
-    matches: Schema.optional(
-      Schema.Array(MorphMatch)
-        .check(Schema.isMinLength(1), Schema.isMaxLength(256))
-        .annotate({ description: 'With morph, pair existing objects by renaming both' }),
-    ),
+      Schema.NullOr(Schema.Int.check(Schema.isGreaterThanOrEqualTo(100), Schema.isLessThanOrEqualTo(86_400_000))),
+    ).annotate({ description: 'Milliseconds before advancing. null restores manual advance' }),
+    matches: Schema.optional(Schema.Array(MorphMatch).check(Schema.isMinLength(1), Schema.isMaxLength(256))).annotate({
+      description: 'With morph, pair existing objects by renaming both',
+    }),
     transitionSpeed: Schema.optional(Schema.Literals(['slow', 'med', 'fast'])),
     transition: Schema.optional(Schema.Literals(['none', 'fade', 'push', 'wipe', 'morph'])),
     layout: Schema.optional(Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(500))),
     hidden: Schema.optional(Schema.Boolean),
-    section: Schema.optional(
-      Schema.NullOr(Schema.String.check(Schema.isMaxLength(200))).annotate({
-        description: 'The name of the section that begins here. null joins it to the one before',
-      }),
-    ),
+    section: Schema.optional(Schema.NullOr(Schema.String.check(Schema.isMaxLength(200)))).annotate({
+      description: 'The name of the section that begins here. null joins it to the one before',
+    }),
   }),
   resolve: (deck, input, context) => {
     const slide = slideAt(deck, input.slide)

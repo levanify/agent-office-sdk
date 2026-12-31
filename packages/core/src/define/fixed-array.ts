@@ -17,10 +17,9 @@ function fromOrigin({ origin, range }: { readonly origin: string; readonly range
   )
 }
 export const fixedArray = Schema.optional(
-  giving({ origin: localCell, range: Schema.String.check(Schema.isMaxLength(21)) })
-    .check(Schema.makeFilter(fromOrigin))
-    .annotate({
-      description:
-        'Entire fixed formula range and top-left cell on this sheet. Replace or clear the whole range together.',
-    }),
-)
+  giving({ origin: localCell, range: Schema.String.check(Schema.isMaxLength(21)) }).check(
+    Schema.makeFilter(fromOrigin),
+  ),
+).annotate({
+  description: 'Entire fixed formula range and top-left cell on this sheet. Replace or clear the whole range together.',
+})

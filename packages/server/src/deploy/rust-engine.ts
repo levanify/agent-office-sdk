@@ -2,7 +2,8 @@ import type { RustExports, RustHost, RustModule } from '@office/sheet'
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { Schema } from 'effect'
+import { Effect, Schema } from 'effect'
+import { isMissing } from '../store/db/if-there.ts'
 import { CannotStart } from './cannot-start.ts'
 
 const names = (): readonly (keyof RustExports)[] => [
@@ -97,19 +98,26 @@ export function rustModule(bytes: BufferSource, leastFormulas = worthStarting): 
 }
 export type EngineChoice = string | false
 const ownEngine = (): URL => new URL('../../engine/sheet_engine.wasm', import.meta.url)
-const isMissing = (error: unknown): boolean =>
-  typeof error === 'object' && error !== null && 'code' in error && error.code === 'ENOENT'
-export async function rustEngineAt(choice?: EngineChoice, own: URL = ownEngine()): Promise<RustModule | undefined> {
+export const rustEngineAt = Effect.fn('rustEngineAt')(function* (
+  choice?: EngineChoice,
+  own: URL = ownEngine(),
+): Effect.fn.Return<RustModule | undefined, CannotStart> {
   if (choice === false) return undefined
   const path = choice ?? fileURLToPath(own)
-  const bytes = await readFile(resolve(path)).catch((error: unknown) => {
-    if (choice === undefined && isMissing(error)) return undefined
-    throw new CannotStart(`The calculation engine ${path} cannot be read. Check the path`, { cause: error })
-  })
+  const bytes = yield* Effect.tryPromise({
+    try: () => readFile(resolve(path)),
+    catch: (cause) =>
+      new CannotStart({ message: `The calculation engine ${path} cannot be read. Check the path`, cause }),
+  }).pipe(
+    Effect.catchIf(
+      ({ cause }) => choice === undefined && isMissing(cause),
+      () => Effect.undefined,
+    ),
+  )
   if (bytes === undefined) return undefined
-  try {
-    return rustModule(bytes)
-  } catch (error) {
-    throw new CannotStart(`The file ${path} is not a calculation engine. Build it again`, { cause: error })
-  }
-}
+  return yield* Effect.try({
+    try: () => rustModule(bytes),
+    catch: (cause) =>
+      new CannotStart({ message: `The file ${path} is not a calculation engine. Build it again`, cause }),
+  })
+})

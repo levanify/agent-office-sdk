@@ -71,8 +71,8 @@ export const StyleInput = taking({
           back: Schema.optional(ColourInput),
         }),
       ]),
-    ).annotate({ description: 'The colour behind the cells. null removes it' }),
-  ),
+    ),
+  ).annotate({ description: 'The colour behind the cells. null removes it' }),
   borders: Schema.optional(
     taking(
       Struct.map(
@@ -91,11 +91,9 @@ export const StyleInput = taking({
       ),
     ),
   ),
-  numberFormat: Schema.optional(
-    Schema.NullOr(Schema.String.check(Schema.isMaxLength(255))).annotate({
-      description: 'An Excel number format, such as #,##0.0 or 0.0%. null gives General',
-    }),
-  ),
+  numberFormat: Schema.optional(Schema.NullOr(Schema.String.check(Schema.isMaxLength(255)))).annotate({
+    description: 'An Excel number format, such as #,##0.0 or 0.0%. null gives General',
+  }),
   alignment: Schema.optional(
     taking(
       Struct.map(
@@ -117,8 +115,8 @@ export const StyleInput = taking({
       ),
     ),
   ),
-  locked: Schema.optional(Schema.Boolean.annotate({ description: 'Only matters on a protected sheet' })),
-  hidden: Schema.optional(Schema.Boolean.annotate({ description: 'Hides the formula on a protected sheet' })),
+  locked: Schema.optional(Schema.Boolean).annotate({ description: 'Only matters on a protected sheet' }),
+  hidden: Schema.optional(Schema.Boolean).annotate({ description: 'Hides the formula on a protected sheet' }),
 })
 export type StyleInput = typeof StyleInput.Type
 const Sides = record({

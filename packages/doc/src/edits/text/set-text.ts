@@ -27,12 +27,10 @@ export const setText = defineEdit<DocReader, Doc>()({
       CodeSample,
     ]),
     part: Schema.optional(TextPart),
-    tracked: Schema.optional(
-      Schema.Boolean.annotate({
-        description:
-          'Record an insertion, deletion or replacement in one paragraph with the current author. Use reviewChanges to accept or reject it',
-      }),
-    ),
+    tracked: Schema.optional(Schema.Boolean).annotate({
+      description:
+        'Record an insertion, deletion or replacement in one paragraph with the current author. Use reviewChanges to accept or reject it',
+    }),
     linksMayGo: Schema.optional(Schema.Boolean),
   }),
   resolve: (doc, input, context) => {

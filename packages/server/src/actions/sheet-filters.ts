@@ -1,3 +1,5 @@
+import { Effect } from 'effect'
+import type { Trouble } from '../artifacts/trouble.ts'
 import { isRefusal, refuse, type actions, type Refusal } from '@office/core'
 import { needs, notThere } from '../access/roles.ts'
 import type { Opened, Work } from '../artifacts/keeper.ts'
@@ -48,8 +50,13 @@ function change(
   return { ...next, views: restore, ...(undo ? { redo: views } : { undo: views }) }
 }
 
-export async function sheetFilters(work: Work, id: string, command: Command, did?: Did): Promise<Answer | Refusal> {
-  const file = work.file(id, 'main', 'save')
+export const sheetFilters = Effect.fn('sheetFilters')(function* (
+  work: Work,
+  id: string,
+  command: Command,
+  did?: Did,
+): Effect.fn.Return<Answer | Refusal, Trouble> {
+  const file = yield* work.file(id, 'main', 'save')
   if (isRefusal(file)) return file
   const no = needs(file.role, 'editor')
   if (no !== undefined) return no
@@ -63,8 +70,8 @@ export async function sheetFilters(work: Work, id: string, command: Command, did
     views,
   })
   if (did === undefined && command.step === 'inspect')
-    await work.tx.tell(sheetFilterView.start, { id, state: JSON.stringify(fresh([])) })
-  const existing = await work.tx.one(sheetFilterView.lock, { id })
+    yield* work.tx.tell(sheetFilterView.start, { id, state: JSON.stringify(fresh([])) })
+  const existing = yield* work.tx.one(sheetFilterView.lock, { id })
   if (existing === undefined) return unavailable()
   const prior = existing.state
   let state = prior
@@ -78,7 +85,7 @@ export async function sheetFilters(work: Work, id: string, command: Command, did
     if (isRefusal(changed)) return changed
     state = changed
   }
-  if (state !== prior) await work.tx.tell(sheetFilterView.change, { id, state: JSON.stringify(state) })
+  if (state !== prior) yield* work.tx.tell(sheetFilterView.change, { id, state: JSON.stringify(state) })
   const { session, sequence, until, undo, redo } = state
   const views = state.views.map(({ target, view }) => {
     const place = file.held.file.selectionAddress(target)
@@ -101,4 +108,4 @@ export async function sheetFilters(work: Work, id: string, command: Command, did
     },
     did: { session, sequence, rests: [{ id, role: 'editor' }] },
   }
-}
+})

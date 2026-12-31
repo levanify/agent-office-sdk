@@ -1,5 +1,5 @@
 import type { Scalar } from './cell.ts'
-import type { Pivot } from './sheet-parts.ts'
+import type { Pivot } from './pivot-parts.ts'
 
 type Grid = readonly (readonly Scalar[])[]
 type Display = Pivot['showAs']

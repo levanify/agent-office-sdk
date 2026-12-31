@@ -1,4 +1,6 @@
-import { Schema } from 'effect'
+import { Stopped } from './signals.ts'
+import type { Trouble } from '../artifacts/trouble.ts'
+import { Effect, Schema } from 'effect'
 import {
   isRefusal,
   placeFrom,
@@ -35,6 +37,7 @@ import { boundPrincipal } from './bound-editor.ts'
 import { guardFor } from './change-conflicts.ts'
 
 interface Lacks {
+  readonly refused: (why: Refusal) => void
   readonly file: (id: string, branch: string) => void
   readonly upload: (id: string) => void
   readonly allMayEdit?: (id: string) => boolean
@@ -56,7 +59,11 @@ export function contextFor(
   const { who } = work.asking
   const opened = (id: string): Opened | undefined => {
     const branch = beside.files.has(id) ? beside.draft : 'main',
-      source = work.opened(id, branch)
+      source = work.there(id, branch)
+    if (isRefusal(source)) {
+      lacks.refused(source)
+      return undefined
+    }
     if (source === undefined && !work.asked(id, branch)) lacks.file(id, branch)
     return source?.role === undefined ? undefined : source
   }
@@ -97,10 +104,13 @@ export function contextFor(
   }
 }
 
-async function bytesOf(work: Work, id: string): Promise<Uint8Array | undefined> {
-  const path = (await work.tx.one(upload.one, { id }))?.path
-  return path === null || path === undefined ? undefined : work.world.files.get(work.asking.organisation, path)
-}
+const bytesOf = Effect.fn('bytesOf')(function* (
+  work: Work,
+  id: string,
+): Effect.fn.Return<Uint8Array | undefined, Trouble> {
+  const path = (yield* work.tx.one(upload.one, { id }))?.path
+  return path === null || path === undefined ? undefined : yield* work.world.files.get(work.asking.organisation, path)
+})
 const numbered = ({ refusal, index }: Attempt): Refusal =>
   index === 0 ? refusal : refuse(refusal.refused, `Edit ${index + 1}: ${refusal.message}`)
 const spot = limits.work.onTheSpot
@@ -123,7 +133,7 @@ function stillAllowed({ file }: HeldFile, made: Recorded, judge: Judge | undefin
   if (no !== undefined) file.takeBack(made)
   return no ?? made
 }
-export async function calculated(
+export const calculated = Effect.fn('calculated')(function* (
   work: Work,
   opened: Opened,
   unsettled: Unsettled,
@@ -131,18 +141,22 @@ export async function calculated(
   which: string,
   judge?: Judge,
   principal?: EditPrincipal,
-): Promise<Recorded | Refusal> {
+): Effect.fn.Return<Recorded | Refusal, Trouble> {
   const { held } = opened,
-    done = await work.apart('calculate', which, async () => ({
-      takes: {
-        of: await paperOf(work, opened, held.revision),
-        unsettled,
-        settle: { ...settle, atMost: limits.work.apart },
-      },
-      revision: held.revision,
-    }))
+    done = yield* work.apart('calculate', which, () =>
+      Effect.gen(function* () {
+        return {
+          takes: {
+            of: yield* paperOf(work, opened, held.revision),
+            unsettled,
+            settle: { ...settle, atMost: limits.work.apart },
+          },
+          revision: held.revision,
+        }
+      }),
+    )
   return isRefusal(done) ? done : judged(held, done.made.recorded, judge, done.made.meant, principal)
-}
+})
 function halfDone(work: Work, which: string): HalfDone | Refusal | undefined {
   let sofar: HalfDone | undefined
   for (;;) {
@@ -163,41 +177,45 @@ function halfDone(work: Work, which: string): HalfDone | Refusal | undefined {
 }
 const partOf = (which: string, sofar: HalfDone | undefined): string => `${which} part ${sofar?.midway.length ?? 0}`
 const mostHere = 1_000
-export async function wentBack(
+export const wentBack = Effect.fn('wentBack')(function* (
   work: Work,
   opened: Opened,
   now: string,
   { edits, startsFrom, editor }: GoesBack,
   judge: Judge | undefined,
-): Promise<Recorded | Refusal> {
+): Effect.fn.Return<Recorded | Refusal, Trouble> {
   const { held, row } = opened,
     settle = { now, fresh: 'no' } as const,
     guard = { ...guardFor(opened, editor.role, judge ?? (() => undefined)), principal: boundPrincipal(editor) }
   if (edits.length <= mostHere)
-    return made(work, opened, now, {
+    return yield* made(work, opened, now, {
       judge,
       principal: guard.principal,
       makesAgain: editor.members !== undefined,
       make: (its, _context, here) => its.file.accept(edits, here, guard, 'undo', startsFrom),
     })
-  const done = await work.apart('goBack', `${row.id}@${held.revision}/${printOfContent(editor)}`, async () => ({
-    takes: {
-      editor,
-      of: await paperOf(work, opened, held.revision),
-      edits,
-      startsFrom,
-      settle: { ...settle, atMost: limits.work.apart },
-    },
-    revision: held.revision,
-  }))
+  const done = yield* work.apart('goBack', `${row.id}@${held.revision}/${printOfContent(editor)}`, () =>
+    Effect.gen(function* () {
+      return {
+        takes: {
+          editor,
+          of: yield* paperOf(work, opened, held.revision),
+          edits,
+          startsFrom,
+          settle: { ...settle, atMost: limits.work.apart },
+        },
+        revision: held.revision,
+      }
+    }),
+  )
   if (isRefusal(done)) return done
   for (const name of new Set(done.made.edits.map((e) => e.edit))) {
     const no = guard.allow?.([], name, 0)
     if (no !== undefined) return no
   }
   return judged(held, done.made, judge)
-}
-export async function made(
+})
+export const made = Effect.fn('made')(function* (
   work: Work,
   opened: Opened,
   now: string,
@@ -207,7 +225,7 @@ export async function made(
     principal,
     makesAgain = false,
   }: Pick<Plan, 'judge' | 'principal' | 'makesAgain'> & { readonly make: Making },
-): Promise<Recorded | Refusal> {
+): Effect.fn.Return<Recorded | Refusal, Trouble> {
   const { held, row, role, draft } = opened,
     which = `${row.id}/${held.key.branch}@${held.revision} ${role ?? ''}`,
     there = work.workedOut('calculate', which),
@@ -230,12 +248,13 @@ export async function made(
       ? undefined
       : {
           draft: draft.draft_id,
-          files: new Set((await work.tx.all(draftFile.of, { draft: draft.draft_id })).map((f) => f.artifact_id)),
+          files: new Set((yield* work.tx.all(draftFile.of, { draft: draft.draft_id })).map((f) => f.artifact_id)),
         }
   for (;;) {
     const files: Wanted[] = [],
       uploads = new Set<string>(),
       asked = new Set<string>(),
+      refused: Refusal[] = [],
       followed = new Map<string, Opened>(),
       trail = (source: Opened): Trail | undefined => {
         const name = nameOfFile(source.held.key)
@@ -251,6 +270,9 @@ export async function made(
         allMayEdit,
         trail,
         cut: pictures.again(),
+        refused: (why) => {
+          refused.push(why)
+        },
         file: (id, branch) => {
           files.push({ artifact: id, branch, how: 'source' })
         },
@@ -263,7 +285,8 @@ export async function made(
       atMost: spot,
       resumes,
     })
-    const isSettled = files.length === 0 && uploads.size === 0 && asked.size === 0 && followed.size === 0
+    const isSettled =
+      refused.length === 0 && files.length === 0 && uploads.size === 0 && asked.size === 0 && followed.size === 0
     if (isSettled && pictures.isComplete)
       return isRefusal(tried) || !('refusal' in tried)
         ? resumes === undefined || isRefusal(tried)
@@ -272,7 +295,7 @@ export async function made(
         : tried.unsettled === undefined
           ? numbered(tried)
           : result === undefined
-            ? calculated(
+            ? yield* calculated(
                 work,
                 opened,
                 tried.unsettled,
@@ -283,15 +306,20 @@ export async function made(
               )
             : result()
     if (!isRefusal(tried) && !('refusal' in tried)) opened.held.file.takeBack(tried)
-    if (files.length > 0) throw new NeedMore(files)
-    const no = isSettled ? await pictures.cutNow(work) : undefined
+    const [refusal] = refused
+    if (refusal !== undefined) return yield* new Stopped({ refusal })
+    if (files.length > 0) return yield* new NeedMore({ wanted: files })
+    const no = isSettled ? yield* pictures.cutNow(work) : undefined
     if (no !== undefined) return no
-    for (const id of uploads) brought.set(id, await bytesOf(work, id))
-    for (const [name, source] of followed) trails.set(name, await trailOf(work, source, 0))
+    for (const id of uploads) brought.set(id, yield* bytesOf(work, id))
+    for (const [name, source] of followed) trails.set(name, yield* trailOf(work, source, 0))
     for (const id of asked)
-      everybody.set(id, (await work.tx.all(sharing.cannotRead, { artifact: row.id, source: id, role: 3 })).length === 0)
+      everybody.set(
+        id,
+        (yield* work.tx.all(sharing.cannotRead, { artifact: row.id, source: id, role: 3 })).length === 0,
+      )
   }
-}
+})
 export function resolvedAt(
   held: HeldFile,
   base: number,

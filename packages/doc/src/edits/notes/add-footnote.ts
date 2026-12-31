@@ -14,9 +14,9 @@ export const addFootnote = defineEdit<DocReader, Doc>()({
   input: taking({
     at: At,
     behind: Schema.optional(Behind),
-    offset: Schema.optional(
-      Schema.Int.check(Schema.isGreaterThanOrEqualTo(0)).annotate({ description: 'Or letters counted from 0' }),
-    ),
+    offset: Schema.optional(Schema.Int.check(Schema.isGreaterThanOrEqualTo(0))).annotate({
+      description: 'Or letters counted from 0',
+    }),
     text: Words,
   }),
   resolve: (doc, input, context) => addNote(new Making(doc, context), 'footnote', input),

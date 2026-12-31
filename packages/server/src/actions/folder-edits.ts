@@ -1,5 +1,6 @@
+import type { Trouble } from '../artifacts/trouble.ts'
 import { taking, readAs, isRefusal, refuse, type RawEdit, type Refusal, type Unread } from '@office/core'
-import { Result, Schema } from 'effect'
+import { Effect, Result, Schema } from 'effect'
 import { locate, movingThings } from '../access/location.ts'
 import { needs, notThere, roleFrom } from '../access/roles.ts'
 import type { Work } from '../artifacts/keeper.ts'
@@ -38,14 +39,14 @@ export const folderEdits = {
   },
 } as const
 
-export async function editFolders(
+export const editFolders = Effect.fn('editFolders')(function* (
   work: Work,
   call: Call,
   id: string,
   base: number,
   edits: readonly RawEdit[],
-): Promise<Answer | Refusal> {
-  const its = await work.tx.one(workspace.one, { id }),
+): Effect.fn.Return<Answer | Refusal, Trouble> {
+  const its = yield* work.tx.one(workspace.one, { id }),
     no = needs(roleFrom(its?.role), 'editor'),
     [only] = edits
   if (its === undefined || no !== undefined) return no ?? notThere()
@@ -55,63 +56,67 @@ export async function editFolders(
   const { edit, ...input } = only,
     change = freshId('h'),
     common = { workspace: id, change, request: call.request }
-  const done = await movingThings(async (): Promise<Made | Refusal> => {
-    const inside = async (text: string | null | undefined): Promise<string | null | Refusal> => {
-      if (text === undefined || text === null || text === id) return null
-      const at = await locate(work.tx, call.who, text, undefined)
-      return isRefusal(at)
-        ? at
-        : at.workspace === id
-          ? at.folder
-          : refuse('invalid', 'That folder is in another workspace. Use share to move a file there')
-    }
-    if (edit === 'addFolder') {
-      const read = readAs(folderEdits.addFolder.takes, input)
-      if (Result.isFailure(read)) return wrong(edit, read.failure)
-      const at = await inside(read.success.in),
-        fresh = freshId('f')
-      if (isRefusal(at)) return at
-      const made = await work.tx.one(folders.addFolder, { ...common, id: fresh, name: read.success.name, in: at })
-      return {
-        revision: made?.revision ?? 0,
-        made: [{ as: read.success.as ?? read.success.name, id: fresh, place: read.success.name }],
+  const done = yield* movingThings((): Effect.Effect<Made | Refusal, Trouble> =>
+    Effect.gen(function* () {
+      const inside = (text: string | null | undefined): Effect.Effect<string | null | Refusal, Trouble> =>
+        Effect.gen(function* () {
+          if (text === undefined || text === null || text === id) return null
+          const at = yield* locate(work.tx, call.who, text, undefined)
+          return isRefusal(at)
+            ? at
+            : at.workspace === id
+              ? at.folder
+              : refuse('invalid', 'That folder is in another workspace. Use share to move a file there')
+        })
+      if (edit === 'addFolder') {
+        const read = readAs(folderEdits.addFolder.takes, input)
+        if (Result.isFailure(read)) return wrong(edit, read.failure)
+        const at = yield* inside(read.success.in),
+          fresh = freshId('f')
+        if (isRefusal(at)) return at
+        const made = yield* work.tx.one(folders.addFolder, { ...common, id: fresh, name: read.success.name, in: at })
+        return {
+          revision: made?.revision ?? 0,
+          made: [{ as: read.success.as ?? read.success.name, id: fresh, place: read.success.name }],
+        }
       }
-    }
-    if (edit === 'renameFolder') {
-      const read = readAs(folderEdits.renameFolder.takes, input)
-      return Result.isSuccess(read)
-        ? {
-            revision:
-              (await work.tx.one(folders.rename, { ...common, id: read.success.id, name: read.success.name, base }))
-                ?.revision ?? 0,
-          }
-        : wrong(edit, read.failure)
-    }
-    if (edit === 'moveItems') {
-      const read = readAs(folderEdits.moveItems.takes, input)
-      if (Result.isFailure(read)) return wrong(edit, read.failure)
-      const at = await inside(read.success.in)
-      return isRefusal(at)
-        ? at
-        : {
-            revision:
-              (await work.tx.one(folders.move, { ...common, ids: read.success.ids, in: at, base }))?.revision ?? 0,
-          }
-    }
-    if (edit === 'removeEmptyFolder') {
-      const read = readAs(folderEdits.removeEmptyFolder.takes, input)
-      return Result.isSuccess(read)
-        ? {
-            revision: (await work.tx.one(folders.removeEmpty, { ...common, id: read.success.id, base }))?.revision ?? 0,
-          }
-        : wrong(edit, read.failure)
-    }
-    const near = closest(edit, Object.keys(folderEdits))
-    return refuse(
-      'invalid',
-      `A workspace has no edit called ${edit}${near === undefined ? `. It has ${Object.keys(folderEdits).join(', ')}` : `. Did you mean ${near}?`}`,
-    )
-  })
+      if (edit === 'renameFolder') {
+        const read = readAs(folderEdits.renameFolder.takes, input)
+        return Result.isSuccess(read)
+          ? {
+              revision:
+                (yield* work.tx.one(folders.rename, { ...common, id: read.success.id, name: read.success.name, base }))
+                  ?.revision ?? 0,
+            }
+          : wrong(edit, read.failure)
+      }
+      if (edit === 'moveItems') {
+        const read = readAs(folderEdits.moveItems.takes, input)
+        if (Result.isFailure(read)) return wrong(edit, read.failure)
+        const at = yield* inside(read.success.in)
+        return isRefusal(at)
+          ? at
+          : {
+              revision:
+                (yield* work.tx.one(folders.move, { ...common, ids: read.success.ids, in: at, base }))?.revision ?? 0,
+            }
+      }
+      if (edit === 'removeEmptyFolder') {
+        const read = readAs(folderEdits.removeEmptyFolder.takes, input)
+        return Result.isSuccess(read)
+          ? {
+              revision:
+                (yield* work.tx.one(folders.removeEmpty, { ...common, id: read.success.id, base }))?.revision ?? 0,
+            }
+          : wrong(edit, read.failure)
+      }
+      const near = closest(edit, Object.keys(folderEdits))
+      return refuse(
+        'invalid',
+        `A workspace has no edit called ${edit}${near === undefined ? `. It has ${Object.keys(folderEdits).join(', ')}` : `. Did you mean ${near}?`}`,
+      )
+    }),
+  )
   if (isRefusal(done)) return done
   work.later(() => {
     call.desk.folderChanged(call.who.organisation_id, id)
@@ -126,7 +131,7 @@ export async function editFolders(
     ...(done.made === undefined ? {} : { made: done.made }),
   }
   return answered(body, [{ id, role: 'editor' }])
-}
+})
 interface Made {
   readonly revision: number
   readonly made?: readonly { readonly as: string; readonly id: string; readonly place: string }[]

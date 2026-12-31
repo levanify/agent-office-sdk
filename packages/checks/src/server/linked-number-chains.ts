@@ -3,27 +3,15 @@ import type { Reply } from '@office/server'
 import { Schema } from 'effect'
 import type { Turns } from '../long-runs/turns.ts'
 import { eitherSide, openFiles, settles, textsOf, type Files } from './changed-in-office.ts'
+import { linkedFiles, shows, type LinkedFiles } from './linked-number-files.ts'
+import { at, letter, moving, pick, shifting, sorting, type Edit, type Table } from './linked-number-steps.ts'
 import { agentOf, idIn, listIn, numberIn, type Caller } from './test-office.ts'
 
-type Edit = Readonly<Record<string, unknown>>
 type Values = readonly (readonly unknown[])[]
-interface Spot {
-  readonly sheet: string
-  readonly row: number
-  readonly column: number
-}
 interface Seen {
   readonly label: string
   readonly shown: string
   readonly state: string
-}
-interface Table {
-  readonly sheet: string
-  readonly names: number
-  readonly column: number
-  readonly second: number
-  readonly head: number
-  readonly rows: readonly { readonly item: string; readonly row: number }[]
 }
 interface Step {
   readonly says: string
@@ -36,26 +24,15 @@ export interface LinkedRun {
 
 const Cell = giving({ value: Schema.optional(Schema.Unknown), error: Schema.optional(Schema.String) })
 const Traced = giving({ place: Schema.String, state: Schema.String })
-const items = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j'],
-  columns = ['First', 'Second'] as const,
-  sheets = ['Sheet1', 'Other'],
+const sheets = ['Sheet1', 'Other'],
   missing: ReadonlySet<string> = new Set(['[number missing]', '#REF!'])
-const letter = (n: number): string => String.fromCharCode(65 + n),
-  at = ({ sheet, row, column }: Spot): string => `${sheet}!${letter(column)}${row + 1}`,
-  plain = (value: unknown): string => (typeof value === 'number' ? String(Math.round(value * 10) / 10) : String(value))
-const labelsOf = (its: readonly string[]): readonly string[] =>
-  its.flatMap((item) => columns.map((c) => `Item ${item} ${c}`))
-const shows = { deck: labelsOf(items.slice(0, 4)), memo: labelsOf(items.slice(4, 7)), second: labelsOf(items.slice(7)) }
-const keyOf = (label: string): string => `K${label.replaceAll(' ', '').slice(4)}`,
-  sourceAt = (label: string): string => {
-    const [, item = '', column] = label.split(' ')
-    return `Sheet1!${column === 'First' ? 'B' : 'C'}${items.indexOf(item) + 2}`
-  }
+const plain = (value: unknown): string =>
+  typeof value === 'number' ? String(Math.round(value * 10) / 10) : String(value)
 
 class Chain {
   readonly #files: Files
   readonly #people: readonly Caller[]
-  readonly #ids: { readonly model: string; readonly deck: string; readonly memo: string; readonly second: string }
+  readonly #ids: LinkedFiles
   readonly #turns: Turns
   readonly #ever = new Map<string, ReadonlySet<string>>()
   readonly #done: { readonly who: Caller; readonly change: string }[] = []
@@ -69,55 +46,13 @@ class Chain {
     this.#ids = ids
     this.#turns = turns
   }
-  get ids(): { readonly model: string; readonly deck: string; readonly memo: string; readonly second: string } {
+  get ids(): LinkedFiles {
     return this.#ids
   }
   static async begin(files: Files, turns: Turns): Promise<Chain> {
-    const { boss, acme, mia } = files,
-      made = async (type: string, edits: readonly Edit[]): Promise<string> => {
-        const id = idIn(await boss.do('create', { type, title: type, in: acme.shared }))
-        await boss.edit(id, edits)
-        return id
-      }
-    const model = await made('spreadsheet', [
-      {
-        edit: 'setCells',
-        at: 'Sheet1!A1',
-        values: [['Item', ...columns], ...items.map((item, i) => [`Item ${item}`, 1000 - i, `=B${i + 2}+0.5`])],
-      },
-      { edit: 'addSheet', name: 'Other' },
-    ])
-    const links = (labels: readonly string[], place: (i: number) => string): readonly Edit[] =>
-      labels.map((label, i) => ({
-        edit: 'linkTo',
-        at: place(i),
-        part: { find: keyOf(label) },
-        artifact: model,
-        address: sourceAt(label),
-      }))
-    const deck = await made('deck', [
-      {
-        edit: 'addSlide',
-        layout: 'Title Only',
-        where: 'end',
-        title: shows.deck.map((l) => `${l}: ${keyOf(l)};`).join(' '),
-      },
-      ...links(shows.deck, () => 'Slide 1/Title 1'),
-    ])
-    const memo = await made('document', [
-      { edit: 'insertBlocks', where: 'end', blocks: shows.memo.map((l) => ({ paragraph: `${l}: ${keyOf(l)};` })) },
-      ...links(shows.memo, (i) => `paragraph ${i + 1}`),
-    ])
-    const second = await made('spreadsheet', [
-      { edit: 'setCells', at: 'Sheet1!A1', values: shows.second.map((l) => [l]) },
-      ...shows.second.map((l, i) => ({
-        edit: 'linkTo',
-        at: `Sheet1!B${i + 1}`,
-        artifact: model,
-        address: sourceAt(l),
-      })),
-    ])
-    const chain = new Chain(files, [boss, mia, await agentOf(boss)], { model, deck, memo, second }, turns)
+    const { boss, mia } = files,
+      ids = await linkedFiles(files)
+    const chain = new Chain(files, [boss, mia, await agentOf(boss)], ids, turns)
     await chain.#look()
     return chain
   }
@@ -126,9 +61,6 @@ class Chain {
   }
   #below(most: number): number {
     return Math.floor(this.#turns.next() * most)
-  }
-  #pick<T>(from: readonly [T, ...(readonly T[])]): T {
-    return from[this.#below(from.length)] ?? from[0]
   }
   #counted(what: string, by = 1): void {
     this.#counts.set(what, (this.#counts.get(what) ?? 0) + by)
@@ -268,76 +200,9 @@ class Chain {
     }
     return this.#by(`types ${value} into ${cell}`, goes([{ edit: 'setCells', at: cell, values: [[value]] }]))
   }
-  #sorted({ sheet, names, column, second, head, rows }: Table): Step {
-    const last = rows.at(-1)?.row ?? head + 1,
-      by = this.#pick([names, column, second]),
-      descending = this.#below(2) === 1,
-      how = this.#below(6),
-      end = Math.max(column, second)
-    const [from, to, left, right] =
-        how === 0
-          ? [head + 1, last, column, column]
-          : how === 1
-            ? [head + 2, Math.max(head + 3, last - 1), names, end]
-            : [head + 1, last, names, end],
-      key = left === right ? column : by
-    const range = `${at({ sheet, row: from, column: left })}:${letter(right)}${to + 1}`
-    return this.#by(`sorts ${range} by ${letter(key)}${descending ? ', the largest first' : ''}`, (who) =>
-      who.tryEdit(this.#ids.model, [
-        { edit: 'sort', range, by: [{ column: letter(key), descending }], headings: false },
-      ]),
-    )
-  }
-  #shifted({ sheet, names, column, second, head, rows }: Table): Step {
-    const one = rows[this.#below(rows.length)]?.row ?? head + 1,
-      how = this.#below(6),
-      left = letter(names),
-      right = letter(Math.max(column, second)),
-      line = `${sheet}!${left}${one + 1}:${right}${one + 1}`
-    const edit: Edit =
-      how === 0
-        ? { edit: 'insertRows', before: `${sheet}!${one + 1}`, count: 1 + this.#below(2) }
-        : how === 1 && column < 6
-          ? { edit: 'insertColumns', before: `${sheet}!${letter(column)}:${letter(column)}`, count: 1 }
-          : how === 2
-            ? { edit: 'insertCells', range: line, shift: 'down' }
-            : how === 3
-              ? { edit: 'deleteCells', range: line, shift: 'up' }
-              : how === 4
-                ? { edit: 'deleteRows', rows: `${sheet}!${one + 1}:${one + 1}` }
-                : { edit: 'insertRows', before: `${sheet}!${head + 1}`, count: 1 }
-    return this.#by(`${String(edit['edit'])} at ${line}`, (who) => who.tryEdit(this.#ids.model, [edit]))
-  }
-  #moved({ sheet, names, column, second, head, rows }: Table): Step {
-    const pick = (): number => rows[this.#below(rows.length)]?.row ?? head + 1,
-      one = pick(),
-      other = pick(),
-      end = letter(Math.max(column, second)),
-      left = letter(names),
-      line = (row: number): string => `${sheet}!${left}${row + 1}:${end}${row + 1}`,
-      how = this.#below(4),
-      last = (rows.at(-1)?.row ?? head) + 1
-    const to = sheet === 'Sheet1' ? 'Other!B3' : 'Sheet1!A20',
-      aside = `${sheet}!${left}58`,
-      back = `${aside}:${end}58`
-    const edits: readonly Edit[] =
-      how === 0
-        ? [{ edit: 'moveCells', from: `${sheet}!${left}${head + 1}:${end}${last}`, to }]
-        : how === 1
-          ? [{ edit: 'moveCells', from: line(one), to: `${sheet}!${left}${last + 2}` }]
-          : how === 2 && one !== other
-            ? [{ edit: 'moveCells', from: line(one), to: `${sheet}!${left}${other + 1}` }]
-            : one === other
-              ? [{ edit: 'moveCells', from: line(one), to: `${sheet}!${left}${last + 1}` }]
-              : [
-                  { edit: 'moveCells', from: line(one), to: aside },
-                  { edit: 'moveCells', from: line(other), to: `${sheet}!${left}${one + 1}` },
-                  { edit: 'moveCells', from: back, to: `${sheet}!${left}${other + 1}` },
-                ]
-    return this.#by(
-      edits.map((e) => `cuts ${String(e['from'])} and pastes it at ${String(e['to'])}`).join(', then '),
-      (who) => who.tryEdit(this.#ids.model, edits),
-    )
+  #edits(change: typeof sorting, table: Table): Step {
+    const { says, edits } = change(table, (most) => this.#below(most))
+    return this.#by(says, (who) => who.tryEdit(this.#ids.model, edits))
   }
   #by(says: string, goes: (who: Caller) => Promise<Reply | Refusal>): Step {
     const n = this.#below(this.#people.length),
@@ -385,7 +250,7 @@ class Chain {
   #drafted(table: Table): Step {
     const { boss } = this.#files,
       { model } = this.#ids,
-      inDraft = this.#sorted(table),
+      inDraft = this.#edits(sorting, table),
       line = table.rows[this.#below(table.rows.length)],
       value = ++this.#number,
       range = `${at({ ...table, row: table.head + 1, column: table.names })}:${letter(Math.max(table.column, table.second))}${(table.rows.at(-1)?.row ?? 1) + 1}`
@@ -401,7 +266,12 @@ class Chain {
         if (line !== undefined)
           await boss.tryEdit(model, [{ edit: 'setCells', at: at({ ...table, row: line.row }), values: [[value]] }])
         await this.#look()
-        return settles(boss, model, idIn(made, 'draft'), eitherSide(this.#pick(['main', 'draft'])))
+        return settles(
+          boss,
+          model,
+          idIn(made, 'draft'),
+          eitherSide(pick((most) => this.#below(most), ['main', 'draft'])),
+        )
       },
     }
   }
@@ -415,11 +285,11 @@ class Chain {
     return dice < 22
       ? this.#typed(table)
       : dice < 42
-        ? this.#sorted(table)
+        ? this.#edits(sorting, table)
         : dice < 58
-          ? this.#shifted(table)
+          ? this.#edits(shifting, table)
           : dice < 74
-            ? this.#moved(table)
+            ? this.#edits(moving, table)
             : dice < 88
               ? (this.#back() ?? this.#typed(table))
               : dice < 92

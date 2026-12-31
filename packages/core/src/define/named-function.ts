@@ -28,8 +28,8 @@ export const namedFunction = Schema.optional(
         giving({ sheet, address: Schema.String.check(Schema.isMaxLength(25), Schema.makeFilter(direct)) }),
       ]),
     ).check(Schema.isMinLength(1), Schema.isMaxLength(8000)),
-  }).annotate({
-    description:
-      'Portable named LAMBDA. Map each reference and optional local scope to a destination sheet. Join parts after = and use setName with onConflict refuse unless replacement is intended.',
   }),
-)
+).annotate({
+  description:
+    'Portable named LAMBDA. Map each reference and optional local scope to a destination sheet. Join parts after = and use setName with onConflict refuse unless replacement is intended.',
+})

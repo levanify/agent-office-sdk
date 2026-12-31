@@ -13,9 +13,9 @@ export const splitParagraph = defineEdit<DocReader, Doc>()({
   says: 'Makes two paragraphs out of one. After a heading, the second one gets the style that follows a heading',
   input: taking({
     at: At,
-    offset: Schema.optional(
-      Schema.Int.check(Schema.isGreaterThanOrEqualTo(0)).annotate({ description: 'Letters counted from 0' }),
-    ),
+    offset: Schema.optional(Schema.Int.check(Schema.isGreaterThanOrEqualTo(0))).annotate({
+      description: 'Letters counted from 0',
+    }),
     before: Schema.optional(Before),
   }),
   resolve: (doc, input, context) => {

@@ -15,11 +15,9 @@ export const undo = writes({
   reply: giving({
     status: word(['done', 'waiting_for_approval', 'needs_review']),
     ...taken,
-    revision: Schema.optional(
-      Schema.Int.annotate({
-        description: 'Final saved revision when just one file was changed without folder changes',
-      }),
-    ),
+    revision: Schema.optional(Schema.Int).annotate({
+      description: 'Final saved revision when just one file was changed without folder changes',
+    }),
     approvalUrl: Schema.optional(Schema.String),
     reviewUrl: Schema.optional(Schema.String),
     ...told,

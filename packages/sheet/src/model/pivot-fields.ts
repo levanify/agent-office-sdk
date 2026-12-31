@@ -1,5 +1,5 @@
 import type { ColumnKey } from './ids.ts'
-import type { Pivot, PivotValue } from './sheet-parts.ts'
+import type { Pivot, PivotValue } from './pivot-parts.ts'
 
 export const isWide = (pivot: Pick<Pivot, 'columns' | 'moreRows' | 'moreValues' | 'layout'>): boolean =>
   pivot.columns === undefined ||

@@ -29,14 +29,12 @@ export const mergeCells = defineEdit<WorkbookReader, Workbook>()({
   says: 'Make one cell of several, or split it again. Only the first content stays',
   input: taking({
     range: RangeAddress,
-    how: Schema.optional(
-      Schema.Literals(['merge', 'across', 'split']).annotate({
-        description: 'across makes one cell of each row. Without how, the range becomes one cell',
-      }),
-    ),
-    contentMayGo: Schema.optional(
-      Schema.Boolean.annotate({ description: 'Say true if content in the other cells may be lost or move' }),
-    ),
+    how: Schema.optional(Schema.Literals(['merge', 'across', 'split'])).annotate({
+      description: 'across makes one cell of each row. Without how, the range becomes one cell',
+    }),
+    contentMayGo: Schema.optional(Schema.Boolean).annotate({
+      description: 'Say true if content in the other cells may be lost or move',
+    }),
     linksMayGo: LinksMayGo,
   }),
   stored: record({

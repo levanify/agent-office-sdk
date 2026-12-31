@@ -1,4 +1,4 @@
-import { Schema } from 'effect'
+import { Effect, Schema } from 'effect'
 import { ChangeId, RequestId, Revision } from '@office/core'
 import { shelfContext } from '@office/draw'
 import { expect, it } from 'vitest'
@@ -7,7 +7,9 @@ import { HeldFile } from './held.ts'
 
 const at = '2026-12-31T10:00:00.000Z'
 it('E03 walks the history of a long task once, and leaves the file as it was [cap:ACTION-EDIT]', async () => {
-  const type = (await joinedTypes(new URL('../../../draw/fonts/', import.meta.url))).find((t) => t.name === 'document')
+  const type = (await Effect.runPromise(joinedTypes(new URL('../../../draw/fonts/', import.meta.url)))).find(
+    (t) => t.name === 'document',
+  )
   if (type === undefined) throw new Error('There are no documents here')
   const file = type.open(type.empty('T')),
     held = new HeldFile({ organisation: 'acme', artifact: 'a', branch: 'main' }, file, 0),

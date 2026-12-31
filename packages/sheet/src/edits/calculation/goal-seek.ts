@@ -38,18 +38,16 @@ export const goalSeek = defineEdit<WorkbookReader, Workbook>()({
     result: CellAddress.annotate({ description: 'The cell with the formula, such as Revenue!B12' }),
     wanted: Schema.Finite,
     input: CellAddress.annotate({ description: 'The cell whose number may change, such as Revenue!B3' }),
-    close: Schema.optional(
-      Schema.Finite.check(Schema.isGreaterThan(0)).annotate({
-        description: 'How far from the wanted value is still fine. Left out, a millionth of it',
-      }),
-    ),
-    from: Schema.optional(Schema.Finite.annotate({ description: 'The lowest number to try' })),
-    to: Schema.optional(Schema.Finite.annotate({ description: 'The highest number to try' })),
+    close: Schema.optional(Schema.Finite.check(Schema.isGreaterThan(0))).annotate({
+      description: 'How far from the wanted value is still fine. Left out, a millionth of it',
+    }),
+    from: Schema.optional(Schema.Finite).annotate({ description: 'The lowest number to try' }),
+    to: Schema.optional(Schema.Finite).annotate({ description: 'The highest number to try' }),
     tries: Schema.optional(
-      Schema.Int.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(1_000)).annotate({
-        description: 'Left out, 200',
-      }),
-    ),
+      Schema.Int.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(1_000)),
+    ).annotate({
+      description: 'Left out, 200',
+    }),
     linksMayGo: LinksMayGo,
   }),
   stored: record({ input: Cell, found: Amount, result: Cell, wanted: Amount, linksMayGo: Schema.optional(MayGo) }),

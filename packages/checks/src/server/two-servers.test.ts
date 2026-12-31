@@ -65,7 +65,7 @@ describe('two servers of one product', () => {
     await leaves(one, acme, 'zoe')
     const often = new Lifetime()
     often.every(1, () => {
-      two.rooms.sayNow()
+      two.effect.rooms.sayNow()
     })
     await acme.boss.on(two).edit(id, [{ edit: 'setLine', at: 'L1', to: { text: 'after the end' } }])
     expect(await live.next('closed')).toEqual({ kind: 'closed', why: 'no_access' })
@@ -87,7 +87,7 @@ describe('two servers of one product', () => {
       its = (await inDraft.next('welcome')).revision
     expect((await inFile.next('welcome')).revision).toBe(4)
     expect(its).not.toBe(4)
-    one.rooms.sayNow()
+    one.effect.rooms.sayNow()
     expect([(await inDraft.next('now')).revision, (await inFile.next('now')).revision]).toEqual([its, 4])
     inDraft.leave()
     inFile.leave()

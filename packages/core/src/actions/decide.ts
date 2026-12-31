@@ -11,11 +11,9 @@ const decision = taking({
     description:
       'One of the choices shown. An agent may also say cannot_tell. For a whole review, a person sends agent to hand it over, or person to take it back. For the signature of a file, a person sends end, and then the file can be changed',
   }),
-  why: Schema.optional(
-    Schema.String.check(Schema.isMaxLength(1_000)).annotate({
-      description: 'Why an agent chooses this. The person reads it. Needed when the agent decides',
-    }),
-  ),
+  why: Schema.optional(Schema.String.check(Schema.isMaxLength(1_000))).annotate({
+    description: 'Why an agent chooses this. The person reads it. Needed when the agent decides',
+  }),
 })
 export const decide = personOnly({
   role: 'viewer',
@@ -33,9 +31,9 @@ export const decide = personOnly({
     ...taken,
     approvalUrl: Schema.optional(Schema.String),
     reviewUrl: Schema.optional(Schema.String),
-    decided: Schema.optional(
-      Schema.Int.annotate({ description: 'How many of these places are decided now. The others wait for a person' }),
-    ),
+    decided: Schema.optional(Schema.Int).annotate({
+      description: 'How many of these places are decided now. The others wait for a person',
+    }),
     ...answer,
   }).annotate(forms('status', { ...outcome, suggested: ['reviewUrl', 'decided'] }, ['decided?'])),
 })

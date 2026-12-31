@@ -6,7 +6,7 @@ import { saysNo } from '../../changing/refusing.ts'
 import { whyProtected } from '../../changing/writing.ts'
 import type { Workbook } from '../../model/open-workbook.ts'
 import { drawingWithId } from '../../model/drawing-place.ts'
-import { DrawingId } from '../../model/sheet-parts.ts'
+import { DrawingId } from '../../model/ids.ts'
 import type { WorkbookReader } from '../../model/workbook.ts'
 import { undoable } from '../undo/put-back.ts'
 
@@ -19,9 +19,9 @@ export const deleteShapes = defineEdit<WorkbookReader, Workbook>()({
     shapes: Schema.Array(Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(2_000)))
       .check(Schema.isMinLength(1), Schema.isMaxLength(1_000))
       .annotate({ description: 'Names such as "Revenue!Chart 1", or IDs' }),
-    sheet: Schema.optional(
-      Schema.String.check(Schema.isMinLength(1)).annotate({ description: 'The sheet, when the names do not say it' }),
-    ),
+    sheet: Schema.optional(Schema.String.check(Schema.isMinLength(1))).annotate({
+      description: 'The sheet, when the names do not say it',
+    }),
   }),
   stored: record({ shapes: listOf(DrawingId) }),
   refuses: ['deleted', 'not_allowed'],

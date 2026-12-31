@@ -2,7 +2,8 @@ import { calendarOf, lower } from '@office/draw'
 import type { Scalar } from './cell.ts'
 import type { ColumnKey, RowKey } from './ids.ts'
 import { PivotSum } from './pivot-measures.ts'
-import type { Pivot, Table } from './sheet-parts.ts'
+import type { Table } from './sheet-parts.ts'
+import type { Pivot } from './pivot-parts.ts'
 import type { SheetReader } from './workbook.ts'
 
 export interface TableHere {

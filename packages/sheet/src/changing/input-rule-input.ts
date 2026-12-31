@@ -35,7 +35,7 @@ export const Allowed = oneBy('allow', [
       description:
         'The choices themselves, such as ["Yes","No"], or the cells with them, such as Lists!A2:A9, or a name, or a formula that starts with =',
     }),
-    dropdown: Schema.optional(Schema.Boolean.annotate({ description: 'Say false for no arrow in the cell' })),
+    dropdown: Schema.optional(Schema.Boolean).annotate({ description: 'Say false for no arrow in the cell' }),
   }),
   taking({ allow: Schema.Literals(['wholeNumber', 'number', 'date', 'time', 'textLength']), ...limited }),
   taking({

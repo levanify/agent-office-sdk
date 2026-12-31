@@ -1,38 +1,44 @@
-import { readFile } from 'node:fs/promises'
-import { CannotStart, localFolder, startLocally } from '@office/server'
-import { artifactProviders, rustEngineIn, workerMemoryIn } from './settings.ts'
+import { Effect } from 'effect'
+import { CannotStart, localFolder, startLocally } from '@office/server/effect'
+import { environment } from './environment.ts'
 import { peopleHere } from './people.ts'
-import { builtApp, report, run, tell, whyNotStarted } from './run.ts'
+import { builtApp, command, notStarted, report, run, tell } from './run.ts'
+import { artifactProviders, rustEngineIn, textOf, workerMemoryIn } from './settings.ts'
 import { trialIn } from './trial.ts'
 
-async function start(): Promise<void> {
-  const providers = { ...artifactProviders(process.env), ...workerMemoryIn(process.env), ...rustEngineIn(process.env) }
-  const appFolder = await builtApp()
+const start = Effect.gen(function* () {
+  const here = yield* environment,
+    providers = {
+      ...(yield* artifactProviders(here)),
+      ...(yield* workerMemoryIn(here)),
+      ...rustEngineIn(here),
+    },
+    appFolder = yield* builtApp
   if (appFolder === undefined)
-    throw new CannotStart('The app is not built yet. Run bun --bun run --filter @office/app build, then start again')
-  const trial = process.env['OFFICE_TRIAL_FILE'],
+    return yield* new CannotStart({
+      message: 'The app is not built yet. Run bun --bun run --filter @office/app build, then start again',
+    })
+  const trial = here['OFFICE_TRIAL_FILE'],
     plans =
       trial === undefined
         ? undefined
-        : trialIn(
-            await readFile(trial, 'utf8').catch((error: unknown) => {
-              throw new CannotStart('The file that OFFICE_TRIAL_FILE names cannot be read', { cause: error })
-            }),
+        : yield* trialIn(
+            yield* Effect.mapError(
+              textOf(trial),
+              (cause) => new CannotStart({ message: 'The file that OFFICE_TRIAL_FILE names cannot be read', cause }),
+            ),
             tell,
           )
-  const port = Number(process.env['PORT'] ?? 4100)
+  const port = Number(here['PORT'] ?? 4100)
   run(
-    await startLocally({
+    yield* startLocally({
       ...providers,
       port,
-      people: await peopleHere(process.env, { address: `http://localhost:${port}`, files: `${localFolder()}files` }),
+      people: yield* peopleHere(here, { address: `http://localhost:${port}`, files: `${localFolder()}files` }),
       appFolder,
       report,
       ...(plans === undefined ? {} : { plans }),
     }),
   )
-}
-await start().catch((error: unknown) => {
-  report(whyNotStarted(error))
-  process.exitCode = 1
 })
+command(start, notStarted)

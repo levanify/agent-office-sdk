@@ -1,7 +1,8 @@
+import type { DatabaseTrouble } from '../store/db/trouble.ts'
 import { createPublicKey, type KeyObject } from 'node:crypto'
 import { readAs, isRefusal, refuse, type Refusal } from '@office/core'
 import { compactVerify, errors } from 'jose'
-import { Result, Schema } from 'effect'
+import { Effect, Result, Schema } from 'effect'
 import { licenceTime, type LicenceTime } from '../store/licence-time.ts'
 import type { Database } from '../store/together/transaction.ts'
 import {
@@ -37,7 +38,10 @@ function keyFrom(text: string): KeyObject | Refusal {
     )
   }
 }
-export async function readLicence(file: string, publicKey: string): Promise<Licence | Refusal> {
+export const readLicence = Effect.fn('readLicence')(function* (
+  file: string,
+  publicKey: string,
+): Effect.fn.Return<Licence | Refusal, DatabaseTrouble> {
   const key = keyFrom(publicKey),
     notOurs = (): Refusal =>
       refuse(
@@ -45,15 +49,26 @@ export async function readLicence(file: string, publicKey: string): Promise<Lice
         'This licence file is not from us, or it was changed on the way. Use the file exactly as you received it, or ask for it again',
       )
   if (isRefusal(key)) return key
-  try {
-    const { payload, protectedHeader } = await compactVerify(file.replace(/\s/g, ''), key, { algorithms: ['EdDSA'] }),
-      read = readAs(Signed, JSON.parse(new TextDecoder().decode(payload)))
-    return protectedHeader.typ === licenceKind && Result.isSuccess(read) ? read.success : notOurs()
-  } catch (error) {
-    if (error instanceof errors.JOSEError || error instanceof SyntaxError) return notOurs()
-    throw error
-  }
-}
+  return yield* Effect.tryPromise({
+    try: () => compactVerify(file.replace(/\s/g, ''), key, { algorithms: ['EdDSA'] }),
+    catch: (error) => error,
+  }).pipe(
+    Effect.flatMap(({ payload, protectedHeader }) =>
+      Effect.try({
+        try: () => {
+          const read = readAs(Signed, JSON.parse(new TextDecoder().decode(payload)))
+          return protectedHeader.typ === licenceKind && Result.isSuccess(read) ? read.success : notOurs()
+        },
+        catch: (error) => error,
+      }),
+    ),
+    Effect.catchIf(
+      (error) => error instanceof errors.JOSEError || error instanceof SyntaxError,
+      () => Effect.succeed(notOurs()),
+    ),
+    Effect.orDie,
+  )
+})
 
 const keptIn = (row: LicenceTime): Kept => ({
   issued: row.issued.getTime(),
@@ -75,22 +90,25 @@ export class LicenceWatch {
     this.#kept = keptFor(licence, undefined)
   }
 
-  readonly keepTime = async (): Promise<void> => {
-    const { licence } = this,
-      clock = this.#now().getTime()
-    this.#kept = await this.#database.atTheDoor(async (tx) => {
-      const row = await tx.one(licenceTime.hold, { issued: new Date(licence.issued) })
-      if (row === undefined) throw new Error('The database gave nothing back')
-      const { issued, latest, ahead } = look(keptFor(licence, keptIn(row)), clock)
-      await tx.tell(licenceTime.keep, {
-        issued: new Date(issued),
-        latest: new Date(latest),
-        aheadLast: ahead === undefined ? null : new Date(ahead.last),
-        aheadSeconds: ahead === undefined ? null : ahead.held / 1000,
-      })
-      return { issued, latest, ahead }
+  readonly keepTime = (): Effect.Effect<void, DatabaseTrouble> =>
+    Effect.gen({ self: this }, function* () {
+      const { licence } = this,
+        clock = this.#now().getTime()
+      this.#kept = yield* this.#database.atTheDoor((tx) =>
+        Effect.gen(function* () {
+          const row = yield* tx.one(licenceTime.hold, { issued: new Date(licence.issued) })
+          if (row === undefined) throw new Error('The database gave nothing back')
+          const { issued, latest, ahead } = look(keptFor(licence, keptIn(row)), clock)
+          yield* tx.tell(licenceTime.keep, {
+            issued: new Date(issued),
+            latest: new Date(latest),
+            aheadLast: ahead === undefined ? null : new Date(ahead.last),
+            aheadSeconds: ahead === undefined ? null : ahead.held / 1000,
+          })
+          return { issued, latest, ahead }
+        }),
+      )
     })
-  }
   standing(): Standing {
     return judge(this.licence, this.#kept, this.#now().getTime())
   }

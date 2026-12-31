@@ -16,11 +16,9 @@ export const setChartText = defineEdit<HasCharts, WritesCharts>()({
   says: 'Set chart title, all series labels, legend or data table. null removes.',
   input: taking({
     chart: ChartAt,
-    title: Schema.optional(
-      Schema.NullOr(Schema.String.check(Schema.isMaxLength(2_000))).annotate({
-        description: 'A text, or = and a cell, such as =Revenue!A1',
-      }),
-    ),
+    title: Schema.optional(Schema.NullOr(Schema.String.check(Schema.isMaxLength(2_000)))).annotate({
+      description: 'A text, or = and a cell, such as =Revenue!A1',
+    }),
     titleWords: Schema.optional(Words),
     labels: Schema.optional(Schema.NullOr(LabelLook)),
     legend: Schema.optional(Schema.NullOr(Schema.Literals(['right', 'left', 'top', 'bottom', 'corner']))),

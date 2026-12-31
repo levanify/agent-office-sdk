@@ -18,11 +18,11 @@ export const setFinanceParts = defineEdit<HasCharts, WritesCharts>()({
   says: 'Set bridge totals and connectors, football field markers or growth arrow endpoints.',
   input: taking({
     chart: ChartAt,
-    connectors: Schema.optional(LineLook.annotate({ description: 'Every bridge connector' })),
+    connectors: Schema.optional(LineLook).annotate({ description: 'Every bridge connector' }),
     totals: Schema.optional(Schema.Array(PointRef).check(Schema.isMaxLength(1_000))),
     low: Schema.optional(Values),
     high: Schema.optional(Values),
-    middle: Schema.optional(Schema.NullOr(Values).annotate({ description: 'null removes the middle marker' })),
+    middle: Schema.optional(Schema.NullOr(Values)).annotate({ description: 'null removes the middle marker' }),
     artifact: Schema.optional(Schema.String.check(Schema.isMaxLength(200))),
     oldIsFine: Schema.optional(Schema.Boolean),
     growth: Schema.optional(
@@ -31,10 +31,10 @@ export const setFinanceParts = defineEdit<HasCharts, WritesCharts>()({
         from: Schema.optional(PointRef),
         to: Schema.optional(PointRef),
         periods: Schema.optional(
-          Schema.NullOr(Schema.Finite.check(Schema.isGreaterThan(0), Schema.isLessThanOrEqualTo(1_000))).annotate({
-            description: 'How many years lie between them, if not one for each point',
-          }),
-        ),
+          Schema.NullOr(Schema.Finite.check(Schema.isGreaterThan(0), Schema.isLessThanOrEqualTo(1_000))),
+        ).annotate({
+          description: 'How many years lie between them, if not one for each point',
+        }),
       }),
     ),
   }),

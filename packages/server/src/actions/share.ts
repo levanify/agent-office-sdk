@@ -1,3 +1,5 @@
+import { Effect } from 'effect'
+import type { Trouble } from '../artifacts/trouble.ts'
 import { actions, isRefusal, refuse, type Refusal, type Role } from '@office/core'
 import { needs, notThere, onlyPeopleShare, rankOf, roleFrom } from '../access/roles.ts'
 import { restOf } from '../access/still-stands.ts'
@@ -31,44 +33,56 @@ interface Told {
 
 const owners = (all: readonly GrantRow[], without: string): boolean =>
   all.some((g) => g.role === 4 && g.principal !== without)
-async function stays(work: Work, input: Input, without: string): Promise<Refusal | undefined> {
-  const own = await work.tx.all(grant.on, { about: input.id }),
-    its = input.id.startsWith('a_') ? await work.tx.one(artifact.one, { id: input.id }) : undefined
-  const above = its === undefined || its.restricted ? [] : await work.tx.all(grant.on, { about: its.workspace_id })
+const stays = Effect.fn('stays')(function* (
+  work: Work,
+  input: Input,
+  without: string,
+): Effect.fn.Return<Refusal | undefined, Trouble> {
+  const own = yield* work.tx.all(grant.on, { about: input.id }),
+    its = input.id.startsWith('a_') ? yield* work.tx.one(artifact.one, { id: input.id }) : undefined
+  const above = its === undefined || its.restricted ? [] : yield* work.tx.all(grant.on, { about: its.workspace_id })
   return owners([...own, ...above], without)
     ? undefined
     : refuse('invalid', 'This is the last owner. Make somebody else an owner first')
-}
-async function sharedFile(work: Work, id: string): Promise<Opened | About | Refusal> {
-  const opened = work.file(id, 'main', 'save')
+})
+const sharedFile = Effect.fn('sharedFile')(function* (
+  work: Work,
+  id: string,
+): Effect.fn.Return<Opened | About | Refusal, Trouble> {
+  const opened = yield* work.file(id, 'main', 'save')
   if (!isRefusal(opened) || opened.refused !== 'too_large') return opened
-  const about = await work.about(id)
+  const about = yield* work.about(id)
   if (isRefusal(about)) return about
   const isAsItArrived =
     about.row.revision === 0 &&
     about.row.first_from === null &&
-    (await work.tx.all(link.into, { artifact: id })).length === 0
+    (yield* work.tx.all(link.into, { artifact: id })).length === 0
   return isAsItArrived ? about : opened
-}
-async function carryOut(work: Work, input: Input, opened: About | undefined): Promise<string | Refusal> {
+})
+const carryOut = Effect.fn('carryOut')(function* (
+  work: Work,
+  input: Input,
+  opened: About | undefined,
+): Effect.fn.Return<string | Refusal, Trouble> {
   const { change, id } = input,
     about = { workspace: id.startsWith('w_') ? id : null, artifact: id.startsWith('a_') ? id : null }
   if (change.kind === 'give') {
     const { to, role } = change,
-      its = await work.tx.one(grant.called, { principal: to })
+      its = yield* work.tx.one(grant.called, { principal: to })
     if (its === undefined) return refuse('not_found', 'Nobody in this organisation has this ID')
-    const no = role === 'owner' ? undefined : await stays(work, input, to)
+    const no = role === 'owner' ? undefined : yield* stays(work, input, to)
     if (no !== undefined) return no
-    await work.tx.tell(grant.put, { id: freshId('g'), ...about, principal: to, role: rankOf(role) })
+    yield* work.tx.tell(grant.put, { id: freshId('g'), ...about, principal: to, role: rankOf(role) })
     return `Make ${its.name} ${role}`
   }
   if (change.kind === 'remove') {
     const { from } = change,
-      its = await work.tx.one(grant.called, { principal: from }),
-      no = await stays(work, input, from)
+      its = yield* work.tx.one(grant.called, { principal: from }),
+      no = yield* stays(work, input, from)
     if (no !== undefined) return no
-    const taken = await work.tx.tell(grant.remove, { about: id, whose: from })
-    const made = about.workspace === null ? 0 : await work.tx.tell(sharing.dropMade, { workspace: id, principal: from })
+    const taken = yield* work.tx.tell(grant.remove, { about: id, whose: from })
+    const made =
+      about.workspace === null ? 0 : yield* work.tx.tell(sharing.dropMade, { workspace: id, principal: from })
     if (its === undefined || taken + made === 0)
       return refuse(
         'invalid',
@@ -79,20 +93,20 @@ async function carryOut(work: Work, input: Input, opened: About | undefined): Pr
   if (opened === undefined) return refuse('invalid', 'A workspace cannot be restricted or moved')
   if (change.kind === 'restrict') {
     if (change.on)
-      await work.tx.tell(grant.put, { id: freshId('g'), ...about, principal: work.asking.who?.own ?? '', role: 4 })
-    await work.tx.tell(artifact.restrict, { id, on: change.on })
+      yield* work.tx.tell(grant.put, { id: freshId('g'), ...about, principal: work.asking.who?.own ?? '', role: 4 })
+    yield* work.tx.tell(artifact.restrict, { id, on: change.on })
     return change.on
       ? 'Let only the people open it who are named on the file'
       : 'Let everyone open it who can open the workspace'
   }
-  const to = await work.tx.one(workspace.one, { id: change.to }),
+  const to = yield* work.tx.one(workspace.one, { id: change.to }),
     no = needs(roleFrom(to?.role), 'editor')
   if (to === undefined || no !== undefined) return no ?? notThere()
   if (to.id === opened.row.workspace_id) return refuse('invalid', 'The file is in this workspace already')
-  await work.tx.tell(workspace.hold, { ids: [to.id, opened.row.workspace_id] })
-  await work.tx.tell(artifact.toWorkspace, { id, workspace: to.id })
+  yield* work.tx.tell(workspace.hold, { ids: [to.id, opened.row.workspace_id] })
+  yield* work.tx.tell(artifact.toWorkspace, { id, workspace: to.id })
   return `Move it to the workspace "${to.name}"`
-}
+})
 const changed = (before: readonly Reader[], after: readonly Reader[]): readonly Pick<Crossing, 'name' | 'detail'>[] => {
   const was = new Map(before.map((r) => [r.id, r.role])),
     now = new Map(after.map((r) => [r.id, r.role]))
@@ -115,76 +129,86 @@ export const share = (): Carried =>
   carry(actions.share, {
     wants: (input: Input) =>
       input.id.startsWith('a_') ? [{ artifact: input.id, branch: 'main', how: 'save' as const }] : [],
-    before: async ({ meet }, key, { change }) => {
-      const met = change.kind === 'give' ? await meet(key, change.to) : true
-      return isRefusal(met) ? met : undefined
-    },
-    run: async (work: Work, call: Call, input: Input) => {
-      if (call.via === 'agent' && ['give', 'remove'].includes(input.change.kind)) return onlyPeopleShare()
-      const opened = input.id.startsWith('a_') ? await sharedFile(work, input.id) : undefined
-      if (isRefusal(opened)) return opened
-      const space = opened === undefined ? await work.tx.one(workspace.one, { id: input.id }) : undefined
-      if (opened === undefined && space === undefined) return notThere()
-      const no = needs(opened === undefined ? roleFrom(space?.role) : opened.role, 'owner')
-      if (no !== undefined) return no
-      if (space?.mine === true)
-        return refuse(
-          'invalid',
-          '"My files" belongs to one person. Share a single file, or move it to another workspace',
-        )
-      if (space !== undefined) await work.tx.tell(workspace.hold, { ids: [space.id] })
-      const shown = await changing(work, input, opened)
-      if (isRefusal(shown)) return shown
-      call.confirmations.ask({
-        says: `${shown.says}: "${opened?.row.title ?? space?.name ?? ''}"`,
-        items: shown.items,
-        belongsTo: input.id,
-        rests: [opened === undefined ? { id: input.id, role: 'editor' } : restOf(opened)],
-      })
-      const id = freshId('k')
-      await work.tx.tell(accessChange.add, {
-        id,
-        about: input.id,
-        approval: call.approved?.id ?? null,
-        what: JSON.stringify({ ...input.change, people: shown.items.map(({ name, detail }) => ({ name, detail })) }),
-      })
-      work.later(() => {
-        call.desk.accessChanged(call.who.organisation_id)
-      })
-      return finished(id)
-    },
+    before: ({ meet }, key, { change }) =>
+      Effect.gen(function* () {
+        const met = change.kind === 'give' ? yield* meet(key, change.to) : true
+        return isRefusal(met) ? met : undefined
+      }),
+    run: (work: Work, call: Call, input: Input) =>
+      Effect.gen(function* () {
+        if (call.via === 'agent' && ['give', 'remove'].includes(input.change.kind)) return onlyPeopleShare()
+        const opened = input.id.startsWith('a_') ? yield* sharedFile(work, input.id) : undefined
+        if (isRefusal(opened)) return opened
+        const space = opened === undefined ? yield* work.tx.one(workspace.one, { id: input.id }) : undefined
+        if (opened === undefined && space === undefined) return notThere()
+        const no = needs(opened === undefined ? roleFrom(space?.role) : opened.role, 'owner')
+        if (no !== undefined) return no
+        if (space?.mine === true)
+          return refuse(
+            'invalid',
+            '"My files" belongs to one person. Share a single file, or move it to another workspace',
+          )
+        if (space !== undefined) yield* work.tx.tell(workspace.hold, { ids: [space.id] })
+        const shown = yield* changing(work, input, opened)
+        if (isRefusal(shown)) return shown
+        call.confirmations.ask({
+          says: `${shown.says}: "${opened?.row.title ?? space?.name ?? ''}"`,
+          items: shown.items,
+          belongsTo: input.id,
+          rests: [opened === undefined ? { id: input.id, role: 'editor' } : restOf(opened)],
+        })
+        const id = freshId('k')
+        yield* work.tx.tell(accessChange.add, {
+          id,
+          about: input.id,
+          approval: call.approved?.id ?? null,
+          what: JSON.stringify({ ...input.change, people: shown.items.map(({ name, detail }) => ({ name, detail })) }),
+        })
+        work.later(() => {
+          call.desk.accessChanged(call.who.organisation_id)
+        })
+        return finished(id)
+      }),
   })
-async function changing(work: Work, input: Input, opened: Opened | About | undefined): Promise<Told | Refusal> {
+const changing = Effect.fn('changing')(function* (
+  work: Work,
+  input: Input,
+  opened: Opened | About | undefined,
+): Effect.fn.Return<Told | Refusal, Trouble> {
   const readers = () =>
     opened === undefined
       ? work.tx.all(sharing.workspaceReaders, { workspace: input.id })
       : work.tx.all(sharing.readers, { artifact: input.id })
-  const before = await readers(),
-    says = await carryOut(work, input, opened)
+  const before = yield* readers(),
+    says = yield* carryOut(work, input, opened)
   if (isRefusal(says)) return says
-  const after = await readers(),
+  const after = yield* readers(),
     had = new Map(before.map((r) => [r.id, r.role])),
     more = new Set(after.filter((r) => r.role > (had.get(r.id) ?? 0)).map((r) => r.id))
   const seen =
     more.size === 0
       ? []
       : opened === undefined
-        ? await crossingIn(work, input.id, more)
+        ? yield* crossingIn(work, input.id, more)
         : 'held' in opened
-          ? await newReadersSee(work, opened, more)
+          ? yield* newReadersSee(work, opened, more)
           : []
   return isRefusal(seen) ? seen : { says, items: [...changed(before, after), ...seen] }
-}
-async function crossingIn(work: Work, id: string, people: ReadonlySet<string>): Promise<readonly Crossing[] | Refusal> {
+})
+const crossingIn = Effect.fn('crossingIn')(function* (
+  work: Work,
+  id: string,
+  people: ReadonlySet<string>,
+): Effect.fn.Return<readonly Crossing[] | Refusal, Trouble> {
   const all: Crossing[] = [],
-    files = await work.tx.all(sharing.inWorkspace, { workspace: id })
-  work.needed(files.map((file) => ({ artifact: file.id, branch: 'main', how: 'source' })))
+    files = yield* work.tx.all(sharing.inWorkspace, { workspace: id })
+  yield* work.needed(files.map((file) => ({ artifact: file.id, branch: 'main', how: 'source' })))
   for (const file of files) {
-    const opened = work.file(file.id, 'main', 'source')
-    const found = isRefusal(opened) ? opened : await newReadersSee(work, opened, people)
+    const opened = yield* work.file(file.id, 'main', 'source')
+    const found = isRefusal(opened) ? opened : yield* newReadersSee(work, opened, people)
     if (isRefusal(found)) return found.refused === 'too_large' ? tooLargeForNewReaders(file.title) : found
     all.push(...found.map((f) => ({ ...f, name: `${file.title}, ${f.name}`, files: [...f.files, file.id] })))
   }
   return all
-}
+})
 const finished = (change: string): Answer => answered({ status: 'done', change }, [])

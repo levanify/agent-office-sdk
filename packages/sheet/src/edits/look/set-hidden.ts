@@ -18,8 +18,8 @@ export const setHidden = defineEdit<WorkbookReader, Workbook>()({
   role: 'editor',
   says: 'Hide rows or columns, or show them again',
   input: taking({
-    rows: Schema.optional(Lines.annotate({ description: 'Such as Revenue!5:7' })),
-    columns: Schema.optional(Lines.annotate({ description: 'Such as Revenue!B:C' })),
+    rows: Schema.optional(Lines).annotate({ description: 'Such as Revenue!5:7' }),
+    columns: Schema.optional(Lines).annotate({ description: 'Such as Revenue!B:C' }),
     hidden: Schema.Boolean,
   }),
   stored: record({

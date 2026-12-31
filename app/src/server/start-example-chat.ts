@@ -1,8 +1,10 @@
+import { Effect } from 'effect'
 import { fileURLToPath } from 'node:url'
 import { startExampleChat } from './example-chat.ts'
-import { report, tell } from './run.ts'
+import { environment } from './environment.ts'
+import { command, report, tell } from './run.ts'
 
-async function start(secret: string | undefined, office = 'http://localhost:4100'): Promise<void> {
+const start = Effect.fn('start')(function* (secret: string | undefined, office = 'http://localhost:4100') {
   if (secret === undefined) {
     tell(
       'Set HOST_APP_SECRET to the secret that Office was started with, then run: bun --no-env-file --no-install app/src/server/start-example-chat.ts http://localhost:4100',
@@ -10,7 +12,7 @@ async function start(secret: string | undefined, office = 'http://localhost:4100
     process.exitCode = 1
     return
   }
-  const { address } = await startExampleChat({
+  const { address } = yield* startExampleChat({
     office,
     key: { address: office, secret, organisation: { id: 'customer', name: 'Customer' } },
     port: 4300,
@@ -19,5 +21,8 @@ async function start(secret: string | undefined, office = 'http://localhost:4100
     report,
   })
   tell(`Open ${address}\nThe server has to know this address: OFFICE_OTHER_ADDRESSES=${address}`)
-}
-await start(process.env['HOST_APP_SECRET'], process.argv[2])
+})
+command(
+  Effect.flatMap(environment, (here) => start(here['HOST_APP_SECRET'], process.argv[2])),
+  report,
+)

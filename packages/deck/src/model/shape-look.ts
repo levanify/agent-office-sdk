@@ -23,14 +23,14 @@ export const ShadowInput = Schema.Union([
 export const TextFitInput = taking({
   warp: Schema.optional(WarpInput),
   minFont: Schema.optional(
-    Schema.Finite.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(4000)).annotate({
-      description: 'Minimum points with shrink',
-    }),
-  ),
+    Schema.Finite.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(4000)),
+  ).annotate({
+    description: 'Minimum points with shrink',
+  }),
   writingMode: Schema.optional(Schema.Literals(writingModes)),
-  fit: Schema.optional(
-    Schema.Literals(['none', 'shrink', 'grow']).annotate({ description: 'shrink scales text, grow expands the box' }),
-  ),
+  fit: Schema.optional(Schema.Literals(['none', 'shrink', 'grow'])).annotate({
+    description: 'shrink scales text, grow expands the box',
+  }),
   wrap: Schema.optional(Schema.Boolean),
   anchor: Schema.optional(Schema.Literals(['top', 'middle', 'bottom'])),
   inset: Schema.optional(
@@ -52,11 +52,9 @@ export const LookInput = taking({
   line: Schema.optional(LineInput),
   shadow: Schema.optional(Schema.NullOr(ShadowInput)),
   textBox: Schema.optional(TextFitInput),
-  description: Schema.optional(
-    Schema.String.check(Schema.isMaxLength(10_000)).annotate({
-      description: 'What it shows, for people who cannot see it',
-    }),
-  ),
+  description: Schema.optional(Schema.String.check(Schema.isMaxLength(10_000))).annotate({
+    description: 'What it shows, for people who cannot see it',
+  }),
 })
 export type LookInput = typeof LookInput.Type
 

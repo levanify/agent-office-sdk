@@ -6,7 +6,7 @@ export type Widget = FormField['widgets'][number]
 
 const fieldId = Schema.String.check(Schema.isPattern(/^f_[1-9][0-9]{0,4}g0R$/))
 const value = Schema.Union([Schema.String.check(Schema.isMaxLength(200)), Schema.Boolean])
-const fields = taking({ fieldId, value })
+const fields = record({ fieldId, value })
 export const FillInput = fields
 export const FillCommand = taking({ ...fields.fields, edit: Schema.Literal('fill') })
 export const Fill = taking({ ...fields.fields, revision: Schema.Natural })

@@ -1,6 +1,6 @@
 import { Effect } from 'effect'
 import { Lifetime } from '@office/draw/editor'
-import { contractVersion, type LineState } from '@office/core'
+import { type LineState } from '@office/core'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { Calls } from './calls.ts'
 import type { Door, Heard } from './door.ts'
@@ -49,9 +49,11 @@ function lines(ticket: Work<string>, answers: boolean) {
     door,
     life,
     ticket,
-    hello: (key) => ({ kind: 'watch', version: contractVersion, ticket: key }),
+    hello: (key) => ({ kind: 'watch', version: '1', ticket: key }),
     heard: () => undefined,
-    moved: (state) => moved.push(state),
+    moved: (state) => {
+      moved.push(state)
+    },
     failed: () => undefined,
     waitsForAnswer: () => true,
   })

@@ -1,3 +1,4 @@
+import { listOf } from './ids.ts'
 import { oneBy } from './one-by.ts'
 import { Schema } from 'effect'
 import { giving, taking, word } from './action.ts'
@@ -22,10 +23,7 @@ export const audienceMark = oneBy('action', [
   }),
   taking({
     action: Schema.Literal('ink'),
-    points: Schema.Array(taking({ x: coordinate, y: coordinate })).check(
-      Schema.isMinLength(2),
-      Schema.isMaxLength(256),
-    ),
+    points: listOf(taking({ x: coordinate, y: coordinate })).check(Schema.isMinLength(2), Schema.isMaxLength(256)),
   }),
 ])
 export type AudienceMark = typeof audienceMark.Type

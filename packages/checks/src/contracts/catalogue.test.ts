@@ -41,10 +41,12 @@ const modules: Readonly<Record<string, object>> = {
   '@office/sheet': sheet,
   '@office/sheet/editor': sheetEditor,
 }
+const isFunction = (value: unknown): boolean =>
+  typeof value === 'function' && (!Schema.isSchema(value) || value.prototype instanceof Error)
 const functions = (): readonly string[] =>
   Object.entries(modules).flatMap(([module, its]) =>
     Object.entries(its)
-      .filter(([, value]) => typeof value === 'function')
+      .filter(([, value]) => isFunction(value))
       .map(([name]) => `${module} ${name}`),
   )
 async function entries(): Promise<readonly string[]> {

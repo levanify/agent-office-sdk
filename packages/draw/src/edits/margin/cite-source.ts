@@ -11,23 +11,17 @@ export const citeSource = defineEdit<HasMargin, WritesMargin>()({
   says: 'Cite a file page, URL or reason for a value or claim.',
   input: taking({
     at: At,
-    upload: Schema.optional(
-      Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(200)).annotate({
-        description: 'The ID of a file that was uploaded, or of another file here',
-      }),
-    ),
+    upload: Schema.optional(Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(200))).annotate({
+      description: 'The ID of a file that was uploaded, or of another file here',
+    }),
     page: Schema.optional(Schema.Int.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(100_000))),
-    web: Schema.optional(
-      address('https?')
-        .check(Schema.isMaxLength(2_000))
-        .annotate({ description: 'Stores URL and date without opening. Send page text in quote as pages may change.' }),
-    ),
-    note: Schema.optional(Words.annotate({ description: 'Why this number, when nothing can be cited' })),
-    quote: Schema.optional(
-      Schema.Trim.check(Schema.isMinLength(1), Schema.isMaxLength(2_000)).annotate({
-        description: 'The words or the number as the source has them',
-      }),
-    ),
+    web: Schema.optional(address('https?').check(Schema.isMaxLength(2_000))).annotate({
+      description: 'Stores URL and date without opening. Send page text in quote as pages may change.',
+    }),
+    note: Schema.optional(Words).annotate({ description: 'Why this number, when nothing can be cited' }),
+    quote: Schema.optional(Schema.Trim.check(Schema.isMinLength(1), Schema.isMaxLength(2_000))).annotate({
+      description: 'The words or the number as the source has them',
+    }),
   }),
   stored: record({ source: Source }),
   refuses: ['deleted'],

@@ -3,7 +3,8 @@ import { refuse, type Refusal } from '@office/core'
 import { lower } from '@office/draw'
 import { reading, tokensIn } from '../calculator/formula-tokens.ts'
 import { treeFrom, type Tree } from '../calculator/formula-tree.ts'
-import type { PivotExpression, Table } from '../model/sheet-parts.ts'
+import type { Table } from '../model/sheet-parts.ts'
+import type { PivotExpression } from '../model/pivot-parts.ts'
 import { amount, words } from './lasting.ts'
 
 interface Requested {

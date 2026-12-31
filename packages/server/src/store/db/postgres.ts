@@ -1,20 +1,32 @@
-import { Schema } from 'effect'
+import { Effect, Schema } from 'effect'
 import type { Connected } from './connected.ts'
+import { DatabaseError } from './trouble.ts'
 
-export function databaseError(error: unknown): never {
-  if (error instanceof Bun.SQL.PostgresError && error.errno !== undefined)
-    throw Object.assign(new Error(error.message, { cause: error }), { code: error.errno, constraint: error.constraint })
-  throw error
-}
+const Coded = Schema.Struct({ code: Schema.String })
+const codeOf = (error: unknown): string => (Schema.is(Coded)(error) ? error.code : '')
+export const databaseError = (error: unknown): DatabaseError =>
+  error instanceof Bun.SQL.PostgresError && error.errno !== undefined
+    ? new DatabaseError({ message: error.message, code: error.errno, constraint: error.constraint, cause: error })
+    : new DatabaseError({
+        message: error instanceof Error ? error.message : String(error),
+        code: codeOf(error),
+        cause: error,
+      })
+export const asked = <T>(ask: (signal: AbortSignal) => PromiseLike<T>): Effect.Effect<T, DatabaseError> =>
+  Effect.tryPromise({ try: ask, catch: databaseError })
 
 const rowCount = Schema.optional(Schema.Natural)
-export function queries(client: Bun.SQL): Connected {
-  return {
-    async query(program) {
-      const { text, values } = typeof program === 'string' ? { text: program, values: [] } : program
+export const queries = (client: Bun.SQL): Connected => ({
+  query(program) {
+    const { text, values } = typeof program === 'string' ? { text: program, values: [] } : program
+    return asked(() => {
       const statement = client.unsafe<unknown[]>(text, [...values])
-      const result = await (values.length === 0 ? statement.simple() : statement).catch(databaseError)
-      return { rows: result, rowCount: Schema.decodeUnknownSync(rowCount)(result.count) ?? null }
-    },
-  }
-}
+      return values.length === 0 ? statement.simple() : statement
+    }).pipe(
+      Effect.map((result) => ({
+        rows: result,
+        rowCount: Schema.decodeUnknownSync(rowCount)(result.count) ?? null,
+      })),
+    )
+  },
+})

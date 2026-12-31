@@ -24,7 +24,7 @@ export const setCells = defineEdit<WorkbookReader, Workbook>()({
   input: taking({
     at: CellAddress,
     values: Values,
-    validate: Schema.optional(Schema.Boolean.annotate({ description: 'true refuses what breaks an input rule' })),
+    validate: Schema.optional(Schema.Boolean).annotate({ description: 'true refuses what breaks an input rule' }),
     linksMayGo: LinksMayGo,
   }),
   stored: record({ sheet: SheetId, writes: Writes, linksMayGo: Schema.optional(MayGo) }),

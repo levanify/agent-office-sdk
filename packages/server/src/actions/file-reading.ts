@@ -1,4 +1,5 @@
-import { Result } from 'effect'
+import type { Trouble } from '../artifacts/trouble.ts'
+import { Effect, Result } from 'effect'
 import {
   readAs,
   isRefusal,
@@ -89,18 +90,29 @@ const intoOf = (about: About, revision = now(about)): Into => ({
   draft: about.draft?.draft_id,
   older: revision < now(about) ? revision : undefined,
 })
-export async function comparison(work: Work, about: About, input: Input): Promise<Found | Refusal> {
-  if (input.comparedWith !== undefined) return comparedFiles(work, about, input, input.comparedWith)
+export const comparison = Effect.fn('comparison')(function* (
+  work: Work,
+  about: About,
+  input: Input,
+): Effect.fn.Return<Found | Refusal, Trouble> {
+  if (input.comparedWith !== undefined) return yield* comparedFiles(work, about, input, input.comparedWith)
   const { draft: its } = about,
     from = its === undefined ? input.since : its.began_at,
     to = input.revision ?? now(about)
   if (from === undefined) return needs(about.role, 'editor') ?? refuse('invalid', 'Name the older version in "since"')
   const no = oldEnough(about, to) ?? (its === undefined ? oldEnough(about, from) : undefined)
   if (no !== undefined) return no
-  const compared = await work.apart('compare', '', async () => ({
-    takes: { before: await paperOf(work, { ...about, draft: undefined }, from), after: await paperOf(work, about, to) },
-    revision: to,
-  }))
+  const compared = yield* work.apart('compare', '', () =>
+    Effect.gen(function* () {
+      return {
+        takes: {
+          before: yield* paperOf(work, { ...about, draft: undefined }, from),
+          after: yield* paperOf(work, about, to),
+        },
+        revision: to,
+      }
+    }),
+  )
   if (isRefusal(compared)) return compared
   const { made: all, revision } = compared,
     skip = Number(input.after ?? 0)
@@ -112,14 +124,14 @@ export async function comparison(work: Work, about: About, input: Input): Promis
       ...(all.length > skip + input.limit ? { next: String(skip + input.limit) } : {}),
     },
   }
-}
-export async function picture(
+})
+export const picture = Effect.fn('picture')(function* (
   work: Work,
   call: Call,
   about: About,
   role: Role,
   input: Input,
-): Promise<Found | Refusal> {
+): Effect.fn.Return<Found | Refusal, Trouble> {
   const index = Number(input.after ?? 0),
     wanted = input.revision ?? now(about),
     no = wanted === now(about) ? undefined : oldEnough(about, wanted)
@@ -128,16 +140,20 @@ export async function picture(
     return refuse('invalid', 'Name one place in "place", or several in "places"')
   const all: (Apart<'picture'> & { readonly place: string | undefined })[] = []
   for (const place of input.places ?? [input.place]) {
-    const drawn = await work.apart('picture', JSON.stringify([role, place ?? null]), async () => ({
-      takes: {
-        of: await shownPaper(work, about, wanted),
-        place,
-        index,
-        role,
-        now: await zonedNow(work, about.row.workspace_id),
-      },
-      revision: wanted,
-    }))
+    const drawn = yield* work.apart('picture', JSON.stringify([role, place ?? null]), () =>
+      Effect.gen(function* () {
+        return {
+          takes: {
+            of: yield* shownPaper(work, about, wanted),
+            place,
+            index,
+            role,
+            now: yield* zonedNow(work, about.row.workspace_id),
+          },
+          revision: wanted,
+        }
+      }),
+    )
     if (isRefusal(drawn))
       return input.places === undefined ? drawn : refuse(drawn.refused, `${place ?? ''}: ${drawn.message}`)
     all.push({ ...drawn, place })
@@ -150,11 +166,11 @@ export async function picture(
     body: {
       title: about.row.title,
       ...picturesSaid(all, index, input.places !== undefined),
-      ...(await staleIn(work, call, intoOf(about, oldest), [...links.values()])),
+      ...(yield* staleIn(work, call, intoOf(about, oldest), [...links.values()])),
     },
     marks: wanted === now(about) ? all.map(({ revision, made }) => ({ file, revision, marks: made.marks })) : [],
   }
-}
+})
 function picturesSaid(
   all: readonly (Apart<'picture'> & { readonly place: string | undefined })[],
   index: number,
@@ -177,13 +193,13 @@ function picturesSaid(
         ...(only.more < 1 ? {} : { next: String(index + 1) }),
       }
 }
-export async function view(
+export const view = Effect.fn('view')(function* (
   work: Work,
   call: Call,
   about: About,
   role: Role,
   { place, since, revision }: Input,
-): Promise<Found | Refusal> {
+): Effect.fn.Return<Found | Refusal, Trouble> {
   const wanted = now(about),
     mayEdit = !call.who.only_reads && needs(role, 'editor') === undefined
   if (revision !== undefined && revision !== wanted)
@@ -191,59 +207,70 @@ export async function view(
   if (!about.type.capabilities.view)
     return refuse('unsupported', 'This server cannot show this file in a chat. Read its content instead')
   if (since === wanted) {
-    const links = await work.apart('links', JSON.stringify([role, place ?? null]), async () => ({
-      takes: { of: await paperOf(work, about), shown: { role, place } },
-      revision: wanted,
-    }))
+    const links = yield* work.apart('links', JSON.stringify([role, place ?? null]), () =>
+      Effect.gen(function* () {
+        return {
+          takes: { of: yield* paperOf(work, about), shown: { role, place } },
+          revision: wanted,
+        }
+      }),
+    )
     if (isRefusal(links)) return links
     if (place !== undefined || links.made.length === 0)
       return {
         revision: wanted,
-        body: { mayEdit, ...(await staleIn(work, call, intoOf(about), links.made)) },
+        body: { mayEdit, ...(yield* staleIn(work, call, intoOf(about), links.made)) },
         isOnlyALook: true,
       }
   }
-  const seen = await work.apart('view', JSON.stringify([role, place ?? null]), async () => ({
-    takes: { of: await shownPaper(work, about, wanted), place, role },
-    revision: wanted,
-  }))
+  const seen = yield* work.apart('view', JSON.stringify([role, place ?? null]), () =>
+    Effect.gen(function* () {
+      return {
+        takes: { of: yield* shownPaper(work, about, wanted), place, role },
+        revision: wanted,
+      }
+    }),
+  )
   if (isRefusal(seen)) return seen
   const { made, revision: at } = seen
   return {
     revision: at,
-    body: { mayEdit, view: made.view, ...(await staleIn(work, call, intoOf(about), made.links)) },
+    body: { mayEdit, view: made.view, ...(yield* staleIn(work, call, intoOf(about), made.links)) },
     marks: [{ file: fileOf(about.row.id, about.draft?.draft_id ?? 'main'), revision: at, marks: made.marks }],
   }
-}
-async function sourceOf(work: Work, from: string): Promise<{ readonly id?: string; readonly from?: string } | Refusal> {
+})
+const sourceOf = Effect.fn('sourceOf')(function* (
+  work: Work,
+  from: string,
+): Effect.fn.Return<{ readonly id?: string; readonly from?: string } | Refusal, Trouble> {
   const id = /\bup_\w+/.exec(from)?.[0]
   if (id === undefined) return {}
-  const its = await sourceFor(work, id)
+  const its = yield* sourceFor(work, id)
   if (isRefusal(its)) return its
   return its === undefined
     ? { from: from.replace(id, 'a file that you cannot open') }
     : { id, from: from.replace(id, `"${its.name}"`) }
-}
-async function sources(
+})
+const sources = Effect.fn('sources')(function* (
   work: Work,
   call: Call,
   about: About,
   revision: number,
   all: readonly PlacedLink[],
   steps: readonly TraceStep[],
-): Promise<readonly unknown[] | Refusal> {
+): Effect.fn.Return<readonly unknown[] | Refusal, Trouble> {
   const into = intoOf(about, revision),
     places = steps.flatMap(({ at }) => at ?? []),
     typed =
       places.length === 0 || about.role === undefined || needs(about.role, 'editor') !== undefined
         ? new Map<string, Typed>()
-        : await typedBy(work, about, revision, places)
+        : yield* typedBy(work, about, revision, places)
   if (isRefusal(typed)) return typed
-  const numbers = new Map((await linkedNumbers(work, into, all, authorOf(call))).map((n) => [n.link.id, n])),
+  const numbers = new Map((yield* linkedNumbers(work, into, all, authorOf(call))).map((n) => [n.link.id, n])),
     out: unknown[] = []
   for (const { link, kind, at, ...step } of steps) {
     const its = link === undefined ? undefined : numbers.get(link)
-    const source = its === undefined ? await sourceOf(work, step.from) : {}
+    const source = its === undefined ? yield* sourceOf(work, step.from) : {}
     if (isRefusal(source)) return source
     out.push(
       its === undefined
@@ -257,7 +284,7 @@ async function sources(
     )
   }
   return out
-}
+})
 const tracedLink = ({ link, ...its }: LinkedNumber, depth: number | undefined): unknown => ({
   place: link.shownAt,
   link: link.id,
@@ -265,8 +292,13 @@ const tracedLink = ({ link, ...its }: LinkedNumber, depth: number | undefined): 
   ...(depth === undefined ? {} : { depth }),
   ...its,
 })
-async function staleIn(work: Work, call: Call, into: Into, links: readonly PlacedLink[]): Promise<Answer['body']> {
-  const { moved, notCheckable } = await notCurrentLinks(work, into, links, authorOf(call)),
+const staleIn = Effect.fn('staleIn')(function* (
+  work: Work,
+  call: Call,
+  into: Into,
+  links: readonly PlacedLink[],
+): Effect.fn.Return<Answer['body'], Trouble> {
+  const { moved, notCheckable } = yield* notCurrentLinks(work, into, links, authorOf(call)),
     shown = moved.slice(0, mostStale)
   return {
     ...(moved.length === 0 ? {} : { notCurrent: shown }),
@@ -275,14 +307,19 @@ async function staleIn(work: Work, call: Call, into: Into, links: readonly Place
       ? { notes: [`${moved.length - mostStale} more linked numbers are not current. trace shows them all`] }
       : {}),
   }
-}
+})
 interface Reading {
   readonly part: ReadPart
   readonly links: readonly PlacedLink[]
   readonly revision: number
   readonly marks: Marks
 }
-async function reading(work: Work, about: About, input: Input, what: ReadKind): Promise<Reading | Refusal> {
+const reading = Effect.fn('reading')(function* (
+  work: Work,
+  about: About,
+  input: Input,
+  what: ReadKind,
+): Effect.fn.Return<Reading | Refusal, Trouble> {
   const { role, row, draft: its } = about,
     branch = its?.draft_id ?? 'main',
     revision = input.revision ?? now(about),
@@ -305,8 +342,8 @@ async function reading(work: Work, about: About, input: Input, what: ReadKind): 
       duplicates: input.duplicates,
       filterView: input.filterView,
     }
-  if (isNow && (await isLight(work, about, what)) && (await lostIn(work, about)).length === 0) {
-    const opened = work.file(input.id, branch)
+  if (isNow && (yield* isLight(work, about, what)) && (yield* lostIn(work, about)).length === 0) {
+    const opened = yield* work.file(input.id, branch)
     if (!isRefusal(opened)) {
       const { file } = opened.held,
         part = file.read(ask)
@@ -322,10 +359,14 @@ async function reading(work: Work, about: About, input: Input, what: ReadKind): 
   }
   const no = isNow ? undefined : oldEnough(about, revision)
   if (no !== undefined) return no
-  const found = await work.apart('read', role ?? '', async () => ({
-    takes: { of: await shownPaper(work, about, revision), ask },
-    revision,
-  }))
+  const found = yield* work.apart('read', role ?? '', () =>
+    Effect.gen(function* () {
+      return {
+        takes: { of: yield* shownPaper(work, about, revision), ask },
+        revision,
+      }
+    }),
+  )
   return isRefusal(found)
     ? whyNotShown(role, found)
     : {
@@ -341,21 +382,25 @@ async function reading(work: Work, about: About, input: Input, what: ReadKind): 
             ]
           : [],
       }
-}
-async function isLight(work: Work, { row, draft: its }: About, what: ReadKind): Promise<boolean> {
+})
+const isLight = Effect.fn('isLight')(function* (
+  work: Work,
+  { row, draft: its }: About,
+  what: ReadKind,
+): Effect.fn.Return<boolean, Trouble> {
   return (
     (what !== 'checks' && work.isOpen(row.id, its?.draft_id ?? 'main')) ||
-    ((await work.tx.one(snapshot.before, { artifact: row.id, revision: row.revision }))?.size ?? 0) < heavy
+    ((yield* work.tx.one(snapshot.before, { artifact: row.id, revision: row.revision }))?.size ?? 0) < heavy
   )
-}
-export async function readingOf(
+})
+export const readingOf = Effect.fn('readingOf')(function* (
   work: Work,
   call: Call,
   about: About,
   input: Input,
   what: ReadKind,
-): Promise<Found | Refusal> {
-  const found = await reading(work, about, input, what)
+): Effect.fn.Return<Found | Refusal, Trouble> {
+  const found = yield* reading(work, about, input, what)
   if (isRefusal(found)) return found
   const {
       part: { marks: _, sources: steps, comments, ...part },
@@ -363,25 +408,28 @@ export async function readingOf(
       revision,
       marks,
     } = found,
-    traced = what === 'trace' ? await sources(work, call, about, revision, links, steps ?? []) : undefined
+    traced = what === 'trace' ? yield* sources(work, call, about, revision, links, steps ?? []) : undefined
   if (isRefusal(traced)) return traced
   return {
     revision,
     marks,
     body: {
       ...part,
-      ...(comments === undefined ? {} : { comments: await named(work, comments) }),
+      ...(comments === undefined ? {} : { comments: yield* named(work, comments) }),
       ...(traced !== undefined
         ? { sources: traced }
         : what === 'comments'
           ? {}
-          : await staleIn(work, call, intoOf(about, revision), links)),
+          : yield* staleIn(work, call, intoOf(about, revision), links)),
     },
   }
-}
-async function named(work: Work, comments: NonNullable<ReadPart['comments']>): Promise<ReadPart['comments']> {
+})
+const named = Effect.fn('named')(function* (
+  work: Work,
+  comments: NonNullable<ReadPart['comments']>,
+): Effect.fn.Return<ReadPart['comments'], Trouble> {
   const names = new Map(
-    (await work.tx.all(person.some, { ids: [...new Set(comments.map((c) => c.by))] })).map((p) => [p.id, p.name]),
+    (yield* work.tx.all(person.some, { ids: [...new Set(comments.map((c) => c.by))] })).map((p) => [p.id, p.name]),
   )
   return comments.map((c) => ({ ...c, by: names.get(c.by) ?? c.by }))
-}
+})

@@ -44,11 +44,9 @@ export const picturePlacement = Schema.optional(
         ),
       }),
     ),
-    rendition: Schema.optional(
-      word(['svg', 'bitmap', 'bitmapFallback', 'unavailable']).annotate({
-        description: 'Active picture source. bitmapFallback means the SVG could not be displayed',
-      }),
-    ),
+    rendition: Schema.optional(word(['svg', 'bitmap', 'bitmapFallback', 'unavailable'])).annotate({
+      description: 'Active picture source. bitmapFallback means the SVG could not be displayed',
+    }),
     crop: giving({ left: Schema.Finite, top: Schema.Finite, right: Schema.Finite, bottom: Schema.Finite }).annotate({
       description: 'Shares of the source bitmap removed at each edge. Negative values extend the frame',
     }),

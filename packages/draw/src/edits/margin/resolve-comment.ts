@@ -12,7 +12,7 @@ export const resolveComment = defineEdit<HasMargin, WritesMargin>()({
   says: 'Close or reopen a discussion.',
   input: taking({
     comment: CommentSaid,
-    open: Schema.optional(Schema.Boolean.annotate({ description: 'true opens it again. Leave it out to close it' })),
+    open: Schema.optional(Schema.Boolean).annotate({ description: 'true opens it again. Leave it out to close it' }),
   }),
   stored: record({ comment: CommentId, open: Schema.Boolean }),
   refuses: ['deleted'],

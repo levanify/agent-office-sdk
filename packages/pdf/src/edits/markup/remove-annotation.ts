@@ -1,4 +1,4 @@
-import { taking, defineEdit, refuse, undoWith, type Edit } from '@office/core'
+import { defineEdit, refuse, undoWith, type Edit, record } from '@office/core'
 import { Schema } from 'effect'
 import { MarkUpdate, checkMarkup, markupTouches, type MarkupState } from '../../model/markup.ts'
 import { FigureEdit, checkFigure, drawingTouches, type DrawingState } from '../../model/page-drawing.ts'
@@ -8,7 +8,7 @@ import { stamp } from './stamp.ts'
 import { strike } from './strike.ts'
 import { underline } from './underline.ts'
 
-const Input = taking({
+const Input = record({
   revision: Schema.Natural,
   id: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(64)),
 })

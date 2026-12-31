@@ -212,7 +212,7 @@ const names = {
   Never: 'never',
   ObjectKeyword: 'object',
 } as const
-const fitting: Readonly<Record<string, (value: unknown) => boolean>> = {
+const fitting: Readonly<Record<keyof typeof names, (value: unknown) => boolean>> = {
   String: (v) => typeof v === 'string',
   Number: Number.isFinite,
   Boolean: (v) => typeof v === 'boolean',
@@ -268,8 +268,17 @@ function itself(ast: SchemaAST.AST, value: unknown, path: Path): readonly Issue[
     case 'Enum':
     case 'UniqueSymbol':
       return [{ kind: 'says', text: 'Invalid input', path }]
-    default:
-      return fitting[ast._tag]?.(value) === true ? [] : wrongType(names[ast._tag], value, path)
+    case 'String':
+    case 'Number':
+    case 'Boolean':
+    case 'BigInt':
+    case 'Symbol':
+    case 'Null':
+    case 'Undefined':
+    case 'Void':
+    case 'Never':
+    case 'ObjectKeyword':
+      return fitting[ast._tag](value) ? [] : wrongType(names[ast._tag], value, path)
   }
 }
 export const look =

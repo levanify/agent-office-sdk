@@ -1,5 +1,6 @@
+import { NeedMore } from '../artifacts/signals.ts'
 import { readAs, isRefusal, refuse, type actions, type Refusal } from '@office/core'
-import { Result, Schema } from 'effect'
+import { Result, Schema, Effect } from 'effect'
 import { Leases } from '../access/leases.ts'
 import type { Work } from '../artifacts/keeper.ts'
 import { freshKey } from '../store/together/transaction.ts'
@@ -57,8 +58,13 @@ function advance(
 const heading = Schema.Struct({ id: Schema.String, depth: Schema.Finite, parent: Schema.optional(Schema.String) })
 export function foldSessions() {
   const sessions = new Leases<State>()
-  return (work: Work, call: Call, id: string, command: Command): Answer | Refusal => {
-    const file = work.file(id, 'main', 'save')
+  return Effect.fn('foldSession')(function* (
+    work: Work,
+    call: Call,
+    id: string,
+    command: Command,
+  ): Effect.fn.Return<Answer | Refusal, NeedMore> {
+    const file = yield* work.file(id, 'main', 'save')
     if (isRefusal(file)) return file
     if (file.type.name !== 'document') return refuse('unsupported', 'Select a document to fold headings')
     const { organisation_id, person_id, session_id } = call.who
@@ -117,5 +123,5 @@ export function foldSessions() {
       },
       [{ id, role: 'editor' }],
     )
-  }
+  })
 }

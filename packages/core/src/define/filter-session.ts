@@ -39,7 +39,7 @@ export const filterScreen = giving({
   revision: version,
   views: Schema.Array(
     giving({
-      place: Schema.optional(place.annotate({ description: 'Current address if accessible' })),
+      place: Schema.optional(place).annotate({ description: 'Current address if accessible' }),
       view: shownFilter,
     }),
   ).check(Schema.isMaxLength(24)),

@@ -15,8 +15,8 @@ export const PictureEffects = taking({
         radius: Schema.Finite.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(100)),
         colour: ColourInput,
       }),
-    ]).annotate({ description: 'Picture halo with a radius in points, or none' }),
-  ),
+    ]),
+  ).annotate({ description: 'Picture halo with a radius in points, or none' }),
   reflection: Schema.optional(
     Schema.Union([
       clear,
@@ -25,13 +25,11 @@ export const PictureEffects = taking({
         opacity: Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(1)),
         length: Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0.01), Schema.isLessThanOrEqualTo(1)),
       }),
-    ]).annotate({ description: 'Reflect below picture. Distance in points, length as fraction of height.' }),
-  ),
-  filter: Schema.optional(
-    Schema.Literals(['none', 'grayscale', 'blackWhite', 'sepia']).annotate({
-      description: 'Apply one picture colour treatment or remove it',
-    }),
-  ),
+    ]),
+  ).annotate({ description: 'Reflect below picture. Distance in points, length as fraction of height.' }),
+  filter: Schema.optional(Schema.Literals(['none', 'grayscale', 'blackWhite', 'sepia'])).annotate({
+    description: 'Apply one picture colour treatment or remove it',
+  }),
 })
 export type PictureEffects = typeof PictureEffects.Type
 export interface PictureTreatments {

@@ -33,8 +33,26 @@ function wordsOf(ast: SchemaAST.AST): Described {
     ),
   )
 }
+function around(words: Described, itself: Described): Described {
+  const all = Object.entries(words),
+    from = Array.isArray(itself['type']) ? 0 : all.findIndex(([key]) => key === 'default' || key === 'readOnly')
+  return { ...(from === -1 ? {} : Object.fromEntries(all.slice(from))), ...itself, ...words }
+}
 const most = (a: unknown, b: unknown): number => Math.max(typeof a === 'number' ? a : -Infinity, Number(b)),
   least = (a: unknown, b: unknown): number => Math.min(typeof a === 'number' ? a : Infinity, Number(b))
+const limitOrder = [
+  'type',
+  'minLength',
+  'minItems',
+  'minimum',
+  'exclusiveMinimum',
+  'maxLength',
+  'maxItems',
+  'maximum',
+  'exclusiveMaximum',
+  'multipleOf',
+  'format',
+] as const
 
 function limits(ast: SchemaAST.AST): Described {
   const out: Described = {},
@@ -69,17 +87,18 @@ function limits(ast: SchemaAST.AST): Described {
     if (out['exclusiveMaximum'] <= least(undefined, out['maximum'] ?? Infinity)) delete out['maximum']
     else delete out['exclusiveMaximum']
   }
-  const [pattern, ...more] = new Set(patterns)
+  const { format } = saidOf(ast)
+  if (format !== undefined) out['format'] = format
+  const [pattern, ...more] = new Set(patterns),
+    ordered = Object.fromEntries(limitOrder.flatMap((key) => (key in out ? [[key, out[key]]] : [])))
   return pattern === undefined
-    ? out
+    ? ordered
     : more.length === 0
-      ? { ...out, pattern }
-      : { ...out, allOf: [pattern, ...more].map((one) => ({ pattern: one })) }
+      ? { ...ordered, pattern }
+      : { ...ordered, allOf: [pattern, ...more].map((one) => ({ pattern: one })) }
 }
 function oneOf(choices: readonly Literal[]): Described {
-  const [only] = choices,
-    kinds = new Set(choices.map((c) => typeof c))
-  if (choices.length === 1) return { type: typeof only, const: only }
+  const kinds = new Set(choices.map((c) => typeof c))
   return { ...(kinds.size === 1 ? { type: [...kinds].join('') } : {}), enum: [...choices] }
 }
 function flatKinds(branches: readonly Described[]): Described {
@@ -112,7 +131,7 @@ class Writing {
       return { ...this.of(outer), ...wordsOf(ast) }
     if (this.#open.has(ast)) return this.#again(ast)
     this.#open.add(ast)
-    const itself = { ...this.#itself(ast), ...wordsOf(ast) },
+    const itself = around(wordsOf(ast), this.#itself(ast)),
       own = this.#change(ast, itself)
     this.#open.delete(ast)
     const name = this.#names.get(ast)
@@ -132,6 +151,10 @@ class Writing {
       (Object.hasOwn(saidOf(ast), 'default') ? this.#side === 'output' : !SchemaAST.isOptional(ast))
     )
   }
+  #field(ast: SchemaAST.AST): Described {
+    const inner = withoutUndefined(ast)
+    return inner === ast ? this.of(ast) : { ...wordsOf(ast), ...this.of(inner), ...wordsOf(ast) }
+  }
   #fields(ast: SchemaAST.Objects): Described {
     const required = ast.propertySignatures.filter(({ type }) => this.#isAsked(type)).map(({ name }) => String(name)),
       open = ast.indexSignatures.find(({ type }) => type._tag !== 'Never')
@@ -139,12 +162,7 @@ class Writing {
       return { type: 'object', propertyNames: this.of(open.parameter), additionalProperties: this.of(open.type) }
     return {
       type: 'object',
-      properties: Object.fromEntries(
-        ast.propertySignatures.map(({ name, type }) => [
-          String(name),
-          { ...this.of(withoutUndefined(type)), ...wordsOf(type) },
-        ]),
-      ),
+      properties: Object.fromEntries(ast.propertySignatures.map(({ name, type }) => [String(name), this.#field(type)])),
       ...(required.length === 0 ? {} : { required }),
       ...(isClosed(ast) || (open === undefined && this.#side === 'output') ? { additionalProperties: false } : {}),
       ...(open === undefined ? {} : { additionalProperties: this.of(open.type) }),
@@ -171,6 +189,7 @@ class Writing {
     return ast.options?.mode === 'oneOf' ? { oneOf: branches } : flatKinds(branches)
   }
   #itself(ast: SchemaAST.AST): Described {
+    if (ast._tag === 'Literal') return { type: typeof ast.literal, const: ast.literal }
     const choices = choicesOf(ast)
     if (choices !== undefined) return oneOf(choices)
     switch (ast._tag) {
@@ -192,7 +211,17 @@ class Writing {
         return this.#union(ast)
       case 'Suspend':
         return this.of(ast.thunk())
-      default:
+      case 'Any':
+      case 'Unknown':
+      case 'Undefined':
+      case 'Void':
+      case 'BigInt':
+      case 'Symbol':
+      case 'UniqueSymbol':
+      case 'ObjectKeyword':
+      case 'Enum':
+      case 'TemplateLiteral':
+      case 'Declaration':
         return {}
     }
   }

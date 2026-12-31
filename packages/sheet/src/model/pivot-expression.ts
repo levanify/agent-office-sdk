@@ -1,15 +1,17 @@
 import type { Scalar } from './cell.ts'
 import type { ColumnKey } from './ids.ts'
-import type { PivotExpression } from './sheet-parts.ts'
+import type { PivotExpression } from './pivot-parts.ts'
 
-export const fieldsOfMeasure = (expression: PivotExpression): readonly ColumnKey[] =>
-  [...new Set(expression.program.flatMap((op) => typeof op === 'object' && 'column' in op ? [op.column] : []))]
+export const fieldsOfMeasure = (expression: PivotExpression): readonly ColumnKey[] => [
+  ...new Set(expression.program.flatMap((op) => (typeof op === 'object' && 'column' in op ? [op.column] : []))),
+]
 
 export function formulaOf(expression: PivotExpression, field: (column: ColumnKey) => string | undefined): string {
   const stack: string[] = []
   for (const op of expression.program) {
     if (typeof op === 'string') {
-      const right = stack.pop(), left = stack.pop()
+      const right = stack.pop(),
+        left = stack.pop()
       stack.push(`(${left}${op}${right})`)
     } else if ('value' in op) stack.push(String(op.value))
     else stack.push('[' + (field(op.column) ?? '?').replace(/['[\]#@]/g, "'$&") + ']')
@@ -27,7 +29,8 @@ export function evaluateMeasure(expression: PivotExpression, at: (field: ColumnK
   for (const op of expression.program) {
     if (typeof op === 'object') stack.push('column' in op ? at(op.column) : op.value)
     else {
-      const right = numeric(stack.pop() ?? null), left = numeric(stack.pop() ?? null)
+      const right = numeric(stack.pop() ?? null),
+        left = numeric(stack.pop() ?? null)
       if (typeof left !== 'number') return left
       if (typeof right !== 'number') return right
       if (op === '/' && right === 0) return { error: '#DIV/0!' }

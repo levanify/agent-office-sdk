@@ -1,3 +1,5 @@
+import { Effect } from 'effect'
+import type { Trouble } from '../artifacts/trouble.ts'
 import {
   isRefusal,
   refuse,
@@ -55,8 +57,11 @@ const ways: Readonly<Record<GivenCopy['copy'], string>> = {
 const unknown =
   'This file carries the mark of a download that we do not know, or that belongs to a file you cannot open. So it became a new file'
 
-async function named(work: Work, { id, revision, copy }: CameFrom): Promise<Origin | Refusal> {
-  const about = await work.about(id)
+const named = Effect.fn('named')(function* (
+  work: Work,
+  { id, revision, copy }: CameFrom,
+): Effect.fn.Return<Origin | Refusal, Trouble> {
+  const about = yield* work.about(id)
   if (isRefusal(about)) return about
   if (needs(about.role, 'editor') !== undefined)
     return refuse(
@@ -64,7 +69,7 @@ async function named(work: Work, { id, revision, copy }: CameFrom): Promise<Orig
       `You can open "${about.row.title}" but not change it. Leave out "cameFrom" to make a new file`,
     )
   if (about.row.gone) return refuse('deleted', `"${about.row.title}" is in the bin. Use restore to bring it back first`)
-  const all = await work.tx.all(givenCopy.ofRevision, { artifact: id, revision }),
+  const all = yield* work.tx.all(givenCopy.ofRevision, { artifact: id, revision }),
     fitting = all.filter((c) => copy === undefined || c.copy === copy),
     [only] = fitting
   if (only === undefined)
@@ -78,11 +83,15 @@ async function named(work: Work, { id, revision, copy }: CameFrom): Promise<Orig
         `Version ${revision} was downloaded in several ways: ${fitting.map((c) => ways[c.copy]).join(', ')}. Say in "cameFrom" which "copy" this was`,
       )
     : { about, copy: only }
-}
-async function marked(work: Work, type: ArtifactKind, came: Uint8Array): Promise<Origin | AsNew> {
-  const copy = await copyThatCame(work, came)
+})
+const marked = Effect.fn('marked')(function* (
+  work: Work,
+  type: ArtifactKind,
+  came: Uint8Array,
+): Effect.fn.Return<Origin | AsNew, Trouble> {
+  const copy = yield* copyThatCame(work, came)
   if (copy === undefined) return { becomesNew: [] }
-  const about = copy === 'unknown' ? notThere() : await work.about(copy.artifact_id)
+  const about = copy === 'unknown' ? notThere() : yield* work.about(copy.artifact_id)
   if (copy === 'unknown' || isRefusal(about) || about.role === undefined || about.type.name !== type)
     return { becomesNew: [unknown] }
   const { title, gone } = about.row
@@ -90,7 +99,7 @@ async function marked(work: Work, type: ArtifactKind, came: Uint8Array): Promise
   return needs(about.role, 'editor') === undefined
     ? { about, copy }
     : { becomesNew: [`This file came from "${title}", which you can open but not change. So it became a new file`] }
-}
+})
 function tells(
   call: Call,
   { row, type }: About,
@@ -127,35 +136,35 @@ const marksOf = (
   ],
 ]
 
-async function asDraft(
+const asDraft = Effect.fn('asDraft')(function* (
   work: Work,
   call: Call,
   { about, copy }: Origin,
   told: CameBack,
   cameAs: string,
   notes: readonly string[],
-): Promise<Answer | Refusal> {
+): Effect.fn.Return<Answer | Refusal, Trouble> {
   const { id: artifact, title } = about.row,
     id = work.newDraft,
     program = programs[about.type.name] ?? about.type.name,
     says = `Came back from ${program}`
-  work.needed([{ artifact, branch: 'main', how: 'save' }])
-  await work.tx.tell(draft.add, {
+  yield* work.needed([{ artifact, branch: 'main', how: 'save' }])
+  yield* work.tx.tell(draft.add, {
     id,
     request: call.request,
     why: `${says}: ${title}, downloaded as version ${copy.revision}`,
   })
-  await work.tx.tell(draftFile.cameBack, {
+  yield* work.tx.tell(draftFile.cameBack, {
     draft: id,
     artifact,
     began: copy.revision,
     asks: JSON.stringify(told.asks),
     cameAs,
   })
-  const branch = await work.openNew(artifact, id)
+  const branch = yield* work.openNew(artifact, id)
   if (isRefusal(branch)) return branch
   const relied = marksOf(branch.held.file, copy.revision, artifact, told.twins)
-  const made = await save(work, branch, {
+  const made = yield* save(work, branch, {
     author: authorOf(call),
     says,
     relied,
@@ -170,23 +179,23 @@ async function asDraft(
       ),
   })
   return isRefusal(made) ? made : tells(call, about, { change: made.id, draft: id, notes })
-}
-export async function comeBack(
+})
+export const comeBack = Effect.fn('comeBack')(function* (
   work: Work,
   call: Call,
   type: ArtifactKind,
   upload: Upload,
   said: CameFrom | undefined,
-): Promise<Answer | AsNew | Refusal> {
+): Effect.fn.Return<Answer | AsNew | Refusal, Trouble> {
   const { files } = work.world,
     { organisation, who } = work.asking,
-    came = await files.get(organisation, upload.path),
-    from = said === undefined ? await marked(work, type, came) : await named(work, said)
+    came = yield* files.get(organisation, upload.path),
+    from = said === undefined ? yield* marked(work, type, came) : yield* named(work, said)
   if (isRefusal(from) || 'becomesNew' in from) return from
   const { about, copy } = from,
     { row } = about,
     cameAs = printOf(came),
-    before = await work.tx.one(draft.ofUpload, { artifact: row.id, cameAs })
+    before = yield* work.tx.one(draft.ofUpload, { artifact: row.id, cameAs })
   if (about.type.name !== type)
     return refuse('invalid', `"${row.title}" is a ${about.type.name}, so a ${type} cannot have come from it`)
   if (before !== undefined)
@@ -200,22 +209,26 @@ export async function comeBack(
           }
         : { change: nothingChanged, draft: before.id, notes: ['This same file is here already. Its draft waits'] },
     )
-  const told = await work.apart('comeBack', upload.id, async () => ({
-    takes: {
-      of: await paperOf(work, about, copy.revision),
-      gave: await files.get(organisation, copy.path),
-      came,
-      name: upload.name,
-      now: await zonedNow(work, row.workspace_id),
-      who: { person: who?.person_id ?? '', isOwner: about.role === 'owner' },
-    },
-    revision: copy.revision,
-  }))
+  const told = yield* work.apart('comeBack', upload.id, () =>
+    Effect.gen(function* () {
+      return {
+        takes: {
+          of: yield* paperOf(work, about, copy.revision),
+          gave: yield* files.get(organisation, copy.path),
+          came,
+          name: upload.name,
+          now: yield* zonedNow(work, row.workspace_id),
+          who: { person: who?.person_id ?? '', isOwner: about.role === 'owner' },
+        },
+        revision: copy.revision,
+      }
+    }),
+  )
   if (isRefusal(told)) return told
   const { made } = told
-  if (made.edits.length + made.asks.length > 0) return asDraft(work, call, from, made, cameAs, made.notes)
+  if (made.edits.length + made.asks.length > 0) return yield* asDraft(work, call, from, made, cameAs, made.notes)
   return tells(call, about, {
     change: nothingChanged,
     notes: [`Nothing in this file was changed since it was downloaded as version ${copy.revision}`, ...made.notes],
   })
-}
+})

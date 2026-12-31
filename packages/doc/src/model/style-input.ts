@@ -75,16 +75,12 @@ export const shading = (theme: Theme, colour: ColourInput): Element =>
   element('w:shd', { 'w:val': 'clear', 'w:color': 'auto', ...colourAttributes(theme, colour, 'fill') })
 
 export const TextStyleInput = taking({
-  language: Schema.optional(
-    Schema.NullOr(Schema.String.check(Schema.isPattern(language))).annotate({
-      description: 'Primary proofing language, such as fr-FR. Use null to inherit it',
-    }),
-  ),
-  font: Schema.optional(
-    Schema.NullOr(Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(100))).annotate({
-      description: 'A font name, or "heading" or "body" for the theme\'s',
-    }),
-  ),
+  language: Schema.optional(Schema.NullOr(Schema.String.check(Schema.isPattern(language)))).annotate({
+    description: 'Primary proofing language, such as fr-FR. Use null to inherit it',
+  }),
+  font: Schema.optional(Schema.NullOr(Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(100)))).annotate({
+    description: 'A font name, or "heading" or "body" for the theme\'s',
+  }),
   size: Schema.optional(
     Schema.NullOr(Schema.Finite.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(1638))),
   ),
@@ -214,18 +210,14 @@ const Tabs = Schema.Array(Tab).check(
   ),
 )
 export const ParagraphStyleInput = taking({
-  tabs: Schema.optional(
-    Schema.NullOr(Tabs).annotate({
-      description:
-        'Replace direct tab stops in points from the column edge. A bar draws a rule. A clear removes an inherited stop. Use null to inherit all stops',
-    }),
-  ),
+  tabs: Schema.optional(Schema.NullOr(Tabs)).annotate({
+    description:
+      'Replace direct tab stops in points from the column edge. A bar draws a rule. A clear removes an inherited stop. Use null to inherit all stops',
+  }),
   align: Schema.optional(Schema.NullOr(Schema.Literals(['left', 'centre', 'right', 'justified', 'distributed']))),
-  level: Schema.optional(
-    Schema.Int.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(9)).annotate({
-      description: 'How deep in its list, from 1',
-    }),
-  ),
+  level: Schema.optional(Schema.Int.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(9))).annotate({
+    description: 'How deep in its list, from 1',
+  }),
   spaceBefore: Schema.optional(Schema.NullOr(points)),
   spaceAfter: Schema.optional(Schema.NullOr(points)),
   lineSpacing: Schema.optional(
@@ -234,22 +226,20 @@ export const ParagraphStyleInput = taking({
         Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0.1), Schema.isLessThanOrEqualTo(10)),
         taking({ points: Schema.Finite.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(1584)) }),
       ]),
-    ).annotate({ description: '1.5 for one and a half lines, or a fixed height in points' }),
-  ),
+    ),
+  ).annotate({ description: '1.5 for one and a half lines, or a fixed height in points' }),
   bullet: Schema.optional(Schema.NullOr(BulletInput)),
-  indent: Schema.optional(Schema.NullOr(points).annotate({ description: 'Where the text begins, in points' })),
-  hanging: Schema.optional(
-    Schema.NullOr(points).annotate({ description: 'How far the first line stands before that' }),
-  ),
-  firstLine: Schema.optional(
-    Schema.NullOr(points).annotate({ description: 'How far the first line stands after that' }),
-  ),
+  indent: Schema.optional(Schema.NullOr(points)).annotate({ description: 'Where the text begins, in points' }),
+  hanging: Schema.optional(Schema.NullOr(points)).annotate({
+    description: 'How far the first line stands before that',
+  }),
+  firstLine: Schema.optional(Schema.NullOr(points)).annotate({
+    description: 'How far the first line stands after that',
+  }),
   rightToLeft: Schema.optional(Schema.NullOr(Schema.Boolean)),
-  widowControl: Schema.optional(
-    Schema.NullOr(Schema.Boolean).annotate({
-      description: 'Keep the first two and last two lines together across a page or column break',
-    }),
-  ),
+  widowControl: Schema.optional(Schema.NullOr(Schema.Boolean)).annotate({
+    description: 'Keep the first two and last two lines together across a page or column break',
+  }),
   keepWithNext: Schema.optional(Schema.NullOr(Schema.Boolean)),
   keepLinesTogether: Schema.optional(Schema.NullOr(Schema.Boolean)),
   startOnNewPage: Schema.optional(Schema.NullOr(Schema.Boolean)),

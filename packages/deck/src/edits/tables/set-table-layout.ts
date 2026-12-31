@@ -35,21 +35,19 @@ export const setTableLayout = defineEdit<DeckReader, Deck>()({
     table: At,
     columnWidths: sizes.annotate({ description: 'In points. null leaves one as it is' }),
     rowHeights: sizes.annotate({ description: 'In points. A row still grows with its text' }),
-    style: Schema.optional(
-      Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(200)).annotate({
-        description: 'Such as "Light Style 1 - Accent 1"',
-      }),
-    ),
-    repeatHeading: Schema.optional(Schema.Boolean.annotate({ description: 'Only for documents' })),
+    style: Schema.optional(Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(200))).annotate({
+      description: 'Such as "Light Style 1 - Accent 1"',
+    }),
+    repeatHeading: Schema.optional(Schema.Boolean).annotate({ description: 'Only for documents' }),
     headingRow: Schema.optional(Schema.Boolean),
     totalRow: Schema.optional(Schema.Boolean),
     firstColumn: Schema.optional(Schema.Boolean),
     lastColumn: Schema.optional(Schema.Boolean),
     bandedRows: Schema.optional(Schema.Boolean),
     bandedColumns: Schema.optional(Schema.Boolean),
-    mayBeWider: Schema.optional(
-      Schema.Boolean.annotate({ description: 'Yes if the table may reach over the edge of the slide' }),
-    ),
+    mayBeWider: Schema.optional(Schema.Boolean).annotate({
+      description: 'Yes if the table may reach over the edge of the slide',
+    }),
   }),
   resolve: (deck, input) => {
     if (input.repeatHeading !== undefined)

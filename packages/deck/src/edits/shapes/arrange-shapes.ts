@@ -24,15 +24,13 @@ export const arrangeShapes = defineEdit<DeckReader, Deck>()({
     shapes: Schema.Array(At).check(Schema.isMinLength(1), Schema.isMaxLength(1_000)),
     align: Schema.optional(Schema.Literals(['left', 'centre', 'right', 'top', 'middle', 'bottom'])),
     distribute: Schema.optional(Schema.Literals(['across', 'down'])),
-    to: Schema.optional(
-      Schema.Literals(['shapes', 'slide']).annotate({
-        description: 'Left out means the slide for one shape, and each other for several',
-      }),
-    ),
+    to: Schema.optional(Schema.Literals(['shapes', 'slide'])).annotate({
+      description: 'Left out means the slide for one shape, and each other for several',
+    }),
     order: Schema.optional(Schema.Literals(['front', 'forward', 'backward', 'back'])),
-    read: Schema.optional(
-      Schema.Literals(['listed', 'painted']).annotate({ description: 'Read aloud first, as listed, or as painted' }),
-    ),
+    read: Schema.optional(Schema.Literals(['listed', 'painted'])).annotate({
+      description: 'Read aloud first, as listed, or as painted',
+    }),
   }),
   resolve: (deck, input) => {
     const shapes = shapesAt(deck, input.shapes)

@@ -39,15 +39,13 @@ export const mostPeopleListed = 500
 const participant = giving({ name: Schema.String, selection: Schema.optional(Schema.String) })
 const selected = {
   revision: Schema.optional(version),
-  selection: Schema.optional(
-    Schema.String.annotate({ description: 'Where the selection is now. Other changes can move or remove it' }),
-  ),
+  selection: Schema.optional(Schema.String).annotate({
+    description: 'Where the selection is now. Other changes can move or remove it',
+  }),
   people: Schema.optional(Schema.Array(participant).check(Schema.isMaxLength(mostPeopleListed))),
-  others: Schema.optional(
-    Schema.Int.check(Schema.isGreaterThan(0)).annotate({
-      description: 'How many more people are here than people lists',
-    }),
-  ),
+  others: Schema.optional(Schema.Int.check(Schema.isGreaterThan(0))).annotate({
+    description: 'How many more people are here than people lists',
+  }),
 } as const
 const selectionStates = {
   selecting: ['revision', 'people', 'selection?', 'others?'],

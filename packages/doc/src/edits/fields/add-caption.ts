@@ -22,14 +22,12 @@ export const addCaption = defineEdit<DocReader, Doc>()({
       Schema.String.check(Schema.isMaxLength(10_000)),
       Schema.Array(RunInput).check(Schema.isMinLength(1), Schema.isMaxLength(200)),
     ]),
-    label: Schema.optional(
-      Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(60)).annotate({
-        description: 'Left out, "Table" for a table and "Figure" for the others',
-      }),
-    ),
-    place: Schema.optional(
-      Schema.Literals(['above', 'below']).annotate({ description: 'Left out, above a table and below the others' }),
-    ),
+    label: Schema.optional(Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(60))).annotate({
+      description: 'Left out, "Table" for a table and "Figure" for the others',
+    }),
+    place: Schema.optional(Schema.Literals(['above', 'below'])).annotate({
+      description: 'Left out, above a table and below the others',
+    }),
   }),
   resolve: (doc, input, context) => {
     const at = captionedAt(doc, input.at),

@@ -22,10 +22,11 @@ export const insertTableColumns = defineEdit<DocReader, Doc>()({
     }),
     count: Schema.optional(Schema.Int.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(62))),
     content: Schema.optional(
-      Schema.Array(Schema.Array(CellInput).check(Schema.isMaxLength(63)))
-        .check(Schema.isMinLength(1), Schema.isMaxLength(5_000))
-        .annotate({ description: 'Row by row, only the new cells' }),
-    ),
+      Schema.Array(Schema.Array(CellInput).check(Schema.isMaxLength(63))).check(
+        Schema.isMinLength(1),
+        Schema.isMaxLength(5_000),
+      ),
+    ).annotate({ description: 'Row by row, only the new cells' }),
   }),
   resolve: (doc, input, context) => {
     const at = tableAt(doc, input.table)

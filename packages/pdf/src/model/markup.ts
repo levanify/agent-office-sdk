@@ -1,4 +1,5 @@
 import {
+  listOf,
   taking,
   Amount,
   lastingId,
@@ -18,7 +19,7 @@ const selection = Object.freeze({
   revision: Schema.Natural,
   page: Schema.Int.check(Schema.isGreaterThan(0), Schema.isLessThanOrEqualTo(10000)),
   quads: Schema.optional(
-    Schema.Array(Schema.Array(Schema.Finite).check(Schema.isBetweenLength(8, 8))).check(
+    listOf(listOf(Schema.Finite).check(Schema.isBetweenLength(8, 8))).check(
       Schema.isMinLength(1),
       Schema.isMaxLength(256),
     ),
@@ -32,10 +33,10 @@ const selection = Object.freeze({
 })
 const color = Schema.String.check(Schema.isPattern(/^#[0-9A-Fa-f]{6}$/))
 const thickness = Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0.25), Schema.isLessThanOrEqualTo(4))
-const style = taking({ color, thickness })
-export const Highlight = taking({ ...selection, color })
+const style = record({ color, thickness })
+export const Highlight = record({ ...selection, color })
 export type Highlight = typeof Highlight.Encoded
-export const LineMark = taking({ ...selection, style })
+export const LineMark = record({ ...selection, style })
 export type LineMark = typeof LineMark.Encoded
 const MarkId = lastingId('PdfMarkup', 'k_').check(Schema.makeFilter((value) => value.length <= 64))
 export const Mark = record({

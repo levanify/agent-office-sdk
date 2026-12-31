@@ -33,14 +33,12 @@ export const copyCells = defineEdit<WorkbookReader, Workbook>()({
     validate: Schema.optional(Schema.Boolean),
     to: RangeAddress.annotate({ description: 'Start cell, such as Revenue!C12. Larger ranges repeat the copy' }),
     what: Schema.optional(Schema.Literals(['everything', 'values', 'formulas', 'formats'])),
-    swap: Schema.optional(Schema.Boolean.annotate({ description: 'Rows become columns' })),
+    swap: Schema.optional(Schema.Boolean).annotate({ description: 'Rows become columns' }),
     skipBlanks: Schema.optional(Schema.Boolean),
     visibleOnly: Schema.optional(Schema.Boolean),
-    combine: Schema.optional(
-      Schema.Literals(['add', 'subtract', 'multiply', 'divide']).annotate({
-        description: 'Work the copied numbers into the ones that are there',
-      }),
-    ),
+    combine: Schema.optional(Schema.Literals(['add', 'subtract', 'multiply', 'divide'])).annotate({
+      description: 'Work the copied numbers into the ones that are there',
+    }),
     linksMayGo: LinksMayGo,
     oldIsFine: OldIsFine,
   }),

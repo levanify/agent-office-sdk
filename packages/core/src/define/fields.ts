@@ -42,9 +42,9 @@ export const had = Schema.Array(seen).check(Schema.isMinLength(1), Schema.isMaxL
   description: 'The "seen" of the last reply you have. Name several if you read several things at the same time',
 })
 export const page = {
-  after: Schema.optional(
-    Schema.String.check(Schema.isMaxLength(2_000)).annotate({ description: 'Where the last page ended' }),
-  ),
+  after: Schema.optional(Schema.String.check(Schema.isMaxLength(2_000))).annotate({
+    description: 'Where the last page ended',
+  }),
   limit: byDefault(Schema.Int.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(500)), 100),
 }
 export const basis = { request: Schema.optional(request), seen: Schema.optional(had) }
@@ -57,15 +57,15 @@ export const answer = {
 
 export const type = word([...kinds, 'workspace'])
 export const lately = {
-  at: Schema.optional(Schema.String.annotate({ description: 'When this file last changed' })),
-  by: Schema.optional(
-    Schema.String.annotate({ description: 'Who changed it last. Only for those who may see its history' }),
-  ),
-  review: Schema.optional(id.annotate({ description: 'A draft of it that waits for decisions. Read it with draft' })),
+  at: Schema.optional(Schema.String).annotate({ description: 'When this file last changed' }),
+  by: Schema.optional(Schema.String).annotate({
+    description: 'Who changed it last. Only for those who may see its history',
+  }),
+  review: Schema.optional(id).annotate({ description: 'A draft of it that waits for decisions. Read it with draft' }),
 }
 export const status = word(['done', 'waiting_for_approval'])
 export const next = Schema.optional(Schema.String)
-export const taken = { change: Schema.optional(id.annotate({ description: 'Our ID of this change. Give it to undo' })) }
+export const taken = { change: Schema.optional(id).annotate({ description: 'Our ID of this change. Give it to undo' }) }
 export const outcome = { done: ['change'], waiting_for_approval: ['approvalUrl'] }
 export const answered = giving({
   status,
@@ -113,17 +113,13 @@ export const inspectedObjects = Schema.optional(
       place: Schema.String,
       kind: Schema.String,
       text: Schema.optional(Schema.String),
-      pdf: Schema.optional(
-        pdfReply.annotate({
-          description: 'Selected PDF page, drawing dimensions, PDF-to-drawing matrix and fidelity warnings',
-        }),
-      ),
-      pdfLayer: Schema.optional(
-        pdfLayerReply.annotate({
-          description:
-            'PDF layer name, screen visibility, print visibility, lock and one-based position in the layer list',
-        }),
-      ),
+      pdf: Schema.optional(pdfReply).annotate({
+        description: 'Selected PDF page, drawing dimensions, PDF-to-drawing matrix and fidelity warnings',
+      }),
+      pdfLayer: Schema.optional(pdfLayerReply).annotate({
+        description:
+          'PDF layer name, screen visibility, print visibility, lock and one-based position in the layer list',
+      }),
       picture: picturePlacement,
       ...shapeInspection,
       runs: Schema.optional(Schema.Array(fontRange)),
@@ -133,15 +129,13 @@ export const inspectedObjects = Schema.optional(
           start: Schema.Int.check(Schema.isGreaterThan(0)),
           restart: word(['page', 'section', 'continuous']),
           suppressed: Schema.Boolean,
-        }).annotate({
-          description: 'Section line numbering for a body paragraph. Suppressed paragraphs are omitted from the count.',
         }),
-      ),
-      task: Schema.optional(
-        giving({ checked: Schema.Boolean, label: Schema.String }).annotate({
-          description: 'Document checklist state and its label without the checkbox. Pass this item ID to setList.',
-        }),
-      ),
+      ).annotate({
+        description: 'Section line numbering for a body paragraph. Suppressed paragraphs are omitted from the count.',
+      }),
+      task: Schema.optional(giving({ checked: Schema.Boolean, label: Schema.String })).annotate({
+        description: 'Document checklist state and its label without the checkbox. Pass this item ID to setList.',
+      }),
       documentParagraph: Schema.optional(documentParagraph),
       documentSection: Schema.optional(documentSection),
       wordCount: Schema.optional(wordCount),
@@ -160,11 +154,10 @@ export const inspectedObjects = Schema.optional(
           name: Schema.String,
           parameters: Schema.Array(Schema.String),
           blocks: Schema.Int.check(Schema.isGreaterThan(0)),
-        }).annotate({
-          description:
-            'Saved document fragment at @fragments. Insert it with buildingBlock and every listed parameter.',
         }),
-      ),
+      ).annotate({
+        description: 'Saved document fragment at @fragments. Insert it with buildingBlock and every listed parameter.',
+      }),
       slot: Schema.optional(
         giving({
           name: Schema.String,
@@ -176,8 +169,8 @@ export const inspectedObjects = Schema.optional(
           fields: Schema.optional(Schema.Array(Schema.String)),
           rows: Schema.optional(Schema.Int),
           dataRevision: Schema.optional(Schema.Int),
-        }).annotate({ description: 'Template slot or repeated section at @slots. Fill it by name with populate.' }),
-      ),
+        }),
+      ).annotate({ description: 'Template slot or repeated section at @slots. Fill it by name with populate.' }),
       documentPicture: Schema.optional(documentPicture),
       equations: Schema.optional(equations),
       documentNote: Schema.optional(documentNote),
@@ -198,7 +191,7 @@ export const decision = giving({
   by: Schema.String,
   via: word(['web', 'agent']),
   why: Schema.optional(Schema.String),
-  handedOverBy: Schema.optional(Schema.String.annotate({ description: 'Who let the agent decide' })),
+  handedOverBy: Schema.optional(Schema.String).annotate({ description: 'Who let the agent decide' }),
 })
 
 export const linkState = ['current', 'changed', 'gone', 'not_visible_to_you', 'not_checked_yet'] as const
@@ -219,29 +212,23 @@ export const staleNumbers = {
         description:
           'changed: its source says something else now, which updateLinks brings in. gone: its source is not there any more. The others are results that could not be calculated',
       }),
-      lastKnown: Schema.optional(plain.annotate({ description: 'What stands here' })),
-      now: Schema.optional(Schema.String.annotate({ description: 'What the source says now' })),
+      lastKnown: Schema.optional(plain).annotate({ description: 'What stands here' }),
+      now: Schema.optional(Schema.String).annotate({ description: 'What the source says now' }),
       from: Schema.optional(Schema.String),
-      confirmable: Schema.optional(
-        Schema.Boolean.annotate({
-          description: 'A person can confirm this input at this revision. Other warnings cannot be confirmed directly',
-        }),
-      ),
-      formulaRemoved: Schema.optional(
-        Schema.Boolean.annotate({
-          description: 'Its formula was left out of this copy, as it could hide the missing number',
-        }),
-      ),
+      confirmable: Schema.optional(Schema.Boolean).annotate({
+        description: 'A person can confirm this input at this revision. Other warnings cannot be confirmed directly',
+      }),
+      formulaRemoved: Schema.optional(Schema.Boolean).annotate({
+        description: 'Its formula was left out of this copy, as it could hide the missing number',
+      }),
     }),
   ).annotate({
     description: 'Numbers in it that are old, missing or not what their source says now. Say so to whoever gets them',
   }),
-  notCheckable: Schema.optional(
-    Schema.Int.annotate({
-      description:
-        'How many numbers here come from files that you may not open, so we cannot say whether they are current',
-    }),
-  ),
+  notCheckable: Schema.optional(Schema.Int).annotate({
+    description:
+      'How many numbers here come from files that you may not open, so we cannot say whether they are current',
+  }),
 }
 
 export const dependents = Schema.optional(
@@ -255,49 +242,41 @@ export const dependents = Schema.optional(
         numbers: Schema.Int.annotate({ description: 'How many of its linked numbers are not current' }),
       }),
     ).check(Schema.isMaxLength(500)),
-    more: Schema.optional(
-      Schema.Int.annotate({
-        description: 'How many more files there are. Read this file with what: "dependents" to get them all',
-      }),
-    ),
+    more: Schema.optional(Schema.Int).annotate({
+      description: 'How many more files there are. Read this file with what: "dependents" to get them all',
+    }),
     todo: Schema.String,
-  }).annotate({
-    description: 'Other files that show numbers which are different now, and how to bring them up to date',
   }),
-)
+).annotate({
+  description: 'Other files that show numbers which are different now, and how to bring them up to date',
+})
 
 export const told = {
-  moved: Schema.optional(
-    Schema.Int.annotate({
-      description: 'How many calculated results of a spreadsheet are different now, also those that are not listed',
-    }),
-  ),
+  moved: Schema.optional(Schema.Int).annotate({
+    description: 'How many calculated results of a spreadsheet are different now, also those that are not listed',
+  }),
   changes: Schema.optional(
     Schema.Array(
       giving({
-        id: Schema.optional(id.annotate({ description: 'Its file, when more than one changed' })),
+        id: Schema.optional(id).annotate({ description: 'Its file, when more than one changed' }),
         place: Schema.String,
-        was: Schema.optional(Schema.String.annotate({ description: 'What stood there before' })),
+        was: Schema.optional(Schema.String).annotate({ description: 'What stood there before' }),
         now: Schema.optional(cell),
         text: Schema.optional(Schema.String),
-        wrote: Schema.optional(
-          Schema.Boolean.annotate({
-            description: 'The call wrote it. Without it, the place changed because of the call',
-          }),
-        ),
+        wrote: Schema.optional(Schema.Boolean).annotate({
+          description: 'The call wrote it. Without it, the place changed because of the call',
+        }),
       }),
-    )
-      .check(Schema.isMaxLength(200))
-      .annotate({
-        description:
-          'What you had read and moved comes first, the largest move first. What the call itself wrote comes last, and is short',
-      }),
-  ),
+    ).check(Schema.isMaxLength(200)),
+  ).annotate({
+    description:
+      'What you had read and moved comes first, the largest move first. What the call itself wrote comes last, and is short',
+  }),
   errors: Schema.optional(
-    Schema.Array(giving({ id: Schema.optional(id), place: Schema.String, error: Schema.String }))
-      .check(Schema.isMaxLength(200))
-      .annotate({ description: 'Results that are an error now' }),
-  ),
+    Schema.Array(giving({ id: Schema.optional(id), place: Schema.String, error: Schema.String })).check(
+      Schema.isMaxLength(200),
+    ),
+  ).annotate({ description: 'Results that are an error now' }),
   dependents,
   notes: Schema.optional(Schema.Array(Schema.String).check(Schema.isMaxLength(100))),
 }

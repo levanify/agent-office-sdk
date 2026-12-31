@@ -13,7 +13,7 @@ export const joinParagraphs = defineEdit<DocReader, Doc>()({
   ...asSteps,
   name: 'joinParagraphs',
   says: 'Makes one paragraph out of two that stand next to each other. It looks like the first one',
-  input: taking({ first: At, second: Schema.optional(At.annotate({ description: 'Left out means the next one' })) }),
+  input: taking({ first: At, second: Schema.optional(At).annotate({ description: 'Left out means the next one' }) }),
   resolve: (doc, input, context) => {
     const first = paragraphAt(doc, input.first)
     if (isRefusal(first)) return first

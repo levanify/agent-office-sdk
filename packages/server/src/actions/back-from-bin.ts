@@ -1,3 +1,5 @@
+import { Effect } from 'effect'
+import type { Trouble } from '../artifacts/trouble.ts'
 import { isRefusal, type Refusal } from '@office/core'
 import type { Crossing } from '../artifacts/crossing.ts'
 import type { Work } from '../artifacts/keeper.ts'
@@ -5,17 +7,17 @@ import { sharing } from '../store/together/sharing.ts'
 import { newReadersSee } from './confirm.ts'
 import type { Call } from './handler.ts'
 
-export async function askWhoMaySee(
+export const askWhoMaySee = Effect.fn('askWhoMaySee')(function* (
   work: Work,
   call: Call,
   workspace: string,
   change: string,
-): Promise<Refusal | undefined> {
-  const files = await work.tx.all(sharing.cameBack, { workspace, change })
-  work.needed(files.map((file) => ({ artifact: file.id, branch: 'main', how: 'source' })))
+): Effect.fn.Return<Refusal | undefined, Trouble> {
+  const files = yield* work.tx.all(sharing.cameBack, { workspace, change })
+  yield* work.needed(files.map((file) => ({ artifact: file.id, branch: 'main', how: 'source' })))
   for (const { id, title } of files) {
-    const opened = work.file(id, 'main', 'source'),
-      people = (await work.tx.all(sharing.readers, { artifact: id })).map((r) => r.id)
+    const opened = yield* work.file(id, 'main', 'source'),
+      people = (yield* work.tx.all(sharing.readers, { artifact: id })).map((r) => r.id)
     if (people.every((person) => person === work.asking.who?.person_id) && isRefusal(opened)) continue
     const unknown: Crossing = {
       name: title,
@@ -28,7 +30,7 @@ export async function askWhoMaySee(
       ? opened.refused === 'too_large'
         ? [unknown]
         : opened
-      : await newReadersSee(work, opened, new Set(people))
+      : yield* newReadersSee(work, opened, new Set(people))
     if (isRefusal(seen)) return seen
     if (seen.length > 0)
       call.confirmations.ask({
@@ -39,4 +41,4 @@ export async function askWhoMaySee(
       })
   }
   return undefined
-}
+})

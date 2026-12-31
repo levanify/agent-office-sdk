@@ -24,7 +24,7 @@ export const deleteName = defineEdit<WorkbookReader, Workbook>()({
   says: 'Delete a name. Formulas that use it show #NAME?',
   input: taking({
     name: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(300)),
-    sheet: Schema.optional(SheetName.annotate({ description: 'When the name belongs to one sheet' })),
+    sheet: Schema.optional(SheetName).annotate({ description: 'When the name belongs to one sheet' }),
   }),
   stored: record({ name: UserText, sheet: Schema.optional(SheetId) }),
   refuses: ['deleted'],

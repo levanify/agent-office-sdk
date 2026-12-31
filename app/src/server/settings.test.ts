@@ -1,8 +1,9 @@
 import { createServer } from 'node:http'
 import { CannotStart } from '@office/server'
 import { describe, expect, it } from 'vitest'
-import { Schema } from 'effect'
-import { readSettings, type Environment } from './settings.ts'
+import { Effect, Schema } from 'effect'
+import type { Environment } from './environment.ts'
+import { readSettings } from './settings.ts'
 import { trialIn } from './trial.ts'
 
 const whole: Environment = {
@@ -20,12 +21,12 @@ const files: Readonly<Record<string, string>> = {
   '/run/licence': 'a.b.c',
   '/run/broken': '{',
 }
-const readFile = async (path: string): Promise<string> => {
+const readFile = (path: string): Effect.Effect<string, Error> => {
   const text = files[path]
-  if (text === undefined) throw new Error(`ENOENT ${path}`)
-  return Promise.resolve(text)
+  return text === undefined ? Effect.fail(new Error(`ENOENT ${path}`)) : Effect.succeed(text)
 }
-const read = (more: Environment = {}, publicKey?: string) => readSettings({ ...whole, ...more }, readFile, publicKey)
+const read = (more: Environment = {}, publicKey?: string) =>
+  Effect.runPromise(readSettings({ ...whole, ...more }, readFile, publicKey))
 
 const complaint = (more: Environment, publicKey?: string): Promise<string | undefined> =>
   read(more, publicKey).then(
@@ -172,9 +173,11 @@ describe('the settings of a server', () => {
     })
     const at = service.address(),
       address = `http://127.0.0.1:${typeof at === 'object' && at !== null ? at.port : 0}/emails`
-    const { letters } = trialIn(
-        JSON.stringify({ ...trial, letters: { address, from: 'office@example.com', secret: 'key-1' } }),
-        () => undefined,
+    const { letters } = await Effect.runPromise(
+        trialIn(
+          JSON.stringify({ ...trial, letters: { address, from: 'office@example.com', secret: 'key-1' } }),
+          () => undefined,
+        ),
       ),
       letter = {
         which: 'last',

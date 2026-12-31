@@ -1,3 +1,4 @@
+import { Effect } from 'effect'
 import type { MergeInputs, MergeFiles } from './merge-files.ts'
 import type { PdfInputs, PdfFiles } from './pdf-files.ts'
 import type {
@@ -220,8 +221,8 @@ export interface Workshop {
     name: K,
     takes: Tasks[K]['takes'],
     whose: readonly string[],
-  ) => Promise<Tasks[K]['gives'] | Refusal>
-  readonly close: () => Promise<void>
+  ) => Effect.Effect<Tasks[K]['gives'] | Refusal>
+  readonly close: () => Effect.Effect<void>
 }
 export interface Painter {
   readonly fonts?: FontBook
@@ -229,18 +230,18 @@ export interface Painter {
     pages: Pages,
     index: number,
     image: { readonly format: 'png' | 'jpeg'; readonly width: number | undefined },
-  ) => Promise<{ readonly bytes: Uint8Array; readonly notExact: readonly string[] } | Refusal>
-  readonly cut?: (bytes: Uint8Array, cut: Cut) => Promise<Uint8Array | undefined>
+  ) => Effect.Effect<{ readonly bytes: Uint8Array; readonly notExact: readonly string[] } | Refusal>
+  readonly cut?: (bytes: Uint8Array, cut: Cut) => Effect.Effect<Uint8Array | undefined>
   readonly picture: (
     pages: Pages,
     index: number,
-  ) => Promise<{ readonly bytes: Uint8Array; readonly notExact: readonly string[] } | Refusal>
+  ) => Effect.Effect<{ readonly bytes: Uint8Array; readonly notExact: readonly string[] } | Refusal>
   readonly pdf: (
     pages: Pages,
     title: string,
     made?: Date,
-  ) => Promise<{ readonly bytes: Uint8Array; readonly notExact: readonly string[] } | Refusal>
+  ) => Effect.Effect<{ readonly bytes: Uint8Array; readonly notExact: readonly string[] } | Refusal>
   readonly forChat: (
     pages: Pages,
-  ) => Promise<{ readonly drawing: string; readonly notExact: readonly string[] } | Refusal>
+  ) => Effect.Effect<{ readonly drawing: string; readonly notExact: readonly string[] } | Refusal>
 }

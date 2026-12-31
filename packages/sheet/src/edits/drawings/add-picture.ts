@@ -13,7 +13,8 @@ import { locateCell } from '../../changing/where.ts'
 import { Writes } from '../../changing/writes.ts'
 import { SheetId } from '../../model/ids.ts'
 import type { Workbook } from '../../model/open-workbook.ts'
-import { Drawing, DrawingId } from '../../model/sheet-parts.ts'
+import { Drawing } from '../../model/sheet-parts.ts'
+import { DrawingId } from '../../model/ids.ts'
 import type { WorkbookReader } from '../../model/workbook.ts'
 import { undoable } from '../undo/put-back.ts'
 
@@ -33,20 +34,18 @@ export const addPicture = defineEdit<WorkbookReader, Workbook>()({
   role: 'editor',
   says: 'Add an uploaded PNG, JPEG, GIF or BMP over or inside a cell, or replace an existing picture at the same size and position',
   input: taking({
-    at: Schema.optional(CellAddress.annotate({ description: 'Top left cell for a new picture' })),
-    replace: Schema.optional(
-      Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(2_000)).annotate({
-        description: 'An existing picture name or ID instead of at',
-      }),
-    ),
+    at: Schema.optional(CellAddress).annotate({ description: 'Top left cell for a new picture' }),
+    replace: Schema.optional(Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(2_000))).annotate({
+      description: 'An existing picture name or ID instead of at',
+    }),
     upload: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(2_000)),
     description: Schema.String.check(Schema.isMaxLength(10_000)),
     name: Schema.optional(Schema.Trim.check(Schema.isMinLength(1), Schema.isMaxLength(255))),
     width: size.annotate({ description: 'Points. Omit one dimension to preserve the aspect ratio' }),
     height: size,
-    inCell: Schema.optional(
-      Schema.Boolean.annotate({ description: 'Put it inside the cell, so that it moves and sorts with it' }),
-    ),
+    inCell: Schema.optional(Schema.Boolean).annotate({
+      description: 'Put it inside the cell, so that it moves and sorts with it',
+    }),
   }),
   stored: Schema.Union([OverCells, InCell]),
   refuses: ['deleted', 'not_allowed', 'exists'],

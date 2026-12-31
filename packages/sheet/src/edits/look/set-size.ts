@@ -20,8 +20,8 @@ export const setSize = defineEdit<WorkbookReader, Workbook>()({
   role: 'editor',
   says: 'Set the height of rows or the width of columns, in points, or fit them to what they hold',
   input: taking({
-    rows: Schema.optional(Lines.annotate({ description: 'Such as Revenue!5:7' })),
-    columns: Schema.optional(Lines.annotate({ description: 'Such as Revenue!B:C' })),
+    rows: Schema.optional(Lines).annotate({ description: 'Such as Revenue!5:7' }),
+    columns: Schema.optional(Lines).annotate({ description: 'Such as Revenue!B:C' }),
     size: Schema.Union([
       Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(1_800)),
       Schema.Literal('fit'),

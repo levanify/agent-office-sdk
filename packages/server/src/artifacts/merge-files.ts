@@ -1,3 +1,4 @@
+import { Effect } from 'effect'
 import { isRefusal, refuse, type actions, type Refusal } from '@office/core'
 import { mergeProblem } from '@office/doc'
 import type { PictureCutter } from '@office/draw'
@@ -25,14 +26,14 @@ export interface MergeFiles {
 }
 interface Hands {
   readonly open: (snapshot: Uint8Array) => OpenFile
-  readonly withCuts: <T>(run: (cut: PictureCutter) => T) => Promise<T>
+  readonly withCuts: <T>(run: (cut: PictureCutter) => T) => Effect.Effect<T>
 }
 const now = '1970-01-01T00:00:00.000Z'
-export async function mergeFiles(
+export const mergeFiles = Effect.fn('mergeFiles')(function* (
   { of, first, recipients, room }: MergeInputs,
   template: OpenFile,
   { open, withCuts }: Hands,
-): Promise<MergeFiles | Refusal> {
+): Effect.fn.Return<MergeFiles | Refusal> {
   if (template.restrictions() !== undefined)
     return refuse('not_allowed', 'Remove active editing restrictions before a merge')
   const snapshot = template.save(),
@@ -62,7 +63,7 @@ export async function mergeFiles(
       refused.push({ row, refused: made.refusal.refused, message: made.refusal.message })
       continue
     }
-    const written = await withCuts((cut) =>
+    const written = yield* withCuts((cut) =>
       copy.writeOffice({ copy: 'clean', format: 'office', place: undefined, cut, title: of.title }),
     )
     if (isRefusal(written)) return written
@@ -74,4 +75,4 @@ export async function mergeFiles(
     notCurrent = written.notCurrent
   }
   return { files, refused, faults, notCurrent, links: template.linksShown('viewer', undefined) }
-}
+})

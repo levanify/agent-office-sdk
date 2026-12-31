@@ -32,27 +32,23 @@ export const setSensitivityTable = defineEdit<WorkbookReader, Workbook>()({
   role: 'editor',
   says: 'Show what a result becomes for other inputs. Excel calls it a data table. Make one, change it, or remove it',
   input: taking({
-    table: Schema.optional(
-      At.annotate({
-        description:
-          'To change or remove a table: any cell in it, a result or a cell of its edges. Left out, this makes a new one',
-      }),
-    ),
-    range: Schema.optional(
-      RangeAddress.annotate({
-        description:
-          'The whole table: the values along the top and down the left, and the results. For two inputs the formula stands in the corner. For one input the formulas stand along the other side',
-      }),
-    ),
+    table: Schema.optional(At).annotate({
+      description:
+        'To change or remove a table: any cell in it, a result or a cell of its edges. Left out, this makes a new one',
+    }),
+    range: Schema.optional(RangeAddress).annotate({
+      description:
+        'The whole table: the values along the top and down the left, and the results. For two inputs the formula stands in the corner. For one input the formulas stand along the other side',
+    }),
     rowInput: Input.annotate({ description: 'The cell of the model that takes each value along the top' }),
     columnInput: Input.annotate({ description: 'The cell of the model that takes each value down the left' }),
     remove: Schema.optional(Schema.Boolean),
-    keepNumbers: Schema.optional(
-      Schema.Boolean.annotate({ description: 'Say true to keep the numbers of results that leave the table' }),
-    ),
-    mayCover: Schema.optional(
-      Schema.Boolean.annotate({ description: 'Say true if the new results may take the place of filled cells' }),
-    ),
+    keepNumbers: Schema.optional(Schema.Boolean).annotate({
+      description: 'Say true to keep the numbers of results that leave the table',
+    }),
+    mayCover: Schema.optional(Schema.Boolean).annotate({
+      description: 'Say true if the new results may take the place of filled cells',
+    }),
     oldIsFine: OldIsFine,
   }),
   stored: record({

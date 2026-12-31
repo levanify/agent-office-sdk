@@ -1,3 +1,5 @@
+import { Effect } from 'effect'
+import type { Trouble, WorkTrouble } from '../artifacts/trouble.ts'
 import { isRefusal, refuse, type Refusal } from '@office/core'
 import { isLocked, takesPassword } from '@office/draw'
 import { notThere } from '../access/roles.ts'
@@ -24,71 +26,78 @@ export function orAsksPassword<T>(answer: T | Refusal, origin: string, id: strin
       )
     : answer
 }
-async function ownUpload(work: Work, id: string): Promise<(UploadRow & { readonly path: string }) | Refusal> {
+const ownUpload = Effect.fn('ownUpload')(function* (
+  work: Work,
+  id: string,
+): Effect.fn.Return<(UploadRow & { readonly path: string }) | Refusal, Trouble> {
   const { who } = work.asking,
     { right } = work.world
   if (who === undefined || who.kind !== 'web' || who.only_reads) return notThere()
   const no = right.refusal(right.arrival(), who)
   if (no !== undefined) return no
-  const its = await work.tx.one(upload.one, { id })
+  const its = yield* work.tx.one(upload.one, { id })
   if (its === undefined) return notThere()
   return its.path === null
     ? refuse('invalid', 'This file has not arrived yet. Send it to the address from upload first')
     : { ...its, path: its.path }
-}
-export const nameOfUpload = (desk: Desk, key: string, id: string): Promise<string | Refusal> =>
+})
+export const nameOfUpload = (desk: Desk, key: string, id: string): Effect.Effect<string | Refusal, WorkTrouble> =>
   unlessShut(() =>
-    desk.keeper.work(openerFor(desk, key), [], async (work) => {
-      const its = await ownUpload(work, id)
-      return isRefusal(its) ? its : its.name
-    }),
+    desk.keeper.work(openerFor(desk, key), [], (work) =>
+      Effect.gen(function* () {
+        const its = yield* ownUpload(work, id)
+        return isRefusal(its) ? its : its.name
+      }),
+    ),
   )
 type MayTry = () => Refusal | undefined
-export async function openUpload(
+export const openUpload = Effect.fn('openUpload')(function* (
   desk: Desk,
   key: string,
   id: string,
   password: string,
   mayTry: MayTry,
-): Promise<true | Refusal> {
-  const name = await nameOfUpload(desk, key, id),
+): Effect.fn.Return<true | Refusal, WorkTrouble> {
+  const name = yield* nameOfUpload(desk, key, id),
     no = isRefusal(name) ? name : mayTry()
   if (no !== undefined) return no
-  return unlessShut(() =>
-    desk.keeper.work(openerFor(desk, key), [], async (work): Promise<true | Refusal> => {
-      const its = await ownUpload(work, id)
-      if (isRefusal(its)) return its
-      const { files } = work.world,
-        { organisation } = work.asking,
-        { name, path } = its,
-        bytes = await files.get(organisation, path)
-      if (!isLocked(bytes)) return true
-      const opened = await work.apart('password', id, () =>
-        Promise.resolve({ takes: { purpose: 'open', bytes, name, password }, revision: 0 }),
-      )
-      if (isRefusal(opened)) return opened
-      const open = await files.put(organisation, 'uploads', opened.made)
-      await work.tx.tell(upload.opened, { id, path: open, size: opened.made.length, locked: path })
-      return true
-    }),
+  return yield* unlessShut(() =>
+    desk.keeper.work(openerFor(desk, key), [], (work): Effect.Effect<true | Refusal, Trouble> =>
+      Effect.gen(function* () {
+        const its = yield* ownUpload(work, id)
+        if (isRefusal(its)) return its
+        const { files } = work.world,
+          { organisation } = work.asking,
+          { name, path } = its,
+          bytes = yield* files.get(organisation, path)
+        if (!isLocked(bytes)) return true
+        const opened = yield* work.apart('password', id, () =>
+          Effect.succeed({ takes: { purpose: 'open', bytes, name, password }, revision: 0 }),
+        )
+        if (isRefusal(opened)) return opened
+        const open = yield* files.put(organisation, 'uploads', opened.made)
+        yield* work.tx.tell(upload.opened, { id, path: open, size: opened.made.length, locked: path })
+        return true
+      }),
+    ),
   )
-}
-export async function giveLocked(
+})
+export const giveLocked = Effect.fn('giveLocked')(function* (
   desk: Desk,
   id: string,
   key: string,
   password: string,
   mayTry: MayTry,
-): Promise<FileSent | Refusal> {
-  const ready = await exportAt(desk, id, key, 'look')
+): Effect.fn.Return<FileSent | Refusal, WorkTrouble> {
+  const ready = yield* exportAt(desk, id, key, 'look')
   if (isRefusal(ready)) return ready
   const no = mayTry()
   if (no !== undefined) return no
   const { bytes, name, organisation } = ready,
-    locked = await desk.keeper.world.workshop.run('password', { purpose: 'save', bytes, name, password }, [
+    locked = yield* desk.keeper.world.workshop.run('password', { purpose: 'save', bytes, name, password }, [
       organisation,
     ])
   if (isRefusal(locked)) return locked
-  const taken = await exportAt(desk, id, key, 'take')
+  const taken = yield* exportAt(desk, id, key, 'take')
   return isRefusal(taken) ? taken : { ...taken, bytes: locked }
-}
+})

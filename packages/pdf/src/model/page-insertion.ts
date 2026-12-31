@@ -4,14 +4,14 @@ import { Target } from './outline.ts'
 
 const side = Schema.Int.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(14400))
 const rotation = Schema.Literals([0, 90, 180, 270])
-const fields = taking({
+const fields = record({
   after: Schema.NullOr(Schema.String.check(Schema.isPattern(/^[1-9][0-9]{0,4} 0 R$/))),
   size: taking({ width: side, height: side }),
   rotation,
 })
 export const Insertion = fields
 export const PageCommand = taking({ ...fields.fields, edit: Schema.Literal('insertPage') })
-export const InsertPage = taking({ ...fields.fields, revision: Schema.Natural })
+export const InsertPage = record({ ...fields.fields, revision: Schema.Natural })
 export type InsertPage = typeof InsertPage.Encoded
 export const PageUpdate = record({
   id: Target,

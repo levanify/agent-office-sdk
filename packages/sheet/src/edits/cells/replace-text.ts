@@ -31,18 +31,14 @@ export const replaceText = defineEdit<WorkbookReader, Workbook>()({
   input: taking({
     find: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(10_000)),
     replacement: Schema.String.check(Schema.isMaxLength(32_767)),
-    in: Schema.optional(
-      Schema.Array(RangeAddress)
-        .check(Schema.isMinLength(1), Schema.isMaxLength(500))
-        .annotate({ description: 'Sheets or cells. Left out means the whole workbook' }),
-    ),
+    in: Schema.optional(Schema.Array(RangeAddress).check(Schema.isMinLength(1), Schema.isMaxLength(500))).annotate({
+      description: 'Sheets or cells. Left out means the whole workbook',
+    }),
     matchCase: byDefault(Schema.Boolean, true),
     wholeWords: byDefault(Schema.Boolean, false),
-    formulas: Schema.optional(
-      Schema.Literals(['change', 'leave']).annotate({
-        description: 'What happens to formulas that hold the words. Without this, they make the edit stop',
-      }),
-    ),
+    formulas: Schema.optional(Schema.Literals(['change', 'leave'])).annotate({
+      description: 'What happens to formulas that hold the words. Without this, they make the edit stop',
+    }),
     linksMayGo: LinksMayGo,
   }),
   stored: record({ sheets: listOf(record({ sheet: SheetId, writes: Writes })), linksMayGo: Schema.optional(MayGo) }),

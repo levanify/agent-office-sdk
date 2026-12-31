@@ -13,11 +13,9 @@ export const pictureUploads = taking({
   upload: Schema.String.check(Schema.isMinLength(1)).annotate({
     description: 'Bitmap upload ID. SVG needs a matching aspect PNG, ≤4096 px per side.',
   }),
-  svg: Schema.optional(
-    Schema.String.check(Schema.isMinLength(1)).annotate({
-      description: 'Optional static SVG upload ID, ≤1 MiB, 1–4096 px per side. Simple paths, solid shapes, no links.',
-    }),
-  ),
+  svg: Schema.optional(Schema.String.check(Schema.isMinLength(1))).annotate({
+    description: 'Optional static SVG upload ID, ≤1 MiB, 1–4096 px per side. Simple paths, solid shapes, no links.',
+  }),
 })
 interface PictureMedia {
   readonly changes: readonly DeckChange[]

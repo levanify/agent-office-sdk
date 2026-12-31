@@ -1,3 +1,4 @@
+import { listOf } from './ids.ts'
 import { Schema } from 'effect'
 import { giving } from './action.ts'
 
@@ -21,8 +22,6 @@ export const pdfField = giving({
   required: Schema.Boolean,
   maxLength: Schema.Int.check(Schema.isGreaterThan(0), Schema.isLessThanOrEqualTo(200)),
   value: Schema.Union([Schema.String.check(Schema.isMaxLength(200)), Schema.Boolean]),
-  options: Schema.Array(Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(200))).check(
-    Schema.isMaxLength(128),
-  ),
-  widgets: Schema.Array(widget).check(Schema.isMinLength(1), Schema.isMaxLength(128)),
+  options: listOf(Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(200))).check(Schema.isMaxLength(128)),
+  widgets: listOf(widget).check(Schema.isMinLength(1), Schema.isMaxLength(128)),
 })

@@ -1,7 +1,7 @@
 import { Schema } from 'effect'
 import { isCalendarDate, taking } from '@office/core'
 import type { ColumnKey } from '../model/ids.ts'
-import { timelineUnits, type TimelineUnit } from '../model/sheet-parts.ts'
+import { timelineUnits, type TimelineUnit } from '../model/pivot-parts.ts'
 import { daysInMonth } from '../values/dates.ts'
 import { words } from './lasting.ts'
 
@@ -10,9 +10,9 @@ export const windowOfDates = taking({
   field: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(255)),
   from: calendarDate,
   through: calendarDate,
-  granularity: Schema.optional(
-    Schema.Literals(timelineUnits).annotate({ description: 'Include both entire periods. Default day' }),
-  ),
+  granularity: Schema.optional(Schema.Literals(timelineUnits)).annotate({
+    description: 'Include both entire periods. Default day',
+  }),
 })
 
 export function periodOf(date: string, unit: TimelineUnit) {

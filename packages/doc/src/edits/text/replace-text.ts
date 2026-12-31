@@ -19,11 +19,9 @@ export const replaceText = defineEdit<DocReader, Doc>()({
   input: taking({
     find: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(10_000)),
     replacement: Schema.String.check(Schema.isMaxLength(100_000)),
-    in: Schema.optional(
-      Schema.Array(At)
-        .check(Schema.isMinLength(1), Schema.isMaxLength(500))
-        .annotate({ description: 'Paragraphs, tables or cells. Left out means the whole document' }),
-    ),
+    in: Schema.optional(Schema.Array(At).check(Schema.isMinLength(1), Schema.isMaxLength(500))).annotate({
+      description: 'Paragraphs, tables or cells. Left out means the whole document',
+    }),
     matchCase: byDefault(Schema.Boolean, true),
     wholeWords: byDefault(Schema.Boolean, false),
     linksMayGo: Schema.optional(Schema.Boolean),

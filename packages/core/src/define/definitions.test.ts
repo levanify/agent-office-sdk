@@ -191,15 +191,19 @@ describe('what defines an edit, an action and a type', () => {
   })
   it('K35 takes nothing that could be changed later as the state of a file or as a recorded edit', () => {
     type Refuses<T> = unknown extends MustBeReadonly<T> ? false : true
-    interface One {
-      readonly cache: Record<string, number>
-      readonly bytes: Uint8Array
-      readonly at: Date
-      readonly all: readonly { readonly one: number[] }[]
-      readonly seen: ReadonlyMap<string, Set<string>>
-      readonly inside: { two: number }
-    }
-    type In<K extends keyof One> = { readonly [P in K]: One[P] }
+    const words = new Set<string>()
+    const one = {
+      cache: Schema.Record(Schema.String, Schema.mutableKey(Schema.Finite)),
+      bytes: Schema.Uint8Array,
+      at: Schema.Date,
+      all: Schema.Array(Schema.Struct({ one: Schema.mutable(Schema.Array(Schema.Finite)) })),
+      seen: Schema.ReadonlyMap(
+        Schema.String,
+        Schema.declare((value): value is typeof words => value instanceof Set),
+      ),
+      inside: Schema.Struct({ two: Schema.mutableKey(Schema.Finite) }),
+    } as const
+    type In<K extends keyof typeof one> = { readonly [P in K]: (typeof one)[P]['Type'] }
     const loose: readonly [
       Refuses<In<'cache'>>,
       Refuses<In<'bytes'>>,

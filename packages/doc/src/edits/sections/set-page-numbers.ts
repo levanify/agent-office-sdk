@@ -14,13 +14,13 @@ export const setPageNumbers = defineEdit<DocReader, Doc>()({
   name: 'setPageNumbers',
   says: 'Changes how the pages of a section are numbered, and where they start. To show the number, put { "field": "page" } into a header or footer',
   input: taking({
-    section: Schema.optional(At.annotate({ description: 'Left out, every section' })),
+    section: Schema.optional(At).annotate({ description: 'Left out, every section' }),
     look: Schema.optional(Schema.Literals(['1', 'i', 'I', 'a', 'A'])),
     start: Schema.optional(
-      Schema.NullOr(Schema.Int.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(32_767))).annotate({
-        description: 'The first number. null goes on from the section before',
-      }),
-    ),
+      Schema.NullOr(Schema.Int.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(32_767))),
+    ).annotate({
+      description: 'The first number. null goes on from the section before',
+    }),
   }),
   resolve: (doc, input, context) => {
     const one = input.section === undefined ? undefined : sectionAt(doc, input.section),

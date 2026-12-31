@@ -1,4 +1,4 @@
-import { Schema } from 'effect'
+import { Effect, Schema } from 'effect'
 import { taking, jsonSchema } from '@office/core'
 import type { Asked } from './example-agent.ts'
 
@@ -81,8 +81,8 @@ const instructions: readonly string[] = [
   'For documents the title is inserted automatically. Use heading paragraphs to separate sections. For decks provide one short title and concise body per slide. Separate points with newlines.',
 ]
 
-function checkFile(file: File): void {
-  if (file.title.trim() === '') throw new ChatFailure('Give each file a title.')
+function checkFile(file: File): ChatFailure | undefined {
+  if (file.title.trim() === '') return new ChatFailure({ message: 'Give each file a title.' })
   if (file.type === 'spreadsheet' && 'chart' in file) {
     const [head, ...rows] = file.rows
     if (
@@ -99,10 +99,10 @@ function checkFile(file: File): void {
           row.slice(1).some((v) => typeof v !== 'number' && !(typeof v === 'string' && v.startsWith('='))),
       )
     ) {
-      throw new ChatFailure('The chart needs a header row, category labels and matching numeric columns.')
+      return new ChatFailure({ message: 'The chart needs a header row, category labels and matching numeric columns.' })
     }
   }
-  if (file.type !== 'deck') return
+  if (file.type !== 'deck') return undefined
   for (const item of file.slides) {
     if ('body' in item) continue
     const { kind, labels, series } = item,
@@ -113,7 +113,7 @@ function checkFile(file: File): void {
         (line) => line.name.trim() === '' || line.name.trim().startsWith('=') || line.values.length !== labels.length,
       )
     )
-      throw new ChatFailure('The slide chart needs a named value for each category.')
+      return new ChatFailure({ message: 'The slide chart needs a named value for each category.' })
     if (kind === 'pie' || kind === 'pareto') {
       const values = series[0]?.values ?? []
       if (
@@ -122,9 +122,10 @@ function checkFile(file: File): void {
         values.some((v) => v < 0) ||
         (kind === 'pareto' && new Set(names).size !== names.length)
       )
-        throw new ChatFailure('Use one nonnegative series with a positive total and distinct categories.')
+        return new ChatFailure({ message: 'Use one nonnegative series with a positive total and distinct categories.' })
     }
   }
+  return undefined
 }
 
 export function editsFor(file: File): readonly Readonly<Record<string, unknown>>[] {
@@ -174,7 +175,10 @@ export function editsFor(file: File): readonly Readonly<Record<string, unknown>>
   ]
 }
 
-export class ChatFailure extends Error {}
+export class ChatFailure extends Schema.TaggedError<ChatFailure>()('ChatFailure', {
+  message: Schema.String,
+  cause: Schema.optional(Schema.Defect()),
+}) {}
 export function requestFor({ text, history }: Asked) {
   return {
     model,
@@ -187,36 +191,41 @@ export function requestFor({ text, history }: Asked) {
   }
 }
 
-export type Responses = (request: object, signal: AbortSignal) => Promise<Response>
-export async function generate(respond: Responses, asked: Asked, signal: AbortSignal): Promise<Plan> {
-  return planFrom(await respond(requestFor(asked), signal))
-}
+export type Responses = (request: object, signal: AbortSignal) => Effect.Effect<Response>
+export const generate = Effect.fn('generate')(function* (respond: Responses, asked: Asked, signal: AbortSignal) {
+  return yield* planFrom(yield* respond(requestFor(asked), signal))
+})
 export function openAI(key: string): Responses {
   return (request, signal) =>
-    fetch(endpoint, {
-      method: 'POST',
-      signal: AbortSignal.any([signal, AbortSignal.timeout(120_000)]),
-      redirect: 'error',
-      headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
-      body: JSON.stringify(request),
-    })
+    Effect.promise(() =>
+      fetch(endpoint, {
+        method: 'POST',
+        signal: AbortSignal.any([signal, AbortSignal.timeout(120_000)]),
+        redirect: 'error',
+        headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
+        body: JSON.stringify(request),
+      }),
+    )
 }
 
-export async function planFrom(response: Response): Promise<Plan> {
-  const plan = await outputOf(response, Plan)
-  for (const file of plan.files) checkFile(file)
+export const planFrom = Effect.fn('planFrom')(function* (response: Response) {
+  const plan = yield* outputOf(response, Plan)
+  for (const file of plan.files) {
+    const wrong = checkFile(file)
+    if (wrong !== undefined) return yield* wrong
+  }
   return plan
-}
-export async function outputOf<T>(response: Response, schema: Schema.Codec<T, unknown>): Promise<T> {
+})
+export const outputOf = Effect.fn('outputOf')(function* <T>(response: Response, schema: Schema.Codec<T, unknown>) {
   if (!response.ok)
-    throw new ChatFailure(
-      `OpenAI returned HTTP ${response.status}. ${response.status === 429 ? 'Check the API usage limit or try again later.' : response.status === 401 ? 'Check the server API key and project region.' : 'Please try again.'}`,
-    )
-  const answer = Schema.decodeUnknownSync(Answer)(await response.json())
+    return yield* new ChatFailure({
+      message: `OpenAI returned HTTP ${response.status}. ${response.status === 429 ? 'Check the API usage limit or try again later.' : response.status === 401 ? 'Check the server API key and project region.' : 'Please try again.'}`,
+    })
+  const answer = Schema.decodeUnknownSync(Answer)(yield* Effect.promise(() => response.json()))
   const output = answer.output
     .find((item) => item.type === 'message')
     ?.content?.find((part) => part.type === 'output_text')?.text
   if (answer.status !== 'completed' || output === undefined)
-    throw new ChatFailure('OpenAI could not finish this response. Try a smaller request.')
+    return yield* new ChatFailure({ message: 'OpenAI could not finish this response. Try a smaller request.' })
   return Schema.decodeUnknownSync(schema)(JSON.parse(output))
-}
+})

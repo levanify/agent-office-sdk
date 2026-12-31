@@ -1,4 +1,4 @@
-import { taking, Amount, lastingId, lastingText, record } from '@office/core'
+import { listOf, Amount, lastingId, lastingText, record } from '@office/core'
 import { base64, fromBase64 } from '@office/draw'
 import { Schema } from 'effect'
 import { withinCrop } from './image-geometry.ts'
@@ -22,32 +22,32 @@ export function validAsset(value: Asset): boolean {
 }
 const image = record({ id: ImageId, target: Target, box: Frame, asset, angle: Schema.optional(Amount) })
 export type Picture = typeof image.Type & { readonly clip?: typeof Frame.Type }
-const input = taking({
+const input = record({
   id: ImageId,
   page: Schema.Int.check(Schema.isGreaterThan(0)),
   box: Frame,
   asset: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(256)),
 })
-const bounds = taking({ id: ImageId, box: Frame })
+const bounds = record({ id: ImageId, box: Frame })
 const revision = Schema.Natural
-const crop = taking({ object: ImageId, clip: Schema.NullOr(Frame) })
-const ids = Schema.Array(ImageId).check(Schema.isMinLength(1), Schema.isMaxLength(128))
-const order = taking({ objects: ids, position: Schema.Literals(['front', 'back']) })
+const crop = record({ object: ImageId, clip: Schema.NullOr(Frame) })
+const ids = listOf(ImageId).check(Schema.isMinLength(1), Schema.isMaxLength(128))
+const order = record({ objects: ids, position: Schema.Literals(['front', 'back']) })
 export const CropPicture = crop
-export const ImageCrop = taking({ ...crop.fields, revision })
+export const ImageCrop = record({ ...crop.fields, revision })
 export type ImageCrop = typeof ImageCrop.Encoded
 export const OrderPictures = order
-export const ImageOrder = taking({ ...order.fields, revision })
+export const ImageOrder = record({ ...order.fields, revision })
 export type ImageOrder = typeof ImageOrder.Encoded
 export const CropUpdate = record({ object: ImageId, before: Schema.NullOr(Frame), after: Schema.NullOr(Frame) })
 export type CropUpdate = typeof CropUpdate.Type
 export const OrderUpdate = record({ target: Target, before: ids, after: ids })
 export type OrderUpdate = typeof OrderUpdate.Type
 export const NewImage = input
-export const InsertImage = taking({ ...input.fields, revision })
+export const InsertImage = record({ ...input.fields, revision })
 export type InsertImage = typeof InsertImage.Encoded
 export const ResizeImage = bounds
-export const SetImageBounds = taking({ ...bounds.fields, revision })
+export const SetImageBounds = record({ ...bounds.fields, revision })
 export type SetImageBounds = typeof SetImageBounds.Encoded
 export const ImageChange = record({ image, before: Schema.Boolean, after: Schema.Boolean })
 export type ImageChange = typeof ImageChange.Type

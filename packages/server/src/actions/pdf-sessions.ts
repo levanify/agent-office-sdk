@@ -1,3 +1,5 @@
+import { Effect } from 'effect'
+import { NeedMore } from '../artifacts/signals.ts'
 import { isRefusal, refuse, type actions, type Refusal } from '@office/core'
 import type { Navigation } from '@office/pdf'
 import { freshKey } from '../store/together/transaction.ts'
@@ -42,8 +44,13 @@ function move(
 
 export function pdfSessions() {
   const sessions = new Leases<Position>()
-  return (work: Work, call: Call, id: string, command: Motion): Answer | Refusal => {
-    const opened = work.file(id, 'main', 'save')
+  return Effect.fn('pdfSession')(function* (
+    work: Work,
+    call: Call,
+    id: string,
+    command: Motion,
+  ): Effect.fn.Return<Answer | Refusal, NeedMore> {
+    const opened = yield* work.file(id, 'main', 'save')
     if (isRefusal(opened)) return opened
     const project = opened.held.file.pdfViewport
     if (opened.type.name !== 'pdf' || project === undefined)
@@ -101,5 +108,5 @@ export function pdfSessions() {
       },
       [{ id, role: 'editor' }],
     )
-  }
+  })
 }
