@@ -137,13 +137,16 @@ export class SpacePlanner {
       return { categories: undefined, across, scale, x, y }
     }
     if (plot.kind !== 'axes') throw new Error('This kind has no axes')
-    const percent = isPercent(plot, on),
-      own = plot.groups.find((g) => g.on === on)?.series[0].values.format,
-      format = percent && axes.y.format?.linked !== false ? '0%' : formatOf(axes.y.format, own)
+    const shared = plot.second !== undefined && (plot.first.y.deleted === true || plot.second.y.deleted === true),
+      owner = shared ? (plot.first.y.deleted && !plot.second.y.deleted ? 'second' : 'first') : on,
+      axis = plot[owner]?.y ?? axes.y,
+      percent = isPercent(plot, owner),
+      own = plot.groups.find((g) => g.on === owner)?.series[0].values.format,
+      format = percent && axis.format?.linked !== false ? '0%' : formatOf(axis.format, own)
     const scale = numberScale(
-        axes.y,
-        { extent: valueExtent(plot, on, axes.y.log !== undefined, blanks), percent, apart: false },
-        this.#room(axes.y, flat, up, yStyle, format),
+        axis,
+        { extent: valueExtent(plot, shared ? 'both' : on, axis.log !== undefined, blanks), percent, apart: false },
+        this.#room(axis, flat, up, axis === axes.y ? yStyle : this.#words.style(axis.words), format),
       ),
       line = this.#line(xStyle),
       categories = categoriesOf(

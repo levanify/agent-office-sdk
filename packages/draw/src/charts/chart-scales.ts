@@ -133,13 +133,13 @@ export function stackOf(
 }
 export function valueExtent(
   plot: Extract<Plot, { readonly kind: 'axes' }>,
-  on: 'first' | 'second',
+  on: 'first' | 'second' | 'both',
   log: boolean,
   blanks: Blanks,
 ): Extent | undefined {
   const count = plot.rows.keys.length,
     seen: number[] = []
-  if (on === 'first' && plot.sharedPoints !== undefined) {
+  if (on !== 'second' && plot.sharedPoints !== undefined) {
     const { series, coordinate } = plot.sharedPoints
     for (const s of series) {
       for (const i of s.keys.keys()) {
@@ -150,7 +150,7 @@ export function valueExtent(
     }
   }
   for (const g of plot.groups) {
-    if (g.on !== on) continue
+    if (on !== 'both' && g.on !== on) continue
     for (const series of g.series) for (const end of errorExtent(series.kept, series.values.values)) seen.push(end)
     for (const list of stackOf(g, count, blanks).values())
       for (const s of list) if (typeof s !== 'string') seen.push(s.to)
