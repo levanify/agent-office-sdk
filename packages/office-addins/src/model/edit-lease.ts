@@ -1,5 +1,5 @@
-import { Effect, Fiber } from 'effect'
-import { answered, orRefused, type Asked } from './host-call.ts'
+import { Effect } from 'effect'
+import { answered, goingOn, orRefused, type Asked } from './host-call.ts'
 import type { ApprovalLog } from './activity.ts'
 import { frozen, isRefusal, refuse, type Refusal } from '@office/core'
 import { access, type HostProvider } from './read-lease.ts'
@@ -30,7 +30,7 @@ export function editLease<T>(
   if (action.selection !== undefined && action.selection !== permit.selection)
     return refuse('not_allowed', 'Select the approved object in the host.')
   const { live, revoke } = permit
-  let pending: Fiber.Fiber<T | Refusal> | undefined
+  let pending: Effect.Effect<T | Refusal> | undefined
   let finished = false
   const invoke = (operation: string, request: string) =>
     Effect.gen(function* () {
@@ -38,10 +38,10 @@ export function editLease<T>(
       if (!live()) return unavailable
       if (operation !== action.operation || request !== action.request)
         return refuse('not_allowed', 'Only the approved request may run.')
-      pending ??= Effect.runFork(
+      pending ??= goingOn(
         orRefused(Effect.map(run(live), frozen), () => refuse('locked', 'Inspect the host before retrying.')),
       )
-      const result = yield* Fiber.join(pending)
+      const result = yield* pending
       if (!live()) return unavailable
       if (!finished) log.record(action.operation, isRefusal(result) ? 'refused' : 'edited')
       finished = true

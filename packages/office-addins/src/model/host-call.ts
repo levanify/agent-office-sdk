@@ -1,7 +1,9 @@
 import type { Refusal } from '@office/core'
 import { Deferred, Effect, Schema } from 'effect'
 
-export class HostFailed extends Schema.TaggedError<HostFailed>()('HostFailed', { cause: Schema.Unknown }) {}
+export class HostFailed extends Schema.TaggedError<HostFailed, { readonly brand: unique symbol }>()('HostFailed', {
+  cause: Schema.Unknown,
+}) {}
 export type Asked<T> = Effect.Effect<T, HostFailed>
 interface Batch {
   readonly sync: () => Promise<unknown>
@@ -13,9 +15,13 @@ export const synced = (context: Batch): Asked<unknown> => asked(() => context.sy
 const guarded = <T>(work: Asked<T>): Asked<T> =>
   Effect.catchDefect(work, (cause) => Effect.fail(new HostFailed({ cause })))
 export const answered = <T>(work: Asked<T>): Promise<T> =>
-  Effect.runPromise(Effect.mapError(guarded(work), ({ cause }) => cause))
+  Effect.runPromise(Effect.catchTag(guarded(work), 'HostFailed', ({ cause }) => Effect.die(cause)))
 export const orRefused = <T>(work: Asked<T>, refusal: () => Refusal): Effect.Effect<T | Refusal> =>
   Effect.catchTag(guarded(work), 'HostFailed', () => Effect.sync(refusal))
+export function goingOn<T, E>(work: Effect.Effect<T, E>, end = Deferred.makeUnsafe<T, E>()): Effect.Effect<T, E> {
+  Effect.runFork(Deferred.into(work, end))
+  return Deferred.await(end)
+}
 export function atOnce<T, E>(work: Effect.Effect<T, E>): Effect.Effect<T, E> {
   let now: Deferred.Deferred<T, E> | undefined
   const forget = Effect.sync(() => {
@@ -23,10 +29,8 @@ export function atOnce<T, E>(work: Effect.Effect<T, E>): Effect.Effect<T, E> {
   })
   return Effect.suspend(() => {
     if (now !== undefined) return Deferred.await(now)
-    const end = Deferred.makeUnsafe<T, E>()
-    now = end
-    Effect.runFork(Deferred.into(Effect.ensuring(work, forget), end))
-    return Deferred.await(end)
+    now = Deferred.makeUnsafe<T, E>()
+    return goingOn(Effect.ensuring(work, forget), now)
   })
 }
 export const inHost = <Context, T>(
