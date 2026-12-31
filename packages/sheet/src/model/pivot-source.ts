@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { UserText } from '@office/core'
 import { lower } from '@office/draw'
 import { quotedSheet, writeBox } from './address.ts'
@@ -8,7 +9,9 @@ import type { Pivot, Table } from './sheet-parts.ts'
 import type { SheetReader, WorkbookReader } from './workbook.ts'
 
 export const rangeTableId = (sheet: SheetId, area: Area) =>
-  TableId.parse(`b_Range${sheet.slice(2)}R${area.fromRow}C${area.fromColumn}R${area.toRow}C${area.toColumn}`)
+  Schema.decodeUnknownSync(TableId)(
+    `b_Range${sheet.slice(2)}R${area.fromRow}C${area.fromColumn}R${area.toRow}C${area.toColumn}`,
+  )
 
 function numbered(heading: string, taken: ReadonlySet<string>): string {
   if (!taken.has(lower(heading))) return heading
@@ -30,12 +33,12 @@ export function rangeSource(sheet: SheetReader, area: Area): Table | undefined {
     if (cell?.formula !== undefined || typeof heading !== 'string' || heading.trim() === '' || heading.length > 255)
       return undefined
     const name = numbered(heading, names)
-    columns.push({ column, name: UserText.parse(name) })
+    columns.push({ column, name: Schema.decodeUnknownSync(UserText)(name) })
     names.add(lower(name))
   }
   return {
     id: rangeTableId(sheet.id, area),
-    name: UserText.parse(`${quotedSheet(sheet.name)}!${writeBox(box)}`),
+    name: Schema.decodeUnknownSync(UserText)(`${quotedSheet(sheet.name)}!${writeBox(box)}`),
     area,
     headings: true,
     totals: false,

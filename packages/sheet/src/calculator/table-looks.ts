@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import type { Box } from '../model/address.ts'
 import { boxIn } from '../model/boxes.ts'
 import { headingRowsOf } from '../model/pivot-fields.ts'
@@ -30,7 +31,8 @@ interface Placed {
   readonly box: Box
   readonly look: TableLook
 }
-const theme = (n: number, tint?: number): Colour => Colour.parse(tint === undefined ? { theme: n } : { theme: n, tint })
+const theme = (n: number, tint?: number): Colour =>
+  Schema.decodeUnknownSync(Colour)(tint === undefined ? { theme: n } : { theme: n, tint })
 const solid = (colour: Colour): Fill => ({ pattern: 'solid', colour })
 const thin = (colour: Colour): Line => ({ kind: 'thin', colour }),
   medium = (colour: Colour): Line => ({ kind: 'medium', colour })

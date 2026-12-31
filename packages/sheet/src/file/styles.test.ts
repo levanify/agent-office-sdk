@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { describe, expect, it } from 'vitest'
 import { Amount, UserText } from '@office/core'
 import { FixedColour } from '../model/style.ts'
@@ -50,9 +51,12 @@ describe('the styles of a file', () => {
     const style = {
       ...first,
       font: { ...first.font, bold: true },
-      fill: { pattern: 'solid', colour: { theme: Amount.parse(5), tint: Amount.parse(0.4) } },
-      borders: { left: { kind: 'thin', colour: { rgb: FixedColour.parse('#123456') } } },
-      numberFormat: UserText.parse('#,##0.00;[Red](#,##0.00)'),
+      fill: {
+        pattern: 'solid',
+        colour: { theme: Schema.decodeUnknownSync(Amount)(5), tint: Schema.decodeUnknownSync(Amount)(0.4) },
+      },
+      borders: { left: { kind: 'thin', colour: { rgb: Schema.decodeUnknownSync(FixedColour)('#123456') } } },
+      numberFormat: Schema.decodeUnknownSync(UserText)('#,##0.00;[Red](#,##0.00)'),
     } as const
     put(book, 'B1', { style: book.numberOfStyle(style) })
     const saved = written(book).bytes,
@@ -79,7 +83,9 @@ describe('the styles of a file', () => {
       book = opened(file),
       [first] = book.styles
     if (first === undefined) throw new Error('There is always one style')
-    put(book, 'A1', { style: book.numberOfStyle({ ...first, numberFormat: UserText.parse('0.000') }) })
+    put(book, 'A1', {
+      style: book.numberOfStyle({ ...first, numberFormat: Schema.decodeUnknownSync(UserText)('0.000') }),
+    })
     const saved = written(book).bytes
     expect(faultsIn(saved, file)).toEqual([])
     expect(opened(saved).style(cellAt(opened(saved), 'A1')?.style ?? 0).numberFormat).toBe('0.000')
@@ -108,7 +114,7 @@ describe('the styles of a file', () => {
         book,
         'A1',
         what === 'a typed cell'
-          ? { typed: Amount.parse(5) }
+          ? { typed: Schema.decodeUnknownSync(Amount)(5) }
           : { style: book.numberOfStyle({ ...first, font: { ...first.font, bold: true } }) },
       )
       const saved = written(book).bytes

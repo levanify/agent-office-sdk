@@ -1,5 +1,5 @@
-import { record, refuse, UserText, Amount, type Refusal } from '@office/core'
-import { z } from 'zod'
+import { taking, record, refuse, UserText, Amount, type Refusal } from '@office/core'
+import { Schema, Struct } from 'effect'
 import { acrossInFile, acrossKinds, downInFile, downKinds } from '../model/alignment-words.ts'
 import { CellStyle, Colour, Fill, FixedColour, Font, Line, lineKinds, patterns, type Borders } from '../model/style.ts'
 import { amount, without } from './lasting.ts'
@@ -18,129 +18,149 @@ export const themeNames = [
   'hyperlink',
   'followedHyperlink',
 ] as const
-const share = z.number().min(0).max(1),
-  fixed = z.string().regex(/^#[0-9A-Fa-f]{6}$/)
-export const ColourInput = z
-  .union([
-    fixed.describe('A fixed colour, such as #1F4E79'),
-    z.strictObject({ theme: z.enum(themeNames), lighter: share.optional(), darker: share.optional() }),
-  ])
-  .describe('Prefer one of the theme, such as {"theme":"accent1","lighter":0.4}')
-export type ColourInput = z.infer<typeof ColourInput>
+const share = Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(1)),
+  fixed = Schema.String.check(Schema.isPattern(/^#[0-9A-Fa-f]{6}$/))
+export const ColourInput = Schema.Union([
+  fixed.annotate({ description: 'A fixed colour, such as #1F4E79' }),
+  taking({ theme: Schema.Literals(themeNames), lighter: Schema.optional(share), darker: Schema.optional(share) }),
+]).annotate({ description: 'Prefer one of the theme, such as {"theme":"accent1","lighter":0.4}' })
+export type ColourInput = typeof ColourInput.Type
 export function colourOf(asked: ColourInput): Colour {
-  if (typeof asked === 'string') return { rgb: FixedColour.parse(asked.toUpperCase()) }
+  if (typeof asked === 'string') return { rgb: Schema.decodeUnknownSync(FixedColour)(asked.toUpperCase()) }
   const tint = asked.lighter ?? -(asked.darker ?? 0)
   return { theme: amount(themeNames.indexOf(asked.theme)), ...(tint === 0 ? {} : { tint: amount(tint) }) }
 }
-export const LineInput = z
-  .union([z.enum(lineKinds), z.strictObject({ kind: z.enum(lineKinds), colour: ColourInput.optional() })])
-  .nullable()
-  .describe('A line such as thin, or {"kind":"thin","colour":{"theme":"accent1"}}. null removes it')
-const lineOf = (line: z.infer<typeof LineInput>): Line =>
+export const LineInput = Schema.NullOr(
+  Schema.Union([
+    Schema.Literals(lineKinds),
+    taking({ kind: Schema.Literals(lineKinds), colour: Schema.optional(ColourInput) }),
+  ]),
+).annotate({ description: 'A line such as thin, or {"kind":"thin","colour":{"theme":"accent1"}}. null removes it' })
+const lineOf = (line: typeof LineInput.Type): Line =>
   line === null
     ? { kind: 'none' }
     : typeof line === 'string'
       ? { kind: line, ...(line === 'none' ? {} : { colour: { auto: true } as const }) }
       : { kind: line.kind, colour: line.colour === undefined ? { auto: true } : colourOf(line.colour) }
 
-export const StyleInput = z.strictObject({
-  font: z
-    .strictObject({
-      name: z.string().min(1).max(31),
-      size: z.number().min(1).max(409),
-      bold: z.boolean(),
-      italic: z.boolean(),
-      strike: z.boolean(),
-      underline: z.enum(['none', 'single', 'double', 'singleAccounting', 'doubleAccounting']),
-      raised: z.enum(['none', 'superscript', 'subscript']),
-      colour: ColourInput.nullable(),
-    })
-    .partial()
-    .optional(),
-  fill: z
-    .union([
-      ColourInput,
-      z.strictObject({ pattern: z.enum(patterns), colour: ColourInput.optional(), back: ColourInput.optional() }),
-    ])
-    .nullable()
-    .optional()
-    .describe('The colour behind the cells. null removes it'),
-  borders: z
-    .strictObject({
-      all: LineInput,
-      outline: LineInput,
-      inside: LineInput,
-      left: LineInput,
-      right: LineInput,
-      top: LineInput,
-      bottom: LineInput,
-      diagonalUp: LineInput,
-      diagonalDown: LineInput,
-    })
-    .partial()
-    .optional(),
-  numberFormat: z
-    .string()
-    .max(255)
-    .nullable()
-    .optional()
-    .describe('An Excel number format, such as #,##0.0 or 0.0%. null gives General'),
-  alignment: z
-    .strictObject({
-      across: z.enum(acrossKinds),
-      down: z.enum(downKinds),
-      wrap: z.boolean(),
-      shrink: z.boolean(),
-      indent: z.int().min(0).max(250),
-      turn: z
-        .int()
-        .min(0)
-        .max(255)
-        .refine((turn) => turn <= 180 || turn === 255, 'Turn text by 0 to 180, or give 255 to stack the letters')
-        .describe('Degrees up to 90. 91 to 180 turn down, and 255 stacks the letters'),
-    })
-    .partial()
-    .optional(),
-  locked: z.boolean().optional().describe('Only matters on a protected sheet'),
-  hidden: z.boolean().optional().describe('Hides the formula on a protected sheet'),
+export const StyleInput = taking({
+  font: Schema.optional(
+    taking(
+      Struct.map(
+        taking({
+          name: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(31)),
+          size: Schema.Finite.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(409)),
+          bold: Schema.Boolean,
+          italic: Schema.Boolean,
+          strike: Schema.Boolean,
+          underline: Schema.Literals(['none', 'single', 'double', 'singleAccounting', 'doubleAccounting']),
+          raised: Schema.Literals(['none', 'superscript', 'subscript']),
+          colour: Schema.NullOr(ColourInput),
+        }).fields,
+        Schema.optional,
+      ),
+    ),
+  ),
+  fill: Schema.optional(
+    Schema.NullOr(
+      Schema.Union([
+        ColourInput,
+        taking({
+          pattern: Schema.Literals(patterns),
+          colour: Schema.optional(ColourInput),
+          back: Schema.optional(ColourInput),
+        }),
+      ]),
+    ).annotate({ description: 'The colour behind the cells. null removes it' }),
+  ),
+  borders: Schema.optional(
+    taking(
+      Struct.map(
+        taking({
+          all: LineInput,
+          outline: LineInput,
+          inside: LineInput,
+          left: LineInput,
+          right: LineInput,
+          top: LineInput,
+          bottom: LineInput,
+          diagonalUp: LineInput,
+          diagonalDown: LineInput,
+        }).fields,
+        Schema.optional,
+      ),
+    ),
+  ),
+  numberFormat: Schema.optional(
+    Schema.NullOr(Schema.String.check(Schema.isMaxLength(255))).annotate({
+      description: 'An Excel number format, such as #,##0.0 or 0.0%. null gives General',
+    }),
+  ),
+  alignment: Schema.optional(
+    taking(
+      Struct.map(
+        taking({
+          across: Schema.Literals(acrossKinds),
+          down: Schema.Literals(downKinds),
+          wrap: Schema.Boolean,
+          shrink: Schema.Boolean,
+          indent: Schema.Int.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(250)),
+          turn: Schema.Int.check(
+            Schema.isGreaterThanOrEqualTo(0),
+            Schema.isLessThanOrEqualTo(255),
+            Schema.makeFilter((turn) => turn <= 180 || turn === 255, {
+              message: 'Turn text by 0 to 180, or give 255 to stack the letters',
+            }),
+          ).annotate({ description: 'Degrees up to 90. 91 to 180 turn down, and 255 stacks the letters' }),
+        }).fields,
+        Schema.optional,
+      ),
+    ),
+  ),
+  locked: Schema.optional(Schema.Boolean.annotate({ description: 'Only matters on a protected sheet' })),
+  hidden: Schema.optional(Schema.Boolean.annotate({ description: 'Hides the formula on a protected sheet' })),
 })
-export type StyleInput = z.infer<typeof StyleInput>
+export type StyleInput = typeof StyleInput.Type
 const Sides = record({
-  left: Line.optional(),
-  right: Line.optional(),
-  top: Line.optional(),
-  bottom: Line.optional(),
-  across: Line.optional(),
-  down: Line.optional(),
-  up: Line.optional(),
-  falling: Line.optional(),
+  left: Schema.optional(Line),
+  right: Schema.optional(Line),
+  top: Schema.optional(Line),
+  bottom: Schema.optional(Line),
+  across: Schema.optional(Line),
+  down: Schema.optional(Line),
+  up: Schema.optional(Line),
+  falling: Schema.optional(Line),
 })
 export const StyleChange = record({
-  font: record({
-    name: UserText.optional(),
-    size: Amount.optional(),
-    bold: z.boolean().optional(),
-    italic: z.boolean().optional(),
-    strike: z.boolean().optional(),
-    underline: z.enum(['none', 'single', 'double', 'singleAccounting', 'doubleAccounting']).optional(),
-    raised: z.enum(['none', 'superscript', 'subscript']).optional(),
-    colour: Colour.nullable().optional(),
-  }).optional(),
-  fill: Fill.optional(),
-  borders: Sides.optional(),
-  numberFormat: UserText.optional(),
-  alignment: record({
-    across: z.enum(acrossInFile).optional(),
-    down: z.enum(downInFile).optional(),
-    wrap: z.boolean().optional(),
-    shrink: z.boolean().optional(),
-    indent: Amount.optional(),
-    turn: Amount.optional(),
-  }).optional(),
-  locked: z.boolean().optional(),
-  hidden: z.boolean().optional(),
+  font: Schema.optional(
+    record({
+      name: Schema.optional(UserText),
+      size: Schema.optional(Amount),
+      bold: Schema.optional(Schema.Boolean),
+      italic: Schema.optional(Schema.Boolean),
+      strike: Schema.optional(Schema.Boolean),
+      underline: Schema.optional(Schema.Literals(['none', 'single', 'double', 'singleAccounting', 'doubleAccounting'])),
+      raised: Schema.optional(Schema.Literals(['none', 'superscript', 'subscript'])),
+      colour: Schema.optional(Schema.NullOr(Colour)),
+    }),
+  ),
+  fill: Schema.optional(Fill),
+  borders: Schema.optional(Sides),
+  numberFormat: Schema.optional(UserText),
+  alignment: Schema.optional(
+    record({
+      across: Schema.optional(Schema.Literals(Object.values(acrossInFile))),
+      down: Schema.optional(Schema.Literals(Object.values(downInFile))),
+      wrap: Schema.optional(Schema.Boolean),
+      shrink: Schema.optional(Schema.Boolean),
+      indent: Schema.optional(Amount),
+      turn: Schema.optional(Amount),
+    }),
+  ),
+  locked: Schema.optional(Schema.Boolean),
+  hidden: Schema.optional(Schema.Boolean),
 })
-export type StyleChange = z.infer<typeof StyleChange>
+export type StyleChange = typeof StyleChange.Type
 
 export const formatForExcel = (code: string): string =>
   code.replace(/"[^"]*"|\\.|[_*].|\[[^\][]*\]|x+/gis, (part) => (/^x+$/i.test(part) ? `"${part}"` : part))
@@ -162,7 +182,7 @@ export function whyNotFormat(code: string): Refusal<'invalid'> | undefined {
 }
 export function changeFrom({ font, fill, borders, numberFormat, alignment, locked, hidden }: StyleInput): StyleChange {
   const lines = borders === undefined ? undefined : { ...sides(borders) }
-  return StyleChange.parse({
+  return Schema.decodeUnknownSync(StyleChange)({
     ...(font === undefined
       ? {}
       : {
@@ -200,12 +220,12 @@ export function changeFrom({ font, fill, borders, numberFormat, alignment, locke
     ...(hidden === undefined ? {} : { hidden }),
   })
 }
-function sides(lines: NonNullable<StyleInput['borders']>): z.infer<typeof Sides> {
-  const pick = (...list: readonly (z.infer<typeof LineInput> | undefined)[]): Line | undefined => {
+function sides(lines: NonNullable<StyleInput['borders']>): typeof Sides.Type {
+  const pick = (...list: readonly (typeof LineInput.Type | undefined)[]): Line | undefined => {
     const found = list.find((x) => x !== undefined)
     return found === undefined ? undefined : lineOf(found)
   }
-  return Sides.parse({
+  return Schema.decodeUnknownSync(Sides)({
     left: pick(lines.left, lines.outline, lines.all),
     right: pick(lines.right, lines.outline, lines.all),
     top: pick(lines.top, lines.outline, lines.all),
@@ -225,7 +245,7 @@ export interface Edges {
 export function changed(style: CellStyle, change: StyleChange, edges: Edges): CellStyle {
   const { fromFile: _fromFile, ...base } = style,
     { font, fill, borders, alignment, ...plain } = change
-  return CellStyle.parse({
+  return Schema.decodeUnknownSync(CellStyle)({
     ...base,
     ...without(plain),
     font: font === undefined ? base.font : fontWith(base.font, font),
@@ -237,7 +257,7 @@ export function changed(style: CellStyle, change: StyleChange, edges: Edges): Ce
 function fontWith(font: Font, { colour, ...rest }: NonNullable<StyleChange['font']>): Font {
   const { colour: old, scheme, ...base } = font,
     next = colour === undefined ? old : (colour ?? undefined)
-  return Font.parse({
+  return Schema.decodeUnknownSync(Font)({
     ...base,
     ...without(rest),
     ...without({ scheme: rest.name === undefined ? scheme : undefined, colour: next }),

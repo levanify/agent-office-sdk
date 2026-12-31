@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { areaName } from '../model/place.ts'
 import { isRefusal, refuse, type Refusal } from '@office/core'
 import type { Area } from '../model/cell.ts'
@@ -82,7 +83,7 @@ export function pageAfter(book: WorkbookReader, sheet: SheetReader, said: PageIn
         : { scale, fitWide: undefined, fitTall: undefined }
   const text = (next: PageInput['header'], old: string | undefined): string | undefined =>
     next === undefined ? old : next === null ? undefined : headingCode(next)
-  return Page.parse({
+  return Schema.decodeUnknownSync(Page)({
     ...page,
     ...flags,
     ...sized,

@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { UserText } from '@office/core'
 import { storeFormula } from '../calculator/formula-text.ts'
 import { whyBadName } from '../model/defined-name.ts'
@@ -129,7 +130,7 @@ export class LegacyLinks {
         names[i] = { text: name, sheet, is: 'unclear', ...(why === undefined ? {} : { why }) }
       } else
         definitions.push({
-          name: UserText.parse(name),
+          name: Schema.decodeUnknownSync(UserText)(name),
           hidden: isHidden,
           means: storeFormula(means),
           ...(sheet === undefined ? {} : { sheet: sheet.id }),

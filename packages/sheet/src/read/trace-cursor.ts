@@ -1,26 +1,27 @@
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { oneBy, turnedInto } from '@office/core'
 import { SheetId } from '../model/ids.ts'
 import type { TraceStep } from '@office/draw'
-const address = { sheet: SheetId, row: z.int(), column: z.int(), depth: z.int() } as const
-const Pending = z.discriminatedUnion('kind', [
-  z.object({ kind: z.literal('cell'), ...address }),
-  z.object({ kind: z.literal('range'), ...address, toRow: z.int(), toColumn: z.int() }),
-  z.object({ kind: z.literal('pivot'), ...address, offset: z.int().nonnegative() }),
-  z.object({ kind: z.literal('end'), id: z.string() }),
+const address = { sheet: SheetId, row: Schema.Int, column: Schema.Int, depth: Schema.Int } as const
+const Pending = oneBy('kind', [
+  Schema.Struct({ kind: Schema.Literal('cell'), ...address }),
+  Schema.Struct({ kind: Schema.Literal('range'), ...address, toRow: Schema.Int, toColumn: Schema.Int }),
+  Schema.Struct({ kind: Schema.Literal('pivot'), ...address, offset: Schema.Natural }),
+  Schema.Struct({ kind: Schema.Literal('end'), id: Schema.String }),
 ])
-export type Pending = z.infer<typeof Pending>
-const Step = z
-  .object({
-    place: z.string(),
-    pivotRow: z.string().optional(),
-    from: z.string(),
-    kind: z.enum(['linked', 'cited', 'no_source', 'calculated']).optional(),
-    value: z.string().optional(),
-    at: z.string().optional(),
-    link: z.string().optional(),
-    depth: z.int().optional(),
-  })
-  .transform(({ place, from, kind, depth, link, value, at, pivotRow }): TraceStep => ({
+export type Pending = typeof Pending.Type
+const Step = turnedInto(
+  Schema.Struct({
+    place: Schema.String,
+    pivotRow: Schema.optional(Schema.String),
+    from: Schema.String,
+    kind: Schema.optional(Schema.Literals(['linked', 'cited', 'no_source', 'calculated'])),
+    value: Schema.optional(Schema.String),
+    at: Schema.optional(Schema.String),
+    link: Schema.optional(Schema.String),
+    depth: Schema.optional(Schema.Int),
+  }),
+  ({ place, from, kind, depth, link, value, at, pivotRow }): TraceStep => ({
     place,
     from,
     ...(pivotRow === undefined ? {} : { pivotRow }),
@@ -29,11 +30,12 @@ const Step = z
     ...(link === undefined ? {} : { link }),
     ...(value === undefined ? {} : { value }),
     ...(at === undefined ? {} : { at }),
-  }))
-export const Cursor = z.object({
-  pending: z.array(Pending),
-  done: z.array(z.string()),
-  way: z.array(z.string()),
-  ready: z.array(Step),
-  root: z.int(),
+  }),
+)
+export const Cursor = Schema.Struct({
+  pending: Schema.Array(Pending),
+  done: Schema.Array(Schema.String),
+  way: Schema.Array(Schema.String),
+  ready: Schema.Array(Step),
+  root: Schema.Int,
 })

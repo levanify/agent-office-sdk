@@ -1,5 +1,5 @@
-import { isRefusal, refuse, type Refusal } from '@office/core'
-import { z } from 'zod'
+import { oneBy, taking, isRefusal, refuse, type Refusal } from '@office/core'
+import { Schema, Struct } from 'effect'
 import { columnLetters } from '../model/address.ts'
 import type { RuleId } from '../model/ids.ts'
 import { FormatRule } from '../model/sheet-parts.ts'
@@ -17,89 +17,107 @@ import { comparisons, Limit, limitFormula, limitsFor, plainFormula, ruleFormula 
 import { ColourInput, colourOf, LineInput, formatForExcel, whyNotFormat, changeFrom } from './style-input.ts'
 import type { Located } from './where.ts'
 
-const Look = z
-  .strictObject({
-    bold: z.boolean(),
-    italic: z.boolean(),
-    strike: z.boolean(),
-    underline: z.enum(['none', 'single', 'double']),
-    colour: ColourInput.describe('The colour of the text'),
-    fill: ColourInput.describe('The colour behind it'),
-    border: z.union([
-      LineInput,
-      z.strictObject({ left: LineInput, right: LineInput, top: LineInput, bottom: LineInput }).partial(),
-    ]),
-    numberFormat: z.string().min(1).max(255),
-  })
-  .partial()
-  .describe('How a cell looks when the rule holds, such as {"fill":"#FFC7CE","colour":"#9C0006"}')
-const End = z
-  .union([
-    z.enum(['min', 'max']),
-    z.strictObject({ at: z.enum(['num', 'percent', 'percentile']), value: z.number() }),
-    z.strictObject({ formula: z.string() }),
-  ])
-  .describe('min, max, {"at":"num","value":10}, {"at":"percentile","value":50}, or {"formula":"=$B$1"}')
+const Look = taking(
+  Struct.map(
+    taking({
+      bold: Schema.Boolean,
+      italic: Schema.Boolean,
+      strike: Schema.Boolean,
+      underline: Schema.Literals(['none', 'single', 'double']),
+      colour: ColourInput.annotate({ description: 'The colour of the text' }),
+      fill: ColourInput.annotate({ description: 'The colour behind it' }),
+      border: Schema.Union([
+        LineInput,
+        taking(
+          Struct.map(
+            taking({ left: LineInput, right: LineInput, top: LineInput, bottom: LineInput }).fields,
+            Schema.optional,
+          ),
+        ),
+      ]),
+      numberFormat: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(255)),
+    }).fields,
+    Schema.optional,
+  ),
+).annotate({ description: 'How a cell looks when the rule holds, such as {"fill":"#FFC7CE","colour":"#9C0006"}' })
+const End = Schema.Union([
+  Schema.Literals(['min', 'max']),
+  taking({ at: Schema.Literals(['num', 'percent', 'percentile']), value: Schema.Finite }),
+  taking({ formula: Schema.String }),
+]).annotate({
+  description: 'min, max, {"at":"num","value":10}, {"at":"percentile","value":50}, or {"formula":"=$B$1"}',
+})
 const looked = {
-  look: Look.optional(),
-  stop: z.boolean().optional().describe('Say true so that the rules after this one are not tried where it holds'),
+  look: Schema.optional(Look),
+  stop: Schema.optional(
+    Schema.Boolean.annotate({ description: 'Say true so that the rules after this one are not tried where it holds' }),
+  ),
 } as const
-export const RuleInput = z.discriminatedUnion('when', [
-  z.strictObject({
-    when: z.literal('formula'),
-    formula: z.string().min(2).describe('True or false for the first cell of the range, such as =$B3>$B$7'),
+export const RuleInput = oneBy('when', [
+  taking({
+    when: Schema.Literal('formula'),
+    formula: Schema.String.check(Schema.isMinLength(2)).annotate({
+      description: 'True or false for the first cell of the range, such as =$B3>$B$7',
+    }),
     ...looked,
   }),
-  z.strictObject({ when: z.literal('value'), is: z.enum(comparisons), value: Limit, and: Limit.optional(), ...looked }),
-  z.strictObject({
-    when: z.literal('text'),
-    is: z.enum(['contains', 'notContains', 'beginsWith', 'endsWith']),
-    text: z.string().min(1).max(255),
+  taking({
+    when: Schema.Literal('value'),
+    is: Schema.Literals(comparisons),
+    value: Limit,
+    and: Schema.optional(Limit),
     ...looked,
   }),
-  z.strictObject({
-    when: z.enum(['highest', 'lowest']),
-    count: z.int().min(1).max(1000),
-    percent: z.boolean().optional(),
+  taking({
+    when: Schema.Literal('text'),
+    is: Schema.Literals(['contains', 'notContains', 'beginsWith', 'endsWith']),
+    text: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(255)),
     ...looked,
   }),
-  z.strictObject({
-    when: z.literal('average'),
-    is: z.enum(['above', 'below']),
-    orEqual: z.boolean().optional(),
-    deviations: z.int().min(1).max(3).optional(),
+  taking({
+    when: Schema.Literals(['highest', 'lowest']),
+    count: Schema.Int.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(1000)),
+    percent: Schema.optional(Schema.Boolean),
     ...looked,
   }),
-  z.strictObject({ when: z.enum(['duplicates', 'unique', 'blanks', 'notBlanks', 'errors', 'noErrors']), ...looked }),
-  z.strictObject({ when: z.literal('date'), is: z.enum(datePeriods), ...looked }),
-  z.strictObject({
-    when: z.literal('colourScale'),
-    stops: z
-      .array(z.strictObject({ at: End, colour: ColourInput }))
-      .min(2)
-      .max(3),
+  taking({
+    when: Schema.Literal('average'),
+    is: Schema.Literals(['above', 'below']),
+    orEqual: Schema.optional(Schema.Boolean),
+    deviations: Schema.optional(Schema.Int.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(3))),
+    ...looked,
   }),
-  z.strictObject({
-    when: z.literal('bar'),
+  taking({ when: Schema.Literals(['duplicates', 'unique', 'blanks', 'notBlanks', 'errors', 'noErrors']), ...looked }),
+  taking({ when: Schema.Literal('date'), is: Schema.Literals(datePeriods), ...looked }),
+  taking({
+    when: Schema.Literal('colourScale'),
+    stops: Schema.Array(taking({ at: End, colour: ColourInput })).check(Schema.isMinLength(2), Schema.isMaxLength(3)),
+  }),
+  taking({
+    when: Schema.Literal('bar'),
     colour: ColourInput,
-    from: End.optional(),
-    to: End.optional(),
-    valueShown: z.boolean().optional(),
-    solid: z.boolean().optional().describe('One flat colour'),
-    negative: ColourInput.optional().describe('Bars below zero'),
-    outline: ColourInput.optional(),
-    axis: z.enum(['automatic', 'middle', 'none']).optional().describe('Line for zero'),
-    fromRight: z.boolean().optional(),
+    from: Schema.optional(End),
+    to: Schema.optional(End),
+    valueShown: Schema.optional(Schema.Boolean),
+    solid: Schema.optional(Schema.Boolean.annotate({ description: 'One flat colour' })),
+    negative: Schema.optional(ColourInput.annotate({ description: 'Bars below zero' })),
+    outline: Schema.optional(ColourInput),
+    axis: Schema.optional(Schema.Literals(['automatic', 'middle', 'none']).annotate({ description: 'Line for zero' })),
+    fromRight: Schema.optional(Schema.Boolean),
   }),
-  z.strictObject({
-    when: z.literal('icons'),
-    icons: z.enum(iconNames),
-    from: z.array(End).min(3).max(5).optional().describe('Where each icon begins, lowest first'),
-    reversed: z.boolean().optional(),
-    valueShown: z.boolean().optional(),
+  taking({
+    when: Schema.Literal('icons'),
+    icons: Schema.Literals(iconNames),
+    from: Schema.optional(
+      Schema.Array(End)
+        .check(Schema.isMinLength(3), Schema.isMaxLength(5))
+        .annotate({ description: 'Where each icon begins, lowest first' }),
+    ),
+    reversed: Schema.optional(Schema.Boolean),
+    valueShown: Schema.optional(Schema.Boolean),
   }),
 ])
-export type RuleInput = z.infer<typeof RuleInput>
+export type RuleInput = typeof RuleInput.Type
 type Wrong = Refusal<'invalid' | 'deleted'>
 type Stops = FormatRule['stops']
 export interface Making {
@@ -118,7 +136,7 @@ function lookOf({
   fill,
   border,
   numberFormat,
-}: z.infer<typeof Look>): Readonly<Record<string, unknown>> {
+}: typeof Look.Type): Readonly<Record<string, unknown>> {
   const font = { bold, italic, strike, underline },
     some = Object.values(font).some((v) => v !== undefined),
     sided = typeof border === 'object' && border !== null && !('kind' in border),
@@ -136,7 +154,7 @@ function lookOf({
 const looseCell = /(?<![\w.$])(?:[a-z]{1,3}\$?\d{1,7}|\$[a-z]{1,3}\d{1,7})(?![\w.(])/i
 function stopsFrom(
   { book, at }: Making,
-  ends: readonly { readonly end: z.infer<typeof End>; readonly colour?: ColourInput }[],
+  ends: readonly { readonly end: typeof End.Type; readonly colour?: ColourInput }[],
 ): Stops | Wrong {
   const found: Stops[number][] = []
   for (const { end, colour } of ends) {
@@ -174,7 +192,7 @@ function barFrom({
   }
   return Object.keys(bar).length === 0 ? undefined : bar
 }
-const evenly = (count: number): readonly z.infer<typeof End>[] =>
+const evenly = (count: number): readonly (typeof End.Type)[] =>
   Array.from({ length: count }, (_, i) => ({
     at: 'percent' as const,
     value: count === 3 ? ([0, 33, 67][i] ?? 0) : (i * 100) / count,
@@ -291,7 +309,7 @@ export function ruleFrom(making: Making, rule: RuleInput): FormatRule | Wrong {
   if (isRefusal(parts)) return parts
   if (wrong !== undefined) return wrong
   if (look !== undefined && Object.values(look).every((v) => v === undefined)) return lookMissing()
-  return FormatRule.parse({
+  return Schema.decodeUnknownSync(FormatRule)({
     formulas: [],
     stops: [],
     ...parts,

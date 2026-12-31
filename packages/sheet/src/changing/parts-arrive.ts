@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import type { Box } from '../model/address.ts'
 import { areaIn, boxIn, contains, meet, shifted } from '../model/boxes.ts'
 import type { Area, Cell, StoredFormula } from '../model/cell.ts'
@@ -227,7 +228,7 @@ export function partsArrive(
 export function newRule(to: Recording, seed: string, next: () => number): RuleId {
   const used = new Set(to.book.sheets.flatMap((s) => [...s.parts.formatRules, ...s.parts.inputRules]).map((r) => r.id))
   for (;;) {
-    const id = RuleId.parse(`e_${seed}${next().toString(36)}`)
+    const id = Schema.decodeUnknownSync(RuleId)(`e_${seed}${next().toString(36)}`)
     if (!used.has(id)) return id
   }
 }

@@ -1,3 +1,5 @@
+import { Result } from 'effect'
+import { readAs } from '@office/core'
 import { useState, type ReactNode } from 'react'
 import { calendarOf } from '@office/draw'
 import { Chosen, Entry, Press, Tick, useRead } from '@office/draw/editor'
@@ -51,7 +53,8 @@ export function PivotAnalysis({
   const periods = useRead(view.host, ({ reader }) => dateOptions(reader, table, date, unit))
   const first = from ?? periods[0]?.from ?? '',
     last = through ?? periods.at(-1)?.through ?? ''
-  const valid = calendarDate.safeParse(first).success && calendarDate.safeParse(last).success && first <= last
+  const valid =
+    Result.isSuccess(readAs(calendarDate, first)) && Result.isSuccess(readAs(calendarDate, last)) && first <= last
   const startPeriod = periods.findIndex((d) => d.through >= first)
   const changeUnit = (next: TimelineUnit) => {
     setUnit(next)

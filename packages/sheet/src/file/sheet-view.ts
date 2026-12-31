@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import {
   attribute,
   child,
@@ -23,7 +24,7 @@ export function readView(source: SheetSource): ViewPart {
     pane = child(view, 'pane'),
     outline = child(source.one('sheetPr'), 'outlinePr'),
     frozen = (attribute(pane, 'state') ?? '').startsWith('frozen')
-  return ViewPart.parse({
+  return Schema.decodeUnknownSync(ViewPart)({
     ...(flagAt(outline, 'summaryBelow') === false ? { summaryAbove: true } : {}),
     ...(flagAt(outline, 'summaryRight') === false ? { summaryLeft: true } : {}),
     frozenRows: frozen ? (numberAt(pane, 'ySplit') ?? 0) : 0,

@@ -1,6 +1,6 @@
 import { record, refuse } from '@office/core'
 import { ChartStep } from '@office/draw'
-import { type z } from 'zod'
+import { Schema } from 'effect'
 import { boxIn, contains, crosses } from '../model/boxes.ts'
 import type { Area, Scalar } from '../model/cell.ts'
 import { SheetId } from '../model/ids.ts'
@@ -54,13 +54,13 @@ export function output(
 
 export const outputFields = {
   sheet: SheetId,
-  old: Pivot.optional(),
-  next: Pivot.optional(),
+  old: Schema.optional(Pivot),
+  next: Schema.optional(Pivot),
   writes: Writes,
-  plot: ChartStep.optional(),
+  plot: Schema.optional(ChartStep),
 } as const
 export const Change = record(outputFields)
-export type Change = z.infer<typeof Change>
+export type Change = typeof Change.Type
 export const linkedTo = (book: WorkbookReader, sheet: SheetId, area: Area) =>
   book.sheets.flatMap((target) =>
     (target.parts.pivots ?? [])

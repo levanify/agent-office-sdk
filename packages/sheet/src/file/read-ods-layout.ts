@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { Amount } from '@office/core'
 import type { Element } from '@office/ooxml'
 import type { Box } from '../model/address.ts'
@@ -15,10 +16,10 @@ const usualWidth = 8.43,
   mostSizes = 2_000_000,
   mostMergedColumns = 4_000_000
 const lineOf = (size: number | undefined, hidden: boolean): LineSize =>
-  LineSize.parse({
-    ...(size === undefined ? {} : { size: Amount.parse(size) }),
+  Schema.decodeUnknownSync(LineSize)({
+    ...(size === undefined ? {} : { size: Schema.decodeUnknownSync(Amount)(size) }),
     hidden,
-    level: Amount.parse(0),
+    level: Schema.decodeUnknownSync(Amount)(0),
     folded: false,
   })
 export class OdsRoom {
@@ -63,7 +64,7 @@ export class OdsLayout {
       })),
       rest = sized.find((run) => run.to - run.from >= wholeSheet)?.size,
       standard = rest ?? usualWidth
-    if (rest !== undefined) this.#sheet.putPart('standardWidth', Amount.parse(standard))
+    if (rest !== undefined) this.#sheet.putPart('standardWidth', Schema.decodeUnknownSync(Amount)(standard))
     this.#hides ||= sized.some((run) => run.hidden)
     for (const { from, to, size, hidden } of sized)
       if (hidden || (size !== undefined && size !== standard)) {

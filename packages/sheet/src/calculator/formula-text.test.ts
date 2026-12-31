@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { UserText, isRefusal } from '@office/core'
 import { describe, expect, it } from 'vitest'
 import type { Formula } from '../model/cell.ts'
@@ -8,10 +9,10 @@ import { writtenWorkbook } from './written-workbook.ts'
 const book = writtenWorkbook({ sheets: { Main: {}, 'Two words': {}, Third: {}, "It's": {} } }),
   [main, two] = book.sheets
 if (main === undefined || two === undefined) throw new Error('The workbook has four sheets')
-const name = (text: string): UserText => UserText.parse(text)
+const name = (text: string): UserText => Schema.decodeUnknownSync(UserText)(text)
 book.putPart(main.id, 'tables', [
   {
-    id: TableId.parse('b_1'),
+    id: Schema.decodeUnknownSync(TableId)('b_1'),
     name: name('Sales'),
     area: { fromRow: rowKey(1), fromColumn: columnKey(1), toRow: rowKey(5), toColumn: columnKey(3) },
     headings: true,

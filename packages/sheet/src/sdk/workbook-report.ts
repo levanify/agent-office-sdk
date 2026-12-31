@@ -1,4 +1,7 @@
 import {
+  named,
+  taking,
+  readAs,
   isRefusal,
   refuse,
   type OfficeActionClient,
@@ -6,27 +9,23 @@ import {
   type Refusal,
   type actions,
 } from '@office/core'
-import { z } from 'zod'
+import { Result, Schema } from 'effect'
 import { quotedSheet, readSpot, writeBox } from '../model/address.ts'
 
-const inputName = z.string().regex(/^[a-zA-Z][a-zA-Z0-9_]{0,63}$/u)
-const value = z.union([z.number(), z.boolean(), z.string().max(2000), z.null()])
-const report = z
-  .strictObject({
-    id: z.string().min(1).max(200),
-    revision: z.int().nonnegative(),
-    changeId: z.string().min(1).max(100),
-    mode: z.enum(['preview', 'apply']),
-    recipe: z
-      .array(z.strictObject({ input: inputName, at: z.string().min(1).max(2000) }).readonly())
-      .min(1)
-      .max(64)
-      .readonly(),
-    inputs: z.record(inputName, value).readonly(),
-  })
-  .readonly()
-export type WorkbookReport = z.output<typeof report>
-type Outcome = z.output<typeof actions.edit.reply> | Refusal
+const inputName = Schema.String.check(Schema.isPattern(/^[a-zA-Z][a-zA-Z0-9_]{0,63}$/u))
+const value = Schema.Union([Schema.Finite, Schema.Boolean, Schema.String.check(Schema.isMaxLength(2000)), Schema.Null])
+const report = taking({
+  id: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(200)),
+  revision: Schema.Natural,
+  changeId: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(100)),
+  mode: Schema.Literals(['preview', 'apply']),
+  recipe: Schema.Array(
+    taking({ input: inputName, at: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(2000)) }),
+  ).check(Schema.isMinLength(1), Schema.isMaxLength(64)),
+  inputs: named(inputName, value),
+})
+export type WorkbookReport = typeof report.Type
+type Outcome = typeof actions.edit.reply.Type | Refusal
 type Prepared = PreparedAction<Outcome> | Refusal
 
 function changes({ recipe, inputs }: WorkbookReport) {
@@ -62,11 +61,11 @@ function changes({ recipe, inputs }: WorkbookReport) {
   return [...cells, { edit: 'recalculate' }]
 }
 export async function prepareReport(client: OfficeActionClient, input: WorkbookReport): Promise<Prepared> {
-  const parsed = report.safeParse(input)
-  if (!parsed.success)
+  const parsed = readAs(report, input)
+  if (Result.isFailure(parsed))
     return refuse('invalid', 'Provide a workbook, revision, change ID and 1 to 64 named scalar inputs')
-  const { id, mode, revision, changeId } = parsed.data
-  const edits = changes(parsed.data)
+  const { id, mode, revision, changeId } = parsed.success
+  const edits = changes(parsed.success)
   if (isRefusal(edits)) return edits
   const access = await client.act('fetch', { id, what: 'capabilities', limit: 500 })
   if (isRefusal(access)) return access

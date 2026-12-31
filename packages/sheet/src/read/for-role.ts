@@ -1,4 +1,6 @@
 import {
+  giving,
+  readAs,
   frozen,
   UserText,
   type ArtifactId,
@@ -8,7 +10,7 @@ import {
   type StoredEdit,
 } from '@office/core'
 import { chartSigners, Margin, type PictureCutter } from '@office/draw'
-import { z } from 'zod'
+import { Result, Schema } from 'effect'
 import { loadFormula } from '../calculator/formula-text.ts'
 import { FormulaReads } from '../file/formula-reads.ts'
 import { cleanBook, foundIn } from '../file/clean-copy.ts'
@@ -85,11 +87,11 @@ function shownTo(
   })
   return {
     ...clean,
-    title: UserText.parse(title ?? book.title),
+    title: Schema.decodeUnknownSync(UserText)(title ?? book.title),
     sheets,
     ...foundIn(sheets),
     margin: new Margin({ links, sources, comments: role === 'commenter' ? comments : [] }),
-    outside: book.outside.map(({ number }) => ({ number, name: UserText.parse('') })),
+    outside: book.outside.map(({ number }) => ({ number, name: Schema.decodeUnknownSync(UserText)('') })),
   }
 }
 function leaving(book: WorkbookReader): WorkbookReader {
@@ -209,10 +211,13 @@ const seenByAll: ReadonlySet<string> = new Set([
   'rename',
 ])
 const namesOtherBook = /\[[^\]["]+\][^\]["]*!/
-const Marginal = z.looseObject({ links: z.array(z.unknown()).optional(), sources: z.array(z.unknown()).optional() })
+const Marginal = giving({
+  links: Schema.optional(Schema.Array(Schema.Unknown)),
+  sources: Schema.optional(Schema.Array(Schema.Unknown)),
+})
 const bringsSourcesBack = ({ edit, recorded }: StoredEdit): boolean => {
-  const its = edit === 'putMarginBack' ? Marginal.safeParse(recorded) : undefined
-  return its?.success === true && (its.data.links ?? its.data.sources) !== undefined
+  const its = edit === 'putMarginBack' ? readAs(Marginal, recorded) : undefined
+  return its !== undefined && Result.isSuccess(its) && (its.success.links ?? its.success.sources) !== undefined
 }
 function namesUnseen(book: WorkbookReader, text: string): boolean {
   const said = new Set(text.toLowerCase().split(/[^\p{L}\p{N}_.]+/u)),
@@ -244,19 +249,19 @@ export function changeFor(recorded: Recorded, role: Role, after: WorkbookReader)
     return 'open it again'
   return frozen({ ...recorded, edits: shown, undo: [], resultsBefore: undefined })
 }
-const By = z.looseObject({ by: z.string() }),
-  Signed = z.looseObject({ by: z.string(), byName: z.string() }),
-  InSource = z.looseObject({ source: By }),
-  Confirmed = z.looseObject({ links: z.array(z.looseObject({ confirmedBy: z.string().optional() })) })
+const By = giving({ by: Schema.String }),
+  Signed = giving({ by: Schema.String, byName: Schema.String }),
+  InSource = giving({ source: By }),
+  Confirmed = giving({ links: Schema.Array(giving({ confirmedBy: Schema.optional(Schema.String) })) })
 export const signedBy = (edits: readonly StoredEdit[]): readonly string[] =>
   edits.flatMap(({ recorded }) => {
-    const own = Signed.safeParse(recorded),
-      source = InSource.safeParse(recorded),
-      links = Confirmed.safeParse(recorded)
+    const own = readAs(Signed, recorded),
+      source = readAs(InSource, recorded),
+      links = readAs(Confirmed, recorded)
     return [
-      ...(own.success ? [own.data.by] : []),
-      ...(source.success ? [source.data.source.by] : []),
-      ...(links.success ? links.data.links.flatMap((l) => l.confirmedBy ?? []) : []),
+      ...(Result.isSuccess(own) ? [own.success.by] : []),
+      ...(Result.isSuccess(source) ? [source.success.source.by] : []),
+      ...(Result.isSuccess(links) ? links.success.links.flatMap((l) => l.confirmedBy ?? []) : []),
       ...chartSigners(recorded),
     ]
   })

@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import {
   attribute,
   child,
@@ -36,7 +37,7 @@ export function readPage(source: SheetSource, names: PrintNames): Page {
     const e = child(words, name)
     return e === undefined ? undefined : readEscaped(textOf(e))
   }
-  return Page.parse({
+  return Schema.decodeUnknownSync(Page)({
     landscape: attribute(setup, 'orientation') === 'landscape',
     paper: numberAt(setup, 'paperSize') ?? 1,
     ...given('scale', fits ? undefined : numberAt(setup, 'scale')),

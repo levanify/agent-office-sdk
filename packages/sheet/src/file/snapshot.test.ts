@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { describe, expect, it } from 'vitest'
 import { writtenWorkbook } from '../calculator/written-workbook.ts'
 import { unpackFiles } from '@office/ooxml'
@@ -65,7 +66,10 @@ describe('our own saved form', () => {
     putFormula(book, 'I1', '=A1', { state: 'missing' })
     put(book, 'J1', {
       typed: 'red bold',
-      rich: [{ text: UserText.parse('red ') }, { text: UserText.parse('bold'), font: { bold: true } }],
+      rich: [
+        { text: Schema.decodeUnknownSync(UserText)('red ') },
+        { text: Schema.decodeUnknownSync(UserText)('bold'), font: { bold: true } },
+      ],
     })
     const saved = saveSnapshot(book),
       again = openSnapshot(saved),
@@ -161,15 +165,15 @@ describe('a new workbook', () => {
     const [sheet] = book.sheets
     if (sheet === undefined) throw new Error('It has a sheet')
     book.putRowSize(sheet.id, rowKey(2), {
-      size: Amount.parse(40),
+      size: Schema.decodeUnknownSync(Amount)(40),
       hidden: false,
-      level: Amount.parse(0),
+      level: Schema.decodeUnknownSync(Amount)(0),
       folded: false,
     })
     book.putColumnSize(sheet.id, columnKey(2), {
-      size: Amount.parse(25),
+      size: Schema.decodeUnknownSync(Amount)(25),
       hidden: false,
-      level: Amount.parse(1),
+      level: Schema.decodeUnknownSync(Amount)(1),
       folded: false,
     })
     const saved = written(book).bytes,

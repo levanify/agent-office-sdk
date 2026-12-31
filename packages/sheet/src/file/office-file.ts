@@ -1,3 +1,4 @@
+import { Result } from 'effect'
 import { pivotsLeftAsValues } from './pivots-left-as-values.ts'
 import { readXlsb } from './read-xlsb.ts'
 import { readXls } from './read-xls.ts'
@@ -6,6 +7,7 @@ import { scenarioProblem } from './scenarios.ts'
 import type { PictureCutter } from '@office/draw'
 import { delimitedBytes } from './csv-text.ts'
 import {
+  readAs,
   type DelimitedInput,
   type DelimitedOutput,
   delimitedInput,
@@ -51,7 +53,7 @@ export function arrive(bytes: Uint8Array, name: string, settings?: DelimitedInpu
   const title = beforeEnding(name),
     isPlain = /\.(csv|tsv|txt)$/i.test(name)
   try {
-    if (settings !== undefined && (!isPlain || !delimitedInput.safeParse(settings).success))
+    if (settings !== undefined && (!isPlain || Result.isFailure(readAs(delimitedInput, settings))))
       return refuse('invalid', 'Choose delimited settings only for a text worksheet upload')
     if (isPlain)
       return {
@@ -131,7 +133,10 @@ export function leaveAsCsv(
   format: 'csv' | 'tsv' = 'csv',
   settings?: DelimitedOutput,
 ): Left | Refusal<'too_large' | 'invalid'> {
-  if (!['csv', 'tsv'].includes(format) || (settings !== undefined && !delimitedOutput.safeParse(settings).success))
+  if (
+    !['csv', 'tsv'].includes(format) ||
+    (settings !== undefined && Result.isFailure(readAs(delimitedOutput, settings)))
+  )
     return refuse('invalid', 'Choose CSV or TSV with a supported encoding and number locale')
   const encoding = settings?.encoding ?? 'utf-8'
   const pictures = [...(book.sheet(sheet)?.filledRows.values() ?? [])].some((cells) =>

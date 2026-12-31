@@ -1,12 +1,12 @@
 import { Amount, UserText, trusted } from '@office/core'
-import type { z } from 'zod'
+import { Schema } from 'effect'
 import { errorsInFiles, type Result, type Scalar, type Typed } from '../model/cell.ts'
 import type { Content } from './step.ts'
 
 type LastingScalar = NonNullable<Content['typed']> | null
 type LastingResult = NonNullable<Content['result']>
-export const amount: (n: number) => z.infer<typeof Amount> = trusted(Amount)
-export const words = (text: string): UserText => UserText.parse(text)
+export const amount: (n: number) => typeof Amount.Type = trusted(Amount)
+export const words = (text: string): UserText => Schema.decodeUnknownSync(UserText)(text)
 export const lastingScalar = (value: Typed): LastingScalar =>
   typeof value === 'number' ? amount(value) : typeof value === 'string' ? words(value) : value
 export const writtenDown = (value: Scalar): LastingScalar =>

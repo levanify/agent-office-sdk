@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { addAll } from '../model/extremes.ts'
 import { KeptXml, UserText, type CommentId } from '@office/core'
 import { bytesOfText, textOfBytes } from '@office/ooxml'
@@ -252,14 +253,14 @@ export class Recording {
     this.#back.push({ do: 'calculation', from: next, to: this.book.putCalculation(next) })
   }
   readonly title = (next: UserText): void => {
-    this.#back.push({ do: 'title', from: next, to: UserText.parse(this.book.rename(next)) })
+    this.#back.push({ do: 'title', from: next, to: Schema.decodeUnknownSync(UserText)(this.book.rename(next)) })
   }
   readonly rename = (
     id: SheetId,
     next: { readonly name: UserText; readonly visibility: (typeof visibilities)[number] },
   ): void => {
     const sheet = this.sheet(id),
-      to = { name: UserText.parse(sheet.name), visibility: sheet.visibility }
+      to = { name: Schema.decodeUnknownSync(UserText)(sheet.name), visibility: sheet.visibility }
     if (same(to, next)) return
     sheet.rename(next.name)
     sheet.show(next.visibility)
@@ -297,9 +298,9 @@ export class Recording {
       ...(copied === true ? { copied } : {}),
       sheet: {
         id,
-        name: UserText.parse(sheet.name),
+        name: Schema.decodeUnknownSync(UserText)(sheet.name),
         visibility: sheet.visibility,
-        ...(sheet.part === undefined ? {} : { part: UserText.parse(sheet.part) }),
+        ...(sheet.part === undefined ? {} : { part: Schema.decodeUnknownSync(UserText)(sheet.part) }),
         parts: sheet.parts,
         rows: sheet.rows.runs,
         columns: sheet.columns.runs,
@@ -325,7 +326,7 @@ export class Recording {
         row,
         column,
         ...(value === undefined ? {} : { value: lastingScalar(value) }),
-        ...(reads === undefined ? {} : { reads: UserText.parse(reads) }),
+        ...(reads === undefined ? {} : { reads: Schema.decodeUnknownSync(UserText)(reads) }),
       }
     })
     this.book.offer(cells.map(({ row, column, value, reads }) => ({ sheet, row, column, value, reads })))
@@ -336,7 +337,7 @@ export class Recording {
     this.#back.push({
       do: 'picture',
       path,
-      ...(before === undefined ? {} : { to: PictureBytes.parse(base64(before)) }),
+      ...(before === undefined ? {} : { to: Schema.decodeUnknownSync(PictureBytes)(base64(before)) }),
     })
   }
   readonly kept = (path: UserText, next: KeptXml | undefined): void => {
@@ -345,7 +346,7 @@ export class Recording {
       do: 'kept',
       path,
       ...(next === undefined ? {} : { from: next }),
-      ...(before === undefined ? {} : { to: KeptXml.parse(textOfBytes(before)) }),
+      ...(before === undefined ? {} : { to: Schema.decodeUnknownSync(KeptXml)(textOfBytes(before)) }),
     })
   }
   readonly went = ({ sheet, onto, sorted, parts }: Went): void => {

@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import type { Area, StoredFormula } from '../model/cell.ts'
 import { FormatRule, InputRule, RuleStyle } from '../model/sheet-parts.ts'
 
@@ -102,7 +103,7 @@ export class LegacyRules {
       return
     }
     this.#inputs.push(
-      InputRule.parse({
+      Schema.decodeUnknownSync(InputRule)({
         id: `e_${this.#source.number}v${this.#inputs.length}`,
         areas: this.#areas,
         kind,
@@ -136,7 +137,7 @@ export class LegacyRules {
       return
     }
     this.#formats.push(
-      FormatRule.parse({
+      Schema.decodeUnknownSync(FormatRule)({
         id: `e_${this.#source.number}a${this.#formats.length}`,
         areas: this.#areas,
         priority: this.#formats.length + 1,
@@ -191,7 +192,9 @@ export class LegacyRules {
           ? { pattern, ...given('colour', back ?? front) }
           : { pattern, ...given('colour', front), ...given('back', back) }
     }
-    return RuleStyle.parse(Object.fromEntries(Object.entries(look).filter(([, value]) => value !== undefined)))
+    return Schema.decodeUnknownSync(RuleStyle)(
+      Object.fromEntries(Object.entries(look).filter(([, value]) => value !== undefined)),
+    )
   }
 }
 function fontIn(body: Biff, at: number, styles: LegacyStyles): Readonly<Record<string, unknown>> {

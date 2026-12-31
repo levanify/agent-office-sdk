@@ -1,5 +1,5 @@
-import { Amount, defineEdit, isRefusal, placeFrom, record } from '@office/core'
-import { z } from 'zod'
+import { taking, Amount, defineEdit, isRefusal, placeFrom, record } from '@office/core'
+import { Schema } from 'effect'
 import { SheetName } from '../../changing/inputs.ts'
 import { amount, without, words } from '../../changing/lasting.ts'
 import { missing, saysNo } from '../../changing/refusing.ts'
@@ -19,32 +19,36 @@ export const setSheetView = defineEdit<WorkbookReader, Workbook>()({
   version: 1,
   role: 'editor',
   says: 'Change how a sheet is shown: frozen rows and columns, zoom, gridlines, the colour of its tab, or hide it',
-  input: z.strictObject({
+  input: taking({
     sheet: SheetName,
-    frozenRows: z.int().min(0).max(1_048_575).optional(),
-    frozenColumns: z.int().min(0).max(16_383).optional(),
-    zoom: z.int().min(10).max(400).optional(),
-    gridLines: z.boolean().optional(),
-    headings: z.boolean().optional(),
-    zeros: z.boolean().optional(),
-    formulas: z.boolean().optional().describe('Show formulas in place of results'),
-    fromRight: z.boolean().optional(),
-    tabColour: ColourInput.nullable().optional(),
-    hidden: z.boolean().optional(),
+    frozenRows: Schema.optional(
+      Schema.Int.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(1_048_575)),
+    ),
+    frozenColumns: Schema.optional(
+      Schema.Int.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(16_383)),
+    ),
+    zoom: Schema.optional(Schema.Int.check(Schema.isGreaterThanOrEqualTo(10), Schema.isLessThanOrEqualTo(400))),
+    gridLines: Schema.optional(Schema.Boolean),
+    headings: Schema.optional(Schema.Boolean),
+    zeros: Schema.optional(Schema.Boolean),
+    formulas: Schema.optional(Schema.Boolean.annotate({ description: 'Show formulas in place of results' })),
+    fromRight: Schema.optional(Schema.Boolean),
+    tabColour: Schema.optional(Schema.NullOr(ColourInput)),
+    hidden: Schema.optional(Schema.Boolean),
   }),
   stored: record({
     sheet: SheetId,
-    frozenRows: Amount.optional(),
-    frozenColumns: Amount.optional(),
-    gridLines: z.boolean().optional(),
-    headings: z.boolean().optional(),
-    zeros: z.boolean().optional(),
-    formulas: z.boolean().optional(),
-    zoom: Amount.optional(),
-    fromRight: z.boolean().optional(),
-    noTabColour: z.literal(true).optional(),
-    tabColour: Colour.optional(),
-    hidden: z.boolean().optional(),
+    frozenRows: Schema.optional(Amount),
+    frozenColumns: Schema.optional(Amount),
+    gridLines: Schema.optional(Schema.Boolean),
+    headings: Schema.optional(Schema.Boolean),
+    zeros: Schema.optional(Schema.Boolean),
+    formulas: Schema.optional(Schema.Boolean),
+    zoom: Schema.optional(Amount),
+    fromRight: Schema.optional(Schema.Boolean),
+    noTabColour: Schema.optional(Schema.Literal(true)),
+    tabColour: Schema.optional(Colour),
+    hidden: Schema.optional(Schema.Boolean),
   }),
   refuses: ['deleted', 'not_allowed', 'last_sheet'],
   resolve: (book, { sheet, tabColour, hidden, frozenRows, frozenColumns, zoom, ...said }) => {
@@ -85,7 +89,11 @@ export const setSheetView = defineEdit<WorkbookReader, Workbook>()({
       to.part(
         id,
         'view',
-        View.parse({ ...now, ...without(view), ...(colour === undefined ? {} : { tabColour: colour }) }),
+        Schema.decodeUnknownSync(View)({
+          ...now,
+          ...without(view),
+          ...(colour === undefined ? {} : { tabColour: colour }),
+        }),
       )
       if (hidden !== undefined && hidden !== (sheet.visibility !== 'visible'))
         to.rename(id, { name: words(sheet.name), visibility: hidden ? 'hidden' : 'visible' })

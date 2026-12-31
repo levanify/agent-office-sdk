@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import type { Steps } from '@office/core'
 import {
   CellPicture,
@@ -65,7 +66,7 @@ function readScalar(tag: number, from: NumberReader, texts: readonly string[]): 
     case 5:
       return false
     case 7:
-      return { error: '#VALUE!', picture: CellPicture.parse(JSON.parse(texts[from.count()] ?? '')) }
+      return { error: '#VALUE!', picture: Schema.decodeUnknownSync(CellPicture)(JSON.parse(texts[from.count()] ?? '')) }
     default:
       return { error: errorCodes[from.byte()] ?? '#VALUE!' }
   }
@@ -191,7 +192,7 @@ class Riches {
   }
   at(number: number): RichText {
     const before = this.#known.get(number),
-      rich = before ?? RichText.parse(JSON.parse(this.#texts[number] ?? '[]'))
+      rich = before ?? Schema.decodeUnknownSync(RichText)(JSON.parse(this.#texts[number] ?? '[]'))
     if (before === undefined) this.#known.set(number, rich)
     return rich
   }

@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { Amount, refuse, type Refusal } from '@office/core'
 import type { FontBook, Pages } from '@office/draw'
 import { printedAt } from '../calculator/printed-moment.ts'
@@ -34,8 +35,8 @@ function pagesOf(book: WorkbookReader, place: string | undefined, options: Print
       printAreas: area === undefined ? [] : [area],
       rowBreaks: [],
       columnBreaks: [],
-      fitWide: Amount.parse(1),
-      fitTall: Amount.parse(1),
+      fitWide: Schema.decodeUnknownSync(Amount)(1),
+      fitTall: Schema.decodeUnknownSync(Amount)(1),
     }
   return sheetPages(
     area === undefined

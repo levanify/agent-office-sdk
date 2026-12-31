@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { childrenOf, element, flagAt, numberAt, type Element } from '@office/ooxml'
 import { columnKey, mostColumns } from '../model/ids.ts'
 import { LineSize } from '../model/sheet-parts.ts'
@@ -11,7 +12,7 @@ export function readColumnSizes(source: SheetSource): void {
       to = Math.min(mostColumns, numberAt(col, 'max') ?? from),
       width = numberAt(col, 'width'),
       style = numberAt(col, 'style')
-    const size = LineSize.parse({
+    const size = Schema.decodeUnknownSync(LineSize)({
       ...given('size', width === undefined ? undefined : shownWidth(width)),
       hidden: flagAt(col, 'hidden') ?? false,
       level: numberAt(col, 'outlineLevel') ?? 0,

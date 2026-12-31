@@ -1,5 +1,5 @@
-import { refuse, type RawEdit, type Refusal } from '@office/core'
-import { z } from 'zod'
+import { taking, readAs, refuse, type RawEdit, type Refusal } from '@office/core'
+import { Result, Schema } from 'effect'
 import { quotedSheet, readSpot, writeBox, type Box } from '../model/address.ts'
 import { shifted, cellsIn } from '../model/boxes.ts'
 import { mostRows, mostColumns } from '../model/ids.ts'
@@ -7,32 +7,30 @@ import { CellAddress, RangeAddress } from './inputs.ts'
 import { StyleInput, whyNotFormat } from './style-input.ts'
 
 export const formattingLimit = 50_000
-const visual = z.strictObject({
-  font: StyleInput.shape.font,
-  fill: StyleInput.shape.fill,
-  borders: StyleInput.shape.borders,
-  numberFormat: StyleInput.shape.numberFormat,
-  alignment: StyleInput.shape.alignment,
-  edit: z.literal('setStyle'),
+const visual = taking({
+  font: StyleInput.fields.font,
+  fill: StyleInput.fields.fill,
+  borders: StyleInput.fields.borders,
+  numberFormat: StyleInput.fields.numberFormat,
+  alignment: StyleInput.fields.alignment,
+  edit: Schema.Literal('setStyle'),
   range: RangeAddress,
 })
-const step = visual.extend({
-  range: z
-    .string()
-    .max(23)
-    .regex(/^[A-Z]{1,3}[1-9]\d{0,6}(:[A-Z]{1,3}[1-9]\d{0,6})?$/u)
-    .describe('Relative cells. A1 refers to the target cell.'),
+const step = taking({
+  ...visual.fields,
+  range: Schema.String.check(
+    Schema.isMaxLength(23),
+    Schema.isPattern(/^[A-Z]{1,3}[1-9]\d{0,6}(:[A-Z]{1,3}[1-9]\d{0,6})?$/u),
+  ).annotate({ description: 'Relative cells. A1 refers to the target cell.' }),
 })
-export const replayInput = z.strictObject({
-  action: z.literal('replay'),
-  steps: z
-    .array(step)
-    .min(1)
-    .max(64)
-    .describe('Ordered visual formatting steps covering at most 50,000 cells in total.'),
-  parameters: z.strictObject({ target: CellAddress }),
+export const replayInput = taking({
+  action: Schema.Literal('replay'),
+  steps: Schema.Array(step)
+    .check(Schema.isMinLength(1), Schema.isMaxLength(64))
+    .annotate({ description: 'Ordered visual formatting steps covering at most 50,000 cells in total.' }),
+  parameters: taking({ target: CellAddress }),
 })
-export type FormattingStep = z.infer<typeof step>
+export type FormattingStep = typeof step.Type
 type Invalid = Refusal<'invalid'>
 const acceptable = (box: Box, total: number): Invalid | undefined => {
   if (box.toRow > mostRows || box.toColumn > mostColumns)
@@ -58,10 +56,10 @@ export function captureFormatting(edits: readonly RawEdit[]): FormattingStep[] |
     total = 0,
     sheet: string | undefined
   for (const edit of edits) {
-    const parsed = visual.safeParse(edit)
-    if (!parsed.success)
+    const parsed = readAs(visual, edit)
+    if (Result.isFailure(parsed))
       return refuse('invalid', 'Record only visual setStyle changes. Leave out locks and formula visibility')
-    const spot = readSpot(parsed.data.range)
+    const spot = readSpot(parsed.success.range)
     if (
       spot?.whole !== 'cells' ||
       spot.box === undefined ||
@@ -73,17 +71,17 @@ export function captureFormatting(edits: readonly RawEdit[]): FormattingStep[] |
     sheet = spot.sheet
     const { box } = spot
     total += cellsIn(box)
-    const why = acceptable(box, total) ?? whyEmpty(parsed.data)
+    const why = acceptable(box, total) ?? whyEmpty(parsed.success)
     if (why !== undefined) return why
     top = Math.min(top, box.fromRow)
     left = Math.min(left, box.fromColumn)
-    found.push({ step: parsed.data, box })
+    found.push({ step: parsed.success, box })
   }
   return found.map(({ step, box }) => ({ ...step, range: writeBox(shifted(box, 1 - top, 1 - left)) }))
 }
 export function inspectFormatting(steps: unknown, target: string): FormattingStep[] | Invalid {
-  const parsed = replayInput.safeParse({ action: 'replay', steps, parameters: { target } })
-  if (!parsed.success)
+  const parsed = readAs(replayInput, { action: 'replay', steps, parameters: { target } })
+  if (Result.isFailure(parsed))
     return refuse('invalid', 'Provide one through 64 relative visual formatting steps and a target cell')
   const at = readSpot(target)
   if (
@@ -96,7 +94,7 @@ export function inspectFormatting(steps: unknown, target: string): FormattingSte
     return refuse('invalid', 'Choose one target cell on a named worksheet')
   const operations: FormattingStep[] = []
   let total = 0
-  for (const item of parsed.data.steps) {
+  for (const item of parsed.success.steps) {
     const area = readSpot(item.range)?.box
     if (area === undefined) return refuse('invalid', 'A recorded step needs a relative cell range such as A1:B3')
     const box = shifted(area, at.box.fromRow - 1, at.box.fromColumn - 1)

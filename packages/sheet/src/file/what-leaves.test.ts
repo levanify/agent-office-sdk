@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { describe, expect, it } from 'vitest'
 import { passesErrorsOn } from '../calculator/error-flow.ts'
 import type { Workbook } from '../model/open-workbook.ts'
@@ -220,9 +221,9 @@ describe('a clean copy', () => {
       drawn = sheet?.parts.drawings[0]
     if (sheet === undefined || drawn === undefined) throw new Error('The file has a chart')
     expect(drawn).toMatchObject({ kind: 'chart', name: 'Chart 1', part: 'xl/charts/chart1.xml' })
-    const copy = new Sheet(SheetId.parse('w_copy'), 'Copy', {
+    const copy = new Sheet(Schema.decodeUnknownSync(SheetId)('w_copy'), 'Copy', {
       ...emptyParts(),
-      drawings: [{ ...drawn, id: DrawingId.parse('g_copy') }],
+      drawings: [{ ...drawn, id: Schema.decodeUnknownSync(DrawingId)('g_copy') }],
     })
     book.putSheets([sheet, copy])
     const both = written(book).bytes

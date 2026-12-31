@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import type { Reference } from '../model/cell.ts'
 import { SheetId } from '../model/ids.ts'
 import { laterFunctions, sheetFunctions } from './later-functions.data.ts'
@@ -19,11 +20,13 @@ const looksLikeCell = /^([A-Za-z]{1,3}\d+|[Rr]\d*[Cc]\d*)$/,
 const bound = '\u0001'
 export const bindSheet = (id: SheetId): string => `${bound}${id}`
 export const boundSheet = (name: string): SheetId | undefined =>
-  name.startsWith(bound) ? SheetId.parse(name.slice(1)) : undefined
+  name.startsWith(bound) ? Schema.decodeUnknownSync(SheetId)(name.slice(1)) : undefined
 const boundWord = String.raw`'${bound}([^']+)'!((?:\\|[A-Za-z_\u0080-\uffff])[\w.\\?\u0080-\uffff]*)`
 export const withoutBound = (text: string, write: (id: SheetId, name: string) => string): string =>
   text.includes(bound)
-    ? text.replace(new RegExp(boundWord, 'g'), (_, id: string, name: string) => write(SheetId.parse(id), name))
+    ? text.replace(new RegExp(boundWord, 'g'), (_, id: string, name: string) =>
+        write(Schema.decodeUnknownSync(SheetId)(id), name),
+      )
     : text
 
 export class Unreadable extends Error {

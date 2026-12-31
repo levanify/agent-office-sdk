@@ -1,5 +1,5 @@
-import { defineEdit, isRefusal, placeFrom, record } from '@office/core'
-import { z } from 'zod'
+import { taking, defineEdit, isRefusal, placeFrom, record } from '@office/core'
+import { Schema } from 'effect'
 import { clearCellsIn, clearing } from '../../changing/clearing.ts'
 import { putWrites } from '../../changing/put-writes.ts'
 import { withoutSpaces } from '../../changing/spare-spaces.ts'
@@ -23,15 +23,16 @@ export const clearCells = defineEdit<WorkbookReader, Workbook>()({
   version: 1,
   role: 'editor',
   says: 'Empty cells. The cells stay where they are',
-  input: z.strictObject({
+  input: taking({
     range: RangeAddress,
-    what: z
-      .enum(cleared)
-      .optional()
-      .describe('content is the default, and keeps the look. spaces does what TRIM does to typed text, in place'),
+    what: Schema.optional(
+      Schema.Literals(cleared).annotate({
+        description: 'content is the default, and keeps the look. spaces does what TRIM does to typed text, in place',
+      }),
+    ),
     linksMayGo: LinksMayGo,
   }),
-  stored: record({ sheet: SheetId, area: Area, what: z.enum(cleared), linksMayGo: MayGo.optional() }),
+  stored: record({ sheet: SheetId, area: Area, what: Schema.Literals(cleared), linksMayGo: Schema.optional(MayGo) }),
   refuses: writeReasons,
   resolve: (book, { range, what = 'content', linksMayGo }, { later }) => {
     const found = locate(book, range)

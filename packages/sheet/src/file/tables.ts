@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { largest } from '../model/extremes.ts'
 import {
   attribute,
@@ -53,7 +54,7 @@ export function readTable(
     ...given('totalFormula', formula(child(c, 'totalsRowFormula'), i)),
     ...given('formula', formula(child(c, 'calculatedColumnFormula'), i)),
   }))
-  return Table.parse({
+  return Schema.decodeUnknownSync(Table)({
     id: `b_${numberAt(tree, 'id') ?? 0}`,
     name: readEscaped(attribute(tree, 'displayName') ?? attribute(tree, 'name') ?? ''),
     area,

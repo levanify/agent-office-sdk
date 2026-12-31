@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { Cursor, type Pending } from './trace-cursor.ts'
 import { isRefusal, namesInShort, refuse, type Refusal } from '@office/core'
 import { PivotLookup } from '../model/pivot-status.ts'
@@ -69,7 +70,7 @@ class Tracing {
   }
   read({ sheet, box }: Reach, after: string | undefined): Page | Refusal {
     if (after !== undefined) {
-      const cursor = Cursor.parse(JSON.parse(after))
+      const cursor = Schema.decodeUnknownSync(Cursor)(JSON.parse(after))
       this.#root = cursor.root
       for (const item of cursor.pending) this.#pending.push(item)
       for (const id of cursor.done) this.#done.add(id)

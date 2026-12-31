@@ -1,5 +1,5 @@
-import { defineEdit, isRefusal, record, refuse, UserText } from '@office/core'
-import { z } from 'zod'
+import { taking, defineEdit, isRefusal, record, refuse, UserText } from '@office/core'
+import { Schema } from 'effect'
 import { As, RangeAddress, Values } from '../../changing/inputs.ts'
 import { amount, words } from '../../changing/lasting.ts'
 import { insertRows as openRows } from '../../changing/lines.ts'
@@ -21,18 +21,17 @@ export const insertRows = defineEdit<WorkbookReader, Workbook>()({
   version: 1,
   role: 'editor',
   says: 'Put new rows above a row. They look like the row above them',
-  input: z.strictObject({
+  input: taking({
     before: RangeAddress,
-    values: Values.optional(),
-    count: z
-      .int()
-      .min(1)
-      .max(100_000)
-      .optional()
-      .describe('How many, when there is nothing to write in them. Left out, as many as "before" names'),
-    as: As.optional(),
+    values: Schema.optional(Values),
+    count: Schema.optional(
+      Schema.Int.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(100_000)).annotate({
+        description: 'How many, when there is nothing to write in them. Left out, as many as "before" names',
+      }),
+    ),
+    as: Schema.optional(As),
   }),
-  stored: record({ sheet: SheetId, before: RowKey, rows: RowRuns, writes: Writes, as: UserText.optional() }),
+  stored: record({ sheet: SheetId, before: RowKey, rows: RowRuns, writes: Writes, as: Schema.optional(UserText) }),
   refuses: openReasons,
   resolve: (book, { before, values = [], count, as }, { ids, later }) => {
     const found = locate(book, before)

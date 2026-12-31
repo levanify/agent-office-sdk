@@ -1,5 +1,5 @@
-import { z } from 'zod'
-import { isRefusal, refuse, editThrough, inverseThrough, type Through, type Edit } from '@office/core'
+import { Schema } from 'effect'
+import { taking, isRefusal, refuse, editThrough, inverseThrough, type Through, type Edit } from '@office/core'
 import {
   ChartInput,
   type ChartHere,
@@ -48,31 +48,26 @@ const independent: Readonly<Through<WorkbookReader, Workbook, HasCharts<string>,
   },
 }
 const chart = 'Revenue!Chart 1'
-const Range = z
-  .string()
-  .min(1)
-  .max(2_000)
-  .describe('One row or column with a nonnegative error amount per point, such as Revenue!B2:B6')
-const paired = z.strictObject({ plusRange: Range, minusRange: Range })
-export const SheetSeriesInput = z.strictObject({
-  ...SeriesInput.shape,
-  errors: z
-    .union([...SeriesErrors.options, paired])
-    .nullable()
-    .optional(),
+const Range = Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(2_000)).annotate({
+  description: 'One row or column with a nonnegative error amount per point, such as Revenue!B2:B6',
 })
-export const SheetChartInput = z.strictObject({
-  ...ChartInput.shape,
-  snapshotBox: z
-    .strictObject({ median: z.enum(['include', 'exclude']) })
-    .optional()
-    .describe(
-      'Static box and whisker using scatter series. Give one local sample in data.series. Include or exclude the median in odd halves.',
-    ),
+const paired = taking({ plusRange: Range, minusRange: Range })
+export const SheetSeriesInput = taking({
+  ...SeriesInput.fields,
+  errors: Schema.optional(Schema.NullOr(Schema.Union([...SeriesErrors.members, paired]))),
+})
+export const SheetChartInput = taking({
+  ...ChartInput.fields,
+  snapshotBox: Schema.optional(
+    taking({ median: Schema.Literals(['include', 'exclude']) }).annotate({
+      description:
+        'Static box and whisker using scatter series. Give one local sample in data.series. Include or exclude the median in odd halves.',
+    }),
+  ),
 })
 export const chartEdits = (
-  addChart: Edit<HasCharts<string>, WritesCharts<string>, 'addChart', z.infer<typeof SheetChartInput>, ChartHere>,
-  setSeries: Edit<HasCharts, WritesCharts, 'setSeries', z.infer<typeof SheetSeriesInput>, ChartStep>,
+  addChart: Edit<HasCharts<string>, WritesCharts<string>, 'addChart', typeof SheetChartInput.Type, ChartHere>,
+  setSeries: Edit<HasCharts, WritesCharts, 'setSeries', typeof SheetSeriesInput.Type, ChartStep>,
 ) =>
   [
     editThrough(addChart, through, {

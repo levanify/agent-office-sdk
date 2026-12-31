@@ -1,5 +1,5 @@
-import { defineEdit, isRefusal, PersonId, placeFrom, refuse } from '@office/core'
-import { z } from 'zod'
+import { taking, defineEdit, isRefusal, PersonId, placeFrom, refuse } from '@office/core'
+import { Schema } from 'effect'
 import { RangeAddress } from '../../changing/inputs.ts'
 import { missing, saysNo } from '../../changing/refusing.ts'
 import { same } from '../../changing/same.ts'
@@ -18,15 +18,12 @@ export const rangePolicy = defineEdit<WorkbookReader, Workbook>()({
   version: 1,
   role: 'owner',
   says: 'Restrict changes to a range or remove an existing rule. Only a workbook owner may manage these rules.',
-  input: z.strictObject({
+  input: taking({
     range: RangeAddress,
-    grants: z
-      .array(PersonId)
-      .max(100)
-      .nullable()
-      .describe(
+    grants: Schema.NullOr(Schema.Array(PersonId).check(Schema.isMaxLength(100))).annotate({
+      description:
         'Current organization members who may edit this range. Use [] to block all writes and null to remove the rule. File and sheet restrictions still apply.',
-      ),
+    }),
   }),
   stored: RangeChange,
   refuses: ['deleted', 'not_allowed'],
@@ -64,5 +61,5 @@ export const rangePolicy = defineEdit<WorkbookReader, Workbook>()({
       if (grants !== null) next.push({ area, grants })
       to.part(sheet, 'rangePolicies', next.length === 0 ? undefined : next)
     }),
-  example: { range: 'Revenue!B3:C6', grants: [PersonId.parse('u_2')] },
+  example: { range: 'Revenue!B3:C6', grants: [Schema.decodeUnknownSync(PersonId)('u_2')] },
 })

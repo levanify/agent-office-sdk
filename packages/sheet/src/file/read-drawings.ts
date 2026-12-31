@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { KeptXml } from '@office/core'
 import { openChartOnSheet, overlayId } from '@office/draw'
 import {
@@ -128,7 +129,7 @@ function readOne(
       ? attribute(chart, 'r:id')
       : attribute(blip, 'r:embed')) ?? '',
   )
-  return Drawing.parse({
+  return Schema.decodeUnknownSync(Drawing)({
     id,
     anchor: {
       from,
@@ -146,7 +147,7 @@ function readOne(
     name: attribute(about, 'name') ?? '',
     ...given('about', attribute(about, 'descr')),
     ...given('part', part === undefined || part.external ? undefined : part.target),
-    kept: KeptXml.parse(writeXml(withFullLinks(tree, relations), false)),
+    kept: Schema.decodeUnknownSync(KeptXml)(writeXml(withFullLinks(tree, relations), false)),
   })
 }
 

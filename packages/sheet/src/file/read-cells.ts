@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { attribute, at, BrokenXml, childrenOf, numberAt, readXml, SheetRows, type Element } from '@office/ooxml'
 import { shownValue, type Area, type Cell, type Formula, type Result, type Typed } from '../model/cell.ts'
 import { columnKey, mostColumns, mostRows, rowKey } from '../model/ids.ts'
@@ -43,7 +44,7 @@ export function readRowSize(tag: string): LineSize | undefined {
     folded = tagFlag(tag, 'collapsed'),
     style = tagFlag(tag, 'customFormat') ? tagNumber(tag, 's') : undefined
   if (size === undefined && !hidden && level === 0 && !folded && style === undefined) return undefined
-  return LineSize.parse({
+  return Schema.decodeUnknownSync(LineSize)({
     hidden,
     level,
     folded,

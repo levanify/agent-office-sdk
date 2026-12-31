@@ -1,5 +1,13 @@
-import { z } from 'zod'
-import { Amount, UserText, type SettleContext, type Settled, type SettledMidway, type Touch } from '@office/core'
+import { Schema } from 'effect'
+import {
+  taking,
+  Amount,
+  UserText,
+  type SettleContext,
+  type Settled,
+  type SettledMidway,
+  type Touch,
+} from '@office/core'
 import { Area, Scalar, type Result } from '../model/cell.ts'
 import { filledIn } from '../model/filled-cells.ts'
 import { ColumnKey, RowKey, SheetId } from '../model/ids.ts'
@@ -16,27 +24,31 @@ import {
   type StartingValue,
 } from './calculate.ts'
 
-const Letter = z.enum(['c', 's', 'm', 'o', 'x', '-', '?'])
-const RecordedCell = z.union([z.tuple([RowKey, ColumnKey, Letter]), z.tuple([RowKey, ColumnKey, Letter, Scalar])])
-const RecordedSpill = z.strictObject({
+const Letter = Schema.Literals(['c', 's', 'm', 'o', 'x', '-', '?'])
+const RecordedCell = Schema.Union([
+  Schema.Tuple([RowKey, ColumnKey, Letter]),
+  Schema.Tuple([RowKey, ColumnKey, Letter, Scalar]),
+])
+const RecordedSpill = taking({
   row: RowKey,
   column: ColumnKey,
-  from: z.strictObject({ row: RowKey, column: ColumnKey }).optional(),
-  area: Area.optional(),
+  from: Schema.optional(taking({ row: RowKey, column: ColumnKey })),
+  area: Schema.optional(Area),
 })
-const RecordedMoment = z.strictObject({ to: UserText.nullable(), from: UserText.nullable() })
-const Results = z.strictObject({
-  random: Amount.optional(),
-  moment: RecordedMoment.optional(),
-  sheets: z.array(
-    z.strictObject({ sheet: SheetId, cells: z.array(RecordedCell), spills: z.array(RecordedSpill).optional() }),
+const RecordedMoment = taking({ to: Schema.NullOr(UserText), from: Schema.NullOr(UserText) })
+const Results = taking({
+  random: Schema.optional(Amount),
+  moment: Schema.optional(RecordedMoment),
+  sheets: Schema.Array(
+    taking({ sheet: SheetId, cells: Schema.Array(RecordedCell), spills: Schema.optional(Schema.Array(RecordedSpill)) }),
   ),
 })
-export const RecordedResults = Results.extend({
-  earlier: z.array(z.strictObject({ editsBefore: z.int().nonnegative(), results: Results })).optional(),
+export const RecordedResults = taking({
+  ...Results.fields,
+  earlier: Schema.optional(Schema.Array(taking({ editsBefore: Schema.Natural, results: Results }))),
 })
-export type RecordedCell = z.infer<typeof RecordedCell>
-type RecordedSpill = z.infer<typeof RecordedSpill>
+export type RecordedCell = typeof RecordedCell.Type
+type RecordedSpill = typeof RecordedSpill.Type
 interface RecordedSheet {
   readonly sheet: SheetId
   readonly cells: readonly RecordedCell[]
@@ -59,8 +71,8 @@ function written(row: RowKey, column: ColumnKey, result: Result | undefined): Re
       return [row, column, 'o', scalar(result.lastKnown)]
   }
 }
-const scalar = (value: z.input<typeof Scalar>): z.infer<typeof Scalar> =>
-  typeof value === 'number' ? Amount.parse(value) : Scalar.parse(value)
+const scalar = (value: typeof Scalar.Encoded): typeof Scalar.Type =>
+  typeof value === 'number' ? Schema.decodeUnknownSync(Amount)(value) : Schema.decodeUnknownSync(Scalar)(value)
 export function readBack([, , letter, value = null]: RecordedCell): Result | undefined {
   switch (letter) {
     case '-':
@@ -148,10 +160,10 @@ export function joinedResults(
 ): Settled {
   const all = last === undefined ? early : [...early, last],
     earlier = early.flatMap(({ editsBefore, before }) =>
-      before === undefined ? [] : [{ editsBefore, results: Results.parse(before) }],
+      before === undefined ? [] : [{ editsBefore, results: Schema.decodeUnknownSync(Results)(before) }],
     )
   const told = (which: 'before' | 'after') =>
-      all.flatMap((s) => (s[which] === undefined ? [] : [RecordedResults.parse(s[which])])),
+      all.flatMap((s) => (s[which] === undefined ? [] : [Schema.decodeUnknownSync(RecordedResults)(s[which])])),
     first = new Map<string, RecordedCell>(),
     firstSpill = new Map<string, RecordedSpill>(),
     places = new Map<string, PlacedCell>(),
@@ -231,7 +243,7 @@ export function joinedResults(
   }
 }
 export function startFrom(book: Workbook, results: unknown): void {
-  const { sheets, moment } = RecordedResults.parse(results),
+  const { sheets, moment } = Schema.decodeUnknownSync(RecordedResults)(results),
     starts = sheets.flatMap(({ sheet, cells }) =>
       cells.flatMap((cell): readonly StartingValue[] => {
         const [row, column] = cell,
@@ -251,11 +263,11 @@ export function startFrom(book: Workbook, results: unknown): void {
   calculatorOf(book)?.startFrom(starts, moment, uncertain)
 }
 export function putEarlier(book: Workbook, results: unknown, editsBefore: number): void {
-  for (const one of (RecordedResults.parse(results).earlier ?? []).toReversed())
+  for (const one of (Schema.decodeUnknownSync(RecordedResults)(results).earlier ?? []).toReversed())
     if (one.editsBefore === editsBefore) putResults(book, one.results)
 }
 export function putResults(book: Workbook, results: unknown): void {
-  const { random, moment, sheets } = RecordedResults.parse(results),
+  const { random, moment, sheets } = Schema.decodeUnknownSync(RecordedResults)(results),
     places: PlacedCell[] = [],
     unsure: PlacedCell[] = []
   if (random !== undefined) book.putCalculation({ ...book.calculation, random })

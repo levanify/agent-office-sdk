@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import type { Area } from '../model/cell.ts'
 import { columnKey, mostColumns, mostRows, rowKey } from '../model/ids.ts'
 import { Filter, Page, View } from '../model/sheet-parts.ts'
@@ -103,10 +104,13 @@ export class LegacyPage {
     const rows = repeated.find((r) => r.shape === 'rows')?.area,
       columns = repeated.find((r) => r.shape === 'columns')?.area
     sheet.putPart('merges', this.#apart())
-    sheet.putPart('view', View.parse({ ...view, ...this.#view, ...(this.#frozen ? this.#split : {}) }))
+    sheet.putPart(
+      'view',
+      Schema.decodeUnknownSync(View)({ ...view, ...this.#view, ...(this.#frozen ? this.#split : {}) }),
+    )
     sheet.putPart(
       'page',
-      Page.parse({
+      Schema.decodeUnknownSync(Page)({
         ...page,
         ...this.#page,
         margins: this.#margins,
@@ -116,7 +120,7 @@ export class LegacyPage {
       }),
     )
     if (this.#filtered === 'no' || filtered === undefined) return
-    sheet.putPart('filter', Filter.parse({ area: filtered.area, columns: [] }))
+    sheet.putPart('filter', Schema.decodeUnknownSync(Filter)({ area: filtered.area, columns: [] }))
     if (this.#filtered === 'with conditions')
       note('The conditions of filters were left out. The rows that they hid stay hidden.')
   }

@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { expect, it } from 'vitest'
 import { columnKey, rowKey } from '../model/ids.ts'
 import { Drawing } from '../model/sheet-parts.ts'
@@ -5,7 +6,7 @@ import { DrawnObjects } from './drawn-objects.ts'
 
 function chart(id: string, row: number): Drawing {
   const corner = (r: number, c: number) => ({ row: rowKey(r), column: columnKey(c), right: 0, down: 0 })
-  return Drawing.parse({
+  return Schema.decodeUnknownSync(Drawing)({
     id,
     name: id,
     kind: 'chart',

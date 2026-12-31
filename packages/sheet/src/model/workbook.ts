@@ -5,7 +5,7 @@ import { FormulaShapes, type FormulaShape } from './formula-shape.ts'
 import { RowCells } from './row-cells.ts'
 import { RuleAreas } from './rule-areas.ts'
 import type { BesideCells } from './beside-cells.ts'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { Amount, KeptXml, UserText, listOf, record, type Gap, type Moment, type Place } from '@office/core'
 import { Margin, type HasMargin, type MarginReader, type WritesMargin } from '@office/draw'
 import { Axis, type AxisReader } from './axis.ts'
@@ -19,42 +19,45 @@ import type { LineSize, SheetPartName, SheetParts } from './sheet-parts.ts'
 import { FixedColour, type CellStyle, type StyleTable } from './style.ts'
 
 export const tabActions = ['add', 'copy', 'delete', 'move', 'rename', 'visibility'] as const
-export const Structure = record({ allowed: listOf(z.enum(tabActions)), managed: z.literal(true).optional() })
-export type Structure = z.infer<typeof Structure>
+export const Structure = record({
+  allowed: listOf(Schema.Literals(tabActions)),
+  managed: Schema.optional(Schema.Literal(true)),
+})
+export type Structure = typeof Structure.Type
 export const visibilities = ['visible', 'hidden', 'veryHidden'] as const
 export const DefinedName = record({
   name: UserText,
-  sheet: SheetId.optional(),
+  sheet: Schema.optional(SheetId),
   means: StoredFormula,
-  hidden: z.boolean(),
-  note: UserText.optional(),
+  hidden: Schema.Boolean,
+  note: Schema.optional(UserText),
 })
-export type DefinedName = z.infer<typeof DefinedName>
-export const currencyRegion = z.enum(['US', 'GB'])
-export const characterSet = z.enum(['windows-1252', 'mac-roman'])
+export type DefinedName = typeof DefinedName.Type
+export const currencyRegion = Schema.Literals(['US', 'GB'])
+export const characterSet = Schema.Literals(['windows-1252', 'mac-roman'])
 export function legacyGeneration(id: number | undefined): 12 | 15 | undefined {
   if (id === undefined) return undefined
   const generation = Math.floor(id / 10_000)
   return generation === 12 || generation === 15 ? generation : undefined
 }
 export const Calculation = record({
-  currencyRegion: currencyRegion.optional(),
-  characterSet: characterSet.optional(),
-  legacyCalcId: Amount.optional(),
-  mode: z.enum(['auto', 'autoNoTable', 'manual']),
-  loops: z.boolean(),
+  currencyRegion: Schema.optional(currencyRegion),
+  characterSet: Schema.optional(characterSet),
+  legacyCalcId: Schema.optional(Amount),
+  mode: Schema.Literals(['auto', 'autoNoTable', 'manual']),
+  loops: Schema.Boolean,
   loopCount: Amount,
   loopChange: Amount,
-  precisionAsShown: z.boolean(),
-  date1904: z.boolean(),
+  precisionAsShown: Schema.Boolean,
+  date1904: Schema.Boolean,
   zone: UserText,
-  day: UserText.optional(),
-  moment: UserText.optional(),
+  day: Schema.optional(UserText),
+  moment: Schema.optional(UserText),
   random: Amount,
 })
-export type Calculation = z.infer<typeof Calculation>
-export const OutsideBook = record({ number: Amount, name: UserText, part: UserText.optional() })
-export type OutsideBook = z.infer<typeof OutsideBook>
+export type Calculation = typeof Calculation.Type
+export const OutsideBook = record({ number: Amount, name: UserText, part: Schema.optional(UserText) })
+export type OutsideBook = typeof OutsideBook.Type
 export const themeColourNames = [
   'lt1',
   'dk1',
@@ -73,9 +76,9 @@ export const Theme = record({
   colours: listOf(FixedColour),
   major: UserText,
   minor: UserText,
-  kept: KeptXml.optional(),
+  kept: Schema.optional(KeptXml),
 })
-export type Theme = z.infer<typeof Theme>
+export type Theme = typeof Theme.Type
 
 export interface SheetReader {
   readonly id: SheetId

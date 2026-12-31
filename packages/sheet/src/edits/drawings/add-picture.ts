@@ -1,6 +1,6 @@
-import { defineEdit, isRefusal, placeFrom, record, refuse, UserText, type Touch } from '@office/core'
+import { taking, defineEdit, isRefusal, placeFrom, record, refuse, UserText, type Touch } from '@office/core'
 import { base64, uploadedPicture } from '@office/draw'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { CellAddress } from '../../changing/inputs.ts'
 import { cornerAt, drawingAt, freeName, units } from '../../changing/placing-drawings.ts'
 import { PictureBytes } from '../../changing/step.ts'
@@ -17,14 +17,14 @@ import { Drawing, DrawingId } from '../../model/sheet-parts.ts'
 import type { WorkbookReader } from '../../model/workbook.ts'
 import { undoable } from '../undo/put-back.ts'
 
-const size = z.number().min(4).max(20_000).optional()
+const size = Schema.optional(Schema.Finite.check(Schema.isGreaterThanOrEqualTo(4), Schema.isLessThanOrEqualTo(20_000)))
 const OverCells = record({
   sheet: SheetId,
   path: UserText,
   bytes: PictureBytes,
   drawing: Drawing,
-  replacing: z.boolean(),
-  automatic: z.boolean(),
+  replacing: Schema.Boolean,
+  automatic: Schema.Boolean,
 })
 const InCell = record({ sheet: SheetId, path: UserText, bytes: PictureBytes, writes: Writes })
 export const addPicture = defineEdit<WorkbookReader, Workbook>()({
@@ -32,17 +32,23 @@ export const addPicture = defineEdit<WorkbookReader, Workbook>()({
   version: 1,
   role: 'editor',
   says: 'Add an uploaded PNG, JPEG, GIF or BMP over or inside a cell, or replace an existing picture at the same size and position',
-  input: z.strictObject({
-    at: CellAddress.optional().describe('Top left cell for a new picture'),
-    replace: z.string().min(1).max(2_000).optional().describe('An existing picture name or ID instead of at'),
-    upload: z.string().min(1).max(2_000),
-    description: z.string().max(10_000),
-    name: z.string().trim().min(1).max(255).optional(),
-    width: size.describe('Points. Omit one dimension to preserve the aspect ratio'),
+  input: taking({
+    at: Schema.optional(CellAddress.annotate({ description: 'Top left cell for a new picture' })),
+    replace: Schema.optional(
+      Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(2_000)).annotate({
+        description: 'An existing picture name or ID instead of at',
+      }),
+    ),
+    upload: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(2_000)),
+    description: Schema.String.check(Schema.isMaxLength(10_000)),
+    name: Schema.optional(Schema.Trim.check(Schema.isMinLength(1), Schema.isMaxLength(255))),
+    width: size.annotate({ description: 'Points. Omit one dimension to preserve the aspect ratio' }),
     height: size,
-    inCell: z.boolean().optional().describe('Put it inside the cell, so that it moves and sorts with it'),
+    inCell: Schema.optional(
+      Schema.Boolean.annotate({ description: 'Put it inside the cell, so that it moves and sorts with it' }),
+    ),
   }),
-  stored: z.union([OverCells, InCell]),
+  stored: Schema.Union([OverCells, InCell]),
   refuses: ['deleted', 'not_allowed', 'exists'],
   resolve: (book, input, context) => {
     const { upload, at, replace } = input
@@ -72,11 +78,11 @@ export const addPicture = defineEdit<WorkbookReader, Workbook>()({
     const { bytes } = natural,
       kind = natural.type.slice(6)
     const token = context.ids.next().replace(/[^0-9A-Za-z]/g, ''),
-      id = old?.id ?? DrawingId.parse(`g_${token}`)
-    const path = UserText.parse(`xl/media/picture${token}.${kind}`),
-      about = UserText.parse(input.description)
+      id = old?.id ?? Schema.decodeUnknownSync(DrawingId)(`g_${token}`)
+    const path = Schema.decodeUnknownSync(UserText)(`xl/media/picture${token}.${kind}`),
+      about = Schema.decodeUnknownSync(UserText)(input.description)
     if (input.inCell === true && 'from' in target) {
-      const inside: z.infer<typeof InCell> = {
+      const inside: typeof InCell.Type = {
         sheet: sheet.id,
         writes: [
           {
@@ -86,11 +92,14 @@ export const addPicture = defineEdit<WorkbookReader, Workbook>()({
           },
         ],
         path,
-        bytes: PictureBytes.parse(base64(bytes)),
+        bytes: Schema.decodeUnknownSync(PictureBytes)(base64(bytes)),
       }
       return inside
     }
-    const name = input.name === undefined ? (old?.name ?? freeName(sheet, 'Picture')) : UserText.parse(input.name)
+    const name =
+      input.name === undefined
+        ? (old?.name ?? freeName(sheet, 'Picture'))
+        : Schema.decodeUnknownSync(UserText)(input.name)
     const width = input.width ?? Math.max(4, ((input.height ?? natural.height) * natural.width) / natural.height)
     const height = input.height ?? Math.max(4, (width * natural.height) / natural.width)
     if (width > 20_000 || height > 20_000) return refuse('invalid', 'Set a smaller picture size in points')
@@ -99,13 +108,13 @@ export const addPicture = defineEdit<WorkbookReader, Workbook>()({
         ? { from: target.from, width: units(width), height: units(height), follows: 'place' as const }
         : target.drawing.anchor
     const drawing: Drawing = { kind: 'picture', name, anchor, id, about, part: path }
-    const over: z.infer<typeof OverCells> = {
+    const over: typeof OverCells.Type = {
       sheet: sheet.id,
       drawing,
       replacing: old !== undefined,
       automatic: input.name === undefined && old === undefined,
       path,
-      bytes: PictureBytes.parse(base64(bytes)),
+      bytes: Schema.decodeUnknownSync(PictureBytes)(base64(bytes)),
     }
     return over
   },

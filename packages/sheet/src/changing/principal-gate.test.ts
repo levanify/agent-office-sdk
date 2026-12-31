@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { OpenArtifact, PersonId, refuse, type Refusal, type Touch } from '@office/core'
 import { expect, it } from 'vitest'
 import { writtenWorkbook } from '../calculator/written-workbook.ts'
@@ -7,7 +8,12 @@ import type { WorkbookReader } from '../model/workbook.ts'
 import { sheet } from '../public.ts'
 import { atNine, calculated, contextOf, done, openSheet } from './on-the-rich-workbook.ts'
 
-const principal = { person: PersonId.parse('u_2'), role: 'editor', via: 'agent', member: () => true } as const
+const principal = {
+  person: Schema.decodeUnknownSync(PersonId)('u_2'),
+  role: 'editor',
+  via: 'agent',
+  member: () => true,
+} as const
 const guard = { principal, allow: () => undefined }
 const start = () => calculated(writtenWorkbook({ sheets: { Plan: { A1: 2, B1: 3 } } }))
 const input = { edit: 'setCells', at: 'Plan!B1', values: [[42]] }
@@ -42,7 +48,7 @@ it('S18 P10 rechecks a new principal before applying recorded writes or inverses
   const recorded = done(openSheet(bytes).request([input], contextOf('u_2'), atNine))
   const file = new OpenArtifact({ ...sheet, authorize: policy }, bytes)
   const before = file.save()
-  const other = { ...guard, principal: { ...principal, person: PersonId.parse('u_3') } }
+  const other = { ...guard, principal: { ...principal, person: Schema.decodeUnknownSync(PersonId)('u_3') } }
   expect(file.accept(recorded.edits, atNine, other)).toMatchObject({ refusal: { refused: 'not_allowed' } })
   expect(file.save()).toEqual(before)
   const accepted = done(file.accept(recorded.edits, atNine, guard))

@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { expect, it } from 'vitest'
 import { columnKey, rowKey } from '../model/ids.ts'
 import { Drawing } from '../model/sheet-parts.ts'
@@ -5,7 +6,7 @@ import { DrawnObjects } from './drawn-objects.ts'
 
 it('R03 releases old chart geometry after canceling an unseen replacement [cap:GATE-530]', () => {
   const corner = (r: number, c: number) => ({ row: rowKey(r), column: columnKey(c), right: 0, down: 0 })
-  const chart = Drawing.parse({
+  const chart = Schema.decodeUnknownSync(Drawing)({
     id: 'g_1',
     name: 'History',
     kind: 'chart',

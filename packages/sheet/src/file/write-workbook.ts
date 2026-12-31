@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { UserText } from '@office/core'
 import type { PictureCutter } from '@office/draw'
 import { attribute, bytesOfText, bytesTogether, OfficePackage, writeXml, type Element } from '@office/ooxml'
@@ -70,7 +71,10 @@ export function writeWorkbook(given: WorkbookReader, how: HowToWrite): Written {
     derived = how.copy === 'numbers' ? book : withChartData(book, leaving.cell, data.known)
   const writer = new WorkbookWriter(
     clean
-      ? { ...cleanBook(derived, how.copy === 'clean', how.cut), title: UserText.parse(how.title ?? book.title) }
+      ? {
+          ...cleanBook(derived, how.copy === 'clean', how.cut),
+          title: Schema.decodeUnknownSync(UserText)(how.title ?? book.title),
+        }
       : derived,
     base,
     leaving,

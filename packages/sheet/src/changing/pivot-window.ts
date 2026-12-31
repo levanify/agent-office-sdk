@@ -1,15 +1,18 @@
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { isCalendarDate, taking } from '@office/core'
 import type { ColumnKey } from '../model/ids.ts'
 import { timelineUnits, type TimelineUnit } from '../model/sheet-parts.ts'
 import { daysInMonth } from '../values/dates.ts'
 import { words } from './lasting.ts'
 
-export const calendarDate = z.string().date()
-export const windowOfDates = z.strictObject({
-  field: z.string().min(1).max(255),
+export const calendarDate = Schema.String.check(isCalendarDate)
+export const windowOfDates = taking({
+  field: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(255)),
   from: calendarDate,
   through: calendarDate,
-  granularity: z.enum(timelineUnits).optional().describe('Include both entire periods. Default day'),
+  granularity: Schema.optional(
+    Schema.Literals(timelineUnits).annotate({ description: 'Include both entire periods. Default day' }),
+  ),
 })
 
 export function periodOf(date: string, unit: TimelineUnit) {
@@ -23,7 +26,7 @@ export function periodOf(date: string, unit: TimelineUnit) {
   return { from: stamp(start, 1), through: stamp(end, daysInMonth(Number(year), end)) }
 }
 
-export function selectedWindow(column: ColumnKey, { from, through, granularity }: z.infer<typeof windowOfDates>) {
+export function selectedWindow(column: ColumnKey, { from, through, granularity }: typeof windowOfDates.Type) {
   if (granularity === undefined) return { column, from: words(from), through: words(through) }
   return {
     column,

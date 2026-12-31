@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { UserText } from '@office/core'
 import { readSpot, writeBox, quotedSheet, type Box, type Spot } from './address.ts'
 import { areaIn, boxIn } from './boxes.ts'
@@ -58,7 +59,7 @@ export const anchorFor = (book: WorkbookReader, address: string): UserText | und
     boxIn(sheet, { fromRow, toRow, fromColumn, toColumn }) === undefined
   )
     return undefined
-  return UserText.parse(areaName(sheet.id, { fromRow, toRow, fromColumn, toColumn }, spot.whole))
+  return Schema.decodeUnknownSync(UserText)(areaName(sheet.id, { fromRow, toRow, fromColumn, toColumn }, spot.whole))
 }
 export const addressOf = (book: WorkbookReader, anchor: UserText): string | undefined => {
   const named = readAreaName(anchor),

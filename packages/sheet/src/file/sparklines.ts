@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { Amount, UserText } from '@office/core'
 import {
   attribute,
@@ -39,7 +40,7 @@ function lookFrom(group: Element, index: number): Omit<Sparkline, 'at' | 'source
   return {
     ...(blanks === 'span' || blanks === 'zero' ? { empty: blanks } : {}),
     ...(attribute(group, 'minAxisType') === 'group' && attribute(group, 'maxAxisType') === 'group'
-      ? { group: UserText.parse('saved-' + index) }
+      ? { group: Schema.decodeUnknownSync(UserText)('saved-' + index) }
       : {}),
     kind: own === 'line' || own === 'column' ? own : 'stacked',
     ...given('colour', readColour(child(group, 'x14:colorSeries'))),
@@ -58,7 +59,7 @@ function lookFrom(group: Element, index: number): Omit<Sparkline, 'at' | 'source
 }
 const amountAt = (group: Element, name: string): Amount | undefined => {
   const n = numberAt(group, name)
-  return n === undefined ? undefined : Amount.parse(n)
+  return n === undefined ? undefined : Schema.decodeUnknownSync(Amount)(n)
 }
 export function readSparklines(source: SheetSource): readonly Sparkline[] {
   return childrenOf(source.extension(extensions.sparklines), 'x14:sparklineGroup').flatMap((group, index) => {
@@ -66,7 +67,9 @@ export function readSparklines(source: SheetSource): readonly Sparkline[] {
     return childrenOf(child(group, 'x14:sparklines'), 'x14:sparkline').flatMap((s) => {
       const at = areaIn(textOf(child(s, 'xm:sqref'))),
         from = source.formulas.stored(textOf(child(s, 'xm:f')), source.sheet, at)
-      return at === undefined || from === undefined ? [] : [Sparkline.parse({ ...look, at, source: from })]
+      return at === undefined || from === undefined
+        ? []
+        : [Schema.decodeUnknownSync(Sparkline)({ ...look, at, source: from })]
     })
   })
 }
@@ -126,7 +129,7 @@ export function writeSparklines(view: View, old: Element | undefined): Element |
       {
         ...group,
         children: [
-          writeColour('x14:colorSeries', first.colour ?? Colour.parse({ theme: 4 })),
+          writeColour('x14:colorSeries', first.colour ?? Schema.decodeUnknownSync(Colour)({ theme: 4 })),
           ...(first.negative === undefined ? [] : [writeColour('x14:colorNegative', first.negative)]),
           ...marked.flatMap(([name, tag]) => {
             const colour = first.points?.[name]

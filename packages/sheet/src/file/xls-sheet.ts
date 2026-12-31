@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { NotAnOfficeFile } from '@office/ooxml'
 import { RepeatedFormulas, type Where } from '../calculator/formula-text.ts'
 import { RichText, type Cell, type Formula, type Scalar } from '../model/cell.ts'
@@ -116,7 +117,7 @@ export function readLegacySheet(
     const marks = runs.filter((run, i) => run.from < whole.length && (i === 0 || run.from > (runs[i - 1]?.from ?? 0))),
       [first] = marks
     if (first === undefined) return undefined
-    return RichText.parse([
+    return Schema.decodeUnknownSync(RichText)([
       ...(first.from === 0 ? [] : [{ text: whole.slice(0, first.from) }]),
       ...marks.map(({ from, font }, i) => {
         const change = styles.change(font)

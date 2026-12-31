@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { attribute, child, element, elementsOf, flagAt, localName, textOf, type Element } from '@office/ooxml'
 import { checkboxText, looksAlike, type CheckboxValue } from '../model/checkbox-state.ts'
 import { InputRule } from '../model/sheet-parts.ts'
@@ -46,7 +47,7 @@ export function readInputRules(source: SheetSource): readonly InputRule[] {
       return text === undefined || text === '' ? undefined : readEscaped(text)
     }
     return [
-      InputRule.parse({
+      Schema.decodeUnknownSync(InputRule)({
         ...checkbox(e),
         id: `e_${source.number}v${i}`,
         areas,

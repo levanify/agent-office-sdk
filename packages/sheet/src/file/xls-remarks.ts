@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { UserText } from '@office/core'
 import { columnKey, rowKey } from '../model/ids.ts'
 import { CellLink, Note } from '../model/sheet-parts.ts'
@@ -74,14 +75,19 @@ export class LegacyRemarks {
         key = `${row}:${column}`
       if (text === '' || column > 256 || seen.has(key) || !text.isWellFormed() || !by.isWellFormed()) return []
       seen.add(key)
-      return [Note.parse({ row: rowKey(row), column: columnKey(column), text, by })]
+      return [Schema.decodeUnknownSync(Note)({ row: rowKey(row), column: columnKey(column), text, by })]
     })
     if (notes.length > 0) sheet.putPart('notes', notes)
     const links = this.#links.flatMap(({ at, link }) => {
       const tip = this.#tips.get(at)
       return link === undefined
         ? []
-        : [CellLink.parse({ ...link, ...(tip === undefined || tip === '' ? {} : { tip: UserText.parse(tip) }) })]
+        : [
+            Schema.decodeUnknownSync(CellLink)({
+              ...link,
+              ...(tip === undefined || tip === '' ? {} : { tip: Schema.decodeUnknownSync(UserText)(tip) }),
+            }),
+          ]
     })
     if (links.length > 0) sheet.putPart('links', links)
   }

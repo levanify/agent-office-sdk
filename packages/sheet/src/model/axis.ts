@@ -1,8 +1,8 @@
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { listOf, record, type LastingNumberOf, type LastingNumberSchema } from '@office/core'
 
 export const runOf = <Name extends string>(key: LastingNumberSchema<Name>) =>
-  record({ first: key, count: key, gone: z.literal(true).optional() })
+  record({ first: key, count: key, gone: Schema.optional(Schema.Literal(true)) })
 export const runsOf = <Name extends string>(key: LastingNumberSchema<Name>) => listOf(runOf(key))
 export interface Run<Name extends string> {
   readonly first: LastingNumberOf<Name>

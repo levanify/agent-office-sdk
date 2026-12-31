@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { Amount } from '@office/core'
 import { describe, expect, it } from 'vitest'
 import { rowKey } from '../model/ids.ts'
@@ -16,7 +17,11 @@ describe('circular formulas', () => {
   it('N10 goes round until the change is small enough, or as often as the file allows', () => {
     expect(worked({ A1: '=A1/2+1' }, loops).value('A1')).toBeCloseTo(2, 2)
     expect(worked({ A1: '=A1+1' }, loops).value('A1')).toBe(100)
-    expect(worked({ A1: '=A1+1' }, { calculation: { loops: true, loopCount: Amount.parse(7) } }).value('A1')).toBe(7)
+    expect(
+      worked({ A1: '=A1+1' }, { calculation: { loops: true, loopCount: Schema.decodeUnknownSync(Amount)(7) } }).value(
+        'A1',
+      ),
+    ).toBe(7)
   })
   it('N10 goes on from the last results when a new formula closes the loop', () => {
     const made = worked({ A1: 100, B1: '=A1', C1: '=B1' }, loops)
@@ -35,7 +40,7 @@ describe('circular formulas', () => {
       ),
       made = worked(
         { A1: 10, B1: 0, ...chain, C1: '=B201*0.0001' },
-        { calculation: { loops: true, loopCount: Amount.parse(5) } },
+        { calculation: { loops: true, loopCount: Schema.decodeUnknownSync(Amount)(5) } },
       ),
       end = (input: number): number => input * ((1 - 0.99 ** 200) / 0.01)
     expect(made.value('B201')).toBeCloseTo(end(10), 6)
@@ -92,7 +97,7 @@ describe('circular formulas', () => {
     const settled = settleWorkbook(made.book, now)
     expect(settled?.count).toBe(3)
     writeCell(made.book, 'S', 'B1', 0.1)
-    putResults(made.book, RecordedResults.parse(JSON.parse(JSON.stringify(settled?.before))))
+    putResults(made.book, Schema.decodeUnknownSync(RecordedResults)(JSON.parse(JSON.stringify(settled?.before))))
     expect(made.values('C1', 'D1', 'E1')).toEqual(before)
     expect(settleWorkbook(made.book, now)).toBeUndefined()
     const sheet = made.book.sheets[0]?.id

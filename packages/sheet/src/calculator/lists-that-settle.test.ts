@@ -1,8 +1,15 @@
+import { Schema } from 'effect'
 import { expect, it } from 'vitest'
 import { Amount } from '@office/core'
 import { worked } from './worked-workbook.ts'
 
-const loops = { calculation: { loops: true, loopCount: Amount.parse(100), loopChange: Amount.parse(1e-9) } }
+const loops = {
+  calculation: {
+    loops: true,
+    loopCount: Schema.decodeUnknownSync(Amount)(100),
+    loopChange: Schema.decodeUnknownSync(Amount)(1e-9),
+  },
+}
 it('N05 follows a whole list when it grows, shrinks and becomes one value', () => {
   const book = worked({ A1: 3, B1: '=SEQUENCE(A1)', D1: '=SUM(B1#*2)', E1: '=B1#+1', F1: '=ROWS(E1#)' })
   expect(book.values('D1', 'F1', 'E3')).toEqual([12, 3, 4])

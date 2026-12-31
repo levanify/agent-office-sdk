@@ -1,5 +1,5 @@
-import { defineEdit, isRefusal, placeFrom, record, refuse } from '@office/core'
-import { z } from 'zod'
+import { taking, defineEdit, isRefusal, placeFrom, record, refuse } from '@office/core'
+import { Schema } from 'effect'
 import { blockedPaste } from '../../calculator/checked-paste.ts'
 import { CellAddress, LinksMayGo, Values } from '../../changing/inputs.ts'
 import { mayGo, writtenOn } from '../../changing/cited-again.ts'
@@ -21,13 +21,13 @@ export const setCells = defineEdit<WorkbookReader, Workbook>()({
   version: 1,
   role: 'editor',
   says: 'Write values and formulas, beginning at one cell and going right and down',
-  input: z.strictObject({
+  input: taking({
     at: CellAddress,
     values: Values,
-    validate: z.boolean().optional().describe('true refuses what breaks an input rule'),
+    validate: Schema.optional(Schema.Boolean.annotate({ description: 'true refuses what breaks an input rule' })),
     linksMayGo: LinksMayGo,
   }),
-  stored: record({ sheet: SheetId, writes: Writes, linksMayGo: MayGo.optional() }),
+  stored: record({ sheet: SheetId, writes: Writes, linksMayGo: Schema.optional(MayGo) }),
   refuses: writeReasons,
   resolve: (book, { at, values, linksMayGo, validate }, { later }) => {
     const found = locateCell(book, at)

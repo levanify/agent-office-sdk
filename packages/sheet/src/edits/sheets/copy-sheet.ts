@@ -1,5 +1,5 @@
-import { defineEdit, isRefusal, placeFrom, record, UserText } from '@office/core'
-import { z } from 'zod'
+import { taking, defineEdit, isRefusal, placeFrom, record, UserText } from '@office/core'
+import { Schema } from 'effect'
 import { copySheet as copyWhole } from '../../changing/copy-sheet.ts'
 import { As, SheetName } from '../../changing/inputs.ts'
 import { words } from '../../changing/lasting.ts'
@@ -28,19 +28,19 @@ export const copySheet = defineEdit<WorkbookReader, Workbook>()({
   version: 1,
   role: 'editor',
   says: 'Copy a whole sheet. The links and the cited sources of its cells and charts come along. Comments stay with the old one',
-  input: z.strictObject({
+  input: taking({
     sheet: SheetName,
-    name: SheetName.optional(),
-    position: Position.describe('From 1. Left out, right after the sheet it copies'),
-    as: As.optional(),
+    name: Schema.optional(SheetName),
+    position: Position.annotate({ description: 'From 1. Left out, right after the sheet it copies' }),
+    as: Schema.optional(As),
   }),
   stored: record({
     from: SheetId,
     id: SheetId,
     name: UserText,
-    after: SheetId.nullable(),
+    after: Schema.NullOr(SheetId),
     seed: UserText,
-    as: UserText.optional(),
+    as: Schema.optional(UserText),
   }),
   refuses: sheetReasons,
   resolve: (book, { sheet, name, position, as }, { ids }) => {

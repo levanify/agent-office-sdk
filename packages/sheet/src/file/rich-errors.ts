@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { at, attribute, childrenOf, numberAt, textOf, type Element } from '@office/ooxml'
 import { UserText } from '@office/core'
 import type { Typed } from '../model/cell.ts'
@@ -33,7 +34,10 @@ export function richCells(file: OpenedFile, metadata: Element | undefined): Read
       ? undefined
       : {
           error: '#VALUE!',
-          picture: { part: UserText.parse(part), about: UserText.parse(readEscaped(said('Text') ?? '')) },
+          picture: {
+            part: Schema.decodeUnknownSync(UserText)(part),
+            about: Schema.decodeUnknownSync(UserText)(readEscaped(said('Text') ?? '')),
+          },
         }
   })
   for (const [mark, index] of indices) {

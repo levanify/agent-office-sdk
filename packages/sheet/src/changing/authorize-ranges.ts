@@ -1,4 +1,6 @@
+import { Result } from 'effect'
 import {
+  readAs,
   atLeast,
   placeFrom,
   refuse,
@@ -26,15 +28,15 @@ function manage(
   )
     return refuse('not_allowed', 'Only a workbook owner acting in person can change range rules')
   if (change.edit === 'rangePolicy') {
-    const policy = RangeChange.safeParse(change.recorded)
-    if (!policy.success || policy.data.grants?.some((id) => !principal.member(id)))
+    const policy = readAs(RangeChange, change.recorded)
+    if (Result.isFailure(policy) || policy.success.grants?.some((id) => !principal.member(id)))
       return refuse('not_allowed', 'Choose current members of this organization')
     return undefined
   }
-  const steps = Steps.safeParse(change.recorded)
+  const steps = readAs(Steps, change.recorded)
   if (
-    !steps.success ||
-    steps.data.steps.some(
+    Result.isFailure(steps) ||
+    steps.success.steps.some(
       (step) => step.do !== 'rangePolicies' || step.to.some((rule) => rule.grants.some((id) => !principal.member(id))),
     )
   )

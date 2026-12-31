@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { expect, it } from 'vitest'
 import { UserText } from '@office/core'
 import type { Cell } from './cell.ts'
@@ -22,7 +23,11 @@ const kinds: readonly ((n: number) => Cell)[] = [
     formula: { kind: 'plain', parts: ['1+1'], area: undefined },
     result: { state: 'saved', value: 2 },
   }),
-  () => ({ ...bare, typed: UserText.parse('rich'), rich: [{ text: UserText.parse('rich') }] }),
+  () => ({
+    ...bare,
+    typed: Schema.decodeUnknownSync(UserText)('rich'),
+    rich: [{ text: Schema.decodeUnknownSync(UserText)('rich') }],
+  }),
 ]
 it('T06 keeps the cells of a row as a map does, while cells come, change and go', () => {
   const kept = new Map<ColumnKey, Cell>()

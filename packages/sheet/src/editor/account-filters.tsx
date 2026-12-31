@@ -1,21 +1,25 @@
-import { filterScreen, filterView, type actions, type FilterView } from '@office/core'
+import { readAs, filterScreen, filterView, type actions, type FilterView } from '@office/core'
 import { Press, useRead } from '@office/draw/editor'
 import { useState, type ReactNode } from 'react'
-import { z } from 'zod'
+import { Result, Schema } from 'effect'
 import { quotedSheet, readSpot, writeBox, type Box } from '../model/address.ts'
 import { areaIn } from '../model/boxes.ts'
 import type { Open } from './panel-fields.tsx'
 import type { PersonalFilter } from './personal-filters.ts'
 
-const reply = z.object({ session: z.string(), sequence: z.int().positive(), screen: filterScreen })
-type Command = Extract<z.output<typeof actions.session.input>['command'], { readonly action: 'spreadsheet.filterView' }>
+const reply = Schema.Struct({
+  session: Schema.String,
+  sequence: Schema.Int.check(Schema.isGreaterThan(0)),
+  screen: filterScreen,
+})
+type Command = Extract<(typeof actions.session.input.Type)['command'], { readonly action: 'spreadsheet.filterView' }>
 interface Options extends Open {
   readonly box: Box
   readonly proposed: FilterView | undefined
   readonly activate: (choice: PersonalFilter) => void
 }
 export function AccountFilters({ view, box, proposed, activate }: Options): ReactNode {
-  const [latest, setLatest] = useState<z.output<typeof reply>>()
+  const [latest, setLatest] = useState<typeof reply.Type>()
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState('')
   const { allowed, id, revision, ready, sheetName } = useRead(
@@ -93,17 +97,17 @@ export function AccountFilters({ view, box, proposed, activate }: Options): Reac
           <p>Personal to your account. Apply a saved view to use it in this tab.</p>
           {screen.views.map(({ view: filter, place }) => {
             const spot = place === undefined ? undefined : readSpot(place)
-            const wanted = filterView.safeParse(filter)
+            const wanted = readAs(filterView, filter)
             const range = spot?.sheet === sheetName ? spot.box : undefined
             return (
               <div className="ao-level" key={filter.name}>
                 <span>{place ?? 'Range unavailable'}</span>
                 <Press
                   says={'Apply saved ' + filter.name}
-                  off={disabled || stale || range === undefined || !wanted.success}
+                  off={disabled || stale || range === undefined || Result.isFailure(wanted)}
                   onPress={(): void => {
                     const area = range === undefined ? undefined : areaIn(view.sheet, range)
-                    if (area !== undefined && wanted.success) activate({ area, view: wanted.data })
+                    if (area !== undefined && Result.isSuccess(wanted)) activate({ area, view: wanted.success })
                   }}
                 />
                 <Press

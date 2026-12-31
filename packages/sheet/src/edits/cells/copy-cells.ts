@@ -1,5 +1,5 @@
-import { defineEdit, isRefusal, listOf, placeFrom, record, refuse, UserText } from '@office/core'
-import { z } from 'zod'
+import { taking, defineEdit, isRefusal, listOf, placeFrom, record, refuse, UserText } from '@office/core'
+import { Schema } from 'effect'
 import { blockedPaste } from '../../calculator/checked-paste.ts'
 import { hereOf, within } from '../../changing/edit-parts.ts'
 import { LinksMayGo, OldIsFine, RangeAddress } from '../../changing/inputs.ts'
@@ -28,18 +28,19 @@ export const copyCells = defineEdit<WorkbookReader, Workbook>()({
   version: 1,
   role: 'editor',
   says: 'Copy cells to another place. Formulas shift, as in Excel. Copy values onto themselves to turn formulas into numbers',
-  input: z.strictObject({
+  input: taking({
     from: RangeAddress,
-    validate: z.boolean().optional(),
-    to: RangeAddress.describe('Start cell, such as Revenue!C12. Larger ranges repeat the copy'),
-    what: z.enum(['everything', 'values', 'formulas', 'formats']).optional(),
-    swap: z.boolean().optional().describe('Rows become columns'),
-    skipBlanks: z.boolean().optional(),
-    visibleOnly: z.boolean().optional(),
-    combine: z
-      .enum(['add', 'subtract', 'multiply', 'divide'])
-      .optional()
-      .describe('Work the copied numbers into the ones that are there'),
+    validate: Schema.optional(Schema.Boolean),
+    to: RangeAddress.annotate({ description: 'Start cell, such as Revenue!C12. Larger ranges repeat the copy' }),
+    what: Schema.optional(Schema.Literals(['everything', 'values', 'formulas', 'formats'])),
+    swap: Schema.optional(Schema.Boolean.annotate({ description: 'Rows become columns' })),
+    skipBlanks: Schema.optional(Schema.Boolean),
+    visibleOnly: Schema.optional(Schema.Boolean),
+    combine: Schema.optional(
+      Schema.Literals(['add', 'subtract', 'multiply', 'divide']).annotate({
+        description: 'Work the copied numbers into the ones that are there',
+      }),
+    ),
     linksMayGo: LinksMayGo,
     oldIsFine: OldIsFine,
   }),
@@ -47,9 +48,11 @@ export const copyCells = defineEdit<WorkbookReader, Workbook>()({
     from: SheetId,
     area: Area,
     pasted: Pasted,
-    frozen: z.boolean(),
-    oldIsFine: z.boolean().optional(),
-    bring: record({ seed: UserText, rules: z.boolean(), notes: z.boolean(), blocks: listOf(Area) }).optional(),
+    frozen: Schema.Boolean,
+    oldIsFine: Schema.optional(Schema.Boolean),
+    bring: Schema.optional(
+      record({ seed: UserText, rules: Schema.Boolean, notes: Schema.Boolean, blocks: listOf(Area) }),
+    ),
   }),
   refuses: pasteReasons,
   resolve: (book, input, { ids, later }) => {

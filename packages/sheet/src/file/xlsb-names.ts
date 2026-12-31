@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { UserText } from '@office/core'
 import type { Where } from '../calculator/formula-text.ts'
 import { whyBadName } from '../model/defined-name.ts'
@@ -41,7 +42,7 @@ export function readBinaryNames(entries: readonly Biff[], sheets: readonly (Shee
       lost: () => undefined,
     })
     if (means === undefined) return undefined
-    definitions.push({ name: UserText.parse(item.name), means, hidden: false })
+    definitions.push({ name: Schema.decodeUnknownSync(UserText)(item.name), means, hidden: false })
     return { text: item.name }
   })
   return { names, definitions }

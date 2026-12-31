@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import {
   Amount,
   UserText,
@@ -45,7 +46,7 @@ import { Workings } from './workings.ts'
 
 export type { Request } from './request.ts'
 export type { Difference, MovedMoment, MovedResult, PlacedCell, Spilled, StartingValue } from './moved-results.ts'
-const words = (text: string): UserText => UserText.parse(text)
+const words = (text: string): UserText => Schema.decodeUnknownSync(UserText)(text)
 
 const mostWoken = 20_000
 export class Calculator {
@@ -169,7 +170,10 @@ export class Calculator {
     const dayMoved = day?.serial !== this.#workings.desk.moment?.serial
     this.#workings.desk.moment = day
     if (fresh === 'random') {
-      this.#book.putCalculation({ ...this.#book.calculation, random: Amount.parse(this.#book.calculation.random + 1) })
+      this.#book.putCalculation({
+        ...this.#book.calculation,
+        random: Schema.decodeUnknownSync(Amount)(this.#book.calculation.random + 1),
+      })
       this.#book.takeTouched()
       return this.#rebuild(touched.cells.length === 0, true)
     }

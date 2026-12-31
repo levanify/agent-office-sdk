@@ -1,6 +1,6 @@
-import { defineEdit, isRefusal, record, refuse, UserText, type NonEmpty, type Touch } from '@office/core'
+import { taking, defineEdit, isRefusal, record, refuse, UserText, type NonEmpty, type Touch } from '@office/core'
 import { mayOpen } from '@office/draw'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { clearCellsIn } from '../../changing/clearing.ts'
 import { hereOf, spotsIn, within } from '../../changing/edit-parts.ts'
 import { RangeAddress } from '../../changing/inputs.ts'
@@ -35,22 +35,29 @@ export const setHyperlink = defineEdit<WorkbookReader, Workbook>()({
   version: 1,
   role: 'editor',
   says: 'Make cells lead to a web page, an email address or a place in this file. Say to: null to take the link away. An empty cell shows the address as its text',
-  input: z.strictObject({
+  input: taking({
     at: RangeAddress,
-    to: z.string().min(1).max(2_000).nullable().optional().describe('https://..., mailto:... or tel:...'),
-    place: z
-      .string()
-      .min(1)
-      .max(2_000)
-      .optional()
-      .describe('A place in this file instead, such as Revenue!C12, or a name'),
-    tip: z.string().min(1).max(255).optional().describe('What shows when somebody points at it'),
+    to: Schema.optional(
+      Schema.NullOr(Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(2_000))).annotate({
+        description: 'https://..., mailto:... or tel:...',
+      }),
+    ),
+    place: Schema.optional(
+      Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(2_000)).annotate({
+        description: 'A place in this file instead, such as Revenue!C12, or a name',
+      }),
+    ),
+    tip: Schema.optional(
+      Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(255)).annotate({
+        description: 'What shows when somebody points at it',
+      }),
+    ),
   }),
   stored: record({
     sheet: SheetId,
     area: Area,
-    link: record({ to: UserText, inside: z.boolean(), tip: UserText.optional() }).nullable(),
-    shows: UserText.optional(),
+    link: Schema.NullOr(record({ to: UserText, inside: Schema.Boolean, tip: Schema.optional(UserText) })),
+    shows: Schema.optional(UserText),
   }),
   refuses: writeReasons,
   resolve: (book, { at, to, place, tip }) => {
@@ -110,7 +117,11 @@ export const setHyperlink = defineEdit<WorkbookReader, Workbook>()({
         const here = hereOf(book, sheet, area)
         if (here === undefined) return
         clearCellsIn(to, sheet, here.box, 'hyperlinks')
-        if (link !== null) to.part(sheet, 'links', [...to.sheet(sheet).parts.links, CellLink.parse({ area, ...link })])
+        if (link !== null)
+          to.part(sheet, 'links', [
+            ...to.sheet(sheet).parts.links,
+            Schema.decodeUnknownSync(CellLink)({ area, ...link }),
+          ])
         if (shows !== undefined && mayShow(here.sheet, area))
           putWrites(to, sheet, [{ row: area.fromRow, column: area.fromColumn, content: { typed: shows } }])
         for (const { row, column } of spotsIn(here.sheet, here.box)) {

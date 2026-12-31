@@ -1,6 +1,6 @@
-import { defineEdit, isRefusal, placeFrom, record, refuse, UserText } from '@office/core'
+import { taking, defineEdit, isRefusal, placeFrom, record, refuse, UserText } from '@office/core'
 import { openChartOnSheet } from '@office/draw'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { heldChart } from '../../calculator/chart-cells.ts'
 import { SheetName } from '../../changing/inputs.ts'
 import { words } from '../../changing/lasting.ts'
@@ -24,12 +24,14 @@ export const moveChartToSheet = defineEdit<WorkbookReader, Workbook>()({
   version: 1,
   role: 'editor',
   says: 'Move an editable chart from a visible worksheet to a new printable chart tab. Its original source cells still supply the data.',
-  input: z.strictObject({
-    chart: z.string().min(1).max(2000).describe('A chart ID or a name such as Revenue!Chart 1'),
+  input: taking({
+    chart: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(2000)).annotate({
+      description: 'A chart ID or a name such as Revenue!Chart 1',
+    }),
     name: SheetName,
     position: Position,
   }),
-  stored: record({ chart: DrawingId, from: SheetId, id: SheetId, name: UserText, after: SheetId.nullable() }),
+  stored: record({ chart: DrawingId, from: SheetId, id: SheetId, name: UserText, after: Schema.NullOr(SheetId) }),
   refuses: ['deleted', 'not_allowed', 'name_taken', 'bad_name', 'unsupported'],
   resolve: (book, { chart, name, position }, { ids }) => {
     const found = drawingAt(book, chart, (d) => d.kind === 'chart', 'chart')

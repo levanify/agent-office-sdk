@@ -1,5 +1,5 @@
-import { defineEdit, isRefusal, placeFrom, record, refuse } from '@office/core'
-import { z } from 'zod'
+import { taking, defineEdit, isRefusal, placeFrom, record, refuse } from '@office/core'
+import { Schema } from 'effect'
 import { hereOf, spotsIn } from '../../changing/edit-parts.ts'
 import { CellAddress, LinksMayGo, RangeAddress } from '../../changing/inputs.ts'
 import { mayGo } from '../../changing/cited-again.ts'
@@ -23,14 +23,14 @@ export const moveCells = defineEdit<WorkbookReader, Workbook>()({
   version: 1,
   role: 'editor',
   says: 'Move cells, as cut and paste does. Formulas that use them follow them',
-  input: z.strictObject({ from: RangeAddress, to: CellAddress, linksMayGo: LinksMayGo }),
+  input: taking({ from: RangeAddress, to: CellAddress, linksMayGo: LinksMayGo }),
   stored: record({
     from: SheetId,
     area: Area,
     to: SheetId,
     row: RowKey,
     column: ColumnKey,
-    linksMayGo: MayGo.optional(),
+    linksMayGo: Schema.optional(MayGo),
   }),
   refuses: [
     'deleted',

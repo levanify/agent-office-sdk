@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { fromBase64 } from '@office/draw'
 import {
   Address,
@@ -36,7 +37,7 @@ export function policyGuard(edit: string): Guard {
   return edit === ownerRange.edit
     ? {
         principal: {
-          person: PersonId.parse('u_1'),
+          person: Schema.decodeUnknownSync(PersonId)('u_1'),
           role: 'owner',
           via: 'person',
           member: (id) => ['u_1', 'u_2'].includes(id),
@@ -58,8 +59,8 @@ export function contextOf(author = 'u_1', first = 'n'): Context {
     artifact === 'a_gone'
       ? undefined
       : {
-          artifact: ArtifactId.parse(artifact),
-          address: Address.parse(address),
+          artifact: Schema.decodeUnknownSync(ArtifactId)(artifact),
+          address: Schema.decodeUnknownSync(Address)(address),
           old: artifact === 'a_old',
           rows: [[{ kind: 'number', number: amount(41) }]],
           shown: [['41.0']],

@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { Amount } from '@office/core'
 import { expect, it } from 'vitest'
 import { worked } from './worked-workbook.ts'
@@ -82,7 +83,7 @@ it('S14 shows the last answer of Google Sheets where its file has a function tha
 it('S14 goes round a circle behind a list that grows in the same change', () => {
   const made = worked(
     { A1: 2, B1: list('=SEQUENCE(A1)'), D1: '=SUM(B1:B9)', D2: '=D1+D3/2', D3: '=D2/2' },
-    { calculation: { loops: true, loopChange: Amount.parse(0.000001) } },
+    { calculation: { loops: true, loopChange: Schema.decodeUnknownSync(Amount)(0.000001) } },
   )
   expect(made.value('D2')).toBeCloseTo(4, 5)
   made.type({ A1: 5 })

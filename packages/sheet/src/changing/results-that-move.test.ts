@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { ChangeId, LocalCopy, RequestId, Revision, type RawEdit, type Recorded } from '@office/core'
 import { expect, it } from 'vitest'
 import { writtenWorkbook } from '../calculator/written-workbook.ts'
@@ -20,15 +21,15 @@ function start(spills: boolean): Uint8Array {
   return file.save()
 }
 const changed = (recorded: Recorded) => ({
-  id: ChangeId.parse('h_1'),
-  revision: Revision.parse(1),
+  id: Schema.decodeUnknownSync(ChangeId)('h_1'),
+  revision: Schema.decodeUnknownSync(Revision)(1),
   changeId: 'c1',
   by: 'u_1',
   byName: 'Ann',
   via: 'web' as const,
   session: 's',
   at: atNine.now,
-  requestId: RequestId.parse('q_1'),
+  requestId: Schema.decodeUnknownSync(RequestId)('q_1'),
   undoes: [],
   says: 'Changed',
   recorded,

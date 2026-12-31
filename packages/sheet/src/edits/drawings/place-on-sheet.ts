@@ -1,5 +1,5 @@
-import { defineEdit, isRefusal, KeptXml, placeFrom, record, refuse, UserText } from '@office/core'
-import { z } from 'zod'
+import { taking, defineEdit, isRefusal, KeptXml, placeFrom, record, refuse, UserText } from '@office/core'
+import { Schema } from 'effect'
 import { sizeOfDrawing } from '../../changing/geometry.ts'
 import { CellAddress } from '../../changing/inputs.ts'
 import { words } from '../../changing/lasting.ts'
@@ -17,36 +17,47 @@ import { Anchor, DrawingId } from '../../model/sheet-parts.ts'
 import type { WorkbookReader } from '../../model/workbook.ts'
 import { undoable } from '../undo/put-back.ts'
 
-const offset = z.number().min(0).max(5_000).optional(),
-  size = z.number().min(0).max(20_000).optional()
+const offset = Schema.optional(
+    Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(5_000)),
+  ),
+  size = Schema.optional(Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(20_000)))
 export const placeOnSheet = defineEdit<WorkbookReader, Workbook>()({
   name: 'placeOnSheet',
   version: 1,
   role: 'editor',
   says: 'Moves or resizes a chart, picture or shape on its sheet, renames it, or says whether it follows the cells under it',
-  input: z.strictObject({
-    shape: z.string().min(1).max(2_000).describe('A name such as "Revenue!Chart 1", or its ID'),
-    at: CellAddress.optional().describe('The cell at its top left, or the range it covers'),
-    right: offset.describe('Points from the left of that cell'),
+  input: taking({
+    shape: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(2_000)).annotate({
+      description: 'A name such as "Revenue!Chart 1", or its ID',
+    }),
+    at: Schema.optional(CellAddress.annotate({ description: 'The cell at its top left, or the range it covers' })),
+    right: offset.annotate({ description: 'Points from the left of that cell' }),
     down: offset,
-    width: size.describe('In points'),
+    width: size.annotate({ description: 'In points' }),
     height: size,
-    text: z.string().max(10_000).optional().describe('Replace the text of a simple shape'),
-    look: ShapeLook.optional(),
-    follows: z
-      .enum(['both', 'place', 'nothing'])
-      .optional()
-      .describe('Moves and sizes with the cells, only moves with them, or neither'),
-    name: z.string().min(1).max(200).optional(),
-    description: z.string().max(10_000).optional().describe('What it shows, for people who cannot see it'),
+    text: Schema.optional(
+      Schema.String.check(Schema.isMaxLength(10_000)).annotate({ description: 'Replace the text of a simple shape' }),
+    ),
+    look: Schema.optional(ShapeLook),
+    follows: Schema.optional(
+      Schema.Literals(['both', 'place', 'nothing']).annotate({
+        description: 'Moves and sizes with the cells, only moves with them, or neither',
+      }),
+    ),
+    name: Schema.optional(Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(200))),
+    description: Schema.optional(
+      Schema.String.check(Schema.isMaxLength(10_000)).annotate({
+        description: 'What it shows, for people who cannot see it',
+      }),
+    ),
   }),
   stored: record({
     shape: DrawingId,
-    text: UserText.optional(),
-    kept: KeptXml.optional(),
+    text: Schema.optional(UserText),
+    kept: Schema.optional(KeptXml),
     anchor: Anchor,
     name: UserText,
-    about: UserText.optional(),
+    about: Schema.optional(UserText),
   }),
   refuses: ['deleted', 'not_allowed'],
   resolve: (book, input) => {

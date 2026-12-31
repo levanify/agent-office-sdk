@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import type { DelimitedOutput, DelimitedInput } from '@office/core'
 import { NotAnOfficeFile } from '@office/ooxml'
 import { NumberFormats } from '@office/draw'
@@ -135,7 +136,7 @@ export function readCsv(bytes: Uint8Array, title: string, preferred?: '\t', sett
   const styleFor = (format: string | undefined): number => {
     const known = format === undefined ? 0 : formats.get(format)
     if (known !== undefined || format === undefined) return known ?? 0
-    const made = book.numberOfStyle(CellStyle.parse({ ...plainStyle(), numberFormat: format }))
+    const made = book.numberOfStyle(Schema.decodeUnknownSync(CellStyle)({ ...plainStyle(), numberFormat: format }))
     formats.set(format, made)
     return made
   }

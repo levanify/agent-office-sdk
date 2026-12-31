@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { expect, it } from 'vitest'
 import { Recorded } from '@office/core'
 import {
@@ -24,7 +25,7 @@ const set = (file: OpenSheet, ...cells: readonly (readonly [string, string | num
     ),
   )
 const asAnOldEngineSaid = (recorded: Recorded, ...cells: readonly (readonly unknown[])[]): Recorded =>
-  Recorded.parse({ ...recorded, results: { sheets: [{ sheet: 'w_1', cells }] } })
+  Schema.decodeUnknownSync(Recorded)({ ...recorded, results: { sheets: [{ sheet: 'w_1', cells }] } })
 const before = start().save()
 function oldHistory(): Recorded {
   const recorded = set(openSheet(before), ['A1', 2], ['E1', '=MEDIAN(A1:C1)'])
@@ -90,12 +91,10 @@ it('E17 goes back through an old history to the numbers at its start', () => {
 it('E17 opens, recalculates, saves and takes back an old edit whose formula Excel cannot load and nobody can type now [cap:SH-73]', () => {
   const typed = set(openSheet(before), ['E1', '=ABS(C1)']),
     wrong = { error: '#VALUE!' },
-    old = asAnOldEngineSaid(Recorded.parse(JSON.parse(JSON.stringify(typed).replaceAll('ABS(', 'ROUND('))), [
-      1,
-      5,
-      'c',
-      wrong,
-    ])
+    old = asAnOldEngineSaid(
+      Schema.decodeUnknownSync(Recorded)(JSON.parse(JSON.stringify(typed).replaceAll('ABS(', 'ROUND('))),
+      [1, 5, 'c', wrong],
+    )
   expect(
     openSheet(before).request([{ edit: 'setCells', at: 'S!E1', values: [['=ROUND(C1)']] }], contextOf(), atNine),
   ).toHaveProperty('refusal')

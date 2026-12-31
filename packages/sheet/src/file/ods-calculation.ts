@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { attribute, child, element, type Element } from '@office/ooxml'
 import { Calculation } from '../model/workbook.ts'
 import { badOds } from './ods-package.ts'
@@ -37,7 +38,7 @@ export function readOdsCalculation(body: Element, before: Calculation): Calculat
   const settings = child(body, 'table:calculation-settings'),
     loops = child(settings, 'table:iteration'),
     on = (value: string | undefined) => value === 'true' || value === '1'
-  return Calculation.parse({
+  return Schema.decodeUnknownSync(Calculation)({
     ...before,
     precisionAsShown: on(attribute(settings, 'table:precision-as-shown')),
     loops: attribute(loops, 'table:status') === 'enable',

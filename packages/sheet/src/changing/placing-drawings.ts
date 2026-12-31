@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { largest } from '../model/extremes.ts'
 import { UserText, isRefusal, refuse, type Refusal } from '@office/core'
 import type { Box } from '../model/address.ts'
@@ -88,5 +89,5 @@ export function freeName(sheet: SheetReader, word: string): UserText {
   const taken = new Set(sheet.parts.drawings.map((d) => d.name.toLowerCase()))
   let n = 1
   while (taken.has(`${word} ${n}`.toLowerCase())) n++
-  return UserText.parse(`${word} ${n}`)
+  return Schema.decodeUnknownSync(UserText)(`${word} ${n}`)
 }

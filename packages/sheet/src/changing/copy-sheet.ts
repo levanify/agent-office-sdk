@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { KeptXml } from '@office/core'
 import { LinkId, SourceId } from '@office/draw'
 import { followedChart, isChartName, withoutHiddenNames } from '../calculator/chart-cells.ts'
@@ -71,18 +72,27 @@ export function copySheet(
   const next: SheetParts = {
     ...parts,
     filter: parts.filter,
-    inputRules: parts.inputRules.map((r, i) => ({ ...inputRuleWith(r, kept), id: RuleId.parse(`e_${seed}i${i}`) })),
-    formatRules: parts.formatRules.map((r, i) => ({ ...formatRuleWith(r, kept), id: RuleId.parse(`e_${seed}f${i}`) })),
+    inputRules: parts.inputRules.map((r, i) => ({
+      ...inputRuleWith(r, kept),
+      id: Schema.decodeUnknownSync(RuleId)(`e_${seed}i${i}`),
+    })),
+    formatRules: parts.formatRules.map((r, i) => ({
+      ...formatRuleWith(r, kept),
+      id: Schema.decodeUnknownSync(RuleId)(`e_${seed}f${i}`),
+    })),
     tables: parts.tables.map((t, i) => {
       const { part: _part, ...table } = tableWith(t, kept)
-      const copy = TableId.parse(`b_${seed}${i}`)
+      const copy = Schema.decodeUnknownSync(TableId)(`b_${seed}${i}`)
       tables.set(t.id, copy)
       return { ...table, id: copy, name: words(renamed.get(t.name.toLowerCase()) ?? t.name) }
     }),
     drawings: parts.drawings.map((d, i) => {
-      const copy = DrawingId.parse(`g_${seed}${i}`)
+      const copy = Schema.decodeUnknownSync(DrawingId)(`g_${seed}${i}`)
       copies.set(d.id, copy)
-      const own = d.chart === undefined ? d : { ...d, chart: KeptXml.parse(withoutHiddenNames(d.chart, book)) }
+      const own =
+        d.chart === undefined
+          ? d
+          : { ...d, chart: Schema.decodeUnknownSync(KeptXml)(withoutHiddenNames(d.chart, book)) }
       return { ...followedChart(own, kept), id: copy }
     }),
     pivots: parts.pivots?.map(({ chart, filtersFrom, ...pivot }) => {
@@ -123,14 +133,14 @@ export function copySheet(
   to.citedLinks(
     links.flatMap((l, i) => {
       const at = copyOf(l.at),
-        link = LinkId.parse(`l_${seed}${i}`)
+        link = Schema.decodeUnknownSync(LinkId)(`l_${seed}${i}`)
       return at === undefined ? [] : [[link, { ...l, id: link, at: words(at) }] as const]
     }),
   )
   to.sources(
     sources.flatMap((s, i) => {
       const at = copyOf(s.at),
-        source = SourceId.parse(`o_${seed}${i}`)
+        source = Schema.decodeUnknownSync(SourceId)(`o_${seed}${i}`)
       return at === undefined ? [] : [[source, { ...s, id: source, at: words(at) }] as const]
     }),
   )

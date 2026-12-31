@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { PersonId, type EditPrincipal, type RawEdit } from '@office/core'
 import { expect, it } from 'vitest'
 import { writtenWorkbook } from '../calculator/written-workbook.ts'
@@ -6,10 +7,10 @@ import { openSnapshot } from '../file/snapshot.ts'
 import { leaveAsOffice } from '../file/office-file.ts'
 import { atNine, calculated, contextOf, done, openSheet, type OpenSheet } from './on-the-rich-workbook.ts'
 
-const owner = PersonId.parse('u_1')
-const writer = PersonId.parse('u_2')
-const peer = PersonId.parse('u_3')
-const foreign = PersonId.parse('u_4')
+const owner = Schema.decodeUnknownSync(PersonId)('u_1')
+const writer = Schema.decodeUnknownSync(PersonId)('u_2')
+const peer = Schema.decodeUnknownSync(PersonId)('u_3')
+const foreign = Schema.decodeUnknownSync(PersonId)('u_4')
 function by(
   person: PersonId,
   via: EditPrincipal['via'] = 'person',

@@ -8,7 +8,8 @@ import {
   withChildren,
   type Element,
 } from '@office/ooxml'
-import { z } from 'zod'
+import { Schema, Struct } from 'effect'
+import { named, taking } from '@office/core'
 import { ColourInput, themeNames } from './style-input.ts'
 
 const themed: ReadonlyMap<(typeof themeNames)[number], string> = new Map([
@@ -25,57 +26,69 @@ const themed: ReadonlyMap<(typeof themeNames)[number], string> = new Map([
   ['hyperlink', 'hlink'],
   ['followedHyperlink', 'folHlink'],
 ])
-const share = z.number().min(0).max(1),
-  arrow = z.enum(['none', 'triangle', 'stealth', 'diamond', 'oval', 'arrow'])
-const inside = z.number().min(0).max(1_000)
-export const ShapeLook = z
-  .strictObject({
-    fill: z
-      .union([
-        ColourInput,
-        z.strictObject({
-          stops: z
-            .array(z.strictObject({ at: share, colour: ColourInput }))
-            .min(2)
-            .max(10),
-          angle: z.number().min(0).max(360).optional().describe('90 runs down'),
-        }),
-      ])
-      .nullable()
-      .describe('null leaves it empty'),
-    opacity: share.describe('Of the fill'),
-    line: ColourInput.nullable().describe('Outline. null takes it away'),
-    lineWidth: z.number().min(0.25).max(100).describe('In points'),
-    dash: z.enum(['solid', 'sysDot', 'dash', 'lgDash', 'dashDot', 'lgDashDot', 'lgDashDotDot', 'sysDash']),
-    startArrow: arrow,
-    endArrow: arrow,
-    font: z
-      .strictObject({
-        name: z.string().min(1).max(31),
-        size: z.number().min(1).max(400),
-        bold: z.boolean(),
-        italic: z.boolean(),
-        underline: z.boolean(),
-        colour: ColourInput,
-      })
-      .partial(),
-    across: z.enum(['left', 'centre', 'right', 'justify']),
-    down: z.enum(['top', 'middle', 'bottom']),
-    words: z.enum(['level', 'down', 'up']).describe('Direction of the text'),
-    wrap: z.boolean().describe('Text goes to a new line at the edge'),
-    margins: z
-      .strictObject({ left: inside, top: inside, right: inside, bottom: inside })
-      .partial()
-      .describe('Around the text, in points'),
-    turn: z.number().min(-360).max(360).describe('Degrees, clockwise'),
-    mirror: z.enum(['none', 'across', 'down', 'both']),
-    adjust: z
-      .record(z.string().regex(/^(adj\d?|hf|vf)$/), z.int().min(-100_000_000).max(100_000_000))
-      .describe('Handles in Excel units, such as {"adj":25000}'),
-  })
-  .partial()
-  .describe('What is left out stays as it was')
-export type ShapeLook = z.infer<typeof ShapeLook>
+const share = Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(1)),
+  arrow = Schema.Literals(['none', 'triangle', 'stealth', 'diamond', 'oval', 'arrow'])
+const inside = Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(1_000))
+export const ShapeLook = taking(
+  Struct.map(
+    taking({
+      fill: Schema.NullOr(
+        Schema.Union([
+          ColourInput,
+          taking({
+            stops: Schema.Array(taking({ at: share, colour: ColourInput })).check(
+              Schema.isMinLength(2),
+              Schema.isMaxLength(10),
+            ),
+            angle: Schema.optional(
+              Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(360)).annotate({
+                description: '90 runs down',
+              }),
+            ),
+          }),
+        ]),
+      ).annotate({ description: 'null leaves it empty' }),
+      opacity: share.annotate({ description: 'Of the fill' }),
+      line: Schema.NullOr(ColourInput).annotate({ description: 'Outline. null takes it away' }),
+      lineWidth: Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0.25), Schema.isLessThanOrEqualTo(100)).annotate({
+        description: 'In points',
+      }),
+      dash: Schema.Literals(['solid', 'sysDot', 'dash', 'lgDash', 'dashDot', 'lgDashDot', 'lgDashDotDot', 'sysDash']),
+      startArrow: arrow,
+      endArrow: arrow,
+      font: taking(
+        Struct.map(
+          taking({
+            name: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(31)),
+            size: Schema.Finite.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(400)),
+            bold: Schema.Boolean,
+            italic: Schema.Boolean,
+            underline: Schema.Boolean,
+            colour: ColourInput,
+          }).fields,
+          Schema.optional,
+        ),
+      ),
+      across: Schema.Literals(['left', 'centre', 'right', 'justify']),
+      down: Schema.Literals(['top', 'middle', 'bottom']),
+      words: Schema.Literals(['level', 'down', 'up']).annotate({ description: 'Direction of the text' }),
+      wrap: Schema.Boolean.annotate({ description: 'Text goes to a new line at the edge' }),
+      margins: taking(
+        Struct.map(taking({ left: inside, top: inside, right: inside, bottom: inside }).fields, Schema.optional),
+      ).annotate({ description: 'Around the text, in points' }),
+      turn: Schema.Finite.check(Schema.isGreaterThanOrEqualTo(-360), Schema.isLessThanOrEqualTo(360)).annotate({
+        description: 'Degrees, clockwise',
+      }),
+      mirror: Schema.Literals(['none', 'across', 'down', 'both']),
+      adjust: named(
+        Schema.String.check(Schema.isPattern(/^(adj\d?|hf|vf)$/)),
+        Schema.Int.check(Schema.isGreaterThanOrEqualTo(-100_000_000), Schema.isLessThanOrEqualTo(100_000_000)),
+      ).annotate({ description: 'Handles in Excel units, such as {"adj":25000}' }),
+    }).fields,
+    Schema.optional,
+  ),
+).annotate({ description: 'What is left out stays as it was' })
+export type ShapeLook = typeof ShapeLook.Type
 
 export function solid(colour: ColourInput, opacity?: number): Element {
   return element('a:solidFill', {}, [inked(colour, opacity)])

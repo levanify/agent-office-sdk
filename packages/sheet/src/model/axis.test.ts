@@ -1,8 +1,9 @@
+import { Schema } from 'effect'
 import { expect, it } from 'vitest'
 import { Axis } from './axis.ts'
 import { RowKey } from './ids.ts'
 
-const key = (n: number): RowKey => RowKey.parse(n)
+const key = (n: number): RowKey => Schema.decodeUnknownSync(RowKey)(n)
 const run = (first: number, count: number) => ({ first: key(first), count: key(count) })
 function random(seed: number): (most: number) => number {
   let state = seed

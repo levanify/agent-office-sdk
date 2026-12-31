@@ -1,5 +1,5 @@
-import { Amount, defineEdit, isRefusal, listOf, record, refuse } from '@office/core'
-import { z } from 'zod'
+import { taking, Amount, defineEdit, isRefusal, listOf, record, refuse } from '@office/core'
+import { Schema, Struct } from 'effect'
 import { storeFormula } from '../../calculator/formula-text.ts'
 import { hereOf, within } from '../../changing/edit-parts.ts'
 import { RangeAddress } from '../../changing/inputs.ts'
@@ -18,38 +18,42 @@ import { Sparkline } from '../../model/sheet-parts.ts'
 import type { WorkbookReader } from '../../model/workbook.ts'
 import { undoable } from '../undo/put-back.ts'
 
-const hex = z.string().regex(/^#[a-fA-F0-9]{6}$/),
-  limit = z.number().optional(),
+const hex = Schema.String.check(Schema.isPattern(/^#[a-fA-F0-9]{6}$/)),
+  limit = Schema.optional(Schema.Finite),
   inked = (colour: string) => ({ rgb: colour.toUpperCase() })
 export const setSparkline = defineEdit<WorkbookReader, Workbook>()({
   name: 'setSparkline',
   version: 1,
   role: 'editor',
   says: 'Bind inline trends to rows or columns. Null source removes them',
-  input: z.strictObject({
+  input: taking({
     target: RangeAddress,
-    source: RangeAddress.nullable(),
-    kind: z.enum(['line', 'column', 'winLoss']).optional(),
-    empty: z.enum(['zero', 'gap', 'span']).optional(),
-    shared: z.boolean().optional(),
-    markers: z.boolean().optional(),
-    axis: z.boolean().optional(),
-    colour: hex.optional(),
-    least: limit.describe('Start of the scale'),
+    source: Schema.NullOr(RangeAddress),
+    kind: Schema.optional(Schema.Literals(['line', 'column', 'winLoss'])),
+    empty: Schema.optional(Schema.Literals(['zero', 'gap', 'span'])),
+    shared: Schema.optional(Schema.Boolean),
+    markers: Schema.optional(Schema.Boolean),
+    axis: Schema.optional(Schema.Boolean),
+    colour: Schema.optional(hex),
+    least: limit.annotate({ description: 'Start of the scale' }),
     most: limit,
-    width: z.number().min(0.25).max(6).optional().describe('Of the line, in points'),
-    backwards: z.boolean().optional().describe('From right to left'),
-    marks: z
-      .strictObject({ first: hex, last: hex, highest: hex, lowest: hex, negative: hex })
-      .partial()
-      .optional()
-      .describe('Colours for single points'),
+    width: Schema.optional(
+      Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0.25), Schema.isLessThanOrEqualTo(6)).annotate({
+        description: 'Of the line, in points',
+      }),
+    ),
+    backwards: Schema.optional(Schema.Boolean.annotate({ description: 'From right to left' })),
+    marks: Schema.optional(
+      taking(
+        Struct.map(taking({ first: hex, last: hex, highest: hex, lowest: hex, negative: hex }).fields, Schema.optional),
+      ).annotate({ description: 'Colours for single points' }),
+    ),
   }),
   stored: record({
     sheet: SheetId,
     area: Area,
     lines: listOf(Sparkline),
-    data: record({ sheet: SheetId, area: Area }).optional(),
+    data: Schema.optional(record({ sheet: SheetId, area: Area })),
   }),
   refuses: ['deleted', 'not_allowed'],
   resolve: (
@@ -100,9 +104,9 @@ export const setSparkline = defineEdit<WorkbookReader, Workbook>()({
     if (kind !== 'line' && lineWidth !== undefined) return refuse('invalid', 'Only line trends have a width')
     const { negative, ...points } = marks ?? {},
       extra = {
-        ...(least === undefined ? {} : { least: Amount.parse(least) }),
-        ...(most === undefined ? {} : { most: Amount.parse(most) }),
-        ...(lineWidth === undefined ? {} : { width: Amount.parse(lineWidth) }),
+        ...(least === undefined ? {} : { least: Schema.decodeUnknownSync(Amount)(least) }),
+        ...(most === undefined ? {} : { most: Schema.decodeUnknownSync(Amount)(most) }),
+        ...(lineWidth === undefined ? {} : { width: Schema.decodeUnknownSync(Amount)(lineWidth) }),
         ...(backwards === true ? { backwards } : {}),
         ...(negative === undefined ? {} : { negative: inked(negative) }),
         ...(Object.keys(points).length === 0
@@ -163,7 +167,7 @@ export const setSparkline = defineEdit<WorkbookReader, Workbook>()({
         column: at.fromColumn,
       })
       if (isRefusal(formula)) return formula
-      lines.push(Sparkline.parse({ ...look, at, source: storeFormula(formula) }))
+      lines.push(Schema.decodeUnknownSync(Sparkline)({ ...look, at, source: storeFormula(formula) }))
     }
     return { sheet, area, lines, data: { sheet: from.sheet.id, area: from.area } }
   },

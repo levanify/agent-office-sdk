@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { readCellWatches } from './cell-watches.ts'
 import { readScenarios } from './scenarios.ts'
 import { digitOf } from '../model/column-width.ts'
@@ -134,7 +135,7 @@ export function readPackage(parts: OfficePackage, options: ReadOptions, original
       id = used.has(own) || !/^w_\d+$/.test(own) ? `w_x${i}` : own
     used.add(id)
     const sheet = new Sheet(
-      SheetId.parse(id),
+      Schema.decodeUnknownSync(SheetId)(id),
       attribute(e, 'name') ?? `Sheet${i + 1}`,
       emptyParts(),
       undefined,
@@ -262,7 +263,7 @@ function readParts(
   const notes = noted === undefined ? undefined : file.tree(noted),
     said = threads === undefined ? undefined : file.tree(threads),
     drawn = drawing === undefined ? undefined : file.text(drawing)
-  const parts = SheetParts.parse({
+  const parts = Schema.decodeUnknownSync(SheetParts)({
     ...(sliced.open.includes('<chartsheet') ? { chartTab: true } : {}),
     ...readScenarios(source),
     merges: readMerges(source),
@@ -318,7 +319,7 @@ function outsideBook(file: OpenedFile, part: string | undefined, number: number)
       : file.parts.relations(part).find((r) => r.external && relationKind(r).startsWith('externalLink'))
   const path = from === undefined ? '' : decoded(from.target),
     name = path.slice(Math.max(path.lastIndexOf('/'), path.lastIndexOf('\\')) + 1)
-  return OutsideBook.parse({ number, name, ...given('part', part) })
+  return Schema.decodeUnknownSync(OutsideBook)({ number, name, ...given('part', part) })
 }
 const decoded = (text: string): string =>
   /%(?![0-9A-Fa-f]{2})/.test(text)

@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { refuse, UserText, type Place, type Refusal } from '@office/core'
 import { columnLetters, quotedSheet, readSpot, writeBox } from '../model/address.ts'
 import { areaIn, boxIn } from '../model/boxes.ts'
@@ -58,14 +59,14 @@ export function placeAt(book: WorkbookReader, address: string): Place | undefine
   return spot === undefined ? undefined : placeOfSpot(spot)
 }
 export function shownAt(book: WorkbookReader, place: Place): string | undefined {
-  const direct = book.addressOf(UserText.parse(place))
+  const direct = book.addressOf(Schema.decodeUnknownSync(UserText)(place))
   if (direct !== undefined) return direct
   const [first = '', ...rest] = place.split('/')
   if (first.startsWith('w_')) {
     const numbers = /^(w_[^/]+\/[^/]+\/[^/]+)\/(?:numbers|edges)$/.exec(place)?.[1]
-    if (numbers !== undefined) return book.addressOf(UserText.parse(numbers))
+    if (numbers !== undefined) return book.addressOf(Schema.decodeUnknownSync(UserText)(numbers))
     const note = /^(w_[^/]+\/[^/]+\/[^/]+)\/note$/.exec(place)?.[1],
-      at = note === undefined ? undefined : book.addressOf(UserText.parse(note)),
+      at = note === undefined ? undefined : book.addressOf(Schema.decodeUnknownSync(UserText)(note)),
       sheet = book.sheets.find((s) => s.id === first)
     return at !== undefined
       ? `the note at ${at}`
@@ -78,7 +79,7 @@ export function shownAt(book: WorkbookReader, place: Place): string | undefined 
   if (first === 'outside') return 'the links to other workbooks'
   if (first === 'names') return `the name ${rest.join('/')}`
   if (first === 'sheetnames') return `the sheet name ${rest.join('/')}`
-  if (first.startsWith('g_')) return book.addressOf(UserText.parse(first))
+  if (first.startsWith('g_')) return book.addressOf(Schema.decodeUnknownSync(UserText)(first))
   const comment = book.margin.comments.find((c) => place.endsWith(c.id))?.at,
     link = book.margin.links.find((l) => place.endsWith(l.id))?.at,
     source = book.margin.sources.find((s) => place.endsWith(s.id))?.at,

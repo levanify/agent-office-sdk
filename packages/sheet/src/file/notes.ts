@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import {
   attribute,
   child,
@@ -49,7 +50,13 @@ export function readNotes(tree: Element, theme: Theme, threads: Element | undefi
     const text = said === undefined ? '' : readText(said, theme).text
     if (threadAuthor.test(by) && text.startsWith(fallbackHeader)) return []
     return [
-      Note.parse({ row: area.fromRow, column: area.fromColumn, text, by, ...(by === ourName ? { ours: true } : {}) }),
+      Schema.decodeUnknownSync(Note)({
+        row: area.fromRow,
+        column: area.fromColumn,
+        text,
+        by,
+        ...(by === ourName ? { ours: true } : {}),
+      }),
     ]
   })
 }

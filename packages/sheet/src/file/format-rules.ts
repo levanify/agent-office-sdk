@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { Amount, KeptXml } from '@office/core'
 import {
   attribute,
@@ -120,7 +121,7 @@ function readRule({ rule, newer, areas }: Found, i: number, source: SheetSource)
         : readRuleStyle(plainNames(inside), source.theme)
   const text = attribute(rule, 'text'),
     above = flagAt(rule, 'aboveAverage')
-  return FormatRule.parse({
+  return Schema.decodeUnknownSync(FormatRule)({
     ...(kind === 'dataBar' &&
     box?.name === 'x14:dataBar' &&
     attribute(box, 'axisPosition') === 'automatic' &&
@@ -148,7 +149,7 @@ function readRule({ rule, newer, areas }: Found, i: number, source: SheetSource)
     ...given('reversed', flagAt(box, 'reverse')),
     ...given('valueShown', flagAt(box, 'showValue')),
     ...given('style', style),
-    kept: KeptXml.parse(writeXml(element('kept', {}, [rule, newer]), false)),
+    kept: Schema.decodeUnknownSync(KeptXml)(writeXml(element('kept', {}, [rule, newer]), false)),
   })
 }
 function plainNames(e: Element): Element {
@@ -181,7 +182,7 @@ export function writeFormatRules(view: View, looks: RuleLooks): WrittenRules {
       0,
     )
   for (const given of [...rules].sort((a, b) => a.priority - b.priority)) {
-    const rule = up === 0 ? given : { ...given, priority: Amount.parse(given.priority + up) }
+    const rule = up === 0 ? given : { ...given, priority: Schema.decodeUnknownSync(Amount)(given.priority + up) }
     const sqref = refsOf(view.sheet, rule.areas)
     if (sqref === undefined) continue
     const kept = rule.kept === undefined ? [] : elementsOf(readXml(rule.kept)),

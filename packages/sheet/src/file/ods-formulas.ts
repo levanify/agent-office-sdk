@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { isRefusal, UserText } from '@office/core'
 import { childrenOf, element, type Element } from '@office/ooxml'
 import { loadFormula, readFormula, storeFormula, writeFormula, type Where } from '../calculator/formula-text.ts'
@@ -151,7 +152,11 @@ export function readOdsNames(parent: Element, where: Where, note: (message: stri
         note('Only unique workbook names for ordinary sheet ranges were imported.')
         continue
       }
-      names.push({ name: UserText.parse(name), hidden: false, means: storeFormula({ ...formula, kind: 'plain' }) })
+      names.push({
+        name: Schema.decodeUnknownSync(UserText)(name),
+        hidden: false,
+        means: storeFormula({ ...formula, kind: 'plain' }),
+      })
       used.add(name.toLowerCase())
     }
   }

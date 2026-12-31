@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { attribute, childrenOf, child, element, flagAt, numberAt, withAttributes, type Element } from '@office/ooxml'
 import { Calculation, legacyGeneration } from '../model/workbook.ts'
 
@@ -28,7 +29,7 @@ export function readCalculation(
   const mode = attribute(calcPr, 'calcMode'),
     id = numberAt(calcPr, 'calcId')
   const region = savedRegion(extensions)
-  return Calculation.parse({
+  return Schema.decodeUnknownSync(Calculation)({
     ...(region === undefined ? {} : { currencyRegion: region }),
     ...(legacyGeneration(id) !== undefined ? { legacyCalcId: id } : {}),
     mode: mode === 'manual' || mode === 'autoNoTable' ? mode : 'auto',

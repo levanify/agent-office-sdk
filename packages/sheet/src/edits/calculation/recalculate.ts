@@ -1,5 +1,5 @@
-import { defineEdit, placeFrom, record } from '@office/core'
-import { z } from 'zod'
+import { taking, defineEdit, placeFrom, record } from '@office/core'
+import { Schema } from 'effect'
 import { seedValue } from '../../model/random-seed.ts'
 import type { Workbook } from '../../model/open-workbook.ts'
 import type { WorkbookReader } from '../../model/workbook.ts'
@@ -10,8 +10,8 @@ export const recalculate = defineEdit<WorkbookReader, Workbook>()({
   version: 1,
   role: 'editor',
   says: 'Calculate for this moment, which moves TODAY and NOW. With random, RAND and the like draw new numbers too',
-  input: z.strictObject({ random: z.boolean().optional() }),
-  stored: record({ random: z.boolean() }),
+  input: taking({ random: Schema.optional(Schema.Boolean) }),
+  stored: record({ random: Schema.Boolean }),
   refuses: [],
   resolve: (_book, { random = false }) => ({ random }),
   check: () => undefined,

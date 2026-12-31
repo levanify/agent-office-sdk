@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { KeptXml } from '@office/core'
 import { geometryIn } from '@office/draw'
 import {
@@ -21,7 +22,7 @@ import { amount } from './lasting.ts'
 import { dressed, isLineKind, kindOf, solid, type ShapeLook } from './shape-look.ts'
 import { routeBetween, routes, type Port, type Route, type Side } from './shape-routes.ts'
 
-const asXml = (tree: Element) => KeptXml.parse(writeXml(tree, false))
+const asXml = (tree: Element) => Schema.decodeUnknownSync(KeptXml)(writeXml(tree, false))
 const anchor = (d: Drawing) => (d.kind === 'kept' && d.kept !== undefined ? readXml(d.kept) : undefined)
 const item = (e: Element | undefined, name: string) =>
   e === undefined ? undefined : [...everyElement(e)].find((n) => n.name === name)

@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { Amount, UserText, atOnce, listOf, record, type Steps } from '@office/core'
 import { Margin, StoredMargin } from '@office/draw'
 import { bytesOfText, OfficePackage, packFiles, textOfBytes, unpackFiles, type PackedFile } from '@office/ooxml'
@@ -27,13 +27,13 @@ import { keptParts, originalFile } from './read-workbook.ts'
 import { upgraded } from './strict-files.ts'
 
 const SizeRun = record({ first: Amount, count: Amount, size: LineSize })
-const RowRun = record({ first: RowKey, count: RowKey, gone: z.literal(true).optional() })
-const ColumnRun = record({ first: ColumnKey, count: ColumnKey, gone: z.literal(true).optional() })
+const RowRun = record({ first: RowKey, count: RowKey, gone: Schema.optional(Schema.Literal(true)) })
+const ColumnRun = record({ first: ColumnKey, count: ColumnKey, gone: Schema.optional(Schema.Literal(true)) })
 const StoredSheet = record({
   id: SheetId,
   name: UserText,
-  visibility: z.enum(visibilities),
-  part: UserText.optional(),
+  visibility: Schema.Literals(visibilities),
+  part: Schema.optional(UserText),
   rows: listOf(RowRun),
   columns: listOf(ColumnRun),
   rowSizes: listOf(SizeRun),
@@ -41,24 +41,24 @@ const StoredSheet = record({
   parts: SheetParts,
 })
 const StoredBook = record({
-  format: z.literal('agent-office-sheet'),
-  version: z.literal(1),
+  format: Schema.Literal('agent-office-sheet'),
+  version: Schema.Literal(1),
   title: UserText,
   sheets: listOf(StoredSheet),
   styles: listOf(CellStyle),
   names: listOf(DefinedName),
-  structure: Structure.optional(),
+  structure: Schema.optional(Structure),
   calculation: Calculation,
   outside: listOf(OutsideBook),
   theme: Theme,
   unknownParts: listOf(UserText),
-  changedHere: z.boolean(),
-  originalDoubt: UserText.optional(),
+  changedHere: Schema.Boolean,
+  originalDoubt: Schema.optional(UserText),
   margin: StoredMargin,
   keptPaths: listOf(UserText),
 })
-type StoredBook = z.infer<typeof StoredBook>
-const StoredTexts = z.array(z.string())
+type StoredBook = typeof StoredBook.Type
+const StoredTexts = Schema.Array(Schema.String)
 const files = {
   book: 'book.json',
   cells: 'cells.bin',
@@ -132,17 +132,17 @@ export function saveSnapshot(book: WorkbookReader): Uint8Array {
 
 function bookIn(bytes: Uint8Array | undefined): StoredBook {
   if (bytes === undefined) throw new Error('This is not a snapshot of a workbook')
-  return StoredBook.parse(JSON.parse(textOfBytes(bytes)))
+  return Schema.decodeUnknownSync(StoredBook)(JSON.parse(textOfBytes(bytes)))
 }
 export const openSnapshot = (snapshot: Uint8Array): Workbook => atOnce(openingSnapshot(snapshot))
 export function* openingSnapshot(snapshot: Uint8Array): Steps<Workbook> {
   const all = unpackFiles(snapshot),
     about = bookIn(all.get(files.book)),
-    texts = StoredTexts.parse(JSON.parse(textOfBytes(all.get(files.texts) ?? bytesOfText('[]')))),
+    texts = Schema.decodeUnknownSync(StoredTexts)(JSON.parse(textOfBytes(all.get(files.texts) ?? bytesOfText('[]')))),
     from = new NumberReader(all.get(files.cells) ?? new Uint8Array())
   const ids = new Map<string, SheetId>(about.sheets.map((s) => [s.id, s.id])),
     sheetNamed = (text: string): SheetId => {
-      const id = ids.get(text) ?? SheetId.parse(text)
+      const id = ids.get(text) ?? Schema.decodeUnknownSync(SheetId)(text)
       ids.set(text, id)
       return id
     }

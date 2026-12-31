@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { UserText, isRefusal } from '@office/core'
 import { describe, expect, it } from 'vitest'
 import { shownValue } from '../model/cell.ts'
@@ -23,7 +24,7 @@ function putName(made: WorkedWorkbook, name: string, means: string | undefined):
   book.putNames(
     formula === undefined
       ? others
-      : [...others, { name: UserText.parse(name), means: storeFormula(formula), hidden: false }],
+      : [...others, { name: Schema.decodeUnknownSync(UserText)(name), means: storeFormula(formula), hidden: false }],
   )
 }
 function rename(made: WorkedWorkbook, at: number, name: string): void {
