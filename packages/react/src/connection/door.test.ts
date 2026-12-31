@@ -2,10 +2,11 @@ import { createServer, type IncomingMessage, type ServerResponse } from 'node:ht
 import { afterEach, expect, it, vi } from 'vitest'
 import { connectionHeader, giving } from '@office/core'
 import { Lifetime } from '@office/draw/editor'
-import { Schema } from 'effect'
+import { Effect, Schema } from 'effect'
 import { Calls } from './calls.ts'
 import { webDoor, type Door } from './door.ts'
 import { Wire } from './wire.ts'
+import { promised } from './page-runner.ts'
 
 interface Came {
   readonly line: string
@@ -42,15 +43,17 @@ async function server(answer: (came: Came, to: ServerResponse) => void) {
   vi.stubGlobal('window', { location: { href: 'http://localhost/' } })
   return { came, url: `http://127.0.0.1:${port}` }
 }
-const wireFor = (door: Door): Wire => new Wire(door, new Calls(door, life, () => undefined), () => Promise.resolve('t'))
+const wireFor = (door: Door): Wire => new Wire(door, new Calls(door, life, () => undefined), Effect.succeed('t'))
 
 it('P01 gives the key and the number of the line to its own server alone', async () => {
   const ours = await server((_came, to) => to.end('{}')),
     theirs = await server((_came, to) => to.end('{}')),
     door = webDoor(`${ours.url}/`, () => 'key-1', true)
-  await door.ask({ method: 'POST', path: '/v1/edit', body: '{"a":1}', connection: 's:1' })
-  await door.ask({ method: 'GET', path: '/v1/description', connection: 's:1' })
-  await door.ask({ method: 'PUT', path: `${theirs.url}/put`, body: new Uint8Array([65]), type: 'a/b', connection: 's' })
+  await promised(door.ask({ method: 'POST', path: '/v1/edit', body: '{"a":1}', connection: 's:1' }))
+  await promised(door.ask({ method: 'GET', path: '/v1/description', connection: 's:1' }))
+  await promised(
+    door.ask({ method: 'PUT', path: `${theirs.url}/put`, body: new Uint8Array([65]), type: 'a/b', connection: 's' }),
+  )
   expect(ours.came.map(({ line, body }) => [line, body])).toEqual([
     ['POST /v1/edit', '{"a":1}'],
     ['GET /v1/description', ''],
@@ -68,7 +71,7 @@ it('P01 gives the key and the number of the line to its own server alone', async
 
 it('E05 says that the server cannot be reached when the line is cut before the answer', async () => {
   const { url } = await server((_came, to) => to.destroy())
-  const asked = webDoor(url, () => undefined, false).ask({ method: 'GET', path: '/v1/me' })
+  const asked = promised(webDoor(url, () => undefined, false).ask({ method: 'GET', path: '/v1/me' }))
   await expect(asked).rejects.toMatchObject({ reason: 'offline' })
 })
 
@@ -89,11 +92,13 @@ it('G07 sends the same whole file again when the line is cut during the upload, 
       )
     else to.end('')
   })
-  const sent = await wireFor(webDoor(url, () => undefined, false)).sendFile({
-    name: 'Plan.xlsx',
-    size: 3,
-    bytes: () => Promise.resolve(new Uint8Array([65, 66, 67])),
-  })
+  const sent = await promised(
+    wireFor(webDoor(url, () => undefined, false)).sendFile({
+      name: 'Plan.xlsx',
+      size: 3,
+      bytes: () => Promise.resolve(new Uint8Array([65, 66, 67])),
+    }),
+  )
   expect(sent).toBe('up_1')
   expect(came.map(({ line, body }) => [line, line.startsWith('PUT') ? body : ''])).toEqual([
     ['POST /v1/upload', ''],
@@ -122,8 +127,34 @@ it('E05 T21 asks again with the same change when the line is cut in the middle o
   })
   const door = webDoor(url, () => undefined, false),
     calls = new Calls(door, life, () => undefined)
-  expect((await calls.act('create', { type: 'document', title: 'Plan' })).id).toBe('a_1')
+  expect((await promised(calls.act('create', { type: 'document', title: 'Plan' }))).id).toBe('a_1')
   expect(came).toHaveLength(2)
   expect(came[0]?.body).toContain('"changeId":"g1-')
   expect(came[1]?.body).toEqual(came[0]?.body)
+})
+
+it('T21 waits two minutes for an answer, stops the request then and says that it cannot tell whether it was done', async () => {
+  vi.useFakeTimers()
+  try {
+    const stopped: boolean[] = []
+    vi.stubGlobal('window', { location: { href: 'http://localhost/' } })
+    vi.stubGlobal(
+      'fetch',
+      (_address: string, { signal }: { readonly signal: AbortSignal }) =>
+        new Promise<never>(() => {
+          life.listen<AbortSignalEventMap, 'abort'>(signal, 'abort', () => {
+            stopped.push(true)
+          })
+        }),
+    )
+    const door = webDoor('http://office.example', () => undefined, false)
+    const asked = Promise.allSettled([promised(door.ask({ method: 'POST', path: '/v1/create', body: '{}' }))])
+    await vi.advanceTimersByTimeAsync(119_999)
+    expect(stopped).toEqual([])
+    await vi.advanceTimersByTimeAsync(1)
+    expect(stopped).toEqual([true])
+    expect(await asked).toMatchObject([{ status: 'rejected', reason: { reason: 'no_answer' } }])
+  } finally {
+    vi.useRealTimers()
+  }
 })

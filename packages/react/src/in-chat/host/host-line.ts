@@ -1,4 +1,4 @@
-import { Result } from 'effect'
+import { Effect, Result } from 'effect'
 import { readAs } from '@office/core'
 import { toolName } from '@agent-kit/product/panel'
 import type { Lifetime } from '@office/draw/editor'
@@ -16,12 +16,10 @@ const unknownMethod = -32_601
 
 export class HostLine {
   readonly #page: Window
-  readonly #life: Lifetime
   readonly #waiting = new Map<number, (answer: Answer) => void>()
   #last = 0
   constructor(page: Window, life: Lifetime, heard: Heard) {
     this.#page = page
-    this.#life = life
     life.listen<WindowEventMap, 'message'>(page, 'message', ({ source, data }) => {
       if (source === page.parent && page.parent !== page) this.#hears(data, heard)
     })
@@ -33,21 +31,24 @@ export class HostLine {
   readonly tell = (method: string, params: object = {}): void => {
     this.#send({ method, params })
   }
-  readonly ask = (method: string, params: object, seconds: number): Promise<Answer> =>
-    new Promise((go) => {
-      const id = ++this.#last,
-        stop = this.#life.after(seconds * 1_000, () => {
-          this.#waiting.delete(id)
-          go({ kind: 'silent' })
-        })
+  readonly ask = (method: string, params: object, seconds: number): Effect.Effect<Answer> =>
+    Effect.callback<Answer>((resume) => {
+      const id = ++this.#last
       this.#waiting.set(id, (answer) => {
-        stop()
         this.#waiting.delete(id)
-        go(answer)
+        resume(Effect.succeed(answer))
       })
       this.#send({ id, method, params })
-    })
-  callTool(plain: string, input: object, seconds: number): Promise<Answer> {
+      return Effect.sync(() => {
+        this.#waiting.delete(id)
+      })
+    }).pipe(
+      Effect.timeoutOrElse({
+        duration: seconds * 1_000,
+        orElse: () => Effect.succeed<Answer>({ kind: 'silent' }),
+      }),
+    )
+  callTool(plain: string, input: object, seconds: number): Effect.Effect<Answer> {
     return this.ask('tools/call', { name: toolName(plain, this.#page.document), arguments: input }, seconds)
   }
   #send(message: object): void {

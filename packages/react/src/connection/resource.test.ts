@@ -1,8 +1,10 @@
+import { Effect } from 'effect'
 import { Lifetime } from '@office/draw/editor'
 import { describe, expect, it } from 'vitest'
 import { Failure } from './failure.ts'
 import { Shelf, type Resource } from './resource.ts'
-import { until } from './small-server-cases.ts'
+import { until } from './small-answer-cases.ts'
+import { promised, fromPromise } from './page-runner.ts'
 
 interface Listed {
   readonly names: readonly string[]
@@ -13,7 +15,7 @@ class Folder {
   #asked = 0
   readonly shelf = new Shelf<Listed>(() => {
     this.#asked++
-    return Promise.resolve({ ...this.#now, names: [...this.#now.names] })
+    return Effect.succeed({ ...this.#now, names: [...this.#now.names] })
   })
   get asked(): number {
     return this.#asked
@@ -54,7 +56,7 @@ describe('what the page asks the server for, and how often', () => {
     folder.shelf.near('f_1')
     await shows(list, 'Budget')
     folder.become({ names: ['Budget', 'Notes'] })
-    await folder.shelf.refresh()
+    await promised(folder.shelf.refresh())
     const life = watched(list)
     await shows(list, 'Budget', 'Notes')
     expect(folder.asked).toBe(2)
@@ -68,7 +70,7 @@ describe('what the page asks the server for, and how often', () => {
         drawn++
       })
     await shows(list, 'Budget')
-    await list.refresh()
+    await promised(list.refresh)
     expect([folder.asked, drawn]).toEqual([2, 1])
     for (const now of [
       { names: ['Plan'] },
@@ -76,7 +78,7 @@ describe('what the page asks the server for, and how often', () => {
       { names: ['Plan'], at: new Map([['Plan', 2]]) },
     ]) {
       folder.become(now)
-      await list.refresh()
+      await promised(list.refresh)
     }
     expect(drawn).toBe(4)
     life.close()
@@ -85,19 +87,22 @@ describe('what the page asks the server for, and how often', () => {
     const rest: ((end: 'comes' | 'fails') => void)[] = []
     const shelf = new Shelf<Listed>((_key, soon) => {
       soon({ names: ['A'] })
-      return new Promise((go, stop) => {
-        rest.push((end) => {
-          if (end === 'comes') go({ names: ['A', 'B'] })
-          else stop(new Failure({ reason: 'offline', message: 'You are offline' }))
-        })
-      })
+      return fromPromise(
+        () =>
+          new Promise((go, stop) => {
+            rest.push((end) => {
+              if (end === 'comes') go({ names: ['A', 'B'] })
+              else stop(new Failure({ reason: 'offline', message: 'You are offline' }))
+            })
+          }),
+      )
     })
     const list = shelf.of('f_1'),
       life = watched(list)
     expect(namesIn(list)).toEqual(['A'])
     rest[0]?.('fails')
     await until(() => list.view().state === 'failed', 'it says that the list is not whole')
-    void list.refresh()
+    void promised(list.refresh)
     expect(namesIn(list)).toEqual(['A'])
     rest[1]?.('comes')
     await shows(list, 'A', 'B')

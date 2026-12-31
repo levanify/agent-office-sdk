@@ -1,3 +1,4 @@
+import { Effect } from 'effect'
 import type { ReactNode } from 'react'
 import { Press } from '@office/draw/editor'
 import { isFile } from '../connection/library.ts'
@@ -17,11 +18,13 @@ export function BinScreen(): ReactNode {
   const { library, follow, say } = useConnection(),
     work = useWork()
   const back = (id: string, title: string): void => {
-    work.run(async () => {
-      follow(await library.bringBack(id), () => {
-        say(`"${title}" is back`)
-      })
-    })
+    work.run(
+      Effect.map(library.bringBack(id), (outcome) => {
+        follow(outcome, () => {
+          say(`"${title}" is back`)
+        })
+      }),
+    )
   }
   return (
     <section className="ao-files" aria-label="Bin">

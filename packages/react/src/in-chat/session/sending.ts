@@ -1,3 +1,5 @@
+import { Effect } from 'effect'
+import { begin } from '../../connection/page-runner.ts'
 import type { Question, Viewing, ViewingEvent } from '../states/viewing.ts'
 import { editsFor, standing } from './edits-typed.ts'
 import type { FileCalls, Told } from './file-calls.ts'
@@ -7,7 +9,7 @@ interface Ground {
   readonly calls: FileCalls
   readonly view: () => Viewing
   readonly does: (event: ViewingEvent) => void
-  readonly look: () => Promise<boolean>
+  readonly look: Effect.Effect<boolean>
 }
 interface Attempt {
   readonly seen: string
@@ -47,7 +49,7 @@ export class Sending {
       linksMayGo: false,
     })
     this.#ground.does({ kind: 'send', number })
-    void this.#go(number, 0)
+    begin(this.#go(number, 0))
   }
   readonly answer = (number: number, yes: boolean): void => {
     const { calls, view, does } = this.#ground,
@@ -58,7 +60,7 @@ export class Sending {
     if (typed === undefined || asks === undefined || before === undefined) return
     if (!yes) {
       this.#over(number)
-      void this.#ground.look()
+      begin(this.#ground.look)
       return
     }
     const look = asks.kind === 'changed' && stage.kind === 'shown' ? stage.look : undefined,
@@ -75,15 +77,23 @@ export class Sending {
       ...(look === undefined ? {} : { seen: look.seen, revision: look.revision }),
     })
     does({ kind: 'again', number, look: look ?? typed.look, before: now?.text ?? typed.before })
-    void this.#go(number, 0)
+    begin(this.#go(number, 0))
   }
-  readonly undo = async (): Promise<void> => {
-    const { calls, view, does, look } = this.#ground,
+  readonly undo = (): void => {
+    const { calls, view, look } = this.#ground,
       last = view().done.at(-1)
     if (last === undefined || this.#isUndoing) return
     this.#isUndoing = true
-    const told = await calls.undo(last)
-    this.#isUndoing = false
+    begin(
+      Effect.flatMap(calls.undo(last), (told) => {
+        this.#isUndoing = false
+        this.#undone(told)
+        return look
+      }),
+    )
+  }
+  #undone(told: Told<typeof EditReply.Type>): void {
+    const { does } = this.#ground
     if (told.kind === 'done') {
       const link = told.reply.reviewUrl ?? told.reply.approvalUrl
       does({ kind: 'undone' })
@@ -99,64 +109,64 @@ export class Sending {
           isBad: true,
         },
       })
-    await look()
   }
-  async #go(number: number, tries: number): Promise<void> {
-    const { calls, view, does, look } = this.#ground,
-      typed = view().waiting.find((w) => w.number === number),
-      attempt = this.#attempts.get(number)
-    if (typed === undefined || attempt === undefined) return
-    const told = await calls.edit(editsFor(typed, attempt.linksMayGo), attempt)
-    if (told.kind === 'done') {
-      this.#done(number, told)
-      await look()
-      return
-    }
-    if (told.kind === 'unreached') {
-      this.#asks(number, { kind: 'failed', message: noAnswer, again: true })
-      return
-    }
-    if (told.message.includes('linksMayGo')) {
-      this.#asks(number, { kind: 'link' })
-      return
-    }
-    if (!moved.includes(told.code)) {
-      this.#asks(number, {
-        kind: 'failed',
-        message: told.message,
-        again:
-          told.code === 'again' || told.code === 'took_too_long' || told.code === 'server' || told.code === 'locked',
+  readonly #go = (number: number, tries: number): Effect.Effect<void> =>
+    Effect.gen({ self: this }, function* () {
+      const { calls, view, does, look } = this.#ground,
+        typed = view().waiting.find((w) => w.number === number),
+        attempt = this.#attempts.get(number)
+      if (typed === undefined || attempt === undefined) return
+      const told = yield* calls.edit(editsFor(typed, attempt.linksMayGo), attempt)
+      if (told.kind === 'done') {
+        this.#done(number, told)
+        yield* look
+        return
+      }
+      if (told.kind === 'unreached') {
+        this.#asks(number, { kind: 'failed', message: noAnswer, again: true })
+        return
+      }
+      if (told.message.includes('linksMayGo')) {
+        this.#asks(number, { kind: 'link' })
+        return
+      }
+      if (!moved.includes(told.code)) {
+        this.#asks(number, {
+          kind: 'failed',
+          message: told.message,
+          again:
+            told.code === 'again' || told.code === 'took_too_long' || told.code === 'server' || told.code === 'locked',
+        })
+        return
+      }
+      const isFresh = yield* look,
+        { stage } = view(),
+        now = stage.kind === 'shown' ? standing(stage.look.part, typed.spot) : undefined
+      if (!isFresh || stage.kind !== 'shown' || now === undefined) {
+        this.#asks(number, notHere)
+        return
+      }
+      if (now.text !== typed.before) {
+        this.#asks(number, { kind: 'changed', now: now.shown })
+        return
+      }
+      if (tries >= mostTries) {
+        this.#asks(number, {
+          kind: 'failed',
+          message: 'This file changes faster than this view. Try it again in a moment',
+          again: true,
+        })
+        return
+      }
+      this.#attempts.set(number, {
+        ...attempt,
+        seen: stage.look.seen,
+        revision: stage.look.revision,
+        change: calls.freshChange(),
       })
-      return
-    }
-    const isFresh = await look(),
-      { stage } = view(),
-      now = stage.kind === 'shown' ? standing(stage.look.part, typed.spot) : undefined
-    if (!isFresh || stage.kind !== 'shown' || now === undefined) {
-      this.#asks(number, notHere)
-      return
-    }
-    if (now.text !== typed.before) {
-      this.#asks(number, { kind: 'changed', now: now.shown })
-      return
-    }
-    if (tries >= mostTries) {
-      this.#asks(number, {
-        kind: 'failed',
-        message: 'This file changes faster than this view. Try it again in a moment',
-        again: true,
-      })
-      return
-    }
-    this.#attempts.set(number, {
-      ...attempt,
-      seen: stage.look.seen,
-      revision: stage.look.revision,
-      change: calls.freshChange(),
+      does({ kind: 'again', number, look: stage.look, before: typed.before })
+      yield* this.#go(number, tries + 1)
     })
-    does({ kind: 'again', number, look: stage.look, before: typed.before })
-    await this.#go(number, tries + 1)
-  }
   #done(
     number: number,
     { reply: { status, change, approvalUrl } }: Extract<Told<typeof EditReply.Type>, { readonly kind: 'done' }>,

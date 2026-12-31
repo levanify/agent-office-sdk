@@ -1,8 +1,10 @@
+import { Deferred, Effect, Semaphore } from 'effect'
 import type { ReplyOf } from './calls.ts'
-import { Failure, failureFrom, report } from './failure.ts'
+import type { Failure } from './failure.ts'
+import { promised, settled, type Work } from './page-runner.ts'
 
 export interface OwnStepsParts {
-  readonly undo: (change: string) => Promise<ReplyOf<'undo'>>
+  readonly undo: (change: string) => Work<ReplyOf<'undo'>>
   readonly tell: (message: string) => void
   readonly toReview: (address: string) => void
   readonly toApprove: (address: string | undefined, left: () => void) => void
@@ -14,8 +16,7 @@ class Step {
   readonly scope: string | undefined
   #change: string | undefined
   #stands = true
-  #isKnown = false
-  #whenKnown: readonly (() => void)[] = []
+  readonly #known = Deferred.makeUnsafe<void>()
   constructor(turn: number, changeId: string, scope: string | undefined) {
     this.turn = turn
     this.changeId = changeId
@@ -27,18 +28,12 @@ class Step {
   get stands(): boolean {
     return this.#stands
   }
-  readonly known = (): Promise<void> =>
-    this.#isKnown
-      ? Promise.resolve()
-      : new Promise((go) => {
-          this.#whenKnown = [...this.#whenKnown, go]
-        })
+  readonly known: Effect.Effect<void> = Effect.suspend(() => Deferred.await(this.#known))
   answered(change: string | undefined): void {
-    const go = this.#whenKnown
     this.#change = change
-    this.#isKnown = true
-    this.#whenKnown = []
-    for (const each of go) each()
+    queueMicrotask(() => {
+      Deferred.doneUnsafe(this.#known, Effect.void)
+    })
   }
   becomes(change: string, stands: boolean): void {
     this.#change = change
@@ -54,7 +49,7 @@ export class OwnSteps {
   #turn = 0
   #done: readonly Step[] = []
   #undone: readonly Step[] = []
-  #queue: Promise<void> = Promise.resolve()
+  readonly #inOrder = Semaphore.makeUnsafe(1)
   #running = 0
   constructor(parts: OwnStepsParts) {
     this.#parts = parts
@@ -123,30 +118,38 @@ export class OwnSteps {
   #inTurn(step: Step, way: Way): Promise<void> {
     this.#running++
     this.#parts.changed()
-    const turn = this.#queue
-      .then(step.known)
-      .then(() => this.#take(step, way))
-      .finally(() => {
-        this.#running--
-        this.#parts.changed()
-      })
-    this.#queue = turn
-    return turn
+    return promised(
+      Effect.andThen(step.known, this.#take(step, way)).pipe(
+        (work) => this.#inOrder.withPermit(work),
+        Effect.ensuring(
+          Effect.sync(() => {
+            this.#running--
+            this.#parts.changed()
+          }),
+        ),
+      ),
+    )
   }
-  async #take(step: Step, way: Way): Promise<void> {
-    const { change } = step
-    if (change === undefined || step.stands !== (way === 'undo')) return
-    const reply = await this.#parts.undo(change).catch((error: unknown) => {
-      report(error, (failure) => {
-        this.#parts.tell(`Could not ${way} this. ${failure.message}`)
+  #take(step: Step, way: Way): Effect.Effect<void> {
+    return Effect.suspend(() => {
+      const { change } = step
+      if (change === undefined || step.stands !== (way === 'undo')) return Effect.void
+      return Effect.match(settled(this.#parts.undo(change)), {
+        onFailure: (failure) => {
+          this.#failed(step, way, failure)
+        },
+        onSuccess: (reply) => {
+          this.#answered(step, way, reply)
+        },
       })
-      return failureFrom(error)
     })
-    if (reply instanceof Failure) {
-      if (mayWorkLater.has(reply.reason)) this.#putBack(step)
-      else this.#remove(step)
-      return
-    }
+  }
+  #failed(step: Step, way: Way, { reason, message }: Failure): void {
+    this.#parts.tell(`Could not ${way} this. ${message}`)
+    if (mayWorkLater.has(reason)) this.#putBack(step)
+    else this.#remove(step)
+  }
+  #answered(step: Step, way: Way, reply: ReplyOf<'undo'>): void {
     if (reply.status === 'done' && reply.change !== undefined) {
       step.becomes(reply.change, way === 'redo')
       return

@@ -1,7 +1,8 @@
+import { Effect } from 'effect'
 import type { DelimitedInput } from '@office/core'
 import { lazy, Suspense, useState, type DragEvent, type KeyboardEvent, type ReactNode } from 'react'
 import { Press, type MenuItem } from '@office/draw/editor'
-import { isFile, kindOfName, type Entry, type Outcome } from '../connection/library.ts'
+import { isFile, kindOfName, type Entry } from '../connection/library.ts'
 import { AskPassword } from '../controls/ask-password.tsx'
 import { AskName } from '../controls/ask-name.tsx'
 import { Loads, Nothing, Wrong } from '../controls/loads.tsx'
@@ -67,31 +68,30 @@ export function FolderInside({ path }: { readonly path: readonly Entry[] }): Rea
     setAsking(undefined)
   }
   const bin = (entries: readonly Entry[]): void => {
-    work.run(async () => {
-      let outcomes: readonly Outcome[] = []
-      for (const entry of entries) {
-        await finished(entry.id)
-        outcomes = [...outcomes, await library.remove(entry)]
-      }
-      follow(outcomes, (changes) => {
-        for (const entry of entries) office.close(entry.id)
-        setChosen(new Set())
-        sayMoved(
-          entries.length === 1
-            ? `Moved "${entries[0]?.title ?? ''}" to the bin`
-            : `Moved ${entries.length} items to the bin`,
-          changes,
-        )
-      })
-    })
+    const removed = Effect.forEach(entries, (entry) => Effect.andThen(finished(entry.id), library.remove(entry)))
+    work.run(
+      Effect.map(removed, (outcomes) => {
+        follow(outcomes, (changes) => {
+          for (const entry of entries) office.close(entry.id)
+          setChosen(new Set())
+          sayMoved(
+            entries.length === 1
+              ? `Moved "${entries[0]?.title ?? ''}" to the bin`
+              : `Moved ${entries.length} items to the bin`,
+            changes,
+          )
+        })
+      }),
+    )
   }
   const copy = (entry: Entry): void => {
-    work.run(async () => {
-      await finished(entry.id)
-      follow(await library.copy(entry, here.id), () => {
-        say(`Made a copy of "${entry.title}"`)
-      })
-    })
+    work.run(
+      Effect.map(Effect.andThen(finished(entry.id), library.copy(entry, here.id)), (outcome) => {
+        follow(outcome, () => {
+          say(`Made a copy of "${entry.title}"`)
+        })
+      }),
+    )
   }
   const itemsFor = (entry: Entry): readonly MenuItem[] => [
     {
@@ -181,9 +181,7 @@ export function FolderInside({ path }: { readonly path: readonly Entry[] }): Rea
         going = all.filter((e) => ids.includes(e.id))
       if (going.length === 0) return
       event.preventDefault()
-      work.run(async () => {
-        await move(going, entry, space.id, space.id)
-      })
+      work.run(move(going, entry, space.id, space.id))
     }
   return (
     <section
@@ -372,9 +370,11 @@ export function FolderInside({ path }: { readonly path: readonly Entry[] }): Rea
           initialName={asking.entry.title}
           go="Rename"
           most={isFile(asking.entry.kind) ? 255 : 100}
-          onName={async (name) => {
-            follow(await library.rename(asking.entry, name, space.id), () => undefined)
-          }}
+          onName={(name) =>
+            Effect.map(library.rename(asking.entry, name, space.id), (outcome) => {
+              follow(outcome, () => undefined)
+            })
+          }
           onLeave={leave}
         />
       ) : null}

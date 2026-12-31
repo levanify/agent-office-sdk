@@ -1,7 +1,8 @@
-import { Schema } from 'effect'
+import { Effect, Schema } from 'effect'
 import { giving, byDefault } from '@office/core'
 import { unpackedDrawing } from '../host/unpack.ts'
 import type { Look, Old } from '../states/viewing.ts'
+import { fromPromise, type Work } from '../../connection/page-runner.ts'
 
 const text = Schema.optional(Schema.String),
   yes = Schema.optional(Schema.Boolean),
@@ -82,17 +83,20 @@ export const oldIn = ({ notCurrent }: typeof LookReply.Type): readonly Old[] =>
 export const isAsOld = (one: readonly Old[], other: readonly Old[]): boolean =>
   one.length === other.length &&
   one.every(({ place, state }, i) => place === other[i]?.place && state === other[i].state)
-export async function lookFrom(reply: typeof LookReply.Type): Promise<Look | undefined> {
+export function lookFrom(reply: typeof LookReply.Type): Work<Look | undefined> {
   const { view, title, type, revision, seen, mayEdit } = reply
-  if (view === undefined) return undefined
+  if (view === undefined) return Effect.succeed(undefined)
   const { drawing, ...part } = view
-  return {
-    title,
-    type,
-    revision,
-    seen,
-    mayEdit,
-    part: { ...part, picture: await unpackedDrawing(drawing) },
-    old: oldIn(reply),
-  }
+  return Effect.map(
+    fromPromise(() => unpackedDrawing(drawing)),
+    (picture) => ({
+      title,
+      type,
+      revision,
+      seen,
+      mayEdit,
+      part: { ...part, picture },
+      old: oldIn(reply),
+    }),
+  )
 }

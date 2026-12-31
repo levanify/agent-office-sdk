@@ -1,7 +1,7 @@
-import { Schema } from 'effect'
+import { Effect, Schema } from 'effect'
 import { byDefault, giving, roles, type Role } from '@office/core'
 import type { Calls } from './calls.ts'
-import { failureFrom } from './failure.ts'
+import type { Work } from './page-runner.ts'
 
 const Organisation = giving({ id: Schema.String, name: Schema.String })
 const Someone = giving({ id: Schema.String, name: Schema.String, colour: Schema.String })
@@ -86,67 +86,62 @@ export class PersonPages {
     this.#calls = calls
   }
 
-  readonly me = async (): Promise<Me | undefined> => {
-    try {
-      return await this.#get('/v1/me', MeReply)
-    } catch (error) {
-      if (failureFrom(error).reason === 'signed_out' || failureFrom(error).reason === 'no_session') return undefined
-      throw error
-    }
-  }
-  readonly ticket = async (): Promise<string> =>
-    (await this.#post('/v1/ticket', {}, giving({ ticket: Schema.String }))).ticket
-  readonly places = async (): Promise<readonly Place[]> => (await this.#whereabouts('/v1/places')).places
-  readonly holds = async (file: string): Promise<string | undefined> =>
-    (await this.#whereabouts(`/v1/places?file=${encodeURIComponent(file)}`)).holds
-  readonly workIn = async (place: string): Promise<void> => {
-    await this.#post('/v1/places', { id: place }, Done)
-  }
-  readonly signOut = async (): Promise<void> => {
-    await this.#calls.send({ method: 'POST', path: '/access/signout' })
-  }
+  readonly me: Work<Me | undefined> = Effect.suspend(() => this.#get('/v1/me', MeReply)).pipe(
+    Effect.catchTag('Failure', (failure) =>
+      failure.reason === 'signed_out' || failure.reason === 'no_session'
+        ? Effect.succeed(undefined)
+        : Effect.fail(failure),
+    ),
+  )
+  readonly ticket: Work<string> = Effect.suspend(() =>
+    this.#post('/v1/ticket', {}, giving({ ticket: Schema.String })),
+  ).pipe(Effect.map(({ ticket }) => ticket))
+  readonly places: Work<readonly Place[]> = Effect.suspend(() => this.#whereabouts('/v1/places')).pipe(
+    Effect.map(({ places }) => places),
+  )
+  readonly holds = (file: string): Work<string | undefined> =>
+    Effect.map(this.#whereabouts(`/v1/places?file=${encodeURIComponent(file)}`), ({ holds }) => holds)
+  readonly workIn = (place: string): Work => Effect.asVoid(this.#post('/v1/places', { id: place }, Done))
+  readonly signOut: Work = Effect.suspend(() =>
+    Effect.asVoid(this.#calls.send({ method: 'POST', path: '/access/signout' })),
+  )
 
-  readonly planAndUse = (): Promise<PlanAndUse> => this.#get('/v1/organisation', PlanReply)
-  readonly people = (): Promise<People> => this.#get('/v1/people', PeopleReply)
-  readonly makeWorkspace = async (name: string): Promise<string> =>
-    (
-      await this.#post(
+  readonly planAndUse: Work<PlanAndUse> = Effect.suspend(() => this.#get('/v1/organisation', PlanReply))
+  readonly people: Work<People> = Effect.suspend(() => this.#get('/v1/people', PeopleReply))
+  readonly makeWorkspace = (name: string): Work<string> =>
+    Effect.map(
+      this.#post(
         '/v1/workspaces',
         { name, zone: Intl.DateTimeFormat().resolvedOptions().timeZone },
         giving({ id: Schema.String }),
-      )
-    ).id
-  readonly access = (id: string): Promise<Access> => this.#get(`/v1/access/${encodeURIComponent(id)}`, AccessReply)
-  readonly connecting = (): Promise<Connecting> => this.#get('/v1/connecting', ConnectingReply)
-  readonly ownerless = async (): Promise<readonly Ownerless[]> =>
-    (await this.#get('/v1/ownerless', OwnerlessReply)).files
-  readonly giveOwner = async (id: string, person: string): Promise<void> => {
-    await this.#post(`/v1/ownerless/${encodeURIComponent(id)}`, { person }, Done)
-  }
-  readonly approval = async (id: string): Promise<ApprovalShown> => {
-    const { state, says, askedBy, app, items } = await this.#get(
-      `/v1/approvals/${encodeURIComponent(id)}`,
-      ApprovalReply,
+      ),
+      ({ id }) => id,
     )
-    return { id, state, says, askedBy, app, items }
-  }
+  readonly access = (id: string): Work<Access> => this.#get(`/v1/access/${encodeURIComponent(id)}`, AccessReply)
+  readonly connecting: Work<Connecting> = Effect.suspend(() => this.#get('/v1/connecting', ConnectingReply))
+  readonly ownerless: Work<readonly Ownerless[]> = Effect.suspend(() =>
+    this.#get('/v1/ownerless', OwnerlessReply),
+  ).pipe(Effect.map(({ files }) => files))
+  readonly giveOwner = (id: string, person: string): Work =>
+    Effect.asVoid(this.#post(`/v1/ownerless/${encodeURIComponent(id)}`, { person }, Done))
+  readonly approval = (id: string): Work<ApprovalShown> =>
+    Effect.map(
+      this.#get(`/v1/approvals/${encodeURIComponent(id)}`, ApprovalReply),
+      ({ state, says, askedBy, app, items }) => ({ id, state, says, askedBy, app, items }),
+    )
 
-  async #whereabouts(path: string): Promise<typeof PlacesReply.Type> {
-    try {
-      return await this.#get(path, PlacesReply)
-    } catch (error) {
-      if (failureFrom(error).reason === 'signed_out') return { places: [] }
-      throw error
-    }
-  }
-  async #get<Schema extends Schema.Codec<unknown, unknown>>(path: string, schema: Schema): Promise<Schema['Type']> {
-    return this.#calls.read(await this.#calls.send({ method: 'GET', path }), schema)
-  }
-  async #post<Schema extends Schema.Codec<unknown, unknown>>(
+  readonly #whereabouts = (path: string): Work<typeof PlacesReply.Type> =>
+    Effect.catchTag(this.#get(path, PlacesReply), 'Failure', (failure) =>
+      failure.reason === 'signed_out' ? Effect.succeed({ places: [] }) : Effect.fail(failure),
+    )
+  readonly #get = <Reply>(path: string, schema: Schema.Codec<Reply, unknown>): Work<Reply> =>
+    Effect.flatMap(this.#calls.send({ method: 'GET', path }), (answer) => this.#calls.read(answer, schema))
+  readonly #post = <Reply>(
     path: string,
     body: Readonly<Record<string, string | boolean>>,
-    schema: Schema,
-  ): Promise<Schema['Type']> {
-    return this.#calls.read(await this.#calls.send({ method: 'POST', path, body: JSON.stringify(body) }), schema)
-  }
+    schema: Schema.Codec<Reply, unknown>,
+  ): Work<Reply> =>
+    Effect.flatMap(this.#calls.send({ method: 'POST', path, body: JSON.stringify(body) }), (answer) =>
+      this.#calls.read(answer, schema),
+    )
 }

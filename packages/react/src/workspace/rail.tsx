@@ -1,3 +1,4 @@
+import { Effect } from 'effect'
 import { useState, type ReactNode, type SubmitEvent } from 'react'
 import { Icon, Menu, type IconName } from '@office/draw/editor'
 import type { Me } from '../connection/person-pages.ts'
@@ -68,10 +69,11 @@ function WhereYouWork({ me: { organisation } }: { readonly me: Me }): ReactNode 
             says: kind === 'shared' ? `${name}, shared with you` : name,
             off: work.busy,
             onPress: () => {
-              work.run(async () => {
-                await workIn(id)
-                office.show({ at: 'files' })
-              })
+              work.run(
+                Effect.map(workIn(id), () => {
+                  office.show({ at: 'files' })
+                }),
+              )
             },
           }))}
         />
@@ -101,7 +103,7 @@ export function Rail({ me, ownApp }: { readonly me: Me; readonly ownApp: boolean
     const all = ids.flatMap((id) => library.entry(id) ?? []),
       [first] = all,
       from = first === undefined ? undefined : library.workspaceOf(first.id)
-    if (from !== undefined) work.run(() => move(all, into, from, workspace))
+    if (from !== undefined) work.run(move(all, into, from, workspace))
   }
   return (
     <aside className="ao-rail" aria-label="Files">
@@ -170,11 +172,13 @@ export function Rail({ me, ownApp }: { readonly me: Me; readonly ownApp: boolean
           initialName=""
           go="Create"
           most={100}
-          onName={async (name) => {
-            const id = await pages.makeWorkspace(name)
-            await library.refresh()
-            office.show({ at: 'files', folder: id })
-          }}
+          onName={(name) =>
+            Effect.flatMap(pages.makeWorkspace(name), (id) =>
+              Effect.map(library.refresh, () => {
+                office.show({ at: 'files', folder: id })
+              }),
+            )
+          }
           onLeave={() => {
             setMaking(false)
           }}

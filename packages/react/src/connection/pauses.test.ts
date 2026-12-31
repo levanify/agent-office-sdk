@@ -1,5 +1,6 @@
+import { Effect } from 'effect'
 import { Lifetime } from '@office/draw/editor'
-import type { LineState } from '@office/core'
+import { type LineState } from '@office/core'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { Calls } from './calls.ts'
 import type { Door, Heard } from './door.ts'
@@ -7,6 +8,7 @@ import { offline } from './failure.ts'
 import { LiveLine } from './live-line.ts'
 import { Sayings, type Saying, type WaysBack } from './sayings.ts'
 import { Store } from './store.ts'
+import { promised, fromPromise, type Work } from './page-runner.ts'
 
 beforeEach(() => {
   vi.useFakeTimers()
@@ -24,14 +26,14 @@ function clock() {
     },
   }
 }
-function lines(ticket: () => Promise<string>, answers: boolean) {
+function lines(ticket: Work<string>, answers: boolean) {
   const life = new Lifetime(),
     { at, note } = clock(),
     moved: LineState[] = [],
     ends: Heard[] = [],
     back: (() => void)[] = []
   const door: Door = {
-    ask: () => Promise.reject(offline()),
+    ask: () => Effect.fail(offline()),
     dial: (_path, heard) => {
       note()
       ends.push(heard)
@@ -59,7 +61,7 @@ function lines(ticket: () => Promise<string>, answers: boolean) {
 }
 
 it('E05 dials again after 0.2, 0.8, 2, 4 and then every 8 seconds, and at once when the network is back', async () => {
-  const { line, life, at, back } = lines(() => Promise.resolve('t'), false)
+  const { line, life, at, back } = lines(Effect.succeed('t'), false)
   line.dial()
   await vi.advanceTimersByTimeAsync(24_000)
   expect(at).toEqual([0, 200, 1_000, 3_000, 7_000, 15_000, 23_000])
@@ -72,7 +74,7 @@ it('E05 dials again after 0.2, 0.8, 2, 4 and then every 8 seconds, and at once w
   expect(vi.getTimerCount()).toBe(0)
 })
 it('E01 gives up a line that says nothing for 8 seconds, and waits 5 seconds for a server that is looked after', async () => {
-  const { line, life, at, moved } = lines(() => Promise.resolve('t'), true)
+  const { line, life, at, moved } = lines(Effect.succeed('t'), true)
   line.dial()
   await vi.advanceTimersByTimeAsync(8_200)
   expect(at).toEqual([0, 8_200])
@@ -87,7 +89,10 @@ it('E01 gives up a line that says nothing for 8 seconds, and waits 5 seconds for
 })
 it('E05 uses only the newest ticket when a line is dialled twice before the first ticket came', async () => {
   const tickets: ((ticket: string) => void)[] = [],
-    { line, life, at } = lines(() => new Promise((go) => tickets.push(go)), true)
+    { line, life, at } = lines(
+      fromPromise(() => new Promise((go) => tickets.push(go))),
+      true,
+    )
   line.dial()
   line.dial()
   tickets[1]?.('second')
@@ -106,7 +111,7 @@ it('T21 asks four times, after 0.4, 1.2 and 3 seconds, and then says that the se
       ask: ({ body }) => {
         note()
         sent.push(body)
-        return Promise.reject(offline())
+        return Effect.fail(offline())
       },
       dial: () => ({ send: () => undefined, close: () => undefined }),
       whenBack: () => () => undefined,
@@ -114,7 +119,7 @@ it('T21 asks four times, after 0.4, 1.2 and 3 seconds, and then says that the se
     life,
     () => undefined,
   )
-  const ended = expect(calls.act('create', { type: 'document', title: 'Plan' })).rejects.toMatchObject({
+  const ended = expect(promised(calls.act('create', { type: 'document', title: 'Plan' }))).rejects.toMatchObject({
     reason: 'offline',
   })
   await vi.advanceTimersByTimeAsync(10_000)
@@ -130,7 +135,7 @@ it('U04 shows a message for 7 seconds and one that can be taken back for 20, and
     asked: number[] = []
   const sayings = new Sayings(now, ways, life, (of) => {
     asked.push(of.length)
-    return asked.length === 3 ? Promise.reject(offline()) : Promise.resolve()
+    return asked.length === 3 ? fromPromise(() => Promise.reject(offline())) : Effect.void
   })
   const said = () => now.view().map(({ message }) => message)
   sayings.say('Saved')

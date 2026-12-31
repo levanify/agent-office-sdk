@@ -1,3 +1,4 @@
+import { Effect } from 'effect'
 import { AskName } from '../controls/ask-name.tsx'
 import { AskPassword } from '../controls/ask-password.tsx'
 import { downloadItems, sheetOf, type Wanted } from './download-items.ts'
@@ -11,6 +12,7 @@ import { Wrong } from '../controls/loads.tsx'
 import { saveFile, startDownload } from '../hooks/page.ts'
 import { useConnection } from '../hooks/use-office.ts'
 import { useWork } from '../hooks/use-work.ts'
+import { type Work } from '../connection/page-runner.ts'
 
 interface Asked {
   readonly wanted: Wanted
@@ -46,22 +48,22 @@ export function Downloads({
     if (ready.list !== undefined) startDownload(ready.list)
     if (ready.copy === 'clean') say('This is a clean copy: without notes, comments and other parts that you cannot see')
   }
-  const take = async (wanted: Wanted, isAgreed = false): Promise<void> => {
-    await finished(id)
-    const { format, locked: _, ...more } = wanted,
-      ready = await Papers.exportOf(papers)(id, format, more)
-    follow(ready, () => {
-      if (ready.url === undefined) get(wanted, true)
-      else if (
-        !isAgreed &&
-        ready.notCurrent.length + ready.notCheckable + ready.notExact.length + ready.notes.length > 0
-      )
-        setAsked({ wanted, ready, skipped: [], start: 0 })
-      else save(ready, wanted)
+  const take = (wanted: Wanted, isAgreed = false): Work => {
+    const { format, locked: _, ...more } = wanted
+    return Effect.map(Effect.andThen(finished(id), Papers.exportOf(papers)(id, format, more)), (ready) => {
+      follow(ready, () => {
+        if (ready.url === undefined) get(wanted, true)
+        else if (
+          !isAgreed &&
+          ready.notCurrent.length + ready.notCheckable + ready.notExact.length + ready.notes.length > 0
+        )
+          setAsked({ wanted, ready, skipped: [], start: 0 })
+        else save(ready, wanted)
+      })
     })
   }
   const get = (wanted: Wanted, isAgreed = false): void => {
-    work.run(() => take(wanted, isAgreed))
+    work.run(take(wanted, isAgreed))
   }
   const leave = (): void => {
       setAsked(undefined)
@@ -74,19 +76,22 @@ export function Downloads({
       doubt?.notCurrent.some((n) => n.formulaRemoved === true) === true
   const stillHold = ({ wanted, ready }: Asked): void => {
     leave()
-    work.run(async () => {
-      follow(await papers.stillHold(id, ready.revision, inputs), () => {
-        get(wanted)
-      })
-    })
+    work.run(
+      Effect.map(papers.stillHold(id, ready.revision, inputs), (outcome) => {
+        follow(outcome, () => {
+          get(wanted)
+        })
+      }),
+    )
   }
   const nextPage = ({ wanted, ready, start }: Asked): void => {
     const after = ready.next
     if (after === undefined) return
-    work.run(async () => {
-      const page = await Papers.exportOf(papers)(id, wanted.format, { ...wanted, after })
-      setAsked({ wanted, ready: page, skipped: [], start: start + ready.notCurrent.length })
-    })
+    work.run(
+      Effect.map(Papers.exportOf(papers)(id, wanted.format, { ...wanted, after }), (page) => {
+        setAsked({ wanted, ready: page, skipped: [], start: start + ready.notCurrent.length })
+      }),
+    )
   }
   const items = downloadItems({
     kind,
@@ -127,11 +132,12 @@ export function Downloads({
           title="Lock this copy with a password"
           go="Download"
           twice
-          onPassword={async (password) => {
-            const { name, file } = await lockedCopy(locking, password)
-            saveFile(name, file)
-            setLocking(undefined)
-          }}
+          onPassword={(password) =>
+            Effect.map(lockedCopy(locking, password), ({ name, file }) => {
+              saveFile(name, file)
+              setLocking(undefined)
+            })
+          }
           onLeave={() => setLocking(undefined)}
         >
           <p className="ao-hint">

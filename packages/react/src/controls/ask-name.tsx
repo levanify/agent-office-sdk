@@ -1,8 +1,10 @@
+import { Effect } from 'effect'
 import { useId, useState, type ReactNode, type SubmitEvent } from 'react'
 import { Labelled, Press, Question } from '@office/draw/editor'
 import { chooseAll } from '../hooks/page.ts'
 import { useWork } from '../hooks/use-work.ts'
 import { Wrong } from './loads.tsx'
+import { type Work } from '../connection/page-runner.ts'
 
 interface Asking {
   readonly title: string
@@ -12,7 +14,7 @@ interface Asking {
   readonly most?: number
   readonly about?: string | undefined
   readonly children?: ReactNode
-  readonly onName: (name: string) => Promise<void>
+  readonly onName: (name: string) => Work
   readonly onLeave: () => void
 }
 export function AskName({ title, label, initialName, go, most, about, children, onName, onLeave }: Asking): ReactNode {
@@ -23,11 +25,7 @@ export function AskName({ title, label, initialName, go, most, about, children, 
     ready = name.trim() !== ''
   const submit = (event: SubmitEvent<HTMLFormElement>): void => {
     event.preventDefault()
-    if (ready)
-      work.run(async () => {
-        await onName(name.trim())
-        onLeave()
-      })
+    if (ready) work.run(Effect.map(onName(name.trim()), onLeave))
   }
   return (
     <Question
