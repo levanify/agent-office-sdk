@@ -16,6 +16,7 @@ import {
 } from '@office/server/effect'
 import { Effect, Schema } from 'effect'
 import { placeHere, type Place } from './place-here.ts'
+import { outside } from './outside.ts'
 import { command, ifThere, report, tell } from './run.ts'
 
 const how = `On the new server:
@@ -27,14 +28,17 @@ On the old server:
   out <organisation> <folder>               writes the archive and its keys. Nobody can open the organisation from then on
   finish <organisation> <receipt>           closes it here for good, and shows the code that opens it on the new server
   stay <organisation>                       opens it here again, as long as it was not finished`
-const Key = Schema.Struct({ code: Schema.String, privateKey: Schema.String })
+const readKey = Schema.decodeUnknownEffect(
+  Schema.fromJsonString(Schema.Struct({ code: Schema.String, privateKey: Schema.String })),
+)
 const ownKey = Effect.fn('ownKey')(function* (files: string) {
   const file = join(files, 'move-key.json'),
     there = yield* ifThere(() => readFile(file, 'utf8'))
-  if (there !== undefined) return Schema.decodeUnknownSync(Key)(JSON.parse(there))
+  if (there !== undefined)
+    return yield* readKey(there).pipe(Effect.catchTag('SchemaError', (error) => Effect.die(error)))
   const key = newMoveKey()
-  yield* Effect.promise(() => mkdir(files, { recursive: true }))
-  yield* Effect.promise(() => writeFile(file, JSON.stringify(key), { mode: 0o600, flag: 'wx' }))
+  yield* outside(() => mkdir(files, { recursive: true }))
+  yield* outside(() => writeFile(file, JSON.stringify(key), { mode: 0o600, flag: 'wx' }))
   return key
 })
 const takeIn = Effect.fn('takeIn')(function* ({ owner, files }: Place, folder: string) {

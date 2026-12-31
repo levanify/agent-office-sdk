@@ -1,4 +1,5 @@
 import { Effect, Schema } from 'effect'
+import { outside, type OutsideFailed } from './outside.ts'
 import { taking, jsonSchema } from '@office/core'
 import type { Asked } from './example-agent.ts'
 
@@ -175,7 +176,7 @@ export function editsFor(file: File): readonly Readonly<Record<string, unknown>>
   ]
 }
 
-export class ChatFailure extends Schema.TaggedError<ChatFailure>()('ChatFailure', {
+export class ChatFailure extends Schema.TaggedError<ChatFailure, { readonly brand: unique symbol }>()('ChatFailure', {
   message: Schema.String,
   cause: Schema.optional(Schema.Defect()),
 }) {}
@@ -191,13 +192,13 @@ export function requestFor({ text, history }: Asked) {
   }
 }
 
-export type Responses = (request: object, signal: AbortSignal) => Effect.Effect<Response>
+export type Responses = (request: object, signal: AbortSignal) => Effect.Effect<Response, OutsideFailed>
 export const generate = Effect.fn('generate')(function* (respond: Responses, asked: Asked, signal: AbortSignal) {
   return yield* planFrom(yield* respond(requestFor(asked), signal))
 })
 export function openAI(key: string): Responses {
   return (request, signal) =>
-    Effect.promise(() =>
+    outside(() =>
       fetch(endpoint, {
         method: 'POST',
         signal: AbortSignal.any([signal, AbortSignal.timeout(120_000)]),
@@ -221,11 +222,15 @@ export const outputOf = Effect.fn('outputOf')(function* <T>(response: Response, 
     return yield* new ChatFailure({
       message: `OpenAI returned HTTP ${response.status}. ${response.status === 429 ? 'Check the API usage limit or try again later.' : response.status === 401 ? 'Check the server API key and project region.' : 'Please try again.'}`,
     })
-  const answer = Schema.decodeUnknownSync(Answer)(yield* Effect.promise(() => response.json()))
+  const answer = yield* Schema.decodeUnknownEffect(Answer)(yield* outside(() => response.json())).pipe(
+    Effect.catchTag('SchemaError', (error) => Effect.die(error)),
+  )
   const output = answer.output
     .find((item) => item.type === 'message')
     ?.content?.find((part) => part.type === 'output_text')?.text
   if (answer.status !== 'completed' || output === undefined)
     return yield* new ChatFailure({ message: 'OpenAI could not finish this response. Try a smaller request.' })
-  return Schema.decodeUnknownSync(schema)(JSON.parse(output))
+  return yield* Schema.decodeUnknownEffect(Schema.fromJsonString(schema))(output).pipe(
+    Effect.catchTag('SchemaError', (error) => Effect.die(error)),
+  )
 })

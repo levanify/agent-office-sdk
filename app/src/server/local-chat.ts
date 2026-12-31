@@ -10,6 +10,7 @@ import { openAI } from './openai-chat.ts'
 import { startExampleChat } from './example-chat.ts'
 import { artifactProviders } from './settings.ts'
 import { environment } from './environment.ts'
+import { outside, type OutsideFailed } from './outside.ts'
 import { builtApp, command, ifThere, notStarted, tell, untilStopped } from './run.ts'
 
 const office = 'http://localhost:4101',
@@ -17,9 +18,9 @@ const office = 'http://localhost:4101',
 const databaseForChat = Effect.fn('databaseForChat')(function* () {
   const { owner, password } = yield* startLocalDatabase(),
     address = new URL(owner)
-  const docker = (args: readonly string[]): Effect.Effect<string> =>
+  const docker = (args: readonly string[]): Effect.Effect<string, OutsideFailed> =>
     Effect.map(
-      Effect.promise(() => promisify(execFile)('docker', ['exec', 'agent-office-db', ...args])),
+      outside(() => promisify(execFile)('docker', ['exec', 'agent-office-db', ...args])),
       ({ stdout }) => stdout.trim(),
     )
   const there = yield* docker([
@@ -41,7 +42,7 @@ const localSecret = Effect.fn('localSecret')(function* (folder: string) {
     there = yield* ifThere(() => readFile(file, 'utf8'))
   if (there !== undefined) return there.trim()
   const secret = randomBytes(32).toString('hex')
-  yield* Effect.promise(() => writeFile(file, `${secret}\n`, { flag: 'wx', mode: 0o600 }))
+  yield* outside(() => writeFile(file, `${secret}\n`, { flag: 'wx', mode: 0o600 }))
   return secret
 })
 
@@ -49,10 +50,10 @@ const start = Effect.gen(function* () {
   const here = yield* environment,
     providers = yield* artifactProviders(here)
   const folder = `${localFolder()}chat`,
-    openAIKey =
-      here['OPENAI_API_KEY'] ?? parseEnv(yield* Effect.promise(() => readFile('.env', 'utf8')))['OPENAI_API_KEY']
-  if (openAIKey === undefined || openAIKey.trim() === '') throw new Error('Set OPENAI_API_KEY in the project .env file')
-  yield* Effect.promise(() => mkdir(folder, { recursive: true, mode: 0o700 }))
+    openAIKey = here['OPENAI_API_KEY'] ?? parseEnv(yield* outside(() => readFile('.env', 'utf8')))['OPENAI_API_KEY']
+  if (openAIKey === undefined || openAIKey.trim() === '')
+    return yield* Effect.die(new Error('Set OPENAI_API_KEY in the project .env file'))
+  yield* outside(() => mkdir(folder, { recursive: true, mode: 0o700 }))
   const appFolder = yield* builtApp,
     secret = yield* localSecret(folder)
   const started = yield* startServer({

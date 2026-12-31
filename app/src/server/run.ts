@@ -2,6 +2,7 @@ import { Cause, Effect } from 'effect'
 import { readdir } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { CannotStart, type Started } from '@office/server/effect'
+import { itself, outside } from './outside.ts'
 
 export const tell = (line: string): void => {
   process.stdout.write(`${line}\n`)
@@ -12,9 +13,8 @@ export const report = (error: unknown): void => {
 export const isMissing = (error: unknown): boolean =>
   typeof error === 'object' && error !== null && 'code' in error && error.code === 'ENOENT'
 export const ifThere = <T>(ask: () => Promise<T>): Effect.Effect<T | undefined> =>
-  Effect.tryPromise({ try: ask, catch: (error) => error }).pipe(
-    Effect.catchIf(isMissing, () => Effect.undefined),
-    Effect.orDie,
+  Effect.catchTag(outside(ask), 'OutsideFailed', ({ cause }) =>
+    isMissing(cause) ? Effect.undefined : Effect.die(cause),
   )
 export const builtApp = Effect.gen(function* () {
   const folder = fileURLToPath(new URL('../../dist/', import.meta.url)),
@@ -26,11 +26,14 @@ export const command = (work: Effect.Effect<void, unknown>, report: (error: unkn
   Effect.runFork(
     Effect.catchCause(work, (cause) =>
       Effect.sync(() => {
-        report(Cause.squash(cause))
+        report(itself(Cause.squash(cause)))
         process.exitCode = 1
       }),
     ),
   )
+}
+export const begin = (work: Effect.Effect<void>): void => {
+  Effect.runFork(work)
 }
 export const notStarted = (error: unknown): void => {
   report(error instanceof CannotStart ? `The server did not start. ${error.message}` : error)
@@ -41,7 +44,7 @@ export function untilStopped(close: Effect.Effect<unknown>): void {
       Effect.matchCause(close, {
         onSuccess: () => process.exit(0),
         onFailure: (cause) => {
-          report(Cause.squash(cause))
+          report(itself(Cause.squash(cause)))
           process.exit(1)
         },
       }),

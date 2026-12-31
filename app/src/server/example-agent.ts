@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { Effect, Result, Schema } from 'effect'
 import { giving, readAs } from '@office/core'
 import { answerAbout, selectedItems } from './selection-chat.ts'
+import { outside } from './outside.ts'
 import { ChatFailure, editsFor, type Plan, type Responses } from './openai-chat.ts'
 import { mostEdits, raised, SeenCell } from './raised-numbers.ts'
 
@@ -107,7 +108,7 @@ export class ExampleAgent {
         return yield* new ChatFailure({ message: 'Select one spreadsheet chart.' })
       if (look.revision !== revision || look.seen === undefined)
         return yield* new ChatFailure({ message: staleSelection })
-      const items = selectedItems(look)
+      const items = yield* Effect.fromResult(selectedItems(look))
       signal.throwIfAborted()
       const { reply, edits } = yield* answerAbout(respond, text, mode, items, signal)
       signal.throwIfAborted()
@@ -324,7 +325,7 @@ export class ExampleAgent {
   #do(action: string, input: Input, exact?: ExactRevision) {
     return Effect.gen({ self: this }, function* () {
       const { office, key } = this.#door,
-        answer = yield* Effect.promise(() =>
+        answer = yield* outside(() =>
           fetch(`${office}/v1/${action}`, {
             method: 'POST',
             headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
@@ -336,14 +337,17 @@ export class ExampleAgent {
           }),
         )
       if (answer.status === 409 && exact !== undefined) {
-        if (Result.isSuccess(readAs(changedSince, yield* Effect.promise(() => answer.json()))))
+        if (Result.isSuccess(readAs(changedSince, yield* outside(() => answer.json()))))
           return yield* new ChatFailure({ message: exact === 'creation' ? changedDuringCreation : staleSelection })
         return yield* new ChatFailure({
           message: 'Office could not apply the edit. Check the selection and try again.',
         })
       }
-      if (!answer.ok) throw new Error(`${action} was refused: ${yield* Effect.promise(() => answer.text())}`)
-      const reply = Schema.decodeUnknownSync(Reply)(yield* Effect.promise(() => answer.json()))
+      if (!answer.ok)
+        return yield* Effect.die(new Error(`${action} was refused: ${yield* outside(() => answer.text())}`))
+      const reply = yield* Schema.decodeUnknownEffect(Reply)(yield* outside(() => answer.json())).pipe(
+        Effect.catchTag('SchemaError', (error) => Effect.die(error)),
+      )
       if (this.#request === undefined && reply.request !== undefined) {
         this.#request = reply.request
         this.#say({ kind: 'request', request: reply.request })

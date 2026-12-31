@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { readPeople } from '@agent-access/client'
 import { CannotStart, peopleFrom, type StartOptions } from '@office/server/effect'
 import type { Environment } from './environment.ts'
+import { outside, type OutsideFailed } from './outside.ts'
 import { ifThere, tell } from './run.ts'
 
 const settings = [
@@ -22,14 +23,14 @@ const ownKey = Effect.fn('ownKey')(function* (files: string) {
     there = yield* ifThere(() => readFile(file, 'utf8'))
   if (there !== undefined) return there.trim()
   const key = randomBytes(24).toString('base64url')
-  yield* Effect.promise(() => mkdir(files, { recursive: true }))
-  yield* Effect.promise(() => writeFile(file, `${key}\n`, { mode: 0o600, flag: 'wx' }))
+  yield* outside(() => mkdir(files, { recursive: true }))
+  yield* outside(() => writeFile(file, `${key}\n`, { mode: 0o600, flag: 'wx' }))
   return key
 })
 export const peopleHere = Effect.fn('peopleHere')(function* (
   environment: Environment,
   { address, files }: { readonly address: string; readonly files: StartOptions['files'] },
-): Effect.fn.Return<StartOptions['people'], CannotStart> {
+): Effect.fn.Return<StartOptions['people'], CannotStart | OutsideFailed> {
   const given = Object.fromEntries(
     settings
       .map((name) => [name, environment[name]?.trim()] as const)

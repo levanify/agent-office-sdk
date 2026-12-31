@@ -1,4 +1,4 @@
-import { Cause, Effect, Result } from 'effect'
+import { Cause, Effect, Result, Schema } from 'effect'
 import { readAs } from '@office/core'
 import { readFile } from 'node:fs/promises'
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
@@ -7,7 +7,8 @@ import { text } from 'node:stream/consumers'
 import { Asked, ExampleAgent } from './example-agent.ts'
 import { ExamplePeople, type OfficeSecret, type Person } from './example-people.ts'
 import { ChatFailure, generate, model, type Responses } from './openai-chat.ts'
-import { isMissing } from './run.ts'
+import { itself, outside } from './outside.ts'
+import { begin, isMissing } from './run.ts'
 
 export interface ExampleChat {
   readonly responses?: Responses
@@ -24,6 +25,7 @@ const kinds: Readonly<Record<string, string>> = {
   '.css': 'text/css',
   '.wasm': 'application/wasm',
 }
+const readJson = Schema.decodeUnknownEffect(Schema.fromJsonString(Schema.Unknown))
 const rulesFor = (office: string): string =>
   `default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' ${office} ${office.replace(/^http/, 'ws')}; worker-src 'self' blob:; frame-src blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'`
 
@@ -41,7 +43,7 @@ export const startExampleChat = Effect.fn('startExampleChat')(function* ({
   const page = (response: ServerResponse) =>
     Effect.gen(function* () {
       const live = responses === undefined ? '' : `<meta name="office-model" content="${model}">`
-      const html = (yield* Effect.promise(() => readFile(join(folder, 'chat.html'), 'utf8'))).replace(
+      const html = (yield* outside(() => readFile(join(folder, 'chat.html'), 'utf8'))).replace(
         '<head>',
         `<head>${live}<meta name="office-server" content="${office}">`,
       )
@@ -55,7 +57,12 @@ export const startExampleChat = Effect.fn('startExampleChat')(function* ({
     })
   const chat = (request: IncomingMessage, response: ServerResponse) =>
     Effect.gen(function* () {
-      const asked = readAs(Asked, JSON.parse(yield* Effect.promise(() => text(request))))
+      const asked = readAs(
+        Asked,
+        yield* readJson(yield* outside(() => text(request))).pipe(
+          Effect.catchTag('SchemaError', (error) => Effect.die(error)),
+        ),
+      )
       if (Result.isFailure(asked) || asked.success.text.trim() === '') {
         response.writeHead(400).end()
         return
@@ -70,7 +77,7 @@ export const startExampleChat = Effect.fn('startExampleChat')(function* ({
       }
       const failed = (cause: Cause.Cause<unknown>, otherwise: string): Effect.Effect<null> =>
         Effect.sync(() => {
-          const error = Cause.squash(cause)
+          const error = itself(Cause.squash(cause))
           report(error)
           if (!response.destroyed)
             say({ kind: 'error', text: error instanceof ChatFailure ? error.message : otherwise })
@@ -134,14 +141,14 @@ export const startExampleChat = Effect.fn('startExampleChat')(function* ({
       else if (request.method === 'GET' && pathname.startsWith('/assets/'))
         response
           .writeHead(200, { 'content-type': kinds[extname(pathname)] ?? 'application/octet-stream' })
-          .end(yield* Effect.promise(() => readFile(join(folder, 'assets', basename(pathname)))))
+          .end(yield* outside(() => readFile(join(folder, 'assets', basename(pathname)))))
       else response.writeHead(404).end()
     })
   const server = createServer((request, response) => {
-    Effect.runFork(
+    begin(
       Effect.catchCause(answer(request, response), (cause) =>
         Effect.sync(() => {
-          const error = Cause.squash(cause)
+          const error = itself(Cause.squash(cause))
           if (response.headersSent) {
             report(error)
             response.destroy()
