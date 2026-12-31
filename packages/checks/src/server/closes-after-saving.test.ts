@@ -45,14 +45,15 @@ it('V01 tells the program when a part of the office cannot close, and still clos
     place.database.ask(
       "select application_name from pg_stat_activity where datname = current_database() and application_name like 'office-%' and application_name <> 'office-verification'",
     )
+  const broken = new Error('The workshop does not close')
   const office = openOffice(place, {
     workshop: {
       run: () => Promise.reject(new Error('This workshop does nothing')),
-      close: () => Promise.reject(new Error('The workshop does not close')),
+      close: () => Promise.reject(broken),
     },
   })
   await company(office, 'closing')
   expect(await connections()).not.toEqual([])
-  await expect(office.close()).rejects.toThrow('The workshop does not close')
+  await expect(office.close()).rejects.toBe(broken)
   await expect.poll(connections).toEqual([])
 })
