@@ -1,25 +1,25 @@
-name: Release a beta
+name: Release
 
 on:
   push:
-    tags: ['v*-beta.*']
-  pull_request:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+  # Rehearses the chosen branch, and publishes nothing.
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
   group: release-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: ${{ github.event_name == 'workflow_dispatch' }}
 
 jobs:
   rehearse:
     name: Build and rehearse
-    if: github.event_name == 'push' || startsWith(github.head_ref, 'release/')
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
@@ -27,6 +27,13 @@ jobs:
         with:
           bun-version: '1.5.0'
       - run: bun install --frozen-lockfile
+      - name: Compare the tag with the version and the changelog
+        id: version
+        run: |
+          version=$(bun --no-env-file --no-install -e "console.log((await import('./packaging/image-tag.mjs')).version)")
+          if [ "$GITHUB_REF_TYPE" = tag ]; then test "$GITHUB_REF_NAME" = "v$version"; fi
+          bun --no-env-file --no-install packaging/release-text.mjs "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
       - run: docker pull postgres:16
       - name: Put a browser where the guide looks for Chrome
         run: |
@@ -35,11 +42,12 @@ jobs:
           test -x "$found"
           sudo mkdir -p /opt/google/chrome
           sudo ln -sf "$found" /opt/google/chrome/chrome
-      - name: Build, install, back up, restore, upgrade and go back
+      - name: Build, install, back up, restore, update from the version before and go back
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
-          version=$(bun --no-env-file --no-install -e "console.log((await import('./packaging/image-tag.mjs')).version)")
           before=$(git describe --tags --abbrev=0 --match 'v*' HEAD^)
-          sudo --preserve-env=PATH,HOME "$(command -v bun)" --no-env-file --no-install packaging/rehearse.mjs --tag "$version" --from "$before"
+          sudo --preserve-env=PATH,HOME "$(command -v bun)" --no-env-file --no-install packaging/rehearse.mjs --tag "$VERSION" --from "$before"
       - if: failure()
         run: find packaging/dist/rehearsal -name '*.log' -print -exec tail -n 60 {} \;
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -60,7 +68,7 @@ jobs:
           compression-level: 0
           retention-days: 7
   publish:
-    name: Publish the prerelease
+    name: Publish the release
     needs: rehearse
     if: github.event_name == 'push'
     runs-on: ubuntu-24.04
@@ -72,9 +80,12 @@ jobs:
       GH_REPO: ${{ github.repository }}
       TAG: ${{ github.ref_name }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version: '1.5.0'
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           name: files
@@ -82,9 +93,8 @@ jobs:
       - run: cd files && sha256sum --check SHA256SUMS
       - name: Make a draft
         run: |
-          grep -qx "## Agent Office SDK ${TAG#v}" docs/release-notes.md
-          sed "1,/^## Agent Office SDK ${TAG#v}\$/d" docs/release-notes.md > notes.md
-          gh release create "$TAG" --verify-tag --draft --prerelease --title "Agent Office SDK ${TAG#v} (beta)" \
+          bun --no-env-file --no-install packaging/release-text.mjs "${TAG#v}" > notes.md
+          gh release create "$TAG" --verify-tag --draft --title "Agent Office SDK ${TAG#v}" \
             --notes-file notes.md files/SHA256SUMS files/office-*.tar.gz files/archives/*.tgz
       - name: Download the draft and compare
         run: |
@@ -93,4 +103,4 @@ jobs:
           mv again/*.tgz again/archives/
           cmp files/SHA256SUMS again/SHA256SUMS
           cd again && sha256sum --check SHA256SUMS
-      - run: gh release edit "$TAG" --draft=false --prerelease
+      - run: gh release edit "$TAG" --draft=false --latest

@@ -1,8 +1,9 @@
 {
   "plugins": ["typescript", "react", "import", "unicorn", "oxc"],
   "categories": { "correctness": "error" },
-  "ignorePatterns": ["**/lint/**", "**/run/**", "**/dist/**", "**/fixtures/**", "experiments/**", "reference/**"],
+  "ignorePatterns": ["**/lint/**", "**/run/**", "**/dist/**", "**/fixtures/**", "reference/**", "experiments/**/*.mjs", "packaging/**/*.mjs"],
   "rules": {
+    "typescript/no-explicit-any": "error",
     "typescript/no-floating-promises": "error",
     "typescript/no-misused-promises": "error",
     "typescript/await-thenable": "error",
@@ -24,5 +25,6 @@
     "react/jsx-key": "error",
     "import/no-cycle": "error",
     "eqeqeq": "error"
-  }
+  },
+  "overrides": [{ "files": ["experiments/**"], "rules": { "no-unused-private-class-members": "off", "typescript/unbound-method": "off" } }]
 }

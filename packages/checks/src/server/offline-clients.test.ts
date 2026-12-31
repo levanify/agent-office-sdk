@@ -74,7 +74,11 @@ async function exercise(surface: 'sdk' | 'http' | 'mcp', access: (origin: string
       await boss.edit(id, [change(second, 88)])
       const resume = connect(actor)
       const checkpoint = { ...query, request: pending.request, seen: pending.seen }
-      check('another session of the same editor', 'invalid', outcome(await connect(other).act('fetch', checkpoint)))
+      check(
+        'another session of the same editor',
+        'other_request',
+        outcome(await connect(other).act('fetch', checkpoint)),
+      )
       check('foreign file', 'not_found', outcome(await connect(outsider).act('fetch', query)))
       check('viewer permission', 'denied', good(await connect(reader).act('fetch', query)).operations?.[0]?.permission)
       const accessNow = good(await resume.act('fetch', checkpoint))

@@ -1,6 +1,6 @@
 # Put it in your app
 
-**Beta.** Spreadsheets, documents and slide decks work and are tested here, but not every feature has been compared with Microsoft Office. Keep the original of every file that matters. [What version 1 has](../release-1.md) lists the rest.
+Spreadsheets, documents and slide decks work and are tested here, but not every feature has been compared with Microsoft Office. Keep the original of every file that matters. [What version 1 has](../release-1.md) lists the rest.
 
 The workspace is a React component. It shows files with tabs, editors, comments, history and sharing, next to whatever your app has, such as a chat. It talks to our server, which you run yourself. See [run-it.md](run-it.md).
 
@@ -30,21 +30,22 @@ Save this as `package.json`:
   "name": "customer",
   "engines": { "bun": "1.5.0" },
   "overrides": {
-    "@agent-access/client": "file:archives/agent-access-client-0.1.0.tgz",
-    "@office/core": "file:archives/office-core-0.1.10.tgz",
-    "@office/ooxml": "file:archives/office-ooxml-0.1.10.tgz",
-    "@office/draw": "file:archives/office-draw-0.1.10.tgz",
-    "@office/sheet": "file:archives/office-sheet-0.1.10.tgz",
-    "@office/deck": "file:archives/office-deck-0.1.10.tgz",
-    "@office/doc": "file:archives/office-doc-0.1.10.tgz",
-    "@office/pdf": "file:archives/office-pdf-0.1.10.tgz"
+    "@agent-access/client": "file:archives/agent-access-client-0.3.0.tgz",
+    "@agent-kit/product": "file:archives/agent-kit-product-0.1.0.tgz",
+    "@office/core": "file:archives/office-core-0.2.0.tgz",
+    "@office/ooxml": "file:archives/office-ooxml-0.2.0.tgz",
+    "@office/draw": "file:archives/office-draw-0.2.0.tgz",
+    "@office/sheet": "file:archives/office-sheet-0.2.0.tgz",
+    "@office/deck": "file:archives/office-deck-0.2.0.tgz",
+    "@office/doc": "file:archives/office-doc-0.2.0.tgz",
+    "@office/pdf": "file:archives/office-pdf-0.2.0.tgz"
   },
   "private": true,
   "type": "module",
   "dependencies": {
-    "@agent-access/client": "file:archives/agent-access-client-0.1.0.tgz",
-    "@office/react": "file:archives/office-react-0.1.10.tgz",
-    "@office/server": "file:archives/office-server-0.1.10.tgz",
+    "@agent-access/client": "file:archives/agent-access-client-0.3.0.tgz",
+    "@office/react": "file:archives/office-react-0.2.0.tgz",
+    "@office/server": "file:archives/office-server-0.2.0.tgz",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },

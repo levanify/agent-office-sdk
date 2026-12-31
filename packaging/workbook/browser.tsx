@@ -9,12 +9,15 @@ function mount(element: HTMLDivElement) {
   const image = new Image()
   image.src = 'data:image/svg+xml,' + encodeURIComponent(result.svg)
   image.alt = 'Recalculated total ' + result.after
-  element.dataset.result = JSON.stringify(result)
+  element.dataset['result'] = JSON.stringify(result)
   element.replaceChildren(image)
-  return () => { image.remove() }
+  return () => {
+    image.remove()
+  }
 }
 
-const plain = document.querySelector<HTMLDivElement>('#plain'), react = document.getElementById('react')
+const plain = document.querySelector<HTMLDivElement>('#plain'),
+  react = document.getElementById('react')
 if (plain === null || react === null) throw new Error('Missing sample container')
 mount(plain)
 const root = createRoot(react)

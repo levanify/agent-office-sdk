@@ -1,3 +1,4 @@
+import type { People } from '@agent-access/client'
 import {
   isRefusal,
   refuse,
@@ -17,6 +18,7 @@ import { closest } from './closest.ts'
 import { Confirmations } from './confirmations.ts'
 
 export type Handlers = Readonly<Record<ActionName, Carried>>
+export type Done = Parameters<People['record']>[1]
 export interface Desk {
   readonly handlers: Handlers
   readonly problems: (name: ActionName, reply: unknown) => readonly string[]
@@ -28,6 +30,7 @@ export interface Desk {
   readonly accessChanged: (organisation: string) => void
   readonly folderChanged: (organisation: string, workspace: string) => void
   readonly wake: () => void
+  readonly tellWhatAgentsDo: (key: string, done: Done) => Promise<void>
   readonly meet: (key: string, called: string) => Promise<true | Refusal>
   readonly hearWhoIsThere: (key: string) => Promise<undefined>
 }

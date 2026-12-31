@@ -17,6 +17,7 @@ const refusals = (): readonly string[] => [
   'no_session',
   'closed',
   'request_closed',
+  'other_request',
   'went_back',
   'moved',
   'too_many',

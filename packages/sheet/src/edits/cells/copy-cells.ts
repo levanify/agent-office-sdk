@@ -11,6 +11,7 @@ import { usesTaken, whyNotTaken } from '../../changing/became-values.ts'
 import { copied } from '../../changing/copied.ts'
 import { paste, Pasted } from '../../changing/paste.ts'
 import { saysNo } from '../../changing/refusing.ts'
+import { growOnlyWholeRules } from '../../changing/rules-beside-a-paste.ts'
 import { coming, Touches } from '../../changing/touching.ts'
 import { locate } from '../../changing/where.ts'
 import { whyNotCopyParts } from '../../changing/copy-permissions.ts'
@@ -118,7 +119,8 @@ export const copyCells = defineEdit<WorkbookReader, Workbook>()({
   apply: (book, { from, area, pasted, bring }) =>
     undoable(book, (to) => {
       const here = hereOf(book, from, area),
-        there = book.sheet(pasted.sheet)
+        there = book.sheet(pasted.sheet),
+        rulesBefore = there?.parts.formatRules ?? []
       for (const [n, block] of (bring?.blocks ?? []).entries()) {
         const box = there === undefined ? undefined : boxIn(there, block)
         if (here !== undefined && box !== undefined && bring !== undefined)
@@ -135,7 +137,9 @@ export const copyCells = defineEdit<WorkbookReader, Workbook>()({
             bring,
           )
       }
-      paste(to, pasted)
+      growOnlyWholeRules(to, pasted.sheet, rulesBefore, () => {
+        paste(to, pasted)
+      })
     }),
   example: { from: 'Revenue!C3:C12', to: 'Revenue!D3' },
 })

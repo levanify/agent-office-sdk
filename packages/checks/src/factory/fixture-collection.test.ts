@@ -7,10 +7,18 @@ import { fixturesOf } from '../../factory/expanded/fixtures.ts'
 import { ourRepository } from './small-repository.ts'
 
 it('M04 collects every suite and runs pure case builders through a direct suite import', async () => {
-  const output = await must(process.execPath, ['--no-env-file', '--no-install', 'packages/checks/factory/runtime/tests.ts', '--list'], { in: ourRepository })
+  const output = await must(
+    process.execPath,
+    ['--no-env-file', '--no-install', 'packages/checks/factory/runtime/tests.ts', '--list'],
+    { in: ourRepository },
+  )
   const listed = new Set(output.trim().split(/\r?\n/))
-  const paths = globSync(['packages/*/src/**/*.{test,cases}.{ts,tsx}', 'app/src/**/*.test.{ts,tsx}'], { cwd: ourRepository })
-  const expected = paths.filter(path => !path.startsWith('packages/checks/src/speed/'))
+  const leftOut = (path: string): boolean =>
+    listed.has(`Left out ${path}, because it needs the public Office files in reference/`)
+  const paths = globSync(['packages/*/src/**/*.{test,cases}.{ts,tsx}', 'app/src/**/*.test.{ts,tsx}'], {
+    cwd: ourRepository,
+  })
+  const expected = paths.filter((path) => !path.startsWith('packages/checks/src/speed/'))
   const linked = new Set<string>()
   for (const path of expected) {
     const source = await readFile(join(ourRepository, path), 'utf8')
@@ -20,9 +28,14 @@ it('M04 collects every suite and runs pure case builders through a direct suite 
   }
   const suites: string[] = []
   for (const path of expected) {
-    if (linked.has(path) && path.includes('.cases.') && !(await readFile(join(ourRepository, path), 'utf8')).includes('vitest')) continue
+    if (
+      linked.has(path) &&
+      path.includes('.cases.') &&
+      !(await readFile(join(ourRepository, path), 'utf8')).includes('vitest')
+    )
+      continue
     suites.push(path)
   }
-  expect([...listed].filter(path => !suites.includes(path))).toEqual([])
-  expect(suites.filter(path => !listed.has(path))).toEqual([])
+  expect([...listed].filter((path) => !suites.includes(path) && !path.startsWith('Left out '))).toEqual([])
+  expect(suites.filter((path) => !listed.has(path) && !leftOut(path))).toEqual([])
 })

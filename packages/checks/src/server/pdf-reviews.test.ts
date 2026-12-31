@@ -96,7 +96,7 @@ function compare() {
           threads(good(await viewer.act('fetch', { ...query, after: one.next })))?.[0]?.thread !==
             threads(one)?.[0]?.thread,
       )
-      refused('foreign session', 'invalid', await outsider.act('edit', { ...based(baseline), edits: [note] }))
+      refused('foreign session', 'other_request', await outsider.act('edit', { ...based(baseline), edits: [note] }))
       const own = good(await outsider.act('search', {}))
       refused(
         'foreign reply',

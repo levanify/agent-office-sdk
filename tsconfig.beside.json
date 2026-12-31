@@ -1,0 +1,39 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "types": [
+      "node",
+      "bun"
+    ],
+    "lib": [
+      "es2025",
+      "dom",
+      "dom.iterable"
+    ],
+    "jsx": "react-jsx",
+    "paths": {
+      "@office/*": [
+        "./packages/*/src/public.ts"
+      ],
+      "react": [
+        "./packages/react/node_modules/@types/react"
+      ],
+      "react/jsx-runtime": [
+        "./packages/react/node_modules/@types/react/jsx-runtime"
+      ],
+      "vite": [
+        "./app/node_modules/vite/dist/node/index.d.ts"
+      ],
+      "zod": [
+        "./packages/core/node_modules/zod"
+      ]
+    }
+  },
+  "include": [
+    "packaging",
+    "experiments"
+  ],
+  "exclude": [
+    "packaging/dist"
+  ]
+}

@@ -22,7 +22,7 @@ export async function builtApp(): Promise<string | undefined> {
 export const whyNotStarted = (error: unknown): unknown =>
   error instanceof CannotStart ? `The server did not start. ${error.message}` : error
 export function run({ office, address }: Started): void {
-  tell('Agent Office is in beta. Keep the original of every file that matters')
+  tell('Not every feature has been compared with Microsoft Office. Keep the original of every file that matters')
   tell(`Open ${address}`)
   const stop = (): void => {
     office.close().then(

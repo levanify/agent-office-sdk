@@ -115,7 +115,7 @@ Version 1 is a beta. We opened files that our own code wrote in Word, Excel and 
 
 ### Not compared with Office
 
-- **Eleven features.** The owner releases the beta without this comparison. [not-compared.json](coverage/evidence/not-compared.json) names each one with its reason, and the [release notes](release-notes.md#not-compared-with-office) say it in plain words.
+- **Eleven features.** The owner releases the beta without this comparison. [not-compared.json](coverage/evidence/not-compared.json) names each one with its reason.
 - **Kept in the file, but not used by Office in our comparison.** Word did not build the contents and the index again. The replies of a discussion and a scenario stayed in the Excel file, but we did not see them on Excel's screen. Excel read the settings of a filter and did not filter again.
 - **Office for Windows,** and every version other than 16.118 for Mac.
 
@@ -243,8 +243,18 @@ What stays open:
 - When somebody leaves a very large organisation, their name disappears from the lists here only after they have tried to come in again. They cannot open anything from the moment they leave.
 - When an agent sends a `request` that belongs to somebody else, the answer says to leave it out. For an edit that is wrong, because an edit needs one. Fetch the file again and send the `request` that comes with it.
 
+## Four rare faults of charts on cells
+
+The random run of 30 December 2026 found them among 300 chains. They are as old as 0.1.0-beta.11 or older. The random run counts them as known only in these four chains (`packages/checks/src/long-runs/known-faults.ts`), so the same fault in another chain still fails it. The last two need the public workbooks in `reference/`.
+
+- A label can stand on the wrong category after a chart gets new data. A label was set by hand on the point West, new cells were written with the categories in another order, and the chart was then pointed at them. Play it with `bun --no-env-file --no-install packages/checks/run/long.mjs chart-uploaded-sheet --seed 3630054 --length 8 --only 2,4,5`.
+- When one person deletes all the cells of a chart and another changes its axis at the same moment, the numbers that the file keeps for the chart depend on who was first. The chart has lost its cells in both cases. Play it with `bun --no-env-file --no-install packages/checks/run/long.mjs chart-uploaded-sheet --seed 3630133 --length 8 --only 3,4`.
+- Undo of a changed order of series can leave a different saved number in a chart that Excel made, where the saved number did not fit the cell. The cell is right. Play it with `bun --no-env-file --no-install packages/checks/run/long.mjs chart-office --seed 3630051 --length 30 --only 27`.
+- Undo of a changed axis can leave the name of one of our XML namespaces in a chart that Excel made. Nothing uses it. Play it with `bun --no-env-file --no-install packages/checks/run/long.mjs chart-office --seed 3630137 --length 30 --only 19`.
+
 ## Work left on the release proof
 
+- Breaking 82 of the 743 functions in the catalogue made none of the tests that we tried fail. [catalogue-gaps.md](coverage/catalogue-gaps.md) lists them.
 - For 0.1.0-beta.1 the full test run was on 0cfaf8717, not on the released commit. For 0.1.0-beta.2 every test that GitHub can run ran on the pull request of the release. `bun run ready beta` does not read those reports yet.
 - [narrowed-schemas.json](coverage/evidence/narrowed-schemas.json) lists what was removed or narrowed since the last public version. A list of all added fields is still to be made.
 - Speed has to be measured again.

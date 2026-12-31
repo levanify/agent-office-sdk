@@ -96,7 +96,7 @@ export class Looks {
     return numbers.length === seen.length
       ? numbers
       : refuse(
-          'invalid',
+          'other_request',
           `These "seen" belong to different tasks, not all to the request ${request}. Read what you work from again with only the last of them, and then send the "seen" of that reply alone`,
         )
   }
@@ -105,7 +105,7 @@ export class Looks {
       named = this.numbers(basis.request, basis.reliedOn ?? basis.seen)
     if (isRefusal(named)) return named
     const by = new Map(all.map((l) => [l.number, l]))
-    if (named.some((n) => !by.has(n))) return refuse('invalid', 'We never gave out this "seen"')
+    if (named.some((n) => !by.has(n))) return refuse('other_request', 'We never gave out this "seen"')
     const reached = named.reduce((sum, n) => sum | bit(n) | (by.get(n)?.behind ?? 0n), 0n)
     const counted = basis.reliedOn === undefined ? all : all.filter((l) => named.includes(l.number))
     const found = new Map<string, Map<string, Relied>>(),

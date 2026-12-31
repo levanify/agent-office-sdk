@@ -205,4 +205,16 @@ describe('an agent that hands back only what it has seen', () => {
     const read = await reads(idIn(other, 'seen'))
     good(await agent.send('edit', { ...asks, seen: [idIn(read, 'seen')] }))
   }, 60_000)
+  it('C05 gives what belongs to another task a word of its own [cap:ACTION-EDIT]', async () => {
+    const id = idIn(await makes('Signed in again')),
+      theirs = good(await agent.send('fetch', { id, what: 'content' })),
+      ours = good(await (await agentOf(acme.boss)).send('fetch', { id, what: 'content' })),
+      asks = { id, baseRevision: numberIn(theirs), edits: cells('A1', 1) }
+    for (const [request, seen] of [
+      [idIn(theirs, 'request'), idIn(ours, 'seen')],
+      [idIn(ours, 'request'), idIn(ours, 'seen')],
+      [idIn(theirs, 'request'), `${idIn(theirs, 'request')}.99`],
+    ])
+      expect(await agent.send('edit', { ...asks, request, seen: [seen] })).toMatchObject({ refused: 'other_request' })
+  }, 60_000)
 })

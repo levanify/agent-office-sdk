@@ -60,7 +60,9 @@ it('D08 selects and replaces the middle of curved slide text and resets its path
     await depth.press('Enter')
     await page.getByRole('textbox', { name: 'Direction', exact: true }).focus()
     await page.keyboard.press('F2')
+    const end = await point()
     await page.keyboard.press('Home')
+    await until(async () => (await point()).x < end.x, true, 5)
     const start = await point()
     for (let i = 0; i < 5; i++) {
       const from = await point()

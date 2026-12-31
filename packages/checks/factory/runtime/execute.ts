@@ -23,37 +23,63 @@ export function argumentsFor(files: readonly string[], workers: number, output: 
   ]
 }
 
-const alone = new Set(
-  [
-    'access/hostile-files',
-    'access/slow-patterns',
-    'access/heavy-work',
-    'beside-chat/forty-files',
-    'server/large-files',
-    'server/five-browsers',
-    'server/bun-executable',
-  ].map((part) => 'packages/checks/src/' + part + '.test.ts'),
-)
+const alone = new Set([
+  'packages/checks/src/access/hostile-files.test.ts',
+  'packages/checks/src/access/slow-patterns.test.ts',
+  'packages/checks/src/access/heavy-work.test.ts',
+  'packages/checks/src/beside-chat/forty-files.test.ts',
+  'packages/checks/src/server/large-files.test.ts',
+  'packages/checks/src/server/five-browsers.test.ts',
+  'packages/checks/src/server/bun-executable.test.ts',
+  'packages/draw/src/charts/kept-in-newer-kinds.test.ts',
+])
 
-function schedule(file: string) {
+type Kind = 'alone' | 'task pane' | 'browser' | 'ordinary'
+const sizes: Readonly<Record<Kind, number>> = { alone: 1, 'task pane': 8, browser: 8, ordinary: 16 }
+function kindOf(file: string): Kind {
   if (alone.has(file)) return 'alone'
-  if (file.startsWith('packages/office-addins/src/')) return 'serial'
-  if (/^packages\/checks\/src\/(beside-chat|access|factory|speed)\//.test(file)) return 'serial'
-  if (file.startsWith('packages/checks/src/')) return 'integration'
-  return 'ordinary'
+  if (file.startsWith('packages/office-addins/src/')) return 'task pane'
+  return /^packages\/checks\/src\/(beside-chat|access|factory|speed)\//.test(file) ? 'browser' : 'ordinary'
 }
+const mostAtOnce = (kind: Kind, workers: number): number =>
+  kind === 'ordinary' ? workers : kind === 'browser' ? Math.max(1, Math.floor(workers / 2)) : 1
 
-function* groupsOf(files: readonly string[], budget: number) {
-  const cap = { alone: 1, serial: 8, integration: 12, ordinary: 32 }
-  let start = 0
-  while (start < files.length) {
-    const kind = schedule(files[start] ?? '')
-    let end = start + 1
-    while (end < files.length && end - start < cap[kind] && schedule(files[end] ?? '') === kind) end++
-    const workers = kind === 'alone' || kind === 'serial' ? 1 : kind === 'integration' ? Math.min(2, budget) : budget
-    yield { group: files.slice(start, end), workers }
-    start = end
+interface Group {
+  readonly kind: Kind
+  readonly files: readonly string[]
+}
+function groupsOf(files: readonly string[], workers: number): readonly Group[] {
+  return [...Map.groupBy(files, kindOf)].flatMap(([kind, its]) => {
+    const size = Math.min(sizes[kind], Math.ceil(its.length / mostAtOnce(kind, workers)))
+    return Array.from({ length: Math.ceil(its.length / size) }, (_, i) => ({
+      kind,
+      files: its.slice(i * size, (i + 1) * size),
+    }))
+  })
+}
+async function sideBySide(
+  groups: readonly Group[],
+  workers: number,
+  does: (files: readonly string[]) => Promise<void>,
+): Promise<void> {
+  const waiting = groups.filter((group) => group.kind !== 'alone'),
+    running = new Map<Promise<void>, Kind>(),
+    has = (kind: Kind): number => [...running.values()].filter((one) => one === kind).length
+  try {
+    while (waiting.length > 0 || running.size > 0) {
+      const next = waiting.findIndex(({ kind }) => has(kind) < mostAtOnce(kind, workers)),
+        [group] = running.size < workers && next >= 0 ? waiting.splice(next, 1) : []
+      if (group === undefined) {
+        await Promise.race(running.keys())
+        continue
+      }
+      const work: Promise<void> = does(group.files).finally(() => running.delete(work))
+      running.set(work, group.kind)
+    }
+  } finally {
+    await Promise.allSettled(running.keys())
   }
+  for (const group of groups) if (group.kind === 'alone') await does(group.files)
 }
 
 function checked(result: Ran, raw: string, group: readonly string[]) {
@@ -83,19 +109,14 @@ export async function execute(
   const folder = await mkdtemp(join(tmpdir(), 'office-test-')),
     deadline = performance.now() + 240 * 60_000
   const suites: Element[] = []
-  let tests = 0,
-    failures = 0,
-    broken = false
+  const total = { groups: 0, tests: 0, failures: 0, broken: false }
   try {
-    for (const { group, workers: count } of groupsOf(files, workers)) {
-      const output = join(folder, String(suites.length) + '.xml')
+    await sideBySide(groupsOf(files, workers), workers, async (group) => {
+      const output = join(folder, String(total.groups++) + '.xml')
       const seconds = Math.floor((deadline - performance.now()) / 1000)
       if (seconds <= 0) throw new InvalidRun('Test process timed out')
-      const result = await run(process.execPath, argumentsFor(group, count, output), {
-        in: root,
-        minutes: seconds / 60,
-        shows,
-      })
+      const result = await run(process.execPath, argumentsFor(group, 1, output), { in: root, minutes: seconds / 60 })
+      if (shows) process.stdout.write(result.out)
       const raw = existsSync(output) ? await readFile(output, 'utf8') : ''
       let report
       try {
@@ -104,18 +125,20 @@ export async function execute(
         if (goesOnAfter === undefined || !(error instanceof InvalidRun)) throw error
         const found = problemsIn(raw)
         goesOnAfter(found.length > 0 ? found : group.map((file) => ({ file, why: `Its group: ${error.message}` })))
-        broken = true
-        continue
+        total.broken = true
+        return
       }
       const failed = report.tests.filter((one) => one.state !== 'passed').length
       if (failed > 0) goesOnAfter?.(problemsIn(raw))
-      tests += report.tests.length
-      failures += failed
+      total.tests += report.tests.length
+      total.failures += failed
       suites.push(...elementsOf(readXml(raw)))
-    }
-    if (suites.length === 0 && broken) throw new InvalidRun('No group of tests gave a usable report')
-    const xml = writeXml(element('testsuites', { tests, failures, skipped: 0, errors: 0 }, suites))
-    return { ...nativeResults(xml), xml, failed: failures > 0 || broken }
+    })
+    if (suites.length === 0 && total.broken) throw new InvalidRun('No group of tests gave a usable report')
+    const xml = writeXml(
+      element('testsuites', { tests: total.tests, failures: total.failures, skipped: 0, errors: 0 }, suites),
+    )
+    return { ...nativeResults(xml), xml, failed: total.failures > 0 || total.broken }
   } finally {
     await rm(folder, { recursive: true, force: true })
   }

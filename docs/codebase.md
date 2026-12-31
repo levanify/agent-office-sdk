@@ -478,7 +478,8 @@ We have no history of our own yet, so we studied someone else's. Of Univer's las
 
 | Command | Does | When |
 | --- | --- | --- |
-| `bun run check` | Formatting, types, lint and tests for what changed. Target: under a minute | After every edit |
+| `bun run check` | The standard, formatting, types, lint, and every test file that is quick, in the catalogue or changed | Before you are done. GitHub runs the same |
+| `bun run check:all` | The same with every test | Each night on GitHub |
 | `bun run check:files` | The four checks against the real Office files | Before anything that touches an engine reaches the main branch |
 | `bun run drive` | Starts the app with sample files, and uses it | To see a change working |
 | `bun run speed` | Runs the front end's checks beside the main branch, and names what got slower | When something in an editor, the layout or the calculator changes |

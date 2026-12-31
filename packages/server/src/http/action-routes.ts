@@ -1,3 +1,4 @@
+import { traceOf } from '@agent-access/client'
 import { connectionHeader, contractVersion, isRefusal, versionHeader } from '@office/core'
 import { Hono } from 'hono'
 import { actionCalled } from '../actions/handlers.ts'
@@ -34,7 +35,7 @@ export function actionRoutes(doors: Doors): Hono {
     }
     const answer = await perform(
       doors.desk,
-      { key, connection: c.req.header(connectionHeader) },
+      { key, connection: c.req.header(connectionHeader), trace: traceOf(c.req.raw) },
       name,
       spoken.request(name, raw),
     )

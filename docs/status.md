@@ -1,10 +1,10 @@
 # What exists, and how far it is proven
 
-**The latest beta is `v0.1.0-beta.10` of 29 December 2026.** Its files say `0.1.9`. [release-1.md](release-1.md) says what is in it and what is not, as of 23 December, and [release-notes.md](release-notes.md) how to install it.
+The latest release is in the [changelog](../CHANGELOG.md). [release-1.md](release-1.md) says what is in version 1 and what is not, and the [guide](guide/run-it.md) how to install it.
 
 Built and checked locally on macOS with Apple silicon since 18 December 2026. The source is public. Local results are tied to the revisions listed below. Use the [revision map](coverage/revisions.csv) to look up the original commit IDs. No hosted service or registry package is provided.
 
-**Release decision: a beta for trials. Customer distribution stays on hold.** The beta has [rules of its own](../RELEASING.md#beta-releases), and [beta-proof.json](coverage/beta-proof.json) lists the proofs that it does without. The stricter check for customers has not passed. All 241 planned capabilities have tests. The entries up to "Version 1 and previews" describe earlier builds, each at the revision that it names, and say nothing about the beta. The outstanding Office comparisons, formula differences and performance limits matter for customer use.
+**Release decision: for trials. Customer distribution stays on hold.** [RELEASING.md](../RELEASING.md) says what every release has to pass, and [beta-proof.json](coverage/beta-proof.json) lists the proofs that it does without. The stricter check for customers has not passed. All 241 planned capabilities have tests. The entries up to "Version 1 and previews" describe earlier builds, each at the revision that it names, and say nothing about the beta. The outstanding Office comparisons, formula differences and performance limits matter for customer use.
 
 ## Expanded verification
 
@@ -42,7 +42,7 @@ The full check at 80968ee passed 6,571 of 6,574 tests. All three affected suites
 
 ## Version 1 and previews
 
-Version 1 is Sheets, Documents and Decks. Its latest beta is `v0.1.0-beta.10`. [release-1.md](release-1.md) lists what is in it. Exporting one of the three to PDF is part of version 1 and is not a preview.
+Version 1 is Sheets, Documents and Decks. [release-1.md](release-1.md) lists what is in it. Exporting one of the three to PDF is part of version 1 and is not a preview.
 
 Preview means you can use it now, but it may change without our compatibility promise. Do not keep important files in it yet.
 
@@ -88,7 +88,7 @@ These results come from the build of 20 December. The files that real Office ope
 
 The release gate associates the pending owner checks with 19 build units. The list is in `bun run ready customers` and [build-units.md](build-units.md). This is separate from approval of lint exceptions.
 
-The local artifacts are in `packaging/dist/archives/` and `packaging/dist/office-0.1.0-arm64.tar.gz`. They stay outside Git. Run `bun run ready customers --run` from a clean commit for new evidence. A changed commit invalidates prior release evidence.
+The local artifacts are in `packaging/dist/archives/` and `packaging/dist/office-0.2.0-arm64.tar.gz`. They stay outside Git. Run `bun run ready customers --run` from a clean commit for new evidence. A changed commit invalidates prior release evidence.
 
 ## Where it does not reach its own limits
 

@@ -17,15 +17,16 @@ Use Bun 1.5.0 and the workspace versions in [package.json](package.json). Start 
 | Command | Scope |
 | --- | --- |
 | `bun run test packages/core` | Example focused suite. Substitute the affected package or test path. The script applies repository discovery and per-file isolation. |
-| `bun run check:types` and `bun run check:lint` | Bun checks the three strict projects. Bun lint and the repository rules run alongside the original type-aware Oxlint suite. |
+| `bun run typecheck` and `bun run lint` | Bun checks the four strict projects. Bun lint and the repository rules run alongside the original type-aware Oxlint suite. |
 | `bun run check:format` and `bun run format` | Check or write changed JavaScript and TypeScript under packages, app, plugin and packaging. Full history is required. Untouched files at `76d30532` retain their original formatting and evidence hashes. |
 | `bun --no-env-file --no-install packages/checks/factory/expanded.ts` | Validate coverage records and commit references. Requires full Git history. |
 | `bun --bun run --filter @office/app build` then `bun --no-env-file --no-install packaging/packages.mjs` | Browser build and all twelve SDK archives |
-| `bun run check` | Full development checks, including browser and database integration. Set `OFFICE_CHECK_SERIAL=1` to run one stage and one test worker at a time. |
+| `bun run check` | What a pull request has to pass: the standard, rules, types, lint, formats, evidence, and every test file that takes at most five seconds, that [catalogue.json](catalogue.json) names or that your branch changes. |
+| `bun run check:all` | The same with every test. GitHub does it each night. Set `OFFICE_CHECK_SERIAL=1` to run one stage and one test worker at a time. |
 
-A run of every test needs the public Office files in `reference/`, which Git ignores. Without them, these six tests fail: `packages/checks/src/engines/pivot-values.test.ts`, `packages/checks/src/engines/public-workbooks.test.ts`, `packages/checks/src/decks/public-decks.test.ts`, `packages/checks/src/decks/old-powerpoint.test.ts`, `packages/checks/src/charts/office-chains.test.ts` and `packages/checks/src/charts/office-cache-undo.test.ts`. CI selects none of the six, so its run needs no such files.
+Six test files need the public Office files in `reference/`, which Git ignores. Without that folder the runner leaves them out and says so. They and the tests that only a Mac can run are listed in `packages/checks/factory/runtime/needs-more.ts`. GitHub runs neither, so run `bun run check:all` on a Mac with `reference/` before a release.
 
-[CI](.github/workflows/ci.yml) runs the portable checks, package and app tests, archive tests, a build and a local server smoke test on Linux. The full development suite uses macOS tools including sandbox-exec, Chrome, LibreOffice, Poppler and Docker. Run it on a compatible machine before merging product changes. Record any missing tools or failed cases explicitly. Maintainers handle checks that require private inputs.
+[CI](.github/workflows/ci.yml) runs `bun run check` in parts side by side, builds the engine, the app and the packages, and asks a fresh server for its description. The job `check` passes only when all of them did. [Nightly](.github/workflows/nightly.yml) runs every test, long random runs with new seeds and both calculation engines in our container. Maintainers handle checks that require private inputs.
 
 ## Protect data
 

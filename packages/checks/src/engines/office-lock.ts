@@ -1,4 +1,4 @@
-import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes, type BinaryLike } from 'node:crypto'
+import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes } from 'node:crypto'
 
 const label = (hex: string) => Buffer.from(hex, 'hex')
 const marks = {
@@ -15,7 +15,7 @@ const whole = (n: number) => {
 }
 const sized = (bytes: Buffer, size: number) => Buffer.concat([bytes, Buffer.alloc(size, 0x36)]).subarray(0, size)
 const padded = (bytes: Buffer) => Buffer.concat([bytes, Buffer.alloc((16 - (bytes.length % 16)) % 16)])
-const hash = (name: string, ...parts: readonly BinaryLike[]) =>
+const hash = (name: string, ...parts: readonly (string | Uint8Array)[]) =>
   parts.reduce((sum, part) => sum.update(part), createHash(name)).digest()
 const aes = (key: Buffer) => `aes-${key.length * 8}-cbc`
 function lock(key: Buffer, iv: Buffer, bytes: Buffer) {

@@ -252,3 +252,23 @@ Git can run lint and the types before each commit: a small script in a folder of
 ## Expanded release scope
 
 The [expanded standard](coverage/standard.md) applies alongside the original plan. The change gate checks new capability references against the base revision. The full check compares source fingerprints, command contracts and case history, then reads actual results. The release gate requires the entire dependency graph and all applicable evidence to qualify. The original Office and owner decisions remain independent requirements.
+
+## Regression enforcement
+
+| Rule | Enforced by |
+| --- | --- |
+| Keep the 241 original IDs and the historical 210 and 196 split while activating the full roadmap. | [V1 scope](coverage/v1.md), `expanded/v1.ts`, `v1-scope.test.ts` |
+| A case builder needs a current registered value import. Orphaned, changed and runnable modules stay visible. | `runtime/discovery.ts`, `registered-builders.test.ts`, `fixture-collection.test.ts` |
+| Verify each first failure against an actual prior specification, an isolated test commit and subsequent implementation. | `expanded/history.ts`, `history-proof.test.ts` |
+| Preserve each accepted red receipt even when another case proves the same ID. | `expanded/proof.ts`, `first-failures.json`, `retained-failures.test.ts` |
+| Publish session tools and their input and response fields only for installed providers. | `sessionFor`, `installed-selections.test.ts`, `pdf-tools.test.ts`, `document-tools.test.ts` |
+| Reserve native drawing numbers from the entire imported slide and each newly created group member. | `shapeNumbers`, `imported-numbers.test.ts`, `timeline-authors.test.ts` |
+| Use the same command in every workstream and run the compiler printed in the embedding guide. | [Shared workstation](coordination/README.md#shared-workstation), `runtime-ci.test.ts` |
+| Keep strict compiler diagnostics and lint coverage across the runtime migration. Every failed stage must fail the check. | `native-diagnostics.test.ts`, `runtime-environment.test.ts`, `resource-limits.test.ts` |
+| Reject an invalid archive guide before installation. Launch an editor browser only for a page request. | `archive-launcher.test.ts`, `editor-launch.test.ts`, `at-rest.test.ts` |
+| Compare generated Office identities by use and relationship binding. Keep literal document text. | `comparableParts`, `relationship-identity.test.ts`, `table-identity.test.ts` |
+| Compare linked values in the displayed chart and statement separately from transport metadata. | `judgeUpdatedLinks`, `linked-values.test.ts`, H03 in Documents and Decks |
+| One Office task pane browser at a time, while independent suites may overlap. | `runtime/execute.ts`, `runtime-schedule.test.ts` |
+| Keep deployed private worker entries and dependencies in the archive while exposing only public exports. | `officeRuntime` in the server manifest, `keepWhatIsReached`, `worker-archive.test.ts` |
+| Validate the real Compose isolation mode against the app settings boundary. | `readSettings`, `worker-settings.test.ts`, `isolated-workers.test.ts` |
+| Drain every startup failure before testing transaction cuts. Advance only the test server clock across rate windows. | `interruption-order.test.ts`, `rate-clock.test.ts`, `forty-files.test.ts` |

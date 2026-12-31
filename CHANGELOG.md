@@ -4,6 +4,35 @@
 
 ### Fixed
 
+- Error bars on horizontal bars run along the bars in PowerPoint, too, also when the chart had another kind before. Before, they stood upright there and squeezed the bars. The next change to a chart that was saved that way repairs it.
+- Hiding a value scale of a chart with two scales keeps its bars and lines at their height in PowerPoint. The same holds when a line with its own scale is added.
+- The warning that new words cover old ones looks at the place where the words are drawn, also when they are centred or right-aligned.
+- Replacing the data of a slide chart now reports numbers, series and workbook links that the edit removed.
+- An agent that reads a slide chart is told when figures are rounded, scaled or hidden, and can ask for the exact ones.
+
+## 0.2.0
+
+From this release on, versions are plain numbers. It is 0.2.0 because the files of the betas already used 0.1.0 to 0.1.10. It updates 0.1.0-beta.5 to beta.11 in place, as the [guide](docs/guide/run-it.md#update) says.
+
+### Changed
+
+- Agent Access hears which tool an agent used, how that ended, how long it took and the ID of the file. It never hears a title, a name or an input.
+- The panel in a chat works when Agent Kit gives its tools a prefix.
+- `upload` is refused at once when somebody names a workspace in which they may only look. Until now only the `create` after it was refused.
+- `@agent-access/client` is 0.3.0, and `@agent-kit/product` comes with the archives. Take both into the `overrides` of your `package.json`, as the [guide](docs/guide/put-it-in-your-app.md) shows.
+
+### Fixed in the panel in a chat
+
+- An open file goes on working after the chat app signs in again.
+- A question about a place can be typed straight away.
+- The text of a slide stays at its height while somebody changes it.
+
+### Fixed
+
+- A comment or a source on hidden words in a document stays hidden from people who may not see those words. Until now they could see it once somebody wrote new words in that place, joined the paragraph with a visible one, or sent the file back from Word. People who can edit still see the comment. The source of words that are gone is taken away.
+- Comments that came with a Word file, on words that are hidden in it, are no longer shown to people who can only comment.
+- When you paste cells with their formats under a table in a spreadsheet, a conditional format that reached further down than the table no longer comes back over the pasted cells.
+- After you copy a sheet that has a table with filter buttons from a newer Excel, the file that you download opens again. Until now it was damaged.
 - Labels on a chart use the same units as their axis. With an axis in thousands, 96,000 is labelled 96, as in PowerPoint.
 - Scatter charts show their horizontal error bars. Those based on standard error or standard deviation are still left out, with a warning.
 - A label at the end of a stacked bar stays when the axis cuts off the part of the bar that carries it.
@@ -19,11 +48,6 @@
 - Share price charts without high-low lines, or without bars from open to close, are drawn instead of a grey box. They still cannot be edited.
 - Horizontal bar charts with a scatter chart on top are drawn with their guide lines instead of an empty frame.
 - Bars and scatter points that share an axis are drawn on one scale.
-- Error bars on horizontal bars run along the bars in PowerPoint, too, also when the chart had another kind before. Before, they stood upright there and squeezed the bars. The next change to a chart that was saved that way repairs it.
-- Hiding a value scale of a chart with two scales keeps its bars and lines at their height in PowerPoint. The same holds when a line with its own scale is added.
-- The warning that new words cover old ones looks at the place where the words are drawn, also when they are centred or right-aligned.
-- Replacing the data of a slide chart now reports numbers, series and workbook links that the edit removed.
-- An agent that reads a slide chart is told when figures are rounded, scaled or hidden, and can ask for the exact ones.
 
 ## 0.1.0-beta.11
 
@@ -31,7 +55,7 @@ The files say `0.1.10`. Agent Kit can open a file by stable ID and distinguish r
 
 ## 0.1.0-beta.10 (29 December 2026)
 
-The tenth beta, easier for agents. Its files say `0.1.9`. The [release notes](docs/release-notes.md) have the limits.
+The tenth beta, easier for agents. Its files say `0.1.9`. The [release notes](https://github.com/levanify/agent-office-sdk/blob/v0.1.0-beta.11/docs/release-notes.md) have the limits.
 
 ### Changed
 
@@ -48,7 +72,7 @@ The tenth beta, easier for agents. Its files say `0.1.9`. The [release notes](do
 
 ## 0.1.0-beta.9 (28 December 2026)
 
-The ninth beta, for Agent Kit. Its files say `0.1.8`. The [release notes](docs/release-notes.md) have the limits.
+The ninth beta, for Agent Kit. Its files say `0.1.8`. The [release notes](https://github.com/levanify/agent-office-sdk/blob/v0.1.0-beta.11/docs/release-notes.md) have the limits.
 
 ### Added
 
@@ -56,7 +80,7 @@ The ninth beta, for Agent Kit. Its files say `0.1.8`. The [release notes](docs/r
 
 ## 0.1.0-beta.8 (28 December 2026)
 
-The eighth beta, with a faster calculation engine for large workbooks. Its files say `0.1.7`. The [release notes](docs/release-notes.md) have the limits.
+The eighth beta, with a faster calculation engine for large workbooks. Its files say `0.1.7`. The [release notes](https://github.com/levanify/agent-office-sdk/blob/v0.1.0-beta.11/docs/release-notes.md) have the limits.
 
 ### Added
 
@@ -208,7 +232,7 @@ The fifth beta. It was never published on GitHub, and the sixth beta contains it
 
 ## 0.1.0-beta.4 (25 December 2026)
 
-The fourth beta. Its files say `0.1.3`. The [release notes](docs/release-notes.md) have the limits.
+The fourth beta. Its files say `0.1.3`. The [release notes](https://github.com/levanify/agent-office-sdk/blob/v0.1.0-beta.11/docs/release-notes.md) have the limits.
 
 ### Added
 
@@ -220,7 +244,7 @@ The fourth beta. Its files say `0.1.3`. The [release notes](docs/release-notes.m
 
 ## 0.1.0-beta.3 (24 December 2026)
 
-The third beta. Its files say `0.1.2`. The [release notes](docs/release-notes.md) have the limits.
+The third beta. Its files say `0.1.2`. The [release notes](https://github.com/levanify/agent-office-sdk/blob/v0.1.0-beta.11/docs/release-notes.md) have the limits.
 
 ### Removed
 
@@ -228,7 +252,7 @@ The third beta. Its files say `0.1.2`. The [release notes](docs/release-notes.md
 
 ## 0.1.0-beta.2 (24 December 2026)
 
-The second beta. Its files say `0.1.1`. The [release notes](docs/release-notes.md) have the limits.
+The second beta. Its files say `0.1.1`. The [release notes](https://github.com/levanify/agent-office-sdk/blob/v0.1.0-beta.11/docs/release-notes.md) have the limits.
 
 ### Security
 
@@ -247,7 +271,7 @@ The second beta. Its files say `0.1.1`. The [release notes](docs/release-notes.m
 
 ## 0.1.0-beta.1 (24 December 2026)
 
-The first beta. It is for Sheets, Documents and Decks. Boards, Contact tables, PDF editing and the Office add-ins are previews. The [release notes](docs/release-notes.md) have the limits.
+The first beta. It is for Sheets, Documents and Decks. Boards, Contact tables, PDF editing and the Office add-ins are previews. The [release notes](https://github.com/levanify/agent-office-sdk/blob/v0.1.0-beta.11/docs/release-notes.md) have the limits.
 
 ### Security
 
