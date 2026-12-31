@@ -38,7 +38,10 @@ const kindOf = (value: unknown): string => {
   return ['Null', 'Array', 'Object'].includes(kind) ? kind.toLowerCase() : kind
 }
 const valueAt = (given: unknown, path: Path): unknown =>
-  path.reduce<unknown>((at, key) => (typeof at === 'object' && at !== null ? Reflect.get(at, key) : undefined), given)
+  path.reduce<unknown>(
+    (at, key) => (typeof at === 'object' && at !== null ? Object.getOwnPropertyDescriptor(at, key)?.value : undefined),
+    given,
+  )
 export interface Problem {
   readonly path: Path
   readonly message: string
