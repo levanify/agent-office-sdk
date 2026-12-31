@@ -5,6 +5,7 @@ import { columnName, columnNamed, rowName, rowNamed, columnKey, rowKey, type She
 import { columnLetters } from '../model/address.ts'
 import { idFor } from './format-rules.ts'
 import { areaIn, type View } from './places.ts'
+const readComment = Schema.decodeUnknownSync(Comment)
 
 const hexOf = (guid: string | undefined): string => (guid ?? '').replace(/[^0-9A-Fa-f]/g, '').toUpperCase()
 export const guidFor = (id: string): string => {
@@ -50,7 +51,7 @@ export function readThreads(tree: Element, sheet: SheetId, people: ReadonlyMap<s
       return area === undefined
         ? []
         : [
-            Schema.decodeUnknownSync(Comment)({
+            readComment({
               ...said(c),
               at: cellAnchor(sheet, area.fromRow, area.fromColumn),
               open: !(flagAt(c, 'done') ?? false),

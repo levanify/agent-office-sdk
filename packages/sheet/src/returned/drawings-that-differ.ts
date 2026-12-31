@@ -11,6 +11,7 @@ import { trioOf } from './parts-that-differ.ts'
 import type { SheetPair } from './structure.ts'
 import { meaningOf } from './xml-meaning.ts'
 import type { Taking } from './taking.ts'
+const readDrawing = Schema.decodeUnknownSync(Drawing)
 
 const nearEnough = 19_050
 const noise: ReadonlySet<string> = new Set([
@@ -142,7 +143,7 @@ export function takeDrawings(taking: Taking, pair: SheetPair, { fromGave, fromCa
         continue
       }
       swaps.push({
-        to: Schema.decodeUnknownSync(Drawing)({
+        to: readDrawing({
           id: `g_${taking.ids.next()}`,
           anchor,
           kind: c.kind,
@@ -171,8 +172,8 @@ export function takeDrawings(taking: Taking, pair: SheetPair, { fromGave, fromCa
     if (c.kind === 'kept' && reshaped && c.part !== undefined) leftOut('A change to a drawing', c)
     if (!same(from, to))
       swaps.push({
-        from: Schema.decodeUnknownSync(Drawing)(withoutNothing(from)),
-        to: Schema.decodeUnknownSync(Drawing)(withoutNothing(to)),
+        from: readDrawing(withoutNothing(from)),
+        to: readDrawing(withoutNothing(to)),
       })
   }
   if (swaps.length > 0)

@@ -8,6 +8,7 @@ import { keptXml, readKept } from './parts.ts'
 import { mapTree, shapeElements, treeRoot } from './shape-tree.ts'
 import { placeholderOf } from './shapes.ts'
 import { paragraphsOf } from './text-body.ts'
+const readUserText = Schema.decodeUnknownSync(UserText)
 
 export type NoteParagraph = Extract<DeckChange, { readonly kind: 'noteParagraph' }>
 export const isNotesBody = (shape: Element): boolean => {
@@ -18,7 +19,7 @@ export const notesShape = (tree: Element | undefined): Element | undefined =>
   shapeElements(treeRoot(tree)).find(isNotesBody)
 const idOf = (paragraph: Element | undefined): UserText | undefined => {
   const id = paragraph?.attributes[ownId]
-  return id === undefined ? undefined : Schema.decodeUnknownSync(UserText)(id)
+  return id === undefined ? undefined : readUserText(id)
 }
 const paragraphsIn = (tree: Element | undefined): readonly Element[] =>
   paragraphsOf(child(notesShape(tree), 'p:txBody'))
@@ -58,7 +59,7 @@ export function withNoteIds(tree: Element): Element {
   let number = 0
   const free = (): string => {
     do number++
-    while (used.has(Schema.decodeUnknownSync(UserText)(`n_${number}`)))
+    while (used.has(readUserText(`n_${number}`)))
     return `n_${number}`
   }
   return paragraphsIn(tree).every((p) => idOf(p) !== undefined)
@@ -77,13 +78,13 @@ export function paragraphChanges(
     stays = new Set(paragraphsOf(after).map(idOf)),
     changes: DeckChange[] = [],
     placed = new Set<string>()
-  let last: UserText = Schema.decodeUnknownSync(UserText)('start')
+  let last: UserText = readUserText('start')
   for (const p of paragraphsOf(after)) {
     const own = idOf(p),
       id =
         own !== undefined && !placed.has(own)
           ? own
-          : Schema.decodeUnknownSync(UserText)(`n_${context.ids.next().replace(/[^0-9A-Za-z]/g, '')}`)
+          : readUserText(`n_${context.ids.next().replace(/[^0-9A-Za-z]/g, '')}`)
     placed.add(id)
     if (old.get(id) !== p)
       changes.push({
@@ -120,9 +121,7 @@ export function applyParagraph(
         ? all
         : [...all.slice(0, spot), next, ...all.slice(spot)]
   const back: NoteParagraph =
-    was === undefined
-      ? common
-      : { ...common, after: idOf(all[at - 1]) ?? Schema.decodeUnknownSync(UserText)('start'), xml: keptXml(was) }
+    was === undefined ? common : { ...common, after: idOf(all[at - 1]) ?? readUserText('start'), xml: keptXml(was) }
   return {
     tree: changeParagraphList(tree, () => (list.length === 0 ? [element('a:p', { [ownId]: 'n_0' })] : list)),
     back,

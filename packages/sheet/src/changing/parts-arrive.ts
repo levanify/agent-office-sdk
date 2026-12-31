@@ -15,6 +15,7 @@ import { each, formatRuleWith, inputRuleWith } from './follow-parts.ts'
 import type { Recording } from './recording.ts'
 import { words } from './lasting.ts'
 import { rulesWithout } from './rules-without.ts'
+const readRuleId = Schema.decodeUnknownSync(RuleId)
 
 const isFilled = (cell: Cell | undefined): boolean =>
   cell !== undefined && (cell.typed !== null || cell.formula !== undefined || cell.spilledFrom !== undefined)
@@ -228,7 +229,7 @@ export function partsArrive(
 export function newRule(to: Recording, seed: string, next: () => number): RuleId {
   const used = new Set(to.book.sheets.flatMap((s) => [...s.parts.formatRules, ...s.parts.inputRules]).map((r) => r.id))
   for (;;) {
-    const id = Schema.decodeUnknownSync(RuleId)(`e_${seed}${next().toString(36)}`)
+    const id = readRuleId(`e_${seed}${next().toString(36)}`)
     if (!used.has(id)) return id
   }
 }

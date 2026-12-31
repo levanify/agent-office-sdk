@@ -19,6 +19,7 @@ import { trioOf } from './parts-that-differ.ts'
 import type { SheetPair } from './structure.ts'
 import { meaningOf } from './xml-meaning.ts'
 import type { Taking } from './taking.ts'
+const readStep = Schema.decodeUnknownSync(Step)
 
 interface Part {
   readonly path: string
@@ -137,7 +138,7 @@ export function takePivots(taking: Taking, pair: SheetPair): readonly Box[] {
     })
     if (swaps.length > 0)
       taking.steps(
-        swaps.map((s) => Schema.decodeUnknownSync(Step)(s)),
+        swaps.map((s) => readStep(s)),
         `The change of the pivot table "${was.name}"`,
       )
   }

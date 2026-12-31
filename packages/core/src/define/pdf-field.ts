@@ -1,5 +1,5 @@
-import { listOf } from './ids.ts'
 import { Schema } from 'effect'
+import { listOf } from './ids.ts'
 import { giving } from './action.ts'
 
 const widget = giving({

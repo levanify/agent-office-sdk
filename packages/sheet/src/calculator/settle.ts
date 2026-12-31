@@ -43,10 +43,12 @@ const Results = taking({
     taking({ sheet: SheetId, cells: Schema.Array(RecordedCell), spills: Schema.optional(Schema.Array(RecordedSpill)) }),
   ),
 })
+const readResults = Schema.decodeUnknownSync(Results)
 export const RecordedResults = taking({
   ...Results.fields,
   earlier: Schema.optional(Schema.Array(taking({ editsBefore: Schema.Natural, results: Results }))),
 })
+const readRecordedResults = Schema.decodeUnknownSync(RecordedResults)
 export type RecordedCell = typeof RecordedCell.Type
 type RecordedSpill = typeof RecordedSpill.Type
 interface RecordedSheet {
@@ -160,10 +162,10 @@ export function joinedResults(
 ): Settled {
   const all = last === undefined ? early : [...early, last],
     earlier = early.flatMap(({ editsBefore, before }) =>
-      before === undefined ? [] : [{ editsBefore, results: Schema.decodeUnknownSync(Results)(before) }],
+      before === undefined ? [] : [{ editsBefore, results: readResults(before) }],
     )
   const told = (which: 'before' | 'after') =>
-      all.flatMap((s) => (s[which] === undefined ? [] : [Schema.decodeUnknownSync(RecordedResults)(s[which])])),
+      all.flatMap((s) => (s[which] === undefined ? [] : [readRecordedResults(s[which])])),
     first = new Map<string, RecordedCell>(),
     firstSpill = new Map<string, RecordedSpill>(),
     places = new Map<string, PlacedCell>(),
@@ -243,7 +245,7 @@ export function joinedResults(
   }
 }
 export function startFrom(book: Workbook, results: unknown): void {
-  const { sheets, moment } = Schema.decodeUnknownSync(RecordedResults)(results),
+  const { sheets, moment } = readRecordedResults(results),
     starts = sheets.flatMap(({ sheet, cells }) =>
       cells.flatMap((cell): readonly StartingValue[] => {
         const [row, column] = cell,
@@ -263,11 +265,11 @@ export function startFrom(book: Workbook, results: unknown): void {
   calculatorOf(book)?.startFrom(starts, moment, uncertain)
 }
 export function putEarlier(book: Workbook, results: unknown, editsBefore: number): void {
-  for (const one of (Schema.decodeUnknownSync(RecordedResults)(results).earlier ?? []).toReversed())
+  for (const one of (readRecordedResults(results).earlier ?? []).toReversed())
     if (one.editsBefore === editsBefore) putResults(book, one.results)
 }
 export function putResults(book: Workbook, results: unknown): void {
-  const { random, moment, sheets } = Schema.decodeUnknownSync(RecordedResults)(results),
+  const { random, moment, sheets } = readRecordedResults(results),
     places: PlacedCell[] = [],
     unsure: PlacedCell[] = []
   if (random !== undefined) book.putCalculation({ ...book.calculation, random })

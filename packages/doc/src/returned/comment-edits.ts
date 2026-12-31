@@ -8,6 +8,7 @@ import { fresh } from '../model/targets.ts'
 import { spans } from './anchors.ts'
 import type { Comparison } from './comparison.ts'
 import { strung } from './paragraph-changes.ts'
+const readCommentId = Schema.decodeUnknownSync(CommentId)
 
 interface Said {
   readonly root: Comment
@@ -87,7 +88,7 @@ export function commentEdits(cmp: Comparison, now: DocReader, who: Returning['wh
   }
   for (const s of came) {
     if (gaveOf.has(s)) continue
-    const id = Schema.decodeUnknownSync(CommentId)(`m_${fresh(cmp)}`),
+    const id = readCommentId(`m_${fresh(cmp)}`),
       root = roots.get(s.root),
       said = { id, by: s.by, byName: s.byName, when: s.when, text: s.text }
     if (root !== undefined) {

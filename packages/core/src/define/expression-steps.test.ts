@@ -1,6 +1,6 @@
 import { Result } from 'effect'
-import { readAs } from './read-as.ts'
 import { expect, it } from 'vitest'
+import { readAs } from './read-as.ts'
 import { actions } from '../public.ts'
 it('N05 T16 accepts only bounded operator steps or a reason without partial operands [cap:SH-46]', () => {
   const accepts = (evaluation: unknown) =>

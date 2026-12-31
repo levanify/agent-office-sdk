@@ -8,6 +8,7 @@ import type { DeckReader } from '../model/deck.ts'
 import { newName } from '../model/targets.ts'
 import { markOfRun } from './matched-letters.ts'
 import type { Marks } from './merged-paragraph.ts'
+const readSourceId = Schema.decodeUnknownSync(SourceId)
 
 export const marksOf = (tree: Element): readonly string[] =>
   [...everyElement(tree)].flatMap((e) => {
@@ -74,9 +75,7 @@ export function movedAlong(mine: DeckReader, from: string, to: string): readonly
     }),
     ...mine.margin.sources.flatMap((source): readonly DeckChange[] => {
       const at = next(source.at)
-      return at === undefined
-        ? []
-        : [{ kind: 'source', id: Schema.decodeUnknownSync(SourceId)(source.id), source: { ...source, at } }]
+      return at === undefined ? [] : [{ kind: 'source', id: readSourceId(source.id), source: { ...source, at } }]
     }),
   ]
 }

@@ -1,6 +1,6 @@
 import { Result, Schema } from 'effect'
-import { readAs } from './read-as.ts'
 import { it, expect } from 'vitest'
+import { readAs } from './read-as.ts'
 import { inspectedObjects } from './fields.ts'
 
 it('T13 validates completion and labels without rejecting older replies or future task fields [cap:DO-13]', () => {

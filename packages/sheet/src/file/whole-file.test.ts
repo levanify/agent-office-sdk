@@ -3,8 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { Amount, UserText } from '@office/core'
 import { bytesOfText, OfficePackage, textOfBytes } from '@office/ooxml'
 import { holdsCells } from '../model/holds-cells.ts'
-import { columnKey, rowKey } from '../model/ids.ts'
-import { DrawingId } from '../model/ids.ts'
+import { columnKey, rowKey, DrawingId } from '../model/ids.ts'
 import {
   faultsIn,
   formulaAt,

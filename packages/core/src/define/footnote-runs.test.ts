@@ -1,6 +1,6 @@
 import { Result, Schema } from 'effect'
-import { readAs } from './read-as.ts'
 import { it, expect } from 'vitest'
+import { readAs } from './read-as.ts'
 import { inspectedObjects } from './fields.ts'
 it('T13 checks the optional script, strike and highlight of Word runs beside a footnote mark [cap:DO-44]', () => {
   const base = { from: 0, to: 1, font: 'Arial', size: 10, bold: false, italic: false }

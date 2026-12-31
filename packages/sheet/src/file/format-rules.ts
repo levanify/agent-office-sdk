@@ -24,6 +24,7 @@ import { writtenFormula } from './read-formulas.ts'
 import { readRuleStyle, type RuleLook } from './read-styles.ts'
 import { extensions, given, type SheetSource } from './sheet-source.ts'
 import { largest } from '../model/extremes.ts'
+const readAmount = Schema.decodeUnknownSync(Amount)
 
 const kinds: ReadonlySet<string> = new Set([
   'expression',
@@ -182,7 +183,7 @@ export function writeFormatRules(view: View, looks: RuleLooks): WrittenRules {
       0,
     )
   for (const given of [...rules].sort((a, b) => a.priority - b.priority)) {
-    const rule = up === 0 ? given : { ...given, priority: Schema.decodeUnknownSync(Amount)(given.priority + up) }
+    const rule = up === 0 ? given : { ...given, priority: readAmount(given.priority + up) }
     const sqref = refsOf(view.sheet, rule.areas)
     if (sqref === undefined) continue
     const kept = rule.kept === undefined ? [] : elementsOf(readXml(rule.kept)),

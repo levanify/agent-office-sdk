@@ -27,6 +27,9 @@ import { StyleTable, plainStyle, type CellStyle } from '../model/style.ts'
 import { Sheet, type SheetReader, type WorkbookReader } from '../model/workbook.ts'
 import { bookWithSheets, sheetWithDrawings } from './book-view.ts'
 import type { Leaving } from './what-leaves.ts'
+const readLineSize = Schema.decodeUnknownSync(LineSize),
+  readSheetId = Schema.decodeUnknownSync(SheetId),
+  readUserText = Schema.decodeUnknownSync(UserText)
 
 export interface KnownSheet {
   readonly sheet: SheetReader
@@ -94,7 +97,7 @@ class Looks {
   for({ format, heading }: DataCell): number {
     const wanted: CellStyle = {
         ...this.#plain,
-        numberFormat: Schema.decodeUnknownSync(UserText)(format ?? 'General'),
+        numberFormat: readUserText(format ?? 'General'),
         font: { ...this.#plain.font, bold: heading === true },
       },
       key = keyOf(wanted),
@@ -134,7 +137,7 @@ function fill(sheet: Sheet, book: WorkbookReader, charts: readonly Derived[], lo
           typed:
             formula === undefined
               ? typeof cell.value === 'string'
-                ? Schema.decodeUnknownSync(UserText)(cell.value)
+                ? readUserText(cell.value)
                 : (cell.value ?? null)
               : null,
         })
@@ -167,10 +170,7 @@ function calculate(sheet: Sheet, book: WorkbookReader, charts: readonly Derived[
             column = source.columns.keyAt(c),
             cell = row === undefined || column === undefined ? undefined : source.cell(row, column)
           if (row !== undefined && isHidden(source, row, undefined))
-            copyOf(source).putRowSize(
-              row,
-              Schema.decodeUnknownSync(LineSize)({ hidden: true, level: 0, folded: false }),
-            )
+            copyOf(source).putRowSize(row, readLineSize({ hidden: true, level: 0, folded: false }))
           if (row !== undefined && column !== undefined && cell !== undefined)
             copyOf(source).putCell(row, column, { ...bare, typed: shownValue(leaving(source.id, r, c, cell)) })
         }
@@ -256,8 +256,8 @@ function keepOldDigits(sheet: Sheet, was: SheetReader, styles: readonly CellStyl
     }
 }
 const freeId = (book: WorkbookReader): SheetId => {
-  let id = Schema.decodeUnknownSync(SheetId)('w_chartdata')
-  for (let n = 2; book.sheet(id) !== undefined; n++) id = Schema.decodeUnknownSync(SheetId)(`w_chartdata${n}`)
+  let id = readSheetId('w_chartdata')
+  for (let n = 2; book.sheet(id) !== undefined; n++) id = readSheetId(`w_chartdata${n}`)
   return id
 }
 function onSheet(

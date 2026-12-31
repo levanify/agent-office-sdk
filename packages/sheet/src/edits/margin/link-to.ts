@@ -10,6 +10,7 @@ import type { Workbook } from '../../model/open-workbook.ts'
 import { areaName } from '../../model/place.ts'
 import type { WorkbookReader } from '../../model/workbook.ts'
 import { undoable } from '../undo/put-back.ts'
+const readUserText = Schema.decodeUnknownSync(UserText)
 
 export const linkTo = defineEdit<WorkbookReader, Workbook>()({
   name: 'linkTo',
@@ -32,9 +33,7 @@ export const linkTo = defineEdit<WorkbookReader, Workbook>()({
       const link = linkFrom(context, {
         ...asked,
         id: newLink(context.ids),
-        at: Schema.decodeUnknownSync(UserText)(
-          areaName(target.sheet.id, { fromRow: r, toRow: r, fromColumn: c, toColumn: c }, 'cells'),
-        ),
+        at: readUserText(areaName(target.sheet.id, { fromRow: r, toRow: r, fromColumn: c, toColumn: c }, 'cells')),
         address: from,
       })
       if (isRefusal(link)) return link

@@ -9,8 +9,8 @@ import {
   writeDown,
   type OutsidePlace,
 } from '@office/server'
-import { BucketRefused, mayPass } from '../../../server/src/store/db/trouble.ts'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { BucketRefused, mayPass } from '../../../server/src/store/db/trouble.ts'
 import { bucketService, type BucketService } from './bucket-service.ts'
 import { company, good, joins, makePlace, matching, saying, startAt, whomOf, type Place } from './test-office.ts'
 

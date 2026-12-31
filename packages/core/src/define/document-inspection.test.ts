@@ -1,6 +1,6 @@
 import { Result } from 'effect'
-import { readAs } from './read-as.ts'
 import { expect, it } from 'vitest'
+import { readAs } from './read-as.ts'
 import { inspectedObjects } from './fields.ts'
 
 const item = { id: 'k_123', place: 'paragraph 1', kind: 'paragraph', text: 'Review' }

@@ -1,9 +1,8 @@
-import type { Refusal } from '@office/core'
+import { type Refusal, giving } from '@office/core'
 import { OfficePackage } from '@office/ooxml'
 import { fileWorkers, joinedTypes, type Office, type Reply } from '@office/server'
 import { expect } from 'vitest'
 import { Schema } from 'effect'
-import { giving } from '@office/core'
 import {
   company,
   good,

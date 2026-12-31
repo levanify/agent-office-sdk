@@ -7,6 +7,7 @@ import type { Cell, Scalar } from '../model/cell.ts'
 import type { SheetPair } from './structure.ts'
 import { trioOf } from './parts-that-differ.ts'
 import type { Taking } from './taking.ts'
+const readStep = Schema.decodeUnknownSync(Step)
 
 const isNoAnswer = (result: Cell['result']): boolean => result === undefined || result.state === 'missing',
   isNotAvailable = (value: Scalar): boolean => typeof value === 'object' && value?.error === '#N/A'
@@ -54,7 +55,7 @@ export function takeResults(taking: Taking, pairs: readonly SheetPair[]): void {
   if (found.length === 0) return
   const steps = (list: readonly (Found & { readonly reads?: string })[]): readonly Step[] =>
     [...Map.groupBy(list, (f) => f.sheet)].map(([sheet, cells]) =>
-      Schema.decodeUnknownSync(Step)({
+      readStep({
         do: 'results',
         sheet,
         cells: cells.map(({ row, column, value, reads }) => ({

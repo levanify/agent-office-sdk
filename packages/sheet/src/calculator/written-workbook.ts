@@ -8,6 +8,8 @@ import { emptyParts } from '../model/sheet-parts.ts'
 import { StyleTable, plainStyle } from '../model/style.ts'
 import { Sheet, type Calculation } from '../model/workbook.ts'
 import { readFormula, storeFormula } from './formula-text.ts'
+const readSheetId = Schema.decodeUnknownSync(SheetId),
+  readUserText = Schema.decodeUnknownSync(UserText)
 
 export interface WrittenFormula {
   readonly formula: string
@@ -34,13 +36,11 @@ export function writtenWorkbook({ sheets, names = {}, calculation = {} }: Writte
     margin: new Margin(),
     changedHere: false,
     originalDoubt: undefined,
-    sheets: Object.keys(sheets).map(
-      (name, i) => new Sheet(Schema.decodeUnknownSync(SheetId)(`w_${i + 1}`), name, emptyParts()),
-    ),
+    sheets: Object.keys(sheets).map((name, i) => new Sheet(readSheetId(`w_${i + 1}`), name, emptyParts())),
     theme: {
       colours: [],
-      major: Schema.decodeUnknownSync(UserText)('Calibri'),
-      minor: Schema.decodeUnknownSync(UserText)('Calibri'),
+      major: readUserText('Calibri'),
+      minor: readUserText('Calibri'),
     },
     calculation: {
       mode: 'auto',
@@ -49,7 +49,7 @@ export function writtenWorkbook({ sheets, names = {}, calculation = {} }: Writte
       loopChange: amount(0.001),
       precisionAsShown: false,
       date1904: false,
-      zone: Schema.decodeUnknownSync(UserText)('UTC'),
+      zone: readUserText('UTC'),
       random: amount(1),
       ...calculation,
     },
@@ -60,7 +60,7 @@ export function writtenWorkbook({ sheets, names = {}, calculation = {} }: Writte
     for (const [address, cell] of Object.entries(cells)) writeCell(book, name, address, cell)
   book.putNames(
     Object.entries(names).map(([name, text]) => ({
-      name: Schema.decodeUnknownSync(UserText)(name),
+      name: readUserText(name),
       means: storeFormula(formulaFrom(text, book, first.name)),
       hidden: false,
     })),

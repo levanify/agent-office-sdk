@@ -1,6 +1,6 @@
 import { Result, Schema } from 'effect'
-import { readAs } from './read-as.ts'
 import { it, expect } from 'vitest'
+import { readAs } from './read-as.ts'
 import { inspectedObjects } from './fields.ts'
 
 it('T13 checks optional section line rules on inspected paragraphs and permits future fields [cap:DO-25]', () => {

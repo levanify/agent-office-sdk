@@ -1,7 +1,6 @@
-import type { ArtifactId, Recorded, Role, StoredEdit } from '@office/core'
+import { type ArtifactId, type Recorded, type Role, type StoredEdit, giving, readAs } from '@office/core'
 import { chartSigners, Margin, type PictureCutter } from '@office/draw'
 import { Result, Schema } from 'effect'
-import { giving, readAs } from '@office/core'
 import { shownDoc, type ShownDoc } from '../file/shown-doc.ts'
 import { saveSnapshot } from '../file/snapshot.ts'
 import { Doc, type DocReader } from '../model/doc.ts'

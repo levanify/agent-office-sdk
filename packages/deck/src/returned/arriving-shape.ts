@@ -12,6 +12,8 @@ import { withArrivedMarks } from './arrived-marks.ts'
 import { wordsOfShape } from './seen-slide.ts'
 import { shapesOn } from '../model/shapes.ts'
 import type { Upload } from './taken-shape.ts'
+const readLinkId = Schema.decodeUnknownSync(LinkId),
+  readUserText = Schema.decodeUnknownSync(UserText)
 
 export interface Arrived {
   readonly shape: Element
@@ -72,9 +74,9 @@ function linkedCharts({ taking, gave, parts }: Upload, slide: string, shape: Ele
       }
   return shapesOn(holder).flatMap((view): readonly DeckChange[] => {
     const like = view.kind === 'chart' ? says.get(wordsOfShape(view, parts.markOf, parts.treeOf)) : undefined,
-      id = Schema.decodeUnknownSync(LinkId)(`l_${newName(taking.context)}`)
+      id = readLinkId(`l_${newName(taking.context)}`)
     return like === undefined
       ? []
-      : [{ kind: 'link', id, link: { ...like, id, at: Schema.decodeUnknownSync(UserText)(`${slide}/${view.id}`) } }]
+      : [{ kind: 'link', id, link: { ...like, id, at: readUserText(`${slide}/${view.id}`) } }]
   })
 }

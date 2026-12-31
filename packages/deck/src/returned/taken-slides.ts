@@ -5,6 +5,7 @@ import type { SlideId } from '../model/ids.ts'
 import { addedSlide } from './added-slide.ts'
 import type { SeenSlide } from './seen-slide.ts'
 import type { Upload } from './taken-shape.ts'
+const readUserText = Schema.decodeUnknownSync(UserText)
 
 export interface SlideLists {
   readonly inOrder: readonly { readonly id: SlideId; readonly came: SeenSlide; readonly isNew: boolean }[]
@@ -52,7 +53,7 @@ export function takenSections({ taking, gave, came, program }: Upload, { inOrder
   const sections = came.sections.map((s) => {
     const existing = known.get(s.id) ?? available.get(s.name)?.shift()
     return {
-      id: existing?.id ?? Schema.decodeUnknownSync(UserText)(s.id),
+      id: existing?.id ?? readUserText(s.id),
       name: s.name,
       ...((existing ?? s).collapsed === true ? { collapsed: true as const } : {}),
     }

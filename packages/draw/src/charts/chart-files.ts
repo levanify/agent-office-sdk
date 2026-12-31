@@ -28,6 +28,7 @@ import {
 import { readChart, type OpenedChart } from './read-chart.ts'
 import { layoutOf, type TableSource } from './table-layout.ts'
 import { writeChart } from './write-chart.ts'
+const readUserText = Schema.decodeUnknownSync(UserText)
 
 export interface PartBeside {
   readonly relation: string
@@ -59,8 +60,8 @@ export const storedChart = (files: ChartFiles): StoredChart => ({
     ? {}
     : {
         beside: files.beside.map((b) => ({
-          relation: Schema.decodeUnknownSync(UserText)(b.relation),
-          content: Schema.decodeUnknownSync(UserText)(b.content),
+          relation: readUserText(b.relation),
+          content: readUserText(b.content),
           bytes: Schema.decodeUnknownSync(Packed)(base64(b.bytes)),
         })),
       }),

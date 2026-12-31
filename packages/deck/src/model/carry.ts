@@ -21,6 +21,7 @@ import { bytesPart, isEmbedded, keptXml, treeOf, treePart, withRenamedTargets, t
 import { kindOfRelation, readReference, referenceTo, referencesIn, relationTypes } from './relations.ts'
 import { isShape } from './shape-tree.ts'
 import { newName, newShapeId } from './targets.ts'
+const readUserText = Schema.decodeUnknownSync(UserText)
 
 const shared = /^(image|audio|video)\//,
   stays = /presentationml\.(slideLayout|slideMaster|slide|notesMaster)\+xml|\.theme\+xml/
@@ -67,9 +68,7 @@ export function partTargets(part: Part): readonly string[] {
 export function renamedTargets(inside: readonly string[], renamed: ReadonlyMap<string, string>) {
   return inside.flatMap((from) => {
     const to = renamed.get(from)
-    return to === undefined
-      ? []
-      : [{ from: Schema.decodeUnknownSync(UserText)(from), to: Schema.decodeUnknownSync(UserText)(to) }]
+    return to === undefined ? [] : [{ from: readUserText(from), to: readUserText(to) }]
   })
 }
 
@@ -104,8 +103,8 @@ export function carryParts(
     if (same)
       changes.push({
         kind: 'copyPart',
-        from: Schema.decodeUnknownSync(UserText)(path),
-        path: Schema.decodeUnknownSync(UserText)(next),
+        from: readUserText(path),
+        path: readUserText(next),
         renamed: renamedTargets(inside, renamed),
       })
     else
@@ -237,7 +236,7 @@ export function carryLayout(
       ),
       {
         kind: 'partXml',
-        path: Schema.decodeUnknownSync(UserText)(target.main),
+        path: readUserText(target.main),
         xml: keptXml(
           withChild(
             mainTree,
