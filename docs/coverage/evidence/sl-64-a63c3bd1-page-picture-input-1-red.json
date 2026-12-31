@@ -1,0 +1,11 @@
+{
+  "id": "SL-64",
+  "kind": "red",
+  "build": "a63c3bd1351f3600d4e77afcc2eb833f8d9709b7",
+  "run": "bun test --timeout=120000 packages/server/src/pictures/page-picture-input.test.ts",
+  "fixture": "T14 refuses a page number that is not a whole number from zero, and says how to count [cap:SL-64]",
+  "expected": "expect(",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n- {\n-   \"message\": \"Give the page as a whole number. The first page is 0\",\n+ Refused {\n+   \"message\": \"There is no page 0. The last one is 2\",\n+   \"old\": [],\n    \"refused\": \"invalid\",\n+   \"tryAgainIn\": undefined,\n  }\n\n- Expected  - 2\n+ Received  + 4",
+  "file": "packages/server/src/pictures/page-picture-input.test.ts",
+  "title": "T14 refuses a page number that is not a whole number from zero, and says how to count [cap:SL-64]"
+}
