@@ -23,7 +23,13 @@ describe('packing a copy of the repository', () => {
     return root
   }
   const packs = (root: string): Promise<{ readonly code: unknown; readonly text: string }> => new Promise((go) => { execFile(process.execPath, ['packaging/packages.mjs'], { cwd: root }, (error, _, text) => { go({ code: error?.code, text }) }) })
-  const filesOf = async (root: string): Promise<readonly string[]> => (await readdir(root, { recursive: true, withFileTypes: true })).map((file) => join(file.parentPath, file.name)).sort()
+  const filesOf = async (at: string): Promise<readonly string[]> => {
+    const inside = (await readdir(at, { withFileTypes: true })).map(async (file) => {
+      const path = join(at, file.name)
+      return file.isDirectory() ? [path, ...await filesOf(path)] : [path]
+    })
+    return (await Promise.all(inside)).flat().sort()
+  }
   beforeAll(async () => {
     folder = await realpath(await mkdtemp(join(tmpdir(), 'office-two-')))
     first = await copy('first')
