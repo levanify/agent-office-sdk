@@ -389,7 +389,7 @@
     },
     {
       "path": "packages/checks/src/contracts/old-chat-apps.test.ts",
-      "digest": "95212cda82b0c0f06914f875edfba306b7adbfcd2766947051414d9d213fa9b1",
+      "digest": "fdcfdc7aec855dee31087a03c9aa3a1724083d47648a6e3bbf191b6edff82b0b",
       "reason": "accounts-left"
     },
     {
@@ -604,7 +604,7 @@
     },
     {
       "path": "packages/checks/src/long-runs/known-faults.ts",
-      "digest": "8796faa04ef049f214ca327b9807de1b055e001d3db2df8bffd7cc5443f77525",
+      "digest": "2be73976c14bf480a3e7f8011646f22254168cb3f3dc2c64b67d3c9afefad77a",
       "reason": "helper"
     },
     {
@@ -1954,7 +1954,7 @@
     },
     {
       "path": "packages/sheet/src/calculator/settle.ts",
-      "digest": "20d6750c27495fa7b54f75ab18e8d2f2f7e15c66ef9b9563a63848e3dc194128",
+      "digest": "8a09528a4e2f11c7ae0f199a0702cd05734c5695395654c0e009e1d44da3398a",
       "reason": "large-models"
     },
     {
@@ -2146,6 +2146,11 @@
       "path": "packages/sheet/src/changing/placing-drawings.ts",
       "digest": "c53c6b3df5e7a7c75651c4090fa1621a35a34fe5b2311af1880cd9522ff1e8b1",
       "reason": "large-models"
+    },
+    {
+      "path": "packages/sheet/src/changing/results-that-move.test.ts",
+      "digest": "c32a2f1fd4bde7f354dfc25c5110d4a8a0f0c71b7e2215408c721437bfa91a23",
+      "reason": "test"
     },
     {
       "path": "packages/sheet/src/changing/resumes-half-way.test.ts",
@@ -2904,7 +2909,7 @@
     },
     {
       "path": "packaging/try-engines.mjs",
-      "digest": "04a0aa21b854fd5434b5e3185fdf61e2691c4016da917ecad67d7c9c5639a899",
+      "digest": "eeb86b9895aec6fe8a4ddc699c87755aac950d6a40c69de6d3c67e5f9023f078",
       "reason": "rust-trial"
     }
   ],
