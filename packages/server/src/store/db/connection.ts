@@ -1,3 +1,4 @@
+import { toTheEnd } from './to-the-end.ts'
 import type { Connected } from './connected.ts'
 import { Effect, Schema } from 'effect'
 import { date } from '@office/core'
@@ -277,10 +278,7 @@ export class Database {
   close(): Effect.Effect<void, DatabaseTrouble> {
     return Effect.suspend(() => {
       this.#closed = true
-      return Effect.all([this.#app.close, this.#door.close, this.#work.close], {
-        concurrency: 'unbounded',
-        discard: true,
-      })
+      return toTheEnd([this.#app.close, this.#door.close, this.#work.close])
     })
   }
 
