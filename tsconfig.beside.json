@@ -25,7 +25,7 @@
         "./app/node_modules/vite/dist/node/index.d.ts"
       ],
       "effect": [
-        "./packages/core/node_modules/effect"
+        "./packages/core/node_modules/effect/dist/index.d.ts"
       ]
     }
   },
