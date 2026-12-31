@@ -7,7 +7,7 @@ import { writeOutside } from './taken-away.ts'
 import { changedOnTheWay, type Travels } from './travelling.data.ts'
 
 export type MoveTrouble = DatabaseTrouble | CannotMove
-export class CannotMove extends Schema.TaggedError<CannotMove>()('CannotMove', {
+export class CannotMove extends Schema.TaggedError<CannotMove, { readonly brand: unique symbol }>()('CannotMove', {
   message: Schema.String,
   reason: Schema.Literals([
     'how',

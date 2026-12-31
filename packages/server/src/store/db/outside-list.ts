@@ -1,8 +1,8 @@
-import type { DatabaseTrouble } from './trouble.ts'
+import { onDisk, type DatabaseTrouble } from './trouble.ts'
 import { createHash } from 'node:crypto'
 import { appendFile, mkdir, open, readFile, rename, writeFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
-import { Effect, Result, Schema, Stream } from 'effect'
+import { DateTime, Effect, Result, Schema, Stream } from 'effect'
 import { readAs } from '@office/core'
 import type { Bucket } from './bucket.ts'
 import { ifThere } from './if-there.ts'
@@ -31,6 +31,7 @@ export const Last = Schema.Struct({ number: Schema.Finite, print: Schema.String 
 export type Last = typeof Last.Type
 const Entry = Schema.Struct({ number: Schema.Finite, before: Schema.String, ...Taken.fields, print: Schema.String })
 export type Entry = typeof Entry.Type
+const Line = Schema.fromJsonString(Entry)
 
 export type Doubt = 'no list' | 'another list' | 'a gap' | 'no end' | 'end not known'
 export interface Since {
@@ -53,16 +54,8 @@ const printOf = ({ number, before, what, organisation, about, whose, role, at }:
   createHash('sha256')
     .update(JSON.stringify([number, before, what, organisation, about, whose, role, at]))
     .digest('hex')
-function inLine(line: string): unknown {
-  try {
-    return Schema.decodeUnknownSync(Schema.Unknown)(JSON.parse(line))
-  } catch (error) {
-    if (error instanceof SyntaxError) return undefined
-    throw error
-  }
-}
 function entryIn(line: string): readonly Entry[] {
-  const read = readAs(Entry, inLine(line))
+  const read = readAs(Line, line)
   return Result.isSuccess(read) && printOf(read.success) === read.success.print ? [read.success] : []
 }
 const entriesOf = (text: string): readonly Entry[] =>
@@ -85,22 +78,24 @@ interface Kept {
 const linesOf = (entries: readonly Entry[]): string => `${entries.map((e) => JSON.stringify(e)).join('\n')}\n`
 
 const longest = 65_536
-const endOf = (list: string): Effect.Effect<End> =>
+const endOf = (list: string): Effect.Effect<End, DatabaseTrouble> =>
   Effect.acquireUseRelease(
     ifThere(() => open(list, 'r')),
     (file) =>
       file === undefined
         ? Effect.succeed({ last: undefined, isCutOff: false })
-        : Effect.promise(async () => {
-            const { size } = await file.stat(),
+        : Effect.gen(function* () {
+            const { size } = yield* onDisk(() => file.stat()),
               least = Math.min(size, longest),
-              { buffer, bytesRead } = await file.read(Buffer.alloc(least), 0, least, Math.max(0, size - longest)),
+              { buffer, bytesRead } = yield* onDisk(() =>
+                file.read(Buffer.alloc(least), 0, least, Math.max(0, size - longest)),
+              ),
               text = buffer.toString('utf8', 0, bytesRead)
             return { last: text.split('\n').flatMap(entryIn).at(-1), isCutOff: text !== '' && !text.endsWith('\n') }
           }),
-    (file) => Effect.promise(async () => file?.close()),
+    (file) => (file === undefined ? Effect.void : onDisk(() => file.close())),
   )
-function onDisk({ list, number }: OutsidePlace): Kept {
+function inFiles({ list, number }: OutsidePlace): Kept {
   const all = (): Effect.Effect<readonly Entry[], DatabaseTrouble> =>
     Effect.gen(function* () {
       return entriesOf((yield* ifThere(() => readFile(list, 'utf8'))) ?? '')
@@ -114,8 +109,8 @@ function onDisk({ list, number }: OutsidePlace): Kept {
     endFrom: () => endOf(list),
     append: (entries, isCutOff) =>
       Effect.gen(function* () {
-        yield* Effect.promise(() => mkdir(dirname(list), { recursive: true }))
-        yield* Effect.promise(() =>
+        yield* onDisk(() => mkdir(dirname(list), { recursive: true }))
+        yield* onDisk(() =>
           appendFile(list, `${isCutOff ? '\n' : ''}${linesOf(entries)}`, { flush: true, mode: 0o600 }),
         )
       }),
@@ -125,9 +120,9 @@ function onDisk({ list, number }: OutsidePlace): Kept {
       }),
     note: (last) =>
       Effect.gen(function* () {
-        yield* Effect.promise(() => mkdir(dirname(number), { recursive: true }))
-        yield* Effect.promise(() => writeFile(`${number}.part`, `${last}\n`, { flush: true }))
-        yield* Effect.promise(() => rename(`${number}.part`, number))
+        yield* onDisk(() => mkdir(dirname(number), { recursive: true }))
+        yield* onDisk(() => writeFile(`${number}.part`, `${last}\n`, { flush: true }))
+        yield* onDisk(() => rename(`${number}.part`, number))
       }),
   }
 }
@@ -198,7 +193,7 @@ function inBucket(bucket: Bucket, { list, number }: OutsidePlace): Kept {
   }
 }
 const keptAt = (place: OutsidePlace): Kept =>
-  place.bucket === undefined ? onDisk(place) : inBucket(place.bucket, place)
+  place.bucket === undefined ? inFiles(place) : inBucket(place.bucket, place)
 const add = Effect.fn('add')(function* (
   kept: Kept,
   taken: readonly Taken[],
@@ -214,7 +209,7 @@ const add = Effect.fn('add')(function* (
       about: '',
       whose: null,
       role: null,
-      at: new Date().toISOString(),
+      at: DateTime.formatIso(yield* DateTime.now),
     },
     entries: Entry[] = []
   for (const its of isWhole ? taken : [first, ...taken]) {

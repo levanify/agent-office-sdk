@@ -23,7 +23,7 @@ export const withClient = <T, E>(
       Effect.acquireUseRelease(
         asked(() => pool.reserve()),
         (client) => run(queries(client)),
-        (client) => asked(async () => client.close()),
+        (client) => asked(() => client.close()),
       ),
     (pool) => asked(() => pool.close()),
   )

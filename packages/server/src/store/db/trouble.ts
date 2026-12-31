@@ -47,14 +47,17 @@ export type DatabaseTrouble = DatabaseError | DoorShut | CommitUnknown | NotConn
 const Coded = Schema.Struct({ code: Schema.String })
 export const codeOf = (error: unknown): string => (Schema.is(Coded)(error) ? error.code : '')
 export const wordsOf = (error: unknown): string => (error instanceof Error ? error.message : String(error))
+export const diskRefused = (cause: unknown): DiskRefused =>
+  new DiskRefused({ message: wordsOf(cause), code: codeOf(cause), cause })
 export const onDisk = <T>(ask: () => PromiseLike<T>): Effect.Effect<T, DiskRefused> =>
-  Effect.tryPromise({
-    try: ask,
-    catch: (cause) => new DiskRefused({ message: wordsOf(cause), code: codeOf(cause), cause }),
-  })
+  Effect.tryPromise({ try: ask, catch: diskRefused })
 const isDiskRefused = Schema.is(DiskRefused)
-export const asItCame = <T, E, R>(work: Effect.Effect<T, E | DiskRefused, R>): Effect.Effect<T, E, R> =>
-  Effect.catchIf(work, isDiskRefused, ({ cause }) => Effect.die(cause))
+export const asItCame = <T, E, R>(
+  work: Effect.Effect<T, E | DiskRefused, R>,
+): Effect.Effect<T, Exclude<E, DiskRefused>, R> => {
+  const itself = Effect.catchIf(work, isDiskRefused, ({ cause }) => Effect.die(cause))
+  return itself
+}
 
 export const doorShut = (said: string): DoorShut => {
   const [reason = said, ...names] = said.split(':')
@@ -67,9 +70,10 @@ export type Report = (error: unknown) => void
 export const reporting =
   (report: Report) =>
   <T, E, R>(work: Effect.Effect<T, E, R>): Effect.Effect<T | undefined, never, R> =>
-    Effect.catchCause(work, (cause) =>
-      Effect.sync(() => {
+    Effect.matchCause(work, {
+      onSuccess: (done): T | undefined => done,
+      onFailure: (cause) => {
         if (!Cause.hasInterruptsOnly(cause)) report(Cause.squash(cause))
         return undefined
-      }),
-    )
+      },
+    })

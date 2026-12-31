@@ -1,4 +1,4 @@
-import { Effect, Option, Stream } from 'effect'
+import { DateTime, Effect, Option, Stream } from 'effect'
 import { BucketRefused, mayPass } from './trouble.ts'
 import { createHash, createHmac } from 'node:crypto'
 
@@ -66,6 +66,9 @@ const within = (xml: string, tag: string): string | undefined =>
   new RegExp(`<${tag}>([^<]*)</${tag}>`)
     .exec(xml)?.[1]
     ?.replace(/&(\w+);/g, (whole, name: string) => letters.get(name) ?? whole)
+const neverOld = 8_640_000_000_000_000
+const timeIn = (text: string | undefined): Date =>
+  DateTime.toDateUtc(Option.getOrElse(DateTime.make(text ?? 0), () => DateTime.makeUnsafe(neverOld)))
 
 export function openBucket({ bucket, endpoint, ...keys }: BucketAt): Bucket {
   const home = `${endpoint.replace(/\/$/, '')}/${escaped(bucket)}`
@@ -77,11 +80,12 @@ export function openBucket({ bucket, endpoint, ...keys }: BucketAt): Bucket {
     bytes: Uint8Array<ArrayBuffer>,
   ): Effect.fn.Return<Uint8Array | undefined, BucketRefused> {
     const failed = (cause: unknown): BucketRefused => noAnswer(method, cause)
+    const now = yield* DateTime.nowAsDate
     const reply = yield* Effect.tryPromise({
       try: (left) =>
         fetch(url, {
           method,
-          headers: signed(keys, { method, url, print: printOf(bytes), now: new Date() }),
+          headers: signed(keys, { method, url, print: printOf(bytes), now }),
           signal: AbortSignal.any([left, AbortSignal.timeout(longest)]),
           redirect: 'manual',
           ...(method === 'PUT' ? { body: bytes } : {}),
@@ -104,7 +108,7 @@ export function openBucket({ bucket, endpoint, ...keys }: BucketAt): Bucket {
     [pause, ...later]: readonly number[] = pausesBetweenTries,
   ): Effect.Effect<Uint8Array | undefined, BucketRefused> =>
     Effect.suspend(() => answered(method, new URL(home + path), new Uint8Array(Buffer.from(given)))).pipe(
-      Effect.catch((error) =>
+      Effect.catchTag('BucketRefused', (error) =>
         mayPass(error) && pause !== undefined
           ? Effect.andThen(Effect.sleep(pause), send(method, path, given, later))
           : Effect.fail(error),
@@ -134,7 +138,7 @@ export function openBucket({ bucket, endpoint, ...keys }: BucketAt): Bucket {
             for (const [, its = ''] of page.matchAll(/<Contents>(.*?)<\/Contents>/gs))
               all.push({
                 key: within(its, 'Key') ?? all.at(-1)?.key ?? before,
-                at: new Date(within(its, 'LastModified') ?? 0),
+                at: timeIn(within(its, 'LastModified')),
               })
             const last = all.at(-1)?.key ?? before,
               isCut = last !== before && within(page, 'IsTruncated') === 'true'
