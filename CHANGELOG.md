@@ -4,6 +4,7 @@
 
 ### Fixed
 
+- A copied slide or slide chart is kept in the same form everywhere. When somebody copied a slide and changed the notes or the chart of the original at once, while a change of somebody else came in, their open page kept the copied part in another form than the server. The words and numbers were right, and nothing was lost.
 - Columns that share their value axis with a line in percent keep plain numbers on that axis, as in PowerPoint. Before, 40 orders read as 4000%. The axis also leaves room above the line at 100%.
 
 ## 0.2.1

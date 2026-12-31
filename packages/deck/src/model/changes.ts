@@ -195,7 +195,7 @@ function applyOne(deck: Deck, change: OneChange): readonly DeckChange[] {
       return [{ kind: 'dropPart', path: change.path }]
     }
     case 'copyPart': {
-      const from = deck.part(change.from)
+      const from = deck.settled(change.from)
       if (from === undefined || deck.part(change.path) !== undefined) return []
       const renamed = new Map<string, string>(change.renamed.map((r) => [r.from, r.to]))
       deck.putPart(change.path, copyOfPart(from, renamed))

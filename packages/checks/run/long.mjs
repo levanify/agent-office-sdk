@@ -53,7 +53,8 @@ async function inside(name, run, length) {
       if (only === undefined)
         say({
           seed: now,
-          shorter: await makeShorter(run, opened, chain, Date.now() + Number(values['shorten-minutes']) * 60_000),
+          shorter:
+            (await makeShorter(run, opened, chain, Date.now() + Number(values['shorten-minutes']) * 60_000)) ?? null,
         })
     }
     if (only !== undefined) break
@@ -127,6 +128,12 @@ async function watch(name, run, length) {
       }
       if (begins !== undefined) {
         state.now = begins
+        continue
+      }
+      if (shorter === null) {
+        console.log(
+          '  It did not come again when it was played once more, so it depends on what happens at the same time. Play this seed several times',
+        )
         continue
       }
       if (shorter !== undefined) {
