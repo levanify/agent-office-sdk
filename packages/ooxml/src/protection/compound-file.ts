@@ -1,4 +1,6 @@
-import { NotAnOfficeFile } from '../package/office-package.ts'
+import type { Result } from 'effect'
+import { attempt } from '../xml/attempt.ts'
+import { NotAnOfficeFile, notOffice } from '../xml/damage.ts'
 
 const endOfChain = 0xfffffffe,
   unused = 0xffffffff,
@@ -13,7 +15,7 @@ const magic: readonly number[] = [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1
 
 export const isCompound = (bytes: Uint8Array): boolean => magic.every((byte, i) => bytes[i] === byte)
 function damaged(why: string): never {
-  throw new NotAnOfficeFile(`This file is damaged. ${why}`)
+  notOffice(`This file is damaged. ${why}`)
 }
 
 interface Sectors {
@@ -51,9 +53,11 @@ const numbersIn = (bytes: Uint8Array): readonly number[] => {
   return Array.from({ length: Math.floor(bytes.length / 4) }, (_, i) => view.getUint32(i * 4, true))
 }
 
+export const compoundFrom = (bytes: Uint8Array): Result.Result<ReadonlyMap<string, Uint8Array>, NotAnOfficeFile> =>
+  attempt(() => readCompound(bytes), NotAnOfficeFile)
 export function readCompound(bytes: Uint8Array): ReadonlyMap<string, Uint8Array> {
   if (!isCompound(bytes) || bytes.length < sectorSize) damaged('It does not begin as an Office container')
-  if (bytes.length > mostBytes) throw new NotAnOfficeFile('This file is too large to open')
+  if (bytes.length > mostBytes) notOffice('This file is too large to open')
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength),
     long = (at: number): number => view.getUint32(at, true),
     size = 1 << view.getUint16(30, true)

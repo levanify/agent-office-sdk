@@ -1,8 +1,11 @@
+import { Result } from 'effect'
+import { attempt } from '../xml/attempt.ts'
+import { BrokenXml } from '../xml/damage.ts'
 import { attribute, element, elementsOf, textOf, withChildren, type Element } from '../xml/element.ts'
 import { textOfBytes } from '../xml/encoding.ts'
-import { BrokenXml, readXml } from '../xml/read.ts'
+import { readXml } from '../xml/read.ts'
 import { OfficePackage, relationsPath, resolvePath } from './office-package.ts'
-import { unzipped } from './fast-zip.ts'
+import { unpacking, unzipped } from './fast-zip.ts'
 import { listedIn, withEntries } from './zip-entries.ts'
 
 const name = 'AgentOfficeCopy',
@@ -37,14 +40,8 @@ function placeIn(bytes: Uint8Array, largest: number): string | undefined {
           )
   return relation === undefined ? undefined : resolvePath('', attribute(relation, 'Target') ?? '')
 }
-function readable(pack: OfficePackage, path: string): Element | undefined {
-  try {
-    return pack.xml(path)
-  } catch (problem) {
-    if (problem instanceof BrokenXml) return undefined
-    throw problem
-  }
-}
+const readable = (pack: OfficePackage, path: string): Element | undefined =>
+  Result.getOrUndefined(attempt(() => pack.xml(path), BrokenXml))
 export function withCopyRecord(bytes: Uint8Array, id: string): Uint8Array {
   const there = placeIn(bytes, Infinity),
     path = there ?? usual,
@@ -75,16 +72,19 @@ export function withCopyRecord(bytes: Uint8Array, id: string): Uint8Array {
   return whole.save(1)
 }
 export function copyRecordIn(bytes: Uint8Array): string | undefined {
-  try {
+  const found = (): string | undefined => {
     const path = placeIn(bytes, mostRead),
       data = path === undefined ? undefined : partsIn(bytes, new Set([path]), mostRead).get(path),
       ours = data === undefined ? undefined : elementsOf(readXml(textOfBytes(data))).find(isOurs),
       id = ours === undefined ? '' : textOf(ours).trim()
     return allowed.test(id) ? id : undefined
-  } catch (problem) {
-    if (problem instanceof BrokenXml || (problem instanceof Error && 'code' in problem)) return undefined
-    throw problem
   }
+  return Result.getOrUndefined(
+    Result.flatMap(
+      unpacking(() => attempt(found, BrokenXml)),
+      (read) => read,
+    ),
+  )
 }
 export const contentsOf = (bytes: Uint8Array): string | undefined =>
   listedIn(bytes)

@@ -1,4 +1,6 @@
+import type { Result } from 'effect'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
+import { attemptOr } from '../xml/attempt.ts'
 import { platformZip } from './platform-zip.ts'
 
 const marks = { local: 0x04034b50, central: 0x02014b50, end: 0x06054b50 } as const,
@@ -8,6 +10,9 @@ const marks = { local: 0x04034b50, central: 0x02014b50, end: 0x06054b50 } as con
   day = 0x00210000,
   utf8 = 0x0800
 const viewOf = (bytes: Uint8Array): DataView => new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+
+export const unpacking = <T>(work: () => T): Result.Result<T, Error> =>
+  attemptOr(work, (problem) => (problem instanceof Error && 'code' in problem ? problem : undefined))
 
 interface Listed {
   readonly name: string

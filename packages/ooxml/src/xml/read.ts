@@ -1,3 +1,6 @@
+import { Result } from 'effect'
+import { attempt } from './attempt.ts'
+import { broken, BrokenXml } from './damage.ts'
 import type { Attributes, Element, Node } from './element.ts'
 
 const named: ReadonlyMap<string, string> = new Map([
@@ -7,7 +10,6 @@ const named: ReadonlyMap<string, string> = new Map([
   ['quot', '"'],
   ['apos', "'"],
 ])
-export class BrokenXml extends Error {}
 
 const allowed = (code: number): boolean =>
   (code >= 32 && code < 0xd800) ||
@@ -22,7 +24,7 @@ function entity(whole: string, word: string | undefined, ten: string | undefined
     if (sign !== undefined) return sign
   }
   const code = ten === undefined ? Number.parseInt(sixteen ?? '', 16) : Number(ten)
-  if (!allowed(code)) throw new BrokenXml(`${whole.slice(0, 20)} means nothing`)
+  if (!allowed(code)) broken(`${whole.slice(0, 20)} means nothing`)
   return String.fromCodePoint(code)
 }
 export const unescape = (text: string): string =>
@@ -57,7 +59,7 @@ const endsName = (code: number): boolean =>
 function nameFrom(text: string, from: number): string {
   let end = from
   while (end < text.length && !endsName(text.charCodeAt(end))) end++
-  if (end === from) throw new BrokenXml('A name is missing in a tag')
+  if (end === from) broken('A name is missing in a tag')
   return text.slice(from, end)
 }
 function attributesIn(
@@ -72,19 +74,19 @@ function attributesIn(
     const c = text[i]
     if (c === '>') return { attributes, end: i + 1, closed: false }
     if (c === '/' && text[i + 1] === '>') return { attributes, end: i + 2, closed: true }
-    if (c === undefined) throw new BrokenXml('The file ends inside a tag')
+    if (c === undefined) broken('The file ends inside a tag')
     const name = nameFrom(text, i)
     let at = i + name.length
     while (text.charCodeAt(at) <= 32) at++
-    if (text[at] !== '=') throw new BrokenXml(`The attribute ${name.slice(0, 40)} has no value`)
+    if (text[at] !== '=') broken(`The attribute ${name.slice(0, 40)} has no value`)
     at++
     while (text.charCodeAt(at) <= 32) at++
     const mark = text[at]
-    if (mark !== '"' && mark !== "'") throw new BrokenXml(`The attribute ${name.slice(0, 40)} has no quotes`)
+    if (mark !== '"' && mark !== "'") broken(`The attribute ${name.slice(0, 40)} has no quotes`)
     const end = text.indexOf(mark, at + 1)
-    if (end < 0) throw new BrokenXml(`The attribute ${name.slice(0, 40)} never ends`)
+    if (end < 0) broken(`The attribute ${name.slice(0, 40)} never ends`)
     if (gap === i || (name in attributes && (name === '__proto__' || Object.hasOwn(attributes, name))))
-      throw new BrokenXml(`The attribute ${name.slice(0, 40)} stands where it cannot stand`)
+      broken(`The attribute ${name.slice(0, 40)} stands where it cannot stand`)
     attributes[name] = unescape(text.slice(at + 1, end))
     i = end + 1
   }
@@ -97,11 +99,11 @@ export function readXml(text: string): Element {
   let i = text.charCodeAt(0) === 0xfeff ? 1 : 0
   const add = (node: Node): void => {
     const open = stack.at(-1)
-    if (open === undefined) throw new BrokenXml('There is text outside the root')
+    if (open === undefined) broken('There is text outside the root')
     open.add(node)
   }
   const outside = (words: string): void => {
-    if (words.trim() !== '') throw new BrokenXml('There is text outside the root')
+    if (words.trim() !== '') broken('There is text outside the root')
   }
   while (i < text.length) {
     const tag = text.indexOf('<', i)
@@ -121,12 +123,12 @@ export function readXml(text: string): Element {
     if (next === '!') {
       if (text.startsWith('<![CDATA[', tag)) {
         const end = text.indexOf(']]>', tag)
-        if (end < 0) throw new BrokenXml('A block of text never ends')
+        if (end < 0) broken('A block of text never ends')
         add(text.slice(tag + 9, end))
         i = end + 3
         continue
       }
-      if (text.startsWith('<!DOCTYPE', tag)) throw new BrokenXml('A file with its own definitions is not accepted')
+      if (text.startsWith('<!DOCTYPE', tag)) broken('A file with its own definitions is not accepted')
       i = after(text, '-->', tag)
       continue
     }
@@ -134,8 +136,7 @@ export function readXml(text: string): Element {
       const end = text.indexOf('>', tag),
         name = text.slice(tag + 2, end).trim(),
         open = stack.pop()
-      if (open === undefined || open.name !== name)
-        throw new BrokenXml(`</${name.slice(0, 40)}> closes something that is not open`)
+      if (open === undefined || open.name !== name) broken(`</${name.slice(0, 40)}> closes something that is not open`)
       i = end + 1
       continue
     }
@@ -143,26 +144,20 @@ export function readXml(text: string): Element {
       read = attributesIn(text, tag + 1 + name.length)
     const open = new Open(name, read.attributes)
     if (stack.length === 0) {
-      if (root !== undefined) throw new BrokenXml('The file has two roots')
+      if (root !== undefined) broken('The file has two roots')
       root = open
     } else add(open)
     if (!read.closed) stack.push(open)
-    if (stack.length > deepest) throw new BrokenXml('This file is nested deeper than any program writes')
+    if (stack.length > deepest) broken('This file is nested deeper than any program writes')
     i = read.end
   }
-  if (root === undefined || stack.length > 0) throw new BrokenXml('The file ends too early')
+  if (root === undefined || stack.length > 0) broken('The file ends too early')
   return root.done()
 }
-export function readIfWhole(text: string): Element | undefined {
-  try {
-    return readXml(text)
-  } catch (problem) {
-    if (problem instanceof BrokenXml) return undefined
-    throw problem
-  }
-}
+export const xmlFrom = (text: string): Result.Result<Element, BrokenXml> => attempt(() => readXml(text), BrokenXml)
+export const readIfWhole = (text: string): Element | undefined => Result.getOrUndefined(xmlFrom(text))
 function after(text: string, mark: string, from: number): number {
   const end = text.indexOf(mark, from)
-  if (end < 0) throw new BrokenXml('The file ends too early')
+  if (end < 0) broken('The file ends too early')
   return end + mark.length
 }

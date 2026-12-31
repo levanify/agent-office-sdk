@@ -1,4 +1,7 @@
+import { Result } from 'effect'
 import { strFromU8, strToU8 } from 'fflate'
+import { attemptOr } from '../xml/attempt.ts'
+import { NotAnOfficeFile, notOffice } from '../xml/damage.ts'
 import { element, elementsOf, type Element } from '../xml/element.ts'
 import { readXml } from '../xml/read.ts'
 import { writeXml } from '../xml/write.ts'
@@ -10,7 +13,6 @@ export interface Relation {
   readonly target: string
   readonly external: boolean
 }
-export class NotAnOfficeFile extends Error {}
 
 const limits = { unpacked: 500_000_000, files: 20_000 } as const
 export const partName = (name: string): string => name.replaceAll('\\', '/').replace(/^\/+/, '')
@@ -78,6 +80,48 @@ function typesListed(types: Element): TypesListed {
       )
   return { own: listed('Override', 'PartName'), usual: listed('Default', 'Extension') }
 }
+function entriesFrom(bytes: Uint8Array): Result.Result<ReadonlyMap<string, Uint8Array>, NotAnOfficeFile> {
+  if (bytes[0] !== 0x50 || bytes[1] !== 0x4b)
+    return Result.fail(
+      new NotAnOfficeFile({
+        message:
+          bytes[0] === 0xd0
+            ? 'This is an old or a locked Office file. Save it as a current one without a password'
+            : 'This is not an Office file',
+      }),
+    )
+  const names = new Set<string>()
+  let size = 0,
+    count = 0
+  const files = attemptOr(
+    () => {
+      unzipped(bytes, (file) => {
+        size += file.originalSize
+        count++
+        if (size > limits.unpacked || count > limits.files) notOffice('This file is too large when it is unpacked')
+        const name = partName(file.name).toLowerCase()
+        if (names.has(name)) notOffice(`This file is damaged. It has two parts with the name ${partName(file.name)}`)
+        names.add(name)
+        return false
+      })
+      return unzipped(bytes, (file) => !file.name.endsWith('/'))
+    },
+    (cause) =>
+      cause instanceof NotAnOfficeFile
+        ? cause
+        : new NotAnOfficeFile({ message: 'This file is damaged and cannot be unpacked', cause }),
+  )
+  return Result.map(
+    files,
+    (all) =>
+      new Map(
+        [...all].flatMap(([name, data]) => {
+          const path = partName(name)
+          return leadsOut(path) ? [] : [[path, data]]
+        }),
+      ),
+  )
+}
 export class OfficePackage {
   #listed: (TypesListed & { readonly of: Element }) | undefined
   readonly #parts: Map<string, Uint8Array>
@@ -87,47 +131,17 @@ export class OfficePackage {
   }
 
   static entries(bytes: Uint8Array): ReadonlyMap<string, Uint8Array> {
-    if (bytes[0] !== 0x50 || bytes[1] !== 0x4b)
-      throw new NotAnOfficeFile(
-        bytes[0] === 0xd0
-          ? 'This is an old or a locked Office file. Save it as a current one without a password'
-          : 'This is not an Office file',
-      )
-    const names = new Set<string>()
-    let size = 0,
-      count = 0
-    const unpacked = (): ReadonlyMap<string, Uint8Array> => {
-      try {
-        unzipped(bytes, (file) => {
-          size += file.originalSize
-          count++
-          if (size > limits.unpacked || count > limits.files)
-            throw new NotAnOfficeFile('This file is too large when it is unpacked')
-          const name = partName(file.name).toLowerCase()
-          if (names.has(name))
-            throw new NotAnOfficeFile(`This file is damaged. It has two parts with the name ${partName(file.name)}`)
-          names.add(name)
-          return false
-        })
-        return unzipped(bytes, (file) => !file.name.endsWith('/'))
-      } catch (error) {
-        throw error instanceof NotAnOfficeFile
-          ? error
-          : new NotAnOfficeFile('This file is damaged and cannot be unpacked', { cause: error })
-      }
-    }
-    const files = unpacked()
-    return new Map(
-      [...files].flatMap(([name, data]) => {
-        const path = partName(name)
-        return leadsOut(path) ? [] : [[path, data]]
-      }),
-    )
+    return Result.getOrThrow(entriesFrom(bytes))
+  }
+  static from(bytes: Uint8Array): Result.Result<OfficePackage, NotAnOfficeFile> {
+    const parts = entriesFrom(bytes)
+    if (Result.isFailure(parts)) return Result.fail(parts.failure)
+    return parts.success.has(typesPath)
+      ? Result.succeed(new OfficePackage(parts.success))
+      : Result.fail(new NotAnOfficeFile({ message: 'This is not an Office file' }))
   }
   static open(bytes: Uint8Array): OfficePackage {
-    const parts = OfficePackage.entries(bytes)
-    if (!parts.has(typesPath)) throw new NotAnOfficeFile('This is not an Office file')
-    return new OfficePackage(parts)
+    return Result.getOrThrow(OfficePackage.from(bytes))
   }
   get paths(): readonly string[] {
     return [...this.#parts.keys()]

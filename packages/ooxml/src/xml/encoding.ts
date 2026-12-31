@@ -1,5 +1,6 @@
+import { Result } from 'effect'
 import { gunzipSync, strFromU8, strToU8, unzlibSync, zlibSync } from 'fflate'
-import { unzipped, zipped } from '../package/fast-zip.ts'
+import { unpacking, unzipped, zipped } from '../package/fast-zip.ts'
 
 export const bytesOfText = (text: string): Uint8Array => strToU8(text)
 export function bytesTogether(parts: readonly Uint8Array[]): Uint8Array {
@@ -40,12 +41,9 @@ const mostTimes = 1_040
 export function inflated(bytes: Uint8Array, size: number): Uint8Array | undefined {
   if (size > bytes.length * mostTimes + 1_000) return undefined
   const packed = bytes[0] === 0x1f && bytes[1] === 0x8b
-  try {
-    return packed ? gunzipSync(bytes, { out: new Uint8Array(size) }) : unzlibSync(bytes, { out: new Uint8Array(size) })
-  } catch (error) {
-    if (error instanceof Error && 'code' in error) return undefined
-    throw error
-  }
+  return Result.getOrUndefined(
+    unpacking(() => (packed ? gunzipSync : unzlibSync)(bytes, { out: new Uint8Array(size) })),
+  )
 }
 export const deflated = (bytes: Uint8Array): Uint8Array => zlibSync(bytes, { level: 6 })
 export const sizeWhenInflated = (bytes: Uint8Array): number =>
