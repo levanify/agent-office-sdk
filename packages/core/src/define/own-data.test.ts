@@ -18,7 +18,7 @@ describe('values of our own that have another form', () => {
       () => readRow({ text: long, height: 12 }),
       () => Schema.decodeUnknownSync(Row)({ text: long, height: 12 }),
     ])
-      expect(orTooMuch(read)).toHaveProperty('refused', 'invalid')
+      expect(orTooMuch<unknown>(read)).toHaveProperty('refused', 'invalid')
   })
   it('N05 stops at a value of another kind, because that is a mistake of ours', () => {
     expect(() => orTooMuch(() => readRow({ text: 'Rent' }))).toThrow(Error)
