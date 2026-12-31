@@ -1,4 +1,4 @@
-import { Result, Schema } from 'effect'
+import { Result } from 'effect'
 import { readForms } from './acro-form.ts'
 import type { FormField } from '../model/form-field.ts'
 import { readAs, isRefusal, type Refusal } from '@office/core'
@@ -8,7 +8,6 @@ import { pageId } from '../model/outline.ts'
 import { invalid, reference, unsupported, type ObjectFile, type Value } from './objects.ts'
 import { decode } from './pdf-string.ts'
 import type { Sheet } from './page-tree.ts'
-const readLinkId = Schema.decodeUnknownSync(LinkId)
 
 export interface Annotation extends PageLink {
   readonly ref: string
@@ -50,7 +49,7 @@ export function pageLinks(
     for (const entry of list.items) {
       const ref = reference(entry)
       if (ref === undefined) return unsupported()
-      const id = readLinkId('l_' + ref.replace(' ', 'g').replace(' ', ''))
+      const id = LinkId.make('l_' + ref.replace(' ', 'g').replace(' ', ''))
       if (entries.has(id)) return invalid()
       const object = file.resolve(ref)
       if (isRefusal(object)) return object

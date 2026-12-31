@@ -1,4 +1,4 @@
-import { Result, Schema } from 'effect'
+import { Result } from 'effect'
 import { readAs, isRefusal } from '@office/core'
 import { Literal, RunId, width, type SourceRun } from '../model/imported-run.ts'
 import { transform } from '../model/page-space.ts'
@@ -54,7 +54,7 @@ function readRun(sheet: Sheet, resolve: Resolve, page: number, stream: string, b
   }
   const parsed = readAs(Literal, text)
   if (Result.isFailure(parsed) || body.slice(at) !== 'ET') return undefined
-  const runId = Schema.decodeUnknownSync(RunId)('r_' + stream.replace(' ', 'g').replace(' ', ''))
+  const runId = RunId.make('r_' + stream.replace(' ', 'g').replace(' ', ''))
   const geometry = {
     matrix: transform(sheet, 1, 0, 0),
     unit: sheet.unit,

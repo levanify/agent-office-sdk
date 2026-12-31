@@ -7,7 +7,7 @@ import { readEscaped, writeEscaped } from './escaped-text.ts'
 import { given, type SheetSource } from './sheet-source.ts'
 const readCellLink = Schema.decodeUnknownSync(CellLink)
 
-export const keptXml = (e: Element): KeptXml => Schema.decodeUnknownSync(KeptXml)(writeXml(e, false))
+export const keptXml = (e: Element): KeptXml => KeptXml.make(writeXml(e, false))
 export const readMerges = (source: SheetSource): SheetParts['merges'] =>
   childrenOf(source.one('mergeCells'), 'mergeCell').flatMap((m) => areaIn(attribute(m, 'ref')) ?? [])
 export function writeMerges({ sheet }: View): readonly Element[] {

@@ -32,7 +32,7 @@ export const Outline = listOf(
 export type Outline = typeof Outline.Type
 export const Replacement = record({ before: Outline, after: Outline })
 export type Replacement = typeof Replacement.Type
-export const pageId = (ref: string) => Schema.decodeUnknownSync(Target)('p_' + ref.replace(' ', 'g').replace(' ', ''))
+export const pageId = (ref: string) => Target.make('p_' + ref.replace(' ', 'g').replace(' ', ''))
 export interface OutlineReader {
   readonly targets: readonly (typeof Target.Type)[]
   readonly outline: Outline

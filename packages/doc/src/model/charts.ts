@@ -1,4 +1,3 @@
-import { Schema } from 'effect'
 import { Amount, UserText, isRefusal, refuse, type Context, type Place, type Refusal } from '@office/core'
 import {
   chartPartKind,
@@ -68,7 +67,7 @@ const beside = {
 } as const
 const widest = 468
 type Beside = (typeof beside)[keyof typeof beside]
-const amount = (n: number): Amount => Schema.decodeUnknownSync(Amount)(n)
+const amount = (n: number): Amount => Amount.make(n)
 const pointing = (chart: Element, what: Beside, id: string): Element =>
   what === beside.workbook
     ? withWorkbookPointer(chart, id)
@@ -180,8 +179,8 @@ function seenCharts(doc: DocReader): ChartReader<Where> {
     height: number,
   ): ChartSeat => ({
     at: writeSpot({ block, drawing: number }),
-    within: Schema.decodeUnknownSync(UserText)(doc.placeOf(standing.seat.after ?? standing.seat.inside)),
-    name: Schema.decodeUnknownSync(UserText)(name),
+    within: UserText.make(doc.placeOf(standing.seat.after ?? standing.seat.inside)),
+    name: UserText.make(name),
     x: amount(0),
     y: amount(0),
     width: amount(width),

@@ -1,4 +1,3 @@
-import { Schema } from 'effect'
 import { UserText } from '@office/core'
 import type { PictureCutter } from '@office/draw'
 import { attribute, bytesOfText, bytesTogether, OfficePackage, writeXml, type Element } from '@office/ooxml'
@@ -73,7 +72,7 @@ export function writeWorkbook(given: WorkbookReader, how: HowToWrite): Written {
     clean
       ? {
           ...cleanBook(derived, how.copy === 'clean', how.cut),
-          title: Schema.decodeUnknownSync(UserText)(how.title ?? book.title),
+          title: UserText.make(how.title ?? book.title),
         }
       : derived,
     base,

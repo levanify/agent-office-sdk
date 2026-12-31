@@ -1,4 +1,3 @@
-import { Schema } from 'effect'
 import { Amount, UserText } from '@office/core'
 import type { Workbook } from '../model/open-workbook.ts'
 import type { LineSize } from '../model/sheet-parts.ts'
@@ -22,7 +21,7 @@ export const asksBesideCells = (cell: string, input: string): readonly string[] 
   '=IF(A1>2,T!Rate,Rate)',
   `=IFERROR(SUM(SEQUENCE(MAX(1,MIN(3,N(${input}))))),-1)+ROW()`,
 ]
-const plainLine: Readonly<LineSize> = { hidden: false, level: Schema.decodeUnknownSync(Amount)(0), folded: false }
+const plainLine: Readonly<LineSize> = { hidden: false, level: Amount.make(0), folded: false }
 const sized = (hidden: boolean, filtered: boolean): LineSize | undefined =>
   !hidden ? undefined : { ...plainLine, hidden, ...(filtered ? { filtered } : {}) }
 export function changeBeside(random: (most: number) => number): Change {
@@ -30,7 +29,7 @@ export function changeBeside(random: (most: number) => number): Change {
     hide = random(2) === 0,
     filtered = random(2) === 0,
     kind = random(6),
-    numberFormat = Schema.decodeUnknownSync(UserText)(['0.0', 'General', '0%'][random(3)] ?? '0')
+    numberFormat = UserText.make(['0.0', 'General', '0%'][random(3)] ?? '0')
   return (book) => {
     const [sheet] = book.sheets,
       row = sheet?.rows.keyAt(at),
@@ -52,7 +51,7 @@ export function changeBeside(random: (most: number) => number): Change {
     if (kind === 2) {
       const was = book.putColumnSize(id, column, {
         ...plainLine,
-        style: Schema.decodeUnknownSync(Amount)(book.numberOfStyle({ ...book.style(0), numberFormat })),
+        style: Amount.make(book.numberOfStyle({ ...book.style(0), numberFormat })),
       })
       return () => {
         book.putColumnSize(id, column, was)

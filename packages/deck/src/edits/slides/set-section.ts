@@ -35,8 +35,8 @@ function create(
   }
   const sibling = (): Section => ({
     ...owner,
-    id: Schema.decodeUnknownSync(UserText)(guid(context)),
-    name: owner?.name ?? Schema.decodeUnknownSync(UserText)('Default Section'),
+    id: UserText.make(guid(context)),
+    name: owner?.name ?? UserText.make('Default Section'),
   })
   if (before.length > 0) add(before, owner ?? sibling())
   add(group, section)
@@ -97,15 +97,15 @@ export const setSection = defineEdit<DeckReader, Deck>()({
         return refuse('invalid', 'Name the new range or supply all slides of an existing section')
       if (!owner && deck.sections.length > 0) return refuse('invalid', 'Choose slides with a shared section heading')
       const section: Section = {
-        id: Schema.decodeUnknownSync(UserText)(guid(context)),
-        name: Schema.decodeUnknownSync(UserText)(name),
+        id: UserText.make(guid(context)),
+        name: UserText.make(name),
         ...(collapsed === true ? { collapsed: true } : {}),
       }
       return changes(deck, [create(deck, group, owner, section, context)])
     }
     const next: Section = {
       id: owner.id,
-      name: name === undefined ? owner.name : Schema.decodeUnknownSync(UserText)(name),
+      name: name === undefined ? owner.name : UserText.make(name),
       ...((collapsed ?? owner.collapsed) === true ? { collapsed: true } : {}),
     }
     if (where !== undefined) {

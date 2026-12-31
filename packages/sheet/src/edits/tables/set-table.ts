@@ -152,7 +152,7 @@ export const setTable = defineEdit<WorkbookReader, Workbook>()({
     }
     return {
       sheet: on.id,
-      id: known?.id ?? Schema.decodeUnknownSync(TableId)(`b_${seedFrom(ids)}`),
+      id: known?.id ?? TableId.make(`b_${seedFrom(ids)}`),
       fresh: known === undefined,
       name: words(name ?? known?.name ?? nextTableName(book)),
       ...(at === undefined ? {} : { area: at.area }),

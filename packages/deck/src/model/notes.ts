@@ -1,4 +1,3 @@
-import { Schema } from 'effect'
 import { UserText, type Context } from '@office/core'
 import { at, child, element, withChildren, isElement, type Element } from '@office/ooxml'
 import { addingPart, type DeckChange } from './changes.ts'
@@ -184,8 +183,7 @@ export function notesChanges(
   if (path === undefined || tree === undefined)
     return newNotes(deck, slidePath, freeRelation(deck, slidePath), change(emptyBody('p:txBody')), context)
   const body = child(shape, 'p:txBody')
-  if (body !== undefined && areNamed(body))
-    return paragraphChanges(Schema.decodeUnknownSync(UserText)(path), body, change(body), context)
+  if (body !== undefined && areNamed(body)) return paragraphChanges(UserText.make(path), body, change(body), context)
   const number =
     1 +
     Math.max(
@@ -205,7 +203,7 @@ export function notesChanges(
   return [
     {
       kind: 'partXml',
-      path: Schema.decodeUnknownSync(UserText)(path),
+      path: UserText.make(path),
       xml: keptXml(withNoteIds(changeBody(here, change))),
     },
   ]
@@ -249,10 +247,10 @@ export function newNotes(
     ),
     {
       kind: 'relate',
-      path: Schema.decodeUnknownSync(UserText)(slidePath),
-      relation: Schema.decodeUnknownSync(UserText)(relationId),
-      type: Schema.decodeUnknownSync(UserText)(relationTypes.notes),
-      target: Schema.decodeUnknownSync(UserText)(next),
+      path: UserText.make(slidePath),
+      relation: UserText.make(relationId),
+      type: UserText.make(relationTypes.notes),
+      target: UserText.make(next),
     },
   ]
 }

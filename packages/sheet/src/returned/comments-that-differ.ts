@@ -1,4 +1,3 @@
-import { Schema } from 'effect'
 import { CommentId, mayChangeWordsOf, placeFrom, UserText } from '@office/core'
 import type { Comment } from '@office/draw'
 import { placeOfCell, readAreaName } from '../model/place.ts'
@@ -6,7 +5,6 @@ import type { WorkbookReader } from '../model/workbook.ts'
 import type { Crossing } from './crossing.ts'
 import type { SheetPair } from './structure.ts'
 import type { Taking } from './taking.ts'
-const readCommentId = Schema.decodeUnknownSync(CommentId)
 
 type Reply = Comment['replies'][number]
 interface Said {
@@ -81,7 +79,7 @@ export function takeComments(
   }
   for (const s of came) {
     if (gaveOf.has(s)) continue
-    const id = readCommentId(`m_${taking.ids.next()}`),
+    const id = CommentId.make(`m_${taking.ids.next()}`),
       root = roots.get(s.root),
       { by, byName, when, text } = s.its,
       said = { id, by, byName, when, text }
@@ -116,5 +114,5 @@ function anchorOf(root: Comment, pairs: readonly SheetPair[], crossing: Crossing
       area?.columns === undefined || pair === undefined ? undefined : crossing.column(pair.came, area.columns.from)
   return pair === undefined || row === undefined || column === undefined
     ? undefined
-    : Schema.decodeUnknownSync(UserText)(placeOfCell(pair.mine, row, column))
+    : UserText.make(placeOfCell(pair.mine, row, column))
 }

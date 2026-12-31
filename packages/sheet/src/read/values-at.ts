@@ -1,4 +1,3 @@
-import { Schema } from 'effect'
 import { Amount, UserText, type LinkedRange, type LinkedValue } from '@office/core'
 import { sizeOf } from '../model/boxes.ts'
 import { shownValue } from '../model/cell.ts'
@@ -25,10 +24,10 @@ export function valueAt(book: WorkbookReader, address: string): ValueAt | undefi
     const value = shownValue(cell)
     if (value === null || typeof value === 'object' || cell?.result?.state === 'missing') return { kind: 'missing' }
     return typeof value === 'number'
-      ? { kind: 'number', number: Schema.decodeUnknownSync(Amount)(value) }
+      ? { kind: 'number', number: Amount.make(value) }
       : {
           kind: 'text',
-          text: Schema.decodeUnknownSync(UserText)(typeof value === 'boolean' ? (value ? 'TRUE' : 'FALSE') : value),
+          text: UserText.make(typeof value === 'boolean' ? (value ? 'TRUE' : 'FALSE') : value),
         }
   }
   return {

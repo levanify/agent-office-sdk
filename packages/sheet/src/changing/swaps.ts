@@ -1,8 +1,6 @@
-import { Schema } from 'effect'
 import { Amount } from '@office/core'
 import { backIn, same } from './same.ts'
 import type { Swap } from './step.ts'
-const readAmount = Schema.decodeUnknownSync(Amount)
 
 export interface ListKind<T extends object> {
   readonly key: (item: T) => string
@@ -29,7 +27,7 @@ export function swapsBack<T extends object>(
     return from === undefined || from === to || same(from, to) ? [] : [{ from, to }]
   })
   const gone = before.flatMap((to, at): readonly Swap<T>[] =>
-    now.has(key(to)) ? [] : [{ to, at: readAmount(start + at) }],
+    now.has(key(to)) ? [] : [{ to, at: Amount.make(start + at) }],
   )
   return [...added, ...changed, ...gone]
 }

@@ -1,3 +1,2 @@
-import { Schema } from 'effect'
 import { Amount } from '@office/core'
-export const seedValue = (draw: number): Amount => Schema.decodeUnknownSync(Amount)(draw >>> 0)
+export const seedValue = (draw: number): Amount => Amount.make(draw >>> 0)

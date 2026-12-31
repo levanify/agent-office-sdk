@@ -1,11 +1,16 @@
 import { Schema, type Result } from 'effect'
 import { attempt } from './attempt.ts'
 
-export class BrokenXml extends Schema.TaggedError<BrokenXml>()('BrokenXml', { message: Schema.String }) {}
-export class NotAnOfficeFile extends Schema.TaggedError<NotAnOfficeFile>()('NotAnOfficeFile', {
+export class BrokenXml extends Schema.TaggedError<BrokenXml, { readonly brand: unique symbol }>()('BrokenXml', {
   message: Schema.String,
-  cause: Schema.optionalKey(Schema.Unknown),
 }) {}
+export class NotAnOfficeFile extends Schema.TaggedError<NotAnOfficeFile, { readonly brand: unique symbol }>()(
+  'NotAnOfficeFile',
+  {
+    message: Schema.String,
+    cause: Schema.optionalKey(Schema.Unknown),
+  },
+) {}
 export type Damage = BrokenXml | NotAnOfficeFile
 
 export function broken(message: string): never {

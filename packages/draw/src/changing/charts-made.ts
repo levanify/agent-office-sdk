@@ -15,8 +15,7 @@ import { Link, LinkId } from '../model/margin.ts'
 import { WholeChartSource, gather } from './chart-source.ts'
 import { linksOf, newLinks, type ChartHere, type ChartReason } from './chart-step.ts'
 import { PointRef } from './chart-words.ts'
-const readLink = Schema.decodeUnknownSync(Link),
-  readLinkId = Schema.decodeUnknownSync(LinkId)
+const readLink = Schema.decodeUnknownSync(Link)
 
 export const ChartName = Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(200))
 export const ChartMade = taking({
@@ -144,7 +143,7 @@ export function copiedChart(
   const links = linksOf(file, at).map((l) =>
     readLink({
       ...l,
-      id: readLinkId(`l_${context.ids.next().replace(/[^0-9A-Za-z]/g, '')}`),
+      id: LinkId.make(`l_${context.ids.next().replace(/[^0-9A-Za-z]/g, '')}`),
       at: seat.at,
     }),
   )

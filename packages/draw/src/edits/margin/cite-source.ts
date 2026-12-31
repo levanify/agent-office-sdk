@@ -36,15 +36,15 @@ export const citeSource = defineEdit<HasMargin, WritesMargin>()({
       return refuse('invalid', 'A page belongs to a file. Name the file too')
     return {
       source: Schema.decodeUnknownSync(Source)({
-        id: Schema.decodeUnknownSync(SourceId)(`o_${context.ids.next()}`),
+        id: SourceId.make(`o_${context.ids.next()}`),
         at: anchor,
         by: who.by,
         when: who.when,
-        ...(upload === undefined ? {} : { upload: Schema.decodeUnknownSync(UserText)(upload) }),
-        ...(page === undefined ? {} : { page: Schema.decodeUnknownSync(Amount)(page) }),
-        ...(web === undefined ? {} : { web: Schema.decodeUnknownSync(UserText)(web) }),
-        ...(note === undefined ? {} : { note: Schema.decodeUnknownSync(UserText)(note) }),
-        ...(quote === undefined ? {} : { quote: Schema.decodeUnknownSync(UserText)(quote) }),
+        ...(upload === undefined ? {} : { upload: UserText.make(upload) }),
+        ...(page === undefined ? {} : { page: Amount.make(page) }),
+        ...(web === undefined ? {} : { web: UserText.make(web) }),
+        ...(note === undefined ? {} : { note: UserText.make(note) }),
+        ...(quote === undefined ? {} : { quote: UserText.make(quote) }),
       }),
     }
   },

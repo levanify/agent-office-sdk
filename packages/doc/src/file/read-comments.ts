@@ -1,4 +1,3 @@
-import { Schema } from 'effect'
 import { CommentId, Moment, PersonId, UserText } from '@office/core'
 import type { Comment } from '@office/draw'
 import {
@@ -19,12 +18,9 @@ import { hashOf } from '../model/ids.ts'
 import { relationTypes } from '../model/parts.ts'
 import { isOn } from '../model/tree.ts'
 import type { BlockId } from '../model/ids.ts'
-const readUserText = Schema.decodeUnknownSync(UserText)
 
-export const personFor = (name: string): PersonId =>
-  Schema.decodeUnknownSync(PersonId)(`u_x${hashOf(name).toString(36)}`)
-export const commentFor = (number: string): CommentId =>
-  Schema.decodeUnknownSync(CommentId)(`m_w${number.replace('-', 'n')}`)
+export const personFor = (name: string): PersonId => PersonId.make(`u_x${hashOf(name).toString(36)}`)
+export const commentFor = (number: string): CommentId => CommentId.make(`m_w${number.replace('-', 'n')}`)
 export const numberOfComment = (id: string): string | undefined => /^m_w(n?\d+)$/.exec(id)?.[1]?.replace('n', '-')
 export const treeOfRelated = (doc: DocReader, kind: keyof typeof relationTypes): Element | undefined => {
   const path = doc.related(kind),
@@ -67,9 +63,9 @@ export function commentsIn(doc: DocReader, places: ReadonlyMap<string, BlockId>)
   const plain = (e: Element) => ({
     id: commentFor(e.attributes['w:id'] ?? '0'),
     by: personFor(e.attributes['w:author'] ?? ''),
-    byName: readUserText(e.attributes['w:author'] ?? ''),
-    when: Schema.decodeUnknownSync(Moment)((e.attributes['w:date'] ?? '').slice(0, 40)),
-    text: readUserText(textOfComment(e)),
+    byName: UserText.make(e.attributes['w:author'] ?? ''),
+    when: Moment.make((e.attributes['w:date'] ?? '').slice(0, 40)),
+    text: UserText.make(textOfComment(e)),
   })
   const parentOf = (e: Element): Element | undefined => {
     let here = e
@@ -97,7 +93,7 @@ export function commentsIn(doc: DocReader, places: ReadonlyMap<string, BlockId>)
       ...plain(e),
       at:
         block === undefined
-          ? readUserText('k_0')
+          ? UserText.make('k_0')
           : writeSpot(places.has(number) ? { block, inside: `c${number}` } : { block }),
       open: !isOn(about.get(paragraph(e))?.attributes['w15:done'] ?? '0'),
       replies: (replies.get(e) ?? []).map(plain),

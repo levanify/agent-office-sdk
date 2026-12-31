@@ -7,7 +7,6 @@ import { Packed, type ChartFiles } from './chart-files.ts'
 import { carryingNames } from './extensions.ts'
 import { kindRules } from './chart-rules.data.ts'
 import { byPlace, byRow, marksGone, onlySeries, rowsIn, type RowsOfSeries } from './marks-by-row.ts'
-const readUserText = Schema.decodeUnknownSync(UserText)
 
 const Piece = record({ at: UserText, xml: Schema.optional(KeptXml) })
 type Piece = typeof Piece.Type
@@ -64,7 +63,7 @@ function keyed(parent: Element): readonly Keyed[] {
     return { e, key: times === 0 ? name : `${name}:again${times}` }
   })
 }
-const text = (e: Element): KeptXml => Schema.decodeUnknownSync(KeptXml)(writeXml(e, false))
+const text = (e: Element): KeptXml => KeptXml.make(writeXml(e, false))
 function alike(a: Element, b: Element): boolean {
   if (a === b) return true
   const names = Object.keys(a.attributes)
@@ -93,16 +92,16 @@ const sameOpening = (a: Element, b: Element): boolean => same(withChildren(a, []
 function* differences(before: Element, after: Element, at: string): Generator<Piece | typeof whole> {
   const was = new Map(keyed(before).map((k) => [k.key, k.e])),
     is = new Map(keyed(after).map((k) => [k.key, k.e]))
-  for (const [key, e] of was) if (!is.has(key)) yield fixed(e.name) ? whole : { at: readUserText(`${at}${key}`) }
+  for (const [key, e] of was) if (!is.has(key)) yield fixed(e.name) ? whole : { at: UserText.make(`${at}${key}`) }
   for (const [key, e] of is) {
     const old = was.get(key),
       place = `${at}${key}`
-    if (old === undefined) yield fixed(e.name) ? whole : { at: readUserText(place), xml: text(e) }
+    if (old === undefined) yield fixed(e.name) ? whole : { at: UserText.make(place), xml: text(e) }
     else if (opened(e.name) && sameOpening(old, e)) yield* differences(old, e, `${place}/`)
-    else if (!same(old, e)) yield { at: readUserText(place), xml: text(e) }
+    else if (!same(old, e)) yield { at: UserText.make(place), xml: text(e) }
   }
 }
-const wholeChart = (e: Element): readonly Piece[] => [{ at: readUserText(whole), xml: text(e) }]
+const wholeChart = (e: Element): readonly Piece[] => [{ at: UserText.make(whole), xml: text(e) }]
 function piecesBetween(before: Element, after: Element): readonly Piece[] {
   if (!sameRoot(before, after)) return wholeChart(after)
   const found: Piece[] = []
@@ -200,10 +199,8 @@ export function changeBetween(before: ChartFiles, after: ChartFiles): ChartChang
     gone: [
       ...(workbook && after.workbook === undefined ? ['workbook'] : []),
       ...(overlay && after.overlay === undefined ? ['overlay'] : []),
-    ].map((name) => readUserText(name)),
-    ...(workbook && after.workbook !== undefined
-      ? { workbook: Schema.decodeUnknownSync(Packed)(base64(after.workbook)) }
-      : {}),
+    ].map((name) => UserText.make(name)),
+    ...(workbook && after.workbook !== undefined ? { workbook: Packed.make(base64(after.workbook)) } : {}),
     ...(overlay && after.overlay !== undefined ? { overlay: text(after.overlay) } : {}),
   }
 }
@@ -268,10 +265,10 @@ export function reachOf(change: ChartChange): readonly Reach[] {
   )
   return [
     ...pieces,
-    ...(change.workbook === undefined && !change.gone.includes(readUserText('workbook'))
+    ...(change.workbook === undefined && !change.gone.includes(UserText.make('workbook'))
       ? []
       : [{ at: 'workbook', what: 'content' } as const]),
-    ...(change.overlay === undefined && !change.gone.includes(readUserText('overlay'))
+    ...(change.overlay === undefined && !change.gone.includes(UserText.make('overlay'))
       ? []
       : [{ at: 'overlay', what: 'content' } as const]),
   ]

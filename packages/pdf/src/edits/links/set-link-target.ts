@@ -9,9 +9,8 @@ import {
   type LinkReader,
   type LinkWriter,
 } from '../../model/links.ts'
-import { Schema } from 'effect'
 
-export const firstPage = Object.freeze({ id: Schema.decodeUnknownSync(LinkId)('l_8g0R'), target: 1 })
+export const firstPage = Object.freeze({ id: LinkId.make('l_8g0R'), target: 1 })
 
 export const setLinkTarget: Edit<LinkReader, LinkWriter, 'setLinkTarget', typeof Destination.Type, Retarget> =
   defineEdit<LinkReader, LinkWriter>()({

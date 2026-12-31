@@ -1,4 +1,3 @@
-import { Schema } from 'effect'
 import { UserText, type KeptXml, type Place } from '@office/core'
 import {
   applyChartStep,
@@ -208,7 +207,7 @@ export class Doc implements DocReader, WritesMargin {
   readonly rename = (title: string): void => {
     const before = this.#title
     this.#title = title
-    this.#did({ kind: 'title', title: Schema.decodeUnknownSync(UserText)(before) })
+    this.#did({ kind: 'title', title: UserText.make(before) })
   }
   readonly record = (
     change: () => void,
@@ -300,7 +299,7 @@ export class Doc implements DocReader, WritesMargin {
     if (next !== undefined) this.#tell(path, next)
     this.#did({
       kind: 'part',
-      path: Schema.decodeUnknownSync(PartPath)(path),
+      path: PartPath.make(path),
       ...sharing(before, next, users),
       part: before === undefined ? null : storedPart(before, tree),
     })
@@ -314,8 +313,8 @@ export class Doc implements DocReader, WritesMargin {
     this.#resources++
     this.#did({
       kind: 'relation',
-      path: Schema.decodeUnknownSync(PartPath)(path),
-      id: Schema.decodeUnknownSync(SlotKey)(id),
+      path: PartPath.make(path),
+      id: SlotKey.make(id),
       to: before === undefined ? null : storedRelation(before),
       ...sharing(before, next, before === undefined ? this.#users.ofRelation(this, path, id) : 0),
     })
@@ -329,8 +328,8 @@ export class Doc implements DocReader, WritesMargin {
     this.#parts.set(path, { ...part, content: { kind: 'tree', tree: withSlot(tree, before, next) } })
     this.#did({
       kind: 'slot',
-      path: Schema.decodeUnknownSync(PartPath)(path),
-      key: Schema.decodeUnknownSync(SlotKey)(key),
+      path: PartPath.make(path),
+      key: SlotKey.make(key),
       xml: before === undefined ? null : keptXml(before),
       ...sharing(before, next, users),
     })
@@ -373,7 +372,7 @@ export class Doc implements DocReader, WritesMargin {
   }
   #tell(path: string, part: Part): void {
     if (part.content.kind === 'tree' && storyNames.has(part.content.tree.name))
-      this.#stories.set(path, new Story(Schema.decodeUnknownSync(PartPath)(path), part.content.tree))
+      this.#stories.set(path, new Story(PartPath.make(path), part.content.tree))
   }
   #relatedTree(kind: keyof typeof relationTypes): Element | undefined {
     const path = this.related(kind)

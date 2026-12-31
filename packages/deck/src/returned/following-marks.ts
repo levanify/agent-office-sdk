@@ -1,4 +1,3 @@
-import { Schema } from 'effect'
 import { UserText, type Context } from '@office/core'
 import { LinkId, SourceId, type Link } from '@office/draw'
 import { bytesOfText, everyElement, type Element } from '@office/ooxml'
@@ -8,7 +7,6 @@ import type { DeckReader } from '../model/deck.ts'
 import { newName } from '../model/targets.ts'
 import { markOfRun } from './matched-letters.ts'
 import type { Marks } from './merged-paragraph.ts'
-const readSourceId = Schema.decodeUnknownSync(SourceId)
 
 export const marksOf = (tree: Element): readonly string[] =>
   [...everyElement(tree)].flatMap((e) => {
@@ -56,18 +54,16 @@ export class FollowingMarks {
       like = free ?? links[0]
     if (like === undefined) return undefined
     const next = free === undefined ? `t_${contentMark(bytesOfText(this.#ids.ids.next()))}` : mark,
-      id = free === undefined ? Schema.decodeUnknownSync(LinkId)(`l_${newName(this.#ids)}`) : like.id
+      id = free === undefined ? LinkId.make(`l_${newName(this.#ids)}`) : like.id
     this.#moved.add(id)
-    const at = Schema.decodeUnknownSync(UserText)(`${place}/${next}`)
+    const at = UserText.make(`${place}/${next}`)
     this.#waiting = [...this.#waiting, { at, change: { kind: 'link', id, link: { ...like, id, at } } }]
     return next
   }
 }
 export function movedAlong(mine: DeckReader, from: string, to: string): readonly DeckChange[] {
   const next = (at: string): UserText | undefined =>
-    at === from || at.startsWith(`${from}/`)
-      ? Schema.decodeUnknownSync(UserText)(`${to}${at.slice(from.length)}`)
-      : undefined
+    at === from || at.startsWith(`${from}/`) ? UserText.make(`${to}${at.slice(from.length)}`) : undefined
   return [
     ...mine.margin.links.flatMap((link): readonly DeckChange[] => {
       const at = next(link.at)
@@ -75,7 +71,7 @@ export function movedAlong(mine: DeckReader, from: string, to: string): readonly
     }),
     ...mine.margin.sources.flatMap((source): readonly DeckChange[] => {
       const at = next(source.at)
-      return at === undefined ? [] : [{ kind: 'source', id: readSourceId(source.id), source: { ...source, at } }]
+      return at === undefined ? [] : [{ kind: 'source', id: SourceId.make(source.id), source: { ...source, at } }]
     }),
   ]
 }

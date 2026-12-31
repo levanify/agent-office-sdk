@@ -57,8 +57,10 @@ const StoredBook = record({
   margin: StoredMargin,
   keptPaths: listOf(UserText),
 })
+const readBook = Schema.decodeUnknownSync(Schema.fromJsonString(StoredBook))
 type StoredBook = typeof StoredBook.Type
 const StoredTexts = Schema.Array(Schema.String)
+const readTexts = Schema.decodeUnknownSync(Schema.fromJsonString(StoredTexts))
 const files = {
   book: 'book.json',
   cells: 'cells.bin',
@@ -132,17 +134,17 @@ export function saveSnapshot(book: WorkbookReader): Uint8Array {
 
 function bookIn(bytes: Uint8Array | undefined): StoredBook {
   if (bytes === undefined) throw new Error('This is not a snapshot of a workbook')
-  return Schema.decodeUnknownSync(StoredBook)(JSON.parse(textOfBytes(bytes)))
+  return readBook(textOfBytes(bytes))
 }
 export const openSnapshot = (snapshot: Uint8Array): Workbook => atOnce(openingSnapshot(snapshot))
 export function* openingSnapshot(snapshot: Uint8Array): Steps<Workbook> {
   const all = unpackFiles(snapshot),
     about = bookIn(all.get(files.book)),
-    texts = Schema.decodeUnknownSync(StoredTexts)(JSON.parse(textOfBytes(all.get(files.texts) ?? bytesOfText('[]')))),
+    texts = readTexts(textOfBytes(all.get(files.texts) ?? bytesOfText('[]'))),
     from = new NumberReader(all.get(files.cells) ?? new Uint8Array())
   const ids = new Map<string, SheetId>(about.sheets.map((s) => [s.id, s.id])),
     sheetNamed = (text: string): SheetId => {
-      const id = ids.get(text) ?? Schema.decodeUnknownSync(SheetId)(text)
+      const id = ids.get(text) ?? SheetId.make(text)
       ids.set(text, id)
       return id
     }

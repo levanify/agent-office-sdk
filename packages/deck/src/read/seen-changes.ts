@@ -1,4 +1,4 @@
-import { Result, Schema } from 'effect'
+import { Result } from 'effect'
 import { readAs, frozen, UserText, type Recorded, type Role, type StoredEdit } from '@office/core'
 import { MarginChange, type StoredMargin } from '@office/draw'
 import { CleanCopy } from '../model/clean-copy.ts'
@@ -126,9 +126,7 @@ function deckCompared(
     list = slideListCompared(before, after, copies)
   if (list === undefined) return undefined
   const changes = [
-    ...(before.title === after.title
-      ? []
-      : [{ kind: 'title', title: Schema.decodeUnknownSync(UserText)(after.title) } as const]),
+    ...(before.title === after.title ? [] : [{ kind: 'title', title: UserText.make(after.title) } as const]),
     ...list,
   ]
   for (const s of after.slides) {

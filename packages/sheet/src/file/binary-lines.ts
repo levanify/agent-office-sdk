@@ -109,9 +109,9 @@ export function readLine({ size, isMeasured, level, isHidden, isFolded, style = 
   return Schema.decodeUnknownSync(LineSize)({
     ...(size === undefined ? {} : { size, ...(isMeasured ? { measured: true } : {}) }),
     hidden: isHidden,
-    level: Schema.decodeUnknownSync(Amount)(level),
+    level: Amount.make(level),
     folded: isFolded,
-    ...(style === 0 ? {} : { style: Schema.decodeUnknownSync(Amount)(style) }),
+    ...(style === 0 ? {} : { style: Amount.make(style) }),
   })
 }
 export function readSummary(sheet: Sheet, flags: number): void {

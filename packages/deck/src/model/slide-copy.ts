@@ -1,4 +1,3 @@
-import { Schema } from 'effect'
 import { UserText, type ArtifactId, type Context } from '@office/core'
 import { LinkId, SourceId } from '@office/draw'
 import type { Element } from '@office/ooxml'
@@ -12,8 +11,6 @@ import { kindOfRelation, relationTypes } from './relations.ts'
 import type { SlideEntry } from './slides.ts'
 import { newName, newSlideId } from './targets.ts'
 import { sectionAfter } from './sections.ts'
-const readLinkId = Schema.decodeUnknownSync(LinkId),
-  readSourceId = Schema.decodeUnknownSync(SourceId)
 
 export const pathForSlide = (id: SlideId): string => `ppt/slides/slide-${id.slice(2)}.xml`
 export const slideType = 'application/vnd.openxmlformats-officedocument.presentationml.slide+xml'
@@ -28,7 +25,7 @@ export const addingSlide = (
   kind: 'addSlide',
   entry: {
     id,
-    path: Schema.decodeUnknownSync(UserText)(pathForSlide(id)),
+    path: UserText.make(pathForSlide(id)),
     section: sectionAfter(deck, after),
     ...(notesFrom === undefined ? {} : { notesFrom }),
   },
@@ -48,19 +45,17 @@ export function marginCopies(
       .slice(from.length + 1)
       .split('/')
       .filter((p) => p !== '')
-    return parts[0] === 'notes'
-      ? undefined
-      : Schema.decodeUnknownSync(UserText)([to, ...parts.map((p) => named.get(p) ?? p)].join('/'))
+    return parts[0] === 'notes' ? undefined : UserText.make([to, ...parts.map((p) => named.get(p) ?? p)].join('/'))
   }
   return [
     ...source.margin.links.flatMap((link): readonly DeckChange[] => {
       const at = moved(link.at),
-        id = readLinkId(`l_${newName(context)}`)
+        id = LinkId.make(`l_${newName(context)}`)
       return at === undefined ? [] : [{ kind: 'link', id, link: { ...link, id, at } }]
     }),
     ...source.margin.sources.flatMap((entry): readonly DeckChange[] => {
       const at = moved(entry.at),
-        id = readSourceId(`o_${newName(context)}`)
+        id = SourceId.make(`o_${newName(context)}`)
       return at === undefined ? [] : [{ kind: 'source', id, source: { ...entry, id, at } }]
     }),
   ]
@@ -126,10 +121,7 @@ export function copiedSlide(
       target: r.external ? r.target : (carried.renamed.get(r.target) ?? r.target),
     })),
   ]
-  const notesCopy =
-    notesPath === undefined
-      ? undefined
-      : Schema.decodeUnknownSync(UserText)(`ppt/notesSlides/notes-${newName(context)}.xml`)
+  const notesCopy = notesPath === undefined ? undefined : UserText.make(`ppt/notesSlides/notes-${newName(context)}.xml`)
   const withNotes =
     notesCopy === undefined
       ? relations
@@ -147,12 +139,9 @@ export function copiedSlide(
       : [
           {
             kind: 'copyPart' as const,
-            from: Schema.decodeUnknownSync(UserText)(notesPath),
+            from: UserText.make(notesPath),
             path: notesCopy,
-            renamed: [
-              { from: slide.path, to: Schema.decodeUnknownSync(UserText)(path) },
-              ...renamedTargets(insideNotes, carried.renamed),
-            ],
+            renamed: [{ from: slide.path, to: UserText.make(path) }, ...renamedTargets(insideNotes, carried.renamed)],
           },
         ]),
     ...(origin?.notes === undefined ? [] : newNotes(deck, path, notesId, withoutJumps(origin.notes.body), context)),

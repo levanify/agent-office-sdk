@@ -1,4 +1,4 @@
-import { Result, Schema } from 'effect'
+import { Result } from 'effect'
 import { Amount, UserText } from '@office/core'
 import { attempt, element, mapElements, withAttributes, withChildren, type Element } from '@office/ooxml'
 import { applyChanges, type DeckChange } from '../model/changes.ts'
@@ -253,9 +253,9 @@ class OldDeckWriter {
       ),
     )
     return {
-      id: Schema.decodeUnknownSync(SlideId)(`p_o${index + 1}`),
-      path: Schema.decodeUnknownSync(UserText)(path),
-      number: Schema.decodeUnknownSync(Amount)(256 + index),
+      id: SlideId.make(`p_o${index + 1}`),
+      path: UserText.make(path),
+      number: Amount.make(256 + index),
     }
   }
   #settings(): void {

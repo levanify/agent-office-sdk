@@ -1,5 +1,4 @@
 import { taking, CommentId, defineEdit, isRefusal, record, refuse, UserText } from '@office/core'
-import { Schema } from 'effect'
 import { CommentSaid, commentSaid, commentThere, Words } from '../../changing/margin-asks.ts'
 import { commentPlace } from '../../changing/margin-changes.ts'
 import type { HasMargin, WritesMargin } from '../../model/margin.ts'
@@ -18,7 +17,7 @@ export const editComment = defineEdit<HasMargin, WritesMargin>()({
     if (isRefusal(on)) return on
     const part = on.id === comment ? on : (on.replies.find((r) => r.id === comment) ?? on)
     return part.by === author
-      ? { comment: on.id, part: part.id, text: Schema.decodeUnknownSync(UserText)(text) }
+      ? { comment: on.id, part: part.id, text: UserText.make(text) }
       : refuse('not_yours', `${part.byName} wrote this comment, and only they can change it. Reply to it`)
   },
   check: (file, { comment, part }) =>

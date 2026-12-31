@@ -1,4 +1,3 @@
-import { Schema } from 'effect'
 import { defineEdit, isRefusal, UserText } from '@office/core'
 import { endedLinks, EndInput, endReasons, typedFromOld } from '@office/draw'
 import type { DeckChange } from '../../model/changes.ts'
@@ -7,7 +6,6 @@ import { freeField } from '../../model/link-fields.ts'
 import { changedFields } from '../../model/linked-text.ts'
 import { changes } from '../../model/targets.ts'
 import { asChanges } from '../undo/put-back.ts'
-const readUserText = Schema.decodeUnknownSync(UserText)
 
 export const removeLink = defineEdit<DeckReader, Deck>()({
   ...asChanges,
@@ -20,7 +18,7 @@ export const removeLink = defineEdit<DeckReader, Deck>()({
     const ended = endedLinks(deck, input, context)
     if (isRefusal(ended)) return ended
     const notes = ended.unconfirmed.flatMap(({ at }): readonly DeckChange[] => {
-      const source = typedFromOld(context, readUserText(at.replace(/\/t_[^/]*$/, '')))
+      const source = typedFromOld(context, UserText.make(at.replace(/\/t_[^/]*$/, '')))
       return source === undefined ? [] : [{ kind: 'source', id: source.id, source }]
     })
     return changes(deck, [

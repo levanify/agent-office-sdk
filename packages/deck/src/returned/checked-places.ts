@@ -1,4 +1,3 @@
-import { Schema } from 'effect'
 import { UserText } from '@office/core'
 import { placeAt } from '../model/address.ts'
 import { bodyIn } from '../model/shape-body.ts'
@@ -6,7 +5,6 @@ import { marksIn } from '../model/link-fields.ts'
 import type { PairedSlide } from './paired-slides.ts'
 import { pointingIn } from './taking-over.ts'
 import type { Upload } from './taken-shape.ts'
-const readUserText = Schema.decodeUnknownSync(UserText)
 
 const inside = (at: string, place: string): boolean => at === place || at.startsWith(`${place}/`)
 export function checkedPlaces(
@@ -33,7 +31,7 @@ export function checkedPlaces(
         (place.mark !== undefined &&
           place.shape !== undefined &&
           !marksIn(bodyIn(place.shape, place.cell)).includes(place.mark)) ||
-        (at.split('/').some((x) => x.startsWith('w_')) && taking.work.addressOf(readUserText(at)) === undefined)
+        (at.split('/').some((x) => x.startsWith('w_')) && taking.work.addressOf(UserText.make(at)) === undefined)
     if (isLost && placeAt(taking.mine, p.at) !== undefined)
       taking.ask(p.at, `The place that ${p.what} belongs to is not in the file that came back`)
   }

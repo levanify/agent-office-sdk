@@ -1,4 +1,3 @@
-import { Schema } from 'effect'
 import { Amount, UserText, atOnce, neverOver, someAtOnce, type IsOver, type Start, type Steps } from '@office/core'
 import { kindsBesideCells } from '../model/beside-cells.ts'
 import type { Scalar } from '../model/cell.ts'
@@ -36,7 +35,7 @@ import { Workings } from './workings.ts'
 
 export type { Request } from './request.ts'
 export type { Difference, MovedMoment, MovedResult, PlacedCell, Spilled, StartingValue } from './moved-results.ts'
-const words = (text: string): UserText => Schema.decodeUnknownSync(UserText)(text)
+const words = (text: string): UserText => UserText.make(text)
 
 const mostWoken = 20_000
 export class Calculator {
@@ -162,7 +161,7 @@ export class Calculator {
     if (fresh === 'random') {
       this.#book.putCalculation({
         ...this.#book.calculation,
-        random: Schema.decodeUnknownSync(Amount)(this.#book.calculation.random + 1),
+        random: Amount.make(this.#book.calculation.random + 1),
       })
       this.#book.takeTouched()
       return this.#rebuild(touched.cells.length === 0, true)

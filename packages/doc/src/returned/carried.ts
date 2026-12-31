@@ -1,4 +1,3 @@
-import { Schema } from 'effect'
 import {
   child,
   element,
@@ -25,8 +24,6 @@ import { isThrough } from '../model/story.ts'
 import { putting } from '../model/targets.ts'
 import { idOf, valueOf, withId, withoutIds } from '../model/tree.ts'
 import type { Vocabulary } from './vocabulary.ts'
-const readSlotKey = Schema.decodeUnknownSync(SlotKey),
-  readUserText = Schema.decodeUnknownSync(UserText)
 
 const leftOut: ReadonlySet<string> = new Set([
   'w:proofErr',
@@ -231,11 +228,11 @@ export class Carried {
     })
     this.making.before({
       kind: 'part',
-      path: Schema.decodeUnknownSync(PartPath)(to),
+      path: PartPath.make(to),
       part: {
-        type: readUserText(part.type),
+        type: UserText.make(part.type),
         relations: this.#kept(relations),
-        base64: Schema.decodeUnknownSync(KeptBytes)(base64(bytes)),
+        base64: KeptBytes.make(base64(bytes)),
       },
     })
     return to
@@ -278,9 +275,9 @@ export class Carried {
     all: readonly { readonly id: string; readonly type: string; readonly target: string; readonly external: boolean }[],
   ) {
     return all.map((r) => ({
-      id: readSlotKey(r.id),
-      type: readUserText(r.type),
-      target: readUserText(r.target),
+      id: SlotKey.make(r.id),
+      type: UserText.make(r.type),
+      target: UserText.make(r.target),
       external: r.external,
     }))
   }

@@ -88,7 +88,7 @@ function pivotsOn(book: WorkbookReader, sheet: SheetReader): readonly Pivot[] {
   })
 }
 const over = (here: Part, came: Part, ...own: readonly string[]): KeptXml =>
-  Schema.decodeUnknownSync(KeptXml)(
+  KeptXml.make(
     writeXml(
       withAttributes(
         came.tree,

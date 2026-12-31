@@ -1,4 +1,3 @@
-import { Schema } from 'effect'
 import { UserText } from '@office/core'
 import { everyElement, type Element } from '@office/ooxml'
 import { readSpot, writeSpot } from '../model/address.ts'
@@ -12,7 +11,6 @@ import type { Bead } from './beads.ts'
 import type { Anchored } from './comparison.ts'
 import type { Ask } from './findings.ts'
 import type { Placed, Strung } from './paragraph-changes.ts'
-const readUserText = Schema.decodeUnknownSync(UserText)
 
 export interface Moved {
   readonly steps: readonly Step[]
@@ -190,7 +188,7 @@ export function anchorsMoved(
       continue
     }
     if (next !== undefined && next.at !== s.at)
-      steps.push({ kind: 'source', id: s.id, source: { ...s, at: readUserText(next.at) } })
+      steps.push({ kind: 'source', id: s.id, source: { ...s, at: UserText.make(next.at) } })
     if (next?.whole === false)
       asks.push({
         place: place(s.at),
@@ -200,7 +198,7 @@ export function anchorsMoved(
   for (const l of links.filter((x) => here(x.at) && after.some((e) => holds(e, x.id)))) {
     const next = nextAt(l.at)
     if (next !== undefined && next.at !== l.at)
-      steps.push({ kind: 'link', id: l.id, link: { ...l, at: readUserText(next.at) } })
+      steps.push({ kind: 'link', id: l.id, link: { ...l, at: UserText.make(next.at) } })
   }
   return { steps, asks, comments: anchored }
 }

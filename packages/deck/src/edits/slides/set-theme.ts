@@ -9,7 +9,6 @@ import { targetIn } from '../../model/relations.ts'
 import { At, changes } from '../../model/targets.ts'
 import { changedTheme, designPath, ThemeColors, ThemeFonts } from '../../model/theme-tokens.ts'
 import { asChanges } from '../undo/put-back.ts'
-const readUserText = Schema.decodeUnknownSync(UserText)
 
 export const setTheme = defineEdit<DeckReader, Deck>()({
   ...asChanges,
@@ -48,7 +47,7 @@ export const setTheme = defineEdit<DeckReader, Deck>()({
       if (tree === undefined) return refuse('deleted', 'The design is missing')
       const next = changedTheme(tree, { colors, fonts })
       if (next === undefined) return refuse('unsupported', 'This theme does not define the selected colors and fonts')
-      edits.push({ kind: 'partXml', path: readUserText(path), xml: keptXml(next) })
+      edits.push({ kind: 'partXml', path: UserText.make(path), xml: keptXml(next) })
     }
     return changes(deck, edits)
   },

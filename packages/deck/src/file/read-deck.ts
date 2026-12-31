@@ -1,4 +1,4 @@
-import { Schema, type Result } from 'effect'
+import { type Result } from 'effect'
 import { Amount, UserText } from '@office/core'
 import {
   at,
@@ -24,9 +24,6 @@ import { withShapeIds } from '../model/shape-tree.ts'
 import type { Section, SlideEntry } from '../model/slides.ts'
 import { readOwn, type OwnData } from './own-data.ts'
 import { formOf } from '../model/deck-forms.ts'
-const readAmount = Schema.decodeUnknownSync(Amount),
-  readSlideId = Schema.decodeUnknownSync(SlideId),
-  readUserText = Schema.decodeUnknownSync(UserText)
 
 export interface OpenedDeck {
   readonly deck: Deck
@@ -116,8 +113,8 @@ function sectionsIn(
       attribute(section, 'id') ?? `{${String(sections.length + 1).padStart(8, '0')}-0000-4000-8000-000000000000}`
     sections.push({
       ...(folded.has(id) ? { collapsed: true } : {}),
-      id: readUserText(id),
-      name: readUserText(attribute(section, 'name') ?? ''),
+      id: UserText.make(id),
+      name: UserText.make(attribute(section, 'name') ?? ''),
     })
     for (const slide of childrenOf(at(section, 'p14:sldIdLst'), 'p14:sldId'))
       slides.set(attribute(slide, 'id') ?? '', id)
@@ -144,10 +141,10 @@ function slidesIn(
     used.add(id)
     const section = sections.get(number)
     entries.push({
-      id: readSlideId(id),
-      path: readUserText(path),
-      number: readAmount(Number(number)),
-      ...(section === undefined ? {} : { section: readUserText(section) }),
+      id: SlideId.make(id),
+      path: UserText.make(path),
+      number: Amount.make(Number(number)),
+      ...(section === undefined ? {} : { section: UserText.make(section) }),
     })
   }
   return entries

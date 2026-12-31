@@ -24,7 +24,6 @@ import { writtenFormula } from './read-formulas.ts'
 import { readRuleStyle, type RuleLook } from './read-styles.ts'
 import { extensions, given, type SheetSource } from './sheet-source.ts'
 import { largest } from '../model/extremes.ts'
-const readAmount = Schema.decodeUnknownSync(Amount)
 
 const kinds: ReadonlySet<string> = new Set([
   'expression',
@@ -150,7 +149,7 @@ function readRule({ rule, newer, areas }: Found, i: number, source: SheetSource)
     ...given('reversed', flagAt(box, 'reverse')),
     ...given('valueShown', flagAt(box, 'showValue')),
     ...given('style', style),
-    kept: Schema.decodeUnknownSync(KeptXml)(writeXml(element('kept', {}, [rule, newer]), false)),
+    kept: KeptXml.make(writeXml(element('kept', {}, [rule, newer]), false)),
   })
 }
 function plainNames(e: Element): Element {
@@ -183,7 +182,7 @@ export function writeFormatRules(view: View, looks: RuleLooks): WrittenRules {
       0,
     )
   for (const given of [...rules].sort((a, b) => a.priority - b.priority)) {
-    const rule = up === 0 ? given : { ...given, priority: readAmount(given.priority + up) }
+    const rule = up === 0 ? given : { ...given, priority: Amount.make(given.priority + up) }
     const sqref = refsOf(view.sheet, rule.areas)
     if (sqref === undefined) continue
     const kept = rule.kept === undefined ? [] : elementsOf(readXml(rule.kept)),

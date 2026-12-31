@@ -32,10 +32,11 @@ const Step = turnedInto(
     ...(at === undefined ? {} : { at }),
   }),
 )
-export const Cursor = Schema.Struct({
+const Cursor = Schema.Struct({
   pending: Schema.Array(Pending),
   done: Schema.Array(Schema.String),
   way: Schema.Array(Schema.String),
   ready: Schema.Array(Step),
   root: Schema.Int,
 })
+export const readCursor = Schema.decodeUnknownSync(Schema.fromJsonString(Cursor))

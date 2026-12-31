@@ -1,4 +1,3 @@
-import { Schema } from 'effect'
 import { KeptXml, type ArtifactId } from '@office/core'
 import {
   bytesOfText,
@@ -25,7 +24,7 @@ export interface Part {
   readonly from?: ArtifactId | undefined
 }
 
-export const keptXml = (tree: Element): KeptXml => Schema.decodeUnknownSync(KeptXml)(writeXml(tree, false))
+export const keptXml = (tree: Element): KeptXml => KeptXml.make(writeXml(tree, false))
 export const readKept = (xml: KeptXml): Element => readXml(xml)
 
 const gap = /^[ \t\r\n]*$/

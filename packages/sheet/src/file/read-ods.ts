@@ -18,7 +18,6 @@ import { badOds, odsDocument } from './ods-package.ts'
 import { hiddenKept, ReadLines } from './ods-lines.ts'
 import { OdsLayout, OdsRoom, type SizedRun } from './read-ods-layout.ts'
 import { ReadFormats } from './read-ods-formats.ts'
-const readSheetId = Schema.decodeUnknownSync(SheetId)
 
 function count(value: string | undefined, limit: number): number {
   const amount = Number(value ?? 1)
@@ -151,7 +150,7 @@ export function readOds(
     if (sheetNameProblem(name) !== undefined || used.has(name.toLowerCase()))
       badOds('An invalid or repeated worksheet name prevents import')
     used.add(name.toLowerCase())
-    return new Sheet(readSheetId('w_' + (index + 1)), name, emptyParts())
+    return new Sheet(SheetId.make('w_' + (index + 1)), name, emptyParts())
   })
   const isShown = (index: number) => lines.isShown(tables[index]?.attributes['table:style-name'])
   for (const [index, sheet] of sheets.entries())

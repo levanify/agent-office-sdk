@@ -1,4 +1,3 @@
-import { Schema } from 'effect'
 import { pairLines, type Context } from '@office/core'
 import { Margin } from '@office/draw'
 import { child, element, elementsOf, withChildren, type Element, type Node } from '@office/ooxml'
@@ -190,7 +189,7 @@ export function trackComparison(
     ),
     author = context.authorName ?? context.author,
     lost = { count: 0 },
-    next = () => Schema.decodeUnknownSync(BlockId)(`k_${fresh(context)}`),
+    next = () => BlockId.make(`k_${fresh(context)}`),
     tracking = new Tracking({
       hasStyle: (id) => id !== undefined && styles.has(id),
       leftOut: () => {

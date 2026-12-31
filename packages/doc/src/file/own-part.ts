@@ -58,7 +58,7 @@ export function readOwnPart(doc: Doc): void {
       wanted = block === undefined ? undefined : around(doc, block, m.element)
     if (wanted !== undefined) anchors.set(m.anchor, wanted + m.rest)
   }
-  const moved = (at: UserText): UserText => Schema.decodeUnknownSync(UserText)(anchors.get(at) ?? at)
+  const moved = (at: UserText): UserText => UserText.make(anchors.get(at) ?? at)
   for (const link of held.links) {
     if (anchors.has(link.at)) doc.margin.putLink(link.id, { ...link, at: moved(link.at) })
   }
@@ -71,11 +71,8 @@ export function readOwnPart(doc: Doc): void {
   )
 }
 const jsonIn = (text: string): unknown => {
-  try {
-    return Schema.decodeUnknownSync(Schema.Unknown)(JSON.parse(text))
-  } catch {
-    return refuse('invalid', 'This is not JSON')
-  }
+  const read = Schema.decodeUnknownResult(Schema.fromJsonString(Schema.Unknown))(text)
+  return Result.isSuccess(read) ? read.success : refuse('invalid', 'This is not JSON')
 }
 function around(doc: DocReader, block: BlockId, name: string): BlockId | undefined {
   const above = doc.storyOf(block)?.pathTo(block) ?? []

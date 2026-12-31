@@ -57,7 +57,6 @@ import { hasMacros, isSigned, unknownInFile, unknownInSheet } from './unknown-pa
 import { vendorNote } from './vendor-note.ts'
 import { firstStyles } from './write-styles.ts'
 import { slicesNamed, slicesOf, treesNamed, type Sliced } from './xml-slices.ts'
-const readSheetId = Schema.decodeUnknownSync(SheetId)
 
 export const originalFile = 'original.xlsx'
 export interface Opened {
@@ -141,7 +140,7 @@ export function readPackage(parts: OfficePackage, options: ReadOptions, original
       id = used.has(own) || !/^w_\d+$/.test(own) ? `w_x${i}` : own
     used.add(id)
     const sheet = new Sheet(
-      readSheetId(id),
+      SheetId.make(id),
       attribute(e, 'name') ?? `Sheet${i + 1}`,
       emptyParts(),
       undefined,

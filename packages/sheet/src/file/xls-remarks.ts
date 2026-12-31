@@ -7,8 +7,7 @@ import { areaOf } from './places.ts'
 import { boxIn8 } from './xls-page.ts'
 import { lettersIn, type Biff } from './xls-records.ts'
 const readCellLink = Schema.decodeUnknownSync(CellLink),
-  readNote = Schema.decodeUnknownSync(Note),
-  readUserText = Schema.decodeUnknownSync(UserText)
+  readNote = Schema.decodeUnknownSync(Note)
 
 const noteObject = 25,
   most = 65536,
@@ -88,7 +87,7 @@ export class LegacyRemarks {
         : [
             readCellLink({
               ...link,
-              ...(tip === undefined || tip === '' ? {} : { tip: readUserText(tip) }),
+              ...(tip === undefined || tip === '' ? {} : { tip: UserText.make(tip) }),
             }),
           ]
     })

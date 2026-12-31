@@ -1,12 +1,9 @@
-import { Schema } from 'effect'
 import { UserText } from '@office/core'
 import { SourceId, type Source } from '@office/draw'
 import type { Box } from './address.ts'
 import { areaIn, boxIn, cellsIn, crosses, joined, minus } from './boxes.ts'
 import { areaName, readAreaName } from './place.ts'
 import type { SheetReader, WorkbookReader } from './workbook.ts'
-const readSourceId = Schema.decodeUnknownSync(SourceId),
-  readUserText = Schema.decodeUnknownSync(UserText)
 
 export function boxAt(sheet: SheetReader, at: string): Box | undefined {
   const named = readAreaName(at)
@@ -32,8 +29,8 @@ export function cutInto(sheet: SheetReader, source: Source, pieces: (box: Box) =
       : [
           {
             ...source,
-            id: i === 0 ? source.id : readSourceId(`${source.id}x${area.fromRow}x${area.fromColumn}`),
-            at: readUserText(areaName(sheet.id, area)),
+            id: i === 0 ? source.id : SourceId.make(`${source.id}x${area.fromRow}x${area.fromColumn}`),
+            at: UserText.make(areaName(sheet.id, area)),
           },
         ]
   })

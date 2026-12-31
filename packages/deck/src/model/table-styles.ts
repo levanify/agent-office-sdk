@@ -1,4 +1,3 @@
-import { Schema } from 'effect'
 import { isRefusal, UserText, refuse, type Refusal } from '@office/core'
 import { child, childrenOf, element, elementsOf, withChildren, type Element } from '@office/ooxml'
 import { addingPart, type DeckChange } from './changes.ts'
@@ -69,7 +68,7 @@ function addedStyles(deck: DeckReader, add: readonly Element[]): readonly DeckCh
     return [
       {
         kind: 'partXml',
-        path: Schema.decodeUnknownSync(UserText)(path),
+        path: UserText.make(path),
         xml: keptXml(withChildren(tree, [...tree.children, ...add])),
       },
     ]
@@ -79,10 +78,10 @@ function addedStyles(deck: DeckReader, add: readonly Element[]): readonly DeckCh
     addingPart(next, treePart('application/vnd.openxmlformats-officedocument.presentationml.tableStyles+xml', list)),
     {
       kind: 'relate',
-      path: Schema.decodeUnknownSync(UserText)(deck.main),
-      relation: Schema.decodeUnknownSync(UserText)(freeRelation(deck, deck.main)),
-      type: Schema.decodeUnknownSync(UserText)(relationTypes.tableStyles),
-      target: Schema.decodeUnknownSync(UserText)(next),
+      path: UserText.make(deck.main),
+      relation: UserText.make(freeRelation(deck, deck.main)),
+      type: UserText.make(relationTypes.tableStyles),
+      target: UserText.make(next),
     },
   ]
 }

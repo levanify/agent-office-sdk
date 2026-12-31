@@ -28,7 +28,6 @@ import {
 import { readChart, type OpenedChart } from './read-chart.ts'
 import { layoutOf, type TableSource } from './table-layout.ts'
 import { writeChart } from './write-chart.ts'
-const readUserText = Schema.decodeUnknownSync(UserText)
 
 export interface PartBeside {
   readonly relation: string
@@ -51,18 +50,18 @@ export const StoredChart = record({
   beside: Schema.optional(listOf(record({ relation: UserText, content: UserText, bytes: Packed }))),
 })
 export type StoredChart = typeof StoredChart.Type
-const text = (e: Element): KeptXml => Schema.decodeUnknownSync(KeptXml)(writeXml(e, false))
+const text = (e: Element): KeptXml => KeptXml.make(writeXml(e, false))
 export const storedChart = (files: ChartFiles): StoredChart => ({
   xml: text(files.xml),
-  ...(files.workbook === undefined ? {} : { workbook: Schema.decodeUnknownSync(Packed)(base64(files.workbook)) }),
+  ...(files.workbook === undefined ? {} : { workbook: Packed.make(base64(files.workbook)) }),
   ...(files.overlay === undefined ? {} : { overlay: text(files.overlay) }),
   ...(files.beside === undefined || files.beside.length === 0
     ? {}
     : {
         beside: files.beside.map((b) => ({
-          relation: readUserText(b.relation),
-          content: readUserText(b.content),
-          bytes: Schema.decodeUnknownSync(Packed)(base64(b.bytes)),
+          relation: UserText.make(b.relation),
+          content: UserText.make(b.content),
+          bytes: Packed.make(base64(b.bytes)),
         })),
       }),
 })

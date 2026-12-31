@@ -15,7 +15,10 @@ export interface Repeated {
   readonly rows: Span | undefined
   readonly columns: Span | undefined
 }
-export class TooMuchToDraw extends Schema.TaggedError<TooMuchToDraw>()('TooMuchToDraw', { message: Schema.String }) {}
+export class TooMuchToDraw extends Schema.TaggedError<TooMuchToDraw, { readonly brand: unique symbol }>()(
+  'TooMuchToDraw',
+  { message: Schema.String },
+) {}
 function tooMuch(message: string): never {
   throw new TooMuchToDraw({ message })
 }

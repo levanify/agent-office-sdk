@@ -37,7 +37,7 @@ export function policyGuard(edit: string): Guard {
   return edit === ownerRange.edit
     ? {
         principal: {
-          person: Schema.decodeUnknownSync(PersonId)('u_1'),
+          person: PersonId.make('u_1'),
           role: 'owner',
           via: 'person',
           member: (id) => ['u_1', 'u_2'].includes(id),
@@ -59,7 +59,7 @@ export function contextOf(author = 'u_1', first = 'n'): Context {
     artifact === 'a_gone'
       ? undefined
       : {
-          artifact: Schema.decodeUnknownSync(ArtifactId)(artifact),
+          artifact: ArtifactId.make(artifact),
           address: Schema.decodeUnknownSync(Address)(address),
           old: artifact === 'a_old',
           rows: [[{ kind: 'number', number: amount(41) }]],

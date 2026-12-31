@@ -1,4 +1,3 @@
-import { Schema } from 'effect'
 import { isRefusal, refuse, UserText, type Context, type Refusal } from '@office/core'
 import { linkFrom, newLink, type LinkedNumber } from '@office/draw'
 import { bytesOfText, type Element } from '@office/ooxml'
@@ -15,7 +14,7 @@ export function numberShown(context: Context, home: UserText, asked: LinkedNumbe
     link = linkFrom(context, {
       ...asked,
       id: newLink(context.ids),
-      at: Schema.decodeUnknownSync(UserText)(`${home}/${mark}`),
+      at: UserText.make(`${home}/${mark}`),
     })
   if (isRefusal(link)) return refuse('invalid', link.message, undefined, link.old)
   return { change: { kind: 'link', id: link.id, link }, field: (settings) => fieldFor(mark, link.shown, settings) }

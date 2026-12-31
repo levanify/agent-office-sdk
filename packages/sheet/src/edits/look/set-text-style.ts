@@ -82,8 +82,8 @@ export const setTextStyle = defineEdit<WorkbookReader, Workbook>()({
     return {
       sheet: found.sheet.id,
       area: found.area,
-      from: Schema.decodeUnknownSync(Index)(from),
-      to: Schema.decodeUnknownSync(Index)(to),
+      from: Index.make(from),
+      to: Index.make(to),
       font:
         face === null
           ? null

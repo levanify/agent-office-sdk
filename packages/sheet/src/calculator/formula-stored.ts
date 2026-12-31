@@ -1,4 +1,3 @@
-import { Schema } from 'effect'
 import type { FormulaPart, Reference } from '../model/cell.ts'
 import { SheetId, columnKey, rowKey } from '../model/ids.ts'
 
@@ -24,8 +23,8 @@ function readKeys(text: string): Reference {
   const [about = '', a, b, c, d, sheet, last] = text.split('.'),
     flag = (at: number): boolean => about[at] === '1'
   return {
-    sheet: sheet === undefined ? undefined : Schema.decodeUnknownSync(SheetId)(sheet),
-    lastSheet: last === undefined ? undefined : Schema.decodeUnknownSync(SheetId)(last),
+    sheet: sheet === undefined ? undefined : SheetId.make(sheet),
+    lastSheet: last === undefined ? undefined : SheetId.make(last),
     shape: shapes[Number(about[0])] ?? 'cell',
     area: {
       fromRow: rowKey(number(a)),

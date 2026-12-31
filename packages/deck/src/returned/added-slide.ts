@@ -1,4 +1,3 @@
-import { Schema } from 'effect'
 import { UserText } from '@office/core'
 import { isElement, type Element } from '@office/ooxml'
 import { addingPart, type DeckChange } from '../model/changes.ts'
@@ -17,7 +16,7 @@ import type { Upload } from './taken-shape.ts'
 
 export function addedSlide(upload: Upload, came: SeenSlide, id: SlideId, after: SlideId | 'start'): void {
   const { taking, parts } = upload,
-    path = Schema.decodeUnknownSync(UserText)(pathForSlide(id)),
+    path = UserText.make(pathForSlide(id)),
     named = inOurNames(came.tree, [], new Set(), taking.context),
     changes: DeckChange[] = [],
     layout = came.around.layoutPath === undefined ? undefined : layoutFor(upload, came.around.layoutPath)

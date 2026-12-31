@@ -48,9 +48,9 @@ export class LiveDeck {
     now: '2026-12-19T09:00:00.000Z',
     upload: (id) => (id in pictures ? pictureBytes(id) : undefined),
     linked: (id, address) => ({
-      artifact: Schema.decodeUnknownSync(ArtifactId)(id),
+      artifact: ArtifactId.make(id),
       address: Schema.decodeUnknownSync(Address)(address),
-      rows: [[{ kind: 'number', number: Schema.decodeUnknownSync(Amount)(48.2) }]],
+      rows: [[{ kind: 'number', number: Amount.make(48.2) }]],
       shown: [['48.2']],
       format: undefined,
       revision: 3,

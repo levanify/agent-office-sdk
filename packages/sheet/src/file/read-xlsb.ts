@@ -16,7 +16,6 @@ import { emptyWorkbook } from './empty-workbook.ts'
 import { relationKinds } from './part-kinds.data.ts'
 import { binaryRecords, binaryText, binaryType, invalidBinary } from './xlsb-records.ts'
 import { readBinarySheet } from './xlsb-sheets.ts'
-const readSheetId = Schema.decodeUnknownSync(SheetId)
 
 function contents(parts: OfficePackage, rel: Relation, kind: string) {
   if (rel.external || parts.contentType(rel.target) !== binaryType + kind)
@@ -79,7 +78,7 @@ function directory(data: Uint8Array, relations: readonly Relation[]) {
       if (relation === undefined || relation.type !== relationKinds.worksheet || targets.has(relation.target))
         return invalidBinary('Invalid worksheet relationship.')
       targets.add(relation.target)
-      const sheet = new Sheet(readSheetId('w_' + (tabs.length + 1)), name, emptyParts())
+      const sheet = new Sheet(SheetId.make('w_' + (tabs.length + 1)), name, emptyParts())
       sheet.show(visibilities[body.long(0)] ?? invalidBinary('Invalid sheet visibility.'))
       tabs.push({ sheet, relation })
     } else if (type === 0x99) date1904 = (body.long(0) & 1) !== 0

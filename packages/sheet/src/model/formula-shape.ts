@@ -1,4 +1,3 @@
-import { Schema } from 'effect'
 import { formulaKinds, type Area, type Formula, type FormulaPart, type Reference } from './cell.ts'
 import { addAll } from './extremes.ts'
 import { columnKey, rowKey, SheetId, type ColumnKey, type RowKey } from './ids.ts'
@@ -19,7 +18,7 @@ class Words {
     return this.#all[number] ?? ''
   }
   sheet(number: number): SheetId | undefined {
-    return number < 0 ? undefined : (this.#sheets[number] ??= Schema.decodeUnknownSync(SheetId)(this.at(number)))
+    return number < 0 ? undefined : (this.#sheets[number] ??= SheetId.make(this.at(number)))
   }
 }
 

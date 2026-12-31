@@ -35,12 +35,12 @@ export function contextOf(start: string, name = 'One Person'): Context {
     linked: (artifact, address): LinkedRange | undefined =>
       /^Model!C\d+$/.test(address)
         ? {
-            artifact: Schema.decodeUnknownSync(ArtifactId)(artifact),
+            artifact: ArtifactId.make(artifact),
             address: Schema.decodeUnknownSync(Address)(address),
             revision: 4,
             mark: 'm1',
             format: '#,##0.0',
-            rows: [[{ kind: 'number', number: Schema.decodeUnknownSync(Amount)(48.2) }]],
+            rows: [[{ kind: 'number', number: Amount.make(48.2) }]],
             shown: [['48.2']],
             old: false,
           }

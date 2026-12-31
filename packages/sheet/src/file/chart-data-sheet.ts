@@ -27,9 +27,7 @@ import { StyleTable, plainStyle, type CellStyle } from '../model/style.ts'
 import { Sheet, type SheetReader, type WorkbookReader } from '../model/workbook.ts'
 import { bookWithSheets, sheetWithDrawings } from './book-view.ts'
 import type { Leaving } from './what-leaves.ts'
-const readLineSize = Schema.decodeUnknownSync(LineSize),
-  readSheetId = Schema.decodeUnknownSync(SheetId),
-  readUserText = Schema.decodeUnknownSync(UserText)
+const readLineSize = Schema.decodeUnknownSync(LineSize)
 
 export interface KnownSheet {
   readonly sheet: SheetReader
@@ -97,7 +95,7 @@ class Looks {
   for({ format, heading }: DataCell): number {
     const wanted: CellStyle = {
         ...this.#plain,
-        numberFormat: readUserText(format ?? 'General'),
+        numberFormat: UserText.make(format ?? 'General'),
         font: { ...this.#plain.font, bold: heading === true },
       },
       key = keyOf(wanted),
@@ -137,7 +135,7 @@ function fill(sheet: Sheet, book: WorkbookReader, charts: readonly Derived[], lo
           typed:
             formula === undefined
               ? typeof cell.value === 'string'
-                ? readUserText(cell.value)
+                ? UserText.make(cell.value)
                 : (cell.value ?? null)
               : null,
         })
@@ -256,8 +254,8 @@ function keepOldDigits(sheet: Sheet, was: SheetReader, styles: readonly CellStyl
     }
 }
 const freeId = (book: WorkbookReader): SheetId => {
-  let id = readSheetId('w_chartdata')
-  for (let n = 2; book.sheet(id) !== undefined; n++) id = readSheetId(`w_chartdata${n}`)
+  let id = SheetId.make('w_chartdata')
+  for (let n = 2; book.sheet(id) !== undefined; n++) id = SheetId.make(`w_chartdata${n}`)
   return id
 }
 function onSheet(

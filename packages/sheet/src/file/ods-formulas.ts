@@ -1,4 +1,4 @@
-import { Result, Schema } from 'effect'
+import { Result } from 'effect'
 import { isRefusal, UserText } from '@office/core'
 import { childrenOf, element, type Element } from '@office/ooxml'
 import { loadFormula, readFormula, storeFormula, writeFormula, type Where } from '../calculator/formula-text.ts'
@@ -9,7 +9,6 @@ import { whyBadName } from '../model/defined-name.ts'
 import type { DefinedName, WorkbookReader } from '../model/workbook.ts'
 import { renamedFunctions, sharedFunctions, vendorFunctions } from './ods-functions.data.ts'
 import { renameCalls } from './ods-words.ts'
-const readUserText = Schema.decodeUnknownSync(UserText)
 
 const vendor = 'COM.MICROSOFT.'
 const fromOpen: ReadonlyMap<string, string> = new Map([...renamedFunctions].map(([own, open]) => [open, own]))
@@ -152,7 +151,7 @@ export function readOdsNames(parent: Element, where: Where, note: (message: stri
         continue
       }
       names.push({
-        name: readUserText(name),
+        name: UserText.make(name),
         hidden: false,
         means: storeFormula({ ...formula, kind: 'plain' }),
       })

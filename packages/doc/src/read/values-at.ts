@@ -1,4 +1,3 @@
-import { Schema } from 'effect'
 import { Amount, UserText, type LinkedRange, type LinkedValue } from '@office/core'
 import type { Link } from '@office/draw'
 import { describe, locate, readSpot } from '../model/address.ts'
@@ -12,8 +11,8 @@ const asValue = (text: string): LinkedValue => {
   return said === ''
     ? { kind: 'missing' }
     : /^-?\d+(\.\d+)?$/.test(said)
-      ? { kind: 'number', number: Schema.decodeUnknownSync(Amount)(Number(said)) }
-      : { kind: 'text', text: Schema.decodeUnknownSync(UserText)(text) }
+      ? { kind: 'number', number: Amount.make(Number(said)) }
+      : { kind: 'text', text: UserText.make(text) }
 }
 const isIn = (doc: DocReader, { at }: Link, place: string): boolean => {
   const spot = readSpot(at)
@@ -40,9 +39,7 @@ export function valueAt(doc: DocReader, address: string): ValueAt | undefined {
   if (mark === undefined) return undefined
   return {
     mark,
-    at:
-      doc.addressOf(doc.anchorFor(address) ?? Schema.decodeUnknownSync(UserText)(spot.block)) ??
-      describe(doc, spot.block, element),
+    at: doc.addressOf(doc.anchorFor(address) ?? UserText.make(spot.block)) ?? describe(doc, spot.block, element),
     format: undefined,
     rows: rows.map((row) => row.map(asValue)),
     shown: rows,

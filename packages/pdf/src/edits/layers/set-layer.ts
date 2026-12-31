@@ -61,5 +61,5 @@ export const setLayer: Edit<LayerState, LayerState, 'setLayer', typeof SetLayer.
     state.layerSettings?.apply(change)
     return undoWith(setLayer, { id, before: after, after: before })
   },
-  example: { revision: 0, id: Schema.decodeUnknownSync(LayerId)('g_5g0R'), view: true, print: false },
+  example: { revision: 0, id: LayerId.make('g_5g0R'), view: true, print: false },
 })

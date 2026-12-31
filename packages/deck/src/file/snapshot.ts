@@ -34,6 +34,7 @@ const Snapshot = Schema.Struct({
   parts: Schema.Array(StoredPart),
   margin: StoredMargin,
 })
+const readSnapshotText = Schema.decodeUnknownSync(Schema.fromJsonString(Snapshot))
 const empty =
   /^image\/(png|jpeg|gif)|^video\/|^audio\/|openxmlformats-officedocument\.(spreadsheetml|wordprocessingml|presentationml)\.(sheet|document|presentation)$/
 
@@ -88,7 +89,7 @@ export function saveSnapshot(deck: DeckReader): Uint8Array {
 }
 export function openSnapshot(bytes: Uint8Array): Deck {
   const files = unpackFiles(bytes),
-    state = Schema.decodeUnknownSync(Snapshot)(JSON.parse(textOfBytes(files.get('deck.json') ?? new Uint8Array())))
+    state = readSnapshotText(textOfBytes(files.get('deck.json') ?? new Uint8Array()))
   const parts = new Map(
     state.parts.map((stored, i): readonly [string, Part] => {
       const now = files.get(`now/${i}`) ?? new Uint8Array(),

@@ -147,7 +147,7 @@ function readOne(
     name: attribute(about, 'name') ?? '',
     ...given('about', attribute(about, 'descr')),
     ...given('part', part === undefined || part.external ? undefined : part.target),
-    kept: Schema.decodeUnknownSync(KeptXml)(writeXml(withFullLinks(tree, relations), false)),
+    kept: KeptXml.make(writeXml(withFullLinks(tree, relations), false)),
   })
 }
 

@@ -1,4 +1,3 @@
-import { Schema } from 'effect'
 import { Margin } from '@office/draw'
 import { child, element, elementsOf, everyElement, withChildren, type Element, type Relation } from '@office/ooxml'
 import { Doc } from '../model/doc.ts'
@@ -223,7 +222,7 @@ export function readOdt(bytes: Uint8Array, title: string): ReadDocument {
   const doc = new Doc({
     title,
     savedTitle: properties?.isTitled === true ? title : '',
-    main: Schema.decodeUnknownSync(PartPath)(main),
+    main: PartPath.make(main),
     parts,
     originals: new Map(),
     margin: new Margin(),

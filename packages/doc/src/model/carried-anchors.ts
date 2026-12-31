@@ -1,4 +1,3 @@
-import { Schema } from 'effect'
 import { UserText } from '@office/core'
 import type { Margin, MarginReader, SourceId } from '@office/draw'
 import { everyElement, type Element } from '@office/ooxml'
@@ -10,7 +9,7 @@ import { tagOf } from './inline.ts'
 import type { AnchorStep, CarryStep } from './steps.ts'
 import { idOf } from './tree.ts'
 
-export const deletedSelection = Schema.decodeUnknownSync(UserText)('deleted-selection')
+export const deletedSelection = UserText.make('deleted-selection')
 export type Anchor = Omit<AnchorStep, 'kind'>
 export interface AnchorsAfter {
   readonly moved: readonly Anchor[]

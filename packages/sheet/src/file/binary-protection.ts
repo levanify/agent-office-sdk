@@ -31,7 +31,7 @@ const protection = (allowed: readonly Action[], password: number): Protection =>
     ...(password === 0
       ? {}
       : {
-          kept: Schema.decodeUnknownSync(KeptXml)(
+          kept: KeptXml.make(
             writeXml(
               element('sheetProtection', { password: password.toString(16).toUpperCase().padStart(4, '0') }),
               false,

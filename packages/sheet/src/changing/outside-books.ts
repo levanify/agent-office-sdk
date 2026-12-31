@@ -1,4 +1,4 @@
-import { Result, Schema } from 'effect'
+import { Result } from 'effect'
 import { isRefusal, refuse, UserText, type Context, type Refusal } from '@office/core'
 import { linkFrom, newLink, type Link } from '@office/draw'
 import { loadFormula } from '../calculator/formula-text.ts'
@@ -12,7 +12,6 @@ import { areaName } from '../model/place.ts'
 import type { OutsideBook, SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { spotsIn } from './edit-parts.ts'
 import { blockOf, spotName, type Spot } from './writing.ts'
-const readUserText = Schema.decodeUnknownSync(UserText)
 
 const tokensIn = (formula: Formula): readonly Token[] => {
   return Result.getOrElse(
@@ -178,7 +177,9 @@ export function linksInstead(
     if (address === undefined) return refuse('invalid', 'Include ' + direct + ' in the range map')
     const link = linkFrom(context, {
       id: newLink(context.ids),
-      at: readUserText(areaName(sheet.id, { fromRow: row, toRow: row, fromColumn: column, toColumn: column }, 'cells')),
+      at: UserText.make(
+        areaName(sheet.id, { fromRow: row, toRow: row, fromColumn: column, toColumn: column }, 'cells'),
+      ),
       artifact,
       address,
       oldIsFine,

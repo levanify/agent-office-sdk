@@ -1,5 +1,4 @@
 import { isRefusal, defineEdit, each, placeOf, undoWith, type Edit } from '@office/core'
-import { Schema } from 'effect'
 import { RunId, checkUpdates, currentRuns, type RunState } from '../../model/imported-run.ts'
 import { Batch, ReplacePlan, resolveBatch } from '../../model/replacement.ts'
 
@@ -35,7 +34,7 @@ export const replaceText: Edit<RunState, RunState, 'replaceText', typeof Replace
     scope: 'imported',
     hits: [
       {
-        runId: Schema.decodeUnknownSync(RunId)('r_5g0R'),
+        runId: RunId.make('r_5g0R'),
         page: 1,
         start: 0,
         end: 1,

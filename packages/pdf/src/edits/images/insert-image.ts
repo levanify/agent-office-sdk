@@ -1,5 +1,4 @@
 import { Amount, defineEdit, placeOf, refuse, undoWith, type Edit } from '@office/core'
-import { Schema } from 'effect'
 import {
   imageAsset,
   ImageChange,
@@ -67,13 +66,13 @@ export const insertImage: Edit<PlacementState, PlacementState, 'insertImage', ty
     },
     example: {
       page: 1,
-      id: Schema.decodeUnknownSync(ImageId)('i_A'),
+      id: ImageId.make('i_A'),
       asset: 'scan',
       box: {
-        x: Schema.decodeUnknownSync(Amount)(0),
-        y: Schema.decodeUnknownSync(Amount)(0),
-        width: Schema.decodeUnknownSync(Amount)(30),
-        height: Schema.decodeUnknownSync(Amount)(40),
+        x: Amount.make(0),
+        y: Amount.make(0),
+        width: Amount.make(30),
+        height: Amount.make(40),
       },
     },
   })

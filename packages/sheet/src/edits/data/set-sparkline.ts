@@ -105,9 +105,9 @@ export const setSparkline = defineEdit<WorkbookReader, Workbook>()({
     if (kind !== 'line' && lineWidth !== undefined) return refuse('invalid', 'Only line trends have a width')
     const { negative, ...points } = marks ?? {},
       extra = {
-        ...(least === undefined ? {} : { least: Schema.decodeUnknownSync(Amount)(least) }),
-        ...(most === undefined ? {} : { most: Schema.decodeUnknownSync(Amount)(most) }),
-        ...(lineWidth === undefined ? {} : { width: Schema.decodeUnknownSync(Amount)(lineWidth) }),
+        ...(least === undefined ? {} : { least: Amount.make(least) }),
+        ...(most === undefined ? {} : { most: Amount.make(most) }),
+        ...(lineWidth === undefined ? {} : { width: Amount.make(lineWidth) }),
         ...(backwards === true ? { backwards } : {}),
         ...(negative === undefined ? {} : { negative: inked(negative) }),
         ...(Object.keys(points).length === 0
