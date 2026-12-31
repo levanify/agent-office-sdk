@@ -1,6 +1,6 @@
 # Do our own lint rules work, and are they worth having?
 
-A small test, run on 18 December 2026. It is evidence for the plan, not product code.
+A small test, run on 18 December 2026, and again on 1 January 2027, when the examples with schemas moved from Zod to Effect. Every number is the same. It is evidence for the plan, not product code.
 
 ```bash
 node experiments/agent-rules/run.mjs
