@@ -71,7 +71,7 @@ const within = (xml: string, tag: string): string | undefined =>
     ?.replace(/&(\w+);/g, (whole, name: string) => letters.get(name) ?? whole)
 
 export function openBucket({ bucket, endpoint, ...keys }: BucketAt): Bucket {
-  const home = `${endpoint.replace(/\/+$/, '')}/${escaped(bucket)}`
+  const home = `${endpoint.replace(/\/$/, '')}/${escaped(bucket)}`
   const noAnswer = (method: string, cause: unknown): BucketRefused =>
     new BucketRefused(`The bucket ${bucket} did not answer ${method}`, 503, cause)
   const once = (method: string, url: URL, bytes: Uint8Array<ArrayBuffer>): Promise<Response> =>
