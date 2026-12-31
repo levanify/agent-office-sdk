@@ -1,4 +1,4 @@
-import { taking, readAs, refuse, type Refusal } from '@office/core'
+import { readAs, refuse, type Refusal, record } from '@office/core'
 import { child, childrenOf, element, withAttributes, withChildren, type Element } from '@office/ooxml'
 import { Result, Schema } from 'effect'
 import type { DocReader } from './doc.ts'
@@ -28,7 +28,7 @@ const exceptions = Schema.Array(
     (words) => new Set(words.map((word) => word.replaceAll('-', '').toLowerCase())).size === words.length,
   ),
 )
-export const Hyphenation = taking({
+export const Hyphenation = record({
   language: Schema.Literal('en-US'),
   zone: Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(1584)),
   exceptions,

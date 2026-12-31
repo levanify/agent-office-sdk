@@ -1,8 +1,8 @@
-import { taking, lastingText, record, refuse } from '@office/core'
+import { listOf, taking, lastingText, record, refuse } from '@office/core'
 import { Schema } from 'effect'
 import { PageSelection } from './page-furniture.ts'
 
-const fields = taking({
+const fields = record({
   pages: PageSelection,
   prefix: Schema.String.check(Schema.isMaxLength(24), Schema.isPattern(/^[A-Za-z0-9._-]*$/)),
   start: Schema.Int.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(999990000)),
@@ -16,7 +16,7 @@ const entry = record({
   id: lastingText('PageReference', 10, /^[1-9][0-9]{0,4} 0 R$/),
   label: lastingText('BatesLabel', 33, /^[A-Za-z0-9._-]{0,32}[0-9]$/),
 })
-export const Labels = Schema.Array(entry).check(Schema.isMinLength(1), Schema.isMaxLength(1000))
+export const Labels = listOf(entry).check(Schema.isMinLength(1), Schema.isMaxLength(1000))
 export type Labels = typeof Labels.Type
 export const BatesUpdate = record({ entries: Labels, append: Schema.Boolean })
 export type BatesUpdate = typeof BatesUpdate.Type

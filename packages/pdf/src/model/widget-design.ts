@@ -1,4 +1,4 @@
-import { taking, Amount, lastingText, record, refuse } from '@office/core'
+import { listOf, taking, Amount, lastingText, record, refuse } from '@office/core'
 import { Schema } from 'effect'
 import type { FormField } from './form-field.ts'
 const coordinate = Schema.Int.check(Schema.isGreaterThanOrEqualTo(-1000000), Schema.isLessThanOrEqualTo(1000000))
@@ -10,12 +10,12 @@ const widget = taking({
   top: coordinate,
 })
 const kind = Schema.Literals(['text', 'checkbox', 'radio', 'choice'])
-const fields = taking({
+const fields = record({
   kind,
   name: Schema.String.check(Schema.isPattern(/^[A-Za-z0-9][A-Za-z0-9 _-]{0,63}$/)),
-  widgets: Schema.Array(widget).check(Schema.isMinLength(1), Schema.isMaxLength(64)),
+  widgets: listOf(widget).check(Schema.isMinLength(1), Schema.isMaxLength(64)),
   options: Schema.optional(
-    Schema.Array(
+    listOf(
       Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(64), Schema.isPattern(/^[\x20-\x7e]+$/)),
     ).check(Schema.isMaxLength(64)),
   ),
@@ -31,12 +31,12 @@ const bound = coordinate.pipe(Schema.decodeTo(Amount))
 export const Design = record({
   kind,
   name: lastingText('PdfFieldName', 64),
-  widgets: Schema.Array(
+  widgets: listOf(
     record({ pageId: lastingText('PdfFormPage', 10), left: bound, right: bound, top: bound, bottom: bound }),
   ).check(Schema.isMinLength(1), Schema.isMaxLength(64)),
   before: Schema.NullOr(lastingText('PdfField', 10)),
   required: Schema.Boolean,
-  options: Schema.Array(lastingText('PdfFieldOption', 64)).check(Schema.isMaxLength(64)),
+  options: listOf(lastingText('PdfFieldOption', 64)).check(Schema.isMaxLength(64)),
 })
 export type Design = typeof Design.Type
 export function validateDesign(existing: readonly FormField[], input: Design) {

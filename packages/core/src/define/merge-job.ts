@@ -1,3 +1,4 @@
+import { listOf } from './ids.ts'
 import { oneBy } from './one-by.ts'
 import { Schema } from 'effect'
 import { giving, taking } from './action.ts'
@@ -24,7 +25,7 @@ export const mergeJob = oneBy('action', [
     name: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(200)).annotate({
       description: 'ZIP name without an ending.',
     }),
-    recipients: Schema.Array(recipient).check(Schema.isMinLength(1), Schema.isMaxLength(500)),
+    recipients: listOf(recipient).check(Schema.isMinLength(1), Schema.isMaxLength(500)),
   }),
   taking({ action: Schema.Literal('document.cancelMerge'), requestId }),
 ]).annotate({
@@ -33,8 +34,8 @@ export const mergeJob = oneBy('action', [
 })
 const row = Schema.Int.check(Schema.isGreaterThan(0)).annotate({ description: 'Place in recipients, from 1.' })
 export const mergeOutput = giving({
-  files: Schema.Array(giving({ row, name: Schema.String })).check(Schema.isMaxLength(500)),
-  refused: Schema.Array(giving({ row, refused: Schema.String, message: Schema.String }))
+  files: listOf(giving({ row, name: Schema.String })).check(Schema.isMaxLength(500)),
+  refused: listOf(giving({ row, refused: Schema.String, message: Schema.String }))
     .check(Schema.isMaxLength(500))
     .annotate({ description: 'Recipients without a file, and why. Tell the person.' }),
 })

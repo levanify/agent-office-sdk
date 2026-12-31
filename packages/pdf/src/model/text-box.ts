@@ -16,11 +16,11 @@ const insert = taking({ page: Schema.Int.check(Schema.isGreaterThan(0)), box, si
 const replace = taking({ id: Target, text: StoryText })
 const revision = Schema.Natural
 const bounds = taking({ id: Target, box, fit: Schema.Literals(['strict', 'wrap']) })
-export const SetTextBounds = taking({ ...bounds.fields, revision })
+export const SetTextBounds = record({ ...bounds.fields, revision })
 export type SetTextBounds = typeof SetTextBounds.Encoded
 export const SetTextBox = Schema.Union([
-  taking({ ...insert.fields, revision }),
-  taking({ ...replace.fields, revision }),
+  record({ ...insert.fields, revision }),
+  record({ ...replace.fields, revision }),
 ])
 export type SetTextBox = typeof SetTextBox.Encoded
 export const Story = record({

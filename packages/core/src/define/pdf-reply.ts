@@ -1,3 +1,4 @@
+import { listOf } from './ids.ts'
 import { oneBy } from './one-by.ts'
 import { pdfField } from './pdf-field.ts'
 import { Schema } from 'effect'
@@ -14,7 +15,7 @@ const imagePosition = giving({
   ),
   id: Schema.String.check(Schema.isMaxLength(64), Schema.isPattern(/^i_[0-9A-Za-z]+$/)),
   angle: Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThan(360)),
-  matrix: Schema.Array(Schema.Finite).check(Schema.isBetweenLength(6, 6)),
+  matrix: listOf(Schema.Finite).check(Schema.isBetweenLength(6, 6)),
 })
 const storyRange = giving({
   start: Schema.Natural,
@@ -75,7 +76,7 @@ export const pdfReply = giving({
       annotation: Schema.String.check(Schema.isPattern(/^[ak]_[1-9][0-9]{0,8}$/)),
       kind: Schema.Literals(['highlight', 'underline', 'strike', 'ink', 'stamp']),
       state: reviewState,
-      entries: Schema.Array(reviewEntry).check(Schema.isMaxLength(64)),
+      entries: listOf(reviewEntry).check(Schema.isMaxLength(64)),
     }).annotate({
       description: 'Ordered replies and review decisions from the file. Imported display names do not verify identity.',
     }),
@@ -84,7 +85,7 @@ export const pdfReply = giving({
     oneBy('kind', [
       giving({
         kind: Schema.Literal('ink'),
-        paths: Schema.Array(Schema.Array(sample).check(Schema.isMinLength(2), Schema.isMaxLength(512))).check(
+        paths: listOf(listOf(sample).check(Schema.isMinLength(2), Schema.isMaxLength(512))).check(
           Schema.isMinLength(1),
           Schema.isMaxLength(16),
         ),
@@ -119,7 +120,7 @@ export const pdfReply = giving({
       thickness: Schema.optional(
         Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0.25), Schema.isLessThanOrEqualTo(4)),
       ),
-      quads: Schema.Array(Schema.Array(Schema.Finite).check(Schema.isBetweenLength(8, 8))).check(
+      quads: listOf(listOf(Schema.Finite).check(Schema.isBetweenLength(8, 8))).check(
         Schema.isMinLength(1),
         Schema.isMaxLength(256),
       ),
@@ -166,7 +167,7 @@ export const pdfReply = giving({
       font: Schema.String.check(Schema.isMaxLength(32)),
       size: Schema.Finite.check(Schema.isGreaterThan(0)),
       advance: Schema.Finite.check(Schema.isGreaterThan(0)),
-      quads: Schema.Array(Schema.Array(Schema.Finite).check(Schema.isBetweenLength(8, 8))).check(
+      quads: listOf(listOf(Schema.Finite).check(Schema.isBetweenLength(8, 8))).check(
         Schema.isMinLength(1),
         Schema.isMaxLength(256),
       ),
@@ -187,8 +188,8 @@ export const pdfReply = giving({
       size: Schema.Int.check(Schema.isGreaterThan(0), Schema.isLessThanOrEqualTo(144)),
       font: Schema.Literal('Courier'),
       fit: Schema.Literals(['strict', 'wrap']),
-      styles: Schema.Array(storyRange).check(Schema.isMaxLength(128)),
-      lines: Schema.Array(
+      styles: listOf(storyRange).check(Schema.isMaxLength(128)),
+      lines: listOf(
         giving({
           start: Schema.Natural,
           baseline: Schema.Finite.check(Schema.isGreaterThan(0)),
@@ -203,11 +204,9 @@ export const pdfReply = giving({
   arrangement: Schema.optional(
     giving({
       bates: Schema.optional(Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(33))),
-      pictures: Schema.optional(
-        Schema.Array(Schema.String.check(Schema.isMaxLength(64))).check(Schema.isMaxLength(128)),
-      ),
+      pictures: Schema.optional(listOf(Schema.String.check(Schema.isMaxLength(64))).check(Schema.isMaxLength(128))),
       watermarks: Schema.optional(
-        Schema.Array(
+        listOf(
           giving({
             all: Schema.Boolean,
             layer: Schema.Literals(['background', 'foreground']),
@@ -242,11 +241,11 @@ export const pdfReply = giving({
         Schema.isMultipleOf(90),
       ),
       unit: Schema.Finite.check(Schema.isGreaterThan(0)),
-      media: Schema.optional(Schema.Array(Schema.Finite).check(Schema.isBetweenLength(4, 4))),
-      crop: Schema.Array(Schema.Finite).check(Schema.isBetweenLength(4, 4)),
-      bookmarks: Schema.Array(Schema.Int.check(Schema.isGreaterThan(0))).check(Schema.isMaxLength(512)),
-      links: Schema.Array(Schema.String).check(Schema.isMaxLength(4096)),
-      destinations: Schema.Array(Schema.String).check(Schema.isMaxLength(4096)),
+      media: Schema.optional(listOf(Schema.Finite).check(Schema.isBetweenLength(4, 4))),
+      crop: listOf(Schema.Finite).check(Schema.isBetweenLength(4, 4)),
+      bookmarks: listOf(Schema.Int.check(Schema.isGreaterThan(0))).check(Schema.isMaxLength(512)),
+      links: listOf(Schema.String).check(Schema.isMaxLength(4096)),
+      destinations: listOf(Schema.String).check(Schema.isMaxLength(4096)),
       fields: Schema.Literals(['none', 'unsupported']),
     }).annotate({
       description:
@@ -259,7 +258,7 @@ export const pdfReply = giving({
       name: Schema.optional(Schema.String.check(Schema.isPattern(/^[A-Za-z][A-Za-z0-9_-]{0,63}$/))),
       url: Schema.optional(Schema.String.check(Schema.isPattern(/^https?:\/\/[!-~]+$/), Schema.isMaxLength(2000))),
       region: giving({ left: Schema.Int, bottom: Schema.Int, right: Schema.Int, top: Schema.Int }),
-      bounds: Schema.Array(Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0))).check(
+      bounds: listOf(Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0))).check(
         Schema.isBetweenLength(4, 4),
         Schema.makeFilter((values) => (values[2] ?? 0) > 0 && (values[3] ?? 0) > 0),
       ),
@@ -286,7 +285,7 @@ export const pdfReply = giving({
       start: Schema.Natural,
       y: Schema.Finite,
       height: Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0)),
-      at: Schema.Array(Schema.Finite),
+      at: listOf(Schema.Finite),
       countsSpaces: Schema.Boolean,
     }).annotate({
       description:
@@ -296,22 +295,22 @@ export const pdfReply = giving({
   match: Schema.optional(
     giving({
       text: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(256)),
-      quads: Schema.Array(Schema.Array(Schema.Finite).check(Schema.isBetweenLength(8, 8))).check(
+      quads: listOf(listOf(Schema.Finite).check(Schema.isBetweenLength(8, 8))).check(
         Schema.isMinLength(1),
         Schema.isMaxLength(256),
       ),
     }).annotate({ description: 'Visible matched text and one quadrilateral per glyph in displayed PDF page points' }),
   ),
   images: Schema.optional(
-    Schema.Array(imagePosition).check(Schema.isMaxLength(128)).annotate({
+    listOf(imagePosition).check(Schema.isMaxLength(128)).annotate({
       description: 'Managed picture ID, local clockwise angle and unit square to page drawing matrix in painting order',
     }),
   ),
   page: Schema.Int.check(Schema.isGreaterThan(0)),
   width: Schema.Finite.check(Schema.isGreaterThan(0)),
   height: Schema.Finite.check(Schema.isGreaterThan(0)),
-  matrix: Schema.Array(Schema.Finite).check(Schema.isBetweenLength(6, 6)),
-  warnings: Schema.Array(Schema.String),
+  matrix: listOf(Schema.Finite).check(Schema.isBetweenLength(6, 6)),
+  warnings: listOf(Schema.String),
 })
 export type PdfReply = Readonly<typeof pdfReply.Type>
 

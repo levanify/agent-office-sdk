@@ -1,4 +1,4 @@
-import { taking, Amount, lastingText, record, refuse } from '@office/core'
+import { listOf, taking, Amount, lastingText, record, refuse } from '@office/core'
 import { Schema } from 'effect'
 import { PageSelection, FurniturePages, type Template } from './page-furniture.ts'
 import { ImageId } from './placed-image.ts'
@@ -13,7 +13,7 @@ const asset = Schema.NullOr(
   ]),
 )
 const opacity = Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0.01), Schema.isLessThanOrEqualTo(1))
-const mark = taking({ pages: PageSelection, layer, asset, opacity })
+const mark = record({ pages: PageSelection, layer, asset, opacity })
 export const WatermarkInput = mark
 export const Watermark = taking({ ...mark.fields, revision: Schema.Natural })
 export type Watermark = typeof Watermark.Encoded
@@ -25,7 +25,7 @@ const value = record({
   opacity: opacity.pipe(Schema.decodeTo(Amount)),
 })
 export type Stamp = typeof value.Type
-export const Stamps = Schema.Array(value).check(Schema.isMaxLength(2))
+export const Stamps = listOf(value).check(Schema.isMaxLength(2))
 export type Stamps = typeof Stamps.Type
 export const StampUpdate = record({ layer, before: Schema.NullOr(value), after: Schema.NullOr(value) })
 export type StampUpdate = typeof StampUpdate.Type

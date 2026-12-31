@@ -1,4 +1,4 @@
-import { turnedInto, taking, readAs, isRefusal, refuse, type Context, type Refusal } from '@office/core'
+import { listOf, turnedInto, taking, readAs, isRefusal, refuse, type Context, type Refusal, record } from '@office/core'
 import { base64, cosine, sine, type Matrix } from '@office/draw'
 import { Result, Schema } from 'effect'
 import type { ArrangementState, arrangementReasons } from './page-arrangement.ts'
@@ -37,11 +37,11 @@ const area = taking({ x: place, y: place, width: length, height: length })
 const share = Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(1))
 const crop = taking({ left: share, top: share, right: share, bottom: share })
 
-export const EditPageText = taking({
+export const EditPageText = record({
   revision,
   page,
   lines: Schema.optional(
-    Schema.Array(
+    listOf(
       taking({
         id: LineId,
         text: Schema.optional(words),
@@ -52,9 +52,9 @@ export const EditPageText = taking({
     ).check(Schema.isMinLength(1), Schema.isMaxLength(1000)),
   ),
   paragraphs: Schema.optional(
-    Schema.Array(
+    listOf(
       taking({
-        lines: Schema.Array(LineId).check(Schema.isMinLength(1), Schema.isMaxLength(1000)),
+        lines: listOf(LineId).check(Schema.isMinLength(1), Schema.isMaxLength(1000)),
         text: Schema.optional(words),
         ...look,
         x: Schema.optional(place),
@@ -66,7 +66,7 @@ export const EditPageText = taking({
   ),
 })
 export type EditPageText = typeof EditPageText.Type
-export const AddPageText = taking({
+export const AddPageText = record({
   revision,
   page,
   x: place,
@@ -78,25 +78,25 @@ export const AddPageText = taking({
   invisible: Schema.optional(Schema.Literal(true)),
 })
 export type AddPageText = typeof AddPageText.Type
-export const ReplacePageText = taking({
+export const ReplacePageText = record({
   revision,
   query: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(256)),
   replacement: words,
   caseSensitive: Schema.optional(Schema.Boolean),
-  pages: Schema.optional(Schema.Array(page).check(Schema.isMinLength(1), Schema.isMaxLength(1000))),
+  pages: Schema.optional(listOf(page).check(Schema.isMinLength(1), Schema.isMaxLength(1000))),
 })
 export type ReplacePageText = typeof ReplacePageText.Type
-export const AddPagePicture = taking({
+export const AddPagePicture = record({
   revision,
   page,
   box: area,
   asset: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(256)),
 })
 export type AddPagePicture = typeof AddPagePicture.Type
-export const EditPagePictures = taking({
+export const EditPagePictures = record({
   revision,
   page,
-  pictures: Schema.Array(
+  pictures: listOf(
     taking({
       id: PictureId,
       remove: Schema.optional(Schema.Literal(true)),

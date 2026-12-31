@@ -18,6 +18,7 @@ const into = values.into, small = Number(values.small)
 if (!into || !Number.isSafeInteger(small) || small < 0) throw new Error('Specify an output directory and a non-negative file count')
 
 const { Address, ArtifactId, OpenArtifact } = await import('@office/core'), { deck, writeDeck } = await import('@office/deck'), { doc, writeDocument } = await import('@office/doc'), { sheet, valueAt, writeWorkbook } = await import('@office/sheet')
+const { Schema } = await import('effect'), artifactId = Schema.decodeUnknownSync(ArtifactId), addressIn = Schema.decodeUnknownSync(Address)
 const { deckEdits, modelEdits, reportEdits } = await import('./example-files.mjs'), { companies } = await import('./invented-companies.data.mjs')
 const now = '2026-12-18T00:00:00.000Z'
 const kinds = {
@@ -32,7 +33,7 @@ function made(kind, title, lists, linked = () => undefined) {
 const save = (folder, name, { ending, bytes }) => { mkdirSync(join(into, folder), { recursive: true }); writeFileSync(join(into, folder, `${name}.${ending}`), bytes) }
 for (const its of companies) {
   const model = made('model', `${its.name} model`, modelEdits(its)), id = `a_${its.name.toLowerCase().replaceAll(/[^a-z]/g, '')}`
-  const linked = (artifact, address) => { const value = artifact === id ? valueAt(model.reader, address) : undefined; return value === undefined ? undefined : { ...value, artifact: ArtifactId.parse(id), address: Address.parse(address), revision: 1 } }
+  const linked = (artifact, address) => { const value = artifact === id ? valueAt(model.reader, address) : undefined; return value === undefined ? undefined : { ...value, artifact: artifactId(id), address: addressIn(address), revision: 1 } }
   const others = { 'for the board': made('deck', `${its.name} for the board`, deckEdits(its, id), linked), report: made('report', `${its.name} report`, reportEdits(its, id), linked) }
   save(join('linked', its.name), 'model', model)
   for (const [name, file] of Object.entries(others)) save(join('linked', its.name), name, file)

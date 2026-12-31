@@ -1,4 +1,5 @@
 import { equal, ok } from 'node:assert/strict'
+import { Schema } from 'effect'
 import { Address, ArtifactId, isRefusal } from '@office/core'
 import { deck, emptyDeck, readDeck, writeDeck } from '@office/deck'
 import { openChart, shelfContext } from '@office/draw'
@@ -10,6 +11,7 @@ const edit = (kind, target, name, input, context) => {
   const done = prepared.run(target)
   if (isRefusal(done)) throw new Error(name + ' ' + done.message)
 }
+const artifactId = Schema.decodeUnknownSync(ArtifactId), addressIn = Schema.decodeUnknownSync(Address)
 const elapsed = (start) => Math.round((performance.now() - start) * 10) / 10
 const group = { name: 'Markets', ids: 'Sheet1!A1:A3', x: 'Sheet1!B1:B3', y: 'Sheet1!C1:C3', size: 'Sheet1!D1:D3', texts: 'Sheet1!E1:E3' }
 for (const count of [1, 10, 100]) {
@@ -21,7 +23,7 @@ for (const count of [1, 10, 100]) {
       ok(cells)
       reads++
       bytes += Buffer.byteLength(JSON.stringify(cells))
-      return { ...cells, artifact: ArtifactId.parse(id), address: Address.parse(address), revision }
+      return { ...cells, artifact: artifactId(id), address: addressIn(address), revision }
     })
     const change = (book, size) => edit(sheet, book, 'setCells', { at: 'Sheet1!A1', values: [['a', 1, 2, size, 'East'], ['b', 2, 3, 4, 'West'], ['c', 3, 4, 5, 'North']] }, context)
     for (let i = 1; i <= count; i++) {

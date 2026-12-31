@@ -10,7 +10,7 @@ const settings = taking({
   print: Schema.optional(Schema.Boolean),
   order: Schema.optional(order),
 })
-export const SetLayer = taking({ ...settings.fields, revision: Schema.Natural })
+export const SetLayer = record({ ...settings.fields, revision: Schema.Natural })
 export type SetLayer = typeof SetLayer.Encoded
 export interface Layer {
   readonly id: LayerId

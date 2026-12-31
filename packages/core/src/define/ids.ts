@@ -121,17 +121,17 @@ export function counting<const Name extends string>(name: Name): Schema.Codec<nu
 export function counting(_name: string): Schema.Codec<number, number> {
   return Schema.Natural
 }
-export const record = <const Shape extends Schema.Struct.Fields>(shape: Shape) => exactly(shape)
-export const told = <const Shape extends Schema.Struct.Fields>(shape: Shape) => Schema.Struct(shape)
-export const listOf = <T extends Schema.Constraint>(item: T) => Schema.Array(item)
+const kept = { readOnly: true }
+export const record = <const Shape extends Schema.Struct.Fields>(shape: Shape) => exactly(shape).annotate(kept)
+export const told = <const Shape extends Schema.Struct.Fields>(shape: Shape) => Schema.Struct(shape).annotate(kept)
+export const listOf = <T extends Schema.Constraint>(item: T) => Schema.Array(item).annotate(kept)
 
 export type NonEmpty<T> = readonly [T, ...T[]]
-export const nonEmpty = <S extends Schema.Constraint>(item: S) => Schema.TupleWithRest(Schema.Tuple([item]), [item])
+export const nonEmpty = <S extends Schema.Constraint>(item: S) =>
+  Schema.TupleWithRest(Schema.Tuple([item]), [item]).annotate(kept)
 const differ = (list: readonly unknown[]): boolean => new Set(list).size === list.length
 export const someOf = <S extends Schema.Codec<string, unknown>>(id: S) =>
-  Schema.TupleWithRest(Schema.Tuple([id]), [id]).check(
-    Schema.makeFilter((list: readonly unknown[]) => differ(list), { message: 'The same one twice' }),
-  )
+  nonEmpty(id).check(Schema.makeFilter((list: readonly unknown[]) => differ(list), { message: 'The same one twice' }))
 export function each<T, U>(list: NonEmpty<T>, make: (item: T) => U): NonEmpty<U> {
   const [first, ...rest] = list
   return [make(first), ...rest.map(make)]

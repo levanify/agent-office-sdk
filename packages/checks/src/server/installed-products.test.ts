@@ -15,6 +15,14 @@ const choices = Schema.Struct({
   required: byDefault(Schema.Array(Schema.String), []),
 })
 const action = Schema.Struct({ input: choices, does: Schema.String })
+const kinds = Schema.Struct({
+  reply: Schema.Struct({
+    properties: Schema.Struct({
+      type: Schema.Struct({ 'x-known': Schema.Array(Schema.String), description: Schema.String }),
+    }),
+  }),
+})
+const known = Schema.Struct({ actions: Schema.Struct({ create: kinds, fetch: kinds }) })
 const catalog = Schema.Struct({ actions: Schema.Struct({ create: action, search: action }) })
 const tools = Schema.Struct({
   result: Schema.Struct({
@@ -37,6 +45,14 @@ it('T13 T20 keeps creation and search choices local to the installed providers [
     expect(search.input.properties.type.enum).toEqual([...installed, 'folder'])
     expect(create.input.required).toContain('type')
     expect(search.input.required).not.toContain('type')
+    const said = Schema.decodeUnknownSync(known)(
+      describeAll(contract, 'now', registryOf(all.filter((t) => installed.includes(t.name))), []),
+    ).actions
+    for (const { reply } of [said.create, said.fetch])
+      expect(reply.properties.type).toEqual({
+        'x-known': [...installed, 'folder', 'workspace'],
+        description: 'One of ' + [...installed, 'folder', 'workspace'].join(', ') + ', or a word we add later',
+      })
   }
   expect(Schema.decodeUnknownSync(choices)(contract.inputOf('create')).properties.type.enum).toEqual([
     ...fileKinds,

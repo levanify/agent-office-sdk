@@ -77,9 +77,7 @@ function limits(ast: SchemaAST.AST): Described {
       : { ...out, allOf: [pattern, ...more].map((one) => ({ pattern: one })) }
 }
 function oneOf(choices: readonly Literal[]): Described {
-  const [only] = choices,
-    kinds = new Set(choices.map((c) => typeof c))
-  if (choices.length === 1) return { type: typeof only, const: only }
+  const kinds = new Set(choices.map((c) => typeof c))
   return { ...(kinds.size === 1 ? { type: [...kinds].join('') } : {}), enum: [...choices] }
 }
 function flatKinds(branches: readonly Described[]): Described {
@@ -132,6 +130,10 @@ class Writing {
       (Object.hasOwn(saidOf(ast), 'default') ? this.#side === 'output' : !SchemaAST.isOptional(ast))
     )
   }
+  #field(ast: SchemaAST.AST): Described {
+    const inner = withoutUndefined(ast)
+    return inner === ast ? this.of(ast) : { ...this.of(inner), ...wordsOf(ast) }
+  }
   #fields(ast: SchemaAST.Objects): Described {
     const required = ast.propertySignatures.filter(({ type }) => this.#isAsked(type)).map(({ name }) => String(name)),
       open = ast.indexSignatures.find(({ type }) => type._tag !== 'Never')
@@ -139,12 +141,7 @@ class Writing {
       return { type: 'object', propertyNames: this.of(open.parameter), additionalProperties: this.of(open.type) }
     return {
       type: 'object',
-      properties: Object.fromEntries(
-        ast.propertySignatures.map(({ name, type }) => [
-          String(name),
-          { ...this.of(withoutUndefined(type)), ...wordsOf(type) },
-        ]),
-      ),
+      properties: Object.fromEntries(ast.propertySignatures.map(({ name, type }) => [String(name), this.#field(type)])),
       ...(required.length === 0 ? {} : { required }),
       ...(isClosed(ast) || (open === undefined && this.#side === 'output') ? { additionalProperties: false } : {}),
       ...(open === undefined ? {} : { additionalProperties: this.of(open.type) }),
@@ -171,6 +168,7 @@ class Writing {
     return ast.options?.mode === 'oneOf' ? { oneOf: branches } : flatKinds(branches)
   }
   #itself(ast: SchemaAST.AST): Described {
+    if (ast._tag === 'Literal') return { type: typeof ast.literal, const: ast.literal }
     const choices = choicesOf(ast)
     if (choices !== undefined) return oneOf(choices)
     switch (ast._tag) {

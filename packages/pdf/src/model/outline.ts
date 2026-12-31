@@ -1,4 +1,5 @@
 import {
+  listOf,
   readAs,
   Amount,
   lastingId,
@@ -22,10 +23,10 @@ const entry = record({
   depth,
 })
 export type Bookmark = typeof entry.Type
-export const Bookmarks = Schema.Array(entry).check(Schema.isMaxLength(512))
+export const Bookmarks = listOf(entry).check(Schema.isMaxLength(512))
 export const SetBookmarks = record({ revision: Schema.Natural, entries: Bookmarks })
 export type SetBookmarks = typeof SetBookmarks.Type
-export const Outline = Schema.Array(
+export const Outline = listOf(
   record({ title: Title, target: Target, depth: depth.pipe(Schema.decodeTo(Amount)) }),
 ).check(Schema.isMaxLength(512))
 export type Outline = typeof Outline.Type
