@@ -86,7 +86,8 @@ export class Library<E extends Extension = never> {
   #forWorkspace() {
     const requireKind = (kind: EntryKind): EntryKind<E> => {
       const available = this.#kinds.find((candidate) => candidate === kind)
-      if (available === undefined) throw new Failure('unsupported', 'This editor is not installed in this workspace')
+      if (available === undefined)
+        throw new Failure({ reason: 'unsupported', message: 'This editor is not installed in this workspace' })
       return available
     }
     const registered = (entry: Entry): Entry<E> => ({ ...entry, kind: requireKind(entry.kind) })
@@ -111,7 +112,7 @@ export class Library<E extends Extension = never> {
       creation: this.#creation,
       create: async (type: EditorKind | 'folder', title: string, into: string | undefined) => {
         const kind = requireKind(type)
-        if (kind === 'workspace') throw new Failure('unsupported', 'Create a file or folder here')
+        if (kind === 'workspace') throw new Failure({ reason: 'unsupported', message: 'Create a file or folder here' })
         return this.create(kind, title, into)
       },
       rename: async (entry: Entry, title: string, workspace: string) =>
@@ -220,12 +221,12 @@ export class Library<E extends Extension = never> {
     (await this.#sent(file, into, delimited)).make()
   async #sent(file: Chosen, into: string | undefined, delimited: DelimitedInput | undefined) {
     if (delimited !== undefined && !/\.(csv|tsv)$/i.test(file.name))
-      throw new Failure('invalid', 'Choose a CSV or TSV file')
+      throw new Failure({ reason: 'invalid', message: 'Choose a CSV or TSV file' })
     const available = this.#creation.view()
     const requested = kindOfName(file.name, available.state === 'ready' ? available.value : [])
     const kind = this.#kinds.find((item) => item === requested)
     if (kind === undefined || kind === 'folder' || kind === 'workspace')
-      throw new Failure('unsupported', `${file.name} is not a supported file in this workspace`)
+      throw new Failure({ reason: 'unsupported', message: `${file.name} is not a supported file in this workspace` })
     const { check } = Calls.callerOf(this.#wire.calls)
     const from = await this.#wire.sendFile(file, into),
       title = file.name.replace(/\.[^.]+$/, '')
@@ -248,7 +249,7 @@ export class Library<E extends Extension = never> {
   }
   readonly copy = async (entry: Entry<E>, into: string | undefined): Promise<Outcome> => {
     const kind = editorKinds.find((k) => k === entry.kind)
-    if (kind === undefined) throw new Failure('unsupported', 'Only files can be copied')
+    if (kind === undefined) throw new Failure({ reason: 'unsupported', message: 'Only files can be copied' })
     const made = await this.#wire.calls.act('create', {
       type: kind,
       title: `${entry.title} (copy)`.slice(0, 255),

@@ -40,7 +40,7 @@ export function webDoor(server: string, token: () => string | undefined, browser
         authenticated =
           new URL(whole).origin === new URL(base).origin && !(method === 'GET' && path === '/v1/description'),
         key = authenticated ? token() : undefined
-      const answer = await fetch(whole, {
+      const { answer, bytes } = await fetch(whole, {
         method,
         credentials: authenticated && browserSession && key === undefined ? 'include' : 'omit',
         signal: AbortSignal.timeout(longest),
@@ -50,14 +50,16 @@ export function webDoor(server: string, token: () => string | undefined, browser
           ...(connection === undefined || !authenticated ? {} : { [connectionHeader]: connection }),
         },
         ...(body === undefined ? {} : { body: typeof body === 'string' ? body : new Uint8Array(body) }),
-      }).catch((error: unknown) => {
-        throw error instanceof DOMException && error.name === 'TimeoutError' ? noAnswer() : offline()
       })
+        .then(async (answer) => ({ answer, bytes: new Uint8Array(await answer.arrayBuffer()) }))
+        .catch((error: unknown) => {
+          throw error instanceof DOMException && error.name === 'TimeoutError' ? noAnswer() : offline()
+        })
       return {
         status: answer.status,
         header: (name) => answer.headers.get(name) ?? undefined,
-        text: () => answer.text(),
-        bytes: async () => new Uint8Array(await answer.arrayBuffer()),
+        text: () => Promise.resolve(new TextDecoder().decode(bytes)),
+        bytes: () => Promise.resolve(bytes),
       }
     },
     dial: (path, heard) => {

@@ -137,7 +137,7 @@ export class OpenFiles<E extends Extension> {
   }
   readonly finished = async (id: string): Promise<void> => {
     const end = (await this.#hostOf(id)?.finish()) ?? this.#standing(id)
-    if (!end.done) throw new Failure('unsaved', end.why)
+    if (!end.done) throw new Failure({ reason: 'unsaved', message: end.why })
   }
   readonly leave = (id: string): void => {
     const host = this.#hostOf(id),
@@ -283,7 +283,10 @@ export class OpenFiles<E extends Extension> {
       const kind = this.#kinds.find((k) => k === about.type)
       const load = kind === undefined ? undefined : this.#openers[kind]
       if (kind === undefined || load === undefined)
-        throw new Failure('unsupported', 'This version of the page cannot show this kind of file. Reload the page')
+        throw new Failure({
+          reason: 'unsupported',
+          message: 'This version of the page cannot show this kind of file. Reload the page',
+        })
       this.#workspace.library.learn({ id, kind, title: about.title ?? snapshot.title })
       const [open, serverDoes] = await Promise.all([load(), this.#editsOf(kind, id)])
       if (!current()) return
