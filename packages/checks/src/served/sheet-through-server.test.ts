@@ -1,10 +1,11 @@
 import { readFile } from 'node:fs/promises'
-import { isRefusal, type Refusal } from '@office/core'
+import { isRefusal } from '@office/core'
 import { loadFonts } from '@office/draw'
 import { picturePainter, spreadsheets, type Office, type Reply } from '@office/server'
 import { readWorkbook } from '@office/sheet'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { Schema } from 'effect'
+import { send } from './sheet-through-server.cases.ts'
 import { overHttp } from '../server/over-http.ts'
 import { askMcp, overMcp } from '../server/over-mcp.ts'
 import {
@@ -66,23 +67,6 @@ describe('a spreadsheet on the real server', () => {
     expect(answer.status).toBe(200)
     return new Uint8Array(await answer.arrayBuffer())
   }
-  const send = (
-    who: Caller,
-    id: string,
-    look: Reply,
-    edits: readonly object[],
-    base = numberIn(look),
-  ): Promise<Reply | Refusal> =>
-    who.send('edit', {
-      id,
-      changeId: who.changeId(),
-      request: idIn(look, 'request'),
-      seen: [idIn(look, 'seen')],
-      reliedOn: [idIn(look, 'seen')],
-      baseRevision: base,
-      edits,
-    })
-
   it('U01 exposes file capabilities alongside edit schemas to a read-only agent', async () => {
     const id = await budget(acme.boss, 'Discover'),
       agent = await agentOf(acme.boss, true)
