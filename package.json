@@ -29,6 +29,7 @@
     "second-look": "bun --no-env-file --no-install packages/checks/factory/second-look.ts",
     "fails-first": "bun --no-env-file --no-install packages/checks/factory/fails-first.ts",
     "gate": "bun --no-env-file --no-install packages/checks/factory/gate.ts",
+    "evidence:renew": "bun --no-env-file --no-install packages/checks/factory/renew-evidence.ts",
     "nightly": "bun --no-env-file --no-install packages/checks/factory/nightly.ts",
     "drill": "bun --no-env-file --no-install packages/checks/factory/drill.ts",
     "customer": "bun --no-env-file --no-install packages/checks/factory/customer.ts",
