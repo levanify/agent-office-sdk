@@ -17,6 +17,8 @@ interface Position {
   readonly reported?: string
   readonly at: string
   readonly key: Place
+  readonly named?: true
+  readonly only?: 'row' | 'column'
   readonly number: number
 }
 const follows = (look: Sight, p: Position) => (look.behind & (1n << BigInt(p.number))) !== 0n
@@ -36,38 +38,61 @@ function address(type: History['type'], text: string): string | undefined {
     ? text
     : undefined
 }
-const targets: ReadonlySet<string> = new Set([
-  'at',
-  'on',
-  'slide',
-  'slides',
-  'shape',
-  'source',
-  'shapes',
-  'picture',
-  'table',
-  'chart',
-  'targets',
-  'cell',
-  'range',
-  'from',
-  'to',
-  'after',
-  'before',
-  'place',
-  'rows',
-  'columns',
+const words: ReadonlySet<string> = new Set([
+  'text',
+  'texts',
+  'title',
+  'content',
+  'paragraph',
+  'quote',
+  'find',
+  'replacement',
+  'note',
+  'notes',
+  'description',
+  'header',
+  'footer',
+  'named',
+  'address',
 ])
-function* addresses(edit: Readonly<Record<string, unknown>>): Iterable<string> {
-  for (const [field, entry] of Object.entries(edit)) {
-    if (!targets.has(field) && field !== 'where' && field !== 'scope' && field !== 'builds') continue
-    const entries: readonly unknown[] = Array.isArray(entry) ? entry : [entry]
-    for (const value of entries) {
-      if (typeof value === 'string') yield value
-      else if (value !== null && typeof value === 'object') yield* addresses(Object.fromEntries(Object.entries(value)))
-    }
+const namesOrRanges: ReadonlySet<string> = new Set([
+  'name',
+  'label',
+  'labels',
+  'outerLabels',
+  'values',
+  'series',
+  'point',
+  'x',
+  'y',
+])
+function* stringsIn(value: unknown, field = ''): Iterable<readonly [string, string]> {
+  if (typeof value === 'string') yield [field, value]
+  else if (Array.isArray(value)) for (const one of value) yield* stringsIn(one, field)
+  else if (typeof value === 'object' && value !== null && (field === '' || !('artifact' in value)))
+    for (const [name, entry] of Object.entries(value)) yield* stringsIn(entry, name)
+}
+const sheetOf = (text: string): string => text.slice(0, text.lastIndexOf('!') + 1)
+function* cellsIn(formula: string, sheet: string): Iterable<string> {
+  const code = formula.replaceAll(/"(?:[^"]|"")*"/g, '""')
+  for (const [ref] of code.matchAll(
+    /(?<![\w.\]])(?:(?:'(?:[^']|'')+'|[\p{L}_][\p{L}\p{N}_.]*)!)?\$?[a-z]{1,3}\$?\d{1,7}(?::\$?[a-z]{1,3}\$?\d{1,7})?(?![\w(!.])/giu,
+  ))
+    yield ref.includes('!') ? ref : sheet + ref
+}
+function* addresses(type: History['type'], edit: RawEdit): Iterable<string> {
+  const all = [...stringsIn(edit)]
+  const sheet = all.map(([, text]) => sheetOf(text)).find((s) => s !== '') ?? ''
+  for (const [field, text] of all) {
+    if (type === 'spreadsheet' && text.startsWith('=')) yield* cellsIn(text, sheet)
+    else if (!words.has(field) && (!namesOrRanges.has(field) || (type === 'spreadsheet' && text.includes('!'))))
+      yield text
   }
 }
+const counted = (type: History['type'], text: string): boolean =>
+  type === 'document' &&
+  !/^[a-z]_/.test(text) &&
+  /\b(?:paragraph|table|section|picture|chart|footnote|endnote|contents|link)\s+\d+/i.test(text)
 function observe(file: History, read: Sight, asked: readonly string[]): Position[] {
   const seen = new Map<string, Place>()
   for (const mark of read.marks) {
@@ -77,19 +102,51 @@ function observe(file: History, read: Sight, asked: readonly string[]): Position
     const key = file.placeOf(at)
     if (key !== undefined) seen.set(at, key)
   }
-  if (file.type === 'spreadsheet' && file.clashes !== undefined) {
-    const shown = read.marks.map((m) => ({ uses: placeFrom(m), what: 'content' as const }))
+  const out: Position[] = [...seen].map(([at, key]) => ({ at, key, number: read.number }))
+  if (file.clashes === undefined || file.type === 'deck') return out
+  const { clashes } = file
+  const shows = (key: string): boolean => clashes(shown, [{ writes: placeFrom(key), what: 'content' }])
+  const shown = read.marks.map((m) => ({ uses: placeFrom(m), what: 'content' as const }))
+  if (file.type === 'document') {
     for (const text of asked) {
-      for (const at of ends(text)) {
-        if (seen.has(at)) continue
-        const key = file.placeOf(at)
-        if (key !== undefined && file.clashes(shown, [{ writes: key, what: 'content' }]))
-          seen.set(file.shownAt(key) ?? at, key)
-      }
+      const at = text.trim()
+      if (address(file.type, at) !== undefined || seen.has(at)) continue
+      const key = file.placeOf(at)
+      if (key !== undefined && shows(key)) out.push({ at, key, number: read.number, named: true })
     }
+    return out
   }
-  return [...seen].map(([at, key]) => ({ at, key, number: read.number }))
+  const lines = linesOf(read.marks)
+  for (const at of asked.flatMap(ends)) {
+    const key = seen.has(at) ? undefined : file.placeOf(at)
+    if (key === undefined) continue
+    const [sheet, rows, columns] = key.split('/')
+    const row = shows(key) || lines.columns.some((c) => shows(`${sheet}/${rows}/${c}`))
+    const column = shows(key) || lines.rows.some((l) => shows(`${sheet}/${l}/${columns}`))
+    if (row || column)
+      out.push({
+        at: file.shownAt(key) ?? at,
+        key,
+        number: read.number,
+        ...(row && column ? {} : { only: row ? ('row' as const) : ('column' as const) }),
+      })
+  }
+  return out
 }
+function linesOf(marks: readonly string[]): { readonly rows: readonly string[]; readonly columns: readonly string[] } {
+  const parts = marks.map((m) => m.split('/')).filter((p) => p.length === 3)
+  const wide = parts.filter(([, rows = '', columns = '']) => isWide(rows) || isWide(columns))
+  const kept = wide.length > 0 ? wide : parts
+  return { rows: [...new Set(kept.map((p) => p[1] ?? ''))], columns: [...new Set(kept.map((p) => p[2] ?? ''))] }
+}
+const isWide = (span: string): boolean => {
+  const [first, last] = span.split(':')
+  return first !== last
+}
+const isSame = ({ key, only }: Position, now: Place | undefined): boolean =>
+  only === undefined || now === undefined
+    ? key === now
+    : key.split('/')[only === 'row' ? 1 : 2] === now.split('/')[only === 'row' ? 1 : 2]
 function positions(file: History, reads: readonly Sight[], asked: readonly string[]): Position[] {
   let seen: Position[] = []
   for (let i = 0; i < reads.length; i++) {
@@ -113,14 +170,22 @@ function positions(file: History, reads: readonly Sight[], asked: readonly strin
       }
       const { added, known } = file.asOf(read.revision - 1, () => ({
         added: [...marks].filter((m) => file.shownAt(placeFrom(m)) === undefined),
-        known: new Set(seen.filter((p) => follows(read, p) && file.shownAt(p.key) === p.at)),
+        known: new Set(
+          seen.filter(
+            (p) => follows(read, p) && (p.named === true ? file.placeOf(p.at) === p.key : file.shownAt(p.key) === p.at),
+          ),
+        ),
       }))
       seen = file.asOf(last.revision, () => {
         const moved = seen.flatMap((p) => {
           if (!follows(read, p)) return [p]
+          if (p.named === true) {
+            const key = known.has(p) ? file.placeOf(p.at) : p.key
+            return key === undefined ? [] : [{ ...p, key, number: known.has(p) ? last.number : p.number }]
+          }
           const at = file.shownAt(p.key)
           if (!known.has(p)) return [{ ...p, reported: at ?? 'deleted' }]
-          return at === undefined ? [] : [{ at, key: p.key, number: last.number }]
+          return at === undefined ? [] : [{ ...p, at, number: last.number }]
         })
         const occupied = new Set(moved.map((p) => p.at))
         return moved.concat(observe(file, { ...last, marks: added }, []).filter((p) => !occupied.has(p.at)))
@@ -131,7 +196,8 @@ function positions(file: History, reads: readonly Sight[], asked: readonly strin
 }
 function movements(file: History, seen: readonly Position[]): string[] {
   const moved = new Map<string, string>()
-  for (const { key, at, reported } of seen) {
+  for (const { key, at, reported, named, only } of seen) {
+    if (named === true || only !== undefined) continue
     const now = file.shownAt(key) ?? 'deleted'
     if (now !== at && now !== reported) moved.set(at, now)
   }
@@ -160,7 +226,9 @@ export function checkOrder(
   base: number,
   edits: readonly RawEdit[],
 ): Refusal | (() => string[]) {
-  const asked = [...new Set(edits.flatMap((e) => [...addresses(e)]).filter((t) => address(file.type, t) !== undefined))]
+  const asked = [...new Set(edits.flatMap((e) => [...addresses(file.type, e)]))].filter(
+    (text) => address(file.type, text) !== undefined || counted(file.type, text),
+  )
   const onlyReadLater = !reads.some((read) => read.revision <= base)
   if (onlyReadLater) return () => []
   const seen = positions(file, reads, asked)
@@ -169,12 +237,11 @@ export function checkOrder(
   const names = Map.groupBy(seen, (p) => p.at)
   const refusal = file.asOf(base, () => {
     for (const text of asked) {
-      const at = address(file.type, text)
-      if (at === undefined) continue
+      const at = address(file.type, text) ?? text.trim()
       for (const part of file.type === 'spreadsheet' ? ends(at) : [at]) {
         const now = file.placeOf(part),
-          here = now === undefined ? part : (file.shownAt(now) ?? part)
-        const was = names.get(here)?.find((p) => p.key !== now)
+          here = now === undefined || counted(file.type, at) ? part : (file.shownAt(now) ?? part)
+        const was = names.get(here)?.find((p) => !isSame(p, now))
         if (was === undefined) continue
         const label = (key: Place) => file.nameOf?.(key) ?? key
         const readAt = later.get(was.number)
