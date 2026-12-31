@@ -2894,7 +2894,7 @@
     {
       "path": "packages/draw/src/changing/chart-step.ts",
       "before": "6eb212ac2c263f9bc6cfda97417037a58d0f8dbc999935d258bff3cf0f8be8e1",
-      "now": "2211b04ab5ab31f51337e5e84684f7eae49a528edb3de63b442e0fa91bee97a8"
+      "now": "99675bbaeb7c04ba325868e16626b220179791bd590022f7f1382959abe15320"
     },
     {
       "path": "packages/deck/src/read/shape-words.ts",
@@ -2940,6 +2940,11 @@
       "path": "packages/deck/src/model/changes.ts",
       "before": "b679a76c7675c228968764580bfb48bde445a6a1f2cc59f58c395b8f40f0b7ca",
       "now": "d758dd691239c8f080f1566a6b3f0b2d40a7841a67b584a2d3137faccc5b411f"
+    },
+    {
+      "path": "packages/draw/src/charts/change-kind.ts",
+      "before": "f0f1eecc54176d2e230ea0f792340a1ab793003e5a6f65822d2ed03b51911080",
+      "now": "f225c6e6abb4083654929f51d19bc34ced476f3e38e10021369ecf2a6af01b36"
     }
   ]
 }
