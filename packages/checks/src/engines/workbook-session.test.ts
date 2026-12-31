@@ -22,7 +22,7 @@ import {
   redPicture,
   blackPicture,
   oneNumber,
-} from './workbook-session.cases.ts'
+} from './workbooks-to-try.ts'
 import { fontFolder } from '../access/office-with-real-files.ts'
 
 it('U01 S10 edits a named range, renders the result, reopens Office bytes and undoes one batch', async () => {

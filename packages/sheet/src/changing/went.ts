@@ -12,6 +12,7 @@ export const wentFields = () => ({
   parts: listOf(record({ from: Schema.optional(blockFields()), to: Schema.optional(blockFields()) })),
 })
 export const Went = Schema.suspend(() => record(wentFields()))
+const readWent = Schema.decodeUnknownSync(Went)
 export type Went = typeof Went.Type
 type Part = Went['parts'][number]
 
@@ -34,9 +35,7 @@ export const wentIn = (recorded: Pick<Recorded, 'edits' | 'undo'>): string | und
 function stepsIn(recorded: unknown): readonly Went[] {
   const its = readAs(InUndo, recorded)
   return Result.isSuccess(its)
-    ? its.success.steps.flatMap(({ do: what, ...went }) =>
-        what === 'went' ? [Schema.decodeUnknownSync(Went)(went)] : [],
-      )
+    ? its.success.steps.flatMap(({ do: what, ...went }) => (what === 'went' ? [readWent(went)] : []))
     : []
 }
 const waysIn = ({ edits, undo }: Pick<Recorded, 'edits' | 'undo'>): readonly Went[] =>

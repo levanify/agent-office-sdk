@@ -6,6 +6,7 @@ import type { WorkbookReader } from '../model/workbook.ts'
 import type { Crossing } from './crossing.ts'
 import type { SheetPair } from './structure.ts'
 import type { Taking } from './taking.ts'
+const readCommentId = Schema.decodeUnknownSync(CommentId)
 
 type Reply = Comment['replies'][number]
 interface Said {
@@ -80,7 +81,7 @@ export function takeComments(
   }
   for (const s of came) {
     if (gaveOf.has(s)) continue
-    const id = Schema.decodeUnknownSync(CommentId)(`m_${taking.ids.next()}`),
+    const id = readCommentId(`m_${taking.ids.next()}`),
       root = roots.get(s.root),
       { by, byName, when, text } = s.its,
       said = { id, by, byName, when, text }

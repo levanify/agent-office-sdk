@@ -14,6 +14,7 @@ import * as pdf from '@office/pdf'
 import * as pdfEditor from '@office/pdf/editor'
 import * as react from '@office/react'
 import * as server from '@office/server'
+import * as serverEffect from '@office/server/effect'
 import * as sheet from '@office/sheet'
 import * as sheetEditor from '@office/sheet/editor'
 import { expect, it } from 'vitest'
@@ -40,6 +41,7 @@ const modules: Readonly<Record<string, object>> = {
   '@office/pdf/editor': pdfEditor,
   '@office/react': react,
   '@office/server': server,
+  '@office/server/effect': serverEffect,
   '@office/sheet': sheet,
   '@office/sheet/editor': sheetEditor,
 }
@@ -72,7 +74,7 @@ async function commands(): Promise<readonly string[]> {
   const image = await read('packaging/image.mjs'),
     inImage = /for \(const name of \[([^\]]+)\]/.exec(image)?.[1]?.match(/[a-z-]+/g) ?? [],
     texts = await Promise.all(inImage.map(async (name) => [name, await read(`app/src/server/${name}.ts`)] as const)),
-    runs = texts.filter(([, text]) => /^await \w+\(/m.test(text)).map(([name]) => `server/${name}.js`),
+    runs = texts.filter(([, text]) => /^(?:await \w+|command)\(/m.test(text)).map(([name]) => `server/${name}.js`),
     steps = [...(await read('app/src/server/move.ts')).matchAll(/what === '(\w+)'/g)].map(([, step]) => step),
     scripts = (await readdir(`${root}packaging/container`)).filter((name) => name.endsWith('.sh')),
     licence = /\[((?:'\w+'(?:, )?)+)\]\.includes\(what\)/.exec(await read('packaging/licence.mjs'))?.[1]?.match(/\w+/g)

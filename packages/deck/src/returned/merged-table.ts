@@ -26,6 +26,7 @@ import { sameMeaning, valueAt } from './same-meaning.ts'
 import { wordsIn } from './saving-program.ts'
 import { overMaybe } from './three-way.ts'
 import type { Precision } from './without-noise.ts'
+const readTableRowId = Schema.decodeUnknownSync(TableRowId)
 
 export interface TableOn {
   readonly table: Element
@@ -269,10 +270,7 @@ export function mergedTable({ mine, gave, came, precision, marks, ids }: ThreeTa
   const changed = new Set(cells.map((c) => c.cell.row)),
     twins = rows.twins
       .filter((group) =>
-        group.some(
-          (i) =>
-            rows.nowOf[i] === undefined || changed.has(names.rows[i] ?? Schema.decodeUnknownSync(TableRowId)('w_0')),
-        ),
+        group.some((i) => rows.nowOf[i] === undefined || changed.has(names.rows[i] ?? readTableRowId('w_0'))),
       )
       .flatMap((group) =>
         group.flatMap((i) => {

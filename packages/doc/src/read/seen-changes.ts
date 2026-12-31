@@ -13,6 +13,8 @@ import { SettledBlocks } from '../model/reference-numbers.ts'
 import { touchesOf } from '../model/step-touches.ts'
 import { KeptBytes, keptBlocks, keptXml, keyOf, markOfTree, Steps, type Step } from '../model/steps.ts'
 import { add, idOf, sameTree } from '../model/tree.ts'
+const readPartPath = Schema.decodeUnknownSync(PartPath),
+  readSlotKey = Schema.decodeUnknownSync(SlotKey)
 
 const again = 'open it again'
 export function partsOf(doc: DocReader): ReadonlyMap<string, Part> {
@@ -118,14 +120,14 @@ function treeCompared(id: BlockId, before: Element, after: Element): readonly St
 }
 
 const storedRelation = (r: Part['relations'][number]) => ({
-  id: Schema.decodeUnknownSync(SlotKey)(r.id),
+  id: readSlotKey(r.id),
   type: Schema.decodeUnknownSync(UserText)(r.type),
   target: Schema.decodeUnknownSync(UserText)(r.target),
   external: r.external,
 })
 const whole = (path: string, { type, relations, content }: Part): Step => ({
   kind: 'part',
-  path: Schema.decodeUnknownSync(PartPath)(path),
+  path: readPartPath(path),
   part: {
     type: Schema.decodeUnknownSync(UserText)(type),
     relations: relations.map(storedRelation),
@@ -181,10 +183,10 @@ function partCompared(
       first: relations.map((r): Step => ({
         kind: 'relation',
         path,
-        id: Schema.decodeUnknownSync(SlotKey)(r.id),
+        id: readSlotKey(r.id),
         to: storedRelation(r),
       })),
-      last: gone.map((r): Step => ({ kind: 'relation', path, id: Schema.decodeUnknownSync(SlotKey)(r.id), to: null })),
+      last: gone.map((r): Step => ({ kind: 'relation', path, id: readSlotKey(r.id), to: null })),
     },
     all = (): Steplist => ({ first: [whole(path, two)], blocks: [], last: [] })
   if (one.type !== two.type) return path === after.main ? again : all()
@@ -270,13 +272,7 @@ export function seenChanges(recorded: Recorded, before: ShownDoc, after: ShownDo
     last: Step[] = []
   if (before.doc.main !== after.doc.main) return again
   for (const path of new Set([...before.doc.paths, ...after.doc.paths])) {
-    const found = partCompared(
-      Schema.decodeUnknownSync(PartPath)(path),
-      before.doc.part(path),
-      after.doc.part(path),
-      before.doc,
-      after.doc,
-    )
+    const found = partCompared(readPartPath(path), before.doc.part(path), after.doc.part(path), before.doc, after.doc)
     if (found === again) return again
     first.push(...found.first)
     blocks.push(...found.blocks)

@@ -1,16 +1,14 @@
-import type { ArtifactType, FileKind, RawEdit } from '@office/core'
+import { type ArtifactType, type FileKind, type RawEdit, madeFirst } from '@office/core'
 import type { HasMargin } from '@office/draw'
 import { Lifetime } from '@office/draw/editor'
 import { joinedTypes, type Office } from '@office/server'
 import { Effect, Schema } from 'effect'
-import { madeFirst } from '@office/core'
 import { Calls } from '../../../react/src/connection/calls.ts'
 import { FileConnection } from '../../../react/src/connection/file-connection.ts'
 import { Wire } from '../../../react/src/connection/wire.ts'
 import type { Turns } from '../long-runs/turns.ts'
 import { FaultyDoor, noFaults, pause, type Faults, type Planned } from './faulty-door.ts'
 import { company, idIn, joins, makePlace, openOffice, type Caller, type Company, type Place } from './test-office.ts'
-import { promised } from '../../../react/src/connection/page-runner.ts'
 
 export interface Played<Reader extends HasMargin, Writer extends Reader> {
   readonly kind: FileKind
@@ -174,7 +172,7 @@ export class LiveFile<Reader extends HasMargin, Writer extends Reader> {
       const {
         person: { id: who, name: called },
       } = Schema.decodeUnknownSync(Signed)(
-        JSON.parse((await promised(calls.send({ method: 'GET', path: '/v1/me' }))).text()),
+        JSON.parse((await Effect.runPromise(calls.send({ method: 'GET', path: '/v1/me' }))).text()),
       )
       tabs.push({
         name,
@@ -186,7 +184,7 @@ export class LiveFile<Reader extends HasMargin, Writer extends Reader> {
           wire,
           id,
           kind: played.kind,
-          snapshot: await promised(wire.snapshot(id)),
+          snapshot: await Effect.runPromise(wire.snapshot(id)),
           me: { id: who, name: called, colour: '#1f5eff', connection: name },
           serverDoes: undefined,
           toReview: nothing,
@@ -280,7 +278,9 @@ export class LiveFile<Reader extends HasMargin, Writer extends Reader> {
         return says(`${name} sees another file than ${first.name} at revision ${revision}`)
     for (const server of ['the owner', 'a server that opens it again']) {
       const { door, life } = first,
-        theirs = await promised(new Wire(door, new Calls(door, life, nothing), Effect.succeed('')).snapshot(this.id)),
+        theirs = await Effect.runPromise(
+          new Wire(door, new Calls(door, life, nothing), Effect.succeed('')).snapshot(this.id),
+        ),
         faults = played.faults(theirs.bytes)
       if (theirs.revision !== revision || played.says(played.type.open(theirs.bytes)) !== here)
         return says(`${server} has another file at revision ${theirs.revision} than the browsers at ${revision}`)

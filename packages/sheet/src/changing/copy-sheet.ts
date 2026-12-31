@@ -6,18 +6,23 @@ import { loadFormula, storeFormula } from '../calculator/formula-text.ts'
 import { Axis } from '../model/axis.ts'
 import { bindSheet } from '../calculator/formula-tokens.ts'
 import type { Formula, FormulaPart, StoredFormula } from '../model/cell.ts'
-import { RuleId, TableId, columnKey, rowKey, type SheetId } from '../model/ids.ts'
+import { RuleId, TableId, columnKey, rowKey, type SheetId, DrawingId } from '../model/ids.ts'
 import { rangeTableId } from '../model/pivot-source.ts'
 import { filterOwner } from '../model/pivot-status.ts'
 import { readAreaName } from '../model/place.ts'
 import { type SheetParts } from '../model/sheet-parts.ts'
-import { DrawingId } from '../model/ids.ts'
 import { uniqueName } from '../model/table-area.ts'
 import { Sheet } from '../model/workbook.ts'
 import { formatRuleWith, inputRuleWith, tableWith } from './follow-parts.ts'
 import { words } from './lasting.ts'
 import type { Recording } from './recording.ts'
 import { tableCalled, withTokens } from './table-words.ts'
+const readDrawingId = Schema.decodeUnknownSync(DrawingId),
+  readKeptXml = Schema.decodeUnknownSync(KeptXml),
+  readLinkId = Schema.decodeUnknownSync(LinkId),
+  readRuleId = Schema.decodeUnknownSync(RuleId),
+  readSourceId = Schema.decodeUnknownSync(SourceId),
+  readTableId = Schema.decodeUnknownSync(TableId)
 
 export function copySheet(
   to: Recording,
@@ -75,25 +80,22 @@ export function copySheet(
     filter: parts.filter,
     inputRules: parts.inputRules.map((r, i) => ({
       ...inputRuleWith(r, kept),
-      id: Schema.decodeUnknownSync(RuleId)(`e_${seed}i${i}`),
+      id: readRuleId(`e_${seed}i${i}`),
     })),
     formatRules: parts.formatRules.map((r, i) => ({
       ...formatRuleWith(r, kept),
-      id: Schema.decodeUnknownSync(RuleId)(`e_${seed}f${i}`),
+      id: readRuleId(`e_${seed}f${i}`),
     })),
     tables: parts.tables.map((t, i) => {
       const { part: _part, ...table } = tableWith(t, kept)
-      const copy = Schema.decodeUnknownSync(TableId)(`b_${seed}${i}`)
+      const copy = readTableId(`b_${seed}${i}`)
       tables.set(t.id, copy)
       return { ...table, id: copy, name: words(renamed.get(t.name.toLowerCase()) ?? t.name) }
     }),
     drawings: parts.drawings.map((d, i) => {
-      const copy = Schema.decodeUnknownSync(DrawingId)(`g_${seed}${i}`)
+      const copy = readDrawingId(`g_${seed}${i}`)
       copies.set(d.id, copy)
-      const own =
-        d.chart === undefined
-          ? d
-          : { ...d, chart: Schema.decodeUnknownSync(KeptXml)(withoutHiddenNames(d.chart, book)) }
+      const own = d.chart === undefined ? d : { ...d, chart: readKeptXml(withoutHiddenNames(d.chart, book)) }
       return { ...followedChart(own, kept), id: copy }
     }),
     pivots: parts.pivots?.map(({ chart, filtersFrom, ...pivot }) => {
@@ -134,14 +136,14 @@ export function copySheet(
   to.citedLinks(
     links.flatMap((l, i) => {
       const at = copyOf(l.at),
-        link = Schema.decodeUnknownSync(LinkId)(`l_${seed}${i}`)
+        link = readLinkId(`l_${seed}${i}`)
       return at === undefined ? [] : [[link, { ...l, id: link, at: words(at) }] as const]
     }),
   )
   to.sources(
     sources.flatMap((s, i) => {
       const at = copyOf(s.at),
-        source = Schema.decodeUnknownSync(SourceId)(`o_${seed}${i}`)
+        source = readSourceId(`o_${seed}${i}`)
       return at === undefined ? [] : [[source, { ...s, id: source, at: words(at) }] as const]
     }),
   )

@@ -7,6 +7,7 @@ import { contentMark } from './encoding.ts'
 import type { SlideId } from './ids.ts'
 import type { SlideEntry } from './slides.ts'
 import { fieldIdOf } from './link-fields.ts'
+const readUserText = Schema.decodeUnknownSync(UserText)
 
 export const guid = (context: Pick<Context, 'ids'>): string =>
   fieldIdOf(`t_${contentMark(bytesOfText(context.ids.next()))}`)
@@ -46,13 +47,13 @@ export function sectionChanges(
     return [
       {
         kind: 'setSections',
-        sections: deck.sections.map((s) => (s === own ? { ...s, name: Schema.decodeUnknownSync(UserText)(text) } : s)),
+        sections: deck.sections.map((s) => (s === own ? { ...s, name: readUserText(text) } : s)),
         slides: [],
       },
     ]
   const next = {
-      id: Schema.decodeUnknownSync(UserText)(guid(context)),
-      name: Schema.decodeUnknownSync(UserText)(text),
+      id: readUserText(guid(context)),
+      name: readUserText(text),
     },
     moved = tail.map((s) => ({ slide: s.id, section: next.id }))
   if (own !== undefined)
@@ -60,8 +61,8 @@ export function sectionChanges(
       { kind: 'setSections', sections: deck.sections.flatMap((s) => (s === own ? [s, next] : [s])), slides: moved },
     ]
   const first = {
-      id: Schema.decodeUnknownSync(UserText)(guid(context)),
-      name: Schema.decodeUnknownSync(UserText)('Default Section'),
+      id: readUserText(guid(context)),
+      name: readUserText('Default Section'),
     },
     earlier = deck.slides.slice(0, index).map((s) => ({ slide: s.id, section: first.id }))
   return [

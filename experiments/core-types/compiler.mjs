@@ -8,7 +8,7 @@ import { createFileSystemLayer } from 'typescript/fs'
 
 const version = (name) => JSON.parse(readFileSync(join(modules, name, 'package.json'), 'utf8')).version
 export const here = dirname(fileURLToPath(import.meta.url)), modules = join(here, '../node_modules')
-export const ts = { ...ast, forEachChild: (node, visit) => node.forEachChild(visit) }, tsVersion = version('typescript'), zodVersion = version('zod')
+export const ts = { ...ast, forEachChild: (node, visit) => node.forEachChild(visit) }, tsVersion = version('typescript'), effectVersion = version('effect')
 const api = new API()
 
 /** The options that the real code will have. These are for an engine: it cannot even name the browser or Node.

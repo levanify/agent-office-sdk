@@ -1,18 +1,18 @@
 // Access is a file you hold, already opened with one role. There is no proof to pass around, so none can be reused,
 // copied or pointed at another file. These are classes with private parts, so a look-alike object is not accepted, and with
 // private constructors, so only the store makes them. One of them is never handed to another: copying names the file again.
-import { z } from 'zod'
-import { ArtifactId, Revision, lastingId, record, type NonEmpty } from './core.ts'
+import { Schema } from 'effect'
+import { ArtifactId, Revision, lastingId, nonEmpty, record, type NonEmpty } from './core.ts'
 
 export type Role = 'viewer' | 'commenter' | 'editor' | 'owner'
 /** One piece of work, such as one question to an agent. The server makes it, for one person in one app. Reads and writes both belong to one, and undoing it closes it. */
 export const RequestId = lastingId('RequestId', 'q_')
-export type RequestId = z.infer<typeof RequestId>
+export type RequestId = typeof RequestId.Type
 export const ChangeId = lastingId('ChangeId', 'h_')
-export type ChangeId = z.infer<typeof ChangeId>
+export type ChangeId = typeof ChangeId.Type
 /** What someone was shown: which place, at which revision, for which role, with its values, formulas, headings, units, rows and sources. Signed by the server, and good only for the person it was shown to. */
-export const Seen = z.string().brand<'Seen'>()
-export type Seen = z.infer<typeof Seen>
+export const Seen = Schema.String.pipe(Schema.brand('Seen'))
+export type Seen = typeof Seen.Type
 /** Content with everything this role may not see already taken out. Made only by the store. */
 export declare class Screened<R extends Role> { private constructor(); readonly #for: R; readonly seen: Seen; /** A copy. Changing it changes nothing. */ read(): Uint8Array }
 export declare class ReadableFile<R extends Role> {
@@ -63,11 +63,11 @@ export declare class Question { private constructor(); readonly #person: string;
 type Approved = { readonly delete: ApprovedDelete; readonly share: ApprovedShare }
 
 // ---------------------------------------------------------------- actions
-export interface Described<I, O> { readonly title: string; readonly input: z.ZodType<I>; readonly output: z.ZodType<O> }
+export interface Described<I, O> { readonly title: string; readonly input: Schema.Codec<I, unknown>; readonly output: Schema.Codec<O, unknown> }
 export interface Reads<R extends Role, I, O> extends Described<I, O> { readonly kind: 'reads'; readonly role: R }
 /** One action that shows different parts of a file. A viewer may see the content, and only an editor the history. So each part has its own role, its own answer and its own handler, which gets the file opened for that role. */
-export interface Part<R extends Role, O> { readonly role: R; readonly output: z.ZodType<O> }
-export interface ReadsParts<I, P extends Readonly<Record<string, Part<Role, unknown>>>> { readonly kind: 'reads_parts'; readonly title: string; readonly input: z.ZodType<I>; readonly parts: P }
+export interface Part<R extends Role, O> { readonly role: R; readonly output: Schema.Codec<O, unknown> }
+export interface ReadsParts<I, P extends Readonly<Record<string, Part<Role, unknown>>>> { readonly kind: 'reads_parts'; readonly title: string; readonly input: Schema.Codec<I, unknown>; readonly parts: P }
 export interface Writes<R extends 'commenter' | 'editor' | 'owner', I, O> extends Described<I, O> { readonly kind: 'writes'; readonly role: R }
 /** Looks across files, or makes a new one. Neither is about a file that exists already. */
 export interface Finds<I, O> extends Described<I, O> { readonly kind: 'finds' }
@@ -80,7 +80,7 @@ export interface PersonOnly<I, O> extends Described<I, O> { readonly kind: 'pers
 export interface NeedsPerson<I, O> extends Described<I, O> { readonly kind: 'needs_person'; readonly role: 'owner' }
 type Target = { readonly id: ArtifactId }
 export const reads = <const R extends Role, I extends Target, O>(a: Omit<Reads<R, I, O>, 'kind'>): Reads<R, I, O> => ({ ...a, kind: 'reads' })
-export const part = <const R extends Role, O>(role: R, output: z.ZodType<O>): Part<R, O> => ({ role, output })
+export const part = <const R extends Role, O>(role: R, output: Schema.Codec<O, unknown>): Part<R, O> => ({ role, output })
 export const readsParts = <I extends Target, const P extends Readonly<Record<string, Part<Role, unknown>>>>(a: Omit<ReadsParts<I, P>, 'kind'>): ReadsParts<I, P> => ({ ...a, kind: 'reads_parts' })
 export const writes = <const R extends 'commenter' | 'editor' | 'owner', I extends Target, O>(a: Omit<Writes<R, I, O>, 'kind'>): Writes<R, I, O> => ({ ...a, kind: 'writes' })
 export const finds = <I, O>(a: Omit<Finds<I, O>, 'kind'>): Finds<I, O> => ({ ...a, kind: 'finds' })
@@ -89,19 +89,19 @@ export const undoes = <I, O>(a: Omit<Undoes<I, O>, 'kind'>): Undoes<I, O> => ({ 
 export const personOnly = <I, O>(a: Omit<PersonOnly<I, O>, 'kind'>): PersonOnly<I, O> => ({ ...a, kind: 'person_only' })
 export const needsPerson = <I extends Target, O>(a: Omit<NeedsPerson<I, O>, 'kind' | 'role'>): NeedsPerson<I, O> => ({ ...a, kind: 'needs_person', role: 'owner' })
 
-const target = record({ id: ArtifactId }), done = record({ done: z.literal(true) }), waiting = record({ status: z.literal('waiting_for_approval'), approvalUrl: z.string() }), listOf = <T extends z.ZodType>(item: T) => z.array(item).readonly()
+const target = record({ id: ArtifactId }), done = record({ done: Schema.Literal(true) }), waiting = record({ status: Schema.Literal('waiting_for_approval'), approvalUrl: Schema.String }), listOf = <T extends Schema.Constraint>(item: T) => Schema.Array(item)
 export const actions = {
-  search: finds({ title: 'Search', input: record({ query: z.string() }), output: record({ results: z.array(record({ id: ArtifactId, title: z.string() })).readonly() }) }),
-  create: makes({ title: 'Create', input: record({ type: z.string(), title: z.string(), from: ArtifactId.optional() }), output: z.union([record({ status: z.literal('done'), id: ArtifactId }), waiting]) }),
-  upload: makes({ title: 'Upload', input: record({ name: z.string(), size: z.number() }), output: record({ url: z.string() }) }),
-  undo: undoes({ title: 'Undo', input: record({ of: z.union([z.tuple([ChangeId], ChangeId).readonly(), RequestId]) }), output: z.union([record({ status: z.literal('done'), change: ChangeId }), record({ status: z.literal('to_review'), reviewUrl: z.string() }), waiting]) }),
-  decide: personOnly({ title: 'Decide', input: record({ item: z.string(), choice: z.string() }), output: done }),
-  open: reads({ title: 'Open', role: 'viewer', input: target, output: record({ url: z.string() }) }),
-  fetch: readsParts({ title: 'Read', input: record({ id: ArtifactId, revision: Revision.optional() }), parts: {
-    content: part('viewer', record({ content: z.string() })),
-    comments: part('commenter', record({ comments: listOf(z.string()) })),
+  search: finds({ title: 'Search', input: record({ query: Schema.String }), output: record({ results: listOf(record({ id: ArtifactId, title: Schema.String })) }) }),
+  create: makes({ title: 'Create', input: record({ type: Schema.String, title: Schema.String, from: Schema.optional(ArtifactId) }), output: Schema.Union([record({ status: Schema.Literal('done'), id: ArtifactId }), waiting]) }),
+  upload: makes({ title: 'Upload', input: record({ name: Schema.String, size: Schema.Finite }), output: record({ url: Schema.String }) }),
+  undo: undoes({ title: 'Undo', input: record({ of: Schema.Union([nonEmpty(ChangeId), RequestId]) }), output: Schema.Union([record({ status: Schema.Literal('done'), change: ChangeId }), record({ status: Schema.Literal('to_review'), reviewUrl: Schema.String }), waiting]) }),
+  decide: personOnly({ title: 'Decide', input: record({ item: Schema.String, choice: Schema.String }), output: done }),
+  open: reads({ title: 'Open', role: 'viewer', input: target, output: record({ url: Schema.String }) }),
+  fetch: readsParts({ title: 'Read', input: record({ id: ArtifactId, revision: Schema.optional(Revision) }), parts: {
+    content: part('viewer', record({ content: Schema.String })),
+    comments: part('commenter', record({ comments: listOf(Schema.String) })),
     history: part('editor', record({ changes: listOf(ChangeId) })),
-    older: part('editor', record({ content: z.string() })),
+    older: part('editor', record({ content: Schema.String })),
   } }),
   edit: writes({ title: 'Edit', role: 'commenter', input: record({ id: ArtifactId, base: Revision }), output: record({ revision: Revision }) }),
   delete: needsPerson({ title: 'Delete', input: target, output: done }),

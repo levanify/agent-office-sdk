@@ -16,6 +16,7 @@ import type { Section } from './slides.ts'
 import { hasUnseenWords } from './unseen-words.ts'
 import { CleanCopy, cleanRoot } from './clean-copy.ts'
 import { contentTypes, mainTree, rootPart, targetsOf } from './main-part.ts'
+const readUserText = Schema.decodeUnknownSync(UserText)
 
 function reached(
   deck: DeckReader,
@@ -72,7 +73,7 @@ export function isShownPlace(deck: DeckReader, anchor: string): boolean {
   )
 }
 export const sectionsForAll = (deck: DeckReader): readonly Section[] =>
-  deck.sections.map((s) => ({ ...s, name: Schema.decodeUnknownSync(UserText)(textForAll(s.name) ?? 'Section') }))
+  deck.sections.map((s) => ({ ...s, name: readUserText(textForAll(s.name) ?? 'Section') }))
 export function shownDeck(
   deck: DeckReader,
   comments: readonly Comment[],

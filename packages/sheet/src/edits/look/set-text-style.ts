@@ -13,6 +13,7 @@ import { Index, SheetId } from '../../model/ids.ts'
 import type { Workbook } from '../../model/open-workbook.ts'
 import type { WorkbookReader } from '../../model/workbook.ts'
 import { undoable } from '../undo/put-back.ts'
+const readFontChange = Schema.decodeUnknownSync(FontChange)
 
 const font = taking(
   Struct.map(
@@ -59,10 +60,7 @@ function styled(
     const first = Math.max(0, from - at),
       end = Math.max(0, to - at)
     add(run.text.slice(0, first), run.font)
-    add(
-      run.text.slice(first, end),
-      change === null ? undefined : Schema.decodeUnknownSync(FontChange)({ ...run.font, ...change }),
-    )
+    add(run.text.slice(first, end), change === null ? undefined : readFontChange({ ...run.font, ...change }))
     add(run.text.slice(end), run.font)
     at += run.text.length
   }
@@ -89,7 +87,7 @@ export const setTextStyle = defineEdit<WorkbookReader, Workbook>()({
       font:
         face === null
           ? null
-          : Schema.decodeUnknownSync(FontChange)({
+          : readFontChange({
               ...face,
               ...(face.colour === undefined ? {} : { colour: face.colour.toUpperCase() }),
             }),

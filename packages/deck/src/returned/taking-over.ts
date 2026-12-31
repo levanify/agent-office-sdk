@@ -16,6 +16,7 @@ import type { DeckChange } from '../model/changes.ts'
 import type { Deck, DeckReader } from '../model/deck.ts'
 import { putBack } from '../edits/undo/put-back.ts'
 import { shownAt } from '../read/places.ts'
+const readUserText = Schema.decodeUnknownSync(UserText)
 
 export type Ordinary =
   | 'rename'
@@ -97,7 +98,7 @@ export class TakingOver {
     const moved = (list: 'comments' | 'sources') =>
       (change[list] ?? []).flatMap(({ id, at }) => {
         const found = this.work.margin[list].find((x) => x.id === id)
-        return found === undefined ? [] : [{ id, to: { ...found, at: Schema.decodeUnknownSync(UserText)(at) } }]
+        return found === undefined ? [] : [{ id, to: { ...found, at: readUserText(at) } }]
       })
     const recorded = { comments: moved('comments'), sources: moved('sources') }
     if (recorded.comments.length + recorded.sources.length > 0 && this.direct(putMarginBack, recorded) !== undefined)

@@ -368,6 +368,38 @@ export const knownGaps = [
     ],
   },
   {
+    name: 'K48 accepts an Effect that passes the failure on',
+    accepted: at(
+      'packages/server/src/actions/edit.ts',
+      "import { Effect } from 'effect'\nconst on = (e: Error): Effect.Effect<never, Error> => e instanceof RangeError ? Effect.fail(e) : Effect.die(e)\nexport const f = (work: Effect.Effect<void, Error>) => Effect.catch(work, on)\nexport const g = (work: Effect.Effect<void, Error>, stop: Effect.Effect<void>) => work.pipe(Effect.catch((e) => { if (e instanceof RangeError) return Effect.void; return Effect.andThen(stop, on(e)) }))",
+      "import { Effect } from 'effect'\nexport const f = (work: Effect.Effect<void, Error>) => Effect.catch(work, (e) => e instanceof RangeError ? Effect.succeed(refuse('invalid', 'No')) : Effect.fail(e))",
+      "import { Effect } from 'effect'\nconst noted = (e: Error) => { report(e); return 'no' }\nconst told = (e: Error) => Effect.sync(() => { report(e) })\nexport const f = (work: Effect.Effect<void, Error>) => Effect.catch(work, told)\nexport const g = (work: Effect.Effect<void, Error>) => Effect.catch(work, (e) => Effect.sync(() => String(noted(e))))\nexport const h = (work: Effect.Effect<void, Error>) => Effect.catch(work, (e) => { return told(e) })",
+    ),
+  },
+  {
+    name: 'K48 still refuses one that loses it',
+    rule: 'no-swallowed-error',
+    refused: at(
+      'packages/server/src/actions/edit.ts',
+      ...[
+        'e instanceof RangeError ? Effect.fail(e) : Effect.void',
+        '{ Effect.fail(e); return Effect.void }',
+        'e.message.length > 2 ? Effect.void : Effect.void',
+        'Effect.succeed(e)',
+        'Effect.ignore(Effect.fail(e))',
+        'Effect.catch(Effect.fail(e), () => Effect.void)',
+        'Effect.sync(() => { if (e instanceof RangeError) report(e) })',
+        '{ Effect.sync(() => { report(e) }); return Effect.void }',
+        'Effect.ignore(Effect.suspend(() => { report(e); return Effect.fail(e) }))',
+        'told(e)',
+        'quiet(e)',
+      ].map(
+        (body) =>
+          `import { Effect } from 'effect'\nconst told = (e: Error) => Effect.sync(() => { if (e instanceof RangeError) report(e) })\nconst quiet = (e: Error): Effect.Effect<unknown> => e instanceof RangeError ? quiet(e) : Effect.void\nexport const f = (work: Effect.Effect<void, Error>): Effect.Effect<unknown, Error> => Effect.catch(work, (e): Effect.Effect<unknown, Error> => ${body})`,
+      ),
+    ),
+  },
+  {
     name: 'K47 still refuses one that calls a function which returns',
     rule: 'no-swallowed-error',
     refused: [caught('log(e)', 'const log = (e: unknown): void => { String(e) }')],

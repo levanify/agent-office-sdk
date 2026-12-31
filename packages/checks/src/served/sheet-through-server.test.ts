@@ -5,7 +5,7 @@ import { picturePainter, spreadsheets, type Office, type Reply } from '@office/s
 import { readWorkbook } from '@office/sheet'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { Schema } from 'effect'
-import { send } from './sheet-through-server.cases.ts'
+import { send } from './sheets-to-try.ts'
 import { overHttp } from '../server/over-http.ts'
 import { askMcp, overMcp } from '../server/over-mcp.ts'
 import {

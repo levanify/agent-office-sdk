@@ -6,6 +6,9 @@ import type { Sheet } from '../model/workbook.ts'
 import { areaOf } from './places.ts'
 import { boxIn8 } from './xls-page.ts'
 import { lettersIn, type Biff } from './xls-records.ts'
+const readCellLink = Schema.decodeUnknownSync(CellLink),
+  readNote = Schema.decodeUnknownSync(Note),
+  readUserText = Schema.decodeUnknownSync(UserText)
 
 const noteObject = 25,
   most = 65536,
@@ -75,7 +78,7 @@ export class LegacyRemarks {
         key = `${row}:${column}`
       if (text === '' || column > 256 || seen.has(key) || !text.isWellFormed() || !by.isWellFormed()) return []
       seen.add(key)
-      return [Schema.decodeUnknownSync(Note)({ row: rowKey(row), column: columnKey(column), text, by })]
+      return [readNote({ row: rowKey(row), column: columnKey(column), text, by })]
     })
     if (notes.length > 0) sheet.putPart('notes', notes)
     const links = this.#links.flatMap(({ at, link }) => {
@@ -83,9 +86,9 @@ export class LegacyRemarks {
       return link === undefined
         ? []
         : [
-            Schema.decodeUnknownSync(CellLink)({
+            readCellLink({
               ...link,
-              ...(tip === undefined || tip === '' ? {} : { tip: Schema.decodeUnknownSync(UserText)(tip) }),
+              ...(tip === undefined || tip === '' ? {} : { tip: readUserText(tip) }),
             }),
           ]
     })

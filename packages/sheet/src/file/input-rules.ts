@@ -6,6 +6,7 @@ import { readEscaped, writeEscaped } from './escaped-text.ts'
 import { areasIn, refsOf, type View } from './places.ts'
 import { writtenFormula } from './read-formulas.ts'
 import { extensions, given, type SheetSource } from './sheet-source.ts'
+const readInputRule = Schema.decodeUnknownSync(InputRule)
 
 const boxSpace = 'urn:agent-office:spreadsheet:checkbox'
 const typeOf = (value: CheckboxValue): string | undefined =>
@@ -47,7 +48,7 @@ export function readInputRules(source: SheetSource): readonly InputRule[] {
       return text === undefined || text === '' ? undefined : readEscaped(text)
     }
     return [
-      Schema.decodeUnknownSync(InputRule)({
+      readInputRule({
         ...checkbox(e),
         id: `e_${source.number}v${i}`,
         areas,

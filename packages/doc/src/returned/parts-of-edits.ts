@@ -1,8 +1,8 @@
 import { Result, Schema } from 'effect'
-import { readAs } from '@office/core'
-import type { StoredEdit } from '@office/core'
+import { readAs, type StoredEdit } from '@office/core'
 import type { DocReader } from '../model/doc.ts'
 import { markOfTree, Steps } from '../model/steps.ts'
+const readSteps = Schema.decodeUnknownSync(Steps)
 
 export function halvesOf(_doc: DocReader, edit: StoredEdit): readonly StoredEdit[] | undefined {
   const { steps } = Result.getOrUndefined(readAs(Steps, edit.recorded)) ?? { steps: [] },
@@ -11,7 +11,7 @@ export function halvesOf(_doc: DocReader, edit: StoredEdit): readonly StoredEdit
     return undefined
   return [steps.slice(0, half), steps.slice(half)].map((some) => ({
     ...edit,
-    recorded: Schema.decodeUnknownSync(Steps)({ steps: some }),
+    recorded: readSteps({ steps: some }),
   }))
 }
 export function overWhatIsThere(doc: DocReader, edit: StoredEdit): StoredEdit | undefined {
@@ -21,5 +21,5 @@ export function overWhatIsThere(doc: DocReader, edit: StoredEdit): StoredEdit | 
     const now = s.kind === 'instead' ? doc.find(s.of) : undefined
     return s.kind !== 'instead' || now === undefined ? s : { ...s, was: markOfTree(now) }
   })
-  return { ...edit, recorded: Schema.decodeUnknownSync(Steps)({ ...read, steps }) }
+  return { ...edit, recorded: readSteps({ ...read, steps }) }
 }

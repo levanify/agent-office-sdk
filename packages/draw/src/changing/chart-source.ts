@@ -20,6 +20,7 @@ import { formatsOf } from '../charts/formats-of-values.ts'
 import { stockDirection } from '../charts/stock.ts'
 import { cellText, onlyNumbers, tableFrom } from '../charts/table-from-cells.ts'
 import { Link, LinkFeeds, LinkId } from '../model/margin.ts'
+const readUserText = Schema.decodeUnknownSync(UserText)
 
 export const Values = Schema.Union([
   Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(2_000)).annotate({
@@ -115,7 +116,7 @@ const fedBy = ({ part, series, level }: Fed): LinkFeeds =>
 const withName = (feeds: LinkFeeds, { rows, format }: LinkedRange): LinkFeeds => {
   const value = rows[0]?.[0]
   return feeds.part === 'name' && value !== undefined
-    ? { ...feeds, names: [Schema.decodeUnknownSync(UserText)(cellText(said(value), format) ?? '')] }
+    ? { ...feeds, names: [readUserText(cellText(said(value), format) ?? '')] }
     : feeds
 }
 const mostShown = 12
@@ -123,7 +124,7 @@ export function pointIds(values: readonly Value[]): readonly UserText[] | Refusa
   const ids: UserText[] = []
   for (const value of values) {
     if (value === null || String(value).trim() === '') return refuse('invalid', 'Every point needs a non-empty ID')
-    ids.push(Schema.decodeUnknownSync(UserText)(String(value)))
+    ids.push(readUserText(String(value)))
   }
   return new Set(ids).size === ids.length ? ids : refuse('invalid', 'Each point ID must be unique within a group')
 }
@@ -232,7 +233,7 @@ export class Gathering {
       at: this.#at,
       kind: 'embeds',
       artifact: range.artifact,
-      address: Schema.decodeUnknownSync(UserText)(range.at ?? range.address),
+      address: readUserText(range.at ?? range.address),
       revision: range.revision,
       mark: range.mark,
       value: null,

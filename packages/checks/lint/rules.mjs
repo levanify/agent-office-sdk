@@ -10,6 +10,7 @@ import {
   owner,
   bare,
   said,
+  isKey,
   isToldError,
   calls,
   isPage,
@@ -19,6 +20,8 @@ import {
   names,
   camel,
   whileDrawing,
+  isReader,
+  foundBy,
   rootOf,
   isView,
   licence,
@@ -50,11 +53,7 @@ export const rules = [
                 : (ts.isPropertyAccessExpression(n) || ts.isElementAccessExpression(n)) &&
                     said(n).endsWith('.constructor')
                   ? 'This reaches what made a value, past every check on its name. Import what you need'
-                  : calls(n, 'JSON.parse') &&
-                      !(
-                        ts.isCallExpression(n.parent) &&
-                        /^(readAs|Schema\.(decodeUnknown\w+|is)\(.*\))$/s.test(said(n.parent.expression))
-                      )
+                  : calls(n, 'JSON.parse') && !(ts.isCallExpression(n.parent) && isReader(n.parent.expression))
                     ? 'This could be anything. Pass it straight to a schema'
                     : ts.isCallExpression(n) &&
                         ts.isPropertyAccessExpression(n.expression) &&
@@ -73,6 +72,7 @@ export const rules = [
       'export const f = (x: unknown): x is string => true',
       '// @ts-expect-error\nexport const a: number = "x"',
       'export const f = (s: string): number => JSON.parse(s)',
+      'const read = (x: number) => x\nexport const f = (s: string) => read(JSON.parse(s))',
       "export const Smuggled = Address.brand<'lasting'>()",
       "export const f = () => new Function('return 1')()",
       "export const f = () => eval('1')",
@@ -83,6 +83,7 @@ export const rules = [
       'export const kinds = ["a", "b"] as const',
       'export const f = (s: string) => readAs(Sheet, JSON.parse(s))',
       'export const f = (s: string) => Schema.decodeUnknownSync(Sheet)(JSON.parse(s))',
+      "import { Schema } from 'effect'\nconst read = Schema.decodeUnknownSync(Schema.Finite)\nexport const f = (all: readonly string[]) => all.map((s) => read(JSON.parse(s)))",
       'export const Handle = Schema.declare((x): x is Held => x instanceof Held)',
       "export const help = 'We never write @ts-expect-error'",
     ],
@@ -138,7 +139,7 @@ export const rules = [
           parent = up?.getText()
         if (parent?.includes('TaggedError') && !isToldError(n, up))
           return "Write class Own extends Schema.TaggedError<Own>()('Own', { message: Schema.String }) {}, with Schema from effect, its own name twice, and nothing in the class"
-        if (parent !== undefined && parent !== 'Error' && !isToldError(n, up))
+        if (parent !== undefined && parent !== 'Error' && !isToldError(n, up) && !isKey(n, up))
           return 'A child class may take less than its parent promises, and TypeScript does not notice. Hold the other object in a field, and use it'
         if (
           parent === undefined &&
@@ -195,6 +196,7 @@ export const rules = [
       "import { Schema } from 'effect'\nexport class Lost extends Schema.TaggedError<Gone>()('Lost', { message: Schema.String }) {}",
       "import { Schema } from 'effect'\nexport class Lost extends Schema.TaggedError<Lost>()('Lost', { message: Schema.String }) { toString() { return 'x' } }",
       "import { Schema } from 'effect'\nexport class Lost extends Schema.TaggedError<Lost>()('Lost', fields) {}",
+      "import { Context } from 'effect'\nexport class Who extends Context.Service<Who, { readonly id: string }>()('office/Who') { name() { return 'x' } }",
       "import { Schema } from './errors.ts'\nexport class Lost extends Schema.TaggedError<Lost>()('Lost', { message: Schema.String }) {}",
       "import { Data } from 'effect'\nexport class Lost extends Data.TaggedError('Lost')<{ readonly message: string }> {}",
       "import { Schema } from 'effect'\nexport class Row extends Schema.Class<Row>('Row')({ name: Schema.String }) {}",
@@ -205,6 +207,10 @@ export const rules = [
       'export class Box<T> { #x: T; constructor(x: T) { this.#x = x } readonly put = (x: T): void => { this.#x = x } }',
       'export class Refused extends Error { readonly code = 1 }',
       "import { Schema } from 'effect'\nexport class Lost extends Schema.TaggedError<Lost>()('Lost', { message: Schema.String }) {}",
+      [
+        'packages/server/src/mcp/who.ts',
+        "import { Context } from 'effect'\nexport class Who extends Context.Service<Who, { readonly id: string }>()('office/Who') {}",
+      ],
       'export interface A { readonly read: (x: string) => number; readonly rows: readonly number[] }',
       'export class A { #count = 0; next() { return ++this.#count } }',
       'export class Holder { readonly #rows: number[] = []; count() { return this.#rows.length } }',
@@ -1093,16 +1099,4 @@ export const rules = [
   },
 ]
 
-export function check(source, context, chosen = rules) {
-  const found = []
-  for (const rule of chosen) for (const hit of rule.each?.(source, context) ?? []) found.push({ rule: rule.id, ...hit })
-  const walk = (n) => {
-    for (const rule of chosen) {
-      const message = rule.visit?.(n, context)
-      if (message) found.push({ rule: rule.id, at: ts.isSourceFile(n) ? 0 : n.getStart(source), message })
-    }
-    ts.forEachChild(n, walk)
-  }
-  walk(source)
-  return found
-}
+export const check = (source, context, chosen = rules) => foundBy(chosen, source, context)

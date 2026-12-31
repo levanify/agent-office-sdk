@@ -1,8 +1,7 @@
-import type { Refusal } from '@office/core'
+import { type Refusal, giving } from '@office/core'
 import type { Office, Reply } from '@office/server'
 import { expect } from 'vitest'
 import { Schema } from 'effect'
-import { giving } from '@office/core'
 import { overHttp } from './over-http.ts'
 import {
   agentOf,

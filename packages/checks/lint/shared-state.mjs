@@ -79,6 +79,7 @@ export const sharedState = {
           ((f.expression.getText() === 'Schema' &&
             from('Schema') !== undefined &&
             !/^((de|en)code(?!To$)|is$)/.test(f.name.text)) ||
+            (f.expression.getText() === 'SchemaTransformation' && from('SchemaTransformation') !== undefined) ||
             // An Effect only says what will be done. It keeps nothing until somebody runs it.
             (f.expression.getText() === 'Effect' &&
               from('Effect') !== undefined &&
@@ -94,7 +95,7 @@ export const sharedState = {
       x.arguments.every(safe)
     const made = (x) =>
       ts.isCallExpression(x) &&
-      x.arguments.every((one) => safe(one) || mapped(one, x.expression)) &&
+      x.arguments.every((one) => safe(one) || mapped(one, x.expression) || words(one, x.expression)) &&
       (isMaker(x.expression) ||
         (ts.isPropertyAccessExpression(x.expression) &&
           /^\w+(\.\w+)*$/.test(said(x.expression.expression)) &&
@@ -102,6 +103,19 @@ export const sharedState = {
         ((ts.isCallExpression(x.expression) ||
           (ts.isPropertyAccessExpression(x.expression) && ts.isCallExpression(x.expression.expression))) &&
           made(ts.isCallExpression(x.expression) ? x.expression : x.expression.expression)))
+    // The words of a fixed table, taken at once as the words of a schema.
+    const words = (x, taker) =>
+      ts.isCallExpression(x) &&
+      /^Object\.(keys|values)$/.test(said(x.expression)) &&
+      said(taker) === 'Schema.Literals' &&
+      isMaker(taker) &&
+      x.arguments.every(safe)
+    // What reads: a function, made once. What it gives back is judged apart.
+    const reader = (x) =>
+      ts.isCallExpression(x) &&
+      /^Schema\.(((de|en)code(?!To$)\w+)|is)$/.test(said(x.expression)) &&
+      from('Schema') !== undefined &&
+      x.arguments.every(safe)
     // One ID, read from a fixed text. What a schema makes of a list or an object could still be changed.
     const parsed = (x) =>
       ts.isCallExpression(x) &&
@@ -117,6 +131,7 @@ export const sharedState = {
     const safe = (x) =>
       !x ||
       calm(x) ||
+      reader(x) ||
       ts.isArrowFunction(x) ||
       ts.isFunctionExpression(x) ||
       (ts.isRegularExpressionLiteral(x) && !/\/[a-z]*[gy][a-z]*$/.test(x.text)) ||
@@ -179,6 +194,9 @@ export const sharedState = {
     "import { createContext } from 'react'\nexport const Leaked = createContext(new Map<string, number>())",
     "import { Schema } from 'effect'\nexport const Name = Schema.Literal({ seen: new Set<string>() })",
     "import { Struct } from 'effect'\nexport const fields = Struct.map(Row.fields, Schema.optional)",
+    "import { Schema } from 'effect'\nexport const Row = Schema.Struct({ a: Schema.String })\nexport const first = Schema.decodeUnknownSync(Row)({ a: 'x' })",
+    "export const words = Object.values({ a: 'x' })",
+    "import { Schema } from 'effect'\nexport const Kind = Schema.Literals(Object.values(makeCache()))",
     "import { Schema, Struct } from 'effect'\nexport const Row = Schema.Struct(Struct.map({ a: makeCache() }, Schema.optional))",
     "import { Struct } from './rows.ts'\nexport const Row = Schema.Struct(Struct.map(Rows.fields, Schema.optional))",
     "import { Schema } from 'effect'\nexport const Name = Schema.String.pipe(Schema.decodeTo(makeCache()))",
@@ -226,6 +244,9 @@ export const sharedState = {
     'export const Name = Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(200))',
     'export const Tidy = Name.pipe(Schema.optional)',
     'export const Weight = Schema.Finite.check(Schema.isGreaterThan(0)).pipe(Schema.decodeTo(Amount))',
+    "import { Schema } from 'effect'\nconst Row = Schema.Struct({ a: Schema.String })\nexport const read = Schema.decodeUnknownSync(Row)",
+    "import { Schema } from 'effect'\nconst inFile = { a: 'x' } as const\nexport const Kind = Schema.Literals(Object.values(inFile))",
+    "import { Schema, SchemaTransformation } from 'effect'\nexport const Low = Schema.String.pipe(Schema.decodeTo(Schema.String, SchemaTransformation.toLowerCase()))",
     "import { Schema, Struct } from 'effect'\nexport const Look = Schema.Struct(Struct.map(Schema.Struct({ bold: Schema.Boolean }).fields, Schema.optional))",
     'export const Row = Schema.Struct({ id: Schema.String })',
     'export const limit = 10 * 1024',

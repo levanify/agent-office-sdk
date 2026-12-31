@@ -1,6 +1,6 @@
 import { Result, Schema } from 'effect'
-import { readAs } from './read-as.ts'
 import { expect, it } from 'vitest'
+import { readAs } from './read-as.ts'
 import { inspectedObjects } from './fields.ts'
 
 it('T13 validates document cell span replies while accepting legacy inspection results [cap:DO-30]', () => {

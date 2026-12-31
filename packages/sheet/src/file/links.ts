@@ -5,6 +5,7 @@ import { CellLink, type SheetParts } from '../model/sheet-parts.ts'
 import { areaIn, refOf, type View } from './places.ts'
 import { readEscaped, writeEscaped } from './escaped-text.ts'
 import { given, type SheetSource } from './sheet-source.ts'
+const readCellLink = Schema.decodeUnknownSync(CellLink)
 
 export const keptXml = (e: Element): KeptXml => Schema.decodeUnknownSync(KeptXml)(writeXml(e, false))
 export const readMerges = (source: SheetSource): SheetParts['merges'] =>
@@ -30,7 +31,7 @@ export function readLinks(source: SheetSource, relations: readonly Relation[]): 
       tip = attribute(h, 'tooltip')
     if (area === undefined || (to === undefined && place === undefined)) return []
     return [
-      Schema.decodeUnknownSync(CellLink)({
+      readCellLink({
         area,
         to: to === undefined ? place : place === undefined ? to.target : `${to.target}#${place}`,
         inside: to === undefined,

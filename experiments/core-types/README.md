@@ -1,6 +1,6 @@
 # Do the core types stop mistakes?
 
-A small test, run on 18 December 2026. It is evidence for the plan, not product code. Nothing here opens an Office file.
+A small test, run on 18 December 2026 with Zod, and again on 1 January 2027 with Effect Schema. The same 109 mistakes are refused by both. It is evidence for the plan, not product code. Nothing here opens an Office file.
 
 ```bash
 node experiments/core-types/run.mjs
@@ -26,7 +26,7 @@ node --no-warnings experiments/core-types/conflicts.mjs
 node experiments/core-types/publish.mjs
 ```
 
-Once: `npm ci` in `experiments/`, which brings TypeScript 7.1.2 and Zod 4. Each takes under 30 seconds. Add `--explain` to the first to see the compiler's messages.
+Once: `npm ci` in `experiments/`, which brings TypeScript 7.1.2 and Effect 4.2.3. Each takes under 30 seconds, and the size test a minute or two. Add `--explain` to the first to see the compiler's messages.
 
 | Question | Result |
 | --- | --- |
@@ -40,10 +40,10 @@ Once: `npm ci` in `experiments/`, which brings TypeScript 7.1.2 and Zod 4. Each 
 | Do two edits collide when they should, and only then? | In 51 situations from finance, all as a person would judge. Eight simpler rules each get between one and ten of them wrong. Two of those were in earlier plans |
 | Can a model and its deck be saved together, with somebody else at work? | Yes. In 482,508 situations, also with an edit that arrives long after it was written, no slide shows a wrong number, calls an old one current, or is saved with something nobody approved. Eleven simpler rules fail |
 | In which order do several files go in? | Sources first. In 45,307 different groups of files the order is right, and each of the 40,055 circles is named. Every way to link four files is among them |
-| How long does one package with 100 edits take to check? | 0.16 seconds, and 87 MB of memory |
-| And an app that uses 30 finished packages with 100 edits each? | 0.15 seconds, and 104 MB |
-| And 30 packages with 100 edits each, all in one go? | About 4 seconds, and 2,440 MB. Separate packages avoid that |
-| How long would the `edit` tool be if it described all 116 edits? | About 13,000 tokens, from the average of four. Too long, so agents look edits up |
+| How long does one package with 100 edits take to check? | 0.8 seconds, and 74 MB of memory |
+| And an app that uses 30 finished packages with 100 edits each? | 0.7 seconds, and 116 MB |
+| And 30 packages with 100 edits each, all in one go? | About 8 seconds, and 441 MB. Separate packages avoid that. These times were taken while the computer was busy with other work, so they are upper limits |
+| How long would the `edit` tool be if it described all 116 edits? | About 15,000 tokens, from the average of four. Too long, so agents look edits up |
 
 `src/core.ts` is the design. `mistakes.mjs` lists the mistakes, each next to its corrected version. The ones that outside reviewers found are marked.
 

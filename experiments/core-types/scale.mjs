@@ -7,27 +7,27 @@ import { join } from 'node:path'
 import { here, modules, strictest, tsVersion } from './compiler.mjs'
 
 /** One package: an artifact type with many edits. `declared` writes the public type of each edit, as our rule requires. */
-const source = (t, each, declared) => `import { z } from 'zod'
-import { UserText, defineEdit, defineType, placeOf, record, refuse, undoWith, type Edit } from '../src/core.ts'
+const source = (t, each, declared) => `import { Schema } from 'effect'
+import { UserText, defineEdit, defineType, placeOf, read, record, refuse, undoWith, type Edit } from '../src/core.ts'
 import { RowId } from '../src/sheet.ts'
 export interface Reader { readonly type${t}: true; readonly ok: boolean }
 export interface Writer extends Reader { set(row: RowId, text: UserText): void }
 type Plain = { readonly row: RowId }
 declare const base: Edit<Reader, Writer, 'base', Plain, Plain>
 ${Array.from({ length: each }, (_, e) => `
-const in${e} = record({ row: RowId, text: UserText, note${e}: UserText, kind: z.enum(['a', 'b']) })
-export const edit${e}${declared ? `: Edit<Reader, Writer, 't${t}e${e}', z.infer<typeof in${e}>, z.infer<typeof in${e}>>` : ''} = defineEdit<Reader, Writer>()({
+const in${e} = record({ row: RowId, text: UserText, note${e}: UserText, kind: Schema.Literals(['a', 'b']) })
+export const edit${e}${declared ? `: Edit<Reader, Writer, 't${t}e${e}', typeof in${e}.Type, typeof in${e}.Type>` : ''} = defineEdit<Reader, Writer>()({
   name: 't${t}e${e}', version: 1, role: 'editor', input: in${e}, stored: in${e}, refuses: ['unsupported'], resolve: (_s, i) => i,
   check: (s) => s.ok ? undefined : refuse('unsupported', 'x'), touches: (_s, i) => [{ writes: placeOf(i.row), what: 'content' }],
-  apply: (s, i) => { s.set(i.row, i.text); return undoWith(base, { row: i.row }) }, example: { row: RowId.parse('r_1'), text: UserText.parse('x'), note${e}: UserText.parse('y'), kind: 'a' } })`).join('\n')}
+  apply: (s, i) => { s.set(i.row, i.text); return undoWith(base, { row: i.row }) }, example: { row: read(RowId, 'r_1'), text: read(UserText, 'x'), note${e}: read(UserText, 'y'), kind: 'a' } })`).join('\n')}
 export const type${t} = defineType<Reader, Writer>()({ name: 'type${t}', edits: [${Array.from({ length: each }, (_, e) => `edit${e}`).join(', ')}], inverses: [], open: () => { throw 0 }, save: () => new Uint8Array(), overlaps: () => false })`
-const office = (types) => `import { createOffice, ArtifactId, Revision, UserText } from '../src/core.ts'
+const office = (types) => `import { createOffice, read, ArtifactId, Revision, UserText } from '../src/core.ts'
 import { RowId } from '../src/sheet.ts'
 ${Array.from({ length: types }, (_, t) => `import { type${t} } from './type${t}.ts'`).join('\n')}
-const file = await createOffice({ types: { ${Array.from({ length: types }, (_, t) => `type${t}`).join(', ')} } }).open('type1', ArtifactId.parse('a_1'))
-file?.edit(Revision.parse(1), [{ edit: 't1e3', row: RowId.parse('r_1'), text: UserText.parse('x'), note3: UserText.parse('x'), kind: 'a' }])
+const file = await createOffice({ types: { ${Array.from({ length: types }, (_, t) => `type${t}`).join(', ')} } }).open('type1', read(ArtifactId, 'a_1'))
+file?.edit(read(Revision, 1), [{ edit: 't1e3', row: read(RowId, 'r_1'), text: read(UserText, 'x'), note3: read(UserText, 'x'), kind: 'a' }])
 // @ts-expect-error another type's edit
-file?.edit(Revision.parse(1), [{ edit: 't0e3', row: RowId.parse('r_1'), text: UserText.parse('x'), note3: UserText.parse('x'), kind: 'a' }])`
+file?.edit(read(Revision, 1), [{ edit: 't0e3', row: read(RowId, 'r_1'), text: read(UserText, 'x'), note3: read(UserText, 'x'), kind: 'a' }])`
 
 
 const root = mkdtempSync(join(tmpdir(), 'agent-office-scale-')); cpSync(join(here, 'src'), join(root, 'src'), { recursive: true }); symlinkSync(modules, join(root, 'node_modules')); writeFileSync(join(root, 'package.json'), '{"type":"module"}')

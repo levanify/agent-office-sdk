@@ -69,6 +69,17 @@ export function isToldError(n, up) {
     isOfEffect(n, 'Schema')
   )
 }
+/** class Own extends Context.Service<Own, {...}>()('office/Own') {} is a key that only carries a type. */
+export const isKey = (n, up) =>
+  up !== undefined &&
+  n.members.length === 0 &&
+  ts.isCallExpression(up) &&
+  ts.isCallExpression(up.expression) &&
+  up.expression.expression.getText() === 'Context.Service' &&
+  up.expression.typeArguments?.[0]?.getText() === n.name?.text &&
+  up.arguments.length === 1 &&
+  isText(up.arguments[0]) &&
+  isOfEffect(n, 'Context')
 export const calls = (n, name) => ts.isCallExpression(n) && said(n.expression) === name
 /** Components, hooks, and everything else that runs in the page. */
 export const isPage = ({ file, engine }) =>
@@ -167,3 +178,33 @@ export const isView = (x) => ts.isIdentifier(x) && /^(view|writer|deck|book|doc)
 
 /** Something with a licence, such as a typeface, must keep its notice. */
 export const licence = /^\/\*![\s\S]*SPDX-License-Identifier: [\w.-]+[\s\S]*\*\/$/
+const readsUnknown = (x) => /^(readAs|Schema\.(decodeUnknown\w+|is)\(.*\))$/s.test(said(x))
+/** const read = Schema.decodeUnknownSync(Row), at the top of the same file. So a loop makes its reader once. */
+const isReaderHere = (x) =>
+  ts.isIdentifier(x) &&
+  x
+    .getSourceFile()
+    .statements.some(
+      (s) =>
+        ts.isVariableStatement(s) &&
+        (s.declarationList.flags & ts.NodeFlags.Const) !== 0 &&
+        s.declarationList.declarations.some(
+          (d) => d.name.getText() === x.text && d.initializer !== undefined && readsUnknown(d.initializer),
+        ),
+    )
+
+export const isReader = (x) => readsUnknown(x) || isReaderHere(x)
+/** Everything that these rules say about one file. */
+export function foundBy(chosen, source, context) {
+  const found = []
+  for (const rule of chosen) for (const hit of rule.each?.(source, context) ?? []) found.push({ rule: rule.id, ...hit })
+  const walk = (n) => {
+    for (const rule of chosen) {
+      const message = rule.visit?.(n, context)
+      if (message) found.push({ rule: rule.id, at: ts.isSourceFile(n) ? 0 : n.getStart(source), message })
+    }
+    ts.forEachChild(n, walk)
+  }
+  walk(source)
+  return found
+}

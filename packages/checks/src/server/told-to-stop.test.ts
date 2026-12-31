@@ -15,6 +15,15 @@ async function freePort(): Promise<number> {
   await probe.stop(true)
   return port ?? 0
 }
+const shut = /^(ConnectionRefused|ConnectionClosed|ECONNRESET)$/
+async function healthOf(address: string): Promise<number | 'shut'> {
+  try {
+    return (await fetch(`${address}/health`)).status
+  } catch (error) {
+    if (error instanceof Error && 'code' in error && shut.test(String(error.code))) return 'shut'
+    throw error
+  }
+}
 const root = fileURLToPath(new URL('../../../../', import.meta.url)),
   Made = Schema.Struct({ id: Schema.String, request: Schema.String, seen: Schema.String, revision: Schema.Finite })
 
@@ -46,16 +55,7 @@ it('V01 finishes a change that waits for the database when the server is told to
     own = new Bun.SQL(database.owner, { max: 1 })
   server.stderr.on('data', (part) => reported.push(String(part)))
   try {
-    await expect
-      .poll(
-        () =>
-          fetch(`${address}/health`).then(
-            ({ status }) => status,
-            () => 0,
-          ),
-        { timeout: 60_000, interval: 200 },
-      )
-      .toBe(200)
+    await expect.poll(() => healthOf(address), { timeout: 60_000, interval: 200 }).toBe(200)
     const key = (await readFile(join(folder, 'files/owner-key'), 'utf8')).trim(),
       signedIn = await fetch(`${address}/access/signin`, {
         method: 'POST',
@@ -73,16 +73,19 @@ it('V01 finishes a change that waits for the database when the server is told to
     const made = Schema.decodeUnknownSync(Made)(
       await (await send('create', { type: 'document', title: 'Plan', changeId: 'g1-made' })).json(),
     )
+    let waiting: Promise<unknown> | undefined
     await own.begin(async (tx) => {
       await tx`select id from artifact for update`
-      const renamed = send('edit', {
-        id: made.id,
-        request: made.request,
-        seen: [made.seen],
-        baseRevision: made.revision,
-        changeId: 'g1-renamed',
-        edits: [{ edit: 'rename', title: 'April' }],
-      }).catch(() => undefined)
+      waiting = Promise.allSettled([
+        send('edit', {
+          id: made.id,
+          request: made.request,
+          seen: [made.seen],
+          baseRevision: made.revision,
+          changeId: 'g1-renamed',
+          edits: [{ edit: 'rename', title: 'April' }],
+        }),
+      ])
       await expect
         .poll(
           async () => (await database.ask("select 1 from pg_stat_activity where wait_event_type = 'Lock'")).length,
@@ -92,19 +95,10 @@ it('V01 finishes a change that waits for the database when the server is told to
         )
         .toBeGreaterThan(0)
       server.kill('SIGTERM')
-      await expect
-        .poll(
-          () =>
-            fetch(`${address}/health`).then(
-              () => 'open',
-              () => 'shut',
-            ),
-          { timeout: 10_000 },
-        )
-        .toBe('shut')
+      await expect.poll(() => healthOf(address), { timeout: 10_000 }).toBe('shut')
       expect(server.exitCode).toBeNull()
-      void renamed
     })
+    await waiting
     expect(await ended).toEqual([0, null])
     expect(await database.ask('select title from artifact')).toEqual([{ title: 'April' }])
     expect(reported).toEqual([])

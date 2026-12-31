@@ -5,6 +5,8 @@ import { columnKey, mostColumns, mostRows, rowKey } from '../model/ids.ts'
 import { Drawing } from '../model/sheet-parts.ts'
 import type { OpenedFile } from './opened-file.ts'
 import { given } from './sheet-source.ts'
+const readDrawing = Schema.decodeUnknownSync(Drawing),
+  readUserText = Schema.decodeUnknownSync(UserText)
 
 interface Preview {
   readonly part: UserText
@@ -22,9 +24,7 @@ const previewsOf = (file: OpenedFile, sheet: string): ReadonlyMap<string, Previe
         : oldPictures(file.parts.text(target) ?? '').flatMap(
             ({ shape, relation, anchor }): readonly (readonly [string, Preview])[] => {
               const part = images.get(relation)
-              return part === undefined || anchor === undefined
-                ? []
-                : [[shape, { part: Schema.decodeUnknownSync(UserText)(part), anchor }]]
+              return part === undefined || anchor === undefined ? [] : [[shape, { part: readUserText(part), anchor }]]
             },
           )
     }),
@@ -54,7 +54,7 @@ export function withPreviews(
     ...[...previews]
       .filter(([shape]) => !known.has(shape))
       .map(([, { part, anchor }], i) =>
-        Schema.decodeUnknownSync(Drawing)({
+        readDrawing({
           id: `g_${number}o${i}`,
           anchor: { from: corner(anchor), to: corner(anchor.slice(4)), follows: 'place' },
           kind: 'kept',

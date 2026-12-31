@@ -1,9 +1,9 @@
 import { scheduler } from 'node:timers/promises'
+import { Effect } from 'effect'
 import { connectionHeader } from '@office/core'
 import type { Office } from '@office/server'
 import type { Answered, Asked, Door, Heard, Line } from '../../../react/src/connection/door.ts'
-import { offline } from '../../../react/src/connection/failure.ts'
-import { fromPromise } from '../../../react/src/connection/page-runner.ts'
+import { failureFrom, offline } from '../../../react/src/connection/failure.ts'
 import { seeded } from './breaking-wire.ts'
 import { headersOf } from './test-office.ts'
 
@@ -126,7 +126,7 @@ export class FaultyDoor implements Door {
   cut(): void {
     for (const line of this.#lines) line.cut()
   }
-  readonly ask: Door['ask'] = (asked) => fromPromise(() => this.#ask(asked))
+  readonly ask: Door['ask'] = (asked) => Effect.tryPromise({ try: () => this.#ask(asked), catch: failureFrom })
   readonly #ask = async ({ method, path, body, type = 'application/json', connection }: Asked): Promise<Answered> => {
     const { cut, delay } = this.#faults(),
       roll = this.#rolls()

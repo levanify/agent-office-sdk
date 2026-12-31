@@ -13,6 +13,7 @@ import type { ListLabel } from './numbering.ts'
 import { tableAnswers } from './table-values.ts'
 import { Anchored, keptXml } from './steps.ts'
 import { idOf, sameTree, wholeOf } from './tree.ts'
+const readBlockId = Schema.decodeUnknownSync(BlockId)
 
 const SettledStretch = record({ gone: listOf(BlockId), xml: KeptXml })
 export type SettledStretch = typeof SettledStretch.Type
@@ -288,7 +289,7 @@ export function settledNumbers(doc: DocReader, was: Numbers, now: Numbers, stood
     const shown = was.get(key) === next ? kept.get(key) : next
     if (shown === undefined) continue
     const [block = '', nth = ''] = key.split(' '),
-      id = Schema.decodeUnknownSync(BlockId)(block),
+      id = readBlockId(block),
       mine = byBlock.get(id) ?? new Map<number, string>()
     byBlock.set(id, mine.set(Number(nth), shown))
   }

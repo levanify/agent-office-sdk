@@ -1,6 +1,6 @@
+import { Schema } from 'effect'
 import { listOf } from './ids.ts'
 import { oneBy } from './one-by.ts'
-import { Schema } from 'effect'
 import { giving, taking } from './action.ts'
 import { id, version } from './fields.ts'
 

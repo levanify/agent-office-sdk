@@ -5,6 +5,7 @@ import type { Typed } from '../model/cell.ts'
 import { cellMedia } from './cell-media.ts'
 import { readEscaped } from './escaped-text.ts'
 import type { OpenedFile } from './opened-file.ts'
+const readUserText = Schema.decodeUnknownSync(UserText)
 
 const slotField = '_rvRel:LocalImageIdentifier'
 export function richCells(file: OpenedFile, metadata: Element | undefined): ReadonlyMap<number, Typed> {
@@ -35,8 +36,8 @@ export function richCells(file: OpenedFile, metadata: Element | undefined): Read
       : {
           error: '#VALUE!',
           picture: {
-            part: Schema.decodeUnknownSync(UserText)(part),
-            about: Schema.decodeUnknownSync(UserText)(readEscaped(said('Text') ?? '')),
+            part: readUserText(part),
+            about: readUserText(readEscaped(said('Text') ?? '')),
           },
         }
   })
