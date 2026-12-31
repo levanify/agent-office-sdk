@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { Amount, UserText, refuse, type Context, type Refusal } from '@office/core'
 import { letters } from '../charts/table-layout.ts'
 import { cellsIn } from '../charts/table-place.ts'
@@ -26,7 +27,7 @@ export class ChartShelf implements WritesCharts<string> {
     this.#theme = theme
   }
   readonly anchorFor = (address: string): UserText | undefined =>
-    this.#charts.has(address) ? UserText.parse(address) : undefined
+    this.#charts.has(address) ? Schema.decodeUnknownSync(UserText)(address) : undefined
   readonly addressOf = (anchor: UserText): string => anchor
   get names(): readonly string[] {
     return [...this.#charts.keys()]
@@ -41,7 +42,7 @@ export class ChartShelf implements WritesCharts<string> {
   readonly charts: ChartWriter<string> = {
     find: (address) => {
       const name = this.#charts.has(address) ? address : this.names.find((n) => n.startsWith('s_'))
-      return name === undefined ? refuse('invalid', 'There is no such chart') : UserText.parse(name)
+      return name === undefined ? refuse('invalid', 'There is no such chart') : Schema.decodeUnknownSync(UserText)(name)
     },
     files: (at) => this.#charts.get(at)?.files,
     held: (at) => this.#charts.get(at)?.files,
@@ -49,9 +50,9 @@ export class ChartShelf implements WritesCharts<string> {
     fresh: (files) => files,
     cells: (address) => this.#block(address),
     seat: (wanted: WantedSeat<string>, context: Context) => ({
-      at: UserText.parse(`s_${context.ids.next()}`),
-      within: UserText.parse('page'),
-      name: UserText.parse(wanted.name ?? 'Chart'),
+      at: Schema.decodeUnknownSync(UserText)(`s_${context.ids.next()}`),
+      within: Schema.decodeUnknownSync(UserText)('page'),
+      name: Schema.decodeUnknownSync(UserText)(wanted.name ?? 'Chart'),
       x: size(wanted.x ?? 40),
       y: size(wanted.y ?? 60),
       width: size(wanted.width ?? 480),
@@ -94,7 +95,7 @@ export class ChartShelf implements WritesCharts<string> {
     }
   }
 }
-const size = (n: number): ChartSeat['x'] => Amount.parse(n)
+const size = (n: number): ChartSeat['x'] => Schema.decodeUnknownSync(Amount)(n)
 export function shelfContext(linked: Context['linked'] = () => undefined): Context {
   let count = 0
   return {

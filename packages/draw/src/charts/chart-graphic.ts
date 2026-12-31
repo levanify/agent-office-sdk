@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { KeptXml } from '@office/core'
 import {
   attribute,
@@ -62,7 +63,7 @@ const chosen = 'mc:Choice',
       shell.children.map((c) => (typeof c !== 'string' && c.name === chosen ? withChildren(c, inside) : c)),
     )
 export const keptAround = ({ relation, content, graphic, shell }: AroundChart): KeptXml =>
-  KeptXml.parse(
+  Schema.decodeUnknownSync(KeptXml)(
     writeXml(
       element('around', { relation, content }, [graphic, ...(shell === undefined ? [] : [withChosen(shell, [])])]),
       false,

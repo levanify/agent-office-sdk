@@ -1,6 +1,5 @@
-import { z } from 'zod'
 import { rankedCategories } from '../../charts/pareto.ts'
-import { defineEdit, isRefusal } from '@office/core'
+import { taking, defineEdit, isRefusal } from '@office/core'
 import { numbersFault } from '../../charts/block-rules.ts'
 import { withData } from '../../charts/change-data.ts'
 import { stockData, stockKindOf } from '../../charts/stock.ts'
@@ -17,7 +16,7 @@ export const setChartData = defineEdit<HasCharts, WritesCharts>()({
   name: 'setChartData',
   refuses: chartReasons,
   says: 'Replace data. Keep named row marks. Pareto needs one series.',
-  input: z.strictObject({ chart: ChartAt, data: WholeChartSource }),
+  input: taking({ chart: ChartAt, data: WholeChartSource }),
   resolve: (file, input, context) => {
     const found = chartAt(file, input.chart)
     if (isRefusal(found)) return found

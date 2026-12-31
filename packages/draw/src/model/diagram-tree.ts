@@ -1,46 +1,48 @@
-import { z } from 'zod'
-const id = z.number().int().positive().max(1_000_000)
-const parent = id.nullable()
-const text = z.string().trim().min(1).max(500)
-const item = z.strictObject({ id, parent, text })
-const nodes = z.array(item).min(1).max(128)
-const layout = z.enum(['down', 'right'])
-const index = z.number().int().nonnegative().max(127)
+import { Result, Schema } from 'effect'
+import { taking, readAs } from '@office/core'
+const id = Schema.Int.check(Schema.isGreaterThan(0), Schema.isLessThanOrEqualTo(1_000_000))
+const parent = Schema.NullOr(id)
+const text = Schema.Trim.check(Schema.isMinLength(1), Schema.isMaxLength(500))
+const item = taking({ id, parent, text })
+const nodes = Schema.Array(item).check(Schema.isMinLength(1), Schema.isMaxLength(128))
+const layout = Schema.Literals(['down', 'right'])
+const index = Schema.Natural.check(Schema.isLessThanOrEqualTo(127))
 export const diagramFields = { id, parent, text, item, nodes, layout, index } as const
 export const diagramChanges = [
-  z.strictObject({ action: z.literal('add'), item, index: index.optional() }),
-  z.strictObject({ action: z.literal('move'), id, parent, index }),
-  z.strictObject({ action: z.literal('promote'), id }),
-  z.strictObject({ action: z.literal('demote'), id }),
-  z.strictObject({ action: z.literal('remove'), id }),
-  z.strictObject({ action: z.literal('rename'), id, text }),
-  z.strictObject({ action: z.literal('layout'), layout }),
+  taking({ action: Schema.Literal('add'), item, index: Schema.optional(index) }),
+  taking({ action: Schema.Literal('move'), id, parent, index }),
+  taking({ action: Schema.Literal('promote'), id }),
+  taking({ action: Schema.Literal('demote'), id }),
+  taking({ action: Schema.Literal('remove'), id }),
+  taking({ action: Schema.Literal('rename'), id, text }),
+  taking({ action: Schema.Literal('layout'), layout }),
 ] as const
 
-type Node = z.infer<typeof item>
+type Node = typeof item.Type
 export interface DiagramTree {
   readonly nodes: readonly Node[]
-  readonly layout: z.infer<typeof layout>
+  readonly layout: typeof layout.Type
 }
 
 export function orderedDiagram(direction: DiagramTree['layout'], entries: readonly Node[]): DiagramTree | undefined {
-  const list = nodes.safeParse(entries)
-  if (!list.success || new Set(list.data.map((row) => row.id)).size !== list.data.length) return undefined
+  const list = readAs(nodes, entries)
+  if (Result.isFailure(list) || new Set(list.success.map((row) => row.id)).size !== list.success.length)
+    return undefined
   const ordered: Node[] = []
   const visit = (parent: number | null): void => {
-    for (const row of list.data)
+    for (const row of list.success)
       if (row.parent === parent) {
         ordered.push(row)
         visit(row.id)
       }
   }
   visit(null)
-  return ordered.length === list.data.length ? { layout: direction, nodes: ordered } : undefined
+  return ordered.length === list.success.length ? { layout: direction, nodes: ordered } : undefined
 }
 
 export function revisedDiagram(
   tree: DiagramTree,
-  edit: z.infer<(typeof diagramChanges)[number]>,
+  edit: (typeof diagramChanges)[number]['Type'],
 ): DiagramTree | undefined {
   if (edit.action === 'layout') return { ...tree, layout: edit.layout }
   const row = edit.action === 'add' ? edit.item : tree.nodes.find((node) => node.id === edit.id)

@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { rankedCategories } from '../charts/pareto.ts'
 import { Amount, UserText, isRefusal, refuse, type Context, type Refusal } from '@office/core'
 import { matched, withData } from '../charts/change-data.ts'
@@ -74,7 +75,7 @@ export const feeding = (links: readonly Link[], numbers: readonly number[], labe
         feeds: {
           ...feeds,
           part: feeds.part === 'table' && !labels ? ('columns' as const) : feeds.part,
-          series: feeds.series.map((i) => Amount.parse(numbers[i] ?? -1)),
+          series: feeds.series.map((i) => Schema.decodeUnknownSync(Amount)(numbers[i] ?? -1)),
         },
       },
     ]
@@ -110,7 +111,7 @@ function read(
       said !== undefined && said !== '' && before !== undefined && name?.text === before ? { text: said } : name
   const named = (said: readonly (string | undefined)[]): Link => ({
     ...link,
-    feeds: { ...feeds, names: said.map((s) => UserText.parse(s ?? '')) },
+    feeds: { ...feeds, names: said.map((s) => Schema.decodeUnknownSync(UserText)(s ?? '')) },
   })
   if (feeds.part === 'table' || feeds.part === 'columns') {
     const table = tableFrom(block, feeds.across === true ? 'rows' : 'columns').data

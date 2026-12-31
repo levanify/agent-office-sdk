@@ -1,44 +1,42 @@
-import { refuse, type Refusal } from '@office/core'
-import { z } from 'zod'
+import { oneBy, isCalendarDate, taking, issuesIn, readAs, refuse, type Refusal } from '@office/core'
+import { Result, Schema } from 'effect'
 import { calendarOf, formatNumber } from '../locale/number-format.ts'
 
-const id = z.string().regex(/^[a-zA-Z0-9_-]{1,64}$/)
-const label = z.string().trim().min(1).max(120)
-const date = z
-  .string()
-  .date()
-  .refine((value) => value >= '1901-01-01', 'Use a date from 1901 onwards')
-const edge = z.union([date, z.strictObject({ anchor: id })])
-const activity = z.discriminatedUnion('kind', [
-  z.strictObject({ id, label, kind: z.enum(['bar', 'arrow', 'chevron', 'pentagon']), start: edge, end: edge }),
-  z.strictObject({ id, label, kind: z.literal('milestone'), date: edge }),
+const id = Schema.String.check(Schema.isPattern(/^[a-zA-Z0-9_-]{1,64}$/))
+const label = Schema.Trim.check(Schema.isMinLength(1), Schema.isMaxLength(120))
+const date = Schema.String.check(isCalendarDate).check(
+  Schema.makeFilter((value) => value >= '1901-01-01', { message: 'Use a date from 1901 onwards' }),
+)
+const edge = Schema.Union([date, taking({ anchor: id })])
+const activity = oneBy('kind', [
+  taking({ id, label, kind: Schema.Literals(['bar', 'arrow', 'chevron', 'pentagon']), start: edge, end: edge }),
+  taking({ id, label, kind: Schema.Literal('milestone'), date: edge }),
 ])
-const guide = z.discriminatedUnion('kind', [
-  z.strictObject({ id, kind: z.literal('line'), date: edge }),
-  z.strictObject({ id, kind: z.literal('shade'), start: edge, end: edge }),
-  z.strictObject({ id, kind: z.literal('bracket'), start: edge, end: edge, label }),
+const guide = oneBy('kind', [
+  taking({ id, kind: Schema.Literal('line'), date: edge }),
+  taking({ id, kind: Schema.Literal('shade'), start: edge, end: edge }),
+  taking({ id, kind: Schema.Literal('bracket'), start: edge, end: edge, label }),
 ])
-export const Timeline = z.strictObject({
+export const Timeline = taking({
   start: date,
   end: date,
-  scale: z.enum(['day', 'week', 'month', 'quarter', 'year']),
-  fiscalStartMonth: z
-    .int()
-    .min(1)
-    .max(12)
-    .optional()
-    .describe('Fiscal start month. End year names the year. Omit for calendar periods.'),
-  locale: z.string().min(1).max(40).optional(),
-  today: date.optional(),
-  guides: z.array(guide).max(32).optional(),
-  anchors: z.array(z.strictObject({ id, date })).max(128).optional(),
-  rows: z
-    .array(z.strictObject({ id, label, items: z.array(activity).max(32) }))
-    .min(1)
-    .max(32),
+  scale: Schema.Literals(['day', 'week', 'month', 'quarter', 'year']),
+  fiscalStartMonth: Schema.optional(
+    Schema.Int.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(12)).annotate({
+      description: 'Fiscal start month. End year names the year. Omit for calendar periods.',
+    }),
+  ),
+  locale: Schema.optional(Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(40))),
+  today: Schema.optional(date),
+  guides: Schema.optional(Schema.Array(guide).check(Schema.isMaxLength(32))),
+  anchors: Schema.optional(Schema.Array(taking({ id, date })).check(Schema.isMaxLength(128))),
+  rows: Schema.Array(taking({ id, label, items: Schema.Array(activity).check(Schema.isMaxLength(32)) })).check(
+    Schema.isMinLength(1),
+    Schema.isMaxLength(32),
+  ),
 })
-export type Timeline = z.infer<typeof Timeline>
-type Activity = z.infer<typeof activity>
+export type Timeline = typeof Timeline.Type
+type Activity = typeof activity.Type
 interface Span {
   readonly left: number
   readonly right: number
@@ -110,12 +108,12 @@ function period(day: number, { scale, locale, fiscalStartMonth }: Timeline) {
 }
 
 export function timeline(input: unknown): CalendarPlan | Refusal<'invalid'> {
-  const parsed = Timeline.safeParse(input)
-  if (!parsed.success) {
-    const path = ['calendar', ...(parsed.error.issues[0]?.path ?? [])].join('.')
+  const parsed = readAs(Timeline, input)
+  if (Result.isFailure(parsed)) {
+    const path = ['calendar', ...(issuesIn(parsed.failure)[0]?.path ?? [])].join('.')
     return refuse('invalid', 'Check ' + path + '. Use YYYY-MM-DD dates, known shapes and simple IDs.')
   }
-  const source = parsed.data
+  const source = parsed.success
   const first = dayOf(source.start),
     after = dayOf(source.end) + 1
   if (first >= after) return refuse('invalid', 'The calendar must end on or after its first day')
@@ -134,7 +132,7 @@ export function timeline(input: unknown): CalendarPlan | Refusal<'invalid'> {
     if (anchors.has(anchor.id)) return refuse('invalid', 'Duplicate anchor ' + anchor.id)
     anchors.set(anchor.id, dayOf(anchor.date))
   }
-  const resolve = (at: z.infer<typeof edge>) => (typeof at === 'string' ? dayOf(at) : anchors.get(at.anchor))
+  const resolve = (at: typeof edge.Type) => (typeof at === 'string' ? dayOf(at) : anchors.get(at.anchor))
   const clip = (from: number, to: number) => ({ left: x(Math.max(first, from)), right: x(Math.min(after, to + 1)) })
   const lines: Line[] = [],
     shades: Shade[] = [],

@@ -10,7 +10,7 @@ import {
   type Refusal,
 } from '@office/core'
 import { attribute, element, readXml, writeXml, type Element } from '@office/ooxml'
-import type { z } from 'zod'
+import { Schema } from 'effect'
 import { base64, fromBase64 } from './base64.ts'
 import { cellChanges } from './cells-to-change.ts'
 import { makeChart, seriesOf, type Chart } from './chart.ts'
@@ -45,23 +45,23 @@ export const overlayId = 'overlay'
 export const Packed: LastingTextSchema<'PackedWorkbook'> = lastingText('PackedWorkbook', 70_000_000)
 export const StoredChart = record({
   xml: KeptXml,
-  workbook: Packed.optional(),
-  overlay: KeptXml.optional(),
-  beside: listOf(record({ relation: UserText, content: UserText, bytes: Packed })).optional(),
+  workbook: Schema.optional(Packed),
+  overlay: Schema.optional(KeptXml),
+  beside: Schema.optional(listOf(record({ relation: UserText, content: UserText, bytes: Packed }))),
 })
-export type StoredChart = z.infer<typeof StoredChart>
-const text = (e: Element): KeptXml => KeptXml.parse(writeXml(e, false))
+export type StoredChart = typeof StoredChart.Type
+const text = (e: Element): KeptXml => Schema.decodeUnknownSync(KeptXml)(writeXml(e, false))
 export const storedChart = (files: ChartFiles): StoredChart => ({
   xml: text(files.xml),
-  ...(files.workbook === undefined ? {} : { workbook: Packed.parse(base64(files.workbook)) }),
+  ...(files.workbook === undefined ? {} : { workbook: Schema.decodeUnknownSync(Packed)(base64(files.workbook)) }),
   ...(files.overlay === undefined ? {} : { overlay: text(files.overlay) }),
   ...(files.beside === undefined || files.beside.length === 0
     ? {}
     : {
         beside: files.beside.map((b) => ({
-          relation: UserText.parse(b.relation),
-          content: UserText.parse(b.content),
-          bytes: Packed.parse(base64(b.bytes)),
+          relation: Schema.decodeUnknownSync(UserText)(b.relation),
+          content: Schema.decodeUnknownSync(UserText)(b.content),
+          bytes: Schema.decodeUnknownSync(Packed)(base64(b.bytes)),
         })),
       }),
 })

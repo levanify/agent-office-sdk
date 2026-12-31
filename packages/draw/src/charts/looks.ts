@@ -10,7 +10,8 @@ import {
   withChildren,
   type Element,
 } from '@office/ooxml'
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { taking } from '@office/core'
 import { pulled, put } from './assembled.ts'
 
 const themeColours = [
@@ -27,7 +28,7 @@ const themeColours = [
     'hyperlink',
     'followedHyperlink',
   ] as const,
-  share = z.number().min(0).max(1)
+  share = Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(1))
 const inFile: ReadonlyMap<string, string> = new Map([
   ['dark1', 'tx1'],
   ['light1', 'bg1'],
@@ -36,19 +37,22 @@ const inFile: ReadonlyMap<string, string> = new Map([
   ['hyperlink', 'hlink'],
   ['followedHyperlink', 'folHlink'],
 ])
-const ThemeColour = z.strictObject({ theme: z.enum(themeColours), lighter: share.optional(), darker: share.optional() })
-export type ThemeColour = Readonly<z.infer<typeof ThemeColour>>
-export const ChartColour = z
-  .union([
-    z
-      .string()
-      .regex(/^#[0-9a-fA-F]{6}$/)
-      .describe('A fixed colour, such as #1F3A5F'),
-    ThemeColour,
-  ])
-  .describe('Prefer theme colours like {"theme":"accent1","lighter":0.4} to follow the file template.')
+const ThemeColour = taking({
+  theme: Schema.Literals(themeColours),
+  lighter: Schema.optional(share),
+  darker: Schema.optional(share),
+})
+export type ThemeColour = Readonly<typeof ThemeColour.Type>
+export const ChartColour = Schema.Union([
+  Schema.String.check(Schema.isPattern(/^#[0-9a-fA-F]{6}$/)).annotate({
+    description: 'A fixed colour, such as #1F3A5F',
+  }),
+  ThemeColour,
+]).annotate({ description: 'Prefer theme colours like {"theme":"accent1","lighter":0.4} to follow the file template.' })
 export type Colour = string | ThemeColour
-export const ColourOrNone = z.union([ChartColour, z.literal('none')]).describe('none hides it')
+export const ColourOrNone = Schema.Union([ChartColour, Schema.Literal('none')]).annotate({
+  description: 'none hides it',
+})
 export const dashNames = ['solid', 'dotted', 'dashed', 'dashDot', 'longDash'] as const
 export type DashName = (typeof dashNames)[number]
 const dashesInFile = {

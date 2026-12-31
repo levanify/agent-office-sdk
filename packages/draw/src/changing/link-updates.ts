@@ -1,5 +1,5 @@
-import { isRefusal, listOf, record, refuse, type Context, type Refusal } from '@office/core'
-import { z } from 'zod'
+import { taking, isRefusal, listOf, record, refuse, type Context, type Refusal } from '@office/core'
+import { Schema } from 'effect'
 import type { HasCharts } from '../charts/has-charts.ts'
 import { Link, type HasMargin } from '../model/margin.ts'
 import { ChartStep } from './chart-step.ts'
@@ -8,22 +8,25 @@ import { calledOther, isAnother, isMissing, newestOf } from './following.ts'
 import { LinkedNumber, linkFrom } from './linking.ts'
 import { At, linksAt } from './margin-asks.ts'
 
-export const UpdateInput = z.strictObject({
-  links: z
-    .union([z.literal('all'), z.array(At).min(1).max(500)])
-    .describe('Link places, IDs or all. All skips missing, renamed or inaccessible sources.'),
-  oldIsFine: z.boolean().optional().describe('Only with human approval of stale, possibly stale or relabelled values.'),
+export const UpdateInput = taking({
+  links: Schema.Union([
+    Schema.Literal('all'),
+    Schema.Array(At).check(Schema.isMinLength(1), Schema.isMaxLength(500)),
+  ]).annotate({ description: 'Link places, IDs or all. All skips missing, renamed or inaccessible sources.' }),
+  oldIsFine: Schema.optional(
+    Schema.Boolean.annotate({ description: 'Only with human approval of stale, possibly stale or relabelled values.' }),
+  ),
 })
-export const ReviewedUpdateInput = UpdateInput.extend({
-  sourceRevisions: z
-    .array(z.strictObject({ artifact: LinkedNumber.shape.artifact, revision: z.int().nonnegative() }))
-    .min(1)
-    .max(500)
-    .optional()
-    .describe('Named links only. List each source once. Any revision mismatch cancels all updates.'),
+export const ReviewedUpdateInput = taking({
+  ...UpdateInput.fields,
+  sourceRevisions: Schema.optional(
+    Schema.Array(taking({ artifact: LinkedNumber.fields.artifact, revision: Schema.Natural }))
+      .check(Schema.isMinLength(1), Schema.isMaxLength(500))
+      .annotate({ description: 'Named links only. List each source once. Any revision mismatch cancels all updates.' }),
+  ),
 })
-export const UpdatedLinks = record({ links: listOf(Link), charts: listOf(ChartStep).optional() })
-export type UpdatedLinks = z.infer<typeof UpdatedLinks>
+export const UpdatedLinks = record({ links: listOf(Link), charts: Schema.optional(listOf(ChartStep)) })
+export type UpdatedLinks = typeof UpdatedLinks.Type
 export const updateReasons = ['deleted', 'missing_number', 'unconfirmed'] as const
 type Stopped = Refusal<(typeof updateReasons)[number] | 'invalid'>
 function updatedCharts(
@@ -82,7 +85,7 @@ const isUnchanged = (now: Link, before: Link | undefined): boolean =>
   now.value === before.value &&
   now.format === before.format &&
   now.confirmedBy === before.confirmedBy
-function selectedLinks(file: HasMargin, links: z.infer<typeof UpdateInput>['links']): readonly Link[] | Stopped {
+function selectedLinks(file: HasMargin, links: (typeof UpdateInput.Type)['links']): readonly Link[] | Stopped {
   if (links === 'all') return file.margin.links
   const selected = new Map<string, Link>()
   for (const at of links) {
@@ -97,7 +100,7 @@ function selectedLinks(file: HasMargin, links: z.infer<typeof UpdateInput>['link
 }
 export function updatedLinks(
   file: HasMargin,
-  { links, oldIsFine, sourceRevisions }: z.infer<typeof ReviewedUpdateInput>,
+  { links, oldIsFine, sourceRevisions }: typeof ReviewedUpdateInput.Type,
   context: Context,
   charted?: HasCharts,
 ): UpdatedLinks | Stopped {

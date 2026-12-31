@@ -1,15 +1,17 @@
-import { z } from 'zod'
-import { defineEdit } from '@office/core'
+import { Schema } from 'effect'
+import { taking, defineEdit } from '@office/core'
 import { chartReasons } from '../../charts/chart.ts'
 import type { HasCharts, WritesCharts } from '../../charts/has-charts.ts'
 import { ChartPlace } from '../../changing/chart-words.ts'
 import { addedChart, ChartMade } from '../../changing/charts-made.ts'
 import { asNewChart } from './restore-chart.ts'
 
-export const ChartInput = z.strictObject({
-  on: z.string().min(1).max(2_000).describe('Slide or top left cell'),
-  ...ChartMade.shape,
-  position: ChartPlace.optional(),
+export const ChartInput = taking({
+  on: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(2_000)).annotate({
+    description: 'Slide or top left cell',
+  }),
+  ...ChartMade.fields,
+  position: Schema.optional(ChartPlace),
 })
 export const addChart = defineEdit<HasCharts<string>, WritesCharts<string>>()({
   ...asNewChart,

@@ -1,4 +1,5 @@
-import { Address, Amount, ArtifactId, isRefusal, type LinkedRange } from '@office/core'
+import { Result, Schema } from 'effect'
+import { readAs, Address, Amount, ArtifactId, isRefusal, type LinkedRange } from '@office/core'
 import { attribute, child, childrenOf, element, elementsOf, textOf, writeXml, type Element } from '@office/ooxml'
 import { readFile } from 'node:fs/promises'
 import { beforeAll, describe, expect, it } from 'vitest'
@@ -36,9 +37,13 @@ const days = ['Mon', 'Tue', 'Wed'],
 const dataOf = (kind: string): object => (kind === 'candlestick' ? four : three)
 function started(kind: string, data: unknown): { readonly shelf: ChartShelf; readonly refused: string | undefined } {
   const shelf = new ChartShelf('deck'),
-    input = addChart.input.safeParse({ on: 'page', kind, data })
-  expect(input.success, `${kind} is a kind of chart`).toBe(true)
-  const ready = addChart.prepare(shelf, input.data ?? { on: 'page', kind: 'line', data: {} }, shelfContext())
+    input = readAs(addChart.input, { on: 'page', kind, data })
+  expect(Result.isSuccess(input), `${kind} is a kind of chart`).toBe(true)
+  const ready = addChart.prepare(
+    shelf,
+    Result.getOrUndefined(input) ?? { on: 'page', kind: 'line', data: {} },
+    shelfContext(),
+  )
   if (isRefusal(ready)) return { shelf, refused: ready.message }
   ready.run(shelf)
   return { shelf, refused: undefined }
@@ -122,12 +127,12 @@ function drawn(xml: Element) {
   }
 }
 const linkedColumn = (address: string, values: readonly number[]): LinkedRange => ({
-  artifact: ArtifactId.parse('a_1'),
-  address: Address.parse(address),
+  artifact: Schema.decodeUnknownSync(ArtifactId)('a_1'),
+  address: Schema.decodeUnknownSync(Address)(address),
   revision: 1,
   mark: 'one',
   format: undefined,
-  rows: values.map((value) => [{ kind: 'number', number: Amount.parse(value) }]),
+  rows: values.map((value) => [{ kind: 'number', number: Schema.decodeUnknownSync(Amount)(value) }]),
   shown: values.map((value) => [String(value)]),
   old: false,
 })

@@ -1,5 +1,5 @@
-import { z } from 'zod'
-import { defineEdit, isRefusal, refuse, type Context, type Refusal } from '@office/core'
+import { Result, Schema } from 'effect'
+import { taking, readAs, defineEdit, isRefusal, refuse, type Context, type Refusal } from '@office/core'
 import { plainChartKinds, withKind } from '../../charts/change-kind.ts'
 import { withSeriesKind } from '../../charts/change-series-kind.ts'
 import { withSeriesLook, type PointChange } from '../../charts/change-series-look.ts'
@@ -26,80 +26,103 @@ import { ChartAt, LabelLook, LineLook, PointRef, SeriesRef } from '../../changin
 import { fitKinds } from '../../charts/trend-lines.ts'
 import { asStep } from './put-chart-back.ts'
 
-const Size = z.number().nonnegative()
-const Amounts = z.array(Size).min(1).max(100000)
-const FadeInput = z
-  .strictObject({ to: ChartColour, angle: z.number().min(0).max(359).optional() })
-  .nullable()
-  .optional()
-  .describe('Fade, downwards by default')
-const Point = z.strictObject({
+const Size = Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0))
+const Amounts = Schema.Array(Size).check(Schema.isMinLength(1), Schema.isMaxLength(100000))
+const FadeInput = Schema.optional(
+  Schema.NullOr(
+    taking({
+      to: ChartColour,
+      angle: Schema.optional(Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(359))),
+    }),
+  ).annotate({ description: 'Fade, downwards by default' }),
+)
+const Point = taking({
   point: PointRef,
-  colour: ColourOrNone.nullable().optional(),
+  colour: Schema.optional(Schema.NullOr(ColourOrNone)),
   fade: FadeInput,
-  label: z
-    .union([z.string().max(2_000), LabelLook])
-    .nullable()
-    .optional()
-    .describe('null removes it'),
-  apart: z.int().min(0).max(400).optional().describe('Pie slice offset'),
+  label: Schema.optional(
+    Schema.NullOr(Schema.Union([Schema.String.check(Schema.isMaxLength(2_000)), LabelLook])).annotate({
+      description: 'null removes it',
+    }),
+  ),
+  apart: Schema.optional(
+    Schema.Int.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(400)).annotate({
+      description: 'Pie slice offset',
+    }),
+  ),
 })
-export const SeriesErrors = z.union([
-  z.strictObject({ plus: Amounts, minus: Amounts }),
-  z.strictObject({ fixed: Size }),
-  z.strictObject({ percent: Size }),
+export const SeriesErrors = Schema.Union([
+  taking({ plus: Amounts, minus: Amounts }),
+  taking({ fixed: Size }),
+  taking({ percent: Size }),
 ])
-const FitInput = z.union([
-  z.enum(fitKinds),
-  z.strictObject({
-    kind: z.enum(fitKinds),
-    order: z.int().min(2).max(6).optional().describe('For polynomial'),
-    over: z.int().min(2).max(255).optional().describe('For moving_average'),
-    name: z.string().min(1).max(255).optional(),
-    ...LineLook.shape,
+const FitInput = Schema.Union([
+  Schema.Literals(fitKinds),
+  taking({
+    kind: Schema.Literals(fitKinds),
+    order: Schema.optional(
+      Schema.Int.check(Schema.isGreaterThanOrEqualTo(2), Schema.isLessThanOrEqualTo(6)).annotate({
+        description: 'For polynomial',
+      }),
+    ),
+    over: Schema.optional(
+      Schema.Int.check(Schema.isGreaterThanOrEqualTo(2), Schema.isLessThanOrEqualTo(255)).annotate({
+        description: 'For moving_average',
+      }),
+    ),
+    name: Schema.optional(Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(255))),
+    ...LineLook.fields,
   }),
 ])
-export const SeriesInput = z.strictObject({
+export const SeriesInput = taking({
   chart: ChartAt,
-  series: z.union([z.literal('all'), SeriesRef]).describe('Name, number or all'),
-  name: z.string().max(2_000).nullable().optional(),
-  kind: z.enum(plainChartKinds).optional().describe('Use column, line or area for one series'),
-  data: ChartSource.optional().describe('Kind changes only. Supply x/y for scatter, labels to leave it'),
-  mayLose: z.boolean().optional().describe('Kind change may drop fits, errors and gaps'),
-  axis: z.enum(['first', 'second']).optional(),
-  ...LineLook.shape,
-  colour: ColourOrNone.optional(),
+  series: Schema.Union([Schema.Literal('all'), SeriesRef]).annotate({ description: 'Name, number or all' }),
+  name: Schema.optional(Schema.NullOr(Schema.String.check(Schema.isMaxLength(2_000)))),
+  kind: Schema.optional(
+    Schema.Literals(plainChartKinds).annotate({ description: 'Use column, line or area for one series' }),
+  ),
+  data: Schema.optional(
+    ChartSource.annotate({ description: 'Kind changes only. Supply x/y for scatter, labels to leave it' }),
+  ),
+  mayLose: Schema.optional(Schema.Boolean.annotate({ description: 'Kind change may drop fits, errors and gaps' })),
+  axis: Schema.optional(Schema.Literals(['first', 'second'])),
+  ...LineLook.fields,
+  colour: Schema.optional(ColourOrNone),
   fade: FadeInput,
-  markers: z.enum(['none', 'circle', 'square', 'diamond', 'triangle', 'dash', 'x', 'plus', 'star']).optional(),
-  markerSize: z.int().min(2).max(72).optional(),
-  smooth: z.boolean().optional(),
-  lineBlanks: z.enum(lineBlanks).nullable().optional().describe('One unstacked line. null: chart setting'),
-  fit: FitInput.nullable().optional().describe('Trend line. null removes all'),
-  errors: SeriesErrors.nullable().optional(),
-  labels: LabelLook.nullable().optional(),
-  labelTexts: Values.nullable().optional(),
-  points: z.array(Point).min(1).max(1_000).optional(),
+  markers: Schema.optional(
+    Schema.Literals(['none', 'circle', 'square', 'diamond', 'triangle', 'dash', 'x', 'plus', 'star']),
+  ),
+  markerSize: Schema.optional(Schema.Int.check(Schema.isGreaterThanOrEqualTo(2), Schema.isLessThanOrEqualTo(72))),
+  smooth: Schema.optional(Schema.Boolean),
+  lineBlanks: Schema.optional(
+    Schema.NullOr(Schema.Literals(lineBlanks)).annotate({ description: 'One unstacked line. null: chart setting' }),
+  ),
+  fit: Schema.optional(Schema.NullOr(FitInput).annotate({ description: 'Trend line. null removes all' })),
+  errors: Schema.optional(Schema.NullOr(SeriesErrors)),
+  labels: Schema.optional(Schema.NullOr(LabelLook)),
+  labelTexts: Schema.optional(Schema.NullOr(Values)),
+  points: Schema.optional(Schema.Array(Point).check(Schema.isMinLength(1), Schema.isMaxLength(1_000))),
 })
-type Errors = z.infer<typeof SeriesInput>['errors'] | { readonly plusRange: string; readonly minusRange: string }
-type Request = Omit<z.infer<typeof SeriesInput>, 'errors'> & { readonly errors?: Errors }
+type Errors = (typeof SeriesInput.Type)['errors'] | { readonly plusRange: string; readonly minusRange: string }
+type Request = Omit<typeof SeriesInput.Type, 'errors'> & { readonly errors?: Errors }
 function errorBars(to: Gathering, errors: Errors): Analysis['errors'] | Refusal<ChartReason> {
   if (!errors || !('plusRange' in errors)) return errors
   const plus = to.values(errors.plusRange)
   if (isRefusal(plus)) return plus
   const minus = to.values(errors.minusRange)
   if (isRefusal(minus)) return minus
-  const up = Amounts.safeParse(plus.values),
-    down = Amounts.safeParse(minus.values)
+  const up = readAs(Amounts, plus.values),
+    down = readAs(Amounts, minus.values)
   if (
     plus.from === undefined ||
     minus.from === undefined ||
-    !up.success ||
-    !down.success ||
+    Result.isFailure(up) ||
+    Result.isFailure(down) ||
     plus.cells?.waits ||
     minus.cells?.waits
   )
     return refuse('invalid', 'Both error ranges must contain a nonnegative number for each point')
-  return { plus: up.data, minus: down.data, ranges: { plus: plus.from, minus: minus.from } }
+  return { plus: up.success, minus: down.success, ranges: { plus: plus.from, minus: minus.from } }
 }
 export const seriesChange = {
   ...asStep,

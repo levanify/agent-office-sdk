@@ -1,5 +1,5 @@
-import { CommentId, defineEdit, isRefusal, record } from '@office/core'
-import { z } from 'zod'
+import { taking, CommentId, defineEdit, isRefusal, record } from '@office/core'
+import { Schema } from 'effect'
 import { CommentSaid, commentSaid, commentThere } from '../../changing/margin-asks.ts'
 import { commentPlace } from '../../changing/margin-changes.ts'
 import type { HasMargin, WritesMargin } from '../../model/margin.ts'
@@ -10,11 +10,11 @@ export const resolveComment = defineEdit<HasMargin, WritesMargin>()({
   version: 1,
   role: 'commenter',
   says: 'Close or reopen a discussion.',
-  input: z.strictObject({
+  input: taking({
     comment: CommentSaid,
-    open: z.boolean().optional().describe('true opens it again. Leave it out to close it'),
+    open: Schema.optional(Schema.Boolean.annotate({ description: 'true opens it again. Leave it out to close it' })),
   }),
-  stored: record({ comment: CommentId, open: z.boolean() }),
+  stored: record({ comment: CommentId, open: Schema.Boolean }),
   refuses: ['deleted'],
   resolve: (file, { comment, open = false }) => {
     const on = commentSaid(file, comment)

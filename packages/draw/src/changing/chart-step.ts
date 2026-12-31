@@ -1,4 +1,6 @@
 import {
+  giving,
+  readAs,
   KeptXml,
   UserText,
   isRefusal,
@@ -11,7 +13,7 @@ import {
   type Refusal,
   type Touch,
 } from '@office/core'
-import { z } from 'zod'
+import { Result, Schema } from 'effect'
 import { withData } from '../charts/change-data.ts'
 import { tableFrom } from '../charts/table-from-cells.ts'
 import { axisReply } from '../charts/axis-says.ts'
@@ -32,18 +34,18 @@ import { withReadableLabels } from '../charts/label-colours.ts'
 import { ownData } from '../charts/own-data.ts'
 import { Link, LinkId } from '../model/margin.ts'
 
-const LinkChange = record({ id: LinkId, link: Link.optional() })
+const LinkChange = record({ id: LinkId, link: Schema.optional(Link) })
 export const ChartStep = record({
   at: UserText,
   change: ChartChange,
   links: listOf(LinkChange),
-  around: KeptXml.optional(),
+  around: Schema.optional(KeptXml),
 })
-export type ChartStep = z.infer<typeof ChartStep>
+export type ChartStep = typeof ChartStep.Type
 export const ChartHere = record({ seat: ChartSeat, chart: StoredChart, links: listOf(LinkChange) })
-export type ChartHere = z.infer<typeof ChartHere>
-export const ChartGone = record({ at: UserText, links: listOf(LinkChange), was: KeptXml.optional() })
-export type ChartGone = z.infer<typeof ChartGone>
+export type ChartHere = typeof ChartHere.Type
+export const ChartGone = record({ at: UserText, links: listOf(LinkChange), was: Schema.optional(KeptXml) })
+export type ChartGone = typeof ChartGone.Type
 export type ChartReason = 'invalid' | (typeof chartReasons)[number]
 
 export interface FoundChart {
@@ -113,41 +115,46 @@ export function chartFromTable(file: HasCharts, address: string, block: CellBloc
 export const linksOf = (file: HasCharts, at: string): readonly Link[] =>
   file.margin.links.filter((l) => l.at === at && l.kind === 'embeds')
 export const newLinks = (links: readonly Link[]): ChartStep['links'] => links.map((link) => ({ id: link.id, link }))
-const Signed = z.looseObject({
-  links: z.array(z.looseObject({ link: z.looseObject({ confirmedBy: z.string().optional() }).optional() })),
+const Signed = giving({
+  links: Schema.Array(giving({ link: Schema.optional(giving({ confirmedBy: Schema.optional(Schema.String) })) })),
 })
-const Held = z.array(z.looseObject({ step: Signed.optional() })),
-  InChanges = z.looseObject({ changes: Held }),
-  InSteps = z.looseObject({ steps: Held }),
-  InCharts = z.looseObject({ charts: z.array(Signed) })
+const Held = Schema.Array(giving({ step: Schema.optional(Signed) })),
+  InChanges = giving({ changes: Held }),
+  InSteps = giving({ steps: Held }),
+  InCharts = giving({ charts: Schema.Array(Signed) })
 export function chartSigners(recorded: unknown): readonly string[] {
-  const own = Signed.safeParse(recorded),
-    changes = InChanges.safeParse(recorded),
-    steps = InSteps.safeParse(recorded),
-    charts = InCharts.safeParse(recorded)
-  const inside = [...(changes.success ? changes.data.changes : []), ...(steps.success ? steps.data.steps : [])].flatMap(
-    (x) => x.step ?? [],
-  )
-  return [...(own.success ? [own.data] : []), ...(charts.success ? charts.data.charts : []), ...inside].flatMap((s) =>
-    s.links.flatMap((l) => l.link?.confirmedBy ?? []),
-  )
+  const own = readAs(Signed, recorded),
+    changes = readAs(InChanges, recorded),
+    steps = readAs(InSteps, recorded),
+    charts = readAs(InCharts, recorded)
+  const inside = [
+    ...(Result.isSuccess(changes) ? changes.success.changes : []),
+    ...(Result.isSuccess(steps) ? steps.success.steps : []),
+  ].flatMap((x) => x.step ?? [])
+  return [
+    ...(Result.isSuccess(own) ? [own.success] : []),
+    ...(Result.isSuccess(charts) ? charts.success.charts : []),
+    ...inside,
+  ].flatMap((s) => s.links.flatMap((l) => l.link?.confirmedBy ?? []))
 }
-const Stepped = z.looseObject({ step: z.unknown() }),
-  InAny = z.looseObject({
-    changes: z.array(z.unknown()).optional(),
-    steps: z.array(z.unknown()).optional(),
-    charts: z.array(z.unknown()).optional(),
+const Stepped = giving({ step: Schema.Unknown }),
+  InAny = giving({
+    changes: Schema.optional(Schema.Array(Schema.Unknown)),
+    steps: Schema.optional(Schema.Array(Schema.Unknown)),
+    charts: Schema.optional(Schema.Array(Schema.Unknown)),
   })
 function chartStepsIn(recorded: unknown): readonly ChartStep[] {
-  const own = ChartStep.safeParse(recorded),
-    around = InAny.safeParse(recorded)
-  if (own.success) return [own.data]
-  return around.success
-    ? [...(around.data.changes ?? []), ...(around.data.steps ?? []), ...(around.data.charts ?? [])].flatMap((one) => {
-        const held = Stepped.safeParse(one),
-          step = ChartStep.safeParse(held.success ? held.data.step : one)
-        return step.success ? [step.data] : []
-      })
+  const own = readAs(ChartStep, recorded),
+    around = readAs(InAny, recorded)
+  if (Result.isSuccess(own)) return [own.success]
+  return Result.isSuccess(around)
+    ? [...(around.success.changes ?? []), ...(around.success.steps ?? []), ...(around.success.charts ?? [])].flatMap(
+        (one) => {
+          const held = readAs(Stepped, one),
+            step = readAs(ChartStep, Result.isSuccess(held) ? held.success.step : one)
+          return Result.isSuccess(step) ? [step.success] : []
+        },
+      )
     : []
 }
 export interface ChartInReply {

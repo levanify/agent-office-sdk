@@ -1,4 +1,5 @@
-import { isRefusal } from '@office/core'
+import { Result } from 'effect'
+import { readAs, isRefusal } from '@office/core'
 import { attribute, child, childrenOf, element, writeXml, type Element } from '@office/ooxml'
 import { readFile } from 'node:fs/promises'
 import { beforeAll, describe, expect, it } from 'vitest'
@@ -30,9 +31,13 @@ const scores = {
 }
 function made(kind: string, data: unknown = scores): ChartShelf {
   const shelf = new ChartShelf('deck'),
-    input = addChart.input.safeParse({ on: 'page', kind, data })
-  expect(input.success).toBe(true)
-  const ready = addChart.prepare(shelf, input.data ?? { on: 'page', kind: 'line', data: {} }, shelfContext())
+    input = readAs(addChart.input, { on: 'page', kind, data })
+  expect(Result.isSuccess(input)).toBe(true)
+  const ready = addChart.prepare(
+    shelf,
+    Result.getOrUndefined(input) ?? { on: 'page', kind: 'line', data: {} },
+    shelfContext(),
+  )
   if (isRefusal(ready)) throw new Error(ready.message)
   ready.run(shelf)
   return shelf
@@ -158,6 +163,6 @@ describe('radar charts', () => {
     expect(run(shelf, setSeries, { series: 'Ours', kind: 'line' })).toBe('kinds_cannot_mix')
     expect(run(shelf, setSeries, { series: 'Ours', axis: 'second' })).toBe('kinds_cannot_mix')
     expect(childrenOf(child(plotArea(xmlOf(shelf)), 'c:radarChart'), 'c:ser')).toHaveLength(2)
-    expect(addSeries.input.safeParse({ chart: shelf.names[0], ...more, kind: 'radar' }).success).toBe(false)
+    expect(Result.isSuccess(readAs(addSeries.input, { chart: shelf.names[0], ...more, kind: 'radar' }))).toBe(false)
   })
 })

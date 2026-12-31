@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { UserText } from '@office/core'
 
-export const lostNumber = UserText.parse('[number missing]')
+export const lostNumber = Schema.decodeUnknownSync(UserText)('[number missing]')

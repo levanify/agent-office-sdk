@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { Schema } from 'effect'
 import {
   Amount,
   ArtifactId,
@@ -15,9 +15,9 @@ import {
 } from '@office/core'
 
 export const LinkId: LastingIdSchema<'LinkId', 'l_'> = lastingId('LinkId', 'l_')
-export type LinkId = z.infer<typeof LinkId>
+export type LinkId = typeof LinkId.Type
 export const SourceId: LastingIdSchema<'SourceId', 'o_'> = lastingId('SourceId', 'o_')
-export type SourceId = z.infer<typeof SourceId>
+export type SourceId = typeof SourceId.Type
 
 const Reply = record({ id: CommentId, by: PersonId, byName: UserText, when: Moment, text: UserText })
 export const Comment = record({
@@ -27,53 +27,53 @@ export const Comment = record({
   byName: UserText,
   when: Moment,
   text: UserText,
-  open: z.boolean(),
+  open: Schema.Boolean,
   replies: listOf(Reply),
-  from: ArtifactId.optional(),
+  from: Schema.optional(ArtifactId),
 })
-export type Comment = z.infer<typeof Comment>
+export type Comment = typeof Comment.Type
 
-export const LinkedAmount = z.union([Amount, UserText, z.null()])
+export const LinkedAmount = Schema.Union([Amount, UserText, Schema.Null])
 export const LinkFeeds = record({
-  part: z.enum(['table', 'columns', 'labels', 'outer', 'name', 'values', 'x', 'y', 'size', 'texts', 'ids']),
+  part: Schema.Literals(['table', 'columns', 'labels', 'outer', 'name', 'values', 'x', 'y', 'size', 'texts', 'ids']),
   series: listOf(Amount),
-  across: z.boolean().optional(),
-  level: Amount.optional(),
-  names: listOf(UserText).optional(),
+  across: Schema.optional(Schema.Boolean),
+  level: Schema.optional(Amount),
+  names: Schema.optional(listOf(UserText)),
 })
-export type LinkFeeds = z.infer<typeof LinkFeeds>
+export type LinkFeeds = typeof LinkFeeds.Type
 export const Link = record({
   id: LinkId,
   at: UserText,
-  kind: z.enum(['derived_from', 'embeds']),
+  kind: Schema.Literals(['derived_from', 'embeds']),
   artifact: ArtifactId,
   address: UserText,
   revision: Amount,
   mark: UserText,
   value: LinkedAmount,
   shown: UserText,
-  format: UserText.optional(),
-  ownFormat: UserText.optional(),
-  state: z.enum(['current', 'changed', 'gone', 'not_checked_yet']),
-  confirmedBy: PersonId.optional(),
-  feeds: LinkFeeds.optional(),
+  format: Schema.optional(UserText),
+  ownFormat: Schema.optional(UserText),
+  state: Schema.Literals(['current', 'changed', 'gone', 'not_checked_yet']),
+  confirmedBy: Schema.optional(PersonId),
+  feeds: Schema.optional(LinkFeeds),
 })
-export type Link = z.infer<typeof Link>
+export type Link = typeof Link.Type
 export const Source = record({
   id: SourceId,
   at: UserText,
-  upload: UserText.optional(),
-  web: UserText.optional(),
-  page: Amount.optional(),
-  quote: UserText.optional(),
-  note: UserText.optional(),
+  upload: Schema.optional(UserText),
+  web: Schema.optional(UserText),
+  page: Schema.optional(Amount),
+  quote: Schema.optional(UserText),
+  note: Schema.optional(UserText),
   by: PersonId,
   when: Moment,
 })
-export type Source = z.infer<typeof Source>
+export type Source = typeof Source.Type
 
 export const StoredMargin = record({ comments: listOf(Comment), links: listOf(Link), sources: listOf(Source) })
-export type StoredMargin = z.infer<typeof StoredMargin>
+export type StoredMargin = typeof StoredMargin.Type
 
 export interface MarginReader {
   readonly comments: readonly Comment[]
@@ -85,7 +85,7 @@ export function whereItShows({ sources }: MarginReader, place: Place): Place {
   return at === undefined ? place : placeFrom(at)
 }
 export const WordsThere = record({ text: UserText, nth: Amount, of: Amount })
-export type WordsThere = z.infer<typeof WordsThere>
+export type WordsThere = typeof WordsThere.Type
 export interface HasMargin {
   readonly margin: MarginReader
   readonly anchorFor: (address: string) => UserText | undefined

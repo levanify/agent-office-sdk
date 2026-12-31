@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { Amount, refuse, type Refusal } from '@office/core'
 import type { ChartSpec } from '../charts/chart-spec.ts'
 import { derivedNumbers } from '../charts/derived.ts'
@@ -28,7 +29,7 @@ const changedLinks = (links: readonly Link[], change: Changed): ChartStep['links
   })
 const numbered = (feeds: LinkFeeds, number: (n: number) => number | undefined): LinkFeeds => ({
   ...feeds,
-  series: feeds.series.map((n) => Amount.parse(number(n) ?? nobody)),
+  series: feeds.series.map((n) => Schema.decodeUnknownSync(Amount)(number(n) ?? nobody)),
 })
 
 export const linksWithout = (
@@ -73,7 +74,7 @@ export function linksInKind(
       'would_lose',
       'The labels or IDs of the points come from cells of another file, and would no longer follow them. Send "mayLose": true if that is fine',
     )
-  const all = [...there].map((n) => Amount.parse(n))
+  const all = [...there].map((n) => Schema.decodeUnknownSync(Amount)(n))
   return changedLinks(links, (said) => {
     const feeds = numbered(said, here),
       { part } = feeds
@@ -94,7 +95,7 @@ export function linksInKind(
             ? undefined
             : feeds
     if (part === 'x')
-      return newLabels || !feeds.series.includes(Amount.parse(first))
+      return newLabels || !feeds.series.includes(Schema.decodeUnknownSync(Amount)(first))
         ? undefined
         : { ...feeds, part: 'labels', series: [] }
     return part === 'y'

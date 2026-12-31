@@ -1,5 +1,4 @@
-import { z } from 'zod'
-import { defineEdit, isRefusal } from '@office/core'
+import { taking, defineEdit, isRefusal } from '@office/core'
 import { withoutSeries } from '../../charts/change-series.ts'
 import { chartReasons } from '../../charts/chart.ts'
 import { seriesNamed } from '../../charts/find-in-chart.ts'
@@ -14,7 +13,7 @@ export const removeSeries = defineEdit<HasCharts, WritesCharts>()({
   name: 'removeSeries',
   refuses: chartReasons,
   says: 'Remove series, retaining other colours and labels.',
-  input: z.strictObject({ chart: ChartAt, series: SeriesRef }),
+  input: taking({ chart: ChartAt, series: SeriesRef }),
   resolve: (file, input) => {
     const found = chartAt(file, input.chart)
     if (isRefusal(found)) return found

@@ -1,22 +1,20 @@
-import { z } from 'zod'
-import { refuse } from '@office/core'
+import { Schema } from 'effect'
+import { taking, refuse } from '@office/core'
 import { cellsIn } from '../charts/table-place.ts'
 import { letters } from '../charts/table-layout.ts'
 import { LinkedNumber } from './linking.ts'
 
-export const TableSource = z
-  .strictObject({
-    artifact: LinkedNumber.shape.artifact,
-    range: z
-      .string()
-      .min(1)
-      .max(2000)
-      .describe('Sheet-qualified rectangle with one source cell per table cell, such as Sales!B3:C8'),
-    sourceRevision: z.int().nonnegative().optional().describe('Require the model revision seen in preview'),
-  })
-  .describe('Keep these cells linked to the spreadsheet. Use instead of content. Up to 500 cells.')
+export const TableSource = taking({
+  artifact: LinkedNumber.fields.artifact,
+  range: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(2000)).annotate({
+    description: 'Sheet-qualified rectangle with one source cell per table cell, such as Sales!B3:C8',
+  }),
+  sourceRevision: Schema.optional(
+    Schema.Natural.annotate({ description: 'Require the model revision seen in preview' }),
+  ),
+}).annotate({ description: 'Keep these cells linked to the spreadsheet. Use instead of content. Up to 500 cells.' })
 
-type Source = z.infer<typeof TableSource>
+type Source = typeof TableSource.Type
 export function sourceDimensions(range: string) {
   const box = cellsIn(range)
   if (

@@ -1,5 +1,5 @@
-import { z } from 'zod'
-import { defineEdit } from '@office/core'
+import { Schema } from 'effect'
+import { taking, defineEdit } from '@office/core'
 import { chartReasons } from '../../charts/chart.ts'
 import type { HasCharts, WritesCharts } from '../../charts/has-charts.ts'
 import { ChartAt, ChartPlace } from '../../changing/chart-words.ts'
@@ -11,11 +11,13 @@ export const copyChart = defineEdit<HasCharts<string>, WritesCharts<string>>()({
   name: 'copyChart',
   refuses: chartReasons,
   says: 'Copy any chart independently, even a read-only chart.',
-  input: z.strictObject({
+  input: taking({
     chart: ChartAt,
-    to: z.string().min(1).max(2_000).describe('Such as "Slide 4", or "Revenue!H20"'),
-    name: ChartName.optional(),
-    position: ChartPlace.optional(),
+    to: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(2_000)).annotate({
+      description: 'Such as "Slide 4", or "Revenue!H20"',
+    }),
+    name: Schema.optional(ChartName),
+    position: Schema.optional(ChartPlace),
   }),
   resolve: (file, { chart, to, name, position }, context) =>
     copiedChart(

@@ -1,4 +1,6 @@
 import {
+  taking,
+  readAs,
   Amount,
   ArtifactId,
   type Context,
@@ -9,22 +11,30 @@ import {
   refuse,
   UserText,
 } from '@office/core'
-import { z } from 'zod'
+import { Result, Schema } from 'effect'
 import { formatNumber } from '../locale/number-format.ts'
 import { Link, LinkId } from '../model/margin.ts'
 import { amountOf } from './following.ts'
 import { At } from './margin-asks.ts'
 
-export const LinkedNumber = z
-  .strictObject({
-    artifact: z.string().min(1).describe('The ID of the file that the number comes from'),
-    address: z.string().min(1).max(2_000).describe('Where it is in that file, such as Model!C12'),
-    format: z.string().max(255).optional().describe('Excel format like #,##0.0. Omit to match the source.'),
-    oldIsFine: z.boolean().optional().describe('True requires user consent to link stale or possibly stale numbers.'),
-  })
-  .describe('One cell of a spreadsheet. Its number is shown here and stays linked to it')
-export type LinkedNumber = z.infer<typeof LinkedNumber>
-export const LinkInput = z.strictObject({ at: At, ...LinkedNumber.shape })
+export const LinkedNumber = taking({
+  artifact: Schema.String.check(Schema.isMinLength(1)).annotate({
+    description: 'The ID of the file that the number comes from',
+  }),
+  address: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(2_000)).annotate({
+    description: 'Where it is in that file, such as Model!C12',
+  }),
+  format: Schema.optional(
+    Schema.String.check(Schema.isMaxLength(255)).annotate({
+      description: 'Excel format like #,##0.0. Omit to match the source.',
+    }),
+  ),
+  oldIsFine: Schema.optional(
+    Schema.Boolean.annotate({ description: 'True requires user consent to link stale or possibly stale numbers.' }),
+  ),
+}).annotate({ description: 'One cell of a spreadsheet. Its number is shown here and stays linked to it' })
+export type LinkedNumber = typeof LinkedNumber.Type
+export const LinkInput = taking({ at: At, ...LinkedNumber.fields })
 export const linkReasons = ['deleted', 'missing_number', 'unconfirmed', 'unsupported'] as const
 export type LinkReason = (typeof linkReasons)[number]
 export interface LinkAsk {
@@ -35,7 +45,7 @@ export interface LinkAsk {
   readonly format?: string | undefined
   readonly oldIsFine?: boolean | undefined
 }
-export const newLink = (ids: Context['ids']): LinkId => LinkId.parse(`l_${ids.next()}`)
+export const newLink = (ids: Context['ids']): LinkId => Schema.decodeUnknownSync(LinkId)(`l_${ids.next()}`)
 
 export function sourceOf(
   { linked }: Pick<Context, 'linked'>,
@@ -59,8 +69,8 @@ export function linkFrom(
   if ('refused' in range) return range
   const value = range.rows[0]?.[0],
     shown = range.shown[0]?.[0] ?? '',
-    file = ArtifactId.safeParse(artifact)
-  if (!file.success) return refuse('invalid', `${artifact} is not the ID of a file`)
+    file = readAs(ArtifactId, artifact)
+  if (Result.isFailure(file)) return refuse('invalid', `${artifact} is not the ID of a file`)
   if (range.rows.length !== 1 || range.rows[0]?.length !== 1)
     return refuse('invalid', `${address} is more than one cell. Name one cell for each link`)
   if (value === undefined || value.kind === 'missing')
@@ -75,20 +85,20 @@ export function linkFrom(
     )
   if (range.old) context.letStand?.(old)
   const text = value.kind === 'number' && format !== undefined ? formatNumber(value.number, format).text : shown,
-    by = PersonId.safeParse(context.author)
-  return Link.parse({
+    by = readAs(PersonId, context.author)
+  return Schema.decodeUnknownSync(Link)({
     id,
     at,
     kind: 'derived_from',
-    artifact: file.data,
-    address: UserText.parse(range.at ?? address),
-    revision: Amount.parse(range.revision),
-    mark: UserText.parse(range.mark),
+    artifact: file.success,
+    address: Schema.decodeUnknownSync(UserText)(range.at ?? address),
+    revision: Schema.decodeUnknownSync(Amount)(range.revision),
+    mark: Schema.decodeUnknownSync(UserText)(range.mark),
     value: amountOf(value),
-    shown: UserText.parse(text),
+    shown: Schema.decodeUnknownSync(UserText)(text),
     state: 'current',
-    ...(range.format === undefined ? {} : { format: UserText.parse(range.format) }),
-    ...(format === undefined ? {} : { ownFormat: UserText.parse(format) }),
-    ...(range.old && by.success ? { confirmedBy: by.data } : {}),
+    ...(range.format === undefined ? {} : { format: Schema.decodeUnknownSync(UserText)(range.format) }),
+    ...(format === undefined ? {} : { ownFormat: Schema.decodeUnknownSync(UserText)(format) }),
+    ...(range.old && Result.isSuccess(by) ? { confirmedBy: by.success } : {}),
   })
 }

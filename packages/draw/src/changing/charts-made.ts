@@ -2,8 +2,8 @@ import { boxLines, boxPoints, type BoxOptions } from '../charts/box-plot.ts'
 import { withStyle } from '../charts/change-look.ts'
 import { paretoAxes, rankedCategories } from '../charts/pareto.ts'
 import { frequencyTable, maximumBins } from '../charts/distribution.ts'
-import { isRefusal, refuse, type Context, type Refusal } from '@office/core'
-import { z } from 'zod'
+import { taking, isRefusal, refuse, type Context, type Refusal } from '@office/core'
+import { Schema } from 'effect'
 import { saveChart, storedChart } from '../charts/chart-files.ts'
 import { keyNamed } from '../charts/find-in-chart.ts'
 import type { ChartSeat, HasCharts } from '../charts/has-charts.ts'
@@ -16,35 +16,36 @@ import { WholeChartSource, gather } from './chart-source.ts'
 import { linksOf, newLinks, type ChartHere, type ChartReason } from './chart-step.ts'
 import { PointRef } from './chart-words.ts'
 
-export const ChartName = z.string().min(1).max(200)
-export const ChartMade = z.strictObject({
-  pareto: z.strictObject({ threshold: z.number().positive().max(1).optional() }).optional(),
-  snapshotBins: z
-    .union([
-      z.int().min(1).max(maximumBins),
-      z
-        .array(z.number())
-        .min(1)
-        .max(maximumBins - 1),
-    ])
-    .optional()
-    .describe('Count or upper bounds. Column or Pareto combo.'),
-  kind: z
-    .enum(chartKinds)
-    .describe(
+export const ChartName = Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(200))
+export const ChartMade = taking({
+  pareto: Schema.optional(
+    taking({ threshold: Schema.optional(Schema.Finite.check(Schema.isGreaterThan(0), Schema.isLessThanOrEqualTo(1))) }),
+  ),
+  snapshotBins: Schema.optional(
+    Schema.Union([
+      Schema.Int.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(maximumBins)),
+      Schema.Array(Schema.Finite).check(Schema.isMinLength(1), Schema.isMaxLength(maximumBins - 1)),
+    ]).annotate({ description: 'Count or upper bounds. Column or Pareto combo.' }),
+  ),
+  kind: Schema.Literals(chartKinds).annotate({
+    description:
       'Funnel, treemap, sunburst, gauge: one series. Gauge: value, minimum, band starts, maximum. Candlestick: open, high, low, close. High_low_close: no open. Football_field: low, high, optional middle between',
-    ),
+  }),
   data: WholeChartSource,
-  title: z.string().max(2_000).optional(),
-  name: ChartName.optional(),
-  totals: z.array(PointRef).max(1_000).optional().describe('Bridge totals, default first and last'),
+  title: Schema.optional(Schema.String.check(Schema.isMaxLength(2_000))),
+  name: Schema.optional(ChartName),
+  totals: Schema.optional(
+    Schema.Array(PointRef)
+      .check(Schema.isMaxLength(1_000))
+      .annotate({ description: 'Bridge totals, default first and last' }),
+  ),
 })
 type Seated = ChartSeat | Refusal<'invalid'>
 type Made = ChartHere | Refusal<ChartReason>
 export function addedChart(
   file: HasCharts,
   seat: Seated,
-  input: z.infer<typeof ChartMade> & { readonly snapshotBox?: BoxOptions | undefined },
+  input: typeof ChartMade.Type & { readonly snapshotBox?: BoxOptions | undefined },
   context: Context,
 ): Made {
   if (isRefusal(seat)) return seat
@@ -141,7 +142,11 @@ export function copiedChart(
   if (isRefusal(chosen)) return chosen
   const seat = file.charts.copied?.(chosen, at) ?? chosen
   const links = linksOf(file, at).map((l) =>
-    Link.parse({ ...l, id: LinkId.parse(`l_${context.ids.next().replace(/[^0-9A-Za-z]/g, '')}`), at: seat.at }),
+    Schema.decodeUnknownSync(Link)({
+      ...l,
+      id: Schema.decodeUnknownSync(LinkId)(`l_${context.ids.next().replace(/[^0-9A-Za-z]/g, '')}`),
+      at: seat.at,
+    }),
   )
   return { seat, chart: storedChart(files), links: newLinks(links) }
 }

@@ -1,5 +1,5 @@
-import { z } from 'zod'
-import { defineEdit, isRefusal, type Refusal } from '@office/core'
+import { Schema } from 'effect'
+import { taking, defineEdit, isRefusal, type Refusal } from '@office/core'
 import { withFinanceParts } from '../../charts/change-finance.ts'
 import { chartReasons } from '../../charts/chart.ts'
 import { pointNamed, seriesNamed, shownSeries } from '../../charts/find-in-chart.ts'
@@ -16,29 +16,27 @@ export const setFinanceParts = defineEdit<HasCharts, WritesCharts>()({
   name: 'setFinanceParts',
   refuses: chartReasons,
   says: 'Set bridge totals and connectors, football field markers or growth arrow endpoints.',
-  input: z.strictObject({
+  input: taking({
     chart: ChartAt,
-    connectors: LineLook.optional().describe('Every bridge connector'),
-    totals: z.array(PointRef).max(1_000).optional(),
-    low: Values.optional(),
-    high: Values.optional(),
-    middle: Values.nullable().optional().describe('null removes the middle marker'),
-    artifact: z.string().max(200).optional(),
-    oldIsFine: z.boolean().optional(),
-    growth: z
-      .strictObject({
-        series: SeriesRef.optional(),
-        from: PointRef.optional(),
-        to: PointRef.optional(),
-        periods: z
-          .number()
-          .positive()
-          .max(1_000)
-          .nullable()
-          .optional()
-          .describe('How many years lie between them, if not one for each point'),
-      })
-      .optional(),
+    connectors: Schema.optional(LineLook.annotate({ description: 'Every bridge connector' })),
+    totals: Schema.optional(Schema.Array(PointRef).check(Schema.isMaxLength(1_000))),
+    low: Schema.optional(Values),
+    high: Schema.optional(Values),
+    middle: Schema.optional(Schema.NullOr(Values).annotate({ description: 'null removes the middle marker' })),
+    artifact: Schema.optional(Schema.String.check(Schema.isMaxLength(200))),
+    oldIsFine: Schema.optional(Schema.Boolean),
+    growth: Schema.optional(
+      taking({
+        series: Schema.optional(SeriesRef),
+        from: Schema.optional(PointRef),
+        to: Schema.optional(PointRef),
+        periods: Schema.optional(
+          Schema.NullOr(Schema.Finite.check(Schema.isGreaterThan(0), Schema.isLessThanOrEqualTo(1_000))).annotate({
+            description: 'How many years lie between them, if not one for each point',
+          }),
+        ),
+      }),
+    ),
   }),
   resolve: (file, input, context) => {
     const found = chartAt(file, input.chart)

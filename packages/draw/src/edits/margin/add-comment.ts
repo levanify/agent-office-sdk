@@ -1,4 +1,6 @@
 import {
+  taking,
+  readAs,
   CommentId,
   defineEdit,
   isRefusal,
@@ -10,7 +12,7 @@ import {
   refuse,
   UserText,
 } from '@office/core'
-import { z } from 'zod'
+import { Result, Schema } from 'effect'
 import { At, newComment, noPlace, signed, Words } from '../../changing/margin-asks.ts'
 import { commentPlace } from '../../changing/margin-changes.ts'
 import { WordsThere, type HasMargin, type WritesMargin } from '../../model/margin.ts'
@@ -21,10 +23,12 @@ export const addComment = defineEdit<HasMargin, WritesMargin>()({
   version: 1,
   role: 'commenter',
   says: 'Start a discussion at a place.',
-  input: z.strictObject({
+  input: taking({
     at: At,
     text: Words,
-    notify: z.array(z.string()).max(50).optional().describe('The IDs of people to tell'),
+    notify: Schema.optional(
+      Schema.Array(Schema.String).check(Schema.isMaxLength(50)).annotate({ description: 'The IDs of people to tell' }),
+    ),
   }),
   stored: record({
     id: CommentId,
@@ -34,23 +38,24 @@ export const addComment = defineEdit<HasMargin, WritesMargin>()({
     when: Moment,
     text: UserText,
     notify: listOf(PersonId),
-    words: WordsThere.optional(),
+    words: Schema.optional(WordsThere),
   }),
   refuses: ['deleted', 'in_the_way', 'changed_since'],
   resolve: (file, { at, text, notify = [] }, context) => {
     const anchor = (file.commentAnchorFor ?? file.anchorFor)(at),
       words = anchor === undefined ? undefined : file.wordsAt?.(anchor),
       who = signed(context),
-      told = notify.map((id) => PersonId.safeParse(id))
+      told = notify.map((id) => readAs(PersonId, id))
     if (anchor === undefined) return noPlace(at)
     if (isRefusal(who)) return who
-    if (told.some((t) => !t.success)) return refuse('invalid', 'One of the people to tell is not an ID of a person')
+    if (told.some((t) => Result.isFailure(t)))
+      return refuse('invalid', 'One of the people to tell is not an ID of a person')
     return {
       id: newComment(context.ids),
       at: anchor,
       ...who,
-      text: UserText.parse(text),
-      notify: told.flatMap((t) => (t.success ? [t.data] : [])),
+      text: Schema.decodeUnknownSync(UserText)(text),
+      notify: told.flatMap((t) => (Result.isSuccess(t) ? [t.success] : [])),
       ...(words === undefined ? {} : { words }),
     }
   },
