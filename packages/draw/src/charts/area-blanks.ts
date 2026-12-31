@@ -34,4 +34,4 @@ export function areaStack(group: Group, policy: AreaBlanks | undefined): Group |
   if (policy === undefined || policy === 'office' || group.kind !== 'area' || group.stack === 'none') return undefined
   return policy === 'gap' ? group : { ...group, series: each(group.series, (s) => ({ ...s, values: { ...s.values, values: interpolated(s.values.values) } })) }
 }
-export const incomplete = (group: Group, row: number): boolean => group.series.some((s) => typeof s.values.values[row] !== 'number')
+export const incomplete = (group: Group, row: number): boolean => group.series.some((s) => s.withoutValues !== true && typeof s.values.values[row] !== 'number')
