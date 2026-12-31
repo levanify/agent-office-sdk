@@ -1,0 +1,11 @@
+{
+  "id": "TC03",
+  "kind": "red",
+  "build": "64cad34659046922e9e3bb10f7a1bdfaf7ee3242",
+  "run": "bun test --timeout=120000 packages/checks/src/charts/removed-label-range.test.ts",
+  "fixture": "H14 clears imported point fields with their own field ids [cap:TC03]",
+  "expected": "expect(",
+  "actual": "AssertionError: expect(received).not.toContain(expected)\n\nExpected to not contain: \"CELLRANGE\"\nReceived: \"<?xml version=\\\"1.0\\\" encoding=\\\"UTF-8\\\" standalone=\\\"yes\\\"?>\\r\\n<c:dLbl><c:idx val=\\\"0\\\"/><c:tx><c:rich><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr sz=\\\"1100\\\"/></a:pPr><a:fld id=\\\"{9BA179D1-BCE1-4F76-8000-000000000000}\\\" type=\\\"CELLRANGE\\\"><a:rPr lang=\\\"en-US\\\" sz=\\\"1100\\\"/><a:t>[CELLRANGE]</a:t></a:fld></a:p></c:rich></c:tx><c:dLblPos val=\\\"outEnd\\\"/><c:showLegendKey val=\\\"0\\\"/><c:showVal val=\\\"0\\\"/><c:showCatName val=\\\"0\\\"/><c:showSerName val=\\\"0\\\"/><c:showPercent val=\\\"0\\\"/><c:showBubbleSize val=\\\"0\\\"/><c:extLst><c:ext uri=\\\"{CE6537A1-D6FC-4f65-9D91-7224C49458BB}\\\" xmlns:c15=\\\"http://schemas.microsoft.com/office/drawing/2012/chart\\\"><c15:showDataLabelsRange val=\\\"1\\\"/></c:ext></c:extLst></c:dLbl>\"",
+  "file": "packages/checks/src/charts/removed-label-range.test.ts",
+  "title": "H14 clears imported point fields with their own field ids [cap:TC03]"
+}

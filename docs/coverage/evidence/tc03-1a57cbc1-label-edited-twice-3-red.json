@@ -1,0 +1,11 @@
+{
+  "id": "TC03",
+  "kind": "red",
+  "build": "1a57cbc14d9aa3ed987c77c947104507f51214b1",
+  "run": "bun test --timeout=120000 packages/checks/src/decks/label-edited-twice.test.ts",
+  "fixture": "H14 colours a label with a text of its own [cap:TC03]",
+  "expected": "expect(",
+  "actual": "AssertionError: expect(received).toContain(expected)\n\nExpected to contain: \"AA1144\"\nReceived: \"<?xml version=\\\"1.0\\\" encoding=\\\"UTF-8\\\" standalone=\\\"yes\\\"?>\\r\\n<c:dLbl><c:idx val=\\\"0\\\"/><c:tx><c:rich><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr sz=\\\"1100\\\"><a:solidFill><a:schemeClr val=\\\"tx1\\\"><a:lumMod val=\\\"65000\\\"/><a:lumOff val=\\\"35000\\\"/></a:schemeClr></a:solidFill></a:defRPr></a:pPr><a:r><a:rPr lang=\\\"en-US\\\" sz=\\\"1100\\\"><a:solidFill><a:schemeClr val=\\\"tx1\\\"><a:lumMod val=\\\"65000\\\"/><a:lumOff val=\\\"35000\\\"/></a:schemeClr></a:solidFill></a:rPr><a:t>Best quarter</a:t></a:r></a:p></c:rich></c:tx><c:dLblPos val=\\\"outEnd\\\"/><c:showLegendKey val=\\\"0\\\"/><c:showVal val=\\\"1\\\"/><c:showCatName val=\\\"0\\\"/><c:showSerName val=\\\"0\\\"/><c:showPercent val=\\\"0\\\"/><c:showBubbleSize val=\\\"0\\\"/></c:dLbl>\"",
+  "file": "packages/checks/src/decks/label-edited-twice.test.ts",
+  "title": "H14 colours a label with a text of its own [cap:TC03]"
+}

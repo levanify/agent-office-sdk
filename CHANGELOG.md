@@ -5,6 +5,7 @@
 ### Fixed
 
 - A copied slide or slide chart is kept in the same form everywhere. When somebody copied a slide and changed the notes or the chart of the original at once, while a change of somebody else came in, their open page kept the copied part in another form than the server. The words and numbers were right, and nothing was lost.
+- A chart label keeps its own words when it is moved or coloured, also words from a spreadsheet cell. It keeps its place when it is changed again later, and its own text takes a new colour.
 
 ## 0.2.1
 
