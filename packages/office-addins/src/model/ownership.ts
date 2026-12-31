@@ -1,29 +1,47 @@
-import { refuse, type Refusal } from '@office/core'
-import { z } from 'zod'
+import { oneBy, taking, readAs, refuse, type Refusal } from '@office/core'
+import { Result, Schema } from 'effect'
 import { registered } from './native-chart.ts'
 import { identity } from './source.ts'
 
-const id = z.string().min(1).max(96)
-const address = z.strictObject({ instance: identity, sheet: id, id })
-const title = z.string().min(1).max(255).refine((text) => text.trim().length > 0 && !text.trimStart().startsWith('='))
-const native = address.extend({ name: z.string().min(1).max(255), kind: registered, title })
-const saved = native.extend({ schema: z.literal(1), revision: z.int().positive() })
-const inspected = address.extend({ extensions: z.literal(false), titleKind: z.literal('plain') })
-export const action = z.discriminatedUnion('operation', [
-  z.strictObject({ operation: z.literal('excel.adoptChart'), request: identity, expected: native }),
-  z.strictObject({ operation: z.literal('excel.applyChartEdit'), request: identity, expected: saved, title }),
+const id = Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(96))
+const address = taking({ instance: identity, sheet: id, id })
+const title = Schema.String.check(
+  Schema.isMinLength(1),
+  Schema.isMaxLength(255),
+  Schema.makeFilter((text) => text.trim().length > 0 && !text.trimStart().startsWith('=')),
+)
+const native = taking({
+  ...address.fields,
+  name: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(255)),
+  kind: registered,
+  title,
+})
+const saved = taking({
+  ...native.fields,
+  schema: Schema.Literal(1),
+  revision: Schema.Int.check(Schema.isGreaterThan(0)),
+})
+const inspected = taking({ ...address.fields, extensions: Schema.Literal(false), titleKind: Schema.Literal('plain') })
+export const action = oneBy('operation', [
+  taking({ operation: Schema.Literal('excel.adoptChart'), request: identity, expected: native }),
+  taking({ operation: Schema.Literal('excel.applyChartEdit'), request: identity, expected: saved, title }),
 ])
-export type ChartTarget = Readonly<z.infer<typeof address>>
-export type Change = z.infer<typeof action>
-type Version = Readonly<z.infer<typeof saved>>
+export type ChartTarget = Readonly<typeof address.Type>
+export type Change = typeof action.Type
+type Version = Readonly<typeof saved.Type>
 export interface ChartResult {
   readonly chart: Version
   readonly inverse?: { readonly operation: 'excel.applyChartEdit'; readonly expected: Version; readonly title: string }
 }
 
 export function compatible(expected: ChartTarget, evidence: unknown) {
-  const parsed = inspected.safeParse(evidence)
-  return parsed.success && parsed.data.instance === expected.instance && parsed.data.sheet === expected.sheet && parsed.data.id === expected.id
+  const parsed = readAs(inspected, evidence)
+  return (
+    Result.isSuccess(parsed) &&
+    parsed.success.instance === expected.instance &&
+    parsed.success.sheet === expected.sheet &&
+    parsed.success.id === expected.id
+  )
 }
 
 export const conflict = () => refuse('changed_since', 'Review the current native chart and title before editing.')
@@ -35,13 +53,15 @@ export function planTitle(change: Change, value: unknown, empty: boolean): Chart
   }
   if (empty || typeof value !== 'string' || value.length > 8192) return conflict()
   try {
-    const parsed = saved.safeParse(JSON.parse(value))
-    if (!parsed.success || JSON.stringify(parsed.data) !== JSON.stringify(change.expected)) return conflict()
+    const parsed = readAs(saved, JSON.parse(value))
+    if (Result.isFailure(parsed) || JSON.stringify(parsed.success) !== JSON.stringify(change.expected))
+      return conflict()
   } catch {
     return refuse('changed_since', 'The saved chart revision cannot be read.')
   }
   const { expected } = change
-  if (expected.title === change.title || !Number.isSafeInteger(expected.revision + 1)) return refuse('invalid', 'Choose a new title and a valid revision.')
+  if (expected.title === change.title || !Number.isSafeInteger(expected.revision + 1))
+    return refuse('invalid', 'Choose a new title and a valid revision.')
   const chart = { ...expected, title: change.title, revision: expected.revision + 1 }
   return { chart, inverse: { operation: change.operation, expected: chart, title: expected.title } }
 }

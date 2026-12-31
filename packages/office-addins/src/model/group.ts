@@ -1,22 +1,25 @@
-import { isRefusal, refuse, type Refusal } from '@office/core'
-import { z } from 'zod'
+import { oneBy, taking, readAs, isRefusal, refuse, type Refusal } from '@office/core'
+import { Result, Schema } from 'effect'
 import { definition, identity, type Mapped } from './source.ts'
 import { publicationData } from './publication.ts'
 
-const destination = z.strictObject({ slide: identity, object: identity, kind: z.enum(['chart', 'table']) }).readonly()
-const targets = z.array(destination).min(1).max(100).refine((items) =>
-  new Set(items.map((item) => item.slide + ':' + item.object)).size === items.length).readonly()
-const group = z.strictObject({ tenant: identity, deck: identity, group: identity, request: identity })
-const revision = z.int().positive().max(Number.MAX_SAFE_INTEGER - 1)
-const payload = group.extend({ source: definition, targets })
-export const transaction = z.discriminatedUnion('operation', [
-  payload.extend({ operation: z.literal('excel.publish'), revision: z.literal(0) }),
-  payload.extend({ operation: z.literal('excel.refresh'), revision }),
-  payload.extend({ operation: z.literal('excel.revert'), revision, previous: identity }),
+const destination = taking({ slide: identity, object: identity, kind: Schema.Literals(['chart', 'table']) })
+const targets = Schema.Array(destination).check(
+  Schema.isMinLength(1),
+  Schema.isMaxLength(100),
+  Schema.makeFilter((items) => new Set(items.map((item) => item.slide + ':' + item.object)).size === items.length),
+)
+const group = taking({ tenant: identity, deck: identity, group: identity, request: identity })
+const revision = Schema.Int.check(Schema.isGreaterThan(0), Schema.isLessThanOrEqualTo(Number.MAX_SAFE_INTEGER - 1))
+const payload = taking({ ...group.fields, source: definition, targets })
+export const transaction = oneBy('operation', [
+  taking({ ...payload.fields, operation: Schema.Literal('excel.publish'), revision: Schema.Literal(0) }),
+  taking({ ...payload.fields, operation: Schema.Literal('excel.refresh'), revision }),
+  taking({ ...payload.fields, operation: Schema.Literal('excel.revert'), revision, previous: identity }),
 ])
-export type GroupIntent = Readonly<z.infer<typeof transaction>>
-const receipt = group.extend({ revision: z.int().positive(), paused: z.boolean() }).readonly()
-export type GroupReceipt = z.infer<typeof receipt>
+export type GroupIntent = Readonly<typeof transaction.Type>
+const receipt = taking({ ...group.fields, revision: Schema.Int.check(Schema.isGreaterThan(0)), paused: Schema.Boolean })
+export type GroupReceipt = typeof receipt.Type
 
 interface PublishedCell {
   readonly value: string | number | boolean | null
@@ -44,13 +47,24 @@ export function roleData(source: Mapped): RoleData | Refusal {
 }
 
 export function verifyReceipt(intent: GroupIntent, answer: unknown): GroupReceipt | Refusal {
-  const rejected = z.object({ refused: z.enum(['changed_since', 'not_allowed', 'host_unavailable']) }).safeParse(answer)
-  if (rejected.success) return refuse(rejected.data.refused, 'Review the group and its permissions before continuing.')
-  const parsed = receipt.safeParse(answer)
-  if (parsed.success) {
-    const result = parsed.data
-    if (result.request === intent.request && intent.group === result.group && intent.tenant === result.tenant && intent.deck === result.deck
-      && result.revision === intent.revision + 1 && (intent.operation !== 'excel.revert' || result.paused)) return result
+  const rejected = readAs(
+    Schema.Struct({ refused: Schema.Literals(['changed_since', 'not_allowed', 'host_unavailable']) }),
+    answer,
+  )
+  if (Result.isSuccess(rejected))
+    return refuse(rejected.success.refused, 'Review the group and its permissions before continuing.')
+  const parsed = readAs(receipt, answer)
+  if (Result.isSuccess(parsed)) {
+    const result = parsed.success
+    if (
+      result.request === intent.request &&
+      intent.group === result.group &&
+      intent.tenant === result.tenant &&
+      intent.deck === result.deck &&
+      result.revision === intent.revision + 1 &&
+      (intent.operation !== 'excel.revert' || result.paused)
+    )
+      return result
   }
   return refuse('locked', 'Check the destination group before retrying this request.')
 }

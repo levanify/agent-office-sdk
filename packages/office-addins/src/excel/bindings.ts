@@ -1,8 +1,18 @@
 import type { ApprovalLog } from '../model/activity.ts'
-import { z } from 'zod'
+import { Result, Schema } from 'effect'
 import { approvedReads, type HostProvider, type ReadLease } from '../model/read-lease.ts'
-import { isRefusal, refuse, type Refusal } from '@office/core'
-import { cloned, definition, identity, mapSource, resolveSource, type Definition, type Mapped, type Source, type Target } from '../model/source.ts'
+import { readAs, isRefusal, refuse, type Refusal } from '@office/core'
+import {
+  cloned,
+  definition,
+  identity,
+  mapSource,
+  resolveSource,
+  type Definition,
+  type Mapped,
+  type Source,
+  type Target,
+} from '../model/source.ts'
 import type { Selection } from '../model/selection.ts'
 import { rangeRequired, readRange, type SelectedRange } from './range.ts'
 import type { ExcelRuntime, Request } from './excel.ts'
@@ -38,7 +48,11 @@ export interface Sources {
   readonly detach: (expected: Definition) => Promise<Source | Refusal>
 }
 
-const page = z.array(identity).min(1).max(100).refine((ids) => new Set(ids).size === ids.length)
+const page = Schema.Array(identity).check(
+  Schema.isMinLength(1),
+  Schema.isMaxLength(100),
+  Schema.makeFilter((ids) => new Set(ids).size === ids.length),
+)
 const changed = () => refuse('changed_since', 'Review the workbook, source mapping and binding before continuing.')
 const denied = () => refuse('not_allowed', 'This workbook is read-only.')
 const unsupported = () => refuse('unsupported', 'Source bindings require ExcelApi 1.4 and workbook settings.')
@@ -47,8 +61,8 @@ const nameOf = (binding: string) => 'AgentOffice.' + binding
 function parseDefinition(value: unknown): Definition | Refusal {
   if (typeof value === 'string' && value.length <= 32768) {
     try {
-      const parsed = definition.safeParse(JSON.parse(value))
-      if (parsed.success) return parsed.data
+      const parsed = readAs(definition, JSON.parse(value))
+      if (Result.isSuccess(parsed)) return parsed.success
     } catch {
       return refuse('invalid', 'The saved mapping is unreadable.')
     }
@@ -56,14 +70,20 @@ function parseDefinition(value: unknown): Definition | Refusal {
   return refuse('unsupported', 'Leave this mapping intact and check the add-in version.')
 }
 
-interface Bound { readonly state: 'bound'; readonly saved: Definition; readonly item: Binding; readonly record: Item }
-type Slot = { readonly state: 'empty'; readonly key: string } & Required<Storage> | Bound
+interface Bound {
+  readonly state: 'bound'
+  readonly saved: Definition
+  readonly item: Binding
+  readonly record: Item
+}
+type Slot = ({ readonly state: 'empty'; readonly key: string } & Required<Storage>) | Bound
 
 export async function resolve(context: Request, binding: string): Promise<Slot | Refusal> {
   const { settings, bindings } = context.workbook
   if (!settings || !bindings) return unsupported()
   const key = nameOf(binding)
-  const item = bindings.getItemOrNullObject(key), record = settings.getItemOrNullObject(key)
+  const item = bindings.getItemOrNullObject(key),
+    record = settings.getItemOrNullObject(key)
   item.load('type')
   record.load('value')
   await context.sync()
@@ -78,7 +98,8 @@ export async function resolve(context: Request, binding: string): Promise<Slot |
 
 async function confirmBound(context: Request, saved: Definition) {
   const latest = await resolve(context, saved.binding)
-  if (isRefusal(latest) || latest.state !== 'bound' || JSON.stringify(latest.saved) !== JSON.stringify(saved)) return changed()
+  if (isRefusal(latest) || latest.state !== 'bound' || JSON.stringify(latest.saved) !== JSON.stringify(saved))
+    return changed()
   return undefined
 }
 
@@ -106,7 +127,14 @@ export async function settled(context: Request, saved: Definition): Promise<Mapp
   return states.includes(false) ? 'stale' : mapSource(saved, fresh)
 }
 
-export function excelSources(log: ApprovalLog, runtime: ExcelRuntime, supported: boolean, writable: () => boolean, approved: (preview: Selection) => boolean, reviewed?: Selection): Sources {
+export function excelSources(
+  log: ApprovalLog,
+  runtime: ExcelRuntime,
+  supported: boolean,
+  writable: () => boolean,
+  approved: (preview: Selection) => boolean,
+  reviewed?: Selection,
+): Sources {
   async function run<T>(action: (context: Request) => Promise<T | Refusal>): Promise<T | Refusal> {
     if (!supported) return unsupported()
     try {
@@ -128,7 +156,12 @@ export function excelSources(log: ApprovalLog, runtime: ExcelRuntime, supported:
       if (encoded.length > 32768) return refuse('unsupported', 'Choose fewer columns for this mapping.')
       if (prior) {
         const previous = await resolve(context, prior.binding)
-        if (isRefusal(previous) || previous.state !== 'bound' || JSON.stringify(previous.saved) !== JSON.stringify(prior)) return changed()
+        if (
+          isRefusal(previous) ||
+          previous.state !== 'bound' ||
+          JSON.stringify(previous.saved) !== JSON.stringify(prior)
+        )
+          return changed()
       }
       const slot = await resolve(context, saved.binding)
       if (isRefusal(slot)) return slot
@@ -144,7 +177,8 @@ export function excelSources(log: ApprovalLog, runtime: ExcelRuntime, supported:
       if (!approved(preview) || JSON.stringify(fresh) !== JSON.stringify(preview)) return changed()
       if (!writable()) return denied()
       const reservation = async () => {
-        const item = slot.bindings.getItemOrNullObject(slot.key), record = slot.settings.getItemOrNullObject(slot.key)
+        const item = slot.bindings.getItemOrNullObject(slot.key),
+          record = slot.settings.getItemOrNullObject(slot.key)
         item.load('type')
         record.load('value')
         await context.sync()
@@ -167,29 +201,32 @@ export function excelSources(log: ApprovalLog, runtime: ExcelRuntime, supported:
     })
   }
   return {
-    canBind: supported, bind,
+    canBind: supported,
+    bind,
     approveBindings(provider, ids) {
       if (!supported) return unsupported()
-      const parsed = page.safeParse(ids)
-      if (!parsed.success) return refuse('invalid', 'Approve up to 100 distinct binding IDs.')
-      const list = (instance: string) => run<readonly Definition[]>(async (context) => {
-        const { settings, bindings } = context.workbook
-        if (!settings || !bindings) return unsupported()
-        const slots = parsed.data.map((id) => {
-          const record = settings.getItemOrNullObject(nameOf(id)), item = bindings.getItemOrNullObject(nameOf(id))
-          record.load('value')
-          item.load('type')
-          return { id, item, record }
+      const parsed = readAs(page, ids)
+      if (Result.isFailure(parsed)) return refuse('invalid', 'Approve up to 100 distinct binding IDs.')
+      const list = (instance: string) =>
+        run<readonly Definition[]>(async (context) => {
+          const { settings, bindings } = context.workbook
+          if (!settings || !bindings) return unsupported()
+          const slots = parsed.success.map((id) => {
+            const record = settings.getItemOrNullObject(nameOf(id)),
+              item = bindings.getItemOrNullObject(nameOf(id))
+            record.load('value')
+            item.load('type')
+            return { id, item, record }
+          })
+          await context.sync()
+          const matches: Definition[] = []
+          for (const { id, item, record } of slots) {
+            if (record.isNullObject || item.isNullObject || item.type !== 'Range') continue
+            const saved = parseDefinition(record.value)
+            if (!isRefusal(saved) && saved.instance === instance && saved.binding === id) matches.push(saved)
+          }
+          return matches
         })
-        await context.sync()
-        const matches: Definition[] = []
-        for (const { id, item, record } of slots) {
-          if (record.isNullObject || item.isNullObject || item.type !== 'Range') continue
-          const saved = parseDefinition(record.value)
-          if (!isRefusal(saved) && saved.instance === instance && saved.binding === id) matches.push(saved)
-        }
-        return matches
-      })
       return approvedReads(log, provider, new Map([['excel.listBindings', list]]))
     },
     async copy(preview, original, target) {
@@ -198,7 +235,8 @@ export function excelSources(log: ApprovalLog, runtime: ExcelRuntime, supported:
     },
     reopen(instance, binding) {
       return run<Mapped>(async (context) => {
-        if (!identity.safeParse(instance).success || !identity.safeParse(binding).success) return refuse('invalid', 'Check the workbook and binding IDs.')
+        if (Result.isFailure(readAs(identity, instance)) || Result.isFailure(readAs(identity, binding)))
+          return refuse('invalid', 'Check the workbook and binding IDs.')
         const slot = await resolve(context, binding)
         if (isRefusal(slot)) return slot
         if (slot.state === 'empty') return refuse('deleted', 'No saved source.')
@@ -210,11 +248,11 @@ export function excelSources(log: ApprovalLog, runtime: ExcelRuntime, supported:
     detach(expected) {
       return run<Source>(async (context) => {
         if (!writable()) return denied()
-        const parsed = definition.safeParse(expected)
-        if (!parsed.success) return refuse('invalid', 'Check the expected mapping.')
-        const slot = await resolve(context, parsed.data.binding)
+        const parsed = readAs(definition, expected)
+        if (Result.isFailure(parsed)) return refuse('invalid', 'Check the expected mapping.')
+        const slot = await resolve(context, parsed.success.binding)
         if (isRefusal(slot)) return slot
-        if (slot.state === 'empty' || JSON.stringify(slot.saved) !== JSON.stringify(parsed.data)) return changed()
+        if (slot.state === 'empty' || JSON.stringify(slot.saved) !== JSON.stringify(parsed.success)) return changed()
         const snapshot = await readBound(context, slot)
         if (isRefusal(snapshot)) return snapshot
         if (reviewed && (!approved(reviewed) || JSON.stringify(snapshot) !== JSON.stringify(reviewed))) return changed()
@@ -225,7 +263,14 @@ export function excelSources(log: ApprovalLog, runtime: ExcelRuntime, supported:
         const remaining = await resolve(context, slot.saved.binding)
         if (isRefusal(remaining) || remaining.state !== 'empty') return changed()
         const { instance, chart, binding, key, values } = slot.saved
-        return { instance, chart, binding, key, values, restore: { sheet: snapshot.sheetId, row: snapshot.row, column: snapshot.column } }
+        return {
+          instance,
+          chart,
+          binding,
+          key,
+          values,
+          restore: { sheet: snapshot.sheetId, row: snapshot.row, column: snapshot.column },
+        }
       })
     },
   }

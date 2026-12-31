@@ -1,21 +1,35 @@
-import { refuse, type Refusal } from '@office/core'
-import { z } from 'zod'
+import { taking, readAs, refuse, type Refusal } from '@office/core'
+import { Result, Schema } from 'effect'
 import type { Plot } from './advanced.ts'
 
-const style = z.strictObject({ label: z.string().trim().min(1).max(255), color: z.string().regex(/^#[0-9a-fA-F]{6}$/) }).readonly()
-type Style = z.infer<typeof style>
-interface Change { readonly id: string; readonly before: Style | undefined; readonly after: Style | undefined }
+const style = taking({
+  label: Schema.Trim.check(Schema.isMinLength(1), Schema.isMaxLength(255)),
+  color: Schema.String.check(Schema.isPattern(/^#[0-9a-fA-F]{6}$/)),
+})
+type Style = typeof style.Type
+interface Change {
+  readonly id: string
+  readonly before: Style | undefined
+  readonly after: Style | undefined
+}
 const palette: readonly string[] = ['#116347', '#547ac4', '#ba641a', '#76508f']
 export class MarkStyles {
   readonly #styles = new Map<string, Style>()
   #undo: Change[] = []
   #redo: Change[] = []
-  get canUndo() { return this.#undo.length > 0 }
-  get canRedo() { return this.#redo.length > 0 }
+  get canUndo() {
+    return this.#undo.length > 0
+  }
+  get canRedo() {
+    return this.#redo.length > 0
+  }
   appearance(mark: Plot['marks'][number]): Style {
-    return this.#styles.get(mark.id) ?? {
-      label: mark.label, color: mark.value < 0 ? '#b24a39' : palette[mark.series % palette.length] ?? '#116347',
-    }
+    return (
+      this.#styles.get(mark.id) ?? {
+        label: mark.label,
+        color: mark.value < 0 ? '#b24a39' : (palette[mark.series % palette.length] ?? '#116347'),
+      }
+    )
   }
   retain(plan: Plot | undefined) {
     const ids = new Set(plan?.marks.map((mark) => mark.id))
@@ -25,9 +39,10 @@ export class MarkStyles {
   }
   edit(plan: Plot, id: string, input: Style | undefined): Refusal | undefined {
     if (!plan.marks.some((mark) => mark.id === id)) return refuse('deleted', 'Select a visible chart mark.')
-    const parsed = style.optional().safeParse(input)
-    if (!parsed.success) return refuse('invalid', 'Use a label of 1–255 characters and a six-digit hex color.')
-    const before = this.#styles.get(id), after = parsed.data
+    const parsed = readAs(Schema.optional(style), input)
+    if (Result.isFailure(parsed)) return refuse('invalid', 'Use a label of 1–255 characters and a six-digit hex color.')
+    const before = this.#styles.get(id),
+      after = parsed.success
     if (before?.label === after?.label && before?.color === after?.color) return undefined
     this.#undo.push({ id, before, after })
     this.#redo.length = 0
