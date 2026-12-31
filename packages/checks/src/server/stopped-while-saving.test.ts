@@ -7,9 +7,14 @@ import { fileURLToPath } from 'node:url'
 import { scratchDatabase } from '@office/server'
 import { Schema } from 'effect'
 import { expect, it } from 'vitest'
-import { freePort } from '../beside-chat/site.ts'
 import { testDatabase } from './test-office.ts'
 
+async function freePort(): Promise<number> {
+  const probe = Bun.serve({ hostname: '127.0.0.1', port: 0, fetch: () => new Response() }),
+    { port } = probe
+  await probe.stop(true)
+  return port ?? 0
+}
 const root = fileURLToPath(new URL('../../../../', import.meta.url)),
   Made = Schema.Struct({ id: Schema.String, request: Schema.String, seen: Schema.String, revision: Schema.Finite })
 
