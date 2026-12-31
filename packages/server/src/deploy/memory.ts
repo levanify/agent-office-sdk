@@ -1,10 +1,11 @@
 import { readFileSync } from 'node:fs'
 import { totalmem } from 'node:os'
-import { Effect } from 'effect'
+import { DateTime, Effect } from 'effect'
 import { after } from './lifetime.ts'
 import { megabytesFor, usualMegabytes, writtenWith } from './worker-memory.ts'
 import { shareOfOneOrganisation, whileOpening, worstPeak, type Memory } from '../artifacts/open-files.ts'
 
+export const dateNow = (): Date => DateTime.toDateUtc(DateTime.nowUnsafe())
 const ofLimit = { budget: 0.35, ceiling: 0.9 } as const,
   ofComputer = { budget: 0.23, ceiling: 0.6 } as const,
   atRest = 250e6,
@@ -55,7 +56,7 @@ const othersFirst = Effect.callback<void>((resume) => {
 })
 export const memoryHere = (wishes: Partial<Memory> = {}, megabytes = usualMegabytes): Memory => ({
   ...shareFor(limitOfContainer(), totalmem(), megabytes),
-  now: () => Date.now(),
+  now: () => dateNow().getTime(),
   used: () => process.memoryUsage.rss(),
   pause: () => Effect.sleep(50),
   others: () => othersFirst,

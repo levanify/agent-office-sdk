@@ -48,7 +48,7 @@ import type { Use } from '../store/together/transaction.ts'
 import { outsideListIn, type OutsidePlace } from '../store/db/outside-list.ts'
 import { filesOnDisk, type FileStore } from '../store/db/stored-file.ts'
 import { after, every } from './lifetime.ts'
-import { memoryHere } from './memory.ts'
+import { dateNow, memoryHere } from './memory.ts'
 import type { Memory } from '../artifacts/open-files.ts'
 import { listenOn, type Listening, type Where } from './listening.ts'
 
@@ -143,7 +143,7 @@ export function createServer(options: ServerOptions): Office {
         }))
       : options.types,
   )
-  const { report, origin, people, alsoFrom = [], leaseSeconds = 30, now = () => new Date() } = options,
+  const { report, origin, people, alsoFrom = [], leaseSeconds = 30, now = dateNow } = options,
     outside = options.outside === undefined ? undefined : outsideListIn(options.outside),
     sizes = sizesOf(options.database),
     at = addressesOf(options.database.owner, options.database.password, options.database.pooler),
@@ -278,11 +278,12 @@ export function createServer(options: ServerOptions): Office {
       quietly(() => rooms.checkAll()),
     ),
     every(60_000, () => {
-      keeper.tidy(Date.now() - idle)
+      keeper.tidy(dateNow().getTime() - idle)
     }),
   ]
   keepTime()
   listenToOthers()
+  let closing: Effect.Effect<void> | undefined
   const close = Effect.gen(function* () {
     for (const stop of stops) stop()
     rooms.close()
@@ -328,6 +329,6 @@ export function createServer(options: ServerOptions): Office {
         describeAll(contract, '', types, versions.all, () => true),
         { addresses: addressesIn(http), records: new Map([...types].map(([name, its]) => [name, its.records])) },
       ),
-    close: Effect.runSync(Effect.cached(Effect.uninterruptible(close))),
+    close: Effect.flatMap(Effect.cached(Effect.uninterruptible(close)), (once) => (closing ??= once)),
   }
 }

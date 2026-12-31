@@ -5,6 +5,7 @@ import { mkdir, readFile, realpath, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 import { ifThere } from '../store/db/if-there.ts'
+import { onDisk, type DiskRefused } from '../store/db/trouble.ts'
 import { isFile } from './backup.ts'
 import { CannotStart } from './cannot-start.ts'
 
@@ -69,14 +70,14 @@ Start the copy that they belong to, or copy its folder .local here. If nobody ne
 const password = Effect.fn('password')(function* () {
   const passwordFile = passwordFileOf(withoutEnd(root()))
   if (!(yield* isFile(passwordFile))) {
-    yield* Effect.promise(() => mkdir(localFolder(), { recursive: true }))
-    yield* Effect.promise(() => writeFile(passwordFile, randomBytes(24).toString('hex'), { mode: 0o600 }))
+    yield* onDisk(() => mkdir(localFolder(), { recursive: true }))
+    yield* onDisk(() => writeFile(passwordFile, randomBytes(24).toString('hex'), { mode: 0o600 }))
   }
-  return (yield* Effect.promise(() => readFile(passwordFile, 'utf8'))).trim()
+  return (yield* onDisk(() => readFile(passwordFile, 'utf8'))).trim()
 })
 export const startLocalDatabase = Effect.fn('startLocalDatabase')(function* (): Effect.fn.Return<
   { readonly owner: string; readonly password: string },
-  CannotStart
+  CannotStart | DiskRefused
 > {
   yield* mustBeOwn({ folder: root(), container: 'agent-office-db', volume: 'agent-office_agent-office-data' })
   const secret = yield* password()
