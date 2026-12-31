@@ -208,6 +208,15 @@ function usualStep(days: readonly number[], from1904: boolean): Step {
       ? 'months'
       : 'days'
 }
+export function majorTimeUnit(axis: Axis, spec: ChartSpec): Step {
+  const unit = stepIn(axis, 'c:majorTimeUnit') ?? stepIn(axis, 'c:baseTimeUnit')
+  if (unit !== undefined) return unit
+  const labels = spec.plot.kind === 'axes' ? spec.plot.rows.labels.levels[0] : undefined
+  return usualStep(
+    (labels ?? []).map(asDay).filter((day) => day !== undefined),
+    spec.from1904,
+  )
+}
 const jumps: Readonly<Record<Step, readonly number[]>> = {
   days: [1, 2, 7, 14, 28, 56, 91, 182, 364, 728, 1_820],
   months: [1, 2, 3, 6, 12, 24, 60, 120],

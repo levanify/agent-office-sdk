@@ -1,0 +1,11 @@
+{
+  "id": "TC11",
+  "kind": "red",
+  "build": "d9d9ac9e92c42ebef4b5cc7612fb1753c6e49387",
+  "run": "bun test --timeout=120000 --reporter=junit --reporter-outfile=first.xml packages/checks/src/charts/date-step-unit.test.ts",
+  "fixture": "H09 uses the preview calendar when the imported date axis has no base unit [cap:TC11]",
+  "file": "packages/checks/src/charts/date-step-unit.test.ts",
+  "title": "H09 uses the preview calendar when the imported date axis has no base unit [cap:TC11]",
+  "expected": "-   \"<c:majorTimeUnit val=\"days\"/>\",",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n    \"<c:majorUnit val=\"2\"/>\",\n-   \"<c:majorTimeUnit val=\"days\"/>\",\n  ]\n\n- Expected  - 1\n+ Received  + 0"
+}
