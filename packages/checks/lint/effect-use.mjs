@@ -1,6 +1,6 @@
 import { ts } from './parse.mjs'
 import { isTest } from './places.mjs'
-import { K, enclosing, importedFrom, inside, isEngine, isOfEffect } from './nodes.mjs'
+import { K, enclosing, importedFrom, inside, isEngine, isOfEffect, partOfEffect } from './nodes.mjs'
 
 /** The parts of Effect that only describe or work out a value. Nothing of them runs, waits or keeps anything. */
 const pure = [
@@ -15,6 +15,8 @@ const pure = [
 ]
 /** The add-ins work nothing out. They ask Excel and PowerPoint, wait for the answer and undo what they began. */
 const asksOffice = /^packages\/office-addins\/src\//
+/** Programs start a process with @office/core for every call, and the index of Effect loads everything. */
+const startsOften = ({ file }) => /^packages\/core\/src\//.test(file) && !isTest(file)
 const homeOfDefaults = /^packages\/core\/src\/define\//
 /** Where a program meets somebody who speaks promises, sockets or timers. Everywhere else an Effect is given back. */
 const starts =
@@ -38,17 +40,30 @@ export const effectRules = [
       const from = importedFrom(n)
       if (from === undefined) return
       if (/^zod(\/|$)/.test(from)) return 'Zod has gone from here. Write the shape with Schema from effect'
-      if (/^effect\//.test(from))
-        return 'Import from effect itself. What stands behind another door of it, such as effect/unstable, may change in any release'
+      const allowed = (name) => pure.includes(name) || (name === 'Effect' && homeOfDefaults.test(context.file)),
+        said = `An engine only works values out, so it takes these parts of effect: ${pure.join(', ')}. What waits, reads or runs belongs in the server`
+      if (/^effect\//.test(from)) {
+        if (!startsOften(context) || ts.isImportTypeNode(n))
+          return 'Import from effect itself. What stands behind another door of it, such as effect/unstable, may change in any release'
+        const part = partOfEffect(n)
+        if (part !== undefined && n.importClause.phaseModifier === K.TypeKeyword) return
+        return part === undefined
+          ? "In core write import * as Schema from 'effect/Schema', one line for each part, and take nothing from effect/unstable"
+          : allowed(part)
+            ? undefined
+            : said
+      }
       if (from !== 'effect' || !isEngine(context) || asksOffice.test(context.file)) return
-      const said = `An engine only works values out, so it takes these parts of effect: ${pure.join(', ')}. What waits, reads or runs belongs in the server`
       if (!ts.isImportDeclaration(n)) return ts.isImportTypeNode(n) ? undefined : said
       const { importClause: clause } = n
       if (clause?.isTypeOnly || clause?.phaseModifier === K.TypeKeyword) return
       const list = clause?.namedBindings
       if (list === undefined || !ts.isNamedImports(list) || clause.name !== undefined) return said
-      const allowed = (name) => pure.includes(name) || (name === 'Effect' && homeOfDefaults.test(context.file))
-      return list.elements.some((e) => !e.isTypeOnly && !allowed((e.propertyName ?? e.name).text)) ? said : undefined
+      const taken = list.elements.filter((e) => !e.isTypeOnly)
+      if (taken.some((e) => !allowed((e.propertyName ?? e.name).text))) return said
+      return taken.length > 0 && startsOften(context)
+        ? "Programs start a process with core for every call, and this loads all of Effect. Write import * as Schema from 'effect/Schema', one line for each part"
+        : undefined
     },
     at: 'packages/sheet/src/model/rows.ts',
     wrong: [
@@ -59,6 +74,18 @@ export const effectRules = [
       "export { Effect } from 'effect'",
       "export const a = () => import('effect')",
       "import { z } from 'zod'\nexport const a = z.string()",
+      "import * as Schema from 'effect/Schema'\nexport const a = Schema.String",
+      ['packages/core/src/define/row.ts', "import { Schema } from 'effect'\nexport const a = Schema.String"],
+      [
+        'packages/core/src/changes/row.ts',
+        "import { type Brand, Result } from 'effect'\nexport type A = Brand.Brand<'A'>\nexport const a = Result.succeed(1)",
+      ],
+      ['packages/core/src/changes/row.ts', "import { String } from 'effect/Schema'\nexport const a = String"],
+      [
+        'packages/core/src/changes/row.ts',
+        "import * as Effect from 'effect/Effect'\nexport const a = Effect.succeed(1)",
+      ],
+      ['packages/core/src/changes/row.ts', "import * as sql from 'effect/unstable/sql'\nexport const a = sql"],
       ['packages/server/src/http/edit.ts', "import { z } from 'zod/v4'\nexport const a = z.string()"],
       ['packages/server/src/http/edit.test.ts', "import type { ZodType } from 'zod'\nexport type A = ZodType"],
       [
@@ -74,8 +101,13 @@ export const effectRules = [
       "import type { SchemaIssue } from 'effect'\nexport type A = SchemaIssue.Issue",
       [
         'packages/core/src/define/usual.ts',
-        "import { Effect, Schema } from 'effect'\nexport const No = Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false)))",
+        "import * as Effect from 'effect/Effect'\nimport * as Schema from 'effect/Schema'\nexport const No = Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false)))",
       ],
+      [
+        'packages/core/src/changes/row.ts',
+        "import type { Brand } from 'effect'\nexport type A = Brand.Brand<'A'>\nexport type B = import('effect').SchemaIssue.Issue",
+      ],
+      ['packages/core/src/changes/row.test.ts', "import { Schema } from 'effect'\nexport const a = Schema.String"],
       [
         'packages/server/src/http/edit.ts',
         "import { Effect } from 'effect'\nexport const one = () => Effect.succeed(1)",
@@ -99,16 +131,16 @@ export const effectRules = [
         : undefined,
     at: 'packages/core/src/changes/rows.ts',
     wrong: [
-      "import { Schema } from 'effect'\nconst Id = Schema.NonEmptyString\nexport const f = (s: string) => Id.make(s, { disableChecks: true })",
-      "import { Schema } from 'effect'\nconst Id = Schema.NonEmptyString\nexport const f = (s: string, disableChecks: boolean) => Id.make(s, { disableChecks })",
-      "import { Schema } from 'effect'\nconst Id = Schema.NonEmptyString\nexport const f = (s: string) => Id.make(s, { ['disableChecks']: true })",
+      "import * as Schema from 'effect/Schema'\nconst Id = Schema.NonEmptyString\nexport const f = (s: string) => Id.make(s, { disableChecks: true })",
+      "import * as Schema from 'effect/Schema'\nconst Id = Schema.NonEmptyString\nexport const f = (s: string, disableChecks: boolean) => Id.make(s, { disableChecks })",
+      "import * as Schema from 'effect/Schema'\nconst Id = Schema.NonEmptyString\nexport const f = (s: string) => Id.make(s, { ['disableChecks']: true })",
       [
         'packages/server/src/store/rows.ts',
         "import { Schema } from 'effect'\nexport class Row extends Schema.Class<Row>('Row')({ id: Schema.NonEmptyString }) {}\nexport const f = (id: string) => new Row({ id }, { 'disableChecks': true })",
       ],
     ],
     right: [
-      "import { Schema } from 'effect'\nconst Id = Schema.NonEmptyString\nexport const f = (s: string) => Id.make(s)",
+      "import * as Schema from 'effect/Schema'\nconst Id = Schema.NonEmptyString\nexport const f = (s: string) => Id.make(s)",
       [
         'packages/core/src/changes/rows.test.ts',
         "import { Schema } from 'effect'\nconst Id = Schema.NonEmptyString\nexport const wrong = Id.make('', { disableChecks: true })",
