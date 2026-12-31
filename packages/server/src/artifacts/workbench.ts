@@ -1,3 +1,4 @@
+import { Effect } from 'effect'
 import { mergeFiles } from './merge-files.ts'
 import { pdfFiles } from './pdf-files.ts'
 import { isRefusal, placeFrom, refuse, type Place, type Refusal, type Role } from '@office/core'
@@ -31,8 +32,7 @@ export type {
   Workshop,
   Painter,
 } from './file-tasks.ts'
-type Done<T> = T | Refusal | Promise<T | Refusal>
-type Hands = { readonly [K in TaskName]: (takes: Tasks[K]['takes']) => Done<Tasks[K]['gives']> }
+type Hands = { readonly [K in TaskName]: (takes: Tasks[K]['takes']) => Effect.Effect<Tasks[K]['gives'] | Refusal> }
 const keptOpen = 2,
   shownAtMost = 500
 export const printed = (entries: readonly SearchEntry[]): readonly PrintedEntry[] =>
@@ -71,18 +71,18 @@ export class Workbench {
   #drawnFor: { readonly key: string; readonly file: OpenFile } | undefined
   readonly #hands: Hands = {
     begin: ({ type, from, now }) => this.#begin(type, from, now),
-    save: ({ of }) => this.#opened(of).save(),
-    pdfFiles: (input) => pdfFiles(input, (paper) => this.#opened(paper).save(), this.#type('pdf').pdfCopies),
-    mergeFiles: (input) =>
-      mergeFiles(input, this.#shown(input.of), {
+    save: ({ of }) => Effect.sync(() => this.#opened(of).save()),
+    pdfFiles: (input) => Effect.sync(() => pdfFiles(input, (paper) => this.#opened(paper).save(), this.#type('pdf').pdfCopies)),
+    mergeFiles: (input) => mergeFiles(input, this.#shown(input.of), {
         open: (snapshot) => this.#type(input.of.type).open(snapshot),
         withCuts: (run) => this.#withCuts(run),
       }),
-    send: async ({ of, role, editingAs }) => {
-      const file = this.#opened(of)
-      return file.clientSnapshot?.(role) ?? this.#withCuts((cut) => file.snapshotFor(role, cut, of.title, editingAs))
-    },
-    read: ({ of, ask }) => {
+    send: ({ of, role, editingAs }) =>
+      Effect.gen({ self: this }, function* () {
+        const file = this.#opened(of)
+        return file.clientSnapshot?.(role) ?? (yield* this.#withCuts((cut) => file.snapshotFor(role, cut, of.title, editingAs)))
+      }),
+    read: ({ of, ask }) => Effect.sync(() => {
       const file = this.#opened(of),
         part = this.#shown(of).read(ask)
       return isRefusal(part)
@@ -96,113 +96,122 @@ export class Workbench {
             },
             links: file.linksShown(ask.role, ask.place),
           }
-    },
+    }),
     links: ({ of, shown }) =>
-      shown === undefined ? this.#opened(of).links() : this.#opened(of).linksShown(shown.role, shown.place),
+      Effect.sync(() => shown === undefined ? this.#opened(of).links() : this.#opened(of).linksShown(shown.role, shown.place)),
     cites: ({ of, role }) =>
-      this.#opened(of)
+      Effect.sync(() => this.#opened(of)
         .cites(role)
-        .flatMap((c) => (c.shownAt === undefined ? [] : [c.file])),
-    cellHistory: (window) => pastCell(this.#type(window.of.type), window),
+        .flatMap((c) => (c.shownAt === undefined ? [] : [c.file]))),
+    cellHistory: (window) => Effect.sync(() => pastCell(this.#type(window.of.type), window)),
     whoWrote: ({ of, newestFirst, ...rest }) =>
-      whoWrote(this.#opened(of), this.#type(of.type).trail, rest, newestFirst),
-    calculate: ({ of, unsettled, settle }) => {
+      Effect.sync(() => whoWrote(this.#opened(of), this.#type(of.type).trail, rest, newestFirst)),
+    calculate: ({ of, unsettled, settle }) => Effect.sync(() => {
       const { edits, undo, touched } = unsettled,
         { after, before, count, meant = [] } = this.#opened(of).settledWith(unsettled, settle)
       return {
         meant,
         recorded: { edits, undo, touched: [...touched, ...meant], results: after, resultsBefore: before, moved: count },
       }
-    },
-    goBack: ({ of, edits, startsFrom, settle, editor }) => {
+    }),
+    goBack: ({ of, edits, startsFrom, settle, editor }) => Effect.sync(() => {
       const file = this.#opened(of),
         made = file.accept(edits, settle, { principal: boundPrincipal(editor) }, 'undo', startsFrom)
       if ('refusal' in made) return made.refusal
       file.takeBack(made)
       return made
-    },
-    compare: ({ before, after }) => {
+    }),
+    compare: ({ before, after }) => Effect.sync(() => {
       const { save } = this.#opened(after),
         bytes = save()
       return this.#opened(before).differences(bytes)
-    },
+    }),
     compareFiles: ({ left, right, categories }) =>
-      this.#comparing(left.type)?.between(this.#opened(left).save(), this.#opened(right).save(), categories) ??
-      notComparable(),
-    entries: ({ of }) => printed(this.#shown(of).searchEntries()),
-    marks: ({ of, places }) => placedIn(this.#opened(of), places),
-    write: async ({ of, how }) => {
-      const made = await this.#written(of, how)
-      if (isRefusal(made) || how.format !== 'office') return made
-      const bytes = withoutSignature(made.bytes)
-      if (bytes.length > largeFile) this.#makeRoom()
-      return { ...made, bytes, faults: faultsOfFile(bytes) }
-    },
-    pdf: async ({ of, place, role, slides, now, made: at }) => {
-      const shown = await this.#asSeenBy(of, role)
-      if (shown.type === 'pdf' && place === undefined && mayChange(role))
-        return { bytes: shown.save(), notExact: [], links: [] }
-      const pages = shown.pages(place, of.title, slides, now)
-      if (isRefusal(pages)) return pages
-      const made = (await this.#painter?.pdf(pages, of.title, at)) ?? noPictures()
-      return isRefusal(made)
-        ? made
-        : { bytes: made.bytes, notExact: made.notExact, links: this.#opened(of).linksShown(role, place) }
-    },
-    picture: async ({ of, place, index, role, image, slides, now }) => {
-      const file = this.#opened(of),
-        shown = await this.#asSeenBy(of, role),
-        pages = shown.pages(place, of.title, slides, now)
-      if (isRefusal(pages)) return pages
-      if (slides !== undefined && image !== undefined) {
-        const render = this.#painter?.still
-        if (render === undefined) return noPictures()
-        const packed = await slideImages(pages, image.format, (i) => render(pages, i, image))
-        return isRefusal(packed)
-          ? packed
-          : { ...packed, pages: pages.count, marks: {}, links: file.linksShown(role, place) }
-      }
-      const made =
-        image === undefined
-          ? ((await this.#painter?.picture(pages, index)) ?? noPictures())
-          : ((await this.#painter?.still?.(pages, index, image)) ??
-            refuse('unsupported', 'This renderer does not offer custom image exports'))
-      if (isRefusal(made)) return made
-      const read = shown.read({ what: 'content', place, after: undefined, limit: shownAtMost, role })
-      return {
-        bytes: made.bytes,
-        notExact: made.notExact,
-        pages: pages.count,
-        marks: isRefusal(read) ? {} : marksIn(file, read.marks.keys()),
-        links: file.linksShown(role, place),
-      }
-    },
-    view: async ({ of, place, role }) => {
-      const file = this.#opened(of),
-        seen = (await this.#asSeenBy(of, role)).seen(place)
-      if (isRefusal(seen)) return seen
-      const { page, media, ...part } = seen,
-        made =
-          (await this.#painter?.forChat({ count: 1, page: (i) => (i === 0 ? page : undefined), media })) ?? noPictures()
-      if (isRefusal(made)) return made
-      const told =
-        part.kind === 'grid' && !mayChange(role)
-          ? { ...part, grid: { ...part.grid, cells: part.grid.cells.map(onlyShown) } }
-          : part
-      return {
-        view: {
-          ...told,
-          drawing: made.drawing,
-          width: page.width,
-          height: page.height,
-          ...(made.notExact.length === 0 ? {} : { notExact: made.notExact }),
-        },
-        marks: marksIn(file, placesSeen(file, seen)),
-        links: file.linksShown(role, seen.place),
-      }
-    },
+      Effect.sync(() => this.#comparing(left.type)?.between(this.#opened(left).save(), this.#opened(right).save(), categories) ??
+      notComparable()),
+    entries: ({ of }) => Effect.sync(() => printed(this.#shown(of).searchEntries())),
+    marks: ({ of, places }) => Effect.sync(() => placedIn(this.#opened(of), places)),
+    write: ({ of, how }) =>
+      Effect.gen({ self: this }, function* () {
+        const made = yield* this.#written(of, how)
+        if (isRefusal(made) || how.format !== 'office') return made
+        const bytes = withoutSignature(made.bytes)
+        if (bytes.length > largeFile) this.#makeRoom()
+        return { ...made, bytes, faults: faultsOfFile(bytes) }
+      }),
+    pdf: ({ of, place, role, slides, now, made: at }) =>
+      Effect.gen({ self: this }, function* () {
+        const shown = yield* this.#asSeenBy(of, role)
+        if (shown.type === 'pdf' && place === undefined && mayChange(role))
+          return { bytes: shown.save(), notExact: [], links: [] }
+        const pages = shown.pages(place, of.title, slides, now)
+        if (isRefusal(pages)) return pages
+        const made = this.#painter === undefined ? noPictures() : yield* this.#painter.pdf(pages, of.title, at)
+        return isRefusal(made)
+          ? made
+          : { bytes: made.bytes, notExact: made.notExact, links: this.#opened(of).linksShown(role, place) }
+      }),
+    picture: ({ of, place, index, role, image, slides, now }) =>
+      Effect.gen({ self: this }, function* () {
+        const file = this.#opened(of),
+          shown = yield* this.#asSeenBy(of, role),
+          pages = shown.pages(place, of.title, slides, now)
+        if (isRefusal(pages)) return pages
+        if (slides !== undefined && image !== undefined) {
+          const render = this.#painter?.still
+          if (render === undefined) return noPictures()
+          const packed = yield* slideImages(pages, image.format, (i) => render(pages, i, image))
+          return isRefusal(packed)
+            ? packed
+            : { ...packed, pages: pages.count, marks: {}, links: file.linksShown(role, place) }
+        }
+        const made =
+          image === undefined
+            ? this.#painter === undefined
+              ? noPictures()
+              : yield* this.#painter.picture(pages, index)
+            : this.#painter?.still === undefined
+              ? refuse('unsupported', 'This renderer does not offer custom image exports')
+              : yield* this.#painter.still(pages, index, image)
+        if (isRefusal(made)) return made
+        const read = shown.read({ what: 'content', place, after: undefined, limit: shownAtMost, role })
+        return {
+          bytes: made.bytes,
+          notExact: made.notExact,
+          pages: pages.count,
+          marks: isRefusal(read) ? {} : marksIn(file, read.marks.keys()),
+          links: file.linksShown(role, place),
+        }
+      }),
+    view: ({ of, place, role }) =>
+      Effect.gen({ self: this }, function* () {
+        const file = this.#opened(of),
+          seen = (yield* this.#asSeenBy(of, role)).seen(place)
+        if (isRefusal(seen)) return seen
+        const { page, media, ...part } = seen,
+          made =
+            this.#painter === undefined
+              ? noPictures()
+              : yield* this.#painter.forChat({ count: 1, page: (i) => (i === 0 ? page : undefined), media })
+        if (isRefusal(made)) return made
+        const told =
+          part.kind === 'grid' && !mayChange(role)
+            ? { ...part, grid: { ...part.grid, cells: part.grid.cells.map(onlyShown) } }
+            : part
+        return {
+          view: {
+            ...told,
+            drawing: made.drawing,
+            width: page.width,
+            height: page.height,
+            ...(made.notExact.length === 0 ? {} : { notExact: made.notExact }),
+          },
+          marks: marksIn(file, placesSeen(file, seen)),
+          links: file.linksShown(role, seen.place),
+        }
+      }),
     comeBack: ({ of, ...how }) =>
-      passwordNeeded(how.came) ??
+      Effect.sync(() => passwordNeeded(how.came) ??
       this.#readable(
         () =>
           this.#type(of.type).cameBack?.({
@@ -210,20 +219,21 @@ export class Workbench {
             mine: this.#opened(of).save(),
             ids: { next: () => freshId('x').slice(2) },
           }) ?? refuse('unsupported', `A ${of.type} cannot come back from another program yet`),
-      ),
-    cut: async ({ pictures }) => {
-      const made: (Uint8Array | undefined)[] = []
-      for (const { picture, cut } of pictures) made.push(await this.#painter?.cut?.(picture, cut))
-      return made
-    },
+      )),
+    cut: ({ pictures }) =>
+      Effect.gen({ self: this }, function* () {
+        const made: (Uint8Array | undefined)[] = []
+        for (const { picture, cut } of pictures) made.push(this.#painter?.cut === undefined ? undefined : yield* this.#painter.cut(picture, cut))
+        return made
+      }),
     password: withPassword,
-    signatures: ({ bytes }) => signaturesInWords(bytes),
-    countPages: ({ bytes, name }) => {
+    signatures: ({ bytes }) => Effect.sync(() => signaturesInWords(bytes)),
+    countPages: ({ bytes, name }) => Effect.sync(() => {
       const pages = isPdf(bytes)
         ? pagesOfPdf(bytes)
         : refuse('unsupported', `"${name}" is not a PDF. Make a file of it with create, and cite that one`)
       return isRefusal(pages) && isPdf(bytes) ? null : pages
-    },
+    }),
   }
   constructor(types: Registry, painter: Painter | undefined, report: (error: unknown) => void, tidy = () => {}) {
     this.#tidy = tidy
@@ -232,50 +242,61 @@ export class Workbench {
     this.#report = report
   }
 
-  async carryOut<K extends TaskName>({
+  carryOut<K extends TaskName>({
     name,
     takes,
   }: {
     readonly name: K
     readonly takes: Tasks[K]['takes']
-  }): Promise<Tasks[K]['gives'] | Refusal> {
-    return this.#hands[name](takes)
+  }): Effect.Effect<Tasks[K]['gives'] | Refusal> {
+    return Effect.suspend(() => this.#hands[name](takes))
   }
 
-  async #withCuts<T>(make: (cut: PictureCutter) => T): Promise<T> {
-    const painter = this.#painter,
-      made = new Map<Uint8Array, Map<string, Uint8Array | undefined>>(),
-      asked: (readonly [Uint8Array, Cut, string])[] = []
-    const first = make((bytes, cut) => {
-      asked.push([bytes, cut, JSON.stringify(cut)])
-      return undefined
+  #withCuts<T>(make: (cut: PictureCutter) => T): Effect.Effect<T> {
+    return Effect.gen({ self: this }, function* () {
+      const painter = this.#painter,
+        made = new Map<Uint8Array, Map<string, Uint8Array | undefined>>(),
+        asked: (readonly [Uint8Array, Cut, string])[] = []
+      const first = make((bytes, cut) => {
+        asked.push([bytes, cut, JSON.stringify(cut)])
+        return undefined
+      })
+      if (asked.length === 0 || painter?.cut === undefined) return first
+      for (const [bytes, cut, key] of asked) {
+        const its = made.get(bytes) ?? new Map<string, Uint8Array | undefined>()
+        if (!its.has(key)) its.set(key, yield* painter.cut(bytes, cut))
+        made.set(bytes, its)
+      }
+      return make((bytes, cut) => made.get(bytes)?.get(JSON.stringify(cut)))
     })
-    if (asked.length === 0 || painter?.cut === undefined) return first
-    for (const [bytes, cut, key] of asked) {
-      const its = made.get(bytes) ?? new Map<string, Uint8Array | undefined>()
-      if (!its.has(key)) its.set(key, await painter.cut(bytes, cut))
-      made.set(bytes, its)
-    }
-    return make((bytes, cut) => made.get(bytes)?.get(JSON.stringify(cut)))
   }
   #type(name: string) {
     const type = this.#types.get(name)
     if (type === undefined) throw new Error(`Nobody has joined the type ${name} to this server`)
     return type
   }
-  async #written(of: Paper, how: Tasks['write']['takes']['how']): Promise<Tasks['write']['gives'] | Refusal> {
-    const file = this.#shown(of),
-      painter = this.#painter,
-      made =
-        how.format === 'office' && how.place !== undefined && file.exportSelection !== undefined
-          ? await file.exportSelection({
-              copy: how.copy,
-              title: of.title,
-              place: how.place,
-              ...(painter?.fonts === undefined ? {} : { renderer: { fonts: painter.fonts, picture: painter.picture } }),
-            })
-          : await this.#withCuts((cut) => file.writeOffice({ ...how, cut, title: of.title, tidy: this.#tidy }))
-    return isRefusal(made) ? made : { ...made, links: this.#opened(of).linksShown('viewer', how.place), faults: [] }
+  #written(of: Paper, how: Tasks['write']['takes']['how']): Effect.Effect<Tasks['write']['gives'] | Refusal> {
+    return Effect.gen({ self: this }, function* () {
+      const file = this.#shown(of),
+        painter = this.#painter,
+        made =
+          how.format === 'office' && how.place !== undefined && file.exportSelection !== undefined
+            ? yield* file.exportSelection({
+                copy: how.copy,
+                title: of.title,
+                place: how.place,
+                ...(painter?.fonts === undefined
+                  ? {}
+                  : {
+                      renderer: {
+                        fonts: painter.fonts,
+                        picture: (pages, index) => Effect.runPromise(painter.picture(pages, index)),
+                      },
+                    }),
+              })
+            : yield* this.#withCuts((cut) => file.writeOffice({ ...how, cut, title: of.title, tidy: this.#tidy }))
+      return isRefusal(made) ? made : { ...made, links: this.#opened(of).linksShown('viewer', how.place), faults: [] }
+    })
   }
   #makeRoom(): void {
     this.#open.clear()
@@ -309,54 +330,58 @@ export class Workbench {
       this.#without = { key, file: file.without(new Set(lost), new Date().toISOString().slice(0, 19)) }
     return this.#without.file
   }
-  async #asSeenBy(of: Paper, role: Role): Promise<OpenFile> {
-    const shown = this.#shown(of),
-      key = JSON.stringify([role, of.name, of.revision, of.title, of.lost ?? []])
-    if (mayChange(role)) return shown
-    if (this.#drawnFor?.key !== key)
-      this.#drawnFor = {
-        key,
-        file: this.#type(of.type).open(await this.#withCuts((cut) => shown.snapshotFor(role, cut, of.title))),
-      }
-    return this.#drawnFor.file
+  #asSeenBy(of: Paper, role: Role): Effect.Effect<OpenFile> {
+    return Effect.gen({ self: this }, function* () {
+      const shown = this.#shown(of),
+        key = JSON.stringify([role, of.name, of.revision, of.title, of.lost ?? []])
+      if (mayChange(role)) return shown
+      if (this.#drawnFor?.key !== key)
+        this.#drawnFor = {
+          key,
+          file: this.#type(of.type).open(yield* this.#withCuts((cut) => shown.snapshotFor(role, cut, of.title))),
+        }
+      return this.#drawnFor.file
+    })
   }
-  async #begin(name: string, from: Beginning, now: string): Promise<Begun | Refusal> {
-    const copied = from.kind === 'copy' ? [from.of] : from.kind === 'compared' ? [from.left, from.right] : []
-    if (copied.some((of) => this.#opened(of).restrictions() !== undefined))
-      return refuse('not_allowed', 'Remove active editing restrictions before making a copy')
-    const type = this.#type(name),
-      content =
-        from.kind === 'empty'
-          ? { snapshot: type.empty(from.title), notes: [] }
-          : from.kind === 'copy'
-            ? {
-                snapshot: await this.#withCuts((cut) =>
-                  this.#opened(from.of).copy({
-                    role: from.role,
-                    from: from.from,
-                    cut,
-                    title: from.title,
-                  }),
-                ),
-                notes: [],
-              }
-            : from.kind === 'compared'
-              ? this.#compared(name, from, now)
-              : this.#read(name, from)
-    if (isRefusal(content)) return content
-    if (isRefusal(content.snapshot)) return content.snapshot
-    const file = type.open(content.snapshot),
-      signed = from.kind === 'office' && isSigned(from.bytes)
-    if (!signed) file.settle({ now, fresh: 'day' })
-    return {
-      ...(file.pdfBates === undefined ? {} : { pdfBates: file.pdfBates() }),
-      snapshot: file.save(),
-      notes: signed ? [...signaturesInWords(from.bytes), ...content.notes] : content.notes,
-      entries: printed(file.searchEntries()),
-      links: file.links(),
-      cites: file.cites(),
-      signed,
-    }
+  #begin(name: string, from: Beginning, now: string): Effect.Effect<Begun | Refusal> {
+    return Effect.gen({ self: this }, function* () {
+      const copied = from.kind === 'copy' ? [from.of] : from.kind === 'compared' ? [from.left, from.right] : []
+      if (copied.some((of) => this.#opened(of).restrictions() !== undefined))
+        return refuse('not_allowed', 'Remove active editing restrictions before making a copy')
+      const type = this.#type(name),
+        content =
+          from.kind === 'empty'
+            ? { snapshot: type.empty(from.title), notes: [] }
+            : from.kind === 'copy'
+              ? {
+                  snapshot: yield* this.#withCuts((cut) =>
+                    this.#opened(from.of).copy({
+                      role: from.role,
+                      from: from.from,
+                      cut,
+                      title: from.title,
+                    }),
+                  ),
+                  notes: [],
+                }
+              : from.kind === 'compared'
+                ? this.#compared(name, from, now)
+                : this.#read(name, from)
+      if (isRefusal(content)) return content
+      if (isRefusal(content.snapshot)) return content.snapshot
+      const file = type.open(content.snapshot),
+        signed = from.kind === 'office' && isSigned(from.bytes)
+      if (!signed) file.settle({ now, fresh: 'day' })
+      return {
+        ...(file.pdfBates === undefined ? {} : { pdfBates: file.pdfBates() }),
+        snapshot: file.save(),
+        notes: signed ? [...signaturesInWords(from.bytes), ...content.notes] : content.notes,
+        entries: printed(file.searchEntries()),
+        links: file.links(),
+        cites: file.cites(),
+        signed,
+      }
+    })
   }
   #comparing(name: string) {
     return this.#type(name).comparing
@@ -395,5 +420,5 @@ export class Workbench {
 }
 export const onTheSpot = (bench: Workbench): Workshop => ({
   run: (name, takes) => bench.carryOut({ name, takes }),
-  close: () => Promise.resolve(),
+  close: () => Effect.void,
 })

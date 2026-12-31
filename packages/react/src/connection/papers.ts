@@ -293,7 +293,7 @@ export class Papers {
         ...(draft === undefined ? {} : { draft }),
       })
       if (reply.revision !== revision || (after !== undefined && after === reply.next))
-        throw new Failure('changed_since', 'The comparison changed. Open it again')
+        throw new Failure({ reason: 'changed_since', message: 'The comparison changed. Open it again' })
       differences.push(...(reply.differences ?? []))
       after = reply.next
       if (after === undefined) return { differences, more: false, total: differences.length }
@@ -382,7 +382,7 @@ export class Papers {
           }
     } catch (error) {
       return report(error, ({ reason, message }) => {
-        if (reason === 'offline') throw new Failure(reason, message)
+        if (reason === 'offline') throw new Failure({ reason, message })
         return undefined
       })
     }

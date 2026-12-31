@@ -1,3 +1,4 @@
+import { Effect } from 'effect'
 export interface Shares {
   readonly all: number
   readonly each: readonly number[]
@@ -28,16 +29,27 @@ export class FairLine {
       ? this.#waiting.size
       : [...this.#waiting].filter(({ whose }) => whose[path.length - 1] === path.join(' ')).length
   }
-  async turn(path: readonly string[]): Promise<() => void> {
-    const whose = path.map((_, i) => path.slice(0, i + 1).join(' '))
-    if (!this.#isOpen && !this.#fits(whose))
-      await new Promise<void>((go) => {
-        this.#waiting.add({ whose, go })
+  turn(path: readonly string[]): Effect.Effect<Effect.Effect<void>> {
+    return Effect.suspend(() => {
+      const whose = path.map((_, i) => path.slice(0, i + 1).join(' ')),
+        done = Effect.sync(() => {
+          this.#end(whose)
+        })
+      if (this.#isOpen || this.#fits(whose)) {
+        this.#begin(whose)
+        return Effect.succeed(done)
+      }
+      return Effect.callback((resume) => {
+        const waiting: Waiting = {
+          whose,
+          go: () => {
+            resume(Effect.succeed(done))
+          },
+        }
+        this.#waiting.add(waiting)
+        return Effect.suspend(() => (this.#waiting.delete(waiting) ? Effect.void : done))
       })
-    else this.#begin(whose)
-    return () => {
-      this.#end(whose)
-    }
+    })
   }
   letAllGo(): void {
     this.#isOpen = true

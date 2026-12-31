@@ -1,5 +1,6 @@
+import type { DatabaseTrouble } from '../store/db/trouble.ts'
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto'
-import { Schema } from 'effect'
+import { Effect, Schema } from 'effect'
 import { door } from '../store/together/door.ts'
 import { freshKey, printOf, type Database } from '../store/together/transaction.ts'
 
@@ -33,24 +34,27 @@ export class SingleUse<T> {
     this.#holds = holds
   }
 
-  readonly keep = async (what: T): Promise<string> => {
-    const token = freshKey('one')
-    await this.#database.atTheDoor((tx) =>
-      tx.tell(door.keepOnce, {
-        print: printOf(token),
-        kind: this.#kind,
-        sealed: sealed(token, this.#kind, JSON.stringify(what)),
-        seconds: this.#seconds,
-      }),
-    )
-    return token
-  }
-  async take(token: string): Promise<T | undefined> {
-    const found = await this.#database.atTheDoor((tx) =>
-      tx.one(door.takeOnce, { print: printOf(token), kind: this.#kind }),
-    )
-    return found === undefined
-      ? undefined
-      : Schema.decodeUnknownSync(this.#holds)(JSON.parse(opened(token, this.#kind, found.sealed)))
+  readonly keep = (what: T): Effect.Effect<string, DatabaseTrouble> =>
+    Effect.gen({ self: this }, function* () {
+      const token = freshKey('one')
+      yield* this.#database.atTheDoor((tx) =>
+        tx.tell(door.keepOnce, {
+          print: printOf(token),
+          kind: this.#kind,
+          sealed: sealed(token, this.#kind, JSON.stringify(what)),
+          seconds: this.#seconds,
+        }),
+      )
+      return token
+    })
+  take(token: string): Effect.Effect<T | undefined, DatabaseTrouble> {
+    return Effect.gen({ self: this }, function* () {
+      const found = yield* this.#database.atTheDoor((tx) =>
+        tx.one(door.takeOnce, { print: printOf(token), kind: this.#kind }),
+      )
+      return found === undefined
+        ? undefined
+        : Schema.decodeUnknownSync(this.#holds)(JSON.parse(opened(token, this.#kind, found.sealed)))
+    })
   }
 }

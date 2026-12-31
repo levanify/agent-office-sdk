@@ -1,3 +1,5 @@
+import { Effect } from 'effect'
+import type { Trouble } from '../artifacts/trouble.ts'
 import { isRefusal, type Refusal } from '@office/core'
 import type { About, Work } from '../artifacts/keeper.ts'
 import { paperOf } from '../artifacts/paper.ts'
@@ -27,26 +29,30 @@ interface Arrived {
 const goesOutUnchecked: ReadonlySet<Refusal['refused']> = new Set(['too_large', 'took_too_long', 'again'])
 const endingOf = (name: string | null): string | undefined => /\.([a-z]+)$/i.exec(name ?? '')?.[1]?.toLowerCase()
 
-export async function asItArrived(
+export const asItArrived = Effect.fn('asItArrived')(function* (
   work: Work,
   about: About,
   { path, name, title, isAsSigned, revision }: Arrived,
-): Promise<Made | Refusal> {
+): Effect.fn.Return<Made | Refusal, Trouble> {
   const { row, type } = about
-  const arrived = await work.apart('write', 'original', async () => ({
-    takes: {
-      of: { ...(await paperOf(work, about, 0)), title },
-      how: { copy: 'full', format: 'office', place: undefined },
-    },
-    revision: 0,
-  }))
+  const arrived = yield* work.apart('write', 'original', () =>
+    Effect.gen(function* () {
+      return {
+        takes: {
+          of: { ...(yield* paperOf(work, about, 0)), title },
+          how: { copy: 'full', format: 'office', place: undefined },
+        },
+        revision: 0,
+      }
+    }),
+  )
   if (isRefusal(arrived) && !goesOutUnchecked.has(arrived.refused)) return arrived
   const checked = isRefusal(arrived) ? undefined : arrived.made
-  const bytes = await work.world.files.get(work.asking.organisation, path),
+  const bytes = yield* work.world.files.get(work.asking.organisation, path),
     signatures =
       row.signature === 'none'
         ? undefined
-        : await work.apart('signatures', row.id, () => Promise.resolve({ takes: { bytes }, revision: 0 }))
+        : yield* work.apart('signatures', row.id, () => Effect.succeed({ takes: { bytes }, revision: 0 }))
   if (isRefusal(signatures) && !goesOutUnchecked.has(signatures.refused)) return signatures
   const isUnchecked = checked === undefined || isRefusal(signatures)
   return {
@@ -64,4 +70,4 @@ export async function asItArrived(
     links: [],
     revision,
   }
-}
+})

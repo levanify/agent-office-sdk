@@ -1,5 +1,7 @@
+import { Going, aside } from '../store/together/going.ts'
+import type { Trouble } from '../artifacts/trouble.ts'
 import { atLeast, isRefusal, placesIn, refuse, type Place, type PersonHere, type Refusal } from '@office/core'
-import { Schema } from 'effect'
+import { Effect, Schema } from 'effect'
 import { limits } from '../access/limits.data.ts'
 import type { Pace } from '../access/pace.ts'
 import { SingleUse } from '../access/single-use.ts'
@@ -51,7 +53,7 @@ export class Rooms {
   readonly #every = new Set<Connection>()
   #left: readonly Left[] = []
   #ended: readonly Ended[] = []
-  #telling: Promise<void> | undefined
+  readonly #telling = new Going<void, Trouble>()
   #number = 0
   readonly pace: Pace
   readonly isDeaf: () => boolean
@@ -109,31 +111,35 @@ export class Rooms {
     return this.#rooms.has(name)
   }
 
-  async work<T>(
+  work<T>(
     key: string,
     artifact: string,
     branch: string,
     how: How,
-    run: (work: Work) => Promise<T | Refusal>,
-  ): Promise<T | Refusal> {
-    const open: Opener = (go) => this.#database.as(key, (tx, who) => go(tx, { organisation: who.organisation_id, who }))
-    const ifMayOpen = async (work: Work): Promise<T | Refusal> => {
-      const main = branch === 'main' ? undefined : work.file(artifact, branch)
-      return (
-        (isRefusal(main)
-          ? main
-          : main === undefined
-            ? undefined
-            : mayOpenDraft(await work.tx.one(draft.one, { id: branch }), main)) ?? run(work)
-      )
-    }
-    try {
-      return await this.#keeper.work(open, [{ artifact, branch, how }], ifMayOpen)
-    } catch (error) {
-      const shut = whyShut(error, new Date())
-      if (shut === undefined) throw error
-      return shut
-    }
+    run: (work: Work) => Effect.Effect<T | Refusal, Trouble>,
+  ): Effect.Effect<T | Refusal, Trouble> {
+    return Effect.gen({ self: this }, function* () {
+      const open: Opener = (go) =>
+        this.#database.as(key, (tx, who) => go(tx, { organisation: who.organisation_id, who }))
+      const ifMayOpen = (work: Work): Effect.Effect<T | Refusal, Trouble> =>
+        Effect.gen(function* () {
+          const main = branch === 'main' ? undefined : yield* work.file(artifact, branch)
+          return (
+            (isRefusal(main)
+              ? main
+              : main === undefined
+                ? undefined
+                : mayOpenDraft(yield* work.tx.one(draft.one, { id: branch }), main)) ?? (yield* run(work))
+          )
+        })
+      try {
+        return yield* this.#keeper.work(open, [{ artifact, branch, how }], ifMayOpen)
+      } catch (error) {
+        const shut = whyShut(error, new Date())
+        if (shut === undefined) throw error
+        return shut
+      }
+    })
   }
   look(
     key: string,
@@ -141,40 +147,44 @@ export class Rooms {
     branch: string,
     then: Then,
     revision: number | undefined,
-  ): Promise<true | Refusal> {
-    return this.work(key, artifact, branch, 'look', async (work) => {
-      const { who } = work.asking,
-        opened = work.file(artifact, branch)
-      if (isRefusal(opened)) return opened
-      if (who === undefined || opened.role === undefined) return notThere()
-      if (opened.row.gone) return refuse('deleted', 'This file is in the bin')
-      if (
-        (await work.tx.tell(artifacts.renew, {
-          id: artifact,
-          server: this.world.server,
-          lease: this.world.leaseSeconds,
-        })) === 0
-      )
-        return refuse('moved', 'Another server has this file open just now')
-      if (branch === 'main' && !who.only_reads) {
-        await freshen(work, opened, async () => {
-          const id = freshId('q')
-          await work.tx.tell(request.add, { id })
-          return { via: 'system', connection: who.session_id, request: id, changeId: '' }
+  ): Effect.Effect<true | Refusal, Trouble> {
+    return this.work(key, artifact, branch, 'look', (work) =>
+      Effect.gen({ self: this }, function* () {
+        const { who } = work.asking,
+          opened = yield* work.file(artifact, branch)
+        if (isRefusal(opened)) return opened
+        if (who === undefined || opened.role === undefined) return notThere()
+        if (opened.row.gone) return refuse('deleted', 'This file is in the bin')
+        if (
+          (yield* work.tx.tell(artifacts.renew, {
+            id: artifact,
+            server: this.world.server,
+            lease: this.world.leaseSeconds,
+          })) === 0
+        )
+          return refuse('moved', 'Another server has this file open just now')
+        if (branch === 'main' && !who.only_reads) {
+          yield* freshen(work, opened, () =>
+            Effect.gen(function* () {
+              const id = freshId('q')
+              yield* work.tx.tell(request.add, { id })
+              return { via: 'system', connection: who.session_id, request: id, changeId: '' }
+            }),
+          )
+        }
+        const { held } = opened,
+          known =
+            revision !== undefined &&
+            revision >= Math.max(0, held.revision - mostMissed) &&
+            revision <= held.revision &&
+            atLeast(opened.role, 'editor')
+        if (known) yield* work.reach(held, revision)
+        work.later(() => {
+          then(opened, who, known ? held.after(revision) : undefined)
         })
-      }
-      const { held } = opened,
-        known =
-          revision !== undefined &&
-          revision >= Math.max(0, held.revision - mostMissed) &&
-          revision <= held.revision &&
-          atLeast(opened.role, 'editor')
-      if (known) await work.reach(held, revision)
-      work.later(() => {
-        then(opened, who, known ? held.after(revision) : undefined)
-      })
-      return true
-    })
+        return true
+      }),
+    )
   }
   joined(connection: Connection, opened: Opened): readonly PersonHere[] {
     const { here } = connection,
@@ -201,54 +211,57 @@ export class Rooms {
     this.#tell(roomOf(here), undefined)
   }
 
-  async hold(here: Here, id: string, place: Place): Promise<NoHold | undefined> {
-    const answer = await this.work(
-      here.key,
-      here.artifact,
-      here.branch,
-      'look',
-      async (work): Promise<NoHold | true | Refusal> => {
-        const opened = work.file(here.artifact, here.branch)
-        if (isRefusal(opened)) return opened
-        const no = needs(opened.role, 'editor'),
-          { held } = opened
-        if (no !== undefined) return no
-        const taken = await claim(work, opened)
-        if (taken !== undefined) return taken
-        const other = [...held.holds.values()].find(
-          (h) =>
-            h.connection !== here.id &&
-            held.file.clashes([{ writes: place, what: 'content' }], [{ uses: h.place, what: 'content' }]),
-        )
-        if (other !== undefined)
-          return {
-            refused: 'locked',
-            message: `${other.name} is typing in ${held.file.shownAt(other.place) ?? placesIn(other.place).at(-1) ?? 'this place'}`,
-            by: other.person,
-          }
-        const hold: Hold = {
-          place,
-          connection: here.id,
-          person: here.who.person_id,
-          name: here.who.person,
-          colour: here.who.colour,
-        }
-        const kept = await work.tx.tell(artifacts.typing, {
-          id: here.artifact,
-          server: this.world.server,
-          hold: id,
-          typing: JSON.stringify({ ...hold, branch: here.branch }),
-        })
-        if (kept === 0) return refuse('moved', 'Another server has this file open just now')
-        work.later(() => {
-          held.hold(id, hold)
-          this.#holding(roomOf(here), hold, personOf(hold))
-        })
-        return true
-      },
-    )
-    if (answer === true) return undefined
-    return isRefusal(answer) ? { refused: answer.refused, message: answer.message } : answer
+  hold(here: Here, id: string, place: Place): Effect.Effect<NoHold | undefined, Trouble> {
+    return Effect.gen({ self: this }, function* () {
+      const answer = yield* this.work(
+        here.key,
+        here.artifact,
+        here.branch,
+        'look',
+        (work): Effect.Effect<NoHold | true | Refusal, Trouble> =>
+          Effect.gen({ self: this }, function* () {
+            const opened = yield* work.file(here.artifact, here.branch)
+            if (isRefusal(opened)) return opened
+            const no = needs(opened.role, 'editor'),
+              { held } = opened
+            if (no !== undefined) return no
+            const taken = yield* claim(work, opened)
+            if (taken !== undefined) return taken
+            const other = [...held.holds.values()].find(
+              (h) =>
+                h.connection !== here.id &&
+                held.file.clashes([{ writes: place, what: 'content' }], [{ uses: h.place, what: 'content' }]),
+            )
+            if (other !== undefined)
+              return {
+                refused: 'locked',
+                message: `${other.name} is typing in ${held.file.shownAt(other.place) ?? placesIn(other.place).at(-1) ?? 'this place'}`,
+                by: other.person,
+              }
+            const hold: Hold = {
+              place,
+              connection: here.id,
+              person: here.who.person_id,
+              name: here.who.person,
+              colour: here.who.colour,
+            }
+            const kept = yield* work.tx.tell(artifacts.typing, {
+              id: here.artifact,
+              server: this.world.server,
+              hold: id,
+              typing: JSON.stringify({ ...hold, branch: here.branch }),
+            })
+            if (kept === 0) return refuse('moved', 'Another server has this file open just now')
+            work.later(() => {
+              held.hold(id, hold)
+              this.#holding(roomOf(here), hold, personOf(hold))
+            })
+            return true
+          }),
+      )
+      if (answer === true) return undefined
+      return isRefusal(answer) ? { refused: answer.refused, message: answer.message } : answer
+    })
   }
   takesOver(connection: Connection, id: string): void {
     for (const before of this.#every) if (before !== connection && before.here?.id === id) before.end()
@@ -277,13 +290,15 @@ export class Rooms {
     this.selections.forget(organisation)
     for (const connection of this.#every) if (connection.organisation === organisation) connection.unsure()
   }
-  async savedElsewhere(file: string): Promise<void> {
-    for (const { here } of this.#in(file))
-      if (
-        here !== undefined &&
-        !isRefusal(await this.work(here.key, here.artifact, here.branch, 'look', () => Promise.resolve(true)))
-      )
-        return
+  savedElsewhere(file: string): Effect.Effect<void, Trouble> {
+    return Effect.gen({ self: this }, function* () {
+      for (const { here } of this.#in(file))
+        if (
+          here !== undefined &&
+          !isRefusal(yield* this.work(here.key, here.artifact, here.branch, 'look', () => Effect.succeed(true)))
+        )
+          return
+    })
   }
   askAll(): void {
     for (const connection of this.#every) connection.unsure()
@@ -297,8 +312,13 @@ export class Rooms {
   sayNow(): void {
     for (const connection of this.#every) connection.sayNow()
   }
-  async checkAll(): Promise<void> {
-    await Promise.all([...this.#every].map((connection) => connection.check()))
+  checkAll(): Effect.Effect<void, Trouble> {
+    return Effect.gen({ self: this }, function* () {
+      yield* Effect.all(
+        [...this.#every].map((connection) => connection.check()),
+        { concurrency: 'unbounded' },
+      )
+    })
   }
   close(): void {
     for (const connection of this.#every) connection.close({ why: 'maintenance' })
@@ -315,26 +335,26 @@ export class Rooms {
     if (held === undefined || hold === undefined) return
     this.#holding(room, hold, undefined)
     this.#ended = [...this.#ended, { key: held.key, hold: id }]
-    this.tellTyping().catch(this.world.report)
+    aside(this.world.report, this.tellTyping())
   }
-  tellTyping(): Promise<void> {
-    return (this.#telling ??= this.#tellEnded().finally(() => {
-      this.#telling = undefined
-    }))
+  tellTyping(): Effect.Effect<void, Trouble> {
+    return this.#telling.join('all', this.#tellEnded())
   }
-  async #tellEnded(): Promise<void> {
-    for (;;) {
-      const [first] = this.#ended
-      if (first === undefined) return
-      const { key } = first,
-        its = this.#ended.filter((e) => e.key.organisation === key.organisation && e.key.artifact === key.artifact)
-      await this.#database.stoppedTyping(
-        key.organisation,
-        key.artifact,
-        its.map((e) => e.hold),
-      )
-      this.#ended = this.#ended.filter((e) => !its.includes(e))
-    }
+  #tellEnded(): Effect.Effect<void, Trouble> {
+    return Effect.gen({ self: this }, function* () {
+      for (;;) {
+        const [first] = this.#ended
+        if (first === undefined) return
+        const { key } = first,
+          its = this.#ended.filter((e) => e.key.organisation === key.organisation && e.key.artifact === key.artifact)
+        yield* this.#database.stoppedTyping(
+          key.organisation,
+          key.artifact,
+          its.map((e) => e.hold),
+        )
+        this.#ended = this.#ended.filter((e) => !its.includes(e))
+      }
+    })
   }
   #holding(room: string, hold: Hold, by: PersonHere | undefined): void {
     for (const connection of this.#in(room))

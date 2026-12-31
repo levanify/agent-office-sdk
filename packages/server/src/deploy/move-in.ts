@@ -1,15 +1,16 @@
 import { createPrivateKey } from 'node:crypto'
 import { open, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { Schema } from 'effect'
+import { Effect, Schema, Stream } from 'effect'
 import { ownMigrations } from '../store/db/migrate.ts'
 import { forgetArrived, isHere, loadRows, openArrived, type Arriving, type Batch } from '../store/db/moving-in.ts'
-import { CannotMove } from '../store/db/moving-out.ts'
+import { CannotMove, type MoveTrouble } from '../store/db/moving-out.ts'
 import { outsideListIn, type OutsidePlace } from '../store/db/outside-list.ts'
 import { filesOnDisk, type FileStore } from '../store/db/stored-file.ts'
-import { ifThere } from './backup.ts'
+import { ifThere } from '../store/db/if-there.ts'
+import { isFile } from './backup.ts'
 import { archiveFile, Begin, End, KeysInside, KeysOutside, keysFile, Rows, StoredFile } from './move-files.ts'
-import { openedWith, piecesIn } from './sealed-archive.ts'
+import { openedWith, piecesIn, withOpen, type CannotOpen, type Piece } from './sealed-archive.ts'
 
 export interface MoveInOptions {
   readonly owner: string
@@ -25,33 +26,50 @@ export interface MovedIn {
 const json = <T>(schema: Schema.Codec<T, unknown>, bytes: Uint8Array): T =>
   Schema.decodeUnknownSync(schema)(JSON.parse(Buffer.from(bytes).toString('utf8')))
 
-async function readKeys(from: string, privateKey: string) {
-  const text = await ifThere(readFile(join(from, keysFile), 'utf8'))
+type InTrouble = CannotOpen | MoveTrouble
+interface Keys extends Pick<typeof KeysInside.Type, 'receipt' | 'openingPrint'> {
+  readonly archive: string
+  readonly organisation: string
+  readonly locks: readonly Buffer[]
+}
+const readKeys = Effect.fn('readKeys')(function* (
+  from: string,
+  privateKey: string,
+): Effect.fn.Return<Keys, InTrouble> {
+  const text = yield* ifThere(() => readFile(join(from, keysFile), 'utf8'))
   if (text === undefined)
-    throw new CannotMove(
-      'no_archive',
-      `There is no ${keysFile} in ${from}. It comes apart from the archive. Put both into one folder`,
-    )
+    return yield* new CannotMove({
+      reason: 'no_archive',
+      message: `There is no ${keysFile} in ${from}. It comes apart from the archive. Put both into one folder`,
+    })
   const { archive, organisation, sealed } = Schema.decodeUnknownSync(KeysOutside)(JSON.parse(text)),
-    inside = Schema.decodeUnknownSync(KeysInside)(JSON.parse(openedWith(createPrivateKey(privateKey), archive, sealed)))
-  return { archive, organisation, ...inside, locks: inside.locks.map((l) => Buffer.from(l, 'base64')) }
-}
-type Keys = Awaited<ReturnType<typeof readKeys>>
-async function beginOf(from: string, { archive, locks, organisation }: Keys): Promise<Begin> {
-  const file = await ifThere(open(join(from, archiveFile), 'r')),
-    begins: Begin[] = []
-  if (file === undefined) throw new CannotMove('no_archive', `There is no ${archiveFile} in ${from}`)
-  try {
-    for await (const { kind, bytes } of piecesIn(file, archive, locks))
-      if (kind === 'begin') begins.push(json(Begin, bytes))
-  } finally {
-    await file.close()
-  }
-  const [begin] = begins
+    opened = yield* Effect.fromResult(openedWith(createPrivateKey(privateKey), archive, sealed)),
+    { locks, receipt, openingPrint } = Schema.decodeUnknownSync(KeysInside)(JSON.parse(opened))
+  return { archive, organisation, receipt, openingPrint, locks: locks.map((l) => Buffer.from(l, 'base64')) }
+})
+const beginOf = Effect.fn('beginOf')(function* (
+  from: string,
+  { archive, locks, organisation }: Keys,
+): Effect.fn.Return<Begin, InTrouble> {
+  const path = join(from, archiveFile)
+  if (!(yield* isFile(path)))
+    return yield* new CannotMove({ reason: 'no_archive', message: `There is no ${archiveFile} in ${from}` })
+  const begins = yield* withOpen(path, { flags: 'r' }, (file) =>
+      Stream.runCollect(
+        piecesIn(file, archive, locks).pipe(
+          Stream.filter(({ kind }) => kind === 'begin'),
+          Stream.map(({ bytes }) => json(Begin, bytes)),
+        ),
+      ),
+    ),
+    [begin] = begins
   if (begin?.organisation.id !== organisation)
-    throw new CannotMove('damaged', 'The keys and the archive do not belong together. Nothing was changed')
+    return yield* new CannotMove({
+      reason: 'damaged',
+      message: 'The keys and the archive do not belong together. Nothing was changed',
+    })
   return begin
-}
+})
 class Unpacking {
   readonly #store: FileStore
   readonly #organisation: string
@@ -64,76 +82,97 @@ class Unpacking {
     this.#store = store
     this.#organisation = organisation
   }
-  async *batches(from: string, { archive, locks }: Keys): AsyncIterable<Batch> {
-    const file = await open(join(from, archiveFile), 'r')
-    try {
-      for await (const { kind, bytes } of piecesIn(file, archive, locks)) {
-        if (kind === 'rows') {
-          const { table, rows } = json(Rows, bytes)
-          this.#counts.set(table, (this.#counts.get(table) ?? 0) + rows.length)
-          yield { table, rows }
-        }
-        if (kind === 'file') {
-          this.#file = json(StoredFile, bytes)
-          await this.#keepIfWhole()
-        }
-        if (kind === 'part') {
-          this.#parts = [...this.#parts, bytes]
-          await this.#keepIfWhole()
-        }
-        if (kind === 'end') this.#end = json(End, bytes)
-      }
-    } finally {
-      await file.close()
-    }
-    if (
-      this.#end === undefined ||
-      this.#end.files !== this.#files ||
-      Object.entries(this.#end.rows).some(([table, n]) => this.#counts.get(table) !== n)
-    )
-      throw new CannotMove('damaged', 'The archive does not hold what it says. Nothing was changed')
+  batches(from: string, { archive, locks }: Keys): Stream.Stream<Batch, InTrouble> {
+    return Stream.unwrap(
+      Effect.map(
+        Effect.acquireRelease(
+          Effect.promise(() => open(join(from, archiveFile), 'r')),
+          (file) => Effect.promise(() => file.close()),
+        ),
+        (file) =>
+          Stream.flattenIterable(Stream.mapEffect(piecesIn(file, archive, locks), (piece) => this.#take(piece))),
+      ),
+    ).pipe(Stream.concat(Stream.fromEffectDrain(this.#isWhole())))
   }
-  async #keepIfWhole(): Promise<void> {
-    const its = this.#file
-    if (its === undefined || this.#parts.length < its.parts) return
-    const bytes = Buffer.concat(this.#parts)
-    if (bytes.length !== its.size)
-      throw new CannotMove('damaged', 'A stored file in the archive is not whole. Nothing was changed')
-    await this.#store.putAt(this.#organisation, its.path, bytes)
-    this.#file = undefined
-    this.#parts = []
-    this.#files++
+  #take({ kind, bytes }: Piece): Effect.Effect<readonly Batch[], InTrouble> {
+    return Effect.gen({ self: this }, function* () {
+      if (kind === 'rows') {
+        const { table, rows } = json(Rows, bytes)
+        this.#counts.set(table, (this.#counts.get(table) ?? 0) + rows.length)
+        return [{ table, rows }]
+      }
+      if (kind === 'end') this.#end = json(End, bytes)
+      if (kind === 'file') this.#file = json(StoredFile, bytes)
+      if (kind === 'part') this.#parts = [...this.#parts, bytes]
+      if (kind === 'file' || kind === 'part') yield* this.#keepIfWhole()
+      return []
+    })
+  }
+  #isWhole(): Effect.Effect<void, CannotMove> {
+    return Effect.suspend(() =>
+      this.#end !== undefined &&
+      this.#end.files === this.#files &&
+      Object.entries(this.#end.rows).every(([table, n]) => this.#counts.get(table) === n)
+        ? Effect.void
+        : new CannotMove({
+            reason: 'damaged',
+            message: 'The archive does not hold what it says. Nothing was changed',
+          }),
+    )
+  }
+  #keepIfWhole(): Effect.Effect<void, MoveTrouble> {
+    return Effect.gen({ self: this }, function* () {
+      const its = this.#file
+      if (its === undefined || this.#parts.length < its.parts) return
+      const bytes = Buffer.concat(this.#parts)
+      if (bytes.length !== its.size)
+        return yield* new CannotMove({
+          reason: 'damaged',
+          message: 'A stored file in the archive is not whole. Nothing was changed',
+        })
+      yield* this.#store.putAt(this.#organisation, its.path, bytes)
+      this.#file = undefined
+      this.#parts = []
+      this.#files++
+    })
   }
 }
-export async function moveIn({ owner, files, from, privateKey }: MoveInOptions): Promise<MovedIn> {
-  const keys = await readKeys(from, privateKey),
-    begin = await beginOf(from, keys),
-    ours = await ownMigrations(),
+export const moveIn = Effect.fn('moveIn')(function* ({
+  owner,
+  files,
+  from,
+  privateKey,
+}: MoveInOptions): Effect.fn.Return<MovedIn, InTrouble> {
+  const keys = yield* readKeys(from, privateKey),
+    begin = yield* beginOf(from, keys),
+    ours = yield* ownMigrations(),
     { organisation } = begin
   if (JSON.stringify(begin.migrations) !== JSON.stringify(ours))
-    throw new CannotMove(
-      'other_version',
-      'The two servers do not have the same version. Bring both up to the same one, then make the archive again',
-    )
+    return yield* new CannotMove({
+      reason: 'other_version',
+      message:
+        'The two servers do not have the same version. Bring both up to the same one, then make the archive again',
+    })
   const arriving: Arriving = {
       archive: keys.archive,
       organisation,
       openingPrint: keys.openingPrint,
       receipt: keys.receipt,
     },
-    before = await isHere(owner, arriving)
-  const answer: MovedIn = { organisation: organisation.id, receipt: keys.receipt, restricted: keys.locks.length - 1 }
-  if (before !== undefined) return answer
-  const unpacking = new Unpacking(filesOnDisk(files), organisation.id)
-  try {
-    await loadRows(owner, arriving, unpacking.batches(from, keys))
-  } catch (error) {
-    if ((await isHere(owner, arriving)) === undefined) await filesOnDisk(files).removeAll(organisation.id)
-    throw error
-  }
+    store = filesOnDisk(files),
+    answer: MovedIn = { organisation: organisation.id, receipt: keys.receipt, restricted: keys.locks.length - 1 }
+  if ((yield* isHere(owner, arriving)) !== undefined) return answer
+  yield* loadRows(owner, arriving, new Unpacking(store, organisation.id).batches(from, keys)).pipe(
+    Effect.onError(() =>
+      isHere(owner, arriving).pipe(
+        Effect.flatMap((its) => (its === undefined ? store.removeAll(organisation.id) : Effect.void)),
+        Effect.orDie,
+      ),
+    ),
+  )
   return answer
-}
-export async function openMovedIn({
+})
+export const openMovedIn = Effect.fn('openMovedIn')(function* ({
   owner,
   organisation,
   opening,
@@ -143,10 +182,10 @@ export async function openMovedIn({
   readonly organisation: string
   readonly opening: string
   readonly outside: OutsidePlace
-}): Promise<void> {
-  await openArrived(owner, organisation, opening, outsideListIn(outside))
-}
-export async function forgetMovedIn({
+}): Effect.fn.Return<void, MoveTrouble> {
+  yield* openArrived(owner, organisation, opening, outsideListIn(outside))
+})
+export const forgetMovedIn = Effect.fn('forgetMovedIn')(function* ({
   owner,
   files,
   organisation,
@@ -154,7 +193,7 @@ export async function forgetMovedIn({
   readonly owner: string
   readonly files: string
   readonly organisation: string
-}): Promise<void> {
-  await forgetArrived(owner, organisation)
-  await filesOnDisk(files).removeAll(organisation)
-}
+}): Effect.fn.Return<void, MoveTrouble> {
+  yield* forgetArrived(owner, organisation)
+  yield* filesOnDisk(files).removeAll(organisation)
+})

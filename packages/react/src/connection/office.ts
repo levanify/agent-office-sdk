@@ -110,7 +110,8 @@ export class Office {
     return true
   }
   readonly takeBack = async (request: string): Promise<TakenBack> => {
-    if (this.#connection === undefined) throw new Failure('not_ready', 'The workspace is not on this page yet')
+    if (this.#connection === undefined)
+      throw new Failure({ reason: 'not_ready', message: 'The workspace is not on this page yet' })
     return this.#connection.takeBack([request], 'everything from this request')
   }
   readonly close = (id: string): void => {

@@ -49,7 +49,7 @@ it('E08 retains exactly the intended refresh after a transient undo failure [cap
   const { steps, errors } = history((change) => {
     calls.push(change)
     return calls.length === 1
-      ? Promise.reject(new Failure('offline', 'Disconnected'))
+      ? Promise.reject(new Failure({ reason: 'offline', message: 'Disconnected' }))
       : Promise.resolve(done('reverted'))
   })
   steps.sent('request-1', 'frame')

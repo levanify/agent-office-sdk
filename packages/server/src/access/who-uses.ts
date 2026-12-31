@@ -1,3 +1,5 @@
+import { Effect } from 'effect'
+import type { DatabaseTrouble } from '../store/db/trouble.ts'
 import { contractVersion, type ActionName } from '@office/core'
 import { actionUse } from '../store/action-use.ts'
 import { appVersion } from '../store/app-version.ts'
@@ -16,29 +18,37 @@ export class WhoUses {
     this.#now = now
   }
 
-  async versionOf(key: string, asked: string | undefined): Promise<string> {
-    return (
-      asked ??
-      this.#known.first.get(key) ??
-      this.#database.as(key, async (tx, who) => {
-        const version =
-          who.kind === 'web'
-            ? contractVersion
-            : ((await tx.one(appVersion.one, { app: integration(who) }))?.version ?? contractVersion)
-        this.#keep('first', key, version)
-        return version
-      })
-    )
+  versionOf(key: string, asked: string | undefined): Effect.Effect<string, DatabaseTrouble> {
+    return Effect.gen({ self: this }, function* () {
+      return (
+        asked ??
+        this.#known.first.get(key) ??
+        (yield* this.#database.as(key, (tx, who) =>
+          Effect.gen({ self: this }, function* () {
+            const version =
+              who.kind === 'web'
+                ? contractVersion
+                : ((yield* tx.one(appVersion.one, { app: integration(who) }))?.version ?? contractVersion)
+            this.#keep('first', key, version)
+            return version
+          }),
+        ))
+      )
+    })
   }
-  async called(key: string, action: ActionName, door: Door, version: string): Promise<void> {
-    const day = this.#now().toISOString().slice(0, 10),
-      mark = `${key} ${action} ${door} ${version}`
-    if (this.#known.noted.get(mark) === day) return
-    this.#keep('noted', mark, day)
-    await this.#database.as(key, async (tx, who: Entered) => {
-      if (who.kind === 'web') return
-      if (door === 'http') await tx.tell(appVersion.keep, { app: integration(who), version })
-      await tx.tell(actionUse.note, { app: integration(who), action, door, version })
+  called(key: string, action: ActionName, door: Door, version: string): Effect.Effect<void, DatabaseTrouble> {
+    return Effect.gen({ self: this }, function* () {
+      const day = this.#now().toISOString().slice(0, 10),
+        mark = `${key} ${action} ${door} ${version}`
+      if (this.#known.noted.get(mark) === day) return
+      this.#keep('noted', mark, day)
+      yield* this.#database.as(key, (tx, who: Entered) =>
+        Effect.gen(function* () {
+          if (who.kind === 'web') return
+          if (door === 'http') yield* tx.tell(appVersion.keep, { app: integration(who), version })
+          yield* tx.tell(actionUse.note, { app: integration(who), action, door, version })
+        }),
+      )
     })
   }
   #keep(which: 'noted' | 'first', key: string, value: string): void {

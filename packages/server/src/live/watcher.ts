@@ -1,4 +1,7 @@
-import { DoorShut, type Database, type Transaction } from '../store/together/transaction.ts'
+import { Effect } from 'effect'
+import type { Trouble } from '../artifacts/trouble.ts'
+import { Going } from '../store/together/going.ts'
+import type { Database, Transaction } from '../store/together/transaction.ts'
 import { watching } from '../store/together/watching.ts'
 
 interface Space {
@@ -18,15 +21,17 @@ export interface Told {
 }
 const pause = 1_000
 
-async function look(
+const look = Effect.fn('look')(function* (
   tx: Transaction,
   before: Seen | undefined,
-): Promise<{ readonly now: Seen; readonly changed: readonly string[] | undefined }> {
-  const spaces = new Map((await tx.all(watching.spaces, {})).map(({ id, name, revision }) => [id, { name, revision }])),
-    { access, shared } = (await tx.one(watching.around, {})) ?? { access: '', shared: '' }
+): Effect.fn.Return<{ readonly now: Seen; readonly changed: readonly string[] | undefined }, Trouble> {
+  const spaces = new Map(
+      (yield* tx.all(watching.spaces, {})).map(({ id, name, revision }) => [id, { name, revision }]),
+    ),
+    { access, shared } = (yield* tx.one(watching.around, {})) ?? { access: '', shared: '' }
   const isSame =
     before?.access === access && [...spaces].every(([id, { revision }]) => before.spaces.get(id)?.revision === revision)
-  const open = isSame ? before.open : ((await tx.one(watching.open, {}))?.print ?? ''),
+  const open = isSame ? before.open : ((yield* tx.one(watching.open, {}))?.print ?? ''),
     now: Seen = { spaces, access, shared, open }
   if (before === undefined) return { now, changed: undefined }
   if (
@@ -39,11 +44,11 @@ async function look(
   let changed: readonly string[] = []
   for (const [workspace, { revision }] of spaces) {
     const since = before.spaces.get(workspace)?.revision ?? revision
-    if (revision !== since && (await tx.one(watching.seen, { workspace, since }))?.seen === true)
+    if (revision !== since && (yield* tx.one(watching.seen, { workspace, since }))?.seen === true)
       changed = [...changed, workspace]
   }
   return { now, changed: changed.length === 0 ? undefined : changed }
-}
+})
 
 export class Watcher {
   readonly #database: Database
@@ -51,7 +56,7 @@ export class Watcher {
   readonly #told: Told
   #seen: Seen | undefined
   #organisation: string | undefined
-  #looking: Promise<void> | undefined
+  readonly #looking = new Going<void, Trouble>()
   #asked = false
   #last = 0
   constructor(database: Database, key: string, told: Told) {
@@ -63,35 +68,36 @@ export class Watcher {
   get organisation(): string | undefined {
     return this.#organisation
   }
-  ask(now: number): Promise<void> {
-    this.#asked = true
-    return this.tick(now)
+  ask(now: number): Effect.Effect<void, Trouble> {
+    return Effect.suspend(() => {
+      this.#asked = true
+      return this.tick(now)
+    })
   }
-  tick(now: number): Promise<void> {
-    if (!this.#asked || now - this.#last < pause) return Promise.resolve()
-    return (this.#looking ??= this.look(now).finally(() => {
-      this.#looking = undefined
-    }))
+  tick(now: number): Effect.Effect<void, Trouble> {
+    return Effect.suspend(() =>
+      !this.#asked || now - this.#last < pause ? Effect.void : this.#looking.join('all', this.look(now)),
+    )
   }
-  async look(now: number): Promise<void> {
-    this.#asked = false
-    this.#last = now
-    const before = this.#seen
-    try {
-      const { now: seen, changed } = await this.#database.as(this.#key, (tx, who) => {
-        this.#organisation = who.organisation_id
-        return look(tx, before)
-      })
-      this.#seen = seen
-      if (before === undefined) this.#told.began()
-      else if (changed !== undefined) this.#told.changed(changed)
-    } catch (error) {
-      if (!(error instanceof DoorShut)) throw error
-      if (error.reason === 'moving' || error.reason === 'unsure') {
-        this.#asked = true
-        return
-      }
-      this.#told.ended()
-    }
+  look(now: number): Effect.Effect<void, Trouble> {
+    return Effect.gen({ self: this }, function* () {
+      this.#asked = false
+      this.#last = now
+      const before = this.#seen
+        const { now: seen, changed } = yield* this.#database.as(this.#key, (tx, who) => {
+          this.#organisation = who.organisation_id
+          return look(tx, before)
+        })
+        this.#seen = seen
+        if (before === undefined) this.#told.began()
+        else if (changed !== undefined) this.#told.changed(changed)
+    }).pipe(
+      Effect.catchTag('DoorShut', ({ reason }) =>
+        Effect.sync(() => {
+          if (reason === 'moving' || reason === 'unsure') this.#asked = true
+          else this.#told.ended()
+        }),
+      ),
+    )
   }
 }

@@ -1,11 +1,20 @@
 import type { Connected } from './connected.ts'
-import { Result, Schema } from 'effect'
-import { date, readAs } from '@office/core'
+import { Effect, Schema } from 'effect'
+import { date } from '@office/core'
 import { FairLine, type Shares } from './fair-line.ts'
 import { queries } from './postgres.ts'
 import { Sessions } from './open-pool.ts'
 import type { OutsideList } from './outside-list.ts'
 import { writeOutside } from './taken-away.ts'
+import {
+  CommitUnknown,
+  doorShut,
+  NotConnected,
+  reporting,
+  type DatabaseError,
+  type DatabaseTrouble,
+  type DoorShut,
+} from './trouble.ts'
 import type { Ask, Query, Tell, Value, Values } from './table.ts'
 
 export interface Addresses {
@@ -15,9 +24,15 @@ export interface Addresses {
   readonly news: string
 }
 export interface Transaction {
-  readonly all: <Name extends string, Row>(ask: Ask<Name, Row>, values: Values<Name>) => Promise<readonly Row[]>
-  readonly one: <Name extends string, Row>(ask: Ask<Name, Row>, values: Values<Name>) => Promise<Row | undefined>
-  readonly tell: <Name extends string>(tell: Tell<Name>, values: Values<Name>) => Promise<number>
+  readonly all: <Name extends string, Row>(
+    ask: Ask<Name, Row>,
+    values: Values<Name>,
+  ) => Effect.Effect<readonly Row[], DatabaseTrouble>
+  readonly one: <Name extends string, Row>(
+    ask: Ask<Name, Row>,
+    values: Values<Name>,
+  ) => Effect.Effect<Row | undefined, DatabaseTrouble>
+  readonly tell: <Name extends string>(tell: Tell<Name>, values: Values<Name>) => Effect.Effect<number, DatabaseTrouble>
 }
 export const Entered = Schema.Struct({
   organisation_id: Schema.String,
@@ -56,9 +71,9 @@ export interface Visitor {
   readonly administrator: boolean
 }
 export interface Greeter {
-  readonly of: (key: string) => Promise<Visitor>
-  readonly behind: (database: Database, addressKey: string) => Promise<Visitor>
-  readonly begins: (tx: Transaction) => Promise<void>
+  readonly of: (key: string) => Effect.Effect<Visitor, DatabaseTrouble>
+  readonly behind: (database: Database, addressKey: string) => Effect.Effect<Visitor, DatabaseTrouble>
+  readonly begins: (tx: Transaction) => Effect.Effect<void, DatabaseTrouble>
 }
 export const Use = Schema.Struct({
   organisation: Schema.String,
@@ -86,46 +101,26 @@ export interface Holder {
 }
 const mostHolders = 20_000
 
-export class DoorShut extends Error {
-  readonly reason: string
-  readonly names: string
-  constructor(said: string) {
-    super(said)
-    const [reason = said, ...names] = said.split(':')
-    this.reason = reason
-    this.names = names.join(':')
-  }
-}
-const Coded = Schema.Struct({ code: Schema.optional(Schema.String), message: Schema.String })
-const said = (error: unknown): { readonly code: string; readonly message: string } => {
-  const read = readAs(Coded, error)
-  return { code: Result.getOrUndefined(read)?.code ?? '', message: Result.getOrUndefined(read)?.message ?? '' }
-}
-export const isClash = (error: unknown): boolean => ['40P01', '40001', '23505'].includes(said(error).code)
-const explained = (error: unknown): unknown =>
-  said(error).code === 'P0001' ? new DoorShut(said(error).message) : error
-export class CommitUnknown extends Error {}
-export class NotConnected extends Error {}
+const explained = (error: DatabaseError): DatabaseError | DoorShut =>
+  error.code === 'P0001' ? doorShut(error.message) : error
 
 const Revocation = Schema.Struct({ marked: Schema.NullOr(Schema.Boolean) })
-async function tookAway(client: Connected): Promise<boolean> {
-  const { rows } = await client.query("select current_setting('office.taken_away', true) = 'yes' as marked")
+const tookAway = Effect.fn('tookAway')(function* (client: Connected): Effect.fn.Return<boolean, DatabaseTrouble> {
+  const { rows } = yield* client.query("select current_setting('office.taken_away', true) = 'yes' as marked")
   return Schema.decodeUnknownSync(Revocation)(rows[0]).marked === true
-}
+})
 const ordered = <Name extends string>(query: Query<Name>, values: Values<Name>): readonly Value[] =>
   query.names.map((name) => values[name])
 
 function transaction(client: Connected): Transaction {
   const run = <Name extends string>(query: Query<Name>, values: Values<Name>) =>
-    client.query({ text: query.text, values: ordered(query, values) }).catch((error: unknown) => {
-      throw explained(error)
-    })
-  const all: Transaction['all'] = async (ask, values) =>
-    (await run(ask.run, values)).rows.map((row) => Schema.decodeUnknownSync(ask.gives)(row))
+    client.query({ text: query.text, values: ordered(query, values) }).pipe(Effect.mapError(explained))
+  const all: Transaction['all'] = (ask, values) =>
+    Effect.map(run(ask.run, values), ({ rows }) => rows.map((row) => Schema.decodeUnknownSync(ask.gives)(row)))
   return {
     all,
-    one: async (ask, values) => (await all(ask, values))[0],
-    tell: async (tell, values) => (await run(tell.run, values)).rowCount ?? 0,
+    one: (ask, values) => Effect.map(all(ask, values), ([first]) => first),
+    tell: (tell, values) => Effect.map(run(tell.run, values), ({ rowCount }) => rowCount ?? 0),
   }
 }
 
@@ -158,26 +153,45 @@ export class Database {
     this.#door = new Sessions(at.door, 'door', door, lost)
     this.#work = new Sessions(at.work, 'work', work, lost)
   }
-  as<T>(key: string, run: (tx: Transaction, who: Entered) => Promise<T>): Promise<T> {
-    return this.#through(key, () => this.#greeter.of(key), run)
+  as<T, E>(
+    key: string,
+    run: (tx: Transaction, who: Entered) => Effect.Effect<T, E>,
+  ): Effect.Effect<T, E | DatabaseTrouble> {
+    return this.#through(key, this.#greeter.of(key), run)
   }
-  withAddress<T>(key: string, run: (tx: Transaction, who: Entered) => Promise<T>): Promise<T> {
-    return this.#through(key, () => this.#greeter.behind(this, key), run)
+  withAddress<T, E>(
+    key: string,
+    run: (tx: Transaction, who: Entered) => Effect.Effect<T, E>,
+  ): Effect.Effect<T, E | DatabaseTrouble> {
+    return this.#through(key, this.#greeter.behind(this, key), run)
   }
   holderOf(key: string): Holder | undefined {
     return this.#holders.get(key)
   }
-  async #through<T>(
+  #through<T, E>(
     key: string,
-    ask: () => Promise<Visitor>,
-    run: (tx: Transaction, who: Entered) => Promise<T>,
-  ): Promise<T> {
-    const visitor = await ask(),
-      { organisation, person } = visitor,
-      done = await this.#line.turn([organisation.id, person.id, key])
-    try {
-      return await this.#within(this.#app, async (client) => {
-        const entered = await client
+    ask: Effect.Effect<Visitor, DatabaseTrouble>,
+    run: (tx: Transaction, who: Entered) => Effect.Effect<T, E>,
+  ): Effect.Effect<T, E | DatabaseTrouble> {
+    return Effect.gen({ self: this }, function* () {
+      const visitor = yield* ask,
+        { organisation, person } = visitor
+      return yield* Effect.acquireUseRelease(
+        this.#line.turn([organisation.id, person.id, key]),
+        () => this.#entered(key, visitor, run),
+        (done) => done,
+      )
+    })
+  }
+  #entered<T, E>(
+    key: string,
+    visitor: Visitor,
+    run: (tx: Transaction, who: Entered) => Effect.Effect<T, E>,
+  ): Effect.Effect<T, E | DatabaseTrouble> {
+    const { organisation, person } = visitor
+    return this.#within(this.#app, (client) =>
+      Effect.gen({ self: this }, function* () {
+        const entered = yield* client
           .query({
             text: 'select * from door.enter($1, $2, $3, $4, $5, $6, array(select jsonb_array_elements_text($7::text::jsonb)), $8, $9, $10, $11, $12)',
             values: [
@@ -195,79 +209,88 @@ export class Database {
               visitor.administrator,
             ],
           })
-          .catch((error: unknown) => {
-            throw explained(error)
-          })
+          .pipe(Effect.mapError(explained))
         const who = Schema.decodeUnknownSync(Entered)(entered.rows[0])
         this.#remember(key, who)
         const tx = transaction(client)
-        if (who.is_new) await this.#greeter.begins(tx)
-        return run(tx, who)
-      })
-    } finally {
-      done()
-    }
+        if (who.is_new) yield* this.#greeter.begins(tx)
+        return yield* run(tx, who)
+      }),
+    )
   }
-  atTheDoor<T>(run: (tx: Transaction) => Promise<T>): Promise<T> {
+  atTheDoor<T, E>(run: (tx: Transaction) => Effect.Effect<T, E>): Effect.Effect<T, E | DatabaseTrouble> {
     return this.#within(this.#door, (client) => run(transaction(client)))
   }
-  onceAtTheDoor<T>(ask: (tx: Transaction) => Promise<T>): Promise<T> {
+  onceAtTheDoor<T, E>(ask: (tx: Transaction) => Effect.Effect<T, E>): Effect.Effect<T, E | DatabaseTrouble> {
     return this.#within(this.#door, (client) => ask(transaction(client)), true)
   }
-  stillThere(): Promise<void> {
-    return this.#within(this.#door, async (client) => {
-      await client.query('select 1')
-    })
+  stillThere(): Effect.Effect<void, DatabaseTrouble> {
+    return this.#within(this.#door, (client) => Effect.asVoid(client.query('select 1')))
   }
-  cleanUp(): Promise<void> {
-    return this.#within(this.#work, async (client) => {
-      await client.query('select door.clean_up()')
-    })
+  cleanUp(): Effect.Effect<void, DatabaseTrouble> {
+    return this.#within(this.#work, (client) => Effect.asVoid(client.query('select door.clean_up()')))
   }
-  whoUses(days: number): Promise<readonly Use[]> {
-    return this.#within(this.#work, async (client) =>
-      Schema.decodeUnknownSync(Schema.Array(Use))(
-        (await client.query({ text: 'select * from door.who_uses($1)', values: [days] })).rows,
+  whoUses(days: number): Effect.Effect<readonly Use[], DatabaseTrouble> {
+    return this.#within(this.#work, (client) =>
+      Effect.map(client.query({ text: 'select * from door.who_uses($1)', values: [days] }), ({ rows }) =>
+        Schema.decodeUnknownSync(Schema.Array(Use))(rows),
       ),
     )
   }
-  stoppedTyping(organisation: string, file: string, holds: readonly string[]): Promise<void> {
-    return this.#within(this.#work, async (client) => {
-      await client.query({ text: 'select door.stopped_typing($1, $2, $3)', values: [organisation, file, holds] })
-    })
+  stoppedTyping(
+    organisation: string,
+    file: string,
+    holds: readonly string[],
+  ): Effect.Effect<void, DatabaseTrouble> {
+    return this.#within(this.#work, (client) =>
+      Effect.asVoid(
+        client.query({ text: 'select door.stopped_typing($1, $2, $3)', values: [organisation, file, holds] }),
+      ),
+    )
   }
-  letGo(server: string): Promise<void> {
-    return this.#within(this.#work, async (client) => {
-      await client.query({ text: 'select door.let_go($1)', values: [server] })
-    })
+  letGo(server: string): Effect.Effect<void, DatabaseTrouble> {
+    return this.#within(this.#work, (client) =>
+      Effect.asVoid(client.query({ text: 'select door.let_go($1)', values: [server] })),
+    )
   }
-  nextJob(kinds: readonly string[]): Promise<Taken | undefined> {
-    return this.#within(this.#work, async (client) => {
-      const [row] = (await client.query({ text: 'select * from door.next_job($1)', values: [kinds] })).rows
-      return row === undefined ? undefined : Schema.decodeUnknownSync(Taken)(row)
-    })
+  nextJob(kinds: readonly string[]): Effect.Effect<Taken | undefined, DatabaseTrouble> {
+    return this.#within(this.#work, (client) =>
+      Effect.map(client.query({ text: 'select * from door.next_job($1)', values: [kinds] }), ({ rows: [row] }) =>
+        row === undefined ? undefined : Schema.decodeUnknownSync(Taken)(row),
+      ),
+    )
   }
-  onWith<T>(job: Taken, run: (tx: Transaction) => Promise<T>): Promise<T> {
-    return this.#within(this.#work, async (client) => {
-      await client
+  onWith<T, E>(
+    job: Taken,
+    run: (tx: Transaction) => Effect.Effect<T, E>,
+  ): Effect.Effect<T, E | DatabaseTrouble> {
+    return this.#within(this.#work, (client) =>
+      client
         .query({ text: 'select door.go_on($1, $2, $3)', values: [job.organisation_id, job.id, job.claim] })
-        .catch((error: unknown) => {
-          throw explained(error)
-        })
-      return run(transaction(client))
-    })
+        .pipe(
+          Effect.mapError(explained),
+          Effect.andThen(() => run(transaction(client))),
+        ),
+    )
   }
-  finish(job: Taken): Promise<void> {
-    return this.#within(this.#work, async (client) => {
-      await client.query({
-        text: 'select door.finish_job($1, $2, $3)',
-        values: [job.organisation_id, job.id, job.claim],
+  finish(job: Taken): Effect.Effect<void, DatabaseTrouble> {
+    return this.#within(this.#work, (client) =>
+      Effect.asVoid(
+        client.query({
+          text: 'select door.finish_job($1, $2, $3)',
+          values: [job.organisation_id, job.id, job.claim],
+        }),
+      ),
+    )
+  }
+  close(): Effect.Effect<void, DatabaseTrouble> {
+    return Effect.suspend(() => {
+      this.#closed = true
+      return Effect.all([this.#app.close, this.#door.close, this.#work.close], {
+        concurrency: 'unbounded',
+        discard: true,
       })
     })
-  }
-  async close(): Promise<void> {
-    this.#closed = true
-    await Promise.all([this.#app.close(), this.#door.close(), this.#work.close()])
   }
 
   #remember(key: string, { organisation_id: organisation, person_id: person, requests }: Entered): void {
@@ -278,34 +301,51 @@ export class Database {
       this.#holders.delete(oldest)
     }
   }
-  async #within<T>(pool: Sessions, run: (client: Connected) => Promise<T>, isOneStatement = false): Promise<T> {
-    const reserved = await pool.reserve().catch((error: unknown) => {
-      throw new NotConnected('The database gave no connection, so nothing was begun', { cause: error })
+  #within<T, E>(
+    pool: Sessions,
+    run: (client: Connected) => Effect.Effect<T, E>,
+    isOneStatement = false,
+  ): Effect.Effect<T, E | DatabaseTrouble> {
+    const report = reporting(this.#report)
+    return Effect.suspend(() => {
+      let broken = false
+      const work = (client: Connected): Effect.Effect<T, E | DatabaseTrouble> =>
+        Effect.gen({ self: this }, function* () {
+          if (isOneStatement) return yield* run(client)
+          const result = yield* Effect.gen({ self: this }, function* () {
+            yield* client.query('begin')
+            const done = yield* run(client)
+            if (this.#outside !== undefined && (yield* tookAway(client))) yield* writeOutside(client, this.#outside)
+            return done
+          }).pipe(
+            Effect.onError(() =>
+              client.query('rollback').pipe(
+                Effect.onError(() =>
+                  Effect.sync(() => {
+                    broken = true
+                  }),
+                ),
+                report,
+              ),
+            ),
+          )
+          yield* Effect.uninterruptible(client.query('commit')).pipe(
+            Effect.mapError((cause) => {
+              broken = true
+              return new CommitUnknown({ message: 'The database did not say whether it saved this', cause })
+            }),
+          )
+          return result
+        })
+      return Effect.acquireUseRelease(
+        Effect.mapError(
+          pool.reserve,
+          (cause) =>
+            new NotConnected({ message: 'The database gave no connection, so nothing was begun', cause }),
+        ),
+        ({ client }) => work(queries(client)),
+        ({ release }) => report(Effect.suspend(() => release(broken))),
+      )
     })
-    const client = queries(reserved.client),
-      report = this.#report
-    let broken = false,
-      ending = false
-    try {
-      if (isOneStatement) return await run(client)
-      await client.query('begin')
-      const result = await run(client)
-      if (this.#outside !== undefined && (await tookAway(client))) await writeOutside(client, this.#outside)
-      ending = true
-      await client.query('commit')
-      return result
-    } catch (error) {
-      if (ending) {
-        broken = true
-        throw new CommitUnknown('The database did not say whether it saved this', { cause: error })
-      }
-      await client.query('rollback').catch((second: unknown) => {
-        broken = true
-        report(second)
-      })
-      throw error
-    } finally {
-      await reserved.release(broken).catch(report)
-    }
   }
 }

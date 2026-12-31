@@ -1,5 +1,5 @@
 import { CannotStart, type Letter, type PlanOptions } from '@office/server'
-import { Result, Schema } from 'effect'
+import { Effect, Result, Schema } from 'effect'
 import { taking, address, issuesIn, readAs } from '@office/core'
 
 const most = Schema.NullOr(Schema.Int.check(Schema.isGreaterThanOrEqualTo(1))),
@@ -22,30 +22,32 @@ const example =
 
 const sentBy =
   ({ address, from, secret }: typeof Sender.Type) =>
-  async ({ to, subject, text }: Letter): Promise<void> => {
-    const { ok, status } = await fetch(address, {
-      method: 'POST',
-      redirect: 'error',
-      signal: AbortSignal.timeout(secondsForAnAnswer * 1_000),
-      headers: { 'content-type': 'application/json', authorization: `Bearer ${secret}` },
-      body: JSON.stringify({ from, to, subject, text }),
+  ({ to, subject, text }: Letter) =>
+    Effect.gen(function* () {
+      const { ok, status } = yield* outside(() =>
+        fetch(address, {
+          method: 'POST',
+          redirect: 'error',
+          signal: AbortSignal.timeout(secondsForAnAnswer * 1_000),
+          headers: { 'content-type': 'application/json', authorization: `Bearer ${secret}` },
+          body: JSON.stringify({ from, to, subject, text }),
+        }),
+      )
+      if (!ok) throw new Error(`The service that sends letters answered with ${status}`)
     })
-    if (!ok) throw new Error(`The service that sends letters answered with ${status}`)
-  }
 const printedBy =
   (tell: (line: string) => void) =>
-  (letter: Letter): Promise<void> => {
+  (letter: Letter): Effect.Effect<void> => {
     tell(`A letter to ${letter.to.join(', ')}\n${letter.subject}\n\n${letter.text}\n`)
-    return Promise.resolve()
+    return Effect.void
   }
 export function trialIn(file: string, tell: (line: string) => void): PlanOptions {
   const read = readAs(TrialFile, jsonIn(file))
   if (Result.isFailure(read))
-    throw new CannotStart(
-      `The file that OFFICE_TRIAL_FILE names is not right. ${issuesIn(read.failure)
+    throw new CannotStart({ message: `The file that OFFICE_TRIAL_FILE names is not right. ${issuesIn(read.failure)
         .slice(0, 3)
         .map((issue) => `${issue.path.length === 0 ? 'All of it' : issue.path.join('.')}: ${issue.message}`)
-        .join('. ')}. It is like ${example}`,
+        .join('. ')}. It is like ${example}` }
     )
   const { letters, agentWorkOfAllTrials, ...trial } = read.success
   return {
@@ -58,6 +60,6 @@ function jsonIn(text: string): unknown {
   try {
     return Schema.decodeUnknownSync(Schema.Unknown)(JSON.parse(text))
   } catch (error) {
-    throw new CannotStart(`The file that OFFICE_TRIAL_FILE names is not JSON. It is like ${example}`, { cause: error })
+    throw new CannotStart({ message: `The file that OFFICE_TRIAL_FILE names is not JSON. It is like ${example}`, cause: error })
   }
 }

@@ -1,5 +1,4 @@
 import { createHash } from 'node:crypto'
-import type { Context } from 'hono'
 
 export interface Html { readonly markup: string }
 const escaped = (text: string): string => text.replace(/[&<>"']/g, (x) => `&#${x.charCodeAt(0)};`)
@@ -19,7 +18,7 @@ button, .press { display: block; width: 100%; margin: 0 0 10px; padding: 11px 14
 const styleHash = (): string => createHash('sha256').update(style).digest('base64')
 
 export const hidden = (values: Readonly<Record<string, string>>): readonly Html[] => Object.entries(values).map(([name, value]) => html`<input type="hidden" name="${name}" value="${value}">`)
-export function page(c: Context, title: string, body: Html, options: { readonly status?: 200 | 400 | 403 | 404 | 429; readonly goesTo?: string } = {}): Response {
-  c.header('content-security-policy', `default-src 'none'; style-src 'sha256-${styleHash()}'; form-action 'self'${options.goesTo === undefined ? '' : ` ${options.goesTo}`}; frame-ancestors 'none'; base-uri 'none'`)
-  return c.html(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escaped(title)}</title><style>${style}</style></head><body><main>${html`<h1>${title}</h1>${body}`.markup}</main></body></html>`, options.status ?? 200)
+export function page(title: string, body: Html, options: { readonly status?: 200 | 400 | 403 | 404 | 429; readonly goesTo?: string } = {}): Response {
+  const policy = `default-src 'none'; style-src 'sha256-${styleHash()}'; form-action 'self'${options.goesTo === undefined ? '' : ` ${options.goesTo}`}; frame-ancestors 'none'; base-uri 'none'`
+  return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escaped(title)}</title><style>${style}</style></head><body><main>${html`<h1>${title}</h1>${body}`.markup}</main></body></html>`, { status: options.status ?? 200, headers: { 'content-type': 'text/html; charset=UTF-8', 'content-security-policy': policy } })
 }

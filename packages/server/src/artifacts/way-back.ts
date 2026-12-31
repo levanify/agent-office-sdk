@@ -1,4 +1,5 @@
-import { Schema } from 'effect'
+import type { Trouble } from '../artifacts/trouble.ts'
+import { Effect, Schema } from 'effect'
 import { ChangeId, type Change, type Recorded, type StoredEdit } from '@office/core'
 import { change } from '../store/change.ts'
 import { unpacked, type HeldFile } from './held.ts'
@@ -9,15 +10,15 @@ export interface Past extends Pick<Change, 'id' | 'undoes'> {
 }
 const atOnce = 1_000,
   mostBefore = 5_000
-async function pastBetween(
+const pastBetween = Effect.fn('pastBetween')(function* (
   work: Work,
   { artifact, branch }: HeldFile['key'],
   after: number,
   to: number,
-): Promise<readonly Past[]> {
+): Effect.fn.Return<readonly Past[], Trouble> {
   const past: Past[] = []
   for (let from = after; from < to; from += atOnce) {
-    for (const { id, undoes, recorded } of await work.tx.all(change.between, {
+    for (const { id, undoes, recorded } of yield* work.tx.all(change.between, {
       artifact,
       branch,
       after: from,
@@ -32,26 +33,26 @@ async function pastBetween(
     }
   }
   return past
-}
-export async function pastUpTo(
+})
+export const pastUpTo = Effect.fn('pastUpTo')(function* (
   work: Work,
   held: HeldFile,
   to: number,
-): Promise<{ readonly past: readonly Past[]; readonly from: number }> {
+): Effect.fn.Return<{ readonly past: readonly Past[]; readonly from: number }, Trouble> {
   let from = to,
     past = [
-      ...(await pastBetween(work, held.key, to, Math.max(to, held.oldest))),
+      ...(yield* pastBetween(work, held.key, to, Math.max(to, held.oldest))),
       ...held.after(Math.max(to, held.oldest)),
     ]
   for (;;) {
     const known = new Set<string>(past.map((c) => c.id)),
-      before = await work.tx.all(change.find, { ids: past.flatMap((c) => c.undoes).filter((id) => !known.has(id)) }),
+      before = yield* work.tx.all(change.find, { ids: past.flatMap((c) => c.undoes).filter((id) => !known.has(id)) }),
       first = Math.min(from, ...before.map((c) => c.revision - 1))
     if (first === from || to - first > mostBefore) return { past, from }
-    past = [...(await pastBetween(work, held.key, first, from)), ...past]
+    past = [...(yield* pastBetween(work, held.key, first, from)), ...past]
     from = first
   }
-}
+})
 
 interface Step {
   readonly to: number

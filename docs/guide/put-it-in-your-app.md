@@ -30,8 +30,8 @@ Save this as `package.json`:
   "name": "customer",
   "engines": { "bun": "1.5.0" },
   "overrides": {
-    "@agent-access/client": "file:archives/agent-access-client-0.3.0.tgz",
-    "@agent-kit/product": "file:archives/agent-kit-product-0.1.0.tgz",
+    "@agent-access/client": "file:archives/agent-access-client-0.5.0.tgz",
+    "@agent-kit/product": "file:archives/agent-kit-product-0.2.0.tgz",
     "@office/core": "file:archives/office-core-0.4.0.tgz",
     "@office/ooxml": "file:archives/office-ooxml-0.4.0.tgz",
     "@office/draw": "file:archives/office-draw-0.4.0.tgz",
@@ -43,7 +43,7 @@ Save this as `package.json`:
   "private": true,
   "type": "module",
   "dependencies": {
-    "@agent-access/client": "file:archives/agent-access-client-0.3.0.tgz",
+    "@agent-access/client": "file:archives/agent-access-client-0.5.0.tgz",
     "@office/react": "file:archives/office-react-0.4.0.tgz",
     "@office/server": "file:archives/office-server-0.4.0.tgz",
     "react": "19.3.1",

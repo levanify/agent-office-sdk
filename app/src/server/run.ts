@@ -1,3 +1,4 @@
+import { Effect } from 'effect'
 import { readdir } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { CannotStart, type Started } from '@office/server'
@@ -10,14 +11,14 @@ export const report = (error: unknown): void => {
 }
 export const isMissing = (error: unknown): boolean =>
   typeof error === 'object' && error !== null && 'code' in error && error.code === 'ENOENT'
-export async function builtApp(): Promise<string | undefined> {
+export const builtApp = Effect.fn('builtApp')(function* () {
   const folder = fileURLToPath(new URL('../../dist/', import.meta.url)),
-    there: readonly string[] = await readdir(folder).catch((error: unknown) => {
+    there: readonly string[] = yield* readdir(folder).catch((error: unknown) => {
       if (isMissing(error)) return []
       throw error
     })
   return there.includes('index.html') ? folder : undefined
-}
+})
 
 export const whyNotStarted = (error: unknown): unknown =>
   error instanceof CannotStart ? `The server did not start. ${error.message}` : error

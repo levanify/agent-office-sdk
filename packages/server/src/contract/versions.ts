@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { contractVersion, isRefusal, refuse, type ActionName, type Refusal } from '@office/core'
 import type { Body, OldVersion } from './old-versions.ts'
 
@@ -11,18 +12,18 @@ export interface Spoken {
   readonly headers: ReadonlyMap<string, string>
 }
 
-export class WrongVersions extends Error {
-  readonly code: 'order' | 'too_early'
-  constructor(code: 'order' | 'too_early', message: string) { super(message); this.code = code }
-}
+export class WrongVersions extends Schema.TaggedError<WrongVersions>()('WrongVersions', {
+  message: Schema.String,
+  code: Schema.Literals(['order', 'too_early']),
+}) {}
 export class Versions {
   readonly #old: readonly OldVersion[]
   readonly #now: () => Date
   constructor(old: readonly OldVersion[], now: () => Date) {
     const dates = [...old.map((o) => o.version), contractVersion]
     for (const [i, { version, replaced, ends }] of old.entries()) {
-      if (version >= (dates[i + 1] ?? '') || replaced < (dates[i + 1] ?? '')) throw new WrongVersions('order', `The old version ${version} is not in its place in the list`)
-      if (ends !== undefined && new Date(ends) < laterBy(replaced, monthsItLives)) throw new WrongVersions('too_early', `We promised to answer the version ${version} for ${monthsItLives} months after its replacement`)
+      if (version >= (dates[i + 1] ?? '') || replaced < (dates[i + 1] ?? '')) throw new WrongVersions({ code: 'order', message: `The old version ${version} is not in its place in the list` })
+      if (ends !== undefined && new Date(ends) < laterBy(replaced, monthsItLives)) throw new WrongVersions({ code: 'too_early', message: `We promised to answer the version ${version} for ${monthsItLives} months after its replacement` })
     }
     this.#old = old
     this.#now = now

@@ -20,7 +20,10 @@ export function savedOutlines(wire: Wire, scope: Scope): Shelf<Page> {
       ...(after === '' ? {} : { after }),
     })
     if (reply.revision !== revision || reply.outline === undefined || reply.next === after)
-      throw new Failure('changed_since', 'The saved outline is unavailable. Open the history again')
+      throw new Failure({
+        reason: 'changed_since',
+        message: 'The saved outline is unavailable. Open the history again',
+      })
     return { entries: reply.outline, next: reply.next }
   })
 }
