@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- When one of two value axes in a chart of a file is deleted, all series are drawn on the axis that is left, as in PowerPoint. Before, the preview kept two scales. The notes for agents go by the same axis.
+
 ## 0.2.1
 
 ### Fixed
