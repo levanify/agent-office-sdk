@@ -1,4 +1,4 @@
-import { Cause, Deferred, Effect, Exit, Fiber, Schema } from 'effect'
+import { Cause, Deferred, Effect, Exit, Schema } from 'effect'
 import type { Lifetime, Stop } from './lifetime.ts'
 
 export class NotDone extends Schema.TaggedError<NotDone>()('NotDone', {
@@ -14,7 +14,8 @@ export const asked = <T>(start: () => PromiseLike<T>): Asked<T> =>
   Effect.tryPromise({ try: () => start(), catch: refusedWith })
 export const guarded = <T>(work: Asked<T>): Asked<T> =>
   Effect.catchDefect(work, (defect) => Effect.fail(refusedWith(defect)))
-export const answered = <T>(work: Asked<T>): Promise<T> => Effect.runPromise(work)
+export const answered = <T>(work: Asked<T>): Promise<T> =>
+  Effect.runPromise(Effect.mapError(work, ({ cause, message }) => cause ?? new Error(message)))
 
 export function begin(work: Effect.Effect<unknown>, life?: Lifetime): Stop {
   if (life?.open === false) return () => undefined
@@ -36,8 +37,6 @@ export const beginWith = <T>(
   report: (problem: NotDone) => void,
   life?: Lifetime,
 ): Stop => begin(Effect.match(guarded(work), { onSuccess: done, onFailure: report }), life)
-
-export const started = <T, E>(work: Effect.Effect<T, E>): Effect.Effect<T, E> => Fiber.join(Effect.runFork(work))
 
 export const startedInto = <T, E>(end: Deferred.Deferred<T, E>, work: Effect.Effect<T, E>): Effect.Effect<T, E> => {
   Effect.runFork(Deferred.into(work, end))
