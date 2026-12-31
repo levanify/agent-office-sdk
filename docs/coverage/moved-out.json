@@ -2094,7 +2094,7 @@
     {
       "path": "packages/draw/src/edits/chart/set-series.ts",
       "before": "dde8004afcb2aca5e3965347f63899bcaff51d25090f7774a2f70b54e350fdbe",
-      "now": "d250ab55ec6f7526936062027ea4c010eb4e8b2f02c5cd97bd517a7579260c46"
+      "now": "2240ea76baceeb0a918b60a29b8ae4b200462aa15de54f64f77e86d7b36aeb5d"
     },
     {
       "path": "packages/sheet/src/edits/drawings/add-shape.ts",
@@ -2894,7 +2894,7 @@
     {
       "path": "packages/draw/src/changing/chart-step.ts",
       "before": "6eb212ac2c263f9bc6cfda97417037a58d0f8dbc999935d258bff3cf0f8be8e1",
-      "now": "99675bbaeb7c04ba325868e16626b220179791bd590022f7f1382959abe15320"
+      "now": "c4f266e0afec6d3c420b506552902e7f1e2e455689402087ca92c0084eb1b1a7"
     },
     {
       "path": "packages/deck/src/read/shape-words.ts",
@@ -2944,7 +2944,12 @@
     {
       "path": "packages/draw/src/charts/change-kind.ts",
       "before": "f0f1eecc54176d2e230ea0f792340a1ab793003e5a6f65822d2ed03b51911080",
-      "now": "f225c6e6abb4083654929f51d19bc34ced476f3e38e10021369ecf2a6af01b36"
+      "now": "c0a8a915a13afee8d86e5fba9f6dcfbe4f017b951c236d3c0df88e2093030896"
+    },
+    {
+      "path": "packages/draw/src/charts/kind-options.ts",
+      "before": "8dca9b5344996a6e4df762f71ba9754325e8d0fbe078bc0eabd756905d751f54",
+      "now": "ccac079ae466c8e271f15c82322cd675dc5d3b91f7c9f218bf11ecbc08dc42bc"
     }
   ]
 }

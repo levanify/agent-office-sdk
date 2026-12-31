@@ -1,0 +1,11 @@
+{
+  "id": "TC05",
+  "kind": "red",
+  "build": "1985881b02433e4e3f8363e33998c619e2447205",
+  "run": "bun test --timeout=120000 packages/checks/src/charts/bridge-to-parts.test.ts",
+  "fixture": "H02 names the rows of the totals that a pie leaves out [cap:TC05]",
+  "expected": "expect(",
+  "actual": "AssertionError: expect(received).toContain(expected)\n\nExpected to contain: \"3, 5\"\nReceived: \"Bridge: The new chart no longer marks which rows are totals.\"",
+  "file": "packages/checks/src/charts/bridge-to-parts.test.ts",
+  "title": "H02 names the rows of the totals that a pie leaves out [cap:TC05]"
+}

@@ -4,7 +4,7 @@
 
 ### Fixed
 
-- When a bridge becomes an ordinary chart, such as columns, the totals that AgentOffice had worked out stay. Before, they were left out. The server now also says that the new chart no longer marks which rows are totals (#100).
+- When a bridge becomes an ordinary chart, such as columns, the totals that AgentOffice had worked out stay, if the chart holds its own numbers. Before, they were left out. Pies, doughnuts, treemaps and sunbursts still leave them out, because a total beside its own parts would count twice. A chart that follows a workbook or cells keeps its blank totals. The server now also says that the new chart no longer marks which rows are totals, and which of them are blank (#100).
 - A copied slide or slide chart is kept in the same form everywhere. When somebody copied a slide and changed the notes or the chart of the original at once, while a change of somebody else came in, their open page kept the copied part in another form than the server. The words and numbers were right, and nothing was lost.
 
 ## 0.2.1
