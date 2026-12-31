@@ -32,7 +32,7 @@ export async function serverArchives(out: string, stage: string, version: string
     target[id] = 'file:archives/' + file
     for (const [dependency, pin] of Object.entries(manifest['dependencies'])) {
       if (typeof pin !== 'string' || pin.length === 0) throw new Error('Invalid dependency in ' + id)
-      if (name === 'server' && dependency === 'zod') dependencies[dependency] = pin
+      if (name === 'server' && dependency === 'effect') dependencies[dependency] = pin
       if (/^@agent-(?:access|kit)\//.test(dependency)) {
         const vendored = 'archives/' + dependency.slice(1).replace('/', '-') + '-' + pin + '.tgz'
         await cp(join(out, vendored), join(stage, vendored))
