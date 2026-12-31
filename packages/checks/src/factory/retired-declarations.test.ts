@@ -20,7 +20,7 @@ it('M04 requires a live replacement and a verified baseline identity to retire a
   }
   const result = readAs(record, change)
   expect(Result.isSuccess(result)).toBe(true)
-  if (Result.isFailure(result)) throw new Error(String(result.failure))
+  if (Result.isFailure(result)) throw new Error('The record was not read', { cause: result.failure })
   const files = new Map([
     [implementation, digest],
     [file, digest],

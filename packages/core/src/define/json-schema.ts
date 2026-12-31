@@ -102,11 +102,10 @@ function oneOf(choices: readonly Literal[]): Described {
   return { ...(kinds.size === 1 ? { type: [...kinds].join('') } : {}), enum: [...choices] }
 }
 function flatKinds(branches: readonly Described[]): Described {
-  const kinds = branches.flatMap((b) =>
-    Object.keys(b).length === 1 && (typeof b['type'] === 'string' || Array.isArray(b['type']))
-      ? [b['type']].flat()
-      : [undefined],
-  )
+  const kinds = branches.flatMap((b): readonly unknown[] => {
+    const kind = Object.keys(b).length === 1 ? b['type'] : undefined
+    return Array.isArray(kind) ? kind : [typeof kind === 'string' ? kind : undefined]
+  })
   if (branches.length === 0 || kinds.includes(undefined)) return { anyOf: branches }
   const all = [...new Set(kinds)]
   return { type: all.length === 1 ? all[0] : all }
