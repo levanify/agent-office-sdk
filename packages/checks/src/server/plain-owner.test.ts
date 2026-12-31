@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { CannotStart, migrate } from '@office/server'
+import { addressesOf, CannotStart, migrate } from '@office/server'
 import { afterAll, beforeAll, expect, it } from 'vitest'
 import { ownDatabase, type OwnDatabase } from '../../factory/closed/own-database.ts'
 import { company, good, joins, saying, somePeople, startAt, type Place } from './test-office.ts'
@@ -93,3 +93,17 @@ it('V01 says which right is missing when another user made the accounts, and sta
   await asked(server.owner, `grant office_gate, office_rows to ${name} with admin option`)
   await (await starts()).office.close()
 }, 120_000)
+
+it('V02 keeps the branch that a hosted database wants behind each user, and listens beside the pooler', () => {
+  const at = addressesOf(
+    'postgres://office_owner.nk35mx@db.example.com:5432/office?sslmode=require',
+    'p@ss',
+    'postgres://office_owner.nk35mx%7Cbouncer@db.example.com:6432/office?sslmode=require',
+  )
+  expect(at).toEqual({
+    app: 'postgres://office_app.nk35mx%7Cbouncer:p%40ss@db.example.com:6432/office?sslmode=require',
+    door: 'postgres://office_door.nk35mx%7Cbouncer:p%40ss@db.example.com:6432/office?sslmode=require',
+    work: 'postgres://office_work.nk35mx%7Cbouncer:p%40ss@db.example.com:6432/office?sslmode=require',
+    news: 'postgres://office_work.nk35mx:p%40ss@db.example.com:5432/office?sslmode=require',
+  })
+})

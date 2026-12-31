@@ -67,6 +67,20 @@ describe('the settings of a server', () => {
       server: 'one',
     })
   })
+  it('V02 takes the address of a pooler beside the database itself, and how many connections it may open', async () => {
+    const pooler = 'postgres://office_owner@pooler:6432/office'
+    expect((await read({ OFFICE_DATABASE_POOLER: pooler, OFFICE_DATABASE_CONNECTIONS: '5' })).database).toEqual({
+      owner: 'postgres://office_owner:p%40ss%2Fword@database:5432/office',
+      pooler: 'postgres://office_owner:p%40ss%2Fword@pooler:6432/office',
+      password: 'p@ss/word',
+      mostConnections: 5,
+    })
+    expect(await complaint({ OFFICE_DATABASE_POOLER: 'postgres://a:b@pooler/office' })).toContain(
+      'OFFICE_DATABASE_POOLER has a password in it',
+    )
+    for (const wrong of ['4', 'many', '5.5', '-5'])
+      expect(await complaint({ OFFICE_DATABASE_CONNECTIONS: wrong })).toContain('at least 5')
+  })
   it('V01 takes more memory for the processes that read and write large files', async () => {
     expect(await read({ OFFICE_WORKER_MEMORY: '4096' })).toMatchObject({ workerMemory: 4096 })
     expect('workerMemory' in (await read({ OFFICE_WORKER_MEMORY: '2048' }))).toBe(false)

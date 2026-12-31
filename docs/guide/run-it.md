@@ -170,6 +170,23 @@ The user in `OFFICE_DATABASE` has to own the database and needs the right `CREAT
 
 If the server says that its user has too few rights, another user has made `office_gate` and `office_rows` on this database server. Start with that user, or let it run `grant office_gate, office_rows to office_owner with admin option`. If you change the password of the owner later, change it for `office_app`, `office_door` and `office_work` too.
 
+### A database that others run
+
+Some providers of Postgres write the name of a branch behind each user, as in `office_owner.abc123`. The server puts the same ending behind the names of its own roles, so write the user in `OFFICE_DATABASE` as the provider shows it.
+
+| Setting | What it is |
+| --- | --- |
+| `OFFICE_DATABASE` | The direct address of the database, usually with port 5432. The server needs it in every case |
+| `OFFICE_DATABASE_POOLER` | The address of a pooler such as PgBouncer in transaction mode, usually with port 6432. It is written like `OFFICE_DATABASE`, without the password. Without it, everything goes to the direct address |
+| `OFFICE_DATABASE_CONNECTIONS` | How many connections the server opens at most, to both addresses together. Without it 21, and at least 5 |
+
+- **Only the direct address will do** for the two connections with which the server hears what other servers changed (`LISTEN` and `NOTIFY`), and for the work at the start (session locks). `backup`, `restore` and moving an organisation use it too.
+- **Everything else may go through the pooler.** Requests, sign-in and work in the background keep nothing on a connection from one transaction to the next.
+
+With 21 connections, 12 are for requests, 4 for sign-in, 3 for work in the background and 2 for the news of other servers. With 5, the first three have one each. That works, and people wait for each other more. The connection for the start is closed before the others open. While a new version takes over from an old one, both have their connections, so the database needs room for twice the number.
+
+If you start the server from your own program, these are `database.pooler` and `database.mostConnections` of `startServer`. There the address of the pooler has the password in it, like `database.owner`.
+
 ## See that it works
 
 This makes two organisations and some files, and tries everything from outside. Use it on a server that is still empty, because the files stay. It needs a server with `HOST_APP_SECRET`, and signs invented people in with it:

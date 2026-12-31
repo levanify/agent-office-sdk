@@ -18,14 +18,20 @@ export class OtherDatabase extends Error {
     this.migration = migration
   }
 }
-export function addressesOf(owner: string, password: string): Addresses {
-  const of = (account: string): string => {
-    const at = new URL(owner)
-    at.username = account
+export function addressesOf(owner: string, password: string, pooler = owner): Addresses {
+  const of = (account: (typeof accounts)[number], through: string): string => {
+    const at = new URL(through),
+      [branch = ''] = /[.|].*$/.exec(decodeURIComponent(at.username)) ?? []
+    at.username = account + branch
     at.password = password
     return at.toString()
   }
-  return { app: of('office_app'), door: of('office_door'), work: of('office_work') }
+  return {
+    app: of('office_app', pooler),
+    door: of('office_door', pooler),
+    work: of('office_work', pooler),
+    news: of('office_work', owner),
+  }
 }
 export async function makeAccounts(owner: string, password: string): Promise<void> {
   const general = new URL(owner)

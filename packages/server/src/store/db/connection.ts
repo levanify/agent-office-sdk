@@ -11,6 +11,7 @@ export interface Addresses {
   readonly app: string
   readonly door: string
   readonly work: string
+  readonly news: string
 }
 export interface Transaction {
   readonly all: <Name extends string, Row>(ask: Ask<Name, Row>, values: Values<Name>) => Promise<readonly Row[]>
@@ -144,11 +145,12 @@ export class Database {
   readonly #holders = new Map<string, Holder>()
   #closed = false
   constructor(
-    at: Addresses,
+    at: Omit<Addresses, 'news'>,
     report: (error: unknown) => void,
     shares: Shares,
     greeter: Greeter,
     outside?: OutsideList,
+    { door, work }: { readonly door: number; readonly work: number } = { door: 4, work: 3 },
   ) {
     this.#greeter = greeter
     this.#outside = outside
@@ -158,8 +160,8 @@ export class Database {
       if (!this.#closed) report(error)
     }
     this.#app = new Sessions(at.app, 'app', shares.all, lost)
-    this.#door = new Sessions(at.door, 'door', 4, lost)
-    this.#work = new Sessions(at.work, 'work', 3, lost)
+    this.#door = new Sessions(at.door, 'door', door, lost)
+    this.#work = new Sessions(at.work, 'work', work, lost)
   }
   as<T>(key: string, run: (tx: Transaction, who: Entered) => Promise<T>): Promise<T> {
     return this.#through(key, () => this.#greeter.of(key), run)

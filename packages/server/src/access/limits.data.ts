@@ -16,6 +16,10 @@ export const limits = {
   },
   atOnce: {
     transactions: 12,
+    transactionsAtTheDoor: 4,
+    transactionsOfWork: 3,
+    connectionsOfNews: 2,
+    fewestConnections: 5,
     workers: 2,
     waitingForWorkers: 40,
     waitingForWorkersOfOneOrganisation: 20,
