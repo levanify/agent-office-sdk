@@ -1,4 +1,4 @@
-import { child, childrenOf, everyElement, writeXml } from '@office/ooxml'
+import { child, childrenOf, everyElement, textOf, writeXml } from '@office/ooxml'
 import { expect, it } from 'vitest'
 import { chartIn, type ChartAtWork } from './uploaded-chart.ts'
 
@@ -14,11 +14,7 @@ function second(w: ChartAtWork) {
   const series = [...everyElement(w.again().files().xml)].find((e) => e.name === 'c:ser')
   const label = childrenOf(child(series, 'c:dLbls'), 'c:dLbl').find((e) => child(e, 'c:idx')?.attributes['val'] === '1')
   return {
-    text: childrenOf(label, 'c:tx')
-      .flatMap((e) => [...everyElement(e)])
-      .filter((e) => e.name === 'a:t')
-      .flatMap((e) => e.children)
-      .join(''),
+    text: childrenOf(label, 'c:tx').map(textOf).join(''),
     place: child(label, 'c:dLblPos')?.attributes['val'],
     value: child(label, 'c:showVal')?.attributes['val'],
     xml: label === undefined ? '' : writeXml(label),
