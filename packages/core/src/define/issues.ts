@@ -29,8 +29,9 @@ const quoted = (value: Literal): string => (typeof value === 'string' ? `"${valu
 const wrongType = (wanted: string, value: unknown, path: Path): readonly Issue[] => [
   { kind: 'type', wanted, missing: value === undefined, path },
 ]
-const isAnyRecord = Schema.is(Schema.Record(Schema.String, Schema.Unknown))
-const isRecord = (value: unknown) => isAnyRecord(value) && !Array.isArray(value)
+const isRecord = Schema.is(
+  Schema.Record(Schema.String, Schema.Unknown).check(Schema.makeFilter((value) => !Array.isArray(value))),
+)
 
 function within(ast: SchemaAST.AST, value: unknown): Option.Option<unknown> {
   const link = ast.encoding?.at(-1)
