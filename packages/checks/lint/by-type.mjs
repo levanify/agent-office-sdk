@@ -289,6 +289,14 @@ const lostFailures = {
       'packages/server/src/actions/edit.ts',
       "import { Effect } from 'effect'\nexport const f = (work: Effect.Effect<void, Error>) => work.pipe(Effect.catch(() => Effect.void))",
     ],
+    [
+      'packages/server/src/actions/edit.ts',
+      "import { Stream } from 'effect'\nexport const f = (work: Stream.Stream<number, Error>) => Stream.catch(work, () => Stream.make(0))",
+    ],
+    [
+      'packages/server/src/actions/edit.ts',
+      "import { Effect } from 'effect'\nexport const f = (work: Effect.Effect<void, Error>) => Effect.catchCause(work, () => Effect.void)",
+    ],
   ],
   right: [
     'export const f = (p: Promise<void>, doors: { readonly report: (problem: unknown) => void }) => p.catch(doors.report)',
@@ -296,16 +304,26 @@ const lostFailures = {
     "export const f = (bytes: Uint8Array) => { try { return unzip(bytes) } catch { return refuse('invalid', 'This is not a zip file') } }",
     'export const f = (p: Promise<void>) => p.catch((error: unknown) => report(error))',
     'export const f = (p: Promise<void>) => p.catch(report)',
+    [
+      'packages/server/src/actions/edit.ts',
+      "import { Effect } from 'effect'\nexport const f = (work: Effect.Effect<void, Error>) => Effect.catch(work, (error) => error instanceof RangeError ? Effect.void : Effect.fail(error))",
+    ],
+    [
+      'packages/server/src/actions/edit.ts',
+      "import { Cause, Effect } from 'effect'\nexport const f = (work: Effect.Effect<void, Error>, report: (error: unknown) => void) => Effect.catchCause(work, (cause) => Effect.sync(() => { report(Cause.squash(cause)) }))",
+    ],
   ],
   async asks(source, _context, types) {
     const clauses = gather(source, ts.isCatchClause),
       given = gather(source, (n) => ts.isCallExpression(n) && ts.isPropertyAccessExpression(n.expression))
         .map((n) =>
-          n.expression.name.text === 'catch'
-            ? n.arguments.at(n.expression.expression.getText() === 'Effect' ? -1 : 0)
-            : n.expression.name.text === 'then'
-              ? n.arguments[1]
-              : undefined,
+          /^(Effect|Stream)\.(catch|catchCause)$/.test(n.expression.getText())
+            ? n.arguments.at(-1)
+            : n.expression.name.text === 'catch'
+              ? n.arguments[0]
+              : n.expression.name.text === 'then'
+                ? n.arguments[1]
+                : undefined,
         )
         .filter((f) => f !== undefined)
     if (clauses.length + given.length === 0) return []
@@ -340,18 +358,24 @@ const lostFailures = {
       }),
     ]
     const calls = [...new Set(ways.flatMap((w) => (w.body === undefined ? [] : gather(w.body, ts.isCallExpression))))],
-      [ends, gives] = await Promise.all([
+      [ends, onlyFails, gives] = await Promise.all([
         Promise.all(calls.map((c) => neverEnds(c, types))),
+        Promise.all(calls.map((c) => neverSucceeds(c, types))),
         Promise.all(given.map((f) => neverGives(f, types))),
       ])
     const stops = new Set(calls.filter((_, i) => ends[i])),
+      fails = new Set(calls.filter((_, i) => onlyFails[i])),
       saysNothing = (body) => body !== undefined && ts.isBlock(body) && body.statements.length === 0
     const isFine = ({ body, error, isReport }, i) =>
       (i >= clauses.length && gives[i - clauses.length]) ||
       (isReport === true
         ? !saysNothing(body)
         : body !== undefined &&
-          handlesAlways(body, (x) => stops.has(x), error === undefined ? [] : madeFrom(body, error)))
+          handlesAlways(
+            body,
+            { stops: (x) => stops.has(x), fails: (x) => fails.has(x), bodyOf: (name) => functionOf(name)?.body },
+            error === undefined ? [] : madeFrom(body, error),
+          ))
     return ways
       .filter((w, i) => !isFine(w, i))
       .map(({ node }) => ({
@@ -371,6 +395,14 @@ const madeFrom = (body, error) => {
     )
       names.push(d.name.text)
   return names
+}
+/** Effect.fail(error), and a function of our own that gives such an Effect or Stream back. */
+async function neverSucceeds(call, types) {
+  const type = await types.checker.getTypeAtLocation(call),
+    symbol = await type.getSymbol()
+  if (!/^(Effect|Stream)$/.test(symbol?.name ?? '') || !/(^|\/)effect\//.test(types.homeOf(symbol))) return false
+  const [success] = type.isTypeReference() ? await types.checker.getTypeArguments(type) : []
+  return success !== undefined && (success.flags & TypeFlags.Never) !== 0
 }
 async function neverEnds(call, types) {
   const signature = await types.checker.getResolvedSignature(call)
