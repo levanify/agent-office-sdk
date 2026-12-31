@@ -613,6 +613,11 @@
       "reason": "test"
     },
     {
+      "path": "packages/checks/src/long-runs/sheet-runs.ts",
+      "digest": "77355ff91b79b8473e6481a335254bb005fff2f6fa19ab899c9924423f6a9fbd",
+      "reason": "helper"
+    },
+    {
       "path": "packages/checks/src/search/finance-search.test.ts",
       "digest": "130fe36118439b24199ee3bdc0bd3b481456f0642c9c970a3992abeae2cd1a32",
       "reason": "accounts-left"
@@ -2198,6 +2203,11 @@
       "reason": "product"
     },
     {
+      "path": "packages/sheet/src/changing/structure-edits.ts",
+      "digest": "85af8d05771e1e6736484d9e9c22ee2ccc9a9bae6193327b6f9940d73b0d20f1",
+      "reason": "helper"
+    },
+    {
       "path": "packages/sheet/src/changing/style-input.ts",
       "digest": "c4719cfba687f7d18786b34e66a9f4997f30a84577eb4eda033e1a67fb4a217a",
       "reason": "product"
@@ -2358,6 +2368,11 @@
       "reason": "large-models"
     },
     {
+      "path": "packages/sheet/src/file/copied-filters.test.ts",
+      "digest": "9273bc2ba527d033b90071099824f08ed133cb5dda7bc133f1c06291676064f5",
+      "reason": "test"
+    },
+    {
       "path": "packages/sheet/src/file/linked-cells.ts",
       "digest": "3fc8e3c745257640ed2be952863c7991ff889dea37d1d699e1e451b0e784bf9d",
       "reason": "large-models"
@@ -2479,7 +2494,7 @@
     },
     {
       "path": "packages/sheet/src/file/tables.ts",
-      "digest": "055eb786270b76645cbae6896e39e94e131ed2ef018b0c2672670d9debaa0bf7",
+      "digest": "5f3600cf12d1ce7d5fadf44c940a5a3463e703eee1a21ec056595e7c5471c6cc",
       "reason": "product"
     },
     {

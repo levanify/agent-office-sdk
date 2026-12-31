@@ -116,6 +116,17 @@ export function headingNames({ sheet }: View, table: Table): readonly string[] {
 }
 const order = (): readonly string[] => orderOf('s:CT_Table'),
   columnOrder = (): readonly string[] => orderOf('s:CT_TableColumn')
+function onlyDeclared(e: Element, outer: ReadonlySet<string>): Element {
+  const names = Object.keys(e.attributes),
+    known = new Set([...outer, ...names.flatMap((name) => (name.startsWith('xmlns:') ? [name.slice(6)] : []))]),
+    isKnown = (name: string): boolean =>
+      !name.includes(':') || name.startsWith('xmlns:') || known.has(name.slice(0, name.indexOf(':')))
+  return {
+    ...e,
+    attributes: Object.fromEntries(Object.entries(e.attributes).filter(([name]) => isKnown(name))),
+    children: e.children.map((c) => (typeof c === 'string' ? c : onlyDeclared(c, known))),
+  }
+}
 export function writeTable(
   view: View,
   table: Table,
@@ -174,5 +185,6 @@ export function writeTable(
   })
   const styled =
     table.look === undefined && child(old, 'tableStyleInfo') === undefined ? listed : withChild(listed, look, order())
-  return filter === undefined ? styled : withChild(styled, filter, order())
+  if (filter === undefined) return styled
+  return withChild(styled, old === undefined ? onlyDeclared(filter, new Set(['xml'])) : filter, order())
 }

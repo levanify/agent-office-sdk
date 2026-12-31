@@ -599,7 +599,7 @@
     {
       "path": "packages/checks/factory/expanded/catalog-digests.data.ts",
       "before": "bb816e45303f90796874dadfdfd1f90a71cef0b5ee81472b41d5c95c314dbb62",
-      "now": "9f68b716b77167210aeb2364e1e212e8de80f57f9f0616068182e592553bfa89"
+      "now": "1ed13a915f25a2bdf307790085db6561fdc9d94a2122033647a0bf7021c41be0"
     },
     {
       "path": "packages/checks/factory/expanded/catalog.ts",
@@ -759,7 +759,7 @@
     {
       "path": "packages/checks/src/beside-chat/hands.ts",
       "before": "56f90fb9ba2b4cf6500eae03b7d0df00a2de4d0d469de6d248f2a79de56e3468",
-      "now": "0673f50f30986c8bf529545be8d0242990c2b04ad4f20b3d4381496aad1fef71"
+      "now": "20380fdc6ed5a42cf05799eb6f3624b0077db8459ecac83510c61e0c5242c9e7"
     },
     {
       "path": "packages/checks/src/beside-chat/in-any-page.test.ts",
