@@ -1,64 +1,75 @@
-import { z } from 'zod'
-import { giving, roles, type Role } from '@office/core'
+import { Schema } from 'effect'
+import { byDefault, giving, roles, type Role } from '@office/core'
 import type { Calls } from './calls.ts'
 import { failureFrom } from './failure.ts'
 
-const Organisation = giving({ id: z.string(), name: z.string() })
-const Someone = giving({ id: z.string(), name: z.string(), colour: z.string() })
+const Organisation = giving({ id: Schema.String, name: Schema.String })
+const Someone = giving({ id: Schema.String, name: Schema.String, colour: Schema.String })
 const MeReply = giving({
   person: Someone,
   organisation: Organisation,
-  session: z.string().optional(),
-  administrator: z.boolean(),
-  mayBeShared: z.boolean().default(true),
-  peopleFrom: z.enum(['access', 'host', 'me']).default('access'),
-  everyone: z.string().default(''),
-  generation: z.string(),
-  myFiles: z.string().optional(),
-  onlyReads: z.boolean().optional(),
-  notice: z.string().optional(),
+  session: Schema.optional(Schema.String),
+  administrator: Schema.Boolean,
+  mayBeShared: byDefault(Schema.Boolean, true),
+  peopleFrom: byDefault(Schema.Literals(['access', 'host', 'me']), 'access'),
+  everyone: byDefault(Schema.String, ''),
+  generation: Schema.String,
+  myFiles: Schema.optional(Schema.String),
+  onlyReads: Schema.optional(Schema.Boolean),
+  notice: Schema.optional(Schema.String),
 })
 const PlacesReply = giving({
-  places: z.array(giving({ ...Organisation.shape, kind: z.string() })),
-  holds: z.string().optional(),
+  places: Schema.Array(giving({ ...Organisation.schema.fields, kind: Schema.String })),
+  holds: Schema.optional(Schema.String),
 })
-const Used = giving({ used: z.number(), most: z.number().optional() })
-const PlanReply = giving({ plan: z.string().optional(), endsAt: z.string().optional(), files: Used, agentWork: Used })
+const Used = giving({ used: Schema.Finite, most: Schema.optional(Schema.Finite) })
+const PlanReply = giving({
+  plan: Schema.optional(Schema.String),
+  endsAt: Schema.optional(Schema.String),
+  files: Used,
+  agentWork: Used,
+})
 const PeopleReply = giving({
-  people: z.array(giving({ ...Someone.shape, principal: z.string(), administrator: z.boolean().optional() })),
+  people: Schema.Array(
+    giving({ ...Someone.schema.fields, principal: Schema.String, administrator: Schema.optional(Schema.Boolean) }),
+  ),
 })
 const AccessReply = giving({
-  restricted: z.boolean().optional(),
-  people: z.array(
+  restricted: Schema.optional(Schema.Boolean),
+  people: Schema.Array(
     giving({
-      id: z.string(),
-      name: z.string(),
-      kind: z.string().optional(),
-      role: z.enum(roles),
-      from: z.string().optional(),
+      id: Schema.String,
+      name: Schema.String,
+      kind: Schema.optional(Schema.String),
+      role: Schema.Literals(roles),
+      from: Schema.optional(Schema.String),
     }),
   ),
 })
-const ConnectingReply = giving({ address: z.string(), page: z.string().nullable(), key: z.string().nullable() })
-const OwnerlessReply = giving({ files: z.array(giving({ id: z.string(), title: z.string() })) })
-const ApprovalReply = giving({
-  state: z.string(),
-  says: z.string(),
-  askedBy: z.string().optional(),
-  app: z.string().optional(),
-  items: z.array(giving({ name: z.string(), detail: z.string() })),
-  endsAt: z.string().optional(),
+const ConnectingReply = giving({
+  address: Schema.String,
+  page: Schema.NullOr(Schema.String),
+  key: Schema.NullOr(Schema.String),
 })
-const Done = z.unknown()
+const OwnerlessReply = giving({ files: Schema.Array(giving({ id: Schema.String, title: Schema.String })) })
+const ApprovalReply = giving({
+  state: Schema.String,
+  says: Schema.String,
+  askedBy: Schema.optional(Schema.String),
+  app: Schema.optional(Schema.String),
+  items: Schema.Array(giving({ name: Schema.String, detail: Schema.String })),
+  endsAt: Schema.optional(Schema.String),
+})
+const Done = Schema.Unknown
 
-export type Organisation = z.infer<typeof Organisation>
-export type Me = z.infer<typeof MeReply>
-export type Place = z.infer<typeof PlacesReply>['places'][number]
-export type PlanAndUse = z.infer<typeof PlanReply>
-export type People = z.infer<typeof PeopleReply>
-export type Access = z.infer<typeof AccessReply>
-export type Connecting = z.infer<typeof ConnectingReply>
-export type Ownerless = z.infer<typeof OwnerlessReply>['files'][number]
+export type Organisation = typeof Organisation.Type
+export type Me = typeof MeReply.Type
+export type Place = (typeof PlacesReply.Type)['places'][number]
+export type PlanAndUse = typeof PlanReply.Type
+export type People = typeof PeopleReply.Type
+export type Access = typeof AccessReply.Type
+export type Connecting = typeof ConnectingReply.Type
+export type Ownerless = (typeof OwnerlessReply.Type)['files'][number]
 export interface ApprovalShown {
   readonly id: string
   readonly state: string
@@ -84,7 +95,7 @@ export class PersonPages {
     }
   }
   readonly ticket = async (): Promise<string> =>
-    (await this.#post('/v1/ticket', {}, giving({ ticket: z.string() }))).ticket
+    (await this.#post('/v1/ticket', {}, giving({ ticket: Schema.String }))).ticket
   readonly places = async (): Promise<readonly Place[]> => (await this.#whereabouts('/v1/places')).places
   readonly holds = async (file: string): Promise<string | undefined> =>
     (await this.#whereabouts(`/v1/places?file=${encodeURIComponent(file)}`)).holds
@@ -102,7 +113,7 @@ export class PersonPages {
       await this.#post(
         '/v1/workspaces',
         { name, zone: Intl.DateTimeFormat().resolvedOptions().timeZone },
-        giving({ id: z.string() }),
+        giving({ id: Schema.String }),
       )
     ).id
   readonly access = (id: string): Promise<Access> => this.#get(`/v1/access/${encodeURIComponent(id)}`, AccessReply)
@@ -120,7 +131,7 @@ export class PersonPages {
     return { id, state, says, askedBy, app, items }
   }
 
-  async #whereabouts(path: string): Promise<z.infer<typeof PlacesReply>> {
+  async #whereabouts(path: string): Promise<typeof PlacesReply.Type> {
     try {
       return await this.#get(path, PlacesReply)
     } catch (error) {
@@ -128,14 +139,14 @@ export class PersonPages {
       throw error
     }
   }
-  async #get<Schema extends z.ZodType>(path: string, schema: Schema): Promise<z.output<Schema>> {
+  async #get<Schema extends Schema.Codec<unknown, unknown>>(path: string, schema: Schema): Promise<Schema['Type']> {
     return this.#calls.read(await this.#calls.send({ method: 'GET', path }), schema)
   }
-  async #post<Schema extends z.ZodType>(
+  async #post<Schema extends Schema.Codec<unknown, unknown>>(
     path: string,
     body: Readonly<Record<string, string | boolean>>,
     schema: Schema,
-  ): Promise<z.output<Schema>> {
+  ): Promise<Schema['Type']> {
     return this.#calls.read(await this.#calls.send({ method: 'POST', path, body: JSON.stringify(body) }), schema)
   }
 }

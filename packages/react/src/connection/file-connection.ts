@@ -1,4 +1,5 @@
 import {
+  readAs,
   refuse,
   PersonId,
   UserText,
@@ -12,7 +13,7 @@ import {
   type LocalCopy,
   type RawEdit,
 } from '@office/core'
-import { z } from 'zod'
+import { Result, Schema } from 'effect'
 import type { HasMargin } from '@office/draw'
 import { PersonPages } from './person-pages.ts'
 import { EditContext } from './edit-context.ts'
@@ -29,9 +30,9 @@ const pageIn = (place: string | undefined): number | undefined => {
   return page === undefined ? undefined : Number(page)
 }
 
-const Reviewed = z.object({
-  links: z.tuple([z.string()]),
-  sourceRevisions: z.tuple([z.object({ artifact: z.string(), revision: z.int() })]),
+const Reviewed = Schema.Struct({
+  links: Schema.Tuple([Schema.String]),
+  sourceRevisions: Schema.Tuple([Schema.Struct({ artifact: Schema.String, revision: Schema.Int })]),
 })
 function tableScope(
   reader: HasMargin,
@@ -45,8 +46,10 @@ function tableScope(
 }
 function refreshScope(reader: HasMargin, edits: readonly RawEdit[]): string | undefined {
   if (edits.length !== 1 || edits[0]?.edit !== 'updateLinks') return undefined
-  const found = Reviewed.safeParse(edits[0])
-  return found.success ? tableScope(reader, found.data.links[0], found.data.sourceRevisions[0]) : undefined
+  const found = readAs(Reviewed, edits[0])
+  return Result.isSuccess(found)
+    ? tableScope(reader, found.success.links[0], found.success.sourceRevisions[0])
+    : undefined
 }
 
 export class FileConnection<
@@ -172,7 +175,9 @@ export class FileConnection<
     if (!this.#parts.snapshot.ownerControls || this.#session.may !== 'owner') return undefined
     return async () => {
       const { people } = await new PersonPages(this.#wire.calls).people()
-      return this.#session.may === 'owner' ? people.map(({ id, name }) => ({ id: PersonId.parse(id), name })) : []
+      return this.#session.may === 'owner'
+        ? people.map(({ id, name }) => ({ id: Schema.decodeUnknownSync(PersonId)(id), name }))
+        : []
     }
   }
   readonly canDo = (edit: string): boolean => this.#parts.serverDoes?.has(edit) ?? true
@@ -244,7 +249,9 @@ export class FileConnection<
   #addressOf(place: string): string {
     const parts = place.split('/')
     for (let of = parts.length; of > 0; of--) {
-      const address = this.#session.copy.reader.addressOf(UserText.parse(parts.slice(0, of).join('/')))
+      const address = this.#session.copy.reader.addressOf(
+        Schema.decodeUnknownSync(UserText)(parts.slice(0, of).join('/')),
+      )
       if (address !== undefined) return address
     }
     return place
@@ -377,7 +384,7 @@ export class FileConnection<
       goTo: this.#goTo,
       comments: isOpen ? reader.margin.comments : [],
       sources: isOpen ? reader.margin.sources : [],
-      addressOf: (anchor) => (isOpen ? reader.addressOf(UserText.parse(anchor)) : undefined),
+      addressOf: (anchor) => (isOpen ? reader.addressOf(Schema.decodeUnknownSync(UserText)(anchor)) : undefined),
       revertRefresh: (at) => this.#revertRefresh(at, snapshot),
     }
     return snapshot

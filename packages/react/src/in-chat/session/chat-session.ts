@@ -1,3 +1,5 @@
+import { Result } from 'effect'
+import { readAs } from '@office/core'
 import { Lifetime } from '@office/draw/editor'
 import { report } from '../../connection/failure.ts'
 import { Store } from '../../connection/store.ts'
@@ -20,7 +22,7 @@ import { waitFor } from './pace.ts'
 import { Sending } from './sending.ts'
 import { standing } from './edits-typed.ts'
 
-type OpenInput = ReturnType<typeof ToolInput.parse>['arguments']
+type OpenInput = (typeof ToolInput.Type)['arguments']
 
 export interface ChatView {
   readonly viewing: Viewing
@@ -127,8 +129,9 @@ export class ChatSession {
   readonly fill = async (): Promise<void> => {
     const wanted = this.now.view().mode === 'fullscreen' ? 'inline' : 'fullscreen',
       answer = await this.#line.ask('ui/request-display-mode', { mode: wanted }, secondsToAnswer),
-      given = answer.kind === 'answered' ? HostContext.safeParse({ displayMode: modeIn(answer.result) }) : undefined
-    if (given?.success === true && given.data.displayMode !== undefined) this.#dressed(given.data)
+      given = answer.kind === 'answered' ? readAs(HostContext, { displayMode: modeIn(answer.result) }) : undefined
+    if (given !== undefined && Result.isSuccess(given) && given.success.displayMode !== undefined)
+      this.#dressed(given.success)
   }
   readonly ask = async (question: string): Promise<void> => {
     const { stage, chosen } = this.now.view().viewing,
@@ -168,12 +171,12 @@ export class ChatSession {
         },
         secondsToGreet,
       ),
-      greeting = answer.kind === 'answered' ? Greeting.safeParse(answer.result) : undefined
-    if (greeting?.success !== true) {
+      greeting = answer.kind === 'answered' ? readAs(Greeting, answer.result) : undefined
+    if (greeting === undefined || Result.isFailure(greeting)) {
       this.#say(words.silent, true)
       return
     }
-    const { hostCapabilities = {}, hostContext = {} } = greeting.data
+    const { hostCapabilities = {}, hostContext = {} } = greeting.success
     this.#can = hostCapabilities
     this.#dressed(hostContext)
     this.now.put({
@@ -191,44 +194,44 @@ export class ChatSession {
   }
   #told(method: string, params: unknown): void {
     if (method === 'ui/notifications/host-context-changed') {
-      const changed = HostContext.safeParse(params)
-      if (changed.success) this.#dressed(changed.data)
+      const changed = readAs(HostContext, params)
+      if (Result.isSuccess(changed)) this.#dressed(changed.success)
       return
     }
     if (this.#input === 'stopped') return
     if (method === 'ui/notifications/tool-cancelled') {
-      this.#stopOpening(Cancelled.safeParse(params).data?.reason ?? words.stopped)
+      this.#stopOpening(Result.getOrUndefined(readAs(Cancelled, params))?.reason ?? words.stopped)
       return
     }
     if (method === 'ui/notifications/tool-input') {
-      const input = ToolInput.safeParse(params)
-      if (!input.success || this.#input !== undefined) return
-      this.#input = input.data.arguments
-      this.now.put({ ...this.now.view(), isDraft: input.data.arguments.draft !== undefined })
+      const input = readAs(ToolInput, params)
+      if (Result.isFailure(input) || this.#input !== undefined) return
+      this.#input = input.success.arguments
+      this.now.put({ ...this.now.view(), isDraft: input.success.arguments.draft !== undefined })
       this.#stop = this.#life.after(waitForResult, () => {
         this.#begin(undefined)
       })
       return
     }
     if (method === 'ui/notifications/tool-result') {
-      const result = ToolResult.safeParse(params),
-        opened = OpenReply.safeParse(result.data?.structuredContent)
-      if (result.data?.isError === true) {
-        this.#stopOpening(wordsOf(result.data).replace(/^[a-z_]+: /, ''))
+      const result = readAs(ToolResult, params),
+        opened = readAs(OpenReply, Result.getOrUndefined(result)?.structuredContent)
+      if (Result.isSuccess(result) && result.success.isError === true) {
+        this.#stopOpening(wordsOf(result.success).replace(/^[a-z_]+: /, ''))
         return
       }
       if (this.now.view().address === undefined) {
-        if (opened.success) this.now.put({ ...this.now.view(), address: opened.data.url })
+        if (Result.isSuccess(opened)) this.now.put({ ...this.now.view(), address: opened.success.url })
         else if (
           this.#input !== undefined &&
-          result.data !== undefined &&
-          result.data.structuredContent === undefined
+          Result.isSuccess(result) &&
+          result.success.structuredContent === undefined
         ) {
-          const address = copyAddress(wordsOf(result.data), this.#input)
+          const address = copyAddress(wordsOf(result.success), this.#input)
           if (address !== undefined) this.now.put({ ...this.now.view(), address, canOpen: false })
         }
       }
-      this.#begin(opened.data?.place)
+      this.#begin(Result.getOrUndefined(opened)?.place)
     }
   }
   #begin(place: string | undefined): void {
@@ -342,7 +345,7 @@ export class ChatSession {
 function copyAddress(text: string, input: OpenInput): string | undefined {
   if (input.draft !== undefined || !input.id.startsWith('a_')) return undefined
   try {
-    const reply = OpenReply.safeParse(JSON.parse(text)).data
+    const reply = Result.getOrUndefined(readAs(OpenReply, JSON.parse(text)))
     if (reply === undefined || reply.draft !== undefined) return undefined
     const url = new URL(reply.url)
     if (url.protocol !== 'https:' && url.protocol !== 'http:') return undefined
@@ -355,7 +358,7 @@ function copyAddress(text: string, input: OpenInput): string | undefined {
     throw error
   }
 }
-const isError = (result: unknown): boolean => ToolResult.safeParse(result).data?.isError === true
+const isError = (result: unknown): boolean => Result.getOrUndefined(readAs(ToolResult, result))?.isError === true
 const modeIn = (result: unknown): unknown =>
   typeof result === 'object' && result !== null && 'mode' in result ? result.mode : undefined
 export const openInChat = (page: Window): ChatSession => new ChatSession(page)

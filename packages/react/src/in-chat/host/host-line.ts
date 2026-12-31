@@ -1,3 +1,5 @@
+import { Result } from 'effect'
+import { readAs } from '@office/core'
 import { toolName } from '@agent-kit/product/panel'
 import type { Lifetime } from '@office/draw/editor'
 import { Message } from './host-forms.ts'
@@ -52,9 +54,9 @@ export class HostLine {
     this.#page.parent.postMessage({ jsonrpc: '2.0', ...message }, '*')
   }
   #hears(data: unknown, heard: Heard): void {
-    const read = Message.safeParse(data)
-    if (!read.success) return
-    const { id, method, params, result, error } = read.data
+    const read = readAs(Message, data)
+    if (Result.isFailure(read)) return
+    const { id, method, params, result, error } = read.success
     if (method === undefined) {
       if (typeof id === 'number')
         this.#waiting.get(id)?.(

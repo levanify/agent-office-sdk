@@ -1,8 +1,9 @@
 import type { DragEvent } from 'react'
-import { z } from 'zod'
+import { Result, Schema } from 'effect'
+import { readAs } from '@office/core'
 
 const kind = 'application/x-agent-office-items'
-const Ids = z.array(z.string())
+const Ids = Schema.Array(Schema.String)
 export const carriesItems = (event: DragEvent): boolean => event.dataTransfer.types.includes(kind)
 export function carryItems(event: DragEvent, ids: readonly string[]): void {
   event.dataTransfer.setData(kind, JSON.stringify(ids))
@@ -10,5 +11,5 @@ export function carryItems(event: DragEvent, ids: readonly string[]): void {
 }
 export function itemsCarried(event: DragEvent): readonly string[] {
   const text = event.dataTransfer.getData(kind)
-  return text === '' ? [] : Ids.safeParse(JSON.parse(text)).data ?? []
+  return text === '' ? [] : (Result.getOrUndefined(readAs(Ids, JSON.parse(text))) ?? [])
 }

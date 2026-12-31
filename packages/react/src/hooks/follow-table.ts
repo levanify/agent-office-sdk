@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { Schema } from 'effect'
 import type { HasMargin } from '@office/draw'
 import { Lifetime } from '@office/draw/editor'
 import type { WorkHost } from '../connection/file-connection.ts'
@@ -6,9 +6,15 @@ import { isSaved } from '../connection/standing.ts'
 import { report } from '../connection/failure.ts'
 
 type Host = WorkHost<HasMargin>
-const Trace = z.object({
-  revision: z.int(),
-  sources: z.array(z.object({ link: z.string().optional(), id: z.string().optional(), state: z.string().optional() })),
+const Trace = Schema.Struct({
+  revision: Schema.Int,
+  sources: Schema.Array(
+    Schema.Struct({
+      link: Schema.optional(Schema.String),
+      id: Schema.optional(Schema.String),
+      state: Schema.optional(Schema.String),
+    }),
+  ),
 })
 function binding(deck: Host, at: string, artifact: string) {
   const links = deck.view().reader.margin.links.filter((link) => link.at.startsWith(at + '/'))

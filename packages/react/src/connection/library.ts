@@ -6,7 +6,7 @@ import {
   fileKinds,
   type FileKind,
 } from '@office/core'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { Calls } from './calls.ts'
 import { Failure } from './failure.ts'
 import type { Resource, Scope, Shelf } from './resource.ts'
@@ -69,7 +69,7 @@ export const acceptedEndings = (available: readonly Extension[] = []): string =>
 export const kindOfName = (name: string, available: readonly Extension[] = []) =>
   available.find((kind) => name.toLowerCase().endsWith('.' + kind)) ?? fileKindForName(name)
 
-const announced = z.object({ edits: z.object({ pdf: z.unknown() }) })
+const announced = Schema.Struct({ edits: Schema.Struct({ pdf: Schema.Unknown }) })
 export class Library<E extends Extension = never> {
   readonly #kinds: readonly EntryKind<E>[]
   readonly #entriesFrom = (

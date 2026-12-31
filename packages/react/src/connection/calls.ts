@@ -1,5 +1,8 @@
-import { z } from 'zod'
+import { Result, Schema } from 'effect'
 import {
+  giving,
+  turnedInto,
+  readAs,
   createReply,
   decideAction,
   deleteAction,
@@ -24,12 +27,12 @@ import { Failure, failureFrom, isUnreached, unreadable } from './failure.ts'
 import { Described, fitted } from './older-server.ts'
 
 type Definition<Name extends ActionName> = (typeof actions)[Name]
-export type InputOf<Name extends ActionName> = Omit<z.input<Definition<Name>['input']>, 'changeId'> & {
+export type InputOf<Name extends ActionName> = Omit<Definition<Name>['input']['Encoded'], 'changeId'> & {
   readonly changeId?: string
 }
-type Replies = { readonly [Name in ActionName]: z.output<Definition<Name>['reply']> }
+type Replies = { readonly [Name in ActionName]: Definition<Name>['reply']['Type'] }
 export type ReplyOf<Name extends ActionName> = Replies[Name]
-const replies: Readonly<{ readonly [Name in ActionName]: z.ZodType<Replies[Name]> }> = {
+const replies: Readonly<{ readonly [Name in ActionName]: Schema.Codec<Replies[Name], unknown> }> = {
   search: searchAction.reply,
   fetch: fetchReply,
   download: downloadReply,
@@ -63,13 +66,13 @@ const onlyReads: Readonly<{ readonly [Name in ActionName]: Definition<Name>['kin
     session: false,
   }
 
-const Refused = z.looseObject({
-  refused: z.string().optional(),
-  reason: z.string().optional(),
-  code: z.string().optional(),
-  message: z.string().optional(),
+const Refused = giving({
+  refused: Schema.optional(Schema.String),
+  reason: Schema.optional(Schema.String),
+  code: Schema.optional(Schema.String),
+  message: Schema.optional(Schema.String),
 })
-const Wrong = z.union([z.looseObject({ error: Refused }).transform((x) => x.error), Refused])
+const Wrong = Schema.Union([turnedInto(giving({ error: Refused }), (x) => x.error), Refused])
 const pauses: readonly number[] = [400, 1_200, 3_000]
 const mayBeOlder: readonly string[] = ['invalid', 'not_found', 'unsupported']
 const letters = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'
@@ -99,7 +102,7 @@ const messageOf = (status: number): string =>
 
 export function readJson(text: string): unknown {
   try {
-    return z.unknown().parse(JSON.parse(text))
+    return Schema.decodeUnknownSync(Schema.Unknown)(JSON.parse(text))
   } catch {
     return refuse('invalid', 'This is not JSON')
   }
@@ -140,12 +143,12 @@ export class Calls {
   async act<Name extends ActionName>(name: Name, input: InputOf<Name>, connection?: string): Promise<ReplyOf<Name>> {
     const writes = !onlyReads[name]
     const asked = writes && input.changeId === undefined ? { ...input, changeId: this.freshChangeId() } : input
-    return this.read(await this.#fitting(name, asked, connection), replies[name])
+    return this.read<ReplyOf<Name>>(await this.#fitting(name, asked, connection), replies[name])
   }
   readonly ask = async <Reply>(
     action: string,
     input: Readonly<Record<string, unknown>>,
-    reply: z.ZodType<Reply>,
+    reply: Schema.Codec<Reply, unknown>,
     connection?: string,
   ): Promise<Reply> => {
     if (!(action in replies)) throw new Failure('invalid', `There is no action called ${action}`)
@@ -204,10 +207,10 @@ export class Calls {
     }
     return ask()
   }
-  async read<Schema extends z.ZodType>(answer: Answered, schema: Schema): Promise<z.output<Schema>> {
-    const reply = schema.safeParse(readJson(await answer.text()))
-    if (!reply.success) throw unreadable()
-    return reply.data
+  async read<Reply>(answer: Answered, schema: Schema.Codec<Reply, unknown>): Promise<Reply> {
+    const reply = readAs(schema, readJson(await answer.text()))
+    if (Result.isFailure(reply)) throw unreadable()
+    return reply.success
   }
 
   async #fitting(action: string, input: object, connection: string | undefined): Promise<Answered> {
@@ -240,12 +243,16 @@ export class Calls {
     if (answer.status >= 200 && answer.status < 300) return answer
     const text = await answer.text()
     this.#still(identity)
-    const said = Wrong.safeParse(readJson(text))
-    const reason = said.data?.reason ?? said.data?.refused ?? said.data?.code ?? reasonOf(answer.status)
-    if (answer.status === 401) this.#signedOut(reason === 'closed' ? said.data?.message : undefined)
+    const said = readAs(Wrong, readJson(text))
+    const reason =
+      Result.getOrUndefined(said)?.reason ??
+      Result.getOrUndefined(said)?.refused ??
+      Result.getOrUndefined(said)?.code ??
+      reasonOf(answer.status)
+    if (answer.status === 401) this.#signedOut(reason === 'closed' ? Result.getOrUndefined(said)?.message : undefined)
     throw new Failure(
       reason === 'no_session' || reason === 'closed' ? 'signed_out' : reason,
-      said.data?.message ?? messageOf(answer.status),
+      Result.getOrUndefined(said)?.message ?? messageOf(answer.status),
     )
   }
 }

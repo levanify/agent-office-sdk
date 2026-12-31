@@ -1,5 +1,5 @@
-import { z } from 'zod'
-import { roles, type Role } from '@office/core'
+import { Result, Schema } from 'effect'
+import { readAs, roles, type Role } from '@office/core'
 import { Calls } from './calls.ts'
 import type { Door } from './door.ts'
 import { unreadable } from './failure.ts'
@@ -24,7 +24,12 @@ export interface Chosen {
   readonly bytes: () => Promise<Uint8Array>
 }
 
-const Headers = z.object({ revision: z.string(), generation: z.string(), title: z.string(), role: z.enum(roles) })
+const Headers = Schema.Struct({
+  revision: Schema.String,
+  generation: Schema.String,
+  title: Schema.String,
+  role: Schema.Literals(roles),
+})
 
 export class Wire {
   readonly door: Door
@@ -37,19 +42,19 @@ export class Wire {
   }
   readonly snapshot = async (id: string): Promise<Snapshot> => {
     const answer = await this.calls.send({ method: 'GET', path: `/v1/files/${encodeURIComponent(id)}/snapshot` })
-    const said = Headers.safeParse({
+    const said = readAs(Headers, {
       revision: answer.header('x-office-revision'),
       generation: answer.header('x-office-generation'),
       title: answer.header('x-office-title') ?? '',
       role: answer.header('x-office-role') ?? 'viewer',
     })
-    if (!said.success) throw unreadable()
-    this.calls.heardGeneration(said.data.generation)
+    if (Result.isFailure(said)) throw unreadable()
+    this.calls.heardGeneration(said.success.generation)
     return {
       bytes: await answer.bytes(),
-      revision: Number(said.data.revision),
-      title: decodeURIComponent(said.data.title),
-      role: said.data.role,
+      revision: Number(said.success.revision),
+      title: decodeURIComponent(said.success.title),
+      role: said.success.role,
       ownerControls: answer.header('x-office-owner-controls') === 'yes',
       signed: answer.header('x-office-signed') === 'yes',
       uploaded: answer.header('x-office-uploaded') === 'yes',

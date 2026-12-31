@@ -1,5 +1,6 @@
 import type { actions } from '@office/core'
-import type { z } from 'zod'
+import { Result, Schema } from 'effect'
+import { readAs } from '@office/core'
 import { saidIn, ToolResult, wordsOf } from '../host/host-forms.ts'
 import type { HostLine } from '../host/host-line.ts'
 import { freshName } from '../host/unpack.ts'
@@ -17,7 +18,7 @@ export class FileCalls {
   readonly #line: HostLine
   readonly draft: string | undefined
   #file: string
-  readonly #unanswered = new Map<string, z.input<typeof actions.undo.input>>()
+  readonly #unanswered = new Map<string, typeof actions.undo.input.Encoded>()
   #basis: Basis | undefined
   constructor(line: HostLine, file: string, draft: string | undefined) {
     this.#line = line
@@ -31,7 +32,7 @@ export class FileCalls {
     return this.#basis?.seen
   }
   readonly freshChange = (): string => `${this.#basis?.generation ?? 'g1'}-${freshName()}`
-  async look(place: string | undefined, since: number | undefined): Promise<Told<z.infer<typeof LookReply>>> {
+  async look(place: string | undefined, since: number | undefined): Promise<Told<typeof LookReply.Type>> {
     const told = await this.#call(
       'fetch',
       {
@@ -50,14 +51,14 @@ export class FileCalls {
   readonly edit = (
     edits: readonly object[],
     { seen, revision, change }: { readonly seen: string; readonly revision: number; readonly change: string },
-  ): Promise<Told<z.infer<typeof EditReply>>> =>
+  ): Promise<Told<typeof EditReply.Type>> =>
     this.#call(
       'edit',
       { id: this.#file, baseRevision: revision, reliedOn: [seen], edits, changeId: change, ...this.#known() },
       EditReply,
       secondsToEdit,
     )
-  readonly undo = async (of: string): Promise<Told<z.infer<typeof EditReply>>> => {
+  readonly undo = async (of: string): Promise<Told<typeof EditReply.Type>> => {
     const input = this.#unanswered.get(of) ?? { of: [of], changeId: this.freshChange(), ...this.#basisOnly() }
     const result = await this.#call('undo', input, EditReply, secondsToEdit)
     if (result.kind === 'unreached') this.#unanswered.set(of, input)
@@ -70,23 +71,23 @@ export class FileCalls {
   #known(): object {
     return { ...(this.draft === undefined ? {} : { draft: this.draft }), ...this.#basisOnly() }
   }
-  async #call<T>(name: string, input: object, form: z.ZodType<T>, seconds: number): Promise<Told<T>> {
+  async #call<T>(name: string, input: object, form: Schema.Codec<T, unknown>, seconds: number): Promise<Told<T>> {
     const answer = await this.#line.callTool(name, input, seconds)
     if (answer.kind !== 'answered') return { kind: 'unreached' }
-    const result = ToolResult.safeParse(answer.result)
-    if (!result.success) return { kind: 'unreached' }
-    const said = saidIn(result.data)
-    if (result.data.isError === true) {
-      const no = Refused.safeParse(said)
-      if (!no.success) return { kind: 'refused', code: 'unknown', message: wordsOf(result.data) }
-      const { refused, message } = no.data.error,
+    const result = readAs(ToolResult, answer.result)
+    if (Result.isFailure(result)) return { kind: 'unreached' }
+    const said = saidIn(result.success)
+    if (result.success.isError === true) {
+      const no = readAs(Refused, said)
+      if (Result.isFailure(no)) return { kind: 'refused', code: 'unknown', message: wordsOf(result.success) }
+      const { refused, message } = no.success.error,
         code = startsAnew.includes(refused) ? 'request_closed' : refused
       if (code === 'request_closed') this.#basis = undefined
       return { kind: 'refused', code, message }
     }
-    const reply = form.safeParse(said),
-      basis = Basis.safeParse(said)
-    if (basis.success) this.#basis = basis.data
-    return reply.success ? { kind: 'done', reply: reply.data } : { kind: 'unreached' }
+    const reply = readAs(form, said),
+      basis = readAs(Basis, said)
+    if (Result.isSuccess(basis)) this.#basis = basis.success
+    return Result.isSuccess(reply) ? { kind: 'done', reply: reply.success } : { kind: 'unreached' }
   }
 }

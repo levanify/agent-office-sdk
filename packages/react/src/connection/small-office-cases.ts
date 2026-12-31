@@ -1,5 +1,6 @@
 import { vi } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { giving } from '@office/core'
 import { Connection, type OpenerOf } from './connection.ts'
 import type { Answered, Asked, Door } from './door.ts'
 import { offline } from './failure.ts'
@@ -68,7 +69,9 @@ export class SmallOffice {
     }, `${id} is open`)
     const now = file.view()
     if (now.state !== 'open') throw new Error('It is not open')
-    return z.custom<FileConnection<Reader, Page>['view']>().parse(now.opened.host.view)
+    return Schema.decodeUnknownSync(Schema.declare((_view): _view is FileConnection<Reader, Page>['view'] => true))(
+      now.opened.host.view,
+    )
   }
   type(id: string, key: string, value: number): void {
     const now = this.fileOf(id).view()
@@ -81,7 +84,9 @@ export class SmallOffice {
   }
   async #answer(asked: Asked, door: Door): Promise<Answered> {
     const { path, body } = asked,
-      said = z.looseObject({ what: z.string().optional() }).parse(JSON.parse(typeof body === 'string' ? body : '{}'))
+      said = Schema.decodeUnknownSync(giving({ what: Schema.optional(Schema.String) }))(
+        JSON.parse(typeof body === 'string' ? body : '{}'),
+      )
     const known = { request: 'q_1', seen: 'q_1.1', generation: 'g1' },
       give = (text: string): Answered => ({
         status: 200,
