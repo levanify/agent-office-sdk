@@ -56,7 +56,7 @@ it('D12 only applies controls to the slide the presenter shared and stops pollin
   expect(calls).toEqual(['start', 'report b false', 'report a true', 'close'])
 })
 
-it('D12 ends the shared show when it was stopped before the server had answered, and once when the line breaks', async () => {
+it('D12 ends the shared show when it was stopped before the server had answered, and once when the line breaks [cap:ACTION-SESSION]', async () => {
   const { local, calls, channel } = shared(),
     problems: unknown[] = []
   let answers = (): void => undefined
