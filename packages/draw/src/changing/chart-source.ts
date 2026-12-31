@@ -29,25 +29,21 @@ export const Values = Schema.Union([
     Schema.isMaxLength(100_000),
   ),
 ]).annotate({ description: 'null leaves a gap' })
-const Format = Schema.optional(
-  Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(255)).annotate({
-    description: 'For typed numbers, e.g. 0.0%',
-  }),
-)
+const Format = Schema.optional(Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(255))).annotate({
+  description: 'For typed numbers, e.g. 0.0%',
+})
 const SeriesSource = taking({
-  name: Schema.optional(
-    Schema.String.check(Schema.isMaxLength(2_000)).annotate({ description: 'Name or cell, e.g. =Revenue!B1' }),
-  ),
+  name: Schema.optional(Schema.String.check(Schema.isMaxLength(2_000))).annotate({
+    description: 'Name or cell, e.g. =Revenue!B1',
+  }),
   values: Values,
   format: Format,
 })
 const PointsSource = taking({
   name: Schema.optional(Schema.String.check(Schema.isMaxLength(2_000))),
-  ids: Schema.optional(
-    Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(2_000)).annotate({
-      description: 'Unique point ID range',
-    }),
-  ),
+  ids: Schema.optional(Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(2_000))).annotate({
+    description: 'Unique point ID range',
+  }),
   x: Values,
   y: Values,
   size: Schema.optional(Values),
@@ -55,40 +51,32 @@ const PointsSource = taking({
   format: Format,
 })
 export const ChartSource = taking({
-  range: Schema.optional(
-    Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(2_000)).annotate({
-      description: 'Labels and numbers, e.g. Revenue!A1:F6. Headers name series.',
-    }),
-  ),
+  range: Schema.optional(Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(2_000))).annotate({
+    description: 'Labels and numbers, e.g. Revenue!A1:F6. Headers name series.',
+  }),
   seriesIn: Schema.optional(Schema.Literals(['columns', 'rows'])),
   labels: Schema.optional(Values),
-  outerLabels: Schema.optional(
-    Schema.Array(Values)
-      .check(Schema.isMinLength(1), Schema.isMaxLength(7))
-      .annotate({ description: 'Outer first. null repeats the last label' }),
-  ),
+  outerLabels: Schema.optional(Schema.Array(Values).check(Schema.isMinLength(1), Schema.isMaxLength(7))).annotate({
+    description: 'Outer first. null repeats the last label',
+  }),
   series: Schema.optional(Schema.Array(SeriesSource).check(Schema.isMinLength(1), Schema.isMaxLength(255))),
-  points: Schema.optional(
-    Schema.Array(PointsSource)
-      .check(Schema.isMinLength(1), Schema.isMaxLength(255))
-      .annotate({ description: 'Scatter or bubble' }),
-  ),
-  sourceRevision: Schema.optional(Schema.Natural.annotate({ description: 'Require previewed workbook revision' })),
-  artifact: Schema.optional(
-    Schema.String.check(Schema.isMaxLength(200)).annotate({ description: 'Workbook ID of linked ranges' }),
-  ),
+  points: Schema.optional(Schema.Array(PointsSource).check(Schema.isMinLength(1), Schema.isMaxLength(255))).annotate({
+    description: 'Scatter or bubble',
+  }),
+  sourceRevision: Schema.optional(Schema.Natural).annotate({ description: 'Require previewed workbook revision' }),
+  artifact: Schema.optional(Schema.String.check(Schema.isMaxLength(200))).annotate({
+    description: 'Workbook ID of linked ranges',
+  }),
   labelFormat: Format,
-  oldIsFine: Schema.optional(
-    Schema.Boolean.annotate({ description: 'Only with human approval of stale or possibly stale data.' }),
-  ),
+  oldIsFine: Schema.optional(Schema.Boolean).annotate({
+    description: 'Only with human approval of stale or possibly stale data.',
+  }),
 }).annotate({ description: 'Use range, labels with series, or points' })
 export const WholeChartSource = taking({
   ...ChartSource.fields,
-  ids: Schema.optional(
-    Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(2_000)).annotate({
-      description: 'Unique category IDs, so styles track rows',
-    }),
-  ),
+  ids: Schema.optional(Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(2_000))).annotate({
+    description: 'Unique category IDs, so styles track rows',
+  }),
 }).annotate({ description: 'Use range, labels with series, or points' })
 export type ChartSource = typeof WholeChartSource.Type
 export interface Gathered {

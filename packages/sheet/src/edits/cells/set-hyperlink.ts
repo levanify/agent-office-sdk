@@ -37,21 +37,15 @@ export const setHyperlink = defineEdit<WorkbookReader, Workbook>()({
   says: 'Make cells lead to a web page, an email address or a place in this file. Say to: null to take the link away. An empty cell shows the address as its text',
   input: taking({
     at: RangeAddress,
-    to: Schema.optional(
-      Schema.NullOr(Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(2_000))).annotate({
-        description: 'https://..., mailto:... or tel:...',
-      }),
-    ),
-    place: Schema.optional(
-      Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(2_000)).annotate({
-        description: 'A place in this file instead, such as Revenue!C12, or a name',
-      }),
-    ),
-    tip: Schema.optional(
-      Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(255)).annotate({
-        description: 'What shows when somebody points at it',
-      }),
-    ),
+    to: Schema.optional(Schema.NullOr(Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(2_000)))).annotate({
+      description: 'https://..., mailto:... or tel:...',
+    }),
+    place: Schema.optional(Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(2_000))).annotate({
+      description: 'A place in this file instead, such as Revenue!C12, or a name',
+    }),
+    tip: Schema.optional(Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(255))).annotate({
+      description: 'What shows when somebody points at it',
+    }),
   }),
   stored: record({
     sheet: SheetId,

@@ -15,7 +15,7 @@ export const updateContents = defineEdit<DocReader, Doc>()({
   name: 'updateContents',
   says: 'Changes the levels of a table of contents, or writes it anew. It follows its headings by itself',
   input: taking({
-    contents: Schema.optional(At.annotate({ description: 'Such as "contents 2". Left out if there is only one' })),
+    contents: Schema.optional(At).annotate({ description: 'Such as "contents 2". Left out if there is only one' }),
     from: Schema.optional(level),
     to: Schema.optional(level),
   }),

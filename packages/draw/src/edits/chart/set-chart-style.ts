@@ -19,54 +19,46 @@ export const setChartStyle = defineEdit<HasCharts, WritesCharts>()({
   says: 'Style chart colours, bar gaps, grid, background and text size.',
   input: taking({
     chart: ChartAt,
-    colours: Schema.optional(
-      Schema.Array(ChartColour)
-        .check(Schema.isMinLength(1), Schema.isMaxLength(255))
-        .annotate({ description: 'In series or pie slice order. Candlestick: rising, falling' }),
-    ),
-    gap: Schema.optional(
-      Schema.Int.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(500)).annotate({
-        description: '% of bar width',
-      }),
-    ),
+    colours: Schema.optional(Schema.Array(ChartColour).check(Schema.isMinLength(1), Schema.isMaxLength(255))).annotate({
+      description: 'In series or pie slice order. Candlestick: rising, falling',
+    }),
+    gap: Schema.optional(Schema.Int.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(500))).annotate({
+      description: '% of bar width',
+    }),
     overlap: Schema.optional(Schema.Int.check(Schema.isGreaterThanOrEqualTo(-100), Schema.isLessThanOrEqualTo(100))),
-    alignClusterLabels: Schema.optional(
-      Schema.Boolean.annotate({ description: 'Outside labels. Office places each separately' }),
-    ),
+    alignClusterLabels: Schema.optional(Schema.Boolean).annotate({
+      description: 'Outside labels. Office places each separately',
+    }),
     bubbleSize: Schema.optional(Schema.Literals(bubbleSizes)),
     bubbleScale: Schema.optional(
-      Schema.Int.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(300)).annotate({
-        description: 'Diameter in %',
-      }),
-    ),
+      Schema.Int.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(300)),
+    ).annotate({
+      description: 'Diameter in %',
+    }),
     gridlines: Schema.optional(GridLook),
     background: Schema.optional(Schema.Union([Schema.Literal('none'), ChartColour])),
     size: Schema.optional(
-      Schema.Finite.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(400)).annotate({
-        description: 'Text size in points',
-      }),
-    ),
+      Schema.Finite.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(400)),
+    ).annotate({
+      description: 'Text size in points',
+    }),
     font: Schema.optional(Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(200))),
-    areaBlanks: Schema.optional(
-      Schema.Literals(['office', 'gap', 'interpolate']).annotate({
-        description: 'Inner blanks of stacked areas, before normalizing. Office may show zero.',
-      }),
-    ),
+    areaBlanks: Schema.optional(Schema.Literals(['office', 'gap', 'interpolate'])).annotate({
+      description: 'Inner blanks of stacked areas, before normalizing. Office may show zero.',
+    }),
     slicePin: Schema.optional(
-      Schema.NullOr(taking({ series: SeriesRef, point: PointRef, endAt: Schema.Literals(quadrants) })).annotate({
-        description: 'Lock slice end, clockwise from top. null releases.',
-      }),
-    ),
-    hole: Schema.optional(
-      Schema.Int.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(90)).annotate({
-        description: 'Hole as % of radius. 0 closes it. Office shows 1% at zero.',
-      }),
-    ),
+      Schema.NullOr(taking({ series: SeriesRef, point: PointRef, endAt: Schema.Literals(quadrants) })),
+    ).annotate({
+      description: 'Lock slice end, clockwise from top. null releases.',
+    }),
+    hole: Schema.optional(Schema.Int.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(90))).annotate({
+      description: 'Hole as % of radius. 0 closes it. Office shows 1% at zero.',
+    }),
     turned: Schema.optional(
-      Schema.Int.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(360)).annotate({
-        description: 'First pie slice start in degrees',
-      }),
-    ),
+      Schema.Int.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(360)),
+    ).annotate({
+      description: 'First pie slice start in degrees',
+    }),
     blanks: Schema.optional(Schema.Literals(['gap', 'zero', 'joined'])),
   }),
   resolve: (file, { chart: address, slicePin, ...change }) => {

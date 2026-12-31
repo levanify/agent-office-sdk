@@ -30,26 +30,22 @@ export const placeOnSheet = defineEdit<WorkbookReader, Workbook>()({
     shape: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(2_000)).annotate({
       description: 'A name such as "Revenue!Chart 1", or its ID',
     }),
-    at: Schema.optional(CellAddress.annotate({ description: 'The cell at its top left, or the range it covers' })),
+    at: Schema.optional(CellAddress).annotate({ description: 'The cell at its top left, or the range it covers' }),
     right: offset.annotate({ description: 'Points from the left of that cell' }),
     down: offset,
     width: size.annotate({ description: 'In points' }),
     height: size,
-    text: Schema.optional(
-      Schema.String.check(Schema.isMaxLength(10_000)).annotate({ description: 'Replace the text of a simple shape' }),
-    ),
+    text: Schema.optional(Schema.String.check(Schema.isMaxLength(10_000))).annotate({
+      description: 'Replace the text of a simple shape',
+    }),
     look: Schema.optional(ShapeLook),
-    follows: Schema.optional(
-      Schema.Literals(['both', 'place', 'nothing']).annotate({
-        description: 'Moves and sizes with the cells, only moves with them, or neither',
-      }),
-    ),
+    follows: Schema.optional(Schema.Literals(['both', 'place', 'nothing'])).annotate({
+      description: 'Moves and sizes with the cells, only moves with them, or neither',
+    }),
     name: Schema.optional(Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(200))),
-    description: Schema.optional(
-      Schema.String.check(Schema.isMaxLength(10_000)).annotate({
-        description: 'What it shows, for people who cannot see it',
-      }),
-    ),
+    description: Schema.optional(Schema.String.check(Schema.isMaxLength(10_000))).annotate({
+      description: 'What it shows, for people who cannot see it',
+    }),
   }),
   stored: record({
     shape: DrawingId,

@@ -15,9 +15,9 @@ export const duplicateSlide = defineEdit<DeckReader, Deck>()({
   says: 'Copy slide, charts, pictures and animations without comments. Match or import layout. Copy notes, hidden objects and chart workbooks only if all editors may edit the source. Report omissions.',
   input: taking({
     slide: At,
-    where: Schema.optional(
-      Where.annotate({ description: 'Left out means right after it, or at the end for a slide of another deck' }),
-    ),
+    where: Schema.optional(Where).annotate({
+      description: 'Left out means right after it, or at the end for a slide of another deck',
+    }),
     from: Schema.optional(
       taking({
         artifact: Schema.String.check(Schema.isMinLength(1)),

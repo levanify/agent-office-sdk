@@ -19,26 +19,23 @@ export const edit = writes({
   does: 'Apply edits together, or none of them',
   input: taking({
     id,
-    draft: Schema.optional(
-      Schema.String.check(Schema.isMaxLength(200)).annotate({
-        description: '"new" starts a private copy, and its ID goes on with it',
-      }),
-    ),
+    draft: Schema.optional(Schema.String.check(Schema.isMaxLength(200))).annotate({
+      description: '"new" starts a private copy, and its ID goes on with it',
+    }),
     baseRevision: version,
-    exactRevision: Schema.optional(
-      Schema.Boolean.annotate({
-        description:
-          'Require baseRevision to match the current main file at save, even for unrelated changes. Not available for folders, file renames or drafts.',
-      }),
-    ),
+    exactRevision: Schema.optional(Schema.Boolean).annotate({
+      description:
+        'Require baseRevision to match the current main file at save, even for unrelated changes. Not available for folders, file renames or drafts.',
+    }),
     reliedOn: Schema.optional(
-      Schema.Array(Schema.String.check(Schema.isMaxLength(500)))
-        .check(Schema.isMinLength(1), Schema.isMaxLength(1_000))
-        .annotate({
-          description:
-            'Leave it out, and the edit relies on everything you were shown. Or name the "seen" of single replies, if it depends only on what those showed',
-        }),
-    ),
+      Schema.Array(Schema.String.check(Schema.isMaxLength(500))).check(
+        Schema.isMinLength(1),
+        Schema.isMaxLength(1_000),
+      ),
+    ).annotate({
+      description:
+        'Leave it out, and the edit relies on everything you were shown. Or name the "seen" of single replies, if it depends only on what those showed',
+    }),
     edits: editBatch,
     changeId: callId,
     ...based,
@@ -49,12 +46,10 @@ export const edit = writes({
     ...taken,
     revision: Schema.optional(Schema.Int),
     draft: Schema.optional(id),
-    alsoChanged: Schema.optional(
-      Schema.Array(giving({ id, place: Schema.String })).annotate({
-        description:
-          'What somebody else changed since you read it for this request. The edit was made all the same, as "reliedOn" left it out',
-      }),
-    ),
+    alsoChanged: Schema.optional(Schema.Array(giving({ id, place: Schema.String }))).annotate({
+      description:
+        'What somebody else changed since you read it for this request. The edit was made all the same, as "reliedOn" left it out',
+    }),
     made: Schema.optional(Schema.Array(giving({ as: Schema.String, id: Schema.String, place: Schema.String }))),
     ...told,
     next,

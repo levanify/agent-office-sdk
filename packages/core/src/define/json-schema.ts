@@ -33,8 +33,26 @@ function wordsOf(ast: SchemaAST.AST): Described {
     ),
   )
 }
+function around(words: Described, itself: Described): Described {
+  const all = Object.entries(words),
+    from = Array.isArray(itself['type']) ? 0 : all.findIndex(([key]) => key === 'default' || key === 'readOnly')
+  return { ...(from === -1 ? {} : Object.fromEntries(all.slice(from))), ...itself, ...words }
+}
 const most = (a: unknown, b: unknown): number => Math.max(typeof a === 'number' ? a : -Infinity, Number(b)),
   least = (a: unknown, b: unknown): number => Math.min(typeof a === 'number' ? a : Infinity, Number(b))
+const limitOrder = [
+  'type',
+  'minLength',
+  'minItems',
+  'minimum',
+  'exclusiveMinimum',
+  'maxLength',
+  'maxItems',
+  'maximum',
+  'exclusiveMaximum',
+  'multipleOf',
+  'format',
+] as const
 
 function limits(ast: SchemaAST.AST): Described {
   const out: Described = {},
@@ -69,12 +87,15 @@ function limits(ast: SchemaAST.AST): Described {
     if (out['exclusiveMaximum'] <= least(undefined, out['maximum'] ?? Infinity)) delete out['maximum']
     else delete out['exclusiveMaximum']
   }
-  const [pattern, ...more] = new Set(patterns)
+  const { format } = saidOf(ast)
+  if (format !== undefined) out['format'] = format
+  const [pattern, ...more] = new Set(patterns),
+    ordered = Object.fromEntries(limitOrder.flatMap((key) => (key in out ? [[key, out[key]]] : [])))
   return pattern === undefined
-    ? out
+    ? ordered
     : more.length === 0
-      ? { ...out, pattern }
-      : { ...out, allOf: [pattern, ...more].map((one) => ({ pattern: one })) }
+      ? { ...ordered, pattern }
+      : { ...ordered, allOf: [pattern, ...more].map((one) => ({ pattern: one })) }
 }
 function oneOf(choices: readonly Literal[]): Described {
   const kinds = new Set(choices.map((c) => typeof c))
@@ -110,7 +131,7 @@ class Writing {
       return { ...this.of(outer), ...wordsOf(ast) }
     if (this.#open.has(ast)) return this.#again(ast)
     this.#open.add(ast)
-    const itself = { ...this.#itself(ast), ...wordsOf(ast) },
+    const itself = around(wordsOf(ast), this.#itself(ast)),
       own = this.#change(ast, itself)
     this.#open.delete(ast)
     const name = this.#names.get(ast)
@@ -132,7 +153,7 @@ class Writing {
   }
   #field(ast: SchemaAST.AST): Described {
     const inner = withoutUndefined(ast)
-    return inner === ast ? this.of(ast) : { ...this.of(inner), ...wordsOf(ast) }
+    return inner === ast ? this.of(ast) : { ...wordsOf(ast), ...this.of(inner), ...wordsOf(ast) }
   }
   #fields(ast: SchemaAST.Objects): Described {
     const required = ast.propertySignatures.filter(({ type }) => this.#isAsked(type)).map(({ name }) => String(name)),

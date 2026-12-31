@@ -25,42 +25,40 @@ export const setAxis = defineEdit<HasCharts, WritesCharts>()({
     format: Schema.optional(Schema.NullOr(Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(255)))),
     title: Schema.optional(Schema.NullOr(Schema.String.check(Schema.isMaxLength(2_000)))),
     shown: Schema.optional(Schema.Boolean),
-    labels: Schema.optional(
-      Schema.Literals(['next', 'low', 'high', 'none']).annotate({ description: 'low is below negative values' }),
-    ),
+    labels: Schema.optional(Schema.Literals(['next', 'low', 'high', 'none'])).annotate({
+      description: 'low is below negative values',
+    }),
     backwards: Schema.optional(Schema.Boolean),
     unit: Limit.annotate({
       description:
         '1000000 for millions. Fixed 100% needs stacked_column or stacked_bar, unit=target, format="0%", shown=true, unitShown=false. Limits in source units.',
     }),
     unitShown: Schema.optional(Schema.Boolean),
-    crosses: Schema.optional(
-      Schema.Union([Schema.Literals(['auto', 'least', 'most']), Schema.Finite]).annotate({
-        description: 'Crossing on other axis',
-      }),
-    ),
+    crosses: Schema.optional(Schema.Union([Schema.Literals(['auto', 'least', 'most']), Schema.Finite])).annotate({
+      description: 'Crossing on other axis',
+    }),
     gridlines: Schema.optional(GridLook),
     minorGridlines: Schema.optional(GridLook),
     marks: Schema.optional(Schema.Literals(['none', 'in', 'out', 'cross'])),
     turned: Schema.optional(
-      Schema.NullOr(Schema.Finite.check(Schema.isGreaterThanOrEqualTo(-90), Schema.isLessThanOrEqualTo(90))).annotate({
-        description: 'Label degrees',
-      }),
-    ),
+      Schema.NullOr(Schema.Finite.check(Schema.isGreaterThanOrEqualTo(-90), Schema.isLessThanOrEqualTo(90))),
+    ).annotate({
+      description: 'Label degrees',
+    }),
     size: Schema.optional(Schema.Finite.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(400))),
-    line: Schema.optional(GridLook.annotate({ description: 'Axis line' })),
+    line: Schema.optional(GridLook).annotate({ description: 'Axis line' }),
     lineWidth: Schema.optional(
       Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0.25), Schema.isLessThanOrEqualTo(20)),
     ),
-    byDate: Schema.optional(Schema.Boolean.annotate({ description: 'Space labels by date' })),
-    levels: Schema.optional(
-      Schema.Literals(['one', 'all']).annotate({ description: 'Inner only or years below quarters' }),
-    ),
+    byDate: Schema.optional(Schema.Boolean).annotate({ description: 'Space labels by date' }),
+    levels: Schema.optional(Schema.Literals(['one', 'all'])).annotate({
+      description: 'Inner only or years below quarters',
+    }),
     labelEvery: Schema.optional(
-      Schema.NullOr(Schema.Int.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(10_000))).annotate({
-        description: '2 for alternate labels',
-      }),
-    ),
+      Schema.NullOr(Schema.Int.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(10_000))),
+    ).annotate({
+      description: '2 for alternate labels',
+    }),
   }),
   resolve: (file, { chart: address, axis, ...change }) => {
     const found = chartAt(file, address)

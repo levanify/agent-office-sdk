@@ -20,9 +20,9 @@ export const copyShapes = defineEdit<DeckReader, Deck>()({
   input: taking({
     shapes: Schema.Array(At).check(Schema.isMinLength(1), Schema.isMaxLength(1_000)),
     to: At.annotate({ description: 'A slide' }),
-    moveX: Schema.optional(
-      step.annotate({ description: 'Offset from first shape. Same slide defaults to 14 points.' }),
-    ),
+    moveX: Schema.optional(step).annotate({
+      description: 'Offset from first shape. Same slide defaults to 14 points.',
+    }),
     moveY: Schema.optional(step),
     from: Schema.optional(
       taking({

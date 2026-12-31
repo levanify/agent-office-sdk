@@ -10,9 +10,9 @@ export const windowOfDates = taking({
   field: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(255)),
   from: calendarDate,
   through: calendarDate,
-  granularity: Schema.optional(
-    Schema.Literals(timelineUnits).annotate({ description: 'Include both entire periods. Default day' }),
-  ),
+  granularity: Schema.optional(Schema.Literals(timelineUnits)).annotate({
+    description: 'Include both entire periods. Default day',
+  }),
 })
 
 export function periodOf(date: string, unit: TimelineUnit) {

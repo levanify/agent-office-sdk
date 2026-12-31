@@ -17,10 +17,10 @@ export const WarpInput = Schema.Union([
   taking({
     preset: Schema.Literals(presets),
     bend: Schema.optional(
-      Schema.Finite.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(12)).annotate({
-        description: 'Depth %',
-      }),
-    ),
+      Schema.Finite.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(12)),
+    ).annotate({
+      description: 'Depth %',
+    }),
   }),
 ])
 type Preset = (typeof presets)[number]

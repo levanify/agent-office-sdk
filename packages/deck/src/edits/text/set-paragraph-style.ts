@@ -20,7 +20,7 @@ export const setParagraphStyle = defineEdit<DeckReader, Deck>()({
     at: At,
     part: Schema.optional(TextPart),
     style: ParagraphStyleInput,
-    named: Schema.optional(Schema.String.annotate({ description: 'Only documents have named styles' })),
+    named: Schema.optional(Schema.String).annotate({ description: 'Only documents have named styles' }),
   }),
   resolve: (deck, input) => {
     if (input.named !== undefined)

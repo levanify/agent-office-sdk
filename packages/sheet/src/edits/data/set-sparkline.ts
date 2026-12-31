@@ -38,16 +38,16 @@ export const setSparkline = defineEdit<WorkbookReader, Workbook>()({
     least: limit.annotate({ description: 'Start of the scale' }),
     most: limit,
     width: Schema.optional(
-      Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0.25), Schema.isLessThanOrEqualTo(6)).annotate({
-        description: 'Of the line, in points',
-      }),
-    ),
-    backwards: Schema.optional(Schema.Boolean.annotate({ description: 'From right to left' })),
+      Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0.25), Schema.isLessThanOrEqualTo(6)),
+    ).annotate({
+      description: 'Of the line, in points',
+    }),
+    backwards: Schema.optional(Schema.Boolean).annotate({ description: 'From right to left' }),
     marks: Schema.optional(
       taking(
         Struct.map(taking({ first: hex, last: hex, highest: hex, lowest: hex, negative: hex }).fields, Schema.optional),
-      ).annotate({ description: 'Colours for single points' }),
-    ),
+      ),
+    ).annotate({ description: 'Colours for single points' }),
   }),
   stored: record({
     sheet: SheetId,

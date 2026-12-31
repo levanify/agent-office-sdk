@@ -24,11 +24,9 @@ export const replacePicture = defineEdit<DocReader, Doc>()({
     upload: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(400)).annotate({
       description: 'The ID of an upload',
     }),
-    description: Schema.optional(
-      Schema.String.check(Schema.isMaxLength(2_000)).annotate({
-        description: 'What the new one shows. The old description stays if you leave it out',
-      }),
-    ),
+    description: Schema.optional(Schema.String.check(Schema.isMaxLength(2_000))).annotate({
+      description: 'What the new one shows. The old description stays if you leave it out',
+    }),
   }),
   resolve: (doc, input, context) => {
     const at = drawingAt(doc, input.picture),

@@ -24,11 +24,9 @@ export const reviewChanges = defineEdit<DocReader, Doc>()({
       description:
         '"all", or "change 3" as a reading counts them, or places such as "paragraph 4", which means every change in them',
     }),
-    by: Schema.optional(
-      Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(200)).annotate({
-        description: 'Only those of this author',
-      }),
-    ),
+    by: Schema.optional(Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(200))).annotate({
+      description: 'Only those of this author',
+    }),
     accept: Schema.Boolean.annotate({ description: 'false rejects them' }),
   }),
   resolve: (doc, input, context) => {

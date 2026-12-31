@@ -33,10 +33,10 @@ const cellForms = (...extra: string[]) =>
   )
 export const cell = giving({
   ...cellCalculation,
-  picture: Schema.optional(
-    giving({ description: Schema.String }).annotate({ description: 'A picture inside the cell' }),
-  ),
-  watched: Schema.optional(Schema.Literal(true).annotate({ description: 'Shared worksheet watch on this cell' })),
+  picture: Schema.optional(giving({ description: Schema.String })).annotate({
+    description: 'A picture inside the cell',
+  }),
+  watched: Schema.optional(Schema.Literal(true)).annotate({ description: 'Shared worksheet watch on this cell' }),
   structure: Schema.optional(giving({ allowed: Schema.Array(Schema.String), managed: Schema.Boolean })),
   protection: Schema.optional(giving({ allowed: Schema.Array(Schema.String), locked: Schema.Boolean })),
   sparkline: Schema.optional(
@@ -87,26 +87,20 @@ export const cell = giving({
   asOf: Schema.optional(Schema.String),
   error: Schema.optional(Schema.String),
   formula: Schema.optional(Schema.String),
-  savedFrom: Schema.optional(
-    Schema.String.annotate({
-      description:
-        'Whose data this is, such as Bloomberg. It is the last saved value: only Excel with that add-in can refresh it. Say so when you use it',
-    }),
-  ),
-  restsOn: Schema.optional(
-    Schema.Array(Schema.String).annotate({
-      description: 'This result is worked out from last saved values of these data providers',
-    }),
-  ),
+  savedFrom: Schema.optional(Schema.String).annotate({
+    description:
+      'Whose data this is, such as Bloomberg. It is the last saved value: only Excel with that add-in can refresh it. Say so when you use it',
+  }),
+  restsOn: Schema.optional(Schema.Array(Schema.String)).annotate({
+    description: 'This result is worked out from last saved values of these data providers',
+  }),
 }).annotate(cellForms())
 export const contentCell = giving({
   ...cell.schema.fields,
-  rangeAccess: Schema.optional(
-    word(['allowed', 'denied']).annotate({
-      description:
-        'Your permission to edit a cell value in a restricted range. Includes file role, connection and sheet protection. Other edit checks still apply.',
-    }),
-  ),
+  rangeAccess: Schema.optional(word(['allowed', 'denied'])).annotate({
+    description:
+      'Your permission to edit a cell value in a restricted range. Includes file role, connection and sheet protection. Other edit checks still apply.',
+  }),
 }).annotate(cellForms('rangeAccess?'))
 export const inspectedCell = giving({
   ...contentCell.schema.fields,

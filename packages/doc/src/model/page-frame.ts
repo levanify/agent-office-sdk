@@ -19,14 +19,12 @@ export const PageBorder = taking({
   line: Schema.Union([none, PageLine]),
   display: Schema.optional(Schema.Literals(['allPages', 'firstPage', 'notFirstPage'])),
   zOrder: Schema.optional(Schema.Literals(['front', 'back'])),
-  space: Schema.optional(
-    Schema.Int.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(31)).annotate({
-      description: 'Points from the reference edge',
-    }),
-  ),
-  offsetFrom: Schema.optional(
-    Schema.Literals(['text', 'page']).annotate({ description: 'Applies to the entire frame' }),
-  ),
+  space: Schema.optional(Schema.Int.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(31))).annotate({
+    description: 'Points from the reference edge',
+  }),
+  offsetFrom: Schema.optional(Schema.Literals(['text', 'page'])).annotate({
+    description: 'Applies to the entire frame',
+  }),
 })
 export function withPageBorder(properties: Element, change: typeof PageBorder.Type, theme: Theme): Element {
   let frame = child(properties, 'w:pgBorders') ?? element('w:pgBorders')

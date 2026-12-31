@@ -61,8 +61,8 @@ export const evaluation = Schema.optional(
         message: 'Steps come only with a complete explanation',
       }),
     ),
-  ]).annotate({
-    description:
-      'Inspect one cell to see direct inputs and arithmetic in calculation order, or the reason no explanation is available. Maximum 256 tokens and 64 steps.',
-  }),
-)
+  ]),
+).annotate({
+  description:
+    'Inspect one cell to see direct inputs and arithmetic in calculation order, or the reason no explanation is available. Maximum 256 tokens and 64 steps.',
+})

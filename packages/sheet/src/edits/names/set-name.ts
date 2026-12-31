@@ -52,9 +52,9 @@ export const setName = defineEdit<WorkbookReader, Workbook>()({
       description:
         'Cells such as Revenue!B3:B6, or a formula such as =0.05. With =, parts without $ move with the cell, as seen from A1',
     }),
-    sheet: Schema.optional(
-      SheetName.annotate({ description: 'Only for this sheet. Left out, the name works everywhere' }),
-    ),
+    sheet: Schema.optional(SheetName).annotate({
+      description: 'Only for this sheet. Left out, the name works everywhere',
+    }),
     note: Schema.optional(Schema.String.check(Schema.isMaxLength(255))),
   }),
   stored: record({

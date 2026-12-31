@@ -51,20 +51,16 @@ export const setSection = defineEdit<DocReader, Doc>()({
       ]),
     ),
     direction: Schema.optional(Schema.Literals(['portrait', 'landscape'])),
-    hyphenation: Schema.optional(
-      Schema.NullOr(Hyphenation).annotate({
-        description: 'All sections. Zone in points. Spell exceptions as hy-phen or unbroken words. Null turns off.',
-      }),
-    ),
-    mirror: Schema.optional(
-      Schema.Boolean.annotate({
-        description:
-          'For section "all" only. Swap the left and right margins on even physical pages throughout the document',
-      }),
-    ),
-    gutter: Schema.optional(
-      points.annotate({ description: 'Extra binding space in points, in addition to the margin' }),
-    ),
+    hyphenation: Schema.optional(Schema.NullOr(Hyphenation)).annotate({
+      description: 'All sections. Zone in points. Spell exceptions as hy-phen or unbroken words. Null turns off.',
+    }),
+    mirror: Schema.optional(Schema.Boolean).annotate({
+      description:
+        'For section "all" only. Swap the left and right margins on even physical pages throughout the document',
+    }),
+    gutter: Schema.optional(points).annotate({
+      description: 'Extra binding space in points, in addition to the margin',
+    }),
     gutterSide: Schema.optional(Schema.Literals(['left', 'right'])),
     border: Schema.optional(PageBorder),
     margins: Schema.optional(
@@ -75,8 +71,8 @@ export const setSection = defineEdit<DocReader, Doc>()({
         right: Schema.optional(points),
         header: Schema.optional(points),
         footer: Schema.optional(points),
-      }).annotate({ description: 'Points' }),
-    ),
+      }),
+    ).annotate({ description: 'Points' }),
     footnoteNumbers: Schema.optional(Schema.NullOr(noteNumbers)),
     endnoteNumbers: Schema.optional(
       Schema.NullOr(taking({ ...noteNumbers.fields, placement: Schema.Literals(['section', 'document']) })),
@@ -92,8 +88,8 @@ export const setSection = defineEdit<DocReader, Doc>()({
           }),
           restart: Schema.Literals(['page', 'section', 'continuous']),
         }),
-      ).annotate({ description: 'Number body lines in print layout. Use null to turn off numbering.' }),
-    ),
+      ),
+    ).annotate({ description: 'Number body lines in print layout. Use null to turn off numbering.' }),
     columns: Schema.optional(
       Schema.Union([
         Schema.Int.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(8)),
@@ -101,10 +97,10 @@ export const setSection = defineEdit<DocReader, Doc>()({
           Schema.isMinLength(2),
           Schema.isMaxLength(8),
         ),
-      ]).annotate({ description: 'A count, or each width in points' }),
-    ),
-    between: Schema.optional(points.annotate({ description: 'Space between columns, in points' })),
-    line: Schema.optional(Schema.Boolean.annotate({ description: 'A line between columns' })),
+      ]),
+    ).annotate({ description: 'A count, or each width in points' }),
+    between: Schema.optional(points).annotate({ description: 'Space between columns, in points' }),
+    line: Schema.optional(Schema.Boolean).annotate({ description: 'A line between columns' }),
     starts: Schema.optional(Schema.Literals(['next page', 'same page', 'even page', 'odd page'])),
   }),
   resolve: (doc, input, context) => {

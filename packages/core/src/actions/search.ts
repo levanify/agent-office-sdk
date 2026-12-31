@@ -21,18 +21,14 @@ export const search = reads({
         title: Schema.String,
         place: Schema.optional(Schema.String),
         text: Schema.optional(Schema.String),
-        notCurrent: Schema.optional(
-          Schema.Int.annotate({
-            description:
-              'How many linked numbers of this file are known not to be what their source says now. The text shows them as they are in the file',
-          }),
-        ),
-        notCompared: Schema.optional(
-          Schema.Int.annotate({
-            description:
-              'How many of its linked numbers have a source that was changed and not compared yet. They may be right. fetch compares them',
-          }),
-        ),
+        notCurrent: Schema.optional(Schema.Int).annotate({
+          description:
+            'How many linked numbers of this file are known not to be what their source says now. The text shows them as they are in the file',
+        }),
+        notCompared: Schema.optional(Schema.Int).annotate({
+          description:
+            'How many of its linked numbers have a source that was changed and not compared yet. They may be right. fetch compares them',
+        }),
         ...lately,
       }),
     ),

@@ -18,9 +18,9 @@ export const linkTo = defineEdit<DeckReader, Deck>()({
   input: taking({
     ...LinkInput.fields,
     at: At.annotate({ description: 'A shape or a cell of a table, such as "Slide 3/Text 2" or "Slide 3/Table 4/B2"' }),
-    part: Schema.optional(
-      TextPart.annotate({ description: 'The words that the number replaces. Left out, an empty box or a whole cell' }),
-    ),
+    part: Schema.optional(TextPart).annotate({
+      description: 'The words that the number replaces. Left out, an empty box or a whole cell',
+    }),
   }),
   resolve: (deck, { at, part, ...asked }, context) => {
     const place = textAt(deck, at)

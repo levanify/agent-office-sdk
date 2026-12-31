@@ -8,14 +8,12 @@ export const hyperlinks = Schema.optional(
         description: 'A permitted address or the current slide destination, such as Slide 3',
       }),
       tip: Schema.optional(Schema.String),
-      part: Schema.optional(
-        giving({ from: Schema.Natural, to: Schema.Natural }).annotate({
-          description: 'Text offsets from zero, excluding the end. Omitted for a whole shape',
-        }),
-      ),
+      part: Schema.optional(giving({ from: Schema.Natural, to: Schema.Natural })).annotate({
+        description: 'Text offsets from zero, excluding the end. Omitted for a whole shape',
+      }),
     }),
-  ).annotate({ description: 'Links on the requested slide shape or table cell' }),
-)
+  ),
+).annotate({ description: 'Links on the requested slide shape or table cell' })
 
 const navigationAction = Schema.Union([
   giving({ slide: Schema.String }),
@@ -23,7 +21,7 @@ const navigationAction = Schema.Union([
   giving({ sequence: Schema.Array(Schema.String) }),
 ])
 export const navigation = Schema.optional(
-  giving({ click: Schema.optional(navigationAction), hover: Schema.optional(navigationAction) }).annotate({
-    description: 'Internal slide actions on this shape',
-  }),
-)
+  giving({ click: Schema.optional(navigationAction), hover: Schema.optional(navigationAction) }),
+).annotate({
+  description: 'Internal slide actions on this shape',
+})

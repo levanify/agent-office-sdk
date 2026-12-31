@@ -26,7 +26,7 @@ export const setHyperlink = defineEdit<DeckReader, Deck>()({
       description: 'https://..., mailto:..., or a slide such as "Slide 4"',
     }),
     tip: Schema.optional(Schema.String.check(Schema.isMaxLength(255))),
-    whole: Schema.optional(Schema.Boolean.annotate({ description: 'The shape itself, and not its text' })),
+    whole: Schema.optional(Schema.Boolean).annotate({ description: 'The shape itself, and not its text' }),
   }),
   resolve: (deck, input) => {
     const jump =

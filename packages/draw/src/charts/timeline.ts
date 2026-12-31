@@ -22,10 +22,10 @@ export const Timeline = taking({
   end: date,
   scale: Schema.Literals(['day', 'week', 'month', 'quarter', 'year']),
   fiscalStartMonth: Schema.optional(
-    Schema.Int.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(12)).annotate({
-      description: 'Fiscal start month. End year names the year. Omit for calendar periods.',
-    }),
-  ),
+    Schema.Int.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(12)),
+  ).annotate({
+    description: 'Fiscal start month. End year names the year. Omit for calendar periods.',
+  }),
   locale: Schema.optional(Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(40))),
   today: Schema.optional(date),
   guides: Schema.optional(Schema.Array(guide).check(Schema.isMaxLength(32))),

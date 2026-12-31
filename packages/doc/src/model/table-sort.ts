@@ -16,25 +16,23 @@ export const TableSort = taking({
         description: 'One-based column number',
       }),
       direction: Schema.Literals(['ascending', 'descending']),
-      type: Schema.optional(
-        Schema.Literals(['auto', 'number', 'text']).annotate({
-          description: 'Auto orders numbers before words. Blank keys always come last. Number refuses words.',
-        }),
-      ),
+      type: Schema.optional(Schema.Literals(['auto', 'number', 'text'])).annotate({
+        description: 'Auto orders numbers before words. Blank keys always come last. Number refuses words.',
+      }),
     }),
   )
     .check(Schema.isMinLength(1), Schema.isMaxLength(63))
     .annotate({
       description: 'Order by these columns in priority order. Preserve ties and move vertically merged rows together.',
     }),
-  locale: Schema.optional(
-    Schema.Literals(['en-US', 'de-DE', 'fr-FR']).annotate({ description: 'Numeric punctuation, default en-US' }),
-  ),
+  locale: Schema.optional(Schema.Literals(['en-US', 'de-DE', 'fr-FR'])).annotate({
+    description: 'Numeric punctuation, default en-US',
+  }),
   header: Schema.optional(
-    Schema.Int.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(32767)).annotate({
-      description: 'Protect this many leading rows, including repeated and styled headings. Marked totals stay last.',
-    }),
-  ),
+    Schema.Int.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(32767)),
+  ).annotate({
+    description: 'Protect this many leading rows, including repeated and styled headings. Marked totals stay last.',
+  }),
 }).annotate({ description: 'Sort complete rows without other layout options. Use the first row in each merged group.' })
 export type TableSort = typeof TableSort.Type
 type Order = TableSort['columns'][number]

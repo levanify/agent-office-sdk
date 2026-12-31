@@ -8,7 +8,7 @@ export const RunInput = Schema.Union([
   taking({
     text,
     style: Schema.optional(TextStyleInput),
-    named: Schema.optional(Schema.String.check(Schema.isMaxLength(200)).annotate({ description: 'A character style' })),
+    named: Schema.optional(Schema.String.check(Schema.isMaxLength(200))).annotate({ description: 'A character style' }),
     link: Schema.optional(Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(4_000))),
   }),
   taking({ linked: LinkedNumber, style: Schema.optional(TextStyleInput) }),
@@ -27,11 +27,9 @@ export const Words = Schema.Union([
 export type Words = typeof Words.Type
 export const ParagraphInput = taking({
   paragraph: Words,
-  named: Schema.optional(
-    Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(200)).annotate({
-      description: 'A named style, such as "Heading 1", "Quote" or "Title"',
-    }),
-  ),
+  named: Schema.optional(Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(200))).annotate({
+    description: 'A named style, such as "Heading 1", "Quote" or "Title"',
+  }),
   style: Schema.optional(ParagraphStyleInput),
   text: Schema.optional(TextStyleInput),
 })
@@ -68,20 +66,18 @@ export const cellWords = (input: CellInput): CellWords =>
   typeof input === 'string' ? { text: input } : 'linked' in input ? { text: [input] } : input
 export const TableOptions = taking({
   columnWidths: Schema.optional(
-    Schema.Array(Schema.Finite.check(Schema.isGreaterThanOrEqualTo(4), Schema.isLessThanOrEqualTo(1_584)))
-      .check(Schema.isMaxLength(63))
-      .annotate({ description: 'Points. Left out, they follow the text' }),
-  ),
+    Schema.Array(Schema.Finite.check(Schema.isGreaterThanOrEqualTo(4), Schema.isLessThanOrEqualTo(1_584))).check(
+      Schema.isMaxLength(63),
+    ),
+  ).annotate({ description: 'Points. Left out, they follow the text' }),
   headingRows: byDefault(
     Schema.Int.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(20)),
     1,
   ).annotate({ description: 'How many rows from the top repeat on each page' }),
   totalRow: byDefault(Schema.Boolean, false).annotate({ description: 'The last row is a total' }),
-  style: Schema.optional(
-    Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(200)).annotate({
-      description: 'A table style of this document',
-    }),
-  ),
+  style: Schema.optional(Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(200))).annotate({
+    description: 'A table style of this document',
+  }),
   align: Schema.optional(Schema.Literals(['left', 'centre', 'right'])),
 })
 export const TableInput = taking({
@@ -98,10 +94,10 @@ export const PictureInput = taking({
     description: 'What it shows, for people who cannot see it',
   }),
   width: Schema.optional(
-    Schema.Finite.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(1_584)).annotate({
-      description: 'Points',
-    }),
-  ),
+    Schema.Finite.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(1_584)),
+  ).annotate({
+    description: 'Points',
+  }),
   height: Schema.optional(Schema.Finite.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(1_584))),
   align: Schema.optional(Schema.Literals(['left', 'centre', 'right'])),
 })

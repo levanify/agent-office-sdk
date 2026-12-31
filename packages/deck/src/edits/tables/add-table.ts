@@ -38,16 +38,12 @@ export const addTable = defineEdit<DeckReader, Deck>()({
     columns: Schema.optional(Schema.Int.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(75))),
     content: Schema.optional(Texts),
     source: Schema.optional(TableSource),
-    columnWidths: Schema.optional(
-      Schema.Array(size)
-        .check(Schema.isMinLength(1), Schema.isMaxLength(75))
-        .annotate({ description: 'Shares of the width' }),
-    ),
-    style: Schema.optional(
-      Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(200)).annotate({
-        description: 'Defaults to deck table style or dark header with thin lines.',
-      }),
-    ),
+    columnWidths: Schema.optional(Schema.Array(size).check(Schema.isMinLength(1), Schema.isMaxLength(75))).annotate({
+      description: 'Shares of the width',
+    }),
+    style: Schema.optional(Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(200))).annotate({
+      description: 'Defaults to deck table style or dark header with thin lines.',
+    }),
     headingRow: byDefault(Schema.Boolean, true),
     bandedRows: byDefault(Schema.Boolean, true),
     totalRow: byDefault(Schema.Boolean, false).annotate({

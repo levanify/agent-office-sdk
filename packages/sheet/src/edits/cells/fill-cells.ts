@@ -21,17 +21,13 @@ export const fillCells = defineEdit<WorkbookReader, Workbook>()({
       description: 'The cells to fill from together with the cells to fill, such as Revenue!C3:C20',
     }),
     direction: Schema.Literals(['down', 'right', 'up', 'left']),
-    mode: Schema.optional(
-      Schema.Literals(['copy', 'series']).annotate({
-        description:
-          'copy repeats what is there, and is the default. series goes on counting: numbers, dates, months, Q1',
-      }),
-    ),
-    from: Schema.optional(
-      Schema.Int.check(Schema.isGreaterThanOrEqualTo(1)).annotate({
-        description: 'How many rows or columns to fill from, when it is not clear',
-      }),
-    ),
+    mode: Schema.optional(Schema.Literals(['copy', 'series'])).annotate({
+      description:
+        'copy repeats what is there, and is the default. series goes on counting: numbers, dates, months, Q1',
+    }),
+    from: Schema.optional(Schema.Int.check(Schema.isGreaterThanOrEqualTo(1))).annotate({
+      description: 'How many rows or columns to fill from, when it is not clear',
+    }),
     linksMayGo: LinksMayGo,
     oldIsFine: OldIsFine,
   }),

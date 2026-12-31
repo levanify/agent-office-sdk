@@ -25,11 +25,9 @@ export const clearCells = defineEdit<WorkbookReader, Workbook>()({
   says: 'Empty cells. The cells stay where they are',
   input: taking({
     range: RangeAddress,
-    what: Schema.optional(
-      Schema.Literals(cleared).annotate({
-        description: 'content is the default, and keeps the look. spaces does what TRIM does to typed text, in place',
-      }),
-    ),
+    what: Schema.optional(Schema.Literals(cleared)).annotate({
+      description: 'content is the default, and keeps the look. spaces does what TRIM does to typed text, in place',
+    }),
     linksMayGo: LinksMayGo,
   }),
   stored: record({ sheet: SheetId, area: Area, what: Schema.Literals(cleared), linksMayGo: Schema.optional(MayGo) }),

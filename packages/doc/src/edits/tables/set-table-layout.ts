@@ -39,35 +39,33 @@ export const setTableLayout = defineEdit<DocReader, Doc>()({
         from: Schema.Union([Schema.Int.check(Schema.isGreaterThanOrEqualTo(1)), cellId]),
         count: Schema.optional(Schema.Int.check(Schema.isGreaterThanOrEqualTo(1))),
         to: Schema.Int.check(Schema.isGreaterThanOrEqualTo(1)),
-      }).annotate({
-        description:
-          'Move a block of rows or columns before applying formatting. From and to are one-based starting positions before and after the move. From may instead be a cell ID within this table. Count defaults to one. Move merged cells intact.',
       }),
-    ),
+    ).annotate({
+      description:
+        'Move a block of rows or columns before applying formatting. From and to are one-based starting positions before and after the move. From may instead be a cell ID within this table. Count defaults to one. Move merged cells intact.',
+    }),
     table: At,
     columnWidths: sizes.annotate({ description: 'In points. null leaves one as it is' }),
     rowHeights: sizes.annotate({ description: 'In points. A row still grows with its text. null leaves one as it is' }),
     headingRows: Schema.optional(
-      Schema.Int.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(20)).annotate({
-        description: 'How many rows from the top repeat on each page',
-      }),
-    ),
-    style: Schema.optional(
-      Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(200)).annotate({
-        description: 'A table style of this document, such as "Table Grid"',
-      }),
-    ),
+      Schema.Int.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(20)),
+    ).annotate({
+      description: 'How many rows from the top repeat on each page',
+    }),
+    style: Schema.optional(Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(200))).annotate({
+      description: 'A table style of this document, such as "Table Grid"',
+    }),
     align: Schema.optional(Schema.Literals(['left', 'centre', 'right'])),
-    rowsMayBreak: Schema.optional(Schema.Boolean.annotate({ description: 'Whether a row may go on over two pages' })),
+    rowsMayBreak: Schema.optional(Schema.Boolean).annotate({ description: 'Whether a row may go on over two pages' }),
     headingRow: Schema.optional(Schema.Boolean),
     totalRow: Schema.optional(Schema.Boolean),
     firstColumn: Schema.optional(Schema.Boolean),
     lastColumn: Schema.optional(Schema.Boolean),
     bandedRows: Schema.optional(Schema.Boolean),
     bandedColumns: Schema.optional(Schema.Boolean),
-    mayBeWider: Schema.optional(
-      Schema.Boolean.annotate({ description: 'Yes if the table may be wider than the text' }),
-    ),
+    mayBeWider: Schema.optional(Schema.Boolean).annotate({
+      description: 'Yes if the table may be wider than the text',
+    }),
   }),
   resolve: (doc, input, context) => {
     const at = tableAt(doc, input.table),

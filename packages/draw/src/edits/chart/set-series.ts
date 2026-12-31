@@ -34,22 +34,20 @@ const FadeInput = Schema.optional(
       to: ChartColour,
       angle: Schema.optional(Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(359))),
     }),
-  ).annotate({ description: 'Fade, downwards by default' }),
-)
+  ),
+).annotate({ description: 'Fade, downwards by default' })
 const Point = taking({
   point: PointRef,
   colour: Schema.optional(Schema.NullOr(ColourOrNone)),
   fade: FadeInput,
   label: Schema.optional(
-    Schema.NullOr(Schema.Union([Schema.String.check(Schema.isMaxLength(2_000)), LabelLook])).annotate({
-      description: 'null removes it',
-    }),
-  ),
-  apart: Schema.optional(
-    Schema.Int.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(400)).annotate({
-      description: 'Pie slice offset',
-    }),
-  ),
+    Schema.NullOr(Schema.Union([Schema.String.check(Schema.isMaxLength(2_000)), LabelLook])),
+  ).annotate({
+    description: 'null removes it',
+  }),
+  apart: Schema.optional(Schema.Int.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(400))).annotate({
+    description: 'Pie slice offset',
+  }),
 })
 export const SeriesErrors = Schema.Union([
   taking({ plus: Amounts, minus: Amounts }),
@@ -60,15 +58,13 @@ const FitInput = Schema.Union([
   Schema.Literals(fitKinds),
   taking({
     kind: Schema.Literals(fitKinds),
-    order: Schema.optional(
-      Schema.Int.check(Schema.isGreaterThanOrEqualTo(2), Schema.isLessThanOrEqualTo(6)).annotate({
-        description: 'For polynomial',
-      }),
-    ),
-    over: Schema.optional(
-      Schema.Int.check(Schema.isGreaterThanOrEqualTo(2), Schema.isLessThanOrEqualTo(255)).annotate({
+    order: Schema.optional(Schema.Int.check(Schema.isGreaterThanOrEqualTo(2), Schema.isLessThanOrEqualTo(6))).annotate({
+      description: 'For polynomial',
+    }),
+    over: Schema.optional(Schema.Int.check(Schema.isGreaterThanOrEqualTo(2), Schema.isLessThanOrEqualTo(255))).annotate(
+      {
         description: 'For moving_average',
-      }),
+      },
     ),
     name: Schema.optional(Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(255))),
     ...LineLook.fields,
@@ -78,13 +74,13 @@ export const SeriesInput = taking({
   chart: ChartAt,
   series: Schema.Union([Schema.Literal('all'), SeriesRef]).annotate({ description: 'Name, number or all' }),
   name: Schema.optional(Schema.NullOr(Schema.String.check(Schema.isMaxLength(2_000)))),
-  kind: Schema.optional(
-    Schema.Literals(plainChartKinds).annotate({ description: 'Use column, line or area for one series' }),
-  ),
-  data: Schema.optional(
-    ChartSource.annotate({ description: 'Kind changes only. Supply x/y for scatter, labels to leave it' }),
-  ),
-  mayLose: Schema.optional(Schema.Boolean.annotate({ description: 'Kind change may drop fits, errors and gaps' })),
+  kind: Schema.optional(Schema.Literals(plainChartKinds)).annotate({
+    description: 'Use column, line or area for one series',
+  }),
+  data: Schema.optional(ChartSource).annotate({
+    description: 'Kind changes only. Supply x/y for scatter, labels to leave it',
+  }),
+  mayLose: Schema.optional(Schema.Boolean).annotate({ description: 'Kind change may drop fits, errors and gaps' }),
   axis: Schema.optional(Schema.Literals(['first', 'second'])),
   ...LineLook.fields,
   colour: Schema.optional(ColourOrNone),
@@ -94,10 +90,10 @@ export const SeriesInput = taking({
   ),
   markerSize: Schema.optional(Schema.Int.check(Schema.isGreaterThanOrEqualTo(2), Schema.isLessThanOrEqualTo(72))),
   smooth: Schema.optional(Schema.Boolean),
-  lineBlanks: Schema.optional(
-    Schema.NullOr(Schema.Literals(lineBlanks)).annotate({ description: 'One unstacked line. null: chart setting' }),
-  ),
-  fit: Schema.optional(Schema.NullOr(FitInput).annotate({ description: 'Trend line. null removes all' })),
+  lineBlanks: Schema.optional(Schema.NullOr(Schema.Literals(lineBlanks))).annotate({
+    description: 'One unstacked line. null: chart setting',
+  }),
+  fit: Schema.optional(Schema.NullOr(FitInput)).annotate({ description: 'Trend line. null removes all' }),
   errors: Schema.optional(Schema.NullOr(SeriesErrors)),
   labels: Schema.optional(Schema.NullOr(LabelLook)),
   labelTexts: Schema.optional(Schema.NullOr(Values)),

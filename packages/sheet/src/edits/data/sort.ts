@@ -34,9 +34,9 @@ export const sort = defineEdit<WorkbookReader, Workbook>()({
         font: colour,
       }),
     ).check(Schema.isMinLength(1), Schema.isMaxLength(64)),
-    headings: Schema.optional(
-      Schema.Boolean.annotate({ description: 'Whether the first row holds headings, which stay. true is the default' }),
-    ),
+    headings: Schema.optional(Schema.Boolean).annotate({
+      description: 'Whether the first row holds headings, which stay. true is the default',
+    }),
     oldIsFine: OldIsFine,
   }),
   stored: record({

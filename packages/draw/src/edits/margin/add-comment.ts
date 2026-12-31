@@ -26,9 +26,9 @@ export const addComment = defineEdit<HasMargin, WritesMargin>()({
   input: taking({
     at: At,
     text: Words,
-    notify: Schema.optional(
-      Schema.Array(Schema.String).check(Schema.isMaxLength(50)).annotate({ description: 'The IDs of people to tell' }),
-    ),
+    notify: Schema.optional(Schema.Array(Schema.String).check(Schema.isMaxLength(50))).annotate({
+      description: 'The IDs of people to tell',
+    }),
   }),
   stored: record({
     id: CommentId,

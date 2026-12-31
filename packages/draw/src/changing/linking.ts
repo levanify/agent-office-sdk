@@ -24,14 +24,12 @@ export const LinkedNumber = taking({
   address: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(2_000)).annotate({
     description: 'Where it is in that file, such as Model!C12',
   }),
-  format: Schema.optional(
-    Schema.String.check(Schema.isMaxLength(255)).annotate({
-      description: 'Excel format like #,##0.0. Omit to match the source.',
-    }),
-  ),
-  oldIsFine: Schema.optional(
-    Schema.Boolean.annotate({ description: 'True requires user consent to link stale or possibly stale numbers.' }),
-  ),
+  format: Schema.optional(Schema.String.check(Schema.isMaxLength(255))).annotate({
+    description: 'Excel format like #,##0.0. Omit to match the source.',
+  }),
+  oldIsFine: Schema.optional(Schema.Boolean).annotate({
+    description: 'True requires user consent to link stale or possibly stale numbers.',
+  }),
 }).annotate({ description: 'One cell of a spreadsheet. Its number is shown here and stays linked to it' })
 export type LinkedNumber = typeof LinkedNumber.Type
 export const LinkInput = taking({ at: At, ...LinkedNumber.fields })

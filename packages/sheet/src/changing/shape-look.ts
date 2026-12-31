@@ -41,10 +41,10 @@ export const ShapeLook = taking(
               Schema.isMaxLength(10),
             ),
             angle: Schema.optional(
-              Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(360)).annotate({
-                description: '90 runs down',
-              }),
-            ),
+              Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(360)),
+            ).annotate({
+              description: '90 runs down',
+            }),
           }),
         ]),
       ).annotate({ description: 'null leaves it empty' }),

@@ -9,9 +9,9 @@ const requestId = Schema.String.check(Schema.isPattern(/^[A-Za-z0-9_-]{8,64}$/))
 })
 const scalar = Schema.Union([Schema.String.check(Schema.isMaxLength(2_000)), Schema.Finite, Schema.Null])
 const recipient = taking({
-  name: Schema.optional(
-    Schema.String.check(Schema.isMaxLength(200)).annotate({ description: 'File name without an ending.' }),
-  ),
+  name: Schema.optional(Schema.String.check(Schema.isMaxLength(200))).annotate({
+    description: 'File name without an ending.',
+  }),
   values: Schema.Record(
     Schema.String,
     Schema.Union([scalar, Schema.Array(Schema.Record(Schema.String, scalar)).check(Schema.isMaxLength(500))]),

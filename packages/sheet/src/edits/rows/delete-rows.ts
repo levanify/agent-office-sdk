@@ -27,9 +27,9 @@ export const deleteRows = defineEdit<WorkbookReader, Workbook>()({
     rows: Schema.Union([RangeAddress, Schema.Array(RangeAddress).check(Schema.isMinLength(1))]).annotate({
       description: 'Such as Revenue!5:7, or several on one sheet',
     }),
-    duplicates: Schema.optional(
-      duplicateKeys.annotate({ description: 'For a cell range. Preview with fetch object and duplicates' }),
-    ),
+    duplicates: Schema.optional(duplicateKeys).annotate({
+      description: 'For a cell range. Preview with fetch object and duplicates',
+    }),
   }),
   stored: record({
     sheet: SheetId,

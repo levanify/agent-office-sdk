@@ -9,9 +9,9 @@ export const merge = writes({
   input: taking({
     id,
     draft: id,
-    review: Schema.optional(
-      id.annotate({ description: 'Revision set from fetch draft. Refuse if a reviewed version changed' }),
-    ),
+    review: Schema.optional(id).annotate({
+      description: 'Revision set from fetch draft. Refuse if a reviewed version changed',
+    }),
     baseRevision: version,
     close: byDefault(Schema.Boolean, false),
     changeId: callId,

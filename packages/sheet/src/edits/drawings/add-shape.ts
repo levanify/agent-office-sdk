@@ -15,10 +15,10 @@ import type { WorkbookReader } from '../../model/workbook.ts'
 import { undoable } from '../undo/put-back.ts'
 
 const size = Schema.optional(
-    Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(20_000)).annotate({
-      description: 'Points',
-    }),
-  ),
+    Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(20_000)),
+  ).annotate({
+    description: 'Points',
+  }),
   name = Schema.optional(Schema.Trim.check(Schema.isMinLength(1), Schema.isMaxLength(200)))
 const offset = Schema.optional(Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(5_000)))
 const Preset = Schema.String.check(

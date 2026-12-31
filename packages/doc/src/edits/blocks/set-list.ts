@@ -22,15 +22,15 @@ export const setList = defineEdit<DocReader, Doc>()({
     paragraphs: Schema.Array(At).check(Schema.isMinLength(1), Schema.isMaxLength(5_000)),
     list: Schema.optional(BulletInput),
     level: Schema.optional(Schema.Int.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(9))),
-    checked: Schema.optional(
-      Schema.Boolean.annotate({ description: 'Set the completion state of one list paragraph' }),
-    ),
-    continues: Schema.optional(At.annotate({ description: 'A paragraph of the list that these should go on with' })),
+    checked: Schema.optional(Schema.Boolean).annotate({
+      description: 'Set the completion state of one list paragraph',
+    }),
+    continues: Schema.optional(At).annotate({ description: 'A paragraph of the list that these should go on with' }),
     restartAt: Schema.optional(
-      Schema.Int.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(32_767)).annotate({
-        description: 'The first of these gets this number, and the rest of its list follows',
-      }),
-    ),
+      Schema.Int.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(32_767)),
+    ).annotate({
+      description: 'The first of these gets this number, and the rest of its list follows',
+    }),
   }),
   resolve: (doc, input, context) => {
     if (input.list !== undefined && input.continues !== undefined)

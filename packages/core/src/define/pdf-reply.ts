@@ -11,8 +11,8 @@ const imagePosition = giving({
       y: Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThan(1)),
       width: Schema.Finite.check(Schema.isGreaterThan(0), Schema.isLessThanOrEqualTo(1)),
       height: Schema.Finite.check(Schema.isGreaterThan(0), Schema.isLessThanOrEqualTo(1)),
-    }).annotate({ description: 'Visible rectangle as fractions of the full picture from its top left' }),
-  ),
+    }),
+  ).annotate({ description: 'Visible rectangle as fractions of the full picture from its top left' }),
   id: Schema.String.check(Schema.isMaxLength(64), Schema.isPattern(/^i_[0-9A-Za-z]+$/)),
   angle: Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThan(360)),
   matrix: listOf(Schema.Finite).check(Schema.isBetweenLength(6, 6)),
@@ -61,15 +61,15 @@ export const pdfReply = giving({
       italic: Schema.Boolean,
       angle: Schema.Finite,
       paragraph: Schema.String.check(Schema.isMaxLength(20)),
-    }).annotate({ description: 'One line of page text with its box in points from the visible top left' }),
-  ),
+    }),
+  ).annotate({ description: 'One line of page text with its box in points from the visible top left' }),
   picture: Schema.optional(
     giving({
       box: area,
       pixels: giving({ width: Schema.Natural, height: Schema.Natural }),
       angle: Schema.Finite,
-    }).annotate({ description: 'One picture on the page with its box in points from the visible top left' }),
-  ),
+    }),
+  ).annotate({ description: 'One picture on the page with its box in points from the visible top left' }),
   review: Schema.optional(
     giving({
       thread: Schema.String.check(Schema.isPattern(/^t_[ak][1-9][0-9]{0,8}$/)),
@@ -77,10 +77,10 @@ export const pdfReply = giving({
       kind: Schema.Literals(['highlight', 'underline', 'strike', 'ink', 'stamp']),
       state: reviewState,
       entries: listOf(reviewEntry).check(Schema.isMaxLength(64)),
-    }).annotate({
-      description: 'Ordered replies and review decisions from the file. Imported display names do not verify identity.',
     }),
-  ),
+  ).annotate({
+    description: 'Ordered replies and review decisions from the file. Imported display names do not verify identity.',
+  }),
   annotation: Schema.optional(
     oneBy('kind', [
       giving({
@@ -106,13 +106,13 @@ export const pdfReply = giving({
           height: Schema.Finite.check(Schema.isGreaterThan(0)),
         }),
       }),
-    ]).annotate({
-      description: 'Ink or a visual stamp in displayed page points. A stamp is not a verified signature.',
-    }),
-  ),
-  field: Schema.optional(
-    pdfField.annotate({ description: 'One AcroForm field with all visible widgets in original PDF coordinates' }),
-  ),
+    ]),
+  ).annotate({
+    description: 'Ink or a visual stamp in displayed page points. A stamp is not a verified signature.',
+  }),
+  field: Schema.optional(pdfField).annotate({
+    description: 'One AcroForm field with all visible widgets in original PDF coordinates',
+  }),
   markup: Schema.optional(
     giving({
       kind: Schema.Literals(['highlight', 'underline', 'strike']),
@@ -124,8 +124,8 @@ export const pdfReply = giving({
         Schema.isMinLength(1),
         Schema.isMaxLength(256),
       ),
-    }).annotate({ description: 'Text markup over visible glyphs in displayed page points' }),
-  ),
+    }),
+  ).annotate({ description: 'Text markup over visible glyphs in displayed page points' }),
   placement: Schema.optional(
     giving({
       clip: Schema.optional(
@@ -134,10 +134,10 @@ export const pdfReply = giving({
           y: Schema.Natural,
           width: Schema.Int.check(Schema.isGreaterThan(0)),
           height: Schema.Int.check(Schema.isGreaterThan(0)),
-        }).annotate({
-          description: 'A reversible crop in source pixels from the top left. The full image remains recoverable.',
         }),
-      ),
+      ).annotate({
+        description: 'A reversible crop in source pixels from the top left. The full image remains recoverable.',
+      }),
       box: giving({
         x: Schema.Natural,
         y: Schema.Natural,
@@ -149,14 +149,14 @@ export const pdfReply = giving({
         height: Schema.Int.check(Schema.isGreaterThan(0)),
       }),
       angle: Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThan(360)),
-    }).annotate({
-      description:
-        'Managed picture box from the crop top left before page rotation, intrinsic pixel size and clockwise angle',
     }),
-  ),
-  run: Schema.optional(
-    importedText.annotate({ description: 'Visible editable imported text, original font and point size' }),
-  ),
+  ).annotate({
+    description:
+      'Managed picture box from the crop top left before page rotation, intrinsic pixel size and clockwise angle',
+  }),
+  run: Schema.optional(importedText).annotate({
+    description: 'Visible editable imported text, original font and point size',
+  }),
   hit: Schema.optional(
     giving({
       runId: Schema.String.check(Schema.isPattern(/^r_[0-9A-Za-z]+$/)),
@@ -171,11 +171,11 @@ export const pdfReply = giving({
         Schema.isMinLength(1),
         Schema.isMaxLength(256),
       ),
-    }).annotate({
-      description:
-        'Reviewed imported glyphs, offsets, font and width. Apply the complete ordered hit list at this revision.',
     }),
-  ),
+  ).annotate({
+    description:
+      'Reviewed imported glyphs, offsets, font and width. Apply the complete ordered hit list at this revision.',
+  }),
   story: Schema.optional(
     giving({
       box: giving({
@@ -196,11 +196,11 @@ export const pdfReply = giving({
           width: Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0)),
         }),
       ).check(Schema.isMinLength(1), Schema.isMaxLength(128)),
-    }).annotate({
-      description:
-        'Editable Courier story with box and baselines measured in points from the visible top left, and end-exclusive ranges',
     }),
-  ),
+  ).annotate({
+    description:
+      'Editable Courier story with box and baselines measured in points from the visible top left, and end-exclusive ranges',
+  }),
   arrangement: Schema.optional(
     giving({
       bates: Schema.optional(Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(33))),
@@ -231,10 +231,10 @@ export const pdfReply = giving({
               padding: Schema.Int.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(9)),
             }),
           }),
-        }).annotate({
-          description: 'Resolved running text plus the template for all pages or only pages where it appears',
         }),
-      ),
+      ).annotate({
+        description: 'Resolved running text plus the template for all pages or only pages where it appears',
+      }),
       angle: Schema.Int.check(
         Schema.isGreaterThanOrEqualTo(0),
         Schema.isLessThanOrEqualTo(270),
@@ -247,11 +247,11 @@ export const pdfReply = giving({
       links: listOf(Schema.String).check(Schema.isMaxLength(4096)),
       destinations: listOf(Schema.String).check(Schema.isMaxLength(4096)),
       fields: Schema.Literals(['none', 'unsupported']),
-    }).annotate({
-      description:
-        'Effective page orientation, PDF crop and user unit, incoming bookmark numbers, annotation IDs and named destinations, and form handling status',
     }),
-  ),
+  ).annotate({
+    description:
+      'Effective page orientation, PDF crop and user unit, incoming bookmark numbers, annotation IDs and named destinations, and form handling status',
+  }),
   link: Schema.optional(
     giving({
       target: Schema.optional(Schema.Int.check(Schema.isGreaterThan(0))),
@@ -262,23 +262,20 @@ export const pdfReply = giving({
         Schema.isBetweenLength(4, 4),
         Schema.makeFilter((values) => (values[2] ?? 0) > 0 && (values[3] ?? 0) > 0),
       ),
-    })
-      .check(
-        Schema.makeFilter((item) =>
-          item.url === undefined ? item.target !== undefined : item.target === undefined && item.name === undefined,
-        ),
-      )
-      .annotate({
-        description:
-          'Page, named or passive web destination and visible left, top, width and height in displayed points',
-      }),
-  ),
+    }).check(
+      Schema.makeFilter((item) =>
+        item.url === undefined ? item.target !== undefined : item.target === undefined && item.name === undefined,
+      ),
+    ),
+  ).annotate({
+    description: 'Page, named or passive web destination and visible left, top, width and height in displayed points',
+  }),
   bookmark: Schema.optional(
     giving({
       title: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(200)),
       depth: Schema.Int.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(15)),
-    }).annotate({ description: 'Bookmark title and zero-based outline depth, in reading order' }),
-  ),
+    }),
+  ).annotate({ description: 'Bookmark title and zero-based outline depth, in reading order' }),
   letters: Schema.optional(
     giving({
       text: Schema.String.check(Schema.isMaxLength(20000)),
@@ -287,11 +284,11 @@ export const pdfReply = giving({
       height: Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0)),
       at: listOf(Schema.Finite),
       countsSpaces: Schema.Boolean,
-    }).annotate({
-      description:
-        'One row of selectable letters: the left edge of every character, then the right edge of the last, in points from the visible top left. start is the number of letters before it on the page, with spaces only when countsSpaces is true',
     }),
-  ),
+  ).annotate({
+    description:
+      'One row of selectable letters: the left edge of every character, then the right edge of the last, in points from the visible top left. start is the number of letters before it on the page, with spaces only when countsSpaces is true',
+  }),
   match: Schema.optional(
     giving({
       text: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(256)),
@@ -299,13 +296,11 @@ export const pdfReply = giving({
         Schema.isMinLength(1),
         Schema.isMaxLength(256),
       ),
-    }).annotate({ description: 'Visible matched text and one quadrilateral per glyph in displayed PDF page points' }),
-  ),
-  images: Schema.optional(
-    listOf(imagePosition).check(Schema.isMaxLength(128)).annotate({
-      description: 'Managed picture ID, local clockwise angle and unit square to page drawing matrix in painting order',
     }),
-  ),
+  ).annotate({ description: 'Visible matched text and one quadrilateral per glyph in displayed PDF page points' }),
+  images: Schema.optional(listOf(imagePosition).check(Schema.isMaxLength(128))).annotate({
+    description: 'Managed picture ID, local clockwise angle and unit square to page drawing matrix in painting order',
+  }),
   page: Schema.Int.check(Schema.isGreaterThan(0)),
   width: Schema.Finite.check(Schema.isGreaterThan(0)),
   height: Schema.Finite.check(Schema.isGreaterThan(0)),

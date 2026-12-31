@@ -31,11 +31,9 @@ export const addPicture = defineEdit<DeckReader, Deck>()({
     description: Schema.String.check(Schema.isMaxLength(10_000)).annotate({
       description: 'What it shows, for people who cannot see it',
     }),
-    position: Schema.optional(
-      taking({ x: Schema.Finite, y: Schema.Finite, width: size, height: size }).annotate({
-        description: 'In points. With one size the other follows. Left out means the middle of the slide',
-      }),
-    ),
+    position: Schema.optional(taking({ x: Schema.Finite, y: Schema.Finite, width: size, height: size })).annotate({
+      description: 'In points. With one size the other follows. Left out means the middle of the slide',
+    }),
     name: Schema.optional(ShapeName),
   }),
   resolve: (deck, input, context) => {

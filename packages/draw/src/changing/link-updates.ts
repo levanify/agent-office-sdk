@@ -13,17 +13,18 @@ export const UpdateInput = taking({
     Schema.Literal('all'),
     Schema.Array(At).check(Schema.isMinLength(1), Schema.isMaxLength(500)),
   ]).annotate({ description: 'Link places, IDs or all. All skips missing, renamed or inaccessible sources.' }),
-  oldIsFine: Schema.optional(
-    Schema.Boolean.annotate({ description: 'Only with human approval of stale, possibly stale or relabelled values.' }),
-  ),
+  oldIsFine: Schema.optional(Schema.Boolean).annotate({
+    description: 'Only with human approval of stale, possibly stale or relabelled values.',
+  }),
 })
 export const ReviewedUpdateInput = taking({
   ...UpdateInput.fields,
   sourceRevisions: Schema.optional(
-    Schema.Array(taking({ artifact: LinkedNumber.fields.artifact, revision: Schema.Natural }))
-      .check(Schema.isMinLength(1), Schema.isMaxLength(500))
-      .annotate({ description: 'Named links only. List each source once. Any revision mismatch cancels all updates.' }),
-  ),
+    Schema.Array(taking({ artifact: LinkedNumber.fields.artifact, revision: Schema.Natural })).check(
+      Schema.isMinLength(1),
+      Schema.isMaxLength(500),
+    ),
+  ).annotate({ description: 'Named links only. List each source once. Any revision mismatch cancels all updates.' }),
 })
 export const UpdatedLinks = record({ links: listOf(Link), charts: Schema.optional(listOf(ChartStep)) })
 export type UpdatedLinks = typeof UpdatedLinks.Type
