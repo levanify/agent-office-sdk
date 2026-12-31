@@ -1,4 +1,4 @@
-import { Cause, Deferred, Effect, Option, Schema } from 'effect'
+import { Cause, Deferred, Effect, Option, Result, Schema } from 'effect'
 import type { Trouble } from '../artifacts/trouble.ts'
 import { WorkedOut } from './worked-out.ts'
 import { isRefusal, refuse, type Refusal } from '@office/core'
@@ -194,9 +194,10 @@ export class Keeper {
           files,
         }).pipe(
           Effect.flatMap((its) =>
-            Effect.catchIf(
+            Effect.catchFilter(
               run(its),
-              (error): error is E & NeedsWorker => error instanceof NeedsWorker && changedNothing(),
+              (error) =>
+                error instanceof NeedsWorker && changedNothing() ? Result.succeed(error) : Result.fail(error),
               (needs) => Effect.succeed(needs),
             ),
           ),
