@@ -11,11 +11,14 @@ export const cellsOf = async (who: Caller, id: string, place: string): Promise<r
   listIn(await who.read(id, { place }), 'cells', z.array(Any)).map((row) => row.map((cell) => cell['value'] ?? null))
 export async function toCell(page: Page, place: string): Promise<void> {
   const box = page.getByLabel('Go to a cell or a name'),
+    refused = page.getByRole('dialog', { name: 'That cannot be done' }),
     withinReach = (): Promise<void> => box.click({ trial: true })
+  await page.addLocatorHandler(refused, () => page.keyboard.press('Escape'))
   await withinReach()
   await box.fill(place)
   await box.press('Enter')
   await withinReach()
+  await page.removeLocatorHandler(refused)
 }
 export class Gate {
   #open: (() => void) | undefined
