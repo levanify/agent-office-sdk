@@ -22,7 +22,7 @@ import {
 const Entry = z.object({ text: z.string() })
 const slide = (title: string, where = 'end') => ({ edit: 'addSlide', layout: 'Title Only', where, title })
 describe('an agent and a colleague who save in the same moment, on two servers', () => {
-  let place: Place, one: Office, two: Office, acme: Company, mia: Caller, agent: Caller
+  let place: Place, one: Office, two: Office, acme: Company, mia: Caller, agent: Caller, other: Caller
   beforeAll(async () => {
     place = await makePlace()
     const types = await joinedTypes(fontFolder)
@@ -31,6 +31,7 @@ describe('an agent and a colleague who save in the same moment, on two servers',
     acme = await company(one, 'acme')
     mia = (await joins(one, acme, 'mia', 'editor')).on(two)
     agent = await agentOf(acme.boss)
+    other = (await agentOf(acme.boss, false, 'Second')).on(two)
   }, 120_000)
   afterAll(async () => {
     await two.close()
@@ -89,5 +90,16 @@ describe('an agent and a colleague who save in the same moment, on two servers',
     await paused.drop()
     expect(await its).toMatchObject({ refused: 'changed_since', message: saying('Costs') })
     expect(await titles(id)).toEqual(['Agenda', 'Cover', 'Revenue', 'Costs', 'Outlook 2027'])
+  }, 60_000)
+  it('E03 protects the slide of one agent from an insertion by another agent of the same person [cap:ACTION-EDIT]', async () => {
+    const id = await made(),
+      read = await agent.read(id)
+    good(await sends(other, id, await other.do('fetch', { id, what: 'outline' }), [slide('Cover', 'start')]))
+    const known = good(await sends(agent, id, read, [{ ...costs(3)[0], text: 'Outlook 2027' }]))
+    expect(await sends(agent, id, known, costs(2))).toMatchObject({
+      refused: 'changed_since',
+      message: saying('Costs'),
+    })
+    expect(await titles(id)).toEqual(['Cover', 'Revenue', 'Costs', 'Outlook 2027'])
   }, 60_000)
 })
