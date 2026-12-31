@@ -1488,11 +1488,6 @@
       "reason": "rust-trial"
     },
     {
-      "path": "packages/server/src/pictures/drawn-pictures.ts",
-      "digest": "78f66bbdb4d9a59ac5ecebd9314d9e77617fa6206a788b98ef1f7619c72feca3",
-      "reason": "large-models"
-    },
-    {
       "path": "packages/server/src/pictures/painter.ts",
       "digest": "5feead18c5083f70f3b30cc5e2020ce94833ab4bcde11294a23e20f796998b61",
       "reason": "boards-used-it"

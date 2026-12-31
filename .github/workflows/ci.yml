@@ -77,6 +77,8 @@ jobs:
         run: bun --no-env-file --no-install packages/checks/factory/both-engines.ts packages/server/engine/sheet_engine.wasm 60
       - run: bun --bun run --filter @office/app build
       - run: bun --no-env-file --no-install packaging/packages.mjs
+      - name: Use a deck without the server, as the guide says
+        run: bun --no-env-file --no-install packaging/deck-consumer.mjs
       - name: Check that a fresh server describes its API
         run: |
           bun --no-env-file --no-install app/src/server/start.ts > "$RUNNER_TEMP/office.log" 2>&1 &
