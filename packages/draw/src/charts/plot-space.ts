@@ -140,9 +140,7 @@ export class SpacePlanner {
     const percent = isPercent(plot, on),
       lead = plot.groups.find((g) => g.on === on),
       format =
-        lead?.stack === 'percent' && axes.y.format?.linked !== false
-          ? '0%'
-          : formatOf(axes.y.format, lead?.series[0].values.format)
+        percent && axes.y.format?.linked !== false ? '0%' : formatOf(axes.y.format, lead?.series[0].values.format)
     const scale = numberScale(
         axes.y,
         { extent: valueExtent(plot, on, axes.y.log !== undefined, blanks), percent, apart: false },
