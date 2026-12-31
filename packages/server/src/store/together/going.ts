@@ -22,7 +22,7 @@ export class Going<A, E> {
       )
     })
 }
-export const aside = (report: Report, work: Effect.Effect<unknown, unknown>): void => {
+export const aside = <E>(report: Report, work: Effect.Effect<unknown, E>): void => {
   Effect.runFork(reporting(report)(work))
 }
 export const asPromise =
