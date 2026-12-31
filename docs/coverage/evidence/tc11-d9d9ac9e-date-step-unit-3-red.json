@@ -1,0 +1,11 @@
+{
+  "id": "TC11",
+  "kind": "red",
+  "build": "d9d9ac9e92c42ebef4b5cc7612fb1753c6e49387",
+  "run": "bun test --timeout=120000 --reporter=junit --reporter-outfile=first.xml packages/checks/src/charts/date-step-unit.test.ts",
+  "fixture": "H09 respects the stated date base even when the prices are annual [cap:TC11]",
+  "file": "packages/checks/src/charts/date-step-unit.test.ts",
+  "title": "H09 respects the stated date base even when the prices are annual [cap:TC11]",
+  "expected": "-   \"<c:majorTimeUnit val=\"months\"/>\",",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n    \"<c:majorUnit val=\"6\"/>\",\n-   \"<c:majorTimeUnit val=\"months\"/>\",\n  ]\n\n- Expected  - 1\n+ Received  + 0"
+}

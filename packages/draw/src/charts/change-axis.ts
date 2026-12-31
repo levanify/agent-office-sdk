@@ -4,6 +4,7 @@ import type { Chart, Wrong } from './chart.ts'
 import { limits } from './chart-rules.data.ts'
 import type { Axes, Axis, Crossing, TickMark, Title } from './chart-spec.ts'
 import { axisGrey, axisTitle, faint, type House } from './defaults.ts'
+import { majorTimeUnit } from './chart-scales.ts'
 import { spacedByDate } from './date-axis.ts'
 import { settled } from './derived.ts'
 import { withLine, withWords, type Colour } from './looks.ts'
@@ -70,11 +71,11 @@ export function titleWith(
 function changedAxis(
   axis: Axis,
   change: AxisChange,
-  upright: boolean,
+  spec: Chart['spec'],
   house: House,
   retitled: (title: Title, text: string) => Title,
 ): Axis {
-  const dates = axis.kind === 'dates',
+  const upright = axis.side === 'left' || axis.side === 'right',
     log = given(change.log, axis.log),
     size = change.size ?? house.size - 1
   const kept = [
@@ -105,7 +106,10 @@ function changedAxis(
         : { size: change.unit, label: axis.unit?.label }
   return {
     ...axis,
-    kept: dates && change.every === null ? kept.filter((e) => e.name !== 'c:majorTimeUnit') : kept,
+    kept:
+      axis.kind === 'dates' && change.every !== undefined
+        ? putKept(kept, 'c:majorTimeUnit', change.every === null ? undefined : majorTimeUnit(axis, spec))
+        : kept,
     words,
     look,
     log,
@@ -161,7 +165,7 @@ export function withAxis(
     return refuse('invalid', 'The unit of an axis has to be above zero')
   if (change.log !== undefined && change.log !== null && (change.log < limits.log[0] || change.log > limits.log[1]))
     return refuse('bad_limits', 'The base of a log scale is between 2 and 1,000')
-  const changed = changedAxis(axis, change, axis.side === 'left' || axis.side === 'right', house, retitled),
+  const changed = changedAxis(axis, change, spec, house, retitled),
     next: Axes = name === 'x' ? { x: changed, y: axes.y } : { x: axes.x, y: changed }
   return settled({
     ...spec,
