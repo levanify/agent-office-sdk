@@ -2960,6 +2960,11 @@
       "path": "packages/draw/src/charts/kind-options.ts",
       "before": "8dca9b5344996a6e4df762f71ba9754325e8d0fbe078bc0eabd756905d751f54",
       "now": "ccac079ae466c8e271f15c82322cd675dc5d3b91f7c9f218bf11ecbc08dc42bc"
+    },
+    {
+      "path": "packages/server/src/artifacts/change-conflicts.ts",
+      "before": "e051cc447cf8d22a5fd58eada447b102ce5532cf75489ac8e8b7881f3b7aabed",
+      "now": "e9b9ffa90a77c98a851a5357faf0cb00dd202cb8f71f6c2506fc76e1db786e74"
     }
   ]
 }

@@ -27,6 +27,8 @@ export interface Basis {
   readonly reliedOn: readonly string[] | undefined
 }
 
+const reachedFrom = (all: readonly Known[], from: readonly number[]): bigint =>
+  all.reduce((mask, l) => (from.includes(l.number) ? mask | bit(l.number) | l.behind : mask), 0n)
 const named = 4
 const bit = (n: number): bigint => 1n << BigInt(n)
 const numberIn = (token: string, request: string): number | undefined => {
@@ -161,12 +163,10 @@ export class Looks {
     const numbers = this.numbers(basis.request, [...basis.seen, ...(basis.reliedOn ?? [])])
     if (isRefusal(numbers)) return numbers
     const all = await this.#all(work, basis.request)
-    const reachedFrom = (from: readonly number[]): bigint =>
-      all.reduce((mask, l) => (from.includes(l.number) ? mask | bit(l.number) | l.behind : mask), 0n)
-    const reached = reachedFrom(numbers),
+    const reached = reachedFrom(all, numbers),
       named = basis.reliedOn === undefined ? numbers : this.numbers(basis.request, basis.reliedOn)
     if (isRefusal(named)) return named
-    const relied = reachedFrom(named)
+    const relied = reachedFrom(all, named)
     const reads: Sight[] = []
     for (const l of all) {
       if ((reached & bit(l.number)) === 0n) continue
@@ -205,6 +205,19 @@ export class Looks {
       base,
       edits,
     )
+  }
+  async seenEdits(work: Work, basis: Basis, held: HeldFile): Promise<ReadonlySet<number>> {
+    const named = this.numbers(basis.request, basis.seen)
+    if (isRefusal(named)) return new Set()
+    const all = await this.#all(work, basis.request),
+      reached = reachedFrom(all, named),
+      file = fileOf(held.key.artifact, held.key.branch),
+      revisions = new Set<number>()
+    for (const look of all) {
+      if ((reached & bit(look.number)) === 0n) continue
+      for (const part of look.marks) if (part.file === file && part.own !== undefined) revisions.add(part.revision)
+    }
+    return revisions
   }
   async renamedSince(work: Work, basis: Basis, id: string): Promise<Refusal | undefined> {
     const all = await this.#all(work, basis.request),

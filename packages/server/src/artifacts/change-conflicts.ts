@@ -33,10 +33,12 @@ function placeInWords(held: HeldFile, touch: Touch): string | undefined {
 const mostNamed = 5
 export class ChangedByOthers {
   readonly #held: HeldFile
+  readonly #request: string | undefined
   readonly #after: number
   readonly #leaveOut: (change: Change) => boolean
   readonly #met = new Map<Change, Set<string>>()
-  constructor(held: HeldFile, after: number, leaveOut: (change: Change) => boolean) {
+  constructor(held: HeldFile, after: number, leaveOut: (change: Change) => boolean, request?: string) {
+    this.#request = request
     this.#held = held
     this.#after = after
     this.#leaveOut = leaveOut
@@ -64,6 +66,10 @@ export class ChangedByOthers {
           ([other, places]) =>
             `${other.byName} has changed ${places.size === 0 ? 'or deleted what this needs' : namesInShort([...places])} since, in version ${other.revision}${other.says === '' ? '' : `: ${other.says}`}`,
         )
+    if (this.#request !== undefined && all.some(([c]) => c.requestId === this.#request))
+      shown.push(
+        'An edit in the same request is missing from your "seen". Read the affected places again and send the latest "seen" and revision',
+      )
     return shown.length === 0
       ? undefined
       : refuse(
