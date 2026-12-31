@@ -151,13 +151,13 @@ export class Calls {
     reply: Schema.Codec<Reply, unknown>,
     connection?: string,
   ): Promise<Reply> => {
-    if (!(action in replies)) throw new Failure('invalid', `There is no action called ${action}`)
+    if (!(action in replies)) throw new Failure({ reason: 'invalid', message: `There is no action called ${action}` })
     return this.read(await this.#fitting(action, input, connection), reply)
   }
   #ended(): Failure {
     return this.#life.open
-      ? new Failure('someone_else', 'Somebody else signed in on this page meanwhile')
-      : new Failure('closed', 'This client has closed')
+      ? new Failure({ reason: 'someone_else', message: 'Somebody else signed in on this page meanwhile' })
+      : new Failure({ reason: 'closed', message: 'This client has closed' })
   }
   #still(identity: Lifetime): void {
     if (!this.#life.open || !identity.open) throw this.#ended()
@@ -250,9 +250,9 @@ export class Calls {
       Result.getOrUndefined(said)?.code ??
       reasonOf(answer.status)
     if (answer.status === 401) this.#signedOut(reason === 'closed' ? Result.getOrUndefined(said)?.message : undefined)
-    throw new Failure(
-      reason === 'no_session' || reason === 'closed' ? 'signed_out' : reason,
-      Result.getOrUndefined(said)?.message ?? messageOf(answer.status),
-    )
+    throw new Failure({
+      reason: reason === 'no_session' || reason === 'closed' ? 'signed_out' : reason,
+      message: Result.getOrUndefined(said)?.message ?? messageOf(answer.status),
+    })
   }
 }

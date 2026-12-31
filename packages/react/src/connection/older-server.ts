@@ -20,10 +20,10 @@ type Asked = Readonly<Record<string, unknown>>
 const onlyShapesTheAnswer: ReadonlySet<string> = new Set(['limit'])
 const Edits = Schema.Array(giving({ edit: Schema.String }))
 const tooOld = (what: string): Failure =>
-  new Failure(
-    'old_server',
-    `This server does not know ${what} yet. Ask whoever looks after it to update it. Nothing was changed`,
-  )
+  new Failure({
+    reason: 'old_server',
+    message: `This server does not know ${what} yet. Ask whoever looks after it to update it. Nothing was changed`,
+  })
 
 export function fitted(server: Described, action: string, asked: Asked): Asked | undefined {
   const knows = server.actions.get(action)

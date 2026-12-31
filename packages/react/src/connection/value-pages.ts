@@ -24,7 +24,10 @@ export function valuePages(wire: Wire, scope: Scope): Shelf<Page> {
       !reply.changes ||
       reply.changes.some((change) => change.cellChange === undefined)
     )
-      throw new Failure('changed_since', 'Cell history is unavailable. Open the workbook history again')
+      throw new Failure({
+        reason: 'changed_since',
+        message: 'Cell history is unavailable. Open the workbook history again',
+      })
     return { changes: reply.changes, next: reply.next }
   })
 }
