@@ -1,0 +1,11 @@
+{
+  "id": "ACTION-EDIT",
+  "kind": "red",
+  "build": "f8ba1b1ae8ef042fb00887dc9075ef295127367d",
+  "run": "bun test --timeout=120000 packages/checks/src/server/shifted-targets.test.ts",
+  "fixture": "E03 accepts a stable id after a deletion but refuses the number that was re-used [cap:ACTION-EDIT]",
+  "expected": "expect(",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n  {\n-   \"refused\": \"changed_since\",\n+   \"alsoChanged\": [],\n+   \"change\": \"h_DVWnfMelyRmkfHjSCmelEz\",\n+   \"changes\": [\n+     {\n+       \"place\": \"Slide 2/Title 1\",\n+       \"text\": \"Wrong\",\n+       \"wrote\": true,\n+     },\n+   ],\n+   \"errors\": [],\n+   \"generation\": \"g1\",\n+   \"request\": \"q_h0O2AlMV0Cvv3lRiQINzMm\",\n+   \"revision\": 4,\n+   \"seen\": \"q_h0O2AlMV0Cvv3lRiQINzMm.3\",\n+   \"status\": \"done\",\n  }\n\n- Expected  - 1\n+ Received  + 15",
+  "file": "packages/checks/src/server/shifted-targets.test.ts",
+  "title": "E03 accepts a stable id after a deletion but refuses the number that was re-used [cap:ACTION-EDIT]"
+}

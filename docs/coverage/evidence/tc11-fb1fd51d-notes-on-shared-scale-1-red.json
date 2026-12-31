@@ -1,0 +1,11 @@
+{
+  "id": "TC11",
+  "kind": "red",
+  "build": "fb1fd51dfe0939153f1f353532896ee351a4469f",
+  "run": "bun test --timeout=120000 packages/checks/src/charts/notes-on-shared-scale.test.ts",
+  "fixture": "H14 says nothing about the start of a value axis that is deleted while another is left [cap:TC11]",
+  "expected": "expect(",
+  "actual": "AssertionError: expect(received).not.toContain(expected)\n\nExpected to not contain: \"not at 0\"\nReceived: \"The value axis starts at 100, not at 0, because it was set so. The sizes of the marks do not compare the numbers. Set its \\\"least\\\" to 0 for that On the second axis: Margin\"",
+  "file": "packages/checks/src/charts/notes-on-shared-scale.test.ts",
+  "title": "H14 says nothing about the start of a value axis that is deleted while another is left [cap:TC11]"
+}

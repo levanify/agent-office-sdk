@@ -46,7 +46,6 @@ export const authorOf = (call: Call): Author => ({
   request: call.request,
   changeId: call.changeId,
 })
-const isOwn = (call: Call, change: Change): boolean => change.requestId === call.request && change.via === call.via
 async function target(work: Work, call: Call, input: Input): Promise<Opened | Refusal> {
   if (input.draft === undefined) return work.file(input.id, 'main', 'save')
   if (input.draft !== 'new') {
@@ -188,8 +187,22 @@ export const edit = (): Carried =>
       const relied = await asRead()
       if (isRefusal(relied)) return relied
       await work.reach(held, base)
+      const began = input.draft === 'new' ? work.file(input.id, 'main', 'source') : undefined
+      if (isRefusal(began)) return began
+      const shifts = await call.desk.looks.order(
+        work,
+        basis,
+        began?.held ?? held,
+        input.baseRevision,
+        input.edits,
+        role,
+      )
+      if (isRefusal(shifts)) return shifts
       const links = await placedLinks(work, opened)
-      let others = new ChangedByOthers(held, base, (c) => isOwn(call, c))
+      const isSheet = held.file.type === 'spreadsheet'
+      const isOwn = (change: Change): boolean => isSheet && change.requestId === call.request && change.via === call.via
+      const conflicts = () => new ChangedByOthers(held, base, isOwn, call.request)
+      let others = conflicts()
       const guard = {
         ...actor,
         ...guardFor(opened, role, (touches) => {
@@ -219,7 +232,7 @@ export const edit = (): Carried =>
             if (base === its.revision) return its.file.request(edits, context, settle, guard)
             const stored = resolvedAt(its, base, edits, context, settle, actor)
             if ('refusal' in stored) return stored
-            others = new ChangedByOthers(held, base, (c) => isOwn(call, c))
+            others = conflicts()
             const tried = its.file.accept(stored.edits, settle, guard)
             if ('refusal' in tried && tried.refusal.refused === 'changed_since') others.meets(stored.touched)
             const no = others.refusal
@@ -250,6 +263,7 @@ export const edit = (): Carried =>
         },
         {
           notes: [
+            ...(began === undefined ? shifts() : []),
             ...held.file.leftAsItWas(input.edits),
             ...(asksAll
               ? await keptAsTheyAre(

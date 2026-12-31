@@ -1,0 +1,11 @@
+{
+  "id": "ACTION-EDIT",
+  "kind": "red",
+  "build": "f8ba1b1ae8ef042fb00887dc9075ef295127367d",
+  "run": "bun test --timeout=120000 packages/checks/src/server/shifted-targets.test.ts",
+  "fixture": "E03 protects the second slide and every earlier edit in the call [cap:ACTION-EDIT]",
+  "expected": "expect(",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n  {\n-   \"refused\": \"changed_since\",\n+   \"alsoChanged\": [],\n+   \"change\": \"h_N7lr6NKuZCkMxPFSJs4fFH\",\n+   \"changes\": [\n+     {\n+       \"place\": \"Slide 2/Title 1\",\n+       \"text\": \"Costs 2027\",\n+       \"wrote\": true,\n+     },\n+     {\n+       \"place\": \"Slide 4/Title 1\",\n+       \"text\": \"Outlook final\",\n+       \"wrote\": true,\n+     },\n+   ],\n+   \"errors\": [],\n+   \"generation\": \"g1\",\n+   \"request\": \"q_DNgHRMqeLWcSkEnnErs4gU\",\n+   \"revision\": 4,\n+   \"seen\": \"q_DNgHRMqeLWcSkEnnErs4gU.3\",\n+   \"status\": \"done\",\n  }\n\n- Expected  - 1\n+ Received  + 20",
+  "file": "packages/checks/src/server/shifted-targets.test.ts",
+  "title": "E03 protects the second slide and every earlier edit in the call [cap:ACTION-EDIT]"
+}

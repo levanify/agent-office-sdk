@@ -23,6 +23,7 @@ export function labelPosition(all: Labels, own: PointLabel | undefined, usual: s
 
 export interface Asked {
   readonly barEdge?: boolean
+  readonly mirrored?: { readonly x: boolean; readonly y: boolean }
   readonly x: number
   readonly y: number
   readonly across: Side
@@ -97,7 +98,8 @@ export class LabelPainter {
     if (all === undefined) return undefined
     const own = this.#pointLabel(all.points, p.key),
       tint = own?.gone === true ? undefined : own?.tint,
-      parts = own === undefined || own.gone === true || own.tint !== undefined ? undefined : own.parts,
+      point = own === undefined || own.gone === true || own.tint !== undefined ? undefined : own,
+      parts = point?.parts,
       part = (name: string): Element | undefined => parts?.find((e) => e.name === name)
     if (own?.gone === true || (parts === undefined && all.gone)) return undefined
     const shows =
@@ -143,7 +145,7 @@ export class LabelPainter {
     const range =
       parts === undefined
         ? all.cells !== undefined
-        : isOn(extensionIn(parts, uris.labels), 'c15:showDataLabelsRange') === true
+        : point?.inheritText === true || isOn(extensionIn(parts, uris.labels), 'c15:showDataLabelsRange') === true
     const cells = all.cells ?? (range ? readCellTexts(p.series.kept.find((e) => e.name === 'c:extLst')) : undefined),
       cell = cells?.texts[p.row] ?? ''
     if (
@@ -214,7 +216,11 @@ export class LabelPainter {
       written,
       look,
       turn: style.turned ?? 0,
-      at: { ...usual, x: x + (dx ?? 0) * this.#whole.width, y: y + (dy ?? 0) * this.#whole.height },
+      at: {
+        ...usual,
+        x: x + (dx ?? 0) * this.#whole.width * (usual.mirrored?.x === true ? -1 : 1),
+        y: y + (dy ?? 0) * this.#whole.height * (usual.mirrored?.y === true ? -1 : 1),
+      },
       moved: dx !== undefined || dy !== undefined,
       place: placed,
     }

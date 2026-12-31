@@ -165,7 +165,7 @@ describe('chat apps of an earlier day', () => {
     await its.office.close()
     const { joinedTypes } = await import('@office/server'),
       { fontFolder } = await import('../access/office-with-real-files.ts'),
-      after = openOffice(its.place, { types: await joinedTypes(fontFolder), origin: its.origin, version: '0.3.0' })
+      after = openOffice(its.place, { types: await joinedTypes(fontFolder), origin: its.origin, version: '0.4.0' })
     await after.listen({ port })
     expect({ ...(await before.do('edit', input)), seen: '' }).toEqual({ ...done, seen: '' })
     const next = await before.do('edit', {

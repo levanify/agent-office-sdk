@@ -50,6 +50,7 @@ export function drawnFor(kind: PlainKind): Drawn {
   return blockKindOf(kind) ?? (kind === 'pie' ? 'pie' : 'rings')
 }
 export interface KindChange {
+  readonly linkedSteps?: boolean | undefined
   readonly kind: PlainKind
   readonly dots?: readonly NewDots[] | undefined
   readonly labels?: RowLabels | undefined

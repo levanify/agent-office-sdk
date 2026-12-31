@@ -7,6 +7,7 @@ import type { Axes, Axis, ChartSpec, Data, Line, Plot, RowLabels, Rows, Source }
 import { lostPieces, styledFor } from './convert-series.ts'
 import { legendAt, plainLabels, radarAxes, usualAxes, type House } from './defaults.ts'
 import { derivedNumbers, movedData, readsPosition, settled } from './derived.ts'
+import { bridgeValues } from './finance-data.ts'
 import { fromZero, withPlot } from './from-zero.ts'
 import { newGroup, newLine } from './new-series.ts'
 import { inStockOrder, stockAxesFrom, stockFault } from './stock.ts'
@@ -72,6 +73,7 @@ const asPercent = (axes: Axes, percent: boolean, was: boolean, format: string | 
 
 const lacksTable = (kind: KindChange['kind']): boolean =>
   blockKindOf(kind) !== undefined || roundKinds.some((round) => round === kind)
+const partsOfOne: ReadonlySet<Drawn> = new Set<Drawn>(['pie', 'rings', 'treemap', 'sunburst'])
 export function withKind(chart: Chart, change: KindChange, house: House, source: Source): Chart | Refusal<Wrong> {
   const { spec } = chart,
     { plot } = spec,
@@ -88,7 +90,9 @@ export function withKind(chart: Chart, change: KindChange, house: House, source:
   if (plot.kind === 'blocks' && plot.drawn === change.kind) return chart
   const drawn = drawnFor(change.kind),
     derived = new Set([...derivedNumbers(spec)].filter((n) => !spec.straights.some((s) => s.series === n)))
-  const lines = some(plainLines(spec, derived)),
+  const lines = some(
+      plainLines(spec, derived, source.kind === 'table' && !change.linkedSteps && !partsOfOne.has(drawn)),
+    ),
     lost = wouldLose(
       [
         ...(lines ?? []).flatMap((l) => lostPieces(l, drawn)),
@@ -250,13 +254,24 @@ function sameScale(fresh: Axes, { y }: Axes): Axes {
   const { least, most, every, log, format, unit, backwards, words } = y
   return { x: fresh.x, y: { ...fresh.y, least, most, every, log, format, unit, backwards, words } }
 }
-function plainLines(spec: ChartSpec, derived: ReadonlySet<number>): readonly Line[] {
+function plainLines(spec: ChartSpec, derived: ReadonlySet<number>, ownSteps: boolean): readonly Line[] {
   const { finance } = spec,
     like = (data: Data, number: number, name: string): Line => ({
       ...newLine({ name: { text: name }, values: data }, number, 'column'),
     })
   if (finance?.kind === 'gauge') return [like(finance.dial, finance.parts.value, 'Value')]
-  if (finance?.kind === 'bridge') return [like(finance.steps, finance.parts.total, 'Change')]
+  if (finance?.kind === 'bridge' && spec.plot.kind !== 'dots') {
+    if (!ownSteps) return [like(finance.steps, finance.parts.total, 'Change')]
+    const { steps } = finance,
+      { keys } = spec.plot.rows,
+      rows = new Set(finance.totals.map((key) => keys.indexOf(key))),
+      { total } = bridgeValues(steps, rows).parts,
+      values = steps.values.map((step, i) => {
+        const value = total[i]
+        return step === null && typeof value === 'number' ? Number(value.toPrecision(15)) : step
+      })
+    return [like({ ...steps, values }, finance.parts.total, 'Change')]
+  }
   if (finance?.kind === 'football_field')
     return [
       like(finance.low, finance.parts.base, 'Low'),

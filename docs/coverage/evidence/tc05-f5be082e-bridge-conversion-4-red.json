@@ -1,0 +1,11 @@
+{
+  "id": "TC05",
+  "kind": "red",
+  "build": "f5be082effe6b922708fa75d4b7ac2df07ccdd90",
+  "run": "bun test --timeout=120000 packages/checks/src/charts/bridge-conversion.test.ts",
+  "fixture": "H02 names the chart when a conversion removes the bridge total marks [cap:TC05]",
+  "expected": "expect(",
+  "actual": "AssertionError: expect(received).toContain(expected)\n\nExpected to contain: \"Cash: The new chart no longer marks which rows are totals.\"\nReceived: []",
+  "file": "packages/checks/src/charts/bridge-conversion.test.ts",
+  "title": "H02 names the chart when a conversion removes the bridge total marks [cap:TC05]"
+}

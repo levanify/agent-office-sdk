@@ -1,0 +1,11 @@
+{
+  "id": "ACTION-EDIT",
+  "kind": "red",
+  "build": "ef9a403d9e7b485c2579670be3d9006cbcce06d1",
+  "run": "bun test --timeout=120000 packages/checks/src/server/partial-second-look.test.ts",
+  "fixture": "E03 lets the agent write the cell in its new place after the refusal [cap:ACTION-EDIT]",
+  "expected": "expect(",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n  {\n-   \"refused\": \"changed_since\",\n+   \"alsoChanged\": [],\n+   \"change\": \"h_xCK7aRqxdzEwO2ZUqavWnZ\",\n+   \"changes\": [\n+     {\n+       \"now\": {\n+         \"state\": \"typed\",\n+         \"value\": 130,\n+       },\n+       \"place\": \"Sheet1!B4\",\n+       \"wrote\": true,\n+     },\n+   ],\n+   \"errors\": [],\n+   \"generation\": \"g1\",\n+   \"moved\": 0,\n+   \"notes\": [\n+     \"Sheet1!A4 is now Sheet1!A5.\",\n+     \"Sheet1!A4:B4 is now Sheet1!A5:B5.\",\n+   ],\n+   \"request\": \"q_NSencgkjWsbTbWrrkNZAZT\",\n+   \"revision\": 3,\n+   \"seen\": \"q_NSencgkjWsbTbWrrkNZAZT.3\",\n+   \"status\": \"done\",\n  }\n\n- Expected  - 1\n+ Received  + 23",
+  "file": "packages/checks/src/server/partial-second-look.test.ts",
+  "title": "E03 lets the agent write the cell in its new place after the refusal [cap:ACTION-EDIT]"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "ACTION-EDIT",
+  "kind": "red",
+  "build": "a4a8b46e53a115b5ea688074ae09c14b2802f8f5",
+  "run": "bun test --timeout=120000 packages/checks/src/server/unseen-edits.test.ts",
+  "fixture": "T03 commits one of two simultaneous replacements of a slide table [cap:ACTION-EDIT]",
+  "expected": "expect(",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n@@ -1,3 +1,2 @@\n  Set {\n-   \"changed_since\",\n    \"done\",\n\n- Expected  - 1\n+ Received  + 0",
+  "file": "packages/checks/src/server/unseen-edits.test.ts",
+  "title": "T03 commits one of two simultaneous replacements of a slide table [cap:ACTION-EDIT]"
+}

@@ -374,7 +374,7 @@
     },
     {
       "path": "packages/checks/src/contracts/old-chat-apps.test.ts",
-      "digest": "6f358a5bb5de2910b99d03eaaa6dd26d6c1517b1e424c5f897ec69a2fbd2bf63",
+      "digest": "361790c4017028bc25fc3b6c4dbd3d522ca2a10cf9c87b2c76c27727e0a1cf2d",
       "reason": "accounts-left"
     },
     {
@@ -1363,11 +1363,6 @@
       "reason": "large-models"
     },
     {
-      "path": "packages/server/src/artifacts/marks.ts",
-      "digest": "24afad3d90bb07d898042a1d82616742b7e73779601fc27362b7bd889bdac3b8",
-      "reason": "rust-trial"
-    },
-    {
       "path": "packages/server/src/artifacts/registry.ts",
       "digest": "bd2fee529cc79cf8136c4967d917d5099c1272f0509d2b45af94ca96b5e85fa9",
       "reason": "large-models"
@@ -1491,11 +1486,6 @@
       "path": "packages/server/src/mcp/short-reply.ts",
       "digest": "dabd307e72ea3e1fbef5ea02733b1c2371908276439c4c8bf640872064518e2c",
       "reason": "rust-trial"
-    },
-    {
-      "path": "packages/server/src/pictures/drawn-pictures.ts",
-      "digest": "78f66bbdb4d9a59ac5ecebd9314d9e77617fa6206a788b98ef1f7619c72feca3",
-      "reason": "large-models"
     },
     {
       "path": "packages/server/src/pictures/painter.ts",

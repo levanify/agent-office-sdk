@@ -1,0 +1,11 @@
+{
+  "id": "ACTION-EDIT",
+  "kind": "red",
+  "build": "f8ba1b1ae8ef042fb00887dc9075ef295127367d",
+  "run": "bun test --timeout=120000 packages/checks/src/server/shifted-targets.test.ts",
+  "fixture": "E03 guards the last cell of a range when its first cell did not move [cap:ACTION-EDIT]",
+  "expected": "expect(",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n  {\n-   \"refused\": \"changed_since\",\n+   \"alsoChanged\": [],\n+   \"change\": \"h_aAbm9DGVnaYdovdTeDueyd\",\n+   \"changes\": [\n+     {\n+       \"now\": {\n+         \"state\": \"empty\",\n+       },\n+       \"place\": \"Sheet1!A1\",\n+       \"wrote\": true,\n+     },\n+     {\n+       \"place\": \"Sheet1!A1:A2\",\n+       \"wrote\": true,\n+     },\n+   ],\n+   \"errors\": [],\n+   \"generation\": \"g1\",\n+   \"moved\": 0,\n+   \"request\": \"q_oPD19RAwpt4KsCNofOa2XO\",\n+   \"revision\": 4,\n+   \"seen\": \"q_oPD19RAwpt4KsCNofOa2XO.3\",\n+   \"status\": \"done\",\n  }\n\n- Expected  - 1\n+ Received  + 22",
+  "file": "packages/checks/src/server/shifted-targets.test.ts",
+  "title": "E03 guards the last cell of a range when its first cell did not move [cap:ACTION-EDIT]"
+}

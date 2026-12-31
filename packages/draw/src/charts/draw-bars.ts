@@ -128,6 +128,12 @@ export function drawBars(
             inverted && bar.to < bar.from ? { fill: themeShade('bg1', looks.theme), line: usual } : { fill: usual },
           ),
         )
+      const flatStack = stacked && plot.flat,
+        { backwards } = side.y.axis,
+        empty = to === from && bar.to === bar.from,
+        lengthwise = !empty && (flatStack ? backwards : !forward),
+        sideways = side.x.axis.backwards !== (flatStack && forward === backwards),
+        mirrored = plot.flat ? { x: lengthwise, y: sideways } : { x: sideways, y: lengthwise }
       if (
         centre >= 0 &&
         centre <= 1 &&
@@ -139,12 +145,13 @@ export function drawBars(
           row,
           usual: stacked ? 'ctr' : 'outEnd',
           place: (place) => {
-            if (!stacked || (place !== 'inBase' && place !== 'inEnd')) return barLabel(frame, plot.flat, forward, place)
+            if (!stacked || (place !== 'inBase' && place !== 'inEnd'))
+              return { ...barLabel(frame, plot.flat, forward, place), mirrored }
             const outside = !shows(bar.to) && from === to
             const point = !shows(bar.to) && place === 'inEnd' ? at(plot, centre, scale.place(bar.to)) : undefined
             const anchor = point === undefined ? frame : plot.flat ? { ...frame, x: point.x } : { ...frame, y: point.y }
             const reverse = outside && bar.to < scale.least
-            return { ...barLabel(anchor, plot.flat, reverse ? !forward : forward, place), barEdge: true }
+            return { ...barLabel(anchor, plot.flat, reverse ? !forward : forward, place), barEdge: true, mirrored }
           },
         })
     }

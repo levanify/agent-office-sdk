@@ -1,0 +1,11 @@
+{
+  "id": "TC11",
+  "kind": "red",
+  "build": "fb1fd51dfe0939153f1f353532896ee351a4469f",
+  "run": "bun test --timeout=120000 packages/checks/src/charts/notes-on-shared-scale.test.ts",
+  "fixture": "H14 warns that columns drawn on the axis of the line do not start at 0 [cap:TC11]",
+  "expected": "expect(",
+  "actual": "AssertionError: expect(received).toContain(expected)\n\nExpected to contain: \"The sizes of the marks do not compare the numbers\"\nReceived: \"The second value axis starts at 10%, not at 0, because it was set so On the second axis: Margin\"",
+  "file": "packages/checks/src/charts/notes-on-shared-scale.test.ts",
+  "title": "H14 warns that columns drawn on the axis of the line do not start at 0 [cap:TC11]"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "TC03",
+  "kind": "red",
+  "build": "030531807be6aa94b4c643a011a2944d52889ea9",
+  "run": "bun test --timeout=120000 packages/checks/src/charts/empty-series-policies.test.ts",
+  "fixture": "H14 names the empty series on a slide whose bars share the chart with dots [cap:TC03]",
+  "expected": "expect(",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n- [\n-   \"Series 2 (Helper) has no values. The chart shows the available numbers.\",\n- ]\n+ []\n\n- Expected  - 3\n+ Received  + 1",
+  "file": "packages/checks/src/charts/empty-series-policies.test.ts",
+  "title": "H14 names the empty series on a slide whose bars share the chart with dots [cap:TC03]"
+}

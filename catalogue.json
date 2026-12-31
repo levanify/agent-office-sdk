@@ -979,6 +979,9 @@
     "@office/draw mayOpen": [
       "packages/checks/src/engines/damaged-parts.test.ts: F09 makes a clean copy without a link from a chart to a part that it leaves out, and keeps the chart colours [cap:DO-67]"
     ],
+    "@office/draw mediaIn": [
+      "packages/server/src/pictures/page-picture.test.ts: D10 names a picture that it cannot read and draws the rest of the page [cap:SL-64]"
+    ],
     "@office/draw mekko": [
       "packages/draw/src/charts/mekko.test.ts: D04 conserves each segment area and shares column edges"
     ],
@@ -1027,6 +1030,9 @@
     "@office/draw openToDraw": [
       "packages/checks/src/charts/office-pptx-cycle.test.ts: H07 H09 preserves all 27 PPTX chart families and their embedded data after a title edit [cap:CMD-DECK-SET-CHART-TEXT]"
     ],
+    "@office/draw openedPictures": [
+      "packages/server/src/pictures/page-picture.test.ts: D10 names a picture that it cannot read and draws the rest of the page [cap:SL-64]"
+    ],
     "@office/draw orderedDiagram": [
       "packages/checks/src/server/undrawn-diagrams.test.ts: D08 tells a viewer who downloads a deck what the copy says beyond the app, also when the file was signed [cap:SL-26]"
     ],
@@ -1035,6 +1041,9 @@
     ],
     "@office/draw pageAsSvg": [
       "packages/pdf/src/file/open-pdf.test.ts: L09 paints only the cited embedded scan and keeps JPEG bytes isolated across reads [cap:PD-01]"
+    ],
+    "@office/draw pagePicture": [
+      "packages/server/src/pictures/page-picture.test.ts: T14 draws a slide of a saved deck as a picture with a canvas from the caller, without the server [cap:SL-64]"
     ],
     "@office/draw partOf": [
       "packages/checks/src/beside-chat/document-long-report.test.ts: W01 W04 W05 W06 lays out a long report by hand, takes every step back, repeats it, and keeps every word in the Word file [cap:DO-01] [cap:DO-03] [cap:DO-06] [cap:DO-15] [cap:DO-17] [cap:DO-20] [cap:DO-21] [cap:DO-24] [cap:DO-25]"
@@ -1051,8 +1060,14 @@
     "@office/draw pictureLook": [
       "packages/draw/src/pictures/pictures.test.ts: D05 reads what the file asks for, and says what it does not do"
     ],
+    "@office/draw pictureNotes": [
+      "packages/server/src/pictures/page-picture.test.ts: D10 names a picture that it cannot read and draws the rest of the page [cap:SL-64]"
+    ],
     "@office/draw pictureSize": [
       "packages/deck/src/returned/awkward-uploads.test.ts: F11 an empty file that comes back is empty, and one slide written in it is a new slide"
+    ],
+    "@office/draw pictureToolsWith": [
+      "packages/server/src/pictures/page-picture.test.ts: D10 names a picture that it cannot read and draws the rest of the page [cap:SL-64]"
     ],
     "@office/draw placeAt": [
       "packages/draw/src/text/path-caret.test.ts: D08 projects insertion, hit testing and the whole selection onto a curved first line without moving flat text [cap:SL-18]"

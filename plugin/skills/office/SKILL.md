@@ -34,7 +34,8 @@ People work in these files at the same time as you. Every change you make has yo
 
 ## When others are working too
 
-- A refusal names every place that changed, and who did it. Your own edits are never a reason. Read those places again and decide again. Do not force your old value.
+- A refusal names every place that changed, and who did it. Your own edit is a reason only when it came after the revision you sent, so send the `seen` and revision of the latest reply. Read those places again and decide again. Do not force your old value.
+- Slide 2, paragraph 2 and B2 are only positions. They mean something else as soon as anybody adds, moves or deletes something in front. For slides and paragraphs, send the lasting ID from your read instead, such as "p_257/Title 1". Cells have none. When `notes` or a refusal says that places moved, use the ID or read the new order before the next edit.
 - For a large change, send `draft: "new"` with the first edit. The reply names the draft. Send its ID as `draft` with every further `fetch` and `edit` of the file. `open` and `download` take it too, so that the person can look at it. Finish it there, and then `merge`. If others changed the same number, `merge` gives you a `reviewUrl`, and nothing goes in until every place is decided.
 - Read the open places with `fetch` and the address of the review. If `youMay` says that you suggest, send one `decide` with all of them: for each the `item`, one of its choices as `choice`, and `why`. They are kept as your suggestions, and a person decides. If it says `decide`, a person has handed this one review to you, and your choice counts. Give a reason that the person can check. Choose `cannot_tell` where you cannot tell which is right, and never guess. Then call `merge` again.
 - An Office copy of a draft cannot come back into the draft. To go on in Office, merge first and then download the file.

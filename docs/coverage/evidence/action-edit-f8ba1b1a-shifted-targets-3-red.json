@@ -1,0 +1,11 @@
+{
+  "id": "ACTION-EDIT",
+  "kind": "red",
+  "build": "f8ba1b1ae8ef042fb00887dc9075ef295127367d",
+  "run": "bun test --timeout=120000 packages/checks/src/server/shifted-targets.test.ts",
+  "fixture": "E03 reports our own insertion and accepts the new numbers on the next call [cap:ACTION-EDIT]",
+  "expected": "expect(",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n  {\n-   \"notes\": [\n-     StringContaining \"Slides 1–3 are now 2–4\",\n+   \"alsoChanged\": [],\n+   \"change\": \"h_q8bYXVc9mj9kjW6ggxcWOk\",\n+   \"changes\": [\n+     {\n+       \"place\": \"Slide 1\",\n+       \"text\": \"Cover\",\n+       \"wrote\": true,\n+     },\n    ],\n+   \"errors\": [],\n+   \"generation\": \"g1\",\n+   \"request\": \"q_fh3hV8flDrOw9bdh25YqNq\",\n+   \"revision\": 2,\n+   \"seen\": \"q_fh3hV8flDrOw9bdh25YqNq.2\",\n+   \"status\": \"done\",\n  }\n\n- Expected  - 2\n+ Received  + 14",
+  "file": "packages/checks/src/server/shifted-targets.test.ts",
+  "title": "E03 reports our own insertion and accepts the new numbers on the next call [cap:ACTION-EDIT]"
+}

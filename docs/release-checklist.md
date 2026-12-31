@@ -4,7 +4,7 @@ This is the list for the person who makes a release. [RELEASING.md](../RELEASING
 
 | | Step | What it proves |
 | --- | --- | --- |
-| 1 | Make a branch from `main`. Write the new number into `packaging/image-tag.mjs`, `packaging/container/compose.yaml`, `packaging/container/Dockerfile.tools`, `packages/server/src/deploy/create-server.ts` and the guide. Tests compare them | A file name never comes with other contents |
+| 1 | Make a branch from `main`. Write the new number into `packaging/image-tag.mjs`, `packaging/container/compose.yaml`, `packaging/container/Dockerfile.tools`, `packages/server/src/deploy/create-server.ts` and the guides, also `docs/guide/use-a-deck-without-a-server.md`. Tests compare them | A file name never comes with other contents |
 | 2 | `bun run contract --release DAY` | The names that customers may rely on are written down |
 | 3 | Give the changelog a part `## X.Y.Z`. It becomes the text on GitHub | People read what changed for them |
 | 4 | Look through every commit since the last release for secrets, private files, names and mail addresses, also the author and committer | Nothing private becomes public. A public commit cannot be taken back |

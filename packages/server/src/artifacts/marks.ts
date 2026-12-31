@@ -1,5 +1,6 @@
-import { isRefusal, namesInShort, placeFrom, refuse, type Refusal } from '@office/core'
+import { isRefusal, namesInShort, placeFrom, refuse, type Refusal, type RawEdit, type Role } from '@office/core'
 import { readsTheSame } from '@office/draw'
+import { checkOrder, type Sight } from './numbered-places.ts'
 import { artifact } from '../store/artifact.ts'
 import { look, type Look, type Marks } from '../store/look.ts'
 import type { HeldFile } from './held.ts'
@@ -26,6 +27,8 @@ export interface Basis {
   readonly reliedOn: readonly string[] | undefined
 }
 
+const reachedFrom = (all: readonly Known[], from: readonly number[]): bigint =>
+  all.reduce((mask, l) => (from.includes(l.number) ? mask | bit(l.number) | l.behind : mask), 0n)
 const named = 4
 const bit = (n: number): bigint => 1n << BigInt(n)
 const numberIn = (token: string, request: string): number | undefined => {
@@ -147,6 +150,63 @@ export class Looks {
           'changed_since',
           `You have seen ${namesInShort([...new Set(twice)])} twice, and it was not the same. Read it again, and send the "seen" of that reply both as "seen" and as "reliedOn"`,
         )
+  }
+  async order(
+    work: Work,
+    basis: Basis,
+    held: HeldFile,
+    base: number,
+    edits: readonly RawEdit[],
+    role: Role,
+  ): Promise<Refusal | (() => string[])> {
+    const file = fileOf(held.key.artifact, held.key.branch)
+    const numbers = this.numbers(basis.request, [...basis.seen, ...(basis.reliedOn ?? [])])
+    if (isRefusal(numbers)) return numbers
+    const all = await this.#all(work, basis.request)
+    const reached = reachedFrom(all, numbers),
+      named = basis.reliedOn === undefined ? numbers : this.numbers(basis.request, basis.reliedOn)
+    if (isRefusal(named)) return named
+    const relied = reachedFrom(all, named)
+    const reads: Sight[] = []
+    for (const l of all) {
+      if ((reached & bit(l.number)) === 0n) continue
+      for (const part of l.marks)
+        if (part.file === file && (part.revision <= base || (relied & bit(l.number)) !== 0n)) {
+          reads.push({
+            number: l.number,
+            behind: l.behind,
+            revision: part.revision,
+            marks: Object.keys(part.marks),
+            own: part.own !== undefined,
+          })
+        }
+    }
+    if (!reads.some((r) => r.marks.length > 0)) return () => []
+    const since = reads.reduce((n, r) => Math.min(n, Math.max(0, r.revision - (r.own ? 1 : 0))), base)
+    if (held.revision - since > 5_000)
+      return refuse('changed_since', 'Read the current order again in a new request before editing.')
+    await work.reach(held, since)
+    const { type, placeOf, shownAt } = held.file
+    return held.walked((asOf) =>
+      checkOrder(
+        {
+          type,
+          placeOf,
+          shownAt,
+          clashes: held.file.clashes,
+          asOf,
+          nameOf: (key) => {
+            if (type !== 'deck') return key
+            const part = held.file.read({ what: 'outline', place: key, limit: 1, after: undefined, role })
+            const title = isRefusal(part) ? undefined : part.outline?.[0]?.title.split(' (layout ')[0]
+            return title !== undefined && title !== '' ? title + ' (' + key + ')' : key
+          },
+        },
+        reads,
+        base,
+        edits,
+      ),
+    )
   }
   async renamedSince(work: Work, basis: Basis, id: string): Promise<Refusal | undefined> {
     const all = await this.#all(work, basis.request),

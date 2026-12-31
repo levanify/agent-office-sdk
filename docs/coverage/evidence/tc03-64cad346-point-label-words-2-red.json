@@ -1,0 +1,11 @@
+{
+  "id": "TC03",
+  "kind": "red",
+  "build": "64cad34659046922e9e3bb10f7a1bdfaf7ee3242",
+  "run": "bun test --timeout=120000 packages/checks/src/decks/point-label-words.test.ts",
+  "fixture": "H14 applies point ink to the inherited labels and follows replacement text [cap:TC03]",
+  "expected": "expect(",
+  "actual": "AssertionError: expect(received).toHaveLength(expected)\n\nExpected length: 2\nReceived length: 0",
+  "file": "packages/checks/src/decks/point-label-words.test.ts",
+  "title": "H14 applies point ink to the inherited labels and follows replacement text [cap:TC03]"
+}

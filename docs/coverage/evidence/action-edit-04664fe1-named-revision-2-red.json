@@ -1,0 +1,11 @@
+{
+  "id": "ACTION-EDIT",
+  "kind": "red",
+  "build": "04664fe1ad5d33f8446b6d6a1884930d1b0b47f0",
+  "run": "bun test --timeout=120000 packages/checks/src/server/named-revision.test.ts",
+  "fixture": "E03 says which revision gives a number which meaning when an agent sends the older one [cap:ACTION-EDIT]",
+  "expected": "expect(",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n- {\n-   \"message\": StringContaining \"Slide 2 is Costs (p_3j8UY2w9TmevU1cHVN1uUu) in revision 1, which you sent\",\n+ Refused {\n+   \"message\": \"Slide 2 was Revenue (p_tFNcDkTTq1EabmlftwKKxb), now Slide 1. Slide 2 now means Costs (p_3j8UY2w9TmevU1cHVN1uUu). Nothing changed. Use p_tFNcDkTTq1EabmlftwKKxb/Title 1 or read the outline again.\",\n+   \"old\": [],\n    \"refused\": \"changed_since\",\n+   \"tryAgainIn\": undefined,\n  }\n\n- Expected  - 2\n+ Received  + 4",
+  "file": "packages/checks/src/server/named-revision.test.ts",
+  "title": "E03 says which revision gives a number which meaning when an agent sends the older one [cap:ACTION-EDIT]"
+}

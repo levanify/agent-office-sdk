@@ -1,0 +1,11 @@
+{
+  "id": "ACTION-EDIT",
+  "kind": "red",
+  "build": "f7178e313636a3f24cf3f24e61fc8a777aed10c6",
+  "run": "bun test --timeout=120000 packages/checks/src/server/moved-addresses.test.ts",
+  "fixture": "E03 never moves another paragraph than the one that the agent read [cap:ACTION-EDIT]",
+  "expected": "expect(",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n  {\n-   \"message\": StringContaining \"paragraph 2 was\",\n-   \"refused\": \"changed_since\",\n+   \"alsoChanged\": [],\n+   \"change\": \"h_zOt9q45upjq7gAXDGgCq7f\",\n+   \"changes\": [\n+     {\n+       \"place\": \"paragraph 4\",\n+       \"text\": \"Revenue\",\n+       \"wrote\": true,\n+     },\n+   ],\n+   \"errors\": [],\n+   \"generation\": \"g1\",\n+   \"notes\": [\n+     \"paragraph 1 is now paragraph 4.\",\n+   ],\n+   \"request\": \"q_iWT3J25WfdK3BPnyJY4KOG\",\n+   \"revision\": 4,\n+   \"seen\": \"q_iWT3J25WfdK3BPnyJY4KOG.3\",\n+   \"status\": \"done\",\n  }\n\n- Expected  - 2\n+ Received  + 18",
+  "file": "packages/checks/src/server/moved-addresses.test.ts",
+  "title": "E03 never moves another paragraph than the one that the agent read [cap:ACTION-EDIT]"
+}

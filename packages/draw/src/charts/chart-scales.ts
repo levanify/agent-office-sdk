@@ -63,6 +63,7 @@ export interface Dot {
   readonly y: number
 }
 export function dotAt(s: Dots, row: number, blanks: Blanks): Dot | 'gap' | 'joined' {
+  if (s.withoutValues === true) return 'gap'
   const x = numberAt(s.x, row) ?? (s.x.values.some((v) => typeof v === 'number') ? undefined : row + 1),
     y = numberAt(s.y, row),
     missing = missingIn('line', false, isError(s.y, row, blanks), blanks)
@@ -116,6 +117,10 @@ export function stackOf(
     let up = 0,
       down = 0
     for (const s of group.series) {
+      if (s.withoutValues === true) {
+        out.get(s.number)?.push('gap')
+        continue
+      }
       const given = numberAt(s.values, i),
         missing = missingIn(group.kind, group.stack !== 'none', isError(s.values, i, blanks), blanks, s.lineBlanks),
         v = (given ?? 0) / unit / (whole === 0 ? 1 : whole),
@@ -131,15 +136,40 @@ export function stackOf(
   }
   return out
 }
+type AxesPlot = Extract<Plot, { readonly kind: 'axes' }>
+export interface ValueScale {
+  readonly axis: Axis
+  readonly ends: readonly number[]
+  readonly from: 'first' | 'second'
+  readonly covers: 'first' | 'second' | 'both'
+  readonly percent: boolean
+  readonly format: string | undefined
+}
+export function valueScaleOf(plot: AxesPlot, on: 'first' | 'second'): ValueScale {
+  const { first, second } = plot,
+    isShared = second !== undefined && (first.y.deleted === true || second.y.deleted === true),
+    from = !isShared ? on : first.y.deleted === true && second.y.deleted !== true ? 'second' : 'first',
+    own = (on === 'second' ? second : first)?.y ?? first.y,
+    remaining = (from === 'second' ? second : first)?.y ?? first.y
+  return {
+    axis: own.backwards === remaining.backwards ? remaining : { ...remaining, backwards: own.backwards },
+    ends: isShared && from === 'second' ? [first.y.least, first.y.most].filter((v) => v !== undefined) : [],
+    from,
+    covers: isShared ? 'both' : on,
+    percent: isPercent(plot, from),
+    format: plot.groups.find((g) => g.on === from)?.series[0].values.format,
+  }
+}
 export function valueExtent(
   plot: Extract<Plot, { readonly kind: 'axes' }>,
-  on: 'first' | 'second',
+  on: 'first' | 'second' | 'both',
   log: boolean,
   blanks: Blanks,
+  ends: readonly number[] = [],
 ): Extent | undefined {
   const count = plot.rows.keys.length,
-    seen: number[] = []
-  if (on === 'first' && plot.sharedPoints !== undefined) {
+    seen: number[] = [...ends]
+  if (on !== 'second' && plot.sharedPoints !== undefined) {
     const { series, coordinate } = plot.sharedPoints
     for (const s of series) {
       for (const i of s.keys.keys()) {
@@ -150,7 +180,7 @@ export function valueExtent(
     }
   }
   for (const g of plot.groups) {
-    if (g.on !== on) continue
+    if (on !== 'both' && g.on !== on) continue
     for (const series of g.series) for (const end of errorExtent(series.kept, series.values.values)) seen.push(end)
     for (const list of stackOf(g, count, blanks).values())
       for (const s of list) if (typeof s !== 'string') seen.push(s.to)
@@ -158,7 +188,7 @@ export function valueExtent(
   return extentOf(log ? seen.filter((v) => v > 0) : seen)
 }
 export const isPercent = (plot: Extract<Plot, { readonly kind: 'axes' }>, on: 'first' | 'second'): boolean =>
-  plot.groups.some((g) => g.on === on && g.stack === 'percent')
+  plot.groups.find((g) => g.on === on)?.stack === 'percent'
 
 export interface Categories {
   readonly count: number
@@ -208,6 +238,13 @@ function usualStep(days: readonly number[], from1904: boolean): Step {
       ? 'months'
       : 'days'
 }
+export function majorTimeUnit(axis: Axis, spec: ChartSpec): Step | undefined {
+  const unit = stepIn(axis, 'c:majorTimeUnit') ?? stepIn(axis, 'c:baseTimeUnit')
+  if (unit !== undefined) return unit
+  const labels = spec.plot.kind === 'axes' ? spec.plot.rows.labels.levels[0] : undefined,
+    days = (labels ?? []).map(asDay).filter((day) => day !== undefined)
+  return days.length === 0 ? undefined : usualStep(days, spec.from1904)
+}
 const jumps: Readonly<Record<Step, readonly number[]>> = {
   days: [1, 2, 7, 14, 28, 56, 91, 182, 364, 728, 1_820],
   months: [1, 2, 3, 6, 12, 24, 60, 120],
@@ -236,7 +273,8 @@ export function categoriesOf(spec: ChartSpec, axes: Axes, count: number, most: n
     flip = (at: number): number => (x.backwards ? 1 - at : at)
   if (x.kind === 'dates' && labels?.kind === 'numbers' && serials.some((s) => s !== undefined)) {
     const days = serials.filter((s) => s !== undefined),
-      step = stepIn(x, 'c:baseTimeUnit') ?? usualStep(days, spec.from1904),
+      major = stepIn(x, 'c:majorTimeUnit'),
+      step = stepIn(x, 'c:baseTimeUnit') ?? (major === 'days' ? major : usualStep(days, spec.from1904)),
       units = serials.map((s) => (s === undefined ? undefined : inSteps(s, step, spec.from1904))),
       seen = extentOf(units.filter((u) => u !== undefined)) ?? { least: 0, most: 0 },
       rowOf = new Map<number, number>()
@@ -245,8 +283,7 @@ export function categoriesOf(spec: ChartSpec, axes: Axes, count: number, most: n
       last = Math.max(least, x.most === undefined ? seen.most : inSteps(within(x.most), step, spec.from1904)),
       span = last - least + (y.between ? 1 : last === least ? 1 : 0),
       place = (u: number): number => flip((u - least + (y.between ? 0.5 : 0)) / span)
-    const major = stepIn(x, 'c:majorTimeUnit'),
-      months =
+    const months =
         step === 'days' && x.every !== undefined && (major === 'years' || major === 'months')
           ? x.every * (major === 'years' ? 12 : 1)
           : undefined,

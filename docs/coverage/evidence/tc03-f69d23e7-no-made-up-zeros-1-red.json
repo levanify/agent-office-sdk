@@ -1,0 +1,11 @@
+{
+  "id": "TC03",
+  "kind": "red",
+  "build": "f69d23e7ca8150a530b1d0c3cbe6dea08f8773a6",
+  "run": "bun test --timeout=120000 packages/checks/src/charts/no-made-up-zeros.test.ts",
+  "fixture": "H14 draws no zeros for a series that has no values, whatever the chart says about blank cells [cap:TC03]",
+  "expected": "expect(",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n@@ -7,2 +7,5 @@\n    [\n+     \"0\",\n+     \"0\",\n+     \"0\",\n      \"12\",\n\n- Expected  - 0\n+ Received  + 3",
+  "file": "packages/checks/src/charts/no-made-up-zeros.test.ts",
+  "title": "H14 draws no zeros for a series that has no values, whatever the chart says about blank cells [cap:TC03]"
+}

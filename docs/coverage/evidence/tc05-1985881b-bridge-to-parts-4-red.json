@@ -1,0 +1,11 @@
+{
+  "id": "TC05",
+  "kind": "red",
+  "build": "1985881b02433e4e3f8363e33998c619e2447205",
+  "run": "bun test --timeout=120000 packages/checks/src/charts/bridge-to-parts.test.ts",
+  "fixture": "H02 does not count the totals of a bridge again as rings of a sunburst [cap:TC05]",
+  "expected": "expect(",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n@@ -3,5 +3,5 @@\n    \"20\",\n-   \"missing\",\n+   \"120\",\n    \"15\",\n-   \"missing\",\n+   \"135\",\n  ]\n\n- Expected  - 2\n+ Received  + 2",
+  "file": "packages/checks/src/charts/bridge-to-parts.test.ts",
+  "title": "H02 does not count the totals of a bridge again as rings of a sunburst [cap:TC05]"
+}

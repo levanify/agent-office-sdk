@@ -45,7 +45,13 @@ export const labelTints = ['light1', 'dark1'] as const
 export type LabelTint = (typeof labelTints)[number]
 export type PointLabel =
   | { readonly key: number; readonly gone: true; readonly kept: readonly Element[] }
-  | { readonly key: number; readonly gone?: undefined; readonly tint?: undefined; readonly parts: readonly Element[] }
+  | {
+      readonly key: number
+      readonly gone?: undefined
+      readonly tint?: undefined
+      readonly inheritText?: true
+      readonly parts: readonly Element[]
+    }
   | { readonly key: number; readonly gone?: undefined; readonly tint: LabelTint }
 export const labelContents = ['value', 'category', 'series', 'percent', 'size', 'key'] as const
 export type LabelContent = (typeof labelContents)[number]
@@ -83,6 +89,7 @@ export interface Labels {
 }
 
 interface AnySeries {
+  readonly withoutValues?: boolean | undefined
   readonly number: number
   readonly name?: Name | undefined
   readonly look?: Element | undefined
