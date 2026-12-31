@@ -2,27 +2,36 @@ import { LinkRegion } from './link-region.tsx'
 import { isRefusal, type FileHost } from '@office/core'
 import { useRead } from '@office/draw/editor'
 import { useState, type ReactNode } from 'react'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import type { PdfDocument } from '../model/pdf-document.ts'
 import { pdfPageAt } from '../model/page-request.ts'
 
 type Host = FileHost<PdfDocument>
-const area = z.object({
-  id: z.string(),
-  pdf: z.object({
-    width: z.number().positive(),
-    height: z.number().positive(),
-    link: z.object({
-      target: z.int().positive().optional(),
-      name: z.string().optional(),
-      url: z.string().optional(),
-      region: z.object({ left: z.int(), bottom: z.int(), right: z.int(), top: z.int() }),
-      bounds: z.tuple([z.number(), z.number(), z.number().positive(), z.number().positive()]),
+const area = Schema.Struct({
+  id: Schema.String,
+  pdf: Schema.Struct({
+    width: Schema.Finite.check(Schema.isGreaterThan(0)),
+    height: Schema.Finite.check(Schema.isGreaterThan(0)),
+    link: Schema.Struct({
+      target: Schema.optional(Schema.Int.check(Schema.isGreaterThan(0))),
+      name: Schema.optional(Schema.String),
+      url: Schema.optional(Schema.String),
+      region: Schema.Struct({ left: Schema.Int, bottom: Schema.Int, right: Schema.Int, top: Schema.Int }),
+      bounds: Schema.Tuple([
+        Schema.Finite,
+        Schema.Finite,
+        Schema.Finite.check(Schema.isGreaterThan(0)),
+        Schema.Finite.check(Schema.isGreaterThan(0)),
+      ]),
     }),
   }),
 })
-const reply = z.object({ revision: z.int(), objects: z.array(area).max(64), next: z.string().optional() })
-type Area = z.infer<typeof area>
+const reply = Schema.Struct({
+  revision: Schema.Int,
+  objects: Schema.Array(area).check(Schema.isMaxLength(64)),
+  next: Schema.optional(Schema.String),
+})
+type Area = typeof area.Type
 async function linkAreas(host: Host, place: string, current: () => boolean) {
   const page = pdfPageAt(place)
   if (isRefusal(page) || 'size' in page || page.region !== undefined || page.intent === 'print') return []

@@ -1,3 +1,5 @@
+import { Result } from 'effect'
+import { readAs } from '@office/core'
 import type { FileHost } from '@office/core'
 import { useRead } from '@office/draw/editor'
 import { useState, type ReactNode } from 'react'
@@ -42,18 +44,18 @@ export function LinkRegion({ host, page, current, close }: Props): ReactNode {
         : kind === 'named'
           ? { kind, name, ...(target === '' ? {} : { page: Number(target) }) }
           : { kind, page: Number(target) }
-    const input = SetPdfLink.safeParse({
+    const input = readAs(SetPdfLink, {
       revision,
       page,
       region,
       destination,
       ...(current === undefined ? {} : { id: current.id }),
     })
-    if (!input.success) {
+    if (Result.isFailure(input)) {
       report('Check the link region, destination page, simple name or HTTP address without credentials.')
       return
     }
-    const problem = host.edit([{ edit: 'setPdfLink', ...input.data }], 'Edit PDF link region', revision)
+    const problem = host.edit([{ edit: 'setPdfLink', ...input.success }], 'Edit PDF link region', revision)
     if (problem === undefined) close()
     else report(problem.refusal.message)
   }

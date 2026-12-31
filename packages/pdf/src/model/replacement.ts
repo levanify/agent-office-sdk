@@ -1,41 +1,46 @@
-import { isRefusal, nonEmpty, record, refuse, type Refusal } from '@office/core'
-import { z } from 'zod'
+import { taking, readAs, isRefusal, nonEmpty, record, refuse, type Refusal } from '@office/core'
+import { Result, Schema } from 'effect'
 import { quad, type Quad } from './glyph.ts'
 import { Literal, RunId, RunUpdate, width, type RunReader, type SourceRun } from './imported-run.ts'
 
-const text = z
-  .string()
-  .min(1)
-  .max(256)
-  .regex(/^[ -~]+$/)
-const options = z.strictObject({
+const text = Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(256), Schema.isPattern(/^[ -~]+$/))
+const options = taking({
   query: text,
   replacement: text,
-  policy: z.enum(['next', 'all']),
-  caseSensitive: z.boolean().optional(),
-  from: record({ runId: RunId, offset: z.int().min(0).max(4096) }).optional(),
+  policy: Schema.Literals(['next', 'all']),
+  caseSensitive: Schema.optional(Schema.Boolean),
+  from: Schema.optional(
+    record({
+      runId: RunId,
+      offset: Schema.Int.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(4096)),
+    }),
+  ),
 })
-export const ReplaceQuery = options.readonly()
-export type ReplaceQuery = z.input<typeof ReplaceQuery>
-const n = z.number(),
-  rectangle = z.tuple([n, n, n, n, n, n, n, n]).readonly()
+export const ReplaceQuery = options
+export type ReplaceQuery = typeof ReplaceQuery.Encoded
+const n = Schema.Finite,
+  rectangle = Schema.Tuple([n, n, n, n, n, n, n, n])
 export const hit = record({
   runId: RunId,
-  page: z.int().positive(),
-  start: z.int().nonnegative(),
-  end: z.int().positive(),
+  page: Schema.Int.check(Schema.isGreaterThan(0)),
+  start: Schema.Natural,
+  end: Schema.Int.check(Schema.isGreaterThan(0)),
   text,
-  font: z.string().max(32),
+  font: Schema.String.check(Schema.isMaxLength(32)),
   size: n,
   advance: n,
-  quads: z.array(rectangle).min(1).max(256).readonly(),
+  quads: Schema.Array(rectangle).check(Schema.isMinLength(1), Schema.isMaxLength(256)),
 })
-type Hit = z.infer<typeof hit>
-const reviewed = options.extend({ scope: z.literal('imported'), hits: z.array(hit).min(1).max(1024).readonly() })
-export const ReplacePlan = reviewed.extend({ revision: z.int().nonnegative() }).readonly()
-export type ReplacePlan = z.input<typeof ReplacePlan>
-export const Batch = nonEmpty(RunUpdate).refine((updates) => updates.length <= 1024)
-export type Batch = z.infer<typeof Batch>
+type Hit = typeof hit.Type
+const reviewed = taking({
+  ...options.fields,
+  scope: Schema.Literal('imported'),
+  hits: Schema.Array(hit).check(Schema.isMinLength(1), Schema.isMaxLength(1024)),
+})
+export const ReplacePlan = taking({ ...reviewed.fields, revision: Schema.Natural })
+export type ReplacePlan = typeof ReplacePlan.Encoded
+export const Batch = nonEmpty(RunUpdate).check(Schema.makeFilter((updates) => updates.length <= 1024))
+export type Batch = typeof Batch.Type
 
 function positions(run: SourceRun, value: string): readonly Quad[] {
   const { size, matrix, y } = run
@@ -53,7 +58,7 @@ function positions(run: SourceRun, value: string): readonly Quad[] {
 
 export function selectHits(
   state: RunReader,
-  request: z.infer<typeof ReplaceQuery>,
+  request: typeof ReplaceQuery.Type,
 ): readonly Hit[] | Refusal<'invalid' | 'deleted' | 'unsupported'> {
   if (state.limited) return refuse('unsupported', 'This PDF exceeds the imported text discovery budget')
   const { query, policy, replacement, from } = request
@@ -107,7 +112,7 @@ export function selectHits(
   return results.length === 0 ? refuse('invalid', 'No eligible imported text matches the query') : results
 }
 
-export function resolveBatch(state: RunReader, request: z.infer<typeof ReplacePlan>) {
+export function resolveBatch(state: RunReader, request: typeof ReplacePlan.Type) {
   const matches = selectHits(state, request)
   if (isRefusal(matches)) return matches
   if (JSON.stringify(matches) !== JSON.stringify(request.hits))
@@ -127,22 +132,22 @@ export function resolveBatch(state: RunReader, request: z.infer<typeof ReplacePl
       at = item.end
       item = matches[++index]
     }
-    updates.push({ runId: id, before, after: Literal.parse(result + before.slice(at)) })
+    updates.push({ runId: id, before, after: Schema.decodeUnknownSync(Literal)(result + before.slice(at)) })
   }
-  return Batch.parse(updates)
+  return Schema.decodeUnknownSync(Batch)(updates)
 }
 
 const prefix = 'pdf.replace '
 const invalid = () => refuse('invalid', 'Use printable text and choose next or all imported matches')
 export function pdfReplace(request: ReplaceQuery): { readonly what: 'object'; readonly place: string } | Refusal {
-  const parsed = ReplaceQuery.safeParse(request)
-  return parsed.success ? { what: 'object', place: prefix + JSON.stringify(parsed.data) } : invalid()
+  const parsed = readAs(ReplaceQuery, request)
+  return Result.isSuccess(parsed) ? { what: 'object', place: prefix + JSON.stringify(parsed.success) } : invalid()
 }
 export function replacementAt(place: string) {
   if (!place.startsWith(prefix) || place.length > 2000) return invalid()
   try {
-    const parsed = ReplaceQuery.safeParse(JSON.parse(place.slice(prefix.length)))
-    return parsed.success ? parsed.data : invalid()
+    const parsed = readAs(ReplaceQuery, JSON.parse(place.slice(prefix.length)))
+    return Result.isSuccess(parsed) ? parsed.success : invalid()
   } catch (error) {
     if (error instanceof SyntaxError) return invalid()
     throw error

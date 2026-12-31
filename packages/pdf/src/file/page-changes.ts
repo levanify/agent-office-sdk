@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { authorWidgets } from './widget-objects.ts'
 import type { FormField } from '../model/form-field.ts'
 import { fillEntries } from './fill-objects.ts'
@@ -203,7 +204,7 @@ function patchOf(bodies: readonly ObjectBody[], entries: ReadonlyMap<number, Uin
     if (!(old instanceof Uint8Array)) return unsupported()
     parts.push({ number: n, from: encoded(old), to: body === null ? null : encoded(body) })
   }
-  return PagePatch.parse({ parts })
+  return Schema.decodeUnknownSync(PagePatch)({ parts })
 }
 export function arrange(file: ObjectFile, pages: readonly Sheet[], bodies: readonly ObjectBody[], step: Transition) {
   if ('edits' in step) return unsupported()
@@ -231,7 +232,9 @@ export function arrange(file: ObjectFile, pages: readonly Sheet[], bodies: reado
   if (isRefusal(bytes)) return bytes
   return {
     bytes,
-    inverse: PagePatch.parse({ parts: patch.parts.map(({ number, from, to }) => ({ number, from: to, to: from })) }),
+    inverse: Schema.decodeUnknownSync(PagePatch)({
+      parts: patch.parts.map(({ number, from, to }) => ({ number, from: to, to: from })),
+    }),
   }
 }
 

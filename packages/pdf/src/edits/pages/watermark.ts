@@ -1,5 +1,5 @@
 import { defineEdit, refuse, isRefusal, undoWith, type Edit } from '@office/core'
-import type { z } from 'zod'
+import { Schema } from 'effect'
 import {
   arrangementReasons,
   arrangeTouches,
@@ -11,7 +11,7 @@ import {
 import type { FurnitureState } from '../../model/page-furniture.ts'
 import { StampUpdate, WatermarkInput } from '../../model/watermark.ts'
 type State = FurnitureState & ArrangementState
-export const watermark: Edit<State, State, 'watermark', z.output<typeof WatermarkInput>, StampUpdate> = defineEdit<
+export const watermark: Edit<State, State, 'watermark', typeof WatermarkInput.Type, StampUpdate> = defineEdit<
   State,
   State
 >()({
@@ -33,7 +33,7 @@ export const watermark: Edit<State, State, 'watermark', z.output<typeof Watermar
     if (asset !== null && 'text' in asset && asset.text.trim() === '')
       return refuse('invalid', 'Use visible text for the watermark')
     const before = state.furniture.watermarks.find((item) => item.layer === layer) ?? null
-    return StampUpdate.parse({ layer, before, after: asset === null ? null : input })
+    return Schema.decodeUnknownSync(StampUpdate)({ layer, before, after: asset === null ? null : input })
   },
   check: ({ furniture }, change) => {
     if (furniture === undefined) return refuse('unsupported', 'Use an editable source PDF')

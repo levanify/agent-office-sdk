@@ -1,4 +1,5 @@
-import { refuse, type Refusal } from '@office/core'
+import { Result } from 'effect'
+import { readAs, refuse, type Refusal } from '@office/core'
 import { navigate, type Navigation } from '../layout/navigation.ts'
 import { Thumbnail, type PageRequest } from '../model/page-request.ts'
 import { dimensions } from '../model/page-space.ts'
@@ -112,9 +113,10 @@ export function readWithPdfium(pdfium: Pdfium, bytes: Uint8Array): PdfiumFile | 
     pageIndex: (include?: { readonly media: boolean }) => entriesOf(pages, bookmarks(), links(), fields())(include),
     render: (request: PageRequest) => pagePicture(pdfium, document(), pages, request, screenDensity),
     thumbnail: (request: Thumbnail) => {
-      const parsed = Thumbnail.safeParse(request)
-      if (!parsed.success) return refuse('invalid', 'Choose a page and a preview size between 1 and 512 pixels')
-      const { page, size } = parsed.data
+      const parsed = readAs(Thumbnail, request)
+      if (Result.isFailure(parsed))
+        return refuse('invalid', 'Choose a page and a preview size between 1 and 512 pixels')
+      const { page, size } = parsed.success
       const sheet = pages[page - 1]
       if (sheet === undefined) return refuse('invalid', `Choose a page from 1 to ${pages.length}`)
       const { width, height } = dimensions(sheet)

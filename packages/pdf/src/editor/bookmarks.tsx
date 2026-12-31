@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
-import { z } from 'zod'
+import { Result, Schema } from 'effect'
+import { readAs } from '@office/core'
 import type { FileHost } from '@office/core'
 import { useRead } from '@office/draw/editor'
 import type { PdfDocument } from '../model/pdf-document.ts'
@@ -11,12 +12,15 @@ interface Props {
   readonly revision: number
   readonly turn: (page: number) => void
 }
-const result = z.object({
-  revision: z.int(),
-  next: z.string().optional(),
-  objects: z.array(
-    z.object({
-      pdf: z.object({ page: z.int().positive(), bookmark: z.object({ title: z.string(), depth: z.int() }) }),
+const result = Schema.Struct({
+  revision: Schema.Int,
+  next: Schema.optional(Schema.String),
+  objects: Schema.Array(
+    Schema.Struct({
+      pdf: Schema.Struct({
+        page: Schema.Int.check(Schema.isGreaterThan(0)),
+        bookmark: Schema.Struct({ title: Schema.String, depth: Schema.Int }),
+      }),
     }),
   ),
 })
@@ -35,7 +39,7 @@ async function entriesFor({ host, revision }: Props) {
     if (after !== undefined && (page.objects.length === 0 || entries.length >= 512))
       throw Error('Cannot read all bookmarks.')
   } while (after !== undefined)
-  return Entries.parse(entries)
+  return Schema.decodeUnknownSync(Entries)(entries)
 }
 function endOf(items: readonly Bookmark[], index: number) {
   const level = items[index]?.depth ?? 0
@@ -184,7 +188,7 @@ function Panel(props: Props): ReactNode {
           aria-label="Edit PDF bookmarks"
           onSubmit={(event) => {
             event.preventDefault()
-            if (!Entries.safeParse(items).success) {
+            if (Result.isFailure(readAs(Entries, items))) {
               setError('Enter a title and a valid destination for every bookmark.')
               return
             }

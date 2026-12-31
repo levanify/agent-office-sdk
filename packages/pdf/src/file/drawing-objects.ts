@@ -1,4 +1,5 @@
-import { isRefusal, type Refusal } from '@office/core'
+import { Result } from 'effect'
+import { readAs, isRefusal, type Refusal } from '@office/core'
 import { pageId } from '../model/outline.ts'
 import { bounded, Figure, fits, type Figures, type DrawingEntry } from '../model/page-drawing.ts'
 import { geometry } from '../model/drawing-geometry.ts'
@@ -57,7 +58,7 @@ function metadata(value: Value) {
     chunks.push(item.slice(1, -1))
   }
   try {
-    return Figure.safeParse(JSON.parse(chunks.join(''))).data
+    return Result.getOrUndefined(readAs(Figure, JSON.parse(chunks.join(''))))
   } catch (error) {
     if (error instanceof SyntaxError) return undefined
     throw error

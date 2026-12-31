@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import type { Refusal } from '@office/core'
 import { base64, fromBase64 } from '@office/draw'
 import { PagePatch, stale } from '../model/page-arrangement.ts'
@@ -64,7 +65,7 @@ export function difference(before: Uint8Array, after: Uint8Array): PagePatch {
   const old = storedObjects(before).bodies
   const next = storedObjects(after).bodies
   const text = (body: Uint8Array | undefined) => (body === undefined ? null : encoded(body))
-  return PagePatch.parse({
+  return Schema.decodeUnknownSync(PagePatch)({
     parts: [...new Set([...old.keys(), ...next.keys()])]
       .filter((number) => !equal(old.get(number), next.get(number)))
       .map((number) => ({ number, from: text(old.get(number)), to: text(next.get(number)) })),
@@ -145,5 +146,7 @@ export function withOneTarget(bytes: Uint8Array): Uint8Array {
 }
 
 export function inverseOf(patch: PagePatch): PagePatch {
-  return PagePatch.parse({ parts: patch.parts.map(({ number, from, to }) => ({ number, from: to, to: from })) })
+  return Schema.decodeUnknownSync(PagePatch)({
+    parts: patch.parts.map(({ number, from, to }) => ({ number, from: to, to: from })),
+  })
 }

@@ -1,4 +1,5 @@
-import { isRefusal, type Refusal } from '@office/core'
+import { Result } from 'effect'
+import { readAs, isRefusal, type Refusal } from '@office/core'
 import { ReviewEntry, validAppend, type Reviews, type StoredReview } from '../model/annotation-review.ts'
 import { pageId } from '../model/outline.ts'
 import { invalid, latin, openObjects, reference, unsupported, type ObjectFile, type Value } from './objects.ts'
@@ -84,7 +85,7 @@ export function readAnnotations(pages: readonly Sheet[], file: ObjectFile) {
       }
       const [annotation, position, at, before, state] = parse(tag)?.split(' ') ?? []
       const reply = decode(fields.get('/Contents'))
-      const entry = ReviewEntry.safeParse({
+      const entry = readAs(ReviewEntry, {
         id: parse(fields.get('/NM') ?? ''),
         annotation,
         position: Number(position),
@@ -98,21 +99,21 @@ export function readAnnotations(pages: readonly Sheet[], file: ObjectFile) {
       const ap = fields.get('/AP')
       const appearance = typeof ap === 'object' && ap.kind === 'dictionary' ? reference(ap.fields.get('/N')) : undefined
       if (
-        !entry.success ||
+        Result.isFailure(entry) ||
         reply === undefined ||
         appearance === undefined ||
         refs.has(appearance) ||
         isRefusal(file.resolve(appearance)) ||
-        !validAppend({ entries, marks, figures }, entry.data)
+        !validAppend({ entries, marks, figures }, entry.success)
       )
         return invalid()
-      const parent = (marks.get(entry.data.annotation) ?? figures.get(entry.data.annotation))?.annotation
+      const parent = (marks.get(entry.success.annotation) ?? figures.get(entry.success.annotation))?.annotation
       if (parent === undefined) return invalid()
-      const expected = objects(entry.data, parent, appearance)
+      const expected = objects(entry.success, parent, appearance)
       if (!same(file, ref, expected.annotation) || !same(file, appearance, form)) return invalid()
       refs.add(ref)
       refs.add(appearance)
-      entries.set(entry.data.id, { entry: entry.data, annotation: ref, appearance })
+      entries.set(entry.success.id, { entry: entry.success, annotation: ref, appearance })
     }
     links.push({ ...page, annotations: { kind: 'array', items } })
   }

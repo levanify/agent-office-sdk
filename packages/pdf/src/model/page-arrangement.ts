@@ -2,6 +2,9 @@ import type { Design } from './widget-design.ts'
 import type { ContentStep } from './page-content.ts'
 import type { FillChange, FormField } from './form-field.ts'
 import {
+  oneBy,
+  taking,
+  readAs,
   Amount,
   lastingText,
   record,
@@ -13,60 +16,71 @@ import {
   type Touch,
   type NonEmpty,
 } from '@office/core'
-import { z } from 'zod'
+import { Result, Schema } from 'effect'
 
-const id = z.string().regex(/^[1-9][0-9]{0,4} 0 R$/)
-const ids = z.array(id).min(1).max(1000).readonly()
-const box = z.array(z.number().min(-1000000).max(1000000)).length(4).readonly()
-const physical = z.strictObject({ ids, media: box, crop: box, scale: z.number().positive().max(75000) })
-export const Boxes = physical.readonly()
-const turn = z.strictObject({ ids, angle: z.literal([0, 90, 180, 270]) })
-const move = z.strictObject({ ids, before: id.nullable() })
-const remove = z.strictObject({
+const id = Schema.String.check(Schema.isPattern(/^[1-9][0-9]{0,4} 0 R$/))
+const ids = Schema.Array(id).check(Schema.isMinLength(1), Schema.isMaxLength(1000))
+const box = Schema.Array(
+  Schema.Finite.check(Schema.isGreaterThanOrEqualTo(-1000000), Schema.isLessThanOrEqualTo(1000000)),
+).check(Schema.isBetweenLength(4, 4))
+const physical = taking({
   ids,
-  destinationPolicy: z.union([z.literal('reject'), z.strictObject({ redirect: id })]),
+  media: box,
+  crop: box,
+  scale: Schema.Finite.check(Schema.isGreaterThan(0), Schema.isLessThanOrEqualTo(75000)),
 })
-export const Turn = turn.readonly(),
-  Move = move.readonly(),
-  Remove = remove.readonly()
-export const ArrangementCommand = z.discriminatedUnion('edit', [
-  physical.extend({ edit: z.literal('pageBoxes') }),
-  turn.extend({ edit: z.literal('rotatePages') }),
-  move.extend({ edit: z.literal('movePages') }),
-  remove.extend({ edit: z.literal('deletePages') }),
+export const Boxes = physical
+const turn = taking({ ids, angle: Schema.Literals([0, 90, 180, 270]) })
+const move = taking({ ids, before: Schema.NullOr(id) })
+const remove = taking({
+  ids,
+  destinationPolicy: Schema.Union([Schema.Literal('reject'), taking({ redirect: id })]),
+})
+export const Turn = turn,
+  Move = move,
+  Remove = remove
+export const ArrangementCommand = oneBy('edit', [
+  taking({ ...physical.fields, edit: Schema.Literal('pageBoxes') }),
+  taking({ ...turn.fields, edit: Schema.Literal('rotatePages') }),
+  taking({ ...move.fields, edit: Schema.Literal('movePages') }),
+  taking({ ...remove.fields, edit: Schema.Literal('deletePages') }),
 ])
-const revision = z.int().nonnegative()
-export const PageBoxes = physical.extend({ revision })
-export type PageBoxes = z.input<typeof PageBoxes>
-export const RotatePages = turn.extend({ revision }),
-  MovePages = move.extend({ revision }),
-  DeletePages = remove.extend({ revision })
-export type RotatePages = z.input<typeof RotatePages>
-export type MovePages = z.input<typeof MovePages>
-export type DeletePages = z.input<typeof DeletePages>
+const revision = Schema.Natural
+export const PageBoxes = taking({ ...physical.fields, revision })
+export type PageBoxes = typeof PageBoxes.Encoded
+export const RotatePages = taking({ ...turn.fields, revision }),
+  MovePages = taking({ ...move.fields, revision }),
+  DeletePages = taking({ ...remove.fields, revision })
+export type RotatePages = typeof RotatePages.Encoded
+export type MovePages = typeof MovePages.Encoded
+export type DeletePages = typeof DeletePages.Encoded
 export type Arrangement = PageBoxes | RotatePages | MovePages | DeletePages
 
 const reference = lastingText('PageReference', 10, /^[1-9][0-9]{0,4} 0 R$/)
 const identity = record({ id: reference, angle: Amount })
 const saved = Object.freeze({
-  ids: z.array(reference).min(1).max(1000).readonly(),
-  prior: z.array(identity).min(1).max(10000).readonly(),
+  ids: Schema.Array(reference).check(Schema.isMinLength(1), Schema.isMaxLength(1000)),
+  prior: Schema.Array(identity).check(Schema.isMinLength(1), Schema.isMaxLength(10000)),
 })
-const dimensions = z.array(Amount).length(4).readonly()
+const dimensions = Schema.Array(Amount).check(Schema.isBetweenLength(4, 4))
 export const Boxed = record({ ...saved, media: dimensions, crop: dimensions, scale: Amount })
-export type Boxed = z.output<typeof Boxed>
-export const Turned = record({ ...saved, angle: z.pipe(z.int().min(0).max(270).multipleOf(90), Amount) })
-export const Moved = record({ ...saved, before: reference.nullable() })
-export const Removed = record({ ...saved, redirect: reference.nullable() })
-export type PageChange = Boxed | z.output<typeof Turned> | z.output<typeof Moved> | z.output<typeof Removed>
-const data = lastingText('PageDictionaryBytes', 24_000_000, /^[a-zA-Z0-9+/]*={0,2}$/).nullable()
-export const PagePatch = record({
-  parts: z
-    .array(record({ number: Amount, from: data, to: data }))
-    .max(50000)
-    .readonly(),
+export type Boxed = typeof Boxed.Type
+export const Turned = record({
+  ...saved,
+  angle: Schema.Int.check(
+    Schema.isGreaterThanOrEqualTo(0),
+    Schema.isLessThanOrEqualTo(270),
+    Schema.isMultipleOf(90),
+  ).pipe(Schema.decodeTo(Amount)),
 })
-export type PagePatch = z.output<typeof PagePatch>
+export const Moved = record({ ...saved, before: Schema.NullOr(reference) })
+export const Removed = record({ ...saved, redirect: Schema.NullOr(reference) })
+export type PageChange = Boxed | typeof Turned.Type | typeof Moved.Type | typeof Removed.Type
+const data = Schema.NullOr(lastingText('PageDictionaryBytes', 24_000_000, /^[a-zA-Z0-9+/]*={0,2}$/))
+export const PagePatch = record({
+  parts: Schema.Array(record({ number: Amount, from: data, to: data })).check(Schema.isMaxLength(50000)),
+})
+export type PagePatch = typeof PagePatch.Type
 export type Transition = PageChange | PagePatch | FillChange | Design | ContentStep
 import type { VisibleStamp } from './watermark.ts'
 import type { Running } from './page-furniture.ts'
@@ -102,7 +116,7 @@ export function identify(state: ArrangementState, context: Context) {
     return refuse('invalid', 'Arrange pages on the server with the original PDF')
   }
   const pages = state.arrangement.pages()
-  if (isRefusal(pages) || pages.some((page) => !id.safeParse(page.id).success))
+  if (isRefusal(pages) || pages.some((page) => Result.isFailure(readAs(id, page.id))))
     return refuse('unsupported', 'Use PDF pages with current generation-zero object references')
   return pages
 }

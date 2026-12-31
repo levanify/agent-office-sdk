@@ -1,4 +1,5 @@
-import { isRefusal, refuse, type Refusal } from '@office/core'
+import { Result, Schema } from 'effect'
+import { readAs, isRefusal, refuse, type Refusal } from '@office/core'
 import type { ReviewChange } from '../model/annotation-review.ts'
 import {
   RegionEdit,
@@ -40,29 +41,31 @@ type Step = Transition | PageUpdate | MarkUpdate | FigureEdit | ReviewChange | R
 const cannot = () => refuse('unsupported', 'This change cannot be made to this PDF')
 
 function savedRegion(targets: PdfiumFile['targets'], { page, region, destination }: PdfLink): SavedRegion | undefined {
-  return SavedRegion.safeParse({
-    page: targets[page - 1],
-    region: {
-      left: Math.floor(region.left),
-      bottom: Math.floor(region.bottom),
-      right: Math.ceil(region.right),
-      top: Math.ceil(region.top),
-    },
-    destination:
-      destination.kind === 'page'
-        ? { kind: 'page', target: targets[destination.page - 1] }
-        : destination.kind === 'named'
-          ? { kind: 'named', name: destination.name }
-          : destination,
-  }).data
+  return Result.getOrUndefined(
+    readAs(SavedRegion, {
+      page: targets[page - 1],
+      region: {
+        left: Math.floor(region.left),
+        bottom: Math.floor(region.bottom),
+        right: Math.ceil(region.right),
+        top: Math.ceil(region.top),
+      },
+      destination:
+        destination.kind === 'page'
+          ? { kind: 'page', target: targets[destination.page - 1] }
+          : destination.kind === 'named'
+            ? { kind: 'named', name: destination.name }
+            : destination,
+    }),
+  )
 }
 
 function regionsOf({ reader, targets, names }: PdfiumFile): RegionData {
   const known = new Map<Anchor, SavedRegion['page']>()
   for (const [name, page] of names()) {
-    const anchor = AnchorName.safeParse(name)
+    const anchor = readAs(AnchorName, name)
     const target = targets[page - 1]
-    if (anchor.success && target !== undefined) known.set(anchor.data, target)
+    if (Result.isSuccess(anchor) && target !== undefined) known.set(anchor.success, target)
   }
   return {
     names: known,
@@ -228,7 +231,7 @@ export function editWithPdfium(pdfium: Pdfium, original: Uint8Array): PdfiumSour
         targets: ids,
         bounds: (id: SavedRegion['page']) => pages[ids.indexOf(id)],
         get next() {
-          return LinkId.parse(`l_${nextNumber()}g0R`)
+          return Schema.decodeUnknownSync(LinkId)(`l_${nextNumber()}g0R`)
         },
       }
     },

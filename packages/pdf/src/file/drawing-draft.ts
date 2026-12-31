@@ -1,4 +1,5 @@
-import { isRefusal, refuse, type Refusal, type Prepared, type Context } from '@office/core'
+import { Result } from 'effect'
+import { readAs, isRefusal, refuse, type Refusal, type Prepared, type Context } from '@office/core'
 import { ink } from '../edits/markup/ink.ts'
 import { stamp } from '../edits/markup/stamp.ts'
 import { pageId } from '../model/outline.ts'
@@ -50,9 +51,13 @@ export function drawingCommands(
     if (input.revision + 1 === baseRevision && latest === key) return baseRevision
     const ready = command.prepare(state, input, { ...context, baseRevision })
     if (isRefusal(ready)) return ready
-    const parsed = FigureEdit.safeParse(ready.recorded)
-    if (!parsed.success) return refuse('invalid', 'Cannot read the prepared PDF drawing')
-    const result = apply(ready, baseRevision, JSON.stringify(parsed.data.before) === JSON.stringify(parsed.data.after))
+    const parsed = readAs(FigureEdit, ready.recorded)
+    if (Result.isFailure(parsed)) return refuse('invalid', 'Cannot read the prepared PDF drawing')
+    const result = apply(
+      ready,
+      baseRevision,
+      JSON.stringify(parsed.success.before) === JSON.stringify(parsed.success.after),
+    )
     if (result === baseRevision + 1) latest = key
     return result
   }

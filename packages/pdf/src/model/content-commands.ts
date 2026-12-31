@@ -1,6 +1,6 @@
-import { isRefusal, refuse, type Context, type Refusal } from '@office/core'
+import { turnedInto, taking, readAs, isRefusal, refuse, type Context, type Refusal } from '@office/core'
 import { base64, cosine, sine, type Matrix } from '@office/draw'
-import { z } from 'zod'
+import { Result, Schema } from 'effect'
 import type { ArrangementState, arrangementReasons } from './page-arrangement.ts'
 import {
   ContentStep,
@@ -17,108 +17,98 @@ import {
 import { alignOf, around, textOf } from './paragraphs.ts'
 
 type Problem = Refusal<(typeof arrangementReasons)[number]>
-type Draft = z.input<typeof ContentStep>['edits'][number]
+type Draft = (typeof ContentStep.Encoded)['edits'][number]
 
 const lineSpacing = 1.2
-const revision = z.int().nonnegative()
-const page = z.int().positive()
-const place = z.number().min(-20000).max(20000)
-const length = z.number().positive().max(20000)
-const color = z
-  .string()
-  .regex(/^#[0-9a-fA-F]{6}$/)
-  .transform((value) => value.toUpperCase())
-const words = z.string().max(20000)
+const revision = Schema.Natural
+const page = Schema.Int.check(Schema.isGreaterThan(0))
+const place = Schema.Finite.check(Schema.isGreaterThanOrEqualTo(-20000), Schema.isLessThanOrEqualTo(20000))
+const length = Schema.Finite.check(Schema.isGreaterThan(0), Schema.isLessThanOrEqualTo(20000))
+const color = turnedInto(Schema.String.check(Schema.isPattern(/^#[0-9a-fA-F]{6}$/)), (value) => value.toUpperCase())
+const words = Schema.String.check(Schema.isMaxLength(20000))
 const look = Object.freeze({
-  font: Family.optional(),
-  size: z.number().min(1).max(1000).optional(),
-  color: color.optional(),
-  bold: z.boolean().optional(),
-  italic: z.boolean().optional(),
+  font: Schema.optional(Family),
+  size: Schema.optional(Schema.Finite.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(1000))),
+  color: Schema.optional(color),
+  bold: Schema.optional(Schema.Boolean),
+  italic: Schema.optional(Schema.Boolean),
 })
-const area = z.strictObject({ x: place, y: place, width: length, height: length })
-const share = z.number().min(0).max(1)
-const crop = z.strictObject({ left: share, top: share, right: share, bottom: share })
+const area = taking({ x: place, y: place, width: length, height: length })
+const share = Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(1))
+const crop = taking({ left: share, top: share, right: share, bottom: share })
 
-export const EditPageText = z
-  .strictObject({
-    revision,
-    page,
-    lines: z
-      .array(z.strictObject({ id: LineId, text: words.optional(), ...look, x: place.optional(), y: place.optional() }))
-      .min(1)
-      .max(1000)
-      .readonly()
-      .optional(),
-    paragraphs: z
-      .array(
-        z.strictObject({
-          lines: z.array(LineId).min(1).max(1000).readonly(),
-          text: words.optional(),
-          ...look,
-          x: place.optional(),
-          y: place.optional(),
-          width: length.optional(),
-          align: z.enum(['left', 'center', 'right']).optional(),
-        }),
-      )
-      .min(1)
-      .max(200)
-      .readonly()
-      .optional(),
-  })
-  .readonly()
-export type EditPageText = z.output<typeof EditPageText>
-export const AddPageText = z
-  .strictObject({
-    revision,
-    page,
-    x: place,
-    y: place,
-    width: length,
-    text: words.min(1),
-    ...look,
-    align: z.enum(['left', 'center', 'right']).optional(),
-    invisible: z.literal(true).optional(),
-  })
-  .readonly()
-export type AddPageText = z.output<typeof AddPageText>
-export const ReplacePageText = z
-  .strictObject({
-    revision,
-    query: z.string().min(1).max(256),
-    replacement: words,
-    caseSensitive: z.boolean().optional(),
-    pages: z.array(page).min(1).max(1000).readonly().optional(),
-  })
-  .readonly()
-export type ReplacePageText = z.output<typeof ReplacePageText>
-export const AddPagePicture = z
-  .strictObject({ revision, page, box: area, asset: z.string().min(1).max(256) })
-  .readonly()
-export type AddPagePicture = z.output<typeof AddPagePicture>
-export const EditPagePictures = z
-  .strictObject({
-    revision,
-    page,
-    pictures: z
-      .array(
-        z.strictObject({
-          id: PictureId,
-          remove: z.literal(true).optional(),
-          box: area.optional(),
-          angle: z.number().min(-360).max(360).optional(),
-          crop: crop.optional(),
-          order: z.enum(['front', 'back']).optional(),
-          asset: z.string().min(1).max(256).optional(),
-        }),
-      )
-      .min(1)
-      .max(128)
-      .readonly(),
-  })
-  .readonly()
-export type EditPagePictures = z.output<typeof EditPagePictures>
+export const EditPageText = taking({
+  revision,
+  page,
+  lines: Schema.optional(
+    Schema.Array(
+      taking({
+        id: LineId,
+        text: Schema.optional(words),
+        ...look,
+        x: Schema.optional(place),
+        y: Schema.optional(place),
+      }),
+    ).check(Schema.isMinLength(1), Schema.isMaxLength(1000)),
+  ),
+  paragraphs: Schema.optional(
+    Schema.Array(
+      taking({
+        lines: Schema.Array(LineId).check(Schema.isMinLength(1), Schema.isMaxLength(1000)),
+        text: Schema.optional(words),
+        ...look,
+        x: Schema.optional(place),
+        y: Schema.optional(place),
+        width: Schema.optional(length),
+        align: Schema.optional(Schema.Literals(['left', 'center', 'right'])),
+      }),
+    ).check(Schema.isMinLength(1), Schema.isMaxLength(200)),
+  ),
+})
+export type EditPageText = typeof EditPageText.Type
+export const AddPageText = taking({
+  revision,
+  page,
+  x: place,
+  y: place,
+  width: length,
+  text: words.check(Schema.isMinLength(1)),
+  ...look,
+  align: Schema.optional(Schema.Literals(['left', 'center', 'right'])),
+  invisible: Schema.optional(Schema.Literal(true)),
+})
+export type AddPageText = typeof AddPageText.Type
+export const ReplacePageText = taking({
+  revision,
+  query: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(256)),
+  replacement: words,
+  caseSensitive: Schema.optional(Schema.Boolean),
+  pages: Schema.optional(Schema.Array(page).check(Schema.isMinLength(1), Schema.isMaxLength(1000))),
+})
+export type ReplacePageText = typeof ReplacePageText.Type
+export const AddPagePicture = taking({
+  revision,
+  page,
+  box: area,
+  asset: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(256)),
+})
+export type AddPagePicture = typeof AddPagePicture.Type
+export const EditPagePictures = taking({
+  revision,
+  page,
+  pictures: Schema.Array(
+    taking({
+      id: PictureId,
+      remove: Schema.optional(Schema.Literal(true)),
+      box: Schema.optional(area),
+      angle: Schema.optional(Schema.Finite.check(Schema.isGreaterThanOrEqualTo(-360), Schema.isLessThanOrEqualTo(360))),
+      crop: Schema.optional(crop),
+      order: Schema.optional(Schema.Literals(['front', 'back'])),
+      asset: Schema.optional(Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(256))),
+    }),
+  ).check(Schema.isMinLength(1), Schema.isMaxLength(128)),
+})
+export type EditPagePictures = typeof EditPagePictures.Type
 
 export interface ContentState extends ArrangementState {
   readonly content?: {
@@ -223,7 +213,9 @@ export function editedText(content: Content, { page: at, lines = [], paragraphs 
     if (line === undefined) return gone()
     edits.push(lineEdit(read.page, line, wanted))
   }
-  return edits.length > 5000 ? refuse('unsupported', 'Change fewer lines at a time') : ContentStep.parse({ edits })
+  return edits.length > 5000
+    ? refuse('unsupported', 'Change fewer lines at a time')
+    : Schema.decodeUnknownSync(ContentStep)({ edits })
 }
 
 export function addedText(content: Content, wanted: AddPageText): ContentStep | Problem {
@@ -232,7 +224,7 @@ export function addedText(content: Content, wanted: AddPageText): ContentStep | 
   if (wanted.text.trim() === '') return refuse('invalid', 'Write at least one letter')
   const { x, y, width, text, font = 'Liberation Sans', size = 12, color: ink = '#000000', align = 'left' } = wanted
   const face = { family: font, bold: wanted.bold ?? false, italic: wanted.italic ?? false }
-  return ContentStep.parse({
+  return Schema.decodeUnknownSync(ContentStep)({
     edits: [
       {
         kind: 'text',
@@ -273,7 +265,9 @@ export function replacedText(
     }
   }
   if (edits.length === 0) return refuse('invalid', 'No line of text contains these words')
-  return edits.length > 5000 ? refuse('unsupported', 'Replace on fewer pages at a time') : ContentStep.parse({ edits })
+  return edits.length > 5000
+    ? refuse('unsupported', 'Replace on fewer pages at a time')
+    : Schema.decodeUnknownSync(ContentStep)({ edits })
 }
 
 function unitTo({ x, y, width, height }: PagePicture['box'], angle: number, isMirrored: boolean): Matrix {
@@ -304,7 +298,7 @@ export function addedPicture(content: Content, wanted: AddPagePicture, context: 
   const data = asset(context, wanted.asset)
   if (isRefusal(data)) return data
   const matrix = back(unitTo(wanted.box, 0, false), view)
-  return ContentStep.parse({ edits: [{ kind: 'newPicture', page: read.page, matrix, data }] })
+  return Schema.decodeUnknownSync(ContentStep)({ edits: [{ kind: 'newPicture', page: read.page, matrix, data }] })
 }
 
 export function editedPictures(content: Content, wanted: EditPagePictures, context: Context): ContentStep | Problem {
@@ -345,6 +339,6 @@ export function editedPictures(content: Content, wanted: EditPagePictures, conte
       after: remove === true ? null : { matrix, crop: cut ?? null, order, data },
     })
   }
-  const step = ContentStep.safeParse({ edits })
-  return step.success ? step.data : changedContent()
+  const step = readAs(ContentStep, { edits })
+  return Result.isSuccess(step) ? step.success : changedContent()
 }

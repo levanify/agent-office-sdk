@@ -1,9 +1,9 @@
 import { Amount, defineEdit, placeFrom, placeOf, refuse, undoWith, type Edit } from '@office/core'
-import type { z } from 'zod'
+import { Schema } from 'effect'
 import { pageId } from '../../model/outline.ts'
 import { Insertion, PageUpdate, type PageState } from '../../model/page-insertion.ts'
 
-export const insertPage: Edit<PageState, PageState, 'insertPage', z.infer<typeof Insertion>, PageUpdate> = defineEdit<
+export const insertPage: Edit<PageState, PageState, 'insertPage', typeof Insertion.Type, PageUpdate> = defineEdit<
   PageState,
   PageState
 >()({
@@ -22,9 +22,9 @@ export const insertPage: Edit<PageState, PageState, 'insertPage', z.infer<typeof
     return {
       id: pageOrder.next,
       after: after === null ? null : pageId(after),
-      width: Amount.parse(size.width),
-      height: Amount.parse(size.height),
-      rotation: Amount.parse(rotation),
+      width: Schema.decodeUnknownSync(Amount)(size.width),
+      height: Schema.decodeUnknownSync(Amount)(size.height),
+      rotation: Schema.decodeUnknownSync(Amount)(rotation),
       append: true,
     }
   },

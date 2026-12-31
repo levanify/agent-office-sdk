@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { isRefusal, type FileHost } from '@office/core'
 import { useRead } from '@office/draw/editor'
 import type { PdfDocument } from '../model/pdf-document.ts'
@@ -7,23 +7,21 @@ import { LayerId, type Layer } from '../model/layers.ts'
 import { pdfPageAt, pdfRender } from '../model/page-request.ts'
 
 type Host = FileHost<PdfDocument>
-const result = z.object({
-  revision: z.int(),
-  next: z.string().optional(),
-  objects: z
-    .array(
-      z.object({
-        id: LayerId,
-        pdfLayer: z.object({
-          name: z.string().min(1).max(200),
-          view: z.boolean(),
-          print: z.boolean(),
-          order: z.int().positive().max(512),
-          locked: z.boolean(),
-        }),
+const result = Schema.Struct({
+  revision: Schema.Int,
+  next: Schema.optional(Schema.String),
+  objects: Schema.Array(
+    Schema.Struct({
+      id: LayerId,
+      pdfLayer: Schema.Struct({
+        name: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(200)),
+        view: Schema.Boolean,
+        print: Schema.Boolean,
+        order: Schema.Int.check(Schema.isGreaterThan(0), Schema.isLessThanOrEqualTo(512)),
+        locked: Schema.Boolean,
       }),
-    )
-    .max(64),
+    }),
+  ).check(Schema.isMaxLength(64)),
 })
 async function settings(host: Host, revision: number, loading: () => boolean) {
   const layers: Layer[] = []

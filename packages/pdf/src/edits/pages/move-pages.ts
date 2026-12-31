@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { defineEdit, isRefusal } from '@office/core'
 import { Move, Moved, identify, type ArrangementState } from '../../model/page-arrangement.ts'
 import { pageEdit } from '../undo/restore-pages.ts'
@@ -12,6 +13,10 @@ export const movePages = defineEdit<ArrangementState, ArrangementState>()({
   resolve: (state, input, context) => {
     const pages = identify(state, context)
     if (isRefusal(pages)) return pages
-    return Moved.parse({ prior: pages.map(({ id, angle }) => ({ id, angle })), ids: input.ids, before: input.before })
+    return Schema.decodeUnknownSync(Moved)({
+      prior: pages.map(({ id, angle }) => ({ id, angle })),
+      ids: input.ids,
+      before: input.before,
+    })
   },
 })

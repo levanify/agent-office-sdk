@@ -1,29 +1,35 @@
-import { Amount, lastingText, record, refuse, type Refusal } from '@office/core'
-import { z } from 'zod'
+import { oneBy, taking, isAddress, readAs, Amount, lastingText, record, refuse, type Refusal } from '@office/core'
+import { Result, Schema } from 'effect'
 import { Target } from './outline.ts'
 import { LinkId } from './links.ts'
 import type { Box } from './page-space.ts'
 
-const coordinate = z.int().min(-1000000).max(1000000)
-const rectangle = z.strictObject({ left: coordinate, bottom: coordinate, right: coordinate, top: coordinate })
-const page = z.int().positive().max(10000)
-const name = z.string().regex(/^[A-Za-z][A-Za-z0-9_-]{0,63}$/)
-const web = z
-  .string()
-  .refine((value) => !/[\s\p{Cc}]/u.test(value))
-  .check(z.url({ protocol: /^https?$/ }))
-  .max(2000)
-  .regex(/^https?:\/\/[!-~]+$/)
-  .refine((value) => !value.includes('\\') && !/^https?:\/\/[^/?#]*@/.test(value) && !/^https?:\/\/[/?#]/.test(value))
-const destination = z.discriminatedUnion('kind', [
-  z.strictObject({ kind: z.literal('page'), page }),
-  z.strictObject({ kind: z.literal('named'), name, page: page.optional() }),
-  z.strictObject({ kind: z.literal('web'), url: web }),
+const coordinate = Schema.Int.check(Schema.isGreaterThanOrEqualTo(-1000000), Schema.isLessThanOrEqualTo(1000000))
+const rectangle = taking({ left: coordinate, bottom: coordinate, right: coordinate, top: coordinate })
+const page = Schema.Int.check(Schema.isGreaterThan(0), Schema.isLessThanOrEqualTo(10000))
+const name = Schema.String.check(Schema.isPattern(/^[A-Za-z][A-Za-z0-9_-]{0,63}$/))
+const web = Schema.String.check(Schema.makeFilter((value) => !/[\s\p{Cc}]/u.test(value)))
+  .check(isAddress('https?'))
+  .check(
+    Schema.isMaxLength(2000),
+    Schema.isPattern(/^https?:\/\/[!-~]+$/),
+    Schema.makeFilter(
+      (value) => !value.includes('\\') && !/^https?:\/\/[^/?#]*@/.test(value) && !/^https?:\/\/[/?#]/.test(value),
+    ),
+  )
+const destination = oneBy('kind', [
+  taking({ kind: Schema.Literal('page'), page }),
+  taking({ kind: Schema.Literal('named'), name, page: Schema.optional(page) }),
+  taking({ kind: Schema.Literal('web'), url: web }),
 ])
-export const SetPdfLink = z
-  .strictObject({ revision: z.int().nonnegative(), id: LinkId.optional(), page, region: rectangle, destination })
-  .readonly()
-export type SetPdfLink = z.input<typeof SetPdfLink>
+export const SetPdfLink = taking({
+  revision: Schema.Natural,
+  id: Schema.optional(LinkId),
+  page,
+  region: rectangle,
+  destination,
+})
+export type SetPdfLink = typeof SetPdfLink.Encoded
 export interface PdfLink {
   readonly id: LinkId
   readonly region: Box
@@ -33,28 +39,28 @@ export interface PdfLink {
     | { readonly kind: 'named'; readonly name: string; readonly page: number }
     | { readonly kind: 'web'; readonly url: string }
 }
-const number = z.pipe(coordinate, Amount)
-export const Anchor = z.pipe(name, lastingText('PdfAnchor', 64))
-export type Anchor = z.infer<typeof Anchor>
-const Url = z.pipe(web, lastingText('PdfUri', 2000))
+const number = coordinate.pipe(Schema.decodeTo(Amount))
+export const Anchor = name.pipe(Schema.decodeTo(lastingText('PdfAnchor', 64)))
+export type Anchor = typeof Anchor.Type
+const Url = web.pipe(Schema.decodeTo(lastingText('PdfUri', 2000)))
 export const SavedRegion = record({
   page: Target,
   region: record({ left: number, bottom: number, right: number, top: number }),
-  destination: z.discriminatedUnion('kind', [
-    record({ kind: z.literal('page'), target: Target }),
-    record({ kind: z.literal('named'), name: Anchor }),
-    record({ kind: z.literal('web'), url: Url }),
+  destination: oneBy('kind', [
+    record({ kind: Schema.Literal('page'), target: Target }),
+    record({ kind: Schema.Literal('named'), name: Anchor }),
+    record({ kind: Schema.Literal('web'), url: Url }),
   ]),
 })
-export type SavedRegion = z.infer<typeof SavedRegion>
+export type SavedRegion = typeof SavedRegion.Type
 export const RegionEdit = record({
   id: LinkId,
-  before: SavedRegion.nullable(),
-  after: SavedRegion.nullable(),
-  anchor: record({ name: Anchor, before: Target.nullable(), after: Target.nullable() }).nullable(),
+  before: Schema.NullOr(SavedRegion),
+  after: Schema.NullOr(SavedRegion),
+  anchor: Schema.NullOr(record({ name: Anchor, before: Schema.NullOr(Target), after: Schema.NullOr(Target) })),
 })
-export type RegionEdit = z.infer<typeof RegionEdit>
-type PageId = z.infer<typeof Target>
+export type RegionEdit = typeof RegionEdit.Type
+type PageId = typeof Target.Type
 export interface RegionData {
   readonly entries: ReadonlyMap<LinkId, SavedRegion>
   readonly names: ReadonlyMap<Anchor, PageId>
@@ -82,7 +88,7 @@ export function inCrop(box: Box | undefined, { left, right, bottom, top }: Box) 
 }
 export function resolveRegion(
   state: Regions,
-  input: z.infer<typeof SetPdfLink>,
+  input: typeof SetPdfLink.Type,
 ): RegionEdit | Refusal<'deleted' | 'invalid'> {
   const { destination, region } = input
   const page = state.targets[input.page - 1],
@@ -96,14 +102,14 @@ export function resolveRegion(
     return refuse('invalid', 'Choose a link region inside the visible page')
   let anchor: RegionEdit['anchor'] = null
   if (destination.kind === 'named') {
-    const name = Anchor.parse(destination.name)
+    const name = Schema.decodeUnknownSync(Anchor)(destination.name)
     const old = state.names.get(name) ?? null
     const after = destination.page === undefined ? old : state.targets[destination.page - 1]
     if (after === null || after === undefined)
       return refuse('invalid', 'Choose a known name or supply a destination page')
     anchor = { name, before: old, after }
   }
-  const after = SavedRegion.safeParse({
+  const after = readAs(SavedRegion, {
     page,
     region,
     destination:
@@ -113,8 +119,8 @@ export function resolveRegion(
           ? { kind: 'named', name: destination.name }
           : { kind: 'page', target: state.targets[destination.page - 1] },
   })
-  if (!after.success) return refuse('invalid', 'Choose an available page')
-  return { id: input.id ?? state.next, before, after: after.data, anchor }
+  if (Result.isFailure(after)) return refuse('invalid', 'Choose an available page')
+  return { id: input.id ?? state.next, before, after: after.success, anchor }
 }
 export function changedRegions(data: RegionData, { id, after, anchor }: RegionEdit): RegionData {
   const entries = new Map(data.entries),

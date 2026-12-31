@@ -1,4 +1,5 @@
-import { isRefusal, type Refusal } from '@office/core'
+import { Result } from 'effect'
+import { readAs, isRefusal, type Refusal } from '@office/core'
 import { shelfContext } from '@office/draw'
 import { expect, it } from 'vitest'
 import { openPdf, pdf } from '../public.ts'
@@ -16,8 +17,8 @@ it('L09 discovers the typed PDF layer command, edits the hidden layer and reopen
   const [green, red] = reader.layers()
   if (!green || !red || !command) throw Error('Expected both layer groups')
   const edit = { revision: 0, id: green.id, view: true, print: false, order: 2 }
-  expect(command.input.safeParse(edit).success).toBe(true)
-  expect(command.input.safeParse({ ...edit, order: 0 }).success).toBe(false)
+  expect(Result.isSuccess(readAs(command.input, edit))).toBe(true)
+  expect(Result.isSuccess(readAs(command.input, { ...edit, order: 0 }))).toBe(false)
   expect(writer.setLayer(edit)).toBe(1)
   expect(writer.setLayer(edit)).toBe(1)
   expect(writer.setLayer({ revision: 1, id: red.id, view: false, print: true })).toBe(2)

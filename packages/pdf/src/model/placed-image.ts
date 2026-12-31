@@ -1,60 +1,65 @@
-import { Amount, lastingId, lastingText, record } from '@office/core'
+import { taking, Amount, lastingId, lastingText, record } from '@office/core'
 import { base64, fromBase64 } from '@office/draw'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { withinCrop } from './image-geometry.ts'
 import { jpegSize } from './jpeg.ts'
 import { Target } from './outline.ts'
 import { Frame, type TextReader } from './text-box.ts'
 
-export const ImageId = lastingId('PdfImage', 'i_').refine((id) => id.length <= 64)
-export type ImageId = z.infer<typeof ImageId>
+export const ImageId = lastingId('PdfImage', 'i_').check(Schema.makeFilter((id) => id.length <= 64))
+export type ImageId = typeof ImageId.Type
 const pixels = record({ width: Amount, height: Amount })
 const encoded = lastingText('PdfImageData', 699052, /^[A-Za-z0-9+/]+={0,2}$/)
 const asset = record({ data: encoded, pixels })
-export type Asset = z.infer<typeof asset>
+export type Asset = typeof asset.Type
 export function imageAsset(bytes: Uint8Array): Asset | undefined {
   const size = jpegSize(bytes)
-  return size === undefined ? undefined : asset.parse({ data: base64(bytes), pixels: size })
+  return size === undefined ? undefined : Schema.decodeUnknownSync(asset)({ data: base64(bytes), pixels: size })
 }
 export function validAsset(value: Asset): boolean {
   const size = jpegSize(fromBase64(value.data))
   return size?.width === value.pixels.width && size.height === value.pixels.height
 }
-const image = record({ id: ImageId, target: Target, box: Frame, asset, angle: Amount.optional() })
-export type Picture = z.infer<typeof image> & { readonly clip?: z.infer<typeof Frame> }
-const input = z.strictObject({ id: ImageId, page: z.int().positive(), box: Frame, asset: z.string().min(1).max(256) })
-const bounds = z.strictObject({ id: ImageId, box: Frame })
-const revision = z.int().nonnegative()
-const crop = z.strictObject({ object: ImageId, clip: Frame.nullable() })
-const ids = z.array(ImageId).min(1).max(128).readonly()
-const order = z.strictObject({ objects: ids, position: z.enum(['front', 'back']) })
-export const CropPicture = crop.readonly()
-export const ImageCrop = crop.extend({ revision }).readonly()
-export type ImageCrop = z.input<typeof ImageCrop>
-export const OrderPictures = order.readonly()
-export const ImageOrder = order.extend({ revision }).readonly()
-export type ImageOrder = z.input<typeof ImageOrder>
-export const CropUpdate = record({ object: ImageId, before: Frame.nullable(), after: Frame.nullable() })
-export type CropUpdate = z.infer<typeof CropUpdate>
+const image = record({ id: ImageId, target: Target, box: Frame, asset, angle: Schema.optional(Amount) })
+export type Picture = typeof image.Type & { readonly clip?: typeof Frame.Type }
+const input = taking({
+  id: ImageId,
+  page: Schema.Int.check(Schema.isGreaterThan(0)),
+  box: Frame,
+  asset: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(256)),
+})
+const bounds = taking({ id: ImageId, box: Frame })
+const revision = Schema.Natural
+const crop = taking({ object: ImageId, clip: Schema.NullOr(Frame) })
+const ids = Schema.Array(ImageId).check(Schema.isMinLength(1), Schema.isMaxLength(128))
+const order = taking({ objects: ids, position: Schema.Literals(['front', 'back']) })
+export const CropPicture = crop
+export const ImageCrop = taking({ ...crop.fields, revision })
+export type ImageCrop = typeof ImageCrop.Encoded
+export const OrderPictures = order
+export const ImageOrder = taking({ ...order.fields, revision })
+export type ImageOrder = typeof ImageOrder.Encoded
+export const CropUpdate = record({ object: ImageId, before: Schema.NullOr(Frame), after: Schema.NullOr(Frame) })
+export type CropUpdate = typeof CropUpdate.Type
 export const OrderUpdate = record({ target: Target, before: ids, after: ids })
-export type OrderUpdate = z.infer<typeof OrderUpdate>
-export const NewImage = input.readonly()
-export const InsertImage = input.extend({ revision }).readonly()
-export type InsertImage = z.input<typeof InsertImage>
-export const ResizeImage = bounds.readonly()
-export const SetImageBounds = bounds.extend({ revision }).readonly()
-export type SetImageBounds = z.input<typeof SetImageBounds>
-export const ImageChange = record({ image, before: z.boolean(), after: z.boolean() })
-export type ImageChange = z.infer<typeof ImageChange>
+export type OrderUpdate = typeof OrderUpdate.Type
+export const NewImage = input
+export const InsertImage = taking({ ...input.fields, revision })
+export type InsertImage = typeof InsertImage.Encoded
+export const ResizeImage = bounds
+export const SetImageBounds = taking({ ...bounds.fields, revision })
+export type SetImageBounds = typeof SetImageBounds.Encoded
+export const ImageChange = record({ image, before: Schema.Boolean, after: Schema.Boolean })
+export type ImageChange = typeof ImageChange.Type
 export const ImageMove = record({ id: ImageId, before: Frame, after: Frame })
-export type ImageMove = z.infer<typeof ImageMove>
+export type ImageMove = typeof ImageMove.Type
 export interface PlacedImage {
   readonly id: ImageId
   readonly angle?: number
   readonly page: number
-  readonly box: z.infer<typeof Frame>
+  readonly box: typeof Frame.Type
   readonly pixels: Asset['pixels']
-  readonly clip?: z.infer<typeof Frame>
+  readonly clip?: typeof Frame.Type
 }
 export interface ImageReader extends TextReader {
   readonly images: ReadonlyMap<ImageId, Picture>

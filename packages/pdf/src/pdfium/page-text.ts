@@ -1,5 +1,5 @@
-import { refuse, type Refusal } from '@office/core'
-import { z } from 'zod'
+import { taking, readAs, refuse, type Refusal } from '@office/core'
+import { Result, Schema } from 'effect'
 import { quad } from '../model/glyph.ts'
 import type { VisibleGlyph } from '../model/markup.ts'
 import { transform } from '../model/page-space.ts'
@@ -14,12 +14,12 @@ export interface PageText {
 
 const brokenWord = 2
 const mostMatches = 10000
-const pageNumber = z.int().positive().optional()
-const Query = z.strictObject({
-  query: z.string().min(1).max(256),
+const pageNumber = Schema.optional(Schema.Int.check(Schema.isGreaterThan(0)))
+const Query = taking({
+  query: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(256)),
   first: pageNumber,
   last: pageNumber,
-  caseSensitive: z.boolean().optional(),
+  caseSensitive: Schema.optional(Schema.Boolean),
 })
 
 export function readText(pdfium: Pdfium, handle: number, index: number, sheet: PdfPage): PageText {
@@ -61,9 +61,9 @@ export function findText(
   textOf: (index: number) => PageText,
   request: Search,
 ): readonly Match[] | Refusal {
-  const parsed = Query.safeParse(request)
-  if (!parsed.success) return refuse('invalid', 'Choose a query of 1 to 256 characters and a valid page range')
-  const { first = 1, last = pages.length, query, caseSensitive } = parsed.data
+  const parsed = readAs(Query, request)
+  if (Result.isFailure(parsed)) return refuse('invalid', 'Choose a query of 1 to 256 characters and a valid page range')
+  const { first = 1, last = pages.length, query, caseSensitive } = parsed.success
   if (last > pages.length || first > last) return refuse('invalid', 'Choose an ordered page range within the file')
   const needle = query
     .trim()

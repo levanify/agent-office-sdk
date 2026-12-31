@@ -1,37 +1,38 @@
 import { PictureCrop } from './picture-crop.tsx'
-import { Amount, type FileHost } from '@office/core'
+import { readAs, Amount, type FileHost } from '@office/core'
 import { ChooseFiles, useRead } from '@office/draw/editor'
 import { useState, type ReactNode } from 'react'
-import { z } from 'zod'
+import { Result, Schema } from 'effect'
 import { withinCrop } from '../model/image-geometry.ts'
 import { jpegSize } from '../model/jpeg.ts'
 import type { PdfDocument } from '../model/pdf-document.ts'
 import { ImageId } from '../model/placed-image.ts'
 import { Frame } from '../model/text-box.ts'
 
-const details = z.object({
-  revision: z.int(),
-  next: z.string().optional(),
-  objects: z
-    .array(
-      z.object({
-        id: ImageId,
-        pdf: z.object({
-          width: z.number().positive(),
-          height: z.number().positive(),
-          matrix: z.array(z.number()).length(6),
-          placement: z.object({
-            box: Frame,
-            clip: Frame.optional(),
-            angle: Amount,
-            pixels: z.object({ width: z.int().positive(), height: z.int().positive() }),
+const details = Schema.Struct({
+  revision: Schema.Int,
+  next: Schema.optional(Schema.String),
+  objects: Schema.Array(
+    Schema.Struct({
+      id: ImageId,
+      pdf: Schema.Struct({
+        width: Schema.Finite.check(Schema.isGreaterThan(0)),
+        height: Schema.Finite.check(Schema.isGreaterThan(0)),
+        matrix: Schema.Array(Schema.Finite).check(Schema.isBetweenLength(6, 6)),
+        placement: Schema.Struct({
+          box: Frame,
+          clip: Schema.optional(Frame),
+          angle: Amount,
+          pixels: Schema.Struct({
+            width: Schema.Int.check(Schema.isGreaterThan(0)),
+            height: Schema.Int.check(Schema.isGreaterThan(0)),
           }),
         }),
       }),
-    )
-    .max(128),
+    }),
+  ).check(Schema.isMaxLength(128)),
 })
-type Image = z.infer<typeof details>['objects'][number]
+type Image = (typeof details.Type)['objects'][number]
 interface Props {
   readonly host: FileHost<PdfDocument>
   readonly revision: number
@@ -49,14 +50,14 @@ function Form({ host, revision, page, image }: { readonly image?: Image } & Prop
     return { x: String(first.x), y: String(first.y), width: String(first.width), height: String(first.height) }
   })
   const submit = async () => {
-    const parsed = Frame.safeParse({
+    const parsed = readAs(Frame, {
       x: Number(box.x),
       y: Number(box.y),
       width: Number(box.width),
       height: Number(box.height),
     })
-    if (!parsed.success) return report('Use whole points and a positive size.')
-    const frame = parsed.data
+    if (Result.isFailure(parsed)) return report('Use whole points and a positive size.')
+    const frame = parsed.success
     if (image !== undefined) {
       const { width, height, matrix, placement } = image.pdf
       const size = matrix[0] === 0 ? { width: height, height: width } : { width, height }
@@ -70,7 +71,7 @@ function Form({ host, revision, page, image }: { readonly image?: Image } & Prop
       report(problem?.refusal.message)
       return
     }
-    if (!ImageId.safeParse(id).success) return report('Use i_ followed by letters or digits for the image ID.')
+    if (Result.isFailure(readAs(ImageId, id))) return report('Use i_ followed by letters or digits for the image ID.')
     if (file === undefined || file.size > 512 * 1024) return report('Choose a baseline JPEG up to 512 KiB.')
     wait(true)
     try {

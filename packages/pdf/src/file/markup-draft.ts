@@ -1,4 +1,5 @@
-import { isRefusal, refuse, type Context, type Prepared, type Refusal } from '@office/core'
+import { Result } from 'effect'
+import { readAs, isRefusal, refuse, type Context, type Prepared, type Refusal } from '@office/core'
 import { highlight } from '../edits/markup/highlight.ts'
 import { strike } from '../edits/markup/strike.ts'
 import { underline } from '../edits/markup/underline.ts'
@@ -74,9 +75,9 @@ export function markCommands(
     if (input.revision + 1 === baseRevision && key === latest) return baseRevision
     const ready = command.prepare(state, input, { ...context, baseRevision })
     if (isRefusal(ready)) return ready
-    const parsed = MarkUpdate.safeParse(ready.recorded)
-    if (!parsed.success) return refuse('invalid', 'Cannot read the prepared PDF mark')
-    const result = apply(ready, baseRevision, parsed.data.before === parsed.data.after)
+    const parsed = readAs(MarkUpdate, ready.recorded)
+    if (Result.isFailure(parsed)) return refuse('invalid', 'Cannot read the prepared PDF mark')
+    const result = apply(ready, baseRevision, parsed.success.before === parsed.success.after)
     if (result === baseRevision + 1) latest = key
     return result
   }

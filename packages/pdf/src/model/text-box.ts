@@ -1,36 +1,39 @@
-import { Amount, lastingText, record, refuse, type Context } from '@office/core'
-import { z } from 'zod'
+import { taking, Amount, lastingText, record, refuse, type Context } from '@office/core'
+import { Schema } from 'effect'
 import { rows } from './text-flow.ts'
 import { Styles, sameStyles, validStyles } from './text-style.ts'
 import { Target } from './outline.ts'
 
-const offset = z.pipe(z.int().nonnegative(), Amount),
-  length = z.pipe(z.int().positive(), Amount)
+const offset = Schema.Natural.pipe(Schema.decodeTo(Amount)),
+  length = Schema.Int.check(Schema.isGreaterThan(0)).pipe(Schema.decodeTo(Amount))
 export const Frame = record({ x: offset, y: offset, width: length, height: length })
 const box = Frame
-const size = z.pipe(z.int().positive().max(144), Amount)
-export const StoryText = lastingText('PdfStory', 4096, /^[ -~\n]+$/).refine(
-  (value) => value.trim() !== '' && value.split('\n', 129).length <= 128,
+const size = Schema.Int.check(Schema.isGreaterThan(0), Schema.isLessThanOrEqualTo(144)).pipe(Schema.decodeTo(Amount))
+export const StoryText = lastingText('PdfStory', 4096, /^[ -~\n]+$/).check(
+  Schema.makeFilter((value) => value.trim() !== '' && value.split('\n', 129).length <= 128),
 )
-const insert = z.strictObject({ page: z.int().positive(), box, size, text: StoryText })
-const replace = z.strictObject({ id: Target, text: StoryText })
-const revision = z.int().nonnegative()
-const bounds = z.strictObject({ id: Target, box, fit: z.enum(['strict', 'wrap']) })
-export const SetTextBounds = bounds.extend({ revision }).readonly()
-export type SetTextBounds = z.input<typeof SetTextBounds>
-export const SetTextBox = z.union([insert.extend({ revision }).readonly(), replace.extend({ revision }).readonly()])
-export type SetTextBox = z.input<typeof SetTextBox>
+const insert = taking({ page: Schema.Int.check(Schema.isGreaterThan(0)), box, size, text: StoryText })
+const replace = taking({ id: Target, text: StoryText })
+const revision = Schema.Natural
+const bounds = taking({ id: Target, box, fit: Schema.Literals(['strict', 'wrap']) })
+export const SetTextBounds = taking({ ...bounds.fields, revision })
+export type SetTextBounds = typeof SetTextBounds.Encoded
+export const SetTextBox = Schema.Union([
+  taking({ ...insert.fields, revision }),
+  taking({ ...replace.fields, revision }),
+])
+export type SetTextBox = typeof SetTextBox.Encoded
 export const Story = record({
   box,
   size,
   text: StoryText,
-  fit: z.literal('wrap').optional(),
-  styles: Styles.optional(),
-}).refine(validStyles)
-export type Story = z.infer<typeof Story>
-export const BoxUpdate = record({ id: Target, before: Story.nullable(), after: Story.nullable() })
-export type BoxUpdate = z.infer<typeof BoxUpdate>
-type Id = z.infer<typeof Target>
+  fit: Schema.optional(Schema.Literal('wrap')),
+  styles: Schema.optional(Styles),
+}).check(Schema.makeFilter(validStyles))
+export type Story = typeof Story.Type
+export const BoxUpdate = record({ id: Target, before: Schema.NullOr(Story), after: Schema.NullOr(Story) })
+export type BoxUpdate = typeof BoxUpdate.Type
+type Id = typeof Target.Type
 interface Space {
   readonly width: number
   readonly height: number

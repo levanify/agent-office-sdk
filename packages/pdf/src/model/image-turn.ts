@@ -1,15 +1,21 @@
-import { Amount, record } from '@office/core'
-import { z } from 'zod'
+import { taking, Amount, record } from '@office/core'
+import { Schema } from 'effect'
 import { ImageId, insidePage, type ImageReader, type Picture } from './placed-image.ts'
 
-const input = z.strictObject({ object: ImageId, angle: z.number().min(-360).max(360), origin: z.literal('center') })
-export const Rotation = input.readonly()
-export const RotationCommand = input.extend({ edit: z.literal('imageRotation') })
-export const ImageRotation = input.extend({ revision: z.int().nonnegative() }).readonly()
-export type ImageRotation = z.input<typeof ImageRotation>
-const degrees = z.pipe(z.number().nonnegative().lt(360), Amount)
+const input = taking({
+  object: ImageId,
+  angle: Schema.Finite.check(Schema.isGreaterThanOrEqualTo(-360), Schema.isLessThanOrEqualTo(360)),
+  origin: Schema.Literal('center'),
+})
+export const Rotation = input
+export const RotationCommand = taking({ ...input.fields, edit: Schema.Literal('imageRotation') })
+export const ImageRotation = taking({ ...input.fields, revision: Schema.Natural })
+export type ImageRotation = typeof ImageRotation.Encoded
+const degrees = Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThan(360)).pipe(
+  Schema.decodeTo(Amount),
+)
 export const ImageTurn = record({ id: ImageId, before: degrees, after: degrees })
-export type ImageTurn = z.infer<typeof ImageTurn>
+export type ImageTurn = typeof ImageTurn.Type
 export interface RotationState {
   readonly rotations?: {
     readonly current: (id: ImageId) => number | undefined

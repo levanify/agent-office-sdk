@@ -1,7 +1,7 @@
 import { isRefusal } from '@office/core'
 import { BarGap, IconPress, Menu, printPictures, usePart, useRead, type MenuEntry } from '@office/draw/editor'
 import { useState, type ReactNode } from 'react'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { pdfRender } from '../model/page-request.ts'
 import { canEdit, send, type Desk, type Mode } from './desk.ts'
 import { upload } from './format-bar.tsx'
@@ -9,7 +9,7 @@ import { largestZoom, smallestZoom } from './page-view.ts'
 import { PickPicture } from './pick-picture.tsx'
 import { MarkColour } from './selection-card.tsx'
 
-const picture = z.object({ picture: z.string() })
+const picture = Schema.Struct({ picture: Schema.String })
 const zoomStep = 1.25
 const zooms = Object.freeze([0.5, 0.75, 1, 1.25, 1.5, 2, 4])
 

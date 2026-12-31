@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { threads, reviewed, type ReviewChange } from '../model/annotation-review.ts'
 import { readAnnotations, writeReviews } from '../file/review-objects.ts'
 import { accessDraft } from '../file/review-draft.ts'
@@ -211,7 +212,7 @@ function parsePdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace) {
     targetIds,
     regions,
     boxes,
-    nextLink: LinkId.parse('l_' + (file.count + 1) + 'g0R'),
+    nextLink: Schema.decodeUnknownSync(LinkId)('l_' + (file.count + 1) + 'g0R'),
     next: pageId(String(file.count + 1) + ' 0 R'),
   }
 }

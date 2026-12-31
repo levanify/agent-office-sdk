@@ -1,8 +1,8 @@
 import { defineEdit, placeFrom, placeOf, refuse, undoWith, type Edit } from '@office/core'
-import type { z } from 'zod'
+import { Schema } from 'effect'
 import { SetLayer, LayerId, LayerUpdate, following, type LayerState } from '../../model/layers.ts'
 
-export const setLayer: Edit<LayerState, LayerState, 'setLayer', z.infer<typeof SetLayer>, LayerUpdate> = defineEdit<
+export const setLayer: Edit<LayerState, LayerState, 'setLayer', typeof SetLayer.Type, LayerUpdate> = defineEdit<
   LayerState,
   LayerState
 >()({
@@ -28,7 +28,11 @@ export const setLayer: Edit<LayerState, LayerState, 'setLayer', z.infer<typeof S
     const before = { view: current.view, print: current.print, next: following(state.layers, current.order) }
     const next =
       order === undefined ? before.next : (state.layers.filter((item) => item.id !== id)[order - 1]?.id ?? null)
-    return LayerUpdate.parse({ id, before, after: { view: view ?? before.view, print: print ?? before.print, next } })
+    return Schema.decodeUnknownSync(LayerUpdate)({
+      id,
+      before,
+      after: { view: view ?? before.view, print: print ?? before.print, next },
+    })
   },
   check: ({ layerSettings: state }, change) => {
     if (state === undefined) return refuse('unsupported', 'This PDF cannot edit layers')
@@ -57,5 +61,5 @@ export const setLayer: Edit<LayerState, LayerState, 'setLayer', z.infer<typeof S
     state.layerSettings?.apply(change)
     return undoWith(setLayer, { id, before: after, after: before })
   },
-  example: { revision: 0, id: LayerId.parse('g_5g0R'), view: true, print: false },
+  example: { revision: 0, id: Schema.decodeUnknownSync(LayerId)('g_5g0R'), view: true, print: false },
 })

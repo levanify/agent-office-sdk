@@ -1,3 +1,5 @@
+import { Result, Schema } from 'effect'
+import { readAs } from '@office/core'
 import { IconPress, Press, usePart, useRead } from '@office/draw/editor'
 import { useState, type ReactNode } from 'react'
 import { Stamp, template, box as stampBox } from '../model/page-drawing.ts'
@@ -11,7 +13,12 @@ const fresh = ({ width: across, height: down }: Pick<Sheet, 'width' | 'height'>)
   return {
     template: 'RECEIVED',
     date: '',
-    box: stampBox.parse({ x: inset, y: inset, width, height: Math.max(18, Math.round(width * 0.375)) }),
+    box: Schema.decodeUnknownSync(stampBox)({
+      x: inset,
+      y: inset,
+      width,
+      height: Math.max(18, Math.round(width * 0.375)),
+    }),
   }
 }
 
@@ -29,12 +36,12 @@ function StampForm({
   const ready = useRead(desk.host, (v) => v.connected && v.waiting === 0)
   const save = (): void => {
     const { revision } = desk.host.view()
-    const parsed = Stamp.safeParse({ ...value, revision, page })
-    if (!parsed.success) {
+    const parsed = readAs(Stamp, { ...value, revision, page })
+    if (Result.isFailure(parsed)) {
       desk.report('Enter a calendar date and a box of at least 48 by 18 points.')
       return
     }
-    if (send(desk, 'Stamp a PDF', [{ edit: 'stamp', ...parsed.data }])) change(undefined)
+    if (send(desk, 'Stamp a PDF', [{ edit: 'stamp', ...parsed.success }])) change(undefined)
   }
   return (
     <fieldset disabled={!ready}>
@@ -42,9 +49,11 @@ function StampForm({
         Stamp template{' '}
         <select
           value={value.template}
-          onChange={(event) => change({ ...value, template: template.parse(event.currentTarget.value) })}
+          onChange={(event) =>
+            change({ ...value, template: Schema.decodeUnknownSync(template)(event.currentTarget.value) })
+          }
         >
-          {template.options.map((name) => (
+          {template.literals.map((name) => (
             <option key={name}>{name}</option>
           ))}
         </select>

@@ -1,4 +1,5 @@
-import { isRefusal } from '@office/core'
+import { Result, Schema } from 'effect'
+import { readAs, isRefusal } from '@office/core'
 import { Literal, RunId, width, type SourceRun } from '../model/imported-run.ts'
 import { transform } from '../model/page-space.ts'
 import { metrics } from './letters.ts'
@@ -51,9 +52,9 @@ function readRun(sheet: Sheet, resolve: Resolve, page: number, stream: string, b
     text += value
     at = part.lastIndex
   }
-  const parsed = Literal.safeParse(text)
-  if (!parsed.success || body.slice(at) !== 'ET') return undefined
-  const runId = RunId.parse('r_' + stream.replace(' ', 'g').replace(' ', ''))
+  const parsed = readAs(Literal, text)
+  if (Result.isFailure(parsed) || body.slice(at) !== 'ET') return undefined
+  const runId = Schema.decodeUnknownSync(RunId)('r_' + stream.replace(' ', 'g').replace(' ', ''))
   const geometry = {
     matrix: transform(sheet, 1, 0, 0),
     unit: sheet.unit,
@@ -71,7 +72,7 @@ function readRun(sheet: Sheet, resolve: Resolve, page: number, stream: string, b
     widths,
     page,
     size,
-    text: parsed.data,
+    text: parsed.success,
     font: name.slice(1),
   }
   const units = width(run, text)

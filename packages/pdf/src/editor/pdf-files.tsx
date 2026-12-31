@@ -1,6 +1,6 @@
-import { actions, type FileHost } from '@office/core'
+import { address, readAs, actions, type FileHost } from '@office/core'
 import { useState, type ReactNode } from 'react'
-import { z } from 'zod'
+import { Result, Schema } from 'effect'
 import type { PdfDocument } from '../model/pdf-document.ts'
 
 interface Props {
@@ -12,7 +12,7 @@ interface Review {
   readonly sources: readonly { readonly id: string; readonly revision: number; readonly pages: string }[]
   readonly outputs: readonly { readonly name: string; readonly count: number }[]
   readonly filename: string
-  readonly input: z.output<typeof actions.download.input>
+  readonly input: typeof actions.download.input.Type
 }
 interface Form {
   readonly mode: string
@@ -21,17 +21,16 @@ interface Form {
   readonly selected: string
   readonly parts: string
 }
-const pageList = z.object({
-  revision: z.int(),
-  next: z.string().optional(),
-  objects: z
-    .array(z.object({ id: z.string(), pdf: z.object({ page: z.int().positive() }) }))
-    .min(1)
-    .max(64),
+const pageList = Schema.Struct({
+  revision: Schema.Int,
+  next: Schema.optional(Schema.String),
+  objects: Schema.Array(
+    Schema.Struct({ id: Schema.String, pdf: Schema.Struct({ page: Schema.Int.check(Schema.isGreaterThan(0)) }) }),
+  ).check(Schema.isMinLength(1), Schema.isMaxLength(64)),
 })
-const result = z.object({
-  url: z.url({ protocol: /^https?$/ }),
-  pdfOutput: z.array(z.object({ omitted: z.int().nonnegative() })),
+const result = Schema.Struct({
+  url: address('https?'),
+  pdfOutput: Schema.Array(Schema.Struct({ omitted: Schema.Natural })),
 })
 const lines = (text: string) =>
   text
@@ -127,9 +126,9 @@ async function review({ host, revision }: Props, form: Form): Promise<Review> {
     filename = name + (mode === 'zip' ? '.zip' : '.pdf')
     pdfJob = { action: 'pdf.split', name, revision, partitions, output: mode === 'zip' ? 'zip' : 'pdf' }
   }
-  const parsed = actions.download.input.safeParse({ id, format: 'pdf', pdfJob })
-  if (!parsed.success) throw Error('Use a simple output name without a path or extension.')
-  return { sources, outputs, filename, input: parsed.data }
+  const parsed = readAs(actions.download.input, { id, format: 'pdf', pdfJob })
+  if (Result.isFailure(parsed)) throw Error('Use a simple output name without a path or extension.')
+  return { sources, outputs, filename, input: parsed.success }
 }
 type Progress =
   | { readonly state: 'closed' | 'editing' | 'reading' }

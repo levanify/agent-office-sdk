@@ -1,55 +1,44 @@
-import { Amount, lastingText, record, refuse } from '@office/core'
-import { z } from 'zod'
+import { taking, Amount, lastingText, record, refuse } from '@office/core'
+import { Schema } from 'effect'
 import type { FormField } from './form-field.ts'
-const coordinate = z.int().min(-1000000).max(1000000)
-const widget = z.strictObject({
-  pageId: z.string().regex(/^[1-9][0-9]{0,4} 0 R$/),
+const coordinate = Schema.Int.check(Schema.isGreaterThanOrEqualTo(-1000000), Schema.isLessThanOrEqualTo(1000000))
+const widget = taking({
+  pageId: Schema.String.check(Schema.isPattern(/^[1-9][0-9]{0,4} 0 R$/)),
   left: coordinate,
   bottom: coordinate,
   right: coordinate,
   top: coordinate,
 })
-const kind = z.enum(['text', 'checkbox', 'radio', 'choice'])
-const fields = z.strictObject({
+const kind = Schema.Literals(['text', 'checkbox', 'radio', 'choice'])
+const fields = taking({
   kind,
-  name: z.string().regex(/^[A-Za-z0-9][A-Za-z0-9 _-]{0,63}$/),
-  widgets: z.array(widget).min(1).max(64).readonly(),
-  options: z
-    .array(
-      z
-        .string()
-        .min(1)
-        .max(64)
-        .regex(/^[\x20-\x7e]+$/),
-    )
-    .max(64)
-    .readonly()
-    .optional(),
-  before: z
-    .string()
-    .regex(/^f_[1-9][0-9]{0,4}g0R$/)
-    .optional(),
-  required: z.boolean().optional(),
+  name: Schema.String.check(Schema.isPattern(/^[A-Za-z0-9][A-Za-z0-9 _-]{0,63}$/)),
+  widgets: Schema.Array(widget).check(Schema.isMinLength(1), Schema.isMaxLength(64)),
+  options: Schema.optional(
+    Schema.Array(
+      Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(64), Schema.isPattern(/^[\x20-\x7e]+$/)),
+    ).check(Schema.isMaxLength(64)),
+  ),
+  before: Schema.optional(Schema.String.check(Schema.isPattern(/^f_[1-9][0-9]{0,4}g0R$/))),
+  required: Schema.optional(Schema.Boolean),
 })
-export const WidgetInput = fields.readonly()
-export const WidgetCommand = fields.extend({ edit: z.literal('formField') })
-export const DesignField = fields.extend({ revision: z.int().nonnegative() })
-type Request = z.input<typeof DesignField>
+export const WidgetInput = fields
+export const WidgetCommand = taking({ ...fields.fields, edit: Schema.Literal('formField') })
+export const DesignField = taking({ ...fields.fields, revision: Schema.Natural })
+type Request = typeof DesignField.Encoded
 export type DesignField = { readonly [Field in keyof Request]: Exclude<Request[Field], undefined> }
-const bound = z.pipe(coordinate, Amount)
+const bound = coordinate.pipe(Schema.decodeTo(Amount))
 export const Design = record({
   kind,
   name: lastingText('PdfFieldName', 64),
-  widgets: z
-    .array(record({ pageId: lastingText('PdfFormPage', 10), left: bound, right: bound, top: bound, bottom: bound }))
-    .min(1)
-    .max(64)
-    .readonly(),
-  before: lastingText('PdfField', 10).nullable(),
-  required: z.boolean(),
-  options: z.array(lastingText('PdfFieldOption', 64)).max(64).readonly(),
+  widgets: Schema.Array(
+    record({ pageId: lastingText('PdfFormPage', 10), left: bound, right: bound, top: bound, bottom: bound }),
+  ).check(Schema.isMinLength(1), Schema.isMaxLength(64)),
+  before: Schema.NullOr(lastingText('PdfField', 10)),
+  required: Schema.Boolean,
+  options: Schema.Array(lastingText('PdfFieldOption', 64)).check(Schema.isMaxLength(64)),
 })
-export type Design = z.output<typeof Design>
+export type Design = typeof Design.Type
 export function validateDesign(existing: readonly FormField[], input: Design) {
   if (existing.length >= 512) return refuse('unsupported', 'A PDF supports up to 512 form fields')
   if (existing.some((f) => f.name === input.name)) return refuse('invalid', 'Choose a unique field name')
@@ -68,7 +57,7 @@ export function validateDesign(existing: readonly FormField[], input: Design) {
   } else if (kind === 'choice') {
     if (options.length === 0) return refuse('invalid', 'A choice needs at least one option')
   } else if (options.length !== 0) return refuse('invalid', 'Only radio and choice fields have options')
-  const boxes: readonly z.input<typeof widget>[] = existing.flatMap((f) => f.widgets)
+  const boxes: readonly (typeof widget.Encoded)[] = existing.flatMap((f) => f.widgets)
   for (const [i, w] of widgets.entries()) {
     if (w.right - w.left < 12 || w.top - w.bottom < 12)
       return refuse('invalid', 'Each field must be at least 12 units wide and high')

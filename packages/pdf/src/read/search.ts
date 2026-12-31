@@ -1,7 +1,7 @@
 import { labels, letterWidth } from '../model/page-furniture.ts'
-import { isRefusal, refuse, type Refusal } from '@office/core'
+import { taking, readAs, isRefusal, refuse, type Refusal } from '@office/core'
 import { quad, type Quad, type Glyph } from '../model/glyph.ts'
-import { z } from 'zod'
+import { Result, Schema } from 'effect'
 import { pageId } from '../model/outline.ts'
 import type { Stories, Story } from '../model/text-box.ts'
 import { contents } from '../file/content.ts'
@@ -10,18 +10,14 @@ import { latin, unsupported, type Resolve } from '../file/objects.ts'
 import type { Sheet } from '../file/page-tree.ts'
 import { transform } from '../model/page-space.ts'
 
-const pageNumber = z.int().positive().optional()
-const Search = z.strictObject({
-  query: z
-    .string()
-    .min(1)
-    .max(256)
-    .regex(/^[ -~]+$/),
+const pageNumber = Schema.optional(Schema.Int.check(Schema.isGreaterThan(0)))
+const Search = taking({
+  query: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(256), Schema.isPattern(/^[ -~]+$/)),
   first: pageNumber,
   last: pageNumber,
-  caseSensitive: z.boolean().optional(),
+  caseSensitive: Schema.optional(Schema.Boolean),
 })
-export type Search = z.infer<typeof Search>
+export type Search = typeof Search.Type
 export interface Match {
   readonly page: number
   readonly id: string
@@ -49,10 +45,10 @@ export function search(
   request: Search,
   stories: Stories,
 ): readonly Match[] | Refusal {
-  const parsed = Search.safeParse(request)
-  if (!parsed.success)
+  const parsed = readAs(Search, request)
+  if (Result.isFailure(parsed))
     return refuse('invalid', 'Choose a printable ASCII query of 1 to 256 characters and a valid page range')
-  const { first = 1, last = pages.length, query, caseSensitive } = parsed.data
+  const { first = 1, last = pages.length, query, caseSensitive } = parsed.success
   if (last > pages.length || first > last) return refuse('invalid', 'Choose an ordered page range within the file')
   const fold = (value: string): string => (caseSensitive ? value : value.toLowerCase())
   const needle = fold(query),

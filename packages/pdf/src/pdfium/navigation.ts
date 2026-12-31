@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { LinkId } from '../model/links.ts'
 import type { PdfLink } from '../model/link-regions.ts'
 import type { Bookmark } from '../model/outline.ts'
@@ -62,7 +63,7 @@ export function readLink(
       : ''
   const number = calls.EPDFAnnot_GetObjectNumber(annotation)
   const about = {
-    id: LinkId.parse(number === 0 ? `l_p${index + 1}n${at}` : `l_${number}g0R`),
+    id: Schema.decodeUnknownSync(LinkId)(number === 0 ? `l_p${index + 1}n${at}` : `l_${number}g0R`),
     page: index + 1,
     region: {
       left: Math.min(left, right),

@@ -1,4 +1,5 @@
 import {
+  readAs,
   Amount,
   lastingId,
   lastingText,
@@ -9,27 +10,30 @@ import {
   type NonEmpty,
   type Touch,
 } from '@office/core'
-import { z } from 'zod'
+import { Result, Schema } from 'effect'
 
 const validTitle = (value: string): boolean => value.isWellFormed() && value.trim() !== '' && !/\p{Cc}/u.test(value)
-const Title = lastingText('BookmarkTitle', 200).refine(validTitle)
+const Title = lastingText('BookmarkTitle', 200).check(Schema.makeFilter(validTitle))
 export const Target = lastingId('PdfPage', 'p_')
-const depth = z.int().min(0).max(15)
-const entry = record({ title: z.string().max(200).refine(validTitle), page: z.int().positive(), depth })
-export type Bookmark = z.infer<typeof entry>
-export const Bookmarks = z.array(entry).max(512).readonly()
-export const SetBookmarks = record({ revision: z.int().nonnegative(), entries: Bookmarks })
-export type SetBookmarks = z.infer<typeof SetBookmarks>
-export const Outline = z
-  .array(record({ title: Title, target: Target, depth: z.pipe(depth, Amount) }))
-  .max(512)
-  .readonly()
-export type Outline = z.infer<typeof Outline>
+const depth = Schema.Int.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(15))
+const entry = record({
+  title: Schema.String.check(Schema.isMaxLength(200), Schema.makeFilter(validTitle)),
+  page: Schema.Int.check(Schema.isGreaterThan(0)),
+  depth,
+})
+export type Bookmark = typeof entry.Type
+export const Bookmarks = Schema.Array(entry).check(Schema.isMaxLength(512))
+export const SetBookmarks = record({ revision: Schema.Natural, entries: Bookmarks })
+export type SetBookmarks = typeof SetBookmarks.Type
+export const Outline = Schema.Array(
+  record({ title: Title, target: Target, depth: depth.pipe(Schema.decodeTo(Amount)) }),
+).check(Schema.isMaxLength(512))
+export type Outline = typeof Outline.Type
 export const Replacement = record({ before: Outline, after: Outline })
-export type Replacement = z.infer<typeof Replacement>
-export const pageId = (ref: string) => Target.parse('p_' + ref.replace(' ', 'g').replace(' ', ''))
+export type Replacement = typeof Replacement.Type
+export const pageId = (ref: string) => Schema.decodeUnknownSync(Target)('p_' + ref.replace(' ', 'g').replace(' ', ''))
 export interface OutlineReader {
-  readonly targets: readonly z.infer<typeof Target>[]
+  readonly targets: readonly (typeof Target.Type)[]
   readonly outline: Outline
 }
 export interface OutlineState {
@@ -41,10 +45,11 @@ export interface OutlineState {
     | undefined
 }
 export function destinations(targets: OutlineReader['targets'], entries: readonly Bookmark[]): Outline | undefined {
-  const result = Outline.safeParse(
+  const result = readAs(
+    Outline,
     entries.map(({ title, page, depth }) => ({ title, target: targets[page - 1], depth })),
   )
-  return result.success ? result.data : undefined
+  return Result.isSuccess(result) ? result.success : undefined
 }
 export interface OutlineWriter extends OutlineReader {
   readonly replace: (outline: Outline) => void

@@ -1,3 +1,5 @@
+import { Result } from 'effect'
+import { readAs } from '@office/core'
 import type { FileHost } from '@office/core'
 import { useState, type ReactNode } from 'react'
 import type { PdfDocument } from '../model/pdf-document.ts'
@@ -29,17 +31,18 @@ function Form({
   const [offset, show] = useState(0)
   const number = { start: Number(start), padding: Number(padding) }
   const submit = (clear: boolean) => {
-    const input = Furniture.safeParse(
+    const input = readAs(
+      Furniture,
       clear
         ? { pages: 'all', header: '', footer: '', number: { start: 1, padding: 1 } }
         : { pages: all ? 'all' : [...chosen], header, footer, number },
     )
-    if (!input.success) {
+    if (Result.isFailure(input)) {
       report('Choose up to 1,000 pages and printable ASCII text with valid numbering.')
       return
     }
     const issue = validateTemplate(
-      input.data,
+      input.success,
       pages.map((page) => page.id),
     )
     if (issue !== undefined) {
@@ -47,7 +50,7 @@ function Form({
       return
     }
     const problem = host.edit(
-      [{ edit: 'pageFurniture', ...input.data }],
+      [{ edit: 'pageFurniture', ...input.success }],
       clear ? 'Remove running text' : 'Update headers and footers',
       revision,
     )

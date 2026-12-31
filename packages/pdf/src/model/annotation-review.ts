@@ -1,35 +1,45 @@
-import { Amount, lastingId, lastingText, placeOf, record, refuse, type Context } from '@office/core'
-import { z } from 'zod'
+import {
+  isLocalTime,
+  readAs,
+  Amount,
+  lastingId,
+  lastingText,
+  placeOf,
+  record,
+  refuse,
+  type Context,
+} from '@office/core'
+import { Result, Schema } from 'effect'
 import { Target } from './outline.ts'
 import type { Marks } from './markup.ts'
 import type { Figures } from './page-drawing.ts'
 
-const key = z.string().regex(/^[ak]_[1-9][0-9]{0,8}$/)
-const address = Object.freeze({ revision: z.int().nonnegative(), annotation: key })
-const reply = z.string().trim().min(1).max(192)
-const state = z.enum(['open', 'accepted', 'rejected', 'resolved'])
+const key = Schema.String.check(Schema.isPattern(/^[ak]_[1-9][0-9]{0,8}$/))
+const address = Object.freeze({ revision: Schema.Natural, annotation: key })
+const reply = Schema.Trim.check(Schema.isMinLength(1), Schema.isMaxLength(192))
+const state = Schema.Literals(['open', 'accepted', 'rejected', 'resolved'])
 export const ReplyAnnotation = record({ ...address, reply })
-export type ReplyAnnotation = z.input<typeof ReplyAnnotation>
-export const ReviewAnnotation = record({ ...address, state, reply: reply.optional() })
-export type ReviewAnnotation = z.input<typeof ReviewAnnotation>
+export type ReplyAnnotation = typeof ReplyAnnotation.Encoded
+export const ReviewAnnotation = record({ ...address, state, reply: Schema.optional(reply) })
+export type ReviewAnnotation = typeof ReviewAnnotation.Encoded
 const valid = (value: string) => value.isWellFormed() && value.trim() !== '' && !/\p{Cc}/u.test(value)
-const author = lastingText('PdfReviewer', 192).refine(valid)
-const message = lastingText('PdfReply', 192).refine(valid)
-const identifier = z.union([lastingId('PdfMarkup', 'k_'), lastingId('PdfDrawing', 'a_')])
+const author = lastingText('PdfReviewer', 192).check(Schema.makeFilter(valid))
+const message = lastingText('PdfReply', 192).check(Schema.makeFilter(valid))
+const identifier = Schema.Union([lastingId('PdfMarkup', 'k_'), lastingId('PdfDrawing', 'a_')])
 export const ReviewEntry = record({
-  id: lastingId('PdfReviewEntry', 'v_').refine((id) => id.length <= 96),
-  annotation: z.pipe(key, identifier),
+  id: lastingId('PdfReviewEntry', 'v_').check(Schema.makeFilter((id) => id.length <= 96)),
+  annotation: key.pipe(Schema.decodeTo(identifier)),
   target: Target,
-  position: z.pipe(z.int().positive().max(64), Amount),
+  position: Schema.Int.check(Schema.isGreaterThan(0), Schema.isLessThanOrEqualTo(64)).pipe(Schema.decodeTo(Amount)),
   author,
-  at: z.pipe(z.string().datetime({ local: true, offset: true }), lastingText('PdfReviewTime', 40)),
+  at: Schema.String.check(isLocalTime).pipe(Schema.decodeTo(lastingText('PdfReviewTime', 40))),
   before: state,
   state,
-  reply: message.optional(),
+  reply: Schema.optional(message),
 })
-export type ReviewEntry = z.infer<typeof ReviewEntry>
-export const ReviewChange = record({ entry: ReviewEntry, adding: z.boolean() })
-export type ReviewChange = z.infer<typeof ReviewChange>
+export type ReviewEntry = typeof ReviewEntry.Type
+export const ReviewChange = record({ entry: ReviewEntry, adding: Schema.Boolean })
+export type ReviewChange = typeof ReviewChange.Type
 export interface StoredReview {
   readonly entry: ReviewEntry
   readonly annotation?: string
@@ -112,7 +122,7 @@ export function resolveReview({ review }: ReviewState, input: ReplyAnnotation | 
     return refuse('unsupported', 'The PDF review history is full')
   const before = entries.at(-1)?.state ?? 'open'
   if ('state' in input && input.state === before) return refuse('invalid', 'Choose a different state or send a reply')
-  const entry = ReviewEntry.safeParse({
+  const entry = readAs(ReviewEntry, {
     id: 'v_' + root.id.replace('_', '') + 'r' + (entries.length + 1) + 'x' + context.ids.next(),
     annotation: root.id,
     target: root.target,
@@ -123,8 +133,8 @@ export function resolveReview({ review }: ReviewState, input: ReplyAnnotation | 
     state: 'state' in input ? input.state : before,
     ...(input.reply === undefined ? {} : { reply: input.reply }),
   })
-  if (!entry.success) return refuse('invalid', 'Use a valid review author, time and reply')
-  return { entry: entry.data, adding: true }
+  if (Result.isFailure(entry)) return refuse('invalid', 'Use a valid review author, time and reply')
+  return { entry: entry.success, adding: true }
 }
 export function validAppend(
   source: Pick<NonNullable<ReviewState['review']>, 'marks' | 'figures' | 'entries'>,

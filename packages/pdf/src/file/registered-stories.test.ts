@@ -1,4 +1,5 @@
-import { isRefusal, type Refusal } from '@office/core'
+import { Result } from 'effect'
+import { readAs, isRefusal, type Refusal } from '@office/core'
 import { shelfContext } from '@office/draw'
 import { expect, it } from 'vitest'
 import { openPdf, pdf } from '../public.ts'
@@ -27,14 +28,14 @@ const style = {
 const moved = { revision: 0, id: 'p_4g0R', box: { x: 20, y: 5, width: 18, height: 46 }, fit: 'wrap' } as const
 it('L09 discovers PDF text creation and replacement and retains both baselines after reopening [cap:PD-08] [cap:CMD-PDF-SET-TEXT-BOX]', () => {
   const command = operation('setTextBox')
-  expect(command.input.safeParse(input).success).toBe(true)
-  expect(command.input.safeParse({ ...input, text: '日本語' }).success).toBe(false)
+  expect(Result.isSuccess(readAs(command.input, input))).toBe(true)
+  expect(Result.isSuccess(readAs(command.input, { ...input, text: '日本語' }))).toBe(false)
   const draft = done(done(openPdf(plan())).edit('editor', shelfContext()))
   expect(draft.setTextBox(input)).toBe(1)
   expect(draft.setTextBox(input)).toBe(1)
   const fresh = done(done(openPdf(done(draft.save()))).edit('editor', shelfContext()))
   const replace = { revision: 0, id: 'p_4g0R', text: 'Gamma\nBeta' }
-  expect(command.input.safeParse(replace).success).toBe(true)
+  expect(Result.isSuccess(readAs(command.input, replace))).toBe(true)
   expect(fresh.setTextBox(replace)).toBe(1)
   const saved = done(fresh.save())
   expect(done(openPdf(saved)).textBoxes()[0]).toMatchObject({
@@ -52,7 +53,7 @@ it('L09 discovers PDF text creation and replacement and retains both baselines a
 })
 it('L09 discovers a PDF range style and preserves the untouched text during refusal and retry [cap:PD-09] [cap:CMD-PDF-SET-TEXT-STYLE]', () => {
   const command = operation('setTextStyle')
-  expect(command.input.safeParse(style).success).toBe(true)
+  expect(Result.isSuccess(readAs(command.input, style))).toBe(true)
   const original = plan('written')
   const draft = done(done(openPdf(original)).edit('editor', shelfContext()))
   expect(draft.setTextStyle({ ...style, font: 'Unknown' })).toHaveProperty('refused', 'unsupported')
@@ -72,7 +73,7 @@ it('L09 discovers a PDF range style and preserves the untouched text during refu
 })
 it('L09 discovers PDF text positioning and keeps soft wraps distinct from explicit breaks after reopen [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOUNDS]', () => {
   const command = operation('setTextBounds')
-  expect(command.input.safeParse(moved).success).toBe(true)
+  expect(Result.isSuccess(readAs(command.input, moved))).toBe(true)
   const original = plan('written')
   const draft = done(done(openPdf(original)).edit('editor', shelfContext()))
   expect(draft.setTextBounds({ ...moved, fit: 'strict' })).toHaveProperty('refused', 'invalid')

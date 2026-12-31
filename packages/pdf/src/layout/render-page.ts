@@ -1,3 +1,4 @@
+import { Result } from 'effect'
 import type { FormField } from '../model/form-field.ts'
 import { formDrawing } from './form-drawing.ts'
 import { watermarkDrawing } from './watermarks.ts'
@@ -7,7 +8,7 @@ import type { Figures } from '../model/page-drawing.ts'
 import { markHeight, type Marks } from '../model/markup.ts'
 import { imageClip, imageMatrix, displayed, imageAt, type ImagePosition } from '../model/image-geometry.ts'
 import type { Picture, ImageReader } from '../model/placed-image.ts'
-import { isRefusal, refuse, type Refusal } from '@office/core'
+import { readAs, isRefusal, refuse, type Refusal } from '@office/core'
 import { rectangle, type FontFace, type Instruction, type Matrix, type PageDrawing, type Media } from '@office/draw'
 import { Request, type PageRequest } from '../model/page-request.ts'
 import { pieces } from '../model/text-style.ts'
@@ -124,10 +125,10 @@ export function renderPage(
   face?: FontFace,
   bold?: FontFace,
 ): Rendition | Refusal {
-  const parsed = Request.safeParse(request)
-  if (!parsed.success)
+  const parsed = readAs(Request, request)
+  if (Result.isFailure(parsed))
     return refuse('invalid', 'Provide a page number, scale up to 16 and a positive region inside the page')
-  const { page, scale, region } = parsed.data,
+  const { page, scale, region } = parsed.success,
     sheet = pages[page - 1]
   if (sheet === undefined) return refuse('invalid', `Choose a page from 1 to ${pages.length}`)
   const { width: w, height: h } = dimensions(sheet),
@@ -154,7 +155,7 @@ export function renderPage(
       ? undefined
       : pictures.length > 0
         ? pictureCommands(sheet, pictures, image)
-        : commands(sheet, resolve, image, parsed.data.intent)
+        : commands(sheet, resolve, image, parsed.success.intent)
   const preview =
     story === undefined
       ? isRefusal(artwork) && face !== undefined

@@ -1,5 +1,4 @@
 import { defineEdit, placeOf, placeFrom, refuse, undoWith, type Edit, type Touch } from '@office/core'
-import type { z } from 'zod'
 import { inCrop, resolveRegion, RegionEdit, SetPdfLink, type RegionState } from '../../model/link-regions.ts'
 
 export const example = Object.freeze({
@@ -8,13 +7,10 @@ export const example = Object.freeze({
   region: Object.freeze({ left: 20, bottom: 30, right: 50, top: 60 }),
   destination: Object.freeze({ kind: 'named', name: 'Introduction', page: 1 }),
 })
-export const setPdfLink: Edit<
+export const setPdfLink: Edit<RegionState, RegionState, 'setPdfLink', typeof SetPdfLink.Type, RegionEdit> = defineEdit<
   RegionState,
-  RegionState,
-  'setPdfLink',
-  z.infer<typeof SetPdfLink>,
-  RegionEdit
-> = defineEdit<RegionState, RegionState>()({
+  RegionState
+>()({
   name: 'setPdfLink',
   role: 'editor',
   version: 1,

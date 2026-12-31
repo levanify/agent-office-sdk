@@ -1,5 +1,6 @@
+import { Result } from 'effect'
 import { decode, encode } from './pdf-string.ts'
-import { isRefusal, type Refusal } from '@office/core'
+import { readAs, isRefusal, type Refusal } from '@office/core'
 import { Bookmarks, type Bookmark } from '../model/outline.ts'
 import { invalid, reference, unsupported, type Dictionary, type ObjectFile } from './objects.ts'
 import type { Sheet } from './page-tree.ts'
@@ -62,8 +63,8 @@ export function readOutline(file: ObjectFile, pages: readonly Sheet[]): OutlineD
   }
   const failed = visit(root, tree.fields, 0)
   if (failed !== undefined) return failed
-  const parsed = Bookmarks.safeParse(entries)
-  return parsed.success ? { entries: parsed.data, objects } : invalid()
+  const parsed = readAs(Bookmarks, entries)
+  return Result.isSuccess(parsed) ? { entries: parsed.success, objects } : invalid()
 }
 
 export function outlineObjects(

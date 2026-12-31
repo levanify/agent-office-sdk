@@ -1,7 +1,7 @@
 import { BoxPreview } from './box-preview.tsx'
 import type { FileHost, RawEdit } from '@office/core'
 import { useState, type ReactNode } from 'react'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import type { PdfDocument } from '../model/pdf-document.ts'
 import type { PageEntry } from '../model/page-arrangement.ts'
 
@@ -11,59 +11,59 @@ interface Props {
   readonly revision: number
   readonly ready: boolean
 }
-const index = z.object({
-  revision: z.int(),
-  next: z.string().optional(),
-  objects: z
-    .array(
-      z.object({
-        id: z.string(),
-        pdf: z.object({
-          page: z.int().positive(),
-          arrangement: z.object({
-            bates: z.string().min(1).max(33).optional(),
-            pictures: z.array(z.string().max(64)).max(128).readonly().optional(),
-            watermarks: z
-              .array(
-                z.object({
-                  all: z.boolean(),
-                  layer: z.enum(['background', 'foreground']),
-                  asset: z.union([
-                    z.object({ text: z.string().min(1).max(64) }),
-                    z.object({ image: z.string().max(64) }),
-                  ]),
-                  opacity: z.number().min(0.01).max(1),
+const index = Schema.Struct({
+  revision: Schema.Int,
+  next: Schema.optional(Schema.String),
+  objects: Schema.Array(
+    Schema.Struct({
+      id: Schema.String,
+      pdf: Schema.Struct({
+        page: Schema.Int.check(Schema.isGreaterThan(0)),
+        arrangement: Schema.Struct({
+          bates: Schema.optional(Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(33))),
+          pictures: Schema.optional(
+            Schema.Array(Schema.String.check(Schema.isMaxLength(64))).check(Schema.isMaxLength(128)),
+          ),
+          watermarks: Schema.optional(
+            Schema.Array(
+              Schema.Struct({
+                all: Schema.Boolean,
+                layer: Schema.Literals(['background', 'foreground']),
+                asset: Schema.Union([
+                  Schema.Struct({ text: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(64)) }),
+                  Schema.Struct({ image: Schema.String.check(Schema.isMaxLength(64)) }),
+                ]),
+                opacity: Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0.01), Schema.isLessThanOrEqualTo(1)),
+              }),
+            ).check(Schema.isMaxLength(2)),
+          ),
+          running: Schema.optional(
+            Schema.Struct({
+              header: Schema.String,
+              footer: Schema.String,
+              template: Schema.Struct({
+                all: Schema.Boolean,
+                header: Schema.String,
+                footer: Schema.String,
+                number: Schema.Struct({
+                  start: Schema.Natural,
+                  padding: Schema.Int.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(9)),
                 }),
-              )
-              .max(2)
-              .readonly()
-              .optional(),
-            running: z
-              .object({
-                header: z.string(),
-                footer: z.string(),
-                template: z.object({
-                  all: z.boolean(),
-                  header: z.string(),
-                  footer: z.string(),
-                  number: z.object({ start: z.int().nonnegative(), padding: z.int().min(1).max(9) }),
-                }),
-              })
-              .optional(),
-            angle: z.int(),
-            media: z.array(z.number()).length(4).optional(),
-            crop: z.array(z.number()).length(4),
-            unit: z.number(),
-            bookmarks: z.array(z.int()),
-            links: z.array(z.string()),
-            destinations: z.array(z.string()),
-            fields: z.enum(['none', 'unsupported']),
-          }),
+              }),
+            }),
+          ),
+          angle: Schema.Int,
+          media: Schema.optional(Schema.Array(Schema.Finite).check(Schema.isBetweenLength(4, 4))),
+          crop: Schema.Array(Schema.Finite).check(Schema.isBetweenLength(4, 4)),
+          unit: Schema.Finite,
+          bookmarks: Schema.Array(Schema.Int),
+          links: Schema.Array(Schema.String),
+          destinations: Schema.Array(Schema.String),
+          fields: Schema.Literals(['none', 'unsupported']),
         }),
       }),
-    )
-    .min(1)
-    .max(64),
+    }),
+  ).check(Schema.isMinLength(1), Schema.isMaxLength(64)),
 })
 export async function readPages({ host, revision }: Props) {
   const pages: (PageEntry & { readonly pictures?: readonly string[] | undefined })[] = []

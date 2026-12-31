@@ -1,7 +1,7 @@
-import { isRefusal, type FileHost } from '@office/core'
+import { byDefault, readAs, isRefusal, type FileHost } from '@office/core'
 import { useRead } from '@office/draw/editor'
 import { useState, type ReactNode } from 'react'
-import { z } from 'zod'
+import { Result, Schema } from 'effect'
 import { EditText, RunId, Literal } from '../model/imported-run.ts'
 import type { PdfDocument } from '../model/pdf-document.ts'
 import { hit, pdfReplace, ReplacePlan, type ReplaceQuery } from '../model/replacement.ts'
@@ -14,24 +14,28 @@ interface Props {
   readonly revision: number
   readonly select: (match: Highlight | undefined) => void
 }
-const source = z.object({
+const source = Schema.Struct({
   id: RunId,
-  pdf: z.object({
-    page: z.int().positive(),
-    run: z.object({ text: Literal, size: z.number().positive(), font: z.string() }),
+  pdf: Schema.Struct({
+    page: Schema.Int.check(Schema.isGreaterThan(0)),
+    run: Schema.Struct({ text: Literal, size: Schema.Finite.check(Schema.isGreaterThan(0)), font: Schema.String }),
   }),
 })
-const runs = z.object({ revision: z.int(), objects: z.array(source).max(1).default([]) })
-const details = z.object({ width: z.number().positive(), height: z.number().positive(), hit })
-const preview = z.object({
-  revision: z.int(),
-  objects: z
-    .array(z.object({ pdf: details }))
-    .min(1)
-    .max(1024),
-  next: z.string().optional(),
+const runs = Schema.Struct({
+  revision: Schema.Int,
+  objects: byDefault(Schema.Array(source).check(Schema.isMaxLength(1)), []),
 })
-type Review = { readonly plan: z.infer<typeof ReplacePlan>; readonly areas: readonly z.infer<typeof details>[] }
+const details = Schema.Struct({
+  width: Schema.Finite.check(Schema.isGreaterThan(0)),
+  height: Schema.Finite.check(Schema.isGreaterThan(0)),
+  hit,
+})
+const preview = Schema.Struct({
+  revision: Schema.Int,
+  objects: Schema.Array(Schema.Struct({ pdf: details })).check(Schema.isMinLength(1), Schema.isMaxLength(1024)),
+  next: Schema.optional(Schema.String),
+})
+type Review = { readonly plan: typeof ReplacePlan.Type; readonly areas: readonly (typeof details.Type)[] }
 function ReviewChanges({ host, revision, select }: Props): ReactNode {
   const [query, find] = useState('')
   const [replacement, replace] = useState('')
@@ -48,7 +52,7 @@ function ReviewChanges({ host, revision, select }: Props): ReactNode {
     show(undefined)
     select(undefined)
   }
-  const highlight = ({ width, height, hit: item }: z.infer<typeof details>) =>
+  const highlight = ({ width, height, hit: item }: typeof details.Type) =>
     select({
       revision,
       page: item.page,
@@ -72,7 +76,7 @@ function ReviewChanges({ host, revision, select }: Props): ReactNode {
     }
     load(true)
     try {
-      const areas: z.infer<typeof details>[] = []
+      const areas: (typeof details.Type)[] = []
       let after: string | undefined
       do {
         const reply = await host.ask(
@@ -86,7 +90,12 @@ function ReviewChanges({ host, revision, select }: Props): ReactNode {
         if (areas.length > 1024) throw Error('Narrow the search.')
         after = reply.next
       } while (after !== undefined)
-      const plan = ReplacePlan.parse({ ...options, scope: 'imported', revision, hits: areas.map((item) => item.hit) })
+      const plan = Schema.decodeUnknownSync(ReplacePlan)({
+        ...options,
+        scope: 'imported',
+        revision,
+        hits: areas.map((item) => item.hit),
+      })
       show({ plan, areas })
       const first = areas[0]
       if (first !== undefined) highlight(first)
@@ -205,7 +214,7 @@ function ReviewChanges({ host, revision, select }: Props): ReactNode {
 }
 
 function Range({ host, revision, page }: Props): ReactNode {
-  const [item, show] = useState<z.infer<typeof source> | null>()
+  const [item, show] = useState<typeof source.Type | null>()
   const [error, showError] = useState<string>()
   const [start, from] = useState('0')
   const [end, to] = useState('')
@@ -236,21 +245,21 @@ function Range({ host, revision, page }: Props): ReactNode {
   const canEdit = (role === 'owner' || role === 'editor') && host.canDo?.('editText')
   const change = () => {
     if (!item) return
-    const parsed = EditText.safeParse({ runId: item.id, revision, start: Number(start), end: Number(end), replacement })
+    const parsed = readAs(EditText, { runId: item.id, revision, start: Number(start), end: Number(end), replacement })
     if (
-      !parsed.success ||
+      Result.isFailure(parsed) ||
       start === '' ||
-      parsed.data.start >= parsed.data.end ||
-      parsed.data.end > item.pdf.run.text.length
+      parsed.success.start >= parsed.success.end ||
+      parsed.success.end > item.pdf.run.text.length
     ) {
       showError('Choose a nonempty range and enter printable ASCII characters.')
       return
     }
-    if (replacement.length !== parsed.data.end - parsed.data.start) {
+    if (replacement.length !== parsed.success.end - parsed.success.start) {
       showError('Keep the same character count.')
       return
     }
-    showError(host.edit([{ edit: 'editText', ...parsed.data }], 'Edit imported PDF text', revision)?.refusal.message)
+    showError(host.edit([{ edit: 'editText', ...parsed.success }], 'Edit imported PDF text', revision)?.refusal.message)
   }
   return (
     <div ref={load}>

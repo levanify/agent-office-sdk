@@ -2,22 +2,28 @@ import { MarkText } from './mark-text.tsx'
 import { isRefusal, type FileHost } from '@office/core'
 import { useRead } from '@office/draw/editor'
 import { useState, type ReactNode } from 'react'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import type { PdfDocument } from '../model/pdf-document.ts'
 import { pdfSearch } from '../model/search-request.ts'
 
-const hit = z.object({
-  page: z.int().positive(),
-  width: z.number().positive(),
-  height: z.number().positive(),
-  match: z.object({ text: z.string().min(1).max(256), quads: z.array(z.array(z.number()).length(8)).min(1).max(256) }),
+const hit = Schema.Struct({
+  page: Schema.Int.check(Schema.isGreaterThan(0)),
+  width: Schema.Finite.check(Schema.isGreaterThan(0)),
+  height: Schema.Finite.check(Schema.isGreaterThan(0)),
+  match: Schema.Struct({
+    text: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(256)),
+    quads: Schema.Array(Schema.Array(Schema.Finite).check(Schema.isBetweenLength(8, 8))).check(
+      Schema.isMinLength(1),
+      Schema.isMaxLength(256),
+    ),
+  }),
 })
-const found = z.object({
-  revision: z.int().nonnegative(),
-  objects: z.array(z.object({ pdf: hit })),
-  next: z.string().optional(),
+const found = Schema.Struct({
+  revision: Schema.Natural,
+  objects: Schema.Array(Schema.Struct({ pdf: hit })),
+  next: Schema.optional(Schema.String),
 })
-type Hit = z.infer<typeof hit>
+type Hit = typeof hit.Type
 export type Highlight = Hit & { readonly revision: number }
 interface Results {
   readonly hits: readonly Hit[]

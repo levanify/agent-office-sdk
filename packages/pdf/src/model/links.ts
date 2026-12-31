@@ -1,16 +1,16 @@
-import { lastingId, record, placeOf, refuse, type NonEmpty, type Touch } from '@office/core'
-import { z } from 'zod'
+import { taking, lastingId, record, placeOf, refuse, type NonEmpty, type Touch } from '@office/core'
+import { Schema } from 'effect'
 import { Target } from './outline.ts'
 
 export const LinkId = lastingId('PdfLink', 'l_')
-export type LinkId = z.infer<typeof LinkId>
-const destination = z.strictObject({ id: LinkId, target: z.int().positive() })
-export const Destination = destination.readonly()
-export const LinkCommand = destination.extend({ edit: z.literal('setLinkTarget') })
+export type LinkId = typeof LinkId.Type
+const destination = taking({ id: LinkId, target: Schema.Int.check(Schema.isGreaterThan(0)) })
+export const Destination = destination
+export const LinkCommand = taking({ ...destination.fields, edit: Schema.Literal('setLinkTarget') })
 export const Retarget = record({ id: LinkId, before: Target, after: Target })
-export type Retarget = z.infer<typeof Retarget>
-export const SetLinkTarget = destination.extend({ revision: z.int().nonnegative() }).readonly()
-export type SetLinkTarget = z.input<typeof SetLinkTarget>
+export type Retarget = typeof Retarget.Type
+export const SetLinkTarget = taking({ ...destination.fields, revision: Schema.Natural })
+export type SetLinkTarget = typeof SetLinkTarget.Encoded
 export interface PageLink {
   readonly id: LinkId
   readonly rect: readonly [number, number, number, number]
@@ -18,11 +18,11 @@ export interface PageLink {
   readonly target: number
 }
 export interface LinkReader {
-  readonly targets: readonly z.infer<typeof Target>[]
-  readonly links: ReadonlyMap<LinkId, z.infer<typeof Target>>
+  readonly targets: readonly (typeof Target.Type)[]
+  readonly links: ReadonlyMap<LinkId, typeof Target.Type>
 }
 export interface LinkWriter extends LinkReader {
-  readonly repoint: (id: LinkId, page: z.infer<typeof Target>) => void
+  readonly repoint: (id: LinkId, page: typeof Target.Type) => void
 }
 
 export interface LinkState {
@@ -31,7 +31,7 @@ export interface LinkState {
     readonly apply: (change: Retarget) => void
   }
 }
-export function resolve(state: LinkReader, { id, target }: z.infer<typeof Destination>) {
+export function resolve(state: LinkReader, { id, target }: typeof Destination.Type) {
   const before = state.links.get(id),
     after = state.targets[target - 1]
   if (before === undefined) return refuse('deleted', 'That link no longer exists')

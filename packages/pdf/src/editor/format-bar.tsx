@@ -1,3 +1,5 @@
+import { Result } from 'effect'
+import { readAs } from '@office/core'
 import { BarGap, Choice, Colours, IconPress, Press, usePart } from '@office/draw/editor'
 import type { ReactNode } from 'react'
 import { Family } from '../model/page-content.ts'
@@ -37,7 +39,7 @@ function TextTools({ desk, draft }: { readonly desk: Desk; readonly draft: TextD
   const { write, finish } = desk
   const { line, font, size, color, bold, italic, align } = draft
   const set = (change: Partial<TextDraft>): void => write({ ...draft, ...change })
-  const families = Family.options.map((value) => ({ value, says: value }))
+  const families = Family.literals.map((value) => ({ value, says: value }))
   const options =
     line === undefined
       ? families
@@ -49,7 +51,7 @@ function TextTools({ desk, draft }: { readonly desk: Desk; readonly draft: TextD
         width={150}
         value={font ?? (line === undefined ? 'Liberation Sans' : keepName)}
         options={options}
-        onChoose={(value) => set({ font: Family.safeParse(value).data })}
+        onChoose={(value) => set({ font: Result.getOrUndefined(readAs(Family, value)) })}
       />
       <Size value={size} change={(next) => set({ size: next })} />
       <Colours

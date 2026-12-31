@@ -1,23 +1,23 @@
-import { lastingText, record, refuse, type PdfReply } from '@office/core'
-import { z } from 'zod'
+import { taking, lastingText, record, refuse, type PdfReply } from '@office/core'
+import { Schema } from 'effect'
 
 export type FormField = NonNullable<PdfReply['field']>
 export type Widget = FormField['widgets'][number]
 
-const fieldId = z.string().regex(/^f_[1-9][0-9]{0,4}g0R$/)
-const value = z.union([z.string().max(200), z.boolean()])
-const fields = z.strictObject({ fieldId, value })
-export const FillInput = fields.readonly()
-export const FillCommand = fields.extend({ edit: z.literal('fill') })
-export const Fill = fields.extend({ revision: z.int().nonnegative() })
-export type Fill = z.input<typeof Fill>
-const answer = z.union([lastingText('PdfFormAnswer', 200), z.boolean()])
+const fieldId = Schema.String.check(Schema.isPattern(/^f_[1-9][0-9]{0,4}g0R$/))
+const value = Schema.Union([Schema.String.check(Schema.isMaxLength(200)), Schema.Boolean])
+const fields = taking({ fieldId, value })
+export const FillInput = fields
+export const FillCommand = taking({ ...fields.fields, edit: Schema.Literal('fill') })
+export const Fill = taking({ ...fields.fields, revision: Schema.Natural })
+export type Fill = typeof Fill.Encoded
+const answer = Schema.Union([lastingText('PdfFormAnswer', 200), Schema.Boolean])
 export const FillChange = record({
-  fieldId: z.pipe(fieldId, lastingText('PdfField', 10)),
+  fieldId: fieldId.pipe(Schema.decodeTo(lastingText('PdfField', 10))),
   before: answer,
   after: answer,
 })
-export type FillChange = z.output<typeof FillChange>
+export type FillChange = typeof FillChange.Type
 export function sizeFor(widget: Pick<Widget, 'left' | 'right' | 'top' | 'bottom'>, value: string) {
   return Math.min(
     12,

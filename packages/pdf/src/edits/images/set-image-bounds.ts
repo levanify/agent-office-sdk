@@ -1,5 +1,5 @@
 import { Amount, defineEdit, placeOf, refuse, undoWith, type Edit } from '@office/core'
-import type { z } from 'zod'
+import { Schema } from 'effect'
 import {
   ImageId,
   ImageMove,
@@ -13,7 +13,7 @@ export const setImageBounds: Edit<
   PlacementState,
   PlacementState,
   'setImageBounds',
-  z.infer<typeof ResizeImage>,
+  typeof ResizeImage.Type,
   ImageMove
 > = defineEdit<PlacementState, PlacementState>()({
   name: 'setImageBounds',
@@ -49,7 +49,12 @@ export const setImageBounds: Edit<
     return undoWith(setImageBounds, { id, before: after, after: before })
   },
   example: {
-    id: ImageId.parse('i_A'),
-    box: { x: Amount.parse(5), y: Amount.parse(5), width: Amount.parse(36), height: Amount.parse(48) },
+    id: Schema.decodeUnknownSync(ImageId)('i_A'),
+    box: {
+      x: Schema.decodeUnknownSync(Amount)(5),
+      y: Schema.decodeUnknownSync(Amount)(5),
+      width: Schema.decodeUnknownSync(Amount)(36),
+      height: Schema.decodeUnknownSync(Amount)(48),
+    },
   },
 })

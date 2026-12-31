@@ -1,5 +1,5 @@
 import { defineEdit, refuse, isRefusal, undoWith, type Edit } from '@office/core'
-import type { z } from 'zod'
+import { Schema } from 'effect'
 import {
   arrangementReasons,
   pageProblem,
@@ -10,13 +10,10 @@ import {
 } from '../../model/page-arrangement.ts'
 import { Furniture, FurnitureUpdate, validateTemplate, type FurnitureState } from '../../model/page-furniture.ts'
 type State = FurnitureState & ArrangementState
-export const pageFurniture: Edit<
+export const pageFurniture: Edit<State, State, 'pageFurniture', typeof Furniture.Type, FurnitureUpdate> = defineEdit<
   State,
-  State,
-  'pageFurniture',
-  z.output<typeof Furniture>,
-  FurnitureUpdate
-> = defineEdit<State, State>()({
+  State
+>()({
   name: 'pageFurniture',
   role: 'editor',
   version: 1,
@@ -35,7 +32,7 @@ export const pageFurniture: Edit<
     )
     return (
       issue ??
-      FurnitureUpdate.parse({
+      Schema.decodeUnknownSync(FurnitureUpdate)({
         before: state.furniture.template,
         after: input.header === '' && input.footer === '' ? null : input,
       })

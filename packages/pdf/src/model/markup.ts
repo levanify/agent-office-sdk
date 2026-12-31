@@ -1,4 +1,5 @@
 import {
+  taking,
   Amount,
   lastingId,
   lastingText,
@@ -9,36 +10,46 @@ import {
   type Refusal,
   type Context,
 } from '@office/core'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import type { Glyph, Quad } from './glyph.ts'
 import { Target } from './outline.ts'
 
 const selection = Object.freeze({
-  revision: z.int().nonnegative(),
-  page: z.int().positive().max(10000),
-  quads: z.array(z.array(z.number()).length(8).readonly()).min(1).max(256).readonly().optional(),
-  letters: z.strictObject({ start: z.int().nonnegative(), count: z.int().positive().max(256) }).optional(),
+  revision: Schema.Natural,
+  page: Schema.Int.check(Schema.isGreaterThan(0), Schema.isLessThanOrEqualTo(10000)),
+  quads: Schema.optional(
+    Schema.Array(Schema.Array(Schema.Finite).check(Schema.isBetweenLength(8, 8))).check(
+      Schema.isMinLength(1),
+      Schema.isMaxLength(256),
+    ),
+  ),
+  letters: Schema.optional(
+    taking({
+      start: Schema.Natural,
+      count: Schema.Int.check(Schema.isGreaterThan(0), Schema.isLessThanOrEqualTo(256)),
+    }),
+  ),
 })
-const color = z.string().regex(/^#[0-9A-Fa-f]{6}$/)
-const thickness = z.number().min(0.25).max(4)
-const style = z.strictObject({ color, thickness }).readonly()
-export const Highlight = z.strictObject({ ...selection, color }).readonly()
-export type Highlight = z.input<typeof Highlight>
-export const LineMark = z.strictObject({ ...selection, style }).readonly()
-export type LineMark = z.input<typeof LineMark>
-const MarkId = lastingId('PdfMarkup', 'k_').refine((value) => value.length <= 64)
+const color = Schema.String.check(Schema.isPattern(/^#[0-9A-Fa-f]{6}$/))
+const thickness = Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0.25), Schema.isLessThanOrEqualTo(4))
+const style = taking({ color, thickness })
+export const Highlight = taking({ ...selection, color })
+export type Highlight = typeof Highlight.Encoded
+export const LineMark = taking({ ...selection, style })
+export type LineMark = typeof LineMark.Encoded
+const MarkId = lastingId('PdfMarkup', 'k_').check(Schema.makeFilter((value) => value.length <= 64))
 export const Mark = record({
   id: MarkId,
   target: Target,
-  kind: z.enum(['highlight', 'underline', 'strike']),
-  start: z.pipe(z.int().nonnegative().max(99999), Amount),
-  count: z.pipe(z.int().positive().max(256), Amount),
-  color: z.pipe(color, lastingText('PdfMarkupColor', 7)),
-  thickness: z.pipe(thickness, Amount).optional(),
+  kind: Schema.Literals(['highlight', 'underline', 'strike']),
+  start: Schema.Natural.check(Schema.isLessThanOrEqualTo(99999)).pipe(Schema.decodeTo(Amount)),
+  count: Schema.Int.check(Schema.isGreaterThan(0), Schema.isLessThanOrEqualTo(256)).pipe(Schema.decodeTo(Amount)),
+  color: color.pipe(Schema.decodeTo(lastingText('PdfMarkupColor', 7))),
+  thickness: Schema.optional(thickness.pipe(Schema.decodeTo(Amount))),
 })
-export type Mark = z.infer<typeof Mark>
-export const MarkUpdate = record({ mark: Mark, before: z.boolean(), after: z.boolean() })
-export type MarkUpdate = z.infer<typeof MarkUpdate>
+export type Mark = typeof Mark.Type
+export const MarkUpdate = record({ mark: Mark, before: Schema.Boolean, after: Schema.Boolean })
+export type MarkUpdate = typeof MarkUpdate.Type
 export interface VisibleGlyph extends Glyph {
   readonly baseline: number
   readonly quad: Quad
@@ -127,7 +138,7 @@ export function resolveMarkup(
   if (duplicate !== undefined) return { mark: duplicate.mark, before: true, after: true }
   let n = state.entries.size + 1
   while (state.entries.has('k_' + n)) n++
-  const mark = Mark.parse({ id: 'k_' + n, target, kind, start, count, ...choice })
+  const mark = Schema.decodeUnknownSync(Mark)({ id: 'k_' + n, target, kind, start, count, ...choice })
   return { mark, before: false, after: true }
 }
 export function checkMarkup({ marking: state }: MarkupState, update: MarkUpdate) {

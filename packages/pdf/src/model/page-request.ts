@@ -1,23 +1,26 @@
-import { refuse, type Refusal } from '@office/core'
-import { z } from 'zod'
+import { taking, byDefault, readAs, refuse, type Refusal } from '@office/core'
+import { Result, Schema } from 'effect'
 
-export const Request = z.strictObject({
-  intent: z.enum(['view', 'print']).default('view'),
-  page: z.int().positive(),
-  scale: z.number().positive().max(16).default(1),
-  region: z
-    .strictObject({
-      x: z.number().nonnegative(),
-      y: z.number().nonnegative(),
-      width: z.number().positive(),
-      height: z.number().positive(),
-    })
-    .optional(),
+export const Request = taking({
+  intent: byDefault(Schema.Literals(['view', 'print']), 'view'),
+  page: Schema.Int.check(Schema.isGreaterThan(0)),
+  scale: byDefault(Schema.Finite.check(Schema.isGreaterThan(0), Schema.isLessThanOrEqualTo(16)), 1),
+  region: Schema.optional(
+    taking({
+      x: Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0)),
+      y: Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0)),
+      width: Schema.Finite.check(Schema.isGreaterThan(0)),
+      height: Schema.Finite.check(Schema.isGreaterThan(0)),
+    }),
+  ),
 })
-export type PageRequest = z.input<typeof Request>
+export type PageRequest = typeof Request.Encoded
 
-export const Thumbnail = z.strictObject({ page: z.int().positive(), size: z.int().min(1).max(512) })
-export type Thumbnail = z.infer<typeof Thumbnail>
+export const Thumbnail = taking({
+  page: Schema.Int.check(Schema.isGreaterThan(0)),
+  size: Schema.Int.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(512)),
+})
+export type Thumbnail = typeof Thumbnail.Type
 
 const prefix = 'pdf.render '
 const preview = 'pdf.thumbnails '
@@ -30,14 +33,14 @@ export function pdfPageAt(place: string): PageRequest | Thumbnail | Refusal {
   }
   try {
     if (place.startsWith(preview)) {
-      const parsed = Thumbnail.safeParse(JSON.parse(place.slice(preview.length)))
-      return parsed.success
-        ? parsed.data
+      const parsed = readAs(Thumbnail, JSON.parse(place.slice(preview.length)))
+      return Result.isSuccess(parsed)
+        ? parsed.success
         : refuse('invalid', 'Choose a PDF page and a preview size from 1 to 512 pixels')
     }
     if (!place.startsWith(prefix)) return invalid()
-    const parsed = Request.safeParse(JSON.parse(place.slice(prefix.length)))
-    return parsed.success ? parsed.data : invalid()
+    const parsed = readAs(Request, JSON.parse(place.slice(prefix.length)))
+    return Result.isSuccess(parsed) ? parsed.success : invalid()
   } catch (error) {
     if (error instanceof SyntaxError) return invalid()
     throw error
@@ -45,13 +48,13 @@ export function pdfPageAt(place: string): PageRequest | Thumbnail | Refusal {
 }
 
 export function pdfRender(input: PageRequest): { readonly what: 'picture'; readonly place: string } | Refusal {
-  const parsed = Request.safeParse(input)
-  return parsed.success ? { what: 'picture', place: prefix + JSON.stringify(parsed.data) } : invalid()
+  const parsed = readAs(Request, input)
+  return Result.isSuccess(parsed) ? { what: 'picture', place: prefix + JSON.stringify(parsed.success) } : invalid()
 }
 
 export function pdfThumbnail(input: Thumbnail): { readonly what: 'picture'; readonly place: string } | Refusal {
-  const parsed = Thumbnail.safeParse(input)
-  return parsed.success
-    ? { what: 'picture', place: preview + JSON.stringify(parsed.data) }
+  const parsed = readAs(Thumbnail, input)
+  return Result.isSuccess(parsed)
+    ? { what: 'picture', place: preview + JSON.stringify(parsed.success) }
     : refuse('invalid', 'Choose a PDF page and a preview size from 1 to 512 pixels')
 }

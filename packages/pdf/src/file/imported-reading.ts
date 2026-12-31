@@ -1,4 +1,5 @@
-import { isRefusal, refuse, type Refusal } from '@office/core'
+import { Result } from 'effect'
+import { readAs, isRefusal, refuse, type Refusal } from '@office/core'
 import { editableText, type RunUpdate, type RunId, type Literal } from '../model/imported-run.ts'
 import { ReplaceQuery, selectHits } from '../model/replacement.ts'
 import { markedPage, type Marks } from '../model/markup.ts'
@@ -57,8 +58,10 @@ export function importedReading(
       previewReplace: (query: ReplaceQuery) => {
         const state = imported()
         if (isRefusal(state)) return state
-        const parsed = ReplaceQuery.safeParse(query)
-        return parsed.success ? selectHits(state, parsed.data) : refuse('invalid', 'Choose a replacement query')
+        const parsed = readAs(ReplaceQuery, query)
+        return Result.isSuccess(parsed)
+          ? selectHits(state, parsed.success)
+          : refuse('invalid', 'Choose a replacement query')
       },
     },
   }

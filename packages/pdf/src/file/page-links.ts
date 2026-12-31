@@ -1,6 +1,7 @@
+import { Result, Schema } from 'effect'
 import { readForms } from './acro-form.ts'
 import type { FormField } from '../model/form-field.ts'
-import { isRefusal, type Refusal } from '@office/core'
+import { readAs, isRefusal, type Refusal } from '@office/core'
 import { LinkId, type PageLink } from '../model/links.ts'
 import { Anchor, SavedRegion, type RegionData, type PdfLink } from '../model/link-regions.ts'
 import { pageId } from '../model/outline.ts'
@@ -34,10 +35,10 @@ export function pageLinks(
   if (dests !== undefined) {
     if (typeof dests !== 'object' || dests.kind !== 'dictionary' || dests.fields.size > 4096) return unsupported()
     for (const [key, value] of dests.fields) {
-      const name = Anchor.safeParse(key.slice(1)),
+      const name = readAs(Anchor, key.slice(1)),
         target = fit(value)
-      if (!name.success || target === undefined || !targets.has(target)) return invalid()
-      names.set(name.data, pageId(target))
+      if (Result.isFailure(name) || target === undefined || !targets.has(target)) return invalid()
+      names.set(name.success, pageId(target))
     }
   }
   for (const page of pages) {
@@ -48,7 +49,7 @@ export function pageLinks(
     for (const entry of list.items) {
       const ref = reference(entry)
       if (ref === undefined) return unsupported()
-      const id = LinkId.parse('l_' + ref.replace(' ', 'g').replace(' ', ''))
+      const id = Schema.decodeUnknownSync(LinkId)('l_' + ref.replace(' ', 'g').replace(' ', ''))
       if (entries.has(id)) return invalid()
       const object = file.resolve(ref)
       if (isRefusal(object)) return object
@@ -99,18 +100,18 @@ export function pageLinks(
         if (typeof uri !== 'string' || !uri.startsWith('(')) return unsupported()
         destination = { kind: 'web', url: decode(uri) }
       } else if (typeof dest === 'string' && dest.startsWith('/')) {
-        const name = Anchor.safeParse(dest.slice(1))
-        if (!name.success || !names.has(name.data)) return invalid()
-        destination = { kind: 'named', name: name.data }
+        const name = readAs(Anchor, dest.slice(1))
+        if (Result.isFailure(name) || !names.has(name.success)) return invalid()
+        destination = { kind: 'named', name: name.success }
       } else {
         const target = fit(dest)
         if (target === undefined) return unsupported()
         if (!targets.has(target)) return invalid()
         destination = { kind: 'page', target: pageId(target) }
       }
-      const result = SavedRegion.safeParse({ page: pageId(page.id), region: { left, bottom, right, top }, destination })
-      if (!result.success) return unsupported()
-      entries.set(id, result.data)
+      const result = readAs(SavedRegion, { page: pageId(page.id), region: { left, bottom, right, top }, destination })
+      if (Result.isFailure(result)) return unsupported()
+      entries.set(id, result.success)
     }
   }
   return { entries, names, fields: form.fields }

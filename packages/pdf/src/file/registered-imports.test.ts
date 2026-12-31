@@ -1,4 +1,5 @@
-import { isRefusal, type Refusal } from '@office/core'
+import { Result } from 'effect'
+import { readAs, isRefusal, type Refusal } from '@office/core'
 import { shelfContext } from '@office/draw'
 import { expect, it } from 'vitest'
 import { openPdf, pdf } from '../public.ts'
@@ -18,8 +19,8 @@ function operation(name: string) {
 const request = { runId: 'r_5g0R', revision: 0, start: 0, end: 6, replacement: 'AFTER!' }
 it('L09 discovers revision-bound imported text edits and rewrites both strings in their source stream [cap:PD-11] [cap:CMD-PDF-EDIT-TEXT]', () => {
   const command = operation('editText')
-  expect(command.input.safeParse(request).success).toBe(true)
-  expect(command.input.safeParse({ ...request, revision: undefined }).success).toBe(false)
+  expect(Result.isSuccess(readAs(command.input, request))).toBe(true)
+  expect(Result.isSuccess(readAs(command.input, { ...request, revision: undefined }))).toBe(false)
   const draft = done(done(openPdf(importSample())).edit('editor', shelfContext()))
   expect(draft.editText(request)).toBe(1)
   expect(draft.editText(request)).toBe(1)
@@ -35,8 +36,8 @@ it('L09 discovers a reviewed PDF replacement with all hit geometry and rejects a
   const command = operation('replaceText')
   const draft = done(done(openPdf(replacements())).edit('editor', shelfContext()))
   const review = done(draft.previewReplace({ query: 'AB', replacement: 'CD', policy: 'all' }))
-  expect(command.input.safeParse(review).success).toBe(true)
-  expect(command.input.safeParse({ ...review, hits: [] }).success).toBe(false)
+  expect(Result.isSuccess(readAs(command.input, review))).toBe(true)
+  expect(Result.isSuccess(readAs(command.input, { ...review, hits: [] }))).toBe(false)
   expect(review.hits).toHaveLength(4)
   expect(draft.replaceText({ ...review, hits: review.hits.slice(1) })).toHaveProperty('refused', 'changed_since')
   expect(draft.replaceText(review)).toBe(1)

@@ -1,3 +1,5 @@
+import { Result } from 'effect'
+import { readAs } from '@office/core'
 import type { FileHost } from '@office/core'
 import { useState, type ReactNode } from 'react'
 import type { PageEntry } from '../model/page-arrangement.ts'
@@ -35,18 +37,18 @@ function EditMark({
   const count = all ? pages.length : chosen.size
   const submit = (remove: boolean) => {
     const asset = image === '' ? { text } : { image }
-    const parsed = WatermarkInput.safeParse({
+    const parsed = readAs(WatermarkInput, {
       pages: remove || all ? 'all' : [...chosen],
       layer,
       asset: remove ? null : asset,
       opacity: remove ? 1 : Number(opacity),
     })
-    if (!parsed.success) {
+    if (Result.isFailure(parsed)) {
       report('Choose a mark, opacity and up to 1,000 specific pages or all pages.')
       return
     }
     const reason = host.edit(
-      [{ edit: 'watermark', ...parsed.data }],
+      [{ edit: 'watermark', ...parsed.success }],
       remove ? 'Remove PDF watermark' : 'Update PDF watermark',
       revision,
     )

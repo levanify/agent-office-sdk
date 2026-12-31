@@ -1,8 +1,8 @@
 import { Labels, numberedPages } from '../model/bates.ts'
 import { markedPages, Stamps, type Markings } from '../model/watermark.ts'
 import { matrix, markImages, withMarks } from './watermark-content.ts'
-import { z } from 'zod'
-import { isRefusal, refuse, type Refusal } from '@office/core'
+import { Result, Schema } from 'effect'
+import { taking, readAs, isRefusal, refuse, type Refusal } from '@office/core'
 import { labels, runningText, Template, validateTemplate } from '../model/page-furniture.ts'
 import { dimensions } from '../model/page-space.ts'
 import { decode, encode } from './pdf-string.ts'
@@ -21,8 +21,8 @@ import {
   type Value,
 } from './objects.ts'
 
-const savedMarks = z.strictObject({ template: Template.nullable(), watermarks: Stamps, bates: Labels.optional() })
-const stored = z.union([Template, savedMarks])
+const savedMarks = taking({ template: Schema.NullOr(Template), watermarks: Stamps, bates: Schema.optional(Labels) })
+const stored = Schema.Union([Template, savedMarks])
 export function runningPages(
   original: readonly Sheet[],
   { template, watermarks, bates }: Markings,
@@ -240,21 +240,24 @@ export function openRunning(bytes: Uint8Array) {
   const code = root.fields.get('/AORunning'),
     count = root.fields.get('/AOOriginalCount')
   if (code === undefined && count === undefined)
-    return { file, markings: { template: null, watermarks: Stamps.parse([]) } }
+    return { file, markings: { template: null, watermarks: Schema.decodeUnknownSync(Stamps)([]) } }
   if (typeof count !== 'number') return invalid()
   const raw = decodedSettings(code)
   if (raw === undefined) return invalid()
   let parsed
   try {
-    parsed = stored.safeParse(JSON.parse(raw))
+    parsed = readAs(stored, JSON.parse(raw))
   } catch (reason) {
     if (reason instanceof SyntaxError) return refuse('invalid', 'Malformed PDF running text template')
     throw reason
   }
-  if (!parsed.success) return invalid()
+  if (Result.isFailure(parsed)) return invalid()
   const restored = restore(file, root.fields, count)
   if (isRefusal(restored)) return restored
-  const markings = 'watermarks' in parsed.data ? parsed.data : { template: parsed.data, watermarks: Stamps.parse([]) }
+  const markings =
+    'watermarks' in parsed.success
+      ? parsed.success
+      : { template: parsed.success, watermarks: Schema.decodeUnknownSync(Stamps)([]) }
   const expected = draw(restored, markings)
   if (
     isRefusal(expected) ||

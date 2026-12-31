@@ -1,4 +1,5 @@
-import { isRefusal, refuse, type Context, type Prepared, type Refusal } from '@office/core'
+import { Result, Schema } from 'effect'
+import { readAs, isRefusal, refuse, type Context, type Prepared, type Refusal } from '@office/core'
 import { setTextBox } from '../edits/text/set-text-box.ts'
 import { setTextBounds } from '../edits/text/set-text-bounds.ts'
 import { setTextStyle } from '../edits/text/set-text-style.ts'
@@ -22,28 +23,28 @@ export function storyCommands(
     if (request.revision + 1 === baseRevision && latest === key) return baseRevision
     const ready = operation.prepare(state, request, { ...context, baseRevision })
     if (isRefusal(ready)) return ready
-    const { before, after } = BoxUpdate.parse(ready.recorded)
+    const { before, after } = Schema.decodeUnknownSync(BoxUpdate)(ready.recorded)
     const result = apply(ready, baseRevision, sameStory(before, after))
     if (result === baseRevision + 1) latest = key
     return result
   }
   return {
     setTextBox: (request) => {
-      const parsed = SetTextBox.safeParse(request)
-      return parsed.success
-        ? change(setTextBox, parsed.data)
+      const parsed = readAs(SetTextBox, request)
+      return Result.isSuccess(parsed)
+        ? change(setTextBox, parsed.success)
         : refuse('invalid', 'Choose printable text, a box or ID and a revision')
     },
     setTextBounds: (request) => {
-      const parsed = SetTextBounds.safeParse(request)
-      return parsed.success
-        ? change(setTextBounds, parsed.data)
+      const parsed = readAs(SetTextBounds, request)
+      return Result.isSuccess(parsed)
+        ? change(setTextBounds, parsed.success)
         : refuse('invalid', 'Choose a box, fit rule, story ID and revision')
     },
     setTextStyle: (request) => {
-      const parsed = SetTextStyle.safeParse(request)
-      return parsed.success
-        ? change(setTextStyle, parsed.data)
+      const parsed = readAs(SetTextStyle, request)
+      return Result.isSuccess(parsed)
+        ? change(setTextStyle, parsed.success)
         : refuse('invalid', 'Choose a text range, font, weight, RGB color and revision')
     },
   }

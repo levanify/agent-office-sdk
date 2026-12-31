@@ -9,18 +9,21 @@ import type { ArrangementState } from './page-arrangement.ts'
 import type { LayerState } from './layers.ts'
 import type { RegionState } from './link-regions.ts'
 import type { LinkState } from './links.ts'
-import { isRefusal, UserText } from '@office/core'
+import { taking, isRefusal, UserText } from '@office/core'
 import { Margin, type HasMargin } from '@office/draw'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import type { OutlineState } from './outline.ts'
 import type { PageState } from './page-insertion.ts'
 import type { RotationState } from './image-turn.ts'
 import { pdfPageAt } from './page-request.ts'
 
 const pageLimit = 10000
-const manifest = z.strictObject({ pages: z.int().positive().max(pageLimit), fields: z.literal(true).optional() })
+const manifest = taking({
+  pages: Schema.Int.check(Schema.isGreaterThan(0), Schema.isLessThanOrEqualTo(pageLimit)),
+  fields: Schema.optional(Schema.Literal(true)),
+})
 const snapshotText = (pages: number, fields = false): string =>
-  JSON.stringify(manifest.parse(fields ? { pages, fields: true } : { pages }))
+  JSON.stringify(Schema.decodeUnknownSync(manifest)(fields ? { pages, fields: true } : { pages }))
 export function pageManifest(pages: number, fields = false) {
   return Uint8Array.from(snapshotText(pages, fields), (letter) => letter.charCodeAt(0))
 }
@@ -49,11 +52,11 @@ export interface PdfDocument
 export function openManifest(snapshot: Uint8Array): PdfDocument {
   if (snapshot.length > snapshotText(pageLimit, true).length) throw Error('Oversized PDF page manifest')
   const text = String.fromCharCode(...snapshot)
-  const { pages, fields } = manifest.parse(JSON.parse(text))
+  const { pages, fields } = Schema.decodeUnknownSync(manifest)(JSON.parse(text))
   if (text !== snapshotText(pages, fields)) throw Error('Invalid PDF page manifest')
   const anchorFor = (address: string) => {
     const request = pdfPageAt(address)
-    return isRefusal(request) || request.page > pages ? undefined : UserText.parse(address)
+    return isRefusal(request) || request.page > pages ? undefined : Schema.decodeUnknownSync(UserText)(address)
   }
   return { ...(fields ? { hasFields: true } : {}), count: pages, margin: new Margin(), anchorFor, addressOf: anchorFor }
 }

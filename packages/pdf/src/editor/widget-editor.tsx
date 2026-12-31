@@ -1,6 +1,7 @@
 import type { FileHost } from '@office/core'
 import { useState, type ReactNode } from 'react'
-import { z } from 'zod'
+import { Result, Schema } from 'effect'
+import { readAs } from '@office/core'
 import type { PdfDocument } from '../model/pdf-document.ts'
 import type { PageEntry } from '../model/page-arrangement.ts'
 import { WidgetInput } from '../model/widget-design.ts'
@@ -13,15 +14,15 @@ interface Props {
   readonly hasFields: boolean
   readonly ready: boolean
 }
-const info = z.object({ fieldId: z.string(), name: z.string() })
-const response = z.object({
-  revision: z.int(),
-  objects: z.array(z.object({ pdf: z.object({ field: info }) })).min(1),
-  next: z.string().optional(),
+const info = Schema.Struct({ fieldId: Schema.String, name: Schema.String })
+const response = Schema.Struct({
+  revision: Schema.Int,
+  objects: Schema.Array(Schema.Struct({ pdf: Schema.Struct({ field: info }) })).check(Schema.isMinLength(1)),
+  next: Schema.optional(Schema.String),
 })
 async function choices(props: Props) {
   const pages = await readPages(props)
-  const fields: z.output<typeof info>[] = []
+  const fields: (typeof info.Type)[] = []
   const { host, revision } = props
   if (props.hasFields) {
     let after: string | undefined
@@ -90,7 +91,7 @@ function DesignControls({
       right: Number(right),
       top: Number(top),
     }))
-    const input = WidgetInput.safeParse({
+    const input = readAs(WidgetInput, {
       name,
       kind,
       required,
@@ -98,11 +99,11 @@ function DesignControls({
       ...(list ? { options: options.split('\n').map((s) => s.trim()) } : {}),
       ...(before !== '' ? { before } : {}),
     })
-    if (!input.success || items.some((item) => Object.values(item).some((value) => value === ''))) {
+    if (Result.isFailure(input) || items.some((item) => Object.values(item).some((value) => value === ''))) {
       report('Use a name beginning with a letter or digit, whole coordinates and valid options.')
       return
     }
-    const issue = host.edit([{ edit: 'formField', ...input.data }], 'Add form field', revision)
+    const issue = host.edit([{ edit: 'formField', ...input.success }], 'Add form field', revision)
     if (issue === undefined) close()
     else report(issue.refusal.message)
   }

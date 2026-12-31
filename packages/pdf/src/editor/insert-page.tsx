@@ -8,10 +8,10 @@ import { ArrangePages, offersArrangement } from './arrange-pages.tsx'
 import type { FileHost } from '@office/core'
 import { useRead } from '@office/draw/editor'
 import { useState, type ReactNode } from 'react'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import type { PdfDocument } from '../model/pdf-document.ts'
 
-const selected = z.object({ revision: z.int(), outline: z.array(z.object({ id: z.string() })) })
+const selected = Schema.Struct({ revision: Schema.Int, outline: Schema.Array(Schema.Struct({ id: Schema.String })) })
 type Host = FileHost<PdfDocument>
 function Blank({
   host,

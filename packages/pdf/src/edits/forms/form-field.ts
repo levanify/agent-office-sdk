@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { defineEdit, refuse } from '@office/core'
 import { Design, WidgetInput, validateDesign } from '../../model/widget-design.ts'
 import type { ArrangementState } from '../../model/page-arrangement.ts'
@@ -15,7 +16,7 @@ export const formField = defineEdit<ArrangementState, ArrangementState>()({
       context.leaveToServer?.()
       return refuse('invalid', 'Use a PDF source when adding fields')
     }
-    const design = Design.parse({
+    const design = Schema.decodeUnknownSync(Design)({
       ...input,
       required: input.required ?? false,
       options: input.options ?? [],
