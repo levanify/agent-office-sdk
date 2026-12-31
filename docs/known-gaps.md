@@ -245,12 +245,19 @@ What stays open:
 
 ## Four rare faults of charts on cells
 
-The random run of 30 December 2026 found them among 300 chains. They are as old as 0.1.0-beta.11 or older. The random run counts them as known only in these four chains (`packages/checks/src/long-runs/known-faults.ts`), so the same fault in another chain still fails it. The last two need the public workbooks in `reference/`.
+The random run of 30 December 2026 found them among 300 chains. They are as old as 0.1.0-beta.11 or older. The random run counts them as known only in these four chains and in one of the next night, `chart-office --seed 3640131`, with the third fault (`packages/checks/src/long-runs/known-faults.ts`), so the same fault in another chain still fails it. The last two need the public workbooks in `reference/`.
 
 - A label can stand on the wrong category after a chart gets new data. A label was set by hand on the point West, new cells were written with the categories in another order, and the chart was then pointed at them. Play it with `bun --no-env-file --no-install packages/checks/run/long.mjs chart-uploaded-sheet --seed 3630054 --length 8 --only 2,4,5`.
 - When one person deletes all the cells of a chart and another changes its axis at the same moment, the numbers that the file keeps for the chart depend on who was first. The chart has lost its cells in both cases. Play it with `bun --no-env-file --no-install packages/checks/run/long.mjs chart-uploaded-sheet --seed 3630133 --length 8 --only 3,4`.
 - Undo of a changed order of series can leave a different saved number in a chart that Excel made, where the saved number did not fit the cell. The cell is right. Play it with `bun --no-env-file --no-install packages/checks/run/long.mjs chart-office --seed 3630051 --length 30 --only 27`.
 - Undo of a changed axis can leave the name of one of our XML namespaces in a chart that Excel made. Nothing uses it. Play it with `bun --no-env-file --no-install packages/checks/run/long.mjs chart-office --seed 3630137 --length 30 --only 19`.
+
+## Two rare faults that the first night run found
+
+The random run of 31 December 2026 found them among 2,000 chains of documents and 61 chains of undo in spreadsheets. Both are as old as 0.1.0-beta.11 or older, and each is known to the random run only in its own chain.
+
+- When one change holds an edit that alters what a sum adds up, and after it an edit that moves the cell with that sum, copies that play the change keep the old sum in its new place. The copy that made the change has the right one. The chain had two such edits: cells were inserted and pushed 40 and 60 into the range, and then the cell with the sum went to another sheet. It showed 100 in one copy and 0 in the other. Each edit alone, or the two in two changes, gives the right sum. Play it with `bun --no-env-file --no-install packages/checks/run/long.mjs sheet-undo --seed 3640056 --length 50 --only 6,12,15,16,43,47`.
+- When one person makes the style Normal a heading and another gives a paragraph the style Title at the same moment, one paragraph of the table of contents gets another inner name, depending on who was first. Its words, look and link are the same. Play it with `bun --no-env-file --no-install packages/checks/run/long.mjs doc-two-contents --seed 3640096 --length 8 --only 4`.
 
 ## Work left on the release proof
 

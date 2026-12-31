@@ -604,13 +604,18 @@
     },
     {
       "path": "packages/checks/src/long-runs/known-faults.ts",
-      "digest": "9224ebf6c44904772b47e900ad976411368083337937e65b3e98533f29331272",
+      "digest": "8796faa04ef049f214ca327b9807de1b055e001d3db2df8bffd7cc5443f77525",
       "reason": "helper"
     },
     {
       "path": "packages/checks/src/long-runs/making-shorter.test.ts",
       "digest": "7c3a4f84cecdd41d72f8657d2efd5fda4a0d4d218d63d53709fc66044743b1b9",
       "reason": "test"
+    },
+    {
+      "path": "packages/checks/src/long-runs/sheet-chains.ts",
+      "digest": "c3eef4baf08ddb1f430d6262470b25ef350e3ffae53ffd6afd9378fae53238f0",
+      "reason": "helper"
     },
     {
       "path": "packages/checks/src/long-runs/sheet-runs.ts",
