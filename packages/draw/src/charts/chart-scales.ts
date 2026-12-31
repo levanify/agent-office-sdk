@@ -134,6 +134,7 @@ export function stackOf(
 type AxesPlot = Extract<Plot, { readonly kind: 'axes' }>
 export interface ValueScale {
   readonly axis: Axis
+  readonly ends: readonly number[]
   readonly from: 'first' | 'second'
   readonly covers: 'first' | 'second' | 'both'
   readonly percent: boolean
@@ -142,9 +143,12 @@ export interface ValueScale {
 export function valueScaleOf(plot: AxesPlot, on: 'first' | 'second'): ValueScale {
   const { first, second } = plot,
     isShared = second !== undefined && (first.y.deleted === true || second.y.deleted === true),
-    from = !isShared ? on : first.y.deleted === true && second.y.deleted !== true ? 'second' : 'first'
+    from = !isShared ? on : first.y.deleted === true && second.y.deleted !== true ? 'second' : 'first',
+    own = (on === 'second' ? second : first)?.y ?? first.y,
+    remaining = (from === 'second' ? second : first)?.y ?? first.y
   return {
-    axis: (from === 'second' ? second : first)?.y ?? first.y,
+    axis: own.backwards === remaining.backwards ? remaining : { ...remaining, backwards: own.backwards },
+    ends: isShared && from === 'second' ? [first.y.least, first.y.most].filter((v) => v !== undefined) : [],
     from,
     covers: isShared ? 'both' : on,
     percent: isPercent(plot, from),
@@ -156,9 +160,10 @@ export function valueExtent(
   on: 'first' | 'second' | 'both',
   log: boolean,
   blanks: Blanks,
+  ends: readonly number[] = [],
 ): Extent | undefined {
   const count = plot.rows.keys.length,
-    seen: number[] = []
+    seen: number[] = [...ends]
   if (on !== 'second' && plot.sharedPoints !== undefined) {
     const { series, coordinate } = plot.sharedPoints
     for (const s of series) {

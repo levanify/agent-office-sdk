@@ -137,11 +137,11 @@ export class SpacePlanner {
       return { categories: undefined, across, scale, x, y }
     }
     if (plot.kind !== 'axes') throw new Error('This kind has no axes')
-    const { axis, covers, percent, format: own } = valueScaleOf(plot, on),
+    const { axis, ends, covers, percent, format: own } = valueScaleOf(plot, on),
       format = percent && axis.format?.linked !== false ? '0%' : formatOf(axis.format, own)
     const scale = numberScale(
         axis,
-        { extent: valueExtent(plot, covers, axis.log !== undefined, blanks), percent, apart: false },
+        { extent: valueExtent(plot, covers, axis.log !== undefined, blanks, ends), percent, apart: false },
         this.#room(axis, flat, up, axis === axes.y ? yStyle : this.#words.style(axis.words), format),
       ),
       line = this.#line(xStyle),
