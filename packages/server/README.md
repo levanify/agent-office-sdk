@@ -8,5 +8,6 @@ The server: access, history, live editing, HTTP and MCP.
 - `actions/` one file for each action. `http/` and `mcp/` are two doors to the same actions
 - `contract/` keeps old callers working
 - `deploy/` puts the pieces together
+- `promises/` is `@office/server`: the same functions as promises. `effect.ts` is `@office/server/effect`: the Effects themselves
 
 Every row belongs to one organisation, and the database refuses to show it to another.
