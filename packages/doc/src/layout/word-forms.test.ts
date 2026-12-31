@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { isRefusal, LocalSession, PersonId, type Guard } from '@office/core'
 import {
   checkPackage,
@@ -34,7 +35,13 @@ function guard(
   review = false,
 ): Guard {
   return {
-    principal: { person: PersonId.parse('u_1'), role, via, member: () => member, ...(review ? { review: true } : {}) },
+    principal: {
+      person: Schema.decodeUnknownSync(PersonId)('u_1'),
+      role,
+      via,
+      member: () => member,
+      ...(review ? { review: true } : {}),
+    },
   }
 }
 function sample() {

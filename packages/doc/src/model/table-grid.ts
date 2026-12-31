@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { child, type Element } from '@office/ooxml'
 import { cellsOf, gridOf, rowsOf } from './flow.ts'
 import { BlockId } from './ids.ts'
@@ -54,7 +55,10 @@ export const columnCount = (table: Element): number =>
 export function columnIds(table: Element): readonly BlockId[] {
   const known = gridOf(table).map((g) => idOf(g)),
     own = idOf(table) ?? 'k_0'
-  return Array.from({ length: columnCount(table) }, (_, i) => known[i] ?? BlockId.parse(`${own}G${i}`))
+  return Array.from(
+    { length: columnCount(table) },
+    (_, i) => known[i] ?? Schema.decodeUnknownSync(BlockId)(`${own}G${i}`),
+  )
 }
 export function columnLetters(index: number): string {
   let left = index + 1,

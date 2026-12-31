@@ -1,5 +1,6 @@
+import { Result } from 'effect'
 import { behindParagraph, behindText, caretParagraph, insertHere, isStillThere } from './caret-behind.ts'
-import { publication, type PublicationEntry } from '@office/core'
+import { readAs, publication, type PublicationEntry } from '@office/core'
 import type { DocReader } from '../model/doc.ts'
 import { paragraphsIn } from '../model/flow.ts'
 import { publicationInfo } from '../model/publication.ts'
@@ -106,7 +107,7 @@ export function PublicationDialog({ view }: Open): ReactNode {
       : selected?.duplicate === true
         ? 'This key has duplicate entries. Resolve them before changing the source.'
         : undefined
-  const source = publication.safeParse({
+  const source = readAs(publication, {
     key: key.trim(),
     author,
     title,
@@ -115,11 +116,11 @@ export function PublicationDialog({ view }: Open): ReactNode {
     ...(url.trim() === '' ? {} : { url: url.trim() }),
   })
   const go = (): void => {
-    if (!source.success || warning !== undefined) return
+    if (Result.isFailure(source) || warning !== undefined) return
     close(view)
     const says = 'Update references'
-    if (action === 'update') view.edit([setBibliographySource(source.data)], says)
-    else insertHere(view, [setBibliographySource({ ...source.data, citeAt: [at] })], says, behindParagraph(view, at))
+    if (action === 'update') view.edit([setBibliographySource(source.success)], says)
+    else insertHere(view, [setBibliographySource({ ...source.success, citeAt: [at] })], says, behindParagraph(view, at))
   }
   const remove = (): void => {
     if (selected === undefined || warning !== undefined) return
@@ -171,7 +172,12 @@ export function PublicationDialog({ view }: Open): ReactNode {
               }}
             />
           )}
-          <Press says="Save citation" look="main" off={!source.success || warning !== undefined} onPress={go} />
+          <Press
+            says="Save citation"
+            look="main"
+            off={Result.isFailure(source) || warning !== undefined}
+            onPress={go}
+          />
         </>
       }
     >

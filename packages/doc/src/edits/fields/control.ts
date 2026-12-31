@@ -1,6 +1,6 @@
 import { respond, restrictedForm } from '../../model/word-forms.ts'
-import { defineEdit, isRefusal, refuse } from '@office/core'
-import { z } from 'zod'
+import { taking, defineEdit, isRefusal, refuse } from '@office/core'
+import { Schema } from 'effect'
 import type { Doc, DocReader } from '../../model/doc.ts'
 import { Making } from '../../model/making.ts'
 import { At, paragraphAt } from '../../model/targets.ts'
@@ -10,11 +10,11 @@ import { asSteps } from '../undo/put-back.ts'
 export const control = defineEdit<DocReader, Doc>()({
   ...asSteps,
   name: 'control',
-  input: z.strictObject({
+  input: taking({
     at: At,
-    options: z.array(option).min(2).max(32).optional(),
-    selected: OptionKey.nullable(),
-    status: z.boolean().optional(),
+    options: Schema.optional(Schema.Array(option).check(Schema.isMinLength(2), Schema.isMaxLength(32))),
+    selected: Schema.NullOr(OptionKey),
+    status: Schema.optional(Schema.Boolean),
   }),
   says: 'Set a Word choice or status by value. Options define values and labels. Null keeps only the text.',
   refuses: ['invalid', 'deleted', 'changed_since', 'not_allowed', 'unsupported'],

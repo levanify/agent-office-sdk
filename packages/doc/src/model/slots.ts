@@ -1,6 +1,7 @@
 import { formatNumber } from '@office/draw'
 import { child, element, elementsOf, withChildren, type Element, type Node } from '@office/ooxml'
-import { z } from 'zod'
+import { Result } from 'effect'
+import { readAs, calendarDate } from '@office/core'
 import { readInline, tagOf } from './inline.ts'
 import { textNode } from './inline-tree.ts'
 import { asWritten, isSlotControl, writtenIn } from './placeholders.ts'
@@ -75,8 +76,8 @@ export function shownValue(
     if (typeof value !== 'number') return { wrong: 'takes a number' }
     return { text: format === undefined ? String(value) : formatNumber(value, format).text }
   }
-  const date = z.iso.date().safeParse(value),
-    text = date.success ? dated(date.data, format) : undefined
+  const date = readAs(calendarDate, value),
+    text = Result.isSuccess(date) ? dated(date.success, format) : undefined
   return text === undefined ? { wrong: 'takes a date such as 2026-12-18' } : { text }
 }
 const control = (slot: Slot, text: string, look: Element | undefined, number: () => string): Element =>

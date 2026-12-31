@@ -1,6 +1,7 @@
 import type { ArtifactId, Recorded, Role, StoredEdit } from '@office/core'
 import { chartSigners, Margin, type PictureCutter } from '@office/draw'
-import { z } from 'zod'
+import { Result, Schema } from 'effect'
+import { giving, readAs } from '@office/core'
 import { shownDoc, type ShownDoc } from '../file/shown-doc.ts'
 import { saveSnapshot } from '../file/snapshot.ts'
 import { Doc, type DocReader } from '../model/doc.ts'
@@ -58,24 +59,27 @@ export function changeFor(recorded: Recorded, role: Role, after: DocReader): Rec
   const before = beforeIt(after, recorded)
   return before === undefined ? 'open it again' : seenChanges(recorded, shownTo(before, role), shownTo(after, role))
 }
-const By = z.looseObject({ by: z.string() }),
-  Signed = z.looseObject({ by: z.string(), byName: z.string() }),
-  InSource = z.looseObject({ source: By })
-const InSteps = z.looseObject({
-  steps: z.array(
-    z.looseObject({ link: z.nullish(z.looseObject({ confirmedBy: z.string().optional() })), source: z.nullish(By) }),
+const By = giving({ by: Schema.String }),
+  Signed = giving({ by: Schema.String, byName: Schema.String }),
+  InSource = giving({ source: By })
+const InSteps = giving({
+  steps: Schema.Array(
+    giving({
+      link: Schema.optional(Schema.NullOr(giving({ confirmedBy: Schema.optional(Schema.String) }))),
+      source: Schema.optional(Schema.NullOr(By)),
+    }),
   ),
 })
 export const signedBy = (edits: readonly StoredEdit[]): readonly string[] =>
   edits.flatMap(({ recorded }) => {
-    const own = Signed.safeParse(recorded),
-      source = InSource.safeParse(recorded),
-      inside = InSteps.safeParse(recorded)
+    const own = readAs(Signed, recorded),
+      source = readAs(InSource, recorded),
+      inside = readAs(InSteps, recorded)
     return [
-      ...(own.success ? [own.data.by] : []),
-      ...(source.success ? [source.data.source.by] : []),
-      ...(inside.success
-        ? inside.data.steps.flatMap((s) => [
+      ...(Result.isSuccess(own) ? [own.success.by] : []),
+      ...(Result.isSuccess(source) ? [source.success.source.by] : []),
+      ...(Result.isSuccess(inside)
+        ? inside.success.steps.flatMap((s) => [
             ...(s.link?.confirmedBy === undefined ? [] : [s.link.confirmedBy]),
             ...(s.source?.by === undefined ? [] : [s.source.by]),
           ])

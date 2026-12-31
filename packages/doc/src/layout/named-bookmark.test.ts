@@ -1,18 +1,18 @@
 import { isRefusal, LocalSession } from '@office/core'
 import { checkPackage, everyElement, OfficePackage, textOf } from '@office/ooxml'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { doc, documents } from '../public.ts'
 import { done, host, main } from './section-widths.cases.ts'
 
-const marker = z.object({
-  bookmark: z.object({
-    name: z.string(),
-    mark: z.string(),
-    first: z.string(),
-    last: z.string(),
-    from: z.number(),
-    to: z.number(),
+const marker = Schema.Struct({
+  bookmark: Schema.Struct({
+    name: Schema.String,
+    mark: Schema.String,
+    first: Schema.String,
+    last: Schema.String,
+    from: Schema.Finite,
+    to: Schema.Finite,
   }),
 })
 const read = (session: ReturnType<typeof sample>, place: string) =>
@@ -35,7 +35,7 @@ const sample = () => {
 it('W09 renames a Word bookmark and follows its live link after a split, move and DOCX reopen [cap:CMD-DOCUMENT-BOOKMARK] [cap:DO-46]', () => {
   const session = sample()
   expect(isRefusal(session.applyBatch([make('Sales')]))).toBe(false)
-  const first = marker.parse(read(session, 'bookmark Sales')[0]).bookmark
+  const first = Schema.decodeUnknownSync(marker)(read(session, 'bookmark Sales')[0]).bookmark
   expect(first).toMatchObject({ name: 'Sales', from: 4, to: 9 })
   done(
     session.applyBatch([
@@ -52,7 +52,7 @@ it('W09 renames a Word bookmark and follows its live link after a split, move an
   )
   const after = read(session, 'bookmarks')
   expect(after).toHaveLength(1)
-  const moved = marker.parse(after[0]).bookmark
+  const moved = Schema.decodeUnknownSync(marker)(after[0]).bookmark
   expect(moved).toMatchObject({ name: 'Turnover', mark: first.mark, from: 1, to: 6 })
   expect(moved.first).toBe(read(session, 'paragraph 1')[0]?.id)
   expect(moved.last).toBe(moved.first)

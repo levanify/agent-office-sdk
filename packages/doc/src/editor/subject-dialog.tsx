@@ -1,3 +1,5 @@
+import { Result } from 'effect'
+import { readAs } from '@office/core'
 import { useState, type ReactNode } from 'react'
 import { Press, Question } from '@office/draw/editor'
 import type { DocReader } from '../model/doc.ts'
@@ -37,7 +39,7 @@ export function SubjectDialog({ view, close }: Open & { readonly close: () => vo
     resorted = !canEdit || now.locale !== seen.locale,
     unmarkable = resorted || !now.here,
     markGone = !canEdit || (selected !== undefined && marked === undefined)
-  const checked = subjectLevels.safeParse([
+  const checked = readAs(subjectLevels, [
     subject,
     ...(sub.trim() === '' && third.trim() === '' ? [] : [sub]),
     ...(third.trim() === '' ? [] : [third]),
@@ -82,9 +84,9 @@ export function SubjectDialog({ view, close }: Open & { readonly close: () => vo
           <Press
             says="Mark subject"
             look="main"
-            off={unmarkable || !checked.success}
+            off={unmarkable || Result.isFailure(checked)}
             onPress={() => {
-              if (checked.success) submit({ at, levels: checked.data, collation }, 'Mark subject')
+              if (Result.isSuccess(checked)) submit({ at, levels: checked.success, collation }, 'Mark subject')
             }}
           />
         </>

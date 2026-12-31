@@ -1,5 +1,5 @@
-import { defineEdit } from '@office/core'
-import { z } from 'zod'
+import { taking, defineEdit } from '@office/core'
+import { Schema } from 'effect'
 import { Words } from '../../model/content-input.ts'
 import type { Doc, DocReader } from '../../model/doc.ts'
 import { Making } from '../../model/making.ts'
@@ -11,10 +11,12 @@ export const addFootnote = defineEdit<DocReader, Doc>()({
   ...asSteps,
   name: 'addFootnote',
   says: 'Puts a footnote behind words of a paragraph. The footnotes number themselves',
-  input: z.strictObject({
+  input: taking({
     at: At,
-    behind: Behind.optional(),
-    offset: z.int().min(0).optional().describe('Or letters counted from 0'),
+    behind: Schema.optional(Behind),
+    offset: Schema.optional(
+      Schema.Int.check(Schema.isGreaterThanOrEqualTo(0)).annotate({ description: 'Or letters counted from 0' }),
+    ),
     text: Words,
   }),
   resolve: (doc, input, context) => addNote(new Making(doc, context), 'footnote', input),

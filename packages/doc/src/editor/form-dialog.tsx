@@ -1,3 +1,5 @@
+import { Result } from 'effect'
+import { readAs } from '@office/core'
 import { useState, type ReactNode } from 'react'
 import { Press, Question, useRead } from '@office/draw/editor'
 import type { DocReader } from '../model/doc.ts'
@@ -37,7 +39,8 @@ function MakeForm({ view, close }: Dialog): ReactNode {
     bindings = dropdowns.answers,
     changed = !useCanEdit(view) || dropdowns.changed
   const fields = [...bindings].map(([at, binding]) => ({ at, binding }))
-  const valid = fields.length > 0 && fields.length <= 100 && fields.every((f) => Binding.safeParse(f.binding).success)
+  const valid =
+    fields.length > 0 && fields.length <= 100 && fields.every((f) => Result.isSuccess(readAs(Binding, f.binding)))
   const save = (): void => {
     if (!changed && valid && view.edit([form(fields)], 'Protect form')) close()
   }

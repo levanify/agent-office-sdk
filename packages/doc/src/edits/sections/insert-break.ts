@@ -1,6 +1,6 @@
-import { defineEdit, isRefusal, refuse } from '@office/core'
+import { taking, defineEdit, isRefusal, refuse } from '@office/core'
 import { child, element, type Element } from '@office/ooxml'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import type { Doc, DocReader } from '../../model/doc.ts'
 import { Making } from '../../model/making.ts'
 import { sectionOf } from '../../model/measures.ts'
@@ -32,13 +32,14 @@ export const insertBreak = defineEdit<DocReader, Doc>()({
   ...asSteps,
   name: 'insertBreak',
   says: 'Starts a new page, column or section. A new section can have its own page size, margins, columns, headers and page numbers',
-  input: z.strictObject({
+  input: taking({
     where: Where,
-    kind: z.enum(['page', 'column', 'section']),
-    starts: z
-      .enum(['next page', 'same page', 'even page', 'odd page'])
-      .optional()
-      .describe('Where the new section starts'),
+    kind: Schema.Literals(['page', 'column', 'section']),
+    starts: Schema.optional(
+      Schema.Literals(['next page', 'same page', 'even page', 'odd page']).annotate({
+        description: 'Where the new section starts',
+      }),
+    ),
   }),
   resolve: (doc, input, context) => {
     if (input.kind !== 'section' && input.starts !== undefined)

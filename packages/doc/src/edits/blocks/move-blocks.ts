@@ -1,5 +1,5 @@
-import { defineEdit, isRefusal, refuse } from '@office/core'
-import { z } from 'zod'
+import { taking, defineEdit, isRefusal, refuse } from '@office/core'
+import { Schema } from 'effect'
 import { checkFields, moving } from '../../model/block-steps.ts'
 import { whyNotIn } from '../../model/blocks-fit.ts'
 import type { Doc, DocReader } from '../../model/doc.ts'
@@ -13,7 +13,7 @@ export const moveBlocks = defineEdit<DocReader, Doc>()({
   ...asSteps,
   name: 'moveBlocks',
   says: 'Moves paragraphs and tables to another place, in their document order',
-  input: z.strictObject({ blocks: z.array(At).min(1).max(5_000), where: Where }),
+  input: taking({ blocks: Schema.Array(At).check(Schema.isMinLength(1), Schema.isMaxLength(5_000)), where: Where }),
   resolve: (doc, input, context) => {
     const blocks = blocksAt(doc, input.blocks),
       seat = seatAt(doc, input.where)

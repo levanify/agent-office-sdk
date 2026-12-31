@@ -1,6 +1,6 @@
-import { isRefusal, refuse } from '@office/core'
+import { oneBy, taking, isRefusal, refuse } from '@office/core'
 import { child, element, elementsOf, mapElements, withAttributes, withChildren, type Element } from '@office/ooxml'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import type { Making } from './making.ts'
 import type { PageShape } from './measures.ts'
 import { emu, inlinePicture } from './picture-drawing.ts'
@@ -8,22 +8,22 @@ import { uploadedPicture } from './picture-size.ts'
 import { withWrap } from './picture-wrap.ts'
 import { firstElement } from './tree.ts'
 import type { Invalid } from './targets.ts'
-const opacity = z.number().min(0.01).max(1)
-const line = z.string().regex(/^[^\r\n\t]*\S[^\r\n\t]*$/u)
-export const Watermark = z.strictObject({
-  watermark: z
-    .discriminatedUnion('kind', [
-      z.strictObject({ kind: z.literal('text'), text: line.max(48), opacity }),
-      z.strictObject({
-        kind: z.literal('image'),
-        upload: z.string().min(1).max(400),
-        description: line.max(200),
+const opacity = Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0.01), Schema.isLessThanOrEqualTo(1))
+const line = Schema.String.check(Schema.isPattern(/^[^\r\n\t]*\S[^\r\n\t]*$/u))
+export const Watermark = taking({
+  watermark: Schema.NullOr(
+    oneBy('kind', [
+      taking({ kind: Schema.Literal('text'), text: line.check(Schema.isMaxLength(48)), opacity }),
+      taking({
+        kind: Schema.Literal('image'),
+        upload: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(400)),
+        description: line.check(Schema.isMaxLength(200)),
         opacity,
       }),
-    ])
-    .nullable(),
+    ]),
+  ),
 })
-export type Mark = z.infer<typeof Watermark>['watermark']
+export type Mark = (typeof Watermark.Type)['watermark']
 const name = 'Section watermark'
 const uri = 'http://schemas.microsoft.com/office/word/2010/wordprocessingShape'
 const amount = (value: number) => Math.round(100000 * value)

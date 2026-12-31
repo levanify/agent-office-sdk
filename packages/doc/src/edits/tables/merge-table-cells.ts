@@ -1,5 +1,5 @@
-import { defineEdit, isRefusal, refuse } from '@office/core'
-import { z } from 'zod'
+import { taking, defineEdit, isRefusal, refuse } from '@office/core'
+import { Schema } from 'effect'
 import type { Doc, DocReader } from '../../model/doc.ts'
 import { describeCell } from '../../model/cell-span.ts'
 import { readBlockId } from '../../model/ids.ts'
@@ -12,10 +12,12 @@ export const mergeTableCells = defineEdit<DocReader, Doc>()({
   ...asSteps,
   name: 'mergeTableCells',
   says: 'Merges cells of a table into one, with all their text, or splits a merged cell again',
-  input: z.strictObject({
+  input: taking({
     table: At,
-    cells: z.string().min(1).max(50).describe('Such as A1:C1'),
-    merge: z.boolean().describe('false splits them'),
+    cells: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(50)).annotate({
+      description: 'Such as A1:C1',
+    }),
+    merge: Schema.Boolean.annotate({ description: 'false splits them' }),
   }),
   resolve: (doc, input, context) => {
     const at = tableAt(doc, input.table),

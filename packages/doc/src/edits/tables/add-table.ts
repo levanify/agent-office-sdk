@@ -1,5 +1,5 @@
-import { defineEdit, isRefusal, refuse } from '@office/core'
-import { z } from 'zod'
+import { taking, defineEdit, isRefusal, refuse } from '@office/core'
+import { Schema } from 'effect'
 import { linkedTable, sourceCheck, TableSource } from '@office/draw'
 import { placed } from '../../model/block-steps.ts'
 import { tableFor } from '../../model/content-blocks.ts'
@@ -12,30 +12,32 @@ import { Conversion, convertTable } from '../../model/table-conversion.ts'
 import { At, seatAt, Where } from '../../model/targets.ts'
 import { asSteps } from '../undo/put-back.ts'
 
-const placement = z.strictObject({
-  where: z.union([
+const placement = taking({
+  where: Schema.Union([
     Where,
-    z.strictObject({
-      inside: At.describe(
-        'Append inside a cell by ID or address, such as table 1 A2. Name a child cell as table 1 A2 table 1 B3',
-      ),
+    taking({
+      inside: At.annotate({
+        description:
+          'Append inside a cell by ID or address, such as table 1 A2. Name a child cell as table 1 A2 table 1 B3',
+      }),
     }),
   ]),
-  ...TableInput.shape,
+  ...TableInput.fields,
 })
-const conversion = z.strictObject({ convert: Conversion })
-const live = z.strictObject({
-  where: placement.shape.where,
-  ...TableOptions.shape,
-  source: TableSource.extend({
-    sourceRevision: z.int().nonnegative().describe('Require the revision seen in preview'),
+const conversion = taking({ convert: Conversion })
+const live = taking({
+  where: placement.fields.where,
+  ...TableOptions.fields,
+  source: taking({
+    ...TableSource.fields,
+    sourceRevision: Schema.Natural.annotate({ description: 'Require the revision seen in preview' }),
   }),
 })
 export const addTable = defineEdit<DocReader, Doc>()({
   ...asSteps,
   name: 'addTable',
   says: 'Adds a table. Columns of numbers align right, and the heading rows repeat on each page',
-  input: z.union([placement, conversion, live]),
+  input: Schema.Union([placement, conversion, live]),
   resolve: (doc, request, context) => {
     if ('convert' in request) return convertTable(doc, request.convert, context)
     const { where, ...input } = request

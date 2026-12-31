@@ -1,5 +1,5 @@
-import { defineEdit, isRefusal, refuse } from '@office/core'
-import { z } from 'zod'
+import { taking, defineEdit, isRefusal, refuse } from '@office/core'
+import { Schema } from 'effect'
 import { linksReplaced } from '../../model/cited-again.ts'
 import { CodeSample, codeParagraph } from '../../model/code-sample.ts'
 import { runsFor } from '../../model/content-blocks.ts'
@@ -19,17 +19,21 @@ export const setText = defineEdit<DocReader, Doc>()({
   ...asSteps,
   name: 'setText',
   says: 'Replaces the text of a paragraph, a table cell or a footnote, or a part of it, and keeps the look. A new line begins a paragraph. tracked suggests a plain text change for review. Runs can carry their own look, or a linked number',
-  input: z.strictObject({
+  input: taking({
     at: At,
-    text: z.union([z.string().max(1_000_000), z.array(RunInput).min(1).max(2_000), CodeSample]),
-    part: TextPart.optional(),
-    tracked: z
-      .boolean()
-      .optional()
-      .describe(
-        'Record an insertion, deletion or replacement in one paragraph with the current author. Use reviewChanges to accept or reject it',
-      ),
-    linksMayGo: z.boolean().optional(),
+    text: Schema.Union([
+      Schema.String.check(Schema.isMaxLength(1_000_000)),
+      Schema.Array(RunInput).check(Schema.isMinLength(1), Schema.isMaxLength(2_000)),
+      CodeSample,
+    ]),
+    part: Schema.optional(TextPart),
+    tracked: Schema.optional(
+      Schema.Boolean.annotate({
+        description:
+          'Record an insertion, deletion or replacement in one paragraph with the current author. Use reviewChanges to accept or reject it',
+      }),
+    ),
+    linksMayGo: Schema.optional(Schema.Boolean),
   }),
   resolve: (doc, input, context) => {
     const place = textAt(doc, input.at)

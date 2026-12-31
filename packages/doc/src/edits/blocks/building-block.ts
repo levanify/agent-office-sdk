@@ -1,6 +1,6 @@
-import { defineEdit, isRefusal, refuse, type Touch } from '@office/core'
+import { named, taking, defineEdit, isRefusal, refuse, type Touch } from '@office/core'
 import { elementsOf } from '@office/ooxml'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { checkFields, placed } from '../../model/block-steps.ts'
 import type { Doc, DocReader } from '../../model/doc.ts'
 import { copied, kept } from '../../model/fragment-copy.ts'
@@ -39,18 +39,18 @@ export const buildingBlock = defineEdit<DocReader, Doc>()({
   },
   name: 'buildingBlock',
   says: 'Save blocks by name, or insert a copy at where with {{key}} parameters. Inspect @fragments.',
-  input: z.strictObject({
-    library: z
-      .string()
-      .trim()
-      .min(1)
-      .max(60)
-      .regex(/^[\p{L}\p{N} _.-]+$/u),
-    blocks: z.array(At).min(1).max(100).optional(),
-    where: Where.optional(),
-    parameters: z.record(z.string().regex(/^[A-Za-z][A-Za-z0-9_]{0,39}$/), z.string().max(2000)).optional(),
-    replace: z.literal(true).optional(),
-    remove: z.literal(true).optional(),
+  input: taking({
+    library: Schema.Trim.check(Schema.isMinLength(1), Schema.isMaxLength(60), Schema.isPattern(/^[\p{L}\p{N} _.-]+$/u)),
+    blocks: Schema.optional(Schema.Array(At).check(Schema.isMinLength(1), Schema.isMaxLength(100))),
+    where: Schema.optional(Where),
+    parameters: Schema.optional(
+      named(
+        Schema.String.check(Schema.isPattern(/^[A-Za-z][A-Za-z0-9_]{0,39}$/)),
+        Schema.String.check(Schema.isMaxLength(2000)),
+      ),
+    ),
+    replace: Schema.optional(Schema.Literal(true)),
+    remove: Schema.optional(Schema.Literal(true)),
   }),
   resolve: (doc, { library: name, blocks, where, parameters, replace, remove }, context) => {
     if (
@@ -94,7 +94,8 @@ export const buildingBlock = defineEdit<DocReader, Doc>()({
       )
     }
     const key = keyOf(there.part)
-    if (where === undefined) return making.steps([{ kind: 'slot', path: PartPath.parse(path), key, xml: null }])
+    if (where === undefined)
+      return making.steps([{ kind: 'slot', path: Schema.decodeUnknownSync(PartPath)(path), key, xml: null }])
     const wanted = aboutFragment(there).fragment.parameters,
       given = parameters ?? {},
       missing = wanted.filter((k) => !Object.hasOwn(given, k)),

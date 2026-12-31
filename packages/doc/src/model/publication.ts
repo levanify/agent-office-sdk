@@ -1,4 +1,5 @@
-import { publication, type Publication, type PublicationEntry } from '@office/core'
+import { Result } from 'effect'
+import { readAs, publication, type Publication, type PublicationEntry } from '@office/core'
 import { child, childrenOf, element, elementsOf, textOf, type Element } from '@office/ooxml'
 import { tagOf } from './inline.ts'
 import { runOf } from './text-changes.ts'
@@ -47,7 +48,7 @@ function publicationOf(control: Element, key: string): PublicationEntry {
   const year = details.get('ao-publication-year')
   const url = details.get('ao-publication-url')
   if (year === undefined || !/^[1-9]\d{0,3}$/.test(year) || details.size !== (url === undefined ? 3 : 4)) return legacy
-  const result = publication.safeParse({
+  const result = readAs(publication, {
     key,
     style,
     year: Number(year),
@@ -55,7 +56,7 @@ function publicationOf(control: Element, key: string): PublicationEntry {
     title: details.get('ao-publication-title'),
     ...(url === undefined ? {} : { url }),
   })
-  return result.success ? result.data : legacy
+  return Result.isSuccess(result) ? result.success : legacy
 }
 export function publicationInfo(paragraph: Element) {
   const citations: string[] = [],
@@ -65,10 +66,10 @@ export function publicationInfo(paragraph: Element) {
     if (tag === undefined) continue
     const kind = tag.startsWith('ao-cite-') ? 'ao-cite-' : tag.startsWith('ao-source-') ? 'ao-source-' : undefined
     if (kind === undefined) continue
-    const key = publication.shape.key.safeParse(tag.slice(kind.length))
-    if (!key.success) continue
-    if (kind === 'ao-cite-') citations.push(key.data)
-    else publications.push(publicationOf(control, key.data))
+    const key = readAs(publication.fields.key, tag.slice(kind.length))
+    if (Result.isFailure(key)) continue
+    if (kind === 'ao-cite-') citations.push(key.success)
+    else publications.push(publicationOf(control, key.success))
   }
   return { ...(citations.length === 0 ? {} : { citations }), ...(publications.length === 0 ? {} : { publications }) }
 }

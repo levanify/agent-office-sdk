@@ -1,6 +1,6 @@
-import { defineEdit, isRefusal, refuse } from '@office/core'
+import { taking, defineEdit, isRefusal, refuse } from '@office/core'
 import { child, element, elementsOf, everyElement, withChildren, type Element } from '@office/ooxml'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import type { Doc, DocReader } from '../../model/doc.ts'
 import {
   indexHeading,
@@ -27,11 +27,11 @@ export const setSubjectIndex = defineEdit<DocReader, Doc>()({
   ...asSteps,
   name: 'setSubjectIndex',
   says: 'Mark a body paragraph at its start with one to three subject levels, or remove to unmark it. Without at and levels, refresh the index or remove it with all marks.',
-  input: z.strictObject({
-    at: At.optional(),
-    levels: subjectLevels.optional(),
-    collation: sortLanguage.optional(),
-    remove: z.literal(true).optional(),
+  input: taking({
+    at: Schema.optional(At),
+    levels: Schema.optional(subjectLevels),
+    collation: Schema.optional(sortLanguage),
+    remove: Schema.optional(Schema.Literal(true)),
   }),
   resolve: (doc, { at, levels, collation, remove }, context) => {
     if ((at === undefined) !== (levels === undefined) || (remove && collation !== undefined))

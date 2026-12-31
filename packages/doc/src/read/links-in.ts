@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { Address, isRefusal, placeFrom, type ArtifactId, type Place } from '@office/core'
 import { asTheyStand, type Link } from '@office/draw'
 import type { DocReader } from '../model/doc.ts'
@@ -25,7 +26,7 @@ const linkIn = (doc: DocReader, l: Link): readonly LinkIn[] => {
           id: l.id,
           shownAt,
           artifact: l.artifact,
-          address: Address.parse(l.address),
+          address: Schema.decodeUnknownSync(Address)(l.address),
           sourcePlace: placeFrom(source),
           revision: l.revision,
           mark: l.mark,

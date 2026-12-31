@@ -1,6 +1,16 @@
 import { fieldLocked } from './page-fields.ts'
-import { z } from 'zod'
-import { Amount, CommentId, KeptXml, UserText, lastingText, listOf, record, type LastingTextSchema } from '@office/core'
+import { Schema } from 'effect'
+import {
+  oneBy,
+  Amount,
+  CommentId,
+  KeptXml,
+  UserText,
+  lastingText,
+  listOf,
+  record,
+  type LastingTextSchema,
+} from '@office/core'
 import { ChartStep, Link, LinkId, Source, SourceId } from '@office/draw'
 import { child, elementsOf, mapElements, readXml, withChildren, writeXml, type Element } from '@office/ooxml'
 import { calculation } from './table-expression.ts'
@@ -8,15 +18,15 @@ import { fieldSeats, withResults } from './field-results.ts'
 import { BlockId, markOf, PartPath, SlotKey, TextMark, TextOffset } from './ids.ts'
 
 export const KeptBytes: LastingTextSchema<'KeptBytes'> = lastingText('KeptBytes', 70_000_000)
-export type KeptBytes = z.infer<typeof KeptBytes>
-const Relates = record({ id: SlotKey, type: UserText, target: UserText, external: z.boolean() })
-const shared = Amount.optional()
-const Owner = z.union([CommentId, LinkId, SourceId])
+export type KeptBytes = typeof KeptBytes.Type
+const Relates = record({ id: SlotKey, type: UserText, target: UserText, external: Schema.Boolean })
+const shared = Schema.optional(Amount)
+const Owner = Schema.Union([CommentId, LinkId, SourceId])
 export const Anchored = record({ of: Owner, at: UserText })
-const Anchor = record({ kind: z.literal('anchor'), of: Owner, at: UserText })
-export type AnchorStep = z.infer<typeof Anchor>
+const Anchor = record({ kind: Schema.Literal('anchor'), of: Owner, at: UserText })
+export type AnchorStep = typeof Anchor.Type
 const Carry = record({
-  kind: z.literal('carry'),
+  kind: Schema.Literal('carry'),
   block: BlockId,
   was: TextMark,
   from: TextOffset,
@@ -24,52 +34,60 @@ const Carry = record({
   into: BlockId,
   at: TextOffset,
   now: TextMark,
-  back: z.literal(true).optional(),
+  back: Schema.optional(Schema.Literal(true)),
 })
-export type CarryStep = z.infer<typeof Carry>
-const Near = record({ before: listOf(BlockId), after: listOf(BlockId), last: z.literal(true).optional() })
-export type Neighbours = z.infer<typeof Near>
-export const Step = z.discriminatedUnion('kind', [
-  record({ kind: z.literal('instead'), of: BlockId, was: TextMark, xml: KeptXml }),
-  record({ kind: z.literal('take'), ids: listOf(BlockId) }),
-  record({ kind: z.literal('put'), inside: BlockId, after: BlockId.nullable(), near: Near.optional(), xml: KeptXml }),
+export type CarryStep = typeof Carry.Type
+const Near = record({ before: listOf(BlockId), after: listOf(BlockId), last: Schema.optional(Schema.Literal(true)) })
+export type Neighbours = typeof Near.Type
+export const Step = oneBy('kind', [
+  record({ kind: Schema.Literal('instead'), of: BlockId, was: TextMark, xml: KeptXml }),
+  record({ kind: Schema.Literal('take'), ids: listOf(BlockId) }),
   record({
-    kind: z.literal('move'),
+    kind: Schema.Literal('put'),
+    inside: BlockId,
+    after: Schema.NullOr(BlockId),
+    near: Schema.optional(Near),
+    xml: KeptXml,
+  }),
+  record({
+    kind: Schema.Literal('move'),
     ids: listOf(BlockId),
     inside: BlockId,
-    after: BlockId.nullable(),
-    near: Near.optional(),
+    after: Schema.NullOr(BlockId),
+    near: Schema.optional(Near),
   }),
   record({
-    kind: z.literal('part'),
+    kind: Schema.Literal('part'),
     path: PartPath,
-    part: record({
-      type: UserText,
-      relations: listOf(Relates),
-      xml: KeptXml.optional(),
-      base64: KeptBytes.optional(),
-    }).nullable(),
+    part: Schema.NullOr(
+      record({
+        type: UserText,
+        relations: listOf(Relates),
+        xml: Schema.optional(KeptXml),
+        base64: Schema.optional(KeptBytes),
+      }),
+    ),
     shared,
   }),
-  record({ kind: z.literal('relation'), path: PartPath, id: SlotKey, to: Relates.nullable(), shared }),
-  record({ kind: z.literal('slot'), path: PartPath, key: SlotKey, xml: KeptXml.nullable(), shared }),
-  record({ kind: z.literal('link'), id: LinkId, link: Link.nullable() }),
-  record({ kind: z.literal('source'), id: SourceId, source: Source.nullable() }),
+  record({ kind: Schema.Literal('relation'), path: PartPath, id: SlotKey, to: Schema.NullOr(Relates), shared }),
+  record({ kind: Schema.Literal('slot'), path: PartPath, key: SlotKey, xml: Schema.NullOr(KeptXml), shared }),
+  record({ kind: Schema.Literal('link'), id: LinkId, link: Schema.NullOr(Link) }),
+  record({ kind: Schema.Literal('source'), id: SourceId, source: Schema.NullOr(Source) }),
   Anchor,
   Carry,
-  record({ kind: z.literal('title'), title: UserText }),
-  record({ kind: z.literal('chart'), step: ChartStep }),
+  record({ kind: Schema.Literal('title'), title: UserText }),
+  record({ kind: Schema.Literal('chart'), step: ChartStep }),
 ])
-export type Step = z.infer<typeof Step>
+export type Step = typeof Step.Type
 export const Steps = record({
   steps: listOf(Step),
-  count: Amount.optional(),
-  shown: z.literal('to all').optional(),
-  copies: listOf(BlockId).optional(),
+  count: Schema.optional(Amount),
+  shown: Schema.optional(Schema.Literal('to all')),
+  copies: Schema.optional(listOf(BlockId)),
 })
-export type Steps = z.infer<typeof Steps>
+export type Steps = typeof Steps.Type
 
-export const keptXml = (e: Element): KeptXml => KeptXml.parse(writeXml(e, false))
+export const keptXml = (e: Element): KeptXml => Schema.decodeUnknownSync(KeptXml)(writeXml(e, false))
 export const ownMark = '_TocH'
 export function markOfTree(e: Element): TextMark {
   const text = writeXml(e, false)
@@ -113,12 +131,12 @@ export function keyOf(e: Element): SlotKey {
   if (e.name === 'w:docPart') {
     const about = child(e, 'w:docPartPr'),
       nameIn = (parent: Element | undefined) => child(parent, 'w:name')?.attributes['w:val'] ?? ''
-    return SlotKey.parse(['w:docPart', nameIn(child(about, 'w:category')), nameIn(about)].join('/'))
+    return Schema.decodeUnknownSync(SlotKey)(['w:docPart', nameIn(child(about, 'w:category')), nameIn(about)].join('/'))
   }
   const id =
     e.attributes['w:styleId'] ??
     e.attributes['w:abstractNumId'] ??
     e.attributes['w:numId'] ??
     e.attributes['w:numPicBulletId']
-  return SlotKey.parse(id === undefined ? e.name : `${e.name}/${id}`)
+  return Schema.decodeUnknownSync(SlotKey)(id === undefined ? e.name : `${e.name}/${id}`)
 }

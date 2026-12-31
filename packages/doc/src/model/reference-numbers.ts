@@ -1,7 +1,7 @@
 import { footnoteLabels } from './footnote-numbers.ts'
 import { KeptXml, listOf, record } from '@office/core'
 import { elementsOf, mapElements, withAttributes, type Element } from '@office/ooxml'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import type { DocReader } from './doc.ts'
 import { drawnWords } from './drawn-words.ts'
 import { fieldSeats, saidBy, withResults, type FieldSeat } from './field-results.ts'
@@ -15,15 +15,15 @@ import { Anchored, keptXml } from './steps.ts'
 import { idOf, sameTree, wholeOf } from './tree.ts'
 
 const SettledStretch = record({ gone: listOf(BlockId), xml: KeptXml })
-export type SettledStretch = z.infer<typeof SettledStretch>
+export type SettledStretch = typeof SettledStretch.Type
 export const SettledBlocks = record({
   blocks: listOf(record({ block: BlockId, xml: KeptXml })),
-  shown: z.literal('to all').optional(),
-  anchors: listOf(Anchored).optional(),
-  stretches: listOf(SettledStretch).optional(),
-  first: z.literal('stretches').optional(),
+  shown: Schema.optional(Schema.Literal('to all')),
+  anchors: Schema.optional(listOf(Anchored)),
+  stretches: Schema.optional(listOf(SettledStretch)),
+  first: Schema.optional(Schema.Literal('stretches')),
 })
-export type SettledBlocks = z.infer<typeof SettledBlocks>
+export type SettledBlocks = typeof SettledBlocks.Type
 export const lostReference = 'Error! Reference source not found.'
 const formats: ReadonlyMap<string, string> = new Map([
   ['ARABIC', 'decimal'],
@@ -288,7 +288,7 @@ export function settledNumbers(doc: DocReader, was: Numbers, now: Numbers, stood
     const shown = was.get(key) === next ? kept.get(key) : next
     if (shown === undefined) continue
     const [block = '', nth = ''] = key.split(' '),
-      id = BlockId.parse(block),
+      id = Schema.decodeUnknownSync(BlockId)(block),
       mine = byBlock.get(id) ?? new Map<number, string>()
     byBlock.set(id, mine.set(Number(nth), shown))
   }

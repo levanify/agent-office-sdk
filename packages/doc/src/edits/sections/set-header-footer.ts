@@ -1,8 +1,8 @@
 import { Watermark } from '../../model/watermark.ts'
 import { markHeaders } from '../../model/marked-header.ts'
-import { defineEdit, isRefusal, refuse } from '@office/core'
+import { taking, byDefault, defineEdit, isRefusal, refuse } from '@office/core'
 import { child, type Element } from '@office/ooxml'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { BlockInput } from '../../model/content-input.ts'
 import type { Doc, DocReader } from '../../model/doc.ts'
 import type { Section } from '../../model/flow.ts'
@@ -27,22 +27,24 @@ export const setHeaderFooter = defineEdit<DocReader, Doc>()({
   ...asSteps,
   name: 'setHeaderFooter',
   says: 'Writes the header or the footer of a section, for all its pages, for the first one, or for the even ones. Use { "field": "page" } for the number of the page. A tab moves on to the middle and then to the right',
-  input: z.strictObject({
-    section: z
-      .union([z.literal('all'), At])
-      .default('all')
-      .describe('"all", "section 2" or a place in it'),
-    kind: z.enum(['header', 'footer']),
-    pages: z
-      .enum(['all', 'first', 'even', 'others'])
-      .default('all')
-      .describe('"others" are those that have none of their own'),
-    content: z
-      .union([z.array(BlockInput).min(1).max(100), Watermark, z.literal('previous')])
-      .nullable()
-      .describe(
+  input: taking({
+    section: byDefault(Schema.Union([Schema.Literal('all'), At]), 'all').annotate({
+      description: '"all", "section 2" or a place in it',
+    }),
+    kind: Schema.Literals(['header', 'footer']),
+    pages: byDefault(Schema.Literals(['all', 'first', 'even', 'others']), 'all').annotate({
+      description: '"others" are those that have none of their own',
+    }),
+    content: Schema.NullOr(
+      Schema.Union([
+        Schema.Array(BlockInput).check(Schema.isMinLength(1), Schema.isMaxLength(100)),
+        Watermark,
+        Schema.Literal('previous'),
+      ]),
+    ).annotate({
+      description:
         'null clears content, "previous" follows the section before. On all pages of a header, {watermark} changes just its background mark, null removes it',
-      ),
+    }),
   }),
   resolve: (doc, input, context) => {
     const one = input.section === 'all' ? undefined : sectionAt(doc, input.section),

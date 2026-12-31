@@ -1,24 +1,34 @@
 import { child, element, withAttributes, type Element } from '@office/ooxml'
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { taking } from '@office/core'
 import { readBorders } from './lines.ts'
 import { LineInput, lineElement } from './style-input.ts'
 import type { Theme } from './theme.ts'
 import { drop, put } from './tree.ts'
 
 export const frameEdges = ['top', 'left', 'bottom', 'right'] as const
-const [none, stroke] = LineInput.options
-const PageLine = stroke.extend({
-  dash: z.enum(['solid', 'double', 'dotted', 'dashed', 'triple', 'dashSmallGap', 'dotDash', 'dotDotDash']).optional(),
+const [none, stroke] = LineInput.members
+const PageLine = taking({
+  ...stroke.fields,
+  dash: Schema.optional(
+    Schema.Literals(['solid', 'double', 'dotted', 'dashed', 'triple', 'dashSmallGap', 'dotDash', 'dotDotDash']),
+  ),
 })
-export const PageBorder = z.strictObject({
-  edge: z.enum([...frameEdges, 'all']),
-  line: z.union([none, PageLine]),
-  display: z.enum(['allPages', 'firstPage', 'notFirstPage']).optional(),
-  zOrder: z.enum(['front', 'back']).optional(),
-  space: z.int().min(0).max(31).optional().describe('Points from the reference edge'),
-  offsetFrom: z.enum(['text', 'page']).optional().describe('Applies to the entire frame'),
+export const PageBorder = taking({
+  edge: Schema.Literals([...frameEdges, 'all']),
+  line: Schema.Union([none, PageLine]),
+  display: Schema.optional(Schema.Literals(['allPages', 'firstPage', 'notFirstPage'])),
+  zOrder: Schema.optional(Schema.Literals(['front', 'back'])),
+  space: Schema.optional(
+    Schema.Int.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(31)).annotate({
+      description: 'Points from the reference edge',
+    }),
+  ),
+  offsetFrom: Schema.optional(
+    Schema.Literals(['text', 'page']).annotate({ description: 'Applies to the entire frame' }),
+  ),
 })
-export function withPageBorder(properties: Element, change: z.infer<typeof PageBorder>, theme: Theme): Element {
+export function withPageBorder(properties: Element, change: typeof PageBorder.Type, theme: Theme): Element {
   let frame = child(properties, 'w:pgBorders') ?? element('w:pgBorders')
   if (change.offsetFrom !== undefined) frame = withAttributes(frame, { 'w:offsetFrom': change.offsetFrom })
   if (change.display !== undefined) frame = withAttributes(frame, { 'w:display': change.display })

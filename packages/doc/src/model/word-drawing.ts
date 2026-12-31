@@ -1,5 +1,6 @@
+import { Result } from 'effect'
 import { isHiddenObject } from '@office/draw'
-import { isRefusal, drawingText, type DocumentCanvas } from '@office/core'
+import { readAs, isRefusal, drawingText, type DocumentCanvas } from '@office/core'
 import {
   child,
   elementsOf,
@@ -104,7 +105,7 @@ export function drawingDetails(doc: DocReader, at: string) {
   const word = editableWord(drawing)
   if (!word) return undefined
   const text = textOf(word)
-  return drawingText.safeParse(text).success ? { kind: 'textBox' as const, paragraph, text } : undefined
+  return Result.isSuccess(readAs(drawingText, text)) ? { kind: 'textBox' as const, paragraph, text } : undefined
 }
 export function hasUnsupportedBoxes(story: Element): boolean {
   const supported = new Set<Element>()

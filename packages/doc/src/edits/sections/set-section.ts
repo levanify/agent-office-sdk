@@ -1,7 +1,7 @@
 import { withNoteRule } from '../../model/footnote-numbers.ts'
-import { defineEdit, isRefusal, refuse } from '@office/core'
+import { taking, byDefault, defineEdit, isRefusal, refuse } from '@office/core'
 import { child, element, withAttributes, type Element } from '@office/ooxml'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import type { Doc, DocReader } from '../../model/doc.ts'
 import { Hyphenation, planHyphenation } from '../../model/hyphenation.ts'
 import { withLineNumbers } from '../../model/line-numbers.ts'
@@ -13,10 +13,10 @@ import { At } from '../../model/targets.ts'
 import { put, setOrDrop, setting, twips } from '../../model/tree.ts'
 import { asSteps } from '../undo/put-back.ts'
 
-const noteNumbers = z.strictObject({
-  format: z.enum(['decimal', 'upperRoman', 'lowerRoman', 'upperLetter', 'lowerLetter']),
-  start: z.int().min(1).max(3999),
-  restart: z.enum(['continuous', 'eachSect']),
+const noteNumbers = taking({
+  format: Schema.Literals(['decimal', 'upperRoman', 'lowerRoman', 'upperLetter', 'lowerLetter']),
+  start: Schema.Int.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(3999)),
+  restart: Schema.Literals(['continuous', 'eachSect']),
 })
 
 const papers: ReadonlyMap<string, readonly [number, number]> = new Map<string, readonly [number, number]>([
@@ -26,7 +26,7 @@ const papers: ReadonlyMap<string, readonly [number, number]> = new Map<string, r
   ['Letter', [12_240, 15_840]],
   ['Legal', [12_240, 20_160]],
 ])
-const points = z.number().min(0).max(1_584),
+const points = Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(1_584)),
   starts = {
     'next page': 'nextPage',
     'same page': 'continuous',
@@ -37,70 +37,75 @@ export const setSection = defineEdit<DocReader, Doc>()({
   ...asSteps,
   name: 'setSection',
   says: 'Set paper, margins, binding, borders or columns for a section, or hyphenation for all',
-  input: z.strictObject({
-    section: z
-      .union([z.literal('all'), At])
-      .default('all')
-      .describe('"all", "section 2" or a place in it'),
-    paper: z
-      .union([
-        z.enum(['A3', 'A4', 'A5', 'Letter', 'Legal']),
-        z
-          .strictObject({ width: z.number().min(72).max(1_584), height: z.number().min(72).max(1_584) })
-          .describe('Points'),
-      ])
-      .optional(),
-    direction: z.enum(['portrait', 'landscape']).optional(),
-    hyphenation: Hyphenation.nullable()
-      .optional()
-      .describe('All sections. Zone in points. Spell exceptions as hy-phen or unbroken words. Null turns off.'),
-    mirror: z
-      .boolean()
-      .optional()
-      .describe(
-        'For section "all" only. Swap the left and right margins on even physical pages throughout the document',
-      ),
-    gutter: points.optional().describe('Extra binding space in points, in addition to the margin'),
-    gutterSide: z.enum(['left', 'right']).optional(),
-    border: PageBorder.optional(),
-    margins: z
-      .strictObject({
-        top: points.optional(),
-        bottom: points.optional(),
-        left: points.optional(),
-        right: points.optional(),
-        header: points.optional(),
-        footer: points.optional(),
-      })
-      .optional()
-      .describe('Points'),
-    footnoteNumbers: noteNumbers.nullable().optional(),
-    endnoteNumbers: noteNumbers
-      .extend({ placement: z.enum(['section', 'document']) })
-      .nullable()
-      .optional(),
-    lineNumbers: z
-      .strictObject({
-        step: z.int().min(1).max(32767).describe('Draw multiples of this interval'),
-        start: z.int().min(1).max(32767).describe('First line number'),
-        restart: z.enum(['page', 'section', 'continuous']),
-      })
-      .nullable()
-      .optional()
-      .describe('Number body lines in print layout. Use null to turn off numbering.'),
-    columns: z
-      .union([
-        z.int().min(1).max(8),
-        z
-          .array(z.strictObject({ width: points, after: points.optional() }))
-          .min(2)
-          .max(8),
-      ])
-      .optional()
-      .describe('A count, or each width in points'),
-    between: points.optional().describe('Space between columns, in points'),
-    line: z.boolean().optional().describe('A line between columns'),
-    starts: z.enum(['next page', 'same page', 'even page', 'odd page']).optional(),
+  input: taking({
+    section: byDefault(Schema.Union([Schema.Literal('all'), At]), 'all').annotate({
+      description: '"all", "section 2" or a place in it',
+    }),
+    paper: Schema.optional(
+      Schema.Union([
+        Schema.Literals(['A3', 'A4', 'A5', 'Letter', 'Legal']),
+        taking({
+          width: Schema.Finite.check(Schema.isGreaterThanOrEqualTo(72), Schema.isLessThanOrEqualTo(1_584)),
+          height: Schema.Finite.check(Schema.isGreaterThanOrEqualTo(72), Schema.isLessThanOrEqualTo(1_584)),
+        }).annotate({ description: 'Points' }),
+      ]),
+    ),
+    direction: Schema.optional(Schema.Literals(['portrait', 'landscape'])),
+    hyphenation: Schema.optional(
+      Schema.NullOr(Hyphenation).annotate({
+        description: 'All sections. Zone in points. Spell exceptions as hy-phen or unbroken words. Null turns off.',
+      }),
+    ),
+    mirror: Schema.optional(
+      Schema.Boolean.annotate({
+        description:
+          'For section "all" only. Swap the left and right margins on even physical pages throughout the document',
+      }),
+    ),
+    gutter: Schema.optional(
+      points.annotate({ description: 'Extra binding space in points, in addition to the margin' }),
+    ),
+    gutterSide: Schema.optional(Schema.Literals(['left', 'right'])),
+    border: Schema.optional(PageBorder),
+    margins: Schema.optional(
+      taking({
+        top: Schema.optional(points),
+        bottom: Schema.optional(points),
+        left: Schema.optional(points),
+        right: Schema.optional(points),
+        header: Schema.optional(points),
+        footer: Schema.optional(points),
+      }).annotate({ description: 'Points' }),
+    ),
+    footnoteNumbers: Schema.optional(Schema.NullOr(noteNumbers)),
+    endnoteNumbers: Schema.optional(
+      Schema.NullOr(taking({ ...noteNumbers.fields, placement: Schema.Literals(['section', 'document']) })),
+    ),
+    lineNumbers: Schema.optional(
+      Schema.NullOr(
+        taking({
+          step: Schema.Int.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(32767)).annotate({
+            description: 'Draw multiples of this interval',
+          }),
+          start: Schema.Int.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(32767)).annotate({
+            description: 'First line number',
+          }),
+          restart: Schema.Literals(['page', 'section', 'continuous']),
+        }),
+      ).annotate({ description: 'Number body lines in print layout. Use null to turn off numbering.' }),
+    ),
+    columns: Schema.optional(
+      Schema.Union([
+        Schema.Int.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(8)),
+        Schema.Array(taking({ width: points, after: Schema.optional(points) })).check(
+          Schema.isMinLength(2),
+          Schema.isMaxLength(8),
+        ),
+      ]).annotate({ description: 'A count, or each width in points' }),
+    ),
+    between: Schema.optional(points.annotate({ description: 'Space between columns, in points' })),
+    line: Schema.optional(Schema.Boolean.annotate({ description: 'A line between columns' })),
+    starts: Schema.optional(Schema.Literals(['next page', 'same page', 'even page', 'odd page'])),
   }),
   resolve: (doc, input, context) => {
     const one = input.section === 'all' ? undefined : sectionAt(doc, input.section),

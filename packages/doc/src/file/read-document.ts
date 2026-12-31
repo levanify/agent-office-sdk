@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { restrictedForm } from '../model/word-forms.ts'
 import { structuredEquation } from '../model/equations.ts'
 import { hasForeignHierarchy } from '../model/word-hierarchy.ts'
@@ -114,7 +115,14 @@ export function readDocument(bytes: Uint8Array, title: string): ReadDocument {
       })
   }
   parts.set('', { type: '', relations: start, content: { kind: 'bytes', bytes: new Uint8Array() } })
-  const doc = new Doc({ title, savedTitle: title, main: PartPath.parse(main), parts, originals, margin: new Margin() })
+  const doc = new Doc({
+    title,
+    savedTitle: title,
+    main: Schema.decodeUnknownSync(PartPath)(main),
+    parts,
+    originals,
+    margin: new Margin(),
+  })
   readOwnPart(doc)
   readComments(doc)
   return { doc, notes: notesFor(pack, doc, isStrict) }

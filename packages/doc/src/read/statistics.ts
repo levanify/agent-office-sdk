@@ -1,6 +1,6 @@
-import { isRefusal, refuse, type Refusal, type Role } from '@office/core'
+import { oneBy, taking, readAs, isRefusal, refuse, type Refusal, type Role } from '@office/core'
 import { elementsOf } from '@office/ooxml'
-import { z } from 'zod'
+import { Result, Schema } from 'effect'
 import type { DocReader } from '../model/doc.ts'
 import { paragraphsIn } from '../model/flow.ts'
 import { objectCharacter } from '../model/inline.ts'
@@ -8,13 +8,13 @@ import { At, found, paragraphAt, stretchOf } from '../model/targets.ts'
 import { notesIn } from './content.ts'
 import { reachOf } from './reach.ts'
 
-const Point = z.strictObject({ at: At, offset: z.int().nonnegative() })
-const Scope = z.discriminatedUnion('scope', [
-  z.strictObject({ scope: z.literal('selection'), from: Point, to: Point }),
-  z.strictObject({ scope: z.literal('document'), includeNotes: z.boolean() }),
-  z.strictObject({ scope: z.literal('place'), at: At }),
+const Point = taking({ at: At, offset: Schema.Natural })
+const Scope = oneBy('scope', [
+  taking({ scope: Schema.Literal('selection'), from: Point, to: Point }),
+  taking({ scope: Schema.Literal('document'), includeNotes: Schema.Boolean }),
+  taking({ scope: Schema.Literal('place'), at: At }),
 ])
-export type StatisticsScope = z.infer<typeof Scope>
+export type StatisticsScope = typeof Scope.Type
 export interface Boundaries {
   readonly characters: {
     readonly segment: (text: string) => Iterable<{ readonly index: number; readonly segment: string }>
@@ -36,8 +36,8 @@ export interface Statistics {
 }
 
 export function statistics(doc: DocReader, { query, boundaries }: Counting): Statistics | Refusal {
-  const scope = Scope.safeParse(query)
-  if (!scope.success)
+  const scope = readAs(Scope, query)
+  if (Result.isFailure(scope))
     return refuse('invalid', 'Choose a document with or without notes, or a selection with two offsets')
   let characters = 0,
     withoutSpaces = 0,
@@ -56,7 +56,7 @@ export function statistics(doc: DocReader, { query, boundaries }: Counting): Sta
     for (const word of boundaries.words.segment(text.slice(from, to))) if (word.isWordLike === true) words++
     return true
   }
-  const range = scope.data,
+  const range = scope.success,
     paragraphs = paragraphsIn(doc.body.blocks)
   if (range.scope === 'document') {
     for (const p of paragraphs) count(doc.inline(p).text)

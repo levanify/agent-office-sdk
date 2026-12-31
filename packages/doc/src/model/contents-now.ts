@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { child, childrenOf, element, everyElement, type Element } from '@office/ooxml'
 import { leadsTo, linesAlone, linesIn, marksAround, paragraphsOf, type ContentsLines } from './contents-lines.ts'
 import { emptyLine, entriesFor, marksOn, type Entry } from './contents.ts'
@@ -283,7 +284,7 @@ function changedPart(a: readonly Element[], b: readonly Element[]): readonly [fr
 }
 function lineIds(doc: DocReader): (of: string) => BlockId {
   const given = new Set<BlockId>(),
-    named = (name: string): BlockId => BlockId.parse(`k_${sharedName(name)}`)
+    named = (name: string): BlockId => Schema.decodeUnknownSync(BlockId)(`k_${sharedName(name)}`)
   return (of) => {
     let name = `contents ${of}`
     while (doc.find(named(name)) !== undefined || given.has(named(name))) name += ' again'

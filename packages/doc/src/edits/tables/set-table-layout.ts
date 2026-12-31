@@ -1,6 +1,6 @@
-import { defineEdit, isRefusal, refuse } from '@office/core'
+import { taking, defineEdit, isRefusal, refuse } from '@office/core'
 import { child, element, withAttributes } from '@office/ooxml'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import type { Doc, DocReader } from '../../model/doc.ts'
 import { rowsOf } from '../../model/flow.ts'
 import { BlockId } from '../../model/ids.ts'
@@ -13,8 +13,12 @@ import { At, insteadOf } from '../../model/targets.ts'
 import { drop, put, setOrDrop, setting, twips, withProperties } from '../../model/tree.ts'
 import { asSteps } from '../undo/put-back.ts'
 
-const cellId: z.ZodType<string, string> = BlockId
-const sizes = z.array(z.number().min(1).max(1_584).nullable()).min(1).max(5_000).optional()
+const cellId: Schema.Codec<string, string> = BlockId
+const sizes = Schema.optional(
+  Schema.Array(
+    Schema.NullOr(Schema.Finite.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(1_584))),
+  ).check(Schema.isMinLength(1), Schema.isMaxLength(5_000)),
+)
 const flags = [
   ['headingRow', 'w:firstRow', 0x20, false],
   ['totalRow', 'w:lastRow', 0x40, false],
@@ -27,33 +31,43 @@ export const setTableLayout = defineEdit<DocReader, Doc>()({
   ...asSteps,
   name: 'setTableLayout',
   says: 'Changes the widths, the heights, the place and the style of a table, and which rows repeat on each page',
-  input: z.strictObject({
-    sort: TableSort.optional(),
-    move: z
-      .strictObject({
-        axis: z.enum(['row', 'column']),
-        from: z.union([z.int().min(1), cellId]),
-        count: z.int().min(1).optional(),
-        to: z.int().min(1),
-      })
-      .optional()
-      .describe(
-        'Move a block of rows or columns before applying formatting. From and to are one-based starting positions before and after the move. From may instead be a cell ID within this table. Count defaults to one. Move merged cells intact.',
-      ),
+  input: taking({
+    sort: Schema.optional(TableSort),
+    move: Schema.optional(
+      taking({
+        axis: Schema.Literals(['row', 'column']),
+        from: Schema.Union([Schema.Int.check(Schema.isGreaterThanOrEqualTo(1)), cellId]),
+        count: Schema.optional(Schema.Int.check(Schema.isGreaterThanOrEqualTo(1))),
+        to: Schema.Int.check(Schema.isGreaterThanOrEqualTo(1)),
+      }).annotate({
+        description:
+          'Move a block of rows or columns before applying formatting. From and to are one-based starting positions before and after the move. From may instead be a cell ID within this table. Count defaults to one. Move merged cells intact.',
+      }),
+    ),
     table: At,
-    columnWidths: sizes.describe('In points. null leaves one as it is'),
-    rowHeights: sizes.describe('In points. A row still grows with its text. null leaves one as it is'),
-    headingRows: z.int().min(0).max(20).optional().describe('How many rows from the top repeat on each page'),
-    style: z.string().min(1).max(200).optional().describe('A table style of this document, such as "Table Grid"'),
-    align: z.enum(['left', 'centre', 'right']).optional(),
-    rowsMayBreak: z.boolean().optional().describe('Whether a row may go on over two pages'),
-    headingRow: z.boolean().optional(),
-    totalRow: z.boolean().optional(),
-    firstColumn: z.boolean().optional(),
-    lastColumn: z.boolean().optional(),
-    bandedRows: z.boolean().optional(),
-    bandedColumns: z.boolean().optional(),
-    mayBeWider: z.boolean().optional().describe('Yes if the table may be wider than the text'),
+    columnWidths: sizes.annotate({ description: 'In points. null leaves one as it is' }),
+    rowHeights: sizes.annotate({ description: 'In points. A row still grows with its text. null leaves one as it is' }),
+    headingRows: Schema.optional(
+      Schema.Int.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(20)).annotate({
+        description: 'How many rows from the top repeat on each page',
+      }),
+    ),
+    style: Schema.optional(
+      Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(200)).annotate({
+        description: 'A table style of this document, such as "Table Grid"',
+      }),
+    ),
+    align: Schema.optional(Schema.Literals(['left', 'centre', 'right'])),
+    rowsMayBreak: Schema.optional(Schema.Boolean.annotate({ description: 'Whether a row may go on over two pages' })),
+    headingRow: Schema.optional(Schema.Boolean),
+    totalRow: Schema.optional(Schema.Boolean),
+    firstColumn: Schema.optional(Schema.Boolean),
+    lastColumn: Schema.optional(Schema.Boolean),
+    bandedRows: Schema.optional(Schema.Boolean),
+    bandedColumns: Schema.optional(Schema.Boolean),
+    mayBeWider: Schema.optional(
+      Schema.Boolean.annotate({ description: 'Yes if the table may be wider than the text' }),
+    ),
   }),
   resolve: (doc, input, context) => {
     const at = tableAt(doc, input.table),

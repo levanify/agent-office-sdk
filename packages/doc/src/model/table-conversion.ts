@@ -1,6 +1,6 @@
-import { isRefusal, refuse, type Context } from '@office/core'
+import { oneBy, taking, isRefusal, refuse, type Context } from '@office/core'
 import { child, elementsOf, everyElement, type Element } from '@office/ooxml'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { readSpot } from './address.ts'
 import { separated } from './block-steps.ts'
 import { paragraphsFor, tableFor } from './content-blocks.ts'
@@ -14,20 +14,19 @@ import { At, found, putting, seatBefore, type Invalid } from './targets.ts'
 import { idOf } from './tree.ts'
 
 const delimiters = { tab: '\t', comma: ',', semicolon: ';', pipe: '|' } as const
-const delimiter = z
-  .enum(['tab', 'comma', 'semicolon', 'pipe'])
-  .describe(
+const delimiter = Schema.Literals(['tab', 'comma', 'semicolon', 'pipe']).annotate({
+  description:
     'Quote a field containing this separator, a double quote or a line break. Double quotes inside quoted fields.',
-  )
-export const Conversion = z.discriminatedUnion('direction', [
-  z
-    .strictObject({ direction: z.literal('toTable'), from: At, through: At.optional(), delimiter })
-    .describe('Replace whole consecutive text paragraphs with a rectangular table'),
-  z
-    .strictObject({ direction: z.literal('toText'), table: At, delimiter })
-    .describe('Replace a rectangular table with plain delimited text'),
+})
+export const Conversion = oneBy('direction', [
+  taking({ direction: Schema.Literal('toTable'), from: At, through: Schema.optional(At), delimiter }).annotate({
+    description: 'Replace whole consecutive text paragraphs with a rectangular table',
+  }),
+  taking({ direction: Schema.Literal('toText'), table: At, delimiter }).annotate({
+    description: 'Replace a rectangular table with plain delimited text',
+  }),
 ])
-export type Conversion = z.infer<typeof Conversion>
+export type Conversion = typeof Conversion.Type
 const tooLarge = () =>
   refuse('invalid', 'Convert at most 200,000 characters in 5,000 lines, 63 columns and 60,000 cells')
 function records(input: string, separator: string): string[][] | Invalid {

@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { UserText } from '@office/core'
 import { everyElement, type Element } from '@office/ooxml'
 import { readSpot, writeSpot } from '../model/address.ts'
@@ -188,7 +189,7 @@ export function anchorsMoved(
       continue
     }
     if (next !== undefined && next.at !== s.at)
-      steps.push({ kind: 'source', id: s.id, source: { ...s, at: UserText.parse(next.at) } })
+      steps.push({ kind: 'source', id: s.id, source: { ...s, at: Schema.decodeUnknownSync(UserText)(next.at) } })
     if (next?.whole === false)
       asks.push({
         place: place(s.at),
@@ -198,7 +199,7 @@ export function anchorsMoved(
   for (const l of links.filter((x) => here(x.at) && after.some((e) => holds(e, x.id)))) {
     const next = nextAt(l.at)
     if (next !== undefined && next.at !== l.at)
-      steps.push({ kind: 'link', id: l.id, link: { ...l, at: UserText.parse(next.at) } })
+      steps.push({ kind: 'link', id: l.id, link: { ...l, at: Schema.decodeUnknownSync(UserText)(next.at) } })
   }
   return { steps, asks, comments: anchored }
 }

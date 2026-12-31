@@ -1,6 +1,6 @@
-import { refuse } from '@office/core'
+import { taking, refuse } from '@office/core'
 import { child, element, elementsOf, withChildren, type Element } from '@office/ooxml'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { readSpot } from './address.ts'
 import type { DocReader } from './doc.ts'
 import { withParagraphStyle, withTextStyle } from './style-input.ts'
@@ -8,14 +8,14 @@ import type { Invalid, TextPlace } from './targets.ts'
 import { runOf } from './text-changes.ts'
 import type { Theme } from './theme.ts'
 
-export const CodeSample = z
-  .strictObject({
-    source: z.string().min(1).max(200_000),
-    language: z.enum(['plain', 'json']),
-    theme: z.enum(['light', 'dark']),
-  })
-  .describe('Replace one whole plain paragraph with a literal source sample. Keep newlines inside the paragraph')
-export type Sample = z.infer<typeof CodeSample>
+export const CodeSample = taking({
+  source: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(200_000)),
+  language: Schema.Literals(['plain', 'json']),
+  theme: Schema.Literals(['light', 'dark']),
+}).annotate({
+  description: 'Replace one whole plain paragraph with a literal source sample. Keep newlines inside the paragraph',
+})
+export type Sample = typeof CodeSample.Type
 const palettes = {
   light: {
     fill: '#F6F8FA',

@@ -1,6 +1,6 @@
-import { publication, defineEdit, isRefusal, refuse } from '@office/core'
+import { taking, publication, defineEdit, isRefusal, refuse } from '@office/core'
 import { element, elementsOf, withChildren, type Element } from '@office/ooxml'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import type { Doc, DocReader } from '../../model/doc.ts'
 import { paragraphsIn } from '../../model/flow.ts'
 import type { BlockId } from '../../model/ids.ts'
@@ -11,17 +11,17 @@ import { removePublication } from '../../model/remove-publication.ts'
 import { idOf, withId } from '../../model/tree.ts'
 import { asSteps } from '../undo/put-back.ts'
 
-const upsert = z.strictObject({
-  ...publication.shape,
-  style: z.optional(publication.shape.style),
-  citeAt: z.array(At).min(1).max(500).optional(),
+const upsert = taking({
+  ...publication.fields,
+  style: Schema.optional(publication.fields.style),
+  citeAt: Schema.optional(Schema.Array(At).check(Schema.isMinLength(1), Schema.isMaxLength(500))),
 })
-const remove = z.strictObject({ key: publication.shape.key, remove: z.literal(true) })
+const remove = taking({ key: publication.fields.key, remove: Schema.Literal(true) })
 export const setBibliographySource = defineEdit<DocReader, Doc>()({
   ...asSteps,
   name: 'setBibliographySource',
   says: 'Cite a publication at the ends of body paragraphs. The same key updates its bibliography entry and all citations, so give the full details each time. Only key and remove: true removes them all',
-  input: z.union([upsert, remove]),
+  input: Schema.Union([upsert, remove]),
   resolve: (doc, input, context) => {
     if ('remove' in input) return removePublication(doc, input.key, context)
     const { key, author, year, style = 'author-year', citeAt = [] } = input

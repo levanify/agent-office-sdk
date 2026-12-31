@@ -1,5 +1,5 @@
-import { defineEdit, isRefusal, refuse } from '@office/core'
-import { z } from 'zod'
+import { taking, defineEdit, isRefusal, refuse } from '@office/core'
+import { Schema } from 'effect'
 import { linesIn } from '../../model/contents-lines.ts'
 import { contentsAt, contentsCode, contentsParagraphs } from '../../model/contents.ts'
 import type { Doc, DocReader } from '../../model/doc.ts'
@@ -9,15 +9,15 @@ import { stepsBetween } from '../../model/text-steps.ts'
 import { At } from '../../model/targets.ts'
 import { asSteps } from '../undo/put-back.ts'
 
-const level = z.int().min(1).max(9)
+const level = Schema.Int.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(9))
 export const updateContents = defineEdit<DocReader, Doc>()({
   ...asSteps,
   name: 'updateContents',
   says: 'Changes the levels of a table of contents, or writes it anew. It follows its headings by itself',
-  input: z.strictObject({
-    contents: At.optional().describe('Such as "contents 2". Left out if there is only one'),
-    from: level.optional(),
-    to: level.optional(),
+  input: taking({
+    contents: Schema.optional(At.annotate({ description: 'Such as "contents 2". Left out if there is only one' })),
+    from: Schema.optional(level),
+    to: Schema.optional(level),
   }),
   resolve: (doc, input, context) => {
     const at = contentsAt(doc, input.contents),

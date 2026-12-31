@@ -1,23 +1,23 @@
-import { actions } from '@office/core'
+import { address, byDefault, actions } from '@office/core'
 import { Press, Question, useRead } from '@office/draw/editor'
 import { useState, type ReactNode } from 'react'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import type { DocReader } from '../model/doc.ts'
 import { fieldsOf, templateIn, unfillable } from '../model/template-slots.ts'
 import { same, useCanEdit, useDocumentNow } from './answers-to-fields.ts'
 import { Chosen, Entry, type Open } from './panel-fields.tsx'
 import { recipientsIn } from './recipient-rows.ts'
 
-const made = z.object({
-  url: z.url({ protocol: /^https?$/ }),
-  warningCount: z.number().default(0),
-  notCheckable: z.number().default(0),
-  mergeOutput: z.object({
-    files: z.array(z.object({ row: z.number() })).readonly(),
-    refused: z.array(z.object({ row: z.number(), message: z.string() })).readonly(),
+const made = Schema.Struct({
+  url: address('https?'),
+  warningCount: byDefault(Schema.Finite, 0),
+  notCheckable: byDefault(Schema.Finite, 0),
+  mergeOutput: Schema.Struct({
+    files: Schema.Array(Schema.Struct({ row: Schema.Finite })),
+    refused: Schema.Array(Schema.Struct({ row: Schema.Finite, message: Schema.String })),
   }),
 })
-type Made = z.output<typeof made>
+type Made = typeof made.Type
 type Step =
   | { readonly kind: 'editing' | 'stopping' }
   | { readonly kind: 'making' | 'failed'; readonly requestId: string; readonly wish: string; readonly says?: string }

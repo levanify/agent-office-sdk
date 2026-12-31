@@ -1,6 +1,6 @@
-import { defineEdit, isRefusal, refuse } from '@office/core'
+import { taking, defineEdit, isRefusal, refuse } from '@office/core'
 import { child, element, type Element } from '@office/ooxml'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { listed, paragraphSettings } from '../../model/content-blocks.ts'
 import type { Doc, DocReader } from '../../model/doc.ts'
 import { withTask } from '../../model/list-task.ts'
@@ -18,18 +18,19 @@ export const setList = defineEdit<DocReader, Doc>()({
   ...asSteps,
   name: 'setList',
   says: 'Makes a list of paragraphs, changes their level, joins them to another list, or restarts its numbers. checked alone marks one task complete or incomplete. "none" takes them out of a list',
-  input: z.strictObject({
-    paragraphs: z.array(At).min(1).max(5_000),
-    list: BulletInput.optional(),
-    level: z.int().min(1).max(9).optional(),
-    checked: z.boolean().optional().describe('Set the completion state of one list paragraph'),
-    continues: At.optional().describe('A paragraph of the list that these should go on with'),
-    restartAt: z
-      .int()
-      .min(0)
-      .max(32_767)
-      .optional()
-      .describe('The first of these gets this number, and the rest of its list follows'),
+  input: taking({
+    paragraphs: Schema.Array(At).check(Schema.isMinLength(1), Schema.isMaxLength(5_000)),
+    list: Schema.optional(BulletInput),
+    level: Schema.optional(Schema.Int.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(9))),
+    checked: Schema.optional(
+      Schema.Boolean.annotate({ description: 'Set the completion state of one list paragraph' }),
+    ),
+    continues: Schema.optional(At.annotate({ description: 'A paragraph of the list that these should go on with' })),
+    restartAt: Schema.optional(
+      Schema.Int.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(32_767)).annotate({
+        description: 'The first of these gets this number, and the rest of its list follows',
+      }),
+    ),
   }),
   resolve: (doc, input, context) => {
     if (input.list !== undefined && input.continues !== undefined)

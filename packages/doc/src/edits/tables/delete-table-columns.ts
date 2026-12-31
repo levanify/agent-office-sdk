@@ -1,5 +1,5 @@
-import { defineEdit, isRefusal, refuse } from '@office/core'
-import { z } from 'zod'
+import { taking, defineEdit, isRefusal, refuse } from '@office/core'
+import { Schema } from 'effect'
 import type { Doc, DocReader } from '../../model/doc.ts'
 import { Making } from '../../model/making.ts'
 import { tableAt, withoutColumns } from '../../model/table-changes.ts'
@@ -11,10 +11,12 @@ export const deleteTableColumns = defineEdit<DocReader, Doc>()({
   ...asSteps,
   name: 'deleteTableColumns',
   says: 'Deletes columns of a table. The others keep their width',
-  input: z.strictObject({
+  input: taking({
     table: At,
-    columns: z.array(z.int().min(1)).min(1).max(63).describe('Their numbers, from 1'),
-    linksMayGo: z.boolean().optional(),
+    columns: Schema.Array(Schema.Int.check(Schema.isGreaterThanOrEqualTo(1)))
+      .check(Schema.isMinLength(1), Schema.isMaxLength(63))
+      .annotate({ description: 'Their numbers, from 1' }),
+    linksMayGo: Schema.optional(Schema.Boolean),
   }),
   resolve: (doc, input, context) => {
     const at = tableAt(doc, input.table),

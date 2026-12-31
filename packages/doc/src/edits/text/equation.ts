@@ -1,6 +1,6 @@
-import { defineEdit, isRefusal, refuse } from '@office/core'
+import { taking, defineEdit, isRefusal, refuse } from '@office/core'
 import { withChildren, type Element } from '@office/ooxml'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import type { Doc, DocReader } from '../../model/doc.ts'
 import { equationsIn, equationNode, parseFormula } from '../../model/equations.ts'
 import { Making } from '../../model/making.ts'
@@ -13,12 +13,12 @@ export const equation = defineEdit<DocReader, Doc>()({
   name: 'equation',
   says: 'Insert math at an offset. Use \\frac{a}{b}, \\sqrt{x}, ^{2}, _{i}. Give a 1-based index to replace, and null to remove.',
   refuses: ['invalid', 'deleted', 'changed_since', 'not_allowed', 'unsupported'],
-  input: z.strictObject({
+  input: taking({
     at: At,
-    expression: z.string().min(1).max(2000).nullable(),
-    index: z.int().positive().optional(),
-    offset: z.int().nonnegative().optional(),
-    mathStyle: z.enum(['inline', 'display']).optional(),
+    expression: Schema.NullOr(Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(2000))),
+    index: Schema.optional(Schema.Int.check(Schema.isGreaterThan(0))),
+    offset: Schema.optional(Schema.Natural),
+    mathStyle: Schema.optional(Schema.Literals(['inline', 'display'])),
   }),
   resolve: (doc, { at, expression, index, offset, mathStyle }, context) => {
     const place = paragraphAt(doc, at)

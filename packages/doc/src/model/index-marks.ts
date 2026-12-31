@@ -1,15 +1,15 @@
-import { subjectLevels, sortLanguage } from '@office/core'
+import { readAs, subjectLevels, sortLanguage } from '@office/core'
 export { subjectLevels, sortLanguage }
 import { compareText, lower } from '@office/draw'
 import { child, childrenOf, element, elementsOf, everyElement, textOf, withChildren, type Element } from '@office/ooxml'
-import type { z } from 'zod'
+import { Result } from 'effect'
 import { fieldRuns, fieldSeats, saidBy, type FieldSeat } from './field-results.ts'
 import { sharedName } from './ids.ts'
 import { tagOf } from './inline.ts'
 import { bookmark } from './marks.ts'
 import { runOf } from './text-changes.ts'
 
-export type SortLanguage = z.infer<typeof sortLanguage>
+export type SortLanguage = typeof sortLanguage.Type
 export interface IndexMark {
   readonly name: string
   readonly levels: readonly string[]
@@ -70,19 +70,19 @@ export function markIn(node: Element) {
     seats = fieldSeats(content),
     [seat] = seats,
     bookmarks = bookmarksIn(content)
-  const levels = subjectLevels.safeParse(seat?.code.match(/^XE "([^"]+)"$/u)?.[1]?.split(':'))
+  const levels = readAs(subjectLevels, seat?.code.match(/^XE "([^"]+)"$/u)?.[1]?.split(':'))
   if (
     !/^_Idx\w{1,32}$/.test(name) ||
     seat === undefined ||
     seats.length !== 1 ||
-    !levels.success ||
+    Result.isFailure(levels) ||
     saidBy(seat) !== '' ||
     wordsBeside(content, seats) !== '' ||
     bookmarks.length !== 1 ||
     bookmarks[0] !== name
   )
     return undefined
-  return { levels: levels.data, name }
+  return { levels: levels.success, name }
 }
 const weight = (word: string, locale: SortLanguage): string => {
   const folded = lower(word.normalize('NFC'))
@@ -115,16 +115,16 @@ export function indexHeading(locale: SortLanguage) {
   return control(heading + locale, [runOf(title, undefined)])
 }
 export function languageOf(node: Element) {
-  const language = sortLanguage.safeParse(indexTag(node).slice(heading.length)),
+  const language = readAs(sortLanguage, indexTag(node).slice(heading.length)),
     content = child(node, 'w:sdtContent')
-  return language.success &&
+  return Result.isSuccess(language) &&
     content !== undefined &&
     onlyOurs(content) &&
     fieldSeats(content).length === 0 &&
     bookmarksIn(content).length === 0 &&
     !elementsOf(content).some((one) => one.name === 'w:hyperlink') &&
     wordsBeside(content, []) === title
-    ? language.data
+    ? language.success
     : undefined
 }
 const labelFor = (terms: string) => terms.replaceAll(':', ' › ') + '  '

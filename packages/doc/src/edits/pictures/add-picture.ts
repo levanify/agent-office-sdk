@@ -1,5 +1,5 @@
-import { defineEdit, isRefusal } from '@office/core'
-import { z } from 'zod'
+import { taking, defineEdit, isRefusal } from '@office/core'
+import { Schema } from 'effect'
 import { placed } from '../../model/block-steps.ts'
 import { blocksFor, pictureFor } from '../../model/content-blocks.ts'
 import { PictureInput } from '../../model/content-input.ts'
@@ -14,14 +14,14 @@ export const addPicture = defineEdit<DocReader, Doc>()({
   ...asSteps,
   name: 'addPicture',
   says: 'Adds an uploaded PNG, JPEG or GIF picture, in a paragraph of its own or between words',
-  input: z.strictObject({
-    where: z.union([
+  input: taking({
+    where: Schema.Union([
       Where,
-      z
-        .strictObject({ in: At, behind: Behind.optional() })
-        .describe('In this paragraph, behind these words or at its end'),
+      taking({ in: At, behind: Schema.optional(Behind) }).annotate({
+        description: 'In this paragraph, behind these words or at its end',
+      }),
     ]),
-    ...PictureInput.shape,
+    ...PictureInput.fields,
   }),
   resolve: (doc, { where, ...picture }, context) => {
     if (typeof where === 'object' && 'in' in where) {

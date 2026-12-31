@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { isRefusal, LocalSession, UserText } from '@office/core'
 import { child, childrenOf, elementsOf, OfficePackage } from '@office/ooxml'
 import { expect, it } from 'vitest'
@@ -48,7 +49,9 @@ it('W03 follows the duplicate inner label through both axis insertions and DOCX 
     ]),
   )
   expect(at(file, after)).toMatchObject({ id: target.id, place: after, text: 'New' })
-  expect(openSnapshot(done(file.save())).addressOf(UserText.parse(alias.id))).toBe(after + ' paragraph 1')
+  expect(openSnapshot(done(file.save())).addressOf(Schema.decodeUnknownSync(UserText)(alias.id))).toBe(
+    after + ' paragraph 1',
+  )
   done(file.undo())
   expect(at(file, before)).toMatchObject({ id: target.id, text: 'Sales' })
   done(file.redo())

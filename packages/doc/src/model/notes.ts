@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { element, withChildren, type Element } from '@office/ooxml'
 import type { DocReader } from './doc.ts'
 import { BlockId, sharedName } from './ids.ts'
@@ -39,7 +40,8 @@ export const withoutNote = (p: Element, number: string, kind: NoteKind): Element
         ? []
         : [withChildren(run, left)]
   }).element
-const own = (kind: NoteKind, name: string): BlockId => BlockId.parse(`k_${sharedName(`${kind}s ${name}`)}`)
+const own = (kind: NoteKind, name: string): BlockId =>
+  Schema.decodeUnknownSync(BlockId)(`k_${sharedName(`${kind}s ${name}`)}`)
 const line = (kind: NoteKind, id: string, type: string, sign: string): Element =>
   withId(
     element('w:' + kind, { 'w:type': type, 'w:id': id }, [

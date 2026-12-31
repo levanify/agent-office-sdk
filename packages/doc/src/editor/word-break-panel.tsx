@@ -1,3 +1,5 @@
+import { Result } from 'effect'
+import { readAs } from '@office/core'
 import { useState, type ReactNode } from 'react'
 import { Press } from '@office/draw/editor'
 import { Hyphenation, wordPolicy } from '../model/hyphenation.ts'
@@ -55,11 +57,11 @@ function Exceptions({
       .split(/\r?\n/)
       .map((word) => word.trim())
       .filter((word) => word !== '')
-    const checked = Hyphenation.safeParse({ ...policy, exceptions })
-    show(!checked.success)
-    if (checked.success) {
+    const checked = readAs(Hyphenation, { ...policy, exceptions })
+    show(Result.isFailure(checked))
+    if (Result.isSuccess(checked)) {
       change(exceptions.join('\n'))
-      update(checked.data)
+      update(checked.success)
     }
   }
   return (

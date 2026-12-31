@@ -1,6 +1,6 @@
-import { defineEdit, isRefusal, refuse } from '@office/core'
+import { taking, defineEdit, isRefusal, refuse } from '@office/core'
 import { elementsOf, type Element } from '@office/ooxml'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import type { Doc, DocReader } from '../../model/doc.ts'
 import { changeSaid, trackedChanges, type ChangeThere } from '../../model/change-list.ts'
 import { Making } from '../../model/making.ts'
@@ -16,14 +16,20 @@ export const reviewChanges = defineEdit<DocReader, Doc>()({
   ...asSteps,
   name: 'reviewChanges',
   says: 'Accepts or rejects tracked changes: all of them, those of one author, or some',
-  input: z.strictObject({
-    changes: z
-      .union([z.literal('all'), z.array(At).min(1).max(5_000)])
-      .describe(
+  input: taking({
+    changes: Schema.Union([
+      Schema.Literal('all'),
+      Schema.Array(At).check(Schema.isMinLength(1), Schema.isMaxLength(5_000)),
+    ]).annotate({
+      description:
         '"all", or "change 3" as a reading counts them, or places such as "paragraph 4", which means every change in them',
-      ),
-    by: z.string().min(1).max(200).optional().describe('Only those of this author'),
-    accept: z.boolean().describe('false rejects them'),
+    }),
+    by: Schema.optional(
+      Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(200)).annotate({
+        description: 'Only those of this author',
+      }),
+    ),
+    accept: Schema.Boolean.annotate({ description: 'false rejects them' }),
   }),
   resolve: (doc, input, context) => {
     const all = trackedChanges(doc),

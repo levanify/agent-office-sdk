@@ -1,5 +1,5 @@
-import { defineEdit, isRefusal } from '@office/core'
-import { z } from 'zod'
+import { taking, defineEdit, isRefusal } from '@office/core'
+import { Schema } from 'effect'
 import { placed } from '../../model/block-steps.ts'
 import { blocksFor } from '../../model/content-blocks.ts'
 import { BlockInput } from '../../model/content-input.ts'
@@ -14,7 +14,10 @@ export const insertBlocks = defineEdit<DocReader, Doc>()({
   ...asSteps,
   name: 'insertBlocks',
   says: 'Puts paragraphs, tables and pictures into the document, in this order',
-  input: z.strictObject({ where: Where, blocks: z.array(BlockInput).min(1).max(5_000) }),
+  input: taking({
+    where: Where,
+    blocks: Schema.Array(BlockInput).check(Schema.isMinLength(1), Schema.isMaxLength(5_000)),
+  }),
   resolve: (doc, input, context) => {
     const seat = seatAt(doc, input.where)
     if (isRefusal(seat)) return seat
