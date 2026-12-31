@@ -1,6 +1,6 @@
 {
   "decided": "2026-12-24",
-  "why": "Boards and tables became two projects of their own. Their features, commands and evidence stay in the history of this repository. The list of shared files also has what later changes touched, such as the new PDF page of 25 December 2026. What was measured on the PDF editor before that day is taken off. First failures, and measurements of other features that share these files, are kept and were not repeated. On 25 December 2026 the accounts left too: sign-in, passwords, invitations, teams, trial sign-up, the keys and the approval of apps belong to agent-access-sdk, or to the application around Office. Their files and cases are on this list, and what was measured before that day on the files that they shared was not repeated. On 25 December 2026 it also got the files of Sheets that changed for large financial models. They pass their tests, and the older measurements of them were not repeated. On 31 December 2026 it got the files that say where a comment or a source stands in a document, and the edit that copies cells. Their measured operations, 21 and 19, were tried again over the SDK, HTTP and MCP and agreed. Other files of these features are on this list, so the older measurements stay the recorded ones.",
+  "why": "Boards and tables became two projects of their own. Their features, commands and evidence stay in the history of this repository. The list of shared files also has what later changes touched, such as the new PDF page of 25 December 2026. What was measured on the PDF editor before that day is taken off. First failures, and measurements of other features that share these files, are kept and were not repeated. On 25 December 2026 the accounts left too: sign-in, passwords, invitations, teams, trial sign-up, the keys and the approval of apps belong to agent-access-sdk, or to the application around Office. Their files and cases are on this list, and what was measured before that day on the files that they shared was not repeated. On 25 December 2026 it also got the files of Sheets that changed for large financial models. They pass their tests, and the older measurements of them were not repeated. On 31 December 2026 it got the files that say where a comment or a source stands in a document, and the edit that copies cells. Their measured operations, 21 and 19, were tried again over the SDK, HTTP and MCP and agreed. Other files of these features are on this list, so the older measurements stay the recorded ones. The same day the test that packs a copy of the repository got a case of its own about linked libraries. Its other cases check the same as before.",
   "products": [
     {
       "to": "agent-whiteboard-sdk",
@@ -599,7 +599,7 @@
     {
       "path": "packages/checks/factory/expanded/catalog-digests.data.ts",
       "before": "bb816e45303f90796874dadfdfd1f90a71cef0b5ee81472b41d5c95c314dbb62",
-      "now": "1ed13a915f25a2bdf307790085db6561fdc9d94a2122033647a0bf7021c41be0"
+      "now": "719959cb5587000228880506de5666d9f5130cc0d61e761cb58b924d8f926c04"
     },
     {
       "path": "packages/checks/factory/expanded/catalog.ts",
@@ -714,7 +714,7 @@
     {
       "path": "packages/checks/src/beside-chat/chat-entry.test.ts",
       "before": "e25bd7baa17b8103b0de79ed10581690172088861175c151a5863385e0957dd3",
-      "now": "b074fba622b5c68aa57909bd8e7f55d36ee5c0696eb87af884badfa9c1fd89fc"
+      "now": "66a3fd2fd995c6edba7dcd9b0f1749030527e750d365da4903d1a2c19f1ac26d"
     },
     {
       "path": "packages/checks/src/beside-chat/creation-revision.test.ts",
@@ -1869,7 +1869,7 @@
     {
       "path": "packaging/image-archives.ts",
       "before": "926a83b9fb3f0fe2616093dc9dd76c5335c82d8200014dbf323b4ca509f59fb2",
-      "now": "f4ef54687a1f30021ea87385400c41891a9b5336aaa2bbaa4934906a07cbfb04"
+      "now": "acad149f33827b7a2f9aa3e10d4c10881ee3921feff24304b4d8b9b0c0490b08"
     },
     {
       "path": "packaging/image-tag.mjs",
@@ -2910,6 +2910,11 @@
       "path": "packages/doc/src/model/drawn-words.ts",
       "before": "2d77b00ad4c86388795889d298f43a22770adf25322a8ce51490b9d0fcf558d8",
       "now": "c59826ba5a2df52b4fa1c73677ed402495ee8a2033d4268a2efd35c3562ca477"
+    },
+    {
+      "path": "packages/checks/src/server/packing-a-copy.test.ts",
+      "before": "3e8486d923aa3b1ff65fda7bde7900ba78ed04d7507b55519e0f68757b6dced9",
+      "now": "e5b7d68926d3b9ec55d6a39d562dc8d495bc39f8af9203294e351b1370104eb7"
     }
   ]
 }

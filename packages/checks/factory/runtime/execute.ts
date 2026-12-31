@@ -32,6 +32,7 @@ const alone = new Set([
   'packages/checks/src/server/five-browsers.test.ts',
   'packages/checks/src/server/bun-executable.test.ts',
   'packages/draw/src/charts/kept-in-newer-kinds.test.ts',
+  'packages/sheet/src/changing/large-model-repairs.test.ts',
 ])
 
 type Kind = 'alone' | 'task pane' | 'browser' | 'ordinary'

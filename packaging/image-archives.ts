@@ -33,10 +33,10 @@ export async function serverArchives(out: string, stage: string, version: string
     for (const [dependency, pin] of Object.entries(manifest['dependencies'])) {
       if (typeof pin !== 'string' || pin.length === 0) throw new Error('Invalid dependency in ' + id)
       if (name === 'server' && dependency === 'zod') dependencies[dependency] = pin
-      if (dependency === '@agent-access/client') {
-        const client = 'archives/agent-access-client-' + pin + '.tgz'
-        await cp(join(out, client), join(stage, client))
-        dependencies[dependency] = overrides[dependency] = 'file:' + client
+      if (/^@agent-(?:access|kit)\//.test(dependency)) {
+        const vendored = 'archives/' + dependency.slice(1).replace('/', '-') + '-' + pin + '.tgz'
+        await cp(join(out, vendored), join(stage, vendored))
+        dependencies[dependency] = overrides[dependency] = 'file:' + vendored
       }
       if (!dependency.startsWith('@office/')) continue
       if (!/^@office\/[a-z][a-z0-9-]*$/.test(dependency) || pin !== version)
