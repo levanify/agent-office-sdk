@@ -39,6 +39,10 @@ From this release on, versions are plain numbers. It is 0.2.0 because the files 
 - Horizontal bar charts with a scatter chart on top are drawn with their guide lines instead of an empty frame.
 - Bars and scatter points that share an axis are drawn on one scale.
 
+### Known fault
+
+In a workbook with a formula that can spill, such as `SEQUENCE`, one change that alters the numbers of a sum and then moves the sum can leave its old number on a second server, or after the server starts again. Send the two as separate changes to avoid it. Typing the formula again repairs the number. The betas have this fault too, and [known-gaps.md](docs/known-gaps.md) tells more.
+
 ## 0.1.0-beta.11
 
 The files say `0.1.10`. Agent Kit can open a file by stable ID and distinguish reads, keyed creation and actions that require checking the result. The existing editing engines, permission checks, revision checks and evidence stay in force. The previous beta remains available for rollback.
