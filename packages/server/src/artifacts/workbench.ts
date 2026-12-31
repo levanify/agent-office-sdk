@@ -1,9 +1,9 @@
-import { promisedPicture } from '../promises/painting.ts'
+import { asPromise } from '../store/together/going.ts'
 import { Effect } from 'effect'
 import { mergeFiles } from './merge-files.ts'
 import { pdfFiles } from './pdf-files.ts'
-import { isRefusal, placeFrom, refuse, type Place, type Refusal, type Role } from '@office/core'
-import type { Cut, GridCell, PictureCutter, SeenPart } from '@office/draw'
+import { isRefusal, placeFrom, refuse, type Refusal, type Role } from '@office/core'
+import type { Cut, PictureCutter } from '@office/draw'
 import { faultsOfFile, isSigned, withoutSignature } from '@office/ooxml'
 import { freshId, printOfContent } from '../store/together/transaction.ts'
 import { boundPrincipal } from './bound-editor.ts'
@@ -12,11 +12,11 @@ import type { OpenFile } from './open-file.ts'
 import type { Registry } from './registry.ts'
 import { marksIn, placedIn } from './placed-marks.ts'
 import { isPdf, pagesOfPdf } from './pdf-pages.ts'
+import { mayChange, noPictures, pictureOf, viewOf } from './drawn-parts.ts'
 import { signaturesInWords } from '../signatures/signatures.ts'
 import { pastCell } from './past-cell.ts'
 import { whoWrote } from './who-wrote.ts'
 import { passwordNeeded, withPassword } from './office-password.ts'
-import { slideImages } from './slide-images.ts'
 import type { SearchEntry } from './served-type.ts'
 import type { Beginning, Begun, Painter, Paper, PrintedEntry, TaskName, Tasks, Workshop } from './file-tasks.ts'
 export type {
@@ -34,32 +34,10 @@ export type {
   Painter,
 } from './file-tasks.ts'
 type Hands = { readonly [K in TaskName]: (takes: Tasks[K]['takes']) => Effect.Effect<Tasks[K]['gives'] | Refusal> }
-const keptOpen = 2,
-  shownAtMost = 500
+const keptOpen = 2
 export const printed = (entries: readonly SearchEntry[]): readonly PrintedEntry[] =>
   entries.map((e) => ({ ...e, print: printOfContent(e) }))
-const mayChange = (role: Role): boolean => role === 'editor' || role === 'owner'
-const onlyShown = ({ at, shown, across, down }: GridCell): GridCell => ({
-  at,
-  shown,
-  ...(across === undefined ? {} : { across }),
-  ...(down === undefined ? {} : { down }),
-})
-function placesSeen(file: OpenFile, seen: SeenPart): readonly Place[] {
-  const names =
-    seen.kind === 'page'
-      ? [seen.place, ...seen.spots.map((s) => s.id)]
-      : [
-          seen.place,
-          ...seen.grid.cells
-            .filter((c) => c.shown !== '' || c.value !== undefined)
-            .map((c) => `${seen.grid.sheet}!${c.at}`),
-        ]
-  return names.flatMap((name) => file.placeOf(name) ?? [])
-}
 const notComparable = (): Refusal => refuse('unsupported', 'Two files of this kind cannot be compared')
-const noPictures = (): Refusal =>
-  refuse('unsupported', 'This server cannot make pictures or PDFs. Read the content instead')
 
 const largeFile = 4_000_000
 export class Workbench {
@@ -175,65 +153,14 @@ export class Workbench {
           ? made
           : { bytes: made.bytes, notExact: made.notExact, links: this.#opened(of).linksShown(role, place) }
       }),
-    picture: ({ of, place, index, role, image, slides, now }) =>
-      Effect.gen({ self: this }, function* () {
-        const file = this.#opened(of),
-          shown = yield* this.#asSeenBy(of, role),
-          pages = shown.pages(place, of.title, slides, now)
-        if (isRefusal(pages)) return pages
-        if (slides !== undefined && image !== undefined) {
-          const render = this.#painter?.still
-          if (render === undefined) return noPictures()
-          const packed = yield* slideImages(pages, image.format, (i) => render(pages, i, image))
-          return isRefusal(packed)
-            ? packed
-            : { ...packed, pages: pages.count, marks: {}, links: file.linksShown(role, place) }
-        }
-        const made =
-          image === undefined
-            ? this.#painter === undefined
-              ? noPictures()
-              : yield* this.#painter.picture(pages, index)
-            : this.#painter?.still === undefined
-              ? refuse('unsupported', 'This renderer does not offer custom image exports')
-              : yield* this.#painter.still(pages, index, image)
-        if (isRefusal(made)) return made
-        const read = shown.read({ what: 'content', place, after: undefined, limit: shownAtMost, role })
-        return {
-          bytes: made.bytes,
-          notExact: made.notExact,
-          pages: pages.count,
-          marks: isRefusal(read) ? {} : marksIn(file, read.marks.keys()),
-          links: file.linksShown(role, place),
-        }
-      }),
-    view: ({ of, place, role }) =>
-      Effect.gen({ self: this }, function* () {
-        const file = this.#opened(of),
-          seen = (yield* this.#asSeenBy(of, role)).seen(place)
-        if (isRefusal(seen)) return seen
-        const { page, media, ...part } = seen,
-          made =
-            this.#painter === undefined
-              ? noPictures()
-              : yield* this.#painter.forChat({ count: 1, page: (i) => (i === 0 ? page : undefined), media })
-        if (isRefusal(made)) return made
-        const told =
-          part.kind === 'grid' && !mayChange(role)
-            ? { ...part, grid: { ...part.grid, cells: part.grid.cells.map(onlyShown) } }
-            : part
-        return {
-          view: {
-            ...told,
-            drawing: made.drawing,
-            width: page.width,
-            height: page.height,
-            ...(made.notExact.length === 0 ? {} : { notExact: made.notExact }),
-          },
-          marks: marksIn(file, placesSeen(file, seen)),
-          links: file.linksShown(role, seen.place),
-        }
-      }),
+    picture: (asked) =>
+      Effect.flatMap(this.#asSeenBy(asked.of, asked.role), (shown) =>
+        pictureOf(this.#painter, this.#opened(asked.of), shown, asked),
+      ),
+    view: (asked) =>
+      Effect.flatMap(this.#asSeenBy(asked.of, asked.role), (shown) =>
+        viewOf(this.#painter, this.#opened(asked.of), shown, asked),
+      ),
     comeBack: ({ of, ...how }) =>
       Effect.sync(
         () =>
@@ -319,7 +246,7 @@ export class Workbench {
                   : {
                       renderer: {
                         fonts: painter.fonts,
-                        picture: promisedPicture(painter),
+                        picture: asPromise(painter.picture),
                       },
                     }),
               })

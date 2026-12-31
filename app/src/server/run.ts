@@ -22,11 +22,11 @@ export const builtApp = Effect.gen(function* () {
   return there?.includes('index.html') === true ? folder : undefined
 })
 
-export const command = (work: Effect.Effect<void, unknown>, failed: (error: unknown) => void): void => {
+export const command = (work: Effect.Effect<void, unknown>, report: (error: unknown) => void): void => {
   Effect.runFork(
     Effect.catchCause(work, (cause) =>
       Effect.sync(() => {
-        failed(Cause.squash(cause))
+        report(Cause.squash(cause))
         process.exitCode = 1
       }),
     ),

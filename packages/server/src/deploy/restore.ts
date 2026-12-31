@@ -215,8 +215,19 @@ export const restoreBackup = Effect.fn('restoreBackup')(function* ({
   yield* makeAccounts(owner, password)
   const standby = yield* emptyDatabaseBeside(owner, stamp)
   return yield* bringBack({
-    ...{ owner, password, files, generationFile, from, outside, keepAccessOfBackup, openWithoutKnowing, tools },
-    ...{ backup, standby, stamp, state },
+    owner,
+    password,
+    files,
+    generationFile,
+    from,
+    outside,
+    keepAccessOfBackup,
+    openWithoutKnowing,
+    tools,
+    backup,
+    standby,
+    stamp,
+    state,
   }).pipe(Effect.onError(() => Effect.orDie(dropStandby(owner, standby))))
 })
 

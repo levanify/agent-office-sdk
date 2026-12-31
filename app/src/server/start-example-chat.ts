@@ -4,7 +4,7 @@ import { startExampleChat } from './example-chat.ts'
 import { environment } from './environment.ts'
 import { command, report, tell } from './run.ts'
 
-const start = Effect.fn('start')(function* (secret: string | undefined, office = 'http://localhost:4100') {
+const start = Effect.fn('start')(function* (secret: string | undefined, office: string = 'http://localhost:4100') {
   if (secret === undefined) {
     tell(
       'Set HOST_APP_SECRET to the secret that Office was started with, then run: bun --no-env-file --no-install app/src/server/start-example-chat.ts http://localhost:4100',

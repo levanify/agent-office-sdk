@@ -1,5 +1,4 @@
-import { toTheEnd } from '../store/db/to-the-end.ts'
-import { Going, aside } from '../store/together/going.ts'
+import { Going, aside, toTheEnd } from '../store/together/going.ts'
 import type { Trouble } from '../artifacts/trouble.ts'
 import { atLeast, isRefusal, placesIn, refuse, type Place, type PersonHere, type Refusal } from '@office/core'
 import { Effect, Schema } from 'effect'

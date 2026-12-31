@@ -331,6 +331,12 @@
     "@office/core openingArtifact": [
       "packages/checks/src/server/names-from-what-was-read.test.ts: T06 K34 refuses a title, and a folder, that were named after a total which has moved since"
     ],
+    "@office/core otherForm": [
+      "packages/draw/src/sdk/foreign-file.test.ts: N05 refuses a file with a value that no such file has, however the value was read"
+    ],
+    "@office/core ownData": [
+      "packages/core/src/define/own-data.test.ts: N05 gives back what has the right form, without what the form does not know"
+    ],
     "@office/core pairLines": [
       "packages/core/src/merge/matching.test.ts: F11 rows that stay, rows that come in and rows that go are told apart"
     ],

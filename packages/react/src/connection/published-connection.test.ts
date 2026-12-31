@@ -75,12 +75,12 @@ it('C01 starts share, refresh, act and send at once and gives promises [cap:GATE
   const started = [
     connection.share('a_1', { kind: 'restrict', on: true }),
     connection.people.refresh(),
-    connection.calls.send({ path: '/v1/plan', body: undefined }),
+    connection.calls.send({ method: 'GET', path: '/v1/plan' }),
   ]
   for (const one of started) expect(one).toBeInstanceOf(Promise)
   expect(sent).toEqual(expect.arrayContaining(['/v1/share', '/v1/people', '/v1/plan']))
   await Promise.allSettled(started)
-  const answer = await connection.calls.send({ path: '/v1/plan', body: undefined })
+  const answer = await connection.calls.send({ method: 'GET', path: '/v1/plan' })
   expect([answer.status, await answer.text(), await answer.bytes()]).toEqual([200, '{}', new Uint8Array([1, 2])])
 })
 
@@ -103,9 +103,9 @@ it('C01 checks a reply with the schema that a published application gives [cap:G
         ? { success: true as const, data: 'a person' }
         : { success: false as const },
   }
-  const person = await connection.calls.send({ path: '/v1/me', body: undefined })
+  const person = await connection.calls.send({ method: 'GET', path: '/v1/me' })
   expect(await connection.calls.read(person, named)).toBe('a person')
-  const empty = await connection.calls.send({ path: '/v1/plan', body: undefined })
+  const empty = await connection.calls.send({ method: 'GET', path: '/v1/plan' })
   expect(await rejected(connection.calls.read(empty, named))).toMatchObject({ reason: 'unreadable' })
 })
 

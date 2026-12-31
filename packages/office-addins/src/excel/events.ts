@@ -1,5 +1,5 @@
 import { Deferred, Effect } from 'effect'
-import { answered, asked, atOnce, inHost, orRefused, synced, type Asked } from '../model/host-call.ts'
+import { answered, asked, atOnce, goingOn, inHost, orRefused, synced, type Asked } from '../model/host-call.ts'
 import type { ApprovalLog } from '../model/activity.ts'
 import { frozen, isRefusal, refuse, type Refusal } from '@office/core'
 import type { ReadLease } from '../model/read-lease.ts'
@@ -48,11 +48,9 @@ export function connected(
   })
   const close = () => {
     lease.revoke()
-    if (closing === undefined) {
-      closing = Deferred.makeUnsafe()
-      Effect.runFork(Deferred.into(release, closing))
-    }
-    return answered(Deferred.await(closing))
+    if (closing !== undefined) return answered(Deferred.await(closing))
+    closing = Deferred.makeUnsafe()
+    return answered(goingOn(release, closing))
   }
   const revoke = () => {
     void close()
@@ -120,13 +118,10 @@ export function connected(
         return drained
       })
       registration = Deferred.makeUnsafe()
-      Effect.runFork(
-        Deferred.into(
-          register(() => answered(invalidated)),
-          registration,
-        ),
+      const problem = yield* goingOn(
+        register(() => answered(invalidated)),
+        registration,
       )
-      const problem = yield* Deferred.await(registration)
       if (discover().length === 0) return unavailable()
       if (problem) {
         if (problem.refused !== 'unsupported') revoke()

@@ -35,7 +35,7 @@ const closed = (): DatabaseError => new DatabaseError({ message: 'Database close
   tooLong = (): DatabaseError => new DatabaseError({ message: 'Database admission timed out', code: '' })
 const reservedIn = async (pool: Bun.SQL, signal: AbortSignal): Promise<Bun.ReservedSQL> => {
   const client = await pool.reserve({ signal })
-  if (signal.aborted) client.release()
+  if (signal.aborted) await client.release()
   return client
 }
 

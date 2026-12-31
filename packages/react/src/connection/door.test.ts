@@ -108,6 +108,26 @@ it('G07 sends the same whole file again when the line is cut during the upload, 
   ])
 })
 
+it('T21 sends a file as the browser gives it to an application', async () => {
+  const { came, url } = await server(({ line }, to) => {
+    if (line === 'POST /v1/upload')
+      to.end(
+        JSON.stringify({
+          uploadId: 'up_1',
+          url: `${url}/put/1`,
+          arrived: false,
+          request: 'q_1',
+          seen: 'q_1.1',
+          generation: 'g1',
+        }),
+      )
+    else to.end('')
+  })
+  const file = new File(['ABC'], 'Plan.xlsx')
+  expect(await promised(wireFor(webDoor(url, () => undefined, false)).sendFile(file))).toBe('up_1')
+  expect(came.map(({ body }) => body).at(-1)).toBe('ABC')
+})
+
 it('E05 T21 asks again with the same change when the line is cut in the middle of the answer', async () => {
   let cut = 1
   const { came, url } = await server((_came, to) => {

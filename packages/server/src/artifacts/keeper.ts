@@ -1,17 +1,16 @@
-import type { DatabaseTrouble } from '../store/db/trouble.ts'
 import { Cause, Deferred, Effect, Option, Schema } from 'effect'
 import type { Trouble } from '../artifacts/trouble.ts'
 import { WorkedOut } from './worked-out.ts'
 import { isRefusal, refuse, type Refusal } from '@office/core'
 import { notThere, roleFrom } from '../access/roles.ts'
-import { artifact, type Artifact } from '../store/artifact.ts'
+import { artifact } from '../store/artifact.ts'
 import { draftFile } from '../store/draft-file.ts'
 import { sharing } from '../store/together/sharing.ts'
 import { isClash, type Transaction } from '../store/together/transaction.ts'
+import { FilesAsSaved } from './files-as-saved.ts'
 import { FileHistory } from './file-history.ts'
 import { FilesInUse } from './files-in-use.ts'
-import { nameOfFile, type FileKey, type HeldFile } from './held.ts'
-import type { Served } from './open-file.ts'
+import { nameOfFile, type HeldFile } from './held.ts'
 import { OpenFiles } from './open-files.ts'
 
 import {
@@ -20,7 +19,6 @@ import {
   visible,
   FileQueues,
   nameOf,
-  type Agreed,
   type Asking,
   type IsOpen,
   type Opened,
@@ -46,18 +44,16 @@ export type {
 } from './requested-files.ts'
 const kept = 400
 class Again extends Schema.TaggedError<Again>()('Again', { message: Schema.String, cause: Schema.Defect() }) {}
-type Signal = NeedMore | NeedsWorker | NeedsRoom | Stopped
 type Turn<T> = T | Refusal | NeedMore | NeedsWorker | NeedsRoom | Again
-type Left<E> = Exclude<E, Signal> | DatabaseTrouble
-const isTurn = (error: unknown): error is Signal =>
-    error instanceof NeedMore || error instanceof NeedsWorker || error instanceof NeedsRoom || error instanceof Stopped,
-  leaves = <E>(error: E | Trouble): error is Left<E> => !isTurn(error),
-  isSignal = (error: unknown): boolean => isTurn(error) || error instanceof NeedsPerson || error instanceof NeedsDraft
+type Left<E> = Exclude<E | Trouble, NeedMore | NeedsWorker | NeedsRoom | Stopped>
+const isTurn = Schema.is(Schema.Union([NeedMore, NeedsWorker, NeedsRoom, Stopped])),
+  isSignal = Schema.is(Schema.Union([NeedMore, NeedsWorker, NeedsRoom, NeedsPerson, NeedsDraft, Stopped]))
 export class Keeper {
   readonly world: World
   readonly #queues = new FileQueues()
   readonly #open: OpenFiles
   readonly #history: FileHistory
+  readonly #files: FilesAsSaved
   readonly #saved = new Set<(saved: Saved) => void>()
   readonly #running = new Set<Deferred.Deferred<void>>()
   #isClosing = false
@@ -66,6 +62,7 @@ export class Keeper {
     this.world = world
     this.#open = new OpenFiles(world.memory, (name) => this.#isShown(name))
     this.#history = new FileHistory(world.files, this.#open)
+    this.#files = new FilesAsSaved(world, this.#open, this.#history)
   }
 
   staysWhile(isShown: (name: string) => boolean): void {
@@ -216,14 +213,9 @@ export class Keeper {
             else dropped()
           }),
         ),
-        Effect.catch((error): Effect.Effect<Turn<T>, Left<E>> =>
-          isTurn(error)
-            ? Effect.succeed(error instanceof Stopped ? error.refusal : error)
-            : isClash(error)
-              ? Effect.succeed(new Again({ message: 'Somebody else was first', cause: error }))
-              : leaves<E>(error)
-                ? Effect.fail(error)
-                : Effect.die(error),
+        Effect.catchIf(isTurn, (error) => Effect.succeed<Turn<T>>(error instanceof Stopped ? error.refusal : error)),
+        Effect.catchIf(isClash, (error) =>
+          Effect.succeed<Turn<T>>(new Again({ message: 'Somebody else was first', cause: error })),
         ),
         Effect.ensuring(
           Effect.sync(() => {
@@ -283,12 +275,9 @@ export class Keeper {
           agreed =
             who === undefined ? undefined : (yield* tx.all(sharing.readers, { artifact: id })).find((r) => r.id === who)
         if (!everything && row.role === null && agreed === undefined) continue
-        const opened = yield* this.#sync(tx, asking.organisation, row, branch, keep, agreed).pipe(
-          Effect.catchIf(
-            (error): error is Stopped | NeedsRoom =>
-              error instanceof Stopped || (isCrowded && error instanceof NeedsRoom),
-            ({ refusal }) => Effect.succeed(refusal),
-          ),
+        const opened = yield* this.#files.bring(tx, asking.organisation, row, branch, keep, agreed).pipe(
+          Effect.catchTag('Stopped', ({ refusal }) => Effect.succeed(refusal)),
+          Effect.catchTag('NeedsRoom', (error) => (isCrowded ? Effect.succeed(error.refusal) : Effect.fail(error))),
         )
         if (opened === undefined) continue
         files.set(name, opened)
@@ -344,7 +333,7 @@ export class Keeper {
               (branch !== 'main' && draft === undefined)
             )
               return notThere()
-            const type = this.#type(row)
+            const type = this.#files.type(row)
             return isRefusal(type) ? type : { row, role: roleFrom(row.role), type, draft }
           }),
         workedOut: (name, which) => apart.done(name, which),
@@ -355,7 +344,8 @@ export class Keeper {
           Effect.gen({ self: this }, function* () {
             this.#open.drop(nameOfFile({ organisation: asking.organisation, artifact: id, branch }))
             const row = yield* tx.one(artifact.one, { id }),
-              opened = row === undefined ? undefined : yield* this.#sync(tx, asking.organisation, row, branch, keep)
+              opened =
+                row === undefined ? undefined : yield* this.#files.bring(tx, asking.organisation, row, branch, keep)
             if (opened === undefined) return notThere()
             if (isRefusal(opened)) return opened
             asked.set(nameOf({ artifact: id, branch }), { artifact: id, branch, how: 'save' })
@@ -377,56 +367,6 @@ export class Keeper {
           held?.weighed(this.world.types.get(held.file.type)?.weighs(bytes) ?? 0, revision)
         },
       }
-    })
-  }
-
-  #type(row: Artifact): Served | Refusal {
-    return (
-      this.world.types.get(row.type) ??
-      (row.gone && roleFrom(row.role) !== 'owner'
-        ? notThere()
-        : refuse('unsupported', 'This server cannot open this kind of file'))
-    )
-  }
-  #sync(
-    tx: Transaction,
-    organisation: string,
-    row: Artifact,
-    branch: string,
-    keep: { readonly missed: (saved: Saved) => void; readonly files: FilesInUse },
-    agreed?: Agreed & { readonly role: number },
-  ): Effect.Effect<Opened | Refusal | undefined, Trouble> {
-    return Effect.gen({ self: this }, function* () {
-      const key: FileKey = { organisation, artifact: row.id, branch },
-        name = nameOfFile(key)
-      const draft = branch === 'main' ? undefined : yield* tx.one(draftFile.one, { draft: branch, artifact: row.id })
-      if (branch !== 'main' && draft === undefined) return undefined
-      const type = this.#type(row)
-      if (isRefusal(type)) return type
-      const target = draft?.revision ?? row.revision
-      let held = this.#open.get(name)
-      if (held !== undefined && held.revision > target) {
-        this.#open.drop(name)
-        held = undefined
-      }
-      if (held === undefined) {
-        const from = draft === undefined ? row.revision : 0
-        held = yield* this.#history.version(tx, key, type, draft, from, keep.files.arrives)
-        this.#open.keep(held)
-      }
-      keep.files.uses(held)
-      const its = held,
-        missed = yield* this.#history.between(tx, key, held.revision, target)
-      if (missed.length > 0) this.#open.drop(name)
-      for (const change of missed) held.catchUp(change)
-      if (missed.length > 0) this.#open.keep(held)
-      for (const { change } of missed) keep.missed({ key, change, held: its })
-      if (held.revision !== target) {
-        this.#open.drop(name)
-        throw new Error(`The history of ${row.id} has a gap`)
-      }
-      held.use(this.world.now().getTime())
-      return { row, role: roleFrom(agreed?.role ?? row.role), held, type, draft, agreed }
     })
   }
 }

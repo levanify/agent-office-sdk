@@ -22,6 +22,27 @@ describe('the workspace behind its screens', () => {
     expect(it.server.changes.length).toBe(1)
     it.office.rest()
   })
+  it('R02 finishes the words in every file before it signs out, also behind a file that cannot be finished', async () => {
+    const it = new SmallOffice()
+    it.office.wake()
+    it.connection.file('a_1')
+    await it.opened('a_2')
+    const file = it.fileOf('a_2').view()
+    if (file.state !== 'open') throw new Error('It is not open')
+    const draft = file.opened.host.begin({
+      place: 'a',
+      was: '1',
+      finish: () => {
+        draft.send([{ edit: 'write', key: 'a', value: 7 }], 'Wrote 7')
+      },
+      refused: idle,
+    })
+    draft.typed('7')
+    it.connection.kept.put(new Map([['a_1', [{ place: 'b', text: 'My words' }]]]))
+    await expect(promised(it.connection.signOut)).rejects.toMatchObject({ reason: 'unsaved' })
+    await until(() => it.server.changes.length === 1, 'the words in the other file are saved')
+    it.office.rest()
+  })
   it('R02 asks before it closes a file that cannot be saved, and goes on trying', async () => {
     const it = new SmallOffice()
     it.office.wake()
