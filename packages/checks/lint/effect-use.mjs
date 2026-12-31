@@ -87,6 +87,35 @@ export const effectRules = [
     ],
   },
   {
+    id: 'effect-checks',
+    stops: 'A value that got its type without its checks, such as an ID that is no ID',
+    visit: (n, { file }) =>
+      !isTest(file) &&
+      (((ts.isPropertyAssignment(n) || ts.isShorthandPropertyAssignment(n)) &&
+        /^['"]?disableChecks['"]?$/.test(n.name.getText())) ||
+        (ts.isStringLiteral(n) && n.text === 'disableChecks' && ts.isComputedPropertyName(n.parent)) ||
+        (ts.isPropertyAccessExpression(n) && n.name.text === 'disableChecks'))
+        ? 'Leave disableChecks out. What we made ourselves goes through make with its checks, what we stored through ownData, and what comes from outside through a Result'
+        : undefined,
+    at: 'packages/core/src/changes/rows.ts',
+    wrong: [
+      "import { Schema } from 'effect'\nconst Id = Schema.NonEmptyString\nexport const f = (s: string) => Id.make(s, { disableChecks: true })",
+      "import { Schema } from 'effect'\nconst Id = Schema.NonEmptyString\nexport const f = (s: string, disableChecks: boolean) => Id.make(s, { disableChecks })",
+      "import { Schema } from 'effect'\nconst Id = Schema.NonEmptyString\nexport const f = (s: string) => Id.make(s, { ['disableChecks']: true })",
+      [
+        'packages/server/src/store/rows.ts',
+        "import { Schema } from 'effect'\nexport class Row extends Schema.Class<Row>('Row')({ id: Schema.NonEmptyString }) {}\nexport const f = (id: string) => new Row({ id }, { 'disableChecks': true })",
+      ],
+    ],
+    right: [
+      "import { Schema } from 'effect'\nconst Id = Schema.NonEmptyString\nexport const f = (s: string) => Id.make(s)",
+      [
+        'packages/core/src/changes/rows.test.ts',
+        "import { Schema } from 'effect'\nconst Id = Schema.NonEmptyString\nexport const wrong = Id.make('', { disableChecks: true })",
+      ],
+    ],
+  },
+  {
     id: 'effect-start',
     stops: 'An Effect that starts in the middle of the server, where nobody can stop it or hear that it failed',
     visit: (n, { file }) =>

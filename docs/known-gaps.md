@@ -44,6 +44,7 @@ The script `packages/checks/run/capabilities.mjs` reads this page and fails on a
 | K19 | An action in a file called `fetch.ts` | A rule takes it for the network function `fetch` |
 | K20 | `Object.freeze({ limit: 3 })` at the top of a file | It is refused as shared state |
 | K47 | `catch (e) { log(e) }` where `log` never returns | Refused, although nothing is lost |
+| K48 | `Effect.catch(work, on)` where `on` fails with the rest of the errors or reports them | Refused, although nothing is lost |
 | K38 | An edit that needs no fields, such as `recalculate`, with `record({})` | It does not compile |
 | K39 | `export function sql()` and `export { sql } from './table.ts'` in the folder that owns it | Refused |
 | K21 | One complete example of every package and every kind of file, with all twenty rules switched on | Our small editor ran with five rules switched off |

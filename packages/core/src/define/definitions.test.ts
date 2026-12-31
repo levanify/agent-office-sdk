@@ -4,7 +4,8 @@ import { giving, reads, taking } from './action.ts'
 import { readAs } from './read-as.ts'
 import * as offered from '../public.ts'
 import { defineEdit, defineInverse, undoWith, type Inverse } from './edit.ts'
-import { idIn, lastingId, listOf, record } from './ids.ts'
+import { named } from './exactly.ts'
+import { Amount, idIn, lastingId, listOf, record } from './ids.ts'
 import { placeFrom } from './place.ts'
 import type { MustBeReadonly, MustBeRecordable } from './recordable.ts'
 import { isRefusal } from './refusal.ts'
@@ -188,6 +189,23 @@ describe('what defines an edit, an action and a type', () => {
       Refuses<Readonly<Record<string, boolean>>>,
     ] = [false, true, true]
     expect(refuses).toEqual([false, true, true])
+    type Takes<Given, Asked> = Given extends Asked ? true : false
+    type Recorded = Parameters<typeof undoWith<Writer, typeof Nothing.Type>>[1]
+    const takes: readonly [
+      Takes<{}, Recorded>,
+      Takes<{ readonly wrong: 123 }, Recorded>,
+      Takes<'text', Recorded>,
+      Takes<{ readonly wrong: 123 }, typeof Nothing.Type>,
+      Takes<'text', typeof Nothing.Type>,
+    ] = [true, false, false, false, false]
+    expect(takes).toEqual([true, false, false, false, false])
+    expect(Result.isFailure(readAs(Nothing, { wrong: 123 }))).toBe(true)
+  })
+  it('K38 names the entries of a list by an ID', () => {
+    const Heights = named(RowId, Amount),
+      heights: typeof Heights.Type = readAs(Heights, { r_1: 12 }).pipe(Result.getOrThrow)
+    expect(heights).toEqual({ r_1: 12 })
+    expect(Result.isFailure(readAs(Heights, { 'Revenue!C14': 12 }))).toBe(true)
   })
   it('K35 takes nothing that could be changed later as the state of a file or as a recorded edit', () => {
     type Refuses<T> = unknown extends MustBeReadonly<T> ? false : true
