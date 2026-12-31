@@ -1,17 +1,17 @@
-import { roles } from '@office/core'
-import { z } from 'zod'
+import { giving, roles } from '@office/core'
+import { Schema } from 'effect'
 import { defineTable, given, sql } from './db/table.ts'
 
-const Rest = z.object({ id: z.string(), draft: z.string().optional(), role: z.enum(roles) }).readonly()
-export type Rest = z.infer<typeof Rest>
-export const RestsOn = z.array(Rest).readonly()
-export type RestsOn = z.infer<typeof RestsOn>
-export const DidBefore = z.looseObject({ rests: RestsOn.optional() }).readonly()
-export type DidBefore = z.infer<typeof DidBefore>
+const Rest = Schema.Struct({ id: Schema.String, draft: Schema.optional(Schema.String), role: Schema.Literals(roles) })
+export type Rest = typeof Rest.Type
+export const RestsOn = Schema.Array(Rest)
+export type RestsOn = typeof RestsOn.Type
+export const DidBefore = giving({ rests: Schema.optional(RestsOn) })
+export type DidBefore = typeof DidBefore.Type
 
 export const sent = defineTable('sent', {
   one: {
-    gives: z.object({ print: z.string(), request_id: z.string().nullable(), did: DidBefore }),
+    gives: Schema.Struct({ print: Schema.String, request_id: Schema.NullOr(Schema.String), did: DidBefore }),
     run: sql`select print, request_id, did from sent where app = ${given('app')} and change_id = ${given('changeId')}`,
   },
   shorten: {

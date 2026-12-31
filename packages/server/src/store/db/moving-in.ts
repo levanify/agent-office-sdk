@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { onceConnected, type Connected } from './connected.ts'
 import type { OutsideList } from './outside-list.ts'
 import { writeOutside } from './taken-away.ts'
@@ -16,21 +16,21 @@ export interface Batch {
   readonly table: Travels | 'person'
   readonly rows: readonly string[]
 }
-const Number_ = z.object({ n: z.number() }),
-  Here = z.object({
-    closed_for: z.string().nullable(),
-    archive: z.string().nullable(),
-    receipt: z.string().nullable(),
-    is_empty: z.boolean(),
+const Number_ = Schema.Struct({ n: Schema.Finite }),
+  Here = Schema.Struct({
+    closed_for: Schema.NullOr(Schema.String),
+    archive: Schema.NullOr(Schema.String),
+    receipt: Schema.NullOr(Schema.String),
+    is_empty: Schema.Boolean,
   }),
-  Named = z.object({ name: z.string() })
+  Named = Schema.Struct({ name: Schema.String })
 
 async function deleteAll(client: Connected, organisation: string): Promise<void> {
   const { rows } = await client.query({
     text: "select count(*)::int as n from organisation where id = $1 and closed_for = 'deleting'",
     values: [organisation],
   })
-  if (Number_.parse(rows[0]).n === 0) return
+  if (Schema.decodeUnknownSync(Number_)(rows[0]).n === 0) return
   await client.query({ text: "select door.open($1, '', '', '', '{}')", values: [organisation] })
   await client.query('select door.delete_organisation()')
 }
@@ -47,7 +47,7 @@ export const isHere = (
       })
     ).rows
     if (row === undefined) return undefined
-    const its = Here.parse(row)
+    const its = Schema.decodeUnknownSync(Here)(row)
     if (its.closed_for === null && its.is_empty) return undefined
     if (its.closed_for === 'arriving' && its.archive === archive && its.receipt !== null) return its.receipt
     throw new CannotMove(
@@ -59,7 +59,7 @@ export const loadRows = (owner: string, arriving: Arriving, batches: AsyncIterab
   onceConnected(owner, async (client) => {
     const { id, name, made_at: madeAt } = arriving.organisation,
       counted = async (text: string, values: readonly unknown[] = []): Promise<number> =>
-        Number_.parse((await client.query({ text, values: [...values] })).rows[0]).n
+        Schema.decodeUnknownSync(Number_)((await client.query({ text, values: [...values] })).rows[0]).n
     await client.query("set local timezone = 'UTC'")
     await client.query(
       'create temp table incoming (place bigint generated always as identity, name text not null, row jsonb not null) on commit drop',
@@ -90,7 +90,7 @@ export const loadRows = (owner: string, arriving: Arriving, batches: AsyncIterab
       "insert into person (id, name, colour) select p.id, p.name, p.colour from incoming i cross join lateral jsonb_populate_record(null::person, i.row) p where i.name = 'person' on conflict (id) do nothing",
     )
     const inOrder = (await client.query('select name from door.in_order() order by place')).rows.map(
-      (r) => Named.parse(r).name,
+      (r) => Schema.decodeUnknownSync(Named)(r).name,
     )
     for (const table of inOrder.flatMap((one) => travels.filter((t) => t === one))) {
       const columns = (await plainColumns(client, table)).map((c) => `"${c}"`),
@@ -130,7 +130,7 @@ export const openArrived = (
   outside: OutsideList,
 ): Promise<void> =>
   onceConnected(owner, async (client) => {
-    const Print = z.object({ closed_for: z.string().nullable(), opening_print: z.string() }),
+    const Print = Schema.Struct({ closed_for: Schema.NullOr(Schema.String), opening_print: Schema.String }),
       [row] = (
         await client.query({
           text: 'select o.closed_for, m.opening_print from organisation o join move_in m on m.organisation_id = o.id where o.id = $1 for update of o',
@@ -138,7 +138,7 @@ export const openArrived = (
         })
       ).rows
     if (row === undefined) throw new CannotMove('not_here', `No archive of ${organisation} was read on this server`)
-    const its = Print.parse(row)
+    const its = Schema.decodeUnknownSync(Print)(row)
     if (its.opening_print !== printOf(opening.trim()))
       throw new CannotMove(
         'wrong_code',
@@ -164,7 +164,7 @@ export const forgetArrived = (owner: string, organisation: string): Promise<void
       text: "select count(*)::int as n from organisation where id = $1 and closed_for is distinct from 'deleting'",
       values: [organisation],
     })
-    if (Number_.parse(rows[0]).n > 0)
+    if (Schema.decodeUnknownSync(Number_)(rows[0]).n > 0)
       throw new CannotMove(
         'here_already',
         'Only an organisation that has arrived and was never opened can be forgotten. Nothing was changed',

@@ -1,6 +1,6 @@
 import { appendFile, mkdir, readFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { onceConnected } from '../store/db/connected.ts'
 import type { Bucket } from '../store/db/bucket.ts'
 import { Announced, lackingIn } from '../contract/announced.ts'
@@ -15,7 +15,7 @@ export interface PromisePlace {
   readonly beside: string
   readonly bucket?: Bucket | undefined
 }
-const Row = z.object({ name: z.string(), announced_on: z.string() })
+const Row = Schema.Struct({ name: Schema.String, announced_on: Schema.String })
 const orNothing = (error: unknown): string => {
   if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'ENOENT') return ''
   throw error
@@ -26,16 +26,17 @@ const inLine = (line: string): readonly (readonly [string, string])[] => {
 }
 
 export const ownList = async (): Promise<Announced> =>
-  Announced.parse(JSON.parse(await readFile(new URL('../contract/announced.json', import.meta.url), 'utf8')))
+  Schema.decodeUnknownSync(Announced)(
+    JSON.parse(await readFile(new URL('../contract/announced.json', import.meta.url), 'utf8')),
+  )
 const inDatabase = (owner: string): Promise<Promises> =>
   onceConnected(
     owner,
     async (client) =>
       new Map(
-        z
-          .array(Row)
-          .parse((await client.query('select name, announced_on from announced')).rows)
-          .map((r) => [r.name, r.announced_on]),
+        Schema.decodeUnknownSync(Schema.Array(Row))(
+          (await client.query('select name, announced_on from announced')).rows,
+        ).map((r) => [r.name, r.announced_on]),
       ),
   )
 const textAt = async ({ beside, bucket }: PromisePlace): Promise<string> =>

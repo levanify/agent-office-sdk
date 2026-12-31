@@ -1,5 +1,5 @@
-import { refuse, type Refusal, type Role } from '@office/core'
-import { z } from 'zod'
+import { taking, jsonSchema, refuse, type Refusal, type Role } from '@office/core'
+import { Schema } from 'effect'
 import type { EditListing, Served } from '../artifacts/open-file.ts'
 import { needs } from '../access/roles.ts'
 import type { Answer } from './handler.ts'
@@ -9,13 +9,13 @@ import { takesInWords } from './takes-in-words.ts'
 interface Listed {
   readonly name: string
   readonly does: string
-  readonly takes: z.ZodType
+  readonly takes: Schema.Codec<unknown, unknown>
   readonly example: unknown
 }
 export const renaming = {
   name: 'rename',
   does: 'Gives the file another title',
-  takes: z.strictObject({ title: z.string().max(255).regex(/\S/) }),
+  takes: taking({ title: Schema.String.check(Schema.isMaxLength(255), Schema.isPattern(/\S/)) }),
   example: { edit: 'rename', title: 'Budget 2027' },
 } as const
 const inFull = (edits: readonly Listed[]): Answer['body'] => {
@@ -112,7 +112,7 @@ export function operationsOf(
             : 'denied',
     ...(name === undefined || name === 'formulas'
       ? {}
-      : { schema: z.toJSONSchema(e.input, { io: 'input' }), ...(byFormula ? {} : { example: e.example }) }),
+      : { schema: jsonSchema(e.input, 'input'), ...(byFormula ? {} : { example: e.example }) }),
   }))
   return {
     operations,

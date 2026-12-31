@@ -1,8 +1,8 @@
 import { readFile } from 'node:fs/promises'
 import { loadFonts } from '@office/draw'
 import { workerData } from 'node:worker_threads'
-import { z } from 'zod'
-import { refuse } from '@office/core'
+import { Schema } from 'effect'
+import { address, refuse } from '@office/core'
 import { pdfPages } from './pdf-pages.ts'
 import { pdfReading } from './pdf-reading.ts'
 import { registryOf } from '../artifacts/registry.ts'
@@ -19,13 +19,13 @@ function usesPdf(input: Tasks[TaskName]['takes']): boolean {
 }
 
 workFor(async (report) => {
-  const given = z
-    .object({
-      fontFolder: z.url(),
-      pdfiumFile: z.url(),
-      rustEngine: z.union([z.string(), z.literal(false)]).optional(),
-    })
-    .parse(workerData)
+  const given = Schema.decodeUnknownSync(
+    Schema.Struct({
+      fontFolder: address(),
+      pdfiumFile: address(),
+      rustEngine: Schema.optional(Schema.Union([Schema.String, Schema.Literal(false)])),
+    }),
+  )(workerData)
   const fontFolder = new URL(given.fontFolder)
   const office = await joinedTypes(fontFolder, undefined, await rustEngineAt(given.rustEngine)),
     painter = await picturePainter(fontFolder)

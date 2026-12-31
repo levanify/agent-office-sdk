@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import {
   isRefusal,
   placeFrom,
@@ -80,8 +81,8 @@ export function contextFor(
         : {
             ...value,
             mark: trail?.asLinked(value.mark) ?? value.mark,
-            artifact: ArtifactId.parse(id),
-            address: Address.parse(value.at ?? address),
+            artifact: Schema.decodeUnknownSync(ArtifactId)(id),
+            address: Schema.decodeUnknownSync(Address)(value.at ?? address),
             revision: source.draft?.began_at ?? source.held.revision,
             ...(since !== undefined && trail?.hasMoved(placeFrom(address), since) === true ? { hasMoved: true } : {}),
           }

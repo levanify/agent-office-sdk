@@ -1,6 +1,6 @@
 import { readdir, readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { createHash } from 'node:crypto'
 import { withClient, type Connected } from './connected.ts'
 import type { Addresses } from './connection.ts'
@@ -8,7 +8,7 @@ import type { Addresses } from './connection.ts'
 const folderOf = (): string => fileURLToPath(new URL('../../../migrations/', import.meta.url))
 const groups = ['office_gate', 'office_rows'] as const
 const accounts = ['office_app', 'office_door', 'office_work'] as const
-const Done = z.object({ name: z.string(), print: z.string() })
+const Done = Schema.Struct({ name: Schema.String, print: Schema.String })
 const quoted = (text: string): string => `'${text.replaceAll("'", "''")}'`
 
 export class OtherDatabase extends Error {
@@ -40,7 +40,8 @@ export async function makeAccounts(owner: string, password: string): Promise<voi
     await client.query('begin')
     await client.query("select pg_advisory_xact_lock(hashtext('office accounts'))")
     const isTrue = async (text: string, values: readonly string[]): Promise<boolean> =>
-      z.object({ yes: z.boolean() }).parse((await client.query({ text, values })).rows[0]).yes
+      Schema.decodeUnknownSync(Schema.Struct({ yes: Schema.Boolean }))((await client.query({ text, values })).rows[0])
+        .yes
     const make = async (role: string, how: string): Promise<void> => {
       if (!(await isTrue('select to_regrole($1) is not null as yes', [role])))
         await client.query(`create role ${role} ${how}`)
@@ -49,7 +50,9 @@ export async function makeAccounts(owner: string, password: string): Promise<voi
       if (!(await isTrue("select pg_has_role($1, $2, 'usage') and pg_has_role($1, $2, 'set') as yes", [role, group])))
         await client.query(`grant ${group} to "${role}"`)
     }
-    const { me } = z.object({ me: z.string() }).parse((await client.query('select current_user::text as me')).rows[0])
+    const { me } = Schema.decodeUnknownSync(Schema.Struct({ me: Schema.String }))(
+      (await client.query('select current_user::text as me')).rows[0],
+    )
     for (const group of groups) await make(group, 'nologin')
     for (const account of accounts) await make(account, `login password ${quoted(password)}`)
     for (const group of groups) await joins(me, group)
@@ -69,10 +72,9 @@ export async function migrate(owner: string, password: string): Promise<readonly
       'create table if not exists migration (name text primary key, print text not null, at timestamptz not null default now())',
     )
     const done = new Map(
-      z
-        .array(Done)
-        .parse((await client.query('select name, print from migration')).rows)
-        .map((d) => [d.name, d.print]),
+      Schema.decodeUnknownSync(Schema.Array(Done))((await client.query('select name, print from migration')).rows).map(
+        (d) => [d.name, d.print],
+      ),
     )
     const folder = folderOf(),
       own = await Promise.all(

@@ -1,5 +1,5 @@
 import { placeFrom, standing, type EditPrincipal, type Refusal, type Change, type StoredEdit } from '@office/core'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { change as changeRows } from '../store/change.ts'
 import type { ReviewItem } from '../store/review-item.ts'
 import { freshId, printOfContent } from '../store/together/transaction.ts'
@@ -20,8 +20,11 @@ import {
 import { movedByBoth, moversOf } from './merge-effects.ts'
 import type { Piece } from './pieces.ts'
 
-const Relied = z.array(
-  z.tuple([z.string(), z.array(z.tuple([z.string(), z.object({ mark: z.string(), revision: z.number() })]))]),
+const Relied = Schema.Array(
+  Schema.Tuple([
+    Schema.String,
+    Schema.Array(Schema.Tuple([Schema.String, Schema.Struct({ mark: Schema.String, revision: Schema.Finite })])),
+  ]),
 )
 async function drafted(
   work: Work,
@@ -161,7 +164,7 @@ async function reliedIn(work: Work, branch: Opened): Promise<readonly ReliedOn[]
     artifact: branch.row.id,
   }))
     if (stands.has(id))
-      for (const [file, places] of Relied.parse(relied ?? []))
+      for (const [file, places] of Schema.decodeUnknownSync(Relied)(relied ?? []))
         for (const [place, read] of places) {
           const free =
             layers.find((l) => [undefined, read.mark].includes(l.get(file)?.get(place)?.mark)) ??

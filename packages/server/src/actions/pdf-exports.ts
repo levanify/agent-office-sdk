@@ -1,9 +1,8 @@
 import { isRefusal, refuse, type actions } from '@office/core'
-import type { z } from 'zod'
 import { needs } from '../access/roles.ts'
 import type { About, Work } from '../artifacts/keeper.ts'
 import { paperOf } from '../artifacts/paper.ts'
-type Input = z.output<typeof actions.download.input>
+type Input = typeof actions.download.input.Type
 type Job = NonNullable<Input['pdfJob']>
 const invalid = () => refuse('invalid', 'Use current PDFs with distinct file IDs and distinct output names')
 function valid(name: string) {

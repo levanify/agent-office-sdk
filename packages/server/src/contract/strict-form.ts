@@ -1,16 +1,16 @@
-import { z } from 'zod'
+import { Schema } from 'effect'
 
-const Forms = z.object({ by: z.string(), forms: z.record(z.string(), z.array(z.string())) })
-const Fields = z.record(z.string(), z.unknown())
-const Described = z.object({
-  type: z.union([z.string(), z.array(z.string())]).optional(),
-  anyOf: z.array(z.unknown()).optional(),
-  oneOf: z.array(z.unknown()).optional(),
-  items: z.unknown().optional(),
-  properties: Fields.optional(),
-  required: z.array(z.string()).optional(),
-  'x-known': z.array(z.string()).optional(),
-  'x-forms': Forms.optional(),
+const Forms = Schema.Struct({ by: Schema.String, forms: Schema.Record(Schema.String, Schema.Array(Schema.String)) })
+const Fields = Schema.Record(Schema.String, Schema.Unknown)
+const Described = Schema.Struct({
+  type: Schema.optional(Schema.Union([Schema.String, Schema.Array(Schema.String)])),
+  anyOf: Schema.optional(Schema.Array(Schema.Unknown)),
+  oneOf: Schema.optional(Schema.Array(Schema.Unknown)),
+  items: Schema.optional(Schema.Unknown),
+  properties: Schema.optional(Fields),
+  required: Schema.optional(Schema.Array(Schema.String)),
+  'x-known': Schema.optional(Schema.Array(Schema.String)),
+  'x-forms': Schema.optional(Forms),
 })
 const typeOf = (value: unknown): string =>
   value === null
@@ -33,7 +33,7 @@ export function problemsIn(schema: unknown, value: unknown, at: string): readonl
     required,
     'x-known': known,
     'x-forms': forms,
-  } = Described.parse(schema)
+  } = Schema.decodeUnknownSync(Described)(schema)
   if (anyOf !== undefined)
     return anyOf.some((s) => problemsIn(s, value, at).length === 0) ? [] : [`${at} has none of its forms`]
   const its = typeOf(value),
@@ -44,7 +44,7 @@ export function problemsIn(schema: unknown, value: unknown, at: string): readonl
   if (Array.isArray(value))
     return items === undefined ? [] : value.flatMap((v, i) => problemsIn(items, v, `${at}[${i}]`))
   if (its !== 'object' || properties === undefined) return []
-  const fields = Fields.parse(value),
+  const fields = Schema.decodeUnknownSync(Fields)(value),
     has = (name: string): boolean => fields[name] !== undefined
   const out = [
     ...(required ?? []).filter((r) => !has(r)).map((r) => `${at}.${r} is missing`),

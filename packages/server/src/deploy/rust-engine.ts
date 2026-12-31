@@ -2,7 +2,7 @@ import type { RustExports, RustHost, RustModule } from '@office/sheet'
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { CannotStart } from './cannot-start.ts'
 
 const names = (): readonly (keyof RustExports)[] => [
@@ -50,8 +50,8 @@ const names = (): readonly (keyof RustExports)[] => [
   'note_list',
   'ask_where_covered',
 ]
-const Calls = z.custom<RustExports>(
-    (value) =>
+const Calls = Schema.declare(
+    (value): value is RustExports =>
       typeof value === 'object' &&
       value !== null &&
       names().every((name) => name in value && typeof Reflect.get(value, name) === 'function'),
@@ -90,8 +90,8 @@ export function rustModule(bytes: BufferSource, leastFormulas = worthStarting): 
             text_of: (n: number, into: number) => putText(textOf(n), into, roomForNumber),
           },
         }),
-        memory = z.instanceof(WebAssembly.Memory).parse(exports['memory'])
-      return { calls: Calls.parse(exports), buffer, textAt, putText }
+        memory = Schema.decodeUnknownSync(Schema.instanceOf(WebAssembly.Memory))(exports['memory'])
+      return { calls: Schema.decodeUnknownSync(Calls)(exports), buffer, textAt, putText }
     },
   }
 }

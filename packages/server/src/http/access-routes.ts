@@ -1,12 +1,12 @@
-import { isRefusal, refuse } from '@office/core'
+import { taking, isRefusal, refuse } from '@office/core'
 import { Hono, type Context } from 'hono'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { unlessShut } from '../access/why-shut.ts'
-import { answered, readAs, refused } from './answers.ts'
+import { answered, bodyAs, refused } from './answers.ts'
 import { addressOf, keepPlace, keyOf } from './caller.ts'
 import type { Doors } from './doors.ts'
 
-const Chosen = z.strictObject({ id: z.string().max(300) })
+const Chosen = taking({ id: Schema.String.check(Schema.isMaxLength(300)) })
 export function accessRoutes(doors: Doors): Hono {
   const app = new Hono(),
     { people, visitors } = doors
@@ -32,7 +32,7 @@ export function accessRoutes(doors: Doors): Hono {
   })
   app.post('/v1/places', async (c) => {
     const key = keyOf(c, doors),
-      chosen = await readAs(c, Chosen)
+      chosen = await bodyAs(c, Chosen)
     if (isRefusal(key) || isRefusal(chosen))
       return refused(c, isRefusal(key) ? key : isRefusal(chosen) ? chosen : refuse('invalid', ''))
     const places = await unlessShut(() => visitors.places(key))

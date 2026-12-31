@@ -1,17 +1,18 @@
-import { isRefusal, refuse, type Refusal } from '@office/core'
+import { isRefusal, readAs, refuse, type Refusal } from '@office/core'
 import { Hono, type Context } from 'hono'
-import { z } from 'zod'
+import { Result, Schema } from 'effect'
 import { giveLocked, nameOfUpload, openUpload } from '../actions/locked-files.ts'
-import { answered, formOf, readAs, refused, statusOf } from './answers.ts'
+import { answered, bodyAs, formOf, refused, statusOf } from './answers.ts'
 import { attached } from './attached.ts'
 import { addressOf, cookieKey, keyOf, toSignIn } from './caller.ts'
 import type { Doors } from './doors.ts'
 import { hidden, html, page, type Html } from './pages.ts'
 
-const Password = z.string().min(1).max(255)
-const Body = z.object({ password: Password })
+const Password = Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(255))
+const Body = Schema.Struct({ password: Password })
 const unusable = (): Refusal => refuse('invalid', 'A password has 1 to 255 characters')
-const usable = (password: string | undefined): string | Refusal => Password.safeParse(password).data ?? unusable()
+const usable = (password: string | undefined): string | Refusal =>
+  Result.getOrUndefined(readAs(Password, password)) ?? unusable()
 const problem = (no: Refusal | undefined): Html | undefined =>
   no === undefined ? undefined : html`<p class="bad" role="alert">${no.message}</p>`
 const statusOfPage = (no: Refusal | undefined): 200 | 400 | 403 | 404 | 429 => {
@@ -29,9 +30,9 @@ export function passwordRoutes(doors: Doors): Hono {
       ? undefined
       : refuse('too_many', 'Too many tries. Wait a minute')
   const sentPassword = async (c: Context): Promise<string | Refusal> => {
-    const body = await readAs(c, Body.or(z.unknown()))
+    const body = await bodyAs(c, Schema.Union([Body, Schema.Unknown]))
     if (isRefusal(body)) return body
-    return Body.safeParse(body).data?.password ?? unusable()
+    return Result.getOrUndefined(readAs(Body, body))?.password ?? unusable()
   }
   const opens = async (c: Context, key: string, id: string, password: string | Refusal): Promise<true | Refusal> =>
     isRefusal(password) ? password : openUpload(desk, key, id, password, mayTry(c, id))

@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import {
   ChangeId,
   isRefusal,
@@ -144,17 +145,17 @@ async function write(
     revision = held.revision + 1
   if (who === undefined) throw new Error('A change needs somebody who makes it')
   const change: Change = {
-    id: ChangeId.parse(freshId('h')),
-    revision: Revision.parse(revision),
+    id: Schema.decodeUnknownSync(ChangeId)(freshId('h')),
+    revision: Schema.decodeUnknownSync(Revision)(revision),
     changeId: plan.author.changeId,
     by: agreed?.id ?? who.person_id,
     byName: agreed?.name ?? who.person,
     via: plan.author.via,
     session: plan.author.connection,
     at: work.world.now().toISOString(),
-    requestId: RequestId.parse(plan.author.request),
-    undoes: (plan.undoes ?? []).map((id) => ChangeId.parse(id)),
-    says: UserText.parse(worded(plan.says)),
+    requestId: Schema.decodeUnknownSync(RequestId)(plan.author.request),
+    undoes: (plan.undoes ?? []).map((id) => Schema.decodeUnknownSync(ChangeId)(id)),
+    says: Schema.decodeUnknownSync(UserText)(worded(plan.says)),
     recorded,
   }
   const { bytes, weight } = written(recorded)

@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { onceConnected, type Connected } from './connected.ts'
 import {
   Last,
@@ -10,10 +10,12 @@ import {
   type OutsidePlace,
 } from './outside-list.ts'
 
-const Handed = z.object({ known: Last, taken: z.array(Taken).readonly() }).readonly(),
-  Known = z.object({ known: Last }).readonly()
-const handed = async (client: Connected): Promise<z.infer<typeof Handed>> =>
-  z.object({ handed: Handed }).parse((await client.query('select door.hand_outside() as handed')).rows[0]).handed
+const Handed = Schema.Struct({ known: Last, taken: Schema.Array(Taken) }),
+  Known = Schema.Struct({ known: Last })
+const handed = async (client: Connected): Promise<typeof Handed.Type> =>
+  Schema.decodeUnknownSync(Schema.Struct({ handed: Handed }))(
+    (await client.query('select door.hand_outside() as handed')).rows[0],
+  ).handed
 const keep = (client: Connected, { number, print }: Last): Promise<unknown> =>
   client.query({ text: 'select door.known_outside($1, $2)', values: [number, print] })
 export async function writeOutside(client: Connected, list: OutsideList): Promise<void> {
@@ -54,7 +56,7 @@ export const knownIn = (owner: string): Promise<Last> =>
   onceConnected(
     owner,
     async (client) =>
-      Known.parse(
+      Schema.decodeUnknownSync(Known)(
         (
           await client.query(
             "select jsonb_build_object('number', outside_number, 'print', outside_print) as known from installation",

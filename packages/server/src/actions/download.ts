@@ -4,7 +4,6 @@ import { tooLargeToWrite } from './too-large.ts'
 import { doubtOf, pageOf, type Inspection } from './download-warnings.ts'
 import { mergeDownload } from './merge-exports.ts'
 import { pdfExport, validJob } from './pdf-exports.ts'
-import type { z } from 'zod'
 import { actions, isRefusal, refuse, type Refusal } from '@office/core'
 import { needs, notThere, rankOf } from '../access/roles.ts'
 import type { About, Work } from '../artifacts/keeper.ts'
@@ -25,7 +24,7 @@ import { authorOf } from './edit.ts'
 import { carry, type Call, type Carried } from './handler.ts'
 import { branchOf, nameOfCopy } from './which-draft.ts'
 
-type Input = z.output<typeof actions.download.input>
+type Input = typeof actions.download.input.Type
 const mostNotes = 200,
   mostWarnings = 100_000
 const documentCopies: ReadonlySet<Input['format']> = new Set(['doc', 'odt', 'rtf', 'html'])

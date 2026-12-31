@@ -1,15 +1,15 @@
-import { isRefusal, refuse, type Refusal } from '@office/core'
+import { byDefault, isRefusal, refuse, taking, type Refusal } from '@office/core'
 import { Hono, type Context } from 'hono'
-import { z } from 'zod'
-import { answered, readAs, refused } from './answers.ts'
+import { Schema } from 'effect'
+import { answered, bodyAs, refused } from './answers.ts'
 import { keyOf } from './caller.ts'
 import type { Doors } from './doors.ts'
 import { movesText } from './moving-pages.ts'
 
-const word = z.string().max(300)
-const NewWorkspace = z.strictObject({ name: word, zone: word.default('UTC') }),
-  Named = z.strictObject({ name: word }),
-  NewOwner = z.strictObject({ person: word })
+const word = Schema.String.check(Schema.isMaxLength(300))
+const NewWorkspace = taking({ name: word, zone: byDefault(word, 'UTC') }),
+  Named = taking({ name: word }),
+  NewOwner = taking({ person: word })
 
 const used = (now: number, most: number | null): { readonly used: number; readonly most?: number } => ({
   used: now,
@@ -61,14 +61,14 @@ export function peopleRoutes(doors: Doors): Hono {
   }
   const taking = async <A, T>(
     c: Context,
-    schema: z.ZodType<A>,
+    schema: Schema.Codec<A, unknown>,
     run: (key: string, asked: A) => Promise<T | Refusal>,
     show?: (value: T) => unknown,
   ): Promise<Response> =>
     as(
       c,
       async (key) => {
-        const asked = await readAs(c, schema)
+        const asked = await bodyAs(c, schema)
         return isRefusal(asked) ? asked : run(key, asked)
       },
       show,

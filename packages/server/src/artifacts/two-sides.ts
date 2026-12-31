@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { Change, isRefusal, type Context, type RawEdit, type Recorded, type StoredEdit } from '@office/core'
 import type { Served } from './open-file.ts'
 import { HeldFile } from './held.ts'
@@ -32,7 +33,7 @@ export class Copy {
   #keep(recorded: Recorded): void {
     const at = this.held.revision + 1
     this.held.done(
-      Change.parse({
+      Schema.decodeUnknownSync(Change)({
         id: `h_${this.who}${at}`,
         revision: at,
         changeId: `c${at}`,

@@ -1,3 +1,5 @@
+import { Result, Schema } from 'effect'
+import { readAs } from '@office/core'
 import { pdfiumFile } from './pdf-reading.ts'
 import type { EngineChoice } from './rust-engine.ts'
 import { fork } from 'node:child_process'
@@ -34,20 +36,20 @@ export function workerService(kills: () => number, megabytes: number, rustEngine
         return
       }
       phase = 'working'
-      child.send(request.parse(value))
+      child.send(Schema.decodeUnknownSync(request)(value))
     })
     child.on('message', (value: unknown) => {
       if (phase === 'waiting' || socket.destroyed) {
         socket.destroy()
         return
       }
-      const result = phase === 'opening' ? greeting.safeParse(value) : response.safeParse(value)
-      if (!result.success) {
+      const result = readAs(phase === 'opening' ? greeting : response, value)
+      if (Result.isFailure(result)) {
         socket.destroy()
         return
       }
       phase = 'waiting'
-      send(socket, result.data)
+      send(socket, result.success)
     })
     child.send({
       entry: new URL('./file-worker.ts', import.meta.url).href,

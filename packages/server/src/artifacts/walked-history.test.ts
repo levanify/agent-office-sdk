@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { ChangeId, RequestId, Revision } from '@office/core'
 import { shelfContext } from '@office/draw'
 import { expect, it } from 'vitest'
@@ -16,15 +17,15 @@ it('E03 walks the history of a long task once, and leaves the file as it was [ca
       recorded = file.request(edits, shelfContext(undefined), { now: at, fresh: 'no' })
     if ('refusal' in recorded) throw new Error(recorded.refusal.message)
     held.done({
-      id: ChangeId.parse(`h_${n}`.padEnd(26, 'a')),
-      revision: Revision.parse(n),
+      id: Schema.decodeUnknownSync(ChangeId)(`h_${n}`.padEnd(26, 'a')),
+      revision: Schema.decodeUnknownSync(Revision)(n),
       changeId: crypto.randomUUID(),
       by: 'ann',
       byName: 'Ann',
       via: 'agent',
       session: 's',
       at,
-      requestId: RequestId.parse('q_'.padEnd(26, 'a')),
+      requestId: Schema.decodeUnknownSync(RequestId)('q_'.padEnd(26, 'a')),
       undoes: [],
       says: '',
       recorded,

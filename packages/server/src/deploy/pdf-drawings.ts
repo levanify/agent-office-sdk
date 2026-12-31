@@ -1,6 +1,6 @@
 import { isRefusal, placeFrom, refuse, type Recorded, type Refusal } from '@office/core'
 import type { PdfReader, PdfAnnotation } from '@office/pdf'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { printOfContent } from '../store/together/transaction.ts'
 import type { ReadAsk, ReadPart } from '../artifacts/served-type.ts'
 export const drawingHints =
@@ -39,11 +39,15 @@ export function readDrawings(reader: PdfReader, ask: ReadAsk, place: string): Re
     ...(end < items.length ? { next: String(end) } : {}),
   }
 }
-const event = z.object({ id: z.string(), target: z.string(), after: z.object({ kind: z.string() }).nullable() })
+const event = Schema.Struct({
+  id: Schema.String,
+  target: Schema.String,
+  after: Schema.NullOr(Schema.Struct({ kind: Schema.String })),
+})
 export function drawingSummary(reader: PdfReader, recorded: Recorded) {
   return recorded.edits.flatMap((entry) => {
     if (entry.edit !== 'ink' && entry.edit !== 'stamp') return []
-    const { id, target, after } = event.parse(entry.recorded)
+    const { id, target, after } = Schema.decodeUnknownSync(event)(entry.recorded)
     const page = reader.annotations().find((item) => item.id === id)?.page
     return [
       {

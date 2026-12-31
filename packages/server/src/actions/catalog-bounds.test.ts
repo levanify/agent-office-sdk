@@ -1,15 +1,22 @@
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { taking } from '@office/core'
 import { takesInWords } from './takes-in-words.ts'
+const bounded = {
+  opacity: Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(1)),
+  index: Schema.Int.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(255)),
+}
 
 it('T20 shares frequent short bounds and keeps distinct ranges readable in a single edit [cap:ROUTE-FETCH]', () => {
   const edits = Array.from({ length: 24 }, (_, i) => ({
     name: 'paint' + i,
-    takes: z.strictObject({
-      opacity: z.number().min(0).max(1),
-      index: z.int().min(0).max(255),
-      ...(i < 2 ? { radius: z.number().min(1).max(9) } : {}),
-    }),
+    takes:
+      i < 2
+        ? taking({
+            ...bounded,
+            radius: Schema.Finite.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(9)),
+          })
+        : taking(bounded),
   }))
   const catalog = takesInWords(edits)
   const values = Object.entries(catalog.shared)

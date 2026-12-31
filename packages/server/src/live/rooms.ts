@@ -1,5 +1,5 @@
 import { atLeast, isRefusal, placesIn, refuse, type Place, type PersonHere, type Refusal } from '@office/core'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { limits } from '../access/limits.data.ts'
 import type { Pace } from '../access/pace.ts'
 import { SingleUse } from '../access/single-use.ts'
@@ -60,7 +60,7 @@ export class Rooms {
     this.#keeper = keeper
     this.#database = database
     this.pace = pace
-    this.tickets = new SingleUse(database, 'live ticket', ticketLasts, z.string())
+    this.tickets = new SingleUse(database, 'live ticket', ticketLasts, Schema.String)
   }
 
   get world(): World {

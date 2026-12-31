@@ -1,4 +1,6 @@
+import { Result } from 'effect'
 import {
+  readAs,
   isRefusal,
   PersonId,
   refuse,
@@ -285,11 +287,11 @@ async function reading(work: Work, about: About, input: Input, what: ReadKind): 
     branch = its?.draft_id ?? 'main',
     revision = input.revision ?? now(about),
     isNow = revision === now(about),
-    actor = PersonId.safeParse(work.asking.who?.person_id),
+    actor = readAs(PersonId, work.asking.who?.person_id),
     ask = {
       editingAs:
-        actor.success && work.asking.who?.only_reads === false && needs(role, 'editor') === undefined
-          ? actor.data
+        Result.isSuccess(actor) && work.asking.who?.only_reads === false && needs(role, 'editor') === undefined
+          ? actor.success
           : undefined,
       revision,
       what,

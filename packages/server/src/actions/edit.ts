@@ -1,4 +1,6 @@
+import { Result } from 'effect'
 import {
+  readAs,
   actions,
   isRefusal,
   OldNumbers,
@@ -77,10 +79,10 @@ async function target(work: Work, call: Call, input: Input): Promise<Opened | Re
 }
 async function rename(work: Work, call: Call, opened: Opened, raw: RawEdit): Promise<Answer | Refusal> {
   const { edit: _named, ...given } = raw,
-    read = renaming.takes.safeParse(given),
+    read = readAs(renaming.takes, given),
     change = freshId('h')
-  if (!read.success) return helped(refuse('invalid', explain(read.error, ['title'])), opened, [raw])
-  const { title } = read.data
+  if (Result.isFailure(read)) return helped(refuse('invalid', explain(read.failure, ['title'])), opened, [raw])
+  const { title } = read.success
   const no = needs(opened.role, 'editor')
   if (no !== undefined) return no
   const renamed = await movingThings(() =>
@@ -293,7 +295,7 @@ function helped(refusal: Refusal, opened: Opened, edits: readonly RawEdit[]): Re
         .join(', ')}`,
     )
   const { edit: _name, ...given } = edits[at] ?? { edit: '' },
-    form = right.input.safeParse(given).success ? undefined : rightForm(right.input, refusal.message)
+    form = Result.isSuccess(readAs(right.input, given)) ? undefined : rightForm(right.input, refusal.message)
   return refuse(
     'invalid',
     `${refusal.message}. ${form === undefined ? '' : `Here ${form}. `}The right form is like ${JSON.stringify(right.example)}`,

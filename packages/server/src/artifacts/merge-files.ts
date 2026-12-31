@@ -2,13 +2,12 @@ import { isRefusal, refuse, type actions, type Refusal } from '@office/core'
 import { mergeProblem } from '@office/doc'
 import type { PictureCutter } from '@office/draw'
 import { faultsOfFile, type Fault } from '@office/ooxml'
-import type { z } from 'zod'
 import type { Paper } from './file-tasks.ts'
 import type { OpenFile } from './open-file.ts'
 import type { NotCurrent, PlacedLink } from './served-type.ts'
 
 type Job = Extract<
-  NonNullable<z.output<typeof actions.download.input>['mergeJob']>,
+  NonNullable<(typeof actions.download.input.Type)['mergeJob']>,
   { readonly action: 'document.mailMerge' }
 >
 export interface MergeInputs {

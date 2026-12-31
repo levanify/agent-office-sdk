@@ -1,30 +1,29 @@
-import { z } from 'zod'
+import { Result, Schema } from 'effect'
+import { giving, readAs } from '@office/core'
 
-export const Announced = z
-  .object({
-    announced: z.record(z.string(), z.string()).readonly(),
-    able: z.record(z.string(), z.string()).readonly(),
-    early: z.string().optional(),
-  })
-  .readonly()
-export type Announced = z.infer<typeof Announced>
-
-const Described = z.object({
-  speaks: z.array(z.string()),
-  refusals: z.array(z.string()),
-  actions: z.record(z.string(), z.object({ input: z.unknown(), reply: z.unknown() })),
-  edits: z.record(z.string(), z.array(z.object({ name: z.string(), input: z.unknown() }))),
+export const Announced = Schema.Struct({
+  announced: Schema.Record(Schema.String, Schema.String),
+  able: Schema.Record(Schema.String, Schema.String),
+  early: Schema.optional(Schema.String),
 })
-const Shape = z.looseObject({
-  properties: z.record(z.string(), z.unknown()).optional(),
-  anyOf: z.array(z.unknown()).optional(),
-  oneOf: z.array(z.unknown()).optional(),
-  allOf: z.array(z.unknown()).optional(),
+export type Announced = typeof Announced.Type
+
+const Described = Schema.Struct({
+  speaks: Schema.Array(Schema.String),
+  refusals: Schema.Array(Schema.String),
+  actions: Schema.Record(Schema.String, Schema.Struct({ input: Schema.Unknown, reply: Schema.Unknown })),
+  edits: Schema.Record(Schema.String, Schema.Array(Schema.Struct({ name: Schema.String, input: Schema.Unknown }))),
+})
+const Shape = giving({
+  properties: Schema.optional(Schema.Record(Schema.String, Schema.Unknown)),
+  anyOf: Schema.optional(Schema.Array(Schema.Unknown)),
+  oneOf: Schema.optional(Schema.Array(Schema.Unknown)),
+  allOf: Schema.optional(Schema.Array(Schema.Unknown)),
 })
 function fieldsOf(shape: unknown): readonly string[] {
-  const read = Shape.safeParse(shape)
-  if (!read.success) return []
-  const { properties = {}, anyOf = [], oneOf = [], allOf = [] } = read.data
+  const read = readAs(Shape, shape)
+  if (Result.isFailure(read)) return []
+  const { properties = {}, anyOf = [], oneOf = [], allOf = [] } = read.success
   return [...Object.keys(properties), ...[...anyOf, ...oneOf, ...allOf].flatMap(fieldsOf)]
 }
 export const nameOfEdit = (type: string, edit: string): string => `edit ${type} ${edit}`
@@ -33,7 +32,9 @@ export interface AlsoPromised {
   readonly records: ReadonlyMap<string, readonly string[]>
 }
 export function namesIn(description: unknown, { addresses, records }: AlsoPromised): readonly string[] {
-  const { speaks, refusals, actions, edits } = Described.parse(JSON.parse(JSON.stringify(description)))
+  const { speaks, refusals, actions, edits } = Schema.decodeUnknownSync(Described)(
+    JSON.parse(JSON.stringify(description)),
+  )
   return [
     ...new Set([
       ...speaks.map((v) => `version ${v}`),

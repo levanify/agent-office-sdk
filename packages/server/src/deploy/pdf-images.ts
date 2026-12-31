@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { isRefusal, placeFrom, refuse, type Refusal, type Recorded } from '@office/core'
 import {
   imageCrop,
@@ -63,10 +63,10 @@ function cropDescription({ id, clip }: PlacedImage) {
     ? 'Cleared crop for ' + id
     : id + ' cropped to ' + clip.width + ' × ' + clip.height + ' pixels at ' + clip.x + ', ' + clip.y
 }
-const changedCrop = z.object({ object: z.string() })
-const changedOrder = z.object({ after: z.array(z.string()).max(128) })
-const changedBounds = z.object({ id: z.string() })
-const changedImage = z.object({ image: changedBounds })
+const changedCrop = Schema.Struct({ object: Schema.String })
+const changedOrder = Schema.Struct({ after: Schema.Array(Schema.String).check(Schema.isMaxLength(128)) })
+const changedBounds = Schema.Struct({ id: Schema.String })
+const changedImage = Schema.Struct({ image: changedBounds })
 export function imageSummary(reader: PdfReader, written: ReadonlySet<string>, recorded: Recorded) {
   const images = reader.images()
   const crops = new Set<string>(),
@@ -74,11 +74,12 @@ export function imageSummary(reader: PdfReader, written: ReadonlySet<string>, re
     changed = new Set<string>(),
     turned = new Set<string>()
   for (const entry of recorded.edits) {
-    if (entry.edit === insertImage.name) changed.add(changedImage.parse(entry.recorded).image.id)
-    if (entry.edit === setImageBounds.name) changed.add(changedBounds.parse(entry.recorded).id)
-    if (entry.edit === imageRotation.name) turned.add(changedBounds.parse(entry.recorded).id)
-    if (entry.edit === imageCrop.name) crops.add(changedCrop.parse(entry.recorded).object)
-    if (entry.edit === imageOrder.name) for (const id of changedOrder.parse(entry.recorded).after) ordered.add(id)
+    if (entry.edit === insertImage.name) changed.add(Schema.decodeUnknownSync(changedImage)(entry.recorded).image.id)
+    if (entry.edit === setImageBounds.name) changed.add(Schema.decodeUnknownSync(changedBounds)(entry.recorded).id)
+    if (entry.edit === imageRotation.name) turned.add(Schema.decodeUnknownSync(changedBounds)(entry.recorded).id)
+    if (entry.edit === imageCrop.name) crops.add(Schema.decodeUnknownSync(changedCrop)(entry.recorded).object)
+    if (entry.edit === imageOrder.name)
+      for (const id of Schema.decodeUnknownSync(changedOrder)(entry.recorded).after) ordered.add(id)
   }
   return images
     .filter((item) => written.has(item.id))

@@ -1,5 +1,6 @@
 import type { ActionName } from '@office/core'
-import { z } from 'zod'
+import { Result, Schema } from 'effect'
+import { readAs } from '@office/core'
 import { create } from './create.ts'
 import { decideWith } from './decide.ts'
 import { delete_ } from './delete.ts'
@@ -17,7 +18,7 @@ import { share } from './share.ts'
 import { undo } from './undo.ts'
 import { upload } from './upload.ts'
 
-const ActionNames: Readonly<z.ZodType<ActionName>> = z.enum([
+const ActionNames: Readonly<Schema.Codec<ActionName, unknown>> = Schema.Literals([
   'search',
   'fetch',
   'download',
@@ -55,4 +56,4 @@ export function allHandlers(selections: SharedSelections): Handlers {
     decide: decideWith((action) => Object.entries(asked).find(([name]) => name === action)?.[1]),
   })
 }
-export const actionCalled = (name: string): ActionName | undefined => ActionNames.safeParse(name).data
+export const actionCalled = (name: string): ActionName | undefined => Result.getOrUndefined(readAs(ActionNames, name))

@@ -1,6 +1,6 @@
 import { isRefusal, placeFrom, refuse, type Recorded, type Refusal } from '@office/core'
 import { type PdfReader, type PdfMarkup, highlight, underline, strike } from '@office/pdf'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { printOfContent } from '../store/together/transaction.ts'
 import type { ReadAsk, ReadPart } from '../artifacts/served-type.ts'
 
@@ -32,14 +32,18 @@ export function readMarkup(reader: PdfReader, ask: ReadAsk, place: string): Read
     ...(end < items.length ? { next: String(end) } : {}),
   }
 }
-const event = z.object({
-  mark: z.object({ id: z.string(), kind: z.enum(['highlight', 'underline', 'strike']), target: z.string() }),
-  after: z.boolean(),
+const event = Schema.Struct({
+  mark: Schema.Struct({
+    id: Schema.String,
+    kind: Schema.Literals(['highlight', 'underline', 'strike']),
+    target: Schema.String,
+  }),
+  after: Schema.Boolean,
 })
 export function markupSummary(reader: PdfReader, recorded: Recorded) {
   return recorded.edits.flatMap((entry) => {
     if (entry.edit !== highlight.name && entry.edit !== underline.name && entry.edit !== strike.name) return []
-    const { mark, after } = event.parse(entry.recorded)
+    const { mark, after } = Schema.decodeUnknownSync(event)(entry.recorded)
     const page = reader.markup().find((item) => item.id === mark.id)?.page
     return [
       {

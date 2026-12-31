@@ -1,12 +1,11 @@
 import { isRefusal, refuse, type actions, type Refusal } from '@office/core'
 import type { Navigation } from '@office/pdf'
-import type { z } from 'zod'
 import { freshKey } from '../store/together/transaction.ts'
 import { Leases } from '../access/leases.ts'
 import type { Work } from '../artifacts/keeper.ts'
 import { answered, type Answer, type Call } from './handler.ts'
 
-type Motion = Extract<z.output<typeof actions.session.input>['command'], { readonly action: 'pdf.navigate' }>
+type Motion = Extract<(typeof actions.session.input.Type)['command'], { readonly action: 'pdf.navigate' }>
 interface Position {
   readonly session: string
   readonly sequence: number

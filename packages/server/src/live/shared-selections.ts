@@ -1,5 +1,4 @@
 import { isRefusal, refuse, type actions, type Change, type PersonHere, type Refusal } from '@office/core'
-import type { z } from 'zod'
 import { hasRoom } from '../access/leases.ts'
 import { nameOfFile } from '../artifacts/held.ts'
 import type { Opened, Work } from '../artifacts/keeper.ts'
@@ -7,7 +6,7 @@ import type { OpenFile } from '../artifacts/open-file.ts'
 import { listedPeople } from './listed-people.ts'
 import { freshKey, freshId, type Entered } from '../store/together/transaction.ts'
 
-type Command = z.output<typeof actions.session.input>['command']
+type Command = (typeof actions.session.input.Type)['command']
 type Selection = Extract<Command, { readonly action: 'join' | 'observe' | 'select' | 'leave' }>
 export const isSelection = (command: Command) =>
   command.action === 'join' || command.action === 'observe' || command.action === 'select' || command.action === 'leave'

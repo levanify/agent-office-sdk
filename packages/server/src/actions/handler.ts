@@ -1,14 +1,21 @@
 import type { People } from '@agent-access/client'
 import {
+  byDefault,
+  fieldNames,
+  giving,
   isRefusal,
+  issuesIn,
+  readAs,
   refuse,
   type Action,
   type ActionName,
   type ActionKind,
   type ActionParts,
+  type Fields,
   type Refusal,
+  type Unread,
 } from '@office/core'
-import { z } from 'zod'
+import { Result, Schema } from 'effect'
 import type { Looks } from '../artifacts/marks.ts'
 import type { IsOpen, Keeper, Wanted, Work } from '../artifacts/keeper.ts'
 import { Marks } from '../store/look.ts'
@@ -54,10 +61,10 @@ export interface Answer {
   readonly isOnlyALook?: true
 }
 export const answered = (body: Answer['body'], rests: RestsOn): Answer => ({ body, did: { body, rests } })
-const Before = z.object({ body: z.looseObject({}).readonly(), marks: Marks.default([]) })
+const Before = Schema.Struct({ body: giving({}), marks: byDefault(Marks, []) })
 export function doneBefore(did: DidBefore): Answer | Refusal {
-  const its = Before.safeParse(did)
-  return its.success ? its.data : refuse('invalid', 'This was done already')
+  const its = readAs(Before, did)
+  return Result.isSuccess(its) ? its.success : refuse('invalid', 'This was done already')
 }
 export interface Handler<Input> {
   readonly closes?: (input: Input) => string | undefined
@@ -89,13 +96,13 @@ export interface Ready {
   readonly again: (work: Work, call: Call, did: Did) => Promise<Answer | Refusal>
 }
 
-export function explain(error: z.ZodError, known: readonly string[]): string {
-  return error.issues
+export function explain(error: Unread, known: readonly string[]): string {
+  return issuesIn(error)
     .slice(0, 5)
     .map((issue) => {
       const at = issue.path.join('.')
-      if (issue.code === 'unrecognized_keys')
-        return issue.keys
+      if (issue.unknown !== undefined)
+        return issue.unknown
           .map((k) => {
             const near = issue.path.length === 0 ? closest(k, known) : undefined
             return `${at === '' ? '' : `${at}: `}"${k}" is not known${near === undefined ? '' : `. Did you mean "${near}"?`}`
@@ -105,12 +112,12 @@ export function explain(error: z.ZodError, known: readonly string[]): string {
     })
     .join('. ')
 }
-const Enveloped = z.looseObject({
-  changeId: z.string().optional(),
-  request: z.string().optional(),
-  seen: z.array(z.string()).optional(),
-  baseRevision: z.unknown().optional(),
-  reliedOn: z.unknown().optional(),
+const Enveloped = giving({
+  changeId: Schema.optional(Schema.String),
+  request: Schema.optional(Schema.String),
+  seen: Schema.optional(Schema.Array(Schema.String)),
+  baseRevision: Schema.optional(Schema.Unknown),
+  reliedOn: Schema.optional(Schema.Unknown),
 })
 async function confirmed(
   work: Work,
@@ -123,21 +130,21 @@ async function confirmed(
   return answer
 }
 const onlyAPerson = (): Refusal => refuse('not_allowed', 'Only a person can do this, on our own page')
-export function carry<K extends ActionKind, I extends z.ZodObject, O extends z.ZodObject>(
+export function carry<K extends ActionKind, I extends Fields, O extends Fields>(
   action: Action<K, I, O> & ActionParts<I, O>,
-  handler: Handler<NoInfer<z.output<I>>>,
+  handler: Handler<NoInfer<I['Type']>>,
 ): Carried {
-  const run = async (work: Work, call: Call, input: z.output<I>): Promise<Answer | Refusal> =>
+  const run = async (work: Work, call: Call, input: I['Type']): Promise<Answer | Refusal> =>
     action.kind === 'person_only' && call.who.kind !== 'web'
       ? (handler.byAgent?.(work, call, input) ?? onlyAPerson())
       : handler.run(work, call, input)
   return {
     kind: action.kind,
     read: (raw) => {
-      const read = action.input.safeParse(raw)
-      if (!read.success) return refuse('invalid', explain(read.error, Object.keys(action.input.shape)))
-      const input = read.data,
-        { changeId, request, seen, baseRevision: _, reliedOn: __, ...wish } = Enveloped.parse(input)
+      const read = readAs(action.input, raw)
+      if (Result.isFailure(read)) return refuse('invalid', explain(read.failure, fieldNames(action.input)))
+      const input = read.success,
+        { changeId, request, seen, baseRevision: _, reliedOn: __, ...wish } = Schema.decodeUnknownSync(Enveloped)(input)
       return {
         envelope: { changeId, request, seen },
         input,

@@ -1,7 +1,8 @@
 import { Buffer } from 'node:buffer'
 import type { Socket } from 'node:net'
 import { deserialize, serialize } from 'node:v8'
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { oneBy, taking, giving } from '@office/core'
 import type { TaskName } from '../artifacts/workbench.ts'
 
 const tasks: Readonly<Record<TaskName, true>> = {
@@ -31,18 +32,18 @@ const tasks: Readonly<Record<TaskName, true>> = {
   countPages: true,
   password: true,
 }
-export const request = z.strictObject({
-  name: z.string().refine((key) => Object.hasOwn(tasks, key)),
-  takes: z.looseObject({}),
-  pdfPages: z.literal(true).optional(),
+export const request = taking({
+  name: Schema.String.check(Schema.makeFilter((key) => Object.hasOwn(tasks, key))),
+  takes: giving({}),
+  pdfPages: Schema.optional(Schema.Literal(true)),
 })
-const reports = z.array(z.string())
-export const response = z.discriminatedUnion('kind', [
-  z.strictObject({ kind: z.literal('made'), reports, made: z.unknown() }),
-  z.strictObject({ kind: z.literal('failed'), reports }),
-  z.strictObject({ kind: z.literal('refused'), reports, refused: z.string(), message: z.string() }),
+const reports = Schema.Array(Schema.String)
+export const response = oneBy('kind', [
+  taking({ kind: Schema.Literal('made'), reports, made: Schema.Unknown }),
+  taking({ kind: Schema.Literal('failed'), reports }),
+  taking({ kind: Schema.Literal('refused'), reports, refused: Schema.String, message: Schema.String }),
 ])
-export const greeting = z.strictObject({ kind: z.literal('ready') })
+export const greeting = taking({ kind: Schema.Literal('ready') })
 const limit = 512 * 1024 * 1024
 
 export function send(socket: Socket, value: object): void {
@@ -59,7 +60,7 @@ export function send(socket: Socket, value: object): void {
 
 function report(error: unknown): void {
   process.stderr.write(
-    error instanceof z.ZodError ? 'Invalid worker message shape\n' : 'Worker channel could not decode a message\n',
+    Schema.isSchemaError(error) ? 'Invalid worker message shape\n' : 'Worker channel could not decode a message\n',
   )
 }
 

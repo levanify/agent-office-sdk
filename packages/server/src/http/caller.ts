@@ -1,5 +1,5 @@
-import { refuse, type Refusal } from '@office/core'
-import { z } from 'zod'
+import { readAs, refuse, type Refusal } from '@office/core'
+import { Result, Schema } from 'effect'
 import type { Context } from 'hono'
 import { getCookie, setCookie } from 'hono/cookie'
 import { keyFrom } from '../access/visitors.ts'
@@ -45,10 +45,10 @@ export function comesFromElsewhere(c: Context, doors: Doors): Refusal | undefine
     return undefined
   return refuse('not_allowed', 'This request came from another website, so nothing was done')
 }
-const peer = z.object({ peerAddress: z.string() })
+const peer = Schema.Struct({ peerAddress: Schema.String })
 export function addressOf(c: Context, { addressHeader }: Doors): string {
   const said = addressHeader === undefined ? undefined : c.req.header(addressHeader)?.split(',').at(-1)?.trim()
-  return said !== undefined && said !== '' ? said : (peer.safeParse(c.env).data?.peerAddress ?? '')
+  return said !== undefined && said !== '' ? said : (Result.getOrUndefined(readAs(peer, c.env))?.peerAddress ?? '')
 }
 export function asksTooMuch(c: Context, doors: Doors): boolean {
   const key = bearerKey(c, doors) ?? cookieKey(c, doors),

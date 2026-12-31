@@ -1,12 +1,11 @@
 import { isRefusal, refuse, type actions, type Refusal } from '@office/core'
-import type { z } from 'zod'
 import { needs, notThere } from '../access/roles.ts'
 import type { Opened, Work } from '../artifacts/keeper.ts'
 import { sheetFilterView, type FilterState } from '../store/sheet-filter-view.ts'
 import { freshKey } from '../store/together/transaction.ts'
 import type { Answer, Did } from './handler.ts'
 
-type Command = Extract<z.output<typeof actions.session.input>['command'], { readonly action: 'spreadsheet.filterView' }>
+type Command = Extract<(typeof actions.session.input.Type)['command'], { readonly action: 'spreadsheet.filterView' }>
 const lifetime = 20 * 60 * 1000
 const stale = () => refuse('changed_since', 'Inspect the current filter views and workbook revision')
 const unavailable = () => refuse('not_allowed', 'Inspect your own saved filter views in this workbook')

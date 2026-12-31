@@ -1,18 +1,18 @@
 import { AccessError, type Identity, type People } from '@agent-access/client'
 import type { Refusal } from '@office/core'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { door } from '../store/together/door.ts'
 import { DoorShut, type Database, type Visitor } from '../store/together/transaction.ts'
 import { onlyPeopleShare } from './roles.ts'
 import type { Crowd } from './crowd.ts'
 import { aloneOf, isAlone, memberIn, personAlone } from './places.ts'
 
-const Key = z.object({
-  authorization: z.string().optional(),
-  cookie: z.string().optional(),
-  place: z.string().optional(),
+const Key = Schema.Struct({
+  authorization: Schema.optional(Schema.String),
+  cookie: Schema.optional(Schema.String),
+  place: Schema.optional(Schema.String),
 })
-export type Shown = z.infer<typeof Key>
+export type Shown = typeof Key.Type
 export type { Entered } from '../store/together/transaction.ts'
 export interface Place {
   readonly id: string
@@ -118,7 +118,7 @@ export class Visitors {
   }
 
   readonly tellWhatAgentsDo = async (key: string, done: Parameters<People['record']>[1]): Promise<void> => {
-    const shown = Key.parse(JSON.parse(key))
+    const shown = Schema.decodeUnknownSync(Key)(JSON.parse(key))
     if (shown.authorization === undefined) return
     if (!this.#agents.has(shown.authorization)) await this.#agent(shown, shown.authorization)
     const its = this.#agents.get(shown.authorization)
@@ -137,7 +137,7 @@ export class Visitors {
   }
 
   async #known(key: string): Promise<Known> {
-    const shown = Key.parse(JSON.parse(key)),
+    const shown = Schema.decodeUnknownSync(Key)(JSON.parse(key)),
       found = await surely(() => this.#who(shown))
     if (found === undefined) throw new DoorShut('no_session')
     return { ...found, asked: shown.place }

@@ -1,5 +1,5 @@
 import { isRefusal, refuse, type Refusal } from '@office/core'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import type { About, Work } from '../artifacts/keeper.ts'
 import { lostIn } from '../artifacts/link-states.ts'
 import { paperOf } from '../artifacts/paper.ts'
@@ -8,7 +8,7 @@ import { change } from '../store/change.ts'
 import { person } from '../store/person.ts'
 import type { Found, Input } from './file-reading.ts'
 
-const page = z.tuple([z.int().nonnegative(), z.string()])
+const page = Schema.Tuple([Schema.Natural, Schema.String])
 const examined = 24
 export async function authorHistory(work: Work, about: About, input: Input, place: string): Promise<Found | Refusal> {
   if (about.row.type !== 'spreadsheet' || about.draft !== undefined)
@@ -17,7 +17,8 @@ export async function authorHistory(work: Work, about: About, input: Input, plac
   const since = input.since ?? 0
   if (since > revision || revision > about.row.revision)
     return refuse('invalid', 'Choose an existing range of revisions')
-  const [to, address] = input.after === undefined ? [revision, place] : page.parse(JSON.parse(input.after))
+  const [to, address] =
+    input.after === undefined ? [revision, place] : Schema.decodeUnknownSync(page)(JSON.parse(input.after))
   if (!/(?:^|!)\$?[A-Z]{1,3}\$?[1-9][0-9]*$/i.test(address) || address.includes(':'))
     return refuse('invalid', 'Choose one cell, such as Sheet1!A1')
   const after = Math.max(since, to - examined),
@@ -78,6 +79,6 @@ export async function authorHistory(work: Work, about: About, input: Input, plac
     }
   })
   const { next } = read.made
-  const more = next !== undefined && page.parse(JSON.parse(next))[0] > since
+  const more = next !== undefined && Schema.decodeUnknownSync(page)(JSON.parse(next))[0] > since
   return { revision, body: { changes, ...(more ? { next } : {}) } }
 }

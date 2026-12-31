@@ -1,7 +1,7 @@
 import { createPrivateKey } from 'node:crypto'
 import { open, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { ownMigrations } from '../store/db/migrate.ts'
 import { forgetArrived, isHere, loadRows, openArrived, type Arriving, type Batch } from '../store/db/moving-in.ts'
 import { CannotMove } from '../store/db/moving-out.ts'
@@ -22,8 +22,8 @@ export interface MovedIn {
   readonly receipt: string
   readonly restricted: number
 }
-const json = <T>(schema: z.ZodType<T>, bytes: Uint8Array): T =>
-  schema.parse(JSON.parse(Buffer.from(bytes).toString('utf8')))
+const json = <T>(schema: Schema.Codec<T, unknown>, bytes: Uint8Array): T =>
+  Schema.decodeUnknownSync(schema)(JSON.parse(Buffer.from(bytes).toString('utf8')))
 
 async function readKeys(from: string, privateKey: string) {
   const text = await ifThere(readFile(join(from, keysFile), 'utf8'))
@@ -32,8 +32,8 @@ async function readKeys(from: string, privateKey: string) {
       'no_archive',
       `There is no ${keysFile} in ${from}. It comes apart from the archive. Put both into one folder`,
     )
-  const { archive, organisation, sealed } = KeysOutside.parse(JSON.parse(text)),
-    inside = KeysInside.parse(JSON.parse(openedWith(createPrivateKey(privateKey), archive, sealed)))
+  const { archive, organisation, sealed } = Schema.decodeUnknownSync(KeysOutside)(JSON.parse(text)),
+    inside = Schema.decodeUnknownSync(KeysInside)(JSON.parse(openedWith(createPrivateKey(privateKey), archive, sealed)))
   return { archive, organisation, ...inside, locks: inside.locks.map((l) => Buffer.from(l, 'base64')) }
 }
 type Keys = Awaited<ReturnType<typeof readKeys>>

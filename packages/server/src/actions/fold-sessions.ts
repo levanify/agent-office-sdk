@@ -1,11 +1,11 @@
-import { isRefusal, refuse, type actions, type Refusal } from '@office/core'
-import { z } from 'zod'
+import { readAs, isRefusal, refuse, type actions, type Refusal } from '@office/core'
+import { Result, Schema } from 'effect'
 import { Leases } from '../access/leases.ts'
 import type { Work } from '../artifacts/keeper.ts'
 import { freshKey } from '../store/together/transaction.ts'
 import { answered, type Answer, type Call } from './handler.ts'
 
-type Command = Extract<z.output<typeof actions.session.input>['command'], { readonly action: 'document.collapse' }>
+type Command = Extract<(typeof actions.session.input.Type)['command'], { readonly action: 'document.collapse' }>
 interface Change {
   readonly id: string
   readonly folded: boolean
@@ -54,7 +54,7 @@ function advance(
     ? { ...next, past: past.slice(0, -1), future: [...future, change] }
     : { ...next, future: future.slice(0, -1), past: [...past, change] }
 }
-const heading = z.object({ id: z.string(), depth: z.number(), parent: z.string().optional() })
+const heading = Schema.Struct({ id: Schema.String, depth: Schema.Finite, parent: Schema.optional(Schema.String) })
 export function foldSessions() {
   const sessions = new Leases<State>()
   return (work: Work, call: Call, id: string, command: Command): Answer | Refusal => {
@@ -75,8 +75,8 @@ export function foldSessions() {
     if (isRefusal(outline)) return outline
     if (outline.next !== undefined) return refuse('unsupported', 'This outline has more than 5,000 entries')
     const headings = (outline.outline ?? []).flatMap((entry) => {
-      const parsed = heading.safeParse(entry)
-      return parsed.success ? [parsed.data] : []
+      const parsed = readAs(heading, entry)
+      return Result.isSuccess(parsed) ? [parsed.success] : []
     })
     const ids = new Set(headings.map((h) => h.id))
     const next: State | Refusal =

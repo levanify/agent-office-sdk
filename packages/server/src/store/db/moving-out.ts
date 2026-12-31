@@ -1,4 +1,5 @@
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { date } from '@office/core'
 import { onceConnected, type Connected } from './connected.ts'
 import type { OutsideList } from './outside-list.ts'
 import { writeOutside } from './taken-away.ts'
@@ -26,27 +27,25 @@ export class CannotMove extends Error {
     this.reason = reason
   }
 }
-const Standing = z
-  .object({
-    name: z.string(),
-    made_at: z.string(),
-    closed_for: z.string().nullable(),
-    code: z.string().nullable(),
-    goes_from: z.date().nullable(),
-    waits: z.boolean().nullable(),
-    archive: z.string().nullable(),
-    opening: z.string().nullable(),
-    receipt: z.string().nullable(),
-  })
-  .readonly()
-export type Standing = z.infer<typeof Standing>
+const Standing = Schema.Struct({
+  name: Schema.String,
+  made_at: Schema.String,
+  closed_for: Schema.NullOr(Schema.String),
+  code: Schema.NullOr(Schema.String),
+  goes_from: Schema.NullOr(date),
+  waits: Schema.NullOr(Schema.Boolean),
+  archive: Schema.NullOr(Schema.String),
+  opening: Schema.NullOr(Schema.String),
+  receipt: Schema.NullOr(Schema.String),
+})
+export type Standing = typeof Standing.Type
 async function standing(client: Connected, organisation: string): Promise<Standing> {
   const { rows } = await client.query({
     text: 'select o.name, o.made_at::text, o.closed_for, m.code, m.goes_from, m.goes_from > now() as waits, m.archive, m.opening, m.receipt from organisation o left join move_out m on m.organisation_id = o.id where o.id = $1 for update of o',
     values: [organisation],
   })
   if (rows.length === 0) throw new CannotMove('not_here', `There is no organisation ${organisation} here`)
-  return Standing.parse(rows[0])
+  return Schema.decodeUnknownSync(Standing)(rows[0])
 }
 const inWords = (at: Date): string => at.toISOString().slice(0, 16).replace('T', ' ')
 export const beginCopying = (owner: string, organisation: string): Promise<{ readonly code: string }> =>
@@ -130,11 +129,11 @@ export const closeForGood = (
     return its.opening
   })
 
-const Named = z.object({ name: z.string() }),
-  Row = z.object({ row: z.string(), artifact: z.string().nullable() }).readonly()
-const Artifact = z.object({ id: z.string(), gone: z.boolean() }),
-  Use = z.object({ source: z.string(), artifact: z.string() })
-export type MovingRow = z.infer<typeof Row>
+const Named = Schema.Struct({ name: Schema.String }),
+  Row = Schema.Struct({ row: Schema.String, artifact: Schema.NullOr(Schema.String) })
+const Artifact = Schema.Struct({ id: Schema.String, gone: Schema.Boolean }),
+  Use = Schema.Struct({ source: Schema.String, artifact: Schema.String })
+export type MovingRow = typeof Row.Type
 export interface Source {
   readonly migrations: readonly string[]
   readonly organisation: { readonly id: string; readonly name: string; readonly made_at: string }
@@ -154,7 +153,7 @@ const columnsOf = async (
       text: `select attname as name from pg_attribute where attrelid = $1::regclass and attnum > 0 and not attisdropped and ${{ given: "attgenerated = '' and attidentity = ''", 'made by the database': "(attgenerated <> '' or attidentity <> '')", 'counted up': "attidentity <> ''" }[which]} order by attnum`,
       values: [`public."${table}"`],
     })
-  ).rows.map((r) => Named.parse(r).name)
+  ).rows.map((r) => Schema.decodeUnknownSync(Named)(r).name)
 export async function rowText(client: Connected, table: Travels): Promise<string> {
   const made = await columnsOf(client, table, 'made by the database')
   return `(to_jsonb(t)${made.map((name) => ` - '${name}'`).join('')})`
@@ -167,12 +166,13 @@ export const readingOut = <T>(owner: string, organisation: string, use: (source:
     async (client) => {
       await client.query("set local timezone = 'UTC'")
       const asked = async <R>(
-        schema: z.ZodType<R>,
+        schema: Schema.Codec<R, unknown>,
         text: string,
         values: readonly string[] = [organisation],
-      ): Promise<readonly R[]> => (await client.query({ text, values: [...values] })).rows.map((r) => schema.parse(r))
+      ): Promise<readonly R[]> =>
+        (await client.query({ text, values: [...values] })).rows.map((r) => Schema.decodeUnknownSync(schema)(r))
       const [its] = await asked(
-        z.object({ id: z.string(), name: z.string(), made_at: z.string() }),
+        Schema.Struct({ id: Schema.String, name: Schema.String, made_at: Schema.String }),
         'select id, name, made_at::text from organisation where id = $1',
       )
       if (its === undefined) throw new CannotMove('not_here', `There is no organisation ${organisation} here`)
@@ -198,7 +198,9 @@ export const readingOut = <T>(owner: string, organisation: string, use: (source:
             : `select (${[await rowText(client, table), changedOnTheWay[table]].filter((part) => part !== undefined).join(' || ')})::text as row, ${ownFile} as artifact from "${table}" t where t.organisation_id = $1${counted === undefined ? '' : ` order by t."${counted}"`}`
         await client.query({ text: `declare going cursor for ${text}`, values: [organisation] })
         for (;;) {
-          const some = (await client.query(`fetch ${atOnce} from going`)).rows.map((r) => Row.parse(r))
+          const some = (await client.query(`fetch ${atOnce} from going`)).rows.map((r) =>
+            Schema.decodeUnknownSync(Row)(r),
+          )
           if (some.length === 0) break
           yield some
         }

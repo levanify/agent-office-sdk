@@ -1,6 +1,6 @@
-import { isRefusal, refuse, type Refusal } from '@office/core'
+import { isRefusal, issuesIn, readAs, refuse, type Refusal } from '@office/core'
 import type { Context } from 'hono'
-import { z } from 'zod'
+import { Result, type Schema } from 'effect'
 import { jsonFrom } from '../access/json-from.ts'
 import { limits } from '../access/limits.data.ts'
 
@@ -61,15 +61,15 @@ export async function jsonOf(c: Context, most: number = limits.bytes.request): P
   if (isRefusal(bytes)) return bytes
   return jsonFrom(bytes)
 }
-export async function readAs<T>(c: Context, schema: z.ZodType<T>): Promise<T | Refusal> {
+export async function bodyAs<T>(c: Context, schema: Schema.Codec<T, unknown>): Promise<T | Refusal> {
   const raw = await jsonOf(c)
   if (isRefusal(raw)) return raw
-  const read = schema.safeParse(raw)
-  return read.success
-    ? read.data
+  const read = readAs(schema, raw)
+  return Result.isSuccess(read)
+    ? read.success
     : refuse(
         'invalid',
-        read.error.issues
+        issuesIn(read.failure)
           .slice(0, 5)
           .map((i) => `${i.path.join('.')}: ${i.message}`)
           .join('. '),

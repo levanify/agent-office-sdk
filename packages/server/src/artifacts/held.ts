@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { deflateRawSync, inflateRawSync } from 'node:zlib'
 import { ChangeId, Recorded, RequestId, Revision, type Change, type Place } from '@office/core'
 import type { ChangeRow } from '../store/change.ts'
@@ -31,25 +32,25 @@ export function written(recorded: Recorded): Written {
   return { bytes: deflateRawSync(text, { level: 1 }), weight: weightOfChange(text.length) }
 }
 export const unpacked = (bytes: Uint8Array): Recorded =>
-  Recorded.parse(JSON.parse(inflateRawSync(bytes).toString('utf8')))
+  Schema.decodeUnknownSync(Recorded)(JSON.parse(inflateRawSync(bytes).toString('utf8')))
 export function changeFrom(row: ChangeRow, names: ReadonlyMap<string, string>): Weighed {
   const text = inflateRawSync(row.recorded)
   return {
-    change: changeOf(row, names, Recorded.parse(JSON.parse(text.toString('utf8')))),
+    change: changeOf(row, names, Schema.decodeUnknownSync(Recorded)(JSON.parse(text.toString('utf8')))),
     weight: weightOfChange(text.length),
   }
 }
 const changeOf = (row: ChangeRow, names: ReadonlyMap<string, string>, recorded: Recorded): Change => ({
-  id: ChangeId.parse(row.id),
-  revision: Revision.parse(row.revision),
+  id: Schema.decodeUnknownSync(ChangeId)(row.id),
+  revision: Schema.decodeUnknownSync(Revision)(row.revision),
   changeId: row.change_id,
   by: row.person_id,
   byName: names.get(row.person_id) ?? 'Someone',
   via: row.via,
   session: row.connection,
   at: row.at.toISOString(),
-  requestId: RequestId.parse(row.request_id),
-  undoes: row.undoes.map((id) => ChangeId.parse(id)),
+  requestId: Schema.decodeUnknownSync(RequestId)(row.request_id),
+  undoes: row.undoes.map((id) => Schema.decodeUnknownSync(ChangeId)(id)),
   says: row.says,
   recorded,
 })

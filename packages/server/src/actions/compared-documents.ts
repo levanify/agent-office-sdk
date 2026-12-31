@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { ArtifactId, isRefusal, refuse, type Refusal } from '@office/core'
 import { needs, notThere } from '../access/roles.ts'
 import type { Start } from '../artifacts/begin.ts'
@@ -71,7 +72,7 @@ export async function comparedContent(
     kind: 'compared',
     left: await paperOf(work, left),
     right: await paperOf(work, right),
-    from: ArtifactId.parse(right.row.id),
+    from: Schema.decodeUnknownSync(ArtifactId)(right.row.id),
     title,
     author: { id: who.person_id, name: who.person },
   }))

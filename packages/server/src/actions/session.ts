@@ -2,14 +2,13 @@ import { sheetFilters } from './sheet-filters.ts'
 import { pdfSessions } from './pdf-sessions.ts'
 import { foldSessions } from './fold-sessions.ts'
 import { actions, isRefusal, refuse, type Refusal } from '@office/core'
-import type { z } from 'zod'
 import { Leases } from '../access/leases.ts'
 import { needs, notThere } from '../access/roles.ts'
 import { freshKey } from '../store/together/transaction.ts'
 import { isSelection, type SharedSelections } from '../live/shared-selections.ts'
 import { answered, doneBefore, carry, type Answer, type Call, type Carried } from './handler.ts'
 
-type Command = z.output<typeof actions.session.input>['command']
+type Command = (typeof actions.session.input.Type)['command']
 interface Show {
   readonly host: string
   readonly session: string

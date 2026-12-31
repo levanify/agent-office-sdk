@@ -1,6 +1,6 @@
 import { isRefusal, placeFrom, refuse, type Recorded, type Refusal } from '@office/core'
 import type { PdfReader } from '@office/pdf'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { printOfContent } from '../store/together/transaction.ts'
 import type { ReadAsk, ReadPart } from '../artifacts/served-type.ts'
 
@@ -34,12 +34,12 @@ export function readReviews(reader: PdfReader, ask: ReadAsk, place: string): Rea
     ...(end < items.length ? { next: String(end) } : {}),
   }
 }
-const event = z.object({ entry: z.object({ annotation: z.string() }), adding: z.boolean() })
+const event = Schema.Struct({ entry: Schema.Struct({ annotation: Schema.String }), adding: Schema.Boolean })
 export function reviewSummary(reader: PdfReader, recorded: Recorded) {
   const items = new Map(reader.reviews().map((item) => [item.annotation, item.page]))
   return recorded.edits.flatMap(({ edit, recorded }) => {
     if (edit !== 'replyAnnotation' && edit !== 'reviewAnnotation') return []
-    const { entry, adding } = event.parse(recorded)
+    const { entry, adding } = Schema.decodeUnknownSync(event)(recorded)
     const page = items.get(entry.annotation)
     return [
       {

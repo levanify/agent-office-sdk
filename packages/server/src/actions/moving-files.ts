@@ -1,4 +1,5 @@
-import { isRefusal, PersonId, refuse, type Refusal, type Role } from '@office/core'
+import { Result } from 'effect'
+import { readAs, isRefusal, PersonId, refuse, type Refusal, type Role } from '@office/core'
 import { notThere, roleFrom } from '../access/roles.ts'
 import { restOf, stillStands } from '../access/still-stands.ts'
 import { paperOf } from '../artifacts/paper.ts'
@@ -48,7 +49,7 @@ export function snapshotOf(desk: Desk, key: string, id: string): Promise<Snapsho
       const hasControls = role === 'owner' && about.type.edits.some((edit) => edit.role === 'owner')
       const ownerControls = hasControls && who.kind === 'web' && !who.only_reads
       const projection = hasControls && !ownerControls ? 'editor' : role
-      const editingAs = who.only_reads ? undefined : PersonId.safeParse(who.person_id).data
+      const editingAs = who.only_reads ? undefined : Result.getOrUndefined(readAs(PersonId, who.person_id))
       const sent = await work.apart('send', projection, async () => {
         const of = await paperOf(work, about)
         return { takes: { of, role: projection, editingAs }, revision: of.revision }

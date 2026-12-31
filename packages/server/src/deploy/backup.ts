@@ -2,23 +2,23 @@ import { createHash } from 'node:crypto'
 import { createReadStream } from 'node:fs'
 import { copyFile, mkdir, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { atOneMoment } from '../store/db/one-moment.ts'
 import { dump, toolsInContainer, type PostgresTools } from './postgres-tools.ts'
 
-const Kept = z
-  .object({ path: z.string().regex(/^(?!\.{1,2}\/)[\w.@|:-]+(?:\/[\w-]+)+$/), size: z.number(), print: z.string() })
-  .readonly()
-export const Backup = z
-  .object({
-    form: z.literal(1),
-    at: z.string(),
-    generation: z.string(),
-    database: z.object({ size: z.number(), print: z.string() }).readonly(),
-    files: z.array(Kept).readonly(),
-  })
-  .readonly()
-export type Backup = z.infer<typeof Backup>
+const Kept = Schema.Struct({
+  path: Schema.String.check(Schema.isPattern(/^(?!\.{1,2}\/)[\w.@|:-]+(?:\/[\w-]+)+$/)),
+  size: Schema.Finite,
+  print: Schema.String,
+})
+export const Backup = Schema.Struct({
+  form: Schema.Literal(1),
+  at: Schema.String,
+  generation: Schema.String,
+  database: Schema.Struct({ size: Schema.Finite, print: Schema.String }),
+  files: Schema.Array(Kept),
+})
+export type Backup = typeof Backup.Type
 export interface BackupOptions {
   readonly owner: string
   readonly files: string
@@ -42,7 +42,7 @@ export async function printOfFile(file: string): Promise<{ readonly size: number
   const hash = createHash('sha256')
   let size = 0
   for await (const part of createReadStream(file)) {
-    const bytes = z.instanceof(Uint8Array).parse(part)
+    const bytes = Schema.decodeUnknownSync(Schema.instanceOf(Uint8Array))(part)
     hash.update(bytes)
     size += bytes.length
   }
@@ -53,7 +53,7 @@ export const ifThere = <T>(what: Promise<T>): Promise<T | undefined> =>
     if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'ENOENT') return undefined
     throw error
   })
-async function keep(from: string, to: string, path: string): Promise<z.infer<typeof Kept> | undefined> {
+async function keep(from: string, to: string, path: string): Promise<typeof Kept.Type | undefined> {
   const at = join(to, path)
   await mkdir(dirname(at), { recursive: true })
   if ((await ifThere(stat(at))) === undefined) {
@@ -75,7 +75,7 @@ export async function makeBackup({ owner, files, to, tools = toolsInContainer() 
         await dump(tools, owner, moment.snapshot, dumped)
         return moment
       }),
-      kept: z.infer<typeof Kept>[] = [],
+      kept: (typeof Kept.Type)[] = [],
       missing: string[] = []
     for (const path of now.paths) {
       const its = await keep(files, join(half, filesFolder), path)
@@ -104,5 +104,5 @@ export async function makeBackup({ owner, files, to, tools = toolsInContainer() 
 export const readBackup = async (from: string): Promise<Backup> => {
   const text = await ifThere(readFile(join(from, listFile), 'utf8'))
   if (text === undefined) throw new CannotBackUp('no_backup', `There is no finished backup in ${from}`)
-  return Backup.parse(JSON.parse(text))
+  return Schema.decodeUnknownSync(Backup)(JSON.parse(text))
 }

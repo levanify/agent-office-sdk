@@ -1,13 +1,13 @@
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { withClient } from './connected.ts'
 import type { Since } from './outside-list.ts'
 import { count } from './table.ts'
 import { takeAwayAgain } from './taken-away.ts'
 
-const Count = z.object({ count }),
-  Text = z.object({ text: z.string() }),
-  Access = z.object({ access: z.unknown() })
-const counted = (rows: readonly unknown[]): number => Count.parse(rows[0]).count
+const Count = Schema.Struct({ count }),
+  Text = Schema.Struct({ text: Schema.String }),
+  Access = Schema.Struct({ access: Schema.Unknown })
+const counted = (rows: readonly unknown[]): number => Schema.decodeUnknownSync(Count)(rows[0]).count
 const beside = (owner: string, name: string): string => {
   const at = new URL(owner)
   at.pathname = `/${name}`
@@ -76,25 +76,28 @@ export const dropBefore = (owner: string): Promise<readonly string[]> =>
         text: "select datname as text from pg_database where starts_with(datname, $1) and right(datname, 14) ~ '^[0-9]{14}$' and length(datname) = length($1) + 14",
         values: [`${nameIn(owner)}_before_`],
       }),
-      names = rows.map((r) => Text.parse(r).text)
+      names = rows.map((r) => Schema.decodeUnknownSync(Text)(r).text)
     for (const name of names) await client.query(`drop database "${name}" with (force)`)
     return names
   })
 export const migrationsIn = (owner: string): Promise<readonly string[]> =>
   withClient(owner, async (client) =>
-    (await client.query('select name as text from migration order by name')).rows.map((r) => Text.parse(r).text),
+    (await client.query('select name as text from migration order by name')).rows.map(
+      (r) => Schema.decodeUnknownSync(Text)(r).text,
+    ),
   )
 export const generationIn = (owner: string): Promise<string> =>
   withClient(
     owner,
-    async (client) => Text.parse((await client.query('select generation as text from installation')).rows[0]).text,
+    async (client) =>
+      Schema.decodeUnknownSync(Text)((await client.query('select generation as text from installation')).rows[0]).text,
   )
 
 export const accessIn = (owner: string): Promise<unknown> =>
   withClient(
     owner,
     async (client) =>
-      Access.parse(
+      Schema.decodeUnknownSync(Access)(
         (
           await client.query(`select jsonb_build_object(
   'grants', (select coalesce(jsonb_agg(jsonb_build_object('o', organisation_id, 'at', coalesce(workspace_id, artifact_id), 'whom', principal, 'role', role)), '[]') from "grant"),

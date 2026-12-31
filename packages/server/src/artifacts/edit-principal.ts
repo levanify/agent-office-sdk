@@ -1,4 +1,14 @@
-import { PersonId, isRefusal, refuse, type Guard, type EditPrincipal, type Refusal, type Role } from '@office/core'
+import { Result } from 'effect'
+import {
+  readAs,
+  PersonId,
+  isRefusal,
+  refuse,
+  type Guard,
+  type EditPrincipal,
+  type Refusal,
+  type Role,
+} from '@office/core'
 import { boundPrincipal, type BoundEditor } from './bound-editor.ts'
 import { member } from '../store/member.ts'
 import type { Opened, Work } from './keeper.ts'
@@ -22,8 +32,8 @@ export async function checkedEditor(
   opened?: Opened,
 ): Promise<BoundEditor | Refusal> {
   const { who, organisation } = work.asking
-  const id = PersonId.safeParse(who?.person_id)
-  if (who === undefined || !id.success || who.only_reads || who.organisation_id !== organisation)
+  const id = readAs(PersonId, who?.person_id)
+  if (who === undefined || Result.isFailure(id) || who.only_reads || who.organisation_id !== organisation)
     return refuse('not_allowed', 'A current organization member must make this change')
   const human = via === 'web' && who.kind === 'web'
   if (manages && (!human || role !== 'owner'))
@@ -36,7 +46,7 @@ export async function checkedEditor(
       return refuse('changed_since', 'Permissions changed on the live file. Start a fresh draft')
   }
   return {
-    person: id.data,
+    person: id.success,
     role,
     via: human ? 'person' : 'agent',
     ...(manages ? { members: (await work.tx.all(member.active, {})).map((person) => person.person_id) } : {}),
@@ -45,20 +55,20 @@ export async function checkedEditor(
 
 export async function reviewingAs(work: Work, main: Opened): Promise<EditPrincipal | Refusal> {
   const who = work.asking.who
-  const id = PersonId.safeParse(main.agreed?.id ?? who?.person_id)
+  const id = readAs(PersonId, main.agreed?.id ?? who?.person_id)
   if (
     who === undefined ||
     who.organisation_id !== work.asking.organisation ||
-    !id.success ||
+    Result.isFailure(id) ||
     main.role === undefined ||
-    (main.agreed !== undefined && !(await work.tx.all(member.active, {})).some((p) => p.person_id === id.data))
+    (main.agreed !== undefined && !(await work.tx.all(member.active, {})).some((p) => p.person_id === id.success))
   )
     return refuse('not_allowed', 'A current file editor must review the proposed changes')
   return {
-    person: id.data,
+    person: id.success,
     role: main.role,
     via: main.agreed !== undefined || who.kind === 'web' ? 'person' : 'agent',
     review: true,
-    member: (person) => person === id.data,
+    member: (person) => person === id.success,
   }
 }

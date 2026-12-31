@@ -1,5 +1,6 @@
 import type { Connected } from './connected.ts'
-import { z } from 'zod'
+import { Result, Schema } from 'effect'
+import { date, readAs } from '@office/core'
 import { FairLine, type Shares } from './fair-line.ts'
 import { queries } from './postgres.ts'
 import { Sessions } from './open-pool.ts'
@@ -18,28 +19,26 @@ export interface Transaction {
   readonly one: <Name extends string, Row>(ask: Ask<Name, Row>, values: Values<Name>) => Promise<Row | undefined>
   readonly tell: <Name extends string>(tell: Tell<Name>, values: Values<Name>) => Promise<number>
 }
-export const Entered = z
-  .object({
-    organisation_id: z.string(),
-    organisation: z.string(),
-    person_id: z.string(),
-    person: z.string(),
-    colour: z.string(),
-    session_id: z.string(),
-    app: z.string(),
-    app_name: z.string(),
-    kind: z.enum(['web', 'agent']),
-    only_reads: z.boolean(),
-    administrator: z.boolean(),
-    own: z.string(),
-    generation: z.string(),
-    is_new: z.boolean(),
-    plan: z.string().nullable(),
-    plan_ends_at: z.date().nullable(),
-    requests: z.number().nullable(),
-  })
-  .readonly()
-export type Entered = z.infer<typeof Entered>
+export const Entered = Schema.Struct({
+  organisation_id: Schema.String,
+  organisation: Schema.String,
+  person_id: Schema.String,
+  person: Schema.String,
+  colour: Schema.String,
+  session_id: Schema.String,
+  app: Schema.String,
+  app_name: Schema.String,
+  kind: Schema.Literals(['web', 'agent']),
+  only_reads: Schema.Boolean,
+  administrator: Schema.Boolean,
+  own: Schema.String,
+  generation: Schema.String,
+  is_new: Schema.Boolean,
+  plan: Schema.NullOr(Schema.String),
+  plan_ends_at: Schema.NullOr(date),
+  requests: Schema.NullOr(Schema.Finite),
+})
+export type Entered = typeof Entered.Type
 interface Named {
   readonly id: string
   readonly name: string
@@ -61,28 +60,24 @@ export interface Greeter {
   readonly behind: (database: Database, addressKey: string) => Promise<Visitor>
   readonly begins: (tx: Transaction) => Promise<void>
 }
-export const Use = z
-  .object({
-    organisation: z.string(),
-    app: z.string(),
-    action: z.string(),
-    door: z.enum(['http', 'mcp']),
-    version: z.string(),
-    last_on: z.string(),
-  })
-  .readonly()
-export type Use = z.infer<typeof Use>
-export const Taken = z
-  .object({
-    id: z.string(),
-    what: z.string(),
-    about: z.string(),
-    asked: z.unknown(),
-    claim: z.string(),
-    organisation_id: z.string(),
-  })
-  .readonly()
-export type Taken = z.infer<typeof Taken>
+export const Use = Schema.Struct({
+  organisation: Schema.String,
+  app: Schema.String,
+  action: Schema.String,
+  door: Schema.Literals(['http', 'mcp']),
+  version: Schema.String,
+  last_on: Schema.String,
+})
+export type Use = typeof Use.Type
+export const Taken = Schema.Struct({
+  id: Schema.String,
+  what: Schema.String,
+  about: Schema.String,
+  asked: Schema.Unknown,
+  claim: Schema.String,
+  organisation_id: Schema.String,
+})
+export type Taken = typeof Taken.Type
 
 export interface Holder {
   readonly organisation: string
@@ -101,10 +96,10 @@ export class DoorShut extends Error {
     this.names = names.join(':')
   }
 }
-const Coded = z.object({ code: z.string().optional(), message: z.string() })
+const Coded = Schema.Struct({ code: Schema.optional(Schema.String), message: Schema.String })
 const said = (error: unknown): { readonly code: string; readonly message: string } => {
-  const read = Coded.safeParse(error)
-  return { code: read.data?.code ?? '', message: read.data?.message ?? '' }
+  const read = readAs(Coded, error)
+  return { code: Result.getOrUndefined(read)?.code ?? '', message: Result.getOrUndefined(read)?.message ?? '' }
 }
 export const isClash = (error: unknown): boolean => ['40P01', '40001', '23505'].includes(said(error).code)
 const explained = (error: unknown): unknown =>
@@ -112,10 +107,10 @@ const explained = (error: unknown): unknown =>
 export class CommitUnknown extends Error {}
 export class NotConnected extends Error {}
 
-const Revocation = z.object({ marked: z.boolean().nullable() })
+const Revocation = Schema.Struct({ marked: Schema.NullOr(Schema.Boolean) })
 async function tookAway(client: Connected): Promise<boolean> {
   const { rows } = await client.query("select current_setting('office.taken_away', true) = 'yes' as marked")
-  return Revocation.parse(rows[0]).marked === true
+  return Schema.decodeUnknownSync(Revocation)(rows[0]).marked === true
 }
 const ordered = <Name extends string>(query: Query<Name>, values: Values<Name>): readonly Value[] =>
   query.names.map((name) => values[name])
@@ -126,7 +121,7 @@ function transaction(client: Connected): Transaction {
       throw explained(error)
     })
   const all: Transaction['all'] = async (ask, values) =>
-    (await run(ask.run, values)).rows.map((row) => ask.gives.parse(row))
+    (await run(ask.run, values)).rows.map((row) => Schema.decodeUnknownSync(ask.gives)(row))
   return {
     all,
     one: async (ask, values) => (await all(ask, values))[0],
@@ -203,7 +198,7 @@ export class Database {
           .catch((error: unknown) => {
             throw explained(error)
           })
-        const who = Entered.parse(entered.rows[0])
+        const who = Schema.decodeUnknownSync(Entered)(entered.rows[0])
         this.#remember(key, who)
         const tx = transaction(client)
         if (who.is_new) await this.#greeter.begins(tx)
@@ -231,7 +226,9 @@ export class Database {
   }
   whoUses(days: number): Promise<readonly Use[]> {
     return this.#within(this.#work, async (client) =>
-      z.array(Use).parse((await client.query({ text: 'select * from door.who_uses($1)', values: [days] })).rows),
+      Schema.decodeUnknownSync(Schema.Array(Use))(
+        (await client.query({ text: 'select * from door.who_uses($1)', values: [days] })).rows,
+      ),
     )
   }
   stoppedTyping(organisation: string, file: string, holds: readonly string[]): Promise<void> {
@@ -247,7 +244,7 @@ export class Database {
   nextJob(kinds: readonly string[]): Promise<Taken | undefined> {
     return this.#within(this.#work, async (client) => {
       const [row] = (await client.query({ text: 'select * from door.next_job($1)', values: [kinds] })).rows
-      return row === undefined ? undefined : Taken.parse(row)
+      return row === undefined ? undefined : Schema.decodeUnknownSync(Taken)(row)
     })
   }
   onWith<T>(job: Taken, run: (tx: Transaction) => Promise<T>): Promise<T> {

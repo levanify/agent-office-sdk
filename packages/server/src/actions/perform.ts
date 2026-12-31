@@ -1,5 +1,5 @@
-import { z } from 'zod'
-import { isRefusal, refuse, type ActionName, type Refusal } from '@office/core'
+import { Result, Schema } from 'effect'
+import { giving, readAs, isRefusal, refuse, type ActionName, type Refusal } from '@office/core'
 import { NeedsDraft, NeedsPerson, type Opener, type Work } from '../artifacts/keeper.ts'
 import { changesFiles } from '../access/licence-rule.ts'
 import { notThere } from '../access/roles.ts'
@@ -67,8 +67,8 @@ function mayCall(ready: Ready, kind: string, who: Entered): Refusal | undefined 
     : refuse('invalid', `Begin your changeId with "${who.generation}-"`)
 }
 
-const OurId = z.string().regex(/^[a-z]{1,2}_[0-9A-Za-z]{22}$/),
-  About = z.looseObject({ id: OurId })
+const OurId = Schema.String.check(Schema.isPattern(/^[a-z]{1,2}_[0-9A-Za-z]{22}$/)),
+  About = giving({ id: OurId })
 export async function perform(
   desk: Desk,
   caller: Caller,
@@ -78,7 +78,8 @@ export async function perform(
 ): Promise<Reply | Refusal> {
   const from = performance.now(),
     ended = async (outcome: Done['outcome'], reply?: Reply | Refusal): Promise<void> => {
-      const item = (About.safeParse(reply).data ?? About.safeParse(raw).data)?.id ?? null
+      const item =
+        (Result.getOrUndefined(readAs(About, reply)) ?? Result.getOrUndefined(readAs(About, raw)))?.id ?? null
       await desk.tellWhatAgentsDo(caller.key, {
         action: name,
         outcome,

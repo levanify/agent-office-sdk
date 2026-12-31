@@ -1,29 +1,34 @@
 import { createHash } from 'node:crypto'
 import { appendFile, mkdir, open, readFile, rename, writeFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
-import { z } from 'zod'
+import { Result, Schema } from 'effect'
+import { readAs } from '@office/core'
 import type { Bucket } from './bucket.ts'
 
-export const Taken = z
-  .object({
-    what: z.enum(['deleted', 'moved', 'back', 'grant', 'role', 'restricted', 'file_moved', 'file', 'begins', 'gap']),
-    organisation: z.string(),
-    about: z.string(),
-    whose: z.string().nullable(),
-    role: z.number().nullable(),
-    at: z.string(),
-  })
-  .readonly()
-export type Taken = z.infer<typeof Taken>
-export const Last = z.object({ number: z.number(), print: z.string() }).readonly()
-export type Last = z.infer<typeof Last>
-const Entry = z
-  .intersection(
-    z.object({ number: z.number(), before: z.string() }),
-    z.intersection(Taken, z.object({ print: z.string() })),
-  )
-  .readonly()
-export type Entry = z.infer<typeof Entry>
+export const Taken = Schema.Struct({
+  what: Schema.Literals([
+    'deleted',
+    'moved',
+    'back',
+    'grant',
+    'role',
+    'restricted',
+    'file_moved',
+    'file',
+    'begins',
+    'gap',
+  ]),
+  organisation: Schema.String,
+  about: Schema.String,
+  whose: Schema.NullOr(Schema.String),
+  role: Schema.NullOr(Schema.Finite),
+  at: Schema.String,
+})
+export type Taken = typeof Taken.Type
+export const Last = Schema.Struct({ number: Schema.Finite, print: Schema.String })
+export type Last = typeof Last.Type
+const Entry = Schema.Struct({ number: Schema.Finite, before: Schema.String, ...Taken.fields, print: Schema.String })
+export type Entry = typeof Entry.Type
 
 export type Doubt = 'no list' | 'another list' | 'a gap' | 'no end' | 'end not known'
 export interface Since {
@@ -52,15 +57,15 @@ const orNothing = (error: unknown): undefined => {
 }
 function inLine(line: string): unknown {
   try {
-    return z.unknown().parse(JSON.parse(line))
+    return Schema.decodeUnknownSync(Schema.Unknown)(JSON.parse(line))
   } catch (error) {
     if (error instanceof SyntaxError) return undefined
     throw error
   }
 }
 function entryIn(line: string): readonly Entry[] {
-  const read = Entry.safeParse(inLine(line))
-  return read.success && printOf(read.data) === read.data.print ? [read.data] : []
+  const read = readAs(Entry, inLine(line))
+  return Result.isSuccess(read) && printOf(read.success) === read.success.print ? [read.success] : []
 }
 const entriesOf = (text: string): readonly Entry[] =>
   text.split('\n').flatMap((line) => (line === '' ? [] : entryIn(line)))

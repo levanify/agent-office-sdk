@@ -1,5 +1,7 @@
+import { Result } from 'effect'
 import { closingFor, type Closing } from './closing.ts'
 import {
+  readAs,
   atLeast,
   contractVersion,
   FromBrowser,
@@ -113,12 +115,12 @@ export class Connection {
 
   async #hear(text: string, arrival: Arrival): Promise<void> {
     if (this.#closed) return
-    const read = FromBrowser.safeParse(jsonFrom(text))
-    if (!read.success) {
+    const read = readAs(FromBrowser, jsonFrom(text))
+    if (Result.isFailure(read)) {
       this.end()
       return
     }
-    const message = read.data
+    const message = read.success
     if (message.kind === 'hello' || message.kind === 'watch') {
       if (!this.#isSilent) return
       this.#isSilent = false

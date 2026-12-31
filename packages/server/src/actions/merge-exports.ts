@@ -1,6 +1,6 @@
-import { isRefusal, refuse, type actions, type Refusal } from '@office/core'
+import { giving, readAs, isRefusal, refuse, type actions, type Refusal } from '@office/core'
 import { packFiles } from '@office/ooxml'
-import { z } from 'zod'
+import { Result, Schema } from 'effect'
 import { needs, notThere, rankOf } from '../access/roles.ts'
 import type { About, Work } from '../artifacts/keeper.ts'
 import { shownPaper } from '../artifacts/link-states.ts'
@@ -15,16 +15,16 @@ import { doubtOf } from './download-warnings.ts'
 import { authorOf } from './edit.ts'
 import type { Answer, Call } from './handler.ts'
 
-type Input = z.output<typeof actions.download.input>
+type Input = typeof actions.download.input.Type
 type Job = NonNullable<Input['mergeJob']>
 type Merge = Extract<Job, { readonly action: 'document.mailMerge' }>
 const group = 25,
   most = 48 * 1024 * 1024
-const Finished = z.object({
-  export: z.string(),
-  revision: z.number(),
-  output: z.looseObject({}),
-  doubts: z.looseObject({}),
+const Finished = Schema.Struct({
+  export: Schema.String,
+  revision: Schema.Finite,
+  output: giving({}),
+  doubts: giving({}),
 })
 function validMerge(input: Input): boolean {
   return (
@@ -45,8 +45,8 @@ function validMerge(input: Input): boolean {
 }
 async function cancelled(work: Work, key: { readonly app: string; readonly changeId: string }): Promise<Answer> {
   const before = await work.tx.one(sent.one, key),
-    finished = Finished.safeParse(before?.did)
-  if (finished.success) await work.tx.tell(export_.end, { id: finished.data.export })
+    finished = readAs(Finished, before?.did)
+  if (Result.isSuccess(finished)) await work.tx.tell(export_.end, { id: finished.success.export })
   await work.tx.tell(sent.drop, key)
   await work.tx.tell(sent.add, { ...key, request: null, print: '', did: JSON.stringify({ cancelled: true }) })
   return { body: { status: 'cancelled' } }
@@ -96,7 +96,7 @@ export async function mergeDownload(work: Work, call: Call, input: Input, job: J
   const answer = (
     id: string,
     ends: Date,
-    { revision, output, doubts }: Omit<z.input<typeof Finished>, 'export'>,
+    { revision, output, doubts }: Omit<typeof Finished.Encoded, 'export'>,
   ): Answer => ({
     body: {
       status: 'ready',
@@ -109,12 +109,12 @@ export async function mergeDownload(work: Work, call: Call, input: Input, job: J
     },
   })
   if (before !== undefined) {
-    const finished = Finished.safeParse(before.did)
-    if (!finished.success) return refuse('invalid', 'This merge was cancelled. Choose a new requestId')
+    const finished = readAs(Finished, before.did)
+    if (Result.isFailure(finished)) return refuse('invalid', 'This merge was cancelled. Choose a new requestId')
     if (before.print !== print) return refuse('invalid', 'This requestId was used for another merge. Choose a new one')
-    const { export: id } = finished.data,
+    const { export: id } = finished.success,
       renewed = await work.tx.one(export_.renew, { id, print: printOf(secret) })
-    if (renewed !== undefined) return answer(id, renewed.ends_at, finished.data)
+    if (renewed !== undefined) return answer(id, renewed.ends_at, finished.success)
     await work.tx.tell(sent.drop, key)
   }
   if (row.revision !== job.revision) return refuse('changed_since', `The template is at version ${row.revision}`)

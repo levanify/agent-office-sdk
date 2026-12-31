@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import {
   actions,
   type DelimitedInput,
@@ -75,7 +76,7 @@ async function contentOf(work: Work, type: Served, input: Input, workspace: stri
         kind: 'copy',
         of: await paperOf(work, source),
         role,
-        from: ArtifactId.parse(row.id),
+        from: Schema.decodeUnknownSync(ArtifactId)(row.id),
         title: input.title,
       })),
       isWhole = role === 'editor' || role === 'owner'

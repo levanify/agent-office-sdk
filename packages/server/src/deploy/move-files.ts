@@ -1,31 +1,37 @@
-import { z } from 'zod'
+import { Schema } from 'effect'
 import type { Travels } from '../store/db/travelling.data.ts'
 import { travels } from '../store/db/travelling.data.ts'
 
-const Table = z.enum([...travels, 'person'])
+const Table = Schema.Literals([...travels, 'person'])
 export const archiveFile = 'archive.sealed',
   keysFile = 'keys.sealed'
-const Sealed = z.object({ key: z.string(), nonce: z.string(), tag: z.string(), data: z.string() }).readonly()
-export const KeysOutside = z
-  .object({ form: z.literal(1), archive: z.string(), organisation: z.string(), sealed: Sealed })
-  .readonly()
-export const KeysInside = z
-  .object({ locks: z.array(z.string()).readonly(), receipt: z.string(), openingPrint: z.string() })
-  .readonly()
-export const Begin = z
-  .object({
-    organisation: z.object({ id: z.string(), name: z.string(), made_at: z.string() }).readonly(),
-    migrations: z.array(z.string()).readonly(),
-  })
-  .readonly()
-export type Begin = z.infer<typeof Begin>
-export const Rows = z.object({ table: Table, rows: z.array(z.string()).readonly() }).readonly()
-export type Rows = z.infer<typeof Rows>
-export const StoredFile = z.object({ path: z.string(), parts: z.number(), size: z.number() }).readonly()
-export type StoredFile = z.infer<typeof StoredFile>
-export const End = z.object({ rows: z.record(z.string(), z.number()).readonly(), files: z.number() }).readonly()
-export type End = z.infer<typeof End>
-export const Paths = z.object({ path: z.string().nullish(), original: z.string().nullish() })
+const Sealed = Schema.Struct({ key: Schema.String, nonce: Schema.String, tag: Schema.String, data: Schema.String })
+export const KeysOutside = Schema.Struct({
+  form: Schema.Literal(1),
+  archive: Schema.String,
+  organisation: Schema.String,
+  sealed: Sealed,
+})
+export const KeysInside = Schema.Struct({
+  locks: Schema.Array(Schema.String),
+  receipt: Schema.String,
+  openingPrint: Schema.String,
+})
+export const Begin = Schema.Struct({
+  organisation: Schema.Struct({ id: Schema.String, name: Schema.String, made_at: Schema.String }),
+  migrations: Schema.Array(Schema.String),
+})
+export type Begin = typeof Begin.Type
+export const Rows = Schema.Struct({ table: Table, rows: Schema.Array(Schema.String) })
+export type Rows = typeof Rows.Type
+export const StoredFile = Schema.Struct({ path: Schema.String, parts: Schema.Finite, size: Schema.Finite })
+export type StoredFile = typeof StoredFile.Type
+export const End = Schema.Struct({ rows: Schema.Record(Schema.String, Schema.Finite), files: Schema.Finite })
+export type End = typeof End.Type
+export const Paths = Schema.Struct({
+  path: Schema.optional(Schema.NullOr(Schema.String)),
+  original: Schema.optional(Schema.NullOr(Schema.String)),
+})
 export const withPaths: ReadonlySet<Travels | 'person'> = new Set<Travels | 'person'>([
   'artifact',
   'snapshot',
