@@ -1,6 +1,7 @@
 import { Effect } from 'effect'
 import { fileKinds, type ArtifactKind, type FileKind } from '@office/core'
-import { Lifetime, type Kept, begin, OneAtATime, onceUntilItFails } from '@office/draw/editor'
+import { Lifetime, type Kept } from '@office/draw/editor'
+import { begin, OneAtATime, onceUntilItFails } from '@office/draw/editor/effect'
 import type { HasMargin } from '@office/draw'
 import { Failure } from './failure.ts'
 import type { WorkHost } from './file-connection.ts'

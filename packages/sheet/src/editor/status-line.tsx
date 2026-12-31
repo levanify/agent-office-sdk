@@ -1,16 +1,7 @@
 import type { ReactNode } from 'react'
 import { NumberFormats } from '@office/draw'
-import {
-  Icon,
-  IconPress,
-  isOffline,
-  Menu,
-  OfflineWord,
-  usePart,
-  usePartOfFile,
-  asked,
-  beginWith,
-} from '@office/draw/editor'
+import { Icon, IconPress, isOffline, Menu, OfflineWord, usePart, usePartOfFile } from '@office/draw/editor'
+import { asked, beginWith } from '@office/draw/editor/effect'
 import { reachOf } from './reach.ts'
 import type { SheetView } from './sheet-view.ts'
 import { fieldOf } from './states/sheet-editor.ts'

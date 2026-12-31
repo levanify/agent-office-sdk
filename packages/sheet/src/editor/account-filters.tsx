@@ -1,5 +1,6 @@
 import { readAs, filterScreen, filterView, type actions, type FilterView } from '@office/core'
-import { Press, useRead, asked, beginWith, type NotDone } from '@office/draw/editor'
+import { Press, useRead } from '@office/draw/editor'
+import { asked, beginWith, type NotDone } from '@office/draw/editor/effect'
 import { useState, type ReactNode } from 'react'
 import { Result, Schema } from 'effect'
 import { quotedSheet, readSpot, writeBox, type Box } from '../model/address.ts'

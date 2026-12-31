@@ -1,5 +1,5 @@
 import { Deferred, Effect } from 'effect'
-import { begin, startedInto } from '@office/draw/editor'
+import { begin, startedInto } from '@office/draw/editor/effect'
 import type { Calls } from './calls.ts'
 import type { Problem } from './failure.ts'
 import { settled, type Work } from './page-runner.ts'

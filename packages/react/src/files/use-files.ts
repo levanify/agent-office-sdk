@@ -1,6 +1,6 @@
 import type { DelimitedInput } from '@office/core'
 import { Array as List, Deferred, Effect } from 'effect'
-import { begin } from '@office/draw/editor'
+import { begin } from '@office/draw/editor/effect'
 import { useReducer } from 'react'
 import type { Entry } from '../connection/library.ts'
 import type { AskToOpen } from '../connection/locked-files.ts'

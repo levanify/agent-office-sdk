@@ -7,6 +7,7 @@ import * as doc from '@office/doc'
 import * as docEditor from '@office/doc/editor'
 import * as draw from '@office/draw'
 import * as drawEditor from '@office/draw/editor'
+import * as drawEditorEffect from '@office/draw/editor/effect'
 import * as addins from '@office/office-addins'
 import * as ooxml from '@office/ooxml'
 import * as pdf from '@office/pdf'
@@ -32,6 +33,7 @@ const modules: Readonly<Record<string, object>> = {
   '@office/doc/editor': docEditor,
   '@office/draw': draw,
   '@office/draw/editor': drawEditor,
+  '@office/draw/editor/effect': drawEditorEffect,
   '@office/office-addins': addins,
   '@office/ooxml': ooxml,
   '@office/pdf': pdf,

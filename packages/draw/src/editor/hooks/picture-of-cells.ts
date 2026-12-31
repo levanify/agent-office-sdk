@@ -2,7 +2,7 @@ import { Effect, Schema } from 'effect'
 import { asked, notDone, type Asked } from './page-runner.ts'
 import { spanOfCopied, type CopiedCells } from './copied-cells.ts'
 
-interface Asker {
+export interface Asker {
   readonly ask: <Reply>(
     action: string,
     input: Readonly<Record<string, unknown>>,

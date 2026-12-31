@@ -1,15 +1,6 @@
 import { Schema } from 'effect'
-import {
-  letterAt,
-  LinkCard,
-  moveAmong,
-  moveInGrid,
-  openLink,
-  paintMark,
-  answered,
-  pictureOfCells,
-  printPictures,
-} from '@office/draw/editor'
+import { letterAt, LinkCard, moveAmong, moveInGrid, openLink, paintMark } from '@office/draw/editor'
+import { answered, pictureOfCells, printPictures } from '@office/draw/editor/effect'
 import { createElement } from 'react'
 import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'

@@ -1,4 +1,4 @@
-import { asked, beginWith, notDone } from '@office/draw/editor'
+import { asked, beginWith, notDone } from '@office/draw/editor/effect'
 import { BoxPreview } from './box-preview.tsx'
 import type { FileHost, RawEdit } from '@office/core'
 import { useState, type ReactNode } from 'react'

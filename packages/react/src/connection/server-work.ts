@@ -1,5 +1,5 @@
 import { Effect } from 'effect'
-import { begin } from '@office/draw/editor'
+import { begin } from '@office/draw/editor/effect'
 import type { RawEdit } from '@office/core'
 import type { Calls, ReplyOf } from './calls.ts'
 import { isUnreached, type Failure } from './failure.ts'

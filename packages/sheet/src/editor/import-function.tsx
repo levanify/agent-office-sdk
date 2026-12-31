@@ -1,5 +1,6 @@
 import { actions, isRefusal } from '@office/core'
-import { Chosen, Part, Press, Tick, useRead, asked, beginWith } from '@office/draw/editor'
+import { Chosen, Part, Press, Tick, useRead } from '@office/draw/editor'
+import { asked, beginWith } from '@office/draw/editor/effect'
 import { useState, type ReactNode } from 'react'
 import { findName } from '../changing/name-rules.ts'
 import { mappedFunction, type PortableFunction } from '../read/named-functions.ts'

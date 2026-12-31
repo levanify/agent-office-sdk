@@ -1,4 +1,4 @@
-import { asked, beginWith } from '@office/draw/editor'
+import { asked, beginWith } from '@office/draw/editor/effect'
 import { typedIsHidden, wordsSeen } from './cell-words.ts'
 import { clearCells, mergeCells, setReferences } from './raw-edits.ts'
 import { addressesOf, quickTotals, sumHere, restyle } from './command-edits.ts'

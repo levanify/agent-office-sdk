@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { Effect, Schema } from 'effect'
-import { Press, asked, beginWith, type Asked } from '@office/draw/editor'
+import { Press } from '@office/draw/editor'
+import { asked, beginWith, type Asked } from '@office/draw/editor/effect'
 import type { DocView } from './doc-view.ts'
 import { Chosen, Entry, type Open } from './panel-fields.tsx'
 

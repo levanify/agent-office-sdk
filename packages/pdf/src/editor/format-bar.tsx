@@ -1,6 +1,7 @@
 import { Effect, Result } from 'effect'
 import { readAs } from '@office/core'
-import { BarGap, Choice, Colours, IconPress, Press, usePart, asked, beginWith, type Asked } from '@office/draw/editor'
+import { BarGap, Choice, Colours, IconPress, Press, usePart } from '@office/draw/editor'
+import { asked, beginWith, type Asked } from '@office/draw/editor/effect'
 import type { ReactNode } from 'react'
 import { Family } from '../model/page-content.ts'
 import { CropChoice } from './crop-choice.tsx'

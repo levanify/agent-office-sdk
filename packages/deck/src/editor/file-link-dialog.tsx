@@ -1,17 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { Effect, Schema } from 'effect'
-import {
-  Chosen,
-  Entry,
-  Press,
-  Question,
-  setChartData,
-  usePart,
-  useRead,
-  asked,
-  beginWith,
-  type Asked,
-} from '@office/draw/editor'
+import { Chosen, Entry, Press, Question, setChartData, usePart, useRead } from '@office/draw/editor'
+import { asked, beginWith, type Asked } from '@office/draw/editor/effect'
 import { findPlace } from '../model/address.ts'
 import type { DeckView } from './deck-view.ts'
 import { numberPlaceOf } from './link-target.ts'

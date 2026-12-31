@@ -1,6 +1,7 @@
 import { Effect } from 'effect'
 import type { Lifetime, Stop } from '@office/draw/editor'
-import { openPicture, type OpenPicture, beginWith } from '@office/draw/editor'
+import { type OpenPicture } from '@office/draw/editor'
+import { openPicture, beginWith } from '@office/draw/editor/effect'
 import type { FontBook } from '@office/draw'
 import type { WorkbookReader } from '../model/workbook.ts'
 import type { DrawnObjects } from '../layout/drawn-objects.ts'

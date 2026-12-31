@@ -1,13 +1,6 @@
 import { NumberFormats } from '@office/draw'
-import {
-  putOnClipboard,
-  readClipboard,
-  rememberCopy,
-  tableInHtml,
-  type Clip,
-  asked,
-  beginWith,
-} from '@office/draw/editor'
+import { rememberCopy, tableInHtml, type Clip } from '@office/draw/editor'
+import { putOnClipboard, readClipboard, asked, beginWith } from '@office/draw/editor/effect'
 import { namesInShort } from '@office/core'
 import { columnLetters, quotedSheet, writeBox, type Box } from '../model/address.ts'
 import { doubtWords, shownValue, type Cell, type Doubt } from '../model/cell.ts'

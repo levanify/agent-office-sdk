@@ -7,7 +7,7 @@ import {
   type FileKind,
 } from '@office/core'
 import { Deferred, Effect, Schema } from 'effect'
-import { startedInto } from '@office/draw/editor'
+import { startedInto } from '@office/draw/editor/effect'
 import { Failure } from './failure.ts'
 import type { Resource, Scope, Shelf } from './resource.ts'
 import { Store } from './store.ts'

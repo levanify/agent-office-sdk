@@ -1,5 +1,5 @@
 import { Effect } from 'effect'
-import { begin } from '@office/draw/editor'
+import { begin } from '@office/draw/editor/effect'
 import { useState } from 'react'
 import type { Failure } from '../connection/failure.ts'
 import { settled, type Work } from '../connection/page-runner.ts'

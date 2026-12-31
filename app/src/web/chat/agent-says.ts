@@ -1,4 +1,4 @@
-import { asked, notDone, type Asked } from '@office/draw/editor'
+import { asked, notDone, type Asked } from '@office/draw/editor/effect'
 import { oneBy } from '@office/core'
 import { Effect, Schema } from 'effect'
 import type { Selection } from '@office/react'

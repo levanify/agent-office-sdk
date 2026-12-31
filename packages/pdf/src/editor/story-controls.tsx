@@ -1,5 +1,6 @@
 import { readAs, type FileHost, type RawEdit } from '@office/core'
-import { useRead, asked, beginWith } from '@office/draw/editor'
+import { useRead } from '@office/draw/editor'
+import { asked, beginWith } from '@office/draw/editor/effect'
 import { useState, type ReactNode } from 'react'
 import { Result, Schema } from 'effect'
 import type { PdfDocument } from '../model/pdf-document.ts'

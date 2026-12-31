@@ -13,7 +13,7 @@ import {
   type RawEdit,
 } from '@office/core'
 import { Effect, Schema } from 'effect'
-import { begin, OneAtATime } from '@office/draw/editor'
+import { begin, OneAtATime } from '@office/draw/editor/effect'
 import type { HasMargin } from '@office/draw'
 import { PersonPages } from './person-pages.ts'
 import { promised } from './page-runner.ts'

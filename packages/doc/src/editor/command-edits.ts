@@ -1,5 +1,5 @@
 import type { RawEdit } from '@office/core'
-import { putOnClipboard, readClipboard, beginWith } from '@office/draw/editor'
+import { putOnClipboard, readClipboard, beginWith } from '@office/draw/editor/effect'
 import type { TextStyleInput } from '../model/style-input.ts'
 import type { DocView } from './doc-view.ts'
 import type { TextLook } from './look.ts'

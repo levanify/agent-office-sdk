@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
-import { Press, begin } from '@office/draw/editor'
+import { Press } from '@office/draw/editor'
+import { begin } from '@office/draw/editor/effect'
 import type { Problem } from '../connection/failure.ts'
 import type { Resource } from '../connection/resource.ts'
 import { useStore } from '../hooks/use-store.ts'

@@ -1,5 +1,5 @@
 import { Effect } from 'effect'
-import { OneAtATime } from '@office/draw/editor'
+import { OneAtATime } from '@office/draw/editor/effect'
 import type { Change } from '@office/core'
 import type { Failure } from './failure.ts'
 import { settled, type Work } from './page-runner.ts'

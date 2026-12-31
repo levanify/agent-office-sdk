@@ -1,4 +1,4 @@
-import { beginWith, type NotDone } from '@office/draw/editor'
+import { beginWith, type NotDone } from '@office/draw/editor/effect'
 import { createElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { ChatPage, signedIn } from './chat-page.tsx'

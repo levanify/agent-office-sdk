@@ -1,6 +1,7 @@
 import { Effect } from 'effect'
 import { useState, type ReactNode } from 'react'
-import { ChooseFiles, Part, Press, saveFile, usePart, useRead, asked, beginWith, type Asked } from '@office/draw/editor'
+import { ChooseFiles, Part, Press, saveFile, usePart, useRead } from '@office/draw/editor'
+import { asked, beginWith, type Asked } from '@office/draw/editor/effect'
 import { embeddedObject, objectFile } from '../model/embedded-object.ts'
 import { shapesOn } from '../model/shapes.ts'
 import type { DeckView } from './deck-view.ts'

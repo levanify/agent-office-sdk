@@ -1,5 +1,5 @@
 import { Effect } from 'effect'
-import { asked, answered, notDone, type Asked } from '@office/draw/editor'
+import { asked, answered, notDone, type Asked } from '@office/draw/editor/effect'
 import { StrictMode, type ReactNode } from 'react'
 import { OfficeProvider, OfficeWorkspace } from '@office/react'
 import { Chat } from './chat.tsx'

@@ -1,6 +1,7 @@
 import { Effect, Schema } from 'effect'
 import type { HasMargin } from '@office/draw'
-import { Lifetime, begin } from '@office/draw/editor'
+import { Lifetime } from '@office/draw/editor'
+import { begin } from '@office/draw/editor/effect'
 import type { WorkHost } from '../connection/file-connection.ts'
 import { isSaved } from '../connection/standing.ts'
 import { fromPromise, settled, type Work } from '../connection/page-runner.ts'

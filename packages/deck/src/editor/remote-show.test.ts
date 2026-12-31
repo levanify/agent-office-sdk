@@ -1,4 +1,3 @@
-import { Effect } from 'effect'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { PresentationSession } from './presentation-session.ts'
 import { followShow, type PresentationChannel } from './remote-show.ts'
@@ -19,21 +18,20 @@ function shared() {
     seen.push(screen?.slide ?? 'end')
   })
   const channel: PresentationChannel = {
-    write: (command) =>
-      Effect.sync(() => {
-        calls.push(
-          command.action === 'report'
-            ? [command.action, command.screen.slide, command.rejected].join(' ')
-            : command.action,
-        )
-        return { session: 'show' }
-      }),
+    write: (command) => {
+      calls.push(
+        command.action === 'report'
+          ? [command.action, command.screen.slide, command.rejected].join(' ')
+          : command.action,
+      )
+      return Promise.resolve({ session: 'show' })
+    },
     poll: () =>
-      Effect.sync(() => ({
+      Promise.resolve({
         session: 'show',
         sequence: 2,
         ...(asks.pending ? { pending: { action: 'next' } } : {}),
-      })),
+      }),
   }
   return { local, seen, calls, asks, channel }
 }
@@ -66,9 +64,9 @@ it('D12 ends the shared show when it was stopped before the server had answered,
     ...channel,
     write: (command) =>
       command.action === 'start'
-        ? Effect.callback((resume) => {
+        ? new Promise((resolve) => {
             answers = () => {
-              resume(channel.write(command))
+              resolve(channel.write(command))
             }
           })
         : channel.write(command),
@@ -80,7 +78,7 @@ it('D12 ends the shared show when it was stopped before the server had answered,
   await aSecond()
   expect(calls).toEqual(['start', 'close'])
   const broken = new Error('The line broke')
-  followShow(local, { ...channel, poll: () => Effect.fail(broken) }, (problem) => {
+  followShow(local, { ...channel, poll: () => Promise.reject(broken) }, (problem) => {
     problems.push(problem)
   })
   await vi.advanceTimersByTimeAsync(3_000)

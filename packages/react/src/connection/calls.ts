@@ -21,7 +21,8 @@ import {
   type ActionName,
   type actions,
 } from '@office/core'
-import { Lifetime, onceUntilItFails } from '@office/draw/editor'
+import { Lifetime } from '@office/draw/editor'
+import { onceUntilItFails } from '@office/draw/editor/effect'
 import type { Answered, Asked, Door } from './door.ts'
 import { Failure, isUnreached, unreadable } from './failure.ts'
 import { Described, fitted } from './older-server.ts'

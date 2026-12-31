@@ -1,5 +1,5 @@
 import { Effect } from 'effect'
-import { pngRendition, asked, beginWith, type Asked } from '@office/draw/editor'
+import { pngRendition, asked, beginWith, type Asked } from '@office/draw/editor/effect'
 import { vectorArt, vectorLimit } from '../model/vector-art.ts'
 import type { DeckView } from './deck-view.ts'
 import { addPicture, replacePicture, setBackground } from './raw-edits.ts'

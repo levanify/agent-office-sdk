@@ -9,7 +9,7 @@ import {
   type Waiting,
 } from '@office/core'
 import { Effect, Result, Schema } from 'effect'
-import { begin } from '@office/draw/editor'
+import { begin } from '@office/draw/editor/effect'
 import type { HasMargin } from '@office/draw'
 import type { FileSession } from './file-session.ts'
 import { report } from './failure.ts'

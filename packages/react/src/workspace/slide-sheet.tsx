@@ -1,6 +1,7 @@
 import { Effect } from 'effect'
 import { useState, type ReactNode } from 'react'
-import { Press, type SheetFrameInput, begin } from '@office/draw/editor'
+import { Press, type SheetFrameInput } from '@office/draw/editor'
+import { begin } from '@office/draw/editor/effect'
 import type { Opened } from '../connection/connection.ts'
 import { Office } from '../connection/office.ts'
 import { isSaved } from '../connection/standing.ts'

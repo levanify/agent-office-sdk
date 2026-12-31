@@ -1,4 +1,4 @@
-import { asked, beginWith } from '@office/draw/editor'
+import { asked, beginWith } from '@office/draw/editor/effect'
 import { useState, type ComponentType, type ReactNode } from 'react'
 import { oldPage, report } from '../connection/failure.ts'
 import { loadPageAgain } from '../hooks/load-page-again.ts'

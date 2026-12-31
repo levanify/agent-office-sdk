@@ -1,6 +1,7 @@
 import { PictureCrop } from './picture-crop.tsx'
 import { readAs, Amount, type FileHost } from '@office/core'
-import { ChooseFiles, useRead, asked, beginWith, notDone } from '@office/draw/editor'
+import { ChooseFiles, useRead } from '@office/draw/editor'
+import { asked, beginWith, notDone } from '@office/draw/editor/effect'
 import { useState, type ReactNode } from 'react'
 import { Effect, Result, Schema } from 'effect'
 import { withinCrop } from '../model/image-geometry.ts'

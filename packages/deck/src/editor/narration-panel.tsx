@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
-import { asked, narration, Part, Press, type Recording } from '@office/draw/editor'
+import { Part, Press, type Recording } from '@office/draw/editor'
+import { asked, beginWith, narration } from '@office/draw/editor/effect'
 import { freeName } from '../model/shape-tree.ts'
 import type { Open } from './panel-fields.tsx'
 import { setMedia } from './raw-edits.ts'
@@ -31,7 +32,7 @@ export function NarrationPanel({ view, slide }: Open & { readonly slide: string 
       view.say('Could not upload the narration. Try again.')
       show(take)
     }
-    attach(file, send, apply, report)
+    beginWith(attach(file, send, apply), () => undefined, report)
   }
   return (
     <Part title="Narration">

@@ -1,19 +1,19 @@
 import { readAs, isRefusal, presentationControl, type actions } from '@office/core'
-import { begin, Lifetime, type Stop } from '@office/draw/editor'
+import { Lifetime, type Stop } from '@office/draw/editor'
+import { begin } from '@office/draw/editor/effect'
 import { Effect, Result } from 'effect'
 import type { PresentationSession, ShowState } from './presentation-session.ts'
 
 type Command = (typeof actions.session.input.Encoded)['command']
 export interface PresentationChannel {
-  readonly write: (command: Command) => Effect.Effect<{ readonly session: string }, Error>
+  readonly write: (command: Command) => Promise<{ readonly session: string }>
   readonly poll: (
     session: string,
-  ) => Effect.Effect<
-    { readonly session: string; readonly sequence: number; readonly pending?: unknown } | undefined,
-    Error
-  >
+  ) => Promise<{ readonly session: string; readonly sequence: number; readonly pending?: unknown } | undefined>
 }
 const between = 1_000
+const shares = <T>(start: () => Promise<T>): Effect.Effect<T, unknown> =>
+  Effect.tryPromise({ try: start, catch: (error) => error })
 const screenOf = ({ slide, next, previous, black, playback }: ShowState) => ({ slide, next, previous, black, playback })
 export function followShow(
   local: PresentationSession,
@@ -30,7 +30,7 @@ export function followShow(
     shared: string | undefined,
     revision = initial.revision,
     quiet = 0
-  const orReport = (work: Effect.Effect<unknown, Error>, first: () => void): Effect.Effect<void> =>
+  const orReport = (work: Effect.Effect<unknown, unknown>, first: () => void): Effect.Effect<void> =>
     Effect.match(work, {
       onSuccess: () => undefined,
       onFailure: (error) => {
@@ -38,15 +38,16 @@ export function followShow(
         report(error)
       },
     })
+  const ends = (session: string) => shares(() => channel.write({ action: 'close', session }))
   const close = (): void => {
     polling.close()
     if (shared === undefined || closed) return
     closed = true
-    begin(orReport(channel.write({ action: 'close', session: shared }), () => undefined))
+    begin(orReport(ends(shared), () => undefined))
   }
   const poll = (session: string) =>
     Effect.gen(function* () {
-      const page = yield* channel.poll(session)
+      const page = yield* shares(() => channel.poll(session))
       if (page?.session !== session) {
         close()
         report(new Error('The shared presentation ended'))
@@ -71,10 +72,12 @@ export function followShow(
       }
       revision = now.revision
       quiet = 0
-      yield* channel.write({ action: 'report', session, sequence: page.sequence, screen: screenOf(now), rejected })
+      yield* shares(() =>
+        channel.write({ action: 'report', session, sequence: page.sequence, screen: screenOf(now), rejected }),
+      )
     })
   const start = Effect.map(
-    channel.write({ action: 'start', allowControl: true, screen: screenOf(initial) }),
+    shares(() => channel.write({ action: 'start', allowControl: true, screen: screenOf(initial) })),
     ({ session }) => {
       shared = session
       if (polling.open)

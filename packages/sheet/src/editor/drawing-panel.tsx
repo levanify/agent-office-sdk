@@ -13,9 +13,8 @@ import {
   useRead,
   WritingBox,
   type MenuEntry,
-  asked,
-  beginWith,
 } from '@office/draw/editor'
+import { asked, beginWith } from '@office/draw/editor/effect'
 import { ChartCells } from './chart-cells.tsx'
 import { isStill, type Open } from './panel-fields.tsx'
 import { oneCell } from './states/choosing.ts'

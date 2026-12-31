@@ -1,6 +1,7 @@
 import { Deferred, Effect } from 'effect'
 import type { FileHost } from '@office/core'
-import { Followers, Lifetime, type Followed, type Stop, beginWith, type Asked } from '@office/draw/editor'
+import { Followers, Lifetime, type Followed, type Stop } from '@office/draw/editor'
+import { beginWith, type Asked } from '@office/draw/editor/effect'
 import type { PdfDocument } from '../model/pdf-document.ts'
 
 export type Host = FileHost<PdfDocument>

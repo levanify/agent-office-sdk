@@ -1,6 +1,7 @@
 import { Deferred, Effect, Result } from 'effect'
 import { readAs } from '@office/core'
-import { Lifetime, begin, OneAtATime, startedInto } from '@office/draw/editor'
+import { Lifetime } from '@office/draw/editor'
+import { begin, OneAtATime, startedInto } from '@office/draw/editor/effect'
 import { settled } from '../../connection/page-runner.ts'
 import { Store } from '../../connection/store.ts'
 import { dress, tellSize } from '../host/dress.ts'

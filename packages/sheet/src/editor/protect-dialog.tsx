@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
-import { Entry, Press, Question, Tick, usePart, useRead, asked, beginWith } from '@office/draw/editor'
+import { Entry, Press, Question, Tick, usePart, useRead } from '@office/draw/editor'
+import { asked, beginWith } from '@office/draw/editor/effect'
 import { protections } from '../model/sheet-parts.ts'
 import { withSheet } from './command-edits.ts'
 import { chosenCells } from './cells-entry.tsx'

@@ -1,4 +1,5 @@
-import { openPicture, type Lifetime, type OpenPicture, beginWith } from '@office/draw/editor'
+import { type Lifetime, type OpenPicture } from '@office/draw/editor'
+import { openPicture, beginWith } from '@office/draw/editor/effect'
 import type { FontBook } from '@office/draw'
 import type { DeckReader } from '../model/deck.ts'
 

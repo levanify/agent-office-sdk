@@ -1,4 +1,5 @@
-import { Colours, IconPress, openLink, Press, putOnClipboard, usePart, beginWith } from '@office/draw/editor'
+import { Colours, IconPress, openLink, Press, usePart } from '@office/draw/editor'
+import { putOnClipboard, beginWith } from '@office/draw/editor/effect'
 import type { CSSProperties, ReactNode } from 'react'
 import { canEdit, send, type Desk, type Point } from './desk.ts'
 import { boxesIn, runsIn, textIn } from './letter-range.ts'

@@ -2505,6 +2505,39 @@
     ],
     "@office/sheet/editor SpreadsheetEditor": [
       "packages/checks/src/beside-chat/calculation-panel.test.ts: N05 A07 replaces an entire fixed array from a result and repeats a seed after concurrent redraw [cap:SH-40] [cap:SH-41]"
+    ],
+    "@office/draw/editor/effect narration": [
+      "packages/checks/src/beside-chat/record-narration.test.ts: D11 D12 asks for consent, stops a synthetic microphone, and keeps the narration with its reordered slide [cap:SL-45] [cap:SL-42] [cap:CMD-DECK-SET-MEDIA]"
+    ],
+    "@office/draw/editor/effect writtenMovie": [
+      "packages/checks/src/beside-chat/silent-movie.test.ts: D12 U10 stops a movie on request without a file, refuses one that is too long and writes a silent show without a sound track [cap:SL-65]"
+    ],
+    "@office/draw/editor/effect movieFrames": [
+      "packages/checks/src/beside-chat/deck-movie.test.ts: D12 U10 writes a timed show as a movie with its exact length, sound at the right moment and the final state of the last slide [cap:SL-65]"
+    ],
+    "@office/draw/editor/effect putOnClipboard": [
+      "packages/checks/src/beside-chat/pdf-by-hand.test.ts: L09 lets a person mark, rewrite, add and draw on an ordinary PDF while a reader watches, and undo it all [cap:PD-01] [cap:PD-29] [cap:PD-32]"
+    ],
+    "@office/draw/editor/effect readClipboard": [
+      "packages/checks/src/beside-chat/worksheet-paste.test.ts: S19 pastes clipboard values, formulas and styles independently through the worksheet dialog [cap:SH-07]"
+    ],
+    "@office/draw/editor/effect pictureOfCells": [
+      "packages/checks/src/beside-chat/small-page.test.ts: L01 pastes a picture of the copied cells without the empty paper around it"
+    ],
+    "@office/draw/editor/effect pngRendition": [
+      "packages/checks/src/beside-chat/vector-editor.test.ts: D10 inserts artwork, zooms, decodes the PNG rendition and replaces cropped media through the editor [cap:SL-20] [cap:SL-19] [cap:CMD-DECK-ADD-PICTURE] [cap:CMD-DECK-REPLACE-PICTURE]"
+    ],
+    "@office/draw/editor/effect openPicture": [
+      "packages/checks/src/beside-chat/vector-editor.test.ts: D10 inserts artwork, zooms, decodes the PNG rendition and replaces cropped media through the editor [cap:SL-20] [cap:SL-19] [cap:CMD-DECK-ADD-PICTURE] [cap:CMD-DECK-REPLACE-PICTURE]"
+    ],
+    "@office/draw/editor/effect videoPoster": [
+      "packages/checks/src/beside-chat/video-track.test.ts: D11 D12 extracts a poster and seeks real offline video frames without changing the deck during playback [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    ],
+    "@office/draw/editor/effect writesMovies": [
+      "packages/checks/src/beside-chat/silent-movie.test.ts: D12 U10 stops a movie on request without a file, refuses one that is too long and writes a silent show without a sound track [cap:SL-65]"
+    ],
+    "@office/draw/editor/effect printPictures": [
+      "packages/checks/src/beside-chat/small-page.test.ts: L09 prints the pages of a PDF once, under its title"
     ]
   },
   "commands": {

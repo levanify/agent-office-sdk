@@ -2,7 +2,6 @@ import type { NotTaken } from '@office/core'
 import type { Element } from '@office/ooxml'
 import {
   addressOfCopied,
-  pictureOfCells,
   plainMessage,
   samePlace,
   spanOfCopied,
@@ -12,8 +11,8 @@ import {
   type PictureOfCells,
   type Spot,
   type Stretch,
-  beginWith,
 } from '@office/draw/editor'
+import { pictureOfCells, beginWith } from '@office/draw/editor/effect'
 import type { BlockInput, CellInput, RunInput } from '../model/content-input.ts'
 import { readBlockId } from '../model/ids.ts'
 import { roomAt } from '../model/measures.ts'

@@ -1,5 +1,6 @@
 import type { RawEdit } from '@office/core'
-import { copiedCellsIn, putOnClipboard, readClipboard, tableInHtml, type Clip, beginWith } from '@office/draw/editor'
+import { copiedCellsIn, tableInHtml, type Clip } from '@office/draw/editor'
+import { putOnClipboard, readClipboard, beginWith } from '@office/draw/editor/effect'
 import { bodyText } from '../model/text-body.ts'
 import { cellBox } from './command-edits.ts'
 import type { DeckView } from './deck-view.ts'

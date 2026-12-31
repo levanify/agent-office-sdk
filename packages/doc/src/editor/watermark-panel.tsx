@@ -1,6 +1,7 @@
 import { Effect } from 'effect'
 import { useState, type ReactNode } from 'react'
-import { ChooseFiles, Press, useRead, beginWith } from '@office/draw/editor'
+import { ChooseFiles, Press, useRead } from '@office/draw/editor'
+import { beginWith } from '@office/draw/editor/effect'
 import { markTitle } from '../model/marked-header.ts'
 import type { Mark } from '../model/watermark.ts'
 import { Amount, Part, type Open } from './panel-fields.tsx'

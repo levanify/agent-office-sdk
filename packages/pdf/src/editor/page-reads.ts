@@ -1,4 +1,4 @@
-import { asked, notDone, type Asked } from '@office/draw/editor'
+import { asked, notDone, type Asked } from '@office/draw/editor/effect'
 import { Effect, Schema } from 'effect'
 import { template } from '../model/page-drawing.ts'
 import { alignOf, around, textOf, type Align } from '../model/paragraphs.ts'

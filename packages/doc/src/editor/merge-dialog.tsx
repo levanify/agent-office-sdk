@@ -1,5 +1,6 @@
 import { address, byDefault, actions } from '@office/core'
-import { Press, Question, useRead, asked, beginWith, type NotDone } from '@office/draw/editor'
+import { Press, Question, useRead } from '@office/draw/editor'
+import { asked, beginWith, type NotDone } from '@office/draw/editor/effect'
 import { useState, type ReactNode } from 'react'
 import { Schema } from 'effect'
 import type { DocReader } from '../model/doc.ts'

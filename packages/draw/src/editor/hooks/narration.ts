@@ -133,12 +133,11 @@ export function narration(update: (state: Recording) => void) {
     file: File,
     send: (file: File) => Asked<string>,
     apply: (upload: string, poster: string | undefined) => void,
-    report: () => void,
-  ): void => {
-    const life = current
-    if (life === undefined) return
-    const isCurrent = () => life === current
-    const work = Effect.gen(function* () {
+  ): Asked<void> =>
+    Effect.gen(function* () {
+      const life = current
+      if (life === undefined) return
+      const isCurrent = () => life === current
       const frame = file.type === 'video/mp4' ? yield* videoPoster(file) : undefined
       if (!isCurrent()) return
       const poster =
@@ -151,7 +150,5 @@ export function narration(update: (state: Recording) => void) {
       apply(upload, poster)
       discard()
     })
-    beginWith(work, () => undefined, report)
-  }
   return { start, stop: () => stop?.(), discard, mount, attach }
 }

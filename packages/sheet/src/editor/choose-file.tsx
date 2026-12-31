@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { Effect, Schema } from 'effect'
-import { Chosen, Entry, Press, asked, beginWith, type Asked } from '@office/draw/editor'
+import { Chosen, Entry, Press } from '@office/draw/editor'
+import { asked, beginWith, type Asked } from '@office/draw/editor/effect'
 import type { Open } from './panel-fields.tsx'
 
 const Found = Schema.Struct({

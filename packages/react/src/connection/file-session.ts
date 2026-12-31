@@ -12,7 +12,8 @@ import {
   type PersonHere,
   type Role,
 } from '@office/core'
-import { Drafts, Lifetime, type Kept, begin } from '@office/draw/editor'
+import { Drafts, Lifetime, type Kept } from '@office/draw/editor'
+import { begin } from '@office/draw/editor/effect'
 import type { HasMargin } from '@office/draw'
 import { EditJournal, changeMessage } from './edit-journal.ts'
 import { CatchUp } from './catch-up.ts'

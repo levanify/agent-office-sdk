@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
-import { Press, Question, putOnClipboard, usePart, beginWith } from '@office/draw/editor'
+import { Press, Question, usePart } from '@office/draw/editor'
+import { putOnClipboard, beginWith } from '@office/draw/editor/effect'
 import type { DocView } from './doc-view.ts'
 import { questionShown } from './states/document-editor.ts'
 

@@ -1,5 +1,6 @@
 import { Effect, Fiber } from 'effect'
-import { Lifetime, begin } from '@office/draw/editor'
+import { Lifetime } from '@office/draw/editor'
+import { begin } from '@office/draw/editor/effect'
 import { isUnreached, type Problem } from './failure.ts'
 import { settled, type Work } from './page-runner.ts'
 import { saysTheSame } from './same.ts'

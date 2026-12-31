@@ -1,5 +1,6 @@
 import { Effect } from 'effect'
-import { begin, type Lifetime } from '@office/draw/editor'
+import { type Lifetime } from '@office/draw/editor'
+import { begin } from '@office/draw/editor/effect'
 import { settled, type Work } from './page-runner.ts'
 import type { Store } from './store.ts'
 

@@ -1,6 +1,7 @@
 import { Effect } from 'effect'
 import type { FontBook } from '@office/draw'
-import { openPicture, type Lifetime, type OpenPicture, guarded, beginWith } from '@office/draw/editor'
+import { type Lifetime, type OpenPicture } from '@office/draw/editor'
+import { openPicture, guarded, beginWith } from '@office/draw/editor/effect'
 import type { DocReader } from '../model/doc.ts'
 
 const crossedBox =

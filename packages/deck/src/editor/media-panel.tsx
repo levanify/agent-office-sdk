@@ -1,18 +1,8 @@
 import { NarrationPanel } from './narration-panel.tsx'
 import { Effect } from 'effect'
 import { useState, type ReactNode } from 'react'
-import {
-  asked,
-  videoPoster,
-  ChooseFiles,
-  Chosen,
-  Entry,
-  Part,
-  Press,
-  usePart,
-  useRead,
-  beginWith,
-} from '@office/draw/editor'
+import { ChooseFiles, Chosen, Entry, Part, Press, usePart, useRead } from '@office/draw/editor'
+import { asked, videoPoster, beginWith } from '@office/draw/editor/effect'
 import { timelineOn } from '../model/builds.ts'
 import { mediaTrack, validClip, type Clip } from '../model/media.ts'
 import { shapesOn } from '../model/shapes.ts'

@@ -1,8 +1,8 @@
 import { useState, type ReactNode } from 'react'
 import { Effect, Result, Schema } from 'effect'
-import { readAs } from '@office/core'
-import type { FileHost } from '@office/core'
-import { useRead, asked, beginWith, notDone } from '@office/draw/editor'
+import { readAs, type FileHost } from '@office/core'
+import { useRead } from '@office/draw/editor'
+import { asked, beginWith, notDone } from '@office/draw/editor/effect'
 import type { PdfDocument } from '../model/pdf-document.ts'
 import { Bookmarks as Entries, type Bookmark } from '../model/outline.ts'
 

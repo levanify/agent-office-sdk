@@ -1,5 +1,6 @@
 import { Effect } from 'effect'
-import { guarded, OneAtATime, saveFile } from '@office/draw/editor'
+import { saveFile } from '@office/draw/editor'
+import { guarded, OneAtATime } from '@office/draw/editor/effect'
 import type { DeckView } from './deck-view.ts'
 import { renderMovie, type MovieChoice } from './movie-render.ts'
 

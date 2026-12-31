@@ -1,4 +1,4 @@
-import { asked, beginWith, notDone, type Asked, NotDone } from '@office/draw/editor'
+import { asked, beginWith, notDone, type Asked, NotDone } from '@office/draw/editor/effect'
 import { address, readAs, actions, type FileHost } from '@office/core'
 import { useState, type ReactNode } from 'react'
 import { Effect, Result, Schema } from 'effect'

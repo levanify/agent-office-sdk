@@ -1,17 +1,6 @@
 import { isRefusal } from '@office/core'
-import {
-  BarGap,
-  IconPress,
-  Menu,
-  printPictures,
-  usePart,
-  useRead,
-  type MenuEntry,
-  asked,
-  beginWith,
-  notDone,
-  type Asked,
-} from '@office/draw/editor'
+import { BarGap, IconPress, Menu, usePart, useRead, type MenuEntry } from '@office/draw/editor'
+import { printPictures, asked, beginWith, notDone, type Asked } from '@office/draw/editor/effect'
 import { useState, type ReactNode } from 'react'
 import { Effect, Schema } from 'effect'
 import { pdfRender } from '../model/page-request.ts'

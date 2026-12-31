@@ -1,5 +1,6 @@
 import { byDefault, readAs, isRefusal, type FileHost } from '@office/core'
-import { useRead, asked, beginWith, notDone } from '@office/draw/editor'
+import { useRead } from '@office/draw/editor'
+import { asked, beginWith, notDone } from '@office/draw/editor/effect'
 import { useState, type ReactNode } from 'react'
 import { Effect, Result, Schema } from 'effect'
 import { EditText, RunId, Literal } from '../model/imported-run.ts'

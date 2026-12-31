@@ -2,15 +2,14 @@ import type { NotTaken, RawEdit } from '@office/core'
 import type { Frame } from '@office/draw'
 import {
   addressOfCopied,
-  pictureOfCells,
   plainMessage,
   spanOfCopied,
   type CopiedCells,
   type HtmlCell,
   type PasteWay,
   type PictureOfCells,
-  beginWith,
 } from '@office/draw/editor'
+import { pictureOfCells, beginWith } from '@office/draw/editor/effect'
 import { findPlace } from '../model/address.ts'
 import { textBodyOf } from '../model/shapes.ts'
 import { bodyText } from '../model/text-body.ts'

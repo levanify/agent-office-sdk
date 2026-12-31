@@ -1,4 +1,4 @@
-import { asked, beginWith, type NotDone } from '@office/draw/editor'
+import { asked, beginWith, type NotDone } from '@office/draw/editor/effect'
 import { useState, type KeyboardEvent, type ReactNode, type SubmitEvent } from 'react'
 import { ArtifactCard, useOffice, useOfficeNow, type Selection } from '@office/react'
 import { ask, type AgentSays, type Message, type TouchedFile } from './agent-says.ts'

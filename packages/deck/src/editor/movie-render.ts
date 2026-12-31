@@ -1,5 +1,12 @@
 import { PagePainter } from '@office/draw'
-import { movieFrames, notDone, writesMovies, writtenMovie, type Asked, type MovieFrames } from '@office/draw/editor'
+import {
+  movieFrames,
+  notDone,
+  writesMovies,
+  writtenMovie,
+  type Asked,
+  type MovieFrames,
+} from '@office/draw/editor/effect'
 import { Effect } from 'effect'
 import { timelineOn } from '../model/builds.ts'
 import { moviePlan, type MovieClip, type MoviePart } from '../model/movie-plan.ts'

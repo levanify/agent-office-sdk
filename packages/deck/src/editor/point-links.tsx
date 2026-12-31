@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { Effect, Schema } from 'effect'
-import { Entry, Press, setChartData, asked, beginWith, type Asked } from '@office/draw/editor'
+import { Entry, Press, setChartData } from '@office/draw/editor'
+import { asked, beginWith, type Asked } from '@office/draw/editor/effect'
 import type { DeckView } from './deck-view.ts'
 import { addChart } from './raw-edits.ts'
 
