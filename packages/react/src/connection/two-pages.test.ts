@@ -1,6 +1,7 @@
 import { Effect } from 'effect'
 import { expect, it } from 'vitest'
 import type { Recovery } from './edit-journal.ts'
+import { promised } from './page-runner.ts'
 import { SmallOffice } from './small-office-cases.ts'
 import { pause, until } from './small-answer-cases.ts'
 import { open, ready, same, shown, type } from './small-file-cases.ts'
@@ -16,11 +17,13 @@ function sharedStore() {
     current: () => true,
     read: () => saved,
     replace: (before, after) =>
-      Effect.map(Effect.sleep(1), () => {
-        if (saved !== before) return false
-        saved = after
-        return true
-      }),
+      promised(
+        Effect.map(Effect.sleep(1), () => {
+          if (saved !== before) return false
+          saved = after
+          return true
+        }),
+      ),
   })
   return { page, saved: () => saved }
 }

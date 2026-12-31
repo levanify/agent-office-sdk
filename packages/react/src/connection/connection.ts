@@ -341,7 +341,7 @@ export class Connection<E extends Extension = never> {
   }
   #freshen(workspaces: readonly string[]): void {
     if (this.session.me === undefined) return
-    this.library.changedIn(workspaces)
+    begin(this.library.changedIn(workspaces))
     for (const shelf of [this.access, this.approvals, this.papers.draft]) begin(shelf.refresh())
   }
   readonly workIn = (place: string): Work => Effect.andThen(this.#files.finishAll, this.session.workIn(place))

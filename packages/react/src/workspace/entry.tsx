@@ -16,7 +16,7 @@ export function WorkspaceInside({ pdfPages, ...props }: EntryProps): ReactNode {
     ? Connection.forWorkspace(
         Office.withExtensions(host, (office) => new Connection(office, door(office), withExtensions, ['pdf'])),
       )
-    : Connection.forWorkspace(host.join((office) => new Connection(office, door(office), openersFor)))
+    : Connection.forWorkspace(Office.connected(host, (office) => new Connection(office, door(office), openersFor)))
   return (
     <ConnectionContext value={connection}>
       <Workspace {...props} />

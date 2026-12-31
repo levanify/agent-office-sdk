@@ -1,7 +1,7 @@
 import { Effect } from 'effect'
 import type { Role } from '@office/core'
 import type { Recovery } from './edit-journal.ts'
-import { settled, type Work } from './page-runner.ts'
+import { fromPromise, type Work } from './page-runner.ts'
 import type { Me, PersonPages } from './person-pages.ts'
 import type { Snapshot } from './wire.ts'
 
@@ -17,7 +17,7 @@ export interface RecoveryScope {
 }
 export type RecoveryPolicy = (scope: RecoveryScope) => Promise<CryptoKey | undefined>
 export type PrivateStore = Pick<Recovery, 'read' | 'replace'>
-export type OpenStore = (scope: RecoveryScope) => Work<PrivateStore | undefined>
+export type OpenStore = (scope: RecoveryScope) => Promise<PrivateStore | undefined>
 
 export function privateRecovery(
   options: { readonly server: string; readonly openStore?: OpenStore | undefined },
@@ -66,7 +66,7 @@ export function privateRecovery(
     file,
     kind,
   }
-  return settled(Effect.suspend(() => openStore(scope))).pipe(
+  return fromPromise(() => openStore(scope)).pipe(
     Effect.map((store) => {
       if (store === undefined) return undefined
       let isAllowed = true

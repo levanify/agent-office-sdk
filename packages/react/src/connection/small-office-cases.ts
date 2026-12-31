@@ -31,7 +31,8 @@ export class SmallOffice {
           editor: () => null,
         })),
       opens = Effect.succeed(opener)
-    this.connection = this.office.join(
+    this.connection = Office.connected(
+      this.office,
       (office) => new Connection(office, this.#door(), () => ({ spreadsheet: opens, deck: opens, document: opens })),
     )
   }

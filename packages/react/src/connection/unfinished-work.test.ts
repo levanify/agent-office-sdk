@@ -6,7 +6,6 @@ import type { Finished } from './standing.ts'
 import { pause, until } from './small-answer-cases.ts'
 import { open, ready, same, shown, type, type Open } from './small-file-cases.ts'
 import { SmallServer } from './small-server-cases.ts'
-import { promised } from './page-runner.ts'
 
 interface Writing {
   readonly refused: readonly NotTaken[]
@@ -76,7 +75,7 @@ describe('work that somebody has begun and not finished', () => {
     expect(file.view().unfinished).toBe(0)
     writing.typed('7')
     expect([file.view().unfinished, file.view().waiting]).toEqual([1, 0])
-    expect(await promised(file.finish)).toEqual({ done: true })
+    expect(await file.finish()).toEqual({ done: true })
     expect([server.changes.length, file.view().unfinished, file.view().waiting]).toEqual([1, 0, 0])
     await until(() => server.held.length === 0, 'the place is free')
     file.close()
@@ -88,13 +87,13 @@ describe('work that somebody has begun and not finished', () => {
     server.goAway('away')
     const writing = begin(file, 'a', '1')
     writing.typed('7')
-    expect(whyOf(await promised(file.finish))).toContain('cannot be reached')
+    expect(whyOf(await file.finish())).toContain('cannot be reached')
     server.writeElsewhere('a', 9)
     server.comeBack()
     await until(() => writing.refused.length > 0, 'it is refused')
-    expect(whyOf(await promised(file.finish))).toContain('could not be saved')
+    expect(whyOf(await file.finish())).toContain('could not be saved')
     writing.cancel()
-    expect(await promised(file.finish)).toEqual({ done: true })
+    expect(await file.finish()).toEqual({ done: true })
     file.close()
   })
   it('E08 undoes the edit that was the last one when the key was pressed', async () => {
@@ -220,7 +219,7 @@ describe('work that somebody has begun and not finished', () => {
     begin(file, 'a', '1').typed('7')
     const finished = (async () => {
       await until(() => file.view().ended !== undefined, 'it ends')
-      return promised(file.finish)
+      return file.finish()
     })()
     server.closeAll('no_access')
     expect(await finished).toMatchObject({ done: false })
@@ -235,7 +234,7 @@ describe('work that somebody has begun and not finished', () => {
       told,
     ]).toEqual([['7'], 0, 0, 0, 0, 0, 1])
     file.forgetKept()
-    expect(await promised(file.finish)).toEqual({ done: true })
+    expect(await file.finish()).toEqual({ done: true })
   })
   it('P03 empties the page within two seconds of hearing that access has ended, also when nobody can be asked why', async () => {
     let told = 0,
@@ -266,7 +265,7 @@ describe('work that somebody has begun and not finished', () => {
       1,
     ])
     expect(file.edit([{ edit: 'write', key: 'a', value: 8 }], 'Wrote 8')?.refusal.refused).toBe('not_allowed')
-    expect(whyOf(await promised(file.finish))).toContain('not saved')
+    expect(whyOf(await file.finish())).toContain('not saved')
     answering = true
     await until(() => file.view().ended === undefined, 'it was only the session, and the file is there again')
     await until(() => shown(file, 'a') === 7 && file.view().waiting === 0, 'what was typed is saved after all')
@@ -347,14 +346,14 @@ describe('work that somebody has begun and not finished', () => {
           writing.typed(String(++n))
           all.push({ value: n, writing })
         } else if (what < 10) last?.writing.send()
-        else if (what === 10) void promised(file.finish)
+        else if (what === 10) void file.finish()
         else if (what === 11) server.cut()
         else if (what === 12) server.forgetOld()
         else if (what === 13) server.hiccup()
         else if (what === 14) void file.undo()
         await pause(random(15))
       }
-      for (const file of files) void promised(file.finish)
+      for (const file of files) void file.finish()
       await same(server, ...files)
       await until(() => server.held.length === 0, 'no place is held')
       const saved = server.changes.filter((c) => c.undoes.length === 0).map((c) => JSON.stringify(c.recorded.edits))

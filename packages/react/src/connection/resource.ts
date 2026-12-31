@@ -1,6 +1,6 @@
 import { Effect, Fiber } from 'effect'
 import { Lifetime, begin } from '@office/draw/editor'
-import { isUnreached, type Failure } from './failure.ts'
+import { isUnreached, type Problem } from './failure.ts'
 import { settled, type Work } from './page-runner.ts'
 import { saysTheSame } from './same.ts'
 import { Store } from './store.ts'
@@ -8,7 +8,7 @@ import { Store } from './store.ts'
 export type Loaded<T> =
   | { readonly state: 'loading' }
   | { readonly state: 'ready'; readonly value: T }
-  | { readonly state: 'failed'; readonly failure: Failure }
+  | { readonly state: 'failed'; readonly failure: Problem }
 
 type Soon<T> = (part: T) => void
 const minute = 60_000

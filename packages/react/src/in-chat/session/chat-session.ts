@@ -117,8 +117,8 @@ export class ChatSession {
   readonly undo = (): void => {
     this.#sending?.undo()
   }
-  readonly openAt = (address: string): void => {
-    begin(
+  readonly openAt = (address: string): Promise<void> => {
+    return Effect.runPromise(
       Effect.map(this.#line.ask('ui/open-link', { url: address }, secondsToAnswer), (answer) => {
         if (answer.kind !== 'answered' || isError(answer.result))
           this.does({ kind: 'tell', says: { text: words.notOpened, link: address, isBad: true } })
@@ -127,11 +127,11 @@ export class ChatSession {
   }
   readonly open = (): void => {
     const address = this.#addressHere()
-    if (address !== undefined) this.openAt(address)
+    if (address !== undefined) void this.openAt(address)
   }
-  readonly fill = (): void => {
+  readonly fill = (): Promise<void> => {
     const wanted = this.now.view().mode === 'fullscreen' ? 'inline' : 'fullscreen'
-    begin(
+    return Effect.runPromise(
       Effect.map(this.#line.ask('ui/request-display-mode', { mode: wanted }, secondsToAnswer), (answer) => {
         const given =
           answer.kind === 'answered' ? readAs(HostContext, { displayMode: modeIn(answer.result) }) : undefined
@@ -140,7 +140,7 @@ export class ChatSession {
       }),
     )
   }
-  readonly ask = (question: string): void => {
+  readonly ask = (question: string): Promise<void> => {
     const { stage, chosen } = this.now.view().viewing,
       part = stage.kind === 'shown' ? stage.look.part : undefined,
       place =
@@ -151,7 +151,7 @@ export class ChatSession {
               .slice(0, longestPlace)
     const text = `${question}\n\n(File ${this.#calls?.file ?? ''}, place ${JSON.stringify(place)})`,
       message = { role: 'user', content: [{ type: 'text', text }] }
-    begin(
+    return Effect.runPromise(
       Effect.map(this.#line.ask('ui/message', message, secondsToAnswer), (answer) => {
         const isAsked = answer.kind === 'answered' && !isError(answer.result)
         this.does({ kind: 'tell', says: isAsked ? { text: words.asked } : { text: words.notAsked, isBad: true } })

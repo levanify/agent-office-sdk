@@ -9,9 +9,11 @@ it('U07 keeps the default Office connection limited to Office editors [cap:WORK-
   const { office, connection } = new SmallOffice()
   const openers = openersFor(connection.wire)
   expect(Object.keys(openers).sort()).toEqual(['deck', 'document', 'spreadsheet'])
-  expect(
+  const joined = () =>
     office.join(() => {
       throw new Error('Opening the same workspace created another connection')
-    }),
-  ).toBe(connection)
+    })
+  const first = joined()
+  expect(joined()).toBe(first)
+  expect(first.toApprove).toBe(connection.toApprove)
 })

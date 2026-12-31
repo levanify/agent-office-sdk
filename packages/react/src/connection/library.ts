@@ -6,8 +6,8 @@ import {
   fileKinds,
   type FileKind,
 } from '@office/core'
-import { Effect, Schema } from 'effect'
-import { begin } from '@office/draw/editor'
+import { Deferred, Effect, Schema } from 'effect'
+import { startedInto } from '@office/draw/editor'
 import { Failure } from './failure.ts'
 import type { Resource, Scope, Shelf } from './resource.ts'
 import { Store } from './store.ts'
@@ -132,7 +132,7 @@ export class Library<E extends Extension = never> {
   readonly found: Shelf<readonly Found<E>[]>
   readonly path: Shelf<readonly Entry<E>[]>
   #changed: Changed = nothingChanged()
-  #isAsking = false
+  #asking: Deferred.Deferred<void> | undefined
   constructor(wire: Wire, scope: Scope, additional: readonly E[] = []) {
     this.#kinds = [...fileKinds, ...additional, 'folder', 'workspace']
     this.#wire = wire
@@ -177,20 +177,18 @@ export class Library<E extends Extension = never> {
     this.#reader.note([{ ...entry, parent: this.entry(entry.id)?.parent }])
   }
   readonly refresh: Effect.Effect<void> = Effect.suspend(() => this.#refresh(() => true))
-  readonly changedIn = (workspaces: readonly string[]): void => {
-    const { isAll, named } = this.#changed
-    this.#changed = { isAll: isAll || workspaces.length === 0, named: new Set([...named, ...workspaces]) }
-    if (this.#isAsking) return
-    this.#isAsking = true
-    begin(
-      Effect.ensuring(
-        this.#askAgain,
-        Effect.sync(() => {
-          this.#isAsking = false
-        }),
-      ),
-    )
-  }
+  readonly changedIn = (workspaces: readonly string[]): Effect.Effect<void> =>
+    Effect.suspend(() => {
+      const { isAll, named } = this.#changed
+      this.#changed = { isAll: isAll || workspaces.length === 0, named: new Set([...named, ...workspaces]) }
+      if (this.#asking !== undefined) return Deferred.await(this.#asking)
+      const end = Deferred.makeUnsafe<void>(),
+        forget = Effect.sync(() => {
+          this.#asking = undefined
+        })
+      this.#asking = end
+      return startedInto(end, Effect.ensuring(this.#askAgain, forget))
+    })
   readonly #askAgain = Effect.whileLoop({
     while: () => this.#changed.isAll || this.#changed.named.size > 0,
     body: () => {

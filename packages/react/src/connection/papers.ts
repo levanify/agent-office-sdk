@@ -82,7 +82,7 @@ export interface DownloadReady {
 export type DocumentCopy = 'doc' | 'odt' | 'rtf' | 'html'
 export type DownloadFormat =
   'office' | 'pdf' | 'png' | 'csv' | 'tsv' | 'ods' | 'xls' | 'xlsb' | DocumentCopy | 'original'
-interface DownloadOptions {
+export interface DownloadOptions {
   readonly numbersOnly?: boolean
   readonly toRefresh?: boolean
   readonly revision?: number

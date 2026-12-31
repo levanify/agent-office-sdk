@@ -188,16 +188,18 @@ export class FileConnection<
     this.#session.forgetKept()
     this.#changed()
   }
-  readonly endSignature = Effect.suspend(() =>
-    Effect.asVoid(
-      this.#wire.calls.act(
-        'decide',
-        { id: this.#parts.id, decisions: [{ item: 'signature', choice: 'end' }] },
-        this.#session.lastConnection,
+  readonly endSignature = (): Promise<void> =>
+    promised(
+      Effect.asVoid(
+        this.#wire.calls.act(
+          'decide',
+          { id: this.#parts.id, decisions: [{ item: 'signature', choice: 'end' }] },
+          this.#session.lastConnection,
+        ),
       ),
-    ),
-  )
-  readonly finish = Effect.callback<Finished>((resume) => {
+    )
+  readonly finish = (): Promise<Finished> => promised(this.#finished)
+  readonly #finished = Effect.callback<Finished>((resume) => {
     const go = (end: Finished): void => {
       queueMicrotask(() => {
         resume(Effect.succeed(end))
