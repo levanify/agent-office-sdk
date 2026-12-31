@@ -131,7 +131,17 @@ export function counting(_name: string): Schema.Codec<number, number> {
   return Schema.Natural
 }
 const kept = { readOnly: true }
-export const record = <const Shape extends Schema.Struct.Fields>(shape: Shape) => exactly(shape).annotate(kept)
+type Nothing = Readonly<Record<string, never>>
+export interface NothingSchema extends Schema.Codec<Nothing, Nothing> {
+  readonly '~type.make': Nothing
+}
+export type RecordOf<Shape extends Schema.Struct.Fields> = [keyof Shape] extends [never]
+  ? NothingSchema
+  : Schema.Struct<Shape>
+export function record<const Shape extends Schema.Struct.Fields>(shape: Shape): RecordOf<Shape>
+export function record(shape: Schema.Struct.Fields): Schema.Top {
+  return exactly(shape).annotate(kept)
+}
 export const told = <const Shape extends Schema.Struct.Fields>(shape: Shape) => Schema.Struct(shape).annotate(kept)
 export const listOf = <T extends Schema.Constraint>(item: T) => Schema.Array(item).annotate(kept)
 

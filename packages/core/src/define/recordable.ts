@@ -71,6 +71,6 @@ type Changeable<T, Seen = never> = T extends string | number | boolean | null | 
 export type MustBeReadonly<T> =
   true extends Changeable<T>
     ? {
-        readonly 'This must be readonly all the way down, or someone could change the file through it. Use record() and .readonly()': never
+        readonly 'This must be readonly all the way down, or someone could change the file through it. Use record(), listOf() and nonEmpty()': never
       }
     : unknown
