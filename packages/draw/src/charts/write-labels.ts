@@ -70,7 +70,7 @@ export function tintedLabel(labels: Labels, tint: LabelTint, series: number, ind
     own.separator === undefined ? undefined : element('c:separator', {}, [own.separator]),
   ])
 }
-function pointParts(
+export function pointParts(
   labels: Labels,
   parts: readonly Element[],
   series: number,

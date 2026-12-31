@@ -1,5 +1,5 @@
 import { each, isRefusal } from '@office/core'
-import { child, element, mapElements, numberAt, type Element } from '@office/ooxml'
+import { child, childrenOf, element, mapElements, numberAt, type Element } from '@office/ooxml'
 import { makeChart, seriesOf } from './chart.ts'
 import { openChart } from './chart-files.ts'
 import type { Plot } from './chart-spec.ts'
@@ -31,12 +31,22 @@ export function openWithEmptySeries(root: Element): ChartToDraw | undefined {
   const xml = mapElements(root, (group) => {
     const numbers = numbersOf.get(group.name)
     if (numbers === undefined) return group
+    const format = childrenOf(group, 'c:ser')
+      .map((s) => child(s, numbers))
+      .map((held) => child(child(child(held, 'c:numRef'), 'c:numCache') ?? child(held, 'c:numLit'), 'c:formatCode'))
+      .find((code) => code !== undefined)
     const children = group.children.map((s) => {
       if (typeof s === 'string' || s.name !== 'c:ser' || child(s, numbers) !== undefined) return s
       const index = numberAt(child(s, 'c:idx'), 'val')
       if (index === undefined) return s
       names.set(index, readName(child(s, 'c:tx'))?.text ?? '')
-      return { ...s, children: [...s.children, element(numbers, {}, [element('c:numLit')])] }
+      return {
+        ...s,
+        children: [
+          ...s.children,
+          element(numbers, {}, [element('c:numLit', {}, format === undefined ? [] : [format])]),
+        ],
+      }
     })
     return { ...group, children }
   })
@@ -44,15 +54,15 @@ export function openWithEmptySeries(root: Element): ChartToDraw | undefined {
   const opened = openChart({ xml })
   if (opened.kind === 'kept') return undefined
   const { spec } = opened.chart
-  if (!seriesOf(spec).some((s) => ('y' in s ? s.y : s.values).values.some((v) => typeof v === 'number')))
-    return undefined
+  const all = seriesOf(spec)
+  if (!all.some((s) => ('y' in s ? s.y : s.values).values.some((v) => typeof v === 'number'))) return undefined
   const chart = makeChart({ ...spec, plot: withoutValues(spec.plot, new Set(names.keys())) })
   if (isRefusal(chart)) return undefined
   return {
     opened: { ...opened, chart },
     notes: [...names].map(
       ([index, name]) =>
-        `Series ${index + 1}${name === '' ? '' : ` (${name})`} has no values. The chart shows the available numbers.`,
+        `Series ${all.findIndex((s) => s.number === index) + 1}${name === '' ? '' : ` (${name})`} has no values. The chart shows the available numbers.`,
     ),
   }
 }

@@ -11,6 +11,7 @@ interface Measured {
   readonly name: string
   readonly axis: Axis
   readonly seen: Extent | undefined
+  readonly ends?: readonly number[]
   readonly percent: boolean
   readonly apart: boolean
   readonly filled: boolean
@@ -34,7 +35,7 @@ function measuredIn(spec: ChartSpec): readonly Measured[] {
     ].map((m) => ({ ...m, percent: false, apart: true, filled: false }))
   }
   return (['first', 'second'] as const).flatMap((on) => {
-    const { axis, from, covers, percent, format } = valueScaleOf(plot, on),
+    const { axis, ends, from, covers, percent, format } = valueScaleOf(plot, on),
       groups = plot.groups.filter((g) => covers === 'both' || g.on === on)
     return plot[on] === undefined || from !== on
       ? []
@@ -43,6 +44,7 @@ function measuredIn(spec: ChartSpec): readonly Measured[] {
             name: on === 'first' ? 'value axis' : 'second value axis',
             axis,
             seen: valueExtent(plot, covers, false, blanks),
+            ends,
             percent,
             apart: false,
             filled: groups.some((g) => g.kind !== 'line' && !isStock(g.kind)),
@@ -81,9 +83,10 @@ export function axisReply(before: ChartSpec, now: ChartSpec): readonly string[] 
 }
 export function axisNotes(spec: ChartSpec): readonly string[] {
   return measuredIn(spec).flatMap((measured) => {
-    const { name, axis, seen, percent, apart, filled, format } = measured
+    const { name, axis, seen, ends = [], percent, apart, filled, format } = measured
     if (seen === undefined || axis.log !== undefined) return []
-    const { least, most } = numberScale(axis, { extent: seen, percent, apart }, () => usualRoom),
+    const extent = extentOf([...ends, seen.least, seen.most]),
+      { least, most } = numberScale(axis, { extent, percent, apart }, () => usualRoom),
       said = (v: number): string => shown(v / (axis.unit?.size ?? 1), formatOf(axis.format, format), spec.from1904),
       notes: string[] = []
     const [word, at, fixed] =

@@ -14,7 +14,8 @@ function second(w: ChartAtWork) {
   const series = [...everyElement(w.again().files().xml)].find((e) => e.name === 'c:ser')
   const label = childrenOf(child(series, 'c:dLbls'), 'c:dLbl').find((e) => child(e, 'c:idx')?.attributes['val'] === '1')
   return {
-    text: [...everyElement(child(label, 'c:tx') ?? [])]
+    text: childrenOf(label, 'c:tx')
+      .flatMap((e) => [...everyElement(e)])
       .filter((e) => e.name === 'a:t')
       .flatMap((e) => e.children)
       .join(''),

@@ -84,7 +84,11 @@ function withoutEmptyWords(
   const cleared = new Set(keys.filter((_, i) => typeof cells.texts[i] !== 'string'))
   return {
     ...labels,
-    points: labels.points.map((p) => (cleared.has(p.key) ? withoutLabelRange(p, labels.shows) : p)),
+    points: labels.points.map((p) => {
+      if (!cleared.has(p.key)) return p
+      const bare = withoutLabelRange(p, labels.shows)
+      return 'inheritText' in p && 'parts' in bare ? { ...bare, inheritText: true as const } : bare
+    }),
   }
 }
 const pointFollowing = (p: PointLabel, change: LabelChange): PointLabel =>

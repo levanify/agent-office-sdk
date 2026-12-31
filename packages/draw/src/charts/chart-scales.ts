@@ -238,14 +238,12 @@ function usualStep(days: readonly number[], from1904: boolean): Step {
       ? 'months'
       : 'days'
 }
-export function majorTimeUnit(axis: Axis, spec: ChartSpec): Step {
+export function majorTimeUnit(axis: Axis, spec: ChartSpec): Step | undefined {
   const unit = stepIn(axis, 'c:majorTimeUnit') ?? stepIn(axis, 'c:baseTimeUnit')
   if (unit !== undefined) return unit
-  const labels = spec.plot.kind === 'axes' ? spec.plot.rows.labels.levels[0] : undefined
-  return usualStep(
-    (labels ?? []).map(asDay).filter((day) => day !== undefined),
-    spec.from1904,
-  )
+  const labels = spec.plot.kind === 'axes' ? spec.plot.rows.labels.levels[0] : undefined,
+    days = (labels ?? []).map(asDay).filter((day) => day !== undefined)
+  return days.length === 0 ? undefined : usualStep(days, spec.from1904)
 }
 const jumps: Readonly<Record<Step, readonly number[]>> = {
   days: [1, 2, 7, 14, 28, 56, 91, 182, 364, 728, 1_820],
@@ -275,7 +273,8 @@ export function categoriesOf(spec: ChartSpec, axes: Axes, count: number, most: n
     flip = (at: number): number => (x.backwards ? 1 - at : at)
   if (x.kind === 'dates' && labels?.kind === 'numbers' && serials.some((s) => s !== undefined)) {
     const days = serials.filter((s) => s !== undefined),
-      step = stepIn(x, 'c:baseTimeUnit') ?? usualStep(days, spec.from1904),
+      major = stepIn(x, 'c:majorTimeUnit'),
+      step = stepIn(x, 'c:baseTimeUnit') ?? (major === 'days' ? major : usualStep(days, spec.from1904)),
       units = serials.map((s) => (s === undefined ? undefined : inSteps(s, step, spec.from1904))),
       seen = extentOf(units.filter((u) => u !== undefined)) ?? { least: 0, most: 0 },
       rowOf = new Map<number, number>()
@@ -284,8 +283,7 @@ export function categoriesOf(spec: ChartSpec, axes: Axes, count: number, most: n
       last = Math.max(least, x.most === undefined ? seen.most : inSteps(within(x.most), step, spec.from1904)),
       span = last - least + (y.between ? 1 : last === least ? 1 : 0),
       place = (u: number): number => flip((u - least + (y.between ? 0.5 : 0)) / span)
-    const major = stepIn(x, 'c:majorTimeUnit'),
-      months =
+    const months =
         step === 'days' && x.every !== undefined && (major === 'years' || major === 'months')
           ? x.every * (major === 'years' ? 12 : 1)
           : undefined,

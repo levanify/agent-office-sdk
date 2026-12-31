@@ -1,5 +1,5 @@
-import { attribute, child, childrenOf, elementsOf, flagAt, textOf, type Element } from '@office/ooxml'
-import { isOn, others, valueOf } from './assembled.ts'
+import { attribute, child, childrenOf, element, elementsOf, flagAt, textOf, type Element } from '@office/ooxml'
+import { isOn, others, ranked, valueOf } from './assembled.ts'
 import { contentWords, placeWords, uris } from './chart-rules.data.ts'
 import {
   labelContents,
@@ -11,7 +11,7 @@ import {
   type PointLabel,
 } from './chart-spec.ts'
 import { extension, extensionIn, putExtension, withPieces } from './extensions.ts'
-import { labelFromCell, labelFromText, tintedLabel } from './write-labels.ts'
+import { labelFromCell, labelFromText, pointParts, tintedLabel } from './write-labels.ts'
 
 export const readFormat = (parent: Element): NumberLook | undefined => {
   const format = child(parent, 'c:numFmt')
@@ -38,6 +38,25 @@ export function readCellTexts(seriesExt: Element | undefined): CellTexts | undef
     if (index >= 0 && index < texts.length) texts[index] = textOf(child(p, 'c:v'))
   }
   return { texts, ...(range === undefined ? {} : { from: textOf(child(range, 'c15:f')) }) }
+}
+function partsThatFollow(
+  labels: Labels,
+  parts: readonly Element[],
+  series: number,
+  index: number,
+  linked: boolean,
+): readonly Element[] | undefined {
+  if (labels.cells === undefined) return undefined
+  const tx = parts.find((e) => e.name === 'c:tx'),
+    rest = parts.filter((e) => e.name !== 'c:tx' && e.name !== 'c:extLst')
+  if (typeof labels.cells.texts[index] !== 'string') return rest.length === parts.length ? rest : undefined
+  const rich = child(tx, 'c:rich'),
+    pieces = [child(rich, 'a:bodyPr'), child(rich, 'a:lstStyle')].filter((e) => e !== undefined),
+    style = childrenOf(child(rich, 'a:p'), 'a:pPr')
+  const own = [...rest, element('c:txPr', {}, [...pieces, element('a:p', {}, style)])],
+    written = pointParts(labels, own, series, index, linked)
+  const same = (list: readonly Element[]): string => JSON.stringify(ranked('c:dLbl', list))
+  return same(written) === same(parts) ? own : undefined
 }
 const shown = ['c:delete', 'c:numFmt', 'c:spPr', 'c:txPr', 'c:dLblPos', 'c:separator', 'c:dLbl'] as const
 export function readSeriesLabels(
@@ -87,7 +106,9 @@ export function readSeriesLabels(
       (t) => JSON.stringify(tintedLabel(labels, t, series, index, linked)) === JSON.stringify(p),
     )
     if (tint !== undefined) return [{ key, tint }]
-    return [{ key, parts: elementsOf(p).filter((x) => x.name !== 'c:idx' && x.name !== 'c:delete') }]
+    const parts = elementsOf(p).filter((x) => x.name !== 'c:idx' && x.name !== 'c:delete'),
+      following = partsThatFollow(labels, parts, series, index, linked)
+    return [following === undefined ? { key, parts } : { key, inheritText: true as const, parts: following }]
   })
   return { ...labels, points }
 }
