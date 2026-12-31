@@ -1,4 +1,4 @@
-import { isRefusal, placeFrom, refuse, type Recorded, type Refusal } from '@office/core'
+import { isRefusal, ownData, placeFrom, refuse, type Recorded, type Refusal } from '@office/core'
 import type { IndexedPdfReader } from '@office/pdf'
 import { Schema } from 'effect'
 import type { ReadAsk, ReadPart } from '../artifacts/served-type.ts'
@@ -38,7 +38,8 @@ export function readFields(reader: IndexedPdfReader, ask: ReadAsk): ReadPart | R
     ...(end < rows.length ? { next: String(end) } : {}),
   }
 }
-const filled = Schema.Struct({ fieldId: Schema.String })
+const readName = ownData(Schema.Struct({ name: Schema.String }))
+const readFilled = ownData(Schema.Struct({ fieldId: Schema.String }))
 export function formSummary(reader: IndexedPdfReader, recorded: Recorded) {
   const fields = reader.fields()
   return recorded.edits.flatMap((item) => {
@@ -47,13 +48,12 @@ export function formSummary(reader: IndexedPdfReader, recorded: Recorded) {
         {
           place: placeFrom('pdfPages'),
           shownAt: placeFrom('pdf.fields'),
-          text:
-            'Added PDF field ' + Schema.decodeUnknownSync(Schema.Struct({ name: Schema.String }))(item.recorded).name,
+          text: 'Added PDF field ' + readName(item.recorded).name,
           wrote: true as const,
         },
       ]
     if (item.edit !== 'fill') return []
-    const { fieldId } = Schema.decodeUnknownSync(filled)(item.recorded)
+    const { fieldId } = readFilled(item.recorded)
     const field = fields.find((f) => f.fieldId === fieldId)
     if (field === undefined) return []
     return [

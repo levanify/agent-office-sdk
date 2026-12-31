@@ -1,4 +1,4 @@
-import { isRefusal, placeFrom, refuse, type PdfReply, type Recorded, type Refusal } from '@office/core'
+import { isRefusal, ownData, placeFrom, refuse, type PdfReply, type Recorded, type Refusal } from '@office/core'
 import {
   addPagePicture,
   addPageText,
@@ -77,13 +77,13 @@ const verbs: ReadonlyMap<string, string> = new Map([
   [addPagePicture.name, 'Added a picture'],
   [editPagePictures.name, 'Changed pictures'],
 ])
-const changedPages = Schema.Struct({ edits: Schema.Array(Schema.Struct({ page: Schema.String })) })
+const readChangedPages = ownData(Schema.Struct({ edits: Schema.Array(Schema.Struct({ page: Schema.String })) }))
 
 export function contentSummary(reader: PdfReader, recorded: Recorded) {
   return recorded.edits.flatMap(({ edit, recorded: step }) => {
     const verb = verbs.get(edit)
     if (verb === undefined) return []
-    const ids = new Set(Schema.decodeUnknownSync(changedPages)(step).edits.map((item) => item.page))
+    const ids = new Set(readChangedPages(step).edits.map((item) => item.page))
     return Array.from({ length: reader.count }, (_, i) => i + 1).flatMap((page) => {
       const view = reader.navigate({ page, zoom: 1 })
       if (isRefusal(view) || !ids.has(view.id)) return []
