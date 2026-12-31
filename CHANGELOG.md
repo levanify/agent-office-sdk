@@ -1,5 +1,26 @@
 # Changelog
 
+## Unreleased
+
+Office is built with [Effect](https://effect.website) now. Files, databases, settings, the HTTP and MCP tools and `@office/core` stay as they were. If you run our container, you have nothing to do. If your program calls `createServer` or `startServer`, read the breaking changes.
+
+### Breaking
+
+- `morePages` is a list. Each page has a `method`, a `path` and an `answer`, which takes the `Request` and the address of the caller and gives a `Response`. Before, it was a function that got a Hono app: write `[{ method: 'GET', path: '/hello', answer: () => new Response('Hello') }]` in place of `(app) => app.get('/hello', (c) => c.text('Hello'))`.
+- `office.http` is no Hono app any more. It has `fetch(request, { peerAddress })`, `request(path, init)` and the list `routes`.
+- `office.listen` gives `pendingRequests` and `pendingWebSockets` as before, but no other parts of the server of Bun.
+- `office.keeper` has only `openFiles` and `tidy`. The classes `Keeper`, `Database`, `LicenceWatch` and `Settings` are in `@office/server/effect` and are no longer in `@office/server`.
+- Schemas are written with Effect's `Schema`. A program that called `parse` or `safeParse` on a schema of `@office/core` calls `readAs(schema, value)`.
+
+### Added
+
+- `@office/server/effect` gives the server as Effects, with typed errors, for programs that use Effect themselves. `office.effect` is the same office in that form.
+
+### Changed
+
+- An address with a letter written as a code, such as `/v1/%6de`, is answered with 404. Before, it was read as `/v1/me`.
+- The message for an MCP tool or resource that does not exist no longer begins with "MCP error -32602:". The code is the same. A body that is JSON but no MCP message gets the code -32600 in place of -32700.
+
 ## 0.4.0
 
 Charts look more like they do in PowerPoint, and an agent can no longer change the wrong place because something moved in the meantime. An edit that would do so is now refused, where the server answered "done" before. The reply says what to read again. If your agents follow the [guide](docs/guide/agents.md) and send the latest `seen`, you have nothing to do.

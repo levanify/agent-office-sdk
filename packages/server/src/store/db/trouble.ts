@@ -23,11 +23,8 @@ export class BucketRefused extends Schema.TaggedError<BucketRefused>()('BucketRe
   message: Schema.String,
   status: Schema.Finite,
   cause: Schema.optional(Schema.Defect()),
-}) {
-  get mayPass(): boolean {
-    return this.status === 408 || this.status === 429 || this.status >= 500
-  }
-}
+}) {}
+export const mayPass = ({ status }: BucketRefused): boolean => status === 408 || status === 429 || status >= 500
 export type DatabaseTrouble = DatabaseError | DoorShut | CommitUnknown | NotConnected | BucketRefused
 
 export const doorShut = (said: string): DoorShut => {

@@ -6,10 +6,10 @@ import { peopleHere } from './people.ts'
 import { builtApp, command, ifThere, notStarted, report, run, tell } from './run.ts'
 import { readSettings, textOf } from './settings.ts'
 
-const licenceKey = ifThere(() => readFile(new URL('./licence-key.pem', import.meta.url), 'utf8'))
 const serve = Effect.gen(function* () {
-  const here = yield* environment,
-    settings = yield* readSettings(here, textOf, yield* licenceKey),
+  const licenceKey = yield* ifThere(() => readFile(new URL('./licence-key.pem', import.meta.url), 'utf8')),
+    here = yield* environment,
+    settings = yield* readSettings(here, textOf, licenceKey),
     appFolder = yield* builtApp
   run(
     yield* startServer({

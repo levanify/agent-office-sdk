@@ -1,5 +1,5 @@
 import { Effect, Option, Stream } from 'effect'
-import { BucketRefused } from './trouble.ts'
+import { BucketRefused, mayPass } from './trouble.ts'
 import { createHash, createHmac } from 'node:crypto'
 
 export interface BucketAt {
@@ -105,7 +105,7 @@ export function openBucket({ bucket, endpoint, ...keys }: BucketAt): Bucket {
   ): Effect.Effect<Uint8Array | undefined, BucketRefused> =>
     Effect.suspend(() => answered(method, new URL(home + path), new Uint8Array(Buffer.from(given)))).pipe(
       Effect.catch((error) =>
-        error.mayPass && pause !== undefined
+        mayPass(error) && pause !== undefined
           ? Effect.andThen(Effect.sleep(pause), send(method, path, given, later))
           : Effect.fail(error),
       ),
