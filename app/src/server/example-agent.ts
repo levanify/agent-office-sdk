@@ -1,41 +1,54 @@
 import { randomUUID } from 'node:crypto'
-import { z } from 'zod'
+import { Result, Schema } from 'effect'
+import { giving, readAs } from '@office/core'
 import { answerAbout, selectedItems } from './selection-chat.ts'
 import { ChatFailure, editsFor, type Plan, type Responses } from './openai-chat.ts'
 import { mostEdits, raised, SeenCell } from './raised-numbers.ts'
 
-const Reply = z.looseObject({
-  objects: z.array(z.unknown()).optional(),
-  operations: z.array(z.object({ id: z.string(), permission: z.string() })).optional(),
-  outline: z.array(z.object({ id: z.string().optional(), title: z.string() })).optional(),
-  status: z.string().optional(),
-  text: z.array(z.object({ place: z.string(), text: z.string(), kind: z.string().optional() })).optional(),
-  id: z.string().optional(),
-  revision: z.number().optional(),
-  request: z.string().optional(),
-  seen: z.string().optional(),
-  type: z.string().optional(),
-  title: z.string().optional(),
-  range: z.string().optional(),
-  next: z.string().optional(),
-  cells: z.array(z.array(SeenCell)).optional(),
-  results: z.array(z.object({ id: z.string(), type: z.string(), title: z.string() })).optional(),
+const Reply = giving({
+  objects: Schema.optional(Schema.Array(Schema.Unknown)),
+  operations: Schema.optional(Schema.Array(Schema.Struct({ id: Schema.String, permission: Schema.String }))),
+  outline: Schema.optional(Schema.Array(Schema.Struct({ id: Schema.optional(Schema.String), title: Schema.String }))),
+  status: Schema.optional(Schema.String),
+  text: Schema.optional(
+    Schema.Array(Schema.Struct({ place: Schema.String, text: Schema.String, kind: Schema.optional(Schema.String) })),
+  ),
+  id: Schema.optional(Schema.String),
+  revision: Schema.optional(Schema.Finite),
+  request: Schema.optional(Schema.String),
+  seen: Schema.optional(Schema.String),
+  type: Schema.optional(Schema.String),
+  title: Schema.optional(Schema.String),
+  range: Schema.optional(Schema.String),
+  next: Schema.optional(Schema.String),
+  cells: Schema.optional(Schema.Array(Schema.Array(SeenCell))),
+  results: Schema.optional(
+    Schema.Array(Schema.Struct({ id: Schema.String, type: Schema.String, title: Schema.String })),
+  ),
 })
-type Reply = z.infer<typeof Reply>
+type Reply = typeof Reply.Type
 type ExactRevision = 'selection' | 'creation'
 type Input = Readonly<Record<string, unknown>>
-export const Asked = z.object({
-  text: z.string().max(10_000),
-  history: z
-    .array(z.object({ role: z.enum(['user', 'assistant']), content: z.string().max(4000) }))
-    .max(12)
-    .optional(),
-  mode: z.enum(['read', 'edit']).optional(),
-  selection: z
-    .object({ file: z.string().min(1).max(200), place: z.string().min(1).max(2000), revision: z.int().nonnegative() })
-    .optional(),
+export const Asked = Schema.Struct({
+  text: Schema.String.check(Schema.isMaxLength(10_000)),
+  history: Schema.optional(
+    Schema.Array(
+      Schema.Struct({
+        role: Schema.Literals(['user', 'assistant']),
+        content: Schema.String.check(Schema.isMaxLength(4000)),
+      }),
+    ).check(Schema.isMaxLength(12)),
+  ),
+  mode: Schema.optional(Schema.Literals(['read', 'edit'])),
+  selection: Schema.optional(
+    Schema.Struct({
+      file: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(200)),
+      place: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(2000)),
+      revision: Schema.Natural,
+    }),
+  ),
 })
-export type Asked = z.infer<typeof Asked>
+export type Asked = typeof Asked.Type
 export type Say = (line: Readonly<Record<string, unknown>> & { readonly kind: 'text' | 'file' | 'request' }) => void
 export interface AgentDoor {
   readonly office: string
@@ -43,7 +56,7 @@ export interface AgentDoor {
   readonly generation: string
 }
 
-const changedSince = z.object({ error: z.object({ refused: z.literal('changed_since') }) })
+const changedSince = Schema.Struct({ error: Schema.Struct({ refused: Schema.Literal('changed_since') }) })
 const changedDuringCreation = 'The new file changed before it could be filled. Review it before trying again.'
 const staleSelection = 'The file changed. Select the current version and try again.'
 const budget: readonly (readonly (string | number)[])[] = [
@@ -294,12 +307,12 @@ export class ExampleAgent {
         }),
       })
     if (answer.status === 409 && exact !== undefined) {
-      if (changedSince.safeParse(await answer.json()).success)
+      if (Result.isSuccess(readAs(changedSince, await answer.json())))
         throw new ChatFailure(exact === 'creation' ? changedDuringCreation : staleSelection)
       throw new ChatFailure('Office could not apply the edit. Check the selection and try again.')
     }
     if (!answer.ok) throw new Error(`${action} was refused: ${await answer.text()}`)
-    const reply = Reply.parse(await answer.json())
+    const reply = Schema.decodeUnknownSync(Reply)(await answer.json())
     if (this.#request === undefined && reply.request !== undefined) {
       this.#request = reply.request
       this.#say({ kind: 'request', request: reply.request })

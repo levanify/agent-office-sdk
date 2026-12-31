@@ -14,7 +14,7 @@ import {
   openMovedIn,
   stayHere,
 } from '@office/server'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { placeHere, type Place } from './place-here.ts'
 import { isMissing, report, tell } from './run.ts'
 
@@ -27,14 +27,14 @@ On the old server:
   out <organisation> <folder>               writes the archive and its keys. Nobody can open the organisation from then on
   finish <organisation> <receipt>           closes it here for good, and shows the code that opens it on the new server
   stay <organisation>                       opens it here again, as long as it was not finished`
-const Key = z.object({ code: z.string(), privateKey: z.string() })
-async function ownKey(files: string): Promise<z.infer<typeof Key>> {
+const Key = Schema.Struct({ code: Schema.String, privateKey: Schema.String })
+async function ownKey(files: string): Promise<typeof Key.Type> {
   const file = join(files, 'move-key.json'),
     there = await readFile(file, 'utf8').catch((error: unknown) => {
       if (isMissing(error)) return undefined
       throw error
     })
-  if (there !== undefined) return Key.parse(JSON.parse(there))
+  if (there !== undefined) return Schema.decodeUnknownSync(Key)(JSON.parse(there))
   const key = newMoveKey()
   await mkdir(files, { recursive: true })
   await writeFile(file, JSON.stringify(key), { mode: 0o600, flag: 'wx' })

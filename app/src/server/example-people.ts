@@ -1,5 +1,5 @@
 import { signHostPerson, type HostPerson } from '@agent-access/client'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import type { AgentDoor } from './example-agent.ts'
 
 export interface Person {
@@ -11,7 +11,7 @@ export interface OfficeSecret {
   readonly secret: string
   readonly organisation: { readonly id: string; readonly name: string }
 }
-const Me = z.object({ generation: z.string() })
+const Me = Schema.Struct({ generation: Schema.String })
 const lasts = 3_600
 
 export class ExamplePeople {
@@ -35,7 +35,7 @@ export class ExamplePeople {
     })
     const answer = await fetch(`${this.#office}/v1/me`, { headers: { authorization: `Bearer ${key}` } })
     if (!answer.ok) throw new Error(`Office refused the agent: ${await answer.text()}`)
-    return { office: this.#office, key, generation: Me.parse(await answer.json()).generation }
+    return { office: this.#office, key, generation: Schema.decodeUnknownSync(Me)(await answer.json()).generation }
   }
   #sign({ id, name }: Person, agent?: NonNullable<HostPerson['agent']>): Promise<string> {
     const { address, secret, organisation } = this.#its

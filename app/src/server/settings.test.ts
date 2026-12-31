@@ -1,7 +1,7 @@
 import { createServer } from 'node:http'
 import { CannotStart } from '@office/server'
 import { describe, expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { readSettings, type Environment } from './settings.ts'
 import { trialIn } from './trial.ts'
 
@@ -163,7 +163,7 @@ describe('the settings of a server', () => {
           body += String(part)
         })
         asks.on('end', () => {
-          came.push([asks.headers.authorization, z.unknown().parse(JSON.parse(body))])
+          came.push([asks.headers.authorization, Schema.decodeUnknownSync(Schema.Unknown)(JSON.parse(body))])
           answer.writeHead(came.length === 1 ? 200 : 500).end('{}')
         })
       })

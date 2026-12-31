@@ -12,7 +12,7 @@
     "@office/server": "workspace:*",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "zod": "4.6.7"
+    "effect": "4.2.3"
   },
   "devDependencies": {
     "@rolldown/plugin-babel": "0.3.2",

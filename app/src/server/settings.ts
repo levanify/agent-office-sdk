@@ -1,5 +1,6 @@
 import { CannotStart, limits, type BucketAt, type StartOptions } from '@office/server'
-import { z } from 'zod'
+import { Result, Schema } from 'effect'
+import { readAs } from '@office/core'
 import { tell } from './run.ts'
 import { trialIn } from './trial.ts'
 
@@ -33,9 +34,9 @@ const address = 'It is like https://office.example.com, with nothing after the n
 
 export function artifactProviders(environment: Environment): Pick<StartOptions, 'pdfPages'> {
   const enabled = (name: Name): boolean => {
-    const mode = z.enum(['true', 'false']).optional().safeParse(environment[name])
-    if (!mode.success) throw new CannotStart(`${name} must be true or false`)
-    return mode.data === 'true'
+    const mode = readAs(Schema.optional(Schema.Literals(['true', 'false'])), environment[name])
+    if (Result.isFailure(mode)) throw new CannotStart(`${name} must be true or false`)
+    return mode.success === 'true'
   }
   return enabled('OFFICE_PDF_PAGES') ? { pdfPages: true } : {}
 }
@@ -85,7 +86,7 @@ export async function readSettings(
   )
   if (unknown !== undefined)
     throw new CannotStart(`There is no setting ${unknown}. The settings are ${names.join(', ')}`)
-  if (!z.literal('required').optional().safeParse(environment['OFFICE_ISOLATED_WORKERS']).success)
+  if (Result.isFailure(readAs(Schema.optional(Schema.Literal('required')), environment['OFFICE_ISOLATED_WORKERS'])))
     throw new CannotStart('OFFICE_ISOLATED_WORKERS must be required when configured')
   const providers = artifactProviders(environment)
   const given = (name: Name): string | undefined => {

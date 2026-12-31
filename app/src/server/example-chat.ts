@@ -1,3 +1,5 @@
+import { Result } from 'effect'
+import { readAs } from '@office/core'
 import { readFile } from 'node:fs/promises'
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
 import { basename, extname, join } from 'node:path'
@@ -51,8 +53,8 @@ export async function startExampleChat({
       .end(html)
   }
   const chat = async (request: IncomingMessage, response: ServerResponse): Promise<void> => {
-    const asked = Asked.safeParse(JSON.parse(await text(request)))
-    if (!asked.success || asked.data.text.trim() === '') {
+    const asked = readAs(Asked, JSON.parse(await text(request)))
+    if (Result.isFailure(asked) || asked.success.text.trim() === '') {
       response.writeHead(400).end()
       return
     }
@@ -65,11 +67,11 @@ export async function startExampleChat({
       response.write(`${JSON.stringify(line)}\n`)
     }
     const local =
-      asked.data.mode === undefined && /^raise what i selected by -?\d+(?:\.\d+)?%$/i.test(asked.data.text.trim())
+      asked.success.mode === undefined && /^raise what i selected by -?\d+(?:\.\d+)?%$/i.test(asked.success.text.trim())
     const plan =
-      responses === undefined || local || asked.data.mode !== undefined
+      responses === undefined || local || asked.success.mode !== undefined
         ? undefined
-        : await generate(responses, asked.data, stopped.signal).catch((error: unknown) => {
+        : await generate(responses, asked.success, stopped.signal).catch((error: unknown) => {
             report(error)
             if (!response.destroyed)
               say({
@@ -92,9 +94,9 @@ export async function startExampleChat({
     }
     const agent = new ExampleAgent(await people.agentOf(person), say, pause)
     try {
-      if (responses !== undefined && !local && asked.data.mode !== undefined)
-        await agent.selected(responses, asked.data, stopped.signal)
-      else if (plan === undefined) await agent.answer(asked.data)
+      if (responses !== undefined && !local && asked.success.mode !== undefined)
+        await agent.selected(responses, asked.success, stopped.signal)
+      else if (plan === undefined) await agent.answer(asked.success)
       else await agent.write(plan)
     } catch (error) {
       if (responses === undefined) throw error

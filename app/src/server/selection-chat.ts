@@ -1,4 +1,5 @@
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { taking, jsonSchema } from '@office/core'
 import { ChatFailure, model, outputOf, type Responses } from './openai-chat.ts'
 import { columnOf, lettersOf } from './raised-numbers.ts'
 
@@ -27,12 +28,16 @@ interface Content {
     readonly { readonly place: string; readonly text: string; readonly kind?: string | undefined }[] | undefined
   readonly next?: string | undefined
 }
-const change = z.strictObject({
-  index: z.int().nonnegative(),
-  value: z.union([z.string().min(1).max(4000), z.number(), z.boolean()]),
+const change = taking({
+  index: Schema.Natural,
+  value: Schema.Union([
+    Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(4000)),
+    Schema.Finite,
+    Schema.Boolean,
+  ]),
 })
-const read = z.strictObject({ reply: z.string().min(1).max(4000) }),
-  edit = read.extend({ changes: z.array(change).max(200) })
+const read = taking({ reply: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(4000)) }),
+  edit = taking({ ...read.fields, changes: Schema.Array(change).check(Schema.isMaxLength(200)) })
 const smaller = 'Select at most 200 cells or text items and 24,000 characters'
 export function selectedItems({ type, cells, range, text, next, outline }: Content): readonly Item[] {
   if (next !== undefined) throw new ChatFailure(smaller)
@@ -81,7 +86,7 @@ export function selectedItems({ type, cells, range, text, next, outline }: Conte
 }
 export function selectedEdits(
   items: readonly Item[],
-  changes: readonly z.infer<typeof change>[],
+  changes: readonly (typeof change.Type)[],
 ): readonly Readonly<Record<string, unknown>>[] {
   const used = new Set<string>()
   return changes.map(({ index, value }) => {
@@ -131,7 +136,7 @@ export function requestAbout(text: string, mode: Mode, items: readonly Item[]) {
         type: 'json_schema',
         name: 'office_selection',
         strict: true,
-        schema: z.toJSONSchema(mode === 'read' ? read : edit),
+        schema: jsonSchema(mode === 'read' ? read : edit),
       },
     },
   }
