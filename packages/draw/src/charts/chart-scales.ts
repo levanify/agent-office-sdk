@@ -183,7 +183,7 @@ export function valueExtent(
   return extentOf(log ? seen.filter((v) => v > 0) : seen)
 }
 export const isPercent = (plot: Extract<Plot, { readonly kind: 'axes' }>, on: 'first' | 'second'): boolean =>
-  plot.groups.some((g) => g.on === on && g.stack === 'percent')
+  plot.groups.find((g) => g.on === on)?.stack === 'percent'
 
 export interface Categories {
   readonly count: number
