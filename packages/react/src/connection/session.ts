@@ -1,5 +1,7 @@
+import { Deferred, Effect } from 'effect'
 import type { Calls } from './calls.ts'
-import { report, type Failure } from './failure.ts'
+import type { Failure } from './failure.ts'
+import { begin, settled, startedInto, type Work } from './page-runner.ts'
 import { Store } from './store.ts'
 import type { Me, PersonPages, Place } from './person-pages.ts'
 
@@ -19,7 +21,7 @@ export class Session {
   readonly #calls: Calls
   readonly #around: Around
   readonly #store = new Store<Signed>({ state: 'asking' })
-  #asking: Promise<Me | undefined> | undefined
+  #asking: Effect.Effect<Me | undefined> | undefined
   #attempt = 0
   #looking = false
   #hasLooked = false
@@ -44,85 +46,95 @@ export class Session {
     return now.state === 'in' ? now.me : now.state === 'asking' ? undefined : now.was
   }
 
-  readonly who = (): Promise<Me | undefined> => {
-    if (this.me !== undefined) return Promise.resolve(this.me)
-    if (this.#around.isRenewing()) return Promise.resolve(undefined)
-    this.#asking ??= this.#ask()
-    return this.#asking
-  }
-  readonly again = (): Promise<Me | undefined> => (this.#asking = this.#ask())
-  readonly look = async (): Promise<void> => {
+  readonly who: Effect.Effect<Me | undefined> = Effect.suspend(() => {
+    if (this.me !== undefined) return Effect.succeed(this.me)
+    if (this.#around.isRenewing()) return Effect.succeed(undefined)
+    return this.#asking ?? this.#ask()
+  })
+  readonly again: Effect.Effect<Me | undefined> = Effect.suspend(() => this.#ask())
+  readonly look: Effect.Effect<void> = Effect.suspend(() => {
     const before = this.me
-    if (before === undefined || this.#looking) return
+    if (before === undefined || this.#looking) return Effect.void
     this.#looking = true
-    const now = await this.#pages.me().catch((error: unknown) => report(error, () => undefined))
-    this.#looking = false
-    if (now !== undefined && this.me === before && JSON.stringify(now) !== JSON.stringify(before)) await this.again()
-  }
+    return Effect.flatMap(
+      Effect.catchTag(settled(this.#pages.me), 'Failure', () => Effect.succeed(undefined)),
+      (now) => {
+        this.#looking = false
+        return now !== undefined && this.me === before && JSON.stringify(now) !== JSON.stringify(before)
+          ? this.again
+          : Effect.void
+      },
+    )
+  })
   readonly ended = (why?: string): void => {
     const { state } = this.#store.view()
     if (state !== 'in' && state !== 'asking' && (state !== 'out' || why === undefined)) return
     this.#outside(this.#begin(), why)
   }
-  readonly workIn = async (place: string): Promise<void> => {
-    this.#begin()
-    await this.#pages.workIn(place)
-    await this.again()
-  }
-  readonly signOut = async (): Promise<void> => {
-    await this.#pages.signOut()
-    this.#begin()
-    this.#store.put({ state: 'out', was: undefined })
-  }
+  readonly workIn = (place: string): Work =>
+    Effect.suspend(() => {
+      this.#begin()
+      return Effect.andThen(this.#pages.workIn(place), Effect.asVoid(this.again))
+    })
+  readonly signOut: Work = Effect.suspend(() =>
+    Effect.map(this.#pages.signOut, () => {
+      this.#begin()
+      this.#store.put({ state: 'out', was: undefined })
+    }),
+  )
 
   #outside(current: () => boolean, why?: string): void {
     const out = { state: 'out' as const, was: this.#was, ...(why === undefined ? {} : { why }) }
     this.#store.put(out)
     if (this.#around.isRenewing()) return
-    this.#pages
-      .places()
-      .then((places) => {
-        if (current() && places.length > 0) this.#store.put({ ...out, places })
-      })
-      .catch((error: unknown) => {
-        report(error, () => undefined)
-      })
+    begin(
+      Effect.ignore(
+        Effect.map(settled(this.#pages.places), (places) => {
+          if (current() && places.length > 0) this.#store.put({ ...out, places })
+        }),
+      ),
+    )
   }
-  async #whoComes(): Promise<Me | undefined> {
-    const me = await this.#pages.me(),
+  readonly #whoComes: Work<Me | undefined> = Effect.gen({ self: this }, function* () {
+    const me = yield* this.#pages.me,
       wants = this.#hasLooked ? undefined : this.#around.wants()
     this.#hasLooked = true
-    const holds = wants === undefined ? undefined : await this.#pages.holds(wants)
+    const holds = wants === undefined ? undefined : yield* this.#pages.holds(wants)
     if (holds === undefined || holds === me?.organisation.id) return me
-    await this.#pages.workIn(holds)
-    return this.#pages.me()
-  }
+    yield* this.#pages.workIn(holds)
+    return yield* this.#pages.me
+  })
   #begin(): () => boolean {
     const attempt = ++this.#attempt
     this.#asking = undefined
     return () => this.#attempt === attempt
   }
-  async #ask(): Promise<Me | undefined> {
+  #ask(): Effect.Effect<Me | undefined> {
     const current = this.#begin()
-    try {
-      const me = await this.#whoComes()
-      if (!current()) return this.me
-      this.#asking = undefined
-      if (me === undefined) {
-        if (!this.#around.isRenewing() && this.#store.view().state !== 'out') this.#outside(current)
-        return undefined
-      }
-      this.#calls.heardGeneration(me.generation)
-      this.#store.put({ state: 'in', me })
-      this.#around.came(me)
-      return me
-    } catch (error) {
-      return report(error, (failure) => {
-        if (!current()) return this.me
-        this.#asking = undefined
-        this.#store.put({ state: 'unreachable', failure, was: this.#was })
-        return undefined
-      })
+    const end = Deferred.makeUnsafe<Me | undefined>()
+    this.#asking = Deferred.await(end)
+    return startedInto(
+      end,
+      Effect.catchTag(settled(Effect.map(this.#whoComes, (me) => this.#came(current, me))), 'Failure', (failure) =>
+        Effect.sync(() => {
+          if (!current()) return this.me
+          this.#asking = undefined
+          this.#store.put({ state: 'unreachable', failure, was: this.#was })
+          return undefined
+        }),
+      ),
+    )
+  }
+  #came(current: () => boolean, me: Me | undefined): Me | undefined {
+    if (!current()) return this.me
+    this.#asking = undefined
+    if (me === undefined) {
+      if (!this.#around.isRenewing() && this.#store.view().state !== 'out') this.#outside(current)
+      return undefined
     }
+    this.#calls.heardGeneration(me.generation)
+    this.#store.put({ state: 'in', me })
+    this.#around.came(me)
+    return me
   }
 }

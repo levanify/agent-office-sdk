@@ -1,12 +1,13 @@
+import { Effect } from 'effect'
 import { useState, type ReactNode } from 'react'
 import { Press, type SheetFrameInput } from '@office/draw/editor'
 import type { Opened } from '../connection/connection.ts'
-import { report } from '../connection/failure.ts'
 import { Office } from '../connection/office.ts'
 import { isSaved } from '../connection/standing.ts'
 import { useConnection, useOffice, useOfficeView } from '../hooks/use-office.ts'
 import { followTable } from '../hooks/follow-table.ts'
 import { useStore } from '../hooks/use-store.ts'
+import { begin, settled } from '../connection/page-runner.ts'
 
 const back = (frame: Frame, off = false): ReactNode => (
   <Press
@@ -145,14 +146,15 @@ export function LiveSheet(frame: SheetFrameInput): ReactNode {
   }
   const enter = (): void => {
     show('checking')
-    Office.openSheetInside(office, frame.parent, frame.artifact, frame.range).then(
-      (ok) => {
-        show(ok ? 'open' : 'denied')
-      },
-      (error: unknown) =>
-        report(error, () => {
+    begin(
+      Effect.match(settled(Office.openSheetInside(office, frame.parent, frame.artifact, frame.range)), {
+        onSuccess: (ok) => {
+          show(ok ? 'open' : 'denied')
+        },
+        onFailure: () => {
           show('denied')
-        }),
+        },
+      }),
     )
   }
   if (state === 'closed' || state === 'checking' || (state === 'open' && !tabs.includes(frame.artifact)))

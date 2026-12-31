@@ -1,3 +1,4 @@
+import { Effect } from 'effect'
 import type { ReactNode } from 'react'
 import { Press, Question } from '@office/draw/editor'
 import type { ApprovalShown } from '../connection/person-pages.ts'
@@ -67,10 +68,11 @@ function ToAnswer({
     work = useWork()
   const waiting = now.state === 'ready' ? now.value.flatMap((shown) => (isWaiting(shown) ? [shown.id] : [])) : []
   const answer = (yes: boolean): void => {
-    work.run(async () => {
-      await decide(waiting, yes)
-      onAnswered(yes)
-    })
+    work.run(
+      Effect.map(decide(waiting, yes), () => {
+        onAnswered(yes)
+      }),
+    )
   }
   return (
     <Question
@@ -120,9 +122,7 @@ export function ApprovalScreen({ id }: { readonly id: string }): ReactNode {
     office = useOffice(),
     work = useWork()
   const answer = (yes: boolean): void => {
-    work.run(async () => {
-      await decide([id], yes)
-    })
+    work.run(decide([id], yes))
   }
   return (
     <section className="ao-page" aria-label="Something to approve">

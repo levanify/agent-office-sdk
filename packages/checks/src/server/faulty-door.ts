@@ -1,8 +1,9 @@
 import { scheduler } from 'node:timers/promises'
 import { connectionHeader } from '@office/core'
 import type { Office } from '@office/server'
-import type { Answered, Door, Heard, Line } from '../../../react/src/connection/door.ts'
+import type { Answered, Asked, Door, Heard, Line } from '../../../react/src/connection/door.ts'
 import { offline } from '../../../react/src/connection/failure.ts'
+import { fromPromise } from '../../../react/src/connection/page-runner.ts'
 import { seeded } from './breaking-wire.ts'
 import { headersOf } from './test-office.ts'
 
@@ -19,7 +20,7 @@ export const noFaults: Faults = { lost: 0, doubled: 0, cut: 0, delay: 2 }
 export const pause = (milliseconds: number): Promise<void> => scheduler.wait(milliseconds)
 const clock = '{"kind":"now"'
 const sentChange = /"kind":"change".*?"changeId":"([^"]+)"/,
-  asked = /"changeId":"([^"]+)"/
+  askedChange = /"changeId":"([^"]+)"/
 class FaultyLine {
   readonly #heard: Heard
   readonly #rolls: () => number
@@ -125,17 +126,12 @@ export class FaultyDoor implements Door {
   cut(): void {
     for (const line of this.#lines) line.cut()
   }
-  readonly ask: Door['ask'] = async ({
-    method,
-    path,
-    body,
-    type = 'application/json',
-    connection,
-  }): Promise<Answered> => {
+  readonly ask: Door['ask'] = (asked) => fromPromise(() => this.#ask(asked))
+  readonly #ask = async ({ method, path, body, type = 'application/json', connection }: Asked): Promise<Answered> => {
     const { cut, delay } = this.#faults(),
       roll = this.#rolls()
     this.counts.calls++
-    if (path === '/v1/edit' && typeof body === 'string') this.#notes(asked.exec(body))
+    if (path === '/v1/edit' && typeof body === 'string') this.#notes(askedChange.exec(body))
     await pause(this.#rolls() * delay)
     if (roll < cut) {
       this.counts.lostCalls++
@@ -163,8 +159,8 @@ export class FaultyDoor implements Door {
     return {
       status: answer.status,
       header: (name) => answer.headers.get(name) ?? undefined,
-      text: () => Promise.resolve(new TextDecoder().decode(bytes)),
-      bytes: () => Promise.resolve(bytes),
+      text: () => new TextDecoder().decode(bytes),
+      bytes,
     }
   }
   readonly dial = (_path: string, heard: Heard): Line => {

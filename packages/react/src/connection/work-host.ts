@@ -1,3 +1,4 @@
+import type { Effect } from 'effect'
 import type {
   ArtifactKind,
   ArtifactType,
@@ -15,6 +16,7 @@ import type { Comment, Source } from '@office/draw'
 import type { EditorKind } from './library.ts'
 import type { Finished } from './standing.ts'
 import type { Recovery } from './edit-journal.ts'
+import type { Work } from './page-runner.ts'
 import type { Snapshot, Wire } from './wire.ts'
 export interface CitedPage {
   readonly id: string
@@ -41,9 +43,9 @@ export interface WorkHost<Reader, K extends ArtifactKind = EditorKind> extends F
   readonly goTo: (place: string) => void
   readonly showSource: (source: CitedPage | undefined) => void
   readonly typeAgain: (lost: Lost) => Attempt | undefined
-  readonly finish: () => Promise<Finished>
+  readonly finish: Effect.Effect<Finished>
   readonly forgetKept: () => void
-  readonly endSignature: () => Promise<void>
+  readonly endSignature: Work
   readonly refresh: () => void
   readonly close: () => void
 }

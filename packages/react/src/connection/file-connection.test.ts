@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import type { Draft } from '@office/core'
 import { BusyDoor } from './busy-door-cases.ts'
-import { open, pause, ready, same, shown, SmallServer, type, until, type Open } from './small-server-cases.ts'
+import { pause, until } from './small-answer-cases.ts'
+import { open, ready, same, shown, type, type Open } from './small-file-cases.ts'
+import { SmallServer } from './small-server-cases.ts'
 
 const holding = (file: Open, place: string): Draft =>
   file.begin({ place, was: '', finish: () => undefined, refused: () => undefined })

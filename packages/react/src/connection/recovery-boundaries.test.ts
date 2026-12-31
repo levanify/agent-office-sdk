@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest'
 import { type Recovery } from './edit-journal.ts'
-import { SmallServer, open, ready, same, shown, type } from './small-server-cases.ts'
+import { open, ready, same, shown, type } from './small-file-cases.ts'
+import { SmallServer } from './small-server-cases.ts'
 function storage() {
   let saved: string | undefined
   const recovery: Recovery = {

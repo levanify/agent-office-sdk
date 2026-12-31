@@ -1,4 +1,4 @@
-import { Result, Schema } from 'effect'
+import { Deferred, Effect, Fiber, Result, Schedule, Schema } from 'effect'
 import {
   giving,
   turnedInto,
@@ -23,8 +23,9 @@ import {
 } from '@office/core'
 import { Lifetime } from '@office/draw/editor'
 import type { Answered, Asked, Door } from './door.ts'
-import { Failure, failureFrom, isUnreached, unreadable } from './failure.ts'
+import { Failure, isUnreached, unreadable } from './failure.ts'
 import { Described, fitted } from './older-server.ts'
+import { onceUntilItFails, type Work } from './page-runner.ts'
 
 type Definition<Name extends ActionName> = (typeof actions)[Name]
 export type InputOf<Name extends ActionName> = Omit<Definition<Name>['input']['Encoded'], 'changeId'> & {
@@ -65,6 +66,9 @@ const onlyReads: Readonly<{ readonly [Name in ActionName]: Definition<Name>['kin
     decide: false,
     session: false,
   }
+const reading: ReadonlySet<string> = new Set(
+  Object.entries(onlyReads).flatMap(([name, isReading]) => (isReading ? [name] : [])),
+)
 
 const Refused = giving({
   refused: Schema.optional(Schema.String),
@@ -112,20 +116,46 @@ export function freshId(length = 20): string {
   return [...crypto.getRandomValues(new Uint8Array(length))].map((n) => letters[n % letters.length]).join('')
 }
 
+const closed = (): Failure => new Failure({ reason: 'closed', message: 'This client has closed' })
+const someoneElse = (): Failure =>
+  new Failure({ reason: 'someone_else', message: 'Somebody else signed in on this page meanwhile' })
+
+class NotNow {
+  readonly _tag = 'NotNow'
+  readonly answer: Answered
+  constructor(answer: Answered) {
+    this.answer = answer
+  }
+}
+const mayGoLater = () =>
+  Schedule.recurs(pauses.length).pipe(Schedule.modifyDelay(({ output }) => Effect.succeed(pauses[output] ?? 0)))
+const goesOnAlone = <T>(work: Work<T>): Work<T> =>
+  Effect.flatMap(Effect.forkDetach(work, { startImmediately: true }), Fiber.join)
+const patiently = (ask: Work<Answered>): Work<Answered> =>
+  ask.pipe(
+    Effect.flatMap((answer) =>
+      worthAnotherTry.includes(answer.status) ? Effect.fail(new NotNow(answer)) : Effect.succeed(answer),
+    ),
+    Effect.retry({ schedule: mayGoLater(), while: (error) => error instanceof NotNow || isUnreached(error) }),
+    Effect.catchTag('NotNow', ({ answer }) => Effect.succeed(answer)),
+  )
+
+export type AsCaller = <T>(work: Work<T>) => Work<T>
 export class Calls {
   readonly #door: Door
   readonly #life: Lifetime
   readonly #signedOut: (why: string | undefined) => void
   #generation: string | undefined
-  #identity = new Lifetime()
-  #server: Promise<Described | undefined> | undefined
+  #caller = Deferred.makeUnsafe<never, Failure>()
+  #server: Work<Described>
   constructor(door: Door, life: Lifetime, signedOut: (why: string | undefined) => void) {
     this.#door = door
     this.#life = life
     life.until(() => {
-      this.#identity.close()
+      Deferred.doneUnsafe(this.#caller, Effect.fail(closed()))
     })
     this.#signedOut = signedOut
+    this.#server = this.#describes()
   }
   get generation(): string | undefined {
     return this.#generation
@@ -134,125 +164,90 @@ export class Calls {
     this.#generation = generation
   }
   forgetPerson(): void {
-    this.#identity.close()
-    this.#identity = new Lifetime()
-    this.#server = undefined
+    const before = this.#caller
+    this.#caller = Deferred.makeUnsafe<never, Failure>()
+    this.#server = this.#describes()
+    Deferred.doneUnsafe(before, Effect.fail(someoneElse()))
   }
   readonly freshChangeId = (): string => `${this.#generation ?? 'g1'}-${freshId()}`
-
-  async act<Name extends ActionName>(name: Name, input: InputOf<Name>, connection?: string): Promise<ReplyOf<Name>> {
-    const writes = !onlyReads[name]
-    const asked = writes && input.changeId === undefined ? { ...input, changeId: this.freshChangeId() } : input
-    return this.read<ReplyOf<Name>>(await this.#fitting(name, asked, connection), replies[name])
+  readonly caller = (): AsCaller => {
+    const ended = this.#caller
+    return (work) =>
+      Effect.suspend(() => (this.#life.open ? Effect.raceFirst(Deferred.await(ended), work) : Effect.fail(closed())))
   }
-  readonly ask = async <Reply>(
+
+  readonly act = <Name extends ActionName>(
+    name: Name,
+    input: InputOf<Name>,
+    connection?: string,
+  ): Work<ReplyOf<Name>> =>
+    Effect.suspend(() => {
+      const asked =
+        !onlyReads[name] && input.changeId === undefined ? { ...input, changeId: this.freshChangeId() } : input
+      return Effect.flatMap(this.#fitting(name, asked, connection), (answer) =>
+        this.read<ReplyOf<Name>>(answer, replies[name]),
+      )
+    })
+  readonly ask = <Reply>(
     action: string,
     input: Readonly<Record<string, unknown>>,
     reply: Schema.Codec<Reply, unknown>,
     connection?: string,
-  ): Promise<Reply> => {
-    if (!(action in replies)) throw new Failure({ reason: 'invalid', message: `There is no action called ${action}` })
-    return this.read(await this.#fitting(action, input, connection), reply)
-  }
-  #ended(): Failure {
-    return this.#life.open
-      ? new Failure({ reason: 'someone_else', message: 'Somebody else signed in on this page meanwhile' })
-      : new Failure({ reason: 'closed', message: 'This client has closed' })
-  }
-  #still(identity: Lifetime): void {
-    if (!this.#life.open || !identity.open) throw this.#ended()
-  }
-  static callerOf(calls: Calls) {
-    const identity = calls.#identity,
-      check = () => {
-        calls.#still(identity)
-      }
-    const wait = async <T>(start: () => Promise<T>): Promise<T> => {
-      check()
-      const ended = Promise.withResolvers<never>()
-      const release = identity.until(() => {
-        if (!identity.open) ended.reject(calls.#ended())
-      })
-      try {
-        const result = await Promise.race([start(), ended.promise])
-        check()
-        return result
-      } finally {
-        release()
-      }
-    }
-    return { check, wait }
-  }
-  async send(asked: Asked): Promise<Answered> {
-    const identity = this.#identity,
-      { check, wait } = Calls.callerOf(this)
-    const answer = await this.#tried(() => wait(() => this.#door.ask(asked)), identity)
-    check()
-    return this.#checked(
-      { ...answer, text: () => wait(() => answer.text()), bytes: () => wait(() => answer.bytes()) },
-      identity,
+  ): Work<Reply> =>
+    action in replies
+      ? Effect.flatMap(this.#fitting(action, input, connection), (answer) => this.read(answer, reply))
+      : Effect.fail(new Failure({ reason: 'invalid', message: `There is no action called ${action}` }))
+  readonly send = (asked: Asked): Work<Answered> =>
+    Effect.suspend(() => {
+      const ask = Effect.suspend(() => this.#door.ask(asked)),
+        isSafeToStop = asked.method === 'GET' || asked.onlyReads === true
+      return Effect.flatMap(this.caller()(patiently(isSafeToStop ? ask : goesOnAlone(ask))), (answer) =>
+        this.#checked(answer),
+      )
+    })
+  readonly read = <Reply>(answer: Answered, schema: Schema.Codec<Reply, unknown>): Work<Reply> =>
+    Effect.suspend(() => {
+      const reply = readAs(schema, readJson(answer.text()))
+      return Result.isFailure(reply) ? Effect.fail(unreadable()) : Effect.succeed(reply.success)
+    })
+
+  #fitting(action: string, input: object, connection: string | undefined): Work<Answered> {
+    const asked: Readonly<Record<string, unknown>> = { ...input },
+      ask = (body: object): Work<Answered> =>
+        this.send({
+          method: 'POST',
+          path: `/v1/${action}`,
+          body: JSON.stringify(body),
+          connection,
+          onlyReads: reading.has(action),
+        }),
+      askLess = (failure: Failure): Work<Answered> =>
+        Effect.gen({ self: this }, function* () {
+          const server = yield* Effect.catchTag(this.#server, 'Failure', () => Effect.undefined),
+            fits = server === undefined ? undefined : yield* Effect.fromResult(fitted(server, action, asked))
+          return yield* fits === undefined ? Effect.fail(failure) : ask(fits)
+        })
+    return this.caller()(
+      Effect.catchTag(ask(asked), 'Failure', (failure) =>
+        mayBeOlder.includes(failure.reason) ? askLess(failure) : Effect.fail(failure),
+      ),
     )
   }
-  async #tried(ask: () => Promise<Answered>, identity: Lifetime): Promise<Answered> {
-    for (const pause of pauses) {
-      const answer = await ask().catch((error: unknown) => {
-        const failure = failureFrom(error)
-        if (!isUnreached(failure)) throw failure
-        return undefined
-      })
-      if (answer !== undefined && !worthAnotherTry.includes(answer.status)) return answer
-      await new Promise<void>((go) => {
-        identity.after(pause, identity.until(go))
-      })
-    }
-    return ask()
+  #describes(): Work<Described> {
+    return onceUntilItFails(
+      Effect.flatMap(this.send({ method: 'GET', path: '/v1/description' }), (answer) => this.read(answer, Described)),
+    )
   }
-  async read<Reply>(answer: Answered, schema: Schema.Codec<Reply, unknown>): Promise<Reply> {
-    const reply = readAs(schema, readJson(await answer.text()))
-    if (Result.isFailure(reply)) throw unreadable()
-    return reply.success
-  }
-
-  async #fitting(action: string, input: object, connection: string | undefined): Promise<Answered> {
-    const identity = this.#identity,
-      asked: Readonly<Record<string, unknown>> = { ...input },
-      ask = (body: object): Promise<Answered> =>
-        this.send({ method: 'POST', path: `/v1/${action}`, body: JSON.stringify(body), connection })
-    try {
-      return await ask(asked)
-    } catch (error) {
-      if (!(error instanceof Failure) || !mayBeOlder.includes(error.reason)) throw error
-      this.#still(identity)
-      const server = await (this.#server ??= this.#described(identity))
-      this.#still(identity)
-      const fits = server === undefined ? undefined : fitted(server, action, asked)
-      if (fits === undefined) throw error
-      return ask(fits)
-    }
-  }
-  async #described(identity: Lifetime): Promise<Described | undefined> {
-    try {
-      return await this.read(await this.send({ method: 'GET', path: '/v1/description' }), Described)
-    } catch (error) {
-      if (!(error instanceof Failure)) throw error
-      if (identity === this.#identity) this.#server = undefined
-      return undefined
-    }
-  }
-  async #checked(answer: Answered, identity: Lifetime): Promise<Answered> {
-    if (answer.status >= 200 && answer.status < 300) return answer
-    const text = await answer.text()
-    this.#still(identity)
-    const said = readAs(Wrong, readJson(text))
-    const reason =
-      Result.getOrUndefined(said)?.reason ??
-      Result.getOrUndefined(said)?.refused ??
-      Result.getOrUndefined(said)?.code ??
-      reasonOf(answer.status)
-    if (answer.status === 401) this.#signedOut(reason === 'closed' ? Result.getOrUndefined(said)?.message : undefined)
-    throw new Failure({
-      reason: reason === 'no_session' || reason === 'closed' ? 'signed_out' : reason,
-      message: Result.getOrUndefined(said)?.message ?? messageOf(answer.status),
-    })
+  #checked(answer: Answered): Work<Answered> {
+    if (answer.status >= 200 && answer.status < 300) return Effect.succeed(answer)
+    const said = Result.getOrUndefined(readAs(Wrong, readJson(answer.text())))
+    const reason = said?.reason ?? said?.refused ?? said?.code ?? reasonOf(answer.status)
+    if (answer.status === 401) this.#signedOut(reason === 'closed' ? said?.message : undefined)
+    return Effect.fail(
+      new Failure({
+        reason: reason === 'no_session' || reason === 'closed' ? 'signed_out' : reason,
+        message: said?.message ?? messageOf(answer.status),
+      }),
+    )
   }
 }

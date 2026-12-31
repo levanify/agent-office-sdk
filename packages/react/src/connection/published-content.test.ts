@@ -1,10 +1,11 @@
+import { Effect } from 'effect'
 import { Lifetime } from '@office/draw/editor'
 import { expect, it } from 'vitest'
 import { Calls } from './calls.ts'
 import type { Answered, Asked, Door } from './door.ts'
 import { Papers } from './papers.ts'
 import { Scope } from './resource.ts'
-import { until } from './small-server-cases.ts'
+import { until } from './small-answer-cases.ts'
 import { Wire } from './wire.ts'
 
 const about = { id: 'a_1', what: 'content', request: 'q_1', seen: 'q_1.1', generation: 'g1' }
@@ -14,18 +15,18 @@ function reading(reply: Readonly<Record<string, unknown>>) {
   const answer: Answered = {
     status: 200,
     header: () => undefined,
-    text: () => Promise.resolve(JSON.stringify({ ...about, ...reply })),
-    bytes: () => Promise.resolve(new Uint8Array()),
+    text: () => JSON.stringify({ ...about, ...reply }),
+    bytes: new Uint8Array(),
   }
   const door: Door = {
     ask: (request) => {
       asked.push(request)
-      return Promise.resolve(answer)
+      return Effect.succeed(answer)
     },
     dial: () => ({ send: () => undefined, close: () => undefined }),
     whenBack: () => () => undefined,
   }
-  const wire = new Wire(door, new Calls(door, life, () => undefined), () => Promise.resolve('ticket'))
+  const wire = new Wire(door, new Calls(door, life, () => undefined), Effect.succeed('ticket'))
   return { life, asked, papers: new Papers(wire, new Scope()) }
 }
 

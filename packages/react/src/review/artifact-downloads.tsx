@@ -1,3 +1,4 @@
+import { Effect } from 'effect'
 import type { ReactNode } from 'react'
 import { Menu, Press, Question } from '@office/draw/editor'
 import { Wrong } from '../controls/loads.tsx'
@@ -9,12 +10,12 @@ export function ArtifactDownloads({ id, original }: { readonly id: string; reado
   const { calls, finished } = useConnection(),
     work = useWork()
   const save = (): void =>
-    work.run(async () => {
-      await finished(id)
-      const { url } = await calls.act('download', { id, format: 'original' })
-      if (url === undefined) throw Error('Missing download address')
-      startDownload(url)
-    })
+    work.run(
+      Effect.map(Effect.andThen(finished(id), calls.act('download', { id, format: 'original' })), ({ url }) => {
+        if (url === undefined) throw Error('Missing download address')
+        startDownload(url)
+      }),
+    )
   if (!original) return null
   return (
     <>

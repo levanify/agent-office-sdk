@@ -1,9 +1,11 @@
+import { Effect } from 'effect'
 import { savedVersions } from './saved-versions.ts'
 import type { DelimitedOutput, SlideOutput } from '@office/core'
 import type { Scope, Shelf } from './resource.ts'
 import type { ReplyOf } from './calls.ts'
 import { outcomeOf, type Outcome } from './library.ts'
-import { Failure, report } from './failure.ts'
+import { Failure } from './failure.ts'
+import type { Work } from './page-runner.ts'
 import {
   clashPlaces,
   heldPlace,
@@ -118,9 +120,9 @@ export class Papers {
   readonly content: Shelf<Content>
   constructor(wire: Wire, scope: Scope) {
     this.#wire = wire
-    this.outline = scope.shelf<readonly Part[]>(async (key) => {
+    this.outline = scope.shelf<readonly Part[]>((key) => {
       const [id = ''] = key.split(' ')
-      return (await wire.calls.act('fetch', { id, what: 'outline', limit: 500 })).outline ?? []
+      return Effect.map(wire.calls.act('fetch', { id, what: 'outline', limit: 500 }), ({ outline = [] }) => outline)
     })
     this.content = scope.shelf((key) => {
       const [id = '', , ...place] = key.split(' ')
@@ -161,230 +163,213 @@ export class Papers {
     ])
       shelf.clear((key) => key.split(' ')[0] === file)
   }
-  readonly restore = async (id: string, revision: number, baseRevision: number): Promise<Outcome> =>
-    outcomeOf((await this.#wire.calls.act('restore', { id, revision, baseRevision })).approvalUrl)
-  readonly undo = async (of: readonly string[]): Promise<Outcome & { readonly review: string | undefined }> => {
-    const reply = await this.#wire.calls.act('undo', { of: [...of] })
-    return { ...outcomeOf(reply.approvalUrl), review: reply.reviewUrl }
-  }
-  readonly #export = async (id: string, format: DownloadFormat, more: ExportOptions): Promise<DownloadReady> => {
-    const { encoding, ...options } = more
-    const reply = await this.#wire.calls.act('download', {
-      id,
-      limit: oldNumbersAtOnce,
-      ...options,
-      format: encoding ?? format,
-    })
-    return {
-      url: reply.url,
-      list: reply.listUrl,
+  readonly restore = (id: string, revision: number, baseRevision: number): Work<Outcome> =>
+    Effect.map(this.#wire.calls.act('restore', { id, revision, baseRevision }), (reply) => outcomeOf(reply.approvalUrl))
+  readonly undo = (of: readonly string[]): Work<Outcome & { readonly review: string | undefined }> =>
+    Effect.map(this.#wire.calls.act('undo', { of: [...of] }), (reply) => ({
       ...outcomeOf(reply.approvalUrl),
-      copy: reply.copy,
-      revision: reply.revision ?? 0,
-      notCurrent: reply.notCurrent ?? [],
-      next: reply.next,
-      warningCount: reply.warningCount ?? reply.notCurrent?.length ?? 0,
-      confirmableCount: reply.confirmableCount ?? 0,
-      notCheckable: reply.notCheckable ?? 0,
-      more: reply.next !== undefined,
-      notExact: reply.notExact ?? [],
-      notes: reply.notes ?? [],
-    }
+      review: reply.reviewUrl,
+    }))
+  readonly #export = (id: string, format: DownloadFormat, more: ExportOptions): Work<DownloadReady> => {
+    const { encoding, ...options } = more
+    return Effect.map(
+      this.#wire.calls.act('download', { id, limit: oldNumbersAtOnce, ...options, format: encoding ?? format }),
+      (reply) => ({
+        url: reply.url,
+        list: reply.listUrl,
+        ...outcomeOf(reply.approvalUrl),
+        copy: reply.copy,
+        revision: reply.revision ?? 0,
+        notCurrent: reply.notCurrent ?? [],
+        next: reply.next,
+        warningCount: reply.warningCount ?? reply.notCurrent?.length ?? 0,
+        confirmableCount: reply.confirmableCount ?? 0,
+        notCheckable: reply.notCheckable ?? 0,
+        more: reply.next !== undefined,
+        notExact: reply.notExact ?? [],
+        notes: reply.notes ?? [],
+      }),
+    )
   }
   readonly download: (
     id: string,
     format: 'office' | 'pdf' | 'png' | 'csv' | 'original',
     more: DownloadOptions,
-  ) => Promise<DownloadReady> = this.#export
+  ) => Work<DownloadReady> = this.#export
   static exportOf(papers: Papers) {
     return papers.#export
   }
-  readonly stillHold = async (id: string, baseRevision: number, inputs: readonly Outdated[] = []): Promise<Outcome> => {
+  readonly stillHold = (id: string, baseRevision: number, inputs: readonly Outdated[] = []): Work<Outcome> => {
     const reviewed = inputs
       .filter((n) => n.confirmable === true)
       .map(({ place, lastKnown }) => ({ place, value: lastKnown }))
-    const { request, seen } = await this.#wire.calls.act('fetch', { id, what: 'outline', limit: 1 })
-    return outcomeOf(
-      (
-        await this.#wire.calls.act('edit', {
+    return this.#wire.calls.act('fetch', { id, what: 'outline', limit: 1 }).pipe(
+      Effect.flatMap(({ request, seen }) =>
+        this.#wire.calls.act('edit', {
           id,
           request,
           seen: [seen],
           baseRevision,
           edits: [{ edit: 'confirmResults', oldIsFine: true, reviewed }],
-        })
-      ).approvalUrl,
+        }),
+      ),
+      Effect.map((reply) => outcomeOf(reply.approvalUrl)),
     )
   }
-  readonly decide = async (
-    id: string,
-    decisions: readonly { readonly item: string; readonly choice: string }[],
-  ): Promise<void> => {
-    await this.#wire.calls.act('decide', { id, decisions: [...decisions] })
-  }
-  readonly letAgentDecide = (draft: string, isOn: boolean): Promise<void> =>
+  readonly decide = (id: string, decisions: readonly { readonly item: string; readonly choice: string }[]): Work =>
+    Effect.asVoid(this.#wire.calls.act('decide', { id, decisions: [...decisions] }))
+  readonly letAgentDecide = (draft: string, isOn: boolean): Work =>
     this.decide(draft, [{ item: draft, choice: isOn ? 'agent' : 'person' }])
-  readonly followAgent = (): Promise<void> =>
+  readonly followAgent: Effect.Effect<void> = Effect.suspend(() =>
     this.draft.refresh((key) => {
       const now = this.draft.of(key).view()
       return now.state === 'ready' && now.value.handedOver !== undefined
-    })
-  readonly merge = async (
-    id: string,
-    draft: string,
-    baseRevision: number,
-    close: boolean,
-    review?: string,
-  ): Promise<Merged> => {
-    const reply = await this.#wire.calls.act('merge', {
-      id,
-      draft,
-      baseRevision,
-      close,
-      ...(review === undefined ? {} : { review }),
-    })
-    return { ...outcomeOf(reply.approvalUrl), status: reply.status, notes: reply.notes ?? [] }
-  }
+    }),
+  )
+  readonly merge = (id: string, draft: string, baseRevision: number, close: boolean, review?: string): Work<Merged> =>
+    Effect.map(
+      this.#wire.calls.act('merge', {
+        id,
+        draft,
+        baseRevision,
+        close,
+        ...(review === undefined ? {} : { review }),
+      }),
+      (reply) => ({ ...outcomeOf(reply.approvalUrl), status: reply.status, notes: reply.notes ?? [] }),
+    )
 
-  async #content(id: string, place: string): Promise<Content> {
-    const reply = await this.#wire.calls.act('fetch', { id, what: 'content', place, limit: 200 })
-    return {
+  readonly #content = (id: string, place: string): Work<Content> =>
+    Effect.map(this.#wire.calls.act('fetch', { id, what: 'content', place, limit: 200 }), (reply) => ({
       text: reply.text ?? [],
       rows: (reply.cells ?? []).map((row, down) => ({
         key: `row ${down}`,
         cells: row.map((shown, across) => ({ key: `column ${across}`, shown })),
       })),
       more: reply.next !== undefined,
-    }
-  }
-  async #history(id: string): Promise<readonly PastChange[]> {
-    let changes: readonly PastChange[] = [],
-      after: string | undefined
-    for (let page = 0; page < pages; page++) {
-      const reply = await this.#wire.calls.act('fetch', {
-        id,
-        what: 'history',
-        limit: 100,
-        ...(after === undefined ? {} : { after }),
-      })
-      changes = [...changes, ...(reply.changes ?? [])]
-      after = reply.next
-      if (after === undefined) break
-    }
-    return [...changes].sort((a, b) => b.revision - a.revision)
-  }
-  async #compare(
+    }))
+  readonly #history = (id: string): Work<readonly PastChange[]> =>
+    Effect.gen({ self: this }, function* () {
+      let changes: readonly PastChange[] = [],
+        after: string | undefined
+      for (let page = 0; page < pages; page++) {
+        const reply = yield* this.#wire.calls.act('fetch', {
+          id,
+          what: 'history',
+          limit: 100,
+          ...(after === undefined ? {} : { after }),
+        })
+        changes = [...changes, ...(reply.changes ?? [])]
+        after = reply.next
+        if (after === undefined) break
+      }
+      return [...changes].sort((a, b) => b.revision - a.revision)
+    })
+  readonly #compare = (
     id: string,
     since: number,
     revision: number,
     draft?: string,
     soon?: (page: Comparison) => void,
-  ): Promise<Comparison> {
-    const differences: Difference[] = []
-    let after: string | undefined
-    for (;;) {
-      const reply = await this.#wire.calls.act('fetch', {
-        id,
-        what: 'comparison',
-        since,
-        revision,
-        limit: 500,
-        ...(after === undefined ? {} : { after }),
-        ...(draft === undefined ? {} : { draft }),
-      })
-      if (reply.revision !== revision || (after !== undefined && after === reply.next))
-        throw new Failure({ reason: 'changed_since', message: 'The comparison changed. Open it again' })
-      differences.push(...(reply.differences ?? []))
-      after = reply.next
-      if (after === undefined) return { differences, more: false, total: differences.length }
-      soon?.({
-        differences: [...differences],
-        more: true,
-        ...(reply.differenceCount === undefined ? {} : { total: reply.differenceCount }),
-      })
-    }
-  }
-  async #draft(file: string, draft: string): Promise<Draft> {
-    const reply = await this.#wire.calls.act('fetch', { id: file, what: 'draft', draft, limit: 500 }),
-      { clashes = [] } = reply,
-      sides =
-        clashPlaces(clashes).length === 0
-          ? undefined
-          : await this.#sides(file, draft, clashes, reply.fileRevision ?? reply.revision, reply.revision)
-    return {
-      id: draft,
-      review: reply.review,
-      title: reply.title,
-      revision: reply.revision,
-      fileRevision: reply.fileRevision ?? reply.revision,
-      state: reply.draftState,
-      mayDecide: reply.youMay === 'decide',
-      handedOver: reply.handedOver,
-      alsoIn: reply.alsoIn ?? [],
-      notes: reply.notes ?? [],
-      sides,
-      places: sides === undefined ? reviewed(clashes, [], new Map()) : reviewed(clashes, sides.differences, sides.now),
-    }
-  }
-  async #held(id: string, draft: string, place: string, after: string): Promise<HeldPlaces> {
-    const { clashes = [], next } = await this.#wire.calls.act('fetch', {
-      id,
-      what: 'draft',
-      draft,
-      place,
-      after,
-      limit: heldAtOnce,
-    })
-    return { places: clashes.map(heldPlace), next }
-  }
-  async #sides(file: string, draft: string, clashes: readonly Clash[], main: number, revision: number): Promise<Sides> {
-    const of = [main, revision, ...clashes.map(({ item }) => item)].join(' '),
-      before = this.draft.of(`${file} ${draft}`).view()
-    if (before.state === 'ready' && before.value.sides?.of === of) return before.value.sides
-    const { differences } = await this.#compare(file, 0, revision, draft),
-      changed = new Set(differences.map((d) => d.place)),
-      wanted = clashPlaces(clashes).slice(0, mostPlaces)
-    let now: readonly (readonly [string, SidesNow])[] = []
-    for (let at = 0; at < wanted.length; at += together)
-      now = [
-        ...now,
-        ...(await Promise.all(
-          wanted.slice(at, at + together).map(
-            async (place) =>
-              [
-                place,
-                {
-                  main: await this.#shownAt(file, place),
-                  draft: changed.has(place) ? undefined : await this.#shownAt(file, place, draft),
-                },
-              ] as const,
-          ),
-        )),
-      ]
-    return { of, differences, now: new Map(now) }
-  }
-  async #shownAt(id: string, place: string, draft?: string): Promise<Shown | undefined> {
-    try {
-      const { cells = [], text } = await this.#wire.calls.act('fetch', {
+  ): Work<Comparison> =>
+    Effect.gen({ self: this }, function* () {
+      const differences: Difference[] = []
+      let after: string | undefined
+      for (;;) {
+        const reply = yield* this.#wire.calls.act('fetch', {
           id,
-          what: 'content',
-          place,
-          limit: 6,
+          what: 'comparison',
+          since,
+          revision,
+          limit: 500,
+          ...(after === undefined ? {} : { after }),
           ...(draft === undefined ? {} : { draft }),
+        })
+        if (reply.revision !== revision || (after !== undefined && after === reply.next))
+          return yield* new Failure({
+            reason: 'changed_since',
+            message: 'The comparison changed. Open it again',
+          })
+        differences.push(...(reply.differences ?? []))
+        after = reply.next
+        if (after === undefined) return { differences, more: false, total: differences.length }
+        soon?.({
+          differences: [...differences],
+          more: true,
+          ...(reply.differenceCount === undefined ? {} : { total: reply.differenceCount }),
+        })
+      }
+    })
+  readonly #draft = (file: string, draft: string): Work<Draft> =>
+    Effect.gen({ self: this }, function* () {
+      const reply = yield* this.#wire.calls.act('fetch', { id: file, what: 'draft', draft, limit: 500 }),
+        { clashes = [], fileRevision = reply.revision } = reply,
+        sides =
+          clashPlaces(clashes).length === 0
+            ? undefined
+            : yield* this.#sides(file, draft, clashes, fileRevision, reply.revision)
+      return {
+        id: draft,
+        review: reply.review,
+        title: reply.title,
+        revision: reply.revision,
+        fileRevision,
+        state: reply.draftState,
+        mayDecide: reply.youMay === 'decide',
+        handedOver: reply.handedOver,
+        alsoIn: reply.alsoIn ?? [],
+        notes: reply.notes ?? [],
+        sides,
+        places:
+          sides === undefined ? reviewed(clashes, [], new Map()) : reviewed(clashes, sides.differences, sides.now),
+      }
+    })
+  readonly #held = (id: string, draft: string, place: string, after: string): Work<HeldPlaces> =>
+    Effect.map(
+      this.#wire.calls.act('fetch', { id, what: 'draft', draft, place, after, limit: heldAtOnce }),
+      ({ clashes = [], next }) => ({ places: clashes.map(heldPlace), next }),
+    )
+  readonly #sides = (
+    file: string,
+    draft: string,
+    clashes: readonly Clash[],
+    main: number,
+    revision: number,
+  ): Work<Sides> =>
+    Effect.gen({ self: this }, function* () {
+      const of = [main, revision, ...clashes.map(({ item }) => item)].join(' '),
+        before = this.draft.of(`${file} ${draft}`).view()
+      if (before.state === 'ready' && before.value.sides?.of === of) return before.value.sides
+      const { differences } = yield* this.#compare(file, 0, revision, draft),
+        changed = new Set(differences.map((d) => d.place)),
+        now = yield* Effect.forEach(
+          clashPlaces(clashes).slice(0, mostPlaces),
+          (place) =>
+            Effect.gen({ self: this }, function* () {
+              const main = yield* this.#shownAt(file, place),
+                inDraft = changed.has(place) ? undefined : yield* this.#shownAt(file, place, draft)
+              return [place, { main, draft: inDraft }] as const
+            }),
+          { concurrency: together },
+        )
+      return { of, differences, now: new Map(now) }
+    })
+  readonly #shownAt = (id: string, place: string, draft?: string): Work<Shown | undefined> =>
+    this.#wire.calls
+      .act('fetch', { id, what: 'content', place, limit: 6, ...(draft === undefined ? {} : { draft }) })
+      .pipe(
+        Effect.map(({ cells = [], text }) => {
+          const [row = []] = cells,
+            [only] = row
+          return cells.length === 1 && row.length === 1
+            ? { cell: only, text: undefined }
+            : {
+                cell: undefined,
+                text:
+                  cells.length === 0 ? text?.[0]?.text : cells.map((all) => all.map(wordsOf).join(', ')).join(' / '),
+              }
         }),
-        [row = []] = cells,
-        [only] = row
-      return cells.length === 1 && row.length === 1
-        ? { cell: only, text: undefined }
-        : {
-            cell: undefined,
-            text: cells.length === 0 ? text?.[0]?.text : cells.map((all) => all.map(wordsOf).join(', ')).join(' / '),
-          }
-    } catch (error) {
-      return report(error, ({ reason, message }) => {
-        if (reason === 'offline') throw new Failure({ reason, message })
-        return undefined
-      })
-    }
-  }
+        Effect.catchTag('Failure', (failure) =>
+          failure.reason === 'offline' ? Effect.fail(failure) : Effect.succeed(undefined),
+        ),
+      )
 }

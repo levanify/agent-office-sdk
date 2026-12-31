@@ -1,3 +1,4 @@
+import { Effect } from 'effect'
 import type { FromServer } from '@office/core'
 import { Lifetime } from '@office/draw/editor'
 import { Calls } from './calls.ts'
@@ -13,14 +14,14 @@ export class BusyDoor {
   constructor(server: SmallServer, id: string, hides = 0) {
     const inner = server.doorFor(id, id),
       door: Door = {
-        ask: async (asked) => {
-          const answered = await inner.ask(asked)
-          if (asked.path !== '/v1/edit') return answered
-          this.#timesAsked++
-          if (this.#timesAsked > this.#hides) return answered
-          const body = '{"error":{"refused":"again","message":"Try again in a minute"}}'
-          return { ...answered, status: 503, text: () => Promise.resolve(body) }
-        },
+        ask: (asked) =>
+          Effect.map(inner.ask(asked), (answered) => {
+            if (asked.path !== '/v1/edit') return answered
+            this.#timesAsked++
+            if (this.#timesAsked > this.#hides) return answered
+            const body = '{"error":{"refused":"again","message":"Try again in a minute"}}'
+            return { ...answered, status: 503, text: () => body }
+          }),
         dial: (path, heard) => {
           this.#heard = heard
           return inner.dial(path, heard)
@@ -28,7 +29,7 @@ export class BusyDoor {
         whenBack: inner.whenBack,
       }
     this.#hides = hides
-    this.wire = new Wire(door, new Calls(door, new Lifetime(), () => undefined), () => Promise.resolve('t'))
+    this.wire = new Wire(door, new Calls(door, new Lifetime(), () => undefined), Effect.succeed('t'))
   }
   get timesAsked(): number {
     return this.#timesAsked

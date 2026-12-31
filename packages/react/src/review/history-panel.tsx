@@ -1,3 +1,4 @@
+import { Effect } from 'effect'
 import type { ArtifactKind } from '@office/core'
 import { OutlineVersion } from './outline-version.tsx'
 import { useState, type ReactNode } from 'react'
@@ -14,6 +15,7 @@ import { canTakeBack, decisionsIn, grouped, isByAgent, wordsOf, type HistoryGrou
 
 import { ValueHistory } from './value-history.tsx'
 import { WorkbookVersion } from './workbook-version.tsx'
+import { begin } from '../connection/page-runner.ts'
 interface Restore {
   readonly to: number
   readonly seen: number
@@ -49,11 +51,12 @@ export function HistoryPanel({ kind, id, revision, mayChange, onGoTo, onClose }:
     setPreview({ to, seen: revision })
   }
   const askRestore = (to: number, seen?: number): void => {
-    work.run(async () => {
-      await finished(id)
-      setPreview(undefined)
-      setBack({ to, seen: seen ?? revisionOf(id) ?? revision })
-    })
+    work.run(
+      Effect.map(finished(id), () => {
+        setPreview(undefined)
+        setBack({ to, seen: seen ?? revisionOf(id) ?? revision })
+      }),
+    )
   }
   if (values && workbook)
     return (
@@ -99,11 +102,7 @@ export function HistoryPanel({ kind, id, revision, mayChange, onGoTo, onClose }:
       />
     )
   const takeBack = (of: readonly string[], what: string): void => {
-    work.run(async () => {
-      await finished(id)
-      await goBack(of, what)
-      await source.refresh()
-    })
+    work.run(Effect.all([finished(id), goBack(of, what), source.refresh], { discard: true }))
   }
   const versions = (group: HistoryGroup): readonly MenuItem[] => [
     {
@@ -187,7 +186,7 @@ export function HistoryPanel({ kind, id, revision, mayChange, onGoTo, onClose }:
                     says="Show what happened since"
                     look="plain"
                     onPress={() => {
-                      void source.refresh()
+                      begin(source.refresh)
                     }}
                   />
                 </div>
@@ -257,12 +256,12 @@ export function HistoryPanel({ kind, id, revision, mayChange, onGoTo, onClose }:
         <Sure
           title={`Go back to version ${back.to}?`}
           go="Go back"
-          onYes={async () => {
-            follow(await papers.restore(id, back.to, back.seen), () => {
+          onYes={Effect.flatMap(papers.restore(id, back.to, back.seen), (outcome) => {
+            follow(outcome, () => {
               say(`This is version ${back.to} again`)
             })
-            await source.refresh()
-          }}
+            return source.refresh
+          })}
           onLeave={() => {
             setBack(undefined)
           }}

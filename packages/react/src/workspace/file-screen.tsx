@@ -1,3 +1,4 @@
+import { Effect } from 'effect'
 import { useState, type ReactNode } from 'react'
 import { atLeast, type PersonHere } from '@office/core'
 import type { HasMargin } from '@office/draw'
@@ -277,9 +278,11 @@ function FileHead({ id, host, place, beside, onToggle }: Head): ReactNode {
           label="Name"
           initialName={title}
           go="Rename"
-          onName={async (name) => {
-            follow(await library.rename(entry, name, ''), () => undefined)
-          }}
+          onName={(name) =>
+            Effect.map(library.rename(entry, name, ''), (outcome) => {
+              follow(outcome, () => undefined)
+            })
+          }
           onLeave={leave}
         />
       ) : null}

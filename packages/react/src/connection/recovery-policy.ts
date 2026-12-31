@@ -1,6 +1,7 @@
+import { Effect } from 'effect'
 import type { Role } from '@office/core'
 import type { Recovery } from './edit-journal.ts'
-import { report } from './failure.ts'
+import { settled, type Work } from './page-runner.ts'
 import type { Me, PersonPages } from './person-pages.ts'
 import type { Snapshot } from './wire.ts'
 
@@ -16,9 +17,9 @@ export interface RecoveryScope {
 }
 export type RecoveryPolicy = (scope: RecoveryScope) => Promise<CryptoKey | undefined>
 export type PrivateStore = Pick<Recovery, 'read' | 'replace'>
-export type OpenStore = (scope: RecoveryScope) => Promise<PrivateStore | undefined>
+export type OpenStore = (scope: RecoveryScope) => Work<PrivateStore | undefined>
 
-export async function privateRecovery(
+export function privateRecovery(
   options: { readonly server: string; readonly openStore?: OpenStore | undefined },
   pages: PersonPages,
   me: Me,
@@ -26,7 +27,7 @@ export async function privateRecovery(
   file: string,
   kind: string,
   snapshot: Snapshot,
-): Promise<Recovery | undefined> {
+): Effect.Effect<Recovery | undefined> {
   const { openStore, server } = options
   if (
     openStore === undefined ||
@@ -35,7 +36,7 @@ export async function privateRecovery(
     snapshot.signed ||
     me.onlyReads === true
   )
-    return undefined
+    return Effect.succeed(undefined)
   const { generation, session } = me,
     organisation = me.organisation.id,
     person = me.person.id
@@ -54,36 +55,30 @@ export async function privateRecovery(
     read: () => undefined,
     replace: () => false,
   }
-  try {
-    if (session === undefined || !same(active())) return failed
-    const store = await openStore({
-      service: server,
-      organisation,
-      person,
-      session,
-      generation,
-      role: snapshot.role,
-      file,
-      kind,
-    })
-    if (store === undefined) return undefined
-    let allowed = true
-    const current = () => allowed && same(active())
-    const recheck = async () => {
-      allowed = allowed && same(await pages.me())
-    }
-    return { ...store, service: server, organisation, session, generation, current, recheck }
-  } catch (error) {
-    return report(error, () => failed)
+  if (session === undefined || !same(active())) return Effect.succeed(failed)
+  const scope: RecoveryScope = {
+    service: server,
+    organisation,
+    person,
+    session,
+    generation,
+    role: snapshot.role,
+    file,
+    kind,
   }
+  return settled(Effect.suspend(() => openStore(scope))).pipe(
+    Effect.map((store) => {
+      if (store === undefined) return undefined
+      let isAllowed = true
+      const current = () => isAllowed && same(active())
+      const recheck = Effect.map(pages.me, (now) => {
+        isAllowed = isAllowed && same(now)
+      })
+      return { ...store, service: server, organisation, session, generation, current, recheck }
+    }),
+    Effect.catchTag('Failure', () => Effect.succeed(failed)),
+  )
 }
 
-export function checkedTicket(ticket: () => Promise<string>, recovery: Recovery | undefined): () => Promise<string> {
-  const check = recovery?.recheck
-  if (check === undefined) return ticket
-  return async () => {
-    const next = await ticket()
-    await check()
-    return next
-  }
-}
+export const checkedTicket = (ticket: Work<string>, recovery: Recovery | undefined): Work<string> =>
+  recovery?.recheck === undefined ? ticket : Effect.tap(ticket, recovery.recheck)
