@@ -7,6 +7,7 @@ import type { Axes, Axis, ChartSpec, Data, Line, Plot, RowLabels, Rows, Source }
 import { lostPieces, styledFor } from './convert-series.ts'
 import { legendAt, plainLabels, radarAxes, usualAxes, type House } from './defaults.ts'
 import { derivedNumbers, movedData, readsPosition, settled } from './derived.ts'
+import { bridgeValues } from './finance-data.ts'
 import { fromZero, withPlot } from './from-zero.ts'
 import { newGroup, newLine } from './new-series.ts'
 import { inStockOrder, stockAxesFrom, stockFault } from './stock.ts'
@@ -256,7 +257,14 @@ function plainLines(spec: ChartSpec, derived: ReadonlySet<number>): readonly Lin
       ...newLine({ name: { text: name }, values: data }, number, 'column'),
     })
   if (finance?.kind === 'gauge') return [like(finance.dial, finance.parts.value, 'Value')]
-  if (finance?.kind === 'bridge') return [like(finance.steps, finance.parts.total, 'Change')]
+  if (finance?.kind === 'bridge' && spec.plot.kind !== 'dots') {
+    const { steps } = finance,
+      { keys } = spec.plot.rows,
+      rows = new Set(finance.totals.map((key) => keys.indexOf(key))),
+      { total } = bridgeValues(steps, rows).parts,
+      values = steps.values.map((step, i) => step ?? total[i] ?? null)
+    return [like({ ...steps, values }, finance.parts.total, 'Change')]
+  }
   if (finance?.kind === 'football_field')
     return [
       like(finance.low, finance.parts.base, 'Low'),

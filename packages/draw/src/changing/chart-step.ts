@@ -190,12 +190,18 @@ export function chartReplies(
 export function chartReply(before: ChartFiles, now: ChartFiles, name: string, extra?: ExtraNotes): readonly string[] {
   const was = openChart(before),
     is = openChart(now)
-  return was.kind === 'kept' || is.kind === 'kept'
-    ? []
-    : [
-        ...axisReply(was.chart.spec, is.chart.spec).map((note) => `${name === '' ? 'The chart' : name}: ${note}`),
-        ...(extra?.(was.chart.spec, is.chart.spec) ?? []),
-      ]
+  if (was.kind === 'kept' || is.kind === 'kept') return []
+  const { finance } = was.chart.spec,
+    lostTotals =
+      finance?.kind === 'bridge' && finance.totals.length > 0 && is.chart.spec.finance?.kind !== 'bridge'
+        ? ['The new chart no longer marks which rows are totals.']
+        : []
+  return [
+    ...[...axisReply(was.chart.spec, is.chart.spec), ...lostTotals].map(
+      (note) => `${name === '' ? 'The chart' : name}: ${note}`,
+    ),
+    ...(extra?.(was.chart.spec, is.chart.spec) ?? []),
+  ]
 }
 export const oldLinks = (file: HasCharts, at: string): ChartStep['links'] =>
   linksOf(file, at).map((l) => ({ id: l.id }))
