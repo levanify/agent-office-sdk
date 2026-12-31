@@ -7,7 +7,7 @@ import type { Database, Taken } from '../store/together/transaction.ts'
 export interface LaneOptions {
   readonly database: Database
   readonly kinds: readonly string[]
-  readonly one: (taken: Taken) => Effect.Effect<void, Trouble>
+  readonly one: (taken: Taken) => Effect.Effect<void, unknown>
   readonly report: (error: unknown) => void
 }
 export class Lane {

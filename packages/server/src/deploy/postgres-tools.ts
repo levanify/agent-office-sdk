@@ -2,6 +2,7 @@ import { Effect } from 'effect'
 import { spawn } from 'node:child_process'
 import { createReadStream, createWriteStream } from 'node:fs'
 import { pipeline } from 'node:stream/promises'
+import { passedOn } from './surroundings.ts'
 
 export interface PostgresTools {
   readonly program: string
@@ -21,38 +22,44 @@ export function toolsBesideUs(owner: string): PostgresTools {
     settings: { PGHOST: hostname, PGPORT: port === '' ? '5432' : port, PGPASSWORD: decodeURIComponent(password) },
   }
 }
-const carryOut = Effect.fn('carryOut')(function* (
+const carryOut = (
   { program, first, settings }: PostgresTools,
   args: readonly string[],
   file: { readonly from: string } | { readonly to: string },
-) {
-  const tool = spawn(program, [...first, ...args], {
-      stdio: ['pipe', 'pipe', 'pipe'],
-      env: { ...process.env, ...settings },
-    }),
-    said: string[] = []
-  tool.stderr.setEncoding('utf8').on('data', (text: string) => {
-    said.push(text)
-  })
-  const ended = new Promise<void>((done, failed) => {
-    tool.once('error', failed)
-    tool.once('close', (code) => {
-      if (code === 0) done()
-      else failed(new Error(`${args[0] ?? program} did not finish: ${said.join('').trim()}`))
+): Effect.Effect<void> =>
+  Effect.suspend(() => {
+    const tool = spawn(program, [...first, ...args], {
+        stdio: ['pipe', 'pipe', 'pipe'],
+        env: { ...passedOn(), ...settings },
+      }),
+      said: string[] = []
+    tool.stderr.setEncoding('utf8').on('data', (text: string) => {
+      said.push(text)
     })
-  })
-  if ('from' in file) tool.stdout.resume()
-  else tool.stdin.end()
-  yield* Effect.all(
-    [
-      ended,
+    const ended = Effect.callback<void>((resume) => {
+      tool.once('error', (error) => {
+        resume(Effect.die(error))
+      })
+      tool.once('close', (code) => {
+        resume(
+          code === 0
+            ? Effect.void
+            : Effect.die(new Error(`${args[0] ?? program} did not finish: ${said.join('').trim()}`)),
+        )
+      })
+      return Effect.sync(() => {
+        tool.kill()
+      })
+    })
+    if ('from' in file) tool.stdout.resume()
+    else tool.stdin.end()
+    const passing = Effect.promise(() =>
       'from' in file
         ? pipeline(createReadStream(file.from), tool.stdin)
         : pipeline(tool.stdout, createWriteStream(file.to, { flags: 'wx', mode: 0o600, flush: true })),
-    ],
-    { concurrency: 'unbounded' },
-  )
-})
+    )
+    return Effect.all([ended, passing], { concurrency: 'unbounded', discard: true })
+  })
 const placeOf = (owner: string): readonly string[] => {
   const { username, pathname } = new URL(owner)
   return ['--username', username, '--dbname', pathname.slice(1)]

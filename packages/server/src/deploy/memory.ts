@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { totalmem } from 'node:os'
+import { Effect } from 'effect'
 import { after } from './lifetime.ts'
 import { megabytesFor, usualMegabytes, writtenWith } from './worker-memory.ts'
 import { shareOfOneOrganisation, whileOpening, worstPeak, type Memory } from '../artifacts/open-files.ts'
@@ -47,11 +48,16 @@ function limitOfContainer(): string | undefined {
     throw error
   }
 }
+const othersFirst = Effect.callback<void>((resume) => {
+  after(0, () => {
+    resume(Effect.void)
+  })
+})
 export const memoryHere = (wishes: Partial<Memory> = {}, megabytes = usualMegabytes): Memory => ({
   ...shareFor(limitOfContainer(), totalmem(), megabytes),
   now: () => Date.now(),
   used: () => process.memoryUsage.rss(),
-  pause: () => new Promise((go) => after(50, go)),
-  others: () => new Promise((go) => after(0, go)),
+  pause: () => Effect.sleep(50),
+  others: () => othersFirst,
   ...wishes,
 })

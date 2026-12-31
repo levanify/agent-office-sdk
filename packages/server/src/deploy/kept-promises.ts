@@ -4,6 +4,8 @@ import { Effect, Schema } from 'effect'
 import { onceConnected } from '../store/db/connected.ts'
 import type { Bucket } from '../store/db/bucket.ts'
 import { Announced, lackingIn } from '../contract/announced.ts'
+import { ifThere } from '../store/db/if-there.ts'
+import type { DatabaseTrouble } from '../store/db/trouble.ts'
 import { CannotStart } from './cannot-start.ts'
 
 const mostNamed = 5
@@ -16,10 +18,6 @@ export interface PromisePlace {
   readonly bucket?: Bucket | undefined
 }
 const Row = Schema.Struct({ name: Schema.String, announced_on: Schema.String })
-const orNothing = (error: unknown): string => {
-  if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'ENOENT') return ''
-  throw error
-}
 const inLine = (line: string): readonly (readonly [string, string])[] => {
   const [on = '', name = ''] = line.split('\t')
   return name === '' ? [] : [[name, on]]
@@ -30,7 +28,7 @@ export const ownList = Effect.fn('ownList')(function* () {
     JSON.parse(yield* Effect.promise(() => readFile(new URL('../contract/announced.json', import.meta.url), 'utf8'))),
   )
 })
-const inDatabase = (owner: string): Effect.Effect<Promises> =>
+const inDatabase = (owner: string): Effect.Effect<Promises, DatabaseTrouble> =>
   onceConnected(owner, (client) =>
     Effect.gen(function* () {
       return new Map(
@@ -40,12 +38,19 @@ const inDatabase = (owner: string): Effect.Effect<Promises> =>
       )
     }),
   )
-const textAt = Effect.fn('textAt')(function* ({ beside, bucket }: PromisePlace) {
+const textAt = Effect.fn('textAt')(function* ({
+  beside,
+  bucket,
+}: PromisePlace): Effect.fn.Return<string, DatabaseTrouble> {
   return bucket === undefined
-    ? readFile(beside, 'utf8').catch(orNothing)
+    ? ((yield* ifThere(() => readFile(beside, 'utf8'))) ?? '')
     : Buffer.from((yield* bucket.read(beside)) ?? '').toString('utf8')
 })
-const append = Effect.fn('append')(function* ({ beside, bucket }: PromisePlace, before: string, text: string) {
+const append = Effect.fn('append')(function* (
+  { beside, bucket }: PromisePlace,
+  before: string,
+  text: string,
+): Effect.fn.Return<void, DatabaseTrouble> {
   if (bucket !== undefined) {
     yield* bucket.write(beside, before + text)
     return
@@ -53,7 +58,10 @@ const append = Effect.fn('append')(function* ({ beside, bucket }: PromisePlace, 
   yield* Effect.promise(() => mkdir(dirname(beside), { recursive: true }))
   yield* Effect.promise(() => appendFile(beside, text, { flush: true }))
 })
-export const promisesAt = Effect.fn('promisesAt')(function* (place: PromisePlace, { announced }: Announced) {
+export const promisesAt = Effect.fn('promisesAt')(function* (
+  place: PromisePlace,
+  { announced }: Announced,
+): Effect.fn.Return<Promises, DatabaseTrouble> {
   return new Map([
     ...Object.entries(announced),
     ...(yield* textAt(place)).split('\n').flatMap(inLine),
@@ -61,11 +69,17 @@ export const promisesAt = Effect.fn('promisesAt')(function* (place: PromisePlace
   ])
 })
 
-export function mustKeep(promises: Promises, able: readonly string[]): void {
-  const lacking = lackingIn(promises.keys(), able)
-  if (lacking.length > 0) throw new CannotStart({ message: lacksSaid(lacking), cause: lacking })
-}
-export const writeDown = Effect.fn('writeDown')(function* (place: PromisePlace, promises: Promises) {
+export const mustKeep = (promises: Promises, able: readonly string[]): Effect.Effect<void, CannotStart> =>
+  Effect.suspend(() => {
+    const lacking = lackingIn(promises.keys(), able)
+    return lacking.length > 0
+      ? new CannotStart({ message: lacksSaid(lacking), cause: lacking })
+      : Effect.void
+  })
+export const writeDown = Effect.fn('writeDown')(function* (
+  place: PromisePlace,
+  promises: Promises,
+): Effect.fn.Return<void, DatabaseTrouble> {
   if (promises.size === 0) return
   const before = yield* textAt(place),
     known = new Map(before.split('\n').flatMap(inLine)),

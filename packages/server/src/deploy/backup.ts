@@ -3,7 +3,9 @@ import { createReadStream } from 'node:fs'
 import { copyFile, mkdir, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { Effect, Schema } from 'effect'
+import { ifThere } from '../store/db/if-there.ts'
 import { atOneMoment } from '../store/db/one-moment.ts'
+import type { DatabaseTrouble } from '../store/db/trouble.ts'
 import { dump, toolsInContainer, type PostgresTools } from './postgres-tools.ts'
 
 const Kept = Schema.Struct({
@@ -25,6 +27,10 @@ export interface BackupOptions {
   readonly to: string
   readonly tools?: PostgresTools
 }
+interface Printed {
+  readonly size: number
+  readonly print: string
+}
 export class CannotBackUp extends Schema.TaggedError<CannotBackUp>()('CannotBackUp', {
   message: Schema.String,
   reason: Schema.Literals(['not_empty', 'no_backup', 'incomplete']),
@@ -35,26 +41,35 @@ export const databaseFile = 'database.dump',
   filesFolder = 'files',
   listFile = 'backup.json'
 
-export const printOfFile = Effect.fn('printOfFile')(function* (file: string) {
-  const hash = createHash('sha256')
-  let size = 0
-  for await (const part of createReadStream(file)) {
-    const bytes = Schema.decodeUnknownSync(Schema.instanceOf(Uint8Array))(part)
-    hash.update(bytes)
-    size += bytes.length
-  }
-  return { size, print: hash.digest('hex') }
-})
-export const ifThere = <T>(what: Effect.Effect<T>): Effect.Effect<T | undefined> =>
-  what.catch((error: unknown) => {
-    if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'ENOENT') return undefined
-    throw error
+export const printOfFile = (file: string): Effect.Effect<Printed> =>
+  Effect.promise(async () => {
+    const hash = createHash('sha256')
+    let size = 0
+    for await (const part of createReadStream(file)) {
+      const bytes = Schema.decodeUnknownSync(Schema.instanceOf(Uint8Array))(part)
+      hash.update(bytes)
+      size += bytes.length
+    }
+    return { size, print: hash.digest('hex') }
   })
-const keep = Effect.fn('keep')(function* (from: string, to: string, path: string) {
+export const isFile = (path: string): Effect.Effect<boolean> =>
+  Effect.map(
+    ifThere(() => stat(path)),
+    (its) => its !== undefined,
+  )
+const keep = Effect.fn('keep')(function* (
+  from: string,
+  to: string,
+  path: string,
+): Effect.fn.Return<typeof Kept.Type | undefined> {
   const at = join(to, path)
   yield* Effect.promise(() => mkdir(dirname(at), { recursive: true }))
-  if ((yield* ifThere(stat(at))) === undefined) {
-    if ((yield* ifThere(copyFile(join(from, path), `${at}.part`).then(() => true))) !== true) return undefined
+  if (!(yield* isFile(at))) {
+    const isCopied = yield* ifThere(async () => {
+      await copyFile(join(from, path), `${at}.part`)
+      return true
+    })
+    if (isCopied !== true) return undefined
     yield* Effect.promise(() => rename(`${at}.part`, at))
   }
   return { path, ...(yield* printOfFile(at)) }
@@ -64,8 +79,8 @@ export const makeBackup = Effect.fn('makeBackup')(function* ({
   files,
   to,
   tools = toolsInContainer(),
-}: BackupOptions) {
-  if (((yield* ifThere(readdir(to))) ?? []).length > 0)
+}: BackupOptions): Effect.fn.Return<Backup, CannotBackUp | DatabaseTrouble> {
+  if (((yield* ifThere(() => readdir(to))) ?? []).length > 0)
     return yield* new CannotBackUp({ reason: 'not_empty', message: `The folder ${to} is not empty. Name a new one for each backup` })
   const half = `${to}.unfinished`,
     dumped = join(half, databaseFile)
@@ -74,10 +89,7 @@ export const makeBackup = Effect.fn('makeBackup')(function* ({
   for (let round = 1; ; round++) {
     yield* Effect.promise(() => rm(dumped, { force: true }))
     const now = yield* atOneMoment(owner, (moment) =>
-        Effect.gen(function* () {
-          yield* dump(tools, owner, moment.snapshot, dumped)
-          return moment
-        }),
+        Effect.as(dump(tools, owner, moment.snapshot, dumped), moment),
       ),
       kept: (typeof Kept.Type)[] = [],
       missing: string[] = []
@@ -103,8 +115,8 @@ export const makeBackup = Effect.fn('makeBackup')(function* ({
     return backup
   }
 })
-export const readBackup = Effect.fn('readBackup')(function* (from: string) {
-  const text = yield* ifThere(readFile(join(from, listFile), 'utf8'))
+export const readBackup = Effect.fn('readBackup')(function* (from: string): Effect.fn.Return<Backup, CannotBackUp> {
+  const text = yield* ifThere(() => readFile(join(from, listFile), 'utf8'))
   if (text === undefined) return yield* new CannotBackUp({ reason: 'no_backup', message: `There is no finished backup in ${from}` })
   return Schema.decodeUnknownSync(Backup)(JSON.parse(text))
 })

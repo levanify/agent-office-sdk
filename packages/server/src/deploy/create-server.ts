@@ -1,9 +1,11 @@
-import { CommitUnknown, NotConnected } from '../store/db/trouble.ts'
+import { CommitUnknown, NotConnected, reporting, type DatabaseTrouble } from '../store/db/trouble.ts'
+import { aside } from '../store/together/going.ts'
+import type { Trouble, WorkTrouble } from '../artifacts/trouble.ts'
+import type { Page } from '../http/route.ts'
 import { Effect } from 'effect'
 import { randomBytes } from 'node:crypto'
-import type { People } from '@agent-access/client'
+import type { AccessFailure, PeopleShape } from '@agent-access/client/effect'
 import type { ActionName, Refusal } from '@office/core'
-import type { Hono } from 'hono'
 import { LicenceWatch, type Licence } from '../access/licence.ts'
 import { limits } from '../access/limits.data.ts'
 import { Pace } from '../access/pace.ts'
@@ -29,14 +31,14 @@ import { WhoUses } from '../access/who-uses.ts'
 import { isKnownOrigin } from '../http/caller.ts'
 import { addressesIn, describeAll } from '../http/description.ts'
 import type { Doors } from '../http/doors.ts'
-import { httpDoor } from '../http/http-door.ts'
+import { httpDoor, type HttpDoor } from '../http/http-door.ts'
 import { Care } from '../jobs/care.ts'
 import { Lane } from '../jobs/lane.ts'
-import { Looking } from '../plans/looking.ts'
+import { Looking, type LookTrouble } from '../plans/looking.ts'
 import { beginTrial, type PlanOptions } from '../plans/plans.ts'
 import { nowEvery } from '../live/connection.ts'
 import { Rooms } from '../live/rooms.ts'
-import { mcpRoutes } from '../mcp/mcp-door.ts'
+import { mcpPage } from '../mcp/mcp-door.ts'
 import { Database } from '../store/db/connection.ts'
 import { sharesOf } from '../store/db/fair-line.ts'
 import { AccessNews } from '../store/db/access-news.ts'
@@ -59,7 +61,7 @@ export interface ServerOptions {
   }
   readonly files: string | FileStore
   readonly origin: string
-  readonly people: People
+  readonly people: PeopleShape
   readonly alsoFrom?: readonly string[]
   readonly addressHeader?: string
   readonly types: readonly Served[]
@@ -71,7 +73,7 @@ export interface ServerOptions {
   readonly now?: () => Date
   readonly painter?: Painter
   readonly workshop?: Workshop
-  readonly morePages?: (app: Hono) => void
+  readonly morePages?: readonly Page[]
   readonly inChat?: string
   readonly licence?: Licence
   readonly plans?: PlanOptions
@@ -85,48 +87,32 @@ export interface Office {
   readonly rooms: Rooms
   readonly care: Care
   readonly plans: {
-    readonly look: (organisation: string) => Effect.Effect<void>
-    readonly run: () => Effect.Effect<number>
+    readonly look: (organisation: string) => Effect.Effect<void, LookTrouble>
+    readonly run: () => Effect.Effect<number, Trouble>
   }
-  readonly http: Hono
+  readonly http: HttpDoor
   readonly able: () => readonly string[]
   readonly licence: LicenceWatch | undefined
-  readonly act: (key: string, name: ActionName, input: unknown) => Effect.Effect<Reply | Refusal>
-  readonly listen: (where: Where) => Effect.Effect<Listening>
-  readonly stillInUse: () => Effect.Effect<readonly Use[]>
-  readonly close: () => Effect.Effect<void>
+  readonly act: (key: string, name: ActionName, input: unknown) => Effect.Effect<Reply | Refusal, WorkTrouble>
+  readonly listen: (where: Where) => Effect.Effect<Listening, LookTrouble>
+  readonly stillInUse: () => Effect.Effect<readonly Use[], DatabaseTrouble>
+  readonly close: Effect.Effect<void>
 }
 const idle = 10 * 60_000
 
-function storageFor(files: string | FileStore | null | undefined): FileStore {
-  if (typeof files === 'string') return filesOnDisk(files)
-  if (
-    typeof files !== 'object' ||
-    files === null ||
-    typeof files.put !== 'function' ||
-    typeof files.putAt !== 'function' ||
-    typeof files.get !== 'function' ||
-    typeof files.writtenBefore !== 'function' ||
-    typeof files.remove !== 'function' ||
-    typeof files.removeAll !== 'function'
-  )
-    throw new TypeError('Provide a folder path or a complete FileStore')
-  return files
-}
-
-const addressesFrom = (people: People) => (organisation: string, ids: readonly string[]) =>
-  Effect.gen(function* () {
-    const all = yield* Effect.all(
-      ids.map((id) => people.identity(id)),
-      { concurrency: 'unbounded' },
+const addressesFrom =
+  (people: PeopleShape) =>
+  (organisation: string, ids: readonly string[]): Effect.Effect<readonly string[], AccessFailure> =>
+    Effect.map(
+      Effect.forEach(ids, (id) => people.identity(id), { concurrency: 'unbounded' }),
+      (all) =>
+        all.flatMap((its) =>
+          its?.person.confirmed === true &&
+          (isAlone(organisation) || its.organizations.some(({ id, role }) => id === organisation && role === 'admin'))
+            ? [its.person.email]
+            : [],
+        ),
     )
-    return all.flatMap((its) =>
-      its?.person.confirmed === true &&
-      (isAlone(organisation) || its.organizations.some(({ id, role }) => id === organisation && role === 'admin'))
-        ? [its.person.email]
-        : [],
-    )
-  })
 
 function sizesOf({ connections, mostConnections: most }: ServerOptions['database']) {
   const {
@@ -147,7 +133,7 @@ function sizesOf({ connections, mostConnections: most }: ServerOptions['database
 }
 
 export function createServer(options: ServerOptions): Office {
-  const files = storageFor(options.files)
+  const files = typeof options.files === 'string' ? filesOnDisk(options.files) : options.files
   const types = registryOf(
     options.workshop === undefined && options.painter === undefined
       ? options.types.map((type) => ({
@@ -194,7 +180,7 @@ export function createServer(options: ServerOptions): Office {
         rooms.accessChanged(organisation)
       },
       fileSaved: (file) => {
-        rooms.savedElsewhere(file).catch(report)
+        aside(report, rooms.savedElsewhere(file))
       },
       hearsAgain: () => {
         rooms.askAll()
@@ -203,8 +189,8 @@ export function createServer(options: ServerOptions): Office {
     }),
     listening = new Set<Listening>()
   keeper.staysWhile((name) => rooms.isOpen(name))
-  const quietly = (go: () => Effect.Effect<unknown>) => (): void => {
-      go().catch(report)
+  const quietly = (go: () => Effect.Effect<unknown, unknown>) => (): void => {
+      aside(report, Effect.suspend(go))
     },
     accessChanged = (organisation: string): void => {
       rooms.accessChanged(organisation)
@@ -215,7 +201,6 @@ export function createServer(options: ServerOptions): Office {
       outside,
       origin,
       now,
-      after,
       addressesOf: addressesFrom(people),
       removeFiles: (organization) => files.removeAll(organization),
       accessChanged,
@@ -235,7 +220,7 @@ export function createServer(options: ServerOptions): Office {
     accessChanged,
     folderChanged: accessChanged,
     wake,
-    tellWhatAgentsDo: (key, done) => visitors.tellWhatAgentsDo(key, done).catch(report),
+    tellWhatAgentsDo: (key, done) => Effect.asVoid(reporting(report)(visitors.tellWhatAgentsDo(key, done))),
     meet: visitors.meet,
     hearWhoIsThere: visitors.hearWhoIsThere,
   }
@@ -262,16 +247,9 @@ export function createServer(options: ServerOptions): Office {
     version: options.version ?? '0.4.0',
     mayTryAgain: (error) => error instanceof CommitUnknown || error instanceof NotConnected,
   }
-  const http = httpDoor(doors, (app) => {
-    mcpRoutes(doors)(app)
-    options.morePages?.(app)
-  })
-  const listenToOthers = quietly(() => news.listen()),
-    keepTime = quietly(() =>
-      Effect.gen(function* () {
-        return licence?.keepTime()
-      }),
-    ),
+  const http = httpDoor(doors, [mcpPage(doors), ...(options.morePages ?? [])])
+  const listenToOthers = quietly(() => news.listen),
+    keepTime = quietly(() => licence?.keepTime() ?? Effect.void),
     clean = quietly(() => care.clean())
   const stops = [
     keeper.follow((saved) => {
@@ -304,23 +282,18 @@ export function createServer(options: ServerOptions): Office {
   ]
   keepTime()
   listenToOthers()
-  const close = () =>
-    Effect.gen(function* () {
-      for (const stop of stops) stop()
-      rooms.close()
-      yield* Effect.all(
-        [...listening].map((its) => its.close()),
-        { concurrency: 'unbounded' },
-      )
-      yield* (yield* Effect.all([care.run(), lane.run()], { concurrency: 'unbounded' })).catch(report)
-      yield* keeper.close()
-      yield* (yield* database.letGo(keeper.world.server)).catch(report)
-      yield* workshop.close()
-      yield* news.close()
-      yield* database.close()
-      yield* Effect.promise(() => people.recorded())
-    })
-  let closing: Effect.Effect<void> | undefined
+  const close = Effect.gen(function* () {
+    for (const stop of stops) stop()
+    rooms.close()
+    yield* Effect.forEach(listening, (its) => its.close, { concurrency: 'unbounded', discard: true })
+    yield* reporting(report)(Effect.all([care.run(), lane.run()], { concurrency: 'unbounded' }))
+    yield* keeper.close
+    yield* reporting(report)(database.letGo(keeper.world.server))
+    yield* workshop.close()
+    yield* reporting(report)(news.close)
+    yield* reporting(report)(database.close())
+    yield* people.recorded
+  })
   return {
     settings,
     keeper,
@@ -339,7 +312,7 @@ export function createServer(options: ServerOptions): Office {
     act: (key, name, input) => perform(desk, { key }, name, input),
     listen: (where) =>
       Effect.gen(function* () {
-        yield* licence?.keepTime()
+        if (licence !== undefined) yield* licence.keepTime()
         yield* looking.closeAgain()
         const its = listenOn(http, rooms, (from) => isKnownOrigin(doors, from), {
           addressHeader: options.addressHeader,
@@ -354,6 +327,6 @@ export function createServer(options: ServerOptions): Office {
         describeAll(contract, '', types, versions.all, () => true),
         { addresses: addressesIn(http), records: new Map([...types].map(([name, its]) => [name, its.records])) },
       ),
-    close: () => (closing ??= close()),
+    close: Effect.runSync(Effect.cached(Effect.uninterruptible(close))),
   }
 }

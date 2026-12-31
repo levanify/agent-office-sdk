@@ -1,9 +1,11 @@
 import { Effect } from 'effect'
 import { execFile } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
-import { access, mkdir, readFile, realpath, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, realpath, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
+import { ifThere } from '../store/db/if-there.ts'
+import { isFile } from './backup.ts'
 import { CannotStart } from './cannot-start.ts'
 
 const root = (): string => fileURLToPath(new URL('../../../../', import.meta.url))
@@ -15,32 +17,20 @@ export interface OwnDatabase {
 }
 const passwordFileOf = (folder: string): string => `${folder}/.local/database-password`
 const withoutEnd = (folder: string): string => folder.replace(/(?<![\\/])[\\/]+$/, '')
-const isMissing = (error: unknown): boolean => String(error).includes('ENOENT')
-const isThere = (path: string): Effect.Effect<boolean> =>
-  access(path).then(
-    () => true,
-    (error: unknown) => {
-      if (isMissing(error)) return false
-      throw error
-    },
-  )
 const placeOf = (folder: string): Effect.Effect<string> =>
-  realpath(folder).catch((error: unknown) => {
-    if (isMissing(error)) return withoutEnd(folder)
-    throw error
-  })
+  Effect.map(
+    ifThere(() => realpath(folder)),
+    (its) => its ?? withoutEnd(folder),
+  )
 const noDocker = (error: unknown): CannotStart =>
   new CannotStart({ message: `The local database did not start. Docker has to be installed and running.\n${error instanceof Error ? error.message : String(error)}`, cause: error }
   )
-const docker = (args: readonly string[], cwd?: string): Effect.Effect<string> =>
-  promisify(execFile)('docker', [...args], { cwd }).then(
-    ({ stdout }) => stdout.trim(),
-    (error: unknown) => {
-      throw noDocker(error)
-    },
+const docker = (args: readonly string[], cwd?: string): Effect.Effect<string, CannotStart> =>
+  Effect.tryPromise({ try: () => promisify(execFile)('docker', [...args], { cwd }), catch: noDocker }).pipe(
+    Effect.map(({ stdout }) => stdout.trim()),
   )
 
-export const mustBeOwn = Effect.fn('mustBeOwn')(function* ({ folder, container, volume }: OwnDatabase) {
+export const mustBeOwn = Effect.fn('mustBeOwn')(function* ({ folder, container, volume }: OwnDatabase): Effect.fn.Return<void, CannotStart> {
   const found = yield* docker([
     'ps',
     '--all',
@@ -58,7 +48,7 @@ Two copies cannot run at the same time. To use this one, stop the other copy and
 That keeps its data, which belong to the other copy. If you have moved the folder here, this copy finds them again.` })
   }
   if (
-    !(yield* isThere(passwordFileOf(withoutEnd(folder)))) &&
+    !(yield* isFile(passwordFileOf(withoutEnd(folder)))) &&
     (yield* docker(['volume', 'ls', '--quiet', '--filter', `name=^${volume}$`])) !== ''
   ) {
     return yield* new CannotStart({ message: `There are already data of another copy on this computer, in ${volume}, and ${withoutEnd(folder)} does not have their password. We have not touched them.
@@ -68,13 +58,16 @@ Start the copy that they belong to, or copy its folder .local here. If nobody ne
 })
 const password = Effect.fn('password')(function* () {
   const passwordFile = passwordFileOf(withoutEnd(root()))
-  if (!(yield* isThere(passwordFile))) {
+  if (!(yield* isFile(passwordFile))) {
     yield* Effect.promise(() => mkdir(localFolder(), { recursive: true }))
     yield* Effect.promise(() => writeFile(passwordFile, randomBytes(24).toString('hex'), { mode: 0o600 }))
   }
   return (yield* Effect.promise(() => readFile(passwordFile, 'utf8'))).trim()
 })
-export const startLocalDatabase = Effect.fn('startLocalDatabase')(function* () {
+export const startLocalDatabase = Effect.fn('startLocalDatabase')(function* (): Effect.fn.Return<
+  { readonly owner: string; readonly password: string },
+  CannotStart
+> {
   yield* mustBeOwn({ folder: root(), container: 'agent-office-db', volume: 'agent-office_agent-office-data' })
   const secret = yield* password()
   yield* docker(['compose', 'up', '-d', '--wait'], root())

@@ -28,39 +28,37 @@ workFor((report) =>
       }),
     )(workerData)
     const fontFolder = new URL(given.fontFolder)
-    const office = yield* joinedTypes(fontFolder, undefined, yield* rustEngineAt(given.rustEngine)),
+    const office = yield* joinedTypes(fontFolder, undefined, yield* Effect.orDie(rustEngineAt(given.rustEngine))),
       painter = yield* picturePainter(fontFolder)
     const defaults = new Workbench(registryOf(office), painter, report, () => {
       Bun.gc(true)
     })
+    const pdfBench = Effect.gen(function* () {
+      const fonts = yield* Effect.promise(() =>
+        loadFonts((file) => readFile(new URL(file, fontFolder)), ['Liberation Mono']),
+      )
+      return new Workbench(
+        registryOf([pdfPages(fonts, yield* pdfReading(given.pdfiumFile, fontFolder))]),
+        painter,
+        report,
+      )
+    })
     let pages: Workbench | undefined
     return {
-      carryOut(task) {
-        return Effect.gen(function* () {
-          if (usesPdf(task.takes)) {
-            const input = task.takes
-            if (
-              task.pdfPages !== true ||
-              ('type' in input &&
-                (input.type !== 'pdf' || (input.from.kind === 'copy' && input.from.of.type !== 'pdf'))) ||
-              ('before' in input && (input.before.type !== 'pdf' || input.after.type !== 'pdf'))
-            )
-              return refuse('unsupported', 'Use an installed PDF for this operation')
-            if (pages === undefined) {
-              const fonts = yield* outside(() =>
-                loadFonts((file) => readFile(new URL(file, fontFolder)), ['Liberation Mono']),
-              )
-              pages = new Workbench(
-                registryOf([pdfPages(fonts, yield* pdfReading(given.pdfiumFile, fontFolder))]),
-                painter,
-                report,
-              )
-            }
-            return yield* pages.carryOut(task)
-          }
-          return yield* defaults.carryOut(task)
-        })
-      },
+      carryOut: (task) =>
+        Effect.gen(function* () {
+          if (!usesPdf(task.takes)) return yield* defaults.carryOut(task)
+          const input = task.takes
+          if (
+            task.pdfPages !== true ||
+            ('type' in input &&
+              (input.type !== 'pdf' || (input.from.kind === 'copy' && input.from.of.type !== 'pdf'))) ||
+            ('before' in input && (input.before.type !== 'pdf' || input.after.type !== 'pdf'))
+          )
+            return refuse('unsupported', 'Use an installed PDF for this operation')
+          pages ??= yield* pdfBench
+          return yield* pages.carryOut(task)
+        }),
     }
   }),
 )

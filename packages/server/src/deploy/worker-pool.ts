@@ -1,6 +1,6 @@
-import { Effect } from 'effect'
+import { Deferred, Effect } from 'effect'
 import { fork, type ChildProcess } from 'node:child_process'
-import { refuse } from '@office/core'
+import { refuse, type Refusal } from '@office/core'
 import type { TaskName, Tasks, Workshop } from '../artifacts/workbench.ts'
 import { limits } from '../access/limits.data.ts'
 import { FairLine, sharesOf } from '../store/db/fair-line.ts'
@@ -40,10 +40,10 @@ class Hand {
   readonly #providers: {
     readonly pdfPages?: true
   }
-  readonly #exited: Effect.Effect<void>
+  readonly #exited = Deferred.makeUnsafe<void>()
+  readonly #ready = Deferred.makeUnsafe<Ended<never> | Ready>()
   readonly #limits: Limits
   #end: ((ended: Ended<never>) => void) | undefined
-  readonly #ready: Effect.Effect<Ended<never> | Ready>
   #isGone = false
   #lastPaper = ''
   #waitedToStart = 0
@@ -64,24 +64,21 @@ class Hand {
     this.#worker.on('error', (error) => {
       this.#over({ kind: 'died', error })
     })
-    this.#exited = new Promise((done) => {
-      this.#worker.once('close', (code) => {
-        this.#over(
-          code === 79 && socket !== undefined
-            ? { kind: 'unavailable' }
-            : code === 78
-              ? { kind: 'stopped', by: 'memory' }
-              : { kind: 'died', error: new Error('A worker ended by itself with ' + String(code)) },
-        )
-        done()
-      })
+    this.#worker.once('close', (code) => {
+      this.#over(
+        code === 79 && socket !== undefined
+          ? { kind: 'unavailable' }
+          : code === 78
+            ? { kind: 'stopped', by: 'memory' }
+            : { kind: 'died', error: new Error('A worker ended by itself with ' + String(code)) },
+      )
+      Deferred.doneUnsafe(this.#exited, Effect.void)
     })
-    const { promise, resolve } = Promise.withResolvers<Ended<never> | Ready>()
-    this.#worker.once('message', (its: Ready) => {
-      resolve(its)
-    })
-    this.#end = resolve
-    this.#ready = promise
+    const began = (its: Ended<never> | Ready): void => {
+      Deferred.doneUnsafe(this.#ready, Effect.succeed(its))
+    }
+    this.#worker.once('message', began)
+    this.#end = began
     this.#worker.send(socket === undefined ? { entry: entry.href, gives, megabytes: limits.megabytes } : { socket })
   }
   get isGone(): boolean {
@@ -97,60 +94,59 @@ class Hand {
     this.#isGone = true
     this.#end?.(ended)
   }
-  stop(by: 'time' | 'closing') {
-    return Effect.gen({ self: this }, function* () {
-      this.#over({ kind: 'stopped', by })
-      if (this.#worker.exitCode === null) this.#worker.kill('SIGKILL')
-      yield* this.#exited
+  #kill(by: 'time' | 'closing'): void {
+    this.#over({ kind: 'stopped', by })
+    if (this.#worker.exitCode === null) this.#worker.kill('SIGKILL')
+  }
+  stop(by: 'closing'): Effect.Effect<void> {
+    return Effect.suspend(() => {
+      this.#kill(by)
+      return Deferred.await(this.#exited)
     })
   }
 
-  carryOut<K extends TaskName>(name: K, takes: Tasks[K]['takes']) {
+  carryOut<K extends TaskName>(name: K, takes: Tasks[K]['takes']): Effect.Effect<Ended<Tasks[K]['gives']>> {
     return Effect.gen({ self: this }, function* () {
-      const { promise, resolve } = Promise.withResolvers<Ended<Tasks[K]['gives']>>(),
-        worker = this.#worker,
-        { seconds } = this.#limits
       this.#lastPaper = paperIn(takes)
-      worker.ref()
+      this.#worker.ref()
       const began = yield* this.#started()
-      if (began.kind !== 'ready') {
-        worker.unref()
-        return began
-      }
-      if (this.isGone) return { kind: 'died', error: new Error('This worker had ended before') }
-      this.#end = resolve
-      worker.once('message', resolve)
-      worker.send({ name, takes, ...this.#providers })
-      const made = yield* this.#within(seconds, promise)
-      this.#end = undefined
+      if (began.kind !== 'ready') return began
+      const made = yield* this.#asked(name, takes)
       this.#didWork = true
-      worker.off('message', resolve)
-      worker.unref()
       return made
-    })
+    }).pipe(Effect.ensuring(Effect.sync(() => this.#worker.unref())))
   }
-  #started() {
-    return Effect.gen({ self: this }, function* () {
-      const { promise, resolve } = Promise.withResolvers<Ended<never>>(),
-        stopClock = after(this.#limits.secondsToStart * 1000, () => {
-          resolve({ kind: 'starting' })
-        })
-      const its = yield* Promise.race([this.#ready, promise])
-      stopClock()
-      if (its.kind === 'starting' && ++this.#waitedToStart >= triesToStart) yield* this.stop('closing')
-      return its
-    })
+  #started(): Effect.Effect<Ended<never> | Ready> {
+    return Deferred.await(this.#ready).pipe(
+      Effect.timeoutOrElse({
+        duration: this.#limits.secondsToStart * 1000,
+        orElse: () => {
+          const late: Ended<never> = { kind: 'starting' }
+          return ++this.#waitedToStart >= triesToStart ? Effect.as(this.stop('closing'), late) : Effect.succeed(late)
+        },
+      }),
+    )
   }
-  #within<T>(seconds: number, its: Effect.Effect<T>) {
-    return Effect.gen({ self: this }, function* () {
-      const stopClock = after(seconds * 1000, () => {
-        void this.stop('time')
-      })
-      try {
-        return yield* its
-      } finally {
-        stopClock()
+  #asked<K extends TaskName>(name: K, takes: Tasks[K]['takes']): Effect.Effect<Ended<Tasks[K]['gives']>> {
+    return Effect.callback<Ended<Tasks[K]['gives']>>((resume) => {
+      const worker = this.#worker
+      if (this.#isGone) {
+        resume(Effect.succeed({ kind: 'died', error: new Error('This worker had ended before') }))
+        return
       }
+      const told = (its: Ended<Tasks[K]['gives']>): void => {
+          stopClock()
+          this.#end = undefined
+          worker.off('message', told)
+          resume(Effect.succeed(its))
+        },
+        stopClock = after(this.#limits.seconds * 1000, () => {
+          this.#kill('time')
+        })
+      this.#end = told
+      worker.once('message', told)
+      worker.send({ name, takes, ...this.#providers })
+      return Effect.sync(stopClock)
     })
   }
 }
@@ -182,45 +178,38 @@ export class WorkerPool implements Workshop {
     this.#limits = { seconds, secondsToStart, megabytes, report }
   }
 
-  readonly run = <K extends TaskName>(name: K, takes: Tasks[K]['takes'], whose: readonly string[]) =>
-    Effect.gen({ self: this }, function* () {
-      if (this.#isClosed) return refuse('again', 'This server is stopping. Try again in a minute')
-      const { mayWait = limits.atOnce.waitingForWorkers } = this.#options,
-        paper = paperIn(takes)
+  readonly run = <K extends TaskName>(
+    name: K,
+    takes: Tasks[K]['takes'],
+    whose: readonly string[],
+  ): Effect.Effect<Tasks[K]['gives'] | Refusal> =>
+    Effect.suspend(() => {
+      if (this.#isClosed) return Effect.succeed(refuse('again', 'This server is stopping. Try again in a minute'))
+      const { mayWait = limits.atOnce.waitingForWorkers } = this.#options
       if (
         this.#line.waiting() >= mayWait ||
         this.#line.waiting(whose.slice(0, 1)) >= limits.atOnce.waitingForWorkersOfOneOrganisation ||
         (whose.length > 1 && this.#line.waiting(whose) >= limits.atOnce.waitingForWorkersOfOnePerson)
       )
-        return refuse('again', 'This server is busy with many large files. Try again in a minute')
-      const done = yield* this.#line.turn(whose)
-      try {
-        return yield* this.#carryOut(name, takes, paper, 'first')
-      } finally {
-        done()
-      }
+        return Effect.succeed(refuse('again', 'This server is busy with many large files. Try again in a minute'))
+      return Effect.uninterruptibleMask((restore) =>
+        Effect.flatMap(restore(this.#line.turn(whose)), (done) =>
+          Effect.ensuring(restore(this.#carryOut(name, takes, paperIn(takes), 'first')), done),
+        ),
+      )
     })
-  #carryOut<K extends TaskName>(name: K, takes: Tasks[K]['takes'], paper: string, which: 'first' | 'last') {
+  #carryOut<K extends TaskName>(name: K, takes: Tasks[K]['takes'], paper: string, which: 'first' | 'last'): Effect.Effect<Tasks[K]['gives'] | Refusal> {
     return Effect.gen({ self: this }, function* () {
       const { seconds, secondsToStart, megabytes, report } = this.#limits
-      this.#entry ??=
-        this.#options.sockets === undefined
-          ? workerEntry(this.#options.entry)
-          : Effect.succeed({ file: this.#options.entry })
-      const { file } = yield* this.#entry
+      const { file } = yield* this.#entryHere()
       if (this.#isClosed) return refuse('again', 'This server is stopping. Try again in a minute')
       const hand = which === 'first' ? this.#pick(paper, file) : this.#newHand(file)
       const { didWork } = hand
       this.#busy.add(hand)
-      let ended: Ended<Tasks[K]['gives']>
-      try {
-        ended = yield* hand.carryOut(name, takes)
-      } catch (error) {
-        yield* hand.stop('closing')
-        throw error
-      } finally {
-        this.#busy.delete(hand)
-      }
+      const ended = yield* hand.carryOut(name, takes).pipe(
+        Effect.onError(() => hand.stop('closing')),
+        Effect.ensuring(Effect.sync(() => this.#busy.delete(hand))),
+      )
       if (!hand.isGone) this.#idle.push(hand)
       if (which === 'first' && didWork && ended.kind === 'stopped' && ended.by === 'memory')
         return yield* this.#carryOut(name, takes, paper, 'last')
@@ -254,15 +243,21 @@ export class WorkerPool implements Workshop {
       }
     })
   }
-  readonly close = () =>
+  #entryHere(): Effect.Effect<WorkerEntry> {
+    return (this.#entry ??=
+      this.#options.sockets === undefined
+        ? Effect.runSync(Effect.cached(workerEntry(this.#options.entry)))
+        : Effect.succeed({ file: this.#options.entry }))
+  }
+  readonly close = (): Effect.Effect<void> =>
     Effect.gen({ self: this }, function* () {
       this.#isClosed = true
       this.#line.letAllGo()
-      yield* Effect.all(
-        [...this.#idle.splice(0), ...this.#busy].map((hand) => hand.stop('closing')),
-        { concurrency: 'unbounded' },
-      )
-      yield* (yield* this.#entry)?.remove?.()
+      yield* Effect.forEach([...this.#idle.splice(0), ...this.#busy], (hand) => hand.stop('closing'), {
+        concurrency: 'unbounded',
+        discard: true,
+      })
+      if (this.#entry !== undefined) yield* (yield* this.#entry).remove ?? Effect.void
     })
   #pick(paper: string, entry: URL): Hand {
     const ready = this.#idle.splice(0).filter((h) => !h.isGone),

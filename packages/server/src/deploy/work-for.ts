@@ -1,4 +1,4 @@
-import { Effect } from 'effect'
+import { Cause, Effect } from 'effect'
 import { parentPort } from 'node:worker_threads'
 import { isRefusal, type Refusal } from '@office/core'
 import type { Asked, Tasks, TaskName } from '../artifacts/workbench.ts'
@@ -25,29 +25,34 @@ export function workFor(bench: (report: (error: unknown) => void) => Effect.Effe
     reports: string[] = [],
     report = (error: unknown): void => {
       reports.push(toldOf(error))
-    },
-    ready = bench(report)
+    }
   if (port === null) throw new Error('This has to be started as a worker, by WorkerPool')
-  const carryOut = (asked: Asked) =>
-    Effect.gen(function* () {
-      try {
-        const made = yield* (yield* ready).carryOut(asked),
-          its = { reports: reports.splice(0) }
+  const carryOut = (tasks: WorkerTasks, asked: Asked): Effect.Effect<Told<unknown>> =>
+    tasks.carryOut(asked).pipe(
+      Effect.map((made): Told<unknown> => {
+        const its = { reports: reports.splice(0) }
         return isRefusal(made)
           ? { ...its, kind: 'refused', refused: made.refused, message: made.message }
           : { ...its, kind: 'made', made }
-      } catch (error) {
-        report(error)
-        return { kind: 'failed', reports: reports.splice(0) }
-      }
-    })
-  void ready.then(() => {
-    const its: Ready = { kind: 'ready' }
-    port.postMessage(its)
-  })
-  port.on('message', (asked: Asked) => {
-    void carryOut(asked).then((told) => {
-      port.postMessage(told)
-    })
-  })
+      }),
+      Effect.catchCause((cause) =>
+        Effect.sync((): Told<unknown> => {
+          report(Cause.squash(cause))
+          return { kind: 'failed', reports: reports.splice(0) }
+        }),
+      ),
+    )
+  void Effect.runPromise(
+    Effect.map(bench(report), (tasks) => {
+      const its: Ready = { kind: 'ready' }
+      port.on('message', (asked: Asked) => {
+        void Effect.runPromise(
+          Effect.map(carryOut(tasks, asked), (told) => {
+            port.postMessage(told)
+          }),
+        )
+      })
+      port.postMessage(its)
+    }),
+  )
 }

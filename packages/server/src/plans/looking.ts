@@ -1,4 +1,5 @@
 import { Effect, Schema } from 'effect'
+import type { AccessFailure } from '@agent-access/client/effect'
 import type { DatabaseTrouble } from '../store/db/trouble.ts'
 import { plan } from '../store/plan.ts'
 import { ending, type Held } from '../store/together/ending.ts'
@@ -24,7 +25,7 @@ export class NoAnswer extends Schema.TaggedError<NoAnswer>()('NoAnswer', {
   message: Schema.String,
   cause: Schema.optional(Schema.Defect()),
 }) {}
-export type LookTrouble = DatabaseTrouble | NoAnswer
+export type LookTrouble = AccessFailure | DatabaseTrouble | NoAnswer
 const day = 86_400_000
 const orUndefined = <T>(value: T | null): T | undefined => value ?? undefined
 

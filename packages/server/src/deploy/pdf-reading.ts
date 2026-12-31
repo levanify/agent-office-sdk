@@ -8,15 +8,15 @@ export function pdfiumFile(): string {
 
 export const pdfReading = Effect.fn('pdfReading')(function* (file: string, fontFolder: URL) {
   const names = (yield* Effect.promise(() => readdir(fontFolder))).filter((name) => name.endsWith('.ttf'))
-  const fonts = names.map((name) =>
-    Effect.gen(function* () {
-      return [name, yield* Effect.promise(() => readFile(new URL(name, fontFolder)))] as const
-    }),
+  const fonts = yield* Effect.forEach(
+    names,
+    (name) =>
+      Effect.map(
+        Effect.promise(() => readFile(new URL(name, fontFolder))),
+        (bytes) => [name, bytes] as const,
+      ),
+    { concurrency: 'unbounded' },
   )
-  return yield* outside(() =>
-    loadPdfium(
-      yield * Effect.promise(() => readFile(new URL(file))),
-      new Map(yield * Effect.all(fonts, { concurrency: 'unbounded' })),
-    ),
-  )
+  const bytes = yield* Effect.promise(() => readFile(new URL(file)))
+  return yield* Effect.promise(() => loadPdfium(bytes, new Map(fonts)))
 })

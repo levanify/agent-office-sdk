@@ -1,7 +1,7 @@
-import { mkdir, open, readFile, rename, rm, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { giving, isRefusal } from '@office/core'
-import { Effect, Schema } from 'effect'
+import { Effect, Schema, Stream } from 'effect'
 import { keyInCode } from '../access/move-code.ts'
 import { freshKey, printOf } from '../store/db/fresh.ts'
 import {
@@ -11,6 +11,7 @@ import {
   keepSecrets,
   openAgain,
   readingOut,
+  type MoveTrouble,
   type MovingRow,
   type Source,
 } from '../store/db/moving-out.ts'
@@ -28,7 +29,7 @@ import {
   type Rows,
   type StoredFile,
 } from './move-files.ts'
-import { ArchiveWriter, freshLock, piecesIn, sealedFor, type Kind } from './sealed-archive.ts'
+import { ArchiveWriter, freshLock, piecesIn, sealedFor, withOpen, type CannotOpen, type Kind } from './sealed-archive.ts'
 
 export interface MoveOutOptions {
   readonly owner: string
@@ -44,6 +45,7 @@ export interface MovedOut {
   readonly restricted: number
   readonly leftOut: number
 }
+type OutTrouble = CannotOpen | MoveTrouble
 const partSize = 4 * 1024 * 1024,
   rowsAtOnce = 200,
   charactersAtOnce = 4 * 1024 * 1024
@@ -75,7 +77,7 @@ class Packing {
     this.#lockOf = new Map(source.restricted.map((id, i) => [id, i + 1]))
     this.#leftOut = new Set(source.leftOut)
   }
-  pack() {
+  pack(): Effect.Effect<End, MoveTrouble> {
     return Effect.gen({ self: this }, function* () {
       const { organisation, migrations } = this.#source
       yield* this.#put('begin', 0, text({ organisation, migrations } satisfies Begin))
@@ -108,18 +110,18 @@ class Packing {
       )
     )
   }
-  #table(table: Travels | 'person') {
+  #table(table: Travels | 'person'): Effect.Effect<void, MoveTrouble> {
     return Effect.gen({ self: this }, function* () {
       const waiting = new Map<number, { readonly rows: readonly string[]; readonly size: number }>()
-      const flush = (lock: number, rows: readonly string[]) =>
+      const flush = (lock: number, rows: readonly string[]): Effect.Effect<void> =>
         Effect.gen({ self: this }, function* () {
           waiting.delete(lock)
           yield* this.#put('rows', lock, text({ table, rows } satisfies Rows))
           this.#rows.set(table, (this.#rows.get(table) ?? 0) + rows.length)
         })
-      for await (const some of this.#source.rows(table)) {
-        for (const one of some) {
-          if (this.#staysBehind(table, one)) continue
+      yield* Stream.runForEach(Stream.flattenIterable(this.#source.rows(table)), (one) =>
+        Effect.gen({ self: this }, function* () {
+          if (this.#staysBehind(table, one)) return
           const lock = this.#locksOf(table, one),
             row = table === 'folder_change' ? withoutItems(one.row, this.#leftOut) : one.row,
             before = waiting.get(lock) ?? { rows: [], size: 0 },
@@ -127,12 +129,12 @@ class Packing {
           waiting.set(lock, now)
           if (withPaths.has(table)) yield* this.#filesIn(row, lock)
           if (now.rows.length >= rowsAtOnce || now.size >= charactersAtOnce) yield* flush(lock, now.rows)
-        }
-      }
+        }),
+      )
       for (const [lock, { rows }] of waiting) yield* flush(lock, rows)
     })
   }
-  #filesIn(row: string, lock: number) {
+  #filesIn(row: string, lock: number): Effect.Effect<void> {
     return Effect.gen({ self: this }, function* () {
       const { path, original } = Schema.decodeUnknownSync(Paths)(JSON.parse(row))
       for (const one of [path, original]) {
@@ -147,80 +149,91 @@ class Packing {
     })
   }
 }
-const writtenWhole = Effect.fn('writtenWhole')(function* (path: string, run: (half: string) => Effect.Effect<void>) {
-  yield* Effect.promise(() => rm(`${path}.part`, { force: true }))
-  yield* run(`${path}.part`)
-  yield* Effect.promise(() => rename(`${path}.part`, path))
+const writtenWhole = <T, E>(path: string, run: (half: string) => Effect.Effect<T, E>): Effect.Effect<T, E> =>
+  Effect.promise(() => rm(`${path}.part`, { force: true })).pipe(
+    Effect.andThen(run(`${path}.part`)),
+    Effect.tap(Effect.promise(() => rename(`${path}.part`, path))),
+  )
+interface Archive {
+  readonly to: string
+  readonly files: string
+  readonly archive: string
+  readonly locks: readonly Buffer[]
+}
+const writeArchive = ({ to, files, archive, locks }: Archive, source: Source): Effect.Effect<End, OutTrouble> =>
+  writtenWhole(join(to, archiveFile), (half) =>
+    Effect.gen(function* () {
+      const end = yield* withOpen(half, { flags: 'ax', mode: 0o600 }, (file) =>
+        new Packing(source, files, new ArchiveWriter(file, archive, locks))
+          .pack()
+          .pipe(Effect.tap(Effect.promise(() => file.sync()))),
+      )
+      const last = yield* withOpen(half, { flags: 'r' }, (again) =>
+        Stream.runFold(
+          piecesIn(again, archive, locks),
+          () => '',
+          (before, { kind, bytes }) => (kind === 'end' ? Buffer.from(bytes).toString('utf8') : before),
+        ),
+      )
+      if (last !== JSON.stringify(end))
+        return yield* new CannotMove({
+          reason: 'damaged',
+          message: 'The archive cannot be read back. Look at the disk, then start again',
+        })
+      return end
+    }),
+  )
+const copied = Effect.fn('copied')(function* (
+  { owner, files, organisation, to }: MoveOutOptions,
+  code: string,
+): Effect.fn.Return<MovedOut, OutTrouble> {
+  const key = keyInCode(code),
+    archive = freshKey('move'),
+    receipt = freshKey('receipt'),
+    opening = freshKey('opening')
+  if (isRefusal(key)) return yield* new CannotMove({ reason: 'wrong_code', message: key.message })
+  yield* Effect.promise(() => mkdir(to, { recursive: true, mode: 0o700 }))
+  for (const old of [keysFile, archiveFile]) yield* Effect.promise(() => rm(join(to, old), { force: true }))
+  const done = yield* readingOut(owner, organisation, (source) =>
+    Effect.gen(function* () {
+      const locks = [freshLock(), ...source.restricted.map(freshLock)],
+        end = yield* writeArchive({ to, files, archive, locks }, source)
+      const inside: typeof KeysInside.Type = {
+        locks: locks.map((l) => l.toString('base64')),
+        receipt,
+        openingPrint: printOf(opening),
+      }
+      const outside: typeof KeysOutside.Type = {
+        form: 1,
+        archive,
+        organisation,
+        sealed: sealedFor(key, archive, JSON.stringify(inside)),
+      }
+      yield* writtenWhole(join(to, keysFile), (half) =>
+        Effect.promise(() => writeFile(half, JSON.stringify(outside), { mode: 0o600, flush: true })),
+      )
+      return {
+        archive,
+        name: source.organisation.name,
+        rows: Object.values(end.rows).reduce((sum, n) => sum + n, 0),
+        files: end.files,
+        restricted: source.restricted.length,
+        leftOut: source.leftOut.length,
+      }
+    }),
+  )
+  yield* keepSecrets(owner, organisation, { archive, opening, receipt })
+  return done
 })
-export const moveOut = Effect.fn('moveOut')(function* ({ owner, files, organisation, to }: MoveOutOptions) {
-  const { code } = yield* beginCopying(owner, organisation)
-  try {
-    const key = keyInCode(code),
-      archive = freshKey('move'),
-      receipt = freshKey('receipt'),
-      opening = freshKey('opening')
-    if (isRefusal(key)) return yield* new CannotMove({ reason: 'wrong_code', message: key.message })
-    yield* Effect.promise(() => mkdir(to, { recursive: true, mode: 0o700 }))
-    for (const old of [keysFile, archiveFile]) yield* Effect.promise(() => rm(join(to, old), { force: true }))
-    const done = yield* readingOut(owner, organisation, (source) =>
-      Effect.gen(function* () {
-        const locks = [freshLock(), ...source.restricted.map(freshLock)],
-          ended: End[] = []
-        yield* writtenWhole(join(to, archiveFile), (half) =>
-          Effect.gen(function* () {
-            const file = yield* Effect.promise(() => open(half, 'ax', 0o600))
-            try {
-              ended.push(yield* new Packing(source, files, new ArchiveWriter(file, archive, locks)).pack())
-              yield* Effect.promise(() => file.sync())
-            } finally {
-              yield* Effect.promise(() => file.close())
-            }
-            const again = yield* Effect.promise(() => open(half, 'r'))
-            try {
-              let last = ''
-              for await (const { kind, bytes } of piecesIn(again, archive, locks))
-                if (kind === 'end') last = Buffer.from(bytes).toString('utf8')
-              if (last !== JSON.stringify(ended[0]))
-                return yield* new CannotMove({ reason: 'damaged', message: 'The archive cannot be read back. Look at the disk, then start again' }
-                )
-            } finally {
-              yield* Effect.promise(() => again.close())
-            }
-          }),
-        )
-        const inside: typeof KeysInside.Type = {
-          locks: locks.map((l) => l.toString('base64')),
-          receipt,
-          openingPrint: printOf(opening),
-        }
-        const outside: typeof KeysOutside.Type = {
-          form: 1,
-          archive,
-          organisation,
-          sealed: sealedFor(key, archive, JSON.stringify(inside)),
-        }
-        yield* writtenWhole(join(to, keysFile), (half) =>
-          writeFile(half, JSON.stringify(outside), { mode: 0o600, flush: true }),
-        )
-        const { rows = {}, files: many = 0 } = ended[0] ?? {}
-        return {
-          archive,
-          name: source.organisation.name,
-          rows: Object.values(rows).reduce((sum, n) => sum + n, 0),
-          files: many,
-          restricted: source.restricted.length,
-          leftOut: source.leftOut.length,
-        }
-      }),
-    )
-    yield* keepSecrets(owner, organisation, { archive, opening, receipt })
-    return done
-  } catch (error) {
-    yield* openAgain(owner, organisation)
-    throw error
-  }
+export const moveOut = Effect.fn('moveOut')(function* (
+  options: MoveOutOptions,
+): Effect.fn.Return<MovedOut, OutTrouble> {
+  const { owner, organisation } = options,
+    { code } = yield* beginCopying(owner, organisation)
+  return yield* copied(options, code).pipe(Effect.onError(() => Effect.orDie(openAgain(owner, organisation))))
 })
-export const stayHere = (owner: string, organisation: string): Effect.Effect<void> => openAgain(owner, organisation)
+export const stayHere = (owner: string, organisation: string): Effect.Effect<void, MoveTrouble> =>
+  openAgain(owner, organisation)
 export const finishMove = ({
   owner,
   outside,
@@ -231,4 +244,4 @@ export const finishMove = ({
   readonly outside: OutsidePlace
   readonly organisation: string
   readonly receipt: string
-}): Effect.Effect<string> => closeForGood(owner, organisation, receipt, outsideListIn(outside))
+}): Effect.Effect<string, MoveTrouble> => closeForGood(owner, organisation, receipt, outsideListIn(outside))

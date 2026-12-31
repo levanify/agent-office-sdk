@@ -1,7 +1,7 @@
 import { Effect, Schema } from 'effect'
-import { constants, copyFile, mkdir, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises'
+import { constants, copyFile, mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { basename, dirname, join, resolve } from 'node:path'
-import { makeAccounts, migrate, ownMigrations } from '../store/db/migrate.ts'
+import { makeAccounts, migrate, ownMigrations, type OtherDatabase } from '../store/db/migrate.ts'
 import { atOneMoment } from '../store/db/one-moment.ts'
 import { outsideListIn, type Doubt, type OutsidePlace } from '../store/db/outside-list.ts'
 import {
@@ -9,6 +9,7 @@ import {
   closeRestored,
   dropBefore,
   dropStandby,
+  type Standby,
   emptyDatabaseBeside,
   generationIn,
   migrationsIn,
@@ -16,7 +17,18 @@ import {
   stateOf,
 } from '../store/db/restored.ts'
 import { knownIn } from '../store/db/taken-away.ts'
-import { databaseFile, filesFolder, firstOf, ifThere, printOfFile, readBackup } from './backup.ts'
+import { ifThere } from '../store/db/if-there.ts'
+import type { DatabaseTrouble } from '../store/db/trouble.ts'
+import {
+  databaseFile,
+  filesFolder,
+  firstOf,
+  isFile,
+  printOfFile,
+  readBackup,
+  type Backup,
+  type CannotBackUp,
+} from './backup.ts'
 import { load, toolsInContainer, type PostgresTools } from './postgres-tools.ts'
 
 export interface RestoreOptions {
@@ -57,7 +69,7 @@ const unknown: Readonly<Record<Doubt, string>> = {
 }
 const numberOf = (generation: string | undefined): number => Number(/^g(\d+)$/.exec(generation?.trim() ?? '')?.[1] ?? 0)
 const nextGeneration = Effect.fn('nextGeneration')(function* (file: string, known: readonly (string | undefined)[]) {
-  const next = `g${Math.max(...[...known, yield* ifThere(readFile(file, 'utf8'))].map(numberOf)) + 1}`
+  const next = `g${Math.max(...[...known, yield* ifThere(() => readFile(file, 'utf8'))].map(numberOf)) + 1}`
   yield* Effect.promise(() => mkdir(dirname(file), { recursive: true }))
   yield* Effect.promise(() => writeFile(`${file}.part`, next, { flush: true }))
   yield* Effect.promise(() => rename(`${file}.part`, file))
@@ -67,7 +79,7 @@ const everyFile = Effect.fn('everyFile')(function* (
   folder: string,
   go: (path: string, from: string) => Effect.Effect<void>,
 ) {
-  const entries = ((yield* ifThere(readdir(folder, { recursive: true, withFileTypes: true }))) ?? []).filter((e) =>
+  const entries = ((yield* ifThere(() => readdir(folder, { recursive: true, withFileTypes: true }))) ?? []).filter((e) =>
     e.isFile(),
   )
   for (const entry of entries) {
@@ -91,6 +103,78 @@ const whatItMeans = (at: string, hasDatabase: boolean): string => {
     ? ` The database that is here now still knows who has lost access, and this is looked at. But files that were deleted for good ${since} come back`
     : ` If you go on, whoever lost access ${since} can get in again, and files that were deleted for good come back. Nobody can tell you who and which`
 }
+interface BringingBack extends Required<RestoreOptions> {
+  readonly backup: Backup
+  readonly standby: Standby
+  readonly stamp: string
+  readonly state: 'not there' | 'empty' | 'free'
+}
+const bringBack = Effect.fn('bringBack')(function* ({
+  owner,
+  password,
+  files,
+  generationFile,
+  from,
+  outside,
+  keepAccessOfBackup,
+  openWithoutKnowing,
+  tools,
+  backup,
+  standby,
+  stamp,
+  state,
+}: BringingBack): Effect.fn.Return<Restored, CannotRestore | DatabaseTrouble | OtherDatabase> {
+  const kept = `${resolve(files)}-before-${stamp}`
+  yield* load(tools, standby.owner, join(from, databaseFile))
+  const has = new Set(backup.files.map((f) => f.path)),
+    missing = (yield* atOneMoment(standby.owner, (moment) => Effect.succeed(moment.paths))).filter(
+      (path) => !has.has(path),
+    )
+  if (missing.length > 0)
+    return yield* new CannotRestore({ reason: 'incomplete', message: `This backup is without files that its database mentions: ${firstOf(missing)}. Nothing was changed. Use another backup` }
+    )
+  const ours = new Set(yield* ownMigrations()),
+    later = (yield* migrationsIn(standby.owner)).filter((name) => !ours.has(name))
+  if (later.length > 0)
+    return yield* new CannotRestore({ reason: 'newer', message: 'This backup was made by a newer version of the server. Nothing was changed. Install that version first' }
+    )
+  yield* migrate(standby.owner, password)
+  const { entries, last, doubts } = yield* outsideListIn(outside).since(yield* knownIn(standby.owner)),
+    notKnown = doubts.map((doubt) => unknown[doubt])
+  if (notKnown.length > 0 && !keepAccessOfBackup && !openWithoutKnowing)
+    return yield* new CannotRestore({ reason: 'not_known', message: `${notKnown.join('.\n')}.\nNothing was changed.${whatItMeans(backup.at, state === 'free')}` }
+    )
+  const generation = yield* nextGeneration(generationFile, [
+    backup.generation,
+    state === 'free' ? yield* generationIn(owner) : undefined,
+  ])
+  const compares = state === 'free' && !keepAccessOfBackup,
+    closed = yield* closeRestored(standby.owner, generation, compares ? yield* accessIn(owner) : undefined, {
+      last,
+      entries: keepAccessOfBackup ? [] : entries,
+    })
+  if (state === 'free') yield* keepFilesOf(files, kept)
+  const needed = new Set(yield* atOneMoment(standby.owner, (moment) => Effect.succeed(moment.paths))),
+    stored = backup.files.filter((f) => needed.has(f.path))
+  for (const { path, print } of stored) {
+    const at = join(files, path)
+    if ((yield* isFile(at)) && (yield* printOfFile(at)).print === print) continue
+    yield* Effect.promise(() => mkdir(dirname(at), { recursive: true }))
+    yield* Effect.promise(() => copyFile(join(from, filesFolder, path), `${at}.part`))
+    yield* Effect.promise(() => rename(`${at}.part`, at))
+  }
+  const database = yield* putInPlace(owner, standby, stamp)
+  return {
+    backupOf: backup.at,
+    generation,
+    files: stored.length,
+    notKnown: keepAccessOfBackup ? [] : notKnown,
+    filesDeletedAgain: closed.filesDeletedAgain,
+    takenAgain: closed.takenAgain,
+    accessSince: keepAccessOfBackup ? 'not looked at' : compares ? 'taken away again' : 'no database to compare with',
+    before: database === undefined ? undefined : { database, files: kept },
+  }
+})
 export const restoreBackup = Effect.fn('restoreBackup')(function* ({
   owner,
   password,
@@ -101,15 +185,15 @@ export const restoreBackup = Effect.fn('restoreBackup')(function* ({
   keepAccessOfBackup = false,
   openWithoutKnowing = false,
   tools = toolsInContainer(),
-}: RestoreOptions) {
+}: RestoreOptions): Effect.fn.Return<Restored, CannotBackUp | CannotRestore | DatabaseTrouble | OtherDatabase> {
   const backup = yield* readBackup(from),
-    stamp = new Date().toISOString().replace(/\D/g, '').slice(0, 14),
-    kept = `${resolve(files)}-before-${stamp}`
+    stamp = new Date().toISOString().replace(/\D/g, '').slice(0, 14)
   for (const { name, its } of [
     { name: databaseFile, its: backup.database },
     ...backup.files.map((f) => ({ name: join(filesFolder, f.path), its: f })),
   ]) {
-    const found = yield* ifThere(printOfFile(join(from, name)))
+    const at = join(from, name),
+      found = (yield* isFile(at)) ? yield* printOfFile(at) : undefined
     if (found?.print !== its.print)
       return yield* new CannotRestore({ reason: 'damaged', message: `${name} in this backup is ${found === undefined ? 'missing' : 'damaged'}. Nothing was changed. Use another backup` }
       )
@@ -120,60 +204,10 @@ export const restoreBackup = Effect.fn('restoreBackup')(function* ({
     )
   yield* makeAccounts(owner, password)
   const standby = yield* emptyDatabaseBeside(owner, stamp)
-  try {
-    yield* load(tools, standby.owner, join(from, databaseFile))
-    const has = new Set(backup.files.map((f) => f.path)),
-      missing = (yield* atOneMoment(standby.owner, (moment) => Effect.succeed(moment.paths))).filter(
-        (path) => !has.has(path),
-      )
-    if (missing.length > 0)
-      return yield* new CannotRestore({ reason: 'incomplete', message: `This backup is without files that its database mentions: ${firstOf(missing)}. Nothing was changed. Use another backup` }
-      )
-    const ours = new Set(yield* ownMigrations()),
-      later = (yield* migrationsIn(standby.owner)).filter((name) => !ours.has(name))
-    if (later.length > 0)
-      return yield* new CannotRestore({ reason: 'newer', message: 'This backup was made by a newer version of the server. Nothing was changed. Install that version first' }
-      )
-    yield* migrate(standby.owner, password)
-    const { entries, last, doubts } = yield* outsideListIn(outside).since(yield* knownIn(standby.owner)),
-      notKnown = doubts.map((doubt) => unknown[doubt])
-    if (notKnown.length > 0 && !keepAccessOfBackup && !openWithoutKnowing)
-      return yield* new CannotRestore({ reason: 'not_known', message: `${notKnown.join('.\n')}.\nNothing was changed.${whatItMeans(backup.at, state === 'free')}` }
-      )
-    const generation = yield* nextGeneration(generationFile, [
-      backup.generation,
-      state === 'free' ? yield* generationIn(owner) : undefined,
-    ])
-    const compares = state === 'free' && !keepAccessOfBackup,
-      closed = yield* closeRestored(standby.owner, generation, compares ? yield* accessIn(owner) : undefined, {
-        last,
-        entries: keepAccessOfBackup ? [] : entries,
-      })
-    if (state === 'free') yield* keepFilesOf(files, kept)
-    const needed = new Set(yield* atOneMoment(standby.owner, (moment) => Effect.succeed(moment.paths))),
-      stored = backup.files.filter((f) => needed.has(f.path))
-    for (const { path, print } of stored) {
-      const at = join(files, path)
-      if ((yield* ifThere(stat(at))) !== undefined && (yield* printOfFile(at)).print === print) continue
-      yield* Effect.promise(() => mkdir(dirname(at), { recursive: true }))
-      yield* Effect.promise(() => copyFile(join(from, filesFolder, path), `${at}.part`))
-      yield* Effect.promise(() => rename(`${at}.part`, at))
-    }
-    const database = yield* putInPlace(owner, standby, stamp)
-    return {
-      backupOf: backup.at,
-      generation,
-      files: stored.length,
-      notKnown: keepAccessOfBackup ? [] : notKnown,
-      filesDeletedAgain: closed.filesDeletedAgain,
-      takenAgain: closed.takenAgain,
-      accessSince: keepAccessOfBackup ? 'not looked at' : compares ? 'taken away again' : 'no database to compare with',
-      before: database === undefined ? undefined : { database, files: kept },
-    }
-  } catch (error) {
-    yield* dropStandby(owner, standby)
-    throw error
-  }
+  return yield* bringBack({
+    ...{ owner, password, files, generationFile, from, outside, keepAccessOfBackup, openWithoutKnowing, tools },
+    ...{ backup, standby, stamp, state },
+  }).pipe(Effect.onError(() => Effect.orDie(dropStandby(owner, standby))))
 })
 
 export const forgetBefore = Effect.fn('forgetBefore')(function* (owner: string, files: string) {
