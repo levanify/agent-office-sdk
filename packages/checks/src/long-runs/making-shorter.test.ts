@@ -52,6 +52,13 @@ describe('a long run that fails', () => {
     expect(again.split(',')).toHaveLength(3)
     expect(short.said).toContain('1 chains with 3 steps from seed 5 to 5, 1 wrong')
   }, 240_000)
+  it('M01 says so when a fault does not come again, and still counts each chain and each step once', async () => {
+    const { code, said } = await command('planted-once', '--seed', '1', '--chains', '4')
+    expect(code).toBe(1)
+    expect(said).toContain('planted-once, seed 2: It was wrong this one time')
+    expect(said).toContain('It did not come again when it was played once more')
+    expect(said).toContain('4 chains with 8 steps from seed 1 to 4, 1 wrong')
+  }, 240_000)
   it('M01 knows a fault of the list only in its own chain, and only while it says the same', async () => {
     for (const { run, seed, length, begins } of knownFaults) {
       expect(isKnown(run, seed, length, begins + ' and more')).toBe(true)
