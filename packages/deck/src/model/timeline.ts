@@ -1,4 +1,4 @@
-import { Result } from 'effect'
+import { Result, Schema } from 'effect'
 import { readAs, isRefusal, refuse, type Context, type Refusal } from '@office/core'
 import { Timeline, timeline } from '@office/draw'
 import { child, element, elementsOf, textOf, withChildren, type Element } from '@office/ooxml'
@@ -22,13 +22,8 @@ export function timelineOf(group: Element): Timeline | undefined {
   if (source === undefined) return undefined
   const text = textOf(source)
   if (text.length > 400_000) return undefined
-  try {
-    const data = readAs(Timeline, JSON.parse(text))
-    return Result.isSuccess(data) && !isRefusal(timeline(data.success)) ? data.success : undefined
-  } catch (error) {
-    if (error instanceof SyntaxError) return undefined
-    throw error
-  }
+  const data = readAs(Schema.fromJsonString(Timeline), text)
+  return Result.isSuccess(data) && !isRefusal(timeline(data.success)) ? data.success : undefined
 }
 
 export function timelineGroup(

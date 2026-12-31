@@ -1,7 +1,7 @@
-import { Schema } from 'effect'
+import { Result, Schema } from 'effect'
 import { isRefusal, refuse, UserText, type CameBack, type Refusal, type Returning } from '@office/core'
-import { BrokenXml, NotAnOfficeFile, type Element } from '@office/ooxml'
-import { readDeck } from '../file/read-deck.ts'
+import { damageInWords, type Element } from '@office/ooxml'
+import { deckFrom } from '../file/read-deck.ts'
 import { openSnapshot } from '../file/snapshot.ts'
 import type { Deck, DeckReader } from '../model/deck.ts'
 import type { SlideId } from '../model/ids.ts'
@@ -25,16 +25,11 @@ import { takenAway, takenOrder, takenSections, type SlideLists } from './taken-s
 import { TakingOver } from './taking-over.ts'
 
 const sameBytes = (a: Uint8Array, b: Uint8Array): boolean => a.length === b.length && a.every((n, i) => n === b[i])
-function opened(bytes: Uint8Array, name: string): Deck | Refusal {
-  try {
-    return readDeck(bytes).deck
-  } catch (problem) {
-    if (problem instanceof NotAnOfficeFile) return refuse('invalid', problem.message)
-    if (problem instanceof BrokenXml)
-      return refuse('invalid', `${name} is damaged, so we cannot read it. ${problem.message}`)
-    throw problem
-  }
-}
+const opened = (bytes: Uint8Array, name: string): Deck | Refusal =>
+  Result.match(deckFrom(bytes), {
+    onSuccess: ({ deck }) => deck,
+    onFailure: (problem) => refuse('invalid', damageInWords(problem, name)),
+  })
 const treeFor = (deck: DeckReader, path: string): Element =>
   deck.tree(path) ?? { name: 'p:sld', attributes: {}, children: [] }
 const seenIn = (

@@ -105,41 +105,36 @@ export function embeddedMesh(bytes: Uint8Array): ModelAsset | undefined {
   if (end + 8 > bytes.length) return undefined
   const json = strictUtf8(bytes.subarray(20, end))
   if (json === undefined) return undefined
-  try {
-    const layout = readAs(glbHeader, JSON.parse(json))
-    if (Result.isFailure(layout)) return undefined
-    const [coordinate, index] = layout.success.accessors
-    const start = end + 8,
-      first = start + 12 * coordinate.count
-    if (first + 2 * index.count > bytes.length) return undefined
-    const vertices = Array.from({ length: coordinate.count }, (_, i) => {
-      const p = start + 12 * i
-      return { x: data.getFloat32(p, true), y: data.getFloat32(p + 4, true), z: data.getFloat32(p + 8, true) }
-    })
-    const triangles = Array.from({ length: index.count / 3 }, (_, i) => {
-      const p = first + 6 * i
-      return { a: data.getUint16(p, true), b: data.getUint16(p + 2, true), c: data.getUint16(p + 4, true) }
-    })
-    const factors = layout.success.materials[0].pbrMetallicRoughness.baseColorFactor
-    const colour =
-      '#' +
-      factors
-        .slice(0, 3)
-        .map((n) =>
-          Math.round(n * 255)
-            .toString(16)
-            .padStart(2, '0'),
-        )
-        .join('')
-        .toUpperCase()
-    const asset = readAs(ModelAsset, { vertices, triangles, colour })
-    if (Result.isFailure(asset) || !validFaces(asset.success)) return undefined
-    const encoded = binaryModel(asset.success)
-    return encoded.length === bytes.length && encoded.every((n, i) => n === bytes[i]) ? asset.success : undefined
-  } catch (problem) {
-    if (problem instanceof SyntaxError) return undefined
-    throw problem
-  }
+  const layout = readAs(Schema.fromJsonString(glbHeader), json)
+  if (Result.isFailure(layout)) return undefined
+  const [coordinate, index] = layout.success.accessors
+  const start = end + 8,
+    first = start + 12 * coordinate.count
+  if (first + 2 * index.count > bytes.length) return undefined
+  const vertices = Array.from({ length: coordinate.count }, (_, i) => {
+    const p = start + 12 * i
+    return { x: data.getFloat32(p, true), y: data.getFloat32(p + 4, true), z: data.getFloat32(p + 8, true) }
+  })
+  const triangles = Array.from({ length: index.count / 3 }, (_, i) => {
+    const p = first + 6 * i
+    return { a: data.getUint16(p, true), b: data.getUint16(p + 2, true), c: data.getUint16(p + 4, true) }
+  })
+  const factors = layout.success.materials[0].pbrMetallicRoughness.baseColorFactor
+  const colour =
+    '#' +
+    factors
+      .slice(0, 3)
+      .map((n) =>
+        Math.round(n * 255)
+          .toString(16)
+          .padStart(2, '0'),
+      )
+      .join('')
+      .toUpperCase()
+  const asset = readAs(ModelAsset, { vertices, triangles, colour })
+  if (Result.isFailure(asset) || !validFaces(asset.success)) return undefined
+  const encoded = binaryModel(asset.success)
+  return encoded.length === bytes.length && encoded.every((n, i) => n === bytes[i]) ? asset.success : undefined
 }
 
 type Point = ModelAsset['vertices'][number]

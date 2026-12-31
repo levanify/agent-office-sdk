@@ -1,6 +1,6 @@
-import { Schema } from 'effect'
+import { Result, Schema } from 'effect'
 import { Amount, UserText } from '@office/core'
-import { element, mapElements, withAttributes, withChildren, type Element } from '@office/ooxml'
+import { attempt, element, mapElements, withAttributes, withChildren, type Element } from '@office/ooxml'
 import { applyChanges, type DeckChange } from '../model/changes.ts'
 import type { Deck } from '../model/deck.ts'
 import { SlideId } from '../model/ids.ts'
@@ -358,10 +358,6 @@ const familyOf = (holder: Holder | undefined): string =>
         : holder.type
 
 export function readPpt(streams: ReadonlyMap<string, Uint8Array>, title: string): OpenedDeck {
-  try {
-    return new OldDeckWriter(oldPresentation(streams), title).write()
-  } catch (problem) {
-    if (problem instanceof RangeError) throw damaged('A record ends too early')
-    throw problem
-  }
+  const read = attempt(() => new OldDeckWriter(oldPresentation(streams), title).write(), RangeError)
+  return Result.isSuccess(read) ? read.success : damaged('A record ends too early')
 }

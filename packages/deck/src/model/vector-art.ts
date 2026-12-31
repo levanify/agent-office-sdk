@@ -1,4 +1,4 @@
-import { BrokenXml, bytesOfText, readXml, strictUtf8, writeXml, type Element } from '@office/ooxml'
+import { bytesOfText, readIfWhole, strictUtf8, writeXml, type Element } from '@office/ooxml'
 
 export interface VectorArt {
   readonly width: number
@@ -92,15 +92,11 @@ export function vectorArt(bytes: Uint8Array | undefined): VectorArt | undefined 
     bytes.some((byte) => byte < 32 && byte !== 9 && byte !== 10 && byte !== 13)
   )
     return undefined
-  try {
-    const root = readXml(source)
-    const width = dimension(root.attributes['width']),
-      height = dimension(root.attributes['height'])
-    if (root.attributes['xmlns'] === undefined || width === 0 || height === 0 || !simple(root)) return undefined
-    const clean = bytesOfText(writeXml(root, false))
-    return clean.length > vectorLimit ? undefined : { width, height, bytes: clean }
-  } catch (error) {
-    if (error instanceof BrokenXml) return undefined
-    throw error
-  }
+  const root = readIfWhole(source)
+  if (root === undefined) return undefined
+  const width = dimension(root.attributes['width']),
+    height = dimension(root.attributes['height'])
+  if (root.attributes['xmlns'] === undefined || width === 0 || height === 0 || !simple(root)) return undefined
+  const clean = bytesOfText(writeXml(root, false))
+  return clean.length > vectorLimit ? undefined : { width, height, bytes: clean }
 }

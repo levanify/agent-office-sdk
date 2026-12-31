@@ -185,7 +185,7 @@ export const deck = defineType<DeckReader, Deck>()({
   settle: () => undefined,
   putResults: () => undefined,
 })
-export { readDeck, type OpenedDeck } from './file/read-deck.ts'
+export { deckFrom, readDeck, type OpenedDeck } from './file/read-deck.ts'
 export { writeDeck, type WriteChoice } from './file/write-deck.ts'
 export { emptyDeck, openSnapshot, saveSnapshot }
 export { moviePlan, type MoviePart, type MoviePlan } from './model/movie-plan.ts'
