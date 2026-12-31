@@ -15,6 +15,7 @@ import {
   chartStep,
   dataOf,
   hiddenRows,
+  linksOf,
   newLinks,
   oldLinks,
   type ChartReason,
@@ -145,6 +146,7 @@ export const seriesChange = {
           first,
           {
             kind,
+            linkedSteps: first.spec.finance?.kind === 'bridge' && linksOf(file, found.at).length > 0,
             mayLose: input.mayLose,
             dots: gathered?.data.kind === 'dots' ? gathered.data.series : undefined,
             labels:

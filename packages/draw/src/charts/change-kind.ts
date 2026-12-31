@@ -89,7 +89,7 @@ export function withKind(chart: Chart, change: KindChange, house: House, source:
   if (plot.kind === 'blocks' && plot.drawn === change.kind) return chart
   const drawn = drawnFor(change.kind),
     derived = new Set([...derivedNumbers(spec)].filter((n) => !spec.straights.some((s) => s.series === n)))
-  const lines = some(plainLines(spec, derived)),
+  const lines = some(plainLines(spec, derived, source.kind === 'table' && !change.linkedSteps)),
     lost = wouldLose(
       [
         ...(lines ?? []).flatMap((l) => lostPieces(l, drawn)),
@@ -251,18 +251,22 @@ function sameScale(fresh: Axes, { y }: Axes): Axes {
   const { least, most, every, log, format, unit, backwards, words } = y
   return { x: fresh.x, y: { ...fresh.y, least, most, every, log, format, unit, backwards, words } }
 }
-function plainLines(spec: ChartSpec, derived: ReadonlySet<number>): readonly Line[] {
+function plainLines(spec: ChartSpec, derived: ReadonlySet<number>, ownSteps: boolean): readonly Line[] {
   const { finance } = spec,
     like = (data: Data, number: number, name: string): Line => ({
       ...newLine({ name: { text: name }, values: data }, number, 'column'),
     })
   if (finance?.kind === 'gauge') return [like(finance.dial, finance.parts.value, 'Value')]
   if (finance?.kind === 'bridge' && spec.plot.kind !== 'dots') {
+    if (!ownSteps) return [like(finance.steps, finance.parts.total, 'Change')]
     const { steps } = finance,
       { keys } = spec.plot.rows,
       rows = new Set(finance.totals.map((key) => keys.indexOf(key))),
       { total } = bridgeValues(steps, rows).parts,
-      values = steps.values.map((step, i) => step ?? total[i] ?? null)
+      values = steps.values.map((step, i) => {
+        const value = total[i]
+        return step === null && typeof value === 'number' ? Number(value.toPrecision(15)) : step
+      })
     return [like({ ...steps, values }, finance.parts.total, 'Change')]
   }
   if (finance?.kind === 'football_field')

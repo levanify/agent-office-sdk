@@ -1,0 +1,11 @@
+{
+  "id": "TC05",
+  "kind": "red",
+  "build": "50b3ba279824d300d688eec1145e0be9b7ace38a",
+  "run": "bun test --timeout=120000 --reporter=junit --reporter-outfile=first.xml packages/checks/src/charts/bridge-inputs.test.ts",
+  "fixture": "H02 names blank rows without claiming stale totals when the values come from a workbook [cap:TC05]",
+  "file": "packages/checks/src/charts/bridge-inputs.test.ts",
+  "title": "H02 names blank rows without claiming stale totals when the values come from a workbook [cap:TC05]",
+  "expected": "Expected to contain: \"3, 5\"",
+  "actual": "AssertionError: expect(received).toContain(expected)\n\nExpected to contain: \"3, 5\"\nReceived: \"Cash: The new chart no longer marks which rows are totals.\""
+}
