@@ -1,0 +1,11 @@
+{
+  "id": "TC11",
+  "kind": "red",
+  "build": "6edf44981c1fde4d52119a2bc4a193b4fc7fe9f5",
+  "run": "bun test --timeout=120000 packages/checks/src/charts/mixed-percent-end.test.ts",
+  "fixture": "H14 leaves room above a percent line on the axis of ordinary columns with small numbers [cap:TC11]",
+  "expected": "expect(",
+  "actual": "AssertionError: expect(received).toContain(expected)\n\nExpected to contain: \"1.20\"\nReceived: [\n  \"Q1\", \"Q2\", \"Q3\", \"Q4\", \"0.00\", \"0.10\", \"0.20\", \"0.30\", \"0.40\", \"0.50\", \"0.60\", \"0.70\", \"0.80\", \"0.90\", \"1.00\",\n  \"0.22\", \"0.31\", \"0.27\", \"0.40\"\n]",
+  "file": "packages/checks/src/charts/mixed-percent-end.test.ts",
+  "title": "H14 leaves room above a percent line on the axis of ordinary columns with small numbers [cap:TC11]"
+}

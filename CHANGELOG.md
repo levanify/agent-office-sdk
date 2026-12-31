@@ -4,7 +4,7 @@
 
 ### Fixed
 
-- Columns that share their value axis with a line in percent keep plain numbers on that axis, as in PowerPoint. Before, 40 orders read as 4000%.
+- Columns that share their value axis with a line in percent keep plain numbers on that axis, as in PowerPoint. Before, 40 orders read as 4000%. The axis also leaves room above the line at 100%.
 
 ## 0.2.1
 
