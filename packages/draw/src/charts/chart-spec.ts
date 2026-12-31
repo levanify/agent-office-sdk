@@ -83,6 +83,7 @@ export interface Labels {
 }
 
 interface AnySeries {
+  readonly withoutValues?: boolean | undefined
   readonly number: number
   readonly name?: Name | undefined
   readonly look?: Element | undefined
