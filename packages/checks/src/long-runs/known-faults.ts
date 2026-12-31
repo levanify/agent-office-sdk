@@ -34,7 +34,6 @@ export const knownFaults: readonly KnownFault[] = [
       'from open-xml-sdk/test/DocumentFormat.OpenXml.Tests.Assets/assets/TestDataStorage/Robustness/OFCAT/00D4EE78301DA16F3BF92631CA9B68E6.xlsx g_1a0: Undo of all steps gave something else: ><c:numRef><c:f>Sheet1!$C$3:$C$8</c:f>',
   },
   { run: 'doc-two-contents', seed: 3640096, length: 8, begins: 'The two orders end differently. word/document.xml: ' },
-  { run: 'sheet-undo', seed: 3640056, length: 50, begins: 'Done again, it is something else: ' },
 ]
 export const isKnown = (run: string, seed: number, length: number, wrong: string): boolean =>
   knownFaults.some(

@@ -32,20 +32,20 @@ Save this as `package.json`:
   "overrides": {
     "@agent-access/client": "file:archives/agent-access-client-0.3.0.tgz",
     "@agent-kit/product": "file:archives/agent-kit-product-0.1.0.tgz",
-    "@office/core": "file:archives/office-core-0.2.0.tgz",
-    "@office/ooxml": "file:archives/office-ooxml-0.2.0.tgz",
-    "@office/draw": "file:archives/office-draw-0.2.0.tgz",
-    "@office/sheet": "file:archives/office-sheet-0.2.0.tgz",
-    "@office/deck": "file:archives/office-deck-0.2.0.tgz",
-    "@office/doc": "file:archives/office-doc-0.2.0.tgz",
-    "@office/pdf": "file:archives/office-pdf-0.2.0.tgz"
+    "@office/core": "file:archives/office-core-0.2.1.tgz",
+    "@office/ooxml": "file:archives/office-ooxml-0.2.1.tgz",
+    "@office/draw": "file:archives/office-draw-0.2.1.tgz",
+    "@office/sheet": "file:archives/office-sheet-0.2.1.tgz",
+    "@office/deck": "file:archives/office-deck-0.2.1.tgz",
+    "@office/doc": "file:archives/office-doc-0.2.1.tgz",
+    "@office/pdf": "file:archives/office-pdf-0.2.1.tgz"
   },
   "private": true,
   "type": "module",
   "dependencies": {
     "@agent-access/client": "file:archives/agent-access-client-0.3.0.tgz",
-    "@office/react": "file:archives/office-react-0.2.0.tgz",
-    "@office/server": "file:archives/office-server-0.2.0.tgz",
+    "@office/react": "file:archives/office-react-0.2.1.tgz",
+    "@office/server": "file:archives/office-server-0.2.1.tgz",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
