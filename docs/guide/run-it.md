@@ -141,6 +141,15 @@ The server puts away files that nobody has on a screen and opens them again when
 - **Reading or writing one file may take two minutes,** and longer when `OFFICE_WORKER_MEMORY` is higher, up to ten minutes. On a busy computer a very large file can take longer than that. Try it again.
 - **A formula that asks for too much work is left out.** Its cell keeps the last result, or stays empty, and the reply and the page say so. One formula cannot keep the server busy or fill its memory.
 
+**If the server runs in one container by itself,** as with a cloud service and not with our `compose.yaml`, the two processes run inside that container. The first starts when a file has to be read or written, the second when two come at once, and they stay. The server does not count their memory when it works out its own limit, so plan for both:
+
+| What | Memory of the container |
+| --- | --- |
+| The least | 4 GB: 2 GB for the server and 2 GB for one process at its limit. Two very large files at once can be too much |
+| What we advise | 8 GB: 4 GB for the server and 2 GB for each process |
+
+`OFFICE_WORKER_MEMORY` cannot be lower than 2048. It is the most that a process may take, and it takes much less for small files. There are always up to two processes, and no setting for their number. After a try with small files the server had taken 0.4 GB here, and one process 0.24 GB.
+
 Without a limit for the container, the server uses at most about 60% of the computer's memory while it opens a file. With `mem_limit` it uses at most about 90% of that limit.
 
 ### Settings for previews
