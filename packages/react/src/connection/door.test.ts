@@ -42,8 +42,7 @@ async function server(answer: (came: Came, to: ServerResponse) => void) {
   vi.stubGlobal('window', { location: { href: 'http://localhost/' } })
   return { came, url: `http://127.0.0.1:${port}` }
 }
-const wireFor = (door: Door): Wire =>
-  new Wire(door, new Calls(door, life, () => undefined), () => Promise.resolve('t'))
+const wireFor = (door: Door): Wire => new Wire(door, new Calls(door, life, () => undefined), () => Promise.resolve('t'))
 
 it('P01 gives the key and the number of the line to its own server alone', async () => {
   const ours = await server((_came, to) => to.end('{}')),
@@ -102,4 +101,29 @@ it('G07 sends the same whole file again when the line is cut during the upload, 
     ['PUT /put/1', 'ABC'],
     ['PUT /put/1', 'ABC'],
   ])
+})
+
+it('E05 T21 asks again with the same change when the line is cut in the middle of the answer', async () => {
+  let cut = 1
+  const { came, url } = await server((_came, to) => {
+    const text = JSON.stringify({
+      status: 'done',
+      id: 'a_1',
+      type: 'document',
+      in: 'w_1',
+      existed: false,
+      request: 'q_1',
+      seen: 'q_1.1',
+      generation: 'g1',
+    })
+    to.writeHead(200, { 'content-length': String(text.length) })
+    if (cut-- > 0) to.write(text.slice(0, 9), () => life.after(5, () => to.destroy()))
+    else to.end(text)
+  })
+  const door = webDoor(url, () => undefined, false),
+    calls = new Calls(door, life, () => undefined)
+  expect((await calls.act('create', { type: 'document', title: 'Plan' })).id).toBe('a_1')
+  expect(came).toHaveLength(2)
+  expect(came[0]?.body).toContain('"changeId":"g1-')
+  expect(came[1]?.body).toEqual(came[0]?.body)
 })
