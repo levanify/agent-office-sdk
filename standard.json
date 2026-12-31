@@ -10,5 +10,259 @@
     "packages/checks/src/served/sheet-through-server.test.ts": 638,
     "packages/draw/src/charts/draw-chart.test.ts": 781,
     "packages/sheet/src/calculator/functions.test.ts": 642
-  }
+  },
+  "places": "packages/checks/lint/places.mjs",
+  "map": [
+    {
+      "path": "packages/core/src/",
+      "kind": "rules",
+      "holds": "what every kind of file shares: edits, changes, merging and the contract"
+    },
+    {
+      "path": "packages/ooxml/src/",
+      "kind": "rules",
+      "holds": "reading and writing the parts of Office files"
+    },
+    {
+      "path": "packages/draw/src/",
+      "kind": "rules",
+      "holds": "charts, text, fonts and pictures on a canvas"
+    },
+    {
+      "path": "packages/draw/src/editor/",
+      "kind": "pages",
+      "holds": "the editor of draw in a browser"
+    },
+    {
+      "path": "packages/sheet/src/",
+      "kind": "rules",
+      "holds": "spreadsheets: the model, the calculator, the edits and the files"
+    },
+    {
+      "path": "packages/sheet/src/editor/",
+      "kind": "pages",
+      "holds": "the editor of sheet in a browser"
+    },
+    {
+      "path": "packages/deck/src/",
+      "kind": "rules",
+      "holds": "slide decks: the model, the edits, the layout and the files"
+    },
+    {
+      "path": "packages/deck/src/editor/",
+      "kind": "pages",
+      "holds": "the editor of deck in a browser"
+    },
+    {
+      "path": "packages/doc/src/",
+      "kind": "rules",
+      "holds": "documents: the model, the edits, the layout and the files"
+    },
+    {
+      "path": "packages/doc/src/editor/",
+      "kind": "pages",
+      "holds": "the editor of doc in a browser"
+    },
+    {
+      "path": "packages/pdf/src/",
+      "kind": "rules",
+      "holds": "PDF files: the model, the edits and what PDFium reads"
+    },
+    {
+      "path": "packages/pdf/src/editor/",
+      "kind": "pages",
+      "holds": "the editor of pdf in a browser"
+    },
+    {
+      "path": "packages/office-addins/src/",
+      "kind": "rules",
+      "holds": "what a task pane does with a selection in Excel or PowerPoint"
+    },
+    {
+      "path": "packages/office-addins/src/host/",
+      "kind": "pages",
+      "holds": "the Office program around a task pane"
+    },
+    {
+      "path": "packages/office-addins/src/editor/",
+      "kind": "pages",
+      "holds": "the task panes"
+    },
+    {
+      "path": "packages/react/src/",
+      "kind": "pages",
+      "holds": "the workspace, the chat view and the connection to the server"
+    },
+    {
+      "path": "packages/server/src/access/",
+      "kind": "services",
+      "holds": "who is signed in, and what they may open"
+    },
+    {
+      "path": "packages/server/src/actions/",
+      "kind": "actions",
+      "holds": "what an agent, a program and our own pages can do"
+    },
+    {
+      "path": "packages/server/src/artifacts/",
+      "kind": "services",
+      "holds": "open files, saving and following a change"
+    },
+    {
+      "path": "packages/server/src/contract/",
+      "kind": "data",
+      "holds": "the versions of what we promise"
+    },
+    {
+      "path": "packages/server/src/deploy/",
+      "kind": "services",
+      "holds": "putting a server together, backup, restore and moving"
+    },
+    {
+      "path": "packages/server/src/deploy/surroundings.ts",
+      "kind": "settings",
+      "holds": "what the server is told from outside"
+    },
+    {
+      "path": "packages/server/src/http/",
+      "kind": "edge",
+      "holds": "takes a call over HTTP"
+    },
+    {
+      "path": "packages/server/src/mcp/",
+      "kind": "edge",
+      "holds": "takes a call over MCP"
+    },
+    {
+      "path": "packages/server/src/jobs/",
+      "kind": "services",
+      "holds": "background work"
+    },
+    {
+      "path": "packages/server/src/live/",
+      "kind": "services",
+      "holds": "live connections"
+    },
+    {
+      "path": "packages/server/src/pictures/",
+      "kind": "services",
+      "holds": "turning pages into a PDF or a picture"
+    },
+    {
+      "path": "packages/server/src/plans/",
+      "kind": "services",
+      "holds": "plans, payments and letters"
+    },
+    {
+      "path": "packages/server/src/search/",
+      "kind": "services",
+      "holds": "finding places, within what a person may see"
+    },
+    {
+      "path": "packages/server/src/signatures/",
+      "kind": "services",
+      "holds": "checking the signature of a file"
+    },
+    {
+      "path": "packages/server/src/store/",
+      "kind": "services",
+      "holds": "the database and the stored files"
+    },
+    {
+      "path": "packages/server/src/promises/",
+      "kind": "edge",
+      "holds": "the same functions with promises, for programs without Effect"
+    },
+    {
+      "path": "packages/server/src/promises/promised.ts",
+      "kind": "runtime",
+      "holds": "the one bridge between promises and Effect"
+    },
+    {
+      "path": "packages/server/src/public.ts",
+      "kind": "index",
+      "holds": "what programs without Effect may use"
+    },
+    {
+      "path": "packages/server/src/effect.ts",
+      "kind": "index",
+      "holds": "what our own program with Effect may use"
+    },
+    {
+      "path": "app/src/server/",
+      "kind": "edge",
+      "holds": "our own application around the server"
+    },
+    {
+      "path": "app/src/server/settings.ts",
+      "kind": "settings",
+      "holds": "what our own application is told from outside"
+    },
+    {
+      "path": "app/src/server/serve.ts",
+      "kind": "start",
+      "holds": "starts the program serve"
+    },
+    {
+      "path": "app/src/server/backup.ts",
+      "kind": "start",
+      "holds": "starts the program backup"
+    },
+    {
+      "path": "app/src/server/restore.ts",
+      "kind": "start",
+      "holds": "starts the program restore"
+    },
+    {
+      "path": "app/src/server/move.ts",
+      "kind": "start",
+      "holds": "starts the program move"
+    },
+    {
+      "path": "app/src/web/",
+      "kind": "pages",
+      "holds": "the pages of our own application"
+    },
+    {
+      "path": "packages/checks/",
+      "kind": "tests",
+      "holds": "the suites, the rules and what they need"
+    },
+    {
+      "path": "packages/checks/lint/",
+      "kind": "script",
+      "holds": "our own rules for the code"
+    },
+    {
+      "path": "packages/checks/run/",
+      "kind": "script",
+      "holds": "the programs behind the commands of package.json"
+    },
+    {
+      "path": "packages/checks/factory/",
+      "kind": "script",
+      "holds": "the evidence, the release gate and the test runner"
+    },
+    {
+      "path": "packaging/",
+      "kind": "script",
+      "holds": "making the packages and the image"
+    },
+    {
+      "path": "plugin/",
+      "kind": "script",
+      "holds": "the plugin for chat apps"
+    },
+    {
+      "path": "experiments/",
+      "kind": "script",
+      "holds": "small programs from before the building began"
+    },
+    {
+      "path": "scripts/",
+      "kind": "script",
+      "holds": "the shared standard"
+    }
+  ],
+  "old": []
 }

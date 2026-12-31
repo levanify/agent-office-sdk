@@ -4,6 +4,8 @@ import { K, enclosing, importedFrom, inside, isEngine, isOfEffect } from './node
 
 /** The parts of Effect that only describe or work out a value. Nothing of them runs, waits or keeps anything. */
 const pure = ['Option', 'Result', 'Schema', 'SchemaAST', 'SchemaGetter', 'SchemaTransformation', 'Struct']
+/** The add-ins work nothing out. They ask Excel and PowerPoint, wait for the answer and undo what they began. */
+const asksOffice = /^packages\/office-addins\/src\//
 const homeOfDefaults = /^packages\/core\/src\/define\//
 /** Where a program meets somebody who speaks promises, sockets or timers. Everywhere else an Effect is given back. */
 const starts =
@@ -29,7 +31,7 @@ export const effectRules = [
       if (/^zod(\/|$)/.test(from)) return 'Zod has gone from here. Write the shape with Schema from effect'
       if (/^effect\//.test(from))
         return 'Import from effect itself. What stands behind another door of it, such as effect/unstable, may change in any release'
-      if (from !== 'effect' || !isEngine(context)) return
+      if (from !== 'effect' || !isEngine(context) || asksOffice.test(context.file)) return
       const said = `An engine only works values out, so it takes these parts of effect: ${pure.join(', ')}. What waits, reads or runs belongs in the server`
       if (!ts.isImportDeclaration(n)) return ts.isImportTypeNode(n) ? undefined : said
       const { importClause: clause } = n
@@ -55,6 +57,7 @@ export const effectRules = [
         "import { HttpClient } from 'effect/unstable/http'\nexport const a = HttpClient.get",
       ],
       ['packages/server/src/http/edit.ts', "export type A = import('effect/unstable/sql').SqlClient"],
+      ['packages/office-addins/src/excel/range.ts', "import { sql } from 'effect/unstable/sql'\nexport const a = sql"],
     ],
     right: [
       "import { Option, Result, Schema, SchemaTransformation, Struct } from 'effect'\nexport const a = () => [Option, Result, Schema, SchemaTransformation, Struct]",
@@ -66,6 +69,10 @@ export const effectRules = [
       ],
       [
         'packages/server/src/http/edit.ts',
+        "import { Effect } from 'effect'\nexport const one = () => Effect.succeed(1)",
+      ],
+      [
+        'packages/office-addins/src/excel/range.ts',
         "import { Effect } from 'effect'\nexport const one = () => Effect.succeed(1)",
       ],
     ],
