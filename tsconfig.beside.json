@@ -24,8 +24,8 @@
       "vite": [
         "./app/node_modules/vite/dist/node/index.d.ts"
       ],
-      "zod": [
-        "./packages/core/node_modules/zod"
+      "effect": [
+        "./packages/core/node_modules/effect"
       ]
     }
   },

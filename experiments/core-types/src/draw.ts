@@ -1,30 +1,30 @@
 // Shared by several artifact types. An edit here names only what it needs.
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { Amount, UserText, counting, defineEdit, each, lastingId, neverHappens, placeOf, record, refuse, undoWith, type Edit, type NonEmpty, type Refusal } from './core.ts'
 import { element, filePart, type FilePart } from './ooxml.ts'
 
 export const TextBoxId = lastingId('TextBoxId', 't_')
-export type TextBoxId = z.infer<typeof TextBoxId>
+export type TextBoxId = typeof TextBoxId.Type
 /** Anything that contains text boxes: a slide deck, a document, a whiteboard. */
 export interface HasText { readonly textOf: (id: TextBoxId) => UserText | undefined }
 export interface WritesText extends HasText { readonly setText: (id: TextBoxId, text: UserText) => UserText }
 
 const boxText = record({ box: TextBoxId, text: UserText })
-type BoxText = z.infer<typeof boxText>
+type BoxText = typeof boxText.Type
 export const setText: Edit<HasText, WritesText, 'setText', BoxText, BoxText> = defineEdit<HasText, WritesText>()({
   name: 'setText', version: 1, role: 'editor', input: boxText, stored: boxText, refuses: ['deleted'],
   resolve: (_state, input) => input,
   check: (state, edit) => state.textOf(edit.box) === undefined ? refuse('deleted', 'The text box is not there any more') : undefined,
   touches: (_state, edit) => [{ writes: placeOf(edit.box), what: 'content' }],
   apply: (state, edit) => undoWith(setText, { box: edit.box, text: state.setText(edit.box, edit.text) }),   // setting gives back the old text
-  example: { box: TextBoxId.parse('t_1'), text: UserText.parse('Revenue') },
+  example: { box: Schema.decodeUnknownSync(TextBoxId)('t_1'), text: Schema.decodeUnknownSync(UserText)('Revenue') },
 })
 
 // ---------------------------------------------------------------- charts
 export interface Series { readonly name: UserText; readonly points: NonEmpty<Amount | null> }
 /** How Office knows a series. It is given once and kept when the order changes, because labels and colours refer to it. A number is never given again, not even after its series has gone. */
 export const SeriesNumber = counting('SeriesNumber')
-export type SeriesNumber = z.infer<typeof SeriesNumber>
+export type SeriesNumber = typeof SeriesNumber.Type
 type Numbered<S> = S & { readonly number: SeriesNumber }
 /** A series of a chart that is there already has its number. A new one has none yet. */
 type Known = Series & { readonly number?: SeriesNumber }
@@ -51,7 +51,7 @@ function copy(plan: Plan): Plan {
   }
 }
 type Wrong = 'no_primary_axis' | 'different_lengths'
-const count = (from: number) => { let next = from; return { take: () => SeriesNumber.parse(next++), next: () => next } }
+const count = (from: number) => { let next = from; return { take: () => Schema.decodeUnknownSync(SeriesNumber)(next++), next: () => next } }
 export const makeChart = (groups: NonEmpty<PlotGroup>): Chart | Refusal<Wrong> => build(groups, 0)
 /** The same chart with other series. A number only means something in the chart that gave it, so this is the only place that takes one. */
 export function changeChart(chart: Chart, groups: NonEmpty<PlotGroup<Known>>): Chart | Refusal<Wrong | 'same_number' | 'unknown_number'> {
@@ -67,7 +67,7 @@ function build(groups: NonEmpty<PlotGroup<Known>>, from: number): Chart | Refusa
   return new CheckedChart({ kind: 'axes', groups: each(groups, (g) => ({ kind: g.kind, axes: g.axes, series: each(g.series, (s) => ({ ...s, number: s.number ?? numbers.take() })) })) }, numbers.next())
 }
 export function makeScatter(series: NonEmpty<Dots>): Chart { const numbers = count(0); return new CheckedChart({ kind: 'scatter', series: each(series, (s) => ({ ...s, number: numbers.take() })) }, numbers.next()) }
-export const makePie = (slices: Series): Chart => new CheckedChart({ kind: 'pie', slices: { ...slices, number: SeriesNumber.parse(0) } }, 1)
+export const makePie = (slices: Series): Chart => new CheckedChart({ kind: 'pie', slices: { ...slices, number: Schema.decodeUnknownSync(SeriesNumber)(0) } }, 1)
 /** The only function that makes a chart's file part. It writes each series with its own number and its place in the order, and the axes that the groups need. */
 export function writeChart(chart: Chart): FilePart {
   const plan = CheckedChart.plan(chart)

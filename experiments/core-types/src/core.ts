@@ -1,5 +1,5 @@
 // What every artifact type shares. Knows nothing about sheets, decks or documents.
-import { z } from 'zod'
+import { type Brand, Result, Schema } from 'effect'
 
 // ---------------------------------------------------------------- named values
 // The only way to get one is to parse it, so a RowId is always a real row ID.
@@ -7,60 +7,75 @@ import { z } from 'zod'
 // The marks are private to this file, so nothing else can be dressed up as lasting.
 const lasting: unique symbol = Symbol('lasting')
 const permanent: unique symbol = Symbol('permanent')
-type Lasting = z.core.$brand<typeof lasting>
-type Id = Lasting & z.core.$brand<typeof permanent>
-/** These have names that a package can write down when it is built. The marks inside stay private to this file. */
-export type LastingIdOf<Name extends string, Prefix extends string> = `${Prefix}${string}` & Id & z.core.$brand<Name>
-export interface LastingIdSchema<Name extends string, Prefix extends string> extends z.ZodType<LastingIdOf<Name, Prefix>, string> {}
-export type LastingText = string & Lasting & z.core.$brand<'UserText'>
-export interface LastingTextSchema extends z.ZodType<LastingText, string> {}
-export type LastingAmount = number & Lasting & z.core.$brand<'Amount'>
-export interface LastingAmountSchema extends z.ZodType<LastingAmount, number> {}
+type Lasting = { readonly [lasting]: true }
+type Id = Lasting & { readonly [permanent]: true }
+/** These have names that a package can write down when it is built. The marks inside stay private to this file. The last two fields let an ID name the entries of a list. */
+export type LastingIdOf<Name extends string, Prefix extends string> = `${Prefix}${string}` & Id & Brand.Brand<Name>
+export interface LastingIdSchema<Name extends string, Prefix extends string> extends Schema.Codec<LastingIdOf<Name, Prefix>, string> { readonly '~type.make': LastingIdOf<Name, Prefix>; readonly Iso: LastingIdOf<Name, Prefix> }
+export type LastingText = string & Lasting & Brand.Brand<'UserText'>
+export interface LastingTextSchema extends Schema.Codec<LastingText, string> {}
+export type LastingAmount = number & Lasting & Brand.Brand<'Amount'>
+export interface LastingAmountSchema extends Schema.Codec<LastingAmount, number> {}
 /** Its beginning is part of its type, and after that come only letters and numbers. So whoever makes another one with the same name
  *  and beginning gets the same check, and an address such as `Revenue!C14` never fits. */
 export function lastingId<const Name extends string, const Prefix extends `${Letter}_`>(name: Name, prefix: Prefix): LastingIdSchema<Name, Prefix>
-export function lastingId(name: string, prefix: string): z.ZodType<string, string> { return z.string().regex(new RegExp(`^${prefix}[0-9A-Za-z]+$`), `Not a ${name}`) }
+export function lastingId(name: string, prefix: string): Schema.Codec<string, string> { return Schema.String.check(Schema.isPattern(new RegExp(`^${prefix}[0-9A-Za-z]+$`), { message: `Not a ${name}` })) }
 type Letter = 'a' | 'b' | 'c' | 'd' | 'e' | 'f' | 'g' | 'h' | 'i' | 'j' | 'k' | 'l' | 'm' | 'n' | 'o' | 'p' | 'q' | 'r' | 's' | 't' | 'u' | 'v' | 'w' | 'x' | 'y' | 'z'
 function lastingText(): LastingTextSchema
-function lastingText(): z.ZodType<string, string> { return z.string() }
+function lastingText(): Schema.Codec<string, string> { return Schema.String }
 export const UserText: LastingTextSchema = lastingText()
-export type UserText = z.infer<typeof UserText>
+export type UserText = typeof UserText.Type
 function lastingAmount(): LastingAmountSchema
-function lastingAmount(): z.ZodType<number, number> { return z.number() }
+function lastingAmount(): Schema.Codec<number, number> { return Schema.Finite }
 export const Amount: LastingAmountSchema = lastingAmount()
-export type Amount = z.infer<typeof Amount>
+export type Amount = typeof Amount.Type
 export const ArtifactId = lastingId('ArtifactId', 'a_')
-export type ArtifactId = z.infer<typeof ArtifactId>
-export const Revision = z.number().int().nonnegative().brand<'Revision'>()
-export type Revision = z.infer<typeof Revision>
+export type ArtifactId = typeof ArtifactId.Type
+export const Revision = Schema.Natural.pipe(Schema.brand('Revision'))
+export type Revision = typeof Revision.Type
 /** What people type, such as `Revenue!C14`, and where something is now, such as row 14. True only until the next edit. */
-export const Address = z.string().brand<'Address'>()
-export type Address = z.infer<typeof Address>
-export const Position = z.number().int().positive().brand<'Position'>()
-export type Position = z.infer<typeof Position>
+export const Address = Schema.String.pipe(Schema.brand('Address'))
+export type Address = typeof Address.Type
+export const Position = Schema.Int.check(Schema.isGreaterThan(0)).pipe(Schema.brand('Position'))
+export type Position = typeof Position.Type
 /** A kind of counting number with a name, such as the number of a series in a chart. It is no ID, so it cannot be recorded. */
-export const counting = <const Name extends string>(_name: Name) => z.number().int().nonnegative().brand<Name>()
+export function counting<const Name extends string>(name: Name): Schema.Codec<number & Brand.Brand<Name>, number>
+export function counting(_name: string): Schema.Codec<number, number> { return Schema.Natural }
 
-/** An object that nobody can change after it is read, and that has no fields we do not know. Use it in place of `z.object`. */
-export const record = <const Shape extends z.core.$ZodLooseShape>(shape: Shape) => z.strictObject(shape).readonly()
+/** An object that has no fields we do not know. Use it in place of `Schema.Struct`, which drops them in silence. */
+export const record = <const Fields extends Schema.Struct.Fields>(fields: Fields): Schema.Struct<Fields> => {
+  const known = Schema.Struct(fields), others = Schema.String.check(Schema.makeFilter((key) => !Object.hasOwn(fields, key)))
+  return known.rebuild(Schema.StructWithRest(known, [Schema.Record(others, Schema.Never)]).ast)
+}
+/** A list by name, such as a width for each column. Every name has to fit `name`. The type is written out, so a package that uses it can be built without showing our private marks. */
+export function named<Name extends string, Value>(name: Schema.Record.Key & Schema.Codec<Name, string>, value: Schema.Codec<Value, unknown>): Schema.Codec<Readonly<Record<Name, Value>>, unknown>
+export function named(name: Schema.Record.Key & Schema.Codec<string, string>, value: Schema.Codec<unknown, unknown>): Schema.Codec<unknown, unknown> {
+  const others = Schema.String.check(Schema.makeFilter((text) => !Schema.is(name)(text)))
+  return Schema.StructWithRest(Schema.Struct({}), [Schema.Record(name, value), Schema.Record(others, Schema.Never)])
+}
+/** Reading makes a copy, and does not freeze it. So whatever is recorded goes through here, all the way down. */
+function frozen<T>(value: T): T { if (typeof value !== 'object' || value === null || Object.isFrozen(value)) return value
+  Object.freeze(value); for (const inside of Object.values(value)) frozen(inside); return value }
 
 export type NonEmpty<T> = readonly [T, ...T[]]
-export const nonEmpty = <S extends z.ZodType>(item: S) => z.tuple([item], item).readonly()
+export const nonEmpty = <S extends Schema.Constraint>(item: S) => Schema.TupleWithRest(Schema.Tuple([item]), [item])
 /** A list of IDs with something in it, and nothing twice. */
 const differ = (list: readonly unknown[]) => new Set(list).size === list.length
-export const someOf = <S extends z.ZodType<string>>(id: S) => z.tuple([id], id).refine((list) => Array.isArray(list) && differ(list), 'The same one twice').readonly()
+export const someOf = <S extends Schema.Codec<string, unknown>>(id: S) => nonEmpty(id).check(Schema.makeFilter((list: readonly unknown[]) => differ(list), { message: 'The same one twice' }))
 export function each<T, U>(list: NonEmpty<T>, make: (item: T) => U): NonEmpty<U> { const [first, ...rest] = list; return [make(first), ...rest.map(make)] }
 
 // ---------------------------------------------------------------- what may be recorded
 // A recorded edit is replayed for years. It may hold lasting values and fixed words, however deep they sit. An object whose fields nobody named could hold anything, so it is refused.
 type Names<T> = Exclude<keyof T, symbol>
+/** Something with a name of its own that is not marked as lasting: a position, an address, or a kind that somebody made elsewhere. */
+type Branded = { readonly [Key in keyof Brand.Brand<'any'>]: object }
 /** A fixed word, and not a pattern such as `R${number}` or a string of any kind. */
 type Fixed<T extends string | number> = {} extends Record<T, 1> ? false : true
 /** The names in a record are recorded too, so an address is no better there than as a value. */
-type LastingKey<T> = T extends string | number ? T extends Lasting ? true : T extends z.core.$brand ? false : Fixed<T> : true
+type LastingKey<T> = T extends string | number ? T extends Lasting ? true : T extends Branded ? false : Fixed<T> : true
 type Recordable<T> =
   T extends boolean | null | undefined ? true
-  : T extends string | number ? (T extends Lasting ? true : T extends z.core.$brand ? false : Fixed<T>)
+  : T extends string | number ? (T extends Lasting ? true : T extends Branded ? false : Fixed<T>)
   : T extends (...args: never[]) => unknown ? false
   : T extends readonly (infer Item)[] ? Recordable<Item>
   : T extends object ? ([Names<T>] extends [never] ? false : { [K in Names<T>]-?: LastingKey<K> extends true ? Recordable<T[K]> : false }[Names<T>])
@@ -84,7 +99,7 @@ type Changeable<T> =
   : T extends object ? ([Names<T>] extends [never] ? true : { [K in Names<T>]: T[K] extends (...args: never[]) => unknown ? Changeable<T[K]>
       : Same<Pick<T, K>, Readonly<Pick<T, K>>> extends true ? Changeable<T[K]> : true }[Names<T>])
   : false
-type MustBeReadonly<T> = true extends Changeable<T> ? { readonly 'This must be readonly all the way down, or someone could change the file through it. Use record() and .readonly()': never } : unknown
+type MustBeReadonly<T> = true extends Changeable<T> ? { readonly 'This must be readonly all the way down, or someone could change the file through it. Use record()': never } : unknown
 
 // ---------------------------------------------------------------- refusals
 class Refused<R extends string> { readonly refused: R; readonly message: string; constructor(refused: R, message: string) { this.refused = refused; this.message = message } }
@@ -95,9 +110,9 @@ export function neverHappens(value: never): never { throw new Error(`Unhandled c
 
 // ---------------------------------------------------------------- places and touches
 /** A place that stays true when rows move. Made from an ID, never from an address. */
-export type Place = string & z.core.$brand<'Place'>
-const Place = z.string().brand<'Place'>()
-export const placeOf = (id: string & Id): Place => Place.parse(id)
+export type Place = string & Brand.Brand<'Place'>
+const Place = Schema.String.pipe(Schema.brand('Place'))
+export const placeOf = (id: string & Id): Place => Schema.decodeUnknownSync(Place)(id)
 /** Between two rows, where something new can go. */
 export type Gap = readonly [Place | 'start', Place | 'end']
 /** `meaning` is what makes 5 mean five million dollars in 2026: the unit, the currency, the scale and the headings. */
@@ -142,8 +157,8 @@ export interface EditDefinition<Reader, Writer extends Reader, Name extends stri
   /** Raised when the recorded shape changes. Old shapes keep a converter. */
   readonly version: number
   readonly role: 'commenter' | 'editor'
-  readonly input: z.ZodType<Input>
-  readonly stored: z.ZodType<Stored> & MustBeRecordable<Stored> & MustBeReadonly<Stored>
+  readonly input: Schema.Codec<Input, unknown>
+  readonly stored: Schema.Codec<Stored, unknown> & MustBeRecordable<Stored> & MustBeReadonly<Stored>
   /** Every special reason to refuse. Each one needs a case in the tests. */
   readonly refuses: readonly Reason[]
   /** Turns what was asked into permanent IDs. Can read, cannot change anything. Whether the file allows it is for `check` to say. */
@@ -192,11 +207,13 @@ export type InputOf<E> = E extends { readonly [types]: { readonly input: infer I
 type Judged<Reader, Writer extends Reader, Name extends string, Stored, Reason extends string> = Pick<EditDefinition<Reader, Writer, Name, never, Stored, Reason>, 'name' | 'version' | 'stored' | 'refuses' | 'check' | 'touches' | 'apply'>
 function parts<Reader, Writer extends Reader, Name extends string, Stored, Reason extends string>(d: Judged<Reader, Writer, Name, Stored, Reason>): Parts<Reader, Writer> {
   const confirm = (state: Reader, recorded: unknown): Prepared<Writer> | Refusal<string> => {
-    const stored = d.stored.safeParse(recorded)
-    if (!stored.success) return refuse('invalid', stored.error.message)
-    return d.check(state, stored.data) ?? new PreparedEdit(d.name, stored.data, d.touches(state, stored.data), (file) => d.check(file, stored.data) ?? d.apply(file, stored.data))
+    const stored = Schema.decodeUnknownResult(d.stored)(recorded)
+    if (Result.isFailure(stored)) return refuse('invalid', stored.failure.message)
+    const said = frozen(stored.success)
+    return d.check(state, said) ?? new PreparedEdit(d.name, said, d.touches(state, said), (file) => d.check(file, said) ?? d.apply(file, said))
   }
-  return [d.name, d.version, confirm, (file, recorded) => d.apply(file, d.stored.parse(recorded)), (recorded) => d.stored.parse(recorded)]
+  const own = (recorded: unknown): Stored => frozen(Schema.decodeUnknownSync(d.stored)(recorded))
+  return [d.name, d.version, confirm, (file, recorded) => d.apply(file, own(recorded)), own]
 }
 export function defineEdit<Reader, Writer extends Reader>() {
   return <const Name extends string, Input, Stored, const Reason extends string = never>(
@@ -204,9 +221,9 @@ export function defineEdit<Reader, Writer extends Reader>() {
   ): Edit<Reader, Writer, Name, Input, Stored> => {
     const step = parts<Reader, Writer, Name, Stored, Reason>(d), [, , confirm] = step
     return new FinishedEdit(step, d.role, d.refuses, (state, raw, context) => {
-      const input = d.input.safeParse(raw)
-      if (!input.success) return refuse('invalid', input.error.message)
-      const resolved = d.resolve(state, input.data, context)
+      const input = Schema.decodeUnknownResult(d.input)(raw)
+      if (Result.isFailure(input)) return refuse('invalid', input.failure.message)
+      const resolved = d.resolve(state, frozen(input.success), context)
       return resolved instanceof Refused ? resolved : confirm(state, resolved)      // checked before it is judged, recorded or applied
     })
   }
