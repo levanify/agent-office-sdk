@@ -77,6 +77,11 @@ jobs:
         run: bun --no-env-file --no-install packages/checks/factory/both-engines.ts packages/server/engine/sheet_engine.wasm 60
       - run: bun --bun run --filter @office/app build
       - run: bun --no-env-file --no-install packaging/packages.mjs
+      - name: Build the image, start it with its workers, stop it and start it again
+        run: |
+          docker pull postgres:16
+          bun --no-env-file --no-install packaging/image.mjs --tag ci
+          sudo --preserve-env=PATH,HOME "$(command -v bun)" --no-env-file --no-install packaging/try-image.mjs --tag ci
       - name: Use a deck without the server, as the guide says
         run: bun --no-env-file --no-install packaging/deck-consumer.mjs
       - name: Check that a fresh server describes its API
