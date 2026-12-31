@@ -1,22 +1,27 @@
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { giving } from './action.ts'
-const coordinate = z.number().min(-1).max(1)
-const index = z.number().int().min(0).max(255)
-const angle = z.number().min(-360).max(360)
-export const model3d = giving({
-  format: z.literal('glb'),
-  fallback: z.literal('png'),
-  asset: giving({
-    vertices: z
-      .array(giving({ x: coordinate, y: coordinate, z: coordinate }))
-      .min(3)
-      .max(256),
-    triangles: z
-      .array(giving({ a: index, b: index, c: index }))
-      .min(1)
-      .max(256),
-    colour: z.string().regex(/^#[0-9A-Fa-f]{6}$/),
+const coordinate = Schema.Finite.check(Schema.isGreaterThanOrEqualTo(-1), Schema.isLessThanOrEqualTo(1))
+const index = Schema.Int.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(255))
+const angle = Schema.Finite.check(Schema.isGreaterThanOrEqualTo(-360), Schema.isLessThanOrEqualTo(360))
+export const model3d = Schema.optional(
+  giving({
+    format: Schema.Literal('glb'),
+    fallback: Schema.Literal('png'),
+    asset: giving({
+      vertices: Schema.Array(giving({ x: coordinate, y: coordinate, z: coordinate })).check(
+        Schema.isMinLength(3),
+        Schema.isMaxLength(256),
+      ),
+      triangles: Schema.Array(giving({ a: index, b: index, c: index })).check(
+        Schema.isMinLength(1),
+        Schema.isMaxLength(256),
+      ),
+      colour: Schema.String.check(Schema.isPattern(/^#[0-9A-Fa-f]{6}$/)),
+    }),
+    rotation: giving({ x: angle, y: angle, z: angle }),
+    camera: giving({
+      distance: Schema.Finite.check(Schema.isGreaterThanOrEqualTo(3), Schema.isLessThanOrEqualTo(12)),
+      fieldOfView: Schema.Finite.check(Schema.isGreaterThanOrEqualTo(15), Schema.isLessThanOrEqualTo(90)),
+    }),
   }),
-  rotation: giving({ x: angle, y: angle, z: angle }),
-  camera: giving({ distance: z.number().min(3).max(12), fieldOfView: z.number().min(15).max(90) }),
-}).optional()
+)

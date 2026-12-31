@@ -24,9 +24,9 @@
         "@office/draw": "workspace:*",
         "@office/react": "workspace:*",
         "@office/server": "workspace:*",
+        "effect": "4.2.3",
         "react": "19.3.1",
         "react-dom": "19.3.1",
-        "zod": "4.6.7",
       },
       "devDependencies": {
         "@rolldown/plugin-babel": "0.3.2",
@@ -52,10 +52,10 @@
         "@office/server": "workspace:*",
         "@office/sheet": "workspace:*",
         "ajv": "8.20.0",
+        "effect": "4.2.3",
         "playwright-core": "1.66.1",
         "react": "19.3.1",
         "react-dom": "19.3.1",
-        "zod": "4.6.7",
       },
       "devDependencies": {
         "@modelcontextprotocol/client": "2.6.0",
@@ -67,7 +67,7 @@
       "name": "@office/core",
       "version": "0.4.0",
       "dependencies": {
-        "zod": "4.6.7",
+        "effect": "4.2.3",
       },
     },
     "packages/deck": {
@@ -77,8 +77,8 @@
         "@office/core": "workspace:*",
         "@office/draw": "workspace:*",
         "@office/ooxml": "workspace:*",
+        "effect": "4.2.3",
         "react": "19.3.1",
-        "zod": "4.6.7",
       },
     },
     "packages/doc": {
@@ -88,8 +88,8 @@
         "@office/core": "workspace:*",
         "@office/draw": "workspace:*",
         "@office/ooxml": "workspace:*",
+        "effect": "4.2.3",
         "react": "19.3.1",
-        "zod": "4.6.7",
       },
     },
     "packages/draw": {
@@ -98,10 +98,10 @@
       "dependencies": {
         "@office/core": "workspace:*",
         "@office/ooxml": "workspace:*",
+        "effect": "4.2.3",
         "harfbuzzjs": "1.6.4",
         "linebreak": "2.2.0",
         "react": "19.3.1",
-        "zod": "4.6.7",
       },
     },
     "packages/office-addins": {
@@ -111,7 +111,7 @@
         "@office/core": "workspace:*",
         "@office/draw": "workspace:*",
         "@office/sheet": "workspace:*",
-        "zod": "4.6.7",
+        "effect": "4.2.3",
       },
       "devDependencies": {
         "@office/deck": "workspace:*",
@@ -133,8 +133,8 @@
         "@embedpdf/pdfium": "2.15.1",
         "@office/core": "workspace:*",
         "@office/draw": "workspace:*",
+        "effect": "4.2.3",
         "react": "19.3.1",
-        "zod": "4.6.7",
       },
     },
     "packages/react": {
@@ -149,8 +149,8 @@
         "@office/draw": "workspace:*",
         "@office/pdf": "workspace:*",
         "@office/sheet": "workspace:*",
+        "effect": "4.2.3",
         "react": "19.3.1",
-        "zod": "4.6.7",
       },
     },
     "packages/server": {
@@ -169,10 +169,10 @@
         "@office/ooxml": "workspace:*",
         "@office/pdf": "workspace:*",
         "@office/sheet": "workspace:*",
+        "effect": "4.2.3",
         "hono": "5.0.4",
         "jose": "6.3.1",
         "pdfkit": "0.21.0",
-        "zod": "4.6.7",
       },
     },
     "packages/sheet": {
@@ -182,8 +182,8 @@
         "@office/core": "workspace:*",
         "@office/draw": "workspace:*",
         "@office/ooxml": "workspace:*",
+        "effect": "4.2.3",
         "react": "19.3.1",
-        "zod": "4.6.7",
       },
     },
     "plugin": {
@@ -517,6 +517,8 @@
     "dunder-proto": ["dunder-proto@1.0.1", "", { "dependencies": { "call-bind-apply-helpers": "1.0.2", "es-errors": "1.3.0", "gopd": "1.2.0" } }, "sha512-KIN/nDJBQRcXw0MLVhZE9iQHmG68qAVIBg9CqmUYjmQIhgij9U5MFvrqkUL5FbtyyzZuOeOt0zdeRe4UY7ct+A=="],
 
     "ee-first": ["ee-first@1.1.1", "", {}, "sha512-WMwm9LhRUo+WUaRN+vRuETqG89IgZphVSNkdFgeb6sS/E4OrDIN7t48CAewSHXc6C8lefD8KKfr5vY61brQlow=="],
+
+    "effect": ["effect@4.2.3", "", {}, "sha512-2PnV/2Esh4NoB315HaDO9XCQDoSOkIXjfcUXbdLfM+or8GG0qfKZD34Kk15t10nbotUvYfj1dbz2RgvWFs/XiA=="],
 
     "electron-to-chromium": ["electron-to-chromium@1.5.513", "", {}, "sha512-JVZ/CPo464h3W7kSoNzxEa4ddkBcHN+7g7Fb0TggXL/pWBDrAVqs01AH3eYrvUIsRxARl05Y2C42QYVVqFgYvA=="],
 

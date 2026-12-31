@@ -1,38 +1,35 @@
-import { z } from 'zod'
-import { giving, word } from './action.ts'
+import { Schema } from 'effect'
+import { address } from './formats.ts'
+import { giving, taking, word } from './action.ts'
 
-const key = z.string().regex(/^[A-Za-z0-9_-]{1,40}$/)
-const words = z
-  .string()
-  .trim()
-  .min(1)
-  .max(500)
-  .regex(/^[^\p{Cc}]+$/u)
+const key = Schema.String.check(Schema.isPattern(/^[A-Za-z0-9_-]{1,40}$/))
+const words = Schema.Trim.check(Schema.isMinLength(1), Schema.isMaxLength(500), Schema.isPattern(/^[^\p{Cc}]+$/u))
 const styles = ['author-year', 'key'] as const
-export const publication = z.strictObject({
+export const publication = taking({
   key,
   author: words,
   title: words,
-  year: z.int().min(1).max(9999),
-  url: z
-    .url({ protocol: /^https?$/ })
-    .max(2000)
-    .optional(),
-  style: z.enum(styles),
+  year: Schema.Int.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(9999)),
+  url: Schema.optional(address('https?').check(Schema.isMaxLength(2000))),
+  style: Schema.Literals(styles),
 })
-const entry = z.union([
-  giving({ ...publication.shape, style: word(styles) }),
-  giving({ key, legacy: z.literal(true) }).refine(
-    (shown) => ['author', 'title', 'year', 'url'].every((detail) => shown[detail] === undefined),
-    'A legacy entry has no details',
+const entry = Schema.Union([
+  giving({ ...publication.fields, style: word(styles) }),
+  giving({ key, legacy: Schema.Literal(true) }).check(
+    Schema.makeFilter((shown) => ['author', 'title', 'year', 'url'].every((detail) => shown[detail] === undefined), {
+      message: 'A legacy entry has no details',
+    }),
   ),
 ])
-export type Publication = Readonly<z.output<typeof publication>>
-export type PublicationEntry = Readonly<z.output<typeof entry>>
+export type Publication = Readonly<typeof publication.Type>
+export type PublicationEntry = Readonly<typeof entry.Type>
 export const publicationFields = {
-  citations: z.array(key).optional().describe('Publication keys cited by this paragraph, in reading order'),
-  publications: z
-    .array(entry)
-    .optional()
-    .describe('Managed bibliography records in this paragraph. A legacy key needs full details before reuse.'),
+  citations: Schema.optional(
+    Schema.Array(key).annotate({ description: 'Publication keys cited by this paragraph, in reading order' }),
+  ),
+  publications: Schema.optional(
+    Schema.Array(entry).annotate({
+      description: 'Managed bibliography records in this paragraph. A legacy key needs full details before reuse.',
+    }),
+  ),
 }

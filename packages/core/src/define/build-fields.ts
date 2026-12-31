@@ -1,52 +1,60 @@
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { giving, word } from './action.ts'
-const pathPoint = giving({ x: z.number(), y: z.number() })
+const pathPoint = giving({ x: Schema.Finite, y: Schema.Finite })
 const clipSettings = {
-  durationMs: z.int().positive(),
+  durationMs: Schema.Int.check(Schema.isGreaterThan(0)),
   playback: word(['click', 'automatic']),
-  startMs: z.int().nonnegative(),
-  endMs: z.int().positive(),
-  fadeInMs: z.int().nonnegative(),
-  fadeOutMs: z.int().nonnegative(),
-  bookmarks: z.array(giving({ name: z.string(), atMs: z.int().nonnegative() })),
+  startMs: Schema.Natural,
+  endMs: Schema.Int.check(Schema.isGreaterThan(0)),
+  fadeInMs: Schema.Natural,
+  fadeOutMs: Schema.Natural,
+  bookmarks: Schema.Array(giving({ name: Schema.String, atMs: Schema.Natural })),
 }
 export const buildFields = {
-  media: z
-    .union([
-      giving({ kind: z.literal('audio'), format: z.literal('audio/wav'), ...clipSettings }),
+  media: Schema.optional(
+    Schema.Union([
+      giving({ kind: Schema.Literal('audio'), format: Schema.Literal('audio/wav'), ...clipSettings }),
       giving({
-        kind: z.literal('video'),
-        format: z.literal('video/mp4'),
+        kind: Schema.Literal('video'),
+        format: Schema.Literal('video/mp4'),
         poster: word(['image/png', 'image/jpeg']),
-        width: z.int().positive(),
-        height: z.int().positive(),
+        width: Schema.Int.check(Schema.isGreaterThan(0)),
+        height: Schema.Int.check(Schema.isGreaterThan(0)),
         ...clipSettings,
       }),
-    ])
-    .optional(),
-  ink: z.array(z.array(pathPoint)).optional(),
-  motionPath: giving({ trigger: z.string(), durationMs: z.int().positive(), points: z.array(pathPoint) }).optional(),
-  morph: z
-    .union([
-      giving({ from: z.string(), match: word(['name', 'id']) }),
-      giving({ from: z.null(), match: z.literal('fade') }),
-    ])
-    .optional(),
-  builds: z
-    .array(
+    ]),
+  ),
+  ink: Schema.optional(Schema.Array(Schema.Array(pathPoint))),
+  motionPath: Schema.optional(
+    giving({
+      trigger: Schema.String,
+      durationMs: Schema.Int.check(Schema.isGreaterThan(0)),
+      points: Schema.Array(pathPoint),
+    }),
+  ),
+  morph: Schema.optional(
+    Schema.Union([
+      giving({ from: Schema.String, match: word(['name', 'id']) }),
+      giving({ from: Schema.Null, match: Schema.Literal('fade') }),
+    ]),
+  ),
+  builds: Schema.optional(
+    Schema.Array(
       giving({
-        order: z.int().positive(),
+        order: Schema.Int.check(Schema.isGreaterThan(0)),
         phase: word(['entrance', 'emphasis', 'exit']),
-        startMs: z.int().nonnegative(),
-        durationMs: z.int().positive(),
-        delayMs: z.int().nonnegative(),
+        startMs: Schema.Natural,
+        durationMs: Schema.Int.check(Schema.isGreaterThan(0)),
+        delayMs: Schema.Natural,
       }),
-    )
-    .optional(),
-  motion: giving({
-    offset: pathPoint.optional(),
-    atMs: z.int().nonnegative(),
-    opacity: z.number().min(0).max(1),
-    scale: z.number().positive(),
-  }).optional(),
+    ),
+  ),
+  motion: Schema.optional(
+    giving({
+      offset: Schema.optional(pathPoint),
+      atMs: Schema.Natural,
+      opacity: Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(1)),
+      scale: Schema.Finite.check(Schema.isGreaterThan(0)),
+    }),
+  ),
 } as const

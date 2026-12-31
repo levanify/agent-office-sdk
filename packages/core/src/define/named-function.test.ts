@@ -1,17 +1,21 @@
+import { Result } from 'effect'
+import { readAs } from './read-as.ts'
 import { actions } from '../public.ts'
 import { expect, it } from 'vitest'
 it('S10 T16 validates complete portable function fragments before exposing outline metadata [cap:SH-44]', () => {
   const accepts = (namedFunction: unknown) =>
-    actions.fetch.reply.safeParse({
-      id: 'file',
-      type: 'spreadsheet',
-      what: 'outline',
-      revision: 1,
-      request: 'req',
-      seen: 's',
-      generation: 'g',
-      outline: [{ place: 'Cost', title: 'Function', namedFunction }],
-    }).success
+    Result.isSuccess(
+      readAs(actions.fetch.reply, {
+        id: 'file',
+        type: 'spreadsheet',
+        what: 'outline',
+        revision: 1,
+        request: 'req',
+        seen: 's',
+        generation: 'g',
+        outline: [{ place: 'Cost', title: 'Function', namedFunction }],
+      }),
+    )
   const valid = {
     name: 'Cost',
     parameters: ['quantity'],

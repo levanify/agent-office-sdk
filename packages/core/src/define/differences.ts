@@ -1,22 +1,28 @@
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { giving, word } from './action.ts'
 import { cell } from './fields.ts'
 
-export const differences = z
-  .array(
+export const differences = Schema.optional(
+  Schema.Array(
     giving({
-      category: z.string().optional(),
-      detail: z.string().optional(),
-      location: z.string().optional(),
-      place: z.string(),
-      change: word(['inserted', 'removed', 'moved', 'changed']).optional(),
-      left: z.string().optional().describe('With comparedWith, the place in the first document'),
-      right: z.string().optional().describe('With comparedWith, the place in the second document'),
-      uncertain: z.boolean().optional().describe('This could also belong to another place with the same words'),
-      before: cell.optional(),
-      after: cell.optional(),
-      textBefore: z.string().optional(),
-      textAfter: z.string().optional(),
+      category: Schema.optional(Schema.String),
+      detail: Schema.optional(Schema.String),
+      location: Schema.optional(Schema.String),
+      place: Schema.String,
+      change: Schema.optional(word(['inserted', 'removed', 'moved', 'changed'])),
+      left: Schema.optional(
+        Schema.String.annotate({ description: 'With comparedWith, the place in the first document' }),
+      ),
+      right: Schema.optional(
+        Schema.String.annotate({ description: 'With comparedWith, the place in the second document' }),
+      ),
+      uncertain: Schema.optional(
+        Schema.Boolean.annotate({ description: 'This could also belong to another place with the same words' }),
+      ),
+      before: Schema.optional(cell),
+      after: Schema.optional(cell),
+      textBefore: Schema.optional(Schema.String),
+      textAfter: Schema.optional(Schema.String),
     }),
-  )
-  .optional()
+  ),
+)

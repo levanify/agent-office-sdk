@@ -1,43 +1,53 @@
+import { oneBy } from '../define/one-by.ts'
 import { filterCommand, filterScreen } from '../define/filter-session.ts'
 import { foldCommand, foldScreen } from '../define/fold-session.ts'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { forms, giving, taking, writes, word } from '../define/action.ts'
 import { answer, basis, callId, id, version } from '../define/fields.ts'
 import { presentation, presentationControl, presentationStates, screen } from '../define/presentation.ts'
 import { pdfCommand, pdfScreen } from '../define/pdf-navigation.ts'
 
-const sequence = z.int().positive()
-const presentationCommand = z.discriminatedUnion('action', [
-  taking({ action: z.literal('start'), allowControl: z.literal(true), screen }),
-  taking({ action: z.literal('inspect') }),
-  taking({ action: z.literal('send'), session: id, sequence, control: presentationControl }),
-  taking({ action: z.literal('report'), session: id, sequence, screen, rejected: z.boolean().optional() }),
-  taking({ action: z.literal('close'), session: id }),
+const sequence = Schema.Int.check(Schema.isGreaterThan(0))
+const presentationCommand = oneBy('action', [
+  taking({ action: Schema.Literal('start'), allowControl: Schema.Literal(true), screen }),
+  taking({ action: Schema.Literal('inspect') }),
+  taking({ action: Schema.Literal('send'), session: id, sequence, control: presentationControl }),
+  taking({
+    action: Schema.Literal('report'),
+    session: id,
+    sequence,
+    screen,
+    rejected: Schema.optional(Schema.Boolean),
+  }),
+  taking({ action: Schema.Literal('close'), session: id }),
 ])
-const opened = { id, session: id, sequence, expires: z.string() } as const
+const opened = { id, session: id, sequence, expires: Schema.String } as const
 const privateStates = { active: ['screen'], closed: ['screen'] } as const
 const privateForms = forms('status', privateStates, ['id', 'session', 'sequence', 'expires'])
 const privateStatus = word(['active', 'closed'])
 export const pdfSession = Object.freeze({
   does: 'Navigate a private PDF session with pdf.navigate',
   input: taking({ id, changeId: callId, ...basis, command: pdfCommand }),
-  reply: giving({ ...opened, status: privateStatus, screen: pdfScreen, ...answer }).meta(privateForms),
+  reply: giving({ ...opened, status: privateStatus, screen: pdfScreen, ...answer }).annotate(privateForms),
 })
-const selection = z
-  .string()
-  .min(1)
-  .max(500)
-  .describe(
+const selection = Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(500)).annotate({
+  description:
     'Cells on a named sheet, such as Plan!B2:C4, a paragraph or words in it, such as paragraph 3 "net debt", or a slide or a shape on it, such as Slide 2/Title 1',
-  )
+})
 const selecting = { selection, baseRevision: version } as const
 export const mostPeopleListed = 500
-const participant = giving({ name: z.string(), selection: z.string().optional() })
+const participant = giving({ name: Schema.String, selection: Schema.optional(Schema.String) })
 const selected = {
-  revision: version.optional(),
-  selection: z.string().optional().describe('Where the selection is now. Other changes can move or remove it'),
-  people: z.array(participant).max(mostPeopleListed).optional(),
-  others: z.int().positive().optional().describe('How many more people are here than people lists'),
+  revision: Schema.optional(version),
+  selection: Schema.optional(
+    Schema.String.annotate({ description: 'Where the selection is now. Other changes can move or remove it' }),
+  ),
+  people: Schema.optional(Schema.Array(participant).check(Schema.isMaxLength(mostPeopleListed))),
+  others: Schema.optional(
+    Schema.Int.check(Schema.isGreaterThan(0)).annotate({
+      description: 'How many more people are here than people lists',
+    }),
+  ),
 } as const
 const selectionStates = {
   selecting: ['revision', 'people', 'selection?', 'others?'],
@@ -51,11 +61,11 @@ const statuses = {
   rejected: ['screen'],
   ...selectionStates,
 } as const
-const selectionCommand = z.discriminatedUnion('action', [
-  taking({ action: z.literal('join'), ...selecting }),
-  taking({ action: z.literal('observe'), session: id }),
-  taking({ action: z.literal('select'), session: id, sequence, ...selecting }),
-  taking({ action: z.literal('leave'), session: id, sequence }),
+const selectionCommand = oneBy('action', [
+  taking({ action: Schema.Literal('join'), ...selecting }),
+  taking({ action: Schema.Literal('observe'), session: id }),
+  taking({ action: Schema.Literal('select'), session: id, sequence, ...selecting }),
+  taking({ action: Schema.Literal('leave'), session: id, sequence }),
 ])
 const unfit = 'Missing fields for this session status'
 const fits = (reply: Readonly<Record<string, unknown>>): boolean => {
@@ -72,17 +82,17 @@ const fits = (reply: Readonly<Record<string, unknown>>): boolean => {
 const presented = presentation.screen
 export const deckSession = Object.freeze({
   does: 'Inspect or control a live deck presentation explicitly shared by this user, or share a live slide selection',
-  input: taking({ id, changeId: callId, ...basis, command: z.union([presentationCommand, selectionCommand]) }),
+  input: taking({ id, changeId: callId, ...basis, command: Schema.Union([presentationCommand, selectionCommand]) }),
   reply: giving({
     id,
     ...presentation,
     ...answer,
     status: word(['active', 'waiting', 'closed', 'rejected', 'selecting', 'left']),
-    screen: presented.optional(),
+    screen: Schema.optional(presented),
     ...selected,
   })
-    .refine(fits, unfit)
-    .meta(forms('status', statuses, sessionFields)),
+    .check(Schema.makeFilter(fits, { message: unfit }))
+    .annotate(forms('status', statuses, sessionFields)),
 })
 export const session = writes({
   role: 'editor',
@@ -91,47 +101,47 @@ export const session = writes({
     id,
     changeId: callId,
     ...basis,
-    command: z.union([presentationCommand, pdfCommand, foldCommand, selectionCommand, filterCommand]),
+    command: Schema.Union([presentationCommand, pdfCommand, foldCommand, selectionCommand, filterCommand]),
   }),
   reply: giving({
     id,
     ...presentation,
     ...answer,
     status: word(['active', 'waiting', 'closed', 'rejected', 'selecting', 'left']),
-    screen: z.union([presented, pdfScreen, foldScreen, filterScreen]).optional(),
+    screen: Schema.optional(Schema.Union([presented, pdfScreen, foldScreen, filterScreen])),
     ...selected,
   })
-    .refine(fits, unfit)
-    .meta(forms('status', statuses, sessionFields)),
+    .check(Schema.makeFilter(fits, { message: unfit }))
+    .annotate(forms('status', statuses, sessionFields)),
 })
 
 const spreadsheetStates = { active: ['screen'], ...selectionStates } as const
 const spreadsheetSession = Object.freeze({
   does: 'Share a live spreadsheet selection or save private views with spreadsheet.filterView',
-  input: taking({ id, changeId: callId, ...basis, command: z.union([selectionCommand, filterCommand]) }),
+  input: taking({ id, changeId: callId, ...basis, command: Schema.Union([selectionCommand, filterCommand]) }),
   reply: giving({
     ...opened,
     status: word(['active', 'selecting', 'left']),
-    screen: filterScreen.optional(),
+    screen: Schema.optional(filterScreen),
     ...selected,
     ...answer,
   })
-    .refine(fits, unfit)
-    .meta(forms('status', spreadsheetStates, sessionFields)),
+    .check(Schema.makeFilter(fits, { message: unfit }))
+    .annotate(forms('status', spreadsheetStates, sessionFields)),
 })
 const documentStates = { ...privateStates, ...selectionStates } as const
 const documentSession = Object.freeze({
   does: 'Share a live document selection or fold headings in a private view with document.collapse',
-  input: taking({ id, changeId: callId, ...basis, command: z.union([foldCommand, selectionCommand]) }),
+  input: taking({ id, changeId: callId, ...basis, command: Schema.Union([foldCommand, selectionCommand]) }),
   reply: giving({
     ...opened,
     status: word(['active', 'closed', 'selecting', 'left']),
-    screen: foldScreen.optional(),
+    screen: Schema.optional(foldScreen),
     ...selected,
     ...answer,
   })
-    .refine(fits, unfit)
-    .meta(forms('status', documentStates, sessionFields)),
+    .check(Schema.makeFilter(fits, { message: unfit }))
+    .annotate(forms('status', documentStates, sessionFields)),
 })
 const providers = [
   {
@@ -167,8 +177,8 @@ export function sessionFor(installed: Pick<ReadonlySet<string>, 'has'>) {
   if (first === undefined)
     return {
       does: 'No session provider is installed',
-      input: taking({ id, changeId: callId, ...basis, command: z.never() }),
-      reply: z.never(),
+      input: taking({ id, changeId: callId, ...basis, command: Schema.Never }),
+      reply: Schema.Never,
     }
   if (available.length === 1) return first.offer
   const states = available.reduce<Readonly<Record<string, readonly string[]>>>(
@@ -182,16 +192,16 @@ export function sessionFor(installed: Pick<ReadonlySet<string>, 'has'>) {
       id,
       changeId: callId,
       ...basis,
-      command: z.union([...new Set(available.flatMap(({ commands }) => [...commands]))]),
+      command: Schema.Union([...new Set(available.flatMap(({ commands }) => [...commands]))]),
     }),
     reply: giving({
       ...opened,
       status: word(['active', ...others]),
-      screen: z.union(available.map((p) => p.screen)).optional(),
-      ...available.reduce<z.core.$ZodLooseShape>((all, { also }) => ({ ...all, ...also }), {}),
+      screen: Schema.optional(Schema.Union(available.map((p) => p.screen))),
+      ...available.reduce<Schema.Struct.Fields>((all, { also }) => ({ ...all, ...also }), {}),
       ...answer,
     })
-      .refine(fits, unfit)
-      .meta(forms('status', states, sessionFields)),
+      .check(Schema.makeFilter(fits, { message: unfit }))
+      .annotate(forms('status', states, sessionFields)),
   }
 }

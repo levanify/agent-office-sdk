@@ -1,41 +1,41 @@
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { giving, word } from './action.ts'
 
 const source = word(['cell', 'style', 'none'])
-const colour = z.string()
-const edge = z.array(
+const colour = Schema.String
+const edge = Schema.Array(
   giving({
     source,
     kind: word(['line', 'none']),
-    colour: colour.optional(),
-    width: z.number().optional(),
-    opacity: z.number().optional(),
-    dash: z.string().optional(),
+    colour: Schema.optional(colour),
+    width: Schema.optional(Schema.Finite),
+    opacity: Schema.optional(Schema.Finite),
+    dash: Schema.optional(Schema.String),
   }),
 )
 export const cellAppearance = giving({
-  style: z.string().optional(),
+  style: Schema.optional(Schema.String),
   fill: giving({
     source,
     kind: word(['none', 'solid', 'gradient', 'picture', 'pattern']),
-    colour: colour.optional(),
-    opacity: z.number().optional(),
+    colour: Schema.optional(colour),
+    opacity: Schema.optional(Schema.Finite),
   }),
-  margins: giving({ left: z.number(), right: z.number(), top: z.number(), bottom: z.number() }),
+  margins: giving({ left: Schema.Finite, right: Schema.Finite, top: Schema.Finite, bottom: Schema.Finite }),
   anchor: word(['top', 'middle', 'bottom']),
-  borders: giving({ left: edge, right: edge, top: edge, bottom: edge }).describe(
-    'One visible edge for each adjacent row or column, in reading order',
-  ),
-  runs: z.array(
+  borders: giving({ left: edge, right: edge, top: edge, bottom: edge }).annotate({
+    description: 'One visible edge for each adjacent row or column, in reading order',
+  }),
+  runs: Schema.Array(
     giving({
-      text: z.string(),
-      font: z.string(),
-      size: z.number(),
+      text: Schema.String,
+      font: Schema.String,
+      size: Schema.Finite,
       colour,
-      bold: z.boolean(),
-      italic: z.boolean(),
-      paragraph: z.number().int().positive(),
+      bold: Schema.Boolean,
+      italic: Schema.Boolean,
+      paragraph: Schema.Int.check(Schema.isGreaterThan(0)),
     }),
   ),
-  warnings: z.array(z.string()).optional(),
+  warnings: Schema.optional(Schema.Array(Schema.String)),
 })

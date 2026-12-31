@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { taking } from '../define/action.ts'
 import { defineEdit, defineInverse, undoWith, type Context, type Inverse } from '../define/edit.ts'
 import { Amount, lastingText, record, UserText } from '../define/ids.ts'
 import { olderShape } from '../define/older-shape.ts'
@@ -38,7 +39,7 @@ class Lines implements Reader {
 }
 const Short = lastingText('Short', 10),
   Stored = record({ line: UserText })
-const drop: Inverse<Reader, Lines, 'drop', z.infer<typeof Stored>> = defineInverse<Reader, Lines>()({
+const drop: Inverse<Reader, Lines, 'drop', typeof Stored.Type> = defineInverse<Reader, Lines>()({
   name: 'drop',
   version: 1,
   stored: Stored,
@@ -55,7 +56,7 @@ const add = defineEdit<Reader, Lines>()({
   version: 1,
   role: 'editor',
   says: 'Adds a line',
-  input: z.strictObject({ line: z.string() }),
+  input: taking({ line: Schema.String }),
   stored: Stored,
   refuses: [],
   check: () => undefined,
@@ -63,7 +64,7 @@ const add = defineEdit<Reader, Lines>()({
   example: { line: 'a' },
   resolve: (state, { line }) => {
     if (line === 'breaks') throw new RangeError(`There are ${state.lines.length}`)
-    return { line: UserText.parse(Short.parse(line)) }
+    return { line: Schema.decodeUnknownSync(UserText)(Schema.decodeUnknownSync(Short)(line)) }
   },
   apply: (state, e) => {
     if (e.line === 'fails') throw new RangeError('Not written')
@@ -79,11 +80,12 @@ const type = defineType<Reader, Lines>()({
     state.close()
   },
   empty: () => new Uint8Array(),
-  open: (bytes) => new Lines(z.array(z.string()).parse(JSON.parse(new TextDecoder().decode(bytes)))),
+  open: (bytes) =>
+    new Lines(Schema.decodeUnknownSync(Schema.Array(Schema.String))(JSON.parse(new TextDecoder().decode(bytes)))),
   save: ({ lines }) => new TextEncoder().encode(JSON.stringify(lines)),
   overlaps: (_s, a, b) => a === b,
   putResults: (state, results) => {
-    state.count(Amount.parse(results))
+    state.count(Schema.decodeUnknownSync(Amount)(results))
   },
   settle: (state) => {
     if (state.lines.includes('uncounted')) throw new RangeError('Not counted')
@@ -134,8 +136,8 @@ describe('a request with several edits', () => {
   })
 })
 describe('a history whose edits were recorded in an older shape', () => {
-  const First = z.strictObject({ text: z.string() }),
-    Second = z.strictObject({ words: z.array(z.string()).readonly() })
+  const First = taking({ text: Schema.String }),
+    Second = taking({ words: Schema.Array(Schema.String) })
   const older = [
     olderShape({ version: 1, stored: First, next: ({ text }) => ({ words: text.split(' ') }) }),
     olderShape({ version: 2, stored: Second, next: ({ words }) => ({ line: words.join('-') }) }),
@@ -145,14 +147,14 @@ describe('a history whose edits were recorded in an older shape', () => {
     version: 3,
     role: 'editor',
     says: 'Adds a line',
-    input: z.strictObject({ line: z.string() }),
+    input: taking({ line: Schema.String }),
     stored: Stored,
     older,
     refuses: [],
     check: () => undefined,
     touches: (): readonly [Touch] => [{ writes: placeFrom('end'), what: 'content' }],
-    resolve: (_s: Reader, { line }: { readonly line: string }) => ({ line: UserText.parse(line) }),
-    apply: (state: Lines, e: z.infer<typeof Stored>) => {
+    resolve: (_s: Reader, { line }: { readonly line: string }) => ({ line: Schema.decodeUnknownSync(UserText)(line) }),
+    apply: (state: Lines, e: typeof Stored.Type) => {
       state.add(e.line)
       return undoWith(drop, e)
     },

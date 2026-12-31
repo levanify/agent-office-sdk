@@ -1,36 +1,44 @@
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { giving, word } from './action.ts'
 
 export const documentSection = giving({
-  number: z.int().positive(),
-  paper: giving({ width: z.number().positive(), height: z.number().positive() }),
+  number: Schema.Int.check(Schema.isGreaterThan(0)),
+  paper: giving({
+    width: Schema.Finite.check(Schema.isGreaterThan(0)),
+    height: Schema.Finite.check(Schema.isGreaterThan(0)),
+  }),
   direction: word(['portrait', 'landscape']),
   margins: giving({
-    top: z.number(),
-    bottom: z.number(),
-    left: z.number(),
-    right: z.number(),
-    header: z.number(),
-    footer: z.number(),
+    top: Schema.Finite,
+    bottom: Schema.Finite,
+    left: Schema.Finite,
+    right: Schema.Finite,
+    header: Schema.Finite,
+    footer: Schema.Finite,
   }),
-  gutter: z.number(),
+  gutter: Schema.Finite,
   gutterSide: word(['left', 'right']),
-  mirrored: z.boolean(),
-  columns: z.array(giving({ width: z.number().positive(), after: z.number() })).nonempty(),
-  columnLine: z.boolean(),
+  mirrored: Schema.Boolean,
+  columns: Schema.Array(giving({ width: Schema.Finite.check(Schema.isGreaterThan(0)), after: Schema.Finite })).check(
+    Schema.isMinLength(1),
+  ),
+  columnLine: Schema.Boolean,
   starts: word(['next page', 'same page', 'even page', 'odd page', 'next column']),
-  pageNumbers: giving({ look: word(['1', 'i', 'I', 'a', 'A']), start: z.int().optional() }),
-  runningHeads: z.array(
+  pageNumbers: giving({ look: word(['1', 'i', 'I', 'a', 'A']), start: Schema.optional(Schema.Int) }),
+  runningHeads: Schema.Array(
     giving({
       kind: word(['header', 'footer']),
       pages: word(['others', 'first', 'even']),
-      text: z.string(),
-      inherited: z.boolean(),
+      text: Schema.String,
+      inherited: Schema.Boolean,
     }),
   ),
-}).describe('Page setup of a document section in points. An inherited header or footer comes from the section before')
+}).annotate({
+  description:
+    'Page setup of a document section in points. An inherited header or footer comes from the section before',
+})
 export const wordCount = giving({
-  words: z.int().nonnegative(),
-  characters: z.int().nonnegative(),
-  withoutSpaces: z.int().nonnegative(),
+  words: Schema.Natural,
+  characters: Schema.Natural,
+  withoutSpaces: Schema.Natural,
 })

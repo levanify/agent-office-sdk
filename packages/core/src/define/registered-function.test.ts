@@ -1,3 +1,5 @@
+import { Result } from 'effect'
+import { readAs } from './read-as.ts'
 import { actions } from '../public.ts'
 import { expect, it } from 'vitest'
 
@@ -11,16 +13,18 @@ it('S10 T16 validates scalar workbook registrations and their execution limits i
     limits: { parameters: 8, characters: 512, tokens: 128 },
   }
   const accepts = (registeredFunction: unknown) =>
-    actions.fetch.reply.safeParse({
-      id: 'file',
-      type: 'spreadsheet',
-      what: 'outline',
-      revision: 1,
-      request: 'req',
-      seen: 's',
-      generation: 'g',
-      outline: [{ place: 'AO_Sales_Gross_v1', title: 'Function', registeredFunction }],
-    }).success
+    Result.isSuccess(
+      readAs(actions.fetch.reply, {
+        id: 'file',
+        type: 'spreadsheet',
+        what: 'outline',
+        revision: 1,
+        request: 'req',
+        seen: 's',
+        generation: 'g',
+        outline: [{ place: 'AO_Sales_Gross_v1', title: 'Function', registeredFunction }],
+      }),
+    )
   expect(accepts(valid)).toBe(true)
   for (const later of [{ returns: 'date' }, { functions: ['MEDIAN'] }, { family: 'Sales' }])
     expect(accepts({ ...valid, ...later })).toBe(true)

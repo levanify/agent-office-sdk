@@ -1,11 +1,15 @@
+import { Result } from 'effect'
+import { readAs } from './read-as.ts'
 import { expect, it } from 'vitest'
 import { inspectedObjects } from './fields.ts'
 
 const cell = { table: 'k_1', anchor: 'A3', rowSpan: 1, columnSpan: 1 }
 const accepted = (extra: object) =>
-  inspectedObjects.safeParse([
-    { kind: 'table cell', id: 'k_3', place: 'table 1 A3', documentCell: { ...cell, ...extra } },
-  ]).success
+  Result.isSuccess(
+    readAs(inspectedObjects, [
+      { kind: 'table cell', id: 'k_3', place: 'table 1 A3', documentCell: { ...cell, ...extra } },
+    ]),
+  )
 it('T13 validates measured column widths and resolved cell colours [cap:DO-31]', () => {
   expect(accepted({})).toBe(true)
   const format = {

@@ -1,45 +1,48 @@
-import { z } from 'zod'
+import { oneBy } from './one-by.ts'
+import { Schema } from 'effect'
 import { taking, giving } from './action.ts'
 import { id, version } from './fields.ts'
 import { filterView, shownFilter } from './sheet-requests.ts'
 
-const action = z.literal('spreadsheet.filterView')
-const update = { action, session: id, sequence: z.int().positive(), revision: version }
-const place = z.string().trim().min(1).max(500)
-const target = place.describe('A worksheet range with headers or a table')
-const steps = z.discriminatedUnion('step', [
-  taking({ action, step: z.literal('inspect') }),
+const action = Schema.Literal('spreadsheet.filterView')
+const update = { action, session: id, sequence: Schema.Int.check(Schema.isGreaterThan(0)), revision: version }
+const place = Schema.Trim.check(Schema.isMinLength(1), Schema.isMaxLength(500))
+const target = place.annotate({ description: 'A worksheet range with headers or a table' })
+const steps = oneBy('step', [
+  taking({ action, step: Schema.Literal('inspect') }),
   taking({
     ...update,
-    step: z.literal('save'),
+    step: Schema.Literal('save'),
     place: target,
     view: filterView,
-    replace: z.literal(true).optional(),
+    replace: Schema.optional(Schema.Literal(true)),
   }),
-  taking({ ...update, step: z.literal('remove'), name: filterView.shape.name }),
-  taking({ ...update, step: z.enum(['undo', 'redo']) }),
+  taking({ ...update, step: Schema.Literal('remove'), name: filterView.fields.name }),
+  taking({ ...update, step: Schema.Literals(['undo', 'redo']) }),
 ])
 export const filterCommand = taking({
   action,
-  step: z
-    .enum(['inspect', 'save', 'remove', 'undo', 'redo'])
-    .describe(
+  step: Schema.Literals(['inspect', 'save', 'remove', 'undo', 'redo']).annotate({
+    description:
       'inspect needs nothing else. save needs session, sequence, revision, place and view, and replace to overwrite a name. remove needs session, sequence, revision and name. undo and redo need session, sequence and revision',
-    ),
-  session: id.optional(),
-  sequence: update.sequence.optional(),
-  revision: version.optional(),
-  place: target.optional(),
-  view: filterView.optional(),
-  replace: z.literal(true).optional(),
-  name: filterView.shape.name.optional(),
-}).pipe(steps)
+  }),
+  session: Schema.optional(id),
+  sequence: Schema.optional(update.sequence),
+  revision: Schema.optional(version),
+  place: Schema.optional(target),
+  view: Schema.optional(filterView),
+  replace: Schema.optional(Schema.Literal(true)),
+  name: Schema.optional(filterView.fields.name),
+}).pipe(Schema.decodeTo(steps))
 export const filterScreen = giving({
   action,
   revision: version,
-  views: z
-    .array(giving({ place: place.optional().describe('Current address if accessible'), view: shownFilter }))
-    .max(24),
-  canUndo: z.boolean(),
-  canRedo: z.boolean(),
+  views: Schema.Array(
+    giving({
+      place: Schema.optional(place.annotate({ description: 'Current address if accessible' })),
+      view: shownFilter,
+    }),
+  ).check(Schema.isMaxLength(24)),
+  canUndo: Schema.Boolean,
+  canRedo: Schema.Boolean,
 })

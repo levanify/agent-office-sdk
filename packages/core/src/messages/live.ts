@@ -1,78 +1,87 @@
-import { z } from 'zod'
+import { oneBy } from '../define/one-by.ts'
+import { Schema } from 'effect'
 import { Change } from '../changes/change.ts'
 import { roles } from '../define/role.ts'
 import { listOf, record, told } from '../define/ids.ts'
 
-const SentEdit = record({ edit: z.string().max(60), version: z.number().int().positive(), recorded: z.unknown() })
-const turn = z.int().nonnegative()
-const person = told({
-  id: z.string(),
-  name: z.string(),
-  colour: z.string(),
-  connection: z.string(),
-  place: z.string().optional(),
+const SentEdit = record({
+  edit: Schema.String.check(Schema.isMaxLength(60)),
+  version: Schema.Int.check(Schema.isGreaterThan(0)),
+  recorded: Schema.Unknown,
 })
-export type PersonHere = z.infer<typeof person>
+const turn = Schema.Natural
+const person = told({
+  id: Schema.String,
+  name: Schema.String,
+  colour: Schema.String,
+  connection: Schema.String,
+  place: Schema.optional(Schema.String),
+})
+export type PersonHere = typeof person.Type
 
-export const FromBrowser = z.discriminatedUnion('kind', [
+export const FromBrowser = oneBy('kind', [
   record({
-    kind: z.literal('hello'),
-    id: z.string().max(200),
-    draft: z.string().max(200).optional(),
-    revision: z.int().nonnegative().optional(),
-    connection: z.string().max(200).optional(),
-    version: z.string().max(40).optional(),
-    ticket: z.string().max(500),
+    kind: Schema.Literal('hello'),
+    id: Schema.String.check(Schema.isMaxLength(200)),
+    draft: Schema.optional(Schema.String.check(Schema.isMaxLength(200))),
+    revision: Schema.optional(Schema.Natural),
+    connection: Schema.optional(Schema.String.check(Schema.isMaxLength(200))),
+    version: Schema.optional(Schema.String.check(Schema.isMaxLength(40))),
+    ticket: Schema.String.check(Schema.isMaxLength(500)),
   }),
-  record({ kind: z.literal('watch'), version: z.string().max(40).optional(), ticket: z.string().max(500) }),
   record({
-    kind: z.literal('change'),
+    kind: Schema.Literal('watch'),
+    version: Schema.optional(Schema.String.check(Schema.isMaxLength(40))),
+    ticket: Schema.String.check(Schema.isMaxLength(500)),
+  }),
+  record({
+    kind: Schema.Literal('change'),
     turn,
-    baseRevision: z.int().nonnegative(),
-    changeId: z.string().max(100),
+    baseRevision: Schema.Natural,
+    changeId: Schema.String.check(Schema.isMaxLength(100)),
     edits: listOf(SentEdit),
-    says: z.string().max(100_000).optional(),
+    says: Schema.optional(Schema.String.check(Schema.isMaxLength(100_000))),
   }),
-  record({ kind: z.literal('hold'), turn, place: z.string().max(20_000) }),
-  record({ kind: z.literal('release'), turn }),
-  record({ kind: z.literal('here'), place: z.string().max(20_000) }),
+  record({ kind: Schema.Literal('hold'), turn, place: Schema.String.check(Schema.isMaxLength(20_000)) }),
+  record({ kind: Schema.Literal('release'), turn }),
+  record({ kind: Schema.Literal('here'), place: Schema.String.check(Schema.isMaxLength(20_000)) }),
 ])
-export type FromBrowser = z.infer<typeof FromBrowser>
+export type FromBrowser = typeof FromBrowser.Type
 
-const nowEvery = z.int().positive().optional()
-export const FromServer = z.discriminatedUnion('kind', [
+const nowEvery = Schema.optional(Schema.Int.check(Schema.isGreaterThan(0)))
+export const FromServer = oneBy('kind', [
   told({
-    kind: z.literal('welcome'),
-    connection: z.string(),
-    revision: z.int(),
-    role: z.enum(roles),
-    title: z.string(),
-    generation: z.string(),
+    kind: Schema.Literal('welcome'),
+    connection: Schema.String,
+    revision: Schema.Int,
+    role: Schema.Literals(roles),
+    title: Schema.String,
+    generation: Schema.String,
     people: listOf(person),
-    missed: listOf(Change).optional(),
-    reload: z.boolean(),
-    version: z.string().optional(),
+    missed: Schema.optional(listOf(Change)),
+    reload: Schema.Boolean,
+    version: Schema.optional(Schema.String),
     nowEvery,
   }),
-  told({ kind: z.literal('changed'), change: Change, yours: turn.optional() }),
+  told({ kind: Schema.Literal('changed'), change: Change, yours: Schema.optional(turn) }),
   told({
-    kind: z.literal('refused'),
+    kind: Schema.Literal('refused'),
     turn,
-    refused: z.string(),
-    message: z.string(),
-    by: z.string().optional(),
-    place: z.string().optional(),
+    refused: Schema.String,
+    message: Schema.String,
+    by: Schema.optional(Schema.String),
+    place: Schema.optional(Schema.String),
   }),
-  told({ kind: z.literal('held'), turn }),
-  told({ kind: z.literal('holding'), place: z.string(), by: person.optional() }),
-  told({ kind: z.literal('people'), people: listOf(person) }),
-  told({ kind: z.literal('watching'), nowEvery }),
-  told({ kind: z.literal('now'), revision: z.int().optional() }),
-  told({ kind: z.literal('files'), workspaces: listOf(z.string()) }),
+  told({ kind: Schema.Literal('held'), turn }),
+  told({ kind: Schema.Literal('holding'), place: Schema.String, by: Schema.optional(person) }),
+  told({ kind: Schema.Literal('people'), people: listOf(person) }),
+  told({ kind: Schema.Literal('watching'), nowEvery }),
+  told({ kind: Schema.Literal('now'), revision: Schema.optional(Schema.Int) }),
+  told({ kind: Schema.Literal('files'), workspaces: listOf(Schema.String) }),
   told({
-    kind: z.literal('closed'),
-    why: z.enum(['no_access', 'deleted', 'restored', 'maintenance', 'moved']),
-    tooLarge: z.boolean().optional(),
+    kind: Schema.Literal('closed'),
+    why: Schema.Literals(['no_access', 'deleted', 'restored', 'maintenance', 'moved']),
+    tooLarge: Schema.optional(Schema.Boolean),
   }),
 ])
-export type FromServer = z.infer<typeof FromServer>
+export type FromServer = typeof FromServer.Type

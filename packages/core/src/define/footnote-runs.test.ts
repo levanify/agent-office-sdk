@@ -1,3 +1,5 @@
+import { Result, Schema } from 'effect'
+import { readAs } from './read-as.ts'
 import { it, expect } from 'vitest'
 import { inspectedObjects } from './fields.ts'
 it('T13 checks the optional script, strike and highlight of Word runs beside a footnote mark [cap:DO-44]', () => {
@@ -12,9 +14,9 @@ it('T13 checks the optional script, strike and highlight of Word runs beside a f
     { raised: 'small' },
     { future: 3 },
   ]) {
-    expect(inspectedObjects.parse(entries(valid))).toEqual(entries(valid))
+    expect(Schema.decodeUnknownSync(inspectedObjects)(entries(valid))).toEqual(entries(valid))
   }
   for (const invalid of [{ raised: 1 }, { strike: 1 }, { highlight: true }]) {
-    expect(inspectedObjects.safeParse(entries(invalid)).success).toBe(false)
+    expect(Result.isSuccess(readAs(inspectedObjects, entries(invalid)))).toBe(false)
   }
 })

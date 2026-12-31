@@ -1,26 +1,28 @@
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { giving } from './action.ts'
 
 const widget = giving({
-  id: z.string().regex(/^[1-9][0-9]{0,4} 0 R$/),
-  page: z.int().positive(),
-  tab: z.int().positive().max(4096),
-  framed: z.boolean().optional(),
-  pageId: z.string().regex(/^[1-9][0-9]{0,4} 0 R$/),
-  left: z.number(),
-  bottom: z.number(),
-  right: z.number(),
-  top: z.number(),
-  on: z.string().min(1).max(64).optional(),
+  id: Schema.String.check(Schema.isPattern(/^[1-9][0-9]{0,4} 0 R$/)),
+  page: Schema.Int.check(Schema.isGreaterThan(0)),
+  tab: Schema.Int.check(Schema.isGreaterThan(0), Schema.isLessThanOrEqualTo(4096)),
+  framed: Schema.optional(Schema.Boolean),
+  pageId: Schema.String.check(Schema.isPattern(/^[1-9][0-9]{0,4} 0 R$/)),
+  left: Schema.Finite,
+  bottom: Schema.Finite,
+  right: Schema.Finite,
+  top: Schema.Finite,
+  on: Schema.optional(Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(64))),
 })
 export const pdfField = giving({
-  fieldId: z.string().regex(/^f_[1-9][0-9]{0,4}g0R$/),
-  name: z.string().min(1).max(200),
-  kind: z.enum(['text', 'checkbox', 'radio', 'choice']),
-  readOnly: z.boolean(),
-  required: z.boolean(),
-  maxLength: z.int().positive().max(200),
-  value: z.union([z.string().max(200), z.boolean()]),
-  options: z.array(z.string().min(1).max(200)).max(128).readonly(),
-  widgets: z.array(widget).min(1).max(128).readonly(),
+  fieldId: Schema.String.check(Schema.isPattern(/^f_[1-9][0-9]{0,4}g0R$/)),
+  name: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(200)),
+  kind: Schema.Literals(['text', 'checkbox', 'radio', 'choice']),
+  readOnly: Schema.Boolean,
+  required: Schema.Boolean,
+  maxLength: Schema.Int.check(Schema.isGreaterThan(0), Schema.isLessThanOrEqualTo(200)),
+  value: Schema.Union([Schema.String.check(Schema.isMaxLength(200)), Schema.Boolean]),
+  options: Schema.Array(Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(200))).check(
+    Schema.isMaxLength(128),
+  ),
+  widgets: Schema.Array(widget).check(Schema.isMinLength(1), Schema.isMaxLength(128)),
 })

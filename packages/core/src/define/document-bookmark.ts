@@ -1,18 +1,19 @@
-import { z } from 'zod'
+import { oneBy } from './one-by.ts'
+import { Schema } from 'effect'
 import { giving } from './action.ts'
-const id = z.string().min(1)
-const offset = z.int().nonnegative()
-const links = z.array(giving({ block: id, from: offset, to: offset }))
-export const documentBookmark = z.discriminatedUnion('missing', [
+const id = Schema.String.check(Schema.isMinLength(1))
+const offset = Schema.Natural
+const links = Schema.Array(giving({ block: id, from: offset, to: offset }))
+export const documentBookmark = oneBy('missing', [
   giving({
     name: id,
     links,
-    missing: z.literal(false),
+    missing: Schema.Literal(false),
     mark: id,
     first: id,
     last: id,
     from: offset,
     to: offset,
   }),
-  giving({ name: id, links, missing: z.literal(true) }),
+  giving({ name: id, links, missing: Schema.Literal(true) }),
 ])
