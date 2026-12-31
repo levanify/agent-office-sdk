@@ -1,7 +1,7 @@
 // node experiments/core-types/run.mjs [--explain]
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { here, problems, tsVersion, zodVersion } from './compiler.mjs'
+import { here, problems, tsVersion, effectVersion } from './compiler.mjs'
 import { mistakes, wrap } from './mistakes.mjs'
 
 const list = mistakes.flatMap(([group, items]) => items.map(([name, wrong, right]) => ({ group, name, wrong, right })))
@@ -9,7 +9,7 @@ const list = mistakes.flatMap(([group, items]) => items.map(([name, wrong, right
 const src = Object.fromEntries(readdirSync(join(here, 'src')).map((f) => [join(here, 'src', f), readFileSync(join(here, 'src', f), 'utf8')])), files = {}
 list.forEach((m, i) => { files[join(here, `pairs/${i}-wrong.ts`)] = wrap(m.wrong); files[join(here, `pairs/${i}-right.ts`)] = wrap(m.right) })
 const own = problems(src), start = performance.now(), all = problems(files, { noUnusedLocals: false, noUnusedParameters: false }), took = performance.now() - start, of = (f) => all.filter((e) => e.file === join(here, f))
-console.log(`TypeScript ${tsVersion}, zod ${zodVersion}. ${Object.keys(files).length} examples in ${(took / 1000).toFixed(1)} s`)
+console.log(`TypeScript ${tsVersion}, effect ${effectVersion}. ${Object.keys(files).length} examples in ${(took / 1000).toFixed(1)} s`)
 console.log(`Correct code: ${own.length === 0 ? 'compiles, and other packages can use its declarations' : 'FAILS'}`); own.forEach((e) => console.log('  ', e.file?.replace(here, ''), e.text.slice(0, 400)))
 let bad = own.length, group
 list.forEach((m, i) => {

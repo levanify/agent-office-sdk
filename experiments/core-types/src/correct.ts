@@ -1,23 +1,23 @@
 // Correct use. If this stops compiling, the types have become too strict to work with.
-import { Amount, ArtifactId, Position, Revision, UserText, createOffice } from './core.ts'
+import { Amount, ArtifactId, Position, Revision, UserText, createOffice, read } from './core.ts'
 import { TextBoxId, changeChart, makeChart, makePie, makeScatter, readChart, writeChart, type Series } from './draw.ts'
 import { sheet } from './sheet.ts'
 import { whiteboard, NoteId } from './whiteboard.ts'
 import { open, type Handlers, type Role, type SignedIn } from './server.ts'
 
-const office = createOffice({ types: { sheet, whiteboard } }), base = Revision.parse(7)
-const model = await office.open('sheet', ArtifactId.parse('a_1'))
-model?.edit(base, [{ edit: 'insertRows', before: Position.parse(14), count: 2 }])
-const board = await office.open('whiteboard', ArtifactId.parse('a_2'))
+const office = createOffice({ types: { sheet, whiteboard } }), base = read(Revision, 7)
+const model = await office.open('sheet', read(ArtifactId, 'a_1'))
+model?.edit(base, [{ edit: 'insertRows', before: read(Position, 14), count: 2 }])
+const board = await office.open('whiteboard', read(ArtifactId, 'a_2'))
 board?.edit(base, [
-  { edit: 'setNoteColour', note: NoteId.parse('n_1'), colour: 'pink' },
-  { edit: 'setText', box: TextBoxId.parse('t_1'), text: UserText.parse('Plan') },
+  { edit: 'setNoteColour', note: read(NoteId, 'n_1'), colour: 'pink' },
+  { edit: 'setText', box: read(TextBoxId, 't_1'), text: read(UserText, 'Plan') },
 ])
 
-const series: Series = { name: UserText.parse('Sales'), points: [Amount.parse(1), null] }
+const series: Series = { name: read(UserText, 'Sales'), points: [read(Amount, 1), null] }
 const chart = makeChart([{ kind: 'bar', axes: 'primary', series: [series] }, { kind: 'line', axes: 'secondary', series: [series] }])
 if (!('refused' in chart)) { writeChart(chart); const { plan } = readChart(chart); if (plan.kind === 'axes') changeChart(chart, plan.groups) }
-const dot = (x: number, y: number) => ({ x: Amount.parse(x), y: Amount.parse(y) })
+const dot = (x: number, y: number) => ({ x: read(Amount, x), y: read(Amount, y) })
 const dots = makeScatter([{ name: series.name, points: [dot(1, 2), dot(3, 4)] }, { name: series.name, points: [dot(1, 2)] }])
 writeChart(dots)
 writeChart(makePie(series))

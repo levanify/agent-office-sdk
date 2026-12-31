@@ -1,12 +1,8 @@
 // Types cannot show that an undo works. This runs the edits on a tiny sheet held in memory, and undoes them.
-import { registerHooks } from 'node:module'
-import { pathToFileURL } from 'node:url'
-import { join } from 'node:path'
-import { modules } from './compiler.mjs'
-registerHooks({ resolve: (name, context, next) => name === 'zod' ? next(pathToFileURL(join(modules, 'zod/index.js')).href, context) : next(name, context) })
+import { Schema } from 'effect'
 const core = await import('./src/core.ts'), { sheet, insertRows, deleteRows, restoreRows, RowId, ColumnId } = await import('./src/sheet.ts'), { makeChart, changeChart, readChart, writeChart, setText, TextBoxId } = await import('./src/draw.ts'), { writePart } = await import('./src/ooxml.ts')
 
-const A = ColumnId.parse('c_a'), id = (n) => RowId.parse(`r_${n}`), number = (n) => ({ kind: 'number', number: core.Amount.parse(n) })
+const A = core.read(ColumnId, 'c_a'), id = (n) => core.read(RowId, `r_${n}`), number = (n) => ({ kind: 'number', number: core.read(core.Amount, n) })
 function memory(values) {
   let rows = values.map((v, i) => ({ row: id(i + 1), value: number(v) }))
   // The last line of defence. A missing row stops the save, and never means "the last one".
@@ -50,8 +46,8 @@ const changesWhenRead = (file, ask) => Object.entries(ask).filter(([name, args])
 const ask = { cell: ['r_1', 'c_a'], result: ['r_1', 'c_a'], rowAt: [1], has: ['r_1'], rowBefore: ['r_2'] }
 test('No method of a reader changes the file', changesWhenRead(memory([1, 2]), ask).length === 0)
 test('One that does is noticed', changesWhenRead(memory([1, 2]), { ...ask, setCell: ['r_1', 'c_a', number(9)] }).join() === 'setCell')
-test('A value from a reader cannot be changed', Object.isFrozen((await import('./src/sheet.ts')).CellValue.parse(number(1))))
-test('Infinity and "not a number" are not amounts', [Infinity, NaN].every((n) => !core.Amount.safeParse(n).success))
+test('A value from a reader cannot be changed', Object.isFrozen(core.read((await import('./src/sheet.ts')).CellValue, number(1))))
+test('Infinity and "not a number" are not amounts', [Infinity, NaN].every((n) => !Schema.is(core.Amount)(n)))
 const series = (n) => ({ name: 'x', points: Array(n).fill(1) })
 test('A chart with only secondary axes is refused', makeChart([{ kind: 'bar', axes: 'secondary', series: [series(2)] }]).refused === 'no_primary_axis')
 test('Series of different lengths are refused', makeChart([{ kind: 'bar', axes: 'primary', series: [series(2), series(3)] }]).refused === 'different_lengths')
@@ -90,7 +86,7 @@ const written = (chart) => writePart(writeChart(chart))[1], idx = (text) => [...
   test('Two series with one number are refused', changeChart(first, group(s('a', 1), s('b', 1))).refused === 'same_number') }
 { const rows = ['r_1', 'r_2'], undo = core.undoWith(deleteRows, { rows }); rows.pop(); test('An undo keeps what was recorded, also when the list it was made from changes', undo.recorded.rows.length === 2 && Object.isFrozen(undo.recorded) && Object.isFrozen(undo.recorded.rows)) }
 // Checks that only `resolve` makes are forgotten when an edit comes back as an undo. So every reason to say no is asked again.
-{ const box = TextBoxId.parse('t_1'), slide = (texts) => ({ textOf: (id) => texts[id], setText(id, text) { const old = texts[id]; texts[id] = text; return old } }), texts = { t_1: 'old' }, made = setText.prepare(slide(texts), { box, text: 'new' }, context)
+{ const box = core.read(TextBoxId, 't_1'), slide = (texts) => ({ textOf: (id) => texts[id], setText(id, text) { const old = texts[id]; texts[id] = text; return old } }), texts = { t_1: 'old' }, made = setText.prepare(slide(texts), { box, text: 'new' }, context)
   const undo = made.run(slide(texts)); delete texts.t_1; test('An undo is refused when the text box has gone', setText.confirm(slide(texts), undo.recorded).refused === 'deleted' && made.run(slide(texts)).refused === 'deleted' && !('t_1' in texts)) }
 { const f = memory([1, 2]), made = deleteRows.prepare(f, { rows: ['r_1'] }, context); deleteRows.prepare(f, { rows: ['r_2'] }, context).run(f); const was = f.show()
   test('An edit that was fine a moment ago is checked again when it runs', made.run(f).refused === 'last_one' && f.show() === was)
