@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, expect, it } from 'vitest'
+import type { Office } from '@office/server'
 import { goesLive } from './live-person.ts'
-import { company, joins, makePlace, openOffice, peopleOf, personIn, type Office, type Place } from './test-office.ts'
+import { company, joins, makePlace, openOffice, peopleOf, personIn, type Place } from './test-office.ts'
 
 let place: Place, office: Office
 beforeAll(async () => {
@@ -32,7 +33,7 @@ it('R05 closes the lines of everybody who has left at once, also when the file o
     `create trigger cannot before update on artifact for each row when (old.id = '${broken}') execute function cannot()`,
   )
   for (const name of names) peopleOf(office).leave(personIn(acme, name), acme.id)
-  await expect(office.rooms.checkAll()).rejects.toThrow('broken')
+  await expect(office.rooms.checkAll()).rejects.toMatchObject({ reason: 'broken' })
   await Promise.all(lines.map((line) => line.next('closed')))
   expect(lines.length).toBe(24)
 }, 60_000)

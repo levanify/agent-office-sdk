@@ -20,7 +20,7 @@ const happened = Effect.fn('happened')(function* (
   branch: string,
   after: number,
   to: number,
-  from = 0,
+  from: number = 0,
 ): Effect.fn.Return<readonly Happened[], Trouble> {
   return (yield* work.tx.all(change.went, { artifact, branch, after, to })).map(({ id, revision, undoes, went }) => ({
     id,

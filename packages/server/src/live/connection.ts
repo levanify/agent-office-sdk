@@ -4,7 +4,6 @@ import { Effect, Result } from 'effect'
 import { closingFor, type Closing } from './closing.ts'
 import {
   readAs,
-  atLeast,
   contractVersion,
   FromBrowser,
   isRefusal,
@@ -22,7 +21,7 @@ import type { Opened } from '../artifacts/keeper.ts'
 import type { OpenFile } from '../artifacts/open-file.ts'
 import { freshId, type Holder } from '../store/together/transaction.ts'
 import { HeardInTurn } from './heard-in-turn.ts'
-import { personHere, type Here } from './here.ts'
+import { missedAs, personHere, shownTo, type Here } from './here.ts'
 import { saveLive } from './live-change.ts'
 import type { Rooms } from './rooms.ts'
 import type { Watcher } from './watcher.ts'
@@ -232,29 +231,23 @@ export class Connection {
     this.#carefully(this.#watcher?.tick(this.#rooms.now))
   }
   unsure(): void {
-    if (this.#watcher !== undefined) {
-      this.#carefully(this.#watcher.ask(this.#rooms.now))
-      return
-    }
-    this.#unsure++
+    if (this.#watcher === undefined) this.#unsure++
     this.#carefully(this.check(1))
   }
   #carefully(work: Effect.Effect<void, Trouble> | undefined): void {
     if (work === undefined) return
-    const { report } = this.#rooms.world,
-      failed = (error: unknown): void => {
-        report(error)
-        this.end()
-      }
-    aside(failed, work)
+    aside((error) => {
+      this.#rooms.world.report(error)
+      this.end()
+    }, work)
   }
   check(sure = 0): Effect.Effect<void, Trouble> {
+    return Effect.suspend(
+      () => this.#watcher?.ask(this.#rooms.now) ?? Effect.andThen(this.#entering, this.#lookAgain(sure)),
+    )
+  }
+  #lookAgain(sure: number): Effect.Effect<void, Trouble> {
     return Effect.gen({ self: this }, function* () {
-      if (this.#watcher !== undefined) {
-        yield* this.#watcher.ask(this.#rooms.now)
-        return
-      }
-      yield* this.#entering
       const { here } = this
       if (here === undefined) {
         this.#unsure -= sure
@@ -267,19 +260,17 @@ export class Connection {
         (opened, _who, missed) => {
           this.#unsure -= sure
           if (this.#unsure !== 0) return
-          if (opened.role !== this.#role || opened.row.title !== this.#title)
+          const again = (): void => {
             this.#welcome(
               opened,
               missed?.filter((c) => c.revision > this.#revision),
             )
+          }
+          if (opened.role !== this.#role || opened.row.title !== this.#title) again()
           const later = this.#later
           this.#later = []
           for (const go of later) go()
-          if (opened.held.revision !== this.#revision)
-            this.#welcome(
-              opened,
-              missed?.filter((c) => c.revision > this.#revision),
-            )
+          if (opened.held.revision !== this.#revision) again()
         },
         this.#revision,
       )
@@ -294,12 +285,9 @@ export class Connection {
       { role, row, held } = opened
     if (here === undefined || role === undefined) return
     const isSame = held.revision === this.#revision,
-      mine = isSame ? [] : missed?.map((c) => ({ ...c, recorded: held.file.changeFor(c.recorded, role) }))
-    const shown = mine?.flatMap(({ recorded, ...c }) =>
-      recorded === 'open it again' ? [] : [this.#shown(here, role, { ...c, recorded })],
-    )
-    const reload =
-      shown === undefined || shown.length !== mine?.length || (this.#role !== undefined && this.#role !== role)
+      mine = isSame ? [] : missed,
+      shown = mine === undefined ? undefined : missedAs(here, role, held.file, mine)
+    const reload = shown === undefined || (this.#role !== undefined && this.#role !== role)
     this.#role = role
     this.#title = row.title
     this.#revision = held.revision
@@ -321,10 +309,6 @@ export class Connection {
         const by = this.#rooms.personAt(opened, hold.connection)
         if (by !== undefined) this.say({ kind: 'holding', place: hold.place, by })
       }
-  }
-  #shown({ who }: Here, role: Role, change: Change): Change {
-    const own = change.by === who.person_id && change.via === 'web' ? change : { ...change, changeId: '' }
-    return atLeast(role, 'editor') ? own : { ...own, says: '', undoes: [] }
   }
   follows(change: Change, file: OpenFile): boolean {
     const place = this.#place,
@@ -364,7 +348,7 @@ export class Connection {
     this.#revision = change.revision
     this.say({
       kind: 'changed',
-      change: this.#shown(here, role, { ...change, recorded }),
+      change: shownTo(here, role, { ...change, recorded }),
       ...(turn === undefined ? {} : { yours: turn }),
     })
   }
@@ -392,7 +376,7 @@ export class Connection {
         if (recorded !== 'open it again')
           this.say({
             kind: 'changed',
-            change: this.#shown(here, role, { ...answer.change, recorded }),
+            change: shownTo(here, role, { ...answer.change, recorded }),
             yours: message.turn,
           })
       }
@@ -405,14 +389,8 @@ export class Connection {
         this.say({ kind: 'held', turn })
         return
       }
-      this.say({
-        kind: 'refused',
-        turn,
-        refused: answer.refused,
-        message: answer.message,
-        place: text,
-        ...(answer.by === undefined ? {} : { by: answer.by }),
-      })
+      const { refused, message, by } = answer
+      this.say({ kind: 'refused', turn, refused, message, place: text, ...(by === undefined ? {} : { by }) })
     })
   }
 }

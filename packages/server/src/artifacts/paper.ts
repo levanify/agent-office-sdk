@@ -8,7 +8,7 @@ import type { Paper } from './workbench.ts'
 export const paperOf = Effect.fn('paperOf')(function* (
   work: Work,
   { row, draft }: About,
-  revision = draft?.revision ?? row.revision,
+  revision: number = draft?.revision ?? row.revision,
 ): Effect.fn.Return<Paper, Trouble> {
   const { organisation } = work.asking,
     main = draft?.began_at ?? revision,

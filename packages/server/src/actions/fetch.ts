@@ -19,7 +19,8 @@ import { carry, type Answer, type Call, type Carried } from './handler.ts'
 import { authorHistory } from './author-history.ts'
 import { history } from './past.ts'
 import { branchOf } from './which-draft.ts'
-import { comparison, now, picture, readingOf, view, type Input, type Found } from './file-reading.ts'
+import { now } from './where-from.ts'
+import { comparison, picture, readingOf, view, type Input, type Found } from './file-reading.ts'
 
 const dependentFiles = Effect.fn('dependentFiles')(function* (
   work: Work,

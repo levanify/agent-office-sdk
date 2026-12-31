@@ -17,7 +17,7 @@ interface Shape {
   readonly additionalProperties?: boolean | Shape | undefined
   readonly prefixItems?: readonly Shape[] | undefined
 }
-const Shape: Schema.Codec<Shape, unknown> = Schema.suspend(() =>
+const ShapeForm: Schema.Codec<Shape, unknown> = Schema.suspend(() =>
   giving({
     type: Schema.optional(Schema.Union([Schema.String, Schema.Array(Schema.String)])),
     description: Schema.optional(Schema.String),
@@ -26,13 +26,13 @@ const Shape: Schema.Codec<Shape, unknown> = Schema.suspend(() =>
     pattern: Schema.optional(Schema.String),
     minimum: Schema.optional(Schema.Finite),
     maximum: Schema.optional(Schema.Finite),
-    items: Schema.optional(Shape),
-    anyOf: Schema.optional(Schema.Array(Shape)),
-    oneOf: Schema.optional(Schema.Array(Shape)),
-    properties: Schema.optional(Schema.Record(Schema.String, Shape)),
+    items: Schema.optional(ShapeForm),
+    anyOf: Schema.optional(Schema.Array(ShapeForm)),
+    oneOf: Schema.optional(Schema.Array(ShapeForm)),
+    properties: Schema.optional(Schema.Record(Schema.String, ShapeForm)),
     required: Schema.optional(Schema.Array(Schema.String)),
-    additionalProperties: Schema.optional(Schema.Union([Schema.Boolean, Shape])),
-    prefixItems: Schema.optional(Schema.Array(Shape)),
+    additionalProperties: Schema.optional(Schema.Union([Schema.Boolean, ShapeForm])),
+    prefixItems: Schema.optional(Schema.Array(ShapeForm)),
   }),
 )
 export interface Described {
@@ -48,7 +48,7 @@ const worthAName = 30,
   mostChoices = 30,
   firstChoices = 14
 const shapeOf = (takes: Schema.Codec<unknown, unknown>): Shape =>
-  Schema.decodeUnknownSync(Shape)(jsonSchema(takes, 'input'))
+  Schema.decodeUnknownSync(ShapeForm)(jsonSchema(takes, 'input'))
 const partsOf = (s: Shape): readonly (readonly [string, Shape])[] => [
   ...Object.entries(s.properties ?? {}),
   ...[...(s.anyOf ?? []), ...(s.oneOf ?? []), ...(s.prefixItems ?? [])].map((x) => ['', x] as const),

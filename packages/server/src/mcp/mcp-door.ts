@@ -7,7 +7,6 @@ import type { Entered } from '../access/visitors.ts'
 import { actionCalled } from '../actions/handlers.ts'
 import { withPaperwork } from '../actions/paperwork.ts'
 import { perform, whoCalls, type Reply } from '../actions/perform.ts'
-import type { WorkTrouble } from '../artifacts/trouble.ts'
 import { bytesOf, refused } from '../http/answers.ts'
 import { bearerKey } from '../http/caller.ts'
 import type { Doors } from '../http/doors.ts'
@@ -126,7 +125,9 @@ const officeFor = (doors: Doors) => {
 export function mcpPage(doors: Doors): Page {
   const office = officeFor(doors),
     first = (): Refusal => refuse('no_session', 'Connect this app first')
-  const answer = Effect.fn('mcp')(function* (ask: Ask): Effect.fn.Return<Response, WorkTrouble> {
+  const answer = Effect.fn('mcp')(function* (
+    ask: Ask,
+  ): Effect.fn.Return<Response, Effect.Error<ReturnType<typeof perform>>> {
     const key = bearerKey(ask, doors),
       who = key === undefined ? first() : yield* whoCalls(doors.desk, { key })
     if (key === undefined || isRefusal(who)) return refused(isRefusal(who) ? who : first())

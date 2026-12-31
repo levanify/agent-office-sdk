@@ -1,9 +1,20 @@
 import { Effect, Stream } from 'effect'
-import * as buckets from '../store/db/bucket.ts'
-import * as lists from '../store/db/outside-list.ts'
-import * as scratch from '../store/db/scratch-database.ts'
-import * as stored from '../store/db/stored-file.ts'
-import * as takenAway from '../store/db/taken-away.ts'
+import { type Bucket as BucketInside, type BucketAt, type Listed, openBucket as bucketAt } from '../store/db/bucket.ts'
+import {
+  type Entry,
+  type Last,
+  type OutsidePlace as PlaceInside,
+  type Since,
+  type Taken,
+  outsideListIn as listIn,
+} from '../store/db/outside-list.ts'
+import { type ScratchDatabase as ScratchInside, scratchDatabase as scratchAt } from '../store/db/scratch-database.ts'
+import {
+  type FileStore as StoreInside,
+  filesInBucket as storeInBucket,
+  filesOnDisk as storeOnDisk,
+} from '../store/db/stored-file.ts'
+import { catchUp as catchingUp } from '../store/db/taken-away.ts'
 import { migrate as migrating } from '../store/db/migrate.ts'
 import { BucketRefused } from '../store/db/trouble.ts'
 import { readLicence as reading } from '../access/licence.ts'
@@ -15,7 +26,7 @@ export interface Bucket {
   readonly read: (key: string) => Promise<Uint8Array | undefined>
   readonly write: (key: string, bytes: Uint8Array | string) => Promise<void>
   readonly remove: (key: string) => Promise<void>
-  readonly list: (prefix: string, after?: string) => AsyncIterable<buckets.Listed>
+  readonly list: (prefix: string, after?: string) => AsyncIterable<Listed>
 }
 export interface FileStore {
   readonly put: (organisation: string, name: string, bytes: Uint8Array) => Promise<string>
@@ -25,18 +36,18 @@ export interface FileStore {
   readonly remove: (organisation: string, path: string) => Promise<void>
   readonly removeAll: (organisation: string) => Promise<void>
 }
-export interface OutsidePlace extends Omit<lists.OutsidePlace, 'bucket'> {
+export interface OutsidePlace extends Omit<PlaceInside, 'bucket'> {
   readonly bucket?: Bucket
 }
 export interface RecordPlace extends Omit<Place, 'outside'> {
   readonly outside: OutsidePlace
 }
 export interface OutsideList {
-  readonly add: (taken: readonly lists.Taken[], known: lists.Last) => Promise<lists.Last>
-  readonly since: (known: lists.Last) => Promise<lists.Since>
-  readonly lastOfEach: () => Promise<readonly lists.Entry[]>
+  readonly add: (taken: readonly Taken[], known: Last) => Promise<Last>
+  readonly since: (known: Last) => Promise<Since>
+  readonly lastOfEach: () => Promise<readonly Entry[]>
 }
-export interface ScratchDatabase extends Pick<scratch.ScratchDatabase, 'owner' | 'password'> {
+export interface ScratchDatabase extends Pick<ScratchInside, 'owner' | 'password'> {
   readonly ask: (text: string, values?: readonly unknown[]) => Promise<readonly Readonly<Record<string, unknown>>[]>
   readonly drop: () => Promise<void>
 }
@@ -51,15 +62,15 @@ const listed = <T>(ask: () => AsyncIterable<T>): Stream.Stream<T, BucketRefused>
     (error) => Stream.fromEffect(orBroken(error)),
   )
 
-export const bucketFrom = (bucket: Bucket): buckets.Bucket => ({
+export const bucketFrom = (bucket: Bucket): BucketInside => ({
   name: bucket.name,
   read: (key) => answered(() => bucket.read(key)),
   write: (key, bytes) => answered(() => bucket.write(key, bytes)),
   remove: (key) => answered(() => bucket.remove(key)),
   list: (prefix, after) => listed(() => bucket.list(prefix, after)),
 })
-export const openBucket = (at: buckets.BucketAt): Bucket => {
-  const bucket = buckets.openBucket(at)
+export const openBucket = (at: BucketAt): Bucket => {
+  const bucket = bucketAt(at)
   return {
     name: bucket.name,
     read: promised(bucket.read),
@@ -68,7 +79,7 @@ export const openBucket = (at: buckets.BucketAt): Bucket => {
     list: (prefix, after) => Stream.toAsyncIterable(bucket.list(prefix, after)),
   }
 }
-const storeOf = (files: stored.FileStore): FileStore => ({
+const storeOf = (files: StoreInside): FileStore => ({
   put: promised(files.put),
   putAt: promised(files.putAt),
   get: promised(files.get),
@@ -76,9 +87,9 @@ const storeOf = (files: stored.FileStore): FileStore => ({
   remove: promised(files.remove),
   removeAll: promised(files.removeAll),
 })
-export const filesOnDisk = (root: string): FileStore => storeOf(stored.filesOnDisk(root))
-export const filesInBucket = (bucket: Bucket): FileStore => storeOf(stored.filesInBucket(bucketFrom(bucket)))
-export function storageFrom(files: string | FileStore | null | undefined): string | stored.FileStore {
+export const filesOnDisk = (root: string): FileStore => storeOf(storeOnDisk(root))
+export const filesInBucket = (bucket: Bucket): FileStore => storeOf(storeInBucket(bucketFrom(bucket)))
+export function storageFrom(files: string | FileStore | null | undefined): string | StoreInside {
   if (typeof files === 'string') return files
   if (
     typeof files !== 'object' ||
@@ -100,7 +111,7 @@ export function storageFrom(files: string | FileStore | null | undefined): strin
     removeAll: (organisation) => answered(() => files.removeAll(organisation)),
   }
 }
-export const placeFrom = ({ list, number, bucket }: OutsidePlace): lists.OutsidePlace => ({
+export const placeFrom = ({ list, number, bucket }: OutsidePlace): PlaceInside => ({
   list,
   number,
   ...(bucket === undefined ? {} : { bucket: bucketFrom(bucket) }),
@@ -110,10 +121,10 @@ export const recordOf = (its: Parameters<typeof recordAt>[0]): RecordPlace => {
   return { ...rest, outside: { list: outside.list, number: outside.number } }
 }
 export const outsideListIn = (place: OutsidePlace): OutsideList => {
-  const list = lists.outsideListIn(placeFrom(place))
+  const list = listIn(placeFrom(place))
   return { add: promised(list.add), since: promised(list.since), lastOfEach: promised(list.lastOfEach) }
 }
-export const catchUp = promised((owner: string, place: OutsidePlace) => takenAway.catchUp(owner, placeFrom(place)))
+export const catchUp = promised((owner: string, place: OutsidePlace) => catchingUp(owner, placeFrom(place)))
 export const migrate = promised(migrating)
 export const readLicence = promised(reading)
 export const scratchDatabase = async (
@@ -121,6 +132,6 @@ export const scratchDatabase = async (
   password: string,
   report: (error: unknown) => void,
 ): Promise<ScratchDatabase> => {
-  const its = await Effect.runPromise(scratch.scratchDatabase(owner, password, report))
+  const its = await Effect.runPromise(scratchAt(owner, password, report))
   return { owner: its.owner, password: its.password, ask: promised(its.ask), drop: promised(() => its.drop) }
 }
