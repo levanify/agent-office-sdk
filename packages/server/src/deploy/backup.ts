@@ -2,10 +2,12 @@ import { createHash } from 'node:crypto'
 import { createReadStream } from 'node:fs'
 import { copyFile, mkdir, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
-import { Effect, Schema } from 'effect'
+import { ownData } from '@office/core'
+import { Effect, Schema, Stream } from 'effect'
 import { ifThere } from '../store/db/if-there.ts'
 import { atOneMoment } from '../store/db/one-moment.ts'
-import type { DatabaseTrouble } from '../store/db/trouble.ts'
+import { codeOf, DiskRefused, onDisk, wordsOf, type DatabaseTrouble } from '../store/db/trouble.ts'
+import { ours } from './ours.ts'
 import { dump, toolsInContainer, type PostgresTools } from './postgres-tools.ts'
 
 const Kept = Schema.Struct({
@@ -31,26 +33,37 @@ interface Printed {
   readonly size: number
   readonly print: string
 }
-export class CannotBackUp extends Schema.TaggedError<CannotBackUp>()('CannotBackUp', {
-  message: Schema.String,
-  reason: Schema.Literals(['not_empty', 'no_backup', 'incomplete']),
-}) {}
+export class CannotBackUp extends Schema.TaggedError<CannotBackUp, { readonly brand: unique symbol }>()(
+  'CannotBackUp',
+  {
+    message: Schema.String,
+    reason: Schema.Literals(['not_empty', 'no_backup', 'incomplete']),
+  },
+) {}
 export const firstOf = (paths: readonly string[]): string =>
   `${paths.slice(0, 5).join(', ')}${paths.length > 5 ? ` and ${paths.length - 5} more` : ''}`
 export const databaseFile = 'database.dump',
   filesFolder = 'files',
   listFile = 'backup.json'
 
-export const printOfFile = (file: string): Effect.Effect<Printed> =>
-  Effect.promise(async () => {
+const readBytes = ownData(Schema.instanceOf(Uint8Array))
+export const printOfFile = (file: string): Effect.Effect<Printed, DiskRefused> =>
+  Effect.suspend(() => {
     const hash = createHash('sha256')
-    let size = 0
-    for await (const part of createReadStream(file)) {
-      const bytes = Schema.decodeUnknownSync(Schema.instanceOf(Uint8Array))(part)
-      hash.update(bytes)
-      size += bytes.length
-    }
-    return { size, print: hash.digest('hex') }
+    return Stream.fromAsyncIterable(
+      createReadStream(file),
+      (cause) => new DiskRefused({ message: wordsOf(cause), code: codeOf(cause), cause }),
+    ).pipe(
+      Stream.runFold(
+        () => 0,
+        (size, part) => {
+          const bytes = readBytes(part)
+          hash.update(bytes)
+          return size + bytes.length
+        },
+      ),
+      Effect.map((size) => ({ size, print: hash.digest('hex') })),
+    )
   })
 export const isFile = (path: string): Effect.Effect<boolean> =>
   Effect.map(
@@ -61,16 +74,13 @@ const keep = Effect.fn('keep')(function* (
   from: string,
   to: string,
   path: string,
-): Effect.fn.Return<typeof Kept.Type | undefined> {
+): Effect.fn.Return<typeof Kept.Type | undefined, DiskRefused> {
   const at = join(to, path)
-  yield* Effect.promise(() => mkdir(dirname(at), { recursive: true }))
+  yield* onDisk(() => mkdir(dirname(at), { recursive: true }))
   if (!(yield* isFile(at))) {
-    const isCopied = yield* ifThere(async () => {
-      await copyFile(join(from, path), `${at}.part`)
-      return true
-    })
+    const isCopied = yield* ifThere(() => copyFile(join(from, path), `${at}.part`).then(() => true))
     if (isCopied !== true) return undefined
-    yield* Effect.promise(() => rename(`${at}.part`, at))
+    yield* onDisk(() => rename(`${at}.part`, at))
   }
   return { path, ...(yield* printOfFile(at)) }
 })
@@ -87,10 +97,10 @@ export const makeBackup = Effect.fn('makeBackup')(function* ({
     })
   const half = `${to}.unfinished`,
     dumped = join(half, databaseFile)
-  yield* Effect.promise(() => rm(half, { recursive: true, force: true }))
-  yield* Effect.promise(() => mkdir(join(half, filesFolder), { recursive: true, mode: 0o700 }))
+  yield* onDisk(() => rm(half, { recursive: true, force: true }))
+  yield* onDisk(() => mkdir(join(half, filesFolder), { recursive: true, mode: 0o700 }))
   for (let round = 1; ; round++) {
-    yield* Effect.promise(() => rm(dumped, { force: true }))
+    yield* onDisk(() => rm(dumped, { force: true }))
     const now = yield* atOneMoment(owner, (moment) => Effect.as(dump(tools, owner, moment.snapshot, dumped), moment)),
       kept: (typeof Kept.Type)[] = [],
       missing: string[] = []
@@ -112,9 +122,9 @@ export const makeBackup = Effect.fn('makeBackup')(function* ({
       database: yield* printOfFile(dumped),
       files: kept,
     }
-    yield* Effect.promise(() => writeFile(join(half, listFile), JSON.stringify(backup), { mode: 0o600, flush: true }))
-    yield* Effect.promise(() => rm(to, { recursive: true, force: true }))
-    yield* Effect.promise(() => rename(half, to))
+    yield* onDisk(() => writeFile(join(half, listFile), JSON.stringify(backup), { mode: 0o600, flush: true }))
+    yield* onDisk(() => rm(to, { recursive: true, force: true }))
+    yield* onDisk(() => rename(half, to))
     return backup
   }
 })
@@ -122,5 +132,5 @@ export const readBackup = Effect.fn('readBackup')(function* (from: string): Effe
   const text = yield* ifThere(() => readFile(join(from, listFile), 'utf8'))
   if (text === undefined)
     return yield* new CannotBackUp({ reason: 'no_backup', message: `There is no finished backup in ${from}` })
-  return Schema.decodeUnknownSync(Backup)(JSON.parse(text))
+  return yield* ours(Schema.decodeUnknownEffect(Schema.fromJsonString(Backup))(text))
 })

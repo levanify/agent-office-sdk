@@ -2,6 +2,7 @@ import { Effect } from 'effect'
 import { spawn } from 'node:child_process'
 import { createReadStream, createWriteStream } from 'node:fs'
 import { pipeline } from 'node:stream/promises'
+import { onDisk, type DiskRefused } from '../store/db/trouble.ts'
 import { passedOn } from './surroundings.ts'
 
 export interface PostgresTools {
@@ -26,7 +27,7 @@ const carryOut = (
   { program, first, settings }: PostgresTools,
   args: readonly string[],
   file: { readonly from: string } | { readonly to: string },
-): Effect.Effect<void> =>
+): Effect.Effect<void, DiskRefused> =>
   Effect.suspend(() => {
     const tool = spawn(program, [...first, ...args], {
         stdio: ['pipe', 'pipe', 'pipe'],
@@ -53,7 +54,7 @@ const carryOut = (
     })
     if ('from' in file) tool.stdout.resume()
     else tool.stdin.end()
-    const passing = Effect.promise(() =>
+    const passing = onDisk(() =>
       'from' in file
         ? pipeline(createReadStream(file.from), tool.stdin)
         : pipeline(tool.stdout, createWriteStream(file.to, { flags: 'wx', mode: 0o600, flush: true })),
@@ -64,7 +65,12 @@ const placeOf = (owner: string): readonly string[] => {
   const { username, pathname } = new URL(owner)
   return ['--username', username, '--dbname', pathname.slice(1)]
 }
-export const dump = (tools: PostgresTools, owner: string, snapshot: string, to: string): Effect.Effect<void> =>
+export const dump = (
+  tools: PostgresTools,
+  owner: string,
+  snapshot: string,
+  to: string,
+): Effect.Effect<void, DiskRefused> =>
   carryOut(tools, ['pg_dump', '--format', 'custom', '--snapshot', snapshot, ...placeOf(owner)], { to })
-export const load = (tools: PostgresTools, owner: string, from: string): Effect.Effect<void> =>
+export const load = (tools: PostgresTools, owner: string, from: string): Effect.Effect<void, DiskRefused> =>
   carryOut(tools, ['pg_restore', '--exit-on-error', '--single-transaction', ...placeOf(owner)], { from })

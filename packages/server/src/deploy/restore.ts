@@ -1,4 +1,4 @@
-import { Effect, Schema } from 'effect'
+import { DateTime, Effect, Schema } from 'effect'
 import { constants, copyFile, mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { basename, dirname, join, resolve } from 'node:path'
 import { makeAccounts, migrate, ownMigrations, type OtherDatabase } from '../store/db/migrate.ts'
@@ -18,7 +18,7 @@ import {
 } from '../store/db/restored.ts'
 import { knownIn } from '../store/db/taken-away.ts'
 import { ifThere } from '../store/db/if-there.ts'
-import type { DatabaseTrouble } from '../store/db/trouble.ts'
+import { onDisk, type DatabaseTrouble, type DiskRefused } from '../store/db/trouble.ts'
 import {
   databaseFile,
   filesFolder,
@@ -29,6 +29,7 @@ import {
   type Backup,
   type CannotBackUp,
 } from './backup.ts'
+import { orUndo } from './or-undo.ts'
 import { load, toolsInContainer, type PostgresTools } from './postgres-tools.ts'
 
 export interface RestoreOptions {
@@ -52,10 +53,13 @@ export interface Restored {
   readonly notKnown: readonly string[]
   readonly before: { readonly database: string; readonly files: string } | undefined
 }
-export class CannotRestore extends Schema.TaggedError<CannotRestore>()('CannotRestore', {
-  message: Schema.String,
-  reason: Schema.Literals(['damaged', 'incomplete', 'in_use', 'newer', 'no_folder', 'not_known']),
-}) {}
+export class CannotRestore extends Schema.TaggedError<CannotRestore, { readonly brand: unique symbol }>()(
+  'CannotRestore',
+  {
+    message: Schema.String,
+    reason: Schema.Literals(['damaged', 'incomplete', 'in_use', 'newer', 'no_folder', 'not_known']),
+  },
+) {}
 const unknown: Readonly<Record<Doubt, string>> = {
   'no list':
     'There is no record of what was taken away. It is the file that the server writes whenever somebody loses access or a file is deleted for good',
@@ -70,14 +74,14 @@ const unknown: Readonly<Record<Doubt, string>> = {
 const numberOf = (generation: string | undefined): number => Number(/^g(\d+)$/.exec(generation?.trim() ?? '')?.[1] ?? 0)
 const nextGeneration = Effect.fn('nextGeneration')(function* (file: string, known: readonly (string | undefined)[]) {
   const next = `g${Math.max(...[...known, yield* ifThere(() => readFile(file, 'utf8'))].map(numberOf)) + 1}`
-  yield* Effect.promise(() => mkdir(dirname(file), { recursive: true }))
-  yield* Effect.promise(() => writeFile(`${file}.part`, next, { flush: true }))
-  yield* Effect.promise(() => rename(`${file}.part`, file))
+  yield* onDisk(() => mkdir(dirname(file), { recursive: true }))
+  yield* onDisk(() => writeFile(`${file}.part`, next, { flush: true }))
+  yield* onDisk(() => rename(`${file}.part`, file))
   return next
 })
 const everyFile = Effect.fn('everyFile')(function* (
   folder: string,
-  go: (path: string, from: string) => Effect.Effect<void>,
+  go: (path: string, from: string) => Effect.Effect<void, DiskRefused>,
 ) {
   const entries = ((yield* ifThere(() => readdir(folder, { recursive: true, withFileTypes: true }))) ?? []).filter(
     (e) => e.isFile(),
@@ -92,8 +96,8 @@ const keepFilesOf = Effect.fn('keepFilesOf')(function* (files: string, kept: str
   yield* everyFile(resolve(files), (path, from) =>
     Effect.gen(function* () {
       const to = join(kept, path)
-      yield* Effect.promise(() => mkdir(dirname(to), { recursive: true }))
-      yield* Effect.promise(() => copyFile(from, to, constants.COPYFILE_FICLONE))
+      yield* onDisk(() => mkdir(dirname(to), { recursive: true }))
+      yield* onDisk(() => copyFile(from, to, constants.COPYFILE_FICLONE))
     }),
   )
 })
@@ -165,9 +169,9 @@ const bringBack = Effect.fn('bringBack')(function* ({
   for (const { path, print } of stored) {
     const at = join(files, path)
     if ((yield* isFile(at)) && (yield* printOfFile(at)).print === print) continue
-    yield* Effect.promise(() => mkdir(dirname(at), { recursive: true }))
-    yield* Effect.promise(() => copyFile(join(from, filesFolder, path), `${at}.part`))
-    yield* Effect.promise(() => rename(`${at}.part`, at))
+    yield* onDisk(() => mkdir(dirname(at), { recursive: true }))
+    yield* onDisk(() => copyFile(join(from, filesFolder, path), `${at}.part`))
+    yield* onDisk(() => rename(`${at}.part`, at))
   }
   const database = yield* putInPlace(owner, standby, stamp)
   return {
@@ -193,7 +197,9 @@ export const restoreBackup = Effect.fn('restoreBackup')(function* ({
   tools = toolsInContainer(),
 }: RestoreOptions): Effect.fn.Return<Restored, CannotBackUp | CannotRestore | DatabaseTrouble | OtherDatabase> {
   const backup = yield* readBackup(from),
-    stamp = new Date().toISOString().replace(/\D/g, '').slice(0, 14)
+    stamp = DateTime.formatIso(yield* DateTime.now)
+      .replace(/\D/g, '')
+      .slice(0, 14)
   for (const { name, its } of [
     { name: databaseFile, its: backup.database },
     ...backup.files.map((f) => ({ name: join(filesFolder, f.path), its: f })),
@@ -228,16 +234,16 @@ export const restoreBackup = Effect.fn('restoreBackup')(function* ({
     standby,
     stamp,
     state,
-  }).pipe(Effect.onError(() => Effect.orDie(dropStandby(owner, standby))))
+  }).pipe(orUndo(dropStandby(owner, standby)))
 })
 
 export const forgetBefore = Effect.fn('forgetBefore')(function* (owner: string, files: string) {
   const all = dirname(resolve(files)),
     start = `${basename(resolve(files))}-before-`,
-    folders = (yield* Effect.promise(() => readdir(all)))
+    folders = (yield* onDisk(() => readdir(all)))
       .filter((name) => name.startsWith(start) && /^\d{14}$/.test(name.slice(start.length)))
       .map((name) => join(all, name)),
     databases = yield* dropBefore(owner)
-  for (const folder of folders) yield* Effect.promise(() => rm(folder, { recursive: true }))
+  for (const folder of folders) yield* onDisk(() => rm(folder, { recursive: true }))
   return { databases, folders }
 })
