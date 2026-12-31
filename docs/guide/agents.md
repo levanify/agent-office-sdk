@@ -75,6 +75,8 @@ A chat app without MCP Apps gets the same answer as text, with a link. One that 
    Every place in one call means the file as you read it. If the first edit of a call inserts two rows above row 14, `A16` in the second edit is still the cell that was `A16` before the call. To reach a row that the same call inserts, name it with `as`, or send a second call.
 3. If somebody else changed what you read in the meantime, the edit is refused, and the reply names every place, who changed it and how. Read again and decide again. Your own edits of the same request never count against you, because their replies told you what moved.
 
+Prefer the slide or paragraph ID from your read. If the outline gives Costs the ID `p_257`, use `p_257/Title 1`. For a paragraph, use its returned ID directly. An insertion can turn Slide 2 into Slide 3. An edit using the revision you read can still reach the original. Its reply can report the shift. If a later number would target something else, the server refuses the whole call. Read the outline or cells again with the latest `seen`, then retry with a new `changeId`. After your own move, use the new positions in the reply.
+
 The reply of an edit says what matters first:
 
 | Field | What it holds |
