@@ -138,8 +138,11 @@ export class SpacePlanner {
     }
     if (plot.kind !== 'axes') throw new Error('This kind has no axes')
     const percent = isPercent(plot, on),
-      own = plot.groups.find((g) => g.on === on)?.series[0].values.format,
-      format = percent && axes.y.format?.linked !== false ? '0%' : formatOf(axes.y.format, own)
+      lead = plot.groups.find((g) => g.on === on),
+      format =
+        lead?.stack === 'percent' && axes.y.format?.linked !== false
+          ? '0%'
+          : formatOf(axes.y.format, lead?.series[0].values.format)
     const scale = numberScale(
         axes.y,
         { extent: valueExtent(plot, on, axes.y.log !== undefined, blanks), percent, apart: false },
