@@ -68,12 +68,17 @@ else {
   }
   const problems: Problem[] = [],
     summary = process.env['GITHUB_STEP_SUMMARY'],
-    { xml, inventory, failed } = await execute(root, files, workers, true, (found) => problems.push(...found)).finally(
-      async () => {
-        for (const problem of problems) process.stdout.write(asAnnotation(problem))
-        if (problems.length > 0 && summary !== undefined) await appendFile(summary, asSummary(problems))
-      },
-    )
+    { xml, inventory, failed } = await execute(
+      root,
+      files,
+      workers,
+      true,
+      (found) => problems.push(...found),
+      values.share === undefined ? {} : knownSeconds(root),
+    ).finally(async () => {
+      for (const problem of problems) process.stdout.write(asAnnotation(problem))
+      if (problems.length > 0 && summary !== undefined) await appendFile(summary, asSummary(problems))
+    })
   if (failed) throw new Error('Test process failed')
   if (!speed) await requireBaseline(root, inventory, files.length === all.length ? 'every file' : files)
   if (report !== undefined) await writeFile(report, xml, { flag: 'wx', mode: 0o600 })
