@@ -101,14 +101,16 @@ describe('a copy whose original its author changes before others hear of it', ()
     ['a slide and its chart', { edit: 'duplicateSlide', slide: 'Slide 3' }, { edit: 'setChartData', chart, data }],
     ['a chart', { edit: 'copyShapes', shapes: [chart], to: 'Slide 2' }, { edit: 'setChartData', chart, data }],
   ]
-  for (const [name, copy, change] of cases)
-    it(`E08 leaves the same file when both are taken back and done again: ${name}`, () => {
+  it('E08 leaves the same file when a copy and a change of its original are taken back and done again [cap:CMD-DECK-DUPLICATE-SLIDE]', () => {
+    const unlike = cases.flatMap(([name, copy, change]) => {
       const file = new TryDeck(uploaded),
         copied = file.does(copy),
         changed = file.does(change),
         after = file.save()
       for (const done of [changed, copied]) file.shared.takeBack(done)
       for (const done of [copied, changed]) file.shared.replay(done)
-      expect(Buffer.compare(file.save(), after)).toBe(0)
+      return Buffer.compare(file.save(), after) === 0 ? [] : [name]
     })
+    expect(unlike).toEqual([])
+  })
 })

@@ -608,8 +608,13 @@
       "reason": "helper"
     },
     {
+      "path": "packages/checks/src/long-runs/made-to-fail.ts",
+      "digest": "f879cd9d20cd2d6ad26abbf8c03a7bd70bf5ad819e1296605d5e968f315f5d07",
+      "reason": "helper"
+    },
+    {
       "path": "packages/checks/src/long-runs/making-shorter.test.ts",
-      "digest": "7c3a4f84cecdd41d72f8657d2efd5fda4a0d4d218d63d53709fc66044743b1b9",
+      "digest": "5aff98fbae9a5097ff52ea9f99b7e042f872ed311c6b444b9e7db82d0a32ff8b",
       "reason": "test"
     },
     {
