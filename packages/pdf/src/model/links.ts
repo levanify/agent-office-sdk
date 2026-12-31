@@ -4,12 +4,12 @@ import { Target } from './outline.ts'
 
 export const LinkId = lastingId('PdfLink', 'l_')
 export type LinkId = typeof LinkId.Type
-const destination = taking({ id: LinkId, target: Schema.Int.check(Schema.isGreaterThan(0)) })
+const destination = record({ id: LinkId, target: Schema.Int.check(Schema.isGreaterThan(0)) })
 export const Destination = destination
 export const LinkCommand = taking({ ...destination.fields, edit: Schema.Literal('setLinkTarget') })
 export const Retarget = record({ id: LinkId, before: Target, after: Target })
 export type Retarget = typeof Retarget.Type
-export const SetLinkTarget = taking({ ...destination.fields, revision: Schema.Natural })
+export const SetLinkTarget = record({ ...destination.fields, revision: Schema.Natural })
 export type SetLinkTarget = typeof SetLinkTarget.Encoded
 export interface PageLink {
   readonly id: LinkId

@@ -1,17 +1,17 @@
 import type { BatesUpdate, Labels } from './bates.ts'
 import type { Stamps, StampUpdate } from './watermark.ts'
-import { taking, Amount, lastingText, record, refuse, type Refusal } from '@office/core'
+import { listOf, taking, Amount, lastingText, record, refuse, type Refusal } from '@office/core'
 import { Schema } from 'effect'
 import { dimensions, type PageSpace } from './page-space.ts'
 const id = Schema.String.check(Schema.isPattern(/^[1-9][0-9]{0,4} 0 R$/))
-const ids = Schema.Array(id).check(Schema.isMinLength(1), Schema.isMaxLength(1000))
+const ids = listOf(id).check(Schema.isMinLength(1), Schema.isMaxLength(1000))
 export const PageSelection = Schema.Union([Schema.Literal('all'), ids])
 const text = Schema.String.check(Schema.isMaxLength(120), Schema.isPattern(/^[ -~]*$/))
 const number = taking({
   start: Schema.Int.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(999990000)),
   padding: Schema.Int.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(9)),
 })
-const command = taking({ pages: PageSelection, header: text, footer: text, number })
+const command = record({ pages: PageSelection, header: text, footer: text, number })
 export const Furniture = command
 export const FurnitureCommand = taking({ ...command.fields, edit: Schema.Literal('pageFurniture') })
 export const PageFurniture = taking({ ...command.fields, revision: Schema.Natural })
@@ -20,7 +20,7 @@ const reference = lastingText('PageReference', 10, /^[1-9][0-9]{0,4} 0 R$/)
 const label = lastingText('RunningLabel', 120, /^[ -~]*$/)
 export const FurniturePages = Schema.Union([
   Schema.Literal('all'),
-  Schema.Array(reference).check(Schema.isMinLength(1), Schema.isMaxLength(1000)),
+  listOf(reference).check(Schema.isMinLength(1), Schema.isMaxLength(1000)),
 ])
 export const Template = record({
   pages: FurniturePages,

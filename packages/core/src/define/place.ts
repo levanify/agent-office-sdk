@@ -15,7 +15,10 @@ export const Touch = Schema.Union([
   record({ writes: Place, what: Schema.Literals(what) }),
   record({ uses: Place, what: Schema.Literals(what) }),
   record({
-    opens: Schema.Tuple([Schema.Union([Schema.Literal('start'), Place]), Schema.Union([Schema.Literal('end'), Place])]),
+    opens: Schema.Tuple([
+      Schema.Union([Schema.Literal('start'), Place]),
+      Schema.Union([Schema.Literal('end'), Place]),
+    ]).annotate({ readOnly: true }),
   }),
   record({ joins: Place }),
 ])

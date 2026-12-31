@@ -1,4 +1,5 @@
 import {
+  listOf,
   oneBy,
   isCalendarDate,
   readAs,
@@ -34,7 +35,7 @@ export const box = record({
   width: coordinate.check(Schema.isGreaterThanOrEqualTo(48)),
   height: coordinate.check(Schema.isGreaterThanOrEqualTo(18)),
 })
-export const penPaths = Schema.Array(Schema.Array(point).check(Schema.isMinLength(2), Schema.isMaxLength(512))).check(
+export const penPaths = listOf(listOf(point).check(Schema.isMinLength(2), Schema.isMaxLength(512))).check(
   Schema.isMinLength(1),
   Schema.isMaxLength(16),
 )
@@ -58,7 +59,7 @@ const pen = record({
   color: color.pipe(Schema.decodeTo(lastingText('PdfInkColor', 7))),
   width: width.pipe(Schema.decodeTo(Amount)),
 })
-const paths = Schema.Array(Schema.Array(sample).check(Schema.isMinLength(2), Schema.isMaxLength(512))).check(
+const paths = listOf(listOf(sample).check(Schema.isMinLength(2), Schema.isMaxLength(512))).check(
   Schema.isMinLength(1),
   Schema.isMaxLength(16),
 )

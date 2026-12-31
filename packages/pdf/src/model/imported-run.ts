@@ -12,7 +12,7 @@ const edit = taking({
   end: Schema.Int.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(4096)),
   replacement: Literal,
 })
-export const EditText = taking({ ...edit.fields, revision: Schema.Natural })
+export const EditText = record({ ...edit.fields, revision: Schema.Natural })
 export type EditText = typeof EditText.Encoded
 export const RunUpdate = record({ runId: RunId, before: Literal, after: Literal })
 export type RunUpdate = typeof RunUpdate.Type

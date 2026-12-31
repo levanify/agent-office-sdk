@@ -1,4 +1,4 @@
-import { oneBy, Amount, lastingId, lastingText, record, refuse } from '@office/core'
+import { listOf, oneBy, Amount, lastingId, lastingText, record, refuse } from '@office/core'
 import { Schema } from 'effect'
 
 export const LineId = lastingId('PdfLine', 't_').check(Schema.makeFilter((id) => /^t_\d{1,6}x\d{1,6}$/.test(id)))
@@ -22,7 +22,7 @@ const size = Schema.Finite.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLess
 const color = lastingText('PdfTextColor', 7, /^#[0-9A-F]{6}$/)
 const reference = lastingText('PdfContentPage', 10, /^[1-9][0-9]{0,4} 0 R$/)
 const words = lastingText('PdfPageText', 20000)
-const matrix = Schema.Array(point).check(Schema.isBetweenLength(6, 6))
+const matrix = listOf(point).check(Schema.isBetweenLength(6, 6))
 const part = Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(1)).pipe(
   Schema.decodeTo(Amount),
 )
@@ -34,14 +34,14 @@ export const PictureData = lastingText('PdfPictureData', 24_000_000, /^[A-Za-z0-
 const LineChange = record({
   kind: Schema.Literal('line'),
   page: reference,
-  objects: Schema.Array(Amount).check(Schema.isMinLength(1), Schema.isMaxLength(5000)),
+  objects: listOf(Amount).check(Schema.isMinLength(1), Schema.isMaxLength(5000)),
   before: words,
   after: Schema.NullOr(
     record({ text: words, face: Schema.NullOr(Face), size, color, move: record({ x: point, y: point }) }),
   ),
 })
 const Like = record({
-  objects: Schema.Array(Amount).check(Schema.isMinLength(1), Schema.isMaxLength(5000)),
+  objects: listOf(Amount).check(Schema.isMinLength(1), Schema.isMaxLength(5000)),
   move: record({ x: point, y: point }),
 })
 const NewText = record({
@@ -82,7 +82,7 @@ export type PictureChange = typeof PictureChange.Type
 export type NewPicture = typeof NewPicture.Type
 export type ContentEdit = typeof ContentEdit.Type
 export const ContentStep = record({
-  edits: Schema.Array(ContentEdit).check(Schema.isMinLength(1), Schema.isMaxLength(5000)),
+  edits: listOf(ContentEdit).check(Schema.isMinLength(1), Schema.isMaxLength(5000)),
 })
 export type ContentStep = typeof ContentStep.Type
 

@@ -22,7 +22,7 @@ const destination = oneBy('kind', [
   taking({ kind: Schema.Literal('named'), name, page: Schema.optional(page) }),
   taking({ kind: Schema.Literal('web'), url: web }),
 ])
-export const SetPdfLink = taking({
+export const SetPdfLink = record({
   revision: Schema.Natural,
   id: Schema.optional(LinkId),
   page,

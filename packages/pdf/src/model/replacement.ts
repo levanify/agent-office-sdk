@@ -1,10 +1,10 @@
-import { taking, readAs, isRefusal, nonEmpty, record, refuse, type Refusal } from '@office/core'
+import { listOf, taking, readAs, isRefusal, nonEmpty, record, refuse, type Refusal } from '@office/core'
 import { Result, Schema } from 'effect'
 import { quad, type Quad } from './glyph.ts'
 import { Literal, RunId, RunUpdate, width, type RunReader, type SourceRun } from './imported-run.ts'
 
 const text = Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(256), Schema.isPattern(/^[ -~]+$/))
-const options = taking({
+const options = record({
   query: text,
   replacement: text,
   policy: Schema.Literals(['next', 'all']),
@@ -19,7 +19,7 @@ const options = taking({
 export const ReplaceQuery = options
 export type ReplaceQuery = typeof ReplaceQuery.Encoded
 const n = Schema.Finite,
-  rectangle = Schema.Tuple([n, n, n, n, n, n, n, n])
+  rectangle = Schema.Tuple([n, n, n, n, n, n, n, n]).annotate({ readOnly: true })
 export const hit = record({
   runId: RunId,
   page: Schema.Int.check(Schema.isGreaterThan(0)),
@@ -29,15 +29,15 @@ export const hit = record({
   font: Schema.String.check(Schema.isMaxLength(32)),
   size: n,
   advance: n,
-  quads: Schema.Array(rectangle).check(Schema.isMinLength(1), Schema.isMaxLength(256)),
+  quads: listOf(rectangle).check(Schema.isMinLength(1), Schema.isMaxLength(256)),
 })
 type Hit = typeof hit.Type
 const reviewed = taking({
   ...options.fields,
   scope: Schema.Literal('imported'),
-  hits: Schema.Array(hit).check(Schema.isMinLength(1), Schema.isMaxLength(1024)),
+  hits: listOf(hit).check(Schema.isMinLength(1), Schema.isMaxLength(1024)),
 })
-export const ReplacePlan = taking({ ...reviewed.fields, revision: Schema.Natural })
+export const ReplacePlan = record({ ...reviewed.fields, revision: Schema.Natural })
 export type ReplacePlan = typeof ReplacePlan.Encoded
 export const Batch = nonEmpty(RunUpdate).check(Schema.makeFilter((updates) => updates.length <= 1024))
 export type Batch = typeof Batch.Type

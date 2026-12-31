@@ -1,3 +1,4 @@
+import { listOf } from './ids.ts'
 import { oneBy } from './one-by.ts'
 import { Schema } from 'effect'
 import { taking, giving } from './action.ts'
@@ -26,8 +27,8 @@ export const foldCommand = taking({
 }).pipe(Schema.decodeTo(steps))
 export const foldScreen = giving({
   revision: version,
-  visible: Schema.Array(heading),
-  folded: Schema.Array(heading),
+  visible: listOf(heading),
+  folded: listOf(heading),
   canUndo: Schema.Boolean,
   canRedo: Schema.Boolean,
 })

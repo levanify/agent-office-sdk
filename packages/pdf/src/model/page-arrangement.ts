@@ -2,6 +2,7 @@ import type { Design } from './widget-design.ts'
 import type { ContentStep } from './page-content.ts'
 import type { FillChange, FormField } from './form-field.ts'
 import {
+  listOf,
   oneBy,
   taking,
   readAs,
@@ -19,20 +20,20 @@ import {
 import { Result, Schema } from 'effect'
 
 const id = Schema.String.check(Schema.isPattern(/^[1-9][0-9]{0,4} 0 R$/))
-const ids = Schema.Array(id).check(Schema.isMinLength(1), Schema.isMaxLength(1000))
-const box = Schema.Array(
+const ids = listOf(id).check(Schema.isMinLength(1), Schema.isMaxLength(1000))
+const box = listOf(
   Schema.Finite.check(Schema.isGreaterThanOrEqualTo(-1000000), Schema.isLessThanOrEqualTo(1000000)),
 ).check(Schema.isBetweenLength(4, 4))
-const physical = taking({
+const physical = record({
   ids,
   media: box,
   crop: box,
   scale: Schema.Finite.check(Schema.isGreaterThan(0), Schema.isLessThanOrEqualTo(75000)),
 })
 export const Boxes = physical
-const turn = taking({ ids, angle: Schema.Literals([0, 90, 180, 270]) })
-const move = taking({ ids, before: Schema.NullOr(id) })
-const remove = taking({
+const turn = record({ ids, angle: Schema.Literals([0, 90, 180, 270]) })
+const move = record({ ids, before: Schema.NullOr(id) })
+const remove = record({
   ids,
   destinationPolicy: Schema.Union([Schema.Literal('reject'), taking({ redirect: id })]),
 })
@@ -59,10 +60,10 @@ export type Arrangement = PageBoxes | RotatePages | MovePages | DeletePages
 const reference = lastingText('PageReference', 10, /^[1-9][0-9]{0,4} 0 R$/)
 const identity = record({ id: reference, angle: Amount })
 const saved = Object.freeze({
-  ids: Schema.Array(reference).check(Schema.isMinLength(1), Schema.isMaxLength(1000)),
-  prior: Schema.Array(identity).check(Schema.isMinLength(1), Schema.isMaxLength(10000)),
+  ids: listOf(reference).check(Schema.isMinLength(1), Schema.isMaxLength(1000)),
+  prior: listOf(identity).check(Schema.isMinLength(1), Schema.isMaxLength(10000)),
 })
-const dimensions = Schema.Array(Amount).check(Schema.isBetweenLength(4, 4))
+const dimensions = listOf(Amount).check(Schema.isBetweenLength(4, 4))
 export const Boxed = record({ ...saved, media: dimensions, crop: dimensions, scale: Amount })
 export type Boxed = typeof Boxed.Type
 export const Turned = record({
@@ -78,7 +79,7 @@ export const Removed = record({ ...saved, redirect: Schema.NullOr(reference) })
 export type PageChange = Boxed | typeof Turned.Type | typeof Moved.Type | typeof Removed.Type
 const data = Schema.NullOr(lastingText('PageDictionaryBytes', 24_000_000, /^[a-zA-Z0-9+/]*={0,2}$/))
 export const PagePatch = record({
-  parts: Schema.Array(record({ number: Amount, from: data, to: data })).check(Schema.isMaxLength(50000)),
+  parts: listOf(record({ number: Amount, from: data, to: data })).check(Schema.isMaxLength(50000)),
 })
 export type PagePatch = typeof PagePatch.Type
 export type Transition = PageChange | PagePatch | FillChange | Design | ContentStep

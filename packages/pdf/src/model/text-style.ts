@@ -1,4 +1,4 @@
-import { taking, Amount, lastingText, record } from '@office/core'
+import { listOf, taking, Amount, lastingText, record } from '@office/core'
 import { Schema, SchemaTransformation } from 'effect'
 import { rows, type Flow } from './text-flow.ts'
 import { Target } from './outline.ts'
@@ -9,7 +9,7 @@ const boundary = Schema.Int.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLes
 const weight = Schema.Literals(['normal', 'bold'])
 export const Ink = lastingText('PdfInk', 7, /^#[a-f0-9]{6}$/)
 const style = record({ start: boundary, end: boundary, font: Schema.Literal('Courier'), weight, color: Ink })
-export const Styles = Schema.Array(style).check(Schema.isMinLength(1), Schema.isMaxLength(128))
+export const Styles = listOf(style).check(Schema.isMinLength(1), Schema.isMaxLength(128))
 export type Style = typeof style.Type
 const change = taking({
   id: Target,
@@ -19,7 +19,7 @@ const change = taking({
   weight,
   color: Schema.String.pipe(Schema.decodeTo(Ink, SchemaTransformation.toLowerCase())),
 })
-export const SetTextStyle = taking({ ...change.fields, revision: Schema.Natural })
+export const SetTextStyle = record({ ...change.fields, revision: Schema.Natural })
 export type SetTextStyle = typeof SetTextStyle.Encoded
 interface StyledText {
   readonly text: string
