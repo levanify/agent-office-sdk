@@ -1,0 +1,11 @@
+{
+  "id": "TC11",
+  "kind": "red",
+  "build": "38510fca5a48096fa5e17eb0922bd0a7ff1520dd",
+  "run": "bun test --timeout=120000 packages/checks/src/charts/negative-label-offset.test.ts",
+  "fixture": "H14 moves the loss below the column and the gain above it [cap:TC11]",
+  "expected": "expect(",
+  "actual": "AssertionError: expect(received).toBeCloseTo(expected, precision)\n\nExpected: 19.8\nReceived: -19.80000000000001\n\nExpected precision: 6\nExpected difference: < 0.0000005\nReceived difference: 39.60000000000001",
+  "file": "packages/checks/src/charts/negative-label-offset.test.ts",
+  "title": "H14 moves the loss below the column and the gain above it [cap:TC11]"
+}

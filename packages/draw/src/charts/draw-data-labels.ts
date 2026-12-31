@@ -23,6 +23,7 @@ export function labelPosition(all: Labels, own: PointLabel | undefined, usual: s
 
 export interface Asked {
   readonly barEdge?: boolean
+  readonly mirrored?: { readonly x: boolean; readonly y: boolean }
   readonly x: number
   readonly y: number
   readonly across: Side
@@ -214,7 +215,11 @@ export class LabelPainter {
       written,
       look,
       turn: style.turned ?? 0,
-      at: { ...usual, x: x + (dx ?? 0) * this.#whole.width, y: y + (dy ?? 0) * this.#whole.height },
+      at: {
+        ...usual,
+        x: x + (dx ?? 0) * this.#whole.width * (usual.mirrored?.x === true ? -1 : 1),
+        y: y + (dy ?? 0) * this.#whole.height * (usual.mirrored?.y === true ? -1 : 1),
+      },
       moved: dx !== undefined || dy !== undefined,
       place: placed,
     }
