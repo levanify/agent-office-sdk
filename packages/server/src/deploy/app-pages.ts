@@ -21,7 +21,7 @@ const headers = {
   'content-type': 'text/html; charset=UTF-8',
   'content-security-policy': rules,
   'cache-control': 'no-cache',
-}
+} as const
 
 export const appPages = (folder: string): readonly Page[] => {
   const first = Effect.promise(() => readFile(join(folder, 'index.html'), 'utf8'))

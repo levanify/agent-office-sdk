@@ -1,28 +1,9 @@
 // The map of the codebase. A path says what a file is, where it runs and what it may use, and the rules read that from here.
 // Adding a kind of file means adding one line. A file that fits no line is refused.
-/** The one register of packages, lowest first. In the product each package names its own group, so adding an artifact type changes nothing here. */
-export const layers = [
-  ['core'],
-  ['ooxml'],
-  ['draw'],
-  ['sheet', 'deck', 'doc', 'pdf'],
-  ['server', 'react', 'office-addins'],
-  ['app', 'plugin'],
-]
-const types = `(${[...layers[2], ...layers[3]].join('|')})`
-export const engines = new Set([...layers[0], ...layers[1], ...layers[2], ...layers[3], 'office-addins'])
-const actionKinds = ['reads', 'readsParts', 'writes', 'finds', 'makes', 'undoes', 'personOnly', 'needsPerson']
-const place = (path, holds, runs, uses, more = {}) => ({
-  path,
-  pattern: new RegExp(
-    `^${path.replaceAll('.', '\\.').replace('{type}', types).replaceAll('*', '[a-z0-9-]+')}(\\.hot|\\.data|\\.cases|\\.test)?\\.tsx?$`,
-  ),
-  folder: path.replace(/^packages\/([\w-]+|\{type\})\/src\//, '').replace(/(\/?\*)+$/, ''),
-  holds,
-  runs,
-  uses,
-  ...more,
-})
+import { actionKinds, layers, place } from './register.mjs'
+import { serverPlaces } from './server-places.mjs'
+
+export { engines, layers } from './register.mjs'
 const checked = [
   'access',
   'beside-chat',
@@ -48,13 +29,11 @@ export const libraries = new Set([
   '@embedpdf/pdfium',
   '@modelcontextprotocol/client',
   '@modelcontextprotocol/ext-apps',
-  '@modelcontextprotocol/sdk',
   '@napi-rs/canvas',
   '@supabase/supabase-js',
   'effect',
   'fflate',
   'harfbuzzjs',
-  'hono',
   'jose',
   'linebreak',
   'pdfkit',
@@ -333,79 +312,7 @@ export const places = [
   place('packages/react/src/in-chat/states/*', 'everything the view inside a chat app can be doing', 'anywhere', [], {
     one: ['defineStates'],
   }),
-  place('packages/server/src/store/db/*', 'the connection, and running something in one transaction', 'server', [], {
-    database: true,
-  }),
-  place('packages/server/src/store/*', 'the queries of one database table', 'server', ['store/db'], { table: true }),
-  place(
-    'packages/server/src/store/together/*',
-    'one change that needs several tables, such as deleting a folder',
-    'server',
-    ['store', 'store/db'],
-  ),
-  place(
-    'packages/server/src/access/*',
-    'who is signed in, and what they may open',
-    'server',
-    ['store', 'store/together'],
-    { host: true },
-  ),
-  place('packages/server/src/search/*', 'finding places, within what a person may see', 'server', ['store', 'access']),
-  place('packages/server/src/live/*', 'live connections', 'server', ['store', 'store/together', 'access', 'artifacts']),
-  place('packages/server/src/jobs/*', 'background work', 'server', [
-    'store',
-    'store/together',
-    'access',
-    'search',
-    'live',
-    'artifacts',
-    'pictures',
-  ]),
-  place('packages/server/src/pictures/*', 'turning pages into a PDF or a picture', 'server', ['store'], { host: true }),
-  place('packages/server/src/signatures/*', 'checking the digital signature that a file arrived with', 'server', [], {
-    parts: true,
-  }),
-  place(
-    'packages/server/src/artifacts/*',
-    'the open files, and the one path on which a change is judged and saved',
-    'server',
-    ['store', 'store/together', 'store/db', 'access', 'pictures', 'signatures'],
-  ),
-  place('packages/server/src/plans/*', 'trials, limits and payment', 'server', ['store', 'store/together'], {
-    payment: true,
-  }),
-  place('packages/server/src/actions/*', 'carrying out one action', 'server', [
-    'store',
-    'store/together',
-    'access',
-    'search',
-    'live',
-    'jobs',
-    'plans',
-    'artifacts',
-    'pictures',
-  ]),
-  place(
-    'packages/server/src/contract/*',
-    'turning old requests into new ones, and new replies into old ones',
-    'server',
-    [],
-  ),
-  place('packages/server/src/http/*', 'the HTTP door', 'server', [
-    'actions',
-    'contract',
-    'access',
-    'live',
-    'artifacts',
-  ]),
-  place('packages/server/src/mcp/*', 'the MCP door', 'server', ['actions', 'contract', 'access', 'http']),
-  place(
-    'packages/server/src/deploy/*',
-    'putting the pieces together, and starting them in one kind of place',
-    'server',
-    'all',
-    { host: true, database: true },
-  ),
+  ...serverPlaces,
   place('app/src/web/main', 'where the page of our own app begins', 'browser', 'all', { page: true }),
   place('app/src/web/in-chat/main', 'where the page of our view inside a chat app begins', 'browser', 'all', {
     page: true,

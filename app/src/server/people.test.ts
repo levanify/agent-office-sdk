@@ -4,7 +4,6 @@ import { join } from 'node:path'
 import { CannotStart } from '@office/server'
 import { describe, expect, it } from 'vitest'
 import { Effect, Result } from 'effect'
-import { Respond } from '@agent-access/client/effect'
 import type { Environment } from './environment.ts'
 import { peopleHere as choosing } from './people.ts'
 
@@ -54,7 +53,10 @@ describe('who the people of a server are', () => {
           )
       expect(Result.isSuccess(await asks(given ?? ''))).toBe(true)
       const refused = await asks('guessed')
-      expect(Result.isFailure(refused) ? refused.failure : undefined).toBeInstanceOf(Respond)
+      expect(Result.isFailure(refused) ? refused.failure : undefined).toMatchObject({
+        _tag: 'Respond',
+        response: { status: 401 },
+      })
     }))
   it('P01 does not start for others before it is told who they are, and takes one answer only', () =>
     inFolder(async (files) => {

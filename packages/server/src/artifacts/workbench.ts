@@ -1,3 +1,4 @@
+import { promisedPicture } from '../promises/painting.ts'
 import { Effect } from 'effect'
 import { mergeFiles } from './merge-files.ts'
 import { pdfFiles } from './pdf-files.ts'
@@ -318,7 +319,7 @@ export class Workbench {
                   : {
                       renderer: {
                         fonts: painter.fonts,
-                        picture: (pages, index) => Effect.runPromise(painter.picture(pages, index)),
+                        picture: promisedPicture(painter),
                       },
                     }),
               })

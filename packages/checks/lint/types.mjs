@@ -28,7 +28,7 @@ const isBytes = (name) => /^(Big)?(Int|Uint|Float)\d+(Clamped)?Array$/.test(name
 const still = new Set(['RegExp', 'Error', 'String', 'Number', 'Boolean', 'Symbol', 'Function', 'URL'])
 const holding = new Set(['ReadonlyArray', 'ReadonlyMap', 'ReadonlySet', 'Promise', 'PromiseLike'])
 const made =
-  /^packages\/(core\/src\/define|server\/src\/store\/db)\/|^packages\/sheet\/src\/values\/define-function\.ts$|^node_modules\/(effect\/dist\/(schema\w*|layer|config|schedule|duration|option|result|redacted)\.d\.ts|@types\/react\/)/i
+  /^packages\/(core\/src\/define|server\/src\/store\/db)\/|^packages\/sheet\/src\/values\/define-function\.ts$|^node_modules\/(effect\/dist\/(schema\w*|effect|layer|config|schedule|duration|option|result|redacted)\.d\.ts|@types\/react\/)/i
 
 export async function inGroups(items, ask) {
   const answers = []
@@ -168,7 +168,7 @@ export async function openExamples(root, examples) {
   const paths = {
     '@office/*/editor': [`${root}packages/*/src/editor/public.ts`],
     '@office/*': [`${root}packages/*/src/public.ts`],
-    effect: [`${root}packages/core/node_modules/effect`],
+    effect: [`${root}packages/core/node_modules/effect/dist/index.d.ts`],
   }
   const made = await api.createSnapshot({
     fileSystem: createFileSystemLayer(written),

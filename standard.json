@@ -1,14 +1,13 @@
 {
   "maxLines": {
     "experiments/calculation/calc.mjs": 1081,
-    "packages/checks/lint/places.mjs": 522,
-    "packages/checks/lint/rules.mjs": 1546,
+    "packages/checks/lint/rules.mjs": 1108,
     "packages/checks/run/deck-through-server.mjs": 836,
     "packages/checks/run/doc-through-server.mjs": 647,
     "packages/checks/run/sheet-through-server.mjs": 1031,
-    "packages/checks/src/beside-chat/files-in-our-app.test.ts": 627,
+    "packages/checks/src/beside-chat/files-in-our-app.test.ts": 626,
     "packages/checks/src/engines/pivot-session.test.ts": 641,
-    "packages/checks/src/served/sheet-through-server.test.ts": 648,
+    "packages/checks/src/served/sheet-through-server.test.ts": 638,
     "packages/draw/src/charts/draw-chart.test.ts": 781,
     "packages/sheet/src/calculator/functions.test.ts": 642
   }

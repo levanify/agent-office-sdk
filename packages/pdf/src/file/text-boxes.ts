@@ -8,7 +8,7 @@ import { operators, readStory } from './story-stream.ts'
 import type { Sheet } from './page-tree.ts'
 
 type Id = ReturnType<typeof pageId>
-interface Slot {
+export interface Slot {
   readonly width: number
   readonly height: number
   readonly prefix: string

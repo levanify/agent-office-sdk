@@ -29,13 +29,13 @@ it('V01 compiles a server that finds its installed SDK and can create a real spr
       `
       import { readFile } from 'node:fs/promises'
       import { fileWorkers } from '@office/server'
-      import { z } from 'zod'
+      import { Schema } from 'effect'
       if (process.send !== undefined) throw new Error('The worker started the server again')
       const key = await readFile(new URL('./licence-key.pem', import.meta.url), 'utf8')
       const pool = fileWorkers(new URL(${JSON.stringify(pathToFileURL(join(root, 'packages/draw/fonts') + '/').href)}), console.error, { workers: 1 })
       try {
         const result = await pool.run('begin', { type: 'spreadsheet', from: { kind: 'empty', title: 'Revenue' }, now: '2026-12-19T00:00:00Z' }, ['tenant'])
-        console.log(JSON.stringify({ key, bytes: z.instanceof(Uint8Array).parse(result.snapshot).length, local: process.env.OFFICE_UNRELATED ?? null }))
+        console.log(JSON.stringify({ key, bytes: Schema.decodeUnknownSync(Schema.instanceOf(Uint8Array))(result.snapshot).length, local: process.env.OFFICE_UNRELATED ?? null }))
       } finally { await pool.close() }
     `,
     )

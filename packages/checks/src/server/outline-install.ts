@@ -40,29 +40,29 @@ export async function installedOutline(check: (read: Read) => Promise<void>) {
     const source = join(folder, 'source')
     await cp(join(core, 'src'), join(source, 'src'), { recursive: true })
     await cp(join(core, 'package.json'), join(source, 'package.json'))
-    const pin = Schema.decodeUnknownSync(Schema.Struct({ dependencies: Schema.Struct({ zod: Schema.String }) }))(
+    const pin = Schema.decodeUnknownSync(Schema.Struct({ dependencies: Schema.Struct({ effect: Schema.String }) }))(
       JSON.parse(await readFile(join(source, 'package.json'), 'utf8')),
     )
-    const zod = await realpath(join(core, 'node_modules/zod'))
+    const effect = await realpath(join(core, 'node_modules/effect'))
     Schema.decodeUnknownSync(
-      Schema.Struct({ name: Schema.Literal('zod'), version: Schema.Literal(pin.dependencies.zod) }),
-    )(JSON.parse(await readFile(join(zod, 'package.json'), 'utf8')))
+      Schema.Struct({ name: Schema.Literal('effect'), version: Schema.Literal(pin.dependencies.effect) }),
+    )(JSON.parse(await readFile(join(effect, 'package.json'), 'utf8')))
     await run(source, 'pm', 'pack', '--ignore-scripts', '--destination', folder)
     const [archive] = Schema.decodeUnknownSync(Schema.Tuple([Schema.String]))(
       (await readdir(folder)).filter((name) => name.endsWith('.tgz')),
     )
     await rm(source, { recursive: true })
-    await cp(zod, source, { recursive: true })
+    await cp(effect, source, { recursive: true })
     await run(source, 'pm', 'pack', '--ignore-scripts', '--destination', folder)
     await rm(source, { recursive: true })
-    const dependency = 'file:./zod-' + pin.dependencies.zod + '.tgz'
+    const dependency = 'file:./effect-' + pin.dependencies.effect + '.tgz'
     await writeFile(
       join(folder, 'package.json'),
       JSON.stringify({
         private: true,
         type: 'module',
-        dependencies: { '@office/core': 'file:./' + archive, zod: dependency },
-        overrides: { zod: dependency },
+        dependencies: { '@office/core': 'file:./' + archive, effect: dependency },
+        overrides: { effect: dependency },
       }),
     )
     await run(folder, 'install', '--offline', '--ignore-scripts')
