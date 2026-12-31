@@ -75,6 +75,18 @@ export function labelsWith(
       change.shows === undefined && change.place === undefined ? points : points.map((p) => pointFollowing(p, change)),
   }
 }
+function withoutEmptyWords(
+  labels: Labels | undefined,
+  cells: CellTexts | null | undefined,
+  keys: readonly number[],
+): Labels | undefined {
+  if (labels === undefined || !cells) return labels
+  const cleared = new Set(keys.filter((_, i) => typeof cells.texts[i] !== 'string'))
+  return {
+    ...labels,
+    points: labels.points.map((p) => (cleared.has(p.key) ? withoutLabelRange(p, labels.shows) : p)),
+  }
+}
 const pointFollowing = (p: PointLabel, change: LabelChange): PointLabel =>
   p.gone === true || p.tint !== undefined
     ? p
@@ -328,7 +340,11 @@ export function withSeriesLook(chart: Chart, number: number, change: SeriesLook,
               isUnpainted ? seriesColour(s.number) : (change.colour ?? seriesColour(s.number)),
             )
           : sizedMarker(shown, change)
-    const labels = change.labels === undefined ? s.labels : labelsWith(s.labels, change.labels, drawn, size)
+    const keys = 'keys' in s ? s.keys : spec.plot.kind === 'axes' ? spec.plot.rows.keys : []
+    const labels =
+      change.labels === undefined
+        ? s.labels
+        : withoutEmptyWords(labelsWith(s.labels, change.labels, drawn, size), change.labels?.cells, keys)
     const allowed =
       spec.finance === undefined &&
       (spec.plot.kind === 'dots'
