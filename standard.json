@@ -1,8 +1,7 @@
 {
   "maxLines": {
     "experiments/calculation/calc.mjs": 1081,
-    "packages/checks/lint/places.mjs": 522,
-    "packages/checks/lint/rules.mjs": 1244,
+    "packages/checks/lint/rules.mjs": 1108,
     "packages/checks/run/deck-through-server.mjs": 836,
     "packages/checks/run/doc-through-server.mjs": 647,
     "packages/checks/run/sheet-through-server.mjs": 1031,

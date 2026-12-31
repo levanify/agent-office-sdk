@@ -48,7 +48,8 @@ export const sharedState = {
           )
     // A maker is one by where it comes from, not by its name. And what is handed to it is looked at as well.
     const top = n.parent,
-      home = /^packages\/(core\/src\/define\/|server\/src\/store\/db\/|sheet\/src\/values\/define-function\.ts$)/,
+      home =
+        /^packages\/(core\/src\/define\/|server\/src\/(store\/db\/|promises\/promised\.ts$)|sheet\/src\/values\/define-function\.ts$)/,
       from = (name) => {
         for (const s of top.statements) {
           if (
@@ -78,6 +79,10 @@ export const sharedState = {
           ((f.expression.getText() === 'Schema' &&
             from('Schema') !== undefined &&
             !/^((de|en)code(?!To$)|is$)/.test(f.name.text)) ||
+            // An Effect only says what will be done. It keeps nothing until somebody runs it.
+            (f.expression.getText() === 'Effect' &&
+              from('Effect') !== undefined &&
+              !/^run|Unsafe$/.test(f.name.text)) ||
             f.getText() === 'Object.freeze')
     // Struct.map gives a new object, so it is safe only when a schema takes it at once.
     const mapped = (x, taker) =>
@@ -191,6 +196,18 @@ export const sharedState = {
     'const many = { list: [new Map()] }.list[0]\nexport const f = () => many',
     'const said = `${counter.next()}`\nexport const f = () => said',
     'const rows = Schema.decodeUnknownSync(Rows)([])\nexport const f = () => rows',
+    [
+      'packages/server/src/live/room.ts',
+      "import { Effect } from 'effect'\nexport const seen = Effect.succeed(new Map<string, number>())",
+    ],
+    [
+      'packages/server/src/live/room.ts',
+      "import { Effect } from 'effect'\nconst seen = Effect.runSync(Effect.sync(() => new Map<string, number>()))\nexport const f = (id: string) => seen.get(id)",
+    ],
+    [
+      'packages/server/src/live/room.ts',
+      "import { Effect } from './rows.ts'\nconst seen = Effect.gen(() => 1)\nexport const f = () => seen",
+    ],
     'const sizes: { a: number } = { a: 1 }\nexport const f = () => ++sizes.a',
   ],
   right: [
@@ -212,6 +229,10 @@ export const sharedState = {
     "import { Schema, Struct } from 'effect'\nexport const Look = Schema.Struct(Struct.map(Schema.Struct({ bold: Schema.Boolean }).fields, Schema.optional))",
     'export const Row = Schema.Struct({ id: Schema.String })',
     'export const limit = 10 * 1024',
+    [
+      'packages/server/src/live/room.ts',
+      "import { Effect } from 'effect'\nexport const greet = Effect.fn('greet')(function* (name: string) { yield* Effect.void; return name })\nexport const now = Effect.sync(() => Date.now())\nexport const both = Effect.gen(function* () { return yield* now })",
+    ],
     'const digits = /^\\d+$/i\nexport const f = (s: string) => digits.test(s)',
     "import { defineType } from '@office/core'\nexport const sheet = defineType<Reader, Writer>()({ name: 'sheet', edits: [insertRows], open: () => read() })",
     [
