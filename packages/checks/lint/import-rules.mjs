@@ -38,11 +38,21 @@ export const importRules = [
         return 'Only a program that is written with Effect itself takes @office/server/effect. Import @office/server, which gives promises'
       if (
         door &&
-        !(door === 'editor' || (door === 'write' && to === 'ooxml') || (door === 'effect' && to === 'server'))
+        !(
+          door === 'editor' ||
+          (door === 'editor/effect' && to === 'draw') ||
+          (door === 'write' && to === 'ooxml') ||
+          (door === 'effect' && to === 'server')
+        )
       )
         return `Import @office/${to}. What is inside it may change at any time`
-      if (door === 'editor' && at?.runs !== 'browser' && !at?.loose && !isEditor(file))
+      if (/^editor\b/.test(door ?? '') && at?.runs !== 'browser' && !at?.loose && !isEditor(file))
         return `Only code that runs in the browser may import an editor. Import @office/${to}`
+      if (
+        door === 'editor/effect' &&
+        !/^packages\/((react|deck|doc|sheet|pdf)\/src|checks)\/|^app\/src\/web\//.test(file)
+      )
+        return 'Only our own pages, which are written with Effect, take @office/draw/editor/effect. Import @office/draw/editor, which gives promises'
       if (door === 'editor' && to !== 'draw' && from === 'react' && !ts.isCallExpression(n))
         return `Load an editor only when someone opens such a file: lazy(() => import('${what}'))`
       if (door === 'write' && !at?.parts && !at?.loose)
@@ -74,6 +84,22 @@ export const importRules = [
       ['packages/server/src/http/edit.ts', "import { changes } from '../store/change'\nexport const a = changes"],
       ['packages/server/src/actions/edit.ts', "import { Grid } from '@office/sheet/editor'\nexport const a = Grid"],
       ['packages/react/src/workspace/tabs.tsx', "import { Grid } from '@office/sheet/editor'\nexport const a = Grid"],
+      [
+        'packages/sheet/src/file/cells.ts',
+        "import { begin } from '@office/draw/editor/effect'\nexport const a = begin",
+      ],
+      [
+        'packages/server/src/http/edit.ts',
+        "import { begin } from '@office/draw/editor/effect'\nexport const a = begin",
+      ],
+      [
+        'packages/office-addins/src/editor/pane.tsx',
+        "import { begin } from '@office/draw/editor/effect'\nexport const a = begin",
+      ],
+      [
+        'packages/react/src/workspace/tabs.tsx',
+        "import { begin } from '@office/sheet/editor/effect'\nexport const a = begin",
+      ],
     ],
     right: [
       "import { draw } from '@office/draw'\nexport const a = draw",
@@ -89,6 +115,15 @@ export const importRules = [
         "import { lazy } from 'react'\nexport const Sheet = lazy(() => import('@office/sheet/editor'))",
       ],
       ['packages/react/src/workspace/tabs.tsx', "import { Press } from '@office/draw/editor'\nexport const a = Press"],
+      [
+        'packages/react/src/workspace/tabs.tsx',
+        "import { begin } from '@office/draw/editor/effect'\nexport const a = begin",
+      ],
+      [
+        'packages/sheet/src/editor/grid.tsx',
+        "import { begin } from '@office/draw/editor/effect'\nexport const a = begin",
+      ],
+      ['app/src/web/start.ts', "import { begin } from '@office/draw/editor/effect'\nexport const a = begin"],
     ],
   },
   {
