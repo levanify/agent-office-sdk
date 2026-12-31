@@ -30,8 +30,8 @@ describe('packing a copy of the repository', () => {
     second = await copy('second')
   })
   afterAll(async () => { await rm(folder, { recursive: true, force: true }) })
-  const packsAndWrites = async (): Promise<{ readonly code: unknown; readonly text: string; readonly wrote: boolean }> => {
-    const all = async (): Promise<string> => [...await filesOf(first), ...await filesOf(second)].join(), before = await all(), done = await packs(second)
+  const packsAndWrites = async (meanwhile = async (): Promise<void> => {}): Promise<{ readonly code: unknown; readonly text: string; readonly wrote: boolean }> => {
+    const all = async (): Promise<string> => [...await filesOf(first), ...await filesOf(second)].join(), before = await all(), [done] = await Promise.all([packs(second), meanwhile()])
     return { ...done, wrote: await all() !== before }
   }
 
@@ -50,6 +50,13 @@ describe('packing a copy of the repository', () => {
   }, 120_000)
   it('V01 goes on from there when every file is its own, also with the libraries in another place', async () => {
     expect(await packsAndWrites()).toEqual({ code: 1, text: saying('The app is not built yet'), wrote: false })
+  }, 120_000)
+  it('V01 does not count what another program writes meanwhile into the libraries that a copy only links to', async () => {
+    const libraries = join(folder, 'libraries'), link = join(second, 'packages/deck/node_modules')
+    await mkdir(libraries)
+    await symlink(libraries, link)
+    expect(await packsAndWrites(() => writeFile(join(libraries, 'built-meanwhile.js'), ''))).toEqual({ code: 1, text: saying('The app is not built yet'), wrote: false })
+    await rm(link)
   }, 120_000)
   it('V01 ships the MIT license and separate third-party notices in every SDK archive [cap:WORK-H4]', async () => {
     const root = await copy('licensed'), license = await readFile(join(real, 'LICENSE'), 'utf8')
