@@ -1,6 +1,6 @@
 import { withAnalysis, type Analysis } from './series-analysis.ts'
 import { each, isRefusal, refuse, type Refusal } from '@office/core'
-import { child, element, type Element } from '@office/ooxml'
+import { child, element, withChildren, type Element } from '@office/ooxml'
 import { put, value } from './assembled.ts'
 import { drawnAs, isRound, type Chart, type Wrong } from './chart.ts'
 import { contentWords, kindRules, limits, placeWords, type Drawn } from './chart-rules.data.ts'
@@ -94,6 +94,13 @@ export interface PointChange {
   readonly label?: string | LabelChange | null | undefined
   readonly apart?: number | undefined
 }
+const restyled = (tx: Element, change: LabelChange['words']): Element =>
+  change === undefined
+    ? tx
+    : withChildren(
+        tx,
+        tx.children.map((c) => (typeof c !== 'string' && c.name === 'c:rich' ? withWords(c, change) : c)),
+      )
 function pointLabel(
   labels: Labels | undefined,
   key: number,
@@ -115,10 +122,8 @@ function pointLabel(
       was.find((e) => e.name === 'c:txPr') ??
       (tint === undefined ? (base.words ?? words({ size })) : withWords(base.words, { colour: { theme: tint } })),
     styled = more.words === undefined ? own : withWords(own, more.words),
-    tx =
-      text === undefined
-        ? was.find((e) => e.name === 'c:tx' && more.shows === undefined)
-        : element('c:tx', {}, [richText(text, styled)])
+    kept = was.find((e) => e.name === 'c:tx' && more.shows === undefined),
+    tx = text === undefined ? kept && restyled(kept, more.words) : element('c:tx', {}, [richText(text, styled)])
   const inheritText =
     text === undefined &&
     more.shows === undefined &&
@@ -135,6 +140,7 @@ function pointLabel(
           : base.shows.length > 0
             ? base.shows
             : ['value' as const]),
+    placed = was.find((e) => e.name === 'c:dLblPos'),
     place = more.place ?? base.place,
     format = more.format ?? base.format?.code
   const parts = [
@@ -148,7 +154,11 @@ function pointLabel(
       : undefined,
     was.find((e) => e.name === 'c:spPr'),
     tx === undefined ? styled : undefined,
-    place === undefined ? undefined : value('c:dLblPos', placeWords.get(place) ?? 'ctr'),
+    more.place === undefined && placed !== undefined
+      ? placed
+      : place === undefined
+        ? undefined
+        : value('c:dLblPos', placeWords.get(place) ?? 'ctr'),
     ...[...contentWords].map(([content, name]) => value(name, shows.includes(content))),
     base.separator === undefined ? undefined : element('c:separator', {}, [base.separator]),
     tx !== undefined && text === undefined ? was.find((e) => e.name === 'c:extLst') : undefined,
