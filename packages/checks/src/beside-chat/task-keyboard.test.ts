@@ -27,7 +27,7 @@ it('W02 adds a task to the selected bullet, toggles by keyboard and undoes compl
     await until(state, [expect.objectContaining({ task: { label: 'Review', checked: true } })])
     await page.getByRole('toolbar', { name: 'Editing' }).getByRole('button', { name: /^Undo/ }).click()
     await until(state, [expect.objectContaining({ task: { label: 'Review', checked: false } })])
-    expect(await box.isChecked()).toBe(false)
+    await until(() => box.isChecked(), false)
   } finally {
     await site.close()
   }

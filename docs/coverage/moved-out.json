@@ -2940,6 +2940,11 @@
       "path": "packages/deck/src/model/changes.ts",
       "before": "b679a76c7675c228968764580bfb48bde445a6a1f2cc59f58c395b8f40f0b7ca",
       "now": "d758dd691239c8f080f1566a6b3f0b2d40a7841a67b584a2d3137faccc5b411f"
+    },
+    {
+      "path": "packages/checks/src/beside-chat/task-keyboard.test.ts",
+      "before": "11f96be58601b259ee93c66cadd1b5900e7e023004dbfd0ab3ef89ec3014ebb3",
+      "now": "339d201400e07aa9a9a60e3d50c6910a1bc37477532ca8974295d436c45ce85a"
     }
   ]
 }
