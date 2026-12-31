@@ -38,6 +38,7 @@ export interface PictureOfPage {
 }
 export const mostDots = 60_000_000
 const photoQuality = 92
+const formats: ReadonlySet<string> = new Set(['png', 'jpeg'])
 const keptAsTheyAre: ReadonlySet<string> = new Set(['image/png', 'image/jpeg'])
 const named = (instructions: readonly Instruction[]): readonly string[] =>
   instructions.flatMap((i) =>
@@ -119,6 +120,8 @@ export async function pagePicture<Path extends PathMaker, Own, Loaded, Dots>(
     ...drawn
   }: DrawnWith<Path, Own, Loaded, Dots> & { readonly scale?: number; readonly format?: 'png' | 'jpeg' },
 ): Promise<PictureOfPage | Refusal> {
+  if (!Number.isInteger(index) || index < 0)
+    return refuse('invalid', 'Give the page as a whole number. The first page is 0')
   const page = pages.page(index)
   if (page === undefined)
     return refuse(
@@ -128,6 +131,7 @@ export async function pagePicture<Path extends PathMaker, Own, Loaded, Dots>(
         : `There is no page ${index + 1}. The last one is ${pages.count}`,
     )
   if (!Number.isFinite(scale) || scale <= 0) return refuse('invalid', 'Choose a scale above zero, such as 2')
+  if (!formats.has(format)) return refuse('invalid', 'The format is png or jpeg')
   const { canvas, fonts } = drawn,
     names = mediaIn(page.instructions),
     opened = await openedPictures(pages, names, pictureToolsWith(drawn), fonts),

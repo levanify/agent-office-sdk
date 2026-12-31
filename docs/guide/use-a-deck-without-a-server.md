@@ -30,7 +30,7 @@ Save this as `package.json`:
 }
 ```
 
-`@napi-rs/canvas` makes the PNG. Leave it out if you need no pictures.
+`@napi-rs/canvas` makes the PNG. If you need no pictures, leave it out here, and leave out its import and the four statements with `fonts` and `picture` in the program.
 
 ```sh
 bun install --ignore-scripts
@@ -93,7 +93,9 @@ deck.dispose()
 bun report.ts
 ```
 
-It makes a deck with one slide, opens that file again, changes the title, adds a chart, and writes `Harbour.png` and `Harbour.pptx`. To work on a file of your own, leave out the five lines that make the empty deck.
+It makes a deck with one slide, opens that file again, changes the title, adds a chart, and writes `Harbour.png` and `Harbour.pptx`. `host` gives the deck its new ids, the time and the name of the author. The program uses no links to a workbook and no uploaded files, so `linked` and `upload` answer with nothing.
+
+To work on a file of your own, leave out the four lines from `const empty` to `empty.dispose()`. Then put in the name of your file, and the places and edits that fit it.
 
 ## What each step does
 
@@ -102,10 +104,10 @@ It makes a deck with one slide, opens that file again, changes the title, adds a
 | Open | `decks.importOffice(bytes, name, host)` | `deck.notes` says what the file holds that we do not understand. For a file with a password there is `decks.openProtected` |
 | Edit | `deck.edit([...])` | All edits of one call happen, or none. `deck.undo()` takes the last call back |
 | Read | `deck.read({ what, place })` | `what` is `outline`, `content` or `object`. An object says where its frame is. It does not say yet where each column of a chart is |
-| Picture | `pagePicture(pages, index, { canvas, fonts, TextDecoder })` | `index` starts at 0. `scale` is 2 unless you say otherwise, and `format` is `png` or `jpeg`. A very large picture is made smaller, up to 60 million pixels. `notExact` lists what is drawn only roughly |
+| Picture | `pagePicture(pages, index, { canvas, fonts, TextDecoder })` | `index` starts at 0. `scale` is 2 unless you say otherwise, and `format` is `png` or `jpeg`. A very large picture is made smaller, up to 60 million pixels. `notExact` lists what is drawn only roughly, and what is left out |
 | Save | `deck.exportOffice()` | It returns the bytes. Keep the original of every file that matters |
 
-A call that cannot do what you ask returns a refusal with a `message`. It does not throw. `isRefusal` tells the two apart.
+A call that cannot do what you ask returns a refusal with a `message`, such as a page that is not there. `isRefusal` tells the two apart.
 
 `pagePicture` uses the canvas that you hand to it, so our packages do not install one. Our server draws its pictures with the same function. For a drawing without a canvas, `pageAsSvg` from `@office/draw` returns SVG.
 

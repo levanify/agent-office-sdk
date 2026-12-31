@@ -63,6 +63,7 @@ export {
   pictureNotes,
   pictureToolsWith,
   type CanvasLibrary,
+  type DrawnWith,
   type PictureOfPage,
 } from './paint/page-picture.ts'
 export { canDraw, pictureKind, type PictureKind } from './pictures/picture-kind.ts'
