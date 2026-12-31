@@ -38,7 +38,7 @@ describe('the workspace behind its screens', () => {
       refused: idle,
     })
     draft.typed('7')
-    it.connection.kept.put(new Map([['a_1', [{ place: 'b', text: 'My words' }]]]))
+    it.connection.kept.put(new Map([['a_1', [{ place: 'b', text: 'My words', message: undefined }]]]))
     await expect(promised(it.connection.signOut)).rejects.toMatchObject({ reason: 'unsaved' })
     await until(() => it.server.changes.length === 1, 'the words in the other file are saved')
     it.office.rest()
