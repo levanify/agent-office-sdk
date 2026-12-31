@@ -52,4 +52,18 @@ describe('who the people of a server are', () => {
       const both = await peopleHere({ ...host, OWNER_KEY: secret }, { address, files })
       expect(() => both(projectAt(address))).toThrow()
     }))
+  it('P01 makes no owner key when the files are in a bucket, and takes the one it is given [cap:WORK-H1]', async () => {
+    const inBucket = {
+      address: 'http://localhost:4100',
+      files: {
+        bucket: 'office',
+        endpoint: 'http://127.0.0.1:1',
+        region: 'auto',
+        accessKeyId: 'a',
+        secretAccessKey: 'b',
+      },
+    }
+    await expect(peopleHere({}, inBucket)).rejects.toBeInstanceOf(CannotStart)
+    expect((await peopleHere({ OWNER_KEY: secret }, inBucket))(projectAt(inBucket.address)).kind).toBe('me')
+  })
 })

@@ -16,7 +16,9 @@ async function firstFile(address: string, secret: string): Promise<string> {
   const root = join(import.meta.dirname, '../../../..')
   const guide = await readFile(join(root, 'docs/guide/put-it-in-your-app.md'), 'utf8')
   expect(
-    createHash('sha256').update(guide.replaceAll(version, '0.1.0')).digest('hex'),
+    createHash('sha256')
+      .update(guide.replaceAll(new RegExp(`(office-[a-z]+-)${RegExp.escape(version)}`, 'g'), '$10.1.0'))
+      .digest('hex'),
     'Repeat the independent onboarding trial when the guide changes',
   ).toBe('a5f561e709e0972e1cb4f803e94706dae5a0f63d81d026e6e99cae8c7afbb8aa')
   const folder = await mkdtemp(join(tmpdir(), 'office-guide-sign-in-'))

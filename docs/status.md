@@ -88,7 +88,7 @@ These results come from the build of 20 December. The files that real Office ope
 
 The release gate associates the pending owner checks with 19 build units. The list is in `bun run ready customers` and [build-units.md](build-units.md). This is separate from approval of lint exceptions.
 
-The local artifacts are in `packaging/dist/archives/` and `packaging/dist/office-0.2.1-arm64.tar.gz`. They stay outside Git. Run `bun run ready customers --run` from a clean commit for new evidence. A changed commit invalidates prior release evidence.
+The local artifacts are in `packaging/dist/archives/` and `packaging/dist/office-0.3.0-arm64.tar.gz`. They stay outside Git. Run `bun run ready customers --run` from a clean commit for new evidence. A changed commit invalidates prior release evidence.
 
 ## Where it does not reach its own limits
 
@@ -115,7 +115,6 @@ The large edit check measured 267 ms of work for 5,000 independent formulas and 
 ## What is not built
 
 - A connection to a payment company, and the sending of letters.
-- Storing files in a service such as S3. They lie in a folder.
 - Sites, and sharing between organisations. Both are planned for later.
 - Inserting or removing rows and columns in a workbook with buttons, form controls, embedded objects or old macro sheets. Macros alone do not prevent it. They stay in the file and never run.
 - Passwords from agents. A person types the password into our own page, and an agent only passes on the address.

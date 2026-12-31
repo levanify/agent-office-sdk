@@ -42,7 +42,7 @@ bun --no-env-file --no-install packaging/image.mjs
 bun --no-env-file --no-install packaging/bundle.mjs
 ```
 
-You need [Rust](https://rustup.rs) for this, and nothing else beside what is named above. `packages.mjs` builds the calculation engine and the packages, and checks the licence of every library in them. `image.mjs` builds the image `office-server:0.2.1` and then looks at each file in it. It stops if one does not belong there. `image.mjs` also makes `office-tools:0.2.1`, the same program together with the tools of Postgres, for backups. `bundle.mjs` puts the images, the compose file, some tools and this guide into one archive. Its name ends in `arm64` or `amd64`, the kind of computer it is for.
+You need [Rust](https://rustup.rs) for this, and nothing else beside what is named above. `packages.mjs` builds the calculation engine and the packages, and checks the licence of every library in them. `image.mjs` builds the image `office-server:0.3.0` and then looks at each file in it. It stops if one does not belong there. `image.mjs` also makes `office-tools:0.3.0`, the same program together with the tools of Postgres, for backups. `bundle.mjs` puts the images, the compose file, some tools and this guide into one archive. Its name ends in `arm64` or `amd64`, the kind of computer it is for.
 
 The image is made for the kind of computer you are on. For a server with an Intel or AMD processor, when you are on a Mac with an Apple processor, do this first:
 
@@ -59,8 +59,8 @@ We have not tried the amd64 image yet.
 Copy the archive to the server. It does not need the internet from here on. Docker has to be installed.
 
 ```sh
-tar -xzf office-0.2.1-arm64.tar.gz
-cd office-0.2.1-arm64
+tar -xzf office-0.3.0-arm64.tar.gz
+cd office-0.3.0-arm64
 docker load --input images.tar
 ./start.sh
 ```
@@ -82,6 +82,7 @@ Write settings into a file called `.env` beside `compose.yaml`, one on each line
 | `OFFICE_RECORD` | The folder for the [record of what was taken away](#the-record-of-what-was-taken-away). Put it on another disk |
 | `AGENT_ACCESS_URL`, `HOST_APP_URL`, `OWNER_KEY` | [Who your people are](#who-your-people-are) |
 | `OFFICE_LICENCE_FILE` | The licence file. See below |
+| `S3_BUCKET` and four more | [Files in a bucket](#files-in-a-bucket) instead of a folder |
 
 If a setting is wrong, the server does not start, and `start.sh` shows a sentence that says what to change.
 
@@ -140,6 +141,15 @@ The server puts away files that nobody has on a screen and opens them again when
 - **Reading or writing one file may take two minutes,** and longer when `OFFICE_WORKER_MEMORY` is higher, up to ten minutes. On a busy computer a very large file can take longer than that. Try it again.
 - **A formula that asks for too much work is left out.** Its cell keeps the last result, or stays empty, and the reply and the page say so. One formula cannot keep the server busy or fill its memory.
 
+**If the server runs in one container by itself,** as with a cloud service and not with our `compose.yaml`, the two processes run inside that container. The first starts when a file has to be read or written, the second when two come at once, and they stay. The server does not count their memory when it works out its own limit, so plan for both:
+
+| What | Memory of the container |
+| --- | --- |
+| The least | 4 GB: 2 GB for the server and 2 GB for one process at its limit. Two very large files at once can be too much |
+| What we advise | 8 GB: 4 GB for the server and 2 GB for each process |
+
+`OFFICE_WORKER_MEMORY` cannot be lower than 2048. It is the most that a process may take, and it takes much less for small files. There are always up to two processes, and no setting for their number. After a try with small files the server had taken 0.4 GB here, and one process 0.24 GB.
+
 Without a limit for the container, the server uses at most about 60% of the computer's memory while it opens a file. With `mem_limit` it uses at most about 90% of that limit.
 
 ### Settings for previews
@@ -166,7 +176,47 @@ If you start the server from this repository, build the engine once with `bun --
 
 You can also run the server as a program, with your own Postgres 16. Set `OFFICE_DATABASE` to `postgres://office_owner@localhost:5432/office`, `OFFICE_DATABASE_PASSWORD` or `OFFICE_DATABASE_PASSWORD_FILE`, `OFFICE_FILES` to a folder, `OFFICE_RECORD` to a folder on another disk, and `OFFICE_ADDRESS`. Then run `bun --no-env-file --no-install app/src/server/serve.ts`. `OFFICE_HOST` says who can reach it, and is `127.0.0.1` without a setting.
 
-The user in `OFFICE_DATABASE` has to own the database and needs the right `CREATEROLE`. It does not have to be a superuser. Give each installation a Postgres server of its own, because the names of the roles belong to the whole server. The server makes roles for itself and gives them the same password on the first start. If you change the password of the owner later, change it for `office_app`, `office_door` and `office_work` too.
+The user in `OFFICE_DATABASE` has to own the database and needs the right `CREATEROLE`. It does not have to be a superuser. Give each installation a Postgres server of its own, because the names of the roles belong to the whole server. The server makes roles for itself and gives them the same password on the first start. It makes only what is missing, so a second start, or two at once, do no harm.
+
+If the server says that its user has too few rights, another user has made `office_gate` and `office_rows` on this database server. Start with that user, or let it run `grant office_gate, office_rows to office_owner with admin option`. If you change the password of the owner later, change it for `office_app`, `office_door` and `office_work` too.
+
+### A database that others run
+
+Some providers of Postgres write the name of a branch behind each user, as in `office_owner.abc123`. The server puts the same ending behind the names of its own roles, so write the user in `OFFICE_DATABASE` as the provider shows it.
+
+| Setting | What it is |
+| --- | --- |
+| `OFFICE_DATABASE` | The direct address of the database, usually with port 5432. The server needs it in every case |
+| `OFFICE_DATABASE_POOLER` | The address of a pooler such as PgBouncer in transaction mode, usually with port 6432. It is written like `OFFICE_DATABASE`, without the password. Without it, everything goes to the direct address |
+| `OFFICE_DATABASE_CONNECTIONS` | How many connections the server opens at most, to both addresses together. Without it 21, and at least 5 |
+
+- **Only the direct address will do** for the two connections with which the server hears what other servers changed (`LISTEN` and `NOTIFY`), and for the work at the start (session locks). `backup`, `restore` and moving an organisation use it too.
+- **Everything else may go through the pooler.** Requests, sign-in and work in the background keep nothing on a connection from one transaction to the next.
+
+With 21 connections, 12 are for requests, 4 for sign-in, 3 for work in the background and 2 for the news of other servers. With 5, the first three have one each. That works, and people wait for each other more. The connection for the start is closed before the others open. While a new version takes over from an old one, both have their connections, so the database needs room for twice the number.
+
+If you start the server from your own program, these are `database.pooler` and `database.mostConnections` of `startServer`. There the address of the pooler has the password in it, like `database.owner`.
+
+### Files in a bucket
+
+The server keeps files in a folder. If its disk does not last, let it keep them in S3-compatible storage instead, such as Cloudflare R2 or Amazon S3:
+
+| Setting | What it is |
+| --- | --- |
+| `S3_BUCKET` | The name of the bucket. With it, `OFFICE_FILES` and `OFFICE_RECORD` are not used |
+| `S3_ENDPOINT` | The address of the storage without the name of the bucket, such as `https://ACCOUNT.r2.cloudflarestorage.com` |
+| `S3_REGION` | The region. Without it `auto`, which is right for R2 |
+| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | A key that may read, write, list and delete in this bucket |
+
+Then nothing that has to last is on the disk of the server. The files are under `files/`, and the [record of what was taken away](#the-record-of-what-was-taken-away) is under `record/` in the same bucket. At the start the server writes, reads and deletes a small file under `trial/`, and says what is wrong if that fails.
+
+If you start the server from your own program, give `startServer` a bucket as `files`: `{ bucket, endpoint, region, accessKeyId, secretAccessKey }`. It then holds the record too, and `record` is not used.
+
+- **Give each installation a bucket of its own,** and let nothing else delete in it. The server cleans up by itself.
+- **Set `OWNER_KEY`** if you are the only user. With a bucket the server does not make a key.
+- **Files are not copied over** when you change from a folder to a bucket. To do it yourself, stop the server and copy the content of the files folder to `files/`. The record of a folder cannot be used in a bucket, so the server says once that the old record is missing, and begins a new one.
+- **`backup.sh`, `restore.sh` and the commands that move an organisation work with a folder only.** With a bucket, use the backups of your database. Keep a copy of the bucket for as long as you keep those backups, because the server deletes stored files that nothing needs any more.
+- **If you put the database back to an earlier day,** leave the bucket as it is and start the server. It reads the record and takes away again what was taken away since. Unlike after `restore.sh`, links for uploads and downloads and waiting approvals from that day are valid until they end.
 
 ## See that it works
 

@@ -2110,6 +2110,9 @@
     "@office/server fileWorkers": [
       "packages/server/src/deploy/worker-service.test.ts: V11 transports a real workbook and reopens it without allowing a second worker in the same slot [cap:WORK-H1]"
     ],
+    "@office/server filesInBucket": [
+      "packages/checks/src/server/files-in-a-bucket.test.ts: V02 keeps, lists and removes the files of one organisation, over more than one page, and never those of another [cap:WORK-H1]"
+    ],
     "@office/server filesOnDisk": [
       "packages/checks/src/server/hosting-parity.test.ts: V02 preserves workbook edits and viewer access under local, customer and simulated hosted trial policies [cap:WORK-H1]"
     ],
@@ -2160,6 +2163,9 @@
     ],
     "@office/server onTheSpot": [
       "packages/checks/src/server/search-in-order.test.ts: T08 finds what stands in the file now, when the work for an older version ends during that for a later one"
+    ],
+    "@office/server openBucket": [
+      "packages/checks/src/server/files-in-a-bucket.test.ts: V02 tries again when the bucket is busy or does not answer, and says at once when it refuses"
     ],
     "@office/server openMovedIn": [
       "packages/checks/src/server/bates-transfer.test.ts: L09 retains PDF Bates reservations across bin recovery and an encrypted transfer to another server [cap:PD-28] [cap:CMD-PDF-BATES]"

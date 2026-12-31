@@ -48,7 +48,13 @@ import type { Memory } from '../artifacts/open-files.ts'
 import { listenOn, type Listening, type Where } from './listening.ts'
 
 export interface ServerOptions {
-  readonly database: { readonly owner: string; readonly password: string; readonly connections?: number }
+  readonly database: {
+    readonly owner: string
+    readonly password: string
+    readonly pooler?: string
+    readonly connections?: number
+    readonly mostConnections?: number
+  }
   readonly files: string | FileStore
   readonly origin: string
   readonly people: People
@@ -115,6 +121,24 @@ const addressesFrom =
     )
   }
 
+function sizesOf({ connections, mostConnections: most }: ServerOptions['database']) {
+  const {
+    transactions,
+    transactionsAtTheDoor: door,
+    transactionsOfWork: work,
+    connectionsOfNews,
+    fewestConnections,
+  } = limits.atOnce
+  if (most === undefined) return { app: connections ?? transactions, door, work }
+  if (!Number.isInteger(most) || most < fewestConnections)
+    throw new RangeError(`The server needs at least ${fewestConnections} connections to the database`)
+  const besideNews = most - connectionsOfNews,
+    shareOf = (usual: number): number =>
+      Math.min(usual, Math.max(1, Math.floor((besideNews * usual) / (transactions + door + work)))),
+    its = { door: shareOf(door), work: shareOf(work) }
+  return { ...its, app: besideNews - its.door - its.work }
+}
+
 export function createServer(options: ServerOptions): Office {
   const files = storageFor(options.files)
   const types = registryOf(
@@ -127,16 +151,18 @@ export function createServer(options: ServerOptions): Office {
   )
   const { report, origin, people, alsoFrom = [], leaseSeconds = 30, now = () => new Date() } = options,
     outside = options.outside === undefined ? undefined : outsideListIn(options.outside),
-    at = addressesOf(options.database.owner, options.database.password),
+    sizes = sizesOf(options.database),
+    at = addressesOf(options.database.owner, options.database.password, options.database.pooler),
     crowd = new Crowd(people, () => database, now, report),
     visitors = new Visitors(people, origin, crowd),
     begins = options.plans === undefined ? () => Promise.resolve() : beginTrial(options.plans, now),
     database: Database = new Database(
       at,
       report,
-      sharesOf(options.database.connections ?? limits.atOnce.transactions, limits.shareOfTransactions),
+      sharesOf(sizes.app, limits.shareOfTransactions),
       { of: visitors.of, behind: visitors.behind, begins },
       outside,
+      sizes,
     )
   const licence = options.licence === undefined ? undefined : new LicenceWatch(options.licence, database, now),
     bench = new Workbench(types, options.painter, report),
@@ -156,7 +182,7 @@ export function createServer(options: ServerOptions): Office {
     care = new Care(database, keeper),
     pace = new Pace(now),
     rooms: Rooms = new Rooms(keeper, database, pace, () => news.isDeaf()),
-    news = new AccessNews(at.work, {
+    news = new AccessNews(at.news, {
       changed: (organisation) => {
         rooms.accessChanged(organisation)
       },
@@ -226,7 +252,7 @@ export function createServer(options: ServerOptions): Office {
     tickets: rooms.tickets,
     pace,
     addressHeader: options.addressHeader,
-    version: options.version ?? '0.2.1',
+    version: options.version ?? '0.3.0',
     mayTryAgain: (error) => error instanceof CommitUnknown || error instanceof NotConnected,
   }
   const http = httpDoor(doors, (app) => {

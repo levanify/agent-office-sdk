@@ -1,9 +1,22 @@
 # Changelog
 
-## Unreleased
+## 0.3.0
+
+Office can now run where the disk is lost at every restart, with a Postgres database that somebody else runs. If you run it as before, you have nothing to do.
+
+### Added
+
+- Files can be kept in S3-compatible storage, such as Cloudflare R2, in place of a folder. Set `S3_BUCKET`, `S3_ENDPOINT`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` and, if the storage needs it, `S3_REGION`. The record of what was taken away goes into the same bucket. The folder stays the default. The [guide](docs/guide/run-it.md#files-in-a-bucket) says what differs. The backup, restore and move commands still work with a folder only.
+- `OFFICE_DATABASE_POOLER` names a pooler such as PgBouncer in transaction mode. `OFFICE_DATABASE` stays the direct address, and the server listens there for changes. The [guide](docs/guide/run-it.md#a-database-that-others-run) says which connection goes where.
+- `OFFICE_DATABASE_CONNECTIONS` says how many connections the server opens at most. It is 21 unless you set it, as before, and at least 5. For `startServer` and `createServer` this is `database.mostConnections`.
+- `@office/server` has `openBucket` and `filesInBucket`, for programs that call `createServer`. `startServer` takes a bucket as `files`.
+- The guide says how much memory a server needs that runs in one container by itself.
 
 ### Fixed
 
+- A new database can be set up by a user who owns it and has `CREATEROLE` without being a superuser, as the guide always said. In 0.2.0 and 0.2.1 this ended with "permission denied for schema door".
+- When only some of the accounts of the server exist already, it makes the missing ones and gives them their rights. When another user made them, it says what that user has to grant.
+- The names of the server's own accounts keep the ending that some providers put behind a user, such as `office_owner.abc123`.
 - A copied slide or slide chart is kept in the same form everywhere. When somebody copied a slide and changed the notes or the chart of the original at once, while a change of somebody else came in, their open page kept the copied part in another form than the server. The words and numbers were right, and nothing was lost.
 
 ## 0.2.1

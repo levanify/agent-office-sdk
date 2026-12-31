@@ -1,4 +1,4 @@
-import { CannotStart, type StartOptions } from '@office/server'
+import { CannotStart, limits, type BucketAt, type StartOptions } from '@office/server'
 import { z } from 'zod'
 import { tell } from './run.ts'
 import { trialIn } from './trial.ts'
@@ -9,8 +9,10 @@ export type ReadFile = (path: string) => Promise<string>
 const names = [
   'OFFICE_ADDRESS',
   'OFFICE_DATABASE',
+  'OFFICE_DATABASE_CONNECTIONS',
   'OFFICE_DATABASE_PASSWORD',
   'OFFICE_DATABASE_PASSWORD_FILE',
+  'OFFICE_DATABASE_POOLER',
   'OFFICE_FILES',
   'OFFICE_HOST',
   'OFFICE_ISOLATED_WORKERS',
@@ -49,6 +51,28 @@ export function workerMemoryIn(environment: Environment): Pick<StartOptions, 'wo
   if (!Number.isInteger(workerMemory) || workerMemory < 2_048 || workerMemory > 65_536)
     throw new CannotStart(`OFFICE_WORKER_MEMORY is "${given}". It is a number of MB from 2048 to 65536, such as 4096`)
   return workerMemory === 2_048 ? {} : { workerMemory }
+}
+
+const bucketNames = ['S3_ENDPOINT', 'AWS_ACCESS_KEY_ID', 'AWS_SECRET_ACCESS_KEY'] as const
+export function bucketIn(environment: Environment): BucketAt | undefined {
+  const given = (name: string): string => environment[name]?.trim() ?? '',
+    region = given('S3_REGION'),
+    bucket = given('S3_BUCKET'),
+    endpoint = given('S3_ENDPOINT')
+  if (bucket === '') return undefined
+  const missing = bucketNames.find((name) => given(name) === '')
+  if (missing !== undefined) throw new CannotStart(`Set ${missing}. S3_BUCKET needs ${bucketNames.join(', ')}`)
+  if (!/^https?:\/\/[^\s?#@]+$/.test(endpoint) || !URL.canParse(endpoint))
+    throw new CannotStart(
+      `S3_ENDPOINT is "${endpoint}". It is like https://ACCOUNT.r2.cloudflarestorage.com, without the name of the bucket`,
+    )
+  return {
+    bucket,
+    endpoint,
+    region: region === '' ? 'auto' : region,
+    accessKeyId: given('AWS_ACCESS_KEY_ID'),
+    secretAccessKey: given('AWS_SECRET_ACCESS_KEY'),
+  }
 }
 
 export async function readSettings(
@@ -112,6 +136,15 @@ export async function readSettings(
     throw new CannotStart(
       'The file that OFFICE_DATABASE_PASSWORD_FILE names is empty. Put the password of the database in it',
     )
+  const connections = given('OFFICE_DATABASE_CONNECTIONS')
+  if (
+    connections !== undefined &&
+    !(/^\d{1,4}$/.test(connections) && Number(connections) >= limits.atOnce.fewestConnections)
+  )
+    throw new CannotStart(
+      `OFFICE_DATABASE_CONNECTIONS is "${connections}". It is how many connections to the database the server opens at most, and at least ${limits.atOnce.fewestConnections}`,
+    )
+  const pooler = given('OFFICE_DATABASE_POOLER')
   const trial = await fileAt('OFFICE_TRIAL_FILE')
   if (trial !== undefined && publicKey !== undefined)
     throw new CannotStart(
@@ -124,8 +157,18 @@ export async function readSettings(
     address: new URL(origin).origin,
     port,
     host: given('OFFICE_HOST') ?? '127.0.0.1',
-    files: needed('OFFICE_FILES', 'It is the folder where the server keeps the files, such as /data/files'),
-    database: { owner: databaseAt(needed('OFFICE_DATABASE', exampleDatabase), password), password },
+    files:
+      bucketIn(environment) ??
+      needed(
+        'OFFICE_FILES',
+        'It is the folder where the server keeps the files, such as /data/files. Or set S3_BUCKET to keep them in a bucket',
+      ),
+    database: {
+      owner: databaseAt('OFFICE_DATABASE', needed('OFFICE_DATABASE', exampleDatabase), password),
+      password,
+      ...(pooler === undefined ? {} : { pooler: databaseAt('OFFICE_DATABASE_POOLER', pooler, password) }),
+      ...(connections === undefined ? {} : { mostConnections: Number(connections) }),
+    },
     ...(given('OFFICE_RECORD') === undefined ? {} : { record: needed('OFFICE_RECORD', '') }),
     alsoFrom: others.map((other) => new URL(other).origin),
     ...(given('OFFICE_SERVER_NAME') === undefined ? {} : { server: needed('OFFICE_SERVER_NAME', '') }),
@@ -136,13 +179,13 @@ export async function readSettings(
 
 const exampleDatabase =
   'It is the address of the database without its password, like postgres://office_owner@database:5432/office'
-function databaseAt(text: string, password: string): string {
+function databaseAt(name: Name, text: string, password: string): string {
   const at = URL.canParse(text) ? new URL(text) : undefined
   if (at === undefined || !/^postgres(ql)?:$/.test(at.protocol) || at.username === '' || at.pathname.length < 2)
-    throw new CannotStart(`OFFICE_DATABASE cannot be read. ${exampleDatabase}`)
+    throw new CannotStart(`${name} cannot be read. ${exampleDatabase}`)
   if (at.password !== '')
     throw new CannotStart(
-      'OFFICE_DATABASE has a password in it. Take it out, and set OFFICE_DATABASE_PASSWORD or OFFICE_DATABASE_PASSWORD_FILE',
+      `${name} has a password in it. Take it out, and set OFFICE_DATABASE_PASSWORD or OFFICE_DATABASE_PASSWORD_FILE`,
     )
   at.password = password
   return at.href

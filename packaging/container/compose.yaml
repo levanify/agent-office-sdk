@@ -1,6 +1,6 @@
 name: office-server
 x-offline: &offline
-  image: office-server:0.2.1
+  image: office-server:0.3.0
   network_mode: none
 x-slot: &slot
   <<: *offline
@@ -30,6 +30,11 @@ x-office: &office
     OFFICE_PDF_PAGES: ${OFFICE_PDF_PAGES:-false}
     OFFICE_RUST_ENGINE: ${OFFICE_RUST_ENGINE:-}
     OFFICE_WORKER_MEMORY: ${OFFICE_WORKER_MEMORY:-2048}
+    S3_BUCKET: ${S3_BUCKET:-}
+    S3_ENDPOINT: ${S3_ENDPOINT:-}
+    S3_REGION: ${S3_REGION:-}
+    AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+    AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
   security_opt: ["no-new-privileges:true"]
   cap_drop: ["ALL"]
 services:
@@ -74,13 +79,13 @@ services:
       HOST_APP_URL: ${HOST_APP_URL:-}
       HOST_APP_SECRET: ${HOST_APP_SECRET:-}
       OWNER_KEY: ${OWNER_KEY:-}
-    image: office-server:0.2.1
+    image: office-server:0.3.0
     restart: unless-stopped
     ports: ["${OFFICE_LISTEN:-127.0.0.1}:${OFFICE_PORT:-4100}:4100"]
     volumes: ["files:/data", "${OFFICE_RECORD:-record}:/record", "secrets:/secrets:ro", "./settings:/settings:ro", "first:/workers/first:ro", "second:/workers/second:ro"]
   tools:
     <<: *office
-    image: office-tools:0.2.1
+    image: office-tools:0.3.0
     profiles: ["tools"]
     tmpfs: ["/var/lib/postgresql/data"]
     volumes: ["files:/data", "${OFFICE_RECORD:-record}:/record", "secrets:/secrets:ro", "./settings:/settings:ro", "./backups:/backups"]
