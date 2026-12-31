@@ -1,6 +1,5 @@
 import { Result, Schema } from 'effect'
-import { readAs } from '@office/core'
-import type { FileHost } from '@office/core'
+import { readAs, type FileHost } from '@office/core'
 import { useRead } from '@office/draw/editor'
 import { useState, type ReactNode } from 'react'
 import type { PdfDocument } from '../model/pdf-document.ts'

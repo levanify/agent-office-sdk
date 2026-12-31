@@ -1,5 +1,6 @@
 import { readAs, filterScreen, filterView, type actions, type FilterView } from '@office/core'
 import { Press, useRead } from '@office/draw/editor'
+import { asked, beginWith, type NotDone } from '@office/draw/editor/effect'
 import { useState, type ReactNode } from 'react'
 import { Result, Schema } from 'effect'
 import { quotedSheet, readSpot, writeBox, type Box } from '../model/address.ts'
@@ -34,17 +35,21 @@ export function AccountFilters({ view, box, proposed, activate }: Options): Reac
   )
   if (!allowed) return null
   const action = 'spreadsheet.filterView'
-  const report = (error: unknown): void => {
-    setProblem(error instanceof Error ? error.message : 'Could not load your filters. Refresh and try again.')
+  const report = ({ message }: NotDone): void => {
+    setProblem(message)
     setBusy(false)
   }
   const ask = (command: Command): void => {
     setBusy(true)
     setProblem('')
-    view.host.ask('session', { id, command }, reply).then((result) => {
-      setLatest(result)
-      setBusy(false)
-    }, report)
+    beginWith(
+      asked(() => view.host.ask('session', { id, command }, reply)),
+      (result) => {
+        setLatest(result)
+        setBusy(false)
+      },
+      report,
+    )
   }
   const disabled = busy || !ready
   const current =

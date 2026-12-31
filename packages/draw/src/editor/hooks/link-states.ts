@@ -1,8 +1,9 @@
-import { Schema } from 'effect'
+import { Effect, Schema } from 'effect'
 import type { FileHost } from '@office/core'
 import type { Link } from '../../model/margin.ts'
 import { inFileOrder, type PlaceInFile, type PlaceSaid } from './place-said.ts'
 import type { Lifetime } from './lifetime.ts'
+import { asked, beginWith, type Asked } from './page-runner.ts'
 
 export type LinkState = Link['state'] | 'not_visible_to_you'
 export interface SeenLink extends Omit<Link, 'state'>, PlaceSaid {
@@ -161,7 +162,7 @@ export class LinkStates {
     const report = (): void => {
       done(undefined)
     }
-    this.#read(id, revision).then(done, report)
+    beginWith(this.#read(id, revision), done, report)
   }
   #take(steps: readonly Step[], asked: ReadonlySet<string>): void {
     const { margin } = this.#host.view().reader
@@ -169,23 +170,27 @@ export class LinkStates {
       margin.links.filter((l) => asked.has(keyOf(l))).map((l) => [keyOf(l), foundFor(steps.find(isOf(l)))]),
     )
   }
-  async #read(id: string, least: number): Promise<readonly Step[] | undefined> {
-    const steps: Step[] = []
-    let after: string | undefined
-    do {
-      const {
-        sources = [],
-        next,
-        revision,
-      } = await this.#host.ask(
-        'fetch',
-        { id, what: 'trace', only: 'linked', limit: 500, ...(after === undefined ? {} : { after }) },
-        Traced,
-      )
-      if (revision < least) return undefined
-      steps.push(...sources)
-      after = next
-    } while (after !== undefined)
-    return steps
+  #read(id: string, least: number): Asked<readonly Step[] | undefined> {
+    return Effect.gen({ self: this }, function* () {
+      const steps: Step[] = []
+      let after: string | undefined
+      do {
+        const {
+          sources = [],
+          next,
+          revision,
+        } = yield* asked(() =>
+          this.#host.ask(
+            'fetch',
+            { id, what: 'trace', only: 'linked', limit: 500, ...(after === undefined ? {} : { after }) },
+            Traced,
+          ),
+        )
+        if (revision < least) return undefined
+        steps.push(...sources)
+        after = next
+      } while (after !== undefined)
+      return steps
+    })
   }
 }

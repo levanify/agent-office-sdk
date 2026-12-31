@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
-import { Schema } from 'effect'
+import { Effect, Schema } from 'effect'
 import { Chosen, Entry, Press } from '@office/draw/editor'
+import { asked, beginWith, type Asked } from '@office/draw/editor/effect'
 import type { Open } from './panel-fields.tsx'
 
 const Found = Schema.Struct({
@@ -10,10 +11,14 @@ interface FileFound {
   readonly id: string
   readonly title: string
 }
-async function search(view: Open['view'], query: string): Promise<readonly FileFound[]> {
-  const { results } = await view.host.ask('search', { ...(query === '' ? {} : { query }), type: 'spreadsheet' }, Found),
-    titles = new Map(results.filter((r) => r.type === 'spreadsheet').map((r) => [r.id, r.title]))
-  return [...titles].map(([id, title]) => ({ id, title }))
+function search(view: Open['view'], query: string): Asked<readonly FileFound[]> {
+  return Effect.gen(function* () {
+    const { results } = yield* asked(() =>
+        view.host.ask('search', { ...(query === '' ? {} : { query }), type: 'spreadsheet' }, Found),
+      ),
+      titles = new Map(results.filter((r) => r.type === 'spreadsheet').map((r) => [r.id, r.title]))
+    return [...titles].map(([id, title]) => ({ id, title }))
+  })
 }
 export function ChooseFile({
   view,
@@ -28,11 +33,15 @@ export function ChooseFile({
     const report = (): void => {
       setSaid('We could not look for files now. Try again')
     }
-    search(view, query.trim()).then((list) => {
-      setFound(list)
-      onChoose(list[0]?.id ?? '')
-      setSaid(list.length === 0 ? 'No spreadsheet fits' : '')
-    }, report)
+    beginWith(
+      search(view, query.trim()),
+      (list) => {
+        setFound(list)
+        onChoose(list[0]?.id ?? '')
+        setSaid(list.length === 0 ? 'No spreadsheet fits' : '')
+      },
+      report,
+    )
   }
   return (
     <>

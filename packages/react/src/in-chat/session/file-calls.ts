@@ -1,6 +1,5 @@
-import type { actions } from '@office/core'
+import { type actions, readAs } from '@office/core'
 import { Effect, Result, Schema } from 'effect'
-import { readAs } from '@office/core'
 import { saidIn, ToolResult, wordsOf } from '../host/host-forms.ts'
 import type { Answer, HostLine } from '../host/host-line.ts'
 import { freshName } from '../host/unpack.ts'

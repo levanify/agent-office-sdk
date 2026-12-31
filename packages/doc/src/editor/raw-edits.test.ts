@@ -1,7 +1,6 @@
-import { issuesIn, readAs } from '@office/core'
+import { issuesIn, readAs, type RawEdit } from '@office/core'
 import { expect, it } from 'vitest'
 import { Result } from 'effect'
-import type { RawEdit } from '@office/core'
 import { doc } from '../public.ts'
 import * as raw from './raw-edits.ts'
 

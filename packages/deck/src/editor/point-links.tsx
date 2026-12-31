@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
-import { Schema } from 'effect'
+import { Effect, Schema } from 'effect'
 import { Entry, Press, setChartData } from '@office/draw/editor'
+import { asked, beginWith, type Asked } from '@office/draw/editor/effect'
 import type { DeckView } from './deck-view.ts'
 import { addChart } from './raw-edits.ts'
 
@@ -33,56 +34,54 @@ type Preview = {
 }
 type Kind = 'scatter' | 'bubble'
 
-async function sample(
-  view: DeckView,
-  id: string,
-  points: readonly Ranges[],
-  kind: Kind,
-  key: string,
-): Promise<Preview> {
-  const lines: string[][] = []
-  let revision: number | undefined
-  for (const group of points) {
-    const ranges = [
-      group.x,
-      group.y,
-      ...(kind === 'bubble' ? [group.size] : []),
-      ...(group.texts !== '' ? [group.texts] : []),
-      ...(group.ids !== '' ? [group.ids] : []),
-    ]
-    const reads = await Promise.all(
-      ranges.map((place) => view.host.ask('fetch', { id, what: 'content', place, limit: 5 }, Read)),
-    )
-    revision ??= reads[0]?.revision
-    if (reads.some((r) => r.revision !== revision))
-      return { key, lines: [], status: 'The spreadsheet changed. Preview again.' }
-    const columns = reads.map((r) => r.cells.flat().slice(0, 5))
-    if (reads.some(({ cells }) => cells.length > 1 && cells.some((row) => row.length > 1)))
-      return { key, lines: [], status: 'Choose a single row or column per field.' }
-    if (columns.some((c) => c.length !== columns[0]?.length))
-      return { key, lines: [], status: 'Choose ranges with the same number of points.' }
-    for (const [i] of (columns[0] ?? []).entries()) {
-      const row = columns.map((column) => column[i])
-      if (
-        row.some(
-          (cell, j) =>
-            j < (kind === 'bubble' ? 3 : 2) &&
-            (typeof cell?.value !== 'number' || !['typed', 'calculated', 'saved'].includes(cell.state)),
-        )
+function sample(view: DeckView, id: string, points: readonly Ranges[], kind: Kind, key: string): Asked<Preview> {
+  return Effect.gen(function* () {
+    const lines: string[][] = []
+    let revision: number | undefined
+    for (const group of points) {
+      const ranges = [
+        group.x,
+        group.y,
+        ...(kind === 'bubble' ? [group.size] : []),
+        ...(group.texts !== '' ? [group.texts] : []),
+        ...(group.ids !== '' ? [group.ids] : []),
+      ]
+      const reads = yield* Effect.forEach(
+        ranges,
+        (place) => asked(() => view.host.ask('fetch', { id, what: 'content', place, limit: 5 }, Read)),
+        { concurrency: 'unbounded' },
       )
-        return { key, lines: [], status: 'Use current numeric cells for X, Y and size. Leave out headers.' }
-      const offset = kind === 'bubble' ? 3 : 2
-      const values = row.map((cell) => String(cell?.value ?? ''))
-      lines.push([
-        group.name,
-        ...values.slice(0, offset),
-        group.texts === '' ? '' : (values[offset] ?? ''),
-        group.ids === '' ? '' : (values.at(-1) ?? ''),
-      ])
+      revision ??= reads[0]?.revision
+      if (reads.some((r) => r.revision !== revision))
+        return { key, lines: [], status: 'The spreadsheet changed. Preview again.' }
+      const columns = reads.map((r) => r.cells.flat().slice(0, 5))
+      if (reads.some(({ cells }) => cells.length > 1 && cells.some((row) => row.length > 1)))
+        return { key, lines: [], status: 'Choose a single row or column per field.' }
+      if (columns.some((c) => c.length !== columns[0]?.length))
+        return { key, lines: [], status: 'Choose ranges with the same number of points.' }
+      for (const [i] of (columns[0] ?? []).entries()) {
+        const row = columns.map((column) => column[i])
+        if (
+          row.some(
+            (cell, j) =>
+              j < (kind === 'bubble' ? 3 : 2) &&
+              (typeof cell?.value !== 'number' || !['typed', 'calculated', 'saved'].includes(cell.state)),
+          )
+        )
+          return { key, lines: [], status: 'Use current numeric cells for X, Y and size. Leave out headers.' }
+        const offset = kind === 'bubble' ? 3 : 2
+        const values = row.map((cell) => String(cell?.value ?? ''))
+        lines.push([
+          group.name,
+          ...values.slice(0, offset),
+          group.texts === '' ? '' : (values[offset] ?? ''),
+          group.ids === '' ? '' : (values.at(-1) ?? ''),
+        ])
+      }
     }
-  }
-  if (revision === undefined) return { key, lines: [], status: 'No spreadsheet revision received. Preview again.' }
-  return { key, lines, revision, status: 'Showing up to five points per group from revision ' + revision }
+    if (revision === undefined) return { key, lines: [], status: 'No spreadsheet revision received. Preview again.' }
+    return { key, lines, revision, status: 'Showing up to five points per group from revision ' + revision }
+  })
 }
 
 export function PointLinks({
@@ -122,7 +121,7 @@ export function PointLinks({
     const report = (): void => {
       setPreview({ key, status: 'Could not read these cells. Check your access and the ranges.', lines: [] })
     }
-    sample(view, file, points, kind, key).then(setPreview, report)
+    beginWith(sample(view, file, points, kind, key), setPreview, report)
   }
   const apply = (): void => {
     const data = {

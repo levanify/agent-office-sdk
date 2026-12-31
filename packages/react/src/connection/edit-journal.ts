@@ -9,10 +9,11 @@ import {
   type Waiting,
 } from '@office/core'
 import { Effect, Result, Schema } from 'effect'
+import { begin } from '@office/draw/editor/effect'
 import type { HasMargin } from '@office/draw'
 import type { FileSession } from './file-session.ts'
 import { report } from './failure.ts'
-import { begin, settled, type Work } from './page-runner.ts'
+import { fromPromise, type Work } from './page-runner.ts'
 
 export interface Recovery {
   readonly service: string
@@ -22,7 +23,7 @@ export interface Recovery {
   readonly current: () => boolean
   readonly recheck?: Work
   readonly read: () => string | undefined
-  readonly replace: (previous: string | undefined, next: string | undefined) => boolean | Work<boolean>
+  readonly replace: (previous: string | undefined, next: string | undefined) => boolean | Promise<boolean>
 }
 interface File {
   readonly id: string
@@ -214,7 +215,7 @@ export class EditJournal {
         if (saving !== true) {
           this.#writing++
           begin(
-            settled(saving).pipe(
+            fromPromise(() => saving).pipe(
               Effect.catchTag('Failure', () => Effect.succeed(false)),
               Effect.map((isKept) => {
                 this.#writing--

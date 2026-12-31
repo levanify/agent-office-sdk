@@ -1,5 +1,6 @@
+import { answered, inHost, orRefused, synced, type Asked } from '../model/host-call.ts'
 import type { ApprovalLog } from '../model/activity.ts'
-import { Result, Schema } from 'effect'
+import { Effect, Result, Schema } from 'effect'
 import { approvedReads, type HostProvider, type ReadLease } from '../model/read-lease.ts'
 import { readAs, isRefusal, refuse, type Refusal } from '@office/core'
 import {
@@ -47,6 +48,10 @@ export interface Sources {
   readonly reopen: (instance: string, binding: string) => Promise<Mapped | Refusal>
   readonly detach: (expected: Definition) => Promise<Source | Refusal>
 }
+type Work<Call> = Call extends (...given: infer Given) => Promise<infer Answer>
+  ? (...given: Given) => Asked<Answer>
+  : Call
+export type SourceWork = { readonly [Name in keyof Sources]: Work<Sources[Name]> }
 
 const page = Schema.Array(identity).check(
   Schema.isMinLength(1),
@@ -78,53 +83,61 @@ interface Bound {
 }
 type Slot = ({ readonly state: 'empty'; readonly key: string } & Required<Storage>) | Bound
 
-export async function resolve(context: Request, binding: string): Promise<Slot | Refusal> {
-  const { settings, bindings } = context.workbook
-  if (!settings || !bindings) return unsupported()
-  const key = nameOf(binding)
-  const item = bindings.getItemOrNullObject(key),
-    record = settings.getItemOrNullObject(key)
-  item.load('type')
-  record.load('value')
-  await context.sync()
-  if (record.isNullObject && item.isNullObject) return { state: 'empty', settings, bindings, key }
-  if (record.isNullObject) return changed()
-  if (item.isNullObject) return refuse('deleted', 'The source binding was removed. Remap it to continue.')
-  const saved = parseDefinition(record.value)
-  if (isRefusal(saved)) return saved
-  if (saved.binding !== binding || item.type !== 'Range') return changed()
-  return { state: 'bound', saved, item, record }
+export function resolve(context: Request, binding: string): Asked<Slot | Refusal> {
+  return Effect.gen(function* () {
+    const { settings, bindings } = context.workbook
+    if (!settings || !bindings) return unsupported()
+    const key = nameOf(binding)
+    const item = bindings.getItemOrNullObject(key),
+      record = settings.getItemOrNullObject(key)
+    item.load('type')
+    record.load('value')
+    yield* synced(context)
+    if (record.isNullObject && item.isNullObject) return { state: 'empty', settings, bindings, key }
+    if (record.isNullObject) return changed()
+    if (item.isNullObject) return refuse('deleted', 'The source binding was removed. Remap it to continue.')
+    const saved = parseDefinition(record.value)
+    if (isRefusal(saved)) return saved
+    if (saved.binding !== binding || item.type !== 'Range') return changed()
+    return { state: 'bound', saved, item, record }
+  })
 }
 
-async function confirmBound(context: Request, saved: Definition) {
-  const latest = await resolve(context, saved.binding)
-  if (isRefusal(latest) || latest.state !== 'bound' || JSON.stringify(latest.saved) !== JSON.stringify(saved))
-    return changed()
-  return undefined
+function confirmBound(context: Request, saved: Definition) {
+  return Effect.gen(function* () {
+    const latest = yield* resolve(context, saved.binding)
+    if (isRefusal(latest) || latest.state !== 'bound' || JSON.stringify(latest.saved) !== JSON.stringify(saved))
+      return changed()
+    return undefined
+  })
 }
 
 function readBound(context: Request, slot: Bound) {
   return readRange(slot.item.getRange(), () => confirmBound(context, slot.saved))
 }
 
-export async function settled(context: Request, saved: Definition): Promise<Mapped | Refusal | 'stale'> {
-  const application = context.application
-  if (typeof application?.load !== 'function') return refuse('unsupported', 'Excel cannot check calculation status.')
-  const ready = () => application.calculationMode === 'Automatic' && application.calculationState === 'Done'
-  application.load('calculationMode,calculationState')
-  const slot = await resolve(context, saved.binding)
-  if (isRefusal(slot)) return slot
-  if (slot.state !== 'bound' || JSON.stringify(saved) !== JSON.stringify(slot.saved)) return changed()
-  if (!ready()) return 'stale'
-  const states: boolean[] = []
-  const fresh = await readRange(slot.item.getRange(), async () => {
+export function settled(context: Request, saved: Definition): Asked<Mapped | Refusal | 'stale'> {
+  return Effect.gen(function* () {
+    const application = context.application
+    if (typeof application?.load !== 'function') return refuse('unsupported', 'Excel cannot check calculation status.')
+    const ready = () => application.calculationMode === 'Automatic' && application.calculationState === 'Done'
     application.load('calculationMode,calculationState')
-    const failure = await confirmBound(context, saved)
-    states.push(ready())
-    return failure
+    const slot = yield* resolve(context, saved.binding)
+    if (isRefusal(slot)) return slot
+    if (slot.state !== 'bound' || JSON.stringify(saved) !== JSON.stringify(slot.saved)) return changed()
+    if (!ready()) return 'stale'
+    const states: boolean[] = []
+    const fresh = yield* readRange(slot.item.getRange(), () =>
+      Effect.gen(function* () {
+        application.load('calculationMode,calculationState')
+        const failure = yield* confirmBound(context, saved)
+        states.push(ready())
+        return failure
+      }),
+    )
+    if (isRefusal(fresh)) return fresh
+    return states.includes(false) ? 'stale' : mapSource(saved, fresh)
   })
-  if (isRefusal(fresh)) return fresh
-  return states.includes(false) ? 'stale' : mapSource(saved, fresh)
 }
 
 export function excelSources(
@@ -134,71 +147,73 @@ export function excelSources(
   writable: () => boolean,
   approved: (preview: Selection) => boolean,
   reviewed?: Selection,
-): Sources {
-  async function run<T>(action: (context: Request) => Promise<T | Refusal>): Promise<T | Refusal> {
-    if (!supported) return unsupported()
-    try {
-      return await runtime.run(action)
-    } catch {
-      return refuse('locked', 'Check the binding and settings in Excel before retrying.')
-    }
+): SourceWork {
+  function run<T>(action: (context: Request) => Asked<T | Refusal>): Asked<T | Refusal> {
+    if (!supported) return Effect.succeed(unsupported())
+    return orRefused(inHost(runtime, action), () =>
+      refuse('locked', 'Check the binding and settings in Excel before retrying.'),
+    )
   }
   function bind(preview: Selection, input: Source, prior?: Definition) {
-    return run<Mapped>(async (context) => {
-      if (!writable()) return denied()
-      if (preview.table || preview.definedName !== undefined) return rangeRequired()
-      if (!approved(preview)) return changed()
-      const saved = resolveSource(input, preview)
-      if (isRefusal(saved)) return saved
-      const mapped = mapSource(saved, preview)
-      if (isRefusal(mapped)) return mapped
-      const encoded = JSON.stringify(saved)
-      if (encoded.length > 32768) return refuse('unsupported', 'Choose fewer columns for this mapping.')
-      if (prior) {
-        const previous = await resolve(context, prior.binding)
-        if (
-          isRefusal(previous) ||
-          previous.state !== 'bound' ||
-          JSON.stringify(previous.saved) !== JSON.stringify(prior)
-        )
-          return changed()
-      }
-      const slot = await resolve(context, saved.binding)
-      if (isRefusal(slot)) return slot
-      if (slot.state === 'bound' && JSON.stringify(slot.saved) !== encoded) return changed()
-      if (slot.state === 'bound') {
-        const bound = await readBound(context, slot)
-        if (isRefusal(bound)) return bound
-        return approved(preview) && JSON.stringify(bound) === JSON.stringify(preview) ? mapped : changed()
-      }
-      const range = context.workbook.getSelectedRange()
-      const fresh = await readRange(range, () => context.sync())
-      if (isRefusal(fresh)) return fresh
-      if (!approved(preview) || JSON.stringify(fresh) !== JSON.stringify(preview)) return changed()
-      if (!writable()) return denied()
-      const reservation = async () => {
-        const item = slot.bindings.getItemOrNullObject(slot.key),
-          record = slot.settings.getItemOrNullObject(slot.key)
-        item.load('type')
-        record.load('value')
-        await context.sync()
+    return run<Mapped>((context) =>
+      Effect.gen(function* () {
         if (!writable()) return denied()
-        if (!approved(preview) || item.isNullObject || item.type !== 'Range' || !record.isNullObject) return changed()
-        return item
-      }
-      slot.bindings.add(range, 'Range', slot.key)
-      const item = await reservation()
-      if (isRefusal(item)) return item
-      const reserved = await readRange(item.getRange(), reservation)
-      if (isRefusal(reserved)) return reserved
-      if (!approved(preview) || JSON.stringify(reserved) !== JSON.stringify(preview)) return changed()
-      if (!writable()) return denied()
-      slot.settings.add(slot.key, encoded)
-      const failure = await confirmBound(context, saved)
-      if (!writable()) return denied()
-      if (failure || !approved(preview)) return changed()
-      return mapped
-    })
+        if (preview.table || preview.definedName !== undefined) return rangeRequired()
+        if (!approved(preview)) return changed()
+        const saved = resolveSource(input, preview)
+        if (isRefusal(saved)) return saved
+        const mapped = mapSource(saved, preview)
+        if (isRefusal(mapped)) return mapped
+        const encoded = JSON.stringify(saved)
+        if (encoded.length > 32768) return refuse('unsupported', 'Choose fewer columns for this mapping.')
+        if (prior) {
+          const previous = yield* resolve(context, prior.binding)
+          if (
+            isRefusal(previous) ||
+            previous.state !== 'bound' ||
+            JSON.stringify(previous.saved) !== JSON.stringify(prior)
+          )
+            return changed()
+        }
+        const slot = yield* resolve(context, saved.binding)
+        if (isRefusal(slot)) return slot
+        if (slot.state === 'bound' && JSON.stringify(slot.saved) !== encoded) return changed()
+        if (slot.state === 'bound') {
+          const bound = yield* readBound(context, slot)
+          if (isRefusal(bound)) return bound
+          return approved(preview) && JSON.stringify(bound) === JSON.stringify(preview) ? mapped : changed()
+        }
+        const range = context.workbook.getSelectedRange()
+        const fresh = yield* readRange(range, () => synced(context))
+        if (isRefusal(fresh)) return fresh
+        if (!approved(preview) || JSON.stringify(fresh) !== JSON.stringify(preview)) return changed()
+        if (!writable()) return denied()
+        const reservation = () =>
+          Effect.gen(function* () {
+            const item = slot.bindings.getItemOrNullObject(slot.key),
+              record = slot.settings.getItemOrNullObject(slot.key)
+            item.load('type')
+            record.load('value')
+            yield* synced(context)
+            if (!writable()) return denied()
+            if (!approved(preview) || item.isNullObject || item.type !== 'Range' || !record.isNullObject)
+              return changed()
+            return item
+          })
+        slot.bindings.add(range, 'Range', slot.key)
+        const item = yield* reservation()
+        if (isRefusal(item)) return item
+        const reserved = yield* readRange(item.getRange(), reservation)
+        if (isRefusal(reserved)) return reserved
+        if (!approved(preview) || JSON.stringify(reserved) !== JSON.stringify(preview)) return changed()
+        if (!writable()) return denied()
+        slot.settings.add(slot.key, encoded)
+        const failure = yield* confirmBound(context, saved)
+        if (!writable()) return denied()
+        if (failure || !approved(preview)) return changed()
+        return mapped
+      }),
+    )
   }
   return {
     canBind: supported,
@@ -208,70 +223,85 @@ export function excelSources(
       const parsed = readAs(page, ids)
       if (Result.isFailure(parsed)) return refuse('invalid', 'Approve up to 100 distinct binding IDs.')
       const list = (instance: string) =>
-        run<readonly Definition[]>(async (context) => {
-          const { settings, bindings } = context.workbook
-          if (!settings || !bindings) return unsupported()
-          const slots = parsed.success.map((id) => {
-            const record = settings.getItemOrNullObject(nameOf(id)),
-              item = bindings.getItemOrNullObject(nameOf(id))
-            record.load('value')
-            item.load('type')
-            return { id, item, record }
-          })
-          await context.sync()
-          const matches: Definition[] = []
-          for (const { id, item, record } of slots) {
-            if (record.isNullObject || item.isNullObject || item.type !== 'Range') continue
-            const saved = parseDefinition(record.value)
-            if (!isRefusal(saved) && saved.instance === instance && saved.binding === id) matches.push(saved)
-          }
-          return matches
-        })
+        run<readonly Definition[]>((context) =>
+          Effect.gen(function* () {
+            const { settings, bindings } = context.workbook
+            if (!settings || !bindings) return unsupported()
+            const slots = parsed.success.map((id) => {
+              const record = settings.getItemOrNullObject(nameOf(id)),
+                item = bindings.getItemOrNullObject(nameOf(id))
+              record.load('value')
+              item.load('type')
+              return { id, item, record }
+            })
+            yield* synced(context)
+            const matches: Definition[] = []
+            for (const { id, item, record } of slots) {
+              if (record.isNullObject || item.isNullObject || item.type !== 'Range') continue
+              const saved = parseDefinition(record.value)
+              if (!isRefusal(saved) && saved.instance === instance && saved.binding === id) matches.push(saved)
+            }
+            return matches
+          }),
+        )
       return approvedReads(log, provider, new Map([['excel.listBindings', list]]))
     },
-    async copy(preview, original, target) {
+    copy(preview, original, target) {
       const copy = cloned(original, target)
-      return isRefusal(copy) ? copy : bind(preview, copy.source, copy.prior)
+      return isRefusal(copy) ? Effect.succeed(copy) : bind(preview, copy.source, copy.prior)
     },
     reopen(instance, binding) {
-      return run<Mapped>(async (context) => {
-        if (Result.isFailure(readAs(identity, instance)) || Result.isFailure(readAs(identity, binding)))
-          return refuse('invalid', 'Check the workbook and binding IDs.')
-        const slot = await resolve(context, binding)
-        if (isRefusal(slot)) return slot
-        if (slot.state === 'empty') return refuse('deleted', 'No saved source.')
-        if (slot.saved.instance !== instance) return changed()
-        const fresh = await readBound(context, slot)
-        return isRefusal(fresh) ? fresh : mapSource(slot.saved, fresh)
-      })
+      return run<Mapped>((context) =>
+        Effect.gen(function* () {
+          if (Result.isFailure(readAs(identity, instance)) || Result.isFailure(readAs(identity, binding)))
+            return refuse('invalid', 'Check the workbook and binding IDs.')
+          const slot = yield* resolve(context, binding)
+          if (isRefusal(slot)) return slot
+          if (slot.state === 'empty') return refuse('deleted', 'No saved source.')
+          if (slot.saved.instance !== instance) return changed()
+          const fresh = yield* readBound(context, slot)
+          return isRefusal(fresh) ? fresh : mapSource(slot.saved, fresh)
+        }),
+      )
     },
     detach(expected) {
-      return run<Source>(async (context) => {
-        if (!writable()) return denied()
-        const parsed = readAs(definition, expected)
-        if (Result.isFailure(parsed)) return refuse('invalid', 'Check the expected mapping.')
-        const slot = await resolve(context, parsed.success.binding)
-        if (isRefusal(slot)) return slot
-        if (slot.state === 'empty' || JSON.stringify(slot.saved) !== JSON.stringify(parsed.success)) return changed()
-        const snapshot = await readBound(context, slot)
-        if (isRefusal(snapshot)) return snapshot
-        if (reviewed && (!approved(reviewed) || JSON.stringify(snapshot) !== JSON.stringify(reviewed))) return changed()
-        if (snapshot.sheetId !== slot.saved.sheet) return changed()
-        if (!writable()) return denied()
-        slot.item.delete()
-        slot.record.delete()
-        const remaining = await resolve(context, slot.saved.binding)
-        if (isRefusal(remaining) || remaining.state !== 'empty') return changed()
-        const { instance, chart, binding, key, values } = slot.saved
-        return {
-          instance,
-          chart,
-          binding,
-          key,
-          values,
-          restore: { sheet: snapshot.sheetId, row: snapshot.row, column: snapshot.column },
-        }
-      })
+      return run<Source>((context) =>
+        Effect.gen(function* () {
+          if (!writable()) return denied()
+          const parsed = readAs(definition, expected)
+          if (Result.isFailure(parsed)) return refuse('invalid', 'Check the expected mapping.')
+          const slot = yield* resolve(context, parsed.success.binding)
+          if (isRefusal(slot)) return slot
+          if (slot.state === 'empty' || JSON.stringify(slot.saved) !== JSON.stringify(parsed.success)) return changed()
+          const snapshot = yield* readBound(context, slot)
+          if (isRefusal(snapshot)) return snapshot
+          if (reviewed && (!approved(reviewed) || JSON.stringify(snapshot) !== JSON.stringify(reviewed)))
+            return changed()
+          if (snapshot.sheetId !== slot.saved.sheet) return changed()
+          if (!writable()) return denied()
+          slot.item.delete()
+          slot.record.delete()
+          const remaining = yield* resolve(context, slot.saved.binding)
+          if (isRefusal(remaining) || remaining.state !== 'empty') return changed()
+          const { instance, chart, binding, key, values } = slot.saved
+          return {
+            instance,
+            chart,
+            binding,
+            key,
+            values,
+            restore: { sheet: snapshot.sheetId, row: snapshot.row, column: snapshot.column },
+          }
+        }),
+      )
     },
   }
 }
+export const promised = (work: SourceWork): Sources => ({
+  canBind: work.canBind,
+  approveBindings: work.approveBindings,
+  bind: (preview, input) => answered(work.bind(preview, input)),
+  copy: (preview, original, target) => answered(work.copy(preview, original, target)),
+  reopen: (instance, binding) => answered(work.reopen(instance, binding)),
+  detach: (expected) => answered(work.detach(expected)),
+})

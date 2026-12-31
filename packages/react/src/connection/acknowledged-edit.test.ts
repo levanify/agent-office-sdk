@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, it, expect, vi } from 'vitest'
 import { open, shown } from './small-file-cases.ts'
 import { SmallServer } from './small-server-cases.ts'
-import { promised } from './page-runner.ts'
 
 beforeEach(() => {
   vi.useFakeTimers()
@@ -40,7 +39,7 @@ it('E01 keeps a completed HTTP edit pending until the live change reaches the re
   try {
     await drop()
     expect(state()).toEqual([1, 0, undefined, 1])
-    const finished = promised(file.finish)
+    const finished = file.finish()
     server.hiccup()
     await advance(100)
     expect(state()).toEqual([0, 1, 77, 1])
@@ -91,7 +90,7 @@ it('E05 clears a refused HTTP edit without expecting a new revision [cap:WORK-L1
 it('E01 cancels a pending confirmation on close without reconnecting or resending [cap:WORK-L1] [cap:PD-09]', async () => {
   const { file, server, drop } = await trial()
   await drop()
-  const finished = promised(file.finish)
+  const finished = file.finish()
   file.close()
   expect(await finished).toMatchObject({ done: false })
   await advance(15000)

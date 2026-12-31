@@ -1,9 +1,11 @@
-import { Schema } from 'effect'
+import { Effect, Schema } from 'effect'
 
 export class Failure extends Schema.TaggedError<Failure>()('Failure', {
   reason: Schema.String,
   message: Schema.String,
+  name: Schema.String.pipe(Schema.withConstructorDefault(Effect.succeed('Error'))),
 }) {}
+export type Problem = Error & { readonly reason: string }
 const unreached: readonly string[] = ['offline', 'no_answer'],
   passing: readonly string[] = [...unreached, 'maintenance', 'server', 'again', 'too_many', 'took_too_long']
 export const isUnreached = ({ reason }: Pick<Failure, 'reason'>): boolean => unreached.includes(reason)

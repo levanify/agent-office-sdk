@@ -1,4 +1,5 @@
-import { Schema } from 'effect'
+import { asked, notDone, type Asked } from '@office/draw/editor/effect'
+import { Effect, Schema } from 'effect'
 import { template } from '../model/page-drawing.ts'
 import { alignOf, around, textOf, type Align } from '../model/paragraphs.ts'
 import { Kept, type Answer, type Host } from './kept.ts'
@@ -146,30 +147,26 @@ export interface Content {
   readonly pictures: readonly Picture[]
 }
 
-async function all<Item>(
-  host: Host,
-  place: string,
-  item: Schema.Codec<Item, unknown>,
-): Promise<Answer<readonly Item[]>> {
-  const reply = Schema.Struct({
-    revision: Schema.Int,
-    objects: Schema.Array(item),
-    next: Schema.optional(Schema.String),
+function all<Item>(host: Host, place: string, item: Schema.Codec<Item, unknown>): Asked<Answer<readonly Item[]>> {
+  return Effect.gen(function* () {
+    const reply = Schema.Struct({
+      revision: Schema.Int,
+      objects: Schema.Array(item),
+      next: Schema.optional(Schema.String),
+    })
+    const items: Item[] = []
+    const { id } = host.view()
+    let after: string | undefined
+    for (;;) {
+      const found = yield* asked(() =>
+        host.ask('fetch', { id, what: 'object', place, limit: 500, ...(after === undefined ? {} : { after }) }, reply),
+      )
+      items.push(...found.objects)
+      if (found.next === undefined) return { revision: found.revision, value: items }
+      if (host.view().revision !== found.revision) return yield* notDone('This document has changed. Loading it again.')
+      after = found.next
+    }
   })
-  const items: Item[] = []
-  const { id } = host.view()
-  let after: string | undefined
-  for (;;) {
-    const found = await host.ask(
-      'fetch',
-      { id, what: 'object', place, limit: 500, ...(after === undefined ? {} : { after }) },
-      reply,
-    )
-    items.push(...found.objects)
-    if (found.next === undefined) return { revision: found.revision, value: items }
-    if (host.view().revision !== found.revision) throw Error('This document has changed. Loading it again.')
-    after = found.next
-  }
 }
 
 const shaped =
@@ -179,10 +176,8 @@ const shaped =
     prefix: string,
     shape: (items: readonly Item[]) => Value,
   ) =>
-  async (key: string): Promise<Answer<Value>> => {
-    const { revision, value } = await all(host, prefix + key, item)
-    return { revision, value: shape(value) }
-  }
+  (key: string): Asked<Answer<Value>> =>
+    Effect.map(all(host, prefix + key, item), ({ revision, value }) => ({ revision, value: shape(value) }))
 
 function reachedBy(points: readonly { readonly x: number; readonly y: number }[]): Area {
   const across = points.map(({ x }) => x)
@@ -193,27 +188,29 @@ function reachedBy(points: readonly { readonly x: number; readonly y: number }[]
 const corners = (quad: readonly number[]): readonly { readonly x: number; readonly y: number }[] =>
   [0, 2, 4, 6].map((i) => ({ x: quad[i] ?? 0, y: quad[i + 1] ?? 0 }))
 
-async function marksOn(host: Host, page: string): Promise<Answer<readonly Mark[]>> {
-  const [marks, drawings] = await Promise.all([
-    all(host, 'pdf.markup ' + page, mark),
-    all(host, 'pdf.annotations ' + page, drawn),
-  ])
-  return {
-    revision: Math.min(marks.revision, drawings.revision),
-    value: [
-      ...marks.value.map(({ id, pdf: { markup } }) => ({
-        id,
-        kind: markup.kind,
-        boxes: markup.quads.map((quad) => reachedBy(corners(quad))),
-      })),
-      ...drawings.value.map(({ id, pdf: { annotation } }) => ({
-        id,
-        kind: annotation.kind,
-        boxes: annotation.kind === 'stamp' ? [annotation.box] : annotation.paths.map(reachedBy),
-        drawing: annotation,
-      })),
-    ],
-  }
+function marksOn(host: Host, page: string): Asked<Answer<readonly Mark[]>> {
+  return Effect.gen(function* () {
+    const [marks, drawings] = yield* Effect.all(
+      [all(host, 'pdf.markup ' + page, mark), all(host, 'pdf.annotations ' + page, drawn)],
+      { concurrency: 'unbounded' },
+    )
+    return {
+      revision: Math.min(marks.revision, drawings.revision),
+      value: [
+        ...marks.value.map(({ id, pdf: { markup } }) => ({
+          id,
+          kind: markup.kind,
+          boxes: markup.quads.map((quad) => reachedBy(corners(quad))),
+        })),
+        ...drawings.value.map(({ id, pdf: { annotation } }) => ({
+          id,
+          kind: annotation.kind,
+          boxes: annotation.kind === 'stamp' ? [annotation.box] : annotation.paths.map(reachedBy),
+          drawing: annotation,
+        })),
+      ],
+    }
+  })
 }
 
 function blocksOf(lines: readonly Line[]): readonly Block[] {
@@ -228,32 +225,32 @@ function blocksOf(lines: readonly Line[]): readonly Block[] {
   })
 }
 
-async function contentOf(host: Host, page: string): Promise<Answer<Content>> {
-  if (host.canDo?.('editPageText') !== true)
-    return { revision: host.view().revision, value: { isEditable: false, lines: [], pictures: [] } }
-  const { revision, value } = await all(host, 'pdf.content ' + page, content)
-  return {
-    revision,
-    value: {
-      isEditable: true,
-      lines: blocksOf(value.flatMap(({ id, pdf: { line } }) => (line === undefined ? [] : [{ ...line, id }]))),
-      pictures: value.flatMap(({ id, pdf: { picture: shown } }) => (shown === undefined ? [] : [{ ...shown, id }])),
-    },
-  }
+function contentOf(host: Host, page: string): Asked<Answer<Content>> {
+  return Effect.gen(function* () {
+    if (host.canDo?.('editPageText') !== true)
+      return { revision: host.view().revision, value: { isEditable: false, lines: [], pictures: [] } }
+    const { revision, value } = yield* all(host, 'pdf.content ' + page, content)
+    return {
+      revision,
+      value: {
+        isEditable: true,
+        lines: blocksOf(value.flatMap(({ id, pdf: { line } }) => (line === undefined ? [] : [{ ...line, id }]))),
+        pictures: value.flatMap(({ id, pdf: { picture: shown } }) => (shown === undefined ? [] : [{ ...shown, id }])),
+      },
+    }
+  })
 }
 
 export function pageReads(host: Host, measured: (sheets: readonly Sheet[]) => void) {
-  const draw = async (place: string) => {
-    const { revision, ...value } = await host.ask('fetch', { id: host.view().id, what: 'picture', place }, picture)
-    return { revision, value }
-  }
+  const draw = (place: string) =>
+    Effect.map(
+      asked(() => host.ask('fetch', { id: host.view().id, what: 'picture', place }, picture)),
+      ({ revision, ...value }) => ({ revision, value }),
+    )
   const pictures = new Kept(host, draw)
   return Object.freeze({
     pictures,
-    extraPictures: new Kept(host, async (place) => {
-      await pictures.settled()
-      return draw(place)
-    }),
+    extraPictures: new Kept(host, (place) => Effect.andThen(pictures.settled, draw(place))),
     sheets: new Kept(
       host,
       shaped(host, sheet, 'pdf.', (items) => {

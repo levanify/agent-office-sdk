@@ -1,6 +1,7 @@
+import { answered, orRefused, type Asked } from './host-call.ts'
 import type { ApprovalLog } from './activity.ts'
 import { readAs, frozen, isRefusal, refuse, type Refusal } from '@office/core'
-import { Result, Schema } from 'effect'
+import { Effect, Result, Schema } from 'effect'
 
 const id = Schema.String.check(
   Schema.isMinLength(1),
@@ -92,18 +93,18 @@ export function readLease<T, V>(
   log: ApprovalLog,
   provider: HostProvider,
   snapshot: T,
-  read: () => Promise<T | Refusal>,
+  read: () => Asked<T | Refusal>,
   operations: ReadonlyMap<string, (source: T) => V | Refusal>,
 ): ReadLease<V> | Refusal {
-  const approved = new Map<string, (instance: string) => Promise<V | Refusal>>()
+  const approved = new Map<string, (instance: string) => Asked<V | Refusal>>()
   for (const [operation, project] of operations) {
-    approved.set(operation, async () => {
-      const result = await read()
+    const current = (result: T | Refusal): V | Refusal => {
       if (isRefusal(result)) return unavailable()
       return JSON.stringify(snapshot) === JSON.stringify(result)
         ? project(result)
         : refuse('changed_since', 'Review the updated selection.')
-    })
+    }
+    approved.set(operation, () => Effect.map(read(), current))
   }
   return approvedReads(log, provider, approved)
 }
@@ -111,7 +112,7 @@ export function readLease<T, V>(
 export function approvedReads<V>(
   log: ApprovalLog,
   provider: HostProvider,
-  operations: ReadonlyMap<string, (instance: string) => Promise<V | Refusal>>,
+  operations: ReadonlyMap<string, (instance: string) => Asked<V | Refusal>>,
   requiredInstance?: string,
 ): ReadLease<V> | Refusal {
   const permit = access(log, provider, false)
@@ -121,15 +122,12 @@ export function approvedReads<V>(
   const { live, revoke } = permit
   const history: Activity[] = []
   for (const name of operations.keys()) log.record(name, 'approved')
-  return {
-    discover: () => (live() ? [...operations.keys()] : []),
-    revoke,
-    activity: () => frozen([...history]),
-    async invoke(operation) {
+  const read = (operation: string) =>
+    Effect.gen(function* () {
       if (!live()) return unavailable()
       const project = operations.get(operation)
       if (!project) return refuse('not_allowed', 'This operation was not approved.')
-      const output = await project(permit.instance).catch(unavailable)
+      const output = yield* orRefused(project(permit.instance), unavailable)
       if (!live()) return unavailable()
       log.record(operation, isRefusal(output) ? 'refused' : 'read')
       if (!live()) return unavailable()
@@ -137,6 +135,11 @@ export function approvedReads<V>(
       if (history.length === 100) history.shift()
       history.push({ operation, outcome: isRefusal(output) ? output.refused : 'read' })
       return output
-    },
+    })
+  return {
+    discover: () => (live() ? [...operations.keys()] : []),
+    revoke,
+    activity: () => frozen([...history]),
+    invoke: (operation) => answered(read(operation)),
   }
 }

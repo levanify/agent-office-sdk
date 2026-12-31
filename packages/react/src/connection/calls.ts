@@ -1,4 +1,4 @@
-import { Deferred, Effect, Fiber, Result, Schedule, Schema } from 'effect'
+import { Deferred, Effect, Result, Schedule, Schema } from 'effect'
 import {
   giving,
   turnedInto,
@@ -22,10 +22,11 @@ import {
   type actions,
 } from '@office/core'
 import { Lifetime } from '@office/draw/editor'
+import { onceUntilItFails, startedInto } from '@office/draw/editor/effect'
 import type { Answered, Asked, Door } from './door.ts'
 import { Failure, isUnreached, unreadable } from './failure.ts'
 import { Described, fitted } from './older-server.ts'
-import { onceUntilItFails, type Work } from './page-runner.ts'
+import { type Work } from './page-runner.ts'
 
 type Definition<Name extends ActionName> = (typeof actions)[Name]
 export type InputOf<Name extends ActionName> = Omit<Definition<Name>['input']['Encoded'], 'changeId'> & {
@@ -130,7 +131,7 @@ class NotNow {
 const mayGoLater = () =>
   Schedule.recurs(pauses.length).pipe(Schedule.modifyDelay(({ output }) => Effect.succeed(pauses[output] ?? 0)))
 const goesOnAlone = <T>(work: Work<T>): Work<T> =>
-  Effect.flatMap(Effect.forkDetach(work, { startImmediately: true }), Fiber.join)
+  Effect.suspend(() => startedInto(Deferred.makeUnsafe<T, Failure>(), work))
 const patiently = (ask: Work<Answered>): Work<Answered> =>
   ask.pipe(
     Effect.flatMap((answer) =>

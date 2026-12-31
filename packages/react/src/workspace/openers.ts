@@ -1,9 +1,11 @@
 import { Effect } from 'effect'
+import { onceUntilItFails } from '@office/draw/editor/effect'
 import { createElement, useState, type ComponentProps } from 'react'
 import type { Extension } from '../connection/library.ts'
 import type { FontBook } from '@office/draw'
 import type { OpenerOf, Openers } from '../connection/connection.ts'
-import { fromPromise, onceUntilItFails, promised, type Work } from '../connection/page-runner.ts'
+import { fromPromise, promised, type Work } from '../connection/page-runner.ts'
+import { asPromise } from '../connection/published-lists.ts'
 import { partOf, together } from './part-of.ts'
 import type { Wire } from '../connection/wire.ts'
 
@@ -31,14 +33,13 @@ function editors<E extends Extension>(wire: Wire) {
       const [presentation] = useState(() => {
         const id = input.host.view().id
         return new PresentationSession({
-          write: (command) => promised(wire.calls.act('session', { id, command })),
-          poll: (session) =>
-            promised(
-              Effect.map(
-                wire.calls.act('fetch', { id, what: 'presentation', place: session }),
-                ({ presentation }) => presentation,
-              ),
+          write: asPromise((command) => wire.calls.act('session', { id, command })),
+          poll: asPromise((session) =>
+            Effect.map(
+              wire.calls.act('fetch', { id, what: 'presentation', place: session }),
+              ({ presentation }) => presentation,
             ),
+          ),
         })
       })
       return createElement(DeckEditor, { ...input, presentation, sheet: LiveSheet })

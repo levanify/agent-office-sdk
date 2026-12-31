@@ -3,6 +3,7 @@ import type { ArtifactKind } from '@office/core'
 import { OutlineVersion } from './outline-version.tsx'
 import { useState, type ReactNode } from 'react'
 import { Icon, Menu, Panel, Press, Question, type MenuItem } from '@office/draw/editor'
+import { begin } from '@office/draw/editor/effect'
 import type { PastChange } from '../connection/papers.ts'
 import { Loads, Wrong } from '../controls/loads.tsx'
 import { Sure } from '../controls/sure.tsx'
@@ -15,7 +16,6 @@ import { canTakeBack, decisionsIn, grouped, isByAgent, wordsOf, type HistoryGrou
 
 import { ValueHistory } from './value-history.tsx'
 import { WorkbookVersion } from './workbook-version.tsx'
-import { begin } from '../connection/page-runner.ts'
 interface Restore {
   readonly to: number
   readonly seen: number

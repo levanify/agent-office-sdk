@@ -1,4 +1,5 @@
 import type { FontBook } from '../../fonts/font-book.ts'
+import { asked, type Asked } from './page-runner.ts'
 import { openAnyPicture, type OpenedPicture, type PictureTools } from '../../paint/opened-picture.ts'
 
 type Bitmap = ImageBitmap | OffscreenCanvas
@@ -18,12 +19,14 @@ async function decodedArt(blob: Blob): Promise<HTMLImageElement> {
   })
   return picture
 }
-export async function pngRendition(art: Uint8Array): Promise<Uint8Array> {
-  const picture = await decodedArt(new Blob([new Uint8Array(art)], { type: 'image/svg+xml' }))
-  const canvas = new OffscreenCanvas(picture.naturalWidth, picture.naturalHeight)
-  contextOf(canvas).drawImage(picture, 0, 0)
-  const png = await canvas.convertToBlob({ type: 'image/png' })
-  return new Uint8Array(await png.arrayBuffer())
+export function pngRendition(art: Uint8Array): Asked<Uint8Array> {
+  return asked(async () => {
+    const picture = await decodedArt(new Blob([new Uint8Array(art)], { type: 'image/svg+xml' }))
+    const canvas = new OffscreenCanvas(picture.naturalWidth, picture.naturalHeight)
+    contextOf(canvas).drawImage(picture, 0, 0)
+    const png = await canvas.convertToBlob({ type: 'image/png' })
+    return new Uint8Array(await png.arrayBuffer())
+  })
 }
 async function fromLines(
   blob: Blob,
@@ -58,5 +61,5 @@ const tools = (): PictureTools<Bitmap> => ({
   },
   words: (bytes, encoding) => new TextDecoder(encoding).decode(bytes),
 })
-export const openPicture = (bytes: Uint8Array, fonts: FontBook): Promise<OpenPicture | undefined> =>
-  openAnyPicture(bytes, tools(), fonts)
+export const openPicture = (bytes: Uint8Array, fonts: FontBook): Asked<OpenPicture | undefined> =>
+  asked(() => openAnyPicture(bytes, tools(), fonts))

@@ -1,7 +1,8 @@
 import { Effect } from 'effect'
+import { begin } from '@office/draw/editor/effect'
 import { useState } from 'react'
 import type { Failure } from '../connection/failure.ts'
-import { begin, settled, type Work } from '../connection/page-runner.ts'
+import { settled, type Work } from '../connection/page-runner.ts'
 
 interface Working {
   readonly busy: boolean

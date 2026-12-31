@@ -1,5 +1,6 @@
 import { NumberFormats } from '@office/draw'
-import { putOnClipboard, readClipboard, rememberCopy, tableInHtml, type Clip } from '@office/draw/editor'
+import { rememberCopy, tableInHtml, type Clip } from '@office/draw/editor'
+import { putOnClipboard, readClipboard, asked, beginWith } from '@office/draw/editor/effect'
 import { namesInShort } from '@office/core'
 import { columnLetters, quotedSheet, writeBox, type Box } from '../model/address.ts'
 import { doubtWords, shownValue, type Cell, type Doubt } from '../model/cell.ts'
@@ -128,13 +129,17 @@ export function copyFrom(view: SheetView, cut: boolean): void {
     report = (): void => {
       view.say('Your browser does not let this page use the clipboard. Press the keys for copying instead')
     }
-  if (clip !== undefined) putOnClipboard(clip).then(view.takeKeys, report)
+  if (clip !== undefined) beginWith(putOnClipboard(clip), view.takeKeys, report)
 }
 export function copyText(view: SheetView, text: string, done: () => void): void {
   const report = (): void => {
     view.say('Your browser does not let this page use the clipboard. Select the text and copy it with the keys')
   }
-  navigator.clipboard.writeText(text).then(done, report)
+  beginWith(
+    asked(() => navigator.clipboard.writeText(text)),
+    done,
+    report,
+  )
 }
 export function pasteHere(view: SheetView, how: PasteHow, since = view.begun.since): void {
   const { sheet, keys } = view,
@@ -145,10 +150,14 @@ export function pasteHere(view: SheetView, how: PasteHow, since = view.begun.sin
     view.sheet.id === sheet.id &&
     sameChoice(view.state.choice, choiceOfKeys(view.sheet, keys)) &&
     view.state.doing.kind === 'looking'
-  readClipboard().then((clip) => {
-    if (isSame()) pasteClip(view, clip, how, since)
-    else view.say('You went on to other cells, so nothing was pasted. Paste again')
-  }, report)
+  beginWith(
+    readClipboard(),
+    (clip) => {
+      if (isSame()) pasteClip(view, clip, how, since)
+      else view.say('You went on to other cells, so nothing was pasted. Paste again')
+    },
+    report,
+  )
 }
 const address = (sheet: string, box: Box, whole: 'cells' | 'rows' | 'columns' | 'sheet'): string =>
   `${quotedSheet(sheet)}!${writeBox(box, whole === 'sheet' ? 'rows' : whole)}`

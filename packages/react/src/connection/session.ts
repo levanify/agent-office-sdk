@@ -1,7 +1,8 @@
 import { Deferred, Effect } from 'effect'
+import { begin, startedInto } from '@office/draw/editor/effect'
 import type { Calls } from './calls.ts'
-import type { Failure } from './failure.ts'
-import { begin, settled, startedInto, type Work } from './page-runner.ts'
+import type { Problem } from './failure.ts'
+import { settled, type Work } from './page-runner.ts'
 import { Store } from './store.ts'
 import type { Me, PersonPages, Place } from './person-pages.ts'
 
@@ -9,7 +10,7 @@ export type Signed =
   | { readonly state: 'asking' }
   | { readonly state: 'out'; readonly was: Me | undefined; readonly why?: string; readonly places?: readonly Place[] }
   | { readonly state: 'in'; readonly me: Me }
-  | { readonly state: 'unreachable'; readonly failure: Failure; readonly was: Me | undefined }
+  | { readonly state: 'unreachable'; readonly failure: Problem; readonly was: Me | undefined }
 export interface Around {
   readonly came: (me: Me) => void
   readonly isRenewing: () => boolean

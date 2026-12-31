@@ -13,9 +13,10 @@ import {
   type RawEdit,
 } from '@office/core'
 import { Effect, Schema } from 'effect'
+import { begin, OneAtATime } from '@office/draw/editor/effect'
 import type { HasMargin } from '@office/draw'
 import { PersonPages } from './person-pages.ts'
-import { begin, OneAtATime, promised } from './page-runner.ts'
+import { promised } from './page-runner.ts'
 import { EditContext } from './edit-context.ts'
 import { standing, type Finished } from './standing.ts'
 import { refreshScope, tableScope } from './table-scope.ts'
@@ -187,16 +188,18 @@ export class FileConnection<
     this.#session.forgetKept()
     this.#changed()
   }
-  readonly endSignature = Effect.suspend(() =>
-    Effect.asVoid(
-      this.#wire.calls.act(
-        'decide',
-        { id: this.#parts.id, decisions: [{ item: 'signature', choice: 'end' }] },
-        this.#session.lastConnection,
+  readonly endSignature = (): Promise<void> =>
+    promised(
+      Effect.asVoid(
+        this.#wire.calls.act(
+          'decide',
+          { id: this.#parts.id, decisions: [{ item: 'signature', choice: 'end' }] },
+          this.#session.lastConnection,
+        ),
       ),
-    ),
-  )
-  readonly finish = Effect.callback<Finished>((resume) => {
+    )
+  readonly finish = (): Promise<Finished> => promised(this.#finished)
+  readonly #finished = Effect.callback<Finished>((resume) => {
     const go = (end: Finished): void => {
       queueMicrotask(() => {
         resume(Effect.succeed(end))

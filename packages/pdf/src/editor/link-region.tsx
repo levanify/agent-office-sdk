@@ -1,6 +1,5 @@
 import { Result } from 'effect'
-import { readAs } from '@office/core'
-import type { FileHost } from '@office/core'
+import { readAs, type FileHost } from '@office/core'
 import { useRead } from '@office/draw/editor'
 import { useState, type ReactNode } from 'react'
 import { SetPdfLink } from '../model/link-regions.ts'

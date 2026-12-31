@@ -2,7 +2,7 @@ import { Effect, Semaphore } from 'effect'
 import { Lifetime } from '@office/draw/editor'
 import type { OpenStore, PrivateStore, RecoveryPolicy } from '../connection/recovery-policy.ts'
 import { Failure, failureFrom } from '../connection/failure.ts'
-import { fromPromise, type Work } from '../connection/page-runner.ts'
+import { fromPromise, promised, type Work } from '../connection/page-runner.ts'
 
 interface Envelope {
   readonly nonce: Uint8Array<ArrayBuffer>
@@ -148,18 +148,20 @@ const privateStore = (key: CryptoKey, additionalData: Uint8Array<ArrayBuffer>): 
     const oneByOne = Semaphore.makeUnsafe(1)
     return {
       read: () => text,
-      replace: (previous, next) => Effect.uninterruptible(oneByOne.withPermit(replace(previous, next))),
+      replace: (previous, next) => promised(oneByOne.withPermit(replace(previous, next))),
     }
   })
 export const encryptedEdits =
   (policy: RecoveryPolicy): OpenStore =>
   (scope) =>
-    Effect.flatMap(
-      fromPromise(() => policy(scope)),
-      (key) =>
-        key === undefined
-          ? Effect.succeed(undefined)
-          : isPrivate(key)
-            ? privateStore(key, new TextEncoder().encode(JSON.stringify(scope)))
-            : Effect.fail(lost('Recovery needs a private encryption key')),
+    promised(
+      Effect.flatMap(
+        fromPromise(() => policy(scope)),
+        (key) =>
+          key === undefined
+            ? Effect.succeed(undefined)
+            : isPrivate(key)
+              ? privateStore(key, new TextEncoder().encode(JSON.stringify(scope)))
+              : Effect.fail(lost('Recovery needs a private encryption key')),
+      ),
     )

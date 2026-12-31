@@ -2,6 +2,7 @@ import { Effect } from 'effect'
 import type { FileKind } from '@office/core'
 import { screenAt } from './addresses.ts'
 import { Lifetime, type Kept } from '@office/draw/editor'
+import { begin, OneAtATime } from '@office/draw/editor/effect'
 import { Calls, type InputOf } from './calls.ts'
 import type { Door } from './door.ts'
 import { Following, type ToApprove } from './following.ts'
@@ -9,7 +10,7 @@ import { Library, type Extension, outcomeOf, type Outcome } from './library.ts'
 import { wantedFile, type Office } from './office.ts'
 import { LibraryLine } from './library-line.ts'
 import { lockedCopy } from './locked-files.ts'
-import { begin, followedBy, fromPromise, OneAtATime, settled, type Work } from './page-runner.ts'
+import { followedBy, fromPromise, settled, type Work } from './page-runner.ts'
 import { Papers } from './papers.ts'
 import {
   PersonPages,
@@ -341,7 +342,7 @@ export class Connection<E extends Extension = never> {
   }
   #freshen(workspaces: readonly string[]): void {
     if (this.session.me === undefined) return
-    this.library.changedIn(workspaces)
+    begin(this.library.changedIn(workspaces))
     for (const shelf of [this.access, this.approvals, this.papers.draft]) begin(shelf.refresh())
   }
   readonly workIn = (place: string): Work => Effect.andThen(this.#files.finishAll, this.session.workIn(place))

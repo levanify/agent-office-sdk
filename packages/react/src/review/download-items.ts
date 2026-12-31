@@ -1,5 +1,4 @@
-import type { DelimitedOutput, SlideOutput } from '@office/core'
-import { fileFormats, type FileKind } from '@office/core'
+import { type DelimitedOutput, type SlideOutput, fileFormats, type FileKind } from '@office/core'
 import type { MenuItem } from '@office/draw/editor'
 import type { DocumentCopy, DownloadFormat } from '../connection/papers.ts'
 
