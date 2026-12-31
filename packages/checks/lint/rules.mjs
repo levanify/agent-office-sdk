@@ -686,11 +686,19 @@ export const rules = [
           : ts.isPropertyAccessExpression(f) &&
             ((f.expression.getText() === 'Schema' &&
               from('Schema') !== undefined &&
-              !/^(de|en)code|^is$/.test(f.name.text)) ||
+              !/^((de|en)code(?!To$)|is$)/.test(f.name.text)) ||
               f.getText() === 'Object.freeze')
+      // Struct.map gives a new object, so it is safe only when a schema takes it at once.
+      const mapped = (x, taker) =>
+        ts.isCallExpression(x) &&
+        said(x.expression) === 'Struct.map' &&
+        from('Struct') !== undefined &&
+        /^(taking|giving|record|told|Schema\.Struct)$/.test(said(taker)) &&
+        isMaker(taker) &&
+        x.arguments.every(safe)
       const made = (x) =>
         ts.isCallExpression(x) &&
-        x.arguments.every(safe) &&
+        x.arguments.every((one) => safe(one) || mapped(one, x.expression)) &&
         (isMaker(x.expression) ||
           (ts.isPropertyAccessExpression(x.expression) &&
             /^\w+(\.\w+)*$/.test(said(x.expression.expression)) &&
@@ -774,6 +782,11 @@ export const rules = [
       "import { record } from './rows.ts'\nexport const cache = record()",
       "import { createContext } from 'react'\nexport const Leaked = createContext(new Map<string, number>())",
       "import { Schema } from 'effect'\nexport const Name = Schema.Literal({ seen: new Set<string>() })",
+      "import { Struct } from 'effect'\nexport const fields = Struct.map(Row.fields, Schema.optional)",
+      "import { Schema, Struct } from 'effect'\nexport const Row = Schema.Struct(Struct.map({ a: makeCache() }, Schema.optional))",
+      "import { Struct } from './rows.ts'\nexport const Row = Schema.Struct(Struct.map(Rows.fields, Schema.optional))",
+      "import { Schema } from 'effect'\nexport const Name = Schema.String.pipe(Schema.decodeTo(makeCache()))",
+      'const read = Schema.decodeUnknownSync(Rows)\nconst rows = Schema.decodeSync(Rows)([])\nexport const f = () => rows',
       'const digits = /\\d+/g\nexport const f = (s: string) => digits.test(s)',
       'const word = /\\w+/iy\nexport const f = (s: string) => word.exec(s)',
       'const leaked = (() => new Map<string, number>())()\nexport const f = () => leaked',
@@ -804,6 +817,8 @@ export const rules = [
       'export const sizes: { readonly small: number } = { small: 1 }',
       'export const Name = Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(200))',
       'export const Tidy = Name.pipe(Schema.optional)',
+      'export const Weight = Schema.Finite.check(Schema.isGreaterThan(0)).pipe(Schema.decodeTo(Amount))',
+      "import { Schema, Struct } from 'effect'\nexport const Look = Schema.Struct(Struct.map(Schema.Struct({ bold: Schema.Boolean }).fields, Schema.optional))",
       'export const Row = Schema.Struct({ id: Schema.String })',
       'export const limit = 10 * 1024',
       'const digits = /^\\d+$/i\nexport const f = (s: string) => digits.test(s)',
