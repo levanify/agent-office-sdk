@@ -182,7 +182,7 @@ export class Workbench {
         return made
       }),
     password: withPassword,
-    signatures: ({ bytes }) => Effect.sync(() => signaturesInWords(bytes)),
+    signatures: ({ bytes }) => signaturesInWords(bytes),
     countPages: ({ bytes, name }) =>
       Effect.sync(() => {
         const pages = isPdf(bytes)
@@ -331,7 +331,7 @@ export class Workbench {
       return {
         ...(file.pdfBates === undefined ? {} : { pdfBates: file.pdfBates() }),
         snapshot: file.save(),
-        notes: signed ? [...signaturesInWords(from.bytes), ...content.notes] : content.notes,
+        notes: signed ? [...(yield* signaturesInWords(from.bytes)), ...content.notes] : content.notes,
         entries: printed(file.searchEntries()),
         links: file.links(),
         cites: file.cites(),
