@@ -2146,17 +2146,8 @@
     "@office/server Contract": [
       "packages/checks/src/server/installed-products.test.ts: T13 T20 keeps creation and search choices local to the installed providers [cap:WORK-K2]"
     ],
-    "@office/server Database": [
-      "packages/server/src/store/db/not-connected.test.ts: V04 says that nothing was begun, so that the same can be sent again"
-    ],
     "@office/server DoorShut": [
       "packages/checks/src/access/closed-organisations.test.ts: P04 shows the plan and its use to an administrator of that organisation on our own page, and to nobody else"
-    ],
-    "@office/server Keeper": [
-      "packages/checks/src/server/rounding-round-trip.test.ts: N05 T16 replays a sign change across numeric formulas [cap:FN-EVEN] [cap:FN-ODD] [cap:FN-CEILING_PRECISE] [cap:FN-ISO_CEILING] [cap:FN-FLOOR_PRECISE] [cap:FN-DEGREES] [cap:FN-RADIANS] [cap:FN-SQRTPI]"
-    ],
-    "@office/server Settings": [
-      "packages/checks/src/server/rounding-round-trip.test.ts: N05 T16 replays a sign change across numeric formulas [cap:FN-EVEN] [cap:FN-ODD] [cap:FN-CEILING_PRECISE] [cap:FN-ISO_CEILING] [cap:FN-FLOOR_PRECISE] [cap:FN-DEGREES] [cap:FN-RADIANS] [cap:FN-SQRTPI]"
     ],
     "@office/server Versions": [
       "packages/checks/src/contracts/old-versions.test.ts: C04 answers versions one and two behind as they were answered then, also an edit inside a batch, a refusal and a page of a long list"
@@ -2327,6 +2318,228 @@
       "packages/checks/src/access/slow-starting-worker.test.ts: V11 asks to try again, never blames the file, and goes on with the worker that it was waiting for"
     ],
     "@office/server writeDown": [
+      "packages/checks/src/contracts/announced.test.ts: C01 does not mention an edit that is not announced yet, and goes on to offer it after the release went back"
+    ],
+    "@office/server/effect BucketRefused": [
+      "packages/checks/src/server/files-in-a-bucket.test.ts: V02 tries again when the bucket is busy or does not answer, and says at once when it refuses"
+    ],
+    "@office/server/effect CannotBackUp": [
+      "packages/checks/src/server/programs.test.ts: V10 brings back with the restore program what the backup program wrote, and says so when a folder is missing [cap:WORK-H4]"
+    ],
+    "@office/server/effect CannotMove": [
+      "packages/checks/src/server/moving-with-the-program.test.ts: V08 goes from the code of the new server to the first person who opens it there, with a sentence for each step too early"
+    ],
+    "@office/server/effect CannotOpen": [
+      "packages/checks/src/server/moving-with-the-program.test.ts: V08 goes from the code of the new server to the first person who opens it there, with a sentence for each step too early"
+    ],
+    "@office/server/effect CannotRestore": [
+      "packages/checks/src/server/programs.test.ts: V10 brings back with the restore program what the backup program wrote, and says so when a folder is missing [cap:WORK-H4]"
+    ],
+    "@office/server/effect CannotStart": [
+      "app/src/server/people.test.ts: P01 does not start for others before it is told who they are, and takes one answer only"
+    ],
+    "@office/server/effect CommitUnknown": [
+      "packages/checks/src/server/stopped-while-saving.test.ts: E06 E13 loses nothing confirmed and saves nothing twice, whichever message to the database was the last one and %s"
+    ],
+    "@office/server/effect Contract": [
+      "packages/checks/src/server/installed-products.test.ts: T13 T20 keeps creation and search choices local to the installed providers [cap:WORK-K2]"
+    ],
+    "@office/server/effect Database": [
+      "packages/server/src/store/db/not-connected.test.ts: V04 says that nothing was begun, so that the same can be sent again"
+    ],
+    "@office/server/effect DatabaseError": [
+      "packages/checks/src/server/bun-folder-refusals.test.ts: C02 returns an invalid folder refusal for a slash or duplicate name without a server error or a change [cap:WORK-H4]"
+    ],
+    "@office/server/effect DoorShut": [
+      "packages/checks/src/access/closed-organisations.test.ts: P04 shows the plan and its use to an administrator of that organisation on our own page, and to nobody else"
+    ],
+    "@office/server/effect Keeper": [
+      "packages/checks/src/server/rounding-round-trip.test.ts: N05 T16 replays a sign change across numeric formulas [cap:FN-EVEN] [cap:FN-ODD] [cap:FN-CEILING_PRECISE] [cap:FN-ISO_CEILING] [cap:FN-FLOOR_PRECISE] [cap:FN-DEGREES] [cap:FN-RADIANS] [cap:FN-SQRTPI]"
+    ],
+    "@office/server/effect NotConnected": [
+      "packages/server/src/store/db/not-connected.test.ts: V04 says that nothing was begun, so that the same can be sent again"
+    ],
+    "@office/server/effect Settings": [
+      "packages/checks/src/server/rounding-round-trip.test.ts: N05 T16 replays a sign change across numeric formulas [cap:FN-EVEN] [cap:FN-ODD] [cap:FN-CEILING_PRECISE] [cap:FN-ISO_CEILING] [cap:FN-FLOOR_PRECISE] [cap:FN-DEGREES] [cap:FN-RADIANS] [cap:FN-SQRTPI]"
+    ],
+    "@office/server/effect Versions": [
+      "packages/checks/src/contracts/old-versions.test.ts: C04 answers versions one and two behind as they were answered then, also an edit inside a batch, a refusal and a page of a long list"
+    ],
+    "@office/server/effect Workbench": [
+      "packages/checks/src/server/search-in-order.test.ts: T08 finds what stands in the file now, when the work for an older version ends during that for a later one"
+    ],
+    "@office/server/effect WorkerPool": [
+      "packages/checks/src/beside-chat/browser-attributes.test.ts: U10 lets the attributes of the browser work inside our panels, as our own look resets every element [cap:WORK-K2]"
+    ],
+    "@office/server/effect addressesIn": [
+      "packages/checks/src/beside-chat/selection-save.test.ts: T03 rejects a selection proposal when another cell changes just before HTTP save [cap:CHAT-EDIT]"
+    ],
+    "@office/server/effect addressesOf": [
+      "packages/checks/src/server/rounding-round-trip.test.ts: N05 T16 replays a sign change across numeric formulas [cap:FN-EVEN] [cap:FN-ODD] [cap:FN-CEILING_PRECISE] [cap:FN-ISO_CEILING] [cap:FN-FLOOR_PRECISE] [cap:FN-DEGREES] [cap:FN-RADIANS] [cap:FN-SQRTPI]"
+    ],
+    "@office/server/effect atRelease": [
+      "packages/checks/src/contracts/finished-edits.test.ts: C01 mentions every edit of sheets, documents and decks from the next release on, except those held back by name [cap:WORK-K2]"
+    ],
+    "@office/server/effect catchUp": [
+      "packages/checks/src/beside-chat/selection-save.test.ts: T03 rejects a selection proposal when another cell changes just before HTTP save [cap:CHAT-EDIT]"
+    ],
+    "@office/server/effect createServer": [
+      "packages/checks/src/beside-chat/selection-save.test.ts: T03 rejects a selection proposal when another cell changes just before HTTP save [cap:CHAT-EDIT]"
+    ],
+    "@office/server/effect decks": [
+      "packages/checks/src/beside-chat/slide-media-policy.test.ts: D11 P08 opens local slide audio while keeping the existing restrictions for every other resource [cap:SL-42] [cap:SL-44]"
+    ],
+    "@office/server/effect describeAll": [
+      "packages/checks/src/server/installed-products.test.ts: T13 T20 keeps creation and search choices local to the installed providers [cap:WORK-K2]"
+    ],
+    "@office/server/effect documents": [
+      "packages/checks/src/server/where-numbers-come-from.test.ts: L05 binds an incomplete trace to the inspected revision and the requested filter"
+    ],
+    "@office/server/effect fileWorkers": [
+      "packages/server/src/deploy/worker-service.test.ts: V11 transports a real workbook and reopens it without allowing a second worker in the same slot [cap:WORK-H1]"
+    ],
+    "@office/server/effect filesInBucket": [
+      "packages/checks/src/server/files-in-a-bucket.test.ts: V02 keeps, lists and removes the files of one organisation, over more than one page, and never those of another [cap:WORK-H1]"
+    ],
+    "@office/server/effect filesOnDisk": [
+      "packages/checks/src/server/hosting-parity.test.ts: V02 preserves workbook edits and viewer access under local, customer and simulated hosted trial policies [cap:WORK-H1]"
+    ],
+    "@office/server/effect finishMove": [
+      "packages/checks/src/server/bates-transfer.test.ts: L09 retains PDF Bates reservations across bin recovery and an encrypted transfer to another server [cap:PD-28] [cap:CMD-PDF-BATES]"
+    ],
+    "@office/server/effect forgetBefore": [
+      "packages/checks/src/server/programs.test.ts: V10 brings back with the restore program what the backup program wrote, and says so when a folder is missing [cap:WORK-H4]"
+    ],
+    "@office/server/effect forgetMovedIn": [
+      "packages/checks/src/server/moving-with-the-program.test.ts: V08 goes from the code of the new server to the first person who opens it there, with a sentence for each step too early"
+    ],
+    "@office/server/effect get": [
+      "packages/checks/src/server/web.test.ts: T01 answers every action, says what it needs, and shows nothing of its inside"
+    ],
+    "@office/server/effect joinedTypes": [
+      "packages/checks/src/server/blank-files.test.ts: F04 leaves the copy of a file to the workers"
+    ],
+    "@office/server/effect keyFrom": [
+      "packages/checks/src/access/live-access.test.ts: P04 says the same to an outsider about a real file and about none, and lets an agent in only where its person is let in"
+    ],
+    "@office/server/effect lackingIn": [
+      "packages/checks/src/beside-chat/selection-save.test.ts: T03 rejects a selection proposal when another cell changes just before HTTP save [cap:CHAT-EDIT]"
+    ],
+    "@office/server/effect localFolder": [
+      "packages/checks/src/server/programs.test.ts: V01 keeps local files in the folder .local, and says that Docker has to run when the local database cannot start"
+    ],
+    "@office/server/effect makeBackup": [
+      "packages/checks/src/server/cut-off-work.test.ts: V10 a backup says that it failed when the database ends its connection, and the program goes on"
+    ],
+    "@office/server/effect migrate": [
+      "packages/checks/src/server/rounding-round-trip.test.ts: N05 T16 replays a sign change across numeric formulas [cap:FN-EVEN] [cap:FN-ODD] [cap:FN-CEILING_PRECISE] [cap:FN-ISO_CEILING] [cap:FN-FLOOR_PRECISE] [cap:FN-DEGREES] [cap:FN-RADIANS] [cap:FN-SQRTPI]"
+    ],
+    "@office/server/effect moveIn": [
+      "packages/checks/src/server/bates-transfer.test.ts: L09 retains PDF Bates reservations across bin recovery and an encrypted transfer to another server [cap:PD-28] [cap:CMD-PDF-BATES]"
+    ],
+    "@office/server/effect moveOut": [
+      "packages/checks/src/server/bates-transfer.test.ts: L09 retains PDF Bates reservations across bin recovery and an encrypted transfer to another server [cap:PD-28] [cap:CMD-PDF-BATES]"
+    ],
+    "@office/server/effect mustBeOwn": [
+      "packages/checks/src/server/two-copies.test.ts: V01 never takes over the database of another copy, and says where that is"
+    ],
+    "@office/server/effect mustKeep": [
+      "packages/checks/src/contracts/one-version-back.test.ts: C01 a version that lacks an older name is still refused, and so is one that lacks a name of its own [cap:WORK-H5]"
+    ],
+    "@office/server/effect namesIn": [
+      "packages/checks/src/beside-chat/selection-save.test.ts: T03 rejects a selection proposal when another cell changes just before HTTP save [cap:CHAT-EDIT]"
+    ],
+    "@office/server/effect newMoveKey": [
+      "packages/checks/src/server/bates-transfer.test.ts: L09 retains PDF Bates reservations across bin recovery and an encrypted transfer to another server [cap:PD-28] [cap:CMD-PDF-BATES]"
+    ],
+    "@office/server/effect onTheSpot": [
+      "packages/checks/src/server/search-in-order.test.ts: T08 finds what stands in the file now, when the work for an older version ends during that for a later one"
+    ],
+    "@office/server/effect openBucket": [
+      "packages/checks/src/server/files-in-a-bucket.test.ts: V02 tries again when the bucket is busy or does not answer, and says at once when it refuses"
+    ],
+    "@office/server/effect openMovedIn": [
+      "packages/checks/src/server/bates-transfer.test.ts: L09 retains PDF Bates reservations across bin recovery and an encrypted transfer to another server [cap:PD-28] [cap:CMD-PDF-BATES]"
+    ],
+    "@office/server/effect outsideListIn": [
+      "packages/checks/src/server/deleting-an-organisation.test.ts: V09 leaves no row and no stored file with its ID or its words, and touches nothing of the others"
+    ],
+    "@office/server/effect ownList": [
+      "packages/checks/src/beside-chat/pdf-placement-ready.test.ts: L09 waits for placement geometry before offering the first click on a zoomed PDF page [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    ],
+    "@office/server/effect pagesToPdf": [
+      "packages/server/src/pictures/pictures.test.ts: T14 keeps the words as words, so that they can be searched and copied"
+    ],
+    "@office/server/effect pdfPages": [
+      "packages/checks/src/server/reply-ownership.test.ts: E08 keeps a PDF reply and its undo under the correct commenter when a colleague reads the thread [cap:ACTION-UNDO] [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION]"
+    ],
+    "@office/server/effect pdfReading": [
+      "packages/checks/src/beside-chat/pdf-placement-ready.test.ts: L09 waits for placement geometry before offering the first click on a zoomed PDF page [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    ],
+    "@office/server/effect pdfiumFile": [
+      "packages/checks/src/server/gaussian-round-trip.test.ts: N05 T16 deduplicates concurrent Gaussian edits in an independent copy [cap:FN-ERF] [cap:FN-ERFC] [cap:FN-ERF_PRECISE] [cap:FN-ERFC_PRECISE]"
+    ],
+    "@office/server/effect peopleFrom": [
+      "app/src/server/people.test.ts: P01 does not start for others before it is told who they are, and takes one answer only"
+    ],
+    "@office/server/effect picturePainter": [
+      "packages/server/src/pictures/pictures.test.ts: T14 makes a sharper picture on request, and refuses a page that is not there"
+    ],
+    "@office/server/effect post": [
+      "packages/checks/src/server/web.test.ts: T01 answers every action, says what it needs, and shows nothing of its inside"
+    ],
+    "@office/server/effect promisesAt": [
+      "packages/checks/src/beside-chat/pdf-placement-ready.test.ts: L09 waits for placement geometry before offering the first click on a zoomed PDF page [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    ],
+    "@office/server/effect readLicence": [
+      "packages/checks/src/server/licence.test.ts: V03 is read as it was signed, also after an email has broken its line"
+    ],
+    "@office/server/effect recordOf": [
+      "packages/checks/src/server/a-database-of-another-version.test.ts: V05 names the step that does not fit when the database has it already under another name"
+    ],
+    "@office/server/effect registryOf": [
+      "packages/checks/src/server/installed-products.test.ts: T13 T20 keeps creation and search choices local to the installed providers [cap:WORK-K2]"
+    ],
+    "@office/server/effect restoreBackup": [
+      "packages/checks/src/server/programs.test.ts: V10 brings back with the restore program what the backup program wrote, and says so when a folder is missing [cap:WORK-H4]"
+    ],
+    "@office/server/effect rustEngineAt": [
+      "packages/server/src/deploy/rust-engine.test.ts: V01 does not start with a broken engine in the package"
+    ],
+    "@office/server/effect scratchDatabase": [
+      "packages/checks/src/server/rounding-round-trip.test.ts: N05 T16 replays a sign change across numeric formulas [cap:FN-EVEN] [cap:FN-ODD] [cap:FN-CEILING_PRECISE] [cap:FN-ISO_CEILING] [cap:FN-FLOOR_PRECISE] [cap:FN-DEGREES] [cap:FN-RADIANS] [cap:FN-SQRTPI]"
+    ],
+    "@office/server/effect serve": [
+      "packages/checks/src/server/a-database-of-another-version.test.ts: V05 is not touched, and the program says in plain words which step differs, without where in the code that was"
+    ],
+    "@office/server/effect spreadsheets": [
+      "packages/checks/src/server/where-numbers-come-from.test.ts: L05 binds an incomplete trace to the inspected revision and the requested filter"
+    ],
+    "@office/server/effect startLocalDatabase": [
+      "packages/checks/src/server/programs.test.ts: V01 keeps local files in the folder .local, and says that Docker has to run when the local database cannot start"
+    ],
+    "@office/server/effect startLocally": [
+      "packages/checks/src/server/programs.test.ts: V01 keeps local files in the folder .local, and says that Docker has to run when the local database cannot start"
+    ],
+    "@office/server/effect startServer": [
+      "packages/checks/src/server/a-database-of-another-version.test.ts: V05 names the step that does not fit when the database has it already under another name"
+    ],
+    "@office/server/effect stayHere": [
+      "packages/checks/src/server/moving-with-the-program.test.ts: V08 goes from the code of the new server to the first person who opens it there, with a sentence for each step too early"
+    ],
+    "@office/server/effect takenOff": [
+      "packages/checks/src/contracts/announced.test.ts: C01 notices a name that is taken off the list, that has another day, or that this version cannot do"
+    ],
+    "@office/server/effect toolsBesideUs": [
+      "packages/checks/src/server/programs.test.ts: V10 brings back with the restore program what the backup program wrote, and says so when a folder is missing [cap:WORK-H4]"
+    ],
+    "@office/server/effect toolsInContainer": [
+      "packages/checks/src/server/programs.test.ts: V10 brings back with the restore program what the backup program wrote, and says so when a folder is missing [cap:WORK-H4]"
+    ],
+    "@office/server/effect workFor": [
+      "packages/checks/src/access/slow-starting-worker.test.ts: V11 asks to try again, never blames the file, and goes on with the worker that it was waiting for"
+    ],
+    "@office/server/effect writeDown": [
       "packages/checks/src/contracts/announced.test.ts: C01 does not mention an edit that is not announced yet, and goes on to offer it after the release went back"
     ],
     "@office/sheet Lines": [

@@ -26,7 +26,7 @@ import {
   chartOfManyKeys,
   footballField,
   twoScatters,
-} from './marks-and-identity.cases.ts'
+} from './marks-to-try.ts'
 import { cells, chartIn, inXml, plainData } from './uploaded-chart.ts'
 
 describe('marks, links and series keep to what they belong to', () => {
