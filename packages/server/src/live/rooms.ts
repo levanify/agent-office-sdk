@@ -6,7 +6,7 @@ import { limits } from '../access/limits.data.ts'
 import type { Pace } from '../access/pace.ts'
 import { SingleUse } from '../access/single-use.ts'
 import { mayOpenDraft, needs, notThere } from '../access/roles.ts'
-import { whyShut } from '../access/why-shut.ts'
+import { unlessShut } from '../access/why-shut.ts'
 import { claim, freshen } from '../artifacts/save.ts'
 import { nameOfFile, type FileKey, type Hold } from '../artifacts/held.ts'
 import type { How, Keeper, Opened, Opener, Saved, Work, World } from '../artifacts/keeper.ts'
@@ -132,13 +132,7 @@ export class Rooms {
                 : mayOpenDraft(yield* work.tx.one(draft.one, { id: branch }), main)) ?? (yield* run(work))
           )
         })
-      try {
-        return yield* this.#keeper.work(open, [{ artifact, branch, how }], ifMayOpen)
-      } catch (error) {
-        const shut = whyShut(error, new Date())
-        if (shut === undefined) throw error
-        return shut
-      }
+      return yield* unlessShut(() => this.#keeper.work(open, [{ artifact, branch, how }], ifMayOpen))
     })
   }
   look(

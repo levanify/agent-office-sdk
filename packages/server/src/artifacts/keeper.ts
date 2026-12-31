@@ -193,10 +193,12 @@ export class Keeper {
           },
           files,
         }).pipe(
-          Effect.flatMap(run),
-          Effect.catchIf(
-            (error): error is NeedsWorker => error instanceof NeedsWorker && changedNothing(),
-            (signal) => Effect.succeed(signal),
+          Effect.flatMap((its) =>
+            Effect.catch(
+              run(its),
+              (error): Effect.Effect<NeedsWorker, E> =>
+                error instanceof NeedsWorker && changedNothing() ? Effect.succeed(error) : Effect.fail(error),
+            ),
           ),
           Effect.flatMap((answer) =>
             isRefusal(answer) ? Effect.fail(new Stopped({ refusal: answer })) : Effect.succeed(answer),

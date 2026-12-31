@@ -43,7 +43,7 @@ export class FileHistory {
           key,
           missing.reduce((sum, change) => sum + change.weight, weight),
         )
-      if (admitted instanceof NeedsRoom) throw admitted
+      if (admitted instanceof NeedsRoom) return yield* admitted
       if (isRefusal(admitted)) return yield* new Stopped({ refusal: admitted })
       arrives(admitted)
       const held = new HeldFile(

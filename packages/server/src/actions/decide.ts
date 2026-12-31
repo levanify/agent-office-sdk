@@ -86,7 +86,7 @@ const approve = Effect.fn('approve')(function* (
     via: its.session_id === call.who.session_id ? 'web' : 'agent',
     approved: { id: its.id, based: its.based_on },
   }
-  try {
+  const carriedOut = Effect.gen(function* () {
     const answer = yield* its.instead === null
       ? ready.run(work, asked)
       : ready.asDraft(work, asked, refuse(its.instead.refused, its.instead.message))
@@ -101,14 +101,17 @@ const approve = Effect.fn('approve')(function* (
       throw new Error('This was decided twice')
     const change = answer.body['change']
     return finished(typeof change === 'string' ? change : its.id)
-  } catch (error) {
-    if (error instanceof NeedsPerson || error instanceof NeedsDraft)
-      return refuse(
-        'changed_since',
-        'What this would do has changed since it was asked for, so nothing was done. Ask again',
-      )
-    throw error
-  }
+  })
+  return yield* Effect.catch(carriedOut, (error) =>
+    error instanceof NeedsPerson || error instanceof NeedsDraft
+      ? Effect.succeed(
+          refuse(
+            'changed_since',
+            'What this would do has changed since it was asked for, so nothing was done. Ask again',
+          ),
+        )
+      : Effect.fail(error),
+  )
 })
 interface Chosen {
   readonly item: ReviewItem

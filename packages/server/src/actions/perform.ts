@@ -221,14 +221,15 @@ const carriedOut = Effect.fn('carriedOut')(function* (
           }),
         )
       return yield* within((work, call) => ready.run(work, call)).pipe(
-        Effect.catchTag('NeedsPerson', (needs) => shown(needs)),
-        Effect.catchTag('NeedsDraft', ({ refusal }) =>
-          within((work, call) => ready.asDraft(work, call, refusal)).pipe(
-            Effect.catchTag('NeedsPerson', (needs) =>
-              within((work, call) => ask(work, call, name, ready.input, print, needs, refusal)),
+        Effect.catchTags({
+          NeedsPerson: (needs) => shown(needs),
+          NeedsDraft: ({ refusal }) =>
+            within((work, call) => ready.asDraft(work, call, refusal)).pipe(
+              Effect.catchTag('NeedsPerson', (needs) =>
+                within((work, call) => ask(work, call, name, ready.input, print, needs, refusal)),
+              ),
             ),
-          ),
-        ),
+        }),
       )
     }),
   )

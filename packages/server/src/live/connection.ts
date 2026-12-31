@@ -188,7 +188,9 @@ export class Connection {
         this.close({ why: 'no_access' })
         return
       }
-      const entering = this.#enter(key, message.id, message.draft ?? 'main', message.revision, message.connection)
+      const entering = yield* Effect.cached(
+        this.#enter(key, message.id, message.draft ?? 'main', message.revision, message.connection),
+      )
       this.#entering = entering
       const no = yield* entering
       if (no !== undefined) this.#shut(no)

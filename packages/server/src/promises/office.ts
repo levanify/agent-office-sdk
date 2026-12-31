@@ -65,6 +65,9 @@ export interface Listening {
   readonly pendingWebSockets: number
   readonly close: () => Promise<void>
 }
+export interface LiveLine extends Pick<Connection, 'said' | 'end'> {
+  readonly settled: () => Promise<void>
+}
 export interface Office {
   readonly settings: Settings
   readonly keeper: Pick<creating.Office['keeper'], 'openFiles' | 'tidy'>
@@ -72,7 +75,7 @@ export interface Office {
     readonly tickets: { readonly keep: (key: string) => Promise<string> }
     readonly connections: number
     readonly isDeaf: () => boolean
-    readonly connect: (line: Line, from?: string) => Connection
+    readonly connect: (line: Line, from?: string) => LiveLine
     readonly tick: () => void
     readonly checkAll: () => Promise<void>
   }
@@ -149,7 +152,18 @@ export const officeOf = (its: creating.Office): Office => {
         return rooms.connections
       },
       isDeaf: rooms.isDeaf,
-      connect: (line, from) => rooms.connect(line, from),
+      connect: (line, from) => {
+        const connection = rooms.connect(line, from)
+        return {
+          said: (text) => {
+            connection.said(text)
+          },
+          end: (lastHeard) => {
+            connection.end(lastHeard)
+          },
+          settled: promised(() => connection.settled()),
+        }
+      },
       tick: () => {
         rooms.tick()
       },

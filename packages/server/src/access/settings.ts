@@ -11,7 +11,7 @@ import { ending } from '../store/together/ending.ts'
 import { stillStands } from './still-stands.ts'
 import { approvalShown } from '../store/together/approval-shown.ts'
 import { sharing } from '../store/together/sharing.ts'
-import { DoorShut, freshId, type Database, type Entered, type Transaction } from '../store/together/transaction.ts'
+import { freshId, type Database, type Entered, type Transaction } from '../store/together/transaction.ts'
 import { keyInCode } from './move-code.ts'
 import { myFiles } from './location.ts'
 import { needs, notThere, roleFrom } from './roles.ts'
@@ -343,12 +343,15 @@ export class Settings {
           } = yield* this.#visitors.of(key),
           no = refuse('not_allowed', 'This organisation cannot be brought back by you, or not any more')
         if (!administrator || kind !== 'web') return no
-        try {
-          yield* this.#database.atTheDoor((tx) => tx.tell(ending.bringBack, { organisation, at }))
-        } catch (error) {
-          if (error instanceof DoorShut && error.reason === 'not_found') return no
-          throw error
-        }
+        const isBack = yield* this.#database
+          .atTheDoor((tx) => tx.tell(ending.bringBack, { organisation, at }))
+          .pipe(
+            Effect.as(true),
+            Effect.catchTag('DoorShut', (shut) =>
+              shut.reason === 'not_found' ? Effect.succeed(false) : Effect.fail(shut),
+            ),
+          )
+        if (!isBack) return no
         this.#accessChanged(organisation)
         return true as const
       }),

@@ -1,4 +1,4 @@
-import { type Page, type Ask, get, post, idIn } from './route.ts'
+import { type Page, type Ask, everyMethod, get, idIn, nothingHere, post } from './route.ts'
 import type { Trouble } from '../artifacts/trouble.ts'
 import { byDefault, isRefusal, taking, type Refusal } from '@office/core'
 import { Effect, Schema } from 'effect'
@@ -118,5 +118,6 @@ export function peopleRoutes(doors: Doors): readonly Page[] {
     post('/v1/ownerless/:id', (ask) =>
       taking(ask, NewOwner, (key, { person }) => settings.giveOwner(key, idIn(ask), person)),
     ),
+    { method: everyMethod, path: '/v1/*', answer: () => Effect.sync(nothingHere) },
   ]
 }
