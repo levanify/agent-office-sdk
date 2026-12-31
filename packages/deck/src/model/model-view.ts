@@ -1,3 +1,5 @@
+import { Result } from 'effect'
+import { readAs } from '@office/core'
 import { at, attribute, child, element, mapElements, withAttributes, writeXml } from '@office/ooxml'
 import type { DeckReader } from './deck.ts'
 import { toUnits } from './ids.ts'
@@ -142,22 +144,22 @@ export function modelView(deck: DeckReader, shape: ShapeView) {
     return undefined
   const asset = embeddedMesh(binary.content.bytes)
   const angle = child(trans, 'am3d:rot')
-  const rotation = Rotation.safeParse({
+  const rotation = readAs(Rotation, {
     x: Number(attribute(angle, 'ax')) / degree,
     y: Number(attribute(angle, 'ay')) / degree,
     z: Number(attribute(angle, 'az')) / degree,
   })
-  const camera = Camera.safeParse({
+  const camera = readAs(Camera, {
     distance: Number(attribute(child(view, 'am3d:pos'), 'z')) / metre,
     fieldOfView: Number(attribute(child(view, 'am3d:perspective'), 'fov')) / degree,
   })
-  if (!asset || !rotation.success || !camera.success) return undefined
+  if (!asset || Result.isFailure(rotation) || Result.isFailure(camera)) return undefined
   if (
-    writeXml(cameraOf(camera.data), false) !== writeXml(view, false) ||
-    writeXml(transform(rotation.data), false) !== writeXml(trans, false)
+    writeXml(cameraOf(camera.success), false) !== writeXml(view, false) ||
+    writeXml(transform(rotation.success), false) !== writeXml(trans, false)
   )
     return undefined
-  return { asset, rotation: rotation.data, camera: camera.data, format: 'glb' as const, fallback: 'png' as const }
+  return { asset, rotation: rotation.success, camera: camera.success, format: 'glb' as const, fallback: 'png' as const }
 }
 export const modelFrame = (shape: ShapeView) => readTransform(transformOf(shape.shown))
 export function revisedModel(shape: ShapeView, camera: Camera, rotation: Rotation, png: string) {

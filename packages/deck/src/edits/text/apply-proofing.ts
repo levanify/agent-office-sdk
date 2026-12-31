@@ -1,5 +1,5 @@
-import { z } from 'zod'
-import { defineEdit, isRefusal, refuse } from '@office/core'
+import { Schema } from 'effect'
+import { taking, defineEdit, isRefusal, refuse } from '@office/core'
 import { isInsideSign, proofLanguages } from '@office/draw'
 import type { Deck, DeckReader } from '../../model/deck.ts'
 import { editableWords, textMark } from '../../model/proofing.ts'
@@ -13,14 +13,17 @@ export const applyProofing = defineEdit<DeckReader, Deck>()({
   role: 'editor',
   refuses: ['invalid', 'deleted', 'changed_since', 'not_allowed'],
   says: 'Apply selected corrections to one shape or cell. Fetch Proofing en-US of Slide 1 for offsets and was.',
-  input: z.strictObject({
+  input: taking({
     at: At,
-    language: z.enum(proofLanguages),
-    was: z.string().regex(/^[a-f0-9]{32}$/),
-    fixes: z
-      .array(z.strictObject({ from: z.int().nonnegative(), to: z.int().positive(), replacement: z.string().max(2000) }))
-      .min(1)
-      .max(100),
+    language: Schema.Literals(proofLanguages),
+    was: Schema.String.check(Schema.isPattern(/^[a-f0-9]{32}$/)),
+    fixes: Schema.Array(
+      taking({
+        from: Schema.Natural,
+        to: Schema.Int.check(Schema.isGreaterThan(0)),
+        replacement: Schema.String.check(Schema.isMaxLength(2000)),
+      }),
+    ).check(Schema.isMinLength(1), Schema.isMaxLength(100)),
   }),
   resolve: (deck, { at, was, fixes }) => {
     const where = textAt(deck, at)

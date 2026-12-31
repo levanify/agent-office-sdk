@@ -1,7 +1,7 @@
 import { MorphMatch, pairShapes } from '../../model/pair-shapes.ts'
 import { timedPiece } from '../../model/transition.ts'
-import { z } from 'zod'
-import { defineEdit, isRefusal, refuse, UserText } from '@office/core'
+import { Schema } from 'effect'
+import { taking, defineEdit, isRefusal, refuse, UserText } from '@office/core'
 import { element } from '@office/ooxml'
 import type { DeckChange } from '../../model/changes.ts'
 import type { Deck, DeckReader } from '../../model/deck.ts'
@@ -20,31 +20,27 @@ export const setSlide = defineEdit<DeckReader, Deck>()({
   role: 'editor',
   refuses: ['deleted'],
   says: 'Set layout, visibility, section, transition or advance time.',
-  input: z.strictObject({
+  input: taking({
     slide: At,
-    advanceMs: z
-      .int()
-      .min(100)
-      .max(86_400_000)
-      .nullable()
-      .optional()
-      .describe('Milliseconds before advancing. null restores manual advance'),
-    matches: z
-      .array(MorphMatch)
-      .min(1)
-      .max(256)
-      .optional()
-      .describe('With morph, pair existing objects by renaming both'),
-    transitionSpeed: z.enum(['slow', 'med', 'fast']).optional(),
-    transition: z.enum(['none', 'fade', 'push', 'wipe', 'morph']).optional(),
-    layout: z.string().min(1).max(500).optional(),
-    hidden: z.boolean().optional(),
-    section: z
-      .string()
-      .max(200)
-      .nullable()
-      .optional()
-      .describe('The name of the section that begins here. null joins it to the one before'),
+    advanceMs: Schema.optional(
+      Schema.NullOr(
+        Schema.Int.check(Schema.isGreaterThanOrEqualTo(100), Schema.isLessThanOrEqualTo(86_400_000)),
+      ).annotate({ description: 'Milliseconds before advancing. null restores manual advance' }),
+    ),
+    matches: Schema.optional(
+      Schema.Array(MorphMatch)
+        .check(Schema.isMinLength(1), Schema.isMaxLength(256))
+        .annotate({ description: 'With morph, pair existing objects by renaming both' }),
+    ),
+    transitionSpeed: Schema.optional(Schema.Literals(['slow', 'med', 'fast'])),
+    transition: Schema.optional(Schema.Literals(['none', 'fade', 'push', 'wipe', 'morph'])),
+    layout: Schema.optional(Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(500))),
+    hidden: Schema.optional(Schema.Boolean),
+    section: Schema.optional(
+      Schema.NullOr(Schema.String.check(Schema.isMaxLength(200))).annotate({
+        description: 'The name of the section that begins here. null joins it to the one before',
+      }),
+    ),
   }),
   resolve: (deck, input, context) => {
     const slide = slideAt(deck, input.slide)
@@ -69,9 +65,9 @@ export const setSlide = defineEdit<DeckReader, Deck>()({
         {
           kind: 'relate',
           path: slide.path,
-          relation: UserText.parse(relation.id),
-          type: UserText.parse(relationTypes.layout),
-          target: UserText.parse(layout.path),
+          relation: Schema.decodeUnknownSync(UserText)(relation.id),
+          type: Schema.decodeUnknownSync(UserText)(relationTypes.layout),
+          target: Schema.decodeUnknownSync(UserText)(layout.path),
         },
         ...shapeChanges(slide.id, tree, ontoLayout(tree, deck.tree(relation.target), next, context)),
       )

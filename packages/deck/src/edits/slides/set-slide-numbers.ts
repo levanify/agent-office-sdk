@@ -1,5 +1,5 @@
-import { z } from 'zod'
-import { defineEdit, isRefusal, refuse, UserText } from '@office/core'
+import { Schema } from 'effect'
+import { taking, defineEdit, isRefusal, refuse, UserText } from '@office/core'
 import type { Deck, DeckReader } from '../../model/deck.ts'
 import type { DeckChange } from '../../model/changes.ts'
 import { footerChanges } from '../../model/footer-changes.ts'
@@ -12,16 +12,22 @@ export const setSlideNumbers = defineEdit<DeckReader, Deck>()({
   role: 'editor',
   refuses: ['invalid', 'deleted', 'not_allowed', 'unsupported'],
   says: 'Set slide numbers or deck start. Fetch Slide numbers for labels and fields.',
-  input: z.strictObject({
-    slides: z.array(At).min(1).max(1000).optional().describe('Leave out for all slides'),
-    format: z
-      .string()
-      .min(3)
-      .max(200)
-      .nullable()
-      .optional()
-      .describe('Include {n} once for the slide number. null removes the number.'),
-    start: z.int().min(0).max(1000000).optional().describe('Starting number of the entire presentation'),
+  input: taking({
+    slides: Schema.optional(
+      Schema.Array(At)
+        .check(Schema.isMinLength(1), Schema.isMaxLength(1000))
+        .annotate({ description: 'Leave out for all slides' }),
+    ),
+    format: Schema.optional(
+      Schema.NullOr(Schema.String.check(Schema.isMinLength(3), Schema.isMaxLength(200))).annotate({
+        description: 'Include {n} once for the slide number. null removes the number.',
+      }),
+    ),
+    start: Schema.optional(
+      Schema.Int.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(1000000)).annotate({
+        description: 'Starting number of the entire presentation',
+      }),
+    ),
   }),
   resolve: (deck, { slides, format, start }, context) => {
     if (format === undefined && (slides !== undefined || start === undefined))
@@ -30,7 +36,7 @@ export const setSlideNumbers = defineEdit<DeckReader, Deck>()({
       return refuse('invalid', 'Include {n} exactly once in a single line')
     const list: DeckChange[] = []
     if (start !== undefined && String(start) !== deck.tree(deck.main)?.attributes['firstSlideNum'])
-      list.push({ kind: 'firstSlideNumber', value: UserText.parse(String(start)) })
+      list.push({ kind: 'firstSlideNumber', value: Schema.decodeUnknownSync(UserText)(String(start)) })
     if (format !== undefined) {
       const edits = footerChanges(deck, { slides, number: format === null ? false : { format } }, context, start)
       if (isRefusal(edits)) return edits

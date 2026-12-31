@@ -1,5 +1,5 @@
-import { z } from 'zod'
-import { defineEdit, refuse, UserText } from '@office/core'
+import { Schema } from 'effect'
+import { taking, defineEdit, refuse, UserText } from '@office/core'
 import type { Deck, DeckReader } from '../../model/deck.ts'
 import { newMaster } from '../../model/notes.ts'
 import { keptXml } from '../../model/parts.ts'
@@ -8,22 +8,18 @@ import { handoutChanges, slidesOnHandout } from '../../model/slide-show.ts'
 import { changes } from '../../model/targets.ts'
 import { asChanges } from '../undo/put-back.ts'
 
-const line = z
-  .string()
-  .max(70)
-  .regex(/^[^\r\n]*$/)
-  .optional()
+const line = Schema.optional(Schema.String.check(Schema.isMaxLength(70), Schema.isPattern(/^[^\r\n]*$/)))
 export const setPrintMaster = defineEdit<DeckReader, Deck>()({
   ...asChanges,
   name: 'setPrintMaster',
   role: 'editor',
   refuses: ['invalid', 'deleted'],
   says: 'Repeat header/footer or set handout grid. See Notes Master or Handout Master. Blank clears.',
-  input: z.strictObject({
-    kind: z.enum(['notes', 'handout']),
+  input: taking({
+    kind: Schema.Literals(['notes', 'handout']),
     header: line,
     footer: line,
-    slots: handoutSlots.optional(),
+    slots: Schema.optional(handoutSlots),
   }),
   resolve: (deck, { kind, slots, header, footer }, context) => {
     if (kind === 'notes' && slots !== undefined) return refuse('invalid', 'Only handouts have multiple slides per page')
@@ -44,7 +40,7 @@ export const setPrintMaster = defineEdit<DeckReader, Deck>()({
     const tree = deck.tree(path)
     if (tree === undefined) return refuse('invalid', 'The print master part is missing')
     return changes(deck, [
-      { kind: 'partXml', path: UserText.parse(path), xml: keptXml(filledMaster(tree, fields)) },
+      { kind: 'partXml', path: Schema.decodeUnknownSync(UserText)(path), xml: keptXml(filledMaster(tree, fields)) },
       ...grid,
     ])
   },

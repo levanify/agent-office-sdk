@@ -1,15 +1,13 @@
 import { themeColours } from './style-input.ts'
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { taking } from '@office/core'
 import { at, child, element, withAttributes, withChild, withChildren, type Element } from '@office/ooxml'
 import { paletteOf } from './colour.ts'
 import type { DeckReader } from './deck.ts'
 import type { SlideEntry } from './slides.ts'
 
-const rgb = z
-  .string()
-  .regex(/^#[0-9a-fA-F]{6}$/)
-  .optional()
-export const ThemeColors = z.strictObject({
+const rgb = Schema.optional(Schema.String.check(Schema.isPattern(/^#[0-9a-fA-F]{6}$/)))
+export const ThemeColors = taking({
   dark1: rgb,
   light1: rgb,
   dark2: rgb,
@@ -23,14 +21,10 @@ export const ThemeColors = z.strictObject({
   hyperlink: rgb,
   followedHyperlink: rgb,
 })
-const face = z
-  .string()
-  .trim()
-  .max(100)
-  .regex(/^(?!\+)(?!.*\p{Cc}).*$/u)
-const latin = face.min(1).optional()
-const script = face.optional()
-export const ThemeFonts = z.strictObject({
+const face = Schema.Trim.check(Schema.isMaxLength(100), Schema.isPattern(/^(?!\+)(?!.*\p{Cc}).*$/u))
+const latin = Schema.optional(face.check(Schema.isMinLength(1)))
+const script = Schema.optional(face)
+export const ThemeFonts = taking({
   heading: latin,
   body: latin,
   headingEastAsian: script,
@@ -38,8 +32,9 @@ export const ThemeFonts = z.strictObject({
   headingComplex: script,
   bodyComplex: script,
 })
-type Colors = z.infer<typeof ThemeColors>
-type Fonts = z.infer<typeof ThemeFonts>
+type Colors = typeof ThemeColors.Type
+type Fonts = typeof ThemeFonts.Type
+export type Filling<Whole> = { -readonly [Key in keyof Whole]: Whole[Key] }
 export interface ThemeTokens {
   readonly colors: Colors
   readonly fonts: Fonts
@@ -88,8 +83,8 @@ export function designFor(
   const theme = path === undefined ? undefined : deck.tree(path)
   if (theme === undefined || theme.name !== 'a:theme') return undefined
   const palette = paletteOf({ theme, colourMap: new Map() })
-  const colors: Colors = {},
-    fonts: Fonts = {}
+  const colors: Filling<Colors> = {},
+    fonts: Filling<Fonts> = {}
   for (const key of themeColours) colors[key] = palette.colours.get(slot[key].slice(2))
   const scheme = at(theme, 'a:themeElements', 'a:fontScheme')
   for (const key of fontNames) fonts[key] = at(scheme, ...roles[key])?.attributes['typeface']

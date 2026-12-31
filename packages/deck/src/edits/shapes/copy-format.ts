@@ -1,5 +1,5 @@
-import { z } from 'zod'
-import { defineEdit, isRefusal, placeFrom, record, refuse, UserText } from '@office/core'
+import { Schema } from 'effect'
+import { taking, defineEdit, isRefusal, placeFrom, record, refuse, UserText } from '@office/core'
 import { anchorOf } from '../../model/address.ts'
 import { DeckChanges, type DeckChange } from '../../model/changes.ts'
 import type { Deck, DeckReader } from '../../model/deck.ts'
@@ -22,16 +22,14 @@ export const copyFormat = defineEdit<DeckReader, Deck>()({
   role: 'editor',
   refuses: ['invalid', 'deleted', 'not_allowed', 'unsupported'],
   says: 'Copy selected formatting. Keep text, links and geometry. Fetch Format of Slide 1/Title 1 for attributes or Text format of Slide 1/Title 1 for runs.',
-  input: z.strictObject({
+  input: taking({
     source: At,
-    targets: z.array(At).min(1).max(1000),
-    attributes: z
-      .array(z.enum(formatGroups))
-      .min(1)
-      .max(5)
-      .describe('Copy selected formats only. Use the first source text run or paragraph.'),
+    targets: Schema.Array(At).check(Schema.isMinLength(1), Schema.isMaxLength(1000)),
+    attributes: Schema.Array(Schema.Literals(formatGroups))
+      .check(Schema.isMinLength(1), Schema.isMaxLength(5))
+      .annotate({ description: 'Copy selected formats only. Use the first source text run or paragraph.' }),
   }),
-  stored: record({ sample: UserText, visual: z.boolean(), words: z.boolean(), next: DeckChanges }),
+  stored: record({ sample: UserText, visual: Schema.Boolean, words: Schema.Boolean, next: DeckChanges }),
   resolve: (deck, { source, targets, attributes }) => {
     const from = formatTarget(deck, source)
     if (isRefusal(from)) return from

@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { longestRun, UserText } from '@office/core'
 import type { Deck, DeckReader } from '../model/deck.ts'
 import type { SlideId } from '../model/ids.ts'
@@ -51,7 +52,7 @@ export function takenSections({ taking, gave, came, program }: Upload, { inOrder
   const sections = came.sections.map((s) => {
     const existing = known.get(s.id) ?? available.get(s.name)?.shift()
     return {
-      id: existing?.id ?? UserText.parse(s.id),
+      id: existing?.id ?? Schema.decodeUnknownSync(UserText)(s.id),
       name: s.name,
       ...((existing ?? s).collapsed === true ? { collapsed: true as const } : {}),
     }

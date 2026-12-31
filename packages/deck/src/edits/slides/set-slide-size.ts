@@ -1,6 +1,6 @@
-import { defineEdit, refuse, UserText } from '@office/core'
+import { taking, defineEdit, refuse, UserText } from '@office/core'
 import { element, isElement, mapElements, withChildren, type Element } from '@office/ooxml'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import type { DeckChange } from '../../model/changes.ts'
 import type { Deck, DeckReader } from '../../model/deck.ts'
 import { toUnits } from '../../model/ids.ts'
@@ -17,12 +17,14 @@ import { resizedTable } from '../../model/table-size.ts'
 import { changes } from '../../model/targets.ts'
 import { asChanges } from '../undo/put-back.ts'
 
-const side = z.number().min(72).max(4032).describe('Slide dimension in points')
-const schema = z.strictObject({
+const side = Schema.Finite.check(Schema.isGreaterThanOrEqualTo(72), Schema.isLessThanOrEqualTo(4032)).annotate({
+  description: 'Slide dimension in points',
+})
+const schema = taking({
   width: side,
   height: side,
-  orientation: z.enum(['portrait', 'landscape']),
-  resizePolicy: z.enum(['fit', 'crop']),
+  orientation: Schema.Literals(['portrait', 'landscape']),
+  resizePolicy: Schema.Literals(['fit', 'crop']),
 })
 
 export const setSlideSize = defineEdit<DeckReader, Deck>()({
@@ -92,7 +94,7 @@ export const setSlideSize = defineEdit<DeckReader, Deck>()({
             root.children.map((node) => (isElement(node) ? (replacements.get(node) ?? node) : node)),
           ),
         )
-        edits.push({ kind: 'partXml', path: UserText.parse(path), xml: keptXml(moved) })
+        edits.push({ kind: 'partXml', path: Schema.decodeUnknownSync(UserText)(path), xml: keptXml(moved) })
       }
     }
     return changes(deck, edits)

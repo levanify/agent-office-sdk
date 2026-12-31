@@ -1,5 +1,5 @@
-import { z } from 'zod'
-import { defineEdit, isRefusal, refuse } from '@office/core'
+import { Schema } from 'effect'
+import { taking, defineEdit, isRefusal, refuse } from '@office/core'
 import { withAttributes } from '@office/ooxml'
 import type { Deck, DeckReader } from '../../model/deck.ts'
 import { toUnits } from '../../model/ids.ts'
@@ -16,11 +16,11 @@ export const setParagraphStyle = defineEdit<DeckReader, Deck>()({
   role: 'editor',
   refuses: ['deleted', 'unsupported'],
   says: 'Set alignment, spacing, bullets and outline level.',
-  input: z.strictObject({
+  input: taking({
     at: At,
-    part: TextPart.optional(),
+    part: Schema.optional(TextPart),
     style: ParagraphStyleInput,
-    named: z.string().optional().describe('Only documents have named styles'),
+    named: Schema.optional(Schema.String.annotate({ description: 'Only documents have named styles' })),
   }),
   resolve: (deck, input) => {
     if (input.named !== undefined)

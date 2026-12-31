@@ -1,4 +1,5 @@
-import { isRefusal, placeFrom, refuse, type Place, type Refusal } from '@office/core'
+import { Result } from 'effect'
+import { readAs, isRefusal, placeFrom, refuse, type Place, type Refusal } from '@office/core'
 import { anchorOf, findPlace, shapeAddress, slideAddress, type Found } from '../model/address.ts'
 import type { DeckReader } from '../model/deck.ts'
 import { SlideId } from '../model/ids.ts'
@@ -27,7 +28,7 @@ export function shownPlace(deck: DeckReader, place: string): Place | undefined {
       : place.startsWith('p_')
         ? settled(place)
         : undefined
-  return anchor === undefined || !SlideId.safeParse(anchor.split('/')[0]).success ? undefined : placeFrom(anchor)
+  return anchor === undefined || Result.isFailure(readAs(SlideId, anchor.split('/')[0])) ? undefined : placeFrom(anchor)
 }
 const homeOf = ({ margin }: DeckReader, id: string): string | undefined =>
   [...margin.links, ...margin.sources, ...margin.comments].find((x) => x.id === id)?.at

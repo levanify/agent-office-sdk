@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { UserText } from '@office/core'
 import {
   changeBetween,
@@ -179,7 +180,7 @@ export function takenChart(taking: TakingOver, { at, name, gave, came, keepsItAl
       changed === true
         ? taking.work.margin.links.filter((l) => l.kind === 'embeds' && l.at === at).map((l) => ({ id: l.id }))
         : [],
-    why = taking.direct(putChartBack, { at: UserText.parse(at), change, links })
+    why = taking.direct(putChartBack, { at: Schema.decodeUnknownSync(UserText)(at), change, links })
   if (why !== undefined) leftOut(why)
 }
 export const hasChart = (graphic: Element | undefined): boolean =>

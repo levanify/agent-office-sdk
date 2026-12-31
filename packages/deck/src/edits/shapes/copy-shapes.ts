@@ -1,5 +1,5 @@
-import { z } from 'zod'
-import { defineEdit, isRefusal, refuse } from '@office/core'
+import { Schema } from 'effect'
+import { taking, defineEdit, isRefusal, refuse } from '@office/core'
 import { otherDeck, taken } from '../../model/other-deck.ts'
 import type { Deck, DeckReader } from '../../model/deck.ts'
 import { surroundings } from '../../model/inherit.ts'
@@ -10,19 +10,26 @@ import { shapeOn } from '../../model/shapes.ts'
 import { At, changes, shapesAt, slideAt, withStayed } from '../../model/targets.ts'
 import { asChanges } from '../undo/put-back.ts'
 
-const step = z.number().min(-100_000).max(100_000)
+const step = Schema.Finite.check(Schema.isGreaterThanOrEqualTo(-100_000), Schema.isLessThanOrEqualTo(100_000))
 export const copyShapes = defineEdit<DeckReader, Deck>()({
   ...asChanges,
   name: 'copyShapes',
   role: 'editor',
   refuses: ['deleted', 'unsupported'],
   says: 'Copy shapes, pictures, tables or independent charts across slides or decks.',
-  input: z.strictObject({
-    shapes: z.array(At).min(1).max(1_000),
-    to: At.describe('A slide'),
-    moveX: step.optional().describe('Offset from first shape. Same slide defaults to 14 points.'),
-    moveY: step.optional(),
-    from: z.strictObject({ artifact: z.string().min(1), revision: z.int().min(0) }).optional(),
+  input: taking({
+    shapes: Schema.Array(At).check(Schema.isMinLength(1), Schema.isMaxLength(1_000)),
+    to: At.annotate({ description: 'A slide' }),
+    moveX: Schema.optional(
+      step.annotate({ description: 'Offset from first shape. Same slide defaults to 14 points.' }),
+    ),
+    moveY: Schema.optional(step),
+    from: Schema.optional(
+      taking({
+        artifact: Schema.String.check(Schema.isMinLength(1)),
+        revision: Schema.Int.check(Schema.isGreaterThanOrEqualTo(0)),
+      }),
+    ),
   }),
   resolve: (deck, input, context) => {
     const other = input.from === undefined ? undefined : otherDeck(input.from, context)

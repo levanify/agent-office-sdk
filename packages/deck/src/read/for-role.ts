@@ -1,6 +1,7 @@
 import type { ArtifactId, Recorded, Role, StoredEdit } from '@office/core'
 import { chartSigners, Margin, type PictureCutter } from '@office/draw'
-import { z } from 'zod'
+import { Result, Schema } from 'effect'
+import { giving, readAs } from '@office/core'
 import { partsInUse, shownDeck } from '../model/shown-deck.ts'
 import { saveSnapshot } from '../file/snapshot.ts'
 import { shapeAddress, slideAddress } from '../model/address.ts'
@@ -79,23 +80,26 @@ export function guarded(deck: DeckReader): readonly Guarded[] {
 
 export const changeFor = (recorded: Recorded, role: Role, deck: DeckReader): Recorded | 'open it again' =>
   changes(role) ? recorded : seenChanges(recorded, role, deck)
-const By = z.looseObject({ by: z.string() }),
-  Signed = z.looseObject({ by: z.string(), byName: z.string() }),
-  InSource = z.looseObject({ source: By }),
-  InChanges = z.looseObject({
-    changes: z.array(
-      z.looseObject({ link: z.looseObject({ confirmedBy: z.string().optional() }).optional(), source: By.optional() }),
+const By = giving({ by: Schema.String }),
+  Signed = giving({ by: Schema.String, byName: Schema.String }),
+  InSource = giving({ source: By }),
+  InChanges = giving({
+    changes: Schema.Array(
+      giving({
+        link: Schema.optional(giving({ confirmedBy: Schema.optional(Schema.String) })),
+        source: Schema.optional(By),
+      }),
     ),
   })
 export const signedBy = (edits: readonly StoredEdit[]): readonly string[] =>
   edits.flatMap(({ recorded }) => {
-    const own = Signed.safeParse(recorded),
-      source = InSource.safeParse(recorded),
-      inside = InChanges.safeParse(recorded)
+    const own = readAs(Signed, recorded),
+      source = readAs(InSource, recorded),
+      inside = readAs(InChanges, recorded)
     return [
-      ...(own.success ? [own.data.by] : []),
-      ...(source.success ? [source.data.source.by] : []),
-      ...(inside.success ? inside.data.changes : []).flatMap((c) => c.link?.confirmedBy ?? []),
+      ...(Result.isSuccess(own) ? [own.success.by] : []),
+      ...(Result.isSuccess(source) ? [source.success.source.by] : []),
+      ...(Result.isSuccess(inside) ? inside.success.changes : []).flatMap((c) => c.link?.confirmedBy ?? []),
       ...chartSigners(recorded),
     ]
   })

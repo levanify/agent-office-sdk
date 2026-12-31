@@ -1,5 +1,5 @@
-import { z } from 'zod'
-import { isRefusal, refuse, type Context, type Refusal } from '@office/core'
+import { Schema } from 'effect'
+import { taking, isRefusal, refuse, type Context, type Refusal } from '@office/core'
 import { pictureKind, uploadedPicture, withoutMetadata } from '@office/draw'
 import { child, childrenOf, at, type Element } from '@office/ooxml'
 import { placeMedia } from './carry.ts'
@@ -9,13 +9,15 @@ import { svgUri } from './picture.ts'
 import { targetIn } from './relations.ts'
 import { vectorArt } from './vector-art.ts'
 
-export const pictureUploads = z.strictObject({
-  upload: z.string().min(1).describe('Bitmap upload ID. SVG needs a matching aspect PNG, ≤4096 px per side.'),
-  svg: z
-    .string()
-    .min(1)
-    .optional()
-    .describe('Optional static SVG upload ID, ≤1 MiB, 1–4096 px per side. Simple paths, solid shapes, no links.'),
+export const pictureUploads = taking({
+  upload: Schema.String.check(Schema.isMinLength(1)).annotate({
+    description: 'Bitmap upload ID. SVG needs a matching aspect PNG, ≤4096 px per side.',
+  }),
+  svg: Schema.optional(
+    Schema.String.check(Schema.isMinLength(1)).annotate({
+      description: 'Optional static SVG upload ID, ≤1 MiB, 1–4096 px per side. Simple paths, solid shapes, no links.',
+    }),
+  ),
 })
 interface PictureMedia {
   readonly changes: readonly DeckChange[]

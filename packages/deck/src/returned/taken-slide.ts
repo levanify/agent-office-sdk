@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { skippedSlide } from '../model/slide-visibility.ts'
 import { UserText } from '@office/core'
 import { at, child, element, elementsOf, everyElement, mapElements, type Element } from '@office/ooxml'
@@ -226,9 +227,9 @@ function takenLayout(upload: Upload, slide: SlideEntry, { gave, came }: PairedSl
     {
       kind: 'relate',
       path: slide.path,
-      relation: UserText.parse(relation.id),
-      type: UserText.parse(relationTypes.layout),
-      target: UserText.parse(there.path),
+      relation: Schema.decodeUnknownSync(UserText)(relation.id),
+      type: Schema.decodeUnknownSync(UserText)(relationTypes.layout),
+      target: Schema.decodeUnknownSync(UserText)(there.path),
     },
   ]
   taking.put('setSlide', changes, 'the layout of a slide')

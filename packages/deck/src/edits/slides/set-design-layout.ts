@@ -1,6 +1,6 @@
-import { defineEdit, isRefusal, refuse, UserText, type Context, type Refusal } from '@office/core'
+import { taking, defineEdit, isRefusal, refuse, UserText, type Context, type Refusal } from '@office/core'
 import { child, element, withChild, withChildren, type Element } from '@office/ooxml'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { findPlace } from '../../model/address.ts'
 import { addingPart, type DeckChange } from '../../model/changes.ts'
 import type { Deck, DeckReader } from '../../model/deck.ts'
@@ -18,14 +18,14 @@ import { placeholderOf } from '../../model/shapes.ts'
 import { At, changes, newName } from '../../model/targets.ts'
 import { asChanges } from '../undo/put-back.ts'
 
-const input = z.strictObject({
-  action: z.enum(['createMaster', 'createLayout', 'editMaster', 'editLayout', 'bind']),
-  layout: z.union([DesignId, z.string().trim().min(1).max(500)]),
-  name: z.string().trim().min(1).max(100).optional(),
-  slide: At.optional(),
-  placeholders: z.array(PlaceholderEdit).min(1).max(100).optional(),
+const input = taking({
+  action: Schema.Literals(['createMaster', 'createLayout', 'editMaster', 'editLayout', 'bind']),
+  layout: Schema.Union([DesignId, Schema.Trim.check(Schema.isMinLength(1), Schema.isMaxLength(500))]),
+  name: Schema.optional(Schema.Trim.check(Schema.isMinLength(1), Schema.isMaxLength(100))),
+  slide: Schema.optional(At),
+  placeholders: Schema.optional(Schema.Array(PlaceholderEdit).check(Schema.isMinLength(1), Schema.isMaxLength(100))),
 })
-type Input = z.infer<typeof input>
+type Input = typeof input.Type
 type Plan = readonly DeckChange[] | Refusal<'invalid' | 'deleted' | 'unsupported' | 'not_allowed'>
 
 function bind(deck: DeckReader, layout: DesignLayout, request: Input, context: Context): Plan {
@@ -70,9 +70,9 @@ function bind(deck: DeckReader, layout: DesignLayout, request: Input, context: C
     {
       kind: 'relate',
       path: slide.path,
-      relation: UserText.parse(relation.id),
-      type: UserText.parse(relationTypes.layout),
-      target: UserText.parse(layout.path),
+      relation: Schema.decodeUnknownSync(UserText)(relation.id),
+      type: Schema.decodeUnknownSync(UserText)(relationTypes.layout),
+      target: Schema.decodeUnknownSync(UserText)(layout.path),
     },
     ...shapeChanges(slide.id, tree, laid),
   ]
@@ -109,7 +109,7 @@ function clone(
   if (!newMaster) {
     const list = child(masterTree, 'p:sldLayoutIdLst') ?? element('p:sldLayoutIdLst')
     const updated = withChild(masterTree, withChildren(list, [...list.children, slot]), order.master)
-    return [layoutChange, { kind: 'partXml', path: UserText.parse(master), xml: keptXml(updated) }]
+    return [layoutChange, { kind: 'partXml', path: Schema.decodeUnknownSync(UserText)(master), xml: keptXml(updated) }]
   }
   const theme = deck.related(layout.master, 'theme')
   const list = child(deck.tree(deck.main), 'p:sldMasterIdLst')
@@ -121,7 +121,12 @@ function clone(
   const copied = copyOfPart(withTree(masterPart, tree), new Map([[theme, copiedTheme]]))
   const entry = element('p:sldMasterId', { id: free(master), 'r:id': referenceTo(relationTypes.master, master) })
   return [
-    { kind: 'copyPart', from: UserText.parse(theme), path: UserText.parse(copiedTheme), renamed: [] },
+    {
+      kind: 'copyPart',
+      from: Schema.decodeUnknownSync(UserText)(theme),
+      path: Schema.decodeUnknownSync(UserText)(copiedTheme),
+      renamed: [],
+    },
     addingPart(master, copied),
     layoutChange,
     {
@@ -169,7 +174,8 @@ export const setDesignLayout = defineEdit<DeckReader, Deck>()({
     if (!tree) return refuse('deleted', 'The design is missing')
     const next = designTree(tree, name, placeholders, context)
     if (isRefusal(next)) return next
-    if (!create) return changes(deck, [{ kind: 'partXml', path: UserText.parse(path), xml: keptXml(next) }])
+    if (!create)
+      return changes(deck, [{ kind: 'partXml', path: Schema.decodeUnknownSync(UserText)(path), xml: keptXml(next) }])
     const plan = clone(deck, target, all, request, next, context)
     return isRefusal(plan) ? plan : changes(deck, plan)
   },

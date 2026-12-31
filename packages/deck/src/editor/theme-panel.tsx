@@ -1,3 +1,5 @@
+import { Result } from 'effect'
+import { readAs } from '@office/core'
 import { themeColours } from '../model/style-input.ts'
 import { useState, type ReactNode } from 'react'
 import { PagePainter } from '@office/draw'
@@ -11,6 +13,7 @@ import {
   ThemeColors,
   ThemeFonts,
   type ThemeTokens,
+  type Filling,
 } from '../model/theme-tokens.ts'
 import type { Open } from './panel-fields.tsx'
 import { setTheme } from './raw-edits.ts'
@@ -84,11 +87,14 @@ function ThemeEditor({ view, initialDesign }: Open & { readonly initialDesign: C
   const [preview, show] = useState('')
   const slides = all ? Array.from({ length: count }, (_, i) => 'Slide ' + String(i + 1)) : initialDesign.slides
   const shown = slides.includes(preview) ? preview : 'Slide ' + String(number)
-  const patch: ThemeTokens = { colors: {}, fonts: {} }
+  const patch: { readonly colors: Filling<ThemeTokens['colors']>; readonly fonts: Filling<ThemeTokens['fonts']> } = {
+    colors: {},
+    fonts: {},
+  }
   for (const k of themeColours) if ((all && copy) || colors[k] !== initialDesign.colors[k]) patch.colors[k] = colors[k]
   for (const k of fontNames) if ((all && copy) || fonts[k] !== initialDesign.fonts[k]) patch.fonts[k] = fonts[k]
   const changed = Object.keys(patch.colors).length + Object.keys(patch.fonts).length > 0
-  const valid = ThemeColors.safeParse(patch.colors).success && ThemeFonts.safeParse(patch.fonts).success
+  const valid = Result.isSuccess(readAs(ThemeColors, patch.colors)) && Result.isSuccess(readAs(ThemeFonts, patch.fonts))
   const font = (name: keyof ThemeTokens['fonts']) => (
     <Entry
       key={name}

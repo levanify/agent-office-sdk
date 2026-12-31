@@ -1,5 +1,5 @@
-import { z } from 'zod'
-import { defineEdit, isRefusal, refuse } from '@office/core'
+import { Schema } from 'effect'
+import { taking, defineEdit, isRefusal, refuse } from '@office/core'
 import { mayOpen } from '@office/draw'
 import { child, element, withChild, withChildren, without, isElement, type Element } from '@office/ooxml'
 import type { DeckChange } from '../../model/changes.ts'
@@ -19,12 +19,14 @@ export const setHyperlink = defineEdit<DeckReader, Deck>()({
   role: 'editor',
   refuses: ['deleted'],
   says: 'Link text or shape to URL, email or slide. null unlinks.',
-  input: z.strictObject({
+  input: taking({
     at: At,
-    part: TextPart.optional(),
-    to: z.string().min(1).max(4_000).nullable().describe('https://..., mailto:..., or a slide such as "Slide 4"'),
-    tip: z.string().max(255).optional(),
-    whole: z.boolean().optional().describe('The shape itself, and not its text'),
+    part: Schema.optional(TextPart),
+    to: Schema.NullOr(Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(4_000))).annotate({
+      description: 'https://..., mailto:..., or a slide such as "Slide 4"',
+    }),
+    tip: Schema.optional(Schema.String.check(Schema.isMaxLength(255))),
+    whole: Schema.optional(Schema.Boolean.annotate({ description: 'The shape itself, and not its text' })),
   }),
   resolve: (deck, input) => {
     const jump =

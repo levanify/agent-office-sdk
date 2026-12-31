@@ -1,5 +1,5 @@
-import { z } from 'zod'
-import { defineEdit, isRefusal, refuse } from '@office/core'
+import { Schema } from 'effect'
+import { taking, defineEdit, isRefusal, refuse } from '@office/core'
 import { element } from '@office/ooxml'
 import { findPlace } from '../../model/address.ts'
 import { buildTree, timelineOn } from '../../model/builds.ts'
@@ -20,24 +20,21 @@ import { uploadedPicture, withoutMetadata } from '@office/draw'
 import { asChanges } from '../undo/put-back.ts'
 const speaker =
   'iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABeUlEQVR4nO2UUQoDIQxEc5AeqgfsXaf4sUspdmt0EhPXgQeCUjrPrPJ4vm7NuXAAStILAJk0AmBMWAFwJowATGaaAATDVQCC4iIAwTEVgCSYCEAyqAKQFIoAJGdIABahSwAWYwvQCEAUjlhJCC3gO14CQpa3knAuPnApN1HCpQBE+6atp8BVQG8Jyyn4FIDZD1rLHnsKXAS03KB2nzUF5gJ+ZWRC0gi4CmNKamd6BUADI6PvBGsKQguonVtaQO23t4AtYAsILmAL2AK2gC2AJKCWWwvoPdMjoAA2V2Hcfu2MAjEX8OtP9442sbyfANa3Tb59XwHaG3a4/aoA8ZTAniAlMkXAv1t2Kn8poABrWku0PqC95acJmFi+SUBYCezy4QX0vBksAQUshmwBSgEFrFy+RUABq5ZvFVBAUoQlIKMEYQvIJEGsBGSQINYCIksQLwEFBEO8BRxgMjICQ8AsEcKgpZgWGCNMRor+A2TEAksB30CJeHAu7sobr1rxYn+28J8AAAAASUVORK5CYII='
-const ms = z.int().nonnegative()
-const input = z.strictObject({
+const ms = Schema.Natural
+const input = taking({
   at: At,
-  upload: z.string().min(1).optional(),
-  poster: z.string().min(1).optional(),
-  name: ShapeName.optional(),
-  position: PlaceInput.optional(),
-  playback: z.enum(['click', 'automatic']).optional(),
-  startMs: ms.optional(),
-  endMs: ms.optional(),
-  fadeInMs: ms.optional(),
-  fadeOutMs: ms.optional(),
-  bookmarks: z
-    .array(z.strictObject({ name: ShapeName, atMs: ms }))
-    .max(256)
-    .optional(),
+  upload: Schema.optional(Schema.String.check(Schema.isMinLength(1))),
+  poster: Schema.optional(Schema.String.check(Schema.isMinLength(1))),
+  name: Schema.optional(ShapeName),
+  position: Schema.optional(PlaceInput),
+  playback: Schema.optional(Schema.Literals(['click', 'automatic'])),
+  startMs: Schema.optional(ms),
+  endMs: Schema.optional(ms),
+  fadeInMs: Schema.optional(ms),
+  fadeOutMs: Schema.optional(ms),
+  bookmarks: Schema.optional(Schema.Array(taking({ name: ShapeName, atMs: ms })).check(Schema.isMaxLength(256))),
 })
-function revised(original: Clip, update: z.infer<typeof input>): Clip {
+function revised(original: Clip, update: typeof input.Type): Clip {
   return {
     ...original,
     startMs: update.startMs ?? original.startMs,

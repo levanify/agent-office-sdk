@@ -1,5 +1,5 @@
-import { z } from 'zod'
-import { isRefusal, refuse, type Refusal } from '@office/core'
+import { Schema } from 'effect'
+import { taking, isRefusal, refuse, type Refusal } from '@office/core'
 import { geometryIn, matrixOf } from '@office/draw'
 import { at, child, element, withChild, without, type Element } from '@office/ooxml'
 import { anchorOf } from './address.ts'
@@ -13,17 +13,18 @@ import { shapesOn, type ShapeView } from './shapes.ts'
 import type { SlideEntry } from './slides.ts'
 import { At, shapeAtAddress } from './targets.ts'
 
-const port = z
-  .strictObject({
-    target: At.describe('A shape on the same slide, by name or stable address'),
-    site: z.number().int().nonnegative().describe('Index in the target’s connectionSites'),
-  })
-  .nullable()
-  .optional()
-export const ConnectorPorts = z
-  .strictObject({ start: port, end: port })
-  .describe('Attach either end to a shape. Omit to keep, null to detach in place.')
-type Ports = z.infer<typeof ConnectorPorts>
+const port = Schema.optional(
+  Schema.NullOr(
+    taking({
+      target: At.annotate({ description: 'A shape on the same slide, by name or stable address' }),
+      site: Schema.Natural.annotate({ description: 'Index in the target’s connectionSites' }),
+    }),
+  ),
+)
+export const ConnectorPorts = taking({ start: port, end: port }).annotate({
+  description: 'Attach either end to a shape. Omit to keep, null to detach in place.',
+})
+type Ports = typeof ConnectorPorts.Type
 type Point = readonly [number, number]
 type EndName = 'a:stCxn' | 'a:endCxn'
 interface Site {

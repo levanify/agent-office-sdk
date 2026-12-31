@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { UserText } from '@office/core'
 import { addressOf, anchorFor, anchorOf, placeAt } from './address.ts'
 import { ownerOf } from './cell-owner.ts'
@@ -32,7 +33,7 @@ export function commentAnchor(deck: Within, address: string): UserText | undefin
     number = Number(nth)
   return holder === undefined || quoteIn(deck, holder, words, number) === undefined
     ? undefined
-    : UserText.parse(`${holder}/q_${number}_${encodeURIComponent(words)}`)
+    : Schema.decodeUnknownSync(UserText)(`${holder}/q_${number}_${encodeURIComponent(words)}`)
 }
 function readAnchor(anchor: string) {
   const [, holder, number, words] = stored.exec(anchor) ?? []
@@ -45,9 +46,9 @@ export function commentHome(deck: Within, anchor: string): UserText {
     { slide, shape, cell } = placeAt(deck, holder) ?? {},
     table = tableIn(shape?.shown)
   if (slide === undefined || shape === undefined || cell === undefined || table === undefined)
-    return UserText.parse(anchor)
+    return Schema.decodeUnknownSync(UserText)(anchor)
   const owner = isCovered(cellPlace(table, cell)?.element) ? ownerOf(table, cell) : undefined
-  return UserText.parse(
+  return Schema.decodeUnknownSync(UserText)(
     owner === undefined
       ? anchor
       : `${anchorOf({ slide, shape, cell: owner })}${anchor.slice(anchorOf({ slide, shape, cell }).length)}`,

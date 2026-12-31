@@ -1,5 +1,6 @@
-import { z } from 'zod'
+import { Schema } from 'effect'
 import {
+  taking,
   Amount,
   UserText,
   isRefusal,
@@ -30,11 +31,14 @@ import type { SlideEntry } from './slides.ts'
 import { withChangedText } from './read-body.ts'
 import { tableIn } from './table-ids.ts'
 
-export const At = z.string().min(1).max(2_000)
-export const Where = z
-  .union([z.literal('start'), z.literal('end'), z.strictObject({ after: At }), z.strictObject({ before: At })])
-  .describe('"start", "end", { "after": "Slide 3" } or { "before": "Slide 3" }')
-export type Where = z.infer<typeof Where>
+export const At = Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(2_000))
+export const Where = Schema.Union([
+  Schema.Literal('start'),
+  Schema.Literal('end'),
+  taking({ after: At }),
+  taking({ before: At }),
+]).annotate({ description: '"start", "end", { "after": "Slide 3" } or { "before": "Slide 3" }' })
+export type Where = typeof Where.Type
 type Invalid = Refusal<'invalid'>
 
 export function slideAt(deck: DeckReader, address: string): SlideEntry | Invalid {
@@ -177,13 +181,15 @@ export function keepsLinks(
 }
 
 const clean = (text: string): string => text.replace(/[^0-9A-Za-z]/g, '')
-export const newShapeId = (context: Pick<Context, 'ids'>): ShapeId => ShapeId.parse(`s_${clean(context.ids.next())}`)
-export const newSlideId = (context: Pick<Context, 'ids'>): SlideId => SlideId.parse(`p_${clean(context.ids.next())}`)
+export const newShapeId = (context: Pick<Context, 'ids'>): ShapeId =>
+  Schema.decodeUnknownSync(ShapeId)(`s_${clean(context.ids.next())}`)
+export const newSlideId = (context: Pick<Context, 'ids'>): SlideId =>
+  Schema.decodeUnknownSync(SlideId)(`p_${clean(context.ids.next())}`)
 export const newName = (context: Pick<Context, 'ids'>): string => clean(context.ids.next())
 export const changes = (deck: DeckReader, list: readonly DeckChange[], count?: number): DeckChanges => ({
   changes: withNeighbours(deck, list),
-  ...(count === undefined ? {} : { count: Amount.parse(count) }),
+  ...(count === undefined ? {} : { count: Schema.decodeUnknownSync(Amount)(count) }),
 })
 export const withStayed = (made: DeckChanges, stayed: readonly Stayed[]): DeckChanges =>
   stayed.length === 0 ? made : { ...made, stayed }
-export const path = (text: string): UserText => UserText.parse(text)
+export const path = (text: string): UserText => Schema.decodeUnknownSync(UserText)(text)

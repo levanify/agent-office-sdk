@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { UserText } from '@office/core'
 import { at, child, elementsOf, numberAt, textOf, withChild, type Element } from '@office/ooxml'
 import { carryLayout } from '../model/carry.ts'
@@ -97,7 +98,11 @@ export function takenDesign(upload: Upload): void {
       after = parts.resembling(parts.inOurTerms(withoutLists(now)), before)
     if (!differs(before, after)) continue
     const brought = parts.bring(over(mine, { ...before, children: before.children }, after))
-    changes.push(...brought.changes, { kind: 'partXml', path: UserText.parse(pair.mine), xml: keptXml(brought.tree) })
+    changes.push(...brought.changes, {
+      kind: 'partXml',
+      path: Schema.decodeUnknownSync(UserText)(pair.mine),
+      xml: keptXml(brought.tree),
+    })
   }
   taking.put('putBack', changes, 'the design of the deck')
   if (gone.length > 0) taking.note(`Layouts were removed in Office (${gone.length}). They were kept here`)
@@ -127,7 +132,7 @@ export function takenSettings({ taking, gave, came, parts, program }: Upload): v
       [
         {
           kind: 'partXml',
-          path: UserText.parse(taking.work.main),
+          path: Schema.decodeUnknownSync(UserText)(taking.work.main),
           xml: keptXml(withChild(mine, next, order.presentation)),
         },
       ],
@@ -139,7 +144,12 @@ export function takenSettings({ taking, gave, came, parts, program }: Upload): v
       if (first === undefined || (/^\d+$/.test(first) && Number.isSafeInteger(Number(first))))
         taking.put(
           'putBack',
-          [{ kind: 'firstSlideNumber', ...(first === undefined ? {} : { value: UserText.parse(first) }) }],
+          [
+            {
+              kind: 'firstSlideNumber',
+              ...(first === undefined ? {} : { value: Schema.decodeUnknownSync(UserText)(first) }),
+            },
+          ],
           'the first slide number',
         )
       else taking.note('The returned first slide number is not a whole number')

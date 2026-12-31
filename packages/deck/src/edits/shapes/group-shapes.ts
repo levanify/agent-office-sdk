@@ -1,5 +1,5 @@
-import { z } from 'zod'
-import { defineEdit, isRefusal, refuse } from '@office/core'
+import { Schema } from 'effect'
+import { taking, defineEdit, isRefusal, refuse } from '@office/core'
 import type { DeckChange } from '../../model/changes.ts'
 import type { Deck, DeckReader } from '../../model/deck.ts'
 import { grouped, ungrouped } from '../../model/grouping.ts'
@@ -13,9 +13,9 @@ export const groupShapes = defineEdit<DeckReader, Deck>()({
   role: 'editor',
   refuses: ['deleted', 'not_allowed'],
   says: 'Group or ungroup shapes.',
-  input: z.strictObject({
-    shapes: z.array(At).min(1).max(1_000),
-    group: z.boolean().describe('true joins them, false takes the named groups apart'),
+  input: taking({
+    shapes: Schema.Array(At).check(Schema.isMinLength(1), Schema.isMaxLength(1_000)),
+    group: Schema.Boolean.annotate({ description: 'true joins them, false takes the named groups apart' }),
   }),
   resolve: (deck, input, context) => {
     const found = shapesAt(deck, input.shapes)

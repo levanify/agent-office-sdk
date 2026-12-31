@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { UserText, type Recorded } from '@office/core'
 import { ParagraphCache, type FontBook, type Frame } from '@office/draw'
 import { drawPage, type PlacedShape } from '../layout/draw-page.ts'
@@ -113,8 +114,11 @@ export function fitsNoMore(after: DeckReader, recorded: Recorded, fonts: FontBoo
     return now
       .filter((f) => !had.has(f.key))
       .flatMap((f): readonly Misfit[] => {
-        const place = after.addressOf(UserText.parse(f.at)),
-          other = typeof f.error === 'string' ? undefined : after.addressOf(UserText.parse(f.error.covers))
+        const place = after.addressOf(Schema.decodeUnknownSync(UserText)(f.at)),
+          other =
+            typeof f.error === 'string'
+              ? undefined
+              : after.addressOf(Schema.decodeUnknownSync(UserText)(f.error.covers))
         if (place === undefined || (typeof f.error !== 'string' && other === undefined)) return []
         return [
           {

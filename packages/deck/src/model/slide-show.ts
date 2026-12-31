@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { UserText, type Context } from '@office/core'
 import {
   child,
@@ -105,16 +106,16 @@ function settingsChanges(
       element('p:presentationPr', { 'xmlns:a': namespaces.a, 'xmlns:r': namespaces.r, 'xmlns:p': namespaces.p })
   const after = withChild(tree, piece(tree), order.presentationSettings)
   if (known !== undefined && before !== undefined)
-    return [{ kind: 'partXml', path: UserText.parse(known), xml: keptXml(after) }]
+    return [{ kind: 'partXml', path: Schema.decodeUnknownSync(UserText)(known), xml: keptXml(after) }]
   const path = `ppt/presProps-${newName(context)}.xml`
   return [
     addingPart(path, treePart(partType, after)),
     {
       kind: 'relate',
-      path: UserText.parse(deck.main),
-      relation: UserText.parse(freeRelation(deck, deck.main)),
-      type: UserText.parse(relationTypes.presentationSettings),
-      target: UserText.parse(path),
+      path: Schema.decodeUnknownSync(UserText)(deck.main),
+      relation: Schema.decodeUnknownSync(UserText)(freeRelation(deck, deck.main)),
+      type: Schema.decodeUnknownSync(UserText)(relationTypes.presentationSettings),
+      target: Schema.decodeUnknownSync(UserText)(path),
     },
   ]
 }

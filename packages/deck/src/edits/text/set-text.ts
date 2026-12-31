@@ -1,5 +1,5 @@
-import { z } from 'zod'
-import { defineEdit, isRefusal } from '@office/core'
+import { Schema } from 'effect'
+import { taking, defineEdit, isRefusal } from '@office/core'
 import { anchorOf } from '../../model/address.ts'
 import type { Deck, DeckReader } from '../../model/deck.ts'
 import { At, bodyChange, changes, keepsLinks, lostLinks, textAt } from '../../model/targets.ts'
@@ -14,11 +14,11 @@ export const setText = defineEdit<DeckReader, Deck>()({
   role: 'editor',
   refuses: ['deleted'],
   says: 'Replace styled shape or cell text in part or full. Newline starts a paragraph. Allow links.',
-  input: z.strictObject({
-    at: At.describe('Such as "Slide 3/Title 1", or "Slide 3/Table 4/B2" for a cell'),
+  input: taking({
+    at: At.annotate({ description: 'Such as "Slide 3/Title 1", or "Slide 3/Table 4/B2" for a cell' }),
     text: Words,
-    part: TextPart.optional(),
-    linksMayGo: z.boolean().optional(),
+    part: Schema.optional(TextPart),
+    linksMayGo: Schema.optional(Schema.Boolean),
   }),
   resolve: (deck, input, context) => {
     const place = textAt(deck, input.at)

@@ -1,5 +1,5 @@
-import { z } from 'zod'
-import { defineEdit, isRefusal } from '@office/core'
+import { Schema } from 'effect'
+import { taking, defineEdit, isRefusal } from '@office/core'
 import type { Deck, DeckReader } from '../../model/deck.ts'
 import { TextStyleInput, withTextStyle } from '../../model/style-input.ts'
 import { At, bodyChange, changes, textAt } from '../../model/targets.ts'
@@ -13,7 +13,7 @@ export const setTextStyle = defineEdit<DeckReader, Deck>()({
   role: 'editor',
   refuses: ['deleted'],
   says: 'Style all or part of shape or cell text.',
-  input: z.strictObject({ at: At, part: TextPart.optional(), style: TextStyleInput }),
+  input: taking({ at: At, part: Schema.optional(TextPart), style: TextStyleInput }),
   resolve: (deck, input) => {
     const place = textAt(deck, input.at)
     if (isRefusal(place)) return place

@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { UserText, type Context } from '@office/core'
 import { at, child, element, withChildren, isElement, type Element } from '@office/ooxml'
 import { addingPart, type DeckChange } from './changes.ts'
@@ -183,7 +184,8 @@ export function notesChanges(
   if (path === undefined || tree === undefined)
     return newNotes(deck, slidePath, freeRelation(deck, slidePath), change(emptyBody('p:txBody')), context)
   const body = child(shape, 'p:txBody')
-  if (body !== undefined && areNamed(body)) return paragraphChanges(UserText.parse(path), body, change(body), context)
+  if (body !== undefined && areNamed(body))
+    return paragraphChanges(Schema.decodeUnknownSync(UserText)(path), body, change(body), context)
   const number =
     1 +
     Math.max(
@@ -200,7 +202,13 @@ export function notesChanges(
             ...root.children.filter((c) => isElement(c) && c.name === 'p:extLst'),
           ]),
         )
-  return [{ kind: 'partXml', path: UserText.parse(path), xml: keptXml(withNoteIds(changeBody(here, change))) }]
+  return [
+    {
+      kind: 'partXml',
+      path: Schema.decodeUnknownSync(UserText)(path),
+      xml: keptXml(withNoteIds(changeBody(here, change))),
+    },
+  ]
 }
 export const notesBody = (deck: Pick<DeckReader, 'related' | 'tree'>, slidePath: string): Element | undefined => {
   const path = deck.related(slidePath, 'notesSlide')
@@ -241,10 +249,10 @@ export function newNotes(
     ),
     {
       kind: 'relate',
-      path: UserText.parse(slidePath),
-      relation: UserText.parse(relationId),
-      type: UserText.parse(relationTypes.notes),
-      target: UserText.parse(next),
+      path: Schema.decodeUnknownSync(UserText)(slidePath),
+      relation: Schema.decodeUnknownSync(UserText)(relationId),
+      type: Schema.decodeUnknownSync(UserText)(relationTypes.notes),
+      target: Schema.decodeUnknownSync(UserText)(next),
     },
   ]
 }

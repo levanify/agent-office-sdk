@@ -1,5 +1,5 @@
-import { z } from 'zod'
-import { defineEdit, isRefusal, refuse } from '@office/core'
+import { Schema } from 'effect'
+import { taking, defineEdit, isRefusal, refuse } from '@office/core'
 import { child } from '@office/ooxml'
 import { pictureMedia, pictureUploads } from '../../model/picture-media.ts'
 import type { Deck, DeckReader } from '../../model/deck.ts'
@@ -18,14 +18,14 @@ export const replacePicture = defineEdit<DeckReader, Deck>()({
   role: 'editor',
   refuses: ['deleted'],
   says: 'Replace picture. Keep crop and effects, fitting proportionally inside the frame.',
-  input: z.strictObject({
+  input: taking({
     picture: At,
-    ...pictureUploads.shape,
-    description: z
-      .string()
-      .max(10_000)
-      .optional()
-      .describe('What the new one shows. The old description stays if you leave it out'),
+    ...pictureUploads.fields,
+    description: Schema.optional(
+      Schema.String.check(Schema.isMaxLength(10_000)).annotate({
+        description: 'What the new one shows. The old description stays if you leave it out',
+      }),
+    ),
   }),
   resolve: (deck, input, context) => {
     const place = shapeAtAddress(deck, input.picture),

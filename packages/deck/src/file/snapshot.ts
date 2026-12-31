@@ -1,5 +1,5 @@
 import { numberedTree, slideFieldValues } from '../model/slide-numbers.ts'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { ArtifactId } from '@office/core'
 import { bytesOfText, packFiles, readXml, textOfBytes, unpackFiles, writeXml, type PackedFile } from '@office/ooxml'
 import { Margin, StoredMargin } from '@office/draw'
@@ -8,32 +8,30 @@ import { Deck, type DeckReader } from '../model/deck.ts'
 import type { Part } from '../model/parts.ts'
 import { Section, SlideEntry } from '../model/slides.ts'
 
-const StoredPart = z.object({
-  path: z.string(),
-  type: z.string(),
-  form: z.enum(['bytes', 'tree']),
-  loose: z.boolean(),
-  from: ArtifactId.optional(),
-  relations: z
-    .array(
-      z.object({
-        id: z.string(),
-        type: z.string(),
-        target: z.string(),
-        external: z.boolean(),
-        referenced: z.boolean(),
-      }),
-    )
-    .readonly(),
+const StoredPart = Schema.Struct({
+  path: Schema.String,
+  type: Schema.String,
+  form: Schema.Literals(['bytes', 'tree']),
+  loose: Schema.Boolean,
+  from: Schema.optional(ArtifactId),
+  relations: Schema.Array(
+    Schema.Struct({
+      id: Schema.String,
+      type: Schema.String,
+      target: Schema.String,
+      external: Schema.Boolean,
+      referenced: Schema.Boolean,
+    }),
+  ),
 })
-const Snapshot = z.object({
-  version: z.literal(1),
-  title: z.string(),
-  savedTitle: z.string(),
-  main: z.string(),
-  slides: z.array(SlideEntry).readonly(),
-  sections: z.array(Section).readonly(),
-  parts: z.array(StoredPart).readonly(),
+const Snapshot = Schema.Struct({
+  version: Schema.Literal(1),
+  title: Schema.String,
+  savedTitle: Schema.String,
+  main: Schema.String,
+  slides: Schema.Array(SlideEntry),
+  sections: Schema.Array(Section),
+  parts: Schema.Array(StoredPart),
   margin: StoredMargin,
 })
 const empty =
@@ -42,7 +40,7 @@ const empty =
 export function saveSnapshot(deck: DeckReader): Uint8Array {
   const counters = slideFieldValues(deck)
   const files: PackedFile[] = [],
-    parts: z.input<typeof StoredPart>[] = []
+    parts: (typeof StoredPart.Encoded)[] = []
   for (const path of [...deck.paths].sort()) {
     const part = deck.settled(path)
     if (part === undefined) continue
@@ -76,7 +74,7 @@ export function saveSnapshot(deck: DeckReader): Uint8Array {
       files.push({ path: `first/${name}`, bytes: content.original, squeeze })
     if (part.relationsFile !== undefined) files.push({ path: `links/${name}`, bytes: part.relationsFile, squeeze })
   }
-  const state: z.input<typeof Snapshot> = {
+  const state: typeof Snapshot.Encoded = {
     version: 1,
     title: deck.title,
     savedTitle: deck.savedTitle,
@@ -90,7 +88,7 @@ export function saveSnapshot(deck: DeckReader): Uint8Array {
 }
 export function openSnapshot(bytes: Uint8Array): Deck {
   const files = unpackFiles(bytes),
-    state = Snapshot.parse(JSON.parse(textOfBytes(files.get('deck.json') ?? new Uint8Array())))
+    state = Schema.decodeUnknownSync(Snapshot)(JSON.parse(textOfBytes(files.get('deck.json') ?? new Uint8Array())))
   const parts = new Map(
     state.parts.map((stored, i): readonly [string, Part] => {
       const now = files.get(`now/${i}`) ?? new Uint8Array(),

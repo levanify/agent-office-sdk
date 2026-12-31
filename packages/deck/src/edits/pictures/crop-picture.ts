@@ -1,5 +1,5 @@
-import { z } from 'zod'
-import { defineEdit, isRefusal, refuse } from '@office/core'
+import { Schema } from 'effect'
+import { taking, defineEdit, isRefusal, refuse } from '@office/core'
 import { child } from '@office/ooxml'
 import type { Deck, DeckReader } from '../../model/deck.ts'
 import { surroundings } from '../../model/inherit.ts'
@@ -10,16 +10,16 @@ import { pieceChange } from '../../model/shape-changes.ts'
 import { At, changes, shapeAtAddress } from '../../model/targets.ts'
 import { asChanges } from '../undo/put-back.ts'
 
-const edge = z.number().min(-10).max(1).optional()
+const edge = Schema.optional(Schema.Finite.check(Schema.isGreaterThanOrEqualTo(-10), Schema.isLessThanOrEqualTo(1)))
 export const cropPicture = defineEdit<DeckReader, Deck>()({
   ...asChanges,
   name: 'cropPicture',
   role: 'editor',
   refuses: ['deleted'],
   says: 'Crop edges in place at original scale. Keep the full image.',
-  input: z
-    .strictObject({ picture: At, left: edge, top: edge, right: edge, bottom: edge })
-    .describe('Picture fractions 0–1. Omit to keep an edge, use 0 to restore it.'),
+  input: taking({ picture: At, left: edge, top: edge, right: edge, bottom: edge }).annotate({
+    description: 'Picture fractions 0–1. Omit to keep an edge, use 0 to restore it.',
+  }),
   resolve: (deck, input) => {
     const place = shapeAtAddress(deck, input.picture)
     if (isRefusal(place)) return place

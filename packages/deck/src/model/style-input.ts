@@ -1,4 +1,5 @@
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { taking, byDefault } from '@office/core'
 import { element, withAttributes, withChild, without, type Element } from '@office/ooxml'
 import { order } from './order.data.ts'
 import { toUnits } from './ids.ts'
@@ -25,23 +26,20 @@ export const inFile: ReadonlyMap<string, string> = new Map([
   ['hyperlink', 'hlink'],
   ['followedHyperlink', 'folHlink'],
 ])
-const share = z.number().min(0).max(1)
-export const ColourInput = z
-  .union([
-    z
-      .string()
-      .regex(/^#[0-9a-fA-F]{6}$/)
-      .describe('A fixed colour, such as #1F3A5F'),
-    z.strictObject({
-      theme: z.enum(themeColours),
-      lighter: share.optional(),
-      darker: share.optional(),
-      opacity: share.optional(),
-    }),
-    z.strictObject({ fixed: z.string().regex(/^#[0-9a-fA-F]{6}$/), opacity: share }),
-  ])
-  .describe('Prefer theme colours like {"theme":"accent1","lighter":0.4} to follow the deck template.')
-export type ColourInput = z.infer<typeof ColourInput>
+const share = Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(1))
+export const ColourInput = Schema.Union([
+  Schema.String.check(Schema.isPattern(/^#[0-9a-fA-F]{6}$/)).annotate({
+    description: 'A fixed colour, such as #1F3A5F',
+  }),
+  taking({
+    theme: Schema.Literals(themeColours),
+    lighter: Schema.optional(share),
+    darker: Schema.optional(share),
+    opacity: Schema.optional(share),
+  }),
+  taking({ fixed: Schema.String.check(Schema.isPattern(/^#[0-9a-fA-F]{6}$/)), opacity: share }),
+]).annotate({ description: 'Prefer theme colours like {"theme":"accent1","lighter":0.4} to follow the deck template.' })
+export type ColourInput = typeof ColourInput.Type
 
 const whole = (part: number): string => String(Math.round(part * 100_000))
 export function colourElement(colour: ColourInput): Element {
@@ -61,31 +59,27 @@ export function colourElement(colour: ColourInput): Element {
 }
 export const solidFill = (colour: ColourInput): Element => element('a:solidFill', {}, [colourElement(colour)])
 
-const size = z.number().min(1).max(4000)
-export const TextStyleInput = z.strictObject({
-  font: z
-    .string()
-    .min(1)
-    .max(100)
-    .nullable()
-    .optional()
-    .describe('A font name, or "heading" or "body" for the theme\'s'),
-  size: size.nullable().optional(),
-  colour: ColourInput.nullable().optional(),
-  bold: z.boolean().nullable().optional(),
-  italic: z.boolean().nullable().optional(),
-  underline: z.boolean().nullable().optional(),
-  strike: z.boolean().nullable().optional(),
-  raised: z.enum(['super', 'sub']).nullable().optional(),
-  highlight: z
-    .string()
-    .regex(/^#[0-9a-fA-F]{6}$/)
-    .nullable()
-    .optional(),
-  spacing: z.number().min(-100).max(100).nullable().optional(),
-  capitals: z.enum(['all', 'small', 'none']).nullable().optional(),
+const size = Schema.Finite.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(4000))
+export const TextStyleInput = taking({
+  font: Schema.optional(
+    Schema.NullOr(Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(100))).annotate({
+      description: 'A font name, or "heading" or "body" for the theme\'s',
+    }),
+  ),
+  size: Schema.optional(Schema.NullOr(size)),
+  colour: Schema.optional(Schema.NullOr(ColourInput)),
+  bold: Schema.optional(Schema.NullOr(Schema.Boolean)),
+  italic: Schema.optional(Schema.NullOr(Schema.Boolean)),
+  underline: Schema.optional(Schema.NullOr(Schema.Boolean)),
+  strike: Schema.optional(Schema.NullOr(Schema.Boolean)),
+  raised: Schema.optional(Schema.NullOr(Schema.Literals(['super', 'sub']))),
+  highlight: Schema.optional(Schema.NullOr(Schema.String.check(Schema.isPattern(/^#[0-9a-fA-F]{6}$/)))),
+  spacing: Schema.optional(
+    Schema.NullOr(Schema.Finite.check(Schema.isGreaterThanOrEqualTo(-100), Schema.isLessThanOrEqualTo(100))),
+  ),
+  capitals: Schema.optional(Schema.NullOr(Schema.Literals(['all', 'small', 'none']))),
 })
-export type TextStyleInput = z.infer<typeof TextStyleInput>
+export type TextStyleInput = typeof TextStyleInput.Type
 
 const fills: readonly string[] = ['a:noFill', 'a:solidFill', 'a:gradFill', 'a:blipFill', 'a:pattFill', 'a:grpFill']
 const onOff = (value: boolean | null): string | undefined => (value === null ? undefined : value ? '1' : '0')
@@ -139,37 +133,53 @@ export const numberings = {
   romanUcPeriod: 'I.',
 } as const
 const numberingNames = ['1.', '1)', 'a.', 'A.', 'a)', 'i.', 'I.'] as const
-export const ParagraphStyleInput = z.strictObject({
-  align: z.enum(['left', 'centre', 'right', 'justified', 'distributed']).nullable().optional(),
-  level: z.int().min(1).max(9).optional(),
-  spaceBefore: z.number().min(0).max(1584).nullable().optional(),
-  spaceAfter: z.number().min(0).max(1584).nullable().optional(),
-  lineSpacing: z
-    .union([z.number().min(0.1).max(10), z.strictObject({ points: z.number().min(1).max(1584) })])
-    .nullable()
-    .optional()
-    .describe('1.5 for one and a half lines, or a fixed height in points'),
-  bullet: z
-    .union([
-      z.literal('none'),
-      z.strictObject({
-        sign: z.string().min(1).max(4),
-        font: z.string().max(100).optional(),
-        colour: ColourInput.optional(),
-      }),
-      z.strictObject({
-        numbers: z.enum(numberingNames),
-        from: z.int().min(1).max(32_767).optional(),
-        colour: ColourInput.optional(),
-      }),
-    ])
-    .nullable()
-    .optional(),
-  indent: z.number().min(0).max(4032).nullable().optional().describe('Where the text begins, in points'),
-  hanging: z.number().min(0).max(4032).nullable().optional().describe('How far the first line stands before that'),
-  rightToLeft: z.boolean().nullable().optional(),
+export const ParagraphStyleInput = taking({
+  align: Schema.optional(Schema.NullOr(Schema.Literals(['left', 'centre', 'right', 'justified', 'distributed']))),
+  level: Schema.optional(Schema.Int.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(9))),
+  spaceBefore: Schema.optional(
+    Schema.NullOr(Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(1584))),
+  ),
+  spaceAfter: Schema.optional(
+    Schema.NullOr(Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(1584))),
+  ),
+  lineSpacing: Schema.optional(
+    Schema.NullOr(
+      Schema.Union([
+        Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0.1), Schema.isLessThanOrEqualTo(10)),
+        taking({ points: Schema.Finite.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(1584)) }),
+      ]),
+    ).annotate({ description: '1.5 for one and a half lines, or a fixed height in points' }),
+  ),
+  bullet: Schema.optional(
+    Schema.NullOr(
+      Schema.Union([
+        Schema.Literal('none'),
+        taking({
+          sign: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(4)),
+          font: Schema.optional(Schema.String.check(Schema.isMaxLength(100))),
+          colour: Schema.optional(ColourInput),
+        }),
+        taking({
+          numbers: Schema.Literals(numberingNames),
+          from: Schema.optional(Schema.Int.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(32_767))),
+          colour: Schema.optional(ColourInput),
+        }),
+      ]),
+    ),
+  ),
+  indent: Schema.optional(
+    Schema.NullOr(Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(4032))).annotate({
+      description: 'Where the text begins, in points',
+    }),
+  ),
+  hanging: Schema.optional(
+    Schema.NullOr(Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(4032))).annotate({
+      description: 'How far the first line stands before that',
+    }),
+  ),
+  rightToLeft: Schema.optional(Schema.NullOr(Schema.Boolean)),
 })
-export type ParagraphStyleInput = z.infer<typeof ParagraphStyleInput>
+export type ParagraphStyleInput = typeof ParagraphStyleInput.Type
 export const sides = { left: 'l', centre: 'ctr', right: 'r', justified: 'just', distributed: 'dist' } as const
 const spacing = (name: string, points: number): Element =>
   element(name, {}, [element('a:spcPts', { val: Math.round(points * 100) })])
@@ -233,7 +243,7 @@ export function withParagraphStyle(settings: Element, style: ParagraphStyleInput
   return next
 }
 
-const width = z.number().min(0).max(1584)
+const width = Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(1584))
 export const dashes = {
   solid: 'solid',
   dotted: 'sysDot',
@@ -249,17 +259,17 @@ export const arrows = {
   diamond: 'diamond',
   stealth: 'stealth',
 } as const
-export const LineInput = z.union([
-  z.literal('none'),
-  z.strictObject({
-    colour: ColourInput.optional(),
-    width: width.optional(),
-    dash: z.enum(['solid', 'dotted', 'dashed', 'dashDot', 'longDash']).optional(),
-    start: z.enum(['none', 'arrow', 'open', 'circle', 'diamond', 'stealth']).optional(),
-    end: z.enum(['none', 'arrow', 'open', 'circle', 'diamond', 'stealth']).optional(),
+export const LineInput = Schema.Union([
+  Schema.Literal('none'),
+  taking({
+    colour: Schema.optional(ColourInput),
+    width: Schema.optional(width),
+    dash: Schema.optional(Schema.Literals(['solid', 'dotted', 'dashed', 'dashDot', 'longDash'])),
+    start: Schema.optional(Schema.Literals(['none', 'arrow', 'open', 'circle', 'diamond', 'stealth'])),
+    end: Schema.optional(Schema.Literals(['none', 'arrow', 'open', 'circle', 'diamond', 'stealth'])),
   }),
 ])
-export type LineInput = z.infer<typeof LineInput>
+export type LineInput = typeof LineInput.Type
 export function withLine(before: Element | undefined, line: LineInput, name = 'a:ln'): Element {
   const now = before ?? element(name)
   if (line === 'none')
@@ -272,12 +282,16 @@ export function withLine(before: Element | undefined, line: LineInput, name = 'a
   if (line.end !== undefined) next = withChild(next, element('a:tailEnd', { type: arrows[line.end] }), order.line)
   return next
 }
-export const InkInput = z.union([
+export const InkInput = Schema.Union([
   ColourInput,
-  z.strictObject({ from: ColourInput, to: ColourInput, angle: z.number().min(0).max(360).default(90) }),
+  taking({
+    from: ColourInput,
+    to: ColourInput,
+    angle: byDefault(Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(360)), 90),
+  }),
 ])
-export const FillInput = z.union([z.literal('none'), InkInput])
-export type FillInput = z.infer<typeof FillInput>
+export const FillInput = Schema.Union([Schema.Literal('none'), InkInput])
+export type FillInput = typeof FillInput.Type
 export function fillElement(fill: FillInput): Element {
   if (fill === 'none') return element('a:noFill')
   if (typeof fill === 'string' || !('from' in fill)) return solidFill(fill)

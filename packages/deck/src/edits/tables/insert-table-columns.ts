@@ -1,5 +1,5 @@
-import { z } from 'zod'
-import { defineEdit, isRefusal, refuse } from '@office/core'
+import { Schema } from 'effect'
+import { taking, defineEdit, isRefusal, refuse } from '@office/core'
 import { numberAt } from '@office/ooxml'
 import type { Deck, DeckReader } from '../../model/deck.ts'
 import { toPoints } from '../../model/ids.ts'
@@ -16,11 +16,13 @@ export const insertTableColumns = defineEdit<DeckReader, Deck>()({
   role: 'editor',
   refuses: ['deleted'],
   says: 'Insert columns styled like the previous one. Shrink all if needed to fit.',
-  input: z.strictObject({
+  input: taking({
     table: At,
-    before: z.int().min(1).describe('Next column number. Use last + 1 to append.'),
-    count: z.int().min(1).max(75).optional(),
-    content: Texts.optional(),
+    before: Schema.Int.check(Schema.isGreaterThanOrEqualTo(1)).annotate({
+      description: 'Next column number. Use last + 1 to append.',
+    }),
+    count: Schema.optional(Schema.Int.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(75))),
+    content: Schema.optional(Texts),
   }),
   resolve: (deck, input, context) => {
     const place = tableAt(deck, input.table)

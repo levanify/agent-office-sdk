@@ -1,5 +1,5 @@
-import { z } from 'zod'
-import { refuse, type Refusal } from '@office/core'
+import { Schema } from 'effect'
+import { oneBy, taking, refuse, type Refusal } from '@office/core'
 import {
   child,
   childrenOf,
@@ -18,32 +18,33 @@ import { order } from './order.data.ts'
 import { ColourInput, colourElement, FillInput, withFill } from './style-input.ts'
 
 export const maxGradientStops = 128
-const at = z.number().min(0).max(1)
-const angle = z.number().min(0).max(360)
-const index = z.number().int().nonnegative().describe('Zero-based position in the current ordered stops')
-const stop = z.strictObject({ at, colour: ColourInput })
-const gradient = z.strictObject({ angle, stops: z.array(stop).min(2).max(maxGradientStops) })
-export const ShapeFill = z
-  .union([FillInput, gradient])
-  .describe('Solid colour or linear gradient. Angle in degrees, stops from 0 to 1.')
-export const GradientEdit = z
-  .discriminatedUnion('action', [
-    z.strictObject({ action: z.literal('add'), ...stop.shape }),
-    z.strictObject({ action: z.literal('move'), index, at }),
-    z.strictObject({ action: z.literal('opacity'), index, opacity: at }),
-    z.strictObject({ action: z.literal('colour'), index, colour: ColourInput }),
-    z.strictObject({ action: z.literal('remove'), index }),
-    z.strictObject({ action: z.literal('angle'), angle }),
-  ])
-  .describe('Edit an explicit linear shape gradient in place. Leave fill out of the same change')
+const at = Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(1))
+const angle = Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(360))
+const index = Schema.Natural.annotate({ description: 'Zero-based position in the current ordered stops' })
+const stop = taking({ at, colour: ColourInput })
+const gradient = taking({
+  angle,
+  stops: Schema.Array(stop).check(Schema.isMinLength(2), Schema.isMaxLength(maxGradientStops)),
+})
+export const ShapeFill = Schema.Union([FillInput, gradient]).annotate({
+  description: 'Solid colour or linear gradient. Angle in degrees, stops from 0 to 1.',
+})
+export const GradientEdit = oneBy('action', [
+  taking({ action: Schema.Literal('add'), ...stop.fields }),
+  taking({ action: Schema.Literal('move'), index, at }),
+  taking({ action: Schema.Literal('opacity'), index, opacity: at }),
+  taking({ action: Schema.Literal('colour'), index, colour: ColourInput }),
+  taking({ action: Schema.Literal('remove'), index }),
+  taking({ action: Schema.Literal('angle'), angle }),
+]).annotate({ description: 'Edit an explicit linear shape gradient in place. Leave fill out of the same change' })
 const offset = (at: number) => Math.round(at * 100_000)
 const turn = (angle: number) => Math.round(angle * 60_000) % 21_600_000
-const native = ({ at, colour }: z.infer<typeof stop>) => element('a:gs', { pos: offset(at) }, [colourElement(colour)])
+const native = ({ at, colour }: typeof stop.Type) => element('a:gs', { pos: offset(at) }, [colourElement(colour)])
 const location = (node: Element) => shareAt(node, 'pos') ?? 0
 const sorted = (nodes: readonly Element[]) => [...nodes].sort((first, last) => location(first) - location(last))
 const sequence = ['a:gsLst', 'a:lin', 'a:path', 'a:tileRect'] as const
 
-export function withShapeFill(look: Element, fill: z.infer<typeof ShapeFill>): Element {
+export function withShapeFill(look: Element, fill: typeof ShapeFill.Type): Element {
   if (typeof fill === 'string' || !('stops' in fill)) return withFill(look, fill, order.shapeLook)
   const made = element('a:gradFill', { rotWithShape: '1' }, [
     element('a:gsLst', {}, sorted(fill.stops.map(native))),
@@ -63,7 +64,7 @@ export function editableGradient(look: Element | undefined) {
 }
 export function changeGradient(
   pieces: readonly Element[],
-  edit: z.infer<typeof GradientEdit>,
+  edit: typeof GradientEdit.Type,
 ): readonly Element[] | Refusal<'invalid'> {
   const look = pieces.find((piece) => piece.name === 'p:spPr')
   const current = editableGradient(look)

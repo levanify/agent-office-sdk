@@ -1,6 +1,6 @@
-import { defineEdit, refuse, UserText } from '@office/core'
+import { taking, defineEdit, refuse, UserText } from '@office/core'
 import { at, elementsOf } from '@office/ooxml'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { findPlace } from '../../model/address.ts'
 import type { DeckChange } from '../../model/changes.ts'
 import type { Deck, DeckReader } from '../../model/deck.ts'
@@ -16,10 +16,10 @@ export const setTheme = defineEdit<DeckReader, Deck>()({
   role: 'editor',
   refuses: ['invalid', 'deleted', 'unsupported'],
   says: 'Theme all masters or one design, keeping overrides. See Theme of Slide 1 for values and scope.',
-  input: z.strictObject({
-    scope: z.union([z.literal('all'), z.strictObject({ slide: At })]),
-    colors: ThemeColors.optional(),
-    fonts: ThemeFonts.optional(),
+  input: taking({
+    scope: Schema.Union([Schema.Literal('all'), taking({ slide: At })]),
+    colors: Schema.optional(ThemeColors),
+    fonts: Schema.optional(ThemeFonts),
   }),
   resolve: (deck, { scope, colors = {}, fonts = {} }) => {
     if ([...Object.values(colors), ...Object.values(fonts)].every((value) => value === undefined))
@@ -47,7 +47,7 @@ export const setTheme = defineEdit<DeckReader, Deck>()({
       if (tree === undefined) return refuse('deleted', 'The design is missing')
       const next = changedTheme(tree, { colors, fonts })
       if (next === undefined) return refuse('unsupported', 'This theme does not define the selected colors and fonts')
-      edits.push({ kind: 'partXml', path: UserText.parse(path), xml: keptXml(next) })
+      edits.push({ kind: 'partXml', path: Schema.decodeUnknownSync(UserText)(path), xml: keptXml(next) })
     }
     return changes(deck, edits)
   },

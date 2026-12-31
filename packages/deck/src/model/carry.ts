@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { UserText, type ArtifactId, type Context } from '@office/core'
 import {
   element,
@@ -66,7 +67,9 @@ export function partTargets(part: Part): readonly string[] {
 export function renamedTargets(inside: readonly string[], renamed: ReadonlyMap<string, string>) {
   return inside.flatMap((from) => {
     const to = renamed.get(from)
-    return to === undefined ? [] : [{ from: UserText.parse(from), to: UserText.parse(to) }]
+    return to === undefined
+      ? []
+      : [{ from: Schema.decodeUnknownSync(UserText)(from), to: Schema.decodeUnknownSync(UserText)(to) }]
   })
 }
 
@@ -101,8 +104,8 @@ export function carryParts(
     if (same)
       changes.push({
         kind: 'copyPart',
-        from: UserText.parse(path),
-        path: UserText.parse(next),
+        from: Schema.decodeUnknownSync(UserText)(path),
+        path: Schema.decodeUnknownSync(UserText)(next),
         renamed: renamedTargets(inside, renamed),
       })
     else
@@ -234,7 +237,7 @@ export function carryLayout(
       ),
       {
         kind: 'partXml',
-        path: UserText.parse(target.main),
+        path: Schema.decodeUnknownSync(UserText)(target.main),
         xml: keptXml(
           withChild(
             mainTree,

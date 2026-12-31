@@ -1,5 +1,5 @@
-import { z } from 'zod'
-import { defineEdit, isRefusal, refuse } from '@office/core'
+import { Schema } from 'effect'
+import { taking, defineEdit, isRefusal, refuse } from '@office/core'
 import type { DeckChange } from '../../model/changes.ts'
 import type { Deck, DeckReader } from '../../model/deck.ts'
 import type { ShapeId } from '../../model/ids.ts'
@@ -15,26 +15,30 @@ import { tableIn } from '../../model/table-ids.ts'
 import { At, changes, shapesAt } from '../../model/targets.ts'
 import { asChanges } from '../undo/put-back.ts'
 
-const point = z.number().min(-100_000).max(100_000).optional(),
-  size = z.number().min(0).max(100_000).optional()
+const point = Schema.optional(
+    Schema.Finite.check(Schema.isGreaterThanOrEqualTo(-100_000), Schema.isLessThanOrEqualTo(100_000)),
+  ),
+  size = Schema.optional(Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(100_000)))
 export const setPosition = defineEdit<DeckReader, Deck>()({
   ...asChanges,
   name: 'setPosition',
   role: 'editor',
   refuses: ['deleted', 'not_allowed', 'unsupported'],
   says: 'Transform shapes and lines. Reconnect via connectorPorts alone. One size preserves image ratio.',
-  input: z.strictObject({
-    connectorPorts: ConnectorPorts.optional(),
-    shapes: z.array(At).min(1).max(1_000),
+  input: taking({
+    connectorPorts: Schema.optional(ConnectorPorts),
+    shapes: Schema.Array(At).check(Schema.isMinLength(1), Schema.isMaxLength(1_000)),
     x: point,
     y: point,
     moveX: point,
     moveY: point,
     width: size,
     height: size,
-    rotation: z.number().min(-3600).max(3600).optional(),
-    flipH: z.boolean().optional(),
-    flipV: z.boolean().optional(),
+    rotation: Schema.optional(
+      Schema.Finite.check(Schema.isGreaterThanOrEqualTo(-3600), Schema.isLessThanOrEqualTo(3600)),
+    ),
+    flipH: Schema.optional(Schema.Boolean),
+    flipV: Schema.optional(Schema.Boolean),
   }),
   resolve: (deck, input) => {
     const shapes = shapesAt(deck, input.shapes)

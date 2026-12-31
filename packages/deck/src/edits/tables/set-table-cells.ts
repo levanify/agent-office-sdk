@@ -1,5 +1,5 @@
-import { z } from 'zod'
-import { defineEdit, isRefusal, refuse } from '@office/core'
+import { Schema } from 'effect'
+import { taking, defineEdit, isRefusal, refuse } from '@office/core'
 import { sourceCheck, tableContent, TableSource } from '../../model/table-source.ts'
 import type { Deck, DeckReader } from '../../model/deck.ts'
 import { isCovered, mapCells, rangeNamed } from '../../model/table-cells.ts'
@@ -14,13 +14,15 @@ export const setTableCells = defineEdit<DeckReader, Deck>()({
   role: 'editor',
   refuses: ['deleted'],
   says: 'Write or style cells, or link a sheet range.',
-  input: z.strictObject({
+  input: taking({
     table: At,
-    cells: z.string().min(1).max(50).describe('B2, A1:C3 or all'),
-    content: Texts.optional(),
-    source: TableSource.optional(),
-    style: CellStyleInput.optional(),
-    linksMayGo: z.boolean().optional(),
+    cells: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(50)).annotate({
+      description: 'B2, A1:C3 or all',
+    }),
+    content: Schema.optional(Texts),
+    source: Schema.optional(TableSource),
+    style: Schema.optional(CellStyleInput),
+    linksMayGo: Schema.optional(Schema.Boolean),
   }),
   resolve: (deck, input, context) => {
     const place = tableAt(deck, input.table),

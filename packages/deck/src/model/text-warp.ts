@@ -1,4 +1,5 @@
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { taking } from '@office/core'
 import { child, element, elementsOf, withChild, type Element } from '@office/ooxml'
 import { order } from './order.data.ts'
 
@@ -11,9 +12,16 @@ const native = {
   slantUp: 'textSlantUp',
   slantDown: 'textSlantDown',
 } as const
-export const WarpInput = z.union([
-  z.literal('none'),
-  z.strictObject({ preset: z.enum(presets), bend: z.number().min(1).max(12).optional().describe('Depth %') }),
+export const WarpInput = Schema.Union([
+  Schema.Literal('none'),
+  taking({
+    preset: Schema.Literals(presets),
+    bend: Schema.optional(
+      Schema.Finite.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(12)).annotate({
+        description: 'Depth %',
+      }),
+    ),
+  }),
 ])
 type Preset = (typeof presets)[number]
 export type Curve = { readonly preset: Preset; readonly bend: number }
@@ -32,7 +40,7 @@ export function warpOf(body: Element | undefined): TextWarp {
   const bend = formula === undefined ? 10 : Number(/^val (\d+)$/.exec(formula)?.[1]) / 1000
   return Number.isFinite(bend) && bend <= 100 ? { preset, bend } : { imported }
 }
-export function withWarp(settings: Element, warp: z.infer<typeof WarpInput> | undefined) {
+export function withWarp(settings: Element, warp: typeof WarpInput.Type | undefined) {
   if (warp === undefined) return settings
   const prst = warp === 'none' ? 'textNoShape' : native[warp.preset]
   const guides =

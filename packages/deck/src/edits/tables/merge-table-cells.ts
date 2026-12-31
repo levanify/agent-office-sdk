@@ -1,5 +1,5 @@
-import { z } from 'zod'
-import { defineEdit, isRefusal } from '@office/core'
+import { Schema } from 'effect'
+import { taking, defineEdit, isRefusal } from '@office/core'
 import type { Deck, DeckReader } from '../../model/deck.ts'
 import { rangeNamed } from '../../model/table-cells.ts'
 import { mergedCells, splitCells } from '../../model/table-shape.ts'
@@ -13,10 +13,12 @@ export const mergeTableCells = defineEdit<DeckReader, Deck>()({
   role: 'editor',
   refuses: ['deleted'],
   says: 'Merge cells retaining all text, or unmerge.',
-  input: z.strictObject({
+  input: taking({
     table: At,
-    cells: z.string().min(1).max(50).describe('Such as A1:C1'),
-    merge: z.boolean().describe('false splits them'),
+    cells: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(50)).annotate({
+      description: 'Such as A1:C1',
+    }),
+    merge: Schema.Boolean.annotate({ description: 'false splits them' }),
   }),
   resolve: (deck, input) => {
     const place = tableAt(deck, input.table)

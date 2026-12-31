@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { Amount, UserText } from '@office/core'
 import {
   at,
@@ -110,8 +111,8 @@ function sectionsIn(
       attribute(section, 'id') ?? `{${String(sections.length + 1).padStart(8, '0')}-0000-4000-8000-000000000000}`
     sections.push({
       ...(folded.has(id) ? { collapsed: true } : {}),
-      id: UserText.parse(id),
-      name: UserText.parse(attribute(section, 'name') ?? ''),
+      id: Schema.decodeUnknownSync(UserText)(id),
+      name: Schema.decodeUnknownSync(UserText)(attribute(section, 'name') ?? ''),
     })
     for (const slide of childrenOf(at(section, 'p14:sldIdLst'), 'p14:sldId'))
       slides.set(attribute(slide, 'id') ?? '', id)
@@ -138,10 +139,10 @@ function slidesIn(
     used.add(id)
     const section = sections.get(number)
     entries.push({
-      id: SlideId.parse(id),
-      path: UserText.parse(path),
-      number: Amount.parse(Number(number)),
-      ...(section === undefined ? {} : { section: UserText.parse(section) }),
+      id: Schema.decodeUnknownSync(SlideId)(id),
+      path: Schema.decodeUnknownSync(UserText)(path),
+      number: Schema.decodeUnknownSync(Amount)(Number(number)),
+      ...(section === undefined ? {} : { section: Schema.decodeUnknownSync(UserText)(section) }),
     })
   }
   return entries

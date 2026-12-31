@@ -1,3 +1,5 @@
+import { Result } from 'effect'
+import { readAs } from '@office/core'
 import { useState, type ReactNode } from 'react'
 import { Chosen, Entry, Part, Press, usePart, useRead } from '@office/draw/editor'
 import { MorphMatch } from '../model/pair-shapes.ts'
@@ -48,7 +50,7 @@ export function MorphPanel({ view }: Open): ReactNode {
   const destinations = shapesOn(current).filter((shape) => compatiblePair(from, shape))
   const to = destinations.find((s) => s.id === target) ?? destinations[0]
   const matched = to === undefined ? undefined : morphPairs(before, current).get(to.id)
-  const valid = MorphMatch.shape.renameBoth.safeParse(name).success
+  const valid = Result.isSuccess(readAs(MorphMatch.fields.renameBoth, name))
   return (
     <Part title="Match objects">
       <Chosen

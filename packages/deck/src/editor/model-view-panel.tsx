@@ -1,3 +1,5 @@
+import { Result } from 'effect'
+import { readAs } from '@office/core'
 import { useState, type ReactNode } from 'react'
 import { Amount, Part, Press, usePart } from '@office/draw/editor'
 import { ModelAsset } from '../model/model-view-input.ts'
@@ -22,7 +24,7 @@ const sample = () =>
   })
 function meshFrom(text: string) {
   try {
-    return ModelAsset.safeParse(JSON.parse(text)).data
+    return Result.getOrUndefined(readAs(ModelAsset, JSON.parse(text)))
   } catch (problem) {
     if (problem instanceof SyntaxError) return undefined
     throw problem

@@ -1,5 +1,5 @@
-import { z } from 'zod'
-import { defineEdit, isRefusal, refuse } from '@office/core'
+import { Schema } from 'effect'
+import { taking, defineEdit, isRefusal, refuse } from '@office/core'
 import { LinkInput } from '@office/draw'
 import { anchorOf } from '../../model/address.ts'
 import type { Deck, DeckReader } from '../../model/deck.ts'
@@ -15,10 +15,12 @@ export const linkTo = defineEdit<DeckReader, Deck>()({
   role: 'editor',
   refuses: ['deleted'],
   says: 'Link another file’s value into text, an empty shape or an empty cell.',
-  input: z.strictObject({
-    ...LinkInput.shape,
-    at: At.describe('A shape or a cell of a table, such as "Slide 3/Text 2" or "Slide 3/Table 4/B2"'),
-    part: TextPart.optional().describe('The words that the number replaces. Left out, an empty box or a whole cell'),
+  input: taking({
+    ...LinkInput.fields,
+    at: At.annotate({ description: 'A shape or a cell of a table, such as "Slide 3/Text 2" or "Slide 3/Table 4/B2"' }),
+    part: Schema.optional(
+      TextPart.annotate({ description: 'The words that the number replaces. Left out, an empty box or a whole cell' }),
+    ),
   }),
   resolve: (deck, { at, part, ...asked }, context) => {
     const place = textAt(deck, at)

@@ -1,5 +1,5 @@
-import { defineEdit, refuse } from '@office/core'
-import { z } from 'zod'
+import { taking, defineEdit, refuse } from '@office/core'
+import { Schema } from 'effect'
 import { findPlace } from '../../model/address.ts'
 import type { Deck, DeckReader } from '../../model/deck.ts'
 import { keptXml } from '../../model/parts.ts'
@@ -8,25 +8,22 @@ import { freeName, numberFor, topOf } from '../../model/shape-tree.ts'
 import { inkShape, maxInkPoints, maxInkStrokes } from '../../model/slide-ink.ts'
 import { At, changes, newShapeId } from '../../model/targets.ts'
 import { asChanges } from '../undo/put-back.ts'
-const coordinate = z.number().min(0).max(1)
+const coordinate = Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(1))
 export const addInk = defineEdit<DeckReader, Deck>()({
   ...asChanges,
   name: 'addInk',
   role: 'editor',
   refuses: ['deleted'],
   says: 'Save ink (0–1, 4096 points total)',
-  input: z.strictObject({
+  input: taking({
     slide: At,
-    strokes: z
-      .array(
-        z
-          .array(z.strictObject({ x: coordinate, y: coordinate }))
-          .min(2)
-          .max(maxInkPoints),
-      )
-      .min(1)
-      .max(maxInkStrokes),
-    name: ShapeName.optional(),
+    strokes: Schema.Array(
+      Schema.Array(taking({ x: coordinate, y: coordinate })).check(
+        Schema.isMinLength(2),
+        Schema.isMaxLength(maxInkPoints),
+      ),
+    ).check(Schema.isMinLength(1), Schema.isMaxLength(maxInkStrokes)),
+    name: Schema.optional(ShapeName),
   }),
   resolve: (deck, input, context) => {
     const at = findPlace(deck, input.slide)

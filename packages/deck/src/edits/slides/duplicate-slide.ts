@@ -1,5 +1,5 @@
-import { z } from 'zod'
-import { defineEdit, isRefusal } from '@office/core'
+import { Schema } from 'effect'
+import { taking, defineEdit, isRefusal } from '@office/core'
 import { otherDeck, taken } from '../../model/other-deck.ts'
 import type { Deck, DeckReader } from '../../model/deck.ts'
 import { notesBody, notesOf } from '../../model/notes.ts'
@@ -13,10 +13,17 @@ export const duplicateSlide = defineEdit<DeckReader, Deck>()({
   role: 'editor',
   refuses: ['deleted'],
   says: 'Copy slide, charts, pictures and animations without comments. Match or import layout. Copy notes, hidden objects and chart workbooks only if all editors may edit the source. Report omissions.',
-  input: z.strictObject({
+  input: taking({
     slide: At,
-    where: Where.optional().describe('Left out means right after it, or at the end for a slide of another deck'),
-    from: z.strictObject({ artifact: z.string().min(1), revision: z.int().min(0) }).optional(),
+    where: Schema.optional(
+      Where.annotate({ description: 'Left out means right after it, or at the end for a slide of another deck' }),
+    ),
+    from: Schema.optional(
+      taking({
+        artifact: Schema.String.check(Schema.isMinLength(1)),
+        revision: Schema.Int.check(Schema.isGreaterThanOrEqualTo(0)),
+      }),
+    ),
   }),
   resolve: (deck, input, context) => {
     const other = input.from === undefined ? undefined : otherDeck(input.from, context)

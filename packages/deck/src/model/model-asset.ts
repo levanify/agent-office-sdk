@@ -1,19 +1,32 @@
 import { bytesOfText, strictUtf8 } from '@office/ooxml'
-import { z } from 'zod'
+import { Result, Schema } from 'effect'
+import { readAs } from '@office/core'
 import { ModelAsset } from './model-view-input.ts'
 
 export const modelColour = (colour: string) =>
   [1, 3, 5].map((start) => Number.parseInt(colour.slice(start, start + 2), 16))
 const aligned = (n: number) => 4 * Math.ceil(n / 4)
 const generator = 'Agent Office'
-const glbHeader = z.object({
-  asset: z.object({ generator: z.literal(generator), version: z.literal('2.0') }),
-  accessors: z.tuple([
-    z.object({ count: z.number().int().min(3).max(256) }),
-    z.object({ count: z.number().int().min(3).max(768).multipleOf(3) }),
+const glbHeader = Schema.Struct({
+  asset: Schema.Struct({ generator: Schema.Literal(generator), version: Schema.Literal('2.0') }),
+  accessors: Schema.Tuple([
+    Schema.Struct({ count: Schema.Int.check(Schema.isGreaterThanOrEqualTo(3), Schema.isLessThanOrEqualTo(256)) }),
+    Schema.Struct({
+      count: Schema.Int.check(
+        Schema.isGreaterThanOrEqualTo(3),
+        Schema.isLessThanOrEqualTo(768),
+        Schema.isMultipleOf(3),
+      ),
+    }),
   ]),
-  materials: z.tuple([
-    z.object({ pbrMetallicRoughness: z.object({ baseColorFactor: z.array(z.number().min(0).max(1)).length(4) }) }),
+  materials: Schema.Tuple([
+    Schema.Struct({
+      pbrMetallicRoughness: Schema.Struct({
+        baseColorFactor: Schema.Array(
+          Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(1)),
+        ).check(Schema.isBetweenLength(4, 4)),
+      }),
+    }),
   ]),
 })
 
@@ -93,9 +106,9 @@ export function embeddedMesh(bytes: Uint8Array): ModelAsset | undefined {
   const json = strictUtf8(bytes.subarray(20, end))
   if (json === undefined) return undefined
   try {
-    const layout = glbHeader.safeParse(JSON.parse(json))
-    if (!layout.success) return undefined
-    const [coordinate, index] = layout.data.accessors
+    const layout = readAs(glbHeader, JSON.parse(json))
+    if (Result.isFailure(layout)) return undefined
+    const [coordinate, index] = layout.success.accessors
     const start = end + 8,
       first = start + 12 * coordinate.count
     if (first + 2 * index.count > bytes.length) return undefined
@@ -107,7 +120,7 @@ export function embeddedMesh(bytes: Uint8Array): ModelAsset | undefined {
       const p = first + 6 * i
       return { a: data.getUint16(p, true), b: data.getUint16(p + 2, true), c: data.getUint16(p + 4, true) }
     })
-    const factors = layout.data.materials[0].pbrMetallicRoughness.baseColorFactor
+    const factors = layout.success.materials[0].pbrMetallicRoughness.baseColorFactor
     const colour =
       '#' +
       factors
@@ -119,10 +132,10 @@ export function embeddedMesh(bytes: Uint8Array): ModelAsset | undefined {
         )
         .join('')
         .toUpperCase()
-    const asset = ModelAsset.safeParse({ vertices, triangles, colour })
-    if (!asset.success || !validFaces(asset.data)) return undefined
-    const encoded = binaryModel(asset.data)
-    return encoded.length === bytes.length && encoded.every((n, i) => n === bytes[i]) ? asset.data : undefined
+    const asset = readAs(ModelAsset, { vertices, triangles, colour })
+    if (Result.isFailure(asset) || !validFaces(asset.success)) return undefined
+    const encoded = binaryModel(asset.success)
+    return encoded.length === bytes.length && encoded.every((n, i) => n === bytes[i]) ? asset.success : undefined
   } catch (problem) {
     if (problem instanceof SyntaxError) return undefined
     throw problem

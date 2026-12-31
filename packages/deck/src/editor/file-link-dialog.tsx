@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { Chosen, Entry, Press, Question, setChartData, usePart, useRead } from '@office/draw/editor'
 import { findPlace } from '../model/address.ts'
 import type { DeckView } from './deck-view.ts'
@@ -10,7 +10,9 @@ import { PointLinks } from './point-links.tsx'
 import { tableSize } from './chosen-cells.ts'
 import { addChart, linkTo, setTableCells } from './raw-edits.ts'
 
-const Found = z.object({ results: z.array(z.object({ id: z.string(), type: z.string(), title: z.string() })) })
+const Found = Schema.Struct({
+  results: Schema.Array(Schema.Struct({ id: Schema.String, type: Schema.String, title: Schema.String })),
+})
 interface FileFound {
   readonly id: string
   readonly title: string
