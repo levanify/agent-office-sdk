@@ -1,3 +1,4 @@
+import { DoorShut } from './store/db/trouble.ts'
 export * from './artifacts/served-type.ts'
 export { serve, type EditListing, type OpenFile, type Served } from './artifacts/open-file.ts'
 export { registryOf, type Registry } from './artifacts/registry.ts'

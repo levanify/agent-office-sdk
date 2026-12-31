@@ -1,3 +1,4 @@
+import { Effect } from 'effect'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -21,10 +22,15 @@ const rules =
 export const appPages =
   (folder: string) =>
   (app: Hono): void => {
-    const first = async (): Promise<string> => readFile(join(folder, 'index.html'), 'utf8')
+    const first = () =>
+      Effect.gen(function* () {
+        return yield* Effect.promise(() => readFile(join(folder, 'index.html'), 'utf8'))
+      })
     for (const path of pages)
-      app.get(path, async (c) =>
-        c.html(await first(), 200, { 'content-security-policy': rules, 'cache-control': 'no-cache' }),
+      app.get(path, (c) =>
+        Effect.gen(function* () {
+          return c.html(yield* first(), 200, { 'content-security-policy': rules, 'cache-control': 'no-cache' })
+        }),
       )
     app.get('/assets/*', filesIn(folder, 'public, max-age=31536000, immutable'))
   }
@@ -46,31 +52,33 @@ const filesIn = (root: string, caching: string) =>
   serveStatic({
     root,
     join,
-    async getContent(path, c) {
-      const file = Bun.file(path)
-      if (!(await file.exists())) return null
-      const modified = new Date(file.lastModified).toUTCString(),
-        size = file.size
-      const headers = new Headers({
-        'cache-control': caching,
-        'accept-ranges': 'bytes',
-        'last-modified': modified,
-        'content-type': file.type === '' ? 'application/octet-stream' : file.type,
-        'content-length': String(size),
+    getContent(path, c) {
+      return Effect.gen(function* () {
+        const file = Bun.file(path)
+        if (!(yield* Effect.promise(() => file.exists()))) return null
+        const modified = new Date(file.lastModified).toUTCString(),
+          size = file.size
+        const headers = new Headers({
+          'cache-control': caching,
+          'accept-ranges': 'bytes',
+          'last-modified': modified,
+          'content-type': file.type === '' ? 'application/octet-stream' : file.type,
+          'content-length': String(size),
+        })
+        if (c.req.method === 'HEAD') return new Response(null, { headers })
+        const range = c.req.header('range'),
+          validator = c.req.header('if-range')
+        if (range === undefined || (validator !== undefined && validator !== modified))
+          return new Response(file, { headers })
+        const part = interval(range, size)
+        if (part === undefined) {
+          headers.set('content-range', 'bytes */' + String(size))
+          headers.set('content-length', '0')
+          return new Response(null, { headers, status: 416 })
+        }
+        headers.set('content-length', String(part.end - part.first))
+        headers.set('content-range', `bytes ${part.first}-${part.end - 1}/${size}`)
+        return new Response(file.slice(part.first, part.end), { headers, status: 206 })
       })
-      if (c.req.method === 'HEAD') return new Response(null, { headers })
-      const range = c.req.header('range'),
-        validator = c.req.header('if-range')
-      if (range === undefined || (validator !== undefined && validator !== modified))
-        return new Response(file, { headers })
-      const part = interval(range, size)
-      if (part === undefined) {
-        headers.set('content-range', 'bytes */' + String(size))
-        headers.set('content-length', '0')
-        return new Response(null, { headers, status: 416 })
-      }
-      headers.set('content-length', String(part.end - part.first))
-      headers.set('content-range', `bytes ${part.first}-${part.end - 1}/${size}`)
-      return new Response(file.slice(part.first, part.end), { headers, status: 206 })
     },
   })

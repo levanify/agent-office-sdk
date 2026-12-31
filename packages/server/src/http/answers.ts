@@ -1,6 +1,7 @@
+import type { Trouble } from '../artifacts/trouble.ts'
 import { isRefusal, issuesIn, readAs, refuse, type Refusal } from '@office/core'
 import type { Context } from 'hono'
-import { Result, type Schema } from 'effect'
+import { Effect, Result, type Schema } from 'effect'
 import { jsonFrom } from '../access/json-from.ts'
 import { limits } from '../access/limits.data.ts'
 
@@ -37,32 +38,45 @@ export const hasZero = (text: string): boolean => text.includes('\0')
 export const answered = (c: Context, value: unknown): Response =>
   isRefusal(value) ? refused(c, value) : c.json(value === true ? { status: 'done' } : value)
 
-export async function bytesOf(request: Request, most: number): Promise<Uint8Array | Refusal> {
+export const bytesOf = Effect.fn('bytesOf')(function* (
+  request: Request,
+  most: number,
+): Effect.fn.Return<Uint8Array | Refusal, Trouble> {
   const tooLarge = (): Refusal => refuse('too_large', `This is larger than ${Math.ceil(most / 1024 / 1024)} MB`),
     said = Number(request.headers.get('content-length') ?? 0)
   if (said > most) return tooLarge()
   const parts: Uint8Array[] = [],
     reader = request.body?.getReader()
   let size = 0
-  for (let part = await reader?.read(); part?.value !== undefined; part = await reader?.read()) {
+  for (
+    let part = yield* Effect.promise(() => reader?.read());
+    part?.value !== undefined;
+    part = yield* Effect.promise(() => reader?.read())
+  ) {
     size += part.value.length
     if (size > most) {
-      await reader?.cancel()
+      yield* Effect.promise(() => reader?.cancel())
       return tooLarge()
     }
     parts.push(part.value)
   }
   return Buffer.concat(parts)
-}
-export async function jsonOf(c: Context, most: number = limits.bytes.request): Promise<unknown> {
+})
+export const jsonOf = Effect.fn('jsonOf')(function* (
+  c: Context,
+  most: number = limits.bytes.request,
+): Effect.fn.Return<unknown, Trouble> {
   if (!(c.req.header('content-type') ?? '').toLowerCase().startsWith('application/json'))
     return refuse('invalid', 'Send JSON, with the content type application/json')
-  const bytes = await bytesOf(c.req.raw, most)
+  const bytes = yield* bytesOf(c.req.raw, most)
   if (isRefusal(bytes)) return bytes
   return jsonFrom(bytes)
-}
-export async function bodyAs<T>(c: Context, schema: Schema.Codec<T, unknown>): Promise<T | Refusal> {
-  const raw = await jsonOf(c)
+})
+export const bodyAs = Effect.fn('bodyAs')(function* <T>(
+  c: Context,
+  schema: Schema.Codec<T, unknown>,
+): Effect.fn.Return<T | Refusal, Trouble> {
+  const raw = yield* jsonOf(c)
   if (isRefusal(raw)) return raw
   const read = readAs(schema, raw)
   return Result.isSuccess(read)
@@ -74,10 +88,12 @@ export async function bodyAs<T>(c: Context, schema: Schema.Codec<T, unknown>): P
           .map((i) => `${i.path.join('.')}: ${i.message}`)
           .join('. '),
       )
-}
-export async function formOf(c: Context): Promise<ReadonlyMap<string, string>> {
-  const bytes = await bytesOf(c.req.raw, limits.bytes.form)
+})
+export const formOf = Effect.fn('formOf')(function* (
+  c: Context,
+): Effect.fn.Return<ReadonlyMap<string, string>, Trouble> {
+  const bytes = yield* bytesOf(c.req.raw, limits.bytes.form)
   if (isRefusal(bytes)) return new Map()
   const fields = new Map(new URLSearchParams(Buffer.from(bytes).toString('utf8')))
   return [...fields].some((field) => hasZero(field.join(''))) ? new Map() : fields
-}
+})

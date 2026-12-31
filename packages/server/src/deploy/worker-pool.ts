@@ -1,5 +1,6 @@
+import { Effect } from 'effect'
 import { fork, type ChildProcess } from 'node:child_process'
-import { refuse, type Refusal } from '@office/core'
+import { refuse } from '@office/core'
 import type { TaskName, Tasks, Workshop } from '../artifacts/workbench.ts'
 import { limits } from '../access/limits.data.ts'
 import { FairLine, sharesOf } from '../store/db/fair-line.ts'
@@ -39,10 +40,10 @@ class Hand {
   readonly #providers: {
     readonly pdfPages?: true
   }
-  readonly #exited: Promise<void>
+  readonly #exited: Effect.Effect<void>
   readonly #limits: Limits
   #end: ((ended: Ended<never>) => void) | undefined
-  readonly #ready: Promise<Ended<never> | Ready>
+  readonly #ready: Effect.Effect<Ended<never> | Ready>
   #isGone = false
   #lastPaper = ''
   #waitedToStart = 0
@@ -96,53 +97,61 @@ class Hand {
     this.#isGone = true
     this.#end?.(ended)
   }
-  async stop(by: 'time' | 'closing'): Promise<void> {
-    this.#over({ kind: 'stopped', by })
-    if (this.#worker.exitCode === null) this.#worker.kill('SIGKILL')
-    await this.#exited
+  stop(by: 'time' | 'closing') {
+    return Effect.gen({ self: this }, function* () {
+      this.#over({ kind: 'stopped', by })
+      if (this.#worker.exitCode === null) this.#worker.kill('SIGKILL')
+      yield* this.#exited
+    })
   }
 
-  async carryOut<K extends TaskName>(name: K, takes: Tasks[K]['takes']): Promise<Ended<Tasks[K]['gives']>> {
-    const { promise, resolve } = Promise.withResolvers<Ended<Tasks[K]['gives']>>(),
-      worker = this.#worker,
-      { seconds } = this.#limits
-    this.#lastPaper = paperIn(takes)
-    worker.ref()
-    const began = await this.#started()
-    if (began.kind !== 'ready') {
+  carryOut<K extends TaskName>(name: K, takes: Tasks[K]['takes']) {
+    return Effect.gen({ self: this }, function* () {
+      const { promise, resolve } = Promise.withResolvers<Ended<Tasks[K]['gives']>>(),
+        worker = this.#worker,
+        { seconds } = this.#limits
+      this.#lastPaper = paperIn(takes)
+      worker.ref()
+      const began = yield* this.#started()
+      if (began.kind !== 'ready') {
+        worker.unref()
+        return began
+      }
+      if (this.isGone) return { kind: 'died', error: new Error('This worker had ended before') }
+      this.#end = resolve
+      worker.once('message', resolve)
+      worker.send({ name, takes, ...this.#providers })
+      const made = yield* this.#within(seconds, promise)
+      this.#end = undefined
+      this.#didWork = true
+      worker.off('message', resolve)
       worker.unref()
-      return began
-    }
-    if (this.isGone) return { kind: 'died', error: new Error('This worker had ended before') }
-    this.#end = resolve
-    worker.once('message', resolve)
-    worker.send({ name, takes, ...this.#providers })
-    const made = await this.#within(seconds, promise)
-    this.#end = undefined
-    this.#didWork = true
-    worker.off('message', resolve)
-    worker.unref()
-    return made
-  }
-  async #started(): Promise<Ended<never> | Ready> {
-    const { promise, resolve } = Promise.withResolvers<Ended<never>>(),
-      stopClock = after(this.#limits.secondsToStart * 1000, () => {
-        resolve({ kind: 'starting' })
-      })
-    const its = await Promise.race([this.#ready, promise])
-    stopClock()
-    if (its.kind === 'starting' && ++this.#waitedToStart >= triesToStart) await this.stop('closing')
-    return its
-  }
-  async #within<T>(seconds: number, its: Promise<T>): Promise<T> {
-    const stopClock = after(seconds * 1000, () => {
-      void this.stop('time')
+      return made
     })
-    try {
-      return await its
-    } finally {
+  }
+  #started() {
+    return Effect.gen({ self: this }, function* () {
+      const { promise, resolve } = Promise.withResolvers<Ended<never>>(),
+        stopClock = after(this.#limits.secondsToStart * 1000, () => {
+          resolve({ kind: 'starting' })
+        })
+      const its = yield* Promise.race([this.#ready, promise])
       stopClock()
-    }
+      if (its.kind === 'starting' && ++this.#waitedToStart >= triesToStart) yield* this.stop('closing')
+      return its
+    })
+  }
+  #within<T>(seconds: number, its: Effect.Effect<T>) {
+    return Effect.gen({ self: this }, function* () {
+      const stopClock = after(seconds * 1000, () => {
+        void this.stop('time')
+      })
+      try {
+        return yield* its
+      } finally {
+        stopClock()
+      }
+    })
   }
 }
 
@@ -156,7 +165,7 @@ export class WorkerPool implements Workshop {
   readonly #line: FairLine
   #isClosed = false
   #nextSocket = 0
-  #entry: Promise<WorkerEntry> | undefined
+  #entry: Effect.Effect<WorkerEntry> | undefined
   constructor(options: PoolOptions) {
     const { megabytes = usualMegabytes, seconds = secondsFor(megabytes), secondsToStart = 30, report } = options
     const sockets = options.sockets
@@ -173,90 +182,88 @@ export class WorkerPool implements Workshop {
     this.#limits = { seconds, secondsToStart, megabytes, report }
   }
 
-  readonly run = async <K extends TaskName>(
-    name: K,
-    takes: Tasks[K]['takes'],
-    whose: readonly string[],
-  ): Promise<Tasks[K]['gives'] | Refusal> => {
-    if (this.#isClosed) return refuse('again', 'This server is stopping. Try again in a minute')
-    const { mayWait = limits.atOnce.waitingForWorkers } = this.#options,
-      paper = paperIn(takes)
-    if (
-      this.#line.waiting() >= mayWait ||
-      this.#line.waiting(whose.slice(0, 1)) >= limits.atOnce.waitingForWorkersOfOneOrganisation ||
-      (whose.length > 1 && this.#line.waiting(whose) >= limits.atOnce.waitingForWorkersOfOnePerson)
-    )
-      return refuse('again', 'This server is busy with many large files. Try again in a minute')
-    const done = await this.#line.turn(whose)
-    try {
-      return await this.#carryOut(name, takes, paper, 'first')
-    } finally {
-      done()
-    }
+  readonly run = <K extends TaskName>(name: K, takes: Tasks[K]['takes'], whose: readonly string[]) =>
+    Effect.gen({ self: this }, function* () {
+      if (this.#isClosed) return refuse('again', 'This server is stopping. Try again in a minute')
+      const { mayWait = limits.atOnce.waitingForWorkers } = this.#options,
+        paper = paperIn(takes)
+      if (
+        this.#line.waiting() >= mayWait ||
+        this.#line.waiting(whose.slice(0, 1)) >= limits.atOnce.waitingForWorkersOfOneOrganisation ||
+        (whose.length > 1 && this.#line.waiting(whose) >= limits.atOnce.waitingForWorkersOfOnePerson)
+      )
+        return refuse('again', 'This server is busy with many large files. Try again in a minute')
+      const done = yield* this.#line.turn(whose)
+      try {
+        return yield* this.#carryOut(name, takes, paper, 'first')
+      } finally {
+        done()
+      }
+    })
+  #carryOut<K extends TaskName>(name: K, takes: Tasks[K]['takes'], paper: string, which: 'first' | 'last') {
+    return Effect.gen({ self: this }, function* () {
+      const { seconds, secondsToStart, megabytes, report } = this.#limits
+      this.#entry ??=
+        this.#options.sockets === undefined
+          ? workerEntry(this.#options.entry)
+          : Effect.succeed({ file: this.#options.entry })
+      const { file } = yield* this.#entry
+      if (this.#isClosed) return refuse('again', 'This server is stopping. Try again in a minute')
+      const hand = which === 'first' ? this.#pick(paper, file) : this.#newHand(file)
+      const { didWork } = hand
+      this.#busy.add(hand)
+      let ended: Ended<Tasks[K]['gives']>
+      try {
+        ended = yield* hand.carryOut(name, takes)
+      } catch (error) {
+        yield* hand.stop('closing')
+        throw error
+      } finally {
+        this.#busy.delete(hand)
+      }
+      if (!hand.isGone) this.#idle.push(hand)
+      if (which === 'first' && didWork && ended.kind === 'stopped' && ended.by === 'memory')
+        return yield* this.#carryOut(name, takes, paper, 'last')
+      if ('reports' in ended) for (const line of ended.reports) report(new Error(line))
+      switch (ended.kind) {
+        case 'made':
+          return ended.made
+        case 'refused':
+          return refuse(ended.refused, ended.message)
+        case 'failed':
+          throw new Error(`The work "${name}" failed in a worker. The report before this says why`)
+        case 'died':
+          throw new Error(`A worker died during the work "${name}"`, { cause: ended.error })
+        case 'unavailable':
+          return refuse('again', 'An isolated file worker is unavailable. Try again in a minute')
+        case 'starting':
+          report(new Error(`A worker was not ready after ${secondsToStart} seconds. This computer has too much to do`))
+          return refuse('again', 'This server is very busy at the moment. Try again in a minute')
+        case 'stopped':
+          return ended.by === 'closing'
+            ? refuse('again', 'This server is stopping. Try again in a minute')
+            : ended.by === 'time'
+              ? refuse(
+                  'took_too_long',
+                  `This took longer than ${seconds} seconds, so we stopped, and nothing was changed. The server may be busy at the moment. Try again. If this happens again, split the file into smaller ones`,
+                )
+              : refuse(
+                  'too_large',
+                  `This file is too large or too complicated for this server. We stopped after ${megabytes} MB of memory. Split it into smaller files, or ask the people who run the server to raise OFFICE_WORKER_MEMORY`,
+                )
+      }
+    })
   }
-  async #carryOut<K extends TaskName>(
-    name: K,
-    takes: Tasks[K]['takes'],
-    paper: string,
-    which: 'first' | 'last',
-  ): Promise<Tasks[K]['gives'] | Refusal> {
-    const { seconds, secondsToStart, megabytes, report } = this.#limits
-    this.#entry ??=
-      this.#options.sockets === undefined
-        ? workerEntry(this.#options.entry)
-        : Promise.resolve({ file: this.#options.entry })
-    const { file } = await this.#entry
-    if (this.#isClosed) return refuse('again', 'This server is stopping. Try again in a minute')
-    const hand = which === 'first' ? this.#pick(paper, file) : this.#newHand(file)
-    const { didWork } = hand
-    this.#busy.add(hand)
-    let ended: Ended<Tasks[K]['gives']>
-    try {
-      ended = await hand.carryOut(name, takes)
-    } catch (error) {
-      await hand.stop('closing')
-      throw error
-    } finally {
-      this.#busy.delete(hand)
-    }
-    if (!hand.isGone) this.#idle.push(hand)
-    if (which === 'first' && didWork && ended.kind === 'stopped' && ended.by === 'memory')
-      return this.#carryOut(name, takes, paper, 'last')
-    if ('reports' in ended) for (const line of ended.reports) report(new Error(line))
-    switch (ended.kind) {
-      case 'made':
-        return ended.made
-      case 'refused':
-        return refuse(ended.refused, ended.message)
-      case 'failed':
-        throw new Error(`The work "${name}" failed in a worker. The report before this says why`)
-      case 'died':
-        throw new Error(`A worker died during the work "${name}"`, { cause: ended.error })
-      case 'unavailable':
-        return refuse('again', 'An isolated file worker is unavailable. Try again in a minute')
-      case 'starting':
-        report(new Error(`A worker was not ready after ${secondsToStart} seconds. This computer has too much to do`))
-        return refuse('again', 'This server is very busy at the moment. Try again in a minute')
-      case 'stopped':
-        return ended.by === 'closing'
-          ? refuse('again', 'This server is stopping. Try again in a minute')
-          : ended.by === 'time'
-            ? refuse(
-                'took_too_long',
-                `This took longer than ${seconds} seconds, so we stopped, and nothing was changed. The server may be busy at the moment. Try again. If this happens again, split the file into smaller ones`,
-              )
-            : refuse(
-                'too_large',
-                `This file is too large or too complicated for this server. We stopped after ${megabytes} MB of memory. Split it into smaller files, or ask the people who run the server to raise OFFICE_WORKER_MEMORY`,
-              )
-    }
-  }
-  readonly close = async (): Promise<void> => {
-    this.#isClosed = true
-    this.#line.letAllGo()
-    await Promise.all([...this.#idle.splice(0), ...this.#busy].map((hand) => hand.stop('closing')))
-    await (await this.#entry)?.remove?.()
-  }
+  readonly close = () =>
+    Effect.gen({ self: this }, function* () {
+      this.#isClosed = true
+      this.#line.letAllGo()
+      yield* Effect.all(
+        [...this.#idle.splice(0), ...this.#busy].map((hand) => hand.stop('closing')),
+        { concurrency: 'unbounded' },
+      )
+      yield* (yield* this.#entry)?.remove?.()
+    })
   #pick(paper: string, entry: URL): Hand {
     const ready = this.#idle.splice(0).filter((h) => !h.isGone),
       at = Math.max(

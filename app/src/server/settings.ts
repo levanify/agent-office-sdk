@@ -1,11 +1,11 @@
 import { CannotStart, limits, type BucketAt, type StartOptions } from '@office/server'
-import { Result, Schema } from 'effect'
+import { Effect, Result, Schema } from 'effect'
 import { readAs } from '@office/core'
 import { tell } from './run.ts'
 import { trialIn } from './trial.ts'
 
 export type Environment = Readonly<Record<string, string | undefined>>
-export type ReadFile = (path: string) => Promise<string>
+export type ReadFile = (path: string) => Effect.Effect<string>
 
 const names = [
   'OFFICE_ADDRESS',
@@ -35,7 +35,7 @@ const address = 'It is like https://office.example.com, with nothing after the n
 export function artifactProviders(environment: Environment): Pick<StartOptions, 'pdfPages'> {
   const enabled = (name: Name): boolean => {
     const mode = readAs(Schema.optional(Schema.Literals(['true', 'false'])), environment[name])
-    if (Result.isFailure(mode)) throw new CannotStart(`${name} must be true or false`)
+    if (Result.isFailure(mode)) throw new CannotStart({ message: `${name} must be true or false` })
     return mode.success === 'true'
   }
   return enabled('OFFICE_PDF_PAGES') ? { pdfPages: true } : {}
@@ -50,7 +50,7 @@ export function workerMemoryIn(environment: Environment): Pick<StartOptions, 'wo
   const given = environment['OFFICE_WORKER_MEMORY']?.trim() ?? '',
     workerMemory = Number(given === '' ? 2_048 : given)
   if (!Number.isInteger(workerMemory) || workerMemory < 2_048 || workerMemory > 65_536)
-    throw new CannotStart(`OFFICE_WORKER_MEMORY is "${given}". It is a number of MB from 2048 to 65536, such as 4096`)
+    throw new CannotStart({ message: `OFFICE_WORKER_MEMORY is "${given}". It is a number of MB from 2048 to 65536, such as 4096` })
   return workerMemory === 2_048 ? {} : { workerMemory }
 }
 
@@ -62,10 +62,9 @@ export function bucketIn(environment: Environment): BucketAt | undefined {
     endpoint = given('S3_ENDPOINT')
   if (bucket === '') return undefined
   const missing = bucketNames.find((name) => given(name) === '')
-  if (missing !== undefined) throw new CannotStart(`Set ${missing}. S3_BUCKET needs ${bucketNames.join(', ')}`)
+  if (missing !== undefined) throw new CannotStart({ message: `Set ${missing}. S3_BUCKET needs ${bucketNames.join(', ')}` })
   if (!/^https?:\/\/[^\s?#@]+$/.test(endpoint) || !URL.canParse(endpoint))
-    throw new CannotStart(
-      `S3_ENDPOINT is "${endpoint}". It is like https://ACCOUNT.r2.cloudflarestorage.com, without the name of the bucket`,
+    throw new CannotStart({ message: `S3_ENDPOINT is "${endpoint}". It is like https://ACCOUNT.r2.cloudflarestorage.com, without the name of the bucket` }
     )
   return {
     bucket,
@@ -76,18 +75,18 @@ export function bucketIn(environment: Environment): BucketAt | undefined {
   }
 }
 
-export async function readSettings(
+export const readSettings = Effect.fn('readSettings')(function* (
   environment: Environment,
   readFile: ReadFile,
   publicKey: string | undefined,
-): Promise<Omit<StartOptions, 'people'>> {
+) {
   const unknown = Object.keys(environment).find(
     (key) => key.startsWith('OFFICE_') && !names.some((name) => name === key),
   )
   if (unknown !== undefined)
-    throw new CannotStart(`There is no setting ${unknown}. The settings are ${names.join(', ')}`)
+    return yield* new CannotStart({ message: `There is no setting ${unknown}. The settings are ${names.join(', ')}` })
   if (Result.isFailure(readAs(Schema.optional(Schema.Literal('required')), environment['OFFICE_ISOLATED_WORKERS'])))
-    throw new CannotStart('OFFICE_ISOLATED_WORKERS must be required when configured')
+    return yield* new CannotStart({ message: 'OFFICE_ISOLATED_WORKERS must be required when configured' })
   const providers = artifactProviders(environment)
   const given = (name: Name): string | undefined => {
     const text = environment[name]?.trim()
@@ -95,37 +94,34 @@ export async function readSettings(
   }
   const needed = (name: Name, how: string): string => {
     const text = given(name)
-    if (text === undefined) throw new CannotStart(`Set ${name}. ${how}`)
+    if (text === undefined) throw new CannotStart({ message: `Set ${name}. ${how}` })
     return text
   }
-  const fileAt = async (name: Name): Promise<string | undefined> => {
-    const path = given(name)
-    return path === undefined
-      ? undefined
-      : readFile(path).catch((error: unknown) => {
-          throw new CannotStart(
-            `${name} says ${path}, and this file cannot be read. Check the path, and that the user who runs the server may read it`,
-            { cause: error },
-          )
-        })
-  }
+  const fileAt = (name: Name) =>
+    Effect.gen(function* () {
+      const path = given(name)
+      return path === undefined
+        ? undefined
+        : (yield* readFile(path)).catch((error: unknown) => {
+            throw new CannotStart({ message: `${name} says ${path}, and this file cannot be read. Check the path, and that the user who runs the server may read it`, cause: error }
+            )
+          })
+    })
   const origin = needed('OFFICE_ADDRESS', `It is the address that people type to open the app. ${address}`),
     others = (given('OFFICE_OTHER_ADDRESSES') ?? '')
       .split(',')
       .map((text) => text.trim())
       .filter((text) => text !== '')
-  if (!isOrigin(origin)) throw new CannotStart(`OFFICE_ADDRESS is "${origin}". ${address}`)
+  if (!isOrigin(origin)) return yield* new CannotStart({ message: `OFFICE_ADDRESS is "${origin}". ${address}` })
   for (const other of others)
     if (!isOrigin(other))
-      throw new CannotStart(
-        `OFFICE_OTHER_ADDRESSES has "${other}" in it. Write the addresses of your own pages with commas between them. ${address}`,
+      return yield* new CannotStart({ message: `OFFICE_OTHER_ADDRESSES has "${other}" in it. Write the addresses of your own pages with commas between them. ${address}` }
       )
   const port = Number(given('OFFICE_PORT') ?? 4100)
   if (!Number.isInteger(port) || port < 1 || port > 65_535)
-    throw new CannotStart(
-      `OFFICE_PORT is "${given('OFFICE_PORT') ?? ''}". It is a number from 1 to 65535, such as 4100`,
+    return yield* new CannotStart({ message: `OFFICE_PORT is "${given('OFFICE_PORT') ?? ''}". It is a number from 1 to 65535, such as 4100` }
     )
-  const fromFile = await fileAt('OFFICE_DATABASE_PASSWORD_FILE'),
+  const fromFile = yield* fileAt('OFFICE_DATABASE_PASSWORD_FILE'),
     password = (
       fromFile ??
       needed(
@@ -134,22 +130,19 @@ export async function readSettings(
       )
     ).trim()
   if (password === '')
-    throw new CannotStart(
-      'The file that OFFICE_DATABASE_PASSWORD_FILE names is empty. Put the password of the database in it',
+    return yield* new CannotStart({ message: 'The file that OFFICE_DATABASE_PASSWORD_FILE names is empty. Put the password of the database in it' }
     )
   const connections = given('OFFICE_DATABASE_CONNECTIONS')
   if (
     connections !== undefined &&
     !(/^\d{1,4}$/.test(connections) && Number(connections) >= limits.atOnce.fewestConnections)
   )
-    throw new CannotStart(
-      `OFFICE_DATABASE_CONNECTIONS is "${connections}". It is how many connections to the database the server opens at most, and at least ${limits.atOnce.fewestConnections}`,
+    return yield* new CannotStart({ message: `OFFICE_DATABASE_CONNECTIONS is "${connections}". It is how many connections to the database the server opens at most, and at least ${limits.atOnce.fewestConnections}` }
     )
   const pooler = given('OFFICE_DATABASE_POOLER')
-  const trial = await fileAt('OFFICE_TRIAL_FILE')
+  const trial = yield* fileAt('OFFICE_TRIAL_FILE')
   if (trial !== undefined && publicKey !== undefined)
-    throw new CannotStart(
-      'This copy of the software is for one customer, and has no trials. Leave out OFFICE_TRIAL_FILE',
+    return yield* new CannotStart({ message: 'This copy of the software is for one customer, and has no trials. Leave out OFFICE_TRIAL_FILE' }
     )
   return {
     ...providers,
@@ -173,20 +166,19 @@ export async function readSettings(
     ...(given('OFFICE_RECORD') === undefined ? {} : { record: needed('OFFICE_RECORD', '') }),
     alsoFrom: others.map((other) => new URL(other).origin),
     ...(given('OFFICE_SERVER_NAME') === undefined ? {} : { server: needed('OFFICE_SERVER_NAME', '') }),
-    ...licenceFrom(await fileAt('OFFICE_LICENCE_FILE'), publicKey),
+    ...licenceFrom(yield* fileAt('OFFICE_LICENCE_FILE'), publicKey),
     ...(trial === undefined ? {} : { plans: trialIn(trial, tell) }),
   }
-}
+})
 
 const exampleDatabase =
   'It is the address of the database without its password, like postgres://office_owner@database:5432/office'
 function databaseAt(name: Name, text: string, password: string): string {
   const at = URL.canParse(text) ? new URL(text) : undefined
   if (at === undefined || !/^postgres(ql)?:$/.test(at.protocol) || at.username === '' || at.pathname.length < 2)
-    throw new CannotStart(`${name} cannot be read. ${exampleDatabase}`)
+    throw new CannotStart({ message: `${name} cannot be read. ${exampleDatabase}` })
   if (at.password !== '')
-    throw new CannotStart(
-      `${name} has a password in it. Take it out, and set OFFICE_DATABASE_PASSWORD or OFFICE_DATABASE_PASSWORD_FILE`,
+    throw new CannotStart({ message: `${name} has a password in it. Take it out, and set OFFICE_DATABASE_PASSWORD or OFFICE_DATABASE_PASSWORD_FILE` }
     )
   at.password = password
   return at.href
@@ -194,12 +186,11 @@ function databaseAt(name: Name, text: string, password: string): string {
 function licenceFrom(file: string | undefined, publicKey: string | undefined): Pick<StartOptions, 'licence'> {
   if (publicKey === undefined) {
     if (file !== undefined)
-      throw new CannotStart('This copy of the software needs no licence. Leave out OFFICE_LICENCE_FILE')
+      throw new CannotStart({ message: 'This copy of the software needs no licence. Leave out OFFICE_LICENCE_FILE' })
     return {}
   }
   if (file === undefined)
-    throw new CannotStart(
-      'Set OFFICE_LICENCE_FILE. It is the path of the licence file that you received with the software',
+    throw new CannotStart({ message: 'Set OFFICE_LICENCE_FILE. It is the path of the licence file that you received with the software' }
     )
   return { licence: { file, publicKey } }
 }

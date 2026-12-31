@@ -1,3 +1,5 @@
+import { NeedsRoom } from './signals.ts'
+import { Effect } from 'effect'
 import { refuse, type Refusal } from '@office/core'
 import { nameOfFile, type FileKey, type HeldFile } from './held.ts'
 
@@ -21,17 +23,8 @@ export interface Memory {
   readonly neededFor: (weight: number) => Needed
   readonly now: () => number
   readonly used: () => number
-  readonly pause: () => Promise<void>
-  readonly others: () => Promise<void>
-}
-export class NeedsRoom extends Error {
-  readonly weight: number
-  readonly refusal: Refusal
-  constructor(weight: number, refusal: Refusal) {
-    super('The memory of the files that were let go is not free yet')
-    this.weight = weight
-    this.refusal = refusal
-  }
+  readonly pause: () => Effect.Effect<void>
+  readonly others: () => Effect.Effect<void>
 }
 export const worstPeak = 1.95
 const margin = 1.25
@@ -89,7 +82,7 @@ export class OpenFiles {
     this.#memory = memory
     this.#isShown = isShown
   }
-  readonly others = (): Promise<void> => this.#memory.others()
+  readonly others = (): Effect.Effect<void> => this.#memory.others()
   get size(): number {
     return this.#open.size
   }
@@ -131,15 +124,17 @@ export class OpenFiles {
     for (const [name, held] of this.#open) if (held.usedAt < olderThan && this.#isFree(name, held)) this.#close(name)
   }
 
-  async room(weight: number): Promise<boolean> {
-    for (let i = 0; i < pauses; i++) {
+  room(weight: number): Effect.Effect<boolean> {
+    return Effect.gen({ self: this }, function* () {
+      for (let i = 0; i < pauses; i++) {
+        if (this.#hasRoom(weight)) return true
+        yield* this.#memory.pause()
+      }
       if (this.#hasRoom(weight)) return true
-      await this.#memory.pause()
-    }
-    if (this.#hasRoom(weight)) return true
-    const next = this.#oldest(this.#byWeight(this.#weights()))
-    if (next !== undefined) this.#close(next)
-    return false
+      const next = this.#oldest(this.#byWeight(this.#weights()))
+      if (next !== undefined) this.#close(next)
+      return false
+    })
   }
   admit(key: FileKey, weight: number): Admitted | Refusal | NeedsRoom {
     const { organisation } = key,
@@ -157,7 +152,7 @@ export class OpenFiles {
       }
       this.#close(next)
     }
-    if (!this.#hasRoom(weight)) return new NeedsRoom(weight, this.#waitsFor(nameOfFile(key)))
+    if (!this.#hasRoom(weight)) return new NeedsRoom({ weight, refusal: this.#waitsFor(nameOfFile(key)) })
     this.#waiting.delete(nameOfFile(key))
     const coming: Coming = { organisation, weight }
     this.#coming.set(coming, undefined)

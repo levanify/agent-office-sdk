@@ -213,7 +213,7 @@ const stoppingAfter = (engine: RustModule, runs: number): RustModule => {
     start: (host) => {
       const started = engine.start(host),
         run: typeof started.calls.run = (at, most) => {
-          if (left-- <= 0) throw new Stopped('The engine stopped')
+          if (left-- <= 0) throw new Stopped({ refusal: 'The engine stopped' })
           return started.calls.run(at, most)
         }
       return { ...started, calls: { ...started.calls, run } }

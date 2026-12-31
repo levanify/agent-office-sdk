@@ -1,3 +1,5 @@
+import { Effect } from 'effect'
+import type { DatabaseTrouble } from '../store/db/trouble.ts'
 import { plan } from '../store/plan.ts'
 import type { Transaction } from '../store/together/transaction.ts'
 import type { SendLetter } from './letters.ts'
@@ -22,6 +24,7 @@ export interface PlanOptions {
 const day = 86_400_000
 export const beginTrial =
   ({ trial: { days, ...its } }: PlanOptions, now: () => Date) =>
-  async (tx: Transaction): Promise<void> => {
-    await tx.tell(plan.begin, { ...its, waits: true, endsAt: new Date(now().getTime() + days * day) })
-  }
+  (tx: Transaction): Effect.Effect<void, DatabaseTrouble> =>
+    Effect.gen(function* () {
+      yield* tx.tell(plan.begin, { ...its, waits: true, endsAt: new Date(now().getTime() + days * day) })
+    })

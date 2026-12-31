@@ -1,3 +1,5 @@
+import { Effect, Stream } from 'effect'
+import type { Trouble } from '../artifacts/trouble.ts'
 import { isRefusal, type Refusal } from '@office/core'
 import { renewEntries } from '../artifacts/entries.ts'
 import type { Keeper, Opener, Work } from '../artifacts/keeper.ts'
@@ -19,6 +21,7 @@ import { sourceFile } from '../store/source-file.ts'
 import { upload } from '../store/upload.ts'
 import { forgetting } from '../store/together/forgetting.ts'
 import { freshId, type Database, type Taken } from '../store/together/transaction.ts'
+import { aside } from '../store/together/going.ts'
 import { Lane } from './lane.ts'
 
 const inBin = 30,
@@ -34,117 +37,116 @@ const kinds: readonly string[] = [
   'remove lost files',
 ]
 
-async function drop(work: Work, paths: readonly string[]): Promise<void> {
+const drop = Effect.fn('drop')(function* (work: Work, paths: readonly string[]): Effect.fn.Return<void, Trouble> {
   if (paths.length === 0) return
   const {
       world: { files, report },
       asking: { organisation },
     } = work,
-    needed = new Set((await work.tx.all(forgetting.needed, { paths })).map((p) => p.path)),
+    needed = new Set((yield* work.tx.all(forgetting.needed, { paths })).map((p) => p.path)),
     unneeded = paths.filter((p) => !needed.has(p))
   work.later(() => {
-    for (const path of unneeded) files.remove(organisation, path).catch(report)
+    for (const path of unneeded) aside(report, files.remove(organisation, path))
   })
-}
-async function cleanUp(work: Work): Promise<void> {
+})
+const cleanUp = Effect.fn('cleanUp')(function* (work: Work): Effect.fn.Return<void, Trouble> {
   const { tx } = work,
     gone = [
-      ...(await tx.all(export_.forget, {})),
-      ...(await tx.all(upload.forget, {})),
-      ...(await tx.all(snapshot.thinOut, {})),
-      ...(await tx.all(sourceFile.forgetUnused, {})),
+      ...(yield* tx.all(export_.forget, {})),
+      ...(yield* tx.all(upload.forget, {})),
+      ...(yield* tx.all(snapshot.thinOut, {})),
+      ...(yield* tx.all(sourceFile.forgetUnused, {})),
     ]
-  for (const old of [look.forget, sent.shorten, job.forget, forgetting.requests]) await tx.tell(old, {})
-  await drop(
+  for (const old of [look.forget, sent.shorten, job.forget, forgetting.requests]) yield* tx.tell(old, {})
+  yield* drop(
     work,
     gone.flatMap(({ path }) => (path === null ? [] : [path])),
   )
-}
-async function removeLostFiles(work: Work): Promise<void> {
-  let some: string[] = []
-  for await (const path of work.world.files.writtenBefore(work.asking.organisation, new Date(Date.now() - day))) {
-    some.push(path)
-    if (some.length === 1_000) {
-      await drop(work, some)
-      some = []
-    }
-  }
-  await drop(work, some)
-}
-async function emptyBin(work: Work): Promise<void> {
+})
+const removeLostFiles = Effect.fn('removeLostFiles')(function* (work: Work): Effect.fn.Return<void, Trouble> {
+  yield* work.world.files.writtenBefore(work.asking.organisation, new Date(Date.now() - day)).pipe(
+    Stream.grouped(1_000),
+    Stream.runForEach((some) => drop(work, some)),
+  )
+})
+const emptyBin = Effect.fn('emptyBin')(function* (work: Work): Effect.fn.Return<void, Trouble> {
   const paths: string[] = []
-  await work.tx.tell(forgetting.holdOverdue, { days: inBin })
-  const due = await work.tx.all(artifact.longGone, { days: inBin, most: atOnce })
+  yield* work.tx.tell(forgetting.holdOverdue, { days: inBin })
+  const due = yield* work.tx.all(artifact.longGone, { days: inBin, most: atOnce })
   for (const { id, original } of due) {
     const about = { artifact: id }
     paths.push(
-      ...(await work.tx.all(forgetting.paths, about)).map((p) => p.path),
+      ...(yield* work.tx.all(forgetting.paths, about)).map((p) => p.path),
       ...(original === null ? [] : [original]),
     )
     for (const table of [snapshot.forget, reviewItem.forget, draftFile.forget, change.forget])
-      await work.tx.tell(table, about)
-    if ((await work.tx.tell(artifact.forget, { id })) !== 1)
+      yield* work.tx.tell(table, about)
+    if ((yield* work.tx.tell(artifact.forget, { id })) !== 1)
       throw new Error(`${id} could not be taken out of the bin for good`)
   }
-  while ((await work.tx.tell(folder.forget, { days: inBin })) > 0);
+  while ((yield* work.tx.tell(folder.forget, { days: inBin })) > 0);
   if (due.length === atOnce)
-    await work.tx.tell(job.care, { id: freshId('j'), what: 'empty the bin', about: '', seconds: 0 })
-  await drop(work, paths)
-}
-async function carryOut(work: Work, taken: Taken): Promise<true | Refusal> {
+    yield* work.tx.tell(job.care, { id: freshId('j'), what: 'empty the bin', about: '', seconds: 0 })
+  yield* drop(work, paths)
+})
+const carryOut = Effect.fn('carryOut')(function* (work: Work, taken: Taken): Effect.fn.Return<true | Refusal, Trouble> {
   const { tx, world, asking } = work,
     { what, about: id } = taken
   switch (what) {
     case 'refresh links': {
-      const no = await checkLinks(work, id)
+      const no = yield* checkLinks(work, id)
       if (no !== undefined) return no
       break
     }
     case 'refresh search': {
-      const about = await work.about(id)
+      const about = yield* work.about(id)
       if (isRefusal(about)) break
-      const found = await work.apart('entries', id, async () => {
-        const of = await shownPaper(work, about)
-        return { takes: { of }, revision: of.revision }
-      })
+      const found = yield* work.apart('entries', id, () =>
+        Effect.gen(function* () {
+          const of = yield* shownPaper(work, about)
+          return { takes: { of }, revision: of.revision }
+        }),
+      )
       if (isRefusal(found)) return found
-      await renewEntries(work, id, found.revision, found.made)
+      yield* renewEntries(work, id, found.revision, found.made)
       break
     }
     case 'save a snapshot': {
-      const about = await work.about(id)
+      const about = yield* work.about(id)
       if (isRefusal(about)) break
-      const saved = await work.apart('save', id, async () => {
-        const of = await paperOf(work, about)
-        return { takes: { of }, revision: of.revision }
-      })
+      const saved = yield* work.apart('save', id, () =>
+        Effect.gen(function* () {
+          const of = yield* paperOf(work, about)
+          return { takes: { of }, revision: of.revision }
+        }),
+      )
       if (isRefusal(saved)) return saved
-      await tx.tell(snapshot.add, {
+      yield* tx.tell(snapshot.add, {
         artifact: id,
         revision: saved.revision,
-        path: await world.files.put(asking.organisation, id, saved.made),
+        path: yield* world.files.put(asking.organisation, id, saved.made),
         size: saved.made.length,
       })
       work.weigh(id, saved.made, saved.revision)
       break
     }
     case 'empty the bin':
-      await emptyBin(work)
+      yield* emptyBin(work)
       break
     case 'clean up':
-      await cleanUp(work)
+      yield* cleanUp(work)
       break
     case 'remove lost files':
-      await removeLostFiles(work)
+      yield* removeLostFiles(work)
       break
     case 'close old drafts':
-      await tx.tell(draft.closeOld, {})
+      yield* tx.tell(draft.closeOld, {})
       break
     default:
       throw new Error(`There is no work called ${what}`)
   }
   return true
-}
+})
 
 export class Care {
   readonly #database: Database
@@ -155,16 +157,17 @@ export class Care {
     this.#keeper = keeper
     this.#lane = new Lane({ database, kinds, one: this.#one, report: keeper.world.report })
   }
-  clean(): Promise<number> {
+  clean(): Effect.Effect<number, Trouble> {
     return this.#lane.run(() => this.#database.cleanUp())
   }
-  run(): Promise<number> {
+  run(): Effect.Effect<number, Trouble> {
     return this.#lane.run()
   }
-  readonly #one = async (taken: Taken): Promise<void> => {
-    const open: Opener = (run) =>
-      this.#database.onWith(taken, (tx) => run(tx, { organisation: taken.organisation_id, who: undefined }))
-    const done = await this.#keeper.work(open, [], (work) => carryOut(work, taken))
-    if (isRefusal(done)) throw new Error(`The work "${taken.what}" was refused: ${done.refused}`)
-  }
+  readonly #one = (taken: Taken): Effect.Effect<void, Trouble> =>
+    Effect.gen({ self: this }, function* () {
+      const open: Opener = (run) =>
+        this.#database.onWith(taken, (tx) => run(tx, { organisation: taken.organisation_id, who: undefined }))
+      const done = yield* this.#keeper.work(open, [], (work) => carryOut(work, taken))
+      if (isRefusal(done)) throw new Error(`The work "${taken.what}" was refused: ${done.refused}`)
+    })
 }

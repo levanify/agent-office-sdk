@@ -1,10 +1,11 @@
+import { Effect } from 'effect'
 import { randomUUID } from 'node:crypto'
 import { access, constants, mkdir, readdir, readFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { People, ProjectOptions } from '@agent-access/client'
 import { isRefusal } from '@office/core'
-import { readLicence, type Licence } from '../access/licence.ts'
+import { readLicence } from '../access/licence.ts'
 import { openBucket, type Bucket, type BucketAt } from '../store/db/bucket.ts'
 import { withClient } from '../store/db/connected.ts'
 import { migrate, OtherDatabase } from '../store/db/migrate.ts'
@@ -20,7 +21,7 @@ import { mustKeep, ownList, promisesAt, writeDown, type PromisePlace } from './k
 import { after, every } from './lifetime.ts'
 import { rustEngineAt, type EngineChoice } from './rust-engine.ts'
 import { recordIn, recordOf } from './record.ts'
-import { filesInBucket, type FileStore } from '../store/db/stored-file.ts'
+import { filesInBucket } from '../store/db/stored-file.ts'
 import { catchUp } from '../store/db/taken-away.ts'
 import { WorkerPool, type PoolOptions } from './worker-pool.ts'
 
@@ -101,83 +102,77 @@ const codeOf = (error: unknown): string =>
     : error instanceof Error && error.cause !== undefined
       ? codeOf(error.cause)
       : ''
-async function orSay<T>(what: Promise<T>): Promise<T> {
-  return what.catch((error: unknown) => {
+const orSay = Effect.fn('orSay')(function* <T>(what: Effect.Effect<T>) {
+  return yield* what.catch((error: unknown) => {
     if (error instanceof OtherDatabase)
-      throw new CannotStart(
-        `${error.message}. Start the version that ran with this database before, or restore a backup into an empty one`,
-        { cause: error },
+      throw new CannotStart({ message: `${error.message}. Start the version that ran with this database before, or restore a backup into an empty one`, cause: error }
       )
     const why = reasons.get(codeOf(error))
-    throw why === undefined ? error : new CannotStart(why, { cause: error })
+    throw why === undefined ? error : new CannotStart({ message: why, cause: error })
   })
-}
-const isStarting = (owner: string): Promise<boolean> =>
-  withClient(owner, () => Promise.resolve(false)).catch((error: unknown) => {
+})
+const isStarting = (owner: string): Effect.Effect<boolean> =>
+  withClient(owner, () => Effect.succeed(false)).catch((error: unknown) => {
     if (codeOf(error) === stillStarting) return true
     throw error
   })
-async function untilStarted(owner: string, tell: (line: string) => void): Promise<void> {
-  for (let left = secondsToWait; left > 0 && (await isStarting(owner)); left--) {
+const untilStarted = Effect.fn('untilStarted')(function* (owner: string, tell: (line: string) => void) {
+  for (let left = secondsToWait; left > 0 && (yield* isStarting(owner)); left--) {
     if (left === secondsToWait)
       tell(`The database is still starting. The server waits for it, for up to ${secondsToWait} seconds`)
-    await new Promise<void>((go) => after(1_000, go))
+    yield* new Promise<void>((go) => after(1_000, go))
   }
-}
-async function mayWrite(files: string): Promise<void> {
-  await mkdir(files, { recursive: true })
+})
+const mayWrite = Effect.fn('mayWrite')(function* (files: string) {
+  yield* mkdir(files, { recursive: true })
     .then(() => access(files, constants.W_OK))
     .catch((error: unknown) => {
-      throw new CannotStart(`The server cannot write in the folder ${files}. Give it to the user who runs the server`, {
-        cause: error,
-      })
+      throw new CannotStart({ message: `The server cannot write in the folder ${files}. Give it to the user who runs the server`, cause: error })
     })
-}
-async function mayWriteIn(bucket: Bucket): Promise<void> {
+})
+const mayWriteIn = Effect.fn('mayWriteIn')(function* (bucket: Bucket) {
   const key = `trial/${randomUUID()}`
   try {
-    await bucket.write(key, key)
-    const found = (await Array.fromAsync(bucket.list(key))).length === 1 && (await bucket.read(key)) !== undefined
-    await bucket.remove(key)
+    yield* bucket.write(key, key)
+    const found =
+      (yield* Effect.promise(() => Array.fromAsync(bucket.list(key)))).length === 1 &&
+      (yield* bucket.read(key)) !== undefined
+    yield* bucket.remove(key)
     if (!found) throw new Error('What was written could not be read')
   } catch (error) {
-    throw new CannotStart(
-      `The server cannot use the bucket ${bucket.name}: ${error instanceof Error ? error.message : String(error)}. Check its name and its address, and that the key may read, write, list and delete in it`,
-      { cause: error },
+    return yield* new CannotStart({ message: `The server cannot use the bucket ${bucket.name}: ${error instanceof Error ? error.message : String(error)}. Check its name and its address, and that the key may read, write, list and delete in it`, cause: error }
     )
   }
-}
-async function placeOf(
-  files: string | BucketAt,
-  record: string | undefined,
-): Promise<ReturnType<typeof recordIn> & { readonly store: string | FileStore }> {
+})
+const placeOf = Effect.fn('placeOf')(function* (files: string | BucketAt, record: string | undefined) {
   if (typeof files !== 'string') {
     const bucket = openBucket(files)
-    await mayWriteIn(bucket)
+    yield* mayWriteIn(bucket)
     return { ...recordIn(bucket), store: filesInBucket(bucket) }
   }
   const place = recordOf({ files, record })
-  for (const its of [files, place.folder]) await mayWrite(its)
+  for (const its of [files, place.folder]) yield* mayWrite(its)
   return { ...place, store: files }
-}
-async function licenceIn({ file, publicKey }: LicenceFile): Promise<Licence> {
-  const licence = await readLicence(file, publicKey)
-  if (isRefusal(licence)) throw new CannotStart(licence.message)
+})
+const licenceIn = Effect.fn('licenceIn')(function* ({ file, publicKey }: LicenceFile) {
+  const licence = yield* readLicence(file, publicKey)
+  if (isRefusal(licence)) return yield* new CannotStart({ message: licence.message })
   return licence
-}
+})
 function orNothing(error: unknown): readonly string[] {
   if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'ENOENT') return []
   throw error
 }
-async function ourApp(): Promise<string | undefined> {
+const ourApp = Effect.fn('ourApp')(function* () {
   const folder = fileURLToPath(new URL('../../app/', import.meta.url))
-  return (await readdir(folder).catch(orNothing)).includes('index.html') ? folder : undefined
-}
-const viewInChat = async (app: string): Promise<string | undefined> =>
-  (await readdir(app).catch(orNothing)).includes('in-chat.html')
+  return (yield* readdir(folder).catch(orNothing)).includes('index.html') ? folder : undefined
+})
+const viewInChat = Effect.fn('viewInChat')(function* (app: string) {
+  return (yield* readdir(app).catch(orNothing)).includes('in-chat.html')
     ? readFile(join(app, 'in-chat.html'), 'utf8')
     : undefined
-export async function startServer({
+})
+export const startServer = Effect.fn('startServer')(function* ({
   address,
   people,
   port,
@@ -192,18 +187,18 @@ export async function startServer({
   report = toTheLog,
   tell = toTheLog,
   ...options
-}: StartOptions): Promise<Started> {
+}: StartOptions) {
   if (typeof pages !== 'boolean') throw new TypeError('pdfPages must be a boolean')
   const origin = new URL(address).origin,
     fontFolder = new URL('../../../draw/fonts/', import.meta.url),
-    licence = given === undefined ? undefined : await licenceIn(given),
-    app = appFolder ?? (await ourApp()),
-    inChat = app === undefined ? undefined : await viewInChat(app)
-  const { store, folder, outside, announced: beside } = await placeOf(files, record),
+    licence = given === undefined ? undefined : yield* licenceIn(given),
+    app = appFolder ?? (yield* ourApp()),
+    inChat = app === undefined ? undefined : yield* viewInChat(app)
+  const { store, folder, outside, announced: beside } = yield* placeOf(files, record),
     place: PromisePlace = { owner: options.database.owner, beside, bucket: outside.bucket }
-  await orSay(untilStarted(options.database.owner, tell))
-  await orSay(migrate(options.database.owner, options.database.password))
-  const { again, doubts } = await catchUp(options.database.owner, outside)
+  yield* orSay(untilStarted(options.database.owner, tell))
+  yield* orSay(migrate(options.database.owner, options.database.password))
+  const { again, doubts } = yield* catchUp(options.database.owner, outside)
   if (again.access + again.files > 0)
     tell(
       `The database was older than the record in ${folder}. Access that was taken away since was taken away again (${again.access} changes), and files that were deleted for good were deleted again (${again.files})`,
@@ -212,11 +207,11 @@ export async function startServer({
     tell(
       `The record in ${folder} is not whole, so a part of it begins anew now. Make a backup today: a restore of an older one cannot know everything that was taken away since`,
     )
-  const own = announced ?? (await ownList()),
-    promises = await promisesAt(place, own),
-    engine = await rustEngineAt(rustEngine),
-    pdfium = pages ? await pdfReading(pdfiumFile(), fontFolder) : undefined,
-    types = await joinedTypes(fontFolder, (fonts) => (pages ? [pdfPages(fonts, pdfium)] : []), engine),
+  const own = announced ?? (yield* ownList()),
+    promises = yield* promisesAt(place, own),
+    engine = yield* rustEngineAt(rustEngine),
+    pdfium = pages ? yield* pdfReading(pdfiumFile(), fontFolder) : undefined,
+    types = yield* joinedTypes(fontFolder, (fonts) => (pages ? [pdfPages(fonts, pdfium)] : []), engine),
     office = createServer({
       ...options,
       files: store,
@@ -247,14 +242,16 @@ export async function startServer({
   try {
     mustKeep(promises, office.able())
   } catch (error) {
-    await office.close()
+    yield* office.close()
     throw error
   }
-  await writeDown(place, await promisesAt(place, withoutEarly(own)))
-  await orSay(office.listen({ port, ...(host === undefined ? {} : { host }) })).catch(async (error: unknown) => {
-    await office.close()
-    throw error
-  })
+  yield* writeDown(place, yield* promisesAt(place, withoutEarly(own)))
+  yield* (yield* orSay(office.listen({ port, ...(host === undefined ? {} : { host }) }))).catch((error: unknown) =>
+    Effect.gen(function* () {
+      yield* office.close()
+      throw error
+    }),
+  )
   tell(`Large workbooks are calculated by the ${engine === undefined ? 'usual' : 'Rust'} engine`)
   const remind = (): void => {
     const notice = office.licence?.notice(true)
@@ -263,4 +260,4 @@ export async function startServer({
   remind()
   every(86_400_000, remind)
   return { office, address: origin }
-}
+})

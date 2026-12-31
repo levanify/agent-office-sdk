@@ -1,3 +1,4 @@
+import { Effect } from 'effect'
 import { parentPort } from 'node:worker_threads'
 import { isRefusal, type Refusal } from '@office/core'
 import type { Asked, Tasks, TaskName } from '../artifacts/workbench.ts'
@@ -17,9 +18,9 @@ interface WorkerTasks {
     readonly name: K
     readonly takes: Tasks[K]['takes']
     readonly pdfPages?: true
-  }) => Promise<Tasks[K]['gives'] | Refusal>
+  }) => Effect.Effect<Tasks[K]['gives'] | Refusal>
 }
-export function workFor(bench: (report: (error: unknown) => void) => Promise<WorkerTasks>): void {
+export function workFor(bench: (report: (error: unknown) => void) => Effect.Effect<WorkerTasks>): void {
   const port = parentPort,
     reports: string[] = [],
     report = (error: unknown): void => {
@@ -27,18 +28,19 @@ export function workFor(bench: (report: (error: unknown) => void) => Promise<Wor
     },
     ready = bench(report)
   if (port === null) throw new Error('This has to be started as a worker, by WorkerPool')
-  const carryOut = async (asked: Asked): Promise<Told<unknown>> => {
-    try {
-      const made = await (await ready).carryOut(asked),
-        its = { reports: reports.splice(0) }
-      return isRefusal(made)
-        ? { ...its, kind: 'refused', refused: made.refused, message: made.message }
-        : { ...its, kind: 'made', made }
-    } catch (error) {
-      report(error)
-      return { kind: 'failed', reports: reports.splice(0) }
-    }
-  }
+  const carryOut = (asked: Asked) =>
+    Effect.gen(function* () {
+      try {
+        const made = yield* (yield* ready).carryOut(asked),
+          its = { reports: reports.splice(0) }
+        return isRefusal(made)
+          ? { ...its, kind: 'refused', refused: made.refused, message: made.message }
+          : { ...its, kind: 'made', made }
+      } catch (error) {
+        report(error)
+        return { kind: 'failed', reports: reports.splice(0) }
+      }
+    })
   void ready.then(() => {
     const its: Ready = { kind: 'ready' }
     port.postMessage(its)

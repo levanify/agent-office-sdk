@@ -1,6 +1,7 @@
+import type { Trouble } from '../artifacts/trouble.ts'
 import { byDefault, isRefusal, refuse, taking, type Refusal } from '@office/core'
 import { Hono, type Context } from 'hono'
-import { Schema } from 'effect'
+import { Effect, Schema } from 'effect'
 import { answered, bodyAs, refused } from './answers.ts'
 import { keyOf } from './caller.ts'
 import type { Doors } from './doors.ts'
@@ -50,29 +51,33 @@ function shownMe(
 export function peopleRoutes(doors: Doors): Hono {
   const app = new Hono(),
     { settings, origin } = doors
-  const as = async <T>(
+  const as = <T>(
     c: Context,
-    run: (key: string) => Promise<T | Refusal>,
+    run: (key: string) => Effect.Effect<T | Refusal, Trouble>,
     show: (value: T) => unknown = (value) => value,
-  ): Promise<Response> => {
-    const key = keyOf(c, doors),
-      value = isRefusal(key) ? key : await run(key)
-    return isRefusal(value) ? refused(c, value) : answered(c, show(value))
-  }
-  const taking = async <A, T>(
+  ): Effect.Effect<Response, Trouble> =>
+    Effect.gen(function* () {
+      const key = keyOf(c, doors),
+        value = isRefusal(key) ? key : yield* run(key)
+      return isRefusal(value) ? refused(c, value) : answered(c, show(value))
+    })
+  const taking = <A, T>(
     c: Context,
     schema: Schema.Codec<A, unknown>,
-    run: (key: string, asked: A) => Promise<T | Refusal>,
+    run: (key: string, asked: A) => Effect.Effect<T | Refusal, Trouble>,
     show?: (value: T) => unknown,
-  ): Promise<Response> =>
-    as(
-      c,
-      async (key) => {
-        const asked = await bodyAs(c, schema)
-        return isRefusal(asked) ? asked : run(key, asked)
-      },
-      show,
-    )
+  ): Effect.Effect<Response, Trouble> =>
+    Effect.gen(function* () {
+      return yield* as(
+        c,
+        (key) =>
+          Effect.gen(function* () {
+            const asked = yield* bodyAs(c, schema)
+            return isRefusal(asked) ? asked : yield* run(key, asked)
+          }),
+        show,
+      )
+    })
 
   app.get('/v1/me', (c) => as(c, settings.me.bind(settings), (me) => shownMe(doors, me)))
   app.get('/v1/organisation', (c) =>

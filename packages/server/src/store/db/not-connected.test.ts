@@ -1,5 +1,6 @@
+import { NotConnected } from './trouble.ts'
 import { describe, expect, it } from 'vitest'
-import { Database, NotConnected, type Visitor } from './connection.ts'
+import { Database, type Visitor } from './connection.ts'
 
 describe('a database that gives no connection', () => {
   it('V04 says that nothing was begun, so that the same can be sent again', async () => {

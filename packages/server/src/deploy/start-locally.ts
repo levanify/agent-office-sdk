@@ -1,7 +1,8 @@
+import { Effect } from 'effect'
 import { OtherDatabase } from '../store/db/migrate.ts'
 import { CannotStart } from './cannot-start.ts'
 import { localFolder, startLocalDatabase } from './local-database.ts'
-import { startServer, type StartOptions, type Started } from './start-server.ts'
+import { startServer, type StartOptions } from './start-server.ts'
 
 export interface LocalOptions extends Pick<
   StartOptions,
@@ -22,17 +23,18 @@ If nothing in it matters, begin again with an empty one. This deletes every loca
   docker compose down --volumes
   rm -r ${localFolder()}files
   bun run start`
-export const startLocally = async ({ port = 4100, ...options }: LocalOptions): Promise<Started> =>
-  startServer({
+export const startLocally = Effect.fn('startLocally')(function* ({ port = 4100, ...options }: LocalOptions) {
+  return yield* (yield* startServer({
     ...options,
-    database: await startLocalDatabase(),
+    database: yield* startLocalDatabase(),
     address: `http://localhost:${port}`,
     port,
     host: 'localhost',
     server: `local ${port}`,
     files: `${localFolder()}files`,
-  }).catch((error: unknown) => {
+  })).catch((error: unknown) => {
     throw error instanceof CannotStart && error.cause instanceof OtherDatabase
-      ? new CannotStart(otherState(error.cause), { cause: error })
+      ? new CannotStart({ message: otherState(error.cause), cause: error })
       : error
   })
+})

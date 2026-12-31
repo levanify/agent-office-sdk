@@ -1,3 +1,5 @@
+import { CommitUnknown, NotConnected } from '../store/db/trouble.ts'
+import { Effect } from 'effect'
 import { randomBytes } from 'node:crypto'
 import type { People } from '@agent-access/client'
 import type { ActionName, Refusal } from '@office/core'
@@ -35,7 +37,7 @@ import { beginTrial, type PlanOptions } from '../plans/plans.ts'
 import { nowEvery } from '../live/connection.ts'
 import { Rooms } from '../live/rooms.ts'
 import { mcpRoutes } from '../mcp/mcp-door.ts'
-import { CommitUnknown, Database, NotConnected } from '../store/db/connection.ts'
+import { Database } from '../store/db/connection.ts'
 import { sharesOf } from '../store/db/fair-line.ts'
 import { AccessNews } from '../store/db/access-news.ts'
 import { addressesOf } from '../store/db/migrate.ts'
@@ -82,14 +84,17 @@ export interface Office {
   readonly keeper: Keeper
   readonly rooms: Rooms
   readonly care: Care
-  readonly plans: { readonly look: (organisation: string) => Promise<void>; readonly run: () => Promise<number> }
+  readonly plans: {
+    readonly look: (organisation: string) => Effect.Effect<void>
+    readonly run: () => Effect.Effect<number>
+  }
   readonly http: Hono
   readonly able: () => readonly string[]
   readonly licence: LicenceWatch | undefined
-  readonly act: (key: string, name: ActionName, input: unknown) => Promise<Reply | Refusal>
-  readonly listen: (where: Where) => Promise<Listening>
-  readonly stillInUse: () => Promise<readonly Use[]>
-  readonly close: () => Promise<void>
+  readonly act: (key: string, name: ActionName, input: unknown) => Effect.Effect<Reply | Refusal>
+  readonly listen: (where: Where) => Effect.Effect<Listening>
+  readonly stillInUse: () => Effect.Effect<readonly Use[]>
+  readonly close: () => Effect.Effect<void>
 }
 const idle = 10 * 60_000
 
@@ -109,17 +114,19 @@ function storageFor(files: string | FileStore | null | undefined): FileStore {
   return files
 }
 
-const addressesFrom =
-  (people: People) =>
-  async (organisation: string, ids: readonly string[]): Promise<readonly string[]> => {
-    const all = await Promise.all(ids.map((id) => people.identity(id)))
+const addressesFrom = (people: People) => (organisation: string, ids: readonly string[]) =>
+  Effect.gen(function* () {
+    const all = yield* Effect.all(
+      ids.map((id) => people.identity(id)),
+      { concurrency: 'unbounded' },
+    )
     return all.flatMap((its) =>
       its?.person.confirmed === true &&
       (isAlone(organisation) || its.organizations.some(({ id, role }) => id === organisation && role === 'admin'))
         ? [its.person.email]
         : [],
     )
-  }
+  })
 
 function sizesOf({ connections, mostConnections: most }: ServerOptions['database']) {
   const {
@@ -155,7 +162,7 @@ export function createServer(options: ServerOptions): Office {
     at = addressesOf(options.database.owner, options.database.password, options.database.pooler),
     crowd = new Crowd(people, () => database, now, report),
     visitors = new Visitors(people, origin, crowd),
-    begins = options.plans === undefined ? () => Promise.resolve() : beginTrial(options.plans, now),
+    begins = options.plans === undefined ? () => Effect.void : beginTrial(options.plans, now),
     database: Database = new Database(
       at,
       report,
@@ -196,7 +203,7 @@ export function createServer(options: ServerOptions): Office {
     }),
     listening = new Set<Listening>()
   keeper.staysWhile((name) => rooms.isOpen(name))
-  const quietly = (go: () => Promise<unknown>) => (): void => {
+  const quietly = (go: () => Effect.Effect<unknown>) => (): void => {
       go().catch(report)
     },
     accessChanged = (organisation: string): void => {
@@ -260,7 +267,11 @@ export function createServer(options: ServerOptions): Office {
     options.morePages?.(app)
   })
   const listenToOthers = quietly(() => news.listen()),
-    keepTime = quietly(async () => licence?.keepTime()),
+    keepTime = quietly(() =>
+      Effect.gen(function* () {
+        return licence?.keepTime()
+      }),
+    ),
     clean = quietly(() => care.clean())
   const stops = [
     keeper.follow((saved) => {
@@ -293,44 +304,50 @@ export function createServer(options: ServerOptions): Office {
   ]
   keepTime()
   listenToOthers()
-  const close = async (): Promise<void> => {
-    for (const stop of stops) stop()
-    rooms.close()
-    await Promise.all([...listening].map((its) => its.close()))
-    await Promise.all([care.run(), lane.run()]).catch(report)
-    await keeper.close()
-    await database.letGo(keeper.world.server).catch(report)
-    await workshop.close()
-    await news.close()
-    await database.close()
-    await people.recorded()
-  }
-  let closing: Promise<void> | undefined
+  const close = () =>
+    Effect.gen(function* () {
+      for (const stop of stops) stop()
+      rooms.close()
+      yield* Effect.all(
+        [...listening].map((its) => its.close()),
+        { concurrency: 'unbounded' },
+      )
+      yield* (yield* Effect.all([care.run(), lane.run()], { concurrency: 'unbounded' })).catch(report)
+      yield* keeper.close()
+      yield* (yield* database.letGo(keeper.world.server)).catch(report)
+      yield* workshop.close()
+      yield* news.close()
+      yield* database.close()
+      yield* Effect.promise(() => people.recorded())
+    })
+  let closing: Effect.Effect<void> | undefined
   return {
     settings,
     keeper,
     rooms,
     care,
     plans: {
-      look: async (organisation) => {
-        await looking.ask(organisation)
-        wakeLane()
-      },
+      look: (organisation) =>
+        Effect.gen(function* () {
+          yield* looking.ask(organisation)
+          wakeLane()
+        }),
       run: () => lane.run(),
     },
     http,
     licence,
     act: (key, name, input) => perform(desk, { key }, name, input),
-    listen: async (where) => {
-      await licence?.keepTime()
-      await looking.closeAgain()
-      const its = listenOn(http, rooms, (from) => isKnownOrigin(doors, from), {
-        addressHeader: options.addressHeader,
-        ...where,
-      })
-      listening.add(its)
-      return its
-    },
+    listen: (where) =>
+      Effect.gen(function* () {
+        yield* licence?.keepTime()
+        yield* looking.closeAgain()
+        const its = listenOn(http, rooms, (from) => isKnownOrigin(doors, from), {
+          addressHeader: options.addressHeader,
+          ...where,
+        })
+        listening.add(its)
+        return its
+      }),
     stillInUse: () => database.whoUses(daysThatCount),
     able: () =>
       namesIn(

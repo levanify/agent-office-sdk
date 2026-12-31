@@ -1,3 +1,4 @@
+import { Effect } from 'effect'
 import { KeptMarks } from './kept-marks.ts'
 import type { Navigation, Viewport, PdfCopies } from '@office/pdf'
 import type { DelimitedInput, DelimitedOutput, SlideOutput } from '@office/core'
@@ -74,7 +75,7 @@ export interface OpenFile {
   readonly settle: (context: SettleContext) => Settled
   readonly settledWith: (unsettled: Unsettled, context: SettleContext) => Settled
   readonly save: () => Uint8Array
-  readonly exportSelection?: (selection: OfficeSelection) => Promise<Written | Refusal>
+  readonly exportSelection?: (selection: OfficeSelection) => Effect.Effect<Written | Refusal>
   readonly writeOffice: (how: {
     readonly copy: Copy
     readonly delimited?: DelimitedOutput | undefined
@@ -256,7 +257,7 @@ export function serve<Reader, Writer extends Reader, Name extends ArtifactKind =
       save: () => file.save(),
       ...(exportSelection === undefined
         ? {}
-        : { exportSelection: (selection: OfficeSelection) => exportSelection(file.reader, selection) }),
+        : { exportSelection: (selection: OfficeSelection) => Effect.promise(() => exportSelection(file.reader, selection)) }),
       writeOffice: ({ format, ...how }) => {
         if (how.delimited !== undefined)
           return format === 'csv' || format === 'tsv'

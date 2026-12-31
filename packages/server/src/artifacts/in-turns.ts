@@ -1,7 +1,11 @@
+import { Effect } from 'effect'
 import type { IsOver, Steps } from '@office/core'
 
 const longestTurn = 40
-export async function inTurns<T>(begin: (isOver: IsOver) => Steps<T>, others: () => Promise<void>): Promise<T> {
+export const inTurns = Effect.fn('inTurns')(function* <T>(
+  begin: (isOver: IsOver) => Steps<T>,
+  others: () => Effect.Effect<void>,
+): Effect.fn.Return<T> {
   let until = performance.now() + longestTurn
   const isOver = (): boolean => performance.now() >= until,
     steps = begin(isOver)
@@ -9,7 +13,7 @@ export async function inTurns<T>(begin: (isOver: IsOver) => Steps<T>, others: ()
     const next = steps.next()
     if (next.done === true) return next.value
     if (!isOver()) continue
-    await others()
+    yield* others()
     until = performance.now() + longestTurn
   }
-}
+})

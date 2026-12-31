@@ -1,3 +1,4 @@
+import { NeedsRoom } from './signals.ts'
 import { isRefusal } from '@office/core'
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { joinedTypes } from '../deploy/joined-types.ts'
@@ -6,7 +7,7 @@ import { secondsFor } from '../deploy/worker-memory.ts'
 import { weightOf } from './file-weight.ts'
 import { HeldFile } from './held.ts'
 import type { Served } from './open-file.ts'
-import { NeedsRoom, OpenFiles } from './open-files.ts'
+import { OpenFiles } from './open-files.ts'
 
 describe('the memory of the files that are open', () => {
   let type: Served, open: OpenFiles, used: number, now: number, pauses: number, afterPause: () => void

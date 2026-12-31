@@ -1,4 +1,5 @@
-import { Schema } from 'effect'
+import type { Trouble } from '../artifacts/trouble.ts'
+import { Effect, Schema } from 'effect'
 import {
   ChangeId,
   isRefusal,
@@ -82,45 +83,51 @@ const zoned = (at: Date, zone: string): string => {
   const of = (name: Intl.DateTimeFormatPartTypes): string => parts.get(name) ?? '00'
   return `${of('year')}-${of('month')}-${of('day')}T${of('hour')}:${of('minute')}:${of('second')}`
 }
-export async function zonedNow(work: Work, id: string): Promise<string> {
-  return zoned(work.world.now(), (await work.tx.one(workspace.one, { id }))?.zone ?? 'UTC')
-}
+export const zonedNow = Effect.fn('zonedNow')(function* (work: Work, id: string): Effect.fn.Return<string, Trouble> {
+  return zoned(work.world.now(), (yield* work.tx.one(workspace.one, { id }))?.zone ?? 'UTC')
+})
 const isElsewhere = (work: Work, { server, server_live: isLive }: Opened['row']): boolean =>
   isLive && server !== work.world.server
-export async function claim(work: Work, { row, held }: Opened): Promise<Refusal | undefined> {
+export const claim = Effect.fn('claim')(function* (
+  work: Work,
+  { row, held }: Opened,
+): Effect.fn.Return<Refusal | undefined, Trouble> {
   const { server, leaseSeconds } = work.world,
     isOurs = row.server === server
   if (
     !(isOurs && row.server_live) &&
-    (await work.tx.tell(artifact.renew, { id: row.id, server, lease: leaseSeconds })) === 0
+    (yield* work.tx.tell(artifact.renew, { id: row.id, server, lease: leaseSeconds })) === 0
   )
     return refuse('moved', 'Another server has this file open just now. Try again in a moment')
   held.owned(isOurs ? row.server_number : row.server_number + 1)
   return undefined
-}
-async function mayWrite(work: Work, opened: Opened): Promise<Refusal | undefined> {
+})
+const mayWrite = Effect.fn('mayWrite')(function* (
+  work: Work,
+  opened: Opened,
+): Effect.fn.Return<Refusal | undefined, Trouble> {
   const { row, held } = opened
-  if (!isElsewhere(work, row)) return claim(work, opened)
+  if (!isElsewhere(work, row)) return yield* claim(work, opened)
   held.beside(
     row.server_number,
     new Map(Object.entries(row.typing).filter(([, { branch }]) => branch === held.key.branch)),
   )
   return undefined
-}
-async function keepRevision(
+})
+const keepRevision = Effect.fn('keepRevision')(function* (
   work: Work,
   { row, held, draft }: Opened,
   revision: number,
   settled: string | null,
-): Promise<boolean> {
+): Effect.fn.Return<boolean, Trouble> {
   const before = revision - 1,
     { server, leaseSeconds: lease } = work.world,
     isBeside = isElsewhere(work, row)
-  if (isBeside) await work.tx.one(artifact.tellOwner, { file: nameOfFile(held.key) })
+  if (isBeside) yield* work.tx.one(artifact.tellOwner, { file: nameOfFile(held.key) })
   if (draft !== undefined)
-    return (await work.tx.tell(draftFile.saved, { draft: draft.draft_id, artifact: row.id, revision, before })) === 1
+    return (yield* work.tx.tell(draftFile.saved, { draft: draft.draft_id, artifact: row.id, revision, before })) === 1
   return (
-    (await (isBeside
+    (yield* isBeside
       ? work.tx.tell(artifact.savedBeside, { id: row.id, revision, before, number: held.number, settled })
       : work.tx.tell(artifact.saved, {
           id: row.id,
@@ -130,16 +137,16 @@ async function keepRevision(
           lease,
           number: held.number,
           settled,
-        }))) === 1
+        })) === 1
   )
-}
-async function write(
+})
+const write = Effect.fn('write')(function* (
   work: Work,
   opened: Opened,
   recorded: Recorded,
   plan: Omit<Plan, 'make' | 'judge' | 'endsSignature'>,
   settledOn: string | null,
-): Promise<Change> {
+): Effect.fn.Return<Change, Trouble> {
   const { held, row, agreed } = opened,
     { who } = work.asking,
     revision = held.revision + 1
@@ -160,7 +167,7 @@ async function write(
   }
   const { bytes, weight } = written(recorded)
   work.did(held, change, weight)
-  await work.tx.tell(changes.add, {
+  yield* work.tx.tell(changes.add, {
     artifact: row.id,
     branch: held.key.branch,
     revision,
@@ -180,21 +187,26 @@ async function write(
     edited: recorded.edits.length > 0,
     went: packedWays(opened.type.wentIn(recorded)),
   })
-  if (!(await keepRevision(work, opened, revision, settledOn))) throw new Error('Another server saved this version')
+  if (!(yield* keepRevision(work, opened, revision, settledOn))) throw new Error('Another server saved this version')
   return change
-}
+})
 
 const isDue = ({ settled_on: on }: Opened['row'], today: string): boolean => on === null || on < today
 const isOld = ({ row, held }: Opened, today: string): boolean => isDue(row, today) && held.revision === row.revision
-type By = () => Promise<Author>
-async function settleDay(work: Work, opened: Opened, by: By, now: string): Promise<void> {
+type By = () => Effect.Effect<Author, Trouble>
+const settleDay = Effect.fn('settleDay')(function* (
+  work: Work,
+  opened: Opened,
+  by: By,
+  now: string,
+): Effect.fn.Return<void, Trouble> {
   const { held } = opened,
     today = now.slice(0, 10),
     here = held.file.settle({ now, fresh: 'day', atMost: limits.work.onTheSpot })
   if (here.unfinished === true) held.file.takeBack({ undo: [], resultsBefore: here.before })
   const apart =
     here.unfinished === true
-      ? await calculated(
+      ? yield* calculated(
           work,
           opened,
           { edits: [], undo: [], touched: [], startsFrom: [] },
@@ -203,12 +215,12 @@ async function settleDay(work: Work, opened: Opened, by: By, now: string): Promi
         )
       : undefined
   if (isRefusal(apart)) {
-    await work.tx.tell(artifact.settled, { id: opened.row.id, on: today })
+    yield* work.tx.tell(artifact.settled, { id: opened.row.id, on: today })
     return
   }
   const settled = apart === undefined ? here : { after: apart.results, before: apart.resultsBefore, count: apart.moved }
   if (settled.after === undefined) {
-    await work.tx.tell(artifact.settled, { id: opened.row.id, on: today })
+    yield* work.tx.tell(artifact.settled, { id: opened.row.id, on: today })
     return
   }
   const recorded: Recorded = {
@@ -219,69 +231,91 @@ async function settleDay(work: Work, opened: Opened, by: By, now: string): Promi
     resultsBefore: settled.before,
     moved: settled.count,
   }
-  await write(
+  yield* write(
     work,
     opened,
     recorded,
-    { author: { ...(await by()), via: 'system' }, says: `Calculated for ${today}` },
+    { author: { ...(yield* by()), via: 'system' }, says: `Calculated for ${today}` },
     today,
   )
-}
-export async function freshen(work: Work, { row, draft }: About, by: By): Promise<boolean> {
-  const now = await zonedNow(work, row.workspace_id)
+})
+export const freshen = Effect.fn('freshen')(function* (
+  work: Work,
+  { row, draft }: About,
+  by: By,
+): Effect.fn.Return<boolean, Trouble> {
+  const now = yield* zonedNow(work, row.workspace_id)
   if (draft !== undefined || row.gone || row.signature === 'holds' || !isDue(row, now.slice(0, 10))) return false
-  const held = work.file(row.id, 'main', 'save')
-  if (isRefusal(held) || !isOld(held, now.slice(0, 10)) || (await claim(work, held)) !== undefined) return false
-  await settleDay(work, held, by, now)
-  await keepLinks(work, held)
-  await keepSearch(work, held)
+  const held = yield* work.file(row.id, 'main', 'save')
+  if (isRefusal(held) || !isOld(held, now.slice(0, 10)) || (yield* claim(work, held)) !== undefined) return false
+  yield* settleDay(work, held, by, now)
+  yield* keepLinks(work, held)
+  yield* keepSearch(work, held)
   return true
-}
-export async function asOfToday(work: Work, id: string, branch: string, author: Author): Promise<About | Refusal> {
-  const about = await work.about(id, branch)
-  return isRefusal(about) || !(await freshen(work, about, () => Promise.resolve(author)))
+})
+export const asOfToday = Effect.fn('asOfToday')(function* (
+  work: Work,
+  id: string,
+  branch: string,
+  author: Author,
+): Effect.fn.Return<About | Refusal, Trouble> {
+  const about = yield* work.about(id, branch)
+  return isRefusal(about) || !(yield* freshen(work, about, () => Effect.succeed(author)))
     ? about
-    : work.about(id, branch)
-}
+    : yield* work.about(id, branch)
+})
 const ending = 'This ended the digital signature that the file came with'
 const worded = (says: Plan['says']): string => (typeof says === 'string' ? says : says())
-export async function tellHistory(work: Work, opened: Opened, author: Author, says: string): Promise<Change | Refusal> {
+export const tellHistory = Effect.fn('tellHistory')(function* (
+  work: Work,
+  opened: Opened,
+  author: Author,
+  says: string,
+): Effect.fn.Return<Change | Refusal, Trouble> {
   return (
-    (await mayWrite(work, opened)) ??
-    write(
+    (yield* mayWrite(work, opened)) ??
+    (yield* write(
       work,
       opened,
       { edits: [], undo: [], touched: [], results: undefined, resultsBefore: undefined, moved: 0 },
       { author, says },
       null,
-    )
+    ))
   )
-}
-export async function endSignature(work: Work, opened: Opened, author: Author): Promise<Change | Refusal> {
-  const change = await tellHistory(work, opened, author, ending)
+})
+export const endSignature = Effect.fn('endSignature')(function* (
+  work: Work,
+  opened: Opened,
+  author: Author,
+): Effect.fn.Return<Change | Refusal, Trouble> {
+  const change = yield* tellHistory(work, opened, author, ending)
   if (isRefusal(change)) return change
-  await work.tx.tell(artifact.signatureEnded, { id: opened.row.id })
+  yield* work.tx.tell(artifact.signatureEnded, { id: opened.row.id })
   return change
-}
-export async function save(work: Work, opened: Opened, plan: Plan): Promise<Change | Refusal> {
+})
+export const save = Effect.fn('save')(function* (
+  work: Work,
+  opened: Opened,
+  plan: Plan,
+): Effect.fn.Return<Change | Refusal, Trouble> {
   const { held, row, draft } = opened,
-    now = await zonedNow(work, opened.row.workspace_id),
+    now = yield* zonedNow(work, opened.row.workspace_id),
     today = now.slice(0, 10)
-  const taken = await mayWrite(work, opened)
+  const taken = yield* mayWrite(work, opened)
   if (taken !== undefined) return taken
   const isWhole = draft === undefined && row.signature === 'holds'
   if (draft === undefined && !isWhole && isOld(opened, today))
-    await settleDay(work, opened, () => Promise.resolve(plan.author), now)
+    yield* settleDay(work, opened, () => Effect.succeed(plan.author), now)
   const cited = held.file.cites(),
     due = copiesDue(held.weightSinceCopy),
     { make } = plan,
     recorded =
       typeof make === 'function'
-        ? await made(work, opened, now, { ...plan, make })
-        : await wentBack(work, opened, now, make, plan.judge)
+        ? yield* made(work, opened, now, { ...plan, make })
+        : yield* wentBack(work, opened, now, make, plan.judge)
   if (isRefusal(recorded)) return recorded
   const ends = isWhole && recorded.edits.length > 0,
-    change = await write(
+    change = yield* write(
       work,
       opened,
       recorded,
@@ -290,19 +324,19 @@ export async function save(work: Work, opened: Opened, plan: Plan): Promise<Chan
     ),
     shut = ends ? plan.endsSignature(opened) : undefined
   if (shut !== undefined) return shut
-  if (ends) await work.tx.tell(artifact.signatureEnded, { id: row.id })
+  if (ends) yield* work.tx.tell(artifact.signatureEnded, { id: row.id })
   if (draft === undefined && row.type === 'pdf' && recorded.edits.some((item) => item.edit === 'bates')) {
     if (held.file.pdfBates === undefined) return refuse('unsupported', 'This PDF provider cannot reserve Bates labels')
-    const issue = await replaceBates(work, row.id, held.file.pdfBates())
+    const issue = yield* replaceBates(work, row.id, held.file.pdfBates())
     if (issue !== undefined) return issue
   }
-  const no = await keepSources(work, held.key, held.file.cites(), cited)
+  const no = yield* keepSources(work, held.key, held.file.cites(), cited)
   if (no !== undefined) return no
   if (draft === undefined) {
-    await keepLinks(work, opened)
-    await keepSearch(work, opened)
+    yield* keepLinks(work, opened)
+    yield* keepSearch(work, opened)
     if (held.revision % snapshotEvery === 0 || copiesDue(held.weightSinceCopy) > due)
-      await work.tx.tell(job.care, { id: freshId('j'), what: 'save a snapshot', about: row.id, seconds: 0 })
+      yield* work.tx.tell(job.care, { id: freshId('j'), what: 'save a snapshot', about: row.id, seconds: 0 })
   }
   return change
-}
+})

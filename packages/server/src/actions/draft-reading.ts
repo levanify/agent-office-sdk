@@ -1,5 +1,6 @@
+import type { Trouble } from '../artifacts/trouble.ts'
 import { byDefault, isRefusal, refuse, type Refusal } from '@office/core'
-import { Schema } from 'effect'
+import { Effect, Schema } from 'effect'
 import { mayOpenDraft, notThere } from '../access/roles.ts'
 import type { Elsewhere } from '../artifacts/merged-parts.ts'
 import type { About, Work } from '../artifacts/keeper.ts'
@@ -21,10 +22,20 @@ function decision(
   const { by, via, why, handedOverBy } = decisionBy({ person: who, agent: agent ?? undefined }, names)
   return { choice, decidedBy: by, decidedVia: via, ...(why === undefined ? {} : { decidedWhy: why, handedOverBy }) }
 }
-async function openTo(work: Work, files: readonly string[]): Promise<ReadonlySet<string>> {
-  const all = await Promise.all([...new Set(files)].map(async (file) => ({ file, about: await work.about(file) })))
+const openTo = Effect.fn('openTo')(function* (
+  work: Work,
+  files: readonly string[],
+): Effect.fn.Return<ReadonlySet<string>, Trouble> {
+  const all = yield* Effect.all(
+    [...new Set(files)].map((file) =>
+      Effect.gen(function* () {
+        return { file, about: yield* work.about(file) }
+      }),
+    ),
+    { concurrency: 'unbounded' },
+  )
   return new Set(all.flatMap(({ file, about }) => (isRefusal(about) || about.role === undefined ? [] : [file])))
-}
+})
 const placesIn = ({ shown }: ReviewItem | Held): readonly Elsewhere[] =>
   Schema.decodeUnknownSync(
     Schema.Struct({
@@ -66,19 +77,19 @@ interface Asked {
   readonly after?: string | undefined
   readonly limit: number
 }
-async function heldIn(
+const heldIn = Effect.fn('heldIn')(function* (
   work: Work,
   opened: About,
   draft: string,
   item: string,
   { after = '0', limit }: Asked,
-): Promise<Answer['body'] | Refusal> {
+): Effect.fn.Return<Answer['body'] | Refusal, Trouble> {
   const from = Number(after),
     found = Number.isSafeInteger(from)
-      ? await work.tx.all(reviewItem.rest, { id: item, draft, artifact: opened.row.id, after: from, most: limit + 1 })
+      ? yield* work.tx.all(reviewItem.rest, { id: item, draft, artifact: opened.row.id, after: from, most: limit + 1 })
       : [],
     page = found.slice(0, limit),
-    open = await openTo(work, filesNamed(page)),
+    open = yield* openTo(work, filesNamed(page)),
     last = page.at(-1)
   if (last === undefined)
     return refuse(
@@ -91,35 +102,33 @@ async function heldIn(
     clashes: page.map((one) => ({ ...shownTo(one, open), item, why: one.why })),
     ...(found.length > limit ? { next: String(last.number) } : {}),
   }
-}
-export async function readDraft(
+})
+export const readDraft = Effect.fn('readDraft')(function* (
   work: Work,
   call: Call,
   opened: About,
   asked: Asked,
-): Promise<Answer['body'] | Refusal> {
+): Effect.fn.Return<Answer['body'] | Refusal, Trouble> {
   const { draft: id, place } = asked
   if (id === undefined) return refuse('invalid', 'Name the "draft"')
-  const its = await work.tx.one(draft.one, { id }),
+  const its = yield* work.tx.one(draft.one, { id }),
     no = mayOpenDraft(its, opened),
     file = opened.row.id
   if (no !== undefined || its === undefined) return no ?? notThere()
-  if (place !== undefined) return heldIn(work, opened, id, place, asked)
+  if (place !== undefined) return yield* heldIn(work, opened, id, place, asked)
   const versions: ReviewedVersion[] = []
-  const all = await work.tx.all(reviewItem.of, { draft: id }),
-    handed = await handoverOf(work, its),
+  const all = yield* work.tx.all(reviewItem.of, { draft: id }),
+    handed = yield* handoverOf(work, its),
     inFile = all.filter((i) => i.artifact_id === file),
     items = inFile.filter((i) => i.place !== agreedPlace),
     alsoIn: object[] = [],
     notes: string[] = []
   const names = new Map(
-    (
-      await work.tx.all(person.some, {
-        ids: [...new Set(inFile.flatMap((i) => [i.decided_by ?? [], i.by_agent?.handedBy ?? []].flat()))],
-      })
-    ).map((p) => [p.id, p.name]),
+    (yield* work.tx.all(person.some, {
+      ids: [...new Set(inFile.flatMap((i) => [i.decided_by ?? [], i.by_agent?.handedBy ?? []].flat()))],
+    })).map((p) => [p.id, p.name]),
   )
-  for (const { artifact_id: other, revision } of await work.tx.all(draftFile.of, { draft: id })) {
+  for (const { artifact_id: other, revision } of yield* work.tx.all(draftFile.of, { draft: id })) {
     const by =
       other === file
         ? inFile.find((i) => i.place === agreedPlace && i.based_on === agreedAt(revision))?.decided_by
@@ -127,7 +136,7 @@ export async function readDraft(
     if (by !== undefined && by !== null)
       notes.push(`${names.get(by) ?? 'Somebody'} agreed to what the draft does in this file`)
     const open = all.filter((i) => i.artifact_id === other && i.choice === null).length,
-      about = other === file ? undefined : await work.about(other),
+      about = other === file ? undefined : yield* work.about(other),
       isShut = about !== undefined && (isRefusal(about) || mayOpenDraft(its, about) !== undefined)
     if (isShut && !notes.includes(anotherFile)) notes.push(anotherFile)
     if (other === file) versions.push({ id: file, revision, fileRevision: opened.row.revision })
@@ -137,7 +146,7 @@ export async function readDraft(
       alsoIn.push({ ...pair, title: about.row.title, open })
     }
   }
-  const open = await openTo(work, filesNamed(items))
+  const open = yield* openTo(work, filesNamed(items))
   return {
     review: reviewOf(id, versions),
     title: opened.row.title,
@@ -159,4 +168,4 @@ export async function readDraft(
         : { suggests: i.suggestion.choice, suggestsWhy: i.suggestion.why, suggestedBy: i.suggestion.by }),
     })),
   }
-}
+})

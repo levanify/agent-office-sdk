@@ -1,3 +1,5 @@
+import { Effect } from 'effect'
+import type { Trouble } from '../artifacts/trouble.ts'
 import { isRefusal, type Refusal } from '@office/core'
 import { Hono, type Context } from 'hono'
 import { inWords } from '../access/day-in-words.ts'
@@ -21,65 +23,74 @@ export function movingPages(doors: Doors): Hono {
     { settings } = doors
   const bad = (no: Refusal | undefined) =>
     no === undefined ? undefined : html`<p class="bad" role="alert">${no.message}</p>`
-  const shows = async (c: Context, run: (key: string) => Promise<Refusal | undefined>): Promise<Response> => {
-    const key = cookieKey(c, doors),
-      me = key === undefined ? undefined : await settings.me(key)
-    if (key === undefined || me === undefined || isRefusal(me)) return toSignIn(c, at)
-    const { name, id } = me.organisation
-    if (!me.administrator)
-      return page(c, 'Only an administrator can do this', html`<p>Ask an administrator of ${name}.</p>`, {
-        status: 403,
-      })
-    const no = await run(key),
-      its = await settings.movesFrom(key),
-      status = no === undefined ? 200 : 403
-    if (isRefusal(its)) return toSignIn(c, at)
-    if (its.from !== undefined)
+  const shows = (
+    c: Context,
+    run: (key: string) => Effect.Effect<Refusal | undefined, Trouble>,
+  ): Effect.Effect<Response, Trouble> =>
+    Effect.gen(function* () {
+      const key = cookieKey(c, doors),
+        me = key === undefined ? undefined : yield* settings.me(key)
+      if (key === undefined || me === undefined || isRefusal(me)) return toSignIn(c, at)
+      const { name, id } = me.organisation
+      if (!me.administrator)
+        return page(c, 'Only an administrator can do this', html`<p>Ask an administrator of ${name}.</p>`, {
+          status: 403,
+        })
+      const no = yield* run(key),
+        its = yield* settings.movesFrom(key),
+        status = no === undefined ? 200 : 403
+      if (isRefusal(its)) return toSignIn(c, at)
+      if (its.from !== undefined)
+        return page(
+          c,
+          `${name} will move`,
+          html`${bad(no)}
+            <p>
+              From ${inWords(its.from)} on, the person who looks after this server can make the copy. Give them this ID:
+              <b>${id}</b>
+            </p>
+            <p>
+              Everybody sees a note about it until then. While the copy is made nobody can open ${name}. It opens again
+              on the new server.
+            </p>
+            <form method="post" action="${at}/cancel"><button>Do not move</button></form>
+            <p><a href="/">Back to the files</a></p>`,
+          { status },
+        )
       return page(
         c,
-        `${name} will move`,
+        `Move ${name} to another server`,
         html`${bad(no)}
           <p>
-            From ${inWords(its.from)} on, the person who looks after this server can make the copy. Give them this ID:
-            <b>${id}</b>
+            Everything goes along: files with their history, folders, and who may open them. The new server has to know
+            the same people: connect it to the same Agent Access.
           </p>
-          <p>
-            Everybody sees a note about it until then. While the copy is made nobody can open ${name}. It opens again on
-            the new server.
-          </p>
-          <form method="post" action="${at}/cancel"><button>Do not move</button></form>
+          <p>${aboutFiles}. If there are such files, their owners have 7 days before the copy can be made.</p>
+          <form method="post" action="${at}">
+            <label
+              >The code of the new server<textarea name="code" rows="6" autocomplete="off" required></textarea></label
+            ><button>Ask for the move</button>
+          </form>
           <p><a href="/">Back to the files</a></p>`,
         { status },
       )
-    return page(
-      c,
-      `Move ${name} to another server`,
-      html`${bad(no)}
-        <p>
-          Everything goes along: files with their history, folders, and who may open them. The new server has to know
-          the same people: connect it to the same Agent Access.
-        </p>
-        <p>${aboutFiles}. If there are such files, their owners have 7 days before the copy can be made.</p>
-        <form method="post" action="${at}">
-          <label>The code of the new server<textarea name="code" rows="6" autocomplete="off" required></textarea></label
-          ><button>Ask for the move</button>
-        </form>
-        <p><a href="/">Back to the files</a></p>`,
-      { status },
-    )
-  }
-  app.get(at, (c) => shows(c, () => Promise.resolve(undefined)))
+    })
+  app.get(at, (c) => shows(c, () => Effect.undefined))
   app.post(at, (c) =>
-    shows(c, async (key) => {
-      const done = await settings.askToMove(key, (await formOf(c)).get('code') ?? '', doors.now())
-      return isRefusal(done) ? done : undefined
-    }),
+    shows(c, (key) =>
+      Effect.gen(function* () {
+        const done = yield* settings.askToMove(key, (yield* formOf(c)).get('code') ?? '', doors.now())
+        return isRefusal(done) ? done : undefined
+      }),
+    ),
   )
   app.post(`${at}/cancel`, (c) =>
-    shows(c, async (key) => {
-      const done = await settings.cancelMove(key)
-      return isRefusal(done) ? done : undefined
-    }),
+    shows(c, (key) =>
+      Effect.gen(function* () {
+        const done = yield* settings.cancelMove(key)
+        return isRefusal(done) ? done : undefined
+      }),
+    ),
   )
   return app
 }

@@ -1,14 +1,10 @@
+import { Effect } from 'effect'
+import type { Trouble } from './trouble.ts'
+import { NeedsWorker } from './signals.ts'
 import { isRefusal, type Refusal } from '@office/core'
 import { freshId } from '../store/together/transaction.ts'
 import type { Apart, Gathered } from './requested-files.ts'
 import type { TaskName, Workshop } from './workbench.ts'
-export class NeedsWorker extends Error {
-  readonly go: () => Promise<void>
-  constructor(go: () => Promise<void>) {
-    super('This is worked out apart from the open files')
-    this.go = go
-  }
-}
 type Results = { readonly [K in TaskName]: Map<string, Apart<K> | Refusal> }
 export class WorkedOut {
   readonly newDraft = freshId('d')
@@ -46,21 +42,25 @@ export class WorkedOut {
   done<K extends TaskName>(name: K, which: string): Apart<K> | Refusal | undefined {
     return this.#results[name].get(which)
   }
-  async of<K extends TaskName>(
+  of<K extends TaskName>(
     name: K,
     which: string,
-    gather: () => Promise<Gathered<K> | Refusal>,
+    gather: () => Effect.Effect<Gathered<K> | Refusal, Trouble>,
     whose: readonly string[],
-  ): Promise<Apart<K> | Refusal> {
-    const results = this.#results[name],
-      there = results.get(which)
-    if (there !== undefined) return there
-    const gathered = await gather()
-    if (isRefusal(gathered)) return gathered
-    const { takes, revision } = gathered
-    throw new NeedsWorker(async () => {
-      const made = await this.#workshop.run(name, takes, whose)
-      results.set(which, isRefusal(made) ? made : { made, revision })
+  ): Effect.Effect<Apart<K> | Refusal, Trouble> {
+    return Effect.gen({ self: this }, function* () {
+      const results = this.#results[name],
+        there = results.get(which)
+      if (there !== undefined) return there
+      const gathered = yield* gather()
+      if (isRefusal(gathered)) return gathered
+      const { takes, revision } = gathered
+      return yield* new NeedsWorker({ go:
+        Effect.gen({ self: this }, function* () {
+          const made = yield* this.#workshop.run(name, takes, whose)
+          results.set(which, isRefusal(made) ? made : { made, revision })
+        }) }
+      )
     })
   }
 }

@@ -1,33 +1,50 @@
+import { Effect } from 'effect'
+import type { Trouble } from '../artifacts/trouble.ts'
+import { reporting } from '../store/db/trouble.ts'
+import { Going } from '../store/together/going.ts'
 import type { Database, Taken } from '../store/together/transaction.ts'
 
-export interface LaneOptions { readonly database: Database; readonly kinds: readonly string[]; readonly one: (taken: Taken) => Promise<void>; readonly report: (error: unknown) => void }
+export interface LaneOptions {
+  readonly database: Database
+  readonly kinds: readonly string[]
+  readonly one: (taken: Taken) => Effect.Effect<void, Trouble>
+  readonly report: (error: unknown) => void
+}
 export class Lane {
   readonly #its: LaneOptions
-  #running: Promise<number> | undefined
+  readonly #running = new Going<number, Trouble>()
   #again = false
-  #first: (() => Promise<void>) | undefined
-  constructor(its: LaneOptions) { this.#its = its }
+  #first: (() => Effect.Effect<void, Trouble>) | undefined
+  constructor(its: LaneOptions) {
+    this.#its = its
+  }
 
-  run(first?: () => Promise<void>): Promise<number> {
-    this.#first = first ?? this.#first
-    this.#again = true
-    this.#running ??= this.#drain().finally(() => { this.#running = undefined })
-    return this.#running
+  run(first?: () => Effect.Effect<void, Trouble>): Effect.Effect<number, Trouble> {
+    return Effect.suspend(() => {
+      this.#first = first ?? this.#first
+      this.#again = true
+      return this.#running.join('all', this.#drain())
+    })
   }
-  async #drain(): Promise<number> {
-    const { database, kinds } = this.#its
-    let done = 0
-    while (this.#again) {
-      const first = this.#first
-      this.#again = false
-      this.#first = undefined
-      await first?.()
-      for (let taken = await database.nextJob(kinds); taken !== undefined; taken = await database.nextJob(kinds)) { await this.#one(taken); done++ }
-    }
-    return done
+  #drain(): Effect.Effect<number, Trouble> {
+    return Effect.gen({ self: this }, function* () {
+      const { database, kinds } = this.#its
+      let done = 0
+      while (this.#again) {
+        const first = this.#first
+        this.#again = false
+        this.#first = undefined
+        if (first !== undefined) yield* first()
+        for (let taken = yield* database.nextJob(kinds); taken !== undefined; taken = yield* database.nextJob(kinds)) {
+          yield* this.#one(taken)
+          done++
+        }
+      }
+      return done
+    })
   }
-  async #one(taken: Taken): Promise<void> {
+  #one(taken: Taken): Effect.Effect<void, Trouble> {
     const { database, one, report } = this.#its
-    try { await one(taken); await database.finish(taken) } catch (error) { report(error) }
+    return Effect.asVoid(reporting(report)(Effect.andThen(one(taken), database.finish(taken))))
   }
 }

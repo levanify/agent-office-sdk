@@ -1,4 +1,6 @@
-import { Result } from 'effect'
+import { aside } from '../store/together/going.ts'
+import type { Trouble } from '../artifacts/trouble.ts'
+import { Effect, Result } from 'effect'
 import { closingFor, type Closing } from './closing.ts'
 import {
   readAs,
@@ -40,7 +42,7 @@ export class Connection {
   #key: string | undefined
   #isSilent = true
   #here: Here | undefined
-  #entering: Promise<unknown> = Promise.resolve()
+  #entering: Effect.Effect<unknown, Trouble> = Effect.void
   #watcher: Watcher | undefined
   #role: Role | undefined
   #title = ''
@@ -83,7 +85,7 @@ export class Connection {
       },
     )
   }
-  settled(): Promise<void> {
+  settled(): Effect.Effect<void, Trouble> {
     return this.#heard.settled()
   }
   tell(message: FromServer): void {
@@ -113,98 +115,108 @@ export class Connection {
     this.#rooms.left(this, this.#here, lastHeard)
   }
 
-  async #hear(text: string, arrival: Arrival): Promise<void> {
-    if (this.#closed) return
-    const read = readAs(FromBrowser, jsonFrom(text))
-    if (Result.isFailure(read)) {
-      this.end()
-      return
-    }
-    const message = read.success
-    if (message.kind === 'hello' || message.kind === 'watch') {
-      if (!this.#isSilent) return
-      this.#isSilent = false
-      await (message.kind === 'hello' ? this.#hello(message) : this.#watch(message.ticket))
-      return
-    }
-    const here = this.#here
-    if (here === undefined) {
-      this.end()
-      return
-    }
-    switch (message.kind) {
-      case 'change':
-        await this.#change(here, message, arrival)
-        break
-      case 'hold':
-        await this.#hold(here, message.turn, message.place)
-        break
-      case 'release':
-        this.#rooms.letGo(here, `${here.id}/${message.turn}`)
-        break
-      case 'here':
-        this.#place = message.place.slice(0, 500)
-        this.#rooms.tellPeople(here)
-        break
-    }
-  }
-  async #watch(ticket: string): Promise<void> {
-    const key = await this.#take(ticket)
-    if (key === undefined) {
-      this.close({ why: 'no_access' })
-      return
-    }
-    this.#watcher = this.#rooms.watcher(key, {
-      began: () => {
-        this.say({ kind: 'watching', nowEvery })
-      },
-      changed: (workspaces) => {
-        this.say({ kind: 'files', workspaces })
-      },
-      ended: () => {
-        this.close({ why: 'no_access' })
-      },
+  #hear(text: string, arrival: Arrival): Effect.Effect<void, Trouble> {
+    return Effect.gen({ self: this }, function* () {
+      if (this.#closed) return
+      const read = readAs(FromBrowser, jsonFrom(text))
+      if (Result.isFailure(read)) {
+        this.end()
+        return
+      }
+      const message = read.success
+      if (message.kind === 'hello' || message.kind === 'watch') {
+        if (!this.#isSilent) return
+        this.#isSilent = false
+        yield* message.kind === 'hello' ? this.#hello(message) : this.#watch(message.ticket)
+        return
+      }
+      const here = this.#here
+      if (here === undefined) {
+        this.end()
+        return
+      }
+      switch (message.kind) {
+        case 'change':
+          yield* this.#change(here, message, arrival)
+          break
+        case 'hold':
+          yield* this.#hold(here, message.turn, message.place)
+          break
+        case 'release':
+          this.#rooms.letGo(here, `${here.id}/${message.turn}`)
+          break
+        case 'here':
+          this.#place = message.place.slice(0, 500)
+          this.#rooms.tellPeople(here)
+          break
+      }
     })
-    await this.#watcher.look(this.#rooms.now)
   }
-  async #take(ticket: string): Promise<string | undefined> {
-    const key = await this.#rooms.tickets.take(ticket)
-    if (this.#closed || key === undefined || this.#rooms.hasTooManyLines(key)) return undefined
-    this.#key = key
-    return key
+  #watch(ticket: string): Effect.Effect<void, Trouble> {
+    return Effect.gen({ self: this }, function* () {
+      const key = yield* this.#take(ticket)
+      if (key === undefined) {
+        this.close({ why: 'no_access' })
+        return
+      }
+      this.#watcher = this.#rooms.watcher(key, {
+        began: () => {
+          this.say({ kind: 'watching', nowEvery })
+        },
+        changed: (workspaces) => {
+          this.say({ kind: 'files', workspaces })
+        },
+        ended: () => {
+          this.close({ why: 'no_access' })
+        },
+      })
+      yield* this.#watcher.look(this.#rooms.now)
+    })
   }
-  async #hello(message: Extract<FromBrowser, { readonly kind: 'hello' }>): Promise<void> {
-    const key = await this.#take(message.ticket)
-    if (key === undefined) {
-      this.close({ why: 'no_access' })
-      return
-    }
-    const entering = this.#enter(key, message.id, message.draft ?? 'main', message.revision, message.connection)
-    this.#entering = entering
-    const no = await entering
-    if (no !== undefined) this.#shut(no)
+  #take(ticket: string): Effect.Effect<string | undefined, Trouble> {
+    return Effect.gen({ self: this }, function* () {
+      const key = yield* this.#rooms.tickets.take(ticket)
+      if (this.#closed || key === undefined || this.#rooms.hasTooManyLines(key)) return undefined
+      this.#key = key
+      return key
+    })
   }
-  async #enter(
+  #hello(message: Extract<FromBrowser, { readonly kind: 'hello' }>): Effect.Effect<void, Trouble> {
+    return Effect.gen({ self: this }, function* () {
+      const key = yield* this.#take(message.ticket)
+      if (key === undefined) {
+        this.close({ why: 'no_access' })
+        return
+      }
+      const entering = this.#enter(key, message.id, message.draft ?? 'main', message.revision, message.connection)
+      this.#entering = entering
+      const no = yield* entering
+      if (no !== undefined) this.#shut(no)
+    })
+  }
+  #enter(
     key: string,
     artifact: string,
     branch: string,
     revision: number | undefined,
     before?: string,
-  ): Promise<Refusal | undefined> {
-    const answer = await this.#rooms.look(
-      key,
-      artifact,
-      branch,
-      (opened, who, missed) => {
-        const id = before?.startsWith(`${who.session_id}:`) === true ? before : `${who.session_id}:${freshId('n')}`
-        this.#rooms.takesOver(this, id)
-        this.#here = { artifact, branch, key, who, id }
-        this.#revision = revision ?? -1
-        this.#welcome(opened, missed)
-      },
-      revision,
-    )
-    return isRefusal(answer) ? answer : undefined
+  ): Effect.Effect<Refusal | undefined, Trouble> {
+    return Effect.gen({ self: this }, function* () {
+      const answer = yield* this.#rooms.look(
+        key,
+        artifact,
+        branch,
+        (opened, who, missed) => {
+          const id = before?.startsWith(`${who.session_id}:`) === true ? before : `${who.session_id}:${freshId('n')}`
+          this.#rooms.takesOver(this, id)
+          this.#here = { artifact, branch, key, who, id }
+          this.#revision = revision ?? -1
+          this.#welcome(opened, missed)
+        },
+        revision,
+      )
+      return isRefusal(answer) ? answer : undefined
+    })
   }
   sayNow(): void {
     if (this.#watcher !== undefined) this.say({ kind: 'now' })
@@ -225,48 +237,52 @@ export class Connection {
     this.#unsure++
     this.#carefully(this.check(1))
   }
-  #carefully(work: Promise<void> | undefined): void {
-    work?.catch((error: unknown) => {
-      const { report } = this.#rooms.world
-      report(error)
-      this.end()
-    })
+  #carefully(work: Effect.Effect<void, Trouble> | undefined): void {
+    if (work === undefined) return
+    const { report } = this.#rooms.world,
+      failed = (error: unknown): void => {
+        report(error)
+        this.end()
+      }
+    aside(failed, work)
   }
-  async check(sure = 0): Promise<void> {
-    if (this.#watcher !== undefined) {
-      await this.#watcher.ask(this.#rooms.now)
-      return
-    }
-    await this.#entering
-    const { here } = this
-    if (here === undefined) {
-      this.#unsure -= sure
-      return
-    }
-    const no = await this.#rooms.look(
-      here.key,
-      here.artifact,
-      here.branch,
-      (opened, _who, missed) => {
+  check(sure = 0): Effect.Effect<void, Trouble> {
+    return Effect.gen({ self: this }, function* () {
+      if (this.#watcher !== undefined) {
+        yield* this.#watcher.ask(this.#rooms.now)
+        return
+      }
+      yield* this.#entering
+      const { here } = this
+      if (here === undefined) {
         this.#unsure -= sure
-        if (this.#unsure !== 0) return
-        if (opened.role !== this.#role || opened.row.title !== this.#title)
-          this.#welcome(
-            opened,
-            missed?.filter((c) => c.revision > this.#revision),
-          )
-        const later = this.#later
-        this.#later = []
-        for (const go of later) go()
-        if (opened.held.revision !== this.#revision)
-          this.#welcome(
-            opened,
-            missed?.filter((c) => c.revision > this.#revision),
-          )
-      },
-      this.#revision,
-    )
-    if (isRefusal(no)) this.#shut(no)
+        return
+      }
+      const no = yield* this.#rooms.look(
+        here.key,
+        here.artifact,
+        here.branch,
+        (opened, _who, missed) => {
+          this.#unsure -= sure
+          if (this.#unsure !== 0) return
+          if (opened.role !== this.#role || opened.row.title !== this.#title)
+            this.#welcome(
+              opened,
+              missed?.filter((c) => c.revision > this.#revision),
+            )
+          const later = this.#later
+          this.#later = []
+          for (const go of later) go()
+          if (opened.held.revision !== this.#revision)
+            this.#welcome(
+              opened,
+              missed?.filter((c) => c.revision > this.#revision),
+            )
+        },
+        this.#revision,
+      )
+      if (isRefusal(no)) this.#shut(no)
+    })
   }
   #shut(no: Refusal): void {
     this.close(closingFor(no))
@@ -350,47 +366,51 @@ export class Connection {
       ...(turn === undefined ? {} : { yours: turn }),
     })
   }
-  async #change(
+  #change(
     here: Here,
     message: Extract<FromBrowser, { readonly kind: 'change' }>,
     arrival: Arrival,
-  ): Promise<void> {
-    this.#turns.set(message.changeId, message.turn)
-    const answer = await this.#rooms.work(here.key, here.artifact, here.branch, 'save', (work) =>
-      saveLive(work, { artifact: here.artifact, branch: here.branch, connection: here.id }, message, arrival),
-    )
-    if (isRefusal(answer)) {
-      this.#turns.delete(message.changeId)
-      if (['no_session', 'closed', 'not_found', 'again'].includes(answer.refused)) {
-        this.#shut(answer)
+  ): Effect.Effect<void, Trouble> {
+    return Effect.gen({ self: this }, function* () {
+      this.#turns.set(message.changeId, message.turn)
+      const answer = yield* this.#rooms.work(here.key, here.artifact, here.branch, 'save', (work) =>
+        saveLive(work, { artifact: here.artifact, branch: here.branch, connection: here.id }, message, arrival),
+      )
+      if (isRefusal(answer)) {
+        this.#turns.delete(message.changeId)
+        if (['no_session', 'closed', 'not_found', 'again'].includes(answer.refused)) {
+          this.#shut(answer)
+          return
+        }
+        this.say({ kind: 'refused', turn: message.turn, refused: answer.refused, message: answer.message })
+      } else if (answer.before) {
+        this.#turns.delete(message.changeId)
+        const role = this.#role ?? 'viewer',
+          recorded = answer.file.changeFor(answer.change.recorded, role)
+        if (recorded !== 'open it again')
+          this.say({
+            kind: 'changed',
+            change: this.#shown(here, role, { ...answer.change, recorded }),
+            yours: message.turn,
+          })
+      }
+    })
+  }
+  #hold(here: Here, turn: number, text: string): Effect.Effect<void, Trouble> {
+    return Effect.gen({ self: this }, function* () {
+      const answer = yield* this.#rooms.hold(here, `${here.id}/${turn}`, placeFrom(text))
+      if (answer === undefined) {
+        this.say({ kind: 'held', turn })
         return
       }
-      this.say({ kind: 'refused', turn: message.turn, refused: answer.refused, message: answer.message })
-    } else if (answer.before) {
-      this.#turns.delete(message.changeId)
-      const role = this.#role ?? 'viewer',
-        recorded = answer.file.changeFor(answer.change.recorded, role)
-      if (recorded !== 'open it again')
-        this.say({
-          kind: 'changed',
-          change: this.#shown(here, role, { ...answer.change, recorded }),
-          yours: message.turn,
-        })
-    }
-  }
-  async #hold(here: Here, turn: number, text: string): Promise<void> {
-    const answer = await this.#rooms.hold(here, `${here.id}/${turn}`, placeFrom(text))
-    if (answer === undefined) {
-      this.say({ kind: 'held', turn })
-      return
-    }
-    this.say({
-      kind: 'refused',
-      turn,
-      refused: answer.refused,
-      message: answer.message,
-      place: text,
-      ...(answer.by === undefined ? {} : { by: answer.by }),
+      this.say({
+        kind: 'refused',
+        turn,
+        refused: answer.refused,
+        message: answer.message,
+        place: text,
+        ...(answer.by === undefined ? {} : { by: answer.by }),
+      })
     })
   }
 }
