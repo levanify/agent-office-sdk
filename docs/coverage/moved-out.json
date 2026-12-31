@@ -599,7 +599,7 @@
     {
       "path": "packages/checks/factory/expanded/catalog-digests.data.ts",
       "before": "bb816e45303f90796874dadfdfd1f90a71cef0b5ee81472b41d5c95c314dbb62",
-      "now": "d0cdeb6c0bc74038edba896f92d7b33912f32a6cc273a6d29b5d3bd49a540db8"
+      "now": "f84e21ebeafc3195f623e4c018f1a6f2ad00e5d58ba6342dfa27877bc53d054f"
     },
     {
       "path": "packages/checks/factory/expanded/catalog.ts",
@@ -1869,7 +1869,7 @@
     {
       "path": "packaging/image-archives.ts",
       "before": "926a83b9fb3f0fe2616093dc9dd76c5335c82d8200014dbf323b4ca509f59fb2",
-      "now": "f4ef54687a1f30021ea87385400c41891a9b5336aaa2bbaa4934906a07cbfb04"
+      "now": "acad149f33827b7a2f9aa3e10d4c10881ee3921feff24304b4d8b9b0c0490b08"
     },
     {
       "path": "packaging/image-tag.mjs",
