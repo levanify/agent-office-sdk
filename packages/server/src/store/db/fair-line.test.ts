@@ -1,3 +1,4 @@
+import { Effect } from 'effect'
 import { expect, it } from 'vitest'
 import { FairLine, sharesOf } from './fair-line.ts'
 
@@ -6,9 +7,11 @@ async function orderOf(asking: readonly (readonly string[])[], perOrganisation: 
     went: string[] = [],
     running: (() => void)[] = []
   const all = asking.map(async (path) => {
-    const done = await line.turn(path)
+    const done = await Effect.runPromise(line.turn(path))
     went.push(path.join(' '))
-    running.push(done)
+    running.push(() => {
+      Effect.runSync(done)
+    })
   })
   while (went.length < asking.length || running.length > 0) {
     await Promise.resolve()

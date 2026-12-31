@@ -1,3 +1,4 @@
+import { Effect } from 'effect'
 import { NeedsRoom } from './signals.ts'
 import { isRefusal } from '@office/core'
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
@@ -13,7 +14,7 @@ describe('the memory of the files that are open', () => {
   let type: Served, open: OpenFiles, used: number, now: number, pauses: number, afterPause: () => void
   const shown = new Set<string>()
   beforeAll(async () => {
-    const found = (await joinedTypes(new URL('../../../draw/fonts/', import.meta.url))).find(
+    const found = (await Effect.runPromise(joinedTypes(new URL('../../../draw/fonts/', import.meta.url)))).find(
       (t) => t.name === 'document',
     )
     if (found === undefined) throw new Error('There are no documents here')
@@ -34,12 +35,12 @@ describe('the memory of the files that are open', () => {
         neededFor: (weight) => ({ server: weight * 10, workers: undefined }),
         now: () => now,
         used: () => used,
-        others: () => Promise.resolve(),
-        pause: () => {
-          pauses++
-          afterPause()
-          return Promise.resolve()
-        },
+        others: () => Effect.void,
+        pause: () =>
+          Effect.sync(() => {
+            pauses++
+            afterPause()
+          }),
       },
       (name) => shown.has(name),
     )
@@ -103,7 +104,7 @@ describe('the memory of the files that are open', () => {
     afterPause = () => {
       if (pauses === 3) used = 200e6
     }
-    expect(await open.room(100e6)).toBe(true)
+    expect(await Effect.runPromise(open.room(100e6))).toBe(true)
     expect(pauses).toBe(3)
     expect(opens('o', 'a', 100e6, 1)).toBe('o/a/main')
   })
@@ -117,11 +118,11 @@ describe('the memory of the files that are open', () => {
     opens('o', 'a', 100e6, 1)
     opens('o', 'b', 100e6, 2)
     used = 450e6
-    expect(await open.room(100e6)).toBe(false)
+    expect(await Effect.runPromise(open.room(100e6))).toBe(false)
     expect(pauses).toBe(100)
     expect(open.names()).toEqual(['o/b/main'])
     shown.add('o/b/main')
-    expect(await open.room(100e6)).toBe(false)
+    expect(await Effect.runPromise(open.room(100e6))).toBe(false)
     expect(open.names()).toEqual(['o/b/main'])
   })
   it('T06 says after a minute that the server is too busy for this file, and starts again when it was opened [cap:WORK-H1]', () => {

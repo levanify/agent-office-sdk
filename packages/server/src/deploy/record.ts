@@ -8,13 +8,16 @@ export interface RecordPlace {
   readonly generationFile: string
   readonly announced: string
 }
+export interface OwnRecord extends RecordPlace {
+  readonly outside: Omit<OutsidePlace, 'bucket'>
+}
 export const recordOf = ({
   files,
   record = `${resolve(files)}-record`,
 }: {
   readonly files: string
   readonly record?: string | undefined
-}): RecordPlace => ({
+}): OwnRecord => ({
   folder: record,
   outside: { list: join(record, 'taken-away.txt'), number: join(files, 'last-taken-away') },
   generationFile: join(record, 'generation'),

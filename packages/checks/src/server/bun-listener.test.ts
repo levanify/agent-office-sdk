@@ -1,26 +1,28 @@
 import { once } from 'node:events'
 import { expect, it } from 'vitest'
-import { Result, Schema } from 'effect'
-import { taking, readAs } from '@office/core'
+import type { Listening } from '@office/server'
 import { makePlace, openOffice } from './test-office.ts'
 
 it('V01 reports the actual peer and open live lines to the hosting application [cap:WORK-H4]', async () => {
   const place = await makePlace()
-  const counters = taking({
-    peerAddress: Schema.String,
-    pendingRequests: Schema.Finite,
-    pendingWebSockets: Schema.Finite,
-  })
+  let now: Listening | undefined
   const office = openOffice(place, {
-    morePages: (app) => {
-      app.get('/local-counts', (c) => {
-        const result = readAs(counters, c.env)
-        return c.json(Result.isSuccess(result) ? result.success : null)
-      })
-    },
+    morePages: [
+      {
+        method: 'GET',
+        path: '/local-counts',
+        answer: (_request, peerAddress) =>
+          Response.json({
+            peerAddress,
+            pendingRequests: now?.pendingRequests,
+            pendingWebSockets: now?.pendingWebSockets,
+          }),
+      },
+    ],
   })
   try {
     const listening = await office.listen({ port: 0 })
+    now = listening
     const host = '127.0.0.1:' + String(listening.port)
     const counts = async (): Promise<unknown> =>
       (await fetch('http://' + host + '/local-counts', { headers: { 'x-forwarded-for': '192.0.2.10' } })).json()
@@ -39,6 +41,7 @@ it('V01 reports the actual peer and open live lines to the hosting application [
     await listening.close()
     await closed
     const again = await office.listen({ port: listening.port })
+    now = again
     expect(again.port).toBe(listening.port)
     expect(await counts()).toEqual(idle)
   } finally {
