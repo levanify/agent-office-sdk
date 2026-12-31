@@ -1,5 +1,4 @@
 import { Effect } from 'effect'
-import { readFile } from 'node:fs/promises'
 import {
   CannotStart,
   localFolder,
@@ -9,8 +8,9 @@ import {
   toolsInContainer,
   type PostgresTools,
   type RecordPlace,
-} from '@office/server'
-import { readSettings } from './settings.ts'
+} from '@office/server/effect'
+import { environment } from './environment.ts'
+import { readSettings, textOf } from './settings.ts'
 
 export interface Place extends RecordPlace {
   readonly owner: string
@@ -19,8 +19,9 @@ export interface Place extends RecordPlace {
   readonly address: string
   readonly tools: PostgresTools
 }
-export const placeHere = Effect.fn('placeHere')(function* () {
-  if (process.env['OFFICE_DATABASE'] === undefined) {
+export const placeHere: Effect.Effect<Place, CannotStart> = Effect.gen(function* () {
+  const here = yield* environment
+  if (here['OFFICE_DATABASE'] === undefined) {
     const files = `${localFolder()}files`
     return {
       ...(yield* startLocalDatabase()),
@@ -35,13 +36,11 @@ export const placeHere = Effect.fn('placeHere')(function* () {
     files,
     record,
     address,
-  } = yield* readSettings(
-    { ...process.env, OFFICE_LICENCE_FILE: undefined, OFFICE_TRIAL_FILE: undefined },
-    (path) => readFile(path, 'utf8'),
-    undefined,
-  )
+  } = yield* readSettings({ ...here, OFFICE_LICENCE_FILE: undefined, OFFICE_TRIAL_FILE: undefined }, textOf, undefined)
   if (typeof files !== 'string')
-    return yield* new CannotStart({ message: 'This command works with files in a folder, and here they are in a bucket. Back up the database with its own tools, and copy the bucket' }
-    )
+    return yield* new CannotStart({
+      message:
+        'This command works with files in a folder, and here they are in a bucket. Back up the database with its own tools, and copy the bucket',
+    })
   return { owner, password, files, address, tools: toolsBesideUs(owner), ...recordOf({ files, record }) }
 })

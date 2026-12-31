@@ -22,48 +22,48 @@ export function accessRoutes(doors: Doors): readonly Page[] {
     { method: everyMethod, path: '/access/*', answer: handled },
     get('/.well-known/*', handled),
     get('/v1/places', (ask) =>
-    Effect.gen(function* () {
-      const key = keyOf(ask, doors),
-        file = ask.query['file']
-      const found = isRefusal(key)
-        ? key
-        : yield* unlessShut(() =>
-            Effect.gen(function* () {
-              return {
-                places: yield* visitors.places(key),
-                ...(file === undefined ? {} : { holds: yield* visitors.placeOf(key, file) }),
-              }
-            }),
-          )
-      return answered(found)
-    }),
-  ),
-    post('/v1/places', (ask) =>
-    Effect.gen(function* () {
-      const key = keyOf(ask, doors),
-        chosen = yield* bodyAs(ask, Chosen)
-      if (isRefusal(key) || isRefusal(chosen))
-        return refused(isRefusal(key) ? key : isRefusal(chosen) ? chosen : refuse('invalid', ''))
-      const places = yield* unlessShut(() => visitors.places(key))
-      if (isRefusal(places)) return refused(places)
-      if (!places.some(({ id }) => id === chosen.id))
-        return refused(refuse('not_found', 'You do not belong to this organisation'))
-      return answered(true, { 'set-cookie': placeKept(doors, chosen.id) })
-    }),
-  ),
-    get('/v1/connecting', (ask) =>
-    Effect.gen(function* () {
-      const key = keyOf(ask, doors)
-      return answered(
-        isRefusal(key)
+      Effect.gen(function* () {
+        const key = keyOf(ask, doors),
+          file = ask.query['file']
+        const found = isRefusal(key)
           ? key
           : yield* unlessShut(() =>
               Effect.gen(function* () {
-                return yield* people.connecting(yield* visitors.person(key))
+                return {
+                  places: yield* visitors.places(key),
+                  ...(file === undefined ? {} : { holds: yield* visitors.placeOf(key, file) }),
+                }
               }),
-            ),
-      )
-    }),
-  ),
+            )
+        return answered(found)
+      }),
+    ),
+    post('/v1/places', (ask) =>
+      Effect.gen(function* () {
+        const key = keyOf(ask, doors),
+          chosen = yield* bodyAs(ask, Chosen)
+        if (isRefusal(key) || isRefusal(chosen))
+          return refused(isRefusal(key) ? key : isRefusal(chosen) ? chosen : refuse('invalid', ''))
+        const places = yield* unlessShut(() => visitors.places(key))
+        if (isRefusal(places)) return refused(places)
+        if (!places.some(({ id }) => id === chosen.id))
+          return refused(refuse('not_found', 'You do not belong to this organisation'))
+        return answered(true, { 'set-cookie': placeKept(doors, chosen.id) })
+      }),
+    ),
+    get('/v1/connecting', (ask) =>
+      Effect.gen(function* () {
+        const key = keyOf(ask, doors)
+        return answered(
+          isRefusal(key)
+            ? key
+            : yield* unlessShut(() =>
+                Effect.gen(function* () {
+                  return yield* people.connecting(yield* visitors.person(key))
+                }),
+              ),
+        )
+      }),
+    ),
   ]
 }

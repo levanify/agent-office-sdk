@@ -7,11 +7,8 @@ const text = (name: string): Effect.Effect<string | undefined> =>
 export const isolatedSockets = Effect.map(text('OFFICE_ISOLATED_WORKERS'), (said) =>
   said === undefined ? undefined : ['/workers/first/work', '/workers/second/work'],
 )
-export const engineOfSlot: Effect.Effect<EngineChoice | undefined> = Effect.map(
-  text('OFFICE_RUST_ENGINE'),
-  (given) => {
-    const said = given?.trim() ?? ''
-    return said === '' ? undefined : said === 'off' ? false : said
-  },
-)
+export const engineOfSlot: Effect.Effect<EngineChoice | undefined> = Effect.map(text('OFFICE_RUST_ENGINE'), (given) => {
+  const said = given?.trim() ?? ''
+  return said === '' ? undefined : said === 'off' ? false : said
+})
 export const passedOn = (): NodeJS.ProcessEnv => ({ ...process.env })

@@ -1,5 +1,6 @@
-import { signHostPerson, type HostPerson } from '@agent-access/client'
-import { Effect, Schema } from 'effect'
+import type { HostPerson } from '@agent-access/client'
+import { signHostPerson } from '@agent-access/client/effect'
+import { Effect, Redacted, Schema } from 'effect'
 
 export interface Person {
   readonly id: string
@@ -33,7 +34,7 @@ export class ExamplePeople {
         scopes: ['read', 'write'],
         organization: this.#its.organisation.id,
       })
-      const answer = yield* outside(() =>
+      const answer = yield* Effect.promise(() =>
         fetch(`${this.#office}/v1/me`, { headers: { authorization: `Bearer ${key}` } }),
       )
       if (!answer.ok) throw new Error(`Office refused the agent: ${yield* Effect.promise(() => answer.text())}`)
@@ -47,10 +48,10 @@ export class ExamplePeople {
   #sign({ id, name }: Person, agent?: NonNullable<HostPerson['agent']>): Effect.Effect<string> {
     const { address, secret, organisation } = this.#its
     return signHostPerson(
-      secret,
+      Redacted.make(secret),
       address,
       { id, name, organizations: [{ ...organisation, role: 'admin' }], ...(agent === undefined ? {} : { agent }) },
-      { seconds: lasts },
+      lasts,
     )
   }
 }

@@ -30,7 +30,9 @@ function hasPictures(pages: Pages): boolean {
   return false
 }
 
-export const picturePainter = Effect.fn('picturePainter')(function* (fontFolder: URL): Effect.fn.Return<PicturePainter> {
+export const picturePainter = Effect.fn('picturePainter')(function* (
+  fontFolder: URL,
+): Effect.fn.Return<PicturePainter> {
   const fonts = yield* Effect.promise(() => loadFonts((file) => readFile(new URL(file, fontFolder)))),
     drawing = yield* Effect.tryPromise({ try: () => import('./page-to-png.ts'), catch: (error) => error }).pipe(
       Effect.catchIf(lacksCanvas, () => Effect.undefined),
@@ -80,7 +82,9 @@ export const picturePainter = Effect.fn('picturePainter')(function* (fontFolder:
     pdf: (pages, title, made = new Date()) =>
       Effect.gen(function* () {
         if (pages.count === 0) return refuse('invalid', 'There is nothing to print here')
-        return drawing === undefined && hasPictures(pages) ? noPictures() : yield* pagesToPdf(pages, fonts, { title, made })
+        return drawing === undefined && hasPictures(pages)
+          ? noPictures()
+          : yield* pagesToPdf(pages, fonts, { title, made })
       }),
   }
 })

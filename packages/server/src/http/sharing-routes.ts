@@ -37,8 +37,7 @@ export function sharingRoutes(doors: Doors): readonly Page[] {
       const id = idIn(ask),
         key = keyOf(ask, doors),
         by = isRefusal(key) ? key : yield* unlessShut(() => visitors.person(key))
-      if (isRefusal(key) || isRefusal(by))
-        return refused(isRefusal(key) ? key : refuse('no_session', 'Sign in first'))
+      if (isRefusal(key) || isRefusal(by)) return refused(isRefusal(key) ? key : refuse('no_session', 'Sign in first'))
       const its = yield* settings.shared(key, id)
       if (isRefusal(its)) return refused(its)
       const change = (asked: Change): Effect.Effect<void, AccessFailure | Trouble> =>
@@ -71,16 +70,14 @@ export function sharingRoutes(doors: Doors): readonly Page[] {
             }
           : {}),
         list: Effect.gen(function* () {
-            const now = yield* settings.shared(key, id)
-            if (isRefusal(now)) return yield* failed(now)
-            return now.shares
-          }),
+          const now = yield* settings.shared(key, id)
+          if (isRefusal(now)) return yield* failed(now)
+          return now.shares
+        }),
         put: ({ principal, role }) => change({ kind: 'give', to: principal, role }),
         remove: (principal) => change({ kind: 'remove', from: principal }),
       }
       return yield* answerSharing(people, ask.request, by, item)
     })
-  return [
-    { method: ['GET', 'POST', 'DELETE'], path: '/v1/sharing/:id', answer },
-  ]
+  return [{ method: ['GET', 'POST', 'DELETE'], path: '/v1/sharing/:id', answer }]
 }

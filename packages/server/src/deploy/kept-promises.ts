@@ -72,9 +72,7 @@ export const promisesAt = Effect.fn('promisesAt')(function* (
 export const mustKeep = (promises: Promises, able: readonly string[]): Effect.Effect<void, CannotStart> =>
   Effect.suspend(() => {
     const lacking = lackingIn(promises.keys(), able)
-    return lacking.length > 0
-      ? new CannotStart({ message: lacksSaid(lacking), cause: lacking })
-      : Effect.void
+    return lacking.length > 0 ? new CannotStart({ message: lacksSaid(lacking), cause: lacking }) : Effect.void
   })
 export const writeDown = Effect.fn('writeDown')(function* (
   place: PromisePlace,

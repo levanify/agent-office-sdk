@@ -87,7 +87,8 @@ export class ExampleAgent {
   }
   selected(respond: Responses, { selection, mode, text }: Asked, signal: AbortSignal) {
     return Effect.gen({ self: this }, function* () {
-      if (selection === undefined || mode === undefined) return yield* new ChatFailure({ message: 'Choose a selection first' })
+      if (selection === undefined || mode === undefined)
+        return yield* new ChatFailure({ message: 'Choose a selection first' })
       const { file, place, revision } = selection
       const byId = place.startsWith('g_') && !place.includes('!')
       const drawing =
@@ -104,7 +105,8 @@ export class ExampleAgent {
         (look.type !== 'spreadsheet' || look.outline?.length !== 1 || (byId && look.outline[0]?.id !== place))
       )
         return yield* new ChatFailure({ message: 'Select one spreadsheet chart.' })
-      if (look.revision !== revision || look.seen === undefined) return yield* new ChatFailure({ message: staleSelection })
+      if (look.revision !== revision || look.seen === undefined)
+        return yield* new ChatFailure({ message: staleSelection })
       const items = selectedItems(look)
       signal.throwIfAborted()
       const { reply, edits } = yield* answerAbout(respond, text, mode, items, signal)
@@ -277,14 +279,17 @@ export class ExampleAgent {
         ...(this.#request === undefined ? {} : { request: this.#request }),
       })
       if (id === undefined || revision === undefined)
-        return yield* new ChatFailure({ message: 'Office could not confirm creation. Check your files before retrying.' })
+        return yield* new ChatFailure({
+          message: 'Office could not confirm creation. Check your files before retrying.',
+        })
       return { id, revision }
     })
   }
   #edit(id: string, edits: readonly Input[], createdAt?: number) {
     return Effect.gen({ self: this }, function* () {
       const look = yield* this.#do('fetch', { id, what: 'content' })
-      if (createdAt !== undefined && look.revision !== createdAt) return yield* new ChatFailure({ message: changedDuringCreation })
+      if (createdAt !== undefined && look.revision !== createdAt)
+        return yield* new ChatFailure({ message: changedDuringCreation })
       yield* this.#change(id, [look], look.revision, edits, createdAt === undefined ? undefined : 'creation')
     })
   }
@@ -319,7 +324,7 @@ export class ExampleAgent {
   #do(action: string, input: Input, exact?: ExactRevision) {
     return Effect.gen({ self: this }, function* () {
       const { office, key } = this.#door,
-        answer = yield* outside(() =>
+        answer = yield* Effect.promise(() =>
           fetch(`${office}/v1/${action}`, {
             method: 'POST',
             headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
@@ -333,7 +338,9 @@ export class ExampleAgent {
       if (answer.status === 409 && exact !== undefined) {
         if (Result.isSuccess(readAs(changedSince, yield* Effect.promise(() => answer.json()))))
           return yield* new ChatFailure({ message: exact === 'creation' ? changedDuringCreation : staleSelection })
-        return yield* new ChatFailure({ message: 'Office could not apply the edit. Check the selection and try again.' })
+        return yield* new ChatFailure({
+          message: 'Office could not apply the edit. Check the selection and try again.',
+        })
       }
       if (!answer.ok) throw new Error(`${action} was refused: ${yield* Effect.promise(() => answer.text())}`)
       const reply = Schema.decodeUnknownSync(Reply)(yield* Effect.promise(() => answer.json()))

@@ -84,13 +84,13 @@ export class Watcher {
       this.#asked = false
       this.#last = now
       const before = this.#seen
-        const { now: seen, changed } = yield* this.#database.as(this.#key, (tx, who) => {
-          this.#organisation = who.organisation_id
-          return look(tx, before)
-        })
-        this.#seen = seen
-        if (before === undefined) this.#told.began()
-        else if (changed !== undefined) this.#told.changed(changed)
+      const { now: seen, changed } = yield* this.#database.as(this.#key, (tx, who) => {
+        this.#organisation = who.organisation_id
+        return look(tx, before)
+      })
+      this.#seen = seen
+      if (before === undefined) this.#told.began()
+      else if (changed !== undefined) this.#told.changed(changed)
     }).pipe(
       Effect.catchTag('DoorShut', ({ reason }) =>
         Effect.sync(() => {

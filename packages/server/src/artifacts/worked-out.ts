@@ -55,12 +55,12 @@ export class WorkedOut {
       const gathered = yield* gather()
       if (isRefusal(gathered)) return gathered
       const { takes, revision } = gathered
-      return yield* new NeedsWorker({ go:
-        Effect.gen({ self: this }, function* () {
+      return yield* new NeedsWorker({
+        go: Effect.gen({ self: this }, function* () {
           const made = yield* this.#workshop.run(name, takes, whose)
           results.set(which, isRefusal(made) ? made : { made, revision })
-        }) }
-      )
+        }),
+      })
     })
   }
 }

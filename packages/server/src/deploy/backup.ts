@@ -81,16 +81,17 @@ export const makeBackup = Effect.fn('makeBackup')(function* ({
   tools = toolsInContainer(),
 }: BackupOptions): Effect.fn.Return<Backup, CannotBackUp | DatabaseTrouble> {
   if (((yield* ifThere(() => readdir(to))) ?? []).length > 0)
-    return yield* new CannotBackUp({ reason: 'not_empty', message: `The folder ${to} is not empty. Name a new one for each backup` })
+    return yield* new CannotBackUp({
+      reason: 'not_empty',
+      message: `The folder ${to} is not empty. Name a new one for each backup`,
+    })
   const half = `${to}.unfinished`,
     dumped = join(half, databaseFile)
   yield* Effect.promise(() => rm(half, { recursive: true, force: true }))
   yield* Effect.promise(() => mkdir(join(half, filesFolder), { recursive: true, mode: 0o700 }))
   for (let round = 1; ; round++) {
     yield* Effect.promise(() => rm(dumped, { force: true }))
-    const now = yield* atOneMoment(owner, (moment) =>
-        Effect.as(dump(tools, owner, moment.snapshot, dumped), moment),
-      ),
+    const now = yield* atOneMoment(owner, (moment) => Effect.as(dump(tools, owner, moment.snapshot, dumped), moment)),
       kept: (typeof Kept.Type)[] = [],
       missing: string[] = []
     for (const path of now.paths) {
@@ -100,8 +101,10 @@ export const makeBackup = Effect.fn('makeBackup')(function* ({
     }
     if (missing.length > 0 && round < 3) continue
     if (missing.length > 0)
-      return yield* new CannotBackUp({ reason: 'incomplete', message: `There is no backup: files that the database mentions are not in ${files}: ${firstOf(missing)}. Put them back from an earlier backup, then start again. What could be copied is in ${half}` }
-      )
+      return yield* new CannotBackUp({
+        reason: 'incomplete',
+        message: `There is no backup: files that the database mentions are not in ${files}: ${firstOf(missing)}. Put them back from an earlier backup, then start again. What could be copied is in ${half}`,
+      })
     const backup: Backup = {
       form: 1,
       at: now.at.toISOString(),
@@ -117,6 +120,7 @@ export const makeBackup = Effect.fn('makeBackup')(function* ({
 })
 export const readBackup = Effect.fn('readBackup')(function* (from: string): Effect.fn.Return<Backup, CannotBackUp> {
   const text = yield* ifThere(() => readFile(join(from, listFile), 'utf8'))
-  if (text === undefined) return yield* new CannotBackUp({ reason: 'no_backup', message: `There is no finished backup in ${from}` })
+  if (text === undefined)
+    return yield* new CannotBackUp({ reason: 'no_backup', message: `There is no finished backup in ${from}` })
   return Schema.decodeUnknownSync(Backup)(JSON.parse(text))
 })

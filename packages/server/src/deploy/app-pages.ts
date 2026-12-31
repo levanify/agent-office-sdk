@@ -60,7 +60,8 @@ const filesIn = (root: string, caching: string) =>
     })
     const range = ask.header('range'),
       validator = ask.header('if-range')
-    if (range === undefined || (validator !== undefined && validator !== modified)) return new Response(file, { headers })
+    if (range === undefined || (validator !== undefined && validator !== modified))
+      return new Response(file, { headers })
     const part = interval(range, size)
     if (part === undefined) {
       headers.set('content-range', 'bytes */' + String(size))

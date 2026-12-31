@@ -50,13 +50,9 @@ type Signal = NeedMore | NeedsWorker | NeedsRoom | Stopped
 type Turn<T> = T | Refusal | NeedMore | NeedsWorker | NeedsRoom | Again
 type Left<E> = Exclude<E, Signal> | DatabaseTrouble
 const isTurn = (error: unknown): error is Signal =>
-    error instanceof NeedMore ||
-    error instanceof NeedsWorker ||
-    error instanceof NeedsRoom ||
-    error instanceof Stopped,
+    error instanceof NeedMore || error instanceof NeedsWorker || error instanceof NeedsRoom || error instanceof Stopped,
   leaves = <E>(error: E | Trouble): error is Left<E> => !isTurn(error),
-  isSignal = (error: unknown): boolean =>
-    isTurn(error) || error instanceof NeedsPerson || error instanceof NeedsDraft
+  isSignal = (error: unknown): boolean => isTurn(error) || error instanceof NeedsPerson || error instanceof NeedsDraft
 export class Keeper {
   readonly world: World
   readonly #queues = new FileQueues()
@@ -102,8 +98,7 @@ export class Keeper {
     run: (work: Work) => Effect.Effect<T | Refusal, E>,
   ): Effect.Effect<T | Refusal, Left<E>> {
     return Effect.suspend(() => {
-      if (this.#isClosing)
-        return Effect.succeed(refuse('again', 'This server is stopping. Try again in a moment'))
+      if (this.#isClosing) return Effect.succeed(refuse('again', 'This server is stopping. Try again in a moment'))
       const ended = Deferred.makeUnsafe<void>()
       this.#running.add(ended)
       return this.#finish(open, first, run).pipe(
@@ -136,9 +131,7 @@ export class Keeper {
         if (result instanceof NeedMore) {
           const all = joined([...wanted, ...result.wanted])
           if (all.length === wanted.length && all.every((w, i) => w.how === wanted[i]?.how))
-            return yield* Effect.die(
-              new Error('A file was asked for again after it was opened', { cause: result }),
-            )
+            return yield* Effect.die(new Error('A file was asked for again after it was opened', { cause: result }))
           wanted = all
         } else if (result instanceof NeedsWorker) yield* result.go
         else if (result instanceof NeedsRoom) {
@@ -179,15 +172,13 @@ export class Keeper {
         missed: Saved[] = [],
         afterwards: (() => void)[] = [],
         files = new FilesInUse()
-      const changedNothing = (): boolean =>
-          done.length > 0 && done.every((s) => s.change.recorded.edits.length === 0),
+      const changedNothing = (): boolean => done.length > 0 && done.every((s) => s.change.recorded.edits.length === 0),
         undone = (): void => {
           for (const { held } of [...done].reverse()) held.undone()
           this.#tell(missed)
         },
         dropped = (): void => {
-          for (const name of this.#open.names())
-            if (names.some((n) => name.endsWith(`/${n}`))) this.#open.drop(name)
+          for (const name of this.#open.names()) if (names.some((n) => name.endsWith(`/${n}`))) this.#open.drop(name)
         }
       const inside = (tx: Transaction, asking: Asking) =>
         this.#prepare(tx, asking, wanted, new Set(names), apart, isCrowded, {

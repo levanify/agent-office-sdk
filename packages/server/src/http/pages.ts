@@ -1,10 +1,21 @@
 import { createHash } from 'node:crypto'
 
-export interface Html { readonly markup: string }
+export interface Html {
+  readonly markup: string
+}
 const escaped = (text: string): string => text.replace(/[&<>"']/g, (x) => `&#${x.charCodeAt(0)};`)
 type Part = string | number | Html | readonly Html[] | undefined
-const shown = (part: Part): string => (part === undefined ? '' : typeof part === 'string' || typeof part === 'number' ? escaped(String(part)) : 'markup' in part ? part.markup : part.map((p) => p.markup).join(''))
-export const html = (texts: TemplateStringsArray, ...parts: readonly Part[]): Html => ({ markup: texts.map((text, i) => text + shown(parts[i])).join('') })
+const shown = (part: Part): string =>
+  part === undefined
+    ? ''
+    : typeof part === 'string' || typeof part === 'number'
+      ? escaped(String(part))
+      : 'markup' in part
+        ? part.markup
+        : part.map((p) => p.markup).join('')
+export const html = (texts: TemplateStringsArray, ...parts: readonly Part[]): Html => ({
+  markup: texts.map((text, i) => text + shown(parts[i])).join(''),
+})
 
 const style = `
 :root { color-scheme: light dark; --ink: #1d232b; --soft: #5b6673; --line: #d5dae0; --ground: #f5f6f8; --sheet: #fff; --main: #1f5fbf; --bad: #a3241c }
@@ -17,8 +28,22 @@ button, .press { display: block; width: 100%; margin: 0 0 10px; padding: 11px 14
 .main { color: var(--sheet); background: var(--main); border-color: var(--main) } ul { margin: 0 0 14px; padding-left: 20px } :focus-visible { outline: 3px solid var(--main); outline-offset: 2px }`
 const styleHash = (): string => createHash('sha256').update(style).digest('base64')
 
-export const hidden = (values: Readonly<Record<string, string>>): readonly Html[] => Object.entries(values).map(([name, value]) => html`<input type="hidden" name="${name}" value="${value}">`)
-export function page(title: string, body: Html, options: { readonly status?: 200 | 400 | 403 | 404 | 429; readonly goesTo?: string } = {}): Response {
+export const hidden = (values: Readonly<Record<string, string>>): readonly Html[] =>
+  Object.entries(values).map(([name, value]) => html`<input type="hidden" name="${name}" value="${value}" />`)
+export function page(
+  title: string,
+  body: Html,
+  options: { readonly status?: 200 | 400 | 403 | 404 | 429; readonly goesTo?: string } = {},
+): Response {
   const policy = `default-src 'none'; style-src 'sha256-${styleHash()}'; form-action 'self'${options.goesTo === undefined ? '' : ` ${options.goesTo}`}; frame-ancestors 'none'; base-uri 'none'`
-  return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escaped(title)}</title><style>${style}</style></head><body><main>${html`<h1>${title}</h1>${body}`.markup}</main></body></html>`, { status: options.status ?? 200, headers: { 'content-type': 'text/html; charset=UTF-8', 'content-security-policy': policy } })
+  return new Response(
+    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escaped(title)}</title><style>${style}</style></head><body><main>${
+      html`<h1>${title}</h1>
+        ${body}`.markup
+    }</main></body></html>`,
+    {
+      status: options.status ?? 200,
+      headers: { 'content-type': 'text/html; charset=UTF-8', 'content-security-policy': policy },
+    },
+  )
 }

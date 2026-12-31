@@ -227,7 +227,9 @@ export class Visitors {
     })
   }
 }
-export const surely = <T>(asked: Effect.Effect<T, AccessFailure | DatabaseTrouble>): Effect.Effect<T, DatabaseTrouble> =>
+export const surely = <T>(
+  asked: Effect.Effect<T, AccessFailure | DatabaseTrouble>,
+): Effect.Effect<T, DatabaseTrouble> =>
   Effect.catchTag(asked, ['AccessUnreachable', 'AccessRefused'], ({ code }) =>
     Effect.fail(doorShut(code === 'upstream' ? 'unsure' : 'no_session')),
   )

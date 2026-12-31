@@ -28,7 +28,11 @@ export function partOf(picture: ReadyPicture, cut: Cut, fonts: FontBook): Canvas
     )
   return canvas
 }
-export const cutPicture = Effect.fn('cutPicture')(function* (bytes: Uint8Array, cut: Cut, fonts: FontBook): Effect.fn.Return<Uint8Array | undefined> {
+export const cutPicture = Effect.fn('cutPicture')(function* (
+  bytes: Uint8Array,
+  cut: Cut,
+  fonts: FontBook,
+): Effect.fn.Return<Uint8Array | undefined> {
   const picture = yield* openPicture(bytes, fonts),
     part = picture === undefined ? undefined : partOf(picture, cut, fonts)
   return part === undefined

@@ -38,13 +38,15 @@ export const whyNotGiven = Effect.fn('whyNotGiven')(function* (
     at = `${row.id}, version ${revision}, copy "${copy}"`
   if (spread.length > 0)
     work.world.report(
-      new DamagedFile({ message: `A fault that a customer's file came with is in more places now. The file was given out. ${at}: ${faultsInWords(spread)}` }
-      ),
+      new DamagedFile({
+        message: `A fault that a customer's file came with is in more places now. The file was given out. ${at}: ${faultsInWords(spread)}`,
+      }),
     )
   if (fresh.length === 0) return undefined
   work.world.report(
-    new DamagedFile({ message: `We wrote a file with faults that it did not have at first, so nobody got it. ${at}: ${faultsInWords(fresh)}` }
-    ),
+    new DamagedFile({
+      message: `We wrote a file with faults that it did not have at first, so nobody got it. ${at}: ${faultsInWords(fresh)}`,
+    }),
   )
   return refuse(
     'unsupported',

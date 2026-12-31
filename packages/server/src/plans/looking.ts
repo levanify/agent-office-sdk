@@ -177,8 +177,7 @@ export class Looking {
   }
   #answerOf<T>(ask: (signal: AbortSignal) => Promise<T>): Effect.Effect<T, NoAnswer> {
     const seconds = this.#its.options?.secondsForAnAnswer ?? 10,
-      noAnswer = (cause: unknown): NoAnswer =>
-        new NoAnswer({ message: 'The payment company did not answer', cause })
+      noAnswer = (cause: unknown): NoAnswer => new NoAnswer({ message: 'The payment company did not answer', cause })
     return Effect.tryPromise({ try: ask, catch: noAnswer }).pipe(
       Effect.timeoutOrElse({
         duration: seconds * 1_000,

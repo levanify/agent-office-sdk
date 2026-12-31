@@ -357,7 +357,8 @@ export const undo = (): Carried =>
             const change = yield* takeBack(work, call, f, with_, inRequest)
             if (change === undefined) continue
             if (isRefusal(change)) {
-              if (all.folders.length === 0 && becomesDraft.has(change.refused)) return yield* new NeedsDraft({ refusal: change })
+              if (all.folders.length === 0 && becomesDraft.has(change.refused))
+                return yield* new NeedsDraft({ refusal: change })
               return change
             }
             done.push(change.id)

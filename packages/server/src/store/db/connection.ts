@@ -237,11 +237,7 @@ export class Database {
       ),
     )
   }
-  stoppedTyping(
-    organisation: string,
-    file: string,
-    holds: readonly string[],
-  ): Effect.Effect<void, DatabaseTrouble> {
+  stoppedTyping(organisation: string, file: string, holds: readonly string[]): Effect.Effect<void, DatabaseTrouble> {
     return this.#within(this.#work, (client) =>
       Effect.asVoid(
         client.query({ text: 'select door.stopped_typing($1, $2, $3)', values: [organisation, file, holds] }),
@@ -260,17 +256,12 @@ export class Database {
       ),
     )
   }
-  onWith<T, E>(
-    job: Taken,
-    run: (tx: Transaction) => Effect.Effect<T, E>,
-  ): Effect.Effect<T, E | DatabaseTrouble> {
+  onWith<T, E>(job: Taken, run: (tx: Transaction) => Effect.Effect<T, E>): Effect.Effect<T, E | DatabaseTrouble> {
     return this.#within(this.#work, (client) =>
-      client
-        .query({ text: 'select door.go_on($1, $2, $3)', values: [job.organisation_id, job.id, job.claim] })
-        .pipe(
-          Effect.mapError(explained),
-          Effect.andThen(() => run(transaction(client))),
-        ),
+      client.query({ text: 'select door.go_on($1, $2, $3)', values: [job.organisation_id, job.id, job.claim] }).pipe(
+        Effect.mapError(explained),
+        Effect.andThen(() => run(transaction(client))),
+      ),
     )
   }
   finish(job: Taken): Effect.Effect<void, DatabaseTrouble> {
@@ -340,8 +331,7 @@ export class Database {
       return Effect.acquireUseRelease(
         Effect.mapError(
           pool.reserve,
-          (cause) =>
-            new NotConnected({ message: 'The database gave no connection, so nothing was begun', cause }),
+          (cause) => new NotConnected({ message: 'The database gave no connection, so nothing was begun', cause }),
         ),
         ({ client }) => work(queries(client)),
         ({ release }) => report(Effect.suspend(() => release(broken))),

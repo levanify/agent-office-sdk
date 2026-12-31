@@ -43,8 +43,7 @@ export const answered = (value: unknown, headers: Headers_ = {}): Response =>
   isRefusal(value) ? refused(value) : json(value === true ? { status: 'done' } : value, 200, headers)
 export const bytesAnswered = (bytes: Uint8Array, headers: Headers_): Response =>
   new Response(new Uint8Array(bytes), { headers })
-export const goesTo = (address: string): Response =>
-  new Response(null, { status: 303, headers: { location: address } })
+export const goesTo = (address: string): Response => new Response(null, { status: 303, headers: { location: address } })
 
 export const bytesOf = Effect.fn('bytesOf')(function* (
   request: Request,
@@ -95,9 +94,7 @@ export const bodyAs = Effect.fn('bodyAs')(function* <T>(
           .join('. '),
       )
 })
-export const formOf = Effect.fn('formOf')(function* (
-  ask: Ask,
-): Effect.fn.Return<ReadonlyMap<string, string>> {
+export const formOf = Effect.fn('formOf')(function* (ask: Ask): Effect.fn.Return<ReadonlyMap<string, string>> {
   const bytes = yield* bytesOf(ask.request, limits.bytes.form)
   if (isRefusal(bytes)) return new Map()
   const fields = new Map(new URLSearchParams(Buffer.from(bytes).toString('utf8')))

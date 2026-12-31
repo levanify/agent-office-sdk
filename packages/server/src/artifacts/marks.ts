@@ -242,10 +242,7 @@ export class Looks {
   }
   #shownAt(work: Work, file: string, place: string): Effect.Effect<string, Stopped> {
     const { artifact: id, branch } = partsOfFile(file)
-    return Effect.map(
-      work.opened(id, branch),
-      (opened) => opened?.held.file.shownAt(placeFrom(place)) ?? 'something',
-    )
+    return Effect.map(work.opened(id, branch), (opened) => opened?.held.file.shownAt(placeFrom(place)) ?? 'something')
   }
   fitting(held: HeldFile, places: ReadonlyMap<string, Relied> | undefined): ReadonlyMap<string, string> {
     const markNow = marksNow(held)

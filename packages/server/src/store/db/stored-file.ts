@@ -54,7 +54,12 @@ export function filesOnDisk(root: string): FileStore {
         Stream.orDie,
         Stream.filter((entry) => entry.isFile()),
         Stream.map((entry) => join(entry.parentPath, entry.name)),
-        Stream.filterEffect((at) => Effect.map(Effect.promise(() => stat(at)), ({ mtime }) => mtime < moment)),
+        Stream.filterEffect((at) =>
+          Effect.map(
+            Effect.promise(() => stat(at)),
+            ({ mtime }) => mtime < moment,
+          ),
+        ),
         Stream.map((at) => relative(resolve(root), at)),
       ),
     remove: (organisation, path) => Effect.promise(() => rm(within(organisation, path), { force: true })),

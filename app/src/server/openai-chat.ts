@@ -81,8 +81,8 @@ const instructions: readonly string[] = [
   'For documents the title is inserted automatically. Use heading paragraphs to separate sections. For decks provide one short title and concise body per slide. Separate points with newlines.',
 ]
 
-function checkFile(file: File): void {
-  if (file.title.trim() === '') throw new ChatFailure({ message: 'Give each file a title.' })
+function checkFile(file: File): ChatFailure | undefined {
+  if (file.title.trim() === '') return new ChatFailure({ message: 'Give each file a title.' })
   if (file.type === 'spreadsheet' && 'chart' in file) {
     const [head, ...rows] = file.rows
     if (
@@ -99,10 +99,10 @@ function checkFile(file: File): void {
           row.slice(1).some((v) => typeof v !== 'number' && !(typeof v === 'string' && v.startsWith('='))),
       )
     ) {
-      throw new ChatFailure({ message: 'The chart needs a header row, category labels and matching numeric columns.' })
+      return new ChatFailure({ message: 'The chart needs a header row, category labels and matching numeric columns.' })
     }
   }
-  if (file.type !== 'deck') return
+  if (file.type !== 'deck') return undefined
   for (const item of file.slides) {
     if ('body' in item) continue
     const { kind, labels, series } = item,
@@ -113,7 +113,7 @@ function checkFile(file: File): void {
         (line) => line.name.trim() === '' || line.name.trim().startsWith('=') || line.values.length !== labels.length,
       )
     )
-      throw new ChatFailure({ message: 'The slide chart needs a named value for each category.' })
+      return new ChatFailure({ message: 'The slide chart needs a named value for each category.' })
     if (kind === 'pie' || kind === 'pareto') {
       const values = series[0]?.values ?? []
       if (
@@ -122,9 +122,10 @@ function checkFile(file: File): void {
         values.some((v) => v < 0) ||
         (kind === 'pareto' && new Set(names).size !== names.length)
       )
-        throw new ChatFailure({ message: 'Use one nonnegative series with a positive total and distinct categories.' })
+        return new ChatFailure({ message: 'Use one nonnegative series with a positive total and distinct categories.' })
     }
   }
+  return undefined
 }
 
 export function editsFor(file: File): readonly Readonly<Record<string, unknown>>[] {
@@ -196,24 +197,30 @@ export const generate = Effect.fn('generate')(function* (respond: Responses, ask
 })
 export function openAI(key: string): Responses {
   return (request, signal) =>
-    fetch(endpoint, {
-      method: 'POST',
-      signal: AbortSignal.any([signal, AbortSignal.timeout(120_000)]),
-      redirect: 'error',
-      headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
-      body: JSON.stringify(request),
-    })
+    Effect.promise(() =>
+      fetch(endpoint, {
+        method: 'POST',
+        signal: AbortSignal.any([signal, AbortSignal.timeout(120_000)]),
+        redirect: 'error',
+        headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
+        body: JSON.stringify(request),
+      }),
+    )
 }
 
 export const planFrom = Effect.fn('planFrom')(function* (response: Response) {
   const plan = yield* outputOf(response, Plan)
-  for (const file of plan.files) checkFile(file)
+  for (const file of plan.files) {
+    const wrong = checkFile(file)
+    if (wrong !== undefined) return yield* wrong
+  }
   return plan
 })
 export const outputOf = Effect.fn('outputOf')(function* <T>(response: Response, schema: Schema.Codec<T, unknown>) {
   if (!response.ok)
-    return yield* new ChatFailure({ message: `OpenAI returned HTTP ${response.status}. ${response.status === 429 ? 'Check the API usage limit or try again later.' : response.status === 401 ? 'Check the server API key and project region.' : 'Please try again.'}` }
-    )
+    return yield* new ChatFailure({
+      message: `OpenAI returned HTTP ${response.status}. ${response.status === 429 ? 'Check the API usage limit or try again later.' : response.status === 401 ? 'Check the server API key and project region.' : 'Please try again.'}`,
+    })
   const answer = Schema.decodeUnknownSync(Answer)(yield* Effect.promise(() => response.json()))
   const output = answer.output
     .find((item) => item.type === 'message')

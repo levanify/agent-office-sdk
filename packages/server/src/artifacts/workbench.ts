@@ -72,63 +72,86 @@ export class Workbench {
   readonly #hands: Hands = {
     begin: ({ type, from, now }) => this.#begin(type, from, now),
     save: ({ of }) => Effect.sync(() => this.#opened(of).save()),
-    pdfFiles: (input) => Effect.sync(() => pdfFiles(input, (paper) => this.#opened(paper).save(), this.#type('pdf').pdfCopies)),
-    mergeFiles: (input) => mergeFiles(input, this.#shown(input.of), {
+    pdfFiles: (input) =>
+      Effect.sync(() => pdfFiles(input, (paper) => this.#opened(paper).save(), this.#type('pdf').pdfCopies)),
+    mergeFiles: (input) =>
+      mergeFiles(input, this.#shown(input.of), {
         open: (snapshot) => this.#type(input.of.type).open(snapshot),
         withCuts: (run) => this.#withCuts(run),
       }),
     send: ({ of, role, editingAs }) =>
       Effect.gen({ self: this }, function* () {
         const file = this.#opened(of)
-        return file.clientSnapshot?.(role) ?? (yield* this.#withCuts((cut) => file.snapshotFor(role, cut, of.title, editingAs)))
+        return (
+          file.clientSnapshot?.(role) ??
+          (yield* this.#withCuts((cut) => file.snapshotFor(role, cut, of.title, editingAs)))
+        )
       }),
-    read: ({ of, ask }) => Effect.sync(() => {
-      const file = this.#opened(of),
-        part = this.#shown(of).read(ask)
-      return isRefusal(part)
-        ? part
-        : {
-            part: {
-              ...part,
-              marks: new Map(
-                Object.entries(marksIn(file, part.marks.keys())).map(([place, mark]) => [placeFrom(place), mark]),
-              ),
-            },
-            links: file.linksShown(ask.role, ask.place),
-          }
-    }),
+    read: ({ of, ask }) =>
+      Effect.sync(() => {
+        const file = this.#opened(of),
+          part = this.#shown(of).read(ask)
+        return isRefusal(part)
+          ? part
+          : {
+              part: {
+                ...part,
+                marks: new Map(
+                  Object.entries(marksIn(file, part.marks.keys())).map(([place, mark]) => [placeFrom(place), mark]),
+                ),
+              },
+              links: file.linksShown(ask.role, ask.place),
+            }
+      }),
     links: ({ of, shown }) =>
-      Effect.sync(() => shown === undefined ? this.#opened(of).links() : this.#opened(of).linksShown(shown.role, shown.place)),
+      Effect.sync(() =>
+        shown === undefined ? this.#opened(of).links() : this.#opened(of).linksShown(shown.role, shown.place),
+      ),
     cites: ({ of, role }) =>
-      Effect.sync(() => this.#opened(of)
-        .cites(role)
-        .flatMap((c) => (c.shownAt === undefined ? [] : [c.file]))),
+      Effect.sync(() =>
+        this.#opened(of)
+          .cites(role)
+          .flatMap((c) => (c.shownAt === undefined ? [] : [c.file])),
+      ),
     cellHistory: (window) => Effect.sync(() => pastCell(this.#type(window.of.type), window)),
     whoWrote: ({ of, newestFirst, ...rest }) =>
       Effect.sync(() => whoWrote(this.#opened(of), this.#type(of.type).trail, rest, newestFirst)),
-    calculate: ({ of, unsettled, settle }) => Effect.sync(() => {
-      const { edits, undo, touched } = unsettled,
-        { after, before, count, meant = [] } = this.#opened(of).settledWith(unsettled, settle)
-      return {
-        meant,
-        recorded: { edits, undo, touched: [...touched, ...meant], results: after, resultsBefore: before, moved: count },
-      }
-    }),
-    goBack: ({ of, edits, startsFrom, settle, editor }) => Effect.sync(() => {
-      const file = this.#opened(of),
-        made = file.accept(edits, settle, { principal: boundPrincipal(editor) }, 'undo', startsFrom)
-      if ('refusal' in made) return made.refusal
-      file.takeBack(made)
-      return made
-    }),
-    compare: ({ before, after }) => Effect.sync(() => {
-      const { save } = this.#opened(after),
-        bytes = save()
-      return this.#opened(before).differences(bytes)
-    }),
+    calculate: ({ of, unsettled, settle }) =>
+      Effect.sync(() => {
+        const { edits, undo, touched } = unsettled,
+          { after, before, count, meant = [] } = this.#opened(of).settledWith(unsettled, settle)
+        return {
+          meant,
+          recorded: {
+            edits,
+            undo,
+            touched: [...touched, ...meant],
+            results: after,
+            resultsBefore: before,
+            moved: count,
+          },
+        }
+      }),
+    goBack: ({ of, edits, startsFrom, settle, editor }) =>
+      Effect.sync(() => {
+        const file = this.#opened(of),
+          made = file.accept(edits, settle, { principal: boundPrincipal(editor) }, 'undo', startsFrom)
+        if ('refusal' in made) return made.refusal
+        file.takeBack(made)
+        return made
+      }),
+    compare: ({ before, after }) =>
+      Effect.sync(() => {
+        const { save } = this.#opened(after),
+          bytes = save()
+        return this.#opened(before).differences(bytes)
+      }),
     compareFiles: ({ left, right, categories }) =>
-      Effect.sync(() => this.#comparing(left.type)?.between(this.#opened(left).save(), this.#opened(right).save(), categories) ??
-      notComparable()),
+      Effect.sync(
+        () =>
+          this.#comparing(left.type)?.between(this.#opened(left).save(), this.#opened(right).save(), categories) ??
+          notComparable(),
+      ),
     entries: ({ of }) => Effect.sync(() => printed(this.#shown(of).searchEntries())),
     marks: ({ of, places }) => Effect.sync(() => placedIn(this.#opened(of), places)),
     write: ({ of, how }) =>
@@ -211,29 +234,34 @@ export class Workbench {
         }
       }),
     comeBack: ({ of, ...how }) =>
-      Effect.sync(() => passwordNeeded(how.came) ??
-      this.#readable(
+      Effect.sync(
         () =>
-          this.#type(of.type).cameBack?.({
-            ...how,
-            mine: this.#opened(of).save(),
-            ids: { next: () => freshId('x').slice(2) },
-          }) ?? refuse('unsupported', `A ${of.type} cannot come back from another program yet`),
-      )),
+          passwordNeeded(how.came) ??
+          this.#readable(
+            () =>
+              this.#type(of.type).cameBack?.({
+                ...how,
+                mine: this.#opened(of).save(),
+                ids: { next: () => freshId('x').slice(2) },
+              }) ?? refuse('unsupported', `A ${of.type} cannot come back from another program yet`),
+          ),
+      ),
     cut: ({ pictures }) =>
       Effect.gen({ self: this }, function* () {
         const made: (Uint8Array | undefined)[] = []
-        for (const { picture, cut } of pictures) made.push(this.#painter?.cut === undefined ? undefined : yield* this.#painter.cut(picture, cut))
+        for (const { picture, cut } of pictures)
+          made.push(this.#painter?.cut === undefined ? undefined : yield* this.#painter.cut(picture, cut))
         return made
       }),
     password: withPassword,
     signatures: ({ bytes }) => Effect.sync(() => signaturesInWords(bytes)),
-    countPages: ({ bytes, name }) => Effect.sync(() => {
-      const pages = isPdf(bytes)
-        ? pagesOfPdf(bytes)
-        : refuse('unsupported', `"${name}" is not a PDF. Make a file of it with create, and cite that one`)
-      return isRefusal(pages) && isPdf(bytes) ? null : pages
-    }),
+    countPages: ({ bytes, name }) =>
+      Effect.sync(() => {
+        const pages = isPdf(bytes)
+          ? pagesOfPdf(bytes)
+          : refuse('unsupported', `"${name}" is not a PDF. Make a file of it with create, and cite that one`)
+        return isRefusal(pages) && isPdf(bytes) ? null : pages
+      }),
   }
   constructor(types: Registry, painter: Painter | undefined, report: (error: unknown) => void, tidy = () => {}) {
     this.#tidy = tidy

@@ -29,7 +29,15 @@ import {
   type Rows,
   type StoredFile,
 } from './move-files.ts'
-import { ArchiveWriter, freshLock, piecesIn, sealedFor, withOpen, type CannotOpen, type Kind } from './sealed-archive.ts'
+import {
+  ArchiveWriter,
+  freshLock,
+  piecesIn,
+  sealedFor,
+  withOpen,
+  type CannotOpen,
+  type Kind,
+} from './sealed-archive.ts'
 
 export interface MoveOutOptions {
   readonly owner: string

@@ -1,4 +1,4 @@
-import { Effect, Result } from 'effect'
+import { Cause, Effect, Result } from 'effect'
 import { readAs } from '@office/core'
 import { readFile } from 'node:fs/promises'
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
@@ -68,24 +68,25 @@ export const startExampleChat = Effect.fn('startExampleChat')(function* ({
       const say = (line: object): void => {
         response.write(`${JSON.stringify(line)}\n`)
       }
+      const failed = (cause: Cause.Cause<unknown>, otherwise: string): Effect.Effect<null> =>
+        Effect.sync(() => {
+          const error = Cause.squash(cause)
+          report(error)
+          if (!response.destroyed)
+            say({ kind: 'error', text: error instanceof ChatFailure ? error.message : otherwise })
+          return null
+        })
       const local =
         asked.success.mode === undefined &&
         /^raise what i selected by -?\d+(?:\.\d+)?%$/i.test(asked.success.text.trim())
       const plan =
         responses === undefined || local || asked.success.mode !== undefined
           ? undefined
-          : yield* (yield* generate(responses, asked.success, stopped.signal)).catch((error: unknown) => {
-              report(error)
-              if (!response.destroyed)
-                say({
-                  kind: 'error',
-                  text:
-                    error instanceof ChatFailure
-                      ? error.message
-                      : 'The model did not return a usable response. Try again with a shorter request.',
-                })
-              return null
-            })
+          : yield* generate(responses, asked.success, stopped.signal).pipe(
+              Effect.catchCause((cause) =>
+                failed(cause, 'The model did not return a usable response. Try again with a shorter request.'),
+              ),
+            )
       if (plan === null || stopped.signal.aborted) {
         response.end()
         return
@@ -96,23 +97,17 @@ export const startExampleChat = Effect.fn('startExampleChat')(function* ({
         return
       }
       const agent = new ExampleAgent(yield* people.agentOf(person), say, pause)
-      try {
-        if (responses !== undefined && !local && asked.success.mode !== undefined)
-          yield* agent.selected(responses, asked.success, stopped.signal)
-        else if (plan === undefined) yield* agent.answer(asked.success)
-        else yield* agent.write(plan)
-      } catch (error) {
-        if (responses === undefined) throw error
-        report(error)
-        if (!response.destroyed)
-          say({
-            kind: 'error',
-            text:
-              error instanceof ChatFailure
-                ? error.message
-                : 'Office could not finish the edit. Check your files before retrying.',
-          })
-      }
+      const work =
+        responses !== undefined && !local && asked.success.mode !== undefined
+          ? agent.selected(responses, asked.success, stopped.signal)
+          : plan === undefined
+            ? agent.answer(asked.success)
+            : agent.write(plan)
+      yield* Effect.catchCause(work, (cause) =>
+        responses === undefined
+          ? Effect.failCause(cause)
+          : failed(cause, 'Office could not finish the edit. Check your files before retrying.'),
+      )
       response.end()
     })
   const answer = (request: IncomingMessage, response: ServerResponse) =>
@@ -143,33 +138,41 @@ export const startExampleChat = Effect.fn('startExampleChat')(function* ({
       else response.writeHead(404).end()
     })
   const server = createServer((request, response) => {
-    answer(request, response).catch((error: unknown) => {
-      if (response.headersSent) {
-        report(error)
-        response.destroy()
-        return
-      }
-      if (isMissing(error)) {
-        response.writeHead(404).end()
-        return
-      }
-      report(error)
-      response.writeHead(500).end()
-    })
+    Effect.runFork(
+      Effect.catchCause(answer(request, response), (cause) =>
+        Effect.sync(() => {
+          const error = Cause.squash(cause)
+          if (response.headersSent) {
+            report(error)
+            response.destroy()
+            return
+          }
+          if (isMissing(error)) {
+            response.writeHead(404).end()
+            return
+          }
+          report(error)
+          response.writeHead(500).end()
+        }),
+      ),
+    )
   })
-  yield* new Promise<void>((go, fail) => {
-    server.once('error', fail)
-    server.listen(port, '127.0.0.1', go)
+  yield* Effect.callback<void>((resume) => {
+    server.once('error', (error) => {
+      resume(Effect.die(error))
+    })
+    server.listen(port, '127.0.0.1', () => {
+      resume(Effect.void)
+    })
   })
   const at = server.address()
   return {
     address: `http://localhost:${typeof at === 'object' && at !== null ? at.port : port}`,
-    close: () =>
-      new Promise((done) => {
-        server.close(() => {
-          done()
-        })
-        server.closeAllConnections()
-      }),
+    close: Effect.callback<void>((resume) => {
+      server.close(() => {
+        resume(Effect.void)
+      })
+      server.closeAllConnections()
+    }),
   }
 })

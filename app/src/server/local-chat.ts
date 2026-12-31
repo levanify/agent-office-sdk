@@ -1,15 +1,16 @@
-import { Effect } from 'effect'
+import { Effect, Redacted } from 'effect'
 import { execFile } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { parseEnv, promisify } from 'node:util'
-import { hostApp } from '@agent-access/client'
-import { localFolder, startLocalDatabase, startServer } from '@office/server'
+import { layerHostApp, People } from '@agent-access/client/effect'
+import { CannotStart, localFolder, startLocalDatabase, startServer } from '@office/server/effect'
 import { openAI } from './openai-chat.ts'
 import { startExampleChat } from './example-chat.ts'
 import { artifactProviders } from './settings.ts'
-import { builtApp, isMissing, report, tell, whyNotStarted } from './run.ts'
+import { environment } from './environment.ts'
+import { builtApp, command, ifThere, notStarted, tell, untilStopped } from './run.ts'
 
 const office = 'http://localhost:4101',
   port = 4300
@@ -17,7 +18,10 @@ const databaseForChat = Effect.fn('databaseForChat')(function* () {
   const { owner, password } = yield* startLocalDatabase(),
     address = new URL(owner)
   const docker = (args: readonly string[]): Effect.Effect<string> =>
-    promisify(execFile)('docker', ['exec', 'agent-office-db', ...args]).then(({ stdout }) => stdout.trim())
+    Effect.map(
+      Effect.promise(() => promisify(execFile)('docker', ['exec', 'agent-office-db', ...args])),
+      ({ stdout }) => stdout.trim(),
+    )
   const there = yield* docker([
     'psql',
     '-U',
@@ -34,24 +38,22 @@ const databaseForChat = Effect.fn('databaseForChat')(function* () {
 
 const localSecret = Effect.fn('localSecret')(function* (folder: string) {
   const file = `${folder}/host-secret`,
-    there = yield* readFile(file, 'utf8').catch((error: unknown) => {
-      if (isMissing(error)) return undefined
-      throw error
-    })
+    there = yield* ifThere(() => readFile(file, 'utf8'))
   if (there !== undefined) return there.trim()
   const secret = randomBytes(32).toString('hex')
   yield* Effect.promise(() => writeFile(file, `${secret}\n`, { flag: 'wx', mode: 0o600 }))
   return secret
 })
 
-const start = Effect.fn('start')(function* () {
-  const providers = artifactProviders(process.env)
+const start = Effect.gen(function* () {
+  const here = yield* environment,
+    providers = yield* artifactProviders(here)
   const folder = `${localFolder()}chat`,
     openAIKey =
-      process.env['OPENAI_API_KEY'] ?? parseEnv(yield* Effect.promise(() => readFile('.env', 'utf8')))['OPENAI_API_KEY']
+      here['OPENAI_API_KEY'] ?? parseEnv(yield* Effect.promise(() => readFile('.env', 'utf8')))['OPENAI_API_KEY']
   if (openAIKey === undefined || openAIKey.trim() === '') throw new Error('Set OPENAI_API_KEY in the project .env file')
   yield* Effect.promise(() => mkdir(folder, { recursive: true, mode: 0o700 }))
-  const appFolder = yield* builtApp(),
+  const appFolder = yield* builtApp,
     secret = yield* localSecret(folder)
   const started = yield* startServer({
     ...providers,
@@ -60,7 +62,18 @@ const start = Effect.fn('start')(function* () {
     port: 4101,
     host: '127.0.0.1',
     address: office,
-    people: (project) => hostApp({ ...project, project: 'office', secret, signInUrl: `http://localhost:${port}/` }),
+    people: (project) =>
+      People.pipe(
+        Effect.provide(
+          layerHostApp({
+            ...project,
+            project: 'office',
+            secret: Redacted.make(secret),
+            signInUrl: `http://localhost:${port}/`,
+          }),
+        ),
+        Effect.mapError(({ message }) => new CannotStart({ message })),
+      ),
     alsoFrom: [`http://localhost:${port}`],
     ...(appFolder === undefined ? {} : { appFolder }),
   })
@@ -76,20 +89,9 @@ const start = Effect.fn('start')(function* () {
     },
   })
   tell(`Open ${chat.address}`)
-  const stop = (): void => {
-    Effect.all([chat.close(), started.office.close()], { concurrency: 'unbounded' }).then(
-      () => process.exit(0),
-      (error: unknown) => {
-        report(error)
-        process.exit(1)
-      },
-    )
-  }
-  process.once('SIGINT', stop)
-  process.once('SIGTERM', stop)
+  untilStopped(Effect.all([chat.close, started.office.close], { concurrency: 'unbounded' }))
 })
-yield *
-  start().catch((error: unknown) => {
-    report(whyNotStarted(error))
-    process.exit(1)
-  })
+command(start, (error) => {
+  notStarted(error)
+  process.exit(1)
+})

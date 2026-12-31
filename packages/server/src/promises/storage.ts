@@ -7,7 +7,7 @@ import * as takenAway from '../store/db/taken-away.ts'
 import { migrate as migrating } from '../store/db/migrate.ts'
 import { BucketRefused } from '../store/db/trouble.ts'
 import { readLicence as reading } from '../access/licence.ts'
-import type { RecordPlace as Place } from '../deploy/record.ts'
+import { recordOf as recordAt, type RecordPlace as Place } from '../deploy/record.ts'
 import { promised } from './promised.ts'
 
 export interface Bucket {
@@ -105,6 +105,10 @@ export const placeFrom = ({ list, number, bucket }: OutsidePlace): lists.Outside
   number,
   ...(bucket === undefined ? {} : { bucket: bucketFrom(bucket) }),
 })
+export const recordOf = (its: Parameters<typeof recordAt>[0]): RecordPlace => {
+  const { outside, ...rest } = recordAt(its)
+  return { ...rest, outside: { list: outside.list, number: outside.number } }
+}
 export const outsideListIn = (place: OutsidePlace): OutsideList => {
   const list = lists.outsideListIn(placeFrom(place))
   return { add: promised(list.add), since: promised(list.since), lastOfEach: promised(list.lastOfEach) }

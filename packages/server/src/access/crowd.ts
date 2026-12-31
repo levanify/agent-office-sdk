@@ -74,11 +74,11 @@ export class Crowd {
 
   #ask(organisation: string): Effect.Effect<void, DatabaseTrouble> {
     return Effect.gen({ self: this }, function* () {
-        const asked = (yield* this.#database().onceAtTheDoor((tx) =>
-          tx.all(crowd.asksAbout, { organisation }),
-        )).flatMap(({ principal }) => principalIn(principal) ?? [])
-        for (let at = 0; at < asked.length; at += atOnce) yield* this.#hear(organisation, asked.slice(at, at + atOnce))
-        if (asked.length > 0) this.#remember(organisation)
+      const asked = (yield* this.#database().onceAtTheDoor((tx) => tx.all(crowd.asksAbout, { organisation }))).flatMap(
+        ({ principal }) => principalIn(principal) ?? [],
+      )
+      for (let at = 0; at < asked.length; at += atOnce) yield* this.#hear(organisation, asked.slice(at, at + atOnce))
+      if (asked.length > 0) this.#remember(organisation)
     }).pipe(
       Effect.catchTag(['AccessRefused', 'AccessUnreachable'], (error) =>
         Effect.sync(() => {

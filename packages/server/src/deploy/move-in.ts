@@ -32,10 +32,7 @@ interface Keys extends Pick<typeof KeysInside.Type, 'receipt' | 'openingPrint'> 
   readonly organisation: string
   readonly locks: readonly Buffer[]
 }
-const readKeys = Effect.fn('readKeys')(function* (
-  from: string,
-  privateKey: string,
-): Effect.fn.Return<Keys, InTrouble> {
+const readKeys = Effect.fn('readKeys')(function* (from: string, privateKey: string): Effect.fn.Return<Keys, InTrouble> {
   const text = yield* ifThere(() => readFile(join(from, keysFile), 'utf8'))
   if (text === undefined)
     return yield* new CannotMove({

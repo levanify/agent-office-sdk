@@ -13,10 +13,10 @@ import {
   newMoveKey,
   openMovedIn,
   stayHere,
-} from '@office/server'
+} from '@office/server/effect'
 import { Effect, Schema } from 'effect'
 import { placeHere, type Place } from './place-here.ts'
-import { isMissing, report, tell } from './run.ts'
+import { command, ifThere, report, tell } from './run.ts'
 
 const how = `On the new server:
   code                                      shows the code of this server, for the page /organisation/move of the old one
@@ -30,10 +30,7 @@ On the old server:
 const Key = Schema.Struct({ code: Schema.String, privateKey: Schema.String })
 const ownKey = Effect.fn('ownKey')(function* (files: string) {
   const file = join(files, 'move-key.json'),
-    there = yield* readFile(file, 'utf8').catch((error: unknown) => {
-      if (isMissing(error)) return undefined
-      throw error
-    })
+    there = yield* ifThere(() => readFile(file, 'utf8'))
   if (there !== undefined) return Schema.decodeUnknownSync(Key)(JSON.parse(there))
   const key = newMoveKey()
   yield* Effect.promise(() => mkdir(files, { recursive: true }))
@@ -57,7 +54,7 @@ const copyOut = Effect.fn('copyOut')(function* ({ owner, files }: Place, organis
 })
 const move = Effect.fn('move')(function* ([what, first, second]: readonly string[]) {
   if (what === undefined) return yield* new CannotMove({ reason: 'how', message: how })
-  const here = yield* placeHere(),
+  const here = yield* placeHere,
     { owner, files, outside } = here
   if (what === 'code') {
     tell((yield* ownKey(files)).code)
@@ -94,10 +91,8 @@ const move = Effect.fn('move')(function* ([what, first, second]: readonly string
   }
   return yield* new CannotMove({ reason: 'how', message: how })
 })
-yield *
-  move(process.argv.slice(2)).catch((error: unknown) => {
-    if (error instanceof CannotMove || error instanceof CannotOpen || error instanceof CannotStart)
-      process.stderr.write(`${error.message}\n`)
-    else report(error)
-    process.exitCode = 1
-  })
+command(move(process.argv.slice(2)), (error) => {
+  if (error instanceof CannotMove || error instanceof CannotOpen || error instanceof CannotStart)
+    process.stderr.write(`${error.message}\n`)
+  else report(error)
+})

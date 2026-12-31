@@ -74,15 +74,15 @@ export class Settings {
     after: (organisation: string) => void,
   ): Effect.Effect<T | Refusal, DatabaseTrouble> {
     return Effect.gen({ self: this }, function* () {
-        const done = yield* this.#database.as(key, (tx, who) =>
-          Effect.gen(function* () {
-            const result = may(who) ?? (yield* run(tx, who))
-            if (isRefusal(result)) return yield* new Undone({ refusal: result })
-            return { result, organisation: who.organisation_id }
-          }),
-        )
-        after(done.organisation)
-        return done.result
+      const done = yield* this.#database.as(key, (tx, who) =>
+        Effect.gen(function* () {
+          const result = may(who) ?? (yield* run(tx, who))
+          if (isRefusal(result)) return yield* new Undone({ refusal: result })
+          return { result, organisation: who.organisation_id }
+        }),
+      )
+      after(done.organisation)
+      return done.result
     }).pipe(
       Effect.catchTag('Undone', ({ refusal }) => Effect.succeed(refusal)),
       (work) => unlessShut(() => work),

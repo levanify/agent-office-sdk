@@ -40,7 +40,8 @@ export function movingPages(doors: Doors): readonly Page[] {
         status = no === undefined ? 200 : 403
       if (isRefusal(its)) return toSignIn(at)
       if (its.from !== undefined)
-        return page(`${name} will move`,
+        return page(
+          `${name} will move`,
           html`${bad(no)}
             <p>
               From ${inWords(its.from)} on, the person who looks after this server can make the copy. Give them this ID:
@@ -54,7 +55,8 @@ export function movingPages(doors: Doors): readonly Page[] {
             <p><a href="/">Back to the files</a></p>`,
           { status },
         )
-      return page(`Move ${name} to another server`,
+      return page(
+        `Move ${name} to another server`,
         html`${bad(no)}
           <p>
             Everything goes along: files with their history, folders, and who may open them. The new server has to know
@@ -73,20 +75,20 @@ export function movingPages(doors: Doors): readonly Page[] {
   return [
     get(at, (ask) => shows(ask, () => Effect.undefined)),
     post(at, (ask) =>
-    shows(ask, (key) =>
-      Effect.gen(function* () {
-        const done = yield* settings.askToMove(key, (yield* formOf(ask)).get('code') ?? '', doors.now())
-        return isRefusal(done) ? done : undefined
-      }),
+      shows(ask, (key) =>
+        Effect.gen(function* () {
+          const done = yield* settings.askToMove(key, (yield* formOf(ask)).get('code') ?? '', doors.now())
+          return isRefusal(done) ? done : undefined
+        }),
+      ),
     ),
-  ),
     post(`${at}/cancel`, (ask) =>
-    shows(ask, (key) =>
-      Effect.gen(function* () {
-        const done = yield* settings.cancelMove(key)
-        return isRefusal(done) ? done : undefined
-      }),
+      shows(ask, (key) =>
+        Effect.gen(function* () {
+          const done = yield* settings.cancelMove(key)
+          return isRefusal(done) ? done : undefined
+        }),
+      ),
     ),
-  ),
   ]
 }

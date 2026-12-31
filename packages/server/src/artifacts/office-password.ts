@@ -11,7 +11,7 @@ export interface PasswordWork {
   readonly password: string
 }
 const digest = async (name: HashName, bytes: Bytes): Promise<ArrayBuffer> =>
-  (new Uint8Array(createHash(name.replace('-', '')).update(bytes).digest()).buffer)
+  new Uint8Array(createHash(name.replace('-', '')).update(bytes).digest()).buffer
 export const withPassword = Effect.fn('withPassword')(function* ({
   purpose,
   bytes,
@@ -34,9 +34,7 @@ export const withPassword = Effect.fn('withPassword')(function* ({
       password: async () => password,
     }),
     protection = { provider, name, key: '' }
-  return yield* Effect.promise(() =>
-    purpose === 'open' ? unlocked(bytes, protection) : lockedCopy(bytes, protection),
-  )
+  return yield* Effect.promise(() => (purpose === 'open' ? unlocked(bytes, protection) : lockedCopy(bytes, protection)))
 })
 export const passwordNeeded = (bytes: Uint8Array): Refusal | undefined =>
   needsPassword(bytes) ? refuse('password_needed', 'This file is locked with a password') : undefined

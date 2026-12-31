@@ -198,7 +198,12 @@ export class WorkerPool implements Workshop {
         ),
       )
     })
-  #carryOut<K extends TaskName>(name: K, takes: Tasks[K]['takes'], paper: string, which: 'first' | 'last'): Effect.Effect<Tasks[K]['gives'] | Refusal> {
+  #carryOut<K extends TaskName>(
+    name: K,
+    takes: Tasks[K]['takes'],
+    paper: string,
+    which: 'first' | 'last',
+  ): Effect.Effect<Tasks[K]['gives'] | Refusal> {
     return Effect.gen({ self: this }, function* () {
       const { seconds, secondsToStart, megabytes, report } = this.#limits
       const { file } = yield* this.#entryHere()

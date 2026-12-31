@@ -107,7 +107,11 @@ export const protectedParts = Effect.fn('protectedParts')(function* (
   const out: Crossing[] = []
   for (const part of parts) {
     if (part.from === undefined || part.from === opened.row.id) continue
-    const all = yield* work.tx.all(sharing.cannotRead, { artifact: opened.row.id, source: part.from, role: part.role === 'editor' ? 3 : 2 }),
+    const all = yield* work.tx.all(sharing.cannotRead, {
+        artifact: opened.row.id,
+        source: part.from,
+        role: part.role === 'editor' ? 3 : 2,
+      }),
       people = among === undefined ? all : all.filter((p) => among.has(p.id))
     if (people.length === 0) continue
     const its = yield* work.tx.one(artifact.one, { id: part.from })

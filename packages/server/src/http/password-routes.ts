@@ -49,7 +49,6 @@ export function passwordRoutes(doors: Doors): readonly Page[] {
       return isRefusal(password) ? password : yield* giveLocked(desk, id, key, password, mayTry(ask, id))
     })
 
-
   const uploadPage = (ask: Ask, id: string, no?: Refusal): Effect.Effect<Response, Trouble> =>
     Effect.gen(function* () {
       const at = `/uploads/${encodeURIComponent(id)}/password`,
@@ -58,7 +57,8 @@ export function passwordRoutes(doors: Doors): readonly Page[] {
       if (name === undefined || (isRefusal(name) && ['no_session', 'closed'].includes(name.refused)))
         return toSignIn(at)
       if (isRefusal(name)) return page('There is no such file', html`${problem(name)}`, { status: 404 })
-      return page('This file is locked with a password',
+      return page(
+        'This file is locked with a password',
         html`${problem(no)}
           <p>${name}</p>
           <p class="soft">
@@ -74,7 +74,8 @@ export function passwordRoutes(doors: Doors): readonly Page[] {
     })
 
   const copyPage = (id: string, key: string, no?: Refusal): Response =>
-    page('Lock this copy with a password',
+    page(
+      'Lock this copy with a password',
       html`${problem(no)}
         <p class="soft">
           Office asks for this password whenever somebody opens the copy. We do not keep it, so nobody can find it again
@@ -101,44 +102,42 @@ export function passwordRoutes(doors: Doors): readonly Page[] {
     )
   return [
     post('/v1/uploads/:id/password', (ask) =>
-    Effect.gen(function* () {
-      const key = keyOf(ask, doors)
-      return isRefusal(key)
-        ? refused(key)
-        : answered(yield* opens(ask, key, idIn(ask), yield* sentPassword(ask)))
-    }),
-  ),
+      Effect.gen(function* () {
+        const key = keyOf(ask, doors)
+        return isRefusal(key) ? refused(key) : answered(yield* opens(ask, key, idIn(ask), yield* sentPassword(ask)))
+      }),
+    ),
     post('/v1/downloads/:id/password', (ask) =>
-    Effect.gen(function* () {
-      const file = yield* gives(ask, idIn(ask), ask.query['key'] ?? '', yield* sentPassword(ask))
-      return isRefusal(file) ? refused(file) : attached(file)
-    }),
-  ),
+      Effect.gen(function* () {
+        const file = yield* gives(ask, idIn(ask), ask.query['key'] ?? '', yield* sentPassword(ask))
+        return isRefusal(file) ? refused(file) : attached(file)
+      }),
+    ),
     get('/uploads/:id/password', (ask) => uploadPage(ask, idIn(ask))),
     post('/uploads/:id/password', (ask) =>
-    Effect.gen(function* () {
-      const id = idIn(ask),
-        key = cookieKey(ask, doors)
-      if (key === undefined) return yield* uploadPage(ask, id)
-      const done = yield* opens(ask, key, id, usable((yield* formOf(ask)).get('password')))
-      return isRefusal(done)
-        ? yield* uploadPage(ask, id, done)
-        : page('The file is open', html`<p>Go back to where you sent it, and go on there.</p>`)
-    }),
-  ),
+      Effect.gen(function* () {
+        const id = idIn(ask),
+          key = cookieKey(ask, doors)
+        if (key === undefined) return yield* uploadPage(ask, id)
+        const done = yield* opens(ask, key, id, usable((yield* formOf(ask)).get('password')))
+        return isRefusal(done)
+          ? yield* uploadPage(ask, id, done)
+          : page('The file is open', html`<p>Go back to where you sent it, and go on there.</p>`)
+      }),
+    ),
     get('/downloads/:id/password', (ask) => Effect.succeed(copyPage(idIn(ask), ask.query['key'] ?? ''))),
     post('/downloads/:id/password', (ask) =>
-    Effect.gen(function* () {
-      const id = idIn(ask),
-        form = yield* formOf(ask),
-        key = form.get('key') ?? ask.query['key'] ?? '',
-        password = form.get('password'),
-        file =
-          password === form.get('again')
-            ? yield* gives(ask, id, key, usable(password))
-            : refuse('invalid', 'The two passwords are not the same')
-      return isRefusal(file) ? copyPage(id, key, file) : attached(file)
-    }),
-  ),
+      Effect.gen(function* () {
+        const id = idIn(ask),
+          form = yield* formOf(ask),
+          key = form.get('key') ?? ask.query['key'] ?? '',
+          password = form.get('password'),
+          file =
+            password === form.get('again')
+              ? yield* gives(ask, id, key, usable(password))
+              : refuse('invalid', 'The two passwords are not the same')
+        return isRefusal(file) ? copyPage(id, key, file) : attached(file)
+      }),
+    ),
   ]
 }

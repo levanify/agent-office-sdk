@@ -52,8 +52,7 @@ function unsealed(
     catch: (cause) =>
       new CannotOpen({
         reason: 'damaged',
-        message:
-          'This archive does not open with these keys, or it was changed on the way. Nothing was changed here',
+        message: 'This archive does not open with these keys, or it was changed on the way. Nothing was changed here',
         cause,
       }),
   })

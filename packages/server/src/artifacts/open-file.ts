@@ -257,7 +257,10 @@ export function serve<Reader, Writer extends Reader, Name extends ArtifactKind =
       save: () => file.save(),
       ...(exportSelection === undefined
         ? {}
-        : { exportSelection: (selection: OfficeSelection) => Effect.promise(() => exportSelection(file.reader, selection)) }),
+        : {
+            exportSelection: (selection: OfficeSelection) =>
+              Effect.promise(() => exportSelection(file.reader, selection)),
+          }),
       writeOffice: ({ format, ...how }) => {
         if (how.delimited !== undefined)
           return format === 'csv' || format === 'tsv'

@@ -139,8 +139,7 @@ export const tryMerge = Effect.fn('tryMerge')(function* (
   const [refusal] = refused
   if (refusal !== undefined) return yield* new Stopped({ refusal })
   const elsewhere = new Map<string, HeldFile | undefined>()
-  for (const { file } of gone)
-    if (file !== main.row.id) elsewhere.set(file, (yield* work.opened(file))?.held)
+  for (const { file } of gone) if (file !== main.row.id) elsewhere.set(file, (yield* work.opened(file))?.held)
   const reliedOn = [...new Map(gone.map((m) => [`${m.file} ${m.place}`, m])).values()]
     .filter((m) => partsOfFile(m.file).branch === 'main')
     .map((moved): Found => {

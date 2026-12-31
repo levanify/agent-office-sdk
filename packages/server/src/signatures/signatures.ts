@@ -112,7 +112,8 @@ const isAside = (link: Element): boolean =>
 function partOf(pack: OfficePackage, uri: string): string {
   const [said = '', kind] = uri.split('?ContentType='),
     path = decodeURIComponent(said.replace(/^\//, ''))
-  if (kind === undefined || pack.contentType(path) !== decodeURIComponent(kind)) throw new NotChecked({ message: says.unknown })
+  if (kind === undefined || pack.contentType(path) !== decodeURIComponent(kind))
+    throw new NotChecked({ message: says.unknown })
   return path
 }
 function contentOf(pack: OfficePackage, reference: Placed, covers: Coverage): Uint8Array | undefined {
@@ -121,7 +122,8 @@ function contentOf(pack: OfficePackage, reference: Placed, covers: Coverage): Ui
     transforms = named(named(reference, dsig, 'Transforms')[0], dsig, 'Transform')
   if (bytes === undefined) return undefined
   const [first, ...others] = transforms
-  if (others.some((one) => !canonical.has(attribute(one.element, 'Algorithm') ?? ''))) throw new NotChecked({ message: says.unknown })
+  if (others.some((one) => !canonical.has(attribute(one.element, 'Algorithm') ?? '')))
+    throw new NotChecked({ message: says.unknown })
   if (first === undefined) {
     covers.part(path)
     return bytes
@@ -174,7 +176,8 @@ function checkOne(pack: OfficePackage, path: string): Checked {
     ids = idsIn(root),
     certificates = named(named(only(root, 'KeyInfo'), dsig, 'X509Data')[0], dsig, 'X509Certificate'),
     [first] = certificates
-  if (first === undefined || !canonical.has(algorithm(info, 'CanonicalizationMethod') ?? '')) throw new NotChecked({ message: says.unknown })
+  if (first === undefined || !canonical.has(algorithm(info, 'CanonicalizationMethod') ?? ''))
+    throw new NotChecked({ message: says.unknown })
   const method = known(methods, algorithm(info, 'SignatureMethod')),
     certificate = new X509Certificate(bytesIn(first)),
     signer = nameIn(certificate),
@@ -192,7 +195,8 @@ function checkOne(pack: OfficePackage, path: string): Checked {
     const target = ids.get(/^#(.+)$/.exec(attribute(reference.element, 'URI') ?? '')?.[1] ?? ''),
       transforms = named(named(reference, dsig, 'Transforms')[0], dsig, 'Transform')
     if (target === undefined) throw new NotChecked({ message: says.unknown })
-    if (transforms.some((one) => !canonical.has(attribute(one.element, 'Algorithm') ?? ''))) throw new NotChecked({ message: says.unknown })
+    if (transforms.some((one) => !canonical.has(attribute(one.element, 'Algorithm') ?? '')))
+      throw new NotChecked({ message: says.unknown })
     const digest = digestOf(reference, bytesOfText(canonicalText(target)))
     hashes.add(digest.hash)
     isRight &&= digest.isRight

@@ -78,46 +78,45 @@ export function peopleRoutes(doors: Doors): readonly Page[] {
       )
     })
 
-
   return [
     get('/v1/me', (ask) => as(ask, settings.me.bind(settings), (me) => shownMe(doors, me))),
     get('/v1/organisation', (ask) =>
-    as(ask, settings.planAndUse.bind(settings), (its) => ({
-      ...(its.plan === null ? {} : { plan: its.plan }),
-      ...(its.ends_at === null ? {} : { endsAt: its.ends_at.toISOString() }),
-      files: used(its.files, its.most_files),
-      agentWork: used(its.agent_work, its.most_agent_work),
-    })),
-  ),
-    post('/v1/organisation/delete', (ask) =>
-    taking(
-      ask,
-      Named,
-      (key, { name }) => settings.deleteOrganisation(key, name, doors.now()),
-      ({ until }) => ({ status: 'done', until: until.toISOString(), bringBack: `${origin}/organisation/back` }),
+      as(ask, settings.planAndUse.bind(settings), (its) => ({
+        ...(its.plan === null ? {} : { plan: its.plan }),
+        ...(its.ends_at === null ? {} : { endsAt: its.ends_at.toISOString() }),
+        files: used(its.files, its.most_files),
+        agentWork: used(its.agent_work, its.most_agent_work),
+      })),
     ),
-  ),
+    post('/v1/organisation/delete', (ask) =>
+      taking(
+        ask,
+        Named,
+        (key, { name }) => settings.deleteOrganisation(key, name, doors.now()),
+        ({ until }) => ({ status: 'done', until: until.toISOString(), bringBack: `${origin}/organisation/back` }),
+      ),
+    ),
     get('/v1/people', (ask) => as(ask, settings.people.bind(settings), (people) => ({ people }))),
     get('/v1/access/:id', (ask) => as(ask, (key) => settings.access(key, idIn(ask)))),
     get('/v1/approvals/:id', (ask) =>
-    as(
-      ask,
-      (key) => settings.approval(key, idIn(ask)),
-      ({ state, shows, asked_by: askedBy, app_name: name, kind, ends_at: ends }) => ({
-        state,
-        ...shows,
-        askedBy,
-        ...(kind === 'web' ? {} : { app: name }),
-        endsAt: ends.toISOString(),
-      }),
+      as(
+        ask,
+        (key) => settings.approval(key, idIn(ask)),
+        ({ state, shows, asked_by: askedBy, app_name: name, kind, ends_at: ends }) => ({
+          state,
+          ...shows,
+          askedBy,
+          ...(kind === 'web' ? {} : { app: name }),
+          endsAt: ends.toISOString(),
+        }),
+      ),
     ),
-  ),
     post('/v1/workspaces', (ask) =>
-    taking(ask, NewWorkspace, (key, { name, zone }) => settings.addWorkspace(key, name, zone)),
-  ),
+      taking(ask, NewWorkspace, (key, { name, zone }) => settings.addWorkspace(key, name, zone)),
+    ),
     get('/v1/ownerless', (ask) => as(ask, settings.ownerless.bind(settings), (files) => ({ files }))),
     post('/v1/ownerless/:id', (ask) =>
-    taking(ask, NewOwner, (key, { person }) => settings.giveOwner(key, idIn(ask), person)),
-  ),
+      taking(ask, NewOwner, (key, { person }) => settings.giveOwner(key, idIn(ask), person)),
+    ),
   ]
 }

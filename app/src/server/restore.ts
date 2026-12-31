@@ -1,8 +1,15 @@
 import { Effect } from 'effect'
 import { resolve } from 'node:path'
-import { CannotBackUp, CannotRestore, CannotStart, forgetBefore, restoreBackup, type Restored } from '@office/server'
+import {
+  CannotBackUp,
+  CannotRestore,
+  CannotStart,
+  forgetBefore,
+  restoreBackup,
+  type Restored,
+} from '@office/server/effect'
 import { placeHere } from './place-here.ts'
-import { report, tell } from './run.ts'
+import { command, report, tell } from './run.ts'
 
 const openAnyway = '--open-without-knowing',
   asItWas = '--as-it-was',
@@ -31,7 +38,7 @@ const restore = Effect.fn('restore')(function* (asked: readonly string[]) {
     wrong = options.find((a) => ![openAnyway, asItWas, forget].includes(a))
   if (wrong !== undefined || (folder === undefined) !== options.includes(forget))
     return yield* new CannotRestore({ reason: 'no_folder', message: how })
-  const { owner, password, files, outside, generationFile, tools } = yield* placeHere()
+  const { owner, password, files, outside, generationFile, tools } = yield* placeHere
   if (folder === undefined) {
     const { databases, folders } = yield* forgetBefore(owner, files)
     tell(`Deleted ${databases.length} databases and ${folders.length} folders of earlier restores.`)
@@ -57,12 +64,10 @@ const restore = Effect.fn('restore')(function* (asked: readonly string[]) {
       `What was here before is kept as the database ${done.before.database} and the folder ${done.before.files}. When you are sure, delete both with ${forget}.`,
     )
 })
-yield *
-  restore(process.argv.slice(2)).catch((error: unknown) => {
-    if (error instanceof CannotRestore || error instanceof CannotBackUp || error instanceof CannotStart)
-      process.stderr.write(
-        `${error.message}${error instanceof CannotRestore && error.reason === 'not_known' ? `. If you want that, write ${openAnyway} behind the command` : ''}\n`,
-      )
-    else report(error)
-    process.exitCode = 1
-  })
+command(restore(process.argv.slice(2)), (error) => {
+  if (error instanceof CannotRestore || error instanceof CannotBackUp || error instanceof CannotStart)
+    process.stderr.write(
+      `${error.message}${error instanceof CannotRestore && error.reason === 'not_known' ? `. If you want that, write ${openAnyway} behind the command` : ''}\n`,
+    )
+  else report(error)
+})

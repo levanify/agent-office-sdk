@@ -52,8 +52,10 @@ export const isHere = (
       const its = Schema.decodeUnknownSync(Here)(row)
       if (its.closed_for === null && its.is_empty) return undefined
       if (its.closed_for === 'arriving' && its.archive === archive && its.receipt !== null) return its.receipt
-      return yield* new CannotMove({ reason: 'here_already', message: `${name} is on this server already, from something else than this archive. Nothing was changed` }
-      )
+      return yield* new CannotMove({
+        reason: 'here_already',
+        message: `${name} is on this server already, from something else than this archive. Nothing was changed`,
+      })
     }),
   )
 export const loadRows = <E>(
@@ -85,7 +87,10 @@ export const loadRows = <E>(
           [id],
         )) > 0
       )
-        return yield* new CannotMove({ reason: 'damaged', message: 'This archive holds rows of another organisation. Nothing was changed' })
+        return yield* new CannotMove({
+          reason: 'damaged',
+          message: 'This archive holds rows of another organisation. Nothing was changed',
+        })
       yield* client.query({
         text: "update organisation set closed_for = 'deleting', closed_at = now() where id = $1 and closed_for is null",
         values: [id],
@@ -117,8 +122,10 @@ export const loadRows = <E>(
           [table, id],
         )
         if (missing !== 0 || more !== 0)
-          return yield* new CannotMove({ reason: 'damaged', message: `After reading, ${table} is not the same as in the archive (${missing} rows differ, ${more} too many). Nothing was changed` }
-          )
+          return yield* new CannotMove({
+            reason: 'damaged',
+            message: `After reading, ${table} is not the same as in the archive (${missing} rows differ, ${more} too many). Nothing was changed`,
+          })
       }
       yield* client.query({
         text: 'insert into move_in (organisation_id, archive, opening_print, receipt) values ($1, $2, $3, $4)',
@@ -145,14 +152,22 @@ export const openArrived = (
           values: [organisation],
         })).rows
       if (row === undefined)
-        return yield* new CannotMove({ reason: 'not_here', message: `No archive of ${organisation} was read on this server` })
+        return yield* new CannotMove({
+          reason: 'not_here',
+          message: `No archive of ${organisation} was read on this server`,
+        })
       const its = Schema.decodeUnknownSync(Print)(row)
       if (its.opening_print !== printOf(opening.trim()))
-        return yield* new CannotMove({ reason: 'wrong_code', message: 'This is not the opening code. The old server shows it after it has closed. Nothing was changed' }
-        )
+        return yield* new CannotMove({
+          reason: 'wrong_code',
+          message: 'This is not the opening code. The old server shows it after it has closed. Nothing was changed',
+        })
       if (its.closed_for === null) return
       if (its.closed_for !== 'arriving')
-        return yield* new CannotMove({ reason: 'closed', message: 'This organisation is closed for another reason. Nothing was changed' })
+        return yield* new CannotMove({
+          reason: 'closed',
+          message: 'This organisation is closed for another reason. Nothing was changed',
+        })
       yield* client.query({ text: 'select door.reopen($1, now())', values: [organisation] })
       yield* client.query({
         text: 'update move_in set opened_at = now() where organisation_id = $1',
@@ -173,8 +188,10 @@ export const forgetArrived = (owner: string, organisation: string): Effect.Effec
         values: [organisation],
       })
       if (Schema.decodeUnknownSync(Number_)(rows[0]).n > 0)
-        return yield* new CannotMove({ reason: 'here_already', message: 'Only an organisation that has arrived and was never opened can be forgotten. Nothing was changed' }
-        )
+        return yield* new CannotMove({
+          reason: 'here_already',
+          message: 'Only an organisation that has arrived and was never opened can be forgotten. Nothing was changed',
+        })
       if (rowCount === 1) yield* deleteAll(client, organisation)
     }),
   )

@@ -10,6 +10,7 @@ export {
   openBucket,
   outsideListIn,
   readLicence,
+  recordOf,
   scratchDatabase,
   type Bucket,
   type FileStore,
@@ -34,7 +35,6 @@ export {
   stayHere,
   type RestoreOptions,
 } from './promises/moving.ts'
-export { recordOf } from './deploy/record.ts'
 export { CannotRestore, type Restored } from './deploy/restore.ts'
 export { staysBehind, travels } from './store/db/travelling.data.ts'
 export { newMoveKey } from './access/move-code.ts'

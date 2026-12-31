@@ -1,7 +1,8 @@
 import { Effect } from 'effect'
 import { fileURLToPath } from 'node:url'
 import { startExampleChat } from './example-chat.ts'
-import { report, tell } from './run.ts'
+import { environment } from './environment.ts'
+import { command, report, tell } from './run.ts'
 
 const start = Effect.fn('start')(function* (secret: string | undefined, office = 'http://localhost:4100') {
   if (secret === undefined) {
@@ -21,4 +22,7 @@ const start = Effect.fn('start')(function* (secret: string | undefined, office =
   })
   tell(`Open ${address}\nThe server has to know this address: OFFICE_OTHER_ADDRESSES=${address}`)
 })
-yield * start(process.env['HOST_APP_SECRET'], process.argv[2])
+command(
+  Effect.flatMap(environment, (here) => start(here['HOST_APP_SECRET'], process.argv[2])),
+  report,
+)
