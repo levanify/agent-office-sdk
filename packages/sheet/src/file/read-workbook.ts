@@ -1,4 +1,4 @@
-import { Schema } from 'effect'
+import { Schema, type Result } from 'effect'
 import { readCellWatches } from './cell-watches.ts'
 import { readScenarios } from './scenarios.ts'
 import { digitOf } from '../model/column-width.ts'
@@ -8,11 +8,13 @@ import {
   attribute,
   child,
   childrenOf,
-  NotAnOfficeFile,
+  notOffice,
   OfficePackage,
+  reading,
   readXml,
   relationsPath,
   withoutChoices,
+  type Damage,
   type Element,
 } from '@office/ooxml'
 import { holdsCells } from '../model/holds-cells.ts'
@@ -74,10 +76,13 @@ export interface ReadOptions {
   readonly known?: WorkbookReader
 }
 
-export function readWorkbook(
-  bytes: Uint8Array,
-  options: ReadOptions,
-): { readonly book: Workbook; readonly notes: readonly string[] } {
+export interface OpenedWorkbook {
+  readonly book: Workbook
+  readonly notes: readonly string[]
+}
+export const workbookFrom = (bytes: Uint8Array, options: ReadOptions): Result.Result<OpenedWorkbook, Damage> =>
+  reading(() => readWorkbook(bytes, options))
+export function readWorkbook(bytes: Uint8Array, options: ReadOptions): OpenedWorkbook {
   const opened = readPackage(OfficePackage.open(bytes), options, bytes)
   const start = restoredPivots(opened.book, opened.start, opened.file, treesNamed(opened.workbook, 'pivotCaches')[0])
   const book = start === opened.start ? opened.book : new Workbook(start),
@@ -127,7 +132,7 @@ export function readPackage(parts: OfficePackage, options: ReadOptions, original
   const places = file.parts.relations(file.workbook),
     entries = childrenOf(treesNamed(workbook, 'sheets')[0], 'sheet'),
     used = new Set<string>()
-  if (entries.length === 0) throw new NotAnOfficeFile('This workbook has no sheets that we can read')
+  if (entries.length === 0) notOffice('This workbook has no sheets that we can read')
   const sheets = entries.map((e, i) => {
     const part = places.find((r) => r.id === attribute(e, 'r:id')),
       state = attribute(e, 'state'),
@@ -184,7 +189,7 @@ export function readPackage(parts: OfficePackage, options: ReadOptions, original
     const text = sheet.part === undefined ? undefined : file.text(sheet.part)
     if (sheet.part === undefined && named.get(sheet.id) === '') continue
     if (sheet.part === undefined || text === undefined)
-      throw new NotAnOfficeFile(
+      notOffice(
         'The cells of a sheet are missing from this file. Open it in Excel, let Excel repair it, and save it again',
       )
     const sliced = slicesOf(text)

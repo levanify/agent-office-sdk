@@ -1,4 +1,4 @@
-import { Schema } from 'effect'
+import { Result, Schema } from 'effect'
 import { readFile } from 'node:fs/promises'
 import { Amount, UserText } from '@office/core'
 import { loadFonts, type FontBook, type Instruction, type Matrix, type Pages } from '@office/draw'
@@ -7,7 +7,9 @@ import { writtenWorkbook, type WrittenCell } from '../calculator/written-workboo
 import { Page } from '../model/sheet-parts.ts'
 import { columnKey, rowKey } from '../model/ids.ts'
 import { columnLetters } from '../model/address.ts'
-import { sheetPages } from './print.ts'
+import { pagesAt } from '../read/shown-pages.ts'
+import { TooMuchToDraw } from './page-breaks.ts'
+import { sheetPages, sheetPagesFrom } from './print.ts'
 
 let fonts: FontBook
 beforeAll(async () => {
@@ -137,5 +139,12 @@ describe('a sheet on paper', () => {
       A2: 1,
     })
     expect([pages.count, cells(pages, 1).includes('A1')]).toEqual([2, true])
+  })
+  it('S16 refuses to draw more pages than anybody prints', () => {
+    const book = writtenWorkbook({ sheets: { Plan: { A1: 1, CZ1048576: 1 } } }),
+      message = 'This would take 240306 pages. Choose a smaller range'
+    expect(sheetPagesFrom(book, { fonts })).toEqual(Result.fail(new TooMuchToDraw({ message })))
+    expect(() => sheetPages(book, { fonts })).toThrow(TooMuchToDraw)
+    expect(pagesAt(book, undefined, fonts)).toMatchObject({ refused: 'too_large', message })
   })
 })

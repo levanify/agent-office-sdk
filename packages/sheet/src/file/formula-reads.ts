@@ -1,8 +1,9 @@
+import { Result } from 'effect'
 import { addAll } from '../model/extremes.ts'
 import { boxOfReference } from '../calculator/formula-reference.ts'
 import { loadFormula } from '../calculator/formula-text.ts'
 import { functionNamed } from '../calculator/function-list.ts'
-import { tokensIn, Unreadable, type Token } from '../calculator/formula-tokens.ts'
+import { reading, tokensIn } from '../calculator/formula-tokens.ts'
 import { laterFunctions, sheetFunctions } from '../calculator/later-functions.data.ts'
 import type { Box } from '../model/address.ts'
 import type { Formula, Reference } from '../model/cell.ts'
@@ -144,11 +145,8 @@ export class FormulaReads {
 }
 function wordsIn(text: string, ownBooks: ReadonlySet<string>): Words {
   const isOther = (book: string | undefined): boolean => book !== undefined && !ownBooks.has(book)
-  let tokens: readonly Token[]
-  try {
-    tokens = tokensIn(text)
-  } catch (problem) {
-    if (!(problem instanceof Unreadable)) throw problem
+  const read = reading(() => tokensIn(text))
+  if (Result.isFailure(read)) {
     return {
       functions: [],
       names: [],
@@ -157,7 +155,8 @@ function wordsIn(text: string, ownBooks: ReadonlySet<string>): Words {
       unclear: true,
     }
   }
-  const functions: string[] = [],
+  const tokens = read.success,
+    functions: string[] = [],
     names: string[] = [],
     tables: string[] = []
   let outside = false

@@ -1,4 +1,4 @@
-import { Schema } from 'effect'
+import { Result, Schema } from 'effect'
 import { isHiddenDrawing } from '../model/drawing-place.ts'
 import { KeptXml, UserText } from '@office/core'
 import { Margin, mayOpen, nameForAll, ShownPictures, type PictureCutter } from '@office/draw'
@@ -22,7 +22,7 @@ import { pictureIn, type Cell, type StoredFormula } from '../model/cell.ts'
 import type { ColumnKey, RowKey } from '../model/ids.ts'
 import { chartHeld, chartNow, withoutHiddenNames } from '../calculator/chart-cells.ts'
 import { loadFormula } from '../calculator/formula-text.ts'
-import { tokensIn, Unreadable } from '../calculator/formula-tokens.ts'
+import { reading, tokensIn } from '../calculator/formula-tokens.ts'
 import { FormatRule, InputRule, Table, type Drawing, type SheetParts } from '../model/sheet-parts.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { FormulaReads } from './formula-reads.ts'
@@ -267,12 +267,10 @@ function namesSaid(book: WorkbookReader, formulas: boolean): ReadonlySet<string>
   return said
 }
 function wordsIn(text: string): readonly string[] {
-  try {
-    return tokensIn(text).flatMap((t) => (t.kind === 'word' ? [t.text.toLowerCase()] : []))
-  } catch (problem) {
-    if (problem instanceof Unreadable) return text.toLowerCase().split(/[^\w.\u0080-\uffff\\]+/)
-    throw problem
-  }
+  return Result.getOrElse(
+    reading(() => tokensIn(text).flatMap((t) => (t.kind === 'word' ? [t.text.toLowerCase()] : []))),
+    () => text.toLowerCase().split(/[^\w.\u0080-\uffff\\]+/),
+  )
 }
 
 export const foundIn = (sheets: readonly SheetReader[]): Pick<WorkbookReader, 'sheet' | 'sheetNamed'> => ({

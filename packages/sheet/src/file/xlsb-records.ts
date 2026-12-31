@@ -1,9 +1,9 @@
-import { NotAnOfficeFile } from '@office/ooxml'
+import { notOffice } from '@office/ooxml'
 import { Biff } from './xls-records.ts'
 
 export const binaryType = 'application/vnd.ms-excel.'
 export function invalidBinary(reason: string): never {
-  throw new NotAnOfficeFile('Cannot import this BIFF12 workbook. ' + reason)
+  notOffice('Cannot import this BIFF12 workbook. ' + reason)
 }
 export function binaryText(body: Biff, at: number) {
   const count = body.long(at)

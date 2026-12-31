@@ -1,4 +1,4 @@
-import { CompoundFile, NotReadable } from './compound-file.ts'
+import { CompoundFile, notReadable } from './compound-file.ts'
 import { lettersIn, wideWords, type Words } from './macro-letters.ts'
 import { unpacked } from './packed-macros.ts'
 
@@ -38,7 +38,7 @@ function described(dir: Uint8Array, words: Words): { readonly page: number; read
       size = id === records.version ? 6 : view.getUint32(at + 2, true),
       from = at + 6,
       data = dir.subarray(from, from + size)
-    if (from + size > dir.length) throw new NotReadable('The list of macros is damaged')
+    if (from + size > dir.length) notReadable('The list of macros is damaged')
     if (id === records.codePage && size === 2) page = view.getUint16(from, true)
     else if (id === records.name) now = { name: lettersIn(data, page, words) }
     else if (id === records.wideName) now = { ...now, name: wideWords(data) }
@@ -72,7 +72,7 @@ export function readMacros(bytes: Uint8Array, words: Words): MacroProject {
   const file = new CompoundFile(bytes),
     dir = file.stream('VBA', 'dir'),
     about = file.stream('PROJECT')
-  if (dir === undefined) throw new NotReadable('This file has no list of macros')
+  if (dir === undefined) notReadable('This file has no list of macros')
   const { page, modules } = described(unpacked(dir), words)
   return {
     locked: about !== undefined && isLocked(lettersIn(about, page, words)),

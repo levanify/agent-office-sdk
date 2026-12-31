@@ -1,8 +1,9 @@
+import { Result } from 'effect'
 import type { Formula } from '../model/cell.ts'
 import type { FormulaShape } from '../model/formula-shape.ts'
 import type { Pattern, Program } from './cell-node.ts'
 import { compile, type Workplace } from './compile.ts'
-import { Unreadable } from './formula-tokens.ts'
+import { reading } from './formula-tokens.ts'
 import { tokensOf, treeFrom, type Tree } from './formula-tree.ts'
 import { asksIn, bindsWords, depthOf, looksUp, mentionsIn, pointsElsewhere, readsNames } from './mentions.ts'
 
@@ -11,12 +12,7 @@ export const mostCompiled = 20_000
 const none: readonly never[] = []
 const orNone = <T>(all: readonly T[]): readonly T[] => (all.length === 0 ? none : all)
 export const treeOf = (formula: Formula): Tree | undefined => {
-  try {
-    return treeFrom(tokensOf(formula))
-  } catch (problem) {
-    if (problem instanceof Unreadable) return undefined
-    throw problem
-  }
+  return Result.getOrUndefined(reading(() => treeFrom(tokensOf(formula))))
 }
 class KeptPattern implements Pattern {
   readonly words: boolean

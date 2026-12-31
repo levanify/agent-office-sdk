@@ -1,4 +1,4 @@
-import { Schema } from 'effect'
+import { Result, Schema } from 'effect'
 import { describe, expect, it } from 'vitest'
 import { UserText } from '@office/core'
 import { NumberFormats } from '@office/draw'
@@ -7,7 +7,7 @@ import { randomFrom } from '../changing/random-edits.ts'
 import type { Scalar } from '../model/cell.ts'
 import { SheetId } from '../model/ids.ts'
 import { plainStyle } from '../model/style.ts'
-import { readCsv, writeCsv } from './csv.ts'
+import { readCsv, TooFarApart, writeCsv } from './csv.ts'
 import { emptyWorkbook } from './empty-workbook.ts'
 import { cellAt, put, valueAt } from './made-file.ts'
 import { leaveAsCsv } from './office-file.ts'
@@ -79,7 +79,7 @@ describe('a file with separated values', () => {
     put(book, 'B1', { typed: -5 })
     const sheet = book.sheets[0]?.id
     if (sheet === undefined) throw new Error('It has a sheet')
-    const csv = writeCsv(book, sheet),
+    const csv = Result.getOrThrow(writeCsv(book, sheet)),
       lines = csv.split('\r\n')
     expect(lines[0]).toBe(`"'=HYPERLINK(""x"")",-5`)
     expect(lines.slice(1, 4)).toEqual(["'+1,", "'-a,", "'@x,"])
@@ -96,7 +96,9 @@ describe('a file with separated values', () => {
     put(book, 'D1', { typed: 1.5, style: hours })
     put(book, 'E1', { typed: -3, style: date })
     const sheet = book.sheets[0]?.id
-    expect(sheet === undefined ? '' : writeCsv(book, sheet)).toBe('2026-12-19,2026-12-19 06:00:00,1.23456,36:00,-3\r\n')
+    expect(sheet === undefined ? '' : Result.getOrThrow(writeCsv(book, sheet))).toBe(
+      '2026-12-19,2026-12-19 06:00:00,1.23456,36:00,-3\r\n',
+    )
   })
   it('T14 reads small percentages, and keeps what is too large or too small for a number as text', () => {
     expect(read('0.0000001%,0.07%,12%,1.5E-9%')).toEqual([[1e-9, 0.0007, 0.12, 1.5e-11]])
@@ -106,7 +108,7 @@ describe('a file with separated values', () => {
     for (const text of ['a,"",c\r\n', 'a,""\r\n', '""\r\n', 'a,""\r\nb,\r\n', 'a,,c\r\n']) {
       const book = readCsv(bytesOfText(text), 'Data'),
         [sheet] = book.sheets
-      expect(sheet === undefined ? '' : writeCsv(book, sheet.id)).toBe(text)
+      expect(sheet === undefined ? '' : Result.getOrThrow(writeCsv(book, sheet.id))).toBe(text)
     }
   })
 })
@@ -228,7 +230,7 @@ describe('what we write, read again', () => {
         }
       expect(
         was,
-        `${seed}: ${JSON.stringify(writeCsv(book, book.sheets[0]?.id ?? Schema.decodeUnknownSync(SheetId)('w_0')))}`,
+        `${seed}: ${JSON.stringify(Result.getOrThrow(writeCsv(book, book.sheets[0]?.id ?? Schema.decodeUnknownSync(SheetId)('w_0'))))}`,
       ).toEqual([])
     }
   })
@@ -254,5 +256,14 @@ describe('what we write, read again', () => {
   })
   it('T14 keeps a percentage that is too small for a number as it was written', () => {
     expect(read('a,3E-308%,5E-324')).toEqual([['a', '3E-308%', '5E-324']])
+  })
+  it('T14 refuses a CSV whose filled cells lie too far apart', () => {
+    const book = emptyWorkbook('Data'),
+      sheet = book.sheets[0]?.id ?? Schema.decodeUnknownSync(SheetId)('w_0'),
+      message =
+        'The filled cells of this sheet lie too far apart for a CSV. It would have 1000000 rows of 16384 fields. Move the far cells closer, or download the Excel file'
+    put(book, 'XFD1000000', { typed: 1 })
+    expect(writeCsv(book, sheet)).toEqual(Result.fail(new TooFarApart({ message })))
+    expect(leaveAsCsv(book, sheet, 'csv')).toMatchObject({ refused: 'too_large', message })
   })
 })

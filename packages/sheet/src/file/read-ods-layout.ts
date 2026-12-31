@@ -69,7 +69,8 @@ export class OdsLayout {
     for (const { from, to, size, hidden } of sized)
       if (hidden || (size !== undefined && size !== standard)) {
         this.#room.sizes(to - from + 1)
-        for (let at = from; at <= to; at++) this.#sheet.putColumnSize(columnKey(at), lineOf(size, hidden))
+        const own = lineOf(size, hidden)
+        for (let at = from; at <= to; at++) this.#sheet.putColumnSize(columnKey(at), own)
       }
   }
   row({ from, to, line, hidden }: SizedRun): 'kept' | 'shown' {
@@ -78,7 +79,8 @@ export class OdsLayout {
     if (size === undefined && !hidden) return 'kept'
     if (to - from >= mostLines) return hidden ? 'shown' : 'kept'
     this.#room.sizes(to - from + 1)
-    for (let at = from; at <= to; at++) this.#sheet.putRowSize(rowKey(at), lineOf(size, hidden))
+    const own = lineOf(size, hidden)
+    for (let at = from; at <= to; at++) this.#sheet.putRowSize(rowKey(at), own)
     return 'kept'
   }
   merge({ name, attributes }: Element, row: number, column: number): void {

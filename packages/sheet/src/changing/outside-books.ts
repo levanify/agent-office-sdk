@@ -1,8 +1,8 @@
-import { Schema } from 'effect'
+import { Result, Schema } from 'effect'
 import { isRefusal, refuse, UserText, type Context, type Refusal } from '@office/core'
 import { linkFrom, newLink, type Link } from '@office/draw'
 import { loadFormula } from '../calculator/formula-text.ts'
-import { Unreadable, type Token } from '../calculator/formula-tokens.ts'
+import { reading, type Token } from '../calculator/formula-tokens.ts'
 import { tokensOf } from '../calculator/formula-tree.ts'
 import { contains, crosses } from '../model/boxes.ts'
 import { columnLetters, quotedSheet, readSpot, type Box } from '../model/address.ts'
@@ -14,12 +14,10 @@ import { spotsIn } from './edit-parts.ts'
 import { blockOf, spotName, type Spot } from './writing.ts'
 
 const tokensIn = (formula: Formula): readonly Token[] => {
-  try {
-    return tokensOf(formula)
-  } catch (problem) {
-    if (problem instanceof Unreadable) return []
-    throw problem
-  }
+  return Result.getOrElse(
+    reading(() => tokensOf(formula)),
+    () => [],
+  )
 }
 const usersOf = (book: WorkbookReader, number: string): ((formula: Formula, deep?: number) => boolean) => {
   const known = new Map<string, boolean>(),

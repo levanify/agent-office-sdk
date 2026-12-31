@@ -1,7 +1,8 @@
+import { Result } from 'effect'
 import { boxOfReference } from '../calculator/formula-reference.ts'
 import { givesBlock } from '../calculator/formula-shape.ts'
 import { writeFormula, type Where } from '../calculator/formula-text.ts'
-import { Unreadable } from '../calculator/formula-tokens.ts'
+import { reading } from '../calculator/formula-tokens.ts'
 import { tokensOf, treeFrom, type Tree } from '../calculator/formula-tree.ts'
 import type { ErrorCode, Formula, Reference, Scalar } from '../model/cell.ts'
 import type { SheetReader } from '../model/workbook.ts'
@@ -79,13 +80,8 @@ export function formulaBytes(
   version: 8 | 12 = 8,
 ): Uint8Array | undefined {
   if (formula.kind !== 'plain' || writeFormula(formula, where).length > 1024) return undefined
-  let tree: Tree
-  try {
-    tree = treeFrom(tokensOf(formula))
-  } catch (error) {
-    if (error instanceof Unreadable) return undefined
-    throw error
-  }
+  const tree = Result.getOrUndefined(reading(() => treeFrom(tokensOf(formula))))
+  if (tree === undefined) return undefined
   const references = formula.parts.filter((p) => typeof p !== 'string')
   const isMany = (t: Tree) => givesBlock(t, where.book, where.sheet, references)
   function placeOf(name: string, input: Tree, kind: Input, outer: Place): Place | undefined {

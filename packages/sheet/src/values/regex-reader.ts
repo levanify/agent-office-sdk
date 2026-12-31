@@ -10,7 +10,7 @@ import {
   range,
   shorthand,
 } from './regex-characters.ts'
-import { BadPattern, type Assertion, type CharacterTest, type Pattern, type ReadPattern } from './regex-parts.ts'
+import { badPattern, type Assertion, type CharacterTest, type Pattern, type ReadPattern } from './regex-parts.ts'
 
 interface Flags {
   readonly anyCase: boolean
@@ -41,10 +41,10 @@ class PatternReader {
   }
   whole(flags: Flags): ReadPattern {
     const of = this.#either(flags)
-    if (this.#at < this.#text.length) throw new BadPattern('A bracket ) has no partner')
+    if (this.#at < this.#text.length) badPattern('A bracket ) has no partner')
     for (const asked of this.#asked)
       if (typeof asked === 'number' ? asked > this.#groups : !this.#names.has(asked))
-        throw new BadPattern(`There is no group ${asked}`)
+        badPattern(`There is no group ${asked}`)
     return { of, groups: this.#groups, names: this.#names }
   }
   #is(text: string): boolean {
@@ -57,7 +57,7 @@ class PatternReader {
   }
   #next(): string {
     const c = this.#text[this.#at++]
-    if (c === undefined) throw new BadPattern('The pattern stops too early')
+    if (c === undefined) badPattern('The pattern stops too early')
     return c
   }
   #until(end: string): string {
@@ -66,7 +66,7 @@ class PatternReader {
     return found
   }
   #either(given: Flags): Pattern {
-    if (++this.#deep > deepest) throw new BadPattern('The pattern has too many brackets inside each other')
+    if (++this.#deep > deepest) badPattern('The pattern has too many brackets inside each other')
     const choices: Pattern[] = []
     let flags = given,
       line: Pattern[] = []
@@ -132,10 +132,10 @@ class PatternReader {
     for (;;) {
       const times = this.#times()
       if (times === undefined) return of
-      if (of.kind === 'place') throw new BadPattern('A place in the text cannot repeat')
+      if (of.kind === 'place') badPattern('A place in the text cannot repeat')
       const [least, most] = times
       if (least > most || least > mostTimes || (most !== Infinity && most > mostTimes))
-        throw new BadPattern('The number of times is out of order or too large')
+        badPattern('The number of times is out of order or too large')
       of = {
         kind: 'again',
         of,
@@ -178,7 +178,7 @@ class PatternReader {
       case '*':
       case '+':
       case '?':
-        throw new BadPattern(`There is nothing for ${c} to repeat`)
+        badPattern(`There is nothing for ${c} to repeat`)
     }
     return this.#one(exactly(c.codePointAt(0) ?? 0), flags)
   }
@@ -195,22 +195,21 @@ class PatternReader {
       else if (this.#take("'")) this.#names.set(this.#name("'"), this.#groups + 1)
       else {
         const set = this.#flags(flags)
-        if (set === undefined || !this.#take(':')) throw new BadPattern('This kind of group is not known')
+        if (set === undefined || !this.#take(':')) badPattern('This kind of group is not known')
         kind = 'plain'
         inside = set
       }
     }
     const at = kind === 'counted' ? ++this.#groups : 0,
       of = this.#either(inside)
-    if (!this.#take(')')) throw new BadPattern('A bracket ( is not closed')
+    if (!this.#take(')')) badPattern('A bracket ( is not closed')
     if (kind === 'counted') return { kind: 'group', at, of }
     if (kind === 'plain') return of
     return kind === 'whole' ? { kind: 'whole', of } : { kind: 'look', ...kind, of }
   }
   #name(end: string): string {
     const name = this.#until(end)
-    if (!/^[A-Za-z_]\w{0,31}$/.test(name) || this.#names.has(name))
-      throw new BadPattern('A group needs a name of its own')
+    if (!/^[A-Za-z_]\w{0,31}$/.test(name) || this.#names.has(name)) badPattern('A group needs a name of its own')
     return name
   }
   #escaped(flags: Flags): Pattern {
@@ -228,7 +227,7 @@ class PatternReader {
     if (this.#take('k')) {
       const open = this.#next(),
         end = open === '{' ? '}' : open === '<' ? '>' : open === "'" ? "'" : undefined
-      if (end === undefined) throw new BadPattern('A group needs a name after \\k')
+      if (end === undefined) badPattern('A group needs a name after \\k')
       return this.#same(this.#until(end), flags)
     }
     if (this.#take('Q')) {
@@ -260,11 +259,11 @@ class PatternReader {
     if (c === 'x') {
       const digits = this.#take('{') ? this.#until('}') : this.#hex()
       const code = digits === '' ? 0 : Number.parseInt(digits, 16)
-      if (!/^[\dA-Fa-f]*$/.test(digits) || code > 0x10_ffff) throw new BadPattern('This is not a character code')
+      if (!/^[\dA-Fa-f]*$/.test(digits) || code > 0x10_ffff) badPattern('This is not a character code')
       return code
     }
     if (c === '0') return 0
-    if (/^[A-Za-z]$/.test(c)) throw new BadPattern(`\\${c} is not known`)
+    if (/^[A-Za-z]$/.test(c)) badPattern(`\\${c} is not known`)
     return c.codePointAt(0) ?? 0
   }
   #hex(): string {
@@ -285,7 +284,7 @@ class PatternReader {
       }
       this.#at++
       const to = this.#member()
-      if (typeof to !== 'number') throw new BadPattern('A range of characters needs a last character')
+      if (typeof to !== 'number') badPattern('A range of characters needs a last character')
       tests.push(range(from, to))
     }
     const test = flags.anyCase ? inAnyCase(anyOf(tests)) : anyOf(tests)

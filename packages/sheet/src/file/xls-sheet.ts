@@ -1,5 +1,5 @@
-import { Schema } from 'effect'
-import { NotAnOfficeFile } from '@office/ooxml'
+import { Result, Schema } from 'effect'
+import { attempt, NotAnOfficeFile } from '@office/ooxml'
 import { RepeatedFormulas, type Where } from '../calculator/formula-text.ts'
 import { RichText, type Cell, type Formula, type Scalar } from '../model/cell.ts'
 import { inheritedStyle } from '../model/inherited-style.ts'
@@ -48,12 +48,8 @@ const readable: ReadonlySet<number> = new Set([0x203, 0x204, 0x205, 0x27e, 0xbd,
   viewEnds = 0x1ab,
   afterText: ReadonlySet<number> = new Set([0x221, 0x4bc, 0x236])
 function optionally(note: (text: string) => void, read: () => void): void {
-  try {
-    read()
-  } catch (problem) {
-    if (!(problem instanceof NotAnOfficeFile)) throw problem
+  if (Result.isFailure(attempt(read, NotAnOfficeFile)))
     note('Some page settings, comments, links or rules of a sheet could not be read and were left out.')
-  }
 }
 export function readLegacySheet(
   {

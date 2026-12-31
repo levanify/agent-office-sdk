@@ -1,9 +1,10 @@
+import { Result } from 'effect'
 import { namedIn, standsInForGoogle, versionedFunction } from './named-in.ts'
 import type { SheetId } from '../model/ids.ts'
 import type { Formula, Scalar } from '../model/cell.ts'
 import type { DefinedName, WorkbookReader } from '../model/workbook.ts'
 import { loadFormula } from './formula-text.ts'
-import { Unreadable } from './formula-tokens.ts'
+import { reading } from './formula-tokens.ts'
 import { tokensOf, treeFrom, type Tree } from './formula-tree.ts'
 import { functionGiven, functionIn, functionsStacked } from './function-inputs.ts'
 import { functionNamed } from './function-list.ts'
@@ -134,15 +135,13 @@ function inTree(home: Home, tree: Tree, words: readonly string[]): void {
 }
 function callsIn(formula: Formula, home: Home, defining?: string): void {
   if (formula.kind === 'data_table') return
-  let tree: Tree
-  try {
-    tree = treeFrom(tokensOf(formula))
-  } catch (problem) {
-    if (!(problem instanceof Unreadable)) throw problem
+  const read = reading(() => treeFrom(tokensOf(formula)))
+  if (Result.isFailure(read)) {
     home.take({ kind: 'only Excel knows', name: 'this formula' })
     return
   }
-  const recursiveName = tree.kind === 'call' && tree.name === 'LAMBDA' ? defining?.toLowerCase() : undefined
+  const tree = read.success,
+    recursiveName = tree.kind === 'call' && tree.name === 'LAMBDA' ? defining?.toLowerCase() : undefined
   inTree({ ...home, recursiveName }, tree, [])
 }
 export function calledIn(formula: Formula, book: WorkbookReader, sheet: SheetId, defining?: string): readonly Called[] {

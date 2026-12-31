@@ -1,10 +1,13 @@
+import { Schema } from 'effect'
+
 const end = 0xfffffffe,
   free = 0xffffffff,
   entrySize = 128,
   smallSize = 64,
   largestStream = 64 * 1024 * 1024
-export class NotReadable extends Error {
-  readonly kind = 'not readable'
+export class NotReadable extends Schema.TaggedError<NotReadable>()('NotReadable', { message: Schema.String }) {}
+export function notReadable(message: string): never {
+  throw new NotReadable({ message })
 }
 interface Entry {
   readonly name: string
@@ -26,20 +29,20 @@ export class CompoundFile {
     this.#bytes = bytes
     this.#view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
     if (bytes.length < 512 || this.#long(0) !== 0xe011cfd0 || this.#long(4) !== 0xe11ab1a1)
-      throw new NotReadable('This is not a compound file')
+      notReadable('This is not a compound file')
     const shift = this.#view.getUint16(30, true)
-    if (shift !== 9 && shift !== 12) throw new NotReadable('This compound file has sectors of an unknown size')
+    if (shift !== 9 && shift !== 12) notReadable('This compound file has sectors of an unknown size')
     this.#sector = 1 << shift
     this.#next = this.#table()
     this.#entries = this.#directory()
   }
   #long(at: number): number {
-    if (at + 4 > this.#bytes.length) throw new NotReadable('This compound file ends too early')
+    if (at + 4 > this.#bytes.length) notReadable('This compound file ends too early')
     return this.#view.getUint32(at, true)
   }
   #placeOf(sector: number): number {
     const from = (sector + 1) * this.#sector
-    if (from >= this.#bytes.length) throw new NotReadable('This compound file points past its end')
+    if (from >= this.#bytes.length) notReadable('This compound file points past its end')
     return from
   }
   #table(): readonly number[] {
@@ -68,7 +71,7 @@ export class CompoundFile {
       length = 0
     const seen = new Set<number>()
     while (sector !== end && sector !== free) {
-      if (seen.has(sector) || length > largestStream) throw new NotReadable('A stream in this compound file is broken')
+      if (seen.has(sector) || length > largestStream) notReadable('A stream in this compound file is broken')
       seen.add(sector)
       const from = this.#placeOf(sector),
         part = this.#bytes.subarray(from, from + this.#sector)
@@ -113,7 +116,7 @@ export class CompoundFile {
   }
   #streamOf({ start, size }: Entry): Uint8Array {
     const [root] = this.#entries
-    if (size > largestStream) throw new NotReadable('A stream in this compound file is too large')
+    if (size > largestStream) notReadable('A stream in this compound file is too large')
     if (size >= this.#long(56) || root === undefined) return this.#chain(start, size)
     if (this.#small === undefined) {
       const links = this.#chain(this.#long(60)),
@@ -127,7 +130,7 @@ export class CompoundFile {
       parts: Uint8Array[] = []
     for (let at = start, left = size; left > 0; left -= smallSize) {
       if (at === end || at === free || at * smallSize >= bytes.length)
-        throw new NotReadable('A small stream in this compound file is broken')
+        notReadable('A small stream in this compound file is broken')
       parts.push(bytes.subarray(at * smallSize, (at + 1) * smallSize))
       at = next[at] ?? end
     }

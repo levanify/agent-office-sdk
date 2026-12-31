@@ -1,9 +1,8 @@
-import { Schema } from 'effect'
+import { Result, Schema } from 'effect'
 import { Amount, refuse, type Refusal } from '@office/core'
 import type { FontBook, Pages } from '@office/draw'
 import { printedAt } from '../calculator/printed-moment.ts'
-import { sheetPages, type PrintOptions } from '../layout/print.ts'
-import { TooMuchToDraw } from '../layout/page-breaks.ts'
+import { sheetPagesFrom, type PrintOptions } from '../layout/print.ts'
 import { areaIn } from '../model/boxes.ts'
 import type { Page } from '../model/sheet-parts.ts'
 import type { WorkbookReader } from '../model/workbook.ts'
@@ -17,16 +16,13 @@ export function pagesAt(
   title?: string,
   now?: string,
 ): Pages | Refusal {
-  try {
-    return pagesOf(book, place, { fonts, title, ...(now === undefined ? {} : printedAt(now)) })
-  } catch (problem) {
-    if (problem instanceof TooMuchToDraw) return refuse('too_large', problem.message)
-    throw problem
-  }
+  return pagesOf(book, place, { fonts, title, ...(now === undefined ? {} : printedAt(now)) })
 }
+const drawn = (book: WorkbookReader, options: PrintOptions): Pages | Refusal<'too_large'> =>
+  Result.getOrElse(sheetPagesFrom(book, options), (problem) => refuse('too_large', problem.message))
 function pagesOf(book: WorkbookReader, place: string | undefined, options: PrintOptions): Pages | Refusal {
   const spot = place === undefined ? undefined : spotAt(book, place)
-  if (place === undefined) return sheetPages(book, options)
+  if (place === undefined) return drawn(book, options)
   if (spot === undefined) return notThere(book, place)
   const { sheet, box, whole } = spot,
     area = whole === 'sheet' ? undefined : areaIn(sheet, box),
@@ -38,7 +34,7 @@ function pagesOf(book: WorkbookReader, place: string | undefined, options: Print
       fitWide: Schema.decodeUnknownSync(Amount)(1),
       fitTall: Schema.decodeUnknownSync(Amount)(1),
     }
-  return sheetPages(
+  return drawn(
     area === undefined
       ? book
       : seenWith(book, { parts: ({ id, parts }) => (id === sheet.id ? { ...parts, page } : parts) }),

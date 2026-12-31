@@ -1,5 +1,5 @@
 import { Schema } from 'effect'
-import { attribute, at, BrokenXml, childrenOf, numberAt, readXml, SheetRows, type Element } from '@office/ooxml'
+import { attribute, at, broken, childrenOf, numberAt, readXml, SheetRows, type Element } from '@office/ooxml'
 import { shownValue, type Area, type Cell, type Formula, type Result, type Typed } from '../model/cell.ts'
 import { columnKey, mostColumns, mostRows, rowKey } from '../model/ids.ts'
 import { inheritedStyle } from '../model/inherited-style.ts'
@@ -164,11 +164,11 @@ export function readCells(text: string, sheet: Sheet, source: CellSource): void 
       seen = valueOf(rows, source)
     there++
     if ((row < 1 || row > mostRows || column < 1 || column > mostColumns) && (seen !== undefined || rows.hasFormula))
-      throw new BrokenXml(`A cell stands outside the sheet, in row ${row} and column ${column}`)
+      broken(`A cell stands outside the sheet, in row ${row} and column ${column}`)
     if (row < lastRow || (row === lastRow && column <= lastColumn)) {
       twins.putBack()
       if (sheet.cell(rowKey(row), columnKey(column)) !== undefined)
-        throw new BrokenXml(`A cell stands twice, in row ${row} and column ${column}`)
+        broken(`A cell stands twice, in row ${row} and column ${column}`)
     } else {
       lastRow = row
       lastColumn = column

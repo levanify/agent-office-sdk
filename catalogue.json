@@ -400,6 +400,9 @@
     "@office/deck copy": [
       "packages/checks/src/access/cropped-pictures.test.ts: P08 gives a copy that a viewer makes no more than the viewer saw"
     ],
+    "@office/deck deckFrom": [
+      "packages/checks/src/engines/damage-as-a-result.test.ts: F09 is damage as a result for $name, and the older function throws it"
+    ],
     "@office/deck deckPages": [
       "packages/deck/src/layout/pictures.test.ts: D10 shows the picture of an embedded object that only the old drawing names"
     ],
@@ -546,6 +549,9 @@
     ],
     "@office/doc differences": [
       "packages/checks/src/engines/document-deck-session.test.ts: U01 W07 originates a proposal in the local SDK, reviews a DOCX import and rolls back an invalid batch"
+    ],
+    "@office/doc documentFrom": [
+      "packages/checks/src/engines/damage-as-a-result.test.ts: F09 is damage as a result for $name, and the older function throws it"
     ],
     "@office/doc documentPages": [
       "packages/doc/src/layout/paragraph-keeps.test.ts: W04 changes widow control and restores inherited line breaks after undo and DOCX reopen [cap:DO-22]"
@@ -1774,11 +1780,20 @@
     "@office/ooxml at": [
       "packages/checks/src/charts/bridge-anchor.test.ts: H02 identifies the closing anchor across blank subtotals and reversed categories [cap:TC05]"
     ],
+    "@office/ooxml attempt": [
+      "packages/ooxml/src/xml/damage.test.ts: F08 says what is wrong with $text"
+    ],
+    "@office/ooxml attemptOr": [
+      "packages/ooxml/src/xml/damage.test.ts: F08 says why %j is no Office file"
+    ],
     "@office/ooxml attribute": [
       "packages/ooxml/src/check/check-package.test.ts: F09 finds nothing in a good file"
     ],
     "@office/ooxml base64": [
       "packages/checks/src/contracts/small-exports.test.ts: F01 writes the bytes of a picture as text and reads them again"
+    ],
+    "@office/ooxml broken": [
+      "packages/ooxml/src/xml/damage.test.ts: F08 says what is wrong with $text"
     ],
     "@office/ooxml bytesOfText": [
       "packages/checks/src/charts/newer-charts-saved-by-office.test.ts: H12 writes nothing of our own into a %s in a %s [cap:SH-55]"
@@ -1801,6 +1816,9 @@
     "@office/ooxml childrenOf": [
       "packages/checks/src/contracts/named-style.test.ts: W01 refuses each blank name without changing the file, revision or prior undo and redo [cap:CMD-DOCUMENT-SET-NAMED-STYLE]"
     ],
+    "@office/ooxml compoundFrom": [
+      "packages/checks/src/engines/locked-file-messages.test.ts: F04 says what is wrong with a container that was cut off [cap:DO-65]"
+    ],
     "@office/ooxml contentsOf": [
       "packages/checks/src/server/gaussian-round-trip.test.ts: N05 recalculates Gaussian results on XLSX reopen [cap:FN-ERF] [cap:FN-ERFC] [cap:FN-ERF_PRECISE] [cap:FN-ERFC_PRECISE]"
     ],
@@ -1809,6 +1827,9 @@
     ],
     "@office/ooxml cutOff": [
       "packages/checks/src/contracts/small-exports.test.ts: F01 reads names, shares and the ends of tags in the XML of a file"
+    ],
+    "@office/ooxml damageInWords": [
+      "packages/ooxml/src/xml/damage.test.ts: F08 gives damage as a result, names the file when its XML is broken, and lets a mistake of our own pass"
     ],
     "@office/ooxml deflated": [
       "packages/checks/src/beside-chat/model-view-panel.test.ts: D10 A07 previews a 3D mesh in Format and reopens an independently rotated agent view through a PPTX copy [cap:SL-28] [cap:CMD-DECK-SET-MODEL-VIEW]"
@@ -1882,6 +1903,9 @@
     "@office/ooxml needsPassword": [
       "packages/checks/src/server/web.test.ts: P08 lets in whom Agent Access knows, says who they are and where they work, and nobody else"
     ],
+    "@office/ooxml notOffice": [
+      "packages/ooxml/src/xml/damage.test.ts: F08 says what is wrong with a package"
+    ],
     "@office/ooxml numberAt": [
       "packages/checks/src/charts/timeline-fiscal.test.ts: D04 aligns fiscal quarters to leap-year month boundaries without shifting the underlying tasks [cap:TC15]"
     ],
@@ -1917,6 +1941,9 @@
     ],
     "@office/ooxml readXml": [
       "packages/checks/src/contracts/small-exports.test.ts: F01 reads names, shares and the ends of tags in the XML of a file"
+    ],
+    "@office/ooxml reading": [
+      "packages/ooxml/src/xml/damage.test.ts: F08 gives damage as a result, names the file when its XML is broken, and lets a mistake of our own pass"
     ],
     "@office/ooxml relationsPath": [
       "packages/checks/src/charts/charts-on-sheets.test.ts: H12 shows the cells it stands for, and follows them when they change"
@@ -1956,6 +1983,12 @@
     ],
     "@office/ooxml textOfBytes": [
       "packages/checks/src/engines/damaged-parts.test.ts: F09 makes a clean copy without a link from a chart to a part that it leaves out, and keeps the chart colours [cap:DO-67]"
+    ],
+    "@office/ooxml unlockedFrom": [
+      "packages/checks/src/engines/locked-file-messages.test.ts: F04 says what is wrong with %s [cap:DO-65]"
+    ],
+    "@office/ooxml xmlFrom": [
+      "packages/ooxml/src/xml/damage.test.ts: F08 says what is wrong with $text"
     ],
     "@office/ooxml unpackFiles": [
       "packages/sheet/src/changing/what-viewers-reach.test.ts: P11 V11 keeps %s from a viewer, and from a commenter unless it is a comment"
@@ -2383,6 +2416,9 @@
     "@office/sheet sheetPages": [
       "packages/sheet/src/layout/print.test.ts: S16 prints every cell once over all pages, down first and then across"
     ],
+    "@office/sheet sheetPagesFrom": [
+      "packages/sheet/src/layout/print.test.ts: S16 refuses to draw more pages than anybody prints"
+    ],
     "@office/sheet sheetWith": [
       "packages/checks/src/beside-chat/value-history.test.ts: U10 S12 follows a sorted workbook value to two authors without disturbing the live cell [cap:SH-68]"
     ],
@@ -2424,6 +2460,9 @@
     ],
     "@office/sheet withoutSource": [
       "packages/sheet/src/changing/what-agents-read.test.ts: L06 numbers without a source are listed, and years and cited numbers are not"
+    ],
+    "@office/sheet workbookFrom": [
+      "packages/checks/src/engines/damage-as-a-result.test.ts: F09 is damage as a result for $name, and the older function throws it"
     ],
     "@office/sheet writeWorkbook": [
       "packages/checks/src/charts/newer-charts-that-follow-cells.test.ts: H12 opens a ${kind} with groups ${way} that holds no copy of its cells, through %s [cap:SH-55]"

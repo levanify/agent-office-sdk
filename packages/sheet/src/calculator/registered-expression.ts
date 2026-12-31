@@ -1,6 +1,6 @@
 import { readAs, workbookRegistration, refuse, type Refusal } from '@office/core'
 import { Result } from 'effect'
-import { tokensIn, Unreadable } from './formula-tokens.ts'
+import { reading, tokensIn } from './formula-tokens.ts'
 import { treeFrom, type Tree } from './formula-tree.ts'
 import { whyBadName } from '../model/defined-name.ts'
 const { signatureOf, limits, operations } = workbookRegistration
@@ -61,7 +61,7 @@ export function compileRegistration(
   const body = expression.slice(1)
   if (!expression.startsWith('=') || body.length > limits.characters)
     return refuse('invalid', 'Begin with = and use at most 512 characters in the expression')
-  try {
+  const given = reading(() => {
     const tokens = tokensIn(body)
     if (tokens.length > limits.tokens || !approved(treeFrom(tokens), names))
       return refuse(
@@ -75,10 +75,8 @@ export function compileRegistration(
     const tests = parameters.map((p) => guard[p.type] + '(' + p.name + ')').join(',')
     const formula = '=LAMBDA(' + names.join(',') + startTests + tests + startBody + body + ending(returns)
     return { functions, formula }
-  } catch (e) {
-    if (e instanceof Unreadable) return refuse('invalid', 'Check the expression and its parentheses')
-    throw e
-  }
+  })
+  return Result.getOrElse(given, () => refuse('invalid', 'Check the expression and its parentheses'))
 }
 
 const ending = (returns: Signature['returns']) =>

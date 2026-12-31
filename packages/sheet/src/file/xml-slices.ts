@@ -1,6 +1,6 @@
 import { smallest } from '../model/extremes.ts'
 import {
-  BrokenXml,
+  broken,
   cutOff,
   elementEnd,
   namespaceOf,
@@ -22,7 +22,7 @@ export interface Sliced {
 }
 
 const unpaired = (name: string): never => {
-  throw new BrokenXml(`<${name}> is not closed where it should be`)
+  broken(`<${name}> is not closed where it should be`)
 }
 function nameAt(text: string, tag: number): string {
   let i = tag + 1

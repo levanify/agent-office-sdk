@@ -1,3 +1,5 @@
+import { attempt } from '@office/ooxml'
+import { Result } from 'effect'
 import type { SheetId } from '../model/ids.ts'
 import type { WorkbookReader } from '../model/workbook.ts'
 import { touchesOf, type CodeTouch } from './macro-touches.ts'
@@ -26,21 +28,25 @@ export function macrosIn(book: WorkbookReader, words: Words): MacrosHere | 'cann
   const path = macroPart(book),
     bytes = path === undefined ? undefined : book.keptPart(path)
   if (bytes === undefined) return undefined
-  try {
-    const project = readMacros(bytes, words),
-      byCode = new Map(
-        book.sheets.flatMap((s) => (s.parts.codeName === undefined ? [] : [[s.parts.codeName.toLowerCase(), s.name]])),
-      ),
-      byName = new Map(book.sheets.map((s) => [s.name.toLowerCase(), s.id]))
-    return {
-      project,
-      touches: touchesOf(project, (code) => byCode.get(code.toLowerCase())).map((t) => ({
-        ...t,
-        on: t.sheet === undefined ? undefined : byName.get(t.sheet.toLowerCase()),
-      })),
-    }
-  } catch (problem) {
-    if (problem instanceof NotReadable || problem instanceof RangeError) return 'cannot be read'
-    throw problem
-  }
+  const given = attempt(
+    () => {
+      const project = readMacros(bytes, words),
+        byCode = new Map(
+          book.sheets.flatMap((s) =>
+            s.parts.codeName === undefined ? [] : [[s.parts.codeName.toLowerCase(), s.name]],
+          ),
+        ),
+        byName = new Map(book.sheets.map((s) => [s.name.toLowerCase(), s.id]))
+      return {
+        project,
+        touches: touchesOf(project, (code) => byCode.get(code.toLowerCase())).map((t) => ({
+          ...t,
+          on: t.sheet === undefined ? undefined : byName.get(t.sheet.toLowerCase()),
+        })),
+      }
+    },
+    NotReadable,
+    RangeError,
+  )
+  return Result.getOrElse(given, () => 'cannot be read')
 }

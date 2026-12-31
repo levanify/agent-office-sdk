@@ -1,4 +1,4 @@
-import { Schema } from 'effect'
+import { Result, Schema } from 'effect'
 import { describe, expect, it } from 'vitest'
 import { passesErrorsOn } from '../calculator/error-flow.ts'
 import type { Workbook } from '../model/open-workbook.ts'
@@ -122,7 +122,7 @@ describe('numbers that are not current', () => {
       undefined,
     ])
     const [sheet] = book.sheets
-    expect(sheet === undefined ? '' : writeCsv(book, sheet.id).split('\r\n').slice(0, 2)).toEqual([
+    expect(sheet === undefined ? '' : Result.getOrThrow(writeCsv(book, sheet.id)).split('\r\n').slice(0, 2)).toEqual([
       "1,2,'=1+1",
       '50 (out of date),#N/A,',
     ])

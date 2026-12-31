@@ -1,4 +1,4 @@
-import { BadPattern, type CharacterTest } from './regex-parts.ts'
+import { badPattern, type CharacterTest } from './regex-parts.ts'
 
 type Ranges = readonly (readonly [from: number, to: number])[]
 const inRanges =
@@ -96,7 +96,7 @@ const named: ReadonlyMap<string, Ranges> = new Map<string, Ranges>([
 export function namedCharacters(name: string): CharacterTest {
   const wanted = name.startsWith('^') ? name.slice(1) : name,
     ranges = named.get(wanted)
-  if (ranges === undefined) throw new BadPattern(`There is no kind of character named ${wanted}`)
+  if (ranges === undefined) badPattern(`There is no kind of character named ${wanted}`)
   return name.startsWith('^') ? not(inRanges(ranges)) : inRanges(ranges)
 }
 export function shorthand(letter: string): CharacterTest | undefined {
@@ -178,7 +178,7 @@ export function property(name: string): CharacterTest {
     wanted = opposite ? name.slice(1) : name
   if (wanted === 'Any') return opposite ? not(anything) : anything
   const kind = Object.hasOwn(properties, wanted) ? properties[wanted] : undefined
-  if (kind === undefined) throw new BadPattern(`There is no kind of character named ${wanted}`)
+  if (kind === undefined) badPattern(`There is no kind of character named ${wanted}`)
   const test: CharacterTest = (c) => kind.test(String.fromCodePoint(c))
   return opposite ? not(test) : test
 }
@@ -194,7 +194,7 @@ export const exactly =
   (c) =>
     c === code
 export const range = (from: number, to: number): CharacterTest => {
-  if (from > to) throw new BadPattern('A range of characters ends before it starts')
+  if (from > to) badPattern('A range of characters ends before it starts')
   return (c) => c >= from && c <= to
 }
 export const inAnyCase =

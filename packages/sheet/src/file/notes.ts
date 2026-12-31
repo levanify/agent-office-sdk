@@ -1,15 +1,14 @@
-import { Schema } from 'effect'
+import { Result, Schema } from 'effect'
 import {
   attribute,
   child,
   childrenOf,
   element,
   elementsOf,
-  readXml,
-  BrokenXml,
   textOf,
   withAttributes,
   writeXml,
+  xmlFrom,
   type Element,
 } from '@office/ooxml'
 import { refuse, type Refusal } from '@office/core'
@@ -172,12 +171,7 @@ const dataOf = (shape: Element): Element | undefined => {
   return attribute(data, 'ObjectType') === 'Note' ? data : undefined
 }
 export function readShapes(text: string): Element | Refusal<'invalid'> {
-  try {
-    return readXml(text)
-  } catch (problem) {
-    if (problem instanceof BrokenXml) return refuse('invalid', problem.message)
-    throw problem
-  }
+  return Result.getOrElse(xmlFrom(text), (problem) => refuse('invalid', problem.message))
 }
 export const holdsControls = (tree: Element): boolean =>
   elementsOf(tree).some(

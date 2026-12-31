@@ -1,6 +1,7 @@
+import { Result } from 'effect'
 import { cellInputs, mayGiveCells, type CellPlaces } from './cell-inputs.data.ts'
 import { firstFunctions } from './first-functions.data.ts'
-import { Unreadable, type Token } from './formula-tokens.ts'
+import { reading, type Token } from './formula-tokens.ts'
 import { treeFrom, type Tree } from './formula-tree.ts'
 import { laterFunctions, sheetFunctions } from './later-functions.data.ts'
 
@@ -75,12 +76,10 @@ function joinsOnlyCells(tree: Tree): boolean {
   }
 }
 function holds(tokens: readonly Token[], wanted: (tree: Tree) => boolean): boolean {
-  try {
-    return wanted(treeFrom(tokens))
-  } catch (problem) {
-    if (problem instanceof Unreadable) return true
-    throw problem
-  }
+  return Result.getOrElse(
+    reading(() => wanted(treeFrom(tokens))),
+    () => true,
+  )
 }
 const joins = (tokens: readonly Token[]): boolean =>
   tokens.some((token, at) => {

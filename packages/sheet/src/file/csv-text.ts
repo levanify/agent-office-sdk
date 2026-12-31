@@ -1,6 +1,6 @@
 import { largest } from '../model/extremes.ts'
 import type { DelimitedOutput } from '@office/core'
-import { bytesOfText, NotAnOfficeFile, strictUtf8, textOfBytes } from '@office/ooxml'
+import { bytesOfText, notOffice, strictUtf8, textOfBytes } from '@office/ooxml'
 
 const euro: readonly number[] = [
   0x20ac, 0x81, 0x201a, 0x192, 0x201e, 0x2026, 0x2020, 0x2021, 0x2c6, 0x2030, 0x160, 0x2039, 0x152, 0x8d, 0x17d, 0x8f,
@@ -67,17 +67,15 @@ export function delimitedBytes(text: string, encoding: DelimitedOutput['encoding
 export function csvText(bytes: Uint8Array, encoding?: DelimitedOutput['encoding']): string {
   if (encoding === 'utf-16le') {
     if (bytes[0] !== 0xff || bytes[1] !== 0xfe || bytes.length % 2 !== 0)
-      throw new NotAnOfficeFile('Provide UTF-16LE text with a little-endian byte order mark and complete code units')
+      notOffice('Provide UTF-16LE text with a little-endian byte order mark and complete code units')
     const text = textOfBytes(bytes)
-    if (!text.isWellFormed() || text.includes('\0'))
-      throw new NotAnOfficeFile('The UTF-16LE worksheet contains invalid characters')
+    if (!text.isWellFormed() || text.includes('\0')) notOffice('The UTF-16LE worksheet contains invalid characters')
     return text
   }
   if (encoding === 'utf-8') {
     const marked = bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf
     const text = strictUtf8(marked ? bytes.subarray(3) : bytes)
-    if (text === undefined || text.includes('\0'))
-      throw new NotAnOfficeFile('Provide valid UTF-8 text without null characters')
+    if (text === undefined || text.includes('\0')) notOffice('Provide valid UTF-8 text without null characters')
     return text
   }
   if ((bytes[0] === 0xff && bytes[1] === 0xfe) || (bytes[0] === 0xfe && bytes[1] === 0xff)) return textOfBytes(bytes)
