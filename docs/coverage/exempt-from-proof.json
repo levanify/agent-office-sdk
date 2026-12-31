@@ -148,16 +148,6 @@
       "reason": "accounts-left"
     },
     {
-      "path": "app/src/server/people.test.ts",
-      "digest": "b440961df746b26e92a2be7a6ee79f40339b51976b2b27aba68d2d4d56f91656",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "app/src/server/people.ts",
-      "digest": "f74d16ef2bc15367005d5c68553fb0a30a275a28c5a3d1cc794d5912fea03642",
-      "reason": "accounts-left"
-    },
-    {
       "path": "app/src/server/restore.ts",
       "digest": "24a294c1bec7592ad1c53697bc40ee5eca20d73f8100fae44517783bbf89df9e",
       "reason": "accounts-left"
@@ -165,11 +155,6 @@
     {
       "path": "app/src/server/serve.ts",
       "digest": "e92696efab6b20b6ff60a744a3be649b1a95ef17d771e5c6084e1f932c1e704f",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "app/src/server/settings.test.ts",
-      "digest": "831f932a207725e6dc829fa93d8b2c667db4b9cf06820af7f31afbcee73f6f73",
       "reason": "accounts-left"
     },
     {
@@ -389,7 +374,7 @@
     },
     {
       "path": "packages/checks/src/contracts/old-chat-apps.test.ts",
-      "digest": "fdcfdc7aec855dee31087a03c9aa3a1724083d47648a6e3bbf191b6edff82b0b",
+      "digest": "6f358a5bb5de2910b99d03eaaa6dd26d6c1517b1e424c5f897ec69a2fbd2bf63",
       "reason": "accounts-left"
     },
     {
@@ -1313,11 +1298,6 @@
       "reason": "product"
     },
     {
-      "path": "packages/server/src/access/limits.data.ts",
-      "digest": "5786ffaa1db6d7b99c90310e02d5d96f8f66eaba6bc15f2f24cd5ac0b83fac6e",
-      "reason": "product"
-    },
-    {
       "path": "packages/server/src/access/location.ts",
       "digest": "c49dae3d43efffe75a3cdf6a1e474b7bb92d80360045c07e1314e3552c2e2454",
       "reason": "accounts-left"
@@ -1550,16 +1530,6 @@
     {
       "path": "packages/server/src/store/db/not-connected.test.ts",
       "digest": "8305b491a2a2dc44948853d9cbf4d041dd6c6234727a5f2e1594e17c83d6fcff",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/server/src/store/db/outside-list.ts",
-      "digest": "ff58fae0a34d97a7597502a960bc01d91caa783ca52e8881df2efa3f97c10448",
-      "reason": "accounts-left"
-    },
-    {
-      "path": "packages/server/src/store/db/stored-file.ts",
-      "digest": "86da1a13956cf9640daf76ba9fa7a0479587aea65a7eec387b35162272700d05",
       "reason": "accounts-left"
     },
     {
@@ -2916,11 +2886,6 @@
       "path": "packaging/talk.mjs",
       "digest": "24a350c043d32a994da28a2d6e9989bd6a40dac01fc3b45c71cc6b800c846999",
       "reason": "accounts-left"
-    },
-    {
-      "path": "packaging/try-engines.mjs",
-      "digest": "eeb86b9895aec6fe8a4ddc699c87755aac950d6a40c69de6d3c67e5f9023f078",
-      "reason": "rust-trial"
     }
   ],
   "moved": [
