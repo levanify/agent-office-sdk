@@ -1,4 +1,5 @@
 import { Effect, Schema, Stream } from 'effect'
+import { ownData } from '@office/core'
 import { onceConnected, type Connected } from './connected.ts'
 import type { OutsideList } from './outside-list.ts'
 import { writeOutside } from './taken-away.ts'
@@ -16,14 +17,16 @@ export interface Batch {
   readonly table: Travels | 'person'
   readonly rows: readonly string[]
 }
-const Number_ = Schema.Struct({ n: Schema.Finite }),
-  Here = Schema.Struct({
-    closed_for: Schema.NullOr(Schema.String),
-    archive: Schema.NullOr(Schema.String),
-    receipt: Schema.NullOr(Schema.String),
-    is_empty: Schema.Boolean,
-  }),
-  Named = Schema.Struct({ name: Schema.String })
+const readNumber = ownData(Schema.Struct({ n: Schema.Finite })),
+  readHere = ownData(
+    Schema.Struct({
+      closed_for: Schema.NullOr(Schema.String),
+      archive: Schema.NullOr(Schema.String),
+      receipt: Schema.NullOr(Schema.String),
+      is_empty: Schema.Boolean,
+    }),
+  ),
+  readNamed = ownData(Schema.Struct({ name: Schema.String }))
 
 const deleteAll = Effect.fn('deleteAll')(function* (
   client: Connected,
@@ -33,7 +36,7 @@ const deleteAll = Effect.fn('deleteAll')(function* (
     text: "select count(*)::int as n from organisation where id = $1 and closed_for = 'deleting'",
     values: [organisation],
   })
-  if (Schema.decodeUnknownSync(Number_)(rows[0]).n === 0) return
+  if (readNumber(rows[0]).n === 0) return
   yield* client.query({ text: "select door.open($1, '', '', '', '{}')", values: [organisation] })
   yield* client.query('select door.delete_organisation()')
 })
@@ -49,7 +52,7 @@ export const isHere = (
         values: [id],
       })).rows
       if (row === undefined) return undefined
-      const its = Schema.decodeUnknownSync(Here)(row)
+      const its = readHere(row)
       if (its.closed_for === null && its.is_empty) return undefined
       if (its.closed_for === 'arriving' && its.archive === archive && its.receipt !== null) return its.receipt
       return yield* new CannotMove({
@@ -68,7 +71,7 @@ export const loadRows = <E>(
       const { id, name, made_at: madeAt } = arriving.organisation,
         counted = (text: string, values: readonly unknown[] = []): Effect.Effect<number, MoveTrouble> =>
           Effect.gen(function* () {
-            return Schema.decodeUnknownSync(Number_)((yield* client.query({ text, values: [...values] })).rows[0]).n
+            return readNumber((yield* client.query({ text, values: [...values] })).rows[0]).n
           })
       yield* client.query("set local timezone = 'UTC'")
       yield* client.query(
@@ -104,7 +107,7 @@ export const loadRows = <E>(
         "insert into person (id, name, colour) select p.id, p.name, p.colour from incoming i cross join lateral jsonb_populate_record(null::person, i.row) p where i.name = 'person' on conflict (id) do nothing",
       )
       const inOrder = (yield* client.query('select name from door.in_order() order by place')).rows.map(
-        (r) => Schema.decodeUnknownSync(Named)(r).name,
+        (r) => readNamed(r).name,
       )
       for (const table of inOrder.flatMap((one) => travels.filter((t) => t === one))) {
         const columns = (yield* plainColumns(client, table)).map((c) => `"${c}"`),
@@ -146,7 +149,9 @@ export const openArrived = (
 ): Effect.Effect<void, MoveTrouble> =>
   onceConnected(owner, (client) =>
     Effect.gen(function* () {
-      const Print = Schema.Struct({ closed_for: Schema.NullOr(Schema.String), opening_print: Schema.String }),
+      const readPrint = ownData(
+          Schema.Struct({ closed_for: Schema.NullOr(Schema.String), opening_print: Schema.String }),
+        ),
         [row] = (yield* client.query({
           text: 'select o.closed_for, m.opening_print from organisation o join move_in m on m.organisation_id = o.id where o.id = $1 for update of o',
           values: [organisation],
@@ -156,7 +161,7 @@ export const openArrived = (
           reason: 'not_here',
           message: `No archive of ${organisation} was read on this server`,
         })
-      const its = Schema.decodeUnknownSync(Print)(row)
+      const its = readPrint(row)
       if (its.opening_print !== printOf(opening.trim()))
         return yield* new CannotMove({
           reason: 'wrong_code',
@@ -187,7 +192,7 @@ export const forgetArrived = (owner: string, organisation: string): Effect.Effec
         text: "select count(*)::int as n from organisation where id = $1 and closed_for is distinct from 'deleting'",
         values: [organisation],
       })
-      if (Schema.decodeUnknownSync(Number_)(rows[0]).n > 0)
+      if (readNumber(rows[0]).n > 0)
         return yield* new CannotMove({
           reason: 'here_already',
           message: 'Only an organisation that has arrived and was never opened can be forgotten. Nothing was changed',

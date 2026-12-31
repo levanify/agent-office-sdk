@@ -1,4 +1,5 @@
 import { Effect, Schema } from 'effect'
+import { ownData } from '@office/core'
 import type { Connected } from './connected.ts'
 import { DatabaseError } from './trouble.ts'
 
@@ -15,7 +16,7 @@ export const databaseError = (error: unknown): DatabaseError =>
 export const asked = <T>(ask: (signal: AbortSignal) => PromiseLike<T>): Effect.Effect<T, DatabaseError> =>
   Effect.tryPromise({ try: ask, catch: databaseError })
 
-const rowCount = Schema.optional(Schema.Natural)
+const readCount = ownData(Schema.optional(Schema.Natural))
 export const queries = (client: Bun.SQL): Connected => ({
   query(program) {
     const { text, values } = typeof program === 'string' ? { text: program, values: [] } : program
@@ -25,7 +26,7 @@ export const queries = (client: Bun.SQL): Connected => ({
     }).pipe(
       Effect.map((result) => ({
         rows: result,
-        rowCount: Schema.decodeUnknownSync(rowCount)(result.count) ?? null,
+        rowCount: readCount(result.count) ?? null,
       })),
     )
   },

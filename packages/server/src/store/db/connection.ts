@@ -1,7 +1,7 @@
 import { toTheEnd } from './to-the-end.ts'
 import type { Connected } from './connected.ts'
 import { Effect, Schema } from 'effect'
-import { date } from '@office/core'
+import { date, ownData } from '@office/core'
 import { FairLine, type Shares } from './fair-line.ts'
 import { queries } from './postgres.ts'
 import { Sessions } from './open-pool.ts'
@@ -105,10 +105,13 @@ const mostHolders = 20_000
 const explained = (error: DatabaseError): DatabaseError | DoorShut =>
   error.code === 'P0001' ? doorShut(error.message) : error
 
-const Revocation = Schema.Struct({ marked: Schema.NullOr(Schema.Boolean) })
+const readRevocation = ownData(Schema.Struct({ marked: Schema.NullOr(Schema.Boolean) })),
+  readEntered = ownData(Entered),
+  readUses = ownData(Schema.Array(Use)),
+  readTaken = ownData(Taken)
 const tookAway = Effect.fn('tookAway')(function* (client: Connected): Effect.fn.Return<boolean, DatabaseTrouble> {
   const { rows } = yield* client.query("select current_setting('office.taken_away', true) = 'yes' as marked")
-  return Schema.decodeUnknownSync(Revocation)(rows[0]).marked === true
+  return readRevocation(rows[0]).marked === true
 })
 const ordered = <Name extends string>(query: Query<Name>, values: Values<Name>): readonly Value[] =>
   query.names.map((name) => values[name])
@@ -117,7 +120,7 @@ function transaction(client: Connected): Transaction {
   const run = <Name extends string>(query: Query<Name>, values: Values<Name>) =>
     client.query({ text: query.text, values: ordered(query, values) }).pipe(Effect.mapError(explained))
   const all: Transaction['all'] = (ask, values) =>
-    Effect.map(run(ask.run, values), ({ rows }) => rows.map((row) => Schema.decodeUnknownSync(ask.gives)(row)))
+    Effect.map(run(ask.run, values), ({ rows }) => rows.map(ownData(ask.gives)))
   return {
     all,
     one: (ask, values) => Effect.map(all(ask, values), ([first]) => first),
@@ -211,7 +214,7 @@ export class Database {
             ],
           })
           .pipe(Effect.mapError(explained))
-        const who = Schema.decodeUnknownSync(Entered)(entered.rows[0])
+        const who = readEntered(entered.rows[0])
         this.#remember(key, who)
         const tx = transaction(client)
         if (who.is_new) yield* this.#greeter.begins(tx)
@@ -234,7 +237,7 @@ export class Database {
   whoUses(days: number): Effect.Effect<readonly Use[], DatabaseTrouble> {
     return this.#within(this.#work, (client) =>
       Effect.map(client.query({ text: 'select * from door.who_uses($1)', values: [days] }), ({ rows }) =>
-        Schema.decodeUnknownSync(Schema.Array(Use))(rows),
+        readUses(rows),
       ),
     )
   }
@@ -253,7 +256,7 @@ export class Database {
   nextJob(kinds: readonly string[]): Effect.Effect<Taken | undefined, DatabaseTrouble> {
     return this.#within(this.#work, (client) =>
       Effect.map(client.query({ text: 'select * from door.next_job($1)', values: [kinds] }), ({ rows: [row] }) =>
-        row === undefined ? undefined : Schema.decodeUnknownSync(Taken)(row),
+        row === undefined ? undefined : readTaken(row),
       ),
     )
   }

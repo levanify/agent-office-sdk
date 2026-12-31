@@ -1,11 +1,13 @@
 import type { DatabaseTrouble } from './trouble.ts'
 import { randomBytes } from 'node:crypto'
 import { Effect, Schema } from 'effect'
+import { ownData } from '@office/core'
 import { migrate, type OtherDatabase } from './migrate.ts'
 import { queries } from './postgres.ts'
 import { postgres } from './open-pool.ts'
 
-const Row = Schema.Record(Schema.String, Schema.Unknown)
+const Row = Schema.Record(Schema.String, Schema.Unknown),
+  readRow = ownData(Row)
 export interface ScratchDatabase {
   readonly owner: string
   readonly password: string
@@ -36,8 +38,7 @@ export const scratchDatabase = Effect.fn('scratchDatabase')(function* (
   return {
     owner: address.toString(),
     password,
-    ask: (text, values = []) =>
-      Effect.map(client.query({ text, values }), ({ rows }) => rows.map((r) => Schema.decodeUnknownSync(Row)(r))),
+    ask: (text, values = []) => Effect.map(client.query({ text, values }), ({ rows }) => rows.map(readRow)),
     drop: Effect.ensuring(
       Effect.promise(() => pool.close()),
       Effect.ignore(remove),

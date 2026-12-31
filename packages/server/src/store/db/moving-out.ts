@@ -1,6 +1,6 @@
 import type { DatabaseTrouble } from './trouble.ts'
 import { Effect, Schema, Stream } from 'effect'
-import { date } from '@office/core'
+import { date, ownData } from '@office/core'
 import { onceConnected, type Connected } from './connected.ts'
 import type { OutsideList } from './outside-list.ts'
 import { writeOutside } from './taken-away.ts'
@@ -38,6 +38,7 @@ const Standing = Schema.Struct({
   receipt: Schema.NullOr(Schema.String),
 })
 export type Standing = typeof Standing.Type
+const readStanding = ownData(Standing)
 const standing = Effect.fn('standing')(function* (
   client: Connected,
   organisation: string,
@@ -48,7 +49,7 @@ const standing = Effect.fn('standing')(function* (
   })
   if (rows.length === 0)
     return yield* new CannotMove({ reason: 'not_here', message: `There is no organisation ${organisation} here` })
-  return Schema.decodeUnknownSync(Standing)(rows[0])
+  return readStanding(rows[0])
 })
 const inWords = (at: Date): string => at.toISOString().slice(0, 16).replace('T', ' ')
 export const beginCopying = (
@@ -157,7 +158,9 @@ export const closeForGood = (
   )
 
 const Named = Schema.Struct({ name: Schema.String }),
-  Row = Schema.Struct({ row: Schema.String, artifact: Schema.NullOr(Schema.String) })
+  Row = Schema.Struct({ row: Schema.String, artifact: Schema.NullOr(Schema.String) }),
+  readNamed = ownData(Named),
+  readRow = ownData(Row)
 const Artifact = Schema.Struct({ id: Schema.String, gone: Schema.Boolean }),
   Use = Schema.Struct({ source: Schema.String, artifact: Schema.String })
 export type MovingRow = typeof Row.Type
@@ -178,7 +181,7 @@ const columnsOf = Effect.fn('columnsOf')(function* (
   return (yield* client.query({
     text: `select attname as name from pg_attribute where attrelid = $1::regclass and attnum > 0 and not attisdropped and ${{ given: "attgenerated = '' and attidentity = ''", 'made by the database': "(attgenerated <> '' or attidentity <> '')", 'counted up': "attidentity <> ''" }[which]} order by attnum`,
     values: [`public."${table}"`],
-  })).rows.map((r) => Schema.decodeUnknownSync(Named)(r).name)
+  })).rows.map((r) => readNamed(r).name)
 })
 export const rowText = Effect.fn('rowText')(function* (
   client: Connected,
@@ -205,9 +208,7 @@ export const readingOut = <T, E>(
           values: readonly string[] = [organisation],
         ): Effect.Effect<readonly R[], MoveTrouble> =>
           Effect.gen(function* () {
-            return (yield* client.query({ text, values: [...values] })).rows.map((r) =>
-              Schema.decodeUnknownSync(schema)(r),
-            )
+            return (yield* client.query({ text, values: [...values] })).rows.map(ownData(schema))
           })
         const [its] = yield* asked(
           Schema.Struct({ id: Schema.String, name: Schema.String, made_at: Schema.String }),
@@ -240,9 +241,7 @@ export const readingOut = <T, E>(
               yield* client.query({ text: `declare going cursor for ${text}`, values: [organisation] })
 
               return Stream.fromEffectRepeat(
-                Effect.map(client.query(`fetch ${atOnce} from going`), ({ rows: some }) =>
-                  some.map((r) => Schema.decodeUnknownSync(Row)(r)),
-                ),
+                Effect.map(client.query(`fetch ${atOnce} from going`), ({ rows: some }) => some.map((r) => readRow(r))),
               ).pipe(
                 Stream.takeWhile((some) => some.length > 0),
                 Stream.concat(Stream.fromEffectDrain(client.query('close going'))),
