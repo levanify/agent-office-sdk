@@ -1,7 +1,7 @@
 import { areaStack, incomplete } from './area-blanks.ts'
 import { isStock } from './chart-spec.ts'
 import type { Axis, ChartSpec, Dots, Group, Line } from './chart-spec.ts'
-import { blanksOf, dotAt, isPercent, missingIn, valueExtent, zeroBase, type Missing } from './chart-scales.ts'
+import { blanksOf, dotAt, missingIn, valueExtent, valueScaleOf, zeroBase, type Missing } from './chart-scales.ts'
 import { formatOf, shown } from './formats-of-values.ts'
 import { stockNotes } from './stock.ts'
 import { extentOf, numberScale, type Extent } from './scale.ts'
@@ -34,19 +34,19 @@ function measuredIn(spec: ChartSpec): readonly Measured[] {
     ].map((m) => ({ ...m, percent: false, apart: true, filled: false }))
   }
   return (['first', 'second'] as const).flatMap((on) => {
-    const axis = plot[on]?.y,
-      groups = plot.groups.filter((g) => g.on === on)
-    return axis === undefined
+    const { axis, from, covers, percent, format } = valueScaleOf(plot, on),
+      groups = plot.groups.filter((g) => covers === 'both' || g.on === on)
+    return plot[on] === undefined || from !== on
       ? []
       : [
           {
             name: on === 'first' ? 'value axis' : 'second value axis',
             axis,
-            seen: valueExtent(plot, on, false, blanks),
-            percent: isPercent(plot, on),
+            seen: valueExtent(plot, covers, false, blanks),
+            percent,
             apart: false,
             filled: groups.some((g) => g.kind !== 'line' && !isStock(g.kind)),
-            format: groups[0]?.series[0].values.format,
+            format,
           },
         ]
   })

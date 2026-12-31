@@ -1,0 +1,11 @@
+{
+  "id": "TC11",
+  "kind": "red",
+  "build": "dba4be1fa9c704901acc910e94f54a87a038eaca",
+  "run": "bun test --timeout=120000 packages/checks/src/charts/shared-deleted-scale.test.ts",
+  "fixture": "H14 clips revenue against the remaining margin scale when the first axis is deleted [cap:TC11]",
+  "expected": "expect(",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n-   1,\n-   1,\n-   1,\n-   1,\n+   0.375,\n+   0.475,\n+   0.65,\n+   0.75,\n  ]\n\n- Expected  - 4\n+ Received  + 4",
+  "file": "packages/checks/src/charts/shared-deleted-scale.test.ts",
+  "title": "H14 clips revenue against the remaining margin scale when the first axis is deleted [cap:TC11]"
+}

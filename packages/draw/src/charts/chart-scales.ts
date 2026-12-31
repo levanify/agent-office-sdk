@@ -131,15 +131,40 @@ export function stackOf(
   }
   return out
 }
+type AxesPlot = Extract<Plot, { readonly kind: 'axes' }>
+export interface ValueScale {
+  readonly axis: Axis
+  readonly ends: readonly number[]
+  readonly from: 'first' | 'second'
+  readonly covers: 'first' | 'second' | 'both'
+  readonly percent: boolean
+  readonly format: string | undefined
+}
+export function valueScaleOf(plot: AxesPlot, on: 'first' | 'second'): ValueScale {
+  const { first, second } = plot,
+    isShared = second !== undefined && (first.y.deleted === true || second.y.deleted === true),
+    from = !isShared ? on : first.y.deleted === true && second.y.deleted !== true ? 'second' : 'first',
+    own = (on === 'second' ? second : first)?.y ?? first.y,
+    remaining = (from === 'second' ? second : first)?.y ?? first.y
+  return {
+    axis: own.backwards === remaining.backwards ? remaining : { ...remaining, backwards: own.backwards },
+    ends: isShared && from === 'second' ? [first.y.least, first.y.most].filter((v) => v !== undefined) : [],
+    from,
+    covers: isShared ? 'both' : on,
+    percent: isPercent(plot, from),
+    format: plot.groups.find((g) => g.on === from)?.series[0].values.format,
+  }
+}
 export function valueExtent(
   plot: Extract<Plot, { readonly kind: 'axes' }>,
-  on: 'first' | 'second',
+  on: 'first' | 'second' | 'both',
   log: boolean,
   blanks: Blanks,
+  ends: readonly number[] = [],
 ): Extent | undefined {
   const count = plot.rows.keys.length,
-    seen: number[] = []
-  if (on === 'first' && plot.sharedPoints !== undefined) {
+    seen: number[] = [...ends]
+  if (on !== 'second' && plot.sharedPoints !== undefined) {
     const { series, coordinate } = plot.sharedPoints
     for (const s of series) {
       for (const i of s.keys.keys()) {
@@ -150,7 +175,7 @@ export function valueExtent(
     }
   }
   for (const g of plot.groups) {
-    if (g.on !== on) continue
+    if (on !== 'both' && g.on !== on) continue
     for (const series of g.series) for (const end of errorExtent(series.kept, series.values.values)) seen.push(end)
     for (const list of stackOf(g, count, blanks).values())
       for (const s of list) if (typeof s !== 'string') seen.push(s.to)
