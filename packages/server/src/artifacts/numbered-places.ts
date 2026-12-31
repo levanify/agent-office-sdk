@@ -159,6 +159,10 @@ const isSame = ({ key, only }: Position, now: Place | undefined): boolean =>
   only === undefined || now === undefined
     ? key === now
     : key.split('/')[only === 'row' ? 1 : 2] === now.split('/')[only === 'row' ? 1 : 2]
+function stillKnown(before: Position, shown: Position['only']): readonly Position[] {
+  if (shown === undefined || shown === before.only) return []
+  return [{ ...before, only: shown === 'row' ? 'column' : 'row' }]
+}
 function askedBefore(file: History, reads: readonly Sight[], asked: readonly string[]): readonly (readonly string[])[] {
   if (file.type !== 'spreadsheet') return reads.map(() => asked)
   let now = asked
@@ -180,8 +184,10 @@ function positions(file: History, reads: readonly Sight[], asked: readonly strin
     if (read === undefined) continue
     if (!read.own) {
       const more = file.asOf(read.revision, () => observe(file, read, wanted[i] ?? asked))
-      const shown = new Set(more.map((p) => p.at))
-      seen = seen.filter((p) => !shown.has(p.at) || !follows(read, p)).concat(more)
+      const shown = new Map(more.map((p) => [p.at, p.only]))
+      seen = seen
+        .flatMap((p) => (shown.has(p.at) && follows(read, p) ? stillKnown(p, shown.get(p.at)) : [p]))
+        .concat(more)
     } else if (read.revision > 0) {
       let last = read
       const marks = new Set(read.marks)
