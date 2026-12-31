@@ -1,6 +1,7 @@
+import { Result } from 'effect'
 import type { PictureCutter } from '@office/draw'
 import { fileFormats, refuse, type Refusal } from '@office/core'
-import { BrokenXml, isCompound, NotAnOfficeFile } from '@office/ooxml'
+import { damageInWords, isCompound, reading } from '@office/ooxml'
 import type { DocReader } from '../model/doc.ts'
 import { onceEdited } from '../model/unmarked-changes.ts'
 import { fromOldWord } from '../word97/old-word.ts'
@@ -36,20 +37,16 @@ function readOldWord(bytes: Uint8Array, title: string): ReadDocument {
   return { doc: read.doc, notes: [...notes, ...read.notes] }
 }
 export function readOffice(bytes: Uint8Array, name: string): Arrived | Refusal {
-  try {
-    const title = name.replace(/\.[^.]+$/, '')
+  const title = name.replace(/\.[^.]+$/, '')
+  const read = reading((): Arrived => {
     const { doc, notes } = isCompound(bytes)
       ? readOldWord(bytes, title)
       : /\.odt$/i.test(name)
         ? readOdt(bytes, title)
         : readDocument(bytes, title)
     return { snapshot: saveSnapshot(doc), notes }
-  } catch (problem) {
-    if (problem instanceof NotAnOfficeFile) return refuse('invalid', problem.message)
-    if (problem instanceof BrokenXml)
-      return refuse('invalid', `${name} is damaged, so we cannot read it. ${problem.message}`)
-    throw problem
-  }
+  })
+  return Result.getOrElse(read, (problem) => refuse('invalid', damageInWords(problem, name)))
 }
 const states: ReadonlyMap<string, NotCurrent['state']> = new Map([
   ['changed', 'out_of_date'],

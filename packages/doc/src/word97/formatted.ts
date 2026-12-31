@@ -1,7 +1,7 @@
 import { codes, type Setting, type Settings } from './changes.ts'
 import type { OldFile } from './file-head.ts'
 import type { OldText, TextPiece } from './pieces.ts'
-import { NotAnOfficeFile } from '@office/ooxml'
+import { notOffice } from '@office/ooxml'
 import type { ReadingRoom } from './reading-room.ts'
 import { plexIn, type Plex, type Stream } from './stream.ts'
 
@@ -132,8 +132,7 @@ export function paragraphsIn(
     const letter = text.charCodeAt(at)
     const ends = letter === 13 || letter === 7 || (letter === 12 && sectionEnds.has(at + 1)) || at === text.length - 1
     if (!ends) continue
-    if (out.length === mostParagraphs)
-      throw new NotAnOfficeFile('This Word 97–2003 file has more paragraphs than we read')
+    if (out.length === mostParagraphs) notOffice('This Word 97–2003 file has more paragraphs than we read')
     while (look < looks.length - 1 && (looks[look]?.to ?? 0) <= at) look++
     const { settings, style } = looks[look] ?? plain
     out.push({ from, to: at + 1, style, settings: far.in(settings) })

@@ -1,6 +1,6 @@
 import {
   at,
-  NotAnOfficeFile,
+  notOffice,
   openDocumentFiles,
   openDocumentNames,
   openDocumentSpace,
@@ -14,7 +14,7 @@ import {
 
 export const odtType = 'application/vnd.oasis.opendocument.text'
 export function badOdt(why: string): never {
-  throw new NotAnOfficeFile('ODT: ' + why)
+  notOffice('ODT: ' + why)
 }
 const extended = 'urn:org:documentfoundation:names:experimental:office:xmlns:loext:1.0'
 const odt = (): OpenDocumentKind => ({

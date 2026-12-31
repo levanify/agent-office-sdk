@@ -1,4 +1,4 @@
-import { NotAnOfficeFile } from '@office/ooxml'
+import { notOffice } from '@office/ooxml'
 import { detailsPart } from './file-details.ts'
 import { ReadingRoom } from './reading-room.ts'
 import { damaged, nothing, Stream } from './stream.ts'
@@ -59,23 +59,20 @@ export interface OldFile {
   readonly lengths: Readonly<Record<StoryName, number>>
   readonly has: (stream: string) => boolean
 }
-const refused = (reason: string): never => {
-  throw new NotAnOfficeFile(reason)
-}
 export function openHead(streams: ReadonlyMap<string, Uint8Array>): OldFile {
   const byName = new Map([...streams].map(([path, bytes]) => [path.toUpperCase(), new Stream(bytes)])),
     holds = (name: string): boolean =>
       [...byName.keys()].some((path) => path === name.toUpperCase() || path.startsWith(`${name.toUpperCase()}/`))
   const named = (name: string): Stream | undefined => byName.get(name.toUpperCase())
-  if (holds('EncryptedPackage')) refused('This file is locked with a password. Save it without one first')
+  if (holds('EncryptedPackage')) notOffice('This file is locked with a password. Save it without one first')
   const main = named('WordDocument')
-  if (main === undefined || main.length < 34) return refused('This is not a Word document')
+  if (main === undefined || main.length < 34) return notOffice('This is not a Word document')
   const kind = main.word(0),
     version = main.word(2),
     flags = main.word(10)
   if (kind !== 0xa5ec || version < 0x00c1 || version === 0x4252)
-    refused('This file is from Word 95 or earlier. Open it in Word or LibreOffice and save it as DOCX')
-  if ((flags & 0x0100) !== 0) refused('This file is locked with a password. Save it without one first')
+    notOffice('This file is from Word 95 or earlier. Open it in Word or LibreOffice and save it as DOCX')
+  if ((flags & 0x0100) !== 0) notOffice('This file is locked with a password. Save it without one first')
   const table = named((flags & 0x0200) === 0 ? '0Table' : '1Table') ?? damaged(),
     longs = 34 + 2 * main.word(32) + 2,
     pairs = longs + 4 * main.word(longs - 2) + 2,

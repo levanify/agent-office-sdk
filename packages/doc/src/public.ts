@@ -174,7 +174,7 @@ export const doc = defineType<DocReader, Doc>()({
     if (Result.isSuccess(settled)) state.putSettled(settled.success)
   },
 })
-export { readDocument, type ReadDocument } from './file/read-document.ts'
+export { documentFrom, readDocument, type ReadDocument } from './file/read-document.ts'
 export { writeDocument, type WriteChoice, type WrittenDocument } from './file/write-document.ts'
 export { emptyDocument, openSnapshot, saveSnapshot }
 export { convertDocument, type Converted, type ConvertedFormat }

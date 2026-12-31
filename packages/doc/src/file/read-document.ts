@@ -1,4 +1,4 @@
-import { Schema } from 'effect'
+import { Schema, type Result } from 'effect'
 import { restrictedForm } from '../model/word-forms.ts'
 import { structuredEquation } from '../model/equations.ts'
 import { hasForeignHierarchy } from '../model/word-hierarchy.ts'
@@ -11,11 +11,13 @@ import {
   elementsOf,
   everyElement,
   mapElements,
-  NotAnOfficeFile,
+  notOffice,
   OfficePackage,
+  reading,
   readXml,
   withAttributes,
   without,
+  type Damage,
   type Element,
   type Relation,
 } from '@office/ooxml'
@@ -60,12 +62,14 @@ const plainRelation = (r: Relation): Relation =>
       }
     : r
 
+export const documentFrom = (bytes: Uint8Array, title: string): Result.Result<ReadDocument, Damage> =>
+  reading(() => readDocument(bytes, title))
 export function readDocument(bytes: Uint8Array, title: string): ReadDocument {
   const pack = OfficePackage.open(bytes),
     start = pack.relations('').map(plainRelation),
     main = start.find((r) => r.type === relationTypes.document)?.target ?? 'word/document.xml',
     text = pack.text(main)
-  if (text === undefined) throw new NotAnOfficeFile('This file has no document in it')
+  if (text === undefined) notOffice('This file has no document in it')
   const isStrict = text.includes('http://purl.oclc.org/ooxml/'),
     parts = new Map<string, Part>(),
     originals = new Map<string, Uint8Array>()
@@ -89,9 +93,9 @@ export function readDocument(bytes: Uint8Array, title: string): ReadDocument {
     if (trees.has(path)) {
       const read = readXml(canonicalXml(pack.text(path) ?? '')),
         tree = isStrict ? usualForm(read) : read
-      if (path === main && tree.name !== 'w:document') throw new NotAnOfficeFile('This file has no document in it')
+      if (path === main && tree.name !== 'w:document') notOffice('This file has no document in it')
       if (path === main && elementsOf(tree).filter((e) => e.name === 'w:body').length > 1)
-        throw new NotAnOfficeFile('This file is damaged. Its text stands in more than one body')
+        notOffice('This file is damaged. Its text stands in more than one body')
       parts.set(path, {
         type: path === main ? (macros ? macroDocument : contentTypes.document) : type,
         relations,

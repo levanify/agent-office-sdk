@@ -13,9 +13,9 @@ import {
   type Returning,
   type StoredEdit,
 } from '@office/core'
-import { BrokenXml, everyElement, NotAnOfficeFile, type Element } from '@office/ooxml'
+import { damageInWords, everyElement, type Element } from '@office/ooxml'
 import { emptyDocument } from '../file/empty-document.ts'
-import { readDocument } from '../file/read-document.ts'
+import { documentFrom } from '../file/read-document.ts'
 import { readSpot } from '../model/address.ts'
 import type { Doc, DocReader } from '../model/doc.ts'
 import { noLayers } from '../model/formatting.ts'
@@ -53,16 +53,11 @@ const taking = defineType<DocReader, Doc>()({
   settle: (state) => state.settle(),
   putResults: () => undefined,
 })
-function opened(bytes: Uint8Array, name: string): Doc | Refusal {
-  try {
-    return readDocument(bytes, name.replace(/\.[^.]+$/, '')).doc
-  } catch (problem) {
-    if (problem instanceof NotAnOfficeFile) return refuse('invalid', problem.message)
-    if (problem instanceof BrokenXml)
-      return refuse('invalid', `${name} is damaged, so we cannot read it. ${problem.message}`)
-    throw problem
-  }
-}
+const opened = (bytes: Uint8Array, name: string): Doc | Refusal =>
+  Result.match(documentFrom(bytes, name.replace(/\.[^.]+$/, '')), {
+    onSuccess: ({ doc }) => doc,
+    onFailure: (problem) => refuse('invalid', damageInWords(problem, name)),
+  })
 export function cameBack({
   mine: snapshot,
   gave: given,
