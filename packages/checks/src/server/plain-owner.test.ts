@@ -1,0 +1,74 @@
+import { randomUUID } from 'node:crypto'
+import { migrate } from '@office/server'
+import { afterAll, beforeAll, expect, it } from 'vitest'
+import { ownDatabase, type OwnDatabase } from '../../factory/closed/own-database.ts'
+import { company, good, joins, somePeople, startAt, type Place } from './test-office.ts'
+
+let server: OwnDatabase
+beforeAll(async () => {
+  const its = await ownDatabase()
+  if (its === undefined) throw new Error('This test needs the image postgres:16')
+  server = its
+}, 90_000)
+afterAll(() => server.stop())
+
+const asked = async (address: string, text: string): Promise<readonly unknown[]> => {
+  const sql = new Bun.SQL(address, { max: 1 })
+  try {
+    return [...(await sql.unsafe<unknown[]>(text).simple())]
+  } finally {
+    await sql.close()
+  }
+}
+const passwordOf = (address: string): string => decodeURIComponent(new URL(address).password)
+const beside = async (owner: string): Promise<string> => {
+  const name = `more_${randomUUID().slice(0, 8)}`,
+    at = new URL(owner)
+  at.pathname = `/${name}`
+  await asked(owner, `create database ${name}`)
+  return at.href
+}
+const placeAt = (owner: string): Place => ({
+  database: { owner, password: passwordOf(owner), ask: async () => [], drop: async () => undefined },
+  folder: `/tmp/office-${randomUUID()}`,
+  people: somePeople(),
+  drop: async () => undefined,
+})
+
+it('V02 sets itself up with an owner who is no superuser and may not pass the rules on rows, in two databases at the same moment [cap:WORK-H1]', async () => {
+  const other = await beside(server.owner)
+  expect(
+    await asked(
+      server.owner,
+      'select rolsuper, rolbypassrls, rolcreaterole from pg_roles where rolname = current_user',
+    ),
+  ).toEqual([{ rolsuper: false, rolbypassrls: false, rolcreaterole: true }])
+  const [one, two] = await Promise.all([server.owner, other].map((its) => migrate(its, passwordOf(its))))
+  expect(one?.length).toBeGreaterThan(40)
+  expect(two).toEqual(one)
+  await asked(server.owner, 'revoke office_rows from office_work; revoke office_gate from current_user')
+  expect(await migrate(server.owner, passwordOf(server.owner))).toEqual([])
+  expect(
+    await asked(
+      server.owner,
+      "select pg_has_role('office_work', 'office_rows', 'usage') as rows, pg_has_role('office_gate', 'set') as gate, pg_has_role('office_door', 'office_rows', 'member') as door",
+    ),
+  ).toEqual([{ rows: true, gate: true, door: false }])
+}, 120_000)
+
+it('V02 works on that database, and one organisation finds nothing of another', async () => {
+  const { office } = await startAt(placeAt(server.owner), {
+    address: 'http://localhost:4100',
+    port: 0,
+    tell: () => undefined,
+  })
+  try {
+    const [acme, other] = [await company(office, 'acme'), await company(office, 'other')],
+      ben = await joins(office, acme, 'ben', 'viewer'),
+      { id } = await acme.boss.do('create', { type: 'spreadsheet', title: 'Plan', in: acme.shared })
+    expect(good(await ben.send('fetch', { id }))).toMatchObject({ id })
+    expect(await other.boss.send('fetch', { id })).toMatchObject({ refused: 'not_found' })
+  } finally {
+    await office.close()
+  }
+}, 120_000)
