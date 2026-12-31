@@ -192,6 +192,17 @@ describe('live editing', () => {
     expect(await late.next('welcome')).toMatchObject({ reload: true })
     expect(JSON.stringify([...live.heard, ...late.heard])).not.toContain('do not say')
   })
+  it('P06 lets a viewer who comes back read the file again, and gives missed changes only to an editor', async () => {
+    const id = await acme.boss.note('Back', ['a'], acme.shared),
+      bea = await joins(office, acme, 'bea', 'editor'),
+      val = await joins(office, acme, 'val', 'viewer')
+    await acme.boss.edit(id, [{ edit: 'setLine', at: 'L1', to: { text: 'b' } }])
+    const welcomed = (who: Caller) => goesLive(office, who, id, 1).next('welcome')
+    expect(await welcomed(bea)).toMatchObject({ role: 'editor', reload: false, missed: [{ says: 'setLine L1' }] })
+    const forViewer = await welcomed(val)
+    expect(forViewer).toMatchObject({ role: 'viewer', reload: true })
+    expect(forViewer.missed).toBeUndefined()
+  })
   it('E06 takes over the live line neither a false signature, nor an old changeId, nor a key that may only read', async () => {
     const { a, one, w1, w2 } = await both('False', ['a']),
       source = await acme.boss.note('Source', [1], acme.shared),

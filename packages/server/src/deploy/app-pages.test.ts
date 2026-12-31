@@ -4,17 +4,16 @@ import { describe, expect, it } from 'vitest'
 import { nothingHere } from '../http/route.ts'
 import { fontPages } from './app-pages.ts'
 
-const ask = Effect.runSync(
-    webHandler(
-      httpApp({
-        routes: fontPages(new URL('../../../draw/fonts/', import.meta.url)).map(({ method, path, answer }) =>
-          route(method, path, (one) => Effect.orDie(answer(one))),
-        ),
-        missing: () => Effect.sync(nothingHere),
-      }),
-    ),
-  ),
-  statusOf = async (path: string): Promise<number> => (await ask(new Request(`http://localhost${path}`))).status
+async function statusOf(path: string): Promise<number> {
+  const app = httpApp({
+      routes: fontPages(new URL('../../../draw/fonts/', import.meta.url)).map(({ method, path, answer }) =>
+        route(method, path, (one) => Effect.orDie(answer(one))),
+      ),
+      missing: () => Effect.sync(nothingHere),
+    }),
+    ask = Effect.runSync(webHandler(app))
+  return (await ask(new Request(`http://localhost${path}`))).status
+}
 
 describe('the folder of the fonts', () => {
   it('V11 gives a font, also when its name is written with codes', async () => {

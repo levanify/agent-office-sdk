@@ -18,7 +18,7 @@ const statusOf = async (path: string): Promise<number> =>
 describe('addresses in odd spellings', () => {
   it('V11 opens a file by its ID, however the ID is written', async () => {
     const id = await acme.boss.note('Plan', ['a'], acme.shared),
-      coded = [...id].map((letter) => `%${letter.charCodeAt(0).toString(16)}`).join('')
+      coded = Buffer.from(id).toString('hex').replace(/../g, '%$&')
     for (const written of [id, id.replace('_', '%5F'), id.replace('_', '%5f'), coded])
       expect(await statusOf(`/v1/files/${written}/snapshot`), written).toBe(200)
   })

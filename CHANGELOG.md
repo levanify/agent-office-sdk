@@ -12,14 +12,19 @@ Office is built with [Effect](https://effect.website) now. Files, databases, set
 - `office.keeper` has only `openFiles` and `tidy`. The classes `Keeper`, `Database`, `LicenceWatch` and `Settings` are in `@office/server/effect` and are no longer in `@office/server`.
 - Schemas are written with Effect's `Schema`. A program that called `parse` or `safeParse` on a schema of `@office/core` calls `readAs(schema, value)`.
 
+- A program that hands us a schema hands us one of Effect: `FileHost.ask`, `pictureOfCells`, `SheetPreview`, `tabPreference`, `trusted`, `idIn` and the `defineEdit` family.
+- Lists in inputs and replies are readonly in the types. A `Refusal` carries the tag `_tag: 'Refused'`: make one with `refuse(...)`. `PivotInfo.columnDates` may be missing. IDs of two versions of `@office/core` in one program are different types.
+
 ### Added
 
+- `deckFrom`, `documentFrom`, `workbookFrom` and `sheetPagesFrom` say with a value that a file is damaged, where `readDeck` and the others throw. `@office/draw/editor/effect` gives the helpers of the editors as Effects.
 - `@office/server/effect` gives the server as Effects, with typed errors, for programs that use Effect themselves. `office.effect` is the same office in that form.
 
 ### Changed
 
 - The fixed part of an address has to be written plainly: `/v1/%6de` is answered with 404, and was read as `/v1/me` before. IDs may still be written with codes. A code that is broken, such as `/files/100%`, is answered with 404 too, where the app opened before and said that there is no such file.
-- The message for an MCP tool or resource that does not exist no longer begins with "MCP error -32602:". The code is the same. A body that is JSON but no MCP message gets the code -32600 in place of -32700.
+- The message for an MCP tool or resource that does not exist no longer begins with "MCP error -32602:". The code is the same. A body that is JSON but no MCP message gets the code -32600 in place of -32700, and an empty list gets the status 400 in place of 202.
+- A cookie that names an organisation in quotes is not read any more. Our pages never wrote one.
 
 ## 0.4.0
 
