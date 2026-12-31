@@ -50,7 +50,7 @@ export const importRules = [
         return `Only code that runs in the browser may import an editor. Import @office/${to}`
       if (
         door === 'editor/effect' &&
-        !/^packages\/((react|deck|doc|sheet|pdf)\/src|checks)\/|^app\/src\/web\//.test(file)
+        !/^packages\/((react|deck|doc|sheet|pdf)\/src|office-addins\/src\/editor|checks)\/|^app\/src\/web\//.test(file)
       )
         return 'Only our own pages, which are written with Effect, take @office/draw/editor/effect. Import @office/draw/editor, which gives promises'
       if (door === 'editor' && to !== 'draw' && from === 'react' && !ts.isCallExpression(n))
@@ -93,7 +93,7 @@ export const importRules = [
         "import { begin } from '@office/draw/editor/effect'\nexport const a = begin",
       ],
       [
-        'packages/office-addins/src/editor/pane.tsx',
+        'packages/office-addins/src/excel/range.ts',
         "import { begin } from '@office/draw/editor/effect'\nexport const a = begin",
       ],
       [
@@ -121,6 +121,10 @@ export const importRules = [
       ],
       [
         'packages/sheet/src/editor/grid.tsx',
+        "import { begin } from '@office/draw/editor/effect'\nexport const a = begin",
+      ],
+      [
+        'packages/office-addins/src/editor/hooks/office.ts',
         "import { begin } from '@office/draw/editor/effect'\nexport const a = begin",
       ],
       ['app/src/web/start.ts', "import { begin } from '@office/draw/editor/effect'\nexport const a = begin"],
