@@ -1624,7 +1624,7 @@
     {
       "path": "packages/server/src/actions/edit.ts",
       "before": "056c200aa3a20819190b8f06343bd68888e2a04203e7bbd95888a4d2e849097e",
-      "now": "ec789dba54a6da2766f5b7a6a3c10c426d06e655d89f3dacdffc8d57c7b84f10"
+      "now": "b535288db77f4b9a783b3aca205540937566064b9852b29ec590581d23b349bb"
     },
     {
       "path": "packages/server/src/actions/fetch.ts",
@@ -1904,7 +1904,7 @@
     {
       "path": "plugin/skills/office/SKILL.md",
       "before": "37064e90ccc948e7bcc6e6c73d0950f42d6c072611d1b73aaf7143b943fd077e",
-      "now": "02dcec9f0c2ae67ff4cad87d449e1f4bb0e2283e9e34dec5970c744932120ec3"
+      "now": "b9d075edfa98d7ae67133c518067271761be3e8df8eed24e5105bebb40bbfeea"
     },
     {
       "path": "packages/sheet/src/calculator/functions.test.ts",

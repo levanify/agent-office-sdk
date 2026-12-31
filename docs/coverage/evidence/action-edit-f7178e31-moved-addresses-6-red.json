@@ -1,0 +1,11 @@
+{
+  "id": "ACTION-EDIT",
+  "kind": "red",
+  "build": "f7178e313636a3f24cf3f24e61fc8a777aed10c6",
+  "run": "bun test --timeout=120000 packages/checks/src/server/moved-addresses.test.ts",
+  "fixture": "E03 never writes a note beside another row than the one that the agent read [cap:ACTION-EDIT]",
+  "expected": "expect(",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n  {\n-   \"message\": StringContaining \"Sheet1!C2 has moved to Sheet1!C3\",\n-   \"refused\": \"changed_since\",\n+   \"alsoChanged\": [],\n+   \"change\": \"h_iqP52bySEtHgg5CWCQX3RV\",\n+   \"changes\": [\n+     {\n+       \"now\": {\n+         \"state\": \"typed\",\n+         \"value\": \"Costs are audited\",\n+       },\n+       \"place\": \"Sheet1!C2\",\n+       \"wrote\": true,\n+     },\n+   ],\n+   \"errors\": [],\n+   \"generation\": \"g1\",\n+   \"moved\": 0,\n+   \"request\": \"q_Tv1cMXPlpgkzOchsQzUxkZ\",\n+   \"revision\": 4,\n+   \"seen\": \"q_Tv1cMXPlpgkzOchsQzUxkZ.3\",\n+   \"status\": \"done\",\n  }\n\n- Expected  - 2\n+ Received  + 19",
+  "file": "packages/checks/src/server/moved-addresses.test.ts",
+  "title": "E03 never writes a note beside another row than the one that the agent read [cap:ACTION-EDIT]"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "ACTION-EDIT",
+  "kind": "red",
+  "build": "f8ba1b1ae8ef042fb00887dc9075ef295127367d",
+  "run": "bun test --timeout=120000 packages/checks/src/server/shifted-targets.test.ts",
+  "fixture": "E03 refuses a stale chart, accepts a stable ID and reports each new slide shift only once [cap:ACTION-EDIT]",
+  "expected": "expect(",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n  {\n-   \"refused\": \"changed_since\",\n+   \"alsoChanged\": [],\n+   \"change\": \"h_rLRM5XuNsuGFjfgekQQFQb\",\n+   \"changes\": [\n+     {\n+       \"place\": \"Slide 2/Chart\",\n+       \"text\": \"A column chart Label | S A | 99\",\n+       \"wrote\": true,\n+     },\n+   ],\n+   \"errors\": [],\n+   \"generation\": \"g1\",\n+   \"request\": \"q_M3TQcSkaPYyKDb2nF57mgG\",\n+   \"revision\": 5,\n+   \"seen\": \"q_M3TQcSkaPYyKDb2nF57mgG.3\",\n+   \"status\": \"done\",\n  }\n\n- Expected  - 1\n+ Received  + 15",
+  "file": "packages/checks/src/server/shifted-targets.test.ts",
+  "title": "E03 refuses a stale chart, accepts a stable ID and reports each new slide shift only once [cap:ACTION-EDIT]"
+}

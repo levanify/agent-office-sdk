@@ -1,0 +1,11 @@
+{
+  "id": "ACTION-EDIT",
+  "kind": "red",
+  "build": "ef9a403d9e7b485c2579670be3d9006cbcce06d1",
+  "run": "bun test --timeout=120000 packages/checks/src/server/partial-second-look.test.ts",
+  "fixture": "E03 still knows which column was meant after a look at the names of the rows [cap:ACTION-EDIT]",
+  "expected": "expect(",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n  {\n-   \"message\": StringContaining \"Sheet1!B4 has moved to Sheet1!C4\",\n-   \"refused\": \"changed_since\",\n+   \"alsoChanged\": [],\n+   \"change\": \"h_WKOvZ3nYi3AuowxMd434qO\",\n+   \"changes\": [\n+     {\n+       \"now\": {\n+         \"state\": \"typed\",\n+         \"value\": 130,\n+       },\n+       \"place\": \"Sheet1!B4\",\n+       \"wrote\": true,\n+     },\n+   ],\n+   \"errors\": [],\n+   \"generation\": \"g1\",\n+   \"moved\": 0,\n+   \"notes\": [\n+     \"Sheet1!B1 is now Sheet1!C1.\",\n+     \"Sheet1!B1:B4 is now Sheet1!C1:C4.\",\n+     \"Sheet1!B2 is now Sheet1!C2.\",\n+     \"Sheet1!B3 is now Sheet1!C3.\",\n+   ],\n+   \"request\": \"q_zrjnB72eDFDWoUKOxf69Yb\",\n+   \"revision\": 3,\n+   \"seen\": \"q_zrjnB72eDFDWoUKOxf69Yb.3\",\n+   \"status\": \"done\",\n  }\n\n- Expected  - 2\n+ Received  + 25",
+  "file": "packages/checks/src/server/partial-second-look.test.ts",
+  "title": "E03 still knows which column was meant after a look at the names of the rows [cap:ACTION-EDIT]"
+}

@@ -188,6 +188,17 @@ export const edit = (): Carried =>
       const relied = await asRead()
       if (isRefusal(relied)) return relied
       await work.reach(held, base)
+      const began = input.draft === 'new' ? work.file(input.id, 'main', 'source') : undefined
+      if (isRefusal(began)) return began
+      const shifts = await call.desk.looks.order(
+        work,
+        basis,
+        began?.held ?? held,
+        input.baseRevision,
+        input.edits,
+        role,
+      )
+      if (isRefusal(shifts)) return shifts
       const links = await placedLinks(work, opened)
       let others = new ChangedByOthers(held, base, (c) => isOwn(call, c))
       const guard = {
@@ -250,6 +261,7 @@ export const edit = (): Carried =>
         },
         {
           notes: [
+            ...(began === undefined ? shifts() : []),
             ...held.file.leftAsItWas(input.edits),
             ...(asksAll
               ? await keptAsTheyAre(

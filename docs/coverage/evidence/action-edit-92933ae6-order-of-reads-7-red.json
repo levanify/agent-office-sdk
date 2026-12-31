@@ -1,0 +1,11 @@
+{
+  "id": "ACTION-EDIT",
+  "kind": "red",
+  "build": "92933ae62e790fb686fbc6340df744cba328cc60",
+  "run": "bun test --timeout=120000 packages/checks/src/server/order-of-reads.test.ts",
+  "fixture": "E03 leaves the choices of an input rule alone [cap:ACTION-EDIT]",
+  "expected": "expect(",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n- {\n-   \"status\": \"done\",\n+ Refused {\n+   \"message\": \"Sheet1!Q1 has moved to Sheet1!Q2. Nothing changed. Read the cells again.\",\n+   \"old\": [],\n+   \"refused\": \"changed_since\",\n+   \"tryAgainIn\": undefined,\n  }\n\n- Expected  - 2\n+ Received  + 5",
+  "file": "packages/checks/src/server/order-of-reads.test.ts",
+  "title": "E03 leaves the choices of an input rule alone [cap:ACTION-EDIT]"
+}

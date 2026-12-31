@@ -1,0 +1,11 @@
+{
+  "id": "ACTION-EDIT",
+  "kind": "red",
+  "build": "04664fe1ad5d33f8446b6d6a1884930d1b0b47f0",
+  "run": "bun test --timeout=120000 packages/checks/src/server/named-revision.test.ts",
+  "fixture": "E03 offers the lasting ID of both slides, because the agent may mean either [cap:ACTION-EDIT]",
+  "expected": "expect(",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n- {\n-   \"message\": StringContaining \"Use p_1q6gPLDOKgzWP4pnN5om9k/Title 1 or p_xetFnrl7Q9va9O6e2nN7F3/Title 1, whichever you mean\",\n+ Refused {\n+   \"message\": \"Slide 3 was Outlook 2027 (p_1q6gPLDOKgzWP4pnN5om9k), now Slide 4. Slide 3 now means Costs (p_xetFnrl7Q9va9O6e2nN7F3). Nothing changed. Use p_1q6gPLDOKgzWP4pnN5om9k/Title 1 or read the outline again.\",\n+   \"old\": [],\n    \"refused\": \"changed_since\",\n+   \"tryAgainIn\": undefined,\n  }\n\n- Expected  - 2\n+ Received  + 4",
+  "file": "packages/checks/src/server/named-revision.test.ts",
+  "title": "E03 offers the lasting ID of both slides, because the agent may mean either [cap:ACTION-EDIT]"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "ACTION-EDIT",
+  "kind": "red",
+  "build": "f7178e313636a3f24cf3f24e61fc8a777aed10c6",
+  "run": "bun test --timeout=120000 packages/checks/src/server/moved-addresses.test.ts",
+  "fixture": "E03 never saves a formula that points to another cell than the one that the agent read [cap:ACTION-EDIT]",
+  "expected": "expect(",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n  {\n-   \"message\": StringContaining \"Sheet1!B1:B2 has moved to Sheet1!B2:B3\",\n-   \"refused\": \"changed_since\",\n+   \"alsoChanged\": [],\n+   \"change\": \"h_gm0D5bMk0XSzoSoXHtHDMC\",\n+   \"changes\": [\n+     {\n+       \"now\": {\n+         \"state\": \"calculated\",\n+         \"value\": 104,\n+       },\n+       \"place\": \"Sheet1!H30\",\n+       \"wrote\": true,\n+     },\n+   ],\n+   \"errors\": [],\n+   \"generation\": \"g1\",\n+   \"moved\": 1,\n+   \"request\": \"q_zHCm4zZkNt5YQSIKg1h5p0\",\n+   \"revision\": 4,\n+   \"seen\": \"q_zHCm4zZkNt5YQSIKg1h5p0.3\",\n+   \"status\": \"done\",\n  }\n\n- Expected  - 2\n+ Received  + 19",
+  "file": "packages/checks/src/server/moved-addresses.test.ts",
+  "title": "E03 never saves a formula that points to another cell than the one that the agent read [cap:ACTION-EDIT]"
+}
