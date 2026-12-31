@@ -166,7 +166,9 @@ If you start the server from this repository, build the engine once with `bun --
 
 You can also run the server as a program, with your own Postgres 16. Set `OFFICE_DATABASE` to `postgres://office_owner@localhost:5432/office`, `OFFICE_DATABASE_PASSWORD` or `OFFICE_DATABASE_PASSWORD_FILE`, `OFFICE_FILES` to a folder, `OFFICE_RECORD` to a folder on another disk, and `OFFICE_ADDRESS`. Then run `bun --no-env-file --no-install app/src/server/serve.ts`. `OFFICE_HOST` says who can reach it, and is `127.0.0.1` without a setting.
 
-The user in `OFFICE_DATABASE` has to own the database and needs the right `CREATEROLE`. It does not have to be a superuser. Give each installation a Postgres server of its own, because the names of the roles belong to the whole server. The server makes roles for itself and gives them the same password on the first start. If you change the password of the owner later, change it for `office_app`, `office_door` and `office_work` too.
+The user in `OFFICE_DATABASE` has to own the database and needs the right `CREATEROLE`. It does not have to be a superuser. Give each installation a Postgres server of its own, because the names of the roles belong to the whole server. The server makes roles for itself and gives them the same password on the first start. It makes only what is missing, so a second start, or two at once, do no harm.
+
+If the server says that its user has too few rights, another user has made `office_gate` and `office_rows` on this database server. Start with that user, or let it run `grant office_gate, office_rows to office_owner with admin option`. If you change the password of the owner later, change it for `office_app`, `office_door` and `office_work` too.
 
 ## See that it works
 

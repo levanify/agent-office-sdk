@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto'
-import { migrate } from '@office/server'
+import { CannotStart, migrate } from '@office/server'
 import { afterAll, beforeAll, expect, it } from 'vitest'
 import { ownDatabase, type OwnDatabase } from '../../factory/closed/own-database.ts'
-import { company, good, joins, somePeople, startAt, type Place } from './test-office.ts'
+import { company, good, joins, saying, somePeople, startAt, type Place } from './test-office.ts'
 
 let server: OwnDatabase
 beforeAll(async () => {
@@ -71,4 +71,25 @@ it('V02 works on that database, and one organisation finds nothing of another', 
   } finally {
     await office.close()
   }
+}, 120_000)
+
+it('V01 says which right is missing when another user made the accounts, and starts once that user has given it', async () => {
+  const name = `second_${randomUUID().slice(0, 8)}`,
+    owner = new URL(server.owner)
+  await asked(server.owner, `create role ${name} login createdb createrole password 'only-for-tests'`)
+  owner.username = name
+  owner.password = 'only-for-tests'
+  const own = await beside(owner.href),
+    starts = () =>
+      startAt(placeAt(own), {
+        database: { owner: own, password: passwordOf(server.owner) },
+        address: 'http://localhost:4100',
+        port: 0,
+        tell: () => undefined,
+      })
+  const refused = starts()
+  await expect(refused).rejects.toBeInstanceOf(CannotStart)
+  await expect(refused).rejects.toMatchObject({ message: saying('with admin option') })
+  await asked(server.owner, `grant office_gate, office_rows to ${name} with admin option`)
+  await (await starts()).office.close()
 }, 120_000)

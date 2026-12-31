@@ -2,20 +2,29 @@ import { readdir, readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { z } from 'zod'
 import { createHash } from 'node:crypto'
-import { withClient } from './connected.ts'
+import { withClient, type Connected } from './connected.ts'
 import type { Addresses } from './connection.ts'
 
 const folderOf = (): string => fileURLToPath(new URL('../../../migrations/', import.meta.url))
+const groups = ['office_gate', 'office_rows'] as const
 const accounts = ['office_app', 'office_door', 'office_work'] as const
 const Done = z.object({ name: z.string(), print: z.string() })
 const quoted = (text: string): string => `'${text.replaceAll("'", "''")}'`
 
 export class OtherDatabase extends Error {
   readonly migration: string
-  constructor(migration: string, why: string, cause?: unknown) { super(why, { cause }); this.migration = migration }
+  constructor(migration: string, why: string, cause?: unknown) {
+    super(why, { cause })
+    this.migration = migration
+  }
 }
 export function addressesOf(owner: string, password: string): Addresses {
-  const of = (account: string): string => { const at = new URL(owner); at.username = account; at.password = password; return at.toString() }
+  const of = (account: string): string => {
+    const at = new URL(owner)
+    at.username = account
+    at.password = password
+    return at.toString()
+  }
   return { app: of('office_app'), door: of('office_door'), work: of('office_work') }
 }
 export async function makeAccounts(owner: string, password: string): Promise<void> {
@@ -24,26 +33,66 @@ export async function makeAccounts(owner: string, password: string): Promise<voi
   await withClient(general.toString(), async (client) => {
     await client.query('begin')
     await client.query("select pg_advisory_xact_lock(hashtext('office accounts'))")
-    const there = z.array(z.object({ rolname: z.string() })).parse((await client.query("select rolname from pg_roles where rolname like 'office\\_%'")).rows).map((r) => r.rolname)
-    for (const group of ['office_gate', 'office_rows']) if (!there.includes(group)) await client.query(`create role ${group} nologin; grant ${group} to current_user`)
-    for (const account of accounts) if (!there.includes(account)) await client.query(`create role ${account} login password ${quoted(password)}`)
-    if (accounts.every((a) => !there.includes(a))) await client.query('grant office_rows to office_app, office_work')
+    const isTrue = async (text: string, values: readonly string[]): Promise<boolean> =>
+      z.object({ yes: z.boolean() }).parse((await client.query({ text, values })).rows[0]).yes
+    const make = async (role: string, how: string): Promise<void> => {
+      if (!(await isTrue('select to_regrole($1) is not null as yes', [role])))
+        await client.query(`create role ${role} ${how}`)
+    }
+    const joins = async (role: string, group: string): Promise<void> => {
+      if (!(await isTrue("select pg_has_role($1, $2, 'usage') and pg_has_role($1, $2, 'set') as yes", [role, group])))
+        await client.query(`grant ${group} to "${role}"`)
+    }
+    const { me } = z.object({ me: z.string() }).parse((await client.query('select current_user::text as me')).rows[0])
+    for (const group of groups) await make(group, 'nologin')
+    for (const account of accounts) await make(account, `login password ${quoted(password)}`)
+    for (const group of groups) await joins(me, group)
+    for (const account of ['office_app', 'office_work']) await joins(account, 'office_rows')
     await client.query('commit')
   })
 }
-export const ownMigrations = async (): Promise<readonly string[]> => (await readdir(folderOf())).filter((f) => /^\d{3}-[a-z-]+\.sql$/.test(f)).sort()
+const letGateMake = (client: Pick<Connected, 'query'>, how: string): Promise<unknown> =>
+  client.query(`do $$ begin if to_regnamespace('door') is not null then ${how}; end if; end $$`)
+export const ownMigrations = async (): Promise<readonly string[]> =>
+  (await readdir(folderOf())).filter((f) => /^\d{3}-[a-z-]+\.sql$/.test(f)).sort()
 export async function migrate(owner: string, password: string): Promise<readonly string[]> {
   await makeAccounts(owner, password)
   return withClient(owner, async (client) => {
     await client.query("select pg_advisory_lock(hashtext('office migrations'))")
-    await client.query('create table if not exists migration (name text primary key, print text not null, at timestamptz not null default now())')
-    const done = new Map(z.array(Done).parse((await client.query('select name, print from migration')).rows).map((d) => [d.name, d.print]))
-    const folder = folderOf(), own = await Promise.all((await ownMigrations()).map(async (name) => { const text = await readFile(`${folder}${name}`, 'utf8'); return { name, text, print: createHash('sha256').update(text).digest('hex') } }))
-    const changed = own.find(({ name, print }) => done.has(name) && done.get(name) !== print), left = own.filter(({ name }) => !done.has(name))
-    if (changed !== undefined) throw new OtherDatabase(changed.name, `The database was made with another version of ${changed.name} than the one in this program. Nothing in it was changed`)
+    await client.query(
+      'create table if not exists migration (name text primary key, print text not null, at timestamptz not null default now())',
+    )
+    const done = new Map(
+      z
+        .array(Done)
+        .parse((await client.query('select name, print from migration')).rows)
+        .map((d) => [d.name, d.print]),
+    )
+    const folder = folderOf(),
+      own = await Promise.all(
+        (await ownMigrations()).map(async (name) => {
+          const text = await readFile(`${folder}${name}`, 'utf8')
+          return { name, text, print: createHash('sha256').update(text).digest('hex') }
+        }),
+      )
+    const changed = own.find(({ name, print }) => done.has(name) && done.get(name) !== print),
+      left = own.filter(({ name }) => !done.has(name))
+    if (changed !== undefined)
+      throw new OtherDatabase(
+        changed.name,
+        `The database was made with another version of ${changed.name} than the one in this program. Nothing in it was changed`,
+      )
     for (const { name, text, print } of left) {
       await client.query('begin')
-      await client.query(text).catch((error: unknown) => { throw new OtherDatabase(name, `The database could not be brought up to date. ${name} does not fit to what is in it: ${error instanceof Error ? error.message : String(error)}`, error) })
+      await letGateMake(client, 'grant create on schema door to office_gate')
+      await client.query(text).catch((error: unknown) => {
+        throw new OtherDatabase(
+          name,
+          `The database could not be brought up to date. ${name} does not fit to what is in it: ${error instanceof Error ? error.message : String(error)}`,
+          error,
+        )
+      })
+      await letGateMake(client, 'revoke create on schema door from office_gate')
       await client.query({ text: 'insert into migration (name, print) values ($1, $2)', values: [name, print] })
       await client.query('commit')
     }

@@ -86,7 +86,10 @@ const reasons: ReadonlyMap<string, string> = new Map([
   ['28P01', 'The database does not accept this password'],
   ['28000', 'The database does not let this user in'],
   ['3D000', 'This database does not exist yet. Make it first, and give it to the user in the address'],
-  ['42501', 'The user of the database has too few rights. It has to own the database, and may make other users'],
+  [
+    '42501',
+    'The user of the database has too few rights. It has to own the database and needs the right CREATEROLE. If another user made office_gate and office_rows on this database server, start with that user, or let it give both to this one with admin option',
+  ],
   ['EADDRINUSE', 'Another program uses this port already. Choose another one, or stop that program'],
 ])
 const codeOf = (error: unknown): string =>
