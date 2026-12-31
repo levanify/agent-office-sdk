@@ -9,6 +9,7 @@ import {
   writeDown,
   type OutsidePlace,
 } from '@office/server'
+import { BucketRefused, mayPass } from '../../../server/src/store/db/trouble.ts'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { bucketService, type BucketService } from './bucket-service.ts'
 import { company, good, joins, makePlace, matching, saying, startAt, whomOf, type Place } from './test-office.ts'
@@ -58,11 +59,13 @@ describe('files in a bucket', () => {
     expect(await files.get('org', path)).toEqual(bytes)
     service.takesAsked()
     service.fails(403)
-    await expect(files.put('org', 'a_1', bytes)).rejects.toMatchObject({ mayPass: false })
+    await expect(files.put('org', 'a_1', bytes)).rejects.toSatisfy(
+      (error) => error instanceof BucketRefused && !mayPass(error),
+    )
     expect(service.takesAsked()).toHaveLength(1)
     expect(service.has()).toEqual([`files/${path}`])
     await service.stop()
-    await expect(files.get('org', path)).rejects.toMatchObject({ mayPass: true })
+    await expect(files.get('org', path)).rejects.toSatisfy((error) => error instanceof BucketRefused && mayPass(error))
   })
   it('P03 keeps the record of what was taken away in order, reads only what is new, and says when a part is missing', async () => {
     const bucket = openBucket(service.at),
