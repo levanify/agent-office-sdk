@@ -47,7 +47,7 @@ function lines(ticket: () => Promise<string>, answers: boolean) {
     door,
     life,
     ticket,
-    hello: (key) => ({ kind: 'watch', version: 1, ticket: key }),
+    hello: (key) => ({ kind: 'watch', version: '1', ticket: key }),
     heard: () => undefined,
     moved: (state) => {
       moved.push(state)
