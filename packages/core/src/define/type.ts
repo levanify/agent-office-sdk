@@ -65,7 +65,12 @@ export interface TypeDefinition<Name extends string, Reader, Writer extends Read
   readonly startFrom?: (state: Writer, results: unknown) => void
   readonly midway?: {
     readonly behind: (state: Reader) => boolean
-    readonly joined: (state: Reader, early: readonly SettledMidway[], last?: Settled) => Settled
+    readonly joined: (
+      state: Reader,
+      early: readonly SettledMidway[],
+      last: Settled | undefined,
+      touched: readonly Touch[],
+    ) => Settled
     readonly putEarlier: (state: Writer, results: unknown, editsBefore: number) => void
     readonly settlingFirst: (state: Reader, settle: () => void) => Reader
   }

@@ -144,11 +144,12 @@ export class OpenArtifact<Reader, Writer extends Reader> {
     return this.#type.settle(this.#state, context) ?? { after: undefined, before: undefined, count: 0 }
   }
 
-  settledWith({ edits, undo, startsFrom, midway = [] }: Unsettled, context: SettleContext): Settled {
+  settledWith({ edits, undo, touched, startsFrom, midway = [] }: Unsettled, context: SettleContext): Settled {
     this.#replayed(edits, midway)
     for (const results of startsFrom) this.#type.startFrom?.(this.#state, results)
     const settled = this.settle(context),
-      whole = midway.length === 0 ? settled : (this.#type.midway?.joined(this.#state, midway, settled) ?? settled)
+      whole =
+        midway.length === 0 ? settled : (this.#type.midway?.joined(this.#state, midway, settled, touched) ?? settled)
     this.takeBack({ undo, resultsBefore: whole.before })
     return settled
   }
@@ -206,7 +207,7 @@ export class OpenArtifact<Reader, Writer extends Reader> {
         startsFrom: startsFrom.filter((results) => results !== undefined),
         ...(midway === undefined ? {} : { midway }),
       }),
-      joined = (last?: Settled): Settled | undefined => this.#type.midway?.joined(this.#state, early, last)
+      joined = (last?: Settled): Settled | undefined => this.#type.midway?.joined(this.#state, early, last, touched)
     const settleNow =
       first ??
       (settle === undefined || startsFrom.length > 0
