@@ -4,6 +4,7 @@
 
 ### Fixed
 
+- When you set the step between the dates of a chart axis, its unit is saved, too. Before, PowerPoint could take a step of 91 days as 91 months, and showed one single date for three years of prices (#145).
 - A copied slide or slide chart is kept in the same form everywhere. When somebody copied a slide and changed the notes or the chart of the original at once, while a change of somebody else came in, their open page kept the copied part in another form than the server. The words and numbers were right, and nothing was lost.
 
 ## 0.2.1
