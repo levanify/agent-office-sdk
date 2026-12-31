@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { Entry, Press, Question, Tick, usePart, useRead } from '@office/draw/editor'
+import { Entry, Press, Question, Tick, usePart, useRead, asked, beginWith } from '@office/draw/editor'
 import { protections } from '../model/sheet-parts.ts'
 import { withSheet } from './command-edits.ts'
 import { chosenCells } from './cells-entry.tsx'
@@ -45,14 +45,10 @@ export function ProtectDialog({ view }: Open): ReactNode {
   const manage = (): void => {
     if (directory === undefined) return
     setLoading(true)
-    const report = (error: unknown): void => {
+    beginWith(asked(directory), setMembers, ({ message }) => {
       setLoading(false)
-      view.refuse(
-        'Range access',
-        error instanceof Error ? error.message : 'Could not load the current members. Try again.',
-      )
-    }
-    void directory().then(setMembers, report)
+      view.refuse('Range access', message)
+    })
   }
   const save = (protect: boolean): void => {
     const key = password === '' ? {} : { password }

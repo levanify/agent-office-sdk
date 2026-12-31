@@ -9,6 +9,7 @@ import {
   type HtmlCell,
   type PasteWay,
   type PictureOfCells,
+  beginWith,
 } from '@office/draw/editor'
 import { findPlace } from '../model/address.ts'
 import { textBodyOf } from '../model/shapes.ts'
@@ -118,11 +119,15 @@ export class PastedCells {
       view.say('We could not make a picture of those cells. Try again')
     }
     view.say('Making a picture of the cells')
-    pictureOfCells(view.host, this.#from).then((picture) => {
-      if (view.pasted !== this) view.say('No picture was put in, because you went on meanwhile')
-      else if (picture === undefined) view.say('Those cells are too many for one picture')
-      else this.#put('picture', { picture })
-    }, report)
+    beginWith(
+      pictureOfCells(view.host, this.#from),
+      (picture) => {
+        if (view.pasted !== this) view.say('No picture was put in, because you went on meanwhile')
+        else if (picture === undefined) view.say('Those cells are too many for one picture')
+        else this.#put('picture', { picture })
+      },
+      report,
+    )
   }
   readonly arrived = (shape: string): boolean => {
     const { deck } = this.#view,

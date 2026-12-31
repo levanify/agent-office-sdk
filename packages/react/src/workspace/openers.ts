@@ -32,13 +32,11 @@ function editors<E extends Extension>(wire: Wire) {
       const [presentation] = useState(() => {
         const id = input.host.view().id
         return new PresentationSession({
-          write: (command) => promised(wire.calls.act('session', { id, command })),
+          write: (command) => wire.calls.act('session', { id, command }),
           poll: (session) =>
-            promised(
-              Effect.map(
-                wire.calls.act('fetch', { id, what: 'presentation', place: session }),
-                ({ presentation }) => presentation,
-              ),
+            Effect.map(
+              wire.calls.act('fetch', { id, what: 'presentation', place: session }),
+              ({ presentation }) => presentation,
             ),
         })
       })

@@ -1,6 +1,6 @@
-import { Result } from 'effect'
+import { Effect, Result } from 'effect'
 import { readAs } from '@office/core'
-import { BarGap, Choice, Colours, IconPress, Press, usePart } from '@office/draw/editor'
+import { BarGap, Choice, Colours, IconPress, Press, usePart, asked, beginWith, type Asked } from '@office/draw/editor'
 import type { ReactNode } from 'react'
 import { Family } from '../model/page-content.ts'
 import { CropChoice } from './crop-choice.tsx'
@@ -11,9 +11,11 @@ import type { Picture } from './page-reads.ts'
 
 const keepName = 'keep'
 
-export async function upload({ host }: Desk, file: File): Promise<string> {
-  const bytes = new Uint8Array(await file.arrayBuffer())
-  return host.sendFile({ name: file.name, size: bytes.length, bytes: async () => bytes })
+export function upload({ host }: Desk, file: File): Asked<string> {
+  return Effect.gen(function* () {
+    const bytes = new Uint8Array(yield* asked(() => file.arrayBuffer()))
+    return yield* asked(() => host.sendFile({ name: file.name, size: bytes.length, bytes: async () => bytes }))
+  })
 }
 
 function Size({ value, change }: { readonly value: number; readonly change: (size: number) => void }): ReactNode {
@@ -129,11 +131,11 @@ function PictureTools({
         says="Replace picture"
         shown="Replace"
         picked={(file) => {
-          upload(desk, file)
-            .then((asset) => change('Replace a picture in a PDF', { asset }))
-            .catch((reason: unknown) =>
-              report(reason instanceof Error ? reason.message : 'Could not upload this picture.'),
-            )
+          beginWith(
+            upload(desk, file),
+            (asset) => change('Replace a picture in a PDF', { asset }),
+            ({ message }) => report(message),
+          )
         }}
       />
       <BarGap />

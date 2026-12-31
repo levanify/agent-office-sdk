@@ -30,6 +30,13 @@ export function begin(work: Effect.Effect<unknown>, life?: Lifetime): Stop {
   return stop
 }
 
+export const beginWith = <T>(
+  work: Asked<T>,
+  done: (value: T) => void,
+  report: (problem: NotDone) => void,
+  life?: Lifetime,
+): Stop => begin(Effect.match(guarded(work), { onSuccess: done, onFailure: report }), life)
+
 export const started = <T, E>(work: Effect.Effect<T, E>): Effect.Effect<T, E> => Fiber.join(Effect.runFork(work))
 
 export const startedInto = <T, E>(end: Deferred.Deferred<T, E>, work: Effect.Effect<T, E>): Effect.Effect<T, E> => {

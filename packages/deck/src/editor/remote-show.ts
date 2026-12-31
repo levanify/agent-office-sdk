@@ -1,46 +1,53 @@
 import { readAs, isRefusal, presentationControl, type actions } from '@office/core'
-import { Result } from 'effect'
+import { begin, Lifetime, type Stop } from '@office/draw/editor'
+import { Effect, Result } from 'effect'
 import type { PresentationSession, ShowState } from './presentation-session.ts'
 
 type Command = (typeof actions.session.input.Encoded)['command']
 export interface PresentationChannel {
-  readonly write: (command: Command) => Promise<{ readonly session: string }>
+  readonly write: (command: Command) => Effect.Effect<{ readonly session: string }, Error>
   readonly poll: (
     session: string,
-  ) => Promise<{ readonly session: string; readonly sequence: number; readonly pending?: unknown } | undefined>
+  ) => Effect.Effect<
+    { readonly session: string; readonly sequence: number; readonly pending?: unknown } | undefined,
+    Error
+  >
 }
+const between = 1_000
 const screenOf = ({ slide, next, previous, black, playback }: ShowState) => ({ slide, next, previous, black, playback })
 export function followShow(
   local: PresentationSession,
   channel: PresentationChannel,
-  schedule: (tick: () => Promise<void>) => void,
   report: (error: unknown) => void,
-): () => void {
+): Stop {
   const initial = local.read()
   if (isRefusal(initial)) {
     report(initial)
     return () => undefined
   }
-  let stopped = false,
-    closed = false,
+  const polling = new Lifetime()
+  let closed = false,
     shared: string | undefined,
     revision = initial.revision,
     quiet = 0
-  const active = (): boolean => !stopped
+  const orReport = (work: Effect.Effect<unknown, Error>, first: () => void): Effect.Effect<void> =>
+    Effect.match(work, {
+      onSuccess: () => undefined,
+      onFailure: (error) => {
+        first()
+        report(error)
+      },
+    })
   const close = (): void => {
-    stopped = true
+    polling.close()
     if (shared === undefined || closed) return
     closed = true
-    void channel.write({ action: 'close', session: shared }).catch((error: unknown) => {
-      report(error)
-    })
+    begin(orReport(channel.write({ action: 'close', session: shared }), () => undefined))
   }
-  const poll = async (): Promise<void> => {
-    if (stopped || shared === undefined) return
-    try {
-      const page = await channel.poll(shared)
-      if (!active()) return
-      if (page === undefined || page.session !== shared) {
+  const poll = (session: string) =>
+    Effect.gen(function* () {
+      const page = yield* channel.poll(session)
+      if (page?.session !== session) {
         close()
         report(new Error('The shared presentation ended'))
         return
@@ -50,46 +57,31 @@ export function followShow(
         close()
         return
       }
-      if (page.pending !== undefined || current.revision !== revision || ++quiet >= 8) {
-        let rejected = false
-        if (page.pending !== undefined) {
-          const parsed = readAs(presentationControl, page.pending)
-          rejected =
-            Result.isFailure(parsed) ||
+      if (page.pending === undefined && current.revision === revision && ++quiet < 8) return
+      const wanted = page.pending === undefined ? undefined : readAs(presentationControl, page.pending),
+        rejected =
+          wanted !== undefined &&
+          (Result.isFailure(wanted) ||
             current.revision !== revision ||
-            isRefusal(local.send({ ...parsed.success, revision }))
-        }
-        const now = local.read()
-        if (!active() || isRefusal(now)) {
-          close()
-          return
-        }
-        revision = now.revision
-        quiet = 0
-        await channel.write({
-          action: 'report',
-          session: shared,
-          sequence: page.sequence,
-          screen: screenOf(now),
-          rejected,
-        })
+            isRefusal(local.send({ ...wanted.success, revision })))
+      const now = local.read()
+      if (!polling.open || isRefusal(now)) {
+        close()
+        return
       }
-      if (active()) schedule(poll)
-    } catch (error) {
-      close()
-      report(error)
-    }
-  }
-  void channel
-    .write({ action: 'start', allowControl: true, screen: screenOf(initial) })
-    .then(({ session }) => {
+      revision = now.revision
+      quiet = 0
+      yield* channel.write({ action: 'report', session, sequence: page.sequence, screen: screenOf(now), rejected })
+    })
+  const start = Effect.map(
+    channel.write({ action: 'start', allowControl: true, screen: screenOf(initial) }),
+    ({ session }) => {
       shared = session
-      if (stopped) close()
-      else schedule(poll)
-    })
-    .catch((error: unknown) => {
-      close()
-      report(error)
-    })
+      if (polling.open)
+        begin(orReport(Effect.forever(Effect.delay(poll(session), between), { disableYield: true }), close), polling)
+      else close()
+    },
+  )
+  begin(orReport(start, close))
   return close
 }

@@ -3,6 +3,7 @@ import { actions, isRefusal, type FileHost, type CellReply } from '@office/core'
 import { sourceDimensions } from '../changing/table-source.ts'
 import { Entry } from './panel-fields.tsx'
 import { Press } from './press.tsx'
+import { asked, beginWith } from './hooks/page-runner.ts'
 
 interface Choice {
   readonly ask: FileHost<unknown>['ask']
@@ -25,7 +26,8 @@ function Preview({ ask, onInsert, columns, file, range }: Choice & { readonly ra
     const report = (): void => {
       show('missing')
     }
-    ask('fetch', { id: file, what: 'content', place: range, limit: 500 }, actions.fetch.reply).then(
+    beginWith(
+      asked(() => ask('fetch', { id: file, what: 'content', place: range, limit: 500 }, actions.fetch.reply)),
       ({ revision, cells }) => {
         if (
           cells === undefined ||

@@ -1,16 +1,16 @@
+import { Effect } from 'effect'
 import { videoPoster } from './video-poster.ts'
 import { Lifetime, type Stop } from './lifetime.ts'
+import { asked, beginWith, notDone, type Asked } from './page-runner.ts'
 
 export type Recording =
   | { readonly step: 'idle' | 'requesting' | 'preparing' | 'unavailable' | 'cannot film' | 'attaching' }
   | { readonly step: 'recording'; readonly seconds: number }
   | { readonly step: 'review'; readonly url: string; readonly file: File }
 
-async function speech(parts: readonly Blob[]): Promise<File> {
-  const encoded = await new Blob([...parts]).arrayBuffer()
-  const sound = await new OfflineAudioContext(1, 1, 48000).decodeAudioData(encoded)
+function speech(sound: AudioBuffer): File | undefined {
   const samples = sound.getChannelData(0)
-  if (samples.length === 0 || samples.length > 24000000) throw new Error('The recording does not fit')
+  if (samples.length === 0 || samples.length > 24000000) return undefined
   const bytes = new Uint8Array(44 + samples.length * 2)
   const view = new DataView(bytes.buffer)
   const text = new TextEncoder()
@@ -33,6 +33,19 @@ async function speech(parts: readonly Blob[]): Promise<File> {
   return new File([bytes], 'Narration.wav', { type: 'audio/wav' })
 }
 const cameraFormat = 'video/mp4;codecs=avc1.42001E,mp4a.40.2'
+function reviewable(chunks: readonly Blob[], camera: boolean) {
+  return Effect.gen(function* () {
+    const encoded = new Blob([...chunks])
+    const file = camera
+      ? new File([encoded], 'Narration.mp4', { type: 'video/mp4' })
+      : speech(
+          yield* asked(async () => new OfflineAudioContext(1, 1, 48000).decodeAudioData(await encoded.arrayBuffer())),
+        )
+    if (file === undefined || file.size === 0 || file.size > 50 * 1024 * 1024)
+      return yield* notDone('Recording does not fit')
+    return file
+  })
+}
 const release = (stream: MediaStream): void => {
   for (const track of stream.getTracks()) track.stop()
 }
@@ -64,29 +77,19 @@ export function narration(update: (state: Recording) => void) {
       close()
       update({ step: 'unavailable' })
     }
-    const open = async () => {
-      if (typeof MediaRecorder === 'undefined' || typeof OfflineAudioContext === 'undefined')
-        throw new Error('Recording not supported')
-      if (camera && !MediaRecorder.isTypeSupported(cameraFormat)) {
-        close()
-        update({ step: 'cannot film' })
-        return
-      }
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: camera })
-      if (!life.open) {
-        release(stream)
-        return
-      }
+    const heard = (): Promise<MediaStream> =>
+      navigator.mediaDevices.getUserMedia({ audio: true, video: camera }).then((stream) => {
+        if (!life.open) release(stream)
+        return stream
+      })
+    const record = (stream: MediaStream): void => {
       const free = life.until(() => release(stream))
       const recorder = new MediaRecorder(
         stream,
         camera ? { mimeType: cameraFormat, videoBitsPerSecond: 900000, audioBitsPerSecond: 96000 } : {},
       )
       const chunks: Blob[] = []
-      const review = async () => {
-        const file = camera ? new File(chunks, 'Narration.mp4', { type: 'video/mp4' }) : await speech(chunks)
-        if (file.size === 0 || file.size > 50 * 1024 * 1024) throw new Error('Recording does not fit')
-        if (!life.open) return
+      const review = (file: File): void => {
         const url = URL.createObjectURL(file)
         life.until(() => URL.revokeObjectURL(url))
         update({ step: 'review', url, file })
@@ -100,7 +103,7 @@ export function narration(update: (state: Recording) => void) {
       life.listen<MediaRecorderEventMap, 'error'>(recorder, 'error', report)
       life.listen<MediaRecorderEventMap, 'stop'>(recorder, 'stop', () => {
         free()
-        review().catch(report)
+        beginWith(reviewable(chunks, camera), review, report, life)
       })
       for (const track of stream.getTracks()) life.listen<MediaStreamTrackEventMap, 'ended'>(track, 'ended', report)
       recorder.start()
@@ -120,28 +123,35 @@ export function narration(update: (state: Recording) => void) {
       }
     }
     update({ step: 'requesting' })
-    open().catch(report)
+    if (typeof MediaRecorder === 'undefined' || typeof OfflineAudioContext === 'undefined') report()
+    else if (camera && !MediaRecorder.isTypeSupported(cameraFormat)) {
+      close()
+      update({ step: 'cannot film' })
+    } else beginWith(Effect.map(asked(heard), record), () => undefined, report, life)
   }
-  const attach = async (
+  const attach = (
     file: File,
-    send: (file: File) => Promise<string>,
+    send: (file: File) => Asked<string>,
     apply: (upload: string, poster: string | undefined) => void,
-  ) => {
+    report: () => void,
+  ): void => {
     const life = current
     if (life === undefined) return
     const isCurrent = () => life === current
-    const frame = file.type === 'video/mp4' ? await videoPoster(file) : undefined
-    if (!isCurrent()) return
-    const poster =
-      frame === undefined
-        ? undefined
-        : await send(new File([new Uint8Array(frame)], 'Frame.png', { type: 'image/png' }))
-    if (!isCurrent()) return
-    const upload = await send(file)
-    if (isCurrent()) {
+    const work = Effect.gen(function* () {
+      const frame = file.type === 'video/mp4' ? yield* videoPoster(file) : undefined
+      if (!isCurrent()) return
+      const poster =
+        frame === undefined
+          ? undefined
+          : yield* send(new File([new Uint8Array(frame)], 'Frame.png', { type: 'image/png' }))
+      if (!isCurrent()) return
+      const upload = yield* send(file)
+      if (!isCurrent()) return
       apply(upload, poster)
       discard()
-    }
+    })
+    beginWith(work, () => undefined, report)
   }
   return { start, stop: () => stop?.(), discard, mount, attach }
 }

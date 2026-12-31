@@ -1,4 +1,5 @@
-import { Lifetime, saveFile } from '@office/draw/editor'
+import { Effect } from 'effect'
+import { guarded, OneAtATime, saveFile } from '@office/draw/editor'
 import type { DeckView } from './deck-view.ts'
 import { renderMovie, type MovieChoice } from './movie-render.ts'
 
@@ -9,54 +10,44 @@ function titleOf(title: string): string {
   return name === '' ? 'Deck' : name
 }
 export function movieJob(view: DeckView, update: (state: MovieState) => void) {
-  let current: Lifetime | undefined
-  const stop = (said: string): void => {
-    current?.close()
-    current = undefined
+  const job = new OneAtATime()
+  const say = (said: string): void => {
     update({ step: 'idle', said })
   }
   const start = (choice: MovieChoice): void => {
-    if (current !== undefined) return
-    const life = new Lifetime(),
-      name = `${titleOf(view.deck.title)}.mp4`
-    const finish = (said: string): void => {
-      if (current === life) stop(said)
-    }
-    const report = (error: unknown): void => {
-      finish(error instanceof Error ? `The movie was not made. ${error.message}` : 'The movie was not made')
-    }
-    current = life
-    update({ step: 'working', share: 0 })
-    renderMovie(
-      view,
-      choice,
-      (share) => {
-        if (life.open) update({ step: 'working', share })
-      },
-      life,
-    )
-      .then((result) => {
-        if (!life.open || result === undefined) return
-        if ('why' in result) {
-          stop(result.why)
-          return
-        }
-        saveFile(name, result.bytes)
-        stop(`Saved a movie of ${(result.durationMs / 1000).toFixed(1)} seconds`)
+    if (job.running) return
+    const name = `${titleOf(view.deck.title)}.mp4`,
+      made = renderMovie(view, choice, (share) => {
+        update({ step: 'working', share })
       })
-      .catch(report)
+    update({ step: 'working', share: 0 })
+    job.start(
+      Effect.match(guarded(made), {
+        onSuccess: (result) => {
+          if ('why' in result) {
+            say(result.why)
+            return
+          }
+          saveFile(name, result.bytes)
+          say(`Saved a movie of ${(result.durationMs / 1000).toFixed(1)} seconds`)
+        },
+        onFailure: ({ message }) => {
+          say(`The movie was not made. ${message}`)
+        },
+      }),
+    )
   }
   const mount = (_panel: HTMLDivElement): (() => void) => {
     return () => {
-      current?.close()
-      current = undefined
+      job.stop()
     }
   }
   return {
     start,
     mount,
     cancel: () => {
-      stop('Stopped. No movie was saved')
+      job.stop()
+      say('Stopped. No movie was saved')
     },
   }
 }

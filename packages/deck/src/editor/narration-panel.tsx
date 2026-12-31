@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { narration, Part, Press, type Recording } from '@office/draw/editor'
+import { asked, narration, Part, Press, type Recording } from '@office/draw/editor'
 import { freeName } from '../model/shape-tree.ts'
 import type { Open } from './panel-fields.tsx'
 import { setMedia } from './raw-edits.ts'
@@ -11,11 +11,13 @@ export function NarrationPanel({ view, slide }: Open & { readonly slide: string 
   const save = (file: File): void => {
     show({ step: 'attaching' })
     const send = (source: File) =>
-      view.host.sendFile({
-        name: source.name,
-        size: source.size,
-        bytes: async () => new Uint8Array(await source.arrayBuffer()),
-      })
+      asked(() =>
+        view.host.sendFile({
+          name: source.name,
+          size: source.size,
+          bytes: async () => new Uint8Array(await source.arrayBuffer()),
+        }),
+      )
     const apply = (upload: string, poster: string | undefined): void => {
       const entry = view.entry
       if (entry?.id !== slide || !view.canEdit || !view.can('setMedia')) return
@@ -29,7 +31,7 @@ export function NarrationPanel({ view, slide }: Open & { readonly slide: string 
       view.say('Could not upload the narration. Try again.')
       show(take)
     }
-    attach(file, send, apply).catch(report)
+    attach(file, send, apply, report)
   }
   return (
     <Part title="Narration">

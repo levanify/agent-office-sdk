@@ -1,3 +1,4 @@
+import { beginWith } from '@office/draw/editor'
 import { Result } from 'effect'
 import { readAs } from '@office/core'
 import type { FileHost } from '@office/core'
@@ -156,31 +157,28 @@ export function WatermarkEditor(props: Props): ReactNode {
   const [pages, list] = useState<readonly Item[]>()
   const [busy, load] = useState(false)
   const [error, report] = useState<string>()
-  const toggle = async () => {
+  const toggle = () => {
     if (pages !== undefined) {
       list(undefined)
       return
     }
     load(true)
     report(undefined)
-    try {
-      list(await readPages(props))
-    } catch (reason) {
-      report(reason instanceof Error ? reason.message : 'Cannot read these pages.')
-    } finally {
-      load(false)
-    }
+    beginWith(
+      readPages(props),
+      (rows) => {
+        list(rows)
+        load(false)
+      },
+      ({ message }) => {
+        report(message)
+        load(false)
+      },
+    )
   }
   return (
     <>
-      <button
-        type="button"
-        aria-expanded={pages !== undefined}
-        disabled={!props.ready || busy}
-        onClick={() => {
-          void toggle()
-        }}
-      >
+      <button type="button" aria-expanded={pages !== undefined} disabled={!props.ready || busy} onClick={toggle}>
         Watermarks
       </button>
       {pages === undefined ? null : <Marks {...props} pages={pages} close={() => list(undefined)} />}

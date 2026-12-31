@@ -1,8 +1,8 @@
 import { LinkRegion } from './link-region.tsx'
 import { isRefusal, type FileHost } from '@office/core'
-import { useRead } from '@office/draw/editor'
+import { useRead, asked, beginWith, notDone } from '@office/draw/editor'
 import { useState, type ReactNode } from 'react'
-import { Schema } from 'effect'
+import { Effect, Schema } from 'effect'
 import type { PdfDocument } from '../model/pdf-document.ts'
 import { pdfPageAt } from '../model/page-request.ts'
 
@@ -32,26 +32,29 @@ const reply = Schema.Struct({
   next: Schema.optional(Schema.String),
 })
 type Area = typeof area.Type
-async function linkAreas(host: Host, place: string, current: () => boolean) {
-  const page = pdfPageAt(place)
-  if (isRefusal(page) || 'size' in page || page.region !== undefined || page.intent === 'print') return []
-  const { id, revision } = host.view()
-  const areas: Area[] = []
-  let after: string | undefined
-  do {
-    const result = await host.ask(
-      'fetch',
-      { id, what: 'object', place: 'pdf.links ' + page.page, ...(after === undefined ? {} : { after }) },
-      reply,
-    )
-    if (!current()) return []
-    if (result.revision !== revision) throw Error('The page changed. Reopen it to follow links.')
-    areas.push(...result.objects)
-    after = result.next
-    if (after !== undefined && (result.objects.length === 0 || areas.length >= 4096))
-      throw Error('Cannot read all links.')
-  } while (after !== undefined)
-  return areas
+function linkAreas(host: Host, place: string) {
+  return Effect.gen(function* () {
+    const page = pdfPageAt(place)
+    if (isRefusal(page) || 'size' in page || page.region !== undefined || page.intent === 'print') return []
+    const { id, revision } = host.view()
+    const areas: Area[] = []
+    let after: string | undefined
+    do {
+      const result = yield* asked(() =>
+        host.ask(
+          'fetch',
+          { id, what: 'object', place: 'pdf.links ' + page.page, ...(after === undefined ? {} : { after }) },
+          reply,
+        ),
+      )
+      if (result.revision !== revision) return yield* notDone('The page changed. Reopen it to follow links.')
+      areas.push(...result.objects)
+      after = result.next
+      if (after !== undefined && (result.objects.length === 0 || areas.length >= 4096))
+        return yield* notDone('Cannot read all links.')
+    } while (after !== undefined)
+    return areas
+  })
 }
 
 function Destination({
@@ -105,18 +108,7 @@ export function usePageLinks(host: Host, place: string) {
   const [editing, edit] = useState(false)
   const [selected, select] = useState<Area | 'add'>()
   const [error, warn] = useState<string>()
-  const [load] = useState(() => () => {
-    let current = true
-    const report = (reason: unknown): void => {
-      if (current) warn(reason instanceof Error ? reason.message : 'Could not read PDF links.')
-    }
-    void linkAreas(host, place, () => current).then((result) => {
-      if (current) show(result)
-    }, report)
-    return () => {
-      current = false
-    }
-  })
+  const [load] = useState(() => () => beginWith(linkAreas(host, place), show, ({ message }) => warn(message)))
   const writer = useRead(host, (v) => v.role === 'editor' || v.role === 'owner')
   const canEdit = writer && host.canDo?.('setLinkTarget')
   const request = pdfPageAt(place)

@@ -1,6 +1,7 @@
+import { asked, beginWith, notDone } from '@office/draw/editor'
 import type { FileHost } from '@office/core'
 import { useState, type ReactNode } from 'react'
-import { Result, Schema } from 'effect'
+import { Effect, Result, Schema } from 'effect'
 import { readAs } from '@office/core'
 import type { PdfDocument } from '../model/pdf-document.ts'
 import type { PageEntry } from '../model/page-arrangement.ts'
@@ -20,32 +21,36 @@ const response = Schema.Struct({
   objects: Schema.Array(Schema.Struct({ pdf: Schema.Struct({ field: info }) })).check(Schema.isMinLength(1)),
   next: Schema.optional(Schema.String),
 })
-async function choices(props: Props) {
-  const pages = await readPages(props)
-  const fields: (typeof info.Type)[] = []
-  const { host, revision } = props
-  if (props.hasFields) {
-    let after: string | undefined
-    do {
-      const part = await host.ask(
-        'fetch',
-        {
-          id: host.view().id,
-          what: 'object',
-          place: 'pdf.fields',
-          limit: 4,
-          ...(after === undefined ? {} : { after }),
-        },
-        response,
-      )
-      if (part.revision !== revision || host.view().revision !== revision)
-        throw Error('The PDF changed. Reopen Add field.')
-      for (const { pdf } of part.objects) fields.push(pdf.field)
-      after = part.next
-      if (fields.length > 512) throw Error('Too many fields in this form')
-    } while (after !== undefined)
-  }
-  return { pages, fields }
+function choices(props: Props) {
+  return Effect.gen(function* () {
+    const pages = yield* readPages(props)
+    const fields: (typeof info.Type)[] = []
+    const { host, revision } = props
+    if (props.hasFields) {
+      let after: string | undefined
+      do {
+        const part = yield* asked(() =>
+          host.ask(
+            'fetch',
+            {
+              id: host.view().id,
+              what: 'object',
+              place: 'pdf.fields',
+              limit: 4,
+              ...(after === undefined ? {} : { after }),
+            },
+            response,
+          ),
+        )
+        if (part.revision !== revision || host.view().revision !== revision)
+          return yield* notDone('The PDF changed. Reopen Add field.')
+        for (const { pdf } of part.objects) fields.push(pdf.field)
+        after = part.next
+        if (fields.length > 512) return yield* notDone('Too many fields in this form')
+      } while (after !== undefined)
+    }
+    return { pages, fields }
+  })
 }
 function placement(page: PageEntry) {
   const [x = 0, y = 0, right = 100, top = 40] = page.crop
@@ -65,7 +70,7 @@ const sides = [
   ['right', 'Right'],
   ['top', 'Top'],
 ] as const
-type Choice = Awaited<ReturnType<typeof choices>>
+type Choice = Effect.Success<ReturnType<typeof choices>>
 function DesignControls({
   host,
   ready,
@@ -207,16 +212,20 @@ export function WidgetEditor(props: Props): ReactNode {
   const [data, show] = useState<Choice>()
   const [error, report] = useState<string>()
   const [waiting, wait] = useState(false)
-  async function open() {
+  function open() {
     wait(true)
     report(undefined)
-    try {
-      show(await choices(props))
-    } catch (reason) {
-      report(reason instanceof Error ? reason.message : 'Cannot read PDF fields')
-    } finally {
-      wait(false)
-    }
+    beginWith(
+      choices(props),
+      (found) => {
+        show(found)
+        wait(false)
+      },
+      ({ message }) => {
+        report(message)
+        wait(false)
+      },
+    )
   }
   const start = data?.pages.find((p) => 'page ' + p.page === props.place) ?? data?.pages[0]
   return (
@@ -225,7 +234,7 @@ export function WidgetEditor(props: Props): ReactNode {
         type="button"
         disabled={!props.ready || waiting}
         aria-expanded={data !== undefined}
-        onClick={() => (data === undefined ? void open() : show(undefined))}
+        onClick={() => (data === undefined ? open() : show(undefined))}
       >
         Add field
       </button>

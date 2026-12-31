@@ -134,25 +134,16 @@ export function Presenter({
     link.until(show.life.until(link.close))
     setRemote(link)
     link.until(
-      followShow(
-        session,
-        session.channel,
-        (tick) => {
-          link.after(1_000, () => {
-            void tick()
-          })
-        },
-        () => {
-          if (!link.open) {
-            if (show.life.open)
-              view.say('Agent control stopped locally. The server will end the session within 30 seconds.')
-            return
-          }
-          link.close()
-          setRemote(undefined)
-          view.say('Agent control stopped. The presenter still controls the show.')
-        },
-      ),
+      followShow(session, session.channel, () => {
+        if (!link.open) {
+          if (show.life.open)
+            view.say('Agent control stopped locally. The server will end the session within 30 seconds.')
+          return
+        }
+        link.close()
+        setRemote(undefined)
+        view.say('Agent control stopped. The presenter still controls the show.')
+      }),
     )
   }
   const [tool, point] = useState<'none' | 'ink' | 'laser'>('none')

@@ -1,6 +1,6 @@
 import { MarkText } from './mark-text.tsx'
 import { isRefusal, type FileHost } from '@office/core'
-import { useRead } from '@office/draw/editor'
+import { useRead, asked, beginWith } from '@office/draw/editor'
 import { useState, type ReactNode } from 'react'
 import { Schema } from 'effect'
 import type { PdfDocument } from '../model/pdf-document.ts'
@@ -76,7 +76,7 @@ export function FindText({
     select(hit === undefined ? undefined : { ...hit, revision })
     show(next)
   }
-  const find = async (prior?: Results) => {
+  const find = (prior?: Results) => {
     if (prior === undefined) clear()
     const request = pdfSearch({
       query,
@@ -88,22 +88,25 @@ export function FindText({
       return
     }
     busy(true)
-    try {
-      const page = await host.ask(
-        'fetch',
-        { id: host.view().id, ...request, ...(prior?.more === undefined ? {} : { after: prior.more }) },
-        found,
-      )
-      if (host.view().revision !== revision) return
-      if (page.revision !== revision) throw Error('This document has changed. Search again.')
-      const known = prior?.hits ?? []
-      choose({ hits: [...known, ...page.objects.map((o) => o.pdf)], selected: known.length, more: page.next })
-      report(undefined)
-    } catch (reason) {
-      report(reason instanceof Error ? reason.message : 'Unable to search this document.')
-    } finally {
-      busy(false)
-    }
+    const wish = { id: host.view().id, ...request, ...(prior?.more === undefined ? {} : { after: prior.more }) }
+    beginWith(
+      asked(() => host.ask('fetch', wish, found)),
+      (page) => {
+        busy(false)
+        if (host.view().revision !== revision) return
+        if (page.revision !== revision) {
+          report('This document has changed. Search again.')
+          return
+        }
+        const known = prior?.hits ?? []
+        choose({ hits: [...known, ...page.objects.map((o) => o.pdf)], selected: known.length, more: page.next })
+        report(undefined)
+      },
+      ({ message }) => {
+        report(message)
+        busy(false)
+      },
+    )
   }
   return (
     <form
@@ -111,7 +114,7 @@ export function FindText({
       aria-label="PDF text"
       onSubmit={(event) => {
         event.preventDefault()
-        if (ready && !waiting) void find()
+        if (ready && !waiting) find()
       }}
     >
       <input
@@ -195,7 +198,7 @@ export function FindText({
             disabled={!ready || waiting || (results.selected + 1 === results.hits.length && results.more === undefined)}
             onClick={() => {
               if (results.selected + 1 < results.hits.length) choose({ ...results, selected: results.selected + 1 })
-              else void find(results)
+              else find(results)
             }}
           >
             Next match

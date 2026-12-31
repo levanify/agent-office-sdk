@@ -1,5 +1,5 @@
 import { readAs, type FileHost, type RawEdit } from '@office/core'
-import { useRead } from '@office/draw/editor'
+import { useRead, asked, beginWith } from '@office/draw/editor'
 import { useState, type ReactNode } from 'react'
 import { Result, Schema } from 'effect'
 import type { PdfDocument } from '../model/pdf-document.ts'
@@ -263,24 +263,21 @@ function Panel(props: Props): ReactNode {
   const [loaded, show] = useState<Item>()
   const [error, fail] = useState<string>()
   const [load] = useState(() => () => {
-    let current = true
-    const report = (reason: unknown): void => {
-      if (current) fail(reason instanceof Error ? reason.message : 'Unable to inspect this page.')
-    }
-    void host.ask('fetch', { id: host.view().id, what: 'object', place: 'pdf.text ' + page }, reply).then((result) => {
-      if (!current) return
-      const item = result.objects[0]
-      if (
-        result.revision !== revision ||
-        item?.pdf.page !== page ||
-        (item.kind === 'story') !== (item.pdf.story !== undefined)
-      )
-        fail('The page changed. Reopen this panel.')
-      else show(item)
-    }, report)
-    return () => {
-      current = false
-    }
+    const place = { id: host.view().id, what: 'object', place: 'pdf.text ' + page }
+    return beginWith(
+      asked(() => host.ask('fetch', place, reply)),
+      (result) => {
+        const item = result.objects[0]
+        if (
+          result.revision !== revision ||
+          item?.pdf.page !== page ||
+          (item.kind === 'story') !== (item.pdf.story !== undefined)
+        )
+          fail('The page changed. Reopen this panel.')
+        else show(item)
+      },
+      ({ message }) => fail(message),
+    )
   })
   return (
     <section className="pdf-story" aria-label="PDF text box" ref={load}>

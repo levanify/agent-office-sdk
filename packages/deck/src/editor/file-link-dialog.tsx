@@ -1,6 +1,17 @@
 import { useState, type ReactNode } from 'react'
-import { Schema } from 'effect'
-import { Chosen, Entry, Press, Question, setChartData, usePart, useRead } from '@office/draw/editor'
+import { Effect, Schema } from 'effect'
+import {
+  Chosen,
+  Entry,
+  Press,
+  Question,
+  setChartData,
+  usePart,
+  useRead,
+  asked,
+  beginWith,
+  type Asked,
+} from '@office/draw/editor'
 import { findPlace } from '../model/address.ts'
 import type { DeckView } from './deck-view.ts'
 import { numberPlaceOf } from './link-target.ts'
@@ -24,10 +35,14 @@ const formats = [
   { value: '0.0%', says: '12.3%' },
   { value: '0.0"x"', says: '12.3x' },
 ] as const
-async function search(view: DeckView, query: string): Promise<readonly FileFound[]> {
-  const { results } = await view.host.ask('search', { ...(query === '' ? {} : { query }), type: 'spreadsheet' }, Found),
-    titles = new Map(results.filter((r) => r.type === 'spreadsheet').map((r) => [r.id, r.title]))
-  return [...titles].map(([id, title]) => ({ id, title }))
+function search(view: DeckView, query: string): Asked<readonly FileFound[]> {
+  return Effect.gen(function* () {
+    const { results } = yield* asked(() =>
+        view.host.ask('search', { ...(query === '' ? {} : { query }), type: 'spreadsheet' }, Found),
+      ),
+      titles = new Map(results.filter((r) => r.type === 'spreadsheet').map((r) => [r.id, r.title]))
+    return [...titles].map(([id, title]) => ({ id, title }))
+  })
 }
 function link(view: DeckView, file: string, cells: string, format: string, inRows: boolean): void {
   const [shape] = view.choice.shapes,
@@ -65,11 +80,15 @@ export function FileLinkDialog({ view }: Open): ReactNode {
     const report = (): void => {
       setSaid('We could not look for files now. Try again')
     }
-    search(view, query.trim()).then((list) => {
-      setFound(list)
-      setFile(list[0]?.id ?? '')
-      setSaid(list.length === 0 ? 'No spreadsheet fits' : '')
-    }, report)
+    beginWith(
+      search(view, query.trim()),
+      (list) => {
+        setFound(list)
+        setFile(list[0]?.id ?? '')
+        setSaid(list.length === 0 ? 'No spreadsheet fits' : '')
+      },
+      report,
+    )
   }
   const [layout, setLayout] = useState<'table' | 'scatter' | 'bubble' | 'whole' | 'live'>('table')
   const only = shapes.length === 1 ? shapes[0] : undefined

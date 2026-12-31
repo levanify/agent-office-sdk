@@ -1,7 +1,7 @@
 import { byDefault, readAs, isRefusal, type FileHost } from '@office/core'
-import { useRead } from '@office/draw/editor'
+import { useRead, asked, beginWith, notDone } from '@office/draw/editor'
 import { useState, type ReactNode } from 'react'
-import { Result, Schema } from 'effect'
+import { Effect, Result, Schema } from 'effect'
 import { EditText, RunId, Literal } from '../model/imported-run.ts'
 import type { PdfDocument } from '../model/pdf-document.ts'
 import { hit, pdfReplace, ReplacePlan, type ReplaceQuery } from '../model/replacement.ts'
@@ -60,7 +60,7 @@ function ReviewChanges({ host, revision, select }: Props): ReactNode {
       height,
       match: { text: item.text, quads: item.quads.map((q) => [...q]) },
     })
-  const inspect = async (policy: 'all' | 'next') => {
+  const inspect = (policy: 'all' | 'next') => {
     clear()
     const options = {
       query,
@@ -75,35 +75,39 @@ function ReviewChanges({ host, revision, select }: Props): ReactNode {
       return
     }
     load(true)
-    try {
-      const areas: (typeof details.Type)[] = []
+    const areas: (typeof details.Type)[] = []
+    const looked = Effect.gen(function* () {
       let after: string | undefined
       do {
-        const reply = await host.ask(
-          'fetch',
-          { id: host.view().id, ...ask, ...(after === undefined ? {} : { after }) },
-          preview,
+        const reply = yield* asked(() =>
+          host.ask('fetch', { id: host.view().id, ...ask, ...(after === undefined ? {} : { after }) }, preview),
         )
         if (host.view().revision !== revision || reply.revision !== revision)
-          throw Error('The PDF changed. Preview again.')
+          return yield* notDone('The PDF changed. Preview again.')
         areas.push(...reply.objects.map((item) => item.pdf))
-        if (areas.length > 1024) throw Error('Narrow the search.')
+        if (areas.length > 1024) return yield* notDone('Narrow the search.')
         after = reply.next
       } while (after !== undefined)
-      const plan = Schema.decodeUnknownSync(ReplacePlan)({
+      return Schema.decodeUnknownSync(ReplacePlan)({
         ...options,
         scope: 'imported',
         revision,
         hits: areas.map((item) => item.hit),
       })
-      show({ plan, areas })
-      const first = areas[0]
-      if (first !== undefined) highlight(first)
-    } catch (reason) {
-      report(reason instanceof Error ? reason.message : 'Cannot preview imported text.')
-    } finally {
-      load(false)
-    }
+    })
+    beginWith(
+      looked,
+      (plan) => {
+        show({ plan, areas })
+        const first = areas[0]
+        if (first !== undefined) highlight(first)
+        load(false)
+      },
+      ({ message }) => {
+        report(message)
+        load(false)
+      },
+    )
   }
   const apply = () => {
     if (review === undefined) return
@@ -153,10 +157,10 @@ function ReviewChanges({ host, revision, select }: Props): ReactNode {
           />{' '}
           Match case
         </label>
-        <button type="button" disabled={busy || !ready} onClick={() => void inspect('next')}>
+        <button type="button" disabled={busy || !ready} onClick={() => inspect('next')}>
           Preview next
         </button>
-        <button type="button" disabled={busy || !ready} onClick={() => void inspect('all')}>
+        <button type="button" disabled={busy || !ready} onClick={() => inspect('all')}>
           Preview all
         </button>
         {cursor === undefined ? null : (
@@ -220,23 +224,20 @@ function Range({ host, revision, page }: Props): ReactNode {
   const [end, to] = useState('')
   const [replacement, replace] = useState('')
   const [load] = useState(() => () => {
-    let current = true
-    const report = (reason: unknown): void => {
-      if (current) showError(reason instanceof Error ? reason.message : 'Unable to read this text.')
-    }
-    void host.ask('fetch', { id: host.view().id, what: 'object', place: 'pdf.runs ' + page }, runs).then((result) => {
-      if (!current) return
-      const found = result.objects[0]
-      if (result.revision !== revision || (found !== undefined && found.pdf.page !== page)) {
-        showError('This page changed. Reopen the panel.')
-        return
-      }
-      show(found ?? null)
-      if (found !== undefined) to(String(found.pdf.run.text.length))
-    }, report)
-    return () => {
-      current = false
-    }
+    const place = { id: host.view().id, what: 'object', place: 'pdf.runs ' + page }
+    return beginWith(
+      asked(() => host.ask('fetch', place, runs)),
+      (result) => {
+        const found = result.objects[0]
+        if (result.revision !== revision || (found !== undefined && found.pdf.page !== page)) {
+          showError('This page changed. Reopen the panel.')
+          return
+        }
+        show(found ?? null)
+        if (found !== undefined) to(String(found.pdf.run.text.length))
+      },
+      ({ message }) => showError(message),
+    )
   })
   const { role, ready } = useRead(host, (v) => ({
     role: v.role,

@@ -1,4 +1,5 @@
 import { Lifetime, type Stop } from './lifetime.ts'
+import { asked, beginWith } from './page-runner.ts'
 
 interface Playback {
   readonly startMs: number
@@ -50,7 +51,11 @@ export function mediaPlayer(bytes: Uint8Array, clip: Playback, update: (progress
       message = 'Press play to start this clip.'
       progress(media, Math.round(media.currentTime * 1000))
     }
-    media.play().catch(report)
+    beginWith(
+      asked(() => media.play()),
+      () => undefined,
+      report,
+    )
   }
   const mount = (media: HTMLMediaElement | null): Stop | undefined => {
     if (media === null) return undefined

@@ -1,14 +1,18 @@
-import { Colours, IconPress, openLink, Press, putOnClipboard, usePart } from '@office/draw/editor'
+import { Colours, IconPress, openLink, Press, putOnClipboard, usePart, beginWith } from '@office/draw/editor'
 import type { CSSProperties, ReactNode } from 'react'
 import { canEdit, send, type Desk, type Point } from './desk.ts'
 import { boxesIn, runsIn, textIn } from './letter-range.ts'
 import type { Sheet } from './page-reads.ts'
 
-export async function copyLetters({ reads, chosen, report }: Desk): Promise<void> {
+export function copyLetters({ reads, chosen, report }: Desk): void {
   if (chosen?.kind !== 'letters') return
   const text = textIn(reads.letters.read(String(chosen.page)).value ?? [], chosen.range)
   const safe = text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('\n', '<br>')
-  await putOnClipboard({ text, html: safe }).catch(() => report('The browser did not allow copying.'))
+  beginWith(
+    putOnClipboard({ text, html: safe }),
+    () => undefined,
+    () => report('The browser did not allow copying.'),
+  )
 }
 
 function placed({ x, y }: Point, { width, height }: Pick<Sheet, 'width' | 'height'>): CSSProperties {
@@ -27,7 +31,7 @@ function LettersCard({ desk, page }: { readonly desk: Desk; readonly page: numbe
   }
   return (
     <>
-      <IconPress says="Copy text" icon="duplicate" onPress={() => void copyLetters(desk)} />
+      <IconPress says="Copy text" icon="duplicate" onPress={() => copyLetters(desk)} />
       {canEdit(desk, 'highlight') ? (
         <IconPress says="Highlight" icon="highlighter" onPress={() => mark('highlight')} />
       ) : null}

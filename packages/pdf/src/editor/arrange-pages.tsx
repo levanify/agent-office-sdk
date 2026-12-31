@@ -1,7 +1,8 @@
+import { asked, beginWith, notDone } from '@office/draw/editor'
 import { BoxPreview } from './box-preview.tsx'
 import type { FileHost, RawEdit } from '@office/core'
 import { useState, type ReactNode } from 'react'
-import { Schema } from 'effect'
+import { Effect, Schema } from 'effect'
 import type { PdfDocument } from '../model/pdf-document.ts'
 import type { PageEntry } from '../model/page-arrangement.ts'
 
@@ -65,23 +66,33 @@ const index = Schema.Struct({
     }),
   ).check(Schema.isMinLength(1), Schema.isMaxLength(64)),
 })
-export async function readPages({ host, revision }: Props) {
-  const pages: (PageEntry & { readonly pictures?: readonly string[] | undefined })[] = []
-  let after: string | undefined
-  do {
-    const part = await host.ask(
-      'fetch',
-      { id: host.view().id, what: 'object', place: 'pdf.pages', limit: 64, ...(after === undefined ? {} : { after }) },
-      index,
-    )
-    if (part.revision !== revision || host.view().revision !== revision)
-      throw Error('This PDF changed. Open the page list again.')
-    for (const { id, pdf } of part.objects) pages.push({ id, page: pdf.page, ...pdf.arrangement })
-    after = part.next
-    if (pages.length > 10000 || (after !== undefined && pages.length === 10000))
-      throw Error('Cannot read the whole page list.')
-  } while (after !== undefined)
-  return pages
+export function readPages({ host, revision }: Props) {
+  return Effect.gen(function* () {
+    const pages: (PageEntry & { readonly pictures?: readonly string[] | undefined })[] = []
+    let after: string | undefined
+    do {
+      const part = yield* asked(() =>
+        host.ask(
+          'fetch',
+          {
+            id: host.view().id,
+            what: 'object',
+            place: 'pdf.pages',
+            limit: 64,
+            ...(after === undefined ? {} : { after }),
+          },
+          index,
+        ),
+      )
+      if (part.revision !== revision || host.view().revision !== revision)
+        return yield* notDone('This PDF changed. Open the page list again.')
+      for (const { id, pdf } of part.objects) pages.push({ id, page: pdf.page, ...pdf.arrangement })
+      after = part.next
+      if (pages.length > 10000 || (after !== undefined && pages.length === 10000))
+        return yield* notDone('Cannot read the whole page list.')
+    } while (after !== undefined)
+    return pages
+  })
 }
 function references(page: PageEntry) {
   const groups = []
@@ -109,28 +120,31 @@ export function ArrangePages(props: Props): ReactNode {
   const [before, move] = useState('')
   const [confirm, warn] = useState(false)
   const [target, redirect] = useState('')
-  const toggle = async () => {
+  const toggle = () => {
     report(undefined)
     if (pages !== undefined) {
       list(undefined)
       return
     }
     load(true)
-    try {
-      const rows = await readPages(props)
+    const open = (rows: readonly PageEntry[]): void => {
+      load(false)
       const current = rows.find((row) => 'page ' + row.page === place) ?? rows[0]
-      if (current === undefined) throw Error('Cannot locate this page.')
+      if (current === undefined) {
+        report('Cannot locate this page.')
+        return
+      }
       select([current.id])
       turn(current.angle)
       move('')
       redirect('')
       warn(false)
       list(rows)
-    } catch (reason) {
-      report(reason instanceof Error ? reason.message : 'Cannot show the page list.')
-    } finally {
-      load(false)
     }
+    beginWith(readPages(props), open, ({ message }) => {
+      report(message)
+      load(false)
+    })
   }
   const chosen = new Set(ids)
   const first = pages?.find((page) => chosen.has(page.id))
@@ -154,7 +168,7 @@ export function ArrangePages(props: Props): ReactNode {
         aria-expanded={pages !== undefined}
         disabled={!ready || loading}
         onClick={() => {
-          void toggle()
+          toggle()
         }}
       >
         Arrange pages
