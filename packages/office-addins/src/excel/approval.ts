@@ -1,3 +1,4 @@
+import { type Asked } from '../model/host-call.ts'
 import type { ApprovalLog } from '../model/activity.ts'
 import { taking, readAs, isRefusal, refuse, type Refusal } from '@office/core'
 import { Result, Schema } from 'effect'
@@ -22,7 +23,7 @@ export interface ExcelApproval {
 export function excelApproval(
   log: ApprovalLog,
   current: () => Selection | undefined,
-  read: (snapshot: Selection) => Promise<Selection | Refusal>,
+  read: (snapshot: Selection) => Asked<Selection | Refusal>,
 ): ExcelApproval {
   const inspect = 'excel.inspectSelection',
     preview = 'excel.previewPublish'

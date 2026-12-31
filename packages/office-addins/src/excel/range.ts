@@ -1,10 +1,11 @@
+import { type Asked } from '../model/host-call.ts'
 import type { NativeObject } from './ownership.ts'
 import type { Shapes } from './shapes.ts'
 import type { NativeType } from '../model/native-chart.ts'
 import { fieldsOf } from '../model/fields.ts'
 import { readAs, frozen, isRefusal, refuse, type Refusal } from '@office/core'
 import type { Rectangle, Value, Cell } from '../model/selection.ts'
-import { Result, Schema } from 'effect'
+import { Effect, Result, Schema } from 'effect'
 
 type Loadable = { readonly load: (fields: string) => void }
 export interface SelectedRange extends Loadable {
@@ -58,111 +59,113 @@ function valueOf(type: string | undefined, raw: unknown): Value | undefined {
   }
 }
 
-export async function readRange(range: SelectedRange, sync: () => Promise<unknown>): Promise<Rectangle | Refusal> {
-  const sheet = range.worksheet
-  const locate = () => {
-    range.load('address,rowIndex,columnIndex,rowCount,columnCount')
-    sheet.load('id,name')
-  }
-  locate()
-  const bounds = await sync()
-  if (isRefusal(bounds)) return bounds
-  const dimensions = readAs(
-    Schema.Struct({
-      rowCount: Schema.Int.check(Schema.isGreaterThan(0)),
-      columnCount: Schema.Int.check(Schema.isGreaterThan(0)),
-      rowIndex: Schema.Natural,
-      columnIndex: Schema.Natural,
-      address: Schema.String.check(Schema.isMinLength(1)),
-    }),
-    range,
-  )
-  const invalid = refuse('invalid', 'Select one complete rectangle in a worksheet.')
-  if (
-    Result.isFailure(dimensions) ||
-    typeof sheet.id !== 'string' ||
-    sheet.id === '' ||
-    typeof sheet.name !== 'string' ||
-    sheet.name === ''
-  )
-    return invalid
-  const { rowCount, columnCount, rowIndex, columnIndex, address } = dimensions.success
-  const sheetId = sheet.id,
-    sheetName = sheet.name
-  if (rowIndex + rowCount > 1048576 || columnIndex + columnCount > 16384) return invalid
-  if (rowCount * columnCount > 10000) return refuse('unsupported', 'Select at most 10,000 cells.')
-  if (typeof range.getRow !== 'function' || typeof range.getColumn !== 'function')
-    return refuse('unsupported', 'Excel cannot inspect hidden cells.')
-  const rows = Array.from({ length: rowCount }, (_, i) => range.getRow(i))
-  const columns = Array.from({ length: columnCount }, (_, i) => range.getColumn(i))
-  for (const row of rows) row.load('rowHidden')
-  for (const column of columns) column.load('columnHidden')
-  locate()
-  range.load('values,text,numberFormat,formulas,valueTypes')
-  const contents = await sync()
-  if (isRefusal(contents)) return contents
-  if (
-    sheet.id !== sheetId ||
-    sheet.name !== sheetName ||
-    range.address !== address ||
-    range.rowIndex !== rowIndex ||
-    range.columnIndex !== columnIndex ||
-    range.rowCount !== rowCount ||
-    range.columnCount !== columnCount
-  ) {
-    return refuse('changed_since', 'The worksheet or range changed during the read. Review it again.')
-  }
-  const matrix = <T>(item: Schema.Codec<T, unknown>) =>
-    Schema.Array(Schema.Array(item).check(Schema.isBetweenLength(columnCount, columnCount))).check(
-      Schema.isBetweenLength(rowCount, rowCount),
-    )
-  const scalar = Schema.Union([Schema.String, Schema.Finite, Schema.Boolean, Schema.Null])
-  const data = readAs(
-    Schema.Struct({
-      values: matrix(scalar),
-      formulas: matrix(scalar),
-      valueTypes: matrix(Schema.String),
-      text: matrix(Schema.String),
-      numberFormat: matrix(Schema.String),
-    }),
-    range,
-  )
-  const hiddenRows = readAs(
-    Schema.Array(Schema.Boolean),
-    rows.map((row) => row.rowHidden),
-  )
-  const hiddenColumns = readAs(
-    Schema.Array(Schema.Boolean),
-    columns.map((column) => column.columnHidden),
-  )
-  if (Result.isFailure(data) || Result.isFailure(hiddenRows) || Result.isFailure(hiddenColumns)) return invalid
-  const { values, formulas, valueTypes, text, numberFormat } = data.success
-  const cells: Cell[][] = []
-  for (const [r, line] of values.entries()) {
-    const result: Cell[] = []
-    for (const [c, raw] of line.entries()) {
-      const value = valueOf(valueTypes[r]?.[c], raw),
-        expression = formulas[r]?.[c],
-        shown = text[r]?.[c]
-      if (value === undefined || shown === undefined) return invalid
-      const formula =
-        typeof expression === 'string' && expression.startsWith('=') && expression !== raw ? expression : undefined
-      result.push({ ...value, formula, text: shown, format: numberFormat[r]?.[c] })
+export function readRange(range: SelectedRange, sync: () => Asked<unknown>): Asked<Rectangle | Refusal> {
+  return Effect.gen(function* () {
+    const sheet = range.worksheet
+    const locate = () => {
+      range.load('address,rowIndex,columnIndex,rowCount,columnCount')
+      sheet.load('id,name')
     }
-    cells.push(result)
-  }
-  return frozen({
-    sheetId,
-    sheetName,
-    address,
-    row: rowIndex,
-    column: columnIndex,
-    dateSystem: 'unknown',
-    fields: fieldsOf(cells),
-    rows: cells,
-    shown: text,
-    hiddenRows: hiddenRows.success,
-    hiddenColumns: hiddenColumns.success,
+    locate()
+    const bounds = yield* sync()
+    if (isRefusal(bounds)) return bounds
+    const dimensions = readAs(
+      Schema.Struct({
+        rowCount: Schema.Int.check(Schema.isGreaterThan(0)),
+        columnCount: Schema.Int.check(Schema.isGreaterThan(0)),
+        rowIndex: Schema.Natural,
+        columnIndex: Schema.Natural,
+        address: Schema.String.check(Schema.isMinLength(1)),
+      }),
+      range,
+    )
+    const invalid = refuse('invalid', 'Select one complete rectangle in a worksheet.')
+    if (
+      Result.isFailure(dimensions) ||
+      typeof sheet.id !== 'string' ||
+      sheet.id === '' ||
+      typeof sheet.name !== 'string' ||
+      sheet.name === ''
+    )
+      return invalid
+    const { rowCount, columnCount, rowIndex, columnIndex, address } = dimensions.success
+    const sheetId = sheet.id,
+      sheetName = sheet.name
+    if (rowIndex + rowCount > 1048576 || columnIndex + columnCount > 16384) return invalid
+    if (rowCount * columnCount > 10000) return refuse('unsupported', 'Select at most 10,000 cells.')
+    if (typeof range.getRow !== 'function' || typeof range.getColumn !== 'function')
+      return refuse('unsupported', 'Excel cannot inspect hidden cells.')
+    const rows = Array.from({ length: rowCount }, (_, i) => range.getRow(i))
+    const columns = Array.from({ length: columnCount }, (_, i) => range.getColumn(i))
+    for (const row of rows) row.load('rowHidden')
+    for (const column of columns) column.load('columnHidden')
+    locate()
+    range.load('values,text,numberFormat,formulas,valueTypes')
+    const contents = yield* sync()
+    if (isRefusal(contents)) return contents
+    if (
+      sheet.id !== sheetId ||
+      sheet.name !== sheetName ||
+      range.address !== address ||
+      range.rowIndex !== rowIndex ||
+      range.columnIndex !== columnIndex ||
+      range.rowCount !== rowCount ||
+      range.columnCount !== columnCount
+    ) {
+      return refuse('changed_since', 'The worksheet or range changed during the read. Review it again.')
+    }
+    const matrix = <T>(item: Schema.Codec<T, unknown>) =>
+      Schema.Array(Schema.Array(item).check(Schema.isBetweenLength(columnCount, columnCount))).check(
+        Schema.isBetweenLength(rowCount, rowCount),
+      )
+    const scalar = Schema.Union([Schema.String, Schema.Finite, Schema.Boolean, Schema.Null])
+    const data = readAs(
+      Schema.Struct({
+        values: matrix(scalar),
+        formulas: matrix(scalar),
+        valueTypes: matrix(Schema.String),
+        text: matrix(Schema.String),
+        numberFormat: matrix(Schema.String),
+      }),
+      range,
+    )
+    const hiddenRows = readAs(
+      Schema.Array(Schema.Boolean),
+      rows.map((row) => row.rowHidden),
+    )
+    const hiddenColumns = readAs(
+      Schema.Array(Schema.Boolean),
+      columns.map((column) => column.columnHidden),
+    )
+    if (Result.isFailure(data) || Result.isFailure(hiddenRows) || Result.isFailure(hiddenColumns)) return invalid
+    const { values, formulas, valueTypes, text, numberFormat } = data.success
+    const cells: Cell[][] = []
+    for (const [r, line] of values.entries()) {
+      const result: Cell[] = []
+      for (const [c, raw] of line.entries()) {
+        const value = valueOf(valueTypes[r]?.[c], raw),
+          expression = formulas[r]?.[c],
+          shown = text[r]?.[c]
+        if (value === undefined || shown === undefined) return invalid
+        const formula =
+          typeof expression === 'string' && expression.startsWith('=') && expression !== raw ? expression : undefined
+        result.push({ ...value, formula, text: shown, format: numberFormat[r]?.[c] })
+      }
+      cells.push(result)
+    }
+    return frozen({
+      sheetId,
+      sheetName,
+      address,
+      row: rowIndex,
+      column: columnIndex,
+      dateSystem: 'unknown',
+      fields: fieldsOf(cells),
+      rows: cells,
+      shown: text,
+      hiddenRows: hiddenRows.success,
+      hiddenColumns: hiddenColumns.success,
+    })
   })
 }
 
@@ -178,39 +181,43 @@ const table = Schema.Struct({
   showTotals: Schema.Boolean,
 })
 
-export async function tableAt(selection: SelectedRange, sync: () => Promise<unknown>) {
-  const missing = refuse('unsupported', 'Read a plain selection. Whole tables require ExcelApi 1.9.')
-  if (typeof selection.getTables !== 'function') return missing
-  const tables = selection.getTables(false)
-  const load = async () => {
-    tables.load('items/id,items/name,items/showHeaders,items/showTotals')
-    await sync()
-  }
-  await load()
-  const match = tables.items[0]
-  if (!match || tables.items.length !== 1) return refuse('invalid', 'Select cells in exactly one table.')
-  const parsed = readAs(table, match)
-  if (Result.isFailure(parsed)) return refuse('invalid', 'Excel could not confirm the table identity.')
-  const { id, name, showHeaders, showTotals } = parsed.success
-  if (!showHeaders || showTotals)
-    return refuse('unsupported', 'Select a plain range with headers and without the totals row.')
-  if (typeof match.getRange !== 'function') return missing
-  const verify = async () => {
-    await load()
-    const now = readAs(table, tables.items[0])
-    if (
-      tables.items.length !== 1 ||
-      Result.isFailure(now) ||
-      now.success.id !== id ||
-      now.success.name !== name ||
-      !now.success.showHeaders ||
-      now.success.showTotals
-    ) {
-      return refuse('changed_since', 'The table changed during the read. Review it again.')
-    }
-    return undefined
-  }
-  return { range: match.getRange(), identity: { table: { id, name } }, verify }
+export function tableAt(selection: SelectedRange, sync: () => Asked<unknown>) {
+  return Effect.gen(function* () {
+    const missing = refuse('unsupported', 'Read a plain selection. Whole tables require ExcelApi 1.9.')
+    if (typeof selection.getTables !== 'function') return missing
+    const tables = selection.getTables(false)
+    const load = () =>
+      Effect.gen(function* () {
+        tables.load('items/id,items/name,items/showHeaders,items/showTotals')
+        yield* sync()
+      })
+    yield* load()
+    const match = tables.items[0]
+    if (!match || tables.items.length !== 1) return refuse('invalid', 'Select cells in exactly one table.')
+    const parsed = readAs(table, match)
+    if (Result.isFailure(parsed)) return refuse('invalid', 'Excel could not confirm the table identity.')
+    const { id, name, showHeaders, showTotals } = parsed.success
+    if (!showHeaders || showTotals)
+      return refuse('unsupported', 'Select a plain range with headers and without the totals row.')
+    if (typeof match.getRange !== 'function') return missing
+    const verify = () =>
+      Effect.gen(function* () {
+        yield* load()
+        const now = readAs(table, tables.items[0])
+        if (
+          tables.items.length !== 1 ||
+          Result.isFailure(now) ||
+          now.success.id !== id ||
+          now.success.name !== name ||
+          !now.success.showHeaders ||
+          now.success.showTotals
+        ) {
+          return refuse('changed_since', 'The table changed during the read. Review it again.')
+        }
+        return undefined
+      })
+    return { range: match.getRange(), identity: { table: { id, name } }, verify }
+  })
 }
 
 export const rangeRequired = () =>
