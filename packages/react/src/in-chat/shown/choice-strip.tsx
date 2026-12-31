@@ -78,7 +78,7 @@ function Question({
       onSubmit={(event) => {
         event.preventDefault()
         if (text.trim() !== '') {
-          void session.ask(text.trim())
+          session.ask(text.trim())
           done()
         }
       }}
