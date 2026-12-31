@@ -599,7 +599,7 @@
     {
       "path": "packages/checks/factory/expanded/catalog-digests.data.ts",
       "before": "bb816e45303f90796874dadfdfd1f90a71cef0b5ee81472b41d5c95c314dbb62",
-      "now": "90393c92a29a85de3da0e988ebeb9448fa75de12cdddf26e4e3d346129e4d1ea"
+      "now": "31e4f2da908b3672f626acc38a543fdbec1229c5f3a6a1d483bde78c3ab89987"
     },
     {
       "path": "packages/checks/factory/expanded/catalog.ts",
