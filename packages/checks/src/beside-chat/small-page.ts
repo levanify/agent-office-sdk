@@ -1,6 +1,14 @@
 import { Schema } from 'effect'
-import { letterAt, LinkCard, moveAmong, moveInGrid, openLink, paintMark } from '@office/draw/editor'
-import { answered, pictureOfCells, printPictures } from '@office/draw/editor/effect'
+import {
+  letterAt,
+  LinkCard,
+  moveAmong,
+  moveInGrid,
+  openLink,
+  paintMark,
+  pictureOfCells,
+  printPictures,
+} from '@office/draw/editor'
 import { createElement } from 'react'
 import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
@@ -78,25 +86,23 @@ async function cutsThePictureOfCells(): Promise<unknown> {
     asked: unknown[] = []
   context.fillRect(10, 10, 5, 5)
   const from = { file: 'f_1', sheet: 'Costs', rows: [2], columns: ['B'] },
-    picture = await answered(
-      pictureOfCells(
-        {
-          ask: (action, input, reply) => {
-            asked.push(action, input)
-            return Promise.resolve(
-              Schema.decodeUnknownSync(reply)({ picture: drawn.toDataURL('image/png').split(',')[1] }),
-            )
-          },
-          sendFile: ({ name }) => Promise.resolve(name),
+    picture = await pictureOfCells(
+      {
+        ask: (action, input, reply) => {
+          asked.push(action, input)
+          return Promise.resolve(
+            Schema.decodeUnknownSync(reply)({ picture: drawn.toDataURL('image/png').split(',')[1] }),
+          )
         },
-        from,
-      ),
+        sendFile: ({ name }) => Promise.resolve(name),
+      },
+      from,
     )
   return { asked, picture }
 }
 async function printsPages(): Promise<unknown> {
   const [drawn] = canvas(),
-    printing = answered(printPictures('Report', [{ address: drawn.toDataURL('image/png'), width: 400, height: 300 }])),
+    printing = printPictures('Report', [{ address: drawn.toDataURL('image/png'), width: 400, height: 300 }]),
     inside = [...document.querySelectorAll('iframe')].at(-1)?.contentWindow
   let prints = 0
   if (inside) inside.print = () => prints++
