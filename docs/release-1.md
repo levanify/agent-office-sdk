@@ -1,6 +1,6 @@
 # Version 1: what is in it
 
-This page says what 0.2.1 has. The facts come from the code and the tests as they stood on 23 December 2026, with the eight chart kinds, the repairs of 24 December, the new PDF editor, the move of accounts to Agent Access and the work on large financial models of 25 to 27 December added. The [guide](guide/run-it.md) says how to install it.
+This page says what 0.3.0 has. The facts come from the code and the tests as they stood on 23 December 2026, with the eight chart kinds, the repairs of 24 December, the new PDF editor, the move of accounts to Agent Access and the work on large financial models of 25 to 27 December added. The [guide](guide/run-it.md) says how to install it.
 
 Spreadsheets, documents and slide decks work and are tested here, but not every feature has been compared with Microsoft Office. Keep the original of every file that matters.
 
