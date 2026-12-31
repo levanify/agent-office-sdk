@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Columns that share their value axis with a line in percent keep plain numbers on that axis, as in PowerPoint. Before, 40 orders read as 4000%.
+
 ## 0.2.1
 
 ### Fixed

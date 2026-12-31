@@ -1,0 +1,11 @@
+{
+  "id": "TC11",
+  "kind": "red",
+  "build": "fc2b64f5df984464d034c865beb735e4dd370587",
+  "run": "bun test --timeout=120000 packages/checks/src/charts/mixed-percent-axis.test.ts",
+  "fixture": "H14 keeps the shared column axis in units when the line is percent stacked [cap:TC11]",
+  "expected": "expect(",
+  "actual": "AssertionError: expect(received).toContain(expected)\n\nExpected to contain: \"45\"\nReceived: [\n  \"A\", \"B\", \"C\", \"D\", \"0%\", \"500%\", \"1000%\", \"1500%\", \"2000%\", \"2500%\", \"3000%\", \"3500%\", \"4000%\", \"4500%\", \"12\",\n  \"32\", \"18\", \"40\"\n]",
+  "file": "packages/checks/src/charts/mixed-percent-axis.test.ts",
+  "title": "H14 keeps the shared column axis in units when the line is percent stacked [cap:TC11]"
+}
