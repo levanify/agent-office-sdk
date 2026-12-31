@@ -253,10 +253,7 @@ export class WorkerPool implements Workshop {
   #entryHere(): Effect.Effect<WorkerEntry> {
     const { entry, sockets } = this.#options
     if (sockets !== undefined) return Effect.succeed({ file: entry })
-    return Effect.flatMap(
-      Effect.cached(asItCame<WorkerEntry, never, never>(workerEntry(entry))),
-      (once) => (this.#entry ??= once),
-    )
+    return Effect.flatMap(Effect.cached(asItCame(workerEntry(entry))), (once) => (this.#entry ??= once))
   }
   readonly close = (): Effect.Effect<void> =>
     Effect.gen({ self: this }, function* () {

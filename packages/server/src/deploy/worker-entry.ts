@@ -36,7 +36,7 @@ export const workerEntry = Effect.fn('workerEntry')(function* (entry: URL): Effe
     return yield* Effect.die(new Error('The file worker needs a single executable entry'))
   const folder = yield* onDisk(() => mkdtemp(join(tmpdir(), 'office-worker-')))
   const file = join(folder, 'worker.mjs')
-  const remove = asItCame<void, never, never>(onDisk(() => rm(folder, { recursive: true, force: true }))),
+  const remove = asItCame(onDisk(() => rm(folder, { recursive: true, force: true }))),
     text = yield* onDisk(() => script.arrayBuffer())
   yield* onDisk(() => writeFile(file, new Uint8Array(text), { flag: 'wx', mode: 0o600 })).pipe(
     Effect.onError(() => remove),

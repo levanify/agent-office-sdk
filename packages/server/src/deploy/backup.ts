@@ -6,7 +6,7 @@ import { ownData } from '@office/core'
 import { Effect, Schema, Stream } from 'effect'
 import { ifThere } from '../store/db/if-there.ts'
 import { atOneMoment } from '../store/db/one-moment.ts'
-import { codeOf, DiskRefused, onDisk, wordsOf, type DatabaseTrouble } from '../store/db/trouble.ts'
+import { diskRefused, onDisk, type DatabaseTrouble, type DiskRefused } from '../store/db/trouble.ts'
 import { ours } from './ours.ts'
 import { dump, toolsInContainer, type PostgresTools } from './postgres-tools.ts'
 
@@ -50,10 +50,7 @@ const readBytes = ownData(Schema.instanceOf(Uint8Array))
 export const printOfFile = (file: string): Effect.Effect<Printed, DiskRefused> =>
   Effect.suspend(() => {
     const hash = createHash('sha256')
-    return Stream.fromAsyncIterable(
-      createReadStream(file),
-      (cause) => new DiskRefused({ message: wordsOf(cause), code: codeOf(cause), cause }),
-    ).pipe(
+    return Stream.fromAsyncIterable(createReadStream(file), diskRefused).pipe(
       Stream.runFold(
         () => 0,
         (size, part) => {

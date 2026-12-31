@@ -143,7 +143,7 @@ export function listenOn(
     close: Effect.suspend(() => {
       stop()
       for (const line of open.keys()) line.terminate()
-      return asItCame<void, never, never>(onDisk(() => server.stop(true)))
+      return asItCame(onDisk(() => server.stop(true)))
     }),
   }
 }

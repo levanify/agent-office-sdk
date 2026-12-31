@@ -92,7 +92,7 @@ class Unpacking {
       Effect.map(
         Effect.acquireRelease(
           onDisk(() => open(join(from, archiveFile), 'r')),
-          (file) => asItCame<void, never, never>(onDisk(() => file.close())),
+          (file) => asItCame(onDisk(() => file.close())),
         ),
         (file) =>
           Stream.flattenIterable(Stream.mapEffect(piecesIn(file, archive, locks), (piece) => this.#take(piece))),
