@@ -1,9 +1,8 @@
 import type { ReactNode } from 'react'
-import { Press } from '@office/draw/editor'
+import { Press, begin } from '@office/draw/editor'
 import type { Failure } from '../connection/failure.ts'
 import type { Resource } from '../connection/resource.ts'
 import { useStore } from '../hooks/use-store.ts'
-import { begin } from '../connection/page-runner.ts'
 
 export function Trouble({
   failure,

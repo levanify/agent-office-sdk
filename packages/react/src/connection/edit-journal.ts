@@ -9,10 +9,11 @@ import {
   type Waiting,
 } from '@office/core'
 import { Effect, Result, Schema } from 'effect'
+import { begin } from '@office/draw/editor'
 import type { HasMargin } from '@office/draw'
 import type { FileSession } from './file-session.ts'
 import { report } from './failure.ts'
-import { begin, settled, type Work } from './page-runner.ts'
+import { settled, type Work } from './page-runner.ts'
 
 export interface Recovery {
   readonly service: string

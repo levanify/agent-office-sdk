@@ -1,5 +1,5 @@
 import { Activity, lazy, Suspense, useState, type ComponentType, type ReactNode } from 'react'
-import { IconPress, Press } from '@office/draw/editor'
+import { IconPress, Press, begin } from '@office/draw/editor'
 import type { Me, Place } from '../connection/person-pages.ts'
 import type { Screen } from '../connection/office.ts'
 import { later } from './old-page.tsx'
@@ -14,7 +14,6 @@ import { ApprovalQuestion, ApprovalScreen } from '../review/approval.tsx'
 import { LeavingQuestion } from './leaving-question.tsx'
 import { Rail, SearchBox } from './rail.tsx'
 import { TabStrip } from './tab-strip.tsx'
-import { begin } from '../connection/page-runner.ts'
 
 const FileScreen = lazy(() => later(() => import('./when-a-file-opens.ts').then((its) => its.FileScreen)))
 const SettingsScreen = lazy(() => later(() => import('./other-screens.ts').then((its) => its.SettingsScreen)))

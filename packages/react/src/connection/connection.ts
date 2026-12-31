@@ -1,7 +1,7 @@
 import { Effect } from 'effect'
 import type { FileKind } from '@office/core'
 import { screenAt } from './addresses.ts'
-import { Lifetime, type Kept } from '@office/draw/editor'
+import { Lifetime, type Kept, begin, OneAtATime } from '@office/draw/editor'
 import { Calls, type InputOf } from './calls.ts'
 import type { Door } from './door.ts'
 import { Following, type ToApprove } from './following.ts'
@@ -9,7 +9,7 @@ import { Library, type Extension, outcomeOf, type Outcome } from './library.ts'
 import { wantedFile, type Office } from './office.ts'
 import { LibraryLine } from './library-line.ts'
 import { lockedCopy } from './locked-files.ts'
-import { begin, followedBy, fromPromise, OneAtATime, settled, type Work } from './page-runner.ts'
+import { followedBy, fromPromise, settled, type Work } from './page-runner.ts'
 import { Papers } from './papers.ts'
 import {
   PersonPages,

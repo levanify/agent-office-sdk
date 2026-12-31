@@ -12,7 +12,7 @@ import {
   type PersonHere,
   type Role,
 } from '@office/core'
-import { Drafts, Lifetime, type Kept } from '@office/draw/editor'
+import { Drafts, Lifetime, type Kept, begin } from '@office/draw/editor'
 import type { HasMargin } from '@office/draw'
 import { EditJournal, changeMessage } from './edit-journal.ts'
 import { CatchUp } from './catch-up.ts'
@@ -22,7 +22,7 @@ import { localGuard } from './local-guard.ts'
 import { LiveLine } from './live-line.ts'
 import { checkedTicket } from './recovery-policy.ts'
 import { OwnSteps } from './own-steps.ts'
-import { begin, settled } from './page-runner.ts'
+import { settled } from './page-runner.ts'
 import { ServerWork } from './server-work.ts'
 import type { Snapshot, Wire } from './wire.ts'
 import type { Activity, Ended, FileParts } from './work-host.ts'

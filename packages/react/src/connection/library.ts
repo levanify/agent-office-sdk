@@ -7,12 +7,13 @@ import {
   type FileKind,
 } from '@office/core'
 import { Effect, Schema } from 'effect'
+import { begin } from '@office/draw/editor'
 import { Failure } from './failure.ts'
 import type { Resource, Scope, Shelf } from './resource.ts'
 import { Store } from './store.ts'
 import { LibraryReader } from './library-reader.ts'
 import { orAsksPassword, type AskToOpen } from './locked-files.ts'
-import { begin, type Work } from './page-runner.ts'
+import { type Work } from './page-runner.ts'
 import type { Chosen, Wire } from './wire.ts'
 
 export const editorKinds = artifactKinds

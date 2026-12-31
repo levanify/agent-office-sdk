@@ -13,9 +13,10 @@ import {
   type RawEdit,
 } from '@office/core'
 import { Effect, Schema } from 'effect'
+import { begin, OneAtATime } from '@office/draw/editor'
 import type { HasMargin } from '@office/draw'
 import { PersonPages } from './person-pages.ts'
-import { begin, OneAtATime, promised } from './page-runner.ts'
+import { promised } from './page-runner.ts'
 import { EditContext } from './edit-context.ts'
 import { standing, type Finished } from './standing.ts'
 import { refreshScope, tableScope } from './table-scope.ts'

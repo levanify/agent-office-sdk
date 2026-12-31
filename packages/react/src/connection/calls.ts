@@ -21,11 +21,11 @@ import {
   type ActionName,
   type actions,
 } from '@office/core'
-import { Lifetime } from '@office/draw/editor'
+import { Lifetime, onceUntilItFails } from '@office/draw/editor'
 import type { Answered, Asked, Door } from './door.ts'
 import { Failure, isUnreached, unreadable } from './failure.ts'
 import { Described, fitted } from './older-server.ts'
-import { onceUntilItFails, type Work } from './page-runner.ts'
+import { type Work } from './page-runner.ts'
 
 type Definition<Name extends ActionName> = (typeof actions)[Name]
 export type InputOf<Name extends ActionName> = Omit<Definition<Name>['input']['Encoded'], 'changeId'> & {

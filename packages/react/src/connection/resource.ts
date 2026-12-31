@@ -1,7 +1,7 @@
 import { Effect, Fiber } from 'effect'
-import { Lifetime } from '@office/draw/editor'
+import { Lifetime, begin } from '@office/draw/editor'
 import { isUnreached, type Failure } from './failure.ts'
-import { begin, settled, type Work } from './page-runner.ts'
+import { settled, type Work } from './page-runner.ts'
 import { saysTheSame } from './same.ts'
 import { Store } from './store.ts'
 

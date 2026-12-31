@@ -1,7 +1,8 @@
 import { Deferred, Effect } from 'effect'
+import { begin, startedInto } from '@office/draw/editor'
 import type { Calls } from './calls.ts'
 import type { Failure } from './failure.ts'
-import { begin, settled, startedInto, type Work } from './page-runner.ts'
+import { settled, type Work } from './page-runner.ts'
 import { Store } from './store.ts'
 import type { Me, PersonPages, Place } from './person-pages.ts'
 
