@@ -161,12 +161,17 @@ export class Looks {
     const numbers = this.numbers(basis.request, [...basis.seen, ...(basis.reliedOn ?? [])])
     if (isRefusal(numbers)) return numbers
     const all = await this.#all(work, basis.request)
-    const reached = all.reduce((mask, l) => (numbers.includes(l.number) ? mask | bit(l.number) | l.behind : mask), 0n)
+    const reachedFrom = (from: readonly number[]): bigint =>
+      all.reduce((mask, l) => (from.includes(l.number) ? mask | bit(l.number) | l.behind : mask), 0n)
+    const reached = reachedFrom(numbers),
+      named = basis.reliedOn === undefined ? numbers : this.numbers(basis.request, basis.reliedOn)
+    if (isRefusal(named)) return named
+    const relied = reachedFrom(named)
     const reads: Sight[] = []
     for (const l of all) {
       if ((reached & bit(l.number)) === 0n) continue
       for (const part of l.marks)
-        if (part.file === file) {
+        if (part.file === file && (part.revision <= base || (relied & bit(l.number)) !== 0n)) {
           reads.push({
             number: l.number,
             behind: l.behind,
