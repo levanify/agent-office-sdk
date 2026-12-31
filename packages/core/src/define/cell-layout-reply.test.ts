@@ -1,6 +1,6 @@
 import { Result } from 'effect'
-import { readAs } from './read-as.ts'
 import { expect, it } from 'vitest'
+import { readAs } from './read-as.ts'
 import { inspectedObjects } from './fields.ts'
 
 const cell = { table: 'k_1', anchor: 'A3', rowSpan: 1, columnSpan: 1 }

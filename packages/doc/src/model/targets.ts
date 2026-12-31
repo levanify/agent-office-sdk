@@ -10,6 +10,7 @@ import { BlockId, markOf } from './ids.ts'
 import { keptBlocks, keptXml, markOfTree, type Step } from './steps.ts'
 import { columnLetters, isCovered, seatOfCell, startOf } from './table-grid.ts'
 import { idOf, valueOf } from './tree.ts'
+const readBlockId = Schema.decodeUnknownSync(BlockId)
 
 export const At = Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(2_000)).annotate({
   description:
@@ -212,9 +213,9 @@ const clean = (text: string): string => text.replace(/[^0-9A-Za-z]/g, '')
 export const fresh = (context: Pick<Context, 'ids'>): string => clean(context.ids.next())
 export function newBlockId(doc: DocReader, context: Pick<Context, 'ids'>, pending?: ReadonlySet<BlockId>): BlockId {
   const base = `k_${fresh(context)}`
-  let id = Schema.decodeUnknownSync(BlockId)(base)
+  let id = readBlockId(base)
   for (let i = 1; pending?.has(id) === true || doc.find(id) !== undefined; i++)
-    id = Schema.decodeUnknownSync(BlockId)(`${base}x${i.toString(36)}`)
+    id = readBlockId(`${base}x${i.toString(36)}`)
   return id
 }
 export const instead = (doc: DocReader, next: Element): Step | undefined => {

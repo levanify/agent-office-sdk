@@ -26,6 +26,10 @@ import { reading, tokensIn } from '../calculator/formula-tokens.ts'
 import { FormatRule, InputRule, Table, type Drawing, type SheetParts } from '../model/sheet-parts.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { FormulaReads } from './formula-reads.ts'
+const readFormatRule = Schema.decodeUnknownSync(FormatRule),
+  readInputRule = Schema.decodeUnknownSync(InputRule),
+  readTable = Schema.decodeUnknownSync(Table),
+  readUserText = Schema.decodeUnknownSync(UserText)
 
 const chartParts: ReadonlySet<string> = new Set([
   'mc:AlternateContent',
@@ -141,18 +145,18 @@ function cleanPicture(
           ),
     [part] = used
   if (tree === undefined || part === undefined || used.length > 1)
-    return { part: Schema.decodeUnknownSync(UserText)(pictures.of(bytes).path) }
+    return { part: readUserText(pictures.of(bytes).path) }
   const isPlain = [...everyElement(tree)].every(
     (e) =>
       (attribute(e, 'macro') ?? '') === '' &&
       !e.name.startsWith('mc:') &&
       Object.entries(e.attributes).every(([name, value]) => !name.startsWith('r:') || value === `image:${part}`),
   )
-  return { part: Schema.decodeUnknownSync(UserText)(part), ...(isPlain ? { kept: keptOf(tree) } : {}) }
+  return { part: readUserText(part), ...(isPlain ? { kept: keptOf(tree) } : {}) }
 }
 function cleanDrawing(drawing: Drawing, book: WorkbookReader, pictures: ShownPictures): readonly Drawing[] {
   const { kept: _kept, chart: _chart, overlay: _overlay, part: _part, about, ...own } = drawing,
-    rest = { ...own, name: Schema.decodeUnknownSync(UserText)(nameForAll(own.name)) },
+    rest = { ...own, name: readUserText(nameForAll(own.name)) },
     said = about === undefined || pathLike.test(about) || nameForAll(about) !== about ? {} : { about },
     bytes = drawing.part === undefined ? undefined : book.keptPart(drawing.part)
   if (drawing.kind === 'chart') {
@@ -204,7 +208,7 @@ function cleanParts(
   const { parts } = sheet,
     outside = (f: StoredFormula | undefined): boolean => f !== undefined && reads.of(loadFormula(f), sheet).outside
   const tables = parts.tables.map((t) =>
-    Schema.decodeUnknownSync(Table)({
+    readTable({
       ...t,
       part: undefined,
       filter: t.filter === undefined ? undefined : { ...t.filter, kept: undefined },
@@ -226,12 +230,10 @@ function cleanParts(
     links: parts.links.filter((l) => l.inside || mayOpen(l.to)),
     drawings: parts.drawings.filter((d) => !isHiddenDrawing(d)).flatMap((d) => cleanDrawing(d, book, pictures)),
     sparklines: parts.sparklines.filter((s) => !outside(s.source)),
-    inputRules: parts.inputRules
-      .filter((r) => !outside(r.first) && !outside(r.second))
-      .map((r) => Schema.decodeUnknownSync(InputRule)(r)),
+    inputRules: parts.inputRules.filter((r) => !outside(r.first) && !outside(r.second)).map((r) => readInputRule(r)),
     formatRules: parts.formatRules
       .filter((r) => !r.formulas.some(outside) && !r.stops.some((s) => outside(s.value)))
-      .map((r) => Schema.decodeUnknownSync(FormatRule)({ ...r, kept: undefined })),
+      .map((r) => readFormatRule({ ...r, kept: undefined })),
   }
 }
 function namesSaid(book: WorkbookReader, formulas: boolean): ReadonlySet<string> {
@@ -306,11 +308,8 @@ function withCleanPictures(
                     : {
                         error: '#VALUE!',
                         picture: {
-                          part: Schema.decodeUnknownSync(UserText)(pictures.of(bytes).path),
-                          about:
-                            pathLike.test(about) || nameForAll(about) !== about
-                              ? Schema.decodeUnknownSync(UserText)('')
-                              : about,
+                          part: readUserText(pictures.of(bytes).path),
+                          about: pathLike.test(about) || nameForAll(about) !== about ? readUserText('') : about,
                         },
                       },
               },

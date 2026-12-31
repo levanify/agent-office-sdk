@@ -8,6 +8,7 @@ import { TableId, type SheetId } from './ids.ts'
 import type { Table } from './sheet-parts.ts'
 import type { Pivot } from './pivot-parts.ts'
 import type { SheetReader, WorkbookReader } from './workbook.ts'
+const readUserText = Schema.decodeUnknownSync(UserText)
 
 export const rangeTableId = (sheet: SheetId, area: Area) =>
   Schema.decodeUnknownSync(TableId)(
@@ -34,12 +35,12 @@ export function rangeSource(sheet: SheetReader, area: Area): Table | undefined {
     if (cell?.formula !== undefined || typeof heading !== 'string' || heading.trim() === '' || heading.length > 255)
       return undefined
     const name = numbered(heading, names)
-    columns.push({ column, name: Schema.decodeUnknownSync(UserText)(name) })
+    columns.push({ column, name: readUserText(name) })
     names.add(lower(name))
   }
   return {
     id: rangeTableId(sheet.id, area),
-    name: Schema.decodeUnknownSync(UserText)(`${quotedSheet(sheet.name)}!${writeBox(box)}`),
+    name: readUserText(`${quotedSheet(sheet.name)}!${writeBox(box)}`),
     area,
     headings: true,
     totals: false,

@@ -25,6 +25,8 @@ import { isThrough } from '../model/story.ts'
 import { putting } from '../model/targets.ts'
 import { idOf, valueOf, withId, withoutIds } from '../model/tree.ts'
 import type { Vocabulary } from './vocabulary.ts'
+const readSlotKey = Schema.decodeUnknownSync(SlotKey),
+  readUserText = Schema.decodeUnknownSync(UserText)
 
 const leftOut: ReadonlySet<string> = new Set([
   'w:proofErr',
@@ -231,7 +233,7 @@ export class Carried {
       kind: 'part',
       path: Schema.decodeUnknownSync(PartPath)(to),
       part: {
-        type: Schema.decodeUnknownSync(UserText)(part.type),
+        type: readUserText(part.type),
         relations: this.#kept(relations),
         base64: Schema.decodeUnknownSync(KeptBytes)(base64(bytes)),
       },
@@ -276,9 +278,9 @@ export class Carried {
     all: readonly { readonly id: string; readonly type: string; readonly target: string; readonly external: boolean }[],
   ) {
     return all.map((r) => ({
-      id: Schema.decodeUnknownSync(SlotKey)(r.id),
-      type: Schema.decodeUnknownSync(UserText)(r.type),
-      target: Schema.decodeUnknownSync(UserText)(r.target),
+      id: readSlotKey(r.id),
+      type: readUserText(r.type),
+      target: readUserText(r.target),
       external: r.external,
     }))
   }

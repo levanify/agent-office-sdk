@@ -1,6 +1,7 @@
 import { Schema } from 'effect'
 import { Address, placeFrom, type ArtifactId, type Place } from '@office/core'
 import type { WorkbookReader } from '../model/workbook.ts'
+const readAddress = Schema.decodeUnknownSync(Address)
 
 export interface LinkIn {
   readonly id: string
@@ -23,7 +24,7 @@ export const linksIn = (book: WorkbookReader): readonly LinkIn[] =>
             id: l.id,
             shownAt,
             artifact: l.artifact,
-            address: Schema.decodeUnknownSync(Address)(l.address),
+            address: readAddress(l.address),
             sourcePlace: placeFrom(source),
             revision: l.revision,
             mark: l.mark,

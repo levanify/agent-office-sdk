@@ -31,6 +31,7 @@ import type { CellWas, Content, SizeWas, Step, Swap } from './step.ts'
 import { swapsBack } from './swaps.ts'
 import { backwards, type Went } from './went.ts'
 import { nameKind, outsideKind } from './list-kinds.ts'
+const readUserText = Schema.decodeUnknownSync(UserText)
 
 export interface CellContent {
   readonly typed: Cell['typed']
@@ -253,14 +254,14 @@ export class Recording {
     this.#back.push({ do: 'calculation', from: next, to: this.book.putCalculation(next) })
   }
   readonly title = (next: UserText): void => {
-    this.#back.push({ do: 'title', from: next, to: Schema.decodeUnknownSync(UserText)(this.book.rename(next)) })
+    this.#back.push({ do: 'title', from: next, to: readUserText(this.book.rename(next)) })
   }
   readonly rename = (
     id: SheetId,
     next: { readonly name: UserText; readonly visibility: (typeof visibilities)[number] },
   ): void => {
     const sheet = this.sheet(id),
-      to = { name: Schema.decodeUnknownSync(UserText)(sheet.name), visibility: sheet.visibility }
+      to = { name: readUserText(sheet.name), visibility: sheet.visibility }
     if (same(to, next)) return
     sheet.rename(next.name)
     sheet.show(next.visibility)
@@ -298,9 +299,9 @@ export class Recording {
       ...(copied === true ? { copied } : {}),
       sheet: {
         id,
-        name: Schema.decodeUnknownSync(UserText)(sheet.name),
+        name: readUserText(sheet.name),
         visibility: sheet.visibility,
-        ...(sheet.part === undefined ? {} : { part: Schema.decodeUnknownSync(UserText)(sheet.part) }),
+        ...(sheet.part === undefined ? {} : { part: readUserText(sheet.part) }),
         parts: sheet.parts,
         rows: sheet.rows.runs,
         columns: sheet.columns.runs,
@@ -326,7 +327,7 @@ export class Recording {
         row,
         column,
         ...(value === undefined ? {} : { value: lastingScalar(value) }),
-        ...(reads === undefined ? {} : { reads: Schema.decodeUnknownSync(UserText)(reads) }),
+        ...(reads === undefined ? {} : { reads: readUserText(reads) }),
       }
     })
     this.book.offer(cells.map(({ row, column, value, reads }) => ({ sheet, row, column, value, reads })))

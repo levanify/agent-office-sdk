@@ -1,6 +1,5 @@
 import { Result } from 'effect'
-import { readAs } from '@office/core'
-import type { RawEdit } from '@office/core'
+import { readAs, type RawEdit } from '@office/core'
 import { BlockId, type DocReader } from '@office/doc'
 import { everyElement } from '@office/ooxml'
 import { RandomEdits } from './random-edits.ts'

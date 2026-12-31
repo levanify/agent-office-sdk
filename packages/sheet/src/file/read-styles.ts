@@ -6,6 +6,7 @@ import type { Theme } from '../model/workbook.ts'
 import { plainColour } from '../model/plain-colour.ts'
 import { readColour } from './colours.ts'
 import { builtInFormats } from './number-formats.data.ts'
+const readCellStyle = Schema.decodeUnknownSync(CellStyle)
 const codeOr = (code: string | undefined, usual: string): string => (code === undefined || code === '' ? usual : code)
 
 export interface FileStyles {
@@ -143,7 +144,7 @@ export function readStyles(tree: Element | undefined, theme: Theme): FileStyles 
   const styles = childrenOf(child(tree, 'cellXfs'), 'xf').map((xf, fromFile) => {
     const guard = child(xf, 'protection'),
       named = names.get(numberAt(xf, 'xfId') ?? 0)
-    return Schema.decodeUnknownSync(CellStyle)({
+    return readCellStyle({
       numberFormat: formats.get(numberAt(xf, 'numFmtId') ?? 0) ?? 'General',
       font: fonts[numberAt(xf, 'fontId') ?? 0] ?? fonts[0] ?? plainStyle().font,
       fill: fills[numberAt(xf, 'fillId') ?? 0] ?? { pattern: 'none' },

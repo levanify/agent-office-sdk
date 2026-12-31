@@ -3,6 +3,7 @@ import { isRefusal, type Refusal } from '@office/core'
 import { LayerId, type Layer } from '../model/layers.ts'
 import { invalid, reference, unsupported, type Dictionary, type ObjectFile, type Value } from './objects.ts'
 import { decode, encode } from './pdf-string.ts'
+const readLayerId = Schema.decodeUnknownSync(LayerId)
 
 export type Groups = ReadonlyMap<string, Layer>
 const direct = (value: Value | undefined): Dictionary | undefined =>
@@ -86,7 +87,7 @@ export function readGroups(file: ObjectFile): Groups | Refusal {
         return unsupported()
       printed = state === '/ON'
     }
-    const id = Schema.decodeUnknownSync(LayerId)('g_' + ref.replace(' ', 'g').replace(' ', ''))
+    const id = readLayerId('g_' + ref.replace(' ', 'g').replace(' ', ''))
     groups.set(ref, { id, name, view, print: printed, locked: locked.has(ref), order: groups.size + 1 })
   }
   return groups

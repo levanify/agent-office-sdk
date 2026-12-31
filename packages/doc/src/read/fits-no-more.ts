@@ -1,6 +1,5 @@
 import { Result } from 'effect'
-import { readAs } from '@office/core'
-import type { Recorded } from '@office/core'
+import { readAs, type Recorded } from '@office/core'
 import type { FontBook } from '@office/draw'
 import { child, elementsOf } from '@office/ooxml'
 import { picturesOf } from '../model/address.ts'

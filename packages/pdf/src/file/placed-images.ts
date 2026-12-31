@@ -7,6 +7,7 @@ import { Frame } from '../model/text-box.ts'
 import { invalid, latin, reference, unsupported, type ObjectFile } from './objects.ts'
 import type { Sheet } from './page-tree.ts'
 import type { TextPages } from './text-boxes.ts'
+const readAmount = Schema.decodeUnknownSync(Amount)
 
 export interface PageData extends TextPages {
   readonly images: ImageReader['images']
@@ -148,7 +149,7 @@ export function readPictures(file: ObjectFile, pages: readonly Sheet[], text: Te
         target,
         box: box.success,
         asset,
-        angle: Schema.decodeUnknownSync(Amount)(angle),
+        angle: readAmount(angle),
         ...(clip.success === undefined ? {} : { clip: clip.success }),
       }
       if (!withinCrop(item, space)) return invalid()

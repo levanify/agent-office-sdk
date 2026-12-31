@@ -23,6 +23,8 @@ import { FormatRule } from '../../model/sheet-parts.ts'
 import type { WorkbookReader } from '../../model/workbook.ts'
 import { undoable } from '../undo/put-back.ts'
 import { smallest } from '../../model/extremes.ts'
+const readFormatRule = Schema.decodeUnknownSync(FormatRule),
+  readRuleId = Schema.decodeUnknownSync(RuleId)
 
 const inOrder = (rules: readonly FormatRule[]): readonly FormatRule[] =>
   rules.toSorted((a, b) => a.priority - b.priority)
@@ -118,7 +120,7 @@ export const setConditionalFormats = defineEdit<WorkbookReader, Workbook>()({
         {
           book,
           at,
-          id: one?.id ?? Schema.decodeUnknownSync(RuleId)(`e_${seed}f${i}`),
+          id: one?.id ?? readRuleId(`e_${seed}f${i}`),
           priority: one?.priority ?? first + i,
         },
         rule,
@@ -127,7 +129,7 @@ export const setConditionalFormats = defineEdit<WorkbookReader, Workbook>()({
       const bare = next.style !== undefined || hasNoLook.has(next.kind)
       if (!bare && one === undefined) return lookMissing()
       made.push(
-        Schema.decodeUnknownSync(FormatRule)({
+        readFormatRule({
           ...next,
           areas,
           ...(bare || one?.style === undefined ? {} : { style: one.style }),

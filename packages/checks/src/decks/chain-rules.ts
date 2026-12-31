@@ -1,6 +1,5 @@
 import { Result, Schema } from 'effect'
-import { giving, turnedInto, readAs } from '@office/core'
-import type { Recorded } from '@office/core'
+import { giving, turnedInto, readAs, type Recorded } from '@office/core'
 import {
   changeFor,
   readDeck,

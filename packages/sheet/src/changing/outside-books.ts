@@ -12,6 +12,7 @@ import { areaName } from '../model/place.ts'
 import type { OutsideBook, SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { spotsIn } from './edit-parts.ts'
 import { blockOf, spotName, type Spot } from './writing.ts'
+const readUserText = Schema.decodeUnknownSync(UserText)
 
 const tokensIn = (formula: Formula): readonly Token[] => {
   return Result.getOrElse(
@@ -177,9 +178,7 @@ export function linksInstead(
     if (address === undefined) return refuse('invalid', 'Include ' + direct + ' in the range map')
     const link = linkFrom(context, {
       id: newLink(context.ids),
-      at: Schema.decodeUnknownSync(UserText)(
-        areaName(sheet.id, { fromRow: row, toRow: row, fromColumn: column, toColumn: column }, 'cells'),
-      ),
+      at: readUserText(areaName(sheet.id, { fromRow: row, toRow: row, fromColumn: column, toColumn: column }, 'cells')),
       artifact,
       address,
       oldIsFine,

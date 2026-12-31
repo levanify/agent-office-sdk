@@ -12,6 +12,8 @@ import { kindOfRelation, relationTypes } from './relations.ts'
 import type { SlideEntry } from './slides.ts'
 import { newName, newSlideId } from './targets.ts'
 import { sectionAfter } from './sections.ts'
+const readLinkId = Schema.decodeUnknownSync(LinkId),
+  readSourceId = Schema.decodeUnknownSync(SourceId)
 
 export const pathForSlide = (id: SlideId): string => `ppt/slides/slide-${id.slice(2)}.xml`
 export const slideType = 'application/vnd.openxmlformats-officedocument.presentationml.slide+xml'
@@ -53,12 +55,12 @@ export function marginCopies(
   return [
     ...source.margin.links.flatMap((link): readonly DeckChange[] => {
       const at = moved(link.at),
-        id = Schema.decodeUnknownSync(LinkId)(`l_${newName(context)}`)
+        id = readLinkId(`l_${newName(context)}`)
       return at === undefined ? [] : [{ kind: 'link', id, link: { ...link, id, at } }]
     }),
     ...source.margin.sources.flatMap((entry): readonly DeckChange[] => {
       const at = moved(entry.at),
-        id = Schema.decodeUnknownSync(SourceId)(`o_${newName(context)}`)
+        id = readSourceId(`o_${newName(context)}`)
       return at === undefined ? [] : [{ kind: 'source', id, source: { ...entry, id, at } }]
     }),
   ]

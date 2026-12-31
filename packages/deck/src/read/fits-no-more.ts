@@ -8,6 +8,7 @@ import { outline } from '../model/position.ts'
 import { shapesOn, type ShapeView } from '../model/shapes.ts'
 import type { SlideEntry } from '../model/slides.ts'
 import { beforeIt } from './seen-changes.ts'
+const readUserText = Schema.decodeUnknownSync(UserText)
 
 export interface Misfit {
   readonly place: string
@@ -114,11 +115,8 @@ export function fitsNoMore(after: DeckReader, recorded: Recorded, fonts: FontBoo
     return now
       .filter((f) => !had.has(f.key))
       .flatMap((f): readonly Misfit[] => {
-        const place = after.addressOf(Schema.decodeUnknownSync(UserText)(f.at)),
-          other =
-            typeof f.error === 'string'
-              ? undefined
-              : after.addressOf(Schema.decodeUnknownSync(UserText)(f.error.covers))
+        const place = after.addressOf(readUserText(f.at)),
+          other = typeof f.error === 'string' ? undefined : after.addressOf(readUserText(f.error.covers))
         if (place === undefined || (typeof f.error !== 'string' && other === undefined)) return []
         return [
           {

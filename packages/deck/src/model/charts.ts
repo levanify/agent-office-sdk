@@ -45,6 +45,7 @@ import { changeShape, freeName, numberFor, numberOfShape, shapeAt, shownChoice, 
 import { chartReference, placeholderOf, textBodyOf, type ShapeView } from './shapes.ts'
 import { newShapeId, shapeAtAddress, slideAt } from './targets.ts'
 import { bodyText } from './text-body.ts'
+const readUserText = Schema.decodeUnknownSync(UserText)
 
 const partTypes = {
   workbook: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
@@ -155,9 +156,9 @@ export class DeckCharts implements ChartWriter<string> {
       ),
       top = topOf(tree)
     return {
-      at: Schema.decodeUnknownSync(UserText)(`${slide.id}/${id}`),
-      within: Schema.decodeUnknownSync(UserText)(slide.id),
-      name: Schema.decodeUnknownSync(UserText)(name),
+      at: readUserText(`${slide.id}/${id}`),
+      within: readUserText(slide.id),
+      name: readUserText(name),
       x: amount(place.x),
       y: amount(place.y),
       width: amount(place.width),
@@ -192,9 +193,9 @@ export class DeckCharts implements ChartWriter<string> {
     if (place === undefined || shape === undefined || transform === undefined) return undefined
     const { x, y, width, height } = onSlide(readTransform(transform), shape.groups)
     return {
-      at: Schema.decodeUnknownSync(UserText)(at),
-      within: Schema.decodeUnknownSync(UserText)(place.slide.id),
-      name: Schema.decodeUnknownSync(UserText)(shape.name),
+      at: readUserText(at),
+      within: readUserText(place.slide.id),
+      name: readUserText(shape.name),
       x: amount(x),
       y: amount(y),
       width: amount(width),
@@ -356,7 +357,7 @@ export class DeckCharts implements ChartWriter<string> {
       tree = deck.tree(place.slide.path),
       old = chart === undefined ? undefined : beside(chart),
       gone = [path, old?.workbook, old?.overlay, ...this.#unnamed(path).map((r) => r.target)].flatMap((p) =>
-        p === undefined ? [] : [Schema.decodeUnknownSync(UserText)(p)],
+        p === undefined ? [] : [readUserText(p)],
       )
     if (was !== undefined && tree !== undefined)
       deck.putTree(

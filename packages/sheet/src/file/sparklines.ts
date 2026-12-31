@@ -18,6 +18,8 @@ import { readColour, writeColour } from './colours.ts'
 import { areaIn, refOf, type View } from './places.ts'
 import { writtenFormula } from './read-formulas.ts'
 import { extensions, given, type SheetSource } from './sheet-source.ts'
+const asColour = Schema.decodeUnknownSync(Colour),
+  readSparkline = Schema.decodeUnknownSync(Sparkline)
 
 const usualWidth = 0.75
 const marked = [
@@ -67,9 +69,7 @@ export function readSparklines(source: SheetSource): readonly Sparkline[] {
     return childrenOf(child(group, 'x14:sparklines'), 'x14:sparkline').flatMap((s) => {
       const at = areaIn(textOf(child(s, 'xm:sqref'))),
         from = source.formulas.stored(textOf(child(s, 'xm:f')), source.sheet, at)
-      return at === undefined || from === undefined
-        ? []
-        : [Schema.decodeUnknownSync(Sparkline)({ ...look, at, source: from })]
+      return at === undefined || from === undefined ? [] : [readSparkline({ ...look, at, source: from })]
     })
   })
 }
@@ -129,7 +129,7 @@ export function writeSparklines(view: View, old: Element | undefined): Element |
       {
         ...group,
         children: [
-          writeColour('x14:colorSeries', first.colour ?? Schema.decodeUnknownSync(Colour)({ theme: 4 })),
+          writeColour('x14:colorSeries', first.colour ?? asColour({ theme: 4 })),
           ...(first.negative === undefined ? [] : [writeColour('x14:colorNegative', first.negative)]),
           ...marked.flatMap(([name, tag]) => {
             const colour = first.points?.[name]

@@ -1,7 +1,6 @@
-import { oneBy } from './one-by.ts'
 import { Schema } from 'effect'
-import { taking } from './action.ts'
-import { giving, word } from './action.ts'
+import { oneBy } from './one-by.ts'
+import { taking, giving, word } from './action.ts'
 const id = Schema.Int.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(2147483647))
 export const drawingText = Schema.String.check(
   Schema.isMaxLength(2048),

@@ -10,6 +10,7 @@ import { keptXml } from '../model/parts.ts'
 import { alike, sameMeaning } from './same-meaning.ts'
 import type { Upload } from './taken-shape.ts'
 import { differs, over } from './three-way.ts'
+const readUserText = Schema.decodeUnknownSync(UserText)
 
 export function layoutFor(
   { taking, came }: Upload,
@@ -100,7 +101,7 @@ export function takenDesign(upload: Upload): void {
     const brought = parts.bring(over(mine, { ...before, children: before.children }, after))
     changes.push(...brought.changes, {
       kind: 'partXml',
-      path: Schema.decodeUnknownSync(UserText)(pair.mine),
+      path: readUserText(pair.mine),
       xml: keptXml(brought.tree),
     })
   }
@@ -132,7 +133,7 @@ export function takenSettings({ taking, gave, came, parts, program }: Upload): v
       [
         {
           kind: 'partXml',
-          path: Schema.decodeUnknownSync(UserText)(taking.work.main),
+          path: readUserText(taking.work.main),
           xml: keptXml(withChild(mine, next, order.presentation)),
         },
       ],
@@ -147,7 +148,7 @@ export function takenSettings({ taking, gave, came, parts, program }: Upload): v
           [
             {
               kind: 'firstSlideNumber',
-              ...(first === undefined ? {} : { value: Schema.decodeUnknownSync(UserText)(first) }),
+              ...(first === undefined ? {} : { value: readUserText(first) }),
             },
           ],
           'the first slide number',

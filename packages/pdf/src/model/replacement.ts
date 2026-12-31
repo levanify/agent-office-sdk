@@ -2,6 +2,7 @@ import { listOf, taking, readAs, isRefusal, nonEmpty, record, refuse, type Refus
 import { Result, Schema } from 'effect'
 import { quad, type Quad } from './glyph.ts'
 import { Literal, RunId, RunUpdate, width, type RunReader, type SourceRun } from './imported-run.ts'
+const readLiteral = Schema.decodeUnknownSync(Literal)
 
 const text = Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(256), Schema.isPattern(/^[ -~]+$/))
 const options = record({
@@ -132,7 +133,7 @@ export function resolveBatch(state: RunReader, request: typeof ReplacePlan.Type)
       at = item.end
       item = matches[++index]
     }
-    updates.push({ runId: id, before, after: Schema.decodeUnknownSync(Literal)(result + before.slice(at)) })
+    updates.push({ runId: id, before, after: readLiteral(result + before.slice(at)) })
   }
   return Schema.decodeUnknownSync(Batch)(updates)
 }

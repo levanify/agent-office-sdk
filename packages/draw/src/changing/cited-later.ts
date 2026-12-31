@@ -1,6 +1,5 @@
-import type { RawEdit } from '@office/core'
+import { type RawEdit, giving, readAs } from '@office/core'
 import { Result, Schema } from 'effect'
-import { giving, readAs } from '@office/core'
 import type { Link } from '../model/margin.ts'
 
 const addressesStay: ReadonlySet<string> = new Set([

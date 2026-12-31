@@ -19,6 +19,7 @@ import { hashOf } from '../model/ids.ts'
 import { relationTypes } from '../model/parts.ts'
 import { isOn } from '../model/tree.ts'
 import type { BlockId } from '../model/ids.ts'
+const readUserText = Schema.decodeUnknownSync(UserText)
 
 export const personFor = (name: string): PersonId =>
   Schema.decodeUnknownSync(PersonId)(`u_x${hashOf(name).toString(36)}`)
@@ -66,9 +67,9 @@ export function commentsIn(doc: DocReader, places: ReadonlyMap<string, BlockId>)
   const plain = (e: Element) => ({
     id: commentFor(e.attributes['w:id'] ?? '0'),
     by: personFor(e.attributes['w:author'] ?? ''),
-    byName: Schema.decodeUnknownSync(UserText)(e.attributes['w:author'] ?? ''),
+    byName: readUserText(e.attributes['w:author'] ?? ''),
     when: Schema.decodeUnknownSync(Moment)((e.attributes['w:date'] ?? '').slice(0, 40)),
-    text: Schema.decodeUnknownSync(UserText)(textOfComment(e)),
+    text: readUserText(textOfComment(e)),
   })
   const parentOf = (e: Element): Element | undefined => {
     let here = e
@@ -96,7 +97,7 @@ export function commentsIn(doc: DocReader, places: ReadonlyMap<string, BlockId>)
       ...plain(e),
       at:
         block === undefined
-          ? Schema.decodeUnknownSync(UserText)('k_0')
+          ? readUserText('k_0')
           : writeSpot(places.has(number) ? { block, inside: `c${number}` } : { block }),
       open: !isOn(about.get(paragraph(e))?.attributes['w15:done'] ?? '0'),
       replies: (replies.get(e) ?? []).map(plain),

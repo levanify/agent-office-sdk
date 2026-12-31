@@ -27,6 +27,7 @@ import { seatShapes, seatSlides, type ShapeSeating, type SlideSeating } from './
 import { changeShape, shapeAt } from './shape-tree.ts'
 import { Section, SlideEntry } from './slides.ts'
 import { tableIn } from './table-ids.ts'
+const readUserText = Schema.decodeUnknownSync(UserText)
 
 const Relations = listOf(
   record({ id: UserText, type: UserText, target: UserText, external: Schema.Boolean, referenced: Schema.Boolean }),
@@ -148,7 +149,7 @@ type OneChange = Exclude<DeckChange, SlideSeating | ShapeSeating | { readonly ki
 function applyOne(deck: Deck, change: OneChange): readonly DeckChange[] {
   switch (change.kind) {
     case 'title':
-      return [{ kind: 'title', title: Schema.decodeUnknownSync(UserText)(deck.rename(change.title)) }]
+      return [{ kind: 'title', title: readUserText(deck.rename(change.title)) }]
     case 'shapePiece': {
       const path = pathOf(deck, change.slide),
         tree = slideTree(deck, change.slide),
@@ -193,9 +194,7 @@ function applyOne(deck: Deck, change: OneChange): readonly DeckChange[] {
               ]
             : part.relations.map((r) => (r === before ? { ...r, target: change.target ?? r.target } : r))
       deck.putPart(change.path, { ...part, relations })
-      return [
-        { ...change, target: before === undefined ? undefined : Schema.decodeUnknownSync(UserText)(before.target) },
-      ]
+      return [{ ...change, target: before === undefined ? undefined : readUserText(before.target) }]
     }
     case 'addPart': {
       if (deck.part(change.path) !== undefined) return []
@@ -241,7 +240,7 @@ function applyOne(deck: Deck, change: OneChange): readonly DeckChange[] {
       return [
         {
           kind: 'firstSlideNumber',
-          ...(previous === undefined ? {} : { value: Schema.decodeUnknownSync(UserText)(previous) }),
+          ...(previous === undefined ? {} : { value: readUserText(previous) }),
         },
       ]
     }
@@ -267,16 +266,16 @@ function applyOne(deck: Deck, change: OneChange): readonly DeckChange[] {
 }
 export function addingPart(path: string, part: Part): DeckChange {
   const relations = part.relations.map((r) => ({
-    id: Schema.decodeUnknownSync(UserText)(r.id),
-    type: Schema.decodeUnknownSync(UserText)(r.type),
-    target: Schema.decodeUnknownSync(UserText)(r.target),
+    id: readUserText(r.id),
+    type: readUserText(r.type),
+    target: readUserText(r.target),
     external: r.external,
     referenced: r.referenced,
   }))
   const common = {
     kind: 'addPart',
-    path: Schema.decodeUnknownSync(UserText)(path),
-    type: Schema.decodeUnknownSync(UserText)(part.type),
+    path: readUserText(path),
+    type: readUserText(part.type),
     relations,
     ...(part.from === undefined ? {} : { from: part.from }),
   } as const

@@ -1,7 +1,6 @@
 import { Buffer } from 'node:buffer'
 import { Schema } from 'effect'
-import { giving } from '@office/core'
-import type { Refusal } from '@office/core'
+import { giving, type Refusal } from '@office/core'
 import type { Reply } from '@office/server'
 import { documentWith } from '../documents/tracked-document.ts'
 import { principalOf, agentOf, good, idIn, listIn, numberIn, type Caller, type Company } from '../server/test-office.ts'

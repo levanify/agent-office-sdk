@@ -5,6 +5,8 @@ import { degreesTo, type Matrix } from '@office/draw'
 import type { Pdfium } from './engine.ts'
 import { bounds, joined, lengthOf, reachOf, shown, toMatrix } from './matrices.ts'
 import type { PdfPage } from './pages.ts'
+const readLineId = Schema.decodeUnknownSync(LineId),
+  readPictureId = Schema.decodeUnknownSync(PictureId)
 
 const textKind = 1
 const pictureKind = 3
@@ -171,7 +173,7 @@ export function readContent(pdfium: Pdfium, handle: number, index: number, sheet
       const [across = 0, down = 0] =
         pdfium.integers(2, (at) => calls.FPDFImageObj_GetImagePixelSize(object, at, at + 4)) ?? []
       pictures.push({
-        id: Schema.decodeUnknownSync(PictureId)(`g_${number}x${i}`),
+        id: readPictureId(`g_${number}x${i}`),
         box: { x: e + (a + c) / 2 - width / 2, y: f + (b + d) / 2 - height / 2, width, height },
         angle: degrees(b, a),
         pixels: { width: across, height: down },
@@ -185,7 +187,7 @@ export function readContent(pdfium: Pdfium, handle: number, index: number, sheet
     const [a, b, , , x, y] = joined(first.matrix, view)
     const { font, size, color, bold, italic } = first
     return {
-      id: Schema.decodeUnknownSync(LineId)(`t_${number}x${first.object}`),
+      id: readLineId(`t_${number}x${first.object}`),
       text: text.trim(),
       box: bounds(view, edges),
       font,

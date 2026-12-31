@@ -7,6 +7,7 @@ import { paragraphsIn } from '../model/flow.ts'
 import { readInline } from '../model/inline.ts'
 import { eachLinked } from '../model/link-controls.ts'
 import { idOf } from '../model/tree.ts'
+const readUserText = Schema.decodeUnknownSync(UserText)
 
 const shownIn = (content: Element): string =>
   readInline(content)
@@ -46,7 +47,7 @@ export function readLinked(doc: Doc, links: readonly Link[]): void {
           return content === undefined ? [] : elementsOf(content)
         const id = taken.has(link.id) ? freshId(link.id) : link.id
         taken.add(id)
-        doc.margin.putLink(id, { ...link, id, at: Schema.decodeUnknownSync(UserText)(`${block}/${id}`) })
+        doc.margin.putLink(id, { ...link, id, at: readUserText(`${block}/${id}`) })
         return [id === link.id ? control : tagged(control, id)]
       })
       if (next !== p) doc.change(block, () => next)

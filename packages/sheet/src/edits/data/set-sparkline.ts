@@ -17,6 +17,7 @@ import { placeOfArea } from '../../model/place.ts'
 import { Sparkline } from '../../model/sheet-parts.ts'
 import type { WorkbookReader } from '../../model/workbook.ts'
 import { undoable } from '../undo/put-back.ts'
+const readSparkline = Schema.decodeUnknownSync(Sparkline)
 
 const hex = Schema.String.check(Schema.isPattern(/^#[a-fA-F0-9]{6}$/)),
   limit = Schema.optional(Schema.Finite),
@@ -167,7 +168,7 @@ export const setSparkline = defineEdit<WorkbookReader, Workbook>()({
         column: at.fromColumn,
       })
       if (isRefusal(formula)) return formula
-      lines.push(Schema.decodeUnknownSync(Sparkline)({ ...look, at, source: storeFormula(formula) }))
+      lines.push(readSparkline({ ...look, at, source: storeFormula(formula) }))
     }
     return { sheet, area, lines, data: { sheet: from.sheet.id, area: from.area } }
   },

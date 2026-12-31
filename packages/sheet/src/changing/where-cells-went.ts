@@ -4,6 +4,7 @@ import { writtenWorkbook } from '../calculator/written-workbook.ts'
 import { placeOfCell } from '../model/place.ts'
 import { atNine, calculated, contextOf, openSheet, type OpenSheet } from './on-the-rich-workbook.ts'
 import { trailOf, wentIn, type Happened } from './went.ts'
+const readUserText = Schema.decodeUnknownSync(UserText)
 
 const rows = 9,
   columns = 5
@@ -116,10 +117,7 @@ export function chainOfMoves(seed: number, count: number): Walked {
     for (const { number, place, since } of links) {
       const { at } = trail(place, since),
         real = now.get(number),
-        found =
-          at !== undefined && file.reader.addressOf(Schema.decodeUnknownSync(UserText)(at)) !== undefined
-            ? at
-            : undefined
+        found = at !== undefined && file.reader.addressOf(readUserText(at)) !== undefined ? at : undefined
       if (real !== place) moved++
       if (found !== real)
         wrong.push(

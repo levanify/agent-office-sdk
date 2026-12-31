@@ -11,6 +11,7 @@ import { writtenFormula, type FormulaReader } from './read-formulas.ts'
 import { readEscaped, writeEscaped } from './escaped-text.ts'
 import { given } from './sheet-source.ts'
 import { sliceOf, treeOf, type Slice } from './xml-slices.ts'
+const readUserText = Schema.decodeUnknownSync(UserText)
 
 const printArea = '_xlnm.Print_Area',
   printTitles = '_xlnm.Print_Titles',
@@ -85,11 +86,11 @@ export function readNames(
     if (means === undefined) continue
     const note = attribute(e, 'comment')
     names.push({
-      name: Schema.decodeUnknownSync(UserText)(name),
+      name: readUserText(name),
       ...given('sheet', sheet?.id),
       means,
       hidden: flagAt(e, 'hidden') ?? false,
-      ...given('note', note === undefined ? undefined : Schema.decodeUnknownSync(UserText)(readEscaped(note))),
+      ...given('note', note === undefined ? undefined : readUserText(readEscaped(note))),
     })
   }
   return { names, print }

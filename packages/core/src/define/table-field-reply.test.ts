@@ -1,6 +1,6 @@
 import { Result } from 'effect'
-import { readAs } from './read-as.ts'
 import { expect, it } from 'vitest'
+import { readAs } from './read-as.ts'
 import { inspectedObjects } from './fields.ts'
 
 it('T13 accepts a bounded document expression without allowing blank or unbounded instructions [cap:DO-35]', () => {

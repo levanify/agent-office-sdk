@@ -19,6 +19,7 @@ import { writeEscaped } from './escaped-text.ts'
 import { areaIn, type View } from './places.ts'
 import { readText, writtenText } from './rich-text.ts'
 import { guidFor, threadRef, type Thread } from './threaded-comments.ts'
+const readNote = Schema.decodeUnknownSync(Note)
 
 export const ourName = 'Agent Office'
 const explained =
@@ -49,7 +50,7 @@ export function readNotes(tree: Element, theme: Theme, threads: Element | undefi
     const text = said === undefined ? '' : readText(said, theme).text
     if (threadAuthor.test(by) && text.startsWith(fallbackHeader)) return []
     return [
-      Schema.decodeUnknownSync(Note)({
+      readNote({
         row: area.fromRow,
         column: area.fromColumn,
         text,

@@ -5,6 +5,7 @@ import type { SheetReader } from '../model/workbook.ts'
 import { readEscaped, writeEscapedName } from './escaped-text.ts'
 import { areaIn, refOf } from './places.ts'
 import type { SheetSource } from './sheet-source.ts'
+const readScenario = Schema.decodeUnknownSync(Scenario)
 
 function cellsOf(sheet: SheetReader, scenario: Scenario): readonly Element[] {
   return scenario.inputs.flatMap(({ row, column, value }) => {
@@ -56,7 +57,7 @@ export function readScenarios(source: SheetSource) {
     )
       return kept
     if (new Set(inputs.map(({ row, column }) => row + ',' + column)).size !== inputs.length) return kept
-    items.push(Schema.decodeUnknownSync(Scenario)({ name, inputs }))
+    items.push(readScenario({ name, inputs }))
   }
   if (all.length !== 1 || items.length === 0 || writeXml(native(source.sheet, items), false) !== writeXml(tree, false))
     return kept

@@ -1,6 +1,6 @@
 import { Result } from 'effect'
-import { readAs } from './read-as.ts'
 import { expect, it } from 'vitest'
+import { readAs } from './read-as.ts'
 import { inspectedObjects } from './fields.ts'
 it('T13 accepts anchored picture geometry and rejects nonpositive sizes while accepting later wraps [cap:DO-37]', () => {
   const picture = {

@@ -14,6 +14,8 @@ import { Gathering, pointIds } from './chart-source.ts'
 import { chartAt, chartStep, dataOf, linksOf, type ChartReason, type ChartStep } from './chart-step.ts'
 import { calledOther, isAnother, newestOf, sourceOfLink } from './following.ts'
 import { fieldRoles } from './links-after.ts'
+const readAmount = Schema.decodeUnknownSync(Amount),
+  readUserText = Schema.decodeUnknownSync(UserText)
 
 const ownRoles = (count: number): readonly number[] =>
   count === 3
@@ -75,7 +77,7 @@ export const feeding = (links: readonly Link[], numbers: readonly number[], labe
         feeds: {
           ...feeds,
           part: feeds.part === 'table' && !labels ? ('columns' as const) : feeds.part,
-          series: feeds.series.map((i) => Schema.decodeUnknownSync(Amount)(numbers[i] ?? -1)),
+          series: feeds.series.map((i) => readAmount(numbers[i] ?? -1)),
         },
       },
     ]
@@ -111,7 +113,7 @@ function read(
       said !== undefined && said !== '' && before !== undefined && name?.text === before ? { text: said } : name
   const named = (said: readonly (string | undefined)[]): Link => ({
     ...link,
-    feeds: { ...feeds, names: said.map((s) => Schema.decodeUnknownSync(UserText)(s ?? '')) },
+    feeds: { ...feeds, names: said.map((s) => readUserText(s ?? '')) },
   })
   if (feeds.part === 'table' || feeds.part === 'columns') {
     const table = tableFrom(block, feeds.across === true ? 'rows' : 'columns').data
