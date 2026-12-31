@@ -161,8 +161,11 @@ export function checkOrder(
   edits: readonly RawEdit[],
 ): Refusal | (() => string[]) {
   const asked = [...new Set(edits.flatMap((e) => [...addresses(e)]).filter((t) => address(file.type, t) !== undefined))]
+  const onlyReadLater = !reads.some((read) => read.revision <= base)
+  if (onlyReadLater) return () => []
   const seen = positions(file, reads, asked)
   if (seen.length === 0) return () => []
+  const later = new Map(reads.filter((read) => !read.own && read.revision > base).map((r) => [r.number, r.revision]))
   const names = Map.groupBy(seen, (p) => p.at)
   const refusal = file.asOf(base, () => {
     for (const text of asked) {
@@ -173,18 +176,32 @@ export function checkOrder(
           here = now === undefined ? part : (file.shownAt(now) ?? part)
         const was = names.get(here)?.find((p) => p.key !== now)
         if (was === undefined) continue
-        const then = file.shownAt(was.key) ?? 'deleted'
         const label = (key: Place) => file.nameOf?.(key) ?? key
-        const next = now === undefined ? 'no longer exists' : 'now means ' + label(now)
+        const readAt = later.get(was.number)
+        const tail = text.slice(text.split('/')[0]?.length ?? 0)
+        const either =
+          now === undefined ? was.key + tail : was.key + tail + ' or ' + now + tail + ', whichever you mean'
+        if (readAt !== undefined) {
+          const means =
+            here + ' is another ' + (file.type === 'spreadsheet' ? 'cell' : 'place') + ' in revision ' + base
+          return refuse(
+            'changed_since',
+            file.type === 'deck' && now !== undefined
+              ? `${here} is ${label(now)} in revision ${base}, which you sent, and ${file.asOf(readAt, () => label(was.key))} in revision ${readAt}, which you read. Nothing changed. Use ${either}.`
+              : `${means}, which you sent, than in revision ${readAt}, which you read. Nothing changed. Send the revision that you mean.`,
+          )
+        }
+        const then = file.shownAt(was.key)
         if (file.type === 'spreadsheet')
-          return refuse('changed_since', here + ' has moved to ' + then + '. Nothing changed. Read the cells again.')
-        const hint =
-          file.type === 'deck' && then !== 'deleted'
-            ? 'Use ' + was.key + text.slice(text.split('/')[0]?.length ?? 0) + ' or read the outline again.'
-            : 'Read the changed places again.'
+          return refuse(
+            'changed_since',
+            `${here} ${then === undefined ? 'was deleted' : 'has moved to ' + then}. Nothing changed. Read the cells again.`,
+          )
+        const next = now === undefined ? 'no longer exists' : 'now means ' + label(now)
+        const hint = file.type === 'deck' && then !== undefined ? `Use ${either}.` : 'Read the changed places again.'
         return refuse(
           'changed_since',
-          here + ' was ' + label(was.key) + ', now ' + then + '. ' + here + ' ' + next + '. Nothing changed. ' + hint,
+          `${here} was ${label(was.key)}, now ${then ?? 'deleted'}. ${here} ${next}. Nothing changed. ${hint}`,
         )
       }
     }
