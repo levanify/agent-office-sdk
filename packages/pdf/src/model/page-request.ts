@@ -31,20 +31,13 @@ export function pdfPageAt(place: string): PageRequest | Thumbnail | Refusal {
     const page = Number(place.slice(5))
     return Number.isSafeInteger(page) ? { page } : invalid()
   }
-  try {
-    if (place.startsWith(preview)) {
-      const parsed = readAs(Thumbnail, JSON.parse(place.slice(preview.length)))
-      return Result.isSuccess(parsed)
-        ? parsed.success
-        : refuse('invalid', 'Choose a PDF page and a preview size from 1 to 512 pixels')
-    }
-    if (!place.startsWith(prefix)) return invalid()
-    const parsed = readAs(Request, JSON.parse(place.slice(prefix.length)))
-    return Result.isSuccess(parsed) ? parsed.success : invalid()
-  } catch (error) {
-    if (error instanceof SyntaxError) return invalid()
-    throw error
-  }
+  const isPreview = place.startsWith(preview)
+  if (!isPreview && !place.startsWith(prefix)) return invalid()
+  const given = readAs(Schema.fromJsonString(Schema.Unknown), place.slice(isPreview ? preview.length : prefix.length))
+  if (Result.isFailure(given)) return invalid()
+  const parsed = readAs(isPreview ? Thumbnail : Request, given.success)
+  if (Result.isSuccess(parsed)) return parsed.success
+  return isPreview ? refuse('invalid', 'Choose a PDF page and a preview size from 1 to 512 pixels') : invalid()
 }
 
 export function pdfRender(input: PageRequest): { readonly what: 'picture'; readonly place: string } | Refusal {

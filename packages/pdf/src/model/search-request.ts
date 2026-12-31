@@ -14,13 +14,8 @@ export function pdfSearch(input: SearchRequest): { readonly what: 'object'; read
 }
 export function searchAt(place: string) {
   if (!place.startsWith(prefix) || place.length > 2000) return invalid()
-  try {
-    const parsed = readAs(request, JSON.parse(place.slice(prefix.length)))
-    if (Result.isFailure(parsed)) return invalid()
-    const { query, pageRange, options } = parsed.success
-    return { query, ...pageRange, ...options }
-  } catch (reason) {
-    if (reason instanceof SyntaxError) return invalid()
-    throw reason
-  }
+  const parsed = readAs(Schema.fromJsonString(request), place.slice(prefix.length))
+  if (Result.isFailure(parsed)) return invalid()
+  const { query, pageRange, options } = parsed.success
+  return { query, ...pageRange, ...options }
 }

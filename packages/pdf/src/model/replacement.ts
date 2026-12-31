@@ -145,11 +145,6 @@ export function pdfReplace(request: ReplaceQuery): { readonly what: 'object'; re
 }
 export function replacementAt(place: string) {
   if (!place.startsWith(prefix) || place.length > 2000) return invalid()
-  try {
-    const parsed = readAs(ReplaceQuery, JSON.parse(place.slice(prefix.length)))
-    return Result.isSuccess(parsed) ? parsed.success : invalid()
-  } catch (error) {
-    if (error instanceof SyntaxError) return invalid()
-    throw error
-  }
+  const parsed = readAs(Schema.fromJsonString(ReplaceQuery), place.slice(prefix.length))
+  return Result.isSuccess(parsed) ? parsed.success : invalid()
 }

@@ -32,6 +32,7 @@ const Own = Schema.Union([
   Schema.Struct({ anchor: Schema.String }),
 ])
 export type Own = typeof Own.Type
+const OwnText = Schema.fromJsonString(Own)
 
 export interface Widgets {
   readonly page: number
@@ -49,12 +50,7 @@ export function ownOf(pdfium: Pdfium, annotation: number): Own | undefined {
   const { calls } = pdfium
   if (!calls.FPDFAnnot_HasKey(annotation, ownKey)) return undefined
   const text = pdfium.wide((at, bytes) => calls.FPDFAnnot_GetStringValue(annotation, ownKey, at, bytes))
-  try {
-    return Result.getOrUndefined(readAs(Own, JSON.parse(text)))
-  } catch (error) {
-    if (error instanceof SyntaxError) return undefined
-    throw error
-  }
+  return Result.getOrUndefined(readAs(OwnText, text))
 }
 
 export function readAnnotations(pdfium: Pdfium, handle: number, pages: readonly PdfPage[]): Annotations {

@@ -244,13 +244,9 @@ export function openRunning(bytes: Uint8Array) {
   if (typeof count !== 'number') return invalid()
   const raw = decodedSettings(code)
   if (raw === undefined) return invalid()
-  let parsed
-  try {
-    parsed = readAs(stored, JSON.parse(raw))
-  } catch (reason) {
-    if (reason instanceof SyntaxError) return refuse('invalid', 'Malformed PDF running text template')
-    throw reason
-  }
+  const held = readAs(Schema.fromJsonString(Schema.Unknown), raw)
+  if (Result.isFailure(held)) return refuse('invalid', 'Malformed PDF running text template')
+  const parsed = readAs(stored, held.success)
   if (Result.isFailure(parsed)) return invalid()
   const restored = restore(file, root.fields, count)
   if (isRefusal(restored)) return restored
