@@ -1,0 +1,11 @@
+{
+  "id": "TC11",
+  "kind": "red",
+  "build": "55e9c9f48c819e09a34d74cd2a6dca1a48dba47b",
+  "run": "bun test --timeout=120000 packages/checks/src/charts/deleted-scale-ends.test.ts",
+  "fixture": "H14 keeps the direction of a deleted second value axis for its line [cap:TC11]",
+  "expected": "expect(",
+  "actual": "AssertionError: expect(received).toBeCloseTo(expected, precision)\n\nExpected: 0\nReceived: 0.99895\n\nExpected precision: 2\nExpected difference: < 0.005\nReceived difference: 0.99895",
+  "file": "packages/checks/src/charts/deleted-scale-ends.test.ts",
+  "title": "H14 keeps the direction of a deleted second value axis for its line [cap:TC11]"
+}

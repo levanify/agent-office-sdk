@@ -1,0 +1,11 @@
+{
+  "id": "TC11",
+  "kind": "red",
+  "build": "55e9c9f48c819e09a34d74cd2a6dca1a48dba47b",
+  "run": "bun test --timeout=120000 packages/checks/src/charts/deleted-scale-ends.test.ts",
+  "fixture": "H14 makes room on the second value axis for the fixed start of a deleted first one [cap:TC11]",
+  "expected": "expect(",
+  "actual": "AssertionError: expect(received).toContain(expected)\n\nExpected to contain: \"-30000%\"\nReceived: [\n  \"A\", \"B\", \"C\", \"D\", \"0%\", \"5000%\", \"10000%\", \"15000%\", \"20000%\", \"25000%\", \"30000%\", \"35000%\", \"150\", \"190\",\n  \"260\", \"300\"\n]",
+  "file": "packages/checks/src/charts/deleted-scale-ends.test.ts",
+  "title": "H14 makes room on the second value axis for the fixed start of a deleted first one [cap:TC11]"
+}
