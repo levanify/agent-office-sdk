@@ -13,6 +13,7 @@ export {
   BucketRefused,
   CommitUnknown,
   DatabaseError,
+  DiskRefused,
   DoorShut,
   NotConnected,
   type DatabaseTrouble,

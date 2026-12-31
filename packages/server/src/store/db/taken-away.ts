@@ -1,5 +1,6 @@
 import type { DatabaseTrouble } from './trouble.ts'
 import { Effect, Schema } from 'effect'
+import { ownData } from '@office/core'
 import { onceConnected, type Connected } from './connected.ts'
 import {
   Last,
@@ -12,13 +13,12 @@ import {
 } from './outside-list.ts'
 
 const Handed = Schema.Struct({ known: Last, taken: Schema.Array(Taken) }),
-  Known = Schema.Struct({ known: Last })
+  readHanded = ownData(Schema.Struct({ handed: Handed })),
+  readKnown = ownData(Schema.Struct({ known: Last }))
 const handed = Effect.fn('handed')(function* (
   client: Connected,
 ): Effect.fn.Return<typeof Handed.Type, DatabaseTrouble> {
-  return Schema.decodeUnknownSync(Schema.Struct({ handed: Handed }))(
-    (yield* client.query('select door.hand_outside() as handed')).rows[0],
-  ).handed
+  return readHanded((yield* client.query('select door.hand_outside() as handed')).rows[0]).handed
 })
 const keep = (client: Connected, { number, print }: Last): Effect.Effect<unknown, DatabaseTrouble> =>
   client.query({ text: 'select door.known_outside($1, $2)', values: [number, print] })
@@ -65,7 +65,7 @@ export const takeAwayAgain = Effect.fn('takeAwayAgain')(function* (
 export const knownIn = (owner: string): Effect.Effect<Last, DatabaseTrouble> =>
   onceConnected(owner, (client) =>
     Effect.gen(function* () {
-      return Schema.decodeUnknownSync(Known)(
+      return readKnown(
         (yield* client.query(
           "select jsonb_build_object('number', outside_number, 'print', outside_print) as known from installation",
         )).rows[0],

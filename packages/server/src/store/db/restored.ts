@@ -1,14 +1,15 @@
 import type { DatabaseTrouble } from './trouble.ts'
 import { Effect, Schema } from 'effect'
+import { ownData } from '@office/core'
 import { withClient } from './connected.ts'
 import type { Since } from './outside-list.ts'
 import { count } from './table.ts'
 import { takeAwayAgain } from './taken-away.ts'
 
-const Count = Schema.Struct({ count }),
-  Text = Schema.Struct({ text: Schema.String }),
-  Access = Schema.Struct({ access: Schema.Unknown })
-const counted = (rows: readonly unknown[]): number => Schema.decodeUnknownSync(Count)(rows[0]).count
+const readCount = ownData(Schema.Struct({ count })),
+  readText = ownData(Schema.Struct({ text: Schema.String })),
+  readAccess = ownData(Schema.Struct({ access: Schema.Unknown }))
+const counted = (rows: readonly unknown[]): number => readCount(rows[0]).count
 const beside = (owner: string, name: string): string => {
   const at = new URL(owner)
   at.pathname = `/${name}`
@@ -90,7 +91,7 @@ export const dropBefore = (owner: string): Effect.Effect<readonly string[], Data
           text: "select datname as text from pg_database where starts_with(datname, $1) and right(datname, 14) ~ '^[0-9]{14}$' and length(datname) = length($1) + 14",
           values: [`${nameIn(owner)}_before_`],
         }),
-        names = rows.map((r) => Schema.decodeUnknownSync(Text)(r).text)
+        names = rows.map((r) => readText(r).text)
       for (const name of names) yield* client.query(`drop database "${name}" with (force)`)
       return names
     }),
@@ -98,24 +99,20 @@ export const dropBefore = (owner: string): Effect.Effect<readonly string[], Data
 export const migrationsIn = (owner: string): Effect.Effect<readonly string[], DatabaseTrouble> =>
   withClient(owner, (client) =>
     Effect.gen(function* () {
-      return (yield* client.query('select name as text from migration order by name')).rows.map(
-        (r) => Schema.decodeUnknownSync(Text)(r).text,
-      )
+      return (yield* client.query('select name as text from migration order by name')).rows.map((r) => readText(r).text)
     }),
   )
 export const generationIn = (owner: string): Effect.Effect<string, DatabaseTrouble> =>
   withClient(owner, (client) =>
     Effect.gen(function* () {
-      return Schema.decodeUnknownSync(Text)(
-        (yield* client.query('select generation as text from installation')).rows[0],
-      ).text
+      return readText((yield* client.query('select generation as text from installation')).rows[0]).text
     }),
   )
 
 export const accessIn = (owner: string): Effect.Effect<unknown, DatabaseTrouble> =>
   withClient(owner, (client) =>
     Effect.gen(function* () {
-      return Schema.decodeUnknownSync(Access)(
+      return readAccess(
         (yield* client.query(`select jsonb_build_object(
   'grants', (select coalesce(jsonb_agg(jsonb_build_object('o', organisation_id, 'at', coalesce(workspace_id, artifact_id), 'whom', principal, 'role', role)), '[]') from "grant"),
   'places', (select coalesce(jsonb_agg(x), '[]') from (select organisation_id as o, id, restricted from artifact union all select organisation_id, id, false from workspace) x)) as access`))

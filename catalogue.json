@@ -2419,6 +2419,9 @@
     "@office/server/effect DatabaseError": [
       "packages/checks/src/server/bun-folder-refusals.test.ts: C02 returns an invalid folder refusal for a slash or duplicate name without a server error or a change [cap:WORK-H4]"
     ],
+    "@office/server/effect DiskRefused": [
+      "packages/server/src/store/db/disk-refused.test.ts: V02 says by name that the disk refused, with the words and the code of the disk"
+    ],
     "@office/server/effect DoorShut": [
       "packages/checks/src/access/closed-organisations.test.ts: P04 shows the plan and its use to an administrator of that organisation on our own page, and to nobody else"
     ],

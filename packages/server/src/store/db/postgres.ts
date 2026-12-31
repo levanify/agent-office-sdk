@@ -1,21 +1,20 @@
 import { Effect, Schema } from 'effect'
+import { ownData } from '@office/core'
 import type { Connected } from './connected.ts'
-import { DatabaseError } from './trouble.ts'
+import { codeOf, DatabaseError, wordsOf } from './trouble.ts'
 
-const Coded = Schema.Struct({ code: Schema.String })
-const codeOf = (error: unknown): string => (Schema.is(Coded)(error) ? error.code : '')
 export const databaseError = (error: unknown): DatabaseError =>
   error instanceof Bun.SQL.PostgresError && error.errno !== undefined
     ? new DatabaseError({ message: error.message, code: error.errno, constraint: error.constraint, cause: error })
     : new DatabaseError({
-        message: error instanceof Error ? error.message : String(error),
+        message: wordsOf(error),
         code: codeOf(error),
         cause: error,
       })
 export const asked = <T>(ask: (signal: AbortSignal) => PromiseLike<T>): Effect.Effect<T, DatabaseError> =>
   Effect.tryPromise({ try: ask, catch: databaseError })
 
-const rowCount = Schema.optional(Schema.Natural)
+const readCount = ownData(Schema.optional(Schema.Natural))
 export const queries = (client: Bun.SQL): Connected => ({
   query(program) {
     const { text, values } = typeof program === 'string' ? { text: program, values: [] } : program
@@ -25,7 +24,7 @@ export const queries = (client: Bun.SQL): Connected => ({
     }).pipe(
       Effect.map((result) => ({
         rows: result,
-        rowCount: Schema.decodeUnknownSync(rowCount)(result.count) ?? null,
+        rowCount: readCount(result.count) ?? null,
       })),
     )
   },

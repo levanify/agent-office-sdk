@@ -1,7 +1,8 @@
-import type { DatabaseTrouble } from './trouble.ts'
+import { onDisk, type DatabaseTrouble, type DiskRefused } from './trouble.ts'
 import { readdir, readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { Effect, Schema } from 'effect'
+import { ownData } from '@office/core'
 import { createHash } from 'node:crypto'
 import { withClient, type Connected } from './connected.ts'
 import type { Addresses } from './connection.ts'
@@ -9,14 +10,19 @@ import type { Addresses } from './connection.ts'
 const folderOf = (): string => fileURLToPath(new URL('../../../migrations/', import.meta.url))
 const groups = ['office_gate', 'office_rows'] as const
 const accounts = ['office_app', 'office_door', 'office_work'] as const
-const Done = Schema.Struct({ name: Schema.String, print: Schema.String })
+const readYes = ownData(Schema.Struct({ yes: Schema.Boolean })),
+  readMe = ownData(Schema.Struct({ me: Schema.String })),
+  readDone = ownData(Schema.Array(Schema.Struct({ name: Schema.String, print: Schema.String })))
 const quoted = (text: string): string => `'${text.replaceAll("'", "''")}'`
 
-export class OtherDatabase extends Schema.TaggedError<OtherDatabase>()('OtherDatabase', {
-  message: Schema.String,
-  migration: Schema.String,
-  cause: Schema.optional(Schema.Defect()),
-}) {}
+export class OtherDatabase extends Schema.TaggedError<OtherDatabase, { readonly brand: unique symbol }>()(
+  'OtherDatabase',
+  {
+    message: Schema.String,
+    migration: Schema.String,
+    cause: Schema.optional(Schema.Defect()),
+  },
+) {}
 export function addressesOf(owner: string, password: string, pooler = owner): Addresses {
   const of = (account: (typeof accounts)[number], through: string): string => {
     const at = new URL(through),
@@ -44,9 +50,7 @@ export const makeAccounts = Effect.fn('makeAccounts')(function* (
       yield* client.query("select pg_advisory_xact_lock(hashtext('office accounts'))")
       const isTrue = (text: string, values: readonly string[]): Effect.Effect<boolean, DatabaseTrouble> =>
         Effect.gen(function* () {
-          return Schema.decodeUnknownSync(Schema.Struct({ yes: Schema.Boolean }))(
-            (yield* client.query({ text, values })).rows[0],
-          ).yes
+          return readYes((yield* client.query({ text, values })).rows[0]).yes
         })
       const make = (role: string, how: string): Effect.Effect<void, DatabaseTrouble> =>
         Effect.gen(function* () {
@@ -60,9 +64,7 @@ export const makeAccounts = Effect.fn('makeAccounts')(function* (
           )
             yield* client.query(`grant ${group} to "${role}"`)
         })
-      const { me } = Schema.decodeUnknownSync(Schema.Struct({ me: Schema.String }))(
-        (yield* client.query('select current_user::text as me')).rows[0],
-      )
+      const { me } = readMe((yield* client.query('select current_user::text as me')).rows[0])
       for (const group of groups) yield* make(group, 'nologin')
       for (const account of accounts) yield* make(account, `login password ${quoted(password)}`)
       for (const group of groups) yield* joins(me, group)
@@ -73,8 +75,8 @@ export const makeAccounts = Effect.fn('makeAccounts')(function* (
 })
 const letGateMake = (client: Pick<Connected, 'query'>, how: string): Effect.Effect<unknown, DatabaseTrouble> =>
   client.query(`do $$ begin if to_regnamespace('door') is not null then ${how}; end if; end $$`)
-export const ownMigrations = Effect.fn('ownMigrations')(function* (): Effect.fn.Return<readonly string[]> {
-  return (yield* Effect.promise(() => readdir(folderOf()))).filter((f) => /^\d{3}-[a-z-]+\.sql$/.test(f)).sort()
+export const ownMigrations = Effect.fn('ownMigrations')(function* (): Effect.fn.Return<readonly string[], DiskRefused> {
+  return (yield* onDisk(() => readdir(folderOf()))).filter((f) => /^\d{3}-[a-z-]+\.sql$/.test(f)).sort()
 })
 export const migrate = Effect.fn('migrate')(function* (
   owner: string,
@@ -88,15 +90,13 @@ export const migrate = Effect.fn('migrate')(function* (
         'create table if not exists migration (name text primary key, print text not null, at timestamptz not null default now())',
       )
       const done = new Map(
-        Schema.decodeUnknownSync(Schema.Array(Done))(
-          (yield* client.query('select name, print from migration')).rows,
-        ).map((d) => [d.name, d.print]),
+        readDone((yield* client.query('select name, print from migration')).rows).map((d) => [d.name, d.print]),
       )
       const folder = folderOf(),
         own = yield* Effect.all(
           (yield* ownMigrations()).map((name) =>
             Effect.gen(function* () {
-              const text = yield* Effect.promise(() => readFile(`${folder}${name}`, 'utf8'))
+              const text = yield* onDisk(() => readFile(`${folder}${name}`, 'utf8'))
               return { name, text, print: createHash('sha256').update(text).digest('hex') }
             }),
           ),

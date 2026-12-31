@@ -53,7 +53,7 @@ export class AccessNews {
       if (this.#knownAt === undefined) yield* this.#subscribe(feed)
       if (this.#feed === feed) yield* asked(() => feed.pool.notify(feed.channel, probe.id))
     }).pipe(
-      Effect.catch((error) => {
+      Effect.catchTag('DatabaseError', (error) => {
         if (this.#cancelled(feed, error)) return Effect.void
         return Effect.andThen(this.#feed === feed ? this.#stop : Effect.void, Effect.fail(error))
       }),

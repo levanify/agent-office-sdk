@@ -33,11 +33,8 @@ interface Held {
 }
 const closed = (): DatabaseError => new DatabaseError({ message: 'Database closed', code: '' }),
   tooLong = (): DatabaseError => new DatabaseError({ message: 'Database admission timed out', code: '' })
-const reservedIn = async (pool: Bun.SQL, signal: AbortSignal): Promise<Bun.ReservedSQL> => {
-  const client = await pool.reserve({ signal })
-  if (signal.aborted) await client.release()
-  return client
-}
+const reservedIn = (pool: Bun.SQL, signal: AbortSignal): Promise<Bun.ReservedSQL> =>
+  pool.reserve({ signal }).then((client) => (signal.aborted ? client.release().then(() => client) : client))
 
 export class Sessions {
   readonly #open: () => Bun.SQL
@@ -60,7 +57,7 @@ export class Sessions {
       return {
         client,
         release: (broken: boolean) =>
-          asked(async () => (broken ? client.close() : client.release())).pipe(Effect.ensuring(this.#give(pool))),
+          asked(() => (broken ? client.close() : client.release())).pipe(Effect.ensuring(this.#give(pool))),
       }
     }),
   )

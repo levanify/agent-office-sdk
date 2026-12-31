@@ -14,6 +14,7 @@ import * as starting from '../deploy/start-server.ts'
 import { officeOf, peopleFrom, type Office } from './office.ts'
 import { promised } from './promised.ts'
 import { bucketFrom, type Bucket } from './storage.ts'
+import { asItCame } from '../store/db/trouble.ts'
 
 type Peopled<T> = Omit<T, 'people'> & { readonly people: (project: ProjectOptions) => People }
 export type StartOptions = Peopled<starting.StartOptions>
@@ -31,9 +32,9 @@ const whoFrom =
     Effect.suspend(() => peopleFrom(people(project)))
 const startedOf = ({ office, address }: starting.Started): Started => ({ office: officeOf(office), address })
 export const startServer = async ({ people, ...options }: StartOptions): Promise<Started> =>
-  startedOf(await Effect.runPromise(starting.startServer({ ...options, people: whoFrom(people) })))
+  startedOf(await Effect.runPromise(asItCame(starting.startServer({ ...options, people: whoFrom(people) }))))
 export const startLocally = async ({ people, ...options }: LocalOptions): Promise<Started> =>
-  startedOf(await Effect.runPromise(locally.startLocally({ ...options, people: whoFrom(people) })))
+  startedOf(await Effect.runPromise(asItCame(locally.startLocally({ ...options, people: whoFrom(people) }))))
 
 export const mustBeOwn = promised(databases.mustBeOwn)
 export const startLocalDatabase = promised(databases.startLocalDatabase)
@@ -43,7 +44,7 @@ export const joinedTypes = <Additional extends Served = never>(
   fontFolder: URL,
   additional?: (fonts: FontBook) => readonly Additional[],
   engine?: RustModule,
-) => Effect.runPromise(joining.joinedTypes(fontFolder, additional, engine))
+) => Effect.runPromise(asItCame(joining.joinedTypes(fontFolder, additional, engine)))
 
 const placeOf = ({ owner, beside, bucket }: PromisePlace): kept.PromisePlace => ({
   owner,

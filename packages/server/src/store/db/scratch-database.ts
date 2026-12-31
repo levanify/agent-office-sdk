@@ -1,11 +1,13 @@
 import type { DatabaseTrouble } from './trouble.ts'
 import { randomBytes } from 'node:crypto'
 import { Effect, Schema } from 'effect'
+import { ownData } from '@office/core'
 import { migrate, type OtherDatabase } from './migrate.ts'
-import { queries } from './postgres.ts'
+import { asked, queries } from './postgres.ts'
 import { postgres } from './open-pool.ts'
 
-const Row = Schema.Record(Schema.String, Schema.Unknown)
+const Row = Schema.Record(Schema.String, Schema.Unknown),
+  readRow = ownData(Row)
 export interface ScratchDatabase {
   readonly owner: string
   readonly password: string
@@ -15,6 +17,12 @@ export interface ScratchDatabase {
   ) => Effect.Effect<readonly (typeof Row.Type)[], DatabaseTrouble>
   readonly drop: Effect.Effect<void>
 }
+const closed = (pool: Bun.SQL): Effect.Effect<void> =>
+  Effect.catchTag(
+    asked(() => pool.close()),
+    'DatabaseError',
+    ({ cause }) => Effect.die(cause),
+  )
 export const scratchDatabase = Effect.fn('scratchDatabase')(function* (
   owner: string,
   password: string,
@@ -26,21 +34,21 @@ export const scratchDatabase = Effect.fn('scratchDatabase')(function* (
   const general = postgres(owner, 'verification', 1, report)
   const remove = queries(general)
     .query(`drop database if exists ${name} with (force)`)
-    .pipe(Effect.ensuring(Effect.promise(() => general.close())), Effect.asVoid)
+    .pipe(
+      Effect.ensuring(closed(general)),
+      Effect.asVoid,
+      Effect.catchTag('DatabaseError', () => Effect.void),
+    )
   yield* queries(general)
     .query(`create database ${name}`)
-    .pipe(Effect.onError(() => Effect.promise(() => general.close())))
-  yield* migrate(address.toString(), password).pipe(Effect.onError(() => Effect.ignore(remove)))
+    .pipe(Effect.onError(() => closed(general)))
+  yield* migrate(address.toString(), password).pipe(Effect.onError(() => remove))
   const pool = postgres(address.toString(), 'verification', 2, report),
     client = queries(pool)
   return {
     owner: address.toString(),
     password,
-    ask: (text, values = []) =>
-      Effect.map(client.query({ text, values }), ({ rows }) => rows.map((r) => Schema.decodeUnknownSync(Row)(r))),
-    drop: Effect.ensuring(
-      Effect.promise(() => pool.close()),
-      Effect.ignore(remove),
-    ),
+    ask: (text, values = []) => Effect.map(client.query({ text, values }), ({ rows }) => rows.map(readRow)),
+    drop: Effect.ensuring(closed(pool), remove),
   }
 })
