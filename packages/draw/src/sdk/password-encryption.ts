@@ -1,14 +1,6 @@
 import { refuse, type Refusal } from '@office/core'
-import {
-  BrokenXml,
-  LockedFile,
-  lockFile,
-  NotAnOfficeFile,
-  openLocked,
-  webCipher,
-  type FileCipher,
-  type WebCryptography,
-} from '@office/ooxml'
+import { Result } from 'effect'
+import { lockFile, unlockedFrom, webCipher, type FileCipher, type WebCryptography } from '@office/ooxml'
 import type { OfficeEncryption, ProtectionRequest } from './protected-office.ts'
 
 export interface PasswordKeeper<Key> {
@@ -21,13 +13,10 @@ const lockable = /\.(xlsx|xlsm|xltx|xltm|xlsb|docx|docm|dotx|dotm|pptx|pptm|potx
 export const takesPassword = (name: string): boolean => lockable.test(name)
 
 async function opened(cipher: FileCipher, file: Uint8Array, password: string): Promise<Uint8Array | Refusal> {
-  try {
-    return await openLocked(cipher, file, password)
-  } catch (problem) {
-    if (problem instanceof LockedFile) return refuse(problem.reason, problem.message)
-    if (problem instanceof NotAnOfficeFile || problem instanceof BrokenXml) return refuse('invalid', problem.message)
-    throw problem
-  }
+  const read = await unlockedFrom(cipher, file, password)
+  if (Result.isSuccess(read)) return read.success
+  const problem = read.failure
+  return refuse(problem._tag === 'LockedFile' ? problem.reason : 'invalid', problem.message)
 }
 export function passwordEncryption<Key>(keeper: PasswordKeeper<Key>): OfficeEncryption {
   const cipher = webCipher(keeper.crypto),
