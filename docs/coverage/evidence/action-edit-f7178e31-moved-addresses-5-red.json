@@ -1,0 +1,11 @@
+{
+  "id": "ACTION-EDIT",
+  "kind": "red",
+  "build": "f7178e313636a3f24cf3f24e61fc8a777aed10c6",
+  "run": "bun test --timeout=120000 packages/checks/src/server/moved-addresses.test.ts",
+  "fixture": "E03 never gives the numbers of one chart in a document to another [cap:ACTION-EDIT]",
+  "expected": "expect(",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n  {\n-   \"message\": StringContaining \"chart 2 was\",\n-   \"refused\": \"changed_since\",\n+   \"alsoChanged\": [],\n+   \"change\": \"h_8xe7C15XkRihY61xnUCcrI\",\n+   \"changes\": [\n+     {\n+       \"place\": \"paragraph 3\",\n+       \"wrote\": true,\n+     },\n+   ],\n+   \"errors\": [],\n+   \"generation\": \"g1\",\n+   \"request\": \"q_yeGsi7ZKlQjwVdcjbQmfXH\",\n+   \"revision\": 6,\n+   \"seen\": \"q_yeGsi7ZKlQjwVdcjbQmfXH.3\",\n+   \"status\": \"done\",\n  }\n\n- Expected  - 2\n+ Received  + 14",
+  "file": "packages/checks/src/server/moved-addresses.test.ts",
+  "title": "E03 never gives the numbers of one chart in a document to another [cap:ACTION-EDIT]"
+}

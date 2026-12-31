@@ -1,0 +1,11 @@
+{
+  "id": "ACTION-EDIT",
+  "kind": "red",
+  "build": "92933ae62e790fb686fbc6340df744cba328cc60",
+  "run": "bun test --timeout=120000 packages/checks/src/server/order-of-reads.test.ts",
+  "fixture": "E03 names both slides also when the newest read is not the newest change [cap:ACTION-EDIT]",
+  "expected": "expect(",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n- {\n-   \"message\": StringContaining \"and Cover (\",\n+ Refused {\n+   \"message\": \"Slide 1 is Revenue (p_QzjeYJa4BOehQ1acPN2QGp) in revision 3, which you sent, and p_9Bd9LOoo1vIPKhkB3XKqis in revision 4, which you read. Nothing changed. Use p_9Bd9LOoo1vIPKhkB3XKqis/Title 1 or p_QzjeYJa4BOehQ1acPN2QGp/Title 1, whichever you mean.\",\n+   \"old\": [],\n+   \"refused\": \"changed_since\",\n+   \"tryAgainIn\": undefined,\n  }\n\n- Expected  - 2\n+ Received  + 5",
+  "file": "packages/checks/src/server/order-of-reads.test.ts",
+  "title": "E03 names both slides also when the newest read is not the newest change [cap:ACTION-EDIT]"
+}

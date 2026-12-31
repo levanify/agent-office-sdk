@@ -1,0 +1,11 @@
+{
+  "id": "ACTION-EDIT",
+  "kind": "red",
+  "build": "92933ae62e790fb686fbc6340df744cba328cc60",
+  "run": "bun test --timeout=120000 packages/checks/src/server/order-of-reads.test.ts",
+  "fixture": "E03 saves what a person typed in the panel of a chat before the panel looked again [cap:ACTION-EDIT]",
+  "expected": "expect(",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n- {\n-   \"changes\": [\n-     {\n-       \"place\": \"Sheet1!B3\",\n-     },\n-   ],\n-   \"status\": \"done\",\n+ Refused {\n+   \"message\": \"Sheet1!B2 is another cell in revision 1, which you sent, than in revision 2, which you read. Nothing changed. Send the revision that you mean.\",\n+   \"old\": [],\n+   \"refused\": \"changed_since\",\n+   \"tryAgainIn\": undefined,\n  }\n\n- Expected  - 7\n+ Received  + 5",
+  "file": "packages/checks/src/server/order-of-reads.test.ts",
+  "title": "E03 saves what a person typed in the panel of a chat before the panel looked again [cap:ACTION-EDIT]"
+}

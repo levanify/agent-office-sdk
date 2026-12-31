@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- An edit is refused if somebody moved the slide, paragraph, chart or cell that its address meant, also in a formula, and the reply says once where places are now.
+
 ## 0.2.1
 
 ### Fixed

@@ -1,0 +1,11 @@
+{
+  "id": "ACTION-EDIT",
+  "kind": "red",
+  "build": "f8ba1b1ae8ef042fb00887dc9075ef295127367d",
+  "run": "bun test --timeout=120000 packages/checks/src/server/shifted-targets.test.ts",
+  "fixture": "E03 does not let two parallel reads of different orders decide the same number [cap:ACTION-EDIT]",
+  "expected": "expect(",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n  {\n-   \"refused\": \"changed_since\",\n+   \"alsoChanged\": [],\n+   \"change\": \"h_U84kzkMlnK5w9zPdPYiLVa\",\n+   \"changes\": [\n+     {\n+       \"place\": \"Slide 2/Title 1\",\n+       \"text\": \"Wrong\",\n+       \"wrote\": true,\n+     },\n+   ],\n+   \"errors\": [],\n+   \"generation\": \"g1\",\n+   \"request\": \"q_zRTyzuXyIo6unpRTpcE7L1\",\n+   \"revision\": 3,\n+   \"seen\": \"q_zRTyzuXyIo6unpRTpcE7L1.3\",\n+   \"status\": \"done\",\n  }\n\n- Expected  - 1\n+ Received  + 15",
+  "file": "packages/checks/src/server/shifted-targets.test.ts",
+  "title": "E03 does not let two parallel reads of different orders decide the same number [cap:ACTION-EDIT]"
+}
