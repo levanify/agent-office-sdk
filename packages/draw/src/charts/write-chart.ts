@@ -6,6 +6,7 @@ import { isStock } from './chart-spec.ts'
 import type { ChartSpec, Dots, Group, Legend, Line, Rows } from './chart-spec.ts'
 import { declared, putExtension } from './extensions.ts'
 import { memoryElement } from './memory.ts'
+import { directedErrors } from './series-analysis.ts'
 import { holdsWords, layoutOf, type SeriesRefs } from './table-layout.ts'
 import { axesElements, joinedTo, titleElement } from './write-axis.ts'
 import { labelData, nameData, numberData, textData } from './write-data.ts'
@@ -88,7 +89,9 @@ function groupElement(g: Group, rows: Rows, writing: Writing): Element {
         ? undefined
         : value('c:grouping', bars && g.stack === 'none' ? 'clustered' : stacks[g.stack]),
       isStock(g.kind) ? undefined : value('c:varyColors', g.varied),
-      ...g.series.map((s) => lineElement(s, rule, rows, writing)),
+      ...g.series.map((s) =>
+        lineElement(g.kind === 'bar' ? { ...s, kept: directedErrors(s.kept, undefined) } : s, rule, rows, writing),
+      ),
       g.gap === undefined ? undefined : value('c:gapWidth', g.gap),
       g.overlap === undefined ? undefined : value('c:overlap', g.overlap),
       ...g.kept,
@@ -113,7 +116,7 @@ function plotElements(spec: ChartSpec, writing: Writing): readonly Element[] {
     case 'axes':
       return [
         ...plot.groups.map((g) => groupElement(g, plot.rows, writing)),
-        ...axesElements(plot.first, 'first'),
+        ...axesElements(plot.first, 'first', plot.second !== undefined),
         ...(plot.second === undefined ? [] : axesElements(plot.second, 'second')),
       ]
     case 'dots': {
@@ -121,7 +124,7 @@ function plotElements(spec: ChartSpec, writing: Writing): readonly Element[] {
       const group = assembled(rule.element, rule.element, [
         plot.sized ? undefined : value('c:scatterStyle', plot.style),
         value('c:varyColors', plot.varied),
-        ...plot.series.map((s) => dotsElement(s, rule, writing)),
+        ...plot.series.map((s) => dotsElement({ ...s, kept: directedErrors(s.kept, 'y') }, rule, writing)),
         plot.scale === undefined ? undefined : value('c:bubbleScale', plot.scale),
         ...plot.kept,
       ])

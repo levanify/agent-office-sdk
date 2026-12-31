@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DECK-SET-CHART-DATA",
+  "kind": "red",
+  "build": "8b50626fe030e0fc8ec19503fbccd694bc3cee5c",
+  "run": "bun test --timeout=120000 packages/checks/src/decks/chart-replacement-notes.test.ts",
+  "fixture": "D12 keeps range identity through a rename and reports a link lost from one of two series [cap:CMD-DECK-SET-CHART-DATA]",
+  "expected": "expect(",
+  "actual": "AssertionError: expect(received).toContain(expected)\n\nExpected to contain: \"North\"\nReceived: \"\"",
+  "file": "packages/checks/src/decks/chart-replacement-notes.test.ts",
+  "title": "D12 keeps range identity through a rename and reports a link lost from one of two series [cap:CMD-DECK-SET-CHART-DATA]"
+}

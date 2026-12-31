@@ -1,0 +1,11 @@
+{
+  "id": "TC03",
+  "kind": "red",
+  "build": "b78ec98bf2a434a64c9a0fd0b121214c51b08cd5",
+  "run": "bun test --timeout=120000 packages/checks/src/decks/chart-data-read.test.ts",
+  "fixture": "H14 retains both coordinates when two dots share x [cap:TC03]",
+  "expected": "expect(",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: \"read\"\nReceived: \"There is nothing at \"Chart data of Slide 1/Sales\". This deck has 1 slides. Name one, such as \"Slide 1\", or a shape on it, such as \"Slide 1/Title 1\"\"",
+  "file": "packages/checks/src/decks/chart-data-read.test.ts",
+  "title": "H14 retains both coordinates when two dots share x [cap:TC03]"
+}

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.1
+
+### Fixed
+
+- Error bars on horizontal bars run along the bars in PowerPoint, too, also when the chart had another kind before. Before, they stood upright there and squeezed the bars. The next change to a chart that was saved that way repairs it.
+- Hiding a value scale of a chart with two scales keeps its bars and lines at their height in PowerPoint. The same holds when a line with its own scale is added.
+- The warning that new words cover old ones looks at the place where the words are drawn, also when they are centred or right-aligned.
+- Replacing the data of a slide chart now reports numbers, series and workbook links that the edit removed.
+- An agent that reads a slide chart is told when figures are rounded, scaled or hidden, and can ask for the exact ones.
+
 ## 0.2.0
 
 From this release on, versions are plain numbers. It is 0.2.0 because the files of the betas already used 0.1.0 to 0.1.10. It updates 0.1.0-beta.5 to beta.11 in place, as the [guide](docs/guide/run-it.md#update) says.

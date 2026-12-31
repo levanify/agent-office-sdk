@@ -1,0 +1,11 @@
+{
+  "id": "TC03",
+  "kind": "red",
+  "build": "e3302c10808997f72d8757530f7f0dfa9bdba995",
+  "run": "bun test --timeout=120000 packages/checks/src/decks/financial-chart-inputs.test.ts",
+  "fixture": "H14 returns original steps and total rows instead of calculated columns [cap:TC03]",
+  "expected": "expect(",
+  "actual": "AssertionError: expect(received).toContain(expected)\n\nExpected to contain: \"Chart data of Slide 1/Sales\"\nReceived: \"A bridge chart\\nLabel | Step | Is a total\\nDay 1 | 10.1 | yes\\nDay 2 | -3.0 | \\nDay 3 | 7.1 | yes\\nDay 4 | 2.0 | \\nDay 5 | 9.1 | yes\\nThe total \\\"Day 3\\\" is calculated from the other bars. The source cell is blank.\\nThe total \\\"Day 5\\\" is calculated from the other bars. The source cell is blank.\"",
+  "file": "packages/checks/src/decks/financial-chart-inputs.test.ts",
+  "title": "H14 returns original steps and total rows instead of calculated columns [cap:TC03]"
+}

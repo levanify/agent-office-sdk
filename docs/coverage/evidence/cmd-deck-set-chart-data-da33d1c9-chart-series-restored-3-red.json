@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DECK-SET-CHART-DATA",
+  "kind": "red",
+  "build": "da33d1c9f07f4972c0408547dc5b832c41a95af5",
+  "run": "bun test --timeout=120000 packages/checks/src/decks/chart-series-restored.test.ts",
+  "fixture": "D12 distinguishes a restored workbook link from the same number typed in its place [cap:CMD-DECK-SET-CHART-DATA]",
+  "expected": "expect(",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n- []\n+ [\n+   \"Slide 1/Sales: Removed series North\",\n+   \"Slide 1/Sales: Removed 1 workbook link: North from Model!B2. To keep links, send the ranges instead of the displayed values\",\n+ ]\n\n- Expected  - 1\n+ Received  + 4",
+  "file": "packages/checks/src/decks/chart-series-restored.test.ts",
+  "title": "D12 distinguishes a restored workbook link from the same number typed in its place [cap:CMD-DECK-SET-CHART-DATA]"
+}

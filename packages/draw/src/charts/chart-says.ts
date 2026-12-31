@@ -1,3 +1,4 @@
+import { roundsNumber } from '../locale/number-format.ts'
 import { analysisOf } from './series-analysis.ts'
 import { axisNotes, missingNotes } from './axis-says.ts'
 import { leftOutOnLog } from './change-axis.ts'
@@ -6,7 +7,7 @@ import { barSpacing, percentageBase } from './chart-scales.ts'
 import { clustered, drawnAs } from './chart.ts'
 import type { ChartSpec, Dots, Line } from './chart-spec.ts'
 import { clusterSpacing } from './defaults.ts'
-import { derivedNumbers } from './derived.ts'
+import { derivedNumbers, givenLines } from './derived.ts'
 import { bridgeValues, givenTo, type BridgeValues } from './finance-data.ts'
 import { gaugeFault, gaugeValues } from './gauge-values.ts'
 import { nameOf, shownSeries } from './find-in-chart.ts'
@@ -232,4 +233,54 @@ export function chartSays(chart: Chart, { original = false }: { readonly origina
     more: Math.max(0, keys.length - mostRows),
     notes: notesOn(chart, hidden, original, bridge),
   }
+}
+
+function roundedAt(data: Line['values'], i: number): boolean {
+  const value = data.values[i]
+  return typeof value === 'number' && roundsNumber(value, formatAt(data, i) ?? 'General')
+}
+function inputSeries(spec: ChartSpec) {
+  const own = givenTo(spec.finance)
+  if (own !== undefined) return own
+  const lines = givenLines(spec)
+  return (spec.pareto === undefined ? lines : lines.slice(0, 1)).map((s, n) => ({ name: nameOf(s, n), data: s.values }))
+}
+
+export function hasRoundedInput({ spec }: Chart): boolean {
+  const { plot } = spec
+  if (plot.kind !== 'dots')
+    return inputSeries(spec).some(({ data }) => data.values.slice(0, mostRows).some((_, i) => roundedAt(data, i)))
+  let left = mostRows
+  for (const s of plot.series) {
+    for (let i = 0; i < s.keys.length; i++) {
+      if (left-- <= 0) return false
+      if (roundedAt(s.x, i) || roundedAt(s.y, i) || (s.size !== undefined && roundedAt(s.size, i))) return true
+    }
+  }
+  return false
+}
+
+export function chartInputs({ spec }: Chart): string {
+  const { plot, finance } = spec
+  const source = 'chart'
+  if (plot.kind === 'dots')
+    return JSON.stringify({
+      source,
+      series: plot.series.map((s, n) => ({
+        name: nameOf(s, n),
+        x: s.x.values,
+        y: s.y.values,
+        size: s.size?.values,
+        texts: s.labels?.cells?.texts,
+      })),
+    })
+  const { labels, keys } = plot.rows
+  return JSON.stringify({
+    source,
+    labels: labels.levels[0] ?? null,
+    ...(labels.levels.length > 1 ? { levels: labels.levels, outerLabels: labels.levels.slice(1).reverse() } : {}),
+    series: inputSeries(spec).map(({ name, data }) => ({ name, values: data.values })),
+    totals:
+      finance?.kind === 'bridge' ? keys.flatMap((key, i) => (finance.totals.includes(key) ? [i + 1] : [])) : undefined,
+  })
 }

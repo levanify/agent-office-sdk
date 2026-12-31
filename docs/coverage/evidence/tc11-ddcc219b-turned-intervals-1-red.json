@@ -1,0 +1,11 @@
+{
+  "id": "TC11",
+  "kind": "red",
+  "build": "ddcc219bf51c409205da7985305090bda9fe4a3d",
+  "run": "bun test --timeout=120000 packages/checks/src/charts/turned-intervals.test.ts",
+  "fixture": "D12 turns the error bars along with a chart that becomes horizontal bars or points [cap:TC11]",
+  "expected": "expect(",
+  "actual": "AssertionError: expect(received).not.toContain(expected)\n\nExpected to not contain: \"c:errDir\"\nReceived: \"<c:errBars><c:errDir val=\\\"y\\\"/><c:errBarType val=\\\"both\\\"/><c:errValType val=\\\"fixedVal\\\"/><c:val val=\\\"10\\\"/></c:errBars>\"",
+  "file": "packages/checks/src/charts/turned-intervals.test.ts",
+  "title": "D12 turns the error bars along with a chart that becomes horizontal bars or points [cap:TC11]"
+}
