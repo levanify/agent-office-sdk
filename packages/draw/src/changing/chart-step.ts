@@ -24,7 +24,7 @@ import {
   type ChartFiles,
   type Replacing,
 } from '../charts/chart-files.ts'
-import { chartReasons, type Chart } from '../charts/chart.ts'
+import { chartReasons, linesOf, type Chart } from '../charts/chart.ts'
 import type { Source } from '../charts/chart-spec.ts'
 import type { House } from '../charts/defaults.ts'
 import { type CellBlock, ChartSeat, wholeChart, type HasCharts, type WritesCharts } from '../charts/has-charts.ts'
@@ -190,12 +190,27 @@ export function chartReplies(
 export function chartReply(before: ChartFiles, now: ChartFiles, name: string, extra?: ExtraNotes): readonly string[] {
   const was = openChart(before),
     is = openChart(now)
-  return was.kind === 'kept' || is.kind === 'kept'
-    ? []
-    : [
-        ...axisReply(was.chart.spec, is.chart.spec).map((note) => `${name === '' ? 'The chart' : name}: ${note}`),
-        ...(extra?.(was.chart.spec, is.chart.spec) ?? []),
-      ]
+  if (was.kind === 'kept' || is.kind === 'kept') return []
+  const { finance } = was.chart.spec,
+    { plot } = is.chart.spec,
+    lostTotals: string[] = []
+  if (finance?.kind === 'bridge' && finance.totals.length > 0 && is.chart.spec.finance?.kind !== 'bridge') {
+    lostTotals.push('The new chart no longer marks which rows are totals.')
+    if (plot.kind !== 'dots') {
+      const line = linesOf(is.chart.spec).find((l) => l.number === finance.parts.total)
+      const missing = finance.totals
+        .map((key) => plot.rows.keys.indexOf(key))
+        .filter((i) => i >= 0 && line?.values.values[i] === null)
+      if (missing.length > 0)
+        lostTotals.push('The new chart has no value at former total rows ' + missing.map((i) => i + 1).join(', ') + '.')
+    }
+  }
+  return [
+    ...[...axisReply(was.chart.spec, is.chart.spec), ...lostTotals].map(
+      (note) => `${name === '' ? 'The chart' : name}: ${note}`,
+    ),
+    ...(extra?.(was.chart.spec, is.chart.spec) ?? []),
+  ]
 }
 export const oldLinks = (file: HasCharts, at: string): ChartStep['links'] =>
   linksOf(file, at).map((l) => ({ id: l.id }))
