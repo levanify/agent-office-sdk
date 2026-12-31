@@ -1,4 +1,5 @@
-import { Schema, SchemaGetter } from 'effect'
+import * as Schema from 'effect/Schema'
+import * as SchemaGetter from 'effect/SchemaGetter'
 
 export const turnedInto = <S extends Schema.Top, T>(from: S, make: (value: S['Type']) => T) =>
   from.pipe(

@@ -1,4 +1,4 @@
-import { Schema } from 'effect'
+import * as Schema from 'effect/Schema'
 import { giving } from './action.ts'
 const coordinate = Schema.Finite.check(Schema.isGreaterThanOrEqualTo(-100000), Schema.isLessThanOrEqualTo(100000))
 export const shapePath = Schema.optional(

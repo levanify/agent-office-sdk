@@ -1,4 +1,4 @@
-import { Schema } from 'effect'
+import * as Schema from 'effect/Schema'
 import { taking, giving, word } from './action.ts'
 const limits = { characters: 512, tokens: 128, parameters: 8 } as const
 const identifier = Schema.String.check(Schema.isPattern(/^[A-Za-z][A-Za-z0-9]{0,23}$/))

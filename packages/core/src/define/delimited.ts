@@ -1,4 +1,4 @@
-import { Schema } from 'effect'
+import * as Schema from 'effect/Schema'
 import { taking } from './action.ts'
 
 const encoding = Schema.Literals(['utf-8', 'utf-16le']).annotate({

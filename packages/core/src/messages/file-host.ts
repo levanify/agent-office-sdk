@@ -1,4 +1,4 @@
-import type { Schema } from 'effect'
+import type * as Schema from 'effect/Schema'
 import type { Attempt } from '../changes/open-artifact.ts'
 import type { RawEdit } from '../define/edit.ts'
 import type { Lost } from '../changes/local-copy.ts'

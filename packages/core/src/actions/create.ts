@@ -1,5 +1,5 @@
 import { delimitedInput } from '../define/delimited.ts'
-import { Schema } from 'effect'
+import * as Schema from 'effect/Schema'
 import { taking, writes } from '../define/action.ts'
 import { basis, callId, id, version } from '../define/fields.ts'
 import { kinds } from '../define/file-formats.ts'

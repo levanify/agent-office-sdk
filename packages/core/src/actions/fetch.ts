@@ -1,5 +1,5 @@
 import { cellFind, filterView, duplicateKeys, splitFields } from '../define/sheet-requests.ts'
-import { Schema } from 'effect'
+import * as Schema from 'effect/Schema'
 import { byDefault } from '../define/by-default.ts'
 import { reads, taking } from '../define/action.ts'
 import { basis, id, page, version } from '../define/fields.ts'

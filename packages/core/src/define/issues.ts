@@ -1,4 +1,7 @@
-import { Option, Schema, SchemaAST, SchemaTransformation } from 'effect'
+import * as Option from 'effect/Option'
+import * as Schema from 'effect/Schema'
+import * as SchemaAST from 'effect/SchemaAST'
+import * as SchemaTransformation from 'effect/SchemaTransformation'
 import {
   choicesOf,
   isClosed,

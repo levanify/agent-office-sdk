@@ -1,4 +1,5 @@
-import { SchemaAST, type Schema } from 'effect'
+import * as SchemaAST from 'effect/SchemaAST'
+import type * as Schema from 'effect/Schema'
 import {
   choicesOf,
   isClosed,

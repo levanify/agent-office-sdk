@@ -1,4 +1,4 @@
-import { Schema } from 'effect'
+import * as Schema from 'effect/Schema'
 import { ownData } from './own-data.ts'
 import { Place, record, type Permanent } from './ids.ts'
 const readPlace = ownData(Place)

@@ -1,4 +1,6 @@
-import { Result, Schema, SchemaIssue } from 'effect'
+import * as Result from 'effect/Result'
+import * as Schema from 'effect/Schema'
+import * as SchemaIssue from 'effect/SchemaIssue'
 
 export function ownData<S extends Schema.ConstraintDecoder<unknown>>(schema: S): (stored: unknown) => S['Type'] {
   const read = Schema.decodeUnknownResult(schema, { errors: 'all' })

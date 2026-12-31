@@ -1,4 +1,4 @@
-import type { SchemaIssue } from 'effect'
+import type * as SchemaIssue from 'effect/SchemaIssue'
 import { otherForm } from './own-data.ts'
 import { refuse, type Refusal } from './refusal.ts'
 

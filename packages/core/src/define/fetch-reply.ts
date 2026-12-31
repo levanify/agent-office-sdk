@@ -3,7 +3,7 @@ import { addInFormulas, macroModules, modelChecks } from './workbook-findings.ts
 import { traceSources } from './trace-sources.ts'
 import { registeredFunction } from './registered-function.ts'
 import { namedFunction } from './named-function.ts'
-import { Schema } from 'effect'
+import * as Schema from 'effect/Schema'
 import { presentation, presentationStates, showFields } from './presentation.ts'
 import { forms, giving, word } from './action.ts'
 import { viewOfPart } from './view-of-part.ts'

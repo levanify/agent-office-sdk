@@ -1,4 +1,4 @@
-import { Schema } from 'effect'
+import * as Schema from 'effect/Schema'
 import { giving, word } from './action.ts'
 const pathPoint = giving({ x: Schema.Finite, y: Schema.Finite })
 const clipSettings = {

@@ -1,4 +1,4 @@
-import { Schema } from 'effect'
+import * as Schema from 'effect/Schema'
 import { giving, word } from './action.ts'
 const share = Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(1))
 const ink = { colour: Schema.String.check(Schema.isPattern(/^#[a-fA-F0-9]{6}$/)), opacity: share }

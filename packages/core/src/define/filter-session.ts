@@ -1,4 +1,4 @@
-import { Schema } from 'effect'
+import * as Schema from 'effect/Schema'
 import { oneBy } from './one-by.ts'
 import { taking, giving } from './action.ts'
 import { id, version } from './fields.ts'

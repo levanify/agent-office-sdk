@@ -1,4 +1,4 @@
-import { Schema } from 'effect'
+import * as Schema from 'effect/Schema'
 import { oneBy } from './one-by.ts'
 import { giving } from './action.ts'
 const id = Schema.String.check(Schema.isMinLength(1))

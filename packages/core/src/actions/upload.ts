@@ -1,4 +1,4 @@
-import { Schema } from 'effect'
+import * as Schema from 'effect/Schema'
 import { giving, taking, writes } from '../define/action.ts'
 import { answer, basis, callId, id } from '../define/fields.ts'
 

@@ -1,4 +1,5 @@
-import { Result, Schema } from 'effect'
+import * as Result from 'effect/Result'
+import * as Schema from 'effect/Schema'
 import { oneBy } from './one-by.ts'
 import { readAs } from './read-as.ts'
 import { giving, word } from './action.ts'

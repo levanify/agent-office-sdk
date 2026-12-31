@@ -1,4 +1,4 @@
-import { Schema } from 'effect'
+import * as Schema from 'effect/Schema'
 import { listOf, told, ChangeId, RequestId, Revision } from '../define/ids.ts'
 import { Touch } from '../define/place.ts'
 

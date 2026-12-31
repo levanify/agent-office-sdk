@@ -1,6 +1,6 @@
 import { mergeOutput } from './merge-job.ts'
 import { pdfOutput } from './pdf-job.ts'
-import { Schema } from 'effect'
+import * as Schema from 'effect/Schema'
 import { forms, giving, word } from './action.ts'
 import { answer, id, next, staleNumbers } from './fields.ts'
 

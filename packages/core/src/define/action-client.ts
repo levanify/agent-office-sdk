@@ -1,4 +1,5 @@
-import { Result as Read, Schema } from 'effect'
+import * as Read from 'effect/Result'
+import * as Schema from 'effect/Schema'
 import { ownData } from './own-data.ts'
 import { readAs } from './read-as.ts'
 import { problemWith } from './input-problem.ts'

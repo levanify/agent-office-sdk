@@ -1,7 +1,7 @@
 import { oneBy } from '../define/one-by.ts'
 import { filterCommand, filterScreen } from '../define/filter-session.ts'
 import { foldCommand, foldScreen } from '../define/fold-session.ts'
-import { Schema } from 'effect'
+import * as Schema from 'effect/Schema'
 import { forms, giving, taking, writes, word } from '../define/action.ts'
 import { answer, basis, callId, id, version } from '../define/fields.ts'
 import { presentation, presentationControl, presentationStates, screen } from '../define/presentation.ts'

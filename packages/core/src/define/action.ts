@@ -1,4 +1,4 @@
-import { Schema } from 'effect'
+import * as Schema from 'effect/Schema'
 import { exactly } from './exactly.ts'
 import { fixed } from './fixed.ts'
 import type { NonEmpty } from './ids.ts'

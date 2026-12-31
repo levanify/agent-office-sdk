@@ -1,4 +1,4 @@
-import type { Brand } from 'effect'
+import type * as Brand from 'effect/Brand'
 import type { Lasting } from './ids.ts'
 
 type Branded = { readonly [Key in keyof Brand.Brand<'any'>]: object }

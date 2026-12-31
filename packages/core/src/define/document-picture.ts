@@ -1,4 +1,4 @@
-import { Schema } from 'effect'
+import * as Schema from 'effect/Schema'
 import { giving, word } from './action.ts'
 const edge = Schema.Finite
 export const documentPicture = giving({

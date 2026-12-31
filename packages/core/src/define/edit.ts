@@ -1,4 +1,5 @@
-import { Result, Schema } from 'effect'
+import * as Result from 'effect/Result'
+import * as Schema from 'effect/Schema'
 import { ownData } from './own-data.ts'
 import { readAs } from './read-as.ts'
 import type { MustBeReadonly, MustBeRecordable } from './recordable.ts'

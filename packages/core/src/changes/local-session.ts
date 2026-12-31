@@ -1,4 +1,4 @@
-import { Result } from 'effect'
+import * as Result from 'effect/Result'
 import { readAs } from '../define/read-as.ts'
 import type { Context, InputOf, RawEdit } from '../define/edit.ts'
 import { editBatch, version } from '../define/fields.ts'

@@ -1,5 +1,5 @@
 import { cellAppearance } from './cell-appearance.ts'
-import { Schema } from 'effect'
+import * as Schema from 'effect/Schema'
 import { giving } from './action.ts'
 
 const dimension = Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0))

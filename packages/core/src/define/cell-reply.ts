@@ -1,5 +1,5 @@
 import { evaluation } from './expression-steps.ts'
-import { Schema } from 'effect'
+import * as Schema from 'effect/Schema'
 import { forms, giving, word } from './action.ts'
 import { cellCalculation } from './cell-calculation.ts'
 

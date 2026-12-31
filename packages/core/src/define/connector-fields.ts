@@ -1,4 +1,4 @@
-import { Schema } from 'effect'
+import * as Schema from 'effect/Schema'
 import { giving } from './action.ts'
 
 const point = { x: Schema.Finite, y: Schema.Finite }

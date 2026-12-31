@@ -1,6 +1,6 @@
 import { tableCell, tableGrid } from './table-grid.ts'
 import { model3d } from './model-view.ts'
-import { Schema } from 'effect'
+import * as Schema from 'effect/Schema'
 import { shapePath } from './shape-path.ts'
 import { shapePaint } from './shape-paint.ts'
 import { giving, word } from './action.ts'

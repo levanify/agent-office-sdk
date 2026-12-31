@@ -1,4 +1,5 @@
-import { type Brand, Schema } from 'effect'
+import * as Schema from 'effect/Schema'
+import type * as Brand from 'effect/Brand'
 import { exactly } from './exactly.ts'
 
 const lasting: unique symbol = Symbol('lasting')

@@ -1,4 +1,5 @@
-import { Schema, type SchemaAST } from 'effect'
+import * as Schema from 'effect/Schema'
+import type * as SchemaAST from 'effect/SchemaAST'
 import { address } from './formats.ts'
 
 export interface Rule {

@@ -1,4 +1,4 @@
-import { Schema } from 'effect'
+import * as Schema from 'effect/Schema'
 import { address } from './formats.ts'
 import { giving, taking, word } from './action.ts'
 

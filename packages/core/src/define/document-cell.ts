@@ -1,4 +1,4 @@
-import { Schema } from 'effect'
+import * as Schema from 'effect/Schema'
 import { giving, word } from './action.ts'
 
 const colour = Schema.String.check(Schema.isPattern(/^#[0-9a-fA-F]{6}$/))

@@ -1,7 +1,7 @@
 import { listOf } from './ids.ts'
 import { oneBy } from './one-by.ts'
 import { pdfField } from './pdf-field.ts'
-import { Schema } from 'effect'
+import * as Schema from 'effect/Schema'
 import { giving } from './action.ts'
 import { calendarDate, isLocalTime } from './formats.ts'
 const imagePosition = giving({

@@ -1,4 +1,4 @@
-import { Schema } from 'effect'
+import * as Schema from 'effect/Schema'
 import { giving, word } from './action.ts'
 export const documentNote = giving({
   kind: word(['footnote', 'endnote']),

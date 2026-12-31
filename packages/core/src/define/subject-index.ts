@@ -1,4 +1,4 @@
-import { Schema } from 'effect'
+import * as Schema from 'effect/Schema'
 import { giving, word } from './action.ts'
 const level = Schema.Trim.check(Schema.isMinLength(1), Schema.isMaxLength(80), Schema.isPattern(/^[^"\\:\p{Cc}]+$/u))
 export const subjectLevels: Schema.Codec<readonly string[], readonly string[]> = Schema.Array(level).check(
