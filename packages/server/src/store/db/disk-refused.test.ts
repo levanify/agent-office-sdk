@@ -7,7 +7,7 @@ import { filesOnDisk as forPromises, outsideListIn as listForPromises } from '..
 import { promised } from '../../promises/promised.ts'
 import { outsideListIn } from './outside-list.ts'
 import { filesOnDisk } from './stored-file.ts'
-import { DiskRefused, isClash, onDisk } from './trouble.ts'
+import { asItCame, DiskRefused, isClash, onDisk } from './trouble.ts'
 
 const fullDisk = (): Error => Object.assign(new Error('ENOSPC: no space left on device, write'), { code: 'ENOSPC' })
 
@@ -24,6 +24,8 @@ it('V02 gives a program with promises the error of the disk itself', async () =>
   const full = fullDisk()
   await expect(promised(() => onDisk(() => Promise.reject(full)))()).rejects.toBe(full)
   expect(await promised(() => onDisk(() => Promise.resolve('here')))()).toBe('here')
+  const neverFails: Effect.Effect<string> = asItCame(onDisk(() => Promise.resolve('here')))
+  expect(await Effect.runPromise(neverFails)).toBe('here')
 })
 it('V02 names the disk in every step of the files and of the list outside, and keeps its own error for promises', async () => {
   const folder = await mkdtemp(join(tmpdir(), 'office-disk-'))

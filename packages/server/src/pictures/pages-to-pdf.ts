@@ -1,7 +1,7 @@
 import { Effect } from 'effect'
 import type { FontBook, Pages } from '@office/draw'
 import PDFDocument from 'pdfkit'
-import { mediaIn, readyPictures, pictureNotes, type Drawn, type ReadyPicture } from './drawn-pictures.ts'
+import { drawing, mediaIn, readyPictures, pictureNotes, type Drawn, type ReadyPicture } from './drawn-pictures.ts'
 import { PdfPainter, type Cutting } from './pdf-painter.ts'
 import { PdfPlaces } from './pdf-places.ts'
 
@@ -48,7 +48,7 @@ export const pagesToPdf = Effect.fn('pagesToPdf')(function* (
     if (page === undefined) continue
     const wanted = [...mediaIn(page.instructions)].filter((name) => !names.has(name))
     for (const name of wanted) names.add(name)
-    if (wanted.length > 0) cutter ??= (yield* Effect.promise(() => import('./cut-picture.ts'))).cutterFor(fonts)
+    if (wanted.length > 0) cutter ??= (yield* drawing(() => import('./cut-picture.ts'))).cutterFor(fonts)
     for (const [name, picture] of yield* readyPictures(pages, wanted, fonts)) pictures.set(name, picture)
     for (const note of page.notExact) notExact.add(note)
     document.addPage({ size: [page.width, page.height], margin: 0 })

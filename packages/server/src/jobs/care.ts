@@ -1,4 +1,4 @@
-import { Effect, Stream } from 'effect'
+import { DateTime, Effect, Stream } from 'effect'
 import type { Trouble } from '../artifacts/trouble.ts'
 import { isRefusal, type Refusal } from '@office/core'
 import { renewEntries } from '../artifacts/entries.ts'
@@ -25,8 +25,7 @@ import { aside } from '../store/together/going.ts'
 import { Lane } from './lane.ts'
 
 const inBin = 30,
-  atOnce = 100,
-  day = 86_400_000
+  atOnce = 100
 const kinds: readonly string[] = [
   'refresh links',
   'refresh search',
@@ -64,7 +63,8 @@ const cleanUp = Effect.fn('cleanUp')(function* (work: Work): Effect.fn.Return<vo
   )
 })
 const removeLostFiles = Effect.fn('removeLostFiles')(function* (work: Work): Effect.fn.Return<void, Trouble> {
-  yield* work.world.files.writtenBefore(work.asking.organisation, new Date(Date.now() - day)).pipe(
+  const yesterday = DateTime.toDateUtc(DateTime.subtract(yield* DateTime.now, { days: 1 }))
+  yield* work.world.files.writtenBefore(work.asking.organisation, yesterday).pipe(
     Stream.grouped(1_000),
     Stream.runForEach((some) => drop(work, some)),
   )
@@ -82,7 +82,7 @@ const emptyBin = Effect.fn('emptyBin')(function* (work: Work): Effect.fn.Return<
     for (const table of [snapshot.forget, reviewItem.forget, draftFile.forget, change.forget])
       yield* work.tx.tell(table, about)
     if ((yield* work.tx.tell(artifact.forget, { id })) !== 1)
-      throw new Error(`${id} could not be taken out of the bin for good`)
+      return yield* Effect.die(new Error(`${id} could not be taken out of the bin for good`))
   }
   while ((yield* work.tx.tell(folder.forget, { days: inBin })) > 0);
   if (due.length === atOnce)
@@ -143,7 +143,7 @@ const carryOut = Effect.fn('carryOut')(function* (work: Work, taken: Taken): Eff
       yield* tx.tell(draft.closeOld, {})
       break
     default:
-      throw new Error(`There is no work called ${what}`)
+      return yield* Effect.die(new Error(`There is no work called ${what}`))
   }
   return true
 })
@@ -151,7 +151,7 @@ const carryOut = Effect.fn('carryOut')(function* (work: Work, taken: Taken): Eff
 export class Care {
   readonly #database: Database
   readonly #keeper: Keeper
-  readonly #lane: Lane
+  readonly #lane: Lane<Trouble>
   constructor(database: Database, keeper: Keeper) {
     this.#database = database
     this.#keeper = keeper
@@ -168,6 +168,6 @@ export class Care {
       const open: Opener = (run) =>
         this.#database.onWith(taken, (tx) => run(tx, { organisation: taken.organisation_id, who: undefined }))
       const done = yield* this.#keeper.work(open, [], (work) => carryOut(work, taken))
-      if (isRefusal(done)) throw new Error(`The work "${taken.what}" was refused: ${done.refused}`)
+      if (isRefusal(done)) return yield* Effect.die(new Error(`The work "${taken.what}" was refused: ${done.refused}`))
     })
 }
