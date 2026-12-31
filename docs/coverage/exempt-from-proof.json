@@ -1384,7 +1384,7 @@
     },
     {
       "path": "packages/server/src/artifacts/marks.ts",
-      "digest": "24afad3d90bb07d898042a1d82616742b7e73779601fc27362b7bd889bdac3b8",
+      "digest": "86f7eed74984c4f8c18ced3a8e905bb0bca148275fb573c000a8d1b06531e6ff",
       "reason": "rust-trial"
     },
     {
