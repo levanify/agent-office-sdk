@@ -5,7 +5,7 @@
 ### Fixed
 
 - A copied slide or slide chart is kept in the same form everywhere. When somebody copied a slide and changed the notes or the chart of the original at once, while a change of somebody else came in, their open page kept the copied part in another form than the server. The words and numbers were right, and nothing was lost.
-
+- A chart is drawn when one of its series has no numbers. Before, a grey box stood in its place. The empty series keeps its name in the legend and its place beside the columns, and a warning names it.
 
 ## 0.2.1
 
