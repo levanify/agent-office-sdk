@@ -80,18 +80,28 @@ function fewer(before: Inputs, after: Inputs, now: SeriesAfter) {
   const what = details.length === 0 ? '' : ' (' + details.join(', ') + ')'
   return [...changes, `${count}${what}. If that was not meant, undo and send all the data`]
 }
-function source(link: Link, now: SeriesAfter) {
-  return JSON.stringify([link.artifact, link.address, link.feeds?.part, link.feeds?.series.map(now)])
+function supplied({ feeds, artifact, address }: Link, now: SeriesAfter) {
+  if (feeds === undefined) return [{ piece: 'chart ' + JSON.stringify([artifact, address]), of: undefined }]
+  const { part, series, level } = feeds,
+    whole = part === 'table' || part === 'columns'
+  const each = series.map((id) => ({ piece: `${whole ? 'values' : part} ${now(id)}`, of: id }))
+  const heads =
+    part === 'table' ? ['labels'] : series.length === 0 ? [level === undefined ? part : `${part} ${level}`] : []
+  return [...heads.map((piece) => ({ piece, of: undefined })), ...each]
 }
 function disconnected(before: Inputs, old: readonly Link[], now: readonly Link[], current: SeriesAfter) {
-  const live = new Set(now.map((l) => source(l, (id) => id)))
-  const lost = old.filter((l) => !live.has(source(l, current)))
+  const live = new Set(now.flatMap((l) => supplied(l, (id) => id).map((s) => s.piece)))
+  const lost = old.flatMap((link) => {
+    const gone = supplied(link, current).filter((s) => !live.has(s.piece))
+    return gone.length === 0 ? [] : [{ link, gone }]
+  })
   if (lost.length === 0) return []
   const names = new Map(before.numbers.map((n, i) => [n, before.data.series[i]?.name?.text]))
-  const ranges = lost.map(({ feeds, address }) => {
-    const name = names.get(feeds?.series[0] ?? -1) ?? 'Chart'
-    const part = feeds?.part
-    const owner = part === 'labels' ? 'Category labels' : part === 'name' ? name + ' name' : name
+  const ranges = lost.map(({ link: { feeds, address }, gone }) => {
+    const name = names.get(gone.find((g) => g.of !== undefined)?.of ?? feeds?.series[0] ?? -1) ?? 'Chart'
+    const part = feeds?.part,
+      onlyLabels = part === 'labels' || (part === 'table' && gone.every((g) => g.of === undefined))
+    const owner = onlyLabels ? 'Category labels' : part === 'name' ? name + ' name' : name
     return `${owner} from ${address}`
   })
   return [
