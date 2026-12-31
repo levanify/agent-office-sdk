@@ -130,7 +130,8 @@ export function drawBars(
         )
       const flatStack = stacked && plot.flat,
         { backwards } = side.y.axis,
-        lengthwise = flatStack ? backwards : !forward,
+        empty = to === from && bar.to === bar.from,
+        lengthwise = !empty && (flatStack ? backwards : !forward),
         sideways = side.x.axis.backwards !== (flatStack && forward === backwards),
         mirrored = plot.flat ? { x: lengthwise, y: sideways } : { x: sideways, y: lengthwise }
       if (
