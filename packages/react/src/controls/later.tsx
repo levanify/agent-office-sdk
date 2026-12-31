@@ -1,3 +1,4 @@
+import { asked, beginWith } from '@office/draw/editor'
 import { useState, type ComponentType, type ReactNode } from 'react'
 import { oldPage, report } from '../connection/failure.ts'
 import { loadPageAgain } from '../hooks/load-page-again.ts'
@@ -15,14 +16,15 @@ export function DidNotArrive<Props extends object>({
   const [Found, setFound] = useState<ComponentType<Props> | undefined>(undefined),
     [trying, setTrying] = useState(false)
   if (Found !== undefined) return <Found {...given} />
-  const again = async (): Promise<void> => {
+  const again = (): void => {
     setTrying(true)
-    await load().then(
+    beginWith(
+      asked(load),
       (found) => {
         setFound(() => found)
       },
-      (error: unknown) => {
-        report(error, () => {
+      ({ cause }) => {
+        report(cause, () => {
           setTrying(false)
         })
       },
@@ -31,7 +33,7 @@ export function DidNotArrive<Props extends object>({
   const says = (
     <div className="ao-trouble" role="alert">
       <p>{oldPage().message}</p>
-      <button type="button" className="ao-press" data-look="main" disabled={trying} onClick={() => void again()}>
+      <button type="button" className="ao-press" data-look="main" disabled={trying} onClick={again}>
         Try again
       </button>
       <button type="button" className="ao-press" data-look="plain" onClick={loadPageAgain}>
