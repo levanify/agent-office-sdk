@@ -1,4 +1,3 @@
-import { Schema } from 'effect'
 import { Amount } from '@office/core'
 import { shownOfPixels, shownWidth } from '../model/column-width.ts'
 import type { Sheet } from '../model/workbook.ts'
@@ -38,17 +37,16 @@ export class LegacyLines {
       this.#hasHeight = true
       const twips = body.word(2)
       if (twips > mostTwips) badXls('Invalid default row height.')
-      this.#sheet.putPart('standardHeight', Schema.decodeUnknownSync(Amount)(twips / 20))
+      this.#sheet.putPart('standardHeight', Amount.make(twips / 20))
     }
   }
   finish(): void {
-    if (!this.#hasHeight)
-      this.#sheet.putPart('standardHeight', Schema.decodeUnknownSync(Amount)(legacyLimits.usualTwips / 20))
+    if (!this.#hasHeight) this.#sheet.putPart('standardHeight', Amount.make(legacyLimits.usualTwips / 20))
     const sheet = this.#sheet,
       { standardWidth } = sheet.parts,
       width = this.#standardWidth()
     if (width !== undefined && Math.abs(width - standardWidth) >= 0.005)
-      sheet.putPart('standardWidth', Schema.decodeUnknownSync(Amount)(width))
+      sheet.putPart('standardWidth', Amount.make(width))
     for (const body of this.#columns) this.#column(body)
     for (const body of this.#rows) this.#row(body)
     foldOutlines(sheet)

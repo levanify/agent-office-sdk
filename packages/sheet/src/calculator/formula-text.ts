@@ -1,4 +1,4 @@
-import { Result, Schema } from 'effect'
+import { Result } from 'effect'
 import { refuse, type Refusal } from '@office/core'
 import type { Area, Formula, FormulaPart, Reference, StoredFormula } from '../model/cell.ts'
 import { LastingFormula } from '../model/cell.ts'
@@ -214,7 +214,7 @@ export class FileFormulas {
   }
 }
 export function storeFormula(formula: Formula): StoredFormula {
-  const stored = { kind: formula.kind, text: Schema.decodeUnknownSync(LastingFormula)(writeStored(formula.parts)) }
+  const stored = { kind: formula.kind, text: LastingFormula.make(writeStored(formula.parts)) }
   return formula.area === undefined ? stored : { ...stored, area: formula.area }
 }
 export const loadFormula = ({ kind, text, area }: StoredFormula): Formula => ({ kind, parts: readStored(text), area })

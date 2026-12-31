@@ -13,7 +13,6 @@ import { xlsCalculation } from './xls-calculation.ts'
 import { Biff, records, texts, type Texts } from './xls-records.ts'
 import { readLegacySheet } from './xls-sheet.ts'
 import { LegacyStyles } from './xls-styles.ts'
-const readSheetId = Schema.decodeUnknownSync(SheetId)
 
 const mostLetters = 31,
   mostListed = 20
@@ -55,7 +54,7 @@ function directory(data: Biff) {
       if (!name.isWellFormed() || sheetNameProblem(name) !== undefined || used.has(name.toLowerCase()))
         badXls('Invalid or duplicate sheet name.')
       used.add(name.toLowerCase())
-      const sheet = new Sheet(readSheetId('w_' + (tabs.length + 1)), name, emptyParts())
+      const sheet = new Sheet(SheetId.make('w_' + (tabs.length + 1)), name, emptyParts())
       sheet.show(visibilities[body.byte(4)] ?? badXls('Invalid visibility.'))
       tabs.push({ sheet, start: body.long(0) })
     } else if (type === 0x22) date1904 = body.word(0) !== 0

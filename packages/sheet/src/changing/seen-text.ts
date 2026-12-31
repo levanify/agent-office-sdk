@@ -1,4 +1,4 @@
-import { Result, Schema } from 'effect'
+import { Result } from 'effect'
 import { readAs } from '@office/core'
 import { loadFormula, writeFormula } from '../calculator/formula-text.ts'
 import { columnLetters, writeBox } from '../model/address.ts'
@@ -31,10 +31,8 @@ function seen(book: WorkbookReader, sheet: SheetReader, value: unknown, name = '
     const all = value.map((v) => seen(book, sheet, v, name))
     return inNoOrder.has(name) ? all.map((n) => JSON.stringify(n)).sort() : all
   }
-  if (typeof value === 'number' && rowNames.has(name))
-    return sheet.rows.positionOf(Schema.decodeUnknownSync(RowKey)(value))
-  if (typeof value === 'number' && columnNames.has(name))
-    return sheet.columns.positionOf(Schema.decodeUnknownSync(ColumnKey)(value))
+  if (typeof value === 'number' && rowNames.has(name)) return sheet.rows.positionOf(RowKey.make(value))
+  if (typeof value === 'number' && columnNames.has(name)) return sheet.columns.positionOf(ColumnKey.make(value))
   if (typeof value === 'number' && widthNames.has(name)) return Math.round(value * 100) / 100
   if (typeof value === 'string' && (name === 'sheet' || name === 'source'))
     return book.sheets.find((s) => s.id === value)?.name ?? value

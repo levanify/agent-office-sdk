@@ -74,7 +74,7 @@ function written(row: RowKey, column: ColumnKey, result: Result | undefined): Re
   }
 }
 const scalar = (value: typeof Scalar.Encoded): typeof Scalar.Type =>
-  typeof value === 'number' ? Schema.decodeUnknownSync(Amount)(value) : Schema.decodeUnknownSync(Scalar)(value)
+  typeof value === 'number' ? Amount.make(value) : Schema.decodeUnknownSync(Scalar)(value)
 export function readBack([, , letter, value = null]: RecordedCell): Result | undefined {
   switch (letter) {
     case '-':

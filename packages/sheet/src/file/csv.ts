@@ -15,7 +15,9 @@ import { markedValue, shownText } from './what-leaves.ts'
 const most = { rows: 1_048_576, columns: 16_384 } as const,
   newline = '\r\n',
   mostFields = 20_000_000
-export class TooFarApart extends Schema.TaggedError<TooFarApart>()('TooFarApart', { message: Schema.String }) {}
+export class TooFarApart extends Schema.TaggedError<TooFarApart, { readonly brand: unique symbol }>()('TooFarApart', {
+  message: Schema.String,
+}) {}
 function selectedMark(settings: DelimitedOutput | undefined): DecimalMark | undefined {
   return settings === undefined ? undefined : { mark: settings.locale === 'de-DE' ? ',' : '.', grouping: true }
 }

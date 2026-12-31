@@ -1,4 +1,4 @@
-import { Result, Schema } from 'effect'
+import { Result } from 'effect'
 import { readAs, Amount, KeptXml, UserText, isRefusal, refuse, type Context, type Refusal } from '@office/core'
 import { child, element, isElement, withAttributes, withChildren, type Element } from '@office/ooxml'
 import {
@@ -45,7 +45,6 @@ import { changeShape, freeName, numberFor, numberOfShape, shapeAt, shownChoice, 
 import { chartReference, placeholderOf, textBodyOf, type ShapeView } from './shapes.ts'
 import { newShapeId, shapeAtAddress, slideAt } from './targets.ts'
 import { bodyText } from './text-body.ts'
-const readUserText = Schema.decodeUnknownSync(UserText)
 
 const partTypes = {
   workbook: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
@@ -74,7 +73,7 @@ const pointingAt = (chart: Element, name: string, id: string): Element =>
   )
 const sameBytes = (a: Uint8Array, b: Uint8Array): boolean =>
   a === b || (a.length === b.length && a.every((x, i) => x === b[i]))
-const amount = (n: number): Amount => Schema.decodeUnknownSync(Amount)(n),
+const amount = (n: number): Amount => Amount.make(n),
   seenTop = 'office:above'
 
 export class DeckCharts implements ChartWriter<string> {
@@ -156,9 +155,9 @@ export class DeckCharts implements ChartWriter<string> {
       ),
       top = topOf(tree)
     return {
-      at: readUserText(`${slide.id}/${id}`),
-      within: readUserText(slide.id),
-      name: readUserText(name),
+      at: UserText.make(`${slide.id}/${id}`),
+      within: UserText.make(slide.id),
+      name: UserText.make(name),
       x: amount(place.x),
       y: amount(place.y),
       width: amount(place.width),
@@ -193,9 +192,9 @@ export class DeckCharts implements ChartWriter<string> {
     if (place === undefined || shape === undefined || transform === undefined) return undefined
     const { x, y, width, height } = onSlide(readTransform(transform), shape.groups)
     return {
-      at: readUserText(at),
-      within: readUserText(place.slide.id),
-      name: readUserText(shape.name),
+      at: UserText.make(at),
+      within: UserText.make(place.slide.id),
+      name: UserText.make(shape.name),
       x: amount(x),
       y: amount(y),
       width: amount(width),
@@ -203,8 +202,7 @@ export class DeckCharts implements ChartWriter<string> {
       kept: keptXml(shape.element),
     }
   }
-  readonly isRoom = (seat: ChartSeat): boolean =>
-    this.#deck.slide(Schema.decodeUnknownSync(SlideId)(seat.within)) !== undefined
+  readonly isRoom = (seat: ChartSeat): boolean => this.#deck.slide(SlideId.make(seat.within)) !== undefined
   #freePath(folder: string, id: string, ending: string): string {
     const name = `ppt/${folder}-${id.slice(2)}`
     let path = `${name}.${ending}`
@@ -317,10 +315,10 @@ export class DeckCharts implements ChartWriter<string> {
   }
   readonly add = (seat: ChartSeat, files: ChartFiles): KeptXml | undefined => {
     const deck = this.#deck,
-      slide = deck.slide(Schema.decodeUnknownSync(SlideId)(seat.within)),
+      slide = deck.slide(SlideId.make(seat.within)),
       tree = slide === undefined ? undefined : deck.tree(slide.path)
     if (slide === undefined || tree === undefined || seat.kept === undefined) return undefined
-    const id = Schema.decodeUnknownSync(ShapeId)(seat.at.split('/')[1]),
+    const id = ShapeId.make(seat.at.split('/')[1]),
       was = shapeAt(tree, id),
       kept = readKept(seat.kept),
       top = readAs(ShapeId, kept.attributes[seenTop]),
@@ -357,7 +355,7 @@ export class DeckCharts implements ChartWriter<string> {
       tree = deck.tree(place.slide.path),
       old = chart === undefined ? undefined : beside(chart),
       gone = [path, old?.workbook, old?.overlay, ...this.#unnamed(path).map((r) => r.target)].flatMap((p) =>
-        p === undefined ? [] : [readUserText(p)],
+        p === undefined ? [] : [UserText.make(p)],
       )
     if (was !== undefined && tree !== undefined)
       deck.putTree(

@@ -1,4 +1,3 @@
-import { Schema } from 'effect'
 import { KeptXml } from '@office/core'
 import { LinkId, SourceId } from '@office/draw'
 import { followedChart, isChartName, withoutHiddenNames } from '../calculator/chart-cells.ts'
@@ -17,12 +16,6 @@ import { formatRuleWith, inputRuleWith, tableWith } from './follow-parts.ts'
 import { words } from './lasting.ts'
 import type { Recording } from './recording.ts'
 import { tableCalled, withTokens } from './table-words.ts'
-const readDrawingId = Schema.decodeUnknownSync(DrawingId),
-  readKeptXml = Schema.decodeUnknownSync(KeptXml),
-  readLinkId = Schema.decodeUnknownSync(LinkId),
-  readRuleId = Schema.decodeUnknownSync(RuleId),
-  readSourceId = Schema.decodeUnknownSync(SourceId),
-  readTableId = Schema.decodeUnknownSync(TableId)
 
 export function copySheet(
   to: Recording,
@@ -80,22 +73,22 @@ export function copySheet(
     filter: parts.filter,
     inputRules: parts.inputRules.map((r, i) => ({
       ...inputRuleWith(r, kept),
-      id: readRuleId(`e_${seed}i${i}`),
+      id: RuleId.make(`e_${seed}i${i}`),
     })),
     formatRules: parts.formatRules.map((r, i) => ({
       ...formatRuleWith(r, kept),
-      id: readRuleId(`e_${seed}f${i}`),
+      id: RuleId.make(`e_${seed}f${i}`),
     })),
     tables: parts.tables.map((t, i) => {
       const { part: _part, ...table } = tableWith(t, kept)
-      const copy = readTableId(`b_${seed}${i}`)
+      const copy = TableId.make(`b_${seed}${i}`)
       tables.set(t.id, copy)
       return { ...table, id: copy, name: words(renamed.get(t.name.toLowerCase()) ?? t.name) }
     }),
     drawings: parts.drawings.map((d, i) => {
-      const copy = readDrawingId(`g_${seed}${i}`)
+      const copy = DrawingId.make(`g_${seed}${i}`)
       copies.set(d.id, copy)
-      const own = d.chart === undefined ? d : { ...d, chart: readKeptXml(withoutHiddenNames(d.chart, book)) }
+      const own = d.chart === undefined ? d : { ...d, chart: KeptXml.make(withoutHiddenNames(d.chart, book)) }
       return { ...followedChart(own, kept), id: copy }
     }),
     pivots: parts.pivots?.map(({ chart, filtersFrom, ...pivot }) => {
@@ -136,14 +129,14 @@ export function copySheet(
   to.citedLinks(
     links.flatMap((l, i) => {
       const at = copyOf(l.at),
-        link = readLinkId(`l_${seed}${i}`)
+        link = LinkId.make(`l_${seed}${i}`)
       return at === undefined ? [] : [[link, { ...l, id: link, at: words(at) }] as const]
     }),
   )
   to.sources(
     sources.flatMap((s, i) => {
       const at = copyOf(s.at),
-        source = readSourceId(`o_${seed}${i}`)
+        source = SourceId.make(`o_${seed}${i}`)
       return at === undefined ? [] : [[source, { ...s, id: source, at: words(at) }] as const]
     }),
   )

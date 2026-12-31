@@ -1,5 +1,4 @@
 import { Amount, isRefusal, defineEdit, placeOf, refuse, undoWith, type Edit } from '@office/core'
-import { Schema } from 'effect'
 import {
   SetTextBox,
   BoxUpdate,
@@ -62,12 +61,12 @@ export const setTextBox: Edit<StoryState, StoryState, 'setTextBox', typeof SetTe
     revision: 0,
     page: 1,
     box: {
-      x: Schema.decodeUnknownSync(Amount)(12),
-      y: Schema.decodeUnknownSync(Amount)(10),
-      width: Schema.decodeUnknownSync(Amount)(30),
-      height: Schema.decodeUnknownSync(Amount)(22),
+      x: Amount.make(12),
+      y: Amount.make(10),
+      width: Amount.make(30),
+      height: Amount.make(22),
     },
-    size: Schema.decodeUnknownSync(Amount)(10),
-    text: Schema.decodeUnknownSync(StoryText)('Alpha\nBeta'),
+    size: Amount.make(10),
+    text: StoryText.make('Alpha\nBeta'),
   },
 })

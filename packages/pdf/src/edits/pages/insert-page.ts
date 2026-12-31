@@ -1,5 +1,4 @@
 import { Amount, defineEdit, placeFrom, placeOf, refuse, undoWith, type Edit } from '@office/core'
-import { Schema } from 'effect'
 import { pageId } from '../../model/outline.ts'
 import { Insertion, PageUpdate, type PageState } from '../../model/page-insertion.ts'
 
@@ -22,9 +21,9 @@ export const insertPage: Edit<PageState, PageState, 'insertPage', typeof Inserti
     return {
       id: pageOrder.next,
       after: after === null ? null : pageId(after),
-      width: Schema.decodeUnknownSync(Amount)(size.width),
-      height: Schema.decodeUnknownSync(Amount)(size.height),
-      rotation: Schema.decodeUnknownSync(Amount)(rotation),
+      width: Amount.make(size.width),
+      height: Amount.make(size.height),
+      rotation: Amount.make(rotation),
       append: true,
     }
   },

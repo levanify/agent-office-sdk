@@ -1,4 +1,3 @@
-import { Schema } from 'effect'
 import { Amount, placeFrom, UserText, type LinkedRange, type LinkedValue } from '@office/core'
 import { bodyIn } from '../model/shape-body.ts'
 import { anchorOf, findPlace } from '../model/address.ts'
@@ -14,8 +13,8 @@ const asValue = (text: string): LinkedValue => {
   return said === ''
     ? { kind: 'missing' }
     : /^-?\d+(\.\d+)?$/.test(said)
-      ? { kind: 'number', number: Schema.decodeUnknownSync(Amount)(Number(said)) }
-      : { kind: 'text', text: Schema.decodeUnknownSync(UserText)(text) }
+      ? { kind: 'number', number: Amount.make(Number(said)) }
+      : { kind: 'text', text: UserText.make(text) }
 }
 export function valueAt(deck: DeckReader, address: string): ValueAt | undefined {
   const at = findPlace(deck, address),

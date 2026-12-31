@@ -59,9 +59,9 @@ export const setSlide = defineEdit<DeckReader, Deck>()({
         {
           kind: 'relate',
           path: slide.path,
-          relation: Schema.decodeUnknownSync(UserText)(relation.id),
-          type: Schema.decodeUnknownSync(UserText)(relationTypes.layout),
-          target: Schema.decodeUnknownSync(UserText)(layout.path),
+          relation: UserText.make(relation.id),
+          type: UserText.make(relationTypes.layout),
+          target: UserText.make(layout.path),
         },
         ...shapeChanges(slide.id, tree, ontoLayout(tree, deck.tree(relation.target), next, context)),
       )

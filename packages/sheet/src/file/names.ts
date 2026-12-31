@@ -1,4 +1,3 @@
-import { Schema } from 'effect'
 import { UserText } from '@office/core'
 import { attribute, element, flagAt, numberAt, textOf, withAttributes, type Element } from '@office/ooxml'
 import { quotedSheet, readSpot, writeBox } from '../model/address.ts'
@@ -11,7 +10,6 @@ import { writtenFormula, type FormulaReader } from './read-formulas.ts'
 import { readEscaped, writeEscaped } from './escaped-text.ts'
 import { given } from './sheet-source.ts'
 import { sliceOf, treeOf, type Slice } from './xml-slices.ts'
-const readUserText = Schema.decodeUnknownSync(UserText)
 
 const printArea = '_xlnm.Print_Area',
   printTitles = '_xlnm.Print_Titles',
@@ -86,11 +84,11 @@ export function readNames(
     if (means === undefined) continue
     const note = attribute(e, 'comment')
     names.push({
-      name: readUserText(name),
+      name: UserText.make(name),
       ...given('sheet', sheet?.id),
       means,
       hidden: flagAt(e, 'hidden') ?? false,
-      ...given('note', note === undefined ? undefined : readUserText(readEscaped(note))),
+      ...given('note', note === undefined ? undefined : UserText.make(readEscaped(note))),
     })
   }
   return { names, print }

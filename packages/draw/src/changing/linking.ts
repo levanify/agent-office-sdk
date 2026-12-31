@@ -43,7 +43,7 @@ export interface LinkAsk {
   readonly format?: string | undefined
   readonly oldIsFine?: boolean | undefined
 }
-export const newLink = (ids: Context['ids']): LinkId => Schema.decodeUnknownSync(LinkId)(`l_${ids.next()}`)
+export const newLink = (ids: Context['ids']): LinkId => LinkId.make(`l_${ids.next()}`)
 
 export function sourceOf(
   { linked }: Pick<Context, 'linked'>,
@@ -89,14 +89,14 @@ export function linkFrom(
     at,
     kind: 'derived_from',
     artifact: file.success,
-    address: Schema.decodeUnknownSync(UserText)(range.at ?? address),
-    revision: Schema.decodeUnknownSync(Amount)(range.revision),
-    mark: Schema.decodeUnknownSync(UserText)(range.mark),
+    address: UserText.make(range.at ?? address),
+    revision: Amount.make(range.revision),
+    mark: UserText.make(range.mark),
     value: amountOf(value),
-    shown: Schema.decodeUnknownSync(UserText)(text),
+    shown: UserText.make(text),
     state: 'current',
-    ...(range.format === undefined ? {} : { format: Schema.decodeUnknownSync(UserText)(range.format) }),
-    ...(format === undefined ? {} : { ownFormat: Schema.decodeUnknownSync(UserText)(format) }),
+    ...(range.format === undefined ? {} : { format: UserText.make(range.format) }),
+    ...(format === undefined ? {} : { ownFormat: UserText.make(format) }),
     ...(range.old && Result.isSuccess(by) ? { confirmedBy: by.success } : {}),
   })
 }

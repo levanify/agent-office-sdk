@@ -25,7 +25,7 @@ export function spotOfLink(at: string): LinkSpot | undefined {
     named.rows.from !== named.rows.to ||
     named.columns.from !== named.columns.to
     ? undefined
-    : { sheet: Schema.decodeUnknownSync(SheetId)(named.sheet), row: named.rows.from, column: named.columns.from }
+    : { sheet: SheetId.make(named.sheet), row: named.rows.from, column: named.columns.from }
 }
 export function whyNotLinked(
   book: WorkbookReader,

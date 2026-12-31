@@ -41,7 +41,6 @@ import type { Matching } from './matched-blocks.ts'
 import { edgesOf, sectionPairs, sectionPlans } from './section-plans.ts'
 import { settingNotes } from './setting-notes.ts'
 import { blocksOfPairs, vocabularyOf } from './vocabulary.ts'
-const readUserText = Schema.decodeUnknownSync(UserText)
 
 const taking = defineType<DocReader, Doc>()({
   name: 'document',
@@ -77,8 +76,8 @@ export function cameBack({
     scratch = new OpenArtifact<DocReader, Doc>(taking, snapshot),
     run = new Running(cmp, scratch, {
       ids,
-      author: Schema.decodeUnknownSync(PersonId)('u_office'),
-      authorName: readUserText('Office'),
+      author: PersonId.make('u_office'),
+      authorName: UserText.make('Office'),
       now,
       linked: () => undefined,
       upload: () => undefined,
@@ -226,7 +225,7 @@ class Running {
   #anchor(all: readonly Anchored[]): void {
     const comments = all.flatMap(({ id, at }) => {
       const own = this.#file.reader.margin.comments.find((c) => c.id === id)
-      return own === undefined ? [] : [{ id: own.id, to: { ...own, at: readUserText(at) } }]
+      return own === undefined ? [] : [{ id: own.id, to: { ...own, at: UserText.make(at) } }]
     })
     if (comments.length > 0) this.edit({ edit: 'putMarginBack', version: 1, recorded: { comments } })
   }

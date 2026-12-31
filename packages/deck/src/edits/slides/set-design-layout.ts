@@ -70,9 +70,9 @@ function bind(deck: DeckReader, layout: DesignLayout, request: Input, context: C
     {
       kind: 'relate',
       path: slide.path,
-      relation: Schema.decodeUnknownSync(UserText)(relation.id),
-      type: Schema.decodeUnknownSync(UserText)(relationTypes.layout),
-      target: Schema.decodeUnknownSync(UserText)(layout.path),
+      relation: UserText.make(relation.id),
+      type: UserText.make(relationTypes.layout),
+      target: UserText.make(layout.path),
     },
     ...shapeChanges(slide.id, tree, laid),
   ]
@@ -109,7 +109,7 @@ function clone(
   if (!newMaster) {
     const list = child(masterTree, 'p:sldLayoutIdLst') ?? element('p:sldLayoutIdLst')
     const updated = withChild(masterTree, withChildren(list, [...list.children, slot]), order.master)
-    return [layoutChange, { kind: 'partXml', path: Schema.decodeUnknownSync(UserText)(master), xml: keptXml(updated) }]
+    return [layoutChange, { kind: 'partXml', path: UserText.make(master), xml: keptXml(updated) }]
   }
   const theme = deck.related(layout.master, 'theme')
   const list = child(deck.tree(deck.main), 'p:sldMasterIdLst')
@@ -123,8 +123,8 @@ function clone(
   return [
     {
       kind: 'copyPart',
-      from: Schema.decodeUnknownSync(UserText)(theme),
-      path: Schema.decodeUnknownSync(UserText)(copiedTheme),
+      from: UserText.make(theme),
+      path: UserText.make(copiedTheme),
       renamed: [],
     },
     addingPart(master, copied),
@@ -174,8 +174,7 @@ export const setDesignLayout = defineEdit<DeckReader, Deck>()({
     if (!tree) return refuse('deleted', 'The design is missing')
     const next = designTree(tree, name, placeholders, context)
     if (isRefusal(next)) return next
-    if (!create)
-      return changes(deck, [{ kind: 'partXml', path: Schema.decodeUnknownSync(UserText)(path), xml: keptXml(next) }])
+    if (!create) return changes(deck, [{ kind: 'partXml', path: UserText.make(path), xml: keptXml(next) }])
     const plan = clone(deck, target, all, request, next, context)
     return isRefusal(plan) ? plan : changes(deck, plan)
   },

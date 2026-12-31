@@ -40,7 +40,7 @@ export const setPrintMaster = defineEdit<DeckReader, Deck>()({
     const tree = deck.tree(path)
     if (tree === undefined) return refuse('invalid', 'The print master part is missing')
     return changes(deck, [
-      { kind: 'partXml', path: Schema.decodeUnknownSync(UserText)(path), xml: keptXml(filledMaster(tree, fields)) },
+      { kind: 'partXml', path: UserText.make(path), xml: keptXml(filledMaster(tree, fields)) },
       ...grid,
     ])
   },

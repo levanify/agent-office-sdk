@@ -1,4 +1,3 @@
-import { Schema } from 'effect'
 import { element, type Element } from '@office/ooxml'
 import { UserText } from '@office/core'
 import { Margin } from '@office/draw'
@@ -318,7 +317,7 @@ export function emptyDeck(title: string): Deck {
     ]),
   ])
   return new Deck({
-    title: Schema.decodeUnknownSync(UserText)(title),
+    title: UserText.make(title),
     savedTitle: title,
     main,
     slides: [],

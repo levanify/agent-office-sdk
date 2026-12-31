@@ -1,4 +1,3 @@
-import { Schema } from 'effect'
 import { Margin } from '@office/draw'
 import { element, type Element } from '@office/ooxml'
 import { Doc } from '../model/doc.ts'
@@ -157,7 +156,7 @@ export function emptyDocument(title: string): Doc {
   return new Doc({
     title,
     savedTitle: '',
-    main: Schema.decodeUnknownSync(PartPath)(main),
+    main: PartPath.make(main),
     parts,
     originals: new Map(),
     margin: new Margin(),

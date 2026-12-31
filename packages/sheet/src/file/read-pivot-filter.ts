@@ -1,4 +1,3 @@
-import { Schema } from 'effect'
 import { Amount, UserText } from '@office/core'
 import { attribute, child, childrenOf, elementsOf, numberAt, type Element } from '@office/ooxml'
 import type { Table } from '../model/sheet-parts.ts'
@@ -10,9 +9,9 @@ function memberOf(item: Element | undefined): Member | undefined {
   const text = attribute(item, 'v') ?? '',
     kind = item?.name
   if (kind === 'm') return null
-  if (kind === 'n') return Schema.decodeUnknownSync(Amount)(Number(text))
+  if (kind === 'n') return Amount.make(Number(text))
   if (kind === 'b') return text === '1'
-  return kind === 's' ? Schema.decodeUnknownSync(UserText)(readEscaped(text)) : undefined
+  return kind === 's' ? UserText.make(readEscaped(text)) : undefined
 }
 export function filterRead(
   cached: readonly Element[],

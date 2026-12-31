@@ -1,4 +1,4 @@
-import { Schema, type Result } from 'effect'
+import { type Result } from 'effect'
 import { restrictedForm } from '../model/word-forms.ts'
 import { structuredEquation } from '../model/equations.ts'
 import { hasForeignHierarchy } from '../model/word-hierarchy.ts'
@@ -122,7 +122,7 @@ export function readDocument(bytes: Uint8Array, title: string): ReadDocument {
   const doc = new Doc({
     title,
     savedTitle: title,
-    main: Schema.decodeUnknownSync(PartPath)(main),
+    main: PartPath.make(main),
     parts,
     originals,
     margin: new Margin(),

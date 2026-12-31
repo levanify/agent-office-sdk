@@ -122,10 +122,10 @@ export function takeDrawings(taking: Taking, pair: SheetPair, { fromGave, fromCa
     stays = new Set(gaveOf.values()),
     swaps: Swap<Drawing>[] = []
   const shown = (book: WorkbookReader, text: KeptXml | undefined): KeptXml | undefined =>
-      text === undefined ? undefined : Schema.decodeUnknownSync(KeptXml)(shownReferences(text, book)),
+      text === undefined ? undefined : KeptXml.make(shownReferences(text, book)),
     taken = (text: KeptXml | undefined): KeptXml | undefined => {
       const its = shown(books.came, text)
-      return its === undefined ? undefined : Schema.decodeUnknownSync(KeptXml)(storedReferences(its, books.mine))
+      return its === undefined ? undefined : KeptXml.make(storedReferences(its, books.mine))
     }
   const leftOut = (what: string, d: Drawing): void =>
     taking.note(`${what} on "${mine.name}"${d.name === '' ? '' : `, "${d.name}",`} was not taken over. Change it here`)

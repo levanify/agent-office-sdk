@@ -1,4 +1,3 @@
-import { Schema } from 'effect'
 import { UserText, refuse, type Context, type Refusal } from '@office/core'
 import { bytesOfText } from '@office/ooxml'
 import type { DeckChange } from './changes.ts'
@@ -7,7 +6,6 @@ import { contentMark } from './encoding.ts'
 import type { SlideId } from './ids.ts'
 import type { SlideEntry } from './slides.ts'
 import { fieldIdOf } from './link-fields.ts'
-const readUserText = Schema.decodeUnknownSync(UserText)
 
 export const guid = (context: Pick<Context, 'ids'>): string =>
   fieldIdOf(`t_${contentMark(bytesOfText(context.ids.next()))}`)
@@ -47,13 +45,13 @@ export function sectionChanges(
     return [
       {
         kind: 'setSections',
-        sections: deck.sections.map((s) => (s === own ? { ...s, name: readUserText(text) } : s)),
+        sections: deck.sections.map((s) => (s === own ? { ...s, name: UserText.make(text) } : s)),
         slides: [],
       },
     ]
   const next = {
-      id: readUserText(guid(context)),
-      name: readUserText(text),
+      id: UserText.make(guid(context)),
+      name: UserText.make(text),
     },
     moved = tail.map((s) => ({ slide: s.id, section: next.id }))
   if (own !== undefined)
@@ -61,8 +59,8 @@ export function sectionChanges(
       { kind: 'setSections', sections: deck.sections.flatMap((s) => (s === own ? [s, next] : [s])), slides: moved },
     ]
   const first = {
-      id: readUserText(guid(context)),
-      name: readUserText('Default Section'),
+      id: UserText.make(guid(context)),
+      name: UserText.make('Default Section'),
     },
     earlier = deck.slides.slice(0, index).map((s) => ({ slide: s.id, section: first.id }))
   return [

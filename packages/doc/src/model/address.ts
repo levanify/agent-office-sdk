@@ -1,4 +1,3 @@
-import { Schema } from 'effect'
 import { UserText } from '@office/core'
 import { elementsOf, everyElement, type Element } from '@office/ooxml'
 import type { DocReader } from './doc.ts'
@@ -23,7 +22,7 @@ export interface Spot {
 
 export function writeSpot(spot: Spot): UserText {
   const { block, words, drawing, inside } = spot
-  return Schema.decodeUnknownSync(UserText)(
+  return UserText.make(
     words !== undefined
       ? `${block}:${words.from}-${words.to}:${words.was}`
       : drawing !== undefined
@@ -44,7 +43,7 @@ export function readSpot(anchor: string): Spot | undefined {
       words: {
         from: textOffset(Number(from)),
         to: textOffset(Number(to)),
-        was: Schema.decodeUnknownSync(TextMark)(was),
+        was: TextMark.make(was),
       },
     }
   return drawing !== undefined ? { block, drawing } : inside !== undefined ? { block, inside } : { block }

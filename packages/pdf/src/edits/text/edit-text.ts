@@ -1,5 +1,4 @@
 import { isRefusal, defineEdit, placeOf, refuse, undoWith, type Edit } from '@office/core'
-import { Schema } from 'effect'
 import {
   Literal,
   EditText,
@@ -32,7 +31,7 @@ export const editText: Edit<RunState, RunState, 'editText', typeof EditText.Type
     return {
       runId,
       before,
-      after: Schema.decodeUnknownSync(Literal)(before.slice(0, start) + replacement + before.slice(end)),
+      after: Literal.make(before.slice(0, start) + replacement + before.slice(end)),
     }
   },
   check: (state, change) => checkUpdates(state, [change]),
@@ -43,9 +42,9 @@ export const editText: Edit<RunState, RunState, 'editText', typeof EditText.Type
   },
   example: {
     revision: 0,
-    runId: Schema.decodeUnknownSync(RunId)('r_5g0R'),
+    runId: RunId.make('r_5g0R'),
     start: 0,
     end: 6,
-    replacement: Schema.decodeUnknownSync(Literal)('AFTER!'),
+    replacement: Literal.make('AFTER!'),
   },
 })

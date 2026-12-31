@@ -2,7 +2,7 @@ import { Schema } from 'effect'
 import { NotAnOfficeFile } from '../xml/damage.ts'
 import { joined, type Bytes, type FileCipher, type HashName } from './file-cipher.ts'
 
-export class LockedFile extends Schema.TaggedError<LockedFile>()('LockedFile', {
+export class LockedFile extends Schema.TaggedError<LockedFile, { readonly brand: unique symbol }>()('LockedFile', {
   reason: Schema.Literals(['wrong_password', 'unsupported']),
   message: Schema.String,
 }) {}

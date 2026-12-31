@@ -45,6 +45,7 @@ const Own = Schema.Struct({
   margin: StoredMargin,
 })
 
+const readOwnText = Schema.decodeUnknownSync(Schema.fromJsonString(Own))
 export interface OwnData {
   readonly folded: ReadonlySet<string>
   readonly slides: ReadonlyMap<
@@ -86,7 +87,7 @@ export function readOwn(parts: ReadonlyMap<string, Part>, main: string): OwnData
 }
 function read(text: string): Pick<OwnData, 'folded' | 'slides' | 'margin'> | Refusal {
   try {
-    const own = Schema.decodeUnknownSync(Own)(JSON.parse(text))
+    const own = readOwnText(text)
     return {
       folded: new Set(own.folded),
       slides: new Map(

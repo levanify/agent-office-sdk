@@ -61,5 +61,5 @@ export const rangePolicy = defineEdit<WorkbookReader, Workbook>()({
       if (grants !== null) next.push({ area, grants })
       to.part(sheet, 'rangePolicies', next.length === 0 ? undefined : next)
     }),
-  example: { range: 'Revenue!B3:C6', grants: [Schema.decodeUnknownSync(PersonId)('u_2')] },
+  example: { range: 'Revenue!B3:C6', grants: [PersonId.make('u_2')] },
 })

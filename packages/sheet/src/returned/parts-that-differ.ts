@@ -20,7 +20,7 @@ import {
 import type { SheetPair } from './structure.ts'
 import type { Taking } from './taking.ts'
 
-const zero: Amount = Schema.decodeUnknownSync(Amount)(0)
+const zero: Amount = Amount.make(0)
 interface Trio {
   readonly mine: SheetReader
   readonly gave: SheetReader

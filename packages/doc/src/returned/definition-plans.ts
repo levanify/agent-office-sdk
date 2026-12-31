@@ -1,4 +1,3 @@
-import { Schema } from 'effect'
 import { UserText } from '@office/core'
 import { child, element, withAttributes, withChildren, type Element } from '@office/ooxml'
 import type { DocReader } from '../model/doc.ts'
@@ -223,8 +222,8 @@ function themePlans({ mine, gave, came }: Comparison): readonly Planned[] {
   if (path === undefined || part === undefined || tree === undefined || told(gave) === told(came)) return []
   const step: Step = {
     kind: 'part',
-    path: Schema.decodeUnknownSync(PartPath)(path),
-    part: { type: Schema.decodeUnknownSync(UserText)(part.type), relations: [], xml: keptXml(tree) },
+    path: PartPath.make(path),
+    part: { type: UserText.make(part.type), relations: [], xml: keptXml(tree) },
   }
   return [{ about: 'the theme', run: () => ({ steps: [step], asks: [] }) }]
 }

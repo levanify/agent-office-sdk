@@ -51,7 +51,7 @@ const loadCell = (content: Content | undefined, style: number): Cell => {
   return { typed, rich, formula, result, spilledFrom, style }
 }
 const sizeFrom = (book: Workbook, { look, ...size }: SizeWas): LineSize =>
-  look === undefined ? size : { ...size, style: Schema.decodeUnknownSync(Amount)(book.numberOfStyle(look)) }
+  look === undefined ? size : { ...size, style: Amount.make(book.numberOfStyle(look)) }
 
 function cells(to: Recording, sheet: SheetId, styles: readonly CellStyle[], list: readonly CellWas[]): void {
   const numbers = styles.map(to.book.numberOfStyle),
@@ -211,7 +211,7 @@ function back(to: Recording, step: Step): void {
     case 'self': {
       const { name, visibility } = to.sheet(step.sheet)
       to.rename(step.sheet, {
-        name: step.from.name === step.to.name ? Schema.decodeUnknownSync(UserText)(name) : step.to.name,
+        name: step.from.name === step.to.name ? UserText.make(name) : step.to.name,
         visibility: step.from.visibility === step.to.visibility ? visibility : step.to.visibility,
       })
       return

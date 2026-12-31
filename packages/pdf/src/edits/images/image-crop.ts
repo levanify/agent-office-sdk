@@ -1,5 +1,4 @@
 import { Amount, defineEdit, placeOf, refuse, undoWith, type Edit } from '@office/core'
-import { Schema } from 'effect'
 import {
   ImageId,
   CropPicture,
@@ -42,12 +41,12 @@ export const imageCrop: Edit<PlacementState, PlacementState, 'imageCrop', typeof
       return undoWith(imageCrop, { object: update.object, before: update.after, after: update.before })
     },
     example: {
-      object: Schema.decodeUnknownSync(ImageId)('i_A'),
+      object: ImageId.make('i_A'),
       clip: {
-        x: Schema.decodeUnknownSync(Amount)(2),
-        y: Schema.decodeUnknownSync(Amount)(4),
-        width: Schema.decodeUnknownSync(Amount)(8),
-        height: Schema.decodeUnknownSync(Amount)(8),
+        x: Amount.make(2),
+        y: Amount.make(4),
+        width: Amount.make(8),
+        height: Amount.make(8),
       },
     },
   })

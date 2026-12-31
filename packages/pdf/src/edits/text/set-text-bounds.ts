@@ -1,5 +1,4 @@
 import { Amount, isRefusal, defineEdit, placeOf, refuse, undoWith, type Edit } from '@office/core'
-import { Schema } from 'effect'
 import {
   SetTextBounds,
   BoxUpdate,
@@ -53,12 +52,12 @@ export const setTextBounds: Edit<StoryState, StoryState, 'setTextBounds', typeof
     },
     example: {
       revision: 0,
-      id: Schema.decodeUnknownSync(Target)('p_3g0R'),
+      id: Target.make('p_3g0R'),
       box: {
-        x: Schema.decodeUnknownSync(Amount)(12),
-        y: Schema.decodeUnknownSync(Amount)(10),
-        width: Schema.decodeUnknownSync(Amount)(18),
-        height: Schema.decodeUnknownSync(Amount)(46),
+        x: Amount.make(12),
+        y: Amount.make(10),
+        width: Amount.make(18),
+        height: Amount.make(46),
       },
       fit: 'wrap',
     },

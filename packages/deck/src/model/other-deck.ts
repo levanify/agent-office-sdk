@@ -1,4 +1,3 @@
-import { Schema } from 'effect'
 import { ArtifactId, refuse, type Context, type PictureCutter, type Refusal } from '@office/core'
 import { isEmptyPicture } from '@office/draw'
 import { at, everyElement, textOf, type Element } from '@office/ooxml'
@@ -34,7 +33,7 @@ export function otherDeck(from: From, context: Context): OtherDeck | Refusal<'in
   return other?.file instanceof Deck
     ? {
         deck: other.file,
-        artifact: Schema.decodeUnknownSync(ArtifactId)(from.artifact),
+        artifact: ArtifactId.make(from.artifact),
         allMayEdit: other.allMayEdit,
         cut: context.cut,
       }

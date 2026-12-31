@@ -26,7 +26,7 @@ export const ColourInput = Schema.Union([
 ]).annotate({ description: 'Prefer one of the theme, such as {"theme":"accent1","lighter":0.4}' })
 export type ColourInput = typeof ColourInput.Type
 export function colourOf(asked: ColourInput): Colour {
-  if (typeof asked === 'string') return { rgb: Schema.decodeUnknownSync(FixedColour)(asked.toUpperCase()) }
+  if (typeof asked === 'string') return { rgb: FixedColour.make(asked.toUpperCase()) }
   const tint = asked.lighter ?? -(asked.darker ?? 0)
   return { theme: amount(themeNames.indexOf(asked.theme)), ...(tint === 0 ? {} : { tint: amount(tint) }) }
 }

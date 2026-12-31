@@ -1,4 +1,3 @@
-import { Schema } from 'effect'
 import { UserText, type Context } from '@office/core'
 import { bytesOfText, type Element } from '@office/ooxml'
 import { addingPart, type DeckChange } from '../model/changes.ts'
@@ -183,10 +182,7 @@ export class CameParts {
       name = `ppt/media/${contentMark(bytes)}.${ending}`
     return {
       path: name,
-      changes:
-        this.#mine.part(name) === undefined
-          ? [addingPart(Schema.decodeUnknownSync(UserText)(name), bytesPart(type, bytes))]
-          : [],
+      changes: this.#mine.part(name) === undefined ? [addingPart(UserText.make(name), bytesPart(type, bytes))] : [],
     }
   }
 }

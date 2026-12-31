@@ -54,7 +54,7 @@ export const addComment = defineEdit<HasMargin, WritesMargin>()({
       id: newComment(context.ids),
       at: anchor,
       ...who,
-      text: Schema.decodeUnknownSync(UserText)(text),
+      text: UserText.make(text),
       notify: told.flatMap((t) => (Result.isSuccess(t) ? [t.success] : [])),
       ...(words === undefined ? {} : { words }),
     }

@@ -60,7 +60,7 @@ export const setNavigation = defineEdit<DeckReader, Deck>()({
           slides.push(target)
         }
         const show = withSequence(tree, slides)
-        list.push({ kind: 'partXml', path: Schema.decodeUnknownSync(UserText)(deck.main), xml: keptXml(show.tree) })
+        list.push({ kind: 'partXml', path: UserText.make(deck.main), xml: keptXml(show.tree) })
         next = element(name, { action: show.action })
       }
     }

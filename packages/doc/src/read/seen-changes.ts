@@ -1,4 +1,4 @@
-import { Result, Schema } from 'effect'
+import { Result } from 'effect'
 import { readAs, frozen, UserText, type Recorded, type StoredEdit } from '@office/core'
 import { changeMargin, Margin, MarginChange } from '@office/draw'
 import { elementsOf, type Element } from '@office/ooxml'
@@ -13,8 +13,6 @@ import { SettledBlocks } from '../model/reference-numbers.ts'
 import { touchesOf } from '../model/step-touches.ts'
 import { KeptBytes, keptBlocks, keptXml, keyOf, markOfTree, Steps, type Step } from '../model/steps.ts'
 import { add, idOf, sameTree } from '../model/tree.ts'
-const readPartPath = Schema.decodeUnknownSync(PartPath),
-  readSlotKey = Schema.decodeUnknownSync(SlotKey)
 
 const again = 'open it again'
 export function partsOf(doc: DocReader): ReadonlyMap<string, Part> {
@@ -120,20 +118,18 @@ function treeCompared(id: BlockId, before: Element, after: Element): readonly St
 }
 
 const storedRelation = (r: Part['relations'][number]) => ({
-  id: readSlotKey(r.id),
-  type: Schema.decodeUnknownSync(UserText)(r.type),
-  target: Schema.decodeUnknownSync(UserText)(r.target),
+  id: SlotKey.make(r.id),
+  type: UserText.make(r.type),
+  target: UserText.make(r.target),
   external: r.external,
 })
 const whole = (path: string, { type, relations, content }: Part): Step => ({
   kind: 'part',
-  path: readPartPath(path),
+  path: PartPath.make(path),
   part: {
-    type: Schema.decodeUnknownSync(UserText)(type),
+    type: UserText.make(type),
     relations: relations.map(storedRelation),
-    ...(content.kind === 'bytes'
-      ? { base64: Schema.decodeUnknownSync(KeptBytes)(base64(content.bytes)) }
-      : { xml: keptXml(content.tree) }),
+    ...(content.kind === 'bytes' ? { base64: KeptBytes.make(base64(content.bytes)) } : { xml: keptXml(content.tree) }),
   },
 })
 const sameBytes = (a: Uint8Array, b: Uint8Array): boolean =>
@@ -183,10 +179,10 @@ function partCompared(
       first: relations.map((r): Step => ({
         kind: 'relation',
         path,
-        id: readSlotKey(r.id),
+        id: SlotKey.make(r.id),
         to: storedRelation(r),
       })),
-      last: gone.map((r): Step => ({ kind: 'relation', path, id: readSlotKey(r.id), to: null })),
+      last: gone.map((r): Step => ({ kind: 'relation', path, id: SlotKey.make(r.id), to: null })),
     },
     all = (): Steplist => ({ first: [whole(path, two)], blocks: [], last: [] })
   if (one.type !== two.type) return path === after.main ? again : all()
@@ -272,7 +268,7 @@ export function seenChanges(recorded: Recorded, before: ShownDoc, after: ShownDo
     last: Step[] = []
   if (before.doc.main !== after.doc.main) return again
   for (const path of new Set([...before.doc.paths, ...after.doc.paths])) {
-    const found = partCompared(readPartPath(path), before.doc.part(path), after.doc.part(path), before.doc, after.doc)
+    const found = partCompared(PartPath.make(path), before.doc.part(path), after.doc.part(path), before.doc, after.doc)
     if (found === again) return again
     first.push(...found.first)
     blocks.push(...found.blocks)
@@ -286,8 +282,7 @@ export function seenChanges(recorded: Recorded, before: ShownDoc, after: ShownDo
     ...last.filter((s) => s.kind !== 'part'),
     ...last.filter((s) => s.kind === 'part'),
   ]
-  if (before.doc.title !== after.doc.title)
-    steps.push({ kind: 'title', title: Schema.decodeUnknownSync(UserText)(after.doc.title) })
+  if (before.doc.title !== after.doc.title) steps.push({ kind: 'title', title: UserText.make(after.doc.title) })
   const changed = new Set(
       blocks.flatMap((s) =>
         s.kind === 'instead'

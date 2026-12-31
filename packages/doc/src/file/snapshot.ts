@@ -21,6 +21,7 @@ const Snapshot = Schema.Struct({
   parts: Schema.Array(StoredPart),
   margin: StoredMargin,
 })
+const readSnapshotText = Schema.decodeUnknownSync(Schema.fromJsonString(Snapshot))
 const packedAlready = /^image\/(png|jpeg|gif)|^video\/|^audio\/|\.(sheet|document|presentation)$/
 const byName = (a: { readonly id: string }, b: { readonly id: string }): number =>
   a.id < b.id ? -1 : a.id > b.id ? 1 : 0
@@ -60,7 +61,7 @@ export function saveSnapshot(doc: DocReader): Uint8Array {
 }
 export function openSnapshot(bytes: Uint8Array): Doc {
   const files = unpackFiles(bytes),
-    state = Schema.decodeUnknownSync(Snapshot)(JSON.parse(textOfBytes(files.get('document.json') ?? new Uint8Array()))),
+    state = readSnapshotText(textOfBytes(files.get('document.json') ?? new Uint8Array())),
     originals = new Map<string, Uint8Array>()
   const parts = new Map(
     state.parts.map((stored, i): readonly [string, Part] => {

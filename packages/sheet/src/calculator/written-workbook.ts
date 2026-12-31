@@ -1,4 +1,3 @@
-import { Schema } from 'effect'
 import { Amount, UserText, isRefusal } from '@office/core'
 import { Margin } from '@office/draw'
 import type { Formula, Result, Scalar } from '../model/cell.ts'
@@ -8,8 +7,6 @@ import { emptyParts } from '../model/sheet-parts.ts'
 import { StyleTable, plainStyle } from '../model/style.ts'
 import { Sheet, type Calculation } from '../model/workbook.ts'
 import { readFormula, storeFormula } from './formula-text.ts'
-const readSheetId = Schema.decodeUnknownSync(SheetId),
-  readUserText = Schema.decodeUnknownSync(UserText)
 
 export interface WrittenFormula {
   readonly formula: string
@@ -23,7 +20,7 @@ export interface WrittenBook {
   readonly names?: { readonly [name: string]: string }
   readonly calculation?: Partial<Calculation>
 }
-const amount = (n: number): Amount => Schema.decodeUnknownSync(Amount)(n)
+const amount = (n: number): Amount => Amount.make(n)
 
 export function writtenWorkbook({ sheets, names = {}, calculation = {} }: WrittenBook): Workbook {
   const book = new Workbook({
@@ -36,11 +33,11 @@ export function writtenWorkbook({ sheets, names = {}, calculation = {} }: Writte
     margin: new Margin(),
     changedHere: false,
     originalDoubt: undefined,
-    sheets: Object.keys(sheets).map((name, i) => new Sheet(readSheetId(`w_${i + 1}`), name, emptyParts())),
+    sheets: Object.keys(sheets).map((name, i) => new Sheet(SheetId.make(`w_${i + 1}`), name, emptyParts())),
     theme: {
       colours: [],
-      major: readUserText('Calibri'),
-      minor: readUserText('Calibri'),
+      major: UserText.make('Calibri'),
+      minor: UserText.make('Calibri'),
     },
     calculation: {
       mode: 'auto',
@@ -49,7 +46,7 @@ export function writtenWorkbook({ sheets, names = {}, calculation = {} }: Writte
       loopChange: amount(0.001),
       precisionAsShown: false,
       date1904: false,
-      zone: readUserText('UTC'),
+      zone: UserText.make('UTC'),
       random: amount(1),
       ...calculation,
     },
@@ -60,7 +57,7 @@ export function writtenWorkbook({ sheets, names = {}, calculation = {} }: Writte
     for (const [address, cell] of Object.entries(cells)) writeCell(book, name, address, cell)
   book.putNames(
     Object.entries(names).map(([name, text]) => ({
-      name: readUserText(name),
+      name: UserText.make(name),
       means: storeFormula(formulaFrom(text, book, first.name)),
       hidden: false,
     })),

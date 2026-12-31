@@ -1,4 +1,3 @@
-import { Schema } from 'effect'
 import { Amount, isRefusal, refuse, UserText, type Context, type Refusal } from '@office/core'
 import { LinkId, linkFrom, mayOpen, type LinkedNumber } from '@office/draw'
 import { element, elementsOf, type Element } from '@office/ooxml'
@@ -22,9 +21,9 @@ import { runOf } from './text-changes.ts'
 type SlotKind = 'styles' | 'numbering' | 'settings' | 'glossary'
 type PartKind = SlotKind | 'footnotes' | 'endnotes' | 'header' | 'footer'
 const relationName = (path: string, type: string, target: string): SlotKey =>
-  Schema.decodeUnknownSync(SlotKey)(`r${sharedName(`${path} ${type} ${target}`)}`)
+  SlotKey.make(`r${sharedName(`${path} ${type} ${target}`)}`)
 const mostCells = 60_000
-const nobody = Schema.decodeUnknownSync(Amount)(0)
+const nobody = Amount.make(0)
 const plainName = (name: string): string => name.trim().toLowerCase().replaceAll(/\s+/g, ' ')
 const rootOf = (kind: SlotKind): Element =>
   element(kind === 'glossary' ? 'w:glossaryDocument' : `w:${kind}`, declared('w'))
@@ -69,7 +68,7 @@ export class Making {
       ...main,
       ...this.#after,
     ])
-    return { steps, ...(count === undefined ? {} : { count: Schema.decodeUnknownSync(Amount)(count) }) }
+    return { steps, ...(count === undefined ? {} : { count: Amount.make(count) }) }
   }
   readonly block = (): BlockId => {
     const id = newBlockId(this.doc, this.context, this.#blocks)
@@ -99,7 +98,7 @@ export class Making {
     this.#slots.add(`${path} ${key}`)
     this.#before.push({
       kind: 'slot',
-      path: Schema.decodeUnknownSync(PartPath)(path),
+      path: PartPath.make(path),
       key,
       xml: keptXml(e),
       ...(shared === undefined ? {} : { shared }),
@@ -113,11 +112,11 @@ export class Making {
     const there = kind === 'header' || kind === 'footer' ? undefined : (this.#parts.get(kind) ?? this.doc.related(kind))
     if (there !== undefined) return there
     const path = this.#free(kind),
-      type = Schema.decodeUnknownSync(UserText)(relationTypes[kind])
+      type = UserText.make(relationTypes[kind])
     this.#before.push({
       kind: 'part',
-      path: Schema.decodeUnknownSync(PartPath)(path),
-      part: { type: Schema.decodeUnknownSync(UserText)(contentTypes[kind]), relations: [], xml: keptXml(make()) },
+      path: PartPath.make(path),
+      part: { type: UserText.make(contentTypes[kind]), relations: [], xml: keptXml(make()) },
       shared: nobody,
     })
     const id = relationName(this.doc.main, type, path)
@@ -125,7 +124,7 @@ export class Making {
       kind: 'relation',
       path: this.doc.main,
       id,
-      to: { id, type, target: Schema.decodeUnknownSync(UserText)(path), external: false },
+      to: { id, type, target: UserText.make(path), external: false },
       shared: nobody,
     })
     this.#parts.set(kind, path)
@@ -143,12 +142,12 @@ export class Making {
     this.#relations.add(key)
     this.#before.push({
       kind: 'relation',
-      path: Schema.decodeUnknownSync(PartPath)(from),
+      path: PartPath.make(from),
       id,
       to: {
         id,
-        type: Schema.decodeUnknownSync(UserText)(type),
-        target: Schema.decodeUnknownSync(UserText)(target),
+        type: UserText.make(type),
+        target: UserText.make(target),
         external,
       },
       shared: nobody,
@@ -164,11 +163,11 @@ export class Making {
     }
     this.#before.push({
       kind: 'part',
-      path: Schema.decodeUnknownSync(PartPath)(path),
+      path: PartPath.make(path),
       part: {
-        type: Schema.decodeUnknownSync(UserText)(picture.type),
+        type: UserText.make(picture.type),
         relations: [],
-        base64: Schema.decodeUnknownSync(KeptBytes)(base64(picture.bytes)),
+        base64: KeptBytes.make(base64(picture.bytes)),
       },
     })
     return this.relate(relationTypes.image, path, false)
@@ -255,7 +254,7 @@ export class Making {
     look: Element | undefined,
     block: BlockId,
   ): Element | Refusal<'invalid'> => {
-    const id = Schema.decodeUnknownSync(LinkId)(`l_${fresh(this.context)}`),
+    const id = LinkId.make(`l_${fresh(this.context)}`),
       link = linkFrom(this.context, { id, at: writeSpot({ block, inside: id }), artifact, address, format, oldIsFine })
     if (isRefusal(link)) return refuse('invalid', link.message, undefined, link.old)
     this.#after.push({ kind: 'link', id, link })

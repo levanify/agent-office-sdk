@@ -1,4 +1,3 @@
-import { Schema } from 'effect'
 import { Amount, UserText } from '@office/core'
 import type { Element, Relation } from '@office/ooxml'
 import { base64 } from './base64.ts'
@@ -8,24 +7,20 @@ import { KeptBytes, keptXml } from './steps.ts'
 import { add } from './tree.ts'
 
 export const sharing = (before: unknown, next: unknown, users: number) =>
-  before === undefined
-    ? { shared: Schema.decodeUnknownSync(Amount)(users) }
-    : next === undefined
-      ? { shared: Schema.decodeUnknownSync(Amount)(0) }
-      : {}
+  before === undefined ? { shared: Amount.make(users) } : next === undefined ? { shared: Amount.make(0) } : {}
 export const stays = (before: unknown, next: unknown, users: number, shared: number | undefined): boolean =>
   shared !== undefined && before !== undefined && (next !== undefined || users > shared)
 export const storedRelation = (r: Relation) => ({
-  id: Schema.decodeUnknownSync(SlotKey)(r.id),
-  type: Schema.decodeUnknownSync(UserText)(r.type),
-  target: Schema.decodeUnknownSync(UserText)(r.target),
+  id: SlotKey.make(r.id),
+  type: UserText.make(r.type),
+  target: UserText.make(r.target),
   external: r.external,
 })
 export const storedPart = (before: Part, tree: Element | undefined) => ({
-  type: Schema.decodeUnknownSync(UserText)(before.type),
+  type: UserText.make(before.type),
   relations: before.relations.map(storedRelation),
   ...(before.content.kind === 'bytes'
-    ? { base64: Schema.decodeUnknownSync(KeptBytes)(base64(before.content.bytes)) }
+    ? { base64: KeptBytes.make(base64(before.content.bytes)) }
     : { xml: keptXml(tree ?? before.content.tree) }),
 })
 export const withRelation = (

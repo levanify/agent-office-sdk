@@ -21,7 +21,6 @@ import type { Sheet, WorkbookReader } from '../model/workbook.ts'
 import { readEscaped, writeEscaped } from './escaped-text.ts'
 import { areaIn, boxIn, refOf, type View } from './places.ts'
 import { given } from './sheet-source.ts'
-const readKeptXml = Schema.decodeUnknownSync(KeptXml)
 
 export function readFilter(e: Element | undefined, styles: readonly RuleLook[]): Filter | undefined {
   const area = areaIn(attribute(e, 'ref'))
@@ -59,13 +58,13 @@ export function readFilter(e: Element | undefined, styles: readonly RuleLook[]):
           ? undefined
           : numberAt(top, 'val'),
       ),
-      kept: readKeptXml(writeXml(f, false)),
+      kept: KeptXml.make(writeXml(f, false)),
     }
   })
   return Schema.decodeUnknownSync(Filter)({
     area,
     columns,
-    kept: readKeptXml(writeXml({ ...e, children: [] }, false)),
+    kept: KeptXml.make(writeXml({ ...e, children: [] }, false)),
   })
 }
 type Column = Filter['columns'][number]

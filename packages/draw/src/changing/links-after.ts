@@ -1,4 +1,3 @@
-import { Schema } from 'effect'
 import { Amount, refuse, type Refusal } from '@office/core'
 import type { ChartSpec } from '../charts/chart-spec.ts'
 import { derivedNumbers } from '../charts/derived.ts'
@@ -6,7 +5,6 @@ import type { HasCharts } from '../charts/has-charts.ts'
 import { seriesOf } from '../charts/chart.ts'
 import type { Link, LinkFeeds } from '../model/margin.ts'
 import { linksOf, type ChartStep } from './chart-step.ts'
-const readAmount = Schema.decodeUnknownSync(Amount)
 
 export const fieldRoles = { low: 0, high: 1, middle: 2 } as const
 const nobody = -1
@@ -30,7 +28,7 @@ const changedLinks = (links: readonly Link[], change: Changed): ChartStep['links
   })
 const numbered = (feeds: LinkFeeds, number: (n: number) => number | undefined): LinkFeeds => ({
   ...feeds,
-  series: feeds.series.map((n) => readAmount(number(n) ?? nobody)),
+  series: feeds.series.map((n) => Amount.make(number(n) ?? nobody)),
 })
 
 export const linksWithout = (
@@ -75,7 +73,7 @@ export function linksInKind(
       'would_lose',
       'The labels or IDs of the points come from cells of another file, and would no longer follow them. Send "mayLose": true if that is fine',
     )
-  const all = [...there].map((n) => readAmount(n))
+  const all = [...there].map((n) => Amount.make(n))
   return changedLinks(links, (said) => {
     const feeds = numbered(said, here),
       { part } = feeds
@@ -96,7 +94,7 @@ export function linksInKind(
             ? undefined
             : feeds
     if (part === 'x')
-      return newLabels || !feeds.series.includes(readAmount(first))
+      return newLabels || !feeds.series.includes(Amount.make(first))
         ? undefined
         : { ...feeds, part: 'labels', series: [] }
     return part === 'y'

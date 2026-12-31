@@ -1,4 +1,3 @@
-import { Schema } from 'effect'
 import { UserText } from '@office/core'
 import type { Where } from '../calculator/formula-text.ts'
 import { whyBadName } from '../model/defined-name.ts'
@@ -9,7 +8,6 @@ import type { SheetsMeant } from './xls-expression.ts'
 import { Biff } from './xls-records.ts'
 import { binaryRecord, binaryString } from './xlsb-output.ts'
 import { binaryText, invalidBinary } from './xlsb-records.ts'
-const readUserText = Schema.decodeUnknownSync(UserText)
 
 export function readBinaryNames(entries: readonly Biff[], sheets: readonly (SheetsMeant | undefined)[], where: Where) {
   const seen = new Set<string>(),
@@ -43,7 +41,7 @@ export function readBinaryNames(entries: readonly Biff[], sheets: readonly (Shee
       lost: () => undefined,
     })
     if (means === undefined) return undefined
-    definitions.push({ name: readUserText(item.name), means, hidden: false })
+    definitions.push({ name: UserText.make(item.name), means, hidden: false })
     return { text: item.name }
   })
   return { names, definitions }

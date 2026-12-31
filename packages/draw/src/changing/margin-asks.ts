@@ -23,8 +23,8 @@ export const signed = ({
   return Result.isSuccess(by)
     ? {
         by: by.success,
-        byName: Schema.decodeUnknownSync(UserText)(authorName ?? author),
-        when: Schema.decodeUnknownSync(Moment)(now),
+        byName: UserText.make(authorName ?? author),
+        when: Moment.make(now),
       }
     : refuse('invalid', 'Only a person who is signed in can do this')
 }
@@ -40,7 +40,7 @@ export const commentThere = ({ margin }: Pick<HasMargin, 'margin'>, id: CommentI
   margin.comments.some((c) => c.id === id)
     ? undefined
     : refuse('deleted', 'This comment is not there any more. Read the comments again')
-export const newComment = (ids: Context['ids']): CommentId => Schema.decodeUnknownSync(CommentId)(`m_${ids.next()}`)
+export const newComment = (ids: Context['ids']): CommentId => CommentId.make(`m_${ids.next()}`)
 export function linksAt(file: HasMargin, at: string): readonly Link[] {
   const anchor = file.anchorFor(at),
     inside = (place: string | undefined, whole: string): boolean =>

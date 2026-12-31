@@ -94,8 +94,7 @@ export const buildingBlock = defineEdit<DocReader, Doc>()({
       )
     }
     const key = keyOf(there.part)
-    if (where === undefined)
-      return making.steps([{ kind: 'slot', path: Schema.decodeUnknownSync(PartPath)(path), key, xml: null }])
+    if (where === undefined) return making.steps([{ kind: 'slot', path: PartPath.make(path), key, xml: null }])
     const wanted = aboutFragment(there).fragment.parameters,
       given = parameters ?? {},
       missing = wanted.filter((k) => !Object.hasOwn(given, k)),

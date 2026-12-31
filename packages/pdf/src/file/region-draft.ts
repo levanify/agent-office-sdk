@@ -1,4 +1,4 @@
-import { Result, Schema } from 'effect'
+import { Result } from 'effect'
 import { readAs, isRefusal, refuse, type Context, type Refusal, type Prepared } from '@office/core'
 import { setPdfLink } from '../edits/links/set-pdf-link.ts'
 import {
@@ -47,7 +47,7 @@ export function regionDraft(
       return page === undefined ? boxes.get(id) : { left: 0, bottom: 0, right: page.width, top: page.height }
     },
     get next() {
-      return Schema.decodeUnknownSync(LinkId)('l_' + order.next.slice(2))
+      return LinkId.make('l_' + order.next.slice(2))
     },
     supports: (change) =>
       change.before !== null || (data.entries.size < 4096 && Number.parseInt(pdfReference(change.id), 10) < 49999),

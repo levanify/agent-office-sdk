@@ -1,4 +1,3 @@
-import { Schema } from 'effect'
 import { defineEdit, isRefusal } from '@office/core'
 import { EditPageText, contentOf, editedText, type ContentState } from '../../model/content-commands.ts'
 import { LineId } from '../../model/page-content.ts'
@@ -12,7 +11,7 @@ export const editPageText = defineEdit<ContentState, ContentState>()({
   example: {
     revision: 0,
     page: 1,
-    lines: [{ id: Schema.decodeUnknownSync(LineId)('t_5x0'), text: 'Total: 120', color: '#CC0000' }],
+    lines: [{ id: LineId.make('t_5x0'), text: 'Total: 120', color: '#CC0000' }],
   },
   resolve: (state, input, context) => {
     const content = contentOf(state, input.revision, context)

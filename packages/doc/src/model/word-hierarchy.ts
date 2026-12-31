@@ -1,4 +1,3 @@
-import { Schema } from 'effect'
 import { isRefusal, UserText } from '@office/core'
 import {
   diagramNamespace,
@@ -102,8 +101,8 @@ export function diagramDetails(doc: DocReader, address: string) {
 function put(making: Making, path: string, type: string, xml: Element) {
   making.before({
     kind: 'part',
-    path: Schema.decodeUnknownSync(PartPath)(path),
-    part: { type: Schema.decodeUnknownSync(UserText)(type), relations: [], xml: keptXml(xml) },
+    path: PartPath.make(path),
+    part: { type: UserText.make(type), relations: [], xml: keptXml(xml) },
   })
 }
 export function saveHierarchy(

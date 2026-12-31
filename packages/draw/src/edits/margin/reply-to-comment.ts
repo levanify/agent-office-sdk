@@ -1,5 +1,4 @@
 import { taking, CommentId, defineEdit, isRefusal, Moment, PersonId, record, refuse, UserText } from '@office/core'
-import { Schema } from 'effect'
 import { CommentSaid, commentSaid, commentThere, newComment, signed, Words } from '../../changing/margin-asks.ts'
 import { commentPlace } from '../../changing/margin-changes.ts'
 import type { HasMargin, WritesMargin } from '../../model/margin.ts'
@@ -20,7 +19,7 @@ export const replyToComment = defineEdit<HasMargin, WritesMargin>()({
       ? on
       : isRefusal(who)
         ? who
-        : { comment: on.id, id: newComment(context.ids), ...who, text: Schema.decodeUnknownSync(UserText)(text) }
+        : { comment: on.id, id: newComment(context.ids), ...who, text: UserText.make(text) }
   },
   check: (file, { comment }) =>
     commentThere(file, comment) ??

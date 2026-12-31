@@ -1,6 +1,8 @@
 import { Schema } from 'effect'
 
-export class BadPattern extends Schema.TaggedError<BadPattern>()('BadPattern', { message: Schema.String }) {}
+export class BadPattern extends Schema.TaggedError<BadPattern, { readonly brand: unique symbol }>()('BadPattern', {
+  message: Schema.String,
+}) {}
 export function badPattern(message: string): never {
   throw new BadPattern({ message })
 }
