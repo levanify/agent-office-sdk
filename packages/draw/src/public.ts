@@ -55,6 +55,16 @@ export { PagePainter, withOpacity } from './paint/page-painter.ts'
 export { pageAsSvg, type PictureAsLink } from './paint/page-as-svg.ts'
 export type { Canvas, Gradient, PathMaker, Surface } from './paint/canvas.ts'
 export { openAnyPicture, OpenedPicture, type PictureTools, type ShownPicture } from './paint/opened-picture.ts'
+export {
+  mediaIn,
+  mostDots,
+  openedPictures,
+  pagePicture,
+  pictureNotes,
+  pictureToolsWith,
+  type CanvasLibrary,
+  type PictureOfPage,
+} from './paint/page-picture.ts'
 export { canDraw, pictureKind, type PictureKind } from './pictures/picture-kind.ts'
 export {
   coveredOf,
