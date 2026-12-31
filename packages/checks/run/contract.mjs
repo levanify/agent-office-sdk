@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { compare, inWords } from '../src/contracts/compare.ts'
 import { execFileSync } from 'node:child_process'
+import { Schema } from 'effect'
 import { Announced, atRelease, lackingIn, takenOff } from '@office/server'
 import { contractNow, namesNow } from '../src/contracts/contract-now.ts'
 import { exampleProblems } from '../src/contracts/old-examples.ts'
@@ -16,7 +17,10 @@ const now = await contractNow(),
   cramped = roomToGrow(now),
   list = new URL('../../server/src/contract/announced.json', import.meta.url),
   inGit = 'packages/server/src/contract/announced.json'
-const read = (text) => Announced.parse(JSON.parse(text)),
+const stored = Schema.decodeUnknownSync(Saved),
+  storedHistories = Schema.decodeUnknownSync(Histories),
+  asAnnounced = Schema.decodeUnknownSync(Announced),
+  read = (text) => asAnnounced(JSON.parse(text)),
   announced = read(readFileSync(list, 'utf8')),
   names = namesNow(now)
 const release = (on) => {
@@ -77,12 +81,12 @@ if (process.argv.includes('--publish')) {
   )
   if (cramped.length > 0) process.exitCode = 1
 } else {
-  const was = Saved.parse(JSON.parse(readFileSync(file, 'utf8'))),
+  const was = stored(JSON.parse(readFileSync(file, 'utf8'))),
     changes = compare(was, now),
     broken = [
       ...changes.filter((c) => c.level === 'breaks').map(inWords),
       ...exampleProblems(was),
-      ...historyProblems(Histories.parse(JSON.parse(readFileSync(history, 'utf8'))), date),
+      ...historyProblems(storedHistories(JSON.parse(readFileSync(history, 'utf8'))), date),
     ]
   for (const line of [...broken, ...changes.filter((c) => c.level !== 'breaks').map(inWords)]) console.log(`  ${line}`)
   console.log(
