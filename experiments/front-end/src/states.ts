@@ -33,7 +33,7 @@ export function step(s: Editor, e: Event): Editor {
   switch (e.kind) {
     case 'pick': return question(s) || s.gone.includes(e.at) || doing.kind === 'looking' && doing.at === e.at ? s : finish(s, e.at)
     case 'key': return doing.kind === 'typing' ? { ...s, doing: { ...doing, text: doing.text + e.letter } } : question(s) || !free(s, doing.at) ? s : { ...s, doing: { kind: 'typing', at: doing.at, text: e.letter, hold: 'asked' } }
-    case 'erase': return doing.kind === 'typing' && doing.text ? { ...s, doing: { ...doing, text: doing.text.slice(0, -1) } } : s
+    case 'erase': return doing.kind === 'typing' && doing.text !== '' ? { ...s, doing: { ...doing, text: doing.text.slice(0, -1) } } : s
     case 'enter': return doing.kind === 'typing' ? finish(s, doing.at) : s
     case 'escape': return doing.kind === 'typing' ? { ...s, doing: look(doing.at) } : s
     case 'leave': return question(s)?.id === e.id ? { ...s, questions: s.questions.slice(1) } : s

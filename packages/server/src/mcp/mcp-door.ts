@@ -1,3 +1,4 @@
+import { traceOf } from '@agent-access/client'
 import { contractVersion, isRefusal, refuse, type Refusal } from '@office/core'
 import { Server } from '@modelcontextprotocol/sdk/server/index.js'
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js'
@@ -42,7 +43,7 @@ function shown(reply: Reply): CallToolResult {
     structuredContent: { ...told },
   }
 }
-function serverFor(doors: Doors, who: Entered, key: string): Server {
+function serverFor(doors: Doors, who: Entered, key: string, trace: string | null): Server {
   const server = new Server(
     { name: 'agent-office', title: 'Agent Office', version: doors.version },
     {
@@ -72,11 +73,16 @@ function serverFor(doors: Doors, who: Entered, key: string): Server {
     return { contents: [{ uri: params.uri, mimeType: view.mimeType, text: html, _meta: view._meta }] }
   })
   server.setRequestHandler(CallToolRequestSchema, async ({ params }) => {
-    const name = actionCalled(params.name)
-    if (name === undefined || !toolNames(who, doors).includes(name))
-      throw new McpError(ErrorCode.InvalidParams, `There is no tool called ${params.name}`)
-    const { input, isOurId } = withPaperwork(name, params.arguments ?? {}, who.generation)
-    const reply = await perform(doors.desk, { key, isOurId }, name, input).catch((error: unknown) => {
+    const name = actionCalled(params.name),
+      unknown = new McpError(ErrorCode.InvalidParams, `There is no tool called ${params.name}`)
+    if (name === undefined) throw unknown
+    const { input, isOurId } = withPaperwork(name, params.arguments ?? {}, who.generation),
+      caller = { key, isOurId, trace }
+    if (!toolNames(who, doors).includes(name)) {
+      await perform(doors.desk, caller, name, input, () => Promise.resolve(refuse('not_allowed', unknown.message)))
+      throw unknown
+    }
+    const reply = await perform(doors.desk, caller, name, input).catch((error: unknown) => {
       doors.report(error)
       return refuse(
         doors.mayTryAgain(error) ? 'again' : 'server',
@@ -115,7 +121,7 @@ export const mcpRoutes =
         !doors.pace.isWithin('organisation', who.organisation_id, calls - 1, who.requests ?? undefined)
       )
         return refused(c, refuse('too_many', 'This is too much at once. Send fewer calls'))
-      const server = serverFor(doors, who, key),
+      const server = serverFor(doors, who, key, traceOf(c.req.raw)),
         transport = new WebStandardStreamableHTTPServerTransport({ enableJsonResponse: true })
       await server.connect(transport)
       const answer = await transport.handleRequest(

@@ -275,6 +275,7 @@ export class ChatSession {
       this.#say(this.now.view().viewing.stage.kind === 'shown' ? words.gone : told.message, false)
       return false
     }
+    if (told.kind === 'refused' && told.code === 'request_closed') return this.#lookNow(place, 'fresh')
     if (
       told.kind === 'done' &&
       told.reply.view === undefined &&

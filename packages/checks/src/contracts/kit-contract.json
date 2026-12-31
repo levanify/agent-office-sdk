@@ -1,0 +1,58 @@
+{
+  "create": {
+    "version": 1,
+    "shape": "8885952fc00b5ff9"
+  },
+  "decide": {
+    "version": 1,
+    "shape": "0ef9f7f09aaccc0e"
+  },
+  "delete": {
+    "version": 1,
+    "shape": "ba3162c7b9549fb5"
+  },
+  "download": {
+    "version": 1,
+    "shape": "b6c0ce7a1bb943c8"
+  },
+  "edit": {
+    "version": 1,
+    "shape": "3aa07ee83de31105"
+  },
+  "fetch": {
+    "version": 1,
+    "shape": "46f2995fcc657f59"
+  },
+  "merge": {
+    "version": 1,
+    "shape": "ccb2579572e39d5f"
+  },
+  "open": {
+    "version": 1,
+    "shape": "e52037d280589e9a"
+  },
+  "restore": {
+    "version": 1,
+    "shape": "00bb2bf6724ff5ce"
+  },
+  "search": {
+    "version": 1,
+    "shape": "fe34ec4d474ef5bd"
+  },
+  "session": {
+    "version": 1,
+    "shape": "30695842adbbfc02"
+  },
+  "share": {
+    "version": 1,
+    "shape": "d71cc0db1a676d88"
+  },
+  "undo": {
+    "version": 1,
+    "shape": "48a00c28363637c7"
+  },
+  "upload": {
+    "version": 1,
+    "shape": "2922034831eb0097"
+  }
+}

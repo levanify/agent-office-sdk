@@ -1,14 +1,32 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { elementsOf, readXml, type Element } from '@office/ooxml'
 import { z } from 'zod'
 import { missingCases, type Inventory } from './inventory.ts'
 import { InvalidRun, successfulRun } from './junit.ts'
 
 export type Seconds = Readonly<Record<string, number>>
-const secondsOfAnUnknownFile = 2,
+const secondsOfAnUnknownFile = 1,
+  longestStart = 10,
   Known = z.record(z.string(), z.number().nonnegative())
 export const knownSeconds = (repository: string): Seconds =>
   Known.parse(JSON.parse(readFileSync(join(repository, 'packages/checks/factory/runtime/seconds.json'), 'utf8')))
+const casesIn = (node: Element): number =>
+  elementsOf(node).reduce(
+    (sum, child) => sum + (child.name === 'testcase' ? Number(child.attributes['time'] ?? 0) : casesIn(child)),
+    0,
+  )
+export function secondsIn(reports: readonly string[]): Seconds {
+  const lasted = reports.flatMap((raw) =>
+    elementsOf(readXml(raw)).map((suite): readonly [string, number] => [
+      suite.attributes['file'] ?? '',
+      Math.round(Math.min(Number(suite.attributes['time'] ?? 0), casesIn(suite) + longestStart)),
+    ]),
+  )
+  return Object.fromEntries(
+    lasted.filter(([, seconds]) => seconds > secondsOfAnUnknownFile).sort(([a], [b]) => (a < b ? -1 : 1)),
+  )
+}
 export function sharesOf(files: readonly string[], seconds: Seconds, count: number): readonly (readonly string[])[] {
   const shares = Array.from({ length: count }, () => ({ total: 0, files: new Array<string>() })),
     lasts = (file: string): number => seconds[file] ?? secondsOfAnUnknownFile

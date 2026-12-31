@@ -36,9 +36,9 @@ export class View {
     this.#cancel ??= this.screen.frame(() => {
       this.#cancel = undefined
       if (this.#old && this.#canvas) { this.#old = false; this.screen.paint(this.#canvas, this) }
-      const first = Math.floor(this.#top), behind = this.#rows.flatMap((row, line) => row === first + line ? [] : [line]); if (!behind.length) return
+      const first = Math.floor(this.#top), behind = this.#rows.flatMap((row, line) => row === first + line ? [] : [line]); if (behind.length === 0) return
       this.#still += 1
-      if (this.#still > calm) for (const line of behind.slice(0, rowsAtOnce)) { this.#rows[line] = first + line; for (const go of [...this.#followers.get(line) ?? []]) go() }
+      if (this.#still > calm) for (const line of behind.slice(0, rowsAtOnce)) { this.#rows[line] = first + line; for (const go of Array.from(this.#followers.get(line) ?? [])) go() }
       this.#ask(false)
     })
   }

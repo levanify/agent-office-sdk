@@ -23,6 +23,7 @@ const statuses: ReadonlyMap<string, Status> = new Map([
   ['changed_since', 409],
   ['locked', 409],
   ['request_closed', 409],
+  ['other_request', 409],
   ['went_back', 409],
   ['moved', 409],
 ])

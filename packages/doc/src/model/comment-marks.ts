@@ -1,6 +1,6 @@
 import { elementsOf, everyElement, type Element } from '@office/ooxml'
 import { betweenMarks, readSpot, writeSpot } from './address.ts'
-import { deletedSelection, reachAfter, type Anchor } from './carried-anchors.ts'
+import { comesToLight, deletedSelection, reachAfter, type Anchor } from './carried-anchors.ts'
 import type { DocReader } from './doc.ts'
 import { paragraphsIn } from './flow.ts'
 import type { BlockId } from './ids.ts'
@@ -59,9 +59,13 @@ export function anchorsAtMarks(doc: DocReader, marked: readonly Marked[]): reado
       const after = doc.find(prior),
         range = betweenMarks(doc, before, number)
       if (after?.name === 'w:p' && range !== undefined && range.from < range.to) {
-        const old = doc.inline(before).text
-        const reach = reachAfter(old, doc.inline(after).text, range)
-        if (range.to - range.from < old.length && reach.from === reach.to) return [{ of, at: deletedSelection }]
+        const old = doc.inline(before).text,
+          next = doc.inline(after).text,
+          reach = reachAfter(old, next, range),
+          isGone =
+            (range.to - range.from < old.length && reach.from === reach.to) ||
+            comesToLight(doc, { paragraph: before, text: old, ...range }, { paragraph: after, text: next, ...reach })
+        if (isGone) return [{ of, at: deletedSelection }]
       }
     }
     return block === undefined ? [] : [{ of, at: writeSpot({ block, inside: `c${number}` }) }]

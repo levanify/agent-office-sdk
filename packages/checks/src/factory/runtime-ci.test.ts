@@ -10,60 +10,85 @@ const step = z.object({
   with: z.record(z.string(), z.unknown()).optional(),
   run: z.string().optional(),
 })
+const job = z.object({
+  needs: z.array(z.string()).optional(),
+  if: z.string().optional(),
+  strategy: z.object({ matrix: z.object({ share: z.array(z.int()) }) }).optional(),
+  steps: z.array(step),
+})
 const workflow = z.object({
   permissions: z.strictObject({ contents: z.literal('read') }),
-  jobs: z.object({ verify: z.object({ steps: z.array(step) }) }),
+  jobs: z.object({ static: job, tests: job, build: job, check: job }),
 })
-const instructions = async () =>
-  workflow.parse(Bun.YAML.parse(await readFile(join(ourRepository, '.github/workflows/ci.yml'), 'utf8'))).jobs.verify
-    .steps
+const jobs = async () =>
+  workflow.parse(Bun.YAML.parse(await readFile(join(ourRepository, '.github/workflows/ci.yml'), 'utf8'))).jobs
+const commandsOf = ({ steps }: z.infer<typeof job>): readonly string[] => steps.flatMap((item) => item.run ?? [])
+const manifest = async () =>
+  z
+    .object({ scripts: z.record(z.string(), z.string()) })
+    .parse(JSON.parse(await readFile(join(ourRepository, 'package.json'), 'utf8'))).scripts
 
-it('M04 uses a pinned Bun install and the complete verification sequence in CI', async () => {
-  const steps = await instructions()
-  const setup = steps.find((item) => item.uses?.startsWith('oven-sh/setup-bun@'))
-  expect(setup?.uses).toMatch(/^oven-sh\/setup-bun@[a-f0-9]{40}$/)
-  expect(setup?.with?.['bun-version']).toBe('1.5.0')
-  const commands = steps.flatMap((item) => item.run ?? [])
-  expect(commands[0]).toBe('bun install --frozen-lockfile')
-  expect(commands.join('\n')).not.toMatch(/\b(?:pnpm|npx|vitest|node)\s/)
-  for (const required of [
-    'run check:types',
-    'run check:lint',
-    'run check:format',
-    'run/rules.mjs',
-    'run/capabilities.mjs',
-    'factory/expanded.ts',
-    'run test ',
-    '@office/app',
-    'packaging/packages.mjs',
-    'app/src/server/start.ts',
-    '/v1/description',
+it('M04 pins every action and the Bun version in every workflow', async () => {
+  const folder = join(ourRepository, '.github')
+  for (const file of [
+    'workflows/ci.yml',
+    'workflows/nightly.yml',
+    'workflows/release.yml',
+    'actions/engine/action.yml',
   ]) {
-    expect(commands.some((command) => command.includes(required))).toBe(true)
+    const text = await readFile(join(folder, file), 'utf8')
+    for (const [, action = ''] of text.matchAll(/uses: (\S+)/g))
+      expect(action).toMatch(/^\.\/\.github\/|^[\w/-]+@[a-f0-9]{40}$/)
+    for (const [, version] of text.matchAll(/bun-version: '(.+)'/g)) expect(version).toBe('1.5.0')
   }
 })
 
-it('M04 resolves the CI test selection with the isolated runner and includes the packaging and engine cases', async () => {
-  const test = (await instructions()).find((item) => item.run?.startsWith('bun run test '))?.run
-  expect(test).toBeDefined()
-  const targets = test?.trim().split(/\s+/).slice(3) ?? []
-  expect(targets.length).toBeGreaterThan(0)
-  const listed = await run(process.execPath, ['--no-env-file', '--no-install', 'run', 'test', '--list', ...targets], {
-    in: ourRepository,
-  })
+it('M04 runs in CI both halves of the check that an agent runs, and lets nothing pass without every job', async () => {
+  const its = await jobs(),
+    scripts = await manifest(),
+    { check, ...others } = its
+  expect(scripts['check']).toBe('bun run check:static && bun run check:tests')
+  expect(commandsOf(its.static)).toContain('bun run check:static')
+  const shares = its.tests.strategy?.matrix.share ?? [],
+    tests = commandsOf(its.tests).find((command) => command.startsWith('bun run check:tests '))
+  expect(shares).toEqual(shares.map((_, i) => i + 1))
+  expect(tests).toContain(`--share=\${{ matrix.share }}/${shares.length}`)
+  for (const one of Object.values(others)) {
+    expect(commandsOf(one)[0]).toBe('bun install --frozen-lockfile')
+    expect(commandsOf(one).join('\n')).not.toMatch(/\b(?:pnpm|npx|vitest|node)\s/)
+  }
+  for (const required of ['@office/app', 'packaging/packages.mjs', 'app/src/server/start.ts', '/v1/description'])
+    expect(commandsOf(its.build).some((command) => command.includes(required))).toBe(true)
+  expect(check.needs?.toSorted()).toEqual(Object.keys(others).sort())
+  expect(check.if).toBe('always()')
+  const gate = commandsOf(check)[0] ?? ''
+  const judged = (...results: readonly string[]) =>
+    run('bash', ['-c', gate], {
+      env: {
+        PATH: process.env['PATH'],
+        JOBS: JSON.stringify(Object.fromEntries(results.map((result, i) => [i, { result }]))),
+      },
+    })
+  expect((await judged('success', 'success')).code).toBe(0)
+  for (const bad of ['failure', 'cancelled', 'skipped']) expect((await judged('success', bad)).code).not.toBe(0)
+})
+
+it('M04 selects for a pull request tests of every package, the app, the server and the browser', async () => {
+  const listed = await run(
+    process.execPath,
+    ['--no-env-file', '--no-install', 'run', 'check:tests', '--on=github', '--changed=HEAD', '--list'],
+    { in: ourRepository },
+  )
   expect(listed.code).toBe(0)
-  expect(listed.out).toContain('packages/checks/src/server/packing-a-copy.test.ts')
   for (const module of ['core', 'ooxml', 'draw', 'sheet', 'deck', 'doc', 'server', 'react', 'office-addins', 'pdf'])
     expect(listed.out).toContain('packages/' + module + '/src/')
-  expect(listed.out).toContain('app/src/')
+  for (const place of ['app/src/', 'packages/checks/src/server/', 'packages/checks/src/beside-chat/'])
+    expect(listed.out).toContain(place)
 })
 
 it('M04 reaches the app build from CI and chat with the pinned Bun command alone', async () => {
-  const manifest = z
-    .object({ scripts: z.object({ chat: z.string() }) })
-    .parse(JSON.parse(await readFile(join(ourRepository, 'package.json'), 'utf8')))
-  const ci = (await instructions()).find((item) => item.run?.includes('@office/app'))?.run
-  const local = manifest.scripts.chat.split(' && ')[0]?.replace(/^OFFICE_PAGE=chat /, '')
+  const ci = commandsOf((await jobs()).build).find((command) => command.includes('@office/app'))
+  const local = (await manifest())['chat']?.split(' && ')[0]?.replace(/^OFFICE_PAGE=chat /, '')
   for (const command of [ci, local]) {
     const args = command?.split(' ') ?? []
     expect(args[0]).toBe('bun')

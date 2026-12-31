@@ -1,0 +1,1 @@
+{ "extends": "../tsconfig.beside.json", "include": ["."], "exclude": ["dist"] }

@@ -232,6 +232,7 @@ export async function scopeAt(repository: string) {
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'pdf-content-action-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'agent-access-action-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'large-models-action-revisions.json'))),
+      ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'slide-height-action-revisions.json'))),
     ],
     [
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'edit-revisions.json'))),

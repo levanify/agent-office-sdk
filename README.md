@@ -6,7 +6,7 @@
 Agent Office SDK is a TypeScript toolkit for adding spreadsheets, slide decks and documents to a React app. People and AI agents can work on the same files, review changes and undo edits. Run the included app locally, embed the workspace beside a chat, or connect an agent over MCP or HTTP.
 
 > [!IMPORTANT]
-> **Beta.** Spreadsheets, documents and slide decks work and are tested here, but not every feature has been compared with Microsoft Office. Keep the original of every file that matters. See [current limitations](docs/status.md) and [release criteria](RELEASING.md).
+> Spreadsheets, documents and slide decks work and are tested here, but not every feature has been compared with Microsoft Office. Keep the original of every file that matters. See [current limitations](docs/status.md) and [release criteria](RELEASING.md).
 
 ## What is in version 1
 
@@ -129,8 +129,8 @@ For authenticated calls, open **Settings → Agents and apps**. It shows the MCP
 The [app](app) uses the [React workspace](packages/react) and [server](packages/server). The [spreadsheet](packages/sheet), [deck](packages/deck) and [document](packages/doc) engines share [edit and undo rules](packages/core), [drawing](packages/draw) and [Office file handling](packages/ooxml).
 
 ```sh
-bun run check:types
-bun run check:lint
+bun run typecheck
+bun run lint
 bun run check:format
 bun run test packages/core
 ```

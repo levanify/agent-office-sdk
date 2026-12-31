@@ -6,7 +6,7 @@
       "name": "agent-office-sdk",
       "devDependencies": {
         "@types/bun": "1.5.0",
-        "@types/node": "22.20.8",
+        "@types/node": "26.6.12",
         "@types/react": "19.3.4",
         "@types/react-dom": "19.3.0",
         "oxlint": "1.99.0",
@@ -17,9 +17,9 @@
     },
     "app": {
       "name": "@office/app",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "dependencies": {
-        "@agent-access/client": "file:../vendor/agent-access-client-0.1.0-730d183.tgz",
+        "@agent-access/client": "file:../vendor/agent-access-client-0.3.0.tgz",
         "@office/core": "workspace:*",
         "@office/draw": "workspace:*",
         "@office/react": "workspace:*",
@@ -37,13 +37,15 @@
     },
     "packages/checks": {
       "name": "@office/checks",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "dependencies": {
-        "@agent-access/client": "file:../../vendor/agent-access-client-0.1.0-730d183.tgz",
+        "@agent-access/client": "file:../../vendor/agent-access-client-0.3.0.tgz",
+        "@agent-kit/product": "file:../../vendor/agent-kit-product-0.1.0.tgz",
         "@office/core": "workspace:*",
         "@office/deck": "workspace:*",
         "@office/doc": "workspace:*",
         "@office/draw": "workspace:*",
+        "@office/office-addins": "workspace:*",
         "@office/ooxml": "workspace:*",
         "@office/pdf": "workspace:*",
         "@office/react": "workspace:*",
@@ -51,6 +53,8 @@
         "@office/sheet": "workspace:*",
         "ajv": "8.20.0",
         "playwright-core": "1.66.1",
+        "react": "19.3.1",
+        "react-dom": "19.3.1",
         "zod": "4.6.7",
       },
       "devDependencies": {
@@ -61,14 +65,14 @@
     },
     "packages/core": {
       "name": "@office/core",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "dependencies": {
         "zod": "4.6.7",
       },
     },
     "packages/deck": {
       "name": "@office/deck",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "dependencies": {
         "@office/core": "workspace:*",
         "@office/draw": "workspace:*",
@@ -79,7 +83,7 @@
     },
     "packages/doc": {
       "name": "@office/doc",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "dependencies": {
         "@office/core": "workspace:*",
         "@office/draw": "workspace:*",
@@ -90,7 +94,7 @@
     },
     "packages/draw": {
       "name": "@office/draw",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "dependencies": {
         "@office/core": "workspace:*",
         "@office/ooxml": "workspace:*",
@@ -102,7 +106,7 @@
     },
     "packages/office-addins": {
       "name": "@office/office-addins",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "dependencies": {
         "@office/core": "workspace:*",
         "@office/draw": "workspace:*",
@@ -117,14 +121,14 @@
     },
     "packages/ooxml": {
       "name": "@office/ooxml",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "dependencies": {
         "fflate": "0.8.4",
       },
     },
     "packages/pdf": {
       "name": "@office/pdf",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "dependencies": {
         "@embedpdf/pdfium": "2.15.1",
         "@office/core": "workspace:*",
@@ -135,9 +139,10 @@
     },
     "packages/react": {
       "name": "@office/react",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "dependencies": {
-        "@agent-access/client": "file:../../vendor/agent-access-client-0.1.0-730d183.tgz",
+        "@agent-access/client": "file:../../vendor/agent-access-client-0.3.0.tgz",
+        "@agent-kit/product": "file:../../vendor/agent-kit-product-0.1.0.tgz",
         "@office/core": "workspace:*",
         "@office/deck": "workspace:*",
         "@office/doc": "workspace:*",
@@ -150,9 +155,10 @@
     },
     "packages/server": {
       "name": "@office/server",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "dependencies": {
-        "@agent-access/client": "file:../../vendor/agent-access-client-0.1.0-730d183.tgz",
+        "@agent-access/client": "file:../../vendor/agent-access-client-0.3.0.tgz",
+        "@agent-kit/product": "file:../../vendor/agent-kit-product-0.1.0.tgz",
         "@embedpdf/pdfium": "2.15.1",
         "@modelcontextprotocol/sdk": "1.32.3",
         "@napi-rs/canvas": "1.2.1",
@@ -171,7 +177,7 @@
     },
     "packages/sheet": {
       "name": "@office/sheet",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "dependencies": {
         "@office/core": "workspace:*",
         "@office/draw": "workspace:*",
@@ -182,11 +188,13 @@
     },
     "plugin": {
       "name": "@office/plugin",
-      "version": "0.1.0",
+      "version": "0.2.0",
     },
   },
   "packages": {
-    "@agent-access/client": ["@agent-access/client@../vendor/agent-access-client-0.1.0-730d183.tgz", {}, "sha512-uo5r6YgBTIf7yfzlgI3dnT9ZK0krSno9WUk57mA+C7eSh7cWTizwct1d3uLze8+kQD+qGVotxQaThAKHqTVlHA=="],
+    "@agent-access/client": ["@agent-access/client@../vendor/agent-access-client-0.3.0.tgz", {}, "sha512-6XjXEjbD81FsNDtFKkz92wsDPwJPiGt06gP780Nq04aQSawNTZFv3eDr5hZnCiPa+uXY4W8KxIksemjxP8pmSw=="],
+
+    "@agent-kit/product": ["@agent-kit/product@../../vendor/agent-kit-product-0.1.0.tgz", {}, "sha512-mnRGNPwuzedii6IGDYcBWswqmis62+ZObtmwU7PXQnNNGnpwhzD+tFruVyLNtGaFGC+9eXjoL8bXnPRKJMEq8A=="],
 
     "@babel/code-frame": ["@babel/code-frame@8.1.8", "", { "dependencies": { "@babel/helper-validator-identifier": "8.1.8", "js-tokens": "10.0.3" } }, "sha512-hGrKOLATDcAKhbZEZOvVCXmdPaDKNoD415hYBRtZ8uzfDmibQ9kYYOnemmQ/jQMrcocBrZc2cXuSyEjQB3+6nw=="],
 
@@ -396,7 +404,7 @@
 
     "@types/jsesc": ["@types/jsesc@3.0.3", "", {}, "sha512-YZZ9ZOAiiSVC6KApWd/fTCDTdTOOMiRU4Lq3/VSmXNPse8IvCVOn5kYRRLu900Ub1lTPurVZFI5unEqLDJR7wg=="],
 
-    "@types/node": ["@types/node@22.20.8", "", { "dependencies": { "undici-types": "~6.21.0" } }, "sha512-HIbu2jGjtyPQptTmB/D/rtGXwdz5ZRxQ9AkMJCT/t7jNNg/+91X+pOBGV9/PC1Qt78QXrnptUfkssoDQyWgsAA=="],
+    "@types/node": ["@types/node@26.6.12", "", { "dependencies": { "undici-types": "~8.9.0" } }, "sha512-h66s0eBOU3ft10iH445vz5xkINr7pxStqYUwrKDsTPlSFX8cpr95NvPL7//EXRZSWHAS5lhQMp+sRWO5a3teXg=="],
 
     "@types/react": ["@types/react@19.3.4", "", { "dependencies": { "csstype": "3.2.4" } }, "sha512-T+yZThgNTZ3fbdj82vUZZMO8JtHd6YiHXHhd65LkIyi8wrWmc3rMXgQsFM0M7AqNqkr+A0Yvvg9+Do6MlK5GbA=="],
 
@@ -750,7 +758,7 @@
 
     "typescript": ["typescript@7.1.2", "", { "optionalDependencies": { "@typescript/typescript-aix-ppc64": "7.1.2", "@typescript/typescript-android-arm64": "7.1.2", "@typescript/typescript-darwin-arm64": "7.1.2", "@typescript/typescript-darwin-x64": "7.1.2", "@typescript/typescript-freebsd-arm64": "7.1.2", "@typescript/typescript-freebsd-x64": "7.1.2", "@typescript/typescript-linux-arm": "7.1.2", "@typescript/typescript-linux-arm64": "7.1.2", "@typescript/typescript-linux-loong64": "7.1.2", "@typescript/typescript-linux-mips64el": "7.1.2", "@typescript/typescript-linux-ppc64": "7.1.2", "@typescript/typescript-linux-riscv64": "7.1.2", "@typescript/typescript-linux-s390x": "7.1.2", "@typescript/typescript-linux-x64": "7.1.2", "@typescript/typescript-netbsd-arm64": "7.1.2", "@typescript/typescript-netbsd-x64": "7.1.2", "@typescript/typescript-openbsd-arm64": "7.1.2", "@typescript/typescript-openbsd-x64": "7.1.2", "@typescript/typescript-sunos-x64": "7.1.2", "@typescript/typescript-win32-arm64": "7.1.2", "@typescript/typescript-win32-x64": "7.1.2" }, "bin": { "tsc": "bin/tsc" } }, "sha512-cdQgy9zeZD9/O33DgeCRmRCC2Krndfwy28I/iE3smiIe94nXIxVHOHTWDa/uVFOXVjsUlc6IWAgtn7cGAVIEog=="],
 
-    "undici-types": ["undici-types@6.21.0", "", {}, "sha512-iwDZqg0QAGrg9Rav5H4n0M64c3mkR59cJ6wQp+7C4nI0gsmExaedaYLNO44eT4AtBBwjbTiGPMlt2Md0T9H9JQ=="],
+    "undici-types": ["undici-types@8.9.0", "", {}, "sha512-KTDyRTYX8sWmKXAikPHHSyc63CRPETMctyjKFupcC6OBLXT3xsN0e9aF7m+mIXutFWpUXuedtowG7iLOzp0kQg=="],
 
     "unicode-properties": ["unicode-properties@2.0.2", "", { "dependencies": { "unicode-trie": "3.0.0" } }, "sha512-7MWOxBC6aT/+xeMKjdnp3GEuAMLmu0uRGD3jAN3PrGnjKynnellVkvQ6OYdeSIBwSdo67+zvgs1//7Qenb9iSA=="],
 
@@ -794,15 +802,15 @@
 
     "@modelcontextprotocol/sdk/hono": ["hono@4.13.27", "", {}, "sha512-5C6wX4P3eIpQpE7bLNu5ED904q9OrKPP4DkXBlu/PAW20332ttTi/bbZF9j5PC60g7jkSxe6BOzkB6XLciq2mQ=="],
 
-    "@office/checks/@agent-access/client": ["@agent-access/client@../../vendor/agent-access-client-0.1.0-730d183.tgz", {}, "sha512-uo5r6YgBTIf7yfzlgI3dnT9ZK0krSno9WUk57mA+C7eSh7cWTizwct1d3uLze8+kQD+qGVotxQaThAKHqTVlHA=="],
+    "@office/checks/@agent-access/client": ["@agent-access/client@../../vendor/agent-access-client-0.3.0.tgz", {}, "sha512-6XjXEjbD81FsNDtFKkz92wsDPwJPiGt06gP780Nq04aQSawNTZFv3eDr5hZnCiPa+uXY4W8KxIksemjxP8pmSw=="],
 
-    "@office/react/@agent-access/client": ["@agent-access/client@../../vendor/agent-access-client-0.1.0-730d183.tgz", {}, "sha512-uo5r6YgBTIf7yfzlgI3dnT9ZK0krSno9WUk57mA+C7eSh7cWTizwct1d3uLze8+kQD+qGVotxQaThAKHqTVlHA=="],
+    "@office/react/@agent-access/client": ["@agent-access/client@../../vendor/agent-access-client-0.3.0.tgz", {}, "sha512-6XjXEjbD81FsNDtFKkz92wsDPwJPiGt06gP780Nq04aQSawNTZFv3eDr5hZnCiPa+uXY4W8KxIksemjxP8pmSw=="],
 
-    "@office/server/@agent-access/client": ["@agent-access/client@../../vendor/agent-access-client-0.1.0-730d183.tgz", {}, "sha512-uo5r6YgBTIf7yfzlgI3dnT9ZK0krSno9WUk57mA+C7eSh7cWTizwct1d3uLze8+kQD+qGVotxQaThAKHqTVlHA=="],
+    "@office/server/@agent-access/client": ["@agent-access/client@../../vendor/agent-access-client-0.3.0.tgz", {}, "sha512-6XjXEjbD81FsNDtFKkz92wsDPwJPiGt06gP780Nq04aQSawNTZFv3eDr5hZnCiPa+uXY4W8KxIksemjxP8pmSw=="],
 
     "body-parser/content-type": ["content-type@2.1.0", "", {}, "sha512-mj7UPXE0jaqaOsukNZRUEfEi2AcL7C/vwmwcHV0O97eO1E1pxBZuyjlZrx5seTaNBg1U6+o35wpa35Qfcc+7ag=="],
 
-    "bun-types/@types/node": ["@types/node@26.6.12", "", { "dependencies": { "undici-types": "~8.9.0" } }, "sha512-h66s0eBOU3ft10iH445vz5xkINr7pxStqYUwrKDsTPlSFX8cpr95NvPL7//EXRZSWHAS5lhQMp+sRWO5a3teXg=="],
+    "bun-types/undici-types": ["undici-types@6.21.0", "", {}, "sha512-iwDZqg0QAGrg9Rav5H4n0M64c3mkR59cJ6wQp+7C4nI0gsmExaedaYLNO44eT4AtBBwjbTiGPMlt2Md0T9H9JQ=="],
 
     "express/content-type": ["content-type@2.1.0", "", {}, "sha512-mj7UPXE0jaqaOsukNZRUEfEi2AcL7C/vwmwcHV0O97eO1E1pxBZuyjlZrx5seTaNBg1U6+o35wpa35Qfcc+7ag=="],
 
@@ -833,7 +841,5 @@
     "@babel/traverse/@babel/types/@babel/helper-string-parser": ["@babel/helper-string-parser@8.1.8", "", {}, "sha512-yChLiSYYpijYyl5NaJLhLMhO6gklmgKBG1BwibczlNPZ1U2PHMbv/y32xaHRabHOYVnicMkJdjRuXz0YrEXrjA=="],
 
     "@babel/traverse/@babel/types/@babel/helper-validator-identifier": ["@babel/helper-validator-identifier@8.1.8", "", {}, "sha512-AsMTyD+ItvJOXOuGcAWztopWLgcJ1lm8EJzuaPLRF73jsQoQav09idG8ytLXKVixDZuaaU/x0Udp8+c9ixlj9w=="],
-
-    "bun-types/@types/node/undici-types": ["undici-types@8.9.0", "", {}, "sha512-KTDyRTYX8sWmKXAikPHHSyc63CRPETMctyjKFupcC6OBLXT3xsN0e9aF7m+mIXutFWpUXuedtowG7iLOzp0kQg=="],
   }
 }

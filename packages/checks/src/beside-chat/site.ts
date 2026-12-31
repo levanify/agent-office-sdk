@@ -38,6 +38,12 @@ export async function freePort(): Promise<number> {
   })
   return typeof at === 'object' && at !== null ? at.port : 0
 }
+const newChrome = (): Promise<Browser> =>
+  chromium.launch({
+    channel: 'chrome',
+    headless: true,
+    args: ['--enable-precise-memory-info', '--js-flags=--expose-gc'],
+  })
 async function ownDatabase(): Promise<ScratchDatabase> {
   const { owner, password } = await testDatabase()
   return scratchDatabase(owner, password, () => undefined)
@@ -60,7 +66,7 @@ export class Site {
   readonly #people: Pretend
   readonly hostApp: WithHostApp
   readonly #folder: string
-  readonly #chrome: Browser
+  #chrome: Browser
   readonly #closing: (() => Promise<void>)[] = []
   #started: Started | undefined
   #nia: Promise<{ readonly id: string; readonly name: string }> | undefined
@@ -88,11 +94,7 @@ export class Site {
   static async open(wishes: Partial<Omit<StartOptions, 'people'>> = {}, now?: () => Date): Promise<Site> {
     const [database, chrome, folder, port] = await Promise.all([
       ownDatabase(),
-      chromium.launch({
-        channel: 'chrome',
-        headless: true,
-        args: ['--enable-precise-memory-info', '--js-flags=--expose-gc'],
-      }),
+      newChrome(),
       mkdtemp(join(tmpdir(), 'beside-chat-')),
       freePort(),
     ])
@@ -154,13 +156,19 @@ export class Site {
   }
 
   async window(size = usual, options: { readonly clipboard?: boolean } = {}): Promise<Window> {
-    const context = await this.#chrome.newContext({
+    const wishes = {
         viewport: size,
         ...(options.clipboard === true ? { permissions: ['clipboard-read', 'clipboard-write'] } : {}),
-      }),
+      },
+      [first] = await Promise.allSettled([this.#chrome.newContext(wishes)])
+    if (first.status === 'rejected') {
+      if (this.#chrome.isConnected()) throw first.reason
+      this.#chrome = await newChrome()
+    }
+    const context = first.status === 'fulfilled' ? first.value : await this.#chrome.newContext(wishes),
       page = await context.newPage(),
       problems: string[] = []
-    page.setDefaultTimeout(45_000)
+    page.setDefaultTimeout(20_000)
     page.on('pageerror', (error) => {
       problems.push(error.stack ?? error.message)
     })

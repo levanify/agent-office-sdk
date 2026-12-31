@@ -1,5 +1,6 @@
 import { createServer, type Server } from 'node:http'
 import { scheduler } from 'node:timers/promises'
+import { PREFIX_META } from '@agent-kit/product/panel'
 import {
   Client,
   StreamableHTTPClientTransport,
@@ -36,6 +37,7 @@ export interface Wishes {
   readonly cancelled?: string
   readonly opening?: (result: CallToolResult) => CallToolResult
   readonly twice?: boolean
+  readonly toolsAre?: string
   readonly answers?: (asked: Asked, go: () => Promise<CallToolResult>) => Promise<CallToolResult>
   readonly greets?: () => Promise<void>
 }
@@ -135,6 +137,7 @@ export class ChatApp {
       size = { width: 924, height: 1000 },
       answers = (_: Asked, go: () => Promise<CallToolResult>) => go(),
       twice = false,
+      toolsAre,
     } = wishes
     const window = await this.#site.window(size),
       { page } = window,
@@ -207,7 +210,13 @@ export class ChatApp {
           })
       },
       onsandboxready: () => {
-        void bridge.sendSandboxResourceReady({ html: this.html, csp: { connectDomains: [], resourceDomains: [] } })
+        void bridge.sendSandboxResourceReady({
+          html:
+            toolsAre === undefined
+              ? this.html
+              : this.html.replace('<head>', `<head><meta name="${PREFIX_META}" content="${toolsAre}">`),
+          csp: { connectDomains: [], resourceDomains: [] },
+        })
       },
       oninitialized: () => {
         void tell()

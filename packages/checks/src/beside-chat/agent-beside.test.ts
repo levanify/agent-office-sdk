@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 import type { Page } from 'playwright-core'
 import { holderOf, listIn, type Caller } from '../server/test-office.ts'
 import { z } from 'zod'
@@ -10,9 +10,11 @@ const chatPage = await builtPage('chat')
 const Item = z.object({ id: z.string(), type: z.string(), title: z.string() })
 describe('an agent at work beside a chat', () => {
   let site: Site, address: string, nia: Caller
-  const gate = new Gate()
+  const gate = new Gate(),
+    open: Window[] = []
   const opens = async (size?: { readonly width: number; readonly height: number }): Promise<Window> => {
     const made = await site.window(size, { clipboard: true })
+    open.push(made)
     await made.page.goto(address)
     await made.page.getByLabel('Message').waitFor()
     return made
@@ -27,6 +29,11 @@ describe('an agent at work beside a chat', () => {
   const ask = async (page: Page, text: string): Promise<void> => {
     await page.getByLabel('Message').fill(text)
     await page.getByRole('button', { name: 'Send', exact: true }).click()
+  }
+  const raises = async (page: Page, place: string): Promise<void> => {
+    await toCell(page, place)
+    await until(() => page.locator('.about').innerText(), expect.stringContaining(`Sheet1!${place}`))
+    await ask(page, 'Raise what I selected by 10%')
   }
   const newest = async (type: string): Promise<string> =>
     listIn(await nia.do('search', {}), 'results', Item).find((item) => item.type === type)?.id ?? ''
@@ -44,6 +51,10 @@ describe('an agent at work beside a chat', () => {
     address = await site.chat(chatPage, gate.wait)
     nia = holderOf(site.office, await (await fetch(`${address}/office-token`, { method: 'POST' })).text())
   }, 240_000)
+  afterEach(async () => {
+    await Promise.all(open.splice(0).map(({ context }) => context.close()))
+    gate.forget()
+  })
   afterAll(async () => {
     await site.close()
   })
@@ -127,8 +138,7 @@ describe('an agent at work beside a chat', () => {
     const { page, context } = await opens()
     await builds(page)
     const id = await newest('spreadsheet')
-    await toCell(page, 'B2:C2')
-    await ask(page, 'Raise what I selected by 10%')
+    await raises(page, 'B2:C2')
     await toCell(page, 'E5')
     await page.keyboard.type('still')
     await gate.pass()
@@ -157,8 +167,7 @@ describe('an agent at work beside a chat', () => {
         values: Array.from({ length: rows }, (_, row) => [row === 0 ? 0.0123 : row === 1 ? '=G1*2' : 100, 'as it is']),
       },
     ])
-    await toCell(page, `G1:H${rows}`)
-    await ask(page, 'Raise what I selected by 10%')
+    await raises(page, `G1:H${rows}`)
     await gate.pass()
     await page.getByText('went up by 10%').waitFor()
     await page.getByText('1199 numbers changed by 10%').waitFor()
@@ -189,14 +198,14 @@ describe('an agent at work beside a chat', () => {
     const { page, context } = await opens()
     await builds(page)
     const id = await newest('spreadsheet')
-    await toCell(page, 'B2:C2')
-    await ask(page, 'Raise what I selected by 10%')
+    await raises(page, 'B2:C2')
     await gate.pass()
     await page.getByText('went up by 10%').waitFor()
+    await page.getByRole('gridcell', { name: '1485', exact: true }).waitFor()
     await toCell(page, 'C2')
     await page.keyboard.type('2000')
     await page.keyboard.press('Enter')
-    await saved(page)
+    await until(() => cellsOf(nia, id, 'Sheet1!C2'), [[2000]])
     await page.getByRole('button', { name: 'Undo all of this' }).last().click()
     await page.getByText('Somebody has worked on this since').waitFor()
     const clash = page.locator('.ao-clashes > li').first()

@@ -1,6 +1,6 @@
 {
   "decided": "2026-12-24",
-  "why": "Boards and tables became two projects of their own. Their features, commands and evidence stay in the history of this repository. The list of shared files also has what later changes touched, such as the new PDF page of 25 December 2026. What was measured on the PDF editor before that day is taken off. First failures, and measurements of other features that share these files, are kept and were not repeated. On 25 December 2026 the accounts left too: sign-in, passwords, invitations, teams, trial sign-up, the keys and the approval of apps belong to agent-access-sdk, or to the application around Office. Their files and cases are on this list, and what was measured before that day on the files that they shared was not repeated. On 25 December 2026 it also got the files of Sheets that changed for large financial models. They pass their tests, and the older measurements of them were not repeated.",
+  "why": "Boards and tables became two projects of their own. Their features, commands and evidence stay in the history of this repository. The list of shared files also has what later changes touched, such as the new PDF page of 25 December 2026. What was measured on the PDF editor before that day is taken off. First failures, and measurements of other features that share these files, are kept and were not repeated. On 25 December 2026 the accounts left too: sign-in, passwords, invitations, teams, trial sign-up, the keys and the approval of apps belong to agent-access-sdk, or to the application around Office. Their files and cases are on this list, and what was measured before that day on the files that they shared was not repeated. On 25 December 2026 it also got the files of Sheets that changed for large financial models. They pass their tests, and the older measurements of them were not repeated. On 31 December 2026 it got the files that say where a comment or a source stands in a document, and the edit that copies cells. Their measured operations, 21 and 19, were tried again over the SDK, HTTP and MCP and agreed. Other files of these features are on this list, so the older measurements stay the recorded ones.",
   "products": [
     {
       "to": "agent-whiteboard-sdk",
@@ -544,7 +544,7 @@
     {
       "path": "app/src/server/run.ts",
       "before": "d627f13064de1181e5008c214b75b5d2cf61c6071695df012366f4fffa56aefb",
-      "now": "8f177f92686872c4577a4239bdcf6f909c5adc917326ba73e3ec19cc1d9797ea"
+      "now": "29ea4c227c8ff42d442d5e1883442cadcbe1babf58245cd36e8483d30626e1ab"
     },
     {
       "path": "app/src/server/selection-chat.ts",
@@ -599,12 +599,12 @@
     {
       "path": "packages/checks/factory/expanded/catalog-digests.data.ts",
       "before": "bb816e45303f90796874dadfdfd1f90a71cef0b5ee81472b41d5c95c314dbb62",
-      "now": "786cd2228df751f0d4c994563da3a30681a5c8370cf286c7d8f9c0d12d973ac6"
+      "now": "1ed13a915f25a2bdf307790085db6561fdc9d94a2122033647a0bf7021c41be0"
     },
     {
       "path": "packages/checks/factory/expanded/catalog.ts",
       "before": "724f1b77d3b9d76b90089a3bbb5fce4660a243c8a9e45d0d1e3666d373402da0",
-      "now": "b2781c0c4fb719f32757398e57186022eaf992cb55b186abfb5b9238a9ab4b9f"
+      "now": "b33310708ee70e75cebb488fe92c7c6076f809d270777616be137787fe155223"
     },
     {
       "path": "packages/checks/factory/expanded/commands.ts",
@@ -659,7 +659,7 @@
     {
       "path": "packages/checks/factory/runtime/seconds.json",
       "before": "dda0bfc97d8f09bbfc2e27f0457a3b577af5e1984d13d8bfc368e8c318a6655b",
-      "now": "e7953045b4fc1bdb4765bebf6b3e6eb408367c0c9b0e4305c28390465181e352"
+      "now": "e34580abced199379674eb981ebd84d959d708b7c86cb617e2c4b9967c733370"
     },
     {
       "path": "packages/checks/lint/known-gaps.mjs",
@@ -669,7 +669,7 @@
     {
       "path": "packages/checks/lint/places.mjs",
       "before": "02d9e720b01a422e9a9efbc676ae4de706515ced2cfed431dda3470cb6d89548",
-      "now": "8ef975976fe36eb6df00f23084d80c44281b74bfb1a63abb88e1673cf608e2c9"
+      "now": "c3f70feee1f4a7c7f90bb56b24ec37e162af741600cf4030c5738183c0935034"
     },
     {
       "path": "packages/checks/src/access/cropped-copies.test.ts",
@@ -689,7 +689,7 @@
     {
       "path": "packages/checks/src/beside-chat/agent-beside.test.ts",
       "before": "d90123089b2531c35f3315c7b0c649a5565091420486352477f2c03165cfb1b2",
-      "now": "ced153e1811bb86dcbb6811b1bb20d5a1cc89c7fbecd0688146f2bbea65c5566"
+      "now": "0a15e9be98f1b97fb43d8ca3dbe7152bfed9564ffe555caa87e4cf03d24fb28f"
     },
     {
       "path": "packages/checks/src/beside-chat/bates.test.ts",
@@ -709,7 +709,7 @@
     {
       "path": "packages/checks/src/beside-chat/chat-app.ts",
       "before": "b47a80f63ded31b74a95ccfa0225af655aa4591e24c33e45955dce15a03e4648",
-      "now": "efa713d3d8d7bf4264d6ab30facb9586c3d5a7af2fb31ce1ec426a8837a193f5"
+      "now": "5bdc65109d1527cb7f971b9d2d1d823623e9b731c552b8570f739d6967a9004f"
     },
     {
       "path": "packages/checks/src/beside-chat/chat-entry.test.ts",
@@ -729,7 +729,7 @@
     {
       "path": "packages/checks/src/beside-chat/files-in-our-app.test.ts",
       "before": "cb26ed8948285d642ba5ccf5ce7acd8c1b0a547293cae990e66ae104e8d6b0e9",
-      "now": "0bbe413f3dd320bfbd19e305b1b0fa32be0d693c54bf9929821beed5ce3cf1e0"
+      "now": "fb779021dc86e5443608a56d5969eb92d87b04003c2a00f199451c3461cecf4f"
     },
     {
       "path": "packages/checks/src/beside-chat/fill.test.ts",
@@ -754,12 +754,12 @@
     {
       "path": "packages/checks/src/beside-chat/guide-sign-in.test.ts",
       "before": "3f9e8e31cc98bd2b4211713e48708c571bef3419d1f1c2fb02adcd04cd06a84a",
-      "now": "b68558e437c15ec24247a7fb986f35d847956a5a16ec9541febcce3fd1b523b0"
+      "now": "512683ab7313842984ac92b00c733241c38024e20f6143e4d533dbc5d6283104"
     },
     {
       "path": "packages/checks/src/beside-chat/hands.ts",
       "before": "56f90fb9ba2b4cf6500eae03b7d0df00a2de4d0d469de6d248f2a79de56e3468",
-      "now": "7d73f26ffb992ad304c17373620be8708449462a8126ecbc8f266e7fad5c5694"
+      "now": "20380fdc6ed5a42cf05799eb6f3624b0077db8459ecac83510c61e0c5242c9e7"
     },
     {
       "path": "packages/checks/src/beside-chat/in-any-page.test.ts",
@@ -924,7 +924,7 @@
     {
       "path": "packages/checks/src/beside-chat/pdf-stories.test.ts",
       "before": "1333cf24dd7a3672cf73910ac42c7294bbce368a8d289bdf7ee3713e4435ac6e",
-      "now": "1c7a999c3f0255a84b0ecb660b70ec856e0db688310b4583c7fd66fb1c9bfde4"
+      "now": "8abd5b537264e664c9c7433c2364a5978d72eb0c4f56a6e1e48dd750f9534413"
     },
     {
       "path": "packages/checks/src/beside-chat/pdf-story-ready.test.ts",
@@ -974,7 +974,7 @@
     {
       "path": "packages/checks/src/beside-chat/site.ts",
       "before": "48173fbc7887e90b1a880f3bcc280f5c42b4f4b4f64389b9f822718b84ecb027",
-      "now": "8f75fbb5c150a6a9316eda7cb5e32883d840433b00213b19dfd4b69be2910f7a"
+      "now": "5b5771e38c74879eeaf3039e295bf501bfc455e8cd3182a270b1aedf301599ae"
     },
     {
       "path": "packages/checks/src/beside-chat/watermark.test.ts",
@@ -1054,12 +1054,12 @@
     {
       "path": "packages/checks/src/factory/preview-labels.test.ts",
       "before": "bbf09f51fc9129ca0a54dff71c934ec98b3589d28e7fd9f5e2abcf895b4aa0e6",
-      "now": "b240bb80a64225867c2f62d1788fffd449ca577f103b193acb0e05acf25aa8a8"
+      "now": "4b1193c81bc424365a43a460d6a42d566c01cf6e6223900546c00459732216f3"
     },
     {
       "path": "packages/checks/src/factory/runtime-ci.test.ts",
       "before": "7c56e4c66e8e9423bddfdf887db2fcd282f2299065c90c9b31ebe5bdd11f692d",
-      "now": "f0fac250342b9b292cdcedd1b1a0dfb73eb41852b8c3ac1495dd08c1b62134b1"
+      "now": "2f2033fa8ac37d9fc42ec54854a22cbd5c644eebf8a10f2af14c5683f6f25b9e"
     },
     {
       "path": "packages/checks/src/factory/unchanged-rules.test.ts",
@@ -1164,7 +1164,7 @@
     {
       "path": "packages/checks/src/server/image-archives.test.ts",
       "before": "6c8a32130c76883990f925672ab6621ceb670e7bf697e58cb5c78d367d214a78",
-      "now": "1564179799c4eab38307f37d483c839e684791be075fb405e64e75e0a06b9320"
+      "now": "5a0bde89ec73b1505ea9acc15625e6d20911e8052da97c83f53b4f090c0d2639"
     },
     {
       "path": "packages/checks/src/server/locked-copy-clients.test.ts",
@@ -1654,7 +1654,7 @@
     {
       "path": "packages/server/src/actions/perform.ts",
       "before": "a391c50684522cfd771b1ea90ada876d23153dc42f034d64677ffe484b933a7a",
-      "now": "e6064cbd8ed196cda92fc6fdd3e703cefc338d6fc7b920f6acd9aaac3b311dca"
+      "now": "c6632857b35e1442fac3570f4712925dbe2a4a5f6758011602ab258f1810e196"
     },
     {
       "path": "packages/server/src/actions/restore.ts",
@@ -1709,17 +1709,17 @@
     {
       "path": "packages/server/src/contract/announced.json",
       "before": "258d5486b82a1c30608f217d37259281708d4527b50fd0f2529c761a9fecb24b",
-      "now": "c7f6ae737cd0c2725fec74966bf4f4968a6a6ef397138521db3d73febddd5bca"
+      "now": "0db5e9752cc14162080de7c07fb4be9d6b5998faec7e26f414acc513dd9c4fb3"
     },
     {
       "path": "packages/server/src/contract/published.ts",
       "before": "03d678797b2779a0f21f9f95c3a06f35bdf51872b524991af2a85e3553b0dccd",
-      "now": "0893621f481433ae94ec0f6315acf233fd6c857047221d3a5626cec78cc1af89"
+      "now": "c831f794c1d6546acb404d33312dee24a073d5ea5e3420a8146b556dcf62ef66"
     },
     {
       "path": "packages/server/src/deploy/create-server.ts",
       "before": "30213c88ce9f72f9029db9f914b067114af3d9cadd88e9a01daba47a29e6559c",
-      "now": "a79c95db155d5f3281ba4f1d2b82feca9534302f7d5143753ca38ec8c9bb06b1"
+      "now": "70fa1837d4dcc026803425d57eca357c3e718e9d3ae4a3291b427a862bfa1faa"
     },
     {
       "path": "packages/server/src/deploy/file-worker.ts",
@@ -1839,7 +1839,7 @@
     {
       "path": "packaging/about.ts",
       "before": "35e36fb3520d830a62251e9a17291dad63ce4c679620a547918b8f2c22f626fd",
-      "now": "f9e377d819e9f293f7644cc09e5eb5076276f39240201aa5da3225b0dcd83eca"
+      "now": "81b79a9eadc768d54cd78b405b869a44a77c0570ebee8100fc8dcb9c9497b40d"
     },
     {
       "path": "packaging/bundle.mjs",
@@ -1854,7 +1854,7 @@
     {
       "path": "packaging/container/compose.yaml",
       "before": "bbf4ae857f45ef027a928a8df3d2e598f5cbd12c47c97201c14e15a34465138e",
-      "now": "5b0060defde1214a724555c75c8839563163740ecc70ecee974834dbbddf46f8"
+      "now": "0179709417e3818954c860c46f1e500a99fec0a53ac477c376a6d8be7cc16b65"
     },
     {
       "path": "packaging/follow-guide.mjs",
@@ -1874,7 +1874,7 @@
     {
       "path": "packaging/image-tag.mjs",
       "before": "82ec6206e93cc8d20863395b63729c774435142ee624947ad96de86cc9c70528",
-      "now": "b8a1512ba8a7ed708e52080632339f79267ea24cd9df87c747d1e457d0c94fb7"
+      "now": "90528b4a5188c325621c3305392bb833107bdfaa3192f8823db322bf88002c5f"
     },
     {
       "path": "packaging/image.mjs",
@@ -1884,7 +1884,7 @@
     {
       "path": "packaging/packages.mjs",
       "before": "787b91e832d29501edee4a391904f2e56a05bfbd0e64ef6f551f214d10b756bc",
-      "now": "628c89e43bb0e741979121965d9433c5bc7fa811c10889ca2a0f7e753b85160d"
+      "now": "a7e0f7dd1c065c3af13ced40d11206f7cdae1cbeb25634a258ddd3e7e8b02875"
     },
     {
       "path": "packaging/rehearse.mjs",
@@ -2404,7 +2404,7 @@
     {
       "path": "packages/draw/src/charts/draw-chart.ts",
       "before": "5365e24f3f16b79d6a980cfba67d1d40377c08a388e594141620b1b9073971ef",
-      "now": "a3fd4ba604862360933c1a1fa6dfdd198da0ca3873a9ba1b91474f421a7de074"
+      "now": "802287731fd7e472ed15c114ac2fd3ef0b2500737305282bcf2978e1d2845b9e"
     },
     {
       "path": "packages/draw/src/charts/draw-chart.test.ts",
@@ -2880,6 +2880,36 @@
       "path": "packages/checks/src/server/documents.test.ts",
       "before": "0019305fd86f76e3e89e0a0220b1d61b2093cec48a83111bd62438afdc934394",
       "now": "a092e4af3f444b0be67c9650bbcd0f1d09465c435794337ecff5586a94cf8a05"
+    },
+    {
+      "path": "packages/sheet/src/edits/cells/copy-cells.ts",
+      "before": "723dc6a83069846e336cc8d56cbfac8f84ded36b6b21d4e3852f670bbf5bd678",
+      "now": "c04bf26fb752f010f1e304c05151f0a4dc3ffb41e6c468ae70e89853b90ea399"
+    },
+    {
+      "path": "packages/doc/src/model/carried-anchors.ts",
+      "before": "29fbbe01e7b27126d35638cf66e3620940db2a67eec90a694c6696d987419e75",
+      "now": "5a42dee223e50a8de339c1c946d17d6c7a46f5dfe0cf54545ee4bacbf66319c0"
+    },
+    {
+      "path": "packages/doc/src/model/comment-marks.ts",
+      "before": "fc768d123771d164fa4eb9f7089a89b9d62576e39d57c2937fa6c2081ef0f9b8",
+      "now": "ca7ef87529c72ca25096b722c8bd863734c3ec7d0842e2c09f0cb1089801f6fa"
+    },
+    {
+      "path": "packages/doc/src/returned/anchors.ts",
+      "before": "be5dcc48059e450b33e60393be50086e65dbb2a8424e961fc03bb0cf77ad5225",
+      "now": "bc5d358059221e6bd41233b1acec85eafd3b469fa949f00e02480a21d8deab83"
+    },
+    {
+      "path": "packages/doc/src/file/shown-anchors.ts",
+      "before": "0801ef6fdccb588ca759e8e22b08409f99e9f32bdb00071c2cc83dbaf04d8436",
+      "now": "a95fc3471f9ec3edc4938c30400bca6781144b682c3d39512c173950939fb9ef"
+    },
+    {
+      "path": "packages/doc/src/model/drawn-words.ts",
+      "before": "2d77b00ad4c86388795889d298f43a22770adf25322a8ce51490b9d0fcf558d8",
+      "now": "c59826ba5a2df52b4fa1c73677ed402495ee8a2033d4268a2efd35c3562ca477"
     }
   ]
 }

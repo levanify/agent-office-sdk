@@ -19,7 +19,7 @@ export class OpenFile {
   readonly following = () => [...this.#followers.values()].reduce((n, set) => n + set.size, 0) + this.#watchers.size
   readonly follow = (part: string, go: Go) => {
     const set = this.#followers.get(part) ?? new Set<Go>(); this.#followers.set(part, set.add(go))
-    return () => { set.delete(go); if (!set.size && this.#followers.get(part) === set) this.#followers.delete(part) }
+    return () => { set.delete(go); if (set.size === 0 && this.#followers.get(part) === set) this.#followers.delete(part) }
   }
   /** For a picture, which follows every cell and decides itself whether it shows one of them. */
   readonly watch = (go: (changed: ReadonlySet<CellId>) => void) => { this.#watchers.add(go); return () => { this.#watchers.delete(go) } }
@@ -39,9 +39,9 @@ export class OpenFile {
     this.#waiting = waiting; this.#editor = is
     const changed = new Set([...before].filter(([id, text]) => this.cell(id) !== text).map(([id]) => id)), moved = was.doing.at !== is.doing.at
     const parts = [...changed, ...was.doing === is.doing ? [] : ['doing'], ...moved ? ['chosen', `at ${was.doing.at}`, `at ${is.doing.at}`] : [], ...question(was) === question(is) && mayReturn(was) === mayReturn(is) ? [] : ['question']]
-    for (const part of parts) for (const go of [...this.#followers.get(part) ?? []]) go()
+    for (const part of parts) for (const go of Array.from(this.#followers.get(part) ?? [])) go()
     const drawn = was.doing === is.doing ? changed : new Set([...changed, was.doing.at, is.doing.at])
-    if (drawn.size) for (const go of [...this.#watchers]) go(drawn)
+    if (drawn.size > 0) for (const go of Array.from(this.#watchers)) go(drawn)
     this.#say(was, is)
   }
   /** Nothing leaves while we are offline, and the server keeps no cell for someone who is gone. When we are back, everything that waits is sent again, under the same number. */

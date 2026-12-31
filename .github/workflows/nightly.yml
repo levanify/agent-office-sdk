@@ -1,0 +1,118 @@
+name: Nightly
+
+on:
+  schedule:
+    - cron: '0 18 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  share:
+    name: Every test, ${{ matrix.share }} of 12
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        share: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version: '1.5.0'
+      - run: bun install --frozen-lockfile
+      - uses: ./.github/actions/engine
+      - run: sudo apt-get update && sudo apt-get install --yes --no-install-recommends poppler-utils
+      - run: bun --no-env-file --no-install packages/checks/factory/samples.ts
+      - run: mkdir -m 700 /tmp/report
+      - run: bun run test --on=github --share=${{ matrix.share }}/12 --report=/tmp/report/share-${{ matrix.share }}.xml
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: share-${{ matrix.share }}
+          path: /tmp/report/share-${{ matrix.share }}.xml
+          if-no-files-found: ignore
+          retention-days: 7
+
+  together:
+    name: Every file ran
+    needs: share
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version: '1.5.0'
+      - run: bun install --frozen-lockfile
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          path: /tmp/shares
+      - run: bun --no-env-file --no-install packages/checks/factory/shares.ts --on=github /tmp/shares
+
+  random:
+    name: Random runs, ${{ matrix.what }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { what: sheets, runs: 'sheet --steps 3000' }
+          - { what: decks, runs: 'deck --steps 1500' }
+          - { what: documents, runs: 'doc --chains 200' }
+          - { what: charts, runs: 'chart --chains 150' }
+          - { what: merges, runs: 'merge-pairs --chains 2000' }
+          - { what: people, runs: 'server-sheet server-deck server-doc server-folders server-merges --steps 800' }
+          - { what: faults, runs: 'office-faults office-organisations --steps 800' }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version: '1.5.0'
+      - run: bun install --frozen-lockfile
+      - uses: ./.github/actions/engine
+      - run: bun --no-env-file --no-install packages/checks/factory/samples.ts
+      - run: bun --no-env-file --no-install packages/checks/run/long.mjs ${{ matrix.runs }} --night "$(date -u +%Y%m%d)"
+
+  engines:
+    name: Both engines, alone and in our container
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version: '1.5.0'
+      - run: bun install --frozen-lockfile
+      - run: bun --no-env-file --no-install packaging/engine.mjs
+      - name: Compare them on new random workbooks
+        run: bun --no-env-file --no-install packages/checks/factory/both-engines.ts packages/server/engine/sheet_engine.wasm 1000 "$(date -u +%Y%m%d)"
+      - run: docker pull postgres:16
+      - name: Build our images
+        run: |
+          bun run --cwd app build
+          bun --no-env-file --no-install packaging/packages.mjs
+          bun --no-env-file --no-install packaging/image.mjs --tag engines
+          bun --no-env-file --no-install packaging/bundle.mjs --tag engines
+      - name: Calculate in the container with both engines
+        run: >-
+          sudo --preserve-env=PATH,HOME "$(command -v bun)" --no-env-file --no-install packaging/try-engines.mjs
+          packaging/dist/office-*.tar.gz
