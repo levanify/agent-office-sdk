@@ -5,14 +5,10 @@ import type { Page } from 'playwright-core'
 import { Schema } from 'effect'
 import { giving } from '@office/core'
 import { agentOf, whomOf, good, idIn, joins, listIn, type Caller, type Company } from '../server/test-office.ts'
+import { asks, filing } from './files-in-our-app.cases.ts'
 import { cellsOf, saved, toCell, until } from './hands.ts'
 import { Site } from './site.ts'
 
-const pageOf = (n: number): string => `${n + 3} 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 300 400] >> endobj\n`
-const filing = (pages: number): Uint8Array =>
-  new TextEncoder().encode(
-    `%PDF-1.4\n1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n2 0 obj << /Type /Pages /Kids [${Array.from({ length: pages }, (_, n) => `${n + 3} 0 R`).join(' ')}] /Count ${pages} >> endobj\n${Array.from({ length: pages }, (_, n) => pageOf(n)).join('')}trailer << /Root 1 0 R >>\n%%EOF`,
-  )
 describe('working in a file in our own app', () => {
   let site: Site, acme: Company, boss: Caller, ben: Caller
   const model = async (title: string, who = boss): Promise<string> => {
@@ -38,8 +34,6 @@ describe('working in a file in our own app', () => {
       .waitFor()
     return made
   }
-  const asks = (page: Page, title: string | RegExp) =>
-    page.getByRole('dialog').filter({ has: page.getByRole('heading', { name: title }) })
   let offset = 0
   beforeEach(() => {
     const minute = 60_000

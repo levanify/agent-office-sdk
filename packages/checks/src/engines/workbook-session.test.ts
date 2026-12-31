@@ -1,28 +1,30 @@
-import { Schema } from 'effect'
 import { unpackFiles } from '@office/ooxml'
 import { readFile } from 'node:fs/promises'
-import { Address, Amount, ArtifactId, isRefusal, type Context, type Refusal } from '@office/core'
+import type { Context } from '@office/core'
 import { loadFonts } from '@office/draw'
 import { workbooks } from '@office/sheet'
 import { expect, it } from 'vitest'
+import {
+  host,
+  success,
+  valuesOf,
+  threeRowsOfTwo,
+  arraysOfRows,
+  linkedDashboard,
+  marginOfNorth,
+  fourCells,
+  grossSales,
+  salesByRegion,
+  namedPrices,
+  mergedWithRule,
+  sparseWords,
+  twoShapes,
+  redPicture,
+  blackPicture,
+  oneNumber,
+} from './workbook-session.cases.ts'
 import { fontFolder } from '../access/office-with-real-files.ts'
 
-const host = () => {
-  let next = 0
-  return {
-    context: () => ({
-      now: '2026-12-19T09:00:00.000Z',
-      author: 'local',
-      ids: { next: () => `place${++next}` },
-      linked: () => undefined,
-      upload: () => undefined,
-    }),
-  }
-}
-function success<T>(value: T | Refusal): T {
-  if (isRefusal(value)) throw new Error(value.message)
-  return value
-}
 it('U01 S10 edits a named range, renders the result, reopens Office bytes and undoes one batch', async () => {
   const session = workbooks.create('Budget', host()),
     changes: string[] = []
@@ -104,44 +106,25 @@ it('U01 drops unsubscribed handlers across repeated mounts and announces disposa
 })
 it('N05 S10 recalculates selected, expanded and wrapped arrays from an exported workbook', () => {
   const session = workbooks.create('Array report', host())
-  success(
-    session.edit([
-      {
-        edit: 'setCells',
-        at: 'Sheet1!A1',
-        values: [
-          [1, 2],
-          [3, 4],
-          [5, 6],
-        ],
-      },
-    ]),
-  )
-  success(
-    session.edit([
-      { edit: 'setCells', at: 'Sheet1!D1', values: [['=EXPAND(CHOOSEROWS(CHOOSECOLS(A1:B3,2,1),-1,1),3,2,0)']] },
-      { edit: 'setCells', at: 'Sheet1!G1', values: [['=WRAPCOLS(TOCOL(WRAPROWS(B1:B3,2,0)),2)']] },
-    ]),
-  )
-  const cells = (book: typeof session, address: string) =>
-    success(success(book.range(address)).read()).cells.map((line) => line.map((cell) => cell.value))
-  expect(cells(session, 'Sheet1!D1:E3')).toEqual([
+  success(session.edit(threeRowsOfTwo))
+  success(session.edit(arraysOfRows))
+  expect(valuesOf(session, 'Sheet1!D1:E3')).toEqual([
     [6, 5],
     [2, 1],
     [0, 0],
   ])
   const copy = success(workbooks.importOffice(success(session.exportOffice()).bytes, 'Report.xlsx', host()))
-  expect(cells(copy, 'Sheet1!G1:H2')).toEqual([
+  expect(valuesOf(copy, 'Sheet1!G1:H2')).toEqual([
     [2, 6],
     [4, 0],
   ])
   success(copy.edit([{ edit: 'setCells', at: 'Sheet1!B3', values: [[16]] }]))
-  expect(cells(copy, 'Sheet1!D1:E3')).toEqual([
+  expect(valuesOf(copy, 'Sheet1!D1:E3')).toEqual([
     [16, 5],
     [2, 1],
     [0, 0],
   ])
-  expect(cells(copy, 'Sheet1!G1:H2')).toEqual([
+  expect(valuesOf(copy, 'Sheet1!G1:H2')).toEqual([
     [2, 16],
     [4, 0],
   ])
@@ -150,42 +133,9 @@ it('N05 S10 recalculates selected, expanded and wrapped arrays from an exported 
 })
 it('S11 S13 builds a linked dashboard from a blank workbook and verifies the margin in the agent guide', () => {
   const book = workbooks.create('Dashboard', host())
-  const result = book.edit([
-    {
-      edit: 'setCells',
-      at: 'Sheet1!A1',
-      values: [
-        ['Region', 'Quarter', 'Sales', 'Cost'],
-        ['North', 'Q1', 12, 8],
-        ['North', 'Q2', 14, 9],
-        ['South', 'Q1', 10, 7],
-        ['South', 'Q2', 15, 10],
-      ],
-    },
-    { edit: 'setTable', name: 'Deals', range: 'Sheet1!A1:D5' },
-    { edit: 'setPivot', at: 'Sheet1!F1', source: 'Deals', rows: 'Region', columns: 'Quarter', values: 'Sales' },
-    {
-      edit: 'setPivot',
-      at: 'Sheet1!K1',
-      source: 'Deals',
-      rows: 'Region',
-      columns: 'Quarter',
-      values: 'Sales',
-      aggregate: 'count',
-      filtersFrom: 'Sheet1!F1',
-    },
-    { edit: 'addChart', on: 'Sheet1!F8', kind: 'column', name: 'Trend', data: { range: 'Sheet1!F2:H4' } },
-    { edit: 'setPivot', at: 'Sheet1!F1', chart: 'Sheet1!Trend' },
-  ])
+  const result = book.edit(linkedDashboard)
   success(result)
-  const changed = book.edit([
-    {
-      edit: 'setPivot',
-      at: 'Sheet1!F1',
-      filter: { field: 'Region', members: ['North'] },
-      expression: { name: 'Margin', formula: '([Sales]-[Cost])/[Sales]', scope: 'group' },
-    },
-  ])
+  const changed = book.edit(marginOfNorth)
   success(changed)
   const cell = (at: string) => success(success(book.range(at)).read()).cells[0]?.[0]?.value
   expect(cell('Sheet1!I4')).toBeCloseTo(9 / 26)
@@ -225,23 +175,11 @@ it('N05 S10 keeps a seeded matrix stable between redraws, restores the sequence 
 it('N05 S10 creates, reopens and replaces a fixed array as one region and refuses a partial change', () => {
   const book = workbooks.create('Array', host())
   const fixed = { edit: 'setArrayFormula', range: 'Sheet1!C1:D2', formula: '=A1:B2*2' } as const
-  success(
-    book.edit([
-      {
-        edit: 'setCells',
-        at: 'Sheet1!A1',
-        values: [
-          [1, 2],
-          [3, 4],
-        ],
-      },
-    ]),
-  )
+  success(book.edit(fourCells))
   expect(book.edit([{ ...fixed, range: 'Sheet1!A1:B2' }])).toMatchObject({ refused: 'would_cover' })
   expect(book.edit([{ ...fixed, range: 'Sheet1!A1:XFD1048576' }])).toMatchObject({ refused: 'invalid' })
   success(book.edit([fixed]))
-  const read = (session: typeof book) =>
-    success(success(session.range(fixed.range)).read()).cells.map((line) => line.map((cell) => cell.value))
+  const read = (session: typeof book) => valuesOf(session, fixed.range)
   expect(read(book)).toEqual([
     [2, 4],
     [6, 8],
@@ -275,44 +213,8 @@ it('C05 U01 refuses empty actions with the same invalid result as the service an
 
 it('U01 N05 S02 calculates a versioned function over a query spill in Node and recalculates the XLSX copy', () => {
   const session = workbooks.create('Revenue', host())
-  success(
-    session.edit([
-      {
-        edit: 'setName',
-        name: 'AO_Sales_Gross_v1',
-        means: '=ROUND(price*units,2)',
-        signature: {
-          package: 'Sales',
-          version: 1,
-          parameters: [
-            { name: 'price', type: 'number' },
-            { name: 'units', type: 'number' },
-          ],
-          returns: 'number',
-        },
-      },
-    ]),
-  )
-  success(
-    session.edit([
-      {
-        edit: 'setCells',
-        at: 'Sheet1!A1',
-        values: [
-          ['West', 2],
-          ['East', 1],
-          ['West', 1],
-        ],
-      },
-      {
-        edit: 'setCells',
-        at: 'Sheet1!D1',
-        values: [
-          ['=QUERY(A1:B3,"select A,sum(B) group by A order by sum(B) desc")', null, '=AO_Sales_Gross_v1(7.25,E1)'],
-        ],
-      },
-    ]),
-  )
+  success(session.edit(grossSales))
+  success(session.edit(salesByRegion))
   const result = success(session.range('Sheet1!D1:F1'))
   const expected = [[{ value: 'West' }, { value: 3 }, { value: 21.75 }]]
   expect(success(result.read()).cells).toMatchObject(expected)
@@ -370,19 +272,7 @@ it('S07 styles a substring across runs without changing adjacent words or calcul
 
 it('S04 moves whole columns and rows by identity across a name and restores them on undo', () => {
   const session = workbooks.create('Moving', host())
-  success(
-    session.edit([
-      {
-        edit: 'setCells',
-        at: 'Sheet1!A1',
-        values: [
-          [1, 10, 20, 30, '=B1+SUM(Prices)'],
-          [2, 11, 21, 31, '=B2'],
-        ],
-      },
-      { edit: 'setName', name: 'Prices', means: 'Sheet1!C1:D1' },
-    ]),
-  )
+  success(session.edit(namedPrices))
   const kept = success(session.range('Sheet1!B1')),
     prices = success(session.range('Prices'))
   success(session.edit([{ edit: 'moveAxes', range: 'Sheet1!B:B', before: 'Sheet1!E:E' }]))
@@ -415,17 +305,7 @@ it('S04 moves whole columns and rows by identity across a name and restores them
 
 it('S04 refuses to split a merged cell or validation range and carries the complete rule on undo', () => {
   const session = workbooks.create('Weekly', host())
-  success(
-    session.edit([
-      { edit: 'mergeCells', range: 'Sheet1!B2:C2', how: 'merge' },
-      {
-        edit: 'setInputRule',
-        range: 'Sheet1!B3:B6',
-        rule: { allow: 'list', from: ['Actual', 'Forecast'] },
-        whenWrong: { do: 'stop', text: 'Choose Actual or Forecast' },
-      },
-    ]),
-  )
+  success(session.edit(mergedWithRule))
   for (const [range, before] of [
     ['Sheet1!B:B', 'Sheet1!E:E'],
     ['Sheet1!4:4', 'Sheet1!1:1'],
@@ -457,13 +337,7 @@ it('S04 refuses an axis move that would silently change the cells in a range for
 it('S01 T07 finds calculated, displayed and formula matches in sparse ranges after replacement and undo', () => {
   const session = workbooks.create('Find', host()),
     place = 'Sheet1!A1:XFD1048576'
-  success(
-    session.edit([
-      { edit: 'setCells', at: 'Sheet1!A1', values: [['West', '=IF(A1="West",0.25,0.5)']] },
-      { edit: 'setStyle', range: 'Sheet1!B1', numberFormat: '0%' },
-      { edit: 'setCells', at: 'Sheet1!B999999', values: [['WEST']] },
-    ]),
-  )
+  success(session.edit(sparseWords))
   const hits = (text: string, inside: 'value' | 'shown' | 'formula', matchCase = false) =>
     success(session.objects(place, { find: { text, inside, matchCase, wholeCell: inside !== 'formula' } })).objects.map(
       (o) => o.place,
@@ -496,22 +370,10 @@ it('S01 T07 finds calculated, displayed and formula matches in sparse ranges aft
 })
 
 it('S28 inserts uploaded pictures, replaces one and keeps the other after undo and Office export', () => {
-  const red = new Uint8Array(
-    Buffer.from(
-      'iVBORw0KGgoAAAANSUhEUgAAAAQAAAACCAIAAADwyuo0AAAAEUlEQVR42mP4z8AARwzIHAA30QP93lYYrgAAAABJRU5ErkJggg==',
-      'base64',
-    ),
-  )
-  const black = new Uint8Array(
-    Buffer.from(
-      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
-      'base64',
-    ),
-  )
   const local = host(),
     context = () => ({
       ...local.context(),
-      upload: (id: string) => (id === 'red' ? red : id === 'black' ? black : undefined),
+      upload: (id: string) => (id === 'red' ? redPicture : id === 'black' ? blackPicture : undefined),
     })
   const session = workbooks.create('Logos', { context })
   const logo = {
@@ -528,7 +390,7 @@ it('S28 inserts uploaded pictures, replaces one and keeps the other after undo a
     [...unpackFiles(bytes)].filter(([name]) => name.startsWith('xl/media/')).map(([, bytes]) => bytes)
   const snapshot = workbooks.open(success(session.save()), { context })
   const before = success(snapshot.exportOffice()).bytes
-  expect(media(before)).toContainEqual(red)
+  expect(media(before)).toContainEqual(redPicture)
   const text = new TextDecoder().decode(unpackFiles(before).get('xl/drawings/drawing1.xml'))
   expect(text).toContain('Company logo')
   expect(text).toContain('<xdr:col>2</xdr:col>')
@@ -536,14 +398,14 @@ it('S28 inserts uploaded pictures, replaces one and keeps the other after undo a
   const reopened = success(workbooks.importOffice(before, 'Logos.xlsx', { context }))
   success(reopened.edit([{ edit: 'addPicture', replace: 'Sheet1!Logo', upload: 'black', description: 'Updated' }]))
   const after = success(reopened.exportOffice()).bytes
-  expect(media(after)).toEqual(expect.arrayContaining([red, black]))
+  expect(media(after)).toEqual(expect.arrayContaining([redPicture, blackPicture]))
   const again = success(workbooks.importOffice(after, 'New.xlsx', { context }))
   success(again.edit([{ edit: 'deleteShapes', shapes: ['Sheet1!Other'] }]))
-  expect(media(success(again.exportOffice()).bytes)).toEqual([black])
+  expect(media(success(again.exportOffice()).bytes)).toEqual([blackPicture])
   success(reopened.undo())
-  expect(media(success(reopened.exportOffice()).bytes)).not.toContainEqual(black)
+  expect(media(success(reopened.exportOffice()).bytes)).not.toContainEqual(blackPicture)
   success(reopened.redo())
-  expect(media(success(reopened.exportOffice()).bytes)).toContainEqual(black)
+  expect(media(success(reopened.exportOffice()).bytes)).toContainEqual(blackPicture)
   success(session.undo())
   expect(media(success(session.exportOffice()).bytes)).toEqual([])
   for (const item of [session, snapshot, reopened, again]) item.dispose()
@@ -551,12 +413,7 @@ it('S28 inserts uploaded pictures, replaces one and keeps the other after undo a
 
 it('S28 keeps text and attached connector ends on moved shapes after reopening in Office format', () => {
   const session = workbooks.create('Flow', host())
-  success(
-    session.edit([
-      { edit: 'addShape', at: 'Sheet1!B2', name: 'Start', kind: 'rect', text: 'Open', width: 80, height: 36 },
-      { edit: 'addShape', at: 'Sheet1!H7', name: 'Finish', kind: 'ellipse', text: 'Shipped', width: 100, height: 60 },
-    ]),
-  )
+  success(session.edit(twoShapes))
   success(
     session.edit([{ edit: 'addShape', kind: 'connector', name: 'Next', from: 'Sheet1!Start', to: 'Sheet1!Finish' }]),
   )
@@ -605,16 +462,7 @@ it('L04 S22 inspects linked numbers without changing them and reports unavailabl
       ? undefined
       : available === 'gone'
         ? 'gone'
-        : {
-            artifact: Schema.decodeUnknownSync(ArtifactId)(artifact),
-            address: Schema.decodeUnknownSync(Address)(address),
-            revision: latest,
-            mark: 'stamp' + latest,
-            old: available === 'old',
-            rows: [[{ kind: 'number', number: Schema.decodeUnknownSync(Amount)(latest) }]],
-            shown: [[String(latest)]],
-            format: undefined,
-          }
+        : oneNumber(artifact, address, latest, available === 'old')
   const client = { context: () => ({ ...base, linked }) },
     book = workbooks.create('Watch', client)
   success(

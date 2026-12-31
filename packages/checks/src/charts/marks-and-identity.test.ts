@@ -1,65 +1,33 @@
-import { Schema } from 'effect'
-import { Address, Amount, ArtifactId, UserText, type LinkedRange, type LinkedValue } from '@office/core'
-import { linesOf, seriesPoints } from './points-of-series.ts'
+import { linesOf } from './points-of-series.ts'
 import { describe, expect, it } from 'vitest'
-import { cells, chartIn, inXml, plainData, type ChartAtWork } from './uploaded-chart.ts'
-
-const one = { labels: ['a', 'b', 'c'], series: [{ name: 'A', values: [10, 20, 30] }] },
-  mark = (point: number | string): object => ({ series: 'A', points: [{ point, colour: '#C00000', label: 'Key' }] })
-const marks = (work: ChartAtWork, series = 'A'): readonly string[] => seriesPoints(work.chart(), series)
-const xml = (work: ChartAtWork): string => {
-  const pack = work.pack()
-  return pack.text(pack.paths.find((p) => /\/charts\/chart[^/]*\.xml$/.test(p)) ?? '') ?? ''
-}
-type Cell = string | number | null
-class Source {
-  #rows: readonly (readonly Cell[])[]
-  #gone = ''
-  constructor(rows: readonly (readonly Cell[])[]) {
-    this.#rows = rows
-  }
-  set(rows: readonly (readonly Cell[])[], gone = ''): void {
-    this.#rows = rows
-    this.#gone = gone
-  }
-  readonly linked = (artifact: string, address: string): LinkedRange | undefined => {
-    const read = /^S!([A-Z])(\d+)(?::([A-Z])(\d+))?$/.exec(address)
-    if (read === null || read[1] === this.#gone) return undefined
-    const [, a = 'A', top = '1', b = a, end = top] = read,
-      rows = this.#rows
-        .slice(Number(top) - 1, Number(end))
-        .map((row) => row.slice(a.charCodeAt(0) - 65, b.charCodeAt(0) - 64))
-    const value = (c: Cell): LinkedValue =>
-      typeof c === 'number'
-        ? { kind: 'number', number: Schema.decodeUnknownSync(Amount)(c) }
-        : c === null
-          ? { kind: 'missing' }
-          : { kind: 'text', text: Schema.decodeUnknownSync(UserText)(c) }
-    return {
-      artifact: Schema.decodeUnknownSync(ArtifactId)(artifact),
-      address: Schema.decodeUnknownSync(Address)(address),
-      revision: 1,
-      mark: JSON.stringify(rows),
-      format: undefined,
-      rows: rows.map((r) => r.map(value)),
-      shown: rows.map((r) => r.map((c) => String(c ?? ''))),
-      old: false,
-    }
-  }
-}
-const artifact = 'a_model',
-  update = (work: ChartAtWork): void => {
-    work.run('updateLinks', { links: 'all' })
-  }
-const bars = (low: string, high: string): string =>
-  ['x', 'y']
-    .map(
-      (way) =>
-        `<c:errBars><c:errDir val="${way}"/><c:errBarType val="both"/><c:errValType val="fixedVal"/><c:noEndCap val="0"/><c:val val="1"/></c:errBars>`,
-    )
-    .join('') +
-  low +
-  high
+import {
+  one,
+  mark,
+  marks,
+  xml,
+  Source,
+  artifact,
+  update,
+  linkedPoints,
+  sheetsIn,
+  bubblesWithGap,
+  linkedTable,
+  linkedFootballField,
+  twoLinkedSeries,
+  scatterWithTwoBars,
+  linkedCategories,
+  linkedIds,
+  renamedIds,
+  linkedPairs,
+  linkedBubbles,
+  annotatedBubble,
+  ownErrorBars,
+  bubbleOfManyLooks,
+  chartOfManyKeys,
+  footballField,
+  twoScatters,
+} from './marks-and-identity.cases.ts'
+import { cells, chartIn, inXml, plainData } from './uploaded-chart.ts'
 
 describe('marks, links and series keep to what they belong to', () => {
   it('H04 H16 keeps a mark with its row when one person marks a point and another replaces the rows', () => {
@@ -132,15 +100,7 @@ describe('marks, links and series keep to what they belong to', () => {
     expect(texts()).toEqual(['one', 'three'])
   })
   it('H05 keeps the marks of every series when a scatter chart becomes columns', () => {
-    const work = chartIn.deck({
-      kind: 'scatter',
-      data: {
-        points: [
-          { name: 'A', x: [1, 2, 3], y: [4, 5, 6] },
-          { name: 'B', x: [1, 2, 3], y: [7, 8, 9] },
-        ],
-      },
-    })
+    const work = twoScatters()
     work.run('setSeries', { series: 'B', points: [{ point: 2, colour: '#CA1234', label: 'Key' }] })
     work.run('setSeries', { series: 'all', kind: 'column' })
     expect([marks(work, 'B'), xml(work).includes('CA1234')]).toEqual([['1 colour label'], true])
@@ -159,9 +119,7 @@ describe('marks, links and series keep to what they belong to', () => {
     ])
   })
   it('H06 H13 keeps the error bars of a series on its own sizes when another series changes its place in the workbook', () => {
-    const custom =
-      '<c:errBars><c:errDir val="y"/><c:errBarType val="plus"/><c:errValType val="cust"/><c:noEndCap val="0"/><c:plus><c:numRef><c:f>Sheet1!$C$2:$C$4</c:f><c:numCache><c:formatCode>General</c:formatCode><c:ptCount val="3"/><c:pt idx="0"><c:v>2</c:v></c:pt><c:pt idx="1"><c:v>3</c:v></c:pt><c:pt idx="2"><c:v>4</c:v></c:pt></c:numCache></c:numRef></c:plus></c:errBars>'
-    const work = chartIn.deck().altered(inXml((text) => text.replace('<c:cat>', `${custom}<c:cat>`))),
+    const work = chartIn.deck().altered(inXml((text) => text.replace('<c:cat>', `${ownErrorBars}<c:cat>`))),
       before = work.files().workbook
     work.run('setSeries', { series: 'A', axis: 'second' })
     const after = xml(work)
@@ -203,16 +161,7 @@ describe('marks, links and series keep to what they belong to', () => {
     expect(work.says().rows[0]?.at(-1)).toBe('50')
   })
   it('H03 H05 keeps an annotated bubble with its company ID when duplicate names move and prices change', () => {
-    const source = new Source([
-      ['n', 'Acme', 2, 3, 4],
-      ['s', 'Acme', 4, 5, 6],
-    ])
-    const data = {
-      artifact,
-      sourceRevision: 1,
-      points: [{ name: 'A', ids: 'S!A1:A2', texts: 'S!B1:B2', x: 'S!C1:C2', y: 'S!D1:D2', size: 'S!E1:E2' }],
-    }
-    const work = chartIn.deck({ kind: 'bubble', data }, source.linked)
+    const { source, data, work } = annotatedBubble()
     work.run('setSeries', mark(1))
     source.set([
       ['s', 'Acme', 2, 3, 7],
@@ -248,15 +197,7 @@ describe('marks, links and series keep to what they belong to', () => {
     expect(work.ask('setChartData', { data })).toHaveProperty('message', expect.stringContaining('ID'))
   })
   it('H03 keeps the links of a chart on their numbers when its points become columns', () => {
-    const source = new Source([
-        [1, 10],
-        [2, 11],
-        [3, 12],
-      ]),
-      work = chartIn.deck(
-        { kind: 'scatter', data: { artifact, points: [{ name: 'A', x: 'S!A1:A3', y: 'S!B1:B3' }] } },
-        source.linked,
-      )
+    const { source, work } = linkedPoints()
     work.run('setSeries', { series: 'all', kind: 'column' })
     source.set([
       [8, 13],
@@ -275,12 +216,7 @@ describe('marks, links and series keep to what they belong to', () => {
     expect(work.says().rows[0]?.slice(-2)).toEqual(['9', '14'])
   })
   it('H03 follows the columns of a linked table, also after their headings changed places', () => {
-    const source = new Source([
-        ['', 'A', 'B'],
-        ['a', 1, 2],
-        ['b', 3, 4],
-      ]),
-      work = chartIn.deck({ data: { artifact, range: 'S!A1:C3' } }, source.linked)
+    const { source, work } = linkedTable()
     source.set([
       ['', 'B', 'A'],
       ['a', 1, 2],
@@ -299,21 +235,7 @@ describe('marks, links and series keep to what they belong to', () => {
     ])
   })
   it('H02 H03 keeps the links of a football field on low, middle and high', () => {
-    const rows = (low: number, high: number): readonly (readonly Cell[])[] => [
-        [low, high],
-        [11, 31],
-        [12, 32],
-      ],
-      source = new Source(rows(10, 30))
-    const data = {
-        artifact,
-        labels: ['a', 'b', 'c'],
-        series: [
-          { name: 'Low', values: 'S!A1:A3' },
-          { name: 'High', values: 'S!B1:B3' },
-        ],
-      },
-      work = chartIn.deck({ kind: 'football_field', data }, source.linked),
+    const { rows, source, work } = linkedFootballField(),
       first = (): unknown => work.says().rows[0]
     const other = work.twin()
     work.run('setFinanceParts', { middle: [20, 21, 22] })
@@ -327,23 +249,7 @@ describe('marks, links and series keep to what they belong to', () => {
     expect(other.says().rows[0]).toEqual(['a', '13', '80'])
   })
   it('H03 H04 follows the rest of its sources after a linked series went', () => {
-    const source = new Source([
-        ['a', 10, 2],
-        ['b', 20, 3],
-      ]),
-      work = chartIn.deck(
-        {
-          data: {
-            artifact,
-            labels: 'S!A1:A2',
-            series: [
-              { name: 'A', values: 'S!B1:B2' },
-              { name: 'B', values: 'S!C1:C2' },
-            ],
-          },
-        },
-        source.linked,
-      ),
+    const { source, work } = twoLinkedSeries(),
       { undo } = work.run('removeSeries', { series: 'B' })
     source.set(
       [
@@ -357,26 +263,13 @@ describe('marks, links and series keep to what they belong to', () => {
     expect(undo).toBeTypeOf('function')
   })
   it('H05 H08 refuses to lose one of two pairs of error bars, and loses it when it may', () => {
-    const work = chartIn
-      .deck({ kind: 'scatter', data: { points: [{ name: 'A', x: [1, 2, 3], y: [4, 5, 6] }] } })
-      .altered(inXml((text) => text.replace('<c:xVal>', `${bars('', '')}<c:xVal>`)))
+    const work = scatterWithTwoBars()
     expect(work.ask('setSeries', { series: 'all', kind: 'line' })).toMatchObject({ refused: 'would_lose' })
     work.run('setSeries', { series: 'all', kind: 'line', mayLose: true })
     expect([xml(work).split('<c:errBars>').length - 1, xml(work).includes('<c:errDir val="y"/>')]).toEqual([1, true])
   })
   it('H08 writes the parts of a series in their order, however many points have a look', () => {
-    const points = Array.from(
-        { length: 10_001 },
-        (_, i) => `<c:dPt><c:idx val="${i}"/><c:bubble3D val="0"/></c:dPt>`,
-      ).join(''),
-      many = Array.from({ length: 10_001 }, (_, i) => i + 1)
-    const work = chartIn
-      .deck({ kind: 'bubble', data: { points: [{ name: 'A', x: many, y: many, size: many }] } })
-      .altered(
-        inXml((text) =>
-          text.replace(/<c:invertIfNegative val="0"\/>(<c:dPt>.*<\/c:dPt>)?/, `<c:invertIfNegative val="0"/>${points}`),
-        ),
-      )
+    const work = bubbleOfManyLooks()
     work.run('setChartText', { title: 'New' })
     expect(/<c:invertIfNegative val="0"\/><c:dPt><c:idx val="0"\/>/.test(xml(work))).toBe(true)
   }, 240_000)
@@ -405,16 +298,7 @@ describe('marks, links and series keep to what they belong to', () => {
     expect(xml(work)).toContain('<c:idx val="4294967295"/>')
   })
   it('H02 refuses markers of another length than the football field has rows', () => {
-    const work = chartIn.deck({
-      kind: 'football_field',
-      data: {
-        labels: ['a', 'b', 'c'],
-        series: [
-          { name: 'Low', values: [1, 2, 3] },
-          { name: 'High', values: [10, 20, 30] },
-        ],
-      },
-    })
+    const work = footballField()
     for (const high of [[5], [10, 20, 30, 40]])
       expect(work.ask('setFinanceParts', { high })).toMatchObject({ refused: 'different_lengths' })
   })
@@ -443,19 +327,11 @@ describe('marks, links and series keep to what they belong to', () => {
     const work = chartIn.sheet({ kind: 'stacked_with_totals' })
     work.run('setHidden', { columns: ['Sheet1!B:B'], hidden: true })
     const totals = (): unknown => linesOf(work.chart()).at(-1)?.values.values,
-      held = work.pack(),
-      helper =
-        held.paths
-          .filter((p) => /worksheets\/sheet\d+\.xml$/.test(p))
-          .map((p) => held.text(p) ?? '')
-          .find((t) => t.includes('Stacked numbers')) ?? ''
+      helper = sheetsIn(work).find((t) => t.includes('Stacked numbers')) ?? ''
     expect([totals(), /<v>12<\/v>/.test(helper)]).toEqual([[2, 3, 4], false])
     const growth = chartIn.sheet({ kind: 'growth_line' })
     growth.run('setHidden', { rows: ['Sheet1!2:4'], hidden: true })
-    const pack = growth.pack()
-    expect(
-      pack.paths.filter((p) => /worksheets\/sheet\d+\.xml$/.test(p)).some((p) => /0\.7320/.test(pack.text(p) ?? '')),
-    ).toBe(false)
+    expect(sheetsIn(growth).some((text) => /0\.7320/.test(text))).toBe(false)
   })
   it('H04 H09 lets the average of an average follow the cells in Excel too', () => {
     const work = chartIn.sheet({ data: { range: 'Sheet1!A1:B4' } })
@@ -464,16 +340,7 @@ describe('marks, links and series keep to what they belong to', () => {
     expect(xml(work)).not.toContain('<c:numLit>')
   })
   it('E06 opens a list of points that says more than the chart has without working it out', () => {
-    const work = chartIn
-        .deck()
-        .altered(
-          inXml((text) =>
-            text.replace(
-              '</c:chartSpace>',
-              `<c:extLst><c:ext uri="{4C1D0E52-7C1B-4B57-9B4B-0A8D5F2E7A10}"><ao:memory xmlns:ao="https://agentoffice.dev/chart/2026"><ao:points keys="${'0-1048575 '.repeat(200)}"/></ao:memory></c:ext></c:extLst></c:chartSpace>`,
-            ),
-          ),
-        ),
+    const work = chartOfManyKeys(),
       from = process.memoryUsage().heapUsed
     for (let i = 0; i < 5; i++) work.chart()
     expect([work.says().rows.length, (process.memoryUsage().heapUsed - from) / 1e6 < 60]).toEqual([
@@ -490,20 +357,7 @@ describe('marks, links and series keep to what they belong to', () => {
 })
 
 it('H16 keeps marks on linked category IDs through reorder, retry, replacement and undo [cap:BINDING-1]', () => {
-  const source = new Source([
-    ['north', 'Same', 0, 10],
-    ['south', 'Same', null, 20],
-  ])
-  const data = {
-    artifact,
-    ids: 'S!A1:A2',
-    labels: 'S!B1:B2',
-    series: [
-      { name: 'A', values: 'S!C1:C2' },
-      { name: 'B', values: 'S!D1:D2' },
-    ],
-  }
-  const work = chartIn.deck({ data }, source.linked)
+  const { source, data, work } = linkedCategories()
   work.run('setSeries', mark(1))
   const before = work.says(),
     twin = work.twin()
@@ -531,12 +385,7 @@ it('H16 keeps marks on linked category IDs through reorder, retry, replacement a
 })
 
 it('H03 refuses ambiguous or incomplete category IDs before changing the saved chart [cap:BINDING-1]', () => {
-  const source = new Source([
-    ['east', 'Same', 7],
-    ['west', 'Same', 10],
-  ])
-  const data = { artifact, ids: 'S!A1:A2', labels: 'S!B1:B2', series: [{ name: 'A', values: 'S!C1:C2' }] }
-  const work = chartIn.deck({ data }, source.linked)
+  const { source, data, work } = linkedIds()
   work.run('setSeries', mark(1))
   const before = work.says()
   expect(work.ask('setChartData', { data: { ...data, ids: 'S!A1' } })).toMatchObject({ refused: 'different_lengths' })
@@ -568,12 +417,7 @@ it('H03 refuses ambiguous or incomplete category IDs before changing the saved c
 })
 
 it('H16 follows a renamed category through rotation and refuses to lose IDs on XY conversion [cap:BINDING-1]', () => {
-  const source = new Source([
-    ['one', 1, 7],
-    ['two', 2, 10],
-  ])
-  const data = { artifact, ids: 'S!A1:A2', labels: 'S!B1:B2', series: [{ name: 'A', values: 'S!C1:C2' }] }
-  const work = chartIn.deck({ data }, source.linked)
+  const { source, work } = renamedIds()
   work.run('setSeries', mark(1))
   work.run('setSeries', { series: 'all', kind: 'bar' })
   source.set([
@@ -593,15 +437,7 @@ it('H16 follows a renamed category through rotation and refuses to lose IDs on X
 })
 
 it('H16 follows linked XY identities through group and row replacement, undo and retry [cap:BINDING-1]', () => {
-  const source = new Source([
-    ['n', 'Same', 1, 2],
-    ['s', 'Same', 3, 4],
-    ['n', 'Same', 5, 6],
-    ['s', 'Same', 7, 8],
-  ])
-  const first = { name: 'A', ids: 'S!A1:A2', texts: 'S!B1:B2', x: 'S!C1:C2', y: 'S!D1:D2' }
-  const second = { name: 'B', ids: 'S!A3:A4', texts: 'S!B3:B4', x: 'S!C3:C4', y: 'S!D3:D4' }
-  const work = chartIn.deck({ kind: 'scatter', data: { artifact, points: [first, second] } }, source.linked)
+  const { source, first, second, work } = linkedPairs()
   work.run('setSeries', mark(1))
   work.run('setSeries', { ...mark(2), series: 'B' })
   source.set([
@@ -631,12 +467,7 @@ it('H16 follows linked XY identities through group and row replacement, undo and
 })
 
 it('H03 retires bubble marks on replacement of an ID range or file with coincident names and IDs [cap:BINDING-1]', () => {
-  const source = new Source([
-    ['n', 'Same', 2, 3, 4, 'n'],
-    ['s', 'Same', 4, 5, 6, 's'],
-  ])
-  const group = { name: 'A', ids: 'S!A1:A2', texts: 'S!B1:B2', x: 'S!C1:C2', y: 'S!D1:D2', size: 'S!E1:E2' }
-  const work = chartIn.deck({ kind: 'bubble', data: { artifact, points: [group] } }, source.linked)
+  const { source, group, work } = linkedBubbles()
   work.run('setSeries', mark(1))
   for (const data of [
     { artifact: 'a_other', points: [group] },
@@ -656,10 +487,7 @@ it('H03 retires bubble marks on replacement of an ID range or file with coincide
 
 it('H03 compares gaps by bubble ID for X, Y and size when the source order changes [cap:BINDING-1]', () => {
   for (const role of [1, 2, 3]) {
-    const row = (id: string, missing: boolean) => [id, ...[1, 2, 3].map((i) => (i !== role ? 5 : missing ? null : 0))]
-    const source = new Source([row('n', false), row('s', true)])
-    const data = { artifact, points: [{ name: 'A', ids: 'S!A1:A2', x: 'S!B1:B2', y: 'S!C1:C2', size: 'S!D1:D2' }] }
-    const work = chartIn.deck({ kind: 'bubble', data }, source.linked)
+    const { row, source, work } = bubblesWithGap(role)
     work.run('setSeries', mark(1))
     const before = work.says()
     source.set([row('s', false), row('n', true)])
