@@ -58,7 +58,7 @@ const holes = [
   ['An optional field that holds something else', 'const made = { name: "x", size: "big" }, named: { readonly name: string } = made, sized: { readonly name: string; readonly size?: number } = named\nexport const wrong = typeof sized.size !== "number"', nobody('The middle step hides the field. Rare, and possible only between types of our own')],
   ['A number that is not one', 'const f = (a: number, b: number): number => a / b\nexport const wrong = !Number.isFinite(f(0, 0))', structure('Amounts have a type of their own, which only a schema can make, and it refuses these')],
 ]
-const everything = (lib) => problems({ [`${here}/x.ts`]: "import { z } from 'zod'\nexport const a: z.ZodType<string> = z.string()" }, { skipLibCheck: false, lib }).length
+const everything = (lib) => problems({ [`${here}/x.ts`]: "import { Schema } from 'effect'\nexport const a: Schema.Codec<string> = Schema.String" }, { skipLibCheck: false, lib }).length
 judge(everything(['es2025']) > 0 && everything(['es2025', 'dom']) === 0, 'skipLibCheck: the declarations of other people name the browser. An engine cannot check them, and the app can')
 console.log('\nPrograms that every option accepts, and that go wrong')
 const count = { us: 0, ox: 0, structure: 0, nobody: 0 }
