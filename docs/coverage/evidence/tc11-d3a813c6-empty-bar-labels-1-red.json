@@ -1,0 +1,11 @@
+{
+  "id": "TC11",
+  "kind": "red",
+  "build": "d3a813c667f3b2abe6514a67133f5bd40dde69c8",
+  "run": "bun test --timeout=120000 packages/checks/src/charts/empty-bar-labels.test.ts",
+  "fixture": "H14 mirrors the moved label of a zero only where the names are reversed, as PowerPoint does [cap:TC11]",
+  "expected": "expect(",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n@@ -7,3 +7,3 @@\n      30,\n-     24,\n+     -24,\n    ],\n\n- Expected  - 1\n+ Received  + 1",
+  "file": "packages/checks/src/charts/empty-bar-labels.test.ts",
+  "title": "H14 mirrors the moved label of a zero only where the names are reversed, as PowerPoint does [cap:TC11]"
+}
