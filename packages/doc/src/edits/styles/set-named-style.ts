@@ -23,14 +23,14 @@ export const setNamedStyle = defineEdit<DocReader, Doc>()({
     name: styleName,
     kind: byDefault(Schema.Literals(['paragraph', 'character']), 'paragraph'),
     basedOn: Schema.optional(Schema.NullOr(styleName)),
-    next: Schema.optional(Schema.NullOr(styleName).annotate({ description: 'The style of the paragraph after it' })),
+    next: Schema.optional(Schema.NullOr(styleName)).annotate({ description: 'The style of the paragraph after it' }),
     text: Schema.optional(TextStyleInput),
     style: Schema.optional(ParagraphStyleInput),
     headingLevel: Schema.optional(
-      Schema.NullOr(Schema.Int.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(9))).annotate({
-        description: 'Its level in the table of contents',
-      }),
-    ),
+      Schema.NullOr(Schema.Int.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(9))),
+    ).annotate({
+      description: 'Its level in the table of contents',
+    }),
     newName: Schema.optional(styleName),
   }),
   resolve: (doc, input, context) => {

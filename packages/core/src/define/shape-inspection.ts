@@ -10,7 +10,7 @@ import { picturePlacement } from './picture-placement.ts'
 const anchors = Schema.Array(Schema.String.check(Schema.isMinLength(1)))
 export const shapeInspection = {
   ...connectorFields,
-  description: Schema.optional(Schema.String.annotate({ description: 'Alternative text' })),
+  description: Schema.optional(Schema.String).annotate({ description: 'Alternative text' }),
   shapePaint,
   shapePath,
   model3d,
@@ -35,7 +35,7 @@ export const shapeInspection = {
       }),
       groups: anchors.annotate({ description: 'Containing group addresses, outermost first' }),
       depth: Schema.Natural.annotate({ description: 'Layer among siblings, zero at the back' }),
-      members: Schema.optional(anchors.annotate({ description: 'Direct members of this group, back to front' })),
+      members: Schema.optional(anchors).annotate({ description: 'Direct members of this group, back to front' }),
     }),
   ),
 }

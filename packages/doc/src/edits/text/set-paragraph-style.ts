@@ -16,20 +16,16 @@ export const setParagraphStyle = defineEdit<DocReader, Doc>()({
   says: 'Changes the alignment, spacing, indents, bullets, level, named style and page rules of paragraphs. A table, a cell or a footnote means every paragraph in it',
   input: taking({
     at: Schema.Union([At, Schema.Array(At).check(Schema.isMinLength(1), Schema.isMaxLength(5_000))]),
-    named: Schema.optional(
-      Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(200)).annotate({
-        description: 'Such as "Heading 1". What was set by hand on the paragraph stays, unless "clear" is true',
-      }),
-    ),
+    named: Schema.optional(Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(200))).annotate({
+      description: 'Such as "Heading 1". What was set by hand on the paragraph stays, unless "clear" is true',
+    }),
     clear: Schema.optional(Schema.Boolean),
     style: Schema.optional(
       taking({
         ...ParagraphStyleInput.fields,
-        suppressLineNumbers: Schema.optional(
-          Schema.NullOr(Schema.Boolean).annotate({
-            description: 'Exclude these paragraphs from the section line count. Use null to inherit the style.',
-          }),
-        ),
+        suppressLineNumbers: Schema.optional(Schema.NullOr(Schema.Boolean)).annotate({
+          description: 'Exclude these paragraphs from the section line count. Use null to inherit the style.',
+        }),
       }),
     ),
   }),

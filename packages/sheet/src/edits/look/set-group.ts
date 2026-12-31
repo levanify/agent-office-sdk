@@ -19,10 +19,10 @@ export const setGroup = defineEdit<WorkbookReader, Workbook>()({
   role: 'editor',
   says: 'Group rows or columns so that they can be folded. Level 0 takes them out of every group',
   input: taking({
-    rows: Schema.optional(Lines.annotate({ description: 'Such as Revenue!5:7' })),
-    columns: Schema.optional(Lines.annotate({ description: 'Such as Revenue!B:C' })),
+    rows: Schema.optional(Lines).annotate({ description: 'Such as Revenue!5:7' }),
+    columns: Schema.optional(Lines).annotate({ description: 'Such as Revenue!B:C' }),
     level: Schema.optional(Schema.Int.check(Schema.isGreaterThanOrEqualTo(0))),
-    closed: Schema.optional(Schema.Boolean.annotate({ description: 'true folds the group, false opens it' })),
+    closed: Schema.optional(Schema.Boolean).annotate({ description: 'true folds the group, false opens it' }),
   }),
   stored: record({
     sheet: SheetId,

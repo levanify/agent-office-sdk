@@ -39,8 +39,8 @@ export const addSeries = defineEdit<HasCharts, WritesCharts>()({
         at: Schema.optional(Schema.Finite),
         averageOf: Schema.optional(SeriesRef),
         name: Schema.optional(Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(200))),
-      }).annotate({ description: 'Instead of data: a dashed line' }),
-    ),
+      }),
+    ).annotate({ description: 'Instead of data: a dashed line' }),
   }),
   resolve: (file, input, context) => {
     const found = chartAt(file, input.chart)

@@ -16,18 +16,14 @@ export const FilterAsk = taking({
     description: 'The heading of the column, or its letter',
   }),
   values: Schema.optional(
-    Schema.Array(Schema.Union([Schema.String, Schema.Finite]))
-      .check(Schema.isMaxLength(10_000))
-      .annotate({ description: 'Show only these, as the cells show them' }),
-  ),
-  blanks: Schema.optional(Schema.Boolean.annotate({ description: 'Show empty cells too' })),
+    Schema.Array(Schema.Union([Schema.String, Schema.Finite])).check(Schema.isMaxLength(10_000)),
+  ).annotate({ description: 'Show only these, as the cells show them' }),
+  blanks: Schema.optional(Schema.Boolean).annotate({ description: 'Show empty cells too' }),
   conditions: Schema.optional(Schema.Array(condition).check(Schema.isMinLength(1), Schema.isMaxLength(2))),
-  both: Schema.optional(Schema.Boolean.annotate({ description: 'true when both conditions must hold' })),
-  top: Schema.optional(
-    Schema.Int.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(500)).annotate({
-      description: 'Show only the largest numbers, such as 10',
-    }),
-  ),
+  both: Schema.optional(Schema.Boolean).annotate({ description: 'true when both conditions must hold' }),
+  top: Schema.optional(Schema.Int.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(500))).annotate({
+    description: 'Show only the largest numbers, such as 10',
+  }),
 })
 export type FilterAsk = typeof FilterAsk.Type
 export const filterView = taking({

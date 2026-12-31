@@ -14,17 +14,13 @@ export const createReply = giving({
   in: id,
   url: Schema.optional(Schema.String),
   existed: Schema.Boolean,
-  draft: Schema.optional(
-    id.annotate({
-      description: 'What was changed in the other program, as a draft. Nothing is in the file until you merge it',
-    }),
-  ),
+  draft: Schema.optional(id).annotate({
+    description: 'What was changed in the other program, as a draft. Nothing is in the file until you merge it',
+  }),
   reviewUrl: Schema.optional(Schema.String),
-  notes: Schema.optional(
-    Schema.Array(Schema.String)
-      .check(Schema.isMaxLength(100))
-      .annotate({ description: 'What we could not read exactly, or left out' }),
-  ),
+  notes: Schema.optional(Schema.Array(Schema.String).check(Schema.isMaxLength(100))).annotate({
+    description: 'What we could not read exactly, or left out',
+  }),
   ...answer,
 }).annotate(
   forms('status', { done: ['change', 'id', 'revision', 'url'], waiting_for_approval: ['approvalUrl'] }, [

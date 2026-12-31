@@ -6,9 +6,9 @@ import { At, linksAt, signed, type Signed } from './margin-asks.ts'
 
 export const EndInput = taking({
   at: At.annotate({ description: 'Link ID or linked number location. Charts keep displayed numbers.' }),
-  oldIsFine: Schema.optional(
-    Schema.Boolean.annotate({ description: 'True requires user consent to retain stale or possibly stale numbers.' }),
-  ),
+  oldIsFine: Schema.optional(Schema.Boolean).annotate({
+    description: 'True requires user consent to retain stale or possibly stale numbers.',
+  }),
 })
 export const endReasons = ['missing_number', 'unconfirmed'] as const
 export interface EndedLinks {

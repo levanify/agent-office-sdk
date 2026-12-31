@@ -25,10 +25,10 @@ export const insertColumns = defineEdit<WorkbookReader, Workbook>()({
     before: RangeAddress,
     values: Schema.optional(Values),
     count: Schema.optional(
-      Schema.Int.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(10_000)).annotate({
-        description: 'How many, when there is nothing to write in them. Left out, as many as "before" names',
-      }),
-    ),
+      Schema.Int.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(10_000)),
+    ).annotate({
+      description: 'How many, when there is nothing to write in them. Left out, as many as "before" names',
+    }),
     as: Schema.optional(As),
   }),
   stored: record({

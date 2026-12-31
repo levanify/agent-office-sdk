@@ -56,8 +56,8 @@ export const registeredFunction = Schema.optional(
       tokens: Schema.Literal(limits.tokens),
       parameters: Schema.Literal(limits.parameters),
     }),
-  }).annotate({
-    description:
-      'Verified scalar workbook registration, permitted calls in order of first use, and expression limits. Use the versioned name as a function in cell formulas.',
   }),
-)
+).annotate({
+  description:
+    'Verified scalar workbook registration, permitted calls in order of first use, and expression limits. Use the versioned name as a function in cell formulas.',
+})

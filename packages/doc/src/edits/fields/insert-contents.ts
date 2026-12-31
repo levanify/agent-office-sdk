@@ -24,8 +24,8 @@ export const insertContents = defineEdit<DocReader, Doc>()({
         Schema.isMinLength(1),
         Schema.isMaxLength(60),
         Schema.isPattern(/^[\p{L}\p{N}][\p{L}\p{N} _-]*$/u),
-      ).annotate({ description: 'List captions in a sequence such as Figure or Table' }),
-    ),
+      ),
+    ).annotate({ description: 'List captions in a sequence such as Figure or Table' }),
     from: byDefault(level, 1),
     to: byDefault(level, 3).annotate({ description: 'The deepest level of heading in it' }),
     title: byDefault(Schema.String.check(Schema.isMaxLength(200)), 'Contents').annotate({

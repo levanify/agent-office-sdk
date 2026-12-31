@@ -31,7 +31,7 @@ export const setSheetView = defineEdit<WorkbookReader, Workbook>()({
     gridLines: Schema.optional(Schema.Boolean),
     headings: Schema.optional(Schema.Boolean),
     zeros: Schema.optional(Schema.Boolean),
-    formulas: Schema.optional(Schema.Boolean.annotate({ description: 'Show formulas in place of results' })),
+    formulas: Schema.optional(Schema.Boolean).annotate({ description: 'Show formulas in place of results' }),
     fromRight: Schema.optional(Schema.Boolean),
     tabColour: Schema.optional(Schema.NullOr(ColourInput)),
     hidden: Schema.optional(Schema.Boolean),

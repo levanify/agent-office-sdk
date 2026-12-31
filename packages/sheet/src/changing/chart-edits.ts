@@ -58,12 +58,10 @@ export const SheetSeriesInput = taking({
 })
 export const SheetChartInput = taking({
   ...ChartInput.fields,
-  snapshotBox: Schema.optional(
-    taking({ median: Schema.Literals(['include', 'exclude']) }).annotate({
-      description:
-        'Static box and whisker using scatter series. Give one local sample in data.series. Include or exclude the median in odd halves.',
-    }),
-  ),
+  snapshotBox: Schema.optional(taking({ median: Schema.Literals(['include', 'exclude']) })).annotate({
+    description:
+      'Static box and whisker using scatter series. Give one local sample in data.series. Include or exclude the median in odd halves.',
+  }),
 })
 export const chartEdits = (
   addChart: Edit<HasCharts<string>, WritesCharts<string>, 'addChart', typeof SheetChartInput.Type, ChartHere>,

@@ -24,12 +24,10 @@ const entry = Schema.Union([
 export type Publication = Readonly<typeof publication.Type>
 export type PublicationEntry = Readonly<typeof entry.Type>
 export const publicationFields = {
-  citations: Schema.optional(
-    Schema.Array(key).annotate({ description: 'Publication keys cited by this paragraph, in reading order' }),
-  ),
-  publications: Schema.optional(
-    Schema.Array(entry).annotate({
-      description: 'Managed bibliography records in this paragraph. A legacy key needs full details before reuse.',
-    }),
-  ),
+  citations: Schema.optional(Schema.Array(key)).annotate({
+    description: 'Publication keys cited by this paragraph, in reading order',
+  }),
+  publications: Schema.optional(Schema.Array(entry)).annotate({
+    description: 'Managed bibliography records in this paragraph. A legacy key needs full details before reuse.',
+  }),
 }

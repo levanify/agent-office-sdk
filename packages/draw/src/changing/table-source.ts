@@ -9,9 +9,9 @@ export const TableSource = taking({
   range: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(2000)).annotate({
     description: 'Sheet-qualified rectangle with one source cell per table cell, such as Sales!B3:C8',
   }),
-  sourceRevision: Schema.optional(
-    Schema.Natural.annotate({ description: 'Require the model revision seen in preview' }),
-  ),
+  sourceRevision: Schema.optional(Schema.Natural).annotate({
+    description: 'Require the model revision seen in preview',
+  }),
 }).annotate({ description: 'Keep these cells linked to the spreadsheet. Use instead of content. Up to 500 cells.' })
 
 type Source = typeof TableSource.Type

@@ -24,11 +24,9 @@ export const setBuilds = defineEdit<DeckReader, Deck>()({
   input: taking({
     slide: At,
     builds: Schema.optional(Schema.Array(step).check(Schema.isMaxLength(256))),
-    paths: Schema.optional(
-      Schema.Array(PathInput).check(Schema.isMaxLength(256)).annotate({
-        description: 'Straight segments from the original position. x and y are fractions of slide width and height.',
-      }),
-    ),
+    paths: Schema.optional(Schema.Array(PathInput).check(Schema.isMaxLength(256))).annotate({
+      description: 'Straight segments from the original position. x and y are fractions of slide width and height.',
+    }),
   }),
   resolve: (deck, input) => {
     const slide = slideAt(deck, input.slide)

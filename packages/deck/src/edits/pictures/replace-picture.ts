@@ -21,11 +21,9 @@ export const replacePicture = defineEdit<DeckReader, Deck>()({
   input: taking({
     picture: At,
     ...pictureUploads.fields,
-    description: Schema.optional(
-      Schema.String.check(Schema.isMaxLength(10_000)).annotate({
-        description: 'What the new one shows. The old description stays if you leave it out',
-      }),
-    ),
+    description: Schema.optional(Schema.String.check(Schema.isMaxLength(10_000))).annotate({
+      description: 'What the new one shows. The old description stays if you leave it out',
+    }),
   }),
   resolve: (deck, input, context) => {
     const place = shapeAtAddress(deck, input.picture),

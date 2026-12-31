@@ -76,7 +76,7 @@ export const setObject = defineEdit<DeckReader, Deck>()({
   input: taking({
     at: At,
     upload: Schema.optional(Upload),
-    preview: Schema.optional(Upload.annotate({ description: 'A picture upload. An icon is shown without one' })),
+    preview: Schema.optional(Upload).annotate({ description: 'A picture upload. An icon is shown without one' }),
     name: Schema.optional(ShapeName),
     position: Schema.optional(PlaceInput),
   }),

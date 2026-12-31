@@ -94,9 +94,9 @@ export const addReference = defineEdit<DocReader, Doc>()({
   input: taking({
     at: At,
     behind: Schema.optional(Behind),
-    offset: Schema.optional(
-      Schema.Int.check(Schema.isGreaterThanOrEqualTo(0)).annotate({ description: 'Or letters counted from 0' }),
-    ),
+    offset: Schema.optional(Schema.Int.check(Schema.isGreaterThanOrEqualTo(0))).annotate({
+      description: 'Or letters counted from 0',
+    }),
     to: At.annotate({ description: 'A heading, a caption or what it belongs to, a paragraph or a footnote' }),
     show: Schema.optional(shows),
   }),

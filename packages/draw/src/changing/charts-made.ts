@@ -25,8 +25,8 @@ export const ChartMade = taking({
     Schema.Union([
       Schema.Int.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(maximumBins)),
       Schema.Array(Schema.Finite).check(Schema.isMinLength(1), Schema.isMaxLength(maximumBins - 1)),
-    ]).annotate({ description: 'Count or upper bounds. Column or Pareto combo.' }),
-  ),
+    ]),
+  ).annotate({ description: 'Count or upper bounds. Column or Pareto combo.' }),
   kind: Schema.Literals(chartKinds).annotate({
     description:
       'Funnel, treemap, sunburst, gauge: one series. Gauge: value, minimum, band starts, maximum. Candlestick: open, high, low, close. High_low_close: no open. Football_field: low, high, optional middle between',
@@ -34,11 +34,9 @@ export const ChartMade = taking({
   data: WholeChartSource,
   title: Schema.optional(Schema.String.check(Schema.isMaxLength(2_000))),
   name: Schema.optional(ChartName),
-  totals: Schema.optional(
-    Schema.Array(PointRef)
-      .check(Schema.isMaxLength(1_000))
-      .annotate({ description: 'Bridge totals, default first and last' }),
-  ),
+  totals: Schema.optional(Schema.Array(PointRef).check(Schema.isMaxLength(1_000))).annotate({
+    description: 'Bridge totals, default first and last',
+  }),
 })
 type Seated = ChartSeat | Refusal<'invalid'>
 type Made = ChartHere | Refusal<ChartReason>

@@ -20,16 +20,12 @@ export const setTextStyle = defineEdit<DocReader, Doc>()({
     at: At,
     part: Schema.optional(TextPart),
     style: TextStyleInput,
-    tracked: Schema.optional(
-      Schema.Boolean.annotate({
-        description: 'Suggest a formatting change on text in one paragraph for reviewChanges',
-      }),
-    ),
-    named: Schema.optional(
-      Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(200)).annotate({
-        description: 'A character style, such as "Strong"',
-      }),
-    ),
+    tracked: Schema.optional(Schema.Boolean).annotate({
+      description: 'Suggest a formatting change on text in one paragraph for reviewChanges',
+    }),
+    named: Schema.optional(Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(200))).annotate({
+      description: 'A character style, such as "Strong"',
+    }),
   }),
   resolve: (doc, input, context) => {
     const at = found(doc, input.at)

@@ -25,10 +25,10 @@ export const setPosition = defineEdit<DocReader, Doc>()({
     width: size.annotate({ description: 'Points' }),
     height: size.annotate({ description: 'Points' }),
     rotation: Schema.optional(
-      Schema.Finite.check(Schema.isGreaterThanOrEqualTo(-3_600), Schema.isLessThanOrEqualTo(3_600)).annotate({
-        description: 'Degrees, to the right',
-      }),
-    ),
+      Schema.Finite.check(Schema.isGreaterThanOrEqualTo(-3_600), Schema.isLessThanOrEqualTo(3_600)),
+    ).annotate({
+      description: 'Degrees, to the right',
+    }),
     flipH: Schema.optional(Schema.Boolean),
     flipV: Schema.optional(Schema.Boolean),
     wrap: Schema.optional(Wrap),
@@ -36,11 +36,9 @@ export const setPosition = defineEdit<DocReader, Doc>()({
     y: point.annotate({ description: 'Points from the top edge of the page' }),
     moveX: point,
     moveY: point,
-    description: Schema.optional(
-      Schema.String.check(Schema.isMaxLength(2_000)).annotate({
-        description: 'What it shows, for people who cannot see it',
-      }),
-    ),
+    description: Schema.optional(Schema.String.check(Schema.isMaxLength(2_000))).annotate({
+      description: 'What it shows, for people who cannot see it',
+    }),
   }),
   resolve: (doc, input, context) => {
     const { width, height, rotation, flipH, flipV, x, y, moveX, moveY, description, wrap } = input,

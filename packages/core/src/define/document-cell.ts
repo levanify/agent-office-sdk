@@ -31,35 +31,25 @@ const flow = giving({
   row: Schema.String.check(Schema.isMinLength(1)),
   headingRows: Schema.Natural,
   rowsMayBreak: Schema.Boolean,
-  fragments: Schema.optional(
-    Schema.Array(fragment).annotate({
-      description:
-        'Physical page and row numbers begin at one. Repeated headings share the original cell ID. Positions and sizes are in points.',
-    }),
-  ),
+  fragments: Schema.optional(Schema.Array(fragment)).annotate({
+    description:
+      'Physical page and row numbers begin at one. Repeated headings share the original cell ID. Positions and sizes are in points.',
+  }),
 })
 export const documentCell = giving({
   expression: Schema.optional(
-    Schema.String.check(
-      Schema.isMinLength(2),
-      Schema.isMaxLength(256),
-      Schema.isPattern(/^=[A-Za-z0-9 +*():./-]+$/),
-    ).annotate({ description: 'Live arithmetic field in this cell. The text is the displayed result.' }),
-  ),
+    Schema.String.check(Schema.isMinLength(2), Schema.isMaxLength(256), Schema.isPattern(/^=[A-Za-z0-9 +*():./-]+$/)),
+  ).annotate({ description: 'Live arithmetic field in this cell. The text is the displayed result.' }),
   table: Schema.String.check(Schema.isMinLength(1)),
   anchor: Schema.String.check(Schema.isPattern(/^[A-Z]+[1-9][0-9]*$/)),
   rowSpan: Schema.Int.check(Schema.isGreaterThan(0)),
   columnSpan: Schema.Int.check(Schema.isGreaterThan(0)),
-  format: Schema.optional(
-    format.annotate({
-      description: 'Resolved column widths in points, first paragraph alignment, fill and edge styles',
-    }),
-  ),
-  flow: Schema.optional(
-    flow.annotate({
-      description: 'Stable row ID, repeated header count, row break permission and available page fragments',
-    }),
-  ),
+  format: Schema.optional(format).annotate({
+    description: 'Resolved column widths in points, first paragraph alignment, fill and edge styles',
+  }),
+  flow: Schema.optional(flow).annotate({
+    description: 'Stable row ID, repeated header count, row break permission and available page fragments',
+  }),
 }).annotate({
   description:
     'Document table ID, upper left cell address and dimensions. Use the object ID as cells in mergeTableCells with merge false to split this cell.',

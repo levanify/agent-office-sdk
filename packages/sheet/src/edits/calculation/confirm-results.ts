@@ -61,30 +61,28 @@ export const confirmResults = defineEdit<WorkbookReader, Workbook>()({
   role: 'editor',
   says: 'Let results that only Excel can work out, and that may be old, count as saved numbers, because a person says that they still hold',
   input: taking({
-    range: Schema.optional(
-      RangeAddress.annotate({ description: 'The cells, such as Revenue!B3:B9. Left out, all of them in the file' }),
-    ),
+    range: Schema.optional(RangeAddress).annotate({
+      description: 'The cells, such as Revenue!B3:B9. Left out, all of them in the file',
+    }),
     reviewed: Schema.optional(
       Schema.Array(
         taking({
           place: RangeAddress,
           value: Schema.Union([Schema.Finite, Schema.String, Schema.Boolean, Schema.Null]),
         }),
-      )
-        .check(Schema.isMinLength(1), Schema.isMaxLength(500))
-        .annotate({ description: 'Exact single cells and values seen at the base revision. Use instead of range' }),
-    ),
+      ).check(Schema.isMinLength(1), Schema.isMaxLength(500)),
+    ).annotate({ description: 'Exact single cells and values seen at the base revision. Use instead of range' }),
     values: Schema.optional(
-      Schema.Array(taking({ place: RangeAddress, value: Schema.Union([Schema.Finite, Schema.String, Schema.Boolean]) }))
-        .check(Schema.isMinLength(1), Schema.isMaxLength(5_000))
-        .annotate({
-          description:
-            'New values from a person or a file refreshed in Excel, never made up. The formulas stay, such as =BDP(...). Use instead of range and reviewed',
-        }),
-    ),
-    oldIsFine: Schema.optional(
-      Schema.Boolean.annotate({ description: 'Say true only when a person said that these numbers still hold' }),
-    ),
+      Schema.Array(
+        taking({ place: RangeAddress, value: Schema.Union([Schema.Finite, Schema.String, Schema.Boolean]) }),
+      ).check(Schema.isMinLength(1), Schema.isMaxLength(5_000)),
+    ).annotate({
+      description:
+        'New values from a person or a file refreshed in Excel, never made up. The formulas stay, such as =BDP(...). Use instead of range and reviewed',
+    }),
+    oldIsFine: Schema.optional(Schema.Boolean).annotate({
+      description: 'Say true only when a person said that these numbers still hold',
+    }),
   }),
   stored: Confirmed,
   refuses: ['deleted', 'missing_number', 'not_allowed', 'unconfirmed'],

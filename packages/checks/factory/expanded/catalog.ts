@@ -161,6 +161,127 @@ const policies = {
   governed:
     'Check current authority and bind approval to exact inputs. Reject replay after policy or revision changes. Expose irreversible effects before consent and record an audit event.',
 }
+const revisedActions: readonly string[] = [
+  'action-revisions.json',
+  'records-revisions.json',
+  'contact-revisions.json',
+  'checklist-revisions.json',
+  'board-place-revisions.json',
+  'pdf-reader-revisions.json',
+  'joint-inspection-action-revisions.json',
+  'scalar-refresh-action-revisions.json',
+  'navigation-action-revisions.json',
+  'governed-grid-action-revisions.json',
+  'range-inspection-action-revisions.json',
+  'picture-filters-action-revisions.json',
+  'folds-action-revisions.json',
+  'image-rotation-action-revisions.json',
+  'grouped-records-action-revisions.json',
+  'board-stacking-action-revisions.json',
+  'slide-page-action-revisions.json',
+  'details-action-revisions.json',
+  'barcode-action-revisions.json',
+  'designs-action-revisions.json',
+  'kanban-action-revisions.json',
+  'sections-action-revisions.json',
+  'model-views-action-revisions.json',
+  'grids-action-revisions.json',
+  'numbers-links-action-revisions.json',
+  'object-places-action-revisions.json',
+  'spill-wrap-action-revisions.json',
+  'board-schedule-action-revisions.json',
+  'delimited-action-revisions.json',
+  'layers-paragraphs-action-revisions.json',
+  'drawing-format-action-revisions.json',
+  'text-stories-action-revisions.json',
+  'page-navigation-action-revisions.json',
+  'word-diagrams-action-revisions.json',
+  'slide-reading-action-revisions.json',
+  'cell-steps-action-revisions.json',
+  'morph-pair-action-revisions.json',
+  'page-fit-action-revisions.json',
+  'linked-views-action-revisions.json',
+  'pdf-workflows-action-revisions.json',
+  'audio-equations-action-revisions.json',
+  'page-xls-action-revisions.json',
+  'brainstorm-action-revisions.json',
+  'annotation-controls-action-revisions.json',
+  'rooms-action-revisions.json',
+  'binary-book-action-revisions.json',
+  'saved-forms-action-revisions.json',
+  'document-presence-action-revisions.json',
+  'document-copies-action-revisions.json',
+  'first-release-action-revisions.json',
+  'moved-out-action-revisions.json',
+  'pdf-content-action-revisions.json',
+  'agent-access-action-revisions.json',
+  'large-models-action-revisions.json',
+  'slide-height-action-revisions.json',
+]
+const revisedEdits: readonly string[] = [
+  'edit-revisions.json',
+  'series-order-revisions.json',
+  'joint-inspection-edit-revisions.json',
+  'scalar-refresh-edit-revisions.json',
+  'navigation-edit-revisions.json',
+  'governed-grid-edit-revisions.json',
+  'picture-filters-edit-revisions.json',
+  'slide-page-edit-revisions.json',
+  'details-edit-revisions.json',
+  'designs-edit-revisions.json',
+  'kanban-edit-revisions.json',
+  'quartiles-edit-revisions.json',
+  'grids-edit-revisions.json',
+  'spill-wrap-edit-revisions.json',
+  'drawing-format-edit-revisions.json',
+  'text-stories-edit-revisions.json',
+  'slide-reading-edit-revisions.json',
+  'morph-pair-edit-revisions.json',
+  'page-fit-edit-revisions.json',
+  'linked-views-edit-revisions.json',
+  'pdf-workflows-edit-revisions.json',
+  'audio-equations-edit-revisions.json',
+  'page-xls-edit-revisions.json',
+  'annotation-controls-edit-revisions.json',
+  'rooms-edit-revisions.json',
+  'saved-forms-edit-revisions.json',
+  'first-release-edit-revisions.json',
+  'chart-kinds-edit-revisions.json',
+  'pdf-content-edit-revisions.json',
+  'agent-access-edit-revisions.json',
+  'large-models-edit-revisions.json',
+]
+const revisedWording: readonly string[] = [
+  'joint-inspection-wording-revisions.json',
+  'navigation-wording-revisions.json',
+  'picture-filters-wording-revisions.json',
+  'folds-wording-revisions.json',
+  'image-rotation-wording-revisions.json',
+  'slide-page-wording-revisions.json',
+  'designs-wording-revisions.json',
+  'delimited-wording-revisions.json',
+  'catalog-copy-wording-revisions.json',
+  'text-stories-wording-revisions.json',
+  'word-diagrams-wording-revisions.json',
+  'page-fit-wording-revisions.json',
+  'pdf-workflows-wording-revisions.json',
+  'audio-equations-wording-revisions.json',
+  'page-xls-wording-revisions.json',
+  'brainstorm-wording-revisions.json',
+  'annotation-controls-wording-revisions.json',
+  'rooms-wording-revisions.json',
+  'binary-book-wording-revisions.json',
+  'saved-forms-wording-revisions.json',
+  'document-presence-wording-revisions.json',
+  'document-copies-wording-revisions.json',
+  'first-release-wording-revisions.json',
+  'document-catalog-wording-revisions.json',
+  'moved-out-wording-revisions.json',
+  'pdf-content-wording-revisions.json',
+]
+const Changes = Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))
+const revisions = async (repository: string, files: readonly string[]): Promise<readonly unknown[]> =>
+  (await Promise.all(files.map((file) => original(repository, file)))).flatMap((text) => Changes(JSON.parse(text)))
 export async function scopeAt(repository: string) {
   const [raw, plan] = await Promise.all(
     [
@@ -176,348 +297,9 @@ export async function scopeAt(repository: string) {
     starting = Schema.decodeUnknownSync(Schema.Array(specification).check(Schema.isMinLength(1)))(JSON.parse(raw ?? ''))
   const entries = evolve(
     [...starting, ...(await additions(repository, starting))],
-    [
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'action-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'records-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'contact-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'checklist-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'board-place-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'pdf-reader-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'joint-inspection-action-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'scalar-refresh-action-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'navigation-action-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'governed-grid-action-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'range-inspection-action-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'picture-filters-action-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'folds-action-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'image-rotation-action-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'grouped-records-action-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'board-stacking-action-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'slide-page-action-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'details-action-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'barcode-action-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'designs-action-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'kanban-action-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'sections-action-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'model-views-action-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'grids-action-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'numbers-links-action-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'object-places-action-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'spill-wrap-action-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'board-schedule-action-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'delimited-action-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'layers-paragraphs-action-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'drawing-format-action-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'text-stories-action-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'page-navigation-action-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'word-diagrams-action-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'slide-reading-action-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'cell-steps-action-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'morph-pair-action-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'page-fit-action-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'linked-views-action-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'pdf-workflows-action-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'audio-equations-action-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'page-xls-action-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'brainstorm-action-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'annotation-controls-action-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'rooms-action-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'binary-book-action-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'saved-forms-action-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'document-presence-action-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'document-copies-action-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'first-release-action-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'moved-out-action-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'pdf-content-action-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'agent-access-action-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'large-models-action-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'slide-height-action-revisions.json')),
-      ),
-    ],
-    [
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'edit-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'series-order-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'joint-inspection-edit-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'scalar-refresh-edit-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'navigation-edit-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'governed-grid-edit-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'picture-filters-edit-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'slide-page-edit-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'details-edit-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'designs-edit-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'kanban-edit-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'quartiles-edit-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'grids-edit-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'spill-wrap-edit-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'drawing-format-edit-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'text-stories-edit-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'slide-reading-edit-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'morph-pair-edit-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'page-fit-edit-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'linked-views-edit-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'pdf-workflows-edit-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'audio-equations-edit-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'page-xls-edit-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'annotation-controls-edit-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'rooms-edit-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'saved-forms-edit-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'first-release-edit-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'chart-kinds-edit-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'pdf-content-edit-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'agent-access-edit-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'large-models-edit-revisions.json')),
-      ),
-    ],
-    [
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'joint-inspection-wording-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'navigation-wording-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'picture-filters-wording-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'folds-wording-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'image-rotation-wording-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'slide-page-wording-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'designs-wording-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'delimited-wording-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'catalog-copy-wording-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'text-stories-wording-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'word-diagrams-wording-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'page-fit-wording-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'pdf-workflows-wording-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'audio-equations-wording-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'page-xls-wording-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'brainstorm-wording-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'annotation-controls-wording-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'rooms-wording-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'binary-book-wording-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'saved-forms-wording-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'document-presence-wording-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'document-copies-wording-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'first-release-wording-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'document-catalog-wording-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'moved-out-wording-revisions.json')),
-      ),
-      ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-        JSON.parse(await original(repository, 'pdf-content-wording-revisions.json')),
-      ),
-    ],
+    await revisions(repository, revisedActions),
+    await revisions(repository, revisedEdits),
+    await revisions(repository, revisedWording),
   )
   const moved = await movedOutAt(repository),
     stays = entries.filter(({ id }) => !isOut(moved, id))

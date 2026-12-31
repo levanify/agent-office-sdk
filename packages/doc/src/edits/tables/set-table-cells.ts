@@ -17,11 +17,11 @@ export const setTableCells = defineEdit<DocReader, Doc>()({
   says: 'Writes into cells of a table, or changes how they look: text, fill, borders and alignment',
   input: taking({
     expression: Schema.optional(
-      Schema.NullOr(Schema.String.check(Schema.isMinLength(2), Schema.isMaxLength(256))).annotate({
-        description:
-          'For one cell use =SUM(ABOVE), =AVERAGE(B2:B4), =B2-C2 or arithmetic with COUNT, MIN, MAX and PRODUCT. Directions ABOVE, BELOW, LEFT and RIGHT use the same table. Send null to keep only the result. Send separately from content and style.',
-      }),
-    ),
+      Schema.NullOr(Schema.String.check(Schema.isMinLength(2), Schema.isMaxLength(256))),
+    ).annotate({
+      description:
+        'For one cell use =SUM(ABOVE), =AVERAGE(B2:B4), =B2-C2 or arithmetic with COUNT, MIN, MAX and PRODUCT. Directions ABOVE, BELOW, LEFT and RIGHT use the same table. Send null to keep only the result. Send separately from content and style.',
+    }),
     table: At,
     cells: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(50)).annotate({
       description: 'B2, A1:C3 or all',

@@ -34,40 +34,32 @@ export const setConditionalFormats = defineEdit<WorkbookReader, Workbook>()({
   role: 'editor',
   says: 'Colour cells, or mark them with bars or icons, depending on what they hold. These rules take the place of the ones in that range, or of the one rule you name. Read objects Sheet1!@formats for rules or Sheet1!@formats:B2 for the resulting style',
   input: taking({
-    range: Schema.optional(
-      RangeAddress.annotate({ description: 'The cells. Left out only with "only", and then the rule keeps its cells' }),
-    ),
-    also: Schema.optional(
-      Schema.Array(RangeAddress)
-        .check(Schema.isMinLength(1), Schema.isMaxLength(200))
-        .annotate({ description: 'More ranges of this sheet for the same rules' }),
-    ),
-    rules: Schema.optional(
-      Schema.NullOr(Schema.Array(RuleInput).check(Schema.isMaxLength(100))).annotate({
-        description: 'In order, the most important first. null takes all rules away',
-      }),
-    ),
-    keepOthers: Schema.optional(
-      Schema.Boolean.annotate({
-        description: 'Say true to put these above the rules that are there already, and to keep those',
-      }),
-    ),
+    range: Schema.optional(RangeAddress).annotate({
+      description: 'The cells. Left out only with "only", and then the rule keeps its cells',
+    }),
+    also: Schema.optional(Schema.Array(RangeAddress).check(Schema.isMinLength(1), Schema.isMaxLength(200))).annotate({
+      description: 'More ranges of this sheet for the same rules',
+    }),
+    rules: Schema.optional(Schema.NullOr(Schema.Array(RuleInput).check(Schema.isMaxLength(100)))).annotate({
+      description: 'In order, the most important first. null takes all rules away',
+    }),
+    keepOthers: Schema.optional(Schema.Boolean).annotate({
+      description: 'Say true to put these above the rules that are there already, and to keep those',
+    }),
     only: Schema.optional(
       taking({
         sheet: SheetName,
         rule: Schema.Int.check(Schema.isGreaterThanOrEqualTo(1)).annotate({
           description: 'Its number on the sheet, 1 for the most important',
         }),
-      }).annotate({
-        description:
-          'Change only this rule. With "rules", one rule takes its place, and null deletes it. A rule without a "look" keeps the look it had. Without "rules", the rule stays as it is',
       }),
-    ),
-    place: Schema.optional(
-      Schema.Int.check(Schema.isGreaterThanOrEqualTo(1)).annotate({
-        description: 'With "only": its new number on the sheet, 1 for the most important',
-      }),
-    ),
+    ).annotate({
+      description:
+        'Change only this rule. With "rules", one rule takes its place, and null deletes it. A rule without a "look" keeps the look it had. Without "rules", the rule stays as it is',
+    }),
+    place: Schema.optional(Schema.Int.check(Schema.isGreaterThanOrEqualTo(1))).annotate({
+      description: 'With "only": its new number on the sheet, 1 for the most important',
+    }),
   }),
   stored: record({
     sheet: SheetId,

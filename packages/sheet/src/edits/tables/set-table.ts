@@ -83,29 +83,25 @@ export const setTable = defineEdit<WorkbookReader, Workbook>()({
   role: 'editor',
   says: 'Make a table of cells, or change one: its name, range, total row and look',
   input: taking({
-    table: Schema.optional(
-      Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(300)).annotate({
-        description: 'The name of the table to change. Left out, this makes a new one',
-      }),
-    ),
-    range: Schema.optional(
-      RangeAddress.annotate({ description: 'All its cells with the headings, without the total row' }),
-    ),
+    table: Schema.optional(Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(300))).annotate({
+      description: 'The name of the table to change. Left out, this makes a new one',
+    }),
+    range: Schema.optional(RangeAddress).annotate({
+      description: 'All its cells with the headings, without the total row',
+    }),
     name: Schema.optional(Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(300))),
-    headings: Schema.optional(
-      Schema.Boolean.annotate({ description: 'Whether the first row holds headings. true is the default' }),
-    ),
+    headings: Schema.optional(Schema.Boolean).annotate({
+      description: 'Whether the first row holds headings. true is the default',
+    }),
     totals: Schema.optional(
-      Schema.Union([Schema.Literal(false), Schema.Record(Schema.String, Schema.Literals(totalKinds))]).annotate({
-        description: 'The total row, such as {"Value":"sum"}. false removes it',
-      }),
-    ),
+      Schema.Union([Schema.Literal(false), Schema.Record(Schema.String, Schema.Literals(totalKinds))]),
+    ).annotate({
+      description: 'The total row, such as {"Value":"sum"}. false removes it',
+    }),
     filter: Schema.optional(Schema.Boolean),
-    style: Schema.optional(
-      Schema.String.check(Schema.isMaxLength(60)).annotate({
-        description: 'A table style of Excel, such as TableStyleMedium2. An empty text takes the style away',
-      }),
-    ),
+    style: Schema.optional(Schema.String.check(Schema.isMaxLength(60))).annotate({
+      description: 'A table style of Excel, such as TableStyleMedium2. An empty text takes the style away',
+    }),
     firstColumn: Schema.optional(Schema.Boolean),
     lastColumn: Schema.optional(Schema.Boolean),
     bandedRows: Schema.optional(Schema.Boolean),

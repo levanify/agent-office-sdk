@@ -27,11 +27,11 @@ export const setInputRule = defineEdit<WorkbookReader, Workbook>()({
   role: 'editor',
   says: 'Say what may be typed into cells: one of a list, numbers, dates or times within limits, or what a formula allows. It takes the place of the rule in that range, or of the one rule you name. Read objects Sheet1!@rules for the numbered rules or Sheet1!@rules:B2 for the bounds and choices of one cell',
   input: taking({
-    range: Schema.optional(
-      RangeAddress.annotate({ description: 'The cells. Left out only with "only", and then the rule keeps its cells' }),
-    ),
+    range: Schema.optional(RangeAddress).annotate({
+      description: 'The cells. Left out only with "only", and then the rule keeps its cells',
+    }),
     rule: Schema.NullOr(Allowed).annotate({ description: 'null takes the rule away' }),
-    blankAllowed: Schema.optional(Schema.Boolean.annotate({ description: 'Left out, an empty cell is fine' })),
+    blankAllowed: Schema.optional(Schema.Boolean).annotate({ description: 'Left out, an empty cell is fine' }),
     help: Schema.optional(Help),
     whenWrong: Schema.optional(WhenWrong),
     only: Schema.optional(
@@ -40,8 +40,8 @@ export const setInputRule = defineEdit<WorkbookReader, Workbook>()({
         rule: Schema.Int.check(Schema.isGreaterThanOrEqualTo(1)).annotate({
           description: 'Its number on the sheet, 1 for the first',
         }),
-      }).annotate({ description: 'Change only this rule' }),
-    ),
+      }),
+    ).annotate({ description: 'Change only this rule' }),
   }),
   stored: record({
     sheet: SheetId,

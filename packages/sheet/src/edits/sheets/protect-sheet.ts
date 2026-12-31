@@ -25,23 +25,18 @@ export const protectSheet = defineEdit<WorkbookReader, Workbook>()({
   input: taking({
     sheet: SheetName,
     on: Schema.Boolean,
-    password: Schema.optional(
-      Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(255)).annotate({
-        description:
-          'To take a protection off, the password it was made with. We keep only what Excel needs to check it',
-      }),
-    ),
+    password: Schema.optional(Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(255))).annotate({
+      description: 'To take a protection off, the password it was made with. We keep only what Excel needs to check it',
+    }),
     editable: Schema.optional(
-      Schema.Union([RangeAddress, Schema.Array(RangeAddress).check(Schema.isMaxLength(200))]).annotate({
-        description: 'Cells that stay open. All others are locked unless their style says otherwise',
-      }),
-    ),
-    allowed: Schema.optional(
-      Schema.Array(Schema.Literals(protections)).annotate({
-        description:
-          'What else people may still do. A list that names neither selectLockedCells nor selectUnlockedCells stops people choosing cells',
-      }),
-    ),
+      Schema.Union([RangeAddress, Schema.Array(RangeAddress).check(Schema.isMaxLength(200))]),
+    ).annotate({
+      description: 'Cells that stay open. All others are locked unless their style says otherwise',
+    }),
+    allowed: Schema.optional(Schema.Array(Schema.Literals(protections))).annotate({
+      description:
+        'What else people may still do. A list that names neither selectLockedCells nor selectUnlockedCells stops people choosing cells',
+    }),
   }),
   stored: record({ sheet: SheetId, protection: Schema.NullOr(Protection), editable: listOf(Area) }),
   refuses: ['deleted', 'not_allowed', 'wrong_password', 'unsupported'],

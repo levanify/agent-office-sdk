@@ -26,21 +26,19 @@ export const LabelLook = taking({
     Schema.Array(Schema.Literals(labelContents)).check(Schema.isMinLength(1), Schema.isMaxLength(6)),
   ),
   place: Schema.optional(Schema.Literals(labelPlaces)),
-  format: Schema.optional(
-    Schema.NullOr(Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(255))).annotate({
-      description: 'null follows the cells',
-    }),
-  ),
+  format: Schema.optional(Schema.NullOr(Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(255)))).annotate({
+    description: 'null follows the cells',
+  }),
   separator: Schema.optional(Schema.String.check(Schema.isMaxLength(10))),
   words: Schema.optional(Words),
 })
 export const LineLook = taking({
   colour: Schema.optional(ChartColour),
   width: Schema.optional(
-    Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(1_584)).annotate({
-      description: 'Line points',
-    }),
-  ),
+    Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(1_584)),
+  ).annotate({
+    description: 'Line points',
+  }),
   dash: Schema.optional(Schema.Literals(dashNames)),
 })
 export const GridLook = Schema.Union([Schema.Literals(['none', 'quiet']), ChartColour])

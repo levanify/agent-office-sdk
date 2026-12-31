@@ -49,9 +49,9 @@ const End = Schema.Union([
 })
 const looked = {
   look: Schema.optional(Look),
-  stop: Schema.optional(
-    Schema.Boolean.annotate({ description: 'Say true so that the rules after this one are not tried where it holds' }),
-  ),
+  stop: Schema.optional(Schema.Boolean).annotate({
+    description: 'Say true so that the rules after this one are not tried where it holds',
+  }),
 } as const
 export const RuleInput = oneBy('when', [
   taking({
@@ -99,20 +99,18 @@ export const RuleInput = oneBy('when', [
     from: Schema.optional(End),
     to: Schema.optional(End),
     valueShown: Schema.optional(Schema.Boolean),
-    solid: Schema.optional(Schema.Boolean.annotate({ description: 'One flat colour' })),
-    negative: Schema.optional(ColourInput.annotate({ description: 'Bars below zero' })),
+    solid: Schema.optional(Schema.Boolean).annotate({ description: 'One flat colour' }),
+    negative: Schema.optional(ColourInput).annotate({ description: 'Bars below zero' }),
     outline: Schema.optional(ColourInput),
-    axis: Schema.optional(Schema.Literals(['automatic', 'middle', 'none']).annotate({ description: 'Line for zero' })),
+    axis: Schema.optional(Schema.Literals(['automatic', 'middle', 'none'])).annotate({ description: 'Line for zero' }),
     fromRight: Schema.optional(Schema.Boolean),
   }),
   taking({
     when: Schema.Literal('icons'),
     icons: Schema.Literals(iconNames),
-    from: Schema.optional(
-      Schema.Array(End)
-        .check(Schema.isMinLength(3), Schema.isMaxLength(5))
-        .annotate({ description: 'Where each icon begins, lowest first' }),
-    ),
+    from: Schema.optional(Schema.Array(End).check(Schema.isMinLength(3), Schema.isMaxLength(5))).annotate({
+      description: 'Where each icon begins, lowest first',
+    }),
     reversed: Schema.optional(Schema.Boolean),
     valueShown: Schema.optional(Schema.Boolean),
   }),

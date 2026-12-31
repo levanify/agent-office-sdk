@@ -35,11 +35,9 @@ export const insertBreak = defineEdit<DocReader, Doc>()({
   input: taking({
     where: Where,
     kind: Schema.Literals(['page', 'column', 'section']),
-    starts: Schema.optional(
-      Schema.Literals(['next page', 'same page', 'even page', 'odd page']).annotate({
-        description: 'Where the new section starts',
-      }),
-    ),
+    starts: Schema.optional(Schema.Literals(['next page', 'same page', 'even page', 'odd page'])).annotate({
+      description: 'Where the new section starts',
+    }),
   }),
   resolve: (doc, input, context) => {
     if (input.kind !== 'section' && input.starts !== undefined)
