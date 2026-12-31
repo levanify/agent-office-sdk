@@ -1,5 +1,6 @@
 import { actions, isRefusal } from '@office/core'
 import { Chosen, Part, Press, Tick, useRead } from '@office/draw/editor'
+import { asked, beginWith } from '@office/draw/editor/effect'
 import { useState, type ReactNode } from 'react'
 import { findName } from '../changing/name-rules.ts'
 import { mappedFunction, type PortableFunction } from '../read/named-functions.ts'
@@ -36,37 +37,33 @@ function FunctionPage({ view, file, onDone }: Importing & { readonly file: strin
   const load = (after?: string): void => {
     wait(true)
     report('')
-    view.host
-      .ask(
-        'fetch',
-        { id: file, what: 'outline', limit: 50, ...(after === undefined ? {} : { after }) },
-        actions.fetch.reply,
-      )
-      .then(
-        (result) => {
-          wait(false)
-          if (
-            result.type !== 'spreadsheet' ||
-            result.outline === undefined ||
-            (after !== undefined && library?.revision !== result.revision)
-          ) {
-            show(undefined)
-            report('The source changed. Load its functions again.')
-            return
-          }
-          choose('0')
-          show({
-            items: result.outline.flatMap((row) => row.namedFunction ?? []),
-            revision: result.revision,
-            next: result.next,
-          })
-        },
-        () => {
-          wait(false)
+    const place = { id: file, what: 'outline', limit: 50, ...(after === undefined ? {} : { after }) }
+    beginWith(
+      asked(() => view.host.ask('fetch', place, actions.fetch.reply)),
+      (result) => {
+        wait(false)
+        if (
+          result.type !== 'spreadsheet' ||
+          result.outline === undefined ||
+          (after !== undefined && library?.revision !== result.revision)
+        ) {
           show(undefined)
-          report('Could not read the source. Check access and try again.')
-        },
-      )
+          report('The source changed. Load its functions again.')
+          return
+        }
+        choose('0')
+        show({
+          items: result.outline.flatMap((row) => row.namedFunction ?? []),
+          revision: result.revision,
+          next: result.next,
+        })
+      },
+      () => {
+        wait(false)
+        show(undefined)
+        report('Could not read the source. Check access and try again.')
+      },
+    )
   }
   const current = library?.items[Number(index)]
   return (

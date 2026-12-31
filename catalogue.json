@@ -1640,7 +1640,7 @@
       "packages/checks/src/charts/chart-panel.test.ts: D12 adds, moves and deletes a series, and an average follows its series"
     ],
     "@office/draw/editor rested": [
-      "packages/checks/src/beside-chat/silent-movie.test.ts: D12 U10 stops a movie on request without a file, refuses one that is too long and writes a silent show without a sound track [cap:SL-65]"
+      "packages/draw/src/editor/promises.test.ts: C01 rests until the time is over or the file closes [cap:GATE-527]"
     ],
     "@office/draw/editor samePlace": [
       "packages/checks/src/contracts/small-exports.test.ts: W08 compares places in a text, and knows a draft that is not saved"
@@ -1781,6 +1781,69 @@
       "packages/draw/src/editor/writing/going.test.ts: W08 goes up and down at one column, also over a short line"
     ],
     "@office/draw/editor writtenMovie": [
+      "packages/checks/src/beside-chat/silent-movie.test.ts: D12 U10 stops a movie on request without a file, refuses one that is too long and writes a silent show without a sound track [cap:SL-65]"
+    ],
+    "@office/draw/editor/effect NotDone": [
+      "packages/draw/src/editor/hooks/page-runner.test.ts: U05 gives a person the words of the failure, and a program the error itself"
+    ],
+    "@office/draw/editor/effect OneAtATime": [
+      "packages/draw/src/editor/hooks/page-runner.test.ts: U05 lets only the newest work go on"
+    ],
+    "@office/draw/editor/effect answered": [
+      "packages/draw/src/editor/hooks/page-runner.test.ts: U05 gives a person the words of the failure, and a program the error itself"
+    ],
+    "@office/draw/editor/effect asked": [
+      "packages/draw/src/editor/hooks/page-runner.test.ts: U05 gives a person the words of the failure, and a program the error itself"
+    ],
+    "@office/draw/editor/effect begin": [
+      "packages/draw/src/editor/hooks/page-runner.test.ts: U05 starts work at once, and says nothing any more when its page has closed"
+    ],
+    "@office/draw/editor/effect beginWith": [
+      "packages/draw/src/editor/hooks/page-runner.test.ts: U05 gives a person the words of the failure, and a program the error itself"
+    ],
+    "@office/draw/editor/effect guarded": [
+      "packages/draw/src/editor/hooks/page-runner.test.ts: U05 gives a person the words of the failure, and a program the error itself"
+    ],
+    "@office/draw/editor/effect movieFrames": [
+      "packages/checks/src/beside-chat/deck-movie.test.ts: D12 U10 writes a timed show as a movie with its exact length, sound at the right moment and the final state of the last slide [cap:SL-65]"
+    ],
+    "@office/draw/editor/effect narration": [
+      "packages/checks/src/beside-chat/record-narration.test.ts: D11 D12 asks for consent, stops a synthetic microphone, and keeps the narration with its reordered slide [cap:SL-45] [cap:SL-42] [cap:CMD-DECK-SET-MEDIA]"
+    ],
+    "@office/draw/editor/effect notDone": [
+      "packages/draw/src/editor/hooks/page-runner.test.ts: U05 gives a person the words of the failure, and a program the error itself"
+    ],
+    "@office/draw/editor/effect onceUntilItFails": [
+      "packages/draw/src/editor/hooks/page-runner.test.ts: U05 shares one run with everybody who asks meanwhile, and tries again only after it failed"
+    ],
+    "@office/draw/editor/effect openPicture": [
+      "packages/checks/src/beside-chat/vector-editor.test.ts: D10 inserts artwork, zooms, decodes the PNG rendition and replaces cropped media through the editor [cap:SL-20] [cap:SL-19] [cap:CMD-DECK-ADD-PICTURE] [cap:CMD-DECK-REPLACE-PICTURE]"
+    ],
+    "@office/draw/editor/effect pictureOfCells": [
+      "packages/checks/src/beside-chat/small-page.test.ts: L01 pastes a picture of the copied cells without the empty paper around it"
+    ],
+    "@office/draw/editor/effect pngRendition": [
+      "packages/checks/src/beside-chat/vector-editor.test.ts: D10 inserts artwork, zooms, decodes the PNG rendition and replaces cropped media through the editor [cap:SL-20] [cap:SL-19] [cap:CMD-DECK-ADD-PICTURE] [cap:CMD-DECK-REPLACE-PICTURE]"
+    ],
+    "@office/draw/editor/effect printPictures": [
+      "packages/checks/src/beside-chat/small-page.test.ts: L09 prints the pages of a PDF once, under its title"
+    ],
+    "@office/draw/editor/effect putOnClipboard": [
+      "packages/checks/src/beside-chat/pdf-by-hand.test.ts: L09 lets a person mark, rewrite, add and draw on an ordinary PDF while a reader watches, and undo it all [cap:PD-01] [cap:PD-29] [cap:PD-32]"
+    ],
+    "@office/draw/editor/effect readClipboard": [
+      "packages/checks/src/beside-chat/worksheet-paste.test.ts: S19 pastes clipboard values, formulas and styles independently through the worksheet dialog [cap:SH-07]"
+    ],
+    "@office/draw/editor/effect startedInto": [
+      "packages/draw/src/editor/hooks/page-runner.test.ts: U05 finishes a shared run also when the first who asked has left"
+    ],
+    "@office/draw/editor/effect videoPoster": [
+      "packages/checks/src/beside-chat/video-track.test.ts: D11 D12 extracts a poster and seeks real offline video frames without changing the deck during playback [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    ],
+    "@office/draw/editor/effect writesMovies": [
+      "packages/checks/src/beside-chat/silent-movie.test.ts: D12 U10 stops a movie on request without a file, refuses one that is too long and writes a silent show without a sound track [cap:SL-65]"
+    ],
+    "@office/draw/editor/effect writtenMovie": [
       "packages/checks/src/beside-chat/silent-movie.test.ts: D12 U10 stops a movie on request without a file, refuses one that is too long and writes a silent show without a sound track [cap:SL-65]"
     ],
     "@office/office-addins advanced": [

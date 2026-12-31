@@ -14,15 +14,17 @@ put('build/tsconfig.json', { compilerOptions: { ...strictest, noEmit: false, emi
 const built = tsc('typescript', 'build'); if (built.length) { console.log(built.slice(0, 5).join('\n')); process.exit(1) }
 console.log(`Built the declarations of ${readdirSync(join(root, 'published')).length} files with TypeScript 7.1.2\n`)
 
-put('right/app.ts', `import { ArtifactId, Revision, createOffice } from '../published/core.js'
+put('right/app.ts', `import { Schema } from 'effect'
+import { ArtifactId, Revision, createOffice } from '../published/core.js'
 import { RowId, sheet } from '../published/sheet.js'
-const file = await createOffice({ types: { sheet } }).open('sheet', ArtifactId.parse('a_1'))
-file?.edit(Revision.parse(1), [{ edit: 'deleteRows', rows: [RowId.parse('r_1')] }])
+const file = await createOffice({ types: { sheet } }).open('sheet', Schema.decodeUnknownSync(ArtifactId)('a_1'))
+file?.edit(Schema.decodeUnknownSync(Revision)(1), [{ edit: 'deleteRows', rows: [Schema.decodeUnknownSync(RowId)('r_1')] }])
 export {}`)
-put('wrong/app.ts', `import { ArtifactId, Revision, createOffice } from '../published/core.js'
+put('wrong/app.ts', `import { Schema } from 'effect'
+import { ArtifactId, Revision, createOffice } from '../published/core.js'
 import { sheet } from '../published/sheet.js'
-const file = await createOffice({ types: { sheet } }).open('sheet', ArtifactId.parse('a_1'))
-file?.edit(Revision.parse(1), [{ edit: 'deleteRows', rows: ['C14'] }])
+const file = await createOffice({ types: { sheet } }).open('sheet', Schema.decodeUnknownSync(ArtifactId)('a_1'))
+file?.edit(Schema.decodeUnknownSync(Revision)(1), [{ edit: 'deleteRows', rows: ['C14'] }])
 export {}`)
 let problems = 0
 for (const [bin, version] of [['typescript-5', '5.9.3'], ['typescript-6', '6.0.3'], ['typescript', '7.1.2']]) for (const [how, options] of [['as strict as ours', { exactOptionalPropertyTypes: true, noUncheckedIndexedAccess: true, skipLibCheck: false }], ['with only strict on', { skipLibCheck: false }], ['not strict', { strict: false, skipLibCheck: true }]]) {

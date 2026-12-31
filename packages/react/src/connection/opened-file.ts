@@ -3,7 +3,7 @@ import type { HasMargin } from '@office/draw'
 import type { Kept } from '@office/draw/editor'
 import type { ReactNode } from 'react'
 import type { Recovery } from './edit-journal.ts'
-import type { Failure } from './failure.ts'
+import type { Problem } from './failure.ts'
 import type { Extension } from './library.ts'
 import type { Work } from './page-runner.ts'
 import type { Snapshot, Wire } from './wire.ts'
@@ -38,4 +38,4 @@ export type Openers<E extends Extension = never> = Readonly<Record<FileKind | E,
 export type FileState<E extends Extension = Extension> =
   | { readonly state: 'opening' }
   | { readonly state: 'open'; readonly opened: Opened<E> }
-  | { readonly state: 'failed'; readonly failure: Failure }
+  | { readonly state: 'failed'; readonly failure: Problem }

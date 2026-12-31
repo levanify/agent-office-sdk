@@ -1,6 +1,8 @@
 import { NarrationPanel } from './narration-panel.tsx'
+import { Effect } from 'effect'
 import { useState, type ReactNode } from 'react'
-import { videoPoster, ChooseFiles, Chosen, Entry, Part, Press, usePart, useRead } from '@office/draw/editor'
+import { ChooseFiles, Chosen, Entry, Part, Press, usePart, useRead } from '@office/draw/editor'
+import { asked, videoPoster, beginWith } from '@office/draw/editor/effect'
 import { timelineOn } from '../model/builds.ts'
 import { mediaTrack, validClip, type Clip } from '../model/media.ts'
 import { shapesOn } from '../model/shapes.ts'
@@ -10,31 +12,33 @@ import type { Open } from './panel-fields.tsx'
 import { setMedia } from './raw-edits.ts'
 import type { DeckView } from './deck-view.ts'
 
-async function add(view: DeckView, slide: string, file: File, kind: Clip['kind'], posterFile?: File): Promise<void> {
-  if (file.size > 50 * 1024 * 1024 || (posterFile !== undefined && posterFile.size > 50 * 1024 * 1024)) {
-    view.say('Choose media and poster files of up to 50 MB each')
-    return
-  }
-  const bytes = new Uint8Array(await file.arrayBuffer())
-  if (kind === 'audio' && waveDuration(bytes) === undefined) {
-    view.say('Choose a mono or stereo PCM WAV file with 8 or 16 bit samples')
-    return
-  }
-  if (kind === 'video' && movieInfo(bytes) === undefined) {
-    view.say('Choose a local H.264 MP4 movie')
-    return
-  }
-  const send = (name: string, data: Uint8Array) =>
-    view.host.sendFile({ name, size: data.length, bytes: () => Promise.resolve(data) })
-  const cover =
-    kind === 'audio'
-      ? undefined
-      : posterFile === undefined
-        ? await videoPoster(file)
-        : new Uint8Array(await posterFile.arrayBuffer())
-  const poster = cover === undefined ? undefined : await send(posterFile?.name ?? 'Frame.png', cover)
-  const upload = await send(file.name, bytes)
-  insertMedia(view, slide, file.name, upload, poster)
+function add(view: DeckView, slide: string, file: File, kind: Clip['kind'], posterFile?: File) {
+  return Effect.gen(function* () {
+    if (file.size > 50 * 1024 * 1024 || (posterFile !== undefined && posterFile.size > 50 * 1024 * 1024)) {
+      view.say('Choose media and poster files of up to 50 MB each')
+      return
+    }
+    const bytes = new Uint8Array(yield* asked(() => file.arrayBuffer()))
+    if (kind === 'audio' && waveDuration(bytes) === undefined) {
+      view.say('Choose a mono or stereo PCM WAV file with 8 or 16 bit samples')
+      return
+    }
+    if (kind === 'video' && movieInfo(bytes) === undefined) {
+      view.say('Choose a local H.264 MP4 movie')
+      return
+    }
+    const send = (name: string, data: Uint8Array) =>
+      asked(() => view.host.sendFile({ name, size: data.length, bytes: () => Promise.resolve(data) }))
+    const cover =
+      kind === 'audio'
+        ? undefined
+        : posterFile === undefined
+          ? yield* videoPoster(file)
+          : new Uint8Array(yield* asked(() => posterFile.arrayBuffer()))
+    const poster = cover === undefined ? undefined : yield* send(posterFile?.name ?? 'Frame.png', cover)
+    const upload = yield* send(file.name, bytes)
+    insertMedia(view, slide, file.name, upload, poster)
+  })
 }
 function insertMedia(
   view: DeckView,
@@ -89,11 +93,13 @@ function MediaChoices({ view, slideId }: Open & { readonly slideId: string }): R
           : 'Could not add this video. Choose a PNG or JPEG poster and try again.',
       )
     }
-    add(view, slideId, file, kind, kind === 'video' ? poster : undefined)
-      .catch(report)
-      .finally(() => {
-        setSending(false)
-      })
+    const done = (): void => {
+      setSending(false)
+    }
+    beginWith(add(view, slideId, file, kind, kind === 'video' ? poster : undefined), done, () => {
+      report()
+      done()
+    })
   }
   const controls = (kind: Clip['kind']) => {
     const options = tracks.filter((t) => t.clip.kind === kind)

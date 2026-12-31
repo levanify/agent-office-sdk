@@ -1,5 +1,7 @@
+import { Effect } from 'effect'
 import type { Lifetime, Stop } from '@office/draw/editor'
-import { openPicture, type OpenPicture } from '@office/draw/editor'
+import { type OpenPicture } from '@office/draw/editor'
+import { openPicture, beginWith } from '@office/draw/editor/effect'
 import type { FontBook } from '@office/draw'
 import type { WorkbookReader } from '../model/workbook.ts'
 import type { DrawnObjects } from '../layout/drawn-objects.ts'
@@ -97,7 +99,7 @@ export class SheetPictures {
       settle(undefined)
       console.warn('A picture of this file could not be drawn')
     }
-    openPicture(bytes, fonts).then(settle).catch(report)
+    beginWith(Effect.map(openPicture(bytes, fonts), settle), () => undefined, report)
     return undefined
   }
 }

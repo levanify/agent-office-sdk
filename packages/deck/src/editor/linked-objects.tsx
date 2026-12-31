@@ -1,6 +1,8 @@
+import { Effect } from 'effect'
 import { useState, type ReactNode } from 'react'
 import { actions } from '@office/core'
 import { Part, Press, Tick, useRead, type SeenLink } from '@office/draw/editor'
+import { asked, beginWith, type Asked } from '@office/draw/editor/effect'
 import { addressOf } from '../model/address.ts'
 import type { DeckView } from './deck-view.ts'
 import { updateLinks } from './raw-edits.ts'
@@ -38,44 +40,51 @@ function status(links: readonly SeenLink[]): string {
   const changes = links.filter((l) => l.state === 'changed')
   return changes.length === 0 ? 'Up to date' : changes.length + ' changed'
 }
-async function review(view: DeckView, items: readonly Item[], revision: number): Promise<Review | undefined> {
-  const { id } = view.host.view()
-  const links = items.flatMap((item) => item.links)
-  const pending = new Map(links.map((l) => [String(l.id), l]))
-  const sources: Review['sources'][number][] = []
-  const current = async (artifact: string) =>
-    (await view.host.ask('fetch', { id: artifact, what: 'outline', limit: 1 }, actions.fetch.reply)).revision
-  for (const artifact of new Set(links.map((l) => l.artifact)))
-    sources.push({ artifact, revision: await current(artifact) })
-  const changes: Review['changes'][number][] = []
-  let after: string | undefined
-  do {
-    const page = await view.host.ask(
-      'fetch',
-      { id, what: 'trace', only: 'linked', limit: 500, ...(after === undefined ? {} : { after }) },
-      actions.fetch.reply,
-    )
-    if (page.revision !== revision) return undefined
-    for (const step of page.sources ?? []) {
-      if (step.link === undefined) continue
-      const known = pending.get(step.link)
-      if (known === undefined) continue
-      if (known.artifact !== step.id || (step.state !== 'current' && step.state !== 'changed')) return undefined
-      pending.delete(step.link)
-      if (step.state === 'changed')
-        changes.push({
-          id: step.link,
-          place: step.place,
-          from: step.from,
-          before: step.value ?? known.shown,
-          now: step.now ?? '',
-        })
-    }
-    after = page.next
-  } while (after !== undefined && pending.size > 0)
-  if (pending.size > 0) return undefined
-  for (const source of sources) if ((await current(source.artifact)) !== source.revision) return undefined
-  return { sources, changes }
+function review(view: DeckView, items: readonly Item[], revision: number): Asked<Review | undefined> {
+  return Effect.gen(function* () {
+    const { id } = view.host.view()
+    const links = items.flatMap((item) => item.links)
+    const pending = new Map(links.map((l) => [String(l.id), l]))
+    const sources: Review['sources'][number][] = []
+    const current = (artifact: string): Asked<number> =>
+      Effect.map(
+        asked(() => view.host.ask('fetch', { id: artifact, what: 'outline', limit: 1 }, actions.fetch.reply)),
+        (reply) => reply.revision,
+      )
+    for (const artifact of new Set(links.map((l) => l.artifact)))
+      sources.push({ artifact, revision: yield* current(artifact) })
+    const changes: Review['changes'][number][] = []
+    let after: string | undefined
+    do {
+      const page = yield* asked(() =>
+        view.host.ask(
+          'fetch',
+          { id, what: 'trace', only: 'linked', limit: 500, ...(after === undefined ? {} : { after }) },
+          actions.fetch.reply,
+        ),
+      )
+      if (page.revision !== revision) return undefined
+      for (const step of page.sources ?? []) {
+        if (step.link === undefined) continue
+        const known = pending.get(step.link)
+        if (known === undefined) continue
+        if (known.artifact !== step.id || (step.state !== 'current' && step.state !== 'changed')) return undefined
+        pending.delete(step.link)
+        if (step.state === 'changed')
+          changes.push({
+            id: step.link,
+            place: step.place,
+            from: step.from,
+            before: step.value ?? known.shown,
+            now: step.now ?? '',
+          })
+      }
+      after = page.next
+    } while (after !== undefined && pending.size > 0)
+    if (pending.size > 0) return undefined
+    for (const source of sources) if ((yield* current(source.artifact)) !== source.revision) return undefined
+    return { sources, changes }
+  })
 }
 function Selection({
   view,
@@ -98,9 +107,13 @@ function Selection({
     const report = (): void => {
       show('error')
     }
-    review(view, items, revision).then((reviewed) => {
-      show(reviewed ?? 'error')
-    }, report)
+    beginWith(
+      review(view, items, revision),
+      (reviewed) => {
+        show(reviewed ?? 'error')
+      },
+      report,
+    )
   }
   const apply = (): void => {
     if (ready === undefined || view.host.view().revision !== revision) return

@@ -1,5 +1,7 @@
+import { Deferred, Effect } from 'effect'
 import type { FileHost } from '@office/core'
 import { Followers, Lifetime, type Followed, type Stop } from '@office/draw/editor'
+import { beginWith, type Asked } from '@office/draw/editor/effect'
 import type { PdfDocument } from '../model/pdf-document.ts'
 
 export type Host = FileHost<PdfDocument>
@@ -17,14 +19,14 @@ const mostKept = 48
 
 export class Kept<Value> implements Followed {
   readonly #host: Host
-  readonly #load: (key: string) => Promise<Answer<Value>>
+  readonly #load: (key: string) => Asked<Answer<Value>>
   readonly #followers = new Followers()
   readonly #known = new Map<string, Known<Value>>()
   readonly #asked = new Map<string, number>()
   readonly #wanted = new Map<string, number>()
-  readonly #loading = new Set<Promise<void>>()
+  readonly #loading = new Set<Deferred.Deferred<void>>()
   #life: Lifetime | undefined
-  constructor(host: Host, load: (key: string) => Promise<Answer<Value>>) {
+  constructor(host: Host, load: (key: string) => Asked<Answer<Value>>) {
     this.#host = host
     this.#load = load
   }
@@ -47,10 +49,10 @@ export class Kept<Value> implements Followed {
       this.#life = undefined
     }
   }
-  async settled(): Promise<void> {
-    await Promise.resolve()
-    await Promise.all(this.#loading)
-  }
+  readonly settled = Effect.andThen(
+    Effect.promise(() => Promise.resolve()),
+    Effect.suspend(() => Effect.forEach([...this.#loading], Deferred.await, { discard: true })),
+  )
   readonly #refresh = (): void => {
     for (const key of this.#wanted.keys()) this.#ask(key)
   }
@@ -58,17 +60,16 @@ export class Kept<Value> implements Followed {
     const { revision, connected } = this.#host.view()
     if (!connected || this.#asked.get(key) === revision) return
     this.#asked.set(key, revision)
-    const loading = Promise.allSettled([this.#load(key)]).then(([its]) => {
-      if (this.#asked.get(key) !== revision) return
-      if (its.status === 'fulfilled') this.#put(key, its.value)
-      else {
-        const reason: unknown = its.reason
-        const error = reason instanceof Error ? reason.message : 'Try again or open the page again'
-        this.#put(key, { ...this.read(key), error })
-      }
-    })
+    const loading = Deferred.makeUnsafe<void>()
+    const settle = (known: Known<Value>): void => {
+      if (this.#asked.get(key) === revision) this.#put(key, known)
+      this.#loading.delete(loading)
+      Deferred.doneUnsafe(loading, Effect.void)
+    }
     this.#loading.add(loading)
-    void loading.then(() => this.#loading.delete(loading))
+    beginWith(this.#load(key), settle, ({ message }) => {
+      settle({ ...this.read(key), error: message })
+    })
   }
   readonly #put = (key: string, known: Known<Value>): void => {
     this.#known.delete(key)

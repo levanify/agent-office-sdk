@@ -148,7 +148,7 @@ export function FileInChat({ session }: { readonly session: ChatSession }): Reac
             data-look="icon"
             aria-label={isFull ? 'Back to the chat' : 'Full screen'}
             title={isFull ? 'Back to the chat' : 'Full screen'}
-            onClick={session.fill}
+            onClick={() => void session.fill()}
           >
             <Mark path={isFull ? smaller : larger} />
           </button>
@@ -198,7 +198,7 @@ export function FileInChat({ session }: { readonly session: ChatSession }): Reac
               type="button"
               className="chat-link"
               onClick={() => {
-                if (says.link !== undefined) session.openAt(says.link)
+                if (says.link !== undefined) void session.openAt(says.link)
               }}
             >
               Open

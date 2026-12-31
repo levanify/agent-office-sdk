@@ -1,5 +1,5 @@
 import { Effect } from 'effect'
-import { begin } from '../../connection/page-runner.ts'
+import { begin } from '@office/draw/editor/effect'
 import type { Question, Viewing, ViewingEvent } from '../states/viewing.ts'
 import { editsFor, standing } from './edits-typed.ts'
 import type { FileCalls, Told } from './file-calls.ts'

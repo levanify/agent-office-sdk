@@ -1,3 +1,4 @@
+import { toTheEnd } from '../store/db/to-the-end.ts'
 import { CommitUnknown, NotConnected, reporting, type DatabaseTrouble } from '../store/db/trouble.ts'
 import { aside } from '../store/together/going.ts'
 import type { Trouble, WorkTrouble } from '../artifacts/trouble.ts'
@@ -286,7 +287,7 @@ export function createServer(options: ServerOptions): Office {
     for (const stop of stops) stop()
     rooms.close()
     yield* Effect.forEach(listening, (its) => its.close, { concurrency: 'unbounded', discard: true })
-    yield* reporting(report)(Effect.all([care.run(), lane.run()], { concurrency: 'unbounded' }))
+    yield* reporting(report)(toTheEnd([care.run(), lane.run()]))
     yield* keeper.close
     yield* reporting(report)(database.letGo(keeper.world.server))
     yield* workshop.close()

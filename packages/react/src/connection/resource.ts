@@ -1,14 +1,15 @@
-import { Effect, Fiber } from 'effect'
+import { Deferred, Effect } from 'effect'
 import { Lifetime } from '@office/draw/editor'
-import { isUnreached, type Failure } from './failure.ts'
-import { begin, settled, type Work } from './page-runner.ts'
+import { begin } from '@office/draw/editor/effect'
+import { isUnreached, type Problem } from './failure.ts'
+import { settled, type Work } from './page-runner.ts'
 import { saysTheSame } from './same.ts'
 import { Store } from './store.ts'
 
 export type Loaded<T> =
   | { readonly state: 'loading' }
   | { readonly state: 'ready'; readonly value: T }
-  | { readonly state: 'failed'; readonly failure: Failure }
+  | { readonly state: 'failed'; readonly failure: Problem }
 
 type Soon<T> = (part: T) => void
 const minute = 60_000
@@ -20,7 +21,7 @@ export class Resource<T> {
   #used = false
   #asked: number | undefined
   #isPart = false
-  readonly #asking = new Set<Fiber.Fiber<void>>()
+  #asking = new Lifetime()
   constructor(load: (soon: Soon<T>) => Work<T>, staysFresh = false) {
     this.#load = load
     this.#store = new Store<Loaded<T>>({ state: 'loading' }, () => {
@@ -61,7 +62,8 @@ export class Resource<T> {
   readonly expire = (): void => {
     this.#round++
     this.#asked = undefined
-    for (const fiber of this.#asking) fiber.interruptUnsafe()
+    this.#asking.close()
+    this.#asking = new Lifetime()
   }
   readonly clear = (): void => {
     this.expire()
@@ -77,7 +79,8 @@ export class Resource<T> {
         this.#store.put({ state: 'ready', value: part })
       }
     }
-    return settled(Effect.suspend(() => this.#load(soon))).pipe(
+    const end = Deferred.makeUnsafe<void>()
+    const asking = settled(Effect.suspend(() => this.#load(soon))).pipe(
       Effect.match({
         onSuccess: (value): Loaded<T> => ({ state: 'ready', value }),
         onFailure: (failure): Loaded<T> => ({ state: 'failed', failure }),
@@ -85,13 +88,10 @@ export class Resource<T> {
       Effect.map((next) => {
         if (round === this.#round) this.#answered(next)
       }),
-      Effect.forkDetach({ startImmediately: true }),
-      Effect.flatMap((fiber) => {
-        this.#asking.add(fiber)
-        fiber.addObserver(() => this.#asking.delete(fiber))
-        return Effect.asVoid(Fiber.await(fiber))
-      }),
+      Effect.ensuring(Deferred.succeed(end, undefined)),
     )
+    begin(asking, this.#asking)
+    return Deferred.await(end)
   })
   #answered(next: Loaded<T>): void {
     const now = this.#store.view()

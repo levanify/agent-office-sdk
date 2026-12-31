@@ -1,13 +1,14 @@
 import { Effect } from 'effect'
 import { fileKinds, type ArtifactKind, type FileKind } from '@office/core'
 import { Lifetime, type Kept } from '@office/draw/editor'
+import { begin, OneAtATime, onceUntilItFails } from '@office/draw/editor/effect'
 import type { HasMargin } from '@office/draw'
 import { Failure } from './failure.ts'
 import type { WorkHost } from './file-connection.ts'
 import type { Connection } from './connection.ts'
 import { outcomeOf, type Extension } from './library.ts'
 import type { Office } from './office.ts'
-import { begin, OneAtATime, onceUntilItFails, settled, started, type Work } from './page-runner.ts'
+import { settled, type Work } from './page-runner.ts'
 import type { Me } from './person-pages.ts'
 import type { FileState, OpenerOf, Opened, OpenParts, Openers } from './opened-file.ts'
 import type { Snapshot } from './wire.ts'
@@ -103,11 +104,15 @@ export class OpenFiles<E extends Extension> {
   }
   readonly handOver = (id: string): void => {
     const host = this.#hostOf(id)
-    if (host !== undefined) begin(host.finish)
+    if (host !== undefined) void host.finish()
+  }
+  readonly #finishOf = (id: string): Effect.Effect<Finished> => {
+    const host = this.#hostOf(id)
+    return host === undefined ? Effect.succeed(this.#standing(id)) : Effect.promise(host.finish)
   }
   readonly finished = (id: string): Work =>
     Effect.suspend(() =>
-      Effect.flatMap(this.#hostOf(id)?.finish ?? Effect.succeed(this.#standing(id)), (end) =>
+      Effect.flatMap(this.#finishOf(id), (end) =>
         end.done ? Effect.void : Effect.fail(new Failure({ reason: 'unsaved', message: end.why })),
       ),
     )
@@ -128,7 +133,8 @@ export class OpenFiles<E extends Extension> {
       ask(left.why)
       return
     }
-    const finished = host === undefined ? undefined : started(host.finish)
+    const finishes = host?.finish(),
+      finished = finishes === undefined ? undefined : Effect.promise(() => finishes)
     if (host === undefined || finished === undefined || isSaved(host.view())) {
       this.leaveAnyway(id)
       return
@@ -195,7 +201,7 @@ export class OpenFiles<E extends Extension> {
   }
   #rested(id: string, file: Store<FileState<E>>): void {
     const host = this.#hostOf(id)
-    if (host !== undefined) begin(host.finish)
+    if (host !== undefined) void host.finish()
     const life = new Lifetime(),
       look = (): void => {
         if (this.#activity.watching() || this.#files.get(id) !== file) {

@@ -42,7 +42,8 @@ function mounted() {
     whenBack: () => () => undefined,
   }
   const office = new Office({ server: 'http://localhost' })
-  const connection = office.join(
+  const connection = Office.connected(
+    office,
     (host) => new Connection(host, door, () => ({ spreadsheet: unopened, deck: unopened, document: unopened })),
   )
   const next = async () => {

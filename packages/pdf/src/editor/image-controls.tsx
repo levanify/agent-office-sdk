@@ -2,8 +2,9 @@ import { PaintOrder } from './picture-crop.tsx'
 import { ImageBounds } from './image-placement.tsx'
 import type { FileHost } from '@office/core'
 import { useRead } from '@office/draw/editor'
+import { asked, notDone } from '@office/draw/editor/effect'
 import { useState, type ReactNode } from 'react'
-import { Schema } from 'effect'
+import { Effect, Schema } from 'effect'
 import type { ImagePosition } from '../model/image-geometry.ts'
 import type { PdfDocument } from '../model/pdf-document.ts'
 
@@ -32,18 +33,20 @@ const details = Schema.Struct({
     }),
   ),
 })
-export async function placements(host: FileHost<PdfDocument>, place: string, revision: number) {
-  const { id, role } = host.view()
-  if (
-    (role !== 'editor' && role !== 'owner') ||
-    !['imageRotation', 'setImageBounds', 'imageCrop', 'imageOrder'].some((name) => host.canDo?.(name))
-  )
-    return undefined
-  const page = await host.ask('fetch', { id, place, what: 'object' }, details)
-  const pdf = page.objects[0]?.pdf
-  if (page.revision !== revision || pdf === undefined)
-    throw Error('The page changed. Open the page again to select an image.')
-  return pdf.images === undefined ? undefined : { images: pdf.images, width: pdf.width, height: pdf.height, revision }
+export function placements(host: FileHost<PdfDocument>, place: string, revision: number) {
+  return Effect.gen(function* () {
+    const { id, role } = host.view()
+    if (
+      (role !== 'editor' && role !== 'owner') ||
+      !['imageRotation', 'setImageBounds', 'imageCrop', 'imageOrder'].some((name) => host.canDo?.(name))
+    )
+      return undefined
+    const page = yield* asked(() => host.ask('fetch', { id, place, what: 'object' }, details))
+    const pdf = page.objects[0]?.pdf
+    if (page.revision !== revision || pdf === undefined)
+      return yield* notDone('The page changed. Open the page again to select an image.')
+    return pdf.images === undefined ? undefined : { images: pdf.images, width: pdf.width, height: pdf.height, revision }
+  })
 }
 
 interface Props {

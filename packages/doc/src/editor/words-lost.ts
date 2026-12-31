@@ -1,6 +1,5 @@
 import { Result } from 'effect'
-import { readAs } from '@office/core'
-import type { StoredEdit } from '@office/core'
+import { readAs, type StoredEdit } from '@office/core'
 import { everyElement, type Element } from '@office/ooxml'
 import { objectCharacter, readInline } from '../model/inline.ts'
 import { readBlocks, readKept, Steps } from '../model/steps.ts'

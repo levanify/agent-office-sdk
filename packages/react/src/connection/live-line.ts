@@ -1,10 +1,11 @@
 import { Effect, Result } from 'effect'
 import { readAs, FromServer, type FromBrowser, type LineState } from '@office/core'
-import type { Lifetime } from '@office/draw/editor'
+import { type Lifetime } from '@office/draw/editor'
+import { OneAtATime } from '@office/draw/editor/effect'
 import { readJson } from './calls.ts'
 import type { Door, Line } from './door.ts'
 import { isPassing, unreadable, type Failure } from './failure.ts'
-import { OneAtATime, settled, type Work } from './page-runner.ts'
+import { settled, type Work } from './page-runner.ts'
 
 export interface LiveParts {
   readonly door: Door

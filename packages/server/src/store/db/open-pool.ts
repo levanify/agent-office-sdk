@@ -1,3 +1,4 @@
+import { toTheEnd } from './to-the-end.ts'
 import { addAbortListener } from 'node:events'
 import { Effect } from 'effect'
 import { asked } from './postgres.ts'
@@ -122,9 +123,6 @@ export class Sessions {
     for (const waiting of this.#waiting) waiting.reject()
     this.#waiting.clear()
     this.#idle.length = 0
-    return Effect.forEach(this.#pools, (pool) => asked(() => pool.close()), {
-      concurrency: 'unbounded',
-      discard: true,
-    })
+    return toTheEnd([...this.#pools].map((pool) => asked(() => pool.close())))
   })
 }

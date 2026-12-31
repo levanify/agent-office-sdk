@@ -1,8 +1,8 @@
 import { useState, type ReactNode } from 'react'
-import { Result, Schema } from 'effect'
-import { readAs } from '@office/core'
-import type { FileHost } from '@office/core'
+import { Effect, Result, Schema } from 'effect'
+import { readAs, type FileHost } from '@office/core'
 import { useRead } from '@office/draw/editor'
+import { asked, beginWith, notDone } from '@office/draw/editor/effect'
 import type { PdfDocument } from '../model/pdf-document.ts'
 import { Bookmarks as Entries, type Bookmark } from '../model/outline.ts'
 
@@ -24,22 +24,26 @@ const result = Schema.Struct({
     }),
   ),
 })
-async function entriesFor({ host, revision }: Props) {
-  let after: string | undefined
-  const entries: Bookmark[] = []
-  do {
-    const page = await host.ask(
-      'fetch',
-      { id: host.view().id, what: 'object', place: 'pdf.bookmarks', ...(after === undefined ? {} : { after }) },
-      result,
-    )
-    if (page.revision !== revision) throw Error('This PDF has changed. Open bookmarks again.')
-    for (const { pdf } of page.objects) entries.push({ ...pdf.bookmark, page: pdf.page })
-    after = page.next
-    if (after !== undefined && (page.objects.length === 0 || entries.length >= 512))
-      throw Error('Cannot read all bookmarks.')
-  } while (after !== undefined)
-  return Schema.decodeUnknownSync(Entries)(entries)
+function entriesFor({ host, revision }: Props) {
+  return Effect.gen(function* () {
+    let after: string | undefined
+    const entries: Bookmark[] = []
+    do {
+      const page = yield* asked(() =>
+        host.ask(
+          'fetch',
+          { id: host.view().id, what: 'object', place: 'pdf.bookmarks', ...(after === undefined ? {} : { after }) },
+          result,
+        ),
+      )
+      if (page.revision !== revision) return yield* notDone('This PDF has changed. Open bookmarks again.')
+      for (const { pdf } of page.objects) entries.push({ ...pdf.bookmark, page: pdf.page })
+      after = page.next
+      if (after !== undefined && (page.objects.length === 0 || entries.length >= 512))
+        return yield* notDone('Cannot read all bookmarks.')
+    } while (after !== undefined)
+    return Schema.decodeUnknownSync(Entries)(entries)
+  })
 }
 function endOf(items: readonly Bookmark[], index: number) {
   const level = items[index]?.depth ?? 0
@@ -138,18 +142,7 @@ function Panel(props: Props): ReactNode {
   const [entries, show] = useState<readonly Bookmark[]>()
   const [items, change] = useState<readonly Bookmark[]>()
   const [error, setError] = useState<string>()
-  const [load] = useState(() => () => {
-    let current = true
-    const report = (reason: unknown): void => {
-      if (current) setError(reason instanceof Error ? reason.message : 'Cannot read bookmarks.')
-    }
-    void entriesFor(props).then((data) => {
-      if (current) show(data)
-    }, report)
-    return () => {
-      current = false
-    }
-  })
+  const [load] = useState(() => () => beginWith(entriesFor(props), show, ({ message }) => setError(message)))
   const { ready, role } = useRead(host, (v) => ({
     ready: v.connected && v.waiting === 0 && v.revision === revision,
     role: v.role,

@@ -54,7 +54,7 @@ Each mistake compiles without its option, and is refused with it. Some options o
 | `verbatimModuleSyntax`, `isolatedModules` | An import that looks like code and is only a type |
 | `types: []`, and no browser in `lib` | An engine that reaches for the page, the disk or the network |
 
-**`skipLibCheck` stays on in the engines, for a reason.** Zod's own declarations name `URL`, which an engine does not have. So the engine cannot check them. The app, which has the browser in view, checks all of them once.
+**`skipLibCheck` stays on in the engines, for a reason.** Effect's own declarations name `AbortSignal` and `URL`, which an engine does not have. So the engine cannot check them. The app, which has the browser in view, checks all of them once.
 
 **`isolatedDeclarations` stays off.** It asks for a written type on everything exported, and [Google requires that](https://google.github.io/styleguide/tsguide.html#exported-api). We would have to write the type of every schema by hand, beside the schema. Then the two can differ, which is the mistake that schemas exist to stop. Its benefit is faster builds, and ours take under a second.
 

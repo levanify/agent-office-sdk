@@ -1,3 +1,4 @@
+import { toTheEnd } from '../store/db/to-the-end.ts'
 import { Going, aside } from '../store/together/going.ts'
 import type { Trouble } from '../artifacts/trouble.ts'
 import { atLeast, isRefusal, placesIn, refuse, type Place, type PersonHere, type Refusal } from '@office/core'
@@ -307,12 +308,7 @@ export class Rooms {
     for (const connection of this.#every) connection.sayNow()
   }
   checkAll(): Effect.Effect<void, Trouble> {
-    return Effect.gen({ self: this }, function* () {
-      yield* Effect.all(
-        [...this.#every].map((connection) => connection.check()),
-        { concurrency: 'unbounded' },
-      )
-    })
+    return Effect.suspend(() => toTheEnd([...this.#every].map((connection) => connection.check())))
   }
   close(): void {
     for (const connection of this.#every) connection.close({ why: 'maintenance' })

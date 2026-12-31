@@ -1,5 +1,6 @@
 import { atLeast, isRefusal, type FileHost } from '@office/core'
 import { useRead } from '@office/draw/editor'
+import { asked, beginWith } from '@office/draw/editor/effect'
 import { useState, type ReactNode } from 'react'
 import { Schema } from 'effect'
 import type { PdfDocument } from '../model/pdf-document.ts'
@@ -123,31 +124,30 @@ function Threads({ host, revision, place, drafts }: Props & { readonly drafts: D
   const [items, show] = useState<typeof response.Type>()
   const [error, report] = useState<string>()
   const [busy, wait] = useState(false)
-  async function read(current: () => boolean, prior?: typeof response.Type) {
+  function read(prior?: typeof response.Type) {
     wait(true)
     report(undefined)
-    try {
-      const page = await host.ask(
-        'fetch',
-        { id: host.view().id, what: 'object', place, ...(prior?.next === undefined ? {} : { after: prior.next }) },
-        response,
-      )
-      if (!current()) return
-      if (page.revision !== revision) throw Error('The review has changed. Open this page again.')
-      show({ ...page, objects: [...(prior?.objects ?? []), ...page.objects] })
-    } catch (reason) {
-      report(reason instanceof Error ? reason.message : 'Could not read reviews.')
-    } finally {
-      if (current()) wait(false)
+    const wish = {
+      id: host.view().id,
+      what: 'object',
+      place,
+      ...(prior?.next === undefined ? {} : { after: prior.next }),
     }
+    return beginWith(
+      asked(() => host.ask('fetch', wish, response)),
+      (page) => {
+        if (prior !== undefined && host.view().revision !== revision) return
+        wait(false)
+        if (page.revision === revision) show({ ...page, objects: [...(prior?.objects ?? []), ...page.objects] })
+        else report('The review has changed. Open this page again.')
+      },
+      ({ message }) => {
+        report(message)
+        if (prior === undefined || host.view().revision === revision) wait(false)
+      },
+    )
   }
-  const [start] = useState(() => () => {
-    let current = true
-    void read(() => current)
-    return () => {
-      current = false
-    }
-  })
+  const [start] = useState(() => () => read())
   return (
     <div ref={start}>
       <small>Imported author names are unverified.</small>
@@ -157,7 +157,7 @@ function Threads({ host, revision, place, drafts }: Props & { readonly drafts: D
         <Thread key={pdf.review.thread} item={pdf.review} host={host} revision={revision} drafts={drafts} />
       ))}
       {items?.next === undefined ? null : (
-        <button type="button" disabled={busy} onClick={() => void read(() => host.view().revision === revision, items)}>
+        <button type="button" disabled={busy} onClick={() => read(items)}>
           More reviews
         </button>
       )}

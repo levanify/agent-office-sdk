@@ -1,3 +1,4 @@
+import { toTheEnd } from './to-the-end.ts'
 import { Effect, Stream } from 'effect'
 import type { DatabaseTrouble } from './trouble.ts'
 import { mkdir, opendir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises'
@@ -106,7 +107,7 @@ export function filesInBucket(bucket: Bucket): FileStore {
     remove: (organisation, path) => bucket.remove(within(organisation, path)),
     removeAll: (organisation) =>
       Stream.runForEachArray(Stream.rechunk(bucket.list(home(organisation)), atOnce), (some) =>
-        Effect.forEach(some, ({ key }) => bucket.remove(key), { concurrency: 'unbounded', discard: true }),
+        toTheEnd(some.map(({ key }) => bucket.remove(key))),
       ),
   }
 }

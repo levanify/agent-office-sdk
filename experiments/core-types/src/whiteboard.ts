@@ -1,6 +1,6 @@
 // A new artifact type, added without touching any other file. It reuses the shared text edit.
 import { Schema } from 'effect'
-import { defineEdit, defineType, lastingId, placeOf, read, record, undoWith, type Edit } from './core.ts'
+import { defineEdit, defineType, lastingId, placeOf, record, undoWith, type Edit } from './core.ts'
 import { setText, type HasText, type WritesText } from './draw.ts'
 
 export const NoteId = lastingId('NoteId', 'n_')
@@ -16,7 +16,7 @@ export const setNoteColour: Edit<BoardReader, BoardWriter, 'setNoteColour', Note
   resolve: (_state, input) => input, check: () => undefined,
   touches: (_state, edit) => [{ writes: placeOf(edit.note), what: 'format' }],
   apply: (state, edit) => undoWith(setNoteColour, { note: edit.note, colour: state.setColour(edit.note, edit.colour) }),
-  example: { note: read(NoteId, 'n_1'), colour: 'pink' },
+  example: { note: Schema.decodeUnknownSync(NoteId)('n_1'), colour: 'pink' },
 })
 export const whiteboard = defineType<BoardReader, BoardWriter>()({
   name: 'whiteboard', edits: [setNoteColour, setText], inverses: [],
