@@ -2937,6 +2937,11 @@
       "now": "e5b7d68926d3b9ec55d6a39d562dc8d495bc39f8af9203294e351b1370104eb7"
     },
     {
+      "path": "packages/deck/src/model/changes.ts",
+      "before": "b679a76c7675c228968764580bfb48bde445a6a1f2cc59f58c395b8f40f0b7ca",
+      "now": "d758dd691239c8f080f1566a6b3f0b2d40a7841a67b584a2d3137faccc5b411f"
+    },
+    {
       "path": "packages/draw/src/charts/plot-space.ts",
       "before": "107707545aa47a7bee5a093ee8dc2e84ca6ed922223e21a995d2f3a5c70f765a",
       "now": "6edc22ed82765fb267ed27f2edd8e2ff35e4e54ecc4de62845bc385b10fa27e1"

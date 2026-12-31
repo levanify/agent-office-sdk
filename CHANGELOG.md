@@ -4,6 +4,7 @@
 
 ### Fixed
 
+- A copied slide or slide chart is kept in the same form everywhere. When somebody copied a slide and changed the notes or the chart of the original at once, while a change of somebody else came in, their open page kept the copied part in another form than the server. The words and numbers were right, and nothing was lost.
 - When one of two value axes in a chart of a file is deleted, all series are drawn on the axis that is left, as in PowerPoint. Before, the preview kept two scales. The notes for agents go by the same axis.
 
 ## 0.2.1
