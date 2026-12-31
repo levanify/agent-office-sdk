@@ -1,7 +1,8 @@
 import { Schema } from 'effect'
 import { Amount, UserText } from '@office/core'
 import { attribute, child, childrenOf, elementsOf, numberAt, type Element } from '@office/ooxml'
-import type { Pivot, Table } from '../model/sheet-parts.ts'
+import type { Table } from '../model/sheet-parts.ts'
+import type { Pivot } from '../model/pivot-parts.ts'
 import { readEscaped } from './escaped-text.ts'
 
 type Member = NonNullable<Pivot['filter']>['members'][number]

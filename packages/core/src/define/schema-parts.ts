@@ -25,7 +25,7 @@ export const rulesOf = (ast: SchemaAST.AST): readonly Rule[] =>
   (ast.checks ?? []).flatMap(flat).map((filter) => ruleOf(ast, filter))
 export const saidOf = (ast: SchemaAST.AST): Readonly<Record<string, unknown>> => ({
   ...ast.annotations,
-  ...Object.assign({}, ...(ast.checks ?? []).map((check) => plain(check.annotations))),
+  ...Object.fromEntries((ast.checks ?? []).flatMap((check) => Object.entries(plain(check.annotations)))),
 })
 
 export type Literal = string | number | boolean | bigint

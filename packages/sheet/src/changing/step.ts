@@ -13,7 +13,6 @@ import {
   InputRule,
   Note,
   Scenario,
-  Pivot,
   Page,
   Protection,
   SheetParts,
@@ -21,6 +20,7 @@ import {
   Table,
   View,
 } from '../model/sheet-parts.ts'
+import { Pivot } from '../model/pivot-parts.ts'
 import { CellStyle } from '../model/style.ts'
 import { wentFields } from './went.ts'
 import { Calculation, Structure, DefinedName, OutsideBook, visibilities } from '../model/workbook.ts'

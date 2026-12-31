@@ -1,6 +1,6 @@
 import { Schema } from 'effect'
 import { taking } from '@office/core'
-import { aggregations, pivotGrouping, pivotLayouts, pivotScopes } from '../model/sheet-parts.ts'
+import { aggregations, pivotGrouping, pivotLayouts, pivotScopes } from '../model/pivot-parts.ts'
 import { CellAddress } from './inputs.ts'
 import { windowOfDates } from './pivot-window.ts'
 

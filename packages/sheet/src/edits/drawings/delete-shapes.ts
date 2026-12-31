@@ -6,7 +6,7 @@ import { saysNo } from '../../changing/refusing.ts'
 import { whyProtected } from '../../changing/writing.ts'
 import type { Workbook } from '../../model/open-workbook.ts'
 import { drawingWithId } from '../../model/drawing-place.ts'
-import { DrawingId } from '../../model/sheet-parts.ts'
+import { DrawingId } from '../../model/ids.ts'
 import type { WorkbookReader } from '../../model/workbook.ts'
 import { undoable } from '../undo/put-back.ts'
 

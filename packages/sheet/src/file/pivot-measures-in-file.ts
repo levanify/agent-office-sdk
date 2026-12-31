@@ -2,7 +2,7 @@ import { counted, labelKey } from './pivot-cache.ts'
 import type { Scalar } from '../model/cell.ts'
 import type { ColumnKey } from '../model/ids.ts'
 import { element, type Element } from '@office/ooxml'
-import type { Pivot } from '../model/sheet-parts.ts'
+import type { Pivot } from '../model/pivot-parts.ts'
 
 export const sorts: ReadonlyMap<Pivot['rowOrder'], 'descending' | 'ascending'> = new Map([
   ['largest', 'descending'],

@@ -13,7 +13,7 @@ import {
   resolveComment,
   putMarginBack,
 } from '@office/draw'
-import { startingToCalculate } from './calculator/calculate.ts'
+import { startingToCalculate } from './calculator/start-calculating.ts'
 import type { RustExports, RustHost, RustModule } from './calculator/rust-module.ts'
 import { settlingFirst } from './changing/settling-first.ts'
 import {

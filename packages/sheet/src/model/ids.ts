@@ -39,3 +39,5 @@ export const columnNamed = (text: string): ColumnKey | undefined => {
 
 export const mostRows = 1_048_576
 export const mostColumns = 16_384
+export const DrawingId: LastingIdSchema<'DrawingId', 'g_'> = lastingId('DrawingId', 'g_')
+export type DrawingId = typeof DrawingId.Type

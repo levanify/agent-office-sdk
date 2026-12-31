@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import { shownValue } from '../model/cell.ts'
-import { startCalculating } from './calculate.ts'
+import { startCalculating } from './start-calculating.ts'
 import { settleWorkbook } from './settle.ts'
 import { writtenWorkbook, type WrittenCell } from './written-workbook.ts'
 

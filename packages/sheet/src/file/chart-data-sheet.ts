@@ -14,7 +14,7 @@ import {
   type DataCell,
   type Planned,
 } from '@office/draw'
-import { startCalculating } from '../calculator/calculate.ts'
+import { startCalculating } from '../calculator/start-calculating.ts'
 import { boxesOf, cellsOf, chartHeld, freshChart, heldChart, isHidden, sheetHouse } from '../calculator/chart-cells.ts'
 import { placesOf } from '../calculator/chart-places.ts'
 import { readFormula, storeFormula } from '../calculator/formula-text.ts'

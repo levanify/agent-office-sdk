@@ -8,13 +8,13 @@ import {
   InputRule,
   Note,
   Scenario,
-  Pivot,
   Page,
   Protection,
   Sparkline,
   Table,
   View,
 } from '../model/sheet-parts.ts'
+import { Pivot } from '../model/pivot-parts.ts'
 import { Calculation, DefinedName, OutsideBook } from '../model/workbook.ts'
 import type { ListKind } from './swaps.ts'
 
