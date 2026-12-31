@@ -17,15 +17,15 @@ Save this as `package.json`:
   "type": "module",
   "engines": { "bun": "1.5.0" },
   "overrides": {
-    "@office/core": "file:archives/office-core-0.2.1.tgz",
-    "@office/ooxml": "file:archives/office-ooxml-0.2.1.tgz",
-    "@office/draw": "file:archives/office-draw-0.2.1.tgz"
+    "@office/core": "file:archives/office-core-0.4.0.tgz",
+    "@office/ooxml": "file:archives/office-ooxml-0.4.0.tgz",
+    "@office/draw": "file:archives/office-draw-0.4.0.tgz"
   },
   "dependencies": {
     "@napi-rs/canvas": "1.2.1",
-    "@office/core": "file:archives/office-core-0.2.1.tgz",
-    "@office/deck": "file:archives/office-deck-0.2.1.tgz",
-    "@office/draw": "file:archives/office-draw-0.2.1.tgz"
+    "@office/core": "file:archives/office-core-0.4.0.tgz",
+    "@office/deck": "file:archives/office-deck-0.4.0.tgz",
+    "@office/draw": "file:archives/office-draw-0.4.0.tgz"
   }
 }
 ```

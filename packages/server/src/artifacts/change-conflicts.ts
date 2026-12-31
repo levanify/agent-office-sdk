@@ -31,6 +31,7 @@ function placeInWords(held: HeldFile, touch: Touch): string | undefined {
     : (held.file.shownAt(place) ?? (last === undefined || isInside.test(last) ? undefined : last))
 }
 const mostNamed = 5
+const withoutPlace = (touches: readonly Touch[]): readonly Touch[] => touches.filter((t) => !('joins' in t))
 export class ChangedByOthers {
   readonly #held: HeldFile
   readonly #request: string | undefined
@@ -46,9 +47,13 @@ export class ChangedByOthers {
   meets(touches: readonly Touch[]): void {
     const held = this.#held
     for (const other of standing(held.after(this.#after))) {
-      const theirs = other.recorded.touched
-      if (theirs.length === 0 || this.#leaveOut(other) || !held.file.clashes(touches, theirs)) continue
-      const clashing = touches.filter((t) => held.file.clashes([t], theirs)),
+      const theirs = other.recorded.touched,
+        isSame = this.#request !== undefined && other.requestId === this.#request
+      const clash = (mine: readonly Touch[]): boolean =>
+        held.file.clashes(mine, isSame ? withoutPlace(theirs) : theirs) ||
+        (isSame && held.file.clashes(withoutPlace(mine), theirs))
+      if (theirs.length === 0 || this.#leaveOut(other) || !clash(touches)) continue
+      const clashing = touches.filter((t) => clash([t])),
         written = clashing.filter((t) => 'writes' in t),
         places = this.#met.get(other) ?? new Set()
       for (const t of written.length > 0 ? written : clashing) {
@@ -68,7 +73,7 @@ export class ChangedByOthers {
         )
     if (this.#request !== undefined && all.some(([c]) => c.requestId === this.#request))
       shown.push(
-        'An edit in the same request is missing from your "seen". Read the affected places again and send the latest "seen" and revision',
+        'You changed this in the same request, after the revision that you sent. Read the affected places again and send the latest "seen" and revision',
       )
     return shown.length === 0
       ? undefined

@@ -200,11 +200,7 @@ export const edit = (): Carried =>
       if (isRefusal(shifts)) return shifts
       const links = await placedLinks(work, opened)
       const isSheet = held.file.type === 'spreadsheet'
-      const known = isSheet || base === held.revision ? undefined : await call.desk.looks.seenEdits(work, basis, held)
-      const isOwn = (change: Change): boolean =>
-        change.requestId === call.request &&
-        change.via === call.via &&
-        (isSheet || known?.has(change.revision) === true)
+      const isOwn = (change: Change): boolean => isSheet && change.requestId === call.request && change.via === call.via
       const conflicts = () => new ChangedByOthers(held, base, isOwn, call.request)
       let others = conflicts()
       const guard = {

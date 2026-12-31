@@ -1624,7 +1624,7 @@
     {
       "path": "packages/server/src/actions/edit.ts",
       "before": "056c200aa3a20819190b8f06343bd68888e2a04203e7bbd95888a4d2e849097e",
-      "now": "29534903484ab78d88444c3432b3dc7695551994d2a0e35e83e8f74315829078"
+      "now": "5902e12cb78914ded867e9812a35bccc93dc73eaa381cf40e4a53ee7e2d78b11"
     },
     {
       "path": "packages/server/src/actions/fetch.ts",
@@ -2964,7 +2964,7 @@
     {
       "path": "packages/server/src/artifacts/change-conflicts.ts",
       "before": "e051cc447cf8d22a5fd58eada447b102ce5532cf75489ac8e8b7881f3b7aabed",
-      "now": "e9b9ffa90a77c98a851a5357faf0cb00dd202cb8f71f6c2506fc76e1db786e74"
+      "now": "d0e7498b9b5b75985adfa780eb6ed1804f04d0d8f4c6306c01fe7612266e06a4"
     }
   ]
 }

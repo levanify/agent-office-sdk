@@ -187,37 +187,26 @@ export class Looks {
       return refuse('changed_since', 'Read the current order again in a new request before editing.')
     await work.reach(held, since)
     const { type, placeOf, shownAt } = held.file
-    return checkOrder(
-      {
-        type,
-        placeOf,
-        shownAt,
-        clashes: held.file.clashes,
-        asOf: (at, read) => held.asOf(at, read),
-        nameOf: (key) => {
-          if (type !== 'deck') return key
-          const part = held.file.read({ what: 'outline', place: key, limit: 1, after: undefined, role })
-          const title = isRefusal(part) ? undefined : part.outline?.[0]?.title.split(' (layout ')[0]
-          return title !== undefined && title !== '' ? title + ' (' + key + ')' : key
+    return held.walked((asOf) =>
+      checkOrder(
+        {
+          type,
+          placeOf,
+          shownAt,
+          clashes: held.file.clashes,
+          asOf,
+          nameOf: (key) => {
+            if (type !== 'deck') return key
+            const part = held.file.read({ what: 'outline', place: key, limit: 1, after: undefined, role })
+            const title = isRefusal(part) ? undefined : part.outline?.[0]?.title.split(' (layout ')[0]
+            return title !== undefined && title !== '' ? title + ' (' + key + ')' : key
+          },
         },
-      },
-      reads,
-      base,
-      edits,
+        reads,
+        base,
+        edits,
+      ),
     )
-  }
-  async seenEdits(work: Work, basis: Basis, held: HeldFile): Promise<ReadonlySet<number>> {
-    const named = this.numbers(basis.request, basis.seen)
-    if (isRefusal(named)) return new Set()
-    const all = await this.#all(work, basis.request),
-      reached = reachedFrom(all, named),
-      file = fileOf(held.key.artifact, held.key.branch),
-      revisions = new Set<number>()
-    for (const look of all) {
-      if ((reached & bit(look.number)) === 0n) continue
-      for (const part of look.marks) if (part.file === file && part.own !== undefined) revisions.add(part.revision)
-    }
-    return revisions
   }
   async renamedSince(work: Work, basis: Basis, id: string): Promise<Refusal | undefined> {
     const all = await this.#all(work, basis.request),

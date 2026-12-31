@@ -54,6 +54,8 @@ const changeOf = (row: ChangeRow, names: ReadonlyMap<string, string>, recorded: 
   recorded,
 })
 
+export type AsOf = <T>(revision: number, look: () => T) => T
+
 export class HeldFile {
   readonly key: FileKey
   readonly file: OpenFile
@@ -177,12 +179,27 @@ export class HeldFile {
     this.#weights = this.#weights.slice(-keep)
   }
   asOf<T>(revision: number, look: () => T): T {
-    const later = this.after(revision)
-    for (const change of [...later].reverse()) this.file.takeBack(change.recorded)
+    return this.walked((asOf) => asOf(revision, look))
+  }
+  walked<T>(walk: (asOf: AsOf) => T): T {
+    let at = this.#revision
+    const go = (to: number): void => {
+      for (; at > Math.max(to, this.oldest); at--) {
+        const change = this.changeAt(at)
+        if (change !== undefined) this.file.takeBack(change.recorded)
+      }
+      for (; at < Math.min(to, this.#revision); at++) {
+        const change = this.changeAt(at + 1)
+        if (change !== undefined) this.file.replay(change.recorded)
+      }
+    }
     try {
-      return look()
+      return walk((revision, look) => {
+        go(revision)
+        return look()
+      })
     } finally {
-      for (const change of later) this.file.replay(change.recorded)
+      go(this.#revision)
     }
   }
 }
