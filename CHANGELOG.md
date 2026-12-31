@@ -4,6 +4,11 @@
 
 ### Fixed
 
+- Error bars on horizontal bars run along the bars in PowerPoint, too, also when the chart had another kind before. Before, they stood upright there and squeezed the bars. The next change to a chart that was saved that way repairs it.
+- Hiding a value scale of a chart with two scales keeps its bars and lines at their height in PowerPoint. The same holds when a line with its own scale is added.
+- The warning that new words cover old ones looks at the place where the words are drawn, also when they are centred or right-aligned.
+- Replacing the data of a slide chart now reports numbers, series and workbook links that the edit removed.
+- An agent that reads a slide chart is told when figures are rounded, scaled or hidden, and can ask for the exact ones.
 - A sum keeps the right number everywhere when one change alters its numbers and then moves it, in a workbook with a formula that can spill, such as `SEQUENCE`. Until now a second server, or the same one after a restart, went on showing the old number. A number that is wrong already gets right when you type its formula again or change one of its numbers.
 
 ## 0.2.0

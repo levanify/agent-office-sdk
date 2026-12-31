@@ -1,0 +1,11 @@
+{
+  "id": "TC11",
+  "kind": "red",
+  "build": "a6795bf404b4a258431dd6f4dfcb84c79a4ef26a",
+  "run": "bun test --timeout=120000 packages/checks/src/charts/bar-intervals.test.ts",
+  "fixture": "D12 lets horizontal bars choose the value direction for a range and its replacement [cap:TC11]",
+  "expected": "expect(",
+  "actual": "AssertionError: expect(received).not.toContain(expected)\n\nExpected to not contain: \"c:errDir\"\nReceived: \"<c:errBars><c:errDir val=\\\"y\\\"/><c:errBarType val=\\\"both\\\"/><c:errValType val=\\\"fixedVal\\\"/><c:val val=\\\"10\\\"/></c:errBars>\"",
+  "file": "packages/checks/src/charts/bar-intervals.test.ts",
+  "title": "D12 lets horizontal bars choose the value direction for a range and its replacement [cap:TC11]"
+}

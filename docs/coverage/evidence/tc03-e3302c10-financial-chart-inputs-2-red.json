@@ -1,0 +1,11 @@
+{
+  "id": "TC03",
+  "kind": "red",
+  "build": "e3302c10808997f72d8757530f7f0dfa9bdba995",
+  "run": "bun test --timeout=120000 packages/checks/src/decks/financial-chart-inputs.test.ts",
+  "fixture": "H14 reads both ends of a football field without helper bars [cap:TC03]",
+  "expected": "expect(",
+  "actual": "AssertionError: expect(received).toContain(expected)\n\nExpected to contain: \"Chart data of Slide 1/Sales\"\nReceived: \"A football field chart\\nLabel | Low | High\\nDay 1 | 10.1 | 15.0\\nDay 2 | 20.0 | 23.0\"",
+  "file": "packages/checks/src/decks/financial-chart-inputs.test.ts",
+  "title": "H14 reads both ends of a football field without helper bars [cap:TC03]"
+}

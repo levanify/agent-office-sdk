@@ -87,7 +87,7 @@ function axesPlot(groups: readonly Element[], plotArea: Element, memory: Memory,
     const both = (ids ?? [])
         .map((id) => axes.get(id))
         .filter((e) => e !== undefined)
-        .map(readAxis),
+        .map((e) => readAxis(e, ordered.length === 2)),
       y = both.find((a) => a.kind === 'numbers'),
       x = both.find((a) => a !== y)
     return x === undefined || y === undefined ? undefined : { x, y }

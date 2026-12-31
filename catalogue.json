@@ -751,6 +751,9 @@
     "@office/draw chartGraphic": [
       "packages/checks/src/charts/charts-on-sheets.test.ts: H12 shows the cells it stands for, and follows them when they change"
     ],
+    "@office/draw chartInputs": [
+      "packages/checks/src/decks/chart-data-read.test.ts: H14 shows the source of rounded sales and reads all inputs without edits [cap:TC03]"
+    ],
     "@office/draw chartNumbers": [
       "packages/checks/src/server/who-typed-a-number.test.ts: L05 L08 does the same for the words of a deck and a document, and lists the numbers of a chart"
     ],
@@ -801,6 +804,9 @@
     ],
     "@office/draw dataBlockOf": [
       "packages/checks/src/charts/formats-of-labels.test.ts: H02 H07 writes the marks of the years above the quarters into the file of a finance chart"
+    ],
+    "@office/draw deckChartReplies": [
+      "packages/checks/src/decks/chart-replacement-notes.test.ts: D12 counts removed values including zero and excludes blanks [cap:CMD-DECK-SET-CHART-DATA]"
     ],
     "@office/draw decorations": [
       "packages/draw/src/charts/draw-chart.test.ts: H14 chooses round steps on the value axis, and starts columns at zero"
@@ -882,6 +888,9 @@
     ],
     "@office/draw geometryIn": [
       "packages/sheet/src/changing/what-viewers-reach.test.ts: P11 T01 reads the same cells, formulas and sources to a viewer as to an editor when nothing is hidden"
+    ],
+    "@office/draw hasRoundedInput": [
+      "packages/checks/src/decks/chart-scaled-figures.test.ts: H14 points to the exact chart data when thousands are shown as units [cap:TC03]"
     ],
     "@office/draw holdsDerived": [
       "packages/checks/src/charts/formats-of-labels.test.ts: H02 H07 writes the marks of the years above the quarters into the file of a finance chart"

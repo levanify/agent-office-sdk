@@ -599,7 +599,7 @@
     {
       "path": "packages/checks/factory/expanded/catalog-digests.data.ts",
       "before": "bb816e45303f90796874dadfdfd1f90a71cef0b5ee81472b41d5c95c314dbb62",
-      "now": "5dc160c60876600ceacf80eb5b43bb7fa74b6e35d5b17ebaf7d6b4238b254eb1"
+      "now": "719959cb5587000228880506de5666d9f5130cc0d61e761cb58b924d8f926c04"
     },
     {
       "path": "packages/checks/factory/expanded/catalog.ts",
@@ -2084,7 +2084,7 @@
     {
       "path": "packages/deck/src/read/read-deck.ts",
       "before": "b3f6e3c9ff0060ebc6c8657b5a9f9b497d11a08bd548327d6c16a791ec940f14",
-      "now": "c6eca694e0162600f11aeddb317f2a2ccfe6c0a53ae2b6512f2598e2ef6b4f0b"
+      "now": "927f077b5be18d03a6f78b8d9594f19f381c9db853da53bafc8a590577077eb8"
     },
     {
       "path": "packages/draw/src/edits/chart/set-axis.ts",
@@ -2389,7 +2389,7 @@
     {
       "path": "packages/draw/src/charts/chart-says.ts",
       "before": "b657b89ded42807f78e1cdb3db7c8fe7053485276ec09b8e3b0bc4d04fd2beae",
-      "now": "e638925dd704b4bfba7756c1555741f6afbb173197921621074ddfaf6c383621"
+      "now": "0d0350d8bd4ccdf87cdc324ace660bf4484ed232d7c2f703a62d0c8a89036a55"
     },
     {
       "path": "packages/draw/src/charts/defaults.ts",
@@ -2454,7 +2454,7 @@
     {
       "path": "packages/draw/src/charts/change-axis.ts",
       "before": "edff6e0b505e722fe42e69280ee700685c3f840ae5a5e5514ddcee29b515e6dc",
-      "now": "86e989d7be4189639f353509dea2e134d4fe0a0677afe842152a7ddc3d13ea1f"
+      "now": "49705c2ca47e6dc470274a9e75d3b0de2bae6d4374b18e30a9d61f6821dbb392"
     },
     {
       "path": "packages/server/src/deploy/worker-slot.ts",
@@ -2534,7 +2534,7 @@
     {
       "path": "packages/draw/src/charts/series-analysis.ts",
       "before": "42bb72dc5ae5b0285fc9929295838664f245985df07d8169acd911acfce4e9cb",
-      "now": "86551cd07be7500a4ec7ee3521c3fd86a278c2dab8e1ac8bb3c07bb52eaceb6f"
+      "now": "39d8b3dc30d72748afd43e5ffbcf5bfb5d0db850ff96340c422827ab040e9f80"
     },
     {
       "path": "packages/sheet/src/file/what-leaves.ts",
@@ -2880,6 +2880,26 @@
       "path": "packages/checks/src/server/documents.test.ts",
       "before": "0019305fd86f76e3e89e0a0220b1d61b2093cec48a83111bd62438afdc934394",
       "now": "a092e4af3f444b0be67c9650bbcd0f1d09465c435794337ecff5586a94cf8a05"
+    },
+    {
+      "path": "packages/deck/src/read/fits-no-more.ts",
+      "before": "49a586c3afe2332f7306633845a27956162af4b2688487a7699787d13e731e0a",
+      "now": "ee86a22953e16e8e67cf1f0e1ebebf35efc6e73687af6e4fab965fd23fa2e4ef"
+    },
+    {
+      "path": "packages/draw/src/public.ts",
+      "before": "a2d809b4c6a8d3152d64d8ace69b982f5854c30b3654b5984d84813991eb9428",
+      "now": "358f9ff14450e47d2c4bb013c6c94c8d92c83c243483f6c89a8d8123784429a0"
+    },
+    {
+      "path": "packages/draw/src/changing/chart-step.ts",
+      "before": "6eb212ac2c263f9bc6cfda97417037a58d0f8dbc999935d258bff3cf0f8be8e1",
+      "now": "2211b04ab5ab31f51337e5e84684f7eae49a528edb3de63b442e0fa91bee97a8"
+    },
+    {
+      "path": "packages/deck/src/read/shape-words.ts",
+      "before": "e8c3dfe28b2ec0313bbec471822af8645f5380a7d0547e057f846d6fd7cba313",
+      "now": "08e3ffde45012e50cef0347416d55a45c8fcc3fa89d3ab3f18d5cb53d55bba28"
     },
     {
       "path": "packages/sheet/src/edits/cells/copy-cells.ts",

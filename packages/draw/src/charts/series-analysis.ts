@@ -1,5 +1,5 @@
 import { isRefusal, refuse, type Refusal } from '@office/core'
-import { child, childrenOf, element, textOf, withChild, type Element } from '@office/ooxml'
+import { child, childrenOf, element, textOf, withChild, without, type Element } from '@office/ooxml'
 import { value, valueOf } from './assembled.ts'
 import { fitOf, withFit, withoutFits, type Fit, type FitKind } from './trend-lines.ts'
 
@@ -66,6 +66,14 @@ export function withAnalysis(
   }
   return next
 }
+export const directedErrors = (kept: readonly Element[], direction: 'y' | undefined): readonly Element[] =>
+  kept.map((e) =>
+    e.name !== 'c:errBars' || valueOf(e, 'c:errDir') === 'x'
+      ? e
+      : direction === undefined
+        ? without(e, 'c:errDir')
+        : withChild(e, value('c:errDir', direction), ['c:errDir', 'c:errBarType']),
+  )
 
 function cached(source: Element | undefined): ReadonlyMap<number, number> {
   const data = child(source, 'c:numLit') ?? child(child(source, 'c:numRef'), 'c:numCache')
