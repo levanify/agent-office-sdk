@@ -1,8 +1,10 @@
 import { z } from 'zod'
-import { Amount, UserText, type SettleContext, type Settled, type SettledMidway } from '@office/core'
+import { Amount, UserText, type SettleContext, type Settled, type SettledMidway, type Touch } from '@office/core'
 import { Area, Scalar, type Result } from '../model/cell.ts'
+import { filledIn } from '../model/filled-cells.ts'
 import { ColumnKey, RowKey, SheetId } from '../model/ids.ts'
 import type { Workbook } from '../model/open-workbook.ts'
+import { spotIn } from '../model/spotted.ts'
 import type { WorkbookReader } from '../model/workbook.ts'
 import { meaningMoved } from './moved-words.ts'
 import {
@@ -127,7 +129,23 @@ export function settleWorkbook(book: Workbook, { now, fresh, atMost }: SettleCon
     ...unfinished,
   }
 }
-export function joinedResults(book: WorkbookReader, early: readonly SettledMidway[], last?: Settled): Settled {
+function writtenIn(book: WorkbookReader, touched: readonly Touch[]): readonly PlacedCell[] {
+  const places = new Set(
+    touched.flatMap((touch) => ('writes' in touch && touch.what !== 'format' ? [touch.writes] : [])),
+  )
+  return [...places].flatMap((place) => {
+    const spot = spotIn(book, place)
+    return spot === undefined
+      ? []
+      : [...filledIn(spot.sheet, spot.box)].map(({ row, column }) => ({ sheet: spot.sheet.id, row, column }))
+  })
+}
+export function joinedResults(
+  book: WorkbookReader,
+  early: readonly SettledMidway[],
+  last: Settled | undefined,
+  touched: readonly Touch[],
+): Settled {
   const all = last === undefined ? early : [...early, last],
     earlier = early.flatMap(({ editsBefore, before }) =>
       before === undefined ? [] : [{ editsBefore, results: Results.parse(before) }],
@@ -153,6 +171,9 @@ export function joinedResults(book: WorkbookReader, early: readonly SettledMidwa
         if (!firstSpill.has(key)) firstSpill.set(key, s)
       }
     }
+  const count = places.size
+  if (early.some((s) => s.count > 0))
+    for (const place of writtenIn(book, touched)) if (!places.has(keyOf(place))) places.set(keyOf(place), place)
   const now = (
     key: string,
     { sheet, row, column }: PlacedCell,
@@ -206,7 +227,7 @@ export function joinedResults(book: WorkbookReader, early: readonly SettledMidwa
       }),
       ...(earlier.length === 0 ? {} : { earlier }),
     },
-    count: places.size,
+    count,
   }
 }
 export function startFrom(book: Workbook, results: unknown): void {
