@@ -1,6 +1,6 @@
+import { type Page, type Ask, get, post, idIn } from './route.ts'
 import type { Trouble } from '../artifacts/trouble.ts'
-import { byDefault, isRefusal, refuse, taking, type Refusal } from '@office/core'
-import { Hono, type Context } from 'hono'
+import { byDefault, isRefusal, taking, type Refusal } from '@office/core'
 import { Effect, Schema } from 'effect'
 import { answered, bodyAs, refused } from './answers.ts'
 import { keyOf } from './caller.ts'
@@ -16,7 +16,7 @@ const used = (now: number, most: number | null): { readonly used: number; readon
   used: now,
   ...(most === null ? {} : { most }),
 })
-type Known = Exclude<Awaited<ReturnType<Doors['settings']['me']>>, Refusal>
+type Known = Exclude<Effect.Success<ReturnType<Doors['settings']['me']>>, Refusal>
 function shownMe(
   {
     desk: {
@@ -48,60 +48,61 @@ function shownMe(
     ...(all.length === 0 ? {} : { notice: all.join('. ') }),
   }
 }
-export function peopleRoutes(doors: Doors): Hono {
-  const app = new Hono(),
-    { settings, origin } = doors
+export function peopleRoutes(doors: Doors): readonly Page[] {
+  const { settings, origin } = doors
   const as = <T>(
-    c: Context,
+    ask: Ask,
     run: (key: string) => Effect.Effect<T | Refusal, Trouble>,
     show: (value: T) => unknown = (value) => value,
   ): Effect.Effect<Response, Trouble> =>
     Effect.gen(function* () {
-      const key = keyOf(c, doors),
+      const key = keyOf(ask, doors),
         value = isRefusal(key) ? key : yield* run(key)
-      return isRefusal(value) ? refused(c, value) : answered(c, show(value))
+      return isRefusal(value) ? refused(value) : answered(show(value))
     })
   const taking = <A, T>(
-    c: Context,
+    ask: Ask,
     schema: Schema.Codec<A, unknown>,
     run: (key: string, asked: A) => Effect.Effect<T | Refusal, Trouble>,
     show?: (value: T) => unknown,
   ): Effect.Effect<Response, Trouble> =>
     Effect.gen(function* () {
       return yield* as(
-        c,
+        ask,
         (key) =>
           Effect.gen(function* () {
-            const asked = yield* bodyAs(c, schema)
+            const asked = yield* bodyAs(ask, schema)
             return isRefusal(asked) ? asked : yield* run(key, asked)
           }),
         show,
       )
     })
 
-  app.get('/v1/me', (c) => as(c, settings.me.bind(settings), (me) => shownMe(doors, me)))
-  app.get('/v1/organisation', (c) =>
-    as(c, settings.planAndUse.bind(settings), (its) => ({
+
+  return [
+    get('/v1/me', (ask) => as(ask, settings.me.bind(settings), (me) => shownMe(doors, me))),
+    get('/v1/organisation', (ask) =>
+    as(ask, settings.planAndUse.bind(settings), (its) => ({
       ...(its.plan === null ? {} : { plan: its.plan }),
       ...(its.ends_at === null ? {} : { endsAt: its.ends_at.toISOString() }),
       files: used(its.files, its.most_files),
       agentWork: used(its.agent_work, its.most_agent_work),
     })),
-  )
-  app.post('/v1/organisation/delete', (c) =>
+  ),
+    post('/v1/organisation/delete', (ask) =>
     taking(
-      c,
+      ask,
       Named,
       (key, { name }) => settings.deleteOrganisation(key, name, doors.now()),
       ({ until }) => ({ status: 'done', until: until.toISOString(), bringBack: `${origin}/organisation/back` }),
     ),
-  )
-  app.get('/v1/people', (c) => as(c, settings.people.bind(settings), (people) => ({ people })))
-  app.get('/v1/access/:id', (c) => as(c, (key) => settings.access(key, c.req.param('id'))))
-  app.get('/v1/approvals/:id', (c) =>
+  ),
+    get('/v1/people', (ask) => as(ask, settings.people.bind(settings), (people) => ({ people }))),
+    get('/v1/access/:id', (ask) => as(ask, (key) => settings.access(key, idIn(ask)))),
+    get('/v1/approvals/:id', (ask) =>
     as(
-      c,
-      (key) => settings.approval(key, c.req.param('id')),
+      ask,
+      (key) => settings.approval(key, idIn(ask)),
       ({ state, shows, asked_by: askedBy, app_name: name, kind, ends_at: ends }) => ({
         state,
         ...shows,
@@ -110,15 +111,13 @@ export function peopleRoutes(doors: Doors): Hono {
         endsAt: ends.toISOString(),
       }),
     ),
-  )
-
-  app.post('/v1/workspaces', (c) =>
-    taking(c, NewWorkspace, (key, { name, zone }) => settings.addWorkspace(key, name, zone)),
-  )
-  app.get('/v1/ownerless', (c) => as(c, settings.ownerless.bind(settings), (files) => ({ files })))
-  app.post('/v1/ownerless/:id', (c) =>
-    taking(c, NewOwner, (key, { person }) => settings.giveOwner(key, c.req.param('id'), person)),
-  )
-  app.all('/v1/*', (c) => refused(c, refuse('not_found', 'There is nothing at this address')))
-  return app
+  ),
+    post('/v1/workspaces', (ask) =>
+    taking(ask, NewWorkspace, (key, { name, zone }) => settings.addWorkspace(key, name, zone)),
+  ),
+    get('/v1/ownerless', (ask) => as(ask, settings.ownerless.bind(settings), (files) => ({ files }))),
+    post('/v1/ownerless/:id', (ask) =>
+    taking(ask, NewOwner, (key, { person }) => settings.giveOwner(key, idIn(ask), person)),
+  ),
+  ]
 }

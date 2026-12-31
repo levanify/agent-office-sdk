@@ -1,7 +1,7 @@
+import { type Page, type Ask, get, post } from './route.ts'
 import { Effect } from 'effect'
 import type { Trouble } from '../artifacts/trouble.ts'
 import { isRefusal, type Refusal } from '@office/core'
-import { Hono, type Context } from 'hono'
 import { inWords } from '../access/day-in-words.ts'
 import { formOf } from './answers.ts'
 import { cookieKey, toSignIn } from './caller.ts'
@@ -18,32 +18,29 @@ export const movesText = (
 ): string =>
   `${by} has asked to move ${name} to another server, from ${inWords(from)} on. ${aboutFiles}. ${administrator ? 'You can take this back in the settings' : 'An administrator can take this back in the settings'}`
 
-export function movingPages(doors: Doors): Hono {
-  const app = new Hono(),
-    { settings } = doors
+export function movingPages(doors: Doors): readonly Page[] {
+  const { settings } = doors
   const bad = (no: Refusal | undefined) =>
     no === undefined ? undefined : html`<p class="bad" role="alert">${no.message}</p>`
   const shows = (
-    c: Context,
+    ask: Ask,
     run: (key: string) => Effect.Effect<Refusal | undefined, Trouble>,
   ): Effect.Effect<Response, Trouble> =>
     Effect.gen(function* () {
-      const key = cookieKey(c, doors),
+      const key = cookieKey(ask, doors),
         me = key === undefined ? undefined : yield* settings.me(key)
-      if (key === undefined || me === undefined || isRefusal(me)) return toSignIn(c, at)
+      if (key === undefined || me === undefined || isRefusal(me)) return toSignIn(at)
       const { name, id } = me.organisation
       if (!me.administrator)
-        return page(c, 'Only an administrator can do this', html`<p>Ask an administrator of ${name}.</p>`, {
+        return page('Only an administrator can do this', html`<p>Ask an administrator of ${name}.</p>`, {
           status: 403,
         })
       const no = yield* run(key),
         its = yield* settings.movesFrom(key),
         status = no === undefined ? 200 : 403
-      if (isRefusal(its)) return toSignIn(c, at)
+      if (isRefusal(its)) return toSignIn(at)
       if (its.from !== undefined)
-        return page(
-          c,
-          `${name} will move`,
+        return page(`${name} will move`,
           html`${bad(no)}
             <p>
               From ${inWords(its.from)} on, the person who looks after this server can make the copy. Give them this ID:
@@ -57,9 +54,7 @@ export function movingPages(doors: Doors): Hono {
             <p><a href="/">Back to the files</a></p>`,
           { status },
         )
-      return page(
-        c,
-        `Move ${name} to another server`,
+      return page(`Move ${name} to another server`,
         html`${bad(no)}
           <p>
             Everything goes along: files with their history, folders, and who may open them. The new server has to know
@@ -75,22 +70,23 @@ export function movingPages(doors: Doors): Hono {
         { status },
       )
     })
-  app.get(at, (c) => shows(c, () => Effect.undefined))
-  app.post(at, (c) =>
-    shows(c, (key) =>
+  return [
+    get(at, (ask) => shows(ask, () => Effect.undefined)),
+    post(at, (ask) =>
+    shows(ask, (key) =>
       Effect.gen(function* () {
-        const done = yield* settings.askToMove(key, (yield* formOf(c)).get('code') ?? '', doors.now())
+        const done = yield* settings.askToMove(key, (yield* formOf(ask)).get('code') ?? '', doors.now())
         return isRefusal(done) ? done : undefined
       }),
     ),
-  )
-  app.post(`${at}/cancel`, (c) =>
-    shows(c, (key) =>
+  ),
+    post(`${at}/cancel`, (ask) =>
+    shows(ask, (key) =>
       Effect.gen(function* () {
         const done = yield* settings.cancelMove(key)
         return isRefusal(done) ? done : undefined
       }),
     ),
-  )
-  return app
+  ),
+  ]
 }

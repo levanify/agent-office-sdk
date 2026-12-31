@@ -1,30 +1,30 @@
+import { type Page, type Ask, nothingHere, everyMethod, get, post } from './route.ts'
 import type { Trouble } from '../artifacts/trouble.ts'
 import { taking, isRefusal, refuse } from '@office/core'
-import { Hono, type Context } from 'hono'
 import { Effect, Schema } from 'effect'
 import { unlessShut } from '../access/why-shut.ts'
 import { answered, bodyAs, refused } from './answers.ts'
-import { addressOf, keepPlace, keyOf } from './caller.ts'
+import { addressOf, placeKept, keyOf } from './caller.ts'
 import type { Doors } from './doors.ts'
 
 const Chosen = taking({ id: Schema.String.check(Schema.isMaxLength(300)) })
-export function accessRoutes(doors: Doors): Hono {
-  const app = new Hono(),
-    { people, visitors } = doors
-  const handled = (c: Context): Effect.Effect<Response, Trouble> =>
+export function accessRoutes(doors: Doors): readonly Page[] {
+  const { people, visitors } = doors
+  const handled = (ask: Ask): Effect.Effect<Response, Trouble> =>
     Effect.gen(function* () {
-      if (c.req.method === 'POST' && !doors.pace.isWithin('signInsFromOneAddress', addressOf(c, doors)))
-        return refused(c, refuse('too_many', 'Too many tries. Wait a minute'))
-      const answer = yield* Effect.promise(() => people.handle(c.req.raw))
-      if (c.req.method === 'POST') doors.recheck()
-      return answer === null ? c.notFound() : new Response(answer.body, answer)
+      if (ask.request.method === 'POST' && !doors.pace.isWithin('signInsFromOneAddress', addressOf(ask, doors)))
+        return refused(refuse('too_many', 'Too many tries. Wait a minute'))
+      const answer = yield* people.handle(ask.request)
+      if (ask.request.method === 'POST') doors.recheck()
+      return answer === null ? nothingHere() : new Response(answer.body, answer)
     })
-  app.all('/access/*', handled)
-  app.get('/.well-known/*', handled)
-  app.get('/v1/places', (c) =>
+  return [
+    { method: everyMethod, path: '/access/*', answer: handled },
+    get('/.well-known/*', handled),
+    get('/v1/places', (ask) =>
     Effect.gen(function* () {
-      const key = keyOf(c, doors),
-        file = c.req.query('file')
+      const key = keyOf(ask, doors),
+        file = ask.query['file']
       const found = isRefusal(key)
         ? key
         : yield* unlessShut(() =>
@@ -35,37 +35,35 @@ export function accessRoutes(doors: Doors): Hono {
               }
             }),
           )
-      return answered(c, found)
+      return answered(found)
     }),
-  )
-  app.post('/v1/places', (c) =>
+  ),
+    post('/v1/places', (ask) =>
     Effect.gen(function* () {
-      const key = keyOf(c, doors),
-        chosen = yield* bodyAs(c, Chosen)
+      const key = keyOf(ask, doors),
+        chosen = yield* bodyAs(ask, Chosen)
       if (isRefusal(key) || isRefusal(chosen))
-        return refused(c, isRefusal(key) ? key : isRefusal(chosen) ? chosen : refuse('invalid', ''))
+        return refused(isRefusal(key) ? key : isRefusal(chosen) ? chosen : refuse('invalid', ''))
       const places = yield* unlessShut(() => visitors.places(key))
-      if (isRefusal(places)) return refused(c, places)
+      if (isRefusal(places)) return refused(places)
       if (!places.some(({ id }) => id === chosen.id))
-        return refused(c, refuse('not_found', 'You do not belong to this organisation'))
-      keepPlace(c, doors, chosen.id)
-      return answered(c, true)
+        return refused(refuse('not_found', 'You do not belong to this organisation'))
+      return answered(true, { 'set-cookie': placeKept(doors, chosen.id) })
     }),
-  )
-  app.get('/v1/connecting', (c) =>
+  ),
+    get('/v1/connecting', (ask) =>
     Effect.gen(function* () {
-      const key = keyOf(c, doors)
+      const key = keyOf(ask, doors)
       return answered(
-        c,
         isRefusal(key)
           ? key
           : yield* unlessShut(() =>
               Effect.gen(function* () {
-                return yield* Effect.promise(() => people.connecting(yield * visitors.person(key)))
+                return yield* people.connecting(yield* visitors.person(key))
               }),
             ),
       )
     }),
-  )
-  return app
+  ),
+  ]
 }

@@ -1,6 +1,6 @@
+import { type Page, type Ask, post, idIn, get } from './route.ts'
 import type { Trouble } from '../artifacts/trouble.ts'
 import { isRefusal, readAs, refuse, type Refusal } from '@office/core'
-import { Hono, type Context } from 'hono'
 import { Effect, Result, Schema } from 'effect'
 import { giveLocked, nameOfUpload, openUpload } from '../actions/locked-files.ts'
 import { answered, bodyAs, formOf, refused, statusOf } from './answers.ts'
@@ -22,60 +22,43 @@ const statusOfPage = (no: Refusal | undefined): 200 | 400 | 403 | 404 | 429 => {
   return status === 403 || status === 404 || status === 429 ? status : 400
 }
 
-export function passwordRoutes(doors: Doors): Hono {
-  const app = new Hono(),
-    { desk } = doors
-  const mayTry = (c: Context, id: string) => (): Refusal | undefined =>
+export function passwordRoutes(doors: Doors): readonly Page[] {
+  const { desk } = doors
+  const mayTry = (ask: Ask, id: string) => (): Refusal | undefined =>
     doors.pace.isWithin('passwordsForOneFile', id) &&
-    doors.pace.isWithin('passwordsFromOneAddress', addressOf(c, doors))
+    doors.pace.isWithin('passwordsFromOneAddress', addressOf(ask, doors))
       ? undefined
       : refuse('too_many', 'Too many tries. Wait a minute')
-  const sentPassword = (c: Context): Effect.Effect<string | Refusal, Trouble> =>
+  const sentPassword = (ask: Ask): Effect.Effect<string | Refusal, Trouble> =>
     Effect.gen(function* () {
-      const body = yield* bodyAs(c, Schema.Union([Body, Schema.Unknown]))
+      const body = yield* bodyAs(ask, Schema.Union([Body, Schema.Unknown]))
       if (isRefusal(body)) return body
       return Result.getOrUndefined(readAs(Body, body))?.password ?? unusable()
     })
   const opens = (
-    c: Context,
+    ask: Ask,
     key: string,
     id: string,
     password: string | Refusal,
   ): Effect.Effect<true | Refusal, Trouble> =>
     Effect.gen(function* () {
-      return isRefusal(password) ? password : yield* openUpload(desk, key, id, password, mayTry(c, id))
+      return isRefusal(password) ? password : yield* openUpload(desk, key, id, password, mayTry(ask, id))
     })
-  const gives = (c: Context, id: string, key: string, password: string | Refusal) =>
+  const gives = (ask: Ask, id: string, key: string, password: string | Refusal) =>
     Effect.gen(function* () {
-      return isRefusal(password) ? password : yield* giveLocked(desk, id, key, password, mayTry(c, id))
+      return isRefusal(password) ? password : yield* giveLocked(desk, id, key, password, mayTry(ask, id))
     })
 
-  app.post('/v1/uploads/:id/password', (c) =>
-    Effect.gen(function* () {
-      const key = keyOf(c, doors)
-      return isRefusal(key)
-        ? refused(c, key)
-        : answered(c, yield* opens(c, key, c.req.param('id'), yield* sentPassword(c)))
-    }),
-  )
-  app.post('/v1/downloads/:id/password', (c) =>
-    Effect.gen(function* () {
-      const file = yield* gives(c, c.req.param('id'), c.req.query('key') ?? '', yield* sentPassword(c))
-      return isRefusal(file) ? refused(c, file) : attached(c, file)
-    }),
-  )
 
-  const uploadPage = (c: Context, id: string, no?: Refusal): Effect.Effect<Response, Trouble> =>
+  const uploadPage = (ask: Ask, id: string, no?: Refusal): Effect.Effect<Response, Trouble> =>
     Effect.gen(function* () {
       const at = `/uploads/${encodeURIComponent(id)}/password`,
-        key = cookieKey(c, doors),
+        key = cookieKey(ask, doors),
         name = key === undefined ? undefined : yield* nameOfUpload(desk, key, id)
       if (name === undefined || (isRefusal(name) && ['no_session', 'closed'].includes(name.refused)))
-        return toSignIn(c, at)
-      if (isRefusal(name)) return page(c, 'There is no such file', html`${problem(name)}`, { status: 404 })
-      return page(
-        c,
-        'This file is locked with a password',
+        return toSignIn(at)
+      if (isRefusal(name)) return page('There is no such file', html`${problem(name)}`, { status: 404 })
+      return page('This file is locked with a password',
         html`${problem(no)}
           <p>${name}</p>
           <p class="soft">
@@ -89,23 +72,9 @@ export function passwordRoutes(doors: Doors): Hono {
         { status: statusOfPage(no) },
       )
     })
-  app.get('/uploads/:id/password', (c) => uploadPage(c, c.req.param('id')))
-  app.post('/uploads/:id/password', (c) =>
-    Effect.gen(function* () {
-      const id = c.req.param('id'),
-        key = cookieKey(c, doors)
-      if (key === undefined) return yield* uploadPage(c, id)
-      const done = yield* opens(c, key, id, usable((yield* formOf(c)).get('password')))
-      return isRefusal(done)
-        ? yield* uploadPage(c, id, done)
-        : page(c, 'The file is open', html`<p>Go back to where you sent it, and go on there.</p>`)
-    }),
-  )
 
-  const copyPage = (c: Context, id: string, key: string, no?: Refusal): Response =>
-    page(
-      c,
-      'Lock this copy with a password',
+  const copyPage = (id: string, key: string, no?: Refusal): Response =>
+    page('Lock this copy with a password',
       html`${problem(no)}
         <p class="soft">
           Office asks for this password whenever somebody opens the copy. We do not keep it, so nobody can find it again
@@ -130,19 +99,46 @@ export function passwordRoutes(doors: Doors): Hono {
         </form>`,
       { status: statusOfPage(no) },
     )
-  app.get('/downloads/:id/password', (c) => copyPage(c, c.req.param('id'), c.req.query('key') ?? ''))
-  app.post('/downloads/:id/password', (c) =>
+  return [
+    post('/v1/uploads/:id/password', (ask) =>
     Effect.gen(function* () {
-      const id = c.req.param('id'),
-        form = yield* formOf(c),
-        key = form.get('key') ?? c.req.query('key') ?? '',
+      const key = keyOf(ask, doors)
+      return isRefusal(key)
+        ? refused(key)
+        : answered(yield* opens(ask, key, idIn(ask), yield* sentPassword(ask)))
+    }),
+  ),
+    post('/v1/downloads/:id/password', (ask) =>
+    Effect.gen(function* () {
+      const file = yield* gives(ask, idIn(ask), ask.query['key'] ?? '', yield* sentPassword(ask))
+      return isRefusal(file) ? refused(file) : attached(file)
+    }),
+  ),
+    get('/uploads/:id/password', (ask) => uploadPage(ask, idIn(ask))),
+    post('/uploads/:id/password', (ask) =>
+    Effect.gen(function* () {
+      const id = idIn(ask),
+        key = cookieKey(ask, doors)
+      if (key === undefined) return yield* uploadPage(ask, id)
+      const done = yield* opens(ask, key, id, usable((yield* formOf(ask)).get('password')))
+      return isRefusal(done)
+        ? yield* uploadPage(ask, id, done)
+        : page('The file is open', html`<p>Go back to where you sent it, and go on there.</p>`)
+    }),
+  ),
+    get('/downloads/:id/password', (ask) => Effect.succeed(copyPage(idIn(ask), ask.query['key'] ?? ''))),
+    post('/downloads/:id/password', (ask) =>
+    Effect.gen(function* () {
+      const id = idIn(ask),
+        form = yield* formOf(ask),
+        key = form.get('key') ?? ask.query['key'] ?? '',
         password = form.get('password'),
         file =
           password === form.get('again')
-            ? yield* gives(c, id, key, usable(password))
+            ? yield* gives(ask, id, key, usable(password))
             : refuse('invalid', 'The two passwords are not the same')
-      return isRefusal(file) ? copyPage(c, id, key, file) : attached(c, file)
+      return isRefusal(file) ? copyPage(id, key, file) : attached(file)
     }),
-  )
-  return app
+  ),
+  ]
 }
