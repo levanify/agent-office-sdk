@@ -1,4 +1,4 @@
-import { Effect } from 'effect'
+import { DateTime, Effect } from 'effect'
 import type { Trouble } from '../artifacts/trouble.ts'
 import type { Presenting } from './session.ts'
 import { actions, isRefusal, refuse, type Refusal, type Role } from '@office/core'
@@ -153,7 +153,7 @@ function continuations() {
   const memory = new Shelf<Continuation>({ entries: 500, weight: traceMemory })
   function cursor(token: string | undefined, scope: string): string | Refusal | undefined {
     if (token === undefined) return undefined
-    const prior = memory.at(token, Date.now())
+    const prior = memory.at(token, DateTime.nowUnsafe().epochMilliseconds)
     if (prior === undefined || prior.scope !== scope)
       return refuse('changed_since', 'This list changed or expired. Read it again from the beginning')
     return prior.after
@@ -165,7 +165,7 @@ function continuations() {
     if (next.length > traceMemory)
       return refuse('too_large', 'The trace is too large to continue. Trace a smaller area')
     const token = freshKey('trace'),
-      time = Date.now()
+      time = DateTime.nowUnsafe().epochMilliseconds
     const { organisation_id: organisation } = who
     memory.keep(
       token,

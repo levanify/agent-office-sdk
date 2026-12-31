@@ -1,4 +1,4 @@
-import { Effect } from 'effect'
+import { Clock, DateTime, Effect } from 'effect'
 import { sheetFilters } from './sheet-filters.ts'
 import { pdfSessions } from './pdf-sessions.ts'
 import { foldSessions } from './fold-sessions.ts'
@@ -31,7 +31,7 @@ const summary = (show: Show, status: 'active' | 'waiting' | 'closed' | 'rejected
   session: show.session,
   sequence: show.sequence,
   screen: show.screen,
-  expires: new Date(show.until).toISOString(),
+  expires: DateTime.formatIso(DateTime.makeUnsafe(show.until)),
   ...(show.pending === undefined || status !== 'waiting'
     ? {}
     : { pending: live ? show.pending : { action: show.pending.action } }),
@@ -41,7 +41,7 @@ export function session(selections: SharedSelections): { readonly control: Carri
     fold = foldSessions()
   const shows = new Leases<Show>()
   const presenting: Presenting = (call, id, expected) => {
-    const prior = shows.at(keyOf(call, id), Date.now())
+    const prior = shows.at(keyOf(call, id), DateTime.nowUnsafe().epochMilliseconds)
     if (prior === undefined || call.who.only_reads) return unavailable()
     if (expected !== undefined && prior.session !== expected) return stale()
     return summary(
@@ -84,7 +84,7 @@ export function session(selections: SharedSelections): { readonly control: Carri
         if (about.type.name !== 'deck') return refuse('unsupported', 'Select a deck to control its presentation')
         const { session_id } = call.who,
           key = keyOf(call, id)
-        const now = Date.now()
+        const now = yield* Clock.currentTimeMillis
         const prior = shows.at(key, now),
           host = call.via === 'web' && prior?.host === session_id
         const result = (show: Show, status: 'active' | 'waiting' | 'closed' | 'rejected') =>

@@ -43,7 +43,10 @@ export type {
   Work,
 } from './requested-files.ts'
 const kept = 400
-class Again extends Schema.TaggedError<Again>()('Again', { message: Schema.String, cause: Schema.Defect() }) {}
+class Again extends Schema.TaggedError<Again, { readonly brand: unique symbol }>()('Again', {
+  message: Schema.String,
+  cause: Schema.Defect(),
+}) {}
 type Turn<T> = T | Refusal | NeedMore | NeedsWorker | NeedsRoom | Again
 type Left<E> = Exclude<E | Trouble, NeedMore | NeedsWorker | NeedsRoom | Stopped>
 const isTurn = Schema.is(Schema.Union([NeedMore, NeedsWorker, NeedsRoom, Stopped])),
@@ -110,7 +113,7 @@ export class Keeper {
   }
   readonly close: Effect.Effect<void> = Effect.suspend(() => {
     this.#isClosing = true
-    return Effect.forEach([...this.#running], (its) => Deferred.await(its), { discard: true })
+    return Effect.forEach([...this.#running], (its) => Deferred.await(its), { concurrency: 1, discard: true })
   })
   #finish<T, E>(
     open: Opener,
@@ -191,8 +194,10 @@ export class Keeper {
           files,
         }).pipe(
           Effect.flatMap((its) =>
-            Effect.catch(run(its), (error): Effect.Effect<NeedsWorker, E> =>
-              error instanceof NeedsWorker && changedNothing() ? Effect.succeed(error) : Effect.fail(error),
+            Effect.catchIf(
+              run(its),
+              (error): error is E & NeedsWorker => error instanceof NeedsWorker && changedNothing(),
+              (needs) => Effect.succeed(needs),
             ),
           ),
           Effect.flatMap((answer) =>

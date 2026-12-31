@@ -1,3 +1,4 @@
+import { ownData } from '@office/core'
 import { type DatabaseTrouble, doorShut } from '../store/db/trouble.ts'
 import type { AccessFailure, AgentIdentity, Identity, PeopleShape } from '@agent-access/client/effect'
 import type { Refusal } from '@office/core'
@@ -70,7 +71,7 @@ export class Visitors {
       if (its === undefined) return yield* doorShut('no_session')
       const now = yield* surely(this.#people.identity(its.person_id)),
         isBelieved = this.#people.kind === 'host' && its.is_recent
-      if (now === null ? !isBelieved : now.signedOutAt !== null && its.heard_at < new Date(now.signedOutAt))
+      if (now === null ? !isBelieved : now.signedOutAt !== null && its.heard_at.getTime() < Date.parse(now.signedOutAt))
         return yield* doorShut('no_session')
       const principals =
           now === null ? its.principals : its.principals.filter((one) => now.principals.some((p) => p === one)),
@@ -133,7 +134,7 @@ export class Visitors {
     done: Parameters<PeopleShape['record']>[1],
   ): Effect.Effect<void, DatabaseTrouble> =>
     Effect.gen({ self: this }, function* () {
-      const shown = Schema.decodeUnknownSync(Key)(JSON.parse(key))
+      const shown = ownData(Schema.fromJsonString(Key))(key)
       if (shown.authorization === undefined) return
       if (!this.#agents.has(shown.authorization)) yield* surely(this.#agent(shown, shown.authorization))
       const its = this.#agents.get(shown.authorization)
@@ -154,7 +155,7 @@ export class Visitors {
 
   #known(key: string): Effect.Effect<Known, DatabaseTrouble> {
     return Effect.gen({ self: this }, function* () {
-      const shown = Schema.decodeUnknownSync(Key)(JSON.parse(key)),
+      const shown = ownData(Schema.fromJsonString(Key))(key),
         found = yield* surely(this.#who(shown))
       if (found === undefined) return yield* doorShut('no_session')
       return { ...found, asked: shown.place }

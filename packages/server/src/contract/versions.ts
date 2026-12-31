@@ -17,10 +17,13 @@ export interface Spoken {
   readonly headers: ReadonlyMap<string, string>
 }
 
-export class WrongVersions extends Schema.TaggedError<WrongVersions>()('WrongVersions', {
-  message: Schema.String,
-  code: Schema.Literals(['order', 'too_early']),
-}) {}
+export class WrongVersions extends Schema.TaggedError<WrongVersions, { readonly brand: unique symbol }>()(
+  'WrongVersions',
+  {
+    message: Schema.String,
+    code: Schema.Literals(['order', 'too_early']),
+  },
+) {}
 export class Versions {
   readonly #old: readonly OldVersion[]
   readonly #now: () => Date

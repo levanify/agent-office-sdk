@@ -1,4 +1,4 @@
-import { Result, Schema } from 'effect'
+import { DateTime, Result, Schema } from 'effect'
 import { readAs } from '@office/core'
 import { Why } from '../store/together/ending.ts'
 import { inWords } from './day-in-words.ts'
@@ -12,7 +12,8 @@ interface Closed {
 }
 const Told = Schema.Struct({ name: Schema.String, why: Why, at: Schema.Finite, by: Schema.NullOr(Schema.String) })
 const daysLocked = 30
-export const untilGone = (closedAt: Date): Date => new Date(closedAt.getTime() + daysLocked * 86_400_000)
+export const untilGone = (closedAt: Date): Date =>
+  DateTime.toDateUtc(DateTime.add(DateTime.fromDateUnsafe(closedAt), { days: daysLocked }))
 
 export function whyClosed({ name, why, at, by }: Closed): string {
   switch (why) {
@@ -32,5 +33,5 @@ export function whyClosed({ name, why, at, by }: Closed): string {
 }
 export function closedFrom(told: string): string | undefined {
   const data = Result.getOrUndefined(readAs(Told, jsonFrom(Buffer.from(told))))
-  return data === undefined ? undefined : whyClosed({ ...data, at: new Date(data.at) })
+  return data === undefined ? undefined : whyClosed({ ...data, at: DateTime.toDateUtc(DateTime.makeUnsafe(data.at)) })
 }

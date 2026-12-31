@@ -1,4 +1,4 @@
-import { Effect } from 'effect'
+import { Clock, DateTime, Effect } from 'effect'
 import type { Trouble } from '../artifacts/trouble.ts'
 import { isRefusal, refuse, type actions, type Refusal } from '@office/core'
 import { needs, notThere } from '../access/roles.ts'
@@ -62,7 +62,7 @@ export const sheetFilters = Effect.fn('sheetFilters')(function* (
   if (no !== undefined) return no
   if (file.row.gone || file.role === undefined) return notThere()
   if (file.type.name !== 'spreadsheet') return refuse('unsupported', 'Choose a spreadsheet for personal filters')
-  const now = Date.now()
+  const now = yield* Clock.currentTimeMillis
   const fresh = (views: FilterState['views']): FilterState => ({
     session: freshKey('filters'),
     sequence: 1,
@@ -96,7 +96,7 @@ export const sheetFilters = Effect.fn('sheetFilters')(function* (
       id,
       session,
       sequence,
-      expires: new Date(until).toISOString(),
+      expires: DateTime.formatIso(DateTime.makeUnsafe(until)),
       status: 'active',
       screen: {
         action: command.action,

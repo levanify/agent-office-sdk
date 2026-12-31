@@ -1,4 +1,4 @@
-import { Effect } from 'effect'
+import { DateTime, Effect } from 'effect'
 import type { Trouble } from '../artifacts/trouble.ts'
 import { actions, isRefusal, refuse, type Refusal } from '@office/core'
 import { limits } from '../access/limits.data.ts'
@@ -21,7 +21,7 @@ const answer = (call: Call, id: string, key: string): Answer => ({
   body: {
     uploadId: id,
     url: `${call.desk.origin}/v1/uploads/${id}?key=${key}`,
-    expires: new Date(Date.now() + 10 * 60_000).toISOString(),
+    expires: DateTime.formatIso(DateTime.add(DateTime.nowUnsafe(), { minutes: 10 })),
     arrived: false,
   },
   did: { upload: id, rests: [] },

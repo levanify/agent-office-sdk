@@ -1,6 +1,6 @@
 import { NeedMore } from '../artifacts/signals.ts'
 import { readAs, isRefusal, refuse, type actions, type Refusal } from '@office/core'
-import { Result, Schema, Effect } from 'effect'
+import { Clock, DateTime, Effect, Result, Schema } from 'effect'
 import { Leases } from '../access/leases.ts'
 import type { Work } from '../artifacts/keeper.ts'
 import { freshKey } from '../store/together/transaction.ts'
@@ -69,7 +69,7 @@ export function foldSessions() {
     if (file.type.name !== 'document') return refuse('unsupported', 'Select a document to fold headings')
     const { organisation_id, person_id, session_id } = call.who
     const key = JSON.stringify([organisation_id, person_id, session_id, id])
-    const now = Date.now()
+    const now = yield* Clock.currentTimeMillis
     const prior = sessions.at(key, now),
       revision = file.row.revision
     if (command.step !== 'start' && command.session !== prior?.session) return unavailable()
@@ -118,7 +118,7 @@ export function foldSessions() {
         session: next.session,
         sequence: next.sequence,
         status: closing ? 'closed' : 'active',
-        expires: new Date(next.until).toISOString(),
+        expires: DateTime.formatIso(DateTime.makeUnsafe(next.until)),
         screen: { revision, visible, folded, canUndo: next.past.length > 0, canRedo: next.future.length > 0 },
       },
       [{ id, role: 'editor' }],

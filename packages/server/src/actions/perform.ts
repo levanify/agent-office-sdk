@@ -186,7 +186,7 @@ const carriedOut = Effect.fn('carriedOut')(function* (
             },
             problems = desk.problems(name, reply)
           if (problems.length > 0)
-            throw new Error(`Our own reply breaks the contract: ${problems.slice(0, 5).join('. ')}`)
+            return yield* Effect.die(new Error(`Our own reply breaks the contract: ${problems.slice(0, 5).join('. ')}`))
           return reply
         }),
     )

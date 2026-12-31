@@ -123,9 +123,9 @@ export class FileQueues {
   }
   inTurn<T, E>(names: readonly string[], work: Effect.Effect<T, E>): Effect.Effect<T, E> {
     return Effect.acquireUseRelease(
-      Effect.forEach(names, (name) => this.#enter(name)),
+      Effect.forEach(names, (name) => this.#enter(name), { concurrency: 1 }),
       () => work,
-      (all) => Effect.forEach(all, (leave) => leave, { discard: true }),
+      (all) => Effect.forEach(all, (leave) => leave, { concurrency: 1, discard: true }),
     )
   }
   #enter(name: string): Effect.Effect<Effect.Effect<void>> {

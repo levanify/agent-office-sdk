@@ -2,7 +2,7 @@ import type { DatabaseTrouble } from '../store/db/trouble.ts'
 import { createPublicKey, type KeyObject } from 'node:crypto'
 import { readAs, isRefusal, refuse, type Refusal } from '@office/core'
 import { compactVerify, errors } from 'jose'
-import { Effect, Result, Schema } from 'effect'
+import { DateTime, Effect, Result, Schema } from 'effect'
 import { licenceTime, type LicenceTime } from '../store/licence-time.ts'
 import type { Database } from '../store/together/transaction.ts'
 import {
@@ -38,6 +38,9 @@ function keyFrom(text: string): KeyObject | Refusal {
     )
   }
 }
+class NotVerified extends Schema.TaggedError<NotVerified, { readonly brand: unique symbol }>()('NotVerified', {
+  cause: Schema.Defect(),
+}) {}
 export const readLicence = Effect.fn('readLicence')(function* (
   file: string,
   publicKey: string,
@@ -51,33 +54,27 @@ export const readLicence = Effect.fn('readLicence')(function* (
   if (isRefusal(key)) return key
   return yield* Effect.tryPromise({
     try: () => compactVerify(file.replace(/\s/g, ''), key, { algorithms: ['EdDSA'] }),
-    catch: (error) => error,
+    catch: (cause) => new NotVerified({ cause }),
   }).pipe(
-    Effect.flatMap(({ payload, protectedHeader }) =>
-      Effect.try({
-        try: () => {
-          const read = readAs(Signed, JSON.parse(new TextDecoder().decode(payload)))
-          return protectedHeader.typ === licenceKind && Result.isSuccess(read) ? read.success : notOurs()
-        },
-        catch: (error) => error,
-      }),
+    Effect.map(({ payload, protectedHeader }) => {
+      const read = readAs(Schema.fromJsonString(Signed), new TextDecoder().decode(payload))
+      return protectedHeader.typ === licenceKind && Result.isSuccess(read) ? read.success : notOurs()
+    }),
+    Effect.catchTag('NotVerified', ({ cause }) =>
+      cause instanceof errors.JOSEError ? Effect.succeed(notOurs()) : Effect.die(cause),
     ),
-    Effect.catchIf(
-      (error) => error instanceof errors.JOSEError || error instanceof SyntaxError,
-      () => Effect.succeed(notOurs()),
-    ),
-    Effect.orDie,
   )
 })
 
-const keptIn = (row: LicenceTime): Kept => ({
-  issued: row.issued.getTime(),
-  latest: row.latest.getTime(),
-  ahead:
-    row.ahead_last === null || row.ahead_seconds === null
-      ? undefined
-      : { last: row.ahead_last.getTime(), held: row.ahead_seconds * 1000 },
-})
+const dateAt = (time: number): Date => DateTime.toDateUtc(DateTime.makeUnsafe(time)),
+  keptIn = (row: LicenceTime): Kept => ({
+    issued: row.issued.getTime(),
+    latest: row.latest.getTime(),
+    ahead:
+      row.ahead_last === null || row.ahead_seconds === null
+        ? undefined
+        : { last: row.ahead_last.getTime(), held: row.ahead_seconds * 1000 },
+  })
 export class LicenceWatch {
   readonly licence: Licence
   readonly #database: Database
@@ -96,13 +93,13 @@ export class LicenceWatch {
         clock = this.#now().getTime()
       this.#kept = yield* this.#database.atTheDoor((tx) =>
         Effect.gen(function* () {
-          const row = yield* tx.one(licenceTime.hold, { issued: new Date(licence.issued) })
-          if (row === undefined) throw new Error('The database gave nothing back')
+          const row = yield* tx.one(licenceTime.hold, { issued: dateAt(Date.parse(licence.issued)) })
+          if (row === undefined) return yield* Effect.die(new Error('The database gave nothing back'))
           const { issued, latest, ahead } = look(keptFor(licence, keptIn(row)), clock)
           yield* tx.tell(licenceTime.keep, {
-            issued: new Date(issued),
-            latest: new Date(latest),
-            aheadLast: ahead === undefined ? null : new Date(ahead.last),
+            issued: dateAt(issued),
+            latest: dateAt(latest),
+            aheadLast: ahead === undefined ? null : dateAt(ahead.last),
             aheadSeconds: ahead === undefined ? null : ahead.held / 1000,
           })
           return { issued, latest, ahead }

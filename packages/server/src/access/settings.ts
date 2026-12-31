@@ -1,4 +1,4 @@
-import { Effect, Schema } from 'effect'
+import { DateTime, Effect, Schema } from 'effect'
 import type { DatabaseTrouble } from '../store/db/trouble.ts'
 import { isRefusal, refuse, type Refusal } from '@office/core'
 import { accessChange } from '../store/access-change.ts'
@@ -22,7 +22,7 @@ import { untilGone, whyClosed } from './why-closed.ts'
 import { unlessShut } from './why-shut.ts'
 
 type Run<T> = (tx: Transaction, who: Entered) => Effect.Effect<T | Refusal, DatabaseTrouble>
-class Undone extends Schema.TaggedError<Undone>()('Undone', {
+class Undone extends Schema.TaggedError<Undone, { readonly brand: unique symbol }>()('Undone', {
   refusal: Schema.declare((its): its is Refusal => isRefusal(its)),
 }) {}
 const onlyWeb = (who: Entered): Refusal | undefined =>
@@ -151,7 +151,7 @@ export class Settings {
           return refuse('invalid', 'A move has been asked for already. Take that back first')
         const from =
           (yield* tx.one(artifact.anyRestricted, {}))?.any === true
-            ? new Date(at.getTime() + daysForOwners * 86_400_000)
+            ? DateTime.toDateUtc(DateTime.add(DateTime.fromDateUnsafe(at), { days: daysForOwners }))
             : at
         yield* tx.tell(moveOut.ask, { code, from })
         return { from }

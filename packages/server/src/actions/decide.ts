@@ -98,19 +98,20 @@ const approve = Effect.fn('approve')(function* (
         did: JSON.stringify(answer.did ?? { rests: [] }),
       })) !== 1
     )
-      throw new Error('This was decided twice')
+      return yield* Effect.die(new Error('This was decided twice'))
     const change = answer.body['change']
     return finished(typeof change === 'string' ? change : its.id)
   })
-  return yield* Effect.catch(carriedOut, (error) =>
-    error instanceof NeedsPerson || error instanceof NeedsDraft
-      ? Effect.succeed(
-          refuse(
-            'changed_since',
-            'What this would do has changed since it was asked for, so nothing was done. Ask again',
-          ),
-        )
-      : Effect.fail(error),
+  return yield* Effect.catchIf(
+    carriedOut,
+    (error) => error instanceof NeedsPerson || error instanceof NeedsDraft,
+    () =>
+      Effect.succeed(
+        refuse(
+          'changed_since',
+          'What this would do has changed since it was asked for, so nothing was done. Ask again',
+        ),
+      ),
   )
 })
 interface Chosen {

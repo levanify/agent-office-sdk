@@ -1,4 +1,4 @@
-import { Effect } from 'effect'
+import { Clock, DateTime, Effect } from 'effect'
 import { NeedMore } from '../artifacts/signals.ts'
 import { isRefusal, refuse, type actions, type Refusal } from '@office/core'
 import type { Navigation } from '@office/pdf'
@@ -55,7 +55,7 @@ export function pdfSessions() {
     const project = opened.held.file.pdfViewport
     if (opened.type.name !== 'pdf' || project === undefined)
       return refuse('unsupported', 'Choose a PDF for private navigation')
-    const now = Date.now()
+    const now = yield* Clock.currentTimeMillis
     const { organisation_id, person_id, session_id } = call.who
     const key = JSON.stringify([organisation_id, person_id, session_id, id])
     const prior = sessions.at(key, now)
@@ -102,7 +102,7 @@ export function pdfSessions() {
         id,
         session,
         sequence,
-        expires: new Date(until).toISOString(),
+        expires: DateTime.formatIso(DateTime.makeUnsafe(until)),
         status: closing ? 'closed' : 'active',
         screen: { page, zoom, frame, matrix, inverse, canBack: past.length > 0, canForward: future.length > 0 },
       },

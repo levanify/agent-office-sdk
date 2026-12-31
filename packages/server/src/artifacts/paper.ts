@@ -14,7 +14,7 @@ export const paperOf = Effect.fn('paperOf')(function* (
     main = draft?.began_at ?? revision,
     base = { artifact: row.id, revision: main },
     from = yield* work.tx.one(snapshot.before, base)
-  if (from === undefined) throw new Error(`${row.id} has no saved file`)
+  if (from === undefined) return yield* Effect.die(new Error(`${row.id} has no saved file`))
   const its = yield* work.tx.all(change.recorded, { artifact: row.id, branch: 'main', after: from.revision, to: main })
   const more =
       draft === undefined
@@ -22,7 +22,7 @@ export const paperOf = Effect.fn('paperOf')(function* (
         : yield* work.tx.all(change.recorded, { artifact: row.id, branch: draft.draft_id, after: 0, to: revision }),
     changes = [...its, ...more].map((c) => c.recorded)
   if (changes.length !== main - from.revision + (draft === undefined ? 0 : revision))
-    throw new Error(`The history of ${row.id} has a gap`)
+    return yield* Effect.die(new Error(`The history of ${row.id} has a gap`))
   return {
     title: row.title,
     name: `${organisation}/${row.id}/${draft?.draft_id ?? 'main'}`,

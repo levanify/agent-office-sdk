@@ -1,5 +1,5 @@
 import { asPromise } from '../store/together/going.ts'
-import { Effect } from 'effect'
+import { DateTime, Effect } from 'effect'
 import { mergeFiles } from './merge-files.ts'
 import { pdfFiles } from './pdf-files.ts'
 import { isRefusal, placeFrom, refuse, type Refusal, type Role } from '@office/core'
@@ -283,7 +283,7 @@ export class Workbench {
       key = `${name} ${of.revision} ${lost.join(' ')}`
     if (lost.length === 0) return file
     if (this.#without?.key !== key)
-      this.#without = { key, file: file.without(new Set(lost), new Date().toISOString().slice(0, 19)) }
+      this.#without = { key, file: file.without(new Set(lost), DateTime.formatIso(DateTime.nowUnsafe()).slice(0, 19)) }
     return this.#without.file
   }
   #asSeenBy(of: Paper, role: Role): Effect.Effect<OpenFile> {

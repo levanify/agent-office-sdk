@@ -2,19 +2,20 @@ import type { DatabaseTrouble } from '../store/db/trouble.ts'
 import type { Trouble, WorkTrouble } from '../artifacts/trouble.ts'
 import type { People } from '@agent-access/client'
 import {
+  type Action,
+  type ActionKind,
+  type ActionName,
+  type ActionParts,
   byDefault,
   fieldNames,
+  type Fields,
   giving,
   isRefusal,
   issuesIn,
+  ownData,
   readAs,
-  refuse,
-  type Action,
-  type ActionName,
-  type ActionKind,
-  type ActionParts,
-  type Fields,
   type Refusal,
+  refuse,
   type Unread,
 } from '@office/core'
 import { Effect, Result, Schema } from 'effect'
@@ -146,7 +147,7 @@ export function carry<K extends ActionKind, I extends Fields, O extends Fields>(
       const read = readAs(action.input, raw)
       if (Result.isFailure(read)) return refuse('invalid', explain(read.failure, fieldNames(action.input)))
       const input = read.success,
-        { changeId, request, seen, baseRevision: _, reliedOn: __, ...wish } = Schema.decodeUnknownSync(Enveloped)(input)
+        { changeId, request, seen, baseRevision: _, reliedOn: __, ...wish } = ownData(Enveloped)(input)
       return {
         envelope: { changeId, request, seen },
         input,

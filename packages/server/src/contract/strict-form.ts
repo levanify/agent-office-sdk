@@ -1,3 +1,4 @@
+import { ownData } from '@office/core'
 import { Schema } from 'effect'
 
 const Forms = Schema.Struct({ by: Schema.String, forms: Schema.Record(Schema.String, Schema.Array(Schema.String)) })
@@ -33,7 +34,7 @@ export function problemsIn(schema: unknown, value: unknown, at: string): readonl
     required,
     'x-known': known,
     'x-forms': forms,
-  } = Schema.decodeUnknownSync(Described)(schema)
+  } = ownData(Described)(schema)
   if (anyOf !== undefined)
     return anyOf.some((s) => problemsIn(s, value, at).length === 0) ? [] : [`${at} has none of its forms`]
   const its = typeOf(value),
@@ -44,7 +45,7 @@ export function problemsIn(schema: unknown, value: unknown, at: string): readonl
   if (Array.isArray(value))
     return items === undefined ? [] : value.flatMap((v, i) => problemsIn(items, v, `${at}[${i}]`))
   if (its !== 'object' || properties === undefined) return []
-  const fields = Schema.decodeUnknownSync(Fields)(value),
+  const fields = ownData(Fields)(value),
     has = (name: string): boolean => fields[name] !== undefined
   const out = [
     ...(required ?? []).filter((r) => !has(r)).map((r) => `${at}.${r} is missing`),

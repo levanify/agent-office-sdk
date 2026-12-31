@@ -3,6 +3,7 @@ import type { Trouble } from '../artifacts/trouble.ts'
 import { limits } from '../access/limits.data.ts'
 import type { Arrival } from '../access/right-to-change.ts'
 import { reporting } from '../store/db/trouble.ts'
+import { aside } from '../store/together/going.ts'
 import type { Rooms } from './rooms.ts'
 
 export class HeardInTurn {
@@ -35,7 +36,7 @@ export class HeardInTurn {
         }),
       ),
     )
-    Effect.runFork(this.#queue.withPermit(heard))
+    aside(report, this.#queue.withPermit(heard))
   }
   settled(): Effect.Effect<void> {
     return this.#queue.withPermit(Effect.void)

@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import { type Page, type Ask, idIn } from './route.ts'
 import { Effect } from 'effect'
 import type { Trouble } from '../artifacts/trouble.ts'
@@ -45,7 +46,7 @@ export function sharingRoutes(doors: Doors): readonly Page[] {
           const done = yield* perform(desk, { key }, 'share', {
             id,
             change: asked,
-            changeId: `${its.generation}-${crypto.randomUUID()}`,
+            changeId: `${its.generation}-${randomUUID()}`,
           })
           if (isRefusal(done)) return yield* failed(done)
           if (done['status'] !== 'waiting_for_approval') return
@@ -53,7 +54,7 @@ export function sharingRoutes(doors: Doors): readonly Page[] {
             agreed = yield* perform(desk, { key }, 'decide', {
               id: waits,
               decisions: [{ item: waits, choice: 'approve' }],
-              changeId: `${its.generation}-${crypto.randomUUID()}`,
+              changeId: `${its.generation}-${randomUUID()}`,
             })
           if (isRefusal(agreed)) return yield* failed(agreed)
         })

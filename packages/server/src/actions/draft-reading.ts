@@ -1,5 +1,5 @@
 import type { Trouble } from '../artifacts/trouble.ts'
-import { byDefault, isRefusal, refuse, type Refusal } from '@office/core'
+import { byDefault, isRefusal, ownData, type Refusal, refuse } from '@office/core'
 import { Effect, Schema } from 'effect'
 import { mayOpenDraft, notThere } from '../access/roles.ts'
 import type { Elsewhere } from '../artifacts/merged-parts.ts'
@@ -37,13 +37,13 @@ const openTo = Effect.fn('openTo')(function* (
   return new Set(all.flatMap(({ file, about }) => (isRefusal(about) || about.role === undefined ? [] : [file])))
 })
 const placesIn = ({ shown }: ReviewItem | Held): readonly Elsewhere[] =>
-  Schema.decodeUnknownSync(
+  ownData(
     Schema.Struct({
       elsewhere: byDefault(Schema.Array(Schema.Struct({ file: Schema.String, shownAt: Schema.String })), []),
     }),
   )(shown).elsewhere
 export const comesFrom = ({ shown }: ReviewItem | Held): readonly string[] =>
-  Schema.decodeUnknownSync(Schema.Struct({ comesFrom: byDefault(Schema.Array(Schema.String), []) }))(shown).comesFrom
+  ownData(Schema.Struct({ comesFrom: byDefault(Schema.Array(Schema.String), []) }))(shown).comesFrom
 function shownTo(item: ReviewItem | Held, open: ReadonlySet<string>): object {
   const { elsewhere: _all, comesFrom: _from, main, merged, ...rest } = item.shown,
     all = placesIn(item),

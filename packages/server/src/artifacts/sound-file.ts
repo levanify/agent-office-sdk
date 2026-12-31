@@ -11,7 +11,7 @@ interface Leaving {
   readonly revision: number
   readonly faults: readonly Fault[]
 }
-class DamagedFile extends Schema.TaggedError<DamagedFile>()('DamagedFile', {
+class DamagedFile extends Schema.TaggedError<DamagedFile, { readonly brand: unique symbol }>()('DamagedFile', {
   message: Schema.String,
   cause: Schema.optional(Schema.Defect()),
 }) {}

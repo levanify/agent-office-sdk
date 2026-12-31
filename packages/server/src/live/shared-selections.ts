@@ -1,3 +1,4 @@
+import { DateTime } from 'effect'
 import { isRefusal, refuse, type actions, type Change, type PersonHere, type Refusal } from '@office/core'
 import { hasRoom } from '../access/leases.ts'
 import { nameOfFile } from '../artifacts/held.ts'
@@ -140,7 +141,7 @@ export class SharedSelections {
       id: row.id,
       session: next.session,
       sequence: next.sequence,
-      expires: new Date(next.until).toISOString(),
+      expires: DateTime.formatIso(DateTime.makeUnsafe(next.until)),
       revision: held.revision,
       ...(leaving
         ? { status: 'left' }

@@ -19,16 +19,24 @@ export type Shows = typeof Shows.Type
 const Refused = Schema.declare((it): it is Refusal => isRefusal(it)),
   Work = Schema.declare((it): it is Effect.Effect<void> => Effect.isEffect(it))
 
-export class NeedMore extends Schema.TaggedError<NeedMore>()('NeedMore', { wanted: Schema.Array(Wanted) }) {}
-export class NeedsPerson extends Schema.TaggedError<NeedsPerson>()('NeedsPerson', {
+export class NeedMore extends Schema.TaggedError<NeedMore, { readonly brand: unique symbol }>()('NeedMore', {
+  wanted: Schema.Array(Wanted),
+}) {}
+export class NeedsPerson extends Schema.TaggedError<NeedsPerson, { readonly brand: unique symbol }>()('NeedsPerson', {
   shows: Shows,
   based: Schema.String,
   rests: RestsOn,
 }) {}
-export class NeedsDraft extends Schema.TaggedError<NeedsDraft>()('NeedsDraft', { refusal: Refused }) {}
-export class Stopped extends Schema.TaggedError<Stopped>()('Stopped', { refusal: Refused }) {}
-export class NeedsRoom extends Schema.TaggedError<NeedsRoom>()('NeedsRoom', {
+export class NeedsDraft extends Schema.TaggedError<NeedsDraft, { readonly brand: unique symbol }>()('NeedsDraft', {
+  refusal: Refused,
+}) {}
+export class Stopped extends Schema.TaggedError<Stopped, { readonly brand: unique symbol }>()('Stopped', {
+  refusal: Refused,
+}) {}
+export class NeedsRoom extends Schema.TaggedError<NeedsRoom, { readonly brand: unique symbol }>()('NeedsRoom', {
   weight: Schema.Finite,
   refusal: Refused,
 }) {}
-export class NeedsWorker extends Schema.TaggedError<NeedsWorker>()('NeedsWorker', { go: Work }) {}
+export class NeedsWorker extends Schema.TaggedError<NeedsWorker, { readonly brand: unique symbol }>()('NeedsWorker', {
+  go: Work,
+}) {}

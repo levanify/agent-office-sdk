@@ -1,5 +1,4 @@
-import { Schema } from 'effect'
-import { Change, isRefusal, type Context, type RawEdit, type Recorded, type StoredEdit } from '@office/core'
+import { Change, type Context, isRefusal, ownData, type RawEdit, type Recorded, type StoredEdit } from '@office/core'
 import type { Served } from './open-file.ts'
 import { HeldFile } from './held.ts'
 import { movedByBoth, moversOf } from './merge-effects.ts'
@@ -33,7 +32,7 @@ export class Copy {
   #keep(recorded: Recorded): void {
     const at = this.held.revision + 1
     this.held.done(
-      Schema.decodeUnknownSync(Change)({
+      ownData(Change)({
         id: `h_${this.who}${at}`,
         revision: at,
         changeId: `c${at}`,

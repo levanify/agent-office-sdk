@@ -1,21 +1,22 @@
 import type { Trouble } from '../artifacts/trouble.ts'
-import { Effect, Schema } from 'effect'
+import { Effect } from 'effect'
 import {
+  type Attempt,
+  type Change,
   ChangeId,
+  type Context,
+  type EditPrincipal,
   isRefusal,
+  ownData,
+  type Recorded,
+  type Refusal,
   refuse,
   RequestId,
   Revision,
-  UserText,
-  type Attempt,
-  type Change,
-  type Context,
-  type EditPrincipal,
-  type Recorded,
-  type Refusal,
-  type StoredEdit,
   type Settling,
+  type StoredEdit,
   type Touch,
+  UserText,
 } from '@office/core'
 import { artifact } from '../store/artifact.ts'
 import { change as changes } from '../store/change.ts'
@@ -150,19 +151,19 @@ const write = Effect.fn('write')(function* (
   const { held, row, agreed } = opened,
     { who } = work.asking,
     revision = held.revision + 1
-  if (who === undefined) throw new Error('A change needs somebody who makes it')
+  if (who === undefined) return yield* Effect.die(new Error('A change needs somebody who makes it'))
   const change: Change = {
-    id: Schema.decodeUnknownSync(ChangeId)(freshId('h')),
-    revision: Schema.decodeUnknownSync(Revision)(revision),
+    id: ownData(ChangeId)(freshId('h')),
+    revision: ownData(Revision)(revision),
     changeId: plan.author.changeId,
     by: agreed?.id ?? who.person_id,
     byName: agreed?.name ?? who.person,
     via: plan.author.via,
     session: plan.author.connection,
     at: work.world.now().toISOString(),
-    requestId: Schema.decodeUnknownSync(RequestId)(plan.author.request),
-    undoes: (plan.undoes ?? []).map((id) => Schema.decodeUnknownSync(ChangeId)(id)),
-    says: Schema.decodeUnknownSync(UserText)(worded(plan.says)),
+    requestId: ownData(RequestId)(plan.author.request),
+    undoes: (plan.undoes ?? []).map((id) => ownData(ChangeId)(id)),
+    says: ownData(UserText)(worded(plan.says)),
     recorded,
   }
   const { bytes, weight } = written(recorded)
@@ -187,7 +188,8 @@ const write = Effect.fn('write')(function* (
     edited: recorded.edits.length > 0,
     went: packedWays(opened.type.wentIn(recorded)),
   })
-  if (!(yield* keepRevision(work, opened, revision, settledOn))) throw new Error('Another server saved this version')
+  if (!(yield* keepRevision(work, opened, revision, settledOn)))
+    return yield* Effect.die(new Error('Another server saved this version'))
   return change
 })
 

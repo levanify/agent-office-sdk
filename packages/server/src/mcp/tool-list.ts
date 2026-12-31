@@ -1,4 +1,4 @@
-import { giving, byDefault, actions, isPreview, type ActionName } from '@office/core'
+import { type ActionName, actions, byDefault, giving, isPreview, ownData } from '@office/core'
 import type { Entered } from '../access/visitors.ts'
 import { commonEdits, renaming } from '../actions/edit-listing.ts'
 import { publishedAction } from '../contract/published.ts'
@@ -15,7 +15,7 @@ const ActionSchema = giving({
   required: byDefault(Schema.Array(Schema.String), []),
 })
 function withoutPaperwork(name: ActionName, schema: unknown): typeof ActionSchema.Type {
-  const { additionalProperties: _, properties, required, ...rest } = Schema.decodeUnknownSync(ActionSchema)(schema),
+  const { additionalProperties: _, properties, required, ...rest } = ownData(ActionSchema)(schema),
     isAsked = (field: string): boolean => !paperwork.has(field) || (name === 'create' && field === 'changeId')
   return {
     ...rest,

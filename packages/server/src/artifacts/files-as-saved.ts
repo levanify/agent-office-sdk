@@ -64,7 +64,7 @@ export class FilesAsSaved {
       for (const { change } of missed) keep.missed({ key, change, held: its })
       if (held.revision !== target) {
         this.#open.drop(name)
-        throw new Error(`The history of ${row.id} has a gap`)
+        return yield* Effect.die(new Error(`The history of ${row.id} has a gap`))
       }
       held.use(this.#world.now().getTime())
       return { row, role: roleFrom(agreed?.role ?? row.role), held, type, draft, agreed }

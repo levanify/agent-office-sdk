@@ -1,4 +1,4 @@
-import { Effect } from 'effect'
+import { Clock, Effect } from 'effect'
 import type { Trouble } from '../artifacts/trouble.ts'
 import { asUploaded, forTheAddIn, noSignatureHere, ofADraft, shortened, signatureEnded } from './download-notes.ts'
 import { asItArrived, type Made } from './original-file.ts'
@@ -228,7 +228,7 @@ export const download = (inspections = new Shelf<Inspection>({ entries: 100, wei
         ])
         if (input.after?.startsWith('review_') === true) {
           const [key = '', offset] = input.after.split(':'),
-            entry = inspections.at(key, Date.now()),
+            entry = inspections.at(key, yield* Clock.currentTimeMillis),
             start = Number(offset)
           if (entry?.scope !== scope || !Number.isSafeInteger(start) || start < 0 || start >= entry.warnings.length)
             return refuse('changed_since', 'This review has expired or changed. Start the download again')
@@ -367,7 +367,11 @@ export const download = (inspections = new Shelf<Inspection>({ entries: 100, wei
         if (old.length <= mostWarnings) {
           const { organisation } = work.asking,
             expires = Date.parse(issued.expires)
-          inspections.keep(key, { organisation, expires, weight: old.length, value: entry }, Date.now())
+          inspections.keep(
+            key,
+            { organisation, expires, weight: old.length, value: entry },
+            yield* Clock.currentTimeMillis,
+          )
         } else
           return {
             body: { ...body, notCurrent: old.slice(from, from + input.limit), next: String(from + input.limit) },

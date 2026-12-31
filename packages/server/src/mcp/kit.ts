@@ -1,5 +1,5 @@
 import type { KitItem, KitTool } from '@agent-kit/product'
-import { actions, type ActionName } from '@office/core'
+import { type ActionName, actions, ownData } from '@office/core'
 import { Schema } from 'effect'
 import type { Doors } from '../http/doors.ts'
 import type { Tool } from './tool-list.ts'
@@ -26,7 +26,7 @@ const kitOf = (name: ActionName): KitTool => ({
 })
 export const forKit = (tool: Tool) => ({
   ...tool,
-  _meta: { ...Schema.decodeUnknownSync(Meta)(tool['_meta']), kit: kitOf(tool.name) },
+  _meta: { ...ownData(Meta)(tool['_meta']), kit: kitOf(tool.name) },
 })
 export function kitItems(
   name: ActionName,
@@ -34,7 +34,7 @@ export function kitItems(
   types: Doors['types'],
 ): { readonly _meta?: { readonly kit: { readonly items: readonly KitItem[] } } } {
   if (name !== 'search') return {}
-  const files = Schema.decodeUnknownSync(Results)(reply['results']).filter(({ type }) => types.has(type))
+  const files = ownData(Results)(reply['results']).filter(({ type }) => types.has(type))
   const items = files
     .filter(({ id }, index) => files.findIndex((file) => file.id === id) === index)
     .slice(0, mostItems)

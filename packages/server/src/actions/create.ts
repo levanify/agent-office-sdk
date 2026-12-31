@@ -1,13 +1,14 @@
 import type { Trouble } from '../artifacts/trouble.ts'
-import { Effect, Schema } from 'effect'
+import { Effect } from 'effect'
 import {
   actions,
-  type DelimitedInput,
-  type ArtifactKind,
   ArtifactId,
+  type ArtifactKind,
+  type DelimitedInput,
   isRefusal,
-  refuse,
+  ownData,
   type Refusal,
+  refuse,
 } from '@office/core'
 import { reserveBates } from '../artifacts/pdf-bates.ts'
 import { folderNamed, locate, movingThings, type Location } from '../access/location.ts'
@@ -85,7 +86,7 @@ const contentOf = Effect.fn('contentOf')(function* (
             kind: 'copy',
             of: yield* paperOf(work, source),
             role,
-            from: Schema.decodeUnknownSync(ArtifactId)(row.id),
+            from: ownData(ArtifactId)(row.id),
             title: input.title,
           }
         }),

@@ -1,6 +1,6 @@
 import type { Trouble } from '../artifacts/trouble.ts'
-import { Effect, Schema } from 'effect'
-import { ArtifactId, isRefusal, refuse, type Refusal } from '@office/core'
+import { Effect } from 'effect'
+import { ArtifactId, isRefusal, ownData, type Refusal, refuse } from '@office/core'
 import { needs, notThere } from '../access/roles.ts'
 import type { Start } from '../artifacts/begin.ts'
 import type { About, Work } from '../artifacts/keeper.ts'
@@ -85,7 +85,7 @@ export const comparedContent = Effect.fn('comparedContent')(function* (
         kind: 'compared',
         left: yield* paperOf(work, left),
         right: yield* paperOf(work, right),
-        from: Schema.decodeUnknownSync(ArtifactId)(right.row.id),
+        from: ownData(ArtifactId)(right.row.id),
         title,
         author: { id: who.person_id, name: who.person },
       }

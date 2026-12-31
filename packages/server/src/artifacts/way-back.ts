@@ -1,6 +1,6 @@
 import type { Trouble } from '../artifacts/trouble.ts'
-import { Effect, Schema } from 'effect'
-import { ChangeId, type Change, type Recorded, type StoredEdit } from '@office/core'
+import { Effect } from 'effect'
+import { type Change, ChangeId, ownData, type Recorded, type StoredEdit } from '@office/core'
 import { change } from '../store/change.ts'
 import { unpacked, type HeldFile } from './held.ts'
 import type { Work } from './keeper.ts'
@@ -26,8 +26,8 @@ const pastBetween = Effect.fn('pastBetween')(function* (
     })) {
       const { edits, undo, resultsBefore } = unpacked(recorded)
       past.push({
-        id: Schema.decodeUnknownSync(ChangeId)(id),
-        undoes: undoes.map((u) => Schema.decodeUnknownSync(ChangeId)(u)),
+        id: ownData(ChangeId)(id),
+        undoes: undoes.map((u) => ownData(ChangeId)(u)),
         recorded: { edits, undo, resultsBefore },
       })
     }

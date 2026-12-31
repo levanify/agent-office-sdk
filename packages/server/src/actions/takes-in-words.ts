@@ -1,5 +1,5 @@
 import { Schema } from 'effect'
-import { giving, jsonSchema } from '@office/core'
+import { giving, jsonSchema, ownData } from '@office/core'
 
 interface Shape {
   readonly type?: string | readonly string[] | undefined
@@ -47,8 +47,7 @@ const worthAName = 30,
   farthest = 1_000_000,
   mostChoices = 30,
   firstChoices = 14
-const shapeOf = (takes: Schema.Codec<unknown, unknown>): Shape =>
-  Schema.decodeUnknownSync(ShapeForm)(jsonSchema(takes, 'input'))
+const shapeOf = (takes: Schema.Codec<unknown, unknown>): Shape => ownData(ShapeForm)(jsonSchema(takes, 'input'))
 const partsOf = (s: Shape): readonly (readonly [string, Shape])[] => [
   ...Object.entries(s.properties ?? {}),
   ...[...(s.anyOf ?? []), ...(s.oneOf ?? []), ...(s.prefixItems ?? [])].map((x) => ['', x] as const),

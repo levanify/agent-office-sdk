@@ -1,3 +1,4 @@
+import { ownData } from '@office/core'
 import type { DatabaseTrouble } from '../store/db/trouble.ts'
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto'
 import { Effect, Schema } from 'effect'
@@ -54,7 +55,7 @@ export class SingleUse<T> {
       )
       return found === undefined
         ? undefined
-        : Schema.decodeUnknownSync(this.#holds)(JSON.parse(opened(token, this.#kind, found.sealed)))
+        : ownData(Schema.fromJsonString(this.#holds))(opened(token, this.#kind, found.sealed))
     })
   }
 }

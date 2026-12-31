@@ -1,7 +1,15 @@
 import type { HeldFile } from './held.ts'
 import { Stopped } from './signals.ts'
 import type { Trouble } from '../artifacts/trouble.ts'
-import { placeFrom, standing, type EditPrincipal, type Refusal, type Change, type StoredEdit } from '@office/core'
+import {
+  type Change,
+  type EditPrincipal,
+  ownData,
+  placeFrom,
+  type Refusal,
+  standing,
+  type StoredEdit,
+} from '@office/core'
 import { Effect, Schema } from 'effect'
 import { change as changeRows } from '../store/change.ts'
 import type { ReviewItem } from '../store/review-item.ts'
@@ -181,7 +189,7 @@ const reliedIn = Effect.fn('reliedIn')(function* (
     artifact: branch.row.id,
   }))
     if (stands.has(id))
-      for (const [file, places] of Schema.decodeUnknownSync(Relied)(relied ?? []))
+      for (const [file, places] of ownData(Relied)(relied ?? []))
         for (const [place, read] of places) {
           const free =
             layers.find((l) => [undefined, read.mark].includes(l.get(file)?.get(place)?.mark)) ??

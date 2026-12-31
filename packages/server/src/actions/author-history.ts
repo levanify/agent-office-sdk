@@ -1,5 +1,5 @@
 import type { Trouble } from '../artifacts/trouble.ts'
-import { isRefusal, refuse, type Refusal } from '@office/core'
+import { isRefusal, ownData, type Refusal, refuse } from '@office/core'
 import { Effect, Schema } from 'effect'
 import type { About, Work } from '../artifacts/keeper.ts'
 import { lostIn } from '../artifacts/link-states.ts'
@@ -24,7 +24,7 @@ export const authorHistory = Effect.fn('authorHistory')(function* (
   if (since > revision || revision > about.row.revision)
     return refuse('invalid', 'Choose an existing range of revisions')
   const [to, address] =
-    input.after === undefined ? [revision, place] : Schema.decodeUnknownSync(page)(JSON.parse(input.after))
+    input.after === undefined ? [revision, place] : ownData(Schema.fromJsonString(page))(input.after)
   if (!/(?:^|!)\$?[A-Z]{1,3}\$?[1-9][0-9]*$/i.test(address) || address.includes(':'))
     return refuse('invalid', 'Choose one cell, such as Sheet1!A1')
   const after = Math.max(since, to - examined),
@@ -44,7 +44,7 @@ export const authorHistory = Effect.fn('authorHistory')(function* (
           const moved = moves.get(revision)
           return { revision, recorded, ...(moved ? { moved } : {}) }
         })
-        if (steps.length !== to - after) throw Error('Missing workbook history')
+        if (steps.length !== to - after) return yield* Effect.die(new Error('Missing workbook history'))
         const hidden = []
         for (const at of linked ?? []) hidden.push({ revision: at, links: yield* lostIn(work, about, at) })
         return {
@@ -74,19 +74,21 @@ export const authorHistory = Effect.fn('authorHistory')(function* (
   const names = new Map(
     (yield* work.tx.all(person.some, { ids: [...new Set(rows.map((r) => r.person_id))] })).map((p) => [p.id, p.name]),
   )
-  const changes = read.made.changes.map(({ revision, ...cellChange }) => {
-    const row = rows.find((r) => r.revision === revision)
-    if (!row) throw Error('Missing cell author')
-    return {
+  const authors = new Map(rows.map((row) => [row.revision, row])),
+    changes = []
+  for (const { revision, ...cellChange } of read.made.changes) {
+    const row = authors.get(revision)
+    if (row === undefined) return yield* Effect.die(new Error('Missing cell author'))
+    changes.push({
       id: row.id,
       revision,
       by: row.via === 'system' ? 'Agent Office' : (names.get(row.person_id) ?? 'Someone'),
       via: row.via,
       at: row.at.toISOString(),
       cellChange,
-    }
-  })
+    })
+  }
   const { next } = read.made
-  const more = next !== undefined && Schema.decodeUnknownSync(page)(JSON.parse(next))[0] > since
+  const more = next !== undefined && ownData(Schema.fromJsonString(page))(next)[0] > since
   return { revision, body: { changes, ...(more ? { next } : {}) } }
 })

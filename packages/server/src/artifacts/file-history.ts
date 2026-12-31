@@ -35,7 +35,7 @@ export class FileHistory {
         return its
       }
       const from = yield* tx.one(snapshot.before, { artifact: key.artifact, revision })
-      if (from === undefined) throw new Error(`${key.artifact} has no saved file`)
+      if (from === undefined) return yield* Effect.die(new Error(`${key.artifact} has no saved file`))
       const bytes = yield* this.#files.get(key.organisation, from.path),
         missing = yield* this.between(tx, key, from.revision, revision),
         weight = type.weighs(bytes),

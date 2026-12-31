@@ -1,14 +1,15 @@
 import {
-  jsonSchema,
-  taking,
+  type ActionName,
   actions,
-  sessionFor,
   artifactKinds,
   fileKinds,
+  jsonSchema,
+  ownData,
   previewMeaning,
   previewsIn,
   reasons,
-  type ActionName,
+  sessionFor,
+  taking,
 } from '@office/core'
 import { Schema } from 'effect'
 import { problemsIn } from './strict-form.ts'
@@ -83,7 +84,7 @@ function publishedReply(name: ActionName, installed: Installed): unknown {
     if (ast === type.ast)
       return { ...printed, 'x-known': known, description: 'One of ' + known.join(', ') + ', or a word we add later' }
     if (ast !== inObjects || installed.has('pdf')) return printed
-    const { pdf: _, ...properties } = Schema.decodeUnknownSync(Properties)(printed['properties'])
+    const { pdf: _, ...properties } = ownData(Properties)(printed['properties'])
     return { ...printed, properties }
   })
 }

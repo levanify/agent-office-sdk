@@ -6,6 +6,7 @@ import { grant } from '../store/grant.ts'
 import { workspace } from '../store/workspace.ts'
 import { DoorShut, freshId, type Entered, type Transaction } from '../store/together/transaction.ts'
 import { folders } from '../store/together/folders.ts'
+import { answersFor } from './answers-for.ts'
 import { needs, notThere, roleFrom } from './roles.ts'
 
 export interface Location {
@@ -92,18 +93,16 @@ const reasons: Readonly<Record<string, readonly [string, string]>> = {
 }
 const sameName = 'There is a folder with this name already. Capital letters and accents make no difference'
 const badName = 'A folder name has 1 to 100 characters, and no slash'
+const whyNotMoved = (error: unknown): Refusal | undefined => {
+  if (error instanceof DoorShut) {
+    const known = reasons[error.reason]
+    return known === undefined
+      ? undefined
+      : refuse(known[0], error.names === '' ? known[1] : `${known[1]}: ${error.names}`)
+  }
+  if (!(error instanceof DatabaseError)) return undefined
+  if (error.constraint === 'one_name') return refuse('invalid', sameName)
+  return error.constraint === 'folder_name_check' ? refuse('invalid', badName) : undefined
+}
 export const movingThings = <T, E>(go: () => Effect.Effect<T, E>): Effect.Effect<T | Refusal, E> =>
-  Effect.suspend(go).pipe(
-    Effect.catch((error): Effect.Effect<Refusal, E> => {
-      if (error instanceof DoorShut) {
-        const known = reasons[error.reason]
-        if (known !== undefined)
-          return Effect.succeed(refuse(known[0], error.names === '' ? known[1] : `${known[1]}: ${error.names}`))
-      }
-      if (error instanceof DatabaseError && error.constraint === 'one_name')
-        return Effect.succeed(refuse('invalid', sameName))
-      if (error instanceof DatabaseError && error.constraint === 'folder_name_check')
-        return Effect.succeed(refuse('invalid', badName))
-      return Effect.fail(error)
-    }),
-  )
+  Effect.suspend(go).pipe(answersFor(whyNotMoved))

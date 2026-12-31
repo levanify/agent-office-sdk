@@ -1,6 +1,6 @@
 import { isUtf8 } from 'node:buffer'
 import { refuse, type Refusal } from '@office/core'
-import { Schema } from 'effect'
+import { Result, Schema } from 'effect'
 import { limits } from './limits.data.ts'
 
 const quote = 0x22,
@@ -9,7 +9,7 @@ const quote = 0x22,
   startsCode = 0x75,
   opens: readonly number[] = [0x5b, 0x7b],
   closes: readonly number[] = [0x5d, 0x7d],
-  Anything = Schema.Unknown
+  readJson = Schema.decodeUnknownResult(Schema.fromJsonString(Schema.Unknown))
 const isHigh = (code: number): boolean => code >= 0xd800 && code < 0xdc00,
   isLow = (code: number): boolean => code >= 0xdc00 && code < 0xe000
 const codeAt = (bytes: Buffer, at: number): number =>
@@ -49,10 +49,6 @@ export function jsonFrom(bytes: Uint8Array | string): unknown {
       typeof bytes === 'string' ? Buffer.from(bytes) : Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength),
     no = whyNot(all)
   if (no !== undefined) return no
-  try {
-    return Schema.decodeUnknownSync(Anything)(JSON.parse(all.toString('utf8')))
-  } catch (error) {
-    if (error instanceof SyntaxError) return refuse('invalid', 'This is not JSON')
-    throw error
-  }
+  const read = readJson(all.toString('utf8'))
+  return Result.isSuccess(read) ? read.success : refuse('invalid', 'This is not JSON')
 }

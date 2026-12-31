@@ -1,26 +1,27 @@
 import { Stopped } from './signals.ts'
 import type { Trouble } from '../artifacts/trouble.ts'
-import { Effect, Schema } from 'effect'
+import { Effect } from 'effect'
 import {
-  isRefusal,
-  placeFrom,
-  refuse,
+  Address,
+  ArtifactId,
   type Attempt,
   type Context,
-  type Guard,
   type EditPrincipal,
-  type Touch,
-  type PictureCutter,
+  type Guard,
+  type HalfDone,
+  isRefusal,
   type LinkedRange,
+  ownData,
+  type PictureCutter,
+  placeFrom,
   type RawEdit,
   type Recorded,
   type Refusal,
+  refuse,
   type Role,
-  type HalfDone,
   type SettleContext,
+  type Touch,
   type Unsettled,
-  Address,
-  ArtifactId,
 } from '@office/core'
 import { draftFile } from '../store/draft-file.ts'
 import { upload } from '../store/upload.ts'
@@ -88,8 +89,8 @@ export function contextFor(
         : {
             ...value,
             mark: trail?.asLinked(value.mark) ?? value.mark,
-            artifact: Schema.decodeUnknownSync(ArtifactId)(id),
-            address: Schema.decodeUnknownSync(Address)(value.at ?? address),
+            artifact: ownData(ArtifactId)(id),
+            address: ownData(Address)(value.at ?? address),
             revision: source.draft?.began_at ?? source.held.revision,
             ...(since !== undefined && trail?.hasMoved(placeFrom(address), since) === true ? { hasMoved: true } : {}),
           }
