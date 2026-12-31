@@ -43,14 +43,22 @@ export const said = (x) => {
       ? `${said(at.expression)}.${at.argumentExpression.text}`
       : at.getText()
 }
+/** import * as Schema from 'effect/Schema' takes the part Schema, and does not load the others. */
+export const partOfEffect = (n) => {
+  const whole = ts.isImportDeclaration(n) ? n.importClause?.namedBindings : undefined
+  return whole !== undefined && ts.isNamespaceImport(whole)
+    ? /^effect\/([A-Z]\w*)$/.exec(importedFrom(n) ?? '')?.[1]
+    : undefined
+}
 export const isOfEffect = (n, name) =>
   n
     .getSourceFile()
     .statements.some(
       (s) =>
         ts.isImportDeclaration(s) &&
-        importedFrom(s) === 'effect' &&
-        s.importClause?.namedBindings?.elements?.some((e) => e.name.text === name && !e.propertyName),
+        (importedFrom(s) === 'effect'
+          ? s.importClause?.namedBindings?.elements?.some((e) => e.name.text === name && !e.propertyName)
+          : partOfEffect(s) === name && s.importClause.namedBindings.name.text === name),
     )
 /** class Own extends Schema.TaggedError<Own>()('Own', {...}) {} has nothing of its own, so it promises exactly what its parent does. */
 export function isToldError(n, up) {
