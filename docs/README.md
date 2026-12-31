@@ -14,6 +14,7 @@ An SDK that gives a chat application spreadsheets, slide decks and documents tha
 | --- | --- |
 | [status.md](status.md) | What exists, how far is it proven, and what is missing? |
 | [guide/run-it.md](guide/run-it.md), [guide/put-it-in-your-app.md](guide/put-it-in-your-app.md), [guide/agents.md](guide/agents.md) | How do I run it, put it into my own app, and connect an agent? |
+| [guide/use-a-deck-without-a-server.md](guide/use-a-deck-without-a-server.md) | How does one program change and draw a deck, without a server? |
 | [plan.md](plan.md) | What are we building, and why? |
 | [first-version.md](first-version.md), [release-1.md](release-1.md) | Which features are in the first version, what is a preview, and what is left out? |
 | [implementation-plan.md](implementation-plan.md) | How does each part work? |

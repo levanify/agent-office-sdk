@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- A program can draw a slide as PNG or JPEG without `@office/server`. `pagePicture` in `@office/draw` takes the canvas from the caller, and our server draws its pictures with the same function. A [new guide](docs/guide/use-a-deck-without-a-server.md) opens, edits, reads, draws and saves a deck in one short program.
+
 ### Fixed
 
 - A copied slide or slide chart is kept in the same form everywhere. When somebody copied a slide and changed the notes or the chart of the original at once, while a change of somebody else came in, their open page kept the copied part in another form than the server. The words and numbers were right, and nothing was lost.
