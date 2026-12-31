@@ -18,7 +18,7 @@ Office is built with [Effect](https://effect.website) now. Files, databases, set
 
 ### Changed
 
-- An address with a letter written as a code, such as `/v1/%6de`, is answered with 404. Before, it was read as `/v1/me`.
+- The fixed part of an address has to be written plainly: `/v1/%6de` is answered with 404, and was read as `/v1/me` before. IDs may still be written with codes. A code that is broken, such as `/files/100%`, is answered with 404 too, where the app opened before and said that there is no such file.
 - The message for an MCP tool or resource that does not exist no longer begins with "MCP error -32602:". The code is the same. A body that is JSON but no MCP message gets the code -32600 in place of -32700.
 
 ## 0.4.0
