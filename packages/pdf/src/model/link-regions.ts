@@ -1,4 +1,15 @@
-import { oneBy, taking, isAddress, readAs, Amount, lastingText, record, refuse, type Refusal } from '@office/core'
+import {
+  oneBy,
+  taking,
+  isAddress,
+  readAs,
+  Amount,
+  lastingText,
+  record,
+  refuse,
+  type Refusal,
+  ownData,
+} from '@office/core'
 import { Result, Schema } from 'effect'
 import { Target } from './outline.ts'
 import { LinkId } from './links.ts'
@@ -41,6 +52,7 @@ export interface PdfLink {
 }
 const number = coordinate.pipe(Schema.decodeTo(Amount))
 export const Anchor = name.pipe(Schema.decodeTo(lastingText('PdfAnchor', 64)))
+const readAnchor = ownData(Anchor)
 export type Anchor = typeof Anchor.Type
 const Url = web.pipe(Schema.decodeTo(lastingText('PdfUri', 2000)))
 export const SavedRegion = record({
@@ -102,7 +114,7 @@ export function resolveRegion(
     return refuse('invalid', 'Choose a link region inside the visible page')
   let anchor: RegionEdit['anchor'] = null
   if (destination.kind === 'named') {
-    const name = Schema.decodeUnknownSync(Anchor)(destination.name)
+    const name = readAnchor(destination.name)
     const old = state.names.get(name) ?? null
     const after = destination.page === undefined ? old : state.targets[destination.page - 1]
     if (after === null || after === undefined)

@@ -1,4 +1,4 @@
-import { Schema } from 'effect'
+import { ownData } from '@office/core'
 import { attribute, child, childrenOf, element, numberAt, textOf, type Element } from '@office/ooxml'
 import { RichText, type FontChange } from '../model/cell.ts'
 import type { Theme } from '../model/workbook.ts'
@@ -6,6 +6,7 @@ import { plainColour } from '../model/plain-colour.ts'
 import { readColour } from './colours.ts'
 import { readEscaped, writeEscaped } from './escaped-text.ts'
 import { flagIn } from './read-styles.ts'
+const readRichText = ownData(RichText)
 
 export interface FileText {
   readonly text: string
@@ -40,7 +41,7 @@ export function readText(holder: Element, theme: Theme): FileText {
       ...(font === undefined ? {} : { font: readRunFont(font, theme) }),
     }
   })
-  return { text: parts.map((p) => p.text).join(''), rich: Schema.decodeUnknownSync(RichText)(parts) }
+  return { text: parts.map((p) => p.text).join(''), rich: readRichText(parts) }
 }
 
 const flag = (name: string, on: boolean | undefined): Element | undefined => (on === true ? element(name) : undefined)

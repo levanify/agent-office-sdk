@@ -1,6 +1,6 @@
 import { RangePolicy } from './range-policy.ts'
 import { Schema } from 'effect'
-import { Amount, ArtifactId, KeptXml, UserText, listOf, record } from '@office/core'
+import { Amount, ArtifactId, KeptXml, UserText, listOf, record, ownData } from '@office/core'
 import { Pivot } from './pivot-parts.ts'
 import { Area, FontChange, StoredFormula } from './cell.ts'
 import { ColumnKey, DrawingId, RowKey, RuleId, TableId } from './ids.ts'
@@ -310,10 +310,11 @@ export const SheetParts = record({
   oldFormulaRules: Schema.optional(Schema.Boolean),
   codeName: Schema.optional(UserText),
 })
+const readSheetParts = ownData(SheetParts)
 export type SheetParts = typeof SheetParts.Type
 export type SheetPartName = keyof SheetParts
 export const emptyParts = (): SheetParts =>
-  Schema.decodeUnknownSync(SheetParts)({
+  readSheetParts({
     merges: [],
     links: [],
     inputRules: [],

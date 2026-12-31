@@ -1,4 +1,4 @@
-import { oneBy, taking, isRefusal, refuse, type Refusal } from '@office/core'
+import { oneBy, taking, isRefusal, refuse, type Refusal, ownData } from '@office/core'
 import { Schema } from 'effect'
 import { loadFormula } from '../calculator/formula-text.ts'
 import { boxIn } from '../model/boxes.ts'
@@ -10,6 +10,7 @@ import type { WorkbookReader } from '../model/workbook.ts'
 import { readSpot } from '../model/address.ts'
 import { comparisons, Limit, limitsFor, plainFormula, ruleFormula } from './rule-input.ts'
 import type { Located } from './where.ts'
+const readCheckboxValues = ownData(CheckboxValues)
 
 const Title = Schema.optional(Schema.String.check(Schema.isMaxLength(32)))
 const CheckboxValue = Schema.Union([
@@ -104,7 +105,7 @@ export function rulePartsFrom(book: WorkbookReader, at: Located, rule: Allowed):
       const first = choices(book, at, [checkboxText(checked), checkboxText(unchecked)])
       return isRefusal(first)
         ? first
-        : { ...plain, kind: 'list', first, checkbox: Schema.decodeUnknownSync(CheckboxValues)({ checked, unchecked }) }
+        : { ...plain, kind: 'list', first, checkbox: readCheckboxValues({ checked, unchecked }) }
     }
     case 'anything':
       return { ...plain, kind: 'none' }

@@ -1,11 +1,11 @@
-import { Schema } from 'effect'
+import { ownData } from '@office/core'
 import { attribute, childrenOf, element, writeXml, type Element } from '@office/ooxml'
 import { Scenario } from '../model/sheet-parts.ts'
 import type { SheetReader } from '../model/workbook.ts'
 import { readEscaped, writeEscapedName } from './escaped-text.ts'
 import { areaIn, refOf } from './places.ts'
 import type { SheetSource } from './sheet-source.ts'
-const readScenario = Schema.decodeUnknownSync(Scenario)
+const readScenario = ownData(Scenario)
 
 function cellsOf(sheet: SheetReader, scenario: Scenario): readonly Element[] {
   return scenario.inputs.flatMap(({ row, column, value }) => {

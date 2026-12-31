@@ -1,4 +1,4 @@
-import { Schema } from 'effect'
+import { ownData } from '@office/core'
 import { largest } from '../model/extremes.ts'
 import {
   attribute,
@@ -28,6 +28,7 @@ import { areaIn, boxIn, refOf, type View } from './places.ts'
 import { writtenFormula, type FormulaReader } from './read-formulas.ts'
 import { given } from './sheet-source.ts'
 import type { Sheet } from '../model/workbook.ts'
+const ownTable = ownData(Table)
 
 export function readTable(
   tree: Element,
@@ -54,7 +55,7 @@ export function readTable(
     ...given('totalFormula', formula(child(c, 'totalsRowFormula'), i)),
     ...given('formula', formula(child(c, 'calculatedColumnFormula'), i)),
   }))
-  return Schema.decodeUnknownSync(Table)({
+  return ownTable({
     id: `b_${numberAt(tree, 'id') ?? 0}`,
     name: readEscaped(attribute(tree, 'displayName') ?? attribute(tree, 'name') ?? ''),
     area,

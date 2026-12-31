@@ -1,5 +1,5 @@
 import { Schema } from 'effect'
-import { Amount, lastingText, UserText, record, type LastingTextSchema } from '@office/core'
+import { Amount, lastingText, UserText, record, type LastingTextSchema, ownData } from '@office/core'
 
 export const FixedColour: LastingTextSchema<'FixedColour'> = lastingText('FixedColour', 7, /^#[0-9A-F]{6}$/)
 export type FixedColour = typeof FixedColour.Type
@@ -99,6 +99,7 @@ export const CellStyle = record({
   fromFile: Schema.optional(Amount),
   quoted: Schema.optional(Schema.Boolean),
 })
+const readCellStyle = ownData(CellStyle)
 export type CellStyle = typeof CellStyle.Type
 
 export class StyleTable {
@@ -132,7 +133,7 @@ export class StyleTable {
   }
 }
 export const plainStyle = (name = 'Calibri', size = 11): CellStyle =>
-  Schema.decodeUnknownSync(CellStyle)({
+  readCellStyle({
     numberFormat: 'General',
     font: {
       name,

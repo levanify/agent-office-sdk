@@ -1,11 +1,10 @@
-import { Schema } from 'effect'
-import { KeptXml } from '@office/core'
+import { KeptXml, ownData } from '@office/core'
 import { attribute, childrenOf, element, writeXml, type Element, type Relation } from '@office/ooxml'
 import { CellLink, type SheetParts } from '../model/sheet-parts.ts'
 import { areaIn, refOf, type View } from './places.ts'
 import { readEscaped, writeEscaped } from './escaped-text.ts'
 import { given, type SheetSource } from './sheet-source.ts'
-const readCellLink = Schema.decodeUnknownSync(CellLink)
+const readCellLink = ownData(CellLink)
 
 export const keptXml = (e: Element): KeptXml => KeptXml.make(writeXml(e, false))
 export const readMerges = (source: SheetSource): SheetParts['merges'] =>

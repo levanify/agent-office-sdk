@@ -1,5 +1,4 @@
-import { defineEdit, refuse, isRefusal, undoWith, type Edit } from '@office/core'
-import { Schema } from 'effect'
+import { defineEdit, refuse, isRefusal, undoWith, type Edit, ownData } from '@office/core'
 import {
   arrangementReasons,
   arrangeTouches,
@@ -10,6 +9,7 @@ import {
 } from '../../model/page-arrangement.ts'
 import type { FurnitureState } from '../../model/page-furniture.ts'
 import { StampUpdate, WatermarkInput } from '../../model/watermark.ts'
+const readStampUpdate = ownData(StampUpdate)
 type State = FurnitureState & ArrangementState
 export const watermark: Edit<State, State, 'watermark', typeof WatermarkInput.Type, StampUpdate> = defineEdit<
   State,
@@ -33,7 +33,7 @@ export const watermark: Edit<State, State, 'watermark', typeof WatermarkInput.Ty
     if (asset !== null && 'text' in asset && asset.text.trim() === '')
       return refuse('invalid', 'Use visible text for the watermark')
     const before = state.furniture.watermarks.find((item) => item.layer === layer) ?? null
-    return Schema.decodeUnknownSync(StampUpdate)({ layer, before, after: asset === null ? null : input })
+    return readStampUpdate({ layer, before, after: asset === null ? null : input })
   },
   check: ({ furniture }, change) => {
     if (furniture === undefined) return refuse('unsupported', 'Use an editable source PDF')

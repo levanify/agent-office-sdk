@@ -1,4 +1,4 @@
-import { Schema } from 'effect'
+import { ownData } from '@office/core'
 import { FontChange } from '../model/cell.ts'
 import { indexedColours } from '../model/indexed-colours.data.ts'
 import { plainColour } from '../model/plain-colour.ts'
@@ -8,6 +8,13 @@ import { builtInFormats } from './number-formats.data.ts'
 import { badXls } from './xls-container.ts'
 import type { Biff } from './xls-records.ts'
 import { legacyTheme, type LegacyTheme } from './xls-theme.ts'
+const readAlignment = ownData(Alignment)
+const readFont = ownData(Font)
+const readFontChange = ownData(FontChange)
+const readCellStyle = ownData(CellStyle)
+const readColour = ownData(Colour)
+const readFill = ownData(Fill)
+const readBorders = ownData(Borders)
 
 interface Extra {
   readonly colours: ReadonlyMap<number, Colour>
@@ -54,7 +61,7 @@ export function bordersOf(sides: ReturnType<typeof sidesOf>): Borders {
     return kind === 'none' ? {} : { [name]: { kind, ...given('colour', colour) } }
   }
   const diagonal = drawn('diagonal')
-  return Schema.decodeUnknownSync(Borders)({
+  return readBorders({
     ...drawn('left'),
     ...drawn('right'),
     ...drawn('top'),
@@ -65,7 +72,7 @@ export function bordersOf(sides: ReturnType<typeof sidesOf>): Borders {
 }
 export function fillOf(pattern: number, fore: Colour | undefined, back: Colour | undefined): Fill {
   const kind = fills[pattern] ?? 'none'
-  return Schema.decodeUnknownSync(Fill)(
+  return readFill(
     kind === 'none' ? { pattern: kind } : { pattern: kind, ...given('colour', fore), ...given('back', back) },
   )
 }
@@ -80,9 +87,9 @@ export class LegacyStyles {
   readonly #made = new Map<number, CellStyle>()
   #theme: LegacyTheme | undefined
   readonly colour = (index: number): Colour | undefined => {
-    if (index === 64 || index === 65) return Schema.decodeUnknownSync(Colour)({ indexed: index })
+    if (index === 64 || index === 65) return readColour({ indexed: index })
     const rgb = this.#palette[index]
-    return rgb === undefined ? undefined : Schema.decodeUnknownSync(Colour)({ rgb })
+    return rgb === undefined ? undefined : readColour({ rgb })
   }
   take(type: number, body: Biff): void {
     if (type === 0x41e) this.#format(body)
@@ -102,7 +109,7 @@ export class LegacyStyles {
   }
   get normal(): CellStyle {
     const plain = plainStyle()
-    return Schema.decodeUnknownSync(CellStyle)({ ...plain, font: this.#fontAt(0) ?? plain.font })
+    return readCellStyle({ ...plain, font: this.#fontAt(0) ?? plain.font })
   }
   at(index: number): CellStyle {
     const known = this.#made.get(index)
@@ -128,7 +135,7 @@ export class LegacyStyles {
     const font = this.#fontAt(index)
     if (font === undefined) return undefined
     const { name, size, bold, italic, strike, raised: lift, underline: line, colour } = font
-    return Schema.decodeUnknownSync(FontChange)({
+    return readFontChange({
       name,
       size,
       bold,
@@ -156,7 +163,7 @@ export class LegacyStyles {
       flags = body.word(2),
       index = body.word(4),
       name = body.text(16, body.byte(14), (body.byte(15) & 1) !== 0)
-    return Schema.decodeUnknownSync(Font)({
+    return readFont({
       name: name.isWellFormed() && name !== '' ? name : 'Arial',
       size: size >= 1 && size <= 409 ? size : 10,
       bold: body.word(6) >= 600,
@@ -199,7 +206,7 @@ export class LegacyStyles {
         ...((flags & 8) === 0 ? {} : { quoted: true }),
         font: { ...own, ...given('colour', extra?.colours.get(parts.text)), ...given('scheme', extra?.scheme) },
       }
-    if (body.bytes.length < 20) return Schema.decodeUnknownSync(CellStyle)(base)
+    if (body.bytes.length < 20) return readCellStyle(base)
     const aligned = body.word(6),
       indented = body.byte(8),
       sides = sidesOf(body.long(10), body.long(14), this.colour),
@@ -210,9 +217,9 @@ export class LegacyStyles {
         ...sides[part],
         colour: nearer(part, sides[part].colour),
       })
-    return Schema.decodeUnknownSync(CellStyle)({
+    return readCellStyle({
       ...base,
-      alignment: Schema.decodeUnknownSync(Alignment)({
+      alignment: readAlignment({
         across: across[aligned & 7] ?? 'general',
         down: down[(aligned >>> 4) & 7] ?? 'bottom',
         wrap: (aligned & 8) !== 0,
@@ -241,9 +248,9 @@ function closer(body: Biff, at: number): Colour | undefined {
   const kind = body.word(at),
     raw = body.word(at + 2),
     tint = (raw > 32767 ? raw - 65536 : raw) / 32767
-  if (kind === 2) return Schema.decodeUnknownSync(Colour)({ rgb: hexAt(body, at + 4) })
+  if (kind === 2) return readColour({ rgb: hexAt(body, at + 4) })
   if (kind !== 3 || body.long(at + 4) > 11) return undefined
-  return Schema.decodeUnknownSync(Colour)({
+  return readColour({
     theme: body.long(at + 4),
     ...(raw === 0 ? {} : { tint: Math.max(-1, tint) }),
   })

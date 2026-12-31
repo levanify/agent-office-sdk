@@ -1,4 +1,4 @@
-import { Result, Schema } from 'effect'
+import { Result } from 'effect'
 import {
   attribute,
   child,
@@ -11,7 +11,7 @@ import {
   xmlFrom,
   type Element,
 } from '@office/ooxml'
-import { refuse, type Refusal } from '@office/core'
+import { refuse, type Refusal, ownData } from '@office/core'
 import { columnLetters } from '../model/address.ts'
 import { Note } from '../model/sheet-parts.ts'
 import type { Theme } from '../model/workbook.ts'
@@ -19,7 +19,7 @@ import { writeEscaped } from './escaped-text.ts'
 import { areaIn, type View } from './places.ts'
 import { readText, writtenText } from './rich-text.ts'
 import { guidFor, threadRef, type Thread } from './threaded-comments.ts'
-const readNote = Schema.decodeUnknownSync(Note)
+const readNote = ownData(Note)
 
 export const ourName = 'Agent Office'
 const explained =

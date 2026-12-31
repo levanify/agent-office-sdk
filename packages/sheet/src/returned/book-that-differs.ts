@@ -1,4 +1,4 @@
-import { Schema } from 'effect'
+import { ownData } from '@office/core'
 import { same } from '../changing/same.ts'
 import { Step, type Swap } from '../changing/step.ts'
 import { nameKind } from '../changing/list-kinds.ts'
@@ -9,6 +9,7 @@ import type { Compared } from './cells-that-differ.ts'
 import type { Crossing } from './crossing.ts'
 import type { SheetPair } from './structure.ts'
 import type { Taking } from './taking.ts'
+const readStep = ownData(Step)
 
 const isOfExcel = (name: string): boolean => /^_xl(?!nm\.Print)/i.test(name)
 function namesOf(
@@ -54,8 +55,7 @@ export function takeBook(taking: Taking, pairs: readonly SheetPair[], { fromGave
     if (before?.said !== said)
       swaps.push(before === undefined || own === undefined ? { to: name } : { from: before.name, to: name })
   }
-  if (swaps.length > 0)
-    taking.steps([Schema.decodeUnknownSync(Step)({ do: 'names', items: swaps })], 'A change of names')
+  if (swaps.length > 0) taking.steps([readStep({ do: 'names', items: swaps })], 'A change of names')
   const loops = (book: WorkbookReader): object => {
     const { mode, loops: on, loopCount, loopChange, precisionAsShown } = book.calculation
     return { mode, loops: on, precisionAsShown, ...(on ? { loopCount, loopChange } : {}) }
@@ -63,7 +63,7 @@ export function takeBook(taking: Taking, pairs: readonly SheetPair[], { fromGave
   if (!same(loops(gave), loops(came)))
     taking.steps(
       [
-        Schema.decodeUnknownSync(Step)({
+        readStep({
           do: 'calculation',
           from: gave.calculation,
           to: { ...gave.calculation, ...loops(came) },

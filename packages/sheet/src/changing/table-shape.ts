@@ -1,5 +1,5 @@
 import { growing, putGrown, withTables } from './names-that-grow.ts'
-import { isRefusal, record, refuse, UserText, type Refusal } from '@office/core'
+import { isRefusal, record, refuse, UserText, type Refusal, ownData } from '@office/core'
 import { Schema } from 'effect'
 import { readFormula } from '../calculator/formula-text.ts'
 import type { Box } from '../model/address.ts'
@@ -19,6 +19,7 @@ import { releaseRows } from './released-rows.ts'
 import { same } from './same.ts'
 import { renameHeadings, renameTable } from './table-words.ts'
 import { nameOf, spotName, whyProtected, type WhyNot } from './writing.ts'
+const readTable = ownData(Table)
 
 export const tableReasons = [
   'deleted',
@@ -229,7 +230,7 @@ export function putTable(to: Recording, sheetId: SheetId, { id, name, area, head
   if (headings)
     for (const { column, name: next, changes } of named)
       if (changes) to.content(sheetId, area.fromRow, column, { typed: next })
-  const made = Schema.decodeUnknownSync(Table)({
+  const made = readTable({
     firstColumn: false,
     lastColumn: false,
     rowStripes: true,

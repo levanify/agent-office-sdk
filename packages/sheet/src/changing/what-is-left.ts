@@ -1,5 +1,4 @@
-import { Schema } from 'effect'
-import { record, type StoredEdit } from '@office/core'
+import { record, type StoredEdit, ownData } from '@office/core'
 import type { AxisReader, Run } from '../model/axis.ts'
 import { SheetId } from '../model/ids.ts'
 import type { WorkbookReader } from '../model/workbook.ts'
@@ -8,6 +7,8 @@ import { ColumnRuns, countOf, linesOf, RowRuns } from './runs.ts'
 
 const Rows = record({ sheet: SheetId, rows: RowRuns, fill: RowRuns }),
   Columns = record({ sheet: SheetId, columns: ColumnRuns, fill: ColumnRuns })
+const readColumns = ownData(Columns)
+const readRows = ownData(Rows)
 type Spans = readonly (readonly [number, number])[]
 interface Length {
   readonly first: number
@@ -34,25 +35,25 @@ function left<Name extends string>(
 }
 export function whatIsLeft(book: WorkbookReader, edit: StoredEdit): StoredEdit | undefined {
   if (edit.edit === 'deleteRows') {
-    const { sheet: id, rows, fill } = Schema.decodeUnknownSync(Rows)(edit.recorded),
+    const { sheet: id, rows, fill } = readRows(edit.recorded),
       axis = book.sheet(id)?.rows,
       some = axis === undefined ? undefined : left(axis, rows, (spans) => rowRuns(axis, spans))
     return some === undefined
       ? undefined
       : {
           ...edit,
-          recorded: Schema.decodeUnknownSync(Rows)({ sheet: id, rows: some, fill: shortened(fill, countOf(some)) }),
+          recorded: readRows({ sheet: id, rows: some, fill: shortened(fill, countOf(some)) }),
         }
   }
   if (edit.edit === 'deleteColumns') {
-    const { sheet: id, columns, fill } = Schema.decodeUnknownSync(Columns)(edit.recorded),
+    const { sheet: id, columns, fill } = readColumns(edit.recorded),
       axis = book.sheet(id)?.columns,
       some = axis === undefined ? undefined : left(axis, columns, (spans) => columnRuns(axis, spans))
     return some === undefined
       ? undefined
       : {
           ...edit,
-          recorded: Schema.decodeUnknownSync(Columns)({
+          recorded: readColumns({
             sheet: id,
             columns: some,
             fill: shortened(fill, countOf(some)),

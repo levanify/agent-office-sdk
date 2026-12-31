@@ -1,4 +1,4 @@
-import { taking, Amount, defineEdit, isRefusal, placeFrom, record } from '@office/core'
+import { taking, Amount, defineEdit, isRefusal, placeFrom, record, ownData } from '@office/core'
 import { Schema } from 'effect'
 import { SheetName } from '../../changing/inputs.ts'
 import { amount, without, words } from '../../changing/lasting.ts'
@@ -13,6 +13,7 @@ import { View } from '../../model/sheet-parts.ts'
 import { Colour } from '../../model/style.ts'
 import type { WorkbookReader } from '../../model/workbook.ts'
 import { undoable } from '../undo/put-back.ts'
+const readView = ownData(View)
 
 export const setSheetView = defineEdit<WorkbookReader, Workbook>()({
   name: 'setSheetView',
@@ -89,7 +90,7 @@ export const setSheetView = defineEdit<WorkbookReader, Workbook>()({
       to.part(
         id,
         'view',
-        Schema.decodeUnknownSync(View)({
+        readView({
           ...now,
           ...without(view),
           ...(colour === undefined ? {} : { tabColour: colour }),

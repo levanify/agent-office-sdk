@@ -1,4 +1,4 @@
-import { Result, Schema } from 'effect'
+import { Result } from 'effect'
 import { reviewDraft, reviewEdits, reviewCommands } from './review-draft.ts'
 import type { Reviews, ReviewState } from '../model/annotation-review.ts'
 import { drawingCommands, drawingDraft, drawingEdits } from './drawing-draft.ts'
@@ -20,7 +20,7 @@ import { insertedPages, numberedRuns, type PlannedPages } from './inserted-pages
 import type { Edition } from './pdf-draft.ts'
 import { navigationBatch, type NavigationBatch } from './navigation-batch.ts'
 import type { HistoryStep, PdfChange } from '../model/history.ts'
-import { readAs, ChangeId, isRefusal, refuse } from '@office/core'
+import { readAs, ChangeId, isRefusal, refuse, ownData } from '@office/core'
 import type { Context, Refusal, Undo, Prepared } from '@office/core'
 import { replaceText } from '../edits/text/replace-text.ts'
 import { Batch, ReplacePlan, ReplaceQuery, selectHits } from '../model/replacement.ts'
@@ -63,6 +63,12 @@ import type { ObjectFile } from './objects.ts'
 import { readOutline } from './outlines.ts'
 import type { Sheet } from './page-tree.ts'
 import { baseObjects, savePdf } from './save-pdf.ts'
+const readRetarget = ownData(Retarget)
+const readReplacement = ownData(Replacement)
+const readLayerUpdate = ownData(LayerUpdate)
+const readRunUpdate = ownData(RunUpdate)
+const readBatch = ownData(Batch)
+const ownOutline = ownData(Outline)
 
 type Writer = { readonly pageOrder: PlannedPages } & RotationState &
   MarkupState &
@@ -105,7 +111,7 @@ export function draft(
     { targets, slots } = text,
     stories = new Map(text.stories),
     { images, apply: changePlacement } = pictureEdits(text.images)
-  const initial = Schema.decodeUnknownSync(Outline)(
+  const initial = ownOutline(
     data.entries.map(({ title, page, depth }) => ({ title, depth, target: targets[page - 1] })),
   )
   let outline = initial,
@@ -289,7 +295,7 @@ export function draft(
       const result = apply(
         ready,
         base,
-        Schema.decodeUnknownSync(Batch)(ready.recorded).every((update) => update.before === update.after),
+        readBatch(ready.recorded).every((update) => update.before === update.after),
       )
       if (result === base + 1) latestRun = JSON.stringify(parsed.success)
       return result
@@ -303,7 +309,7 @@ export function draft(
       if (base + 1 === revision && latestRun === JSON.stringify(parsed.success)) return revision
       const ready = editText.prepare(state, parsed.success, { ...context, baseRevision: revision })
       if (isRefusal(ready)) return ready
-      const { before, after } = Schema.decodeUnknownSync(RunUpdate)(ready.recorded)
+      const { before, after } = readRunUpdate(ready.recorded)
       const result = apply(ready, base, before === after)
       if (result === base + 1) latestRun = JSON.stringify(parsed.success)
       return result
@@ -319,7 +325,7 @@ export function draft(
       if (base + 1 === revision && latestLayer === key) return revision
       const ready = setLayer.prepare(state, parsed.success, { ...context, baseRevision: revision })
       if (isRefusal(ready)) return ready
-      const { before, after } = Schema.decodeUnknownSync(LayerUpdate)(ready.recorded)
+      const { before, after } = readLayerUpdate(ready.recorded)
       const same = before.next === after.next && before.view === after.view && before.print === after.print
       const result = apply(ready, base, same)
       if (result === base + 1) latestLayer = key
@@ -332,7 +338,7 @@ export function draft(
         return refuse('invalid', 'Choose valid bookmark titles, pages, depths and a revision')
       const ready = setBookmarks.prepare(state, parsed.success.entries, context)
       if (isRefusal(ready)) return ready
-      const { after } = Schema.decodeUnknownSync(Replacement)(ready.recorded)
+      const { after } = readReplacement(ready.recorded)
       return apply(ready, parsed.success.revision, same(after, outline))
     },
     links: links.pageLinks,
@@ -344,7 +350,7 @@ export function draft(
       const { id, target, revision: base } = parsed.success
       const ready = setLinkTarget.prepare(state, { id, target }, context)
       if (isRefusal(ready)) return ready
-      const { before, after } = Schema.decodeUnknownSync(Retarget)(ready.recorded)
+      const { before, after } = readRetarget(ready.recorded)
       return apply(ready, base, before === after)
     },
     undo: () => travel('undo'),

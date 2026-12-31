@@ -1,11 +1,10 @@
-import { Schema } from 'effect'
-import { UserText } from '@office/core'
+import { UserText, ownData } from '@office/core'
 import { oldPictures } from '@office/draw'
 import { columnKey, mostColumns, mostRows, rowKey } from '../model/ids.ts'
 import { Drawing } from '../model/sheet-parts.ts'
 import type { OpenedFile } from './opened-file.ts'
 import { given } from './sheet-source.ts'
-const readDrawing = Schema.decodeUnknownSync(Drawing)
+const readDrawing = ownData(Drawing)
 
 interface Preview {
   readonly part: UserText

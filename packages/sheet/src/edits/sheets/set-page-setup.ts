@@ -1,4 +1,4 @@
-import { taking, defineEdit, isRefusal, listOf, placeFrom, record, refuse } from '@office/core'
+import { taking, defineEdit, isRefusal, listOf, placeFrom, record, refuse, ownData } from '@office/core'
 import { Schema } from 'effect'
 import { SheetName } from '../../changing/inputs.ts'
 import { pageAfter } from '../../changing/page-change.ts'
@@ -11,6 +11,7 @@ import type { Workbook } from '../../model/open-workbook.ts'
 import { Page } from '../../model/sheet-parts.ts'
 import type { WorkbookReader } from '../../model/workbook.ts'
 import { undoable } from '../undo/put-back.ts'
+const readPage = ownData(Page)
 
 const fields = [
   'landscape',
@@ -65,11 +66,7 @@ export const setPageSetup = defineEdit<WorkbookReader, Workbook>()({
     undoable(book, (to) => {
       const wanted = new Set<string>(changes),
         now = to.sheet(sheet).parts.page
-      to.part(
-        sheet,
-        'page',
-        Schema.decodeUnknownSync(Page)(Object.fromEntries(fields.map((f) => [f, wanted.has(f) ? page[f] : now[f]]))),
-      )
+      to.part(sheet, 'page', readPage(Object.fromEntries(fields.map((f) => [f, wanted.has(f) ? page[f] : now[f]]))))
     }),
   example: {
     sheet: 'Revenue',

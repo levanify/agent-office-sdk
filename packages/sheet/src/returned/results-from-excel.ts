@@ -1,4 +1,4 @@
-import { Schema } from 'effect'
+import { ownData } from '@office/core'
 import { calculatorOf } from '../calculator/calculate.ts'
 import type { PlacedCell } from '../calculator/calculate.ts'
 import { Step } from '../changing/step.ts'
@@ -7,7 +7,7 @@ import type { Cell, Scalar } from '../model/cell.ts'
 import type { SheetPair } from './structure.ts'
 import { trioOf } from './parts-that-differ.ts'
 import type { Taking } from './taking.ts'
-const readStep = Schema.decodeUnknownSync(Step)
+const readStep = ownData(Step)
 
 const isNoAnswer = (result: Cell['result']): boolean => result === undefined || result.state === 'missing',
   isNotAvailable = (value: Scalar): boolean => typeof value === 'object' && value?.error === '#N/A'

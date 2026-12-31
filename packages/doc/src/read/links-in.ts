@@ -1,10 +1,10 @@
-import { Schema } from 'effect'
-import { Address, isRefusal, placeFrom, type ArtifactId, type Place } from '@office/core'
+import { Address, isRefusal, placeFrom, type ArtifactId, type Place, ownData } from '@office/core'
 import { asTheyStand, type Link } from '@office/draw'
 import type { DocReader } from '../model/doc.ts'
 import { orderInDocument } from '../model/file-order.ts'
 import { isPageSelection } from './chosen-pages.ts'
 import { nearTo } from './reach.ts'
+const readAddress = ownData(Address)
 
 export interface LinkIn {
   readonly id: string
@@ -26,7 +26,7 @@ const linkIn = (doc: DocReader, l: Link): readonly LinkIn[] => {
           id: l.id,
           shownAt,
           artifact: l.artifact,
-          address: Schema.decodeUnknownSync(Address)(l.address),
+          address: readAddress(l.address),
           sourcePlace: placeFrom(source),
           revision: l.revision,
           mark: l.mark,

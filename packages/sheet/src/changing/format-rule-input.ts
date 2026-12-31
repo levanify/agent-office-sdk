@@ -1,4 +1,4 @@
-import { oneBy, taking, isRefusal, refuse, type Refusal } from '@office/core'
+import { oneBy, taking, isRefusal, refuse, type Refusal, ownData } from '@office/core'
 import { Schema, Struct } from 'effect'
 import { columnLetters } from '../model/address.ts'
 import type { RuleId } from '../model/ids.ts'
@@ -16,6 +16,7 @@ import {
 import { comparisons, Limit, limitFormula, limitsFor, plainFormula, ruleFormula } from './rule-input.ts'
 import { ColourInput, colourOf, LineInput, formatForExcel, whyNotFormat, changeFrom } from './style-input.ts'
 import type { Located } from './where.ts'
+const readFormatRule = ownData(FormatRule)
 
 const Look = taking(
   Struct.map(
@@ -307,7 +308,7 @@ export function ruleFrom(making: Making, rule: RuleInput): FormatRule | Wrong {
   if (isRefusal(parts)) return parts
   if (wrong !== undefined) return wrong
   if (look !== undefined && Object.values(look).every((v) => v === undefined)) return lookMissing()
-  return Schema.decodeUnknownSync(FormatRule)({
+  return readFormatRule({
     formulas: [],
     stops: [],
     ...parts,

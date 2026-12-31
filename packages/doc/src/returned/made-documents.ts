@@ -1,4 +1,3 @@
-import { Schema } from 'effect'
 import {
   Address,
   Amount,
@@ -10,6 +9,7 @@ import {
   type LinkedRange,
   type RawEdit,
   type Recorded,
+  ownData,
 } from '@office/core'
 import { openSnapshot, saveSnapshot } from '../file/snapshot.ts'
 import { readDocument } from '../file/read-document.ts'
@@ -18,6 +18,7 @@ import { fromBase64 } from '../model/base64.ts'
 import type { Doc, DocReader } from '../model/doc.ts'
 import { cameBack } from './came-back.ts'
 import { savedByWord, type Habits } from './word-saves.ts'
+const readAddress = ownData(Address)
 
 const now = '2026-12-18T10:00:00.000Z',
   settling = { now, fresh: 'no' } as const
@@ -36,7 +37,7 @@ export function contextOf(start: string, name = 'One Person'): Context {
       /^Model!C\d+$/.test(address)
         ? {
             artifact: ArtifactId.make(artifact),
-            address: Schema.decodeUnknownSync(Address)(address),
+            address: readAddress(address),
             revision: 4,
             mark: 'm1',
             format: '#,##0.0',

@@ -1,4 +1,4 @@
-import { taking, defineEdit, isRefusal, listOf, placeFrom, record, refuse, UserText } from '@office/core'
+import { taking, defineEdit, isRefusal, listOf, placeFrom, record, refuse, UserText, ownData } from '@office/core'
 import { Schema } from 'effect'
 import { hereOf, spotsIn } from '../../changing/edit-parts.ts'
 import { rowsFreed } from '../../changing/released-rows.ts'
@@ -38,6 +38,7 @@ import { placeOfTable } from '../../model/place.ts'
 import type { WorkbookReader } from '../../model/workbook.ts'
 import { seedFrom } from '../../changing/new-keys.ts'
 import { undoable } from '../undo/put-back.ts'
+const readTableLook = ownData(TableLook)
 
 const Stored = record({
   sheet: SheetId,
@@ -158,7 +159,7 @@ export const setTable = defineEdit<WorkbookReader, Workbook>()({
       ...(at === undefined ? {} : { area: at.area }),
       headings: headings ?? known?.headings ?? true,
       ...(filter === undefined ? {} : { filter }),
-      look: Schema.decodeUnknownSync(TableLook)(
+      look: readTableLook(
         without({ look: style, firstColumn, lastColumn, rowStripes: bandedRows, columnStripes: bandedColumns }),
       ),
       ...(totals === false ? { noTotals: true } : totals === undefined ? {} : { totals: kinds }),

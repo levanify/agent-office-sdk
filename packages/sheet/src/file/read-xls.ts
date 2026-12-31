@@ -1,4 +1,4 @@
-import { Schema } from 'effect'
+import { ownData } from '@office/core'
 import { SheetId } from '../model/ids.ts'
 import { sheetNameProblem } from '../model/sheet-name.ts'
 import { emptyParts } from '../model/sheet-parts.ts'
@@ -13,6 +13,7 @@ import { xlsCalculation } from './xls-calculation.ts'
 import { Biff, records, texts, type Texts } from './xls-records.ts'
 import { readLegacySheet } from './xls-sheet.ts'
 import { LegacyStyles } from './xls-styles.ts'
+const readCalculation = ownData(Calculation)
 
 const mostLetters = 31,
   mostListed = 20
@@ -106,7 +107,7 @@ export function readXls(bytes: Uint8Array, title: string) {
   if (country !== undefined && currencyRegion === undefined)
     note('DOLLAR uses US formatting because this workbook has an unsupported currency region.')
   book.putCalculation(
-    Schema.decodeUnknownSync(Calculation)({
+    readCalculation({
       ...book.calculation,
       date1904,
       precisionAsShown,

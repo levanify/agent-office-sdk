@@ -1,10 +1,12 @@
 import { Schema } from 'effect'
+import { ownData } from './own-data.ts'
 import { Place, record, type Permanent } from './ids.ts'
+const readPlace = ownData(Place)
 
 export type { Place }
 export const placeOf = (...ids: readonly [string & Permanent, ...(string & Permanent)[]]): Place =>
-  Schema.decodeUnknownSync(Place)(ids.join('/'))
-export const placeFrom = (text: string): Place => Schema.decodeUnknownSync(Place)(text)
+  readPlace(ids.join('/'))
+export const placeFrom = (text: string): Place => readPlace(text)
 export const placesIn = (place: Place): readonly string[] => place.split('/')
 
 export type Gap = readonly [Place | 'start', Place | 'end']

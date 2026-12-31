@@ -1,4 +1,4 @@
-import { listOf, Amount, lastingId, lastingText, record } from '@office/core'
+import { listOf, Amount, lastingId, lastingText, record, ownData } from '@office/core'
 import { base64, fromBase64 } from '@office/draw'
 import { Schema } from 'effect'
 import { withinCrop } from './image-geometry.ts'
@@ -14,7 +14,7 @@ const asset = record({ data: encoded, pixels })
 export type Asset = typeof asset.Type
 export function imageAsset(bytes: Uint8Array): Asset | undefined {
   const size = jpegSize(bytes)
-  return size === undefined ? undefined : Schema.decodeUnknownSync(asset)({ data: base64(bytes), pixels: size })
+  return size === undefined ? undefined : ownData(asset)({ data: base64(bytes), pixels: size })
 }
 export function validAsset(value: Asset): boolean {
   const size = jpegSize(fromBase64(value.data))

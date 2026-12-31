@@ -1,8 +1,20 @@
-import { taking, address, Amount, defineEdit, isRefusal, placeFrom, record, refuse, UserText } from '@office/core'
+import {
+  taking,
+  address,
+  Amount,
+  defineEdit,
+  isRefusal,
+  placeFrom,
+  record,
+  refuse,
+  UserText,
+  ownData,
+} from '@office/core'
 import { Schema } from 'effect'
 import { At, noPlace, signed, Words } from '../../changing/margin-asks.ts'
 import { Source, SourceId, type HasMargin, type WritesMargin } from '../../model/margin.ts'
 import { marginUndo } from './put-margin-back.ts'
+const readSource = ownData(Source)
 
 export const citeSource = defineEdit<HasMargin, WritesMargin>()({
   name: 'citeSource',
@@ -35,7 +47,7 @@ export const citeSource = defineEdit<HasMargin, WritesMargin>()({
     if (page !== undefined && upload === undefined)
       return refuse('invalid', 'A page belongs to a file. Name the file too')
     return {
-      source: Schema.decodeUnknownSync(Source)({
+      source: readSource({
         id: SourceId.make(`o_${context.ids.next()}`),
         at: anchor,
         by: who.by,

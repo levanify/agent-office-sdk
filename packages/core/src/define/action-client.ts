@@ -1,4 +1,5 @@
 import { Result as Read, Schema } from 'effect'
+import { ownData } from './own-data.ts'
 import { readAs } from './read-as.ts'
 import { problemWith } from './input-problem.ts'
 import { isRefusal, refuse, type Refusal } from './refusal.ts'
@@ -31,6 +32,7 @@ const Json: Schema.Codec<Json> = Schema.suspend(() =>
   ]),
 )
 const json = Schema.Record(Schema.String, Json)
+const readJson = ownData(json)
 const maximumDepth = 64,
   maximumSeparators = 500_000
 function withinRequestLimits(value: unknown): boolean {
@@ -67,7 +69,7 @@ export function clientFor<D extends Definitions>(definitions: D, send: Transport
     if (Read.isFailure(copy)) return refuse('invalid', 'Supply JSON values for this action')
     return {
       send: async () => {
-        const answer = await send(name, Schema.decodeUnknownSync(json)(copy.success))
+        const answer = await send(name, readJson(copy.success))
         return checkReply<D[N]['reply']>(definition.reply, answer, name)
       },
     }

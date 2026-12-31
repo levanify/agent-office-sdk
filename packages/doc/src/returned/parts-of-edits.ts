@@ -1,8 +1,8 @@
-import { Result, Schema } from 'effect'
-import { readAs, type StoredEdit } from '@office/core'
+import { Result } from 'effect'
+import { readAs, type StoredEdit, ownData } from '@office/core'
 import type { DocReader } from '../model/doc.ts'
 import { markOfTree, Steps } from '../model/steps.ts'
-const readSteps = Schema.decodeUnknownSync(Steps)
+const readSteps = ownData(Steps)
 
 export function halvesOf(_doc: DocReader, edit: StoredEdit): readonly StoredEdit[] | undefined {
   const { steps } = Result.getOrUndefined(readAs(Steps, edit.recorded)) ?? { steps: [] },

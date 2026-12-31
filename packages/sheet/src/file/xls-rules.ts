@@ -1,4 +1,4 @@
-import { Schema } from 'effect'
+import { ownData } from '@office/core'
 import type { Area, StoredFormula } from '../model/cell.ts'
 import { FormatRule, InputRule, RuleStyle } from '../model/sheet-parts.ts'
 
@@ -12,6 +12,9 @@ import type { RuleLook } from './read-styles.ts'
 import { boxesIn8 } from './xls-page.ts'
 import type { Biff } from './xls-records.ts'
 import { bordersOf, sidesOf, underlineOf, type LegacyStyles } from './xls-styles.ts'
+const readRuleStyle = ownData(RuleStyle)
+const readFormatRule = ownData(FormatRule)
+const readInputRule = ownData(InputRule)
 
 const kinds = ['none', 'whole', 'decimal', 'list', 'date', 'time', 'textLength', 'custom'] as const,
   strictness = ['stop', 'warning', 'information'] as const,
@@ -103,7 +106,7 @@ export class LegacyRules {
       return
     }
     this.#inputs.push(
-      Schema.decodeUnknownSync(InputRule)({
+      readInputRule({
         id: `e_${this.#source.number}v${this.#inputs.length}`,
         areas: this.#areas,
         kind,
@@ -137,7 +140,7 @@ export class LegacyRules {
       return
     }
     this.#formats.push(
-      Schema.decodeUnknownSync(FormatRule)({
+      readFormatRule({
         id: `e_${this.#source.number}a${this.#formats.length}`,
         areas: this.#areas,
         priority: this.#formats.length + 1,
@@ -192,9 +195,7 @@ export class LegacyRules {
           ? { pattern, ...given('colour', back ?? front) }
           : { pattern, ...given('colour', front), ...given('back', back) }
     }
-    return Schema.decodeUnknownSync(RuleStyle)(
-      Object.fromEntries(Object.entries(look).filter(([, value]) => value !== undefined)),
-    )
+    return readRuleStyle(Object.fromEntries(Object.entries(look).filter(([, value]) => value !== undefined)))
   }
 }
 function fontIn(body: Biff, at: number, styles: LegacyStyles): Readonly<Record<string, unknown>> {

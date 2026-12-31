@@ -1,5 +1,5 @@
 import { Schema } from 'effect'
-import { Amount, UserText, atOnce, listOf, record, type Steps } from '@office/core'
+import { Amount, UserText, atOnce, listOf, record, type Steps, ownData } from '@office/core'
 import { Margin, StoredMargin } from '@office/draw'
 import { bytesOfText, OfficePackage, packFiles, textOfBytes, unpackFiles, type PackedFile } from '@office/ooxml'
 import { Axis } from '../model/axis.ts'
@@ -57,10 +57,10 @@ const StoredBook = record({
   margin: StoredMargin,
   keptPaths: listOf(UserText),
 })
-const readBook = Schema.decodeUnknownSync(Schema.fromJsonString(StoredBook))
+const readBook = ownData(Schema.fromJsonString(StoredBook))
 type StoredBook = typeof StoredBook.Type
 const StoredTexts = Schema.Array(Schema.String)
-const readTexts = Schema.decodeUnknownSync(Schema.fromJsonString(StoredTexts))
+const readTexts = ownData(Schema.fromJsonString(StoredTexts))
 const files = {
   book: 'book.json',
   cells: 'cells.bin',

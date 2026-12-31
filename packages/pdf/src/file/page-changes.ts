@@ -1,16 +1,16 @@
-import { Schema } from 'effect'
 import { authorWidgets } from './widget-objects.ts'
 import type { FormField } from '../model/form-field.ts'
 import { fillEntries } from './fill-objects.ts'
 import { physicalBoxes } from './physical-boxes.ts'
 import type { ArrangementState, PageEntry } from '../model/page-arrangement.ts'
-import { isRefusal, refuse, type Refusal } from '@office/core'
+import { isRefusal, refuse, type Refusal, ownData } from '@office/core'
 import { base64, fromBase64 } from '@office/draw'
 import { invalid, stale, PagePatch, type PageChange, type Transition } from '../model/page-arrangement.ts'
 import { literal } from './inserted-pages.ts'
 import { writeObjects } from './save-pdf.ts'
 import { reference, unsupported, type ObjectFile, type ObjectBody, type Value, type Dictionary } from './objects.ts'
 import type { Sheet } from './page-tree.ts'
+const readPagePatch = ownData(PagePatch)
 
 interface Updates {
   readonly get: (id: string) => Dictionary | undefined
@@ -204,7 +204,7 @@ function patchOf(bodies: readonly ObjectBody[], entries: ReadonlyMap<number, Uin
     if (!(old instanceof Uint8Array)) return unsupported()
     parts.push({ number: n, from: encoded(old), to: body === null ? null : encoded(body) })
   }
-  return Schema.decodeUnknownSync(PagePatch)({ parts })
+  return readPagePatch({ parts })
 }
 export function arrange(file: ObjectFile, pages: readonly Sheet[], bodies: readonly ObjectBody[], step: Transition) {
   if ('edits' in step) return unsupported()
@@ -232,7 +232,7 @@ export function arrange(file: ObjectFile, pages: readonly Sheet[], bodies: reado
   if (isRefusal(bytes)) return bytes
   return {
     bytes,
-    inverse: Schema.decodeUnknownSync(PagePatch)({
+    inverse: readPagePatch({
       parts: patch.parts.map(({ number, from, to }) => ({ number, from: to, to: from })),
     }),
   }

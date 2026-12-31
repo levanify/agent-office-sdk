@@ -1,5 +1,4 @@
-import { Schema } from 'effect'
-import { Amount, UserText } from '@office/core'
+import { Amount, UserText, ownData } from '@office/core'
 import {
   attribute,
   child,
@@ -18,8 +17,8 @@ import { readColour, writeColour } from './colours.ts'
 import { areaIn, refOf, type View } from './places.ts'
 import { writtenFormula } from './read-formulas.ts'
 import { extensions, given, type SheetSource } from './sheet-source.ts'
-const asColour = Schema.decodeUnknownSync(Colour),
-  readSparkline = Schema.decodeUnknownSync(Sparkline)
+const asColour = ownData(Colour),
+  readSparkline = ownData(Sparkline)
 
 const usualWidth = 0.75
 const marked = [
