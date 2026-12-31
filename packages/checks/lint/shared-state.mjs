@@ -113,13 +113,13 @@ export const sharedState = {
     // What reads: a function, made once. What it gives back is judged apart.
     const reader = (x) =>
       ts.isCallExpression(x) &&
-      /^Schema\.(((de|en)code(?!To$)\w+)|is)$/.test(said(x.expression)) &&
-      from('Schema') !== undefined &&
+      ((said(x.expression) === 'ownData' && from('ownData') !== undefined) ||
+        (/^Schema\.(((de|en)code(?!To$)\w+)|is)$/.test(said(x.expression)) && from('Schema') !== undefined)) &&
       x.arguments.every(safe)
     // One ID, read from a fixed text. What a schema makes of a list or an object could still be changed.
     const parsed = (x) =>
       ts.isCallExpression(x) &&
-      /^Schema\.decode(Unknown)?Sync\([A-Z]\w*\)$/.test(said(x.expression)) &&
+      /^(Schema\.decode(Unknown)?Sync\([A-Z]\w*\)|[A-Z]\w*\.make)$/.test(said(x.expression)) &&
       x.arguments.length === 1 &&
       (isText(x.arguments[0]) || ts.isNumericLiteral(x.arguments[0]))
     // A pattern with g or y remembers where it stopped.
@@ -214,6 +214,10 @@ export const sharedState = {
     'const many = { list: [new Map()] }.list[0]\nexport const f = () => many',
     'const said = `${counter.next()}`\nexport const f = () => said',
     'const rows = Schema.decodeUnknownSync(Rows)([])\nexport const f = () => rows',
+    "import { ownData } from '@office/core'\nconst rows = ownData(Rows)([])\nexport const f = () => rows",
+    "import { ownData } from './rows.ts'\nconst rows = ownData(Rows)\nexport const f = () => rows",
+    'const rows = Rows.make([])\nexport const f = () => rows',
+    'const first = Row.make(makeCache())\nexport const f = () => first',
     [
       'packages/server/src/live/room.ts',
       "import { Effect } from 'effect'\nexport const seen = Effect.succeed(new Map<string, number>())",
@@ -249,6 +253,8 @@ export const sharedState = {
     "import { Schema, SchemaTransformation } from 'effect'\nexport const Low = Schema.String.pipe(Schema.decodeTo(Schema.String, SchemaTransformation.toLowerCase()))",
     "import { Schema, Struct } from 'effect'\nexport const Look = Schema.Struct(Struct.map(Schema.Struct({ bold: Schema.Boolean }).fields, Schema.optional))",
     'export const Row = Schema.Struct({ id: Schema.String })',
+    "import { ownData } from '@office/core'\nconst readRow = ownData(Row)\nexport const f = (stored: unknown) => readRow(stored)",
+    'const zero = Amount.make(0)\nexport const f = () => zero',
     'export const limit = 10 * 1024',
     [
       'packages/server/src/live/room.ts',

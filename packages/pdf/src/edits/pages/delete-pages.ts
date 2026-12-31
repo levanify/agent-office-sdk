@@ -1,7 +1,7 @@
-import { Schema } from 'effect'
-import { defineEdit, isRefusal } from '@office/core'
+import { defineEdit, isRefusal, ownData } from '@office/core'
 import { Remove, Removed, identify, type ArrangementState } from '../../model/page-arrangement.ts'
 import { pageEdit } from '../undo/restore-pages.ts'
+const readRemoved = ownData(Removed)
 export const deletePages = defineEdit<ArrangementState, ArrangementState>()({
   ...pageEdit,
   name: 'deletePages',
@@ -13,7 +13,7 @@ export const deletePages = defineEdit<ArrangementState, ArrangementState>()({
   resolve: (state, input, context) => {
     const pages = identify(state, context)
     if (isRefusal(pages)) return pages
-    return Schema.decodeUnknownSync(Removed)({
+    return readRemoved({
       prior: pages.map(({ id, angle }) => ({ id, angle })),
       ids: input.ids,
       redirect: input.destinationPolicy === 'reject' ? null : input.destinationPolicy.redirect,

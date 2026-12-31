@@ -1,5 +1,4 @@
-import { defineEdit, refuse, isRefusal, undoWith, type Edit } from '@office/core'
-import { Schema } from 'effect'
+import { defineEdit, refuse, isRefusal, undoWith, type Edit, ownData } from '@office/core'
 import {
   arrangementReasons,
   pageProblem,
@@ -9,6 +8,7 @@ import {
   type ArrangementState,
 } from '../../model/page-arrangement.ts'
 import { Furniture, FurnitureUpdate, validateTemplate, type FurnitureState } from '../../model/page-furniture.ts'
+const readFurnitureUpdate = ownData(FurnitureUpdate)
 type State = FurnitureState & ArrangementState
 export const pageFurniture: Edit<State, State, 'pageFurniture', typeof Furniture.Type, FurnitureUpdate> = defineEdit<
   State,
@@ -32,7 +32,7 @@ export const pageFurniture: Edit<State, State, 'pageFurniture', typeof Furniture
     )
     return (
       issue ??
-      Schema.decodeUnknownSync(FurnitureUpdate)({
+      readFurnitureUpdate({
         before: state.furniture.template,
         after: input.header === '' && input.footer === '' ? null : input,
       })

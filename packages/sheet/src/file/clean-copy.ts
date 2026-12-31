@@ -1,6 +1,6 @@
-import { Result, Schema } from 'effect'
+import { Result } from 'effect'
 import { isHiddenDrawing } from '../model/drawing-place.ts'
-import { KeptXml, UserText } from '@office/core'
+import { KeptXml, UserText, ownData } from '@office/core'
 import { Margin, mayOpen, nameForAll, ShownPictures, type PictureCutter } from '@office/draw'
 import {
   attribute,
@@ -26,10 +26,9 @@ import { reading, tokensIn } from '../calculator/formula-tokens.ts'
 import { FormatRule, InputRule, Table, type Drawing, type SheetParts } from '../model/sheet-parts.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { FormulaReads } from './formula-reads.ts'
-const readFormatRule = Schema.decodeUnknownSync(FormatRule),
-  readInputRule = Schema.decodeUnknownSync(InputRule),
-  readTable = Schema.decodeUnknownSync(Table),
-  readUserText = Schema.decodeUnknownSync(UserText)
+const readFormatRule = ownData(FormatRule),
+  readInputRule = ownData(InputRule),
+  readTable = ownData(Table)
 
 const chartParts: ReadonlySet<string> = new Set([
   'mc:AlternateContent',
@@ -57,7 +56,7 @@ const notShown: ReadonlySet<string> = new Set([
   'a:hlinkHover',
 ])
 const pathLike = /^[^\\/]*[\\/].*\.\w{2,5}$|^[A-Za-z]:\\|^\\\\/
-const keptOf = (e: Element): KeptXml => Schema.decodeUnknownSync(KeptXml)(writeXml(e, false))
+const keptOf = (e: Element): KeptXml => KeptXml.make(writeXml(e, false))
 const shownExtras: ReadonlySet<string> = new Set([
   'c15:datalabelsRange',
   'c15:showDataLabelsRange',
@@ -145,18 +144,18 @@ function cleanPicture(
           ),
     [part] = used
   if (tree === undefined || part === undefined || used.length > 1)
-    return { part: readUserText(pictures.of(bytes).path) }
+    return { part: UserText.make(pictures.of(bytes).path) }
   const isPlain = [...everyElement(tree)].every(
     (e) =>
       (attribute(e, 'macro') ?? '') === '' &&
       !e.name.startsWith('mc:') &&
       Object.entries(e.attributes).every(([name, value]) => !name.startsWith('r:') || value === `image:${part}`),
   )
-  return { part: readUserText(part), ...(isPlain ? { kept: keptOf(tree) } : {}) }
+  return { part: UserText.make(part), ...(isPlain ? { kept: keptOf(tree) } : {}) }
 }
 function cleanDrawing(drawing: Drawing, book: WorkbookReader, pictures: ShownPictures): readonly Drawing[] {
   const { kept: _kept, chart: _chart, overlay: _overlay, part: _part, about, ...own } = drawing,
-    rest = { ...own, name: readUserText(nameForAll(own.name)) },
+    rest = { ...own, name: UserText.make(nameForAll(own.name)) },
     said = about === undefined || pathLike.test(about) || nameForAll(about) !== about ? {} : { about },
     bytes = drawing.part === undefined ? undefined : book.keptPart(drawing.part)
   if (drawing.kind === 'chart') {
@@ -308,8 +307,8 @@ function withCleanPictures(
                     : {
                         error: '#VALUE!',
                         picture: {
-                          part: readUserText(pictures.of(bytes).path),
-                          about: pathLike.test(about) || nameForAll(about) !== about ? readUserText('') : about,
+                          part: UserText.make(pictures.of(bytes).path),
+                          about: pathLike.test(about) || nameForAll(about) !== about ? UserText.make('') : about,
                         },
                       },
               },

@@ -1,9 +1,11 @@
-import { Schema } from 'effect'
+import { ownData } from '@office/core'
 import { plainColour } from '../model/plain-colour.ts'
 import { inheritedStyle } from '../model/inherited-style.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { CellStyle, Colour, type Borders, type Line } from '../model/style.ts'
 import { same } from '../changing/same.ts'
+const readColour = ownData(Colour)
+const readCellStyle = ownData(CellStyle)
 
 const sides = ['left', 'right', 'top', 'bottom', 'diagonal'] as const
 const fields = (value: object): ReadonlyMap<string, unknown> => new Map<string, unknown>(Object.entries(value))
@@ -48,11 +50,11 @@ export class Looks {
       }
     for (const name of lettersBefore.keys()) if (fields(after.font).get(name) === undefined) letters.delete(name)
     out.set('font', Object.fromEntries([...letters].filter(([, value]) => value !== undefined)))
-    return Schema.decodeUnknownSync(CellStyle)(Object.fromEntries([...out].filter(([, value]) => value !== undefined)))
+    return readCellStyle(Object.fromEntries([...out].filter(([, value]) => value !== undefined)))
   }
   #plain(book: WorkbookReader, { numberFormat, font, fill, borders, alignment, locked, hidden }: CellStyle): Plain {
     const { scheme: _scheme, colour, ...letters } = font,
-      ink = this.#colour(book, colour) ?? this.#colour(book, Schema.decodeUnknownSync(Colour)({ theme: 1 }))
+      ink = this.#colour(book, colour) ?? this.#colour(book, readColour({ theme: 1 }))
     return {
       numberFormat,
       font: { ...letters, colour: ink },

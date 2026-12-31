@@ -1,5 +1,5 @@
 import { Result, Schema } from 'effect'
-import type { DelimitedOutput, DelimitedInput } from '@office/core'
+import { ownData, type DelimitedOutput, type DelimitedInput } from '@office/core'
 import { notOffice } from '@office/ooxml'
 import { NumberFormats } from '@office/draw'
 import type { Cell } from '../model/cell.ts'
@@ -11,11 +11,14 @@ import { csvRows, csvSeparator, csvText, mustQuote, writtenQuoted, type CsvField
 import { type DecimalMark, decimalMark, guardedText, readsAsValue, valueIn } from './csv-values.ts'
 import { emptyWorkbook } from './empty-workbook.ts'
 import { markedValue, shownText } from './what-leaves.ts'
+const readCellStyle = ownData(CellStyle)
 
 const most = { rows: 1_048_576, columns: 16_384 } as const,
   newline = '\r\n',
   mostFields = 20_000_000
-export class TooFarApart extends Schema.TaggedError<TooFarApart>()('TooFarApart', { message: Schema.String }) {}
+export class TooFarApart extends Schema.TaggedError<TooFarApart, { readonly brand: unique symbol }>()('TooFarApart', {
+  message: Schema.String,
+}) {}
 function selectedMark(settings: DelimitedOutput | undefined): DecimalMark | undefined {
   return settings === undefined ? undefined : { mark: settings.locale === 'de-DE' ? ',' : '.', grouping: true }
 }
@@ -138,7 +141,7 @@ export function readCsv(bytes: Uint8Array, title: string, preferred?: '\t', sett
   const styleFor = (format: string | undefined): number => {
     const known = format === undefined ? 0 : formats.get(format)
     if (known !== undefined || format === undefined) return known ?? 0
-    const made = book.numberOfStyle(Schema.decodeUnknownSync(CellStyle)({ ...plainStyle(), numberFormat: format }))
+    const made = book.numberOfStyle(readCellStyle({ ...plainStyle(), numberFormat: format }))
     formats.set(format, made)
     return made
   }

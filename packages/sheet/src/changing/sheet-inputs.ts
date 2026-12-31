@@ -9,7 +9,7 @@ import { seedFrom } from './new-keys.ts'
 export const Position = Schema.optional(Schema.Int.check(Schema.isGreaterThanOrEqualTo(1))).annotate({
   description: 'Where it stands among the sheets, from 1. Leave it out to put it last',
 })
-export const newSheetId = (ids: Context['ids']): Id => Schema.decodeUnknownSync(SheetId)(`w_${seedFrom(ids)}`)
+export const newSheetId = (ids: Context['ids']): Id => SheetId.make(`w_${seedFrom(ids)}`)
 export function afterPosition(
   book: WorkbookReader,
   position: number | undefined,

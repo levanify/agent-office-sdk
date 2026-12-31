@@ -1,4 +1,3 @@
-import { Schema } from 'effect'
 import { Margin, type Comment, type PictureCutter } from '@office/draw'
 import type { Element } from '@office/ooxml'
 import { Doc, type DocReader } from '../model/doc.ts'
@@ -28,7 +27,7 @@ export function shownDoc(doc: DocReader, { comments, cut, title = doc.title }: S
     shown = new Doc({
       title,
       savedTitle: title,
-      main: Schema.decodeUnknownSync(PartPath)(pathForAll(doc.main)),
+      main: PartPath.make(pathForAll(doc.main)),
       parts,
       originals: new Map(),
       margin: new Margin(),

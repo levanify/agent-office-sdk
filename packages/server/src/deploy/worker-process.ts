@@ -1,19 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { Worker } from 'node:worker_threads'
-import { Schema } from 'effect'
-import { taking, address } from '@office/core'
 import { every } from './lifetime.ts'
-
-const setup = taking({
-  entry: address('file'),
-  gives: Schema.optional(Schema.Unknown),
-  megabytes: Schema.Finite.check(Schema.isGreaterThan(0)),
-})
-const task = taking({
-  name: Schema.String.check(Schema.isMinLength(1)),
-  takes: Schema.Unknown,
-  pdfPages: Schema.optional(Schema.Literal(true)),
-})
+import { setupIn, taskIn } from './worker-messages.ts'
 
 const statusOfLinux = '/proc/self/status'
 function peakWithoutParent(): number | undefined {
@@ -22,7 +10,7 @@ function peakWithoutParent(): number | undefined {
   return kilobytes === undefined ? undefined : Number(kilobytes) * 1024
 }
 function start(input: unknown): void {
-  const { megabytes, entry, gives } = Schema.decodeUnknownSync(setup)(input)
+  const { megabytes, entry, gives } = setupIn(input)
   const ceiling = megabytes * 1024 * 1024
   const check = (): void => {
     const peak = peakWithoutParent() ?? process.resourceUsage().maxRSS * 1024
@@ -33,7 +21,7 @@ function start(input: unknown): void {
   const worker = new Worker(new URL(entry), { workerData: gives })
   process.on('message', (request: unknown) => {
     check()
-    worker.postMessage(Schema.decodeUnknownSync(task)(request))
+    worker.postMessage(taskIn(request))
   })
   worker.on('message', (reply: unknown) => {
     check()

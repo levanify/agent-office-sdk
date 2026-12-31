@@ -1,4 +1,4 @@
-import { listOf, taking, lastingText, record, refuse } from '@office/core'
+import { listOf, taking, lastingText, record, refuse, ownData } from '@office/core'
 import { Schema } from 'effect'
 import { PageSelection } from './page-furniture.ts'
 
@@ -17,8 +17,10 @@ const entry = record({
   label: lastingText('BatesLabel', 33, /^[A-Za-z0-9._-]{0,32}[0-9]$/),
 })
 export const Labels = listOf(entry).check(Schema.isMinLength(1), Schema.isMaxLength(1000))
+const readLabels = ownData(Labels)
 export type Labels = typeof Labels.Type
 export const BatesUpdate = record({ entries: Labels, append: Schema.Boolean })
+const readBatesUpdate = ownData(BatesUpdate)
 export type BatesUpdate = typeof BatesUpdate.Type
 export const formatLabel = (prefix: string, value: number, padding: number) =>
   prefix + String(value).padStart(padding, '0')
@@ -31,7 +33,7 @@ export function allocate(pages: readonly { readonly id: string }[], request: typ
   if (selected !== undefined && selected.size !== targets.length)
     return refuse('deleted', 'A selected page was removed')
   if (targets.length > 1000) return refuse('invalid', 'Choose up to 1,000 pages for Bates numbering')
-  return Schema.decodeUnknownSync(BatesUpdate)({
+  return readBatesUpdate({
     entries: targets.map(({ id }, i) => ({
       id,
       label: formatLabel(request.prefix, request.start + i, request.padding),
@@ -55,11 +57,11 @@ export function applyLabels(current: Labels | undefined, { entries, append }: Ba
   const prior = current ?? []
   if (append) {
     if (prior.length + entries.length > 1000) return refuse('invalid', 'Use at most 1,000 Bates labels in one file')
-    return Schema.decodeUnknownSync(Labels)([...prior, ...entries])
+    return readLabels([...prior, ...entries])
   }
   const removing = new Map(entries.map((item) => [item.id, item.label]))
   const remaining = prior.filter((item) => removing.get(item.id) !== item.label)
   if (prior.length - remaining.length !== entries.length)
     return refuse('changed_since', 'The assigned Bates labels changed')
-  return remaining.length === 0 ? undefined : Schema.decodeUnknownSync(Labels)(remaining)
+  return remaining.length === 0 ? undefined : readLabels(remaining)
 }

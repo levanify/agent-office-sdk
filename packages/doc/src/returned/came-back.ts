@@ -1,4 +1,4 @@
-import { Result, Schema } from 'effect'
+import { Result } from 'effect'
 import {
   readAs,
   defineType,
@@ -12,6 +12,7 @@ import {
   type Refusal,
   type Returning,
   type StoredEdit,
+  ownData,
 } from '@office/core'
 import { damageInWords, everyElement, type Element } from '@office/ooxml'
 import { emptyDocument } from '../file/empty-document.ts'
@@ -41,7 +42,7 @@ import type { Matching } from './matched-blocks.ts'
 import { edgesOf, sectionPairs, sectionPlans } from './section-plans.ts'
 import { settingNotes } from './setting-notes.ts'
 import { blocksOfPairs, vocabularyOf } from './vocabulary.ts'
-const readUserText = Schema.decodeUnknownSync(UserText)
+const readSteps = ownData(Steps)
 
 const taking = defineType<DocReader, Doc>()({
   name: 'document',
@@ -77,8 +78,8 @@ export function cameBack({
     scratch = new OpenArtifact<DocReader, Doc>(taking, snapshot),
     run = new Running(cmp, scratch, {
       ids,
-      author: Schema.decodeUnknownSync(PersonId)('u_office'),
-      authorName: readUserText('Office'),
+      author: PersonId.make('u_office'),
+      authorName: UserText.make('Office'),
       now,
       linked: () => undefined,
       upload: () => undefined,
@@ -113,9 +114,7 @@ function onlyUsed(edits: readonly StoredEdit[], { words }: Comparison): readonly
   }
   const needed = kept.size > 0 || made.steps.some((s) => s.kind === 'part' && told.includes(s.path)),
     steps = made.steps.filter((s) => kept.has(s) || (s.kind !== 'slot' && needed))
-  return steps.length === 0
-    ? rest
-    : [{ ...first, recorded: Schema.decodeUnknownSync(Steps)({ ...made, steps }) }, ...rest]
+  return steps.length === 0 ? rest : [{ ...first, recorded: readSteps({ ...made, steps }) }, ...rest]
 }
 
 function batches(parts: readonly Planned[]): readonly (readonly Planned[])[] {
@@ -163,7 +162,7 @@ class Running {
         steps = these.flatMap((x) => x.made.stored.steps)
       group = []
       if (steps.length === 0) return
-      if (!this.#try([{ edit: 'putBack', version: 1, recorded: Schema.decodeUnknownSync(Steps)({ steps }) }], false)) {
+      if (!this.#try([{ edit: 'putBack', version: 1, recorded: readSteps({ steps }) }], false)) {
         for (const { plan } of these) this.plan(plan)
         return
       }
@@ -202,7 +201,7 @@ class Running {
       this.#edits.push({
         edit: 'putBack',
         version: 1,
-        recorded: Schema.decodeUnknownSync(Steps)({ steps, ...(shown ? { shown: 'to all' } : {}) }),
+        recorded: readSteps({ steps, ...(shown ? { shown: 'to all' } : {}) }),
       })
     this.#anchor(comments)
   }
@@ -226,7 +225,7 @@ class Running {
   #anchor(all: readonly Anchored[]): void {
     const comments = all.flatMap(({ id, at }) => {
       const own = this.#file.reader.margin.comments.find((c) => c.id === id)
-      return own === undefined ? [] : [{ id: own.id, to: { ...own, at: readUserText(at) } }]
+      return own === undefined ? [] : [{ id: own.id, to: { ...own, at: UserText.make(at) } }]
     })
     if (comments.length > 0) this.edit({ edit: 'putMarginBack', version: 1, recorded: { comments } })
   }

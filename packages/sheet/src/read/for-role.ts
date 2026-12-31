@@ -22,7 +22,6 @@ import { plainStyle } from '../model/style.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { cellName } from './places.ts'
 import { seenWith } from './seen-with.ts'
-const readUserText = Schema.decodeUnknownSync(UserText)
 
 export interface CopyOf {
   readonly role: Role
@@ -88,11 +87,11 @@ function shownTo(
   })
   return {
     ...clean,
-    title: readUserText(title ?? book.title),
+    title: UserText.make(title ?? book.title),
     sheets,
     ...foundIn(sheets),
     margin: new Margin({ links, sources, comments: role === 'commenter' ? comments : [] }),
-    outside: book.outside.map(({ number }) => ({ number, name: readUserText('') })),
+    outside: book.outside.map(({ number }) => ({ number, name: UserText.make('') })),
   }
 }
 function leaving(book: WorkbookReader): WorkbookReader {

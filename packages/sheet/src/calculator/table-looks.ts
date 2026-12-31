@@ -1,9 +1,10 @@
-import { Schema } from 'effect'
+import { ownData } from '@office/core'
 import type { Box } from '../model/address.ts'
 import { boxIn } from '../model/boxes.ts'
 import { headingRowsOf } from '../model/pivot-fields.ts'
 import { Colour, type Borders, type CellStyle, type Fill, type Line } from '../model/style.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
+const readColour = ownData(Colour)
 export const insideOf = (box: Box | undefined, row: number, column: number): boolean =>
   box !== undefined && row >= box.fromRow && row <= box.toRow && column >= box.fromColumn && column <= box.toColumn
 
@@ -31,8 +32,7 @@ interface Placed {
   readonly box: Box
   readonly look: TableLook
 }
-const theme = (n: number, tint?: number): Colour =>
-  Schema.decodeUnknownSync(Colour)(tint === undefined ? { theme: n } : { theme: n, tint })
+const theme = (n: number, tint?: number): Colour => readColour(tint === undefined ? { theme: n } : { theme: n, tint })
 const solid = (colour: Colour): Fill => ({ pattern: 'solid', colour })
 const thin = (colour: Colour): Line => ({ kind: 'thin', colour }),
   medium = (colour: Colour): Line => ({ kind: 'medium', colour })

@@ -1,9 +1,10 @@
-import { taking, Amount, defineEdit, placeFrom, record, refuse, UserText } from '@office/core'
+import { taking, Amount, defineEdit, placeFrom, record, refuse, UserText, ownData } from '@office/core'
 import { Schema } from 'effect'
 import { amount, without, words } from '../../changing/lasting.ts'
 import type { Workbook } from '../../model/open-workbook.ts'
 import { Calculation, characterSet, currencyRegion, type WorkbookReader } from '../../model/workbook.ts'
 import { undoable } from '../undo/put-back.ts'
+const readCalculation = ownData(Calculation)
 
 export const setCalculation = defineEdit<WorkbookReader, Workbook>()({
   name: 'setCalculation',
@@ -74,7 +75,7 @@ export const setCalculation = defineEdit<WorkbookReader, Workbook>()({
   touches: () => [{ writes: placeFrom('calculation'), what: 'content' }],
   apply: (book, change) =>
     undoable(book, (to) => {
-      to.calculation(Schema.decodeUnknownSync(Calculation)({ ...book.calculation, ...without(change) }))
+      to.calculation(readCalculation({ ...book.calculation, ...without(change) }))
     }),
   example: { loops: true, loopCount: 100, loopChange: 0.001 },
 })

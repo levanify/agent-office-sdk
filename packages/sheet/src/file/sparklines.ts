@@ -1,5 +1,4 @@
-import { Schema } from 'effect'
-import { Amount, UserText } from '@office/core'
+import { Amount, UserText, ownData } from '@office/core'
 import {
   attribute,
   child,
@@ -18,8 +17,8 @@ import { readColour, writeColour } from './colours.ts'
 import { areaIn, refOf, type View } from './places.ts'
 import { writtenFormula } from './read-formulas.ts'
 import { extensions, given, type SheetSource } from './sheet-source.ts'
-const asColour = Schema.decodeUnknownSync(Colour),
-  readSparkline = Schema.decodeUnknownSync(Sparkline)
+const asColour = ownData(Colour),
+  readSparkline = ownData(Sparkline)
 
 const usualWidth = 0.75
 const marked = [
@@ -42,7 +41,7 @@ function lookFrom(group: Element, index: number): Omit<Sparkline, 'at' | 'source
   return {
     ...(blanks === 'span' || blanks === 'zero' ? { empty: blanks } : {}),
     ...(attribute(group, 'minAxisType') === 'group' && attribute(group, 'maxAxisType') === 'group'
-      ? { group: Schema.decodeUnknownSync(UserText)('saved-' + index) }
+      ? { group: UserText.make('saved-' + index) }
       : {}),
     kind: own === 'line' || own === 'column' ? own : 'stacked',
     ...given('colour', readColour(child(group, 'x14:colorSeries'))),
@@ -61,7 +60,7 @@ function lookFrom(group: Element, index: number): Omit<Sparkline, 'at' | 'source
 }
 const amountAt = (group: Element, name: string): Amount | undefined => {
   const n = numberAt(group, name)
-  return n === undefined ? undefined : Schema.decodeUnknownSync(Amount)(n)
+  return n === undefined ? undefined : Amount.make(n)
 }
 export function readSparklines(source: SheetSource): readonly Sparkline[] {
   return childrenOf(source.extension(extensions.sparklines), 'x14:sparklineGroup').flatMap((group, index) => {

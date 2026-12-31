@@ -1,4 +1,3 @@
-import { Schema } from 'effect'
 import { UserText } from '@office/core'
 import { child, type Element } from '@office/ooxml'
 import { anchorOf, placeAt, type CellPlace } from './address.ts'
@@ -44,8 +43,8 @@ export function movedAnchors(
     const holder = holderOf(at),
       { cell } = placeAt(deck, holder) ?? {},
       stays = cell !== undefined && cellPlace(after, cell) !== undefined,
-      home = stays ? undefined : next(Schema.decodeUnknownSync(UserText)(holder))
-    return home === undefined ? undefined : Schema.decodeUnknownSync(UserText)(`${home}${at.slice(holder.length)}`)
+      home = stays ? undefined : next(UserText.make(holder))
+    return home === undefined ? undefined : UserText.make(`${home}${at.slice(holder.length)}`)
   }
   const next = (at: UserText): UserText | undefined => {
     const { cell, mark } = at.startsWith(`${whole}/`) ? (placeAt(deck, at) ?? {}) : {},

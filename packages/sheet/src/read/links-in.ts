@@ -1,7 +1,6 @@
-import { Schema } from 'effect'
-import { Address, placeFrom, type ArtifactId, type Place } from '@office/core'
+import { Address, placeFrom, type ArtifactId, type Place, ownData } from '@office/core'
 import type { WorkbookReader } from '../model/workbook.ts'
-const readAddress = Schema.decodeUnknownSync(Address)
+const readAddress = ownData(Address)
 
 export interface LinkIn {
   readonly id: string

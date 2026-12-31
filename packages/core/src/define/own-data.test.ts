@@ -1,0 +1,28 @@
+import { Schema } from 'effect'
+import { describe, expect, it } from 'vitest'
+import { UserText } from './ids.ts'
+import { otherForm, ownData } from './own-data.ts'
+import { orTooMuch } from './too-much.ts'
+
+const Row = Schema.Struct({ text: UserText, height: Schema.Finite })
+const readRow = ownData(Row)
+const long = 'a'.repeat(10_000_001)
+
+describe('values of our own that have another form', () => {
+  it('N05 gives back what has the right form, without what the form does not know', () => {
+    expect(readRow({ text: 'Rent', height: 12, seen: true })).toEqual({ text: 'Rent', height: 12 })
+  })
+  it('N05 answers an edit with too long a text in the same way, however the text was read', () => {
+    for (const read of [
+      () => UserText.make(long),
+      () => readRow({ text: long, height: 12 }),
+      () => Schema.decodeUnknownSync(Row)({ text: long, height: 12 }),
+    ])
+      expect(orTooMuch<unknown>(read)).toHaveProperty('refused', 'invalid')
+  })
+  it('N05 stops at a value of another kind, because that is a mistake of ours', () => {
+    expect(() => orTooMuch(() => readRow({ text: 'Rent' }))).toThrow(Error)
+    expect(() => orTooMuch(() => readRow({ text: long, height: 'high' }))).toThrow(Error)
+    expect(otherForm(new Error('The disk is full', { cause: new Error('No space') }))).toBeUndefined()
+  })
+})

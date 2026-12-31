@@ -1,4 +1,4 @@
-import { giving, readAs, listOf, record, type Place, placeFrom, type Recorded } from '@office/core'
+import { giving, readAs, listOf, record, type Place, placeFrom, type Recorded, ownData } from '@office/core'
 import { Result, Schema } from 'effect'
 import { runsOf, type Run } from '../model/axis.ts'
 import { ColumnKey, columnKey, RowKey, rowKey, SheetId } from '../model/ids.ts'
@@ -12,7 +12,7 @@ export const wentFields = () => ({
   parts: listOf(record({ from: Schema.optional(blockFields()), to: Schema.optional(blockFields()) })),
 })
 export const Went = Schema.suspend(() => record(wentFields()))
-const readWent = Schema.decodeUnknownSync(Went)
+const readWent = ownData(Went)
 export type Went = typeof Went.Type
 type Part = Went['parts'][number]
 
@@ -28,6 +28,7 @@ export const backwards = ({ sheet, onto, sorted, parts }: Went): Went => ({
 
 const InUndo = giving({ steps: Schema.Array(giving({ do: Schema.String })) })
 const Ways = Schema.Array(Went)
+const readWaysText = ownData(Schema.fromJsonString(Ways))
 export const wentIn = (recorded: Pick<Recorded, 'edits' | 'undo'>): string | undefined => {
   const ways = waysIn(recorded)
   return ways.length === 0 ? undefined : JSON.stringify(ways)
@@ -154,7 +155,7 @@ interface Lost {
   readonly by: Went
 }
 const stretchesOf = ({ id, revision, undoes, ways }: Happened): readonly Stretch[] =>
-  Schema.decodeUnknownSync(Ways)(JSON.parse(ways)).map((went) => ({
+  readWaysText(ways).map((went) => ({
     id,
     revision,
     undoes: new Set(undoes),
@@ -212,7 +213,7 @@ export function trailOf(
       at:
         lost === undefined
           ? placeFrom(
-              areaName(Schema.decodeUnknownSync(SheetId)(from.sheet), {
+              areaName(SheetId.make(from.sheet), {
                 fromRow: rowKey(from.row),
                 toRow: rowKey(to.row),
                 fromColumn: columnKey(from.column),

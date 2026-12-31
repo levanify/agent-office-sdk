@@ -1,4 +1,3 @@
-import { Schema } from 'effect'
 import {
   idIn,
   lastingId,
@@ -26,7 +25,7 @@ export type TextOffset = LastingNumberOf<'TextOffset'>
 export const textOffset = trusted(TextOffset)
 
 export const readBlockId = (text: string | undefined): BlockId | undefined => idIn(BlockId, 'k_', text)
-export const blockNumbered = (n: number): BlockId => Schema.decodeUnknownSync(BlockId)(`k_${n.toString(36)}`)
+export const blockNumbered = (n: number): BlockId => BlockId.make(`k_${n.toString(36)}`)
 
 export function hashOf(text: string): number {
   let hash = 0x811c9dc5
@@ -36,6 +35,6 @@ export function hashOf(text: string): number {
 export const sharedName = (of: string): string =>
   `${hashOf(of).toString(36)}x${hashOf(`${of.length} ${of}`).toString(36)}`
 export const markOf = (text: string): TextMark =>
-  Schema.decodeUnknownSync(TextMark)(
+  TextMark.make(
     `${text.length.toString(36)}-${hashOf(text).toString(36)}-${hashOf(`${text.length}${text.slice(text.length >> 1)}`).toString(36)}`,
   )

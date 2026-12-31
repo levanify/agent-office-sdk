@@ -1,4 +1,4 @@
-import { Result, Schema } from 'effect'
+import { Result } from 'effect'
 import { readAs, UserText, type Gap, type Place } from '@office/core'
 import { bodyIn } from './shape-body.ts'
 import type { DeckReader } from './deck.ts'
@@ -106,7 +106,7 @@ export interface Anchor {
   readonly mark?: string
 }
 export const anchorOf = (found: Anchor): UserText =>
-  Schema.decodeUnknownSync(UserText)(
+  UserText.make(
     [
       found.slide.id,
       ...(found.notes === true ? ['notes'] : []),

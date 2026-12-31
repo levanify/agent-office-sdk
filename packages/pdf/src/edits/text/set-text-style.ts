@@ -1,5 +1,4 @@
 import { Amount, isRefusal, defineEdit, placeOf, refuse, undoWith, type Edit } from '@office/core'
-import { Schema } from 'effect'
 import { BoxUpdate, sameStory, forWriting, writable, type StoryState } from '../../model/text-box.ts'
 import { Ink, overwrite, SetTextStyle } from '../../model/text-style.ts'
 import { Target } from '../../model/outline.ts'
@@ -44,11 +43,11 @@ export const setTextStyle: Edit<StoryState, StoryState, 'setTextStyle', typeof S
     },
     example: {
       revision: 0,
-      id: Schema.decodeUnknownSync(Target)('p_4g0R'),
-      start: Schema.decodeUnknownSync(Amount)(1),
-      end: Schema.decodeUnknownSync(Amount)(4),
+      id: Target.make('p_4g0R'),
+      start: Amount.make(1),
+      end: Amount.make(4),
       font: 'Courier',
       weight: 'bold',
-      color: Schema.decodeUnknownSync(Ink)('#ff0000'),
+      color: Ink.make('#ff0000'),
     },
   })

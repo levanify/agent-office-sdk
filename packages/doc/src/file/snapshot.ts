@@ -1,9 +1,11 @@
 import { Margin, StoredMargin } from '@office/draw'
 import { bytesOfText, packFiles, readXml, textOfBytes, unpackFiles, writeXml, type PackedFile } from '@office/ooxml'
 import { Schema } from 'effect'
+import { ownData } from '@office/core'
 import { Doc, type DocReader } from '../model/doc.ts'
 import { PartPath } from '../model/ids.ts'
 import type { Part } from '../model/parts.ts'
+const readStoredMargin = ownData(StoredMargin)
 
 const StoredPart = Schema.Struct({
   path: Schema.String,
@@ -21,6 +23,7 @@ const Snapshot = Schema.Struct({
   parts: Schema.Array(StoredPart),
   margin: StoredMargin,
 })
+const readSnapshotText = ownData(Schema.fromJsonString(Snapshot))
 const packedAlready = /^image\/(png|jpeg|gif)|^video\/|^audio\/|\.(sheet|document|presentation)$/
 const byName = (a: { readonly id: string }, b: { readonly id: string }): number =>
   a.id < b.id ? -1 : a.id > b.id ? 1 : 0
@@ -50,7 +53,7 @@ export function saveSnapshot(doc: DocReader): Uint8Array {
     savedTitle: doc.savedTitle,
     main: doc.main,
     parts,
-    margin: Schema.decodeUnknownSync(StoredMargin)({
+    margin: readStoredMargin({
       comments: doc.margin.comments,
       links: doc.margin.links,
       sources: doc.margin.sources,
@@ -60,7 +63,7 @@ export function saveSnapshot(doc: DocReader): Uint8Array {
 }
 export function openSnapshot(bytes: Uint8Array): Doc {
   const files = unpackFiles(bytes),
-    state = Schema.decodeUnknownSync(Snapshot)(JSON.parse(textOfBytes(files.get('document.json') ?? new Uint8Array()))),
+    state = readSnapshotText(textOfBytes(files.get('document.json') ?? new Uint8Array())),
     originals = new Map<string, Uint8Array>()
   const parts = new Map(
     state.parts.map((stored, i): readonly [string, Part] => {

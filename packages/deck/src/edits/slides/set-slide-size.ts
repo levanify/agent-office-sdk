@@ -16,7 +16,6 @@ import { tableIn } from '../../model/table-ids.ts'
 import { resizedTable } from '../../model/table-size.ts'
 import { changes } from '../../model/targets.ts'
 import { asChanges } from '../undo/put-back.ts'
-const readUserText = Schema.decodeUnknownSync(UserText)
 
 const side = Schema.Finite.check(Schema.isGreaterThanOrEqualTo(72), Schema.isLessThanOrEqualTo(4032)).annotate({
   description: 'Slide dimension in points',
@@ -95,7 +94,7 @@ export const setSlideSize = defineEdit<DeckReader, Deck>()({
             root.children.map((node) => (isElement(node) ? (replacements.get(node) ?? node) : node)),
           ),
         )
-        edits.push({ kind: 'partXml', path: readUserText(path), xml: keptXml(moved) })
+        edits.push({ kind: 'partXml', path: UserText.make(path), xml: keptXml(moved) })
       }
     }
     return changes(deck, edits)

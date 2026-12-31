@@ -1,5 +1,4 @@
 import { defineEdit, placeOf, refuse, undoWith, type Edit } from '@office/core'
-import { Schema } from 'effect'
 import {
   ImageId,
   OrderPictures,
@@ -59,5 +58,5 @@ export const imageOrder: Edit<PlacementState, PlacementState, 'imageOrder', type
       state.placements?.apply(update)
       return undoWith(imageOrder, { target: update.target, before: update.after, after: update.before })
     },
-    example: { objects: [Schema.decodeUnknownSync(ImageId)('i_A')], position: 'front' },
+    example: { objects: [ImageId.make('i_A')], position: 'front' },
   })

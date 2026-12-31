@@ -14,6 +14,6 @@ export const rename = defineEdit<DeckReader, Deck>()({
   resolve: (deck, { title }) =>
     title.trim() === ''
       ? refuse('invalid', 'A title cannot be empty')
-      : changes(deck, [{ kind: 'title', title: Schema.decodeUnknownSync(UserText)(title.trim()) }]),
+      : changes(deck, [{ kind: 'title', title: UserText.make(title.trim()) }]),
   example: { title: 'Board update' },
 })

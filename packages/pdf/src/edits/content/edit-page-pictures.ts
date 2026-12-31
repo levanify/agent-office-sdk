@@ -1,4 +1,3 @@
-import { Schema } from 'effect'
 import { defineEdit, isRefusal } from '@office/core'
 import { EditPagePictures, contentOf, editedPictures, type ContentState } from '../../model/content-commands.ts'
 import { PictureId } from '../../model/page-content.ts'
@@ -12,7 +11,7 @@ export const editPagePictures = defineEdit<ContentState, ContentState>()({
   example: {
     revision: 0,
     page: 1,
-    pictures: [{ id: Schema.decodeUnknownSync(PictureId)('g_5x3'), angle: 90, order: 'front' }],
+    pictures: [{ id: PictureId.make('g_5x3'), angle: 90, order: 'front' }],
   },
   resolve: (state, input, context) => {
     const content = contentOf(state, input.revision, context)

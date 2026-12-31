@@ -60,8 +60,9 @@ export function isToldError(n, up) {
   return (
     made.expression.getText() === 'Schema.TaggedError' &&
     made.arguments.length === 0 &&
-    made.typeArguments?.length === 1 &&
-    made.typeArguments[0].getText() === own &&
+    made.typeArguments?.[0]?.getText() === own &&
+    /^(\{ readonly brand: unique symbol \})?$/.test(made.typeArguments[1]?.getText() ?? '') &&
+    made.typeArguments.length < 3 &&
     given.length === 2 &&
     isText(given[0]) &&
     given[0].text === own &&
@@ -178,7 +179,7 @@ export const isView = (x) => ts.isIdentifier(x) && /^(view|writer|deck|book|doc)
 
 /** Something with a licence, such as a typeface, must keep its notice. */
 export const licence = /^\/\*![\s\S]*SPDX-License-Identifier: [\w.-]+[\s\S]*\*\/$/
-const readsUnknown = (x) => /^(readAs|Schema\.(decodeUnknown\w+|is)\(.*\))$/s.test(said(x))
+const readsUnknown = (x) => /^(readAs|(ownData|Schema\.(decodeUnknown\w+|is))\(.*\))$/s.test(said(x))
 /** const read = Schema.decodeUnknownSync(Row), at the top of the same file. So a loop makes its reader once. */
 const isReaderHere = (x) =>
   ts.isIdentifier(x) &&

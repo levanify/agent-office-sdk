@@ -1,10 +1,10 @@
-import { Schema } from 'effect'
-import { KeptXml } from '@office/core'
+import { KeptXml, ownData } from '@office/core'
 import { element, writeXml } from '@office/ooxml'
 import { Protection, protections } from '../model/sheet-parts.ts'
 import type { Workbook } from '../model/open-workbook.ts'
 import type { Structure } from '../model/workbook.ts'
 import type { Biff } from './xls-records.ts'
+const readProtection = ownData(Protection)
 
 type Action = (typeof protections)[number]
 const inBits: readonly Action[] = [
@@ -26,12 +26,12 @@ const inBits: readonly Action[] = [
 ]
 const selecting: readonly Action[] = ['selectLockedCells', 'selectUnlockedCells']
 const protection = (allowed: readonly Action[], password: number): Protection =>
-  Schema.decodeUnknownSync(Protection)({
+  readProtection({
     allowed: protections.filter((one) => allowed.includes(one)),
     ...(password === 0
       ? {}
       : {
-          kept: Schema.decodeUnknownSync(KeptXml)(
+          kept: KeptXml.make(
             writeXml(
               element('sheetProtection', { password: password.toString(16).toUpperCase().padStart(4, '0') }),
               false,

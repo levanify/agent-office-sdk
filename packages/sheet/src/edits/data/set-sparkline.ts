@@ -1,4 +1,4 @@
-import { taking, Amount, defineEdit, isRefusal, listOf, record, refuse } from '@office/core'
+import { taking, Amount, defineEdit, isRefusal, listOf, record, refuse, ownData } from '@office/core'
 import { Schema, Struct } from 'effect'
 import { storeFormula } from '../../calculator/formula-text.ts'
 import { hereOf, within } from '../../changing/edit-parts.ts'
@@ -17,7 +17,7 @@ import { placeOfArea } from '../../model/place.ts'
 import { Sparkline } from '../../model/sheet-parts.ts'
 import type { WorkbookReader } from '../../model/workbook.ts'
 import { undoable } from '../undo/put-back.ts'
-const readSparkline = Schema.decodeUnknownSync(Sparkline)
+const readSparkline = ownData(Sparkline)
 
 const hex = Schema.String.check(Schema.isPattern(/^#[a-fA-F0-9]{6}$/)),
   limit = Schema.optional(Schema.Finite),
@@ -105,9 +105,9 @@ export const setSparkline = defineEdit<WorkbookReader, Workbook>()({
     if (kind !== 'line' && lineWidth !== undefined) return refuse('invalid', 'Only line trends have a width')
     const { negative, ...points } = marks ?? {},
       extra = {
-        ...(least === undefined ? {} : { least: Schema.decodeUnknownSync(Amount)(least) }),
-        ...(most === undefined ? {} : { most: Schema.decodeUnknownSync(Amount)(most) }),
-        ...(lineWidth === undefined ? {} : { width: Schema.decodeUnknownSync(Amount)(lineWidth) }),
+        ...(least === undefined ? {} : { least: Amount.make(least) }),
+        ...(most === undefined ? {} : { most: Amount.make(most) }),
+        ...(lineWidth === undefined ? {} : { width: Amount.make(lineWidth) }),
         ...(backwards === true ? { backwards } : {}),
         ...(negative === undefined ? {} : { negative: inked(negative) }),
         ...(Object.keys(points).length === 0

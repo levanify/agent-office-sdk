@@ -1,11 +1,11 @@
-import { Schema } from 'effect'
-import { Amount, refuse, type Refusal } from '@office/core'
+import { Amount, refuse, type Refusal, ownData } from '@office/core'
 import { fileWidth } from '../model/column-width.ts'
 import { LineSize } from '../model/sheet-parts.ts'
 import { columnRuns } from './column-sizes.ts'
 import type { Sheet } from '../model/workbook.ts'
 import type { View } from './places.ts'
 import { outlineLevels } from './sheet-view.ts'
+const readLineSize = ownData(LineSize)
 
 const below = 0x40
 const right = 0x80
@@ -106,12 +106,12 @@ interface ReadLine {
 }
 export function readLine({ size, isMeasured, level, isHidden, isFolded, style = 0 }: ReadLine): LineSize | undefined {
   if (size === undefined && level === 0 && !isHidden && !isFolded && style === 0) return undefined
-  return Schema.decodeUnknownSync(LineSize)({
+  return readLineSize({
     ...(size === undefined ? {} : { size, ...(isMeasured ? { measured: true } : {}) }),
     hidden: isHidden,
-    level: Schema.decodeUnknownSync(Amount)(level),
+    level: Amount.make(level),
     folded: isFolded,
-    ...(style === 0 ? {} : { style: Schema.decodeUnknownSync(Amount)(style) }),
+    ...(style === 0 ? {} : { style: Amount.make(style) }),
   })
 }
 export function readSummary(sheet: Sheet, flags: number): void {

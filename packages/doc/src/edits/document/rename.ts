@@ -12,6 +12,6 @@ export const rename = defineEdit<DocReader, Doc>()({
   resolve: (doc, { title }, context) =>
     title.trim() === ''
       ? refuse('invalid', 'A title cannot be empty')
-      : new Making(doc, context).steps([{ kind: 'title', title: Schema.decodeUnknownSync(UserText)(title.trim()) }]),
+      : new Making(doc, context).steps([{ kind: 'title', title: UserText.make(title.trim()) }]),
   example: { title: 'Board report' },
 })

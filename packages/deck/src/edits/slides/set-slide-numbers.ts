@@ -34,7 +34,7 @@ export const setSlideNumbers = defineEdit<DeckReader, Deck>()({
       return refuse('invalid', 'Include {n} exactly once in a single line')
     const list: DeckChange[] = []
     if (start !== undefined && String(start) !== deck.tree(deck.main)?.attributes['firstSlideNum'])
-      list.push({ kind: 'firstSlideNumber', value: Schema.decodeUnknownSync(UserText)(String(start)) })
+      list.push({ kind: 'firstSlideNumber', value: UserText.make(String(start)) })
     if (format !== undefined) {
       const edits = footerChanges(deck, { slides, number: format === null ? false : { format } }, context, start)
       if (isRefusal(edits)) return edits

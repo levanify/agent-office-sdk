@@ -1,4 +1,3 @@
-import { Schema } from 'effect'
 import { UserText } from '@office/core'
 import { at, child, elementsOf, numberAt, textOf, withChild, type Element } from '@office/ooxml'
 import { carryLayout } from '../model/carry.ts'
@@ -10,7 +9,6 @@ import { keptXml } from '../model/parts.ts'
 import { alike, sameMeaning } from './same-meaning.ts'
 import type { Upload } from './taken-shape.ts'
 import { differs, over } from './three-way.ts'
-const readUserText = Schema.decodeUnknownSync(UserText)
 
 export function layoutFor(
   { taking, came }: Upload,
@@ -101,7 +99,7 @@ export function takenDesign(upload: Upload): void {
     const brought = parts.bring(over(mine, { ...before, children: before.children }, after))
     changes.push(...brought.changes, {
       kind: 'partXml',
-      path: readUserText(pair.mine),
+      path: UserText.make(pair.mine),
       xml: keptXml(brought.tree),
     })
   }
@@ -133,7 +131,7 @@ export function takenSettings({ taking, gave, came, parts, program }: Upload): v
       [
         {
           kind: 'partXml',
-          path: readUserText(taking.work.main),
+          path: UserText.make(taking.work.main),
           xml: keptXml(withChild(mine, next, order.presentation)),
         },
       ],
@@ -148,7 +146,7 @@ export function takenSettings({ taking, gave, came, parts, program }: Upload): v
           [
             {
               kind: 'firstSlideNumber',
-              ...(first === undefined ? {} : { value: readUserText(first) }),
+              ...(first === undefined ? {} : { value: UserText.make(first) }),
             },
           ],
           'the first slide number',

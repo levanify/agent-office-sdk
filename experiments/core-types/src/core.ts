@@ -9,10 +9,9 @@ const lasting: unique symbol = Symbol('lasting')
 const permanent: unique symbol = Symbol('permanent')
 type Lasting = { readonly [lasting]: true }
 type Id = Lasting & { readonly [permanent]: true }
-type Branded = { readonly [Key in keyof Brand.Brand<'any'>]: object }
-/** These have names that a package can write down when it is built. The marks inside stay private to this file. */
+/** These have names that a package can write down when it is built. The marks inside stay private to this file. The last two fields let an ID name the entries of a list. */
 export type LastingIdOf<Name extends string, Prefix extends string> = `${Prefix}${string}` & Id & Brand.Brand<Name>
-export interface LastingIdSchema<Name extends string, Prefix extends string> extends Schema.Codec<LastingIdOf<Name, Prefix>, string> { readonly '~type.make': string; readonly Iso: string }
+export interface LastingIdSchema<Name extends string, Prefix extends string> extends Schema.Codec<LastingIdOf<Name, Prefix>, string> { readonly '~type.make': LastingIdOf<Name, Prefix>; readonly Iso: LastingIdOf<Name, Prefix> }
 export type LastingText = string & Lasting & Brand.Brand<'UserText'>
 export interface LastingTextSchema extends Schema.Codec<LastingText, string> {}
 export type LastingAmount = number & Lasting & Brand.Brand<'Amount'>
@@ -42,21 +41,21 @@ export type Position = typeof Position.Type
 /** A kind of counting number with a name, such as the number of a series in a chart. It is no ID, so it cannot be recorded. */
 export function counting<const Name extends string>(name: Name): Schema.Codec<number & Brand.Brand<Name>, number>
 export function counting(_name: string): Schema.Codec<number, number> { return Schema.Natural }
-/** The value itself, or an error that stops whoever asked. What may be wrong is read with `decodeUnknownResult`. */
-export const read = <T>(schema: Schema.Codec<T, unknown>, given: unknown): T => fixed(Schema.decodeUnknownSync(schema)(given))
-/** A schema reads, and leaves what it made open to change. So it is closed here, all the way down. */
-function fixed<T>(value: T): T {
-  if (typeof value !== 'object' || value === null || Object.isFrozen(value)) return value
-  Object.freeze(value)
-  Object.values(value).forEach(fixed)
-  return value
-}
 
-/** An object that nobody can change after it is read, and that has no fields we do not know. Use it in place of `Schema.Struct`. */
+/** An object that has no fields we do not know. Use it in place of `Schema.Struct`, which drops them in silence. */
 export const record = <const Fields extends Schema.Struct.Fields>(fields: Fields): Schema.Struct<Fields> => {
   const known = Schema.Struct(fields), others = Schema.String.check(Schema.makeFilter((key) => !Object.hasOwn(fields, key)))
   return known.rebuild(Schema.StructWithRest(known, [Schema.Record(others, Schema.Never)]).ast)
 }
+/** A list by name, such as a width for each column. Every name has to fit `name`. The type is written out, so a package that uses it can be built without showing our private marks. */
+export function named<Name extends string, Value>(name: Schema.Record.Key & Schema.Codec<Name, string>, value: Schema.Codec<Value, unknown>): Schema.Codec<Readonly<Record<Name, Value>>, unknown>
+export function named(name: Schema.Record.Key & Schema.Codec<string, string>, value: Schema.Codec<unknown, unknown>): Schema.Codec<unknown, unknown> {
+  const others = Schema.String.check(Schema.makeFilter((text) => !Schema.is(name)(text)))
+  return Schema.StructWithRest(Schema.Struct({}), [Schema.Record(name, value), Schema.Record(others, Schema.Never)])
+}
+/** Reading makes a copy, and does not freeze it. So whatever is recorded goes through here, all the way down. */
+function frozen<T>(value: T): T { if (typeof value !== 'object' || value === null || Object.isFrozen(value)) return value
+  Object.freeze(value); for (const inside of Object.values(value)) frozen(inside); return value }
 
 export type NonEmpty<T> = readonly [T, ...T[]]
 export const nonEmpty = <S extends Schema.Constraint>(item: S) => Schema.TupleWithRest(Schema.Tuple([item]), [item])
@@ -68,6 +67,8 @@ export function each<T, U>(list: NonEmpty<T>, make: (item: T) => U): NonEmpty<U>
 // ---------------------------------------------------------------- what may be recorded
 // A recorded edit is replayed for years. It may hold lasting values and fixed words, however deep they sit. An object whose fields nobody named could hold anything, so it is refused.
 type Names<T> = Exclude<keyof T, symbol>
+/** Something with a name of its own that is not marked as lasting: a position, an address, or a kind that somebody made elsewhere. */
+type Branded = { readonly [Key in keyof Brand.Brand<'any'>]: object }
 /** A fixed word, and not a pattern such as `R${number}` or a string of any kind. */
 type Fixed<T extends string | number> = {} extends Record<T, 1> ? false : true
 /** The names in a record are recorded too, so an address is no better there than as a value. */
@@ -98,7 +99,7 @@ type Changeable<T> =
   : T extends object ? ([Names<T>] extends [never] ? true : { [K in Names<T>]: T[K] extends (...args: never[]) => unknown ? Changeable<T[K]>
       : Same<Pick<T, K>, Readonly<Pick<T, K>>> extends true ? Changeable<T[K]> : true }[Names<T>])
   : false
-type MustBeReadonly<T> = true extends Changeable<T> ? { readonly 'This must be readonly all the way down, or someone could change the file through it. Use record() and Schema.Array': never } : unknown
+type MustBeReadonly<T> = true extends Changeable<T> ? { readonly 'This must be readonly all the way down, or someone could change the file through it. Use record()': never } : unknown
 
 // ---------------------------------------------------------------- refusals
 class Refused<R extends string> { readonly refused: R; readonly message: string; constructor(refused: R, message: string) { this.refused = refused; this.message = message } }
@@ -111,7 +112,7 @@ export function neverHappens(value: never): never { throw new Error(`Unhandled c
 /** A place that stays true when rows move. Made from an ID, never from an address. */
 export type Place = string & Brand.Brand<'Place'>
 const Place = Schema.String.pipe(Schema.brand('Place'))
-export const placeOf = (id: string & Id): Place => read(Place, id)
+export const placeOf = (id: string & Id): Place => Schema.decodeUnknownSync(Place)(id)
 /** Between two rows, where something new can go. */
 export type Gap = readonly [Place | 'start', Place | 'end']
 /** `meaning` is what makes 5 mean five million dollars in 2026: the unit, the currency, the scale and the headings. */
@@ -208,10 +209,11 @@ function parts<Reader, Writer extends Reader, Name extends string, Stored, Reaso
   const confirm = (state: Reader, recorded: unknown): Prepared<Writer> | Refusal<string> => {
     const stored = Schema.decodeUnknownResult(d.stored)(recorded)
     if (Result.isFailure(stored)) return refuse('invalid', stored.failure.message)
-    const edit = fixed(stored.success)
-    return d.check(state, edit) ?? new PreparedEdit(d.name, edit, d.touches(state, edit), (file) => d.check(file, edit) ?? d.apply(file, edit))
+    const said = frozen(stored.success)
+    return d.check(state, said) ?? new PreparedEdit(d.name, said, d.touches(state, said), (file) => d.check(file, said) ?? d.apply(file, said))
   }
-  return [d.name, d.version, confirm, (file, recorded) => d.apply(file, read(d.stored, recorded)), (recorded) => read(d.stored, recorded)]
+  const own = (recorded: unknown): Stored => frozen(Schema.decodeUnknownSync(d.stored)(recorded))
+  return [d.name, d.version, confirm, (file, recorded) => d.apply(file, own(recorded)), own]
 }
 export function defineEdit<Reader, Writer extends Reader>() {
   return <const Name extends string, Input, Stored, const Reason extends string = never>(
@@ -221,7 +223,7 @@ export function defineEdit<Reader, Writer extends Reader>() {
     return new FinishedEdit(step, d.role, d.refuses, (state, raw, context) => {
       const input = Schema.decodeUnknownResult(d.input)(raw)
       if (Result.isFailure(input)) return refuse('invalid', input.failure.message)
-      const resolved = d.resolve(state, fixed(input.success), context)
+      const resolved = d.resolve(state, frozen(input.success), context)
       return resolved instanceof Refused ? resolved : confirm(state, resolved)      // checked before it is judged, recorded or applied
     })
   }

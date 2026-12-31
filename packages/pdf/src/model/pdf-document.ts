@@ -9,7 +9,7 @@ import type { ArrangementState } from './page-arrangement.ts'
 import type { LayerState } from './layers.ts'
 import type { RegionState } from './link-regions.ts'
 import type { LinkState } from './links.ts'
-import { taking, isRefusal, UserText } from '@office/core'
+import { taking, isRefusal, UserText, ownData } from '@office/core'
 import { Margin, type HasMargin } from '@office/draw'
 import { Schema } from 'effect'
 import type { OutlineState } from './outline.ts'
@@ -22,8 +22,9 @@ const manifest = taking({
   pages: Schema.Int.check(Schema.isGreaterThan(0), Schema.isLessThanOrEqualTo(pageLimit)),
   fields: Schema.optional(Schema.Literal(true)),
 })
+const readManifestText = ownData(Schema.fromJsonString(manifest))
 const snapshotText = (pages: number, fields = false): string =>
-  JSON.stringify(Schema.decodeUnknownSync(manifest)(fields ? { pages, fields: true } : { pages }))
+  JSON.stringify(ownData(manifest)(fields ? { pages, fields: true } : { pages }))
 export function pageManifest(pages: number, fields = false) {
   return Uint8Array.from(snapshotText(pages, fields), (letter) => letter.charCodeAt(0))
 }
@@ -52,11 +53,11 @@ export interface PdfDocument
 export function openManifest(snapshot: Uint8Array): PdfDocument {
   if (snapshot.length > snapshotText(pageLimit, true).length) throw Error('Oversized PDF page manifest')
   const text = String.fromCharCode(...snapshot)
-  const { pages, fields } = Schema.decodeUnknownSync(manifest)(JSON.parse(text))
+  const { pages, fields } = readManifestText(text)
   if (text !== snapshotText(pages, fields)) throw Error('Invalid PDF page manifest')
   const anchorFor = (address: string) => {
     const request = pdfPageAt(address)
-    return isRefusal(request) || request.page > pages ? undefined : Schema.decodeUnknownSync(UserText)(address)
+    return isRefusal(request) || request.page > pages ? undefined : UserText.make(address)
   }
   return { ...(fields ? { hasFields: true } : {}), count: pages, margin: new Margin(), anchorFor, addressOf: anchorFor }
 }

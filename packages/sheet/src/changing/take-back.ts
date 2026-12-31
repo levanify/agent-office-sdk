@@ -1,5 +1,4 @@
-import { Schema } from 'effect'
-import { Amount, UserText } from '@office/core'
+import { Amount, UserText, ownData } from '@office/core'
 import { loadFormula } from '../calculator/formula-text.ts'
 import { Axis } from '../model/axis.ts'
 import type { Cell } from '../model/cell.ts'
@@ -34,6 +33,10 @@ import { below } from './runs.ts'
 import { backIn } from './same.ts'
 import { SizeWas, type CellWas, type Content, type SheetWhole, type Step, type Swap } from './step.ts'
 import { withSwaps } from './swaps.ts'
+const readSource = ownData(Source)
+const readLink = ownData(Link)
+const readComment = ownData(Comment)
+const readSizeWas = ownData(SizeWas)
 
 export function takeBack(to: Recording, steps: readonly Step[]): void {
   for (const step of steps) back(to, step)
@@ -51,7 +54,7 @@ const loadCell = (content: Content | undefined, style: number): Cell => {
   return { typed, rich, formula, result, spilledFrom, style }
 }
 const sizeFrom = (book: Workbook, { look, ...size }: SizeWas): LineSize =>
-  look === undefined ? size : { ...size, style: Schema.decodeUnknownSync(Amount)(book.numberOfStyle(look)) }
+  look === undefined ? size : { ...size, style: Amount.make(book.numberOfStyle(look)) }
 
 function cells(to: Recording, sheet: SheetId, styles: readonly CellStyle[], list: readonly CellWas[]): void {
   const numbers = styles.map(to.book.numberOfStyle),
@@ -97,9 +100,7 @@ function size(
   if (to === undefined) return undefined
   return sizeFrom(
     book,
-    now === undefined || from === undefined
-      ? to
-      : backIn(sizeWas(book, now), from, to, (v) => Schema.decodeUnknownSync(SizeWas)(v)),
+    now === undefined || from === undefined ? to : backIn(sizeWas(book, now), from, to, (v) => readSizeWas(v)),
   )
 }
 const margin = <T extends { readonly id: Id }, Id>(
@@ -211,7 +212,7 @@ function back(to: Recording, step: Step): void {
     case 'self': {
       const { name, visibility } = to.sheet(step.sheet)
       to.rename(step.sheet, {
-        name: step.from.name === step.to.name ? Schema.decodeUnknownSync(UserText)(name) : step.to.name,
+        name: step.from.name === step.to.name ? UserText.make(name) : step.to.name,
         visibility: step.from.visibility === step.to.visibility ? visibility : step.to.visibility,
       })
       return
@@ -241,10 +242,10 @@ function back(to: Recording, step: Step): void {
       to.title(step.to)
       return
     case 'comments':
-      to.comments(margin(book.margin.comments, step.items, (v) => Schema.decodeUnknownSync(Comment)(v)))
+      to.comments(margin(book.margin.comments, step.items, (v) => readComment(v)))
       return
     case 'citedLinks':
-      to.citedLinks(margin(book.margin.links, step.items, (v) => Schema.decodeUnknownSync(Link)(v)))
+      to.citedLinks(margin(book.margin.links, step.items, (v) => readLink(v)))
       return
     case 'results':
       to.results(step.sheet, step.cells)
@@ -259,7 +260,7 @@ function back(to: Recording, step: Step): void {
       to.went(step)
       return
     case 'sources':
-      to.sources(margin(book.margin.sources, step.items, (v) => Schema.decodeUnknownSync(Source)(v)))
+      to.sources(margin(book.margin.sources, step.items, (v) => readSource(v)))
       return
   }
 }

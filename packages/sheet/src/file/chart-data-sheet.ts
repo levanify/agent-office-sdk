@@ -1,5 +1,4 @@
-import { Schema } from 'effect'
-import { UserText, isRefusal } from '@office/core'
+import { UserText, isRefusal, ownData } from '@office/core'
 import {
   Margin,
   chartOnCells,
@@ -27,9 +26,8 @@ import { StyleTable, plainStyle, type CellStyle } from '../model/style.ts'
 import { Sheet, type SheetReader, type WorkbookReader } from '../model/workbook.ts'
 import { bookWithSheets, sheetWithDrawings } from './book-view.ts'
 import type { Leaving } from './what-leaves.ts'
-const readLineSize = Schema.decodeUnknownSync(LineSize),
-  readSheetId = Schema.decodeUnknownSync(SheetId),
-  readUserText = Schema.decodeUnknownSync(UserText)
+const readSheetParts = ownData(SheetParts)
+const readLineSize = ownData(LineSize)
 
 export interface KnownSheet {
   readonly sheet: SheetReader
@@ -97,7 +95,7 @@ class Looks {
   for({ format, heading }: DataCell): number {
     const wanted: CellStyle = {
         ...this.#plain,
-        numberFormat: readUserText(format ?? 'General'),
+        numberFormat: UserText.make(format ?? 'General'),
         font: { ...this.#plain.font, bold: heading === true },
       },
       key = keyOf(wanted),
@@ -137,7 +135,7 @@ function fill(sheet: Sheet, book: WorkbookReader, charts: readonly Derived[], lo
           typed:
             formula === undefined
               ? typeof cell.value === 'string'
-                ? readUserText(cell.value)
+                ? UserText.make(cell.value)
                 : (cell.value ?? null)
               : null,
         })
@@ -205,7 +203,7 @@ export function withChartData(book: WorkbookReader, leaving: Leaving['cell'], kn
   const sheet = new Sheet(
     was?.id ?? freeId(book),
     freeName(book, was?.name ?? usualName),
-    was?.parts ?? Schema.decodeUnknownSync(SheetParts)({ ...emptyParts(), standardWidth: 14 }),
+    was?.parts ?? readSheetParts({ ...emptyParts(), standardWidth: 14 }),
     undefined,
     was?.part,
   )
@@ -256,8 +254,8 @@ function keepOldDigits(sheet: Sheet, was: SheetReader, styles: readonly CellStyl
     }
 }
 const freeId = (book: WorkbookReader): SheetId => {
-  let id = readSheetId('w_chartdata')
-  for (let n = 2; book.sheet(id) !== undefined; n++) id = readSheetId(`w_chartdata${n}`)
+  let id = SheetId.make('w_chartdata')
+  for (let n = 2; book.sheet(id) !== undefined; n++) id = SheetId.make(`w_chartdata${n}`)
   return id
 }
 function onSheet(

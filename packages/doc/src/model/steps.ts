@@ -87,7 +87,7 @@ export const Steps = record({
 })
 export type Steps = typeof Steps.Type
 
-export const keptXml = (e: Element): KeptXml => Schema.decodeUnknownSync(KeptXml)(writeXml(e, false))
+export const keptXml = (e: Element): KeptXml => KeptXml.make(writeXml(e, false))
 export const ownMark = '_TocH'
 export function markOfTree(e: Element): TextMark {
   const text = writeXml(e, false)
@@ -131,12 +131,12 @@ export function keyOf(e: Element): SlotKey {
   if (e.name === 'w:docPart') {
     const about = child(e, 'w:docPartPr'),
       nameIn = (parent: Element | undefined) => child(parent, 'w:name')?.attributes['w:val'] ?? ''
-    return Schema.decodeUnknownSync(SlotKey)(['w:docPart', nameIn(child(about, 'w:category')), nameIn(about)].join('/'))
+    return SlotKey.make(['w:docPart', nameIn(child(about, 'w:category')), nameIn(about)].join('/'))
   }
   const id =
     e.attributes['w:styleId'] ??
     e.attributes['w:abstractNumId'] ??
     e.attributes['w:numId'] ??
     e.attributes['w:numPicBulletId']
-  return Schema.decodeUnknownSync(SlotKey)(id === undefined ? e.name : `${e.name}/${id}`)
+  return SlotKey.make(id === undefined ? e.name : `${e.name}/${id}`)
 }

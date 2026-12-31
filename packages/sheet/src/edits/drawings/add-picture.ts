@@ -76,9 +76,9 @@ export const addPicture = defineEdit<WorkbookReader, Workbook>()({
     const { bytes } = natural,
       kind = natural.type.slice(6)
     const token = context.ids.next().replace(/[^0-9A-Za-z]/g, ''),
-      id = old?.id ?? Schema.decodeUnknownSync(DrawingId)(`g_${token}`)
-    const path = Schema.decodeUnknownSync(UserText)(`xl/media/picture${token}.${kind}`),
-      about = Schema.decodeUnknownSync(UserText)(input.description)
+      id = old?.id ?? DrawingId.make(`g_${token}`)
+    const path = UserText.make(`xl/media/picture${token}.${kind}`),
+      about = UserText.make(input.description)
     if (input.inCell === true && 'from' in target) {
       const inside: typeof InCell.Type = {
         sheet: sheet.id,
@@ -90,14 +90,11 @@ export const addPicture = defineEdit<WorkbookReader, Workbook>()({
           },
         ],
         path,
-        bytes: Schema.decodeUnknownSync(PictureBytes)(base64(bytes)),
+        bytes: PictureBytes.make(base64(bytes)),
       }
       return inside
     }
-    const name =
-      input.name === undefined
-        ? (old?.name ?? freeName(sheet, 'Picture'))
-        : Schema.decodeUnknownSync(UserText)(input.name)
+    const name = input.name === undefined ? (old?.name ?? freeName(sheet, 'Picture')) : UserText.make(input.name)
     const width = input.width ?? Math.max(4, ((input.height ?? natural.height) * natural.width) / natural.height)
     const height = input.height ?? Math.max(4, (width * natural.height) / natural.width)
     if (width > 20_000 || height > 20_000) return refuse('invalid', 'Set a smaller picture size in points')
@@ -112,7 +109,7 @@ export const addPicture = defineEdit<WorkbookReader, Workbook>()({
       replacing: old !== undefined,
       automatic: input.name === undefined && old === undefined,
       path,
-      bytes: Schema.decodeUnknownSync(PictureBytes)(base64(bytes)),
+      bytes: PictureBytes.make(base64(bytes)),
     }
     return over
   },

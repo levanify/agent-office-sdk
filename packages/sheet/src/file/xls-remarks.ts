@@ -1,14 +1,12 @@
-import { Schema } from 'effect'
-import { UserText } from '@office/core'
+import { UserText, ownData } from '@office/core'
 import { columnKey, rowKey } from '../model/ids.ts'
 import { CellLink, Note } from '../model/sheet-parts.ts'
 import type { Sheet } from '../model/workbook.ts'
 import { areaOf } from './places.ts'
 import { boxIn8 } from './xls-page.ts'
 import { lettersIn, type Biff } from './xls-records.ts'
-const readCellLink = Schema.decodeUnknownSync(CellLink),
-  readNote = Schema.decodeUnknownSync(Note),
-  readUserText = Schema.decodeUnknownSync(UserText)
+const readCellLink = ownData(CellLink),
+  readNote = ownData(Note)
 
 const noteObject = 25,
   most = 65536,
@@ -88,7 +86,7 @@ export class LegacyRemarks {
         : [
             readCellLink({
               ...link,
-              ...(tip === undefined || tip === '' ? {} : { tip: readUserText(tip) }),
+              ...(tip === undefined || tip === '' ? {} : { tip: UserText.make(tip) }),
             }),
           ]
     })

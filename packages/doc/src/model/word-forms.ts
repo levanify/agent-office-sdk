@@ -100,8 +100,8 @@ export function setForm(
     for (const field of form.fields) bind(making, field.block)
     making.before({
       kind: 'slot',
-      path: Schema.decodeUnknownSync(PartPath)(path),
-      key: Schema.decodeUnknownSync(SlotKey)(lock),
+      path: PartPath.make(path),
+      key: SlotKey.make(lock),
       xml: null,
     })
     return making.steps([])

@@ -1,7 +1,6 @@
-import { Schema } from 'effect'
 import { writtenWorkbook } from '../calculator/written-workbook.ts'
 import { readFormula, storeFormula } from '../calculator/formula-text.ts'
-import { isRefusal } from '@office/core'
+import { isRefusal, ownData } from '@office/core'
 import { Comment, Link, Source } from '@office/draw'
 import type { Area, StoredFormula } from '../model/cell.ts'
 import type { SheetId } from '../model/ids.ts'
@@ -9,6 +8,11 @@ import type { Workbook } from '../model/open-workbook.ts'
 import { SheetParts } from '../model/sheet-parts.ts'
 import { OutsideBook } from '../model/workbook.ts'
 import { amount } from './lasting.ts'
+const readSource = ownData(Source)
+const readComment = ownData(Comment)
+const readLink = ownData(Link)
+const readSheetParts = ownData(SheetParts)
+const readOutsideBook = ownData(OutsideBook)
 
 export function richWorkbook(): Workbook {
   const book = writtenWorkbook({
@@ -129,7 +133,7 @@ export function richWorkbook(): Workbook {
     names: { AllRevenue: 'Revenue!$B$3:$B$6', Rate: '0.05' },
   })
   for (const { id } of book.sheets) book.putPart(id, 'standardWidth', amount(8.428571))
-  book.putOutside([Schema.decodeUnknownSync(OutsideBook)({ number: 1, name: 'Budget.xlsx' })])
+  book.putOutside([readOutsideBook({ number: 1, name: 'Budget.xlsx' })])
   const [revenue, deals, notes, input] = book.sheets
   if (revenue === undefined || deals === undefined || notes === undefined || input === undefined)
     throw new Error('The sheets are there')
@@ -146,7 +150,7 @@ export function richWorkbook(): Workbook {
   }
   const put = (id: SheetId, parts: Readonly<Record<string, unknown>>): void => {
     const sheet = book.sheet(id),
-      next = Schema.decodeUnknownSync(SheetParts)({ ...sheet?.parts, ...parts })
+      next = readSheetParts({ ...sheet?.parts, ...parts })
     book.putPart(id, 'merges', next.merges)
     book.putPart(id, 'links', next.links)
     book.putPart(id, 'inputRules', next.inputRules)
@@ -253,7 +257,7 @@ export function richWorkbook(): Workbook {
   })
   put(input.id, { protection: { allowed: ['formatCells'] } })
   const bold = { ...book.style(0), font: { ...book.style(0).font, bold: true } },
-    percent = { ...book.style(0), numberFormat: Schema.decodeUnknownSync(Link)(sample).shown },
+    percent = { ...book.style(0), numberFormat: readLink(sample).shown },
     rows = revenue
   for (const at of ['A2', 'B2', 'C2', 'D2', 'A7', 'B7', 'C7']) restyle(book, `Revenue!${at}`, book.numberOfStyle(bold))
   for (const at of ['D3', 'D4', 'D7']) restyle(book, `Revenue!${at}`, book.numberOfStyle(percent))
@@ -273,7 +277,7 @@ export function richWorkbook(): Workbook {
   })
   const at = (address: string): string => book.anchorFor(address) ?? '',
     when = '2026-12-19T00:00:00.000Z'
-  const comment = Schema.decodeUnknownSync(Comment)({
+  const comment = readComment({
       id: 'm_1',
       at: at('Revenue!C4'),
       by: 'u_1',
@@ -283,8 +287,8 @@ export function richWorkbook(): Workbook {
       open: true,
       replies: [],
     }),
-    link = Schema.decodeUnknownSync(Link)({ ...sample, at: at('Revenue!B8') }),
-    source = Schema.decodeUnknownSync(Source)({
+    link = readLink({ ...sample, at: at('Revenue!B8') }),
+    source = readSource({
       id: 'o_1',
       at: at('Revenue!B9'),
       web: 'https://example.com/report',

@@ -1,4 +1,4 @@
-import { Schema } from 'effect'
+import { ownData } from '@office/core'
 import { CellStyle, plainStyle, type Font, type Fill, type Borders } from '../model/style.ts'
 import { builtInFormats } from './number-formats.data.ts'
 import { joinXls, long, words } from './xls-binary.ts'
@@ -15,7 +15,7 @@ import {
 } from './xlsb-appearance.ts'
 import { binaryRecord, binaryString } from './xlsb-output.ts'
 import { binaryRecords, binaryText, invalidBinary } from './xlsb-records.ts'
-const readCellStyle = Schema.decodeUnknownSync(CellStyle)
+const readCellStyle = ownData(CellStyle)
 
 export function readBinaryStyles(data: Uint8Array | undefined, note: (message: string) => void) {
   const formats = new Map(builtInFormats),

@@ -1,4 +1,4 @@
-import { Schema } from 'effect'
+import { ownData } from '@office/core'
 import { mostCellsRead, mostCharactersRead } from './most-read.data.ts'
 import { childrenOf, elementsOf, type Element, type Node } from '@office/ooxml'
 import { moveFormula } from '../calculator/formula-text.ts'
@@ -18,7 +18,7 @@ import { badOds, odsDocument } from './ods-package.ts'
 import { hiddenKept, ReadLines } from './ods-lines.ts'
 import { OdsLayout, OdsRoom, type SizedRun } from './read-ods-layout.ts'
 import { ReadFormats } from './read-ods-formats.ts'
-const readSheetId = Schema.decodeUnknownSync(SheetId)
+const readCellStyle = ownData(CellStyle)
 
 function count(value: string | undefined, limit: number): number {
   const amount = Number(value ?? 1)
@@ -151,7 +151,7 @@ export function readOds(
     if (sheetNameProblem(name) !== undefined || used.has(name.toLowerCase()))
       badOds('An invalid or repeated worksheet name prevents import')
     used.add(name.toLowerCase())
-    return new Sheet(readSheetId('w_' + (index + 1)), name, emptyParts())
+    return new Sheet(SheetId.make('w_' + (index + 1)), name, emptyParts())
   })
   const isShown = (index: number) => lines.isShown(tables[index]?.attributes['table:style-name'])
   for (const [index, sheet] of sheets.entries())
@@ -169,7 +169,7 @@ export function readOds(
     if (format === undefined) return 0
     const found = styles.get(format)
     if (found !== undefined) return found
-    const made = book.numberOfStyle(Schema.decodeUnknownSync(CellStyle)({ ...plainStyle(), numberFormat: format }))
+    const made = book.numberOfStyle(readCellStyle({ ...plainStyle(), numberFormat: format }))
     styles.set(format, made)
     return made
   }

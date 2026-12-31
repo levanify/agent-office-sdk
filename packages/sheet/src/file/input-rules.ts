@@ -1,4 +1,4 @@
-import { Schema } from 'effect'
+import { ownData } from '@office/core'
 import { attribute, child, element, elementsOf, flagAt, localName, textOf, type Element } from '@office/ooxml'
 import { checkboxText, looksAlike, type CheckboxValue } from '../model/checkbox-state.ts'
 import { InputRule } from '../model/sheet-parts.ts'
@@ -6,7 +6,7 @@ import { readEscaped, writeEscaped } from './escaped-text.ts'
 import { areasIn, refsOf, type View } from './places.ts'
 import { writtenFormula } from './read-formulas.ts'
 import { extensions, given, type SheetSource } from './sheet-source.ts'
-const readInputRule = Schema.decodeUnknownSync(InputRule)
+const readInputRule = ownData(InputRule)
 
 const boxSpace = 'urn:agent-office:spreadsheet:checkbox'
 const typeOf = (value: CheckboxValue): string | undefined =>

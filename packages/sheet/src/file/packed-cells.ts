@@ -1,5 +1,5 @@
 import { Schema } from 'effect'
-import type { Steps } from '@office/core'
+import { ownData, type Steps } from '@office/core'
 import {
   CellPicture,
   errorCodes,
@@ -18,6 +18,8 @@ import { columnKey, rowKey } from '../model/ids.ts'
 import { walkCells } from '../model/row-cells.ts'
 import type { Sheet, SheetReader } from '../model/workbook.ts'
 import { NumberReader, type NumberWriter } from './packed-numbers.ts'
+const readRichWords = ownData(Schema.fromJsonString(RichText))
+const readCellPictureText = ownData(Schema.fromJsonString(CellPicture))
 
 const cellsAtOnce = 2_000
 const shapes = ['cell', 'range', 'rows', 'columns'] as const,
@@ -66,7 +68,7 @@ function readScalar(tag: number, from: NumberReader, texts: readonly string[]): 
     case 5:
       return false
     case 7:
-      return { error: '#VALUE!', picture: Schema.decodeUnknownSync(CellPicture)(JSON.parse(texts[from.count()] ?? '')) }
+      return { error: '#VALUE!', picture: readCellPictureText(texts[from.count()] ?? '') }
     default:
       return { error: errorCodes[from.byte()] ?? '#VALUE!' }
   }
@@ -192,7 +194,7 @@ class Riches {
   }
   at(number: number): RichText {
     const before = this.#known.get(number),
-      rich = before ?? Schema.decodeUnknownSync(RichText)(JSON.parse(this.#texts[number] ?? '[]'))
+      rich = before ?? readRichWords(this.#texts[number] ?? '[]')
     if (before === undefined) this.#known.set(number, rich)
     return rich
   }

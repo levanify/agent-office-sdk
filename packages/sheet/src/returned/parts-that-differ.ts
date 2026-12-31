@@ -1,5 +1,5 @@
-import { readAs, Amount } from '@office/core'
-import { Result, Schema } from 'effect'
+import { readAs, Amount, ownData } from '@office/core'
+import { Result } from 'effect'
 import { same } from '../changing/same.ts'
 import { Step, type SizeWas, type Swap } from '../changing/step.ts'
 import type { ColumnKey, RowKey } from '../model/ids.ts'
@@ -19,8 +19,9 @@ import {
 } from './part-kinds.ts'
 import type { SheetPair } from './structure.ts'
 import type { Taking } from './taking.ts'
+const readStep = ownData(Step)
 
-const zero: Amount = Schema.decodeUnknownSync(Amount)(0)
+const zero: Amount = Amount.make(0)
 interface Trio {
   readonly mine: SheetReader
   readonly gave: SheetReader
@@ -74,7 +75,7 @@ export function takeParts(taking: Taking, pair: SheetPair, compared: Compared, a
       listed,
       taking.ids.next,
     )
-    if (items.length > 0) taking.steps([Schema.decodeUnknownSync(Step)(step(items))], `${on} ${listed.called}`)
+    if (items.length > 0) taking.steps([readStep(step(items))], `${on} ${listed.called}`)
     return now
   }
   const sheet = mine.id
@@ -105,7 +106,7 @@ export function takeParts(taking: Taking, pair: SheetPair, compared: Compared, a
   )
     taking.steps(
       [
-        Schema.decodeUnknownSync(Step)({
+        readStep({
           do: 'formatRules',
           sheet,
           items: rules.map((from, i) => ({ from, to: { ...from, priority: i + 1 } })),
@@ -129,7 +130,7 @@ export function takeParts(taking: Taking, pair: SheetPair, compared: Compared, a
     if (!same(fromGave.canonical(gave.id, shortPage(from)), fromCame.canonical(came.id, shortPage(to))))
       taking.steps(
         [
-          Schema.decodeUnknownSync(Step)({
+          readStep({
             do: step,
             sheet,
             from: fromGave.value(gave.id, from),
@@ -154,13 +155,13 @@ export function takeParts(taking: Taking, pair: SheetPair, compared: Compared, a
     Math.abs(gave.parts.standardHeight - came.parts.standardHeight) > 0.5
   )
     taking.steps(
-      [Schema.decodeUnknownSync(Step)({ do: 'standard', sheet, from: standard(gave), to: standard(came) })],
+      [readStep({ do: 'standard', sheet, from: standard(gave), to: standard(came) })],
       `${on} the standard sizes`,
     )
   if (gave.visibility !== came.visibility)
     taking.steps(
       [
-        Schema.decodeUnknownSync(Step)({
+        readStep({
           do: 'self',
           sheet,
           from: { name: mine.name, visibility: gave.visibility },
@@ -239,7 +240,7 @@ function takeSizes(taking: Taking, { mine, gave, came }: Trio, { looks }: Compar
   if (rows.length > 0)
     taking.steps(
       [
-        Schema.decodeUnknownSync(Step)({
+        readStep({
           do: 'rowSizes',
           sheet: mine.id,
           items: rows.map(({ key, from, to }) => ({ row: key, from, to })),
@@ -250,7 +251,7 @@ function takeSizes(taking: Taking, { mine, gave, came }: Trio, { looks }: Compar
   if (columns.length > 0)
     taking.steps(
       [
-        Schema.decodeUnknownSync(Step)({
+        readStep({
           do: 'columnSizes',
           sheet: mine.id,
           items: columns.map(({ key, from, to }) => ({ column: key, from, to })),

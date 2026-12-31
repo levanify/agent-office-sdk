@@ -11,6 +11,7 @@ import {
   type Refusal,
   refuse,
   UserText,
+  ownData,
 } from '@office/core'
 import type { Wrong } from '../charts/chart.ts'
 import type { Data, RowLabels, StockKind, Value } from '../charts/chart-spec.ts'
@@ -20,7 +21,8 @@ import { formatsOf } from '../charts/formats-of-values.ts'
 import { stockDirection } from '../charts/stock.ts'
 import { cellText, onlyNumbers, tableFrom } from '../charts/table-from-cells.ts'
 import { Link, LinkFeeds, LinkId } from '../model/margin.ts'
-const readUserText = Schema.decodeUnknownSync(UserText)
+const readLink = ownData(Link)
+const readLinkFeeds = ownData(LinkFeeds)
 
 export const Values = Schema.Union([
   Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(2_000)).annotate({
@@ -108,7 +110,7 @@ interface Fed {
   readonly level?: number
 }
 const fedBy = ({ part, series, level }: Fed): LinkFeeds =>
-  Schema.decodeUnknownSync(LinkFeeds)({
+  readLinkFeeds({
     part,
     series: series === undefined ? [] : [series],
     ...(level === undefined ? {} : { level }),
@@ -116,7 +118,7 @@ const fedBy = ({ part, series, level }: Fed): LinkFeeds =>
 const withName = (feeds: LinkFeeds, { rows, format }: LinkedRange): LinkFeeds => {
   const value = rows[0]?.[0]
   return feeds.part === 'name' && value !== undefined
-    ? { ...feeds, names: [readUserText(cellText(said(value), format) ?? '')] }
+    ? { ...feeds, names: [UserText.make(cellText(said(value), format) ?? '')] }
     : feeds
 }
 const mostShown = 12
@@ -124,7 +126,7 @@ export function pointIds(values: readonly Value[]): readonly UserText[] | Refusa
   const ids: UserText[] = []
   for (const value of values) {
     if (value === null || String(value).trim() === '') return refuse('invalid', 'Every point needs a non-empty ID')
-    ids.push(readUserText(String(value)))
+    ids.push(UserText.make(String(value)))
   }
   return new Set(ids).size === ids.length ? ids : refuse('invalid', 'Each point ID must be unique within a group')
 }
@@ -228,12 +230,12 @@ export class Gathering {
   }
   #link(range: LinkedRange, feeds: LinkFeeds | undefined, ownFormat: string | undefined): Link {
     const by = readAs(PersonId, this.#context.author)
-    return Schema.decodeUnknownSync(Link)({
-      id: Schema.decodeUnknownSync(LinkId)(`l_${this.#context.ids.next().replace(/[^0-9A-Za-z]/g, '')}`),
+    return readLink({
+      id: LinkId.make(`l_${this.#context.ids.next().replace(/[^0-9A-Za-z]/g, '')}`),
       at: this.#at,
       kind: 'embeds',
       artifact: range.artifact,
-      address: readUserText(range.at ?? range.address),
+      address: UserText.make(range.at ?? range.address),
       revision: range.revision,
       mark: range.mark,
       value: null,
@@ -311,7 +313,7 @@ export function gather(
     ignored = read.textsIgnored
     if (read.data.series.length === 0) return withoutNumbers([{ cells: { address: source.range, waits: false } }])
     const { series } = read.data,
-      feeds = Schema.decodeUnknownSync(LinkFeeds)({
+      feeds = readLinkFeeds({
         part: 'table',
         across: read.across,
         series: series.map((_, i) => i),

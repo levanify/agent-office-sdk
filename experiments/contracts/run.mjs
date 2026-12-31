@@ -1,6 +1,7 @@
 // Does the check find what would break a customer, and leave harmless changes alone?
 import { createRequire } from 'node:module'
-import { actions, edits, publish, input, reply, z } from './actions.mjs'
+import { Schema, jsonSchema } from '../product.mjs'
+import { actions, edits, publish, input, reply } from './actions.mjs'
 import { compare, compareInput, compareReply, roomToGrow, strict, walk } from './compare.mjs'
 import { randomFrom } from '../random.mjs'
 const released = publish(actions)
@@ -233,32 +234,33 @@ if (missing.length) problem(`hardly tried among the safe ones: ${missing.join(',
 console.log(`Random changes: ${seenPairs.size} different ones. ${safe} called safe, ${wrong} of them wrongly. ${unsafe} called breaking, ${proven} confirmed by an example, and ${stopped} where we stop sending something, which no description can show. ${unsafe - proven - stopped} are only caution. ${declined} it would not judge. ${values} values tried: ${tried.input} sent to us, ${tried.reply} sent by us`)
 
 // ---- 4. The trap in MCP: a client that saved our old description checks new replies against it
-const old = { closed: z.toJSONSchema(z.object({ revision: z.int() }), { io: 'output' }), open: z.toJSONSchema(reply({ revision: z.int() }), { io: 'output' }) }, now = { revision: 4, tookMs: 12 }
+const old = { closed: jsonSchema(Schema.Struct({ revision: Schema.Int })), open: jsonSchema(reply({ revision: Schema.Int })) }, now = { revision: 4, tookMs: 12 }
 const ok = (s, v) => judge(s)(v)
 if (ok(old.closed, now) || !ok(old.open, now)) problem('the trap did not behave as described')
 console.log(`A new field in a reply, read by a client with the old description: ${ok(old.closed, now) ? 'accepted' : 'REJECTED'} if written the usual way, ${ok(old.open, now) ? 'accepted' : 'REJECTED'} with ours`)
 
 // ---- 5. A change that must break: old customers keep the old form through a converter at the edge, and the inside has one version
+const parse = Schema.decodeUnknownSync, fits = Schema.is
 const inside = (request) => ({ revision: 9, moved: request.edits.length, place: request.place })   // stands in for our real code, which knows only the newest form
 const versions = [   // newest last. Each entry says how to get from the version before it, and back
-  { date: '2027-01-15', input: input({ edits: z.array(z.string()), row: z.int() }), reply: reply({ revision: z.int(), row: z.int() }) },
-  { date: '2027-06-01', input: input({ edits: z.array(z.string()), place: z.string() }), reply: reply({ revision: z.int(), place: z.string() }), up: ({ row, ...r }) => ({ ...r, place: `A${row}` }), down: ({ place, ...r }) => ({ ...r, row: Number(place.slice(1)) }) },
-  { date: '2028-02-01', input: input({ edits: z.array(z.string()).min(1), place: z.string() }), reply: reply({ revision: z.int(), place: z.string(), moved: z.int() }), up: (r) => r.edits.length ? r : { answer: { revision: r.baseRevision ?? 9, place: r.place } }, down: ({ moved, ...r }) => r },   // an empty list was fine then, and did nothing
+  { date: '2027-01-15', input: input({ edits: Schema.Array(Schema.String), row: Schema.Int }), reply: reply({ revision: Schema.Int, row: Schema.Int }) },
+  { date: '2027-06-01', input: input({ edits: Schema.Array(Schema.String), place: Schema.String }), reply: reply({ revision: Schema.Int, place: Schema.String }), up: ({ row, ...r }) => ({ ...r, place: `A${row}` }), down: ({ place, ...r }) => ({ ...r, row: Number(place.slice(1)) }) },
+  { date: '2028-02-01', input: input({ edits: Schema.Array(Schema.String).check(Schema.isMinLength(1)), place: Schema.String }), reply: reply({ revision: Schema.Int, place: Schema.String, moved: Schema.Int }), up: (r) => r.edits.length ? r : { answer: { revision: r.baseRevision ?? 9, place: r.place } }, down: ({ moved, ...r }) => r },   // an empty list was fine then, and did nothing
 ]
 /** Goes up one version at a time. A step may answer by itself, when the newest form has no way to ask for what was allowed then. */
 function call(date, request) {
-  const from = versions.findIndex((v) => v.date === date); let at = from, now = versions[from].input.parse(request)
+  const from = versions.findIndex((v) => v.date === date); let at = from, now = parse(versions[from].input)(request)
   while (at < versions.length - 1) { const next = versions[at + 1].up(now); if (next.answer) { now = next.answer; break } now = next; at++ }
-  const reached = at === versions.length - 1; if (reached) now = inside(versions.at(-1).input.parse(now))
+  const reached = at === versions.length - 1; if (reached) now = inside(parse(versions.at(-1).input)(now))
   return versions.slice(from + 1, at + 1).reduceRight((r, v) => v.down(r), now)
 }
 const recorded = [['2027-01-15', { edits: ['a'], row: 14 }, { revision: 9, row: 14 }], ['2027-06-01', { edits: ['a', 'b'], place: 'A3' }, { revision: 9, place: 'A3' }], ['2028-02-01', { edits: ['a'], place: 'A3' }, { revision: 9, moved: 1, place: 'A3' }]]
 let kept = 0
-for (const [date, request, answer] of recorded) { const got = call(date, request), sorted = (o) => JSON.stringify(Object.entries(o).sort()); if (sorted(got) === sorted(answer) && versions.find((v) => v.date === date).reply.safeParse(got).success) kept++; else problem(`${date}: ${JSON.stringify(got)}`) }
+for (const [date, request, answer] of recorded) { const got = call(date, request), sorted = (o) => JSON.stringify(Object.entries(o).sort()); if (sorted(got) === sorted(answer) && fits(versions.find((v) => v.date === date).reply)(got)) kept++; else problem(`${date}: ${JSON.stringify(got)}`) }
 console.log(`Recorded requests from old versions, answered as before: ${kept} of ${recorded.length}`)
 // The recorded ones are few. So we also send anything that an old version allowed, right up to its limits.
 let sent = 0
-for (const v of versions) { const form = z.toJSONSchema(v.input, { io: 'input' }); for (let i = 0; i < 500; i++) { const request = value(form, i % 2); if (!v.input.safeParse(request).success) continue; sent++; try { if (!v.reply.safeParse(call(v.date, request)).success) throw new Error('wrong form of reply') } catch (error) { problem(`${v.date} ${JSON.stringify(request)}: ${error.message.slice(0, 120)}`); break } } }
+for (const v of versions) { const form = jsonSchema(v.input, 'input'); for (let i = 0; i < 500; i++) { const request = value(form, i % 2); if (!fits(v.input)(request)) continue; sent++; try { if (!fits(v.reply)(call(v.date, request))) throw new Error('wrong form of reply') } catch (error) { problem(`${v.date} ${JSON.stringify(request)}: ${error.message.slice(0, 120)}`); break } } }
 console.log(`Random requests that an old version allowed: ${sent}, all answered in their own form`)
 const saved = versions[2].down; versions[2].down = ({ place, ...r }) => r   // a broken converter must be noticed
 let noticed = false; try { noticed = JSON.stringify(call('2027-06-01', recorded[1][1])) !== JSON.stringify(recorded[1][2]) } catch { noticed = true } versions[2].down = saved

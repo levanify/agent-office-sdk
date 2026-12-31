@@ -5,7 +5,9 @@ const end = 0xfffffffe,
   entrySize = 128,
   smallSize = 64,
   largestStream = 64 * 1024 * 1024
-export class NotReadable extends Schema.TaggedError<NotReadable>()('NotReadable', { message: Schema.String }) {}
+export class NotReadable extends Schema.TaggedError<NotReadable, { readonly brand: unique symbol }>()('NotReadable', {
+  message: Schema.String,
+}) {}
 export function notReadable(message: string): never {
   throw new NotReadable({ message })
 }

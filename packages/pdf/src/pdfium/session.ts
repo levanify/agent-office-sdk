@@ -1,4 +1,4 @@
-import { Result, Schema } from 'effect'
+import { Result } from 'effect'
 import { readAs, isRefusal, refuse, type Refusal } from '@office/core'
 import type { ReviewChange } from '../model/annotation-review.ts'
 import {
@@ -231,7 +231,7 @@ export function editWithPdfium(pdfium: Pdfium, original: Uint8Array): PdfiumSour
         targets: ids,
         bounds: (id: SavedRegion['page']) => pages[ids.indexOf(id)],
         get next() {
-          return Schema.decodeUnknownSync(LinkId)(`l_${nextNumber()}g0R`)
+          return LinkId.make(`l_${nextNumber()}g0R`)
         },
       }
     },

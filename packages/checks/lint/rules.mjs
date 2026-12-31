@@ -138,7 +138,7 @@ export const rules = [
         const up = n.heritageClauses?.find((h) => h.token === K.ExtendsKeyword)?.types[0]?.expression,
           parent = up?.getText()
         if (parent?.includes('TaggedError') && !isToldError(n, up))
-          return "Write class Own extends Schema.TaggedError<Own>()('Own', { message: Schema.String }) {}, with Schema from effect, its own name twice, and nothing in the class"
+          return "Write class Own extends Schema.TaggedError<Own, { readonly brand: unique symbol }>()('Own', { message: Schema.String }) {}, with Schema from effect, its own name twice, and nothing in the class"
         if (parent !== undefined && parent !== 'Error' && !isToldError(n, up) && !isKey(n, up))
           return 'A child class may take less than its parent promises, and TypeScript does not notice. Hold the other object in a field, and use it'
         if (
@@ -196,6 +196,7 @@ export const rules = [
       "import { Schema } from 'effect'\nexport class Lost extends Schema.TaggedError<Gone>()('Lost', { message: Schema.String }) {}",
       "import { Schema } from 'effect'\nexport class Lost extends Schema.TaggedError<Lost>()('Lost', { message: Schema.String }) { toString() { return 'x' } }",
       "import { Schema } from 'effect'\nexport class Lost extends Schema.TaggedError<Lost>()('Lost', fields) {}",
+      "import { Schema } from 'effect'\nexport class Lost extends Schema.TaggedError<Lost, Found>()('Lost', { message: Schema.String }) {}",
       "import { Context } from 'effect'\nexport class Who extends Context.Service<Who, { readonly id: string }>()('office/Who') { name() { return 'x' } }",
       "import { Schema } from './errors.ts'\nexport class Lost extends Schema.TaggedError<Lost>()('Lost', { message: Schema.String }) {}",
       "import { Data } from 'effect'\nexport class Lost extends Data.TaggedError('Lost')<{ readonly message: string }> {}",
@@ -206,7 +207,7 @@ export const rules = [
     right: [
       'export class Box<T> { #x: T; constructor(x: T) { this.#x = x } readonly put = (x: T): void => { this.#x = x } }',
       'export class Refused extends Error { readonly code = 1 }',
-      "import { Schema } from 'effect'\nexport class Lost extends Schema.TaggedError<Lost>()('Lost', { message: Schema.String }) {}",
+      "import { Schema } from 'effect'\nexport class Lost extends Schema.TaggedError<Lost>()('Lost', { message: Schema.String }) {}\nexport class Gone extends Schema.TaggedError<Gone, { readonly brand: unique symbol }>()('Gone', { message: Schema.String }) {}",
       [
         'packages/server/src/mcp/who.ts',
         "import { Context } from 'effect'\nexport class Who extends Context.Service<Who, { readonly id: string }>()('office/Who') {}",
@@ -215,8 +216,7 @@ export const rules = [
       'export class A { #count = 0; next() { return ++this.#count } }',
       'export class Holder { readonly #rows: number[] = []; count() { return this.#rows.length } }',
       'export const f = (rows: readonly number[]) => { const out: number[] = []; for (const r of rows) out.push(r); return out.length }',
-      'export type Names = { readonly [name: string]: number }',
-      'export interface A { readonly rows: ReadonlyMap<string, readonly number[]>; readonly make: () => number[] }',
+      'export type Names = { readonly [name: string]: number }\nexport interface A { readonly rows: ReadonlyMap<string, readonly number[]>; readonly make: () => number[] }',
     ],
   },
   ...importRules,

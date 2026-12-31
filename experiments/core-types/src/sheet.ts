@@ -1,5 +1,5 @@
 import { Schema } from 'effect'
-import { Amount, Position, UserText, defineEdit, defineInverse, defineType, each, lastingId, neverHappens, nonEmpty, placeOf, read, record, refuse, someOf, undoWith, type Edit, type Inverse, type NonEmpty, type Place } from './core.ts'
+import { Amount, Position, UserText, defineEdit, defineInverse, defineType, each, lastingId, neverHappens, nonEmpty, placeOf, record, refuse, someOf, undoWith, type Edit, type Inverse, type NonEmpty, type Place } from './core.ts'
 
 export const RowId = lastingId('RowId', 'r_')
 export type RowId = typeof RowId.Type
@@ -59,7 +59,7 @@ export const deleteRows: Edit<SheetReader, SheetWriter, 'deleteRows', typeof row
   },
   touches: (_state, edit) => each(edit.rows, existence),
   apply: (state, edit) => undoWith(restoreRows, { removed: state.removeRows(edit.rows) }),
-  example: { rows: [read(RowId, 'r_1')] },
+  example: { rows: [Schema.decodeUnknownSync(RowId)('r_1')] },
 })
 
 /** Puts rows back with everything they held. Its place must still be there, and the rows must not be. */
@@ -81,7 +81,7 @@ export const insertRows: Edit<SheetReader, SheetWriter, 'insertRows', typeof ask
   name: 'insertRows', version: 1, role: 'editor', input: askInsert, stored: newRows,
   refuses: ['deleted', 'exists', 'unsupported'],
   resolve: (state, input, { ids }) => {
-    const before = state.rowAt(input.before), id = () => read(RowId, ids.next())
+    const before = state.rowAt(input.before), id = () => Schema.decodeUnknownSync(RowId)(ids.next())
     if (before === undefined) return refuse('invalid', 'No such row')
     return { before, rows: [id(), ...Array.from({ length: input.count - 1 }, id)] }
   },
@@ -90,7 +90,7 @@ export const insertRows: Edit<SheetReader, SheetWriter, 'insertRows', typeof ask
     : state.unknownParts.length > 0 ? refuse('unsupported', 'May hold positions') : undefined,
   touches: (state, edit) => [{ opens: [state.rowBefore(edit.before), placeOf(edit.before)] }],   // any range across this gap has grown
   apply: (state, edit) => { state.insertRows(edit.before, edit.rows); return undoWith(deleteRows, { rows: edit.rows }) },
-  example: { before: read(Position, 14), count: 1 },
+  example: { before: Schema.decodeUnknownSync(Position)(14), count: 1 },
 })
 
 export function describe(value: CellValue): string {

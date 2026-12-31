@@ -1,4 +1,3 @@
-import { Schema } from 'effect'
 import { Amount, UserText } from '@office/core'
 import type { WordsThere } from '@office/draw'
 import { elementsOf } from '@office/ooxml'
@@ -21,9 +20,9 @@ export function wordsAt(doc: DocReader, anchor: string): WordsThere | undefined 
     return text === undefined || text === ''
       ? undefined
       : {
-          text: Schema.decodeUnknownSync(UserText)(text),
-          nth: Schema.decodeUnknownSync(Amount)(0),
-          of: Schema.decodeUnknownSync(Amount)(1),
+          text: UserText.make(text),
+          nth: Amount.make(0),
+          of: Amount.make(1),
         }
   if (
     spot?.words === undefined ||
@@ -35,9 +34,9 @@ export function wordsAt(doc: DocReader, anchor: string): WordsThere | undefined 
   const said = text.slice(spot.words.from, spot.words.to),
     starts = startsOf(text, said)
   return {
-    text: Schema.decodeUnknownSync(UserText)(said),
-    nth: Schema.decodeUnknownSync(Amount)(starts.indexOf(spot.words.from)),
-    of: Schema.decodeUnknownSync(Amount)(starts.length),
+    text: UserText.make(said),
+    nth: Amount.make(starts.indexOf(spot.words.from)),
+    of: Amount.make(starts.length),
   }
 }
 const stoodBefore = (doc: DocReader, block: BlockId, words: string): boolean => {

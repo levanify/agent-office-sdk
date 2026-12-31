@@ -1,4 +1,4 @@
-import { giving, listOf, record, type StoredEdit } from '@office/core'
+import { giving, listOf, record, type StoredEdit, ownData } from '@office/core'
 import { Link } from '@office/draw'
 import { Schema } from 'effect'
 import { areaIn, boxIn, sizeOf } from '../model/boxes.ts'
@@ -17,6 +17,13 @@ const Ranged = giving({ sheet: SheetId, area: Area }),
   Looked = giving({ change: giving({ borders: Schema.optional(Schema.Unknown) }) }),
   Linked = giving({ links: listOf(Link) })
 
+const readLinked = ownData(Linked)
+const readLooked = ownData(Looked)
+const readReplaced = ownData(Replaced)
+const readSteps = ownData(Steps)
+const readPlaced = ownData(Placed)
+const readWritten = ownData(Written)
+const readRanged = ownData(Ranged)
 const apart: ReadonlySet<Step['do']> = new Set(['cells', 'results', 'rowSizes', 'columnSizes'])
 type Pair<T> = readonly [T, T]
 const cut = <T>(all: readonly T[]): Pair<readonly T[]> | undefined =>
@@ -27,7 +34,7 @@ const withList = <T>(list: readonly T[], make: (some: readonly T[]) => unknown):
 }
 
 function halfOfPasted(recorded: unknown): Pair<unknown> | undefined {
-  const { pasted, bring, ...rest } = Schema.decodeUnknownSync(Placed)(recorded),
+  const { pasted, bring, ...rest } = readPlaced(recorded),
     two = cut(pasted.writes),
     [first] = two ?? []
   if (two === undefined || first === undefined) return undefined
@@ -63,7 +70,7 @@ function halvesOfBox(box: Box): Pair<Box> | undefined {
     : undefined
 }
 function halfOfArea(book: WorkbookReader, recorded: unknown): Pair<unknown> | undefined {
-  const its = Schema.decodeUnknownSync(Ranged)(recorded),
+  const its = readRanged(recorded),
     sheet = book.sheet(its.sheet),
     box = sheet === undefined ? undefined : boxIn(sheet, its.area),
     two = box === undefined ? undefined : halvesOfBox(box)
@@ -116,7 +123,7 @@ function halfOfStep(step: Step): Pair<Step> | undefined {
   return undefined
 }
 function halfOfSteps(recorded: unknown): Pair<unknown> | undefined {
-  const { steps } = Schema.decodeUnknownSync(Steps)(recorded),
+  const { steps } = readSteps(recorded),
     [only] = steps
   if (!steps.every((s) => apart.has(s.do))) return undefined
   const whole = withList(steps, (some) => ({ steps: some }))
@@ -125,7 +132,7 @@ function halfOfSteps(recorded: unknown): Pair<unknown> | undefined {
   return two === undefined ? undefined : [{ steps: [two[0]] }, { steps: [two[1]] }]
 }
 function halfOfSheets(recorded: unknown): Pair<unknown> | undefined {
-  const { sheets, ...rest } = Schema.decodeUnknownSync(Replaced)(recorded),
+  const { sheets, ...rest } = readReplaced(recorded),
     [only] = sheets
   return (
     withList(sheets, (some) => ({ ...rest, sheets: some })) ??
@@ -135,7 +142,7 @@ function halfOfSheets(recorded: unknown): Pair<unknown> | undefined {
 function recordedHalves(book: WorkbookReader, { edit, recorded }: StoredEdit): Pair<unknown> | undefined {
   switch (edit) {
     case 'setCells': {
-      const its = Schema.decodeUnknownSync(Written)(recorded)
+      const its = readWritten(recorded)
       return withList(its.writes, (writes) => ({ ...its, writes }))
     }
     case 'fillCells':
@@ -147,11 +154,9 @@ function recordedHalves(book: WorkbookReader, { edit, recorded }: StoredEdit): P
     case 'clearCells':
       return halfOfArea(book, recorded)
     case 'setStyle':
-      return Schema.decodeUnknownSync(Looked)(recorded).change.borders === undefined
-        ? halfOfArea(book, recorded)
-        : undefined
+      return readLooked(recorded).change.borders === undefined ? halfOfArea(book, recorded) : undefined
     case 'linkTo': {
-      const its = Schema.decodeUnknownSync(Linked)(recorded)
+      const its = readLinked(recorded)
       return withList(its.links, (links) => ({ ...its, links }))
     }
     case 'putBack':

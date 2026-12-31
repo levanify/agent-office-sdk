@@ -1,4 +1,4 @@
-import { taking, Amount, defineEdit, isRefusal, listOf, placeFrom, record, refuse } from '@office/core'
+import { taking, Amount, defineEdit, isRefusal, listOf, placeFrom, record, refuse, ownData } from '@office/core'
 import { Schema } from 'effect'
 import { loadFormula } from '../../calculator/formula-text.ts'
 import { colourRows, maskTouches, refreshColours } from '../../changing/filtered-colours.ts'
@@ -23,8 +23,7 @@ import { FormatRule } from '../../model/sheet-parts.ts'
 import type { WorkbookReader } from '../../model/workbook.ts'
 import { undoable } from '../undo/put-back.ts'
 import { smallest } from '../../model/extremes.ts'
-const readFormatRule = Schema.decodeUnknownSync(FormatRule),
-  readRuleId = Schema.decodeUnknownSync(RuleId)
+const readFormatRule = ownData(FormatRule)
 
 const inOrder = (rules: readonly FormatRule[]): readonly FormatRule[] =>
   rules.toSorted((a, b) => a.priority - b.priority)
@@ -120,7 +119,7 @@ export const setConditionalFormats = defineEdit<WorkbookReader, Workbook>()({
         {
           book,
           at,
-          id: one?.id ?? readRuleId(`e_${seed}f${i}`),
+          id: one?.id ?? RuleId.make(`e_${seed}f${i}`),
           priority: one?.priority ?? first + i,
         },
         rule,

@@ -58,9 +58,9 @@ export function signedNote(context: Signing, at: Source['at'], says: (who: Signe
   return isRefusal(who)
     ? undefined
     : {
-        id: Schema.decodeUnknownSync(SourceId)(`o_${context.ids.next()}`),
+        id: SourceId.make(`o_${context.ids.next()}`),
         at,
-        note: Schema.decodeUnknownSync(UserText)(says(who)),
+        note: UserText.make(says(who)),
         by: who.by,
         when: who.when,
       }

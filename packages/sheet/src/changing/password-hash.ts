@@ -1,4 +1,3 @@
-import { Schema } from 'effect'
 import { attribute, element, readXml, writeXml } from '@office/ooxml'
 import { KeptXml } from '@office/core'
 
@@ -136,7 +135,7 @@ function hashOf(password: string, salt: Uint8Array, spins: number): string {
 }
 export function lockedWith(password: string, seed: string): KeptXml {
   const salt = new Sha512().digest(Uint8Array.from(seed, (letter) => letter.charCodeAt(0) & 255)).slice(0, 16)
-  return Schema.decodeUnknownSync(KeptXml)(
+  return KeptXml.make(
     writeXml(
       element('sheetProtection', {
         algorithmName: 'SHA-512',

@@ -62,7 +62,7 @@ export const addShape = defineEdit<WorkbookReader, Workbook>()({
   stored: record({ sheet: SheetId, drawing: Drawing, automatic: Schema.Boolean, ends: listOf(DrawingId) }),
   refuses: ['deleted', 'not_allowed', 'exists'],
   resolve: (book, input, context) => {
-    const id = Schema.decodeUnknownSync(DrawingId)(`g_${context.ids.next().replace(/[^0-9A-Za-z]/g, '')}`),
+    const id = DrawingId.make(`g_${context.ids.next().replace(/[^0-9A-Za-z]/g, '')}`),
       kind = 'kept' as const
     if ('from' in input) {
       const start = drawingAt(book, input.from, (d) => d.kind === 'kept', 'shape')
@@ -71,8 +71,7 @@ export const addShape = defineEdit<WorkbookReader, Workbook>()({
       if (isRefusal(end)) return end
       const { sheet } = start
       if (sheet.id !== end.sheet.id) return refuse('invalid', 'Connect shapes on the same sheet')
-      const title =
-        input.name === undefined ? freeName(sheet, 'Connector') : Schema.decodeUnknownSync(UserText)(input.name)
+      const title = input.name === undefined ? freeName(sheet, 'Connector') : UserText.make(input.name)
       const line = connector(book, sheet, title, {
         start: start.drawing,
         end: end.drawing,
@@ -98,7 +97,7 @@ export const addShape = defineEdit<WorkbookReader, Workbook>()({
     const corner = cornerAt(book, input.at, input.right, input.down)
     if (isRefusal(corner)) return corner
     const { from, sheet } = corner,
-      title = input.name === undefined ? freeName(sheet, 'Shape') : Schema.decodeUnknownSync(UserText)(input.name)
+      title = input.name === undefined ? freeName(sheet, 'Shape') : UserText.make(input.name)
     const anchor = {
       from,
       width: units(input.width ?? 120),

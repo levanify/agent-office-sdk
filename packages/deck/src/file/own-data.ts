@@ -1,5 +1,5 @@
 import { Schema } from 'effect'
-import { byDefault, isRefusal, refuse, type Refusal, type UserText } from '@office/core'
+import { byDefault, isRefusal, refuse, type Refusal, type UserText, ownData } from '@office/core'
 import { floorKey } from '../model/font-floor.ts'
 import { at, numberAt, element, elementsOf, textOf, type Element } from '@office/ooxml'
 import { StoredMargin, type MarginReader } from '@office/draw'
@@ -45,6 +45,7 @@ const Own = Schema.Struct({
   margin: StoredMargin,
 })
 
+const readOwnText = ownData(Schema.fromJsonString(Own))
 export interface OwnData {
   readonly folded: ReadonlySet<string>
   readonly slides: ReadonlyMap<
@@ -86,7 +87,7 @@ export function readOwn(parts: ReadonlyMap<string, Part>, main: string): OwnData
 }
 function read(text: string): Pick<OwnData, 'folded' | 'slides' | 'margin'> | Refusal {
   try {
-    const own = Schema.decodeUnknownSync(Own)(JSON.parse(text))
+    const own = readOwnText(text)
     return {
       folded: new Set(own.folded),
       slides: new Map(

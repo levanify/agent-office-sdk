@@ -1,11 +1,11 @@
-import { Schema } from 'effect'
+import { ownData } from '@office/core'
 import { attribute, child, childrenOf, element, flagAt, textOf, writeXml, type Element } from '@office/ooxml'
 import { Comment } from '@office/draw'
 import { columnName, columnNamed, rowName, rowNamed, columnKey, rowKey, type SheetId } from '../model/ids.ts'
 import { columnLetters } from '../model/address.ts'
 import { idFor } from './format-rules.ts'
 import { areaIn, type View } from './places.ts'
-const readComment = Schema.decodeUnknownSync(Comment)
+const readComment = ownData(Comment)
 
 const hexOf = (guid: string | undefined): string => (guid ?? '').replace(/[^0-9A-Fa-f]/g, '').toUpperCase()
 export const guidFor = (id: string): string => {

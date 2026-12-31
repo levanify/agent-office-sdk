@@ -1,5 +1,4 @@
 import { Amount, defineEdit, placeOf, refuse, undoWith, type Edit } from '@office/core'
-import { Schema } from 'effect'
 import { ImageId } from '../../model/placed-image.ts'
 import { ImageTurn, Rotation, type RotationState } from '../../model/image-turn.ts'
 
@@ -22,8 +21,8 @@ export const imageRotation: Edit<RotationState, RotationState, 'imageRotation', 
       const after = (Math.round((angle + 360) * 1000000) % 360000000) / 1000000
       return {
         id: object,
-        before: Schema.decodeUnknownSync(Amount)(current),
-        after: Schema.decodeUnknownSync(Amount)(after),
+        before: Amount.make(current),
+        after: Amount.make(after),
       }
     },
     check: ({ rotations }, turn) => {
@@ -38,5 +37,5 @@ export const imageRotation: Edit<RotationState, RotationState, 'imageRotation', 
       rotations?.turn(turn)
       return undoWith(imageRotation, { id: turn.id, before: turn.after, after: turn.before })
     },
-    example: { object: Schema.decodeUnknownSync(ImageId)('i_A'), angle: 90, origin: 'center' },
+    example: { object: ImageId.make('i_A'), angle: 90, origin: 'center' },
   })

@@ -1,5 +1,4 @@
 import { Amount, defineEdit, placeOf, refuse, undoWith, type Edit } from '@office/core'
-import { Schema } from 'effect'
 import {
   ImageId,
   ImageMove,
@@ -49,12 +48,12 @@ export const setImageBounds: Edit<
     return undoWith(setImageBounds, { id, before: after, after: before })
   },
   example: {
-    id: Schema.decodeUnknownSync(ImageId)('i_A'),
+    id: ImageId.make('i_A'),
     box: {
-      x: Schema.decodeUnknownSync(Amount)(5),
-      y: Schema.decodeUnknownSync(Amount)(5),
-      width: Schema.decodeUnknownSync(Amount)(36),
-      height: Schema.decodeUnknownSync(Amount)(48),
+      x: Amount.make(5),
+      y: Amount.make(5),
+      width: Amount.make(36),
+      height: Amount.make(48),
     },
   },
 })

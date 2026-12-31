@@ -2,7 +2,7 @@ import { boxLines, boxPoints, type BoxOptions } from '../charts/box-plot.ts'
 import { withStyle } from '../charts/change-look.ts'
 import { paretoAxes, rankedCategories } from '../charts/pareto.ts'
 import { frequencyTable, maximumBins } from '../charts/distribution.ts'
-import { taking, isRefusal, refuse, type Context, type Refusal } from '@office/core'
+import { taking, isRefusal, refuse, type Context, type Refusal, ownData } from '@office/core'
 import { Schema } from 'effect'
 import { saveChart, storedChart } from '../charts/chart-files.ts'
 import { keyNamed } from '../charts/find-in-chart.ts'
@@ -15,8 +15,7 @@ import { Link, LinkId } from '../model/margin.ts'
 import { WholeChartSource, gather } from './chart-source.ts'
 import { linksOf, newLinks, type ChartHere, type ChartReason } from './chart-step.ts'
 import { PointRef } from './chart-words.ts'
-const readLink = Schema.decodeUnknownSync(Link),
-  readLinkId = Schema.decodeUnknownSync(LinkId)
+const readLink = ownData(Link)
 
 export const ChartName = Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(200))
 export const ChartMade = taking({
@@ -144,7 +143,7 @@ export function copiedChart(
   const links = linksOf(file, at).map((l) =>
     readLink({
       ...l,
-      id: readLinkId(`l_${context.ids.next().replace(/[^0-9A-Za-z]/g, '')}`),
+      id: LinkId.make(`l_${context.ids.next().replace(/[^0-9A-Za-z]/g, '')}`),
       at: seat.at,
     }),
   )

@@ -1,4 +1,3 @@
-import { Schema } from 'effect'
 import { UserText } from '@office/core'
 import { storeFormula } from '../calculator/formula-text.ts'
 import { whyBadName } from '../model/defined-name.ts'
@@ -8,7 +7,6 @@ import type { Lost } from './lost-formulas.ts'
 import { badXls } from './xls-container.ts'
 import { outside, xlsFormula, type NameMeant, type SheetsMeant } from './xls-expression.ts'
 import type { Biff } from './xls-records.ts'
-const readUserText = Schema.decodeUnknownSync(UserText)
 
 interface Omitted {
   readonly name: string
@@ -131,7 +129,7 @@ export class LegacyLinks {
         names[i] = { text: name, sheet, is: 'unclear', ...(why === undefined ? {} : { why }) }
       } else
         definitions.push({
-          name: readUserText(name),
+          name: UserText.make(name),
           hidden: isHidden,
           means: storeFormula(means),
           ...(sheet === undefined ? {} : { sheet: sheet.id }),

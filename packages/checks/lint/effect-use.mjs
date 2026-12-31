@@ -3,7 +3,16 @@ import { isTest } from './places.mjs'
 import { K, enclosing, importedFrom, inside, isEngine, isOfEffect } from './nodes.mjs'
 
 /** The parts of Effect that only describe or work out a value. Nothing of them runs, waits or keeps anything. */
-const pure = ['Option', 'Result', 'Schema', 'SchemaAST', 'SchemaGetter', 'SchemaTransformation', 'Struct']
+const pure = [
+  'Option',
+  'Result',
+  'Schema',
+  'SchemaAST',
+  'SchemaGetter',
+  'SchemaIssue',
+  'SchemaTransformation',
+  'Struct',
+]
 /** The add-ins work nothing out. They ask Excel and PowerPoint, wait for the answer and undo what they began. */
 const asksOffice = /^packages\/office-addins\/src\//
 const homeOfDefaults = /^packages\/core\/src\/define\//

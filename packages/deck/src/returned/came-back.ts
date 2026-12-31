@@ -1,4 +1,4 @@
-import { Result, Schema } from 'effect'
+import { Result } from 'effect'
 import { isRefusal, refuse, UserText, type CameBack, type Refusal, type Returning } from '@office/core'
 import { damageInWords, type Element } from '@office/ooxml'
 import { deckFrom } from '../file/read-deck.ts'
@@ -176,7 +176,7 @@ export function cameBack(how: Returning): CameBack | Refusal {
     came,
   }
   if (came.title.trim() !== '' && came.title !== gave.title)
-    taking.put('rename', [{ kind: 'title', title: Schema.decodeUnknownSync(UserText)(came.title) }], 'the title')
+    taking.put('rename', [{ kind: 'title', title: UserText.make(came.title) }], 'the title')
   takenSettings(upload)
   takenDesign(upload)
   const lists: SlideLists = {

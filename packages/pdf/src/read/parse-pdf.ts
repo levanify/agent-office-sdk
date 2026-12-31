@@ -1,4 +1,3 @@
-import { Schema } from 'effect'
 import { isRefusal, type Context } from '@office/core'
 import type { FontFace } from '@office/draw'
 import { threads, reviewed } from '../model/annotation-review.ts'
@@ -204,7 +203,7 @@ export function parsePdf(bytes: Uint8Array, opening: Opening, face?: FontFace, b
     targetIds,
     regions,
     boxes,
-    nextLink: Schema.decodeUnknownSync(LinkId)('l_' + (file.count + 1) + 'g0R'),
+    nextLink: LinkId.make('l_' + (file.count + 1) + 'g0R'),
     next: pageId(String(file.count + 1) + ' 0 R'),
   }
 }

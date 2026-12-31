@@ -1,6 +1,6 @@
 # Can a script tell whether a release would break a customer?
 
-A small test, run on 18 December 2026. It is evidence for [the plan](../../docs/contracts.md), not product code.
+A small test, run on 18 December 2026 with Zod, and again on 1 January 2027 with Effect 4.2.3. Every number is the same. It is evidence for [the plan](../../docs/contracts.md), not product code.
 
 ```bash
 node experiments/contracts/run.mjs
@@ -13,6 +13,8 @@ Once: `npm ci` in `experiments/`. It takes about 5 seconds. The judge is [Ajv](h
 | `actions.mjs` | A first draft of the contract for all 13 actions |
 | `compare.mjs` | Compares two contracts, and says what each difference does to customers |
 | `run.mjs` | Tries to prove the comparison wrong |
+
+The contract is written and printed with the product's own functions, which `../product.mjs` takes from `packages/core/src/define`. One rule in it is wider than it was: a date with a time may now say its time zone, as in the product.
 
 | Question | Result |
 | --- | --- |
@@ -39,4 +41,4 @@ Once: `npm ci` in `experiments/`. It takes about 5 seconds. The judge is [Ajv](h
 - Random tries cannot prove that the comparison is always right.
 - A changed default or a reworded description is found by comparing, so only the planned changes test those.
 - The contract is a draft. Nothing answers to it yet.
-- The MCP client's behaviour was read in its code. The test repeats the same check with Zod and Ajv, not with the client itself.
+- The MCP client's behaviour was read in its code. The test repeats the same check with our own schemas and Ajv, not with the client itself.
