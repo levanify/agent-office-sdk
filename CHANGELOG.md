@@ -5,6 +5,7 @@
 ### Fixed
 
 - A copied slide or slide chart is kept in the same form everywhere. When somebody copied a slide and changed the notes or the chart of the original at once, while a change of somebody else came in, their open page kept the copied part in another form than the server. The words and numbers were right, and nothing was lost.
+- When an agent sends two edits of the same slide table, text or PDF page at once, the second one is refused if it would undo the first. Before, both were answered with "done", and the first one was lost.
 
 ## 0.2.1
 

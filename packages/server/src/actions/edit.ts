@@ -46,7 +46,6 @@ export const authorOf = (call: Call): Author => ({
   request: call.request,
   changeId: call.changeId,
 })
-const isOwn = (call: Call, change: Change): boolean => change.requestId === call.request && change.via === call.via
 async function target(work: Work, call: Call, input: Input): Promise<Opened | Refusal> {
   if (input.draft === undefined) return work.file(input.id, 'main', 'save')
   if (input.draft !== 'new') {
@@ -189,7 +188,14 @@ export const edit = (): Carried =>
       if (isRefusal(relied)) return relied
       await work.reach(held, base)
       const links = await placedLinks(work, opened)
-      let others = new ChangedByOthers(held, base, (c) => isOwn(call, c))
+      const isSheet = held.file.type === 'spreadsheet'
+      const known = isSheet || base === held.revision ? undefined : await call.desk.looks.seenEdits(work, basis, held)
+      const isOwn = (change: Change): boolean =>
+        change.requestId === call.request &&
+        change.via === call.via &&
+        (isSheet || known?.has(change.revision) === true)
+      const conflicts = () => new ChangedByOthers(held, base, isOwn, call.request)
+      let others = conflicts()
       const guard = {
         ...actor,
         ...guardFor(opened, role, (touches) => {
@@ -219,7 +225,7 @@ export const edit = (): Carried =>
             if (base === its.revision) return its.file.request(edits, context, settle, guard)
             const stored = resolvedAt(its, base, edits, context, settle, actor)
             if ('refusal' in stored) return stored
-            others = new ChangedByOthers(held, base, (c) => isOwn(call, c))
+            others = conflicts()
             const tried = its.file.accept(stored.edits, settle, guard)
             if ('refusal' in tried && tried.refusal.refused === 'changed_since') others.meets(stored.touched)
             const no = others.refusal

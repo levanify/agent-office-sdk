@@ -73,7 +73,7 @@ A chat app without MCP Apps gets the same answer as text, with a link. One that 
 1. Read what you will change. The reply has a `revision`, a `request` and a `seen`.
 2. Send the edit with these three, and a new `changeId`. Over MCP, `seen` and the revision as `baseRevision` are enough: Office reads the request from `seen`, and takes the same call with the same `seen` as the same change.
    Every place in one call means the file as you read it. If the first edit of a call inserts two rows above row 14, `A16` in the second edit is still the cell that was `A16` before the call. To reach a row that the same call inserts, name it with `as`, or send a second call.
-3. If somebody else changed what you read in the meantime, the edit is refused, and the reply names every place, who changed it and how. Read again and decide again. Your own edits of the same request never count against you, because their replies told you what moved.
+3. If somebody else changed what you read in the meantime, the edit is refused, and the reply names every place, who changed it and how. Read again and decide again. Your own earlier edits of the same request do not count against you once you send the `seen` of their reply, or a later one. So send the latest `seen` and revision with each edit. In a deck, a document or a PDF, two edits of the same text, table or page from one reading clash: the second is refused, and you read again. In a spreadsheet each cell is saved on its own, so your own edits never clash there.
 
 The reply of an edit says what matters first:
 
