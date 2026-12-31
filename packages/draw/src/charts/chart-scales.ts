@@ -131,6 +131,26 @@ export function stackOf(
   }
   return out
 }
+type AxesPlot = Extract<Plot, { readonly kind: 'axes' }>
+export interface ValueScale {
+  readonly axis: Axis
+  readonly from: 'first' | 'second'
+  readonly covers: 'first' | 'second' | 'both'
+  readonly percent: boolean
+  readonly format: string | undefined
+}
+export function valueScaleOf(plot: AxesPlot, on: 'first' | 'second'): ValueScale {
+  const { first, second } = plot,
+    isShared = second !== undefined && (first.y.deleted === true || second.y.deleted === true),
+    from = !isShared ? on : first.y.deleted === true && second.y.deleted !== true ? 'second' : 'first'
+  return {
+    axis: (from === 'second' ? second : first)?.y ?? first.y,
+    from,
+    covers: isShared ? 'both' : on,
+    percent: isPercent(plot, from),
+    format: plot.groups.find((g) => g.on === from)?.series[0].values.format,
+  }
+}
 export function valueExtent(
   plot: Extract<Plot, { readonly kind: 'axes' }>,
   on: 'first' | 'second' | 'both',

@@ -8,7 +8,7 @@ import { linesOf } from './chart.ts'
 import type { Axes, Axis, ChartSpec, Title } from './chart-spec.ts'
 import type { DrawnAxis, PlotSpace, Side } from './plot-place.ts'
 import { errorExtent } from './series-analysis.ts'
-import { blanksOf, categoriesOf, dotAt, isPercent, unitNames, valueExtent, type Dot } from './chart-scales.ts'
+import { blanksOf, categoriesOf, dotAt, valueScaleOf, unitNames, valueExtent, type Dot } from './chart-scales.ts'
 import { formatOf, shown } from './formats-of-values.ts'
 import type { ChartWords, WordStyle } from './chart-words.ts'
 import { reach } from './chart-words.ts'
@@ -137,15 +137,11 @@ export class SpacePlanner {
       return { categories: undefined, across, scale, x, y }
     }
     if (plot.kind !== 'axes') throw new Error('This kind has no axes')
-    const shared = plot.second !== undefined && (plot.first.y.deleted === true || plot.second.y.deleted === true),
-      owner = shared ? (plot.first.y.deleted && !plot.second.y.deleted ? 'second' : 'first') : on,
-      axis = plot[owner]?.y ?? axes.y,
-      percent = isPercent(plot, owner),
-      own = plot.groups.find((g) => g.on === owner)?.series[0].values.format,
+    const { axis, covers, percent, format: own } = valueScaleOf(plot, on),
       format = percent && axis.format?.linked !== false ? '0%' : formatOf(axis.format, own)
     const scale = numberScale(
         axis,
-        { extent: valueExtent(plot, shared ? 'both' : on, axis.log !== undefined, blanks), percent, apart: false },
+        { extent: valueExtent(plot, covers, axis.log !== undefined, blanks), percent, apart: false },
         this.#room(axis, flat, up, axis === axes.y ? yStyle : this.#words.style(axis.words), format),
       ),
       line = this.#line(xStyle),
