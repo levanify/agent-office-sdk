@@ -1,4 +1,4 @@
-import type { DatabaseTrouble } from './trouble.ts'
+import { onDisk, type DatabaseTrouble, type DiskRefused } from './trouble.ts'
 import { readdir, readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { Effect, Schema } from 'effect'
@@ -15,11 +15,14 @@ const readYes = ownData(Schema.Struct({ yes: Schema.Boolean })),
   readDone = ownData(Schema.Array(Schema.Struct({ name: Schema.String, print: Schema.String })))
 const quoted = (text: string): string => `'${text.replaceAll("'", "''")}'`
 
-export class OtherDatabase extends Schema.TaggedError<OtherDatabase>()('OtherDatabase', {
-  message: Schema.String,
-  migration: Schema.String,
-  cause: Schema.optional(Schema.Defect()),
-}) {}
+export class OtherDatabase extends Schema.TaggedError<OtherDatabase, { readonly brand: unique symbol }>()(
+  'OtherDatabase',
+  {
+    message: Schema.String,
+    migration: Schema.String,
+    cause: Schema.optional(Schema.Defect()),
+  },
+) {}
 export function addressesOf(owner: string, password: string, pooler = owner): Addresses {
   const of = (account: (typeof accounts)[number], through: string): string => {
     const at = new URL(through),
@@ -72,8 +75,8 @@ export const makeAccounts = Effect.fn('makeAccounts')(function* (
 })
 const letGateMake = (client: Pick<Connected, 'query'>, how: string): Effect.Effect<unknown, DatabaseTrouble> =>
   client.query(`do $$ begin if to_regnamespace('door') is not null then ${how}; end if; end $$`)
-export const ownMigrations = Effect.fn('ownMigrations')(function* (): Effect.fn.Return<readonly string[]> {
-  return (yield* Effect.promise(() => readdir(folderOf()))).filter((f) => /^\d{3}-[a-z-]+\.sql$/.test(f)).sort()
+export const ownMigrations = Effect.fn('ownMigrations')(function* (): Effect.fn.Return<readonly string[], DiskRefused> {
+  return (yield* onDisk(() => readdir(folderOf()))).filter((f) => /^\d{3}-[a-z-]+\.sql$/.test(f)).sort()
 })
 export const migrate = Effect.fn('migrate')(function* (
   owner: string,
@@ -93,7 +96,7 @@ export const migrate = Effect.fn('migrate')(function* (
         own = yield* Effect.all(
           (yield* ownMigrations()).map((name) =>
             Effect.gen(function* () {
-              const text = yield* Effect.promise(() => readFile(`${folder}${name}`, 'utf8'))
+              const text = yield* onDisk(() => readFile(`${folder}${name}`, 'utf8'))
               return { name, text, print: createHash('sha256').update(text).digest('hex') }
             }),
           ),
