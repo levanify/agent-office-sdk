@@ -1,3 +1,4 @@
+import { Effect } from 'effect'
 import type { ReactNode } from 'react'
 import { Menu } from '@office/draw/editor'
 import type { Me } from '../connection/person-pages.ts'
@@ -80,10 +81,7 @@ function Ownerless(): ReactNode {
                 says: person.name,
                 off: work.busy,
                 onPress: () => {
-                  work.run(async () => {
-                    await pages.giveOwner(file.id, person.id)
-                    await ownerless.refresh()
-                  })
+                  work.run(Effect.andThen(pages.giveOwner(file.id, person.id), ownerless.refresh))
                 },
               }))}
             />

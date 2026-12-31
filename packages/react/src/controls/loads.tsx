@@ -3,6 +3,7 @@ import { Press } from '@office/draw/editor'
 import type { Failure } from '../connection/failure.ts'
 import type { Resource } from '../connection/resource.ts'
 import { useStore } from '../hooks/use-store.ts'
+import { begin } from '../connection/page-runner.ts'
 
 export function Trouble({
   failure,
@@ -62,7 +63,7 @@ export function Loads<T>({
         <Trouble
           failure={now.failure}
           onAgain={() => {
-            void from.refresh()
+            begin(from.refresh)
           }}
         />
       )

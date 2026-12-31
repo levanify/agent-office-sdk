@@ -1,12 +1,16 @@
+import { Effect, Semaphore } from 'effect'
 import { Lifetime } from '@office/draw/editor'
-import type { OpenStore, RecoveryPolicy } from '../connection/recovery-policy.ts'
-import { report } from '../connection/failure.ts'
+import type { OpenStore, PrivateStore, RecoveryPolicy } from '../connection/recovery-policy.ts'
+import { Failure, failureFrom } from '../connection/failure.ts'
+import { fromPromise, type Work } from '../connection/page-runner.ts'
 
 interface Envelope {
   readonly nonce: Uint8Array<ArrayBuffer>
   readonly data: ArrayBuffer
 }
-function readEnvelope(value: unknown): Envelope | undefined {
+type Change = (current: Envelope | undefined) => { readonly next: Envelope | undefined } | Failure
+const lost = (message: string): Failure => new Failure({ reason: 'not_kept', message })
+function readEnvelope(value: unknown): Envelope | undefined | Failure {
   if (value === undefined) return undefined
   if (
     typeof value !== 'object' ||
@@ -17,128 +21,145 @@ function readEnvelope(value: unknown): Envelope | undefined {
     value.nonce.length !== 12 ||
     !(value.data instanceof ArrayBuffer)
   )
-    throw new Error('Unreadable recovery record')
+    return lost('Unreadable recovery record')
   return { nonce: new Uint8Array(value.nonce), data: value.data }
 }
 const storeName = 'pending'
-function database(): Promise<IDBDatabase> {
-  return new Promise((resolve, reject) => {
+const database = (): Work<IDBDatabase> =>
+  Effect.callback((resume) => {
     const request = indexedDB.open('office-edit-journal', 1)
     const life = new Lifetime()
-    let blocked = false
+    let isLeft = false
     life.listen<IDBOpenDBRequestEventMap, 'upgradeneeded'>(request, 'upgradeneeded', () => {
       request.result.createObjectStore(storeName)
     })
     life.listen<IDBOpenDBRequestEventMap, 'blocked'>(request, 'blocked', () => {
-      blocked = true
-      reject(new Error('Storage is in use'))
+      isLeft = true
+      resume(Effect.fail(lost('Storage is in use')))
     })
     life.listen<IDBOpenDBRequestEventMap, 'error'>(request, 'error', () => {
       life.close()
-      reject(request.error)
+      resume(Effect.fail(failureFrom(request.error)))
     })
     life.listen<IDBOpenDBRequestEventMap, 'success'>(request, 'success', () => {
       life.close()
-      if (blocked) request.result.close()
-      else resolve(request.result)
+      if (isLeft) request.result.close()
+      else resume(Effect.succeed(request.result))
+    })
+    return Effect.sync(() => {
+      isLeft = true
     })
   })
-}
-async function access(
-  id: string,
-  change?: (current: Envelope | undefined) => Envelope | undefined,
-): Promise<Envelope | undefined> {
-  const db = await database(),
-    life = new Lifetime()
-  try {
-    return await new Promise((resolve, reject) => {
-      const tx = db.transaction(storeName, change === undefined ? 'readonly' : 'readwrite')
-      const store = tx.objectStore(storeName),
-        request = store.get(id)
-      let next: Envelope | undefined
-      life.listen<IDBRequestEventMap, 'success'>(request, 'success', () => {
-        try {
-          const current = readEnvelope(request.result)
-          if (change === undefined) {
-            next = current
-            return
-          }
-          next = change(current)
-          if (next === undefined) store.delete(id)
-          else store.put(next, id)
-        } catch (error) {
-          tx.abort()
-          report(error, reject)
-        }
-      })
-      life.listen<IDBTransactionEventMap, 'abort'>(tx, 'abort', () => {
-        reject(tx.error ?? new Error('Local recovery stopped'))
-      })
-      life.listen<IDBTransactionEventMap, 'complete'>(tx, 'complete', () => {
-        resolve(next)
-      })
+const transaction = (db: IDBDatabase, id: string, change: Change | undefined): Work<Envelope | undefined> =>
+  Effect.callback((resume) => {
+    const life = new Lifetime(),
+      tx = db.transaction(storeName, change === undefined ? 'readonly' : 'readwrite'),
+      store = tx.objectStore(storeName),
+      request = store.get(id)
+    let next: Envelope | undefined
+    const stop = (failure: Failure): void => {
+      tx.abort()
+      resume(Effect.fail(failure))
+    }
+    life.listen<IDBRequestEventMap, 'success'>(request, 'success', () => {
+      const current = readEnvelope(request.result)
+      if (current instanceof Failure) {
+        stop(current)
+        return
+      }
+      if (change === undefined) {
+        next = current
+        return
+      }
+      const changed = change(current)
+      if (changed instanceof Failure) {
+        stop(changed)
+        return
+      }
+      next = changed.next
+      if (next === undefined) store.delete(id)
+      else store.put(next, id)
     })
-  } finally {
-    life.close()
-    db.close()
-  }
-}
-export const encryptedEdits =
-  (policy: RecoveryPolicy): OpenStore =>
-  async (scope) => {
-    const bytes = new TextEncoder(),
-      additionalData = bytes.encode(JSON.stringify(scope))
-    const key = await policy(scope)
-    if (key === undefined) return undefined
-    if (
-      key.extractable ||
-      key.type !== 'secret' ||
-      key.algorithm.name !== 'AES-GCM' ||
-      !key.usages.includes('encrypt') ||
-      !key.usages.includes('decrypt')
-    )
-      throw new Error('Recovery needs a private encryption key')
-    const id = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', additionalData)), (byte) =>
-      byte.toString(16).padStart(2, '0'),
-    ).join('')
-    let current = await access(id)
-    let text =
-      current === undefined
-        ? undefined
-        : new TextDecoder('utf-8', { fatal: true }).decode(
-            await crypto.subtle.decrypt({ name: 'AES-GCM', iv: current.nonce, additionalData }, key, current.data),
-          )
-    let serial = Promise.resolve(true)
+    life.listen<IDBTransactionEventMap, 'abort'>(tx, 'abort', () => {
+      life.close()
+      resume(Effect.fail(tx.error === null ? lost('Local recovery stopped') : failureFrom(tx.error)))
+    })
+    life.listen<IDBTransactionEventMap, 'complete'>(tx, 'complete', () => {
+      life.close()
+      resume(Effect.succeed(next))
+    })
+  })
+const access = (id: string, change?: Change): Work<Envelope | undefined> =>
+  Effect.acquireUseRelease(
+    database(),
+    (db) => transaction(db, id, change),
+    (db) =>
+      Effect.sync(() => {
+        db.close()
+      }),
+  )
+const isPrivate = (key: CryptoKey): boolean =>
+  !key.extractable &&
+  key.type === 'secret' &&
+  key.algorithm.name === 'AES-GCM' &&
+  key.usages.includes('encrypt') &&
+  key.usages.includes('decrypt')
+const isSame = (one: Envelope | undefined, other: Envelope | undefined): boolean =>
+  one === undefined ? other === undefined : one.nonce.every((byte, i) => byte === other?.nonce[i])
+
+const privateStore = (key: CryptoKey, additionalData: Uint8Array<ArrayBuffer>): Work<PrivateStore> =>
+  Effect.gen(function* () {
+    const digest = yield* fromPromise(() => crypto.subtle.digest('SHA-256', additionalData)),
+      id = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('')
+    const first = yield* access(id)
+    let current = first,
+      isBroken = false,
+      text =
+        first === undefined
+          ? undefined
+          : new TextDecoder('utf-8', { fatal: true }).decode(
+              yield* fromPromise(() =>
+                crypto.subtle.decrypt({ name: 'AES-GCM', iv: first.nonce, additionalData }, key, first.data),
+              ),
+            )
+    const sealed = (next: string): Work<Envelope> => {
+      const nonce = crypto.getRandomValues(new Uint8Array(12)),
+        algorithm = { name: 'AES-GCM', iv: nonce, additionalData }
+      return Effect.map(
+        fromPromise(() => crypto.subtle.encrypt(algorithm, key, new TextEncoder().encode(next))),
+        (data) => ({ nonce, data }),
+      )
+    }
+    const replace = (previous: string | undefined, next: string | undefined): Work<boolean> =>
+      Effect.gen(function* () {
+        if (isBroken || previous !== text) {
+          isBroken = true
+          return false
+        }
+        isBroken = true
+        const saved = next === undefined ? undefined : yield* sealed(next)
+        current = yield* access(id, (actual) =>
+          isSame(actual, current) ? { next: saved } : lost('Another page has updated the pending changes'),
+        )
+        text = next
+        isBroken = false
+        return true
+      })
+    const oneByOne = Semaphore.makeUnsafe(1)
     return {
       read: () => text,
-      replace: (previous, next) => {
-        serial = serial.then(async (ok) => {
-          if (!ok || previous !== text) return false
-          const nonce = crypto.getRandomValues(new Uint8Array(12))
-          const saved =
-            next === undefined
-              ? undefined
-              : {
-                  nonce,
-                  data: await crypto.subtle.encrypt(
-                    { name: 'AES-GCM', iv: nonce, additionalData },
-                    key,
-                    bytes.encode(next),
-                  ),
-                }
-          current = await access(id, (actual) => {
-            if (
-              actual === undefined
-                ? current !== undefined
-                : !actual.nonce.every((byte, i) => byte === current?.nonce[i])
-            )
-              throw new Error('Another page has updated the pending changes')
-            return saved
-          })
-          text = next
-          return true
-        })
-        return serial
-      },
+      replace: (previous, next) => Effect.uninterruptible(oneByOne.withPermit(replace(previous, next))),
     }
-  }
+  })
+export const encryptedEdits =
+  (policy: RecoveryPolicy): OpenStore =>
+  (scope) =>
+    Effect.flatMap(
+      fromPromise(() => policy(scope)),
+      (key) =>
+        key === undefined
+          ? Effect.succeed(undefined)
+          : isPrivate(key)
+            ? privateStore(key, new TextEncoder().encode(JSON.stringify(scope)))
+            : Effect.fail(lost('Recovery needs a private encryption key')),
+    )

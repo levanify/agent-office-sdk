@@ -1,3 +1,4 @@
+import { Effect } from 'effect'
 import { useState, type ReactNode } from 'react'
 import { Press, Question } from '@office/draw/editor'
 import type { Entry } from '../connection/library.ts'
@@ -19,12 +20,16 @@ export function CompareDocuments({ id, onLeave }: { readonly id: string; readonl
       setPath([...path, entry])
       return
     }
-    work.run(async () => {
-      await Promise.all([finished(id), finished(entry.id)])
-      const made = await library.compared(id, entry, `${title} compared with ${entry.title}`)
-      onLeave()
-      if (made !== undefined) office.open(made)
-    })
+    const areSaved = Effect.all([finished(id), finished(entry.id)], { concurrency: 'unbounded' })
+    work.run(
+      Effect.map(
+        Effect.andThen(areSaved, library.compared(id, entry, `${title} compared with ${entry.title}`)),
+        (made) => {
+          onLeave()
+          if (made !== undefined) office.open(made)
+        },
+      ),
+    )
   }
   const row = (entry: Entry): ReactNode => (
     <button key={entry.id} type="button" className="ao-item" disabled={work.busy} onClick={choose(entry)}>

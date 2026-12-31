@@ -1,3 +1,4 @@
+import { Effect } from 'effect'
 import '@agent-access/client/share-element'
 import { createElement, useState, type ReactNode, type SubmitEvent } from 'react'
 import type { Role } from '@office/core'
@@ -23,10 +24,7 @@ export function Sharing({ entry, onLeave }: { readonly entry: Entry; readonly on
     findsPeople = me?.peopleFrom === 'access',
     now = access.of(entry.id)
   const change = (what: Change): void => {
-    work.run(async () => {
-      await finished(entry.id)
-      await share(entry.id, what)
-    })
+    work.run(Effect.andThen(finished(entry.id), share(entry.id, what)))
   }
   return (
     <Question
@@ -40,9 +38,7 @@ export function Sharing({ entry, onLeave }: { readonly entry: Entry; readonly on
           {
             src: `/v1/sharing/${encodeURIComponent(entry.id)}`,
             onchange: () => {
-              work.run(async () => {
-                await Promise.all([now.refresh(), library.refresh()])
-              })
+              work.run(Effect.all([now.refresh, library.refresh], { concurrency: 'unbounded', discard: true }))
             },
           },
           'Add or change people',

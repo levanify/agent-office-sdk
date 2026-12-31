@@ -38,27 +38,27 @@ export async function withInstalledClient<T>(
     promisify(execFile)(process.execPath, ['--no-env-file', ...args], { cwd: folder, env })
   try {
     const core = join(import.meta.dirname, '../../../core')
-    const dependency = await realpath(join(core, 'node_modules/zod'))
-    const pin = Schema.decodeUnknownSync(Schema.Struct({ dependencies: Schema.Struct({ zod: Schema.String }) }))(
+    const dependency = await realpath(join(core, 'node_modules/effect'))
+    const pin = Schema.decodeUnknownSync(Schema.Struct({ dependencies: Schema.Struct({ effect: Schema.String }) }))(
       JSON.parse(await readFile(join(core, 'package.json'), 'utf8')),
     )
     Schema.decodeUnknownSync(
-      Schema.Struct({ name: Schema.Literal('zod'), version: Schema.Literal(pin.dependencies.zod) }),
+      Schema.Struct({ name: Schema.Literal('effect'), version: Schema.Literal(pin.dependencies.effect) }),
     )(JSON.parse(await readFile(join(dependency, 'package.json'), 'utf8')))
     for (const [folder, archive] of [
       [core, 'core.tgz'],
-      [dependency, 'zod.tgz'],
+      [dependency, 'effect.tgz'],
     ] as const) {
       await run(folder, 'pm', 'pack', '--ignore-scripts', '--filename', join(cwd, archive))
     }
-    const zod = 'file:./zod.tgz'
+    const effect = 'file:./effect.tgz'
     await writeFile(
       join(cwd, 'package.json'),
       JSON.stringify({
         private: true,
         type: 'module',
-        dependencies: { '@office/core': 'file:./core.tgz', zod },
-        overrides: { zod },
+        dependencies: { '@office/core': 'file:./core.tgz', effect },
+        overrides: { effect },
       }),
     )
     await run(cwd, 'install', '--offline', '--ignore-scripts')

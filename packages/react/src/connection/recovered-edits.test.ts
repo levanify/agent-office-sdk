@@ -1,5 +1,7 @@
 import { expect, it } from 'vitest'
-import { SmallServer, open, ready, same, shown, type, until } from './small-server-cases.ts'
+import { until } from './small-answer-cases.ts'
+import { open, ready, same, shown, type } from './small-file-cases.ts'
+import { SmallServer } from './small-server-cases.ts'
 
 function journal() {
   let saved: string | undefined

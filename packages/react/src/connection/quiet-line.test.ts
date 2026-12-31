@@ -2,7 +2,8 @@ import { Result } from 'effect'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { readAs, FromServer } from '@office/core'
 import { Lifetime } from '@office/draw/editor'
-import { open, shown, SmallServer, type, type Open } from './small-server-cases.ts'
+import { open, shown, type, type Open } from './small-file-cases.ts'
+import { SmallServer } from './small-server-cases.ts'
 
 const often = 2_000
 const passes = async (milliseconds: number): Promise<void> => {

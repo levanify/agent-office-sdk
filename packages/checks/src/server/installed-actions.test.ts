@@ -24,25 +24,25 @@ it('T13 retries through the public entry point of an offline SDK installation [c
     const archives = (await readdir(folder)).filter((name) => name.endsWith('.tgz'))
     expect(archives).toHaveLength(1)
     const pin = Schema.decodeUnknownSync(
-      Schema.Struct({ dependencies: Schema.Struct({ zod: Schema.String.check(Schema.isMinLength(1)) }) }),
+      Schema.Struct({ dependencies: Schema.Struct({ effect: Schema.String.check(Schema.isMinLength(1)) }) }),
     )(JSON.parse(await readFile(join(source, 'package.json'), 'utf8')))
     await rm(source, { recursive: true })
-    const installed = await realpath(join(core, 'node_modules/zod'))
-    const library = Schema.decodeUnknownSync(Schema.Struct({ name: Schema.Literal('zod'), version: Schema.String }))(
+    const installed = await realpath(join(core, 'node_modules/effect'))
+    const library = Schema.decodeUnknownSync(Schema.Struct({ name: Schema.Literal('effect'), version: Schema.String }))(
       JSON.parse(await readFile(join(installed, 'package.json'), 'utf8')),
     )
-    expect(library.version).toBe(pin.dependencies.zod)
+    expect(library.version).toBe(pin.dependencies.effect)
     await cp(installed, source, { recursive: true })
     await run(source, 'pm', 'pack', '--ignore-scripts', '--destination', folder)
     await rm(source, { recursive: true })
-    const dependency = 'file:./zod-' + library.version + '.tgz'
+    const dependency = 'file:./effect-' + library.version + '.tgz'
     await writeFile(
       join(folder, 'package.json'),
       JSON.stringify({
         private: true,
         type: 'module',
-        dependencies: { '@office/core': 'file:./' + archives[0], zod: dependency },
-        overrides: { zod: dependency },
+        dependencies: { '@office/core': 'file:./' + archives[0], effect: dependency },
+        overrides: { effect: dependency },
       }),
     )
     await run(folder, 'install', '--offline', '--ignore-scripts')

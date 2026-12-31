@@ -14,6 +14,7 @@ import { ApprovalQuestion, ApprovalScreen } from '../review/approval.tsx'
 import { LeavingQuestion } from './leaving-question.tsx'
 import { Rail, SearchBox } from './rail.tsx'
 import { TabStrip } from './tab-strip.tsx'
+import { begin } from '../connection/page-runner.ts'
 
 const FileScreen = lazy(() => later(() => import('./when-a-file-opens.ts').then((its) => its.FileScreen)))
 const SettingsScreen = lazy(() => later(() => import('./other-screens.ts').then((its) => its.SettingsScreen)))
@@ -50,7 +51,7 @@ export function Workspace({ files, signIn: SignIn }: WorkspaceProps): ReactNode 
             <Trouble
               failure={signed.failure}
               onAgain={() => {
-                void session.again()
+                begin(session.again)
               }}
             />
           </Nothing>

@@ -1,6 +1,8 @@
+import { Effect } from 'effect'
 import type { Extension } from './library.ts'
 import type { Connection, TakenBack } from './connection.ts'
 import { Failure } from './failure.ts'
+import { promised, type Work } from './page-runner.ts'
 import type { OpenStore } from './recovery-policy.ts'
 import { Store } from './store.ts'
 
@@ -93,27 +95,28 @@ export class Office {
     })
     this.#connection?.offered(id)
   }
-  static async openSheetInside(office: Office, parent: string, id: string, place: string): Promise<boolean> {
+  static openSheetInside(office: Office, parent: string, id: string, place: string): Work<boolean> {
     const connection = office.#connection
-    if (connection === undefined || parent === id) return false
-    const about = await connection.calls.act('fetch', { id, what: 'outline', limit: 1 })
-    const { screen } = office.view()
-    if (
-      about.type !== 'spreadsheet' ||
-      connection !== office.#connection ||
-      screen.at !== 'file' ||
-      screen.id !== parent
+    if (connection === undefined || parent === id) return Effect.succeed(false)
+    return Effect.map(connection.calls.act('fetch', { id, what: 'outline', limit: 1 }), (about) => {
+      const { screen } = office.view()
+      if (
+        about.type !== 'spreadsheet' ||
+        connection !== office.#connection ||
+        screen.at !== 'file' ||
+        screen.id !== parent
+      )
+        return false
+      office.offer(id, place)
+      connection.arrive(id)
+      return true
+    })
+  }
+  readonly takeBack = (request: string): Promise<TakenBack> =>
+    promised(
+      this.#connection?.takeBack([request], 'everything from this request') ??
+        Effect.fail(new Failure({ reason: 'not_ready', message: 'The workspace is not on this page yet' })),
     )
-      return false
-    office.offer(id, place)
-    connection.arrive(id)
-    return true
-  }
-  readonly takeBack = async (request: string): Promise<TakenBack> => {
-    if (this.#connection === undefined)
-      throw new Failure({ reason: 'not_ready', message: 'The workspace is not on this page yet' })
-    return this.#connection.takeBack([request], 'everything from this request')
-  }
   readonly close = (id: string): void => {
     if (this.#connection === undefined) this.drop(id)
     else this.#connection.leave(id)
@@ -229,4 +232,14 @@ export class Office {
       this.rest()
     }
   }
+}
+export function wantedFile({ settings, view }: Office): string | undefined {
+  const { screen } = view()
+  return settings.signIn !== undefined
+    ? undefined
+    : screen.at === 'file'
+      ? screen.id
+      : screen.at === 'review'
+        ? screen.file
+        : undefined
 }

@@ -21,7 +21,7 @@ const built = await Bun.build({
     {
       name: 'installed-server',
       setup(builder) {
-        builder.onResolve({ filter: /^(@office\/server|@agent-access\/client|zod)$/ }, ({ path }) => ({
+        builder.onResolve({ filter: /^(@office\/server|@agent-access\/client|effect)(\/.*)?$/ }, ({ path }) => ({
           path: Bun.resolveSync(path, folder),
           external: true,
         }))

@@ -8,10 +8,11 @@ import {
   type Role,
   type Waiting,
 } from '@office/core'
-import { Result, Schema } from 'effect'
+import { Effect, Result, Schema } from 'effect'
 import type { HasMargin } from '@office/draw'
 import type { FileSession } from './file-session.ts'
 import { report } from './failure.ts'
+import { begin, settled, type Work } from './page-runner.ts'
 
 export interface Recovery {
   readonly service: string
@@ -19,9 +20,9 @@ export interface Recovery {
   readonly session: string
   readonly generation: string
   readonly current: () => boolean
-  readonly recheck?: () => Promise<void>
+  readonly recheck?: Work
   readonly read: () => string | undefined
-  readonly replace: (previous: string | undefined, next: string | undefined) => boolean | Promise<boolean>
+  readonly replace: (previous: string | undefined, next: string | undefined) => boolean | Work<boolean>
 }
 interface File {
   readonly id: string
@@ -206,23 +207,24 @@ export class EditJournal {
       const next = batches.length === 0 ? undefined : JSON.stringify({ version: 1, scope: key, batches })
       if (this.#text !== next) {
         this.#dismissed = false
-        const saving = this.#store.replace(this.#text, next)
+        const before = this.#text
+        this.#text = next
+        const saving = this.#store.replace(before, next)
         if (saving === false) return this.#stop()
         if (saving !== true) {
           this.#writing++
-          const done = (ok: boolean) => {
-            this.#writing--
-            if (!ok) this.#failed = true
-            if (live.life.open) changed()
-          }
-          void saving.then(done, (error: unknown) => {
-            report(error, () => {
-              done(false)
-            })
-          })
+          begin(
+            settled(saving).pipe(
+              Effect.catchTag('Failure', () => Effect.succeed(false)),
+              Effect.map((isKept) => {
+                this.#writing--
+                if (!isKept) this.#failed = true
+                if (live.life.open) changed()
+              }),
+            ),
+          )
         }
       }
-      this.#text = next
       return undefined
     } catch (error) {
       return report(error, () => this.#stop())

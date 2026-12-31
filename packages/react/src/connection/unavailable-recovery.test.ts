@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest'
-import { open, ready, same, shown, SmallServer, type } from './small-server-cases.ts'
+import { open, ready, same, shown, type } from './small-file-cases.ts'
+import { SmallServer } from './small-server-cases.ts'
 import type { Recovery } from './edit-journal.ts'
 
 it('P03 guards the session after a failed journal write during an outage [cap:SH-67] [cap:DO-63]', async () => {
