@@ -1,4 +1,4 @@
-import { CannotStart, limits, type StartOptions } from '@office/server'
+import { CannotStart, limits, type BucketAt, type StartOptions } from '@office/server'
 import { z } from 'zod'
 import { tell } from './run.ts'
 import { trialIn } from './trial.ts'
@@ -51,6 +51,28 @@ export function workerMemoryIn(environment: Environment): Pick<StartOptions, 'wo
   if (!Number.isInteger(workerMemory) || workerMemory < 2_048 || workerMemory > 65_536)
     throw new CannotStart(`OFFICE_WORKER_MEMORY is "${given}". It is a number of MB from 2048 to 65536, such as 4096`)
   return workerMemory === 2_048 ? {} : { workerMemory }
+}
+
+const bucketNames = ['S3_ENDPOINT', 'AWS_ACCESS_KEY_ID', 'AWS_SECRET_ACCESS_KEY'] as const
+export function bucketIn(environment: Environment): BucketAt | undefined {
+  const given = (name: string): string => environment[name]?.trim() ?? '',
+    region = given('S3_REGION'),
+    bucket = given('S3_BUCKET'),
+    endpoint = given('S3_ENDPOINT')
+  if (bucket === '') return undefined
+  const missing = bucketNames.find((name) => given(name) === '')
+  if (missing !== undefined) throw new CannotStart(`Set ${missing}. S3_BUCKET needs ${bucketNames.join(', ')}`)
+  if (!/^https?:\/\/[^\s?#@]+$/.test(endpoint) || !URL.canParse(endpoint))
+    throw new CannotStart(
+      `S3_ENDPOINT is "${endpoint}". It is like https://ACCOUNT.r2.cloudflarestorage.com, without the name of the bucket`,
+    )
+  return {
+    bucket,
+    endpoint,
+    region: region === '' ? 'auto' : region,
+    accessKeyId: given('AWS_ACCESS_KEY_ID'),
+    secretAccessKey: given('AWS_SECRET_ACCESS_KEY'),
+  }
 }
 
 export async function readSettings(
@@ -135,7 +157,12 @@ export async function readSettings(
     address: new URL(origin).origin,
     port,
     host: given('OFFICE_HOST') ?? '127.0.0.1',
-    files: needed('OFFICE_FILES', 'It is the folder where the server keeps the files, such as /data/files'),
+    files:
+      bucketIn(environment) ??
+      needed(
+        'OFFICE_FILES',
+        'It is the folder where the server keeps the files, such as /data/files. Or set S3_BUCKET to keep them in a bucket',
+      ),
     database: {
       owner: databaseAt('OFFICE_DATABASE', needed('OFFICE_DATABASE', exampleDatabase), password),
       password,

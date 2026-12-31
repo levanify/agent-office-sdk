@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { readPeople, type People, type ProjectOptions } from '@agent-access/client'
-import { CannotStart } from '@office/server'
+import { CannotStart, type StartOptions } from '@office/server'
 import { isMissing, tell } from './run.ts'
 
 type Environment = Readonly<Record<string, string | undefined>>
@@ -30,7 +30,7 @@ async function ownKey(files: string): Promise<string> {
 }
 export async function peopleHere(
   environment: Environment,
-  { address, files }: { readonly address: string; readonly files: string },
+  { address, files }: { readonly address: string; readonly files: StartOptions['files'] },
 ): Promise<(project: ProjectOptions) => People> {
   const given = Object.fromEntries(
     settings
@@ -42,7 +42,11 @@ export async function peopleHere(
     throw new CannotStart(
       'Say who your people are. Set AGENT_ACCESS_URL, AGENT_ACCESS_ID and AGENT_ACCESS_SECRET, or HOST_APP_URL and HOST_APP_SECRET for the application that this is part of, or OWNER_KEY to use it alone',
     )
-  const own = isAlone ? await ownKey(files) : undefined,
+  if (isAlone && typeof files !== 'string')
+    throw new CannotStart(
+      'Set OWNER_KEY. It is the key with which you sign in, and has at least 16 characters. A server that keeps its files in a bucket does not make one itself',
+    )
+  const own = isAlone && typeof files === 'string' ? await ownKey(files) : undefined,
     chosen = own === undefined ? given : { OWNER_KEY: own }
   if (own !== undefined) tell(`Only you use this server. Sign in with the owner key: ${own}`)
   return (project) => {

@@ -115,7 +115,6 @@ The large edit check measured 267 ms of work for 5,000 independent formulas and 
 ## What is not built
 
 - A connection to a payment company, and the sending of letters.
-- Storing files in a service such as S3. They lie in a folder.
 - Sites, and sharing between organisations. Both are planned for later.
 - Inserting or removing rows and columns in a workbook with buttons, form controls, embedded objects or old macro sheets. Macros alone do not prevent it. They stay in the file and never run.
 - Passwords from agents. A person types the password into our own page, and an agent only passes on the address.

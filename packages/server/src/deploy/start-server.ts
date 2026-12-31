@@ -1,9 +1,11 @@
+import { randomUUID } from 'node:crypto'
 import { access, constants, mkdir, readdir, readFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { People, ProjectOptions } from '@agent-access/client'
 import { isRefusal } from '@office/core'
 import { readLicence, type Licence } from '../access/licence.ts'
+import { openBucket, type Bucket, type BucketAt } from '../store/db/bucket.ts'
 import { withClient } from '../store/db/connected.ts'
 import { migrate, OtherDatabase } from '../store/db/migrate.ts'
 import { appPages, fontPages } from './app-pages.ts'
@@ -17,7 +19,8 @@ import { joinedTypes } from './joined-types.ts'
 import { mustKeep, ownList, promisesAt, writeDown, type PromisePlace } from './kept-promises.ts'
 import { after, every } from './lifetime.ts'
 import { rustEngineAt, type EngineChoice } from './rust-engine.ts'
-import { recordOf } from './record.ts'
+import { recordIn, recordOf } from './record.ts'
+import { filesInBucket, type FileStore } from '../store/db/stored-file.ts'
 import { catchUp } from '../store/db/taken-away.ts'
 import { WorkerPool, type PoolOptions } from './worker-pool.ts'
 
@@ -29,7 +32,7 @@ export interface StartOptions extends Pick<
   ServerOptions,
   'database' | 'alsoFrom' | 'addressHeader' | 'server' | 'plans' | 'workerMemory'
 > {
-  readonly files: string
+  readonly files: string | BucketAt
   readonly record?: string
   readonly announced?: Announced
   readonly pdfPages?: boolean
@@ -130,6 +133,33 @@ async function mayWrite(files: string): Promise<void> {
       })
     })
 }
+async function mayWriteIn(bucket: Bucket): Promise<void> {
+  const key = `trial/${randomUUID()}`
+  try {
+    await bucket.write(key, key)
+    const found = (await Array.fromAsync(bucket.list(key))).length === 1 && (await bucket.read(key)) !== undefined
+    await bucket.remove(key)
+    if (!found) throw new Error('What was written could not be read')
+  } catch (error) {
+    throw new CannotStart(
+      `The server cannot use the bucket ${bucket.name}: ${error instanceof Error ? error.message : String(error)}. Check its name and its address, and that the key may read, write, list and delete in it`,
+      { cause: error },
+    )
+  }
+}
+async function placeOf(
+  files: string | BucketAt,
+  record: string | undefined,
+): Promise<ReturnType<typeof recordIn> & { readonly store: string | FileStore }> {
+  if (typeof files !== 'string') {
+    const bucket = openBucket(files)
+    await mayWriteIn(bucket)
+    return { ...recordIn(bucket), store: filesInBucket(bucket) }
+  }
+  const place = recordOf({ files, record })
+  for (const its of [files, place.folder]) await mayWrite(its)
+  return { ...place, store: files }
+}
 async function licenceIn({ file, publicKey }: LicenceFile): Promise<Licence> {
   const licence = await readLicence(file, publicKey)
   if (isRefusal(licence)) throw new CannotStart(licence.message)
@@ -153,6 +183,7 @@ export async function startServer({
   port,
   host,
   appFolder,
+  files,
   record,
   announced,
   pdfPages: pages = false,
@@ -168,9 +199,8 @@ export async function startServer({
     licence = given === undefined ? undefined : await licenceIn(given),
     app = appFolder ?? (await ourApp()),
     inChat = app === undefined ? undefined : await viewInChat(app)
-  const { folder, outside, announced: beside } = recordOf({ files: options.files, record }),
-    place: PromisePlace = { owner: options.database.owner, beside }
-  for (const its of [options.files, folder]) await mayWrite(its)
+  const { store, folder, outside, announced: beside } = await placeOf(files, record),
+    place: PromisePlace = { owner: options.database.owner, beside, bucket: outside.bucket }
   await orSay(untilStarted(options.database.owner, tell))
   await orSay(migrate(options.database.owner, options.database.password))
   const { again, doubts } = await catchUp(options.database.owner, outside)
@@ -189,6 +219,7 @@ export async function startServer({
     types = await joinedTypes(fontFolder, (fonts) => (pages ? [pdfPages(fonts, pdfium)] : []), engine),
     office = createServer({
       ...options,
+      files: store,
       outside,
       report,
       origin,

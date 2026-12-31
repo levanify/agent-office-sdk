@@ -67,6 +67,35 @@ describe('the settings of a server', () => {
       server: 'one',
     })
   })
+  const bucket = {
+    S3_BUCKET: 'office',
+    S3_ENDPOINT: 'https://account.r2.cloudflarestorage.com',
+    AWS_ACCESS_KEY_ID: 'some-id',
+    AWS_SECRET_ACCESS_KEY: 'some/secret',
+  }
+  it('V02 keeps the files in a bucket when one is named, and in the folder otherwise [cap:WORK-H1]', async () => {
+    const its = {
+      bucket: 'office',
+      endpoint: 'https://account.r2.cloudflarestorage.com',
+      region: 'auto',
+      accessKeyId: 'some-id',
+      secretAccessKey: 'some/secret',
+    }
+    expect((await read(bucket)).files).toEqual(its)
+    expect((await read({ ...bucket, S3_REGION: 'eu-west-1', OFFICE_FILES: undefined })).files).toEqual({
+      ...its,
+      region: 'eu-west-1',
+    })
+    expect((await read({ ...bucket, S3_ENDPOINT: 'https://storage.example.com/v1/s3' })).files).toMatchObject({
+      endpoint: 'https://storage.example.com/v1/s3',
+    })
+    expect((await read({ ...bucket, S3_BUCKET: '' })).files).toBe('/data/files')
+    expect(await complaint({ ...bucket, AWS_SECRET_ACCESS_KEY: '' })).toContain('Set AWS_SECRET_ACCESS_KEY')
+    expect(await complaint({ ...bucket, S3_ENDPOINT: 'account.r2.cloudflarestorage.com/office' })).toContain(
+      'S3_ENDPOINT is "account.r2.cloudflarestorage.com/office"',
+    )
+    expect(await complaint({ OFFICE_FILES: '' })).toContain('S3_BUCKET')
+  })
   it('V02 takes the address of a pooler beside the database itself, and how many connections it may open', async () => {
     const pooler = 'postgres://office_owner@pooler:6432/office'
     expect((await read({ OFFICE_DATABASE_POOLER: pooler, OFFICE_DATABASE_CONNECTIONS: '5' })).database).toEqual({

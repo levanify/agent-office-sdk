@@ -82,6 +82,7 @@ Write settings into a file called `.env` beside `compose.yaml`, one on each line
 | `OFFICE_RECORD` | The folder for the [record of what was taken away](#the-record-of-what-was-taken-away). Put it on another disk |
 | `AGENT_ACCESS_URL`, `HOST_APP_URL`, `OWNER_KEY` | [Who your people are](#who-your-people-are) |
 | `OFFICE_LICENCE_FILE` | The licence file. See below |
+| `S3_BUCKET` and four more | [Files in a bucket](#files-in-a-bucket) instead of a folder |
 
 If a setting is wrong, the server does not start, and `start.sh` shows a sentence that says what to change.
 
@@ -186,6 +187,27 @@ Some providers of Postgres write the name of a branch behind each user, as in `o
 With 21 connections, 12 are for requests, 4 for sign-in, 3 for work in the background and 2 for the news of other servers. With 5, the first three have one each. That works, and people wait for each other more. The connection for the start is closed before the others open. While a new version takes over from an old one, both have their connections, so the database needs room for twice the number.
 
 If you start the server from your own program, these are `database.pooler` and `database.mostConnections` of `startServer`. There the address of the pooler has the password in it, like `database.owner`.
+
+### Files in a bucket
+
+The server keeps files in a folder. If its disk does not last, let it keep them in S3-compatible storage instead, such as Cloudflare R2 or Amazon S3:
+
+| Setting | What it is |
+| --- | --- |
+| `S3_BUCKET` | The name of the bucket. With it, `OFFICE_FILES` and `OFFICE_RECORD` are not used |
+| `S3_ENDPOINT` | The address of the storage without the name of the bucket, such as `https://ACCOUNT.r2.cloudflarestorage.com` |
+| `S3_REGION` | The region. Without it `auto`, which is right for R2 |
+| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | A key that may read, write, list and delete in this bucket |
+
+Then nothing that has to last is on the disk of the server. The files are under `files/`, and the [record of what was taken away](#the-record-of-what-was-taken-away) is under `record/` in the same bucket. At the start the server writes, reads and deletes a small file under `trial/`, and says what is wrong if that fails.
+
+If you start the server from your own program, give `startServer` a bucket as `files`: `{ bucket, endpoint, region, accessKeyId, secretAccessKey }`. It then holds the record too, and `record` is not used.
+
+- **Give each installation a bucket of its own,** and let nothing else delete in it. The server cleans up by itself.
+- **Set `OWNER_KEY`** if you are the only user. With a bucket the server does not make a key.
+- **Files are not copied over** when you change from a folder to a bucket. To do it yourself, stop the server and copy the content of the files folder to `files/`. The record of a folder cannot be used in a bucket, so the server says once that the old record is missing, and begins a new one.
+- **`backup.sh`, `restore.sh` and the commands that move an organisation work with a folder only.** With a bucket, use the backups of your database. Keep a copy of the bucket for as long as you keep those backups, because the server deletes stored files that nothing needs any more.
+- **If you put the database back to an earlier day,** leave the bucket as it is and start the server. It reads the record and takes away again what was taken away since. Unlike after `restore.sh`, links for uploads and downloads and waiting approvals from that day are valid until they end.
 
 ## See that it works
 

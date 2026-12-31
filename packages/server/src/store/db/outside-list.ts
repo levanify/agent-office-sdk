@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 import { appendFile, mkdir, open, readFile, rename, writeFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import { z } from 'zod'
+import type { Bucket } from './bucket.ts'
 
 export const Taken = z
   .object({
@@ -33,6 +34,7 @@ export interface Since {
 export interface OutsidePlace {
   readonly list: string
   readonly number: string
+  readonly bucket?: Bucket
 }
 export interface OutsideList {
   readonly add: (taken: readonly Taken[], known: Last) => Promise<Last>
@@ -60,12 +62,27 @@ function entryIn(line: string): readonly Entry[] {
   const read = Entry.safeParse(inLine(line))
   return read.success && printOf(read.data) === read.data.print ? [read.data] : []
 }
-const entriesIn = async (list: string): Promise<readonly Entry[]> =>
-  ((await readFile(list, 'utf8').catch(orNothing)) ?? '')
-    .split('\n')
-    .flatMap((line) => (line === '' ? [] : entryIn(line)))
+const entriesOf = (text: string): readonly Entry[] =>
+  text.split('\n').flatMap((line) => (line === '' ? [] : entryIn(line)))
+const isOfOrganisation = ({ what }: Entry): boolean => what === 'deleted' || what === 'moved' || what === 'back'
+const numberIn = (text: string | undefined): number | undefined =>
+  text !== undefined && /^\d+\n?$/.test(text) ? Number(text) : undefined
+interface End {
+  readonly last: Entry | undefined
+  readonly isCutOff: boolean
+}
+interface Kept {
+  readonly entriesFrom: (number: number) => Promise<readonly Entry[]>
+  readonly entriesOfOrganisations: () => Promise<readonly Entry[]>
+  readonly endFrom: (number: number) => Promise<End>
+  readonly append: (entries: readonly Entry[], isCutOff: boolean) => Promise<void>
+  readonly noted: () => Promise<number | undefined>
+  readonly note: (number: number) => Promise<void>
+}
+const linesOf = (entries: readonly Entry[]): string => `${entries.map((e) => JSON.stringify(e)).join('\n')}\n`
+
 const longest = 65_536
-async function endOf(list: string): Promise<{ readonly last: Entry | undefined; readonly isCutOff: boolean }> {
+async function endOf(list: string): Promise<End> {
   const file = await open(list, 'r').catch(orNothing)
   if (file === undefined) return { last: undefined, isCutOff: false }
   try {
@@ -82,18 +99,69 @@ async function endOf(list: string): Promise<{ readonly last: Entry | undefined; 
     await file.close()
   }
 }
-async function numberIn(file: string): Promise<number | undefined> {
-  const text = await readFile(file, 'utf8').catch(orNothing)
-  return text !== undefined && /^\d+\n?$/.test(text) ? Number(text) : undefined
+function onDisk({ list, number }: OutsidePlace): Kept {
+  const all = async (): Promise<readonly Entry[]> => entriesOf((await readFile(list, 'utf8').catch(orNothing)) ?? '')
+  return {
+    entriesFrom: all,
+    entriesOfOrganisations: async () => (await all()).filter(isOfOrganisation),
+    endFrom: () => endOf(list),
+    append: async (entries, isCutOff) => {
+      await mkdir(dirname(list), { recursive: true })
+      await appendFile(list, `${isCutOff ? '\n' : ''}${linesOf(entries)}`, { flush: true, mode: 0o600 })
+    },
+    noted: async () => numberIn(await readFile(number, 'utf8').catch(orNothing)),
+    note: async (last) => {
+      await mkdir(dirname(number), { recursive: true })
+      await writeFile(`${number}.part`, `${last}\n`, { flush: true })
+      await rename(`${number}.part`, number)
+    },
+  }
 }
-async function keepNumber(file: string, number: number): Promise<void> {
-  await mkdir(dirname(file), { recursive: true })
-  await writeFile(`${file}.part`, `${number}\n`, { flush: true })
-  await rename(`${file}.part`, file)
+const digits = 15,
+  readAtOnce = 20,
+  ofOrganisation = '-organisation'
+function inBucket(bucket: Bucket, { list, number }: OutsidePlace): Kept {
+  const placed = (its: number): string => `${list}${String(its).padStart(digits, '0')}`
+  const textAt = async (key: string): Promise<string | undefined> => {
+    const bytes = await bucket.read(key)
+    return bytes === undefined ? undefined : Buffer.from(bytes).toString('utf8')
+  }
+  const keysAfter = async (after?: string): Promise<readonly string[]> =>
+    (await Array.fromAsync(bucket.list(list, after))).map(({ key }) => key)
+  const keysFrom = async (its: number): Promise<readonly string[]> => {
+    const keys = await keysAfter(placed(its))
+    return keys.length === 0 ? keysAfter() : keys
+  }
+  const entriesAt = async (keys: readonly string[]): Promise<readonly Entry[]> => {
+    const texts: string[] = []
+    for (let from = 0; from < keys.length; from += readAtOnce)
+      texts.push(
+        ...(await Promise.all(keys.slice(from, from + readAtOnce).map(async (key) => (await textAt(key)) ?? ''))),
+      )
+    return texts.flatMap(entriesOf)
+  }
+  return {
+    entriesFrom: async (its) => entriesAt(await keysFrom(its)),
+    entriesOfOrganisations: async () =>
+      (await entriesAt((await keysAfter()).filter((key) => key.endsWith(ofOrganisation)))).filter(isOfOrganisation),
+    endFrom: async (its) => ({ last: (await entriesAt((await keysFrom(its)).slice(-1))).at(-1), isCutOff: false }),
+    append: async (entries) => {
+      const last = entries.at(-1)
+      if (last !== undefined)
+        await bucket.write(
+          `${placed(last.number)}-${last.print.slice(0, 16)}${entries.some(isOfOrganisation) ? ofOrganisation : ''}`,
+          linesOf(entries),
+        )
+    },
+    noted: async () => numberIn(await textAt(number)),
+    note: (last) => bucket.write(number, `${last}\n`),
+  }
 }
-async function add({ list, number }: OutsidePlace, taken: readonly Taken[], known: Last): Promise<Last> {
-  const { last, isCutOff } = await endOf(list),
-    highest = Math.max(last?.number ?? 0, known.number, (await numberIn(number)) ?? 0),
+const keptAt = (place: OutsidePlace): Kept =>
+  place.bucket === undefined ? onDisk(place) : inBucket(place.bucket, place)
+async function add(kept: Kept, taken: readonly Taken[], known: Last): Promise<Last> {
+  const { last, isCutOff } = await kept.endFrom(known.number),
+    highest = Math.max(last?.number ?? 0, known.number, (await kept.noted()) ?? 0),
     isWhole = last !== undefined && last.number === highest
   if (isWhole && taken.length === 0) return known
   const first: Taken = {
@@ -110,19 +178,15 @@ async function add({ list, number }: OutsidePlace, taken: readonly Taken[], know
       entry = { number: n + 1, before, ...its }
     entries.push({ ...entry, print: printOf(entry) })
   }
-  await mkdir(dirname(list), { recursive: true })
-  await appendFile(list, `${isCutOff ? '\n' : ''}${entries.map((e) => JSON.stringify(e)).join('\n')}\n`, {
-    flush: true,
-    mode: 0o600,
-  })
+  await kept.append(entries, isCutOff)
   const end = entries.at(-1) ?? known
-  await keepNumber(number, end.number)
+  await kept.note(end.number)
   return { number: end.number, print: end.print }
 }
-async function since({ list, number }: OutsidePlace, known: Last): Promise<Since> {
-  const all = await entriesIn(list),
+async function since(kept: Kept, known: Last): Promise<Since> {
+  const all = await kept.entriesFrom(known.number),
     last = all.at(-1),
-    noted = await numberIn(number),
+    noted = await kept.noted(),
     entries = all.filter((e) => e.number > known.number),
     doubts = new Set<Doubt>()
   if (last === undefined) return { entries, last, doubts: ['no list'] }
@@ -142,14 +206,13 @@ async function since({ list, number }: OutsidePlace, known: Last): Promise<Since
   else if (noted > last.number) doubts.add('no end')
   return { entries, last, doubts: [...doubts] }
 }
-export const outsideListIn = (place: OutsidePlace): OutsideList => ({
-  add: (taken, known) => add(place, taken, known),
-  since: (known) => since(place, known),
-  lastOfEach: async () => [
-    ...new Map(
-      (await entriesIn(place.list)).flatMap((e) =>
-        e.what === 'deleted' || e.what === 'moved' || e.what === 'back' ? [[e.organisation, e]] : [],
-      ),
-    ).values(),
-  ],
-})
+export const outsideListIn = (place: OutsidePlace): OutsideList => {
+  const kept = keptAt(place)
+  return {
+    add: (taken, known) => add(kept, taken, known),
+    since: (known) => since(kept, known),
+    lastOfEach: async () => [
+      ...new Map((await kept.entriesOfOrganisations()).map((e) => [e.organisation, e])).values(),
+    ],
+  }
+}
