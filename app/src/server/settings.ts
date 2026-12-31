@@ -10,6 +10,11 @@ export type ReadFile = (path: string) => Effect.Effect<string, unknown>
 export const textOf: ReadFile = (path) =>
   Effect.tryPromise({ try: () => readFile(path, 'utf8'), catch: (error) => error })
 
+export const filledIn = (environment: Environment, name: string): string | undefined => {
+  const given = environment[name]
+  return given === undefined || given.trim() === '' ? undefined : given
+}
+
 const names = [
   'OFFICE_ADDRESS',
   'OFFICE_DATABASE',

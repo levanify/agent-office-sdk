@@ -3,7 +3,7 @@ import { CannotStart, localFolder, startLocally } from '@office/server/effect'
 import { environment } from './environment.ts'
 import { peopleHere } from './people.ts'
 import { builtApp, command, notStarted, report, run, tell } from './run.ts'
-import { artifactProviders, rustEngineIn, textOf, workerMemoryIn } from './settings.ts'
+import { artifactProviders, filledIn, rustEngineIn, textOf, workerMemoryIn } from './settings.ts'
 import { trialIn } from './trial.ts'
 
 const start = Effect.gen(function* () {
@@ -29,7 +29,7 @@ const start = Effect.gen(function* () {
             ),
             tell,
           )
-  const port = Number(here['PORT'] ?? 4100)
+  const port = Number(filledIn(here, 'PORT') ?? 4100)
   run(
     yield* startLocally({
       ...providers,

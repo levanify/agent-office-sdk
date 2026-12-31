@@ -8,7 +8,7 @@ import { layerHostApp, People } from '@agent-access/client/effect'
 import { CannotStart, localFolder, startLocalDatabase, startServer } from '@office/server/effect'
 import { openAI } from './openai-chat.ts'
 import { startExampleChat } from './example-chat.ts'
-import { artifactProviders } from './settings.ts'
+import { artifactProviders, filledIn } from './settings.ts'
 import { environment } from './environment.ts'
 import { outside, type OutsideFailed } from './outside.ts'
 import { builtApp, command, ifThere, notStarted, tell, untilStopped } from './run.ts'
@@ -50,7 +50,8 @@ const start = Effect.gen(function* () {
   const here = yield* environment,
     providers = yield* artifactProviders(here)
   const folder = `${localFolder()}chat`,
-    openAIKey = here['OPENAI_API_KEY'] ?? parseEnv(yield* outside(() => readFile('.env', 'utf8')))['OPENAI_API_KEY']
+    openAIKey =
+      filledIn(here, 'OPENAI_API_KEY') ?? parseEnv(yield* outside(() => readFile('.env', 'utf8')))['OPENAI_API_KEY']
   if (openAIKey === undefined || openAIKey.trim() === '')
     return yield* Effect.die(new Error('Set OPENAI_API_KEY in the project .env file'))
   yield* outside(() => mkdir(folder, { recursive: true, mode: 0o700 }))

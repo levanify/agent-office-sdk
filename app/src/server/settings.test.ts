@@ -3,7 +3,7 @@ import { CannotStart } from '@office/server'
 import { describe, expect, it } from 'vitest'
 import { Effect, Schema } from 'effect'
 import type { Environment } from './environment.ts'
-import { readSettings } from './settings.ts'
+import { filledIn, readSettings } from './settings.ts'
 import { trialIn } from './trial.ts'
 
 const whole: Environment = {
@@ -202,5 +202,13 @@ describe('the settings of a server', () => {
     expect(await read({ OFFICE_LICENCE_FILE: '/run/licence' }, 'a key')).toMatchObject({
       licence: { file: 'a.b.c', publicKey: 'a key' },
     })
+  })
+  it('V03 takes a setting that is blank as one that nobody gave', () => {
+    expect([{}, { PORT: '' }, { PORT: ' ' }, { PORT: '80' }].map((its) => filledIn(its, 'PORT'))).toEqual([
+      undefined,
+      undefined,
+      undefined,
+      '80',
+    ])
   })
 })
