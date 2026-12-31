@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { parseArgs, promisify } from 'node:util'
 import { serverArchives } from './image-archives.ts'
 import { localTag, version } from './image-tag.mjs'
-import { script } from './compile.mjs'
+import { programs } from './programs.mjs'
 
 const run = promisify(execFile),
   out = fileURLToPath(new URL('./dist/', import.meta.url)),
@@ -35,8 +35,8 @@ const aloud = async (command, args, cwd) => {
 await rm(stage, { recursive: true, force: true })
 await mkdir(join(stage, 'server'), { recursive: true })
 await cp(join(out, 'THIRD-PARTY-LICENCES.txt'), join(stage, 'THIRD-PARTY-LICENCES.txt'))
-for (const name of ['serve', 'settings', 'people', 'trial', 'run', 'move', 'place-here', 'backup', 'restore'])
-  await writeFile(join(stage, 'server', `${name}.js`), await script(`app/src/server/${name}.ts`))
+for (const [name, text] of await programs(['serve', 'move', 'place-here', 'backup', 'restore']))
+  await writeFile(join(stage, 'server', `${name}.js`), text)
 await cp(join(from, '../compile-server.mjs'), join(stage, 'compile-server.mjs'))
 await cp(join(from, 'make-secrets.mjs'), join(stage, 'server/make-secrets.js'))
 if (values['licence-key'] !== undefined) {
