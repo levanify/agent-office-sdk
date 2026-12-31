@@ -1,3 +1,4 @@
+import { inspect } from 'node:util'
 import { Schema } from 'effect'
 import { describe, expect, it } from 'vitest'
 import { UserText } from './ids.ts'
@@ -25,4 +26,17 @@ describe('values of our own that have another form', () => {
     expect(() => orTooMuch(() => readRow({ text: long, height: 'high' }))).toThrow(Error)
     expect(otherForm(new Error('The disk is full', { cause: new Error('No space') }))).toBeUndefined()
   })
+  it.each(['{"text":"Rent","height":"SECRET"}', '{"text":SECRET}'])(
+    'V11 names the field and never the value, also when a host logs the whole error, for %s',
+    (stored) => {
+      let logged = ''
+      try {
+        ownData(Schema.fromJsonString(Row))(stored)
+      } catch (error) {
+        logged = inspect(error, { depth: 9 })
+      }
+      expect(logged).toContain('Our own data has another form')
+      expect(logged).not.toContain('SECRET')
+    },
+  )
 })
