@@ -30,7 +30,7 @@ function layer(tree: Element, groups: readonly Element[], scatter: boolean) {
         }),
       )
     }),
-  ).opened
+  )
 }
 export function scatterGuides(
   tree: Element,
@@ -43,8 +43,9 @@ export function scatterGuides(
   const [dots] = scatter
   const bar = groups.find((g) => g.name === 'c:barChart')
   if (dots === undefined || bar === undefined) return undefined
-  const base = layer(tree, groups, false)
+  const { opened: base, notes } = layer(tree, groups, false)
   if (base.kind === 'kept') return undefined
+  notes.forEach(note)
   const [x, y] = ids(dots)
   const axes = childrenOf(plot, 'c:valAx')
   const flat = value(bar, 'c:barDir') === 'bar'
@@ -77,7 +78,7 @@ export function scatterGuides(
     (common ||
       (crosses(x, y) && crosses(y, x) && !groups.some((g) => g !== dots && ids(g).some((id) => id === x || id === y))))
   if (valid && scatter.length === 1 && child(plot, 'c:dTable') === undefined) {
-    const other = layer(tree, groups, true)
+    const { opened: other, notes: aside } = layer(tree, groups, true)
     if (other.kind !== 'kept') {
       const p = other.chart.spec.plot
       if (common && p.kind === 'dots' && p.first[flat ? 'y' : 'x'].hidden) {
@@ -90,10 +91,13 @@ export function scatterGuides(
           )
         )
           note('Scatter labels with implicit settings may omit the series name, key or X value')
+        aside.forEach(note)
         return { bars: base.chart, guides: { spec: other.chart.spec, shared: flat ? 'x' : 'y' } }
       }
-      if (!common && p.kind === 'dots' && p.first.x.hidden && p.first.y.hidden)
+      if (!common && p.kind === 'dots' && p.first.x.hidden && p.first.y.hidden) {
+        aside.forEach(note)
         return { bars: base.chart, guides: other.chart }
+      }
     }
   }
   note('The scatter layer cannot be drawn on these axes. Only the category series are shown')

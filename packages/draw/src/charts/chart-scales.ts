@@ -63,6 +63,7 @@ export interface Dot {
   readonly y: number
 }
 export function dotAt(s: Dots, row: number, blanks: Blanks): Dot | 'gap' | 'joined' {
+  if (s.withoutValues === true) return 'gap'
   const x = numberAt(s.x, row) ?? (s.x.values.some((v) => typeof v === 'number') ? undefined : row + 1),
     y = numberAt(s.y, row),
     missing = missingIn('line', false, isError(s.y, row, blanks), blanks)
@@ -116,6 +117,10 @@ export function stackOf(
     let up = 0,
       down = 0
     for (const s of group.series) {
+      if (s.withoutValues === true) {
+        out.get(s.number)?.push('gap')
+        continue
+      }
       const given = numberAt(s.values, i),
         missing = missingIn(group.kind, group.stack !== 'none', isError(s.values, i, blanks), blanks, s.lineBlanks),
         v = (given ?? 0) / unit / (whole === 0 ? 1 : whole),

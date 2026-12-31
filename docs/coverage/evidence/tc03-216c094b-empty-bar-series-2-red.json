@@ -1,0 +1,11 @@
+{
+  "id": "TC03",
+  "kind": "red",
+  "build": "216c094b8396c937ac832e6f8c2c42a296fd2aad",
+  "run": "bun test --timeout=120000 packages/checks/src/charts/empty-bar-series.test.ts",
+  "fixture": "H14 keeps negative and zero values apart from missing data and names an unnamed helper by index [cap:TC03]",
+  "expected": "expect(",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n- [\n-   \"Series 2 has no values. The chart shows the available numbers.\",\n- ]\n+ []\n\n- Expected  - 3\n+ Received  + 1",
+  "file": "packages/checks/src/charts/empty-bar-series.test.ts",
+  "title": "H14 keeps negative and zero values apart from missing data and names an unnamed helper by index [cap:TC03]"
+}

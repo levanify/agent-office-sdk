@@ -19,6 +19,7 @@ import type { Axes, Axis, ChartSpec, Data, Group, Labels, Line, PointStyle, RowL
 import { chartTitle, filled, legendAt, linkedFormat, plainLabels, unseen, type House } from './defaults.ts'
 import { errorTexts } from './chart-rules.data.ts'
 import { paragraphsOf, words } from './looks.ts'
+import { openWithEmptySeries } from './empty-series.ts'
 import { newChart } from './new-chart.ts'
 import { openChart } from './chart-files.ts'
 import type { OpenedChart } from './read-chart.ts'
@@ -348,6 +349,8 @@ export function openToDraw(root: Element): ChartToDraw {
   if (opened.kind === 'kept' && root.name === 'c:chartSpace') {
     const stock = stockLines(root)
     if (stock !== undefined) return stock
+    const filled = openWithEmptySeries(root)
+    if (filled !== undefined) return filled
   }
   if (opened.kind !== 'kept' || root.name !== 'cx:chartSpace') return { opened, notes: [] }
   const looked = openNewerChart(root)
