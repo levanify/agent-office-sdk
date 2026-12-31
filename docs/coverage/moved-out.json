@@ -2889,7 +2889,7 @@
     {
       "path": "packages/draw/src/public.ts",
       "before": "a2d809b4c6a8d3152d64d8ace69b982f5854c30b3654b5984d84813991eb9428",
-      "now": "358f9ff14450e47d2c4bb013c6c94c8d92c83c243483f6c89a8d8123784429a0"
+      "now": "346114e1ad11071cb65ac15e6398585963bd0f25ce44136e032ad8d240fa4d06"
     },
     {
       "path": "packages/draw/src/changing/chart-step.ts",

@@ -1,0 +1,11 @@
+{
+  "kind": "red",
+  "id": "SL-64",
+  "build": "560faa60603bf44aed222d338266bd013a47436c",
+  "run": "bun run test packages/server/src/pictures/page-picture.test.ts",
+  "fixture": "A saved deck of one slide with a title and a red shape, drawn with a canvas that the test hands over.",
+  "expected": "Expected: \"function\"\nReceived: \"undefined\"",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: \"function\"\nReceived: \"undefined\"",
+  "file": "packages/server/src/pictures/page-picture.test.ts",
+  "title": "T14 draws a slide of a saved deck as a picture with a canvas from the caller, without the server [cap:SL-64]"
+}
