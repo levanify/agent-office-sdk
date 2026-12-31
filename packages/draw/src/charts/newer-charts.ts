@@ -15,7 +15,7 @@ import {
 } from '@office/ooxml'
 import { orderOf, value } from './assembled.ts'
 import { limits } from './chart-rules.data.ts'
-import { linesOf, makeChart } from './chart.ts'
+import { linesOf, makeChart, seriesOf } from './chart.ts'
 import type { Axes, Axis, ChartSpec, Data, Group, Labels, Line, PointStyle, RowLabels, Value } from './chart-spec.ts'
 import { chartTitle, filled, legendAt, linkedFormat, plainLabels, unseen, type House } from './defaults.ts'
 import { errorTexts } from './chart-rules.data.ts'
@@ -327,26 +327,33 @@ export interface ChartToDraw {
   readonly opened: OpenedChart
   readonly notes: readonly string[]
 }
+const numbersOf: ReadonlyMap<string, 'c:val' | 'c:yVal'> = new Map([
+  ['c:barChart', 'c:val'],
+  ['c:lineChart', 'c:val'],
+  ['c:areaChart', 'c:val'],
+  ['c:scatterChart', 'c:yVal'],
+])
 function drawWithEmptySeries(root: Element): ChartToDraw | undefined {
   const notes: string[] = []
   const tree = mapElements(root, (group) => {
-    if (group.name !== 'c:barChart' && group.name !== 'c:lineChart' && group.name !== 'c:areaChart') return group
+    const numbers = numbersOf.get(group.name)
+    if (numbers === undefined) return group
     const children = group.children.map((s) => {
-      if (typeof s === 'string' || s.name !== 'c:ser' || child(s, 'c:val') !== undefined) return s
+      if (typeof s === 'string' || s.name !== 'c:ser' || child(s, numbers) !== undefined) return s
       const index = numberAt(child(s, 'c:idx'), 'val'),
         name = readName(child(s, 'c:tx'))?.text
       if (index === undefined) return s
       notes.push(
         `Series ${index + 1}${name !== undefined && name !== '' ? ` (${name})` : ''} has no values. The chart shows the available numbers.`,
       )
-      return { ...s, children: [...s.children, element('c:val', {}, [element('c:numLit')])] }
+      return { ...s, children: [...s.children, element(numbers, {}, [element('c:numLit')])] }
     })
     return { ...group, children }
   })
   if (notes.length === 0) return undefined
   const opened = openChart({ xml: tree })
   return opened.kind === 'editable' &&
-    linesOf(opened.chart.spec).some((s) => s.values.values.some((v) => typeof v === 'number'))
+    seriesOf(opened.chart.spec).some((s) => ('y' in s ? s.y : s.values).values.some((v) => typeof v === 'number'))
     ? { opened, notes }
     : undefined
 }
