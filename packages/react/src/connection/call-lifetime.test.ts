@@ -66,3 +66,41 @@ it('T21 keeps one change ID across lost replies and stops retrying on sign-out [
     vi.useRealTimers()
   }
 })
+
+it('P04 stops what is only read when somebody else signs in, and lets a sent change arrive', async () => {
+  const left: string[] = [],
+    arrived: string[] = [],
+    life = new Lifetime(),
+    replies = new Map<string, () => void>()
+  const door: Door = {
+    ask: ({ path }) =>
+      Effect.callback((resume) => {
+        replies.set(path, () => {
+          arrived.push(path)
+          resume(Effect.fail(offline()))
+        })
+        return Effect.sync(() => {
+          left.push(path)
+        })
+      }),
+    dial: () => ({ send: () => undefined, close: () => undefined }),
+    whenBack: () => () => undefined,
+  }
+  const calls = new Calls(door, life, () => undefined)
+  const asked = Promise.allSettled([
+    promised(calls.act('search', { query: 'Plan' })),
+    promised(calls.act('create', { type: 'document', title: 'Plan' })),
+    promised(calls.send({ method: 'PUT', path: '/put/1', body: new Uint8Array([1]) })),
+    promised(calls.send({ method: 'GET', path: '/v1/me' })),
+  ])
+  calls.forgetPerson()
+  expect(await asked).toMatchObject(
+    Array.from({ length: 4 }, () => ({ status: 'rejected', reason: { reason: 'someone_else' } })),
+  )
+  expect(left).toEqual(['/v1/search', '/v1/me'])
+  for (const reply of replies.values()) reply()
+  await Promise.resolve()
+  expect(arrived).toHaveLength(4)
+  expect([...replies.keys()]).toEqual(['/v1/search', '/v1/create', '/put/1', '/v1/me'])
+  life.close()
+})

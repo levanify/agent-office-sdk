@@ -132,3 +132,29 @@ it('E05 T21 asks again with the same change when the line is cut in the middle o
   expect(came[0]?.body).toContain('"changeId":"g1-')
   expect(came[1]?.body).toEqual(came[0]?.body)
 })
+
+it('T21 waits two minutes for an answer, stops the request then and says that it cannot tell whether it was done', async () => {
+  vi.useFakeTimers()
+  try {
+    const stopped: boolean[] = []
+    vi.stubGlobal('window', { location: { href: 'http://localhost/' } })
+    vi.stubGlobal(
+      'fetch',
+      (_address: string, { signal }: { readonly signal: AbortSignal }) =>
+        new Promise<never>(() => {
+          life.listen<AbortSignalEventMap, 'abort'>(signal, 'abort', () => {
+            stopped.push(true)
+          })
+        }),
+    )
+    const door = webDoor('http://office.example', () => undefined, false)
+    const asked = Promise.allSettled([promised(door.ask({ method: 'POST', path: '/v1/create', body: '{}' }))])
+    await vi.advanceTimersByTimeAsync(119_999)
+    expect(stopped).toEqual([])
+    await vi.advanceTimersByTimeAsync(1)
+    expect(stopped).toEqual([true])
+    expect(await asked).toMatchObject([{ status: 'rejected', reason: { reason: 'no_answer' } }])
+  } finally {
+    vi.useRealTimers()
+  }
+})
