@@ -38,12 +38,13 @@ const printedBy =
     tell(`A letter to ${letter.to.join(', ')}\n${letter.subject}\n\n${letter.text}\n`)
     return Promise.resolve()
   }
+const readJson = Schema.decodeUnknownEffect(Schema.fromJsonString(Schema.Unknown))
 const jsonIn = (text: string): Effect.Effect<unknown, CannotStart> =>
-  Effect.try({
-    try: () => Schema.decodeUnknownSync(Schema.Unknown)(JSON.parse(text)),
-    catch: (cause) =>
+  Effect.mapError(
+    readJson(text),
+    (cause) =>
       new CannotStart({ message: `The file that OFFICE_TRIAL_FILE names is not JSON. It is like ${example}`, cause }),
-  })
+  )
 export const trialIn = Effect.fn('trialIn')(function* (
   file: string,
   tell: (line: string) => void,

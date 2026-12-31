@@ -8,8 +8,11 @@ import { CannotMove, type MoveTrouble } from '../store/db/moving-out.ts'
 import { outsideListIn, type OutsidePlace } from '../store/db/outside-list.ts'
 import { filesOnDisk, type FileStore } from '../store/db/stored-file.ts'
 import { ifThere } from '../store/db/if-there.ts'
+import { asItCame, onDisk } from '../store/db/trouble.ts'
 import { isFile } from './backup.ts'
 import { archiveFile, Begin, End, KeysInside, KeysOutside, keysFile, Rows, StoredFile } from './move-files.ts'
+import { orUndo } from './or-undo.ts'
+import { ours } from './ours.ts'
 import { openedWith, piecesIn, withOpen, type CannotOpen, type Piece } from './sealed-archive.ts'
 
 export interface MoveInOptions {
@@ -23,8 +26,13 @@ export interface MovedIn {
   readonly receipt: string
   readonly restricted: number
 }
-const json = <T>(schema: Schema.Codec<T, unknown>, bytes: Uint8Array): T =>
-  Schema.decodeUnknownSync(schema)(JSON.parse(Buffer.from(bytes).toString('utf8')))
+const textOf = (bytes: Uint8Array): string => Buffer.from(bytes).toString('utf8')
+const readBegin = Schema.decodeUnknownEffect(Schema.fromJsonString(Begin)),
+  readRows = Schema.decodeUnknownEffect(Schema.fromJsonString(Rows)),
+  readStored = Schema.decodeUnknownEffect(Schema.fromJsonString(StoredFile)),
+  readEnd = Schema.decodeUnknownEffect(Schema.fromJsonString(End)),
+  readOutside = Schema.decodeUnknownEffect(Schema.fromJsonString(KeysOutside)),
+  readInside = Schema.decodeUnknownEffect(Schema.fromJsonString(KeysInside))
 
 type InTrouble = CannotOpen | MoveTrouble
 interface Keys extends Pick<typeof KeysInside.Type, 'receipt' | 'openingPrint'> {
@@ -39,9 +47,9 @@ const readKeys = Effect.fn('readKeys')(function* (from: string, privateKey: stri
       reason: 'no_archive',
       message: `There is no ${keysFile} in ${from}. It comes apart from the archive. Put both into one folder`,
     })
-  const { archive, organisation, sealed } = Schema.decodeUnknownSync(KeysOutside)(JSON.parse(text)),
+  const { archive, organisation, sealed } = yield* ours(readOutside(text)),
     opened = yield* Effect.fromResult(openedWith(createPrivateKey(privateKey), archive, sealed)),
-    { locks, receipt, openingPrint } = Schema.decodeUnknownSync(KeysInside)(JSON.parse(opened))
+    { locks, receipt, openingPrint } = yield* ours(readInside(opened))
   return { archive, organisation, receipt, openingPrint, locks: locks.map((l) => Buffer.from(l, 'base64')) }
 })
 const beginOf = Effect.fn('beginOf')(function* (
@@ -55,7 +63,7 @@ const beginOf = Effect.fn('beginOf')(function* (
       Stream.runCollect(
         piecesIn(file, archive, locks).pipe(
           Stream.filter(({ kind }) => kind === 'begin'),
-          Stream.map(({ bytes }) => json(Begin, bytes)),
+          Stream.mapEffect(({ bytes }) => ours(readBegin(textOf(bytes)))),
         ),
       ),
     ),
@@ -83,8 +91,8 @@ class Unpacking {
     return Stream.unwrap(
       Effect.map(
         Effect.acquireRelease(
-          Effect.promise(() => open(join(from, archiveFile), 'r')),
-          (file) => Effect.promise(() => file.close()),
+          onDisk(() => open(join(from, archiveFile), 'r')),
+          (file) => asItCame(onDisk(() => file.close())),
         ),
         (file) =>
           Stream.flattenIterable(Stream.mapEffect(piecesIn(file, archive, locks), (piece) => this.#take(piece))),
@@ -94,12 +102,12 @@ class Unpacking {
   #take({ kind, bytes }: Piece): Effect.Effect<readonly Batch[], InTrouble> {
     return Effect.gen({ self: this }, function* () {
       if (kind === 'rows') {
-        const { table, rows } = json(Rows, bytes)
+        const { table, rows } = yield* ours(readRows(textOf(bytes)))
         this.#counts.set(table, (this.#counts.get(table) ?? 0) + rows.length)
         return [{ table, rows }]
       }
-      if (kind === 'end') this.#end = json(End, bytes)
-      if (kind === 'file') this.#file = json(StoredFile, bytes)
+      if (kind === 'end') this.#end = yield* ours(readEnd(textOf(bytes)))
+      if (kind === 'file') this.#file = yield* ours(readStored(textOf(bytes)))
       if (kind === 'part') this.#parts = [...this.#parts, bytes]
       if (kind === 'file' || kind === 'part') yield* this.#keepIfWhole()
       return []
@@ -160,10 +168,9 @@ export const moveIn = Effect.fn('moveIn')(function* ({
     answer: MovedIn = { organisation: organisation.id, receipt: keys.receipt, restricted: keys.locks.length - 1 }
   if ((yield* isHere(owner, arriving)) !== undefined) return answer
   yield* loadRows(owner, arriving, new Unpacking(store, organisation.id).batches(from, keys)).pipe(
-    Effect.onError(() =>
-      isHere(owner, arriving).pipe(
-        Effect.flatMap((its) => (its === undefined ? store.removeAll(organisation.id) : Effect.void)),
-        Effect.orDie,
+    orUndo(
+      Effect.flatMap(isHere(owner, arriving), (its) =>
+        its === undefined ? store.removeAll(organisation.id) : Effect.void,
       ),
     ),
   )

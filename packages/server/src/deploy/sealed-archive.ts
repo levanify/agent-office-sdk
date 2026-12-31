@@ -9,8 +9,9 @@ import {
   type KeyObject,
 } from 'node:crypto'
 import { open, type FileHandle } from 'node:fs/promises'
+import { onDisk, type DiskRefused } from '../store/db/trouble.ts'
 
-export class CannotOpen extends Schema.TaggedError<CannotOpen>()('CannotOpen', {
+export class CannotOpen extends Schema.TaggedError<CannotOpen, { readonly brand: unique symbol }>()('CannotOpen', {
   message: Schema.String,
   reason: Schema.Literals(['damaged', 'cut_off', 'other_version', 'other_server']),
   cause: Schema.optional(Schema.Defect()),
@@ -69,11 +70,11 @@ export class ArchiveWriter {
     this.#archive = archive
     this.#locks = locks
   }
-  write({ lock, kind, bytes }: Piece) {
+  write({ lock, kind, bytes }: Piece): Effect.Effect<void, DiskRefused> {
     return Effect.gen({ self: this }, function* () {
       const key = this.#locks[lock],
         start = Buffer.alloc(8)
-      if (key === undefined) throw new Error(`There is no lock ${lock}`)
+      if (key === undefined) return yield* Effect.die(new Error(`There is no lock ${lock}`))
       const { nonce, tag, data } = sealed(
         key,
         aboutPiece(this.#archive, this.#index++, lock),
@@ -81,7 +82,7 @@ export class ArchiveWriter {
       )
       start.writeUInt32BE(data.length, 0)
       start.writeUInt32BE(lock, 4)
-      yield* Effect.promise(() => this.#file.appendFile(Buffer.concat([start, nonce, tag, data])))
+      yield* onDisk(() => this.#file.appendFile(Buffer.concat([start, nonce, tag, data])))
     })
   }
 }
@@ -91,8 +92,8 @@ const exactly = Effect.fn('exactly')(function* (
   file: FileHandle,
   at: number,
   length: number,
-): Effect.fn.Return<Buffer | undefined, CannotOpen> {
-  const { buffer, bytesRead } = yield* Effect.promise(() => file.read(Buffer.alloc(length), 0, length, at))
+): Effect.fn.Return<Buffer | undefined, CannotOpen | DiskRefused> {
+  const { buffer, bytesRead } = yield* onDisk(() => file.read(Buffer.alloc(length), 0, length, at))
   if (bytesRead !== 0 && bytesRead < length) return yield* cutOff()
   return bytesRead === 0 ? undefined : buffer
 })
@@ -106,7 +107,7 @@ const pieceAt = Effect.fn('pieceAt')(function* (
   archive: string,
   locks: readonly Uint8Array[],
   { at, index, ended }: Place,
-): Effect.fn.Return<readonly [readonly Piece[], Option.Option<Place>], CannotOpen> {
+): Effect.fn.Return<readonly [readonly Piece[], Option.Option<Place>], CannotOpen | DiskRefused> {
   const start = yield* exactly(file, at, head)
   if (start === undefined) return ended ? [[], Option.none()] : yield* cutOff()
   const length = start.readUInt32BE(0),
@@ -138,17 +139,17 @@ export const piecesIn = (
   file: FileHandle,
   archive: string,
   locks: readonly Uint8Array[],
-): Stream.Stream<Piece, CannotOpen> =>
+): Stream.Stream<Piece, CannotOpen | DiskRefused> =>
   Stream.paginate({ at: 0, index: 0, ended: false }, (place: Place) => pieceAt(file, archive, locks, place))
 export const withOpen = <T, E>(
   path: string,
   how: { readonly flags: 'r' } | { readonly flags: 'ax'; readonly mode: number },
   use: (file: FileHandle) => Effect.Effect<T, E>,
-): Effect.Effect<T, E> =>
+): Effect.Effect<T, E | DiskRefused> =>
   Effect.acquireUseRelease(
-    Effect.promise(() => open(path, how.flags, 'mode' in how ? how.mode : undefined)),
+    onDisk(() => open(path, how.flags, 'mode' in how ? how.mode : undefined)),
     use,
-    (file) => Effect.promise(() => file.close()),
+    (file) => onDisk(() => file.close()),
   )
 
 export interface SealedText {

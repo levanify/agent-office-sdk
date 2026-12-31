@@ -1,8 +1,9 @@
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { Effect } from 'effect'
+import { DateTime, Effect } from 'effect'
 import { get, nothingHere, type Ask, type Page } from '../http/route.ts'
+import { asItCame, onDisk } from '../store/db/trouble.ts'
 
 const pages: readonly Page['path'][] = [
   '/',
@@ -24,7 +25,7 @@ const headers = {
 } as const
 
 export const appPages = (folder: string): readonly Page[] => {
-  const first = Effect.promise(() => readFile(join(folder, 'index.html'), 'utf8'))
+  const first = asItCame(onDisk(() => readFile(join(folder, 'index.html'), 'utf8')))
   return [
     ...pages.map((path) => get(path, () => Effect.map(first, (html) => new Response(html, { headers })))),
     get('/assets/*', filesIn(join(folder, 'assets'), 'public, max-age=31536000, immutable')),
@@ -48,8 +49,8 @@ const filesIn = (root: string, caching: string) =>
     const name = ask.params['*'] ?? ''
     if (name === '' || leavesTheFolder.test(name)) return nothingHere()
     const file = Bun.file(join(root, name))
-    if (!(yield* Effect.promise(() => file.exists()))) return nothingHere()
-    const modified = new Date(file.lastModified).toUTCString(),
+    if (!(yield* asItCame(onDisk(() => file.exists())))) return nothingHere()
+    const modified = DateTime.toDateUtc(DateTime.makeUnsafe(file.lastModified)).toUTCString(),
       size = file.size
     const headers = new Headers({
       'cache-control': caching,

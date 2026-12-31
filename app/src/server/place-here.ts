@@ -1,5 +1,6 @@
 import { Effect } from 'effect'
 import {
+  type DiskRefused,
   CannotStart,
   localFolder,
   recordOf,
@@ -19,7 +20,7 @@ export interface Place extends RecordPlace {
   readonly address: string
   readonly tools: PostgresTools
 }
-export const placeHere: Effect.Effect<Place, CannotStart> = Effect.gen(function* () {
+export const placeHere: Effect.Effect<Place, CannotStart | DiskRefused> = Effect.gen(function* () {
   const here = yield* environment
   if (here['OFFICE_DATABASE'] === undefined) {
     const files = `${localFolder()}files`

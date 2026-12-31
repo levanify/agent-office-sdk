@@ -1,6 +1,7 @@
 import type { HostPerson } from '@agent-access/client'
 import { signHostPerson } from '@agent-access/client/effect'
 import { Effect, Redacted, Schema } from 'effect'
+import { outside } from './outside.ts'
 
 export interface Person {
   readonly id: string
@@ -11,7 +12,7 @@ export interface OfficeSecret {
   readonly secret: string
   readonly organisation: { readonly id: string; readonly name: string }
 }
-const Me = Schema.Struct({ generation: Schema.String })
+const readMe = Schema.decodeUnknownEffect(Schema.Struct({ generation: Schema.String }))
 const lasts = 3_600
 
 export class ExamplePeople {
@@ -34,15 +35,15 @@ export class ExamplePeople {
         scopes: ['read', 'write'],
         organization: this.#its.organisation.id,
       })
-      const answer = yield* Effect.promise(() =>
+      const answer = yield* outside(() =>
         fetch(`${this.#office}/v1/me`, { headers: { authorization: `Bearer ${key}` } }),
       )
-      if (!answer.ok) throw new Error(`Office refused the agent: ${yield* Effect.promise(() => answer.text())}`)
-      return {
-        office: this.#office,
-        key,
-        generation: Schema.decodeUnknownSync(Me)(yield* Effect.promise(() => answer.json())).generation,
-      }
+      if (!answer.ok)
+        return yield* Effect.die(new Error(`Office refused the agent: ${yield* outside(() => answer.text())}`))
+      const { generation } = yield* readMe(yield* outside(() => answer.json())).pipe(
+        Effect.catchTag('SchemaError', (error) => Effect.die(error)),
+      )
+      return { office: this.#office, key, generation }
     })
   }
   #sign({ id, name }: Person, agent?: NonNullable<HostPerson['agent']>): Effect.Effect<string> {

@@ -1,4 +1,4 @@
-import { isRefusal, placeFrom, refuse, type Recorded, type Refusal } from '@office/core'
+import { isRefusal, ownData, placeFrom, refuse, type Recorded, type Refusal } from '@office/core'
 import type { PdfReader, PdfAnnotation } from '@office/pdf'
 import { Schema } from 'effect'
 import { printOfContent } from '../store/together/transaction.ts'
@@ -39,15 +39,17 @@ export function readDrawings(reader: PdfReader, ask: ReadAsk, place: string): Re
     ...(end < items.length ? { next: String(end) } : {}),
   }
 }
-const event = Schema.Struct({
-  id: Schema.String,
-  target: Schema.String,
-  after: Schema.NullOr(Schema.Struct({ kind: Schema.String })),
-})
+const readEvent = ownData(
+  Schema.Struct({
+    id: Schema.String,
+    target: Schema.String,
+    after: Schema.NullOr(Schema.Struct({ kind: Schema.String })),
+  }),
+)
 export function drawingSummary(reader: PdfReader, recorded: Recorded) {
   return recorded.edits.flatMap((entry) => {
     if (entry.edit !== 'ink' && entry.edit !== 'stamp') return []
-    const { id, target, after } = Schema.decodeUnknownSync(event)(entry.recorded)
+    const { id, target, after } = readEvent(entry.recorded)
     const page = reader.annotations().find((item) => item.id === id)?.page
     return [
       {

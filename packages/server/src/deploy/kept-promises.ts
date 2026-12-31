@@ -1,12 +1,14 @@
 import { appendFile, mkdir, readFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import { Effect, Schema } from 'effect'
+import { ownData } from '@office/core'
 import { onceConnected } from '../store/db/connected.ts'
 import type { Bucket } from '../store/db/bucket.ts'
 import { Announced, lackingIn } from '../contract/announced.ts'
 import { ifThere } from '../store/db/if-there.ts'
-import type { DatabaseTrouble } from '../store/db/trouble.ts'
+import { onDisk, type DatabaseTrouble } from '../store/db/trouble.ts'
 import { CannotStart } from './cannot-start.ts'
+import { ours } from './ours.ts'
 
 const mostNamed = 5
 const lacksSaid = (lacks: readonly string[]): string =>
@@ -17,24 +19,26 @@ export interface PromisePlace {
   readonly beside: string
   readonly bucket?: Bucket | undefined
 }
-const Row = Schema.Struct({ name: Schema.String, announced_on: Schema.String })
+const readRows = ownData(Schema.Array(Schema.Struct({ name: Schema.String, announced_on: Schema.String }))),
+  readAnnounced = Schema.decodeUnknownEffect(Schema.fromJsonString(Announced))
 const inLine = (line: string): readonly (readonly [string, string])[] => {
   const [on = '', name = ''] = line.split('\t')
   return name === '' ? [] : [[name, on]]
 }
 
 export const ownList = Effect.fn('ownList')(function* () {
-  return Schema.decodeUnknownSync(Announced)(
-    JSON.parse(yield* Effect.promise(() => readFile(new URL('../contract/announced.json', import.meta.url), 'utf8'))),
+  return yield* ours(
+    readAnnounced(yield* onDisk(() => readFile(new URL('../contract/announced.json', import.meta.url), 'utf8'))),
   )
 })
 const inDatabase = (owner: string): Effect.Effect<Promises, DatabaseTrouble> =>
   onceConnected(owner, (client) =>
     Effect.gen(function* () {
       return new Map(
-        Schema.decodeUnknownSync(Schema.Array(Row))(
-          (yield* client.query('select name, announced_on from announced')).rows,
-        ).map((r) => [r.name, r.announced_on]),
+        readRows((yield* client.query('select name, announced_on from announced')).rows).map((r) => [
+          r.name,
+          r.announced_on,
+        ]),
       )
     }),
   )
@@ -55,8 +59,8 @@ const append = Effect.fn('append')(function* (
     yield* bucket.write(beside, before + text)
     return
   }
-  yield* Effect.promise(() => mkdir(dirname(beside), { recursive: true }))
-  yield* Effect.promise(() => appendFile(beside, text, { flush: true }))
+  yield* onDisk(() => mkdir(dirname(beside), { recursive: true }))
+  yield* onDisk(() => appendFile(beside, text, { flush: true }))
 })
 export const promisesAt = Effect.fn('promisesAt')(function* (
   place: PromisePlace,

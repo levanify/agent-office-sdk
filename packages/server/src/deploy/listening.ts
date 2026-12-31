@@ -3,6 +3,7 @@ import { limits } from '../access/limits.data.ts'
 import { nowEvery, type Connection } from '../live/connection.ts'
 import type { HttpDoor } from '../http/http-door.ts'
 import type { Rooms } from '../live/rooms.ts'
+import { asItCame, onDisk } from '../store/db/trouble.ts'
 import { after, every } from './lifetime.ts'
 
 const mostUnanswered = 3
@@ -139,10 +140,10 @@ export function listenOn(
     get pendingWebSockets() {
       return server.pendingWebSockets
     },
-    close: Effect.promise(async () => {
+    close: Effect.suspend(() => {
       stop()
       for (const line of open.keys()) line.terminate()
-      await server.stop(true)
+      return asItCame(onDisk(() => server.stop(true)))
     }),
   }
 }

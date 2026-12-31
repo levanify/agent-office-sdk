@@ -23,7 +23,7 @@ import { every } from './lifetime.ts'
 import { rustEngineAt, type EngineChoice } from './rust-engine.ts'
 import { recordIn, recordOf, type RecordPlace } from './record.ts'
 import { ifThere } from '../store/db/if-there.ts'
-import { BucketRefused, type DatabaseTrouble } from '../store/db/trouble.ts'
+import { asItCame, BucketRefused, onDisk, type DatabaseTrouble } from '../store/db/trouble.ts'
 import type { LookTrouble } from '../plans/looking.ts'
 import { isolatedSockets } from './surroundings.ts'
 import { filesInBucket, type FileStore } from '../store/db/stored-file.ts'
@@ -109,7 +109,7 @@ const codeOf = (error: unknown): string =>
       ? codeOf(error.cause)
       : ''
 const orSay = <T, E>(what: Effect.Effect<T, E>): Effect.Effect<T, E | CannotStart> =>
-  Effect.catchCause(what, (cause): Effect.Effect<never, E | CannotStart> => {
+  Effect.catchCause(asItCame(what), (cause): Effect.Effect<never, E | CannotStart> => {
     const error = Cause.squash(cause)
     if (error instanceof OtherDatabase)
       return new CannotStart({
@@ -137,17 +137,15 @@ const untilStarted = Effect.fn('untilStarted')(function* (
   }
 })
 const mayWrite = (files: string): Effect.Effect<void, CannotStart> =>
-  Effect.tryPromise({
-    try: async () => {
-      await mkdir(files, { recursive: true })
-      await access(files, constants.W_OK)
-    },
-    catch: (cause) =>
-      new CannotStart({
-        message: `The server cannot write in the folder ${files}. Give it to the user who runs the server`,
-        cause,
-      }),
-  })
+  onDisk(() => mkdir(files, { recursive: true }).then(() => access(files, constants.W_OK))).pipe(
+    Effect.mapError(
+      ({ cause }) =>
+        new CannotStart({
+          message: `The server cannot write in the folder ${files}. Give it to the user who runs the server`,
+          cause,
+        }),
+    ),
+  )
 const mayWriteIn = (bucket: Bucket): Effect.Effect<void, CannotStart> =>
   Effect.gen(function* () {
     const key = `trial/${randomUUID()}`
@@ -200,7 +198,7 @@ const ourApp = Effect.gen(function* () {
 })
 const viewInChat = Effect.fn('viewInChat')(function* (app: string) {
   return (yield* has(app, 'in-chat.html'))
-    ? yield* Effect.promise(() => readFile(join(app, 'in-chat.html'), 'utf8'))
+    ? yield* onDisk(() => readFile(join(app, 'in-chat.html'), 'utf8'))
     : undefined
 })
 export const startServer = Effect.fn('startServer')(function* ({
@@ -219,7 +217,7 @@ export const startServer = Effect.fn('startServer')(function* ({
   tell = toTheLog,
   ...options
 }: StartOptions): Effect.fn.Return<Started, StartTrouble> {
-  if (typeof pages !== 'boolean') throw new TypeError('pdfPages must be a boolean')
+  if (typeof pages !== 'boolean') return yield* Effect.die(new TypeError('pdfPages must be a boolean'))
   const origin = new URL(address).origin,
     fontFolder = new URL('../../../draw/fonts/', import.meta.url),
     licence = given === undefined ? undefined : yield* licenceIn(given),

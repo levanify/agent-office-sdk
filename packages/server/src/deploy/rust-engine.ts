@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { Effect, Schema } from 'effect'
+import { ownData } from '@office/core'
 import { isMissing } from '../store/db/if-there.ts'
 import { CannotStart } from './cannot-start.ts'
 
@@ -51,12 +52,15 @@ const names = (): readonly (keyof RustExports)[] => [
   'note_list',
   'ask_where_covered',
 ]
-const Calls = Schema.declare(
-    (value): value is RustExports =>
-      typeof value === 'object' &&
-      value !== null &&
-      names().every((name) => name in value && typeof Reflect.get(value, name) === 'function'),
+const readCalls = ownData(
+    Schema.declare(
+      (value): value is RustExports =>
+        typeof value === 'object' &&
+        value !== null &&
+        names().every((name) => name in value && typeof Reflect.get(value, name) === 'function'),
+    ),
   ),
+  readMemory = ownData(Schema.instanceOf(WebAssembly.Memory)),
   roomForNumber = 64
 
 const worthStarting = 1_000
@@ -91,8 +95,8 @@ export function rustModule(bytes: BufferSource, leastFormulas = worthStarting): 
             text_of: (n: number, into: number) => putText(textOf(n), into, roomForNumber),
           },
         }),
-        memory = Schema.decodeUnknownSync(Schema.instanceOf(WebAssembly.Memory))(exports['memory'])
-      return { calls: Schema.decodeUnknownSync(Calls)(exports), buffer, textAt, putText }
+        memory = readMemory(exports['memory'])
+      return { calls: readCalls(exports), buffer, textAt, putText }
     },
   }
 }

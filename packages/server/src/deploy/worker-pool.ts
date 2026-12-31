@@ -4,6 +4,7 @@ import { refuse, type Refusal } from '@office/core'
 import type { TaskName, Tasks, Workshop } from '../artifacts/workbench.ts'
 import { limits } from '../access/limits.data.ts'
 import { FairLine, sharesOf } from '../store/db/fair-line.ts'
+import { asItCame } from '../store/db/trouble.ts'
 import { after } from './lifetime.ts'
 import { secondsFor, usualMegabytes } from './worker-memory.ts'
 import { workerRuntime } from './worker-runtime.ts'
@@ -209,6 +210,7 @@ export class WorkerPool implements Workshop {
       const { file } = yield* this.#entryHere()
       if (this.#isClosed) return refuse('again', 'This server is stopping. Try again in a minute')
       const hand = which === 'first' ? this.#pick(paper, file) : this.#newHand(file)
+      if (hand === undefined) return yield* Effect.die(new Error('No isolated worker available for this turn'))
       const { didWork } = hand
       this.#busy.add(hand)
       const ended = yield* hand.carryOut(name, takes).pipe(
@@ -225,9 +227,9 @@ export class WorkerPool implements Workshop {
         case 'refused':
           return refuse(ended.refused, ended.message)
         case 'failed':
-          throw new Error(`The work "${name}" failed in a worker. The report before this says why`)
+          return yield* Effect.die(new Error(`The work "${name}" failed in a worker. The report before this says why`))
         case 'died':
-          throw new Error(`A worker died during the work "${name}"`, { cause: ended.error })
+          return yield* Effect.die(new Error(`A worker died during the work "${name}"`, { cause: ended.error }))
         case 'unavailable':
           return refuse('again', 'An isolated file worker is unavailable. Try again in a minute')
         case 'starting':
@@ -249,10 +251,9 @@ export class WorkerPool implements Workshop {
     })
   }
   #entryHere(): Effect.Effect<WorkerEntry> {
-    return (this.#entry ??=
-      this.#options.sockets === undefined
-        ? Effect.runSync(Effect.cached(workerEntry(this.#options.entry)))
-        : Effect.succeed({ file: this.#options.entry }))
+    const { entry, sockets } = this.#options
+    if (sockets !== undefined) return Effect.succeed({ file: entry })
+    return Effect.flatMap(Effect.cached(asItCame(workerEntry(entry))), (once) => (this.#entry ??= once))
   }
   readonly close = (): Effect.Effect<void> =>
     Effect.gen({ self: this }, function* () {
@@ -264,7 +265,7 @@ export class WorkerPool implements Workshop {
       })
       if (this.#entry !== undefined) yield* (yield* this.#entry).remove ?? Effect.void
     })
-  #pick(paper: string, entry: URL): Hand {
+  #pick(paper: string, entry: URL): Hand | undefined {
     const ready = this.#idle.splice(0).filter((h) => !h.isGone),
       at = Math.max(
         0,
@@ -274,7 +275,7 @@ export class WorkerPool implements Workshop {
     this.#idle.push(...ready)
     return hand ?? this.#newHand(entry)
   }
-  #newHand(entry: URL): Hand {
+  #newHand(entry: URL): Hand | undefined {
     const sockets = this.#options.sockets,
       used = new Set([...this.#busy, ...this.#idle].filter((h) => !h.isGone).map((h) => h.socket))
     if (sockets === undefined) return new Hand({ ...this.#options, entry }, this.#limits, undefined)
@@ -283,6 +284,6 @@ export class WorkerPool implements Workshop {
       this.#nextSocket = (this.#nextSocket + 1) % sockets.length
       if (socket !== undefined && !used.has(socket)) return new Hand({ ...this.#options, entry }, this.#limits, socket)
     }
-    throw new Error('No isolated worker available for this turn')
+    return undefined
   }
 }

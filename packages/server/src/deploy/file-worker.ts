@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises'
 import { loadFonts } from '@office/draw'
 import { workerData } from 'node:worker_threads'
 import { Effect, Schema } from 'effect'
-import { address, refuse } from '@office/core'
+import { address, ownData, refuse } from '@office/core'
 import { pdfPages } from './pdf-pages.ts'
 import { pdfReading } from './pdf-reading.ts'
 import { registryOf } from '../artifacts/registry.ts'
@@ -11,6 +11,7 @@ import { picturePainter } from '../pictures/painter.ts'
 import { joinedTypes } from './joined-types.ts'
 import { rustEngineAt } from './rust-engine.ts'
 import { workFor } from './work-for.ts'
+import { onDisk, type DiskRefused } from '../store/db/trouble.ts'
 
 function usesPdf(input: Tasks[TaskName]['takes']): boolean {
   if ('type' in input) return input.type === 'pdf' || (input.from.kind === 'copy' && input.from.of.type === 'pdf')
@@ -18,31 +19,33 @@ function usesPdf(input: Tasks[TaskName]['takes']): boolean {
   return 'before' in input && (input.before.type === 'pdf' || input.after.type === 'pdf')
 }
 
+const broken = ({ cause }: DiskRefused): Effect.Effect<never> => Effect.die(cause)
+const readGiven = ownData(
+  Schema.Struct({
+    fontFolder: address(),
+    pdfiumFile: address(),
+    rustEngine: Schema.optional(Schema.Union([Schema.String, Schema.Literal(false)])),
+  }),
+)
 workFor((report) =>
   Effect.gen(function* () {
-    const given = Schema.decodeUnknownSync(
-      Schema.Struct({
-        fontFolder: address(),
-        pdfiumFile: address(),
-        rustEngine: Schema.optional(Schema.Union([Schema.String, Schema.Literal(false)])),
-      }),
-    )(workerData)
+    const given = readGiven(workerData)
     const fontFolder = new URL(given.fontFolder)
-    const office = yield* joinedTypes(fontFolder, undefined, yield* Effect.orDie(rustEngineAt(given.rustEngine))),
+    const office = yield* joinedTypes(fontFolder, undefined, yield* Effect.orDie(rustEngineAt(given.rustEngine))).pipe(
+        Effect.catchTag('DiskRefused', broken),
+      ),
       painter = yield* picturePainter(fontFolder)
     const defaults = new Workbench(registryOf(office), painter, report, () => {
       Bun.gc(true)
     })
     const pdfBench = Effect.gen(function* () {
-      const fonts = yield* Effect.promise(() =>
-        loadFonts((file) => readFile(new URL(file, fontFolder)), ['Liberation Mono']),
-      )
+      const fonts = yield* onDisk(() => loadFonts((file) => readFile(new URL(file, fontFolder)), ['Liberation Mono']))
       return new Workbench(
         registryOf([pdfPages(fonts, yield* pdfReading(given.pdfiumFile, fontFolder))]),
         painter,
         report,
       )
-    })
+    }).pipe(Effect.catchTag('DiskRefused', broken))
     let pages: Workbench | undefined
     return {
       carryOut: (task) =>

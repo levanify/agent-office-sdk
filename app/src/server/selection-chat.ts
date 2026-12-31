@@ -1,4 +1,4 @@
-import { Effect, Schema } from 'effect'
+import { Effect, Result, Schema } from 'effect'
 import { taking, jsonSchema } from '@office/core'
 import { ChatFailure, model, outputOf, type Responses } from './openai-chat.ts'
 import { columnOf, lettersOf } from './raised-numbers.ts'
@@ -39,8 +39,16 @@ const change = taking({
 const read = taking({ reply: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(4000)) }),
   edit = taking({ ...read.fields, changes: Schema.Array(change).check(Schema.isMaxLength(200)) })
 const smaller = 'Select at most 200 cells or text items and 24,000 characters'
-export function selectedItems({ type, cells, range, text, next, outline }: Content): readonly Item[] {
-  if (next !== undefined) throw new ChatFailure({ message: smaller })
+const refused = (message: string): Result.Result<never, ChatFailure> => Result.fail(new ChatFailure({ message }))
+export function selectedItems({
+  type,
+  cells,
+  range,
+  text,
+  next,
+  outline,
+}: Content): Result.Result<readonly Item[], ChatFailure> {
+  if (next !== undefined) return refused(smaller)
   let items: readonly Item[]
   if (type === 'spreadsheet' && outline !== undefined) {
     const [chart] = outline
@@ -50,12 +58,12 @@ export function selectedItems({ type, cells, range, text, next, outline }: Conte
       !chart.id.startsWith('g_') ||
       !chart.title.startsWith('Chart ')
     )
-      throw new ChatFailure({ message: 'Select one spreadsheet chart.' })
+      return refused('Select one spreadsheet chart.')
     items = [{ kind: 'chart', at: chart.id, value: chart.title, writable: true }]
   } else if (type === 'spreadsheet') {
     const [, sheet, left, top] = /^(.*!)([A-Z]+)(\d+)(?::[A-Z]+\d+)?$/.exec(range ?? '') ?? []
     if (sheet === undefined || left === undefined || top === undefined || cells === undefined)
-      throw new ChatFailure({ message: 'Select a cell or a range first' })
+      return refused('Select a cell or a range first')
     items = cells.flatMap((line, row) =>
       line.map(({ state, value, error }, column) => ({
         at: `${sheet}${lettersOf(columnOf(left) + column)}${Number(top) + row}`,
@@ -78,35 +86,39 @@ export function selectedItems({ type, cells, range, text, next, outline }: Conte
           (type === 'document' && /^(?:list item |heading \d+, numbered )/.test(kind)) ||
           /^(?:paragraph|heading \d+|bullet|title|subtitle|text|shape)$/.test(kind),
       }))
-  } else throw new ChatFailure({ message: 'Select text or spreadsheet cells first' })
-  if (items.length === 0) throw new ChatFailure({ message: 'No readable text in this selection' })
+  } else return refused('Select text or spreadsheet cells first')
+  if (items.length === 0) return refused('No readable text in this selection')
   if (items.length > 200 || items.reduce((n, item) => n + String(item.value).length, 0) > 24_000)
-    throw new ChatFailure({ message: smaller })
-  return items
+    return refused(smaller)
+  return Result.succeed(items)
 }
 export function selectedEdits(
   items: readonly Item[],
   changes: readonly (typeof change.Type)[],
-): readonly Readonly<Record<string, unknown>>[] {
+): Result.Result<readonly Readonly<Record<string, unknown>>[], ChatFailure> {
   const used = new Set<string>()
-  return changes.map(({ index, value }) => {
+  const edits: Readonly<Record<string, unknown>>[] = []
+  for (const { index, value } of changes) {
     const item = items[index]
     if (item === undefined || !item.writable || used.has(item.at))
-      throw new ChatFailure({ message: 'The requested change does not fit the selection. Nothing was applied.' })
+      return refused('The requested change does not fit the selection. Nothing was applied.')
     used.add(item.at)
     if (item.kind === 'chart') {
       if (typeof value !== 'string' || value.trim() === '' || value.trimStart().startsWith('=') || value.length > 2000)
-        throw new ChatFailure({ message: 'Give a plain chart title of up to 2,000 characters.' })
-      return { edit: 'setChartText', chart: item.at, title: value }
+        return refused('Give a plain chart title of up to 2,000 characters.')
+      edits.push({ edit: 'setChartText', chart: item.at, title: value })
+      continue
     }
     if (item.row === undefined) {
-      if (typeof value !== 'string') throw new ChatFailure({ message: 'The selected text needs a text replacement' })
-      return { edit: 'setText', at: item.at, text: value }
+      if (typeof value !== 'string') return refused('The selected text needs a text replacement')
+      edits.push({ edit: 'setText', at: item.at, text: value })
+      continue
     }
     if (typeof value === 'string' && value.trimStart().startsWith('='))
-      throw new ChatFailure({ message: 'Chat can only replace selected cells with literal values' })
-    return { edit: 'setCells', at: item.at, values: [[value]] }
-  })
+      return refused('Chat can only replace selected cells with literal values')
+    edits.push({ edit: 'setCells', at: item.at, values: [[value]] })
+  }
+  return Result.succeed(edits)
 }
 export function requestAbout(text: string, mode: Mode, items: readonly Item[]) {
   const data = items.map(({ kind, value, writable, row, column }, index) => ({
@@ -151,5 +163,5 @@ export const answerAbout = Effect.fn('answerAbout')(function* (
   const response = yield* respond(requestAbout(text, mode, items), signal)
   if (mode === 'read') return { ...(yield* outputOf(response, read)), edits: [] }
   const { reply, changes } = yield* outputOf(response, edit)
-  return { reply, edits: selectedEdits(items, changes) }
+  return { reply, edits: yield* Effect.fromResult(selectedEdits(items, changes)) }
 })
