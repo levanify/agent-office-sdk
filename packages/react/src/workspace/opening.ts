@@ -22,7 +22,10 @@ export const openerOf =
     Effect.suspend(() => {
       const host = new FileConnection<Reader, Writer, OpenParts<E>['kind']>({ ...parts, type })
       return Effect.as(
-        fromPromise(() => fonts.wantFor(textsOf(host.view().reader))),
+        Effect.onError(
+          fromPromise(() => fonts.wantFor(textsOf(host.view().reader))),
+          () => Effect.sync(host.close),
+        ),
         { host, editor: () => createElement(Editor, { host, fonts }) },
       )
     })
