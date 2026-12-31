@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.1
 
 ### Fixed
 
@@ -48,6 +48,10 @@ From this release on, versions are plain numbers. It is 0.2.0 because the files 
 - Share price charts without high-low lines, or without bars from open to close, are drawn instead of a grey box. They still cannot be edited.
 - Horizontal bar charts with a scatter chart on top are drawn with their guide lines instead of an empty frame.
 - Bars and scatter points that share an axis are drawn on one scale.
+
+### Known fault
+
+In a workbook with a formula that can spill, such as `SEQUENCE`, one change that alters the numbers of a sum and then moves the sum can leave its old number on a second server, or after the server starts again. Send the two as separate changes to avoid it. Typing the formula again repairs the number. The betas have this fault too, and [known-gaps.md](docs/known-gaps.md) tells more.
 
 ## 0.1.0-beta.11
 

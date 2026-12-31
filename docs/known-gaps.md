@@ -245,12 +245,30 @@ What stays open:
 
 ## Four rare faults of charts on cells
 
-The random run of 30 December 2026 found them among 300 chains. They are as old as 0.1.0-beta.11 or older. The random run counts them as known only in these four chains (`packages/checks/src/long-runs/known-faults.ts`), so the same fault in another chain still fails it. The last two need the public workbooks in `reference/`.
+The random run of 30 December 2026 found them among 300 chains. They are as old as 0.1.0-beta.11 or older. The random run counts them as known only in these four chains and in one of the next night, `chart-office --seed 3640131`, with the third fault (`packages/checks/src/long-runs/known-faults.ts`), so the same fault in another chain still fails it. The last two need the public workbooks in `reference/`.
 
 - A label can stand on the wrong category after a chart gets new data. A label was set by hand on the point West, new cells were written with the categories in another order, and the chart was then pointed at them. Play it with `bun --no-env-file --no-install packages/checks/run/long.mjs chart-uploaded-sheet --seed 3630054 --length 8 --only 2,4,5`.
 - When one person deletes all the cells of a chart and another changes its axis at the same moment, the numbers that the file keeps for the chart depend on who was first. The chart has lost its cells in both cases. Play it with `bun --no-env-file --no-install packages/checks/run/long.mjs chart-uploaded-sheet --seed 3630133 --length 8 --only 3,4`.
 - Undo of a changed order of series can leave a different saved number in a chart that Excel made, where the saved number did not fit the cell. The cell is right. Play it with `bun --no-env-file --no-install packages/checks/run/long.mjs chart-office --seed 3630051 --length 30 --only 27`.
 - Undo of a changed axis can leave the name of one of our XML namespaces in a chart that Excel made. Nothing uses it. Play it with `bun --no-env-file --no-install packages/checks/run/long.mjs chart-office --seed 3630137 --length 30 --only 19`.
+
+## A sum that moves in the same change as its numbers
+
+An old number can stay in a spreadsheet when both of these are true:
+
+- The workbook has a formula that can spill into other cells, such as `SEQUENCE`.
+- One change first alters the numbers of a formula, and then moves that formula or inserts cells above it. An example is one `edit` with `setCells` on A1 and `moveCells` from D1 to G5, where D1 is `=SUM(A1:A2)`.
+
+The server that made the change has the right number, also in the Excel file that it gives. A second server, and a server that opens the file again after a restart, show the old number. Agents get it there as "calculated". An open browser uses the same code and probably shows the old number too, which we have not tried.
+
+- To avoid it, send the two as separate changes. Every server then had the right number.
+- To repair it, type the formula again, or change one of its numbers. Both gave the right number on every server. `recalculate` did not always repair it, nor did typing the same number again.
+
+The fault is as old as 0.1.0-beta.11 or older. In the same workbooks without a formula that can spill, and in 1,004 random changes, we saw no wrong number. The random run of 31 December 2026 found it, and knows it only in its own chain. Play it with `bun --no-env-file --no-install packages/checks/run/long.mjs sheet-undo --seed 3640056 --length 50 --only 6,12,15,16,43,47`.
+
+## A rare fault in a table of contents
+
+The random run of 31 December 2026 found this in one of 2,000 chains of documents, and knows it only in that chain. It is as old as 0.1.0-beta.11 or older. When one person makes the style Normal a heading and another gives a paragraph the style Title at the same moment, one paragraph of the table of contents gets another inner name, depending on who was first. Its words, look and link are the same. Play it with `bun --no-env-file --no-install packages/checks/run/long.mjs doc-two-contents --seed 3640096 --length 8 --only 4`.
 
 ## Work left on the release proof
 
