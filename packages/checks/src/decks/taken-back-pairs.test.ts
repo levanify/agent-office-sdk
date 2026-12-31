@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { isRefusal } from '@office/core'
-import { asFile, filled, type Asked } from './try-deck.ts'
+import { saveSnapshot } from '@office/deck'
+import { asFile, filled, reopened, TryDeck, type Asked } from './try-deck.ts'
 import { withoutTheFirst } from './two-authors.ts'
 
 const mixed = filled()
@@ -36,4 +37,19 @@ describe('taking back the first of two changes to an order', () => {
       expect(compared).toBeGreaterThan(100)
     }, 120_000)
   }
+})
+describe('a copy whose original its author changes before others hear of it', () => {
+  const uploaded = saveSnapshot(reopened(filled().deck)), chart = 'Slide 3/Chart 6', data = { labels: ['x'], series: [{ name: 'S', values: [1] }] }
+  const cases: readonly (readonly [string, Asked, Asked])[] = [
+    ['a slide and its notes', { edit: 'duplicateSlide', slide: 'Slide 1' }, { edit: 'setNotes', slide: 'Slide 1', text: 'Something else' }],
+    ['a slide and its chart', { edit: 'duplicateSlide', slide: 'Slide 3' }, { edit: 'setChartData', chart, data }],
+    ['a chart', { edit: 'copyShapes', shapes: [chart], to: 'Slide 2' }, { edit: 'setChartData', chart, data }],
+  ]
+  for (const [name, copy, change] of cases)
+    it(`E08 leaves the same file when both are taken back and done again: ${name}`, () => {
+      const file = new TryDeck(uploaded), copied = file.does(copy), changed = file.does(change), after = file.save()
+      for (const done of [changed, copied]) file.shared.takeBack(done)
+      for (const done of [copied, changed]) file.shared.replay(done)
+      expect(Buffer.compare(file.save(), after)).toBe(0)
+    })
 })
