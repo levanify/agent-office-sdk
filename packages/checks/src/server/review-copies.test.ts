@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { giving } from '@office/core'
 import {
   clashesIn,
   eitherSide,
@@ -16,7 +17,7 @@ import { overHttp } from './over-http.ts'
 import { overMcp } from './over-mcp.ts'
 import { agentOf, good, idIn, listIn, saying } from './test-office.ts'
 
-const Entry = z.looseObject({ id: z.string(), by: z.string(), decisions: z.array(z.unknown()).optional() })
+const Entry = giving({ id: Schema.String, by: Schema.String, decisions: Schema.optional(Schema.Array(Schema.Unknown)) })
 const reworded = (from: string, to: string) => (text: string, path: string) =>
   path === 'word/document.xml' ? text.replace(from, to) : text
 

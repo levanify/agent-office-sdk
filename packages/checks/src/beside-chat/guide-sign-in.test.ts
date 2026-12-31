@@ -6,7 +6,7 @@ import { dirname, join } from 'node:path'
 import { promisify } from 'node:util'
 import { signHostPerson } from '@agent-access/client'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { filesInGuide } from '../../factory/customer/guide.ts'
 import { version } from '../server/release-version.ts'
 import { holderOf, type Caller } from '../server/test-office.ts'
@@ -42,7 +42,7 @@ async function firstFile(address: string, secret: string): Promise<string> {
     })
     const link = new URL(stdout.trim())
     expect(link.origin + link.pathname).toBe('http://localhost:4310/')
-    return z.string().min(1).parse(link.searchParams.get('file'))
+    return Schema.decodeUnknownSync(Schema.String.check(Schema.isMinLength(1)))(link.searchParams.get('file'))
   } finally {
     await rm(folder, { recursive: true, force: true })
   }

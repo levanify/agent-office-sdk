@@ -1,8 +1,8 @@
-import { isRefusal } from '@office/core'
+import { taking, isRefusal } from '@office/core'
 import { read, readDeck, saveSnapshot, type DeckReader } from '@office/deck'
 import { checkPackage, OfficePackage } from '@office/ooxml'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { asFile, changedFile, TryDeck } from './try-deck.ts'
 
 function inspect(deck: DeckReader, slide: string) {
@@ -11,13 +11,13 @@ function inspect(deck: DeckReader, slide: string) {
   const item = result.objects?.[0]
   expect(item?.kind).toBe('theme')
   if (item === undefined) throw Error('Missing theme')
-  return z
-    .strictObject({
-      colors: z.record(z.string(), z.string()),
-      fonts: z.record(z.string(), z.string()),
-      slides: z.array(z.string()),
-    })
-    .parse(JSON.parse(item.text))
+  return Schema.decodeUnknownSync(
+    taking({
+      colors: Schema.Record(Schema.String, Schema.String),
+      fonts: Schema.Record(Schema.String, Schema.String),
+      slides: Schema.Array(Schema.String),
+    }),
+  )(JSON.parse(item.text))
 }
 
 it('D03 separates shared slide designs from individual overrides and the notes theme [cap:SL-05] [cap:CMD-DECK-SET-THEME]', () => {

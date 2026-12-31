@@ -2,7 +2,7 @@ import { actionClient, isRefusal, type OfficeActionClient } from '@office/core'
 import { joinedTypes } from '@office/server'
 import type { DeckEdit } from '@office/deck'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { withInstalledClient } from './installed-client.ts'
 import { overHttp } from './over-http.ts'
 import { overMcp } from './over-mcp.ts'
@@ -74,7 +74,9 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: (origin: string
     const detail = (edit: string) => ({ id, what: 'capabilities', place: 'deck.' + edit }) as const
     for (const change of commands) {
       const command = good(await sdk.act('fetch', detail(change.edit))).operations?.[0]
-      const fields = z.object({ properties: z.record(z.string(), z.unknown()) }).parse(command?.schema)
+      const fields = Schema.decodeUnknownSync(
+        Schema.Struct({ properties: Schema.Record(Schema.String, Schema.Unknown) }),
+      )(command?.schema)
       const keys = Object.keys(change)
         .filter((key) => key !== 'edit')
         .toSorted()
@@ -92,14 +94,19 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: (origin: string
 
     const formats = { id, what: 'object', place: 'Text format of ' + at } as const
 
-    const info = z.object({
-      text: z.string(),
-      paragraph: z.number(),
-      display: z.object({ marker: z.string(), level: z.number(), indent: z.number(), hanging: z.number() }),
-      paragraphStyle: z.object({
-        spaceAfter: z.number(),
-        spaceBefore: z.number().optional(),
-        lineSpacing: z.object({ points: z.number() }).optional(),
+    const info = Schema.Struct({
+      text: Schema.String,
+      paragraph: Schema.Finite,
+      display: Schema.Struct({
+        marker: Schema.String,
+        level: Schema.Finite,
+        indent: Schema.Finite,
+        hanging: Schema.Finite,
+      }),
+      paragraphStyle: Schema.Struct({
+        spaceAfter: Schema.Finite,
+        spaceBefore: Schema.optional(Schema.Finite),
+        lineSpacing: Schema.optional(Schema.Struct({ points: Schema.Finite })),
       }),
     })
     const inspect = async (connection: OfficeActionClient, operation: string, expected: readonly unknown[]) => {
@@ -110,7 +117,7 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: (origin: string
         expected,
         (answer.objects ?? []).map((item, i) => {
           if (item.kind !== 'textRun' || item.text === undefined) throw Error('Missing text run')
-          const state = info.parse(JSON.parse(item.text))
+          const state = Schema.decodeUnknownSync(info)(JSON.parse(item.text))
           expect(state.paragraph).toBe(i + 1)
           const { marker, level, indent, hanging } = state.display
           const { spaceAfter, spaceBefore, lineSpacing } = state.paragraphStyle

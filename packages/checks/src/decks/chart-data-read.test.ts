@@ -1,12 +1,13 @@
-import { isRefusal } from '@office/core'
+import { giving, isRefusal } from '@office/core'
 import { read } from '@office/deck'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { TryDeck } from './try-deck.ts'
 
-const payload = z
-  .object({ source: z.string(), series: z.array(z.object({ name: z.string() }).passthrough()) })
-  .passthrough()
+const payload = giving(
+  Schema.Struct({ source: Schema.String, series: Schema.Array(giving(Schema.Struct({ name: Schema.String }).fields)) })
+    .fields,
+)
 const place = 'Slide 1/Sales',
   exact = 'Chart data of ' + place
 const chart = (data: unknown, kind = 'column') => {
@@ -28,7 +29,7 @@ function inputs(file: TryDeck) {
   const data = reply(file, exact, 1)
   expect(data.next).toBeUndefined()
   expect(data.objects).toHaveLength(1)
-  return payload.parse(JSON.parse(data.objects?.[0]?.text ?? ''))
+  return Schema.decodeUnknownSync(payload)(JSON.parse(data.objects?.[0]?.text ?? ''))
 }
 it('H14 shows the source of rounded sales and reads all inputs without edits [cap:TC03]', () => {
   const labels = ['North', 'South', 'East', 'West'],

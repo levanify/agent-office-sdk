@@ -1,5 +1,4 @@
-import { z } from 'zod'
-import { fileKinds, fileKindForName, fileFormats } from '@office/core'
+import { jsonSchema, fileKinds, fileKindForName, fileFormats } from '@office/core'
 import { joinedTypes, serve } from '@office/server'
 import { expect, it } from 'vitest'
 import { fontFolder } from '../access/office-with-real-files.ts'
@@ -62,7 +61,7 @@ it('U01 an engine without Office or page providers cannot advertise or serve tho
 it('U01 T16 publishes a serializable input schema for every public edit', async () => {
   for (const type of await joinedTypes(fontFolder)) {
     for (const edit of type.edits.filter((e) => e.isSaid)) {
-      const schema = z.toJSONSchema(edit.input, { io: 'input' })
+      const schema = jsonSchema(edit.input, 'input')
       expect(JSON.stringify(schema), type.name + '.' + edit.name).toContain('"$schema"')
     }
   }

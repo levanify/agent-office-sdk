@@ -1,6 +1,6 @@
 import { actionClient, isRefusal, type OfficeActionClient } from '@office/core'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { openFiles } from './changed-in-office.ts'
 import { withInstalledClient } from './installed-client.ts'
 import { overHttp } from './over-http.ts'
@@ -38,18 +38,18 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: Connect) {
     await boss.edit(id, [{ edit: 'addTable', where: 'end', content, headingRows: 1, totalRow: false }])
     const info = good(await client.act('fetch', { id, what: 'capabilities', place: 'document.setTableLayout' }))
       .operations?.[0]
-    const properties = z
-      .object({
-        properties: z.object({
-          sort: z.object({
-            properties: z.object({
-              locale: z.object({ enum: z.array(z.string()) }),
-              columns: z.object({ type: z.string() }),
+    const properties = Schema.decodeUnknownSync(
+      Schema.Struct({
+        properties: Schema.Struct({
+          sort: Schema.Struct({
+            properties: Schema.Struct({
+              locale: Schema.Struct({ enum: Schema.Array(Schema.String) }),
+              columns: Schema.Struct({ type: Schema.String }),
             }),
           }),
         }),
-      })
-      .parse(info?.schema).properties.sort.properties
+      }),
+    )(info?.schema).properties.sort.properties
     record(
       'discover sort',
       ['allowed', 'array', 'en-US', 'de-DE', 'fr-FR'],

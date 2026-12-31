@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { expect, it } from 'vitest'
 import { sheetWith } from '../server/changed-in-office.ts'
 import { whomOf, good, joins } from '../server/test-office.ts'
@@ -23,10 +23,10 @@ it('E05 reconciles independent numeric edits after tab restart and removes the e
     await page.getByText('Pending changes saved on this device', { exact: true }).waitFor()
     const inspect = async () => {
       const { origins } = await context.storageState({ indexedDB: true })
-      const store = z.object({ name: z.string(), records: z.array(z.unknown()) })
-      const host = z
-        .object({ indexedDB: z.array(z.object({ name: z.string(), stores: z.array(store) })) })
-        .parse(origins.find((o) => o.origin === site.address))
+      const store = Schema.Struct({ name: Schema.String, records: Schema.Array(Schema.Unknown) })
+      const host = Schema.decodeUnknownSync(
+        Schema.Struct({ indexedDB: Schema.Array(Schema.Struct({ name: Schema.String, stores: Schema.Array(store) })) }),
+      )(origins.find((o) => o.origin === site.address))
       return host.indexedDB.find((db) => db.name === 'office-edit-journal')?.stores.find((s) => s.name === 'pending')
         ?.records
     }

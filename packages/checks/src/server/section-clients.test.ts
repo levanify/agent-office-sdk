@@ -2,7 +2,7 @@ import { actionClient, isRefusal, type OfficeActionClient } from '@office/core'
 import { joinedTypes } from '@office/server'
 import type { DeckEdit } from '@office/deck'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { withInstalledClient } from './installed-client.ts'
 import { overHttp } from './over-http.ts'
 import { overMcp } from './over-mcp.ts'
@@ -57,7 +57,9 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: (origin: string
     const detail = (edit: string) => ({ id, what: 'capabilities', place: 'deck.' + edit }) as const
     for (const change of commands) {
       const command = good(await sdk.act('fetch', detail(change.edit))).operations?.[0]
-      const fields = z.object({ properties: z.record(z.string(), z.unknown()) }).parse(command?.schema)
+      const fields = Schema.decodeUnknownSync(
+        Schema.Struct({ properties: Schema.Record(Schema.String, Schema.Unknown) }),
+      )(command?.schema)
       const keys = Object.keys(change)
         .filter((key) => key !== 'edit')
         .toSorted()
@@ -79,16 +81,16 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: (origin: string
       third = ids[2]
     if (firstSlide === undefined || third === undefined) throw Error('Missing slide')
     const sections = { id, what: 'object', place: 'Slide sections' } as const
-    const info = z.object({
-      name: z.string(),
-      slides: z.array(z.string()),
-      firstPlayable: z.string().nullable(),
-      collapsed: z.boolean(),
+    const info = Schema.Struct({
+      name: Schema.String,
+      slides: Schema.Array(Schema.String),
+      firstPlayable: Schema.NullOr(Schema.String),
+      collapsed: Schema.Boolean,
     })
     const entries = async (connection: OfficeActionClient) =>
       (good(await connection.act('fetch', sections)).objects ?? []).map((item) => {
         if (item.kind !== 'slideSection' || item.text === undefined) throw Error('Missing section details')
-        return { ...info.parse(JSON.parse(item.text)), id: item.id }
+        return { ...Schema.decodeUnknownSync(info)(JSON.parse(item.text)), id: item.id }
       })
     const opening = ['Default Section', false, [0], 0],
       analysis = ['Analysis', true, [1, 2], 2],

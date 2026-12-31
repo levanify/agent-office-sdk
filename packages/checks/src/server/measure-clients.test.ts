@@ -2,7 +2,7 @@ import { actionClient, isRefusal, type OfficeActionClient } from '@office/core'
 import { joinedTypes } from '@office/server'
 import type { WorkbookEdit } from '@office/sheet'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { sheetWith } from './changed-in-office.ts'
 import { withInstalledClient } from './installed-client.ts'
 import { overHttp } from './over-http.ts'
@@ -84,9 +84,9 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: (origin: string
     }
     const detail = { id, what: 'capabilities', place: 'spreadsheet.setPivot' } as const
     const command = good(await sdk.act('fetch', detail)).operations?.[0]
-    const schema = z
-      .object({ properties: z.object({ showAs: z.object({ enum: z.array(z.string()) }) }) })
-      .parse(command?.schema)
+    const schema = Schema.decodeUnknownSync(
+      Schema.Struct({ properties: Schema.Struct({ showAs: Schema.Struct({ enum: Schema.Array(Schema.String) }) }) }),
+    )(command?.schema)
     record(
       'discover allowed measures',
       ['rank', 'runningTotal', 'shareOfColumn', 'shareOfRow', 'shareOfTotal', 'value'],

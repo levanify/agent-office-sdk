@@ -1,24 +1,25 @@
 import { textOfBytes, unpackFiles } from '@office/ooxml'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { giving } from '@office/core'
 import { oldWorkbook } from '../engines/old-workbook.ts'
 import { cellsIn, given, openFiles, sent, sheetWith, type Files } from './changed-in-office.ts'
 import { overHttp } from './over-http.ts'
 import { askMcp, overMcp } from './over-mcp.ts'
 import { agentOf, good, idIn, joins, numberIn, type Caller } from './test-office.ts'
 
-const Tools = z.object({
-  result: z.object({
-    tools: z.array(z.looseObject({ name: z.string(), description: z.string(), inputSchema: z.unknown() })),
+const Tools = Schema.Struct({
+  result: Schema.Struct({
+    tools: Schema.Array(giving({ name: Schema.String, description: Schema.String, inputSchema: Schema.Unknown })),
   }),
 })
-const Input = z.looseObject({
-  properties: z.looseObject({ format: z.looseObject({ enum: z.array(z.string()) }) }),
+const Input = giving({
+  properties: giving({ format: giving({ enum: Schema.Array(Schema.String) }) }),
 })
 async function offered(files: Files, who: Caller) {
-  const { tools } = Tools.parse((await askMcp(files.origin, who.key, 'tools/list')).json).result,
+  const { tools } = Schema.decodeUnknownSync(Tools)((await askMcp(files.origin, who.key, 'tools/list')).json).result,
     tool = tools.find(({ name }) => name === 'download')
-  return { says: tool?.description ?? '', format: Input.parse(tool?.inputSchema).properties.format }
+  return { says: tool?.description ?? '', format: Schema.decodeUnknownSync(Input)(tool?.inputSchema).properties.format }
 }
 interface Kind {
   readonly format: 'xls' | 'ods' | 'csv' | 'tsv'

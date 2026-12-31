@@ -2,7 +2,7 @@ import { actionClient, isRefusal, type OfficeActionClient } from '@office/core'
 import { joinedTypes } from '@office/server'
 import type { DeckEdit } from '@office/deck'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { withInstalledClient } from './installed-client.ts'
 import { overHttp } from './over-http.ts'
 import { overMcp } from './over-mcp.ts'
@@ -34,7 +34,10 @@ const style = {
 } satisfies DeckEdit
 const rtl = { edit: 'setParagraphStyle', at: target, style: { rightToLeft: true } } satisfies DeckEdit
 const commands = [create, style, rtl]
-const format = z.object({ text: z.string(), display: z.object({ writingMode: z.string(), rightToLeft: z.boolean() }) })
+const format = Schema.Struct({
+  text: Schema.String,
+  display: Schema.Struct({ writingMode: Schema.String, rightToLeft: Schema.Boolean }),
+})
 async function compare(surface: 'sdk' | 'http' | 'mcp', connect: (origin: string) => Connect) {
   const types = await joinedTypes(new URL('../../../draw/fonts/', import.meta.url))
   const place = await makePlace()
@@ -62,7 +65,9 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: (origin: string
     const detail = (edit: string) => ({ id, what: 'capabilities', place: 'deck.' + edit }) as const
     for (const change of commands) {
       const command = good(await sdk.act('fetch', detail(change.edit))).operations?.[0]
-      const fields = z.object({ properties: z.record(z.string(), z.unknown()) }).parse(command?.schema)
+      const fields = Schema.decodeUnknownSync(
+        Schema.Struct({ properties: Schema.Record(Schema.String, Schema.Unknown) }),
+      )(command?.schema)
       const keys = Object.keys(change)
         .filter((key) => key !== 'edit')
         .toSorted()
@@ -86,7 +91,7 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: (origin: string
       expected: readonly (string | boolean)[],
     ) => {
       const answer = good(await connection.act('fetch', query))
-      const data = format.parse(JSON.parse(answer.objects?.[0]?.text ?? 'null'))
+      const data = Schema.decodeUnknownSync(format)(JSON.parse(answer.objects?.[0]?.text ?? 'null'))
       record(operation, expected, [data.text, data.display.writingMode, data.display.rightToLeft])
     }
     const before = [text, 'vertical', false]

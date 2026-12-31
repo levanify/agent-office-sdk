@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { giving } from '@office/core'
 import type { Office, Reply } from '@office/server'
 import {
   company,
@@ -29,7 +30,7 @@ describe('an undo is one whole', () => {
   })
   const folderIn = async (who: Caller, title: string, into = acme.shared): Promise<string> =>
     idIn(await who.do('create', { type: 'folder', title, in: into }))
-  const Items = z.looseObject({ id: z.string(), title: z.string() })
+  const Items = giving({ id: Schema.String, title: Schema.String })
   const namesIn = async (who: Caller, id: string): Promise<readonly string[]> =>
     listIn(await who.do('fetch', { id, what: 'items' }), 'items', Items).map((i) => i.title)
   const look = async (who: Caller, id: string, more: Readonly<Record<string, unknown>> = {}) => {
@@ -212,7 +213,7 @@ describe('an undo is one whole', () => {
             listIn(
               await boss.do('fetch', { id, what: 'history', limit: 1 }),
               'changes',
-              z.object({ id: z.string() }),
+              Schema.Struct({ id: Schema.String }),
             )[0]?.id ?? '',
           ],
         })

@@ -1,28 +1,30 @@
 import type { OfficeActionClient } from '@office/core'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { ordinaryPdf, readingPdfs } from './ordinary-pdf.cases.ts'
 import { pdfEdits } from './pdf-edits.ts'
 import { good, idIn } from './test-office.ts'
 
 const pdfium = await readingPdfs()
-const Row = z.object({
-  letters: z.object({
-    text: z.string(),
-    start: z.number(),
-    y: z.number(),
-    height: z.number(),
-    at: z.array(z.number()),
+const Row = Schema.Struct({
+  letters: Schema.Struct({
+    text: Schema.String,
+    start: Schema.Finite,
+    y: Schema.Finite,
+    height: Schema.Finite,
+    at: Schema.Array(Schema.Finite),
   }),
 })
-const Mark = z.object({ markup: z.object({ kind: z.string(), quads: z.array(z.unknown()) }) })
+const Mark = Schema.Struct({ markup: Schema.Struct({ kind: Schema.String, quads: Schema.Array(Schema.Unknown) }) })
 
 it('L09 reads where every letter is, marks a run of them, and takes the mark away again [cap:PD-29] [cap:CMD-PDF-REMOVE-ANNOTATION]', async () => {
   const seen = await pdfEdits(
     await ordinaryPdf([['Invoice for Harbour Cafe', 'Total due: 100 euro']]),
     async ({ id, editor, viewer, next, record }) => {
       const read = async (place: string) => good(await viewer.act('fetch', { id, what: 'object', place }))
-      const rows = ((await read('pdf.letters 1')).objects ?? []).map((item) => Row.parse(item.pdf).letters)
+      const rows = ((await read('pdf.letters 1')).objects ?? []).map(
+        (item) => Schema.decodeUnknownSync(Row)(item.pdf).letters,
+      )
       record(
         'rows',
         ['Invoice for Harbour Cafe', 'Total due: 100 euro'],
@@ -67,7 +69,7 @@ it('L09 reads where every letter is, marks a run of them, and takes the mark awa
         }),
       )
       const [mark] = (await read('pdf.markup 1')).objects ?? []
-      record('nine letters marked', 9, Mark.parse(mark?.pdf).markup.quads.length)
+      record('nine letters marked', 9, Schema.decodeUnknownSync(Mark)(mark?.pdf).markup.quads.length)
       const taken = good(await edit(editor, { edit: 'removeAnnotation', id: mark?.id }))
       record('mark gone', [], await marks())
       good(await editor.act('undo', { of: [idIn(taken, 'change')], changeId: next() }))

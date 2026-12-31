@@ -1,18 +1,27 @@
 import type { Page } from 'playwright-core'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { overHttp } from '../server/over-http.ts'
 import { askMcp, overMcp } from '../server/over-mcp.ts'
 import { agentOf, company, idIn, joins, numberIn, type Caller } from '../server/test-office.ts'
 import { until } from './hands.ts'
 import { Site } from './site.ts'
 
-const heading = z.object({ id: z.string().min(1), place: z.string(), depth: z.int(), parent: z.string().optional() })
-const tree = z.tuple([heading, heading, heading, heading]).rest(z.object({ depth: z.never().optional() }))
-const tools = z.object({
-  result: z.object({ tools: z.array(z.object({ name: z.string(), inputSchema: z.unknown() })) }),
+const heading = Schema.Struct({
+  id: Schema.String.check(Schema.isMinLength(1)),
+  place: Schema.String,
+  depth: Schema.Int,
+  parent: Schema.optional(Schema.String),
 })
-const fetchInput = z.object({ properties: z.object({ what: z.object({ enum: z.array(z.string()) }) }) })
+const tree = Schema.TupleWithRest(Schema.Tuple([heading, heading, heading, heading]), [
+  Schema.Struct({ depth: Schema.optional(Schema.Never) }),
+])
+const tools = Schema.Struct({
+  result: Schema.Struct({ tools: Schema.Array(Schema.Struct({ name: Schema.String, inputSchema: Schema.Unknown })) }),
+})
+const fetchInput = Schema.Struct({
+  properties: Schema.Struct({ what: Schema.Struct({ enum: Schema.Array(Schema.String) }) }),
+})
 const jumps = (page: Page) => page.locator('.ao-outline .ao-jump')
 const selected = (page: Page) =>
   jumps(page).evaluateAll((items) => items.findIndex((item) => item.getAttribute('aria-current') === 'true'))
@@ -26,7 +35,7 @@ async function choose(page: Page, index: number) {
 
 async function outline(client: Caller, id: string) {
   const reply = await client.read(id, { what: 'outline' })
-  const [first, left, second, right] = tree.parse(reply['outline'])
+  const [first, left, second, right] = Schema.decodeUnknownSync(tree)(reply['outline'])
   expect([first.depth, left.depth, second.depth, right.depth]).toEqual([1, 3, 1, 3])
   expect([left.parent, right.parent]).toEqual([first.id, second.id])
   const entries = [first, left, second, right]
@@ -51,9 +60,9 @@ it('W02 keeps each editor on the same duplicate heading when an agent moves its 
     const agent = await agentOf(group.boss),
       http = overHttp(agent, site.address).caller,
       mcp = overMcp(agent, site.address)
-    const listed = tools.parse((await askMcp(site.address, agent.key, 'tools/list')).json)
+    const listed = Schema.decodeUnknownSync(tools)((await askMcp(site.address, agent.key, 'tools/list')).json)
     const fetchTool = listed.result.tools.find((t) => t.name === 'fetch')
-    expect(fetchInput.parse(fetchTool?.inputSchema).properties.what.enum).toContain('outline')
+    expect(Schema.decodeUnknownSync(fetchInput)(fetchTool?.inputSchema).properties.what.enum).toContain('outline')
     const before = await outline(http, id)
     expect(before.revision).toBe(start)
     expect(await outline(mcp, id)).toEqual(before)

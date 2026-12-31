@@ -4,7 +4,7 @@ import { expect, it } from 'vitest'
 import { given, openFiles, importCopy } from './changed-in-office.ts'
 import { withInstalledClient } from './installed-client.ts'
 import { overHttp } from './over-http.ts'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { askMcp, overMcp } from './over-mcp.ts'
 import { agentOf, company, whomOf, good, idIn, joins, type Caller } from './test-office.ts'
 
@@ -100,11 +100,15 @@ async function exercise(surface: 'sdk' | 'http' | 'mcp', access: (origin: string
       )
     const limited = await ask([remove], reader)
     if (surface === 'mcp') {
-      const list = z.object({ result: z.object({ tools: z.array(z.object({ name: z.string() })) }) })
-      const permitted = list.parse((await askMcp(origin, reader.key, 'tools/list')).json)
+      const list = Schema.Struct({
+        result: Schema.Struct({ tools: Schema.Array(Schema.Struct({ name: Schema.String })) }),
+      })
+      const permitted = Schema.decodeUnknownSync(list)((await askMcp(origin, reader.key, 'tools/list')).json)
       expect(permitted.result.tools.map((t) => t.name)).toEqual(['search', 'fetch', 'download', 'open'])
       const response = await askMcp(origin, reader.key, 'tools/call', { name: 'edit', arguments: limited })
-      const denied = z.object({ error: z.object({ code: z.int(), message: z.string() }) }).parse(response.json)
+      const denied = Schema.decodeUnknownSync(
+        Schema.Struct({ error: Schema.Struct({ code: Schema.Int, message: Schema.String }) }),
+      )(response.json)
       expect(denied.error.message).toContain('There is no tool called edit')
       expect(denied.error.code).toBe(-32602)
       check('read-only delegation denied', true, denied.error.code === -32602)

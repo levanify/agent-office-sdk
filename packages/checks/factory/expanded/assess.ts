@@ -1,10 +1,11 @@
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { taking } from '@office/core'
 import type { Ran } from '../release/standing.ts'
 
-const text = z.string().trim().min(1)
-const digest = z.string().regex(/^[a-f0-9]{64}$/)
-const item = z.strictObject({ path: text, digest })
-export const surface = z.enum([
+const text = Schema.Trim.check(Schema.isMinLength(1))
+const digest = Schema.String.check(Schema.isPattern(/^[a-f0-9]{64}$/))
+const item = taking({ path: text, digest })
+export const surface = Schema.Literals([
   'behavior',
   'boundary',
   'invalid',
@@ -28,28 +29,28 @@ export const surface = z.enum([
   'regression',
   'native',
 ])
-type Surface = z.infer<typeof surface>
-const test = z.strictObject({
+type Surface = typeof surface.Type
+const test = taking({
   file: text,
   title: text,
   digest,
-  fixtures: z.array(item).nonempty().readonly().optional(),
-  covers: z.array(surface).min(1).readonly(),
+  fixtures: Schema.optional(Schema.Array(item).check(Schema.isMinLength(1))),
+  covers: Schema.Array(surface).check(Schema.isMinLength(1)),
 })
-const proof = z.strictObject({ kind: z.enum(['red', 'integration', 'native', 'performance']), report: item })
-const declaration = z.strictObject({
-  path: z.string().regex(/^packages\/server\/src\/(?:[a-z0-9-]+\/)+[a-z0-9-]+\.d\.ts$/),
+const proof = taking({ kind: Schema.Literals(['red', 'integration', 'native', 'performance']), report: item })
+const declaration = taking({
+  path: Schema.String.check(Schema.isPattern(/^packages\/server\/src\/(?:[a-z0-9-]+\/)+[a-z0-9-]+\.d\.ts$/)),
   digest,
 })
-export const record = z.strictObject({
+export const record = taking({
   id: text,
-  stage: z.enum(['partial', 'implemented']),
-  sources: z.array(item).min(1).readonly(),
-  retiredDeclarations: z.array(declaration).nonempty().readonly().optional(),
-  tests: z.array(test).min(1).readonly(),
-  receipts: z.array(proof).readonly(),
+  stage: Schema.Literals(['partial', 'implemented']),
+  sources: Schema.Array(item).check(Schema.isMinLength(1)),
+  retiredDeclarations: Schema.optional(Schema.Array(declaration).check(Schema.isMinLength(1))),
+  tests: Schema.Array(test).check(Schema.isMinLength(1)),
+  receipts: Schema.Array(proof),
 })
-export type Claim = z.infer<typeof record>
+export type Claim = typeof record.Type
 export interface Spec {
   readonly id: string
   readonly required: readonly Surface[]

@@ -1,11 +1,13 @@
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { evolve } from '../../factory/expanded/action-contracts.ts'
 import { original, specification } from '../../factory/expanded/catalog.ts'
 import { ourRepository } from './small-repository.ts'
 
 it('C02 M04 advertises a new download format only with the reviewed viewer request and unchanged read reply [cap:WORK-G1]', async () => {
-  const entries = z.array(specification).parse(JSON.parse(await original(ourRepository, 'specifications.json')))
+  const entries = Schema.decodeUnknownSync(Schema.Array(specification))(
+    JSON.parse(await original(ourRepository, 'specifications.json')),
+  )
   const download = entries.find((e) => e.id === 'ACTION-DOWNLOAD')
   if (download === undefined) throw Error('Missing download')
   const change = {

@@ -1,7 +1,8 @@
 import { cp, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { giving } from '@office/core'
 import { catchUp, makeBackup, restoreBackup, type Office, type OutsidePlace, type Restored } from '@office/server'
 import type { Reply } from '@office/server'
 import {
@@ -163,10 +164,9 @@ describe('a backup and its restore', () => {
     await before.close()
   }, 400_000)
   it('V10 makes no backup while a file that the database mentions is gone, names it, and makes one when it is back', async () => {
-    const [{ path }] = z
-        .tuple([z.object({ path: z.string() })])
-        .rest(z.unknown())
-        .parse(await place.database.ask('select path from snapshot order by path')),
+    const [{ path }] = Schema.decodeUnknownSync(
+        Schema.TupleWithRest(Schema.Tuple([Schema.Struct({ path: Schema.String })]), [Schema.Unknown]),
+      )(await place.database.ask('select path from snapshot order by path')),
       at = join(place.folder, path),
       to = `${place.folder}-more/later`
     const makes = () => makeBackup({ owner: place.database.owner, files: place.folder, to, tools: toolsOfTests() })
@@ -180,9 +180,9 @@ describe('a backup and its restore', () => {
     const thin = `${place.folder}-more/thin`,
       list = join(thin, 'backup.json')
     await cp(backup, thin, { recursive: true })
-    const its = z
-        .looseObject({ files: z.array(z.looseObject({ path: z.string() })) })
-        .parse(JSON.parse(await readFile(list, 'utf8'))),
+    const its = Schema.decodeUnknownSync(giving({ files: Schema.Array(giving({ path: Schema.String })) }))(
+        JSON.parse(await readFile(list, 'utf8')),
+      ),
       [gone, ...files] = its.files
     await writeFile(list, JSON.stringify({ ...its, files, missing: [gone?.path] }))
     await rm(join(thin, 'files', gone?.path ?? ''))
@@ -199,10 +199,9 @@ describe('a backup and its restore', () => {
   }, 400_000)
   it('V10 refuses a damaged or unfinished backup, and changes nothing', async () => {
     const damaged = `${place.folder}-more/damaged`,
-      [{ path }] = z
-        .tuple([z.object({ path: z.string() })])
-        .rest(z.unknown())
-        .parse(await place.database.ask('select path from snapshot order by path'))
+      [{ path }] = Schema.decodeUnknownSync(
+        Schema.TupleWithRest(Schema.Tuple([Schema.Struct({ path: Schema.String })]), [Schema.Unknown]),
+      )(await place.database.ask('select path from snapshot order by path'))
     await cp(backup, damaged, { recursive: true })
     const at = join(damaged, 'files', path),
       bytes = await readFile(at)

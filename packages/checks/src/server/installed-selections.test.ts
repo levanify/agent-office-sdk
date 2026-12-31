@@ -1,7 +1,7 @@
-import { sessionFor } from '@office/core'
+import { jsonSchema, sessionFor } from '@office/core'
 import { joinedTypes } from '@office/server'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { Browser } from './browser.ts'
 import { asListed, askMcp } from './over-mcp.ts'
 import { agentOf, company, makePlace, openOffice } from './test-office.ts'
@@ -17,16 +17,20 @@ it('T16 E01 publishes only installed session controls to spreadsheet agents and 
     const list = async (reader: boolean) => {
       const agent = await agentOf(boss, reader)
       const response = await askMcp(origin, agent.key, 'tools/list')
-      return z
-        .object({
-          result: z.object({
-            tools: z.array(
-              z.object({ name: z.string(), title: z.string(), description: z.string(), inputSchema: z.unknown() }),
+      return Schema.decodeUnknownSync(
+        Schema.Struct({
+          result: Schema.Struct({
+            tools: Schema.Array(
+              Schema.Struct({
+                name: Schema.String,
+                title: Schema.String,
+                description: Schema.String,
+                inputSchema: Schema.Unknown,
+              }),
             ),
           }),
-        })
-        .parse(response.json)
-        .result.tools.filter((t) => t.name === 'session')
+        }),
+      )(response.json).result.tools.filter((t) => t.name === 'session')
     }
     expect(await list(true)).toEqual([])
     const tools = await list(false)
@@ -34,9 +38,11 @@ it('T16 E01 publishes only installed session controls to spreadsheet agents and 
     const [tool] = tools
     expect(tool?.title).toContain('selection')
     expect(tool?.description).toContain('baseRevision')
-    const http = z
-      .object({ actions: z.object({ session: z.object({ input: z.unknown(), reply: z.unknown() }) }) })
-      .parse((await new Browser(origin).get('/v1/description')).json).actions.session
+    const http = Schema.decodeUnknownSync(
+      Schema.Struct({
+        actions: Schema.Struct({ session: Schema.Struct({ input: Schema.Unknown, reply: Schema.Unknown }) }),
+      }),
+    )((await new Browser(origin).get('/v1/description')).json).actions.session
     expect(tool?.inputSchema).toEqual(asListed(http.input))
     expect(JSON.stringify(http.reply)).toContain('"people"')
     expect(JSON.stringify(http)).not.toMatch(
@@ -62,8 +68,8 @@ it('T16 E01 names only the session controls of the installed file types for all 
   for (let mask = 1; mask < 16; mask++) {
     const installed = new Set<string>(types.filter((_, i) => (mask & (1 << i)) !== 0))
     const contract = sessionFor(installed)
-    const input = JSON.stringify(z.toJSONSchema(contract.input, { io: 'input', unrepresentable: 'any' }))
-    const reply = JSON.stringify(z.toJSONSchema(contract.reply))
+    const input = JSON.stringify(jsonSchema(contract.input, 'input'))
+    const reply = JSON.stringify(jsonSchema(contract.reply))
     const canSelect = [...installed].some((name) => selecting.has(name))
     expect(input.includes('"baseRevision"'), 'selection').toBe(canSelect)
     expect(input.split('"join"'), 'one join command').toHaveLength(canSelect ? 2 : 1)

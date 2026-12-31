@@ -1,17 +1,17 @@
 import { actionClient, isRefusal, type OfficeActionClient } from '@office/core'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { openFiles } from './changed-in-office.ts'
 import { withInstalledClient } from './installed-client.ts'
 import { overHttp } from './over-http.ts'
 import { overMcp } from './over-mcp.ts'
 import { agentOf, company, good, idIn, joins, type Caller } from './test-office.ts'
 
-const fields = z.object({
-  properties: z.object({
-    level: z.object({ minimum: z.number(), maximum: z.number() }),
-    continues: z.object({}),
-    restartAt: z.object({ minimum: z.number(), maximum: z.number() }),
+const fields = Schema.Struct({
+  properties: Schema.Struct({
+    level: Schema.Struct({ minimum: Schema.Finite, maximum: Schema.Finite }),
+    continues: Schema.Struct({}),
+    restartAt: Schema.Struct({ minimum: Schema.Finite, maximum: Schema.Finite }),
   }),
 })
 type Connect = (agent: Caller, origin: string) => OfficeActionClient
@@ -40,7 +40,7 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: Connect) {
     ])
     const info = good(await client.act('fetch', { id, what: 'capabilities', place: 'document.setList' }))
     const [edit] = info.operations ?? []
-    const { level, restartAt } = fields.parse(edit?.schema).properties
+    const { level, restartAt } = Schema.decodeUnknownSync(fields)(edit?.schema).properties
     record(
       'discover numbering',
       { permission: 'allowed', level: [1, 9], restart: [0, 32767] },
@@ -58,9 +58,9 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: Connect) {
     }
     const original: string[] = []
     for (let n = 1; n <= 5; n++) original.push((await paragraph(n)).id)
-    const [start, nested, , back, end] = z
-      .tuple([z.string(), z.string(), z.string(), z.string(), z.string()])
-      .parse(original)
+    const [start, nested, , back, end] = Schema.decodeUnknownSync(
+      Schema.Tuple([Schema.String, Schema.String, Schema.String, Schema.String, Schema.String]),
+    )(original)
     expect(new Set(original).size).toBe(5)
     async function inspect(operation: string, revision: number, kinds: readonly string[]) {
       const entries = []

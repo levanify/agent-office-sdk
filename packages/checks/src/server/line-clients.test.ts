@@ -1,6 +1,6 @@
 import { actionClient, isRefusal, type OfficeActionClient } from '@office/core'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { openFiles } from './changed-in-office.ts'
 import { withInstalledClient } from './installed-client.ts'
 import { overHttp } from './over-http.ts'
@@ -38,7 +38,9 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: Connect) {
     const target = (await paragraph('paragraph 3')).id
     const info = good(await client.act('fetch', { id, what: 'capabilities', place: 'document.setSection' }))
       .operations?.[0]
-    const properties = z.object({ properties: z.object({ lineNumbers: z.object({}) }) }).parse(info?.schema).properties
+    const properties = Schema.decodeUnknownSync(
+      Schema.Struct({ properties: Schema.Struct({ lineNumbers: Schema.Struct({}) }) }),
+    )(info?.schema).properties
     record(
       'discover section rules',
       { permission: 'allowed', configurable: true },

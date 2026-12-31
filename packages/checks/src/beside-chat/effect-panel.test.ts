@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { given, importCopy, sent } from '../server/changed-in-office.ts'
 import { overHttp } from '../server/over-http.ts'
 import { overMcp } from '../server/over-mcp.ts'
@@ -47,14 +47,17 @@ it('D10 A07 edits picture glow, filter and reflection in the panel and replays a
     const filter = page.getByLabel('Picture filter', { exact: true })
     expect(await filter.count()).toBe(1)
     const read = { id, what: 'object', place: picture }
-    const effects = z.object({
-      bounds: z.object({ x: z.number(), y: z.number(), width: z.number(), height: z.number() }),
-      glow: z.object({ radius: z.number() }).optional(),
-      reflection: z.object({ distance: z.number(), length: z.number(), opacity: z.number() }).optional(),
-      filter: z.string().optional(),
+    const effects = Schema.Struct({
+      bounds: Schema.Struct({ x: Schema.Finite, y: Schema.Finite, width: Schema.Finite, height: Schema.Finite }),
+      glow: Schema.optional(Schema.Struct({ radius: Schema.Finite })),
+      reflection: Schema.optional(
+        Schema.Struct({ distance: Schema.Finite, length: Schema.Finite, opacity: Schema.Finite }),
+      ),
+      filter: Schema.optional(Schema.String),
     })
     const see = async () =>
-      listIn(await mcp.do('fetch', read), 'objects', z.object({ picture: z.object({ effects }) }))[0]?.picture.effects
+      listIn(await mcp.do('fetch', read), 'objects', Schema.Struct({ picture: Schema.Struct({ effects }) }))[0]?.picture
+        .effects
     const changed = async () => (await see())?.filter
     await filter.selectOption('grayscale')
     await until(changed, 'grayscale', 10)

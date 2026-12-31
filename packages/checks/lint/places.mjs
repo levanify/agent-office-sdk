@@ -51,6 +51,7 @@ export const libraries = new Set([
   '@modelcontextprotocol/sdk',
   '@napi-rs/canvas',
   '@supabase/supabase-js',
+  'effect',
   'fflate',
   'harfbuzzjs',
   'hono',
@@ -61,7 +62,6 @@ export const libraries = new Set([
   'react-dom',
   'stripe',
   'vitest',
-  'zod',
 ])
 export const places = [
   place('packages/core/src/maths/*', 'numbers that come out the same everywhere', 'anywhere', []),

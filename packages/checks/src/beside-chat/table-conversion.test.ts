@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { agentOf, idIn } from '../server/test-office.ts'
 import { until } from './hands.ts'
 import { Site } from './site.ts'
@@ -14,9 +14,9 @@ it('W03 converts selected paragraphs with a semicolon, reopens the table and res
     ])
     const agent = await agentOf(boss)
     const read = async (place: string) =>
-      z
-        .object({ objects: z.tuple([z.object({ text: z.string() })]) })
-        .parse(await agent.read(id, { what: 'object', place })).objects[0].text
+      Schema.decodeUnknownSync(Schema.Struct({ objects: Schema.Tuple([Schema.Struct({ text: Schema.String })]) }))(
+        await agent.read(id, { what: 'object', place }),
+      ).objects[0].text
     const { page } = await site.as(boss, '/files/' + id, { width: 1600, height: 900 })
     const choose = async () => {
       await page.getByRole('button', { name: 'Insert', exact: true }).click({ timeout: 8000 })

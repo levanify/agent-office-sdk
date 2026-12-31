@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { Schema } from 'effect'
 import {
   actionClient,
   filterScreen,
@@ -64,7 +64,7 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: Connect) {
       connect(who, origin).act('session', { id, changeId: who.changeId(), command: { action, step: 'inspect' } })
     const first = good(await inspect())
     const mine = { action, session: first.session, revision: 2 } as const
-    const initial = filterScreen.parse(first.screen)
+    const initial = Schema.decodeUnknownSync(filterScreen)(first.screen)
     record(
       'no personal criteria until saved',
       [1, 2, [], false, false],
@@ -74,11 +74,11 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: Connect) {
     const input = { id, changeId: me.changeId(), command: save }
     const expected = [{ place, view: east }]
     const saved = good(await client.act('session', input))
-    record('save private predicates', expected, filterScreen.parse(saved.screen).views)
+    record('save private predicates', expected, Schema.decodeUnknownSync(filterScreen)(saved.screen).views)
     const retry = good(await client.act('session', input))
     record('retry without double write', [2, true], [retry.sequence, retry.session === first.session])
     const second = good(await inspect(peer))
-    record('another editor has no private criteria', [], filterScreen.parse(second.screen).views)
+    record('another editor has no private criteria', [], Schema.decodeUnknownSync(filterScreen)(second.screen).views)
     refuse(
       'another actor cannot use my session',
       'not_allowed',
@@ -91,12 +91,21 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: Connect) {
         command: { ...save, session: second.session, view: west },
       }),
     )
-    record('save the same name independently', [{ place, view: west }], filterScreen.parse(savedWest.screen).views)
+    record(
+      'save the same name independently',
+      [{ place, view: west }],
+      Schema.decodeUnknownSync(filterScreen)(savedWest.screen).views,
+    )
     const visible = async (who: OfficeActionClient, screen: unknown) => {
-      const [item] = filterScreen.parse(screen).views
+      const [item] = Schema.decodeUnknownSync(filterScreen)(screen).views
       if (item?.place === undefined) throw Error('Missing saved range')
       return good(
-        await who.act('fetch', { id, what: 'object', place: item.place, filterView: filterView.parse(item.view) }),
+        await who.act('fetch', {
+          id,
+          what: 'object',
+          place: item.place,
+          filterView: Schema.decodeUnknownSync(filterView)(item.view),
+        }),
       ).objects?.map((row) => row.place)
     }
     record(
@@ -116,13 +125,21 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: Connect) {
       racing.map((answer) => (isRefusal(answer) ? answer.refused : 'ok')).sort(),
     )
     refuse('retry after a later change is stale', 'changed_since', await client.act('session', input))
-    record('removed only here', [], filterScreen.parse(good(await inspect()).screen).views)
-    record('other account intact', [{ place, view: west }], filterScreen.parse(good(await inspect(peer)).screen).views)
+    record('removed only here', [], Schema.decodeUnknownSync(filterScreen)(good(await inspect()).screen).views)
+    record(
+      'other account intact',
+      [{ place, view: west }],
+      Schema.decodeUnknownSync(filterScreen)(good(await inspect(peer)).screen).views,
+    )
     const back = async (step: 'undo' | 'redo', sequence: number) =>
       client.act('session', { id, changeId: me.changeId(), command: { ...mine, step, sequence } })
-    const undo = filterScreen.parse(good(await back('undo', 3)).screen)
+    const undo = Schema.decodeUnknownSync(filterScreen)(good(await back('undo', 3)).screen)
     record('undo private deletion', [true, expected], [undo.canRedo, undo.views])
-    record('redo private deletion', [], filterScreen.parse(good(await back('redo', 4)).screen).views)
+    record(
+      'redo private deletion',
+      [],
+      Schema.decodeUnknownSync(filterScreen)(good(await back('redo', 4)).screen).views,
+    )
     refuse('no more redo', 'invalid', await back('redo', 5))
     good(await back('undo', 5))
     const replace = (view: FilterView) =>
@@ -147,14 +164,18 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: Connect) {
     const reader = await agentOf(mia, true)
     const operation = 'read-only connection cannot open a private session'
     if (surface === 'mcp') {
-      const list = z.object({ result: z.object({ tools: z.array(z.object({ name: z.string() })) }) })
-      const permitted = list.parse((await askMcp(origin, reader.key, 'tools/list')).json)
+      const list = Schema.Struct({
+        result: Schema.Struct({ tools: Schema.Array(Schema.Struct({ name: Schema.String })) }),
+      })
+      const permitted = Schema.decodeUnknownSync(list)((await askMcp(origin, reader.key, 'tools/list')).json)
       expect(permitted.result.tools.map((t) => t.name)).toEqual(['search', 'fetch', 'download', 'open'])
       const result = await askMcp(origin, reader.key, 'tools/call', {
         name: 'session',
         arguments: { id, changeId: reader.changeId(), command: { action, step: 'inspect' } },
       })
-      const denied = z.object({ error: z.object({ code: z.int(), message: z.string() }) }).parse(result.json)
+      const denied = Schema.decodeUnknownSync(
+        Schema.Struct({ error: Schema.Struct({ code: Schema.Int, message: Schema.String }) }),
+      )(result.json)
       expect(denied.error.message).toContain('There is no tool called session')
       expect(denied.error.code).toBe(-32602)
       record(operation, true, denied.error.code === -32602)
@@ -172,7 +193,7 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: Connect) {
       await visible(client, good(await inspect()).screen),
     )
     await boss.edit(id, [{ edit: 'protectSheet', sheet: 'Sheet1', on: true, allowed: [] }])
-    const hidden = filterScreen.parse(good(await inspect()).screen)
+    const hidden = Schema.decodeUnknownSync(filterScreen)(good(await inspect()).screen)
     record('protected target unavailable', true, hidden.views[0]?.place === undefined)
     refuse(
       'refuse protected target',
@@ -186,7 +207,7 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: Connect) {
     const removed = good(
       await client.act('session', { id, changeId: me.changeId(), command: { ...remove, sequence: 6, revision: 4 } }),
     )
-    record('can forget unavailable target', [], filterScreen.parse(removed.screen).views)
+    record('can forget unavailable target', [], Schema.decodeUnknownSync(filterScreen)(removed.screen).views)
     process.stdout.write('PRIVATE_VIEWS_OBSERVATIONS ' + JSON.stringify(rows) + '\n')
     return rows.map((row) => row.actual)
   } finally {

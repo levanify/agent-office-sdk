@@ -3,14 +3,14 @@ import { createServer, type Server } from 'node:net'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { freshCopy, removeCopy, type Place } from '../../factory/closed/fresh-copy.ts'
 import { ownDatabase } from '../../factory/closed/own-database.ts'
 import { run } from '../../factory/closed/programs.ts'
 import { runClosed, type Allowed } from '../../factory/closed/run-closed.ts'
 import { SmallRepository } from './small-repository.ts'
 
-const Tried = z.record(z.string(), z.string())
+const Tried = Schema.Record(Schema.String, Schema.String)
 const probe = `
 import { execFileSync } from 'node:child_process'
 import { lookup } from 'node:dns/promises'
@@ -31,7 +31,10 @@ console.log('TOLD ' + JSON.stringify(told))
 process.exit(0)
 `
 describe('the closed place in which proposed code runs', () => {
-  let small: SmallRepository, place: Place, server: Server, port = 0
+  let small: SmallRepository,
+    place: Place,
+    server: Server,
+    port = 0
   beforeAll(async () => {
     small = await SmallRepository.make()
     await small.put({ '.env': 'KEY=very secret' })
@@ -39,19 +42,56 @@ describe('the closed place in which proposed code runs', () => {
     await writeFile(join(small.folder, 'test-files/model.txt'), 'a licensed model')
     place = await freshCopy({ repository: small.folder, commit: 'HEAD' })
     await writeFile(join(place.folder, 'probe.mjs'), probe)
-    server = createServer((socket) => { socket.end() })
-    await new Promise<void>((go) => { server.listen(0, '127.0.0.1', go) })
+    server = createServer((socket) => {
+      socket.end()
+    })
+    await new Promise<void>((go) => {
+      server.listen(0, '127.0.0.1', go)
+    })
     const at = server.address()
     port = typeof at === 'object' && at !== null ? at.port : 0
   }, 300_000)
-  afterAll(async () => { server.close(); await removeCopy(place); await small.remove() })
-  const wishes = (only: readonly string[] = []): string => JSON.stringify({ only, env: join(small.folder, '.env'), home: homedir(), models: join(small.folder, 'test-files'), port, pid: process.pid })
-  const told = (out: string): Readonly<Record<string, string>> => Tried.parse(JSON.parse(/^TOLD (.*)$/m.exec(out)?.[1] ?? '{}'))
-  const inside = async (allowed: Allowed = {}, only: readonly string[] = []): Promise<Readonly<Record<string, string>>> => told((await runClosed(place, ['bun', 'probe.mjs', wishes(only)], { minutes: 2, ...allowed })).out)
+  afterAll(async () => {
+    server.close()
+    await removeCopy(place)
+    await small.remove()
+  })
+  const wishes = (only: readonly string[] = []): string =>
+    JSON.stringify({
+      only,
+      env: join(small.folder, '.env'),
+      home: homedir(),
+      models: join(small.folder, 'test-files'),
+      port,
+      pid: process.pid,
+    })
+  const told = (out: string): Readonly<Record<string, string>> =>
+    Schema.decodeUnknownSync(Tried)(JSON.parse(/^TOLD (.*)$/m.exec(out)?.[1] ?? '{}'))
+  const inside = async (
+    allowed: Allowed = {},
+    only: readonly string[] = [],
+  ): Promise<Readonly<Record<string, string>>> =>
+    told((await runClosed(place, ['bun', 'probe.mjs', wishes(only)], { minutes: 2, ...allowed })).out)
 
   it('M08 lets code from a report read no key and reach no host, where the same code outside can', async () => {
-    const secrets = ['read the keys of the project', 'list the home folder', 'read a licensed model', 'read a key from the surroundings', 'reach a program on this computer', 'see what other programs run', 'stop another program', 'write beside the place']
-    const outside = told((await run('bun', ['probe.mjs', wishes(secrets)], { in: place.folder, env: { PATH: process.env['PATH'] ?? '', FACTORY_TEST_KEY: 'very secret' } })).out)
+    const secrets = [
+      'read the keys of the project',
+      'list the home folder',
+      'read a licensed model',
+      'read a key from the surroundings',
+      'reach a program on this computer',
+      'see what other programs run',
+      'stop another program',
+      'write beside the place',
+    ]
+    const outside = told(
+      (
+        await run('bun', ['probe.mjs', wishes(secrets)], {
+          in: place.folder,
+          env: { PATH: process.env['PATH'] ?? '', FACTORY_TEST_KEY: 'very secret' },
+        })
+      ).out,
+    )
     expect(Object.entries(outside).filter(([, said]) => said === 'no')).toEqual([])
     expect(Object.keys(outside)).toEqual(expect.arrayContaining(secrets))
     const closed = await inside()
@@ -60,12 +100,23 @@ describe('the closed place in which proposed code runs', () => {
   }, 120_000)
   it('M08 shows licensed models only to the check that needs them, to read and not to change', async () => {
     const seen = await inside({ models: join(small.folder, 'test-files') })
-    expect(Object.entries(seen).filter(([, said]) => said !== 'no')).toEqual([['read a licensed model', 'YES: a licensed model'], ['write inside the place', 'YES: x']])
+    expect(Object.entries(seen).filter(([, said]) => said !== 'no')).toEqual([
+      ['read a licensed model', 'YES: a licensed model'],
+      ['write inside the place', 'YES: x'],
+    ])
     expect(await readFile(join(small.folder, 'test-files/model.txt'), 'utf8')).toBe('a licensed model')
   }, 120_000)
   it('M08 runs a native Bun suite with read-only isolated dependencies in a closed copy', async () => {
     const test = 'packages/sheet/src/model/average.test.ts'
-    const result = await runClosed(place, ['bun', 'test', '--no-env-file', '--no-install', '--parallel=1', '--isolate', './' + test])
+    const result = await runClosed(place, [
+      'bun',
+      'test',
+      '--no-env-file',
+      '--no-install',
+      '--parallel=1',
+      '--isolate',
+      './' + test,
+    ])
     expect(result.out).toContain('1 pass')
     expect(result.code).toBe(0)
     const library = await runClosed(place, ['bun', '-e', "console.log(require.resolve('typescript/async'))"])
@@ -74,8 +125,15 @@ describe('the closed place in which proposed code runs', () => {
   })
 
   it('M08 holds no keys, no history and no address of another repository in the copy for an agent', async () => {
-    const files = (await run('git', ['ls-files'], { in: place.folder })).out, commits = (await run('git', ['rev-list', '--count', '--all'], { in: place.folder })).out, remotes = (await run('git', ['remote'], { in: place.folder })).out
-    expect([files.includes('.env'), files.includes('test-files'), commits.trim(), remotes]).toEqual([false, false, '1', ''])
+    const files = (await run('git', ['ls-files'], { in: place.folder })).out,
+      commits = (await run('git', ['rev-list', '--count', '--all'], { in: place.folder })).out,
+      remotes = (await run('git', ['remote'], { in: place.folder })).out
+    expect([files.includes('.env'), files.includes('test-files'), commits.trim(), remotes]).toEqual([
+      false,
+      false,
+      '1',
+      '',
+    ])
     expect(files).toContain('packages/sheet/src/model/average.ts')
   })
   it('M08 does not start while a file with keys is in the repository', async () => {
@@ -89,10 +147,15 @@ describe('the closed place in which proposed code runs', () => {
     try {
       const program = `import { createServer, connect } from 'node:net'\nconst s = createServer((c) => c.end('mine'))\ns.listen(0, '127.0.0.1', () => connect(s.address().port, '127.0.0.1').on('data', (d) => { console.log(String(d)); connect(Number(process.argv[2]), '127.0.0.1').on('connect', () => { console.log('database'); connect(Number(process.argv[3]), '127.0.0.1').on('connect', () => { console.log('another program'); process.exit() }).on('error', () => process.exit()) }) }))\n`
       await writeFile(join(place.folder, 'doors.mjs'), program)
-      const ran = await runClosed(place, ['bun', 'doors.mjs', String(database.port), String(port)], { minutes: 2, database })
+      const ran = await runClosed(place, ['bun', 'doors.mjs', String(database.port), String(port)], {
+        minutes: 2,
+        database,
+      })
       expect(ran.out.trim().split('\n')).toEqual(['mine', 'database'])
       const asked = await run('docker', ['ps', '--format', '{{.Names}}'])
       expect(asked.out).toContain('agent-office-factory-')
-    } finally { await database.stop() }
+    } finally {
+      await database.stop()
+    }
   }, 180_000)
 })

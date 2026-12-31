@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { isRefusal, type Refusal } from '@office/core'
 import type { Office, Reply } from '@office/server'
 import { changing, goesLive, puts } from './live-person.ts'
@@ -58,7 +58,7 @@ it('T06 P03 lets go of files while people type, agents edit, drafts merge, files
       await makes('Read'),
     ],
     theirs = await makes('Theirs', other.boss, other.shared),
-    [line = ''] = listIn(await boss.read(typed), 'text', z.object({ id: z.string() })).map(({ id }) => id),
+    [line = ''] = listIn(await boss.read(typed), 'text', Schema.Struct({ id: Schema.String })).map(({ id }) => id),
     live = goesLive(office, boss, typed)
   await live.next('welcome')
   let least = Infinity,

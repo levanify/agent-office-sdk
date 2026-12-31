@@ -1,26 +1,37 @@
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { taking } from '@office/core'
 import type { specification } from './catalog.ts'
-const digest = z.string().regex(/^[a-f0-9]{64}$/)
-const revision = z.strictObject({
-  id: z.string().startsWith('ACTION-'),
-  field: z.enum(['inputs', 'outputs']),
+const digest = Schema.String.check(Schema.isPattern(/^[a-f0-9]{64}$/))
+const revision = taking({
+  id: Schema.String.check(Schema.isStartingWith('ACTION-')),
+  field: Schema.Literals(['inputs', 'outputs']),
   prior: digest,
   current: digest,
-  returns: z.string().trim().min(1).optional(),
+  returns: Schema.optional(Schema.Trim.check(Schema.isMinLength(1))),
 })
-const editRevision = revision.extend({ id: z.string().startsWith('CMD-'), field: z.literal('inputs') })
-const description = z
-  .string()
-  .min(1)
-  .refine((value) => value.trim() === value)
-const wordingChange = z.strictObject({
-  id: z.union([z.string().startsWith('CMD-'), z.literal('ACTION-SESSION'), z.literal('ACTION-DOWNLOAD')]),
+const editRevision = taking({
+  ...revision.fields,
+  id: Schema.String.check(Schema.isStartingWith('CMD-')),
+  field: Schema.Literal('inputs'),
+})
+const description = Schema.String.check(
+  Schema.isMinLength(1),
+  Schema.makeFilter((value) => value.trim() === value),
+)
+const wordingChange = taking({
+  id: Schema.Union([
+    Schema.String.check(Schema.isStartingWith('CMD-')),
+    Schema.Literal('ACTION-SESSION'),
+    Schema.Literal('ACTION-DOWNLOAD'),
+  ]),
   prior: description,
   current: description,
 })
-const parse = <T extends z.ZodType>(schema: T, value: unknown): z.output<T> =>
-  typeof value === 'string' ? schema.parse(JSON.parse(value)) : schema.parse(value)
-type Specification = z.infer<typeof specification>
+const parse = <T extends Schema.Codec<unknown, unknown>>(schema: T, value: unknown): T['Type'] =>
+  typeof value === 'string'
+    ? Schema.decodeUnknownSync(schema)(JSON.parse(value))
+    : Schema.decodeUnknownSync(schema)(value)
+type Specification = typeof specification.Type
 export function evolve(
   initial: readonly Specification[],
   changes: unknown,
@@ -29,8 +40,8 @@ export function evolve(
 ): Specification[] {
   const entries = new Map(initial.map((row) => [row.id, row]))
   const revisions = [
-    ...parse(z.array(revision), changes).map((change) => ({ ...change, family: 'Lifecycle' })),
-    ...parse(z.array(editRevision), edits).map((change) => ({ ...change, family: 'Command' })),
+    ...parse(Schema.Array(revision), changes).map((change) => ({ ...change, family: 'Lifecycle' })),
+    ...parse(Schema.Array(editRevision), edits).map((change) => ({ ...change, family: 'Command' })),
   ]
   const seen = new Set<string>()
   if (entries.size !== initial.length) throw Error('Duplicate source specification')
@@ -44,7 +55,7 @@ export function evolve(
       throw Error(prefix + 'cannot replay a previous fingerprint')
     entries.set(id, { ...row, [field]: row[field].slice(0, -prior.length) + current })
   }
-  for (const { id, prior, current } of parse(z.array(wordingChange), wording)) {
+  for (const { id, prior, current } of parse(Schema.Array(wordingChange), wording)) {
     const row = entries.get(id)
     const valid =
       id === 'ACTION-SESSION'

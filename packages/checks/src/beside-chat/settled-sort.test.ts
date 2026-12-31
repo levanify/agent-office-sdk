@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { agentOf, idIn } from '../server/test-office.ts'
 import { until } from './hands.ts'
 import { Site } from './site.ts'
@@ -24,9 +24,9 @@ it('W03 changes the settled B2 address at first display of B3 on a local sort [c
       },
     ])
     const agent = await agentOf(boss)
-    const [target] = z
-      .object({ objects: z.tuple([z.object({ id: z.string() })]) })
-      .parse(await agent.read(id, { what: 'object', place: 'table 1 B2 paragraph 1' })).objects
+    const [target] = Schema.decodeUnknownSync(
+      Schema.Struct({ objects: Schema.Tuple([Schema.Struct({ id: Schema.String })]) }),
+    )(await agent.read(id, { what: 'object', place: 'table 1 B2 paragraph 1' })).objects
     const { page } = await site.as(boss, '/files/' + id + '?place=' + target.id, { width: 1600, height: 900 })
     await page.getByRole('button', { name: 'Table', exact: true }).click({ timeout: 8000 })
     await page.getByRole('menuitem', { name: 'Table', exact: true }).click({ timeout: 8000 })
@@ -39,9 +39,9 @@ it('W03 changes the settled B2 address at first display of B3 on a local sort [c
     const moved = current()
     await until(async () => current(), 'B3', 8)
     expect(moved).toBe('B3')
-    const [after] = z
-      .object({ objects: z.tuple([z.object({ id: z.string() })]) })
-      .parse(await agent.read(id, { what: 'object', place: 'table 1 B3 paragraph 1' })).objects
+    const [after] = Schema.decodeUnknownSync(
+      Schema.Struct({ objects: Schema.Tuple([Schema.Struct({ id: Schema.String })]) }),
+    )(await agent.read(id, { what: 'object', place: 'table 1 B3 paragraph 1' })).objects
     expect(after.id).toBe(target.id)
   } finally {
     await site.close()

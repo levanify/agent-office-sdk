@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import type { ActionName } from '@office/core'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { Browser } from '../server/browser.ts'
 import { company, idIn, numberIn, type Company } from '../server/test-office.ts'
 import { realOffice, type RealOffice } from './office-with-real-files.ts'
@@ -39,7 +39,7 @@ const fields = [
   'key',
   'invite',
 ]
-const fieldsOf = z.record(z.string(), z.unknown())
+const fieldsOf = Schema.Record(Schema.String, Schema.Unknown)
 function* spoiled(input: Input, wrong: unknown): Generator<Input> {
   for (const [name, value] of Object.entries(input)) {
     yield { ...input, [name]: wrong }
@@ -47,10 +47,11 @@ function* spoiled(input: Input, wrong: unknown): Generator<Input> {
       for (const [at, item] of value.entries()) {
         yield { ...input, [name]: value.with(at, wrong) }
         if (typeof item === 'object' && item !== null && !Array.isArray(item))
-          for (const inside of spoiled(fieldsOf.parse(item), wrong)) yield { ...input, [name]: value.with(at, inside) }
+          for (const inside of spoiled(Schema.decodeUnknownSync(fieldsOf)(item), wrong))
+            yield { ...input, [name]: value.with(at, inside) }
       }
     else if (typeof value === 'object' && value !== null)
-      for (const inside of spoiled(fieldsOf.parse(value), wrong)) yield { ...input, [name]: inside }
+      for (const inside of spoiled(Schema.decodeUnknownSync(fieldsOf)(value), wrong)) yield { ...input, [name]: inside }
   }
 }
 describe('texts made to break something', () => {

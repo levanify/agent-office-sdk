@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { overHttp } from '../server/over-http.ts'
 import { overMcp } from '../server/over-mcp.ts'
 import { agentOf, idIn } from '../server/test-office.ts'
@@ -61,13 +61,15 @@ it('S11 L05 drills from the selected quarter subtotal to its two stable source r
     expect(await trace.count()).toBe(1)
     await trace.press('Enter')
     expect(await panel.getByRole('textbox', { name: 'Trace pivot result' }).inputValue()).toBe('Sheet1!H4')
-    const { sources } = z
-      .object({ sources: z.array(z.object({ place: z.string(), pivotRow: z.string().optional() })) })
-      .parse(await http.read(id, { what: 'trace', place: 'Sheet1!H4' }))
+    const { sources } = Schema.decodeUnknownSync(
+      Schema.Struct({
+        sources: Schema.Array(Schema.Struct({ place: Schema.String, pivotRow: Schema.optional(Schema.String) })),
+      }),
+    )(await http.read(id, { what: 'trace', place: 'Sheet1!H4' }))
     const rows = sources.slice(1)
     expect(rows.map((step) => step.place)).toEqual(['Sheet1!C3', 'Sheet1!C4'])
     for (const step of rows) {
-      const row = z.string().min(1).parse(step.pivotRow)
+      const row = Schema.decodeUnknownSync(Schema.String.check(Schema.isMinLength(1)))(step.pivotRow)
       const link = panel.getByRole('button').filter({ hasText: step.place })
       expect(await link.innerText()).toContain(row)
     }

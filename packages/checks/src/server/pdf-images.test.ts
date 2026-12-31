@@ -2,7 +2,7 @@ import { isRefusal, type OfficeActionClient } from '@office/core'
 import { openPdf } from '@office/pdf'
 import { pdfPages } from '@office/server'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { pdfEdits, pdfPlace } from './pdf-edits.ts'
 import { placedPdf } from './placed-pdf.cases.ts'
 import { storyPdf } from './story-pdf.cases.ts'
@@ -13,7 +13,7 @@ const box = { x: 12, y: 10, width: 24, height: 32 }
 const first = { edit: 'insertImage', id: 'i_A', page: 1, box }
 const nextBox = { ...box, x: 80 }
 const move = { edit: 'setImageBounds', id: 'i_A', box: { x: 30, y: 20, width: 36, height: 48 } }
-const geometry = z.object({ placement: z.unknown() })
+const geometry = Schema.Struct({ placement: Schema.Unknown })
 function scan() {
   const data = good(good(openPdf(placedPdf())).render({ page: 1 }))
     .media.values()
@@ -42,7 +42,8 @@ function compare() {
     const query = { id, what: 'object', place: 'pdf.images 1' } as const
     const read = async (who: OfficeActionClient) => good(await who.act('fetch', query))
     const blank = await read(editor)
-    const inspect = (value: typeof blank) => value.objects?.map((item) => [item.id, geometry.parse(item.pdf).placement])
+    const inspect = (value: typeof blank) =>
+      value.objects?.map((item) => [item.id, Schema.decodeUnknownSync(geometry)(item.pdf).placement])
     const based = (on: typeof blank) => ({
       id,
       baseRevision: on.revision,

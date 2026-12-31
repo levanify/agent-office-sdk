@@ -1,14 +1,15 @@
 import { scheduler } from 'node:timers/promises'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { giving } from '@office/core'
 import { agentOf, whomOf, holding, idIn, joins, listIn, type Caller } from '../server/test-office.ts'
 import { ChatApp, everything, type Shown, type Wishes } from './chat-app.ts'
 import { memo, model, slides } from './chat-files.ts'
 import { cellsOf, Gate, until } from './hands.ts'
 import { Site } from './site.ts'
 
-const Row = z.looseObject({ by: z.string(), via: z.string() }),
-  historyOf = async (who: Caller, id: string): Promise<readonly z.infer<typeof Row>[]> =>
+const Row = giving({ by: Schema.String, via: Schema.String }),
+  historyOf = async (who: Caller, id: string): Promise<readonly (typeof Row.Type)[]> =>
     listIn(await who.do('fetch', { id, what: 'history' }), 'changes', Row),
   grid = (shown: Shown) => shown.view.getByRole('grid'),
   cell = (shown: Shown, at: string) => shown.view.getByRole('gridcell', { name: new RegExp(`^${at} `) })

@@ -1,17 +1,17 @@
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { agentOf, idIn } from '../server/test-office.ts'
 import { until } from './hands.ts'
 import { Site } from './site.ts'
 
-const Tab = z.object({ at: z.number(), align: z.string(), leader: z.string().optional() })
-const Column = z.object({ width: z.number(), after: z.number() })
-const Reply = z.object({
-  objects: z.tuple([
-    z.object({
-      id: z.string(),
-      documentParagraph: z.object({ tabs: z.array(Tab).optional() }).optional(),
-      documentSection: z.object({ columns: z.array(Column) }).optional(),
+const Tab = Schema.Struct({ at: Schema.Finite, align: Schema.String, leader: Schema.optional(Schema.String) })
+const Column = Schema.Struct({ width: Schema.Finite, after: Schema.Finite })
+const Reply = Schema.Struct({
+  objects: Schema.Tuple([
+    Schema.Struct({
+      id: Schema.String,
+      documentParagraph: Schema.optional(Schema.Struct({ tabs: Schema.optional(Schema.Array(Tab)) })),
+      documentSection: Schema.optional(Schema.Struct({ columns: Schema.Array(Column) })),
     }),
   ]),
 })
@@ -26,7 +26,8 @@ it('W01 W04 places tab stops and gives one section columns of different widths f
       { edit: 'insertBreak', kind: 'section', where: { before: 'paragraph 2' } },
     ])
     const agent = await agentOf(boss)
-    const read = async (place: string) => Reply.parse(await agent.read(id, { what: 'object', place })).objects[0]
+    const read = async (place: string) =>
+      Schema.decodeUnknownSync(Reply)(await agent.read(id, { what: 'object', place })).objects[0]
     const target = (await read('paragraph 2')).id
     const tabs = async () => (await read(target)).documentParagraph?.tabs ?? []
     const columns = async (section = 2) => (await read(`Page setup of section ${section}`)).documentSection?.columns

@@ -1,6 +1,6 @@
-import { actions, isRefusal, type ActionName } from '@office/core'
+import { readAs, actions, isRefusal, type ActionName } from '@office/core'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { z } from 'zod'
+import { Result, Schema } from 'effect'
 import { realOffice, type RealOffice } from '../access/office-with-real-files.ts'
 import { Browser } from './browser.ts'
 import { overHttp } from './over-http.ts'
@@ -25,15 +25,15 @@ const doors = { HTTP: (who: Caller, at: string): Caller => overHttp(who, at).cal
   writes = names.filter((name) => !isRead(name))
 const once = (name: ActionName, input: Input): Input =>
   isRead(name) ? input : { changeId: `g1-${crypto.randomUUID()}`, ...input }
-const Body = z.record(z.string(), z.unknown()),
-  Said = z.object({ result: z.object({ structuredContent: Body }) })
-const lasting = z.object({
-  id: z.string().optional(),
-  change: z.string().optional(),
-  uploadId: z.string().optional(),
-  approvalUrl: z.string().optional(),
-  session: z.string().optional(),
-  status: z.string().optional(),
+const Body = Schema.Record(Schema.String, Schema.Unknown),
+  Said = Schema.Struct({ result: Schema.Struct({ structuredContent: Body }) })
+const lasting = Schema.Struct({
+  id: Schema.optional(Schema.String),
+  change: Schema.optional(Schema.String),
+  uploadId: Schema.optional(Schema.String),
+  approvalUrl: Schema.optional(Schema.String),
+  session: Schema.optional(Schema.String),
+  status: Schema.optional(Schema.String),
 })
 
 describe.each(['HTTP', 'MCP'] as const)('every tool over %s', (door) => {
@@ -77,7 +77,9 @@ describe.each(['HTTP', 'MCP'] as const)('every tool over %s', (door) => {
       asked = once(name, await examples[name].input(at)),
       first = await at.who.send(name, asked),
       then = await revisionOf(at)
-    expect(lasting.parse(await at.who.send(name, asked))).toEqual(lasting.parse(first))
+    expect(Schema.decodeUnknownSync(lasting)(await at.who.send(name, asked))).toEqual(
+      Schema.decodeUnknownSync(lasting)(first),
+    )
     expect(await revisionOf(at)).toBe(then)
   })
   it.each(writes)('A06 %s is refused to somebody who may only look, and nothing changes', async (name) => {
@@ -121,9 +123,12 @@ describe.each(['HTTP', 'MCP'] as const)('what agents did over %s, as Agent Acces
         ...headersOf(who.key),
       },
       browser = new Browser(its.origin)
-    if (door === 'HTTP') return Body.parse((await browser.post(`/v1/${name}`, input, headers)).json)
+    if (door === 'HTTP') return Schema.decodeUnknownSync(Body)((await browser.post(`/v1/${name}`, input, headers)).json)
     const asked = { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: input } }
-    return Said.safeParse((await browser.post('/mcp', asked, headers)).json).data?.result.structuredContent ?? {}
+    return (
+      Result.getOrUndefined(readAs(Said, (await browser.post('/mcp', asked, headers)).json))?.result
+        .structuredContent ?? {}
+    )
   }
   it('T06 reports each call of an agent once, with its outcome and ID, and never a title [cap:WORK-K1]', async () => {
     const { boss } = acme,

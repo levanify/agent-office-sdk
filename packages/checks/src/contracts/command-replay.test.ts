@@ -1,12 +1,21 @@
+import { Schema } from 'effect'
 import { OpenArtifact, Recorded, type ArtifactType, type SettleContext } from '@office/core'
 import { unpackFiles } from '@office/ooxml'
 import { beforeAll, expect, it } from 'vitest'
 import { trialsOfDecks, trialsOfSheets, type Trials } from './every-edit.ts'
 import { players } from './histories.ts'
 
-interface ReaderOf<R, W extends R> { readonly type: ArtifactType<string, R, W>; readonly shows: (reader: R) => string; readonly settle: SettleContext }
+interface ReaderOf<R, W extends R> {
+  readonly type: ArtifactType<string, R, W>
+  readonly shows: (reader: R) => string
+  readonly settle: SettleContext
+}
 
-function roundTrip<R, W extends R>({ type, shows, settle }: ReaderOf<R, W>, { starts, all }: Trials, name: string): number {
+function roundTrip<R, W extends R>(
+  { type, shows, settle }: ReaderOf<R, W>,
+  { starts, all }: Trials,
+  name: string,
+): number {
   const cases = all.filter(({ edit }) => edit.edit === name)
   for (const { start, before, edit, context } of cases) {
     const original = starts[start]
@@ -14,10 +23,11 @@ function roundTrip<R, W extends R>({ type, shows, settle }: ReaderOf<R, W>, { st
     const file = new OpenArtifact(type, original)
     const preparation = file.request(before, context, settle)
     if ('refusal' in preparation) throw new Error(preparation.refusal.message)
-    const prior = file.save(), shown = shows(file.reader)
+    const prior = file.save(),
+      shown = shows(file.reader)
     const done = file.request([edit], context, settle)
     if ('refusal' in done) throw new Error(done.refusal.message)
-    const recorded = Recorded.parse(JSON.parse(JSON.stringify(done)))
+    const recorded = Schema.decodeUnknownSync(Recorded)(JSON.parse(JSON.stringify(done)))
     const copy = new OpenArtifact(type, prior)
     copy.replay(recorded)
     expect(unpackFiles(copy.save())).toEqual(unpackFiles(file.save()))
@@ -30,7 +40,10 @@ function roundTrip<R, W extends R>({ type, shows, settle }: ReaderOf<R, W>, { st
   return cases.length
 }
 let sheets: Trials, slides: Trials
-beforeAll(() => { sheets = trialsOfSheets(); slides = trialsOfDecks() })
+beforeAll(() => {
+  sheets = trialsOfSheets()
+  slides = trialsOfDecks()
+})
 
 it('A03 replays spreadsheet addChart after a reopen [cap:CMD-SPREADSHEET-ADD-CHART]', () => {
   expect(roundTrip(players.spreadsheet, sheets, 'addChart')).toBeGreaterThan(0)

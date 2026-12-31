@@ -1,7 +1,7 @@
 import { actionClient, isRefusal, type OfficeActionClient } from '@office/core'
 import type { WorkbookEdit } from '@office/sheet'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { openFiles, sheetWith } from './changed-in-office.ts'
 import { withInstalledClient } from './installed-client.ts'
 import { overHttp } from './over-http.ts'
@@ -12,11 +12,11 @@ type Transport = 'sdk' | 'http' | 'mcp'
 type Connect = (who: Caller) => OfficeActionClient
 const policy = { edit: 'protectWorkbook', on: true, allowed: ['copy', 'delete'] } satisfies WorkbookEdit
 const copy = { edit: 'copySheet', sheet: 'Sheet1', name: 'Review' } satisfies WorkbookEdit
-const actionList = z.array(z.string()).length(6)
-const schema = z.object({
-  properties: z.object({
-    on: z.object({ type: z.literal('boolean') }),
-    allowed: z.object({ items: z.object({ enum: actionList }) }),
+const actionList = Schema.Array(Schema.String).check(Schema.isBetweenLength(6, 6))
+const schema = Schema.Struct({
+  properties: Schema.Struct({
+    on: Schema.Struct({ type: Schema.Literal('boolean') }),
+    allowed: Schema.Struct({ items: Schema.Struct({ enum: actionList }) }),
   }),
 })
 
@@ -56,7 +56,7 @@ async function compare(surface: Transport, clientAt: (origin: string) => Connect
     record(
       'inspect all six tab actions',
       ['add', 'copy', 'delete', 'move', 'rename', 'visibility'],
-      schema.parse(discover.operations?.[0]?.schema).properties.allowed.items.enum.toSorted(),
+      Schema.decodeUnknownSync(schema)(discover.operations?.[0]?.schema).properties.allowed.items.enum.toSorted(),
     )
     const outsider = connect(stranger)
     for (const query of [ask, detail]) expect(await outsider.act('fetch', query)).toHaveProperty('refused', 'not_found')

@@ -3,7 +3,7 @@ import { actions, isRefusal, type OfficeActionClient } from '@office/core'
 import { loadFonts } from '@office/draw'
 import { openPdf } from '@office/pdf'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { pdfEdits } from './pdf-edits.ts'
 import { storyPdf } from './story-pdf.cases.ts'
 import { good, idIn } from './test-office.ts'
@@ -75,18 +75,26 @@ function compare() {
       )
       expect(change.changes?.[0]?.text).toBe('Inserted 8 0 R')
       const after = await latest(editor)
-      const target = z.string().parse(after?.id)
+      const target = Schema.decodeUnknownSync(Schema.String)(after?.id)
       record('one history item for two edits', [1, true], [after?.revision, target === change.change])
       record('saved mixed change', [1, added, added, ['Alpha'], true], await capture(editor))
       const move = async (command: unknown) =>
-        good(await editor.act('session', actions.session.input.parse({ id, changeId: next(), command })))
+        good(
+          await editor.act(
+            'session',
+            Schema.decodeUnknownSync(actions.session.input)({ id, changeId: next(), command }),
+          ),
+        )
       const action = 'pdf.navigate'
       const start = await move({ action, step: 'start', revision: 1, view: { page: 1, zoom: 1 } })
       const moved = await move({ action, step: 'set', session: start.session, sequence: 1, view: { page: 3, zoom: 1 } })
       record(
         'navigate away without changing undo target',
         [3, true],
-        [z.object({ page: z.int() }).parse(moved.screen).page, (await latest(editor))?.id === target],
+        [
+          Schema.decodeUnknownSync(Schema.Struct({ page: Schema.Int }))(moved.screen).page,
+          (await latest(editor))?.id === target,
+        ],
       )
       refused('viewer history', 'not_allowed', await viewer.act('fetch', history))
       refused('other tenant history', 'not_found', await outsider.act('fetch', history))

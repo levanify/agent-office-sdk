@@ -1,5 +1,6 @@
+import { Result } from 'effect'
 import { readFile } from 'node:fs/promises'
-import { actions, isRefusal, type SlideOutput } from '@office/core'
+import { readAs, actions, isRefusal, type SlideOutput } from '@office/core'
 import { pages, type DeckReader } from '@office/deck'
 import { loadFonts, type Instruction, type PageDrawing } from '@office/draw'
 import { expect, it } from 'vitest'
@@ -7,7 +8,7 @@ import { reopened, TryDeck } from './try-deck.ts'
 
 const fonts = await loadFonts((file) => readFile(new URL('../../../draw/fonts/' + file, import.meta.url)))
 const asked = (layout: string) =>
-  actions.download.input.safeParse({ id: 'a_1', format: 'pdf', slides: { layout } }).success
+  Result.isSuccess(readAs(actions.download.input, { id: 'a_1', format: 'pdf', slides: { layout } }))
 function printed(deck: DeckReader, layout: SlideOutput['layout']): readonly PageDrawing[] {
   const all = pages(deck, undefined, fonts, { layout })
   if (isRefusal(all)) throw new Error(all.message)

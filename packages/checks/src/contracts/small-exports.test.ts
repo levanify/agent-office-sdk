@@ -5,18 +5,19 @@ import * as editor from '@office/draw/editor'
 import { publicationData, type Selection } from '@office/office-addins'
 import * as ooxml from '@office/ooxml'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Result, Schema } from 'effect'
+import { readAs } from '@office/core'
 
 const xml = ooxml.readXml,
-  accepts = (schema: z.ZodType, ...values: readonly unknown[]): readonly boolean[] =>
-    values.map((value) => schema.safeParse(value).success)
+  accepts = (schema: Schema.Codec<unknown, unknown>, ...values: readonly unknown[]): readonly boolean[] =>
+    values.map((value) => Result.isSuccess(readAs(schema, value)))
 
 it('C09 takes the IDs, numbers and lists that a recorded step may hold, and refuses the others', () => {
   expect(accepts(core.givenId('PersonId'), 'ana.b@c|1', 'ana b', '')).toEqual([true, false, false])
   expect(accepts(core.counting('Pages'), 0, 3, -1, 1.5)).toEqual([true, true, false, false])
   expect(accepts(core.lastingNumber('Width'), 1.5, '1.5')).toEqual([true, false])
-  expect(accepts(core.nonEmpty(z.string()), ['a', 'a'], [])).toEqual([true, false])
-  expect(accepts(core.someOf(z.string()), ['a', 'b'], ['a', 'a'], [])).toEqual([true, false, false])
+  expect(accepts(core.nonEmpty(Schema.String), ['a', 'a'], [])).toEqual([true, false])
+  expect(accepts(core.someOf(Schema.String), ['a', 'b'], ['a', 'a'], [])).toEqual([true, false, false])
 })
 it('A02 stops with the name of a case that nobody handles', () => {
   expect(() => {

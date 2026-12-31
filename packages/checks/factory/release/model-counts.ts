@@ -1,36 +1,42 @@
-import { z } from 'zod'
+import { Schema, Struct } from 'effect'
+import { taking } from '@office/core'
 
 const changes = ['numbers', 'formulas copied', 'references', 'names', 'steering', 'into the model', 'circles'] as const
-const fields = z.enum([...changes, 'compared', 'refused', 'undone', 'new circles taken back'])
-const digest = z.string().regex(/^[a-f0-9]{16}$/)
-const inventory = z
-  .array(digest)
-  .nonempty()
-  .refine((models) => new Set(models).size === models.length)
-const commit = z.string().regex(/^[a-f0-9]{40}$/)
-const seed = z.int().positive().lt(2_147_483_647)
-const chain = z.strictObject({
+const fields = Schema.Literals([...changes, 'compared', 'refused', 'undone', 'new circles taken back'])
+const digest = Schema.String.check(Schema.isPattern(/^[a-f0-9]{16}$/))
+const inventory = Schema.Array(digest).check(
+  Schema.isMinLength(1),
+  Schema.makeFilter((models) => new Set(models).size === models.length),
+)
+const commit = Schema.String.check(Schema.isPattern(/^[a-f0-9]{40}$/))
+const seed = Schema.Int.check(Schema.isGreaterThan(0), Schema.isLessThan(2_147_483_647))
+const chain = taking({
   seed,
   model: digest,
-  steps: z.literal(20),
-  counts: z.partialRecord(fields, z.int().min(0).max(20)),
+  steps: Schema.Literal(20),
+  counts: Schema.Record(
+    fields,
+    Schema.optional(Schema.Int.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(20))),
+  ),
 })
-const batch = z.strictObject({
+const batch = taking({
   build: commit,
   models: inventory,
   first: seed,
-  size: z.int().positive(),
-  chains: z.array(chain),
+  size: Schema.Int.check(Schema.isGreaterThan(0)),
+  chains: Schema.Array(chain),
 })
 
-export const comparison = batch
-  .omit({ chains: true })
-  .refine(({ first, size }) => size <= 2_147_483_647 - first, 'N02 would repeat the random generator')
-export const workerCount = z.int().min(1).max(4)
-type Comparison = z.infer<typeof comparison>
+export const comparison = taking(Struct.omit(batch.fields, ['chains'])).check(
+  Schema.makeFilter(({ first, size }) => size <= 2_147_483_647 - first, {
+    message: 'N02 would repeat the random generator',
+  }),
+)
+export const workerCount = Schema.Int.check(Schema.isGreaterThanOrEqualTo(1), Schema.isLessThanOrEqualTo(4))
+type Comparison = typeof comparison.Type
 export function modelPartitions(header: Comparison, workers: number): number[][] {
-  const { first, size, models } = comparison.parse(header)
-  const groups = Array.from({ length: workerCount.parse(workers) }, (): number[] => [])
+  const { first, size, models } = Schema.decodeUnknownSync(comparison)(header)
+  const groups = Array.from({ length: Schema.decodeUnknownSync(workerCount)(workers) }, (): number[] => [])
   for (let n = first; n < first + size; n++) {
     const group = groups[(n % models.length) % workers]
     if (group === undefined) throw Error('N02 missing worker')
@@ -39,15 +45,17 @@ export function modelPartitions(header: Comparison, workers: number): number[][]
   return groups.filter((group) => group.length > 0)
 }
 export function orderedModelBatch(header: Comparison, replies: readonly unknown[]) {
-  const info = comparison.parse(header)
-  const parts = z.array(z.array(chain).nonempty()).nonempty().parse(replies)
+  const info = Schema.decodeUnknownSync(comparison)(header)
+  const parts = Schema.decodeUnknownSync(
+    Schema.Array(Schema.Array(chain).check(Schema.isMinLength(1))).check(Schema.isMinLength(1)),
+  )(replies)
   const chains = parts.flat().sort((a, b) => a.seed - b.seed)
   const result = { ...info, chains }
   if (chains.length !== info.size) throw Error('N02 incomplete model batch')
   for (const [i, step] of chains.entries()) checkStep(step, info.first + i, info.models)
   return result
 }
-function checkStep(step: z.infer<typeof chain>, nextSeed: number, models: readonly string[]) {
+function checkStep(step: typeof chain.Type, nextSeed: number, models: readonly string[]) {
   if (step.seed !== nextSeed || step.model !== models[nextSeed % models.length])
     throw new Error('N02 unexpected seed or model')
   const counts = step.counts,
@@ -65,8 +73,8 @@ function checkStep(step: z.infer<typeof chain>, nextSeed: number, models: readon
 }
 
 export function modelCounts(build: string, models: readonly string[], batches: readonly unknown[]) {
-  commit.parse(build)
-  const rows = inventory.parse(models).map((model) => ({
+  Schema.decodeUnknownSync(commit)(build)
+  const rows = Schema.decodeUnknownSync(inventory)(models).map((model) => ({
     model,
     compared: 0,
     accepted: 0,
@@ -77,7 +85,7 @@ export function modelCounts(build: string, models: readonly string[], batches: r
   }))
   let nextSeed = 1
   for (const raw of batches) {
-    const run = batch.parse(raw)
+    const run = Schema.decodeUnknownSync(batch)(raw)
     if (run.build !== build || run.models.length !== models.length || run.models.some((hash, i) => hash !== models[i]))
       throw new Error('N02 requires the same build and ordered model digests')
     if (run.first !== nextSeed || run.chains.length !== run.size)
@@ -103,9 +111,15 @@ export function modelCounts(build: string, models: readonly string[], batches: r
   }
 }
 
-export const partition = z.strictObject({ header: comparison, workers: workerCount, index: z.int().min(0).max(3) })
-export function checkedPartition(request: z.infer<typeof partition>, input: unknown) {
-  const { header, workers, index, chains } = partition.extend({ chains: z.array(chain) }).parse(input)
+export const partition = taking({
+  header: comparison,
+  workers: workerCount,
+  index: Schema.Int.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(3)),
+})
+export function checkedPartition(request: typeof partition.Type, input: unknown) {
+  const { header, workers, index, chains } = Schema.decodeUnknownSync(
+    taking({ ...partition.fields, chains: Schema.Array(chain) }),
+  )(input)
   const expected = request.header
   const seeds = modelPartitions(expected, request.workers)[request.index]
   if (

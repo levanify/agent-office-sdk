@@ -1,18 +1,19 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { z } from 'zod'
+import { Result, Schema } from 'effect'
+import { giving, readAs, jsonSchema } from '@office/core'
 import { deck } from '@office/deck'
 import { doc } from '@office/doc'
 import { sheet } from '@office/sheet'
 import { good, idIn, listIn, matching, saying } from './test-office.ts'
 import { agentsOffice, Changed, model, slide, type AgentsOffice, type WorkingAgent } from './working-agent.ts'
 
-const Edit = z.object({ name: z.string(), does: z.string(), takes: z.string(), example: z.unknown() }),
-  Property = z.looseObject({ properties: z.record(z.string(), z.unknown()).optional() })
+const Edit = Schema.Struct({ name: Schema.String, does: Schema.String, takes: Schema.String, example: Schema.Unknown }),
+  Property = giving({ properties: Schema.optional(Schema.Record(Schema.String, Schema.Unknown)) })
 const fieldsOf = (shape: unknown): readonly string[] => {
   if (Array.isArray(shape)) return shape.flatMap(fieldsOf)
   if (typeof shape !== 'object' || shape === null) return []
-  const its = Property.safeParse(shape),
-    here = its.success ? Object.keys(its.data.properties ?? {}) : []
+  const its = readAs(Property, shape),
+    here = Result.isSuccess(its) ? Object.keys(its.success.properties ?? {}) : []
   return [...here, ...Object.values(shape).flatMap(fieldsOf)]
 }
 const asked = {
@@ -110,7 +111,7 @@ describe('what an agent reads is short, in order and complete', () => {
     const has = advertised.map((e) => e.name)
     const discovery = await agent.does('fetch', { id: id(type), what: 'edits' })
     expect(
-      listIn(discovery, 'edits', z.object({ name: z.string() }))
+      listIn(discovery, 'edits', Schema.Struct({ name: Schema.String }))
         .map((e) => e.name)
         .sort(),
     ).toEqual([...has].sort())
@@ -122,7 +123,7 @@ describe('what an agent reads is short, in order and complete', () => {
     expect(names).toEqual(edits)
     expect(said.length).toBeLessThan(most)
     const partly = await agent.does('fetch', { id: id(type), what: 'edits', place: `${has[0]} noSuchEdit` })
-    expect(listIn(partly, 'edits', z.object({ name: z.string() })).map(({ name }) => name)).toEqual([has[0]])
+    expect(listIn(partly, 'edits', Schema.Struct({ name: Schema.String })).map(({ name }) => name)).toEqual([has[0]])
     expect(partly['notThere']).toContain('noSuchEdit')
     const whole = await agent.does('fetch', { id: id(type), what: 'edits', place: has.join(' ') }),
       listed = listIn(whole, 'edits', Edit),
@@ -132,7 +133,7 @@ describe('what an agent reads is short, in order and complete', () => {
       expect(listed.find((l) => l.name === edit.name)?.example).toEqual(
         Object.assign({ edit: edit.name }, edit.example),
       )
-      for (const field of fieldsOf(z.toJSONSchema(edit.input, { io: 'input', unrepresentable: 'any' })))
+      for (const field of fieldsOf(jsonSchema(edit.input, 'input')))
         expect(text, `${edit.name} ${field}`).toMatch(new RegExp(`\\b${field}\\b`))
     }
     return text.length
@@ -213,7 +214,7 @@ describe('what an agent reads is short, in order and complete', () => {
     const says = listIn(
       await agent.does('fetch', { id: id('spreadsheet'), what: 'history' }),
       'changes',
-      z.looseObject({ says: z.string() }),
+      giving({ says: Schema.String }),
     ).map((c) => c.says)
     expect(says).toContainEqual(expect.stringMatching(/setCells Sheet1!A1; setStyle Sheet1!B4/))
   }, 60_000)
@@ -237,7 +238,7 @@ describe('what an agent reads is short, in order and complete', () => {
     const places = listIn(
       await agent.does('fetch', { id: id('spreadsheet'), what: 'comparison', since: from }),
       'differences',
-      z.looseObject({ place: z.string() }),
+      giving({ place: Schema.String }),
     )
     expect(places.map((p) => p.place)).toEqual(['Sheet1!E1', 'Sheet1!E2', 'Sheet1!E3'])
   }, 60_000)

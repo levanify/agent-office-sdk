@@ -2,7 +2,7 @@ import { actionClient, isRefusal, type OfficeActionClient } from '@office/core'
 import { joinedTypes } from '@office/server'
 import type { DeckEdit } from '@office/deck'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { withInstalledClient } from './installed-client.ts'
 import { overHttp } from './over-http.ts'
 import { overMcp } from './over-mcp.ts'
@@ -50,7 +50,9 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: (origin: string
     const detail = (edit: string) => ({ id, what: 'capabilities', place: 'deck.' + edit }) as const
     for (const change of commands) {
       const command = good(await sdk.act('fetch', detail(change.edit))).operations?.[0]
-      const fields = z.object({ properties: z.record(z.string(), z.unknown()) }).parse(command?.schema)
+      const fields = Schema.decodeUnknownSync(
+        Schema.Struct({ properties: Schema.Record(Schema.String, Schema.Unknown) }),
+      )(command?.schema)
       const keys = Object.keys(change)
         .filter((key) => key !== 'edit')
         .toSorted()
@@ -71,12 +73,12 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: (origin: string
     const second = ids[1]
     if (second === undefined) throw Error('Missing slide')
     const counters = { id, what: 'object', place: 'Slide numbers' } as const
-    const info = z.object({
-      start: z.number(),
-      value: z.number(),
-      field: z.boolean(),
-      format: z.string().nullable(),
-      label: z.string().nullable(),
+    const info = Schema.Struct({
+      start: Schema.Finite,
+      value: Schema.Finite,
+      field: Schema.Boolean,
+      format: Schema.NullOr(Schema.String),
+      label: Schema.NullOr(Schema.String),
     })
     const inspect = async (
       connection: OfficeActionClient,
@@ -95,7 +97,7 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: (origin: string
         expected,
         data.map((item) => {
           if (item.kind !== 'slideNumber' || item.text === undefined) throw Error('Missing counter')
-          const state = info.parse(JSON.parse(item.text))
+          const state = Schema.decodeUnknownSync(info)(JSON.parse(item.text))
           return [ids.indexOf(item.id), state.start, state.value, state.field, state.format, state.label]
         }),
       )

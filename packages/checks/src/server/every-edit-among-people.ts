@@ -1,10 +1,10 @@
 import { fileToEmbed } from '../decks/files-to-embed.ts'
-import { isRefusal, OpenArtifact, type RawEdit, type Refusal } from '@office/core'
+import { giving, readAs, isRefusal, OpenArtifact, type RawEdit, type Refusal } from '@office/core'
 import { writeDeck, openSnapshot as openDeck } from '@office/deck'
 import { openSnapshot as openDocument, writeDocument } from '@office/doc'
 import type { Reply } from '@office/server'
 import { openSnapshot as openSheet, sheet, writeWorkbook } from '@office/sheet'
-import { z } from 'zod'
+import { Result, Schema } from 'effect'
 import { trialsOfDecks, trialsOfDocuments, trialsOfSheets, type Trial } from '../contracts/every-edit.ts'
 import { moviePoster, syntheticMovie, syntheticWave } from '../decks/try-deck.ts'
 import { contextFrom } from '../documents/sample-document.ts'
@@ -28,7 +28,7 @@ const png = Uint8Array.from(
       'base64',
     ),
   ),
-  RawEdits = z.array(z.looseObject({ edit: z.string() }))
+  RawEdits = Schema.Array(giving({ edit: Schema.String }))
 
 export interface Look {
   readonly request: string
@@ -41,7 +41,7 @@ export interface Ready {
   readonly done: readonly string[]
 }
 const renamed = (edits: readonly RawEdit[], names: ReadonlyMap<string, string>): readonly RawEdit[] =>
-  RawEdits.parse(
+  Schema.decodeUnknownSync(RawEdits)(
     JSON.parse([...names].reduce((now, [from, to]) => now.replaceAll(`"${from}"`, `"${to}"`), JSON.stringify(edits))),
   )
 async function patiently(asks: () => Promise<Reply | Refusal>): Promise<Reply | Refusal> {
@@ -128,7 +128,7 @@ export class EveryEdit {
           ? listIn(
               await mia.do('fetch', { id, what: 'comments' }),
               'comments',
-              z.looseObject({ id: z.string(), text: z.string() }),
+              giving({ id: Schema.String, text: Schema.String }),
             ).find((c) => c.text === 'Please check this')?.id
           : undefined,
       [edit = asked] = this.#here([asked], comment)
@@ -234,9 +234,9 @@ export function withoutItsTarget(kind: Kind, edit: RawEdit): RawEdit | undefined
     ? { edit: 'deleteComment', comment }
     : deletions[kind](JSON.stringify({ ...edit, to: undefined, data: undefined }))
 }
-export function spoiled(edit: RawEdit, input: z.ZodType): readonly (readonly [string, RawEdit])[] {
+export function spoiled(edit: RawEdit, input: Schema.Codec<unknown, unknown>): readonly (readonly [string, RawEdit])[] {
   const { edit: name, ...fields } = edit,
-    refuses = (given: object): boolean => !input.safeParse(given).success
+    refuses = (given: object): boolean => Result.isFailure(readAs(input, given))
   const missing = Object.keys(fields).map(
       (field) => [field, Object.fromEntries(Object.entries(fields).filter(([f]) => f !== field))] as const,
     ),

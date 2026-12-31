@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { besides, connections, travel, type Journey } from './document-journey.ts'
 import { withInstalledClient } from './installed-client.ts'
 
@@ -13,7 +13,7 @@ const report = [
   },
   { edit: 'insertBreak', where: { before: 'paragraph 2' }, kind: 'section' },
 ]
-const Begins = z.object({ number: z.number(), starts: z.string() })
+const Begins = Schema.Struct({ number: Schema.Finite, starts: Schema.String })
 const relies = { mine: 'Page setup of section 2', theirs: 'paragraph 1' }
 const beside = { edit: 'setText', at: 'paragraph 1', text: besides }
 const annex = (style: Readonly<Record<string, unknown>>) => ({ edit: 'setSection', section: 'section 2', ...style })
@@ -62,7 +62,9 @@ const journeys: readonly Journey[] = [
     relies: { mine: 'paragraph 2', theirs: 'paragraph 3' },
     given: report.slice(0, 2),
     look: async (at) => {
-      const { starts, number } = Begins.parse((await at('Page setup of paragraph 2'))['documentSection'])
+      const { starts, number } = Schema.decodeUnknownSync(Begins)(
+        (await at('Page setup of paragraph 2'))['documentSection'],
+      )
       return { number, starts }
     },
     before: { number: 1, starts: 'next page' },

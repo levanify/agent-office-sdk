@@ -1,12 +1,14 @@
 import { isRefusal } from '@office/core'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { agentOf, idIn } from '../server/test-office.ts'
 import { until } from './hands.ts'
 import { Site } from './site.ts'
 
-const info = z.object({
-  objects: z.tuple([z.object({ text: z.string(), documentNote: z.object({ label: z.string() }) })]),
+const info = Schema.Struct({
+  objects: Schema.Tuple([
+    Schema.Struct({ text: Schema.String, documentNote: Schema.Struct({ label: Schema.String }) }),
+  ]),
 })
 it('W05 edits a Word footnote in the panel, changes its printed label, then reopens and deletes it [cap:DO-44]', async () => {
   const site = await Site.open()
@@ -18,7 +20,7 @@ it('W05 edits a Word footnote in the panel, changes its printed label, then reop
     const read = async () => {
       const result = await agent.send('fetch', { id, what: 'object', place: 'footnote 1' })
       if (isRefusal(result) && result.refused === 'invalid') return []
-      const entry = info.parse(result).objects[0]
+      const entry = Schema.decodeUnknownSync(info)(result).objects[0]
       return [entry.text.trim(), entry.documentNote.label]
     }
     const { page } = await site.as(boss, '/files/' + id, { width: 1600, height: 980 })

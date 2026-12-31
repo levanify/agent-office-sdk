@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { agentOf, idIn } from '../server/test-office.ts'
 import { until } from './hands.ts'
 import { Site } from './site.ts'
@@ -25,9 +25,11 @@ it('W03 adds a child table, shifts its selected cell and reloads the inner selec
       parent = 'table 1 B2',
       inner = parent + ' table 1'
     const read = async (place: string) =>
-      z
-        .object({ objects: z.array(z.object({ id: z.string(), text: z.string(), place: z.string() })) })
-        .parse(await agent.read(id, { what: 'object', place })).objects[0]
+      Schema.decodeUnknownSync(
+        Schema.Struct({
+          objects: Schema.Array(Schema.Struct({ id: Schema.String, text: Schema.String, place: Schema.String })),
+        }),
+      )(await agent.read(id, { what: 'object', place })).objects[0]
     const before = await read(parent + ' paragraph 1')
     if (before === undefined) throw Error('Missing original paragraph')
     const { page } = await site.as(boss, '/files/' + id + '?place=' + before.id, { width: 1600, height: 900 })

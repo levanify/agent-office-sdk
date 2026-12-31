@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { sheetWith } from '../server/changed-in-office.ts'
 import { agentOf, idIn, joins, numberIn } from '../server/test-office.ts'
 import { Site } from './site.ts'
@@ -26,8 +26,9 @@ it('W01 L04 closes a live Word sheet on source revocation and denies reentry wit
     )
     const reader = await agentOf(mia)
     const entry = await reader.read(id, { what: 'object', place: 'table 1 B2 paragraph 1' })
-    const first = z.object({ objects: z.tuple([z.object({ id: z.string(), text: z.string() })]) }).parse(entry)
-      .objects[0]
+    const first = Schema.decodeUnknownSync(
+      Schema.Struct({ objects: Schema.Tuple([Schema.Struct({ id: Schema.String, text: Schema.String })]) }),
+    )(entry).objects[0]
     expect(first.text).toBe('72')
     const { page } = await site.as(mia, '/files/' + id + '?place=' + first.id, { width: 1600, height: 980 })
     const enter = page.getByRole('button', { name: 'Edit live sheet', exact: true })

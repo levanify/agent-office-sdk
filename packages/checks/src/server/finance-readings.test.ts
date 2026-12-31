@@ -1,7 +1,8 @@
 import { inflateRawSync } from 'node:zlib'
 import { bytesOfText, OfficePackage } from '@office/ooxml'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { giving } from '@office/core'
 import { given, sent } from './changed-in-office.ts'
 import { idIn, listIn } from './test-office.ts'
 import { agentsOffice, type AgentsOffice, type WorkingAgent } from './working-agent.ts'
@@ -41,9 +42,9 @@ const book = new OfficePackage(
     ['xl/vbaProject.bin', macros] as const,
   ]),
 ).save(1)
-const Macro = z.looseObject({ module: z.string(), code: z.string().optional() }),
-  AddIn = z.looseObject({ place: z.string(), value: z.number() }),
-  Check = z.looseObject({ kind: z.string(), place: z.string() })
+const Macro = giving({ module: Schema.String, code: Schema.optional(Schema.String) }),
+  AddIn = giving({ place: Schema.String, value: Schema.Finite }),
+  Check = giving({ kind: Schema.String, place: Schema.String })
 
 describe('a model with macros and formulas of a data provider, through the server', () => {
   let its: AgentsOffice, agent: WorkingAgent, id: string

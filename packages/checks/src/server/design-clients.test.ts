@@ -2,7 +2,7 @@ import { actionClient, isRefusal, type OfficeActionClient } from '@office/core'
 import { joinedTypes } from '@office/server'
 import type { DeckEdit } from '@office/deck'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { withInstalledClient } from './installed-client.ts'
 import { overHttp } from './over-http.ts'
 import { overMcp } from './over-mcp.ts'
@@ -59,7 +59,9 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: (origin: string
     const detail = (edit: string) => ({ id, what: 'capabilities', place: 'deck.' + edit }) as const
     for (const change of commands) {
       const command = good(await sdk.act('fetch', detail(change.edit))).operations?.[0]
-      const fields = z.object({ properties: z.record(z.string(), z.unknown()) }).parse(command?.schema)
+      const fields = Schema.decodeUnknownSync(
+        Schema.Struct({ properties: Schema.Record(Schema.String, Schema.Unknown) }),
+      )(command?.schema)
       const keys = Object.keys(change)
         .filter((key) => key !== 'edit')
         .toSorted()
@@ -81,17 +83,21 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: (origin: string
       return items.map((item) => {
         if (item.kind !== 'slideLayout' || item.text === undefined || /ppt\/|<p:|Click to edit|Private/.test(item.text))
           throw Error('Unexpected design metadata')
-        return z
-          .object({
-            id: z.number(),
-            name: z.string(),
-            master: z.object({ id: z.number(), name: z.string() }),
-            placeholders: z.array(
-              z.object({ id: z.number(), type: z.string(), position: z.object({ x: z.number() }).optional() }),
+        return Schema.decodeUnknownSync(
+          Schema.Struct({
+            id: Schema.Finite,
+            name: Schema.String,
+            master: Schema.Struct({ id: Schema.Finite, name: Schema.String }),
+            placeholders: Schema.Array(
+              Schema.Struct({
+                id: Schema.Finite,
+                type: Schema.String,
+                position: Schema.optional(Schema.Struct({ x: Schema.Finite })),
+              }),
             ),
-            slides: z.array(z.object({ place: z.string() })),
-          })
-          .parse(JSON.parse(item.text))
+            slides: Schema.Array(Schema.Struct({ place: Schema.String })),
+          }),
+        )(JSON.parse(item.text))
       })
     }
     const before = await layouts(sdk)

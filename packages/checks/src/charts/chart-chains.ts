@@ -20,7 +20,7 @@ import {
   stockKinds,
   type ChartFiles,
 } from '@office/draw'
-import type { z } from 'zod'
+import { Schema } from 'effect'
 import type { InputOf } from '@office/core'
 import type { Choices } from './choices.ts'
 
@@ -30,8 +30,8 @@ export type CellsOf = (rows: readonly (readonly Cell[])[]) => string
 const words = ['Cloud', 'Devices', 'Services', 'Other & more', 'Ünits <b>', '2024', 'Net "new"'] as const
 const labels = (c: Choices, count: number): string[] =>
   Array.from({ length: count }, (_, i) => (c.chance(0.9) ? `${c.one(words)} ${i + 1}` : ''))
-const colour = (c: Choices): z.infer<typeof ChartColour> =>
-  ChartColour.parse(
+const colour = (c: Choices): typeof ChartColour.Type =>
+  Schema.decodeUnknownSync(ChartColour)(
     c.one([
       { theme: c.one(['accent1', 'accent3', 'dark2']), ...(c.chance(0.4) ? { lighter: c.one([0.2, 0.6]) } : {}) },
       c.one(['#1F3864', '#C00000']),

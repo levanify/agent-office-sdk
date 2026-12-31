@@ -1,6 +1,7 @@
 import { joinedTypes } from '@office/server'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { giving } from '@office/core'
 import { sheetWith } from './changed-in-office.ts'
 import { overHttp } from './over-http.ts'
 import { overMcp } from './over-mcp.ts'
@@ -18,19 +19,19 @@ import {
 } from './test-office.ts'
 
 const fonts = new URL('../../../draw/fonts/', import.meta.url)
-const Cell = z.looseObject({
-  value: z.unknown().optional(),
-  error: z.string().optional(),
-  iteration: z.looseObject({ status: z.string().optional() }).optional(),
+const Cell = giving({
+  value: Schema.optional(Schema.Unknown),
+  error: Schema.optional(Schema.String),
+  iteration: Schema.optional(giving({ status: Schema.optional(Schema.String) })),
 })
-const Field = z.looseObject({ minimum: z.number().optional(), maximum: z.number().optional() })
-const Command = z.looseObject({
-  id: z.string(),
-  permission: z.string(),
-  schema: z.looseObject({ properties: z.record(z.string(), Field) }),
+const Field = giving({ minimum: Schema.optional(Schema.Finite), maximum: Schema.optional(Schema.Finite) })
+const Command = giving({
+  id: Schema.String,
+  permission: Schema.String,
+  schema: giving({ properties: Schema.Record(Schema.String, Field) }),
 })
 async function fee(who: Caller, id: string) {
-  const [cell] = listIn(await who.read(id, { place: 'Sheet1!C1' }), 'cells', z.array(Cell)).flat()
+  const [cell] = listIn(await who.read(id, { place: 'Sheet1!C1' }), 'cells', Schema.Array(Cell)).flat()
   if (cell === undefined) throw new Error('Missing fee')
   return cell
 }

@@ -1,8 +1,8 @@
-import { actionClient, isRefusal, type OfficeActionClient } from '@office/core'
+import { taking, actionClient, isRefusal, type OfficeActionClient } from '@office/core'
 import { joinedTypes } from '@office/server'
 import type { DeckEdit } from '@office/deck'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { withInstalledClient } from './installed-client.ts'
 import { overHttp } from './over-http.ts'
 import { overMcp } from './over-mcp.ts'
@@ -58,7 +58,9 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: (origin: string
     const detail = (edit: string) => ({ id, what: 'capabilities', place: 'deck.' + edit }) as const
     for (const change of commands) {
       const command = good(await sdk.act('fetch', detail(change.edit))).operations?.[0]
-      const fields = z.object({ properties: z.record(z.string(), z.unknown()) }).parse(command?.schema)
+      const fields = Schema.decodeUnknownSync(
+        Schema.Struct({ properties: Schema.Record(Schema.String, Schema.Unknown) }),
+      )(command?.schema)
       const keys = Object.keys(change)
         .filter((key) => key !== 'edit')
         .toSorted()
@@ -83,13 +85,13 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: (origin: string
     ) => {
       const item = good(await connection.act('fetch', { id, what: 'object', place: 'Theme of ' + slide })).objects?.[0]
       if (!item || item.kind !== 'theme' || item.text === undefined) throw Error('Missing theme')
-      const summary = z
-        .strictObject({
-          colors: z.record(z.string(), z.string()),
-          fonts: z.record(z.string(), z.string()).optional(),
-          slides: z.array(z.string()),
-        })
-        .parse(JSON.parse(item.text))
+      const summary = Schema.decodeUnknownSync(
+        taking({
+          colors: Schema.Record(Schema.String, Schema.String),
+          fonts: Schema.optional(Schema.Record(Schema.String, Schema.String)),
+          slides: Schema.Array(Schema.String),
+        }),
+      )(JSON.parse(item.text))
       record(
         operation,
         [expected, font, ['Slide 1', 'Slide 2'], false],

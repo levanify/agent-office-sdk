@@ -2,10 +2,12 @@ import { expect, it } from 'vitest'
 import { evolve } from '../../factory/expanded/action-contracts.ts'
 import { original, specification } from '../../factory/expanded/catalog.ts'
 import { ourRepository } from './small-repository.ts'
-import { z } from 'zod'
+import { Schema } from 'effect'
 
 it('C02 M04 updates only the reviewed wording of the named edit and refuses invalid histories [cap:WORK-G1]', async () => {
-  const entries = z.array(specification).parse(JSON.parse(await original(ourRepository, 'specifications.json')))
+  const entries = Schema.decodeUnknownSync(Schema.Array(specification))(
+    JSON.parse(await original(ourRepository, 'specifications.json')),
+  )
   const picture = entries.find((entry) => entry.id === 'CMD-DECK-REPLACE-PICTURE')
   const service = entries.find((entry) => entry.id === 'ACTION-EDIT')
   if (picture === undefined || service === undefined) throw Error('Missing original edit contracts')

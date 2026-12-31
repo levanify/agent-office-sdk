@@ -1,6 +1,6 @@
 import { isRefusal } from '@office/core'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { openFiles, sheetWith } from './changed-in-office.ts'
 import { overHttp } from './over-http.ts'
 import { overMcp } from './over-mcp.ts'
@@ -36,7 +36,7 @@ it('P05 S26 refuses an invalid or ambiguous cell instead of returning unrelated 
     for (const who of files.callers)
       for (const place of ['Missing!A1', 'A1', 'Sheet1!#REF!']) {
         const result = await files.read(who, place)
-        expect(isRefusal(result) ? result.refused : listIn(result, 'comments', z.unknown()).length).toBe('invalid')
+        expect(isRefusal(result) ? result.refused : listIn(result, 'comments', Schema.Unknown).length).toBe('invalid')
         expect(result).not.toHaveProperty('comments')
       }
   } finally {
@@ -48,7 +48,7 @@ it('P05 S26 finds discussions on otherwise blank cells when reading an entire sh
   try {
     for (const who of files.callers) {
       const texts = async (place?: string) =>
-        listIn(good(await files.read(who, place)), 'comments', z.object({ text: z.string() }))
+        listIn(good(await files.read(who, place)), 'comments', Schema.Struct({ text: Schema.String }))
           .map((c) => c.text)
           .toSorted()
       expect(await texts()).toEqual(['Data', 'Future', 'Other sheet'])

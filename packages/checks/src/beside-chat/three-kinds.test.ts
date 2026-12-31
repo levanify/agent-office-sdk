@@ -1,14 +1,15 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { Page } from 'playwright-core'
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { giving } from '@office/core'
 import { holderOf, idIn, listIn, type Caller } from '../server/test-office.ts'
 import { builtPage } from './built-pages.ts'
 import { saved, tabs, toCell, until } from './hands.ts'
 import { Site } from './site.ts'
 
 const chatPage = await builtPage('chat')
-const Words = z.looseObject({ place: z.string(), text: z.string().optional() }),
-  Posted = z.object({ text: z.string(), selection: z.looseObject({ place: z.string() }).optional() })
+const Words = giving({ place: Schema.String, text: Schema.optional(Schema.String) }),
+  Posted = Schema.Struct({ text: Schema.String, selection: Schema.optional(giving({ place: Schema.String })) })
 describe('a spreadsheet, a deck and a document in one workspace', () => {
   let site: Site, boss: Caller, sheet: string, deck: string, letter: string
   const wordsOf = async (id: string): Promise<readonly string[]> =>
@@ -131,11 +132,11 @@ describe('a spreadsheet, a deck and a document in one workspace', () => {
   it('U05 U10 opens a shape, a sentence and a chart from the chat, and sends each with a message', async () => {
     const address = await site.chat(chatPage),
       { page, context } = await site.window(),
-      posted: z.infer<typeof Posted>[] = [],
+      posted: (typeof Posted.Type)[] = [],
       about = page.locator('.about')
     page.on('request', (request) => {
       if (request.method() === 'POST' && request.url().endsWith('/chat'))
-        posted.push(Posted.parse(request.postDataJSON()))
+        posted.push(Schema.decodeUnknownSync(Posted)(request.postDataJSON()))
     })
     const ask = async (text: string): Promise<void> => {
       await page.getByLabel('Message').fill(text)
@@ -153,7 +154,7 @@ describe('a spreadsheet, a deck and a document in one workspace', () => {
     await ask('And this?')
     const nia = holderOf(site.office, await (await fetch(`${address}/office-token`, { method: 'POST' })).text()),
       budget =
-        listIn(await nia.do('search', {}), 'results', z.object({ id: z.string(), type: z.string() })).find(
+        listIn(await nia.do('search', {}), 'results', Schema.Struct({ id: Schema.String, type: Schema.String })).find(
           (item) => item.type === 'spreadsheet',
         )?.id ?? ''
     await nia.edit(budget, [

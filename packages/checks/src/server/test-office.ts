@@ -5,7 +5,7 @@ import type { Principal } from '@agent-access/client'
 import { pretendPeople, type Pretend } from '@agent-access/client/testing'
 import { isRefusal, type ActionName, type Refusal } from '@office/core'
 import { expect } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import {
   createServer,
   keyFrom,
@@ -122,16 +122,16 @@ export const saying = (part: string): unknown => expect.stringContaining(part)
 export const matching = (form: RegExp): unknown => expect.stringMatching(form)
 export const holding = (part: object): unknown => expect.arrayContaining([expect.objectContaining(part)])
 export const anyText = (): unknown => expect.any(String)
-export const listIn = <T>(reply: Reply, field: string, one: z.ZodType<T>): readonly T[] =>
-  z.array(one).parse(reply[field] ?? [])
+export const listIn = <T>(reply: Reply, field: string, one: Schema.Codec<T, unknown>): readonly T[] =>
+  Schema.decodeUnknownSync(Schema.Array(one))(reply[field] ?? [])
 
-const Key = z.object({
-  authorization: z.string().optional(),
-  cookie: z.string().optional(),
-  place: z.string().optional(),
+const Key = Schema.Struct({
+  authorization: Schema.optional(Schema.String),
+  cookie: Schema.optional(Schema.String),
+  place: Schema.optional(Schema.String),
 })
 export function headersOf(key: string): Readonly<Record<string, string>> {
-  const { authorization, cookie, place } = Key.parse(JSON.parse(key))
+  const { authorization, cookie, place } = Schema.decodeUnknownSync(Key)(JSON.parse(key))
   return {
     ...(authorization === undefined ? {} : { authorization }),
     ...(cookie === undefined ? {} : { cookie }),
@@ -156,7 +156,7 @@ export class Caller {
     return 'cookie' in headers ? { ...headers, origin: knownIn(this.office).origin } : headers
   }
   cookies(url: string): { readonly name: string; readonly value: string; readonly url: string }[] {
-    const { cookie = '', place = '' } = Key.parse(JSON.parse(this.key)),
+    const { cookie = '', place = '' } = Schema.decodeUnknownSync(Key)(JSON.parse(this.key)),
       [name = '', value = ''] = cookie.split('=')
     return [
       { name, value, url },

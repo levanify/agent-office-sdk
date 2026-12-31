@@ -1,32 +1,35 @@
 import { readFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { taking } from '@office/core'
 import { run } from '../../factory/closed/programs.ts'
 import { ourRepository } from './small-repository.ts'
 
-const step = z.object({
-  uses: z.string().optional(),
-  with: z.record(z.string(), z.unknown()).optional(),
-  run: z.string().optional(),
+const step = Schema.Struct({
+  uses: Schema.optional(Schema.String),
+  with: Schema.optional(Schema.Record(Schema.String, Schema.Unknown)),
+  run: Schema.optional(Schema.String),
 })
-const job = z.object({
-  needs: z.array(z.string()).optional(),
-  if: z.string().optional(),
-  strategy: z.object({ matrix: z.object({ share: z.array(z.int()) }) }).optional(),
-  steps: z.array(step),
+const job = Schema.Struct({
+  needs: Schema.optional(Schema.Array(Schema.String)),
+  if: Schema.optional(Schema.String),
+  strategy: Schema.optional(Schema.Struct({ matrix: Schema.Struct({ share: Schema.Array(Schema.Int) }) })),
+  steps: Schema.Array(step),
 })
-const workflow = z.object({
-  permissions: z.strictObject({ contents: z.literal('read') }),
-  jobs: z.object({ static: job, tests: job, build: job, check: job }),
+const workflow = Schema.Struct({
+  permissions: taking({ contents: Schema.Literal('read') }),
+  jobs: Schema.Struct({ static: job, tests: job, build: job, check: job }),
 })
 const jobs = async () =>
-  workflow.parse(Bun.YAML.parse(await readFile(join(ourRepository, '.github/workflows/ci.yml'), 'utf8'))).jobs
-const commandsOf = ({ steps }: z.infer<typeof job>): readonly string[] => steps.flatMap((item) => item.run ?? [])
+  Schema.decodeUnknownSync(workflow)(
+    Bun.YAML.parse(await readFile(join(ourRepository, '.github/workflows/ci.yml'), 'utf8')),
+  ).jobs
+const commandsOf = ({ steps }: typeof job.Type): readonly string[] => steps.flatMap((item) => item.run ?? [])
 const manifest = async () =>
-  z
-    .object({ scripts: z.record(z.string(), z.string()) })
-    .parse(JSON.parse(await readFile(join(ourRepository, 'package.json'), 'utf8'))).scripts
+  Schema.decodeUnknownSync(Schema.Struct({ scripts: Schema.Record(Schema.String, Schema.String) }))(
+    JSON.parse(await readFile(join(ourRepository, 'package.json'), 'utf8')),
+  ).scripts
 
 it('M04 pins every action and the Bun version in every workflow', async () => {
   const folder = join(ourRepository, '.github')

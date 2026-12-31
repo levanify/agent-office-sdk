@@ -1,16 +1,18 @@
 import { isRefusal } from '@office/core'
 import { read, saveSnapshot } from '@office/deck'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { TryDeck, reopened } from './try-deck.ts'
 
 const chart = 'Slide 1/Sales',
   exact = 'Chart data of ' + chart
-const data = z.object({
-  labels: z.array(z.union([z.string(), z.number(), z.null()])),
-  series: z.array(z.object({ name: z.string(), values: z.array(z.number().nullable()) })),
-  totals: z.array(z.number()).optional(),
-  outerLabels: z.array(z.array(z.string().nullable())).optional(),
+const data = Schema.Struct({
+  labels: Schema.Array(Schema.Union([Schema.String, Schema.Finite, Schema.Null])),
+  series: Schema.Array(
+    Schema.Struct({ name: Schema.String, values: Schema.mutable(Schema.Array(Schema.NullOr(Schema.Finite))) }),
+  ),
+  totals: Schema.optional(Schema.Array(Schema.Finite)),
+  outerLabels: Schema.optional(Schema.Array(Schema.Array(Schema.NullOr(Schema.String)))),
 })
 function text(f: TryDeck, place: string) {
   const result = read(f.deck, { role: 'viewer', what: 'object', place, limit: 1, after: undefined })
@@ -40,7 +42,7 @@ function change(
   )
   const copy = new TryDeck(saveSnapshot(reopened(f.deck)))
   expect(text(copy, chart)).toContain(exact)
-  const before = data.parse(JSON.parse(text(copy, exact)))
+  const before = Schema.decodeUnknownSync(data)(JSON.parse(text(copy, exact)))
   expect(before.series.map((s) => s.values)).toEqual(values)
   expect(before.totals).toEqual(totals)
   expect(before.outerLabels).toEqual(outerLabels)
@@ -53,7 +55,7 @@ function change(
     data: { labels: before.labels, series: before.series, outerLabels: before.outerLabels },
   })
   const saved = new TryDeck(saveSnapshot(reopened(copy.deck)))
-  const after = data.parse(JSON.parse(text(saved, exact)))
+  const after = Schema.decodeUnknownSync(data)(JSON.parse(text(saved, exact)))
   expect(after).toEqual(before)
   return after.series.map((s) => s.values)
 }

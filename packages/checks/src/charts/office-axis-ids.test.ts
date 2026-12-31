@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { isRefusal } from '@office/core'
 import { decks } from '@office/deck'
 import { ChartInput, chartKinds, shelfContext } from '@office/draw'
@@ -31,7 +32,7 @@ function examples(selected = kinds) {
           kind,
           name: kind,
           on: `Slide ${i + 1}`,
-          data: ChartInput.shape.data.parse(firstNumbersOf(kind)),
+          data: Schema.decodeUnknownSync(ChartInput.fields.data)(firstNumbersOf(kind)),
         },
       ]),
     )

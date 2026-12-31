@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { readFile } from 'node:fs/promises'
 import { isRefusal, PersonId, type Refusal, type SessionHost } from '@office/core'
 import { loadFonts, passwordEncryption, shelfContext } from '@office/draw'
@@ -58,7 +59,12 @@ const picture = new Uint8Array(
 )
 export function host(): SessionHost {
   const context = { ...shelfContext(), upload: (id: string) => (id === 'u_picture' ? picture : undefined) },
-    owner = { person: PersonId.parse('u_1'), role: 'owner', via: 'person', member: () => true } as const
+    owner = {
+      person: Schema.decodeUnknownSync(PersonId)('u_1'),
+      role: 'owner',
+      via: 'person',
+      member: () => true,
+    } as const
   return { context: () => context, guard: { principal: owner } }
 }
 

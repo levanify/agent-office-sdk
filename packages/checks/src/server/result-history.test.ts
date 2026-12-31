@@ -1,25 +1,29 @@
 import { joinedTypes } from '@office/server'
 import { OfficePackage } from '@office/ooxml'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { given, importCopy, inOffice, openFiles, sheetWith } from './changed-in-office.ts'
 import { overHttp } from './over-http.ts'
 import { overMcp } from './over-mcp.ts'
 import { agentOf, joins, listIn, numberIn, openOffice, type Caller } from './test-office.ts'
 
 const place = 'Sheet1!B1:B3'
-const state = z.object({
-  state: z.string(),
-  formula: z.string(),
-  value: z.unknown().optional(),
-  lastKnown: z.unknown().optional(),
+const state = Schema.Struct({
+  state: Schema.String,
+  formula: Schema.String,
+  value: Schema.optional(Schema.Unknown),
+  lastKnown: Schema.optional(Schema.Unknown),
 })
-const warning = z.object({ place: z.string(), state: z.string(), lastKnown: z.unknown().optional() })
+const warning = Schema.Struct({
+  place: Schema.String,
+  state: Schema.String,
+  lastKnown: Schema.optional(Schema.Unknown),
+})
 async function check(who: Caller, id: string, revision: number | undefined) {
   const past = revision !== undefined
   const version = past ? { revision } : {}
   const read = await who.read(id, { place, ...version })
-  expect(listIn(read, 'cells', z.array(state)).flat()).toEqual([
+  expect(listIn(read, 'cells', Schema.Array(state)).flat()).toEqual([
     past
       ? { state: 'out_of_date', lastKnown: 20, formula: '=ACMEPRICE("price",A1)' }
       : { state: 'saved', value: 20, formula: '=ACMEPRICE("price",A1)' },

@@ -3,7 +3,7 @@ import { isRefusal, type OfficeActionClient } from '@office/core'
 import { loadFonts } from '@office/draw'
 import { openPdf } from '@office/pdf'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { pdfEdits } from './pdf-edits.ts'
 import { storyPdf } from './story-pdf.cases.ts'
 import { good, idIn } from './test-office.ts'
@@ -55,7 +55,7 @@ const reflow = {
     { start: 9, baseline: 49, width: 6 },
   ],
 }
-const story = z.object({ story: z.unknown() })
+const story = Schema.Struct({ story: Schema.Unknown })
 function compare() {
   return pdfEdits(
     storyPdf(),
@@ -87,7 +87,7 @@ function compare() {
         seen: [reply.seen],
         changeId: next(),
       })
-      const effect = (reply: typeof before) => story.parse(reply.objects?.[0]?.pdf).story
+      const effect = (reply: typeof before) => Schema.decodeUnknownSync(story)(reply.objects?.[0]?.pdf).story
       const denied = (operation: string, expected: string, result: unknown) =>
         record(operation, expected, isRefusal(result) ? result.refused : 'accepted')
       record('blank supported', [storyId, 'textSlot'], [before.objects?.[0]?.id, before.objects?.[0]?.kind])

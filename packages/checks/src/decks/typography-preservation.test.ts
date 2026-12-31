@@ -2,7 +2,7 @@ import { isRefusal } from '@office/core'
 import { read, readDeck, saveSnapshot, writeDeck, type DeckReader } from '@office/deck'
 import { checkPackage, child, everyElement, OfficePackage, readXml, textOf } from '@office/ooxml'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { slideText } from './known-decks.ts'
 import { asFile, filled, TryDeck } from './try-deck.ts'
 
@@ -17,15 +17,15 @@ function textRuns(deck: DeckReader, at: string) {
   if (isRefusal(reply)) throw Error(reply.message)
   return (
     reply.objects?.map((e) =>
-      z
-        .object({
-          from: z.number(),
-          to: z.number(),
-          text: z.string(),
-          style: z.record(z.string(), z.unknown()),
-          kind: z.string(),
-        })
-        .parse(JSON.parse(e.text)),
+      Schema.decodeUnknownSync(
+        Schema.Struct({
+          from: Schema.Finite,
+          to: Schema.Finite,
+          text: Schema.String,
+          style: Schema.Record(Schema.String, Schema.Unknown),
+          kind: Schema.String,
+        }),
+      )(JSON.parse(e.text)),
     ) ?? []
   )
 }

@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { readFileSync } from 'node:fs'
 import { OpenArtifact, Recorded, isRefusal, type ArtifactType, type Refusal } from '@office/core'
 import { deck, read as readDeck } from '@office/deck'
@@ -6,7 +7,7 @@ import { expect, it } from 'vitest'
 import { Histories, historyProblems } from './histories.ts'
 
 const historyDisplay = '2026-12-19'
-const history = Histories.parse(
+const history = Schema.decodeUnknownSync(Histories)(
   JSON.parse(readFileSync(new URL('../../contract/2026-12-19-histories.json', import.meta.url), 'utf8')),
 )
 const ask = { role: 'owner', place: undefined, after: undefined, limit: 500 } as const
@@ -20,7 +21,7 @@ function sample(saved: Histories['deck'], name: string) {
   const step = saved.steps.find(({ edit }) => edit === name)
   const start = step === undefined ? undefined : saved.starts[step.start]
   if (step === undefined || start === undefined) throw new Error('Missing saved example for ' + name)
-  return { start: Buffer.from(start, 'base64'), change: Recorded.parse(step.recorded), step }
+  return { start: Buffer.from(start, 'base64'), change: Schema.decodeUnknownSync(Recorded)(step.recorded), step }
 }
 
 it('C09 replays and undoes all 241 published histories with their dated display [cap:GATE-527]', () => {

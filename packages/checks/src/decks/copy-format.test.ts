@@ -2,7 +2,7 @@ import { isRefusal } from '@office/core'
 import { read, readDeck, saveSnapshot, shapesOn, writeDeck, type DeckReader } from '@office/deck'
 import { at, child, checkPackage, everyElement, OfficePackage, textOf } from '@office/ooxml'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { asFile, TryDeck } from './try-deck.ts'
 
 const source = 'Slide 1/Sample',
@@ -108,7 +108,9 @@ it('D08 inspects transferable formats without returning media paths or hyperlink
   })
   expect(answer).toMatchObject({ objects: [{ kind: 'format', place: source }] })
   if (isRefusal(answer)) throw Error(answer.message)
-  const info = z.record(z.string(), z.unknown()).parse(JSON.parse(answer.objects?.[0]?.text ?? 'null'))
+  const info = Schema.decodeUnknownSync(Schema.Record(Schema.String, Schema.Unknown))(
+    JSON.parse(answer.objects?.[0]?.text ?? 'null'),
+  )
   expect(info).toMatchObject({
     attributes: ['fill', 'line', 'effects', 'text', 'paragraph'],
     fill: { kind: 'gradient', angle: 45 },

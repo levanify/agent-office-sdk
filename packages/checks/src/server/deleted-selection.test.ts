@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { openFiles } from './changed-in-office.ts'
 import { idIn, listIn } from './test-office.ts'
 
@@ -17,7 +17,12 @@ it('M01 labels only the erased selection as deleted and reverses the full thread
       listIn(
         await boss.read(id, { what: 'comments', ...(place === undefined ? {} : { place }) }),
         'comments',
-        z.object({ id: z.string(), place: z.string(), text: z.string(), replyTo: z.string().optional() }),
+        Schema.Struct({
+          id: Schema.String,
+          place: Schema.String,
+          text: Schema.String,
+          replyTo: Schema.optional(Schema.String),
+        }),
       ).toSorted((a, b) => a.text.localeCompare(b.text))
     const [root] = await comments()
     if (root === undefined) throw new Error('Missing thread')

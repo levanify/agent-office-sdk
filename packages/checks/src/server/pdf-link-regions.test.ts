@@ -1,7 +1,7 @@
 import { isRefusal, type OfficeActionClient } from '@office/core'
 import { openPdf } from '@office/pdf'
 import { it, expect } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { linkedPdf } from './linked-pdf.cases.ts'
 import { pdfEdits } from './pdf-edits.ts'
 import { good, idIn } from './test-office.ts'
@@ -15,12 +15,12 @@ const example = {
   destination: { kind: 'named', name: 'Introduction', page: 1 },
 }
 const web = { kind: 'web', url: 'https://example.org/a(b)?quarter=1' }
-const link = z.object({
-  link: z.object({
-    name: z.string().optional(),
-    target: z.int().optional(),
-    url: z.string().optional(),
-    region: z.object({ left: z.number(), bottom: z.number(), right: z.number(), top: z.number() }),
+const link = Schema.Struct({
+  link: Schema.Struct({
+    name: Schema.optional(Schema.String),
+    target: Schema.optional(Schema.Int),
+    url: Schema.optional(Schema.String),
+    region: Schema.Struct({ left: Schema.Finite, bottom: Schema.Finite, right: Schema.Finite, top: Schema.Finite }),
   }),
 })
 function compare() {
@@ -41,7 +41,7 @@ function compare() {
       changeId: next(),
     })
     const shown = (reply: Awaited<ReturnType<typeof read>>) =>
-      reply.objects?.map((item) => [item.id, link.parse(item.pdf).link])
+      reply.objects?.map((item) => [item.id, Schema.decodeUnknownSync(link)(item.pdf).link])
     const denied = (name: string, expected: string, value: unknown) =>
       record(name, expected, isRefusal(value) ? value.refused : 'accepted')
     const first = { ...example, page: 2 }

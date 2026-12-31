@@ -1,18 +1,18 @@
-import { refuse } from '@office/core'
-import { z } from 'zod'
+import { byDefault, giving, readAs, refuse } from '@office/core'
+import { Result, Schema } from 'effect'
 import { Browser } from './browser.ts'
 import { agentOf, Caller, headersOf } from './test-office.ts'
 
-const Told = z.object({
-    result: z.object({
-      isError: z.boolean().optional(),
-      structuredContent: z.record(z.string(), z.unknown()),
-      content: z.array(z.looseObject({ type: z.string(), data: z.string().optional() })).default([]),
+const Told = Schema.Struct({
+    result: Schema.Struct({
+      isError: Schema.optional(Schema.Boolean),
+      structuredContent: Schema.Record(Schema.String, Schema.Unknown),
+      content: byDefault(Schema.Array(giving({ type: Schema.String, data: Schema.optional(Schema.String) })), []),
     }),
   }),
-  Refused = z.object({ error: z.object({ refused: z.string(), message: z.string() }) })
-const Several = z.array(z.looseObject({})),
-  Cells = z.array(z.array(z.record(z.string(), z.unknown())))
+  Refused = Schema.Struct({ error: Schema.Struct({ refused: Schema.String, message: Schema.String }) })
+const Several = Schema.Array(giving({})),
+  Cells = Schema.Array(Schema.Array(Schema.Record(Schema.String, Schema.Unknown)))
 function widthOf(range: string): number {
   const [from = '', to = from] = range
       .slice(range.lastIndexOf('!') + 1)
@@ -25,10 +25,10 @@ export function wholeReply(
   { cells, range, pictures, ...rest }: Readonly<Record<string, unknown>>,
   content: readonly { readonly data?: string | undefined }[],
 ): Readonly<Record<string, unknown>> {
-  const several = Several.safeParse(pictures).data,
+  const several = Result.getOrUndefined(readAs(Several, pictures)),
     drawn = content.flatMap(({ data }) => (data === undefined ? [] : [data])),
     width = typeof range === 'string' ? widthOf(range) : 0
-  const whole = Cells.safeParse(cells).data?.map((row) =>
+  const whole = Result.getOrUndefined(readAs(Cells, cells))?.map((row) =>
     Array.from({ length: Math.max(width, row.length) }, (_, i) => {
       const { state, ...cell } = row[i] ?? {}
       return {
@@ -54,14 +54,17 @@ const obvious: readonly (readonly [string, unknown])[] = [
   ['maximum', Number.MAX_SAFE_INTEGER],
   ['minimum', -Number.MAX_SAFE_INTEGER],
 ]
-const Listed = z.looseObject({ properties: z.record(z.string(), z.unknown()), required: z.array(z.string()) })
+const Listed = giving({
+  properties: Schema.Record(Schema.String, Schema.Unknown),
+  required: Schema.Array(Schema.String),
+})
 export function asListed(input: unknown): Readonly<Record<string, unknown>> {
   const {
       additionalProperties: _,
       properties,
       required,
       ...rest
-    } = Listed.parse(
+    } = Schema.decodeUnknownSync(Listed)(
       JSON.parse(
         JSON.stringify(input, (key, value: unknown) =>
           key === '$schema' || obvious.some(([name, said]) => key === name && value === said) ? undefined : value,
@@ -88,9 +91,9 @@ export const overMcp = (who: Caller, origin: string): Caller => {
     const { key } = await agent
     const {
       result: { isError, structuredContent, content },
-    } = Told.parse((await askMcp(origin, key, 'tools/call', { name, arguments: input })).json)
+    } = Schema.decodeUnknownSync(Told)((await askMcp(origin, key, 'tools/call', { name, arguments: input })).json)
     if (isError !== true) return wholeReply(structuredContent, content)
-    const { error } = Refused.parse(structuredContent)
+    const { error } = Schema.decodeUnknownSync(Refused)(structuredContent)
     return refuse(error.refused, error.message)
   })
 }

@@ -1,26 +1,28 @@
 import { read, readDeck, type DeckReader } from '@office/deck'
 import { at } from '@office/ooxml'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { TryDeck, asFile } from './try-deck.ts'
 
-const position = z.object({ x: z.number(), y: z.number(), width: z.number(), height: z.number() })
-const slot = z.object({
-  id: z.number(),
-  index: z.number(),
-  type: z.string(),
-  local: z.boolean(),
-  position: position.optional(),
+const position = Schema.Struct({ x: Schema.Finite, y: Schema.Finite, width: Schema.Finite, height: Schema.Finite })
+const slot = Schema.Struct({
+  id: Schema.Finite,
+  index: Schema.Finite,
+  type: Schema.String,
+  local: Schema.Boolean,
+  position: Schema.optional(position),
 })
-const design = z.object({
-  id: z.number(),
-  name: z.string(),
-  master: z.object({ id: z.number(), placeholders: z.array(slot) }),
-  placeholders: z.array(slot),
-  slides: z.array(
-    z.object({
-      slide: z.string(),
-      placeholders: z.array(z.object({ shape: z.string(), placeholder: z.number(), local: z.boolean() })),
+const design = Schema.Struct({
+  id: Schema.Finite,
+  name: Schema.String,
+  master: Schema.Struct({ id: Schema.Finite, placeholders: Schema.Array(slot) }),
+  placeholders: Schema.Array(slot),
+  slides: Schema.Array(
+    Schema.Struct({
+      slide: Schema.String,
+      placeholders: Schema.Array(
+        Schema.Struct({ shape: Schema.String, placeholder: Schema.Finite, local: Schema.Boolean }),
+      ),
     }),
   ),
 })
@@ -34,7 +36,7 @@ function layouts(deck: DeckReader) {
     const item = result.objects?.[0]
     if (!item) throw Error('Missing layout')
     expect(item.text).not.toMatch(/Click to edit|ppt\//)
-    values.push(design.parse(JSON.parse(item.text)))
+    values.push(Schema.decodeUnknownSync(design)(JSON.parse(item.text)))
     after = result.next
   } while (after !== undefined && values.length < 50)
   expect(after).toBeUndefined()

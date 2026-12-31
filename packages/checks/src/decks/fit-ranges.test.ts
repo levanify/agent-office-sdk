@@ -4,7 +4,7 @@ import { read, readDeck, saveSnapshot, textFits, writeDeck } from '@office/deck'
 import { loadFonts, type FontBook } from '@office/draw'
 import { at, checkPackage, OfficePackage } from '@office/ooxml'
 import { beforeAll, expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { asFile, changedFile, TryDeck } from './try-deck.ts'
 
 let fonts: FontBook
@@ -15,24 +15,27 @@ const target = 'Slide 1/Title 1'
 const text = 'Top\nMiddle\nLast'
 const readFit = (file: TryDeck, limit = 80, after?: string) =>
   read(file.deck, { role: 'viewer', what: 'object', place: 'Text fit of ' + target, after, limit }, fonts)
-const line = z.object({
-  from: z.number(),
-  to: z.number(),
-  text: z.string(),
-  size: z.number(),
-  rendered: z.number(),
-  line: z.number(),
-  overflow: z.array(z.string()),
-  clipped: z.boolean(),
-  fit: z.string(),
-  minFont: z.number().optional(),
-  height: z.number(),
-  scale: z.number(),
+const line = Schema.Struct({
+  from: Schema.Finite,
+  to: Schema.Finite,
+  text: Schema.String,
+  size: Schema.Finite,
+  rendered: Schema.Finite,
+  line: Schema.Finite,
+  overflow: Schema.Array(Schema.String),
+  clipped: Schema.Boolean,
+  fit: Schema.String,
+  minFont: Schema.optional(Schema.Finite),
+  height: Schema.Finite,
+  scale: Schema.Finite,
 })
 function values(file: TryDeck, limit = 80, after?: string) {
   const result = readFit(file, limit, after)
   if (isRefusal(result)) throw Error(result.message)
-  return { items: result.objects?.map((x) => line.parse(JSON.parse(x.text))) ?? [], next: result.next }
+  return {
+    items: result.objects?.map((x) => Schema.decodeUnknownSync(line)(JSON.parse(x.text))) ?? [],
+    next: result.next,
+  }
 }
 const style = (fit: string, minFont?: number) => ({
   edit: 'setShapeStyle',

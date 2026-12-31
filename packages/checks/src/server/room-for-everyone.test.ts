@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { openFiles, sheetWith, type Files } from './changed-in-office.ts'
 import { overHttp } from './over-http.ts'
 import { agentOf, company, good, idIn, type Caller, type Company } from './test-office.ts'
@@ -54,7 +54,7 @@ describe('one organisation cannot use up what belongs to all', () => {
     const rows = Array.from({ length: 6 }, (_, i) => [`Row ${i}`])
     const pageOf = async (who: Caller, id: string, after?: string): Promise<string> => {
       const page = { what: 'object', place: 'Sheet1!A1:A6', limit: 2, ...(after === undefined ? {} : { after }) }
-      return z.string().parse(good(await who.send('fetch', { id, ...page }))['next'])
+      return Schema.decodeUnknownSync(Schema.String)(good(await who.send('fetch', { id, ...page }))['next'])
     }
     const mine = await sheetWith(other.boss, 'Mine', rows, other.shared),
       theirs = await sheetWith(files.boss, 'Theirs', rows, files.acme.shared)

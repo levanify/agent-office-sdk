@@ -1,5 +1,6 @@
 import { Buffer } from 'node:buffer'
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { giving } from '@office/core'
 import type { Refusal } from '@office/core'
 import type { Reply } from '@office/server'
 import { documentWith } from '../documents/tracked-document.ts'
@@ -201,7 +202,7 @@ export async function makeMarkedFiles({ boss }: Company, other: Caller): Promise
   const [comment] = listIn(
     await boss.do('fetch', { id: book, what: 'comments' }),
     'comments',
-    z.object({ id: z.string() }),
+    Schema.Struct({ id: Schema.String }),
   )
   await boss.edit(deck, [
     { edit: 'linkTo', at: 'Slide 1/Title 1', part: { find: 'Growth' }, artifact: book, address: at('B4') },
@@ -225,7 +226,7 @@ export async function makeMarkedFiles({ boss }: Company, other: Caller): Promise
   const items = listIn(
     await boss.do('fetch', { id: book, what: 'draft', draft }),
     'clashes',
-    z.looseObject({ item: z.string() }),
+    giving({ item: Schema.String }),
   ).map((c) => c.item)
   const back = await boss.edit(report, [{ edit: 'setText', at: 'paragraph 3', text: 'x' }])
   await boss.do('undo', { of: [idIn(back, 'change')] })

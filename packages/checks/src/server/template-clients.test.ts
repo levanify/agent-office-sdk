@@ -1,7 +1,7 @@
-import { actionClient, isRefusal, type OfficeActionClient } from '@office/core'
+import { taking, actionClient, isRefusal, type OfficeActionClient } from '@office/core'
 import type { DocumentEdit } from '@office/doc'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { given, importCopy, openFiles } from './changed-in-office.ts'
 import { withInstalledClient } from './installed-client.ts'
 import { overHttp } from './over-http.ts'
@@ -9,17 +9,17 @@ import { askMcp, overMcp } from './over-mcp.ts'
 import { agentOf, company, whomOf, good, idIn, joins, type Caller } from './test-office.ts'
 
 type Connect = (who: Caller) => OfficeActionClient
-const listed = z.object({
-  place: z.string(),
-  text: z.string(),
-  slot: z.strictObject({
-    name: z.string(),
-    type: z.string(),
-    state: z.string(),
-    optional: z.boolean().optional(),
-    fields: z.array(z.string()).optional(),
-    rows: z.int().optional(),
-    dataRevision: z.int().optional(),
+const listed = Schema.Struct({
+  place: Schema.String,
+  text: Schema.String,
+  slot: taking({
+    name: Schema.String,
+    type: Schema.String,
+    state: Schema.String,
+    optional: Schema.optional(Schema.Boolean),
+    fields: Schema.optional(Schema.Array(Schema.String)),
+    rows: Schema.optional(Schema.Int),
+    dataRevision: Schema.optional(Schema.Int),
   }),
 })
 async function exercise(surface: 'sdk' | 'http' | 'mcp', access: (origin: string) => Connect) {
@@ -64,7 +64,7 @@ async function exercise(surface: 'sdk' | 'http' | 'mcp', access: (origin: string
     }
     const inspect = async (actor: Caller, file = id) => {
       const reply = await connect(actor).act('fetch', { id: file, what: 'object', place: '@slots' })
-      return isRefusal(reply) ? reply.refused : z.array(listed).parse(reply.objects)
+      return isRefusal(reply) ? reply.refused : Schema.decodeUnknownSync(Schema.Array(listed))(reply.objects)
     }
     const viewer = await agentOf(await joins(office, acme, 'reader', 'viewer')),
       commenter = await agentOf(await joins(office, acme, 'commenter', 'commenter')),
@@ -152,7 +152,9 @@ async function exercise(surface: 'sdk' | 'http' | 'mcp', access: (origin: string
       const request = await ask([fill({ client: 'Eve', items }, 5)], actor)
       if (name === 'read-only delegation' && surface === 'mcp') {
         const response = await askMcp(origin, actor.key, 'tools/call', { name: 'edit', arguments: request })
-        const denied = z.object({ error: z.object({ code: z.int(), message: z.string() }) }).parse(response.json)
+        const denied = Schema.decodeUnknownSync(
+          Schema.Struct({ error: Schema.Struct({ code: Schema.Int, message: Schema.String }) }),
+        )(response.json)
         expect(denied.error.message).toContain('There is no tool called edit')
         check(name + ' denied', true, denied.error.code === -32602)
       } else {

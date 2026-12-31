@@ -3,7 +3,7 @@ import { isRefusal } from '@office/core'
 import { read, textFits } from '@office/deck'
 import { loadFonts, type FontBook } from '@office/draw'
 import { beforeAll, expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { TryDeck } from './try-deck.ts'
 
 let fonts: FontBook
@@ -29,14 +29,14 @@ function empty() {
   file.does({ edit: 'addSlide', layout: 'Blank', where: 'end' })
   return file
 }
-const range = z.object({ text: z.string(), rendered: z.number(), overflow: z.array(z.string()) })
+const range = Schema.Struct({ text: Schema.String, rendered: Schema.Finite, overflow: Schema.Array(Schema.String) })
 function inspect(file: TryDeck) {
   const value = read(
     file.deck,
     { role: 'viewer', what: 'object', place: 'Text fit of ' + target, after: undefined, limit: 3 },
     fonts,
   )
-  return isRefusal(value) ? value : value.objects?.map((x) => range.parse(JSON.parse(x.text)))
+  return isRefusal(value) ? value : value.objects?.map((x) => Schema.decodeUnknownSync(range)(JSON.parse(x.text)))
 }
 it('D08 sizes both runs relative to the smaller face during insertion [cap:SL-17] [cap:CMD-DECK-ADD-SHAPE]', () => {
   const file = empty()

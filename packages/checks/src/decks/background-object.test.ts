@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { isRefusal } from '@office/core'
 import { read, readDeck, type DeckReader } from '@office/deck'
 import { checkPackage, OfficePackage } from '@office/ooxml'
@@ -18,7 +18,7 @@ function background(deck: DeckReader, slide: string) {
   const item = result.objects?.[0]
   expect(item?.kind).toBe('background')
   if (item === undefined) throw new Error('Missing slide background')
-  const value = z.record(z.string(), z.json()).parse(JSON.parse(item.text))
+  const value = Schema.decodeUnknownSync(Schema.Record(Schema.String, Schema.Json))(JSON.parse(item.text))
   return value
 }
 

@@ -16,12 +16,13 @@ import * as server from '@office/server'
 import * as sheet from '@office/sheet'
 import * as sheetEditor from '@office/sheet/editor'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { turnedInto } from '@office/core'
 import { routes } from '../access/door-cases.ts'
 
 const root = fileURLToPath(new URL('../../../../', import.meta.url)),
   read = (path: string): Promise<string> => readFile(`${root}${path}`, 'utf8'),
-  Manifest = z.object({ name: z.string(), exports: z.record(z.string(), z.string()) })
+  Manifest = Schema.Struct({ name: Schema.String, exports: Schema.Record(Schema.String, Schema.String) })
 
 const modules: Readonly<Record<string, object>> = {
   '@office/core': core,
@@ -49,7 +50,9 @@ const functions = (): readonly string[] =>
 async function entries(): Promise<readonly string[]> {
   const folders = (await readdir(`${root}packages`)).filter((folder) => folder !== 'checks')
   const each = await Promise.all(
-    folders.map(async (folder) => Manifest.parse(JSON.parse(await read(`packages/${folder}/package.json`)))),
+    folders.map(async (folder) =>
+      Schema.decodeUnknownSync(Manifest)(JSON.parse(await read(`packages/${folder}/package.json`))),
+    ),
   )
   return each.flatMap(({ name, exports }) =>
     Object.keys(exports)
@@ -79,12 +82,11 @@ async function commands(): Promise<readonly string[]> {
 }
 
 it('T13 lists every tool, address, function, command and panel that others use in catalogue.json, and nothing that is gone [cap:WORK-K2]', async () => {
-  const listed = z
-    .record(z.string(), z.record(z.string(), z.array(z.string())))
-    .transform((kinds) =>
+  const listed = Schema.decodeUnknownSync(
+    turnedInto(Schema.Record(Schema.String, Schema.Record(Schema.String, Schema.Array(Schema.String))), (kinds) =>
       Object.fromEntries(Object.entries(kinds).map(([kind, its]) => [kind, Object.keys(its).sort()])),
-    )
-    .parse(JSON.parse(await read('catalogue.json')))
+    ),
+  )(JSON.parse(await read('catalogue.json')))
   expect(Object.keys(modules).sort()).toEqual((await entries()).toSorted())
   expect(listed).toEqual({
     tools: Object.keys(core.actions).sort(),

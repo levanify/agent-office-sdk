@@ -1,22 +1,20 @@
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { taking, calendarDate } from '@office/core'
 import type { Ran } from './standing.ts'
 
-const words = z.string().trim().min(1)
-const ids = z.array(words).nonempty().readonly()
-const cases = z
-  .array(z.strictObject({ file: words, title: words }).readonly())
-  .nonempty()
-  .readonly()
-const beta = z.strictObject({
-  decided: z.iso.date(),
-  basic: z.array(z.strictObject({ ids, works: cases.optional(), keepsData: cases.optional() })).readonly(),
-  office: z.array(z.strictObject({ why: words, ids })).readonly(),
-  speed: z.array(z.strictObject({ why: words, ids, cases })).readonly(),
-  exempt: z.array(z.strictObject({ proof: z.string(), why: z.string(), ids })).readonly(),
-  notAsked: z.array(z.strictObject({ proof: words, why: words })).readonly(),
+const words = Schema.Trim.check(Schema.isMinLength(1))
+const ids = Schema.Array(words).check(Schema.isMinLength(1))
+const cases = Schema.Array(taking({ file: words, title: words })).check(Schema.isMinLength(1))
+const beta = taking({
+  decided: calendarDate,
+  basic: Schema.Array(taking({ ids, works: Schema.optional(cases), keepsData: Schema.optional(cases) })),
+  office: Schema.Array(taking({ why: words, ids })),
+  speed: Schema.Array(taking({ why: words, ids, cases })),
+  exempt: Schema.Array(taking({ proof: Schema.String, why: Schema.String, ids })),
+  notAsked: Schema.Array(taking({ proof: words, why: words })),
 })
-export type Beta = z.infer<typeof beta>
-export const readBeta = (text: string): Beta => beta.parse(JSON.parse(text))
+export type Beta = typeof beta.Type
+export const readBeta = (text: string): Beta => Schema.decodeUnknownSync(beta)(JSON.parse(text))
 
 type Proof = 'works' | 'keeps data' | 'office' | 'speed'
 type Case = Pick<Ran, 'file' | 'title'>

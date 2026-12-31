@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises'
-import { isRefusal, LocalSession, type Refusal } from '@office/core'
+import { Result, Schema } from 'effect'
+import { readAs, isRefusal, LocalSession, type Refusal } from '@office/core'
 import { deck } from '@office/deck'
 import { doc } from '@office/doc'
 import { drawChart, loadFonts, plainTheme, type DrawnChart } from '@office/draw'
@@ -147,8 +148,10 @@ it('H14 includes the median in both halves when selected and separates both tail
   }
 })
 it('H14 offers a static box sample only on the spreadsheet addChart command [cap:SH-58] [cap:CMD-SPREADSHEET-ADD-CHART]', () => {
-  const candidate = { on: input.on, data: input.data, kind: input.kind, snapshotBox: input.snapshotBox }
-  expect(deck.listed('addChart')?.input.safeParse(candidate).success).toBe(false)
-  expect(doc.listed('addChart')?.input.safeParse(candidate).success).toBe(false)
-  expect(sheet.listed('addChart')?.input.safeParse(candidate).success).toBe(true)
+  const candidate = { on: input.on, data: input.data, kind: input.kind, snapshotBox: input.snapshotBox },
+    takes = (schema: Schema.Codec<unknown, unknown> | undefined): boolean =>
+      schema !== undefined && Result.isSuccess(readAs(schema, candidate))
+  expect(takes(deck.listed('addChart')?.input)).toBe(false)
+  expect(takes(doc.listed('addChart')?.input)).toBe(false)
+  expect(takes(sheet.listed('addChart')?.input)).toBe(true)
 })

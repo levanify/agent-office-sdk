@@ -2,7 +2,7 @@ import { readdir, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { inspect } from 'node:util'
 import { fileWorkers, joinedTypes } from '@office/server'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { OfficePackage } from '@office/ooxml'
 import { compoundParts, flatCompound } from '../engines/compound-bytes.ts'
 import { lockedParts, unlockedFile } from '../engines/office-lock.ts'
@@ -20,8 +20,8 @@ export function textInLocked(bytes: ArrayBuffer | Uint8Array): string {
     .join('\n')
 }
 const fontFolder = new URL('../../../draw/fonts/', import.meta.url)
-const Refused = z.object({ error: z.object({ refused: z.string(), message: z.string() }) })
-export const refusedIn = (json: unknown) => Refused.parse(json).error
+const Refused = Schema.Struct({ error: Schema.Struct({ refused: Schema.String, message: Schema.String }) })
+export const refusedIn = (json: unknown) => Schema.decodeUnknownSync(Refused)(json).error
 
 export async function lockedOffice() {
   const noted: unknown[] = [],
@@ -44,7 +44,7 @@ export async function lockedOffice() {
         [],
       ),
       rows: string[] = []
-    for (const { name } of z.array(z.object({ name: z.string() })).parse(names))
+    for (const { name } of Schema.decodeUnknownSync(Schema.Array(Schema.Struct({ name: Schema.String })))(names))
       rows.push(JSON.stringify(await place.database.ask(`select row_to_json(t)::text as row from ${name} t`, [])))
     return rows.join('\n')
   }

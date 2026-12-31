@@ -1,5 +1,5 @@
 import { Buffer } from 'node:buffer'
-import { z } from 'zod'
+import { Schema } from 'effect'
 
 export interface Page {
   readonly status: number
@@ -86,4 +86,4 @@ export class Browser {
 }
 const plain = (text: string): string =>
   text.replace(/&#(\d+);/g, (_all, code: string) => String.fromCharCode(Number(code)))
-const jsonFrom = (text: string): unknown => z.unknown().parse(JSON.parse(text))
+const jsonFrom = (text: string): unknown => Schema.decodeUnknownSync(Schema.Unknown)(JSON.parse(text))

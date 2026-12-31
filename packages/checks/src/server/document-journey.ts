@@ -1,6 +1,6 @@
-import { actionClient, isRefusal, type OfficeActionClient } from '@office/core'
+import { giving, actionClient, isRefusal, type OfficeActionClient } from '@office/core'
 import { expect } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { given, importCopy, openFiles } from './changed-in-office.ts'
 import { overHttp } from './over-http.ts'
 import { overMcp } from './over-mcp.ts'
@@ -39,8 +39,8 @@ export const connections = {
   mcp: (who, origin) => actionClient((name, body) => overMcp(who, origin).send(name, body)),
 } as const satisfies Readonly<Record<'http' | 'mcp', Connect>>
 
-const Item = z.looseObject({ id: z.string(), text: z.string().optional() })
-const Reply = z.looseObject({ objects: z.array(Item).optional(), revision: z.number() })
+const Item = giving({ id: Schema.String, text: Schema.optional(Schema.String) })
+const Reply = giving({ objects: Schema.optional(Schema.Array(Item)), revision: Schema.Finite })
 export const besides = 'Written by a person at the same time'
 
 export async function travel(
@@ -73,7 +73,8 @@ export async function travel(
       const lookOver =
         (by: OfficeActionClient, file = id): Look =>
         async (place) => {
-          const item = Reply.parse(good(await by.act('fetch', { id: file, what: 'object', place }))).objects?.[0]
+          const item = Schema.decodeUnknownSync(Reply)(good(await by.act('fetch', { id: file, what: 'object', place })))
+            .objects?.[0]
           if (item === undefined) throw new Error(`Nothing at ${place}`)
           return item
         }

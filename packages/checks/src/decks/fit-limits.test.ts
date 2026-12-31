@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { read, readDeck, saveSnapshot, writeDeck, textFits } from '@office/deck'
 import { loadFonts } from '@office/draw'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { TryDeck } from './try-deck.ts'
 
 const target = 'Slide 1/Body'
@@ -22,13 +22,13 @@ const style = (fit: string, minFont: number) => ({
   shapes: [target],
   look: { textBox: { fit, minFont, writingMode: 'vertical', wrap: false } },
 })
-const range = z.object({
-  text: z.string(),
-  from: z.number(),
-  to: z.number(),
-  rendered: z.number(),
-  minFont: z.number(),
-  overflow: z.array(z.string()),
+const range = Schema.Struct({
+  text: Schema.String,
+  from: Schema.Finite,
+  to: Schema.Finite,
+  rendered: Schema.Finite,
+  minFont: Schema.Finite,
+  overflow: Schema.Array(Schema.String),
 })
 
 it('D08 refuses nonfinite, out-of-range and incompatible minimum sizes atomically [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]', () => {
@@ -57,7 +57,7 @@ it('D08 keeps the fractional floor and mixed-direction offsets across snapshot a
       fonts,
     )
     if (isRefusal(result)) throw Error(result.message)
-    const ranges = result.objects?.map((item) => range.parse(JSON.parse(item.text))) ?? []
+    const ranges = result.objects?.map((item) => Schema.decodeUnknownSync(range)(JSON.parse(item.text))) ?? []
     expect(ranges.map((item) => item.text).join('')).toBe(text)
     expect(ranges.some((item) => item.overflow.includes('height'))).toBe(true)
     for (const item of ranges) {

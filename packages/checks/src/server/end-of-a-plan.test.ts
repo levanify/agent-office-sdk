@@ -1,7 +1,7 @@
 import { isRefusal } from '@office/core'
 import type { Letter, Office, Plan } from '@office/server'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { Browser } from './browser.ts'
 import { changing, goesLive, puts } from './live-person.ts'
 import { pausedAfter, waitsOrEnds } from './pausing.ts'
@@ -115,7 +115,7 @@ describe('a trial and what comes after it', () => {
     const { its, boss, id } = await starts('live'),
       person = goesLive(office, boss, id),
       { revision } = await person.next('welcome'),
-      [first = ''] = listIn(await boss.read(id), 'text', z.object({ id: z.string() })).map((l) => l.id)
+      [first = ''] = listIn(await boss.read(id), 'text', Schema.Struct({ id: Schema.String })).map((l) => l.id)
     const pause = await pausedAfter(place, 'insert', 'change', `new.organisation_id = '${its.id}'`)
     person.say(changing(1, revision, [puts(first, 'in time')]))
     await pause.reached()

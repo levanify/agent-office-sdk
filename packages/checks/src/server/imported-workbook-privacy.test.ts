@@ -17,7 +17,8 @@ import {
   openOffice,
   type Caller,
 } from './test-office.ts'
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { giving } from '@office/core'
 
 const fonts = new URL('../../../draw/fonts/', import.meta.url)
 async function team() {
@@ -174,10 +175,10 @@ it('S13 F05 keeps each person’s filter on an imported table private and out of
   }
 }, 120_000)
 
-const Entry = z.looseObject({
-  by: z.string().optional(),
-  what: z.unknown().optional(),
-  cellChange: z.unknown().optional(),
+const Entry = giving({
+  by: Schema.optional(Schema.String),
+  what: Schema.optional(Schema.Unknown),
+  cellChange: Schema.optional(Schema.Unknown),
 })
 it('S12 F05 names who uploaded an imported value and who changed it, and leaves both out of a download [cap:SH-68]', async () => {
   const files = await team()

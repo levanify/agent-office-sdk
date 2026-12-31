@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { expect, it } from 'vitest'
 import { assess, record } from '../../factory/expanded/assess.ts'
 import { exemptions, readExempt } from '../../factory/expanded/exempt.ts'
@@ -12,7 +13,7 @@ const hash = (letter: string): string => letter.repeat(64),
   title = 'S09 sets a size [cap:CMD-SPREADSHEET-SET-SIZE]'
 const id = 'CMD-SPREADSHEET-SET-SIZE'
 const claim = (change: object = {}) =>
-  record.parse({
+  Schema.decodeUnknownSync(record)({
     id,
     stage: 'partial',
     sources: [

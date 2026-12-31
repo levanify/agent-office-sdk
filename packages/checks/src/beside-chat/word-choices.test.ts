@@ -1,6 +1,6 @@
 import { ownList } from '@office/server'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { agentOf, idIn } from '../server/test-office.ts'
 import { until } from './hands.ts'
 import { Site } from './site.ts'
@@ -15,16 +15,17 @@ it('W01 chooses a Word status by label, rejects duplicate values and blocks stal
     const id = idIn(await boss.do('create', { type: 'document', title: 'Status approval' }))
     await boss.edit(id, [{ edit: 'insertBlocks', where: 'end', blocks: [{ paragraph: 'State: ' }] }])
     const agent = await agentOf(boss)
-    const result = z.object({
-      objects: z.array(
-        z.object({
-          text: z.string(),
-          documentControl: z.object({ selected: z.string(), status: z.boolean() }).optional(),
+    const result = Schema.Struct({
+      objects: Schema.Array(
+        Schema.Struct({
+          text: Schema.String,
+          documentControl: Schema.optional(Schema.Struct({ selected: Schema.String, status: Schema.Boolean })),
         }),
       ),
     })
     const read = async () => {
-      const row = result.parse(await agent.read(id, { what: 'object', place: 'paragraph 1' })).objects[0]
+      const row = Schema.decodeUnknownSync(result)(await agent.read(id, { what: 'object', place: 'paragraph 1' }))
+        .objects[0]
       return [row?.text, row?.documentControl?.selected ?? '', row?.documentControl?.status ?? false]
     }
     const { page } = await site.as(boss, '/files/' + id, { width: 1600, height: 980 })

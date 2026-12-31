@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { byOffice, same } from './judge.ts'
 import { programs, type Program } from './programs.data.ts'
 import { captureAll, type Limits, type Stopped } from './session.ts'
@@ -10,7 +10,7 @@ import type { Store } from './store.ts'
 import { sha } from './digest.ts'
 import { unzip } from './unzip.ts'
 
-const shown = z.record(z.string(), z.record(z.string(), z.string()))
+const shown = Schema.Record(Schema.String, Schema.Record(Schema.String, Schema.String))
 const reachesOut =
     /(?:vbaProject|vbaData|connections\.xml|externalLinks?\/|embeddings\/|activeX\/|customUI|webextensions?\/|queryTables?\/|customData|macrosheets\/|dialogsheets\/)/i,
   relationship = /<(?:\w+:)?Relationship\s[^>]*>/g,
@@ -64,7 +64,7 @@ export async function openFolder(
   say: (line: string) => void,
 ): Promise<FolderResult> {
   const list = join(folder, 'shown.json'),
-    expected = existsSync(list) ? shown.parse(JSON.parse(readFileSync(list, 'utf8'))) : {},
+    expected = existsSync(list) ? Schema.decodeUnknownSync(shown)(JSON.parse(readFileSync(list, 'utf8'))) : {},
     told: Told[] = [],
     all: Specimen[] = []
   for (const name of readdirSync(folder).sort()) {

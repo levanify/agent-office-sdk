@@ -4,7 +4,7 @@ import { deckPages, read, readDeck, saveSnapshot, writeDeck } from '@office/deck
 import { loadFonts, type FontBook, type Instruction } from '@office/draw'
 import { at, checkPackage, child, OfficePackage, textOf } from '@office/ooxml'
 import { beforeAll, expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { asFile, changedFile, TryDeck } from './try-deck.ts'
 
 let fonts: FontBook
@@ -46,7 +46,9 @@ function inspect(file: TryDeck) {
     limit: 1,
   })
   if (isRefusal(data)) throw Error(data.message)
-  return z.record(z.string(), z.unknown()).parse(JSON.parse(data.objects?.[0]?.text ?? 'null'))
+  return Schema.decodeUnknownSync(Schema.Record(Schema.String, Schema.Unknown))(
+    JSON.parse(data.objects?.[0]?.text ?? 'null'),
+  )
 }
 it('D08 inserts upward curved writing and restores flat glyph baselines after an explicit reset [cap:SL-18] [cap:CMD-DECK-ADD-SHAPE] [cap:CMD-DECK-SET-SHAPE-STYLE]', () => {
   const file = slide()

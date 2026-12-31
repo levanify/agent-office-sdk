@@ -2,15 +2,19 @@ import { createServer, type IncomingMessage, type ServerResponse } from 'node:ht
 import { text } from 'node:stream/consumers'
 import { OfficePackage } from '@office/ooxml'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { cellsIn, given } from '../server/changed-in-office.ts'
 import { overHttp } from '../server/over-http.ts'
 import { overMcp } from '../server/over-mcp.ts'
 import { holderOf, numberIn, type Caller } from '../server/test-office.ts'
 import { Site } from './site.ts'
 
-const created = z.object({ id: z.string(), revision: z.number() })
-const line = z.object({ kind: z.string(), text: z.string().optional(), request: z.string().optional() })
+const created = Schema.Struct({ id: Schema.String, revision: Schema.Finite })
+const line = Schema.Struct({
+  kind: Schema.String,
+  text: Schema.optional(Schema.String),
+  request: Schema.optional(Schema.String),
+})
 
 async function interrupted(after: string, cell: string) {
   const site = await Site.open()
@@ -30,7 +34,7 @@ async function interrupted(after: string, cell: string) {
     })
     const reply = await answer.text()
     if (path === '/v1/create' && answer.ok) {
-      const { id } = created.parse(JSON.parse(reply))
+      const { id } = Schema.decodeUnknownSync(created)(JSON.parse(reply))
       made.push(id)
       if (file === '') file = id
     }
@@ -49,7 +53,7 @@ async function interrupted(after: string, cell: string) {
     await new Promise<void>((ready) => {
       gateway.listen(0, '127.0.0.1', ready)
     })
-    const { port } = z.object({ port: z.number() }).parse(gateway.address())
+    const { port } = Schema.decodeUnknownSync(Schema.Struct({ port: Schema.Finite }))(gateway.address())
     const book = {
       type: 'spreadsheet',
       title: 'Totals',
@@ -84,7 +88,7 @@ async function interrupted(after: string, cell: string) {
     const lines = (await answer.text())
       .trim()
       .split('\n')
-      .map((entry) => line.parse(JSON.parse(entry)))
+      .map((entry) => Schema.decodeUnknownSync(line)(JSON.parse(entry)))
     expect(revision).toBe(1)
     for (const who of [overHttp(owner, site.address).caller, overMcp(await site.agentOfNia(), site.address)]) {
       expect(await cellsIn(who, file, cell)).toEqual([[43]])

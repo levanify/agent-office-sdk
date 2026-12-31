@@ -2,7 +2,7 @@ import { isRefusal } from '@office/core'
 import { read, readDeck, saveSnapshot, type DeckReader } from '@office/deck'
 import { child, childrenOf, everyElement, readXml, textOf } from '@office/ooxml'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { slideText } from './known-decks.ts'
 import { asFile, changedFile, reopened, TryDeck } from './try-deck.ts'
 
@@ -48,7 +48,11 @@ function rows(deck: DeckReader) {
     after: undefined,
   })
   if (isRefusal(result)) throw Error(result.message)
-  return result.objects?.map((e) => z.record(z.string(), z.unknown()).parse(JSON.parse(e.text))) ?? []
+  return (
+    result.objects?.map((e) =>
+      Schema.decodeUnknownSync(Schema.Record(Schema.String, Schema.Unknown))(JSON.parse(e.text)),
+    ) ?? []
+  )
 }
 function paragraphs(deck: DeckReader) {
   const slide = readXml(slideText(asFile(deck), 1))

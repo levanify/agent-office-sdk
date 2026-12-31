@@ -1,6 +1,6 @@
-import { isRefusal, type RawEdit } from '@office/core'
+import { giving, isRefusal, type RawEdit } from '@office/core'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { fileToEmbed } from '../decks/files-to-embed.ts'
 import { syntheticWave } from '../decks/try-deck.ts'
 import { sent } from './changed-in-office.ts'
@@ -9,9 +9,9 @@ import { agentOf, idIn, listIn, type Caller } from './test-office.ts'
 import { withTrackedChanges, withWhatOnlyExcelKnows } from './uploaded-for-examples.ts'
 import { agentsOffice, WorkingAgent, type AgentsOffice } from './working-agent.ts'
 
-const Listed = z.looseObject({ name: z.string(), example: z.looseObject({ edit: z.string() }) }),
-  Remark = z.looseObject({ id: z.string() }),
-  Edits = z.array(z.looseObject({ edit: z.string() }))
+const Listed = giving({ name: Schema.String, example: giving({ edit: Schema.String }) }),
+  Remark = giving({ id: Schema.String }),
+  Edits = Schema.Array(giving({ edit: Schema.String }))
 const atOnce = 8,
   png = Uint8Array.from(
     atob(
@@ -43,7 +43,7 @@ describe('the example that an agent is given for each edit', () => {
     await office.close()
   })
   const withIds = (edits: readonly RawEdit[], ids: Readonly<Record<string, string>>): readonly RawEdit[] =>
-    Edits.parse(
+    Schema.decodeUnknownSync(Edits)(
       JSON.parse(
         Object.entries(ids).reduce(
           (text, [from, to]) => text.replaceAll(`"${from}"`, JSON.stringify(to)),
@@ -89,10 +89,10 @@ describe('the example that an agent is given for each edit', () => {
     const names = listIn(
       await agent.does('fetch', { id, what: 'edits' }),
       'edits',
-      z.looseObject({ name: z.string() }),
+      giving({ name: Schema.String }),
     ).map((e) => e.name)
     const listed = listIn(await agent.does('fetch', { id, what: 'edits', place: names.join(' ') }), 'edits', Listed)
-    const refusal = async ({ name, example }: z.infer<typeof Listed>): Promise<readonly string[]> => {
+    const refusal = async ({ name, example }: typeof Listed.Type): Promise<readonly string[]> => {
       const file = elsewhere.get(name) ?? id,
         task = new WorkingAgent(key)
       await task.does('fetch', { id: file, what: 'outline' })
@@ -139,7 +139,7 @@ describe('the example that an agent is given for each edit', () => {
       names = listIn(
         await boss.do('fetch', { id: workspace, what: 'edits' }),
         'edits',
-        z.looseObject({ name: z.string() }),
+        giving({ name: Schema.String }),
       ).map((e) => e.name)
     for (const { name, example } of listIn(
       await boss.do('fetch', { id: workspace, what: 'edits', place: names.join(' ') }),

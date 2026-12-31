@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { agentOf, idIn, listIn } from '../server/test-office.ts'
 import { overHttp } from '../server/over-http.ts'
 import { overMcp } from '../server/over-mcp.ts'
@@ -36,7 +36,7 @@ it('D08 D12 hears the objects of a slide in the order that a person or an agent 
       { edit: 'setShapeStyle', shapes: ['Slide 1/Figure'], look: { description: 'Two lines cross in May' } },
     ])
     await mcp.edit(id, [{ edit: 'arrangeShapes', shapes: ['Slide 1/Heading'], read: 'listed' }])
-    const inside = z.object({ place: z.string() }),
+    const inside = Schema.Struct({ place: Schema.String }),
       places = async (): Promise<readonly string[]> =>
         listIn(await http.do('fetch', { id, what: 'content', place: 'Slide 1' }), 'text', inside).map(
           (entry) => entry.place.split('/').at(-1) ?? '',

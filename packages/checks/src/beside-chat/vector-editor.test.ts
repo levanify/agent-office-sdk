@@ -1,6 +1,6 @@
 import { OfficePackage } from '@office/ooxml'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { given } from '../server/changed-in-office.ts'
 import { overMcp } from '../server/over-mcp.ts'
 import { agentOf, idIn, listIn } from '../server/test-office.ts'
@@ -20,15 +20,15 @@ it('D10 inserts artwork, zooms, decodes the PNG rendition and replaces cropped m
       listIn(
         await mcp.do('fetch', { id, what: 'object', place: slide }),
         'objects',
-        z.object({
-          place: z.string(),
-          picture: z
-            .object({
-              rendition: z.string(),
-              crop: z.object({ left: z.number() }),
-              frame: z.object({ width: z.number(), height: z.number() }),
-            })
-            .optional(),
+        Schema.Struct({
+          place: Schema.String,
+          picture: Schema.optional(
+            Schema.Struct({
+              rendition: Schema.String,
+              crop: Schema.Struct({ left: Schema.Finite }),
+              frame: Schema.Struct({ width: Schema.Finite, height: Schema.Finite }),
+            }),
+          ),
         }),
       ).filter((row) => row.picture !== undefined)
     const modes = async () => (await see()).map((row) => row.picture?.rendition)

@@ -1,13 +1,13 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 import type { Page } from 'playwright-core'
 import { holderOf, listIn, type Caller } from '../server/test-office.ts'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { builtPage } from './built-pages.ts'
 import { Gate, cellsOf, saved, tabs, toCell, until } from './hands.ts'
 import { Site, type Window } from './site.ts'
 
 const chatPage = await builtPage('chat')
-const Item = z.object({ id: z.string(), type: z.string(), title: z.string() })
+const Item = Schema.Struct({ id: Schema.String, type: Schema.String, title: Schema.String })
 describe('an agent at work beside a chat', () => {
   let site: Site, address: string, nia: Caller
   const gate = new Gate(),

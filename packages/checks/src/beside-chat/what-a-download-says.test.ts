@@ -1,15 +1,16 @@
 import { readFile } from 'node:fs/promises'
 import type { Download } from 'playwright-core'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { giving } from '@office/core'
 import { given, inOffice, sent } from '../server/changed-in-office.ts'
 import { idIn, listIn, saying, type Caller, type Company } from '../server/test-office.ts'
 import { Site } from './site.ts'
 
 const rows = Array.from({ length: 12 }, (_, i) => i + 1),
   pictures = process.env['PICTURES'],
-  Said = z.looseObject({ by: z.string(), says: z.string() }),
-  State = z.looseObject({ state: z.string(), value: z.unknown().optional() })
+  Said = giving({ by: Schema.String, says: Schema.String }),
+  State = giving({ state: Schema.String, value: Schema.optional(Schema.Unknown) })
 describe('what a person is told before a file leaves', () => {
   let site: Site, acme: Company, boss: Caller, prices: string, doubted: string
   beforeAll(async () => {
@@ -100,7 +101,7 @@ describe('what a person is told before a file leaves', () => {
       await dialog.getByRole('button', { name: 'They still hold' }).click()
       await changed
       const left = await boss.do('download', { id, format: 'office' })
-      expect(listIn(left, 'notCurrent', z.object({ place: z.string() })).map((item) => item.place)).toEqual([
+      expect(listIn(left, 'notCurrent', Schema.Struct({ place: Schema.String })).map((item) => item.place)).toEqual([
         'Sheet1!B501',
         'Sheet1!B502',
       ])
@@ -179,7 +180,7 @@ describe('what a person is told before a file leaves', () => {
     await page.getByRole('button', { name: 'Still holds' }).click()
     if (pictures !== undefined) await page.screenshot({ path: `${pictures}/checks.png` })
     const now = async (): Promise<readonly unknown[]> =>
-      listIn(await boss.read(prices, { place: 'Sheet1!B1' }), 'cells', z.array(State))
+      listIn(await boss.read(prices, { place: 'Sheet1!B1' }), 'cells', Schema.Array(State))
         .flat()
         .map((c) => [c.state, c.value])
     await expect.poll(now, { timeout: 30_000 }).toEqual([['saved', 20]])

@@ -1,6 +1,6 @@
 import type { Page } from 'playwright-core'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { agentOf, idIn } from '../server/test-office.ts'
 import { until } from './hands.ts'
 import { Site } from './site.ts'
@@ -32,13 +32,16 @@ it('W02 checks only the second Confirm task and follows both children through a 
       { edit: 'setList', paragraphs: ['paragraph 3'], checked: false },
     ])
     const agent = await agentOf(boss)
-    const object = z.object({
-      objects: z.tuple([
-        z.object({ id: z.string(), task: z.object({ checked: z.boolean(), label: z.string() }).optional() }),
+    const object = Schema.Struct({
+      objects: Schema.Tuple([
+        Schema.Struct({
+          id: Schema.String,
+          task: Schema.optional(Schema.Struct({ checked: Schema.Boolean, label: Schema.String })),
+        }),
       ]),
     })
     async function read(place: string) {
-      return object.parse(await agent.read(id, { what: 'object', place })).objects[0]
+      return Schema.decodeUnknownSync(object)(await agent.read(id, { what: 'object', place })).objects[0]
     }
     const parent = await read('paragraph 1'),
       first = await read('paragraph 2'),

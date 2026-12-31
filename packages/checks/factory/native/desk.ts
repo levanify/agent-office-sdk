@@ -1,12 +1,12 @@
 import { spawn, spawnSync } from 'node:child_process'
 import { scheduler } from 'node:timers/promises'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import type { Asking, Desk, Ended, Papers, Running, Window } from './drive.ts'
 import { programs, type Program } from './programs.data.ts'
 import { closeNamed, openNames, scriptFor, windowList } from './scripts.ts'
 
 const osascript = '/usr/bin/osascript'
-const windows = z.array(z.object({ id: z.number(), title: z.string(), layer: z.number() }))
+const windows = Schema.Array(Schema.Struct({ id: Schema.Finite, title: Schema.String, layer: Schema.Finite }))
 function told(script: string, given: readonly string[], language = 'AppleScript'): string {
   const { status, stdout, stderr } = spawnSync(osascript, ['-l', language, '-e', script, ...given], {
     encoding: 'utf8',
@@ -16,7 +16,7 @@ function told(script: string, given: readonly string[], language = 'AppleScript'
   return stdout.replace(/\n$/, '')
 }
 export const windowsOf = (program: Program): readonly Window[] =>
-  windows.parse(JSON.parse(told(windowList, [programs[program].owner], 'JavaScript')))
+  Schema.decodeUnknownSync(windows)(JSON.parse(told(windowList, [programs[program].owner], 'JavaScript')))
 
 function start(
   program: Program,

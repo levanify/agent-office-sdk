@@ -1,14 +1,16 @@
 import type { Page } from 'playwright-core'
 import { expect } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { listIn, type Caller } from '../server/test-office.ts'
 
-const Any = z.record(z.string(), z.unknown())
+const Any = Schema.Record(Schema.String, Schema.Unknown)
 export async function until<T>(read: () => Promise<T>, expected: unknown, seconds = 20): Promise<void> {
   await expect.poll(read, { timeout: seconds * 1_000, interval: 60 }).toEqual(expected)
 }
 export const cellsOf = async (who: Caller, id: string, place: string): Promise<readonly unknown[]> =>
-  listIn(await who.read(id, { place }), 'cells', z.array(Any)).map((row) => row.map((cell) => cell['value'] ?? null))
+  listIn(await who.read(id, { place }), 'cells', Schema.Array(Any)).map((row) =>
+    row.map((cell) => cell['value'] ?? null),
+  )
 export async function toCell(page: Page, place: string): Promise<void> {
   const box = page.getByLabel('Go to a cell or a name'),
     refused = page.getByRole('dialog', { name: 'That cannot be done' }),

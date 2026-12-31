@@ -1,18 +1,44 @@
-import { roles } from '@office/core'
-import { z } from 'zod'
+import { taking, roles } from '@office/core'
+import { Schema } from 'effect'
 
-const Role = z.enum(roles), Words = z.array(z.string()).readonly(), Anything = z.unknown()
-const Action = z.strictObject({ kind: z.string(), role: Role, does: z.string(), roles: z.record(z.string(), Role).readonly().optional(), order: z.string().optional(), input: Anything, reply: Anything, errors: Words }).readonly()
-const Edit = z.strictObject({ name: z.string(), does: z.string(), role: Role, refuses: Words, input: Anything, example: Anything }).readonly()
-const Step = z.strictObject({ version: z.int(), stored: Anything, older: z.record(z.string(), Anything).readonly().optional() }).readonly()
-export const Saved = z.strictObject({
-  version: z.string(), speaks: Words, refusals: Words, addresses: Words,
-  actions: z.record(z.string(), Action).readonly(), edits: z.record(z.string(), z.array(Edit).readonly()).readonly(),
-  browser: z.strictObject({ sends: Anything, hears: Anything }).readonly(),
-  recorded: z.record(z.string(), z.record(z.string(), Step).readonly()).readonly(),
-  components: z.record(z.string(), z.string()).readonly(),
-}).readonly()
-export type SavedContract = z.infer<typeof Saved>
-export type SavedAction = z.infer<typeof Action>
-export type SavedEdit = z.infer<typeof Edit>
-export type SavedStep = z.infer<typeof Step>
+const Role = Schema.Literals(roles),
+  Words = Schema.Array(Schema.String),
+  Anything = Schema.Unknown
+const Action = taking({
+  kind: Schema.String,
+  role: Role,
+  does: Schema.String,
+  roles: Schema.optional(Schema.Record(Schema.String, Role)),
+  order: Schema.optional(Schema.String),
+  input: Schema.optionalKey(Anything),
+  reply: Schema.optionalKey(Anything),
+  errors: Words,
+})
+const Edit = taking({
+  name: Schema.String,
+  does: Schema.String,
+  role: Role,
+  refuses: Words,
+  input: Schema.optionalKey(Anything),
+  example: Schema.optionalKey(Anything),
+})
+const Step = taking({
+  version: Schema.Int,
+  stored: Schema.optionalKey(Anything),
+  older: Schema.optional(Schema.Record(Schema.String, Anything)),
+})
+export const Saved = taking({
+  version: Schema.String,
+  speaks: Words,
+  refusals: Words,
+  addresses: Words,
+  actions: Schema.Record(Schema.String, Action),
+  edits: Schema.Record(Schema.String, Schema.Array(Edit)),
+  browser: taking({ sends: Schema.optionalKey(Anything), hears: Schema.optionalKey(Anything) }),
+  recorded: Schema.Record(Schema.String, Schema.Record(Schema.String, Step)),
+  components: Schema.Record(Schema.String, Schema.String),
+})
+export type SavedContract = typeof Saved.Type
+export type SavedAction = typeof Action.Type
+export type SavedEdit = typeof Edit.Type
+export type SavedStep = typeof Step.Type

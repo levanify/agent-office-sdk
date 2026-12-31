@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { given, importCopy } from '../server/changed-in-office.ts'
 import { overHttp } from '../server/over-http.ts'
 import { overMcp } from '../server/over-mcp.ts'
@@ -55,22 +55,22 @@ it('D09 A07 edits one side and a margin in Format before a shared cell override 
       await item.press('Enter')
     }
     const read = { id, what: 'object', place: table + '/A2' }
-    const edge = z.object({
-      kind: z.string(),
-      source: z.string(),
-      width: z.number().optional(),
-      colour: z.string().optional(),
+    const edge = Schema.Struct({
+      kind: Schema.String,
+      source: Schema.String,
+      width: Schema.optional(Schema.Finite),
+      colour: Schema.optional(Schema.String),
     })
-    const appearance = z.object({
-      margins: z.object({ left: z.number() }),
-      borders: z.object({ left: z.array(edge), right: z.array(edge) }),
-      runs: z.array(z.object({ text: z.string(), italic: z.boolean() })),
+    const appearance = Schema.Struct({
+      margins: Schema.Struct({ left: Schema.Finite }),
+      borders: Schema.Struct({ left: Schema.Array(edge), right: Schema.Array(edge) }),
+      runs: Schema.Array(Schema.Struct({ text: Schema.String, italic: Schema.Boolean })),
     })
     const inspect = async (cell: string) =>
       listIn(
         await mcp.do('fetch', { ...read, place: table + '/' + cell }),
         'objects',
-        z.object({ tableCell: z.object({ appearance }) }),
+        Schema.Struct({ tableCell: Schema.Struct({ appearance }) }),
       )[0]?.tableCell.appearance
     await change(/^Left cell margin/, '14')
     await until(async () => (await inspect('A2'))?.margins.left, 14, 10)

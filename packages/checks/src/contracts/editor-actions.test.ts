@@ -1,6 +1,7 @@
+import { Result, Schema } from 'effect'
 import { readFileSync } from 'node:fs'
 import * as ast from 'typescript/ast'
-import { OpenArtifact, Recorded, actions, type ArtifactType, type SettleContext } from '@office/core'
+import { readAs, OpenArtifact, Recorded, actions, type ArtifactType, type SettleContext } from '@office/core'
 import { expect, it } from 'vitest'
 import { SourceTrees } from '../../factory/gate/source-tree.ts'
 import {
@@ -42,7 +43,7 @@ async function exercise<R, W extends R>(
     const file = new OpenArtifact(type, trials.starts[start] ?? new Uint8Array())
     expect(file.request(before, context, settle), name).not.toHaveProperty('refusal')
     const original = shows(file.reader)
-    const input = actions.edit.input.parse({
+    const input = Schema.decodeUnknownSync(actions.edit.input)({
       id: 'a_1',
       changeId: 'g1-test',
       baseRevision: 1,
@@ -53,13 +54,14 @@ async function exercise<R, W extends R>(
     const registeredEdit = type.listed(name)
     if (registeredEdit === undefined) throw Error('No public entry for ' + name)
     expect(
-      registeredEdit.input.safeParse(Object.fromEntries(Object.entries(edit).filter(([key]) => key !== 'edit')))
-        .success,
+      Result.isSuccess(
+        readAs(registeredEdit.input, Object.fromEntries(Object.entries(edit).filter(([key]) => key !== 'edit'))),
+      ),
       name,
     ).toBe(true)
     const recorded = file.request(input.edits, context, settle, trial.guard)
     if ('refusal' in recorded) throw Error(name + ': ' + recorded.refusal.message)
-    const delivered = Recorded.parse(JSON.parse(JSON.stringify(recorded)))
+    const delivered = Schema.decodeUnknownSync(Recorded)(JSON.parse(JSON.stringify(recorded)))
     expect(
       delivered.edits.map((entry) => entry.edit),
       name,
@@ -174,16 +176,20 @@ it('T12 checks each presenter command against the public session input and rejec
     const request = { id: 'a_1', changeId: 'g1-test' }
     for (const control of controls) {
       const command = { action: 'send', session: 's_1', sequence: 1, control }
-      expect(actions.session.input.safeParse({ ...request, command }).success, control.action).toBe(true)
-      expect(actions.session.input.safeParse({ ...request, command: { ...command, session: undefined } }).success).toBe(
-        false,
-      )
+      expect(Result.isSuccess(readAs(actions.session.input, { ...request, command })), control.action).toBe(true)
+      expect(
+        Result.isSuccess(readAs(actions.session.input, { ...request, command: { ...command, session: undefined } })),
+      ).toBe(false)
     }
     const screen = { slide: 'p_1', black: false }
     expect(
-      actions.session.input.safeParse({ ...request, command: { action: 'start', screen, allowControl: true } }).success,
+      Result.isSuccess(
+        readAs(actions.session.input, { ...request, command: { action: 'start', screen, allowControl: true } }),
+      ),
     ).toBe(true)
-    expect(actions.session.input.safeParse({ ...request, command: { action: 'start', screen } }).success).toBe(false)
+    expect(Result.isSuccess(readAs(actions.session.input, { ...request, command: { action: 'start', screen } }))).toBe(
+      false,
+    )
   } finally {
     await trees.close()
   }

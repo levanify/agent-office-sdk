@@ -2,7 +2,7 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { isRefusal } from '@office/core'
 import { fileWorkers } from '@office/server'
 
@@ -25,9 +25,9 @@ it('V11 refuses work if the configured isolated worker is unavailable instead of
 
 it('V11 gives each packaged file worker its own capped offline service and private socket [cap:WORK-H1]', async () => {
   const source = await readFile(new URL('../../../../packaging/container/compose.yaml', import.meta.url), 'utf8')
-  const { services } = z
-    .object({ services: z.record(z.string(), z.record(z.string(), z.unknown())) })
-    .parse(Bun.YAML.parse(source))
+  const { services } = Schema.decodeUnknownSync(
+    Schema.Struct({ services: Schema.Record(Schema.String, Schema.Record(Schema.String, Schema.Unknown)) }),
+  )(Bun.YAML.parse(source))
   for (const name of ['first', 'second']) {
     const slot = services[name]
     expect(slot).toMatchObject({

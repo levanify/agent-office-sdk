@@ -1,6 +1,6 @@
 import { coverageGap } from '../release/original-review.ts'
 import type { Feature } from './feature-record.ts'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { verifyAt } from '../expanded/verify.ts'
@@ -43,9 +43,9 @@ export async function catalogue(
   manifestRoot = root,
 ): Promise<Feature[]> {
   const scope = await v1At(manifestRoot)
-  const published = z
-    .record(z.string(), z.string().regex(/^v[0-9]+[.][0-9]+[.][0-9]+(?:-[a-z0-9.-]+)?$/))
-    .parse(JSON.parse(await readFile(join(manifestRoot, 'docs/coverage/released.json'), 'utf8')))
+  const published = Schema.decodeUnknownSync(
+    Schema.Record(Schema.String, Schema.String.check(Schema.isPattern(/^v[0-9]+[.][0-9]+[.][0-9]+(?:-[a-z0-9.-]+)?$/))),
+  )(JSON.parse(await readFile(join(manifestRoot, 'docs/coverage/released.json'), 'utf8')))
   const read = (file: string) => readFile(join(root, 'docs', file), 'utf8')
   const [caps, units] = await Promise.all([read('capabilities.md'), read('build-units.md')])
   const required = new Set(

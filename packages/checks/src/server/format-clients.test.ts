@@ -2,7 +2,7 @@ import { actionClient, isRefusal, type OfficeActionClient } from '@office/core'
 import { joinedTypes } from '@office/server'
 import type { DeckEdit } from '@office/deck'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { withInstalledClient } from './installed-client.ts'
 import { overHttp } from './over-http.ts'
 import { overMcp } from './over-mcp.ts'
@@ -66,7 +66,9 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: (origin: string
     const detail = (edit: string) => ({ id, what: 'capabilities', place: 'deck.' + edit }) as const
     for (const change of commands) {
       const command = good(await sdk.act('fetch', detail(change.edit))).operations?.[0]
-      const fields = z.object({ properties: z.record(z.string(), z.unknown()) }).parse(command?.schema)
+      const fields = Schema.decodeUnknownSync(
+        Schema.Struct({ properties: Schema.Record(Schema.String, Schema.Unknown) }),
+      )(command?.schema)
       const keys = Object.keys(change)
         .filter((key) => key !== 'edit')
         .toSorted()
@@ -84,10 +86,10 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: (origin: string
 
     const object = (name: string) => ({ id, what: 'object', place: 'Format of ' + name }) as const
     const formats = object(source)
-    const info = z.object({
-      attributes: z.array(z.string()),
-      fill: z.object({ kind: z.literal('solid'), ink: z.object({ colour: z.string() }) }),
-      line: z.object({ width: z.number() }),
+    const info = Schema.Struct({
+      attributes: Schema.Array(Schema.String),
+      fill: Schema.Struct({ kind: Schema.Literal('solid'), ink: Schema.Struct({ colour: Schema.String }) }),
+      line: Schema.Struct({ width: Schema.Finite }),
     })
     const inspect = async (connection: OfficeActionClient, operation: string, expected: readonly unknown[]) => {
       const states = []
@@ -96,7 +98,7 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: (origin: string
         expect(JSON.stringify(result.objects)).not.toContain('Hidden coaching')
         const item = result.objects?.[0]
         if (item?.kind !== 'format' || item.text === undefined) throw Error('Missing format')
-        const { attributes, fill, line } = info.parse(JSON.parse(item.text))
+        const { attributes, fill, line } = Schema.decodeUnknownSync(info)(JSON.parse(item.text))
         expect(attributes).toEqual(['fill', 'line', 'effects', 'text', 'paragraph'])
         states.push([item.place, fill.ink.colour, line.width])
       }

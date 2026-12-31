@@ -1,8 +1,17 @@
 import { editCounts } from './edit-counts.data.ts'
 import { selections } from './office-targets.data.ts'
-import { OpenArtifact, Recorded, type RawEdit, type Context, type ArtifactType, type SettleContext } from '@office/core'
+import {
+  giving,
+  readAs,
+  OpenArtifact,
+  Recorded,
+  type RawEdit,
+  type Context,
+  type ArtifactType,
+  type SettleContext,
+} from '@office/core'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Result, Schema } from 'effect'
 import { trialsOfDecks, trialsOfDocuments, trialsOfSheets, type Trials } from './every-edit.ts'
 import { filled, reopened, TryDeck } from '../decks/try-deck.ts'
 import { players } from './histories.ts'
@@ -32,13 +41,15 @@ function prepare(kind: Kind, edit: RawEdit, link: string | undefined): RawEdit {
   if (kind === 'spreadsheet' && edit.edit === 'setName') return { ...edit, sheet: 'Revenue' }
   return edit
 }
-const command = z.looseObject({ edit: z.string() })
+const command = giving({ edit: Schema.String })
 function shift(kind: Kind, edit: RawEdit): { readonly insert: readonly RawEdit[]; readonly after: RawEdit } {
   const name = edit.edit
   if (kind === 'document')
     return {
       insert: [{ edit: 'insertBlocks', where: 'start', blocks: [{ paragraph: 'Inserted by another author' }] }],
-      after: command.parse(JSON.parse(JSON.stringify(edit).replaceAll('"paragraph 1"', '"paragraph 2"'))),
+      after: Schema.decodeUnknownSync(command)(
+        JSON.parse(JSON.stringify(edit).replaceAll('"paragraph 1"', '"paragraph 2"')),
+      ),
     }
   if (kind === 'deck') {
     const insert: RawEdit[] = [{ edit: 'addSlide', layout: 'Blank', where: 'start' }]
@@ -58,7 +69,7 @@ function shift(kind: Kind, edit: RawEdit): { readonly insert: readonly RawEdit[]
     }
     return {
       insert,
-      after: command.parse(
+      after: Schema.decodeUnknownSync(command)(
         JSON.parse(JSON.stringify(edit).replace(/Slide (\d+)/g, (_, n: string) => 'Slide ' + String(Number(n) + 1))),
       ),
     }
@@ -80,7 +91,7 @@ function shift(kind: Kind, edit: RawEdit): { readonly insert: readonly RawEdit[]
     : ['removeTable', 'sort', 'setFilter', 'replaceText', 'copyChart'].includes(name)
       ? 'Deals'
       : 'Revenue'
-  let after: RawEdit = command.parse(
+  let after: RawEdit = Schema.decodeUnknownSync(command)(
     JSON.parse(
       JSON.stringify(edit).replace(
         /(Revenue|Deals|Model)!([A-Z]*)(\d+)(:[A-Z]*\d+)?/g,
@@ -158,7 +169,9 @@ function run<R extends { readonly margin: { readonly links: readonly { readonly 
     if (mode === 'reject') {
       const valid =
         kind === 'document' && name !== 'reviewChanges'
-          ? command.parse(JSON.parse(JSON.stringify(edit).replaceAll('"paragraph 1"', '"k_s00001"')))
+          ? Schema.decodeUnknownSync(command)(
+              JSON.parse(JSON.stringify(edit).replaceAll('"paragraph 1"', '"k_s00001"')),
+            )
           : edit
       expect(source.request([valid], author(context), settle, trial.guard), name).not.toHaveProperty('refusal')
       const elsewhere = new OpenArtifact(type, type.empty('Elsewhere'))
@@ -166,11 +179,13 @@ function run<R extends { readonly margin: { readonly links: readonly { readonly 
         [copy, missing(kind, valid, field)],
         [elsewhere, valid],
       ] as const) {
-        const was = target.save()
+        const was = target.save(),
+          input = type.listed(name)?.input
         expect(
-          type
-            .listed(name)
-            ?.input.safeParse(Object.fromEntries(Object.entries(attempt).filter(([key]) => key !== 'edit'))).success,
+          input !== undefined &&
+            Result.isSuccess(
+              readAs(input, Object.fromEntries(Object.entries(attempt).filter(([key]) => key !== 'edit'))),
+            ),
           name,
         ).toBe(true)
         const result = target.request([attempt], author(context), settle, trial.guard)
@@ -186,7 +201,11 @@ function run<R extends { readonly margin: { readonly links: readonly { readonly 
       const shifted = copy.save()
       const ref = new OpenArtifact(type, shifted)
       expect(ref.request([after], author(context), settle, trial.guard), name).not.toHaveProperty('refusal')
-      const arrived = copy.accept(Recorded.parse(JSON.parse(JSON.stringify(planned))).edits, settle, trial.guard)
+      const arrived = copy.accept(
+        Schema.decodeUnknownSync(Recorded)(JSON.parse(JSON.stringify(planned))).edits,
+        settle,
+        trial.guard,
+      )
       expect(arrived, name).not.toHaveProperty('refusal')
       expect(Buffer.from(copy.save()).equals(ref.save()), name).toBe(true)
     }

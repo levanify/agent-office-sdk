@@ -1,6 +1,6 @@
 import type { Page } from 'playwright-core'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { sheetWith } from '../server/changed-in-office.ts'
 import type { Caller } from '../server/test-office.ts'
 import { cellsOf, saved, toCell, until } from './hands.ts'
@@ -29,10 +29,9 @@ const type = async (page: Page, at: string, text: string) => {
   await saved(page)
 }
 const formulasOf = async (who: Caller, id: string, place: string) =>
-  z
-    .object({ cells: z.array(z.array(z.object({ formula: z.string().optional() }))) })
-    .parse(await who.read(id, { place }))
-    .cells.map((row) => row.map((cell) => cell.formula ?? null))
+  Schema.decodeUnknownSync(
+    Schema.Struct({ cells: Schema.Array(Schema.Array(Schema.Struct({ formula: Schema.optional(Schema.String) }))) }),
+  )(await who.read(id, { place })).cells.map((row) => row.map((cell) => cell.formula ?? null))
 
 it('S01 S03 removes rows with the same calculated key, splits beside a full cell and cleans spaces from the Data menu [cap:SH-26] [cap:SH-27] [cap:SH-28]', async () => {
   const site = await Site.open({

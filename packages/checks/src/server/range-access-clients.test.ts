@@ -1,6 +1,6 @@
 import { actionClient, isRefusal, type OfficeActionClient } from '@office/core'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { openFiles, sheetWith } from './changed-in-office.ts'
 import { withInstalledClient } from './installed-client.ts'
 import { overHttp } from './over-http.ts'
@@ -8,7 +8,7 @@ import { overMcp } from './over-mcp.ts'
 import { agentOf, good, joins, type Caller } from './test-office.ts'
 
 type Connect = (who: Caller) => OfficeActionClient
-const checked = z.object({ rangeAccess: z.enum(['allowed', 'denied']).optional() })
+const checked = Schema.Struct({ rangeAccess: Schema.optional(Schema.Literals(['allowed', 'denied'])) })
 const grant = (range: string, grants: readonly string[]) => ({ edit: 'rangePolicy', range: 'Sheet1!' + range, grants })
 async function exercise(surface: 'sdk' | 'http' | 'mcp', access: (origin: string) => Connect) {
   const files = await openFiles()
@@ -39,7 +39,7 @@ async function exercise(surface: 'sdk' | 'http' | 'mcp', access: (origin: string
       for (const person of people) expect(JSON.stringify(reply)).not.toContain(person)
       expect(JSON.stringify(reply)).not.toContain('grants')
       const cells = what === 'content' ? reply.cells?.[0] : reply.objects?.map(({ cell }) => cell)
-      return cells?.map((cell) => checked.parse(cell).rangeAccess ?? null)
+      return cells?.map((cell) => Schema.decodeUnknownSync(checked)(cell).rangeAccess ?? null)
     }
     const permitted = [null, 'allowed', 'denied', 'allowed']
     const denied = [null, 'denied', 'denied', 'denied']

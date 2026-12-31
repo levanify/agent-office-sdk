@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { FromServer } from '@office/core'
 import { expect, it } from 'vitest'
 import { openFiles, sheetWith } from './changed-in-office.ts'
@@ -8,7 +9,7 @@ function observer(origin: string) {
   const welcome = Promise.withResolvers<string>()
   let next = Promise.withResolvers<string>()
   const socket = overTheWire(origin.replace('http', 'ws') + '/live', (text) => {
-    const message = FromServer.parse(JSON.parse(text))
+    const message = Schema.decodeUnknownSync(FromServer)(JSON.parse(text))
     if (message.kind === 'welcome') welcome.resolve(message.connection)
     if (message.kind === 'people' && message.people.length === 51) {
       const place = message.people.find((p) => p.place !== undefined)?.place

@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { sent } from '../server/changed-in-office.ts'
 import { overMcp } from '../server/over-mcp.ts'
 import { agentOf, idIn, listIn } from '../server/test-office.ts'
@@ -34,10 +34,10 @@ it('D10 replaces a cropped bitmap in the editor and preserves all four edges in 
       },
       { edit: 'cropPicture', picture, ...crop },
     ])
-    const geometry = z.object({
-      picture: z.object({
-        crop: z.object({ left: z.number(), right: z.number(), top: z.number(), bottom: z.number() }),
-        frame: z.object({ x: z.number(), y: z.number(), width: z.number(), height: z.number() }),
+    const geometry = Schema.Struct({
+      picture: Schema.Struct({
+        crop: Schema.Struct({ left: Schema.Finite, right: Schema.Finite, top: Schema.Finite, bottom: Schema.Finite }),
+        frame: Schema.Struct({ x: Schema.Finite, y: Schema.Finite, width: Schema.Finite, height: Schema.Finite }),
       }),
     })
     const inspect = async () =>

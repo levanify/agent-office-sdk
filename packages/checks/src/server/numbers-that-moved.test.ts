@@ -1,14 +1,15 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema, Struct } from 'effect'
+import { giving } from '@office/core'
 import { good, joins, listIn, whomOf, saying } from './test-office.ts'
 import { agentsOffice, model, slide, type AgentsOffice, type WorkingAgent } from './working-agent.ts'
 
-const Stale = z.looseObject({
-  place: z.string(),
-  state: z.string(),
-  lastKnown: z.unknown(),
-  now: z.string().optional(),
-  from: z.string().optional(),
+const Stale = giving({
+  place: Schema.String,
+  state: Schema.String,
+  lastKnown: Schema.Unknown,
+  now: Schema.optional(Schema.String),
+  from: Schema.optional(Schema.String),
 })
 const moves = [{ edit: 'setCells', at: 'Sheet1!B3', values: [[330]] }]
 describe('what leaves a file whose source has moved on', () => {
@@ -40,7 +41,7 @@ describe('what leaves a file whose source has moved on', () => {
       listIn(
         await agent.does('fetch', { id: deck, what: 'trace', place: 'Slide 1' }),
         'sources',
-        Stale.partial({ lastKnown: true }),
+        giving(Struct.map(Stale.schema.fields, Schema.optional)),
       ).map((s) => [s.state, s['value'], s.now]),
     ).toEqual([
       ['changed', '13.74', '15.69'],
@@ -58,7 +59,11 @@ describe('what leaves a file whose source has moved on', () => {
     }
   }, 60_000)
   it('F11 T07 says in a search how many numbers of a file are known to be old, and counts those apart that nobody compared yet', async () => {
-    const Hit = z.looseObject({ id: z.string(), notCurrent: z.number().optional(), notCompared: z.number().optional() })
+    const Hit = giving({
+      id: Schema.String,
+      notCurrent: Schema.optional(Schema.Finite),
+      notCompared: Schema.optional(Schema.Finite),
+    })
     const found = async () => {
       const hit = listIn(
         await agent.does('search', { query: 'Value per share net debt', type: 'deck' }),
@@ -88,7 +93,7 @@ describe('what leaves a file whose source has moved on', () => {
       for (const { place } of listIn(
         await agent.does('fetch', { id, what: 'outline' }),
         'outline',
-        z.object({ place: z.string() }),
+        Schema.Struct({ place: Schema.String }),
       )) {
         for (const what of ['content', 'trace', 'comments', 'picture'] as const)
           expect(await agent.tries('fetch', { id, what, place }), `${what} of ${place}`).toMatchObject({ what })
@@ -125,7 +130,7 @@ describe('what leaves a file whose source has moved on', () => {
     for (const one of listIn(
       await eve.does('search', { query: 'Value per share net debt', type: 'deck' }),
       'results',
-      z.looseObject({ id: z.string() }),
+      giving({ id: Schema.String }),
     ))
       expect(one).not.toHaveProperty('notCurrent')
   }, 60_000)

@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { Address, Amount, ArtifactId, isRefusal, type Context, type Refusal } from '@office/core'
 import { workbooks } from '@office/sheet'
 import { expect, it } from 'vitest'
@@ -15,12 +16,12 @@ it('S22 L04 refreshes selected workbook links atomically and leaves unconfirmed 
     if (state === 'offline') return undefined
     const amount = revision * (artifact === 'a_other' ? 10 : 2)
     return {
-      artifact: ArtifactId.parse(artifact),
-      address: Address.parse(address),
+      artifact: Schema.decodeUnknownSync(ArtifactId)(artifact),
+      address: Schema.decodeUnknownSync(Address)(address),
       revision,
       mark: 'v' + revision,
       old: state === 'old',
-      rows: [[{ kind: 'number', number: Amount.parse(amount) }]],
+      rows: [[{ kind: 'number', number: Schema.decodeUnknownSync(Amount)(amount) }]],
       shown: [[String(amount)]],
       format: undefined,
     }

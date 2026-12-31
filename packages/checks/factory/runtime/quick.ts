@@ -1,16 +1,16 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import type { Seconds } from './shares.ts'
 
 const longestInQuick = 5,
-  Catalogue = z.record(z.string(), z.record(z.string(), z.array(z.string())))
+  Catalogue = Schema.Record(Schema.String, Schema.Record(Schema.String, Schema.Array(Schema.String)))
 
 export function provenIn(repository: string): ReadonlySet<string> {
   const file = join(repository, 'catalogue.json')
   if (!existsSync(file)) return new Set()
-  const kinds = Object.values(Catalogue.parse(JSON.parse(readFileSync(file, 'utf8'))))
+  const kinds = Object.values(Schema.decodeUnknownSync(Catalogue)(JSON.parse(readFileSync(file, 'utf8'))))
   return new Set(
     kinds.flatMap((kind) => Object.values(kind).flatMap((tests) => tests.map((one) => one.split(': ')[0] ?? ''))),
   )

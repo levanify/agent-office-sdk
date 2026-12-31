@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { once } from 'node:events'
 import { createInterface } from 'node:readline'
 import { promisify } from 'node:util'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import type { Caller } from './test-office.ts'
 
 const consumer = `import { actionClient, isRefusal, refuse } from '@office/core'
@@ -40,15 +40,17 @@ export async function installedOutline(check: (read: Read) => Promise<void>) {
     const source = join(folder, 'source')
     await cp(join(core, 'src'), join(source, 'src'), { recursive: true })
     await cp(join(core, 'package.json'), join(source, 'package.json'))
-    const pin = z
-      .object({ dependencies: z.object({ zod: z.string() }) })
-      .parse(JSON.parse(await readFile(join(source, 'package.json'), 'utf8')))
-    const zod = await realpath(join(core, 'node_modules/zod'))
-    z.object({ name: z.literal('zod'), version: z.literal(pin.dependencies.zod) }).parse(
-      JSON.parse(await readFile(join(zod, 'package.json'), 'utf8')),
+    const pin = Schema.decodeUnknownSync(Schema.Struct({ dependencies: Schema.Struct({ zod: Schema.String }) }))(
+      JSON.parse(await readFile(join(source, 'package.json'), 'utf8')),
     )
+    const zod = await realpath(join(core, 'node_modules/zod'))
+    Schema.decodeUnknownSync(
+      Schema.Struct({ name: Schema.Literal('zod'), version: Schema.Literal(pin.dependencies.zod) }),
+    )(JSON.parse(await readFile(join(zod, 'package.json'), 'utf8')))
     await run(source, 'pm', 'pack', '--ignore-scripts', '--destination', folder)
-    const [archive] = z.tuple([z.string()]).parse((await readdir(folder)).filter((name) => name.endsWith('.tgz')))
+    const [archive] = Schema.decodeUnknownSync(Schema.Tuple([Schema.String]))(
+      (await readdir(folder)).filter((name) => name.endsWith('.tgz')),
+    )
     await rm(source, { recursive: true })
     await cp(zod, source, { recursive: true })
     await run(source, 'pm', 'pack', '--ignore-scripts', '--destination', folder)
@@ -105,11 +107,11 @@ console.log(JSON.stringify(result))
         const lines = output[Symbol.asyncIterator]()
         const request = await lines.next()
         if (request.done) throw Error('No fetch request from installed client')
-        const body = z.record(z.string(), z.unknown()).parse(JSON.parse(request.value))
+        const body = Schema.decodeUnknownSync(Schema.Record(Schema.String, Schema.Unknown))(JSON.parse(request.value))
         child.stdin.end(JSON.stringify(await who.send('fetch', body)))
         const result = await lines.next()
         if (result.done || (await stopped)[0] !== 0) throw Error('No reply from installed client')
-        return z.record(z.string(), z.unknown()).parse(JSON.parse(result.value))
+        return Schema.decodeUnknownSync(Schema.Record(Schema.String, Schema.Unknown))(JSON.parse(result.value))
       } finally {
         output.close()
         if (child.exitCode === null) child.kill()

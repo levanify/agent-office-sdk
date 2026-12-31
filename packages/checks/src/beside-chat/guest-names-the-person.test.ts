@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { idIn, holderOf, type Caller } from '../server/test-office.ts'
 import { builtPage } from './built-pages.ts'
 import { Site } from './site.ts'
@@ -14,7 +14,7 @@ export function OurApp({server}){
 }
 `
 
-const Me = z.object({ person: z.object({ name: z.string() }) })
+const Me = Schema.Struct({ person: Schema.Struct({ name: Schema.String }) })
 
 it('U08 a page that names its own person never works as somebody else who is signed in to the server [cap:WORK-K2]', async () => {
   const site = await Site.open({ appFolder: await builtPage('app', guest) })
@@ -29,7 +29,8 @@ it('U08 a page that names its own person never works as somebody else who is sig
       nia = holderOf(site.office, token)
     const id = idIn(await nia.do('create', { type: 'spreadsheet', title: 'Budget' }))
     await nia.edit(id, [{ edit: 'setCells', at: 'Sheet1!B2', values: [[120]] }])
-    const nameOf = async (who: Caller) => Me.parse((await site.visitor(who).send('GET', '/v1/me')).json).person.name
+    const nameOf = async (who: Caller) =>
+      Schema.decodeUnknownSync(Me)((await site.visitor(who).send('GET', '/v1/me')).json).person.name
     expect(await nameOf(nia)).not.toBe(await nameOf(boss))
     expect(await boss.send('fetch', { id, what: 'content' })).toMatchObject({ refused: 'not_found' })
 
@@ -43,7 +44,7 @@ it('U08 a page that names its own person never works as somebody else who is sig
     })
     page.on('response', (response) => {
       if (new URL(response.url()).pathname !== '/v1/me' || !response.ok()) return
-      void response.json().then((me: unknown) => people.push(Me.parse(me).person.name))
+      void response.json().then((me: unknown) => people.push(Schema.decodeUnknownSync(Me)(me).person.name))
     })
     await page.goto(`${site.address}/?file=${id}`)
     await expect.poll(() => [...new Set(people)], { timeout: 45_000 }).toEqual([await nameOf(nia)])

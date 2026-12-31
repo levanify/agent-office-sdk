@@ -1,10 +1,11 @@
+import { Schema } from 'effect'
 import { readFileSync } from 'node:fs'
 import { isRefusal, OpenArtifact, Recorded } from '@office/core'
 import { deck, read } from '@office/deck'
 import { expect, it } from 'vitest'
 import { Histories } from './histories.ts'
 
-const published = Histories.parse(
+const published = Schema.decodeUnknownSync(Histories)(
   JSON.parse(readFileSync(new URL('../../contract/2026-12-19-histories.json', import.meta.url), 'utf8')),
 ).deck
 const place = 'Slide 2/Picture 3'
@@ -13,7 +14,10 @@ function sample() {
   const step = published.steps.find((s) => s.edit === 'rename')
   const start = step === undefined ? undefined : published.starts[step.start]
   if (step === undefined || start === undefined) throw Error('Expected the original presentation')
-  return { file: new OpenArtifact(deck, Buffer.from(start, 'base64')), change: Recorded.parse(step.recorded) }
+  return {
+    file: new OpenArtifact(deck, Buffer.from(start, 'base64')),
+    change: Schema.decodeUnknownSync(Recorded)(step.recorded),
+  }
 }
 it('C09 reads a dated picture consistently across presentation replay, inspection and undo [cap:GATE-527]', () => {
   const { file, change } = sample()

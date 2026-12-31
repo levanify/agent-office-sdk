@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { mkdir, readFile, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -40,7 +41,7 @@ describe('going back to the version before', () => {
       announced: Object.fromEntries(names.filter((name) => !isAdded(name)).map((name) => [name, '2027-01-10'])),
       able: {},
     }
-    beta = Announced.parse({
+    beta = Schema.decodeUnknownSync(Announced)({
       announced: {
         ...before.announced,
         ...Object.fromEntries(names.filter(isAdded).map((name) => [name, '2027-02-10'])),

@@ -4,7 +4,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
 import { it, expect } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { giving } from '@office/core'
 import { version } from './release-version.ts'
 
 it('V01 ships the private Compose worker and its dependencies without exposing them as SDK exports [cap:WORK-H4]', async () => {
@@ -23,9 +24,9 @@ it('V01 ships the private Compose worker and its dependencies without exposing t
         name === 'core' ? 'export const isPreview=()=>false' : 'export const value=1',
       )
       await writeFile(join(dir, 'README.md'), name)
-      const manifest = z
-        .looseObject({ name: z.string() })
-        .parse(JSON.parse(await readFile(join(root, 'packages', name, 'package.json'), 'utf8')))
+      const manifest = Schema.decodeUnknownSync(giving({ name: Schema.String }))(
+        JSON.parse(await readFile(join(root, 'packages', name, 'package.json'), 'utf8')),
+      )
       await writeFile(
         join(dir, 'package.json'),
         JSON.stringify({ ...manifest, exports: { '.': './src/public.ts' }, dependencies: {} }),
@@ -59,13 +60,14 @@ it('V01 ships the private Compose worker and its dependencies without exposing t
     const archive = join(folder, `packaging/dist/archives/office-server-${version}.tgz`)
     const files = (await run('tar', ['-tzf', archive])).stdout.split('\n')
     const config = Bun.YAML.parse(await readFile(join(folder, 'packaging/container/compose.yaml'), 'utf8'))
-    const worker = z.object({ command: z.array(z.string()) })
-    const { services } = z.object({ services: z.object({ first: worker, second: worker }) }).parse(config)
+    const worker = Schema.Struct({ command: Schema.Array(Schema.String) })
+    const { services } = Schema.decodeUnknownSync(
+      Schema.Struct({ services: Schema.Struct({ first: worker, second: worker }) }),
+    )(config)
     for (const { command } of Object.values(services)) {
-      const target = z
-        .string()
-        .regex(/^node_modules\/@office\/server\/dist\/deploy\/[a-z-]+\.js$/)
-        .parse(command.at(-1))
+      const target = Schema.decodeUnknownSync(
+        Schema.String.check(Schema.isPattern(/^node_modules\/@office\/server\/dist\/deploy\/[a-z-]+\.js$/)),
+      )(command.at(-1))
       const path = target.replace('node_modules/@office/server/', 'package/')
       expect(files.includes(path)).toBe(true)
     }
@@ -74,7 +76,11 @@ it('V01 ships the private Compose worker and its dependencies without exposing t
     expect(files).not.toContain('package/dist/deploy/unrelated.js')
     const manifest = (await run('tar', ['-xOf', archive, 'package/package.json'])).stdout
     expect(
-      Object.keys(z.object({ exports: z.record(z.string(), z.unknown()) }).parse(JSON.parse(manifest)).exports).sort(),
+      Object.keys(
+        Schema.decodeUnknownSync(Schema.Struct({ exports: Schema.Record(Schema.String, Schema.Unknown) }))(
+          JSON.parse(manifest),
+        ).exports,
+      ).sort(),
     ).toEqual(['.', './package.json'])
     await rm(join(deploy, 'worker-slot.ts'))
     const missing = spawnSync(process.execPath, args, { cwd: folder, encoding: 'utf8' })

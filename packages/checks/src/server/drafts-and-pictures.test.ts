@@ -1,10 +1,11 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { giving } from '@office/core'
 import { anyText, good, idIn, joins, listIn, saying } from './test-office.ts'
 import { agentsOffice, model, slide, type AgentsOffice, type WorkingAgent } from './working-agent.ts'
 
 const textIn = (bytes: Uint8Array): string => new TextDecoder().decode(bytes),
-  Shown = z.looseObject({ place: z.string(), picture: z.string() })
+  Shown = giving({ place: Schema.String, picture: Schema.String })
 describe('a draft that a person can see, and several pictures at once', () => {
   let office: AgentsOffice, agent: WorkingAgent, sheet: string, draft: string
   beforeAll(async () => {

@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { cellsIn } from '../server/changed-in-office.ts'
 import { holderOf, idIn, numberIn } from '../server/test-office.ts'
 import { Site } from './site.ts'
@@ -52,7 +52,7 @@ it('U05 reads cells and renames a chart on a worksheet named like a drawing [cap
       return (await response.text())
         .trim()
         .split('\n')
-        .map((line) => z.object({ kind: z.string() }).parse(JSON.parse(line)).kind)
+        .map((line) => Schema.decodeUnknownSync(Schema.Struct({ kind: Schema.String }))(JSON.parse(line)).kind)
     }
     expect(await cellsIn(owner, file, 'g_forecast!B2')).toEqual([[9]])
     expect(await ask('read', 'g_forecast!B2', revision, 'What is the value?')).toEqual(['request', 'text'])
@@ -62,7 +62,7 @@ it('U05 reads cells and renames a chart on a worksheet named like a drawing [cap
     expect(await ask('edit', chart, revision + 1, 'Set the title to New title')).toEqual(['request', 'file', 'text'])
     const outline = await owner.do('fetch', { id: file, what: 'outline', place: chart })
     expect(numberIn(outline)).toBe(revision + 2)
-    const [item] = z.tuple([z.object({ title: z.string() })]).parse(outline['outline'])
+    const [item] = Schema.decodeUnknownSync(Schema.Tuple([Schema.Struct({ title: Schema.String })]))(outline['outline'])
     expect(item.title).toContain('New title')
     expect(await cellsIn(owner, file, 'g_forecast!B2:C2')).toEqual([[12, 'Unrelated']])
     expect(inputs).toHaveLength(3)

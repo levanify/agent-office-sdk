@@ -1,6 +1,6 @@
 import type { Page } from 'playwright-core'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { given, sheetWith } from '../server/changed-in-office.ts'
 import type { Caller } from '../server/test-office.ts'
 import { unpackFiles } from '@office/ooxml'
@@ -24,16 +24,19 @@ const redo = async (page: Page) => {
   await saved(page)
 }
 const lookAt = async (who: Caller, id: string, cell: string) => {
-  const { objects } = z
-    .object({ objects: z.array(z.object({ text: z.string() })) })
-    .parse(await who.do('fetch', { id, what: 'object', place: `Sheet1!@formats:${cell}` }))
-  return z.record(z.string(), z.unknown()).parse(JSON.parse(objects[0]?.text ?? '{}'))
+  const { objects } = Schema.decodeUnknownSync(
+    Schema.Struct({ objects: Schema.Array(Schema.Struct({ text: Schema.String })) }),
+  )(await who.do('fetch', { id, what: 'object', place: `Sheet1!@formats:${cell}` }))
+  return Schema.decodeUnknownSync(Schema.Record(Schema.String, Schema.Unknown))(JSON.parse(objects[0]?.text ?? '{}'))
 }
 const shownIn = async (who: Caller, id: string, place: string) =>
-  z
-    .object({ cells: z.array(z.array(z.object({ value: z.unknown(), shown: z.string().optional() }))) })
-    .parse(await who.read(id, { place }))
-    .cells.map((row) => row.map((cell) => cell.shown ?? cell.value))
+  Schema.decodeUnknownSync(
+    Schema.Struct({
+      cells: Schema.Array(
+        Schema.Array(Schema.Struct({ value: Schema.Unknown, shown: Schema.optional(Schema.String) })),
+      ),
+    }),
+  )(await who.read(id, { place })).cells.map((row) => row.map((cell) => cell.shown ?? cell.value))
 
 it('S19 S01 drags dates and formulas up from their corner, then finds, replaces and returns to one cell [cap:SH-08] [cap:SH-09]', async () => {
   const site = await Site.open()
@@ -127,23 +130,28 @@ it('S07 styles half of a linked cell, borders and wraps a range, and switches di
     for (let i = 0; i < 4; i++) await words.press('Shift+ArrowRight')
     await press(page, 'Bold selection')
     const runs = async () =>
-      z
-        .object({
-          cells: z.array(
-            z.array(
-              z.object({
-                runs: z.array(
-                  z.object({
-                    text: z.string(),
-                    font: z.object({ bold: z.boolean().optional(), italic: z.boolean().optional() }).optional(),
+      Schema.decodeUnknownSync(
+        Schema.Struct({
+          cells: Schema.Array(
+            Schema.Array(
+              Schema.Struct({
+                runs: Schema.Array(
+                  Schema.Struct({
+                    text: Schema.String,
+                    font: Schema.optional(
+                      Schema.Struct({ bold: Schema.optional(Schema.Boolean), italic: Schema.optional(Schema.Boolean) }),
+                    ),
                   }),
                 ),
               }),
             ),
           ),
-        })
-        .parse(await boss.read(id, { place: 'Sheet1!A1' }))
-        .cells[0]?.[0]?.runs.map(({ text, font }) => [text, font?.bold === true, font?.italic === true])
+        }),
+      )(await boss.read(id, { place: 'Sheet1!A1' })).cells[0]?.[0]?.runs.map(({ text, font }) => [
+        text,
+        font?.bold === true,
+        font?.italic === true,
+      ])
     await until(runs, [
       ['Open', true, false],
       [' the ', false, false],
@@ -163,7 +171,11 @@ it('S07 styles half of a linked cell, borders and wraps a range, and switches di
     const centred = { across: 'centre', down: 'bottom', wrap: true, shrink: false, indent: 0, turn: 0 }
     await until(alignment, centred)
     expect(
-      Object.keys(z.record(z.string(), z.unknown()).parse((await lookAt(boss, id, 'B1'))['borders'])).toSorted(),
+      Object.keys(
+        Schema.decodeUnknownSync(Schema.Record(Schema.String, Schema.Unknown))(
+          (await lookAt(boss, id, 'B1'))['borders'],
+        ),
+      ).toSorted(),
     ).toEqual(['bottom', 'left', 'right', 'top'])
     expect((await lookAt(boss, id, 'C1'))['alignment']).toMatchObject({ wrap: false })
 
@@ -213,7 +225,7 @@ it('S07 turns a narrow heading and stacks its letters on screen, in a fitted row
     await turn.fill('90')
     await turn.press('Enter')
     const angle = async (cell: string) =>
-      z.object({ turn: z.number() }).parse((await lookAt(boss, id, cell))['alignment']).turn
+      Schema.decodeUnknownSync(Schema.Struct({ turn: Schema.Finite }))((await lookAt(boss, id, cell))['alignment']).turn
     await until(() => angle('A1'), 90)
     await saved(page)
     const tall = await height()

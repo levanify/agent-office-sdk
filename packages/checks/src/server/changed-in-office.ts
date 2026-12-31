@@ -2,7 +2,8 @@ import type { Refusal } from '@office/core'
 import { OfficePackage } from '@office/ooxml'
 import { fileWorkers, joinedTypes, type Office, type Reply } from '@office/server'
 import { expect } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { giving } from '@office/core'
 import {
   company,
   good,
@@ -19,20 +20,20 @@ import {
 } from './test-office.ts'
 
 const fontFolder = new URL('../../../draw/fonts/', import.meta.url),
-  Cell = z.looseObject({ value: z.unknown().optional() }),
-  Text = z.looseObject({ text: z.string() })
-const Clash = z.looseObject({
-  item: z.string(),
-  shownAt: z.string().optional(),
-  place: z.string(),
-  why: z.string(),
-  choices: z.array(z.string()),
-  choice: z.string().optional(),
-  main: z.unknown().optional(),
-  draft: z.unknown().optional(),
-  merged: z.unknown().optional(),
+  Cell = giving({ value: Schema.optional(Schema.Unknown) }),
+  Text = giving({ text: Schema.String })
+const Clash = giving({
+  item: Schema.String,
+  shownAt: Schema.optional(Schema.String),
+  place: Schema.String,
+  why: Schema.String,
+  choices: Schema.Array(Schema.String),
+  choice: Schema.optional(Schema.String),
+  main: Schema.optional(Schema.Unknown),
+  draft: Schema.optional(Schema.Unknown),
+  merged: Schema.optional(Schema.Unknown),
 })
-export type Clash = z.infer<typeof Clash>
+export type Clash = typeof Clash.Type
 export type Files = Awaited<ReturnType<typeof openFiles>>
 export async function openFiles() {
   const place: Place = await makePlace(),
@@ -143,7 +144,9 @@ export const cellsIn = async (
   place: string,
   more: Readonly<Record<string, unknown>> = {},
 ): Promise<readonly (readonly unknown[])[]> =>
-  listIn(await who.read(id, { place, ...more }), 'cells', z.array(Cell)).map((row) => row.map((c) => c.value ?? null))
+  listIn(await who.read(id, { place, ...more }), 'cells', Schema.Array(Cell)).map((row) =>
+    row.map((c) => c.value ?? null),
+  )
 export const textsOf = async (
   who: Caller,
   id: string,

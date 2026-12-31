@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { given, importCopy } from '../server/changed-in-office.ts'
 import { overHttp } from '../server/over-http.ts'
 import { overMcp } from '../server/over-mcp.ts'
@@ -37,14 +37,18 @@ it('D08 A07 inspects grouped shape coordinates and replays stacking edits betwee
       groupEdit,
     ])
     const read = { id, what: 'object', place: group }
-    const shapePlacement = z.object({
-      depth: z.number(),
-      groups: z.array(z.string()),
-      members: z.array(z.string()).optional(),
-      frame: z.object({ x: z.number(), flipH: z.boolean() }),
+    const shapePlacement = Schema.Struct({
+      depth: Schema.Finite,
+      groups: Schema.Array(Schema.String),
+      members: Schema.optional(Schema.Array(Schema.String)),
+      frame: Schema.Struct({ x: Schema.Finite, flipH: Schema.Boolean }),
     })
     const inspect = async (place: string) =>
-      listIn(await mcp.do('fetch', { ...read, place }), 'objects', z.object({ id: z.string(), shapePlacement }))[0]
+      listIn(
+        await mcp.do('fetch', { ...read, place }),
+        'objects',
+        Schema.Struct({ id: Schema.String, shapePlacement }),
+      )[0]
     const parent = await inspect(group),
       child = await inspect(first)
     if (parent === undefined || child === undefined) throw new Error('Missing placement')

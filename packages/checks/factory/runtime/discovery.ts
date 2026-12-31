@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { existsSync, globSync, readFileSync } from 'node:fs'
 import { availableParallelism, loadavg } from 'node:os'
 import { basename, dirname, join } from 'node:path'
@@ -8,7 +9,7 @@ function buildersIn(repository: string, files: ReadonlySet<string>): ReadonlySet
   const builders = new Set<string>(),
     claims = join(repository, 'docs/coverage/claims.json')
   if (!existsSync(claims)) return builders
-  for (const { tests } of record.array().parse(JSON.parse(readFileSync(claims, 'utf8')))) {
+  for (const { tests } of Schema.decodeUnknownSync(Schema.Array(record))(JSON.parse(readFileSync(claims, 'utf8')))) {
     for (const { file, title, digest, fixtures } of tests) {
       if (fixtures === undefined || !files.has(file) || !/\.test\.tsx?$/.test(file)) continue
       for (const fixture of fixtures) {

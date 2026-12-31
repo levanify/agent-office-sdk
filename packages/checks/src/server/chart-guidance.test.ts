@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { listIn } from './test-office.ts'
 import { agentsOffice } from './working-agent.ts'
 
@@ -11,9 +11,9 @@ it('T20 T18 keeps the chart workflow compact with consent, Office caveats and re
     for (const type of ['deck', 'document', 'spreadsheet'] as const) {
       const id = await agent.makes(type, 'Charts', [])
       const reply = await agent.does('fetch', { id, what: 'edits', place: names.join(' ') })
-      const edits = listIn(reply, 'edits', z.object({ name: z.string(), takes: z.string() }))
+      const edits = listIn(reply, 'edits', Schema.Struct({ name: Schema.String, takes: Schema.String }))
       expect(edits.map((e) => e.name).sort()).toEqual(names.toSorted())
-      const shared = z.record(z.string(), z.string()).parse(reply['shared'])
+      const shared = Schema.decodeUnknownSync(Schema.Record(Schema.String, Schema.String))(reply['shared'])
       const grammar = [...edits.map((e) => e.takes), ...Object.values(shared)].join(' ')
       expect(grammar).toMatch(/oldIsFine/)
       expect(grammar).toMatch(/approval|person agreed/i)

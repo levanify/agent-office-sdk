@@ -1,6 +1,6 @@
 import { isRefusal, type Refusal } from '@office/core'
 import { workbooks } from '@office/sheet'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { expect, it } from 'vitest'
 import { given, importCopy, openFiles } from './changed-in-office.ts'
 import { overHttp } from './over-http.ts'
@@ -36,9 +36,13 @@ function success<T>(value: T | Refusal): T {
 }
 
 function verify(payload: unknown, first: number): void {
-  const { cells } = z
-    .object({ cells: z.array(z.tuple([z.object({ value: z.number() })])).length(examples.length) })
-    .parse(payload)
+  const { cells } = Schema.decodeUnknownSync(
+    Schema.Struct({
+      cells: Schema.Array(Schema.Tuple([Schema.Struct({ value: Schema.Finite })])).check(
+        Schema.isBetweenLength(examples.length, examples.length),
+      ),
+    }),
+  )(payload)
   expect(cells[0]?.[0].value).toBe(first)
   for (const [index, [, value]] of examples.entries())
     if (index !== 0) expect(cells[index]?.[0].value).toBeCloseTo(value, 8)

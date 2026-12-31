@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { connectionHeader } from '@office/core'
 import type { Office } from '@office/server'
 import { Browser, type Page } from './browser.ts'
@@ -33,7 +33,7 @@ describe('a request from the page that has the file open', () => {
 
   it('E04 is not stopped by the lock of its own page, and is by the lock of every other one', async () => {
     const id = await acme.boss.note('Own lock', ['a'], acme.shared),
-      [line = ''] = listIn(await acme.boss.read(id), 'text', z.object({ id: z.string() })).map((l) => l.id)
+      [line = ''] = listIn(await acme.boss.read(id), 'text', Schema.Struct({ id: Schema.String })).map((l) => l.id)
     const one = goesLive(office, acme.boss, id, 1),
       two = goesLive(office, ben, id, 1),
       [w1, w2] = [await one.next('welcome'), await two.next('welcome')]

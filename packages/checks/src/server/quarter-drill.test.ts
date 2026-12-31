@@ -2,7 +2,7 @@ import { actionClient, isRefusal, type OfficeActionClient } from '@office/core'
 import { joinedTypes } from '@office/server'
 import type { WorkbookEdit } from '@office/sheet'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { sheetWith } from './changed-in-office.ts'
 import { withInstalledClient } from './installed-client.ts'
 import { overHttp } from './over-http.ts'
@@ -29,7 +29,10 @@ const pivot = {
   aggregate: 'sum',
   filter: { field: 'Open', members: [true] },
 } satisfies WorkbookEdit
-const traceStep = z.object({ place: z.string(), pivotRow: z.string().min(1).optional() })
+const traceStep = Schema.Struct({
+  place: Schema.String,
+  pivotRow: Schema.optional(Schema.String.check(Schema.isMinLength(1))),
+})
 async function compare(surface: 'sdk' | 'http' | 'mcp', connect: (origin: string) => Connect) {
   const types = await joinedTypes(new URL('../../../draw/fonts/', import.meta.url))
   const place = await makePlace()
@@ -68,7 +71,9 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: (origin: string
     }
     const detail = { id, what: 'capabilities', place: 'spreadsheet.setPivot' } as const
     const command = good(await sdk.act('fetch', detail)).operations?.[0]
-    const fields = z.object({ properties: z.record(z.string(), z.unknown()) }).parse(command?.schema)
+    const fields = Schema.decodeUnknownSync(
+      Schema.Struct({ properties: Schema.Record(Schema.String, Schema.Unknown) }),
+    )(command?.schema)
     record(
       'discover grouping and sort',
       ['allowed', true, true],
@@ -106,11 +111,16 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: (origin: string
     const start = { ...trace('Totals!C3'), limit: 1 }
     const root = good(await sdk.act('fetch', start))
     const page = async (after: string | undefined) =>
-      good(await sdk.act('fetch', { ...start, after: z.string().min(1).parse(after) }))
+      good(
+        await sdk.act('fetch', {
+          ...start,
+          after: Schema.decodeUnknownSync(Schema.String.check(Schema.isMinLength(1)))(after),
+        }),
+      )
     const a = await page(root.next)
     const b = await page(a.next)
     const c = await page(b.next)
-    const lines = [root, a, b, c].map((line) => z.tuple([traceStep]).parse(line.sources)[0])
+    const lines = [root, a, b, c].map((line) => Schema.decodeUnknownSync(Schema.Tuple([traceStep]))(line.sources)[0])
     record(
       'one step per page',
       ['Totals!C3', 'Sheet1!C3', 'Sheet1!C4', 'Sheet1!E4'],
@@ -121,10 +131,9 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: (origin: string
       [false, true, true, false],
       lines.map((line) => line.pivotRow !== undefined),
     )
-    const ids = z
-      .array(z.string().min(1))
-      .length(2)
-      .parse(lines.slice(1, 3).map((line) => line.pivotRow))
+    const ids = Schema.decodeUnknownSync(
+      Schema.Array(Schema.String.check(Schema.isMinLength(1))).check(Schema.isBetweenLength(2, 2)),
+    )(lines.slice(1, 3).map((line) => line.pivotRow))
     record('two unique rows', 2, new Set(ids).size)
     const readRows = async () =>
       Promise.all(
@@ -140,7 +149,7 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: (origin: string
     ]
     record('resolve whole row identifiers', input, await readRows())
     const members = async (who: OfficeActionClient, place: string) =>
-      z.array(traceStep).parse(good(await who.act('fetch', trace(place))).sources)
+      Schema.decodeUnknownSync(Schema.Array(traceStep))(good(await who.act('fetch', trace(place))).sources)
     const viewer = client(await agentOf(await joins(office, team, 'reader', 'viewer')))
     const reply = good(await viewer.act('fetch', trace('Totals!C3')))
     record(
@@ -151,20 +160,20 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: (origin: string
     refusal(
       'viewer cannot reuse the editor cursor',
       'changed_since',
-      await viewer.act('fetch', { ...start, after: z.string().parse(root.next) }),
+      await viewer.act('fetch', { ...start, after: Schema.decodeUnknownSync(Schema.String)(root.next) }),
     )
     const stranger = client(await agentOf((await company(office, 'other')).boss))
     refusal('different organization cannot drill', 'not_found', await stranger.act('fetch', start))
     refusal(
       'different organization cannot resolve row',
       'not_found',
-      await stranger.act('fetch', { id, what: 'content', place: z.string().parse(ids[0]) }),
+      await stranger.act('fetch', { id, what: 'content', place: Schema.decodeUnknownSync(Schema.String)(ids[0]) }),
     )
     await team.boss.edit(id, [{ edit: 'insertRows', before: 'Sheet1!3', values: [['A', 45292, 20, true]] }])
     refusal(
       'stale continuation',
       'changed_since',
-      await sdk.act('fetch', { ...start, after: z.string().parse(a.next) }),
+      await sdk.act('fetch', { ...start, after: Schema.decodeUnknownSync(Schema.String)(a.next) }),
     )
     record('stale report withholds contributors', [{ place: 'Totals!C3' }], await members(sdk, 'Totals!C3'))
     const update = good(await (await edit({ edit: 'setPivot', at })).send())

@@ -2,7 +2,7 @@ import { isRefusal, type OfficeActionClient } from '@office/core'
 import { unpackFiles } from '@office/ooxml'
 import { openPdf } from '@office/pdf'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { pdfEdits } from './pdf-edits.ts'
 import { placedPdf } from './placed-pdf.cases.ts'
 import { good, idIn } from './test-office.ts'
@@ -45,7 +45,7 @@ function compare() {
       }),
     )
     const bytes = async (address: unknown) => {
-      const reply = await fetch(z.string().parse(address))
+      const reply = await fetch(Schema.decodeUnknownSync(Schema.String)(address))
       expect(reply.status).toBe(200)
       return new Uint8Array(await reply.arrayBuffer())
     }
@@ -127,7 +127,10 @@ function compare() {
     const again = good(await editor.act('download', request))
     record('repeatable', true, Buffer.from(body).equals(await bytes(again.url)))
     const race = good(await editor.act('download', request))
-    const replies = await Promise.all([fetch(z.string().parse(race.url)), fetch(z.string().parse(race.url))])
+    const replies = await Promise.all([
+      fetch(Schema.decodeUnknownSync(Schema.String)(race.url)),
+      fetch(Schema.decodeUnknownSync(Schema.String)(race.url)),
+    ])
     record('one consumption', 1, replies.filter((r) => r.ok).length)
     await Promise.all(replies.map((r) => r.arrayBuffer()))
     const expired = good(await editor.act('download', request))
@@ -143,7 +146,7 @@ function compare() {
       }),
     )
     deny('changed secondary', 'changed_since', await editor.act('download', request))
-    record('invalidated secondary', false, (await fetch(z.string().parse(expired.url))).ok)
+    record('invalidated secondary', false, (await fetch(Schema.decodeUnknownSync(Schema.String)(expired.url))).ok)
     record('input untouched', true, (await download(editor, 'original')).equals(placedPdf()))
     const pending = good(await editor.act('download', byPart))
     const resumed = await restart()

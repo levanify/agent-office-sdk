@@ -2,7 +2,7 @@ import { isRefusal, type Refusal } from '@office/core'
 import { unpackFiles } from '@office/ooxml'
 import { fileWorkers, joinedTypes, type Reply, type ServerOptions } from '@office/server'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { sent } from './changed-in-office.ts'
 import { noise } from './noise-picture.ts'
 import { company, whomOf, good, idIn, joins, makePlace, numberIn, openOffice, type Caller } from './test-office.ts'
@@ -10,9 +10,9 @@ import { company, whomOf, good, idIn, joins, makePlace, numberIn, openOffice, ty
 type Workshop = NonNullable<ServerOptions['workshop']>
 type Group = () => Promise<unknown>
 const fonts = new URL('../../../draw/fonts/', import.meta.url)
-const Outcome = z.object({
-  files: z.array(z.object({ row: z.number(), name: z.string() })),
-  refused: z.array(z.unknown()),
+const Outcome = Schema.Struct({
+  files: Schema.Array(Schema.Struct({ row: Schema.Finite, name: Schema.String })),
+  refused: Schema.Array(Schema.Unknown),
 })
 const people = (count: number) => Array.from({ length: count }, (_, i) => ({ values: { client: `Person ${i + 1}` } }))
 async function started() {
@@ -99,7 +99,9 @@ it('W01 T12 makes one ZIP for two equal requests at once and gives it again afte
     const wish = await job('both-0001', 30)
     const both = await Promise.all([mia.send('download', wish), mia.send('download', wish)])
     expect(both.map(outcome)).toEqual(['ready', 'ready'])
-    const names = both.map((reply) => Outcome.parse(good(reply)['mergeOutput']).files.map((f) => f.name))
+    const names = both.map((reply) =>
+      Schema.decodeUnknownSync(Outcome)(good(reply)['mergeOutput']).files.map((f) => f.name),
+    )
     expect(names[0]).toHaveLength(30)
     expect(names[1]).toEqual(names[0])
     const given = await Promise.all(both.map(works))

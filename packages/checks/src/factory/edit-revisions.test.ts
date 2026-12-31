@@ -1,12 +1,14 @@
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { evolve } from '../../factory/expanded/action-contracts.ts'
 import { original, specification } from '../../factory/expanded/catalog.ts'
 import { drift } from '../../factory/expanded/commands.ts'
 import { ourRepository } from './small-repository.ts'
 
 it('M04 registers only ordered edit input digests while preserving roles, examples and versions', async () => {
-  const rows = z.array(specification).parse(JSON.parse(await original(ourRepository, 'specifications.json')))
+  const rows = Schema.decodeUnknownSync(Schema.Array(specification))(
+    JSON.parse(await original(ourRepository, 'specifications.json')),
+  )
   const edit = rows.find((r) => r.id === 'CMD-DOCUMENT-SET-NAMED-STYLE')
   const action = rows.find((r) => r.id === 'ACTION-EDIT')
   if (edit === undefined || action === undefined) throw Error('Missing edit contract')
@@ -37,7 +39,9 @@ it('M04 registers only ordered edit input digests while preserving roles, exampl
 })
 
 it('M04 refuses to add a refusal code to a registered command, also one that another command already gives', async () => {
-  const rows = z.array(specification).parse(JSON.parse(await original(ourRepository, 'specifications.json')))
+  const rows = Schema.decodeUnknownSync(Schema.Array(specification))(
+    JSON.parse(await original(ourRepository, 'specifications.json')),
+  )
   const picture = rows.find((r) => r.id === 'CMD-SPREADSHEET-ADD-PICTURE')
   const other = rows.find((r) => r.family === 'Command' && r.outputs.includes('part_of_array'))
   if (picture === undefined || other === undefined) throw Error('Missing edit contract')

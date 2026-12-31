@@ -1,23 +1,21 @@
 import { join } from 'node:path'
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { taking, calendarDate } from '@office/core'
 import { readIfThere } from '../closed/if-there.ts'
 import type { Claim } from './assess.ts'
 import { fingerprint } from './catalog.ts'
 
-const words = z.string().trim().min(1),
-  digest = z.string().regex(/^[a-f0-9]{64}$/)
-const list = z.strictObject({
-  decided: z.iso.date(),
-  reasons: z.record(words, words),
-  firstFailure: z
-    .array(z.strictObject({ id: words, reason: words }))
-    .max(27)
-    .readonly(),
-  files: z.array(z.strictObject({ path: words, digest, reason: words })).readonly(),
-  moved: z.array(z.strictObject({ path: words, digest, now: words, nowDigest: digest, reason: words })).readonly(),
+const words = Schema.Trim.check(Schema.isMinLength(1)),
+  digest = Schema.String.check(Schema.isPattern(/^[a-f0-9]{64}$/))
+const list = taking({
+  decided: calendarDate,
+  reasons: Schema.Record(words, words),
+  firstFailure: Schema.Array(taking({ id: words, reason: words })).check(Schema.isMaxLength(27)),
+  files: Schema.Array(taking({ path: words, digest, reason: words })),
+  moved: Schema.Array(taking({ path: words, digest, now: words, nowDigest: digest, reason: words })),
 })
-export type Exempt = z.infer<typeof list>
-export const readExempt = (text: string): Exempt => list.parse(JSON.parse(text))
+export type Exempt = typeof list.Type
+export const readExempt = (text: string): Exempt => Schema.decodeUnknownSync(list)(JSON.parse(text))
 
 export async function movedAway(
   repository: string,

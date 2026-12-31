@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { version } from './release-version.ts'
 
 const root = fileURLToPath(new URL('../../../../', import.meta.url))
@@ -103,9 +103,13 @@ it('V01 packs every public module with declarations and dependency notices witho
       const archive = join(folder, 'packaging/dist/archives/office-' + name + `-${version}.tgz`)
       const entry = async (file: string): Promise<string> =>
         (await run('tar', ['-xOf', archive, 'package/' + file])).stdout
-      const card = z
-        .object({ name: z.string(), engines: z.record(z.string(), z.string()), private: z.boolean() })
-        .parse(JSON.parse(await entry('package.json')))
+      const card = Schema.decodeUnknownSync(
+        Schema.Struct({
+          name: Schema.String,
+          engines: Schema.Record(Schema.String, Schema.String),
+          private: Schema.Boolean,
+        }),
+      )(JSON.parse(await entry('package.json')))
       expect(card).toEqual({ name: '@office/' + name, engines: { bun: '1.5.0' }, private: true })
       expect(await entry('dist/public.d.ts')).toContain('value: number')
       expect(await entry('dist/public.js')).toContain('42')
@@ -114,8 +118,9 @@ it('V01 packs every public module with declarations and dependency notices witho
       if (name === 'pdf') expect(await entry('dist/pdfium/engine.d.ts')).not.toContain('@embedpdf')
       if (name === 'server')
         expect(
-          z.object({ dependencies: z.record(z.string(), z.string()) }).parse(JSON.parse(await entry('package.json')))
-            .dependencies,
+          Schema.decodeUnknownSync(Schema.Struct({ dependencies: Schema.Record(Schema.String, Schema.String) }))(
+            JSON.parse(await entry('package.json')),
+          ).dependencies,
         ).toMatchObject({ '@agent-access/client': '0.1.0' })
     }
     expect(await readFile(join(folder, 'packaging/dist/archives/agent-access-client-0.1.0.tgz'), 'utf8')).toBe(

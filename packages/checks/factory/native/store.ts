@@ -1,7 +1,8 @@
 import { spawnSync } from 'node:child_process'
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { oneBy, taking } from '@office/core'
 import { fingerprint } from '../expanded/catalog.ts'
 import { sha } from './digest.ts'
 import type { Outcome, Papers } from './drive.ts'
@@ -9,25 +10,25 @@ import { type OtherEnding, programs, type Program } from './programs.data.ts'
 import { scriptFor } from './scripts.ts'
 import type { Specimen } from './specimen.ts'
 
-const outcome = z.discriminatedUnion('kind', [
-  z.strictObject({ kind: z.literal('saved'), live: z.record(z.string(), z.string()) }),
-  z.strictObject({ kind: z.literal('refused'), says: z.string() }),
-  z.strictObject({ kind: z.literal('access'), title: z.string() }),
-  z.strictObject({ kind: z.literal('dialog'), title: z.string() }),
-  z.strictObject({ kind: z.literal('too slow'), seconds: z.number() }),
+const outcome = oneBy('kind', [
+  taking({ kind: Schema.Literal('saved'), live: Schema.Record(Schema.String, Schema.String) }),
+  taking({ kind: Schema.Literal('refused'), says: Schema.String }),
+  taking({ kind: Schema.Literal('access'), title: Schema.String }),
+  taking({ kind: Schema.Literal('dialog'), title: Schema.String }),
+  taking({ kind: Schema.Literal('too slow'), seconds: Schema.Finite }),
 ])
-const digest = z.string().regex(/^[a-f0-9]{64}$/)
-const capture = z.strictObject({
-  fixture: z.string(),
-  program: z.enum(['Excel', 'PowerPoint', 'Word']),
+const digest = Schema.String.check(Schema.isPattern(/^[a-f0-9]{64}$/))
+const capture = taking({
+  fixture: Schema.String,
+  program: Schema.Literals(['Excel', 'PowerPoint', 'Word']),
   input: digest,
   script: digest,
-  on: z.string(),
+  on: Schema.String,
   outcome,
-  saved: digest.optional(),
-  printed: digest.optional(),
+  saved: Schema.optional(digest),
+  printed: Schema.optional(digest),
 })
-export type Capture = z.infer<typeof capture>
+export type Capture = typeof capture.Type
 const untouched = new TextEncoder().encode('Office has not written this file yet')
 const writtenByOffice = (path: string): boolean => existsSync(path) && sha(readFileSync(path)) !== sha(untouched)
 
@@ -110,7 +111,7 @@ export class Store {
   }
   found(specimen: Specimen, input: string): Capture | undefined {
     const at = this.#kept(specimen, input, '.json')
-    return existsSync(at) ? capture.parse(JSON.parse(readFileSync(at, 'utf8'))) : undefined
+    return existsSync(at) ? Schema.decodeUnknownSync(capture)(JSON.parse(readFileSync(at, 'utf8'))) : undefined
   }
   current(specimen: Specimen, input: string): Capture | undefined {
     const one = this.found(specimen, input)

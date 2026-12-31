@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { agentOf, idIn } from '../server/test-office.ts'
 import { until } from './hands.ts'
 import { Site } from './site.ts'
@@ -26,24 +26,25 @@ it('W03 changes width, colour, alignment and repeated rows in the table panel [c
     ])
     const agent = await agentOf(boss)
     const read = (address: string) => agent.read(id, { what: 'object', place: table + ' ' + address })
-    const info = z.object({
-      objects: z.tuple([
-        z.object({
-          documentCell: z.object({
-            format: z.object({
-              width: z.number(),
-              vertical: z.string(),
-              fill: z.string().nullable(),
-              borders: z.object({ right: z.object({ width: z.number() }).nullable() }),
+    const info = Schema.Struct({
+      objects: Schema.Tuple([
+        Schema.Struct({
+          documentCell: Schema.Struct({
+            format: Schema.Struct({
+              width: Schema.Finite,
+              vertical: Schema.String,
+              fill: Schema.NullOr(Schema.String),
+              borders: Schema.Struct({ right: Schema.NullOr(Schema.Struct({ width: Schema.Finite })) }),
             }),
-            flow: z.object({ headingRows: z.number(), rowsMayBreak: z.boolean() }),
+            flow: Schema.Struct({ headingRows: Schema.Finite, rowsMayBreak: Schema.Boolean }),
           }),
         }),
       ]),
     })
-    const current = async () => info.parse(await read('A2')).objects[0].documentCell
-    const paragraph = z.object({ objects: z.tuple([z.object({ id: z.string() })]) }).parse(await read('A2 paragraph 1'))
-      .objects[0]
+    const current = async () => Schema.decodeUnknownSync(info)(await read('A2')).objects[0].documentCell
+    const paragraph = Schema.decodeUnknownSync(
+      Schema.Struct({ objects: Schema.Tuple([Schema.Struct({ id: Schema.String })]) }),
+    )(await read('A2 paragraph 1')).objects[0]
     const { page } = await site.as(boss, '/files/' + id + '?place=' + paragraph.id, { width: 1600, height: 900 })
     const open = async () => {
       await page.getByRole('button', { name: 'Table', exact: true }).click({ timeout: 8000 })

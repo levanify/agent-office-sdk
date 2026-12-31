@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { readFileSync } from 'node:fs'
 import { isRefusal, OpenArtifact, Recorded } from '@office/core'
 import { deck, decks } from '@office/deck'
@@ -7,7 +8,7 @@ import { expect, it } from 'vitest'
 import { Histories } from './histories.ts'
 
 it('C04 keeps literal text, saved bytes and undo across dated SDK session reads and reopen [cap:GATE-527]', () => {
-  const history = Histories.parse(
+  const history = Schema.decodeUnknownSync(Histories)(
     JSON.parse(readFileSync(new URL('../../contract/2026-12-19-histories.json', import.meta.url), 'utf8')),
   )
   const historyDisplay = '2026-12-19'
@@ -41,7 +42,7 @@ it('C04 keeps literal text, saved bytes and undo across dated SDK session reads 
   expect(memo.undo()).toHaveProperty('revision')
   expect(memo.read({ what: 'outline', limit: 1 })).toEqual(before)
   const file = new OpenArtifact(deck, Buffer.from(original, 'base64'))
-  file.replay(Recorded.parse(chart.recorded))
+  file.replay(Schema.decodeUnknownSync(Recorded)(chart.recorded))
   const slides = decks.open(file.save(), host)
   const current = slides.read({ place: 'Slide 3/Chart 6' })
   if (isRefusal(current)) throw new Error(current.message)

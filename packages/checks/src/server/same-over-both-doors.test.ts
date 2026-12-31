@@ -1,7 +1,7 @@
 import { isRefusal, type Refusal } from '@office/core'
 import { joinedTypes, type Office, type Reply } from '@office/server'
 import { afterAll, beforeAll, expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { overHttp } from './over-http.ts'
 import { overMcp } from './over-mcp.ts'
 import {
@@ -44,7 +44,7 @@ function withNumberedIds(told: readonly Told[]): readonly unknown[] {
     text = JSON.stringify(replies)
       .replaceAll(/\b[a-z]{1,3}_[\w-]{8,}/g, numbered)
       .replaceAll(/\d{4}-\d\d-\d\dT[\d:.]+Z/g, 'a time')
-  return z.array(z.unknown()).parse(JSON.parse(text))
+  return Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(JSON.parse(text))
 }
 async function sameOverBoth(story: Story): Promise<readonly Told[]> {
   const over = async (door: Door): Promise<readonly Told[]> => story(door(await agentOf(team.boss)), door),

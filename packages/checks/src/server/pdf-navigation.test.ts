@@ -1,7 +1,7 @@
-import { actionClient, actions, isRefusal, type OfficeActionClient } from '@office/core'
+import { readAs, actionClient, actions, isRefusal, type OfficeActionClient } from '@office/core'
 import { pdfPages } from '@office/server'
 import { expect, it, vi } from 'vitest'
-import { z } from 'zod'
+import { Result, Schema } from 'effect'
 import { sent } from './changed-in-office.ts'
 import { withInstalledClient } from './installed-client.ts'
 import { mixedPdf } from './mixed-pdf.cases.ts'
@@ -13,19 +13,19 @@ const action = 'pdf.navigate'
 const view = { page: 1, zoom: 1 }
 const start = { action, step: 'start', revision: 0, view } as const
 const target = { page: 1, zoom: 2, position: { x: 20, y: 30 }, anchor: { x: 44, y: 71 } }
-const screen = z.object({
-  page: z.int(),
-  zoom: z.number(),
-  canBack: z.boolean(),
-  canForward: z.boolean(),
-  frame: z.object({ x: z.number(), y: z.number(), width: z.number(), height: z.number() }),
-  matrix: z.array(z.number()),
-  inverse: z.array(z.number()),
+const screen = Schema.Struct({
+  page: Schema.Int,
+  zoom: Schema.Finite,
+  canBack: Schema.Boolean,
+  canForward: Schema.Boolean,
+  frame: Schema.Struct({ x: Schema.Finite, y: Schema.Finite, width: Schema.Finite, height: Schema.Finite }),
+  matrix: Schema.Array(Schema.Finite),
+  inverse: Schema.Array(Schema.Finite),
 })
 
 it('T12 validates private PDF navigation alongside explicit deck consent [cap:ACTION-SESSION] [cap:PD-03]', () => {
   const accepts = (command: unknown) =>
-    actions.session.input.safeParse({ id: 'a_1', changeId: 'g1-go', command }).success
+    Result.isSuccess(readAs(actions.session.input, { id: 'a_1', changeId: 'g1-go', command }))
   expect(accepts(start)).toBe(true)
   const set = { action, step: 'set', session: 's_1', sequence: 1, view: target }
   expect(accepts(set)).toBe(true)
@@ -79,18 +79,20 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', via: (origin: string) =>
     const outline = good(await client.act('fetch', { id, what: 'outline' }))
     const note = outline.notes?.find((text) => text.includes(action))
     expect(typeof note).toBe('string')
-    const text = z.string().parse(note)
-    const example = z.object({ command: z.unknown() }).parse(JSON.parse(text.slice(text.indexOf('{'))))
+    const text = Schema.decodeUnknownSync(Schema.String)(note)
+    const example = Schema.decodeUnknownSync(Schema.Struct({ command: Schema.Unknown }))(
+      JSON.parse(text.slice(text.indexOf('{'))),
+    )
     record('session discovery', start, example.command)
     const ask = (command: unknown, who = client, changeId = editor.changeId()) =>
-      who.act('session', actions.session.input.parse({ id, changeId, command }))
+      who.act('session', Schema.decodeUnknownSync(actions.session.input)({ id, changeId, command }))
     const active = good(await ask(example.command))
     const session = active.session
     const inspect = { action, step: 'inspect', session }
     const set = { action, step: 'set', session, sequence: 1, view: target }
     const once = editor.changeId()
     const moved = good(await ask(set, client, once))
-    const frame = screen.parse(moved.screen)
+    const frame = Schema.decodeUnknownSync(screen)(moved.screen)
     record(
       'rotated anchor',
       {
@@ -134,7 +136,7 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', via: (origin: string) =>
     )
     const position = async (step: string, sequence?: number) => {
       const result = good(await ask({ action, step, session, ...(sequence === undefined ? {} : { sequence }) }))
-      const { page, zoom, canBack, canForward } = screen.parse(result.screen)
+      const { page, zoom, canBack, canForward } = Schema.decodeUnknownSync(screen)(result.screen)
       return [result.sequence, page, zoom, canBack, canForward]
     }
     record('poll current page', [3, 2, 1, true, false], await position('poll'))

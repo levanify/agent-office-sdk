@@ -1,15 +1,20 @@
 import type { Page } from 'playwright-core'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { agentOf, idIn } from '../server/test-office.ts'
 import { until } from './hands.ts'
 import { Site } from './site.ts'
 
 const source = '{\n\t"rate": 3,  \n\n  "paid": true\n}  '
-const run = z.object({ from: z.int(), to: z.int(), font: z.string(), colour: z.string().optional() })
-const snapshot = z.object({
-  revision: z.int(),
-  objects: z.tuple([z.object({ id: z.string(), text: z.string(), runs: z.array(run) })]),
+const run = Schema.Struct({
+  from: Schema.Int,
+  to: Schema.Int,
+  font: Schema.String,
+  colour: Schema.optional(Schema.String),
+})
+const snapshot = Schema.Struct({
+  revision: Schema.Int,
+  objects: Schema.Tuple([Schema.Struct({ id: Schema.String, text: Schema.String, runs: Schema.Array(run) })]),
 })
 
 async function sample(page: Page) {
@@ -40,7 +45,7 @@ it('W08 pastes, copies and restyles one indented code sample without replacing a
       const {
         revision,
         objects: [entry],
-      } = snapshot.parse(await agent.read(id, { what: 'object', place: 'paragraph 1' }))
+      } = Schema.decodeUnknownSync(snapshot)(await agent.read(id, { what: 'object', place: 'paragraph 1' }))
       return { revision, ...entry }
     }
     const before = await inspect()

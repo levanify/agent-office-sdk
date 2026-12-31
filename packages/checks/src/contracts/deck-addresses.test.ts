@@ -1,15 +1,15 @@
-import { actions } from '@office/core'
+import { jsonSchema, readAs, actions } from '@office/core'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Result, Schema } from 'effect'
 
 it('T01 A04 tells an agent how to inspect a slide before editing it [cap:ACTION-FETCH]', () => {
-  const schema = z.object({
-    properties: z.object({
-      place: z.object({ description: z.string() }),
-      what: z.object({ enum: z.array(z.string()) }),
+  const schema = Schema.Struct({
+    properties: Schema.Struct({
+      place: Schema.Struct({ description: Schema.String }),
+      what: Schema.Struct({ enum: Schema.Array(Schema.String) }),
     }),
   })
-  const { place, what } = schema.parse(z.toJSONSchema(actions.fetch.input, { unrepresentable: 'any' })).properties
+  const { place, what } = Schema.decodeUnknownSync(schema)(jsonSchema(actions.fetch.input)).properties
   expect(what.enum).toContain('object')
   expect(place.description).toContain('Revenue!A1:F20')
   expect(place.description).toContain('spreadsheet history')
@@ -22,6 +22,6 @@ it('T01 A04 tells an agent how to inspect a slide before editing it [cap:ACTION-
     'Text format of Slide 1/Title 1',
   ]) {
     expect(place.description).toContain(example)
-    expect(actions.fetch.input.safeParse({ id: 'deck', what: 'object', place: example }).success).toBe(true)
+    expect(Result.isSuccess(readAs(actions.fetch.input, { id: 'deck', what: 'object', place: example }))).toBe(true)
   }
 })

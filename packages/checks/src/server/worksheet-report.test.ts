@@ -6,7 +6,6 @@ import {
   type Refusal,
   type actions,
 } from '@office/core'
-import type { z } from 'zod'
 import { workbooks } from '@office/sheet'
 import { expect, it } from 'vitest'
 import { openFiles, sheetWith } from './changed-in-office.ts'
@@ -39,7 +38,7 @@ it('T12 previews a named worksheet report privately and applies repeated submiss
       readonly prepareReport?: (
         caller: OfficeActionClient,
         input: typeof report & { readonly mode: 'preview' | 'apply'; readonly changeId: string },
-      ) => Promise<PreparedAction<z.output<typeof actions.edit.reply> | Refusal> | Refusal>
+      ) => Promise<PreparedAction<typeof actions.edit.reply.Type | Refusal> | Refusal>
     } = workbooks
     const prepare = sdk.prepareReport
     expect(prepare).toBeDefined()

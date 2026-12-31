@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { overHttp } from '../server/over-http.ts'
 import { agentOf, idIn, listIn } from '../server/test-office.ts'
 import { until } from './hands.ts'
@@ -25,7 +25,7 @@ it('D06 changes the object that is chosen now after a panel was opened for anoth
       box('Slide 2', 'Three', 40),
     ])
     const comments = async () =>
-      listIn(await boss.do('fetch', { id, what: 'comments' }), 'comments', z.object({ place: z.string() })).map(
+      listIn(await boss.do('fetch', { id, what: 'comments' }), 'comments', Schema.Struct({ place: Schema.String })).map(
         (c) => c.place,
       )
     const { page } = await site.as(boss, '/files/' + id, { width: 1440, height: 900 })
@@ -77,7 +77,11 @@ it('D06 D04 changes the object on the copied slide, shows the action it has now 
       const found = listIn(
         await http.do('fetch', { id, what: 'object', place }),
         'objects',
-        z.object({ shapePath: z.object({ contours: z.array(z.object({ vertices: z.array(z.unknown()) })) }) }),
+        Schema.Struct({
+          shapePath: Schema.Struct({
+            contours: Schema.Array(Schema.Struct({ vertices: Schema.Array(Schema.Unknown) })),
+          }),
+        }),
       )
       return found[0]?.shapePath.contours[0]?.vertices.length
     }

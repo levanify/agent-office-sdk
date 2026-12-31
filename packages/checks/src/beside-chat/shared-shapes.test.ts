@@ -1,6 +1,6 @@
 import type { Page } from 'playwright-core'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { placesOf } from '../server/shape-places.ts'
 import { agentOf, good, idIn, joins } from '../server/test-office.ts'
 import { until } from './hands.ts'
@@ -58,13 +58,13 @@ it('E01 D08 moves a shape on the slide while an agent selects another and both k
     await strip.getByRole('option', { name: 'Slide 1', exact: true }).click({ timeout: 8000 })
     await strip.press('ArrowRight')
     await page.keyboard.press('Tab')
-    const Reply = z.object({
-      session: z.string().optional(),
-      selection: z.string().optional(),
-      people: z.array(z.object({ selection: z.string().optional() })).optional(),
+    const Reply = Schema.Struct({
+      session: Schema.optional(Schema.String),
+      selection: Schema.optional(Schema.String),
+      people: Schema.optional(Schema.Array(Schema.Struct({ selection: Schema.optional(Schema.String) }))),
     })
     const send = async (command: object) =>
-      Reply.parse(await agent.send('session', { id, changeId: agent.changeId(), command }))
+      Schema.decodeUnknownSync(Reply)(await agent.send('session', { id, changeId: agent.changeId(), command }))
     const revision = Number((await agent.do('fetch', { id, what: 'outline' }))['revision'])
     expect(await outlined(page, colour)).toBe(-1)
     const { session, selection } = await send({ action: 'join', baseRevision: revision, selection: 'Slide 1/Two' })

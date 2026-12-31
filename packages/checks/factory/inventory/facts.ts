@@ -1,11 +1,12 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { giving } from '@office/core'
 import { record, type Claim } from '../expanded/assess.ts'
 import { discover } from '../runtime/discovery.ts'
 import type { Facts, Proof } from './entry.ts'
 
-const Specification = z.looseObject({ id: z.string(), purpose: z.string() }),
+const Specification = giving({ id: Schema.String, purpose: Schema.String }),
   provesOf = new Map<string, Proof['basic']>([
     ['behavior', 'works'],
     ['persist', 'saved'],
@@ -33,20 +34,16 @@ export function markersIn(repository: string): ReadonlyMap<string, readonly stri
 }
 export function factsOf(repository: string): Facts {
   const read = (name: string): unknown =>
-    z.unknown().parse(JSON.parse(readFileSync(join(repository, 'docs/coverage', name), 'utf8')))
+    Schema.decodeUnknownSync(Schema.Unknown)(JSON.parse(readFileSync(join(repository, 'docs/coverage', name), 'utf8')))
   const claims = new Map(
-      record
-        .array()
-        .parse(read('claims.json'))
-        .map((claim) => [claim.id, claim]),
+      Schema.decodeUnknownSync(Schema.Array(record))(read('claims.json')).map((claim) => [claim.id, claim]),
     ),
     marked = markersIn(repository),
     ids = new Set([...claims.keys(), ...marked.keys()])
   return {
     marked,
     names: new Map(
-      Specification.array()
-        .parse(read('specifications.json'))
+      Schema.decodeUnknownSync(Schema.Array(Specification))(read('specifications.json'))
         .filter(({ id }) => claims.has(id))
         .map(({ id, purpose }) => [id, purpose]),
     ),

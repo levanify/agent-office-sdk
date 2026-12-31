@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises'
 import { fileKindForName, isRefusal } from '@office/core'
 import { textOfBytes, unpackFiles } from '@office/ooxml'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { cellsIn, given, sent, sheetWith } from '../server/changed-in-office.ts'
 import { overHttp } from '../server/over-http.ts'
 import { askMcp, overMcp } from '../server/over-mcp.ts'
@@ -10,13 +10,15 @@ import { agentOf, company, idIn, joins, numberIn } from '../server/test-office.t
 import { WorkingAgent } from '../server/working-agent.ts'
 import { Site } from './site.ts'
 
-const Tools = z.object({
-  result: z.object({
-    tools: z.array(
-      z.object({
-        name: z.string(),
-        inputSchema: z.object({
-          properties: z.object({ format: z.object({ enum: z.array(z.string()).optional() }).optional() }),
+const Tools = Schema.Struct({
+  result: Schema.Struct({
+    tools: Schema.Array(
+      Schema.Struct({
+        name: Schema.String,
+        inputSchema: Schema.Struct({
+          properties: Schema.Struct({
+            format: Schema.optional(Schema.Struct({ enum: Schema.optional(Schema.Array(Schema.String)) })),
+          }),
         }),
       }),
     ),
@@ -34,7 +36,8 @@ it('T14 F01 U10 exchanges a workbook with review, replay and historical access o
     const id = await sheetWith(boss, 'Invoice', [[5, 6, '=A1*B1']], shared)
     const revision = numberIn(await boss.read(id)),
       request = { id, format: 'ods' }
-    const tools = Tools.parse((await askMcp(site.address, auth.key, 'tools/list')).json).result.tools
+    const tools = Schema.decodeUnknownSync(Tools)((await askMcp(site.address, auth.key, 'tools/list')).json).result
+      .tools
     expect(tools.find((t) => t.name === 'download')?.inputSchema.properties.format?.enum).toContain('ods')
     expect(fileKindForName('Example.ODS')).toBe('spreadsheet')
     const result = await http.send('download', request)

@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { ArtifactId, isRefusal, type Role } from '@office/core'
 import {
   changed,
@@ -24,7 +25,7 @@ import { slideText, withSlide } from './known-decks.ts'
 import { oldFile } from './ppt-file.ts'
 
 const start = filled().save(),
-  source = ArtifactId.parse('a_1')
+  source = Schema.decodeUnknownSync(ArtifactId)('a_1')
 const all = (bytes: Uint8Array): string => {
   const file = OfficePackage.open(bytes)
   return file.paths.map((path) => `${path}\n${textOfBytes(file.bytes(path) ?? new Uint8Array())}`).join('\n')

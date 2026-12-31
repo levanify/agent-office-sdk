@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { sheetWith } from '../server/changed-in-office.ts'
 import { saved, until } from './hands.ts'
 import { Site } from './site.ts'
@@ -32,9 +32,11 @@ it('S19 pastes clipboard values, formulas and styles independently through the w
     ])
     const { page } = await site.as(boss, '/files/' + id, { width: 1500, height: 920 })
     const grid = page.locator('.ao-grid-scroll')
-    const cell = z.object({ value: z.number(), shown: z.string(), formula: z.string().optional() })
+    const cell = Schema.Struct({ value: Schema.Finite, shown: Schema.String, formula: Schema.optional(Schema.String) })
     const read = async () =>
-      z.array(z.array(cell)).parse((await boss.read(id, { place: 'Sheet1!B2' }))['cells'])[0]?.[0]
+      Schema.decodeUnknownSync(Schema.Array(Schema.Array(cell)))(
+        (await boss.read(id, { place: 'Sheet1!B2' }))['cells'],
+      )[0]?.[0]
     await page.getByRole('grid').waitFor()
     await saved(page)
     const paste = async (what: string) => {

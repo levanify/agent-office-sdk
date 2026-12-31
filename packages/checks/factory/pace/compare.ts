@@ -1,7 +1,7 @@
-import { z } from 'zod'
+import { Schema } from 'effect'
 
-export const Measured = z.record(z.string(), z.number())
-export type Measured = z.infer<typeof Measured>
+export const Measured = Schema.Record(Schema.String, Schema.Finite)
+export type Measured = typeof Measured.Type
 export interface Difference {
   readonly what: string
   readonly before: number

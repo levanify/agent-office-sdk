@@ -1,6 +1,6 @@
 import { actionClient, isRefusal, type OfficeActionClient } from '@office/core'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { openFiles } from './changed-in-office.ts'
 import { withInstalledClient } from './installed-client.ts'
 import { overHttp } from './over-http.ts'
@@ -8,7 +8,9 @@ import { askMcp, overMcp } from './over-mcp.ts'
 import { agentOf, company, good, idIn, joins, type Caller } from './test-office.ts'
 
 type Connect = (agent: Caller, origin: string) => OfficeActionClient
-const checkbox = z.object({ properties: z.object({ checked: z.object({ type: z.literal('boolean') }) }) })
+const checkbox = Schema.Struct({
+  properties: Schema.Struct({ checked: Schema.Struct({ type: Schema.Literal('boolean') }) }),
+})
 async function compare(surface: 'sdk' | 'http' | 'mcp', connect: Connect) {
   const files = await openFiles()
   try {
@@ -43,7 +45,10 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: Connect) {
     record(
       'discover completion',
       { permission: 'allowed', checked: 'boolean' },
-      { permission: edit?.permission, checked: checkbox.parse(edit?.schema).properties.checked.type },
+      {
+        permission: edit?.permission,
+        checked: Schema.decodeUnknownSync(checkbox)(edit?.schema).properties.checked.type,
+      },
     )
     const read = async (place: string, who = client) => {
       const reply = good(await who.act('fetch', { id, what: 'object', place }))
@@ -115,7 +120,9 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: Connect) {
     if (surface === 'mcp') {
       const restricted = await agentOf(boss, true)
       const reply = await askMcp(origin, restricted.key, 'tools/list')
-      const list = z.object({ result: z.object({ tools: z.array(z.object({ name: z.string() })) }) }).parse(reply.json)
+      const list = Schema.decodeUnknownSync(
+        Schema.Struct({ result: Schema.Struct({ tools: Schema.Array(Schema.Struct({ name: Schema.String })) }) }),
+      )(reply.json)
       expect(list.result.tools.map((t) => t.name)).not.toContain('edit')
     }
     const reader = await agentOf(await joins(files.office, files.acme, 'viewer', 'viewer')),

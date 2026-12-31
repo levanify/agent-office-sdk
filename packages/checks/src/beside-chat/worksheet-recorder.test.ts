@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { sheetWith } from '../server/changed-in-office.ts'
 import { saved, until } from './hands.ts'
 import { Site } from './site.ts'
@@ -29,10 +29,9 @@ it('S07 records ordinary toolbar changes, inspects the translated cells and reve
     const { page } = await site.as(boss, '/files/' + id, { width: 1550, height: 920 })
     const grid = page.locator('.ao-grid-scroll')
     const read = async () =>
-      z
-        .array(z.array(z.object({ value: z.number(), shown: z.string().optional() })))
-        .parse((await boss.read(id, { place: 'Sheet1!A2:B2' }))['cells'])[0]
-        ?.map((c) => c.shown ?? String(c.value))
+      Schema.decodeUnknownSync(
+        Schema.Array(Schema.Array(Schema.Struct({ value: Schema.Finite, shown: Schema.optional(Schema.String) }))),
+      )((await boss.read(id, { place: 'Sheet1!A2:B2' }))['cells'])[0]?.map((c) => c.shown ?? String(c.value))
     await page.getByRole('grid').waitFor()
     await saved(page)
     await grid.click({ position: { x: 55, y: 30 } })
@@ -46,7 +45,7 @@ it('S07 records ordinary toolbar changes, inspects the translated cells and reve
     await page.getByRole('button', { name: 'Stop recording' }).click()
     const field = page.getByLabel('Formatting steps')
     const sequence = await field.inputValue()
-    expect(z.unknown().parse(JSON.parse(sequence))).toEqual([
+    expect(Schema.decodeUnknownSync(Schema.Unknown)(JSON.parse(sequence))).toEqual([
       { edit: 'setStyle', range: 'A1', numberFormat: '0%' },
       { edit: 'setStyle', range: 'B1', numberFormat: '#,##0.00' },
     ])

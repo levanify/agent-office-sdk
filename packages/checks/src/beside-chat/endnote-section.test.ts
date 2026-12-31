@@ -1,17 +1,17 @@
 import { ownList } from '@office/server'
 import { isRefusal } from '@office/core'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { agentOf, idIn } from '../server/test-office.ts'
 import { until } from './hands.ts'
 import { Site } from './site.ts'
 
-const info = z.object({
-  objects: z.tuple([
-    z.object({
-      id: z.string(),
-      text: z.string(),
-      documentNote: z.object({ label: z.string(), placement: z.string(), reference: z.string() }),
+const info = Schema.Struct({
+  objects: Schema.Tuple([
+    Schema.Struct({
+      id: Schema.String,
+      text: Schema.String,
+      documentNote: Schema.Struct({ label: Schema.String, placement: Schema.String, reference: Schema.String }),
     }),
   ]),
 })
@@ -28,7 +28,7 @@ it('W05 edits a Word endnote in the panel, changes its printed label, then reope
     const read = async () => {
       const result = await agent.send('fetch', { id, what: 'object', place: 'endnote 1' })
       if (isRefusal(result) && result.refused === 'invalid') return []
-      const entry = info.parse(result).objects[0]
+      const entry = Schema.decodeUnknownSync(info)(result).objects[0]
       return [entry.text.trim(), entry.documentNote.label, entry.documentNote.placement]
     }
     const { page } = await site.as(boss, '/files/' + id, { width: 1600, height: 980 })
@@ -63,16 +63,19 @@ it('W05 edits a Word endnote in the panel, changes its printed label, then reope
     expect(await body.inputValue(limit)).toContain('Preliminary')
     await button('Endnote IV').click(limit)
     await box('Endnote').waitFor(limit)
-    const entry = info.parse(await agent.send('fetch', { id, what: 'object', place: 'endnote 1' })).objects[0]
+    const entry = Schema.decodeUnknownSync(info)(await agent.send('fetch', { id, what: 'object', place: 'endnote 1' }))
+      .objects[0]
     const place = () => new URL(page.url()).searchParams.get('place') ?? ''
     await until(async () => place(), 'endnote 1', 8)
-    expect(info.parse(await agent.send('fetch', { id, what: 'object', place: place() })).objects[0].id).toBe(entry.id)
+    expect(
+      Schema.decodeUnknownSync(info)(await agent.send('fetch', { id, what: 'object', place: place() })).objects[0].id,
+    ).toBe(entry.id)
     await button('Go to mark').click(limit)
     await box('Document').waitFor(limit)
     await until(async () => place(), 'paragraph 1', 8)
-    const at = z
-      .object({ objects: z.tuple([z.object({ id: z.string() })]) })
-      .parse(await agent.send('fetch', { id, what: 'object', place: place() }))
+    const at = Schema.decodeUnknownSync(
+      Schema.Struct({ objects: Schema.Tuple([Schema.Struct({ id: Schema.String })]) }),
+    )(await agent.send('fetch', { id, what: 'object', place: place() }))
     expect(at.objects[0].id).toBe(entry.documentNote.reference)
     await body.fill('Audited', limit)
     await button('Save endnote').click(limit)

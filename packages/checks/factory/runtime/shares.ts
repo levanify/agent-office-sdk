@@ -1,16 +1,18 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { elementsOf, readXml, type Element } from '@office/ooxml'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { missingCases, type Inventory } from './inventory.ts'
 import { InvalidRun, successfulRun } from './junit.ts'
 
 export type Seconds = Readonly<Record<string, number>>
 const secondsOfAnUnknownFile = 1,
   longestStart = 10,
-  Known = z.record(z.string(), z.number().nonnegative())
+  Known = Schema.Record(Schema.String, Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0)))
 export const knownSeconds = (repository: string): Seconds =>
-  Known.parse(JSON.parse(readFileSync(join(repository, 'packages/checks/factory/runtime/seconds.json'), 'utf8')))
+  Schema.decodeUnknownSync(Known)(
+    JSON.parse(readFileSync(join(repository, 'packages/checks/factory/runtime/seconds.json'), 'utf8')),
+  )
 const casesIn = (node: Element): number =>
   elementsOf(node).reduce(
     (sum, child) => sum + (child.name === 'testcase' ? Number(child.attributes['time'] ?? 0) : casesIn(child)),

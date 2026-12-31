@@ -1,7 +1,8 @@
 import { link, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { parseArgs } from 'node:util'
-import { z } from 'zod'
+import { Result, Schema } from 'effect'
+import { readAs } from '@office/core'
 import { run } from './closed/programs.ts'
 import { cleanBuild, identities, measureSeeds, unchanged } from './release/model-trials.ts'
 import { keepsFolder } from './gate/before.ts'
@@ -21,7 +22,7 @@ for (const [index, option] of args.entries()) {
 }
 const { values } = parseArgs({ args, options: { chains: { type: 'string' }, workers: { type: 'string' } } })
 const workers = Number(values.workers ?? 1)
-if (!workerCount.safeParse(workers).success) throw Error(workerError)
+if (Result.isFailure(readAs(workerCount, workers))) throw Error(workerError)
 const size = Number(values.chains ?? 0)
 if (!Number.isSafeInteger(size) || size < 0) throw new Error('Choose a nonnegative number of model chains')
 const build = await cleanBuild(),
@@ -30,10 +31,10 @@ const build = await cleanBuild(),
 await mkdir(folder, { recursive: true, mode: 0o700 })
 const batches: unknown[] = []
 for (const name of (await readdir(folder)).filter((file) => file.endsWith('.json')).sort()) {
-  batches.push(z.json().parse(JSON.parse(await readFile(join(folder, name), 'utf8'))))
+  batches.push(Schema.decodeUnknownSync(Schema.Json)(JSON.parse(await readFile(join(folder, name), 'utf8'))))
 }
 const previous = modelCounts(build, models, batches)
-async function measure(header: z.infer<typeof comparison>) {
+async function measure(header: typeof comparison.Type) {
   const parts = modelPartitions(header, workers)
   const replies = await Promise.allSettled(
     parts.map(async (seeds, index) => {
@@ -49,7 +50,7 @@ async function measure(header: z.infer<typeof comparison>) {
         const message = /N02 comparison failed at seed \d+ on model \d+/.exec(child.out)?.[0]
         throw Error(message ?? 'N02 comparison worker failed for partition ' + String(index + 1))
       }
-      return checkedPartition(request, z.json().parse(JSON.parse(child.out)))
+      return checkedPartition(request, Schema.decodeUnknownSync(Schema.Json)(JSON.parse(child.out)))
     }),
   )
   return orderedModelBatch(

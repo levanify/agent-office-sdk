@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { given, importCopy } from '../server/changed-in-office.ts'
 import { overHttp } from '../server/over-http.ts'
 import { overMcp } from '../server/over-mcp.ts'
@@ -49,17 +49,20 @@ it('D09 A07 selects table ranges and preserves a split across remote insertions,
       await range.press('Enter')
     }
     const read = { id, what: 'object', place: table }
-    const tableGrid = z.object({
-      rows: z.array(z.object({ id: z.string() })),
-      columns: z.array(z.object({ id: z.string() })),
-      spans: z.array(z.string()),
+    const tableGrid = Schema.Struct({
+      rows: Schema.Array(Schema.Struct({ id: Schema.String })),
+      columns: Schema.Array(Schema.Struct({ id: Schema.String })),
+      spans: Schema.Array(Schema.String),
     })
-    const grid = async () => listIn(await mcp.do('fetch', read), 'objects', z.object({ tableGrid }))[0]?.tableGrid
+    const grid = async () => listIn(await mcp.do('fetch', read), 'objects', Schema.Struct({ tableGrid }))[0]?.tableGrid
     const inspect = async (cell: string) =>
       listIn(
         await http.do('fetch', { ...read, place: table + '/' + cell }),
         'objects',
-        z.object({ text: z.string(), tableCell: z.object({ owner: z.string(), covered: z.boolean() }) }),
+        Schema.Struct({
+          text: Schema.String,
+          tableCell: Schema.Struct({ owner: Schema.String, covered: Schema.Boolean }),
+        }),
       )[0]
     const before = await grid()
     await choose('B2')

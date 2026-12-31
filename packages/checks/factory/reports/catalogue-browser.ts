@@ -1,5 +1,5 @@
 import { Lifetime } from '@office/draw/editor'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { feature, type Feature } from './feature-record.ts'
 function mount() {
   const lifetime = new Lifetime()
@@ -18,7 +18,9 @@ function mount() {
     if (target === null) throw Error('Unknown control ' + id)
     return target
   }
-  const [revision, rows] = z.tuple([z.string(), z.array(feature)]).parse(JSON.parse(get('snapshot').textContent))
+  const [revision, rows] = Schema.decodeUnknownSync(Schema.Tuple([Schema.String, Schema.Array(feature)]))(
+    JSON.parse(get('snapshot').textContent),
+  )
   function make<K extends keyof HTMLElementTagNameMap>(tag: K, value = '', style = '') {
     const node = document.createElement(tag)
     node.textContent = value

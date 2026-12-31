@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { given, importCopy } from '../server/changed-in-office.ts'
 import { overHttp } from '../server/over-http.ts'
 import { overMcp } from '../server/over-mcp.ts'
@@ -41,10 +41,15 @@ it('D04 A07 cuts a hole, inserts and moves vertices in Format with matching HTTP
     const subtract = button('Subtract')
     expect(await subtract.count()).toBe(1)
     const read = { id, what: 'object', place }
-    const shapePath = z.object({
-      contours: z.array(z.object({ hole: z.boolean(), vertices: z.array(z.object({ x: z.number(), y: z.number() })) })),
+    const shapePath = Schema.Struct({
+      contours: Schema.Array(
+        Schema.Struct({
+          hole: Schema.Boolean,
+          vertices: Schema.Array(Schema.Struct({ x: Schema.Finite, y: Schema.Finite })),
+        }),
+      ),
     })
-    const see = async () => listIn(await mcp.do('fetch', read), 'objects', z.object({ shapePath }))[0]?.shapePath
+    const see = async () => listIn(await mcp.do('fetch', read), 'objects', Schema.Struct({ shapePath }))[0]?.shapePath
     await page.getByLabel(/^Other shape/).selectOption({ label: 'Opening' })
     await subtract.click()
     await until(async () => (await see())?.contours.length, 2, 10)

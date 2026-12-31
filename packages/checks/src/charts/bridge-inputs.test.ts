@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { Address, ArtifactId, isRefusal, type Context } from '@office/core'
 import { chartReply, shelfContext } from '@office/draw'
 import { emptyWorkbook, sheet, valueAt } from '@office/sheet'
@@ -24,7 +25,12 @@ function linkedBridge(table = false, turn: readonly object[] = [convert], names?
     const v = valueAt(book, address)
     return v === undefined
       ? undefined
-      : { ...v, address: Address.parse(address), artifact: ArtifactId.parse(id), revision: 1 }
+      : {
+          ...v,
+          address: Schema.decodeUnknownSync(Address)(address),
+          artifact: Schema.decodeUnknownSync(ArtifactId)(id),
+          revision: 1,
+        }
   }
   const data = table
     ? { artifact: 'a_model', range: 'Sheet1!A1:B6' }

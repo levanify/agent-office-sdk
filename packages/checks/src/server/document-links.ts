@@ -1,5 +1,5 @@
 import { expect } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { good, idIn, type Caller, type Company } from './test-office.ts'
 import { send } from './reading-artifacts.ts'
 export const report = async (acme: Company, who: Caller, title: string): Promise<string> => {
@@ -59,9 +59,9 @@ export async function judgeDocumentLinks(acme: Company): Promise<void> {
     ]),
   )
   const states = async (): Promise<readonly string[]> =>
-    z
-      .array(z.object({ place: z.string(), from: z.string(), state: z.string() }))
-      .parse((await acme.boss.do('fetch', { id, what: 'trace' }))['sources'])
+    Schema.decodeUnknownSync(
+      Schema.Array(Schema.Struct({ place: Schema.String, from: Schema.String, state: Schema.String })),
+    )((await acme.boss.do('fetch', { id, what: 'trace' }))['sources'])
       .filter((s) => s.from.includes('Two numbers'))
       .map((s) => `${s.place}: ${s.from.split(' in ')[0] ?? ''} ${s.state}`)
       .sort()

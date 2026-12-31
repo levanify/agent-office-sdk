@@ -1,6 +1,6 @@
 import { availableParallelism, loadavg } from 'node:os'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { agentOf, company, whomOf, idIn, joins, listIn, type Caller, type Company } from '../server/test-office.ts'
 import { realOffice, type RealOffice } from '../access/office-with-real-files.ts'
 import { fill, titles } from './filled-office.ts'
@@ -8,8 +8,13 @@ import { questions, type Question } from './finance-questions.ts'
 import { addManyFiles } from './many-files.ts'
 import { moreQuestions } from './more-questions.ts'
 
-const Hit = z.object({ id: z.string(), title: z.string(), place: z.string().optional(), text: z.string().optional() })
-type Hit = z.infer<typeof Hit>
+const Hit = Schema.Struct({
+  id: Schema.String,
+  title: Schema.String,
+  place: Schema.optional(Schema.String),
+  text: Schema.optional(Schema.String),
+})
+type Hit = typeof Hit.Type
 const isRight = ({ finds }: Question, hit: Hit): boolean =>
   finds.some(
     ([name, kind, text]) =>

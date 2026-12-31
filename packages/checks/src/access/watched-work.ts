@@ -1,21 +1,22 @@
 import { Buffer } from 'node:buffer'
 import { connect, createServer } from 'node:net'
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { byDefault } from '@office/core'
 
-const Statement = z.object({ 'Query Text': z.string(), Plan: z.unknown() })
-const Node = z.object({
-  'Node Type': z.string(),
-  'Relation Name': z.string().optional(),
-  'Index Name': z.string().optional(),
-  'Function Name': z.string().optional(),
-  'CTE Name': z.string().optional(),
-  'Parent Relationship': z.string().optional(),
-  'Actual Rows': z.number().default(0),
-  'Actual Loops': z.number().default(0),
-  'Rows Removed by Filter': z.number().default(0),
-  'Rows Removed by Join Filter': z.number().default(0),
-  'Rows Removed by Index Recheck': z.number().default(0),
-  Plans: z.array(z.unknown()).default([]),
+const Statement = Schema.Struct({ 'Query Text': Schema.String, Plan: Schema.Unknown })
+const Node = Schema.Struct({
+  'Node Type': Schema.String,
+  'Relation Name': Schema.optional(Schema.String),
+  'Index Name': Schema.optional(Schema.String),
+  'Function Name': Schema.optional(Schema.String),
+  'CTE Name': Schema.optional(Schema.String),
+  'Parent Relationship': Schema.optional(Schema.String),
+  'Actual Rows': byDefault(Schema.Finite, 0),
+  'Actual Loops': byDefault(Schema.Finite, 0),
+  'Rows Removed by Filter': byDefault(Schema.Finite, 0),
+  'Rows Removed by Join Filter': byDefault(Schema.Finite, 0),
+  'Rows Removed by Index Recheck': byDefault(Schema.Finite, 0),
+  Plans: byDefault(Schema.Array(Schema.Unknown), []),
 })
 export interface Step {
   readonly does: string
@@ -27,7 +28,7 @@ export interface Asked {
   readonly steps: readonly Step[]
 }
 const stepsOf = (plan: unknown): readonly Step[] => {
-  const its = Node.parse(plan),
+  const its = Schema.decodeUnknownSync(Node)(plan),
     times = its['Actual Loops'],
     each =
       its['Actual Rows'] +
@@ -105,7 +106,7 @@ export async function watchedWire(owner: string): Promise<WatchedWire> {
         const plan =
           kind === 'N' && kept.asksForPeople ? /plan:\s*(\{[^]*\})/.exec(messageIn(body) ?? '')?.[1] : undefined
         if (plan !== undefined) {
-          const { 'Query Text': text, Plan } = Statement.parse(JSON.parse(plan))
+          const { 'Query Text': text, Plan } = Schema.decodeUnknownSync(Statement)(JSON.parse(plan))
           heard.add({ text: text.replace(/\s+/g, ' '), steps: stepsOf(Plan) })
         }
         read = ends
@@ -117,7 +118,7 @@ export async function watchedWire(owner: string): Promise<WatchedWire> {
   await new Promise<void>((done) => {
     server.listen(0, '127.0.0.1', done)
   })
-  const { port } = z.object({ port: z.number() }).parse(server.address()),
+  const { port } = Schema.decodeUnknownSync(Schema.Struct({ port: Schema.Finite }))(server.address()),
     through = new URL(owner)
   through.hostname = '127.0.0.1'
   through.port = String(port)

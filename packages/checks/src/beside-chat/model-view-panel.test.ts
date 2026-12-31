@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { given, importCopy } from '../server/changed-in-office.ts'
 import { overHttp } from '../server/over-http.ts'
 import { overMcp } from '../server/over-mcp.ts'
@@ -45,14 +45,14 @@ it('D10 A07 previews a 3D mesh in Format and reopens an independently rotated ag
     await insert.click()
     const place = 'Slide 1/Model 1'
     const read = { id, what: 'object', place }
-    const model3d = z.object({
-      format: z.string(),
-      fallback: z.string(),
-      asset: z.unknown(),
-      rotation: z.object({ x: z.number(), y: z.number(), z: z.number() }),
-      camera: z.object({ distance: z.number(), fieldOfView: z.number() }),
+    const model3d = Schema.Struct({
+      format: Schema.String,
+      fallback: Schema.String,
+      asset: Schema.Unknown,
+      rotation: Schema.Struct({ x: Schema.Finite, y: Schema.Finite, z: Schema.Finite }),
+      camera: Schema.Struct({ distance: Schema.Finite, fieldOfView: Schema.Finite }),
     })
-    const see = async () => listIn(await mcp.do('fetch', read), 'objects', z.object({ model3d }))[0]?.model3d
+    const see = async () => listIn(await mcp.do('fetch', read), 'objects', Schema.Struct({ model3d }))[0]?.model3d
     const field = async (label: RegExp, value: number) => {
       const entry = page.getByLabel(label)
       await entry.fill(String(value))

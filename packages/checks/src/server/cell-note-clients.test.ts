@@ -1,7 +1,7 @@
-import { actionClient, isRefusal, type OfficeActionClient } from '@office/core'
+import { taking, actionClient, isRefusal, type OfficeActionClient } from '@office/core'
 import { joinedTypes } from '@office/server'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { sheetWith } from './changed-in-office.ts'
 import { withInstalledClient } from './installed-client.ts'
 import { overHttp } from './over-http.ts'
@@ -10,11 +10,11 @@ import { agentOf, company, good, idIn, joins, makePlace, openOffice, type Caller
 
 const cell = 'Sheet1!A1'
 const text = 'Price before freight'
-const note = z.strictObject({ edit: z.literal('setNote'), cell: z.string(), text: z.string() })
-const identity = z.object({
-  id: z.string().min(1),
-  place: z.literal(cell),
-  cell: z.object({ value: z.number(), note: z.string().optional() }),
+const note = taking({ edit: Schema.Literal('setNote'), cell: Schema.String, text: Schema.String })
+const identity = Schema.Struct({
+  id: Schema.String.check(Schema.isMinLength(1)),
+  place: Schema.Literal(cell),
+  cell: Schema.Struct({ value: Schema.Finite, note: Schema.optional(Schema.String) }),
 })
 type Connect = (who: Caller) => OfficeActionClient
 type Observation = {
@@ -48,10 +48,13 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: (origin: string
     const discover = good(await sdk.act('fetch', detail))
     const command = discover.operations?.[0]
     if (command === undefined || discover.operations?.length !== 1) throw Error('Expected one note command')
-    const example = note.parse(command.example)
-    const schema = z
-      .object({ required: z.array(z.string()), properties: z.object({ cell: z.object({}), text: z.object({}) }) })
-      .parse(command.schema)
+    const example = Schema.decodeUnknownSync(note)(command.example)
+    const schema = Schema.decodeUnknownSync(
+      Schema.Struct({
+        required: Schema.Array(Schema.String),
+        properties: Schema.Struct({ cell: Schema.Struct({}), text: Schema.Struct({}) }),
+      }),
+    )(command.schema)
     expect(command.does).toContain('addComment')
     record(
       'discover note command',
@@ -75,7 +78,7 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: (origin: string
       },
     )
     const before = good(await sdk.act('fetch', ask))
-    const [initial] = z.tuple([identity]).parse(before.objects)
+    const [initial] = Schema.decodeUnknownSync(Schema.Tuple([identity]))(before.objects)
     record('inspect before adding', { revision: 2, value: 37 }, { revision: before.revision, ...initial.cell })
     const basis = (changeId: string, read: typeof before) => ({
       id,
@@ -97,7 +100,7 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: (origin: string
     const connected = client(back)
     const current = async (operation: string, revision: number, expected: string | null) => {
       const reply = good(await connected.act('fetch', ask))
-      const [item] = z.tuple([identity]).parse(reply.objects)
+      const [item] = Schema.decodeUnknownSync(Schema.Tuple([identity]))(reply.objects)
       record(
         operation,
         { revision, sameCell: true, value: 37, note: expected },
@@ -134,7 +137,7 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: (origin: string
       const permissions = good(await limited.act('fetch', detail))
       const read = good(await limited.act('fetch', ask))
       expect(JSON.stringify(read)).not.toContain(text)
-      const [hidden] = z.tuple([identity]).parse(read.objects)
+      const [hidden] = Schema.decodeUnknownSync(Schema.Tuple([identity]))(read.objects)
       record(
         role + ' note visibility',
         { permission: 'denied', cell: { value: 37 } },

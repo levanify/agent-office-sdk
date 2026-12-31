@@ -1,6 +1,6 @@
 import { actionClient, actions, isRefusal, type OfficeActionClient } from '@office/core'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { openFiles } from './changed-in-office.ts'
 import { placesOf } from './shape-places.ts'
 import { withInstalledClient } from './installed-client.ts'
@@ -45,7 +45,7 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: Connect) {
       first = connect(agent, origin),
       second = connect(peer, origin)
     const ask = async (command: object, client = first, who = agent, changeId = who.changeId()) =>
-      client.act('session', actions.session.input.parse({ id, changeId, command }))
+      client.act('session', Schema.decodeUnknownSync(actions.session.input)({ id, changeId, command }))
     const refused = async (command: object, client = first, who = agent) => {
       const reply = await ask(command, client, who)
       return isRefusal(reply) ? reply.refused : reply.status
@@ -55,7 +55,9 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: Connect) {
         ? reply.refused
         : [reply.status, reply.sequence, reply.revision, reply.selection, reply.people?.map((p) => p.selection)]
     const revision = async () =>
-      z.object({ revision: z.number() }).parse(await boss.do('fetch', { id, what: 'outline' })).revision
+      Schema.decodeUnknownSync(Schema.Struct({ revision: Schema.Finite }))(
+        await boss.do('fetch', { id, what: 'outline' }),
+      ).revision
     const base = await revision()
 
     const key = agent.changeId(),

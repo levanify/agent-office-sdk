@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { openFiles } from './changed-in-office.ts'
 import { withInstalledClient } from './installed-client.ts'
 import { agentOf, good, idIn, joins } from './test-office.ts'
@@ -41,7 +41,9 @@ it('W04 T13 finds word breaks in the installed section command and disables dict
       expect(summary(await outline())).toEqual(summary(before))
       const viewer = connect(await agentOf(await joins(files.office, files.acme, 'reader', 'viewer')))
       const basis = good(await viewer.act('fetch', { id, what: 'outline' }))
-      const properties = z.object({ properties: z.record(z.string(), z.unknown()) }).parse(operation?.schema).properties
+      const properties = Schema.decodeUnknownSync(
+        Schema.Struct({ properties: Schema.Record(Schema.String, Schema.Unknown) }),
+      )(operation?.schema).properties
       const rows = [
         {
           surface: 'sdk',

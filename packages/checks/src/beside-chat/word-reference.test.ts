@@ -1,6 +1,6 @@
 import { ownList } from '@office/server'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { agentOf, idIn, numberIn } from '../server/test-office.ts'
 import { until } from './hands.ts'
 import { Site } from './site.ts'
@@ -18,10 +18,13 @@ it('W09 inserts a live reference to bookmarked words and follows a renamed desti
       { edit: 'bookmark', at: 'paragraph 2', name: 'Sales', part: { find: 'sales' } },
     ])
     const agent = await agentOf(boss)
-    const result = z.object({ text: z.array(z.object({ text: z.string() })) })
+    const result = Schema.Struct({ text: Schema.Array(Schema.Struct({ text: Schema.String })) })
     const read = async () => {
       const reply = await agent.read(id, { what: 'content' })
-      return { version: numberIn(reply), text: result.parse(reply).text[0]?.text.replace('Read', '') }
+      return {
+        version: numberIn(reply),
+        text: Schema.decodeUnknownSync(result)(reply).text[0]?.text.replace('Read', ''),
+      }
     }
     const { page } = await site.as(boss, '/files/' + id, { width: 1600, height: 980 })
     const limit = { timeout: 8000 }

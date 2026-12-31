@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { idIn, joins, listIn } from '../server/test-office.ts'
 import { until } from './hands.ts'
 import { Site } from './site.ts'
@@ -17,13 +17,13 @@ it('U10 P05 replies as a commenter after a sentence splits and resolves and reop
       listIn(
         await boss.read(id, { what: 'comments' }),
         'comments',
-        z.object({
-          id: z.string(),
-          replyTo: z.string().optional(),
-          by: z.string(),
-          open: z.boolean(),
-          place: z.string(),
-          text: z.string(),
+        Schema.Struct({
+          id: Schema.String,
+          replyTo: Schema.optional(Schema.String),
+          by: Schema.String,
+          open: Schema.Boolean,
+          place: Schema.String,
+          text: Schema.String,
         }),
       )
     const [root] = await inspect()

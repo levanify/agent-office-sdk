@@ -2,19 +2,24 @@ import { execFile } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { compareAnswers } from './engine-comparison.ts'
 
-const Report = z.object({
-  first: z.string(),
-  engines: z.array(
-    z.object({ engine: z.string(), answers: z.number(), differs: z.array(z.string()), print: z.string() }),
+const Report = Schema.Struct({
+  first: Schema.String,
+  engines: Schema.Array(
+    Schema.Struct({
+      engine: Schema.String,
+      answers: Schema.Finite,
+      differs: Schema.Array(Schema.String),
+      print: Schema.String,
+    }),
   ),
-  missing: z.array(z.string()),
+  missing: Schema.Array(Schema.String),
 })
 
 describe('the same workbook in every engine', () => {
-  let report: z.infer<typeof Report>
+  let report: typeof Report.Type
   beforeAll(async () => {
     const { stdout } = await promisify(execFile)(
       process.execPath,
@@ -26,7 +31,7 @@ describe('the same workbook in every engine', () => {
       ],
       { maxBuffer: 100_000_000 },
     )
-    report = Report.parse(JSON.parse(stdout))
+    report = Schema.decodeUnknownSync(Report)(JSON.parse(stdout))
     process.stdout.write(stdout)
   }, 240_000)
   it('N15 Chrome, the engine of Safari where the computer has it, and Node give the same answers to the last bit, and write numbers the same', () => {

@@ -1,16 +1,17 @@
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { giving } from '@office/core'
 import { textsOf } from '../server/changed-in-office.ts'
 import { agentOf, idIn } from '../server/test-office.ts'
 import { until } from './hands.ts'
 import { Site } from './site.ts'
 
-const Reply = z.object({
-  objects: z.tuple([
-    z.object({
-      id: z.string(),
-      documentParagraph: z.looseObject({ lines: z.record(z.string(), z.unknown()).optional() }),
-      lineNumbers: z.record(z.string(), z.unknown()).optional(),
+const Reply = Schema.Struct({
+  objects: Schema.Tuple([
+    Schema.Struct({
+      id: Schema.String,
+      documentParagraph: giving({ lines: Schema.optional(Schema.Record(Schema.String, Schema.Unknown)) }),
+      lineNumbers: Schema.optional(Schema.Record(Schema.String, Schema.Unknown)),
     }),
   ]),
 })
@@ -23,7 +24,8 @@ it('W01 W04 W05 frames one paragraph, keeps it whole over pages and numbers its 
     const id = idIn(await boss.do('create', { type: 'document', title: 'House rules' }))
     await boss.edit(id, [{ edit: 'insertBlocks', where: 'end', blocks: words.map((paragraph) => ({ paragraph })) }])
     const agent = await agentOf(boss)
-    const read = async (place: string) => Reply.parse(await agent.read(id, { what: 'object', place })).objects[0]
+    const read = async (place: string) =>
+      Schema.decodeUnknownSync(Reply)(await agent.read(id, { what: 'object', place })).objects[0]
     const target = (await read('paragraph 2')).id,
       beside = [(await read('paragraph 1')).id, (await read('paragraph 3')).id],
       untouched = await Promise.all(beside.map(async (at) => (await read(at)).documentParagraph))

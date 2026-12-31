@@ -1,10 +1,10 @@
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { agentOf, idIn } from '../server/test-office.ts'
 import { until } from './hands.ts'
 import { Site } from './site.ts'
 
-const info = z.object({ objects: z.tuple([z.object({ id: z.string(), text: z.string() })]) })
+const info = Schema.Struct({ objects: Schema.Tuple([Schema.Struct({ id: Schema.String, text: Schema.String })]) })
 it('W03 follows the selected cell as its row and column move in the table panel [cap:DO-29]', async () => {
   const site = await Site.open()
   try {
@@ -24,7 +24,8 @@ it('W03 follows the selected cell as its row and column move in the table panel 
       },
     ])
     const agent = await agentOf(boss)
-    const read = async (place: string) => info.parse(await agent.read(id, { what: 'object', place })).objects[0]
+    const read = async (place: string) =>
+      Schema.decodeUnknownSync(info)(await agent.read(id, { what: 'object', place })).objects[0]
     const target = await read('table 1 B3')
     const paragraph = await read('table 1 B3 paragraph 1')
     const { page } = await site.as(boss, '/files/' + id + '?place=' + paragraph.id, { width: 1600, height: 900 })

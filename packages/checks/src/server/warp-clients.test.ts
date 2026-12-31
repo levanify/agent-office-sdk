@@ -2,7 +2,7 @@ import { actionClient, isRefusal, type OfficeActionClient } from '@office/core'
 import { joinedTypes } from '@office/server'
 import type { DeckEdit } from '@office/deck'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { withInstalledClient } from './installed-client.ts'
 import { overHttp } from './over-http.ts'
 import { overMcp } from './over-mcp.ts'
@@ -34,9 +34,11 @@ const style = {
 } satisfies DeckEdit
 const revise = { edit: 'setText', at: target, text: 'Revised forecast' } satisfies DeckEdit
 const commands = [create, style, revise]
-const format = z.object({
-  text: z.string(),
-  display: z.object({ warp: z.union([z.literal('none'), z.object({ preset: z.string(), bend: z.number() })]) }),
+const format = Schema.Struct({
+  text: Schema.String,
+  display: Schema.Struct({
+    warp: Schema.Union([Schema.Literal('none'), Schema.Struct({ preset: Schema.String, bend: Schema.Finite })]),
+  }),
 })
 async function compare(surface: 'sdk' | 'http' | 'mcp', connect: (origin: string) => Connect) {
   const types = await joinedTypes(new URL('../../../draw/fonts/', import.meta.url))
@@ -65,7 +67,9 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: (origin: string
     const detail = (edit: string) => ({ id, what: 'capabilities', place: 'deck.' + edit }) as const
     for (const change of commands) {
       const command = good(await sdk.act('fetch', detail(change.edit))).operations?.[0]
-      const fields = z.object({ properties: z.record(z.string(), z.unknown()) }).parse(command?.schema)
+      const fields = Schema.decodeUnknownSync(
+        Schema.Struct({ properties: Schema.Record(Schema.String, Schema.Unknown) }),
+      )(command?.schema)
       if (change.edit !== 'setText')
         record(
           'discover warp presets in ' + change.edit,
@@ -96,7 +100,7 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: (origin: string
       expected: readonly (string | number)[],
     ) => {
       const answer = good(await connection.act('fetch', query))
-      const data = format.parse(JSON.parse(answer.objects?.[0]?.text ?? 'null'))
+      const data = Schema.decodeUnknownSync(format)(JSON.parse(answer.objects?.[0]?.text ?? 'null'))
       record(operation, expected, [
         data.text,
         ...(data.display.warp === 'none' ? ['none'] : [data.display.warp.preset, data.display.warp.bend]),

@@ -1,18 +1,18 @@
 import { once } from 'node:events'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { createServer } from '@office/server'
 import { notes } from './notes-served.ts'
 import { founded, somePeople } from './test-office.ts'
 
-const Wish = z.object({
-  owner: z.string(),
-  password: z.string(),
-  files: z.string(),
-  server: z.string(),
-  leaseSeconds: z.number(),
+const Wish = Schema.Struct({
+  owner: Schema.String,
+  password: Schema.String,
+  files: Schema.String,
+  server: Schema.String,
+  leaseSeconds: Schema.Finite,
 })
-const [said] = z.array(z.unknown()).parse(await once(process, 'message')),
-  { owner, password, ...wish } = Wish.parse(said)
+const [said] = Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(await once(process, 'message')),
+  { owner, password, ...wish } = Schema.decodeUnknownSync(Wish)(said)
 const people = somePeople()
 founded(people, 'acme')
 const office = createServer({

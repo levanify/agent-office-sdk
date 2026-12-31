@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import {
   letterAt,
   LinkCard,
@@ -89,7 +90,9 @@ async function cutsThePictureOfCells(): Promise<unknown> {
       {
         ask: (action, input, reply) => {
           asked.push(action, input)
-          return Promise.resolve(reply.parse({ picture: drawn.toDataURL('image/png').split(',')[1] }))
+          return Promise.resolve(
+            Schema.decodeUnknownSync(reply)({ picture: drawn.toDataURL('image/png').split(',')[1] }),
+          )
         },
         sendFile: ({ name }) => Promise.resolve(name),
       },

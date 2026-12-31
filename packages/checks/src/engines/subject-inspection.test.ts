@@ -1,9 +1,9 @@
-import { actions, isRefusal, type Refusal } from '@office/core'
+import { readAs, actions, isRefusal, type Refusal } from '@office/core'
 import { documents } from '@office/doc'
 import { shelfContext } from '@office/draw'
 import { child, childrenOf, element, OfficePackage, withChildren } from '@office/ooxml'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Result, Schema } from 'effect'
 function done<T>(v: T | Refusal): T {
   if (isRefusal(v)) throw Error(v.message)
   return v
@@ -24,18 +24,21 @@ it('W06 T12 exposes subject mark identities, sorting and destination links throu
     done(file.edit([mark]))
     const marked = done(file.read()).text
     expect(marked?.[0]).toMatchObject({ text: 'First', subjectMarks: [{ levels }] })
-    const link = z.object({ subjectMarks: z.array(z.object({ name: z.string() })) }).parse(marked?.[0])
-      .subjectMarks[0]?.name
+    const link = Schema.decodeUnknownSync(
+      Schema.Struct({ subjectMarks: Schema.Array(Schema.Struct({ name: Schema.String })) }),
+    )(marked?.[0]).subjectMarks[0]?.name
     expect(link).toMatch(/^_Idx/)
     expect(marked?.[2]).toMatchObject({ subjectCollation: 'sv' })
     expect(marked?.[3]).toMatchObject({ subjectEntry: { label: 'Income › Retail', destinations: [link] } })
     expect(done(file.read({ what: 'object', place: 'paragraph 1' })).objects?.[0]).toMatchObject({
       subjectMarks: [{ levels, name: link }],
     })
-    const { objects, text } = actions.fetch.reply.shape
+    const { objects, text } = actions.fetch.reply.schema.fields
     for (const schema of [text, objects]) {
-      expect(schema.safeParse(marked).success).toBe(true)
-      expect(schema.safeParse([{ ...marked?.[0], subjectMarks: [{ levels: [], name: link }] }]).success).toBe(false)
+      expect(Result.isSuccess(readAs(schema, marked))).toBe(true)
+      expect(Result.isSuccess(readAs(schema, [{ ...marked?.[0], subjectMarks: [{ levels: [], name: link }] }]))).toBe(
+        false,
+      )
     }
     const revision = file.revision
     for (const failure of [

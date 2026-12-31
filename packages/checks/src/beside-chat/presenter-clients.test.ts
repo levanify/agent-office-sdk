@@ -1,7 +1,6 @@
 import { actionClient, isRefusal, type OfficeActionClient, type presentationControl } from '@office/core'
 import { notesOf, readDeck, type DeckEdit } from '@office/deck'
 import { expect, it } from 'vitest'
-import type { z } from 'zod'
 import { given } from '../server/changed-in-office.ts'
 import { agentOf, idIn, joins, good, type Caller } from '../server/test-office.ts'
 import { withInstalledClient } from '../server/installed-client.ts'
@@ -148,7 +147,7 @@ async function compare(surface: Surface, connect: (origin: string) => Connection
     denied('other editor has no consent', 'not_allowed', await inspect(other, client(other)))
     const send = async (
       label: string,
-      control: z.input<typeof presentationControl>,
+      control: typeof presentationControl.Encoded,
       status: 'active' | 'rejected',
       slide: string,
       black: boolean,

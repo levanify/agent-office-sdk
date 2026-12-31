@@ -1,6 +1,6 @@
 import { OfficePackage } from '@office/ooxml'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { openFiles, sent } from './changed-in-office.ts'
 import { everyEditOf, look, takesBack } from './every-edit-among-people.ts'
 import { overHttp } from './over-http.ts'
@@ -28,9 +28,9 @@ const newer: ReadonlySet<string> = new Set([
   'setSlideSize',
   'setTheme',
 ])
-const Address = z.object({ url: z.string() })
+const Address = Schema.Struct({ url: Schema.String })
 async function partsOf(who: Caller, id: string): Promise<{ readonly file: Uint8Array; readonly parts: object }> {
-  const { url } = Address.parse(await who.do('download', { id, format: 'office' })),
+  const { url } = Schema.decodeUnknownSync(Address)(await who.do('download', { id, format: 'office' })),
     file = new Uint8Array(await (await fetch(url)).arrayBuffer()),
     pack = OfficePackage.open(file)
   return {

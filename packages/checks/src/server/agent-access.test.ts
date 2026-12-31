@@ -1,6 +1,7 @@
 import type { Office } from '@office/server'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { giving } from '@office/core'
 import { Browser, type Page } from './browser.ts'
 import { LivePerson, overTheWire } from './live-person.ts'
 import {
@@ -23,7 +24,7 @@ import {
 } from './test-office.ts'
 
 const line = (text: string) => [{ edit: 'insertLine', after: 'start', line: { text } }]
-const Results = z.object({ results: z.array(z.looseObject({ id: z.string() })) })
+const Results = Schema.Struct({ results: Schema.Array(giving({ id: Schema.String })) })
 
 describe('people, groups, organisations and agents of Agent Access', () => {
   let place: Place, office: Office, origin: string, acme: Company, rival: Company, ben: Caller, mia: Caller
@@ -54,11 +55,11 @@ describe('people, groups, organisations and agents of Agent Access', () => {
   const sees = async (who: Caller, id: string): Promise<boolean> =>
     !('refused' in (await who.send('fetch', { id, what: 'content' })))
   const found = async (who: Caller, query: string): Promise<readonly string[]> => [
-    ...new Set(Results.parse(await who.do('search', { query })).results.map(({ id }) => id)),
+    ...new Set(Schema.decodeUnknownSync(Results)(await who.do('search', { query })).results.map(({ id }) => id)),
   ]
   const opens = async (who: Caller, id: string): Promise<LivePerson> => {
     const answer = await new Browser(origin).post('/v1/ticket', {}, who.shows),
-      { ticket } = z.object({ ticket: z.string() }).parse(answer.json),
+      { ticket } = Schema.decodeUnknownSync(Schema.Struct({ ticket: Schema.String }))(answer.json),
       live = new LivePerson((hear) => overTheWire(`${origin.replace('http', 'ws')}/live`, hear))
     live.say({ kind: 'hello', id, ticket })
     await live.next('welcome')

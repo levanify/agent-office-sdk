@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { actions, atLeast } from '@office/core'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { Browser, type Page } from '../server/browser.ts'
 import type { Caller } from '../server/test-office.ts'
 import { coveredByActions, reading, routes, writing, type Own, type Sent } from './door-cases.ts'
@@ -60,11 +60,13 @@ describe('every door, tried with the IDs of files that somebody may not open', (
         : [name, await lookAt(who, made)]
     }
     const lookAt = async (who: Caller | undefined, made: object): Promise<Own> => {
-      const { id, request, seen } = z.object({ id: z.string(), request: z.string(), seen: z.string() }).parse(made),
+      const { id, request, seen } = Schema.decodeUnknownSync(
+          Schema.Struct({ id: Schema.String, request: Schema.String, seen: Schema.String }),
+        )(made),
         key = who?.key ?? ''
-      const { myFiles } = z
-        .object({ myFiles: z.string() })
-        .parse((await new Browser(its.origin).get('/v1/me', headersOf(key))).json)
+      const { myFiles } = Schema.decodeUnknownSync(Schema.Struct({ myFiles: Schema.String }))(
+        (await new Browser(its.origin).get('/v1/me', headersOf(key))).json,
+      )
       return { file: id, workspace: myFiles, request, seen }
     }
     owns = new Map((await Promise.all([...all.insiders, ...all.outsiders].map(own))).filter((x) => x !== undefined))

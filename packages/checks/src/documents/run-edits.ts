@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { OpenArtifact, type Context, type RawEdit, Recorded } from '@office/core'
 import {
   changeFor,
@@ -97,7 +98,7 @@ export function runEdits(
   file.replay(recorded)
   if (!same(file.save(), after)) return finish(`Redo gave something else: ${difference(after, file.save())}`)
   const copy = new OpenArtifact<DocReader, Doc>(doc, start)
-  copy.replay(Recorded.parse(JSON.parse(JSON.stringify(recorded))))
+  copy.replay(Schema.decodeUnknownSync(Recorded)(JSON.parse(JSON.stringify(recorded))))
   if (!same(copy.save(), after))
     return finish(`On another copy it gave something else: ${difference(after, copy.save())}`)
   for (const role of ['viewer', 'commenter'] as const) {

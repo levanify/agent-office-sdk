@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { expect, it } from 'vitest'
 import { assess, record } from '../../factory/expanded/assess.ts'
 import { fingerprint } from '../../factory/expanded/catalog.ts'
@@ -43,14 +44,14 @@ async function begun() {
       errorsOf = (claims: string) =>
         assess({
           specs: [{ id, required: ['behavior'], parents: [] }],
-          claims: record.array().parse(JSON.parse(claims)),
+          claims: Schema.decodeUnknownSync(Schema.Array(record))(JSON.parse(claims)),
           files,
           changed: [source, file],
           titles,
           ran: undefined,
         }).errors,
       { text: now, was } = renewedClaims(evidence, files),
-      claims = record.array().parse(JSON.parse(now)),
+      claims = Schema.decodeUnknownSync(Schema.Array(record))(JSON.parse(now)),
       { paths, out } = await doubted({ repository: repo.folder, claims, corrected: [], out: nothing, files, was })
     return {
       same: now === evidence,

@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { agentOf, idIn } from '../server/test-office.ts'
 import { until } from './hands.ts'
 import { Site } from './site.ts'
@@ -27,9 +27,9 @@ it('W03 splits a full vertical and horizontal span in the table panel and restor
     ])
     const agent = await agentOf(boss)
     const read = async (place: string) =>
-      z
-        .object({ objects: z.array(z.object({ id: z.string(), text: z.string() })) })
-        .parse(await agent.read(id, { what: 'object', place: table + ' ' + place })).objects[0]
+      Schema.decodeUnknownSync(
+        Schema.Struct({ objects: Schema.Array(Schema.Struct({ id: Schema.String, text: Schema.String })) }),
+      )(await agent.read(id, { what: 'object', place: table + ' ' + place })).objects[0]
     const paragraph = await read('A2 paragraph 1')
     if (!paragraph) throw Error('Missing paragraph')
     const { page } = await site.as(boss, '/files/' + id + '?place=' + paragraph.id, { width: 1600, height: 900 })

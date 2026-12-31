@@ -97,7 +97,7 @@ const names = (n, list) =>
   !ts.isParameterDeclaration(n.parent)
 /** The functions that may make something at the top of a file, because what they make never changes. They are written in core/src/define, in server/src/store/db and in sheet/src/values/define-function.ts, and nowhere else. */
 const makers =
-  /^(define(Edit|EditLike|Inverse|Function|FolderEdit|States|Table|Type)|reads|readsParts|part|writes|finds|makes|undoes|personOnly|needsPerson|record|nonEmpty|someOf|lastingId|counting|listOf|told|lastingText|lastingNumber|trusted|taking|giving|word|forms|lazy|createContext|sql|given|defineTogether)$/
+  /^(define(Edit|EditLike|Inverse|Function|FolderEdit|States|Table|Type)|reads|readsParts|part|writes|finds|makes|undoes|personOnly|needsPerson|record|nonEmpty|someOf|lastingId|counting|listOf|told|oneBy|named|byDefault|turnedInto|madeFirst|address|isAddress|lastingText|lastingNumber|trusted|taking|giving|word|forms|lazy|createContext|sql|given|defineTogether)$/
 const camel = (s) => s.replace(/-(\w)/g, (_, c) => c.toUpperCase())
 
 /** Whether something runs each time a component draws, also inside a list function or in a small function that the drawing calls. */
@@ -153,7 +153,8 @@ export const rules = [
           ? 'Do not cast. Read outside data with a schema, or fix the type where it is made'
           : ts.isNonNullExpression(n)
             ? 'Do not use !. Handle the missing case'
-            : ts.isTypePredicateNode(n)
+            : ts.isTypePredicateNode(n) &&
+                !(ts.isCallExpression(n.parent.parent) && said(n.parent.parent.expression) === 'Schema.declare')
               ? 'Do not write your own type guard. Check a kind field, or use a schema'
               : names(n, ['eval']) ||
                   ((ts.isCallExpression(n) || ts.isNewExpression(n)) &&
@@ -163,7 +164,10 @@ export const rules = [
                     said(n).endsWith('.constructor')
                   ? 'This reaches what made a value, past every check on its name. Import what you need'
                   : calls(n, 'JSON.parse') &&
-                      !(ts.isCallExpression(n.parent) && /\.(safeParse|parse)$/.test(said(n.parent.expression)))
+                      !(
+                        ts.isCallExpression(n.parent) &&
+                        /^(readAs|Schema\.(decodeUnknown\w+|is)\(.*\))$/s.test(said(n.parent.expression))
+                      )
                     ? 'This could be anything. Pass it straight to a schema'
                     : ts.isCallExpression(n) &&
                         ts.isPropertyAccessExpression(n.expression) &&
@@ -190,7 +194,9 @@ export const rules = [
     right: [
       'export const f = (x: string) => x.length',
       'export const kinds = ["a", "b"] as const',
-      'export const f = (s: string) => Sheet.parse(JSON.parse(s))',
+      'export const f = (s: string) => readAs(Sheet, JSON.parse(s))',
+      'export const f = (s: string) => Schema.decodeUnknownSync(Sheet)(JSON.parse(s))',
+      'export const Handle = Schema.declare((x): x is Held => x instanceof Held)',
       "export const help = 'We never write @ts-expect-error'",
     ],
   },
@@ -630,7 +636,7 @@ export const rules = [
                 : undefined
             if (taken)
               return (taken.propertyName ?? taken.name).text === name &&
-                (/^(@office\/core|react|zod|drizzle-orm)$/.test(s.moduleSpecifier.text) ||
+                (/^(@office\/core|react|effect|drizzle-orm)$/.test(s.moduleSpecifier.text) ||
                   home.test(resolve(context.file, s.moduleSpecifier.text)))
                 ? name
                 : undefined
@@ -641,21 +647,24 @@ export const rules = [
         ts.isIdentifier(f)
           ? makers.test(f.text) && from(f.text) !== undefined
           : ts.isPropertyAccessExpression(f) &&
-            ((f.expression.getText() === 'z' && from('z') !== undefined) || f.getText() === 'Object.freeze')
+            ((f.expression.getText() === 'Schema' &&
+              from('Schema') !== undefined &&
+              !/^(de|en)code|^is$/.test(f.name.text)) ||
+              f.getText() === 'Object.freeze')
       const made = (x) =>
         ts.isCallExpression(x) &&
         x.arguments.every(safe) &&
         (isMaker(x.expression) ||
           (ts.isPropertyAccessExpression(x.expression) &&
-            ts.isIdentifier(x.expression.expression) &&
-            /^(optional|nullable|describe|default|meta|min|max|readonly|extend)$/.test(x.expression.name.text)) ||
+            /^\w+(\.\w+)*$/.test(said(x.expression.expression)) &&
+            /^(check|annotate|annotateKey|pipe)$/.test(x.expression.name.text)) ||
           ((ts.isCallExpression(x.expression) ||
             (ts.isPropertyAccessExpression(x.expression) && ts.isCallExpression(x.expression.expression))) &&
             made(ts.isCallExpression(x.expression) ? x.expression : x.expression.expression)))
       // One ID, read from a fixed text. What a schema makes of a list or an object could still be changed.
       const parsed = (x) =>
         ts.isCallExpression(x) &&
-        /^[A-Z]\w*\.parse$/.test(said(x.expression)) &&
+        /^Schema\.decode(Unknown)?Sync\([A-Z]\w*\)$/.test(said(x.expression)) &&
         x.arguments.length === 1 &&
         (isText(x.arguments[0]) || ts.isNumericLiteral(x.arguments[0]))
       // A pattern with g or y remembers where it stopped.
@@ -727,7 +736,7 @@ export const rules = [
       "import { makeCache as record } from './rows.ts'\nexport const cache = record()",
       "import { record } from './rows.ts'\nexport const cache = record()",
       "import { createContext } from 'react'\nexport const Leaked = createContext(new Map<string, number>())",
-      "import { z } from 'zod'\nexport const Name = z.custom({ seen: new Set<string>() })",
+      "import { Schema } from 'effect'\nexport const Name = Schema.Literal({ seen: new Set<string>() })",
       'const digits = /\\d+/g\nexport const f = (s: string) => digits.test(s)',
       'const word = /\\w+/iy\nexport const f = (s: string) => word.exec(s)',
       'const leaked = (() => new Map<string, number>())()\nexport const f = () => leaked',
@@ -740,7 +749,7 @@ export const rules = [
       'const shared = { m: new Map<string, number>() }.m\nexport const f = (k: string) => shared.get(k)',
       'const many = { list: [new Map()] }.list[0]\nexport const f = () => many',
       'const said = `${counter.next()}`\nexport const f = () => said',
-      'const rows = Rows.parse([])\nexport const f = () => rows',
+      'const rows = Schema.decodeUnknownSync(Rows)([])\nexport const f = () => rows',
       'const sizes: { a: number } = { a: 1 }\nexport const f = () => ++sizes.a',
     ],
     right: [
@@ -754,20 +763,21 @@ export const rules = [
       'export const sum: (list: readonly number[]) => number = (list) => list.length',
       'export const steps = [{ at: 1, go: () => 2 }, { at: 2, go: () => 3 }] as const',
       'export const insertRows = defineEdit<A>()({ name: "insertRows" })',
-      "export const deleteRows = defineEdit<A>()({ name: 'deleteRows', example: { rows: [RowId.parse('r_1')] } })",
+      "export const deleteRows = defineEdit<A>()({ name: 'deleteRows', example: { rows: [Schema.decodeUnknownSync(RowId)('r_1')] } })",
       'export const sizes: { readonly small: number } = { small: 1 }',
-      'export const Name = z.string().min(1).max(200)',
-      'export const Row = z.object({ id: z.string() })',
+      'export const Name = Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(200))',
+      'export const Tidy = Name.pipe(Schema.optional)',
+      'export const Row = Schema.Struct({ id: Schema.String })',
       'export const limit = 10 * 1024',
       'const digits = /^\\d+$/i\nexport const f = (s: string) => digits.test(s)',
       "import { defineType } from '@office/core'\nexport const sheet = defineType<Reader, Writer>()({ name: 'sheet', edits: [insertRows], open: () => read() })",
       [
         'packages/core/src/actions/search.ts',
-        "import { finds, record } from '../define/action.ts'\nexport const search = finds({ title: 'Search', input: record({ query: z.string() }) })",
+        "import { finds, record } from '../define/action.ts'\nexport const search = finds({ title: 'Search', input: record({ query: Schema.String }) })",
       ],
       [
         'packages/core/src/define/record.ts',
-        'export const record = (shape: Shape) => z.strictObject(shape).readonly()\nexport const Empty = record({})',
+        'export const record = (shape: Shape) => exactly(shape)\nexport const Empty = record({})',
       ],
       [
         'packages/sheet/src/formulas/maths/abs.ts',

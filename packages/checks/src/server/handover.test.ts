@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { giving } from '@office/core'
 import {
   chooses,
   choosesAll,
@@ -14,23 +15,23 @@ import { overMcp } from './over-mcp.ts'
 import { agentOf, whomOf, good, idIn, joins, listIn, saying, type Caller } from './test-office.ts'
 import { overHttp } from './over-http.ts'
 
-const Past = z.looseObject({
-  id: z.string(),
-  via: z.string(),
-  says: z.string(),
-  decisions: z
-    .array(
-      z.looseObject({
-        place: z.string(),
-        choice: z.string(),
-        choices: z.array(z.string()),
-        by: z.string(),
-        via: z.string(),
-        why: z.string().optional(),
-        handedOverBy: z.string().optional(),
+const Past = giving({
+  id: Schema.String,
+  via: Schema.String,
+  says: Schema.String,
+  decisions: Schema.optional(
+    Schema.Array(
+      giving({
+        place: Schema.String,
+        choice: Schema.String,
+        choices: Schema.Array(Schema.String),
+        by: Schema.String,
+        via: Schema.String,
+        why: Schema.optional(Schema.String),
+        handedOverBy: Schema.optional(Schema.String),
       }),
-    )
-    .optional(),
+    ),
+  ),
 })
 
 describe('letting an agent decide one merge', () => {

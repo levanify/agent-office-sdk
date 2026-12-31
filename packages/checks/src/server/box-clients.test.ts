@@ -3,7 +3,8 @@ import { deck } from '@office/deck'
 import { sheet } from '@office/sheet'
 import { OfficePackage } from '@office/ooxml'
 import { chartInFile } from '../charts/uploaded-chart.ts'
-import { actionClient, isRefusal, type OfficeActionClient } from '@office/core'
+import { Result } from 'effect'
+import { readAs, actionClient, isRefusal, type OfficeActionClient } from '@office/core'
 import { expect, it } from 'vitest'
 import { given, sheetWith, openFiles, type Files } from './changed-in-office.ts'
 import { withInstalledClient } from './installed-client.ts'
@@ -16,17 +17,17 @@ const reason = (answer: unknown) => (isRefusal(answer) ? answer.refused : undefi
 
 it('H14 keeps box snapshots out of otherwise valid slide and document chart commands [cap:SH-58] [cap:CMD-SPREADSHEET-ADD-CHART] [cap:CMD-DECK-ADD-CHART] [cap:CMD-DOCUMENT-ADD-CHART]', () => {
   for (const engine of [sheet, doc, deck]) {
-    const schema = engine.listed('addChart')?.input
+    const schema = engine.listed('addChart')?.input,
+      takes = (given: object): boolean => schema !== undefined && Result.isSuccess(readAs(schema, given))
     const standard = {
       ...(engine === doc ? { where: 'end' } : { on: engine === sheet ? 'Sheet1!D2' : 'Slide 1' }),
       kind: 'scatter',
       data: { points: [{ x: [1, 2], y: [8, 10] }] },
     }
-    expect(schema?.safeParse(standard).success).toBe(true)
-    expect(
-      schema?.safeParse({ ...standard, data: { series: [{ values: [1, 2, 3] }] }, snapshotBox: { median: 'exclude' } })
-        .success,
-    ).toBe(engine === sheet)
+    expect(takes(standard)).toBe(true)
+    expect(takes({ ...standard, data: { series: [{ values: [1, 2, 3] }] }, snapshotBox: { median: 'exclude' } })).toBe(
+      engine === sheet,
+    )
   }
 })
 async function compare(files: Files, writer: Caller, viewer: Caller, outsider: Caller, make: Connect) {

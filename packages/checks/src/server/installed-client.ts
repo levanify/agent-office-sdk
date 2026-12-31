@@ -6,7 +6,7 @@ import { dirname, join } from 'node:path'
 import { createInterface } from 'node:readline'
 import { promisify } from 'node:util'
 import { actionClient, isRefusal, type ActionName, type OfficeActionClient } from '@office/core'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import type { Caller } from './test-office.ts'
 
 const consumer = `import { actionClient, type ActionName, type OfficeActionClient } from '@office/core'
@@ -39,12 +39,12 @@ export async function withInstalledClient<T>(
   try {
     const core = join(import.meta.dirname, '../../../core')
     const dependency = await realpath(join(core, 'node_modules/zod'))
-    const pin = z
-      .object({ dependencies: z.object({ zod: z.string() }) })
-      .parse(JSON.parse(await readFile(join(core, 'package.json'), 'utf8')))
-    z.object({ name: z.literal('zod'), version: z.literal(pin.dependencies.zod) }).parse(
-      JSON.parse(await readFile(join(dependency, 'package.json'), 'utf8')),
+    const pin = Schema.decodeUnknownSync(Schema.Struct({ dependencies: Schema.Struct({ zod: Schema.String }) }))(
+      JSON.parse(await readFile(join(core, 'package.json'), 'utf8')),
     )
+    Schema.decodeUnknownSync(
+      Schema.Struct({ name: Schema.Literal('zod'), version: Schema.Literal(pin.dependencies.zod) }),
+    )(JSON.parse(await readFile(join(dependency, 'package.json'), 'utf8')))
     for (const [folder, archive] of [
       [core, 'core.tgz'],
       [dependency, 'zod.tgz'],
@@ -89,15 +89,19 @@ export async function withInstalledClient<T>(
         child.stdin.write(JSON.stringify({ name, input }) + '\n')
         const request = await lines.next()
         if (request.done) throw Error('Missing request from installed client')
-        const object = z.record(z.string(), z.unknown())
-        const { body } = z.object({ action: z.literal(name), body: object }).parse(JSON.parse(request.value))
+        const object = Schema.Record(Schema.String, Schema.Unknown)
+        const { body } = Schema.decodeUnknownSync(Schema.Struct({ action: Schema.Literal(name), body: object }))(
+          JSON.parse(request.value),
+        )
         const answer = await who.send(name, body)
         child.stdin.end(JSON.stringify(answer) + '\n')
         const reply = await lines.next()
         if (reply.done || (await stopped)[0] !== 0) throw Error('Missing reply from installed client')
-        const result = object.parse(JSON.parse(reply.value))
+        const result = Schema.decodeUnknownSync(object)(JSON.parse(reply.value))
         if (!isRefusal(answer)) return result
-        z.object({ refused: z.literal(answer.refused), message: z.literal(answer.message) }).parse(result)
+        Schema.decodeUnknownSync(
+          Schema.Struct({ refused: Schema.Literal(answer.refused), message: Schema.Literal(answer.message) }),
+        )(result)
         return answer
       } finally {
         output.close()

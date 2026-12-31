@@ -1,6 +1,6 @@
 import { OfficePackage } from '@office/ooxml'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { given } from '../server/changed-in-office.ts'
 import { holderOf, listIn } from '../server/test-office.ts'
 import { builtPage } from './built-pages.ts'
@@ -55,7 +55,11 @@ it('U01 H14 writes chat charts through an agent request and downloads native Exc
     await page.getByRole('button', { name: 'Send', exact: true }).click()
     await page.getByText('Ready', { exact: true }).first().waitFor({ timeout: 15000 })
     expect(requests).toMatchObject([{ model: 'gpt-6.2-sol', store: false }])
-    const items = listIn(await boss.do('search', {}), 'results', z.object({ id: z.string(), type: z.string() }))
+    const items = listIn(
+      await boss.do('search', {}),
+      'results',
+      Schema.Struct({ id: Schema.String, type: Schema.String }),
+    )
     const chartOf = async (id: string): Promise<string> => {
       const file = OfficePackage.open(await given(boss, id))
       return file.text(file.paths.find((path) => path.includes('/charts/chart') && path.endsWith('.xml')) ?? '') ?? ''

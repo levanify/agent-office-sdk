@@ -1,11 +1,12 @@
 import type { Reply } from '@office/server'
 import { expect } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { giving } from '@office/core'
 
-export const textEntry = z.looseObject({ place: z.string(), kind: z.string(), text: z.string() })
-const content = z.array(textEntry)
+export const textEntry = giving({ place: Schema.String, kind: Schema.String, text: Schema.String })
+const content = Schema.Array(textEntry)
 export function judgeUpdatedLinks(reply: Reply): void {
-  const items = content.parse(reply['text'])
+  const items = Schema.decodeUnknownSync(content)(reply['text'])
   const chart = items.filter((item) => item.kind === 'chart')
   expect(chart).toHaveLength(1)
   expect(chart[0]?.text.split('\n')).toContain('2025 | 777')

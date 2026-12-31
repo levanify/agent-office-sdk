@@ -4,7 +4,7 @@ import { doc } from '@office/doc'
 import { serve } from '@office/server'
 import { sheet } from '@office/sheet'
 import { it, expect } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
 import { openFiles, sheetWith } from './changed-in-office.ts'
 import { notesCore, setLine } from './notes-edits.ts'
 import type { Notes, NotesReader } from './notes-model.ts'
@@ -87,17 +87,20 @@ it('T12 exposes an added provider edit with an executable example and keeps priv
     const ask = { id, what: 'capabilities', place: 'document.setLine' }
     const editor = overMcp(agent, origin)
     const detail = good(await editor.send('fetch', ask))
-    const [command] = z
-      .array(
-        z.object({
-          name: z.literal('setLine'),
-          permission: z.literal('allowed'),
-          schema: z.object({ type: z.literal('object') }),
-          example: z.object({ edit: z.literal('setLine'), at: z.string(), to: z.object({ text: z.string() }) }),
+    const [command] = Schema.decodeUnknownSync(
+      Schema.Array(
+        Schema.Struct({
+          name: Schema.Literal('setLine'),
+          permission: Schema.Literal('allowed'),
+          schema: Schema.Struct({ type: Schema.Literal('object') }),
+          example: Schema.Struct({
+            edit: Schema.Literal('setLine'),
+            at: Schema.String,
+            to: Schema.Struct({ text: Schema.String }),
+          }),
         }),
-      )
-      .length(1)
-      .parse(detail['operations'])
+      ).check(Schema.isBetweenLength(1, 1)),
+    )(detail['operations'])
     if (command === undefined) throw Error('Missing provider example')
     const readOnly = overHttp(await agentOf(boss, true), origin).caller
     expect(await readOnly.do('fetch', ask)).toMatchObject({ operations: [{ permission: 'denied' }] })

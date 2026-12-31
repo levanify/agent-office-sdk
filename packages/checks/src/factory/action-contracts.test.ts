@@ -1,14 +1,14 @@
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { giving, taking } from '@office/core'
 import { original, specification } from '../../factory/expanded/catalog.ts'
 import { commands, drift } from '../../factory/expanded/commands.ts'
 import { ourRepository } from './small-repository.ts'
 
 it('C02 M04 retains original Office contracts separately from later revisions', async () => {
-  const old = z
-    .array(specification)
-    .parse(JSON.parse(await original(ourRepository, 'specifications.json')))
-    .filter((row) => row.family === 'Lifecycle')
+  const old = Schema.decodeUnknownSync(Schema.Array(specification))(
+    JSON.parse(await original(ourRepository, 'specifications.json')),
+  ).filter((row) => row.family === 'Lifecycle')
   const actual = commands().filter((row) => row.family === 'Lifecycle')
   const changes = drift(actual, old)
   expect(changes.map((message) => message.split(' ')[0]).sort((a, b) => (a ?? '').localeCompare(b ?? ''))).toEqual([
@@ -25,33 +25,42 @@ it('C02 M04 retains original Office contracts separately from later revisions', 
   ])
   const priorSession = old.find((row) => row.id === 'ACTION-SESSION')
   if (priorSession === undefined) throw Error('Missing base session')
-  const paired = z
-    .array(z.object({ id: z.string() }).passthrough())
-    .parse(JSON.parse(await original(ourRepository, 'navigation-action-revisions.json')))
-    .filter((row) => row.id === 'ACTION-SESSION')
+  const paired = Schema.decodeUnknownSync(Schema.Array(giving(Schema.Struct({ id: Schema.String }).fields)))(
+    JSON.parse(await original(ourRepository, 'navigation-action-revisions.json')),
+  ).filter((row) => row.id === 'ACTION-SESSION')
   expect(paired).toHaveLength(2)
   const wording = await original(ourRepository, 'navigation-wording-revisions.json')
   const navigation = evolve([priorSession], paired, [], wording)
   expect(navigation[0]?.purpose).toContain('pdf.navigate')
-  const folds = z
-    .array(z.object({ id: z.literal('ACTION-SESSION'), field: z.enum(['inputs', 'outputs']) }).passthrough())
-    .parse(JSON.parse(await original(ourRepository, 'folds-action-revisions.json')))
+  const folds = Schema.decodeUnknownSync(
+    Schema.Array(
+      giving(
+        Schema.Struct({ id: Schema.Literal('ACTION-SESSION'), field: Schema.Literals(['inputs', 'outputs']) }).fields,
+      ),
+    ),
+  )(JSON.parse(await original(ourRepository, 'folds-action-revisions.json')))
   expect(folds.map((change) => change.field).sort()).toEqual(['inputs', 'outputs'])
   const registered = evolve(navigation, folds, [], await original(ourRepository, 'folds-wording-revisions.json'))
   expect(registered[0]?.purpose).toContain('document.collapse')
-  const selections = z
-    .array(z.object({ id: z.string(), field: z.enum(['inputs', 'outputs']) }).passthrough())
-    .parse(JSON.parse(await original(ourRepository, 'designs-action-revisions.json')))
-    .filter((row) => row.id === 'ACTION-SESSION')
+  const selections = Schema.decodeUnknownSync(
+    Schema.Array(giving(Schema.Struct({ id: Schema.String, field: Schema.Literals(['inputs', 'outputs']) }).fields)),
+  )(JSON.parse(await original(ourRepository, 'designs-action-revisions.json'))).filter(
+    (row) => row.id === 'ACTION-SESSION',
+  )
   expect(selections.map((change) => change.field).sort()).toEqual(['inputs', 'outputs'])
   const shared = evolve(registered, selections, [], await original(ourRepository, 'designs-wording-revisions.json'))
   for (const purpose of ['document.collapse', 'pdf.navigate', 'presentation', 'spreadsheet selection'])
     expect(shared[0]?.purpose).toContain(purpose)
-  const dialect = z
-    .array(
-      z.strictObject({ id: z.string(), field: z.enum(['inputs', 'outputs']), prior: z.string(), current: z.string() }),
-    )
-    .parse(JSON.parse(await original(ourRepository, 'brainstorm-action-revisions.json')))
+  const dialect = Schema.decodeUnknownSync(
+    Schema.Array(
+      taking({
+        id: Schema.String,
+        field: Schema.Literals(['inputs', 'outputs']),
+        prior: Schema.String,
+        current: Schema.String,
+      }),
+    ),
+  )(JSON.parse(await original(ourRepository, 'brainstorm-action-revisions.json')))
   const live = dialect.filter((row) => row.id === 'ACTION-SESSION')
   expect(live.map((row) => row.field).sort()).toEqual(['inputs', 'outputs'])
   const privateBoards = evolve(shared, live, [], await original(ourRepository, 'brainstorm-wording-revisions.json'))
@@ -63,17 +72,24 @@ it('C02 M04 retains original Office contracts separately from later revisions', 
     'board.brainstorm',
   ])
     expect(privateBoards[0]?.purpose).toContain(purpose)
-  const rooms = z
-    .array(
-      z.strictObject({ id: z.string(), field: z.enum(['inputs', 'outputs']), prior: z.string(), current: z.string() }),
-    )
-    .parse(JSON.parse(await original(ourRepository, 'rooms-action-revisions.json')))
-    .filter((row) => row.id === 'ACTION-SESSION')
+  const rooms = Schema.decodeUnknownSync(
+    Schema.Array(
+      taking({
+        id: Schema.String,
+        field: Schema.Literals(['inputs', 'outputs']),
+        prior: Schema.String,
+        current: Schema.String,
+      }),
+    ),
+  )(JSON.parse(await original(ourRepository, 'rooms-action-revisions.json'))).filter(
+    (row) => row.id === 'ACTION-SESSION',
+  )
   expect(rooms.map((row) => row.field).sort()).toEqual(['inputs', 'outputs'])
-  const roomWording = z
-    .array(z.strictObject({ id: z.string(), prior: z.string(), current: z.string() }))
-    .parse(JSON.parse(await original(ourRepository, 'rooms-wording-revisions.json')))
-    .filter((row) => row.id === 'ACTION-SESSION')
+  const roomWording = Schema.decodeUnknownSync(
+    Schema.Array(taking({ id: Schema.String, prior: Schema.String, current: Schema.String })),
+  )(JSON.parse(await original(ourRepository, 'rooms-wording-revisions.json'))).filter(
+    (row) => row.id === 'ACTION-SESSION',
+  )
   expect(roomWording).toHaveLength(1)
   const breakout = evolve(privateBoards, rooms, [], roomWording)
   for (const purpose of [
@@ -100,14 +116,19 @@ it('C02 M04 retains original Office contracts separately from later revisions', 
     'board.breakout',
   ])
     expect(documents[0]?.purpose).toContain(purpose)
-  const release = z
-    .array(
-      z.strictObject({ id: z.string(), field: z.enum(['inputs', 'outputs']), prior: z.string(), current: z.string() }),
-    )
-    .parse(JSON.parse(await original(ourRepository, 'first-release-action-revisions.json')))
-  const words = z
-    .array(z.looseObject({ id: z.string() }))
-    .parse(JSON.parse(await original(ourRepository, 'first-release-wording-revisions.json')))
+  const release = Schema.decodeUnknownSync(
+    Schema.Array(
+      taking({
+        id: Schema.String,
+        field: Schema.Literals(['inputs', 'outputs']),
+        prior: Schema.String,
+        current: Schema.String,
+      }),
+    ),
+  )(JSON.parse(await original(ourRepository, 'first-release-action-revisions.json')))
+  const words = Schema.decodeUnknownSync(Schema.Array(giving({ id: Schema.String })))(
+    JSON.parse(await original(ourRepository, 'first-release-wording-revisions.json')),
+  )
   const released = (rows: Parameters<typeof evolve>[0], id: string) => {
     const changes = release.filter((row) => row.id === id)
     expect(changes.map((row) => row.field).sort()).toEqual(['inputs', 'outputs'])
@@ -118,9 +139,9 @@ it('C02 M04 retains original Office contracts separately from later revisions', 
       words.filter((row) => row.id === id),
     )
   }
-  const left = z
-      .array(z.looseObject({ id: z.string() }))
-      .parse(JSON.parse(await original(ourRepository, 'moved-out-action-revisions.json'))),
+  const left = Schema.decodeUnknownSync(Schema.Array(giving({ id: Schema.String })))(
+      JSON.parse(await original(ourRepository, 'moved-out-action-revisions.json')),
+    ),
     leftWords = await original(ourRepository, 'moved-out-wording-revisions.json')
   const withoutBoards = (rows: Parameters<typeof evolve>[0], id: string) =>
     evolve(
@@ -158,11 +179,16 @@ it('C02 M04 retains original Office contracts separately from later revisions', 
   expect(next?.inputs).toBe(
     'viewer request under schema 1ea06d1e36eadc19a2f11c7114e1646a5faa93040a6da29c599a7276012ef4c3',
   )
-  const workflows = z
-    .array(
-      z.strictObject({ id: z.string(), field: z.enum(['inputs', 'outputs']), prior: z.string(), current: z.string() }),
-    )
-    .parse(JSON.parse(await original(ourRepository, 'pdf-workflows-action-revisions.json')))
+  const workflows = Schema.decodeUnknownSync(
+    Schema.Array(
+      taking({
+        id: Schema.String,
+        field: Schema.Literals(['inputs', 'outputs']),
+        prior: Schema.String,
+        current: Schema.String,
+      }),
+    ),
+  )(JSON.parse(await original(ourRepository, 'pdf-workflows-action-revisions.json')))
   const download = workflows.filter((item) => item.id === 'ACTION-DOWNLOAD')
   expect(download.map((item) => item.field)).toEqual(['inputs', 'outputs'])
   const formats = evolve(delimited, download, [], await original(ourRepository, 'pdf-workflows-wording-revisions.json'))
@@ -171,11 +197,16 @@ it('C02 M04 retains original Office contracts separately from later revisions', 
   expect(extended?.inputs).toBe(
     'viewer request under schema acdd47de3f6d790900a36108ba03a4bd3883e26898857830c29831c4b2eb3166',
   )
-  const formatChanges = z
-    .array(
-      z.strictObject({ id: z.string(), field: z.enum(['inputs', 'outputs']), prior: z.string(), current: z.string() }),
-    )
-    .parse(JSON.parse(await original(ourRepository, 'page-xls-action-revisions.json')))
+  const formatChanges = Schema.decodeUnknownSync(
+    Schema.Array(
+      taking({
+        id: Schema.String,
+        field: Schema.Literals(['inputs', 'outputs']),
+        prior: Schema.String,
+        current: Schema.String,
+      }),
+    ),
+  )(JSON.parse(await original(ourRepository, 'page-xls-action-revisions.json')))
   const binary = formatChanges.filter((row) => row.id === 'ACTION-DOWNLOAD')
   expect(binary.map((r) => r.field)).toEqual(['inputs'])
   const legacy = evolve(formats, binary, [], await original(ourRepository, 'page-xls-wording-revisions.json')).find(
@@ -196,11 +227,16 @@ it('C02 M04 retains original Office contracts separately from later revisions', 
     'viewer request under schema 356dcf75c3f1d2f9306a3385861fcbe922dd9bf3a531d18b30110303f5aa3ba3',
   )
   expect(tableText[0]?.purpose).toBe(legacy.purpose)
-  const binaryBook = z
-    .array(
-      z.strictObject({ id: z.string(), field: z.enum(['inputs', 'outputs']), prior: z.string(), current: z.string() }),
-    )
-    .parse(JSON.parse(await original(ourRepository, 'binary-book-action-revisions.json')))
+  const binaryBook = Schema.decodeUnknownSync(
+    Schema.Array(
+      taking({
+        id: Schema.String,
+        field: Schema.Literals(['inputs', 'outputs']),
+        prior: Schema.String,
+        current: Schema.String,
+      }),
+    ),
+  )(JSON.parse(await original(ourRepository, 'binary-book-action-revisions.json')))
   expect(binaryBook.map(({ id, field }) => [id, field])).toEqual([['ACTION-DOWNLOAD', 'inputs']])
   const book = evolve(tableText, binaryBook, [], await original(ourRepository, 'binary-book-wording-revisions.json'))
   expect(book[0]?.inputs).toBe(
@@ -227,7 +263,9 @@ it('C02 M04 retains original Office contracts separately from later revisions', 
 
 import { evolve } from '../../factory/expanded/action-contracts.ts'
 it('M04 refuses an unrelated action, out-of-order, unchanged or replayed revisions and retains role checks', async () => {
-  const old = z.array(specification).parse(JSON.parse(await original(ourRepository, 'specifications.json')))
+  const old = Schema.decodeUnknownSync(Schema.Array(specification))(
+    JSON.parse(await original(ourRepository, 'specifications.json')),
+  )
   const source = old.find((row) => row.id === 'ACTION-CREATE')
   if (source === undefined) throw Error('No create contract')
   const first = { id: source.id, field: 'inputs', prior: source.inputs.slice(-64), current: 'a'.repeat(64) }

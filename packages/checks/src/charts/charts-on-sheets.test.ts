@@ -1,12 +1,38 @@
+import { Schema } from 'effect'
 import { Address, Amount, ArtifactId, isRefusal, type Context, type Refusal } from '@office/core'
-import { chartSays, drawChart, loadFonts, plainTheme, openChart, shelfContext, type Chart, type ChartSays, type FontBook } from '@office/draw'
+import {
+  chartSays,
+  drawChart,
+  loadFonts,
+  plainTheme,
+  openChart,
+  shelfContext,
+  type Chart,
+  type ChartSays,
+  type FontBook,
+} from '@office/draw'
 import { attribute, element, everyElement, OfficePackage, readXml, type Element } from '@office/ooxml'
-import { chartsRead, emptyWorkbook, readSheet, readWorkbook, sheet as sheetType, SheetMetrics, viewInstructions, writeWorkbook, type Workbook } from '@office/sheet'
+import {
+  chartsRead,
+  emptyWorkbook,
+  readSheet,
+  readWorkbook,
+  sheet as sheetType,
+  SheetMetrics,
+  viewInstructions,
+  writeWorkbook,
+  type Workbook,
+} from '@office/sheet'
 import { readFile } from 'node:fs/promises'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { putBack } from './put-back.ts'
 
-const table = [['Year', 'Cloud', 'Devices', 'Step'], ['2021', 120, 80, 200], ['2022', 150, 70, 30], ['2023', 190, 65, 255]]
+const table = [
+  ['Year', 'Cloud', 'Devices', 'Step'],
+  ['2021', 120, 80, 200],
+  ['2022', 150, 70, 30],
+  ['2023', 190, 65, 255],
+]
 type Undo = () => void
 interface Book {
   readonly book: Workbook
@@ -21,11 +47,14 @@ interface Book {
 }
 function opened(book: Workbook, context: Context = shelfContext()): Book {
   const ask = (name: string, input: unknown): Refusal | Undo => {
-    const ready = sheetType.listed(name)?.prepare(book, input, context), done = ready === undefined || isRefusal(ready) ? ready : ready.run(book)
+    const ready = sheetType.listed(name)?.prepare(book, input, context),
+      done = ready === undefined || isRefusal(ready) ? ready : ready.run(book)
     if (done === undefined) throw new Error(`There is no ${name}`)
     if (isRefusal(done)) return done
     const step = sheetType.inverses.find((i) => i.name === done.edit)
-    return () => { if (step !== undefined) putBack(step, book, done.recorded) }
+    return () => {
+      if (step !== undefined) putBack(step, book, done.recorded)
+    }
   }
   const run = (name: string, input: unknown): Undo => {
     const done = ask(name, input)
@@ -33,15 +62,30 @@ function opened(book: Workbook, context: Context = shelfContext()): Book {
     return done
   }
   const chart = (name = 'Sheet1!Chart 1'): Chart => {
-    const { charts } = chartsRead(book), at = charts.find(name), files = isRefusal(at) ? undefined : charts.files(at), found = files === undefined ? undefined : openChart(files)
+    const { charts } = chartsRead(book),
+      at = charts.find(name),
+      files = isRefusal(at) ? undefined : charts.files(at),
+      found = files === undefined ? undefined : openChart(files)
     if (found?.kind !== 'editable') throw new Error(`There is no chart called ${name}`)
     return found.chart
   }
   const saved = (): Uint8Array => writeWorkbook(book, { copy: 'full', now: context.now }).bytes
   return {
-    book, ask, run, chart, saved, add: (kind, data) => run('addChart', { on: 'Sheet1!F2', kind, title: 'Growth', data }), says: (name) => chartSays(chart(name)),
+    book,
+    ask,
+    run,
+    chart,
+    saved,
+    add: (kind, data) => run('addChart', { on: 'Sheet1!F2', kind, title: 'Growth', data }),
+    says: (name) => chartSays(chart(name)),
     again: () => opened(readWorkbook(saved(), { title: 'Charts', zone: 'UTC' }).book),
-    xml: () => { const pack = OfficePackage.open(saved()); return pack.paths.filter((p) => p.startsWith('xl/charts/')).map((p) => pack.text(p) ?? '').join('\n') },
+    xml: () => {
+      const pack = OfficePackage.open(saved())
+      return pack.paths
+        .filter((p) => p.startsWith('xl/charts/'))
+        .map((p) => pack.text(p) ?? '')
+        .join('\n')
+    },
   }
 }
 function newBook(context?: Context): Book {
@@ -50,16 +94,32 @@ function newBook(context?: Context): Book {
   return file
 }
 const whole = { range: 'Sheet1!A1:C4' }
-const colours = (chart: Chart): readonly string[] => { const { plot } = chart.spec; return plot.kind === 'axes' ? plot.groups.flatMap((g) => g.series.flatMap((s) => s.points.map((p) => `${plot.rows.keys.indexOf(p.key)}`))) : [] }
+const colours = (chart: Chart): readonly string[] => {
+  const { plot } = chart.spec
+  return plot.kind === 'axes'
+    ? plot.groups.flatMap((g) => g.series.flatMap((s) => s.points.map((p) => `${plot.rows.keys.indexOf(p.key)}`)))
+    : []
+}
 const red = { points: [{ point: '2022', colour: '#C00000' }] }
 let fonts: FontBook
-beforeAll(async () => { fonts = await loadFonts((file) => readFile(new URL(`../../../draw/fonts/${file}`, import.meta.url))) })
+beforeAll(async () => {
+  fonts = await loadFonts((file) => readFile(new URL(`../../../draw/fonts/${file}`, import.meta.url)))
+})
 
 describe('charts on a sheet', () => {
   it('H12 shows the cells it stands for, and follows them when they change', () => {
     const file = newBook()
     file.add('column', whole)
-    expect(file.says()).toMatchObject({ kind: 'column', title: 'Growth', columns: ['Label', 'Cloud', 'Devices'], rows: [['2021', '120', '80'], ['2022', '150', '70'], ['2023', '190', '65']] })
+    expect(file.says()).toMatchObject({
+      kind: 'column',
+      title: 'Growth',
+      columns: ['Label', 'Cloud', 'Devices'],
+      rows: [
+        ['2021', '120', '80'],
+        ['2022', '150', '70'],
+        ['2023', '190', '65'],
+      ],
+    })
     file.run('setCells', { at: 'Sheet1!B3', values: [[155]] })
     expect(file.says().rows[1]).toEqual(['2022', '155', '70'])
     expect(file.again().says()).toEqual(file.says())
@@ -73,7 +133,11 @@ describe('charts on a sheet', () => {
     expect(next.xml()).not.toContain('<c:v>150</c:v>')
   })
   it('H06 shows a number below zero that is typed into a chart of ours that starts at zero, and saves it so', () => {
-    const file = newBook(), least = (at: Book): number | undefined => { const { plot } = at.chart().spec; return plot.kind === 'axes' ? plot.first.y.least : undefined }
+    const file = newBook(),
+      least = (at: Book): number | undefined => {
+        const { plot } = at.chart().spec
+        return plot.kind === 'axes' ? plot.first.y.least : undefined
+      }
     file.run('setCells', { at: 'Sheet1!B2', values: [[90], [95], [100]] })
     file.add('column', { range: 'Sheet1!A1:B4' })
     expect([least(file), least(file.again())]).toEqual([0, 0])
@@ -85,15 +149,36 @@ describe('charts on a sheet', () => {
   it('H14 draws a white area and a grey frame for a chart on a sheet whose file does not say how its area looks, and follows a file that does', () => {
     const file = newBook()
     file.add('column', whole)
-    const { charts } = chartsRead(file.book), at = charts.find('Sheet1!Chart 1'), held = isRefusal(at) ? undefined : charts.files(at)
+    const { charts } = chartsRead(file.book),
+      at = charts.find('Sheet1!Chart 1'),
+      held = isRefusal(at) ? undefined : charts.files(at)
     const area = (looks: readonly Element[], on: 'sheet' | 'page'): readonly unknown[] => {
-      const found = held === undefined ? undefined : openChart({ ...held, xml: { ...held.xml, children: [...held.xml.children.filter((c) => typeof c === 'string' || c.name !== 'c:spPr'), ...looks] } })
+      const found =
+        held === undefined
+          ? undefined
+          : openChart({
+              ...held,
+              xml: {
+                ...held.xml,
+                children: [...held.xml.children.filter((c) => typeof c === 'string' || c.name !== 'c:spPr'), ...looks],
+              },
+            })
       if (found?.kind !== 'editable') throw new Error('The chart cannot be read')
-      return drawChart(found.chart, { x: 0, y: 0, width: 480, height: 288 }, fonts, plainTheme(), on).instructions.filter((i) => i.kind === 'path' && i.path.startsWith('M0 0H480'))
+      return drawChart(
+        found.chart,
+        { x: 0, y: 0, width: 480, height: 288 },
+        fonts,
+        plainTheme(),
+        on,
+      ).instructions.filter((i) => i.kind === 'path' && i.path.startsWith('M0 0H480'))
     }
-    expect(area([], 'sheet')).toMatchObject([{ fill: { colour: '#FFFFFF' }, stroke: { colour: '#898989', width: 0.75 } }])
+    expect(area([], 'sheet')).toMatchObject([
+      { fill: { colour: '#FFFFFF' }, stroke: { colour: '#898989', width: 0.75 } },
+    ])
     expect(area([], 'page')).toEqual([])
-    expect(area([element('c:spPr', {}, [element('a:noFill'), element('a:ln', {}, [element('a:noFill')])])], 'sheet')).toEqual([])
+    expect(
+      area([element('c:spPr', {}, [element('a:noFill'), element('a:ln', {}, [element('a:noFill')])])], 'sheet'),
+    ).toEqual([])
   })
   it('H14 keeps a minimum of zero that stands in a file beside a number below zero, because Excel does', () => {
     const file = newBook()
@@ -107,7 +192,8 @@ describe('charts on a sheet', () => {
   it('H09 leaves a chart that nobody changed as it is, byte for byte', () => {
     const file = newBook()
     file.add('bar', whole)
-    const next = file.again(), before = file.xml()
+    const next = file.again(),
+      before = file.xml()
     next.run('setCells', { at: 'Sheet1!A30', values: [['A note']] })
     expect(next.xml()).toBe(before)
     next.run('setChartText', { chart: 'Sheet1!Chart 1', title: 'Another title' })()
@@ -154,11 +240,26 @@ describe('charts on a sheet', () => {
     const file = newBook()
     file.add('bridge', { labels: 'Sheet1!A2:A4', series: [{ name: 'Step', values: 'Sheet1!D2:D4' }] })
     const before = file.says()
-    expect(before).toMatchObject({ kind: 'bridge', rows: [['2021', '200', 'yes'], ['2022', '30', ''], ['2023', '255', 'yes']] })
+    expect(before).toMatchObject({
+      kind: 'bridge',
+      rows: [
+        ['2021', '200', 'yes'],
+        ['2022', '30', ''],
+        ['2023', '255', 'yes'],
+      ],
+    })
     expect(before.notes.join(' ')).toContain('255')
     file.run('insertRows', { before: 'Sheet1!4', count: 1 })
     file.run('setCells', { at: 'Sheet1!A4', values: [['2022 H2', null, null, 25]] })
-    expect(file.says()).toMatchObject({ kind: 'bridge', rows: [['2021', '200', 'yes'], ['2022', '30', ''], ['2022 H2', '25', ''], ['2023', '255', 'yes']] })
+    expect(file.says()).toMatchObject({
+      kind: 'bridge',
+      rows: [
+        ['2021', '200', 'yes'],
+        ['2022', '30', ''],
+        ['2022 H2', '25', ''],
+        ['2023', '255', 'yes'],
+      ],
+    })
     expect(file.says().notes.join(' ')).not.toContain('255')
     expect(file.again().says()).toEqual(file.says())
   })
@@ -203,11 +304,27 @@ describe('charts on a sheet', () => {
   })
   it('H02 makes every finance chart from cells, and opens each of them again as the same chart', () => {
     for (const [kind, data] of [
-      ['stacked_with_totals', whole], ['combo', whole], ['growth_line', whole], ['bridge', { labels: 'Sheet1!A2:A4', series: [{ name: 'Step', values: 'Sheet1!D2:D4' }] }],
-      ['football_field', { labels: 'Sheet1!A2:A4', series: [{ name: 'Low', values: 'Sheet1!C2:C4' }, { name: 'High', values: 'Sheet1!D2:D4' }] }],
+      ['stacked_with_totals', whole],
+      ['combo', whole],
+      ['growth_line', whole],
+      ['bridge', { labels: 'Sheet1!A2:A4', series: [{ name: 'Step', values: 'Sheet1!D2:D4' }] }],
+      [
+        'football_field',
+        {
+          labels: 'Sheet1!A2:A4',
+          series: [
+            { name: 'Low', values: 'Sheet1!C2:C4' },
+            { name: 'High', values: 'Sheet1!D2:D4' },
+          ],
+        },
+      ],
     ] as const) {
-      const file = newBook(), ready = file.ask('addChart', { on: 'Sheet1!F2', kind, data })
-      if (kind === 'football_field') { expect(ready).toMatchObject({ refused: 'invalid' }); continue }
+      const file = newBook(),
+        ready = file.ask('addChart', { on: 'Sheet1!F2', kind, data })
+      if (kind === 'football_field') {
+        expect(ready).toMatchObject({ refused: 'invalid' })
+        continue
+      }
       expect(typeof ready, kind).toBe('function')
       expect(file.again().says(), kind).toEqual(file.says())
     }
@@ -215,9 +332,17 @@ describe('charts on a sheet', () => {
   it('H01 tells an agent what a chart shows, when it reads the chart by its name', () => {
     const file = newBook()
     file.add('column', whole)
-    const outline = (place: string | undefined): readonly string[] => { const part = readSheet(file.book, { what: 'outline', place, after: undefined, limit: 50, role: 'editor' }); return isRefusal(part) ? [] : part.outline?.map((o) => o.title) ?? [] }
+    const outline = (place: string | undefined): readonly string[] => {
+      const part = readSheet(file.book, { what: 'outline', place, after: undefined, limit: 50, role: 'editor' })
+      return isRefusal(part) ? [] : (part.outline?.map((o) => o.title) ?? [])
+    }
     expect(outline(undefined)).toContain('Chart Chart 1: column, "Growth"')
-    expect(outline('Sheet1!Chart 1')[0]?.split('\n').slice(1)).toEqual(['Label | Cloud | Devices', '2021 | 120 | 80', '2022 | 150 | 70', '2023 | 190 | 65'])
+    expect(outline('Sheet1!Chart 1')[0]?.split('\n').slice(1)).toEqual([
+      'Label | Cloud | Devices',
+      '2021 | 120 | 80',
+      '2022 | 150 | 70',
+      '2023 | 190 | 65',
+    ])
   })
   it('H13 refuses to change a chart on a protected sheet, and a chart that is not there', () => {
     const file = newBook()
@@ -229,11 +354,27 @@ describe('charts on a sheet', () => {
   })
   it('H03 takes numbers from another file with a link, and takes them again with updateLinks and with setChartData', () => {
     let value = 10
-    const linked: Context['linked'] = (artifact, address) => ({ artifact: ArtifactId.parse(artifact), address: Address.parse(address), revision: 1, mark: `${address}|1`, format: '0', rows: [[{ kind: 'number', number: Amount.parse(value) }], [{ kind: 'number', number: Amount.parse(20) }]], shown: [[String(value)], ['20']], old: value === 99 })
-    const file = newBook(shelfContext(linked)), data = { artifact: 'a_model', labels: ['One', 'Two'], series: [{ name: 'Linked', values: 'Model!B2:B3' }] }
+    const linked: Context['linked'] = (artifact, address) => ({
+      artifact: Schema.decodeUnknownSync(ArtifactId)(artifact),
+      address: Schema.decodeUnknownSync(Address)(address),
+      revision: 1,
+      mark: `${address}|1`,
+      format: '0',
+      rows: [
+        [{ kind: 'number', number: Schema.decodeUnknownSync(Amount)(value) }],
+        [{ kind: 'number', number: Schema.decodeUnknownSync(Amount)(20) }],
+      ],
+      shown: [[String(value)], ['20']],
+      old: value === 99,
+    })
+    const file = newBook(shelfContext(linked)),
+      data = { artifact: 'a_model', labels: ['One', 'Two'], series: [{ name: 'Linked', values: 'Model!B2:B3' }] }
     file.add('column', data)
     expect(file.book.margin.links).toHaveLength(1)
-    expect(file.says().rows).toEqual([['One', '10'], ['Two', '20']])
+    expect(file.says().rows).toEqual([
+      ['One', '10'],
+      ['Two', '20'],
+    ])
     value = 11
     file.run('updateLinks', { links: 'all' })
     expect(file.says().rows[0]).toEqual(['One', '11'])
@@ -249,8 +390,16 @@ describe('charts on a sheet', () => {
     file.add('column', whole)
     const [on] = file.book.sheets
     if (on === undefined) throw new Error('A workbook has a sheet')
-    const metrics = new SheetMetrics(file.book, on, fonts), seen = { left: 0, top: 0, width: 2_000, height: 2_000 }, inside = (): number => { return JSON.stringify(viewInstructions(file.book, on, seen, metrics)).length }
-    const shown = inside(), gone = file.run('deleteShapes', { sheet: 'Sheet1', shapes: file.book.sheets[0]?.parts.drawings.map((d) => d.id) ?? [] })
+    const metrics = new SheetMetrics(file.book, on, fonts),
+      seen = { left: 0, top: 0, width: 2_000, height: 2_000 },
+      inside = (): number => {
+        return JSON.stringify(viewInstructions(file.book, on, seen, metrics)).length
+      }
+    const shown = inside(),
+      gone = file.run('deleteShapes', {
+        sheet: 'Sheet1',
+        shapes: file.book.sheets[0]?.parts.drawings.map((d) => d.id) ?? [],
+      })
     metrics.changed()
     expect(shown - inside()).toBeGreaterThan(1_000)
     gone()
@@ -261,9 +410,12 @@ describe('charts on a sheet', () => {
     expect(inside()).not.toBe(shown)
   })
   it('H12 moves, sizes and deletes a chart on the sheet, and puts each back', () => {
-    const file = newBook(), place = (): string => JSON.stringify(file.book.sheets[0]?.parts.drawings.map((d) => d.anchor))
+    const file = newBook(),
+      place = (): string => JSON.stringify(file.book.sheets[0]?.parts.drawings.map((d) => d.anchor))
     file.add('column', whole)
-    const id = file.book.sheets[0]?.parts.drawings[0]?.id ?? '', before = place(), moved = file.run('placeOnSheet', { shape: id, at: 'Sheet1!B12', right: 4, down: 2, width: 300, height: 200 })
+    const id = file.book.sheets[0]?.parts.drawings[0]?.id ?? '',
+      before = place(),
+      moved = file.run('placeOnSheet', { shape: id, at: 'Sheet1!B12', right: 4, down: 2, width: 300, height: 200 })
     expect(place()).not.toBe(before)
     expect(file.again().says()).toEqual(file.says())
     moved()
@@ -276,9 +428,21 @@ describe('charts on a sheet', () => {
   it('H09 writes each chart with a place on its sheet, so that no chart is left without one', () => {
     const file = newBook()
     for (const kind of ['column', 'line', 'pie']) file.run('addChart', { on: 'Sheet1!F2', kind, data: whole })
-    const saved = OfficePackage.open(file.saved()), drawing = saved.paths.find((p) => p.startsWith('xl/drawings/drawing')) ?? '', text = saved.text(drawing), tree: Element | undefined = text === undefined ? undefined : readXml(text)
-    const ids = tree === undefined ? [] : [...everyElement(tree)].filter((e) => e.name === 'c:chart').map((e) => attribute(e, 'r:id') ?? '')
+    const saved = OfficePackage.open(file.saved()),
+      drawing = saved.paths.find((p) => p.startsWith('xl/drawings/drawing')) ?? '',
+      text = saved.text(drawing),
+      tree: Element | undefined = text === undefined ? undefined : readXml(text)
+    const ids =
+      tree === undefined
+        ? []
+        : [...everyElement(tree)].filter((e) => e.name === 'c:chart').map((e) => attribute(e, 'r:id') ?? '')
     expect(new Set(ids).size).toBe(3)
-    expect(saved.relations(drawing).filter((r) => r.type.endsWith('/chart')).map((r) => r.id).sort()).toEqual([...ids].sort())
+    expect(
+      saved
+        .relations(drawing)
+        .filter((r) => r.type.endsWith('/chart'))
+        .map((r) => r.id)
+        .sort(),
+    ).toEqual([...ids].sort())
   })
 })

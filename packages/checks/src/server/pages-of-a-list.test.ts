@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { Office } from '@office/server'
-import { z } from 'zod'
+import { Schema } from 'effect'
+import { isLocalTime } from '@office/core'
 import {
   agentOf,
   company,
@@ -16,12 +17,12 @@ import {
   type Place,
 } from './test-office.ts'
 
-const Title = z.object({ title: z.string() }),
-  Lately = z.object({
-    id: z.string(),
-    at: z.iso.datetime().optional(),
-    by: z.string().optional(),
-    review: z.string().optional(),
+const Title = Schema.Struct({ title: Schema.String }),
+  Lately = Schema.Struct({
+    id: Schema.String,
+    at: Schema.optional(Schema.String.check(Schema.isMaxLength(40), isLocalTime)),
+    by: Schema.optional(Schema.String),
+    review: Schema.optional(Schema.String),
   })
 const lately = async (who: Caller, of: Readonly<Record<string, unknown>>) =>
   listIn(await who.do('fetch', { what: 'items', ...of }), 'items', Lately)
@@ -146,7 +147,7 @@ describe('lists that are longer than one page', () => {
     for (const { item } of listIn(
       await boss.do('fetch', { id, what: 'draft', draft }),
       'clashes',
-      z.object({ item: z.string() }),
+      Schema.Struct({ item: Schema.String }),
     ))
       await boss.do('decide', { id: draft, decisions: [{ item, choice: 'draft' }] })
     expect(await merge()).toMatchObject({ status: 'merged' })

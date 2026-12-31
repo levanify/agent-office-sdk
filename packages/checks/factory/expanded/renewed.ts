@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { Schema } from 'effect'
 import type { Claim } from './assess.ts'
 import { readCorrections, type Corrections } from './corrected.ts'
 import { asMeasured, beforeMove, type MovedOut } from './moved-out.ts'
@@ -6,7 +6,7 @@ import { original } from './protected.ts'
 import { verifyProofs } from './proof.ts'
 
 type Files = ReadonlyMap<string, string>
-const rows = z.array(z.unknown())
+const rows = Schema.Array(Schema.Unknown)
 const oneLine = (row: unknown): string =>
   JSON.stringify(row, undefined, 1).replaceAll(/,\n */g, ', ').replaceAll(/\n */g, '')
 
@@ -25,7 +25,7 @@ export function renewedClaims(text: string, files: Files): { readonly text: stri
     }
     return Object.fromEntries([...fields].map(([name, held]) => [name, renewed(held)]))
   }
-  const now = rows.parse(JSON.parse(text)).map(renewed)
+  const now = Schema.decodeUnknownSync(rows)(JSON.parse(text)).map(renewed)
   return { text: `[\n${now.map(oneLine).join(',\n')}\n]\n`, was }
 }
 

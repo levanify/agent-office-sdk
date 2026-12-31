@@ -1,3 +1,4 @@
+import { Schema } from 'effect'
 import { Address, Amount, ArtifactId, isRefusal, type Context, type Refusal } from '@office/core'
 import { workbooks } from '@office/sheet'
 import { expect, it } from 'vitest'
@@ -9,12 +10,12 @@ function value<T>(result: T | Refusal): T {
 function budget() {
   let next = 0
   const linked: Context['linked'] = (artifact, address) => ({
-    artifact: ArtifactId.parse(artifact),
-    address: Address.parse(address),
+    artifact: Schema.decodeUnknownSync(ArtifactId)(artifact),
+    address: Schema.decodeUnknownSync(Address)(address),
     revision: 1,
     mark: 'number',
     old: false,
-    rows: [[{ kind: 'number', number: Amount.parse(90) }]],
+    rows: [[{ kind: 'number', number: Schema.decodeUnknownSync(Amount)(90) }]],
     shown: [['90']],
     format: undefined,
   })

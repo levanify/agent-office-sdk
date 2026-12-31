@@ -1,6 +1,7 @@
 import { ownList } from '@office/server'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
+import { Result, Schema } from 'effect'
+import { readAs } from '@office/core'
 import { company, idIn } from '../server/test-office.ts'
 import { sent } from '../server/changed-in-office.ts'
 import { placedPdf } from '../server/placed-pdf.cases.ts'
@@ -25,11 +26,15 @@ it('L09 waits for placement geometry before offering the first click on a zoomed
     )
     const { page, context } = await site.window({ width: 1050, height: 900 })
     await context.addCookies(team.boss.cookies(site.address))
-    const area = z.object({ id: z.literal(id), what: z.literal('object'), place: z.literal('page 1') })
+    const area = Schema.Struct({
+      id: Schema.Literal(id),
+      what: Schema.Literal('object'),
+      place: Schema.Literal('page 1'),
+    })
     let requested = false
     await page.route('**/v1/fetch', async (route) => {
       const request = route.request()
-      if (request.method() === 'POST' && area.safeParse(request.postDataJSON()).success) {
+      if (request.method() === 'POST' && Result.isSuccess(readAs(area, request.postDataJSON()))) {
         requested = true
         await held.promise
       }
