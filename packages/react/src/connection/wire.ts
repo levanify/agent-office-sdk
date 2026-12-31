@@ -91,7 +91,7 @@ export class Wire {
             ...(into === undefined ? {} : { in: into }),
           })
           if (!arrived && url !== undefined) {
-            const body = yield* fromPromise(file.bytes)
+            const body = yield* fromPromise(() => file.bytes())
             yield* this.calls.send({ method: 'PUT', path: url, body, type: 'application/octet-stream' })
           }
           return uploadId

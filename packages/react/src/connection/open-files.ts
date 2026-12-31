@@ -108,7 +108,7 @@ export class OpenFiles<E extends Extension> {
   }
   readonly #finishOf = (id: string): Effect.Effect<Finished> => {
     const host = this.#hostOf(id)
-    return host === undefined ? Effect.succeed(this.#standing(id)) : Effect.promise(host.finish)
+    return host === undefined ? Effect.succeed(this.#standing(id)) : Effect.promise(() => host.finish())
   }
   readonly finished = (id: string): Work =>
     Effect.suspend(() =>
