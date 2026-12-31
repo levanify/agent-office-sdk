@@ -16,7 +16,7 @@ import {
 } from '../store/db/stored-file.ts'
 import { catchUp as catchingUp } from '../store/db/taken-away.ts'
 import { migrate as migrating } from '../store/db/migrate.ts'
-import { BucketRefused } from '../store/db/trouble.ts'
+import { asItCame, BucketRefused } from '../store/db/trouble.ts'
 import { readLicence as reading } from '../access/licence.ts'
 import { recordOf as recordAt, type RecordPlace as Place } from '../deploy/record.ts'
 import { promised } from './promised.ts'
@@ -83,7 +83,10 @@ const storeOf = (files: StoreInside): FileStore => ({
   put: promised(files.put),
   putAt: promised(files.putAt),
   get: promised(files.get),
-  writtenBefore: (organisation, moment) => Stream.toAsyncIterable(files.writtenBefore(organisation, moment)),
+  writtenBefore: (organisation, moment) =>
+    Stream.toAsyncIterable(
+      Stream.catchTag(files.writtenBefore(organisation, moment), 'DiskRefused', ({ cause }) => Stream.die(cause)),
+    ),
   remove: promised(files.remove),
   removeAll: promised(files.removeAll),
 })
@@ -132,6 +135,6 @@ export const scratchDatabase = async (
   password: string,
   report: (error: unknown) => void,
 ): Promise<ScratchDatabase> => {
-  const its = await Effect.runPromise(scratchAt(owner, password, report))
+  const its = await Effect.runPromise(asItCame(scratchAt(owner, password, report)))
   return { owner: its.owner, password: its.password, ask: promised(its.ask), drop: promised(() => its.drop) }
 }

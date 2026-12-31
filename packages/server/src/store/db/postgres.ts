@@ -1,15 +1,13 @@
 import { Effect, Schema } from 'effect'
 import { ownData } from '@office/core'
 import type { Connected } from './connected.ts'
-import { DatabaseError } from './trouble.ts'
+import { codeOf, DatabaseError, wordsOf } from './trouble.ts'
 
-const Coded = Schema.Struct({ code: Schema.String })
-const codeOf = (error: unknown): string => (Schema.is(Coded)(error) ? error.code : '')
 export const databaseError = (error: unknown): DatabaseError =>
   error instanceof Bun.SQL.PostgresError && error.errno !== undefined
     ? new DatabaseError({ message: error.message, code: error.errno, constraint: error.constraint, cause: error })
     : new DatabaseError({
-        message: error instanceof Error ? error.message : String(error),
+        message: wordsOf(error),
         code: codeOf(error),
         cause: error,
       })
