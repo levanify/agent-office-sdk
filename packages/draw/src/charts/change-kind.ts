@@ -73,6 +73,7 @@ const asPercent = (axes: Axes, percent: boolean, was: boolean, format: string | 
 
 const lacksTable = (kind: KindChange['kind']): boolean =>
   blockKindOf(kind) !== undefined || roundKinds.some((round) => round === kind)
+const partsOfOne: ReadonlySet<Drawn> = new Set<Drawn>(['pie', 'rings', 'treemap', 'sunburst'])
 export function withKind(chart: Chart, change: KindChange, house: House, source: Source): Chart | Refusal<Wrong> {
   const { spec } = chart,
     { plot } = spec,
@@ -89,7 +90,9 @@ export function withKind(chart: Chart, change: KindChange, house: House, source:
   if (plot.kind === 'blocks' && plot.drawn === change.kind) return chart
   const drawn = drawnFor(change.kind),
     derived = new Set([...derivedNumbers(spec)].filter((n) => !spec.straights.some((s) => s.series === n)))
-  const lines = some(plainLines(spec, derived, source.kind === 'table' && !change.linkedSteps)),
+  const lines = some(
+      plainLines(spec, derived, source.kind === 'table' && !change.linkedSteps && !partsOfOne.has(drawn)),
+    ),
     lost = wouldLose(
       [
         ...(lines ?? []).flatMap((l) => lostPieces(l, drawn)),
