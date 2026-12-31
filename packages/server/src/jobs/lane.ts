@@ -4,18 +4,18 @@ import { reporting } from '../store/db/trouble.ts'
 import { Going } from '../store/together/going.ts'
 import type { Database, Taken } from '../store/together/transaction.ts'
 
-export interface LaneOptions {
+export interface LaneOptions<E> {
   readonly database: Database
   readonly kinds: readonly string[]
-  readonly one: (taken: Taken) => Effect.Effect<void, unknown>
+  readonly one: (taken: Taken) => Effect.Effect<void, E>
   readonly report: (error: unknown) => void
 }
-export class Lane {
-  readonly #its: LaneOptions
+export class Lane<E> {
+  readonly #its: LaneOptions<E>
   readonly #running = new Going<number, Trouble>()
   #again = false
   #first: (() => Effect.Effect<void, Trouble>) | undefined
-  constructor(its: LaneOptions) {
+  constructor(its: LaneOptions<E>) {
     this.#its = its
   }
 

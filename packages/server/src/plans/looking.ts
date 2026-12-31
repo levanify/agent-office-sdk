@@ -1,6 +1,6 @@
-import { Effect, Schema } from 'effect'
+import { Cause, DateTime, Effect, Schema } from 'effect'
 import type { AccessFailure } from '@agent-access/client/effect'
-import type { DatabaseTrouble } from '../store/db/trouble.ts'
+import { wordsOf, type DatabaseTrouble } from '../store/db/trouble.ts'
 import { plan } from '../store/plan.ts'
 import { ending, type Held } from '../store/together/ending.ts'
 import type { Database, OutsideList, Taken, Transaction } from '../store/together/transaction.ts'
@@ -21,12 +21,18 @@ export interface Looks {
   readonly removeFiles: (organisation: string) => Effect.Effect<void, LookTrouble>
   readonly accessChanged: (organisation: string) => void
 }
-export class NoAnswer extends Schema.TaggedError<NoAnswer>()('NoAnswer', {
+export class NoAnswer extends Schema.TaggedError<NoAnswer, { readonly brand: unique symbol }>()('NoAnswer', {
   message: Schema.String,
   cause: Schema.optional(Schema.Defect()),
 }) {}
-export type LookTrouble = AccessFailure | DatabaseTrouble | NoAnswer
-const day = 86_400_000
+export class LetterNotSent extends Schema.TaggedError<LetterNotSent, { readonly brand: unique symbol }>()(
+  'LetterNotSent',
+  {
+    message: Schema.String,
+    cause: Schema.Defect(),
+  },
+) {}
+export type LookTrouble = AccessFailure | DatabaseTrouble | NoAnswer | LetterNotSent
 const orUndefined = <T>(value: T | null): T | undefined => value ?? undefined
 
 export class Looking {
@@ -53,7 +59,7 @@ export class Looking {
             tx.tell(ending.closeAgain, {
               organisation,
               why: what === 'deleted' ? 'deleting' : 'moved',
-              at: new Date(at),
+              at: DateTime.toDateUtc(DateTime.makeUnsafe(at)),
             }),
           )
       }
@@ -113,7 +119,9 @@ export class Looking {
       if (payment !== undefined) {
         yield* this.#answerOf((signal) => payment.close(organisation, signal))
         if ((yield* this.#planOf(payment, organisation)) !== undefined)
-          throw new Error(`The payment company still has a plan for ${organisation}, which is closed`)
+          return yield* Effect.die(
+            new Error(`The payment company still has a plan for ${organisation}, which is closed`),
+          )
       }
       return closedAt !== null && isOver(closedAt, this.#its.now()) ? yield* this.#goes(tx) : 'the same'
     })
@@ -149,8 +157,12 @@ export class Looking {
       if (to.length === 0) return 'the same'
       const locks = locksAt(which === 'first' ? { ...ended, firstLetterAt: at } : { ...ended, lastLetterAt: at })
       const { letters } = options,
-        goes = new Date(locks.getTime() + days.locked * day)
-      yield* Effect.promise(() => letters(letterFor(which, { organisation, name, to, origin, locks, goes })))
+        goes = DateTime.toDateUtc(DateTime.add(DateTime.fromDateUnsafe(locks), { days: days.locked })),
+        letter = letterFor(which, { organisation, name, to, origin, locks, goes })
+      yield* Effect.tryPromise({
+        try: () => letters(letter),
+        catch: (cause) => new LetterNotSent({ message: wordsOf(cause), cause }),
+      })
       yield* tx.tell(ending.noteLetter, { which, at })
       return 'the same'
     })
@@ -181,7 +193,7 @@ export class Looking {
     return Effect.tryPromise({ try: ask, catch: noAnswer }).pipe(
       Effect.timeoutOrElse({
         duration: seconds * 1_000,
-        orElse: () => Effect.fail(noAnswer(new Error(`Nothing came within ${seconds} seconds`))),
+        orElse: () => Effect.fail(noAnswer(new Cause.TimeoutError(`Nothing came within ${seconds} seconds`))),
       }),
     )
   }

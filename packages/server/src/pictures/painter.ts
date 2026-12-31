@@ -1,8 +1,8 @@
-import { Effect } from 'effect'
+import { DateTime, Effect } from 'effect'
 import { readFile } from 'node:fs/promises'
 import { refuse, type Refusal } from '@office/core'
 import { loadFonts, type FontBook, type Cut, type Pages } from '@office/draw'
-import { mediaIn, type Drawn } from './drawn-pictures.ts'
+import { drawing as drawn, mediaIn, unlessLacking, type Drawn } from './drawn-pictures.ts'
 import type { DrawnForChat } from './page-for-chat.ts'
 import { pagesToPdf } from './pages-to-pdf.ts'
 
@@ -33,13 +33,10 @@ function hasPictures(pages: Pages): boolean {
 export const picturePainter = Effect.fn('picturePainter')(function* (
   fontFolder: URL,
 ): Effect.fn.Return<PicturePainter> {
-  const fonts = yield* Effect.promise(() => loadFonts((file) => readFile(new URL(file, fontFolder)))),
-    drawing = yield* Effect.tryPromise({ try: () => import('./page-to-png.ts'), catch: (error) => error }).pipe(
-      Effect.catchIf(lacksCanvas, () => Effect.undefined),
-      Effect.orDie,
-    ),
-    cutting = drawing === undefined ? undefined : yield* Effect.promise(() => import('./cut-picture.ts')),
-    chat = drawing === undefined ? undefined : yield* Effect.promise(() => import('./page-for-chat.ts'))
+  const fonts = yield* drawn(() => loadFonts((file) => readFile(new URL(file, fontFolder)))),
+    drawing = yield* unlessLacking(() => import('./page-to-png.ts'), lacksCanvas),
+    cutting = drawing === undefined ? undefined : yield* drawn(() => import('./cut-picture.ts')),
+    chat = drawing === undefined ? undefined : yield* drawn(() => import('./page-for-chat.ts'))
   return {
     fonts,
     ...(drawing === undefined || cutting === undefined
@@ -79,12 +76,12 @@ export const picturePainter = Effect.fn('picturePainter')(function* (
       Effect.gen(function* () {
         return chat === undefined ? noPictures() : ((yield* chat.pageForChat(pages, fonts)) ?? noPictures())
       }),
-    pdf: (pages, title, made = new Date()) =>
+    pdf: (pages, title, made) =>
       Effect.gen(function* () {
         if (pages.count === 0) return refuse('invalid', 'There is nothing to print here')
         return drawing === undefined && hasPictures(pages)
           ? noPictures()
-          : yield* pagesToPdf(pages, fonts, { title, made })
+          : yield* pagesToPdf(pages, fonts, { title, made: made ?? (yield* DateTime.nowAsDate) })
       }),
   }
 })

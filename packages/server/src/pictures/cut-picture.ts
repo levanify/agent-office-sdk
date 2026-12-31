@@ -1,7 +1,7 @@
 import { Effect } from 'effect'
 import { createCanvas, Path2D, type Canvas } from '@napi-rs/canvas'
 import { PagePainter, pictureKind, type Cut, type FontBook, type Frame } from '@office/draw'
-import { openPicture, type Bitmap, type ReadyPicture } from './drawn-pictures.ts'
+import { drawing, openPicture, type Bitmap, type ReadyPicture } from './drawn-pictures.ts'
 
 const longest = 4_000,
   drawnAt = 2_000
@@ -37,7 +37,7 @@ export const cutPicture = Effect.fn('cutPicture')(function* (
     part = picture === undefined ? undefined : partOf(picture, cut, fonts)
   return part === undefined
     ? undefined
-    : yield* Effect.promise(() => (pictureKind(bytes) === 'jpeg' ? part.encode('jpeg', 92) : part.encode('png')))
+    : yield* drawing(() => (pictureKind(bytes) === 'jpeg' ? part.encode('jpeg', 92) : part.encode('png')))
 })
 export const cutterFor =
   (fonts: FontBook): ((picture: ReadyPicture, cut: Cut) => Uint8Array | undefined) =>
