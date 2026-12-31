@@ -1,5 +1,4 @@
-import { Schema } from 'effect'
-import { Amount, KeptXml } from '@office/core'
+import { Amount, KeptXml, ownData } from '@office/core'
 import {
   attribute,
   child,
@@ -24,6 +23,7 @@ import { writtenFormula } from './read-formulas.ts'
 import { readRuleStyle, type RuleLook } from './read-styles.ts'
 import { extensions, given, type SheetSource } from './sheet-source.ts'
 import { largest } from '../model/extremes.ts'
+const readFormatRule = ownData(FormatRule)
 
 const kinds: ReadonlySet<string> = new Set([
   'expression',
@@ -121,7 +121,7 @@ function readRule({ rule, newer, areas }: Found, i: number, source: SheetSource)
         : readRuleStyle(plainNames(inside), source.theme)
   const text = attribute(rule, 'text'),
     above = flagAt(rule, 'aboveAverage')
-  return Schema.decodeUnknownSync(FormatRule)({
+  return readFormatRule({
     ...(kind === 'dataBar' &&
     box?.name === 'x14:dataBar' &&
     attribute(box, 'axisPosition') === 'automatic' &&

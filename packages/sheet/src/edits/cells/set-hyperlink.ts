@@ -1,4 +1,14 @@
-import { taking, defineEdit, isRefusal, record, refuse, UserText, type NonEmpty, type Touch } from '@office/core'
+import {
+  taking,
+  defineEdit,
+  isRefusal,
+  record,
+  refuse,
+  UserText,
+  type NonEmpty,
+  type Touch,
+  ownData,
+} from '@office/core'
 import { mayOpen } from '@office/draw'
 import { Schema } from 'effect'
 import { clearCellsIn } from '../../changing/clearing.ts'
@@ -19,6 +29,7 @@ import { CellLink } from '../../model/sheet-parts.ts'
 import type { CellStyle } from '../../model/style.ts'
 import type { SheetReader, WorkbookReader } from '../../model/workbook.ts'
 import { undoable } from '../undo/put-back.ts'
+const readCellLink = ownData(CellLink)
 
 const linkColour = 10,
   most = 1_000
@@ -111,11 +122,7 @@ export const setHyperlink = defineEdit<WorkbookReader, Workbook>()({
         const here = hereOf(book, sheet, area)
         if (here === undefined) return
         clearCellsIn(to, sheet, here.box, 'hyperlinks')
-        if (link !== null)
-          to.part(sheet, 'links', [
-            ...to.sheet(sheet).parts.links,
-            Schema.decodeUnknownSync(CellLink)({ area, ...link }),
-          ])
+        if (link !== null) to.part(sheet, 'links', [...to.sheet(sheet).parts.links, readCellLink({ area, ...link })])
         if (shows !== undefined && mayShow(here.sheet, area))
           putWrites(to, sheet, [{ row: area.fromRow, column: area.fromColumn, content: { typed: shows } }])
         for (const { row, column } of spotsIn(here.sheet, here.box)) {

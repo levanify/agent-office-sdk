@@ -1,5 +1,4 @@
-import { Schema } from 'effect'
-import { UserText, isRefusal } from '@office/core'
+import { UserText, isRefusal, ownData } from '@office/core'
 import {
   Margin,
   chartOnCells,
@@ -27,7 +26,8 @@ import { StyleTable, plainStyle, type CellStyle } from '../model/style.ts'
 import { Sheet, type SheetReader, type WorkbookReader } from '../model/workbook.ts'
 import { bookWithSheets, sheetWithDrawings } from './book-view.ts'
 import type { Leaving } from './what-leaves.ts'
-const readLineSize = Schema.decodeUnknownSync(LineSize)
+const readSheetParts = ownData(SheetParts)
+const readLineSize = ownData(LineSize)
 
 export interface KnownSheet {
   readonly sheet: SheetReader
@@ -203,7 +203,7 @@ export function withChartData(book: WorkbookReader, leaving: Leaving['cell'], kn
   const sheet = new Sheet(
     was?.id ?? freeId(book),
     freeName(book, was?.name ?? usualName),
-    was?.parts ?? Schema.decodeUnknownSync(SheetParts)({ ...emptyParts(), standardWidth: 14 }),
+    was?.parts ?? readSheetParts({ ...emptyParts(), standardWidth: 14 }),
     undefined,
     was?.part,
   )

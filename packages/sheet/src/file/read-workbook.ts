@@ -1,4 +1,5 @@
-import { Schema, type Result } from 'effect'
+import { type Result } from 'effect'
+import { ownData } from '@office/core'
 import { readCellWatches } from './cell-watches.ts'
 import { readScenarios } from './scenarios.ts'
 import { digitOf } from '../model/column-width.ts'
@@ -57,6 +58,8 @@ import { hasMacros, isSigned, unknownInFile, unknownInSheet } from './unknown-pa
 import { vendorNote } from './vendor-note.ts'
 import { firstStyles } from './write-styles.ts'
 import { slicesNamed, slicesOf, treesNamed, type Sliced } from './xml-slices.ts'
+const readOutsideBook = ownData(OutsideBook)
+const readSheetParts = ownData(SheetParts)
 
 export const originalFile = 'original.xlsx'
 export interface Opened {
@@ -268,7 +271,7 @@ function readParts(
   const notes = noted === undefined ? undefined : file.tree(noted),
     said = threads === undefined ? undefined : file.tree(threads),
     drawn = drawing === undefined ? undefined : file.text(drawing)
-  const parts = Schema.decodeUnknownSync(SheetParts)({
+  const parts = readSheetParts({
     ...(sliced.open.includes('<chartsheet') ? { chartTab: true } : {}),
     ...readScenarios(source),
     merges: readMerges(source),
@@ -324,7 +327,7 @@ function outsideBook(file: OpenedFile, part: string | undefined, number: number)
       : file.parts.relations(part).find((r) => r.external && relationKind(r).startsWith('externalLink'))
   const path = from === undefined ? '' : decoded(from.target),
     name = path.slice(Math.max(path.lastIndexOf('/'), path.lastIndexOf('\\')) + 1)
-  return Schema.decodeUnknownSync(OutsideBook)({ number, name, ...given('part', part) })
+  return readOutsideBook({ number, name, ...given('part', part) })
 }
 const decoded = (text: string): string =>
   /%(?![0-9A-Fa-f]{2})/.test(text)

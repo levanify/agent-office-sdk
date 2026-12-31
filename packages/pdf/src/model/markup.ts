@@ -10,6 +10,7 @@ import {
   isRefusal,
   type Refusal,
   type Context,
+  ownData,
 } from '@office/core'
 import { Schema } from 'effect'
 import type { Glyph, Quad } from './glyph.ts'
@@ -48,6 +49,7 @@ export const Mark = record({
   color: color.pipe(Schema.decodeTo(lastingText('PdfMarkupColor', 7))),
   thickness: Schema.optional(thickness.pipe(Schema.decodeTo(Amount))),
 })
+const readMark = ownData(Mark)
 export type Mark = typeof Mark.Type
 export const MarkUpdate = record({ mark: Mark, before: Schema.Boolean, after: Schema.Boolean })
 export type MarkUpdate = typeof MarkUpdate.Type
@@ -139,7 +141,7 @@ export function resolveMarkup(
   if (duplicate !== undefined) return { mark: duplicate.mark, before: true, after: true }
   let n = state.entries.size + 1
   while (state.entries.has('k_' + n)) n++
-  const mark = Schema.decodeUnknownSync(Mark)({ id: 'k_' + n, target, kind, start, count, ...choice })
+  const mark = readMark({ id: 'k_' + n, target, kind, start, count, ...choice })
   return { mark, before: false, after: true }
 }
 export function checkMarkup({ marking: state }: MarkupState, update: MarkUpdate) {

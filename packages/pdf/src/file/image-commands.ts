@@ -1,5 +1,5 @@
-import { Result, Schema } from 'effect'
-import { readAs, isRefusal, refuse, type Context, type Prepared, type Refusal } from '@office/core'
+import { Result } from 'effect'
+import { readAs, isRefusal, refuse, type Context, type Prepared, type Refusal, ownData } from '@office/core'
 import { imageRotation } from '../edits/images/image-rotation.ts'
 import { insertImage } from '../edits/images/insert-image.ts'
 import { setImageBounds } from '../edits/images/set-image-bounds.ts'
@@ -21,6 +21,11 @@ import { ImageRotation, ImageTurn, type RotationState } from '../model/image-tur
 import type { PdfDraft } from './pdf-draft.ts'
 import { imageCrop } from '../edits/images/image-crop.ts'
 import { imageOrder } from '../edits/images/image-order.ts'
+const readImageMove = ownData(ImageMove)
+const readImageChange = ownData(ImageChange)
+const readImageTurn = ownData(ImageTurn)
+const readOrderUpdate = ownData(OrderUpdate)
+const readCropUpdate = ownData(CropUpdate)
 
 type State = PlacementState & RotationState
 export function imageCommands(
@@ -36,7 +41,7 @@ export function imageCommands(
       const { revision, ...change } = parsed.success
       const ready = imageCrop.prepare(state, change, context)
       if (isRefusal(ready)) return ready
-      const { before, after } = Schema.decodeUnknownSync(CropUpdate)(ready.recorded)
+      const { before, after } = readCropUpdate(ready.recorded)
       return apply(ready, revision, sameClip(before, after))
     },
     imageOrder: (request) => {
@@ -45,7 +50,7 @@ export function imageCommands(
       const { revision, ...change } = parsed.success
       const ready = imageOrder.prepare(state, change, context)
       if (isRefusal(ready)) return ready
-      const { before, after } = Schema.decodeUnknownSync(OrderUpdate)(ready.recorded)
+      const { before, after } = readOrderUpdate(ready.recorded)
       return apply(ready, revision, sameIds(before, after))
     },
     imageRotation: (request) => {
@@ -54,7 +59,7 @@ export function imageCommands(
       const { revision: base, ...change } = parsed.success
       const ready = imageRotation.prepare(state, change, context)
       if (isRefusal(ready)) return ready
-      const { before, after } = Schema.decodeUnknownSync(ImageTurn)(ready.recorded)
+      const { before, after } = readImageTurn(ready.recorded)
       return apply(ready, base, before === after)
     },
     insertImage: (request) => {
@@ -64,7 +69,7 @@ export function imageCommands(
       const { revision: base, ...change } = parsed.success
       const ready = insertImage.prepare(state, change, context)
       if (isRefusal(ready)) return ready
-      const { before, after } = Schema.decodeUnknownSync(ImageChange)(ready.recorded)
+      const { before, after } = readImageChange(ready.recorded)
       return apply(ready, base, before === after)
     },
     setImageBounds: (request) => {
@@ -73,7 +78,7 @@ export function imageCommands(
       const { revision: base, ...change } = parsed.success
       const ready = setImageBounds.prepare(state, change, context)
       if (isRefusal(ready)) return ready
-      const { before, after } = Schema.decodeUnknownSync(ImageMove)(ready.recorded)
+      const { before, after } = readImageMove(ready.recorded)
       return apply(ready, base, sameBounds(before, after))
     },
   }

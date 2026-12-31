@@ -1,4 +1,4 @@
-import { taking, defineEdit, isRefusal, listOf, placeFrom, record, refuse } from '@office/core'
+import { taking, defineEdit, isRefusal, listOf, placeFrom, record, refuse, ownData } from '@office/core'
 import { Schema } from 'effect'
 import { loadFormula } from '../../calculator/formula-text.ts'
 import { hereOf, within } from '../../changing/edit-parts.ts'
@@ -19,6 +19,7 @@ import type { Workbook } from '../../model/open-workbook.ts'
 import { InputRule } from '../../model/sheet-parts.ts'
 import type { WorkbookReader } from '../../model/workbook.ts'
 import { undoable } from '../undo/put-back.ts'
+const readInputRule = ownData(InputRule)
 
 const styles = { stop: 'stop', warn: 'warning', mention: 'information', nothing: 'stop' } as const
 export const setInputRule = defineEdit<WorkbookReader, Workbook>()({
@@ -78,7 +79,7 @@ export const setInputRule = defineEdit<WorkbookReader, Workbook>()({
     const parts = rulePartsFrom(book, at, rule),
       { do: act = 'stop', title, text } = whenWrong ?? {}
     if (isRefusal(parts)) return parts
-    const next = Schema.decodeUnknownSync(InputRule)({
+    const next = readInputRule({
       ...parts,
       id: one?.id ?? `e_${seedFrom(ids)}i`,
       areas: same.only?.areas ?? [at.area],

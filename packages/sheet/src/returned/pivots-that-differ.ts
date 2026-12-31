@@ -1,5 +1,4 @@
-import { Schema } from 'effect'
-import { KeptXml } from '@office/core'
+import { KeptXml, ownData } from '@office/core'
 import {
   attribute,
   elementsOf,
@@ -19,7 +18,7 @@ import { trioOf } from './parts-that-differ.ts'
 import type { SheetPair } from './structure.ts'
 import { meaningOf } from './xml-meaning.ts'
 import type { Taking } from './taking.ts'
-const readStep = Schema.decodeUnknownSync(Step)
+const readStep = ownData(Step)
 
 interface Part {
   readonly path: string

@@ -1,9 +1,9 @@
-import { Schema } from 'effect'
-import { Address, isRefusal, placeFrom, type ArtifactId, type Place } from '@office/core'
+import { Address, isRefusal, placeFrom, type ArtifactId, type Place, ownData } from '@office/core'
 import { asTheyStand, linkedWords, type Link } from '@office/draw'
 import type { DeckReader } from '../model/deck.ts'
 import { orderInDeck } from '../model/file-order.ts'
 import { nearTo } from './places.ts'
+const readAddress = ownData(Address)
 
 export interface LinkIn {
   readonly id: string
@@ -25,7 +25,7 @@ const linkIn = (deck: DeckReader, l: Link, shown: string): readonly LinkIn[] => 
           id: l.id,
           shownAt,
           artifact: l.artifact,
-          address: Schema.decodeUnknownSync(Address)(l.address),
+          address: readAddress(l.address),
           sourcePlace: placeFrom(source),
           revision: l.revision,
           mark: l.mark,

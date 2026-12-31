@@ -1,4 +1,5 @@
 import { Result, Schema } from 'effect'
+import { ownData } from './own-data.ts'
 import { readAs } from './read-as.ts'
 import type { MustBeReadonly, MustBeRecordable } from './recordable.ts'
 import type { Touch } from './place.ts'
@@ -259,14 +260,15 @@ function parts<Reader, Writer extends Reader, Name extends string, Stored, Reaso
       )
     )
   }
+  const readStored = ownData(d.stored)
   return {
     name: d.name,
     version: d.version,
     stored: d.stored,
     older: d.older ?? [],
     confirm,
-    again: (file, recorded) => d.apply(file, Schema.decodeUnknownSync(d.stored)(recorded)),
-    own: (recorded) => frozen(Schema.decodeUnknownSync(d.stored)(recorded)),
+    again: (file, recorded) => d.apply(file, readStored(recorded)),
+    own: (recorded) => frozen(readStored(recorded)),
   }
 }
 

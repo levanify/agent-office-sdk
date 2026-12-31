@@ -1,4 +1,4 @@
-import { taking, defineEdit, isRefusal, placeFrom, record, type Touch } from '@office/core'
+import { taking, defineEdit, isRefusal, placeFrom, record, type Touch, ownData } from '@office/core'
 import { Schema } from 'effect'
 import { hereOf } from '../../changing/edit-parts.ts'
 import { filterPlace, spansOf, whyNotFilter } from '../../changing/filter-place.ts'
@@ -21,6 +21,7 @@ import { placeOfArea, placeOfRows, placeOfTable } from '../../model/place.ts'
 import { Filter, type LineSize } from '../../model/sheet-parts.ts'
 import type { WorkbookReader } from '../../model/workbook.ts'
 import { undoable } from '../undo/put-back.ts'
+const readFilter = ownData(Filter)
 
 function othersJudge(
   book: WorkbookReader,
@@ -67,7 +68,7 @@ export const setFilter = defineEdit<WorkbookReader, Workbook>()({
     const { sheet, box, table, area, data } = found,
       asked = columns === null ? [] : columnsFrom(book, sheet, box, columns)
     if (isRefusal(asked)) return asked
-    const filter = columns === null ? null : Schema.decodeUnknownSync(Filter)({ area, columns: asked }),
+    const filter = columns === null ? null : readFilter({ area, columns: asked }),
       hidden = hides(book, sheet, { data, columns: filter?.columns ?? [] }),
       rows = Array.from({ length: data.toRow - data.fromRow + 1 }, (_, i) => data.fromRow + i)
     const other =

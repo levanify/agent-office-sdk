@@ -1,5 +1,5 @@
 import { Schema } from 'effect'
-import { KeptXml, UserText, isRefusal, refuse, type Context, type Refusal } from '@office/core'
+import { KeptXml, UserText, isRefusal, refuse, type Context, type Refusal, ownData } from '@office/core'
 import {
   applyChartStep,
   whyNotChartStep,
@@ -26,7 +26,7 @@ import { cornerAt, drawingAt, freeName, units, unitsPerPoint } from './placing-d
 import type { Recording } from './recording.ts'
 import { locate } from './where.ts'
 import { whyProtected } from './writing.ts'
-const readDrawingText = Schema.decodeUnknownSync(Schema.fromJsonString(Drawing))
+const readDrawingText = ownData(Schema.fromJsonString(Drawing))
 
 const usualWidth = 480,
   usualHeight = 288,

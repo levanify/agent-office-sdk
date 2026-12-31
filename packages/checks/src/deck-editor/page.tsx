@@ -1,5 +1,4 @@
 import { Activity } from 'react'
-import { Effect } from 'effect'
 import { createRoot } from 'react-dom/client'
 import { fontsAsNeeded } from '@office/draw'
 import { deck, notesOf, readDeck, saveSnapshot, type Deck, type DeckReader } from '@office/deck'
@@ -35,13 +34,12 @@ function show(snapshot: Uint8Array, place?: string): void {
     host = new PageHost<DeckReader, Deck>(deck, snapshot, `a_${++count}`)
   let sent = false
   const presentation = new PresentationSession({
-    write: (command) =>
-      Effect.sync(() => {
-        if (command.action === 'start') sent = false
-        if (command.action === 'report') sent = true
-        return { session: 'demo' }
-      }),
-    poll: (session) => Effect.sync(() => ({ session, sequence: 2, ...(sent ? {} : { pending: { action: 'black' } }) })),
+    write: (command) => {
+      if (command.action === 'start') sent = false
+      if (command.action === 'report') sent = true
+      return Promise.resolve({ session: 'demo' })
+    },
+    poll: (session) => Promise.resolve({ session, sequence: 2, ...(sent ? {} : { pending: { action: 'black' } }) }),
   })
   const tab = (shown: boolean): void => {
     root.render(

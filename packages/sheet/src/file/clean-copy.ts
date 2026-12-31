@@ -1,6 +1,6 @@
-import { Result, Schema } from 'effect'
+import { Result } from 'effect'
 import { isHiddenDrawing } from '../model/drawing-place.ts'
-import { KeptXml, UserText } from '@office/core'
+import { KeptXml, UserText, ownData } from '@office/core'
 import { Margin, mayOpen, nameForAll, ShownPictures, type PictureCutter } from '@office/draw'
 import {
   attribute,
@@ -26,9 +26,9 @@ import { reading, tokensIn } from '../calculator/formula-tokens.ts'
 import { FormatRule, InputRule, Table, type Drawing, type SheetParts } from '../model/sheet-parts.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { FormulaReads } from './formula-reads.ts'
-const readFormatRule = Schema.decodeUnknownSync(FormatRule),
-  readInputRule = Schema.decodeUnknownSync(InputRule),
-  readTable = Schema.decodeUnknownSync(Table)
+const readFormatRule = ownData(FormatRule),
+  readInputRule = ownData(InputRule),
+  readTable = ownData(Table)
 
 const chartParts: ReadonlySet<string> = new Set([
   'mc:AlternateContent',

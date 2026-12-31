@@ -1,5 +1,5 @@
 import { Schema } from 'effect'
-import { oneBy, turnedInto } from '@office/core'
+import { oneBy, turnedInto, ownData } from '@office/core'
 import { SheetId } from '../model/ids.ts'
 import type { TraceStep } from '@office/draw'
 const address = { sheet: SheetId, row: Schema.Int, column: Schema.Int, depth: Schema.Int } as const
@@ -39,4 +39,4 @@ const Cursor = Schema.Struct({
   ready: Schema.Array(Step),
   root: Schema.Int,
 })
-export const readCursor = Schema.decodeUnknownSync(Schema.fromJsonString(Cursor))
+export const readCursor = ownData(Schema.fromJsonString(Cursor))

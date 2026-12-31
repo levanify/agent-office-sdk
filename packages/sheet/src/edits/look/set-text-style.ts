@@ -1,4 +1,4 @@
-import { taking, defineEdit, isRefusal, placeFrom, record, refuse } from '@office/core'
+import { taking, defineEdit, isRefusal, placeFrom, record, refuse, ownData } from '@office/core'
 import { isInsideSign } from '@office/draw'
 import { Schema, Struct } from 'effect'
 import { hereOf, spotsIn, within, type Here } from '../../changing/edit-parts.ts'
@@ -13,7 +13,7 @@ import { Index, SheetId } from '../../model/ids.ts'
 import type { Workbook } from '../../model/open-workbook.ts'
 import type { WorkbookReader } from '../../model/workbook.ts'
 import { undoable } from '../undo/put-back.ts'
-const readFontChange = Schema.decodeUnknownSync(FontChange)
+const readFontChange = ownData(FontChange)
 
 const font = taking(
   Struct.map(

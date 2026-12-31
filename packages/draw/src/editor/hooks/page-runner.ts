@@ -15,7 +15,7 @@ export const asked = <T>(start: () => PromiseLike<T>): Asked<T> =>
 export const guarded = <T>(work: Asked<T>): Asked<T> =>
   Effect.catchDefect(work, (defect) => Effect.fail(refusedWith(defect)))
 export const answered = <T>(work: Asked<T>): Promise<T> =>
-  Effect.runPromise(Effect.mapError(work, ({ cause, message }) => cause ?? new Error(message)))
+  Effect.runPromise(Effect.catchTag(work, 'NotDone', ({ cause, message }) => Effect.die(cause ?? new Error(message))))
 
 export function begin(work: Effect.Effect<unknown>, life?: Lifetime): Stop {
   if (life?.open === false) return () => undefined

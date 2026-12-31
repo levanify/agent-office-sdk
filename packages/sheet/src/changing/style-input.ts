@@ -1,8 +1,10 @@
-import { taking, record, refuse, UserText, Amount, type Refusal } from '@office/core'
+import { taking, record, refuse, UserText, Amount, type Refusal, ownData } from '@office/core'
 import { Schema, Struct } from 'effect'
 import { acrossInFile, acrossKinds, downInFile, downKinds } from '../model/alignment-words.ts'
 import { CellStyle, Colour, Fill, FixedColour, Font, Line, lineKinds, patterns, type Borders } from '../model/style.ts'
 import { amount, without } from './lasting.ts'
+const readFont = ownData(Font)
+const readCellStyle = ownData(CellStyle)
 
 export const themeNames = [
   'light1',
@@ -129,6 +131,7 @@ const Sides = record({
   up: Schema.optional(Line),
   falling: Schema.optional(Line),
 })
+const readSides = ownData(Sides)
 export const StyleChange = record({
   font: Schema.optional(
     record({
@@ -158,6 +161,7 @@ export const StyleChange = record({
   locked: Schema.optional(Schema.Boolean),
   hidden: Schema.optional(Schema.Boolean),
 })
+const readStyleChange = ownData(StyleChange)
 export type StyleChange = typeof StyleChange.Type
 
 export const formatForExcel = (code: string): string =>
@@ -180,7 +184,7 @@ export function whyNotFormat(code: string): Refusal<'invalid'> | undefined {
 }
 export function changeFrom({ font, fill, borders, numberFormat, alignment, locked, hidden }: StyleInput): StyleChange {
   const lines = borders === undefined ? undefined : { ...sides(borders) }
-  return Schema.decodeUnknownSync(StyleChange)({
+  return readStyleChange({
     ...(font === undefined
       ? {}
       : {
@@ -223,7 +227,7 @@ function sides(lines: NonNullable<StyleInput['borders']>): typeof Sides.Type {
     const found = list.find((x) => x !== undefined)
     return found === undefined ? undefined : lineOf(found)
   }
-  return Schema.decodeUnknownSync(Sides)({
+  return readSides({
     left: pick(lines.left, lines.outline, lines.all),
     right: pick(lines.right, lines.outline, lines.all),
     top: pick(lines.top, lines.outline, lines.all),
@@ -243,7 +247,7 @@ export interface Edges {
 export function changed(style: CellStyle, change: StyleChange, edges: Edges): CellStyle {
   const { fromFile: _fromFile, ...base } = style,
     { font, fill, borders, alignment, ...plain } = change
-  return Schema.decodeUnknownSync(CellStyle)({
+  return readCellStyle({
     ...base,
     ...without(plain),
     font: font === undefined ? base.font : fontWith(base.font, font),
@@ -255,7 +259,7 @@ export function changed(style: CellStyle, change: StyleChange, edges: Edges): Ce
 function fontWith(font: Font, { colour, ...rest }: NonNullable<StyleChange['font']>): Font {
   const { colour: old, scheme, ...base } = font,
     next = colour === undefined ? old : (colour ?? undefined)
-  return Schema.decodeUnknownSync(Font)({
+  return readFont({
     ...base,
     ...without(rest),
     ...without({ scheme: rest.name === undefined ? scheme : undefined, colour: next }),

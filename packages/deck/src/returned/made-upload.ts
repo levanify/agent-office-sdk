@@ -1,4 +1,3 @@
-import { Schema } from 'effect'
 import { expect } from 'vitest'
 import {
   Address,
@@ -9,6 +8,7 @@ import {
   type ArtifactType,
   type CameBack,
   type Context,
+  ownData,
 } from '@office/core'
 import { emptyDeck } from '../file/empty-deck.ts'
 import { saveSnapshot } from '../file/snapshot.ts'
@@ -18,6 +18,7 @@ import { fromBase64 } from '../model/encoding.ts'
 import { shapesOn } from '../model/shapes.ts'
 import { shownAt } from '../read/places.ts'
 import { cameBack } from './came-back.ts'
+const readAddress = ownData(Address)
 
 const pictures: Readonly<Record<string, string>> = {
   u_logo: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
@@ -49,7 +50,7 @@ export class LiveDeck {
     upload: (id) => (id in pictures ? pictureBytes(id) : undefined),
     linked: (id, address) => ({
       artifact: ArtifactId.make(id),
-      address: Schema.decodeUnknownSync(Address)(address),
+      address: readAddress(address),
       rows: [[{ kind: 'number', number: Amount.make(48.2) }]],
       shown: [['48.2']],
       format: undefined,

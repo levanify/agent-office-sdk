@@ -1,9 +1,9 @@
-import { refuse, type Refusal } from '@office/core'
+import { otherForm, refuse, type Refusal } from '@office/core'
 import { attemptOr } from '@office/ooxml'
-import { Result, Schema } from 'effect'
+import { Result } from 'effect'
 
 export function foreignFile<T>(read: () => T): T | Refusal {
-  const given = attemptOr(read, (problem) => (Schema.isSchemaError(problem) ? problem : undefined))
+  const given = attemptOr(read, otherForm)
   return Result.isSuccess(given)
     ? given.success
     : refuse(

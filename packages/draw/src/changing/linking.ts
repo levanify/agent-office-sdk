@@ -10,12 +10,14 @@ import {
   type Refusal,
   refuse,
   UserText,
+  ownData,
 } from '@office/core'
 import { Result, Schema } from 'effect'
 import { formatNumber } from '../locale/number-format.ts'
 import { Link, LinkId } from '../model/margin.ts'
 import { amountOf } from './following.ts'
 import { At } from './margin-asks.ts'
+const readLink = ownData(Link)
 
 export const LinkedNumber = taking({
   artifact: Schema.String.check(Schema.isMinLength(1)).annotate({
@@ -84,7 +86,7 @@ export function linkFrom(
   if (range.old) context.letStand?.(old)
   const text = value.kind === 'number' && format !== undefined ? formatNumber(value.number, format).text : shown,
     by = readAs(PersonId, context.author)
-  return Schema.decodeUnknownSync(Link)({
+  return readLink({
     id,
     at,
     kind: 'derived_from',

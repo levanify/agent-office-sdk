@@ -1,5 +1,4 @@
-import { giving, listOf, record, type Place, type StoredEdit } from '@office/core'
-import { Schema } from 'effect'
+import { giving, listOf, record, type Place, type StoredEdit, ownData } from '@office/core'
 import { SheetId } from '../model/ids.ts'
 import { placeOfCell } from '../model/place.ts'
 import type { WorkbookReader } from '../model/workbook.ts'
@@ -9,6 +8,9 @@ import { Writes } from './writes.ts'
 const Written = giving({ sheet: SheetId, writes: Writes }),
   Placed = giving({ pasted: Pasted }),
   Replaced = giving({ sheets: listOf(record({ sheet: SheetId, writes: Writes })) })
+const readReplaced = ownData(Replaced)
+const readPlaced = ownData(Placed)
+const readWritten = ownData(Written)
 const placesOf = ({ sheet, writes }: typeof Written.Type): readonly Place[] =>
   writes.map(({ row, column }) => placeOfCell(sheet, row, column))
 export function cellsWritten(_book: WorkbookReader, { edit, recorded }: StoredEdit): readonly Place[] {
@@ -16,13 +18,13 @@ export function cellsWritten(_book: WorkbookReader, { edit, recorded }: StoredEd
     case 'setCells':
     case 'insertRows':
     case 'insertColumns':
-      return placesOf(Schema.decodeUnknownSync(Written)(recorded))
+      return placesOf(readWritten(recorded))
     case 'fillCells':
     case 'copyCells':
     case 'setReferences':
-      return placesOf(Schema.decodeUnknownSync(Placed)(recorded).pasted)
+      return placesOf(readPlaced(recorded).pasted)
     case 'replaceText':
-      return Schema.decodeUnknownSync(Replaced)(recorded).sheets.flatMap(placesOf)
+      return readReplaced(recorded).sheets.flatMap(placesOf)
     default:
       return []
   }

@@ -7,6 +7,7 @@ import {
   type Settled,
   type SettledMidway,
   type Touch,
+  ownData,
 } from '@office/core'
 import { Area, Scalar, type Result } from '../model/cell.ts'
 import { filledIn } from '../model/filled-cells.ts'
@@ -23,6 +24,7 @@ import {
   type Spilled,
   type StartingValue,
 } from './calculate.ts'
+const readScalar = ownData(Scalar)
 
 const Letter = Schema.Literals(['c', 's', 'm', 'o', 'x', '-', '?'])
 const RecordedCell = Schema.Union([
@@ -43,12 +45,12 @@ const Results = taking({
     taking({ sheet: SheetId, cells: Schema.Array(RecordedCell), spills: Schema.optional(Schema.Array(RecordedSpill)) }),
   ),
 })
-const readResults = Schema.decodeUnknownSync(Results)
+const readResults = ownData(Results)
 export const RecordedResults = taking({
   ...Results.fields,
   earlier: Schema.optional(Schema.Array(taking({ editsBefore: Schema.Natural, results: Results }))),
 })
-const readRecordedResults = Schema.decodeUnknownSync(RecordedResults)
+const readRecordedResults = ownData(RecordedResults)
 export type RecordedCell = typeof RecordedCell.Type
 type RecordedSpill = typeof RecordedSpill.Type
 interface RecordedSheet {
@@ -74,7 +76,7 @@ function written(row: RowKey, column: ColumnKey, result: Result | undefined): Re
   }
 }
 const scalar = (value: typeof Scalar.Encoded): typeof Scalar.Type =>
-  typeof value === 'number' ? Amount.make(value) : Schema.decodeUnknownSync(Scalar)(value)
+  typeof value === 'number' ? Amount.make(value) : readScalar(value)
 export function readBack([, , letter, value = null]: RecordedCell): Result | undefined {
   switch (letter) {
     case '-':

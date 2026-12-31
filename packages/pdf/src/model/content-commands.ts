@@ -1,4 +1,15 @@
-import { listOf, turnedInto, taking, readAs, isRefusal, refuse, type Context, type Refusal, record } from '@office/core'
+import {
+  listOf,
+  turnedInto,
+  taking,
+  readAs,
+  isRefusal,
+  refuse,
+  type Context,
+  type Refusal,
+  record,
+  ownData,
+} from '@office/core'
 import { base64, cosine, sine, type Matrix } from '@office/draw'
 import { Result, Schema } from 'effect'
 import type { ArrangementState, arrangementReasons } from './page-arrangement.ts'
@@ -15,6 +26,7 @@ import {
 } from './page-content.ts'
 
 import { alignOf, around, textOf } from './paragraphs.ts'
+const readContentStep = ownData(ContentStep)
 
 type Problem = Refusal<(typeof arrangementReasons)[number]>
 type Draft = (typeof ContentStep.Encoded)['edits'][number]
@@ -213,9 +225,7 @@ export function editedText(content: Content, { page: at, lines = [], paragraphs 
     if (line === undefined) return gone()
     edits.push(lineEdit(read.page, line, wanted))
   }
-  return edits.length > 5000
-    ? refuse('unsupported', 'Change fewer lines at a time')
-    : Schema.decodeUnknownSync(ContentStep)({ edits })
+  return edits.length > 5000 ? refuse('unsupported', 'Change fewer lines at a time') : readContentStep({ edits })
 }
 
 export function addedText(content: Content, wanted: AddPageText): ContentStep | Problem {
@@ -224,7 +234,7 @@ export function addedText(content: Content, wanted: AddPageText): ContentStep | 
   if (wanted.text.trim() === '') return refuse('invalid', 'Write at least one letter')
   const { x, y, width, text, font = 'Liberation Sans', size = 12, color: ink = '#000000', align = 'left' } = wanted
   const face = { family: font, bold: wanted.bold ?? false, italic: wanted.italic ?? false }
-  return Schema.decodeUnknownSync(ContentStep)({
+  return readContentStep({
     edits: [
       {
         kind: 'text',
@@ -265,9 +275,7 @@ export function replacedText(
     }
   }
   if (edits.length === 0) return refuse('invalid', 'No line of text contains these words')
-  return edits.length > 5000
-    ? refuse('unsupported', 'Replace on fewer pages at a time')
-    : Schema.decodeUnknownSync(ContentStep)({ edits })
+  return edits.length > 5000 ? refuse('unsupported', 'Replace on fewer pages at a time') : readContentStep({ edits })
 }
 
 function unitTo({ x, y, width, height }: PagePicture['box'], angle: number, isMirrored: boolean): Matrix {
@@ -298,7 +306,7 @@ export function addedPicture(content: Content, wanted: AddPagePicture, context: 
   const data = asset(context, wanted.asset)
   if (isRefusal(data)) return data
   const matrix = back(unitTo(wanted.box, 0, false), view)
-  return Schema.decodeUnknownSync(ContentStep)({ edits: [{ kind: 'newPicture', page: read.page, matrix, data }] })
+  return readContentStep({ edits: [{ kind: 'newPicture', page: read.page, matrix, data }] })
 }
 
 export function editedPictures(content: Content, wanted: EditPagePictures, context: Context): ContentStep | Problem {

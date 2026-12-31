@@ -1,4 +1,5 @@
-import { Schema, type SchemaIssue } from 'effect'
+import type { SchemaIssue } from 'effect'
+import { otherForm } from './own-data.ts'
 import { refuse, type Refusal } from './refusal.ts'
 
 const most = new Set(['isMaxLength', 'isLessThan', 'isLessThanOrEqualTo'].map((name) => `effect/schema/${name}`))
@@ -27,7 +28,8 @@ export function orTooMuch<T>(resolve: () => T): T | Refusal<'invalid'> {
   try {
     return resolve()
   } catch (error) {
-    if (Schema.isSchemaError(error) && isTooBig(error.issue)) return tooMuch()
+    const issue = otherForm(error)
+    if (issue !== undefined && isTooBig(issue)) return tooMuch()
     throw error
   }
 }

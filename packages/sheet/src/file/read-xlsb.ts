@@ -1,4 +1,4 @@
-import { Schema } from 'effect'
+import { ownData } from '@office/core'
 import { putBinaryStructure } from './binary-protection.ts'
 import { LostFormulas } from './lost-formulas.ts'
 import type { SheetsMeant } from './xls-expression.ts'
@@ -16,6 +16,7 @@ import { emptyWorkbook } from './empty-workbook.ts'
 import { relationKinds } from './part-kinds.data.ts'
 import { binaryRecords, binaryText, binaryType, invalidBinary } from './xlsb-records.ts'
 import { readBinarySheet } from './xlsb-sheets.ts'
+const readCalculation = ownData(Calculation)
 
 function contents(parts: OfficePackage, rel: Relation, kind: string) {
   if (rel.external || parts.contentType(rel.target) !== binaryType + kind)
@@ -141,7 +142,7 @@ export function readXlsb(bytes: Uint8Array, title: string) {
   if (names.includes(undefined)) notes.add('Unsupported, hidden or ambiguous names were omitted.')
   book.putNames(definitions)
   book.putCalculation(
-    Schema.decodeUnknownSync(Calculation)({
+    readCalculation({
       ...book.calculation,
       date1904,
       ...(legacyGeneration(engine) === undefined ? {} : { legacyCalcId: engine }),

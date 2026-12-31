@@ -1,4 +1,4 @@
-import { listOf, taking, readAs, isRefusal, nonEmpty, record, refuse, type Refusal } from '@office/core'
+import { listOf, taking, readAs, isRefusal, nonEmpty, record, refuse, type Refusal, ownData } from '@office/core'
 import { Result, Schema } from 'effect'
 import { quad, type Quad } from './glyph.ts'
 import { Literal, RunId, RunUpdate, width, type RunReader, type SourceRun } from './imported-run.ts'
@@ -40,6 +40,7 @@ const reviewed = taking({
 export const ReplacePlan = record({ ...reviewed.fields, revision: Schema.Natural })
 export type ReplacePlan = typeof ReplacePlan.Encoded
 export const Batch = nonEmpty(RunUpdate).check(Schema.makeFilter((updates) => updates.length <= 1024))
+const readBatch = ownData(Batch)
 export type Batch = typeof Batch.Type
 
 function positions(run: SourceRun, value: string): readonly Quad[] {
@@ -134,7 +135,7 @@ export function resolveBatch(state: RunReader, request: typeof ReplacePlan.Type)
     }
     updates.push({ runId: id, before, after: Literal.make(result + before.slice(at)) })
   }
-  return Schema.decodeUnknownSync(Batch)(updates)
+  return readBatch(updates)
 }
 
 const prefix = 'pdf.replace '

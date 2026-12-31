@@ -1,5 +1,4 @@
-import { Schema } from 'effect'
-import { KeptXml } from '@office/core'
+import { KeptXml, ownData } from '@office/core'
 import { openChartOnSheet, overlayId } from '@office/draw'
 import {
   attribute,
@@ -22,6 +21,7 @@ import type { WorkbookReader } from '../model/workbook.ts'
 import { relationKind, type OpenedFile } from './opened-file.ts'
 import { given } from './sheet-source.ts'
 import { slicesOf, treeOf } from './xml-slices.ts'
+const readDrawing = ownData(Drawing)
 
 export const anchorNames: ReadonlySet<string> = new Set([
   'xdr:twoCellAnchor',
@@ -129,7 +129,7 @@ function readOne(
       ? attribute(chart, 'r:id')
       : attribute(blip, 'r:embed')) ?? '',
   )
-  return Schema.decodeUnknownSync(Drawing)({
+  return readDrawing({
     id,
     anchor: {
       from,

@@ -1,6 +1,6 @@
-import { defineEdit, placeFrom, placeOf, refuse, undoWith, type Edit } from '@office/core'
-import { Schema } from 'effect'
+import { defineEdit, placeFrom, placeOf, refuse, undoWith, type Edit, ownData } from '@office/core'
 import { SetLayer, LayerId, LayerUpdate, following, type LayerState } from '../../model/layers.ts'
+const readLayerUpdate = ownData(LayerUpdate)
 
 export const setLayer: Edit<LayerState, LayerState, 'setLayer', typeof SetLayer.Type, LayerUpdate> = defineEdit<
   LayerState,
@@ -28,7 +28,7 @@ export const setLayer: Edit<LayerState, LayerState, 'setLayer', typeof SetLayer.
     const before = { view: current.view, print: current.print, next: following(state.layers, current.order) }
     const next =
       order === undefined ? before.next : (state.layers.filter((item) => item.id !== id)[order - 1]?.id ?? null)
-    return Schema.decodeUnknownSync(LayerUpdate)({
+    return readLayerUpdate({
       id,
       before,
       after: { view: view ?? before.view, print: print ?? before.print, next },

@@ -11,6 +11,7 @@ import {
   type Refusal,
   refuse,
   UserText,
+  ownData,
 } from '@office/core'
 import type { Wrong } from '../charts/chart.ts'
 import type { Data, RowLabels, StockKind, Value } from '../charts/chart-spec.ts'
@@ -20,6 +21,8 @@ import { formatsOf } from '../charts/formats-of-values.ts'
 import { stockDirection } from '../charts/stock.ts'
 import { cellText, onlyNumbers, tableFrom } from '../charts/table-from-cells.ts'
 import { Link, LinkFeeds, LinkId } from '../model/margin.ts'
+const readLink = ownData(Link)
+const readLinkFeeds = ownData(LinkFeeds)
 
 export const Values = Schema.Union([
   Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(2_000)).annotate({
@@ -107,7 +110,7 @@ interface Fed {
   readonly level?: number
 }
 const fedBy = ({ part, series, level }: Fed): LinkFeeds =>
-  Schema.decodeUnknownSync(LinkFeeds)({
+  readLinkFeeds({
     part,
     series: series === undefined ? [] : [series],
     ...(level === undefined ? {} : { level }),
@@ -227,7 +230,7 @@ export class Gathering {
   }
   #link(range: LinkedRange, feeds: LinkFeeds | undefined, ownFormat: string | undefined): Link {
     const by = readAs(PersonId, this.#context.author)
-    return Schema.decodeUnknownSync(Link)({
+    return readLink({
       id: LinkId.make(`l_${this.#context.ids.next().replace(/[^0-9A-Za-z]/g, '')}`),
       at: this.#at,
       kind: 'embeds',
@@ -310,7 +313,7 @@ export function gather(
     ignored = read.textsIgnored
     if (read.data.series.length === 0) return withoutNumbers([{ cells: { address: source.range, waits: false } }])
     const { series } = read.data,
-      feeds = Schema.decodeUnknownSync(LinkFeeds)({
+      feeds = readLinkFeeds({
         part: 'table',
         across: read.across,
         series: series.map((_, i) => i),

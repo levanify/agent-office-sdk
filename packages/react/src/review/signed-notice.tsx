@@ -34,7 +34,7 @@ export function SignedNotice({ host }: { readonly host: WorkHost<HasMargin> }): 
           title="End the digital signature?"
           go="End it and edit"
           danger
-          onYes={fromPromise(host.endSignature)}
+          onYes={fromPromise(() => host.endSignature())}
           onLeave={() => {
             setAsking(false)
           }}

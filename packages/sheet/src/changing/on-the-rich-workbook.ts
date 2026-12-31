@@ -1,4 +1,3 @@
-import { Schema } from 'effect'
 import { fromBase64 } from '@office/draw'
 import {
   Address,
@@ -9,6 +8,7 @@ import {
   type Context,
   type LinkedRange,
   type Recorded,
+  ownData,
 } from '@office/core'
 import {
   faultsIn,
@@ -29,6 +29,7 @@ import { sheet } from '../public.ts'
 import { amount } from './lasting.ts'
 import { richWorkbook } from './rich-workbook.ts'
 import { workbookWith } from './workbook-with-more.ts'
+const readAddress = ownData(Address)
 
 export { cameBack } from '../public.ts'
 export type OpenSheet = OpenArtifact<WorkbookReader, Workbook>
@@ -60,7 +61,7 @@ export function contextOf(author = 'u_1', first = 'n'): Context {
       ? undefined
       : {
           artifact: ArtifactId.make(artifact),
-          address: Schema.decodeUnknownSync(Address)(address),
+          address: readAddress(address),
           old: artifact === 'a_old',
           rows: [[{ kind: 'number', number: amount(41) }]],
           shown: [['41.0']],

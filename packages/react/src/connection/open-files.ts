@@ -108,7 +108,7 @@ export class OpenFiles<E extends Extension> {
   }
   readonly #finishOf = (id: string): Effect.Effect<Finished> => {
     const host = this.#hostOf(id)
-    return host === undefined ? Effect.succeed(this.#standing(id)) : Effect.promise(host.finish)
+    return host === undefined ? Effect.succeed(this.#standing(id)) : Effect.promise(() => host.finish())
   }
   readonly finished = (id: string): Work =>
     Effect.suspend(() =>
@@ -172,9 +172,11 @@ export class OpenFiles<E extends Extension> {
       this.#workspace.kept.put(new Map([...this.#workspace.kept.view()].filter(([of]) => of !== id)))
   }
 
-  readonly finishAll: Work = Effect.suspend(() =>
-    Effect.forEach(this.#files.keys(), this.finished, { concurrency: 'unbounded', discard: true }),
-  )
+  readonly finishAll: Work = Effect.suspend(() => {
+    const ids = [...this.#files.keys()]
+    for (const id of ids) this.handOver(id)
+    return Effect.forEach(ids, this.finished, { concurrency: 'unbounded', discard: true })
+  })
   refresh(): void {
     for (const file of this.#files.values()) {
       const now = file.view()

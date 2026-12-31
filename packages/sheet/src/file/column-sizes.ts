@@ -1,11 +1,11 @@
-import { Schema } from 'effect'
+import { ownData } from '@office/core'
 import { childrenOf, element, flagAt, numberAt, type Element } from '@office/ooxml'
 import { columnKey, mostColumns } from '../model/ids.ts'
 import { LineSize } from '../model/sheet-parts.ts'
 import type { View } from './places.ts'
 import { fileWidth, shownWidth } from '../model/column-width.ts'
 import { given, type SheetSource } from './sheet-source.ts'
-const readLineSize = Schema.decodeUnknownSync(LineSize)
+const readLineSize = ownData(LineSize)
 
 export function readColumnSizes(source: SheetSource): void {
   for (const col of source.all('cols').flatMap((c) => childrenOf(c, 'col'))) {

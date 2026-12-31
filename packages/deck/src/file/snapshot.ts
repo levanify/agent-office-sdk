@@ -1,6 +1,6 @@
 import { numberedTree, slideFieldValues } from '../model/slide-numbers.ts'
 import { Schema } from 'effect'
-import { ArtifactId } from '@office/core'
+import { ArtifactId, ownData } from '@office/core'
 import { bytesOfText, packFiles, readXml, textOfBytes, unpackFiles, writeXml, type PackedFile } from '@office/ooxml'
 import { Margin, StoredMargin } from '@office/draw'
 import { sortedMargin } from './own-data.ts'
@@ -34,7 +34,7 @@ const Snapshot = Schema.Struct({
   parts: Schema.Array(StoredPart),
   margin: StoredMargin,
 })
-const readSnapshotText = Schema.decodeUnknownSync(Schema.fromJsonString(Snapshot))
+const readSnapshotText = ownData(Schema.fromJsonString(Snapshot))
 const empty =
   /^image\/(png|jpeg|gif)|^video\/|^audio\/|openxmlformats-officedocument\.(spreadsheetml|wordprocessingml|presentationml)\.(sheet|document|presentation)$/
 

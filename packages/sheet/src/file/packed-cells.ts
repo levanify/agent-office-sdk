@@ -1,5 +1,5 @@
 import { Schema } from 'effect'
-import type { Steps } from '@office/core'
+import { ownData, type Steps } from '@office/core'
 import {
   CellPicture,
   errorCodes,
@@ -18,8 +18,8 @@ import { columnKey, rowKey } from '../model/ids.ts'
 import { walkCells } from '../model/row-cells.ts'
 import type { Sheet, SheetReader } from '../model/workbook.ts'
 import { NumberReader, type NumberWriter } from './packed-numbers.ts'
-const readRichWords = Schema.decodeUnknownSync(Schema.fromJsonString(RichText))
-const readCellPictureText = Schema.decodeUnknownSync(Schema.fromJsonString(CellPicture))
+const readRichWords = ownData(Schema.fromJsonString(RichText))
+const readCellPictureText = ownData(Schema.fromJsonString(CellPicture))
 
 const cellsAtOnce = 2_000
 const shapes = ['cell', 'range', 'rows', 'columns'] as const,

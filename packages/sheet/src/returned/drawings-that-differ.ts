@@ -1,5 +1,4 @@
-import { Schema } from 'effect'
-import { KeptXml } from '@office/core'
+import { KeptXml, ownData } from '@office/core'
 import { readXml, type Element } from '@office/ooxml'
 import { shownReferences, storedReferences } from '../calculator/chart-cells.ts'
 import { same } from '../changing/same.ts'
@@ -11,7 +10,8 @@ import { trioOf } from './parts-that-differ.ts'
 import type { SheetPair } from './structure.ts'
 import { meaningOf } from './xml-meaning.ts'
 import type { Taking } from './taking.ts'
-const readDrawing = Schema.decodeUnknownSync(Drawing)
+const readStep = ownData(Step)
+const readDrawing = ownData(Drawing)
 
 const nearEnough = 19_050
 const noise: ReadonlySet<string> = new Set([
@@ -178,7 +178,7 @@ export function takeDrawings(taking: Taking, pair: SheetPair, { fromGave, fromCa
   }
   if (swaps.length > 0)
     taking.steps(
-      [Schema.decodeUnknownSync(Step)({ do: 'drawings', sheet: mine.id, items: swaps })],
+      [readStep({ do: 'drawings', sheet: mine.id, items: swaps })],
       `On "${mine.name}", a change of charts and shapes`,
     )
 }
