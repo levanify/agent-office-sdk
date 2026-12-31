@@ -15,7 +15,7 @@ async function freePort(): Promise<number> {
   await probe.stop(true)
   return port ?? 0
 }
-const shut = /^(ConnectionRefused|ConnectionClosed|ECONNRESET)$/
+const shut = /^(ECONNREFUSED|ConnectionRefused|ConnectionClosed|ECONNRESET)$/
 async function healthOf(address: string): Promise<number | 'shut'> {
   try {
     return (await fetch(`${address}/health`)).status
