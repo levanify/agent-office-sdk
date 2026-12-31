@@ -9,11 +9,8 @@ export const promised = <T>(work: Work<T>): Promise<T> => Effect.runPromise(work
 export const fromPromise = <T>(start: () => PromiseLike<T>): Work<T> =>
   Effect.tryPromise({ try: () => start(), catch: failureFrom })
 
-export const followedBy = <T>(work: Work<T>, after: Work): Work<T> =>
-  Effect.matchEffect(work, {
-    onFailure: (failure) => Effect.andThen(after, Effect.fail(failure)),
-    onSuccess: (value) => Effect.as(after, value),
-  })
+export const followedBy = <T>(work: Work<T>, after: Effect.Effect<void>): Work<T> =>
+  Effect.flatMap(Effect.result(work), (end) => Effect.andThen(after, Effect.fromResult(end)))
 
 export const settled = <T>(work: Work<T>): Work<T> =>
   Effect.catchDefect(work, (defect) => Effect.fail(failureFrom(defect)))

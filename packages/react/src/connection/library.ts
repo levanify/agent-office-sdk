@@ -12,7 +12,7 @@ import type { Resource, Scope, Shelf } from './resource.ts'
 import { Store } from './store.ts'
 import { LibraryReader } from './library-reader.ts'
 import { orAsksPassword, type AskToOpen } from './locked-files.ts'
-import { begin, settled, type Work } from './page-runner.ts'
+import { begin, type Work } from './page-runner.ts'
 import type { Chosen, Wire } from './wire.ts'
 
 export const editorKinds = artifactKinds
@@ -175,7 +175,7 @@ export class Library<E extends Extension = never> {
   readonly learn = (entry: Entry<E>): void => {
     this.#reader.note([{ ...entry, parent: this.entry(entry.id)?.parent }])
   }
-  readonly refresh: Work = Effect.suspend(() => this.#refresh(() => true))
+  readonly refresh: Effect.Effect<void> = Effect.suspend(() => this.#refresh(() => true))
   readonly changedIn = (workspaces: readonly string[]): void => {
     const { isAll, named } = this.#changed
     this.#changed = { isAll: isAll || workspaces.length === 0, named: new Set([...named, ...workspaces]) }
@@ -183,7 +183,7 @@ export class Library<E extends Extension = never> {
     this.#isAsking = true
     begin(
       Effect.ensuring(
-        Effect.ignore(settled(this.#askAgain)),
+        this.#askAgain,
         Effect.sync(() => {
           this.#isAsking = false
         }),
@@ -202,7 +202,7 @@ export class Library<E extends Extension = never> {
     },
     step: () => undefined,
   })
-  readonly #refresh = (wanted: (id: string) => boolean): Work =>
+  readonly #refresh = (wanted: (id: string) => boolean): Effect.Effect<void> =>
     Effect.suspend(() => {
       const above = new Set(
         this.path.watched
@@ -215,7 +215,7 @@ export class Library<E extends Extension = never> {
             ...[this.workspaces, this.bin, this.shared].filter((list) => list.watched).map((list) => list.refresh),
             this.inside.refresh(wanted),
             this.found.refresh(),
-            ...[...above].filter((id) => !this.inside.isWatched(id)).map((id) => this.#reader.list(id)),
+            ...[...above].filter((id) => !this.inside.isWatched(id)).map((id) => Effect.ignore(this.#reader.list(id))),
           ],
           { concurrency: 'unbounded', discard: true },
         ),
