@@ -43,6 +43,32 @@ const said = (x) => {
       ? `${said(at.expression)}.${at.argumentExpression.text}`
       : at.getText()
 }
+const isOfEffect = (n, name) =>
+  n
+    .getSourceFile()
+    .statements.some(
+      (s) =>
+        ts.isImportDeclaration(s) &&
+        importedFrom(s) === 'effect' &&
+        s.importClause?.namedBindings?.elements?.some((e) => e.name.text === name && !e.propertyName),
+    )
+/** class Own extends Schema.TaggedError<Own>()('Own', {...}) {} has nothing of its own, so it promises exactly what its parent does. */
+function isToldError(n, up) {
+  if (!up || !ts.isCallExpression(up) || !ts.isCallExpression(up.expression) || n.members.length > 0) return false
+  const { expression: made, arguments: given } = up,
+    own = n.name?.text
+  return (
+    made.expression.getText() === 'Schema.TaggedError' &&
+    made.arguments.length === 0 &&
+    made.typeArguments?.length === 1 &&
+    made.typeArguments[0].getText() === own &&
+    given.length === 2 &&
+    isText(given[0]) &&
+    given[0].text === own &&
+    ts.isObjectLiteralExpression(given[1]) &&
+    isOfEffect(n, 'Schema')
+  )
+}
 const calls = (n, name) => ts.isCallExpression(n) && said(n.expression) === name
 /** Components, hooks, and everything else that runs in the page. */
 const isPage = ({ file, engine }) =>
@@ -247,8 +273,11 @@ export const rules = [
       }
       // TypeScript lets a method take less than its type says. A private part, and no child classes, leave nobody who could write such a method.
       if (ts.isClassDeclaration(n) || ts.isClassExpression(n)) {
-        const parent = n.heritageClauses?.find((h) => h.token === K.ExtendsKeyword)?.types[0]?.expression.getText()
-        if (parent !== undefined && parent !== 'Error')
+        const up = n.heritageClauses?.find((h) => h.token === K.ExtendsKeyword)?.types[0]?.expression,
+          parent = up?.getText()
+        if (parent?.includes('TaggedError') && !isToldError(n, up))
+          return "Write class Own extends Schema.TaggedError<Own>()('Own', { message: Schema.String }) {}, with Schema from effect, its own name twice, and nothing in the class"
+        if (parent !== undefined && parent !== 'Error' && !isToldError(n, up))
           return 'A child class may take less than its parent promises, and TypeScript does not notice. Hold the other object in a field, and use it'
         if (
           parent === undefined &&
@@ -301,12 +330,20 @@ export const rules = [
       'export class Painter { paint(s: { readonly name: string }) { return s.name.length } }',
       'export class Box<T> { #x: T; constructor(x: T) { this.#x = x } put(x: T) { this.#x = x } }',
       'export class B extends A { #x = 0; next() { return ++this.#x } }',
+      "import { Schema } from 'effect'\nexport class Lost extends Schema.TaggedError<Lost>()('Gone', { message: Schema.String }) {}",
+      "import { Schema } from 'effect'\nexport class Lost extends Schema.TaggedError<Gone>()('Lost', { message: Schema.String }) {}",
+      "import { Schema } from 'effect'\nexport class Lost extends Schema.TaggedError<Lost>()('Lost', { message: Schema.String }) { toString() { return 'x' } }",
+      "import { Schema } from 'effect'\nexport class Lost extends Schema.TaggedError<Lost>()('Lost', fields) {}",
+      "import { Schema } from './errors.ts'\nexport class Lost extends Schema.TaggedError<Lost>()('Lost', { message: Schema.String }) {}",
+      "import { Data } from 'effect'\nexport class Lost extends Data.TaggedError('Lost')<{ readonly message: string }> {}",
+      "import { Schema } from 'effect'\nexport class Row extends Schema.Class<Row>('Row')({ name: Schema.String }) {}",
       'export class Holder { #id = 1; readonly rows: number[] = [] }',
       'export class Holder { #id = 1; readonly prices: Map<string, number> = new Map() }',
     ],
     right: [
       'export class Box<T> { #x: T; constructor(x: T) { this.#x = x } readonly put = (x: T): void => { this.#x = x } }',
       'export class Refused extends Error { readonly code = 1 }',
+      "import { Schema } from 'effect'\nexport class Lost extends Schema.TaggedError<Lost>()('Lost', { message: Schema.String }) {}",
       'export interface A { readonly read: (x: string) => number; readonly rows: readonly number[] }',
       'export class A { #count = 0; next() { return ++this.#count } }',
       'export class Holder { readonly #rows: number[] = []; count() { return this.#rows.length } }',
