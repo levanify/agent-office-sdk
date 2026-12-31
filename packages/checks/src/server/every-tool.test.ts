@@ -1,6 +1,6 @@
 import { readAs, actions, isRefusal, type ActionName } from '@office/core'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { Result, Schema } from 'effect'
+import { Effect, Result, Schema } from 'effect'
 import { realOffice, type RealOffice } from '../access/office-with-real-files.ts'
 import { Browser } from './browser.ts'
 import { overHttp } from './over-http.ts'
@@ -163,14 +163,15 @@ describe.each(['HTTP', 'MCP'] as const)('what agents did over %s, as Agent Acces
     const agent = await agentOf(acme.boss),
       people = peopleOf(its.office),
       { actions: told } = people,
-      { keeper } = its.office,
+      { keeper } = its.office.effect,
       work = keeper.work.bind(keeper)
     told.length = 0
-    keeper.work = async (open, first, run) => {
-      const done = await work(open, first, run)
-      people.away = true
-      return done
-    }
+    keeper.work = (open, first, run) =>
+      Effect.tap(work(open, first, run), () =>
+        Effect.sync(() => {
+          people.away = true
+        }),
+      )
     try {
       const made = await calls(agent, 'create', { type: 'spreadsheet', title: 'Kept', changeId: 'g1-kept' })
       expect(told.map(({ action, outcome, item }) => [action, outcome, item])).toEqual([['create', 'ok', idIn(made)]])
@@ -184,7 +185,7 @@ describe.each(['HTTP', 'MCP'] as const)('what agents did over %s, as Agent Acces
       file = await acme.boss.note('Plan', []),
       { actions: told } = peopleOf(its.office)
     told.length = 0
-    its.office.keeper.work = () => Promise.reject(new Error('The database went away'))
+    its.office.effect.keeper.work = () => Effect.die(new Error('The database went away'))
     await calls(agent, 'delete', { id: file, changeId: 'g1-gone' })
     await calls(agent, 'fetch', { id: file })
     expect(told.map(({ action, outcome }) => [action, outcome])).toEqual([

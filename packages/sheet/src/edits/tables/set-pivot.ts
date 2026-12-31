@@ -30,7 +30,7 @@ import { areaIn, boxIn } from '../../model/boxes.ts'
 import type { SheetId, ColumnKey } from '../../model/ids.ts'
 import type { Workbook } from '../../model/open-workbook.ts'
 import { placeOfArea, placeOfTable } from '../../model/place.ts'
-import { type Pivot, type PivotValue } from '../../model/sheet-parts.ts'
+import { type Pivot, type PivotValue } from '../../model/pivot-parts.ts'
 import type { SheetReader, WorkbookReader } from '../../model/workbook.ts'
 import { undoable } from '../undo/put-back.ts'
 

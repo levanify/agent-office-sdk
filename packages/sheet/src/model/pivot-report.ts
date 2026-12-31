@@ -14,7 +14,7 @@ import {
 import { isRefusal, refuse, type Refusal } from '@office/core'
 import { shownValue, type Scalar } from './cell.ts'
 import type { ColumnKey, RowKey } from './ids.ts'
-import type { Pivot } from './sheet-parts.ts'
+import type { Pivot } from './pivot-parts.ts'
 import { evaluateMeasure, fieldsOfMeasure } from './pivot-expression.ts'
 import { projected, measureTitles } from './pivot-measures.ts'
 import { rowsChosen } from './pivot-selection.ts'

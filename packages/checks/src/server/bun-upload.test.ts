@@ -7,9 +7,13 @@ import { makePlace, openOffice } from './test-office.ts'
 it('V01 accepts an active upload that outlasts the wait between requests [cap:WORK-H4]', async () => {
   const place = await makePlace()
   const office = openOffice(place, {
-    morePages: (app) => {
-      app.post('/local-upload', async (context) => context.text('received ' + await context.req.text()))
-    },
+    morePages: [
+      {
+        method: 'POST',
+        path: '/local-upload',
+        answer: async (request) => new Response('received ' + (await request.text())),
+      },
+    ],
   })
   try {
     const listening = await office.listen({ port: 0 })
@@ -19,7 +23,9 @@ it('V01 accepts an active upload that outlasts the wait between requests [cap:WO
       await once(client, 'connect')
       let response = ''
       client.setEncoding('utf8')
-      client.on('data', (text: string) => { response += text })
+      client.on('data', (text: string) => {
+        response += text
+      })
       const closed = once(client, 'close').then(() => true)
       client.write('POST /local-upload HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\nContent-Length: 13\r\n\r\nx')
       for (const piece of ['abcdef', 'ghijkl']) {

@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import { sheet } from '../public.ts'
-import { startCalculating } from './calculate.ts'
+import { startCalculating } from './start-calculating.ts'
 import type { Cells } from './cells.ts'
 import { Evaluation } from './evaluation.ts'
 import { Workings } from './workings.ts'

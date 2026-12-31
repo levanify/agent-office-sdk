@@ -211,7 +211,17 @@ class Writing {
         return this.#union(ast)
       case 'Suspend':
         return this.of(ast.thunk())
-      default:
+      case 'Any':
+      case 'Unknown':
+      case 'Undefined':
+      case 'Void':
+      case 'BigInt':
+      case 'Symbol':
+      case 'UniqueSymbol':
+      case 'ObjectKeyword':
+      case 'Enum':
+      case 'TemplateLiteral':
+      case 'Declaration':
         return {}
     }
   }

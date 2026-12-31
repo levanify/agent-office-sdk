@@ -1,15 +1,5 @@
 import { Schema } from 'effect'
-import {
-  Amount,
-  UserText,
-  atOnce,
-  neverOver,
-  someAtOnce,
-  startedLater,
-  type IsOver,
-  type Start,
-  type Steps,
-} from '@office/core'
+import { Amount, UserText, atOnce, neverOver, someAtOnce, type IsOver, type Start, type Steps } from '@office/core'
 import { kindsBesideCells } from '../model/beside-cells.ts'
 import type { Scalar } from '../model/cell.ts'
 import type { Workbook } from '../model/open-workbook.ts'
@@ -41,7 +31,7 @@ import type { RustModule } from './rust-module.ts'
 import { Rounds } from './rounds.ts'
 import { ownPlace } from './tells-the-place.ts'
 import { momentIn, momentSaid, type Moment } from './today.ts'
-import { openedCalmly, UsualInstead } from './usual-instead.ts'
+import { UsualInstead } from './usual-instead.ts'
 import { Workings } from './workings.ts'
 
 export type { Request } from './request.ts'
@@ -389,15 +379,4 @@ export class Calculator {
 }
 export function calculatorOf(book: WorkbookReader): Calculator | undefined {
   return book.calculator instanceof Calculator ? book.calculator : undefined
-}
-export const startCalculating = (book: Workbook): Calculator => atOnce(startingToCalculate(book))
-export function* startingToCalculate(book: Workbook, isOver = neverOver, engine?: RustModule): Steps<Calculator> {
-  const here = calculatorOf(book)
-  if (here !== undefined) return here
-  const made = yield* openedCalmly(engine, (one) =>
-    startedLater((start) => new Calculator(book, undefined, start, isOver, one)),
-  )
-  book.takeTouched()
-  book.calculateWith(made)
-  return made
 }

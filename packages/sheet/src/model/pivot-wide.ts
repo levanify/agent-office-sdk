@@ -17,7 +17,7 @@ import {
   type TableHere,
 } from './pivot-group.ts'
 import { rowsChosen } from './pivot-selection.ts'
-import type { Pivot } from './sheet-parts.ts'
+import type { Pivot } from './pivot-parts.ts'
 import { tableBox } from './table-area.ts'
 
 type Definition = Omit<Pivot, 'area' | 'source' | 'table'>

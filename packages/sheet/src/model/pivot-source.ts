@@ -5,7 +5,8 @@ import { quotedSheet, writeBox } from './address.ts'
 import { boxIn, cellsIn } from './boxes.ts'
 import type { Area } from './cell.ts'
 import { TableId, type SheetId } from './ids.ts'
-import type { Pivot, Table } from './sheet-parts.ts'
+import type { Table } from './sheet-parts.ts'
+import type { Pivot } from './pivot-parts.ts'
 import type { SheetReader, WorkbookReader } from './workbook.ts'
 
 export const rangeTableId = (sheet: SheetId, area: Area) =>

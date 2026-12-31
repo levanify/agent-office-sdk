@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { Amount } from '@office/core'
 import { openSnapshot, saveSnapshot } from '../file/snapshot.ts'
 import { settleWorkbook, putResults } from './settle.ts'
-import { startCalculating } from './calculate.ts'
+import { startCalculating } from './start-calculating.ts'
 import { worked } from './worked-workbook.ts'
 import { writeCell } from './written-workbook.ts'
 

@@ -1,4 +1,4 @@
-import { Result, Schema, type SchemaIssue } from 'effect'
+import { Result, Schema } from 'effect'
 import { readAs } from './read-as.ts'
 import type { MustBeReadonly, MustBeRecordable } from './recordable.ts'
 import type { Touch } from './place.ts'
@@ -6,6 +6,7 @@ import type { Address, Amount, ArtifactId, NonEmpty, UserText } from './ids.ts'
 import { fixed } from './fixed.ts'
 import { problemWith } from './input-problem.ts'
 import { frozen, isRefusal, refuse, type OldNumber, type Refusal } from './refusal.ts'
+import { orTooMuch } from './too-much.ts'
 import { unbroken, type OlderShape } from './older-shape.ts'
 
 export type EditRole = 'commenter' | 'editor' | 'owner'
@@ -266,32 +267,6 @@ function parts<Reader, Writer extends Reader, Name extends string, Stored, Reaso
     confirm,
     again: (file, recorded) => d.apply(file, Schema.decodeUnknownSync(d.stored)(recorded)),
     own: (recorded) => frozen(Schema.decodeUnknownSync(d.stored)(recorded)),
-  }
-}
-
-const most = new Set(['isMaxLength', 'isLessThan', 'isLessThanOrEqualTo'].map((name) => `effect/schema/${name}`))
-function isTooBig(issue: SchemaIssue.Issue): boolean {
-  switch (issue._tag) {
-    case 'Composite':
-    case 'AnyOf':
-      return issue.issues.length > 0 && issue.issues.every(isTooBig)
-    case 'Pointer':
-    case 'Encoding':
-      return isTooBig(issue.issue)
-    case 'Filter':
-      return most.has(String(issue.filter.annotations?.representation?.id))
-    default:
-      return false
-  }
-}
-const tooMuch = (): Refusal<'invalid'> =>
-  refuse('invalid', 'That is more than one edit can hold. Send it in several smaller ones')
-function orTooMuch<T>(resolve: () => T): T | Refusal<'invalid'> {
-  try {
-    return resolve()
-  } catch (error) {
-    if (Schema.isSchemaError(error) && isTooBig(error.issue)) return tooMuch()
-    throw error
   }
 }
 

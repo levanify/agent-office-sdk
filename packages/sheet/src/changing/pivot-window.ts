@@ -1,7 +1,7 @@
 import { Schema } from 'effect'
 import { isCalendarDate, taking } from '@office/core'
 import type { ColumnKey } from '../model/ids.ts'
-import { timelineUnits, type TimelineUnit } from '../model/sheet-parts.ts'
+import { timelineUnits, type TimelineUnit } from '../model/pivot-parts.ts'
 import { daysInMonth } from '../values/dates.ts'
 import { words } from './lasting.ts'
 
