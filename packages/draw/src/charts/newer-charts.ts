@@ -7,6 +7,7 @@ import {
   element,
   elementsOf,
   mapElements,
+  numberAt,
   readXml,
   textOf,
   withChild,
@@ -21,6 +22,7 @@ import { errorTexts } from './chart-rules.data.ts'
 import { paragraphsOf, words } from './looks.ts'
 import { newChart } from './new-chart.ts'
 import { openChart } from './chart-files.ts'
+import { readName } from './read-data.ts'
 import type { OpenedChart } from './read-chart.ts'
 import { plainTheme } from './theme-colours.ts'
 
@@ -325,6 +327,29 @@ export interface ChartToDraw {
   readonly opened: OpenedChart
   readonly notes: readonly string[]
 }
+function drawWithEmptySeries(root: Element): ChartToDraw | undefined {
+  const notes: string[] = []
+  const tree = mapElements(root, (group) => {
+    if (group.name !== 'c:barChart' && group.name !== 'c:lineChart' && group.name !== 'c:areaChart') return group
+    const children = group.children.map((s) => {
+      if (typeof s === 'string' || s.name !== 'c:ser' || child(s, 'c:val') !== undefined) return s
+      const index = numberAt(child(s, 'c:idx'), 'val'),
+        name = readName(child(s, 'c:tx'))?.text
+      if (index === undefined) return s
+      notes.push(
+        `Series ${index + 1}${name !== undefined && name !== '' ? ` (${name})` : ''} has no values. The chart shows the available numbers.`,
+      )
+      return { ...s, children: [...s.children, element('c:val', {}, [element('c:numLit')])] }
+    })
+    return { ...group, children }
+  })
+  if (notes.length === 0) return undefined
+  const opened = openChart({ xml: tree })
+  return opened.kind === 'editable' &&
+    linesOf(opened.chart.spec).some((s) => s.values.values.some((v) => typeof v === 'number'))
+    ? { opened, notes }
+    : undefined
+}
 function stockLines(root: Element): ChartToDraw | undefined {
   const plot = child(child(root, 'c:chart'), 'c:plotArea'),
     stock = child(plot, 'c:stockChart')
@@ -348,6 +373,8 @@ export function openToDraw(root: Element): ChartToDraw {
   if (opened.kind === 'kept' && root.name === 'c:chartSpace') {
     const stock = stockLines(root)
     if (stock !== undefined) return stock
+    const partial = drawWithEmptySeries(root)
+    if (partial !== undefined) return partial
   }
   if (opened.kind !== 'kept' || root.name !== 'cx:chartSpace') return { opened, notes: [] }
   const looked = openNewerChart(root)
