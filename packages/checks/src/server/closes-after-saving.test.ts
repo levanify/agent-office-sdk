@@ -39,3 +39,20 @@ it('V01 saves three changes that had begun when a program closes the office, als
     await next.close()
   }
 })
+
+it('V01 tells the program when a part of the office cannot close, and still closes the database', async () => {
+  const connections = () =>
+    place.database.ask(
+      "select application_name from pg_stat_activity where datname = current_database() and application_name like 'office-%' and application_name <> 'office-verification'",
+    )
+  const office = openOffice(place, {
+    workshop: {
+      run: () => Promise.reject(new Error('This workshop does nothing')),
+      close: () => Promise.reject(new Error('The workshop does not close')),
+    },
+  })
+  await company(office, 'closing')
+  expect(await connections()).not.toEqual([])
+  await expect(office.close()).rejects.toThrow('The workshop does not close')
+  await expect.poll(connections).toEqual([])
+})
