@@ -98,7 +98,8 @@ export class LabelPainter {
     if (all === undefined) return undefined
     const own = this.#pointLabel(all.points, p.key),
       tint = own?.gone === true ? undefined : own?.tint,
-      parts = own === undefined || own.gone === true || own.tint !== undefined ? undefined : own.parts,
+      point = own === undefined || own.gone === true || own.tint !== undefined ? undefined : own,
+      parts = point?.parts,
       part = (name: string): Element | undefined => parts?.find((e) => e.name === name)
     if (own?.gone === true || (parts === undefined && all.gone)) return undefined
     const shows =
@@ -144,7 +145,7 @@ export class LabelPainter {
     const range =
       parts === undefined
         ? all.cells !== undefined
-        : isOn(extensionIn(parts, uris.labels), 'c15:showDataLabelsRange') === true
+        : point?.inheritText === true || isOn(extensionIn(parts, uris.labels), 'c15:showDataLabelsRange') === true
     const cells = all.cells ?? (range ? readCellTexts(p.series.kept.find((e) => e.name === 'c:extLst')) : undefined),
       cell = cells?.texts[p.row] ?? ''
     if (

@@ -1,0 +1,11 @@
+{
+  "id": "TC03",
+  "kind": "red",
+  "build": "0b381ada941e0d9c3a21e7ed37bb1b70ca5228fd",
+  "run": "bun test --timeout=120000 packages/checks/src/charts/cleared-label-word.test.ts",
+  "fixture": "H14 shows the number of a moved label again when its word is cleared [cap:TC03]",
+  "expected": "expect(",
+  "actual": "AssertionError: expect(received).not.toContain(expected)\n\nExpected to not contain: \"CELLRANGE\"\nReceived: \"<?xml version=\\\"1.0\\\" encoding=\\\"UTF-8\\\" standalone=\\\"yes\\\"?>\\r\\n<c:dLbl><c:idx val=\\\"1\\\"/><c:tx><c:rich><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr sz=\\\"1100\\\"><a:solidFill><a:schemeClr val=\\\"tx1\\\"><a:lumMod val=\\\"65000\\\"/><a:lumOff val=\\\"35000\\\"/></a:schemeClr></a:solidFill></a:defRPr></a:pPr><a:fld id=\\\"{00000000-0000-4000-8000-000000000001}\\\" type=\\\"CELLRANGE\\\"><a:rPr lang=\\\"en-US\\\" sz=\\\"1100\\\"><a:solidFill><a:schemeClr val=\\\"tx1\\\"><a:lumMod val=\\\"65000\\\"/><a:lumOff val=\\\"35000\\\"/></a:schemeClr></a:solidFill></a:rPr><a:t>[CELLRANGE]</a:t></a:fld></a:p></c:rich></c:tx><c:dLblPos val=\\\"ctr\\\"/><c:showLegendKey val=\\\"0\\\"/><c:showVal val=\\\"1\\\"/><c:showCatName val=\\\"0\\\"/><c:showSerName val=\\\"0\\\"/><c:showPercent val=\\\"0\\\"/><c:showBubbleSize val=\\\"0\\\"/><c:extLst><c:ext uri=\\\"{CE6537A1-D6FC-4f65-9D91-7224C49458BB}\\\" xmlns:c15=\\\"http://schemas.microsoft.com/office/drawing/2012/chart\\\"><c15:showDataLabelsRange val=\\\"1\\\"/></c:ext></c:extLst></c:dLbl>\"",
+  "file": "packages/checks/src/charts/cleared-label-word.test.ts",
+  "title": "H14 shows the number of a moved label again when its word is cleared [cap:TC03]"
+}

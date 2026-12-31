@@ -1,6 +1,6 @@
 import { withAnalysis, type Analysis } from './series-analysis.ts'
 import { each, isRefusal, refuse, type Refusal } from '@office/core'
-import { child, element, type Element } from '@office/ooxml'
+import { child, element, withChildren, type Element } from '@office/ooxml'
 import { put, value } from './assembled.ts'
 import { drawnAs, isRound, type Chart, type Wrong } from './chart.ts'
 import { contentWords, kindRules, limits, placeWords, type Drawn } from './chart-rules.data.ts'
@@ -18,6 +18,7 @@ import type {
   PointStyle,
 } from './chart-spec.ts'
 import { asColourElement, markerPainted, paintedWith, unpainted } from './convert-series.ts'
+import { withoutLabelRange } from './remove-label-range.ts'
 import { markerOf, noMarker, plainLabels, seriesColour, seriesKept, type House } from './defaults.ts'
 import { settled } from './derived.ts'
 import { withGaugeLook } from './gauge.ts'
@@ -44,19 +45,21 @@ export function labelsWith(
     own = before === undefined || before.gone ? plainLabels(rule.usual, { words: words({ size }) }) : before
   const cells = change.cells === null ? undefined : (change.cells ?? own.cells),
     place = change.place ?? own.place
+  const shows: Labels['shows'] =
+    change.shows ??
+    (change.cells === undefined || change.cells === null
+      ? own.shows.length === 0 && own.cells !== undefined && change.cells === null
+        ? ['value']
+        : own.shows
+      : before === undefined
+        ? []
+        : own.shows)
+  const points = change.cells === null ? own.points.map((p) => withoutLabelRange(p, shows)) : own.points
   return {
     ...own,
     gone: false,
     cells,
-    shows:
-      change.shows ??
-      (change.cells === undefined || change.cells === null
-        ? own.shows.length === 0 && own.cells !== undefined && change.cells === null
-          ? ['value']
-          : own.shows
-        : before === undefined
-          ? []
-          : own.shows),
+    shows,
     place,
     format:
       change.format === undefined
@@ -69,16 +72,26 @@ export function labelsWith(
     separator: change.separator ?? own.separator,
     words: change.words === undefined ? own.words : withWords(own.words, change.words),
     points:
-      change.shows === undefined && change.place === undefined
-        ? own.points
-        : own.points.map((p) => pointFollowing(p, change)),
+      change.shows === undefined && change.place === undefined ? points : points.map((p) => pointFollowing(p, change)),
+  }
+}
+function withoutEmptyWords(
+  labels: Labels | undefined,
+  cells: CellTexts | null | undefined,
+  keys: readonly number[],
+): Labels | undefined {
+  if (labels === undefined || !cells) return labels
+  const cleared = new Set(keys.filter((_, i) => typeof cells.texts[i] !== 'string'))
+  return {
+    ...labels,
+    points: labels.points.map((p) => (cleared.has(p.key) ? withoutLabelRange(p, labels.shows) : p)),
   }
 }
 const pointFollowing = (p: PointLabel, change: LabelChange): PointLabel =>
   p.gone === true || p.tint !== undefined
     ? p
     : {
-        key: p.key,
+        ...p,
         parts: p.parts.flatMap((e) =>
           e.name === 'c:dLblPos' && change.place !== undefined
             ? [value('c:dLblPos', placeWords.get(change.place) ?? 'ctr')]
@@ -93,6 +106,13 @@ export interface PointChange {
   readonly label?: string | LabelChange | null | undefined
   readonly apart?: number | undefined
 }
+const restyled = (tx: Element, change: LabelChange['words']): Element =>
+  change === undefined
+    ? tx
+    : withChildren(
+        tx,
+        tx.children.map((c) => (typeof c !== 'string' && c.name === 'c:rich' ? withWords(c, change) : c)),
+      )
 function pointLabel(
   labels: Labels | undefined,
   key: number,
@@ -106,26 +126,33 @@ function pointLabel(
     return labels === undefined ? undefined : { ...base, points: [...rest, { key, gone: true, kept: [] }] }
   const old = base.points.find((p) => p.key === key),
     tint = old?.gone === true ? undefined : old?.tint,
-    was = old === undefined || old.gone === true || old.tint !== undefined ? [] : old.parts,
+    point = old === undefined || old.gone === true || old.tint !== undefined ? undefined : old,
+    was = point?.parts ?? [],
     text = typeof change === 'string' ? change : undefined,
     more: LabelChange = typeof change === 'string' ? {} : change
   const own =
       was.find((e) => e.name === 'c:txPr') ??
       (tint === undefined ? (base.words ?? words({ size })) : withWords(base.words, { colour: { theme: tint } })),
     styled = more.words === undefined ? own : withWords(own, more.words),
-    tx =
-      text === undefined
-        ? was.find((e) => e.name === 'c:tx' && more.shows === undefined)
-        : element('c:tx', {}, [richText(text, styled)])
+    kept = was.find((e) => e.name === 'c:tx' && more.shows === undefined),
+    tx = text === undefined ? kept && restyled(kept, more.words) : element('c:tx', {}, [richText(text, styled)])
+  const inheritText =
+    text === undefined &&
+    more.shows === undefined &&
+    base.cells !== undefined &&
+    (point === undefined || point.inheritText === true)
   const shows =
       more.shows ??
-      (was.length > 0
-        ? [...contentWords]
-            .filter(([, name]) => was.some((e) => e.name === name && e.attributes['val'] === '1'))
-            .map(([content]) => content)
-        : base.shows.length > 0
-          ? base.shows
-          : ['value' as const]),
+      (inheritText
+        ? base.shows
+        : was.length > 0
+          ? [...contentWords]
+              .filter(([, name]) => was.some((e) => e.name === name && e.attributes['val'] === '1'))
+              .map(([content]) => content)
+          : base.shows.length > 0
+            ? base.shows
+            : ['value' as const]),
+    placed = was.find((e) => e.name === 'c:dLblPos'),
     place = more.place ?? base.place,
     format = more.format ?? base.format?.code
   const parts = [
@@ -139,11 +166,16 @@ function pointLabel(
       : undefined,
     was.find((e) => e.name === 'c:spPr'),
     tx === undefined ? styled : undefined,
-    place === undefined ? undefined : value('c:dLblPos', placeWords.get(place) ?? 'ctr'),
+    more.place === undefined && placed !== undefined
+      ? placed
+      : place === undefined
+        ? undefined
+        : value('c:dLblPos', placeWords.get(place) ?? 'ctr'),
     ...[...contentWords].map(([content, name]) => value(name, shows.includes(content))),
     base.separator === undefined ? undefined : element('c:separator', {}, [base.separator]),
+    tx !== undefined && text === undefined ? was.find((e) => e.name === 'c:extLst') : undefined,
   ].filter((e) => e !== undefined)
-  return { ...base, points: [...rest, { key, parts }] }
+  return { ...base, points: [...rest, { key, parts, ...(inheritText ? { inheritText: true as const } : {}) }] }
 }
 function pointStyle(
   points: readonly PointStyle[],
@@ -308,7 +340,11 @@ export function withSeriesLook(chart: Chart, number: number, change: SeriesLook,
               isUnpainted ? seriesColour(s.number) : (change.colour ?? seriesColour(s.number)),
             )
           : sizedMarker(shown, change)
-    const labels = change.labels === undefined ? s.labels : labelsWith(s.labels, change.labels, drawn, size)
+    const keys = 'keys' in s ? s.keys : spec.plot.kind === 'axes' ? spec.plot.rows.keys : []
+    const labels =
+      change.labels === undefined
+        ? s.labels
+        : withoutEmptyWords(labelsWith(s.labels, change.labels, drawn, size), change.labels?.cells, keys)
     const allowed =
       spec.finance === undefined &&
       (spec.plot.kind === 'dots'
