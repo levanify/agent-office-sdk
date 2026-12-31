@@ -599,7 +599,7 @@
     {
       "path": "packages/checks/factory/expanded/catalog-digests.data.ts",
       "before": "bb816e45303f90796874dadfdfd1f90a71cef0b5ee81472b41d5c95c314dbb62",
-      "now": "ec1038af46d8f9c9811438917ba090544e13823bdee57dd484fd7800dad1f172"
+      "now": "5dc160c60876600ceacf80eb5b43bb7fa74b6e35d5b17ebaf7d6b4238b254eb1"
     },
     {
       "path": "packages/checks/factory/expanded/catalog.ts",
@@ -2589,12 +2589,12 @@
     {
       "path": "packages/core/src/changes/open-artifact.ts",
       "before": "a094aa1cd82935328738b063db28b28cf207eeefec767e3be7b921b58f91134a",
-      "now": "838b670d6e4fd9a6fc7610169bcdc82af68d9d1df7eb6b9d270f69c601c0cddd"
+      "now": "1c43d3d5e21b2e713649beb780ef3f1d8e8a333e525d403d7ad845d79eec2be7"
     },
     {
       "path": "packages/core/src/define/type.ts",
       "before": "66f4be7ea897761ed1fdb663c038ccf97e7c751b97a8196ffe2138a5beb13cb7",
-      "now": "fc5960972fde38c6b9698d774527dffe28f19a22fd1208e53523e6d4d063dbf3"
+      "now": "f5f0ebf27ad4f3707888780d0363dc5646ddc173ef4dc7f34ff29d5d6b027d78"
     },
     {
       "path": "packages/server/src/http/description.ts",
@@ -2739,7 +2739,7 @@
     {
       "path": "packages/sheet/src/read/places.ts",
       "before": "89c2da07eca40e191401c92a8f0ef73baf884e5a83c40f8548475590ab1f1902",
-      "now": "139b5ab89a779573a486b74e4ffb2f7ce90d7df5c598f502a31ed30419c50f94"
+      "now": "54ed08b3195a1ff85d3dcf343d09aaea78eec80c0cd5aef73449fa732ef6bc33"
     },
     {
       "path": "packages/sheet/src/file/read-ods.ts",

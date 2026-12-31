@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1
+
+### Fixed
+
+- A sum keeps the right number everywhere when one change alters its numbers and then moves it, in a workbook with a formula that can spill, such as `SEQUENCE`. Until now a second server, or the same one after a restart, went on showing the old number. A number that is wrong already gets right when you type its formula again or change one of its numbers.
+
 ## 0.2.0
 
 From this release on, versions are plain numbers. It is 0.2.0 because the files of the betas already used 0.1.0 to 0.1.10. It updates 0.1.0-beta.5 to beta.11 in place, as the [guide](docs/guide/run-it.md#update) says.

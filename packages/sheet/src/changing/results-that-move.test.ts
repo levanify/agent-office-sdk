@@ -44,6 +44,13 @@ const alters: readonly (readonly [string, RawEdit])[] = [
     ['twice', [move, { edit: 'moveCells', from: 'Plan!G5:H5', to: 'Model!C1' }]],
     ['by cells above it', [{ edit: 'insertCells', range: 'Plan!D1:E1', shift: 'down' }]],
     ['by cells that go beside it', [{ edit: 'deleteCells', range: 'Plan!C1:C3', shift: 'left' }]],
+    [
+      'with cells beside it that go',
+      [
+        { edit: 'moveCells', from: 'Plan!D1:E3', to: 'Plan!G5' },
+        { edit: 'deleteRows', rows: 'Plan!7:7' },
+      ],
+    ],
     ['by a copy of it', [{ ...move, edit: 'copyCells' }]],
     ['by a copy of the sheet', [{ edit: 'copySheet', sheet: 'Plan', name: 'Plan 2' }]],
     ['by sorting', [{ edit: 'sort', range: 'Plan!D1:D3', headings: false, by: [{ column: 'D', descending: true }] }]],
