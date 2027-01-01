@@ -332,7 +332,7 @@
     {
       "id": "ACTION-SEARCH",
       "reason": "effect-feature",
-      "sources": "4e608b237ff7488611140ffaed8553ab1ef3ac5c2d8ca00fc97612cd2905eb7b"
+      "sources": "2d63a40f1ee1057fc589c0ea2792061ee365d26a28a6685622b8cabdf7330224"
     }
   ],
   "sameTests": [
@@ -359,12 +359,12 @@
     },
     {
       "path": "app/src/server/example-chat.ts",
-      "digest": "958efc09086fa5807a2e5c1683b02b459f7e822e33825b7a3de7aaa3683fd0fa",
+      "digest": "5c3411cd6d322a682a43e38202e5f1d5928ebc5c413b90922baa4951d3a6e9ca",
       "reason": "product"
     },
     {
       "path": "app/src/server/example-people.ts",
-      "digest": "8aa219942dbb88bd2a0d4b8b3bcc7530caf3ea263eace1a3f0f974b41de39107",
+      "digest": "d0e1f2180cd6b92b045dd28f759c022601379b06cf8760230141e228e2bc5a5d",
       "reason": "accounts-left"
     },
     {
@@ -379,12 +379,12 @@
     },
     {
       "path": "app/src/server/serve.ts",
-      "digest": "02db3ef09e49b5d9e7374d1b07fc84e2017b6b3fe7bc14a42d149f0b6ca66e52",
+      "digest": "8c364e811b96e3359ea8d94c47c5b58a0090ee1d98506ac8c6aa9dfbce3aeecf",
       "reason": "accounts-left"
     },
     {
       "path": "app/src/server/trial.ts",
-      "digest": "093359e2c00e53196494b73129288378cc798aa4cbacacdbab8aa71f7ff25f46",
+      "digest": "e9712e0d9903510b4ec1b14b8395439f01d197053a0e3fdbdace944db8e15b94",
       "reason": "accounts-left"
     },
     {
@@ -1589,7 +1589,7 @@
     },
     {
       "path": "packages/server/src/artifacts/registry.ts",
-      "digest": "bd2fee529cc79cf8136c4967d917d5099c1272f0509d2b45af94ca96b5e85fa9",
+      "digest": "b03db7d4a786ec433c10583cc8cc62961af0456a14d9ee0fb2bea13ba93b8943",
       "reason": "large-models"
     },
     {
@@ -1694,7 +1694,7 @@
     },
     {
       "path": "packages/server/src/mcp/mcp-door.ts",
-      "digest": "af0ac454b8233b005d6f4ea66c4fa701df1f83ad2a3c0409172295093b52aa56",
+      "digest": "3f2edad050b8a2265a18ba1502198cbc5283fce204749199a31db52901c945b6",
       "reason": "product"
     },
     {
@@ -1864,7 +1864,7 @@
     },
     {
       "path": "packages/sheet/src/calculator/formula-tokens.ts",
-      "digest": "c24cbe909cff87e9693985f05edfc9715f5c7f5f327debc7add595435f0536ca",
+      "digest": "fd18aea45fed3829146306198522a7855d539d2784208c9a92544449f5ba923d",
       "reason": "large-models"
     },
     {
@@ -2564,7 +2564,7 @@
     },
     {
       "path": "packages/sheet/src/file/compound-file.ts",
-      "digest": "ec3890f56aca9e70a54908def2b9d552b0ef2890d9b2eaf56c8dd236e9ddbe76",
+      "digest": "71696b82ee0d35c0b617a87997e64a058a3ad13d19f1d68db026680c5f1cd90a",
       "reason": "large-models"
     },
     {
@@ -3054,7 +3054,7 @@
     },
     {
       "path": "packages/sheet/src/values/regex-parts.ts",
-      "digest": "422fd477450a4f749eda875cdbe39bed960264b1a1aee5d0470f86216d6936cb",
+      "digest": "8dc7b3cd1e4f293b6a0c3673125a7ae431092d91ad9b1841208db4ea4d185a77",
       "reason": "large-models"
     },
     {
@@ -4029,7 +4029,7 @@
     },
     {
       "path": "packages/server/src/promises/moving.ts",
-      "digest": "40acf5e9c8da1f9f8ad2904f658f7bfcc51c2e46e9f4bd934ff619f7b0ddfe13",
+      "digest": "76da7e537fe60f7314d3f469bccd341b07ebd875cfa9e7008965fb8456bc9681",
       "reason": "effect-product"
     },
     {

@@ -539,7 +539,7 @@
     {
       "path": "app/src/server/pdf-provider.test.ts",
       "before": "980eb1d0bf613b35b61f3d576d4edf96a3a33b258376f500155e661e4f1e53e3",
-      "now": "bbe686dec43458872cbe0455642b9dc6226699f11c97644c25dc15a7d05712f6"
+      "now": "dd998ada5a14a696c172587eb3676c87eac1a1c30e7a39548a536d18b402480a"
     },
     {
       "path": "app/src/server/run.ts",
@@ -1659,7 +1659,7 @@
     {
       "path": "packages/server/src/actions/restore.ts",
       "before": "c9fd7b6f134ac740703264ac67b26e5c123d8e22898a5d56e9b7b3df4ab7f4c6",
-      "now": "0fa5eee14d9627108d4728d2f52c8ec55e5940a6a4c925df076820a9e2319310"
+      "now": "2aac82dd501df7adcfd4976ed605f067044d2a2767b9c937e301a1f125eb446b"
     },
     {
       "path": "packages/server/src/actions/session.ts",
@@ -1684,7 +1684,7 @@
     {
       "path": "packages/server/src/artifacts/open-file.ts",
       "before": "956aca6d8436b9999a90330d431cad86524ff03d3a167f499c9e3f61073c6804",
-      "now": "7b3ee9aeabcf24524739aaef23ba6776edacd447b270b7fd4f54fe4fc71a69be"
+      "now": "26eb81f8059102bb634e18dc4d3f75df7528f674687489a12adb5978c14fbbcf"
     },
     {
       "path": "packages/server/src/artifacts/pdf-files.ts",
@@ -1704,7 +1704,7 @@
     {
       "path": "packages/server/src/artifacts/workbench.ts",
       "before": "085298aab225fdf4e1a9dfa35a5585592fd2f6ac7ebf9a1dab1a2631a4b044e5",
-      "now": "043dbd4f489727c49f029f5e5a5943030cfa6a402cf8aa9f15d5f9db13c84530"
+      "now": "a8507ade28db373b335b86148fc092bc3e8faa1d1feed7b11896d688b38d7931"
     },
     {
       "path": "packages/server/src/contract/announced.json",
@@ -1719,7 +1719,7 @@
     {
       "path": "packages/server/src/deploy/create-server.ts",
       "before": "30213c88ce9f72f9029db9f914b067114af3d9cadd88e9a01daba47a29e6559c",
-      "now": "230820ea165bbdfaa15bacf2f0fdbda1cbb77ac543c15559a246ab6459d6151d"
+      "now": "d80d34ba2204c21da0ddc7d06aac5290f8c45ec531f6c58ac140b96944941849"
     },
     {
       "path": "packages/server/src/deploy/file-worker.ts",
@@ -1739,7 +1739,7 @@
     {
       "path": "packages/server/src/deploy/pdf-pages.ts",
       "before": "b0bacc757e15111bc1442bc5e50669e8f0810864f6519b4e66f8dcf70c9425e9",
-      "now": "8b06a6cb1cecb3fac8fab93d19a0dc78b4fca094e572f48ea0e1f53582df7ea0"
+      "now": "da58850ecd70af69984dce96a71bb482990bd5032812ee675916555d8da4a685"
     },
     {
       "path": "packages/server/src/deploy/start-locally.ts",
@@ -1759,7 +1759,7 @@
     {
       "path": "packages/server/src/deploy/worker-channel.ts",
       "before": "72946e171467dc244169135ae8ff7de0873499cf207edd16ed41c961ea719e23",
-      "now": "dfdea628aa6e2ae8afd2277c5b3199de36ed940b2e890fd42b99d76b661f8b45"
+      "now": "c5da710cee5914a55c932ef2fe0144d72ffacfed3696d511f7ccd1ff333c2d91"
     },
     {
       "path": "packages/server/src/deploy/worker-pool.ts",
@@ -1784,7 +1784,7 @@
     {
       "path": "packages/server/src/http/http-door.ts",
       "before": "5f7f0e20ea31ab72117fc527c2e9e29a1e828107164ead266fe9361b9b390ad1",
-      "now": "4c00c80807ed12f8d9499ad748f8bf34992088a2fabcb00496f7c8b3f57e8234"
+      "now": "a9f8518a2823b6c53f621c40e79d74dd7c575da3eb528b48b2178bd3e4c2118a"
     },
     {
       "path": "packages/server/src/http/password-routes.ts",
@@ -2609,7 +2609,7 @@
     {
       "path": "packages/server/src/artifacts/requested-files.ts",
       "before": "337641ebecfc839e6773b6ec1bf5037e5407ee1b4e5c9884250ac1614fe26e30",
-      "now": "f36da25ff41bb4969f9b450961002a9ac7a43d6d7a53147ab3941e266664f4af"
+      "now": "4519be110b424980a74d84f2f628352e27ae35bcd54e8932caf7dce8518a4f91"
     },
     {
       "path": "packages/sheet/src/calculator/trials.ts",
@@ -3984,7 +3984,7 @@
     {
       "path": "app/src/server/worker-settings.test.ts",
       "before": "5c32f80e36dc184df7c9dc22603edc8cb4543a0be75ac1336aacec5cd1c02e6b",
-      "now": "e26c359d1f0f586709c4cdb88d6b06612a9a9f2b24708de747725fa9a7f90209"
+      "now": "d7f576b6f9112721d0dd636bd812d41d80540c5516c90f80423301f0997105a9"
     },
     {
       "path": "packages/checks/src/server/tab-policy.test.ts",
@@ -4429,7 +4429,7 @@
     {
       "path": "packages/deck/src/editor/remote-show.ts",
       "before": "ee4f4c98b665078b19a7cae3f30c84eae33c95ab2ff561b015f16585c3b3280a",
-      "now": "117ec77f50f55d81e18a3341c80ea33ac02dd3c00c6790df4a2af5d61c1cb622"
+      "now": "944bbef544c9ba9416323ece01292d5db1800e2937b1fdd159ad9f4e3acc8d56"
     },
     {
       "path": "packages/core/src/define/pdf-navigation.ts",
@@ -4699,7 +4699,7 @@
     {
       "path": "packages/server/src/artifacts/way-back.ts",
       "before": "8cb2fec213ef2da397da835eceb565bde434e55352d0019dd703e96276d53dd4",
-      "now": "2ae419011ac6f870ee6a9390cc47d897f96bfe9379756727832bb4a394fa393a"
+      "now": "d4c70bdf61a848b3a594972f27db8d934d09116b65552e1c16868edb0cf53b57"
     },
     {
       "path": "packages/checks/src/beside-chat/path-panel.test.ts",
