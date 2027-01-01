@@ -61,6 +61,7 @@ async function prepared(site: Site) {
       signal.start()
       tracks.push(...stream.stream.getTracks())
       await context.resume()
+      while (context.currentTime === 0) await new Promise((go) => setTimeout(go, 10))
       if (mode === 'pending')
         await new Promise<void>((done) => {
           resume = done

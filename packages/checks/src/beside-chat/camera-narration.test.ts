@@ -49,6 +49,7 @@ it('D11 D12 explicitly authorizes a synthetic camera and microphone, reviews loc
         oscillator.connect(audio)
         oscillator.start()
         await context.resume()
+        while (context.currentTime === 0) await new Promise((go) => setTimeout(go, 10))
         const stream = canvas.captureStream(15)
         for (const t of audio.stream.getAudioTracks()) stream.addTrack(t)
         tracks.push(...stream.getTracks())
