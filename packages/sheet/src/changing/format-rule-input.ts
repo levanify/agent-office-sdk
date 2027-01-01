@@ -166,7 +166,7 @@ function stopsFrom(
       return refuse('invalid', `${end.at} goes from 0 to 100`)
     const value = 'formula' in end ? ruleFormula(book, at, end.formula) : limitFormula(book, at, end.value)
     if (isRefusal(value)) return value
-    if ('formula' in end && looseCell.test(end.formula.replace(/"[^"]*"|'(?:[^']|'')*'!/g, '')))
+    if ('formula' in end && looseCell.test(end.formula.replace(/"[^"]*"|(?<!')'(?:[^']|'')*'!/g, '')))
       return refuse(
         'invalid',
         `A colour scale, bar or icon uses one limit for all cells, so write ${end.formula} with a $ sign before each letter and number of a cell, such as =$B$1`,
