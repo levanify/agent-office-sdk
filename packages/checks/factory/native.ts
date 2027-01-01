@@ -17,7 +17,7 @@ import { type Specimen, Unmade, unlocked } from './native/specimen.ts'
 import { Store } from './native/store.ts'
 
 const root = fileURLToPath(new URL('../../../', import.meta.url)),
-  help = `bun packages/checks/factory/native.ts <what> [--program Word] [--only words-in-a-name] [--seconds 90]
+  help = `node packages/checks/factory/native.ts <what> [--program Word] [--only words-in-a-name] [--seconds 90]
   A deliberately damaged file blocks its program until a person answers, so it runs only with --only damaged
   A file with a password is never handed to a program, because nobody gives a password to Office
   prepare   makes every specimen and compares it with what was written beforehand, without Office

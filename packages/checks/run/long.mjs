@@ -6,7 +6,7 @@ import { findRuns, listRuns } from '../src/long-runs/all-runs.ts'
 import { makeShorter, playChain } from '../src/long-runs/frame.ts'
 import { isKnown } from '../src/long-runs/known-faults.ts'
 
-// bun --no-env-file --no-install packages/checks/run/long.mjs <run>... [--seed 1] [--steps 10000 | --chains 1000] [--length 30] [--only 3,9] [--most 5] [--night 20261219]
+// node packages/checks/run/long.mjs <run>... [--seed 1] [--steps 10000 | --chains 1000] [--length 30] [--only 3,9] [--most 5] [--night 20261219]
 // Plays chain after chain, each from its own seed, until the steps or the chains are done. A chain that fails is made shorter, and it says how to play the short one again.
 // `sheet`, `deck`, `doc`, `chart`, `merge`, `model` and `server` mean every run of that group. Without a run it lists them.
 // A fault of docs/known-gaps.md is counted as known, and not as wrong, only in its own chain, and only while it says the same. Played with --only it is wrong.
@@ -76,8 +76,6 @@ async function watch(name, run, length) {
         '',
       )}, ${Math.round((Date.now() - from) / 1_000)} s, ${Math.round(told.worked)} s of work. Go on with --seed ${told.last + 1}`
   const command = (at) => [
-    '--no-env-file',
-    '--no-install',
     fileURLToPath(import.meta.url),
     name,
     '--inside',
@@ -138,7 +136,7 @@ async function watch(name, run, length) {
       }
       if (shorter !== undefined) {
         console.log(
-          `  ${shorter.steps.length} steps are enough. Play them with: bun --no-env-file --no-install packages/checks/run/long.mjs ${name} --seed ${played} --length ${length} --only ${shorter.steps.join(',')}\n  ${shorter.said.join('\n  ')}\n  ${shorter.wrong
+          `  ${shorter.steps.length} steps are enough. Play them with: node packages/checks/run/long.mjs ${name} --seed ${played} --length ${length} --only ${shorter.steps.join(',')}\n  ${shorter.said.join('\n  ')}\n  ${shorter.wrong
             .split('\n')
             .filter((part) => !shorter.said.includes(part))
             .join('\n')

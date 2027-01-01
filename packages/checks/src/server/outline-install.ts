@@ -1,11 +1,11 @@
-import { execFile, spawn } from 'node:child_process'
-import { cp, mkdtemp, readFile, readdir, realpath, rm, writeFile } from 'node:fs/promises'
+import { spawn } from 'node:child_process'
+import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { once } from 'node:events'
 import { createInterface } from 'node:readline'
-import { promisify } from 'node:util'
 import { Schema } from 'effect'
+import { installCore } from './npm.ts'
 import type { Caller } from './test-office.ts'
 
 const consumer = `import { actionClient, isRefusal, refuse } from '@office/core'
@@ -29,61 +29,9 @@ export async function inspect(send: (input: Readonly<Record<string, unknown>>) =
 type Read = (who: Caller, input: Readonly<Record<string, unknown>>) => Promise<unknown>
 export async function installedOutline(check: (read: Read) => Promise<void>) {
   const folder = await mkdtemp(join(tmpdir(), 'office-headings-'))
-  const env = { PATH: process.env['PATH'], HOME: folder, BUN_INSTALL_CACHE_DIR: join(folder, 'cache') }
-  const run = async (cwd: string, ...args: readonly string[]) =>
-    promisify(execFile)(process.execPath, ['--no-env-file', ...args], {
-      cwd,
-      env,
-    })
+  const env = { PATH: process.env['PATH'], HOME: folder }
   try {
-    const core = join(import.meta.dirname, '../../../core')
-    const source = join(folder, 'source')
-    await cp(join(core, 'src'), join(source, 'src'), { recursive: true })
-    await cp(join(core, 'package.json'), join(source, 'package.json'))
-    const pin = Schema.decodeUnknownSync(Schema.Struct({ dependencies: Schema.Struct({ effect: Schema.String }) }))(
-      JSON.parse(await readFile(join(source, 'package.json'), 'utf8')),
-    )
-    const effect = await realpath(join(core, 'node_modules/effect'))
-    Schema.decodeUnknownSync(
-      Schema.Struct({ name: Schema.Literal('effect'), version: Schema.Literal(pin.dependencies.effect) }),
-    )(JSON.parse(await readFile(join(effect, 'package.json'), 'utf8')))
-    await run(source, 'pm', 'pack', '--ignore-scripts', '--destination', folder)
-    const [archive] = Schema.decodeUnknownSync(Schema.Tuple([Schema.String]))(
-      (await readdir(folder)).filter((name) => name.endsWith('.tgz')),
-    )
-    await rm(source, { recursive: true })
-    await cp(effect, source, { recursive: true })
-    await run(source, 'pm', 'pack', '--ignore-scripts', '--destination', folder)
-    await rm(source, { recursive: true })
-    const dependency = 'file:./effect-' + pin.dependencies.effect + '.tgz'
-    await writeFile(
-      join(folder, 'package.json'),
-      JSON.stringify({
-        private: true,
-        type: 'module',
-        dependencies: { '@office/core': 'file:./' + archive, effect: dependency },
-        overrides: { effect: dependency },
-      }),
-    )
-    await run(folder, 'install', '--offline', '--ignore-scripts')
-    const file = join(folder, 'consumer.ts')
-    await writeFile(file, consumer)
-    await writeFile(
-      join(folder, 'tsconfig.json'),
-      JSON.stringify({
-        compilerOptions: {
-          strict: true,
-          noEmit: true,
-          module: 'esnext',
-          target: 'esnext',
-          moduleResolution: 'bundler',
-          allowImportingTsExtensions: true,
-          skipLibCheck: true,
-        },
-        files: ['consumer.ts'],
-      }),
-    )
-    await run(folder, '--no-install', 'check', '--no-script', '--all', '--threads=1')
+    await installCore(folder, consumer)
 
     await writeFile(
       join(folder, 'run.mjs'),
@@ -97,7 +45,7 @@ console.log(JSON.stringify(result))
 `,
     )
     await check(async (who, input) => {
-      const child = spawn(process.execPath, ['--no-env-file', '--no-install', 'run.mjs', JSON.stringify(input)], {
+      const child = spawn(process.execPath, ['run.mjs', JSON.stringify(input)], {
         cwd: folder,
         env,
         timeout: 30_000,

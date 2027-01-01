@@ -10,7 +10,7 @@ import { tried } from './tried.mjs'
 const [archive, ...more] = process.argv.slice(2)
 if (archive === undefined) {
   process.stderr.write(
-    'Give the archive that bundle.mjs made, and other compose files if this computer needs them:\n  bun --no-env-file --no-install packaging/try-engines.mjs packaging/dist/office-0.5.0-arm64.tar.gz\n',
+    'Give the archive that bundle.mjs made, and other compose files if this computer needs them:\n  node packaging/try-engines.mjs packaging/dist/office-0.5.0-arm64.tar.gz\n',
   )
   process.exit(2)
 }
@@ -126,11 +126,9 @@ try {
     check(`${service} cannot change it`, !(await inside(`touch ${file}`)).isGood)
   }
   const rust = await work()
-  const whole = await run(
-    process.execPath,
-    ['--no-env-file', '--no-install', fileURLToPath(new URL('./try.mjs', import.meta.url)), address],
-    { HOST_APP_SECRET: secret },
-  )
+  const whole = await run(process.execPath, [fileURLToPath(new URL('./try.mjs', import.meta.url)), address], {
+    HOST_APP_SECRET: secret,
+  })
   check(`every kind of file works: ${/\d+ good, \d+ bad/.exec(whole.text)?.[0]}`, whole.isGood, whole.text)
   const logs = await must('docker', 'compose', 'logs', 'server', 'first', 'second')
   check('the engine never stopped', !logs.includes('calculation engine stopped'))

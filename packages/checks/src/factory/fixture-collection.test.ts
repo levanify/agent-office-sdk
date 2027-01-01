@@ -7,11 +7,9 @@ import { fixturesOf } from '../../factory/expanded/fixtures.ts'
 import { ourRepository } from './small-repository.ts'
 
 it('M04 collects every suite and runs pure case builders through a direct suite import', async () => {
-  const output = await must(
-    process.execPath,
-    ['--no-env-file', '--no-install', 'packages/checks/factory/runtime/tests.ts', '--list'],
-    { in: ourRepository },
-  )
+  const output = await must(process.execPath, ['packages/checks/factory/runtime/tests.ts', '--list'], {
+    in: ourRepository,
+  })
   const listed = new Set(output.trim().split(/\r?\n/))
   const leftOut = (path: string): boolean =>
     listed.has(`Left out ${path}, because it needs the public Office files in reference/`)

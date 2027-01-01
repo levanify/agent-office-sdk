@@ -40,7 +40,7 @@ try {
   await served.close()
 }
 `
-  const { stdout } = await promisify(execFile)(process.execPath, ['--no-env-file', '--no-install', '--eval', script], {
+  const { stdout } = await promisify(execFile)(process.execPath, ['--eval', script], {
     cwd: new URL('../../../../', import.meta.url),
   })
   const [changed, queried, restored, before, after, errors] = stdout.trim().split(' ')

@@ -42,12 +42,12 @@ const calculation = taking({
   events: Schema.Array(Schema.String),
 })
 const folder = await mkdtemp(join(tmpdir(), 'office-workbook-'))
-const run = async (...args: readonly string[]) =>
-  (await promisify(execFile)(process.execPath, ['--no-env-file', ...args], { cwd: folder, maxBuffer: 8e6 })).stdout
+const run = async (program: string, ...args: readonly string[]) =>
+  (await promisify(execFile)(program, args, { cwd: folder, maxBuffer: 8e6 })).stdout
 const check = (valid: boolean) => {
   const { status, stdout, stderr } = spawnSync(
     process.execPath,
-    ['--no-env-file', '--no-install', 'check', '--no-script', '--all', '--no-pretty', '--threads=2'],
+    ['node_modules/typescript/bin/tsc', '--noEmit', '--pretty', 'false'],
     { cwd: folder, encoding: 'utf8', maxBuffer: 8e6 },
   )
   if (status !== (valid ? 0 : 1)) throw Error('Unexpected compiler exit ' + String(status) + ' ' + stdout + stderr)
@@ -70,7 +70,7 @@ async function install(extra: readonly string[] = []) {
     JSON.stringify({ ...manifest, overrides, dependencies: { ...overrides, react, 'react-dom': dom } }),
   )
   await write('tsconfig.json', JSON.stringify(config))
-  await run('install', '--offline', '--ignore-scripts')
+  await run('npm', 'install', '--prefer-offline', '--ignore-scripts')
   await cp(join(folder, 'node_modules/@office/draw/fonts'), join(folder, 'public/fonts'), { recursive: true })
   if (extra.length > 0) await cp(join(here, 'publications.ts'), join(folder, 'publications.ts'))
   check(true)
@@ -104,7 +104,7 @@ async function invalid(lines: readonly number[], code: string) {
 }
 
 async function inBrowser(expected: typeof calculation.Type) {
-  const server = spawn(process.execPath, ['--no-env-file', '--no-install', 'preview.ts'], {
+  const server = spawn(process.execPath, ['preview.ts'], {
     cwd: folder,
     stdio: ['pipe', 'pipe', 'inherit'],
   })
@@ -152,17 +152,17 @@ async function inBrowser(expected: typeof calculation.Type) {
 
 try {
   await install()
-  const result = Schema.decodeUnknownSync(calculation)(JSON.parse(await run('--no-install', 'node.ts')))
+  const result = Schema.decodeUnknownSync(calculation)(JSON.parse(await run(process.execPath, 'node.ts')))
   const { svg, ...numbers } = result
   match(svg, /<path /)
   deepStrictEqual(numbers, { before: 2, after: 15, reopened: 15, undone: 6, events: ['edit 1', 'undo 2'] })
   await inBrowser(result)
   await install(['doc', 'deck'])
-  await run('--no-install', 'publications.ts')
+  await run(process.execPath, 'publications.ts')
   process.stdout.write(
     'Document and deck consumers passed Office import, review, save, undo, redo and edit type checks.\n',
   )
-  process.stdout.write('Bun, DOM and React agree on the calculated total, SVG, Office round trip, undo and events.\n')
+  process.stdout.write('Node, DOM and React agree on the calculated total, SVG, Office round trip, undo and events.\n')
 } finally {
   await rm(folder, { recursive: true, force: true })
 }

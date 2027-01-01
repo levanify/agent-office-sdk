@@ -105,7 +105,7 @@ try {
   })
   const script = await readFile(join(folder, 'answers.js'), 'utf8')
   keep(
-    'Bun ' + Bun.version,
+    'Node ' + process.versions.node,
     JSON.parse(
       runInNewContext(`${script}; JSON.stringify(answersHere())`, {
         TextEncoder,
@@ -121,15 +121,6 @@ try {
     ),
   )
   const run = promisify(execFile)
-  if (process.env.N15_NODE !== undefined) {
-    const file = join(folder, 'node.cjs')
-    await writeFile(
-      file,
-      `if(process.release.name!=='node'||process.versions.bun)throw new Error('N15_NODE requires a separate Node executable');\n${script}\nprocess.stdout.write(JSON.stringify([process.versions.node,globalThis.answersHere()]))\n`,
-    )
-    const [version, lines] = JSON.parse((await run(process.env.N15_NODE, [file], { maxBuffer: 100_000_000 })).stdout)
-    keep('Node ' + version, lines)
-  } else unavailable.Node = 'N15_NODE was not supplied'
   await inBrowser('Chrome', () => chromium.launch({ channel: 'chrome', headless: true }))
   if (await isThere(shell)) {
     const before =

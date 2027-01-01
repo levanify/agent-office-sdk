@@ -34,7 +34,7 @@ it('C09 rejects missing guide dependencies before accessing archives or executin
         '```',
       ].join('\n'),
     )
-    const result = await run(process.execPath, ['--no-install', '--no-env-file', 'packaging/workbook-consumer.mjs'], {
+    const result = await run(process.execPath, ['packaging/workbook-consumer.mjs'], {
       in: folder,
     })
     expect(result.code).toBe(1)

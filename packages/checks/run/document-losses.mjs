@@ -434,7 +434,7 @@ function megabytesOf(id) {
 }
 const inProcess = (names) =>
   new Promise((ended) => {
-    const child = spawn(process.execPath, ['--no-env-file', '--no-install', fileURLToPath(import.meta.url), ...names], {
+    const child = spawn(process.execPath, [fileURLToPath(import.meta.url), ...names], {
         stdio: ['ignore', 'inherit', 'inherit'],
       }),
       began = Date.now()

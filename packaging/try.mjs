@@ -10,7 +10,7 @@ const {
 const { HOST_APP_SECRET: secret, TRY_KEY: ownKey } = process.env
 if (given === undefined || !URL.canParse(given) || (secret === undefined && ownKey === undefined)) {
   process.stderr.write(
-    'Give the address of a running server:\n  bun --no-env-file --no-install packaging/try.mjs http://localhost:4100\nSet HOST_APP_SECRET to the one of the server, or TRY_KEY to the key of an agent that you have connected\n',
+    'Give the address of a running server:\n  node packaging/try.mjs http://localhost:4100\nSet HOST_APP_SECRET to the one of the server, or TRY_KEY to the key of an agent that you have connected\n',
   )
   process.exit(2)
 }

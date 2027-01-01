@@ -68,7 +68,7 @@ describe('Installs from our packed archives', () => {
     await mkdir(stage)
     const script = `import { serverArchives } from './packaging/image-archives.ts'
       console.log(JSON.stringify(await serverArchives(...${JSON.stringify([out, stage, version])})))`
-    const { stdout } = await promisify(execFile)(process.execPath, ['--no-env-file', '--no-install', '-e', script], {
+    const { stdout } = await promisify(execFile)(process.execPath, ['-e', script], {
       cwd: root,
     })
     const { overrides } = Schema.decodeUnknownSync(Schema.Struct({ overrides: pins }))(JSON.parse(stdout))

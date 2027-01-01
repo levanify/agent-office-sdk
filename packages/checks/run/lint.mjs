@@ -35,23 +35,19 @@ const inputs = only.length ? only : ['packages', 'app', 'packaging/image-archive
   beside = only.length ? [] : ['packaging', 'experiments'],
   isSerial = process.env.OFFICE_CHECK_SERIAL === '1',
   threads = '--threads=' + (isSerial ? 2 : Math.max(2, Math.floor(availableParallelism() / 2)))
-const judge = ({ args, paths }) =>
+const judge = (paths) =>
   new Promise((done) => {
     execFile(
       process.execPath,
-      ['--no-env-file', '--no-install', ...args, threads, '--type-aware', '--format', 'unix', ...paths],
+      ['node_modules/oxlint/bin/oxlint', threads, '--type-aware', '--format', 'unix', ...paths],
       { cwd: root, encoding: 'utf8', maxBuffer: 1e8 },
       (error, out, problems) => {
         done(error === null ? undefined : (out + problems).trim().replaceAll(root, '') || String(error))
       },
     )
   })
-const delegated = ['typescript/no-misused-promises', 'react/refs'].flatMap((rule) => ['--rule', rule + ': off'])
-const linters = [
-  { args: ['lint', '--no-script', '--no-inline-config', '--all', ...delegated], paths: inputs },
-  { args: ['--bun', 'run', 'oxlint'], paths: [...inputs, ...beside] },
-].map(judge)
-if (isSerial) await Promise.all(linters)
+const linter = judge([...inputs, ...beside])
+if (isSerial) await linter
 const paths = sourceFiles(only),
   bad = new Map(
     paths.flatMap((file) => {
@@ -99,10 +95,10 @@ for (const file of scriptFiles(root, only))
       'Do not import by absolute path. It works on one computer only, and in a copy it reaches back into the real folder',
     )
 await closeParser()
-for (const said of await Promise.all(linters)) {
-  if (said === undefined) continue
+const said = await linter
+if (said !== undefined) {
   found++
   console.log(said)
 }
-console.log(found === 0 ? `lint: no problems (${rules.length} own rules, Bun and Oxlint)` : `lint: ${found} problems`)
+console.log(found === 0 ? `lint: no problems (${rules.length} own rules and Oxlint)` : `lint: ${found} problems`)
 process.exitCode = found ? 1 : 0

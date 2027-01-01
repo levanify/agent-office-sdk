@@ -10,7 +10,7 @@ it('V11 tries a file that is too large only once more, and leaves the workers of
         throw error
       },
       workers: 3,
-      megabytes: 64,
+      megabytes: 128,
       secondsToStart: 5,
       seconds: 5,
     }),

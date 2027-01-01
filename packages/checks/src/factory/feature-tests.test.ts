@@ -5,7 +5,7 @@ import { ourRepository, SmallRepository } from './small-repository.ts'
 
 const runner = join(ourRepository, 'packages/checks/factory/runtime/tests.ts')
 const listed = async (folder: string, ...args: readonly string[]) => {
-  const { code, out } = await run(process.execPath, ['--no-env-file', '--no-install', runner, '--list', ...args], {
+  const { code, out } = await run(process.execPath, [runner, '--list', ...args], {
     in: folder,
   })
   return { code, files: out.trim().split('\n') }

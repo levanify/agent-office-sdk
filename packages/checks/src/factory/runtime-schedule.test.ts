@@ -35,7 +35,7 @@ appendFileSync('steps', 'end ' + step + '\\n')
       await rm(join(root, 'steps'), { force: true })
       expect(
         (
-          await run(process.execPath, [scripts + 'check.mjs', 'bun run lint', 'bun run typecheck', ...asked], {
+          await run(process.execPath, [scripts + 'check.mjs', 'pnpm lint', 'pnpm typecheck', ...asked], {
             in: root,
             env: {},
           })
@@ -80,11 +80,10 @@ it('M07 confirms isolated execution', async () => {
 `
     await repo.put(Object.fromEntries(files.map((file, i) => [file, source(i)])))
     const report = join(repo.folder, 'results.xml')
-    const trial = await run(
-      process.execPath,
-      ['--no-env-file', '--no-install', runner, '--workers=2', '--report=' + report, ...files],
-      { in: repo.folder, env: { ...process.env, OFFICE_CHECK_SERIAL: '0' } },
-    )
+    const trial = await run(process.execPath, [runner, '--workers=2', '--report=' + report, ...files], {
+      in: repo.folder,
+      env: { ...process.env, OFFICE_CHECK_SERIAL: '0' },
+    })
     expect(trial.code).toBe(0)
     expect(
       successfulRun(await readFile(report, 'utf8'))
@@ -116,7 +115,7 @@ it('H14 visits a pane',async()=>{
 `
     await repo.put(Object.fromEntries(files.map((file) => [file, fixture])))
     const runner = join(ourRepository, 'packages/checks/factory/runtime/tests.ts')
-    const result = await run(process.execPath, ['--no-env-file', '--no-install', runner, '--workers=2', ...files], {
+    const result = await run(process.execPath, [runner, '--workers=2', ...files], {
       in: repo.folder,
       env: { ...process.env, OFFICE_CHECK_SERIAL: '0' },
     })

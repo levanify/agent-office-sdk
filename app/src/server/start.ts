@@ -15,7 +15,7 @@ const start = Effect.gen(function* () {
     appFolder = yield* builtApp
   if (appFolder === undefined)
     return yield* new CannotStart({
-      message: 'The app is not built yet. Run bun --bun run --filter @office/app build, then start again',
+      message: 'The app is not built yet. Run pnpm --filter @office/app build, then start again',
     })
   const trial = here['OFFICE_TRIAL_FILE'],
     plans =

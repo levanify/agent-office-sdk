@@ -72,7 +72,7 @@ async function withTwoSlots(
     await rm(root, { recursive: true, force: true })
   }
 }
-const breathe = (): Promise<void> => readFile(import.meta.path).then(() => undefined)
+const breathe = (): Promise<void> => readFile(import.meta.filename).then(() => undefined)
 const triesOf = (slots: readonly Slot[], name: string): number =>
   slots.flatMap(({ heavy }) => heavy()).filter((one) => one === name).length
 

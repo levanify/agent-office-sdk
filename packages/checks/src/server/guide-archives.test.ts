@@ -1,11 +1,10 @@
-import { execFile } from 'node:child_process'
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
-import { promisify } from 'node:util'
+import { join } from 'node:path'
 import { expect, it } from 'vitest'
 import { Schema } from 'effect'
 import { filesInGuide } from '../../factory/customer/guide.ts'
+import { npm } from './npm.ts'
 import { version } from './release-version.ts'
 
 it('T10 installs the full dependency graph declared by the embedding guide in an empty project [cap:WORK-H4]', async () => {
@@ -48,11 +47,6 @@ it('T10 installs the full dependency graph declared by the embedding guide in an
       .sort(),
   ).toEqual([])
   const folder = await mkdtemp(join(tmpdir(), 'office-guide-dependencies-'))
-  const run = async (cwd: string, ...args: readonly string[]) =>
-    promisify(execFile)(process.execPath, ['--no-env-file', ...args], {
-      cwd,
-      env: { HOME: folder, PATH: dirname(process.execPath), BUN_INSTALL_CACHE_DIR: join(folder, 'cache') },
-    })
   try {
     const destination = join(folder, 'archives'),
       source = join(folder, 'source')
@@ -60,14 +54,14 @@ it('T10 installs the full dependency graph declared by the embedding guide in an
     await mkdir(source)
     for (const text of archives.values()) {
       await writeFile(join(source, 'package.json'), text)
-      await run(source, 'pm', 'pack', '--ignore-scripts', '--destination', destination)
+      await npm(folder, source, 'pack', '--pack-destination', destination)
     }
     await rm(source, { recursive: true })
     await writeFile(
       join(folder, 'package.json'),
       JSON.stringify({ private: true, dependencies, overrides: customer.overrides }),
     )
-    await run(folder, 'install', '--offline', '--ignore-scripts')
+    await npm(folder, folder, 'install')
     for (const [name, text] of archives) {
       const installed = await readFile(join(folder, 'node_modules', name, 'package.json'), 'utf8')
       expect(Schema.decodeUnknownSync(Schema.Json)(JSON.parse(installed))).toEqual(

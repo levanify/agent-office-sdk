@@ -42,8 +42,7 @@ async function follow(name, command, args, { cwd = root, env = {} } = {}) {
   if (code !== 0) throw new Error(`${name} stopped with ${code}:\n${text.slice(-3000)}`)
   return text
 }
-const script = (name, file, ...args) =>
-  follow(name, process.execPath, ['--no-env-file', '--no-install', `packaging/${file}.mjs`, ...args])
+const script = (name, file, ...args) => follow(name, process.execPath, [`packaging/${file}.mjs`, ...args])
 async function step(name, says, go) {
   const began = performance.now()
   process.stdout.write(`      ${says}\n`)
@@ -69,12 +68,9 @@ async function smoke(archive) {
       `COMPOSE_PROJECT_NAME=office-rehearsal-${randomBytes(3).toString('hex')}\nOFFICE_PORT=${port}\nOFFICE_RECORD=${record}\nOFFICE_PDF_PAGES=true\nHOST_APP_URL=http://localhost:1/\nHOST_APP_SECRET=${secret}\n`,
     )
     await follow('smoke', './start.sh', [], { cwd: folder })
-    return await follow(
-      'smoke',
-      process.execPath,
-      ['--no-env-file', '--no-install', 'packaging/try.mjs', `http://localhost:${port}`],
-      { env: { HOST_APP_SECRET: secret } },
-    )
+    return await follow('smoke', process.execPath, ['packaging/try.mjs', `http://localhost:${port}`], {
+      env: { HOST_APP_SECRET: secret },
+    })
   } finally {
     await compose('--profile', 'tools', 'down', '--volumes', '--timeout', '5')
     await rm(folder, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 })
@@ -93,7 +89,7 @@ async function checksums(files) {
 }
 
 try {
-  await step('app', 'Build the app', () => follow('app', process.execPath, ['run', '--cwd', 'app', 'build']))
+  await step('app', 'Build the app', () => follow('app', 'pnpm', ['--filter', '@office/app', 'build']))
   await step('packages', 'Check the types and pack the ten packages', () => script('packages', 'packages'))
   await step('sdk-install', 'Follow the guide in a new project with the packed packages', () =>
     script('sdk-install', 'follow-guide'),

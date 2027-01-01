@@ -35,7 +35,7 @@ async function firstFile(address: string, secret: string): Promise<string> {
       join(folder, 'node_modules/@agent-access/client'),
       'dir',
     )
-    const { stdout } = await promisify(execFile)(process.execPath, ['--no-env-file', '--no-install', 'first-file.ts'], {
+    const { stdout } = await promisify(execFile)(process.execPath, ['first-file.ts'], {
       cwd: folder,
       env: { HOME: folder, PATH: dirname(process.execPath), HOST_APP_SECRET: secret },
       timeout: 30000,

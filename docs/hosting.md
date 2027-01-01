@@ -28,7 +28,7 @@ The service is one container. It needs three things around it, and all three are
 
 ## Stage 1: everything on this Mac
 
-- `bun run start` starts the database, storage, server and app, and keeps your files. [guide/run-it.md](guide/run-it.md) has the steps. `bun run drive` does the same with invented files, and removes everything at the end.
+- `pnpm start` starts the database, storage, server and app, and keeps your files. [guide/run-it.md](guide/run-it.md) has the steps. `pnpm drive` does the same with invented files, and removes everything at the end.
 - No account is needed. You sign in with a key that the server makes, and Postgres runs in Docker. Supabase's local version turned out not to be needed.
 - Units 0.1 to 5.1 need nothing else. Only connecting Claude or ChatGPT needs a public address.
 
@@ -146,7 +146,7 @@ A restore opens first for us alone. A script goes through the list, reports ever
 ```
 
 - `agentWork` is for one organisation and one day, `agentWorkOfAllTrials` for all trials together and one day, and `requests` for one minute. `null` means without a limit, except for `agentWorkOfAllTrials`.
-- The server sends `{ "from", "to", "subject", "text" }` to the address, with the secret as a bearer token. `"letters": "print"` writes each letter to the terminal instead, to try it on this Mac: `OFFICE_TRIAL_FILE=trial.json bun run start`.
+- The server sends `{ "from", "to", "subject", "text" }` to the address, with the secret as a bearer token. `"letters": "print"` writes each letter to the terminal instead, to try it on this Mac: `OFFICE_TRIAL_FILE=trial.json pnpm start`.
 - The letters go to the administrators, at the addresses that Agent Access knows.
 - Not tried yet: a real service for letters. Not built yet: payment. Without a payment company, a trial that has ended can be read and downloaded, and nothing is deleted.
 

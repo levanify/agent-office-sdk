@@ -19,7 +19,7 @@ const folder = await mkdtemp(join(tmpdir(), 'office-guide-'))
 const { check, done } = tried(),
   running = [],
   ours = { container: undefined },
-  env = { ...process.env, npm_config_offline: 'true' }
+  env = { ...process.env, npm_config_prefer_offline: 'true' }
 const say = (text) => {
     process.stdout.write(`${text}\n`)
   },
@@ -110,8 +110,8 @@ async function carryOut(command, isLeftRunning) {
 }
 async function follow() {
   const said = { address: undefined }
-  const install = 'bun install --ignore-scripts'
-  const typecheck = 'bun --no-env-file --no-install check --no-script --all --no-pretty'
+  const install = 'npm install --ignore-scripts'
+  const typecheck = 'npx tsc'
   const pending = [install, typecheck]
   for (const [, before, kind, block] of steps.matchAll(/([^\n]*)\n\n```(\w*)\n([\s\S]*?)```/g)) {
     const file = /[Ss]ave this as `([\w.-]+)`:$/.exec(before)?.[1]
@@ -123,7 +123,7 @@ async function follow() {
     const command = block.trim()
     if (installOnly) {
       if (command === pending[0]) {
-        await run(command === install ? 'bun install --offline --ignore-scripts' : typecheck)
+        await run(command)
         pending.shift()
       }
       continue

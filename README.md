@@ -18,14 +18,14 @@ Boards and tables are not part of this project any more. They are two projects o
 
 ## Run the app locally
 
-Install Bun 1.5.0 and Docker with Compose v2. Start Docker first. The editor works without a model API key.
+Install Node 26 or newer, pnpm 10.11.1 and Docker with Compose v2. Start Docker first. The editor works without a model API key.
 
 ```sh
 git clone https://github.com/levanify/agent-office-sdk.git
 cd agent-office-sdk
-bun install --frozen-lockfile
-bun --bun run --filter @office/app build
-bun run start
+pnpm install --frozen-lockfile
+pnpm --filter @office/app build
+pnpm start
 ```
 
 The server starts PostgreSQL 16 in Docker. Open [localhost:4100](http://localhost:4100) and **sign in with the owner key that the terminal prints**. Keep the key private. For more people, [set up Agent Access](#set-up-agent-access) or [use your own application](docs/guide/run-it.md#who-your-people-are).
@@ -37,7 +37,7 @@ The server starts PostgreSQL 16 in Docker. Open [localhost:4100](http://localhos
 3. Change A2 to `90`. A3 should show **210**. Use **Undo** to return to **200**.
 4. Choose **Download → Excel file** to save an XLSX copy. Try **New → Upload files** to open an existing file.
 
-Press Ctrl+C to stop the server. Run `docker compose stop` to stop PostgreSQL while keeping its data. Restart with `bun run start`. Keep the ignored `.local/` directory and Docker volume together. If port 4100 is busy, use `PORT=4200 bun run start`. The database needs port 55432 and only one local checkout can run it at a time.
+Press Ctrl+C to stop the server. Run `docker compose stop` to stop PostgreSQL while keeping its data. Restart with `pnpm start`. Keep the ignored `.local/` directory and Docker volume together. If port 4100 is busy, use `PORT=4200 pnpm start`. The database needs port 55432 and only one local checkout can run it at a time.
 
 ## Set up Agent Access
 
@@ -76,7 +76,7 @@ In the folder of Agent Office, with the values you got:
 export AGENT_ACCESS_URL=http://localhost:8788
 export AGENT_ACCESS_ID=project_…
 export AGENT_ACCESS_SECRET=secret_…
-bun run start
+pnpm start
 ```
 
 Open http://localhost:4100 and sign in. You go to Agent Access, and come back signed in.
@@ -112,7 +112,7 @@ Start Claude Code, type `/mcp`, choose agent-office and sign in. A page of Agent
 | Connect Claude or another agent | [MCP setup and HTTP examples](docs/guide/agents.md) |
 | Run a container, back up data or restore a server | [Operator guide](docs/guide/run-it.md) |
 
-The SDK packages are built locally. After building the app, run `bun --no-env-file --no-install packaging/packages.mjs` to create twelve local package archives in `packaging/dist/archives/`. The [host app guide](docs/guide/put-it-in-your-app.md) shows how to install them together.
+The SDK packages are built locally. After building the app, run `node packaging/packages.mjs` to create twelve local package archives in `packaging/dist/archives/`. The [host app guide](docs/guide/put-it-in-your-app.md) shows how to install them together.
 
 ### Explore the API
 
@@ -129,13 +129,13 @@ For authenticated calls, open **Settings → Agents and apps**. It shows the MCP
 The [app](app) uses the [React workspace](packages/react) and [server](packages/server). The [spreadsheet](packages/sheet), [deck](packages/deck) and [document](packages/doc) engines share [edit and undo rules](packages/core), [drawing](packages/draw) and [Office file handling](packages/ooxml).
 
 ```sh
-bun run typecheck
-bun run lint
-bun run check:format
-bun run test packages/core
+pnpm typecheck
+pnpm lint
+pnpm check:format
+pnpm test packages/core
 ```
 
-See [Contributing](CONTRIBUTING.md) for the full `bun run check` environment and pull request process. The [documentation index](docs/README.md) covers architecture and design decisions. Historical reports use the [original revision IDs](docs/coverage/revisions.csv).
+See [Contributing](CONTRIBUTING.md) for the full `pnpm check` environment and pull request process. The [documentation index](docs/README.md) covers architecture and design decisions. Historical reports use the [original revision IDs](docs/coverage/revisions.csv).
 
 [Get help](SUPPORT.md) · [Report a security issue privately](SECURITY.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Changelog](CHANGELOG.md)
 

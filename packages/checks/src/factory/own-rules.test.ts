@@ -157,6 +157,7 @@ describe('the rules of the codebase', () => {
           server + ':1',
           server + ':2',
           server + ':3',
+          server + ':4',
           database + ':2',
           database + ':3',
         ].sort(),
@@ -188,11 +189,10 @@ it('M06 runs type-aware lint without requiring another JavaScript runtime on PAT
     GOMAXPROCS: '2',
     RAYON_NUM_THREADS: '2',
   }
-  const result = await run(
-    process.execPath,
-    ['--no-env-file', '--no-install', 'packages/checks/run/lint.mjs', 'packages/checks/factory/runtime'],
-    { in: ourRepository, env },
-  )
+  const result = await run(process.execPath, ['packages/checks/run/lint.mjs', 'packages/checks/factory/runtime'], {
+    in: ourRepository,
+    env,
+  })
   expect(result.out).toContain('lint: no problems')
   expect(result.code).toBe(0)
 }, 120_000)

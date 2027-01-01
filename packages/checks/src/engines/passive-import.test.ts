@@ -1,3 +1,8 @@
+import programs from 'node:child_process'
+import files from 'node:fs'
+import { syncBuiltinESMExports } from 'node:module'
+import net from 'node:net'
+import threads from 'node:worker_threads'
 import { isRefusal, type Refusal, type SessionHost } from '@office/core'
 import { decks } from '@office/deck'
 import { documents } from '@office/doc'
@@ -45,13 +50,18 @@ function passive(run: (sessionHost: SessionHost) => void) {
     expect(Object.getOwnPropertyDescriptor(target, name)?.value).toBe(blocked)
   }
   try {
-    for (const key of ['fetch', 'eval', 'Worker', 'WebSocket']) observe(globalThis, key)
-    for (const key of ['spawn', 'spawnSync', 'connect', 'file']) observe(Bun, key)
+    for (const key of ['fetch', 'eval', 'WebSocket']) observe(globalThis, key)
+    for (const key of ['spawn', 'spawnSync']) observe(programs, key)
+    for (const key of ['connect', 'createConnection']) observe(net, key)
+    for (const key of ['readFile', 'readFileSync', 'createReadStream']) observe(files, key)
+    observe(threads, 'Worker')
+    syncBuiltinESMExports()
     run(local)
     observe(globalThis, 'Function')
     run(local)
   } finally {
     for (const undo of restore.reverse()) undo()
+    syncBuiltinESMExports()
   }
   expect(attempts).toEqual([])
 }

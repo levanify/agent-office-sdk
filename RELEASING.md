@@ -4,7 +4,7 @@ A release has a plain number, `X.Y.Z`, and the tag `vX.Y.Z`. Packages, archives,
 
 ## Compatibility
 
-Follow [Semantic Versioning](https://semver.org/). While the first number is 0, the changelog names every breaking change and what to do about it. The names that customers rely on are in the [contract](docs/contracts.md), and `bun run contract` says what a change does to them. A release updates the database of the release before it, and the release before it can still open the data afterwards.
+Follow [Semantic Versioning](https://semver.org/). While the first number is 0, the changelog names every breaking change and what to do about it. The names that customers rely on are in the [contract](docs/contracts.md), and `pnpm contract` says what a change does to them. A release updates the database of the release before it, and the release before it can still open the data afterwards.
 
 ## Steps
 
@@ -14,6 +14,6 @@ The [release checklist](docs/release-checklist.md) has the commands. The owner a
 
 - An image for Intel and AMD processors that somebody has tried.
 - A signature. The tag is annotated and not signed.
-- `bun run ready customers --run --all`. That is the check for customers who pay, and it has not passed. [status.md](docs/status.md) says what is missing.
+- `pnpm ready customers --run --all`. That is the check for customers who pay, and it has not passed. [status.md](docs/status.md) says what is missing.
 
 If a release is defective, say so in its text on GitHub, and publish the repair under a new number. Never replace a file. Report security problems as [SECURITY.md](SECURITY.md) says.

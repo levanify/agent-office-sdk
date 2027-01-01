@@ -53,7 +53,7 @@ async function renew(): Promise<void> {
         ...openEnded.map((name) => '  ' + name),
         'Record a first failure for a feature, and link a file to the feature that it serves, as docs/coverage/standard.md says.',
         'If the new change cannot alter what it does either, run this, and say why in the pull request:',
-        '  bun run evidence:renew ' + everyHold,
+        '  pnpm evidence:renew ' + everyHold,
       ].join('\n'),
     )
   if (open.length > 0)
@@ -63,7 +63,7 @@ async function renew(): Promise<void> {
         ...open.map((path) => `  ${path} (${provenWith(claims, path).join(', ')})`),
         'Somebody has to judge this. Read your change beside the evidence of these features in docs/coverage/claims.json.',
         'If it cannot alter what was measured, run this, and say why in the pull request:',
-        '  bun run evidence:renew ' + everyHold,
+        '  pnpm evidence:renew ' + everyHold,
         'If it can, measure again as docs/coverage/standard.md says.',
       ].join('\n'),
     )
@@ -95,11 +95,11 @@ async function renew(): Promise<void> {
 
   if (was.size === 0) say('nothing to renew in claims.json')
   say('Now the check itself:')
-  const check = spawnSync(
-    process.execPath,
-    ['--no-env-file', '--no-install', join(repository, 'packages/checks/factory/expanded.ts')],
-    { cwd: repository, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] },
-  )
+  const check = spawnSync(process.execPath, [join(repository, 'packages/checks/factory/expanded.ts')], {
+    cwd: repository,
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'inherit'],
+  })
   say(check.stdout.trim().split('\n').at(-1) ?? '')
   process.exitCode = check.status ?? 1
 }

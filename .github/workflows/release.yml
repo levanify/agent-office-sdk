@@ -23,21 +23,27 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      # Only to go back to 0.5.0, the last version that runs on Bun. Take it away after the next release.
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
         with:
           bun-version: '1.5.0'
-      - run: bun install --frozen-lockfile
+      - run: pnpm install --frozen-lockfile
       - name: Compare the tag with the version and the changelog
         id: version
         run: |
-          version=$(bun --no-env-file --no-install -e "console.log((await import('./packaging/image-tag.mjs')).version)")
+          version=$(node -e "console.log((await import('./packaging/image-tag.mjs')).version)")
           if [ "$GITHUB_REF_TYPE" = tag ]; then test "$GITHUB_REF_NAME" = "v$version"; fi
-          bun --no-env-file --no-install packaging/release-text.mjs "$version"
+          node packaging/release-text.mjs "$version"
           echo "version=$version" >> "$GITHUB_OUTPUT"
       - run: docker pull postgres:16
       - name: Put a browser where the guide looks for Chrome
         run: |
-          (cd packages/checks && bun --no-env-file --no-install node_modules/playwright-core/cli.js install --with-deps chromium)
+          (cd packages/checks && node node_modules/playwright-core/cli.js install --with-deps chromium)
           found=$(find "$HOME/.cache/ms-playwright" -path '*chromium-*' -type f -name chrome | head -n 1)
           test -x "$found"
           sudo mkdir -p /opt/google/chrome
@@ -47,7 +53,7 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           before=$(git describe --tags --abbrev=0 --match 'v*' HEAD^)
-          sudo --preserve-env=PATH,HOME "$(command -v bun)" --no-env-file --no-install packaging/rehearse.mjs --tag "$VERSION" --from "$before"
+          sudo --preserve-env=PATH,HOME "$(command -v node)" packaging/rehearse.mjs --tag "$VERSION" --from "$before"
       - if: failure()
         run: find packaging/dist/rehearsal -name '*.log' -print -exec tail -n 60 {} \;
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -83,9 +89,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          bun-version: '1.5.0'
+          node-version-file: .node-version
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           name: files
@@ -93,7 +99,7 @@ jobs:
       - run: cd files && sha256sum --check SHA256SUMS
       - name: Make a draft
         run: |
-          bun --no-env-file --no-install packaging/release-text.mjs "${TAG#v}" > notes.md
+          node packaging/release-text.mjs "${TAG#v}" > notes.md
           gh release create "$TAG" --verify-tag --draft --title "Agent Office SDK ${TAG#v}" \
             --notes-file notes.md files/SHA256SUMS files/office-*.tar.gz files/archives/*.tgz
       - name: Download the draft and compare

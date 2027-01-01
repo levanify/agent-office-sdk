@@ -20,7 +20,7 @@ it('M07 spreads slow files over the groups of a kind, and gives no group more fi
   expect(spread(files, 2, { a: 60 }).map((group) => group.length)).toEqual([2, 2, 2])
   expect(spread(['a', 'b', 'c'], 1, {})).toEqual([['a'], ['b'], ['c']])
 })
-it('M07 recycles the Bun test process and retains every repeated case in one report', async () => {
+it('M07 recycles the test process and retains every repeated case in one report', async () => {
   const repo = await SmallRepository.make()
   const files = Array.from(
     { length: 33 },
@@ -29,7 +29,7 @@ it('M07 recycles the Bun test process and retains every repeated case in one rep
   const runner = join(ourRepository, 'packages/checks/factory/runtime/tests.ts'),
     report = join(repo.folder, 'all.xml')
   const start = () =>
-    run(process.execPath, ['--no-env-file', '--no-install', runner, '--workers=1', '--report=' + report, ...files], {
+    run(process.execPath, [runner, '--workers=1', '--report=' + report, ...files], {
       in: repo.folder,
     })
   const cases = (right: boolean) =>
@@ -70,11 +70,9 @@ it('M07 gives each high-memory suite a fresh process and releases it before the 
     "import { appendFileSync } from 'node:fs'\nimport { it, expect } from 'vitest'\nappendFileSync('workers', process.pid + '\\n')\nit('M07 sees its process', () => expect(process.pid).toBeGreaterThan(0))\n"
   try {
     await repo.put(Object.fromEntries(files.map((file) => [file, source])))
-    const result = await run(
-      process.execPath,
-      ['--no-env-file', '--no-install', runner, '--workers=1', '--report=' + report, ...files],
-      { in: repo.folder },
-    )
+    const result = await run(process.execPath, [runner, '--workers=1', '--report=' + report, ...files], {
+      in: repo.folder,
+    })
     expect(result.code).toBe(0)
     expect(successfulRun(await readFile(report, 'utf8')).details.map(({ file }) => file)).toEqual(files)
     const pids = (await readFile(join(repo.folder, 'workers'), 'utf8')).trim().split('\n')
@@ -87,7 +85,7 @@ it('M07 gives each high-memory suite a fresh process and releases it before the 
 
 it('M07 validates the requested worker budget before capping it at the number of test files', () => {
   const files = ['packages/checks/src/access/slow-patterns.test.ts']
-  expect(argumentsFor(files, 6, 'one.xml')).toContain('--parallel=1')
+  expect(argumentsFor(files, 6, 'one.xml')).toContain('--maxWorkers=1')
   expect(() => argumentsFor(files, 7, 'one.xml')).toThrow(InvalidRun)
 })
 
@@ -111,5 +109,5 @@ it('M07 shares loaded modules only between engine tests that leave nothing behin
   ])
     expect(sharesModules(other, plain)).toBe(false)
   expect(argumentsFor([engine], 1, 'one.xml')).toContain('--isolate')
-  expect(argumentsFor([engine], 1, 'one.xml', true)).toContain('--no-isolate')
+  expect(argumentsFor([engine], 1, 'one.xml', { sharesModules: true })).toContain('--no-isolate')
 })

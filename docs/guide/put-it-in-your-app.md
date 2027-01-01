@@ -6,7 +6,7 @@ The workspace is a React component. It shows files with tabs, editors, comments,
 
 The links on this page lead to files beside it in the source. If you only got this page and the archives, you can follow it without them. Ask us for the folder `docs` when you need more.
 
-The example starts an Office server, a local sign-in service and a React app that shows a spreadsheet beside a chat. Install Bun 1.5.0 and Docker before you start.
+The example starts an Office server, a local sign-in service and a React app that shows a spreadsheet beside a chat. Install Node 26 or newer and Docker before you start.
 
 Four ports must be free: 4200 for the Office server, 4310 for the page, 4311 for the sign-in service and 55433 for the database.
 
@@ -17,20 +17,20 @@ If you downloaded the archives with a release, make an empty folder with a folde
 If you have the source, build them from the root of the repository:
 
 ```
-bun --bun run --filter @office/app build
-bun --no-env-file --no-install packaging/packages.mjs
+pnpm --filter @office/app build
+node packaging/packages.mjs
 ```
 
-Then make an empty folder and copy `packaging/dist/archives` into it as `archives`. With third-party dependencies already cached, you can check the archives offline from the root of the repository with `bun --no-env-file --no-install packaging/follow-guide.mjs --install-only`. This installs the example in a temporary folder, checks its types and removes the folder. It does not start the server or test sign-in.
+Then make an empty folder and copy `packaging/dist/archives` into it as `archives`. With third-party dependencies already cached, you can check the archives offline from the root of the repository with `node packaging/follow-guide.mjs --install-only`. This installs the example in a temporary folder, checks its types and removes the folder. It does not start the server or test sign-in.
 
-Run the remaining commands from the new folder. The overrides below tell Bun to resolve each indirect Office dependency from those same archives.
+Run the remaining commands from the new folder. The overrides below tell npm to resolve each indirect Office dependency from those same archives.
 
 Save this as `package.json`:
 
 ```json
 {
   "name": "customer",
-  "engines": { "bun": "1.5.0" },
+  "engines": { "node": ">=26" },
   "overrides": {
     "@agent-access/client": "file:archives/agent-access-client-0.5.1.tgz",
     "@agent-kit/product": "file:archives/agent-kit-product-0.2.2.tgz",
@@ -52,7 +52,7 @@ Save this as `package.json`:
     "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "@types/node": "22.19.3",
+    "@types/node": "26.6.12",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "typescript": "7.1.2",
@@ -81,7 +81,7 @@ Save this as `tsconfig.json`:
 Then:
 
 ```sh
-bun install --ignore-scripts
+npm install --ignore-scripts
 ```
 
 ## Run our server
@@ -126,7 +126,7 @@ process.once('SIGTERM', () => {
 Start it in a terminal window of its own, and leave it running:
 
 ```sh
-bun --env-file=.env office.ts
+node --env-file=.env office.ts
 ```
 
 `address` is what the browser uses. `alsoFrom` lists the addresses of your own pages. Without it the browser may not talk to the server from there. It serves our own app too, at its address. Who opens that without being signed in gets a button **Sign in**, which leads to `signInUrl`, a page of yours.
@@ -200,7 +200,7 @@ createServer((request, response) => {
 Start it in a terminal window of its own, and leave it running:
 
 ```sh
-bun --env-file=.env app-server.ts
+node --env-file=.env app-server.ts
 ```
 
 `/open-office` is for people who open the site of the Office server itself, here `http://localhost:4200`. The button **Sign in** sends them there with `return`, the address that they wanted. Your server knows who they are and answers with a small page. Its form sends a `token` and the path of that address to `/access/enter` of the Office server at once, and the person sees Office. The button is for browsers without scripts. Anybody can write a link with a `return` of their own, so the example sends the token only to the address in `office`, and takes nothing from a `return` that names another site.
@@ -237,7 +237,7 @@ console.log(`http://localhost:4310/?file=${id}`)
 Run it, and keep the address that it prints:
 
 ```sh
-bun --env-file=.env first-file.ts
+node --env-file=.env first-file.ts
 ```
 
 The file is private to Nia. Nobody else sees it, not even an administrator.
@@ -329,16 +329,16 @@ import { defineConfig } from 'vite'
 export default defineConfig({ server: { port: 4310, strictPort: true, proxy: { '/office-token': 'http://127.0.0.1:4311', '/open-office': 'http://127.0.0.1:4311' } } })
 ```
 
-See that the types fit. It ends with "No type errors":
+See that the types fit. It says nothing when they do:
 
 ```sh
-bun --no-env-file --no-install check --no-script --all --no-pretty
+npx tsc
 ```
 
 Start the page in a terminal window of its own, and leave it running:
 
 ```sh
-bun --bun run vite
+npx vite
 ```
 
 Now open the address that `first-file.ts` has printed. Until a file is open, the workspace shows the files of the person. Click the card "Budget". The spreadsheet opens beside the chat, and you can type in it. **Ask about the selection** writes the chosen place to the console of the browser, where your own chat would get it. **Files** goes back to the files. The first file after each start of the server takes a few seconds to open, because the server loads what it needs then.
@@ -354,7 +354,7 @@ Now open the address that `first-file.ts` has printed. Until a file is open, the
 
 ### Put it online
 
-`bun --bun run vite build` makes the page as plain files in `dist`. It says that a module was externalized and that some parts are large. Both are normal. To try them here, stop the page and start `bun --bun run vite preview --port 4310 --strictPort` in its place. It serves `dist` and passes `/office-token` and `/open-office` on as before. The address stays the same, because the Office server only talks to pages that `alsoFrom` names.
+`npx vite build` makes the page as plain files in `dist`. It says that a module was externalized and that some parts are large. Both are normal. To try them here, stop the page and start `npx vite preview --port 4310 --strictPort` in its place. It serves `dist` and passes `/office-token` and `/open-office` on as before. The address stays the same, because the Office server only talks to pages that `alsoFrom` names.
 
 The files above name `localhost`. Before you build, change these:
 
@@ -415,13 +415,13 @@ This part needs the source. The archives do not have it.
 `app/src/web/chat` is a small chat beside the workspace, and `app/src/server/example-agent.ts` is a script that plays its agent, so it needs no model. Start the server with `OFFICE_OTHER_ADDRESSES=http://localhost:4300`, `HOST_APP_URL=http://localhost:4300` and your `HOST_APP_SECRET`, then with the same secret:
 
 ```sh
-OFFICE_PAGE=chat bun --bun run --filter @office/app build
-HOST_APP_SECRET=the-same-secret bun app/src/server/start-example-chat.ts http://localhost:4100
+OFFICE_PAGE=chat pnpm --filter @office/app build
+HOST_APP_SECRET=the-same-secret node app/src/server/start-example-chat.ts http://localhost:4100
 ```
 
 ### Try the chat with OpenAI
 
-Start Docker, set `OPENAI_API_KEY` in the shell or the ignored `.env` at the repository root, then run `bun run chat` there. Open [Office chat](http://localhost:4300). Try asking for a budget spreadsheet with monthly totals, a memo and two slides. Select a file card to edit the result. One undo covers the whole request.
+Start Docker, set `OPENAI_API_KEY` in the shell or the ignored `.env` at the repository root, then run `pnpm chat` there. Open [Office chat](http://localhost:4300). Try asking for a budget spreadsheet with monthly totals, a memo and two slides. Select a file card to edit the result. One undo covers the whole request.
 
 The local server uses `gpt-6.2-sol` through the US OpenAI Responses API. Requests incur API charges. For new files it sends the prompt and up to six previous ordinary exchanges, including generated file titles. Files stay private by default.
 
@@ -429,7 +429,7 @@ To work on an existing file, open it and select cells, a paragraph, a slide or a
 
 For example, select a cost and ask “Change this to 62”. The spreadsheet recalculates. **Undo all of this** restores the previous value. Changes use the signed-in agent’s permissions and the version read from Office. Select at most 200 cells or text items and 24,000 characters. Formula cells can be read by value only. With **Keep private** the exact command “Raise what I selected by 10%” runs locally on selected spreadsheet cells.
 
-This is a single-user test app. Keep it on localhost. It signs you in automatically and uses a separate Office server on port 4101. Reloading clears the chat. Files persist in the local `office_chat` database and `.local/chat/`, which also holds the secret that signs you in. Press Ctrl+C to stop the servers. Run `bun run chat` again to reopen the workspace.
+This is a single-user test app. Keep it on localhost. It signs you in automatically and uses a separate Office server on port 4101. Reloading clears the chat. Files persist in the local `office_chat` database and `.local/chat/`, which also holds the secret that signs you in. Press Ctrl+C to stop the servers. Run `pnpm chat` again to reopen the workspace.
 
 ## If your page has a content policy
 

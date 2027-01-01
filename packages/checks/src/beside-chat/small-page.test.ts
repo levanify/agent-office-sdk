@@ -1,9 +1,8 @@
-import { execFile } from 'node:child_process'
 import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { promisify } from 'node:util'
 import { chromium } from 'playwright-core'
+import { build } from 'rolldown'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { Schema } from 'effect'
 
@@ -12,13 +11,12 @@ describe('the small parts of an editor, in a page of their own', () => {
   beforeAll(async () => {
     folder = await mkdtemp(join(tmpdir(), 'office-small-page-'))
     const script = join(folder, 'page.js')
-    await promisify(execFile)(process.execPath, [
-      '--no-env-file',
-      'build',
-      join(import.meta.dirname, 'small-page.ts'),
-      '--target=browser',
-      `--outfile=${script}`,
-    ])
+    await build({
+      input: join(import.meta.dirname, 'small-page.ts'),
+      platform: 'browser',
+      transform: { define: { 'process.env.NODE_ENV': JSON.stringify('production') } },
+      output: { file: script },
+    })
     const browser = await chromium.launch({ channel: 'chrome' }),
       page = await browser.newPage()
     await page.setContent('<main></main>')

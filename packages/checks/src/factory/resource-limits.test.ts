@@ -40,7 +40,7 @@ it('M07 bounds compiler and test concurrency while collecting every failure and 
     await copyFile(new URL('../../../../package.json', import.meta.url), join(root, 'package.json'))
     await symlink(new URL('../../../../node_modules', import.meta.url), join(root, 'node_modules'))
     await traceCompiler(root, true)
-    const result = await run(process.execPath, [scripts + 'check.mjs', 'bun run lint', 'bun run typecheck', '--all'], {
+    const result = await run(process.execPath, [scripts + 'check.mjs', 'pnpm lint', 'pnpm typecheck', '--all'], {
       in: root,
       env: { OFFICE_CHECK_SERIAL: '1' },
     })

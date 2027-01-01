@@ -39,7 +39,7 @@ async function measure(header: typeof comparison.Type) {
   const replies = await Promise.allSettled(
     parts.map(async (seeds, index) => {
       if (parts.length === 1) return measureSeeds(header.models, seeds)
-      const command = ['--no-env-file', '--no-install', join(root, 'packages/checks/factory/model-worker.ts')]
+      const command = [join(root, 'packages/checks/factory/model-worker.ts')]
       const request = { header, workers, index }
       const child = await run(process.execPath, command, {
         in: root,

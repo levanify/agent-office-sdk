@@ -18,7 +18,7 @@ try{
 }finally{await served.close()}
 console.log('closed',await fetch(served.address).then(()=>false,()=>true))
 `
-  const ran = await run(process.execPath, ['--no-env-file', '--no-install', '-e', probe], {
+  const ran = await run(process.execPath, ['-e', probe], {
     in: ourRepository + 'packages/checks',
     minutes: 1,
   })

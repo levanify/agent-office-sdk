@@ -1094,7 +1094,7 @@
     {
       "path": "packages/checks/src/server/bun-archives.test.ts",
       "before": "3a77b9d089e137e0344840119a79db335c216e5305cb797f6ca3bd23f8537ce9",
-      "now": "1504de8452e56ebb8573517274b50a4d375128e51d0ef4dd04eb49a98d4f7cbb"
+      "now": "0777f8ccd4f31d607c29caba959b27c6268905cd5ff17e30c328a994621af4f5"
     },
     {
       "path": "packages/checks/src/server/bun-assets.test.ts",
@@ -1104,7 +1104,7 @@
     {
       "path": "packages/checks/src/server/bun-commands.test.ts",
       "before": "683d0211ad0f0a13df4935dab73f4b23df1738c2d4243572303ed2ffeb355c4c",
-      "now": "4ab99fad46f5f209e605ca1f80e8f74125caaf78e6275ab782a15eebf6f30a86"
+      "now": "2829b921f1d252da872d5f2bc97545342c7559c961870c1eaa8f1442ccb3d518"
     },
     {
       "path": "packages/checks/src/server/bun-folder-refusals.test.ts",
@@ -1154,7 +1154,7 @@
     {
       "path": "packages/checks/src/server/guide-archives.test.ts",
       "before": "2af43bd473b5d9422ff8a1bd0f59189abb1abdd4ac06834138247f24f79a7749",
-      "now": "949af02bba66aba884ade50d4e7df6c27dd07b048f54cfdd6ee54e873c99d9c4"
+      "now": "a56ae2c949818e4cb44fe214b8293d5d676473745e3e3bb4a4ca166f449b72dc"
     },
     {
       "path": "packages/checks/src/server/hosting-parity.test.ts",
@@ -1164,7 +1164,7 @@
     {
       "path": "packages/checks/src/server/image-archives.test.ts",
       "before": "6c8a32130c76883990f925672ab6621ceb670e7bf697e58cb5c78d367d214a78",
-      "now": "cbe6c0e95b009fa88ce0e53cee191ff126061ab04cff8eea990fcf5e5ef7425a"
+      "now": "b463aa083aec0e9455dc046f6efa97695a4a5e52c075e06458ab2864d14dace8"
     },
     {
       "path": "packages/checks/src/server/locked-copy-clients.test.ts",
@@ -2969,7 +2969,7 @@
     {
       "path": "packages/checks/src/server/consumer-archives.test.ts",
       "before": "fd26396b347c13781e2020b29c8966d736d4c65ce07747cb32b93f0c480bd6e1",
-      "now": "d3750607d8afb9bdad9f83ade9a52258e22b8d9638c9ddbd3a19482e85431238"
+      "now": "2ed25b0983b3acec6c80bd1b8d3f727028d78d3823cc44f31100cdded7e5e439"
     },
     {
       "path": "app/src/server/openai-chat.test.ts",
@@ -3954,12 +3954,12 @@
     {
       "path": "packages/checks/src/beside-chat/chat-build.test.ts",
       "before": "c119f40f6da8bf4e242e85391847342fc94e7e4f9900835f868d530b338a3ac5",
-      "now": "d8598cd23a6765dbc4d44f9488586507c3e7e00945a9d61e18e7815cd4b14c70"
+      "now": "0d772ac7045ecc2d9438c32c6eef6b93ea0836ceb44016e420d812d7b77027cc"
     },
     {
       "path": "packages/checks/src/server/bun-deployment.test.ts",
       "before": "2b12c8a457ace2712006da3f11db443523fdd73e4c69c8c0331c04fd2de51772",
-      "now": "fb3c94ede3def4ea98d61ee52797b9a38a84f1c31e139602779027451560ade6"
+      "now": "a3000901d51f8732149d091e10dc698fc5d283344b8ada86660b11781a728d34"
     },
     {
       "path": "packages/checks/src/server/bun-listener.test.ts",
@@ -3974,7 +3974,7 @@
     {
       "path": "packages/checks/src/server/bun-executable.test.ts",
       "before": "a993a38029af03586d258cf398ff393118da8e171d1761a0ed38c7c137023aaa",
-      "now": "a2f498b0396048441d3478b481737be3ddcee8c251f1cf5520cdbecd9d1a10cf"
+      "now": "2bfff0a46e98f277fbc6744a268b0022baab79659f6ada44d2963ec80c67bd59"
     },
     {
       "path": "packages/checks/src/server/bun-upload.test.ts",
@@ -5630,6 +5630,36 @@
       "path": "packages/checks/src/beside-chat/camera-narration.test.ts",
       "before": "1bba68eb5b8418e41c12f494c1488aba18019268280f30dffcda98d901006f52",
       "now": "003228274e83cc23fa12397b803f999bf4fad0afa387eb2311011db5e0a4f749"
+    },
+    {
+      "path": "packages/checks/src/server/bun-bundle.test.ts",
+      "before": "0024428c9191ac853095d1cd66feb55da4aa3c0843a41446f32d0948aacdd0b3",
+      "now": "b2e46779fbc748d1fa14fc77ab4b9d0164c013376ee89486889a933213a7d6c1"
+    },
+    {
+      "path": "packages/draw/src/text/found-words.ts",
+      "before": "a7d20d6ffbed36a6b82d269f11f37490e3413d07b382e644da4f1f09f8c1ec90",
+      "now": "26d02d870cafcd71549fdfcc55e657b4c584bf4f71c62bb545a3f7d32976049f"
+    },
+    {
+      "path": "packages/checks/src/server/bun-start.test.ts",
+      "before": "d9a909ba00fe69993fec37b805d3924dab5418384769bdbe504653ce6fef9e37",
+      "now": "c0cec5570171fc00eb49a6d227365e8dc0fdd3827747fc635631f22f6a281b6f"
+    },
+    {
+      "path": "packages/checks/src/access/bounded-worker.test.ts",
+      "before": "662c589bc7f993b8df5404e7f93ea916fb463b1a00478d852783387852f1b3dd",
+      "now": "92273fbeff1c93dbcabd313538a431b981c0398a9dae0bddfaf0f52c1831db37"
+    },
+    {
+      "path": "packages/checks/src/sheet-editor/empty-marks.test.ts",
+      "before": "0f90c53be5b7b5f3bd84ce0cd38e24983988209cf8d56a469e3d2818816ea1c6",
+      "now": "59be763088890f3fb3d752375ed4e6b3499042b0d0945c2c3a5bfa43843ab02e"
+    },
+    {
+      "path": "packages/checks/src/factory/model-workers.test.ts",
+      "before": "771482db7f6b227e0ff445de066a7da113c8b9bfd884c88ccb4df53d4d72a38c",
+      "now": "266c3519d27de551abc2b0bf4e92879cae654180213104b4c823040b89a65bd5"
     }
   ]
 }

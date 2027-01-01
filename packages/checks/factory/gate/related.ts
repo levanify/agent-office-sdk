@@ -23,7 +23,7 @@ export async function relatedTests(place: Place, changed: readonly string[]): Pr
     await copyFile(new URL(`../closed/run/${name}`, import.meta.url), join(place.folder, '.closed', name))
   try {
     await writeFile(inputs, JSON.stringify({ files, changed }))
-    const { code, out } = await runClosed(place, ['bun', script])
+    const { code, out } = await runClosed(place, ['node', script])
     if (code !== 0) return files
     const selected = new Set(Schema.decodeUnknownSync(Schema.Array(Schema.String))(JSON.parse(out)))
     return files.filter((path) => selected.has(path))

@@ -24,11 +24,15 @@ const before = {
     name: `the version before (${(await run('git', ['-C', root, 'rev-parse', '--short', ref])).stdout.trim()})`,
     at: join(folder, 'before'),
   },
-  next = { name: 'the next version', at: root }
+  next = { name: 'the next version', at: root, program: process.execPath }
 
 async function unpack() {
   await run('sh', ['-c', 'mkdir "$2" && git -C "$0" archive "$1" | tar -x -C "$2"', root, ref, before.at])
-  await run(process.execPath, ['install', '--frozen-lockfile'], { cwd: before.at, maxBuffer: 1e8 })
+  before.program = existsSync(join(before.at, 'bun.lock')) ? 'bun' : process.execPath
+  await run(before.program === 'bun' ? 'bun' : 'pnpm', ['install', '--frozen-lockfile'], {
+    cwd: before.at,
+    maxBuffer: 1e8,
+  })
 }
 async function database() {
   ours.container = (
@@ -68,7 +72,7 @@ async function database() {
   }
   return `postgres://office_owner@127.0.0.1:${(await run('docker', ['port', ours.container, '5432'])).stdout.trim().split(':').at(-1)}/office`
 }
-async function starts({ name, at }, owner) {
+async function starts({ name, at, program }, owner) {
   const env = {
     PATH: process.env.PATH,
     HOME: process.env.HOME,
@@ -81,7 +85,7 @@ async function starts({ name, at }, owner) {
     HOST_APP_URL: 'http://localhost:1/',
     HOST_APP_SECRET: secret,
   }
-  const server = spawn(process.execPath, [join(at, 'app/src/server/serve.ts')], {
+  const server = spawn(program, [join(at, 'app/src/server/serve.ts')], {
       env,
       stdio: ['ignore', 'pipe', 'pipe'],
     }),

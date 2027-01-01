@@ -23,12 +23,14 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          bun-version: '1.5.0'
-      - run: bun install --frozen-lockfile
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
       # Lint may use 4 of the 16 GB here. Its usual cap is for a laptop that runs other work as well.
-      - run: bun run check:static
+      - run: pnpm check:static
         env:
           GOMEMLIMIT: 4GiB
 
@@ -47,27 +49,29 @@ jobs:
           # Every commit, to see what a branch changes, without the old contents of the files.
           filter: blob:none
           persist-credentials: false
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          bun-version: '1.5.0'
-      - run: bun install --frozen-lockfile
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
       - uses: ./.github/actions/engine
       # The pages that browser tests open. A page is kept under a hash of its sources, so an old one is never used.
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: /tmp/agent-office-pages
-          key: pages-${{ hashFiles('bun.lock', 'app/**', 'packages/*/src/**') }}
+          key: pages-${{ hashFiles('pnpm-lock.yaml', 'app/**', 'packages/*/src/**') }}
           restore-keys: pages-
       - name: Get the database, the sample files and poppler, side by side
         run: |
           docker pull --quiet postgres:16 &
           database=$!
-          bun --no-env-file --no-install packages/checks/factory/samples.ts &
+          node packages/checks/factory/samples.ts &
           samples=$!
           sudo apt-get install --yes --no-install-recommends poppler-utils || (sudo apt-get update && sudo apt-get install --yes --no-install-recommends poppler-utils)
           wait "$samples"
           wait "$database"
-      - run: bun run check:tests --on=github --workers=4 --share=${{ matrix.share }}/14
+      - run: pnpm check:tests --on=github --workers=4 --share=${{ matrix.share }}/14
 
   build:
     name: Engine, app and packages
@@ -77,34 +81,36 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          bun-version: '1.5.0'
-      - run: bun install --frozen-lockfile
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
       - name: Build the engine
         run: |
-          bun --no-env-file --no-install packaging/engine.mjs
+          node packaging/engine.mjs
           cd packages/sheet/engine && cargo fmt --check
       - name: Compare its answers with the usual engine
-        run: bun --no-env-file --no-install packages/checks/factory/both-engines.ts packages/server/engine/sheet_engine.wasm 60
-      - run: bun --bun run --filter @office/app build
-      - run: bun --no-env-file --no-install packaging/packages.mjs
+        run: node packages/checks/factory/both-engines.ts packages/server/engine/sheet_engine.wasm 60
+      - run: pnpm --filter @office/app build
+      - run: node packaging/packages.mjs
       - name: Build the image, start it with its workers, stop it and start it again
         run: |
           docker pull postgres:16
-          bun --no-env-file --no-install packaging/image.mjs --tag ci
-          sudo --preserve-env=PATH,HOME "$(command -v bun)" --no-env-file --no-install packaging/try-image.mjs --tag ci
+          node packaging/image.mjs --tag ci
+          sudo --preserve-env=PATH,HOME "$(command -v node)" packaging/try-image.mjs --tag ci
       - name: Use a deck without the server, as the guide says
-        run: bun --no-env-file --no-install packaging/deck-consumer.mjs
+        run: node packaging/deck-consumer.mjs
       - name: Check that a fresh server describes its API
         run: |
-          bun --no-env-file --no-install app/src/server/start.ts > "$RUNNER_TEMP/office.log" 2>&1 &
+          node app/src/server/start.ts > "$RUNNER_TEMP/office.log" 2>&1 &
           server=$!
           trap 'kill "$server" 2>/dev/null || true; docker compose down --volumes' EXIT
           curl --retry 30 --retry-delay 3 --retry-connrefused --max-time 10 --fail --silent --show-error \
-            http://localhost:4100/v1/description | bun --no-env-file --no-install -e 'JSON.parse(await Bun.stdin.text())'
+            http://localhost:4100/v1/description | node -e 'JSON.parse(require("node:fs").readFileSync(0, "utf8"))'
 
-  # The one name that branch protection asks for. The jobs above are `bun run check`, side by side.
+  # The one name that branch protection asks for. The jobs above are `pnpm check`, side by side.
   check:
     name: check
     needs: [static, tests, build]

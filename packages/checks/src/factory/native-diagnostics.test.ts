@@ -1,11 +1,10 @@
-import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { cp, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, it } from 'vitest'
 import { must, run } from '../../factory/closed/programs.ts'
 import { ourRepository, SmallRepository } from './small-repository.ts'
 
-const flags = ['--no-env-file', '--no-install']
 const types = 'packages/checks/run/types.mjs'
 const diagnostic = (text: string) => [...text.matchAll(/wrong\.ts\(\d+,\d+\): error TS\d+/g)].map((m) => m[0]).sort()
 
@@ -28,7 +27,7 @@ it('M07 rejects a misspelled compiler project and matches strict TypeScript diag
         ...Array.from({ length: 55 }, (_, i) => 'export const a' + String(i) + ": number = 'wrong'"),
       ].join('\n'),
     })
-    const invoke = (...args: readonly string[]) => run(process.execPath, [...flags, ...args], { in: repo.folder })
+    const invoke = (...args: readonly string[]) => run(process.execPath, args, { in: repo.folder })
     const reference = await invoke('node_modules/typescript/bin/tsc', '-p', 'tsconfig.engine.json', '--pretty', 'false')
     const check = await invoke(types, 'engine')
     expect(diagnostic(reference.out).length).toBeGreaterThanOrEqual(64)
@@ -40,7 +39,7 @@ it('M07 rejects a misspelled compiler project and matches strict TypeScript diag
   }
 })
 
-it('M06 catches type-aware, React and cycle errors in the same run with both lint engines', async () => {
+it('M06 catches type-aware, React and cycle errors in the same run', async () => {
   const repo = await SmallRepository.make()
   try {
     for (const path of [
@@ -70,12 +69,12 @@ it('M06 catches type-aware, React and cycle errors in the same run with both lin
       ].join('\n'),
       [path + '/cycle.ts']: "import './wrong.tsx'",
     })
-    const result = await run(process.execPath, [...flags, 'packages/checks/run/lint.mjs', path], { in: repo.folder })
+    const result = await run(process.execPath, ['packages/checks/run/lint.mjs', path], { in: repo.folder })
     expect(result.code).toBe(1)
     expect(result.out).toContain('react(refs)')
     expect(result.out).toContain('typescript(no-misused-promises)')
     for (const rule of ['no-unsafe-assignment', 'no-floating-promises', 'rules-of-hooks', 'no-cycle'])
-      expect(result.out.split('(' + rule + ')').length).toBeGreaterThanOrEqual(3)
+      expect(result.out.split('(' + rule + ')').length).toBeGreaterThanOrEqual(2)
   } finally {
     await repo.remove()
   }
@@ -91,9 +90,10 @@ it('M04 checks untracked and staged sources without writing and formats changes 
     const code = 'export const x=1;\n'
     for (const name of ['packages/checks/run', 'app', 'reference']) await mkdir(join(folder, name), { recursive: true })
     await cp(join(ourRepository, location), join(folder, location))
+    await symlink(join(ourRepository, 'node_modules'), join(folder, 'node_modules'))
     await writeFile(path, code)
     await writeFile(outside, code)
-    const invoke = (...args: readonly string[]) => run(process.execPath, [...flags, location, ...args], { in: folder })
+    const invoke = (...args: readonly string[]) => run(process.execPath, [location, ...args], { in: folder })
     expect((await invoke()).code).toBe(1)
     expect(await readFile(path, 'utf8')).toBe(code)
     await must('git', ['add', 'app/example.ts'], { in: folder })

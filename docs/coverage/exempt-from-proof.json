@@ -1634,7 +1634,7 @@
     },
     {
       "path": "packages/server/src/deploy/worker-runtime.ts",
-      "digest": "41fba9f172a609bff6e7d8e60a70289c4d44f2c94f2ea905a8628937462a738a",
+      "digest": "5adb7b4d7c3dd56b7270cc2c38a7ec31ace8c1749b12325a22ef37b10f988aa1",
       "reason": "large-models"
     },
     {

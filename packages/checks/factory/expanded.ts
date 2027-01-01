@@ -23,7 +23,7 @@ async function inspect() {
   }
 }
 const next =
-  'Next: `bun run evidence:renew` renews the digests of changed files, and says where you have to judge. What it leaves red is yours: bring a missing test back, or link a new file under its feature in docs/coverage/claims.json with 64 zeros as the digest and run it again.\n'
+  'Next: `pnpm evidence:renew` renews the digests of changed files, and says where you have to judge. What it leaves red is yours: bring a missing test back, or link a new file under its feature in docs/coverage/claims.json with 64 zeros as the digest and run it again.\n'
 const result = await inspect().catch((error: unknown) => {
   process.stderr.write((error instanceof Error ? error.message : String(error)) + '\n' + next)
   process.exit(1)

@@ -93,7 +93,7 @@ const products = {
     ),
 }
 const memory = (): number => {
-  Bun.gc(true)
+  globalThis.gc?.()
   return process.memoryUsage().heapUsed / 1024 / 1024
 }
 const [asked] = process.argv.slice(2)

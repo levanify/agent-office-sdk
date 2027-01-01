@@ -6,7 +6,7 @@ Use [our server](run-it.md) when several people or agents work on the same deck.
 
 ## Get the packages
 
-Install Bun 1.5.0. Make an empty folder with a folder `archives` in it. Put these four `.tgz` files of a release there: `office-core`, `office-ooxml`, `office-draw` and `office-deck`. [Put it in your app](put-it-in-your-app.md#get-the-packages) says how to build them from the source.
+Install Node 26 or newer. Make an empty folder with a folder `archives` in it. Put these four `.tgz` files of a release there: `office-core`, `office-ooxml`, `office-draw` and `office-deck`. [Put it in your app](put-it-in-your-app.md#get-the-packages) says how to build them from the source.
 
 Save this as `package.json`:
 
@@ -15,7 +15,7 @@ Save this as `package.json`:
   "name": "harbour-report",
   "private": true,
   "type": "module",
-  "engines": { "bun": "1.5.0" },
+  "engines": { "node": ">=26" },
   "overrides": {
     "@office/core": "file:archives/office-core-0.5.0.tgz",
     "@office/ooxml": "file:archives/office-ooxml-0.5.0.tgz",
@@ -33,7 +33,7 @@ Save this as `package.json`:
 `@napi-rs/canvas` makes the PNG. If you need no pictures, leave it out here, and leave out its import and the four statements with `fonts` and `picture` in the program.
 
 ```sh
-bun install --ignore-scripts
+npm install --ignore-scripts
 ```
 
 ## Write the program
@@ -90,7 +90,7 @@ deck.dispose()
 ```
 
 ```sh
-bun report.ts
+node report.ts
 ```
 
 It makes a deck with one slide, opens that file again, changes the title, adds a chart, and writes `Harbour.png` and `Harbour.pptx`. `host` gives the deck its new ids, the time and the name of the author. The program uses no links to a workbook and no uploaded files, so `linked` and `upload` answer with nothing.

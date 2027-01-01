@@ -12,8 +12,7 @@ export type Built = 'app' | 'chat' | 'chat-while-developing'
 const root = fileURLToPath(new URL('../../../../', import.meta.url)),
   packages = ['core', 'ooxml', 'draw', 'sheet', 'deck', 'doc', 'pdf', 'react'].map((name) => `packages/${name}`)
 const parts = [
-    'bun.lock',
-    'bunfig.toml',
+    'pnpm-lock.yaml',
     'app/package.json',
     'app/vite.config.mjs',
     'app/index.html',
@@ -117,16 +116,7 @@ async function make(which: Built, home: string, guest?: string): Promise<string>
     if (await isInUse(folder)) return folder
     await promisify(execFile)(
       process.execPath,
-      [
-        '--no-env-file',
-        '--no-install',
-        join(root, 'app/node_modules/vite/bin/vite.js'),
-        'build',
-        '--outDir',
-        out,
-        '--logLevel',
-        'error',
-      ],
+      [join(root, 'app/node_modules/vite/bin/vite.js'), 'build', '--outDir', out, '--logLevel', 'error'],
       {
         cwd: join(sources, 'app'),
         env: {

@@ -36,7 +36,7 @@ it('V01 finishes a change that waits for the database when the server is told to
   at.password = ''
   await writeFile(join(folder, 'password'), password)
   const begun = () =>
-      spawn(process.execPath, ['--no-env-file', '--no-install', 'app/src/server/serve.ts'], {
+      spawn(process.execPath, ['app/src/server/serve.ts'], {
         cwd: root,
         stdio: ['ignore', 'ignore', 'pipe'],
         env: {

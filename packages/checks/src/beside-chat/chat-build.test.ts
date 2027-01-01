@@ -22,7 +22,7 @@ const inConfig = async (code: string, mode: 'production' | 'development' = 'prod
   (
     await promisify(execFile)(
       process.execPath,
-      ['--no-env-file', '--no-install', '--eval', `import made, { circleIn } from ${JSON.stringify(config)}; ${code}`],
+      ['--eval', `import made, { circleIn } from ${JSON.stringify(config)}; ${code}`],
       { env: { ...process.env, NODE_ENV: mode } },
     )
   ).stdout.trim()

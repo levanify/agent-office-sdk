@@ -10,4 +10,4 @@ runs:
         key: engine-${{ hashFiles('packages/sheet/engine/**', 'packaging/engine.mjs') }}
     - if: steps.kept.outputs.cache-hit != 'true'
       shell: bash
-      run: bun --no-env-file --no-install packaging/engine.mjs
+      run: node packaging/engine.mjs

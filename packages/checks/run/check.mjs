@@ -13,7 +13,7 @@ const steps = [
   ...process.argv
     .slice(2)
     .filter((word) => !word.startsWith('--'))
-    .map((words) => [words.split(' ').at(-1), ...words.split(' ').slice(1)]),
+    .map((words) => [words.split(' ').at(-1), ...words.split(' ')]),
   ['rules', 'packages/checks/run/rules.mjs'],
   ['format', 'packages/checks/run/format.mjs'],
   ['known gaps', 'packages/checks/run/capabilities.mjs'],
@@ -26,7 +26,8 @@ const run = ([name, ...args]) =>
   new Promise((done) => {
     const from = performance.now(),
       env = name === 'lint' ? { ...process.env, GOMEMLIMIT: process.env.GOMEMLIMIT ?? '1536MiB' } : process.env
-    const child = spawn(process.execPath, ['--no-env-file', '--no-install', ...args], { cwd: root, env })
+    const [program, ...rest] = args[0] === 'pnpm' ? args : [process.execPath, ...args],
+      child = spawn(program, rest, { cwd: root, env })
     let out = ''
     const keep = (part) => {
       out += part

@@ -1,13 +1,9 @@
 import type { ForkOptions } from 'node:child_process'
 
-const usualTarget = 1_000_000_000
+const shareOfHeap = 0.75
 export const workerRuntime = (megabytes: number): ForkOptions => ({
-  execArgv: ['--no-env-file', '--no-install'],
+  execArgv: ['--expose-gc', `--max-old-space-size=${Math.floor(megabytes * shareOfHeap)}`],
   serialization: 'advanced',
-  env: {
-    BUN_BE_BUN: '1',
-    BUN_JSC_useFTLJIT: 'false',
-    BUN_JSC_forceRAMSize: String(Math.min(usualTarget, megabytes * 500_000)),
-  },
+  env: {},
   stdio: ['ignore', 'ignore', 'inherit', 'ipc'],
 })

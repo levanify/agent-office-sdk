@@ -37,7 +37,6 @@ await mkdir(join(stage, 'server'), { recursive: true })
 await cp(join(out, 'THIRD-PARTY-LICENCES.txt'), join(stage, 'THIRD-PARTY-LICENCES.txt'))
 const made = await programs(['serve', 'move', 'place-here', 'backup', 'restore'])
 for (const [name, text] of made) await writeFile(join(stage, 'server', `${name}.js`), text)
-await cp(join(from, '../compile-server.mjs'), join(stage, 'compile-server.mjs'))
 await cp(join(from, 'make-secrets.mjs'), join(stage, 'server/make-secrets.js'))
 if (values['licence-key'] !== undefined) {
   const open = createPublicKey(await readFile(values['licence-key'], 'utf8')).export({ type: 'spki', format: 'pem' })
@@ -52,7 +51,7 @@ await writeFile(
       version,
       private: true,
       type: 'module',
-      engines: { bun: '1.5.0' },
+      engines: { node: '>=26' },
       dependencies,
       overrides,
     },
@@ -61,17 +60,17 @@ await writeFile(
   ),
 )
 await aloud(
-  process.execPath,
+  'npm',
   [
-    '--no-env-file',
     'install',
-    '--production',
+    '--omit=dev',
     '--omit=peer',
-    '--linker=hoisted',
     '--os=linux',
     '--cpu=' + cpu,
     '--libc=glibc',
     '--ignore-scripts',
+    '--no-audit',
+    '--no-fund',
     ...(values.offline ? ['--offline'] : []),
   ],
   stage,
@@ -137,7 +136,7 @@ const { stdout } = await run(
   ),
   files = stdout.trim().split('\n')
 const mayBe = [
-    /^\/app\/(package\.json|THIRD-PARTY-LICENCES\.txt|office-server)$/,
+    /^\/app\/(package\.json|THIRD-PARTY-LICENCES\.txt)$/,
     /^\/app\/server\/licence-key\.pem$/,
     /^\/app\/node_modules\//,
   ],
@@ -150,17 +149,14 @@ const mayNot = [
     /\.xlsx$|\.pptx$|\.docx$/,
   ],
   notOfOurs = [/\.test\.|-cases\.data\.|\/checks\//, /\.tsx?$(?<!\.d\.ts)/]
-const programsThere = ['make-secrets', ...made.keys()]
-  .filter((name) => name !== 'serve')
-  .map((name) => `/app/server/${name}.js`)
+const programsThere = ['make-secrets', ...made.keys()].map((name) => `/app/server/${name}.js`)
 const wrong = files.filter(
   (file) =>
     !(programsThere.includes(file) || mayBe.some((p) => p.test(file))) ||
     mayNot.some((p) => p.test(file)) ||
     (ours.test(file) && notOfOurs.some((p) => p.test(file))),
 )
-for (const file of ['/app/office-server', ...programsThere])
-  if (!files.includes(file)) throw new Error(`${file} is missing in the image`)
+for (const file of programsThere) if (!files.includes(file)) throw new Error(`${file} is missing in the image`)
 if (wrong.length > 0) throw new Error(`These files do not belong in the image:\n${wrong.slice(0, 20).join('\n')}`)
 process.stdout.write(
   `${image} for ${values.platform} has ${files.length} files of ours and of our libraries, and nothing that does not belong there${hasPictures ? '' : '. IT CANNOT DRAW PICTURES. Use it for tries only'}\n`,

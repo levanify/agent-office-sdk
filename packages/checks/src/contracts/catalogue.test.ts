@@ -83,7 +83,7 @@ async function commands(): Promise<readonly string[]> {
     ...steps.map((step) => `server/move.js ${step}`),
     ...scripts,
     ...(licence ?? []).map((step) => `packaging/licence.mjs ${step}`),
-    'bun run start',
+    'pnpm start',
   ]
 }
 
