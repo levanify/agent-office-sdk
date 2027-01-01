@@ -1,4 +1,4 @@
-import { Schema, type Result } from 'effect'
+import { Result, Schema } from 'effect'
 import { attempt } from './attempt.ts'
 
 export class BrokenXml extends Schema.TaggedError<BrokenXml, { readonly brand: unique symbol }>()('BrokenXml', {
@@ -14,10 +14,10 @@ export class NotAnOfficeFile extends Schema.TaggedError<NotAnOfficeFile, { reado
 export type Damage = BrokenXml | NotAnOfficeFile
 
 export function broken(message: string): never {
-  throw new BrokenXml({ message })
+  return Result.getOrThrow(Result.fail(new BrokenXml({ message })))
 }
 export function notOffice(message: string): never {
-  throw new NotAnOfficeFile({ message })
+  return Result.getOrThrow(Result.fail(new NotAnOfficeFile({ message })))
 }
 export const reading = <T>(work: () => T): Result.Result<T, Damage> => attempt(work, BrokenXml, NotAnOfficeFile)
 export const damageInWords = (problem: Damage, name: string): string =>

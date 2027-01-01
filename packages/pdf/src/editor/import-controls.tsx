@@ -36,6 +36,7 @@ const preview = Schema.Struct({
   objects: Schema.Array(Schema.Struct({ pdf: details })).check(Schema.isMinLength(1), Schema.isMaxLength(1024)),
   next: Schema.optional(Schema.String),
 })
+const readPlan = Schema.decodeUnknownEffect(ReplacePlan)
 type Review = { readonly plan: typeof ReplacePlan.Type; readonly areas: readonly (typeof details.Type)[] }
 function ReviewChanges({ host, revision, select }: Props): ReactNode {
   const [query, find] = useState('')
@@ -89,12 +90,12 @@ function ReviewChanges({ host, revision, select }: Props): ReactNode {
         if (areas.length > 1024) return yield* notDone('Narrow the search.')
         after = reply.next
       } while (after !== undefined)
-      return Schema.decodeUnknownSync(ReplacePlan)({
+      return yield* readPlan({
         ...options,
         scope: 'imported',
         revision,
         hits: areas.map((item) => item.hit),
-      })
+      }).pipe(Effect.catch((error) => notDone(error.message, error)))
     })
     beginWith(
       looked,

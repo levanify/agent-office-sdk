@@ -1,4 +1,4 @@
-import { Schema } from 'effect'
+import { Result, Schema } from 'effect'
 
 const end = 0xfffffffe,
   free = 0xffffffff,
@@ -9,7 +9,7 @@ export class NotReadable extends Schema.TaggedError<NotReadable, { readonly bran
   message: Schema.String,
 }) {}
 export function notReadable(message: string): never {
-  throw new NotReadable({ message })
+  return Result.getOrThrow(Result.fail(new NotReadable({ message })))
 }
 interface Entry {
   readonly name: string

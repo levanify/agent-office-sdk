@@ -1,4 +1,4 @@
-import { Schema } from 'effect'
+import { Result, Schema } from 'effect'
 import type { Box } from '../model/address.ts'
 import type { Page } from '../model/sheet-parts.ts'
 import type { Lines } from './lines.ts'
@@ -20,7 +20,7 @@ export class TooMuchToDraw extends Schema.TaggedError<TooMuchToDraw, { readonly 
   { message: Schema.String },
 ) {}
 function tooMuch(message: string): never {
-  throw new TooMuchToDraw({ message })
+  return Result.getOrThrow(Result.fail(new TooMuchToDraw({ message })))
 }
 export interface Room {
   readonly width: number

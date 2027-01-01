@@ -1,4 +1,5 @@
 import { answered, inHost, orRefused, synced, type Asked } from '../model/host-call.ts'
+import { savedJson } from '../model/saved-json.ts'
 import type { ApprovalLog } from '../model/activity.ts'
 import { Effect, Result, Schema } from 'effect'
 import { approvedReads, type HostProvider, type ReadLease } from '../model/read-lease.ts'
@@ -65,12 +66,10 @@ const nameOf = (binding: string) => 'AgentOffice.' + binding
 
 function parseDefinition(value: unknown): Definition | Refusal {
   if (typeof value === 'string' && value.length <= 32768) {
-    try {
-      const parsed = readAs(definition, JSON.parse(value))
-      if (Result.isSuccess(parsed)) return parsed.success
-    } catch {
-      return refuse('invalid', 'The saved mapping is unreadable.')
-    }
+    const json = savedJson(value)
+    if (Result.isFailure(json)) return refuse('invalid', 'The saved mapping is unreadable.')
+    const parsed = readAs(definition, json.success)
+    if (Result.isSuccess(parsed)) return parsed.success
   }
   return refuse('unsupported', 'Leave this mapping intact and check the add-in version.')
 }

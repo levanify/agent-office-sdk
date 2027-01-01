@@ -1,6 +1,7 @@
 import { oneBy, taking, readAs, refuse, type Refusal } from '@office/core'
 import { Result, Schema } from 'effect'
 import { registered } from './native-chart.ts'
+import { savedJson } from './saved-json.ts'
 import { identity } from './source.ts'
 
 const id = Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(96))
@@ -52,13 +53,10 @@ export function planTitle(change: Change, value: unknown, empty: boolean): Chart
     return { chart: { ...change.expected, schema: 1, revision: 1 } }
   }
   if (empty || typeof value !== 'string' || value.length > 8192) return conflict()
-  try {
-    const parsed = readAs(saved, JSON.parse(value))
-    if (Result.isFailure(parsed) || JSON.stringify(parsed.success) !== JSON.stringify(change.expected))
-      return conflict()
-  } catch {
-    return refuse('changed_since', 'The saved chart revision cannot be read.')
-  }
+  const json = savedJson(value)
+  if (Result.isFailure(json)) return refuse('changed_since', 'The saved chart revision cannot be read.')
+  const parsed = readAs(saved, json.success)
+  if (Result.isFailure(parsed) || JSON.stringify(parsed.success) !== JSON.stringify(change.expected)) return conflict()
   const { expected } = change
   if (expected.title === change.title || !Number.isSafeInteger(expected.revision + 1))
     return refuse('invalid', 'Choose a new title and a valid revision.')
