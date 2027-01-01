@@ -27,7 +27,10 @@ jobs:
         with:
           bun-version: '1.5.0'
       - run: bun install --frozen-lockfile
+      # Lint may use 4 of the 16 GB here. Its usual cap is for a laptop that runs other work as well.
       - run: bun run check:static
+        env:
+          GOMEMLIMIT: 4GiB
 
   tests:
     name: Tests ${{ matrix.share }} of 9
@@ -41,6 +44,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          # Every commit, to see what a branch changes, without the old contents of the files.
+          filter: blob:none
           persist-credentials: false
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
         with:
