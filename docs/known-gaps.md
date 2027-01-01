@@ -256,7 +256,7 @@ The random run of 30 December 2026 found them among 300 chains. They are as old 
 The random run of 1 January 2027 found three faults, two of them again, and the released 0.4.0 has them too. It does not count these chains as known.
 
 - A label that was set by hand on the point South stood on East after new cells were written with the categories in another order and the chart was pointed at them. This is the first fault above. In this chain one person also removed another series while somebody else coloured a point in it. Play it with `bun --no-env-file --no-install packages/checks/run/long.mjs chart-uploaded-sheet --seed 3650110 --length 8 --only 0,1,7`, or with `chart-office --seed 3650110 --length 30 --only 0,1,7`.
-- Undo of a changed chart style can leave the name of one of our XML namespaces in a chart that Excel made. This is the fourth fault above. Play it with `chart-office --seed 3650073 --length 30 --only 21`.
+- Undo of a changed chart style can leave traces in a chart that Excel made: our XML namespace with a short note of ours, and new inner numbers for the two axes, the same in every place that names them. This is the fourth fault above. Play it with `chart-office --seed 3650073 --length 30 --only 21`.
 - When a chart on a slide becomes a treemap and this is undone, the slide names an XML namespace beside the chart and no longer at its top. Both mean the same, so nobody sees a difference. Play it with `chart-deck --seed 3650001 --length 12 --only 0,2,6`, `--seed 3650009 --length 12 --only 2,6,10` or `--seed 3650069 --length 12 --only 6,9`.
 
 ## A rare fault in a table of contents
