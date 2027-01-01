@@ -1094,7 +1094,7 @@
     {
       "path": "packages/checks/src/server/bun-archives.test.ts",
       "before": "3a77b9d089e137e0344840119a79db335c216e5305cb797f6ca3bd23f8537ce9",
-      "now": "f7a5cd53203cb249bdf8483862021d34df3837fe09d4276bffed414dfe5ed1e0"
+      "now": "e61c1fa6091655f72bde2707d62dd0e9723ac8b36521308ef1221ed74f1290fb"
     },
     {
       "path": "packages/checks/src/server/bun-assets.test.ts",
@@ -2934,7 +2934,7 @@
     {
       "path": "packages/checks/src/server/packing-a-copy.test.ts",
       "before": "3e8486d923aa3b1ff65fda7bde7900ba78ed04d7507b55519e0f68757b6dced9",
-      "now": "2b366132daf67aec821d5a05872e2e20acc0c88bec4c00b9b30e371738685bdc"
+      "now": "db1a539a88319dcd574c22ab2938bba3865b84a6064db3cc1bfa0941c19eee53"
     },
     {
       "path": "packages/deck/src/model/changes.ts",
