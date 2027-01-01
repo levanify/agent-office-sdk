@@ -1424,7 +1424,7 @@
     },
     {
       "path": "packages/react/src/connection/person-pages.ts",
-      "digest": "bd73bdf8d3a601b54f8e256a38bfcc9627fa75b726847a0c2b6d95df1c74a123",
+      "digest": "9e79af9aa4e30d50798be42ac9b166692b1c41d87afe868bb00497b5397a6f40",
       "reason": "accounts-left"
     },
     {
@@ -1464,7 +1464,7 @@
     },
     {
       "path": "packages/react/src/controls/sharing.tsx",
-      "digest": "2ebc424e45d4a243e90f05a072a0ff13680c1cafcd6d56311da5bd5232541689",
+      "digest": "83b405f305009081d64ca3193dde9ff163efbbb48b4390de579634817eb00640",
       "reason": "accounts-left"
     },
     {
@@ -1669,7 +1669,7 @@
     },
     {
       "path": "packages/server/src/http/people-routes.ts",
-      "digest": "18962eedacf6eb6ec1bf44164c5ed6786e4b0ef2dc9938e915a097ac88ddc49e",
+      "digest": "51d06ac9ee0c9388087623fb206e9c8d7071b8f24ff7e3bf62208ed629b77ee9",
       "reason": "accounts-left"
     },
     {

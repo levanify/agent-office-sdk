@@ -40,6 +40,29 @@ describe('what the page of an organisation sends', () => {
     expect(await ben.do('search', finds)).toMatchObject({ results: holding({ title: 'Finance' }) })
     expect(await its.boss.do('search', finds)).not.toMatchObject({ results: holding({ title: 'Finance' }) })
   })
+  it('P02 T21 adds one workspace for one changeId, also when it is sent twice at once [cap:WORK-K1]', async () => {
+    const asked = { name: 'Legal', zone: 'UTC', changeId: 'g1-legal' },
+      both = await Promise.all([bens.post('/v1/workspaces', asked), bens.post('/v1/workspaces', asked)]),
+      again = await bens.post('/v1/workspaces', asked)
+    expect(again.json).toEqual({ id: matching(/^w_/) })
+    for (const { status, json } of both) {
+      if (status === 503) expect(json).toMatchObject({ error: { refused: 'again' } })
+      else expect(json).toEqual(again.json)
+    }
+    expect(both.map(({ status }) => status)).toContain(200)
+    const { results } = await ben.do('search', { query: '' })
+    expect(JSON.stringify(results).split('"Legal"')).toHaveLength(2)
+    expect((await bens.post('/v1/workspaces', { ...asked, name: 'Other' })).json).toMatchObject({
+      error: { refused: 'invalid' },
+    })
+    expect((await bens.post('/v1/workspaces', { ...asked, changeId: 'legal' })).json).toMatchObject({
+      error: { refused: 'invalid' },
+    })
+    expect((await bens.post('/v1/workspaces', { ...asked, changeId: 'g9-legal' })).json).toMatchObject({
+      error: { refused: 'went_back' },
+    })
+    expect((await web.post('/v1/workspaces', asked)).json).not.toEqual(again.json)
+  })
   it('O03 lists the files that nobody owns any more, and gives one to somebody', async () => {
     const leaves = await joins(office, its, 'nia', 'editor'),
       id = await leaves.note('Left behind', ['one'])

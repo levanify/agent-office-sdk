@@ -46,6 +46,7 @@ function reviewable(chunks: readonly Blob[], camera: boolean) {
     return file
   })
 }
+const longestPreparing = 30_000
 const release = (stream: MediaStream): void => {
   for (const track of stream.getTracks()) track.stop()
 }
@@ -89,7 +90,9 @@ export function narration(update: (state: Recording) => void) {
         camera ? { mimeType: cameraFormat, videoBitsPerSecond: 900000, audioBitsPerSecond: 96000 } : {},
       )
       const chunks: Blob[] = []
+      let isLate: Stop | undefined
       const review = (file: File): void => {
+        isLate?.()
         const url = URL.createObjectURL(file)
         life.until(() => URL.revokeObjectURL(url))
         update({ step: 'review', url, file })
@@ -118,6 +121,7 @@ export function narration(update: (state: Recording) => void) {
         stop = undefined
         timer()
         update({ step: 'preparing' })
+        isLate = life.after(longestPreparing, report)
         if (recorder.state !== 'inactive') recorder.stop()
         free()
       }

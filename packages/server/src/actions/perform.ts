@@ -13,7 +13,7 @@ import { job } from '../store/job.ts'
 import { plan } from '../store/plan.ts'
 import { request } from '../store/request.ts'
 import type { DidBefore } from '../store/sent.ts'
-import { sent } from '../store/sent.ts'
+import { mayUseChangeId, sent, usedForSomethingElse } from '../store/sent.ts'
 import { freshId, printOfContent, type Entered } from '../store/together/transaction.ts'
 import type { Answer, Call, Desk, Done, Ready } from './handler.ts'
 import { Confirmations } from './confirmations.ts'
@@ -47,7 +47,10 @@ const requestFor = Effect.fn('requestFor')(function* (
   }
   const next = yield* work.tx.one(request.next, { id: envelope.request })
   if (next === undefined)
-    return refuse('other_request', 'We never gave this "request" to this session. Leave it out to begin a new one')
+    return refuse(
+      'other_request',
+      'We never gave this "request" to this session. Read again without it, and send the "request" of that reply',
+    )
   if (
     writes &&
     closes !== envelope.request &&
@@ -55,18 +58,14 @@ const requestFor = Effect.fn('requestFor')(function* (
   )
     return refuse(
       'request_closed',
-      'This request was taken back, so nothing can be added to it. Leave "request" out to begin a new one',
+      'This request was taken back, so nothing can be added to it. Read again without it, and send the "request" of that reply',
     )
   return { id: envelope.request, number: next.looks }
 })
 function mayCall(ready: Ready, kind: string, who: Entered): Refusal | undefined {
   if (kind !== 'reads' && who.only_reads) return refuse('not_allowed', `${who.app_name} was connected for reading only`)
   const id = ready.envelope.changeId
-  if (id === undefined) return undefined
-  if (id.startsWith(`${who.generation}-`)) return undefined
-  return /^g\d+-/.test(id)
-    ? refuse('went_back', 'We went back to an earlier state since this was begun. Please look again, and begin anew')
-    : refuse('invalid', `Begin your changeId with "${who.generation}-"`)
+  return id === undefined ? undefined : mayUseChangeId(id, who.generation)
 }
 
 const OurId = Schema.String.check(Schema.isPattern(/^[a-z]{1,2}_[0-9A-Za-z]{22}$/)),
@@ -154,8 +153,7 @@ const carriedOut = Effect.fn('carriedOut')(function* (
             approved: undefined,
             confirmations: new Confirmations(),
           }
-          if (before !== undefined && before.print !== print)
-            return refuse('invalid', 'This changeId was used for something else already')
+          if (before !== undefined && before.print !== print) return usedForSomethingElse()
           const ended =
             before === undefined && changesFiles(name, ready.input) ? right.refusal(arrival, who) : undefined
           if (ended !== undefined) return ended

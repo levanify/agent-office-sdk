@@ -109,15 +109,16 @@ export class PersonPages {
   readonly planAndUse: Work<PlanAndUse> = Effect.suspend(() => this.#get('/v1/organisation', PlanReply))
   readonly people: Work<People> = Effect.suspend(() => this.#get('/v1/people', PeopleReply))
   readonly makeWorkspace = (name: string): Work<string> =>
-    Effect.map(
-      this.#post(
-        '/v1/workspaces',
-        { name, zone: Intl.DateTimeFormat().resolvedOptions().timeZone },
-        giving({ id: Schema.String }),
-        true,
-      ),
-      ({ id }) => id,
-    )
+    Effect.suspend(() => {
+      const asked = { name, zone: Intl.DateTimeFormat().resolvedOptions().timeZone },
+        made = giving({ id: Schema.String })
+      return this.#post('/v1/workspaces', { ...asked, changeId: this.#calls.freshChangeId() }, made).pipe(
+        Effect.catchIf(
+          ({ reason }) => reason === 'invalid',
+          () => this.#post('/v1/workspaces', asked, made, true),
+        ),
+      )
+    }).pipe(Effect.map(({ id }) => id))
   readonly access = (id: string): Work<Access> => this.#get(`/v1/access/${encodeURIComponent(id)}`, AccessReply)
   readonly connecting: Work<Connecting> = Effect.suspend(() => this.#get('/v1/connecting', ConnectingReply))
   readonly ownerless: Work<readonly Ownerless[]> = Effect.suspend(() =>

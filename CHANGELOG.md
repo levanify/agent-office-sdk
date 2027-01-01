@@ -33,7 +33,11 @@ Office is built with [Effect](https://effect.website) now. Files, databases, set
 
 - A change that had begun when a program closed the office is saved. Before, one of several changes at the same moment could be lost. Whoever sent it still loses the connection, as [known limits](docs/release-1.md#known-limits) says.
 - If the workers, the messages between servers or the database cannot close, the others of these are closed all the same, and `close` still rejects with the reason.
-- An answer that breaks off on the way is asked for again, except for a new workspace, and a file that was made, renamed or removed is no longer reported as failed then.
+- An answer that breaks off on the way is asked for again, and a file that was made, renamed or removed is no longer reported as failed then.
+- When a browser never finishes the preview of a recorded narration, the panel says after half a minute that there is no recording. Before, it went on preparing for ever.
+- A new workspace comes once, also when the connection breaks before its answer arrives. `POST /v1/workspaces` takes a `changeId` for that, as the other changes do, and the same one again gives the same workspace.
+- When a server closes before a request is done, the answer says that it may have been saved. Before, it could say that the server was closed and that you can send it again.
+- Whoever sends a `request` of another session is told to read again without it. Before, the message asked to leave it out, also where an edit needs one.
 
 ## 0.4.0
 

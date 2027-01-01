@@ -8,7 +8,7 @@ import type { Doors } from './doors.ts'
 import { movesText } from './moving-pages.ts'
 
 const word = Schema.String.check(Schema.isMaxLength(300))
-const NewWorkspace = taking({ name: word, zone: byDefault(word, 'UTC') }),
+const NewWorkspace = taking({ name: word, zone: byDefault(word, 'UTC'), changeId: Schema.optional(word) }),
   Named = taking({ name: word }),
   NewOwner = taking({ person: word })
 
@@ -112,7 +112,7 @@ export function peopleRoutes(doors: Doors): readonly Page[] {
       ),
     ),
     post('/v1/workspaces', (ask) =>
-      taking(ask, NewWorkspace, (key, { name, zone }) => settings.addWorkspace(key, name, zone)),
+      taking(ask, NewWorkspace, (key, { name, zone, changeId }) => settings.addWorkspace(key, name, zone, changeId)),
     ),
     get('/v1/ownerless', (ask) => as(ask, settings.ownerless.bind(settings), (files) => ({ files }))),
     post('/v1/ownerless/:id', (ask) =>
