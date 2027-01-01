@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = fileURLToPath(new URL('../../../', import.meta.url))
-// A Bun without the command `bun check` runs the script `check` of package.json instead. That script starts this file again, without end, until the computer has no memory left.
+// The compiler of TypeScript that also knows the rules of Effect in effect.json. CI and every computer have to use the same Bun to start it.
 const needed = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).engines.bun,
   found = process.versions.bun ?? 'none'
 if (found === 'none' || found.localeCompare(needed, 'en', { numeric: true }) < 0) {
@@ -18,12 +18,12 @@ const run = (project) =>
       [
         '--no-env-file',
         '--no-install',
-        'check',
-        '--no-script',
-        '--all',
-        '--no-pretty',
-        '--threads=2',
-        '--force',
+        'node_modules/@effect/tsgo/dist/effect-tsgo.cjs',
+        'tsc',
+        '--pretty',
+        'false',
+        '--checkers',
+        '2',
         '-p',
         `tsconfig.${project}.json`,
       ],

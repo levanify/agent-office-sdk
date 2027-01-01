@@ -17,7 +17,7 @@ async function workspace(folder: string): Promise<void> {
     recursive: true,
     filter: (path) => !path.endsWith('/dist'),
   })
-  for (const path of ['tsconfig.base.json', 'LICENSE']) await cp(join(root, path), join(folder, path))
+  for (const path of ['tsconfig.base.json', 'effect.json', 'LICENSE']) await cp(join(root, path), join(folder, path))
   await symlink(join(root, 'node_modules'), join(folder, 'node_modules'))
   for (const path of [
     'app/dist/assets',

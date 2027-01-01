@@ -1,5 +1,5 @@
 import { traceCompiler } from './trace-compiler.ts'
-import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile, symlink } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { expect, it } from 'vitest'
@@ -38,6 +38,7 @@ it('M07 bounds compiler and test concurrency while collecting every failure and 
     ])
       await install(file)
     await copyFile(new URL('../../../../package.json', import.meta.url), join(root, 'package.json'))
+    await symlink(new URL('../../../../node_modules', import.meta.url), join(root, 'node_modules'))
     await traceCompiler(root, true)
     const result = await run(process.execPath, [scripts + 'check.mjs', 'bun run lint', 'bun run typecheck', '--all'], {
       in: root,

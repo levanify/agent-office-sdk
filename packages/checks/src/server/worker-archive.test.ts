@@ -13,7 +13,7 @@ it('V01 ships the private Compose worker and its dependencies without exposing t
   const folder = await mkdtemp(join(tmpdir(), 'office-worker-package-'))
   const run = promisify(execFile)
   try {
-    for (const part of ['packaging', 'app/package.json', 'LICENSE', 'tsconfig.base.json'])
+    for (const part of ['packaging', 'app/package.json', 'LICENSE', 'tsconfig.base.json', 'effect.json'])
       await cp(join(root, part), join(folder, part), { recursive: true, filter: (file) => !file.endsWith('/dist') })
     for (const part of ['node_modules', 'app/node_modules']) await symlink(join(root, part), join(folder, part))
     for (const name of ['core', 'ooxml', 'draw', 'sheet', 'deck', 'doc', 'react', 'server']) {
