@@ -40,6 +40,9 @@ export function requestFrom(incoming: IncomingMessage, outgoing: ServerResponse,
     left: () => {
       incoming.resume()
     },
+    whenAnswered: (drop) => {
+      outgoing.once('finish', drop)
+    },
   })
   const whole = { ...given, body, duplex: 'half' }
   return new Request(address, whole)
