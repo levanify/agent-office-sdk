@@ -519,7 +519,7 @@
     },
     {
       "path": "packages/checks/src/beside-chat/people-and-keys.test.ts",
-      "digest": "8d68c35baa2714bcbee25d5a05089fc0d962f4d30f64cf3ebb7e10a0334d2939",
+      "digest": "4195831d5c34df997d8999b39c1219ed04f8f6ec3bc2971315d93e3cc59c85ea",
       "reason": "accounts-left"
     },
     {
@@ -1464,7 +1464,7 @@
     },
     {
       "path": "packages/react/src/controls/sharing.tsx",
-      "digest": "83b405f305009081d64ca3193dde9ff163efbbb48b4390de579634817eb00640",
+      "digest": "c2670340f6a2e4fdc44cfda9f3b886e32a743df6c46647d09b821ab2199ce94e",
       "reason": "accounts-left"
     },
     {
