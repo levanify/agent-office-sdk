@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.6.0
 
 Office runs on [Node](https://nodejs.org) 26 now, in place of Bun. Files, databases, settings, addresses and answers stay as they were.
 
