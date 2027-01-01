@@ -30,7 +30,7 @@ Office is built with [Effect](https://effect.website) now. Files, databases, set
 
 ### Fixed
 
-- A change that had begun when a program closed the office is saved. Before, one of several changes at the same moment could be lost.
+- A change that had begun when a program closed the office is saved. Before, one of several changes at the same moment could be lost. Whoever sent it still loses the connection, as [known limits](docs/release-1.md#known-limits) says.
 - If one part of the office cannot close, the rest is closed all the same, and `close` still rejects with the reason.
 - An answer that breaks off on the way is asked for again, and a file that was made, renamed or removed is no longer reported as failed then.
 

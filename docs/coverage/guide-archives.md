@@ -99,3 +99,37 @@ eaf4af5bff56670243bca640621be215b64bb5547cd75f3f42959fd5ef787100  office-pdf-0.1
 d439fc6406f1df340b90572e48c790bc7b766ba676d2b82efcae599a6a97b366  office-server-0.1.2.tgz
 59c7d92e0f3420a2e8aec0fb05a15649b97ef7f01cfd110e2ad473b5a4290d91  office-sheet-0.1.2.tgz
 ```
+
+## Trial of the move to Effect
+
+On 1 January 2027 a fresh agent received only the guide and the twelve archives built at `6a6e9fc54`. It installed 55 packages, and the type check found no errors in 1,170 files. In a real Chrome the sheet opened with 120, 80 and 200. A change to 150 gave 230 and was still there after the page was loaded again. A second person was refused the file by every action that was tried, and so was an administrator. The page kept working as Nia in a browser that was signed in to Office as somebody else. The production build was served, also with the content policy of the guide, and nothing was blocked. An agent without a paid key changed the sheet live, one that may only read got 403, and `takeBack` worked.
+
+It got stuck once: the guide did not say how people get into the site of the Office server itself. It had to guess how to make an administrator, how to try a second person, how to serve `dist`, and that a file is closed after a reload. The guide was wrong in the number of archives and in the name that the history shows for an agent. It did not announce the request for `/favicon.ico`.
+
+It did not try the container, `https`, public addresses, PDF editing, the variables for the look, the window for sharing, documents, decks, the chat with OpenAI, a token that runs out, or another browser.
+
+These values identify that trial. The first is of the guide with its real version numbers.
+
+```text
+d547def67966e4da1738cae83e0a65dbf0328d7d438edd3d6a4580338239c981  put-it-in-your-app.md
+e964f32ff662e7e381350d2c1aceea6bfbc109248dd838c4a12a803d4b1dfb9d  agent-access-client-0.5.0.tgz
+7c932bd8b350cdcf2ebdc9036a358536d44541dbc1053522f43a1e4f35be1e4f  agent-kit-product-0.2.0.tgz
+6cad1a4b0fc1550045c3c320fd500bd0be85dbf1a0289fa2bcf5b58e65f890db  office-core-0.4.0.tgz
+f7665485042e2669bdb282143e3e3cbf67a811989d3887b639c029de56a959e7  office-deck-0.4.0.tgz
+a5af6778cd777aa8a3a90001315fcff7de7d866fa8c5fc039695a1b7ea6183cf  office-doc-0.4.0.tgz
+fd3758308316da0189e82a7016ab68086328a3e1b0f9cc25dfe77ad1d3cd4296  office-draw-0.4.0.tgz
+6a49ec96bf66e2e681cda4825bef78568a777936aa98b7a4a0c36c7f4e5fdd08  office-office-addins-0.4.0.tgz
+0017fbf85569aef5462e1a23ff2566acde62ddc4feb65c6851edd488623c9c78  office-ooxml-0.4.0.tgz
+563967c362a5f7585ef718be094d89dea5c001950d3aa1d6653e48fcd8d7c3d2  office-pdf-0.4.0.tgz
+e881318e56fb53d0a451110089c4e96a874c478452ffe5e8e8807fb6c4ab5364  office-react-0.4.0.tgz
+68304b07e1e3c938008f2d6f9a563193062dda5ccb2f02802d5fc1b13d6a5309  office-server-0.4.0.tgz
+e5916ab8016c300a833f9d35bbb7d9ff00b1caa00ef4b0ec32783111d7cddc20  office-sheet-0.4.0.tgz
+```
+
+The guide was changed after that trial:
+
+- The example answers `/open-office`, where people come from the button **Sign in** of the Office server, and `signInUrl` names it. New sentences say how long the token in that address is good, that it works more than once, and who decides about administrators.
+- `office-token.ts` can name an administrator.
+- New sentences say how to try a second person, how to try `dist`, that a file is closed after a reload, that the first file after a start opens slowly, what the twelfth archive is for, and that the links lead to files in the source.
+- The table for going online names `signInUrl`, and says that `office` in `office-token.ts` is the public address.
+- The sentence about the name beside the changes of an agent says what the history shows.
