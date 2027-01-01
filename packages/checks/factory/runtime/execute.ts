@@ -66,14 +66,33 @@ export function longestFirst<G extends Pick<Group, 'files'>>(
   const lasts = ({ files }: G): number => files.reduce((sum, file) => sum + (seconds[file] ?? 1), 0)
   return groups.toSorted((a, b) => lasts(b) - lasts(a))
 }
-function groupsOf(root: string, files: readonly string[], workers: number): readonly Group[] {
-  return [...Map.groupBy(files, (file) => kindOf(root, file))].flatMap(([kind, its]) => {
-    const size = Math.min(sizes[kind], Math.ceil(its.length / mostAtOnce(kind, workers)))
-    return Array.from({ length: Math.ceil(its.length / size) }, (_, i) => ({
+export function spread(
+  files: readonly string[],
+  size: number,
+  seconds: Readonly<Record<string, number>>,
+): readonly (readonly string[])[] {
+  const lasts = (file: string): number => seconds[file] ?? 1,
+    groups = Array.from({ length: Math.ceil(files.length / size) }, () => ({ total: 0, files: new Array<string>() }))
+  for (const file of files.toSorted((a, b) => lasts(b) - lasts(a))) {
+    const open = groups.filter((group) => group.files.length < size),
+      lightest = open.reduce((least, group) => (group.total < least.total ? group : least))
+    lightest.total += lasts(file)
+    lightest.files.push(file)
+  }
+  return groups.map((group) => group.files.sort())
+}
+function groupsOf(
+  root: string,
+  files: readonly string[],
+  workers: number,
+  seconds: Readonly<Record<string, number>>,
+): readonly Group[] {
+  return [...Map.groupBy(files, (file) => kindOf(root, file))].flatMap(([kind, its]) =>
+    spread(its, Math.min(sizes[kind], Math.ceil(its.length / mostAtOnce(kind, workers))), seconds).map((group) => ({
       kind,
-      files: its.slice(i * size, (i + 1) * size),
-    }))
-  })
+      files: group,
+    })),
+  )
 }
 async function sideBySide(
   groups: readonly Group[],
@@ -130,32 +149,36 @@ export async function execute(
   const suites: Element[] = []
   const total = { groups: 0, tests: 0, failures: 0, broken: false }
   try {
-    await sideBySide(longestFirst(groupsOf(root, files, workers), seconds), workers, async ({ kind, files: group }) => {
-      const output = join(folder, String(total.groups++) + '.xml')
-      const seconds = Math.floor((deadline - performance.now()) / 1000)
-      if (seconds <= 0) throw new InvalidRun('Test process timed out')
-      const result = await run(process.execPath, argumentsFor(group, 1, output, kind === 'engine'), {
-        in: root,
-        minutes: seconds / 60,
-      })
-      if (shows) process.stdout.write(result.out)
-      const raw = existsSync(output) ? await readFile(output, 'utf8') : ''
-      let report
-      try {
-        report = checked(result, raw, group)
-      } catch (error) {
-        if (goesOnAfter === undefined || !(error instanceof InvalidRun)) throw error
-        const found = problemsIn(raw)
-        goesOnAfter(found.length > 0 ? found : group.map((file) => ({ file, why: `Its group: ${error.message}` })))
-        total.broken = true
-        return
-      }
-      const failed = report.tests.filter((one) => one.state !== 'passed').length
-      if (failed > 0) goesOnAfter?.(problemsIn(raw))
-      total.tests += report.tests.length
-      total.failures += failed
-      suites.push(...elementsOf(readXml(raw)))
-    })
+    await sideBySide(
+      longestFirst(groupsOf(root, files, workers, seconds), seconds),
+      workers,
+      async ({ kind, files: group }) => {
+        const output = join(folder, String(total.groups++) + '.xml')
+        const seconds = Math.floor((deadline - performance.now()) / 1000)
+        if (seconds <= 0) throw new InvalidRun('Test process timed out')
+        const result = await run(process.execPath, argumentsFor(group, 1, output, kind === 'engine'), {
+          in: root,
+          minutes: seconds / 60,
+        })
+        if (shows) process.stdout.write(result.out)
+        const raw = existsSync(output) ? await readFile(output, 'utf8') : ''
+        let report
+        try {
+          report = checked(result, raw, group)
+        } catch (error) {
+          if (goesOnAfter === undefined || !(error instanceof InvalidRun)) throw error
+          const found = problemsIn(raw)
+          goesOnAfter(found.length > 0 ? found : group.map((file) => ({ file, why: `Its group: ${error.message}` })))
+          total.broken = true
+          return
+        }
+        const failed = report.tests.filter((one) => one.state !== 'passed').length
+        if (failed > 0) goesOnAfter?.(problemsIn(raw))
+        total.tests += report.tests.length
+        total.failures += failed
+        suites.push(...elementsOf(readXml(raw)))
+      },
+    )
     if (suites.length === 0 && total.broken) throw new InvalidRun('No group of tests gave a usable report')
     const xml = writeXml(
       element('testsuites', { tests: total.tests, failures: total.failures, skipped: 0, errors: 0 }, suites),

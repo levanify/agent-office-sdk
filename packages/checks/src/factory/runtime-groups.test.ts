@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { expect, it } from 'vitest'
 import { run } from '../../factory/closed/programs.ts'
-import { argumentsFor, longestFirst, sharesModules } from '../../factory/runtime/execute.ts'
+import { argumentsFor, longestFirst, sharesModules, spread } from '../../factory/runtime/execute.ts'
 import { InvalidRun, successfulRun } from '../../factory/runtime/junit.ts'
 import { ourRepository, SmallRepository } from './small-repository.ts'
 
@@ -10,6 +10,15 @@ it('M07 begins with the group that takes longest, so that it does not end alone 
   const groups = [{ files: ['a', 'b'] }, { files: ['c'] }, { files: ['d', 'slow'] }]
   expect(longestFirst(groups, { slow: 250, c: 40 }).map(({ files }) => files[0])).toEqual(['d', 'c', 'a'])
   expect(longestFirst(groups, {})).toEqual([groups[0], groups[2], groups[1]])
+})
+it('M07 spreads slow files over the groups of a kind, and gives no group more files than it may have', () => {
+  const files = ['a', 'b', 'c', 'd', 'e', 'f'],
+    groups = spread(files, 3, { a: 60, b: 50, c: 5 })
+  expect(groups.flat().sort()).toEqual(files)
+  expect(groups.map((group) => group.length)).toEqual([3, 3])
+  expect(groups.map((group) => group.filter((file) => file === 'a' || file === 'b').length)).toEqual([1, 1])
+  expect(spread(files, 2, { a: 60 }).map((group) => group.length)).toEqual([2, 2, 2])
+  expect(spread(['a', 'b', 'c'], 1, {})).toEqual([['a'], ['b'], ['c']])
 })
 it('M07 recycles the Bun test process and retains every repeated case in one report', async () => {
   const repo = await SmallRepository.make()
