@@ -203,7 +203,7 @@ export class Papers {
     const reviewed = inputs
       .filter((n) => n.confirmable === true)
       .map(({ place, lastKnown }) => ({ place, value: lastKnown }))
-    return this.#wire.calls.act('fetch', { id, what: 'outline', limit: 1 }).pipe(
+    return this.#wire.calls.basis(id).pipe(
       Effect.flatMap(({ request, seen }) =>
         this.#wire.calls.act('edit', {
           id,
