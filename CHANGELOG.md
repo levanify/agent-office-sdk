@@ -35,7 +35,6 @@ Office is built with [Effect](https://effect.website) now. Files, databases, set
 - An answer that breaks off on the way is asked for again, and a file that was made, renamed or removed is no longer reported as failed then.
 - When a browser never finishes the preview of a recorded narration, the panel says after half a minute that there is no recording. Before, it went on preparing for ever.
 - A new workspace comes once, also when the connection breaks before its answer arrives. `POST /v1/workspaces` takes a `changeId` for that, as the other changes do, and the same one again gives the same workspace.
-- When a server closes before a request is done, the answer says that it may have been saved. Before, it could say that the server was closed and that you can send it again.
 - Somebody who signs out while they are being signed in is out at once. This needs Agent Access 0.5.1.
 - Whoever sends a `request` of another session is told to read again without it. Before, the message asked to leave it out, also where an edit needs one.
 

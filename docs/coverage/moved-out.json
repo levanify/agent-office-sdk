@@ -5624,12 +5624,12 @@
     {
       "path": "packages/checks/src/beside-chat/record-narration.test.ts",
       "before": "32e4c55fbf72638a210e32ece8e87cec75812d7f4a769f09ac7957b16aeafd46",
-      "now": "c54ccc58fbf014ea6be988d5c6c3b20a27d920e9f0b123fef13bb9cd023cbcf4"
+      "now": "f5d66b68e12d3425bf58efd47651db9ed4864c31b0127f7895a04bbbe108d90c"
     },
     {
       "path": "packages/checks/src/beside-chat/camera-narration.test.ts",
       "before": "1bba68eb5b8418e41c12f494c1488aba18019268280f30dffcda98d901006f52",
-      "now": "e2a79cb46bf403bf69374f7b96ef33a4bd8c2d5fb9c7d14f1c893bfd37db3ad5"
+      "now": "003228274e83cc23fa12397b803f999bf4fad0afa387eb2311011db5e0a4f749"
     }
   ]
 }

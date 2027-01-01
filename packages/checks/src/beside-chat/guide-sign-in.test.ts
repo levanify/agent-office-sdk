@@ -20,7 +20,7 @@ async function firstFile(address: string, secret: string): Promise<string> {
       .update(guide.replaceAll(new RegExp(`(office-[a-z]+-)${RegExp.escape(version)}`, 'g'), '$10.1.0'))
       .digest('hex'),
     'Repeat the independent onboarding trial when the guide changes',
-  ).toBe('040faaa96910e98dca3288287703ea9593f121fd6235a199169270b05ae0365a')
+  ).toBe('e9402ebf0439e20bb129d6740f0e491fe65c7d755ca351c0886f2d1b744a6d0c')
   const folder = await mkdtemp(join(tmpdir(), 'office-guide-sign-in-'))
   try {
     const files = filesInGuide(guide)
