@@ -23,7 +23,7 @@ describe('packing a copy of the repository', () => {
       recursive: true,
       filter: (path) => !path.endsWith('/dist'),
     })
-    await cp(join(real, 'tsconfig.base.json'), join(root, 'tsconfig.base.json'))
+    for (const settings of ['tsconfig.base.json', 'effect.json']) await cp(join(real, settings), join(root, settings))
     await mkdir(join(root, 'app'))
     await cp(join(real, 'app/package.json'), join(root, 'app/package.json'))
     for (const libraries of ['node_modules', 'app/node_modules'])

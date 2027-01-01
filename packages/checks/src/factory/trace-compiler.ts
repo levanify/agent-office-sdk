@@ -23,7 +23,7 @@ import {appendFileSync} from 'node:fs'
 import {spawn as start} from 'node:child_process'
 export function spawn(program,args,options){
  const project=args[args.indexOf('-p')+1]
- if(program!==process.execPath || !['check','--no-script','--no-env-file','--no-install','--all'].every(flag=>args.includes(flag))) throw Error('Expected native Bun check')
+ if(program!==process.execPath || !['tsc','--checkers','--no-env-file','--no-install'].every(flag=>args.includes(flag))) throw Error('Expected the compiler that knows Effect')
  appendFileSync('steps','start '+project+'\\n')
  const child=start(program,args,options)
  child.on('close',()=>appendFileSync('steps','end '+project+'\\n'))

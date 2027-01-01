@@ -12,7 +12,7 @@ const diagnostic = (text: string) => [...text.matchAll(/wrong\.ts\(\d+,\d+\): er
 it('M07 rejects a misspelled compiler project and matches strict TypeScript diagnostics on every invalid line', async () => {
   const repo = await SmallRepository.make()
   try {
-    for (const file of [types, 'package.json', 'tsconfig.base.json'])
+    for (const file of [types, 'package.json', 'tsconfig.base.json', 'effect.json'])
       await cp(join(ourRepository, file), join(repo.folder, file))
     await repo.put({
       'tsconfig.engine.json': JSON.stringify({ extends: './tsconfig.base.json', files: ['wrong.ts'] }),
@@ -48,6 +48,7 @@ it('M06 catches type-aware, React and cycle errors in the same run with both lin
       'packages/checks/run/lint.mjs',
       '.oxlintrc.json',
       'tsconfig.base.json',
+      'effect.json',
       'tsconfig.json',
     ])
       await cp(join(ourRepository, path), join(repo.folder, path), { recursive: true })
