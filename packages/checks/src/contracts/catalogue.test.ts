@@ -72,7 +72,7 @@ async function panels(): Promise<readonly string[]> {
 }
 async function commands(): Promise<readonly string[]> {
   const image = await read('packaging/image.mjs'),
-    inImage = /for \(const name of \[([^\]]+)\]/.exec(image)?.[1]?.match(/[a-z-]+/g) ?? [],
+    inImage = /programs\(\[([^\]]+)\]/.exec(image)?.[1]?.match(/[a-z-]+/g) ?? [],
     texts = await Promise.all(inImage.map(async (name) => [name, await read(`app/src/server/${name}.ts`)] as const)),
     runs = texts.filter(([, text]) => /^(?:await \w+|command)\(/m.test(text)).map(([name]) => `server/${name}.js`),
     steps = [...(await read('app/src/server/move.ts')).matchAll(/what === '(\w+)'/g)].map(([, step]) => step),
