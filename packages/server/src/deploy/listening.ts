@@ -1,10 +1,15 @@
+import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
+import type { Duplex } from 'node:stream'
 import { Effect } from 'effect'
+import { WebSocketServer, type WebSocket } from 'ws'
 import { limits } from '../access/limits.data.ts'
 import { nowEvery, type Connection } from '../live/connection.ts'
 import type { HttpDoor } from '../http/http-door.ts'
 import type { Rooms } from '../live/rooms.ts'
-import { asItCame, onDisk } from '../store/db/trouble.ts'
+import { answerOf, aside } from '../store/db/running.ts'
+import { asItCame, type DiskRefused } from '../store/db/trouble.ts'
 import { every } from './timers.ts'
+import { only, requestFrom, sendBack } from './web-requests.ts'
 
 const mostUnanswered = 3
 interface Open {
@@ -12,7 +17,6 @@ interface Open {
   readonly unanswered: number
   readonly at: number
 }
-type Line = Bun.ServerWebSocket<string>
 export interface Listening {
   readonly port: number
   readonly pendingRequests: number
@@ -25,121 +29,141 @@ export interface Where {
   readonly addressHeader?: string | undefined
 }
 
-function headerBytes(request: Request): number {
-  let bytes = Buffer.byteLength(request.url)
-  for (const [name, value] of request.headers) bytes += Buffer.byteLength(name) + Buffer.byteLength(value) + 4
-  return bytes
+const refusedLine = 'HTTP/1.1 403 Forbidden\r\nconnection: close\r\ncontent-length: 0\r\n\r\n'
+const refuse = (socket: Duplex): void => {
+  socket.on('error', () => socket.destroy())
+  socket.end(refusedLine, () => socket.destroy())
 }
+const lastOf = (said: string | readonly string[] | undefined): string =>
+  (typeof said === 'string' ? said : (said?.join() ?? '')).split(',').at(-1)?.trim() ?? ''
+const tooLarge = ({ headers }: IncomingMessage): boolean => Number(headers['content-length'] ?? 0) > limits.bytes.upload
 
-type Fetch = HttpDoor['fetch']
-function handle(fetch: Fetch, request: Request, server: Bun.Server<string>, peer: string): Promise<Response> {
-  if (request.body === null) {
-    server.timeout(request, limits.seconds.betweenRequests)
-    return fetch(request, peer)
-  }
-  server.timeout(request, 0)
-  const signal = AbortSignal.timeout(limits.seconds.forOneRequest * 1_000),
-    body = request.body.pipeThrough(new TransformStream<Uint8Array, Uint8Array>(), { signal })
-  return fetch(new Request(request, { method: request.method, body }), peer).finally(() => {
-    server.timeout(request, limits.seconds.betweenRequests)
-  })
-}
-
-export function listenOn(
+export const listenOn = (
   { fetch: answer }: HttpDoor,
   rooms: Rooms,
   isKnown: (origin: string) => boolean,
   { port, host = '127.0.0.1', addressHeader }: Where,
-): Listening {
-  const open = new Map<Line, Open>()
-  const server = Bun.serve<string>({
-    hostname: host,
-    port,
-    development: false,
-    reusePort: false,
-    idleTimeout: limits.seconds.forTheHeaders,
-    maxRequestBodySize: limits.bytes.upload,
-    fetch(request, current) {
-      if (headerBytes(request) > 32 * 1024) return new Response(null, { status: 431 })
-      const peer = current.requestIP(request)?.address ?? ''
-      if (!request.headers.has('upgrade')) return handle(answer, request, current, peer)
-      const origin = request.headers.get('origin')
-      const forwarded =
-        addressHeader === undefined ? undefined : request.headers.get(addressHeader)?.split(',').at(-1)?.trim()
-      const from = forwarded === undefined || forwarded === '' ? peer : forwarded
+): Effect.Effect<Listening> =>
+  Effect.gen(function* () {
+    const open = new Map<WebSocket, Open>(),
+      { report } = rooms.world
+    let pending = 0
+    const handle = Effect.fn('handle')(function* (
+      incoming: IncomingMessage,
+      outgoing: ServerResponse,
+    ): Effect.fn.Return<void, DiskRefused> {
+      if (tooLarge(incoming)) {
+        only(outgoing, 413)
+        return
+      }
+      const request = requestFrom(incoming, outgoing, limits.bytes.upload)
+      if (request === undefined) only(outgoing, 400)
+      else yield* sendBack(yield* answerOf(() => answer(request, incoming.socket.remoteAddress ?? '')), outgoing)
+    })
+    const server = createServer(
+      {
+        requestTimeout: limits.seconds.forOneRequest * 1_000,
+        headersTimeout: limits.seconds.forTheHeaders * 1_000,
+        keepAliveTimeout: limits.seconds.betweenRequests * 1_000,
+        connectionsCheckingInterval: 1_000,
+        maxHeaderSize: 32 * 1_024,
+      },
+      (incoming, outgoing) => {
+        pending += 1
+        outgoing.once('close', () => {
+          pending -= 1
+        })
+        const failed = (error: unknown): void => {
+          if (outgoing.destroyed || outgoing.writableEnded) return
+          report(error)
+          if (outgoing.headersSent) outgoing.destroy()
+          else only(outgoing, 500)
+        }
+        aside(failed, asItCame(handle(incoming, outgoing)))
+      },
+    )
+    const sockets = new WebSocketServer({ noServer: true, maxPayload: limits.bytes.message })
+    server.on('upgrade', (request, socket, head) => {
+      const { origin } = request.headers,
+        said = addressHeader === undefined ? '' : lastOf(request.headers[addressHeader.toLowerCase()]),
+        from = said === '' ? (request.socket.remoteAddress ?? '') : said
       if (
-        request.method !== 'GET' ||
-        request.headers.get('upgrade')?.toLowerCase() !== 'websocket' ||
-        new URL(request.url).pathname !== '/live' ||
-        (origin !== null && !isKnown(origin)) ||
+        request.url?.split('?')[0] !== '/live' ||
+        (origin !== undefined && !isKnown(origin)) ||
         open.size >= limits.atOnce.lines ||
         rooms.silentFrom(from) >= limits.atOnce.silentLinesFromOneAddress
-      )
-        return new Response(null, { status: 403 })
-      if (!current.upgrade(request, { data: from })) return new Response(null, { status: 400 })
-      return undefined
-    },
-    error(error) {
-      rooms.world.report(error)
-      return new Response(null, { status: 500 })
-    },
-    websocket: {
-      maxPayloadLength: limits.bytes.message,
-      idleTimeout: 0,
-      sendPings: false,
-      open(line) {
+      ) {
+        refuse(socket)
+        return
+      }
+      sockets.handleUpgrade(request, socket, head, (line) => {
         const connection = rooms.connect(
           {
             send: (text) => {
-              if (line.readyState === 1) line.sendText(text)
+              if (line.readyState === line.OPEN) line.send(text)
             },
             close: () => {
               line.close()
             },
           },
-          line.data,
+          from,
         )
-        open.set(line, { connection, unanswered: 0, at: rooms.now })
-      },
-      pong(line) {
-        const state = open.get(line)
-        if (state !== undefined) open.set(line, { connection: state.connection, unanswered: 0, at: rooms.now })
-      },
-      message(line, message) {
-        const state = open.get(line)
-        if (typeof message === 'string') state?.connection.said(message)
-        else state?.connection.end()
-      },
-      close(line) {
-        const state = open.get(line)
-        open.delete(line)
-        state?.connection.end()
-      },
-    },
-  })
-  const stop = every(rooms.world.report, nowEvery, () => {
-    for (const [line, { connection, unanswered, at }] of open) {
-      if (unanswered >= mostUnanswered) {
-        connection.end(at)
-        line.terminate()
-      } else {
-        open.set(line, { connection, unanswered: unanswered + 1, at })
-        line.ping()
+        const heard = (): void => {
+          open.set(line, { connection, unanswered: 0, at: rooms.now })
+        }
+        heard()
+        line.on('pong', heard)
+        line.on('message', (data: Buffer, isBinary) => {
+          if (isBinary) connection.end()
+          else connection.said(data.toString('utf8'))
+        })
+        line.on('error', () => {
+          line.terminate()
+        })
+        line.on('close', () => {
+          open.delete(line)
+          connection.end()
+        })
+      })
+    })
+    yield* Effect.callback<void>((resume) => {
+      const failed = (error: Error): void => {
+        resume(Effect.die(error))
       }
+      server.once('error', failed)
+      server.listen(port, host, () => {
+        server.off('error', failed)
+        resume(Effect.void)
+      })
+    })
+    const stop = every(report, nowEvery, () => {
+      for (const [line, { connection, unanswered, at }] of open) {
+        if (unanswered >= mostUnanswered) {
+          connection.end(at)
+          line.terminate()
+        } else {
+          open.set(line, { connection, unanswered: unanswered + 1, at })
+          line.ping()
+        }
+      }
+    })
+    const at = server.address()
+    return {
+      port: typeof at === 'object' && at !== null ? at.port : port,
+      get pendingRequests() {
+        return pending
+      },
+      get pendingWebSockets() {
+        return open.size
+      },
+      close: Effect.callback<void>((resume) => {
+        stop()
+        for (const line of open.keys()) line.terminate()
+        sockets.close()
+        server.close(() => {
+          resume(Effect.void)
+        })
+        server.closeAllConnections()
+      }),
     }
   })
-  return {
-    port: server.port ?? port,
-    get pendingRequests() {
-      return server.pendingRequests
-    },
-    get pendingWebSockets() {
-      return server.pendingWebSockets
-    },
-    close: Effect.suspend(() => {
-      stop()
-      for (const line of open.keys()) line.terminate()
-      return asItCame(onDisk(() => server.stop(true)))
-    }),
-  }
-}

@@ -1719,7 +1719,7 @@
     {
       "path": "packages/server/src/deploy/create-server.ts",
       "before": "30213c88ce9f72f9029db9f914b067114af3d9cadd88e9a01daba47a29e6559c",
-      "now": "d80d34ba2204c21da0ddc7d06aac5290f8c45ec531f6c58ac140b96944941849"
+      "now": "2fe3fb7b69e3020f1df665ec470a24cbababca35738dd35e46df843e721aad5f"
     },
     {
       "path": "packages/server/src/deploy/file-worker.ts",
@@ -5269,7 +5269,7 @@
     {
       "path": "packages/server/src/deploy/app-pages.ts",
       "before": "cc58b5cc49f3f42c2afd28838d317c1894c74a5d099f8c80d77d9e97927664d2",
-      "now": "607d5808b314c67d8e79bb417c092f6f4f89d1f5268da201696cf4a08245aafa"
+      "now": "526db6ba2df19f8f0edf1e9886cacd4601887043b6003dedf4d1bd890c95266c"
     },
     {
       "path": "packages/deck/src/editor/narration-panel.tsx",

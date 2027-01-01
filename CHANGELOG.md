@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- The server uses `pg` for the database and Node's own web server with `ws`, in place of the ones of Bun. Addresses, limits and answers stay as they were.
+- The news about access needs one connection to the database where it needed two. With `OFFICE_DATABASE_CONNECTIONS`, the app gets the one that is free now.
+
 ## 0.5.0
 
 Office is built with [Effect](https://effect.website) now. Files, databases, settings and `@office/core` stay as they were, and so do the HTTP and MCP tools, apart from a few rare addresses and answers that are named below. Update Agent Access to 0.5.1 first, and then start this version with the same database. If your program calls `createServer` or `startServer`, read the breaking changes.

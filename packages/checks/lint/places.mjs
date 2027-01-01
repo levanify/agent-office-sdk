@@ -37,10 +37,12 @@ export const libraries = new Set([
   'jose',
   'linebreak',
   'pdfkit',
+  'pg',
   'react',
   'react-dom',
   'stripe',
   'vitest',
+  'ws',
 ])
 export const places = [
   place('packages/core/src/maths/*', 'numbers that come out the same everywhere', 'anywhere', []),

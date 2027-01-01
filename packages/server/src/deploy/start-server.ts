@@ -89,7 +89,6 @@ const stillStarting = '57P03'
 const secondsToWait = 30
 const reasons: ReadonlyMap<string, string> = new Map([
   ['ECONNREFUSED', 'The database does not answer. Check its address, and that it is running'],
-  ['ERR_POSTGRES_CONNECTION_REFUSED', 'The database does not answer. Check its address, and that it is running'],
   [stillStarting, 'The database is still starting. Start the server again when the database is ready'],
   ['ENOTFOUND', 'There is no computer with the name in the address of the database'],
   ['ETIMEDOUT', 'The database does not answer. Check its address, and the firewall in between'],

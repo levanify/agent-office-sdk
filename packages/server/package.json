@@ -6,5 +6,6 @@
   "sideEffects": false,
   "officeRuntime": ["./src/deploy/worker-slot.ts"],
   "exports": { ".": "./src/public.ts", "./effect": "./src/effect.ts" },
-  "dependencies": { "@agent-access/client": "file:../../vendor/agent-access-client-0.5.1.tgz", "@agent-kit/product": "file:../../vendor/agent-kit-product-0.2.2.tgz", "@embedpdf/pdfium": "2.15.1", "@napi-rs/canvas": "1.2.1", "@office/core": "workspace:*", "@office/deck": "workspace:*", "@office/doc": "workspace:*", "@office/draw": "workspace:*", "@office/ooxml": "workspace:*", "@office/pdf": "workspace:*", "@office/sheet": "workspace:*", "jose": "6.3.1", "pdfkit": "0.21.0", "effect": "4.2.3" }
+  "dependencies": { "@agent-access/client": "file:../../vendor/agent-access-client-0.5.1.tgz", "@agent-kit/product": "file:../../vendor/agent-kit-product-0.2.2.tgz", "@embedpdf/pdfium": "2.15.1", "@napi-rs/canvas": "1.2.1", "@office/core": "workspace:*", "@office/deck": "workspace:*", "@office/doc": "workspace:*", "@office/draw": "workspace:*", "@office/ooxml": "workspace:*", "@office/pdf": "workspace:*", "@office/sheet": "workspace:*", "jose": "6.3.1", "pdfkit": "0.21.0", "pg": "8.23.1", "ws": "8.23.4", "effect": "4.2.3" },
+  "devDependencies": { "@types/pg": "8.23.1", "@types/ws": "8.18.2" }
 }

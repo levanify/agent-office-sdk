@@ -4,7 +4,8 @@ import { Effect, Schema } from 'effect'
 import { ownData } from '@office/core'
 import { migrate, type OtherDatabase } from './migrate.ts'
 import { asked, queries } from './postgres.ts'
-import { postgres } from './open-pool.ts'
+import { openPool } from './open-pool.ts'
+import type { Pool } from 'pg'
 
 const Row = Schema.Record(Schema.String, Schema.Unknown),
   readRow = ownData(Row)
@@ -17,9 +18,9 @@ export interface ScratchDatabase {
   ) => Effect.Effect<readonly (typeof Row.Type)[], DatabaseTrouble>
   readonly drop: Effect.Effect<void>
 }
-const closed = (pool: Bun.SQL): Effect.Effect<void> =>
+const closed = (pool: Pool): Effect.Effect<void> =>
   Effect.catchTag(
-    asked(() => pool.close()),
+    asked(() => pool.end()),
     'DatabaseError',
     ({ cause }) => Effect.die(cause),
   )
@@ -31,7 +32,7 @@ export const scratchDatabase = Effect.fn('scratchDatabase')(function* (
   const name = `test_${randomBytes(6).toString('hex')}`,
     address = new URL(owner)
   address.pathname = `/${name}`
-  const general = postgres(owner, 'verification', 1, report)
+  const general = openPool(owner, 'verification', 1, report)
   const remove = queries(general)
     .query(`drop database if exists ${name} with (force)`)
     .pipe(
@@ -43,7 +44,7 @@ export const scratchDatabase = Effect.fn('scratchDatabase')(function* (
     .query(`create database ${name}`)
     .pipe(Effect.onError(() => closed(general)))
   yield* migrate(address.toString(), password).pipe(Effect.onError(() => remove))
-  const pool = postgres(address.toString(), 'verification', 2, report),
+  const pool = openPool(address.toString(), 'verification', 2, report),
     client = queries(pool)
   return {
     owner: address.toString(),

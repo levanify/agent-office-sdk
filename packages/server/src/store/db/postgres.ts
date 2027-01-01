@@ -1,31 +1,28 @@
-import { Effect, Schema } from 'effect'
-import { ownData } from '@office/core'
+import { Effect } from 'effect'
+import { DatabaseError as Refused, type ClientBase, type QueryResult } from 'pg'
 import type { Connected } from './connected.ts'
 import { codeOf, DatabaseError, wordsOf } from './trouble.ts'
 
 export const databaseError = (error: unknown): DatabaseError =>
-  error instanceof Bun.SQL.PostgresError && error.errno !== undefined
-    ? new DatabaseError({ message: error.message, code: error.errno, constraint: error.constraint, cause: error })
-    : new DatabaseError({
-        message: wordsOf(error),
-        code: codeOf(error),
-        cause: error,
-      })
+  new DatabaseError({
+    message: wordsOf(error),
+    code: codeOf(error),
+    ...(error instanceof Refused && error.constraint !== undefined ? { constraint: error.constraint } : {}),
+    cause: error,
+  })
 export const asked = <T>(ask: (signal: AbortSignal) => PromiseLike<T>): Effect.Effect<T, DatabaseError> =>
   Effect.tryPromise({ try: ask, catch: databaseError })
 
-const readCount = ownData(Schema.optional(Schema.Natural))
-export const queries = (client: Bun.SQL): Connected => ({
+const lastOf = (result: QueryResult | readonly QueryResult[]): QueryResult | undefined =>
+  'rows' in result ? result : result.at(-1)
+export const queries = (client: Pick<ClientBase, 'query'>): Connected => ({
   query(program) {
     const { text, values } = typeof program === 'string' ? { text: program, values: [] } : program
-    return asked(() => {
-      const statement = client.unsafe<unknown[]>(text, [...values])
-      return values.length === 0 ? statement.simple() : statement
-    }).pipe(
-      Effect.map((result) => ({
-        rows: result,
-        rowCount: readCount(result.count) ?? null,
-      })),
+    return asked(() => client.query({ text, values: [...values] })).pipe(
+      Effect.map((result) => {
+        const last = lastOf(result)
+        return { rows: last?.rows ?? [], rowCount: last?.rowCount ?? null }
+      }),
     )
   },
 })

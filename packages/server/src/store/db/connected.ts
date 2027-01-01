@@ -1,5 +1,5 @@
 import { Effect } from 'effect'
-import { postgres } from './open-pool.ts'
+import { oneClient } from './open-pool.ts'
 import { asked, queries } from './postgres.ts'
 import type { DatabaseError } from './trouble.ts'
 
@@ -18,14 +18,17 @@ export const withClient = <T, E>(
   run: (client: Connected) => Effect.Effect<T, E>,
 ): Effect.Effect<T, E | DatabaseError> =>
   Effect.acquireUseRelease(
-    Effect.sync(() => postgres(address, 'maintenance', 1)),
-    (pool) =>
-      Effect.acquireUseRelease(
-        asked(() => pool.reserve()),
-        (client) => run(queries(client)),
-        (client) => asked(() => client.close()),
+    Effect.sync(() => {
+      const client = oneClient(address, 'maintenance')
+      client.on('error', () => undefined)
+      return client
+    }),
+    (client) =>
+      Effect.andThen(
+        asked(() => client.connect()),
+        () => run(queries(client)),
       ),
-    (pool) => asked(() => pool.close()),
+    (client) => asked(() => client.end()),
   )
 export const onceConnected = <T, E>(
   owner: string,
